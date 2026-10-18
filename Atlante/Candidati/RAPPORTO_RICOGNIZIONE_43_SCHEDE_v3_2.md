@@ -21,6 +21,14 @@
 4. **Testi di interfaccia corretti.** Rimossi alcuni riferimenti alla v1.60 nelle sezioni di collegamento e indicato esplicitamente il gioco v1.61.
 5. **Salvataggio separato e reversibile.** Chiave `miociv_atlante_eventi_v3_2_candidato`, con fallback a v3.1 e alle chiavi precedenti. Nessuna scheda, ID, regola di gioco, pacchetto di eventi o JSON di partita è stato alterato.
 
+## Arretrato delle trascrizioni storiche: classificazione automatica preliminare
+
+Nelle 43 schede sono stati trovati **335 frammenti di `completeNarratives`**. Applicando le **regole già presenti nell'editor** ai metadati di v3.1, **290** ricevono il ruolo provvisorio `review` («Da identificare») e **55** risultano sospetti con il filtro `nativeSuspect` (possibili residui di codice, linee di sorgente o segnaposto irregolari). Le due categorie possono sovrapporsi. Questi contatori sono **indicatori di lavoro**, non diagnosi che tutti i testi siano sbagliati o inutilizzati. Per esempio, il Primo Patto ha 16 estratti già usati dalla mappatura speciale del suo editor.
+
+Priorità suggerita per revisione *testuale* (numero di estratti etichettati `review`): `uno-molti` **40**, `via-forza` **34**, `confini` **33**, `oltre-visibile` **31**, `peso-riforma` **24**, `situazioni-correnti-v1-41` **22**, `memoria-scorte` **13**, `primo-boccone` **13**, `campo-abbandonato` **10**. Il totale comprende anche testi documentali che potrebbero non dover diventare slot importabili.
+
+Per ciascuno dei frammenti si dovrà verificare: origine/versione effettiva, presenza nel motore v1.61, contesto di visualizzazione, eventuali valori dinamici, slot di destinazione e possibilità di collegamento **senza modificare** il senso o le conseguenze della decisione. Solo dopo questa identificazione si potrà aggiungere una mappatura affidabile, se serve.
+
 ## Inventario completo
 
 La colonna *campi* è il numero degli indirizzi possibili nel gioco secondo il registro; **non** un numero di testi nuovi né un certificato di test in partita.
