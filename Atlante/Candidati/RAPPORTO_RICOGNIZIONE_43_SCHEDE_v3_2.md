@@ -10,7 +10,7 @@
 
 - **43/43 schede** hanno un `id` registrato sia nel gioco sia nell'editor, e i due registri sono **identici**. Questo **non** significa che ogni testo storico venga visualizzato o modificato in partita.
 - **84 ID di scelta** dichiarati dal registro. I passaggi della guida iniziale sono documentali e non hanno ID di scelta importabili via `NativeSlots`.
-- **314 indirizzi di testo potenzialmente supportati** in totale: 43 incipit, 33 titoli, 84 etichette, 84 descrizioni, 67 esiti di scelte e 3 scene speciali del Primo Patto. Sono un conteggio statico delle possibilità del registro e dei punti di aggancio: **non 314 test in partita superati**.
+- **314 indirizzi dichiarati in origine**, di cui **12 campi non sicuri** (4 etichette, 4 descrizioni e 4 esiti della scheda dinamica `peso-scelta`). La candidata v3.2 espone quindi **302 indirizzi potenzialmente esportabili**: 43 incipit, 33 titoli, 80 etichette, 80 descrizioni, 63 esiti e 3 scene speciali del Primo Patto. Sono conteggi statici, **non test di partita superati**.
 - Le `completeNarratives` storiche non equivalgono agli slot importabili: alcune contengono porzioni di sorgente vecchie, frammenti parziali o template dinamici; cambiare il ruolo editoriale non crea un collegamento nel motore.
 
 ## Interventi nella candidata v3.2
@@ -18,8 +18,9 @@
 1. **Trasparenza per ogni scheda.** All'apertura viene mostrato il numero dei campi con indirizzo stabile e il relativo tipo (incipit, titolo, etichette, descrizioni, esiti, scene). Una nota separa esplicitamente la verifica statica da quella in partita.
 2. **Esportazione del titolo della guida.** `WorkTutorial.show` usa `NativeSlots.apply('tutorial-lavoro/title', ...)`: in v3.1 questo titolo non era incluso nel JSON stabile perché mancava il tipo `tutorial` dalla whitelist dei titoli esportabili. In v3.2 è incluso.
 3. **Titoli solo documentali segnalati.** Dieci schede non hanno un punto d'uso del titolo attraverso l'attuale instradamento `NativeSlots`: il titolo resta modificabile come nome del catalogo, ma l'editor lo indica chiaramente come *non esportato nel gioco*.
-4. **Testi di interfaccia corretti.** Rimossi alcuni riferimenti alla v1.60 nelle sezioni di collegamento e indicato esplicitamente il gioco v1.61.
-5. **Salvataggio separato e reversibile.** Chiave `miociv_atlante_eventi_v3_2_candidato`, con fallback a v3.1 e alle chiavi precedenti. Nessuna scheda, ID, regola di gioco, pacchetto di eventi o JSON di partita è stato alterato.
+4. **Protezione delle scelte dinamiche.** Il motore costruisce le opzioni di `peso-scelta` (evento runtime `tradition-focus`) dai candidati vivi `ctx.candidates`, fino a 15. Il registro ne propone quattro etichette fisse e `NativeSlots.choiceId()` abbina per posizione, non per ID reale dell'accordo. V3.2 considera quindi le quattro etichette, descrizioni ed esiti **solo documentali**, non esportabili come patch stabili; modifiche a quei campi producono un avviso. Una correzione completa richiederà una mappatura sicura nel gioco, con progetto e test di compatibilità separati.
+5. **Testi di interfaccia corretti.** Rimossi alcuni riferimenti alla v1.60 nelle sezioni di collegamento e indicato esplicitamente il gioco v1.61.
+6. **Salvataggio separato e reversibile.** Chiave `miociv_atlante_eventi_v3_2_candidato`, con fallback a v3.1 e alle chiavi precedenti. Nessuna scheda, ID, regola di gioco, pacchetto di eventi o JSON di partita è stato alterato.
 
 ## Arretrato delle trascrizioni storiche: classificazione automatica preliminare
 
@@ -31,7 +32,7 @@ Per ciascuno dei frammenti si dovrà verificare: origine/versione effettiva, pre
 
 ## Inventario completo
 
-La colonna *campi* è il numero degli indirizzi possibili nel gioco secondo il registro; **non** un numero di testi nuovi né un certificato di test in partita.
+La colonna *campi* è il numero degli indirizzi dichiarati dal registro v1.61, **non sempre esportabili in sicurezza**: per `peso-scelta` soltanto i 2 campi di titolo e incipit sono considerati esportabili nella candidata (al posto dei 14 dichiarati). Non sono un numero di testi nuovi né un certificato di test in partita.
 
 | # | Scheda | ID stabile | Tipo runtime | Campi | Verifica necessaria |
 |---:|---|---|---|---:|---|
@@ -44,7 +45,7 @@ La colonna *campi* è il numero degli indirizzi possibili nel gioco secondo il r
 | 7 | L’Uno e i Molti | `uno-molti` | social | 14 | Decisione sociale: scelte ed esiti nativi |
 | 8 | Oltre i Nostri Confini | `confini` | social | 14 | Decisione sociale: scelte ed esiti nativi |
 | 9 | La Via della Forza | `via-forza` | social | 14 | Decisione sociale: scelte ed esiti nativi |
-| 10 | Il Peso delle Tradizioni — scelta dell’accordo | `peso-scelta` | social | 14 | Decisione sociale: scelte ed esiti nativi |
+| 10 | Il Peso delle Tradizioni — scelta dell’accordo | `peso-scelta` | social | 2* | Decisione sociale: scelte ed esiti nativi |
 | 11 | Il Peso delle Tradizioni — riforma | `peso-riforma` | social | 14 | Decisione sociale: scelte ed esiti nativi |
 | 12 | Un predatore si avvicina al campo | `predatore-campo` | predator | 11 | Decisione predatori: opzioni ed esiti nativi |
 | 13 | Un pericolo durante la caccia | `predatore-caccia` | predator | 11 | Decisione predatori: opzioni ed esiti nativi |
@@ -79,6 +80,17 @@ La colonna *campi* è il numero degli indirizzi possibili nel gioco secondo il r
 | 42 | Lo spirito della comunità è fragile | `morale-fragile` | signal | 2 | Segnale selezionato per titolo |
 | 43 | Prelievo di riserva per la spedizione | `prelievo-scorte-spedizione` | chronicle | 2 | Cronaca per titolo corrente |
 
+## Riscontro statico dei 335 estratti nel sorgente v1.61
+
+È disponibile anche l'archivio strutturato `Atlante/Candidati/AUDIT_335_ESTRATTI_v1_61_v3_2.json`, con una voce per ciascuno dei 335 estratti, posizione e ID scheda, indizio di corrispondenza, caratteri e possibile presenza di codice.
+
+- **205** estratti: testo identico riscontrato *nel sorgente* del gioco v1.61.
+- **43** estratti: primi 72 caratteri ritrovati nel sorgente, ma testo completo non identico.
+- **87** estratti: nessuna corrispondenza testuale diretta individuata con quei criteri.
+- **55** estratti: segnalati dal filtro esistente `nativeSuspect` come possibili frammenti di codice o espressioni irregolari (la condizione è indipendente dai tre gruppi sopra).
+
+**Interpretazione cauta:** perfino un riscontro esatto nel sorgente può rappresentare codice archivistico, un ramo condizionale non attivato o una stringa usata in un contesto diverso. Un mancato riscontro non prova che il testo sia inesistente: alcuni passaggi vengono composti dinamicamente. La candidata ora mostra questa indicazione anche nella scheda del singolo estratto, senza confonderla con un ID stabile o con un test in partita.
+
 ## Punti di attenzione
 
 **Collegamenti condizionati.** Le scelte sociali, le minacce dei predatori e le spedizioni richiedono che il motore costruisca l'evento con il `kind` e l'`eventId` previsti. Molti segnali sono identificati dal titolo generato dal motore. L'identità dei registri non prova da sola tutti questi percorsi.
@@ -96,9 +108,12 @@ La colonna *campi* è il numero degli indirizzi possibili nel gioco secondo il r
 - Confronto degli ID, dell'ordine e dell'intero contenuto di tutte le 43 schede con la v3.1: **identici**.
 - Confronto registri `NATIVE_SLOT_REGISTRY` vs `NativeSlotRegistry`: **identici**.
 - Esecuzione isolata di `stableTextEdits()` in un test JavaScript: **il titolo modificato della guida viene esportato**; **il titolo del resoconto spedizione non viene esportato**, con avviso.
-- Inventario delle 314 posizioni compatibili secondo il registro e gli hook verificati: **completato**.
+- Inventario delle 314 posizioni dichiarate: **completato**; 12 disabilitate in v3.2 per ambiguità nella mappatura dinamica `tradition-focus`; 302 rimangono potenzialmente importabili.
 
 ## Test ancora da fare
+
+- Verificare con un caso riproducibile che la scheda `peso-scelta` non esporti nessuna patch di scelta, anche quando vengono modificate etichette, descrizioni o esiti; il codice della candidata supera già una prova isolata, ma non è stato testato nel browser.
+
 
 - Aprire la **candidata v3.2 nel browser** ed esaminare un evento per categoria.
 - Esportare e importare nel gioco un JSON che modifichi davvero il titolo della guida iniziale.
