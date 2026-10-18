@@ -1,14 +1,24 @@
 #!/usr/bin/env python3
 """Controlli statici della coppia gioco/Atlante contenuta nel kit.
-   python strumenti/verifica_base.py
+   python Strumenti/verifica_base.py
    Richiede solo Python standard; verifica JS con Node.js se installato.
    Non sostituisce test browser e gameplay.
 """
 from pathlib import Path
-import json, re, subprocess, shutil, sys
+import json, re, subprocess, shutil, sys, hashlib
 ROOT=Path(__file__).resolve().parents[1]
 manifest=json.loads((ROOT/'MANIFEST.json').read_text(encoding='utf-8'))
 files=manifest['official_files']
+for name, data in files.items():
+    path=ROOT / data['path']
+    raw=path.read_bytes()
+    expected_size=data.get('size_bytes')
+    expected_hash=data.get('sha256')
+    if expected_size is not None:
+        assert len(raw)==expected_size, f'{name}: dimensione diversa dal MANIFEST.json'
+    if expected_hash:
+        assert hashlib.sha256(raw).hexdigest()==expected_hash, f'{name}: SHA-256 diverso dal MANIFEST.json'
+    print(f'OK: integrità file {name} ({len(raw)} byte).')
 game=(ROOT/files['game']['path']).read_text(encoding='utf-8')
 atlas=(ROOT/files['atlas']['path']).read_text(encoding='utf-8')
 
