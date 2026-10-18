@@ -2,6 +2,22 @@
 
 Questa è la cronologia **a partire dal nuovo metodo di lavoro**. Le versioni storiche precedenti non vengono ricostruite a memoria come se il registro fosse esaustivo.
 
+## 2026-10-18 — Revisione candidata Atlante v3.1 «L’Uno e i Molti»
+
+**Tipo:** revisione ChatGPT della candidata consegnata da Copilot, non nuova versione ufficiale.
+
+**Percorso:** `Atlante/Candidati/MioCiv_Atlante_v3_1_Allineamento_Uno_e_Molti_REVISIONATO_CANDIDATO.html`
+
+**Modifiche:** preservati i 43 ID delle schede; corrette le etichette v1.61 delle esportazioni; mantenuto il risultato dinamico già presente nel gioco mediante `{{originale}}`; allineato l'estratto di codice dell'evento al motore v1.61; isolata la memoria locale della candidata e predisposta una migrazione non distruttiva dei campi predefiniti v3.0.
+
+**Controlli svolti:** lettura del repository; confronto con l'Atlante v3.0 e il gioco v1.61; parsing JSON e sintassi JavaScript con V8; simulazione della migrazione dei valori standard e della conservazione di un titolo personalizzato.
+
+**Controlli non svolti:** test nell'interfaccia browser, esportazione/importazione reale dei JSON, prova dell'evento giocando. Nessuna modifica ai due HTML ufficiali.
+
+**Esito:** candidata in verifica, non approvata.
+
+---
+
 ## 2026-10-18 — Allineamento iniziale del repository GitHub
 
 **Tipo:** manutenzione di documentazione e controlli, senza modifiche al gioco o all'Atlante.
