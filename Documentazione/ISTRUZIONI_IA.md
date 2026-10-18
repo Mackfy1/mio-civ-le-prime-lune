@@ -1,0 +1,60 @@
+# Istruzioni di lavoro per ChatGPT e Copilot — Mio Civ
+
+Queste istruzioni sono destinate a **qualsiasi IA** che modifichi il codice. Leggi prima `STATO_PROGETTO.md` e usa **sempre il file ufficiale più recente**, non una versione recuperata da una chat passata.
+
+## 1. Principi non negoziabili
+
+1. **Non inventare il comportamento del motore.** Leggi il codice effettivo; distingue ciò che è implementato da ciò che è soltanto documentato o progettato.
+2. **Modifica minima e mirata.** Tocca solo le funzioni necessarie alla richiesta. Non riscrivere interi moduli per comodità, non ripristinare codice da versioni precedenti e non introdurre modifiche collaterali non richieste.
+3. **Conserva gli invarianti del gioco.** Popolazione, sesso/età aggregati, risorse reali, lavoro, razioni, effetti delle decisioni e dati della partita devono restare coerenti. Un cambiamento puramente narrativo non deve applicare nuovi effetti meccanici.
+4. **Non sovrascrivere le novità v1.61:** `WorkCustom`, `WorkCohorts`, `NutritionCohorts`, il debito nutrizionale per sesso/mese e la precedenza reale ai cacciatori devono rimanere funzionanti, se non sono l’oggetto esplicito della richiesta.
+5. **Compatibilità narrativa:** preserva `NativeSlots`, `NativeSlotRegistry` e lo schema `miociv-native-slots/2.0` finché non esiste una migrazione esplicita approvata. Conserva inoltre il supporto legacy `NativeNarratives` / `miociv-native-texts/1.0` e il pacchetto eventi `miociv-event-pack/2.0` quando non richiesto diversamente.
+6. **Niente eventi doppi.** Gli eventi originali mantengono il motore nativo. I pacchetti importati non devono riattivare una seconda copia della medesima scelta o applicare due volte le conseguenze.
+7. **Non eseguire codice da testi importati.** Il testo degli eventi è dato narrativo: nessun `eval`, `new Function` o esecuzione di contenuti JSON. I segnaposto dinamici vanno trattati in modo sicuro.
+8. **Non proclamare un test non eseguito.** Distingui: verifica di sintassi, controllo statico, prova nel browser, test di gioco e copertura incompleta. Se un ambiente blocca il browser, dichiaralo.
+9. **Consegna artefatti reali:** se l’utente chiede un HTML modificato, fornisci un file HTML completo, non soltanto istruzioni o frammenti, a meno che l’ambiente non lo permetta e tu lo dica esplicitamente.
+10. **Feedback critico:** segnala incongruenze e rischi anche quando l’utente propone una soluzione apparentemente semplice; non rassicurarlo senza verifica.
+
+## 2. Prima di modificare
+
+Verifica e scrivi nel rapporto:
+- Nome e versione del **file di partenza esatto**.
+- Moduli / funzioni coinvolti e loro dipendenze.
+- Quali meccaniche devono rimanere identiche.
+- Se la richiesta riguarda **testi originali**, **nuovi eventi**, **regole della simulazione**, **interfaccia** oppure **salvataggi**.
+- Incompatibilità conosciute, in particolare la scheda dell’Atlante v3.0 su **L’Uno e i Molti** (si veda `STATO_PROGETTO.md`).
+
+Se manca un file indispensabile, chiedilo invece di ricrearlo. Se sono presenti più versioni con lo stesso numero, identifica la base dal **contenuto**, non solo dal nome.
+
+## 3. Protocollo di intervento
+
+1. Conserva una copia immutata della sorgente.
+2. Cerca le funzioni e i flussi pertinenti, compresi import/export, migrazione dei salvataggi e punti in cui i testi vengono effettivamente mostrati.
+3. Applica una modifica limitata. Mantieni nomi e ID tecnici esistenti quando non è prevista una migrazione.
+4. Verifica la sintassi JavaScript di ogni script applicativo. Se possibile, prova in browser: avvio, salvataggio/import, scelta obbligatoria, scenario relativo alla modifica.
+5. Confronta il nuovo HTML con la sorgente; documenta le differenze significative e verifica che funzioni non coinvolte non siano scomparse.
+6. Aggiorna il registro modifiche e lo stato del progetto **solo dopo** che la nuova versione viene dichiarata ufficiale. Nel frattempo crea una proposta per entrambi.
+
+## 4. Distinguere i JSON
+
+- **`miociv-native-slots/2.0`:** sostituisce i testi collegati a slot stabili dell’Atlante v3.0, non cambia le meccaniche.
+- **`miociv-native-texts/1.0`:** compatibilità con precedenti sostituzioni basate sulle frasi, meno affidabili.
+- **`miociv-event-pack/2.0`:** pacchetti di nuovi eventi supportati dall’adattatore, con condizioni e azioni approvate.
+- **`miociv-atlas/2.0`:** progetto editoriale dell’Atlante, non equivalente al JSON dei soli testi.
+- **JSON della partita:** contiene stato di gioco; non è un aggiornamento al sorgente.
+
+**Importare un JSON nel browser ≠ incorporarlo nell’HTML.** Se è richiesta l’integrazione permanente dei testi, chiedi il JSON esatto e registra la strategia di incorporazione; non fingere che il file HTML sia stato aggiornato solo perché il browser ha accettato un import.
+
+## 5. Criteri di consegna
+
+Restituisci sempre, con il file:
+- **Base usata** e nuovo nome/versione.
+- **Cosa è cambiato**, indicando funzioni o moduli.
+- **Cosa è rimasto intatto**, indicando le verifiche realmente effettuate.
+- **Test eseguiti** ed esito, separati dai test ancora da svolgere.
+- **Compatibilità/migrazione**: vecchi salvataggi, Atlante, JSON.
+- **Eventuali problemi noti** e istruzioni per tornare alla versione precedente.
+
+## 6. Gestione delle due IA
+
+Una IA alla volta modifica la **stessa linea ufficiale**. Non lavorare in parallelo su due versioni divergenti senza chiedere una fusione esplicita e controllata. La nuova base diventa ufficiale **solo dopo verifica e approvazione**; nel frattempo è una candidata. Le chat non sono l’archivio principale.

@@ -1,0 +1,77 @@
+# Architettura — Mio Civ — Le Prime Lune
+
+Documento di orientamento **basato sulla versione v1.61 unificata presente nel kit**. Indica dove cercare nel codice: non sostituisce la lettura della sorgente prima di cambiare una funzione.
+
+## A. Forma attuale
+
+Il gioco è **un singolo HTML autonomo** con struttura visiva, CSS e JavaScript integrati. L’Atlante è un **secondo HTML autonomo** che mantiene un proprio archivio editoriale. Non esiste in questo snapshot una struttura modulare `src/` o un sistema di build: non presumere file `.js` separati già presenti.
+
+Nel motore del gioco, la variabile `S` rappresenta lo stato corrente; `ui` conserva lo stato di interfaccia. `baseState()`, `normalizeSave()`, `load()` e `save()` gestiscono creazione, migrazione e persistenza della partita. La chiave locale del gioco è `miociv-v110-social-local`. Il browser conserva dati per origine e profilo: aprire un file su un altro PC **non trasferisce automaticamente i salvataggi**.
+
+## B. Moduli e interdipendenze
+
+| Ambito | Funzioni / oggetti da cercare | Dipendenze da preservare |
+|---|---|---|
+| Mappa, territori e mondo | `WorldGen`, `RegionEngine`, `EXCEL_REGION_MODEL` | Dati regionali, risorse e stato delle regioni |
+| Fauna | `FaunaEngine`, `EXCEL_FAUNA_MODEL` | Consumi reali, popolazioni, pressione predatoria e migrazioni |
+| Economia | `EconomicVBA`, `WorkEngine`, `RaccoltaEngine`, `EquipmentEngine` | Lavoratori disponibili, priorità e risorse |
+| Consuetudini lavorative | `WorkCustom`, `WorkCohorts` | Attività abilitate, età, sesso, assegnazioni quotidiane |
+| Demografia | `DemographyV119`, `DemographySex` | Coorti aggregate, età mensile, natalità e decessi |
+| Fame e alimentazione | `HungerEngine`, `NutritionCohorts`, `FoodDistributionEngine`, `RationPolicy` | Cibo reale, precedenze culturali, salute e lavoro |
+| Agricoltura / animali | `AgricultureEngine`, `LivestockEngine`, `FishingEngine` | Cicli, risorse, lavoratori e abilità |
+| Società | `SocialEngine`, `ExperienceEngine`, `OriginEngine` | Scelte e memorie basate su fatti documentati |
+| Incidenti | `PredatorIncidentEngine` | Scelte native e conseguenze reali |
+| Nuovi eventi | `EventAdapter` | Esecuzione solo di azioni/condizioni supportate |
+| Narrativa originale | `NativeNarratives`, `NativeSlotRegistry`, `NativeSlots` | Testi in uscita, **mai** duplicare meccaniche |
+| Interfaccia e avvisi | `pendingEventData()`, `note()`, `showSettings()` | Finestre, cronaca, JSON e blocchi decisionali |
+
+## C. Nutrizione e lavoro: particolare attenzione
+
+- Le persone non sono oggetti individuali persistenti: `DemographySex` gestisce conteggi aggregati per sesso e mese di età.
+- `WorkCohorts` determina chi è disponibile ogni alba e su quali attività può lavorare, rispettando `WorkCustom`.
+- `NutritionCohorts` conserva un **debito nutrizionale medio per mese di età e sesso**: non sono 2.424 personaggi né carriere persistenti. Il ramo è attivo nella presenza della scelta sociale `effect.type === 'priorita_cacciatori'`.
+- `FoodDistributionEngine` gestisce le quote alimentari senza inventare provviste. La precedenza ai cacciatori usa quelli **realmente assegnati** e poi distribuisce il resto secondo il diritto alimentare esistente.
+- Non spostare in modo implicito lavoratori o cibo a favore della caccia. Il consumo e la distribuzione sono meccaniche separate.
+
+## D. Architettura dell’Atlante e dei JSON
+
+Nel file dell’Atlante:
+- I dati degli eventi sono incorporati in `<script id="atlasData" type="application/json">…</script>`.
+- L’editor salva localmente sotto `miociv_atlante_eventi_v3_0`.
+- Le **43** schede native sono descritte dal registro `NATIVE_SLOT_REGISTRY`.
+- Esportazioni differenti hanno scopi differenti: progetto editoriale, testi collegati, e pacchetto eventi.
+
+Nel file del gioco:
+- `NativeSlotRegistry` corrisponde al registro dell’Atlante per questo snapshot.
+- `NativeSlots` valida `miociv-native-slots/2.0` e applica i campi usando `slotId`. Dove disponibile, la mappatura delle scelte usa un ID tecnico; in altre parti usa l’indice/posizione, perciò non presumere una corrispondenza semantica garantita dopo modifiche del motore.
+- `NativeNarratives` mantiene il formato legacy `miociv-native-texts/1.0`, che cerca frammenti di testo e può non trovare una corrispondenza.
+- `EventAdapter` lavora con `miociv-event-pack/2.0`; non convertire gli eventi originali in nuovi pacchetti senza una decisione esplicita.
+
+**Esempio di slot verificato:** `primo-patto/choice/scorte_comuni/description`.  
+**Esempio di elemento critico:** la terza scelta in `uno-molti` conserva nel registro un vecchio ID mentre la v1.61 l’ha trasformata nella scelta sulla precedenza ai cacciatori. Vedi `STATO_PROGETTO.md`.
+
+### Flusso di personalizzazione
+
+```text
+Atlante v3.0 → modifica un campo collegato → esporta JSON miociv-native-slots/2.0
+         ↓
+Gioco v1.61 → Impostazioni → Testi con ID stabili → importa il JSON
+         ↓
+NativeSlots applica il testo al momento della visualizzazione dell’evento
+```
+
+L’importazione produce **dati salvati nel browser**. Se vuoi che diventino predefiniti del gioco distribuito, occorre un’integrazione esplicita nel codice/nei dati iniziali dell’HTML, conservando la possibilità di aggiornamenti successivi e documentando la precedenza dei profili locali.
+
+## E. Salvataggi e migrazione
+
+Il codice migra partite più vecchie tramite `normalizeSave()`. Il profilo `S.nativeSlots` può essere ricaricato dai dati salvati e dal profilo globale locale. Nelle nuove versioni preservare i campi introdotti dalle v1.60/v1.61, inclusi `workCustom`, debito alimentare e profili narrativi.
+
+**Non confondere:**
+- `Esporta partita`: dati correnti della simulazione.
+- `Progetto JSON` dell’Atlante: progetto per riprendere il lavoro editoriale.
+- `Testi collegati al gioco`: pacchetto di testi applicabili.
+- `HTML`: programma e dati predefiniti, non equivalente ai JSON sopra.
+
+## F. Sviluppi architetturali futuri (non implementati nel kit)
+
+In futuro converrebbe dividere il monolite HTML in moduli per economia, demografia, società, eventi e UI, introducendo una build che generi sempre un HTML distribuibile. Questa è una **proposta**, non lo stato attuale. Migrare a moduli dovrebbe avvenire in una versione dedicata con test di regressione, senza modificare contemporaneamente le regole del gioco.
