@@ -1,6 +1,6 @@
 # Passaggio di lavoro tra ChatGPT e Copilot in Teams
 
-**Procedura rapida aggiornata (GitHub + Microsoft 365 Copilot in Teams):** vedi [COPILOT_TEAMS_GUIDA.md](COPILOT_TEAMS_GUIDA.md). Le versioni candidate vanno in `Candidati/`, mai direttamente in `Gioco/`.
+**Procedura rapida aggiornata (GitHub + Microsoft 365 Copilot in Teams):** vedi [COPILOT_TEAMS_GUIDA.md](COPILOT_TEAMS_GUIDA.md). Le versioni candidate vanno in `Gioco/Candidati/` o `Atlante/Candidati/`, mai direttamente nelle cartelle ufficiali.
 
 Usa questi testi direttamente nelle conversazioni. **Compila le parti fra parentesi quadre** e allega i file citati: un’IA non può presumere di aver ricevuto i documenti dell’altra.
 
@@ -11,7 +11,7 @@ Usa questi testi direttamente nelle conversazioni. **Compila le parti fra parent
 > Leggi anche `ISTRUZIONI_IA.md` e `STATO_PROGETTO.md`.  
 > **Modifica richiesta:** `[DESCRIZIONE PUNTUALE]`.  
 > **Cosa non deve cambiare:** `[MECCANICHE E COMPORTAMENTI DA PRESERVARE]`.  
-> Prima individua le funzioni reali, poi applica solo gli interventi necessari. Non riscrivere altre parti. Preserva coorti, nutrizione v1.61, diritti alimentari, scelte native e schema Atlante v3.0, salvo esplicita richiesta.  
+> Prima individua le funzioni reali, poi applica solo gli interventi necessari. Non riscrivere altre parti. Preserva coorti, nutrizione v1.61, diritti alimentari, scelte native e schema Atlante v3.1, salvo esplicita richiesta.  
 > **Restituiscimi l’intero file HTML modificato** con un nuovo nome e un rapporto contenente: base usata; funzioni cambiate; meccaniche preservate; test realmente eseguiti; test non eseguiti; rischi; eventuali necessità di aggiornare l’Atlante.  
 > Non dichiarare riuscite prove che non hai effettuato. Se ti mancano informazioni o file, chiedili.
 
@@ -22,7 +22,7 @@ Allega l’HTML restituito e invia questo messaggio:
 > Questo file è una **versione candidata prodotta da [ChatGPT/Copilot]**, partendo da `[NOME BASE]`.  
 > Obiettivo: `[RICHIESTA]`.  
 > Rapporto precedente: `[INCOLLA IL RIEPILOGO]`.  
-> Verifica che le modifiche richieste siano realmente nel codice, confronta con la versione ufficiale, e controlla che non siano spariti o regrediti coorti, nutrizione, precedenze alimentari, salvataggi, Atlante v3.0 e altri moduli non coinvolti.  
+> Verifica che le modifiche richieste siano realmente nel codice, confronta con la versione ufficiale, e controlla che non siano spariti o regrediti coorti, nutrizione, precedenze alimentari, salvataggi, Atlante v3.1 e altri moduli non coinvolti.  
 > **Non continuare a sviluppare da questa candidata prima della revisione.** Segnalami esattamente cosa è stato verificato e cosa resta da testare.
 
 ## C. Scheda di consegna (da chiedere sempre)
