@@ -1,14 +1,14 @@
 # Stato ufficiale — Mio Civ — Le Prime Lune
 
 **Snapshot:** 18 ottobre 2026  
-**Versione gioco di riferimento:** **v1.61, Coorti, nutrizione e tradizioni + Atlante v3.0**.  
-**Versione Atlante di riferimento:** **v3.0, Slot stabili**.  
-**Ultima promozione attestata nel kit:** snapshot iniziale; non sono stati applicati ulteriori cambiamenti ai due HTML per costruire il kit.
+**Versione gioco di riferimento:** **v1.61, Coorti, nutrizione e tradizioni**, HTML unificato con supporto a slot Atlante.  
+**Versione Atlante di riferimento:** **v3.1, «L’Uno e i Molti» allineato**, ufficiale.  
+**Ultima promozione:** 18 ottobre 2026 — Atlante v3.1 approvato dopo prova manuale dell'interfaccia, esportazione dei testi e importazione nel gioco; codice del gioco v1.61 non modificato.
 
-## File ufficiali di questo snapshot
+## File ufficiali correnti
 
 - `Gioco/MioCiv_LePrimeLune_v1_61_Coorti_Nutrizione_Tradizioni_Atlante_v3_0.html`
-- `Atlante/MioCiv_Atlante_degli_Eventi_v3_0_Slot_Stabili.html`
+- `Atlante/MioCiv_Atlante_degli_Eventi_v3_1_Uno_e_Molti.html`
 
 Gli hash esatti sono riportati in `MANIFEST.json` alla radice del repository. **Questo elenco va aggiornato a ogni nuova versione approvata.**
 
@@ -31,17 +31,17 @@ Gli hash esatti sono riportati in `MANIFEST.json` alla radice del repository. **
 
 **Questa tabella attesta la presenza del codice, non una validazione esaustiva di tutte le combinazioni di gioco.**
 
-## Verifica di coerenza iniziale
+## Verifica di coerenza e prove di rilascio
 
 - Il registro degli slot stabili compare **in entrambi i file** ed elenca **43 schede**; in questo snapshot le due strutture coincidono.
 - Il gioco impiega il salvataggio locale `miociv-v110-social-local`; le personalizzazioni degli slot usano inoltre `miociv-native-slots-global-v2`.
-- L’Atlante v3.0 conserva il lavoro editoriale nel browser con chiave `miociv_atlante_eventi_v3_0`.
+- L’Atlante v3.1 salva il lavoro editoriale in `miociv_atlante_eventi_v3_1`, con lettura/migrazione conservativa degli archivi v3.1 candidati, v3.0 e delle precedenti chiavi legacy; i vecchi salvataggi non vengono cancellati.
 - L’esportazione **“Testi collegati al gioco”** dell’Atlante usa il formato `miociv-native-slots/2.0`, importabile dal gestore **“Testi con ID stabili”** del gioco.
-- Sono stati verificati automaticamente presenza dei registri e sintassi JavaScript. **Non è stata completata una nuova campagna di test browser per questo kit.**
+- Test statici: registri coincidenti (43 schede), JSON valido e sintassi JavaScript dei due script Atlante controllata con parsing V8; hash e dimensioni dell'HTML ufficiale registrati nel manifest.
+- Test manuali svolti dall'utente sulla candidata: apertura dell'Atlante e visualizzazione della terza scelta «Nutrire prima chi va a caccia»; esportazione di un JSON `miociv-native-slots/2.0` con **1 patch** e nessun avviso; importazione del JSON nel gioco v1.61 con conferma **«1 collegamento stabile»**.
+- **Non eseguiti:** test della terza scelta visualizzata durante una partita effettiva, recupero di un autentico vecchio progetto JSON v3.0 con modifiche personalizzate, test interattivo separato dell'HTML finale dopo il cambio dei soli riferimenti di versione/chiave di salvataggio.
 
 ## Problemi aperti / rischi documentati
-
-**P1 — Disallineamento narrativo in “L’Uno e i Molti”.** La scheda dell’Atlante v3.0 descrive ancora una terza opzione di garanzia alimentare al **15%**; nella v1.61 quella posizione del motore corrisponde a **“Nutrire prima chi va a caccia”**, con effetto `priorita_cacciatori`. Anche il registro degli ID mantiene il vecchio nome tecnico della terza scelta perché la mappatura di questo evento è ancora **per posizione**. Prima di personalizzare quella terza scelta nell’Atlante, occorre aggiornare e testare insieme gioco ed editor, evitando rotture dei vecchi JSON. Questo disallineamento è **reale**, non soltanto cosmetico.
 
 **P2 — Copertura degli slot non uniforme.** Le 43 schede hanno una voce di registro, ma non tutti i frammenti storici estratti dall’Atlante sono collegati a una posizione effettivamente modificabile del gioco. Le schede vecchie e i campi “testi da identificare” non garantiscono sostituzioni visibili.
 
@@ -49,19 +49,17 @@ Gli hash esatti sono riportati in `MANIFEST.json` alla radice del repository. **
 
 **P4 — Compatibilità futura.** La lettura di vecchie partite e dei JSON esterni va verificata dopo qualsiasi intervento su schema di stato, sistemi nutrizionali, eventi o salvataggi. Non è sufficiente la sola sintassi valida.
 
-## Candidato Atlante in verifica — 18 ottobre 2026
+## P1 — Disallineamento narrativo «L’Uno e i Molti»: risolto nell'Atlante v3.1
 
-- **Versione candidata (non ufficiale):** Atlante v3.1, allineamento «L’Uno e i Molti», revisione ChatGPT su proposta Copilot.
-- **File:** `Atlante/Candidati/MioCiv_Atlante_v3_1_Allineamento_Uno_e_Molti_REVISIONATO_CANDIDATO.html`
-- **Motore di riferimento:** gioco v1.61, invariato.
-- **Verifiche statiche:** 43 eventi conservati; ID stabili invariati; sintassi dei due script JavaScript verificata tramite parsing V8; JSON incorporato valido; confronto con scheda ufficiale e motore; simulazione della migrazione dei dati v3.0 e dei campi personalizzati.
-- **Modifiche mirate:** corretti riferimenti all'esportazione JSON (gioco v1.61 e Atlante v3.1); ripristinato l'esito dinamico tramite `{{originale}}`; aggiornata la sorgente documentale dell'evento dal motore v1.61; introdotta una chiave locale separata con migrazione dei valori standard, lasciando intatti i testi personali non corrispondenti alla vecchia baseline.
-- **Test mancanti:** apertura nel browser, prova con un vero progetto JSON esportato dalla v3.0, modifica dei campi collegati, esportazione/importazione dei testi nel gioco, verifica del testo dinamico durante un evento effettivo.
-- **Decisione:** non promuovere finché le prove interattive non sono completate. La versione ufficiale resta v3.0.
+La terza scelta editoriale ora descrive «Nutrire prima chi va a caccia» e mantiene l'ID storico `garantire-un-primo-aiuto-senza-impo` per il collegamento posizionale col motore v1.61 (`reciprocita`, effetto `priorita_cacciatori`). Il JSON esportato è stato accettato dal motore con un collegamento stabile. Il testo predefinito dell'esito mantiene i dettagli dinamici del diritto alimentare tramite `{{originale}}`.
+
+**Approvazione:** Atlante v3.1 pubblicato in `Atlante/MioCiv_Atlante_degli_Eventi_v3_1_Uno_e_Molti.html`; Atlante v3.0 conservato nella cronologia GitHub (versione precedente). Candidata revisionata conservata in `Atlante/Candidati/`. Il gioco v1.61 resta invariato; il suffisso `Atlante_v3_0` del suo nome è storico e non indica che occorra usare l'editor v3.0.
+
+**Limitazioni residue:** la compatibilità degli ID è statica e la verifica manuale di importazione non dimostra che ogni sostituzione appaia nel momento corretto del gioco. Rimangono da verificare il comportamento dinamico nell'evento, la migrazione con un vero progetto storico personalizzato e l'interfaccia del file finale in un browser.
 
 ## Prossima attività consigliata
 
-Riallineare **L’Uno e i Molti** nell’Atlante (testi, effetti documentati, ID della terza scelta e strategia di migrazione), senza cambiare le meccaniche di nutrizione della v1.61. Poi aggiungere test di regressione delle scelte e dell’importazione dei testi.
+Testare la visualizzazione dell'evento «L’Uno e i Molti» in una partita di prova e la migrazione di un autentico progetto editoriale v3.0 con personalizzazioni. Successivamente ampliare la copertura degli altri slot e le prove di regressione, senza alterare le meccaniche nutrizionali del gioco v1.61.
 
 ## Da aggiornare alla prossima consegna
 
