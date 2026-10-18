@@ -1,5 +1,7 @@
 # Passaggio di lavoro tra ChatGPT e Copilot in Teams
 
+**Procedura rapida aggiornata (GitHub + Microsoft 365 Copilot in Teams):** vedi [COPILOT_TEAMS_GUIDA.md](COPILOT_TEAMS_GUIDA.md). Le versioni candidate vanno in `Candidati/`, mai direttamente in `Gioco/`.
+
 Usa questi testi direttamente nelle conversazioni. **Compila le parti fra parentesi quadre** e allega i file citati: un’IA non può presumere di aver ricevuto i documenti dell’altra.
 
 ## A. Incarico da inviare a Copilot (o ChatGPT)
