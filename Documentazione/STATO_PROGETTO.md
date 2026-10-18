@@ -7,10 +7,10 @@
 
 ## File ufficiali di questo snapshot
 
-- `gioco/MioCiv_LePrimeLune_v1_61_Coorti_Nutrizione_Tradizioni_Atlante_v3_0.html`
-- `atlante/MioCiv_Atlante_degli_Eventi_v3_0_Slot_Stabili.html`
+- `Gioco/MioCiv_LePrimeLune_v1_61_Coorti_Nutrizione_Tradizioni_Atlante_v3_0.html`
+- `Atlante/MioCiv_Atlante_degli_Eventi_v3_0_Slot_Stabili.html`
 
-Gli hash esatti sono riportati in `MANIFEST.json` alla radice del kit. **Questo elenco va aggiornato a ogni nuova versione approvata.**
+Gli hash esatti sono riportati in `MANIFEST.json` alla radice del repository. **Questo elenco va aggiornato a ogni nuova versione approvata.**
 
 ## Componenti presenti nel codice del gioco
 
