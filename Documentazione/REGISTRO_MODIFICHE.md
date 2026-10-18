@@ -2,6 +2,18 @@
 
 Questa è la cronologia **a partire dal nuovo metodo di lavoro**. Le versioni storiche precedenti non vengono ricostruite a memoria come se il registro fosse esaustivo.
 
+## 2026-10-18 — Allineamento iniziale del repository GitHub
+
+**Tipo:** manutenzione di documentazione e controlli, senza modifiche al gioco o all'Atlante.
+
+**Operazioni:** adeguati i percorsi del manifest e dei documenti alle cartelle con iniziale maiuscola su GitHub; aggiornate le istruzioni del repository; aggiunta la verifica SHA-256/dimensioni dei due HTML allo script `Strumenti/verifica_base.py`.
+
+**Verifiche eseguite:** su una copia locale con la struttura GitHub, integrità SHA-256 e dimensioni di entrambi gli HTML, corrispondenza dei 43 registri narrativi, sintassi degli script JavaScript con Node.js. **Nessun nuovo test interattivo di gameplay.**
+
+**Stato:** manutenzione del kit; la baseline ufficiale rimane v1.61 e Atlante v3.0.
+
+---
+
 ## 2026-10-18 — Baseline documentale · Kit 1.0
 
 **Tipo:** organizzazione del progetto.  
