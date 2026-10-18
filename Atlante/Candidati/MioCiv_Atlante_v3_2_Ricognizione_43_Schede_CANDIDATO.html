@@ -556,6 +556,15 @@ const AtlasEditor = (()=>{
   if(changed)line.classList.add('atlas-stable-edited');
   return outer;
  }
+ // Riscontro statico degli estratti nel file ufficiale v1.61: E=esatto, P=prefisso, N=non riscontrato.
+ // Non certifica l'esecuzione del testo in partita. Vedi AUDIT_335_ESTRATTI_v1_61_v3_2.json.
+ const NATIVE_SOURCE_AUDIT={"tutorial-lavoro":["N","N","N","N","N","N","N"],"memoria-scorte":["P","P","P","E","E","E","E","E","E","E","E","N","E"],"prima-voce":["E","N","E","E","E","N","N"],"oltre-visibile":["P","P","P","P","P","P","P","P","P","P","E","E","E","E","N","E","E","N","E","E","E","E","N","E","N","N","N","N","N","E","E"],"primo-patto":["E","E","E","N","E","E","E","E","E","E","E","E","E","E","E","E"],"primo-boccone":["E","N","E","E","E","N","E","E","E","E","N","N","N"],"uno-molti":["E","E","E","E","E","E","E","E","E","E","E","N","E","E","E","E","E","E","N","P","E","E","P","P","P","N","E","E","E","E","E","E","E","E","N","E","E","P","N","N"],"confini":["E","E","E","N","E","N","N","N","N","N","E","N","P","E","E","E","E","E","N","E","E","E","E","E","E","E","E","E","E","E","E","N","N"],"via-forza":["E","E","E","E","E","E","E","E","E","E","N","E","N","N","P","E","P","P","P","P","P","P","N","E","E","E","E","E","N","E","E","E","E","P"],"peso-scelta":["P","E","E","N"],"peso-riforma":["E","E","E","E","E","E","P","E","E","E","N","E","P","N","E","P","E","P","N","E","E","E","E","N"],"predatore-campo":["N"],"predatore-caccia":["P"],"predatore-raccolta":["P"],"campo-abbandonato":["E","E","E","E","E","P","E","E","P","P"],"criteri-guide":["N","N","N","N"],"sped-sentiero":["E","E","E","E","E","E","E","E"],"sped-acqua":["E","E","E","E","E","E","E","E"],"sped-orientamento":["E","E","E","E","E","E","E","E"],"sped-fauna":["E","E","E","E","E","E","E","E"],"sped-isolamento":["E","E","E","E","E","E","E","E"],"condizioni-avverse":["E"],"tracce-nel-territorio":["E"],"materiali-superficiali-osservati":["E"],"resoconto-spedizione":["N"],"un-animale-nei-dintorni":["E","E","E","N","N","P"],"fame-cibo-disponibile-ma-protetto":["N"],"la-fame-si-avvicina":["E"],"il-cambio-di-stagione":["E"],"la-vita-segue-il-suo-corso":["P"],"situazioni-correnti-v1-41":["E","N","N","E","E","E","E","E","E","N","N","N","N","N","N","N","P","N","N","P","P","N"],"avvicinarsi-dell-inverno-v1-42":["E","N","E","E","E","N","N","P","N"],"arrivi-ritorni-trasferimenti":["N"],"origine-esploratori":["N"],"origine-mandrie":["N"],"origine-nuove-terre":["N"],"origine-oltre-orizzonte":["N"],"prede-non-trovate":["N"],"prede-tornate":["N"],"rimedi-insufficienti":["N"],"spedizione-richiede-attenzione":["N"],"morale-fragile":["N"],"prelievo-scorte-spedizione":["N"]};
+ function nativeSourceAudit(e,i){
+  const v=NATIVE_SOURCE_AUDIT[e.id]?.[i]||'N';
+  if(v==='E')return 'Riscontro nel codice del gioco v1.61: testo identico. Non è una verifica di visualizzazione.';
+  if(v==='P')return 'Riscontro parziale nel codice v1.61: inizio trovato, testo complessivo diverso. Da controllare.';
+  return 'Nessuna corrispondenza testuale diretta nel codice v1.61. Potrebbe essere dinamico o storico: da controllare.';
+ }
  function renderNativeTextEditor(box,e,row,i,editable){
   const role=nativeGuessRole(e,row,i),item=make('details','atlas-narrative-entry atlas-native-slot');
   const old=narrativeOriginal(e,i),changed=old&&old!==row.text;
@@ -574,6 +583,7 @@ const AtlasEditor = (()=>{
   if(row.editorCondition)s(inner,'p','atlas-native-context','Contesto indicato: '+row.editorCondition);
   else if(row.origin)s(inner,'p','atlas-native-context',row.origin);
   const status=make('div','atlas-native-footnote',nativeRuntimeNote(e,row,i));inner.append(status);
+  s(inner,'p','atlas-native-context',nativeSourceAudit(e,i));
   if(suspicious)s(inner,'div','atlas-native-warning','⚠ Il testo originale contiene possibili resti di codice o segnaposto incompleti. È conservato per revisione, ma il gioco potrebbe non riconoscerlo. Modificare solo il testo di destinazione non ripara l’ancora originale.');
   if(invalid)s(inner,'div','atlas-native-warning','⚠ '+invalid+' Il JSON di gioco non includerà questa modifica finché non viene corretta.');
   const placeholders=[...String(old||row.text||'').matchAll(/\$\{[^{}]*\}/g)].map(m=>m[0]);
@@ -629,6 +639,8 @@ const AtlasEditor = (()=>{
   s(note,'p','','La struttura corrisponde a quella dei nuovi eventi. Qui, però, soltanto i testi vengono esportati: le condizioni, la disponibilità delle opzioni e gli effetti continuano a dipendere dal codice del gioco. Il gioco v1.61 applica soltanto campi COLLEGATI tramite ID stabili. I vecchi estratti restano documentali e non vengono trasformati automaticamente in campi giocabili.');
   const counts=(e.completeNarratives||[]).reduce((acc,r,i)=>(acc[nativeGuessRole(e,r,i)]++,acc),{intro:0,choice:0,outcome:0,chronicle:0,guide:0,review:0});
   s(note,'p','atlas-native-metrics',`${(e.completeNarratives||[]).length} estratti storici · ${counts.review} ancora da identificare · ${e.choices?.length||0} scelte documentate · base v${e.runtimeSourceVersion||'1.57'}`);
+  const auditTags=NATIVE_SOURCE_AUDIT[e.id]||[];
+  s(note,'p','atlas-native-context','Confronto statico dei testi storici con il sorgente v1.61: '+auditTags.filter(v=>v==='E').length+' esatti · '+auditTags.filter(v=>v==='P').length+' parziali · '+auditTags.filter(v=>v==='N').length+' non riscontrati. Non prova che siano visualizzati in partita.');
   if(e.id==='primo-patto')s(note,'p','atlas-native-good','✓ Il Primo Patto ha tre rami di incipit e sei scelte collegate con ID propri.');
   else if(counts.review)s(note,'p','atlas-native-warning','⚠ Questa scheda conserva testi estratti in precedenza. I frammenti da identificare NON sono varianti già collegate e garantite nel gioco.');
   const linked=NATIVE_SLOT_REGISTRY[e.id];if(linked){const coverage=nativeSlotInventory(e);s(note,'p','atlas-native-good','Registro tecnico v1.61: '+linked.kind+' · '+coverage.count+' campi con indirizzo stabile ('+coverage.descriptors.join(' · ')+').');s(note,'p','atlas-native-context','Verifica del codice, NON prova in partita. Le trascrizioni storiche nella sezione 7 non diventano esportabili cambiando il loro ruolo.');
