@@ -49,6 +49,16 @@ Gli hash esatti sono riportati in `MANIFEST.json` alla radice del repository. **
 
 **P4 — Compatibilità futura.** La lettura di vecchie partite e dei JSON esterni va verificata dopo qualsiasi intervento su schema di stato, sistemi nutrizionali, eventi o salvataggi. Non è sufficiente la sola sintassi valida.
 
+## Candidato Atlante in verifica — 18 ottobre 2026
+
+- **Versione candidata (non ufficiale):** Atlante v3.1, allineamento «L’Uno e i Molti», revisione ChatGPT su proposta Copilot.
+- **File:** `Atlante/Candidati/MioCiv_Atlante_v3_1_Allineamento_Uno_e_Molti_REVISIONATO_CANDIDATO.html`
+- **Motore di riferimento:** gioco v1.61, invariato.
+- **Verifiche statiche:** 43 eventi conservati; ID stabili invariati; sintassi dei due script JavaScript verificata tramite parsing V8; JSON incorporato valido; confronto con scheda ufficiale e motore; simulazione della migrazione dei dati v3.0 e dei campi personalizzati.
+- **Modifiche mirate:** corretti riferimenti all'esportazione JSON (gioco v1.61 e Atlante v3.1); ripristinato l'esito dinamico tramite `{{originale}}`; aggiornata la sorgente documentale dell'evento dal motore v1.61; introdotta una chiave locale separata con migrazione dei valori standard, lasciando intatti i testi personali non corrispondenti alla vecchia baseline.
+- **Test mancanti:** apertura nel browser, prova con un vero progetto JSON esportato dalla v3.0, modifica dei campi collegati, esportazione/importazione dei testi nel gioco, verifica del testo dinamico durante un evento effettivo.
+- **Decisione:** non promuovere finché le prove interattive non sono completate. La versione ufficiale resta v3.0.
+
 ## Prossima attività consigliata
 
 Riallineare **L’Uno e i Molti** nell’Atlante (testi, effetti documentati, ID della terza scelta e strategia di migrazione), senza cambiare le meccaniche di nutrizione della v1.61. Poi aggiungere test di regressione delle scelte e dell’importazione dei testi.
