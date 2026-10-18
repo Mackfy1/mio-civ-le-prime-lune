@@ -603,13 +603,17 @@ const AtlasEditor = (()=>{
  // I registri da soli non attestano che l'evento si attivi durante una partita.
  const NATIVE_TITLE_KINDS=new Set(['tutorial','social','predator','return','expedition','origin','chronicle','signal']);
  function nativeTitleLinked(e){return !!NATIVE_SLOT_REGISTRY[e.id]&&NATIVE_TITLE_KINDS.has(NATIVE_SLOT_REGISTRY[e.id].kind);}
+ // v1.61: tradition-focus elenca candidature DINAMICHE (massimo 15) e NativeSlots.choiceId
+ // le associa solo per indice. Gli ID statici dell'Atlante qui NON sono affidabili.
+ function nativeChoiceLinked(e){return e.id!=='peso-scelta';}
  function nativeSlotInventory(e){
    const reg=NATIVE_SLOT_REGISTRY[e.id];if(!reg)return {count:0,descriptors:[]};
-   const countChoices=reg.choiceIds.length,summary=['incipit: 1'];
+   const countChoices=nativeChoiceLinked(e)?reg.choiceIds.length:0,summary=['incipit: 1'];
    if(nativeTitleLinked(e))summary.push('titolo: 1');
    if(countChoices)summary.push('etichette: '+countChoices,'descrizioni: '+countChoices);
    if(reg.outcome)summary.push('esiti: '+countChoices);
    if(e.id==='primo-patto')summary.push('scene alternative: 3');
+   if(!nativeChoiceLinked(e))summary.push('scelte dinamiche: SOLO DOCUMENTAZIONE, nessuna esportazione per posizione');
    const count=1+Number(nativeTitleLinked(e))+countChoices*2+(reg.outcome?countChoices:0)+(e.id==='primo-patto'?3:0);
    return {count,descriptors:summary};
  }
@@ -627,7 +631,8 @@ const AtlasEditor = (()=>{
   s(note,'p','atlas-native-metrics',`${(e.completeNarratives||[]).length} estratti storici · ${counts.review} ancora da identificare · ${e.choices?.length||0} scelte documentate · base v${e.runtimeSourceVersion||'1.57'}`);
   if(e.id==='primo-patto')s(note,'p','atlas-native-good','✓ Il Primo Patto ha tre rami di incipit e sei scelte collegate con ID propri.');
   else if(counts.review)s(note,'p','atlas-native-warning','⚠ Questa scheda conserva testi estratti in precedenza. I frammenti da identificare NON sono varianti già collegate e garantite nel gioco.');
-  const linked=NATIVE_SLOT_REGISTRY[e.id];if(linked){const coverage=nativeSlotInventory(e);s(note,'p','atlas-native-good','Registro tecnico v1.61: '+linked.kind+' · '+coverage.count+' campi con indirizzo stabile ('+coverage.descriptors.join(' · ')+').');s(note,'p','atlas-native-context','Verifica del codice, NON prova in partita. Le trascrizioni storiche nella sezione 7 non diventano esportabili cambiando il loro ruolo.');}else s(note,'p','atlas-native-warning','Questo evento non ha un aggancio nel registro v1.61. I testi storici non possono essere esportati come campi attivi.');
+  const linked=NATIVE_SLOT_REGISTRY[e.id];if(linked){const coverage=nativeSlotInventory(e);s(note,'p','atlas-native-good','Registro tecnico v1.61: '+linked.kind+' · '+coverage.count+' campi con indirizzo stabile ('+coverage.descriptors.join(' · ')+').');s(note,'p','atlas-native-context','Verifica del codice, NON prova in partita. Le trascrizioni storiche nella sezione 7 non diventano esportabili cambiando il loro ruolo.');
+   if(!nativeChoiceLinked(e))s(note,'p','atlas-native-warning','⚠ Le opzioni di questo evento sono create dinamicamente dal gioco (fino a 15). In v1.61 l’ID viene collegato per posizione: i campi scelta/descrizione/esito di questa scheda sono SOLO DOCUMENTALI e non saranno esportati come patch stabili.');}else s(note,'p','atlas-native-warning','Questo evento non ha un aggancio nel registro v1.61. I testi storici non possono essere esportati come campi attivi.');
   const identity=section(root,'1 · Identità e presentazione','Identificativo stabile: '+e.id+(e.sourceId?' · Motore: '+e.sourceId:''));identity.classList.add('wide');
   if(editable)identity.append(field(nativeTitleLinked(e)?'Titolo evento (collegato a ID stabile)':'Titolo scheda (solo catalogo Atlante; NON esportato nel gioco)',e.title,v=>{e.title=v;update(e,'title',v,{refreshUI:false})}));
   else s(identity,'p','atlas-native-current',e.title);
@@ -644,7 +649,7 @@ const AtlasEditor = (()=>{
   const outcomes=section(root,'5 · Conseguenze e memoria','Resoconti successivi alle decisioni e testi di risultato. Non sostituiscono gli effetti meccanici.');outcomes.classList.add('wide','atlas-complete-texts');
   const misc=section(root,'6 · Cronache, avvisi e passaggi guidati','Alcuni eventi non aprono una finestra di decisione, ma registrano avvisi, cronache o guide.');misc.classList.add('wide','atlas-complete-texts');
   const review=section(root,'7 · Testi da identificare','Frammenti storici di origine incerta. Puoi attribuire loro una sezione, ma questo NON rende automaticamente riconoscibile il testo dal gioco.');review.classList.add('wide','atlas-complete-texts','atlas-native-review');
-  if(linked?.outcome){for(const c of (e.choices||[]))stableEditorField(outcomes,e,'choice/'+c.id+'/outcome','Conseguenza della scelta: '+c.label,editable,'Modifica il testo del resoconto, non gli effetti. Puoi usare {{originale}}.',e.id==='primo-patto'?(originalEvents.find(x=>x.id===e.id).completeNarratives[{scorte_comuni:10,sostegno_giovani:11,sostegno_adulti:12,sostegno_fragili:13,tutela_locale:14,autonomia:15}[c.id]]?.text||'{{originale}}'):'{{originale}}');}
+  if(linked?.outcome&&nativeChoiceLinked(e)){for(const c of (e.choices||[]))stableEditorField(outcomes,e,'choice/'+c.id+'/outcome','Conseguenza della scelta: '+c.label,editable,'Modifica il testo del resoconto, non gli effetti. Puoi usare {{originale}}.',e.id==='primo-patto'?(originalEvents.find(x=>x.id===e.id).completeNarratives[{scorte_comuni:10,sostegno_giovani:11,sostegno_adulti:12,sostegno_fragili:13,tutela_locale:14,autonomia:15}[c.id]]?.text||'{{originale}}'):'{{originale}}');}
   const nativeRows=e.completeNarratives||[];
   const indexed=nativeRows.map((r,i)=>({row:r,i,role:nativeGuessRole(e,r,i)}));
   let shownIntro=0,shownChoice=0,shownOutcome=0,shownMisc=0,shownReview=0;
@@ -661,9 +666,9 @@ const AtlasEditor = (()=>{
    const card=make('div','editor-choice atlas-native-choice');choices.append(card);
    const h=s(card,'h4','',`Scelta ${i+1} · ${c.label||c.id}`);
    s(card,'p','helper','ID decisione: '+c.id+' · riferimento del motore'+(e.id==='criteri-guide'?' · variante istituzionale '+c.id.split('--')[0]:'')+' (le opzioni attive vengono generate dal gioco)');
-   if(editable){card.append(field('Etichetta scelta (applicata solo quando il gioco trova l’originale)',c.label||'',v=>{c.label=v;persist()}));}
+   if(editable){card.append(field(nativeChoiceLinked(e)?'Etichetta scelta (collegata quando il gioco riconosce l’ID)':'Etichetta scelta (SOLO DOCUMENTAZIONE: elenco dinamico)',c.label||'',v=>{c.label=v;persist()}));}
    else s(card,'p','atlas-native-current',c.label||'');
-   if(linked){stableEditorField(card,e,'choice/'+c.id+'/description','Descrizione mostrata sotto la scelta',editable,'La decisione viene riconosciuta per ID. I dati dinamici sono preservati da {{originale}}.',e.id==='primo-patto'?(originalEvents.find(x=>x.id===e.id).completeNarratives[{scorte_comuni:4,sostegno_giovani:5,sostegno_adulti:6,sostegno_fragili:7,tutela_locale:8,autonomia:9}[c.id]]?.text||'{{originale}}'):'{{originale}}');}
+   if(linked&&nativeChoiceLinked(e)){stableEditorField(card,e,'choice/'+c.id+'/description','Descrizione mostrata sotto la scelta',editable,'La decisione viene riconosciuta per ID. I dati dinamici sono preservati da {{originale}}.',e.id==='primo-patto'?(originalEvents.find(x=>x.id===e.id).completeNarratives[{scorte_comuni:4,sostegno_giovani:5,sostegno_adulti:6,sostegno_fragili:7,tutela_locale:8,autonomia:9}[c.id]]?.text||'{{originale}}'):'{{originale}}');}
    if(c.effect)s(card,'p','atlas-native-context','Effetto descritto nella scheda (non modificabile dal JSON): '+c.effect);
    const rows=indexed.filter(x=>x.role==='choice'&&nativeGuessChoice(e,x.row,x.i)===c.id);
    if(!rows.length)s(card,'p','helper','Nessuna descrizione del motore collegata con certezza a questa scelta.');
@@ -850,7 +855,12 @@ const AtlasEditor = (()=>{
     const from=orig.completeNarratives[n].text;
     add(e.id,slot,stableValue(e,slot,from),from,from);
    }
-   for(let i=0;i<reg.choiceIds.length;i++){const key=reg.choiceIds[i],origCh=orig.choices?.find(c=>c.id===key),current=e.choices?.find(c=>c.id===key);
+   if(!nativeChoiceLinked(e)){
+    const changedChoice=(e.choices||[]).some(c=>{const before=orig.choices?.find(x=>x.id===c.id);return before&&c.label!==before.label;});
+    const changedSlot=Object.keys(e.nativeSlotTexts||{}).some(k=>k.startsWith('choice/'));
+    if(changedChoice||changedSlot)warnings.push(e.title+': scelte generate dinamicamente, modifiche editoriali NON esportate in v1.61 per evitare collegamenti per posizione.');
+   }
+   for(let i=0;nativeChoiceLinked(e)&&i<reg.choiceIds.length;i++){const key=reg.choiceIds[i],origCh=orig.choices?.find(c=>c.id===key),current=e.choices?.find(c=>c.id===key);
     if(!origCh||!current)continue;
     add(e.id,'choice/'+key+'/label',current.label,origCh.label);
     let defaultDesc='{{originale}}',defaultOut='{{originale}}';
