@@ -1,0 +1,28 @@
+{
+  "project": "Mio Civ — Le Prime Lune",
+  "kit_version": "1.0",
+  "snapshot_date": "2026-10-18",
+  "note": "Gli hash identificano la baseline; con nuove versioni aggiornare stato e registro prima di rilasciare.",
+  "official_files": {
+    "game": {
+      "path": "gioco/MioCiv_LePrimeLune_v1_61_Coorti_Nutrizione_Tradizioni_Atlante_v3_0.html",
+      "sha256": "02afecbd7bef2de037148680b9d319bb83f7db4b6fe3324aca57675d72435de7",
+      "size_bytes": 1355679
+    },
+    "atlas": {
+      "path": "atlante/MioCiv_Atlante_degli_Eventi_v3_0_Slot_Stabili.html",
+      "sha256": "37ba288c39e17da9b0bded38c098414c636dcbc2811a94d88d367c0b85db6908",
+      "size_bytes": 717739
+    }
+  },
+  "core_documents": [
+    "README_PRIMA_DI_INIZIARE.md",
+    "ISTRUZIONI_IA.md",
+    "ISTRUZIONI_PROGETTO_CHATGPT.txt",
+    "STATO_PROGETTO.md",
+    "ARCHITETTURA.md",
+    "REGISTRO_MODIFICHE.md",
+    "PASSAGGIO_TRA_IA.md",
+    "CHECKLIST_RILASCIO.md"
+  ]
+}
