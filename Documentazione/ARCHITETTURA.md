@@ -37,7 +37,7 @@ Nel motore del gioco, la variabile `S` rappresenta lo stato corrente; `ui` conse
 
 Nel file dell’Atlante:
 - I dati degli eventi sono incorporati in `<script id="atlasData" type="application/json">…</script>`.
-- L’editor salva localmente sotto `miociv_atlante_eventi_v3_0`.
+- L’editor v3.1 salva localmente sotto `miociv_atlante_eventi_v3_1`, con recupero conservativo da `miociv_atlante_eventi_v3_1_candidato` e `miociv_atlante_eventi_v3_0` oltre alle chiavi precedenti. I dati locali non sono incorporati nell’HTML.
 - Le **43** schede native sono descritte dal registro `NATIVE_SLOT_REGISTRY`.
 - Esportazioni differenti hanno scopi differenti: progetto editoriale, testi collegati, e pacchetto eventi.
 
@@ -48,12 +48,12 @@ Nel file del gioco:
 - `EventAdapter` lavora con `miociv-event-pack/2.0`; non convertire gli eventi originali in nuovi pacchetti senza una decisione esplicita.
 
 **Esempio di slot verificato:** `primo-patto/choice/scorte_comuni/description`.  
-**Esempio di elemento critico:** la terza scelta in `uno-molti` conserva nel registro un vecchio ID mentre la v1.61 l’ha trasformata nella scelta sulla precedenza ai cacciatori. Vedi `STATO_PROGETTO.md`.
+**Esempio di compatibilità importante:** la terza scelta in `uno-molti` conserva l'ID storico nel registro ma l’editor v3.1 ne documenta il significato v1.61 («Nutrire prima chi va a caccia»). La mappatura resta posizionale, quindi non rinominare ID né cambiare ordine senza una migrazione esplicita. Vedi `STATO_PROGETTO.md`.
 
 ### Flusso di personalizzazione
 
 ```text
-Atlante v3.0 → modifica un campo collegato → esporta JSON miociv-native-slots/2.0
+Atlante v3.1 → modifica un campo collegato → esporta JSON miociv-native-slots/2.0
          ↓
 Gioco v1.61 → Impostazioni → Testi con ID stabili → importa il JSON
          ↓
