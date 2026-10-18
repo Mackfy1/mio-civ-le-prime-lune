@@ -615,7 +615,7 @@ const AtlasEditor = (()=>{
  function nativeTitleLinked(e){return !!NATIVE_SLOT_REGISTRY[e.id]&&NATIVE_TITLE_KINDS.has(NATIVE_SLOT_REGISTRY[e.id].kind);}
  // v1.61: tradition-focus elenca candidature DINAMICHE (massimo 15) e NativeSlots.choiceId
  // le associa solo per indice. Gli ID statici dell'Atlante qui NON sono affidabili.
- function nativeChoiceLinked(e){return e.id!=='peso-scelta';}
+ function nativeChoiceLinked(e){return e.id!=='peso-scelta'&&(NATIVE_SLOT_REGISTRY[e.id]?.choiceIds?.length||0)>0;}
  function nativeSlotInventory(e){
    const reg=NATIVE_SLOT_REGISTRY[e.id];if(!reg)return {count:0,descriptors:[]};
    const countChoices=nativeChoiceLinked(e)?reg.choiceIds.length:0,summary=['incipit: 1'];
@@ -623,7 +623,8 @@ const AtlasEditor = (()=>{
    if(countChoices)summary.push('etichette: '+countChoices,'descrizioni: '+countChoices);
    if(reg.outcome)summary.push('esiti: '+countChoices);
    if(e.id==='primo-patto')summary.push('scene alternative: 3');
-   if(!nativeChoiceLinked(e))summary.push('scelte dinamiche: SOLO DOCUMENTAZIONE, nessuna esportazione per posizione');
+   if(e.id==='peso-scelta')summary.push('scelte dinamiche: SOLO DOCUMENTAZIONE, nessuna esportazione per posizione');
+   else if(!countChoices&&(e.choices||[]).length)summary.push('passaggi catalogati: SOLO DOCUMENTAZIONE, non sono scelte native');
    const count=1+Number(nativeTitleLinked(e))+countChoices*2+(reg.outcome?countChoices:0)+(e.id==='primo-patto'?3:0);
    return {count,descriptors:summary};
  }
@@ -644,7 +645,8 @@ const AtlasEditor = (()=>{
   if(e.id==='primo-patto')s(note,'p','atlas-native-good','✓ Il Primo Patto ha tre rami di incipit e sei scelte collegate con ID propri.');
   else if(counts.review)s(note,'p','atlas-native-warning','⚠ Questa scheda conserva testi estratti in precedenza. I frammenti da identificare NON sono varianti già collegate e garantite nel gioco.');
   const linked=NATIVE_SLOT_REGISTRY[e.id];if(linked){const coverage=nativeSlotInventory(e);s(note,'p','atlas-native-good','Registro tecnico v1.61: '+linked.kind+' · '+coverage.count+' campi con indirizzo stabile ('+coverage.descriptors.join(' · ')+').');s(note,'p','atlas-native-context','Verifica del codice, NON prova in partita. Le trascrizioni storiche nella sezione 7 non diventano esportabili cambiando il loro ruolo.');
-   if(!nativeChoiceLinked(e))s(note,'p','atlas-native-warning','⚠ Le opzioni di questo evento sono create dinamicamente dal gioco (fino a 15) fra razioni, garanzia comune, precedenza ai cacciatori, consuetudini di lavoro, scorte e tutela venatoria. In v1.61 l’ID viene collegato per posizione: i campi scelta/descrizione/esito di questa scheda sono SOLO DOCUMENTALI e non saranno esportati come patch stabili.');}else s(note,'p','atlas-native-warning','Questo evento non ha un aggancio nel registro v1.61. I testi storici non possono essere esportati come campi attivi.');
+   if(e.id==='peso-scelta')s(note,'p','atlas-native-warning','⚠ Le opzioni di questo evento sono create dinamicamente dal gioco (fino a 15) fra razioni, garanzia comune, precedenza ai cacciatori, consuetudini di lavoro, scorte e tutela venatoria. In v1.61 l’ID viene collegato per posizione: i campi scelta/descrizione/esito di questa scheda sono SOLO DOCUMENTALI e non saranno esportati come patch stabili.');
+   else if(!nativeChoiceLinked(e)&&(e.choices||[]).length)s(note,'p','atlas-native-context','La scheda presenta passaggi descrittivi, non scelte tecniche riconosciute dal gioco. Le relative etichette e descrizioni sono catalogate soltanto nell’Atlante.');}else s(note,'p','atlas-native-warning','Questo evento non ha un aggancio nel registro v1.61. I testi storici non possono essere esportati come campi attivi.');
   const identity=section(root,'1 · Identità e presentazione','Identificativo stabile: '+e.id+(e.sourceId?' · Motore: '+e.sourceId:''));identity.classList.add('wide');
   if(editable)identity.append(field(nativeTitleLinked(e)?'Titolo evento (collegato a ID stabile)':'Titolo scheda (solo catalogo Atlante; NON esportato nel gioco)',e.title,v=>{e.title=v;update(e,'title',v,{refreshUI:false})}));
   else s(identity,'p','atlas-native-current',e.title);
@@ -657,7 +659,7 @@ const AtlasEditor = (()=>{
   if(linked&&['social','predator','expedition','return'].includes(linked.kind)){stableEditorField(intro,e,'intro','Incipit dell’evento · testo visualizzato',editable,'Sostituzione diretta nel momento della visualizzazione. Usa {{originale}} per non perdere i dati dinamici.');
    if(e.id==='primo-patto')for(const [slot,title,index] of [['scene-scarcity','Variante: scarsità ricordata',0],['scene-hunting','Variante: caccia ricordata',1],['scene-default','Variante: nessuna scarsità o caccia prevalente',2]])stableEditorField(intro,e,slot,title,editable,'Il ramo corrispondente è scelto dal motore. Conserva invariati i segnaposto ${…}.',originalEvents.find(x=>x.id===e.id).completeNarratives[index].text);
   }
-  const choices=section(root,'4 · Scelte del giocatore','Le scelte e gli effetti reali restano nel motore. I campi con ID stabile sono esportabili nel gioco v1.61; le vecchie trascrizioni restano documentali.');choices.classList.add('wide','atlas-complete-texts');
+  const choices=section(root,linked?.choiceIds?.length?'4 · Scelte del giocatore':'4 · Passaggi editoriali (non sono scelte native)','Le scelte e gli effetti reali restano nel motore. I campi con ID stabile sono esportabili nel gioco v1.61; le vecchie trascrizioni restano documentali.');choices.classList.add('wide','atlas-complete-texts');
   const outcomes=section(root,'5 · Conseguenze e memoria','Resoconti successivi alle decisioni e testi di risultato. Non sostituiscono gli effetti meccanici.');outcomes.classList.add('wide','atlas-complete-texts');
   const misc=section(root,'6 · Cronache, avvisi e passaggi guidati','Alcuni eventi non aprono una finestra di decisione, ma registrano avvisi, cronache o guide.');misc.classList.add('wide','atlas-complete-texts');
   const review=section(root,'7 · Testi da identificare','Frammenti storici di origine incerta. Puoi attribuire loro una sezione, ma questo NON rende automaticamente riconoscibile il testo dal gioco.');review.classList.add('wide','atlas-complete-texts','atlas-native-review');
@@ -870,7 +872,7 @@ const AtlasEditor = (()=>{
    if(!nativeChoiceLinked(e)){
     const changedChoice=(e.choices||[]).some(c=>{const before=orig.choices?.find(x=>x.id===c.id);return before&&c.label!==before.label;});
     const changedSlot=Object.keys(e.nativeSlotTexts||{}).some(k=>k.startsWith('choice/'));
-    if(changedChoice||changedSlot)warnings.push(e.title+': scelte generate dinamicamente, modifiche editoriali NON esportate in v1.61 per evitare collegamenti per posizione.');
+    if(changedChoice||changedSlot)warnings.push(e.title+(e.id==='peso-scelta'?': scelte generate dinamicamente, modifiche editoriali NON esportate in v1.61 per evitare collegamenti per posizione.':': passaggi editoriali NON collegati a ID di scelta nel motore v1.61; modifiche non esportate.'));
    }
    for(let i=0;nativeChoiceLinked(e)&&i<reg.choiceIds.length;i++){const key=reg.choiceIds[i],origCh=orig.choices?.find(c=>c.id===key),current=e.choices?.find(c=>c.id===key);
     if(!origCh||!current)continue;
