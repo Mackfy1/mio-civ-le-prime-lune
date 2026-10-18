@@ -2,6 +2,20 @@
 
 Questa è la cronologia **a partire dal nuovo metodo di lavoro**. Le versioni storiche precedenti non vengono ricostruite a memoria come se il registro fosse esaustivo.
 
+## 2026-10-18 — Rilascio ufficiale Atlante v3.1 «L’Uno e i Molti»
+
+- **IA / operatore:** Copilot (prima candidata), ChatGPT (revisione e pubblicazione), utente (test browser / esportazione / importazione).
+- **File sorgente esatto:** `Atlante/MioCiv_Atlante_degli_Eventi_v3_0_Slot_Stabili.html` e candidata revisionata in `Atlante/Candidati/`.
+- **File approvato:** `Atlante/MioCiv_Atlante_degli_Eventi_v3_1_Uno_e_Molti.html` (SHA-256 nel `MANIFEST.json`).
+- **Modifiche:** terza scelta dell'evento «L’Uno e i Molti» allineata al motore v1.61 (`priorita_cacciatori`); identità degli ID stabili mantenuta; testo di esito dinamico tramite `{{originale}}`; metadati, nomi JSON e salvataggi locali allineati alla versione v3.1 con fallback sui precedenti archivi.
+- **Moduli invariati:** HTML del gioco v1.61 e le sue meccaniche; tutte le altre 42 schede dell'Atlante; schema `miociv-native-slots/2.0` e `miociv-atlas/2.0`.
+- **Test eseguiti:** confronto dei 43 eventi e dei registri; JSON incorporato e sintassi JS validi; simulazione mirata della migrazione degli standard v3.0; utente ha confermato apertura e terza scelta corretta nell'Atlante candidato; JSON di testo collegato analizzato (1 patch valida, 0 avvisi), importazione nel gioco v1.61 confermata con «1 collegamento stabile».
+- **Test non eseguiti:** visualizzazione della scelta in una partita con evento effettivamente attivato; prova di migrazione di un vero progetto v3.0 personalizzato; apertura e prova dei comandi del file ufficiale finale dopo il cambio dei metadati.
+- **Esito:** approvata come versione ufficiale dell'editor sulla base dei test disponibili, con le limitazioni sopra documentate.
+- **Reversibilità:** precedente editor v3.0 recuperabile dalla cronologia GitHub; candidata v3.1 rimasta in `Atlante/Candidati/`. Il gioco v1.61 non è cambiato.
+
+---
+
 ## 2026-10-18 — Revisione candidata Atlante v3.1 «L’Uno e i Molti»
 
 **Tipo:** revisione ChatGPT della candidata consegnata da Copilot, non nuova versione ufficiale.
