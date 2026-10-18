@@ -22,7 +22,7 @@ Verifica e scrivi nel rapporto:
 - Moduli / funzioni coinvolti e loro dipendenze.
 - Quali meccaniche devono rimanere identiche.
 - Se la richiesta riguarda **testi originali**, **nuovi eventi**, **regole della simulazione**, **interfaccia** oppure **salvataggi**.
-- Incompatibilità conosciute, in particolare la scheda dell’Atlante v3.0 su **L’Uno e i Molti** (si veda `STATO_PROGETTO.md`).
+- Incompatibilità conosciute e limitazioni residue: la scheda «L’Uno e i Molti» è allineata nell'Atlante v3.1, ma l'ID storico della terza scelta e il collegamento posizionale v1.61 devono essere preservati (vedi `STATO_PROGETTO.md`).
 
 Se manca un file indispensabile, chiedilo invece di ricrearlo. Se sono presenti più versioni con lo stesso numero, identifica la base dal **contenuto**, non solo dal nome.
 
@@ -37,7 +37,7 @@ Se manca un file indispensabile, chiedilo invece di ricrearlo. Se sono presenti 
 
 ## 4. Distinguere i JSON
 
-- **`miociv-native-slots/2.0`:** sostituisce i testi collegati a slot stabili dell’Atlante v3.0, non cambia le meccaniche.
+- **`miociv-native-slots/2.0`:** sostituisce i testi collegati a slot stabili dell’Atlante v3.1, non cambia le meccaniche.
 - **`miociv-native-texts/1.0`:** compatibilità con precedenti sostituzioni basate sulle frasi, meno affidabili.
 - **`miociv-event-pack/2.0`:** pacchetti di nuovi eventi supportati dall’adattatore, con condizioni e azioni approvate.
 - **`miociv-atlas/2.0`:** progetto editoriale dell’Atlante, non equivalente al JSON dei soli testi.
