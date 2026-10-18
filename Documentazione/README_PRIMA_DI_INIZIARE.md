@@ -1,20 +1,22 @@
 # Mio Civ — Kit di sviluppo condiviso
 
-**Edizione del kit:** 1.0 · **Data dello snapshot:** 18 ottobre 2026  
-**Gioco di riferimento:** v1.61, *Coorti, nutrizione e tradizioni*, con collegamento all’Atlante v3.0.  
-**Atlante di riferimento:** v3.0, *Slot stabili*.  
-**Stato:** snapshot per organizzare il lavoro tra ChatGPT e Microsoft 365 Copilot in Teams. Non è una nuova versione del motore.
+**Edizione dell'archivio di sviluppo:** 1.1 · **Data dello snapshot:** 18 ottobre 2026  
+**Gioco di riferimento:** v1.61, *Coorti, nutrizione e tradizioni*, compatibile con l’Atlante v3.1.  
+**Atlante di riferimento:** v3.1, *L’Uno e i Molti allineato*, con ID stabili.  
+**Stato:** repository ufficiale condiviso tra ChatGPT e Microsoft 365 Copilot in Teams; il motore del gioco rimane v1.61.
 
 ## Da dove si parte
 
-La **fonte di verità** è il contenuto della cartella `Gioco/` e della cartella `Atlante/` in questo snapshot, poi le rispettive versioni promosse a ufficiali nel corso del lavoro. I riferimenti completi sono in `STATO_PROGETTO.md`. Non ripartire da un HTML di una chat precedente perché ha un numero di versione apparentemente simile.
+La **fonte di verità** è il file ufficiale indicato in `Documentazione/STATO_PROGETTO.md`, non il primo HTML trovato nelle cartelle. Le candidate sono in `Gioco/Candidati/` e `Atlante/Candidati/`; le versioni superate sono nella cronologia GitHub. I riferimenti completi sono in `STATO_PROGETTO.md`. Non ripartire da un HTML di una chat precedente perché ha un numero di versione apparentemente simile.
 
 ```text
-MioCiv_Kit_Sviluppo_v1_61_Atlante_v3_0/
+mio-civ-le-prime-lune/
 ├── Gioco/
-│   └── MioCiv_LePrimeLune_v1_61_Coorti_Nutrizione_Tradizioni_Atlante_v3_0.html
+│   ├── MioCiv_LePrimeLune_v1_61_Coorti_Nutrizione_Tradizioni_Atlante_v3_0.html
+│   └── Candidati/
 ├── Atlante/
-│   └── MioCiv_Atlante_degli_Eventi_v3_0_Slot_Stabili.html
+│   ├── MioCiv_Atlante_degli_Eventi_v3_1_Uno_e_Molti.html
+│   └── Candidati/
 ├── Documentazione/
 │   ├── README_PRIMA_DI_INIZIARE.md
 │   ├── ISTRUZIONI_IA.md
@@ -24,6 +26,7 @@ MioCiv_Kit_Sviluppo_v1_61_Atlante_v3_0/
 │   ├── REGISTRO_MODIFICHE.md
 │   ├── PASSAGGIO_TRA_IA.md
 │   └── CHECKLIST_RILASCIO.md
+├── Riferimenti/
 ├── Strumenti/
 │   └── verifica_base.py
 └── MANIFEST.json
