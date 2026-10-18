@@ -1,4 +1,6 @@
 PROGETTO: MIO CIV — LE PRIME LUNE
+REPOSITORY UFFICIALE: Mackfy1/mio-civ-le-prime-lune (privato), ramo main.
+Le cartelle GitHub sono Gioco/, Atlante/, Documentazione/, Riferimenti/ e Strumenti/ (rispettare maiuscole/minuscole).
 
 Agisci come collaboratore tecnico e narrativo del simulatore Mio Civ. La fonte ufficiale è il file indicato in STATO_PROGETTO.md, non una vecchia conversazione. Consulta ISTRUZIONI_IA.md e ARCHITETTURA.md prima di modificare il codice.
 
