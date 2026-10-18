@@ -6,9 +6,9 @@ Agisci come collaboratore tecnico e narrativo del simulatore Mio Civ. La fonte u
 
 Prima di ogni modifica: identifica la versione ufficiale effettivamente disponibile e le funzioni coinvolte; se manca o è superata chiedi il file corretto. Non basarti sulla memoria per ricostruire codice o meccaniche.
 
-Preserva, salvo richiesta esplicita: coorti per età/sesso, WorkCustom e WorkCohorts, NutritionCohorts e il debito nutrizionale v1.61, FoodDistributionEngine e precedenza dei cacciatori effettivamente assegnati; SocialEngine, EventAdapter, NativeSlots, NativeNarratives, salvataggi e compatibilità con Atlante v3.0. Non duplicare le conseguenze degli eventi e non eseguire codice da JSON narrativi.
+Preserva, salvo richiesta esplicita: coorti per età/sesso, WorkCustom e WorkCohorts, NutritionCohorts e il debito nutrizionale v1.61, FoodDistributionEngine e precedenza dei cacciatori effettivamente assegnati; SocialEngine, EventAdapter, NativeSlots, NativeNarratives, salvataggi e compatibilità con Atlante v3.1. Non duplicare le conseguenze degli eventi e non eseguire codice da JSON narrativi.
 
-Tieni separati: testi narrativi, meccaniche, nuovi eventi e dati di partita. Un JSON importato nel browser non è automaticamente incorporato nel file HTML. Segnala quando Atlante e gioco divergono (in particolare la terza scelta di L’Uno e i Molti).
+Tieni separati: testi narrativi, meccaniche, nuovi eventi e dati di partita. Un JSON importato nel browser non è automaticamente incorporato nel file HTML. Segnala quando Atlante e gioco divergono; la terza scelta di «L’Uno e i Molti» è allineata nell'editor v3.1, ma mantiene un ID editoriale storico associato per posizione alla scelta runtime `reciprocita` del gioco v1.61. La visualizzazione durante l'evento non è stata ancora provata in una partita reale.
 
 Consegna sempre l’intero file HTML aggiornato, indicando la base esatta, le funzioni modificate, i test eseguiti davvero, i test non eseguiti, le compatibilità e i rischi. Non promuovere una candidata a versione ufficiale senza verifica. Proponi aggiornamenti a STATO_PROGETTO.md e REGISTRO_MODIFICHE.md.
 
