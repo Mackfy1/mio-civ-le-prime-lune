@@ -7,15 +7,15 @@
 
 ## Da dove si parte
 
-La **fonte di verità** è il contenuto della cartella `gioco/` e della cartella `atlante/` in questo snapshot, poi le rispettive versioni promosse a ufficiali nel corso del lavoro. I riferimenti completi sono in `STATO_PROGETTO.md`. Non ripartire da un HTML di una chat precedente perché ha un numero di versione apparentemente simile.
+La **fonte di verità** è il contenuto della cartella `Gioco/` e della cartella `Atlante/` in questo snapshot, poi le rispettive versioni promosse a ufficiali nel corso del lavoro. I riferimenti completi sono in `STATO_PROGETTO.md`. Non ripartire da un HTML di una chat precedente perché ha un numero di versione apparentemente simile.
 
 ```text
 MioCiv_Kit_Sviluppo_v1_61_Atlante_v3_0/
-├── gioco/
+├── Gioco/
 │   └── MioCiv_LePrimeLune_v1_61_Coorti_Nutrizione_Tradizioni_Atlante_v3_0.html
-├── atlante/
+├── Atlante/
 │   └── MioCiv_Atlante_degli_Eventi_v3_0_Slot_Stabili.html
-├── documentazione/
+├── Documentazione/
 │   ├── README_PRIMA_DI_INIZIARE.md
 │   ├── ISTRUZIONI_IA.md
 │   ├── ISTRUZIONI_PROGETTO_CHATGPT.txt
@@ -24,12 +24,12 @@ MioCiv_Kit_Sviluppo_v1_61_Atlante_v3_0/
 │   ├── REGISTRO_MODIFICHE.md
 │   ├── PASSAGGIO_TRA_IA.md
 │   └── CHECKLIST_RILASCIO.md
-├── strumenti/
+├── Strumenti/
 │   └── verifica_base.py
 └── MANIFEST.json
 ```
 
-## Workflow semplice, senza GitHub
+## Workflow alternativo, senza GitHub
 
 1. Mantieni **un’unica cartella ufficiale** accessibile ai tuoi dispositivi secondo le regole aziendali; per l’ufficio, usa solo servizi e file autorizzati.
 2. Quando chiedi un cambiamento a ChatGPT o Copilot, allega **l’HTML ufficiale più recente** e `ISTRUZIONI_IA.md`, oppure usa una configurazione che dia realmente accesso a quei file. Per modifiche importanti allega anche `STATO_PROGETTO.md` e il capitolo pertinente di `ARCHITETTURA.md`.
@@ -38,9 +38,9 @@ MioCiv_Kit_Sviluppo_v1_61_Atlante_v3_0/
 5. Dopo l’approvazione, **una sola nuova versione diventa ufficiale**. Aggiorna il percorso nel `STATO_PROGETTO.md` e aggiungi la riga nel `REGISTRO_MODIFICHE.md`.
 6. La prossima IA riceve quella versione approvata, non l’ultima bozza trovata nella cronologia delle chat.
 
-### Quando usare GitHub
+### Repository GitHub attivo
 
-GitHub è opzionale per iniziare. Quando l’accesso sarà possibile, usa un repository privato (se consentito) per conservare la cronologia, confrontare i cambiamenti e ripristinare versioni. Il collegamento con Copilot *in Teams* non va dato per scontato: in assenza di accesso diretto al repository, continua a passare HTML e documenti come allegati.
+L'archivio ufficiale è il repository privato `Mackfy1/mio-civ-le-prime-lune`, ramo `main`. Le cartelle sono `Gioco/`, `Atlante/`, `Documentazione/`, `Riferimenti/` e `Strumenti/`. GitHub conserva la cronologia: prima di modificare il gioco recupera sempre il file indicato in `Documentazione/STATO_PROGETTO.md`. Il collegamento con Copilot *in Teams* non va dato per scontato: senza accesso diretto al repository, continua a passare l'HTML e le istruzioni come allegati. Pubblica soltanto versioni verificate.
 
 ### Come usare un Progetto ChatGPT
 
