@@ -80,6 +80,12 @@ La colonna *campi* è il numero degli indirizzi dichiarati dal registro v1.61, *
 | 42 | Lo spirito della comunità è fragile | `morale-fragile` | signal | 2 | Segnale selezionato per titolo |
 | 43 | Prelievo di riserva per la spedizione | `prelievo-scorte-spedizione` | chronicle | 2 | Cronaca per titolo corrente |
 
+## Rischi di mapping verificati con il codice del gioco
+
+**Scelte dinamiche di `tradition-focus` (`peso-scelta`).** Le decisioni sono prodotte da `SocialEngine.traditionCandidates()`, con un elenco ordinato per rilevanza che comprende razioni, garanzia, precedenza ai cacciatori, consuetudini di lavoro, scorte e tutela venatoria (fino a 15 opzioni nell'evento). Il motore `NativeSlots.choiceId()` usa qui il solo indice della scelta e il registro dell'Atlante elenca quattro categorie fisse. **È un possibile collegamento al testo sbagliato**, non soltanto una lacuna documentale. La candidata non genera le 12 patch scelta/descrizione/esito di questa scheda e produce un avviso se sono modificati campi pertinenti. **Attenzione:** il gioco v1.61 può ancora accettare pacchetti legacy contenenti quegli ID; la protezione introdotta riguarda l'esportazione della candidata, non le importazioni arbitrarie nel motore. Una futura correzione al gioco dovrà usare l'ID reale del candidato selezionato anziché la posizione, con migrazione dei vecchi JSON.
+
+**Guida e resoconto spedizione.** `tutorial-lavoro` descrive sei passi editoriali e `resoconto-spedizione` conserva due righe di catalogo aggiuntive, ma i rispettivi registri non dichiarano alcun ID di scelta. Questi elementi ora sono segnalati come **passaggi non giocabili** e le modifiche alle loro etichette non vengono esportate come scelte. Il titolo della guida invece è agganciato tramite `NativeSlots.apply` e ora può essere esportato.
+
 ## Riscontro statico dei 335 estratti nel sorgente v1.61
 
 È disponibile anche l'archivio strutturato `Atlante/Candidati/AUDIT_335_ESTRATTI_v1_61_v3_2.json`, con una voce per ciascuno dei 335 estratti, posizione e ID scheda, indizio di corrispondenza, caratteri e possibile presenza di codice.
@@ -100,6 +106,16 @@ La colonna *campi* è il numero degli indirizzi dichiarati dal registro v1.61, *
 **Frammenti storici.** Le schede dell'Atlante contengono trascrizioni più antiche della versione attuale. Per renderle davvero personalizzabili bisogna identificare il relativo punto d'aggancio nel codice v1.61, poi proporre una modifica separata e compatibile al gioco: non basta spostarle da «Da identificare» a «Conseguenze».
 
 **Compatibilità.** Il formato dei testi rimane `miociv-native-slots/2.0`; quello dei progetti `miociv-atlas/2.0`. Gli ID tecnici e tutte le 43 schede sono invariati.
+
+## Verifica isolata dei percorsi runtime dichiarati
+
+Utilizzando i metodi `valid()`, `eventId()` e `choiceId()` **estratti direttamente dal gioco v1.61**:
+
+- **302/302 indirizzi** che la candidata offre per l'esportazione sono riconosciuti dal validatore `NativeSlots.valid()`.
+- Gli **12 ID di `peso-scelta` esclusi** sarebbero anch'essi accettati dal gioco v1.61: la differenza è la sicurezza semantica della mappatura, non la validità formale.
+- Le associazioni `kind`/`eventId` verificate per i principali tipi di decisione (`social`, `predator-incident`, `abandoned-return`, `expedition`) non presentano discrepanze.
+- Un test isolato di `stableTextEdits()` dimostra che il titolo della guida viene esportato, i passaggi editoriali e le scelte dinamiche bloccati non vengono esportati, e la descrizione della terza scelta di «L’Uno e i Molti» continua a essere esportabile.
+- Questi sono test **di codice**; non certificano l'esito di tutte le scelte né il comportamento del browser.
 
 ## Verifiche realmente eseguite
 
