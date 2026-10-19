@@ -110,3 +110,9 @@ Prima di spostare qualsiasi effetto da un handler nativo a un interprete tipizza
 Per rollback usare la tripla già testata **Atlante v4.7 / Gioco v1.62.9 / Catalogo v4.7** ai percorsi candidati della tabella. Non cancellare file o salvataggi; esportare prima JSON e partita.
 
 Non modificati `Gioco/MioCiv_LePrimeLune_v1_61_Coorti_Nutrizione_Tradizioni_Atlante_v3_0.html`, `Atlante/MioCiv_Atlante_degli_Eventi_v3_1_Uno_e_Molti.html`, `Documentazione/STATO_PROGETTO.md` o `MANIFEST.json`. **Nessuna promozione senza consenso dell'utente.**
+
+## 9. Conferma successiva dei test manuali — 19 ottobre 2026
+
+L'utente dichiara esplicitamente che **tutti e sei i test manuali** elencati nella sezione 5, relativi alla coppia candidata **Atlante v4.8 / Gioco v1.62.10**, sono **superati**. Registrazione della dichiarazione dell'utente, senza log granulari aggiuntivi: questa conferma non sostituisce i controlli tecnici isolati della sezione 4 e **non equivale a una regressione completa del gioco**. I rischi e limiti della sezione 6 permangono.
+
+**Conseguenza:** la coppia v4.8/v1.62.10 è base candidata manualmente confermata per il successivo intervento. **Nessuna promozione**: gli ufficiali restano **Gioco v1.61 / Atlante v3.1**; `MANIFEST.json` e `Documentazione/STATO_PROGETTO.md` rimangono invariati.
