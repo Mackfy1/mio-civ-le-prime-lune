@@ -33,3 +33,18 @@ Non eseguiti al momento del primo commit: click nel browser, F5, salvataggi pers
 
 ## Rollback
 Tornare ai candidati v5.13 / v1.62.25 con backup dei salvataggi, senza alterare le versioni ufficiali.
+
+## Addendum — prove isolate aggiuntive dopo la pubblicazione
+
+**18 verifiche runtime isolate (PASS)** eseguite con i corpi reali `WorkCustom`, `UnifiedWorkContract514`, `UnifiedWorkEffects514` e dipendenze simulate circoscritte:
+- `WorkCustom.change` del pannello continua a bloccare modifiche durante `S.pending`.
+- `work.access.set` interno riesce invece a modificare la copia `next`, produce lo storico nativo, una memoria sociale e una cronaca.
+- Stato vivo non toccato, chiamata `S` ripristinata, ripetizione identica senza doppio storico, attività bloccata rifiutata.
+- `work.priority.set` aggiorna solo il valore globale nella copia (compreso zero), senza sovrascrivere un override locale, con rifiuto dei valori fuori scala.
+- Le condizioni leggono `planned`, `performed` e `unused` da un `last` reale nella stessa alba; rifiutano valori mancanti e dati di albe precedenti anche per soglie zero e operatori `lte`.
+
+**6 verifiche effettive di `WorkCohorts.assign` + `EconomicVBA.shares` (PASS)** con corpi di codice reali e gruppi simulati: quota proporzionale iniziale; divieto Raccolta = quota Raccolta zero e redistribuzione alla Caccia; limitazione ai maschi rispettata; totale invariato; ripristino accesso = quote iniziali; priorità modificata = quote relative diverse senza inventare capacità.
+
+**6 verifiche sul catalogo (PASS):** accettazione base 3.1 (16 eventi), demo 3.1 (45 eventi), migrazione del demo 3.0 (40 eventi) verso 3.1, preservazione effetti sociali e sanitari nella migrazione, rifiuto di una priorità 7 importata (scala ammessa 0–4).
+
+**Riepilogo:** 44 verifiche di preparazione + 18 runtime del nuovo collegamento + 6 test isolati delle coorti + 6 verifiche di catalogo = **74 controlli positivi**. Nessuna di queste prove equivale a un test completo in browser/F5. Il funzionamento su una partita reale, le altre famiglie di motori e la concorrenza fra schede rimangono non certificati.
