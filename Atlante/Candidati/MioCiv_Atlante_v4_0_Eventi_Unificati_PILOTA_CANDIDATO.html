@@ -1222,7 +1222,7 @@ AtlasEditor.begin();
  function field(parent,label,value,onInput,multi=false){
   const wrap=make('label');wrap.append(make('span','',label));
   const control=make(multi?'textarea':'input');if(!multi)control.type='text';control.value=value;
-  control.addEventListener('change',()=>{const previous=value;try{onInput(control.value);save();notify('Testo aggiornato: salva il JSON quando hai finito.');}catch(err){control.value=previous;notify('Modifica non valida: '+err.message)}});
+  control.addEventListener('change',()=>{const snapshot=copy(pack);try{onInput(control.value);save();showList();showDetail();notify('Testo aggiornato. Esporta il JSON v4 quando hai finito.');}catch(err){pack=snapshot;showList();showDetail();notify('Modifica non valida: '+err.message)}});
   wrap.append(control);parent.append(wrap);
  }
  function showList(){
