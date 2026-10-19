@@ -1,0 +1,45 @@
+# Mio Civ — Rapporto tecnico candidato Atlante v5.5 / Gioco v1.62.17
+
+**19 ottobre 2026 — SOLO CANDIDATO, NON PROMOSSO.** Repository `Mackfy1/mio-civ-le-prime-lune`, ramo `main`.
+
+## Base verificata
+Atlante v5.4 aggiornato con anteprima interattiva (blob `aec2e46dc3375c50fcfa08bbfc2ed7ab034f789d`), Gioco v1.62.16 (blob `b70e99f3709d5f66eb96200347db9c9eea72a63e`). Documenti consultati: `STATO_PROGETTO.md`, `ISTRUZIONI_IA.md`, `ARCHITETTURA.md`, `MANIFEST.json` e rapporto candidato v5.4. Versioni ufficiali **inalterate**: gioco v1.61, Atlante v3.1. Ultima coppia con approvazione manuale: v5.1 / v1.62.13.
+
+## File nuovi
+- `Atlante/Candidati/MioCiv_Atlante_v5_5_Condizioni_Risorse_CANDIDATO.html` (blob `2a7cb5f3054e4d104a0d9eabc9f214824637d755`).
+- `Gioco/Candidati/MioCiv_LePrimeLune_v1_62_17_Condizioni_Risorse_Atlante_v5_5_CANDIDATO.html` (blob `7224f2b09f4b890f8fb1e455708a56f4651ff405`).
+- `Atlante/Unificati/MioCiv_Eventi_Unificati_v5_5_CONDIZIONI_RISORSE_CANDIDATO.json` (blob `279741073849bd3f8d38adc0bca1198a407a438c`).
+- `Documentazione/Candidati/ESEMPIO_CATALOGO_v5_5_SOGLIE_SCORTE_CANDIDATO.json` (blob `f7a3cc5f2a18c2dc2a33a15089378d0d9be5c59b`).
+
+## Funzioni modificate e novità
+Contratto dati dichiarativo `miociv-unified-events/2.2`. `UnifiedCatalogRules44.clean` accetta schemi 2.0, 2.1 e 2.2 e fino a cinque condizioni distinte. Sono disponibili `day.lte`, `population.lte` e otto condizioni sulle scorte (`stock.food`, `stock.wood`, `stock.material`, `stock.medicinal`; ognuna con `.gte` e `.lte`). Le condizioni 2.1 restano invariate.
+
+Nuovo `UnifiedCatalogFacts55.stocks`: legge e somma in modo non mutante i valori regionali di `food`, `wood`, `material`, `medicinal` da `S.regions`. Questa è una quantità globale di scorta presente nelle regioni e **non** la disponibilità alimentare per coorte dopo l'applicazione del diritto alimentare o delle razioni. `EventLab.evaluateNow` e `EventLab.manager` passano i dati reali a `EventLabRules.preview`, che interpreta in modo tipizzato `.gte` e `.lte`.
+
+Editor Atlante: selettore guidato per tutte le quattordici condizioni, massimo cinque condizioni per evento, e anteprima interattiva con alba, popolazione, morale, cibo, legname, materiali e medicinali. I sette valori di prova non toccano la partita. Il catalogo esterno di base conserva i 15 eventi nativi e il registry originario. L'esempio contiene due ulteriori eventi: cronaca automatica sul cibo rimasto e decisione sul legname.
+
+`UnifiedCatalog44.importable` accetta anche i cataloghi 2.1, migrandoli nella nuova coppia; importare un file 2.2 nella vecchia v5.4 non è supportato. I ledger, `EventLab.commit`, le regole di applicazione del morale, le meccaniche native, i salvataggi e la loro chiave restano invariati.
+
+## Test tecnici realmente eseguiti
+- Parsing con V8 dei **5 script JS e 4 JSON embedded** dell'Atlante, e **1 JS e 3 JSON embedded** del Gioco: superato.
+- Validazione catalogo base (16 record) ed esempio (20 record), con entrambi i validatori Atlante/Gioco: superato.
+- Migrazione in isolamento del catalogo 2.1 e 2.0, 16 record conservati in entrambi: superato.
+- Anteprima isolata delle condizioni di scorta: cibo 81 con `<=80` fallisce, cibo 80 supera, legname 18 con `>=10` supera e legname 9 fallisce; popolazione 61 con massimo 60 fallisce: superato.
+- Evento con cinque condizioni distinte: validato.
+- Rifiuto di un'azione sconosciuta `eval` e di una condizione sconosciuta `stock.gold.gte`: superato.
+- JSON incorporati con schema 2.2 coerenti con il catalogo esterno: superato.
+
+**Non eseguiti:** test DOM/browser, salvataggi personali reali, attivazione end-to-end delle nuove cronache e decisioni durante albe vere, verifiche di persistenza cross-session, regressione generale del motore. I test della v5.4 documentati nel rapporto precedente non sono attribuiti alla nuova versione.
+
+## Sei test manuali da eseguire
+1. Nell'Atlante creare una decisione e una cronaca con nuove condizioni di scorta e verificare editor, titoli, scelta degli operatori e limite delle cinque condizioni.
+2. Provare i sette valori dell'anteprima, verificando i confini esatti senza mutare la partita.
+3. Esportare il JSON 2.2; importarlo nel Gioco v1.62.17 e provare anche importazione 2.1 e 2.0.
+4. Abilitare gli eventi nuovi, in una partita di prova, e raggiungere il requisito della cronaca: verificare singola emissione, ledger, mancata ripetizione dopo salvataggio/ricarica.
+5. Provare la decisione basata sul legname: verificare pending, scelta, morale e cronaca una volta soltanto; ricaricare.
+6. Provare su backup di salvataggi precedenti e controllare eventi nativi, predatori, spedizioni, popolazione, `WorkCustom`, `WorkCohorts`, `NutritionCohorts`, `FoodDistributionEngine`, decisioni e salvataggi. Rimangono inoltre pendenti le prove delle candidate v5.2–v5.4.
+
+## Limitazioni, rischi, rollback
+Le soglie sono **globali**, non regionali. Non sono supportate ripetizioni automatiche dello stesso evento: il ledger continua a consumare l'ID una volta. Le condizioni di scorta non prelevano, non assegnano e non modificano risorse: le nuove operazioni sulle risorse richiedono contratti separati. Soglie intere da zero a un milione; il motore confronta i quantitativi numerici reali, l'anteprima richiede interi. Le personalizzazioni JSON e salvataggi vanno sottoposti a backup prima di prove manuali.
+
+Per rollback usare Atlante v5.4, Gioco v1.62.16 e catalogo 2.1, tutti conservati. Nessuna modifica a `STATO_PROGETTO.md`, `MANIFEST.json` o agli HTML ufficiali.
