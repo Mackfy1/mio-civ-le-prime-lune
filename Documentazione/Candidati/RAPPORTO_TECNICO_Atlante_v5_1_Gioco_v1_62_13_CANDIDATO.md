@@ -89,3 +89,10 @@ Resta il debito architetturale della baseline numerica (`reference.length!==14`)
 - Importare vecchi JSON conserva i loro record ma può rimpiazzare personalizzazioni successive non presenti nell'import: prima esportare sempre partita e catalogo.
 - **Rollback:** riprendere Atlante **v5.0**, Gioco **v1.62.12**, catalogo **v5.0** ai blob del §2. Mantenere tutti i precedenti file candidati.
 - **Ufficiali non modificati**: Gioco v1.61 e Atlante v3.1; `MANIFEST.json` e `STATO_PROGETTO.md` invariati. Nessuna promozione senza conferma specifica dell'utente.
+
+
+## 9. Conferma successiva dei test manuali — 19 ottobre 2026
+
+L'utente ha confermato esplicitamente che **tutti e sei i test manuali** della coppia candidata **Atlante v5.1 / Gioco v1.62.13** elencati nel §6 sono stati **superati**. La registrazione riguarda una **conferma manuale riferita dall'utente**, non ulteriori verifiche automatiche né una regressione completa su tutte le meccaniche. Le prove tecniche del §5 rimangono distinte dalle prove manuali.
+
+**Decisione:** Atlante v5.1 / Gioco v1.62.13 è la **base candidata confermata manualmente** per il successivo sviluppo incrementale. **Nessuna promozione**: le versioni ufficiali rimangono **Gioco v1.61** e **Atlante v3.1**. Gli HTML ufficiali, `Documentazione/STATO_PROGETTO.md` e `MANIFEST.json` non vengono modificati.
