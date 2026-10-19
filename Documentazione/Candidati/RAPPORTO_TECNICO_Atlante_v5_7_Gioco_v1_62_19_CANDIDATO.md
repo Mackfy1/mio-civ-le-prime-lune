@@ -68,3 +68,11 @@ Il controllo incrociato ha identificato e corretto nel **Gioco candidato** una w
 **5/5 nuovi test di importazione PASS, realmente eseguiti** direttamente contro il metodo `UnifiedCatalog44.importable` estratto dall'HTML candidato pubblicato, con fixture controllate per `document`, `NativeSlotRegistry` e `NativeContracts53`: cataloghi 2.0, 2.1, 2.2, 2.3 normalizzati tutti al nuovo schema **2.4** mantenendo 16 eventi; catalogo dimostrativo 2.4 accettato con **20 eventi**. Distinguere questi test isolati dai test in browser non svolti. Il precedente risultato **45/45** resta valido: totale incrementale **50 verifiche superate (45 + 5)**, senza attribuire nuove prove al browser.
 
 Le versioni ufficiali e il manifest restano invariati.
+
+## Riscontro manuale dell'utente — 19 ottobre 2026
+
+Dopo la consegna della coppia **Atlante v5.7 / Gioco v1.62.19**, l'utente ha risposto **«ok funziona»** alla proposta di verifica manuale (editor e catalogo dimostrativo, scelta regionale di risorse nel Gioco). Si registra un **riscontro manuale positivo dichiarato dall'utente**, senza attribuire specifici valori misurati o singoli sottotest non descritti esplicitamente.
+
+**Portata della conferma:** non sono stati comunicati screenshot, misure di scorte prima/dopo per r1 e altri insediamenti, né conferme separate dell'esecuzione del test F5, dell'importazione di cataloghi storici reali o di casi limite con cibo protetto. Tali prove non possono essere considerate esaustivamente documentate sulla sola base del riscontro sintetico. Restano validi i **50 test automatici isolati** documentati sopra e i limiti dei test browser non automatizzati.
+
+**Nessuna promozione richiesta:** la coppia v5.7/v1.62.19 resta **CANDIDATA**. Gioco v1.61 e Atlante v3.1 restano ufficiali; `STATO_PROGETTO.md`, `MANIFEST.json` e i file ufficiali non sono modificati.
