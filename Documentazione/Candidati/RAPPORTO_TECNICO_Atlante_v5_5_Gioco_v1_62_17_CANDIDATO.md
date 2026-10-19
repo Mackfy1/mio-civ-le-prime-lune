@@ -95,3 +95,24 @@ L'utente conferma che, nel Gioco candidato v1.62.17, impostando **«Sopravvivere
 **Non ancora verificati esplicitamente:** i valori di cibo effettivamente distribuito e consumato rispetto alla quantità prelevabile, l'impossibilità di creare risorse, la corretta contabilizzazione delle riserve protette, la progressione del debito nutrizionale per coorte età/sesso, e gli effetti effettivi su lavoro e mortalità. Non dichiarare superato l'intero sottosistema `FoodDistributionEngine` / `NutritionCohorts` sulla sola base del dimezzamento delle razioni richieste.
 
 **Prossimo controllo:** leggere nel pannello tecnico del Cibo il rapporto fra «Razione desiderata nell'ultima alba» ed «Effettivamente distribuito», verificando che la seconda non superi la prima e che le scorte non diventino negative. Nessuna promozione delle versioni ufficiali.
+
+## Aggiornamento — prima suite di regressione automatica isolata (19 ottobre 2026)
+
+L'utente ha confermato inoltre che, con **razioni al 50%**, i campi **«Razione desiderata nell'ultima alba»** ed **«Effettivamente distribuito»** hanno lo stesso valore. È una verifica manuale positiva in condizioni di approvvigionamento sufficiente; **non prova la correttezza del limite in scarsità**.
+
+### Esecuzione tecnica effettiva
+Sono stati letti direttamente da GitHub gli HTML integrali della candidata **Gioco v1.62.17** (blob `7224f2b09f4b890f8fb1e455708a56f4651ff405`) e della precedente **v1.62.16** (blob `b70e99f3709d5f66eb96200347db9c9eea72a63e`). I moduli effettivi, estratti dalla sorgente e caricati in ambiente JavaScript V8 isolato con dipendenze controllate, hanno superato **63 controlli su 63, nessun fallimento**.
+
+Verifiche incluse:
+- `RationPolicy`: fattori normali (100%), moderati (90%), ridotti (75%), minimi (50%) e fallback per valori sconosciuti.
+- `FoodDistributionEngine.plan`: disponibilità nulla, insufficiente, sufficiente ed eccedente, per ciascuno dei quattro diritti alimentari; verifica del vincolo «distribuito <= disponibile e fabbisogno», dell'assenza di allocazioni negative e del limite del bisogno per fascia. Verificati inoltre gli effetti delle precedenze per giovani, adulti, fragili e distribuzione proporzionale.
+- `FoodDistributionEngine.hunterPlan`: precedenza dei cacciatori attivi su fixture di assegnazione lavorativa, senza creazione di cibo né consumo in assenza di provviste.
+- `WorkCustom` / `WorkCohorts`: divieto totale Raccolta, assegnazione esclusiva a uomini/donne, ripristino generale, rifiuto di attività inesistenti e conservazione della somma delle capacità di lavoro allocate.
+- `NutritionCohorts` / `HungerEngine`: debito distinto per mese d'età e sesso; crescita per scarsità ripetuta, recupero con alimentazione piena e assenza di debito se ben nutriti; relazione fra fame e capacità di lavoro; vincoli sul rischio.
+- `DemographyV119` / `DemographySex`: somma delle fasce e conteggio per sesso coerenti con una popolazione di prova.
+- Confronto testuale esatto di **19 moduli** fondamentali fra v1.62.16 e v1.62.17, tutti risultati identici: `WorkCustom`, `WorkCohorts`, `NutritionCohorts`, `FoodDistributionEngine`, `HungerEngine`, `SocialEngine`, `PredatorIncidentEngine`, `EventAdapter`, `NativeSlots`, `NativeNarratives`, `UnifiedEventDispatcher`, `CivEngine`, `DemographyV119`, `DemographySex`, `FaunaEngine`, `WorkEngine`, `RegionEngine`, `OriginEngine`, `NativeContracts53`.
+
+### Portata reale e limiti
+**63/63 = prove statiche e di unità con fixture controllate: non 63 albe simulate nel Gioco integrale.** Non eseguiti in questa sessione: avvio dell'HTML completo in browser con le sue dipendenze effettive, simulazione end-to-end di centinaia di albe, evoluzione reale di fauna e predatori, migrazione completa salvataggi storici e regressione visiva. I test isolati sono stati eseguiti realmente; non è stata pubblicata una suite CI autonoma su GitHub.
+
+**Prossima priorità:** costruire o eseguire una regressione integrata headless sull'HTML completo e trasformare le verifiche ripetibili in una suite mantenuta. L'Atlante v5.5 e il Gioco v1.62.17 restano candidati; Gioco v1.61 e Atlante v3.1 ufficiali invariati.
