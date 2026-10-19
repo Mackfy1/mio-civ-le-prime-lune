@@ -1925,7 +1925,7 @@ const UnifiedCatalogRules44={
       if(UnifiedSocialContract512.supported(v)){Object.keys(action).forEach(k=>delete action[k]);Object.assign(action,UnifiedSocialContract512.default(v));}
       else{const previous=action.target;Object.keys(action).forEach(k=>delete action[k]);action.op=v;action.value=v==='chronicle.add'?'La comunità ricorderà la scelta.':1;
        if(v==='population.delta'){action.target=previous&&previous!=='global'?previous:'main';action.sex='f';action.band='16-49';}
-       else if(v.startsWith('stock.'))action.target=previous||'main';
+       else if(/^stock\.(food|wood|material|medicinal)\.delta$/.test(v))action.target=previous||'main';
       }
      });
      if(UnifiedSocialContract512.supported(action.op)){
@@ -1947,8 +1947,8 @@ const UnifiedCatalogRules44={
        ed.append(eNode('p','Imposta il diritto alimentare esistente. Le precedenze native ai cacciatori assegnati restano gestite dal Gioco.'));
       }
      }else field(ed,action.op==='chronicle.add'?'Testo della cronaca':action.op==='population.delta'?'Numero abitanti (+ arrivi, − partenze)':'Quantità (negativa = consumo)',action.value,v=>{action.value=action.op==='chronicle.add'?v:Number(v)},action.op==='chronicle.add'?'multiline':'number');
-     if(action.op.startsWith('stock.'))picker(ed,'Destinazione della risorsa',[['global','Scorte globali (come v5.6)'],['main','Insediamento più popoloso'],...Array.from({length:10},(_,i)=>['r'+(i+1),'Regione '+(i+1)+' — richiede un campo abitato'])],action.target||'global',v=>{action.target=v});
-     if(action.op.startsWith('stock.'))ed.append(eNode('p','Si prelevano soltanto scorte libere. Il cibo protetto resta intatto. Se le scorte accessibili non bastano, l’intera scelta è rifiutata, senza effetti.'));
+     if(/^stock\.(food|wood|material|medicinal)\.delta$/.test(action.op))picker(ed,'Destinazione della risorsa',[['global','Scorte globali (come v5.6)'],['main','Insediamento più popoloso'],...Array.from({length:10},(_,i)=>['r'+(i+1),'Regione '+(i+1)+' — richiede un campo abitato'])],action.target||'global',v=>{action.target=v});
+     if(/^stock\.(food|wood|material|medicinal)\.delta$/.test(action.op))ed.append(eNode('p','Si prelevano soltanto scorte libere. Il cibo protetto resta intatto. Se le scorte accessibili non bastano, l’intera scelta è rifiutata, senza effetti.'));
      if(action.op==='population.delta'){
       picker(ed,'Regione degli abitanti',[['main','Insediamento più popoloso'],...Array.from({length:10},(_,i)=>['r'+(i+1),'Regione '+(i+1)])],action.target,v=>{action.target=v});
       picker(ed,'Sesso',[['f','Femmine'],['m','Maschi']],action.sex,v=>{action.sex=v});
