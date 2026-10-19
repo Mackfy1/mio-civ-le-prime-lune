@@ -16,3 +16,16 @@ Parsing V8 di tutti i 9 script HTML/JSON, PASS. Verifica ID HTML univoci (123), 
 
 ## Test e rollback
 Aprire l'Atlante v5.19: deve essere visibile immediatamente il grafo originale; selezionare `prima-voce`, cliccare «Modifica nel catalogo», provare editor affiancato e a tutto schermo; chiudere e usare zoom/pan. Selezionare `tutorial-lavoro`, che deve essere dichiarato documentale senza falso collegamento. Creare evento registry, tornare alla mappa, verificare nodo in sezione eventi nuovi; esportare JSON schema 3.4, ricaricare (F5) e importare nel Gioco v1.62.29. Backup del catalogo; rollback Atlante v5.17 o v5.18, Gioco v1.62.29. Non modificati MANIFEST.json e STATO_PROGETTO.md.
+
+## Addendum — test runtime isolati dopo la pubblicazione
+
+L'HTML v5.19 è stato riletto dal repository (blob `92a8d064eaff5e355acd97d756b6ae2f38880ce4`) ed è stato estratto il **corpo effettivo** del ponte `bridge519`. Sette prove V8 isolate sul catalogo e sui 43 eventi storici embedded hanno avuto esito positivo:
+1. **15** schede storiche riconosciute per ID come native collegate.
+2. **3** schede riconosciute come contratti già autorizzati ma non collegati.
+3. **25** schede classificate correttamente come documentali, senza pulsante di applicazione nativa.
+4. **1** evento registry del catalogo base proiettato sulla mappa.
+5. Identificatore registry originale `laboratorio-fuoco` mantenuto.
+6. Nodo nuovo collocato sotto le corsie storiche esistenti, senza creare archi fittizi.
+7. I **26** collegamenti dell'archivio storico rimangono intatti.
+
+Queste prove sono **isolate**, non simulano click e DOM in un browser reale. I collaudi manuali e il passaggio completo Atlante → Gioco → F5 rimangono obbligatori prima di qualsiasi promozione.
