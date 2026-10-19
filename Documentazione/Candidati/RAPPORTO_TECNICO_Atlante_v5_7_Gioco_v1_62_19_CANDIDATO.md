@@ -60,3 +60,11 @@ Il nuovo campo obbligatoriamente validato `target` accetta `global` (comportamen
 - `Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_7_Gioco_v1_62_19_CANDIDATO.md`
 
 **Nessuna promozione:** ufficiali Atlante v3.1 / Gioco v1.61 intatti. Non modificati STATO_PROGETTO.md e MANIFEST.json.
+
+## Post-pubblicazione — verifica dedicata alle importazioni storiche (19 ottobre 2026)
+
+Il controllo incrociato ha identificato e corretto nel **Gioco candidato** una whitelist di `UnifiedCatalog44.importable` che ometteva la forma precedente **2.3**. La whitelist ora include esplicitamente **2.0, 2.1, 2.2, 2.3 e 2.4** (oltre alle migrazioni già previste per i formati nativi). Correzione pubblicata nel commit `d09124e721f5070e65af57f9649a983344803c7c`.
+
+**5/5 nuovi test di importazione PASS, realmente eseguiti** direttamente contro il metodo `UnifiedCatalog44.importable` estratto dall'HTML candidato pubblicato, con fixture controllate per `document`, `NativeSlotRegistry` e `NativeContracts53`: cataloghi 2.0, 2.1, 2.2, 2.3 normalizzati tutti al nuovo schema **2.4** mantenendo 16 eventi; catalogo dimostrativo 2.4 accettato con **20 eventi**. Distinguere questi test isolati dai test in browser non svolti. Il precedente risultato **45/45** resta valido: totale incrementale **50 verifiche superate (45 + 5)**, senza attribuire nuove prove al browser.
+
+Le versioni ufficiali e il manifest restano invariati.
