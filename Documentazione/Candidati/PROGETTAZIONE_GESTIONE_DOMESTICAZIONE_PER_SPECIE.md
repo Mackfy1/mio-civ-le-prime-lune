@@ -120,3 +120,14 @@ Ogni fase produce una candidata completa e un rapporto test, senza promozione au
 - Melinda A. Zeder (2012), *Pathways to Animal Domestication*, Cambridge University Press.
 - Driscoll et al. (2009), *From wild animals to domestic pets, an evolutionary view of domestication*, PNAS.
 La tabella delle specie è una proposta progettuale e richiede verifica puntuale prima di diventare regola codificata.
+
+## Decisioni aggiuntive confermate — 20 ottobre 2026
+- **Zero iniziale intenzionale:** la competenza specifica per specie parte da 0. Nessun bonus minimo o offset artificiale nella formula. I primi punti di competenza provengono esclusivamente da eventi autorizzati delle vie preda, commensale e diretta; senza evento iniziale il progresso non parte.
+- **Addomesticabilità già esistente:** riutilizzare esclusivamente `EXCEL_FAUNA_MODEL.species[name].addomesticabilita` quale parametro biologico di domesticazione; NON introdurre parametri aggiuntivi di stress, socialità, rischio, difficoltà o simili. Gli altri attributi di fauna esistenti possono conservare i propri effetti gestionali.
+- **Esperienza ≠ domesticazione:** `SpeciesExperience.breeding(name)` rappresenta il sapere della civiltà sulla specie; il grado di domesticazione della popolazione va distinto. La conoscenza non si azzera alla perdita delle mandrie.
+- **Soglie operative originali dell'Excel:** Selvatica 0, Gestita 10, Contenuta 30, Allevata 50, Domestica 80. Applicare prerequisiti materiali effettivi (es. riproduzione documentata) prima di passaggi avanzati.
+- **Fallimenti e regressioni:** possibili per la popolazione gestita, senza cancellare automaticamente l'esperienza collettiva.
+- **Vie non necessariamente esclusive:** consentire più vie realisticamente compatibili per la stessa specie, senza duplicare le conseguenze.
+- **Dimensione mandria:** evitare progressi lineari illimitati per il mero numero di capi; considerare il solo numero effettivamente gestito con resa marginale decrescente, mantenendo la formula originale come riferimento da verificare nel VBA.
+- **Fonte matematica:** `Riferimenti/Simulatore Mio Civ.xlsm`. Le formule di gioco si aggiornano soltanto dopo confronto puntuale con fogli/VBA, non tramite formule inventate.
+- Questa sezione aggiorna le precedenti proposte dove divergono. **Nessuna implementazione HTML è attestata da questo documento.**
