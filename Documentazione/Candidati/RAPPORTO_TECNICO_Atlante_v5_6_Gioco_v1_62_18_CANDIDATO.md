@@ -73,3 +73,11 @@ Catalogo demo di 18 eventi: 16 precedenti + **`deposito-scorte-v56`** (scelta: -
 4. Ricaricare la pagina (F5): stessa situazione persistente e niente doppia applicazione.
 
 **Conclusione:** incremento candidato pronto alla verifica manuale mirata, non ufficiale.
+
+## Aggiornamento prove manuali — 19 ottobre 2026 (riscontro dell'utente)
+
+In seguito alla mini prova suggerita per la coppia **Atlante v5.6 / Gioco v1.62.18**, l'utente ha risposto **«ok funziona»**. Registriamo pertanto un **riscontro manuale positivo dichiarato dall'utente** sul funzionamento del nuovo incremento relativo alle risorse.
+
+**Limiti della conferma:** la risposta non fornisce valori misurati prima/dopo la decisione, una verifica separata di ogni passaggio import/export, né una dichiarazione esplicita sui risultati del test F5 e dell'assenza di duplicati. Non trasformiamo questa conferma sintetica in un'attestazione quantitativa di tutti i sottocasi; le verifiche non eseguite e i rischi elencati sopra rimangono aperti.
+
+**Stato del rilascio invariato:** coppia v5.6/v1.62.18 ancora **CANDIDATA**. Ufficiali Gioco v1.61 e Atlante v3.1 inalterati. Nessuna promozione, nessuna modifica a `STATO_PROGETTO.md` o `MANIFEST.json`.
