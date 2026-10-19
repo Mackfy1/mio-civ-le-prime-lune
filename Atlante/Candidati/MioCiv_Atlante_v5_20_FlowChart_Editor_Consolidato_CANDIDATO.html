@@ -2602,16 +2602,34 @@ const UnifiedCatalogRules44={
    state.transform={k,x:w/2-(node.position[0]+117)*k,y:h/2-(node.position[1]+45)*k};
    applyTransform();return true;
   },
-  open(){
-   document.body.classList.add('atlas-editor-open');document.body.classList.remove('atlas-editor-max');
-   $('atlasEditorMax519').textContent='▣ Espandi';display();this.onCatalogChanged();
+  relayout(change){
+   // La mappa passa da larghezza piena ad affiancata: conserva il punto centrale visibile.
+   const wrap=$('mapWrap'),w=wrap.clientWidth,h=wrap.clientHeight,t=state.transform;
+   if(w>0&&h>0&&t.k>0)this.viewportAnchor={x:(w/2-t.x)/t.k,y:(h/2-t.y)/t.k};
+   change();
+   requestAnimationFrame(()=>{
+    const nw=wrap.clientWidth,nh=wrap.clientHeight,a=this.viewportAnchor;
+    if(nw>0&&nh>0&&a){t.x=nw/2-a.x*t.k;t.y=nh/2-a.y*t.k;applyTransform();}
+   });
   },
-  close(){document.body.classList.remove('atlas-editor-open','atlas-editor-max');if(state.tab!=='map')setView('map');renderGraph();},
+  open(){
+   this.relayout(()=>{
+    document.body.classList.add('atlas-editor-open');document.body.classList.remove('atlas-editor-max');
+    $('atlasEditorMax519').textContent='▣ Espandi';display();this.onCatalogChanged();
+   });
+  },
+  close(){
+   this.relayout(()=>{
+    document.body.classList.remove('atlas-editor-open','atlas-editor-max');
+    if(state.tab!=='map')setView('map');renderGraph();
+   });
+  },
   maximize(){
-   const max=document.body.classList.toggle('atlas-editor-max');
-   document.body.classList.add('atlas-editor-open');
-   $('atlasEditorMax519').textContent=max?'▣ Affianca':'▣ Espandi';
-   // Pan e zoom restano invariati al ripristino del layout affiancato.
+   this.relayout(()=>{
+    const max=document.body.classList.toggle('atlas-editor-max');
+    document.body.classList.add('atlas-editor-open');
+    $('atlasEditorMax519').textContent=max?'▣ Affianca':'▣ Espandi';
+   });
   },
   openRegistry(id){
    if(!catalog.events.some(e=>e.id===id&&e.mode==='registry'))return false;
