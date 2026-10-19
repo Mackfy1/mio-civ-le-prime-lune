@@ -116,3 +116,13 @@ Verifiche incluse:
 **63/63 = prove statiche e di unità con fixture controllate: non 63 albe simulate nel Gioco integrale.** Non eseguiti in questa sessione: avvio dell'HTML completo in browser con le sue dipendenze effettive, simulazione end-to-end di centinaia di albe, evoluzione reale di fauna e predatori, migrazione completa salvataggi storici e regressione visiva. I test isolati sono stati eseguiti realmente; non è stata pubblicata una suite CI autonoma su GitHub.
 
 **Prossima priorità:** costruire o eseguire una regressione integrata headless sull'HTML completo e trasformare le verifiche ripetibili in una suite mantenuta. L'Atlante v5.5 e il Gioco v1.62.17 restano candidati; Gioco v1.61 e Atlante v3.1 ufficiali invariati.
+
+## Infrastruttura di regressione riutilizzabile — 19 ottobre 2026
+
+Ora pubblicati sul ramo `main`, **senza modifiche al gioco o all'Atlante**:
+- Suite Node.js 20+: `Test/Candidati/REGRESSIONE_GIOCO_v1_62_17.cjs`, commit `d856490231d0f5ab69c69d1a90a027de79ed8780`. Legge i due HTML candidati reali dal repository, estrae i moduli e usa `node:vm` con fixture controllate. Contiene **63 verifiche**, compresa invarianza di 19 moduli.
+- GitHub Actions: `.github/workflows/regressione-mio-civ-v1-62-17.yml`, commit `e621ba2cd9ecd29e5929851c91ea988bd894daf9`. Predispone test su push che alterino la suite o gli HTML di base, e avvio manuale `workflow_dispatch`; Node.js 22, verifica sintattica e test.
+
+**Verifica effettuata:** il sorgente della suite pubblicata è stato riletto da GitHub, verificato mediante parsing JavaScript V8 ed eseguito in un ambiente JavaScript con sostituti controllati per `node:fs`, `node:path`, `node:vm`, caricando i contenuti esatti dei due blob GitHub: **63/63 PASS**. La logica e i casi della suite sono dunque stati provati; **non è ancora confermata un'esecuzione effettiva su runner GitHub Actions/Node.js né il risultato del workflow GitHub**. Controllare la scheda Actions prima di dichiarare verde la CI.
+
+L'estensione futura consigliata è una suite *headless browser* che simuli albe vere con salvataggio, spedizioni e predatori: il presente script rimane limitato al comportamento in isolamento dei moduli specificati. L'implementazione dei test non promuove Atlante v5.5 o Gioco v1.62.17 allo stato ufficiale.
