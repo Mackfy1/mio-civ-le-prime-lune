@@ -2605,11 +2605,11 @@ const UnifiedCatalogRules44={
   relayout(change){
    // La mappa passa da larghezza piena ad affiancata: conserva il punto centrale visibile.
    const wrap=$('mapWrap'),w=wrap.clientWidth,h=wrap.clientHeight,t=state.transform;
-   if(w>0&&h>0&&t.k>0)this.viewportAnchor={x:(w/2-t.x)/t.k,y:(h/2-t.y)/t.k};
+   if(w>0&&h>0&&t.k>0)this.viewportAnchor={x:(w/2-t.x)/t.k,y:(h/2-t.y)/t.k,k:t.k};
    change();
    requestAnimationFrame(()=>{
     const nw=wrap.clientWidth,nh=wrap.clientHeight,a=this.viewportAnchor;
-    if(nw>0&&nh>0&&a){t.x=nw/2-a.x*t.k;t.y=nh/2-a.y*t.k;applyTransform();}
+    if(nw>0&&nh>0&&a){const next=state.transform;next.k=a.k;next.x=nw/2-a.x*next.k;next.y=nh/2-a.y*next.k;applyTransform();}
    });
   },
   open(){
