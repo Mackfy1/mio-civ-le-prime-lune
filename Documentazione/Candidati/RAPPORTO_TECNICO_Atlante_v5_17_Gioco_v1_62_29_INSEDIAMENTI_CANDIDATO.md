@@ -50,3 +50,17 @@ Schema nuovo `miociv-unified-events/3.4`. Condizione **`settlement.evidence`** c
 3. Provare spedizione con superstiti e `expedition-route` tra regioni conosciute; prova negativa dopo perdita completa del gruppo.
 4. Verificare il trasporto di risorse con `transfer-in` e `transfer-route`, senza mai attribuire trasferimenti a un evento JSON.
 5. Provare import schema 3.2 con una direttiva fauna, schema 3.3 con `expedition.evidence`, e migrazione memoria locale v516. Verificare F5 e ledger eventi.
+
+## Addendum — verifica successiva sui file GitHub pubblicati
+
+I cinque file sono stati riletti dal branch `main` e i loro blob SHA sono stati verificati. I corpi `UnifiedSettlementContract517` dei due HTML pubblicati coincidono byte per byte.
+
+**6 prove runtime aggiuntive del validatore reale `UnifiedCatalogRules44.clean`**, estratto dall'HTML Gioco pubblicato con i suoi contratti reali, superate:
+1. Catalogo base 3.4 da 16 eventi accettato.
+2. Demo 3.4 da 60 eventi accettata.
+3. Catalogo legacy 3.3 da 16 eventi accettato.
+4. Demo legacy 3.2 da 50 eventi accettata, con una vera direttiva `fauna.hunt.priority`: confermata la correzione di compatibilità.
+5. Condizione 3.4 malformata con seconda regione non consentita rifiutata.
+6. Nuova condizione `settlement.evidence` infilata in un catalogo 3.3 rifiutata.
+
+**Totale del blocco: 59 controlli preparatori + 6 prove sul validatore reale = 65 controlli positivi.** La parità dei contratti Gioco/Atlante e la presenza dei file sono ulteriori verifiche. Resta invariata l'assenza di collaudi nel browser, importazione reale, decisione/F5 e regressioni multi-alba; le candidate NON sono promosse.
