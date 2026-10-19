@@ -18,7 +18,7 @@ L'utente riferisce **6/6 test manuali superati** sulla coppia candidata preceden
 ## Nuove candidate complete su GitHub
 
 - **Atlante v4.5**: `Atlante/Candidati/MioCiv_Atlante_v4_5_Cronache_Native_CANDIDATO.html`, blob `aa3fb3fe7256264ed6e6bf7aad56a20e272b662c`.
-- **Gioco v1.62.7**: `Gioco/Candidati/MioCiv_LePrimeLune_v1_62_7_Cronache_Native_Atlante_v4_5_CANDIDATO.html`, blob `d1b7a74291f56d22c0d9b562121a148d092e0fc9`.
+- **Gioco v1.62.7**: `Gioco/Candidati/MioCiv_LePrimeLune_v1_62_7_Cronache_Native_Atlante_v4_5_CANDIDATO.html`, blob `f6bc74849569a725ac1fd040e6b188865e082bf0`.
 - **Catalogo v4.5**: `Atlante/Unificati/MioCiv_Eventi_Unificati_v4_5_CRONACHE_NATIVE_CANDIDATO.json`, blob `e72e24dae034fe403ffa8207974c6f3604ede739`.
 - **Inventario in JSON di sola documentazione**: `Documentazione/Candidati/INVENTARIO_43_EVENTI_ORIGINALI_v4_5_CANDIDATO.json`.
 - **Inventario leggibile in Markdown**: `Documentazione/Candidati/INVENTARIO_43_EVENTI_ORIGINALI_v4_5_CANDIDATO.md`.
@@ -78,3 +78,7 @@ Totale del catalogo: **7 voci native presentazionali** (5 vecchie + 2 nuove) e *
 - Le 36 voci residue non vanno convertite automaticamente: segnali dinamici, tutorial e osservazioni di spedizione devono restare sotto i motori che li generano. Il gruppo successivo consigliato è un piccolo sottogruppo di segnali non decisionali, **solo dopo il collaudo della v4.5**.
 
 **Rollback:** tornare ai file candidati `Atlante v4.4.1` / `Gioco v1.62.6`, conservati su GitHub, ed eventualmente reimportare il JSON v4.4. L'ufficiale resta fermo a Gioco v1.61 e Atlante v3.1; nessuna promozione.
+
+## Controllo aggiuntivo dopo il primo audit
+
+Corretto in `UnifiedEvents.chronicle` il caso del titolo storico già personalizzato da `NativeSlots`: se il titolo del catalogo è ancora quello originale, non deve sovrascrivere il titolo ricevuto dal bridge stabile. Se il catalogo contiene invece un titolo esplicitamente diverso, prevale l’Atlante. **Sette ulteriori test isolati PASS**: cronaca predefinita, patch su vecchia cronaca, prevalenza della modifica esplicita del catalogo, precedenza sulla nuova cronaca, assenza di mutazioni di stato e sintassi script. **Blob finale del gioco:** `f6bc74849569a725ac1fd040e6b188865e082bf0`.
