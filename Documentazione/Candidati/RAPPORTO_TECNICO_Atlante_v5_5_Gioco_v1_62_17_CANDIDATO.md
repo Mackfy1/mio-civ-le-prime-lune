@@ -69,3 +69,21 @@ L'utente ha confermato positivamente la prova proposta dopo l'ultimo aggiornamen
 **Restano da eseguire, senza inferire risultati:** importazione manuale dei cataloghi storici 2.0/2.1, prova completa dei sette controlli dell'anteprima ai confini, regressione estesa su nutrizione, lavoro, demografia, spedizioni e predatori; eventuali test manuali pendenti delle v5.2, v5.3 e v5.4.
 
 **Decisione di rilascio invariata:** Atlante v5.5 / Gioco v1.62.17 restano candidati. Nessuna promozione degli ufficiali, nessun cambiamento a `STATO_PROGETTO.md` o `MANIFEST.json`.
+
+## Aggiornamento test manuali di regressione — Lavoro e consuetudini (19 ottobre 2026)
+
+L'utente ha eseguito nel **Gioco candidato v1.62.17** la prova mirata sul divieto dell'attività Raccolta, mantenendo operative le altre attività. Risultati riferiti:
+
+| Misura | Prima del divieto | Dopo il divieto |
+|---|---:|---:|
+| Lavoro sulla Raccolta (valore mostrato in UI tecnica) | 12,91 | 0 |
+| Produzione Raccolta (valore mostrato in UI tecnica) | 4,50 | 0 |
+| Altre attività | — | Continuano a funzionare |
+
+**Esito: SUPERATO secondo conferma manuale dell'utente**, relativamente al divieto globale sulla Raccolta nella partita provata. Il motore non ha assegnato lavoro né produzione all'attività vietata, mentre le altre attività restano operative. Questo sostiene la regressione positiva di `WorkCustom` / assegnazione lavorativa nel caso testato.
+
+**Limiti:** nessuna misura dettagliata delle singole coorti età/sesso, nessuna prova delle consuetudini «solo maschi»/«solo femmine» o di tutte le attività, nessuna prova deterministica a parità di seed, né verifica quantitativa della riallocazione; pertanto non equivale a regressione generale di `WorkCohorts`.
+
+**Prossima prova richiesta:** razioni e distribuzione reale del cibo, con valori tecnici di fabbisogno, quota prevista e consumo effettivo; resta pendente la regressione di nutrizione per coorti.
+
+**Rilascio invariato:** Atlante v5.5 / Gioco v1.62.17 rimangono candidati. Ufficiali Gioco v1.61 e Atlante v3.1 intatti; non modificare `STATO_PROGETTO.md` o `MANIFEST.json`.
