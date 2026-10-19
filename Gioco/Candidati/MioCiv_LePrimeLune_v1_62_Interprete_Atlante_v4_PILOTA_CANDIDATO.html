@@ -4566,6 +4566,7 @@ const UnifiedEvents={
    const known=originals.get(e?.id),registry=NativeSlotRegistry[e?.id];
    if(!known||!registry||seen.has(e.id)||e.mode!=='native-presentation'||e.kind!==known.kind||e.runtime!==known.runtime)throw Error('Binding di evento non supportato: '+(e?.id||'sconosciuto'));
    seen.add(e.id);
+   if(Object.keys(e).some(k=>!['id','mode','kind','runtime','title','text','choices','variants'].includes(k)))throw Error('Campi non ammessi nell’evento: '+e.id);
    if(!this.templateOk(e.title)||!this.templateOk(e.text))throw Error('Testo o segnaposto non sicuro in '+e.id);
    if(!Array.isArray(e.choices)||e.choices.length!==known.choices.length||e.choices.length!==registry.choiceIds.length)throw Error('Numero scelte non compatibile: '+e.id);
    for(let i=0;i<e.choices.length;i++){const c=e.choices[i];if(c?.id!==known.choices[i].id||c.id!==registry.choiceIds[i]||!this.templateOk(c.label)||!this.templateOk(c.description))throw Error('ID/scelta/testo non valido: '+e.id);}
@@ -4614,10 +4615,10 @@ const UnifiedEvents={
   }
   return copy;
  },
- chronicle(type,title,value){
+ chronicle(type,title,value,region=null){
   if(!this.enabled()||type!=='cronaca'||title!=='Un animale nei dintorni')return {title,text:value};
   const d=this.find('un-animale-nei-dintorni');if(!d)return {title,text:value};
-  return {title:this.field(d.title,title,null),text:this.field(d.text,value,null)};
+  return {title:this.field(d.title,title,{regionId:region}),text:this.field(d.text,value,{regionId:region})};
  },
  manager(){
   const body='<p><b>'+esc(this.status())+'</b></p><p>Il JSON v4 modifica i testi di cinque eventi originali tramite ID tecnici invariati. <b>Il motore nativo continua a decidere quando attivarli e quali effetti applicare.</b> Nessuna nuova azione o evento duplicato viene eseguito.</p><div class="notice">Per confrontare il vecchio motore, puoi sospendere temporaneamente la presentazione v4. I testi standard sono incorporati nella candidata.</div><div class="modal-actions"><button class="btn-main" id="importUnifiedEvents" '+(S.pending?'disabled':'')+'>Importa JSON v4</button><button class="btn-outline" id="toggleUnifiedEvents">'+(this.enabled()?'Sospendi v4':'Riattiva v4')+'</button></div><button class="btn-outline" style="width:100%;margin-top:8px" id="resetUnifiedEvents">Ripristina catalogo v4 predefinito</button>';
@@ -4831,7 +4832,7 @@ function foodTransferLabel(q){return q<=10?'Poche provviste':q<=20?'Una scorta m
 function elapsedAlbe(n){n=Math.max(0,Math.floor(Number(n)||0));return S.settings.technical?`${n} ${n===1?'giorno':'giorni'}`:`${n} ${n===1?'alba':'albe'}`;}
 function dayLabel(day){const d=Math.max(1,Math.floor(Number(day)||1));return S.settings.technical?`Giorno ${d}`:`${((d-1)%30)+1}ª alba della ${Math.floor((d-1)/30)+1}ª luna`;}
 function dateText(day){if(S.settings.technical)return `Anno ${Math.floor((day-1)/360)+1} · ${seasons[Math.floor(((day-1)%360)/90)]} · ${((day-1)%90)+1}° giorno`;return `${((day-1)%30)+1}ª alba · ${Math.floor((day-1)/30)+1}ª luna · ${seasonNames[Math.floor(((day-1)%360)/90)]}`;}
-function note(type,title,text,region=null,action=null){const changed=UnifiedEvents.chronicle(type,...Object.values(NativeSlots.chronicle(type,title,text)));S.feed.unshift({id:`f${S.day}-${++S.iteration}`,type,title:changed.title,text:NativeNarratives.chronicle(changed.text),region,action,day:S.day});if(S.feed.length>180)S.feed.length=180}
+function note(type,title,text,region=null,action=null){const stable=NativeSlots.chronicle(type,title,text),changed=UnifiedEvents.chronicle(type,stable.title,stable.text,region);S.feed.unshift({id:`f${S.day}-${++S.iteration}`,type,title:changed.title,text:NativeNarratives.chronicle(changed.text),region,action,day:S.day});if(S.feed.length>180)S.feed.length=180}
 function announce(msg){const el=$('toast');el.textContent=msg;el.classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('visible'),3500)}
 /* L'opzione vuota significa «eredita», mentre 0 è un divieto esplicito. */
 function localOverrides(id){return reg(id)?.local||null;}
