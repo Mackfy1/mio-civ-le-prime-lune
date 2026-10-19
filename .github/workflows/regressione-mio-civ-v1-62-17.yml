@@ -1,0 +1,29 @@
+name: Regressione candidata Mio Civ v1.62.17
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/regressione-mio-civ-v1-62-17.yml"
+      - "Test/Candidati/REGRESSIONE_GIOCO_v1_62_17.cjs"
+      - "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_17_Condizioni_Risorse_Atlante_v5_5_CANDIDATO.html"
+      - "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_16_Editor_Guidato_Atlante_v5_4_CANDIDATO.html"
+permissions:
+  contents: read
+jobs:
+  regression:
+    name: Test isolati Gioco v1.62.17
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout dei file
+        uses: actions/checkout@v4
+      - name: Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verifica sintattica suite
+        run: node --check Test/Candidati/REGRESSIONE_GIOCO_v1_62_17.cjs
+      - name: Regressione moduli Gioco
+        run: node Test/Candidati/REGRESSIONE_GIOCO_v1_62_17.cjs
