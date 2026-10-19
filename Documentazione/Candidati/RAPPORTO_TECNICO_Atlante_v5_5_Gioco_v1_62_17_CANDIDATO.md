@@ -43,3 +43,19 @@ Editor Atlante: selettore guidato per tutte le quattordici condizioni, massimo c
 Le soglie sono **globali**, non regionali. Non sono supportate ripetizioni automatiche dello stesso evento: il ledger continua a consumare l'ID una volta. Le condizioni di scorta non prelevano, non assegnano e non modificano risorse: le nuove operazioni sulle risorse richiedono contratti separati. Soglie intere da zero a un milione; il motore confronta i quantitativi numerici reali, l'anteprima richiede interi. Le personalizzazioni JSON e salvataggi vanno sottoposti a backup prima di prove manuali.
 
 Per rollback usare Atlante v5.4, Gioco v1.62.16 e catalogo 2.1, tutti conservati. Nessuna modifica a `STATO_PROGETTO.md`, `MANIFEST.json` o agli HTML ufficiali.
+
+## Aggiornamento prove manuali — 19 ottobre 2026 (conferme dell'utente)
+
+**Ambiente:** Atlante v5.5 / Gioco v1.62.17, catalogo dimostrativo importato con soglie di prova; verifiche riferite dall'utente durante la sessione, non automatizzate dall'IA. Versioni ancora candidate.
+
+| Verifica osservata | Esito dichiarato | Limite della conferma |
+|---|---|---|
+| Anteprima della cronaca `scorte-che-si-assottigliano`, alba minima 2 e scorta cibo al massimo 1.000.000 | **Confermato visivamente**: nell'Atlante indica «CONDIZIONI SODDISFATTE» con valori di prova alba 14 e cibo 160 | Non verifica ancora i confini delle soglie (es. 80/81) né tutte le famiglie di condizioni |
+| Emissione reale della cronaca «Le provviste si assottigliano» nel Gioco | **SUPERATO secondo conferma dell'utente**: la voce è comparsa in cronaca dopo il test in partita | Soglia del cibo volutamente elevata per renderla raggiungibile; non misura comportamento con scarsità reale |
+| Assenza di duplicazione della cronaca mentre la partita continua | **SUPERATO secondo conferma dell'utente**: «non riappare» | Non è esplicitamente confermata la prova di refresh/ricarica pagina o persistenza fra sessioni |
+| Attivazione della decisione «Il consiglio della legna» | **SUPERATO secondo conferma dell'utente**: si presenta con le scelte | Non sono state registrate misure tecniche del ledger |
+| Scelta «Prepararsi insieme» | **SUPERATO secondo conferma dell'utente**: il morale aumenta, appare la cronaca «Il villaggio si è organizzato per usare il legname con prudenza.» e la decisione non si ripresenta | La persistenza dopo refresh e la regressione complessiva restano da verificare |
+
+**Ancora pendenti e non dichiarati superati:** esportazione/importazione di un catalogo 2.0 e 2.1 reale con dati storici; verifica completa delle 14 condizioni con test di confine; assenza di duplicati dopo refresh o ripristino da salvataggio; regressione di popolazione, lavoro, nutrizione, distribuzione alimentare, predatori e spedizioni; conferme manuali pregresse delle coppie v5.2–v5.4.
+
+**Nessuna promozione:** ufficiali invariati Gioco v1.61 e Atlante v3.1; `STATO_PROGETTO.md` e `MANIFEST.json` non modificati.
