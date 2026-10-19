@@ -89,3 +89,13 @@ Il catalogo JSON viene incorporato come dato iniziale in entrambe le candidate; 
 - **Fase 4:** l'Atlante governa in modo unico tutti i testi e le definizioni importabili. Solo una successiva versione verificata potrà sostituire i vecchi agganci nel gioco. Il formato potrà evolvere con migrazioni esplicite e test.
 
 **Giudizio:** progresso concreto verso la fonte unica degli eventi, ma **NON è ancora un interprete generale di condizioni e azioni** e **NON elimina ancora la necessità dei test**. Entrambi gli HTML sono **CANDIDATI**. Le versioni ufficiali rimangono v1.61 (gioco) e v3.1 (Atlante).
+
+## Correzione successiva — gestione eventi unificati
+
+**Segnalazione utente:** il pulsante «Gestisci eventi unificati v4 (JSON)» nelle Impostazioni del gioco candidato non apriva la finestra.
+
+**Causa individuata nel codice:** `bind()` usa un listener delegato che chiama `e.target.closest(selector)`. I quattro handler `manageUnifiedEvents`, `importUnifiedEvents`, `toggleUnifiedEvents` e `resetUnifiedEvents` erano presenti, ma gli ID mancavano dal selettore: il listener usciva prima di raggiungerli.
+
+**Correzione applicata alla sola candidata v1.62:** aggiunti i quattro ID alla lista di selettori dell'handler delegato. Nessuna funzione di calcolo, salvataggio, nutrizione, lavoro, scelta o conseguenza modificata.
+
+**Verifiche realmente eseguite:** parsing JavaScript del gioco candidato, confronto del selettore delegato con i quattro ID degli handler, controllo che pulsante e input di importazione esistano nel sorgente, rilettura del blob aggiornato su GitHub (`035eee5cb94216ea94baf24463cb639ed4c9e3c3`). **Non eseguito test manuale in browser:** l'utente deve riaprire il nuovo HTML e provare i quattro comandi. La candidata resta tale; ufficiali invariati.
