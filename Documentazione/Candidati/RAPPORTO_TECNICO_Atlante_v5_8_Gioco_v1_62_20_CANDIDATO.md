@@ -88,3 +88,9 @@ Schema **`miociv-unified-events/2.5`**:
 Per rollback, usare la precedente coppia candidata **Atlante v5.7 / Gioco v1.62.19**. Il catalogo 2.5 non va importato nelle precedenti candidate; lo schema precedente 2.4 è ancora supportato dalla nuova coppia.
 
 **Nessuna promozione:** file ufficiali Gioco v1.61 e Atlante v3.1, `STATO_PROGETTO.md` e `MANIFEST.json` rimasti inalterati.
+
+## Riscontro manuale positivo — 19 ottobre 2026
+
+Dopo la consegna delle candidate **Atlante v5.8 e Gioco v1.62.20**, l'utente ha comunicato **«ok funziona»** in risposta alla prova manuale proposta sui nuovi effetti demografici. Registrato come **riscontro manuale positivo dell'utente** sull'incremento; la risposta non specifica i valori misurati di ogni coorte, né documenta separatamente F5, salvataggi personalizzati, importazioni storiche o casi limite. Non attribuire automaticamente a questi sottotest lo stato “verificato manualmente”.
+
+Restano validi i **62/62 controlli automatici isolati** documentati nel presente rapporto. La coppia v5.8/v1.62.20 resta **CANDIDATA**, non promossa. Nessuna modifica alle versioni ufficiali (Gioco v1.61, Atlante v3.1), a `MANIFEST.json` o a `STATO_PROGETTO.md`.
