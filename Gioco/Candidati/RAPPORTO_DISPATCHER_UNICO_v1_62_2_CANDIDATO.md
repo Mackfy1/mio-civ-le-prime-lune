@@ -47,3 +47,7 @@ Inserito `UnifiedEventDispatcher` nella candidata gioco v1.62.2, con un **unico 
 Aprire l'Atlante v4.1 (invariato) e il **nuovo gioco v1.62.2**. Importare il JSON v4.1, iniziare una nuova partita; verificare l'esito di `La Prima Voce` e il passaggio a `criteri-guide`, `L'Uno e i Molti` e la precedenza nutrizionale reale, una spedizione con `Il cammino si fa difficile`, un incidente predatore quando si verifica. Annotare esito e stato prima/dopo delle singole scelte. I quattro tipi sono sufficienti per prima prova, non per approvazione definitiva.
 
 **Rollback:** usare la candidata gioco v1.62.1 insieme all'Atlante v4.1; non è necessario ripristinare file ufficiali perché non sono stati toccati.
+
+## Aggiornamento prova manuale — 19 ottobre 2026
+
+**Riscontro del giocatore sulla candidata v1.62.2:** gli eventi «La Prima Voce» e «L’Uno e i Molti» **compaiono correttamente**. Registrato come test positivo per la **visualizzazione dei due eventi**. La risposta non distingue lo stato prima/dopo delle conseguenze né fornisce misure di effetti applicati una volta sola; **non costituisce prova quantitativa dell'idempotenza o della corretta nutrizione**. Nessuna promozione alle versioni ufficiali.
