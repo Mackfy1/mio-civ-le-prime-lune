@@ -111,3 +111,31 @@ Conteggio globale delle etichette aggiunte/ereditate: `storico`: 136; `mancante`
 - Reversibilità: riaprire v3.5 candidata; la v3.1 ufficiale e il gioco v1.61 non sono stati modificati. Nessuna modifica a `MANIFEST.json`, `STATO_PROGETTO.md` o `REGISTRO_MODIFICHE.md`.
 
 **Stato di fine sessione:** audit statico completo 43/43 e 335/335, collegamenti runtime ancora da testare e certificare in browser/partita.
+
+---
+
+## Appendice — verifiche successive del 19 ottobre 2026
+
+**Esiti comunicati dall'utente (test manuali nel browser, non ripetuti dall'IA):** 6/6 prove dichiarate superate:
+
+1. Apertura generale dell'Atlante e navigazione.
+2. Scheda «La Prima Voce».
+3. Scheda «Il Peso delle Tradizioni — scelta dell'accordo».
+4. Scheda «Il cammino si fa difficile».
+5. Scheda «I primi incarichi comuni».
+6. Modifica, conservazione al salvataggio ed esportazione dei testi collegati.
+
+**Test isolati eseguiti da ChatGPT DOPO la prima pubblicazione del rapporto, sul codice effettivo della candidata v3.6 (senza modificare il gioco):**
+
+- `stableTextEdits()` originale della v3.6 con dati di default: **1 patch** (descrizione della terza scelta di `uno-molti`), zero avvisi. ID accettato dal validatore nativo.
+- Modifica sintetica dell'etichetta di una scelta di `prima-voce`: **2 patch** (quella predefinita più quella nuova), zero avvisi; ID della nuova patch corretto.
+- Modifica sintetica delle scelte archivistiche di `peso-scelta`: **nessuna patch delle scelte** e avviso generato.
+- Modifica sintetica di etichetta e descrizione della terza scelta nelle tre schede `sped-sentiero`, `sped-acqua`, `sped-orientamento`: **nessuna patch dei campi ambigui** e avviso per ciascun evento. Una scelta non ambigua di `sped-sentiero` genera invece la patch prevista.
+- `NativeSlots.clean()` e `NativeSlots.apply()` del motore v1.61, con pacchetto sintetico valido: patch accettata e testo applicato.
+- `NativeSlots.present()` con evento sociale sintetico `first-voice`: modifica di introduzione e prima etichetta correttamente applicata; le altre scelte rimangono inalterate.
+- `NativeSlots.choiceId()`: quattro sottoistituzioni di `criteri-guide` riconosciute per ID semantico; `autonomia` del `primo-patto` riconosciuta anche al quinto posto.
+- `mergeAuditMetadataFromBaseline()` su progetto v3.5 **simulato e personalizzato**: testo storico e titolo editoriale personalizzati conservati; nuova categoria di audit integrata.
+
+**Limitazioni dei test:** tutti i test con stato sintetico sono isolati e non simulano intere albe, salvataggi reali, browser del gioco o conseguenze delle decisioni. L'esportazione manuale dell'Atlante è riuscita secondo l'utente, ma **non risulta ancora verificato l'import reale del nuovo JSON nel gioco v1.61** né la comparsa del testo personalizzato durante un evento attivato in partita. Non è stato ancora comunicato il test gameplay di «Nutrire prima chi va a caccia».
+
+**Stato dopo questi controlli:** v3.6 resta **CANDIDATA**, con interfaccia testata positivamente dall'utente e alcuni percorsi di patch validati isolatamente. Questo aggiornamento riguarda soltanto il rapporto candidato e non promuove la versione ufficiale.
