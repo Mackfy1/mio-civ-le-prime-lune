@@ -4693,7 +4693,10 @@ const UnifiedEvents={
   const found=Object.entries(NativeSlotRegistry).find(([id,slot])=>slot.kind==='chronicle'&&slot.runtime===originalTitle);
   const d=found&&this.find(found[0]);
   if(!d||d.kind!=='chronicle')return {title,text:value};
-  return {title:this.field(d.title,title,{regionId:region}),text:this.field(d.text,value,{regionId:region})};
+  // If the catalog still uses the unmodified historical title, respect a NativeSlots
+  // title patch already applied. A deliberately edited catalog title overrides it.
+  const keepNativeTitle=d.title===originalTitle&&title!==originalTitle;
+  return {title:keepNativeTitle?title:this.field(d.title,title,{regionId:region}),text:this.field(d.text,value,{regionId:region})};
  },
  manager(){UnifiedCatalog44.manager();}
 };
