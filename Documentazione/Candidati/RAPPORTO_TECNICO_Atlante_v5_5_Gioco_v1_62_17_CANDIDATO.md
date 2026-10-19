@@ -87,3 +87,11 @@ L'utente ha eseguito nel **Gioco candidato v1.62.17** la prova mirata sul diviet
 **Prossima prova richiesta:** razioni e distribuzione reale del cibo, con valori tecnici di fabbisogno, quota prevista e consumo effettivo; resta pendente la regressione di nutrizione per coorti.
 
 **Rilascio invariato:** Atlante v5.5 / Gioco v1.62.17 rimangono candidati. Ufficiali Gioco v1.61 e Atlante v3.1 intatti; non modificare `STATO_PROGETTO.md` o `MANIFEST.json`.
+
+## Aggiornamento test manuale — Razioni alimentari (19 ottobre 2026)
+
+L'utente conferma che, nel Gioco candidato v1.62.17, impostando **«Sopravvivere con il minimo» (50%)** al posto di **«Mangiare secondo il bisogno» (100%)**, **il cibo richiesto / razione desiderata viene dimezzato**. **ESITO POSITIVO PARZIALE** per la risposta della politica `RationPolicy` sulla richiesta di cibo.
+
+**Non ancora verificati esplicitamente:** i valori di cibo effettivamente distribuito e consumato rispetto alla quantità prelevabile, l'impossibilità di creare risorse, la corretta contabilizzazione delle riserve protette, la progressione del debito nutrizionale per coorte età/sesso, e gli effetti effettivi su lavoro e mortalità. Non dichiarare superato l'intero sottosistema `FoodDistributionEngine` / `NutritionCohorts` sulla sola base del dimezzamento delle razioni richieste.
+
+**Prossimo controllo:** leggere nel pannello tecnico del Cibo il rapporto fra «Razione desiderata nell'ultima alba» ed «Effettivamente distribuito», verificando che la seconda non superi la prima e che le scorte non diventino negative. Nessuna promozione delle versioni ufficiali.
