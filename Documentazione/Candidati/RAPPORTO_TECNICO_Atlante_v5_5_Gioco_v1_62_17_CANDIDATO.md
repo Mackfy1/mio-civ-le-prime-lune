@@ -59,3 +59,13 @@ Per rollback usare Atlante v5.4, Gioco v1.62.16 e catalogo 2.1, tutti conservati
 **Ancora pendenti e non dichiarati superati:** esportazione/importazione di un catalogo 2.0 e 2.1 reale con dati storici; verifica completa delle 14 condizioni con test di confine; assenza di duplicati dopo refresh o ripristino da salvataggio; regressione di popolazione, lavoro, nutrizione, distribuzione alimentare, predatori e spedizioni; conferme manuali pregresse delle coppie v5.2–v5.4.
 
 **Nessuna promozione:** ufficiali invariati Gioco v1.61 e Atlante v3.1; `STATO_PROGETTO.md` e `MANIFEST.json` non modificati.
+
+## Aggiornamento ulteriore — conferma manuale dopo ricaricamento (19 ottobre 2026)
+
+L'utente ha confermato positivamente la prova proposta dopo l'ultimo aggiornamento: **F5/ricarica del Gioco**, conservazione delle cronache già pubblicate («Le provviste si assottigliano» e la conseguenza del «Consiglio della legna»), ulteriore avanzamento della simulazione **senza riattivazione dei due eventi precedentemente conclusi né riapplicazione del bonus morale**. Durante l'avanzamento sono comparsi i successivi eventi programmabili «Il consiglio presso il fuoco» e «La via condivisa», coerenti con il catalogo dimostrativo.
+
+**Esito delle verifiche manuali ora confermate dall'utente:** emissione cronaca automatica, decisione con effetto su morale e cronaca, assenza di duplicazioni dopo avanzamento, **persistenza dopo refresh** e progressione verso ulteriori eventi del catalogo. Non è stato fornito il numero esatto di alba per questi due eventi aggiuntivi; la conferma non equivale a una verifica formale di tutti i limiti di soglia, né alla prova di tutte le possibili scelte.
+
+**Restano da eseguire, senza inferire risultati:** importazione manuale dei cataloghi storici 2.0/2.1, prova completa dei sette controlli dell'anteprima ai confini, regressione estesa su nutrizione, lavoro, demografia, spedizioni e predatori; eventuali test manuali pendenti delle v5.2, v5.3 e v5.4.
+
+**Decisione di rilascio invariata:** Atlante v5.5 / Gioco v1.62.17 restano candidati. Nessuna promozione degli ufficiali, nessun cambiamento a `STATO_PROGETTO.md` o `MANIFEST.json`.
