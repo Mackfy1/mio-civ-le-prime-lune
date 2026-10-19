@@ -32,3 +32,11 @@
 ## Limitazioni e rollback
 Test interattivi HTML/F5, salvataggi personali, simulazione end-to-end di molte albe, concorrenza multi-tab e verifica completa delle catene evento **non eseguiti**.
 Rollback alla coppia v5.14 / v1.62.26, eseguendo prima backup della partita.
+
+## Addendum — test aggiuntivi eseguiti dopo la pubblicazione iniziale
+
+**10 prove runtime isolate** dei corpi reali `HuntingWatch`, `UnifiedFaunaContract515`, `UnifiedFaunaEffects515` con dipendenze simulate circoscritte: cambio priorità locale; reset reale del contatore di battute infruttuose; priorità globale invariata; popolazioni di fauna invariata; stato `S` originale invariato e ripristinato; seconda scelta identica senza doppio effetto; specie nota solo da tracce non modificabile; destinazione inesistente rifiutata; attività caccia bloccata rifiutata; direttiva di specie non disponibile rifiutata. Tutti PASS.
+
+**6 controlli sul validatore reale del catalogo** `UnifiedCatalogRules44.clean`: baseline 3.2 da 16 eventi accettata, demo 3.2 da 50 eventi accettata, demo storico 3.1 da 45 eventi migrato, effetti lavoro/salute/società presenti dopo migrazione, specie inventata rifiutata, parametro nascosto non consentito rifiutato. Tutti PASS.
+
+**Totale di questo blocco: 51 controlli preliminari + 10 prove runtime isolate + 6 verifiche del catalogo = 67 controlli positivi.** Restano espressamente NON eseguiti il caricamento in browser reale, il click dell'editor, la simulazione completa attraverso più albe, test di salvataggi personali e ripresa F5, l'anti-doppia attivazione in due schede concorrenti. Il risultato non costituisce promozione ufficiale.
