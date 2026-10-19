@@ -2,7 +2,7 @@
 
 **Data:** 19 ottobre 2026. **Stato:** audit non eseguibile, nessuna promozione. **Fonte:** registri `NativeSlotRegistry` del gioco e `NATIVE_SLOT_REGISTRY` dell’Atlante (43/43 e contenuti identici).
 
-**Sorgente gioco:** `Gioco/Candidati/MioCiv_LePrimeLune_v1_62_7_Cronache_Native_Atlante_v4_5_CANDIDATO.html` (blob `d1b7a74291f56d22c0d9b562121a148d092e0fc9`).
+**Sorgente gioco:** `Gioco/Candidati/MioCiv_LePrimeLune_v1_62_7_Cronache_Native_Atlante_v4_5_CANDIDATO.html` (blob `f6bc74849569a725ac1fd040e6b188865e082bf0`).
 **Sorgente Atlante:** `Atlante/Candidati/MioCiv_Atlante_v4_5_Cronache_Native_CANDIDATO.html` (blob `aa3fb3fe7256264ed6e6bf7aad56a20e272b662c`).
 
 **Nota critica:** 43 ID non equivalgono a 43 decisioni; 20 voci hanno scelte e 23 sono cronache, avvisi o presentazioni automatiche. Le condizioni di attivazione non sono codificate nel registro degli slot: restano nel motore corrispondente. Le colonne “owner” identificano il percorso da esaminare, non certificano condizioni individuali testate.
