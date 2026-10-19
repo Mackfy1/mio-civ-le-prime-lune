@@ -1594,7 +1594,31 @@ const UnifiedCatalogRules44={
     for(const a of c.actions)if(a.op==='morale.delta')m=Math.max(0,Math.min(100,m+a.value));
     return c.label+' · morale '+sample.morale.toFixed(2)+' → '+m.toFixed(2);
    });
-   const hint=eNode('p','Anteprima (alba 14, 40 persone, morale 53): '+(status?'CONDIZIONI SODDISFATTE':'condizioni non soddisfatte')+'\n'+(event.delivery==='chronicle'?'Emissione singola, senza scelte.':lines.join('\n')));hint.className='cat44-hint';ed.append(hint);
+   const previewTitle=eNode('h4','3 · Anteprima interattiva, senza modificare la partita');ed.append(previewTitle);
+   const previewRow=eNode('div');previewRow.className='cat44-actions';ed.append(previewRow);
+   const controls={};
+   for(const [name,label,value,limit] of [['day','Alba',14,7200],['population','Popolazione',40,100000],['morale','Morale',53,100]]){
+    const wrapper=eNode('label',label),input=eNode('input');input.type='number';input.min='0';input.max=String(limit);input.value=String(value);input.style.width='100px';
+    controls[name]=input;wrapper.append(input);previewRow.append(wrapper);
+   }
+   const hint=eNode('p');hint.className='cat44-hint';ed.append(hint);
+   const simulate=()=>{
+    const f=Object.fromEntries(Object.entries(controls).map(([name,c])=>[name,Number(c.value)]));
+    if(Object.values(controls).some(c=>!c.value.trim())||!Number.isInteger(f.day)||f.day<0||f.day>7200||!Number.isInteger(f.population)||f.population<0||f.population>100000||!Number.isInteger(f.morale)||f.morale<0||f.morale>100){hint.textContent='Valori di prova non validi: usa numeri interi entro i limiti indicati.';return;}
+    const checks=event.conditions.map(c=>{
+     const actual=c.op.startsWith('day.')?f.day:c.op.startsWith('population.')?f.population:f.morale;
+     return {pass:c.op.endsWith('.lte')?actual<=c.value:actual>=c.value,op:c.op,actual,threshold:c.value};
+    });
+    const eligible=checks.every(c=>c.pass);
+    const effects=event.delivery==='chronicle'?'Cronaca automatica, una sola volta: '+event.title:
+     event.choices.map(ch=>{
+      let morale=f.morale;const notes=[];
+      for(const op of ch.actions){if(op.op==='morale.delta')morale=Math.max(0,Math.min(100,morale+op.value));else if(op.op==='chronicle.add')notes.push(op.value);}
+      return ch.label+' · morale '+f.morale+' → '+morale+(notes.length?' · cronaca: '+notes.join(' / '):'');
+     }).join('\n');
+    hint.textContent=(eligible?'CONDIZIONI SODDISFATTE':'CONDIZIONI NON SODDISFATTE')+'\n'+checks.map(c=>(c.pass?'✓ ':'× ')+c.op+' · '+c.actual+' / '+c.threshold).join('\n')+'\n'+effects+'\nANTEPRIMA: nessun effetto applicato alla partita.';
+   };
+   Object.values(controls).forEach(c=>c.oninput=simulate);simulate();
    button(ed,'Elimina questo evento nuovo',()=>commit(()=>{catalog.events=catalog.events.filter(x=>x.id!==event.id);chosen=catalog.events[0].id}));
   }
  }
