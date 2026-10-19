@@ -1,0 +1,1983 @@
+{
+  "schema": "miociv-unified-events/3.4",
+  "version": "5.17-insediamenti-migrazioni-esempio-candidato",
+  "events": [
+    {
+      "id": "prima-voce",
+      "mode": "native-presentation",
+      "kind": "social",
+      "runtime": "first-voice",
+      "title": "La Prima Voce",
+      "text": "{{originale}}",
+      "choices": [
+        {
+          "id": "riconoscere-un-capo-trib",
+          "label": "Riconoscere un capo tribù",
+          "description": "Una guida stabile assume il coordinamento della comunità."
+        },
+        {
+          "id": "formare-un-consiglio-degli-esperti",
+          "label": "Formare un consiglio degli esperti",
+          "description": "Più persone riconosciute per esperienza condividono le responsabilità."
+        },
+        {
+          "id": "riunire-un-assemblea-comunitaria",
+          "label": "Riunire un’assemblea comunitaria",
+          "description": "Le decisioni principali vengono discusse collettivamente."
+        },
+        {
+          "id": "affidarsi-a-guide-temporanee",
+          "label": "Affidarsi a guide temporanee",
+          "description": "La responsabilità cambia secondo il compito e le competenze."
+        }
+      ],
+      "variants": [],
+      "activation": {
+        "mode": "native",
+        "engine": "SocialEngine",
+        "key": "first-voice"
+      },
+      "resolution": {
+        "mode": "native",
+        "engine": "SocialEngine.resolve"
+      }
+    },
+    {
+      "id": "uno-molti",
+      "mode": "native-presentation",
+      "kind": "social",
+      "runtime": "one-and-many",
+      "title": "L’Uno e i Molti",
+      "text": "{{originale}}",
+      "choices": [
+        {
+          "id": "nessuno-sia-lasciato-senza-una-part",
+          "label": "Nessuno sia lasciato senza una parte",
+          "description": "{{originale}}"
+        },
+        {
+          "id": "lasciare-libert-alle-famiglie",
+          "label": "Lasciare libertà alle famiglie",
+          "description": "{{originale}}"
+        },
+        {
+          "id": "garantire-un-primo-aiuto-senza-impo",
+          "label": "Nutrire prima chi va a caccia",
+          "description": "Nelle albe di scarsità, chi è realmente assegnato alla caccia riceverà per primo il proprio sostentamento. Il cibo rimanente seguirà il diritto alimentare del Primo Patto."
+        },
+        {
+          "id": "non-fissare-un-nuovo-obbligo",
+          "label": "Non fissare un nuovo obbligo",
+          "description": "{{originale}}"
+        }
+      ],
+      "variants": [],
+      "activation": {
+        "mode": "native",
+        "engine": "SocialEngine",
+        "key": "one-and-many"
+      },
+      "resolution": {
+        "mode": "native",
+        "engine": "SocialEngine.resolve"
+      }
+    },
+    {
+      "id": "predatore-caccia",
+      "mode": "native-presentation",
+      "kind": "predator",
+      "runtime": "caccia",
+      "title": "Un pericolo durante la caccia",
+      "text": "{{originale}}",
+      "choices": [
+        {
+          "id": "rinunciare-alla-battuta-e-tornare",
+          "label": "Rinunciare alla battuta e tornare",
+          "description": "{{originale}}"
+        },
+        {
+          "id": "affrontare-il-predatore",
+          "label": "Affrontare il predatore",
+          "description": "{{originale}}"
+        },
+        {
+          "id": "aggirarlo-e-procedere-con-prudenza",
+          "label": "Aggirarlo e procedere con prudenza",
+          "description": "{{originale}}"
+        }
+      ],
+      "variants": [],
+      "activation": {
+        "mode": "native",
+        "engine": "PredatorIncidentEngine",
+        "key": "caccia"
+      },
+      "resolution": {
+        "mode": "native",
+        "engine": "PredatorIncidentEngine.resolve"
+      }
+    },
+    {
+      "id": "sped-sentiero",
+      "mode": "native-presentation",
+      "kind": "expedition",
+      "runtime": "sentiero",
+      "title": "Il cammino si fa difficile",
+      "text": "Il gruppo incontra un tratto di territorio che richiede più attenzione del previsto. Aggirarlo costerà tempo; forzare il passaggio espone gli esploratori a incidenti.",
+      "choices": [
+        {
+          "id": "cercare-un-percorso-meno-impegnativ",
+          "label": "Cercare un percorso meno impegnativo",
+          "description": "Rallenta il viaggio, ma riduce i rischi immediati."
+        },
+        {
+          "id": "affrontare-il-passaggio",
+          "label": "Affrontare il passaggio",
+          "description": "Più rapido, ma esiste il rischio di ferite e, nei casi peggiori, di una perdita."
+        },
+        {
+          "id": "interrompere-la-ricerca-e-tornare",
+          "label": "Interrompere la ricerca e tornare",
+          "description": "Rientro anticipato quando possibile; durante il ritorno si procede con estrema cautela."
+        }
+      ],
+      "variants": [
+        {
+          "id": "fase-ritorno",
+          "when": {
+            "phase": "return"
+          },
+          "choices": [
+            {
+              "id": "interrompere-la-ricerca-e-tornare",
+              "label": "Procedere con maggiore cautela",
+              "description": "Si impiegano altre albe per affrontare il viaggio di ritorno."
+            }
+          ]
+        }
+      ],
+      "activation": {
+        "mode": "native",
+        "engine": "expeditionFlow",
+        "key": "sentiero"
+      },
+      "resolution": {
+        "mode": "native",
+        "engine": "applyExpeditionEventChoice"
+      }
+    },
+    {
+      "id": "un-animale-nei-dintorni",
+      "mode": "native-presentation",
+      "kind": "chronicle",
+      "runtime": "Un animale nei dintorni",
+      "title": "Un animale nei dintorni",
+      "text": "{{originale}}",
+      "choices": [],
+      "variants": [],
+      "activation": {
+        "mode": "native",
+        "engine": "note",
+        "key": "Un animale nei dintorni"
+      },
+      "resolution": {
+        "mode": "none",
+        "engine": ""
+      }
+    },
+    {
+      "id": "la-vita-segue-il-suo-corso",
+      "mode": "native-presentation",
+      "kind": "chronicle",
+      "runtime": "La vita segue il suo corso",
+      "title": "{{originale}}",
+      "text": "{{originale}}",
+      "choices": [],
+      "variants": [],
+      "activation": {
+        "mode": "native",
+        "engine": "note",
+        "key": "La vita segue il suo corso"
+      },
+      "resolution": {
+        "mode": "none",
+        "engine": ""
+      }
+    },
+    {
+      "id": "prelievo-scorte-spedizione",
+      "mode": "native-presentation",
+      "kind": "chronicle",
+      "runtime": "Provviste aperte per un viaggio",
+      "title": "{{originale}}",
+      "text": "{{originale}}",
+      "choices": [],
+      "variants": [],
+      "activation": {
+        "mode": "native",
+        "engine": "note",
+        "key": "Provviste aperte per un viaggio"
+      },
+      "resolution": {
+        "mode": "none",
+        "engine": ""
+      }
+    },
+    {
+      "id": "rimedi-insufficienti",
+      "mode": "native-presentation",
+      "kind": "signal",
+      "runtime": "Rimedi insufficienti per i feriti",
+      "title": "{{originale}}",
+      "text": "{{originale}}",
+      "choices": [],
+      "variants": [],
+      "activation": {
+        "mode": "native",
+        "engine": "CommunitySignals.current",
+        "key": "Rimedi insufficienti per i feriti"
+      },
+      "resolution": {
+        "mode": "none",
+        "engine": ""
+      }
+    },
+    {
+      "id": "morale-fragile",
+      "mode": "native-presentation",
+      "kind": "signal",
+      "runtime": "Lo spirito della comunità è fragile",
+      "title": "{{originale}}",
+      "text": "{{originale}}",
+      "choices": [],
+      "variants": [],
+      "activation": {
+        "mode": "native",
+        "engine": "CommunitySignals.current",
+        "key": "Lo spirito della comunità è fragile"
+      },
+      "resolution": {
+        "mode": "none",
+        "engine": ""
+      }
+    },
+    {
+      "id": "spedizione-richiede-attenzione",
+      "mode": "native-presentation",
+      "kind": "signal",
+      "runtime": "Una spedizione richiede attenzione",
+      "title": "{{originale}}",
+      "text": "{{originale}}",
+      "choices": [],
+      "variants": [],
+      "activation": {
+        "mode": "native",
+        "engine": "CommunitySignals.current",
+        "key": "Una spedizione richiede attenzione"
+      },
+      "resolution": {
+        "mode": "none",
+        "engine": ""
+      }
+    },
+    {
+      "id": "avvicinarsi-dell-inverno-v1-42",
+      "mode": "native-presentation",
+      "kind": "signal",
+      "runtime": "I lunghi freddi si avvicinano",
+      "title": "{{originale}}",
+      "text": "{{originale}}",
+      "choices": [],
+      "variants": [],
+      "activation": {
+        "mode": "native",
+        "engine": "SeasonalPlanning.signal",
+        "key": "I lunghi freddi si avvicinano"
+      },
+      "resolution": {
+        "mode": "none",
+        "engine": ""
+      }
+    },
+    {
+      "id": "fame-cibo-disponibile-ma-protetto",
+      "mode": "native-presentation",
+      "kind": "signal",
+      "runtime": "Razioni ostacolate dalle riserve",
+      "title": "{{originale}}",
+      "text": "{{originale}}",
+      "choices": [],
+      "variants": [],
+      "activation": {
+        "mode": "native",
+        "engine": "CommunitySignals.current",
+        "key": "Razioni ostacolate dalle riserve"
+      },
+      "resolution": {
+        "mode": "none",
+        "engine": ""
+      }
+    },
+    {
+      "id": "sped-acqua",
+      "mode": "native-presentation",
+      "kind": "expedition",
+      "runtime": "acqua",
+      "title": "{{originale}}",
+      "text": "{{originale}}",
+      "choices": [
+        {
+          "id": "cercare-un-itinerario-meno-esposto",
+          "label": "{{originale}}",
+          "description": "{{originale}}"
+        },
+        {
+          "id": "proseguire-senza-deviazioni",
+          "label": "{{originale}}",
+          "description": "{{originale}}"
+        },
+        {
+          "id": "interrompere-la-ricerca-e-rientrare",
+          "label": "{{originale}}",
+          "description": "{{originale}}"
+        }
+      ],
+      "variants": [
+        {
+          "id": "fase-ritorno",
+          "when": {
+            "phase": "return"
+          },
+          "choices": [
+            {
+              "id": "interrompere-la-ricerca-e-rientrare",
+              "label": "{{originale}}",
+              "description": "{{originale}}"
+            }
+          ]
+        }
+      ],
+      "activation": {
+        "mode": "native",
+        "engine": "expeditionFlow",
+        "key": "acqua"
+      },
+      "resolution": {
+        "mode": "native",
+        "engine": "applyExpeditionEventChoice"
+      }
+    },
+    {
+      "id": "sped-orientamento",
+      "mode": "native-presentation",
+      "kind": "expedition",
+      "runtime": "orientamento",
+      "title": "{{originale}}",
+      "text": "{{originale}}",
+      "choices": [
+        {
+          "id": "fermarsi-e-ricostruire-la-direzione",
+          "label": "{{originale}}",
+          "description": "{{originale}}"
+        },
+        {
+          "id": "continuare-cercando-di-orientarsi",
+          "label": "{{originale}}",
+          "description": "{{originale}}"
+        },
+        {
+          "id": "rinunciare-alla-ricerca-e-rientrare",
+          "label": "{{originale}}",
+          "description": "{{originale}}"
+        }
+      ],
+      "variants": [
+        {
+          "id": "fase-ritorno",
+          "when": {
+            "phase": "return"
+          },
+          "choices": [
+            {
+              "id": "rinunciare-alla-ricerca-e-rientrare",
+              "label": "{{originale}}",
+              "description": "{{originale}}"
+            }
+          ]
+        }
+      ],
+      "activation": {
+        "mode": "native",
+        "engine": "expeditionFlow",
+        "key": "orientamento"
+      },
+      "resolution": {
+        "mode": "native",
+        "engine": "applyExpeditionEventChoice"
+      }
+    },
+    {
+      "id": "sped-fauna",
+      "mode": "native-presentation",
+      "kind": "expedition",
+      "runtime": "fauna",
+      "title": "{{originale}}",
+      "text": "{{originale}}",
+      "choices": [
+        {
+          "id": "allontanarsi-senza-provocare-gli-an",
+          "label": "{{originale}}",
+          "description": "{{originale}}"
+        },
+        {
+          "id": "osservare-da-una-distanza-prudente",
+          "label": "{{originale}}",
+          "description": "{{originale}}"
+        },
+        {
+          "id": "tentare-di-passare-rapidamente",
+          "label": "{{originale}}",
+          "description": "{{originale}}"
+        }
+      ],
+      "variants": [],
+      "activation": {
+        "mode": "native",
+        "engine": "expeditionFlow",
+        "key": "fauna"
+      },
+      "resolution": {
+        "mode": "native",
+        "engine": "applyExpeditionEventChoice"
+      }
+    },
+    {
+      "mode": "registry",
+      "id": "laboratorio-fuoco",
+      "title": "Il consiglio presso il fuoco",
+      "text": "La comunità decide se ritagliarsi un momento per ascoltare gli altri. Questa è solo una simulazione.",
+      "conditions": [
+        {
+          "op": "day.gte",
+          "value": 12
+        },
+        {
+          "op": "population.gte",
+          "value": 20
+        }
+      ],
+      "choices": [
+        {
+          "id": "ascoltare",
+          "label": "Ascoltare",
+          "description": "Dedicare tempo all'ascolto",
+          "actions": [
+            {
+              "op": "morale.delta",
+              "value": 2
+            },
+            {
+              "op": "chronicle.add",
+              "value": "La comunità si è ascoltata."
+            }
+          ]
+        },
+        {
+          "id": "rimandare",
+          "label": "Rimandare",
+          "description": "Non è ancora il momento",
+          "actions": [
+            {
+              "op": "morale.delta",
+              "value": -1
+            }
+          ]
+        }
+      ],
+      "delivery": "decision",
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      }
+    },
+    {
+      "mode": "registry",
+      "id": "deposito-scorte-v56",
+      "title": "Il deposito condiviso",
+      "text": "La comunità deve decidere come impiegare il cibo per organizzare una riserva di legname.",
+      "delivery": "decision",
+      "conditions": [
+        {
+          "op": "day.gte",
+          "value": 2
+        },
+        {
+          "op": "stock.food.gte",
+          "value": 3
+        }
+      ],
+      "choices": [
+        {
+          "id": "investire",
+          "label": "Organizzare il lavoro",
+          "description": "Si consumano 3 unità di cibo per ottenere 8 unità di legname.",
+          "actions": [
+            {
+              "op": "stock.food.delta",
+              "value": -3
+            },
+            {
+              "op": "stock.wood.delta",
+              "value": 8
+            },
+            {
+              "op": "chronicle.add",
+              "value": "I magazzini hanno sostenuto il lavoro e ora custodiscono nuovo legname."
+            }
+          ]
+        },
+        {
+          "id": "rinunciare",
+          "label": "Conservare le provviste",
+          "description": "Nessuna risorsa viene spesa.",
+          "actions": []
+        }
+      ],
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      }
+    },
+    {
+      "mode": "registry",
+      "id": "rifugio-v56",
+      "title": "Ripari e materiali",
+      "text": "La comunità trova nuovi modi di usare il legname conservato.",
+      "delivery": "decision",
+      "conditions": [
+        {
+          "op": "day.gte",
+          "value": 4
+        },
+        {
+          "op": "stock.wood.gte",
+          "value": 4
+        }
+      ],
+      "choices": [
+        {
+          "id": "costruire",
+          "label": "Preparare i ripari",
+          "description": "Consuma 4 unità di legname e restituisce 2 unità di materiali utilizzabili.",
+          "actions": [
+            {
+              "op": "stock.wood.delta",
+              "value": -4
+            },
+            {
+              "op": "stock.material.delta",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "id": "rinviare",
+          "label": "Aspettare tempi migliori",
+          "description": "Nessun cambiamento alle scorte.",
+          "actions": []
+        }
+      ],
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      }
+    },
+    {
+      "mode": "registry",
+      "id": "deposito-regionale-v57",
+      "title": "La legna della prima valle",
+      "text": "Il consiglio propone di concentrare le provviste nell'insediamento della prima valle. La scelta non comporta alcun trasporto da altre regioni.",
+      "conditions": [
+        {
+          "op": "day.gte",
+          "value": 6
+        }
+      ],
+      "delivery": "decision",
+      "choices": [
+        {
+          "id": "inviare-legname-r1",
+          "label": "Aggiungere 7 legname all'insediamento r1",
+          "description": "Il legname acquisito dall'evento viene depositato esclusivamente in r1.",
+          "actions": [
+            {
+              "op": "stock.wood.delta",
+              "value": 7,
+              "target": "r1"
+            },
+            {
+              "op": "chronicle.add",
+              "value": "La legna recuperata è stata sistemata nell'insediamento della prima valle."
+            }
+          ]
+        },
+        {
+          "id": "rinunciare-alla-scelta",
+          "label": "Non raccogliere il legname",
+          "description": "Nessuna modifica alle scorte.",
+          "actions": []
+        }
+      ],
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      }
+    },
+    {
+      "mode": "registry",
+      "id": "scorte-regione-due-v57",
+      "title": "L'aiuto al secondo insediamento",
+      "text": "Un abitato nella seconda regione potrebbe avere bisogno di materiali. Il villaggio deve essere realmente abitato per ricevere scorte.",
+      "conditions": [
+        {
+          "op": "day.gte",
+          "value": 7
+        }
+      ],
+      "delivery": "decision",
+      "choices": [
+        {
+          "id": "assegnare-r2",
+          "label": "Consegnare 5 materiali a r2",
+          "description": "Funziona soltanto quando esiste un insediamento abitato in r2. Altrimenti la scelta è rifiutata.",
+          "actions": [
+            {
+              "op": "stock.material.delta",
+              "value": 5,
+              "target": "r2"
+            }
+          ]
+        },
+        {
+          "id": "aiuto-prima-valle",
+          "label": "Utilizzare invece l'insediamento principale",
+          "description": "Aggiunge 5 materiali solo all'insediamento più popoloso.",
+          "actions": [
+            {
+              "op": "stock.material.delta",
+              "value": 5,
+              "target": "main"
+            }
+          ]
+        },
+        {
+          "id": "non-agire",
+          "label": "Rinviare",
+          "description": "Nessuna conseguenza sulle scorte.",
+          "actions": []
+        }
+      ],
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      }
+    },
+    {
+      "mode": "registry",
+      "id": "viandanti-nuovi-v58",
+      "title": "Viandanti al confine",
+      "text": "Un piccolo gruppo di viandanti chiede di unirsi al villaggio. Gli arrivi saranno registrati nelle coorti reali per mese d’età e sesso.",
+      "conditions": [
+        {
+          "op": "day.gte",
+          "value": 8
+        }
+      ],
+      "delivery": "decision",
+      "choices": [
+        {
+          "id": "accogliere-adulti",
+          "label": "Accogliere tre donne e due uomini adulti",
+          "description": "Arrivano 3 femmine e 2 maschi della fascia 16–49 anni, senza essere conteggiati come nascite.",
+          "actions": [
+            {
+              "op": "population.delta",
+              "value": 3,
+              "target": "main",
+              "sex": "f",
+              "band": "16-49"
+            },
+            {
+              "op": "population.delta",
+              "value": 2,
+              "target": "main",
+              "sex": "m",
+              "band": "16-49"
+            },
+            {
+              "op": "chronicle.add",
+              "value": "La comunità ha accolto nuovi viandanti adulti tra i suoi abitanti."
+            }
+          ]
+        },
+        {
+          "id": "lasciar-proseguire",
+          "label": "Lasciar proseguire i viandanti",
+          "description": "Nessun arrivo nella comunità.",
+          "actions": []
+        }
+      ],
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      }
+    },
+    {
+      "mode": "registry",
+      "id": "partenze-adulte-v58",
+      "title": "La partenza delle cercatrici",
+      "text": "Due cercatrici valutano di lasciare il primo insediamento. La partenza ridurrebbe la popolazione residente senza rappresentare una morte.",
+      "conditions": [
+        {
+          "op": "day.gte",
+          "value": 9
+        }
+      ],
+      "delivery": "decision",
+      "choices": [
+        {
+          "id": "consentire-partenza",
+          "label": "Permettere la partenza di due donne",
+          "description": "Partono 2 donne tra 16 e 49 anni da r1, soltanto se realmente presenti. Non sono decessi.",
+          "actions": [
+            {
+              "op": "population.delta",
+              "value": -2,
+              "target": "r1",
+              "sex": "f",
+              "band": "16-49"
+            },
+            {
+              "op": "chronicle.add",
+              "value": "Due cercatrici hanno lasciato l'insediamento e continueranno il loro cammino altrove."
+            }
+          ]
+        },
+        {
+          "id": "invitarle-a-restare",
+          "label": "Invitarle a restare",
+          "description": "Nessuna modifica alla popolazione.",
+          "actions": []
+        }
+      ],
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      }
+    },
+    {
+      "mode": "registry",
+      "id": "piogge-di-stagione-v59",
+      "title": "Piogge sulla valle",
+      "text": "Dopo le piogge, alcuni rami sono scesi lungo il torrente. La comunità può decidere se recuperarli.",
+      "conditions": [
+        {
+          "op": "day.gte",
+          "value": 3
+        }
+      ],
+      "delivery": "decision",
+      "activation": {
+        "mode": "repeat",
+        "chance": 100,
+        "cooldownDays": 3,
+        "maxOccurrences": 3,
+        "cooldownFrom": "resolved"
+      },
+      "choices": [
+        {
+          "id": "raccogliere-rami",
+          "label": "Raccogliere legname",
+          "description": "Aggiunge due unità di legname al villaggio più popoloso.",
+          "actions": [
+            {
+              "op": "stock.wood.delta",
+              "value": 2,
+              "target": "main"
+            },
+            {
+              "op": "chronicle.add",
+              "value": "I rami trascinati dal torrente sono stati raccolti dal villaggio."
+            }
+          ]
+        },
+        {
+          "id": "rinunciare",
+          "label": "Non uscire a raccogliere",
+          "description": "Nessun effetto sulle scorte.",
+          "actions": []
+        }
+      ]
+    },
+    {
+      "mode": "registry",
+      "id": "tracce-nella-notte-v59",
+      "title": "Tracce nella notte",
+      "text": "Al mattino si riconoscono impronte sconosciute vicino alle capanne.",
+      "conditions": [
+        {
+          "op": "day.gte",
+          "value": 4
+        }
+      ],
+      "delivery": "chronicle",
+      "activation": {
+        "mode": "repeat",
+        "chance": 15,
+        "cooldownDays": 5,
+        "maxOccurrences": 4,
+        "cooldownFrom": "resolved"
+      },
+      "choices": []
+    },
+    {
+      "mode": "registry",
+      "id": "braci-senza-fine-v510",
+      "title": "La custodia continua delle braci",
+      "text": "I custodi sorvegliano il focolare comune e raccontano l'impegno collettivo.",
+      "conditions": [
+        {
+          "op": "day.gte",
+          "value": 3
+        }
+      ],
+      "choices": [],
+      "delivery": "chronicle",
+      "activation": {
+        "mode": "repeat",
+        "chance": 100,
+        "cooldownDays": 4,
+        "maxOccurrences": null,
+        "cooldownFrom": "triggered"
+      }
+    },
+    {
+      "mode": "registry",
+      "id": "stagioni-v511",
+      "title": "La stagione dei racconti",
+      "text": "La comunità osserva una situazione reale e ne discute.",
+      "conditions": [
+        {
+          "op": "state.check",
+          "param": "tempo.stagione",
+          "compare": "eq",
+          "target": "global",
+          "value": "Inverno",
+          "context": ""
+        }
+      ],
+      "choices": [],
+      "delivery": "chronicle",
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      }
+    },
+    {
+      "mode": "registry",
+      "id": "lavoro-v511",
+      "title": "Le priorità della caccia",
+      "text": "La comunità osserva una situazione reale e ne discute.",
+      "conditions": [
+        {
+          "op": "state.check",
+          "param": "civ.priorita_caccia",
+          "compare": "gte",
+          "target": "global",
+          "value": 2,
+          "context": ""
+        }
+      ],
+      "choices": [],
+      "delivery": "chronicle",
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      }
+    },
+    {
+      "mode": "registry",
+      "id": "salute-v511",
+      "title": "Feriti nell'insediamento",
+      "text": "La comunità osserva una situazione reale e ne discute.",
+      "conditions": [
+        {
+          "op": "state.check",
+          "param": "regione.feriti",
+          "compare": "gte",
+          "target": "main",
+          "value": 2,
+          "context": ""
+        }
+      ],
+      "choices": [],
+      "delivery": "chronicle",
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      }
+    },
+    {
+      "mode": "registry",
+      "id": "cultura-v511",
+      "title": "Una regola alimentare",
+      "text": "La comunità osserva una situazione reale e ne discute.",
+      "conditions": [
+        {
+          "op": "state.check",
+          "param": "civ.diritto_deciso",
+          "compare": "eq",
+          "target": "global",
+          "value": true,
+          "context": ""
+        }
+      ],
+      "choices": [],
+      "delivery": "chronicle",
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      }
+    },
+    {
+      "mode": "registry",
+      "id": "territorio-v511",
+      "title": "Conoscenza del territorio",
+      "text": "La comunità osserva una situazione reale e ne discute.",
+      "conditions": [
+        {
+          "op": "state.check",
+          "param": "regione.conoscenza",
+          "compare": "gte",
+          "target": "main",
+          "value": 2,
+          "context": ""
+        }
+      ],
+      "choices": [],
+      "delivery": "chronicle",
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      }
+    },
+    {
+      "id": "ricordo-delle-scelte",
+      "mode": "registry",
+      "title": "Il ricordo delle scelte",
+      "text": "Una decisione diventa un ricordo condiviso.",
+      "conditions": [
+        {
+          "op": "day.gte",
+          "value": 7
+        }
+      ],
+      "choices": [
+        {
+          "id": "confermare",
+          "label": "Confermare",
+          "description": "La comunità prende questa decisione.",
+          "actions": [
+            {
+              "op": "social.remember",
+              "kind": "atlante",
+              "text": "La comunità conserva il ricordo dell'assemblea."
+            },
+            {
+              "op": "chronicle.add",
+              "value": "L'assemblea lascia una traccia nella memoria."
+            }
+          ]
+        }
+      ],
+      "delivery": "decision",
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      }
+    },
+    {
+      "id": "orientamento-apertura",
+      "mode": "registry",
+      "title": "Guardare oltre",
+      "text": "L'assemblea considera con attenzione ciò che è diverso.",
+      "conditions": [
+        {
+          "op": "day.gte",
+          "value": 10
+        }
+      ],
+      "choices": [
+        {
+          "id": "confermare",
+          "label": "Confermare",
+          "description": "La comunità prende questa decisione.",
+          "actions": [
+            {
+              "op": "social.philosophy",
+              "axis": "openness",
+              "delta": 2
+            }
+          ]
+        }
+      ],
+      "delivery": "decision",
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      }
+    },
+    {
+      "id": "morale-dei-villaggi",
+      "mode": "registry",
+      "title": "Una fiducia condivisa",
+      "text": "Una decisione incoraggia gli insediamenti abitati.",
+      "conditions": [
+        {
+          "op": "day.gte",
+          "value": 12
+        }
+      ],
+      "choices": [
+        {
+          "id": "confermare",
+          "label": "Confermare",
+          "description": "La comunità prende questa decisione.",
+          "actions": [
+            {
+              "op": "social.morale",
+              "delta": 2,
+              "cause": "L'assemblea restituisce fiducia"
+            }
+          ]
+        }
+      ],
+      "delivery": "decision",
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      }
+    },
+    {
+      "id": "riserva-da-scoprire",
+      "mode": "registry",
+      "title": "Imparare a conservare",
+      "text": "Si apprende come organizzare le scorte di stagione.",
+      "conditions": [
+        {
+          "op": "day.gte",
+          "value": 14
+        }
+      ],
+      "choices": [
+        {
+          "id": "confermare",
+          "label": "Confermare",
+          "description": "La comunità prende questa decisione.",
+          "actions": [
+            {
+              "op": "stock.policy.unlock",
+              "policy": "stagionale"
+            },
+            {
+              "op": "stock.policy.apply",
+              "policy": "stagionale"
+            }
+          ]
+        }
+      ],
+      "delivery": "decision",
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      }
+    },
+    {
+      "id": "diritto-ai-giovani",
+      "mode": "registry",
+      "title": "La priorità dei giovani",
+      "text": "Si decide come distribuire le razioni future.",
+      "conditions": [
+        {
+          "op": "day.gte",
+          "value": 17
+        }
+      ],
+      "choices": [
+        {
+          "id": "confermare",
+          "label": "Confermare",
+          "description": "La comunità prende questa decisione.",
+          "actions": [
+            {
+              "op": "food.rights.apply",
+              "rule": "giovani"
+            }
+          ]
+        }
+      ],
+      "delivery": "decision",
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      }
+    },
+    {
+      "id": "cibo-liberato-dal-campo",
+      "mode": "registry",
+      "title": "Un pasto dal magazzino",
+      "text": "Il villaggio utilizza solo cibo non protetto.",
+      "conditions": [
+        {
+          "op": "day.gte",
+          "value": 21
+        }
+      ],
+      "choices": [
+        {
+          "id": "agire",
+          "label": "Agire",
+          "description": "La comunità decide di intervenire.",
+          "actions": [
+            {
+              "op": "health.food.consume",
+              "target": "main",
+              "amount": 5
+            }
+          ]
+        }
+      ],
+      "delivery": "decision",
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      }
+    },
+    {
+      "id": "erbe-per-la-cura",
+      "mode": "registry",
+      "title": "Le erbe necessarie",
+      "text": "La comunità consuma medicinali realmente disponibili.",
+      "conditions": [
+        {
+          "op": "day.gte",
+          "value": 24
+        }
+      ],
+      "choices": [
+        {
+          "id": "agire",
+          "label": "Agire",
+          "description": "La comunità decide di intervenire.",
+          "actions": [
+            {
+              "op": "health.medicinal.consume",
+              "target": "main",
+              "amount": 1
+            }
+          ]
+        }
+      ],
+      "delivery": "decision",
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      }
+    },
+    {
+      "id": "incidente-al-villaggio",
+      "mode": "registry",
+      "title": "Un incidente nel campo",
+      "text": "Un abitante adulto subisce una ferita.",
+      "conditions": [
+        {
+          "op": "day.gte",
+          "value": 27
+        }
+      ],
+      "choices": [
+        {
+          "id": "agire",
+          "label": "Agire",
+          "description": "La comunità decide di intervenire.",
+          "actions": [
+            {
+              "op": "health.wound.add",
+              "target": "main",
+              "severity": "lieve",
+              "cause": "Incidente nel campo"
+            }
+          ]
+        }
+      ],
+      "delivery": "decision",
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      }
+    },
+    {
+      "id": "privazione-e-scelte",
+      "mode": "registry",
+      "title": "La fame nelle coorti",
+      "text": "Il debito alimentare adulto diventa un motivo di riflessione.",
+      "conditions": [
+        {
+          "op": "nutrition.debt",
+          "target": "main",
+          "band": "16-49",
+          "compare": "gte",
+          "value": 5
+        }
+      ],
+      "choices": [
+        {
+          "id": "agire",
+          "label": "Agire",
+          "description": "La comunità decide di intervenire.",
+          "actions": [
+            {
+              "op": "social.remember",
+              "kind": "atlante",
+              "text": "La comunità ricorda le privazioni degli adulti."
+            }
+          ]
+        }
+      ],
+      "delivery": "decision",
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      }
+    },
+    {
+      "id": "medicina-dopo-incidente",
+      "mode": "registry",
+      "title": "Soccorrere un ferito",
+      "text": "Medicinali e ferite sono risolti nella stessa scelta.",
+      "conditions": [
+        {
+          "op": "day.gte",
+          "value": 32
+        }
+      ],
+      "choices": [
+        {
+          "id": "agire",
+          "label": "Agire",
+          "description": "La comunità decide di intervenire.",
+          "actions": [
+            {
+              "op": "health.medicinal.consume",
+              "target": "main",
+              "amount": 1
+            },
+            {
+              "op": "health.wound.add",
+              "target": "main",
+              "severity": "seria",
+              "cause": "Incidente durante la raccolta"
+            }
+          ]
+        }
+      ],
+      "delivery": "decision",
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      }
+    },
+    {
+      "id": "consuetudine-raccolta",
+      "mode": "registry",
+      "title": "Una nuova consuetudine",
+      "text": "La comunità decide che tutti possono accedere alla Raccolta.",
+      "conditions": [
+        {
+          "op": "day.gte",
+          "value": 35
+        }
+      ],
+      "choices": [
+        {
+          "id": "confermare",
+          "label": "Confermare",
+          "description": "Il consiglio introduce una direttiva sul lavoro.",
+          "actions": [
+            {
+              "op": "work.access.set",
+              "activity": "raccolta",
+              "access": "tutti"
+            }
+          ]
+        }
+      ],
+      "delivery": "decision",
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      }
+    },
+    {
+      "id": "limitazione-raccolta",
+      "mode": "registry",
+      "title": "Limitare la raccolta",
+      "text": "Una discussione impone una restrizione temporanea.",
+      "conditions": [
+        {
+          "op": "day.gte",
+          "value": 38
+        }
+      ],
+      "choices": [
+        {
+          "id": "confermare",
+          "label": "Confermare",
+          "description": "Il consiglio introduce una direttiva sul lavoro.",
+          "actions": [
+            {
+              "op": "work.access.set",
+              "activity": "raccolta",
+              "access": "nessuno"
+            }
+          ]
+        }
+      ],
+      "delivery": "decision",
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      }
+    },
+    {
+      "id": "riorganizzare-la-caccia",
+      "mode": "registry",
+      "title": "Rivedere le priorità",
+      "text": "Il villaggio attribuisce maggiore importanza alla Caccia.",
+      "conditions": [
+        {
+          "op": "day.gte",
+          "value": 40
+        }
+      ],
+      "choices": [
+        {
+          "id": "confermare",
+          "label": "Confermare",
+          "description": "Il consiglio introduce una direttiva sul lavoro.",
+          "actions": [
+            {
+              "op": "work.priority.set",
+              "activity": "caccia",
+              "priority": 1
+            }
+          ]
+        }
+      ],
+      "delivery": "decision",
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      }
+    },
+    {
+      "id": "lavoro-della-raccolta",
+      "mode": "registry",
+      "title": "Il lavoro compiuto",
+      "text": "Le persone valutano il lavoro di Raccolta compiuto in questa alba.",
+      "conditions": [
+        {
+          "op": "work.observed",
+          "target": "main",
+          "metric": "performed",
+          "activity": "raccolta",
+          "compare": "gte",
+          "value": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "confermare",
+          "label": "Confermare",
+          "description": "Il consiglio introduce una direttiva sul lavoro.",
+          "actions": [
+            {
+              "op": "social.remember",
+              "kind": "atlante",
+              "text": "Si ricorda la fatica della raccolta effettivamente svolta."
+            }
+          ]
+        }
+      ],
+      "delivery": "decision",
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      }
+    },
+    {
+      "id": "lavoro-inutilizzato",
+      "mode": "registry",
+      "title": "Le capacità inutilizzate",
+      "text": "La comunità osserva le capacità non assegnate.",
+      "conditions": [
+        {
+          "op": "work.observed",
+          "target": "main",
+          "metric": "unused",
+          "activity": "all",
+          "compare": "gte",
+          "value": 2
+        }
+      ],
+      "choices": [
+        {
+          "id": "confermare",
+          "label": "Confermare",
+          "description": "Il consiglio introduce una direttiva sul lavoro.",
+          "actions": [
+            {
+              "op": "chronicle.add",
+              "value": "Alcune capacità di lavoro sono rimaste inutilizzate."
+            }
+          ]
+        }
+      ],
+      "delivery": "decision",
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      }
+    },
+    {
+      "id": "cervo-identificato",
+      "mode": "registry",
+      "title": "Riconoscere il cervo",
+      "text": "Gli abitanti discutono una specie già riconosciuta.",
+      "conditions": [
+        {
+          "op": "fauna.evidence",
+          "target": "main",
+          "species": "Cervo",
+          "metric": "identified",
+          "compare": "gte",
+          "value": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "agire",
+          "label": "Intervenire",
+          "description": "La comunità prende una decisione informata.",
+          "actions": [
+            {
+              "op": "social.remember",
+              "kind": "atlante",
+              "text": "Il villaggio ricorda quando ha riconosciuto il cervo."
+            }
+          ]
+        }
+      ],
+      "delivery": "decision",
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      }
+    },
+    {
+      "id": "avvistamento-recente-cervo",
+      "mode": "registry",
+      "title": "Un segno recente",
+      "text": "Un avvistamento reale può cambiare le decisioni, senza promettere prede vive.",
+      "conditions": [
+        {
+          "op": "fauna.evidence",
+          "target": "main",
+          "species": "Cervo",
+          "metric": "recent",
+          "compare": "lte",
+          "value": 14
+        }
+      ],
+      "choices": [
+        {
+          "id": "agire",
+          "label": "Intervenire",
+          "description": "La comunità prende una decisione informata.",
+          "actions": [
+            {
+              "op": "chronicle.add",
+              "value": "Una testimonianza recente orienta la discussione."
+            }
+          ]
+        }
+      ],
+      "delivery": "decision",
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      }
+    },
+    {
+      "id": "caccia-infruttuosa-cervo",
+      "mode": "registry",
+      "title": "Le battute infruttuose",
+      "text": "Dopo giornate documentate senza catture, si può riconsiderare la caccia.",
+      "conditions": [
+        {
+          "op": "fauna.evidence",
+          "target": "main",
+          "species": "Cervo",
+          "metric": "missed",
+          "compare": "gte",
+          "value": 4
+        }
+      ],
+      "choices": [
+        {
+          "id": "agire",
+          "label": "Intervenire",
+          "description": "La comunità prende una decisione informata.",
+          "actions": [
+            {
+              "op": "fauna.hunt.priority",
+              "target": "main",
+              "species": "Cervo",
+              "priority": 0
+            }
+          ]
+        }
+      ],
+      "delivery": "decision",
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      }
+    },
+    {
+      "id": "ricordo-di-predatori",
+      "mode": "registry",
+      "title": "Incontri pericolosi",
+      "text": "Un incontro registrato con un predatore alimenta la memoria del villaggio.",
+      "conditions": [
+        {
+          "op": "fauna.evidence",
+          "target": "main",
+          "species": "all",
+          "metric": "predator-encounters",
+          "compare": "gte",
+          "value": 1
+        }
+      ],
+      "choices": [
+        {
+          "id": "agire",
+          "label": "Intervenire",
+          "description": "La comunità prende una decisione informata.",
+          "actions": [
+            {
+              "op": "social.remember",
+              "kind": "atlante",
+              "text": "Gli abitanti ricordano un incontro realmente avvenuto con un predatore."
+            }
+          ]
+        }
+      ],
+      "delivery": "decision",
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      }
+    },
+    {
+      "id": "esito-delle-battute",
+      "mode": "registry",
+      "title": "Il frutto della caccia",
+      "text": "Una battuta con un risultato positivo reale diventa argomento di discussione.",
+      "conditions": [
+        {
+          "op": "fauna.evidence",
+          "target": "main",
+          "species": "Cervo",
+          "metric": "hunted",
+          "compare": "gte",
+          "value": 0.1
+        }
+      ],
+      "choices": [
+        {
+          "id": "agire",
+          "label": "Intervenire",
+          "description": "La comunità prende una decisione informata.",
+          "actions": [
+            {
+              "op": "chronicle.add",
+              "value": "Il consiglio commenta una cattura registrata dal motore."
+            }
+          ]
+        }
+      ],
+      "delivery": "decision",
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      }
+    },
+    {
+      "mode": "registry",
+      "id": "sped-rapporti",
+      "title": "I rapporti delle esplorazioni",
+      "text": "La comunità ricorda i fatti realmente documentati dalle spedizioni.",
+      "conditions": [
+        {
+          "op": "expedition.evidence",
+          "target": "r2",
+          "metric": "reports",
+          "chapter": "all",
+          "compare": "gte",
+          "value": 1
+        }
+      ],
+      "choices": [],
+      "delivery": "chronicle",
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      }
+    },
+    {
+      "mode": "registry",
+      "id": "sped-superstiti",
+      "title": "Il ritorno dei viaggiatori",
+      "text": "La comunità ricorda i fatti realmente documentati dalle spedizioni.",
+      "conditions": [
+        {
+          "op": "expedition.evidence",
+          "target": "r2",
+          "metric": "returns",
+          "chapter": "all",
+          "compare": "gte",
+          "value": 1
+        }
+      ],
+      "choices": [],
+      "delivery": "chronicle",
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      }
+    },
+    {
+      "mode": "registry",
+      "id": "sped-perdite",
+      "title": "Le persone perdute",
+      "text": "La comunità ricorda i fatti realmente documentati dalle spedizioni.",
+      "conditions": [
+        {
+          "op": "expedition.evidence",
+          "target": "r2",
+          "metric": "casualties",
+          "chapter": "all",
+          "compare": "gte",
+          "value": 1
+        }
+      ],
+      "choices": [],
+      "delivery": "chronicle",
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      }
+    },
+    {
+      "mode": "registry",
+      "id": "sped-feriti",
+      "title": "Le ferite degli esploratori",
+      "text": "La comunità ricorda i fatti realmente documentati dalle spedizioni.",
+      "conditions": [
+        {
+          "op": "expedition.evidence",
+          "target": "r2",
+          "metric": "injured",
+          "chapter": "all",
+          "compare": "gte",
+          "value": 1
+        }
+      ],
+      "choices": [],
+      "delivery": "chronicle",
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      }
+    },
+    {
+      "mode": "registry",
+      "id": "sped-percorsi",
+      "title": "Percorsi conosciuti",
+      "text": "La comunità ricorda i fatti realmente documentati dalle spedizioni.",
+      "conditions": [
+        {
+          "op": "expedition.evidence",
+          "target": "r2",
+          "metric": "knowledge",
+          "chapter": "percorsi",
+          "compare": "gte",
+          "value": 2
+        }
+      ],
+      "choices": [],
+      "delivery": "chronicle",
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      }
+    },
+    {
+      "mode": "registry",
+      "id": "terre-primo-campo",
+      "title": "Una nuova casa",
+      "text": "La comunità ha realmente stabilito un campo in questa regione.",
+      "conditions": [
+        {
+          "op": "settlement.evidence",
+          "target": "r2",
+          "peer": "none",
+          "metric": "settled",
+          "compare": "gte",
+          "value": 1
+        }
+      ],
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      },
+      "choices": [],
+      "delivery": "chronicle"
+    },
+    {
+      "mode": "registry",
+      "id": "terre-via-coloni",
+      "title": "Coloni in cammino",
+      "text": "Una migrazione diretta verso questa regione è in corso.",
+      "conditions": [
+        {
+          "op": "settlement.evidence",
+          "target": "r2",
+          "peer": "none",
+          "metric": "migration-in",
+          "compare": "gte",
+          "value": 1
+        }
+      ],
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      },
+      "choices": [],
+      "delivery": "chronicle"
+    },
+    {
+      "mode": "registry",
+      "id": "terre-arrivo-ricordato",
+      "title": "La memoria dell’arrivo",
+      "text": "La memoria comunitaria conserva un arrivo realmente avvenuto in questa regione.",
+      "conditions": [
+        {
+          "op": "settlement.evidence",
+          "target": "r2",
+          "peer": "none",
+          "metric": "arrival-reports",
+          "compare": "gte",
+          "value": 1
+        }
+      ],
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      },
+      "choices": [],
+      "delivery": "chronicle"
+    },
+    {
+      "mode": "registry",
+      "id": "terre-perdite-migrazione",
+      "title": "Il prezzo del trasferimento",
+      "text": "Le esperienze storiche registrano persone perdute durante i trasferimenti.",
+      "conditions": [
+        {
+          "op": "settlement.evidence",
+          "target": "global",
+          "peer": "none",
+          "metric": "migrants-lost",
+          "compare": "gte",
+          "value": 1
+        }
+      ],
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      },
+      "choices": [],
+      "delivery": "chronicle"
+    },
+    {
+      "mode": "registry",
+      "id": "terre-rotta-raccontata",
+      "title": "La via del ritorno",
+      "text": "Un gruppo tornato dalla ricognizione ha lasciato testimonianza di questa rotta.",
+      "conditions": [
+        {
+          "op": "settlement.evidence",
+          "target": "r1",
+          "peer": "r2",
+          "metric": "expedition-route",
+          "compare": "gte",
+          "value": 1
+        }
+      ],
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      },
+      "choices": [],
+      "delivery": "chronicle"
+    }
+  ]
+}
