@@ -68,3 +68,11 @@ I file v4.6 restano disponibili per rollback. Rapporto tecnico precedente: `Docu
 - Come per la v4.6, modifiche del catalogo importato possono sostituire personalizzazioni locali non precedentemente esportate; effettuare backup dei JSON.
 - Rollback: usare gli HTML e il catalogo v4.6 documentati nel rapporto precedente, senza toccare ufficiali o manifest.
 - **Non promuovere** i tre file v4.7/v1.62.9 senza una nuova conferma dei test manuali dell'utente.
+
+## 8. Conferma successiva dell'utente — 19 ottobre 2026
+
+L'utente conferma esplicitamente: **«tutti e sei i test manuali della coppia candidata Atlante v4.7 / Gioco v1.62.9 sono superati»**. I sei test sono quelli elencati nel §5 (Atlante ed esportazione, comparsa del segnale di spedizione, personalizzazione `{{originale}}`, precedenza `NativeSlots`, import catalogo v4.5 e ledger, ciclo di albe con gli altri sistemi).
+
+**Classificazione:** test manuali **riferiti dall'utente**, esito positivo complessivo; non ci sono log granulari, fixture o screenshot allegati. Restano separati dai test tecnici/statici effettivamente eseguiti e **non** costituiscono una regressione completa della simulazione. Le limitazioni residue del §7 rimangono valide.
+
+**Decisione di rilascio:** **nessuna promozione**. Ufficiali immutati: **Gioco v1.61, Atlante v3.1**; `STATO_PROGETTO.md`, `MANIFEST.json` e gli HTML ufficiali non vanno modificati. La coppia v4.7/v1.62.9 è la base candidata verificata per la prossima migrazione incrementale.
