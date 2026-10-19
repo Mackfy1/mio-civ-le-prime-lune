@@ -5,7 +5,7 @@
 ## 1. Provenienza verificata
 - Repository: `Mackfy1/mio-civ-le-prime-lune`, branch `main`.
 - Sorgente immutata: `Atlante/Candidati/MioCiv_Atlante_v5_19_FlowChart_Editor_Integrato_CANDIDATO.html`, blob `92a8d064eaff5e355acd97d756b6ae2f38880ce4`.
-- Nuova candidata: `Atlante/Candidati/MioCiv_Atlante_v5_20_FlowChart_Editor_Consolidato_CANDIDATO.html`, blob `e2aba0ffd0bd2fc1e0df0e9352cdb37e75aa55d2`.
+- Nuova candidata: `Atlante/Candidati/MioCiv_Atlante_v5_20_FlowChart_Editor_Consolidato_CANDIDATO.html`, blob `80d710ab0675e0bf7854379e187956ebd7278ae1`.
 - Gioco di controllo, **non modificato**: `Gioco/Candidati/MioCiv_LePrimeLune_v1_62_29_Insediamenti_Atlante_v5_17_CANDIDATO.html`, blob `089f071b4c4f3cae9b6a8df89054afdced6dc9c6`.
 - Letti: `Documentazione/STATO_PROGETTO.md`, `Documentazione/ISTRUZIONI_IA.md`, `Documentazione/ARCHITETTURA.md`, `MANIFEST.json` e rapporto v5.19.
 - Ufficiali invariati: **Gioco v1.61, Atlante v3.1**; non modificati `STATO_PROGETTO.md`, `MANIFEST.json` e i file ufficiali.
@@ -33,7 +33,7 @@
 - **PASS — JSON invariati:** `atlasData` e `unifiedCatalogData` byte per byte rispetto alla v5.19; 43 schede, 26 collegamenti, 16 eventi del catalogo, di cui 1 registry; schema `miociv-unified-events/3.4`.
 - **PASS — confronto statico col Gioco v1.62.29:** il `unifiedCatalogData` incorporato nell'Atlante v5.20 è identico al `unifiedCatalogData` predefinito della candidata Gioco v1.62.29 (non prova il funzionamento dell'importazione).
 - **PASS — perimetro del diff degli script:** solo script JS n. 2 e n. 8 modificati (indici zero-based), nessun blocco JSON riscritto.
-- **PASS — runtime V8 isolato con oggetti DOM simulati:** `onCatalogChanged()` ridisegna senza chiamare `fitGraph()`; `focusRegistry()` trova `laboratorio-fuoco` e aggiorna la trasformazione; `relayout()` conserva il centro in apertura, chiusura, espansione e ritorno all'affiancamento in un mock di larghezze 1000/500/0 px.
+- **PASS — runtime V8 isolato con oggetti DOM simulati:** `onCatalogChanged()` ridisegna senza chiamare `fitGraph()`; `focusRegistry()` trova `laboratorio-fuoco` e aggiorna la trasformazione; `relayout()` conserva il centro in apertura, chiusura, espansione e ritorno all'affiancamento in un mock di larghezze 1000/500/0 px; test aggiuntivo PASS: chiusura dell'editor da una vista diversa dalla mappa con ricostruzione dello stato di trasformazione, senza perdere punto centrale e livello di zoom.
 - **PASS — runtime V8 isolato con DOM simulato:** classificazione di 15 schede native collegate, 3 nativamente autorizzate ma non collegate (`sped-isolamento`, `predatore-campo`, `predatore-raccolta`), 25 documentali; il pulsante collegato apre il percorso di catalogo, la scheda documentale non ottiene pulsante, una scheda autorizzata apre il percorso per collegamento esplicito. I tre comandi legacy sono rimossi dall'inspector simulato.
 - **PASS — pubblicazione GitHub:** nuova candidata riletta dal repository tramite blob.
 
