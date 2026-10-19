@@ -126,3 +126,19 @@ Ora pubblicati sul ramo `main`, **senza modifiche al gioco o all'Atlante**:
 **Verifica effettuata:** il sorgente della suite pubblicata è stato riletto da GitHub, verificato mediante parsing JavaScript V8 ed eseguito in un ambiente JavaScript con sostituti controllati per `node:fs`, `node:path`, `node:vm`, caricando i contenuti esatti dei due blob GitHub: **63/63 PASS**. La logica e i casi della suite sono dunque stati provati; **non è ancora confermata un'esecuzione effettiva su runner GitHub Actions/Node.js né il risultato del workflow GitHub**. Controllare la scheda Actions prima di dichiarare verde la CI.
 
 L'estensione futura consigliata è una suite *headless browser* che simuli albe vere con salvataggio, spedizioni e predatori: il presente script rimane limitato al comportamento in isolamento dei moduli specificati. L'implementazione dei test non promuove Atlante v5.5 o Gioco v1.62.17 allo stato ufficiale.
+
+## 19 ottobre 2026 — Automazione della simulazione integrata (artefatti pubblicati)
+
+Su autorizzazione dell'utente è stata aggiunta una suite di **test end-to-end separata dai sorgenti applicativi**:
+- `Test/Candidati/SIMULAZIONE_INTEGRATA_v1_62_17.cjs` (commit `368274453bbeba8464bc5d06f7e720b5a7e3a06f`), Playwright/Chromium headless, HTTP locale del solo runner, 30/100/360 albe su Excel o mondo procedurale con seed predefinito.
+- `.github/workflows/simulazione-integrata-mio-civ.yml` (commit `44e9325f34232e27f6cd2d4f9239594dcc70e118`), esecuzione manuale con parametri e prova predefinita su modifiche ai file testati, caricamento degli artefatti anche a fronte di un fallimento.
+- `Documentazione/Candidati/PROCEDURA_SIMULAZIONE_INTEGRATA_v1_62_17.md` (commit `737233636674c62acd73022308a929f478d94800`) per avvio, report e limitazioni.
+
+### Copertura dello script
+Usa l'HTML candidato **integrale e invariato**, una partita isolata creata da `baseState`, catalogo dimostrativo validato/importato con `UnifiedCatalog44.install`, abilitazione `EventLab.enable`, avanzamento `advance(1)`, risposta mediante i pulsanti reali `.modal-choice`, e salvataggio `save/load` con reload browser. Verifica ad ogni alba conteggi demografici, coorti età/sesso, risorse e riserve, razioni distribuite, lavoro, fauna, debito nutrizionale se presente, morale, cronache automatiche non duplicate nel feed. Tenta una spedizione con partenza reale dalla UI, seguendo poi progressione, rapporti e rientro ove raggiungibile. Registra decisioni, metriche giornaliere e copertura effettiva dei casi condizionali. Produce `rapporto.json`, `salvataggio-finale.json` e screenshot in caso di errore.
+
+**Verifiche effettivamente eseguite ora:** pubblicazione e rilettura di script e workflow su GitHub; sintassi JavaScript dello script integrato validata da V8 (`new Function`); configurazione YAML ispezionata; integrità e base sorgente confermate. **NON risulta ancora attestata un'esecuzione end-to-end su Chromium/GitHub runner:** gli endpoint GitHub qui disponibili non restituiscono la cronologia delle esecuzioni `push`, né una prova PASS del nuovo workflow; il controllo combinato del commit ha restituito nessuno stato. È pertanto una **suite predisposta, non una regressione integrata già superata**. Verificare la prima esecuzione nella pagina GitHub Actions e correggere la suite se il primo run identifica problemi.
+
+**Rischi residui espliciti:** l'esito automatizzato non prova il ramo dei predatori se nessuna decisione predatoria si verifica; non prova il rientro se nessuna spedizione è legittimamente avviabile; una sequenza automatica di scelte con indice 0 non copre tutte le diramazioni; niente convalida estetica del browser o migrazione di salvataggi personali precedenti.
+
+**Sorgenti applicativi e ufficiali intatti.** Nessuna promozione di Atlante v5.5 / Gioco v1.62.17, nessuna modifica a `STATO_PROGETTO.md` o `MANIFEST.json`.
