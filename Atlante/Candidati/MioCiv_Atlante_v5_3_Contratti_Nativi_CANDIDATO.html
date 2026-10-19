@@ -1522,14 +1522,20 @@ const UnifiedCatalogRules44={
   const candidates=NativeContracts53.templates().filter(x=>!catalog.events.some(y=>y.id===x.id));
   for(const e of candidates){const opt=eNode('option',e.id);opt.value=e.id;sel.append(opt);}
   $('catalog44ConnectNative').disabled=!candidates.length;
-  list.append(eNode('h4','Eventi nativi · motore originale'));
-  for(const event of catalog.events.filter(x=>x.mode==='native-presentation'))button(list,event.title==='{{originale}}'?(event.runtime||event.id):event.title,()=>{chosen=event.id;display()});
-  list.append(eNode('h4','Nuovi eventi · registry'));
+  const groups=[['social','Decisioni sociali'],['predator','Incontri con predatori'],['expedition','Eventi di spedizione'],['signal','Avvisi e segnali'],['chronicle','Cronache']];
+  for(const [kind,name] of groups){
+   const group=catalog.events.filter(e=>e.mode==='native-presentation'&&e.kind===kind);
+   if(!group.length)continue;
+   list.append(eNode('h4',name+' · '+group.length));
+   for(const event of group)button(list,event.title==='{{originale}}'?event.id:event.title,()=>{chosen=event.id;display()});
+  }
+  list.append(eNode('h4','Eventi nuovi · condizioni e conseguenze'));
   for(const event of catalog.events.filter(x=>x.mode==='registry'))button(list,event.title,()=>{chosen=event.id;display()});
   const event=catalog.events.find(x=>x.id===chosen);
   if(!event){chosen=catalog.events[0].id;display();return;}
   ed.append(eNode('h3',event.title==='{{originale}}'?(event.runtime||event.id):event.title));
-  ed.append(eNode('p',event.id+' · '+(event.mode==='native-presentation'?'Contratto nativo protetto':'Condizioni e conseguenze gestite dal dispatcher')));
+  ed.append(eNode('p',event.id+' · '+(event.mode==='native-presentation'?'Contratto nativo protetto: puoi cambiare la narrazione, non gli effetti':'Evento programmabile: usa solo condizioni e operazioni consentite dal motore.')));
+  if(event.mode==='native-presentation')ed.append(eNode('p','Usa {{originale}} per conservare dettagli generati dalla partita; scegli un testo diverso solo quando non nasconde informazioni essenziali.'));
   field(ed,'Titolo',event.title,v=>{event.title=v});
   field(ed,'Narrazione',event.text,v=>{event.text=v},'multiline');
   if(event.mode==='native-presentation'){
