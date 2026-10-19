@@ -36,3 +36,26 @@ Non eseguiti: click UI e F5 in browser reale, test integrato dell'intero ciclo d
 ## Successivo
 Lavoro, assegnazioni e produttività, poi fauna/caccia, spedizioni/conoscenze, produzione/attrezzature, schede native e catene. Nessuna guarigione o cura nutrizionale artificiale è stata introdotta.
 **Rollback:** coppia candidata v5.12/v1.62.24 dopo backup di sicurezza.
+
+## Addendum — verifica runtime isolata dopo la pubblicazione iniziale
+
+Sono stati effettuati **14 controlli ulteriori di comportamento**, valutando il codice effettivamente pubblicato (`EventAdapter`, `HealthEngine`, `ResourceEventDelta57`, `UnifiedHealthEffects513` e `UnifiedHealthContract513`), con implementazioni simulate soltanto per le dipendenze demografiche e di contesto strettamente necessarie. Esiti PASS:
+
+1. Consumo cibo libero e tutela integrale di `protectedFood`.
+2. Nessuna mutazione dello stato vivo prima del commit.
+3. Rifiuto cibo superiore alla parte libera.
+4. Rifiuto di un secondo prelievo cumulativamente eccessivo.
+5. Prelievo medicinali solo sulla copia.
+6. Blocco di medicinali insufficienti dopo un primo consumo.
+7. Registrazione reale di ferita seria da `HealthEngine.add` (20 albe).
+8. Registrazione della seconda ferita nel limite adulti.
+9. Rifiuto della terza ferita oltre il limite.
+10. Verifica che le ferite non entrino nello stato vivo prima del commit.
+11. Eccezione forzata nell'handler e ripristino dello stato vivo.
+12. Condizione nutrizionale positiva su debito aggregato.
+13. Condizione nutrizionale negativa sotto soglia.
+14. Lettura del debito senza modifica.
+
+**Tre ulteriori test runtime del validatore reale** `UnifiedCatalogRules44.clean`: accetta catalogo base 3.0 con 16 eventi, catalogo demo 3.0 con 40 eventi, e migrazione di un catalogo 2.9 con 35 eventi che conserva le azioni sociali. Tutti PASS.
+
+Totale cumulato verificato per questo incremento: **46 controlli di preparazione + 14 controlli runtime isolati + 3 controlli del catalogo = 63 controlli riusciti**. Restano NON testati: browser effettivo e F5, integrazione di una partita completa, salvataggi utente, esecuzione delle reali dipendenze demografiche con ferite e concorrenza fra schede. I 63 controlli non vanno descritti come 63 test end-to-end.
