@@ -4168,6 +4168,17 @@ const EventAdapter={
   const r=reg(ctx.regionId),social=S.social||{},exp=social.experiences||{};
   if(key.startsWith('regione.')){
    if(!r)return undefined;
+    // Ecologia regionale: lettura pura, protetta da conoscenza e stato già inizializzato.
+    if(key.startsWith('regione.ecologia_')){
+     if(!(r.known>=2))return undefined;
+     const m=/^regione\.ecologia_(commestibile|foraggio|legname|medicinale)_(stock|max|percento)$/.exec(key);
+     if(!m)return undefined;
+     const item=r.ecology?.resources?.[m[1]],stock=item?.stock,max=item?.max;
+     if(!Number.isFinite(stock)||!Number.isFinite(max)||stock<0||max<0||stock>max)return undefined;
+     if(m[2]==='stock')return stock;
+     if(m[2]==='max')return max;
+     return max>0?100*stock/max:undefined;
+    }
    switch(key){
     case 'regione.abitanti':return r.pop;case 'regione.cibo':return r.food;case 'regione.medicinali':return r.medicinal;
     case 'regione.legname':return r.wood;case 'regione.materiali':return r.material;case 'regione.foraggio':return r.forage;
@@ -4181,17 +4192,7 @@ const EventAdapter={
     case 'regione.fauna_conosciuta':return typeof rule.contextKey==='string'&&rule.contextKey?r.faunaKnowledge?.[rule.contextKey]:undefined;
     case 'regione.terreno':return r.known>=2?EXCEL_REGION_MODEL.regions[r.id]?.terreno:undefined;
     case 'regione.clima':return r.known>=2?EXCEL_REGION_MODEL.regions[r.id]?.clima:undefined;
-    // Ecologia regionale: lettura pura, protetta da conoscenza e stato già inizializzato.
-    if(key.startsWith('regione.ecologia_')){
-     if(!(r.known>=2))return undefined;
-     const m=/^regione\\.ecologia_(commestibile|foraggio|legname|medicinale)_(stock|max|percento)$/.exec(key);
-     if(!m)return undefined;
-     const item=r.ecology?.resources?.[m[1]],stock=item?.stock,max=item?.max;
-     if(!Number.isFinite(stock)||!Number.isFinite(max)||stock<0||max<0||stock>max)return undefined;
-     if(m[2]==='stock')return stock;
-     if(m[2]==='max')return max;
-     return max>0?100*stock/max:undefined;
-    }
+
 
    }
    return undefined;
