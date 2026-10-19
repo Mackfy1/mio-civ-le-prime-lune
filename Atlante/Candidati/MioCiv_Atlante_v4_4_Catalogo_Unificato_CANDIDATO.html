@@ -1196,7 +1196,7 @@ function begin(){
   // L'Atlante originale non possiede editor e non esegue gli effetti JSON.
   $('view-archive').querySelector('.note').textContent='Nuovi incontri, migrazioni esterne, malattie e gruppi sociali possono essere progettati nell’editor, ma sono ancora da implementare nella simulazione. Il JSON esportato richiede un adapter specifico.';
  }
- return {begin,validate,renderParams,exportProject,exportIntegration};
+ return {begin,validate,renderParams,exportProject,exportIntegration,nativeSlotIds:()=>Object.keys(NATIVE_SLOT_REGISTRY)};
 })();
 AtlasEditor.begin();
 
@@ -1485,7 +1485,8 @@ const UnifiedCatalogRules44={
  const base=JSON.parse($('unifiedCatalogData').textContent);
  const baseline=JSON.parse($('unifiedV4Data').textContent).events;
  const key='miociv-atlante-catalogo-v44';
- const validate=p=>UnifiedCatalogRules44.clean(p,baseline,NATIVE_SLOT_REGISTRY);
+ const reserved=Object.fromEntries(AtlasEditor.nativeSlotIds().map(id=>[id,true]));
+ const validate=p=>UnifiedCatalogRules44.clean(p,baseline,reserved);
  let catalog=validate(base),chosen=catalog.events[0].id,phase='travel';
  const msg=text=>$('catalog44Message').textContent=text;
  const eNode=(tag,value)=>{const e=document.createElement(tag);if(value!==undefined)e.textContent=value;return e;};
@@ -1589,7 +1590,7 @@ const UnifiedCatalogRules44={
  $('openCatalog44').onclick=()=>{display();$('catalog44Dialog').showModal()};
  $('catalog44Close').onclick=()=>$('catalog44Dialog').close();
  $('catalog44Add').onclick=()=>commit(()=>{
-  const id=Array.from({length:100},(_,i)=>'evento-atlante-'+(i+1)).find(x=>!catalog.events.some(e=>e.id===x)&&!Object.hasOwn(NATIVE_SLOT_REGISTRY,x));
+  const id=Array.from({length:100},(_,i)=>'evento-atlante-'+(i+1)).find(x=>!catalog.events.some(e=>e.id===x)&&!Object.hasOwn(reserved,x));
   if(!id)throw Error('Nessun ID disponibile');
   catalog.events.push({mode:'registry',id,title:'Nuovo evento',text:'Scrivi la storia di questo evento.',conditions:[{op:'day.gte',value:10}],choices:[{id:'prima-scelta',label:'Prima scelta',description:'Descrizione',actions:[]}]});
   chosen=id;
