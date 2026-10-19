@@ -1,0 +1,63 @@
+name: Simulazione integrata Mio Civ candidato
+on:
+  workflow_dispatch:
+    inputs:
+      albe:
+        description: Numero di albe da simulare
+        required: true
+        type: choice
+        default: '100'
+        options:
+          - '30'
+          - '100'
+          - '360'
+      mondo:
+        description: Scenario di test
+        required: true
+        type: choice
+        default: excel
+        options:
+          - excel
+          - procedurale
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/simulazione-integrata-mio-civ.yml'
+      - 'Test/Candidati/SIMULAZIONE_INTEGRATA_v1_62_17.cjs'
+      - 'Gioco/Candidati/MioCiv_LePrimeLune_v1_62_17_Condizioni_Risorse_Atlante_v5_5_CANDIDATO.html'
+      - 'Documentazione/Candidati/ESEMPIO_CATALOGO_v5_5_SOGLIE_SCORTE_CANDIDATO.json'
+permissions:
+  contents: read
+jobs:
+  simulazione:
+    name: Chromium - simulazione reale del motore
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ALBE: ${{ inputs.albe || '30' }}
+      MONDO: ${{ inputs.mondo || 'excel' }}
+      MIOCIV_TEST_OUTPUT: Test/Risultati/Integrata
+    steps:
+      - name: Recupera repository
+        uses: actions/checkout@v4
+      - name: Prepara Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Installa Playwright per la suite
+        run: npm install --prefix Test/Candidati --no-save --no-audit --no-fund playwright@1.58.2
+      - name: Installa Chromium e dipendenze
+        run: ./Test/Candidati/node_modules/.bin/playwright install --with-deps chromium
+      - name: Controlla sintassi
+        run: node --check Test/Candidati/SIMULAZIONE_INTEGRATA_v1_62_17.cjs
+      - name: Esegui simulazione integrata
+        run: node Test/Candidati/SIMULAZIONE_INTEGRATA_v1_62_17.cjs --albe "$ALBE" --mondo "$MONDO"
+      - name: Conserva il rapporto anche se fallisce
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mio-civ-simulazione-integrata-${{ github.run_id }}
+          path: Test/Risultati/Integrata/
+          if-no-files-found: warn
+          retention-days: 30
