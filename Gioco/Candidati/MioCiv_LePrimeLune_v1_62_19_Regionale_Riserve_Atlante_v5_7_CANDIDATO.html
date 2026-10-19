@@ -4877,7 +4877,7 @@ const UnifiedCatalog44={
  },
  importable(raw){
   if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('Il file JSON non è un catalogo di eventi.');
-  if([this.original.schema,'miociv-unified-events/2.2','miociv-unified-events/2.1','miociv-unified-events/2.0'].includes(raw.schema))return {checked:this.clean(raw),legacy:raw.schema!==this.original.schema,detail:'Catalogo dichiarativo validato'};
+  if([this.original.schema,'miociv-unified-events/2.3','miociv-unified-events/2.2','miociv-unified-events/2.1','miociv-unified-events/2.0'].includes(raw.schema))return {checked:this.clean(raw),legacy:raw.schema!==this.original.schema,detail:'Catalogo dichiarativo validato'};
   if(['miociv-unified-events/1.0','miociv-unified-events/1.1'].includes(raw.schema)){
    const converted=UnifiedEvents.clean(raw);
    const entries=[...converted.events,...this.current().events.filter(e=>e.mode==='registry')];
