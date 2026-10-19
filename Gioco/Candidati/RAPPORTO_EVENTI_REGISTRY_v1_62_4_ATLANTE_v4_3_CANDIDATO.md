@@ -63,3 +63,11 @@ Riscontro manuale precedente (utente, screenshot): laboratorio v4.2 con alba 14,
 6. Se il JSON precedente 0.1 viene importato, il gioco deve lasciare disabilitata l'attivazione.
 
 **Rollback**: usare Atlante v4.2 e Gioco v1.62.3 precedenti; non serve recuperare versioni ufficiali, mai modificate.
+
+## Riscontro manuale successivo — 19 ottobre 2026
+
+L'utente ha confermato **«ok funziona»** dopo le istruzioni per il test pratico con Atlante v4.3 e Gioco v1.62.4. Si registra quindi **esito manuale positivo riferito dall'utente sul percorso proposto** (importazione/attivazione di un nuovo evento di laboratorio e relativo utilizzo nel gioco, secondo la prova richiesta).
+
+**Limite di evidenza:** il riscontro è sintetico, senza numeri prima/dopo né dettagli individuali sui passaggi. Non attribuire automaticamente una misura autonoma del +2 sul morale, una prova indipendente del ledger dopo refresh, né copertura dei casi d'errore in browser. Tali dettagli rimangono da documentare con una prova specifica prima della promozione. Nessun file ufficiale è stato modificato o approvato.
+
+**Passo architetturale consigliato:** progettare uno schema unificato versionato con definizioni native e registry nello stesso catalogo; consolidare le validazioni e gli ID stabili. Non duplicare l'esecuzione delle decisioni e mantenere un solo dispatcher.
