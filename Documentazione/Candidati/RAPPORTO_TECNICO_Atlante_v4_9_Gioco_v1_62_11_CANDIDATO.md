@@ -114,3 +114,9 @@ Nel ciclo giornaliero esiste anche `note('avvisi','FAME: CIBO DISPONIBILE MA PRO
 **Rollback:** usare Atlante v4.8, Gioco v1.62.10 e catalogo v4.8 ai percorsi candidati immutati; salvare prima partita e JSON. Nessun file precedente è stato rimosso.
 
 **Ufficiali protetti:** `Gioco/MioCiv_LePrimeLune_v1_61_Coorti_Nutrizione_Tradizioni_Atlante_v3_0.html`, `Atlante/MioCiv_Atlante_degli_Eventi_v3_1_Uno_e_Molti.html`, `Documentazione/STATO_PROGETTO.md`, `MANIFEST.json` **invariati**.
+
+## 8. Conferma successiva — sei test manuali SUPERATI (19 ottobre 2026)
+
+L'utente conferma esplicitamente l'esito positivo di **tutti e sei i test manuali** richiesti per la coppia **Atlante v4.9 / Gioco v1.62.11**, descritti alla sezione 6. La conferma viene registrata come **prove manuali riferite dall'utente**, senza inventare log granulari né trasformarle in test automatici o **regressione completa del gioco**. Restano valide le limitazioni della sezione 7.
+
+**Nessuna promozione ufficiale:** la coppia v4.9 / v1.62.11 è soltanto una candidata manualmente confermata, utilizzabile come base per la prossima candidata. Restano ufficiali **Gioco v1.61** e **Atlante v3.1**; `MANIFEST.json`, `Documentazione/STATO_PROGETTO.md` e gli HTML ufficiali sono invariati.
