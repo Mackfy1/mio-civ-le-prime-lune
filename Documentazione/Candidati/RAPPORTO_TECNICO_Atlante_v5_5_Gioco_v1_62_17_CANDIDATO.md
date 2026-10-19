@@ -142,3 +142,13 @@ Usa l'HTML candidato **integrale e invariato**, una partita isolata creata da `b
 **Rischi residui espliciti:** l'esito automatizzato non prova il ramo dei predatori se nessuna decisione predatoria si verifica; non prova il rientro se nessuna spedizione è legittimamente avviabile; una sequenza automatica di scelte con indice 0 non copre tutte le diramazioni; niente convalida estetica del browser o migrazione di salvataggi personali precedenti.
 
 **Sorgenti applicativi e ufficiali intatti.** Nessuna promozione di Atlante v5.5 / Gioco v1.62.17, nessuna modifica a `STATO_PROGETTO.md` o `MANIFEST.json`.
+
+## Primo artefatto reale di simulazione integrata — run #2 (19 ottobre 2026)
+
+**Run:** `39279382282` (avvio manuale); artifact `mio-civ-simulazione-integrata-39279382282`, ID `12198372979`, 60.660 byte, SHA-256 ZIP dichiarato da GitHub `90590f11e706c14dde6f440214d607c368769f5eece4a775f9aa8b064f35036e`.
+
+**Evidenza recuperata direttamente:** ZIP scaricato dal repository tramite GitHub connector, con `rapporto.json` e `salvataggio-finale.json` letti e ispezionati. Il rapporto registra **`status: "passed"`**, `targetAlbe:30`, **30 albe realmente campionate (da giorno 2 al giorno 31)**, **0 errori**, 6 decisioni risolte (3 del laboratorio Atlante, 3 sociali), 2 cronache automatiche, ledger da 5 eventi, 3 checkpoint di reload, una spedizione avviata e conclusa (3 partiti e 3 sopravvissuti; durata 13 albe, con archivio finale di una spedizione). Stato finale: 40 residenti, 40,98 unità Cibo, morale 56,16; nessuna decisione pendente.
+
+**Limiti e discrepanze da investigare:** il rapporto elenca un warning perché non si è presentato alcun incidente predatorio (ramo non testato); la spedizione registrata ha `region: r1`, cioè la regione iniziale, e quindi **non copre una spedizione verso una regione distinta**. Il job GitHub, interrogato tramite API nonostante la presenza dell'artifact, risulta ancora **`queued`**, senza conclusion e senza passaggi/log disponibili; l'artifact e il suo risultato PASS sono reali ma **non equivalgono alla conferma dello stato verde del workflow**. Non dichiarare ufficialmente completata la CI finché la discrepanza queued/artifact non è risolta.
+
+**Prossimo passo:** consultare l'eventuale aggiornamento della pagina Actions; ripetere 100 albe e 360 albe dopo aver verificato il primo job; aggiungere casi mirati per predatori e spedizioni fuori r1. Gli HTML ufficiali e candidati rimangono immutati.
