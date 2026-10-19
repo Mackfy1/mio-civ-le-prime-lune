@@ -97,3 +97,9 @@ Nel breve periodo è ragionevole migrare altre presentazioni semplici una per vo
 - Il test isolato dimostra solo che la **presentazione** conserva la forma e che il contratto impedisce la sostituzione dell'handler, non la piena equivalenza end-to-end dei risultati.
 - **Rollback:** usare Atlante v4.9, Gioco v1.62.11, Catalogo v4.9 con i blob Git della tabella. Conservare la partita e i JSON personali prima di importare.
 - **Invariati:** HTML ufficiali v1.61/v3.1, `Documentazione/STATO_PROGETTO.md`, `MANIFEST.json`. Nessuna promozione effettuata.
+
+## 8. Conferma successiva dei test manuali — 19 ottobre 2026
+
+L'utente ha confermato esplicitamente: **tutti e sei i test manuali della coppia candidata Atlante v5.0 / Gioco v1.62.12 sono superati**. La conferma riguarda la checklist del §5, inclusa la fase di ritorno e la conservazione delle scelte native. È classificata come **conferma manuale riferita dall'utente**, distinta dalle verifiche tecniche isolate del §4; non rappresenta né test automatizzati aggiuntivi né una **regressione completa** del gioco.
+
+**Decisione:** la coppia v5.0/v1.62.12 costituisce la base candidata manualmente confermata per il successivo sviluppo incrementale. **Nessuna promozione ufficiale.** Le versioni ufficiali restano **Gioco v1.61 e Atlante v3.1**. Il manifest, lo stato ufficiale e gli HTML ufficiali non vengono modificati.
