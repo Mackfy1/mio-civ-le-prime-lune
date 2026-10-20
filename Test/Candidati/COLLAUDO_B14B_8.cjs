@@ -880,6 +880,24 @@ await test('B14B8: salvataggio e riapertura dopo riforma scorte',async()=>{
  assert.equal(after.policy,result.policy);assert.equal(after.count,result.count);return after;
 });
 
+
+await test('B14B8: registro storico 43 eventi coperto da contratti e cataloghi candidati',async()=>{
+ const inv=fs.readFileSync(path.join(root,'Documentazione/Candidati/INVENTARIO_43_EVENTI_ORIGINALI_v4_6_CANDIDATO.md'),'utf8');
+ const ids=[...inv.matchAll(/^\|\s*\d+\s*\|\s*`([^`]+)`/gm)].map(x=>x[1]);
+ assert.equal(ids.length,43);assert.equal(new Set(ids).size,43);
+ const game=fs.readFileSync(html,'utf8'),atlas=fs.readFileSync(atlasHtml,'utf8');
+ for(const id of ids){assert.ok(game.includes(id),'Gioco senza '+id);assert.ok(atlas.includes(id),'Atlante senza '+id)}
+ const observed=await page.evaluate(()=>{
+  const slots=Object.keys(NativeSlotRegistry),native=UnifiedCatalog44.baseline.filter(x=>x.mode==='native-presentation').map(x=>x.id);
+  return {slots,native};
+ });
+ for(const id of ids)assert.ok(observed.slots.includes(id),'Slot mancante '+id);
+ assert.equal(observed.slots.filter(id=>ids.includes(id)).length,43);
+ const covered=ids.filter(id=>observed.native.includes(id));
+ assert.equal(covered.length,17,'Il numero dei record catalogati è cambiato: aggiornare matrice');
+ return {historical:ids.length,nativeSlots:observed.slots.length,catalogued:covered.length,onlySlots:ids.length-covered.length};
+});
+
 }catch(e){report.errors.push('Fatal '+(e.stack||e));console.error(e)}finally{
  report.status=report.errors.length||report.tests.some(t=>!t.ok)?'failed':'passed';
  fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({status:report.status,passed:report.tests.filter(t=>t.ok).length,failed:report.tests.filter(t=>!t.ok).length,errors:report.errors.length}));
