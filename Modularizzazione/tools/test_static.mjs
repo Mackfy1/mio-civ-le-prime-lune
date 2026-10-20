@@ -113,3 +113,8 @@ assert.ok(!atlasTemplate.includes('id="openCatalog44">Gestisci eventi</button>')
 assert.match(atlasTemplate,/<div id="atlasLegacyControls" hidden[^>]*aria-hidden="true">/,"Controlli storici non nascosti");
 assert.equal((atlasTemplate.match(/id="openCatalog44"/g)||[]).length,1,"Doppio accesso al catalogo");
 console.log("PASS toolbar eventi principale, validatori catalogo identici");
+
+// Nessuna scheda puo' sparire perche' il suo kind non era elencato nel menu storico.
+assert.ok(atlasEditor.includes("const groupKinds=[...new Set(catalog.events.filter"),"Lista eventi vincolata a gruppi storici");
+assert.ok(atlasEditor.includes("for(const kind of groupKinds)"),"Non vengono mostrate tutte le tipologie di eventi");
+console.log("PASS copertura dinamica dei gruppi del catalogo Atlante");
