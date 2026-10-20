@@ -670,6 +670,15 @@ ATLAS = r'''
   }
   return true;
  });
+ check("atlante_ingresso_unico_gestisci_eventi", () => {
+  const area=document.querySelector(".atlas-editor-actions");
+  if(!area)return false;
+  const shown=[...area.querySelectorAll("button")].filter(b=>!b.closest("[hidden]")&&getComputedStyle(b).display!=="none");
+  const previous=document.getElementById("atlasLegacyControls");
+  if(shown.length!==1||shown[0].id!=="openCatalog44"||shown[0].textContent.trim()!=="Gestisci eventi"||!previous||getComputedStyle(previous).display!=="none")return false;
+  shown[0].click();
+  return document.body.classList.contains("atlas-editor-open")&&!!document.getElementById("catalog44Add")&&!!document.getElementById("catalog44Export");
+ });
  check("atlas_export_project", () => {
   const click = HTMLAnchorElement.prototype.click;
   let captured = null;
