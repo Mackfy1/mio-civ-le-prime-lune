@@ -1,60 +1,54 @@
-# Mio Civ — sorgenti modulari e build offline
+# Mio Civ — build e sviluppo con sorgenti modulari
 
-Questa directory e una **candidata architetturale**, separata dagli HTML ufficiali.
-Le due distribuzioni in dist/ sono HTML autonomi, senza risorse JS o CSS esterne.
-Non usare direttamente i template o i file JS: i template contengono segnaposto
-e i JS sono frammenti concatenati **nell'ordine originale** in un unico script.
-Non sono moduli ESM: il file:// offline non deve caricare moduli esterni.
+La nuova architettura e **candidata** e non sostituisce il codice ufficiale.
+I due HTML dist sono autonomi: servono solo al giocatore, senza server né JS/CSS esterni.
 
-## Iniziare
-
-Da radice repository (Python 3.9+ per pathlib.is_relative_to; Python 3.11 consigliato):
+## Comandi (da radice repository)
 
     python3 Modularizzazione/tools/build.py --check
     python3 Modularizzazione/tools/build.py
     node Modularizzazione/tools/test_static.mjs
+    python3 Modularizzazione/tools/browser_probe.py
 
-Nessun pacchetto pip/npm e nessuna rete sono richiesti per la build. Python
-ricompone CSS, JSON e JS mantenendo l'ordine di apertura e inizializzazione.
-Il controllo --check confronta byte per byte i due HTML gia pubblicati.
-Il controllo Git blob SHA-1 e la dimensione garantiscono che il risultato sia
-identico alle candidate congelate all'origine del lavoro.
+Requisiti: Python 3.9+ e Node.js per test statici. Nessuna dipendenza npm/pip.
+Il browser test richiede Chrome/Chromium installato; non e un test esaustivo.
+Il build --check non scrive file e confronta l'HTML generato con quello distribuito,
+compresi byte, dimensioni e Git blob SHA degli snapshot congelati. Il comando
+senza opzioni rigenera i dist ma rifiuta cambiamenti inattesi.
 
-## Sorgenti
+## Struttura
 
-- src/gioco/template.html: interfaccia HTML e posizione di inserimento delle sezioni.
-- src/gioco/css: CSS integrato.
-- src/gioco/dati: cataloghi ed eventi JSON incorporati.
-- src/gioco/js: motori, stato, eventi, societa, interfaccia, salvataggi.
-- src/atlante/template.html: pagina Atlante.
-- src/atlante/css: stili Atlante.
-- src/atlante/dati: archivio editoriale, eventi e cataloghi.
-- src/atlante/js: navigazione, editor, laboratorio, contratti e validatori.
-- config/gioco.json e config/atlante.json: ordine esatto delle inserzioni e hash base.
-- dist: due HTML finali distribuiti (candidati, NON ufficiali).
+- src/gioco/template.html: HTML dell'interfaccia del Gioco e segnaposto.
+- src/gioco/css/: foglio stile incorporato.
+- src/gioco/dati/: i tre JSON incorporati.
+- src/gioco/js/: 40 sezioni ordinate di motori, eventi, dati visivi e interfaccia.
+- src/atlante/template.html: HTML dell'interfaccia Atlante.
+- src/atlante/css/: cinque fogli stile.
+- src/atlante/dati/: quattro JSON incorporati (archivio, cataloghi, eventi).
+- src/atlante/js/: 13 sezioni per editor, navigazione, contratti e validatori.
+- config/: mappe dei segnaposto e ordine vincolante dei frammenti.
+- tools/: generatore, test statici, probe Chromium su copie temporanee.
+- dist/: i due file HTML completi candidati.
 
-I nomi dei frammenti servono a individuare il codice, non sostituiscono le
-dipendenze: il loro ordine in config e vincolante. Le sezioni estratte sono
-contigue, quindi parte di una funzione puo richiamare simboli definiti altrove
-senza import/export JS. Non riordinare senza validazione runtime.
+I frammenti JavaScript sono sorgenti organizzati, **non ESM e non file autonomi**.
+La build li inserisce nel singolo script originale, nello stesso ordine; alcuni
+frammenti Atlante appartengono al medesimo IIFE e non possono essere eseguiti da soli.
+Non caricare file JS esterni dall'HTML: la distribuzione deve rimanere offline.
 
-## Modifica successiva
+## Aggiornamenti successivi
 
-1. Creare una nuova branch da una candidata approvata e conservare il riferimento
-   al vecchio blob; intervenire solo sul sorgente pertinente.
-2. Eseguire prima test statici, poi browser, import/export, salvataggi, scelte
-   sociali, dati legacy e simulazioni; non confondere i livelli di collaudo.
-3. Se la modifica e intenzionale, ricostruire con --allow-changes e produrre
-   un **nuovo** nome candidato, aggiornando config/output e i riferimenti base
-   solo dopo aver documentato la nuova versione e le prove.
-4. Non utilizzare --allow-changes come scorciatoia per superare regressioni.
-5. Non sovrascrivere gli ufficiali o MANIFEST senza autorizzazione esplicita.
+1. Creare una branch da questa candidata, identificare la base esatta, conservare
+   i blob originali e modificare solo le sezioni pertinenti.
+2. Eseguire i controlli e il confronto regressivo. Quando le differenze sono
+   intenzionali, generare un NUOVO output con --allow-changes e rinominarlo
+   modificando config/output, lasciando intatti gli artefatti approvati.
+3. Aggiornare il riferimento SHA base della nuova candidata soltanto dopo
+   il collaudo, e documentare tutti i nuovi test eseguiti e i mancanti.
+4. Verificare in browser import/export, salvataggi veri v1.61, eventi, decisioni
+   e coorti prima di promuovere una nuova versione ufficiale.
+5. Non sovrascrivere gli HTML ufficiali, MANIFEST.json e STATO_PROGETTO.md
+   senza autorizzazione esplicita.
 
-## Limiti della candidata
-
-La build identica evita modifiche meccaniche, ma non equivale a un test
-end-to-end Chromium o a una prova dei JSON di vecchie partite. Gli effetti
-esistenti e gli errori preesistenti nella coppia B14B/12H restano gli stessi.
-Il grande blocco grafico/mappa e il nucleo dell'editor Atlante sono ancora
-sezioni ampie: suddividerli in sottofunzioni muterebbe il codice e richiederebbe
-una fase successiva separata. Le 11 schede sociali non sono parametrizzate qui.
+Vedi Documentazione/Candidati/RAPPORTO_MODULARIZZAZIONE_LOSSLESS_2026_10_20.md
+per prove concrete, rischi e limitazioni. Non considerare automaticamente
+completata la parametrizzazione delle 11 schede sociali.
