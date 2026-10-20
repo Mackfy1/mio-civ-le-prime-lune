@@ -1,0 +1,29 @@
+name: Mio Civ - build modulare candidata
+on:
+  push:
+    branches:
+      - candidata/modularizzazione-lossless-20261020
+    paths:
+      - 'Modularizzazione/**'
+      - '.github/workflows/build-modularizzazione.yml'
+  pull_request:
+    paths:
+      - 'Modularizzazione/**'
+      - '.github/workflows/build-modularizzazione.yml'
+jobs:
+  static-and-reproducible:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verifica identita dei due HTML candidati
+        run: python3 Modularizzazione/tools/build.py --check
+      - name: Parsing, JSON, dipendenze e invarianti statici
+        run: node Modularizzazione/tools/test_static.mjs
+      - name: Prova generazione in directory pulita
+        run: |
+          mkdir -p "$RUNNER_TEMP/mio-civ-dist"
+          python3 Modularizzazione/tools/build.py --out-dir "$RUNNER_TEMP/mio-civ-dist"
+          cmp "$RUNNER_TEMP/mio-civ-dist/MioCiv_Gioco_Modulare_CANDIDATO.html" Modularizzazione/dist/MioCiv_Gioco_Modulare_CANDIDATO.html
+          cmp "$RUNNER_TEMP/mio-civ-dist/MioCiv_Atlante_Modulare_CANDIDATO.html" Modularizzazione/dist/MioCiv_Atlante_Modulare_CANDIDATO.html
