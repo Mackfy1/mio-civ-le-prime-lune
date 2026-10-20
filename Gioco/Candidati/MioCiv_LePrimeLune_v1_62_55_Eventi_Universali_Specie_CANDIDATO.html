@@ -5254,6 +5254,8 @@ const EventSpeciesContract529={
   if(!r?.id||Number(r.pop)<=0)return [];
   const names=c.species==='any'?this.species:[c.species];
   return names.filter(name=>{
+   // La fauna nascosta nel motore non diventa una scoperta narrativa.
+   if(!UnifiedFaunaContract515.identified(r,name))return false;
    const sp=EXCEL_FAUNA_MODEL.species[name];if(!sp||Number(sp.addomesticabilita)<c.minAptitude)return false;
    const living=Number(r.faunaState?.populations?.[name]?.value)||0;
    if(c.requirePresence&&living<1)return false;
@@ -5683,7 +5685,7 @@ const UnifiedCatalog44={
  manager(){
   const c=this.current();
   const natives=c.events.filter(e=>e.mode==='native-presentation'),registry=c.events.filter(e=>e.mode==='registry');
-  const body='<p class="notice">Un solo catalogo JSON v5.5: tutti i testi nativi e gli eventi nuovi provengono dallo stesso documento della partita. Le definizioni native conservano il motore originale e non applicano effetti dal JSON.</p><p><b>'+esc(this.status())+'</b>. Importare un nuovo catalogo sospende le attivazioni nuove, ma preserva la memoria delle decisioni già concluse.</p><div class="modal-actions"><button id="importUnifiedCatalog44" class="btn-main" '+(S.pending?'disabled':'')+'>Importa catalogo unificato JSON</button><button id="toggleEventLab" class="btn-outline" '+(S.pending?'disabled':'')+'>'+(S.eventLab.enabled?'Sospendi nuovi eventi':'Attiva eventi nuovi in partita')+'</button></div><details class="report-disclosure"><summary>'+natives.length+' eventi collegati ai motori originali</summary><div class="report-disclosure-body">'+natives.map(e=>'<p>'+esc(e.title)+' · '+esc(e.id)+'</p>').join('')+'</div></details><details class="report-disclosure"><summary>'+registry.length+' nuovi eventi modificabili dall’Atlante</summary><div class="report-disclosure-body">'+registry.map(e=>'<p>'+esc(e.title)+' · '+esc(e.id)+' · '+(EventSchedule59.count(S.eventLab.ledger[e.id])+' occorrenze attivate')+'</p>').join('')+'</div></details><p class="option-desc">Le occorrenze concluse restano in memoria; probabilità e limiti dichiarati determinano nuove attivazioni.</p>';
+  const body='<p class="notice">Un solo catalogo JSON v5.5: tutti i testi nativi e gli eventi nuovi provengono dallo stesso documento della partita. Le definizioni native conservano il motore originale e non applicano effetti dal JSON.</p><p><b>'+esc(this.status())+'</b>. Importare un nuovo catalogo sospende le attivazioni nuove, ma preserva la memoria delle decisioni già concluse.</p><div class="modal-actions"><button id="importUnifiedCatalog44" class="btn-main" '+(S.pending?'disabled':'')+'>Importa catalogo unificato JSON</button><button id="toggleEventLab" class="btn-outline" '+(S.pending?'disabled':'')+'>'+(S.eventLab.enabled?'Sospendi nuovi eventi':'Attiva eventi nuovi in partita')+'</button></div><details class="report-disclosure"><summary>'+natives.length+' eventi collegati ai motori originali</summary><div class="report-disclosure-body">'+natives.map(e=>'<p>'+esc(e.title)+' · '+esc(e.id)+'</p>').join('')+'</div></details><details class="report-disclosure"><summary>'+registry.length+' nuovi eventi modificabili dall’Atlante</summary><div class="report-disclosure-body">'+registry.map(e=>'<p>'+esc(e.title)+' · '+esc(e.id)+' · '+(Object.entries(S.eventLab.ledger).filter(([k])=>k===e.id||k.startsWith(e.id+'@')).reduce((sum,[,v])=>sum+EventSchedule59.count(v),0)+' occorrenze attivate')+'</p>').join('')+'</div></details><p class="option-desc">Le occorrenze concluse restano in memoria; probabilità e limiti dichiarati determinano nuove attivazioni.</p>';
   openModal(modalShell('ATLANTE v5.11 · CANDIDATO','Catalogo unificato degli eventi',body));
  }
 };
@@ -5956,12 +5958,19 @@ const EventLab={
  manager(){
   const st=this.state(),facts={day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()};
   const items=st.pack.drafts.map(e=>{
-   const preview=EventLabRules.preview(e,facts),r=st.ledger[e.id],scheduling=EventSchedule59.assess(e,r,S.day,S.world?.seed||'');
+   const preview=EventLabRules.preview(e,facts),rule=e.conditions.find(c=>c.op==='species.match'),names=rule?EventSpeciesContract529.matchAll(S,rule):[],key=rule?(names.length?e.id+'@'+names[0]:e.id):e.id;
+   const r=st.ledger[key],scheduling=EventSchedule59.assess(e,r,S.day,S.world?.seed||'');
+   const resolvedCount=rule?Object.entries(st.ledger).filter(([k])=>k.startsWith(e.id+'@')).reduce((sum,[,row])=>sum+EventSchedule59.count(row),0):EventSchedule59.count(r);
    const resourcePreview=e.choices.map(choice=>{
     const next=JSON.parse(JSON.stringify(S)),changes=[],demographicChanges=[],notes=[];let morale=S.morale;
     for(const action of choice.actions){
      if(action.op==='morale.delta')morale=Math.max(0,Math.min(100,morale+action.value));
      else if(action.op==='chronicle.add')notes.push(action.value);
+     else if(action.op==='breeding.unlock'){
+      const eligible=rule?EventSpeciesContract529.matchAll(next,rule):[];
+      const name=eligible[0];if(!name||!next.domestication?.species?.[name])return {label:choice.label,ok:false,error:'Nessuna specie ammissibile da sbloccare.'};
+      notes.push('Sblocco allevamento: '+name+' · via '+action.route+' (nessun animale aggiunto)');
+     }
      else if(UnifiedFaunaContract515.supports(action.op)){
       const result=UnifiedFaunaEffects515.apply(next,action);
       if(!result.ok)return {label:choice.label,ok:false,error:result.message};
@@ -5989,7 +5998,7 @@ const EventLab={
    const checks=preview.checks.map(c=>'<li>'+esc(c.op)+': '+esc(this.showValue(c.actual))+' / '+esc(this.showValue(c.target))+' · '+(c.pass?'OK':'NON soddisfatta')+'</li>').join('');
    const choices=resourcePreview.map(c=>'<li><b>'+esc(c.label)+'</b> → '+(c.ok?'morale '+this.fmt(facts.morale)+' → '+this.fmt(c.morale)+(c.changes.length?'; scorte: '+c.changes.map(r=>esc(r.regionId)+' '+esc(r.resource)+' '+this.fmt(r.before)+' → '+this.fmt(r.after)).join(', '):'')+(c.demographicChanges.length?'; coorti: '+c.demographicChanges.map(d=>esc(d.regionId)+' '+esc(d.sex)+' '+esc(d.band)+' '+d.before+' → '+d.after).join(', '):'')+(c.notes.length?'; cronaca / società: '+c.notes.map(esc).join(', '):''):'NON APPLICABILE: '+esc(c.error))+'</li>').join('');
    const label=r?.status==='pending'?'decisione pendente':(!preview.eligible?'condizioni non soddisfatte':scheduling.eligible?'attivabile':'in attesa: '+scheduling.reason);
-   return '<details class="report-disclosure"><summary>'+esc(e.title)+' · '+esc(label)+'</summary><div class="report-disclosure-body"><p>'+esc(e.text)+'</p><p>Probabilità '+e.activation.chance+'% · intervallo '+e.activation.cooldownDays+' albe · massimo '+(e.activation.maxOccurrences===null?'illimitato':e.activation.maxOccurrences)+' · attivate '+EventSchedule59.count(r)+'</p><p>'+esc(scheduling.reason)+'</p><ul>'+checks+'</ul><b>Simulazione, non applicata da questa schermata:</b><ul>'+choices+'</ul></div></details>';
+   return '<details class="report-disclosure"><summary>'+esc(e.title)+' · '+esc(label)+'</summary><div class="report-disclosure-body"><p>'+esc(e.text)+'</p><p>Probabilità '+e.activation.chance+'% · intervallo '+e.activation.cooldownDays+' albe · massimo '+(e.activation.maxOccurrences===null?'illimitato':e.activation.maxOccurrences)+' · attivate '+resolvedCount+'</p><p>'+esc(scheduling.reason)+'</p><ul>'+checks+'</ul><b>Simulazione, non applicata da questa schermata:</b><ul>'+choices+'</ul></div></details>';
   }).join('');
   const button=st.pack.schema===EventLabRules.schema&&!S.pending;
   const body='<p class="notice">L’anteprima legge esclusivamente gli eventi nuovi del catalogo v2; gli eventi si attivano secondo probabilità, ricorrenza e limite; il registro delle scelte è conservato.</p><p><b>'+esc(this.status())+'</b> · alba '+S.day+' · popolazione '+facts.population+' · morale '+this.fmt(facts.morale)+'</p><div class="modal-actions"><button class="btn-main" id="importUnifiedCatalog44" '+(S.pending?'disabled':'')+'>Importa JSON catalogo unico v2</button><button class="btn-outline" id="toggleEventLab" '+(button?'':'disabled')+'>'+(st.enabled?'Sospendi nuovi eventi':'Attiva eventi del laboratorio in partita')+'</button></div>'+(items||'<p>Nessun evento caricato.</p>')+'<p class="option-desc">Valutazione alla prossima alba disponibile: le scelte non vengono eseguite da questo pannello.</p>';
