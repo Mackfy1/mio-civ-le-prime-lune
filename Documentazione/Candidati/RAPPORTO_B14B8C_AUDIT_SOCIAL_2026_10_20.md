@@ -36,3 +36,12 @@ Nel `NativeContracts53.approved` di entrambi gli HTML sono stati aggiunti quattr
 La suite 8C è stata aggiornata affinché carichi esattamente queste candidate e richieda **27 schede su 43**. Il workflow fa ora riferimento ai nomi dei nuovi HTML. Il run Chromium sul nuovo codice deve essere verificato prima di affermarne il successo.
 
 **Nota:** l'integrazione della scheda è presentazionale: non implica di per sé configurabilità dei calcoli meccanici o copertura completa dei percorsi decisionali, che rimangono controllati dal motore esistente. Manifest, ufficiali e STATO_PROGETTO restano invariati.
+
+## Collaudo finale delle candidate HTML 8C
+- GitHub Actions: https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/39429807775
+- Job Chromium `118651588896`: `completed/success`.
+- Log verificato: `{"status":"passed","passed":52,"failed":0,"errors":0}`.
+- Prima correzione: il catalogo incorporato `unifiedCatalogData` non conteneva ancora le quattro schede, benché autorizzate in `NativeContracts53`; integrati i record JSON di entrambe le candidate con identità e scelte originali.
+- Run intermedi non verdi: `39429480842` per catalogo non popolato e `39429773436` per aggiornamento transitorio del solo Gioco. Il run finale comprende entrambe le candidate corrette e risulta verde.
+- Copertura finale: **27/43 schede native catalogate**, restano 16 schede storiche da integrare.
+- Limiti: test cumulativi browser e catalogo, non collaudo esaustivo di ciascuna diramazione decisionale; nessuna promozione ufficiale, nessuna modifica manifest.
