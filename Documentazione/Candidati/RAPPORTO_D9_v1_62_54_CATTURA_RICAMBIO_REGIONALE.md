@@ -54,6 +54,12 @@
 - Senza cura o senza contenimento, nessuna nascita accreditata come controllata: **PASS**.
 - Si tratta di prove **isolate con dipendenze simulative**, NON di 365 albe dell'HTML eseguite in Chromium.
 
+### Prove supplementari eseguite dopo la prima pubblicazione del rapporto
+- **Mandria inizialmente inesistente:** cattura reale della funzione `CaptureEngine.attempt` con 15 Mucche selvatiche e nessuna mandria: 3 animali trasferiti, fauna 15 → 12, mandria 0 → 3, `historicMax=3`: **PASS**. Questa prova copre il difetto originario del metodo `herd` mancante.
+- **Migrazione parziale da stato storico:** `SpeciesExperience.normalize` + `DomesticationProgressA.normalize` reali: 23 registri ricostruiti, Mucca già allevata sbloccata, Cavallo non sbloccato, competenza storica Mucca 11 preservata, sole tracce del Cammello non scambiate per competenza: **PASS** (isolato, non è un file v1.61 autentico).
+- **Nuova partita (registro isolato):** `DomesticationProgressA.initial` genera 23 specie tutte bloccate con progresso zero: **PASS**.
+- **Competenza e inattività (metodi reali):** Mucca 30 → 30,007 dopo giorno di cura effettiva; 30,007 → 30,00639986 dopo giorno senza pratica: **PASS**, prova di direzione e non allineamento numerico certificato al VBA.
+
 ## Mancanti / limiti che vietano la promozione
 1. **Chromium UI completo:** non eseguito in questa sessione: benché Chromium sia installato, il grande HTML del repository GitHub privato è stato accessibile via connettore GitHub ma non come file locale nel runtime browser. Non equiparare i test isolati a una partita effettiva.
 2. **Salvataggi storici reali e import/export da UI:** ancora da provare su esemplari originali; i cinque test del caricatore sono con dipendenze simulate.
