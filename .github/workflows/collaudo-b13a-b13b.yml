@@ -8,6 +8,7 @@ on:
       - 'Gioco/Candidati/MioCiv_LePrimeLune_v1_62_66_Foraggio_B13B_CANDIDATO.html'
       - 'Gioco/Candidati/MioCiv_LePrimeLune_v1_62_67_Ordine_Eventi_B13_CANDIDATO.html'
       - 'Atlante/Candidati/MioCiv_Atlante_v5_32_Foraggio_B13B_CANDIDATO.html'
+      - 'Atlante/Candidati/MioCiv_Atlante_v5_33_Etichette_Catalogo_B14A_CANDIDATO.html'
   workflow_dispatch:
 permissions:
   contents: read
