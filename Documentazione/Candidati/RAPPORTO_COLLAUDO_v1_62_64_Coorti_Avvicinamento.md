@@ -50,3 +50,18 @@ Caso: due coorti adulte (5 maschi + 5 femmine), 10 unità lavoro, 1 unità di av
 
 ## Rollback
 Per tornare al comportamento precedente usare `Gioco/Candidati/MioCiv_LePrimeLune_v1_62_63_Coorti_Riserve_Integre_CANDIDATO.html` (immutato). Non è stato toccato alcun HTML approvato.
+
+## Collaudo Chromium / Playwright reale del 20 ottobre 2026
+
+**Workflow eseguito:** [Collaudo browser v1.62.64](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/39396356489) (run ID `39396356489`, conclusione GitHub Actions: **success**).
+
+**Suite riproducibile:** `Test/Candidati/COLLAUDO_GIOCO_v1_62_64.cjs`; workflow `.github/workflows/collaudo-v1-62-64.yml`. Esecuzione su `ubuntu-latest` con Node 22, Playwright 1.58.2 e Chromium in modalità headless. Il codice del Gioco non è stato modificato.
+
+Risultati **effettivi dai log di GitHub Actions**: 5 test superati su 5, nessun errore raccolto dalla suite.
+1. Apertura HTML in Chromium e creazione di nuova partita: PASS.
+2. Pianificazione `WorkEngine.plan()` nel contesto reale del browser, regole per sesso e conservazione capacità/coorti: PASS.
+3. Cinque avanzamenti di alba nel browser con controlli dei registri delle coorti: PASS.
+4. Ricarica della pagina con confronto dei valori di popolazione, cibo, materiali e giorno: PASS.
+5. Controllo disponibilità dei moduli essenziali di salvataggio, lavoro, tentativi diretti, nutrizione, eventi e slot: PASS.
+
+**Avvertenze:** la suite non ha forzato un esito positivo o negativo di avvicinamento diretto all'interno di un'alba; questi percorsi sono coperti dai precedenti test isolati del metodo reale, non da un test end-to-end in Chromium. La prova delle cinque albe non costituisce test esaustivo di 100 o 360 albe; non copre import di vecchi salvataggi reali, né la totalità delle vie dell'Atlante. La semplice presenza dei moduli non verifica tutte le loro funzioni. La candidata non è automaticamente ufficiale.
