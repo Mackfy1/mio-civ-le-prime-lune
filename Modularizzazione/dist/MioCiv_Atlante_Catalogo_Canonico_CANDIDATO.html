@@ -238,59 +238,85 @@ body>.shell{display:none!important}
 #catalog44Dialog .atlas-518-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#b6c9b6;padding:18px 4px;font-size:12px}
 @media(max-width:850px){#catalog44Dialog .atlas-518-grid{grid-template-columns:220px minmax(0,1fr)}#catalog44Dialog .atlas-518-hero{align-items:start;flex-direction:column}#catalog44Dialog .atlas-518-version{border-left:0;border-top:1px solid #537259;padding:10px 0 0}}
 @media(max-width:650px){#catalog44Dialog.atlas-primary{width:calc(100% - 16px)}#catalog44Dialog .atlas-518-grid{grid-template-columns:1fr}#catalog44Dialog .cat44-list{max-height:240px}#catalog44Dialog .atlas-518-hero{padding:16px}#catalog44Dialog .atlas-518-work{padding:15px;min-height:300px}#catalog44Dialog .atlas-518-footer{flex-direction:column;align-items:start}}
-</style><style id="atlasMapEditor519">
-/* La mappa originale è il layout iniziale. L'editor affiancato non la sostituisce. */
-body:not(.atlas-editor-open)>.shell{display:grid!important}
-body:not(.atlas-editor-open) #catalog44Dialog.atlas-primary{display:none!important}
-body.atlas-editor-open #catalog44Dialog.atlas-primary{
-display:block!important;position:fixed!important;top:76px;right:0;bottom:0;left:auto;
-width:50vw;height:calc(100dvh - 76px);max-height:none;max-width:none;overflow-y:auto;
-margin:0;padding:13px;border:0;border-left:2px solid #dfc28e;border-radius:0;z-index:95;background:#10251c;box-shadow:-15px 0 36px #0009}
-body.atlas-editor-open:not(.atlas-editor-max)>.shell{display:grid!important;width:50vw!important;margin-right:50vw;min-width:0;grid-template-columns:160px minmax(0,1fr)!important}
-body.atlas-editor-open:not(.atlas-editor-max)>.shell>.inspector{display:none!important}
-body.atlas-editor-open #catalog44Dialog .atlas-518-hero{display:none}
-body.atlas-editor-open #catalog44Dialog .atlas-518-grid{grid-template-columns:minmax(125px,155px) minmax(0,1fr)!important;gap:9px}
-body.atlas-editor-open #catalog44Dialog .atlas-518-side,body.atlas-editor-open #catalog44Dialog .atlas-518-work{padding:10px}
-body.atlas-editor-open #catalog44Dialog .cat44-list{max-height:300px}
-body.atlas-editor-open #catalog44Dialog .atlas-518-work{min-height:390px}
-body.atlas-editor-open #catalog44Dialog .atlas-518-selected strong{font-size:18px}
-body.atlas-editor-open #catalog44Dialog .atlas-518-toolbar{padding:9px;gap:6px}
-body.atlas-editor-open #catalog44Dialog .atlas-518-toolbar button{font-size:12px}
-body.atlas-editor-open #catalog44Dialog .atlas-518-toolbar label{font-size:11px}
-body.atlas-editor-max>.shell{display:none!important}
-body.atlas-editor-max #catalog44Dialog.atlas-primary{width:100vw;left:0;right:0;border-left:0;padding:18px max(12px,calc((100vw - 1300px)/2))}
-body.atlas-editor-max #catalog44Dialog .atlas-518-hero{display:flex}
-body.atlas-editor-max #catalog44Dialog .atlas-518-grid{grid-template-columns:minmax(235px,285px) minmax(0,1fr)!important}
-#catalog44Dialog #atlasEditorMax519{margin-left:auto}
-#openCatalog44{background:#e1c48d!important;color:#203428!important;border:2px solid #e1c48d!important;font-weight:750!important}
-.atlas-editor-actions>:not(#openCatalog44){display:none!important}
+</style><style id="atlasMapEditor519">/* Atlante integrato: una mappa e un editor. Nessuna seconda schermata modale. */
+:root{--atlas-integrated-top:132px;--atlas-integrated-side:clamp(395px,38vw,680px)}
+body>.shell,
+body.atlas-editor-open>.shell,
+body.atlas-editor-max>.shell{display:grid!important;grid-template-columns:minmax(165px,230px) minmax(0,1fr)!important;width:calc(100vw - var(--atlas-integrated-side))!important;height:calc(100dvh - var(--atlas-integrated-top))!important;min-height:0!important;margin:0!important}
+body>.shell>.inspector{display:none!important}
+#catalog44Dialog.atlas-primary,
+body.atlas-editor-open #catalog44Dialog.atlas-primary,
+body.atlas-editor-max #catalog44Dialog.atlas-primary{
+ display:block!important;position:fixed!important;top:var(--atlas-integrated-top)!important;bottom:0!important;right:0!important;left:auto!important;
+ width:var(--atlas-integrated-side)!important;min-width:0!important;height:auto!important;max-height:none!important;
+ padding:10px 13px 28px!important;margin:0!important;overflow-y:auto!important;
+ border:0!important;border-left:2px solid #d4b785!important;border-radius:0!important;
+ background:#142820!important;box-shadow:-9px 0 24px #0004!important;z-index:60!important;
+}
+#catalog44Dialog .atlas-518-hero{display:none!important}
+#catalog44Dialog .atlas-518-grid,
+body.atlas-editor-open #catalog44Dialog .atlas-518-grid,
+body.atlas-editor-max #catalog44Dialog .atlas-518-grid{display:flex!important;flex-direction:column!important;gap:8px!important}
+#catalog44Dialog .atlas-518-work{order:0;padding:13px!important;min-height:250px!important}
+#catalog44Dialog .atlas-518-directory{order:1;background:#1b3329;border:1px solid #536d59;border-radius:8px;padding:8px}
+#catalog44Dialog .atlas-518-directory>summary{cursor:pointer;color:#edd1a1;font-weight:750;font-size:12px}
+#catalog44Dialog .atlas-518-directory .atlas-518-side{padding:10px 0 0!important;background:transparent;border:0!important}
+#catalog44Dialog .atlas-518-directory .cat44-list{max-height:240px!important}
+#catalog44Dialog .atlas-518-directory .cat44-list button{padding:7px 9px!important}
+#catalog44Dialog .atlas-518-selected{margin:0 0 9px;padding-bottom:8px}
+#catalog44Dialog .atlas-518-selected strong{font-size:23px}
+#catalog44Dialog .atlas-518-selected p{font-size:11px}
+#catalog44Dialog .cat44-editor{gap:9px!important}
+#catalog44Dialog .cat44-editor label{font-size:12px}
+#catalog44Dialog .cat44-editor textarea{min-height:100px;line-height:1.5}
+#catalog44Dialog .atlas-518-footer{display:none}
+#catalog44Dialog .atlas-518-connect{margin-top:8px}
+#catalog44Dialog .atlas-518-status{margin:3px 0 9px;padding:8px 11px;min-height:0;font-size:12px}
+#catalog44Dialog .native-source-preview{padding:12px;border-left:3px solid #cdb283;background:#263b30;color:#e8dfc9;white-space:pre-wrap;line-height:1.5;font-size:12px;margin:0}
+#catalog44Dialog .native-text-guidance{padding:9px 10px;border:1px solid #8c8c6680;border-radius:6px;background:#243b2e;font-size:12px}
+#catalog44Dialog .native-text-guidance strong{color:#f0d49f}
+#catalog44Dialog .native-text-guidance p{font-size:12px;line-height:1.5;margin:4px 0}
+#catalog44Dialog .native-text-guidance button{font-size:12px;padding:6px 9px}
+#catalog44Dialog .native-caption{font-size:11px;color:#b5c6b6;line-height:1.5}
+.atlas-editor-actions{height:56px;min-height:56px;padding:8px 14px!important;gap:9px!important;white-space:nowrap;overflow-x:auto;align-items:center;z-index:70;position:relative}
+.atlas-main-label{flex:none;color:#f3dcaf;font:normal 17px Georgia,serif;margin-right:8px}
+.atlas-new-type{font-size:11px;display:flex;gap:7px;align-items:center;flex:none;color:#d4e3d0}
+.atlas-new-type select{background:#203a30;color:#f4e7d3;border:1px solid #748775;border-radius:5px;padding:6px;min-width:150px}
+.atlas-editor-actions .editoraction{font-size:12px!important;padding:8px 10px!important}
+body.atlas-mechanics-view>.shell{grid-template-columns:minmax(0,1fr)!important}
 .graphnode.atlas519-native .node-rect{stroke:#abd9a8;stroke-width:2.3}
 .graphnode.atlas519-authorized .node-rect{stroke:#eac585;stroke-width:2;stroke-dasharray:7 4}
 .graphnode.atlas519-document .node-rect{stroke:#597060;stroke-width:1.2}
 .graphnode.atlas519-registry .node-rect{fill:#354b36;stroke:#d6d49b;stroke-width:2.1}
 .graphnode.atlas519-registry{cursor:pointer}
 .atlas519-legend{font-size:10px;color:#d0d6b5}
-/* v5.20: unico editor abilitato, grafo sempre consultabile. */
 #fsEdit{display:none!important}
 #inspectorContent .atlas519-entry{padding:12px;border:1px solid #bda173;border-radius:8px;background:#284236;margin:10px 0}
 #inspectorContent .atlas519-entry strong{color:#efd8aa;display:block}
 #inspectorContent .atlas519-entry p{font-size:12px}
 #inspectorContent .atlas519-entry button{background:#e0c089;color:#203226;border:0;border-radius:5px;padding:9px;font-weight:750}
-@media(max-width:950px){body.atlas-editor-open:not(.atlas-editor-max)>.shell{grid-template-columns:110px minmax(0,1fr)!important}body.atlas-editor-open #catalog44Dialog .atlas-518-grid{grid-template-columns:1fr!important}body.atlas-editor-open #catalog44Dialog .cat44-list{max-height:170px}}
-@media(max-width:760px){body.atlas-editor-open>.shell{display:none!important}body.atlas-editor-open #catalog44Dialog.atlas-primary{top:63px;width:100vw;height:calc(100dvh - 63px);padding:9px;z-index:150}body.atlas-editor-open #catalog44Dialog .atlas-518-grid{grid-template-columns:1fr!important}}
+@media(max-width:1200px){
+ body>.shell,body.atlas-editor-open>.shell,body.atlas-editor-max>.shell{grid-template-columns:minmax(0,1fr)!important}
+ body>.shell>.sidebar{display:none!important}
+}
+@media(max-width:850px){
+ :root{--atlas-integrated-top:126px;--atlas-integrated-side:100vw}
+ body>.shell,body.atlas-editor-open>.shell,body.atlas-editor-max>.shell{width:100vw!important}
+ #catalog44Dialog.atlas-primary,body.atlas-editor-open #catalog44Dialog.atlas-primary,body.atlas-editor-max #catalog44Dialog.atlas-primary{display:none!important;z-index:150!important}
+ body.atlas-mobile-editor #catalog44Dialog.atlas-primary{display:block!important}
+ body.atlas-mobile-editor #catalog44Dialog .atlas-518-footer{display:flex!important;position:sticky;bottom:0;background:#142820}
+ body.atlas-mobile-editor #atlasEditorMax519{display:none!important}
+}
+@media(max-width:560px){:root{--atlas-integrated-top:119px}.atlas-editor-actions{height:56px;min-height:56px}}
 </style></head><body>
 <header><div class="brand"><span class="mark">✺</span><div><strong>MIO CIV</strong><small>LE PRIME LUNE</small></div></div><div class="mast"><h1>Atlante degli Eventi</h1><p>La storia del popolo, vista come una rete di possibilità e conseguenze</p></div><div class="topmeta">ATLANTE v5.36 · FLOW CHART ED EDITOR · CANDIDATO</div></header>
+<div class="atlas-editor-actions" role="toolbar" aria-label="Gestisci eventi"><strong class="atlas-main-label">Gestisci eventi</strong><label class="atlas-new-type">Tipo <select id="catalog44NewType" aria-label="Tipo di nuovo evento"><option value="decision">Decisione con scelte</option><option value="chronicle">Cronaca automatica</option></select></label><button class="editoraction primary" id="catalog44Add" type="button">＋ Nuovo evento</button><button class="editoraction" id="catalog44Import" type="button">↑ Importa catalogo JSON</button><button class="editoraction primary" id="catalog44Export" type="button">↓ Esporta JSON per il Gioco</button><button class="editoraction muted" id="catalog44Reset" type="button">↺ Ripristina</button></div>
+
 <section id="catalog44Dialog" class="atlas-primary" aria-labelledby="primaryEditorTitle">
 <div class="atlas-518-hero"><div><span class="atlas-518-eyebrow">MIO CIV · ATLANTE v5.36</span><h2 id="primaryEditorTitle">Editor unificato collegato alla mappa</h2><p>Un solo spazio per narrazione, attivazione, condizioni e conseguenze. Le schede native rimangono protette e usano i motori originali del Gioco.</p></div><div class="atlas-518-version"><strong>Gioco candidato v1.62.67</strong><span>Cataloghi JSON schema 3.5</span><small>Candidato · collaudo browser ancora necessario</small></div></div>
-<div class="cat44-actions atlas-518-toolbar" role="toolbar" aria-label="Gestione eventi e catalogo">
- <label for="catalog44NewType">Tipo di nuovo evento<select id="catalog44NewType" aria-label="Tipo di nuovo evento"><option value="decision">Decisione con scelte</option><option value="chronicle">Cronaca automatica</option></select></label>
- <button id="catalog44Add" class="atlas-518-primary" type="button">＋ Nuovo evento</button>
- <button id="catalog44Import" type="button">↑ Importa catalogo JSON</button>
- <button id="catalog44Export" class="atlas-518-primary" type="button">↓ Esporta JSON per il Gioco</button>
- <button id="catalog44Reset" type="button">↺ Ripristina</button>
-</div>
 <p id="catalog44Message" class="atlas-518-status" role="status" aria-live="polite">Editor pronto. I cataloghi precedenti sono recuperabili senza cancellare i salvataggi originali.</p>
 <div class="cat44-layout atlas-518-grid">
+ <details class="atlas-518-directory"><summary>Trova un evento nell’elenco</summary>
  <aside class="atlas-518-side">
   <h3>Eventi</h3>
   <label for="catalog44Search">Cerca titolo, scelta o ID<input id="catalog44Search" type="search" autocomplete="off" placeholder="Cerca un evento…"></label>
@@ -298,16 +324,16 @@ body.atlas-editor-max #catalog44Dialog .atlas-518-grid{grid-template-columns:min
   <p id="catalog44Count" aria-live="polite"></p>
   <nav id="catalog44List" class="cat44-list" aria-label="Eventi disponibili"></nav>
   <details class="atlas-518-archive"><summary>Archivio storico · 43 schede documentali</summary><p>Le schede storiche non equivalgono automaticamente a 43 collegamenti nativi funzionanti. Solo i binding preautorizzati possono essere esportati come schede native.</p><div id="catalog44ArchiveList"></div></details>
- </aside>
- <section class="atlas-518-work" aria-label="Modifica evento"><div class="atlas-518-selected"><span>EVENTO SELEZIONATO</span><strong id="catalog44Selection">Seleziona un evento</strong><p>Il catalogo unificato è l’unico editor operativo. Eventi narrativi e meccaniche della simulazione restano separati.</p></div><div id="catalog44Editor" class="cat44-editor"></div></section>
+ </aside></details>
+ <section class="atlas-518-work" aria-label="Modifica evento"><div class="atlas-518-selected"><span>EVENTO SELEZIONATO</span><strong id="catalog44Selection">Seleziona un evento sulla mappa</strong><p>Clicca un evento sulla mappa per modificarne qui testi e parametri consentiti. Il Gioco esegue le conseguenze.</p></div><div id="catalog44Editor" class="cat44-editor"></div></section>
 </div>
 <details class="atlas-518-connect"><summary>Collega una scheda nativa già autorizzata</summary><p>Le schede native possono cambiare soltanto i testi consentiti. Le conseguenze del Gioco restano inalterate.</p><div class="cat44-actions"><select id="catalog44NativeSelect" aria-label="Scegli un evento nativo preautorizzato"></select><button id="catalog44ConnectNative" type="button">＋ Collega scheda nativa</button></div></details>
-<div class="atlas-518-footer"><span>Le modifiche si salvano nel browser; esporta il catalogo per importarlo nel Gioco.</span><button id="atlasEditorMax519" type="button">▣ Espandi</button><button id="catalog44Close" type="button">← Torna alla mappa</button></div>
+<div class="atlas-518-footer"><span>Le modifiche si salvano nel browser. Esporta il catalogo dalla barra principale.</span><button id="atlasEditorMax519" type="button">▣ Espandi</button><button id="catalog44Close" type="button">← Torna alla mappa</button></div>
 <input type="file" id="catalog44File" accept=".json,application/json" hidden>
 </section><dialog id="eventLabDialog" style="width:min(850px,94vw);max-height:85vh;overflow:auto;background:#192b26;color:#efe6d4;border:1px solid #77917e;border-radius:12px;padding:20px"><h2>Laboratorio eventi v4.3 · Pronti all’attivazione</h2><p>Definisci condizioni e operazioni con un registro chiuso. Il JSON 0.2 può generare eventi e conseguenze reali solo dopo attivazione esplicita nel gioco; le operazioni ammesse sono ristrette.</p><div id="eventLabList"></div><div id="eventLabEditor"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button id="eventLabNew">＋ Nuova bozza</button><button id="eventLabExport">↓ Esporta JSON laboratorio</button><button id="eventLabClose">Chiudi</button></div><p id="eventLabStatus" role="status"></p></dialog><dialog id="unifiedV4Dialog" aria-labelledby="unifiedV4Title"><h2 id="unifiedV4Title">Eventi unificati · Atlante v4</h2><p class="uv4-intro">I cinque eventi pilota sono definiti qui. Modifica testi, pulsanti e descrizioni; le regole restano nelle funzioni native del gioco. Con <strong>{{originale}}</strong> puoi mantenere il contesto effettivo della partita. Per questo prototipo non sono modificabili ID, numero/ordine delle scelte o effetti.</p><div class="uv4-layout"><nav id="unifiedV4List" class="uv4-choices" aria-label="Eventi v4"></nav><div id="unifiedV4Editor" class="uv4-edit"></div></div><div class="uv4-actions"><button id="unifiedV4Export">Esporta JSON unificato</button><button id="unifiedV4Restore">Ripristina il catalogo pilota</button><button id="unifiedV4Close">Chiudi</button></div><p id="unifiedV4Status" class="uv4-status" role="status"></p></dialog><div class="shell">
 <aside class="sidebar" id="sidebar"><button class="mobile-close" id="closeFilters" type="button">Chiudi ×</button><div class="eyebrow">Esplora la storia</div><div class="side-title">Filtra gli eventi</div><div class="smallmuted" id="countText">Caricamento…</div><label class="eyebrow" for="searchInput" style="display:block;margin-top:14px">Cerca</label><input autocomplete="off" class="search" id="searchInput" placeholder="Evento, scelta, conseguenza…"/><button class="clear" id="resetBtn">Azzera ricerca e filtri ↺</button><div class="divider"></div><div class="eyebrow">Tipologie</div><div id="categoryFilters"></div><div class="divider"></div><div class="sidebar-foot"><strong style="color:var(--gold)">Come leggere i collegamenti</strong><p>Una freccia piena indica un passaggio richiesto. Le altre frecce segnalano condizioni, precedenti che influiscono sulle scelte, memoria di fatti o risultati di eventi.</p><p>La rete documenta i collegamenti. Nuovi legami e condizioni sono proposte di progetto, non codice già attivo.</p><div class="flow-info"><span>Schede nell’Atlante</span><strong id="totalLabel"></strong></div></div></aside>
 <section class="main"><nav aria-label="Modalità di esplorazione" class="toolbar"><button class="mobile-filter chip" id="showFilters" type="button">☰ Filtri</button><button class="tabbtn active" data-view="map" type="button">◇ Mappa</button><button class="tabbtn" data-view="timeline" type="button">◷ Cronologia</button><button class="tabbtn" data-view="archive" type="button">▤ Archivio</button><button class="tabbtn" data-view="mechanics" type="button">⚙ Meccaniche</button><button class="tabbtn" data-view="parameters" type="button">⚙ Parametri</button><span class="toolhint" id="viewHint">Trascina per muovere · rotella per ingrandire · clic per aprire</span></nav>
-<div class="atlas-editor-actions"><button class="editoraction primary" id="openCatalog44">Gestisci eventi</button></div><div id="atlasLegacyControls" hidden style="display:none!important" aria-hidden="true"><button class="editoraction primary" id="createEvent">＋ Nuovo evento</button><button class="editoraction" id="exportProject">↓ Progetto JSON (archivio)</button><button class="editoraction primary" id="openUnifiedV4">✧ Editor eventi v4</button><button class="editoraction primary" id="openEventLab">✧ Laboratorio v4.3</button><button class="editoraction primary" id="exportUnifiedV4">↓ Eventi unificati v4</button><button class="editoraction" id="exportNativeTexts" title="Esporta solo i testi originali modificati, per il gioco v1.60 e successivi">↓ Testi collegati al gioco</button><button class="editoraction" id="exportIntegration">↓ Pacchetto completo</button><button class="editoraction primary" id="exportReady">↓ Eventi pronti per il gioco</button><button class="editoraction primary" id="importAssistant">↑ Eventi da ChatGPT</button><button class="editoraction" id="importProject">↑ Importa progetto / JSON</button><button class="editoraction" id="validateProject">✓ Convalida</button><button class="editoraction muted" id="resetProject">↺ Originale</button><input accept=".json,application/json" hidden="" id="atlasImportInput" type="file"/></div><div class="atlas-notice" hidden="" id="atlasNotice"></div><div class="workarea"><div class="view active" id="view-map"><div class="map-wrap" id="mapWrap"><svg aria-label="Grafo navigabile degli eventi" id="graph" role="img" viewbox="0 0 1000 900"><g id="stage"></g></svg><div class="mapfloat"><strong>La trama delle decisioni</strong><span id="mapSubtitle">Eventi e dipendenze reali, senza vincoli di progresso inventati.</span></div><div class="legend"><span><em></em>Prerequisito</span><span><em class="conditional"></em>Condizione</span><span><em class="influence"></em>Influenza</span><span><em class="memory"></em>Memoria</span><span><em class="result"></em>Risultato</span><span class="atlas519-legend">◈ verde: nativo collegato · ◇ ocra: collegabile · nodi nuovi in corsia separata</span></div><div class="mapcontrols"><button aria-label="Riduci zoom" class="ctrl" id="zoomOut" title="Riduci zoom">−</button><button aria-label="Ingrandisci" class="ctrl" id="zoomIn" title="Ingrandisci">+</button><button aria-label="Mostra tutti gli eventi visibili" class="ctrl" id="fitBtn" title="Centra elementi">⌖</button><button aria-label="Vai ai nuovi eventi" class="ctrl" id="focusRegistry520" title="Vai ai nuovi eventi creati" type="button">✦</button></div></div></div>
+<div id="atlasLegacyControls" hidden style="display:none!important" aria-hidden="true"><button type="button" id="openCatalog44" hidden>Apri catalogo</button><button class="editoraction primary" id="createEvent">＋ Nuovo evento</button><button class="editoraction" id="exportProject">↓ Progetto JSON (archivio)</button><button class="editoraction primary" id="openUnifiedV4">✧ Editor eventi v4</button><button class="editoraction primary" id="openEventLab">✧ Laboratorio v4.3</button><button class="editoraction primary" id="exportUnifiedV4">↓ Eventi unificati v4</button><button class="editoraction" id="exportNativeTexts" title="Esporta solo i testi originali modificati, per il gioco v1.60 e successivi">↓ Testi collegati al gioco</button><button class="editoraction" id="exportIntegration">↓ Pacchetto completo</button><button class="editoraction primary" id="exportReady">↓ Eventi pronti per il gioco</button><button class="editoraction primary" id="importAssistant">↑ Eventi da ChatGPT</button><button class="editoraction" id="importProject">↑ Importa progetto / JSON</button><button class="editoraction" id="validateProject">✓ Convalida</button><button class="editoraction muted" id="resetProject">↺ Originale</button><input accept=".json,application/json" hidden="" id="atlasImportInput" type="file"/></div><div class="atlas-notice" hidden="" id="atlasNotice"></div><div class="workarea"><div class="view active" id="view-map"><div class="map-wrap" id="mapWrap"><svg aria-label="Grafo navigabile degli eventi" id="graph" role="img" viewbox="0 0 1000 900"><g id="stage"></g></svg><div class="mapfloat"><strong>La trama delle decisioni</strong><span id="mapSubtitle">Eventi e dipendenze reali, senza vincoli di progresso inventati.</span></div><div class="legend"><span><em></em>Prerequisito</span><span><em class="conditional"></em>Condizione</span><span><em class="influence"></em>Influenza</span><span><em class="memory"></em>Memoria</span><span><em class="result"></em>Risultato</span><span class="atlas519-legend">◈ verde: nativo collegato · ◇ ocra: collegabile · nodi nuovi in corsia separata</span></div><div class="mapcontrols"><button aria-label="Riduci zoom" class="ctrl" id="zoomOut" title="Riduci zoom">−</button><button aria-label="Ingrandisci" class="ctrl" id="zoomIn" title="Ingrandisci">+</button><button aria-label="Mostra tutti gli eventi visibili" class="ctrl" id="fitBtn" title="Centra elementi">⌖</button><button aria-label="Vai ai nuovi eventi" class="ctrl" id="focusRegistry520" title="Vai ai nuovi eventi creati" type="button">✦</button></div></div></div>
 <div class="view" id="view-timeline"><div class="scrollpane"><div class="sectionhead"><div class="eyebrow">Albe e generazioni</div><h2>Cronologia formativa</h2><p>Le date sono soglie indicative, non appuntamenti garantiti. Gli eventi condizionali non occupano una posizione fissa.</p></div><div class="tl-content" id="timelineContent"></div></div></div>
 <div class="view" id="view-parameters"><div class="scrollpane"><div class="sectionhead"><div class="eyebrow">Vocabolario verificato del motore · v1.42</div><h2>Parametri, condizioni ed effetti</h2><p>Ogni parametro indica nome leggibile, percorso nel codice, tipo, ambito e disponibilità. Valori nascosti non possono diventare automaticamente conoscenze narrative degli abitanti.</p></div><div class="parameter-controls"><input id="paramSearch" placeholder="Cerca parametro, percorso o spiegazione…"/><select id="paramGroup"><option value="">Tutte le categorie</option></select><select id="paramAvailability"><option value="">Disponibilità: tutte</option><option value="attuale">Presente nel motore</option><option value="futuro">Da sviluppare</option></select></div><div class="param-stats" id="paramStats"></div><div class="parameter-grid" id="parametersContent"></div><div class="sectionhead"><h2>Azioni ed effetti progettuali</h2><p>Gli effetti espongono il punto d’integrazione nel motore. Nessun effetto strutturato viene eseguito da questo Atlante.</p></div><div class="parameter-grid" id="actionsContent"></div></div></div><div class="view" id="view-mechanics"><div class="scrollpane mechanic-scroll"><div class="sectionhead"><div class="eyebrow">Architettura delle regole · gioco v1.57 e progetti futuri</div><h2>Registro delle Meccaniche</h2><p>Le meccaniche sono documentate separatamente dai trigger e dagli effetti. I collegamenti strutturati sono certi; i riferimenti trovati nei testi storici sono soltanto suggerimenti da verificare. Modificare questo registro NON modifica il motore del gioco.</p></div><div class="mechanic-controls"><input aria-label="Cerca meccaniche" id="mechanicSearch" placeholder="Cerca meccanica, regola, parametro o evento…"/><select id="mechanicStatus"><option value="">Tutti gli stati</option><option value="attuale">Presente</option><option value="parziale">Parziale / da collegare</option><option value="futuro">Futura</option></select><button class="editoraction primary" id="mechanicNew">＋ Nuova meccanica</button><button class="editoraction" id="mechanicExport">↓ Registro JSON</button></div><div class="param-stats" id="mechanicStats"></div><div class="mechanic-layout"><div aria-label="Meccaniche disponibili" class="mechanic-list" id="mechanicList"></div><article class="mechanic-detail" id="mechanicDetail"><p class="smallmuted">Scegli una meccanica dall'elenco per vedere parametri, azioni e impatto sugli eventi.</p></article></div></div></div>
 <div class="view" id="view-archive"><div class="scrollpane"><div class="sectionhead"><div class="eyebrow">Consultazione</div><h2>Archivio degli eventi</h2><p id="archiveSub">Cerca negli incipit, nelle scelte e nelle conseguenze; apri una scheda per approfondire.</p></div><div class="archive-grid" id="archiveContent"></div><div class="note" style="max-width:1150px;margin:25px auto"><strong>Fuori da questo atlante:</strong> migrazioni esterne, tribù persistenti, malattie, gruppi sociali, nuove tecnologie e relative catene di eventi sono obiettivi futuri, non eventi già implementati nel gioco v1.42.</div></div></div>
@@ -1302,7 +1328,7 @@ function begin(){
   const oldSelectEvent=selectEvent;selectEvent=function(id){editing=false;oldSelectEvent(id);$('inspector').scrollTop=0;};
   $('fsClose').onclick=closeFullscreen;$('fsShrink').onclick=shrinkFullscreen;$('fsRead').onclick=()=>{if(!state.selected)return;editing=false;renderInspector(byId.get(state.selected));};$('fsEdit').onclick=()=>{if(!state.selected)return;editing=true;renderInspector(byId.get(state.selected));};document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&fullscreen&&!$('atlasImportDialog').open){closeFullscreen();}});
   // Non convertiamo retroattivamente gli eventi descrittivi in regole eseguibili.
-  renderInspector=function(e){inspect(e);window.AtlasBridge519?.onSelectHistorical(e?.id);};
+  renderInspector=function(e){if(window.AtlasBridge519){window.AtlasBridge519.selectFromMap(e?.id);return;}inspect(e);};
   const oldArchive=renderArchive;renderArchive=function(){oldArchive();for(const card of $('archiveContent').querySelectorAll('.acard')){const title=card.querySelector('strong')?.textContent;const ev=D.events.find(e=>e.title===title);if(ev){const a=assessEvent(ev);card.append(make('span','atlas-readiness '+a.state,a.label));if(archiveReadinessFilter&&archiveReadinessFilter!==a.state)card.hidden=true;}}};
   const archiveFilter=make('select');archiveFilter.id='archiveReadinessFilter';archiveFilter.style.cssText='background:#182e26;color:#eee4cc;border:1px solid #667d6a;padding:10px;border-radius:7px;margin-top:12px;max-width:100%';for(const [value,caption] of [['','Tutti gli stati'],['native','Già nel motore'],['ready','Pronti per il gioco'],['review','Compatibili da approvare'],['future','Richiedono nuove meccaniche'],['invalid','Da completare']]){const opt=make('option','',caption);opt.value=value;archiveFilter.append(opt);}archiveFilter.onchange=()=>{archiveReadinessFilter=archiveFilter.value;renderArchive();};$('archiveSub').after(archiveFilter);renderArchive();
   // L'Atlante originale non possiede editor e non esegue gli effetti JSON.
@@ -2320,7 +2346,7 @@ const UnifiedCatalogRules44={
   function item(e){
    const b=eNode('button',e.title==='{{originale}}'?(e.runtime||e.id):e.title);
    b.type='button';b.title=e.id;b.setAttribute('aria-current',e.id===chosen?'true':'false');
-   b.onclick=()=>{chosen=e.id;display();window.AtlasBridge519?.onCatalogChanged()};list.append(b);
+   b.onclick=()=>{chosen=e.id;state.selected=byId.has(e.id)?e.id:null;display();window.AtlasBridge519?.onCatalogChanged();window.AtlasBridge519?.showEditorOnMobile();};list.append(b);
   }
   for(const [kind,name] of groups){
    const group=shown.filter(e=>e.mode==='native-presentation'&&e.kind===kind);
@@ -2334,9 +2360,25 @@ const UnifiedCatalogRules44={
   $('catalog44Selection').textContent=(event.title==='{{originale}}'?(event.runtime||event.id):event.title)+(event.mode==='native-presentation'?' · Testi nativi protetti':' · Evento programmabile');
   ed.append(eNode('h3',event.title==='{{originale}}'?(event.runtime||event.id):event.title));
   ed.append(eNode('p',event.id+' · '+(event.mode==='native-presentation'?'Contratto nativo protetto: puoi cambiare la narrazione, non gli effetti':'Evento programmabile: usa solo condizioni e operazioni consentite dal motore.')));
-  if(event.mode==='native-presentation')ed.append(eNode('p','Usa {{originale}} per conservare dettagli generati dalla partita; scegli un testo diverso solo quando non nasconde informazioni essenziali.'));
-  field(ed,'Titolo',event.title,v=>{event.title=v});
-  field(ed,'Narrazione',event.text,v=>{event.text=v},'multiline');
+  if(event.mode==='native-presentation'){
+   const historic=byId.get(event.id);
+   const guide=eNode('div');guide.className='native-text-guidance';
+   guide.append(eNode('strong','Narrazione originale dinamica'));
+   guide.append(eNode('p','Il Gioco compone questo testo in base ai fatti della partita. Lascia vuoto il campo per continuare a mostrare la narrazione originale; non servono segnaposto o codice.'));
+   guide.append(eNode('p','Per sostituire il racconto, scrivi il tuo testo. Le regole della decisione resteranno invariate, ma il nuovo testo potrebbe non descrivere tutti i dettagli dinamici.'));
+   ed.append(guide);
+   if(historic?.intro){
+    const details=eNode('details');details.append(eNode('summary','Leggi il riferimento narrativo storico (non il testo completo del Gioco)'));
+    const preview=eNode('div',historic.intro);preview.className='native-source-preview';details.append(preview);
+    details.append(eNode('p','È un estratto documentale: omissioni e parti variabili non sono ricostruite qui.'));ed.append(details);
+   }
+   field(ed,'Titolo personalizzato (vuoto = originale)',event.title==='{{originale}}'?'':event.title,v=>{event.title=v.trim()?v:'{{originale}}'});
+   field(ed,'Narrazione personalizzata (vuota = originale)',event.text==='{{originale}}'?'':event.text,v=>{event.text=v.trim()?v:'{{originale}}'},'multiline');
+   button(ed,'Ripristina la narrazione dinamica',()=>commit(()=>{event.text='{{originale}}'}));
+  }else{
+   field(ed,'Titolo',event.title,v=>{event.title=v});
+   field(ed,'Narrazione',event.text,v=>{event.text=v},'multiline');
+  }
   if(event.mode==='native-presentation'){
    if(event.id==='prima-voce'||event.id==='criteri-guide'){
     // Un solo contratto: entrambe le schede editano sempre la matrice di prima-voce.
@@ -2760,8 +2802,8 @@ const UnifiedCatalogRules44={
   if(!id)throw Error('Nessun ID disponibile');
   const delivery=$('catalog44NewType').value==='chronicle'?'chronicle':'decision';
   catalog.events.push({mode:'registry',id,title:delivery==='chronicle'?'Nuova cronaca':'Nuova decisione',text:'Scrivi la storia di questo evento.',conditions:[{op:'day.gte',value:10}],activation:EventSchedule59.defaults(),choices:delivery==='decision'?[{id:'prima-scelta',label:'Prima scelta',description:'Descrizione',actions:[]}]:[],delivery});
-  chosen=id;
- });};
+  chosen=id;state.selected=null;
+ });window.AtlasBridge519?.showEditorOnMobile();};
  $('catalog44ConnectNative').onclick=()=>{$('catalog44Search').value='';$('catalog44KindFilter').value='all';commit(()=>{
   const id=$('catalog44NativeSelect').value;
   const entry=NativeContracts53.templates().find(e=>e.id===id);
@@ -2797,7 +2839,7 @@ const UnifiedCatalogRules44={
    stage.append(makeSvg('path',{d:'M80 2154h1850',class:'lane-line'}));
    for(const e of nodes){
     const [x,y]=e.position;
-    const node=makeSvg('g',{transform:'translate('+x+' '+y+')',class:'graphnode atlas519-registry'+(chosen===e.id&&document.body.classList.contains('atlas-editor-open')?' selected':'')});
+    const node=makeSvg('g',{transform:'translate('+x+' '+y+')',class:'graphnode atlas519-registry'+(chosen===e.id?' selected':'')});
     node.append(makeSvg('rect',{class:'node-rect',width:234,height:90,rx:9}));
     const tag=makeSvg('text',{x:14,y:18,class:'node-tag'});tag.textContent=e.delivery==='chronicle'?'NUOVA CRONACA · REGISTRY':'NUOVA DECISIONE · REGISTRY';node.append(tag);
     const title=makeSvg('text',{x:14,y:42,class:'node-title'});let line='',lines=[];
@@ -2829,24 +2871,26 @@ const UnifiedCatalogRules44={
     if(nw>0&&nh>0&&a){const next=state.transform;next.k=a.k;next.x=nw/2-a.x*next.k;next.y=nh/2-a.y*next.k;applyTransform();}
    });
   },
-  open(){
-   this.relayout(()=>{
-    document.body.classList.add('atlas-editor-open');document.body.classList.remove('atlas-editor-max');
-    $('atlasEditorMax519').textContent='▣ Espandi';display();this.onCatalogChanged();
-   });
-  },
-  close(){
-   this.relayout(()=>{
-    document.body.classList.remove('atlas-editor-open','atlas-editor-max');
-    if(state.tab!=='map')setView('map');renderGraph();
-   });
-  },
-  maximize(){
-   this.relayout(()=>{
-    const max=document.body.classList.toggle('atlas-editor-max');
-    document.body.classList.add('atlas-editor-open');
-    $('atlasEditorMax519').textContent=max?'▣ Affianca':'▣ Espandi';
-   });
+  showEditorOnMobile(){if(window.matchMedia('(max-width:850px)').matches)document.body.classList.add('atlas-mobile-editor');},
+  open(){this.showEditorOnMobile();display();this.onCatalogChanged();},
+  close(){document.body.classList.remove('atlas-mobile-editor');},
+  maximize(){this.showEditorOnMobile();},
+  selectFromMap(id){
+   if(!id)return false;
+   const entry=catalog.events.find(e=>e.id===id);
+   if(!entry){
+    const allowed=NativeContracts53.templates().find(e=>e.id===id);
+    if(allowed){this.showEditorOnMobile();$('catalog44NativeSelect').value=id;$('catalog44NativeSelect').closest('details')?.setAttribute('open','');msg('Scheda nativa autorizzata ma non collegata: puoi collegarla in fondo.');}
+    else{
+     const old=byId.get(id);$('catalog44Selection').textContent=old?.title||id;
+     const editor=$('catalog44Editor');editor.replaceChildren();
+     editor.append(eNode('p','Scheda storica consultabile: nessun collegamento nativo modificabile autorizzato. Non si possono inventare condizioni o effetti.'));
+     this.showEditorOnMobile();
+    }
+    return false;
+   }
+   chosen=entry.id;$('catalog44Search').value='';$('catalog44KindFilter').value='all';
+   display();this.showEditorOnMobile();$('catalog44Dialog').scrollTop=0;this.onCatalogChanged();return true;
   },
   openRegistry(id){
    if(!catalog.events.some(e=>e.id===id&&e.mode==='registry'))return false;
@@ -2863,21 +2907,7 @@ const UnifiedCatalogRules44={
    }
    return false;
   },
-  onSelectHistorical(id){
-   const inspector=document.getElementById('inspectorContent');if(!inspector||!id)return;
-   // Consultazione storica: niente secondo percorso editoriale.
-   inspector.querySelector('.editor-inspecthead')?.querySelectorAll('button').forEach(b=>{
-    if(/^[✎⧉＋]/u.test((b.textContent||'').trim()))b.remove();
-   });
-   const linked=catalog.events.some(e=>e.id===id&&e.mode==='native-presentation');
-   const authorized=!linked&&NativeContracts53.templates().some(e=>e.id===id);
-   const box=eNode('div');box.className='atlas519-entry';
-   const title=eNode('strong',linked?'Scheda nativa collegata':authorized?'Scheda nativa collegabile':'Scheda storica documentale');
-   const description=eNode('p',linked?'Il catalogo può modificare i testi autorizzati, mantenendo gli effetti del motore originale.':authorized?'Il motore autorizza questo collegamento, da aggiungere esplicitamente al catalogo.':'Questa scheda non possiede ancora un binding nativo autorizzato. La sua presenza nella mappa non permette di inventarne attivazioni o effetti.');
-   box.append(title,description);
-   if(linked||authorized){const btn=eNode('button',linked?'✎ Modifica nel catalogo':'＋ Apri scheda collegabile');btn.type='button';btn.onclick=()=>this.openNative(id);box.append(btn);}
-   inspector.prepend(box);
-  }
+  onSelectHistorical(id){return this.selectFromMap(id);}
  };
  window.AtlasBridge519=bridge519;
  $('focusRegistry520').onclick=()=>bridge519.focusRegistry();
