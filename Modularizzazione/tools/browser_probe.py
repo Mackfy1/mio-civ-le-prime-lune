@@ -301,6 +301,27 @@ GAME = r'''
   return ["origine-esploratori","origine-mandrie","origine-nuove-terre","origine-oltre-orizzonte"]
     .every(id=>valid.events.some(e=>e.id===id&&e.kind==="origin"));
  });
+
+ check("last_11_native_catalog_and_contracts", () => {
+  const ids=["un-animale-nei-dintorni","la-vita-segue-il-suo-corso","prelievo-scorte-spedizione","rimedi-insufficienti","fame-cibo-disponibile-ma-protetto","tutorial-lavoro","resoconto-spedizione","il-cambio-di-stagione","situazioni-correnti-v1-41","arrivi-ritorni-trasferimenti","prede-tornate"];
+  const raw=JSON.parse(JSON.stringify(S.unifiedCatalog));
+  const old=new Map(ids.map(id=>[id,raw.events.find(e=>e.id===id)]));
+  if([...old.values()].some(e=>!e||e.mode!=="native-presentation"||e.choices.length!==0))return false;
+  const cloned=UnifiedCatalog44.clean(raw);
+  if(!ids.every(id=>cloned.events.some(e=>e.id===id)))return false;
+  for(const id of ids){
+   const modified=JSON.parse(JSON.stringify(raw));
+   const card=modified.events.find(e=>e.id===id);
+   card.title="Avviso modificabile "+id;
+   card.text="Testo personalizzato di prova";
+   const clean=UnifiedCatalog44.clean(modified);
+   if(clean.events.find(e=>e.id===id).title!==card.title)return false;
+   const attack=JSON.parse(JSON.stringify(modified));
+   attack.events.find(e=>e.id===id).activation.engine="fake";
+   try{UnifiedCatalog44.clean(attack);return false;}catch(_){}
+  }
+  return true;
+ });
  check("game_save_json", () => {
   const ok = save(true);
   const raw = localStorage.getItem("miociv-v162-unified-pilot-local");
@@ -446,6 +467,23 @@ ATLAS = r'''
    }
    return ["origine-esploratori","origine-mandrie","origine-nuove-terre","origine-oltre-orizzonte"]
     .every(id=>bridge.openNative(id));
+  }finally{if(old===null)localStorage.removeItem(key);else localStorage.setItem(key,old);}
+ });
+
+ check("atlas_last_11_native_editors", () => {
+  const ids=["un-animale-nei-dintorni","la-vita-segue-il-suo-corso","prelievo-scorte-spedizione","rimedi-insufficienti","fame-cibo-disponibile-ma-protetto","tutorial-lavoro","resoconto-spedizione","il-cambio-di-stagione","situazioni-correnti-v1-41","arrivi-ritorni-trasferimenti","prede-tornate"],bridge=window.AtlasBridge519,key="miociv-atlante-catalogo-v529";
+  const old=localStorage.getItem(key);
+  try {
+   for(const id of ids){
+    if(bridge.openNative(id)!==true)return false;
+    const inp=[...document.querySelectorAll("#catalog44Editor label")]
+     .find(l=>l.textContent.startsWith("Titolo"))?.querySelector("input");
+    if(!inp)return false;
+    inp.value="Titolo verificato "+id;inp.dispatchEvent(new Event("change",{bubbles:true}));
+    const data=JSON.parse(localStorage.getItem(key)||"null");
+    if(data?.events?.find(e=>e.id===id)?.title!==inp.value)return false;
+   }
+   return true;
   }finally{if(old===null)localStorage.removeItem(key);else localStorage.setItem(key,old);}
  });
  check("atlas_export_project", () => {
