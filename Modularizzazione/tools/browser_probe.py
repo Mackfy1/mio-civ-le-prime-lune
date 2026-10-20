@@ -365,9 +365,9 @@ GAME = r'''
    S=JSON.parse(JSON.stringify(original));
    const card=id=>S.unifiedCatalog.events.find(e=>e.id===id);
    S.morale=47;card("morale-fragile").nativeThreshold=48;
-   if(!CommunitySignals.morale().low)return false;
+   if(!CommunitySignals.morale().low)throw Error("morale true threshold failed");
    card("morale-fragile").nativeThreshold=40;
-   if(CommunitySignals.morale().low)return false;
+   if(CommunitySignals.morale().low)throw Error("morale false threshold failed");
    S.expeditions=[{crew:3,survivors:3,food:999,injured:0,hungerDays:0,
     phase:"travel",travelDays:1,expectedDays:2,delay:0,remainingDays:3}];
    const e=S.expeditions[0],remaining=remainingExpeditionDays(e);
@@ -377,7 +377,7 @@ GAME = r'''
    const yes=CommunitySignals.expedition().some(x=>x.expedition===e&&x.lowFood);
    card("spedizione-richiede-attenzione").nativeThreshold=40;
    const no=CommunitySignals.expedition().some(x=>x.expedition===e&&x.lowFood);
-   return yes&&!no;
+   if(!(yes&&!no))throw Error("expedition yes="+yes+" no="+no+" need="+required+" food="+e.food+" n="+remaining+" outcomes="+JSON.stringify(CommunitySignals.expedition()));return true;
   }finally{S=original;}
  });
  check("automatic_expedition_observation_thresholds", () => {
