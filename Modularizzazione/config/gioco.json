@@ -3,8 +3,8 @@
   "name": "gioco",
   "base": {
     "path": "Modularizzazione/dist/MioCiv_Gioco_Catalogo_Canonico_CANDIDATO.html",
-    "git_blob_sha": "662a63183ce53e545561e0c004536e5cfcf8e56c",
-    "bytes": 1566288,
+    "git_blob_sha": "2c26ea99e7629e6640df3493ea3133a9b93a0cd5",
+    "bytes": 1566268,
     "base_head": "e42762d2ec083baa473e21faef108a7264026021"
   },
   "template": "src/gioco/template.html",
