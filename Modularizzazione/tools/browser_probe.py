@@ -86,7 +86,7 @@ GAME = r'''
    if(S.social.philosophyScores.authority!==-2)return false;
    SocialEngine.adoptInstitutionSelection("forza");
    if(S.social.philosophyScores.force!==-2||S.social.philosophyScores.openness!==1)return false;
-   SocialEngine.adoptForce("mediazione",{regionId:"r1"});
+   SocialEngine.adoptForce("mediazione",{regionId:"r1",kind:"test",dangers:{encounters:1,wounded:0,fatalities:0,expeditionFauna:0,lost:0,injured:0,disputes:0}});
    if(S.social.philosophyScores.force!==1)return false;
    SocialEngine.adoptForeign("apertura",{regionId:"r1"});
    if(S.social.philosophyScores.openness!==4)return false;
