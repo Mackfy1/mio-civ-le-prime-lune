@@ -1,0 +1,54 @@
+name: Build e collaudo B14B5 tutela locale
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Test/Candidati/BUILD_B14B_5_TUTELA_LOCALE.cjs'
+      - '.github/workflows/collaudo-b14b5-tutela.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build-test-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build candidate
+        run: |
+          node --check Test/Candidati/BUILD_B14B_5_TUTELA_LOCALE.cjs
+          node Test/Candidati/BUILD_B14B_5_TUTELA_LOCALE.cjs
+      - run: |
+          npm install --prefix Test/Candidati --no-save --no-audit --no-fund playwright@1.58.2
+          ./Test/Candidati/node_modules/.bin/playwright install --with-deps chromium
+      - name: Prepara test candidati aggiornati
+        run: |
+          node -e "const fs=require('fs');let s=fs.readFileSync('Test/Candidati/COLLAUDO_B14B_4_FINAL.cjs','utf8');s=s.replace('MioCiv_LePrimeLune_v1_62_73_Patto_Coerente_B14B_CANDIDATO.html','MioCiv_LePrimeLune_v1_62_74_Tutela_Locale_B14B_CANDIDATO.html').replace('MioCiv_Atlante_v5_39_Patto_Coerente_B14B_CANDIDATO.html','MioCiv_Atlante_v5_40_Tutela_Locale_B14B_CANDIDATO.html').replace('Test/Risultati/B14B_4_FINAL','Test/Risultati/B14B_5');fs.writeFileSync('Test/Candidati/COLLAUDO_B14B_5_GENERATED.cjs',s)"
+      - name: Playwright regression
+        run: node Test/Candidati/COLLAUDO_B14B_5_GENERATED.cjs
+      - name: Verifica priorità 0–4 nel catalogo
+        run: |
+          node - <<'JS'
+          const fs=require('fs'), assert=require('assert/strict');
+          for(const p of ['Gioco/Candidati/MioCiv_LePrimeLune_v1_62_74_Tutela_Locale_B14B_CANDIDATO.html','Atlante/Candidati/MioCiv_Atlante_v5_40_Tutela_Locale_B14B_CANDIDATO.html']){
+            const s=fs.readFileSync(p,'utf8');
+            assert(s.includes("Priorità tutela locale non valida"),'validator '+p);
+            assert(s.includes('tutelaPriority'),'priority '+p);
+          }
+          JS
+      - name: Pubblica candidate solo dopo test superati
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Gioco/Candidati/MioCiv_LePrimeLune_v1_62_74_Tutela_Locale_B14B_CANDIDATO.html Atlante/Candidati/MioCiv_Atlante_v5_40_Tutela_Locale_B14B_CANDIDATO.html
+          git commit -m "B14B/5: candidate tutela locale parametrica testate"
+          git push
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: b14b5-test-${{ github.run_id }}
+          path: Test/Risultati/B14B_5
+          if-no-files-found: warn
