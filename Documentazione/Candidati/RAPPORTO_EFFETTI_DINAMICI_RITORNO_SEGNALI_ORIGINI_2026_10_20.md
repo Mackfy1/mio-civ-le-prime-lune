@@ -21,6 +21,6 @@ Sonda `origin_four_native_eligibility_preserved`: genera mondi procedurali reali
 **Distinzione di design**: le condizioni sono hardcoded in `OriginEngine`; NON sono oggi campi modificabili dell'Atlante. Inoltre l'origine si assegna durante `baseState()`/generazione del mondo, prima della normale importazione del catalogo. Parametrizzare ammissibilità o quantità di fauna richiede esplicita progettazione dell'ordine di inizializzazione e compatibilità dei vecchi salvataggi. Nessuna modifica di meccanica introdotta senza autorizzazione.
 
 ## CI e limiti
-Pipeline con tutti i test PASS: https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/39493968807 .
+Pipeline con tutti i test PASS: https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/39494296369 .
 
-I test sono deterministici e non certificano ogni seme del mondo, tutti i rami di ricongiungimento, la soglia delle tracce con fauna reale o tutti i salvataggi legacy. Le versioni HTML finali restano indipendenti, offline e in stato candidato.
+I test sono deterministici e non certificano ogni seme del mondo, tutti i rami di ricongiungimento, tutti i salvataggi legacy. Le versioni HTML finali restano indipendenti, offline e in stato candidato.
