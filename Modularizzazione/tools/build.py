@@ -21,13 +21,28 @@ def git_blob_sha(data):
     header = ("blob " + str(len(data))).encode("ascii") + b"\0"
     return hashlib.sha1(header + data).hexdigest()
 
+def section_bytes(section):
+    if "catalog" not in section:
+        return b"".join(read_relative(path) for path in section["files"])
+    spec = section["catalog"]
+    canonical = json.loads(read_relative(spec["source"]).decode("utf-8"))
+    excluded = set(spec.get("exclude_ids", []))
+    existing = {e["id"] for e in canonical["events"]}
+    if excluded - existing:
+        raise ValueError("Esclusioni eventi inesistenti: " + repr(excluded - existing))
+    if len(existing) != len(canonical["events"]):
+        raise ValueError("ID duplicato nel catalogo canonico")
+    result = {"schema": spec["schema"], "version": spec["version"],
+              "events": [e for e in canonical["events"] if e["id"] not in excluded]}
+    return json.dumps(result, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+
 def generate(config):
     template = read_relative(config["template"]).decode("utf-8")
     for section in config["sections"]:
         marker = section["marker"]
         if not isinstance(marker, str) or template.count(marker) != 1:
             raise ValueError("Segnaposto assente o duplicato: " + repr(marker))
-        joined = b"".join(read_relative(path) for path in section["files"])
+        joined = section_bytes(section)
         template = template.replace(marker, joined.decode("utf-8"), 1)
     if "__MIOCIV_" in template:
         raise ValueError("Segnaposto non risolto")

@@ -3,12 +3,12 @@
   "name": "atlante",
   "base": {
     "path": "Atlante/Candidati/MioCiv_Atlante_v5_64_Sociali_Validatore_Cumulativo_B14B12I_CANDIDATO.html",
-    "git_blob_sha": "031a1ad1d06ae0f18b9c30a061380a831847acdf",
-    "bytes": 1151621,
+    "git_blob_sha": "9b56627ff06978566a74e65dbfaa8f58bbe07ecc",
+    "bytes": 1154662,
     "base_head": "e42762d2ec083baa473e21faef108a7264026021"
   },
   "template": "src/atlante/template.html",
-  "output": "dist/MioCiv_Atlante_Modulare_CANDIDATO.html",
+  "output": "dist/MioCiv_Atlante_Catalogo_Canonico_CANDIDATO.html",
   "sections": [
     {
       "marker": "__MIOCIV_ATLAS_CSS_1__",
@@ -60,9 +60,12 @@
     },
     {
       "marker": "__MIOCIV_ATLAS_DATA_2__",
-      "files": [
-        "src/atlante/dati/unifiedCatalogData.json"
-      ]
+      "catalog": {
+        "source": "src/condivisi/catalogo-eventi-canonico.json",
+        "schema": "miociv-unified-events/3.5",
+        "version": "canon-2026-10-20-atlante",
+        "exclude_ids": []
+      }
     },
     {
       "marker": "__MIOCIV_ATLAS_DATA_3__",
