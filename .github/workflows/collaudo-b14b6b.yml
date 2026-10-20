@@ -4,7 +4,7 @@ on:
     branches: [main]
     paths:
       - 'Test/Candidati/COLLAUDO_B14B_6B.cjs'
-      - 'Gioco/Candidati/MioCiv_LePrimeLune_v1_62_76_Consuetudini_Native_B14B6B_CANDIDATO.html'
+      - 'Gioco/Candidati/MioCiv_LePrimeLune_v1_62_78_Riforma_Lavoro_B14B6B_CANDIDATO.html'
       - 'Atlante/Candidati/MioCiv_Atlante_v5_41_Riforma_Lavoro_B14B6B_CANDIDATO.html'
       - '.github/workflows/collaudo-b14b6b.yml'
   workflow_dispatch:
