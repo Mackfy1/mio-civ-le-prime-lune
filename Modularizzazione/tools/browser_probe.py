@@ -129,6 +129,7 @@ GAME = r'''
       guarantee.adapt.floor!==0.42||guarantee.reform.floor!==0.17||
       hunters.adapt.floor!==0.23||hunters.reform.floor!==0||
       work.adapt.rule!=="femmine"||work.reform.rule!=="maschi")return false;
+   StockEngine.choose("stagionale"); // Sblocca le politiche tramite la scelta nativa, non mediante bypass.
    const stock=SocialEngine.traditionChanges({kind:"scorte",regionId:"r1"});
    const protection=SocialEngine.traditionChanges({kind:"tutela",regionId:"r1",species:"Lupo"});
    if(stock.adapt.policy!=="stagionale"||stock.reform.policy!=="inverno"||
