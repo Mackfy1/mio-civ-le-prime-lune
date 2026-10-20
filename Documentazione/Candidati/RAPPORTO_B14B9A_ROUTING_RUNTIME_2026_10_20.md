@@ -1,6 +1,6 @@
 # Mio Civ — Blocco 14B/9A: audit funzionale multi-famiglia
 
-**Data:** 20 ottobre 2026. **Stato:** collaudo Chromium in esecuzione, candidate 8D non modificate, nessuna promozione.
+**Data:** 20 ottobre 2026. **Stato:** collaudo Chromium cumulativo superato, candidate 8D non modificate, nessuna promozione.
 
 ## Basi
 Gioco v1.62.87 e Atlante v5.50, entrambe in cartelle candidate. Registro di 43 schede native coperto in B14B/8D (53 PASS/0 FAIL). File letti tramite GitHub blob SHA per evitare il limite della lettura integrale via path.
@@ -17,3 +17,9 @@ Gioco v1.62.87 e Atlante v5.50, entrambe in cartelle candidate. Registro di 43 s
 La presenza di `native-presentation` nel catalogo non garantisce che il produttore nativo attraversi il punto `NativeSlots`. Questi test iniziano a misurarlo per le scelte, ma **non** dimostrano ancora il percorso end-to-end di tutti i segnali/cronache né verificano l'applicazione meccanica di ogni opzione. In particolare le 15 schede non decisionali inserite in 8D devono conservare la proprietà dei motori esistenti, senza nuovi tick o duplicazioni.
 
 Nessun codice HTML modificato in questo sotto-blocco e nessun cambio a file ufficiali, `MANIFEST.json`, schema salvataggi o motori alimentari. Rollback: suite 8D e candidate v1.62.87/v5.50.
+
+## Esito verificato
+- GitHub Actions: https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/39431125424
+- Job Chromium `118656153178`: `completed/success`.
+- Log verificato: `{"status":"passed","passed":55,"failed":0,"errors":0}`.
+- Entrambi i nuovi test B14B/9A superati. Non equivale a collaudo di ogni produttore o conseguenza in gioco.
