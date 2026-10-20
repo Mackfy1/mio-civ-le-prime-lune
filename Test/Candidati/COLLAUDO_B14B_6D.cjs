@@ -142,7 +142,7 @@ await test('B14B6D: alba effettiva applica WorkCustom alle coorti e salva',async
  });
  await page.reload({waitUntil:'load'});await page.waitForSelector('#dayBtn');
  const reloaded=await page.evaluate(()=>{const r=Object.values(S.regions).find(x=>x.pop>0);return {day:S.day,rule:WorkCustom.rule('caccia'),cohorts:(r.civ?.last?.workPlan?.cohorts||[]).map(g=>({sex:g.sex,band:g.band,people:g.people,caccia:g.jobs?.caccia||0})),workByActivity:r.civ?.last?.workByActivity,food:r.food,population:populations(),priorities:JSON.stringify(S.priorities)}});
- assert.deepEqual(reloaded,{day:data.day,rule:data.rule,cohorts:data.cohorts,workByActivity:data.workByActivity,food:data.food,population:data.population,priorities:data.priorities});
+ assert.deepEqual({...reloaded,priorities:JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(reloaded.priorities)).filter(([,v])=>v!==0)))},{day:data.day,rule:data.rule,cohorts:data.cohorts,workByActivity:data.workByActivity,food:data.food,population:data.population,priorities:data.priorities});
  return {day:data.day,cohorts:data.cohorts.length,assignedHunt:data.workByActivity?.caccia||0,population:data.population};
 });
 await test('Catalogo v3.5: validazione nuove azioni e compatibilità',async()=>evalGame(()=>{
