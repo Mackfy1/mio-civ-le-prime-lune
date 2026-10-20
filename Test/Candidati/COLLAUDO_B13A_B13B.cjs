@@ -28,7 +28,7 @@ await test('Nuova partita + installazione catalogo',async()=>evalGame(()=>{
  const make=(id,conditions,a)=>({mode:'registry',id,title:'Prova '+id,text:'Una prova reale',conditions,choices:[{id:'approva',label:'Approva',description:'Conseguenza',actions:a}],delivery:'decision',activation:EventSchedule59.defaults()});
  const names=UnifiedFaunaContract515.species.filter(n=>EXCEL_FAUNA_MODEL.species[n]&&EXCEL_FAUNA_MODEL.species[n].addomesticabilita>0);if(!names.length)throw Error('No species');
  const name=names[0],r=S.regions.r1;
- r.faunaKnowledge[name]='studiata';r.faunaState.populations[name]??={value:5};r.faunaState.populations[name].value=Math.max(5,r.faunaState.populations[name].value||0);
+ r.known=Math.max(2,Number(r.known)||0);r.faunaKnowledge[name]='studiata';r.faunaState.populations[name]??={value:5};r.faunaState.populations[name].value=Math.max(5,r.faunaState.populations[name].value||0);
  S.speciesExperience.knowledge[name]=40;S.speciesCoexistDays??={};S.speciesCoexistDays.r1??={};S.speciesCoexistDays.r1[name]=50;
  const condition={...co,target:'r1',species:name,minCoexistDays:0,minKnowledge:0,requirePresence:true,requireHunted:false,requireLocked:false,minAptitude:0};
  r.forage=10;
