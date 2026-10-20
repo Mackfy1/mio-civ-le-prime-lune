@@ -1,6 +1,6 @@
 # Mio Civ — Blocco 14B/9D: correzione contratti della risoluzione nativa
 
-**Data:** 20 ottobre 2026. **Stato:** candidate pubblicate; verifica Chromium da confermare.
+**Data:** 20 ottobre 2026. **Stato:** candidate pubblicate e collaudo Chromium cumulativo superato; non promosse.
 
 ## Basi
 - Gioco candidato v1.62.87, Atlante candidato v5.50, con 43/43 schede catalogate.
@@ -22,3 +22,9 @@ In entrambi gli HTML aggiornati gli stessi campi di contratto sono corretti sia 
 
 ## Limiti residui
 I nuovi test non equivalgono a una prova di tutte le 20 decisioni con ogni opzione, né certificano ancora salvataggi/reload di ogni stato. Va approfondita in particolare la risoluzione di `campo-abbandonato` con gruppi in transito e lo stato delle spedizioni nei vari momenti del turno. File ufficiali, `MANIFEST.json` e `STATO_PROGETTO.md` immutati. Rollback: candidate v1.62.87/v5.50.
+
+## Collaudo finale effettivamente eseguito
+- GitHub Actions: https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/39435224079
+- Job Chromium `118670370018`: `completed/success`.
+- Log letto: `{"status":"passed","passed":61,"failed":0,"errors":0}`.
+- Le due nuove prove B14B/9D risultano PASS. Il test sociale sostituisce temporaneamente il risolutore con una funzione di conteggio in memoria per verificare dispatch e replay, non simula tutte le conseguenze reali di una scelta.
