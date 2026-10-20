@@ -107,7 +107,9 @@ assert.equal(validatorCore(atlasEditor),validatorCore(gameValidator),"Validatori
 assert.ok(validatorCore(gameValidator).includes("Un evento deve seguire una sola via biologica"),"Vincolo biologico mancante");
 assert.ok(validatorCore(gameValidator).includes("Via di allevamento non compatibile con la specie"),"Vincolo specie mancante");
 const atlasTemplate=fs.readFileSync(path.join(root,"src/atlante/template.html"),"utf8");
-assert.match(atlasTemplate,/<div class="atlas-editor-actions"><button[^>]*id="openCatalog44">Gestisci eventi<\/button><\/div>/,"Unico Gestisci eventi non visibile");
+assert.match(atlasTemplate,/<div class="atlas-editor-actions" role="toolbar" aria-label="Gestisci eventi">/,"Barra Gestisci eventi mancante");
+for(const id of ["catalog44Add","catalog44Import","catalog44Export","catalog44Reset","catalog44NewType"])assert.equal((atlasTemplate.match(new RegExp('id="'+id+'"','g'))||[]).length,1,"Azione principale duplicata: "+id);
+assert.ok(!atlasTemplate.includes('id="openCatalog44">Gestisci eventi</button>'),"Vecchio accesso separato ancora visibile");
 assert.match(atlasTemplate,/<div id="atlasLegacyControls" hidden[^>]*aria-hidden="true">/,"Controlli storici non nascosti");
 assert.equal((atlasTemplate.match(/id="openCatalog44"/g)||[]).length,1,"Doppio accesso al catalogo");
-console.log("PASS un solo Gestisci eventi, validatori catalogo identici");
+console.log("PASS toolbar eventi principale, validatori catalogo identici");
