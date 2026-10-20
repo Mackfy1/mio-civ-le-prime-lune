@@ -33,3 +33,12 @@
 5. Nessun aggiornamento a `MANIFEST.json`, file ufficiali e `STATO_PROGETTO.md`; rollback alla precedente suite di test B14B/7DE e alle candidate v1.62.82/v5.45, se necessario.
 
 **Nota sul rilascio:** questa sessione aggiunge collaudi e documentazione, non una nuova coppia HTML né una promozione ufficiale.
+
+## Addendum — audit statico 43/43 e collaudo 48 PASS
+
+- Matrice dedicata: `Documentazione/Candidati/MATRICE_43_EVENTI_B14B8_2026_10_20.md` (commit `fe80e8f388ba4e695af7ca5d63810d9c32a5b92a`).
+- Confronto sugli HTML Gioco v1.62.83 e Atlante v5.46: **43 ID storici presenti in entrambi i sorgenti**; **17 schede `native-presentation`** per ciascuno dei due cataloghi incorporati, **26 ID** gestiti dal registro/slot senza record autonomo incorporato.
+- Una scheda `native-presentation` NON equivale a un evento meccanicamente configurabile: molti record incorporati sono solo presentazionali. Le proprietà `stockReform`, `protectionReform` e altre vengono validate come **estensioni opzionali** e potrebbero non comparire nei JSON predefiniti: «campo non presente» non significa «funzionalità non supportata».
+- Nuovo test: corrispondenza precisa fra 43 ID dell'inventario, registro `NativeSlotRegistry` e 17 record della baseline nativa, assenza di ID mancanti in gioco o Atlante.
+- **GitHub Actions finale**: https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/39424259172, job `118632678478`, **48 PASS / 0 FAIL / 0 errori**, log verificato, workflow completato con successo.
+- La mappatura funzionale di ogni produttore nativo e un'interfaccia per i 26 ID ancora senza record autonomo rimangono **attività aperte**. In questo addendum sono stati modificati soltanto test e documentazione; nessun HTML candidato o ufficiale è stato aggiornato.
