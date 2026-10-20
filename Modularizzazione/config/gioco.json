@@ -3,12 +3,12 @@
   "name": "gioco",
   "base": {
     "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_101_Sociali_Validatore_Cumulativo_B14B12I_CANDIDATO.html",
-    "git_blob_sha": "92d918a9d4d5c7c9ed591075b19ce665f3c6887e",
-    "bytes": 1566843,
+    "git_blob_sha": "6824feecfda11b02f1b73316a0288d4404915ada",
+    "bytes": 1566827,
     "base_head": "e42762d2ec083baa473e21faef108a7264026021"
   },
   "template": "src/gioco/template.html",
-  "output": "dist/MioCiv_Gioco_Modulare_CANDIDATO.html",
+  "output": "dist/MioCiv_Gioco_Catalogo_Canonico_CANDIDATO.html",
   "sections": [
     {
       "marker": "__MIOCIV_GAME_CSS_1__",
@@ -18,9 +18,14 @@
     },
     {
       "marker": "__MIOCIV_GAME_DATA_1__",
-      "files": [
-        "src/gioco/dati/unifiedCatalogData.json"
-      ]
+      "catalog": {
+        "source": "src/condivisi/catalogo-eventi-canonico.json",
+        "schema": "miociv-unified-events/3.5",
+        "version": "canon-2026-10-20-gioco",
+        "exclude_ids": [
+          "presenza-ormai-familiare"
+        ]
+      }
     },
     {
       "marker": "__MIOCIV_GAME_DATA_2__",

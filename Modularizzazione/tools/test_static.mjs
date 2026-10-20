@@ -6,6 +6,16 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const manifests = ["config/gioco.json", "config/atlante.json"];
+const canonical = JSON.parse(fs.readFileSync(path.join(root,"src/condivisi/catalogo-eventi-canonico.json"),"utf8"));
+const configs = manifests.map(p=>JSON.parse(fs.readFileSync(path.join(root,p),"utf8")));
+const gc = configs[0].sections.find(s=>s.catalog).catalog;
+const ac = configs[1].sections.find(s=>s.catalog).catalog;
+assert.equal(gc.source,ac.source,"Il catalogo deve avere una sola fonte");
+assert.equal(gc.schema,ac.schema,"Gli schemi devono coincidere");
+assert.deepEqual(gc.exclude_ids,["presenza-ormai-familiare"],"Esclusioni gameplay esplicite");
+assert.deepEqual(ac.exclude_ids,[],"Atlante conserva tutti gli eventi");
+assert.equal(canonical.events.length,45,"Inventario canonico atteso");
+assert.equal(new Set(canonical.events.map(e=>e.id)).size,45,"ID canonici unici");
 for (const filename of manifests) {
   const cfg = JSON.parse(fs.readFileSync(path.join(root, filename), "utf8"));
   const file = path.join(root, cfg.output);
@@ -52,3 +62,36 @@ for (const filename of manifests) {
   console.log("PASS " + cfg.name + ": parsing " + code.length +
     " script JS e " + nJson + " JSON; niente JS/CSS esterni; motori attesi presenti");
 }
+
+const socialIds = ["prima-voce","criteri-guide","primo-patto","primo-boccone","memoria-scorte","oltre-visibile","uno-molti","confini","via-forza","peso-scelta","peso-riforma"];
+const socialFields = {
+ "prima-voce":["foundation","nativeStartDay"],
+ "criteri-guide":["foundation"],
+ "primo-patto":["customRules","tutelaPriority","nativeStartDay"],
+ "primo-boccone":["foodChoiceRules","nativeStartDay"],
+ "memoria-scorte":["reserveDays","nativeStartDay"],
+ "oltre-visibile":["nativeStartDay"],
+ "uno-molti":["philosophyPoints","collectiveGuaranteePercent","nativeStartDay"],
+ "confini":["philosophyPoints","nativeStartDay"],
+ "via-forza":["philosophyPoints","nativeStartDay"],
+ "peso-scelta":["traditionWeights"],
+ "peso-riforma":["workReform","rationReform","guaranteeReform","hunterReform","stockReform","protectionReform","nativeStartDay"]
+};
+const atlasEditor = fs.readFileSync(path.join(root,"src/atlante/js/12-validatore-catalogo.js"),"utf8");
+const gameEngine = fs.readFileSync(path.join(root,"src/gioco/js/20-societa.js"),"utf8");
+const gameValidator = fs.readFileSync(path.join(root,"src/gioco/js/25-validatore-catalogo.js"),"utf8");
+for (const id of socialIds) {
+ const entry = canonical.events.find(e=>e.id===id);
+ assert.ok(entry && entry.mode==="native-presentation" && entry.kind==="social","Scheda sociale mancante: "+id);
+ assert.ok(entry.choices.length>=4,"Scelte sociali insufficienti: "+id);
+}
+assert.ok(atlasEditor.includes("event.id==='criteri-guide'") &&
+ atlasEditor.includes("matrixEvent.foundation"),"Criteri delle guide non condividono la fondazione");
+for (const [id, fields] of Object.entries(socialFields)) for (const field of fields) {
+ const belongsToFirstVoice = id==="criteri-guide" && field==="foundation";
+ assert.ok(atlasEditor.includes(field),"Atlante non offre "+id+"."+field);
+ assert.ok(gameValidator.includes(field),"Il Gioco non valida "+id+"."+field);
+ if (!belongsToFirstVoice) assert.ok(gameEngine.includes(field) ||
+  ["foodChoiceRules","reserveDays"].includes(field),"Campo sociale senza possibile lettore runtime: "+id+"."+field);
+}
+console.log("PASS audit statico 11 schede sociali; editor, registry, validatore, reader");
