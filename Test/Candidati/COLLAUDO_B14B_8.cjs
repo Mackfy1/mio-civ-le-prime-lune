@@ -872,7 +872,7 @@ await test('B14B8: salvataggio e riapertura dopo riforma scorte',async()=>{
  const result=await page.evaluate(()=>{
  S=baseState('excel','B14B8-SAVE');S.origin.seen=true;S.social=SocialEngine.normalize(S.social);
  const p=UnifiedCatalog44.default();p.events.find(e=>e.id==='peso-riforma').stockReform={adapt:'stagionale',reform:'libero'};UnifiedCatalog44.install(p);
- S.stockTradition.known=['libero','stagionale'];const r=Object.values(S.regions).find(x=>x.pop>0);r.local??={};r.local.policy='inverno';const t=SocialEngine.traditionCandidates().find(x=>x.kind==='scorte');
+ S.stockTradition.known=['libero','stagionale'];const r=Object.values(S.regions).find(x=>x.pop>0);r.local??={priorities:{},hunt:{},harvest:{},extraction:{},policy:null};r.local.priorities??={};r.local.policy='inverno';const t=SocialEngine.traditionCandidates().find(x=>x.kind==='scorte');
  if(!t)throw Error('Precedente scorte assente');SocialEngine.adoptTradition('adattare',{target:t});save(true);return {region:r.id,policy:r.local.policy,count:S.social.customs.length};
  });
  await page.reload({waitUntil:'load'});await page.waitForSelector('#dayBtn');
