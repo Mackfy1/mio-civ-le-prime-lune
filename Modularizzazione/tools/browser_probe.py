@@ -230,6 +230,33 @@ GAME = r'''
     outcomes[1].after<=outcomes[1].before;
   } finally {PredatorIncidentEngine.random=oldRandom; S=original;}
  });
+
+ check("expedition_five_extra_delay_and_observations", () => {
+  const before=S;
+  const events=["sentiero","acqua","orientamento","fauna","isolamento"];
+  try {
+   const baseline=JSON.parse(JSON.stringify(before));
+   for(const key of events){
+    S=JSON.parse(JSON.stringify(baseline));
+    const card=S.unifiedCatalog.events.find(x=>x.id==="sped-"+key);
+    if(!card||card.kind!=="expedition")return false;
+    card.expeditionExtraDelay=4;
+    if(!UnifiedCatalog44.clean(S.unifiedCatalog).events.some(x=>x.id===card.id&&x.expeditionExtraDelay===4))return false;
+    const region="r1",crew=4;
+    const exp={region,from:region,phase:"travel",delay:0,survivors:crew,crew,injured:0,
+      carriedEquipment:2,started:S.day,triggered:[],eventObservations:[],
+      food:50,departureSkill:50,departureEquipment:1,riskLastIndex:20,foragingDays:0};
+    const p={eventId:key,context:{region,species:"Lupo",phase:"travel"}};
+    applyExpeditionEventChoice(exp,p,0);
+    if(exp.delay<4||!exp.triggered.includes(key)||exp.survivors!==crew)return false;
+    if(["sentiero","acqua","orientamento"].includes(key)&&exp.eventObservations.length!==1)return false;
+    if(key==="isolamento"&&(!exp.foragingSession||exp.foragingDays!==2))return false;
+    card.expeditionExtraDelay=6;
+    try{UnifiedCatalog44.clean(S.unifiedCatalog);return false;}catch(_){}
+   }
+   return true;
+  } finally {S=before;}
+ });
  check("game_save_json", () => {
   const ok = save(true);
   const raw = localStorage.getItem("miociv-v162-unified-pilot-local");
@@ -331,6 +358,24 @@ ATLAS = r'''
    }
    return true;
   } finally {if(old===null)localStorage.removeItem(storage);else localStorage.setItem(storage,old);}
+ });
+
+ check("atlas_five_expedition_editors", () => {
+  const bridge=window.AtlasBridge519,key="miociv-atlante-catalogo-v529";
+  const prior=localStorage.getItem(key);
+  try {
+   for(const [id,delay] of [["sped-sentiero",1],["sped-acqua",2],["sped-orientamento",3],["sped-fauna",4],["sped-isolamento",5]]){
+    if(bridge.openNative(id)!==true)return false;
+    const label=[...document.querySelectorAll("#catalog44Editor label")]
+      .find(el=>el.textContent.includes("Spedizione · albe aggiuntive"));
+    const input=label?.querySelector("input");
+    if(!input)return false;
+    input.value=String(delay);input.dispatchEvent(new Event("change",{bubbles:true}));
+    const saved=JSON.parse(localStorage.getItem(key)||"null");
+    if(saved?.events?.find(e=>e.id===id)?.expeditionExtraDelay!==delay)return false;
+   }
+   return true;
+  } finally {if(prior===null)localStorage.removeItem(key);else localStorage.setItem(key,prior);}
  });
  check("atlas_export_project", () => {
   const click = HTMLAnchorElement.prototype.click;
