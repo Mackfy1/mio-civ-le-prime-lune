@@ -180,6 +180,34 @@ GAME = r'''
    if(old===null)localStorage.removeItem(key);else localStorage.setItem(key,old);
   }
  });
+
+ check("predator_3_cards_effects_save_and_validation", () => {
+  const original=S, oldRandom=PredatorIncidentEngine.random;
+  const kinds=[["campo","uscite"],["caccia","ritirata"],["raccolta","prudenza"]];
+  try {
+   const baseline=JSON.parse(JSON.stringify(original));
+   for(const [location,choiceId] of kinds){
+    S=JSON.parse(JSON.stringify(baseline));S.pending=null;
+    const id="predatore-"+location, card=S.unifiedCatalog.events.find(e=>e.id===id);
+    if(!card||card.kind!=="predator")return false;
+    card.predatorRiskPercent=0;
+    if(!UnifiedCatalog44.clean(S.unifiedCatalog).events.find(e=>e.id===id))return false;
+    const event=PredatorIncidentEngine.event({regionId:"r1",species:"Lupo",location});
+    const index=event.choices.findIndex(ch=>ch[2]===choiceId);
+    if(index<0)return false;
+    const before=S.regions.r1.pop;
+    PredatorIncidentEngine.random=()=>0;
+    const result=PredatorIncidentEngine.resolve({regionId:"r1",species:"Lupo",aggression:100,location},index,event.choices[index]);
+    if(!result||result.injured!==0||result.dead!==0||S.regions.r1.pop!==before)return false;
+    const interruptions=S.regions.r1.civ?.predatorInterruptions||[];
+    if(!interruptions.some(e=>e.activity===(choiceId==="uscite"?"esterno":location)))return false;
+    if(!JSON.parse(JSON.stringify(S)).unifiedCatalog.events.some(e=>e.id===id&&e.predatorRiskPercent===0))return false;
+    card.predatorRiskPercent=201;
+    try {UnifiedCatalog44.clean(S.unifiedCatalog);return false;}catch(_){}
+   }
+   return true;
+  } finally {PredatorIncidentEngine.random=oldRandom; S=original;}
+ });
  check("game_save_json", () => {
   const ok = save(true);
   const raw = localStorage.getItem("miociv-v162-unified-pilot-local");
