@@ -2,7 +2,7 @@
 const fs=require('fs'),path=require('path'),http=require('http'),assert=require('assert/strict');
 const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'../..'),html=path.join(root,'Gioco/Candidati/MioCiv_LePrimeLune_v1_62_67_Ordine_Eventi_B13_CANDIDATO.html');
-const atlasHtml=path.join(root,'Atlante/Candidati/MioCiv_Atlante_v5_32_Foraggio_B13B_CANDIDATO.html');
+const atlasHtml=path.join(root,'Atlante/Candidati/MioCiv_Atlante_v5_33_Etichette_Catalogo_B14A_CANDIDATO.html');
 const out=path.join(root,'Test/Risultati/B13A_B13B');fs.mkdirSync(out,{recursive:true});
 let server,browser,page;const report={tests:[],errors:[],date:new Date().toISOString()};
 const test=async(name,fn)=>{try{let result=await fn();report.tests.push({name,ok:true,result});console.log('PASS',name)}catch(e){report.tests.push({name,ok:false,error:String(e)});report.errors.push(name+': '+String(e));console.error('FAIL',name,String(e))}};
