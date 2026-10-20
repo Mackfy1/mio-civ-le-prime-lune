@@ -322,6 +322,42 @@ GAME = r'''
   }
   return true;
  });
+
+ check("return_survival_real_migration", () => {
+  const original=S, oldRoute=moveRoute;
+  try {
+   const outcomes=[];
+   for(const percentage of [0,70]){
+    S=JSON.parse(JSON.stringify(original));
+    S.unifiedCatalog.events.find(e=>e.id==="campo-abbandonato").returnSurvival={minimumPercent:percentage};
+    S.migrations=[];
+    const src=S.regions.r1;src.food=0;
+    const destination=Object.keys(S.regions).find(id=>id!=="r1");
+    if(!destination)return false;
+    moveRoute=()=>({days:4,path:["r1",destination]});
+    const group={from:"r1",target:destination,people:10,started:S.day,ageManifest:null,tools:{}};
+    const pending={kind:"abandoned-return",group};
+    const presentation=abandonedReturnEvent(pending);
+    if(!presentation?.choices?.[1])return false;
+    resolveAbandonedReturn(1,pending);
+    const arrival=S.migrations.at(-1);
+    outcomes.push({survivors:arrival?.survivors,hungerLoss:arrival?.hungerLoss,days:arrival?.travelDays});
+   }
+   return outcomes[0].survivors===0&&outcomes[1].survivors===7&&
+    outcomes[1].hungerLoss===3&&outcomes[0].days===4;
+  }finally{moveRoute=oldRoute;S=original;}
+ });
+ check("dynamic_hunting_warning_threshold", () => {
+  const original=S;
+  try {
+   S=JSON.parse(JSON.stringify(original));
+   const card=S.unifiedCatalog.events.find(e=>e.id==="prede-non-trovate");
+   card.nativeThreshold=7;
+   if(HuntingWatch.threshold!==7)return false;
+   card.nativeThreshold=2;
+   return HuntingWatch.threshold===2;
+  }finally{S=original;}
+ });
  check("game_save_json", () => {
   const ok = save(true);
   const raw = localStorage.getItem("miociv-v162-unified-pilot-local");
