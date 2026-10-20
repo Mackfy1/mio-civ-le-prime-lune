@@ -6,6 +6,8 @@ on:
       - '.github/workflows/collaudo-b13a-b13b.yml'
       - 'Gioco/Candidati/MioCiv_LePrimeLune_v1_62_68_Istituzioni_B14B_CANDIDATO.html'
       - 'Atlante/Candidati/MioCiv_Atlante_v5_34_Istituzioni_B14B_CANDIDATO.html'
+      - 'Gioco/Candidati/MioCiv_LePrimeLune_v1_62_69_Criteri_Guide_B14B_CANDIDATO.html'
+      - 'Atlante/Candidati/MioCiv_Atlante_v5_35_Criteri_Guide_B14B_CANDIDATO.html'
       - 'Test/Candidati/COLLAUDO_B13A_B13B.cjs'
       - 'Gioco/Candidati/MioCiv_LePrimeLune_v1_62_66_Foraggio_B13B_CANDIDATO.html'
       - 'Gioco/Candidati/MioCiv_LePrimeLune_v1_62_67_Ordine_Eventi_B13_CANDIDATO.html'
