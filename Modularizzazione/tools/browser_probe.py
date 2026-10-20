@@ -208,6 +208,28 @@ GAME = r'''
    return true;
   } finally {PredatorIncidentEngine.random=oldRandom; S=original;}
  });
+
+ check("predator_risk_nondefault_changes_native_outcome", () => {
+  const original=S, oldRandom=PredatorIncidentEngine.random;
+  try {
+   const state=JSON.parse(JSON.stringify(original));
+   const outcomes=[];
+   for(const percent of [0,200]){
+    S=JSON.parse(JSON.stringify(state));S.pending=null;
+    S.unifiedCatalog.events.find(e=>e.id==="predatore-campo").predatorRiskPercent=percent;
+    const p={regionId:"r1",species:"Lupo",aggression:100,location:"campo"};
+    const event=PredatorIncidentEngine.event(p);
+    const decision=event.choices[0];
+    PredatorIncidentEngine.random=()=>0.05;
+    const before=S.regions.r1.pop;
+    const result=PredatorIncidentEngine.resolve(p,0,decision);
+    outcomes.push({percent,injured:result?.injured,dead:result?.dead,before,after:S.regions.r1.pop});
+   }
+   return outcomes[0].injured===0&&outcomes[0].dead===0 &&
+    (outcomes[1].injured>0||outcomes[1].dead>0) &&
+    outcomes[1].after<=outcomes[1].before;
+  } finally {PredatorIncidentEngine.random=oldRandom; S=original;}
+ });
  check("game_save_json", () => {
   const ok = save(true);
   const raw = localStorage.getItem("miociv-v162-unified-pilot-local");
