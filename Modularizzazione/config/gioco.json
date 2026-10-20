@@ -1,0 +1,83 @@
+{
+  "schema": "miociv-modular-sources/1.0",
+  "name": "gioco",
+  "base": {
+    "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_101_Sociali_Validatore_Cumulativo_B14B12I_CANDIDATO.html",
+    "git_blob_sha": "92d918a9d4d5c7c9ed591075b19ce665f3c6887e",
+    "bytes": 1566843,
+    "base_head": "e42762d2ec083baa473e21faef108a7264026021"
+  },
+  "template": "src/gioco/template.html",
+  "output": "dist/MioCiv_Gioco_Modulare_CANDIDATO.html",
+  "sections": [
+    {
+      "marker": "__MIOCIV_GAME_CSS_1__",
+      "files": [
+        "src/gioco/css/interfaccia.css"
+      ]
+    },
+    {
+      "marker": "__MIOCIV_GAME_DATA_1__",
+      "files": [
+        "src/gioco/dati/unifiedCatalogData.json"
+      ]
+    },
+    {
+      "marker": "__MIOCIV_GAME_DATA_2__",
+      "files": [
+        "src/gioco/dati/eventLabData.json"
+      ]
+    },
+    {
+      "marker": "__MIOCIV_GAME_DATA_3__",
+      "files": [
+        "src/gioco/dati/unifiedEventsData.json"
+      ]
+    },
+    {
+      "marker": "__MIOCIV_GAME_JS_1__",
+      "files": [
+        "src/gioco/js/00-bootstrap.js",
+        "src/gioco/js/01-regioni-modello.js",
+        "src/gioco/js/02-fauna-ecosistema.js",
+        "src/gioco/js/03-economia-modello.js",
+        "src/gioco/js/04-allevamento.js",
+        "src/gioco/js/05-agricoltura.js",
+        "src/gioco/js/06-lavoro-consuetudini.js",
+        "src/gioco/js/07-lavoro-produzione.js",
+        "src/gioco/js/08-pesca-cattura.js",
+        "src/gioco/js/09-demografia-coorti.js",
+        "src/gioco/js/10-fame.js",
+        "src/gioco/js/11-nutrizione-coorti.js",
+        "src/gioco/js/12-distribuzione-alimentare.js",
+        "src/gioco/js/13-civilta.js",
+        "src/gioco/js/14-razioni-scorte.js",
+        "src/gioco/js/15-origini.js",
+        "src/gioco/js/16-conoscenza-esplorazione.js",
+        "src/gioco/js/17-rischi-spedizioni.js",
+        "src/gioco/js/18-incidenti-predatori.js",
+        "src/gioco/js/19-esperienza.js",
+        "src/gioco/js/20-societa.js",
+        "src/gioco/js/21-eventi-adattatore.js",
+        "src/gioco/js/22-narrative-native.js",
+        "src/gioco/js/23-registro-slot-nativi.js",
+        "src/gioco/js/24-contratti-nativi.js",
+        "src/gioco/js/25-validatore-catalogo.js",
+        "src/gioco/js/26-eventi-unificati.js",
+        "src/gioco/js/27-laboratorio-eventi.js",
+        "src/gioco/js/28-stato-salvataggi.js",
+        "src/gioco/js/29-politiche-interfaccia.js",
+        "src/gioco/js/30-mappa-risorse-visive.js",
+        "src/gioco/js/31-metriche-risorse.js",
+        "src/gioco/js/32-interfaccia-regione.js",
+        "src/gioco/js/33-decisioni-eventi.js",
+        "src/gioco/js/34-spedizioni-percorsi.js",
+        "src/gioco/js/35-trasporti-migrazioni.js",
+        "src/gioco/js/36-metriche-lavoro.js",
+        "src/gioco/js/37-impostazioni-interfaccia.js",
+        "src/gioco/js/38-import-export-bootstrap.js",
+        "src/gioco/js/39-laboratorio-regioni.js"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "schema": "miociv-modular-sources/1.0",
+  "name": "atlante",
+  "base": {
+    "path": "Atlante/Candidati/MioCiv_Atlante_v5_64_Sociali_Validatore_Cumulativo_B14B12I_CANDIDATO.html",
+    "git_blob_sha": "031a1ad1d06ae0f18b9c30a061380a831847acdf",
+    "bytes": 1151621,
+    "base_head": "e42762d2ec083baa473e21faef108a7264026021"
+  },
+  "template": "src/atlante/template.html",
+  "output": "dist/MioCiv_Atlante_Modulare_CANDIDATO.html",
+  "sections": [
+    {
+      "marker": "__MIOCIV_ATLAS_CSS_1__",
+      "files": [
+        "src/atlante/css/stile-01.css"
+      ]
+    },
+    {
+      "marker": "__MIOCIV_ATLAS_CSS_2__",
+      "files": [
+        "src/atlante/css/stile-02.css"
+      ]
+    },
+    {
+      "marker": "__MIOCIV_ATLAS_CSS_3__",
+      "files": [
+        "src/atlante/css/stile-03.css"
+      ]
+    },
+    {
+      "marker": "__MIOCIV_ATLAS_CSS_4__",
+      "files": [
+        "src/atlante/css/stile-04.css"
+      ]
+    },
+    {
+      "marker": "__MIOCIV_ATLAS_CSS_5__",
+      "files": [
+        "src/atlante/css/stile-05.css"
+      ]
+    },
+    {
+      "marker": "__MIOCIV_ATLAS_DATA_1__",
+      "files": [
+        "src/atlante/dati/atlasData.json"
+      ]
+    },
+    {
+      "marker": "__MIOCIV_ATLAS_JS_1__",
+      "files": [
+        "src/atlante/js/00-atlante-navigazione.js"
+      ]
+    },
+    {
+      "marker": "__MIOCIV_ATLAS_JS_2__",
+      "files": [
+        "src/atlante/js/01-atlante-editor.js"
+      ]
+    },
+    {
+      "marker": "__MIOCIV_ATLAS_DATA_2__",
+      "files": [
+        "src/atlante/dati/unifiedCatalogData.json"
+      ]
+    },
+    {
+      "marker": "__MIOCIV_ATLAS_DATA_3__",
+      "files": [
+        "src/atlante/dati/eventLabData.json"
+      ]
+    },
+    {
+      "marker": "__MIOCIV_ATLAS_DATA_4__",
+      "files": [
+        "src/atlante/dati/unifiedV4Data.json"
+      ]
+    },
+    {
+      "marker": "__MIOCIV_ATLAS_JS_3__",
+      "files": [
+        "src/atlante/js/02-eventi-unificati-editor.js"
+      ]
+    },
+    {
+      "marker": "__MIOCIV_ATLAS_JS_4__",
+      "files": [
+        "src/atlante/js/03-laboratorio-eventi.js"
+      ]
+    },
+    {
+      "marker": "__MIOCIV_ATLAS_JS_5__",
+      "files": [
+        "src/atlante/js/04-contratti-nativi.js",
+        "src/atlante/js/05-effetti-risorse.js",
+        "src/atlante/js/06-effetti-demografia.js",
+        "src/atlante/js/07-condizioni-eventi.js",
+        "src/atlante/js/08-contratti-sociali.js",
+        "src/atlante/js/09-contratti-fauna.js",
+        "src/atlante/js/10-contratti-spedizioni.js",
+        "src/atlante/js/11-insediamenti.js",
+        "src/atlante/js/12-validatore-catalogo.js"
+      ]
+    }
+  ]
+}

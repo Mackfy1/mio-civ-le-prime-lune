@@ -1,0 +1,20 @@
+
+#unifiedV4Dialog{width:min(950px,95vw);height:min(90vh,850px);max-height:90vh;overflow:auto;border:1px solid #77917e;border-radius:14px;background:#192b26;color:#efe6d4;padding:22px;box-shadow:0 12px 70px #000a}
+#unifiedV4Dialog::backdrop{background:#000b}
+#unifiedV4Dialog h2{margin:0 0 8px;color:#efd5a3;font-size:22px}
+#unifiedV4Dialog .uv4-intro{font-size:13px;color:#b8c9bc;max-width:70ch}
+#unifiedV4Dialog .uv4-layout{display:grid;grid-template-columns:minmax(190px,230px) minmax(0,1fr);gap:18px;margin:16px 0}
+#unifiedV4Dialog .uv4-choices{display:grid;gap:8px;align-content:start}
+#unifiedV4Dialog .uv4-choices button{background:#233f35;color:#e9e4d5;border:1px solid #516e5d;border-radius:8px;padding:10px;text-align:left;font:inherit}
+#unifiedV4Dialog .uv4-choices button[aria-selected=true]{border-color:#e4bb81;background:#3c4d38;color:#fff5d8}
+#unifiedV4Dialog .uv4-edit{display:grid;gap:10px}
+#unifiedV4Dialog label{display:grid;gap:5px;font-size:13px;color:#cfddc9}
+#unifiedV4Dialog textarea,#unifiedV4Dialog input,#unifiedV4Dialog select{width:100%;border:1px solid #69816e;border-radius:7px;background:#0d1e1a;color:#faf3e4;padding:8px;font:inherit}
+#unifiedV4Dialog textarea{min-height:76px;resize:vertical}
+#unifiedV4Dialog button{cursor:pointer}
+#unifiedV4Dialog .uv4-actions{display:flex;gap:10px;flex-wrap:wrap}
+#unifiedV4Dialog .uv4-actions button{border:1px solid #77917e;border-radius:7px;background:#304b39;color:#fff;padding:9px 12px}
+#unifiedV4Dialog .uv4-status{font-size:12px;color:#a4cfad}
+#unifiedV4Dialog .uv4-hint{font-size:12px;color:#e8c89a}
+#unifiedV4Dialog .uv4-subtitle{margin:4px 0;color:#e2c28f;font-size:15px}
+@media(max-width:640px){#unifiedV4Dialog .uv4-layout{grid-template-columns:1fr}}

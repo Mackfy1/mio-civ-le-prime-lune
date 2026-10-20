@@ -1,0 +1,40 @@
+
+/* La mappa originale è il layout iniziale. L'editor affiancato non la sostituisce. */
+body:not(.atlas-editor-open)>.shell{display:grid!important}
+body:not(.atlas-editor-open) #catalog44Dialog.atlas-primary{display:none!important}
+body.atlas-editor-open #catalog44Dialog.atlas-primary{
+display:block!important;position:fixed!important;top:76px;right:0;bottom:0;left:auto;
+width:50vw;height:calc(100dvh - 76px);max-height:none;max-width:none;overflow-y:auto;
+margin:0;padding:13px;border:0;border-left:2px solid #dfc28e;border-radius:0;z-index:95;background:#10251c;box-shadow:-15px 0 36px #0009}
+body.atlas-editor-open:not(.atlas-editor-max)>.shell{display:grid!important;width:50vw!important;margin-right:50vw;min-width:0;grid-template-columns:160px minmax(0,1fr)!important}
+body.atlas-editor-open:not(.atlas-editor-max)>.shell>.inspector{display:none!important}
+body.atlas-editor-open #catalog44Dialog .atlas-518-hero{display:none}
+body.atlas-editor-open #catalog44Dialog .atlas-518-grid{grid-template-columns:minmax(125px,155px) minmax(0,1fr)!important;gap:9px}
+body.atlas-editor-open #catalog44Dialog .atlas-518-side,body.atlas-editor-open #catalog44Dialog .atlas-518-work{padding:10px}
+body.atlas-editor-open #catalog44Dialog .cat44-list{max-height:300px}
+body.atlas-editor-open #catalog44Dialog .atlas-518-work{min-height:390px}
+body.atlas-editor-open #catalog44Dialog .atlas-518-selected strong{font-size:18px}
+body.atlas-editor-open #catalog44Dialog .atlas-518-toolbar{padding:9px;gap:6px}
+body.atlas-editor-open #catalog44Dialog .atlas-518-toolbar button{font-size:12px}
+body.atlas-editor-open #catalog44Dialog .atlas-518-toolbar label{font-size:11px}
+body.atlas-editor-max>.shell{display:none!important}
+body.atlas-editor-max #catalog44Dialog.atlas-primary{width:100vw;left:0;right:0;border-left:0;padding:18px max(12px,calc((100vw - 1300px)/2))}
+body.atlas-editor-max #catalog44Dialog .atlas-518-hero{display:flex}
+body.atlas-editor-max #catalog44Dialog .atlas-518-grid{grid-template-columns:minmax(235px,285px) minmax(0,1fr)!important}
+#catalog44Dialog #atlasEditorMax519{margin-left:auto}
+#openCatalog44{background:#e1c48d!important;color:#203428!important;border:2px solid #e1c48d!important;font-weight:750!important}
+.atlas-editor-actions>:not(#openCatalog44){display:none!important}
+.graphnode.atlas519-native .node-rect{stroke:#abd9a8;stroke-width:2.3}
+.graphnode.atlas519-authorized .node-rect{stroke:#eac585;stroke-width:2;stroke-dasharray:7 4}
+.graphnode.atlas519-document .node-rect{stroke:#597060;stroke-width:1.2}
+.graphnode.atlas519-registry .node-rect{fill:#354b36;stroke:#d6d49b;stroke-width:2.1}
+.graphnode.atlas519-registry{cursor:pointer}
+.atlas519-legend{font-size:10px;color:#d0d6b5}
+/* v5.20: unico editor abilitato, grafo sempre consultabile. */
+#fsEdit{display:none!important}
+#inspectorContent .atlas519-entry{padding:12px;border:1px solid #bda173;border-radius:8px;background:#284236;margin:10px 0}
+#inspectorContent .atlas519-entry strong{color:#efd8aa;display:block}
+#inspectorContent .atlas519-entry p{font-size:12px}
+#inspectorContent .atlas519-entry button{background:#e0c089;color:#203226;border:0;border-radius:5px;padding:9px;font-weight:750}
+@media(max-width:950px){body.atlas-editor-open:not(.atlas-editor-max)>.shell{grid-template-columns:110px minmax(0,1fr)!important}body.atlas-editor-open #catalog44Dialog .atlas-518-grid{grid-template-columns:1fr!important}body.atlas-editor-open #catalog44Dialog .cat44-list{max-height:170px}}
+@media(max-width:760px){body.atlas-editor-open>.shell{display:none!important}body.atlas-editor-open #catalog44Dialog.atlas-primary{top:63px;width:100vw;height:calc(100dvh - 63px);padding:9px;z-index:150}body.atlas-editor-open #catalog44Dialog .atlas-518-grid{grid-template-columns:1fr!important}}
