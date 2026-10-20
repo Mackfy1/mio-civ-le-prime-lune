@@ -184,6 +184,58 @@ await test('B13E: Atlante configura le due operazioni, esporta e Gioco risolve',
   return result;
  }finally{await atlas.close()}
 });
+
+await test('B13F: attivazione autonoma evento esportato senza pending artificiale',async()=>evalGame(()=>{
+ S.pending=null;S.eventLab.enabled=true;S.eventLab.lastActivationDay=null;
+ const ev=EventLab.current().drafts.find(e=>e.id==='evento-atlante-1');
+ if(!ev)throw Error('Evento Atlante mancante');
+ const c=ev.conditions.find(x=>x.op==='species.match'),name=c.species;
+ if(!name||name==='any')throw Error('Specie non concreta');
+ const r=S.regions.r1;r.known=2;r.pop=Math.max(1,r.pop);r.faunaKnowledge[name]='studiata';
+ r.faunaState.populations[name]??={value:5};r.faunaState.populations[name].value=5;
+ S.speciesExperience.knowledge[name]=40;S.speciesCoexistDays??={};S.speciesCoexistDays.r1??={};S.speciesCoexistDays.r1[name]=Math.max(50,c.minCoexistDays);
+ S.day=Math.max(S.day,10);S.eventLab.ledger={};r.forage=10;
+ const matches=EventSpeciesContract529.matchAll(S,c);
+ if(!matches.includes(name))throw Error('Specie non ammissibile: '+JSON.stringify({condition:c,matches}));
+ const started=EventLab.evaluateNow(),p=S.pending;
+ if(!started||p?.eventId!=='evento-atlante-1')throw Error('Evento esportato non attivato: '+JSON.stringify({started,p}));
+ const before=S.speciesExperience.knowledge[name],food=r.forage;
+ const outcome=EventLab.commit(p,0,EventLab.event(p).choices[0]);
+ if(!outcome.ok||S.speciesExperience.knowledge[name]<=before||S.regions.r1.forage<=food)throw Error('Risoluzione errata '+JSON.stringify(outcome));
+ return {species:name,before,after:S.speciesExperience.knowledge[name],forage:S.regions.r1.forage};
+}));
+await test('B13F: conoscenza quasi massima e compatibilita cataloghi storici',async()=>evalGame(()=>{
+ const n=Object.keys(S.speciesExperience.knowledge).find(x=>S.regions.r1.faunaKnowledge[x]==='studiata');
+ if(!n)throw Error('Nessuna specie');
+ const original=S.speciesExperience.knowledge[n];S.speciesExperience.knowledge[n]=99;
+ const before=JSON.stringify(S),next=JSON.parse(before),live=S;
+ try{S=next;SpeciesExperience.raise(n,'knowledge',5)}finally{S=live;}
+ const value=next.speciesExperience.knowledge[n];
+ S.speciesExperience.knowledge[n]=original;
+ if(value<99||value>100||JSON.stringify(S)!==before.replace('"'+n+'":99','"'+n+'":'+original)) {
+  if(value<99||value>100)throw Error('Limite conoscenza non rispettato: '+value);
+ }
+ const base=UnifiedCatalog44.default(),legacy={...base,schema:'miociv-unified-events/3.4'};
+ const imported=UnifiedCatalog44.importable(legacy);
+ if(!imported.checked||imported.checked.schema!=='miociv-unified-events/3.5'||!imported.legacy)throw Error('Catalogo 3.4 non migrato');
+ return {nearMax:value,legacySchema:imported.checked.schema};
+}));
+await test('B13F: rifiuto azioni fuori contratto',async()=>evalGame(()=>{
+ const base=UnifiedCatalog44.default(),e=base.events.find(x=>x.mode==='registry'&&x.choices?.length);
+ if(!e)throw Error('Evento editabile mancante');
+ const bad=[
+ {op:'species.knowledge.gain',value:6},
+ {op:'stock.forage.delta',value:-2,target:'global'},
+ {op:'stock.forage.delta',value:0,target:'main'}
+ ];
+ for(const a of bad){
+  const copy=JSON.parse(JSON.stringify(base)),target=copy.events.find(x=>x.id===e.id);
+  target.choices[0].actions=[a];
+  let rejected=false;try{UnifiedCatalog44.clean(copy)}catch(_){rejected=true}
+  if(!rejected)throw Error('Azione illegale accettata: '+JSON.stringify(a));
+ }
+ return {rejected:bad.length};
+}));
 }catch(e){report.errors.push('Fatal '+(e.stack||e));console.error(e)}finally{
  report.status=report.errors.length||report.tests.some(t=>!t.ok)?'failed':'passed';
  fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({status:report.status,passed:report.tests.filter(t=>t.ok).length,failed:report.tests.filter(t=>!t.ok).length,errors:report.errors.length}));
