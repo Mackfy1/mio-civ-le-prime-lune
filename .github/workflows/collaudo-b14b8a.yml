@@ -3,9 +3,9 @@ on:
   push:
     branches: [main]
     paths:
-      - 'Test/Candidati/COLLAUDO_B14B_8AA.cjs'
-      - 'Gioco/Candidati/MioCiv_LePrimeLune_v1_62_83_Riforme_Scorte_Tutela_B14B8A_CANDIDATO.html'
-      - 'Atlante/Candidati/MioCiv_Atlante_v5_46_Riforme_Scorte_Tutela_B14B8A_CANDIDATO.html'
+      - 'Test/Candidati/COLLAUDO_B14B_8A.cjs'
+      - 'Gioco/Candidati/MioCiv_LePrimeLune_v1_62_84_Tre_Eventi_Decisionali_B14B8A_CANDIDATO.html'
+      - 'Atlante/Candidati/MioCiv_Atlante_v5_47_Tre_Eventi_Decisionali_B14B8A_CANDIDATO.html'
       - '.github/workflows/collaudo-b14b8a.yml'
   workflow_dispatch:
 permissions:
@@ -22,8 +22,8 @@ jobs:
       - run: |
           npm install --prefix Test/Candidati --no-save --no-audit --no-fund playwright@1.58.2
           ./Test/Candidati/node_modules/.bin/playwright install --with-deps chromium
-      - run: node --check Test/Candidati/COLLAUDO_B14B_8AA.cjs
-      - run: node Test/Candidati/COLLAUDO_B14B_8AA.cjs
+      - run: node --check Test/Candidati/COLLAUDO_B14B_8A.cjs
+      - run: node Test/Candidati/COLLAUDO_B14B_8A.cjs
       - if: always()
         uses: actions/upload-artifact@v4
         with:
