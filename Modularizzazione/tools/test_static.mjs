@@ -95,3 +95,8 @@ for (const [id, fields] of Object.entries(socialFields)) for (const field of fie
   ["foodChoiceRules","reserveDays"].includes(field),"Campo sociale senza possibile lettore runtime: "+id+"."+field);
 }
 console.log("PASS audit statico 11 schede sociali; editor, registry, validatore, reader");
+
+const settingsSource=fs.readFileSync(path.join(root,"src/gioco/js/37-impostazioni-interfaccia.js"),"utf8");
+const settingsView=settingsSource.split("function showSettings()")[1]?.split("function animateAuto()")[0]||"";
+assert.ok(settingsView.includes("manageUnifiedCatalog44")&&settingsView.includes("Gestisci eventi"),"Pulsante catalogo unico non disponibile");
+for(const legacyId of ["manageEventPacks","manageStableTexts","manageNativeTexts"])assert.ok(!settingsView.includes(legacyId),"Pulsante legacy visibile: "+legacyId);
