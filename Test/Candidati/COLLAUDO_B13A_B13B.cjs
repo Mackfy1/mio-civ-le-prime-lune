@@ -119,6 +119,26 @@ await test('B13C: Atlante v5.32 apre e conserva anteprima dichiarativa',async()=
   return snapshot;
  }finally{await atlas.close()}
 });
+
+await test('B13D: esportazione Atlante e installazione nel Gioco',async()=>{
+ const atlas=await browser.newPage({acceptDownloads:true});
+ try{
+  await atlas.goto('http://127.0.0.1:'+server.address().port+'/atlante',{waitUntil:'load'});
+  await atlas.locator('#catalog44Add').click();
+  const status=await atlas.locator('#catalog44Message').innerText();
+  if(!status.includes('validata'))throw Error('Creazione non validata: '+status);
+  const [download]=await Promise.all([atlas.waitForEvent('download'),atlas.locator('#catalog44Export').click()]);
+  const filePath=await download.path();
+  const pack=JSON.parse(fs.readFileSync(filePath,'utf8'));
+  if(pack.schema!=='miociv-unified-events/3.5'||!pack.events.some(e=>e.id==='evento-atlante-1'))throw Error('Catalogo esportato non valido');
+  const result=await page.evaluate(pack=>{
+    UnifiedCatalog44.install(pack);
+    return {schema:S.unifiedCatalog.schema,found:EventLab.current().drafts.some(e=>e.id==='evento-atlante-1')};
+  },pack);
+  if(!result.found)throw Error('Evento non importato');
+  return {filename:download.suggestedFilename(),result};
+ }finally{await atlas.close()}
+});
 }catch(e){report.errors.push('Fatal '+(e.stack||e));console.error(e)}finally{
  report.status=report.errors.length||report.tests.some(t=>!t.ok)?'failed':'passed';
  fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({status:report.status,passed:report.tests.filter(t=>t.ok).length,failed:report.tests.filter(t=>!t.ok).length,errors:report.errors.length}));
