@@ -1,8 +1,8 @@
 'use strict';
 const fs=require('fs'),path=require('path'),http=require('http'),assert=require('assert/strict');
 const {chromium}=require('playwright');
-const root=path.resolve(__dirname,'../..'),html=path.join(root,'Gioco/Candidati/MioCiv_LePrimeLune_v1_62_67_Ordine_Eventi_B13_CANDIDATO.html');
-const atlasHtml=path.join(root,'Atlante/Candidati/MioCiv_Atlante_v5_33_Etichette_Catalogo_B14A_CANDIDATO.html');
+const root=path.resolve(__dirname,'../..'),html=path.join(root,'Gioco/Candidati/MioCiv_LePrimeLune_v1_62_68_Istituzioni_B14B_CANDIDATO.html');
+const atlasHtml=path.join(root,'Atlante/Candidati/MioCiv_Atlante_v5_34_Istituzioni_B14B_CANDIDATO.html');
 const out=path.join(root,'Test/Risultati/B13A_B13B');fs.mkdirSync(out,{recursive:true});
 let server,browser,page;const report={tests:[],errors:[],date:new Date().toISOString()};
 const test=async(name,fn)=>{try{let result=await fn();report.tests.push({name,ok:true,result});console.log('PASS',name)}catch(e){report.tests.push({name,ok:false,error:String(e)});report.errors.push(name+': '+String(e));console.error('FAIL',name,String(e))}};
@@ -336,6 +336,28 @@ await test('B13H: avanzamento reale di 30 albe con pulsante e persistenza',async
  const after=await page.evaluate(()=>({day:S.day,pop:populations(),food:S.regions.r1.food,forage:S.regions.r1.forage}));
  assert.deepEqual(after,final);
  return {days:30,interruptions,final};
+});
+
+await test('B14B: parametri fondativi La Prima Voce da editor a SocialEngine',async()=>{
+ const atlas=await browser.newPage({acceptDownloads:true});
+ try{
+  await atlas.goto('http://127.0.0.1:'+server.address().port+'/atlante',{waitUntil:'load'});
+  await atlas.evaluate(()=>AtlasBridge519.openNative('prima-voce'));
+  const ed=atlas.locator('#catalog44Editor');
+  const input=ed.locator('label').filter({hasText:'Autorità · Capo'}).locator('input');
+  await input.fill('-5');await input.press('Tab');
+  const [download]=await Promise.all([atlas.waitForEvent('download'),atlas.locator('#catalog44Export').click()]);
+  const pack=JSON.parse(fs.readFileSync(await download.path(),'utf8'));
+  const first=pack.events.find(x=>x.id==='prima-voce');
+  if(first?.foundation?.authorityPoints?.chief!==-5)throw Error('Valore fondativo non esportato');
+  const outcome=await page.evaluate(pack=>{
+   S.pending=null;UnifiedCatalog44.install(pack);S.social=SocialEngine.initial();
+   SocialEngine.adoptInstitution('chief');
+   return {institution:S.social.institution?.id,authority:S.social.philosophyScores.authority,founding:S.social.formative.institution};
+  },pack);
+  if(outcome.institution!=='chief'||outcome.authority!==-5||!outcome.founding)throw Error('Fondazione non configurata '+JSON.stringify(outcome));
+  return outcome;
+ }finally{await atlas.close()}
 });
 }catch(e){report.errors.push('Fatal '+(e.stack||e));console.error(e)}finally{
  report.status=report.errors.length||report.tests.some(t=>!t.ok)?'failed':'passed';
