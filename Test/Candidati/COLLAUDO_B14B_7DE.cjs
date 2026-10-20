@@ -784,7 +784,7 @@ await test('B14B7DE: Atlante esporta entrambe le riforme e gioco applica le poli
   assert.deepEqual(rec.stockReform,{adapt:'stagionale',reform:'inverno'});assert.deepEqual(rec.protectionReform,{adapt:2,reform:3});
   return await page.evaluate(pack=>{
    S=baseState('excel','B14B7DE-INTEGRATO');S.origin.seen=true;S.social=SocialEngine.normalize(S.social);UnifiedCatalog44.install(pack);
-   const r=Object.values(S.regions).find(r=>r.pop>0);if(!r)throw Error('No region');r.local??={};r.local.hunt??={};S.policy='inverno';r.local.policy='emergenza';
+   const r=Object.values(S.regions).find(r=>r.pop>0);if(!r)throw Error('No region');r.local??={};r.local.hunt??={};S.policy='inverno';r.local.policy='emergenza';S.stockTradition.known=['libero','stagionale','inverno','emergenza'];
    const other=Object.values(S.regions).find(x=>x.id!==r.id),otherPolicy=other?.local?.policy;const food=r.food,held=r.protectedFood,pop=populations();
    const stock=SocialEngine.traditionCandidates().find(x=>x.kind==='scorte'&&x.regionId===r.id);if(!stock)throw Error('No stock precedent');
    const before=SocialEngine.traditionChanges(stock);if(before.adapt.policy!=='stagionale'||before.reform.policy!=='inverno')throw Error('Stock preview');
@@ -807,6 +807,31 @@ await test('B14B7DE: rifiuta payload estranei al contratto',async()=>evalGame(()
  for(const value of values){const pack=JSON.parse(JSON.stringify(native));pack.events.find(e=>e.id==='peso-riforma')[name]=value;try{UnifiedCatalog44.clean(pack)}catch(e){count++}}
  }
  if(count!==13)throw Error('Respinti '+count+'/13');return {rejected:count};
+}));
+
+
+await test('B14B7F: confronto quantitativo nutrizione durante scarsità e cacciatori attivi',async()=>evalGame(()=>{
+ S=baseState('excel','B14B7F-NUTRIZIONE');S.origin.seen=true;S.social=SocialEngine.normalize(S.social);
+ S.foodCustom.rule='giovani';S.foodCustom.decided=true;
+ const r=Object.values(S.regions).find(x=>x.pop>0);if(!r?.civ)throw Error('Nessuna civiltà');
+ const c=r.civ, bands=DemographyV119.summary(c),need=bands.reduce((a,b)=>a+Math.max(0,b.food),0);
+ if(need<=0)throw Error('Fabbisogno assente');
+ const supply=need*.25,adults=AGE_BANDS_V119[3].name;
+ const workPlan={cohorts:[{band:adults,sex:'m',people:8,capacity:8,jobs:{caccia:8}}]};
+ const food=r.food,pop=populations();
+ S.social.collectiveChoice={id:'one-and-many',day:S.day,effect:{type:'priorita_cacciatori'},status:'precedente'};
+ const hunters=FoodDistributionEngine.plan(c,supply,workPlan);
+ if(!(hunters.hunterNeed>0&&hunters.hunterReceived>0))throw Error('Precedenza non realmente attivata');
+ const hunterConsumed=hunters.consumed;
+ S.social.collectiveChoice.effect={type:'garanzia_razione',floor:.35};
+ const shared=FoodDistributionEngine.plan(c,supply,workPlan);
+ const epsilon=1e-7*Math.max(1,need);
+ if(Math.abs(hunterConsumed-supply)>epsilon||Math.abs(shared.consumed-supply)>epsilon)throw Error('Bilancio alimentare non conservato');
+ if(hunters.received.some((n,i)=>n>hunters.needs[i]+epsilon)||shared.received.some((n,i)=>n>shared.needs[i]+epsilon))throw Error('Quota maggiore del bisogno');
+ if(shared.received.some(v=>v<0)||hunters.received.some(v=>v<0))throw Error('Razioni negative');
+ if(JSON.stringify(shared.received)===JSON.stringify(hunters.received))throw Error('Riforma non modifica la distribuzione');
+ if(r.food!==food||populations()!==pop)throw Error('Il calcolo di piano ha mutato cibo o popolazione');
+ return {need,supply,hunterReceived:hunters.hunterReceived,hunterConsumed,sharedConsumed:shared.consumed,sharedFloor:shared.sharedFloor,ratioHunters:hunters.ratios,ratioShared:shared.ratios};
 }));
 
 }catch(e){report.errors.push('Fatal '+(e.stack||e));console.error(e)}finally{
