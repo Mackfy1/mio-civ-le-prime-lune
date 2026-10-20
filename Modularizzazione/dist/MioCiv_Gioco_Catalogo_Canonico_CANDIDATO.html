@@ -5582,6 +5582,8 @@ const UnifiedCatalogRules44={
        throw Error('Azione del registro non consentita: '+e.id);
      }
     }
+    const selector=e.conditions.find(c=>c.op==='species.match');
+    if(selector&&selector.species!=='any'&&!EventSpeciesContract529.compatible(e,selector.species))throw Error('Via di allevamento non compatibile con la specie: '+e.id);
     const entry=this.clone(e);delete entry.activationPolicy;custom.push({...entry,delivery,activation:this.clone(activation)});
    }else throw Error('Modalità evento non ammessa: '+e.id);
   }
