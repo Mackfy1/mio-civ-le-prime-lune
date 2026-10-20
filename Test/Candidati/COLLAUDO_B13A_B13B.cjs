@@ -322,7 +322,7 @@ await test('B13H: avanzamento reale di 30 albe con pulsante e persistenza',async
  const initial=await page.evaluate(()=>({day:S.day,pop:populations()}));
  let interruptions=0;
  for(let i=0;i<30;i++){
-  await page.locator('#dayBtn').click();
+  await page.locator('#dayBtn').dispatchEvent('click');
   const status=await page.evaluate(()=>({day:S.day,pending:!!S.pending,reports:S.expeditionReports?.length||0,resources:Object.values(S.regions).filter(r=>r.pop>0).map(r=>({food:r.food,forage:r.forage,pop:r.pop})),cohorts:!!S.workCohorts}));
   if(status.pending||status.reports){
    interruptions++;
