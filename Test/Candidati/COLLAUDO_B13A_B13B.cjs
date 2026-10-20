@@ -156,6 +156,10 @@ await test('B13E: Atlante configura le due operazioni, esporta e Gioco risolve',
   await ed.locator('label').filter({hasText:'Quale specie'}).locator('select').selectOption(species);
   await ed.getByRole('button',{name:'＋ Risorsa'}).click();
   await ed.locator('label').filter({hasText:'Operazione'}).first().locator('select').selectOption('species.knowledge.gain');
+  await ed.locator('label').filter({hasText:'Richiedi cattura storica effettiva'}).locator('select').selectOption('false');
+  await ed.locator('label').filter({hasText:'Solo specie di allevamento ancora bloccate'}).locator('select').selectOption('false');
+  await ed.locator('label').filter({hasText:'Addomesticabilità minima'}).locator('input').fill('0');
+  await ed.locator('label').filter({hasText:'Addomesticabilità minima'}).locator('input').press('Tab');
   await ed.getByRole('button',{name:'＋ Risorsa'}).click();
   await ed.locator('label').filter({hasText:'Operazione'}).nth(1).locator('select').selectOption('stock.forage.delta');
   const [download]=await Promise.all([atlas.waitForEvent('download'),atlas.locator('#catalog44Export').click()]);
