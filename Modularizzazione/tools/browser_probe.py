@@ -96,7 +96,7 @@ def main():
         print("SKIP: Chromium non installato")
         return 0
     for label, filename, probe in [
-        ("gioco", "MioCiv_Gioco_Modulare_CANDIDATO.html", GAME),
+        ("gioco", "MioCiv_Gioco_v1_62_102_Salvataggio_Eventi_Diagnostica_CANDIDATO.html", GAME),
         ("atlante", "MioCiv_Atlante_Modulare_CANDIDATO.html", ATLAS),
     ]:
         original = (ROOT / "dist" / filename).read_bytes()
