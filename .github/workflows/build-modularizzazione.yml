@@ -61,3 +61,5 @@ jobs:
         run: python3 Modularizzazione/tools/browser_probe.py
       - name: E2E evento nuovo - export Atlante import Gioco effetti e reimport
         run: python3 Modularizzazione/tools/test_evento_end_to_end.py
+      - name: Atlante - recupero catalogo locale di 18 eventi
+        run: python3 Modularizzazione/tools/test_catalogo_locale_parziale.py
