@@ -311,6 +311,32 @@ await test('B13G: occorrenze automatiche su albe consecutive, nessuna duplicazio
  if(S.pending)throw Error('Cronaca ha lasciato una scelta pendente');
  return {counts};
 }));
+
+await test('B13H: avanzamento reale di 30 albe con pulsante e persistenza',async()=>{
+ await page.evaluate(()=>{
+  pause();S.pending=null;S.expeditionReports=[];S.eventLab.enabled=false;
+  S.eventPack={enabled:false,events:[]};S.eventLab.lastActivationDay=null;
+  S.origin.seen=true;S.tutorials.work.seen=true;S.tutorials.work.completed=true;
+  ui.modal=null;save(true);renderAll();
+ });
+ const initial=await page.evaluate(()=>({day:S.day,pop:populations()}));
+ let interruptions=0;
+ for(let i=0;i<30;i++){
+  await page.locator('#dayBtn').click();
+  const status=await page.evaluate(()=>({day:S.day,pending:!!S.pending,reports:S.expeditionReports?.length||0,resources:Object.values(S.regions).filter(r=>r.pop>0).map(r=>({food:r.food,forage:r.forage,pop:r.pop})),cohorts:!!S.workCohorts}));
+  if(status.pending||status.reports){
+   interruptions++;
+   await page.evaluate(()=>{if(S.pending){const p=S.pending,ev=typeof eventForPending==='function'?eventForPending(p):null;if(ev?.choices?.length){try{resolvePendingChoice(0)}catch(_){}}}if(S.expeditionReports?.length)S.expeditionReports=[];S.pending=null;save(true);renderAll();});
+  }
+  if(status.resources.some(r=>![r.food,r.forage,r.pop].every(v=>Number.isFinite(v)&&v>=0)))throw Error('Risorse non finite o negative alba '+i+' '+JSON.stringify(status));
+ }
+ const final=await page.evaluate(()=>({day:S.day,pop:populations(),food:S.regions.r1.food,forage:S.regions.r1.forage}));
+ if(final.day!==initial.day+30)throw Error('Avanzamento incompleto '+JSON.stringify({initial,final,interruptions}));
+ await page.reload({waitUntil:'load'});await page.waitForSelector('#dayBtn');
+ const after=await page.evaluate(()=>({day:S.day,pop:populations(),food:S.regions.r1.food,forage:S.regions.r1.forage}));
+ assert.deepEqual(after,final);
+ return {days:30,interruptions,final};
+});
 }catch(e){report.errors.push('Fatal '+(e.stack||e));console.error(e)}finally{
  report.status=report.errors.length||report.tests.some(t=>!t.ok)?'failed':'passed';
  fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({status:report.status,passed:report.tests.filter(t=>t.ok).length,failed:report.tests.filter(t=>!t.ok).length,errors:report.errors.length}));
