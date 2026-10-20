@@ -904,7 +904,7 @@ await test('B14B8A: tre contratti nuovi sono schede native condivise e non crean
  const ids=['sped-isolamento','predatore-campo','predatore-raccolta'];
  const result=await page.evaluate(ids=>{
   const actual=UnifiedCatalog44.default(),gameIds=actual.events.filter(e=>e.mode==='native-presentation').map(e=>e.id);
-  const contracts=NativeContracts53.templates();
+  const source=Array.from(document.querySelectorAll('script')).map(x=>x.textContent||'').find(x=>x.includes('const NativeContracts53='));const parts=source?.match(/const NativeContracts53=\\{\\s*approved:(\\[[^\\n]+\\])(?=,\\s*\\n templates\\()/);if(!parts)throw Error('Contratti incorporati non trovati');const contracts=JSON.parse(parts[1]);
   for(const id of ids){const e=actual.events.find(e=>e.id===id),c=contracts.find(c=>c.id===id);if(!e||!c||JSON.stringify(e)!==JSON.stringify(c))throw Error('Contratto non corrisponde a '+id);if(!gameIds.includes(id))throw Error('ID non presente '+id)}
   const before=JSON.stringify({food:S.regions.r1.food,pop:populations(),social:S.social}),count=actual.events.length;
   UnifiedCatalog44.clean(actual);
@@ -1192,14 +1192,14 @@ await test('B14B10A: Atlante effettivo apre e cataloga 43 slot senza errori JS',
  await page.goto('http://127.0.0.1:'+server.address().port+'/atlante',{waitUntil:'load'});
  const data=await page.evaluate(()=>{
   const a=JSON.parse(document.getElementById('unifiedCatalogData').textContent);
-  const contracts=NativeContracts53.templates();
+  const source=Array.from(document.querySelectorAll('script')).map(x=>x.textContent||'').find(x=>x.includes('const NativeContracts53='));const parts=source?.match(/const NativeContracts53=\\{\\s*approved:(\\[[^\\n]+\\])(?=,\\s*\\n templates\\()/);if(!parts)throw Error('Contratti incorporati non trovati');const contracts=JSON.parse(parts[1]);
   const unique=new Set(a.events.map(x=>x.id));
   return {count:a.events.length,natives:a.events.filter(x=>x.mode==='native-presentation').length,unique:unique.size,approvals:contracts.length,body:document.body.innerText.length,ready:document.readyState};
  });
  assert.equal(data.natives,43);assert.equal(data.unique,data.count);assert.equal(data.approvals,26);assert.ok(data.body>1000);return data;
 });
 await test('B14B10A: Atlante e Gioco condividono contratti e 43 ID',async()=>{
- const atlas=await page.evaluate(()=>({catalog:JSON.parse(document.getElementById('unifiedCatalogData').textContent),contracts:NativeContracts53.templates()}));
+ const atlas=await page.evaluate(()=>({catalog:JSON.parse(document.getElementById('unifiedCatalogData').textContent),contracts:(()=>{const source=Array.from(document.querySelectorAll('script')).map(x=>x.textContent||'').find(x=>x.includes('const NativeContracts53='));const parts=source?.match(/const NativeContracts53=\\{\\s*approved:(\\[[^\\n]+\\])(?=,\\s*\\n templates\\()/);if(!parts)throw Error('Contratti Atlante mancanti');return JSON.parse(parts[1])})()}));
  await page.goto('http://127.0.0.1:'+server.address().port,{waitUntil:'load'});await page.waitForSelector('#dayBtn');
  const game=await page.evaluate(({catalog,contracts})=>{
   const canonical=UnifiedCatalog44.default(),a=new Map(catalog.events.map(e=>[e.id,e]));
@@ -1209,7 +1209,7 @@ await test('B14B10A: Atlante e Gioco condividono contratti e 43 ID',async()=>{
    for(let i=0;i<x.choices.length;i++)if(external.choices[i].id!==x.choices[i].id)throw Error('ID scelta discordante '+x.id);
    aligned++;
   }
-  for(const c of contracts){const x=NativeContracts53.templates().find(x=>x.id===c.id);if(!x||JSON.stringify(x)!==JSON.stringify(c))throw Error('Contratto differente '+c.id)}
+  for(const c of contracts){const x=NativeContracts53.approved.find(x=>x.id===c.id);if(!x||JSON.stringify(x)!==JSON.stringify(c))throw Error('Contratto differente '+c.id)}
   return {aligned,contracts:contracts.length};
  },atlas);
  assert.equal(game.aligned,43);return game;
