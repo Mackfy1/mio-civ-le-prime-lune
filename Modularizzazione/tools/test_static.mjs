@@ -62,3 +62,36 @@ for (const filename of manifests) {
   console.log("PASS " + cfg.name + ": parsing " + code.length +
     " script JS e " + nJson + " JSON; niente JS/CSS esterni; motori attesi presenti");
 }
+
+const socialIds = ["prima-voce","criteri-guide","primo-patto","primo-boccone","memoria-scorte","oltre-visibile","uno-molti","confini","via-forza","peso-scelta","peso-riforma"];
+const socialFields = {
+ "prima-voce":["foundation","nativeStartDay"],
+ "criteri-guide":["foundation"],
+ "primo-patto":["customRules","tutelaPriority","nativeStartDay"],
+ "primo-boccone":["foodChoiceRules","nativeStartDay"],
+ "memoria-scorte":["reserveDays","nativeStartDay"],
+ "oltre-visibile":["nativeStartDay"],
+ "uno-molti":["philosophyPoints","collectiveGuaranteePercent","nativeStartDay"],
+ "confini":["philosophyPoints","nativeStartDay"],
+ "via-forza":["philosophyPoints","nativeStartDay"],
+ "peso-scelta":["traditionWeights"],
+ "peso-riforma":["workReform","rationReform","guaranteeReform","hunterReform","stockReform","protectionReform","nativeStartDay"]
+};
+const atlasEditor = fs.readFileSync(path.join(root,"src/atlante/js/12-validatore-catalogo.js"),"utf8");
+const gameEngine = fs.readFileSync(path.join(root,"src/gioco/js/20-societa.js"),"utf8");
+const gameValidator = fs.readFileSync(path.join(root,"src/gioco/js/25-validatore-catalogo.js"),"utf8");
+for (const id of socialIds) {
+ const entry = canonical.events.find(e=>e.id===id);
+ assert.ok(entry && entry.mode==="native-presentation" && entry.kind==="social","Scheda sociale mancante: "+id);
+ assert.ok(entry.choices.length>=4,"Scelte sociali insufficienti: "+id);
+}
+assert.ok(atlasEditor.includes("event.id==='criteri-guide'") &&
+ atlasEditor.includes("matrixEvent.foundation"),"Criteri delle guide non condividono la fondazione");
+for (const [id, fields] of Object.entries(socialFields)) for (const field of fields) {
+ const belongsToFirstVoice = id==="criteri-guide" && field==="foundation";
+ assert.ok(atlasEditor.includes(field),"Atlante non offre "+id+"."+field);
+ assert.ok(gameValidator.includes(field),"Il Gioco non valida "+id+"."+field);
+ if (!belongsToFirstVoice) assert.ok(gameEngine.includes(field) ||
+  ["foodChoiceRules","reserveDays"].includes(field),"Campo sociale senza possibile lettore runtime: "+id+"."+field);
+}
+console.log("PASS audit statico 11 schede sociali; editor, registry, validatore, reader");
