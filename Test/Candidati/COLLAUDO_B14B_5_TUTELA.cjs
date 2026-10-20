@@ -505,7 +505,7 @@ await test('B14B/5: tutela locale priorita reale, preview, audit e validazione',
     const original=region.local.hunt[species];
     const ctx={kind:'lavoro',regionId:region.id,scarcityDays:0,currentPolicy:'libero',sacred:{species,regionId:region.id,neverHunted:true,beliefType:'natura'}};
     const preview=SocialEngine.firstPactEvent({context:ctx})?.choices?.find(c=>c[2]==='tutela_locale');
-    if(!preview||!preview[3].includes('priorità locale di caccia 3'))throw Error('Anteprima tutela non aggiornata: '+JSON.stringify(preview));
+    if(!preview||!preview[3].includes('Priorità locale di caccia 3'))throw Error('Anteprima tutela non aggiornata: '+JSON.stringify(preview));
     const result=SocialEngine.adoptFirstPact('tutela_locale',ctx);
     const effect=S.social.firstPact?.effect;
     const priority=region.local.hunt[species];
