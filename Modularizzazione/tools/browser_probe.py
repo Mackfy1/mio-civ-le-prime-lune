@@ -427,6 +427,25 @@ GAME = r'''
    return yes&&!no;
   }finally{SeasonalPlanning.next=oldNext;S=original;}
  });
+
+ check("origin_four_native_eligibility_preserved", () => {
+  const world=WorldGen.generate("test-origin-20261020");
+  const eligible=OriginEngine.eligible(world);
+  if(!eligible||!Array.isArray(eligible.dangerous)||!Array.isArray(eligible.herds))return false;
+  for(const requested of ["nuove-terre","oltre-orizzonte","esploratori","mandrie"]){
+   const w=WorldGen.generate("test-origin-20261020");
+   const possible=OriginEngine.eligible(w);
+   const result=OriginEngine.assign(w,requested);
+   const allowed=requested==="nuove-terre"||requested==="oltre-orizzonte"||
+    requested==="esploratori"&&possible.dangerous.length>0||
+    requested==="mandrie"&&possible.herds.length>0;
+   if(allowed&&result.id!==requested)return false;
+   if(!allowed&&result.id===requested)return false;
+   if(result.id==="mandrie"&&(!result.species||!result.target||result.transfer<=0))return false;
+   if(result.id==="esploratori"&&!possible.dangerous.includes(result.target))return false;
+  }
+  return true;
+ });
  check("game_save_json", () => {
   const ok = save(true);
   const raw = localStorage.getItem("miociv-v162-unified-pilot-local");
