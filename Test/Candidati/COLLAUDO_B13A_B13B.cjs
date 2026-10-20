@@ -236,6 +236,45 @@ await test('B13F: rifiuto azioni fuori contratto',async()=>evalGame(()=>{
  }
  return {rejected:bad.length};
 }));
+
+await test('B13G: frequenza repeat, cooldown, limite occorrenze e registro',async()=>evalGame(()=>{
+ const e={id:'test-b13g-repeat',activation:{mode:'repeat',chance:100,cooldownDays:3,maxOccurrences:2,cooldownFrom:'resolved'}};
+ const day=Math.max(S.day,20),seed=S.world?.seed||'';
+ const initial=EventSchedule59.assess(e,null,day,seed);
+ if(!initial.eligible)throw Error('Prima attivazione negata');
+ const pending=EventSchedule59.pending(null,'b13g-1',day);
+ if(EventSchedule59.assess(e,pending,day+1,seed).eligible)throw Error('Pending riattivabile');
+ const done=EventSchedule59.done(pending,day,'choice','decision',[],[]);
+ if(EventSchedule59.assess(e,done,day+1,seed).eligible||EventSchedule59.assess(e,done,day+2,seed).eligible)throw Error('Cooldown ignorato');
+ if(!EventSchedule59.assess(e,done,day+3,seed).eligible)throw Error('Cooldown prolungato');
+ const second=EventSchedule59.done(EventSchedule59.pending(done,'b13g-2',day+3),day+3,'choice','decision',[],[]);
+ if(EventSchedule59.assess(e,second,day+10,seed).eligible)throw Error('Limite occorrenze ignorato');
+ return {initial:true,cooldown:3,maxOccurrences:2};
+}));
+await test('B13G: insediamenti e specie indipendenti nei contratti fauna',async()=>evalGame(()=>{
+ const st=JSON.parse(JSON.stringify(S)),c={...EventSpeciesContract529.defaultCondition(),target:'r1',species:'any',minCoexistDays:0,minKnowledge:0,requirePresence:true,requireHunted:false,requireLocked:false,minAptitude:0};
+ const species=UnifiedFaunaContract515.species.filter(n=>EXCEL_FAUNA_MODEL.species[n]).slice(0,2);
+ if(species.length!==2)throw Error('Specie insufficienti');
+ const [first,second]=species;const r1=st.regions.r1,r2=st.regions.r2;
+ for(const r of [r1,r2]){r.known=2;r.pop=Math.max(1,r.pop);r.faunaKnowledge??={};r.faunaState??={populations:{}};r.faunaState.populations??={};}
+ r1.faunaKnowledge[first]='studiata';r1.faunaKnowledge[second]='studiata';
+ r2.faunaKnowledge[first]='sconosciuta';r2.faunaKnowledge[second]='studiata';
+ for(const [r,n] of [[r1,first],[r1,second],[r2,first],[r2,second]])r.faunaState.populations[n]={value:5};
+ const a=EventSpeciesContract529.matchAll(st,c);
+ const b=EventSpeciesContract529.matchAll(st,{...c,target:'r2'});
+ if(!a.includes(first)||!a.includes(second)||b.includes(first)||!b.includes(second))throw Error('Identificazione regionale non indipendente '+JSON.stringify({a,b}));
+ if(!a.every(n=>EXCEL_FAUNA_MODEL.species[n]))throw Error('Specie inesistente');
+ return {r1:a.filter(n=>species.includes(n)),r2:b.filter(n=>species.includes(n))};
+}));
+await test('B13G: migrazione salvataggio senza conoscenza per specie e immutabilita origine',async()=>evalGame(()=>{
+ const old=JSON.parse(JSON.stringify(S)),snapshot=JSON.stringify(old);
+ delete old.speciesExperience;delete old.speciesCoexistDays;
+ const migrated=normalizeSave(old);
+ if(!migrated||!migrated.speciesExperience||!migrated.speciesExperience.knowledge||!migrated.speciesExperience.breeding)throw Error('Migrazione conoscenze assente');
+ if(!migrated.speciesCoexistDays||typeof migrated.speciesCoexistDays!=='object')throw Error('Migrazione convivenza assente');
+ if(JSON.stringify(S)!==snapshot)throw Error('Stato live alterato dalla migrazione di copia');
+ return {knowledgeSpecies:Object.keys(migrated.speciesExperience.knowledge).length,coexistRegions:Object.keys(migrated.speciesCoexistDays).length};
+}));
 }catch(e){report.errors.push('Fatal '+(e.stack||e));console.error(e)}finally{
  report.status=report.errors.length||report.tests.some(t=>!t.ok)?'failed':'passed';
  fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({status:report.status,passed:report.tests.filter(t=>t.ok).length,failed:report.tests.filter(t=>!t.ok).length,errors:report.errors.length}));
