@@ -140,6 +140,25 @@ GAME = r'''
    return typeof withWeights==="number"&&Math.abs((withWeights-noWeights)-3)<0.00001;
   } finally {S=original;}
  });
+
+ check("social_tradition_actual_reform", () => {
+  const original=S;
+  try {
+   S=JSON.parse(JSON.stringify(original)); S.social=SocialEngine.initial();
+   S.unifiedCatalog=JSON.parse(JSON.stringify(original.unifiedCatalog));
+   const e=S.unifiedCatalog.events.find(e=>e.id==="peso-riforma");
+   e.rationReform={adapt:"adulti",reform:"giovani"};
+   S.foodCustom=FoodDistributionEngine.normalize(S.foodCustom);
+   S.foodCustom.rule="pari";S.foodCustom.decided=true;S.foodCustom.day=S.day;
+   const ctx=SocialEngine.traditionContext("razioni");
+   if(ctx?.target?.kind!=="razioni")return false;
+   SocialEngine.adoptTradition("adattare",ctx);
+   const rule=S.foodCustom.rule;
+   const once=S.social.formative.tradition;
+   SocialEngine.adoptTradition("adattare",ctx);
+   return rule==="adulti"&&once===true&&S.foodCustom.rule==="adulti";
+  } finally { S=original; }
+ });
  check("game_save_json", () => {
   const ok = save(true);
   const raw = localStorage.getItem("miociv-v162-unified-pilot-local");
