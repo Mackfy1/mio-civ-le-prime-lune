@@ -6,6 +6,16 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const manifests = ["config/gioco.json", "config/atlante.json"];
+const canonical = JSON.parse(fs.readFileSync(path.join(root,"src/condivisi/catalogo-eventi-canonico.json"),"utf8"));
+const configs = manifests.map(p=>JSON.parse(fs.readFileSync(path.join(root,p),"utf8")));
+const gc = configs[0].sections.find(s=>s.catalog).catalog;
+const ac = configs[1].sections.find(s=>s.catalog).catalog;
+assert.equal(gc.source,ac.source,"Il catalogo deve avere una sola fonte");
+assert.equal(gc.schema,ac.schema,"Gli schemi devono coincidere");
+assert.deepEqual(gc.exclude_ids,["presenza-ormai-familiare"],"Esclusioni gameplay esplicite");
+assert.deepEqual(ac.exclude_ids,[],"Atlante conserva tutti gli eventi");
+assert.equal(canonical.events.length,45,"Inventario canonico atteso");
+assert.equal(new Set(canonical.events.map(e=>e.id)).size,45,"ID canonici unici");
 for (const filename of manifests) {
   const cfg = JSON.parse(fs.readFileSync(path.join(root, filename), "utf8"));
   const file = path.join(root, cfg.output);
