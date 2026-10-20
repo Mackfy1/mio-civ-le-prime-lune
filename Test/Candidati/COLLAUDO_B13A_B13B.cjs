@@ -141,6 +141,45 @@ await test('B13D: esportazione Atlante e installazione nel Gioco',async()=>{
   return {filename:download.suggestedFilename(),result};
  }finally{await atlas.close()}
 });
+
+await test('B13E: Atlante configura le due operazioni, esporta e Gioco risolve',async()=>{
+ const atlas=await browser.newPage({acceptDownloads:true});
+ try{
+  await atlas.goto('http://127.0.0.1:'+server.address().port+'/atlante',{waitUntil:'load'});
+  await atlas.evaluate(()=>AtlasBridge519.open());
+  await atlas.locator('#catalog44Add').click();
+  const ed=atlas.locator('#catalog44Editor');
+  await ed.locator('label').filter({hasText:'Tipo'}).filter({has:atlas.locator('select')}).first().locator('select').selectOption('species.match');
+  await ed.locator('label').filter({hasText:'Insediamento'}).first().locator('select').selectOption('r1');
+  const species=await page.evaluate(()=>Object.keys(S.speciesExperience.knowledge).find(k=>S.regions.r1.faunaKnowledge[k]==='studiata'&&S.regions.r1.faunaState.populations[k]?.value>0));
+  if(!species)throw Error('Specie fixture indisponibile');
+  await ed.locator('label').filter({hasText:'Quale specie'}).locator('select').selectOption(species);
+  await ed.getByRole('button',{name:'＋ Risorsa'}).click();
+  await ed.locator('label').filter({hasText:'Operazione'}).first().locator('select').selectOption('species.knowledge.gain');
+  await ed.getByRole('button',{name:'＋ Risorsa'}).click();
+  await ed.locator('label').filter({hasText:'Operazione'}).nth(1).locator('select').selectOption('stock.forage.delta');
+  const [download]=await Promise.all([atlas.waitForEvent('download'),atlas.locator('#catalog44Export').click()]);
+  const pack=JSON.parse(fs.readFileSync(await download.path(),'utf8'));
+  const ev=pack.events.find(e=>e.id==='evento-atlante-1');
+  if(!ev||ev.conditions[0].op!=='species.match'||ev.choices[0].actions.map(a=>a.op).join(',')!=='species.knowledge.gain,stock.forage.delta')throw Error('Azioni esportate incongruenti '+JSON.stringify(ev));
+  const result=await page.evaluate(({pack,species})=>{
+   S.pending=null;UnifiedCatalog44.install(pack);S.eventLab.enabled=true;
+   const r=S.regions.r1;r.known=Math.max(2,Number(r.known)||0);r.faunaKnowledge[species]='studiata';
+   r.faunaState.populations[species]??={value:5};r.faunaState.populations[species].value=Math.max(5,r.faunaState.populations[species].value||0);
+   S.speciesExperience.knowledge[species]=40;S.speciesCoexistDays??={};S.speciesCoexistDays.r1??={};S.speciesCoexistDays.r1[species]=50;
+   r.forage=10;
+   const id='evento-atlante-1',ledgerId=id+'@'+species,key='registry:'+id+':'+species+':1';
+   S.eventLab.ledger[ledgerId]=EventSchedule59.pending(null,key,S.day);
+   S.pending={kind:'registry-lab',eventId:id,ledgerId,occurrenceKey:key,speciesName:species};
+   const before=S.speciesExperience.knowledge[species],forage=r.forage;
+   const ch=EventLab.event(S.pending)?.choices[0];if(!ch)throw Error('Scelta non visualizzabile');
+   const outcome=EventLab.commit(S.pending,0,ch);
+   return {outcome,knowledgeBefore:before,knowledgeAfter:S.speciesExperience.knowledge[species],forageBefore:forage,forageAfter:S.regions.r1.forage};
+  },{pack,species});
+  if(!result.outcome.ok||result.knowledgeAfter<=result.knowledgeBefore||result.forageAfter<=result.forageBefore)throw Error('Effetti non applicati '+JSON.stringify(result));
+  return result;
+ }finally{await atlas.close()}
+});
 }catch(e){report.errors.push('Fatal '+(e.stack||e));console.error(e)}finally{
  report.status=report.errors.length||report.tests.some(t=>!t.ok)?'failed':'passed';
  fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({status:report.status,passed:report.tests.filter(t=>t.ok).length,failed:report.tests.filter(t=>!t.ok).length,errors:report.errors.length}));
