@@ -275,6 +275,42 @@ await test('B13G: migrazione salvataggio senza conoscenza per specie e immutabil
  if(JSON.stringify(S)!==snapshot)throw Error('Stato live alterato dalla migrazione di copia');
  return {knowledgeSpecies:Object.keys(migrated.speciesExperience.knowledge).length,coexistRegions:Object.keys(migrated.speciesCoexistDays).length};
 }));
+
+await test('B13G: rifiuto editoriale UI di incremento conoscenza fuori scala',async()=>{
+ const atlas=await browser.newPage();
+ try{
+  await atlas.goto('http://127.0.0.1:'+server.address().port+'/atlante',{waitUntil:'load'});
+  await atlas.evaluate(()=>AtlasBridge519.open());
+  await atlas.locator('#catalog44Add').click();
+  const ed=atlas.locator('#catalog44Editor');
+  await ed.locator('label').filter({hasText:'Tipo'}).filter({has:atlas.locator('select')}).first().locator('select').selectOption('species.match');
+  await ed.getByRole('button',{name:'＋ Risorsa'}).click();
+  await ed.locator('label').filter({hasText:'Operazione'}).first().locator('select').selectOption('species.knowledge.gain');
+  const selector=ed.locator('label').filter({hasText:'Incremento massimo per incontro'}).locator('select');
+  if(await selector.locator('option[value="6"]').count())throw Error('Editor permette +6 conoscenza');
+  await selector.selectOption('5');
+  const message=await atlas.locator('#catalog44Message').innerText();
+  if(message.includes('rifiutata'))throw Error('Valore massimo legale rifiutato: '+message);
+  return {maximum:5,invalidSixUnavailable:true};
+ }finally{await atlas.close()}
+});
+await test('B13G: occorrenze automatiche su albe consecutive, nessuna duplicazione',async()=>evalGame(()=>{
+ S.pending=null;
+ const initial=S.day,base=UnifiedCatalog44.default();
+ const id='test-b13g-days',event={mode:'registry',id,title:'Cadenza',text:'Cronaca a intervallo',conditions:[{op:'day.gte',value:1}],choices:[],delivery:'chronicle',activation:{mode:'repeat',chance:100,cooldownDays:2,maxOccurrences:3,cooldownFrom:'triggered'}};
+ UnifiedCatalog44.install({...base,events:[...base.events,event]});
+ S.eventLab.enabled=true;S.eventLab.ledger={};
+ const sequence=[];
+ for(let i=0;i<7;i++){
+  S.day=initial+20+i;S.eventLab.lastActivationDay=null;
+  const triggered=EventLab.evaluateNow();
+  const count=EventSchedule59.count(S.eventLab.ledger[id]);sequence.push({day:S.day,triggered,count});
+ }
+ const counts=sequence.map(x=>x.count);
+ if(JSON.stringify(counts)!==JSON.stringify([1,1,2,2,3,3,3]))throw Error('Sequenza non valida '+JSON.stringify(sequence));
+ if(S.pending)throw Error('Cronaca ha lasciato una scelta pendente');
+ return {counts};
+}));
 }catch(e){report.errors.push('Fatal '+(e.stack||e));console.error(e)}finally{
  report.status=report.errors.length||report.tests.some(t=>!t.ok)?'failed':'passed';
  fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({status:report.status,passed:report.tests.filter(t=>t.ok).length,failed:report.tests.filter(t=>!t.ok).length,errors:report.errors.length}));
