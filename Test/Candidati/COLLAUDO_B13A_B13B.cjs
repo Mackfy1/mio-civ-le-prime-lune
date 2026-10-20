@@ -132,6 +132,7 @@ await test('B13D: esportazione Atlante e installazione nel Gioco',async()=>{
   const pack=JSON.parse(fs.readFileSync(filePath,'utf8'));
   if(pack.schema!=='miociv-unified-events/3.5'||!pack.events.some(e=>e.id==='evento-atlante-1'))throw Error('Catalogo esportato non valido');
   const result=await page.evaluate(pack=>{
+    S.pending=null;
     UnifiedCatalog44.install(pack);
     return {schema:S.unifiedCatalog.schema,found:EventLab.current().drafts.some(e=>e.id==='evento-atlante-1')};
   },pack);
