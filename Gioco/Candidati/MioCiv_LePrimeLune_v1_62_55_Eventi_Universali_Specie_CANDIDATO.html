@@ -5251,11 +5251,11 @@ const EventSpeciesContract529={
  matchAll(state,c){
   if(!this.valid(c))return [];
   const r=UnifiedFaunaContract515.region(state,c.target);
-  if(!r?.local||!r.id||Number(r.local.pop)<=0)return [];
+  if(!r?.id||Number(r.pop)<=0)return [];
   const names=c.species==='any'?this.species:[c.species];
   return names.filter(name=>{
    const sp=EXCEL_FAUNA_MODEL.species[name];if(!sp||Number(sp.addomesticabilita)<c.minAptitude)return false;
-   const living=Number(r.local.faunaState?.populations?.[name]?.value)||0;
+   const living=Number(r.faunaState?.populations?.[name]?.value)||0;
    if(c.requirePresence&&living<1)return false;
    const days=Number(state.speciesCoexistDays?.[r.id]?.[name])||0;
    if(days<c.minCoexistDays)return false;
