@@ -53,7 +53,18 @@ const EventLab={
    if(next.feed.length>180)next.feed.length=180;
   }else return false;
   try{localStorage.setItem('miociv-v162-unified-pilot-local',JSON.stringify(next));}
-  catch(_){announce('Evento non registrato: salvataggio fallito.');return false;}
+  catch(error){
+   // La partita rimane in S senza attivare l'evento: non perdere ne' duplicare effetti.
+   const quota=error?.name==='QuotaExceededError'||error?.code===22||error?.code===1014;
+   const denied=error?.name==='SecurityError';
+   console.error('Mio Civ · registrazione evento: localStorage non scrivibile',error);
+   announce(quota
+    ?'Evento non registrato: spazio di archiviazione del browser esaurito. Non cancellare i dati del sito; prova a esportare la partita e liberare spazio senza eliminare i salvataggi.'
+    :denied
+     ?'Evento non registrato: accesso all\'archiviazione locale negato dal browser. Controlla i permessi del file e salva una copia della partita.'
+     :'Evento non registrato: salvataggio locale fallito ('+(error?.name||'errore sconosciuto')+'). Non proseguire senza aver messo al sicuro la partita.');
+   return false;
+  }
   S=next;return true;
  },
  event(p){
