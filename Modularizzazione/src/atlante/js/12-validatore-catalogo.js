@@ -657,7 +657,17 @@ const UnifiedCatalogRules44={
  }
  try{
   const saved=localStorage.getItem(key)||localStorage.getItem(previousKey)||localStorage.getItem('miociv-atlante-catalogo-v527')||localStorage.getItem('miociv-atlante-catalogo-v526')||localStorage.getItem('miociv-atlante-catalogo-v525')||localStorage.getItem('miociv-atlante-catalogo-v524')||localStorage.getItem('miociv-atlante-catalogo-v523')||localStorage.getItem('miociv-atlante-catalogo-v522')||localStorage.getItem('miociv-atlante-catalogo-v521')||localStorage.getItem('miociv-atlante-catalogo-v520')||localStorage.getItem('miociv-atlante-catalogo-v519')||localStorage.getItem('miociv-atlante-catalogo-v518')||localStorage.getItem('miociv-atlante-catalogo-v517')||localStorage.getItem('miociv-atlante-catalogo-v516')||localStorage.getItem('miociv-atlante-catalogo-v515')||localStorage.getItem('miociv-atlante-catalogo-v514')||localStorage.getItem('miociv-atlante-catalogo-v513')||localStorage.getItem('miociv-atlante-catalogo-v512')||localStorage.getItem('miociv-atlante-catalogo-v511')||localStorage.getItem('miociv-atlante-catalogo-v510')||localStorage.getItem('miociv-atlante-catalogo-v59')||localStorage.getItem('miociv-atlante-catalogo-v58')||localStorage.getItem('miociv-atlante-catalogo-v57')||localStorage.getItem('miociv-atlante-catalogo-v56')||localStorage.getItem('miociv-atlante-catalogo-v44');
-  if(saved){catalog=validate(JSON.parse(saved));
+  if(saved){
+   // Un vecchio catalogo parziale non deve nascondere native dalla mappa:
+   // le definizioni mancanti sono riprese dalla base incorporata, senza toccare
+   // narrazioni, parametri, occorrenze o eventi nuovi gia' salvati.
+   const savedCatalog=validate(JSON.parse(saved));
+   const seenNative=new Set(savedCatalog.events.filter(e=>e.mode==='native-presentation').map(e=>e.id));
+   const missingNative=base.events.filter(e=>e.mode==='native-presentation'&&!seenNative.has(e.id));
+   if(missingNative.length){
+    catalog=validate({...savedCatalog,events:[...savedCatalog.events,...missingNative.map(copy)]});
+    msg('Recuperate '+missingNative.length+' schede native mancanti dal catalogo incluso. Le tue modifiche sono conservate; esporta un backup JSON.');
+   }else catalog=savedCatalog;
    // Migrazione non distruttiva: aggiungere il modello universale solo se il profilo
    // proviene dalla v5.28 (nella v5.29 l'utente puo' cancellarlo intenzionalmente).
    if(!localStorage.getItem(key)){
