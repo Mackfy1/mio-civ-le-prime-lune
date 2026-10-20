@@ -221,7 +221,7 @@ const UnifiedCatalogRules44={
   function item(e){
    const b=eNode('button',e.title==='{{originale}}'?(e.runtime||e.id):e.title);
    b.type='button';b.title=e.id;b.setAttribute('aria-current',e.id===chosen?'true':'false');
-   b.onclick=()=>{chosen=e.id;display();window.AtlasBridge519?.onCatalogChanged()};list.append(b);
+   b.onclick=()=>{chosen=e.id;state.selected=byId.has(e.id)?e.id:null;display();window.AtlasBridge519?.onCatalogChanged();window.AtlasBridge519?.showEditorOnMobile();};list.append(b);
   }
   for(const [kind,name] of groups){
    const group=shown.filter(e=>e.mode==='native-presentation'&&e.kind===kind);
@@ -235,9 +235,25 @@ const UnifiedCatalogRules44={
   $('catalog44Selection').textContent=(event.title==='{{originale}}'?(event.runtime||event.id):event.title)+(event.mode==='native-presentation'?' · Testi nativi protetti':' · Evento programmabile');
   ed.append(eNode('h3',event.title==='{{originale}}'?(event.runtime||event.id):event.title));
   ed.append(eNode('p',event.id+' · '+(event.mode==='native-presentation'?'Contratto nativo protetto: puoi cambiare la narrazione, non gli effetti':'Evento programmabile: usa solo condizioni e operazioni consentite dal motore.')));
-  if(event.mode==='native-presentation')ed.append(eNode('p','Usa {{originale}} per conservare dettagli generati dalla partita; scegli un testo diverso solo quando non nasconde informazioni essenziali.'));
-  field(ed,'Titolo',event.title,v=>{event.title=v});
-  field(ed,'Narrazione',event.text,v=>{event.text=v},'multiline');
+  if(event.mode==='native-presentation'){
+   const historic=byId.get(event.id);
+   const guide=eNode('div');guide.className='native-text-guidance';
+   guide.append(eNode('strong','Narrazione originale dinamica'));
+   guide.append(eNode('p','Il Gioco compone questo testo in base ai fatti della partita. Lascia vuoto il campo per continuare a mostrare la narrazione originale; non servono segnaposto o codice.'));
+   guide.append(eNode('p','Per sostituire il racconto, scrivi il tuo testo. Le regole della decisione resteranno invariate, ma il nuovo testo potrebbe non descrivere tutti i dettagli dinamici.'));
+   ed.append(guide);
+   if(historic?.intro){
+    const details=eNode('details');details.append(eNode('summary','Leggi il riferimento narrativo storico (non il testo completo del Gioco)'));
+    const preview=eNode('div',historic.intro);preview.className='native-source-preview';details.append(preview);
+    details.append(eNode('p','È un estratto documentale: omissioni e parti variabili non sono ricostruite qui.'));ed.append(details);
+   }
+   field(ed,'Titolo personalizzato (vuoto = originale)',event.title==='{{originale}}'?'':event.title,v=>{event.title=v.trim()?v:'{{originale}}'});
+   field(ed,'Narrazione personalizzata (vuota = originale)',event.text==='{{originale}}'?'':event.text,v=>{event.text=v.trim()?v:'{{originale}}'},'multiline');
+   button(ed,'Ripristina la narrazione dinamica',()=>commit(()=>{event.text='{{originale}}'}));
+  }else{
+   field(ed,'Titolo',event.title,v=>{event.title=v});
+   field(ed,'Narrazione',event.text,v=>{event.text=v},'multiline');
+  }
   if(event.mode==='native-presentation'){
    if(event.id==='prima-voce'||event.id==='criteri-guide'){
     // Un solo contratto: entrambe le schede editano sempre la matrice di prima-voce.
@@ -661,8 +677,8 @@ const UnifiedCatalogRules44={
   if(!id)throw Error('Nessun ID disponibile');
   const delivery=$('catalog44NewType').value==='chronicle'?'chronicle':'decision';
   catalog.events.push({mode:'registry',id,title:delivery==='chronicle'?'Nuova cronaca':'Nuova decisione',text:'Scrivi la storia di questo evento.',conditions:[{op:'day.gte',value:10}],activation:EventSchedule59.defaults(),choices:delivery==='decision'?[{id:'prima-scelta',label:'Prima scelta',description:'Descrizione',actions:[]}]:[],delivery});
-  chosen=id;
- });};
+  chosen=id;state.selected=null;
+ });window.AtlasBridge519?.showEditorOnMobile();};
  $('catalog44ConnectNative').onclick=()=>{$('catalog44Search').value='';$('catalog44KindFilter').value='all';commit(()=>{
   const id=$('catalog44NativeSelect').value;
   const entry=NativeContracts53.templates().find(e=>e.id===id);
@@ -698,7 +714,7 @@ const UnifiedCatalogRules44={
    stage.append(makeSvg('path',{d:'M80 2154h1850',class:'lane-line'}));
    for(const e of nodes){
     const [x,y]=e.position;
-    const node=makeSvg('g',{transform:'translate('+x+' '+y+')',class:'graphnode atlas519-registry'+(chosen===e.id&&document.body.classList.contains('atlas-editor-open')?' selected':'')});
+    const node=makeSvg('g',{transform:'translate('+x+' '+y+')',class:'graphnode atlas519-registry'+(chosen===e.id?' selected':'')});
     node.append(makeSvg('rect',{class:'node-rect',width:234,height:90,rx:9}));
     const tag=makeSvg('text',{x:14,y:18,class:'node-tag'});tag.textContent=e.delivery==='chronicle'?'NUOVA CRONACA · REGISTRY':'NUOVA DECISIONE · REGISTRY';node.append(tag);
     const title=makeSvg('text',{x:14,y:42,class:'node-title'});let line='',lines=[];
@@ -730,24 +746,26 @@ const UnifiedCatalogRules44={
     if(nw>0&&nh>0&&a){const next=state.transform;next.k=a.k;next.x=nw/2-a.x*next.k;next.y=nh/2-a.y*next.k;applyTransform();}
    });
   },
-  open(){
-   this.relayout(()=>{
-    document.body.classList.add('atlas-editor-open');document.body.classList.remove('atlas-editor-max');
-    $('atlasEditorMax519').textContent='▣ Espandi';display();this.onCatalogChanged();
-   });
-  },
-  close(){
-   this.relayout(()=>{
-    document.body.classList.remove('atlas-editor-open','atlas-editor-max');
-    if(state.tab!=='map')setView('map');renderGraph();
-   });
-  },
-  maximize(){
-   this.relayout(()=>{
-    const max=document.body.classList.toggle('atlas-editor-max');
-    document.body.classList.add('atlas-editor-open');
-    $('atlasEditorMax519').textContent=max?'▣ Affianca':'▣ Espandi';
-   });
+  showEditorOnMobile(){if(window.matchMedia('(max-width:850px)').matches)document.body.classList.add('atlas-mobile-editor');},
+  open(){this.showEditorOnMobile();display();this.onCatalogChanged();},
+  close(){document.body.classList.remove('atlas-mobile-editor');},
+  maximize(){this.showEditorOnMobile();},
+  selectFromMap(id){
+   if(!id)return false;
+   const entry=catalog.events.find(e=>e.id===id);
+   if(!entry){
+    const allowed=NativeContracts53.templates().find(e=>e.id===id);
+    if(allowed){this.showEditorOnMobile();$('catalog44NativeSelect').value=id;$('catalog44NativeSelect').closest('details')?.setAttribute('open','');msg('Scheda nativa autorizzata ma non collegata: puoi collegarla in fondo.');}
+    else{
+     const old=byId.get(id);$('catalog44Selection').textContent=old?.title||id;
+     const editor=$('catalog44Editor');editor.replaceChildren();
+     editor.append(eNode('p','Scheda storica consultabile: nessun collegamento nativo modificabile autorizzato. Non si possono inventare condizioni o effetti.'));
+     this.showEditorOnMobile();
+    }
+    return false;
+   }
+   chosen=entry.id;$('catalog44Search').value='';$('catalog44KindFilter').value='all';
+   display();this.showEditorOnMobile();$('catalog44Dialog').scrollTop=0;this.onCatalogChanged();return true;
   },
   openRegistry(id){
    if(!catalog.events.some(e=>e.id===id&&e.mode==='registry'))return false;
@@ -764,21 +782,7 @@ const UnifiedCatalogRules44={
    }
    return false;
   },
-  onSelectHistorical(id){
-   const inspector=document.getElementById('inspectorContent');if(!inspector||!id)return;
-   // Consultazione storica: niente secondo percorso editoriale.
-   inspector.querySelector('.editor-inspecthead')?.querySelectorAll('button').forEach(b=>{
-    if(/^[✎⧉＋]/u.test((b.textContent||'').trim()))b.remove();
-   });
-   const linked=catalog.events.some(e=>e.id===id&&e.mode==='native-presentation');
-   const authorized=!linked&&NativeContracts53.templates().some(e=>e.id===id);
-   const box=eNode('div');box.className='atlas519-entry';
-   const title=eNode('strong',linked?'Scheda nativa collegata':authorized?'Scheda nativa collegabile':'Scheda storica documentale');
-   const description=eNode('p',linked?'Il catalogo può modificare i testi autorizzati, mantenendo gli effetti del motore originale.':authorized?'Il motore autorizza questo collegamento, da aggiungere esplicitamente al catalogo.':'Questa scheda non possiede ancora un binding nativo autorizzato. La sua presenza nella mappa non permette di inventarne attivazioni o effetti.');
-   box.append(title,description);
-   if(linked||authorized){const btn=eNode('button',linked?'✎ Modifica nel catalogo':'＋ Apri scheda collegabile');btn.type='button';btn.onclick=()=>this.openNative(id);box.append(btn);}
-   inspector.prepend(box);
-  }
+  onSelectHistorical(id){return this.selectFromMap(id);}
  };
  window.AtlasBridge519=bridge519;
  $('focusRegistry520').onclick=()=>bridge519.focusRegistry();
