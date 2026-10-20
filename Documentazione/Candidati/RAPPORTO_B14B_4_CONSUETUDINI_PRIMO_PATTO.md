@@ -25,3 +25,9 @@ Data: 20 ottobre 2026. **Candidate non ufficiali, collaudo Chromium non ancora c
 1. Correggere le eventuali anomalie segnalate dal workflow, senza promuovere prematuramente queste versioni.
 2. Parametrizzare in blocchi distinti la tutela locale, WorkCustom e le riforme di «Il Peso delle Tradizioni» dopo la ricognizione dei vincoli reali.
 3. Conservare `MANIFEST.json` e gli ufficiali invariati.
+
+
+## VERIFICA SUCCESSIVA — BLOCCO CRITICO (20 ottobre 2026)
+GitHub Actions run 39409813220 **FAIL**: 24 PASS, 1 FAIL. Il test `B14B/4` fallisce con `Primo Patto assente`.
+Diagnosi verificata direttamente nei blob delle candidate v1.62.71 e v5.37: il `<script id="unifiedCatalogData">` non contiene alcun evento con `id: primo-patto`. I motori SocialEngine e il validatore riconoscono la nuova proprietà `customRules`, ma l'Atlante non può mostrare/esportare quel record attraverso il catalogo unificato. È un difetto funzionale P1 e non soltanto un problema del test.
+**Non promuovere v1.62.71/v5.37.** Richiesta correzione in candidate successive: aggiungere il binding nativo `primo-patto` in `unifiedCatalogData` di entrambi gli HTML, con `kind:social`, `runtime:first-pact`, sei ID `scorte_comuni,sostegno_giovani,sostegno_adulti,sostegno_fragili,tutela_locale,autonomia`, attivazione `SocialEngine` chiave `first-pact` e risoluzione `SocialEngine.resolve`; verificare `NativeSlotRegistry`, baseline, importazione, editor e salvataggio. Una prima operazione di scrittura del file integrale è stata bloccata dall'ambiente, dunque **nessuna correzione verificata è pubblicata**. Non dichiarare il blocco concluso.
