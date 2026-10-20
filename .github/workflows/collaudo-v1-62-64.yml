@@ -1,0 +1,35 @@
+name: Collaudo browser Mio Civ v1.62.64
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/collaudo-v1-62-64.yml'
+      - 'Test/Candidati/COLLAUDO_GIOCO_v1_62_64.cjs'
+      - 'Gioco/Candidati/MioCiv_LePrimeLune_v1_62_64_Capacita_Coorti_CANDIDATO.html'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  collaudo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install test browser
+        run: |
+          npm install --prefix Test/Candidati --no-save --no-audit --no-fund playwright@1.58.2
+          ./Test/Candidati/node_modules/.bin/playwright install --with-deps chromium
+      - name: Validate test syntax
+        run: node --check Test/Candidati/COLLAUDO_GIOCO_v1_62_64.cjs
+      - name: Execute full browser collaudo
+        run: node Test/Candidati/COLLAUDO_GIOCO_v1_62_64.cjs
+      - name: Upload report including failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: collaudo-v1-62-64-${{ github.run_id }}
+          path: Test/Risultati/Collaudo_v1_62_64/
+          if-no-files-found: warn
