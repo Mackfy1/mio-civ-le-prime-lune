@@ -1,0 +1,263 @@
+const WorkEngine={
+  plan(region,c,workers,seasonName,reservation=null){
+    const raw=effectivePriorities(region.id)||{},p={},active={};
+    const eco=RegionEngine.ensure(region,region.id),fauna=FaunaEngine.ensure(region,region.id);
+    const terrain=EXCEL_CIV_MODEL.terrain[EXCEL_REGION_MODEL.regions[region.id].terreno];
+    for(const k of WORK_NAMES){
+      p[k]=EconomicVBA.priority(raw[k]);
+      if(k==='raccolta')active[k]=Object.values(effectiveHarvest(region.id)).some(v=>EconomicVBA.priority(v)>0);
+      else if(k==='estrazione')active[k]=EconomicVBA.priority(effectiveExtraction(region.id).materiali)>0;
+      else if(k==='coltivazione')active[k]=Boolean(S.unlocked.coltivazione)&&AgricultureEngine.isActive(c,seasonName);
+      else if(k==='pesca')active[k]=(terrain?.pesca||0)>0;
+      else active[k]=true;
+    }
+    // v1.18: un'attività indisponibile non trattiene una quota di lavoro.
+    // Il surplus di cura delle mandrie è ripartito fra le attività abilitate,
+    // senza favorire in automatico la produzione alimentare.
+    if(!LivestockEngine.active(c))active.allevamento=false;
+     // Le proibizioni culturali sono più forti delle priorità numeriche.
+     for(const k of WORK_NAMES)if(WorkCustom.rule(k)==='nessuno')active[k]=false;
+     const base=EconomicVBA.shares(p,active);
+     const groups=WorkCohorts.groups(c,workers);
+     // Capacità riservata PRIMA di qualsiasi ripartizione produttiva.
+     // Usa le stesse coorti e le consuetudini dell'allevamento; nessun lavoratore duplicato.
+     let directReserved=0;
+     if(reservation?.species){
+       for(const g of groups){
+         if(!WorkCustom.allows('allevamento',g.sex))continue;
+         const take=Math.min(g.capacity,Math.max(0,DirectBreedingAttempt557.workCost-directReserved));
+         if(take>0){g.capacity-=take;g.jobs.avvicinamentoDiretto=take;directReserved+=take;}
+         if(directReserved>=DirectBreedingAttempt557.workCost-1e-9)break;
+       }
+       // Nessuna riserva parziale: in tal caso il tentativo resta non eseguito.
+       if(directReserved<DirectBreedingAttempt557.workCost-1e-9){
+         for(const g of groups){g.capacity+=g.jobs.avvicinamentoDiretto||0;delete g.jobs.avvicinamentoDiretto;}
+         directReserved=0;
+       }
+       workers=Math.max(0,workers-directReserved);
+     }
+     const restricted=directReserved>0||WORK_NAMES.some(k=>active[k]&&p[k]>0&&WorkCustom.rule(k)!=='tutti');
+     if(restricted){
+       WorkCohorts.assign(groups,active,p);
+       let totals=WorkCohorts.totals(groups);
+       if(totals.allevamento>0){
+         const care=LivestockEngine.allocateCare(c,workers,totals.allevamento,1);
+         WorkCohorts.rebalanceHerd(groups,active,p,Math.min(totals.allevamento,Math.max(0,care.used)));
+         totals=WorkCohorts.totals(groups);
+       }
+       const used=Object.values(totals).reduce((a,v)=>a+v,0);
+       return {assignments:totals,first:Object.fromEntries(WORK_NAMES.map(k=>[k,workers*(base[k]||0)])),
+         eligible:Object.fromEntries(WORK_NAMES.map(k=>[k,active[k]&&p[k]>0])),priorities:p,
+         available:workers,unused:Math.max(0,workers-used),directReserved,cohorts:WorkCohorts.snapshot(groups)};
+     }
+    const qs={...base};
+    if(qs.allevamento>0&&workers>0){
+      const care=LivestockEngine.allocateCare(c,workers,workers*qs.allevamento,1);
+      const realShare=Math.min(qs.allevamento,Math.max(0,care.used/workers));
+      const excess=Math.max(0,qs.allevamento-realShare);
+      qs.allevamento=realShare;
+      if(excess>0){
+        const recipients=WORK_NAMES.filter(k=>k!=='allevamento'&&active[k]&&p[k]>0);
+        const totalWeight=recipients.reduce((sum,k)=>sum+EconomicVBA.weight(p[k]),0);
+        if(totalWeight>0)for(const k of recipients)qs[k]+=excess*EconomicVBA.weight(p[k])/totalWeight;
+      }
+    }
+    const assignments=Object.fromEntries(WORK_NAMES.map(k=>[k,Math.max(0,workers*(qs[k]||0))]));
+    const used=Object.values(assignments).reduce((a,b)=>a+b,0);
+    const unused=Math.max(0,workers-used);
+     // Nessuna limitazione: disaggregazione puramente informativa, senza
+     // alterare le formule del lavoro già verificate dalla v1.59.
+     if(workers>0)for(const g of groups)for(const k of WORK_NAMES)
+       if(assignments[k]>0)g.jobs[k]=assignments[k]*g.capacity/workers;
+     return {assignments,cohorts:WorkCohorts.snapshot(groups),first:Object.fromEntries(WORK_NAMES.map(k=>[k,workers*(base[k]||0)])),
+      eligible:Object.fromEntries(WORK_NAMES.map(k=>[k,active[k]&&p[k]>0])),priorities:p,
+      available:workers,unused,directReserved};
+  }
+};
+const RaccoltaEngine={
+  collect(region,c,working,toolFactor,seasonName){
+    const eco=RegionEngine.ensure(region,region.id);
+    const avail={commestibile:eco.resources.commestibile.stock,foraggio:eco.resources.foraggio.stock,
+      legname:eco.resources.legname.stock,medicinali:eco.resources.medicinale.stock};
+    const seasonal=WORK_V033.seasonGather[seasonName]??1;
+    const skill=clamp(c.skills?.raccolta||0,0,100);
+    const capacity=Math.max(0,working)*WORK_V033.baseGatherEfficiency*(.5+skill/100)*seasonal*Math.max(0,toolFactor);
+    const result=EconomicVBA.harvest(capacity,effectiveHarvest(region.id),avail);
+    for(const [key,value] of Object.entries(result.production))if(value>0){
+      const stockKey=key==='medicinali'?'medicinale':key;
+      result.production[key]=RegionEngine.consume(region,stockKey,value);
+    }
+    return result;
+  }
+};
+
+/* v0.36 — porting di modEconomia: PreparaAttrezzaturaGiorno,
+   ProduciArtigianatoRegione e CalcolaLavoroNecessarioInfrastruttura.
+   I valori iniziali corrispondono a modConfig e Civ Attrezzatura; i dati
+   per-regione sono modificabili nel laboratorio tecnico. */
+const EquipmentEngine={
+  keys:['raccolta','coltivazione','caccia','pesca','allevamento','artigianato','esplorazione','estrazione'],
+  infra:['abitazioni','stoccaggio','contenimento'],
+  ensure(c){
+    if(!c.tools)c.tools={};
+    for(const k of this.keys)c.tools[k]=Math.max(0,Number(c.tools[k])||0);
+    if(!c.equipmentConfig)c.equipmentConfig={};
+    for(const k of this.keys){
+      const x=c.equipmentConfig[k]||{};
+      c.equipmentConfig[k]={priority:Math.max(0,Number(x.priority??1)||0),wear:Math.max(0,Number(x.wear??.001)||0),
+        materialCost:Math.max(0,Number(x.materialCost??1)||0),woodCost:Math.max(0,Number(x.woodCost??1)||0),bonus:Math.max(0,Number(x.bonus??.1)||0)};
+    }
+    if(!c.infrastructure)c.infrastructure={};if(!c.buildProgress)c.buildProgress={};
+    if(!c.infrastructureConfig)c.infrastructureConfig={};
+    for(const [i,k] of this.infra.entries()){
+      c.infrastructure[k]=Math.max(0,Number(c.infrastructure[k])||0);
+      const d=EXCEL_CIV_MODEL.infrastructure[k],x=c.infrastructureConfig[k]||{};
+      c.infrastructureConfig[k]={priority:Math.max(0,Number(x.priority??d.priority)||0),
+        materialCost:Math.max(0,Number(x.materialCost??d.costMaterial)||0),woodCost:Math.max(0,Number(x.woodCost??d.costWood)||0),
+        workLot:Math.max(.000001,Number(x.workLot??d.workLot)||d.workLot),capacityLot:Math.max(.000001,Number(x.capacityLot??d.capacityLot)||d.capacityLot)};
+      const progress=Math.max(0,Number(c.buildProgress[k])||0);
+      c.buildProgress[k]=progress%c.infrastructureConfig[k].workLot;
+    }
+    return c;
+  },
+  prepare(c,shares){
+    this.ensure(c);const manual=clamp(Number(c.skills?.manualita)||0,0,100);
+    const target={},coverage={},mult={},afterWear={},wearLoss={};
+    for(const k of this.keys){
+      const work=Math.max(0,Number(shares[k])||0); // esplorazione non è una priorità lavorativa
+      const stock=Math.max(0,c.tools[k]),d=c.equipmentConfig[k];
+      target[k]=work;coverage[k]=work<=0?1:clamp(stock/work,0,1);
+      mult[k]=1+d.bonus*coverage[k];
+      wearLoss[k]=Math.min(stock,work)*d.wear*(1-.5*manual/100);
+      afterWear[k]=Math.max(0,stock-wearLoss[k]);
+    }
+    return {target,coverage,mult,afterWear,wearLoss};
+  },
+  infrastructureWork(cap,need,lotCapacity,lotWork,progress){
+    const deficit=Math.max(0,need-cap);
+    if(deficit<=0||lotCapacity<=0||lotWork<=0)return 0;
+    const lots=Math.ceil(Math.max(0,deficit-1e-7)/lotCapacity);
+    return Math.max(0,lots*lotWork-progress);
+  },
+  craft(r,c,shares,prepared,forageNeed=0){
+    this.ensure(c);
+    const priorityTasks=[],result={equipmentProduction:{},infrastructureWork:{},equipmentStock:{},infrastructureCapacity:{},
+      materialUsed:0,woodUsed:0,production:0,construction:0,constructionWork:0,artisansUsed:0,
+      artisanCapacity:0,needInfrastructure:{},workNeededInfrastructure:{},wearLoss:{...prepared.wearLoss}};
+    const manual=clamp(Number(c.skills?.manualita)||0,0,100);
+    const artisans=prepared.target.artigianato||0;
+    const perWorker=.25*(.5+manual/100)*(prepared.mult.artigianato||1);
+    let availableWork=artisans*perWorker;result.artisanCapacity=availableWork;
+    let maxP=0;
+    for(const k of this.keys){
+      result.equipmentProduction[k]=0;
+      result.equipmentStock[k]=prepared.afterWear[k];
+      const need=Math.max(0,prepared.target[k]-prepared.afterWear[k]);
+      const cfg=c.equipmentConfig[k];maxP=Math.max(maxP,Math.round(cfg.priority));
+      if(S.unlocked?.[k])priorityTasks.push({kind:'equipment',key:k,need,priority:Math.round(cfg.priority),costM:cfg.materialCost,costW:cfg.woodCost});
+    }
+    const needs={abitazioni:Math.max(0,r.pop),stoccaggio:Math.max(0,r.food)+Math.max(0,r.forage),contenimento:Math.max(0,forageNeed)};
+    for(const k of this.infra){
+      if(!S.unlocked?.infrastrutture){result.infrastructureWork[k]=0;result.infrastructureCapacity[k]=c.infrastructure[k];result.needInfrastructure[k]=0;result.workNeededInfrastructure[k]=0;continue;}
+      const cfg=c.infrastructureConfig[k];maxP=Math.max(maxP,Math.round(cfg.priority));
+      const need=this.infrastructureWork(c.infrastructure[k],needs[k],cfg.capacityLot,cfg.workLot,c.buildProgress[k]);
+      priorityTasks.push({kind:'infra',key:k,need,priority:Math.round(cfg.priority),costM:cfg.materialCost/cfg.workLot,costW:cfg.woodCost/cfg.workLot});
+      result.infrastructureWork[k]=0;result.infrastructureCapacity[k]=c.infrastructure[k];
+      result.needInfrastructure[k]=needs[k];result.workNeededInfrastructure[k]=need;
+    }
+    let material=Math.max(0,r.material),wood=Math.max(0,r.wood);
+    for(let p=1;p<=Math.min(maxP,99)&&availableWork>0;p++){
+      const group=priorityTasks.filter(x=>x.priority===p&&x.need>0);
+      const totalNeed=group.reduce((v,x)=>v+x.need,0);
+      if(totalNeed<=0)continue;
+      const groupCapacity=Math.min(availableWork,totalNeed);
+      const desired=group.map(x=>groupCapacity*x.need/totalNeed);
+      const reqM=group.reduce((v,x,i)=>v+desired[i]*x.costM,0),reqW=group.reduce((v,x,i)=>v+desired[i]*x.costW,0);
+      const scale=clamp(Math.min(1,reqM>0?material/reqM:1,reqW>0?wood/reqW:1),0,1);
+      let groupWork=0,groupMat=0,groupWood=0;
+      for(let i=0;i<group.length;i++){
+        const x=group[i],real=desired[i]*scale;groupWork+=real;groupMat+=real*x.costM;groupWood+=real*x.costW;
+        if(x.kind==='equipment'){
+          result.equipmentProduction[x.key]+=real;result.equipmentStock[x.key]+=real;
+          result.production+=real;
+        }else{
+          const cfg=c.infrastructureConfig[x.key];result.infrastructureWork[x.key]+=real;result.constructionWork+=real;
+          const sum=c.buildProgress[x.key]+real,lots=Math.floor(sum/cfg.workLot+1e-12);
+          const increase=lots*cfg.capacityLot;
+          if(lots>0){c.infrastructure[x.key]+=increase;result.construction+=increase;}
+          c.buildProgress[x.key]=Math.max(0,sum-lots*cfg.workLot);
+          result.infrastructureCapacity[x.key]=c.infrastructure[x.key];
+        }
+      }
+      result.materialUsed+=groupMat;result.woodUsed+=groupWood;
+      material=Math.max(0,material-groupMat);wood=Math.max(0,wood-groupWood);
+      availableWork=Math.max(0,availableWork-groupWork);
+    }
+    r.material=material;r.wood=wood;
+    for(const k of this.keys)c.tools[k]=Math.max(0,result.equipmentStock[k]);
+    result.artisansUsed=perWorker>0?Math.min(artisans,(result.production+result.constructionWork)/perWorker):0;
+    return result;
+  }
+};
+
+/* v0.37: modCivilta.AggiornaAbilitaCivilta + modMorale.ApplicaFattoreMoraleAIncrementoAbilita.
+ * Base dei rapporti di uso calcolata dalle grandezze già esposte dal porting v0.36.
+ * L'esplorazione nel browser è una spedizione separata: gli adulti NON sono
+ * nuovamente aggiunti alla forza lavoro del campo. */
+const SkillsEngine={
+ keys:['raccolta','coltivazione','caccia','pesca','materiali','animali','piante','manualita','esplorazione'],
+ config:{learning:.01,loss:.002,maintenance:.05,plantsGather:.5,plantsFarm:.5,animalsHunt:.5,animalsHerd:.5,manualRoutine:.1,manualFirst:.15,artisanEpsilon:1e-6},
+ moraleFactor(morale){return clamp(.9+clamp(Number(morale)||0,0,100)/500,.9,1.1);},
+ ensure(c){if(!c.skills)c.skills={};for(const k of this.keys){let v=Number(c.skills[k]);c.skills[k]=clamp(Number.isFinite(v)?v:Number(EXCEL_CIV_MODEL.initialSkills[k])||0,0,100);}if(!c.lastSkills||typeof c.lastSkills!=='object')c.lastSkills={};},
+ // Formula VBA: decrescita da esposizione insufficiente; Manualità fa eccezione.
+ evolve(value,exposure,use,{manual=false,firstProjects=0,moraleFactor=1}={}){
+   const a=this.config,x=clamp(Number(value)||0,0,100),e=clamp(Number(exposure)||0,0,1),u=clamp(Number(use)||0,0,1);
+   const neglect=manual?(e>a.artisanEpsilon?0:1):Math.max(0,1-e/a.maintenance);
+   const positive=manual?(a.learning*a.manualRoutine*u+a.manualFirst*Math.max(0,firstProjects))*(1-x/100):a.learning*u*(1-x/100);
+   const negative=a.loss*neglect*(x/100);
+   // modMorale: solo l'incremento positivo NETTO viene moltiplicato per il morale.
+   const base=clamp(x+positive-negative,0,100),delta=base-x;
+   const after=delta>0?clamp(x+delta*moraleFactor,0,100):base;
+   return {after,change:after-x,exposure:e,use:u,neglect,positive,negative};
+ },
+ update(c,inputs){
+   this.ensure(c);
+   const work=Math.max(0,Number(inputs.work)||0),share=k=>work>0?clamp((Number(inputs.workers?.[k])||0)/work,0,1):0;
+   const g=this.config,source=c.skills;
+   const gather=share('raccolta'),farm=share('coltivazione'),hunt=share('caccia'),fish=share('pesca');
+   const grow=clamp(Number(inputs.growthActive)||0,0,1);
+   const gatherEfficiency=(Number(inputs.gatherPotential)||0)>0?clamp((Number(inputs.gatherActual)||0)/inputs.gatherPotential,0,1):0;
+   const preyAvailable=(Number(inputs.huntPotential)||0)>0?clamp((Number(inputs.huntTheoretical)||0)/inputs.huntPotential,0,1):0;
+   const extract=share('estrazione'),extractEfficiency=(Number(inputs.extractPotential)||0)>0?clamp((Number(inputs.extractActual)||0)/inputs.extractPotential,0,1):0;
+   const artisan=share('artigianato'),careTotal=Number(inputs.herdCaretakers)||0;
+   const herd=work>0?clamp(careTotal/work,0,1):0;
+   const herdPractice=work>0?clamp((Number(inputs.herdPracticed)||0)/work,0,1):0;
+   // Gli esploratori sono già assenti dal campo: non rientrano in `work`.
+   // Le quote delle altre abilità restano basate soltanto sui lavoratori presenti.
+   // Per Esplorazione, invece, normalizziamo sul lavoro complessivo
+   // (campo + spedizioni), senza aggiungere gli esploratori al lavoro economico.
+   const explorers=Math.max(0,Number(inputs.explorers)||0);
+   const researching=Math.min(explorers,Math.max(0,Number(inputs.explorationResearchWorkers)||0));
+   const expeditionWork=work+explorers;
+   const exploration=expeditionWork>0?clamp(explorers/expeditionWork,0,1):0;
+   const explorationPractice=expeditionWork>0?clamp(researching/expeditionWork,0,1):0;
+   const practices={
+    raccolta:[gather,gather],
+    coltivazione:[farm,farm*grow],
+    caccia:[hunt,hunt*preyAvailable],
+    pesca:[fish,(Number(inputs.fishActual)||0)>0?fish:0],
+    materiali:[extract,extract*extractEfficiency],
+    piante:[clamp(gather+farm*grow,0,1),clamp(gather*gatherEfficiency*g.plantsGather+farm*grow*g.plantsFarm,0,1)],
+    animali:[clamp(hunt+herd,0,1),clamp(g.animalsHunt*hunt*preyAvailable+g.animalsHerd*herdPractice,0,1)],
+    manualita:[artisan,artisan],
+    esplorazione:[exploration,explorationPractice]
+   };
+   const morale=this.moraleFactor(inputs.morale);
+   const leadershipLearningFactor=SocialEngine.leadershipLearningMultiplier();
+   const deltas={};for(const k of this.keys){const [exposure,use]=practices[k];const res=this.evolve(source[k],exposure,use,{manual:k==='manualita',firstProjects:k==='manualita'?(Number(inputs.firstProjects)||0):0,moraleFactor:morale*leadershipLearningFactor});source[k]=res.after;deltas[k]=res;}
+   c.lastSkills={deltas,moraleFactor:morale,leadershipLearningFactor,firstProjects:Math.max(0,Number(inputs.firstProjects)||0),day:inputs.day??0};
+   return c.lastSkills;
+ }
+};
+
+const EXCEL_FISHING_MODEL={"params":{"inlandGrowth":0.8,"kgPerFisher":7.0,"kgPerFood":17.5,"initialFraction":0.8,"coastFactor":1.0,"coastBandKm":1.0,"coastBiomassKgHa":60.0,"coastGrowth":0.8},"regions":{"r1":{"waterLevel":2,"factorInland":0.5,"inlandMax":2571.4285714285716,"inland":2133.5827341215318,"coastKm":0.0,"marineHabitat":0.0,"marineMax":0.0,"marine":0.0,"marineGrowth":0},"r2":{"waterLevel":3,"factorInland":1.0,"inlandMax":6428.571428571428,"inland":5333.956835303831,"coastKm":0.0,"marineHabitat":0.0,"marineMax":0.0,"marine":0.0,"marineGrowth":0},"r3":{"waterLevel":2,"factorInland":0.5,"inlandMax":2185.714285714286,"inland":1813.5453240033016,"coastKm":0.0,"marineHabitat":0.0,"marineMax":0.0,"marine":0.0,"marineGrowth":0},"r4":{"waterLevel":1,"factorInland":0.15,"inlandMax":171.42857142857142,"inland":142.23884894143532,"coastKm":0.0,"marineHabitat":0.0,"marineMax":0.0,"marine":0.0,"marineGrowth":0},"r5":{"waterLevel":2,"factorInland":0.8,"inlandMax":3857.1428571428573,"inland":3200.3741011822995,"coastKm":5.0,"marineHabitat":5.0,"marineMax":1714.2857142857142,"marine":1422.3884894143544,"marineGrowth":0.8},"r6":{"waterLevel":3,"factorInland":1.0,"inlandMax":21857.14285714286,"inland":17774.930668080353,"coastKm":10.0,"marineHabitat":10.0,"marineMax":3428.5714285714284,"marine":2518.7040202245435,"marineGrowth":0.8},"r7":{"waterLevel":0,"factorInland":0.0,"inlandMax":0.0,"inland":0.0,"coastKm":0.0,"marineHabitat":0.0,"marineMax":0.0,"marine":0.0,"marineGrowth":0},"r8":{"waterLevel":0,"factorInland":0.0,"inlandMax":0.0,"inland":0.0,"coastKm":0.0,"marineHabitat":0.0,"marineMax":0.0,"marine":0.0,"marineGrowth":0},"r9":{"waterLevel":0,"factorInland":0.0,"inlandMax":0.0,"inland":0.0,"coastKm":10.0,"marineHabitat":10.0,"marineMax":3428.5714285714284,"marine":2844.7769788287087,"marineGrowth":0.8},"r10":{"waterLevel":0,"factorInland":0.0,"inlandMax":0.0,"inland":0.0,"coastKm":10.0,"marineHabitat":10.0,"marineMax":3428.5714285714284,"marine":2844.7769788287087,"marineGrowth":0.8}}};

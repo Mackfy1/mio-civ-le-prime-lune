@@ -1,0 +1,189 @@
+const EventLab={
+ baseline:EventLabRules.clean(JSON.parse(document.getElementById('eventLabData').textContent)),
+ state(){
+  if(!S.eventLab||typeof S.eventLab!=='object')S.eventLab={enabled:false,ledger:{}};
+  return {get pack(){return UnifiedCatalogRules44.asRegistry(S.unifiedCatalog);},
+   get enabled(){return S.eventLab.enabled;},set enabled(v){S.eventLab.enabled=v;},
+   get ledger(){return S.eventLab.ledger;}};
+ },
+ current(){return this.state().pack;},
+ fmt(n){return Number(n).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});},
+ showValue(x){return x==null?'non disponibile':typeof x==='number'?this.fmt(x):Array.isArray(x)?x.join(', '):String(x);},
+ status(){const st=this.state(),n=Object.values(st.ledger).reduce((s,r)=>s+(Array.isArray(r?.history)?r.history.length:r?.status==='done'?1:0),0);return st.pack.drafts.length+' eventi · '+n+' occorrenze concluse · '+(st.enabled?'attivi':st.pack.schema===EventLabRules.schema?'non ancora attivati':'solo anteprima v0.1');},
+ install(){throw Error('Usa Importa catalogo unificato v5.9: il JSON laboratorio separato non è più modificabile.');},
+ enable(){
+  if(S.pending)throw Error('Completa prima la scelta obbligatoria.');
+  const st=this.state();if(st.pack.schema!==EventLabRules.schema)throw Error('JSON 0.1 compatibile solo in anteprima. Esporta 0.2 dall’Atlante v4.3.');
+  st.enabled=!st.enabled;
+  if(!save(true)){st.enabled=!st.enabled;throw Error('Salvataggio attivazione fallito.');}
+  return st.enabled;
+ },
+ evaluateNow(){
+  const st=this.state(),pack=st.pack;
+  if(!st.enabled||pack.schema!==EventLabRules.schema||S.pending||S.expeditionReports?.length||S.eventLab.lastActivationDay===S.day)return false;
+  const facts={day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()},seed=S.world?.seed||'';
+  const candidates=[];
+  for(const e of pack.drafts.filter(e=>!Object.hasOwn(NativeSlotRegistry,e.id)&&!S.eventPack?.events?.some(x=>x.id===e.id))){
+   if(!EventLabRules.preview(e,facts).eligible)continue;
+   const speciesRule=e.conditions.find(c=>c.op==='species.match');
+   const choices=speciesRule?EventSpeciesContract529.matchAll(S,speciesRule).filter(name=>EventSpeciesContract529.compatible(e,name)).map(name=>({speciesName:name,ledgerId:e.id+'@'+name})):[{speciesName:null,ledgerId:e.id}];
+   for(const candidate of choices)if(EventSchedule59.assess(e,st.ledger[candidate.ledgerId],S.day,seed).eligible)
+    candidates.push({e,...candidate});
+  }
+  candidates.sort((a,b)=>{
+   const la=st.ledger[a.ledgerId]?.lastTriggeredDay??st.ledger[a.ledgerId]?.day??-1;
+   const lb=st.ledger[b.ledgerId]?.lastTriggeredDay??st.ledger[b.ledgerId]?.day??-1;
+   return la-lb||pack.drafts.indexOf(a.e)-pack.drafts.indexOf(b.e)||String(a.speciesName||'').localeCompare(String(b.speciesName||''),'it');
+  });
+  if(!candidates.length)return false;
+  const {e,speciesName,ledgerId}=candidates[0],old=st.ledger[ledgerId],key='registry:'+e.id+':'+(speciesName?speciesName+':':'')+(EventSchedule59.count(old)+1);
+  const next=JSON.parse(JSON.stringify(S)),pending=EventSchedule59.pending(old,key,S.day);
+  const rendered=text=>speciesName?String(text).replaceAll('{{specie}}',speciesName):String(text);
+  next.eventLab.lastActivationDay=S.day;
+  if(e.delivery==='chronicle'){
+   next.eventLab.ledger[ledgerId]=EventSchedule59.done(pending,S.day,null,'chronicle');
+   next.feed.unshift({id:'f'+next.day+'-'+(++next.iteration),type:'cronaca',title:rendered(e.title),
+    text:rendered(e.text),region:null,action:null,day:next.day,registryEventId:e.id,registrySpecies:speciesName,occurrenceKey:key});
+   if(next.feed.length>180)next.feed.length=180;
+  }else if(e.delivery==='decision'){
+   next.eventLab.ledger[ledgerId]=pending;
+   next.pending={kind:'registry-lab',eventId:e.id,occurrenceKey:key,ledgerId,speciesName};
+   next.feed.unshift({id:'f'+next.day+'-'+(++next.iteration),type:'decisioni',title:rendered(e.title),
+    text:rendered(e.text),region:null,action:null,day:next.day,registryEventId:e.id,registrySpecies:speciesName,occurrenceKey:key});
+   if(next.feed.length>180)next.feed.length=180;
+  }else return false;
+  try{localStorage.setItem('miociv-v162-unified-pilot-local',JSON.stringify(next));}
+  catch(_){announce('Evento non registrato: salvataggio fallito.');return false;}
+  S=next;return true;
+ },
+ event(p){
+  const st=this.state(),r=st.ledger[p?.ledgerId||p?.eventId],e=st.pack.drafts.find(x=>x.id===p?.eventId);
+  if(!e||!r||r.key!==p.occurrenceKey||r.status!=='pending')return null;
+  if(e.delivery!=='decision')return null;
+  const rendered=v=>p.speciesName?String(v).replaceAll('{{specie}}',p.speciesName):String(v);
+  return {id:e.id,title:rendered(e.title),text:rendered(e.text),choices:e.choices.map(c=>[rendered(c.label),rendered(c.description),c.id,null])};
+ },
+ commit(p,index,ch){
+  const st=this.state(),e=st.pack.drafts.find(x=>x.id===p.eventId),r=st.ledger[p.ledgerId||p.eventId],choice=e?.choices[index];
+  if(!st.enabled||!e||e.delivery!=='decision'||!r||r.status!=='pending'||r.key!==p.occurrenceKey||!choice||choice.id!==ch[2]||S.pending?.occurrenceKey!==p.occurrenceKey)return {ok:false,message:'Scelta già completata o non valida.'};
+  // I dati sono controllati all'import, e la mutazione avviene su una copia dello stato.
+  const next=JSON.parse(JSON.stringify(S)),before=next.morale,resourceChanges=[],demographicChanges=[];
+  for(const a of choice.actions){
+   if(a.op==='species.knowledge.gain'){
+    const target=p.speciesName,rule=e.conditions.find(c=>c.op==='species.match');
+    if(!SpeciesKnowledgeContract13.valid(a)||!target||!rule||!EXCEL_FAUNA_MODEL.species[target]||!EventSpeciesContract529.matchAll(next,rule).includes(target)||!EventSpeciesContract529.compatible(e,target))return {ok:false,message:'Specie non più idonea: conoscenza non applicata.'};
+    const live=S;
+    try{S=next;SpeciesExperience.raise(target,'knowledge',a.value);}
+    finally{S=live;}
+   }
+   else if(a.op==='breeding.unlock'){
+    const target=p.speciesName,rule=e.conditions.find(c=>c.op==='species.match');
+    if(!target||!rule||!EventSpeciesContract529.matchAll(next,rule).includes(target)||!EventSpeciesContract529.compatible(e,target))return {ok:false,message:'Specie non più idonea, nessun effetto applicato.'};
+    if(!next.domestication?.species?.[target])return {ok:false,message:'Stato della specie non disponibile.'};
+    next.domestication.species[target].unlocked=true;
+    next.domestication.species[target].route=a.route;
+    if(!next.unlocked||typeof next.unlocked!=='object')next.unlocked={};
+    if(!next.discoveries||typeof next.discoveries!=='object')next.discoveries={};
+    next.unlocked.allevamento=true;next.discoveries.allevamento=true;
+   }
+   else if(a.op==='morale.delta')next.morale=clamp(next.morale+a.value,0,100);
+   else if(a.op==='chronicle.add'){
+    next.feed.unshift({id:'f'+next.day+'-'+(++next.iteration),type:'cronaca',title:e.title,text:p.speciesName?String(a.value).replaceAll('{{specie}}',p.speciesName):a.value,region:null,action:null,day:next.day});
+    if(next.feed.length>180)next.feed.length=180;
+   }else if(/^stock\.(food|wood|material|medicinal|forage)\.delta$/.test(a.op)){
+    const result=ResourceEventDelta57.apply(next,a);
+    if(!result.ok)return {ok:false,message:result.message};
+    resourceChanges.push(...result.changes);
+   }else if(UnifiedFaunaContract515.supports(a.op)){
+    const result=UnifiedFaunaEffects515.apply(next,a);
+    if(!result.ok)return {ok:false,message:result.message};
+   }else if(UnifiedWorkContract514.supports(a.op)){
+    const result=UnifiedWorkEffects514.apply(next,a);
+    if(!result.ok)return {ok:false,message:result.message};
+   }else if(UnifiedHealthContract513.supports(a.op)){
+    const result=UnifiedHealthEffects513.apply(next,a);
+    if(!result.ok)return {ok:false,message:result.message};
+   }else if(UnifiedSocialContract512.supported(a.op)){
+    const result=UnifiedSocialEffects512.apply(next,a);
+    if(!result.ok)return {ok:false,message:result.message};
+   }else if(a.op==='population.delta'){
+    const result=DemographicEventDelta58.apply(next,a);
+    if(!result.ok)return {ok:false,message:result.message};
+    demographicChanges.push(result.change);
+   }else return {ok:false,message:'Operazione sconosciuta: nessuna conseguenza.'};
+  }
+  const decision=next.feed.find(f=>f.type==='decisioni'&&f.registryEventId===e.id&&f.occurrenceKey===p.occurrenceKey&&!f.choice)||(r.count===1?next.feed.find(f=>f.type==='decisioni'&&f.registryEventId===e.id&&!f.occurrenceKey&&!f.choice):null)||(r.count===1?next.feed.find(f=>f.type==='decisioni'&&!f.registryEventId&&f.title===e.title&&!f.choice):null);
+  if(decision){const rendered=v=>p.speciesName?String(v).replaceAll('{{specie}}',p.speciesName):String(v);decision.choice=rendered(choice.label);decision.text='Scelta del giocatore: '+rendered(choice.label)+'.';decision.action=rendered(choice.description);decision.resolvedDay=next.day;}
+  else{
+   next.feed.unshift({id:'f'+next.day+'-'+(++next.iteration),type:'decisioni',title:e.title,text:'Scelta del giocatore: '+choice.label+'.',region:null,action:choice.description,day:next.day,choice:choice.label,resolvedDay:next.day,registryEventId:e.id,occurrenceKey:p.occurrenceKey});
+   if(next.feed.length>180)next.feed.length=180;
+  }
+  next.eventLab.ledger[p.ledgerId||e.id]=EventSchedule59.done(r,next.day,choice.id,'decision',resourceChanges,demographicChanges);
+  next.pending=null;
+  try{localStorage.setItem('miociv-v162-unified-pilot-local',JSON.stringify(next));}
+  catch(error){return {ok:false,message:'Salvataggio fallito, nessun effetto applicato.'};}
+  S=next;return {ok:true,committed:true,before,after:next.morale};
+ },
+ manager(){
+  const st=this.state(),facts={day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()};
+  const items=st.pack.drafts.map(e=>{
+   const preview=EventLabRules.preview(e,facts),rule=e.conditions.find(c=>c.op==='species.match'),names=rule?EventSpeciesContract529.matchAll(S,rule).filter(name=>EventSpeciesContract529.compatible(e,name)):[],key=rule?(names.length?e.id+'@'+names[0]:e.id):e.id;
+   const r=st.ledger[key],scheduling=EventSchedule59.assess(e,r,S.day,S.world?.seed||'');
+   const resolvedCount=rule?Object.entries(st.ledger).filter(([k])=>k.startsWith(e.id+'@')).reduce((sum,[,row])=>sum+EventSchedule59.count(row),0):EventSchedule59.count(r);
+   const resourcePreview=e.choices.map(choice=>{
+    const next=JSON.parse(JSON.stringify(S)),changes=[],demographicChanges=[],notes=[];let morale=S.morale;
+    for(const action of choice.actions){
+     if(action.op==='morale.delta')morale=Math.max(0,Math.min(100,morale+action.value));
+     else if(action.op==='chronicle.add')notes.push(action.value);
+     else if(action.op==='species.knowledge.gain'){
+      const eligible=rule?EventSpeciesContract529.matchAll(next,rule).filter(name=>EventSpeciesContract529.compatible(e,name)):[];
+      const name=eligible[0];if(!name||!SpeciesKnowledgeContract13.valid(action))return {label:choice.label,ok:false,error:'Specie non ammissibile per conoscenza.'};
+      notes.push('Conoscenza '+name+' +'+action.value+' (progressione calcolata dal motore)');
+     }
+     else if(action.op==='breeding.unlock'){
+      const eligible=rule?EventSpeciesContract529.matchAll(next,rule).filter(name=>EventSpeciesContract529.compatible(e,name)):[];
+      const name=eligible[0];if(!name||!next.domestication?.species?.[name])return {label:choice.label,ok:false,error:'Nessuna specie ammissibile da sbloccare.'};
+      notes.push('Sblocco allevamento: '+name+' · via '+action.route+' (nessun animale aggiunto)');
+     }
+     else if(UnifiedFaunaContract515.supports(action.op)){
+      const result=UnifiedFaunaEffects515.apply(next,action);
+      if(!result.ok)return {label:choice.label,ok:false,error:result.message};
+      notes.push(action.op+' · '+result.regionId+(result.changed?' · cambiata':' · invariata'));
+     }
+     else if(UnifiedWorkContract514.supports(action.op)){
+      const result=UnifiedWorkEffects514.apply(next,action);
+      if(!result.ok)return {label:choice.label,ok:false,error:result.message};
+      notes.push(action.op+(result.changed?' · modificata':' · invariata'));
+     }
+     else if(UnifiedHealthContract513.supports(action.op)){
+      const result=UnifiedHealthEffects513.apply(next,action);
+      if(!result.ok)return {label:choice.label,ok:false,error:result.message};
+      notes.push(action.op+' @ '+result.regionId);
+     }
+     else if(UnifiedSocialContract512.supported(action.op)){
+      const result=UnifiedSocialEffects512.apply(next,action);
+      if(!result.ok)return {label:choice.label,ok:false,error:result.message};
+      morale=next.morale;notes.push(action.op);
+     }
+     else if(action.op==='population.delta'){const result=DemographicEventDelta58.apply(next,action);if(!result.ok)return {label:choice.label,ok:false,error:result.message};demographicChanges.push(result.change);}
+     else{const result=ResourceEventDelta57.apply(next,action);if(!result.ok)return {label:choice.label,ok:false,error:result.message};changes.push(...result.changes);}
+    }return {label:choice.label,ok:true,morale,changes,demographicChanges,notes};
+   });
+   const checks=preview.checks.map(c=>'<li>'+esc(c.op)+': '+esc(this.showValue(c.actual))+' / '+esc(this.showValue(c.target))+' · '+(c.pass?'OK':'NON soddisfatta')+'</li>').join('');
+   const choices=resourcePreview.map(c=>'<li><b>'+esc(c.label)+'</b> → '+(c.ok?'morale '+this.fmt(facts.morale)+' → '+this.fmt(c.morale)+(c.changes.length?'; scorte: '+c.changes.map(r=>esc(r.regionId)+' '+esc(r.resource)+' '+this.fmt(r.before)+' → '+this.fmt(r.after)).join(', '):'')+(c.demographicChanges.length?'; coorti: '+c.demographicChanges.map(d=>esc(d.regionId)+' '+esc(d.sex)+' '+esc(d.band)+' '+d.before+' → '+d.after).join(', '):'')+(c.notes.length?'; cronaca / società: '+c.notes.map(esc).join(', '):''):'NON APPLICABILE: '+esc(c.error))+'</li>').join('');
+   const label=r?.status==='pending'?'decisione pendente':(!preview.eligible?'condizioni non soddisfatte':scheduling.eligible?'attivabile':'in attesa: '+scheduling.reason);
+   return '<details class="report-disclosure"><summary>'+esc(e.title)+' · '+esc(label)+'</summary><div class="report-disclosure-body"><p>'+esc(e.text)+'</p><p>Probabilità '+e.activation.chance+'% · intervallo '+e.activation.cooldownDays+' albe · massimo '+(e.activation.maxOccurrences===null?'illimitato':e.activation.maxOccurrences)+' · attivate '+resolvedCount+'</p><p>'+esc(scheduling.reason)+'</p><ul>'+checks+'</ul><b>Simulazione, non applicata da questa schermata:</b><ul>'+choices+'</ul></div></details>';
+  }).join('');
+  const button=st.pack.schema===EventLabRules.schema&&!S.pending;
+  const body='<p class="notice">L’anteprima legge esclusivamente gli eventi nuovi del catalogo v2; gli eventi si attivano secondo probabilità, ricorrenza e limite; il registro delle scelte è conservato.</p><p><b>'+esc(this.status())+'</b> · alba '+S.day+' · popolazione '+facts.population+' · morale '+this.fmt(facts.morale)+'</p><div class="modal-actions"><button class="btn-main" id="importUnifiedCatalog44" '+(S.pending?'disabled':'')+'>Importa JSON catalogo unico v2</button><button class="btn-outline" id="toggleEventLab" '+(button?'':'disabled')+'>'+(st.enabled?'Sospendi nuovi eventi':'Attiva eventi del laboratorio in partita')+'</button></div>'+(items||'<p>Nessun evento caricato.</p>')+'<p class="option-desc">Valutazione alla prossima alba disponibile: le scelte non vengono eseguite da questo pannello.</p>';
+  openModal(modalShell('ATLANTE v5.11 · CANDIDATO','Anteprima eventi del catalogo unico',body));
+ }
+};
+
+// Il prologo non passa dalle finestre degli eventi: ha punti di aggancio dedicati.
+const _originDescriptionV159=OriginEngine.description;
+OriginEngine.description=function(o){return NativeSlots.origin(o?.id,'intro',_originDescriptionV159.call(this,o));};
+const _originTitleV159=OriginEngine.title;
+OriginEngine.title=function(o){return NativeSlots.origin(o?.id,'title',_originTitleV159.call(this,o));};
+
+
