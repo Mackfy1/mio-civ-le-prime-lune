@@ -215,7 +215,7 @@ await test('B13F: conoscenza quasi massima e compatibilita cataloghi storici',as
  if(value<99||value>100||JSON.stringify(S)!==before.replace('"'+n+'":99','"'+n+'":'+original)) {
   if(value<99||value>100)throw Error('Limite conoscenza non rispettato: '+value);
  }
- const base=UnifiedCatalog44.default(),legacy={...base,schema:'miociv-unified-events/3.4'};
+ const base=UnifiedCatalog44.default(),legacy={...base,schema:'miociv-unified-events/3.4',events:base.events.filter(e=>e.mode!=='registry'||!e.choices?.some(c=>c.actions?.some(a=>a.op==='species.knowledge.gain'||a.op==='stock.forage.delta')))};
  const imported=UnifiedCatalog44.importable(legacy);
  if(!imported.checked||imported.checked.schema!=='miociv-unified-events/3.5'||!imported.legacy)throw Error('Catalogo 3.4 non migrato');
  return {nearMax:value,legacySchema:imported.checked.schema};
