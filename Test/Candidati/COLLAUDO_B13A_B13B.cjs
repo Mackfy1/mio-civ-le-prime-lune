@@ -2,12 +2,13 @@
 const fs=require('fs'),path=require('path'),http=require('http'),assert=require('assert/strict');
 const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'../..'),html=path.join(root,'Gioco/Candidati/MioCiv_LePrimeLune_v1_62_67_Ordine_Eventi_B13_CANDIDATO.html');
+const atlasHtml=path.join(root,'Atlante/Candidati/MioCiv_Atlante_v5_32_Foraggio_B13B_CANDIDATO.html');
 const out=path.join(root,'Test/Risultati/B13A_B13B');fs.mkdirSync(out,{recursive:true});
 let server,browser,page;const report={tests:[],errors:[],date:new Date().toISOString()};
 const test=async(name,fn)=>{try{let result=await fn();report.tests.push({name,ok:true,result});console.log('PASS',name)}catch(e){report.tests.push({name,ok:false,error:String(e)});report.errors.push(name+': '+String(e));console.error('FAIL',name,String(e))}};
 const evalGame=fn=>page.evaluate(fn);
 (async()=>{try{
-server=http.createServer((q,res)=>{res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});fs.createReadStream(html).pipe(res)});await new Promise(r=>server.listen(0,'127.0.0.1',r));
+server=http.createServer((q,res)=>{res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});fs.createReadStream(q.url==='/atlante'?atlasHtml:html).pipe(res)});await new Promise(r=>server.listen(0,'127.0.0.1',r));
 browser=await chromium.launch({headless:true,args:['--no-sandbox']});page=await browser.newPage();page.on('pageerror',e=>report.errors.push('Browser: '+e.message));
 await page.goto('http://127.0.0.1:'+server.address().port,{waitUntil:'load'});await page.waitForSelector('#dayBtn');
 await test('Catalogo v3.5: validazione nuove azioni e compatibilità',async()=>evalGame(()=>{
@@ -99,6 +100,25 @@ await test('B13C: specie non più idonea fra attivazione e scelta',async()=>eval
  if(result.ok||S.speciesExperience.knowledge[name]!==before||!S.pending)throw Error('Inidoneità specie non rispettata');
  return {rejected:true,knowledgeUnchanged:true};
 }));
+
+await test('B13C: Atlante v5.32 apre e conserva anteprima dichiarativa',async()=>{
+ const atlas=await browser.newPage();const errors=[];atlas.on('pageerror',e=>errors.push(e.message));
+ try{
+  await atlas.goto('http://127.0.0.1:'+server.address().port+'/atlante',{waitUntil:'load'});
+  const snapshot=await atlas.evaluate(()=>{
+   const before=JSON.stringify(D),catalog=UnifiedCatalog44.default();
+   const cleaned=UnifiedCatalog44.clean(JSON.parse(JSON.stringify(catalog)));
+   if(cleaned.schema!=='miociv-unified-events/3.5')throw Error('Catalogo Atlante non esportabile');
+   const species=SpeciesKnowledgeContract13.valid({op:'species.knowledge.gain',value:5});
+   const forage=ResourceEventDelta57.targetOk('main')&&!ResourceEventDelta57.targetOk('non-valida');
+   if(!species||!forage)throw Error('Contratti non disponibili');
+   if(JSON.stringify(D)!==before)throw Error('Anteprima muta il progetto Atlante');
+   return {schema:cleaned.schema,events:cleaned.events.length,projectUnchanged:true,editor:typeof AtlasEditor};
+  });
+  if(errors.length)throw Error('Errori browser Atlante: '+errors.join('; '));
+  return snapshot;
+ }finally{await atlas.close()}
+});
 }catch(e){report.errors.push('Fatal '+(e.stack||e));console.error(e)}finally{
  report.status=report.errors.length||report.tests.some(t=>!t.ok)?'failed':'passed';
  fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({status:report.status,passed:report.tests.filter(t=>t.ok).length,failed:report.tests.filter(t=>!t.ok).length,errors:report.errors.length}));
