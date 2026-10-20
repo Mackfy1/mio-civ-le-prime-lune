@@ -12,3 +12,9 @@ Il run `39440055225` ha mostrato tre errori di test dovuti a variabili interne A
 
 ## Limiti
 Si tratta di una pre-verifica tecnica dell'Atlante, non di autorizzazione al rilascio. Restano prove manuali complete dei flussi di lavoro editoriale, conservazione dati e esportazione/importazione di tutte le famiglie e di tutte le alternative decisionali. Le meccaniche native restano non completamente configurabili e i 43 record non implicano 43 percorsi end-to-end provati. Manifest, gioco ufficiale, Atlante ufficiale e STATO_PROGETTO invariati.
+
+## Collaudo 10A concluso
+- GitHub Actions: https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/39440729181
+- Job `118689533886`: `completed/success`; log `{"status":"passed","passed":68,"failed":0,"errors":0}`.
+- Le tre nuove prove sono PASS: caricamento Atlante, contratti condivisi e validazione antimanomissione con il Gioco. Le correzioni ai test intermedi sono registrate nei commit della suite.
+- Avviata fase 10B: esportazione reale delle 43 schede tramite UI e riapertura editor in Chromium. I risultati sono nel rapporto 10B separato.
