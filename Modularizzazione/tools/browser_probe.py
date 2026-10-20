@@ -275,6 +275,32 @@ GAME = r'''
    return true;
   }finally{S=original;}
  });
+
+ check("return_and_signal_catalog_validation", () => {
+  const catalog=JSON.parse(JSON.stringify(S.unifiedCatalog));
+  const ret=catalog.events.find(e=>e.id==="campo-abbandonato");
+  if(!ret)return false;
+  ret.returnSurvival={minimumPercent:62};
+  const limits={"prede-non-trovate":5,"morale-fragile":40,
+    "spedizione-richiede-attenzione":90,"avvicinarsi-dell-inverno-v1-42":18,
+    "la-fame-si-avvicina":4,"condizioni-avverse":5,
+    "tracce-nel-territorio":6,"materiali-superficiali-osservati":7};
+  for(const [id,value] of Object.entries(limits)){
+   const entry=catalog.events.find(e=>e.id===id);if(!entry)return false;
+   entry.nativeThreshold=value;
+  }
+  const valid=UnifiedCatalog44.clean(catalog);
+  if(valid.events.find(e=>e.id==="campo-abbandonato")?.returnSurvival?.minimumPercent!==62)return false;
+  for(const [id,value] of Object.entries(limits))if(valid.events.find(e=>e.id===id)?.nativeThreshold!==value)return false;
+  const broken=JSON.parse(JSON.stringify(valid));
+  broken.events.find(e=>e.id==="campo-abbandonato").returnSurvival.minimumPercent=101;
+  try{UnifiedCatalog44.clean(broken);return false;}catch(_){}
+  broken.events.find(e=>e.id==="campo-abbandonato").returnSurvival.minimumPercent=62;
+  broken.events.find(e=>e.id==="morale-fragile").nativeThreshold=101;
+  try{UnifiedCatalog44.clean(broken);return false;}catch(_){}
+  return ["origine-esploratori","origine-mandrie","origine-nuove-terre","origine-oltre-orizzonte"]
+    .every(id=>valid.events.some(e=>e.id===id&&e.kind==="origin"));
+ });
  check("game_save_json", () => {
   const ok = save(true);
   const raw = localStorage.getItem("miociv-v162-unified-pilot-local");
@@ -394,6 +420,33 @@ ATLAS = r'''
    }
    return true;
   } finally {if(prior===null)localStorage.removeItem(key);else localStorage.setItem(key,prior);}
+ });
+
+ check("atlas_return_and_signal_editors", () => {
+  const bridge=window.AtlasBridge519,key="miociv-atlante-catalogo-v529";
+  const old=localStorage.getItem(key);
+  const edits=[["campo-abbandonato","Ritorno · sopravvivenza minima (%)",62],
+   ["prede-non-trovate","Caccia · battute infruttuose",5],
+   ["morale-fragile","Morale · limite avviso",40],
+   ["spedizione-richiede-attenzione","Scorte spedizione · copertura %",90],
+   ["avvicinarsi-dell-inverno-v1-42","Inverno · anticipo avviso (albe)",18],
+   ["la-fame-si-avvicina","Fame · autonomia massima (albe)",4],
+   ["condizioni-avverse","Condizioni · progresso pericoli",5],
+   ["tracce-nel-territorio","Tracce · progresso fauna",6],
+   ["materiali-superficiali-osservati","Materiali · progresso osservazioni",7]];
+  try{
+   for(const [id,title,num] of edits){
+    if(!bridge.openNative(id))return false;
+    const input=[...document.querySelectorAll("#catalog44Editor label")]
+     .find(l=>l.textContent.includes(title))?.querySelector("input");
+    if(!input)return false;
+    input.value=String(num);input.dispatchEvent(new Event("change",{bubbles:true}));
+    const stored=JSON.parse(localStorage.getItem(key)||"null")?.events?.find(e=>e.id===id);
+    if((id==="campo-abbandonato"?stored?.returnSurvival?.minimumPercent:stored?.nativeThreshold)!==num)return false;
+   }
+   return ["origine-esploratori","origine-mandrie","origine-nuove-terre","origine-oltre-orizzonte"]
+    .every(id=>bridge.openNative(id));
+  }finally{if(old===null)localStorage.removeItem(key);else localStorage.setItem(key,old);}
  });
  check("atlas_export_project", () => {
   const click = HTMLAnchorElement.prototype.click;
