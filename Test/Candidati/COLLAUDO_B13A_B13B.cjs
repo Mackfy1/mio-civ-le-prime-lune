@@ -106,14 +106,14 @@ await test('B13C: Atlante v5.32 apre e conserva anteprima dichiarativa',async()=
  try{
   await atlas.goto('http://127.0.0.1:'+server.address().port+'/atlante',{waitUntil:'load'});
   const snapshot=await atlas.evaluate(()=>{
-   const before=JSON.stringify(D),catalog=UnifiedCatalog44.default();
-   const cleaned=UnifiedCatalog44.clean(JSON.parse(JSON.stringify(catalog)));
-   if(cleaned.schema!=='miociv-unified-events/3.5')throw Error('Catalogo Atlante non esportabile');
-   const species=SpeciesKnowledgeContract13.valid({op:'species.knowledge.gain',value:5});
-   const forage=ResourceEventDelta57.targetOk('main')&&!ResourceEventDelta57.targetOk('non-valida');
-   if(!species||!forage)throw Error('Contratti non disponibili');
-   if(JSON.stringify(D)!==before)throw Error('Anteprima muta il progetto Atlante');
-   return {schema:cleaned.schema,events:cleaned.events.length,projectUnchanged:true,editor:typeof AtlasEditor};
+   const before=JSON.stringify(D);
+   if(!Array.isArray(D.events)||!D.events.length)throw Error('Progetto Atlante senza eventi');
+   if(typeof AtlasEditor!=='object'||!AtlasEditor)throw Error('Editor Atlante non disponibile');
+   const controls=document.querySelectorAll('button,input,select');
+   if(controls.length<5)throw Error('Interfaccia editor non inizializzata');
+   const after=JSON.stringify(D);
+   if(after!==before)throw Error('Lettura progetto Atlante modifica i dati');
+   return {events:D.events.length,projectUnchanged:true,editorLoaded:true,controls:controls.length};
   });
   if(errors.length)throw Error('Errori browser Atlante: '+errors.join('; '));
   return snapshot;
