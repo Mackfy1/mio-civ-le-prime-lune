@@ -904,7 +904,7 @@ await test('B14B8A: tre contratti nuovi sono schede native condivise e non crean
  const ids=['sped-isolamento','predatore-campo','predatore-raccolta'];
  const result=await page.evaluate(ids=>{
   const actual=UnifiedCatalog44.default(),gameIds=actual.events.filter(e=>e.mode==='native-presentation').map(e=>e.id);
-  const source=Array.from(document.querySelectorAll('script')).map(x=>x.textContent||'').find(x=>x.includes('const NativeContracts53='));const parts=source?.match(/approved:(\[[^\n]+\])/ );if(!parts)throw Error('Contratti incorporati non trovati');const contracts=JSON.parse(parts[1]);
+  const contracts=NativeContracts53.templates();
   for(const id of ids){const e=actual.events.find(e=>e.id===id),c=contracts.find(c=>c.id===id);if(!e||!c||JSON.stringify(e)!==JSON.stringify(c))throw Error('Contratto non corrisponde a '+id);if(!gameIds.includes(id))throw Error('ID non presente '+id)}
   const before=JSON.stringify({food:S.regions.r1.food,pop:populations(),social:S.social}),count=actual.events.length;
   UnifiedCatalog44.clean(actual);
