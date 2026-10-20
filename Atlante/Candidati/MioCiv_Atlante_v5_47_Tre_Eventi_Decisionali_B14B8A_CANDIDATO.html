@@ -2264,7 +2264,7 @@ const UnifiedCatalogRules44={
 };
  const $=id=>document.getElementById(id),copy=x=>JSON.parse(JSON.stringify(x));
  const base=JSON.parse($('unifiedCatalogData').textContent);
- const baseline=[...JSON.parse($('unifiedV4Data').textContent).events,...base.events.filter(e=>e.mode==='native-presentation'&&!JSON.parse($('unifiedV4Data').textContent).events.some(x=>x.id===e.id))];
+ const baseline=[...JSON.parse($('unifiedV4Data').textContent).events,...base.events.filter(e=>e.mode==='native-presentation'&&!JSON.parse($('unifiedV4Data').textContent).events.some(x=>x.id===e.id)&&!NativeContracts53.approved.some(x=>x.id===e.id))];
  const key='miociv-atlante-catalogo-v529',previousKey='miociv-atlante-catalogo-v528';
  const reserved=Object.fromEntries(AtlasEditor.nativeSlotIds().map(id=>[id,true]));
  const validate=p=>UnifiedCatalogRules44.clean(p,baseline,reserved,NativeContracts53.templates());
