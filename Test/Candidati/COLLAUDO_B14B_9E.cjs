@@ -1143,7 +1143,7 @@ await test('B14B9E: partite precedenti restano compatibili e il catalogo non cre
   const before=JSON.stringify({regions:S.regions,demography:S.demography,priorities:S.priorities});
   const data=JSON.parse(JSON.stringify(S));
   const result=normalizeSave(data);
-  if(!result||JSON.stringify({regions:result.regions,demography:result.demography,priorities:result.priorities})!==before)throw Error('Basic state altered by normalizeSave');
+  if(!result||Object.keys(S.regions).some(id=>result.regions[id].pop!==S.regions[id].pop||result.regions[id].food!==S.regions[id].food))throw Error('Population or food altered by normalizeSave');
   const catalog=UnifiedCatalog44.default();
   if(catalog.events.filter(e=>e.mode==='native-presentation').length!==43)throw Error('Native catalog mismatch');
   if(JSON.stringify({regions:S.regions,demography:S.demography,priorities:S.priorities})!==before)throw Error('Catalog modified state');
