@@ -159,6 +159,27 @@ GAME = r'''
    return rule==="adulti"&&once===true&&S.foodCustom.rule==="adulti";
   } finally { S=original; }
  });
+
+ check("social_import_and_save_roundtrip", () => {
+  const original=S, key="miociv-v162-unified-pilot-local",old=localStorage.getItem(key);
+  try {
+   S=JSON.parse(JSON.stringify(original));S.pending=null;S.eventLab.enabled=false;
+   const catalogue=JSON.parse(JSON.stringify(S.unifiedCatalog));
+   catalogue.events.find(e=>e.id==="prima-voce").nativeStartDay=21;
+   catalogue.events.find(e=>e.id==="uno-molti").collectiveGuaranteePercent=47;
+   catalogue.events.find(e=>e.id==="primo-boccone").foodChoiceRules={
+    pari:"adulti",giovani:"giovani",adulti:"pari",fragili:"fragili"};
+   const n=UnifiedCatalog44.install(catalogue);
+   const disk=JSON.parse(localStorage.getItem(key)||"null");
+   const restored=load();
+   return n>=44&&disk?.unifiedCatalog?.events?.find(e=>e.id==="prima-voce")?.nativeStartDay===21&&
+    disk?.unifiedCatalog?.events?.find(e=>e.id==="uno-molti")?.collectiveGuaranteePercent===47&&
+    restored?.unifiedCatalog?.events?.find(e=>e.id==="primo-boccone")?.foodChoiceRules?.pari==="adulti";
+  } finally {
+   S=original;
+   if(old===null)localStorage.removeItem(key);else localStorage.setItem(key,old);
+  }
+ });
  check("game_save_json", () => {
   const ok = save(true);
   const raw = localStorage.getItem("miociv-v162-unified-pilot-local");
