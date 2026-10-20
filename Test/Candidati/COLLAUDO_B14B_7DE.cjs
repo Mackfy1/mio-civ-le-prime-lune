@@ -814,7 +814,7 @@ await test('B14B7F: confronto quantitativo nutrizione durante scarsità e caccia
  S=baseState('excel','B14B7F-NUTRIZIONE');S.origin.seen=true;S.social=SocialEngine.normalize(S.social);
  S.foodCustom.rule='giovani';S.foodCustom.decided=true;
  const r=Object.values(S.regions).find(x=>x.pop>0);if(!r?.civ)throw Error('Nessuna civiltà');
- const c=r.civ;DemographyV119.reconcile(c,Math.max(20,r.pop));const bands=DemographyV119.summary(c),need=bands.reduce((a,b)=>a+Math.max(0,b.food),0);
+ const c=r.civ;const m=Array(DemographyV119.months).fill(0),f=Array(DemographyV119.months).fill(0);for(const [age,boys,girls] of [[2,5,5],[25,10,10],[65,4,4]]){m[age*12]=boys;f[age*12]=girls}c.sexMonths={m,f};DemographySex.sync(c);r.pop=38;const bands=DemographyV119.summary(c),need=bands.reduce((a,b)=>a+Math.max(0,b.food),0);
  if(need<=0)throw Error('Fabbisogno assente');
  const supply=need*.25,adults=AGE_BANDS_V119[3].name;
  const workPlan={cohorts:[{band:adults,sex:'m',people:8,capacity:8,jobs:{caccia:8}}]};
