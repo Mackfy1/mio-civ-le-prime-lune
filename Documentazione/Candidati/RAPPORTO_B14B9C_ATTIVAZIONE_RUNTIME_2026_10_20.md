@@ -1,6 +1,6 @@
 # Mio Civ — Blocco 14B/9C · Attivazione effettiva e anti-replay
 
-**Data:** 20 ottobre 2026. **Stato:** test Chromium pubblicati, risultato da verificare.
+**Data:** 20 ottobre 2026. **Stato:** collaudo Chromium cumulativo completato con successo; nessuna promozione.
 
 ## Baseline
 Gioco candidato v1.62.87; Atlante candidato v5.50. Suite precedente B14B/9B (57 PASS, 0 FAIL). Nessuna modifica agli HTML o agli ufficiali.
@@ -19,3 +19,9 @@ I test ripristinano lo stato iniziale dopo l'esecuzione. L'iniezione della proba
 Non prova il ciclo completo delle albe, gli esiti di tutte le decisioni o la configurabilità meccanica. Per estendere i test occorre predisporre fixture di spedizioni e degli altri produttori con fattori di rischio reali e verificare persistenza/reload. Le 43 schede nel catalogo rimangono 43, ma non sono 43 prove end-to-end.
 
 Compatibilità: file ufficiali, manifest, schema salvataggi, alimentazione, coorti e Atlante non modificati. Rollback: suite 14B/9B.
+
+## Collaudo finale verificato
+- GitHub Actions: https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/39433258977
+- Job Chromium `118663515132`: `completed/success`.
+- Log: `{"status":"passed","passed":59,"failed":0,"errors":0}`.
+- Entrambi i nuovi test B14B/9C superati. I limiti di copertura sopra indicati restano validi.
