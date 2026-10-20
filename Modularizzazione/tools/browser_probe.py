@@ -358,6 +358,43 @@ GAME = r'''
    return HuntingWatch.threshold===2;
   }finally{S=original;}
  });
+
+ check("signal_morale_and_expedition_thresholds_real", () => {
+  const original=S;
+  try {
+   S=JSON.parse(JSON.stringify(original));
+   const card=id=>S.unifiedCatalog.events.find(e=>e.id===id);
+   S.morale=47;card("morale-fragile").nativeThreshold=48;
+   if(!CommunitySignals.morale().low)return false;
+   card("morale-fragile").nativeThreshold=40;
+   if(CommunitySignals.morale().low)return false;
+   S.expeditions=[{crew:3,survivors:3,food:999,injured:0,hungerDays:0,
+    phase:"travel",travelDays:1,expectedDays:2,delay:0,remainingDays:3}];
+   const e=S.expeditions[0],remaining=remainingExpeditionDays(e);
+   const required=e.survivors*DAILY_RATION*Math.max(1,remaining);
+   e.food=required*0.6;
+   card("spedizione-richiede-attenzione").nativeThreshold=80;
+   const yes=CommunitySignals.expedition().some(x=>x.expedition===e&&x.lowFood);
+   card("spedizione-richiede-attenzione").nativeThreshold=40;
+   const no=CommunitySignals.expedition().some(x=>x.expedition===e&&x.lowFood);
+   return yes&&!no;
+  }finally{S=original;}
+ });
+ check("automatic_expedition_observation_thresholds", () => {
+  const original=S;
+  try{
+   S=JSON.parse(JSON.stringify(original));
+   const cfg={condizioni:{"id":"condizioni-avverse",value:9,key:"pericoli"},
+    materiali:{"id":"materiali-superficiali-osservati",value:8,key:"materiali"}};
+   for(const [event,test] of Object.entries(cfg)){
+    S.unifiedCatalog.events.find(e=>e.id===test.id).nativeThreshold=test.value;
+    const exp={region:"r1",delay:0,eventObservations:[],started:S.day,triggered:[],log:[]};
+    resolveAutomaticExpeditionEvent(exp,event,{id:"r1",unknown:[]});
+    if(!exp.eventObservations.some(o=>o.key===test.key&&o.progress===test.value))return false;
+   }
+   return true;
+  }finally{S=original;}
+ });
  check("game_save_json", () => {
   const ok = save(true);
   const raw = localStorage.getItem("miociv-v162-unified-pilot-local");
