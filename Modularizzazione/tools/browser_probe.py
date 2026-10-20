@@ -21,6 +21,54 @@ GAME = r'''
  check("social_state", () => !!SocialEngine.normalize(S.social).philosophy);
  check("native_slots_import_empty", () => NativeSlots.clean(NativeSlots.empty()).patches.length === 0);
  check("native_registry", () => Object.keys(NativeSlotRegistry).length >= 43);
+
+ check("social_all_11_tuning_and_rejection", () => {
+  const old = S.unifiedCatalog;
+  const data = JSON.parse(JSON.stringify(old));
+  const byId = id => { const item=data.events.find(e=>e.id===id);if(!item)throw Error("missing "+id);return item; };
+  byId("prima-voce").foundation={
+   authorityPoints:{chief:-2,council:2,assembly:3,guides:1},
+   criteria:{chief:{forza:{deltas:{force:-2,openness:1},learningFactor:1.03}}}
+  };
+  byId("prima-voce").nativeStartDay=15;
+  byId("criteri-guide").title="I criteri modificabili";
+  byId("primo-patto").customRules={scorte_comuni:"fragili",sostegno_giovani:"adulti"};
+  byId("primo-patto").tutelaPriority=2;
+  byId("primo-patto").nativeStartDay=195;
+  byId("primo-boccone").foodChoiceRules={pari:"giovani",giovani:"fragili",adulti:"pari",fragili:"adulti"};
+  byId("primo-boccone").nativeStartDay=255;
+  byId("memoria-scorte").reserveDays={stagionale:17,inverno:48,emergenza:34};
+  byId("memoria-scorte").nativeStartDay=4;
+  byId("oltre-visibile").nativeStartDay=101;
+  byId("uno-molti").philosophyPoints={comune:3,autonomia:-3,reciprocita:1,aperto:0};
+  byId("uno-molti").collectiveGuaranteePercent=41;
+  byId("uno-molti").nativeStartDay=735;
+  byId("confini").philosophyPoints={apertura:3,prudenza:1,chiusura:-3,aperto:0};
+  byId("confini").nativeStartDay=1820;
+  byId("via-forza").philosophyPoints={determinazione:-3,mediazione:3,misura:1,aperto:0};
+  byId("via-forza").nativeStartDay=2900;
+  byId("peso-scelta").traditionWeights={razioni:2,garanzia:1,cacciatori:-1,accesso_lavoro:2,scorte:3,tutela:1};
+  byId("peso-riforma").nativeStartDay=3190;
+  byId("peso-riforma").workReform={adapt:"femmine",reform:"maschi"};
+  byId("peso-riforma").rationReform={adapt:"adulti",reform:"giovani"};
+  byId("peso-riforma").guaranteeReform={adapt:18,reform:39};
+  byId("peso-riforma").hunterReform={adapt:21,reform:0};
+  byId("peso-riforma").stockReform={adapt:"stagionale",reform:"inverno"};
+  byId("peso-riforma").protectionReform={adapt:3,reform:null};
+  try {
+   const valid=UnifiedCatalog44.clean(data);
+   S.unifiedCatalog=valid;
+   if(SocialEngine.activationDay("uno-molti",720)!==735 ||
+      SocialEngine.activationDay("peso-riforma",3150)!==3190 ||
+      SocialEngine.leadershipConfiguration().authorityPoints.chief!==-2)return false;
+   const saved=JSON.parse(JSON.stringify(S));
+   if(saved.unifiedCatalog.events.find(e=>e.id==="primo-boccone")?.foodChoiceRules?.pari!=="giovani")return false;
+   const malformed=JSON.parse(JSON.stringify(valid));
+   malformed.events.find(e=>e.id==="peso-riforma").guaranteeReform.adapt=101;
+   try { UnifiedCatalog44.clean(malformed);return false; }catch(_){}
+   return true;
+  } finally {S.unifiedCatalog=old;}
+ });
  check("game_save_json", () => {
   const ok = save(true);
   const raw = localStorage.getItem("miociv-v162-unified-pilot-local");
