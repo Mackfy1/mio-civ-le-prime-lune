@@ -99,6 +99,46 @@ GAME = r'''
    return S.social.philosophyScores.individualism===before;
   } finally { S=original; }
  });
+
+ check("social_food_stock_pact_and_reforms", () => {
+  const original=S;
+  try {
+   S=JSON.parse(JSON.stringify(original));S.social=SocialEngine.initial();
+   S.unifiedCatalog=JSON.parse(JSON.stringify(original.unifiedCatalog));
+   const config=(id,key,value)=>{const e=S.unifiedCatalog.events.find(e=>e.id===id);if(!e)throw Error(id);e[key]=value;};
+   config("memoria-scorte","reserveDays",{stagionale:17,inverno:48,emergenza:34});
+   config("primo-patto","customRules",{sostegno_giovani:"adulti"});
+   config("primo-boccone","foodChoiceRules",{pari:"fragili",giovani:"giovani",adulti:"adulti",fragili:"pari"});
+   config("peso-scelta","traditionWeights",{razioni:3,garanzia:0,cacciatori:0,accesso_lavoro:0,scorte:0,tutela:0});
+   config("peso-riforma","workReform",{adapt:"femmine",reform:"maschi"});
+   config("peso-riforma","rationReform",{adapt:"giovani",reform:"fragili"});
+   config("peso-riforma","guaranteeReform",{adapt:42,reform:17});
+   config("peso-riforma","hunterReform",{adapt:23,reform:0});
+   config("peso-riforma","stockReform",{adapt:"stagionale",reform:"inverno"});
+   config("peso-riforma","protectionReform",{adapt:3,reform:null});
+   if(StockEngine.days("stagionale")!==17||StockEngine.days("inverno")!==48||StockEngine.days("emergenza")!==34)return false;
+   SocialEngine.adoptFirstPact("sostegno_giovani",{regionId:"r1",kind:"test",scarcityDays:2});
+   if(S.foodCustom?.rule!=="adulti")return false;
+   SocialEngine.resolve({eventId:"food-rights"},0,["Condivisione","", "pari"]);
+   if(S.foodCustom?.rule!=="fragili")return false;
+   const ration=SocialEngine.traditionChanges({kind:"razioni",rule:"fragili"});
+   const guarantee=SocialEngine.traditionChanges({kind:"garanzia",floor:0.25});
+   const hunters=SocialEngine.traditionChanges({kind:"cacciatori"});
+   const work=SocialEngine.traditionChanges({kind:"accesso_lavoro",job:"raccolta",mode:"tutti"});
+   if(ration.adapt.rule!=="giovani"||ration.reform.rule!=="fragili"||
+      guarantee.adapt.floor!==0.42||guarantee.reform.floor!==0.17||
+      hunters.adapt.floor!==0.23||hunters.reform.floor!==0||
+      work.adapt.rule!=="femmine"||work.reform.rule!=="maschi")return false;
+   const stock=SocialEngine.traditionChanges({kind:"scorte",regionId:"r1"});
+   const protection=SocialEngine.traditionChanges({kind:"tutela",regionId:"r1",species:"Lupo"});
+   if(stock.adapt.policy!=="stagionale"||stock.reform.policy!=="inverno"||
+      protection.adapt.priority!==3||protection.reform.priority!==null)return false;
+   const withWeights=SocialEngine.traditionCandidates().find(x=>x.id==="razioni")?.weight;
+   config("peso-scelta","traditionWeights",{razioni:0,garanzia:0,cacciatori:0,accesso_lavoro:0,scorte:0,tutela:0});
+   const noWeights=SocialEngine.traditionCandidates().find(x=>x.id==="razioni")?.weight;
+   return typeof withWeights==="number"&&Math.abs((withWeights-noWeights)-3)<0.00001;
+  } finally {S=original;}
+ });
  check("game_save_json", () => {
   const ok = save(true);
   const raw = localStorage.getItem("miociv-v162-unified-pilot-local");
