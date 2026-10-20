@@ -1,8 +1,8 @@
 'use strict';
 const fs=require('fs'),path=require('path'),http=require('http'),assert=require('assert/strict');
 const {chromium}=require('playwright');
-const root=path.resolve(__dirname,'../..'),html=path.join(root,'Gioco/Candidati/MioCiv_LePrimeLune_v1_62_69_Criteri_Guide_B14B_CANDIDATO.html');
-const atlasHtml=path.join(root,'Atlante/Candidati/MioCiv_Atlante_v5_35_Criteri_Guide_B14B_CANDIDATO.html');
+const root=path.resolve(__dirname,'../..'),html=path.join(root,'Gioco/Candidati/MioCiv_LePrimeLune_v1_62_70_Criteri_Completi_B14B_CANDIDATO.html');
+const atlasHtml=path.join(root,'Atlante/Candidati/MioCiv_Atlante_v5_36_Criteri_Completi_B14B_CANDIDATO.html');
 const out=path.join(root,'Test/Risultati/B13A_B13B');fs.mkdirSync(out,{recursive:true});
 let server,browser,page;const report={tests:[],errors:[],date:new Date().toISOString()};
 const test=async(name,fn)=>{try{let result=await fn();report.tests.push({name,ok:true,result});console.log('PASS',name)}catch(e){report.tests.push({name,ok:false,error:String(e)});report.errors.push(name+': '+String(e));console.error('FAIL',name,String(e))}};
@@ -382,6 +382,38 @@ await test('B14B/2: criterio guida editato in Atlante influenza scelta nativa un
    return {before,after,twice,criterion:S.social.institution.selection?.id};
   },pack);
   if(result.before!==0||result.after!==-2||result.twice!==-2||result.criterion!=='forza')throw Error('Scelta fondativa errata '+JSON.stringify(result));
+  return result;
+ }finally{await atlas.close()}
+});
+
+await test('B14B/3: sedici criteri, effetti multipli, learningFactor e ID non autorizzati',async()=>{
+ const atlas=await browser.newPage({acceptDownloads:true});
+ try{
+  await atlas.goto('http://127.0.0.1:'+server.address().port+'/atlante',{waitUntil:'load'});
+  await atlas.evaluate(()=>AtlasBridge519.openNative('prima-voce'));
+  const editor=atlas.locator('#catalog44Editor');
+  for(const [label,value] of [['guides · rotazione · authority','2'],['guides · rotazione · tradition','-2'],['guides · esperienza · learningFactor','1.04']]){
+   const field=editor.locator('label').filter({hasText:label}).locator('input');
+   if(await field.count()!==1)throw Error('Campo criterio non unico: '+label);
+   await field.fill(value);await field.press('Tab');
+  }
+  const [download]=await Promise.all([atlas.waitForEvent('download'),atlas.locator('#catalog44Export').click()]);
+  const pack=JSON.parse(fs.readFileSync(await download.path(),'utf8'));
+  const native=pack.events.find(e=>e.id==='prima-voce');
+  if(native.foundation.criteria.guides.rotazione.deltas.authority!==2||native.foundation.criteria.guides.rotazione.deltas.tradition!==-2||native.foundation.criteria.guides.esperienza.learningFactor!==1.04)throw Error('Esportazione criteri incompleta');
+  const result=await page.evaluate(pack=>{
+   S.pending=null;UnifiedCatalog44.install(pack);S.social=SocialEngine.initial();
+   SocialEngine.adoptInstitution('guides');
+   const preview=SocialEngine.institutionSelectionEvent({institutionId:'guides'}).choices.find(c=>c[2]==='rotazione')[3];
+   SocialEngine.adoptInstitutionSelection('rotazione');
+   const after={authority:S.social.philosophyScores.authority,tradition:S.social.philosophyScores.tradition};
+   SocialEngine.adoptInstitutionSelection('rotazione');
+   const noDuplicate=S.social.philosophyScores.tradition===after.tradition;
+   const bad=JSON.parse(JSON.stringify(pack));bad.events.find(e=>e.id==='prima-voce').foundation.criteria.guides.falso={deltas:{force:1},learningFactor:1};
+   let rejected=false;try{UnifiedCatalog44.clean(bad)}catch(_){rejected=true}
+   return {preview,after,noDuplicate,rejected};
+  },pack);
+  if(!result.preview.includes('authority: +2')||!result.preview.includes('tradition: -2')||result.after.tradition!==-2||!result.noDuplicate||!result.rejected)throw Error('Criterio multiplo fallito '+JSON.stringify(result));
   return result;
  }finally{await atlas.close()}
 });
