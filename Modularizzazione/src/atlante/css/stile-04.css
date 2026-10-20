@@ -1,0 +1,48 @@
+
+/* Il catalogo è lo spazio principale; il vecchio workspace resta nel file per compatibilità. */
+body>.shell{display:none!important}
+#catalog44Dialog.atlas-primary{display:block!important;position:static;width:min(1500px,calc(100% - 24px));max-width:none;max-height:none;overflow:visible;margin:18px auto 55px;padding:0;background:transparent;border:0;box-shadow:none;color:#efe6d4}
+#catalog44Dialog .atlas-518-hero{display:flex;justify-content:space-between;align-items:center;gap:24px;background:linear-gradient(115deg,#244036,#182b27);border:1px solid #587862;border-radius:14px;padding:24px;margin-bottom:14px}
+#catalog44Dialog .atlas-518-eyebrow{font-size:11px;letter-spacing:.13em;color:#e7c68d;font-weight:800}
+#catalog44Dialog .atlas-518-hero h2{font:normal clamp(26px,3vw,38px) Georgia,serif;color:#f5e6c8;margin:4px 0 9px}
+#catalog44Dialog .atlas-518-hero p{max-width:730px;margin:0;color:#c5d6c5}
+#catalog44Dialog .atlas-518-version{display:grid;gap:5px;border-left:1px solid #678373;padding-left:22px;min-width:212px;font-size:13px;color:#bed3bd}
+#catalog44Dialog .atlas-518-version strong{font-size:16px;color:#f4dfb6}
+#catalog44Dialog .atlas-518-version small{color:#daba8b}
+#catalog44Dialog .atlas-518-toolbar{margin:0 0 12px;padding:14px;align-items:end;background:#1a322a;border:1px solid #4c6b56;border-radius:12px}
+#catalog44Dialog .atlas-518-toolbar label{font-size:12px;color:#d8dfcc}
+#catalog44Dialog .atlas-518-toolbar select{min-width:160px}
+#catalog44Dialog button.atlas-518-primary{background:#e4c48d;color:#172921;border-color:#e4c48d;font-weight:800}
+#catalog44Dialog button.atlas-518-primary:hover{background:#f8dca6}
+#catalog44Dialog .atlas-518-status{margin:10px 0 13px;border-left:3px solid #e4c48d;background:#233b31;border-radius:7px;padding:10px 14px;min-height:40px}
+#catalog44Dialog .atlas-518-grid{grid-template-columns:minmax(245px,300px) minmax(0,1fr);gap:16px;align-items:start}
+#catalog44Dialog .atlas-518-side,#catalog44Dialog .atlas-518-work{min-width:0;background:#192f28;border:1px solid #4d6d5b;border-radius:12px;padding:16px}
+#catalog44Dialog .atlas-518-side h3{font:normal 24px Georgia,serif;color:#efdab0;margin:0 0 12px}
+#catalog44Dialog .atlas-518-side label{color:#d1dacb;font-size:12px;margin-bottom:9px}
+#catalog44Dialog .atlas-518-side input,#catalog44Dialog .atlas-518-side select{width:100%;padding:10px;border-radius:7px}
+#catalog44Dialog #catalog44Count{font-size:12px;color:#e1c994;margin:8px 0}
+#catalog44Dialog .cat44-list{display:flex;flex-direction:column;gap:5px;max-height:730px;overflow:auto;padding-right:4px}
+#catalog44Dialog .cat44-list h4{margin:12px 0 3px;color:#e5c38d;letter-spacing:.07em;text-transform:uppercase;font-size:11px}
+#catalog44Dialog .cat44-list button{text-align:left;padding:10px;border-radius:8px;white-space:normal;overflow-wrap:anywhere}
+#catalog44Dialog .cat44-list button[aria-current="true"]{background:#e5cb9b;color:#193126;border-color:#e5cb9b;font-weight:800}
+#catalog44Dialog .cat44-list button:hover:not([aria-current="true"]){background:#3d604a}
+#catalog44Dialog .atlas-518-work{padding:20px 25px;min-height:520px}
+#catalog44Dialog .atlas-518-selected{border-bottom:1px solid #56705b;margin-bottom:15px;padding-bottom:15px}
+#catalog44Dialog .atlas-518-selected span{color:#e5c38d;font-size:10px;font-weight:800;letter-spacing:.1em}
+#catalog44Dialog .atlas-518-selected strong{display:block;font:normal 25px Georgia,serif;color:#f1dfbd}
+#catalog44Dialog .atlas-518-selected p{font-size:12px;color:#b9cdbb;margin:6px 0 0}
+#catalog44Dialog .cat44-editor{display:grid;gap:12px}
+#catalog44Dialog .cat44-editor h3{font:normal 22px Georgia,serif;color:#f0d5a9;margin:10px 0 4px}
+#catalog44Dialog .cat44-editor h4{border-top:1px solid #536d5c;margin:15px 0 3px;padding-top:14px;color:#f1cc95}
+#catalog44Dialog .cat44-editor label{font-weight:600;font-size:12px;color:#d6e3d3}
+#catalog44Dialog .cat44-editor input,#catalog44Dialog .cat44-editor select,#catalog44Dialog .cat44-editor textarea{width:100%;padding:10px;border:1px solid #6a876c;border-radius:7px}
+#catalog44Dialog .cat44-editor p{color:#c1d1c0;margin:0}
+#catalog44Dialog .atlas-518-archive,#catalog44Dialog .atlas-518-connect{margin-top:16px;background:#203a2e;border:1px solid #537259;padding:12px;border-radius:10px}
+#catalog44Dialog details summary{cursor:pointer;color:#ecd09e;font-weight:700}
+#catalog44Dialog details p{font-size:12px;color:#b9cdbb}
+#catalog44Dialog #catalog44ArchiveList{max-height:240px;overflow:auto;display:grid;gap:4px}
+#catalog44Dialog #catalog44ArchiveList div{font-size:12px;padding:6px 0;border-bottom:1px solid #496650}
+#catalog44Dialog #catalog44ArchiveList small{display:block;color:#a8bbaa}
+#catalog44Dialog .atlas-518-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#b6c9b6;padding:18px 4px;font-size:12px}
+@media(max-width:850px){#catalog44Dialog .atlas-518-grid{grid-template-columns:220px minmax(0,1fr)}#catalog44Dialog .atlas-518-hero{align-items:start;flex-direction:column}#catalog44Dialog .atlas-518-version{border-left:0;border-top:1px solid #537259;padding:10px 0 0}}
+@media(max-width:650px){#catalog44Dialog.atlas-primary{width:calc(100% - 16px)}#catalog44Dialog .atlas-518-grid{grid-template-columns:1fr}#catalog44Dialog .cat44-list{max-height:240px}#catalog44Dialog .atlas-518-hero{padding:16px}#catalog44Dialog .atlas-518-work{padding:15px;min-height:300px}#catalog44Dialog .atlas-518-footer{flex-direction:column;align-items:start}}
