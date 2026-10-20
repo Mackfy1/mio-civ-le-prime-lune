@@ -101,7 +101,7 @@ const UnifiedCatalogRules44={
       condSeen.add(key);continue;
      }
      if(c?.op==='species.match'&&raw.schema===this.schema){
-      if(condSeen.has('species.match')||!EventSpeciesContract529.valid(c))throw Error('Criteri dinamici della specie non validi: '+e.id);
+      if(condSeen.has('species.match')||!EventSpeciesContract529.valid(c))throw Error('Condizione specie universale non valida: '+e.id);
       condSeen.add('species.match');continue;
      }
      if(c?.op==='state.check'&&['miociv-unified-events/2.8','miociv-unified-events/2.9','miociv-unified-events/3.0','miociv-unified-events/3.1','miociv-unified-events/3.2','miociv-unified-events/3.3',this.schema].includes(raw.schema)){
@@ -129,7 +129,8 @@ const UnifiedCatalogRules44={
        continue;
       }
       if(a?.op==='breeding.unlock'){
-       if(raw.schema!==this.schema||!e.conditions.some(c=>c.op==='species.match')||!EventSpeciesContract529.validAction(a))throw Error('Sblocco specifico allevamento senza specie associata: '+e.id);
+       if(raw.schema!==this.schema||!e.conditions.some(c=>c.op==='species.match')||!EventSpeciesContract529.validAction(a))throw Error('Sblocco allevamento senza associazione specie: '+e.id);
+       if(new Set(e.choices.flatMap(ch=>(ch.actions||[]).filter(x=>x.op==='breeding.unlock').map(x=>x.route))).size>1)throw Error('Un evento deve seguire una sola via biologica: '+e.id);
        continue;
       }
       if(UnifiedSocialContract512.supported(a?.op)){
