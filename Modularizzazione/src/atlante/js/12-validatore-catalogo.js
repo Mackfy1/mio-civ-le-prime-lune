@@ -211,7 +211,13 @@ const UnifiedCatalogRules44={
   const actionOptions56=[['morale.delta','Morale globale (storico)'],['chronicle.add','Testo cronaca'],['stock.food.delta','Aggiungi / consuma cibo'],['stock.wood.delta','Aggiungi / consuma legname'],['stock.material.delta','Aggiungi / consuma materiali'],['stock.medicinal.delta','Aggiungi / consuma medicinali'],['stock.forage.delta','Aggiungi / consuma foraggio locale'],['population.delta','Arrivi / partenze della popolazione'],['social.morale','Morale comunitario · SocialEngine'],['social.philosophy','Orientamento filosofico'],['social.remember','Memoria culturale'],['stock.policy.unlock','Sblocca politica delle scorte'],['stock.policy.apply','Applica politica delle scorte'],['food.rights.apply','Diritto alimentare'],['health.food.consume','Consuma cibo libero · salute'],['health.medicinal.consume','Consuma medicinali · salute'],['health.wound.add','Aggiungi ferita · salute'],['work.access.set','Consuetudine di accesso al lavoro'],['work.priority.set','Direttiva globale del lavoro (0–4)'],['fauna.hunt.priority','Priorità locale di caccia per specie identificata'],['breeding.unlock','Sblocca allevamento della specie individuata'],['species.knowledge.gain','Approfondisci conoscenza della specie']];
   const conditionOptions55=[['day.gte','Alba almeno'],['day.lte','Alba al massimo'],['population.gte','Popolazione almeno'],['population.lte','Popolazione al massimo'],['morale.gte','Morale almeno'],['morale.lte','Morale al massimo'],['stock.food.gte','Cibo in scorta almeno'],['stock.food.lte','Cibo in scorta al massimo'],['stock.wood.gte','Legname in scorta almeno'],['stock.wood.lte','Legname in scorta al massimo'],['stock.material.gte','Materiali in scorta almeno'],['stock.material.lte','Materiali in scorta al massimo'],['stock.medicinal.gte','Medicinali in scorta almeno'],['stock.medicinal.lte','Medicinali in scorta al massimo']];
   const conditionDefault55=op=>op.startsWith('day.')?10:op.startsWith('population.')?20:op.startsWith('morale.')?60:op.startsWith('stock.food.')?100:op.startsWith('stock.wood.')?10:op.startsWith('stock.material.')?10:0;
-  const groups=[['social','Decisioni sociali'],['predator','Incontri con predatori'],['expedition','Eventi di spedizione'],['signal','Avvisi e segnali'],['chronicle','Cronache']];
+  // Le tipologie sono aperte: non escludere dal pannello schede gia' presenti nel catalogo.
+  const groupLabels={social:'Decisioni sociali',predator:'Incontri con predatori',expedition:'Eventi di spedizione',
+   signal:'Avvisi e segnali',chronicle:'Cronache',return:'Ritorni e abbandoni',origin:'Origini (solo testi)',
+   tutorial:'Tutorial e guida', 'exp-auto':'Eventi automatici di spedizione',report:'Resoconti',
+   'signal-multi':'Avvisi compositi',season:'Stagioni','signals-common':'Segnalazioni generali',
+   'migration-chronicle':'Cronache di migrazione','hunt-warning':'Avvisi di caccia','hunt-return':'Ritorni di caccia'};
+  const groupKinds=[...new Set(catalog.events.filter(e=>e.mode==='native-presentation').map(e=>e.kind||'other'))];
   const query=String($('catalog44Search').value||'').trim().toLocaleLowerCase('it');
   const filter=$('catalog44KindFilter').value||'all';
   const visible=e=>(filter==='all'||(filter==='native'?e.mode==='native-presentation':e.mode==='registry'))&&
@@ -223,9 +229,11 @@ const UnifiedCatalogRules44={
    b.type='button';b.title=e.id;b.setAttribute('aria-current',e.id===chosen?'true':'false');
    b.onclick=()=>{chosen=e.id;state.selected=byId.has(e.id)?e.id:null;display();window.AtlasBridge519?.onCatalogChanged();window.AtlasBridge519?.showEditorOnMobile();};list.append(b);
   }
-  for(const [kind,name] of groups){
-   const group=shown.filter(e=>e.mode==='native-presentation'&&e.kind===kind);
-   if(!group.length)continue;list.append(eNode('h4',name+' · '+group.length));group.forEach(item);
+  for(const kind of groupKinds){
+   const group=shown.filter(e=>e.mode==='native-presentation'&&(e.kind||'other')===kind);
+   if(!group.length)continue;
+   list.append(eNode('h4',(groupLabels[kind]||'Altri eventi ('+kind+')')+' · '+group.length));
+   group.forEach(item);
   }
   const custom=shown.filter(e=>e.mode==='registry');
   if(custom.length){list.append(eNode('h4','Eventi nuovi · '+custom.length));custom.forEach(item);}
