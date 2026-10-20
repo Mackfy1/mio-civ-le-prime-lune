@@ -279,9 +279,9 @@ body.atlas-editor-max #catalog44Dialog .atlas-518-grid{grid-template-columns:min
 @media(max-width:950px){body.atlas-editor-open:not(.atlas-editor-max)>.shell{grid-template-columns:110px minmax(0,1fr)!important}body.atlas-editor-open #catalog44Dialog .atlas-518-grid{grid-template-columns:1fr!important}body.atlas-editor-open #catalog44Dialog .cat44-list{max-height:170px}}
 @media(max-width:760px){body.atlas-editor-open>.shell{display:none!important}body.atlas-editor-open #catalog44Dialog.atlas-primary{top:63px;width:100vw;height:calc(100dvh - 63px);padding:9px;z-index:150}body.atlas-editor-open #catalog44Dialog .atlas-518-grid{grid-template-columns:1fr!important}}
 </style></head><body>
-<header><div class="brand"><span class="mark">✺</span><div><strong>MIO CIV</strong><small>LE PRIME LUNE</small></div></div><div class="mast"><h1>Atlante degli Eventi</h1><p>La storia del popolo, vista come una rete di possibilità e conseguenze</p></div><div class="topmeta">ATLANTE v5.28 · FLOW CHART ED EDITOR · CANDIDATO</div></header>
+<header><div class="brand"><span class="mark">✺</span><div><strong>MIO CIV</strong><small>LE PRIME LUNE</small></div></div><div class="mast"><h1>Atlante degli Eventi</h1><p>La storia del popolo, vista come una rete di possibilità e conseguenze</p></div><div class="topmeta">ATLANTE v5.29 · FLOW CHART ED EDITOR · CANDIDATO</div></header>
 <section id="catalog44Dialog" class="atlas-primary" aria-labelledby="primaryEditorTitle">
-<div class="atlas-518-hero"><div><span class="atlas-518-eyebrow">MIO CIV · ATLANTE v5.28</span><h2 id="primaryEditorTitle">Editor unificato collegato alla mappa</h2><p>Un solo spazio per narrazione, attivazione, condizioni e conseguenze. Le schede native rimangono protette e usano i motori originali del Gioco.</p></div><div class="atlas-518-version"><strong>Gioco v1.62.29</strong><span>Cataloghi JSON schema 3.4</span><small>Candidato · collaudo browser ancora necessario</small></div></div>
+<div class="atlas-518-hero"><div><span class="atlas-518-eyebrow">MIO CIV · ATLANTE v5.29</span><h2 id="primaryEditorTitle">Editor unificato collegato alla mappa</h2><p>Un solo spazio per narrazione, attivazione, condizioni e conseguenze. Le schede native rimangono protette e usano i motori originali del Gioco.</p></div><div class="atlas-518-version"><strong>Gioco v1.62.29</strong><span>Cataloghi JSON schema 3.4</span><small>Candidato · collaudo browser ancora necessario</small></div></div>
 <div class="cat44-actions atlas-518-toolbar" role="toolbar" aria-label="Gestione eventi e catalogo">
  <label for="catalog44NewType">Tipo di nuovo evento<select id="catalog44NewType" aria-label="Tipo di nuovo evento"><option value="decision">Decisione con scelte</option><option value="chronicle">Cronaca automatica</option></select></label>
  <button id="catalog44Add" class="atlas-518-primary" type="button">＋ Nuovo evento</button>
@@ -2615,7 +2615,7 @@ const UnifiedCatalogRules44={
   const pos=catalog.events.findIndex(e=>e.mode==='registry');
   catalog.events.splice(pos<0?catalog.events.length:pos,0,entry);chosen=id;
  });};
- $('catalog44Reset').onclick=()=>{if(!confirm('Ripristinare il catalogo unificato v5.28? Le personalizzazioni locali della candidata saranno sostituite.'))return;commit(()=>{catalog=copy(base);chosen=catalog.events[0].id})};
+ $('catalog44Reset').onclick=()=>{if(!confirm('Ripristinare il catalogo unificato v5.29? Le personalizzazioni locali della candidata saranno sostituite.'))return;commit(()=>{catalog=copy(base);chosen=catalog.events[0].id})};
  $('catalog44Export').onclick=()=>{
   try{const data=validate(catalog),url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=eNode('a');a.href=url;a.download='MioCiv_Eventi_Unificati_v5_21_AMBIENTE_SCHEMA_3_4_CANDIDATO.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);msg('Esportati '+data.events.length+' eventi con un solo formato JSON.');}
   catch(err){msg('Esportazione rifiutata: '+err.message)}
