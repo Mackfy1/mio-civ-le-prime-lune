@@ -27,6 +27,7 @@ Esecuzione JS in motore V8 su funzioni **estratte dal file HTML**, con sostituzi
 - Riserva inclusa nel registro delle coorti; nessuna riserva attribuita al sesso vietato.
 - `DirectBreedingAttempt557.eligible/attempt` originali: successo e fallimento deterministici; costo materiale effettivo per entrambi, nessun animale creato, sblocco solo in caso di successo, limite a un tentativo per specie/regione/alba; rifiuto dei prerequisiti mancanti senza addebito.
 - Parsing sintattico con `new Function` dello script JS applicativo completo dell'HTML candidato: superato. Tre script JSON non valutati come JS.
+- **3 controlli supplementari** sul vero `FoodDistributionEngine.plan()/hunterPlan()` estratto dall'HTML, con stato nutrizionale e coorti simulati: con stessa assegnazione il dato storico errato stimava 6 cacciatori, mentre con capacità ripristinata ne stima 5; le razioni restano limitate alle 4 unità realmente disponibili. Tutti i controlli superati.
 - Dopo la pubblicazione: recuperato l'oggetto completo dal nuovo blob GitHub; identità del contenuto confermata contro la v1.62.63 più le due sostituzioni previste.
 
 ### Esempio numerico
@@ -35,7 +36,7 @@ Caso: due coorti adulte (5 maschi + 5 femmine), 10 unità lavoro, 1 unità di av
 ## NON verificato / limitazioni
 - Non eseguito un browser interattivo né un ciclo completo della partita con salvataggio/caricamento.
 - Non eseguiti test end-to-end degli eventi dell'Atlante v5.29 o delle tre vie di allevamento.
-- Non eseguito test combinato con `FoodDistributionEngine.hunterPlan()` nel gioco completo: il denominatore è stato verificato da lettura sorgente e scenario matematico.
+- Eseguito test isolato del metodo reale `FoodDistributionEngine.hunterPlan()` con coorti simulate; **non** ancora verificata l'intera filiera alimentare nella partita completa.
 - Non eseguita una matrice di regressione completa su `NutritionCohorts`, `WorkCustom`, `WorkEngine`, `WorkCohorts`, `NativeSlots`, `EventAdapter`, `SocialEngine`, `FaunaEngine`, `LivestockEngine`, import/export.
 - Lo storico dell'ultima alba eventualmente presente in un vecchio salvataggio resta quello originariamente registrato; la capacità nuova viene prodotta nel successivo ciclo di lavoro.
 - Nessuna modifica ai formati di salvataggio o JSON; compatibilità attesa per modifica additiva del valore contabilizzato nel registro, **non ancora verificata in browser**.
