@@ -395,6 +395,38 @@ GAME = r'''
    return true;
   }finally{S=original;}
  });
+
+ check("signal_hunger_threshold_real", () => {
+  const original=S;
+  try{
+   S=JSON.parse(JSON.stringify(original));
+   const r=S.regions.r1,c=CivEngine.ensure(r),need=CivEngine.ration(c);
+   if(r.pop<=0||need<=0)return false;
+   c.last={...(c.last||{}),lastAlba:S.day,rationShortfall:false,stockRestricted:false};
+   S.policy="libero";r.local??={};r.local.policy="libero";
+   r.food=need*4;
+   const card=S.unifiedCatalog.events.find(e=>e.id==="la-fame-si-avvicina");
+   card.nativeThreshold=5;
+   const yes=CommunitySignals.food().some(x=>x.region==="r1");
+   card.nativeThreshold=3;
+   const no=CommunitySignals.food().some(x=>x.region==="r1");
+   return yes&&!no;
+  }finally{S=original;}
+ });
+ check("signal_winter_threshold_real", () => {
+  const original=S,oldNext=SeasonalPlanning.next;
+  try{
+   S=JSON.parse(JSON.stringify(original));
+   SeasonalPlanning.next=()=>({index:3,left:20});
+   const r=S.regions.r1;r.food=0;r.pop=Math.max(1,r.pop);
+   const card=S.unifiedCatalog.events.find(e=>e.id==="avvicinarsi-dell-inverno-v1-42");
+   card.nativeThreshold=21;
+   const yes=!!SeasonalPlanning.signal();
+   card.nativeThreshold=19;
+   const no=!!SeasonalPlanning.signal();
+   return yes&&!no;
+  }finally{SeasonalPlanning.next=oldNext;S=original;}
+ });
  check("game_save_json", () => {
   const ok = save(true);
   const raw = localStorage.getItem("miociv-v162-unified-pilot-local");
