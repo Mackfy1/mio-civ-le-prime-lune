@@ -1,6 +1,6 @@
 # Mio Civ — B14B/8C · Audit preventivo decisioni sociali residue
 
-**Data:** 20 ottobre 2026. **Stato:** codice di collaudo pubblicato; esito Chromium della nuova suite non ancora verificato. **Non è una candidata HTML né una promozione.**
+**Data:** 20 ottobre 2026. **Stato:** audit preliminare collaudato in Chromium; nuove candidate HTML non prodotte. **Non è una candidata HTML né una promozione.**
 
 ## Base realmente verificata
 - Gioco candidato v1.62.85 e Atlante candidato v5.48, blocco B14B/8B, rapporto `RAPPORTO_B14B8B_TRE_CONSUETUDINI_2026_10_20.md`.
@@ -19,3 +19,9 @@ Il connettore restituisce metadati e SHA delle due candidate HTML monolitiche, m
 
 ## Compatibilità e rollback
 File ufficiali, manifest, documentazione di stato ufficiale, coorti, motori alimentari e JSON invariati. Rollback semplice: mantenere la suite B14B/8B e ignorare/rimuovere i soli nuovi file 8C. L'audit deve essere considerato incompleto fino a controllo verde della nuova pipeline e verifica dinamica delle scelte.
+
+## Addendum — Chromium verificato
+- Run: https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/39427890782
+- Job: `118644965483`, `completed/success`.
+- Log letto: `{"status":"passed","passed":52,"failed":0,"errors":0}`.
+- Entrambe le nuove prove B14B8C passano. Il successo non modifica la limitazione sugli HTML e non comprova l'esecuzione di tutte le ramificazioni.
