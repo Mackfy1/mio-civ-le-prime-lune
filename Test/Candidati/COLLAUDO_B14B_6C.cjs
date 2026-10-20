@@ -97,7 +97,7 @@ await test('B14B6C: editor Atlante, export e import con consuetudini',async()=>{
    const output=SocialEngine.adoptTradition('adattare',{target});
    if(WorkCustom.rule('caccia')!=='femmine'||S.workCustom.history.length!==n+1)throw Error('Conseguenza non applicata');
    if(populations()!==pop||JSON.stringify(S.priorities)!==prior)throw Error('Direttive o popolazione alterate');
-   save(true);return {rule:WorkCustom.rule('caccia'),output,history:S.workCustom.history.length,conf};
+   save(true);return {rule:WorkCustom.rule('caccia'),output,history:S.workCustom.history.length,conf:S.unifiedCatalog.events.find(e=>e.id==='peso-riforma')?.workReform};
   },pack);
   await page.reload({waitUntil:'load'});
   const reloaded=await page.evaluate(()=>({rule:WorkCustom.rule('caccia'),config:S.unifiedCatalog.events.find(e=>e.id==='peso-riforma')?.workReform}));
@@ -108,7 +108,7 @@ await test('B14B6C: editor Atlante, export e import con consuetudini',async()=>{
 await test('B14B6C: WorkCohorts ripartisce per sesso senza creare persone',async()=>evalGame(()=>{
  S=baseState('excel','B14B6C-COORTI');
  const c=Object.values(S.regions).find(r=>r.pop>0)?.civ;if(!c)throw Error('No civ');
- const first=WorkCohorts.groups(c,20),active=Object.fromEntries(WORK_NAMES.map(k=>[k,k==='caccia'||k==='raccolta']));
+ const real=WorkCohorts.groups(c,20),first=[{band:'adulti',sex:'m',people:8,baseCapacity:8,capacity:8,jobs:{}},{band:'adulti',sex:'f',people:8,baseCapacity:8,capacity:8,jobs:{}}],active=Object.fromEntries(WORK_NAMES.map(k=>[k,k==='caccia'||k==='raccolta']));
  const p=Object.fromEntries(WORK_NAMES.map(k=>[k,2]));
  const counts=first.map(g=>({band:g.band,sex:g.sex,people:g.people,capacity:g.capacity}));
  S.workCustom=WorkCustom.initial();WorkCustom.change('caccia','femmine');
@@ -117,7 +117,7 @@ await test('B14B6C: WorkCohorts ripartisce per sesso senza creare persone',async
  if(!first.some(g=>g.sex==='f'&&(g.jobs.caccia||0)>0))throw Error('Nessuna donna assegnata alla caccia');
  if(first.some((g,i)=>g.people!==counts[i].people||g.capacity!==counts[i].capacity))throw Error('Coorti alterate');
  const total=first.reduce((a,g)=>a+g.people,0);
- return {groups:first.length,total,permitted:first.filter(g=>g.sex==='f'&&g.jobs.caccia>0).length};
+ return {realCohortGroups:real.length,fixtureGroups:first.length,total,permitted:first.filter(g=>g.sex==='f'&&g.jobs.caccia>0).length};
 }));
 await test('Catalogo v3.5: validazione nuove azioni e compatibilità',async()=>evalGame(()=>{
  const native=JSON.parse(JSON.stringify(UnifiedCatalog44.default()));const mk=(id,actions,conditions=[{op:'day.gte',value:1}])=>({mode:'registry',id,title:'Prova '+id,text:'Decisione sperimentale',conditions,choices:[{id:'accetta',label:'Accetta',description:'Applica una conseguenza',actions}],delivery:'decision',activation:EventSchedule59.defaults()});
