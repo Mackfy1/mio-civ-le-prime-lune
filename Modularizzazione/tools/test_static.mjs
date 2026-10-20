@@ -100,3 +100,14 @@ const settingsSource=fs.readFileSync(path.join(root,"src/gioco/js/37-impostazion
 const settingsView=settingsSource.split("function showSettings()")[1]?.split("function animateAuto()")[0]||"";
 assert.ok(settingsView.includes("manageUnifiedCatalog44")&&settingsView.includes("Gestisci eventi"),"Pulsante catalogo unico non disponibile");
 for(const legacyId of ["manageEventPacks","manageStableTexts","manageNativeTexts"])assert.ok(!settingsView.includes(legacyId),"Pulsante legacy visibile: "+legacyId);
+
+// Impedisce nuovi disallineamenti del contratto catalogo tra Gioco e Atlante.
+const validatorCore = s => { const pos=s.indexOf("\n};"); assert.ok(pos>0,"Validatore incompleto"); return s.slice(0,pos+3); };
+assert.equal(validatorCore(atlasEditor),validatorCore(gameValidator),"Validatori catalogo Atlante e Gioco divergenti");
+assert.ok(validatorCore(gameValidator).includes("Un evento deve seguire una sola via biologica"),"Vincolo biologico mancante");
+assert.ok(validatorCore(gameValidator).includes("Via di allevamento non compatibile con la specie"),"Vincolo specie mancante");
+const atlasTemplate=fs.readFileSync(path.join(root,"src/atlante/template.html"),"utf8");
+assert.match(atlasTemplate,/<div class="atlas-editor-actions"><button[^>]*id="openCatalog44">Gestisci eventi<\/button><\/div>/,"Unico Gestisci eventi non visibile");
+assert.match(atlasTemplate,/<div id="atlasLegacyControls" hidden[^>]*aria-hidden="true">/,"Controlli storici non nascosti");
+assert.equal((atlasTemplate.match(/id="openCatalog44"/g)||[]).length,1,"Doppio accesso al catalogo");
+console.log("PASS un solo Gestisci eventi, validatori catalogo identici");
