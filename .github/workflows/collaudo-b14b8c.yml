@@ -4,8 +4,8 @@ on:
     branches: [main]
     paths:
       - 'Test/Candidati/COLLAUDO_B14B_8C.cjs'
-      - 'Gioco/Candidati/MioCiv_LePrimeLune_v1_62_85_Tre_Consuetudini_B14B8B_CANDIDATO.html'
-      - 'Atlante/Candidati/MioCiv_Atlante_v5_48_Tre_Consuetudini_B14B8B_CANDIDATO.html'
+      - 'Gioco/Candidati/MioCiv_LePrimeLune_v1_62_86_Quattro_Decisioni_B14B8C_CANDIDATO.html'
+      - 'Atlante/Candidati/MioCiv_Atlante_v5_49_Quattro_Decisioni_B14B8C_CANDIDATO.html'
       - '.github/workflows/collaudo-b14b8c.yml'
   workflow_dispatch:
 permissions:
