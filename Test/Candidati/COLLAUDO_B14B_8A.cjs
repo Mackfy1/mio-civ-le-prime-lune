@@ -889,7 +889,7 @@ await test('B14B8: registro storico 43 eventi coperto da contratti e cataloghi c
  const game=fs.readFileSync(html,'utf8'),atlas=fs.readFileSync(atlasHtml,'utf8');
  for(const id of ids){assert.ok(game.includes(id),'Gioco senza '+id);assert.ok(atlas.includes(id),'Atlante senza '+id)}
  const observed=await page.evaluate(()=>{
-  const slots=Object.keys(NativeSlotRegistry),native=UnifiedCatalog44.baseline.filter(x=>x.mode==='native-presentation').map(x=>x.id);
+  const slots=Object.keys(NativeSlotRegistry),native=UnifiedCatalog44.default().events.filter(x=>x.mode==='native-presentation').map(x=>x.id);
   return {slots,native};
  });
  for(const id of ids)assert.ok(observed.slots.includes(id),'Slot mancante '+id);
