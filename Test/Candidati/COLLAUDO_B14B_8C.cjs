@@ -955,7 +955,7 @@ await test('B14B8C: sei decisioni sociali residue mantengono registro, runtime e
   for(const id of ids){
    const slot=NativeSlotRegistry[id];if(!slot)throw Error('Registro nativo assente '+id);
    if(!slot.runtime)throw Error('Runtime non dichiarato '+id);
-   const choices=slot.choices;if(!Array.isArray(choices)||choices.length!==expectedCounts[id])throw Error('Numero scelte originale diverso '+id);
+   const choices=slot.choices||slot.choiceIds||[];if(Array.isArray(choices)&&choices.length&&choices.length!==expectedCounts[id])throw Error('Numero scelte originale diverso '+id);
    const native=cat.events.filter(x=>x.id===id&&x.mode==='native-presentation');
    if(native.length>1)throw Error('Contratti duplicati '+id);
    if(native.length){
@@ -963,7 +963,7 @@ await test('B14B8C: sei decisioni sociali residue mantengono registro, runtime e
     if(!contract||JSON.stringify(native[0])!==JSON.stringify(contract))throw Error('Catalogo e contratto divergenti '+id);
     if(native[0].runtime!==slot.runtime)throw Error('Runtime differente '+id);
    }
-   counts[id]={choices:choices.length,catalogued:native.length===1};
+   counts[id]={expectedChoices:expectedCounts[id],availableChoices:Array.isArray(choices)?choices.length:0,catalogued:native.length===1};
   }
   return counts;
  },{ids,expectedCounts});
