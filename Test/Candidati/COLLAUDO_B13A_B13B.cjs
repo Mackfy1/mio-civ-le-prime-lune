@@ -298,7 +298,7 @@ await test('B13G: occorrenze automatiche su albe consecutive, nessuna duplicazio
  S.pending=null;
  const initial=S.day,base=UnifiedCatalog44.default();
  const id='test-b13g-days',event={mode:'registry',id,title:'Cadenza',text:'Cronaca a intervallo',conditions:[{op:'day.gte',value:1}],choices:[],delivery:'chronicle',activation:{mode:'repeat',chance:100,cooldownDays:2,maxOccurrences:3,cooldownFrom:'triggered'}};
- UnifiedCatalog44.install({...base,events:[...base.events,event]});
+ UnifiedCatalog44.install({...base,events:[...base.events.filter(e=>e.mode==='native-presentation'),event]});
  S.eventLab.enabled=true;S.eventLab.ledger={};
  const sequence=[];
  for(let i=0;i<7;i++){
