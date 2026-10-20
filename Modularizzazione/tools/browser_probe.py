@@ -69,6 +69,36 @@ GAME = r'''
    return true;
   } finally {S.unifiedCatalog=old;}
  });
+
+ check("social_real_engine_tuned_choices", () => {
+  const original=S;
+  try {
+   S=JSON.parse(JSON.stringify(original)); S.social=SocialEngine.initial();
+   S.unifiedCatalog=JSON.parse(JSON.stringify(original.unifiedCatalog));
+   const set=(id,key,val)=>{const e=S.unifiedCatalog.events.find(e=>e.id===id);if(!e)throw Error(id);e[key]=val;};
+   set("prima-voce","foundation",{authorityPoints:{chief:-2,council:1,assembly:2,guides:3},
+    criteria:{chief:{forza:{deltas:{force:-2,openness:1},learningFactor:1.03}}}});
+   set("via-forza","philosophyPoints",{determinazione:-3,mediazione:3,misura:0,aperto:0});
+   set("confini","philosophyPoints",{apertura:3,prudenza:0,chiusura:-3,aperto:0});
+   set("uno-molti","philosophyPoints",{comune:3,autonomia:-3,reciprocita:0,aperto:0});
+   set("uno-molti","collectiveGuaranteePercent",41);
+   SocialEngine.adoptInstitution("chief");
+   if(S.social.philosophyScores.authority!==-2)return false;
+   SocialEngine.adoptInstitutionSelection("forza");
+   if(S.social.philosophyScores.force!==-2||S.social.philosophyScores.openness!==1)return false;
+   SocialEngine.adoptForce("mediazione",{regionId:"r1"});
+   if(S.social.philosophyScores.force!==1)return false;
+   SocialEngine.adoptForeign("apertura",{regionId:"r1"});
+   if(S.social.philosophyScores.openness!==4)return false;
+   const context={regionId:"r1",recordedDays:4,scarcityDays:1,popular:[],pact:{choice:"scorte_comuni"},foodRule:"pari"};
+   SocialEngine.adoptCollective("comune",context);
+   if(S.social.collectiveChoice?.effect?.floor!==0.41 ||
+    S.social.philosophyScores.individualism!==3)return false;
+   const before=S.social.philosophyScores.individualism;
+   SocialEngine.adoptCollective("comune",context);
+   return S.social.philosophyScores.individualism===before;
+  } finally { S=original; }
+ });
  check("game_save_json", () => {
   const ok = save(true);
   const raw = localStorage.getItem("miociv-v162-unified-pilot-local");
