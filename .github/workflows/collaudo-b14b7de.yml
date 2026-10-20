@@ -4,8 +4,8 @@ on:
     branches: [main]
     paths:
       - 'Test/Candidati/COLLAUDO_B14B_7DE.cjs'
-      - 'Gioco/Candidati/MioCiv_LePrimeLune_v1_62_82_Riforma_Cacciatori_B14B7DE_CANDIDATO.html'
-      - 'Atlante/Candidati/MioCiv_Atlante_v5_45_Riforma_Cacciatori_B14B7DE_CANDIDATO.html'
+      - 'Gioco/Candidati/MioCiv_LePrimeLune_v1_62_83_Riforme_Scorte_Tutela_B14B7DE_CANDIDATO.html'
+      - 'Atlante/Candidati/MioCiv_Atlante_v5_46_Riforme_Scorte_Tutela_B14B7DE_CANDIDATO.html'
       - '.github/workflows/collaudo-b14b7de.yml'
   workflow_dispatch:
 permissions:
