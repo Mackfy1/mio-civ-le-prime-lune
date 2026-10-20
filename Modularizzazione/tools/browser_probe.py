@@ -122,6 +122,37 @@ ATLAS = r'''
   try { localStorage.setItem(key, "ok"); return localStorage.getItem(key) === "ok"; }
   finally { if (old === null) localStorage.removeItem(key); else localStorage.setItem(key, old); }
  });
+
+ check("atlas_social_11_editor_and_roundtrip", () => {
+  const bridge=window.AtlasBridge519;
+  if(!bridge||typeof bridge.openNative!=="function")return false;
+  const expected={
+   "prima-voce":"Autorità · Capo","criteri-guide":"chief · forza · force",
+   "primo-patto":"Tutela locale · priorità di caccia","primo-boccone":"Scelta pari · applica regola",
+   "memoria-scorte":"Riserva stagionale · albe","oltre-visibile":"Prima alba evento",
+   "uno-molti":"Garanzia comune · %","confini":"Scelta apertura · punti",
+   "via-forza":"Scelta determinazione · punti","peso-scelta":"Rilevanza · Diritto alimentare",
+   "peso-riforma":"Adattare · permesso lavorativo"
+  };
+  for(const [id,label] of Object.entries(expected)){
+   if(bridge.openNative(id)!==true)return false;
+   const editor=document.getElementById("catalog44Editor");
+   if(!editor||![...editor.querySelectorAll("label")].some(el=>el.textContent.includes(label)))return false;
+  }
+  const key="miociv-atlante-catalogo-v529",old=localStorage.getItem(key);
+  try {
+   bridge.openNative("oltre-visibile");
+   const inp=[...document.querySelectorAll("#catalog44Editor label")]
+    .find(l=>l.textContent.includes("Prima alba evento"))?.querySelector("input");
+   if(!inp)return false;
+   inp.value="113"; inp.dispatchEvent(new Event("change",{bubbles:true}));
+   const data=JSON.parse(localStorage.getItem(key)||"null");
+   if(data?.events?.find(e=>e.id==="oltre-visibile")?.nativeStartDay!==113)return false;
+   return !!AtlasEditor.validate(data);
+  } finally {
+   if(old===null)localStorage.removeItem(key);else localStorage.setItem(key,old);
+  }
+ });
  check("atlas_export_project", () => {
   const click = HTMLAnchorElement.prototype.click;
   let captured = null;
