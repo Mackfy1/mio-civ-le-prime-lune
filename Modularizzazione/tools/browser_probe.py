@@ -463,6 +463,36 @@ GAME = r'''
    return next.eventObservations[0]?.progress===2;
   }finally{S=original;}
  });
+
+ check("collaudo_39_catalog_roundtrip_save_load", () => {
+  const original=S,key="miociv-v162-unified-pilot-local",previous=localStorage.getItem(key);
+  try {
+   S=JSON.parse(JSON.stringify(original));
+   S.pending=null;
+   const document=JSON.parse(JSON.stringify(S.unifiedCatalog));
+   const native=document.events.filter(e=>e.mode==="native-presentation"&&e.kind!=="origin");
+   if(native.length!==39||new Set(native.map(e=>e.id)).size!==39)return false;
+   const ids=new Set(native.map(e=>e.id));
+   const baseline=JSON.parse(JSON.stringify(document.events));
+   native.forEach((e,i)=>{e.title="Collaudo "+(i+1)+" "+e.id;e.text="Testo di collaudo "+e.id;});
+   const validated=UnifiedCatalog44.clean(document);
+   if(native.some(e=>validated.events.find(x=>x.id===e.id)?.title!==e.title))return false;
+   if(!validated.events.filter(e=>e.kind==="origin").every(e=>{
+      const original=baseline.find(x=>x.id===e.id);return JSON.stringify(original)===JSON.stringify(e);
+   }))return false;
+   const after=validated.events.filter(e=>ids.has(e.id));
+   if(after.length!==39||after.some(e=>!e.activation||!e.resolution))return false;
+   const installed=UnifiedCatalog44.install(validated);
+   if(!installed)return false;
+   const disk=JSON.parse(localStorage.getItem(key)||"null");
+   if(!disk?.unifiedCatalog||disk.unifiedCatalog.events.filter(e=>ids.has(e.id)).length!==39)return false;
+   const restored=load();
+   const actual=(restored?.unifiedCatalog||S.unifiedCatalog)?.events||[];
+   return actual.filter(e=>ids.has(e.id)).length===39&&
+    actual.every(e=>!ids.has(e.id)||e.title.startsWith("Collaudo "))&&
+    actual.filter(e=>e.kind==="origin").every(e=>JSON.stringify(e)===JSON.stringify(baseline.find(x=>x.id===e.id)));
+  } finally {S=original;if(previous===null)localStorage.removeItem(key);else localStorage.setItem(key,previous);}
+ });
  check("game_save_json", () => {
   const ok = save(true);
   const raw = localStorage.getItem("miociv-v162-unified-pilot-local");
@@ -626,6 +656,19 @@ ATLAS = r'''
    }
    return true;
   }finally{if(old===null)localStorage.removeItem(key);else localStorage.setItem(key,old);}
+ });
+
+ check("collaudo_39_editor_individuali", () => {
+  const bridge=window.AtlasBridge519;
+  const data=JSON.parse(document.getElementById("unifiedCatalogData").textContent);
+  const natives=data.events.filter(e=>e.mode==="native-presentation"&&e.kind!=="origin");
+  if(natives.length!==39)return false;
+  for(const native of natives) {
+   if(bridge.openNative(native.id)!==true)return false;
+   const editor=document.getElementById("catalog44Editor");
+   if(!editor||!editor.querySelector("input,textarea"))return false;
+  }
+  return true;
  });
  check("atlas_export_project", () => {
   const click = HTMLAnchorElement.prototype.click;
