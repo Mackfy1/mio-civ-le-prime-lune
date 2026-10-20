@@ -25,3 +25,14 @@ File ufficiali, manifest, documentazione di stato ufficiale, coorti, motori alim
 - Job: `118644965483`, `completed/success`.
 - Log letto: `{"status":"passed","passed":52,"failed":0,"errors":0}`.
 - Entrambe le nuove prove B14B8C passano. Il successo non modifica la limitazione sugli HTML e non comprova l'esecuzione di tutte le ramificazioni.
+
+## Secondo lotto 8C — superato limite di recupero degli HTML
+La lettura delle candidate complete è stata ottenuta tramite `fetch_blob` sugli SHA GitHub, anziché `fetch_file`. Nuove candidate **realmente create**:
+- `Gioco/Candidati/MioCiv_LePrimeLune_v1_62_86_Quattro_Decisioni_B14B8C_CANDIDATO.html`
+- `Atlante/Candidati/MioCiv_Atlante_v5_49_Quattro_Decisioni_B14B8C_CANDIDATO.html`
+
+Nel `NativeContracts53.approved` di entrambi gli HTML sono stati aggiunti quattro contratti `native-presentation` costruiti dal `NativeSlotRegistry` del Gioco: `confini` (4), `via-forza` (4), `peso-scelta` (4), `criteri-guide` (16). Il runtime dichiarato e gli ID delle scelte vengono dal registro; `activation` e `resolution` indicano `SocialEngine` come proprietario nativo. Le nuove schede non introducono motori né operazioni arbitrarie.
+
+La suite 8C è stata aggiornata affinché carichi esattamente queste candidate e richieda **27 schede su 43**. Il workflow fa ora riferimento ai nomi dei nuovi HTML. Il run Chromium sul nuovo codice deve essere verificato prima di affermarne il successo.
+
+**Nota:** l'integrazione della scheda è presentazionale: non implica di per sé configurabilità dei calcoli meccanici o copertura completa dei percorsi decisionali, che rimangono controllati dal motore esistente. Manifest, ufficiali e STATO_PROGETTO restano invariati.
