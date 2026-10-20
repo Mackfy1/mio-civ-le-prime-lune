@@ -50,3 +50,26 @@ Per ciascuno dei 43 eventi storici rendere disponibili nell'Atlante:
 
 ## Confini della consegna
 Questo documento definisce il lavoro e accerta l'attuale blocco nel validatore, ma **non modifica ancora** `UnifiedCatalogRules44`, SocialEngine o l'editor. Nessuna candidata software nuova è stata prodotta dal 14B e nessuna promozione effettuata.
+
+
+## Integrazione fondamentale — eventi fondativi e istituzioni (20 ottobre 2026)
+
+Gli eventi sociali storici non sono necessariamente semplici variazioni di una statistica. Possono **inizializzare strutture permanenti della civiltà**: istituzioni, consuetudini, filosofia sociale, credenze, memorie, diritti, regole di distribuzione e forme di autorità. Il catalogo editoriale deve riconoscere esplicitamente questa semantica.
+
+### Categorie da mappare per ciascuna scelta
+- **Fondazione / inizializzazione**: un'istituzione o consuetudine compare per la prima volta nello stato persistente.
+- **Transizione / riforma**: un sistema già fondato cambia, con precondizioni e compatibilità controllate.
+- **Effetto quantitativo**: morale, scorte, salute, lavoro, alimentazione e simili.
+- **Dipendenze future**: nuove condizioni di accesso a decisioni, pratiche o eventi successivi, comprese le conseguenze culturali.
+- **Cronaca e presentazione**: testi che descrivono effetti applicati dai motori, senza applicarli di nuovo.
+
+### Vincoli progettuali
+1. **Una sola inizializzazione**: per le strutture uniche, il motore deve impedire rifondazioni involontarie e duplicazioni al replay, reload o a una nuova occorrenza.
+2. **Coerenza con stato storico**: se una civiltà ha già una forma istituzionale, una scelta di fondazione può richiedere un'esplicita transizione, non sovrascrivere il dato.
+3. **Parametri con significato**: l'editor presenta alternative, criteri e conseguenze realmente interpretabili dai motori; niente generico set arbitrario di chiavi di stato.
+4. **Dipendenze integrate**: un cambiamento di consuetudine deve essere letto dagli stessi sistemi che governano lavoro, distribuzione alimentare, filosofia e eventi sociali, senza una copia parallela del dato.
+5. **Catalogazione degli invarianti**: documentare per ogni evento stato inizializzato, stato modificato, prerequisiti, opzioni ammissibili, condizioni successive ed effetti derivati.
+6. **Il runtime resta autorevole**: i parametri dichiarativi modificano una sola esecuzione dell'evento originale; nessun nuovo evento registry che ripeta la fondazione.
+
+### Primo ambito operativo
+Prima di implementare l'editor universale, mappare gli eventi sociali inizializzatori di SocialEngine (istituzioni, credenze, consuetudini e scelte collettive), e verificare le ripercussioni su FoodDistributionEngine, WorkCustom, NutritionCohorts e sulle altre parti interessate. Non assumere che tutte le famiglie seguano lo stesso contratto.
