@@ -5247,6 +5247,15 @@ const EventSpeciesContract529={
   ['requirePresence','requireHunted','requireLocked'].every(k=>typeof c[k]==='boolean')&&
   typeof c.minAptitude==='number'&&Number.isFinite(c.minAptitude)&&c.minAptitude>=0&&c.minAptitude<=1;},
  validAction(a){return !!a&&typeof a==='object'&&!Array.isArray(a)&&Object.keys(a).length===2&&a.op==='breeding.unlock'&&['preda','commensale','diretta'].includes(a.route);},
+
+ // Classificazione qualitativa delle vie candidate; NON e' un nuovo parametro biologico.
+ routes:{
+  preda:['Bisonte','Cammello','Capra','Cavallo','Cervo','Cinghiale','Coniglio','Elefante','Gazzella','Lepre Artica','Mammut','Mucca','Renna'],
+  commensale:['Cinghiale','Gatto selvatico','Lupo','Orso','Topo','Volpe'],
+  diretta:['Bisonte','Cammello','Capra','Cavallo','Cervo','Cinghiale','Coniglio','Elefante','Gatto selvatico','Gazzella','Ghepardo','Leone','Leopardo','Lupo','Mammut','Mucca','Orso','Renna','Tigre','Tigre dai Denti a Sciabola','Volpe']
+ },
+ compatible(e,name){return (e?.choices||[]).flatMap(c=>c.actions||[]).filter(a=>a.op==='breeding.unlock')
+  .every(a=>this.routes[a.route]?.includes(name));},
  defaultAction(){return {op:'breeding.unlock',route:'preda'};},
  matchAll(state,c){
   if(!this.valid(c))return [];
@@ -5268,7 +5277,7 @@ const EventSpeciesContract529={
    return true;
   });
  },
- observe(state,c){const list=this.matchAll(state,c);return {op:'species.match',actual:list[0]||null,target:'specie con tutti i requisiti',pass:list.length>0,candidates:list};}
+ observe(state,c,e=null){const list=this.matchAll(state,c).filter(name=>this.compatible(e,name));return {op:'species.match',actual:list[0]||null,target:'specie con tutti i requisiti',pass:list.length>0,candidates:list};}
 };
 
 const UnifiedCatalogRules44={
@@ -5626,7 +5635,7 @@ const EventLabRules={
    if(c.op==='nutrition.debt')return UnifiedHealthContract513.observe(S,c);
    if(c.op==='work.observed')return UnifiedWorkContract514.observe(S,c);
    if(c.op==='fauna.evidence')return UnifiedFaunaContract515.observe(S,c);
-   if(c.op==='species.match')return EventSpeciesContract529.observe(S,c);
+   if(c.op==='species.match')return EventSpeciesContract529.observe(S,c,e);
     if(c.op==='expedition.evidence')return UnifiedExpeditionContract516.observe(S,c);
     if(c.op==='settlement.evidence')return UnifiedSettlementContract517.observe(S,c);
    const parts=c.op.split('.'),actual=parts[0]==='stock'?facts.stock?.[parts[1]]:facts[parts[0]];
@@ -5864,7 +5873,7 @@ const EventLab={
   for(const e of st.pack.drafts.filter(e=>!Object.hasOwn(NativeSlotRegistry,e.id)&&!S.eventPack?.events?.some(x=>x.id===e.id))){
    if(!EventLabRules.preview(e,facts).eligible)continue;
    const speciesRule=e.conditions.find(c=>c.op==='species.match');
-   const choices=speciesRule?EventSpeciesContract529.matchAll(S,speciesRule).map(name=>({speciesName:name,ledgerId:e.id+'@'+name})):[{speciesName:null,ledgerId:e.id}];
+   const choices=speciesRule?EventSpeciesContract529.matchAll(S,speciesRule).filter(name=>EventSpeciesContract529.compatible(e,name)).map(name=>({speciesName:name,ledgerId:e.id+'@'+name})):[{speciesName:null,ledgerId:e.id}];
    for(const candidate of choices)if(EventSchedule59.assess(e,st.ledger[candidate.ledgerId],S.day,seed).eligible)
     candidates.push({e,...candidate});
   }
@@ -5909,7 +5918,7 @@ const EventLab={
   for(const a of choice.actions){
    if(a.op==='breeding.unlock'){
     const target=p.speciesName,rule=e.conditions.find(c=>c.op==='species.match');
-    if(!target||!rule||!EventSpeciesContract529.matchAll(next,rule).includes(target))return {ok:false,message:'Specie non più idonea, nessun effetto applicato.'};
+    if(!target||!rule||!EventSpeciesContract529.matchAll(next,rule).includes(target)||!EventSpeciesContract529.compatible(e,target))return {ok:false,message:'Specie non più idonea, nessun effetto applicato.'};
     if(!next.domestication?.species?.[target])return {ok:false,message:'Stato della specie non disponibile.'};
     next.domestication.species[target].unlocked=true;
     next.domestication.species[target].route=a.route;
@@ -5958,7 +5967,7 @@ const EventLab={
  manager(){
   const st=this.state(),facts={day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()};
   const items=st.pack.drafts.map(e=>{
-   const preview=EventLabRules.preview(e,facts),rule=e.conditions.find(c=>c.op==='species.match'),names=rule?EventSpeciesContract529.matchAll(S,rule):[],key=rule?(names.length?e.id+'@'+names[0]:e.id):e.id;
+   const preview=EventLabRules.preview(e,facts),rule=e.conditions.find(c=>c.op==='species.match'),names=rule?EventSpeciesContract529.matchAll(S,rule).filter(name=>EventSpeciesContract529.compatible(e,name)):[],key=rule?(names.length?e.id+'@'+names[0]:e.id):e.id;
    const r=st.ledger[key],scheduling=EventSchedule59.assess(e,r,S.day,S.world?.seed||'');
    const resolvedCount=rule?Object.entries(st.ledger).filter(([k])=>k.startsWith(e.id+'@')).reduce((sum,[,row])=>sum+EventSchedule59.count(row),0):EventSchedule59.count(r);
    const resourcePreview=e.choices.map(choice=>{
@@ -5967,7 +5976,7 @@ const EventLab={
      if(action.op==='morale.delta')morale=Math.max(0,Math.min(100,morale+action.value));
      else if(action.op==='chronicle.add')notes.push(action.value);
      else if(action.op==='breeding.unlock'){
-      const eligible=rule?EventSpeciesContract529.matchAll(next,rule):[];
+      const eligible=rule?EventSpeciesContract529.matchAll(next,rule).filter(name=>EventSpeciesContract529.compatible(e,name)):[];
       const name=eligible[0];if(!name||!next.domestication?.species?.[name])return {label:choice.label,ok:false,error:'Nessuna specie ammissibile da sbloccare.'};
       notes.push('Sblocco allevamento: '+name+' · via '+action.route+' (nessun animale aggiunto)');
      }
