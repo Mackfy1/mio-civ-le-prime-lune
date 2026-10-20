@@ -369,7 +369,7 @@ GAME = r'''
    card("morale-fragile").nativeThreshold=40;
    if(CommunitySignals.morale().low)throw Error("morale false threshold failed");
    S.expeditions=[{crew:3,survivors:3,food:999,injured:0,hungerDays:0,
-    phase:"travel",travelDays:1,expectedDays:2,delay:0,remainingDays:3}];
+    phase:"return",phaseProgress:0,travelDays:3,expectedDays:2,delay:0,remainingDays:3}];
    const e=S.expeditions[0],remaining=remainingExpeditionDays(e);
    const required=e.survivors*DAILY_RATION*Math.max(1,remaining);
    e.food=required*0.6;
