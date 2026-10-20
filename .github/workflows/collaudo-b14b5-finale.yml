@@ -1,0 +1,31 @@
+name: Collaudo B14B5 finale
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Test/Candidati/COLLAUDO_B14B_5_FINAL.cjs'
+      - 'Gioco/Candidati/MioCiv_LePrimeLune_v1_62_75_Tutela_Testi_Coerenti_B14B_CANDIDATO.html'
+      - '.github/workflows/collaudo-b14b5-finale.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --prefix Test/Candidati --no-save --no-audit --no-fund playwright@1.58.2
+          ./Test/Candidati/node_modules/.bin/playwright install --with-deps chromium
+      - run: node --check Test/Candidati/COLLAUDO_B14B_5_FINAL.cjs
+      - run: node Test/Candidati/COLLAUDO_B14B_5_FINAL.cjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: report-b14b5-final-${{ github.run_id }}
+          path: Test/Risultati/B14B_5_FINAL
+          if-no-files-found: warn
