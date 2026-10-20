@@ -1,0 +1,23 @@
+name: Test B14B5 tutela mirato
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Test/Candidati/COLLAUDO_B14B_5_TUTELA.cjs'
+      - '.github/workflows/test-b14b5-tutela-mirato.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --prefix Test/Candidati --no-save --no-audit --no-fund playwright@1.58.2
+          ./Test/Candidati/node_modules/.bin/playwright install --with-deps chromium
+      - run: node Test/Candidati/COLLAUDO_B14B_5_TUTELA.cjs
