@@ -446,6 +446,23 @@ GAME = r'''
   }
   return true;
  });
+
+ check("dynamic_fauna_traces_progress", () => {
+  const original=S;
+  try {
+   S=JSON.parse(JSON.stringify(original));
+   const config=S.unifiedCatalog.events.find(e=>e.id==="tracce-nel-territorio");
+   config.nativeThreshold=7;
+   const expedition={region:"r1",started:S.day,delay:0,eventObservations:[],triggered:[],log:[]};
+   resolveAutomaticExpeditionEvent(expedition,"tracce",{id:"r1",unknown:[["Lupo",{value:8}],["Volpe",{value:3}]]});
+   const obs=expedition.eventObservations;
+   if(obs.length!==1||obs[0].key!=="fauna"||obs[0].progress!==7||obs[0].species!=="Lupo")return false;
+   config.nativeThreshold=2;
+   const next={region:"r1",started:S.day,delay:0,eventObservations:[],triggered:[],log:[]};
+   resolveAutomaticExpeditionEvent(next,"tracce",{id:"r1",unknown:[["Lupo",{value:8}]]});
+   return next.eventObservations[0]?.progress===2;
+  }finally{S=original;}
+ });
  check("game_save_json", () => {
   const ok = save(true);
   const raw = localStorage.getItem("miociv-v162-unified-pilot-local");
