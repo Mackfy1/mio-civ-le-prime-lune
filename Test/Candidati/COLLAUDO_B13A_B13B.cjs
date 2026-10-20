@@ -124,6 +124,7 @@ await test('B13D: esportazione Atlante e installazione nel Gioco',async()=>{
  const atlas=await browser.newPage({acceptDownloads:true});
  try{
   await atlas.goto('http://127.0.0.1:'+server.address().port+'/atlante',{waitUntil:'load'});
+  await atlas.evaluate(()=>AtlasBridge519.open());
   await atlas.locator('#catalog44Add').click();
   const status=await atlas.locator('#catalog44Message').innerText();
   if(!status.includes('validata'))throw Error('Creazione non validata: '+status);
