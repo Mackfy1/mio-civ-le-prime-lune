@@ -58,3 +58,8 @@ Restituisci sempre, con il file:
 ## 6. Gestione delle due IA
 
 Una IA alla volta modifica la **stessa linea ufficiale**. Non lavorare in parallelo su due versioni divergenti senza chiedere una fusione esplicita e controllata. La nuova base diventa ufficiale **solo dopo verifica e approvazione**; nel frattempo è una candidata. Le chat non sono l’archivio principale.
+
+
+## 7. Fonte tecnica ufficiale dopo la modularizzazione
+
+Dal 20 ottobre 2026 modificare solo `Modularizzazione/src/` e configurazioni pertinenti. Non modificare a mano gli HTML finali; rigenerarli con `python3 Modularizzazione/tools/build.py` e usare `--allow-changes` esclusivamente per cambiamenti intenzionali e tracciati in una nuova candidata. Verificare `python3 Modularizzazione/tools/build.py --check`, `node Modularizzazione/tools/test_static.mjs` e, se presente Chromium, `python3 Modularizzazione/tools/browser_probe.py`. Conservare due HTML standalone offline, uno per il Gioco e uno per l'Atlante. Non dichiarare verificate le 11 schede sociali o le migrazioni con veri salvataggi legacy sulla sola base dei test di architettura.

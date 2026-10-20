@@ -1,18 +1,20 @@
 {
   "project": "Mio Civ — Le Prime Lune",
-  "kit_version": "1.1",
-  "snapshot_date": "2026-10-18",
-  "note": "File ufficiali del repository dopo la promozione dell'Atlante v3.1. SHA-256 e dimensioni servono al controllo di integrità; prova dell'evento completo in partita ancora non eseguita.",
+  "kit_version": "2.0-modular-architecture",
+  "snapshot_date": "2026-10-20",
+  "note": "Architettura tecnica modulare ufficializzata; base funzionale v1.62.101/v5.64 adottata ma NON certificata con test end-to-end completi.",
   "official_files": {
     "game": {
-      "path": "Gioco/MioCiv_LePrimeLune_v1_61_Coorti_Nutrizione_Tradizioni_Atlante_v3_0.html",
-      "sha256": "02afecbd7bef2de037148680b9d319bb83f7db4b6fe3324aca57675d72435de7",
-      "size_bytes": 1355679
+      "path": "Modularizzazione/dist/MioCiv_Gioco_Modulare_CANDIDATO.html",
+      "git_blob_sha": "92d918a9d4d5c7c9ed591075b19ce665f3c6887e",
+      "size_bytes": 1566843,
+      "functional_status": "baseline candidata adottata; non collaudata integralmente"
     },
     "atlas": {
-      "path": "Atlante/MioCiv_Atlante_degli_Eventi_v3_1_Uno_e_Molti.html",
-      "sha256": "b5390fe528f22b480cc63b520a09d8f165565a13b88f2734268617a8592ff045",
-      "size_bytes": 768347
+      "path": "Modularizzazione/dist/MioCiv_Atlante_Modulare_CANDIDATO.html",
+      "git_blob_sha": "031a1ad1d06ae0f18b9c30a061380a831847acdf",
+      "size_bytes": 1151621,
+      "functional_status": "baseline candidata adottata; non collaudata integralmente"
     }
   },
   "core_documents": [
@@ -24,5 +26,26 @@
     "Documentazione/REGISTRO_MODIFICHE.md",
     "Documentazione/PASSAGGIO_TRA_IA.md",
     "Documentazione/CHECKLIST_RILASCIO.md"
-  ]
+  ],
+  "previous_official_files": {
+    "game": {
+      "path": "Gioco/MioCiv_LePrimeLune_v1_61_Coorti_Nutrizione_Tradizioni_Atlante_v3_0.html",
+      "sha256": "02afecbd7bef2de037148680b9d319bb83f7db4b6fe3324aca57675d72435de7",
+      "size_bytes": 1355679
+    },
+    "atlas": {
+      "path": "Atlante/MioCiv_Atlante_degli_Eventi_v3_1_Uno_e_Molti.html",
+      "sha256": "b5390fe528f22b480cc63b520a09d8f165565a13b88f2734268617a8592ff045",
+      "size_bytes": 768347
+    }
+  },
+  "source_architecture": {
+    "root": "Modularizzazione/src",
+    "build_tool": "Modularizzazione/tools/build.py",
+    "configs": [
+      "Modularizzazione/config/gioco.json",
+      "Modularizzazione/config/atlante.json"
+    ],
+    "ci": ".github/workflows/build-modularizzazione.yml"
+  }
 }

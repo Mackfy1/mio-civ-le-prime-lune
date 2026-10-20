@@ -1,5 +1,26 @@
 # Stato ufficiale — Mio Civ — Le Prime Lune
 
+## Architettura ufficiale dal 20 ottobre 2026
+
+**Fonte tecnica per le modifiche future:** `Modularizzazione/src/` con ordinamento `Modularizzazione/config/`, generatore `Modularizzazione/tools/build.py` e HTML autonomi in `Modularizzazione/dist/`.
+
+La base funzionale adottata per lo sviluppo e **Gioco v1.62.101** e **Atlante v5.64**: rispettivamente identici alle candidate B14B/12H v1.62.100 e v5.63 (tentativi B14B/12I ripristinati). La loro integrazione funzionale completa NON e ancora certificata.
+
+Gioco: `Modularizzazione/dist/MioCiv_Gioco_Modulare_CANDIDATO.html` (Git blob `92d918a9d4d5c7c9ed591075b19ce665f3c6887e`).
+Atlante: `Modularizzazione/dist/MioCiv_Atlante_Modulare_CANDIDATO.html` (Git blob `031a1ad1d06ae0f18b9c30a061380a831847acdf`).
+Entrambi HTML autonomi, senza risorse JS/CSS esterne. Il termine CANDIDATO nel filename mantiene esplicito lo stato funzionale non ancora collaudato esaustivamente.
+
+**Test eseguiti:** ricostruzione byte per byte, parsing 6 script JS e 7 JSON, apertura Chromium offline, 13 sonde runtime, build CI. **Non eseguiti:** simulazioni complete di tutte le scelte native, vecchi salvataggi reali, parametrizzazione esaustiva delle 11 schede sociali.
+
+I precedenti HTML ufficiali v1.61/v3.1 non vengono cancellati né modificati. I testi storici qui sotto sono lo snapshot precedente, NON la fonte per i futuri sviluppi.
+
+## Prossima fase
+Completare la parametrizzazione delle 11 schede sociali nei sorgenti modulari, poi predatori, spedizioni, ritorni, origini e segnali.
+
+---
+
+# Archivio — stato approvato al 18 ottobre 2026
+
 **Snapshot:** 18 ottobre 2026  
 **Versione gioco di riferimento:** **v1.61, Coorti, nutrizione e tradizioni**, HTML unificato con supporto a slot Atlante.  
 **Versione Atlante di riferimento:** **v3.1, «L’Uno e i Molti» allineato**, ufficiale.  
