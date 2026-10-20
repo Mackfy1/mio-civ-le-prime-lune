@@ -158,6 +158,8 @@ GAME_RUN = r"""
    verify('activation_button_exists', !!toggle);
    toggle.click();
    verify('events_enabled', S.eventLab.enabled===true);
+   // Come un giocatore reale: chiudere Gestisci eventi prima di avanzare l'alba.
+   if (ui.modal && !S.pending) closeModal();
    verify('conditions_not_yet_met', EventLab.evaluateNow()===false && !S.pending);
    tick();
    verify('activation_through_real_tick', S.day===2 && S.pending?.kind==='registry-lab' && S.pending.eventId===id);
