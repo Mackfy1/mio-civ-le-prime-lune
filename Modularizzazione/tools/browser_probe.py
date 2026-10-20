@@ -670,14 +670,37 @@ ATLAS = r'''
   }
   return true;
  });
- check("atlante_ingresso_unico_gestisci_eventi", () => {
+ check("atlante_comandi_principali_e_editor_persistente", () => {
   const area=document.querySelector(".atlas-editor-actions");
-  if(!area)return false;
+  if(!area||!area.textContent.includes("Gestisci eventi"))return false;
   const shown=[...area.querySelectorAll("button")].filter(b=>!b.closest("[hidden]")&&getComputedStyle(b).display!=="none");
-  const previous=document.getElementById("atlasLegacyControls");
-  if(shown.length!==1||shown[0].id!=="openCatalog44"||shown[0].textContent.trim()!=="Gestisci eventi"||!previous||getComputedStyle(previous).display!=="none")return false;
-  shown[0].click();
-  return document.body.classList.contains("atlas-editor-open")&&!!document.getElementById("catalog44Add")&&!!document.getElementById("catalog44Export");
+  const expected=["catalog44Add","catalog44Import","catalog44Export","catalog44Reset"];
+  const panel=document.getElementById("catalog44Dialog");
+  const original=document.getElementById("atlasLegacyControls");
+  return shown.length===4&&shown.every((b,i)=>b.id===expected[i])&&!!document.getElementById("catalog44NewType")&&
+   getComputedStyle(panel).display!=="none"&&getComputedStyle(original).display==="none"&&
+   getComputedStyle(document.getElementById("inspector")).display==="none";
+ });
+ check("atlante_click_mappa_edita_prima_voce", () => {
+  window.AtlasBridge519?.onCatalogChanged();
+  const node=[...document.querySelectorAll(".graphnode")].find(g=>g.querySelector(".node-title")?.textContent.includes("La Prima Voce"));
+  if(!node)return false;
+  node.dispatchEvent(new MouseEvent("click",{bubbles:true}));
+  const pane=document.getElementById("catalog44Editor");
+  const labels=[...pane.querySelectorAll("label")];
+  const text=labels.find(l=>l.firstChild?.textContent?.includes("Narrazione personalizzata"))?.querySelector("textarea");
+  const name=document.getElementById("catalog44Selection").textContent;
+  if(!text||text.value.includes("{{originale}}")||!name.includes("La Prima Voce"))return false;
+  text.value="La Prima Voce: narrazione personalizzata nel collaudo.";
+  text.dispatchEvent(new Event("change",{bubbles:true}));
+  const key="miociv-atlante-catalogo-v529";
+  const saved=JSON.parse(localStorage.getItem(key)||"null");
+  if(saved?.events?.find(e=>e.id==="prima-voce")?.text!==text.value)return false;
+  const reset=[...document.querySelectorAll("#catalog44Editor button")].find(b=>b.textContent.includes("Ripristina la narrazione dinamica"));
+  if(!reset)return false;
+  reset.click();
+  const current=JSON.parse(localStorage.getItem(key)||"null");
+  return current?.events?.find(e=>e.id==="prima-voce")?.text==="{{originale}}";
  });
  check("atlas_export_project", () => {
   const click = HTMLAnchorElement.prototype.click;
