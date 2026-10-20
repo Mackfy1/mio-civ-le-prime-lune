@@ -1,0 +1,68 @@
+'use strict';
+const fs=require('fs'),path=require('path'),http=require('http'),assert=require('assert/strict');
+const {chromium}=require('playwright');
+const root=path.resolve(__dirname,'../..'),html=path.join(root,'Gioco/Candidati/MioCiv_LePrimeLune_v1_62_66_Foraggio_B13B_CANDIDATO.html');
+const out=path.join(root,'Test/Risultati/B13A_B13B');fs.mkdirSync(out,{recursive:true});
+let server,browser,page;const report={tests:[],errors:[],date:new Date().toISOString()};
+const test=async(name,fn)=>{try{let result=await fn();report.tests.push({name,ok:true,result});console.log('PASS',name)}catch(e){report.tests.push({name,ok:false,error:String(e)});report.errors.push(name+': '+String(e));console.error('FAIL',name,String(e))}};
+const evalGame=fn=>page.evaluate(fn);
+(async()=>{try{
+server=http.createServer((q,res)=>{res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});fs.createReadStream(html).pipe(res)});await new Promise(r=>server.listen(0,'127.0.0.1',r));
+browser=await chromium.launch({headless:true,args:['--no-sandbox']});page=await browser.newPage();page.on('pageerror',e=>report.errors.push('Browser: '+e.message));
+await page.goto('http://127.0.0.1:'+server.address().port,{waitUntil:'load'});await page.waitForSelector('#dayBtn');
+await test('Catalogo v3.5: validazione nuove azioni e compatibilità',async()=>evalGame(()=>{
+ const native=JSON.parse(JSON.stringify(UnifiedCatalog44.default()));const mk=(id,actions,conditions=[{op:'day.gte',value:1}])=>({mode:'registry',id,title:'Prova '+id,text:'Decisione sperimentale',conditions,choices:[{id:'accetta',label:'Accetta',description:'Applica una conseguenza',actions}],delivery:'decision',activation:EventSchedule59.defaults()});
+ const species={...EventSpeciesContract529.defaultCondition(),species:'Capra',minCoexistDays:0,minKnowledge:0,requirePresence:false,requireHunted:false,requireLocked:false,minAptitude:0};
+ const p={...native,events:[...native.events,mk('prova-b13a',[{op:'species.knowledge.gain',value:3}],[species]),mk('prova-b13b',[{op:'stock.forage.delta',value:2,target:'main'}])]};
+ const cleaned=UnifiedCatalog44.clean(p);const invalid=[];
+ for(const actions of [[{op:'species.knowledge.gain',value:7}],[{op:'species.knowledge.gain',value:2,extra:true}],[{op:'species.knowledge.gain',value:2}]]){
+  try{UnifiedCatalog44.clean({...native,events:[...native.events,mk('prova-illegale',actions)]});invalid.push('accepted')}catch(e){invalid.push('rejected')}
+ }
+ if(invalid.some(x=>x!=='rejected'))throw Error('Invalid action accepted: '+invalid);
+ return {count:cleaned.events.length,invalid};
+}));
+await test('Nuova partita + installazione catalogo',async()=>evalGame(()=>{
+ pause();S=baseState('excel','B13-COLLAUDO-2026');S.origin.seen=true;S.tutorials.work.seen=true;S.tutorials.work.completed=true;OriginEngine.activate();ui.modal=null;ui.reportOpen=false;ui.selected='r1';S.settings.technical=true;
+ const native=UnifiedCatalog44.default(),co=EventSpeciesContract529.defaultCondition();
+ const actions=(op)=>op==='species'? [{op:'species.knowledge.gain',value:5}]:[{op:'stock.forage.delta',value:-3,target:'main'}];
+ const make=(id,conditions,a)=>({mode:'registry',id,title:'Prova '+id,text:'Una prova reale',conditions,choices:[{id:'approva',label:'Approva',description:'Conseguenza',actions:a}],delivery:'decision',activation:EventSchedule59.defaults()});
+ const names=UnifiedFaunaContract515.species.filter(n=>EXCEL_FAUNA_MODEL.species[n]&&EXCEL_FAUNA_MODEL.species[n].addomesticabilita>0);if(!names.length)throw Error('No species');
+ const name=names[0],r=S.regions.r1;
+ r.faunaKnowledge[name]='studiata';r.faunaState.populations[name].value=Math.max(5,r.faunaState.populations[name].value||0);
+ S.speciesExperience.knowledge[name]=40;S.speciesCoexistDays??={};S.speciesCoexistDays.r1??={};S.speciesCoexistDays.r1[name]=50;
+ const condition={...co,target:'r1',species:name,minCoexistDays:0,minKnowledge:0,requirePresence:true,requireHunted:false,requireLocked:false,minAptitude:0};
+ r.forage=10;
+ const pack={...native,events:[...native.events,make('test-b13a',[condition],actions('species')),make('test-b13b',[{op:'day.gte',value:1}],actions('forage'))]};
+ UnifiedCatalog44.install(pack);S.eventLab.enabled=true;save(true);
+ return {name,initialKnowledge:S.speciesExperience.knowledge[name],forage:r.forage};
+}));
+await test('Evento 13A: attivazione, scelta, apprendimento, replay',async()=>evalGame(()=>{
+ S.eventLab.lastActivationDay=null;
+ if(!EventLab.evaluateNow()||S.pending?.eventId!=='test-b13a')throw Error('A event not activated: '+S.pending?.eventId);
+ const p=S.pending,sp=p.speciesName,before=S.speciesExperience.knowledge[sp],choice=EventLab.event(p).choices[0];
+ const out=EventLab.commit(p,0,choice);if(!out.ok)throw Error(out.message);
+ const after=S.speciesExperience.knowledge[sp],again=EventLab.commit(p,0,choice);
+ if(!(after>before&&after<before+5)||again.ok)throw Error('Knowledge progression or duplicate failure');
+ if(S.regions.r1.forage!==10)throw Error('Forage was changed by species event');
+ return {species:sp,before,after,replayRejected:!again.ok};
+}));
+await test('Evento 13B: attivazione, scelta, foraggio reale e persistenza',async()=>evalGame(()=>{
+ S.eventLab.lastActivationDay=null;
+ if(!EventLab.evaluateNow()||S.pending?.eventId!=='test-b13b')throw Error('B event not activated '+S.pending?.eventId);
+ const p=S.pending,before=S.regions.r1.forage;const out=EventLab.commit(p,0,EventLab.event(p).choices[0]);if(!out.ok)throw Error(out.message);
+ const after=S.regions.r1.forage;
+ if(before-after!==3)throw Error('Wrong forage delta');
+ return {before,after,day:S.day,ledger:S.eventLab.ledger[p.ledgerId].status};
+}));
+await test('Ricarica: effetti conservati una sola volta',async()=>{let before=await evalGame(()=>({day:S.day,forage:S.regions.r1.forage,knowledge:JSON.stringify(S.speciesExperience.knowledge),ledger:JSON.stringify(S.eventLab.ledger)}));await page.reload({waitUntil:'load'});await page.waitForSelector('#dayBtn');let after=await evalGame(()=>({day:S.day,forage:S.regions.r1.forage,knowledge:JSON.stringify(S.speciesExperience.knowledge),ledger:JSON.stringify(S.eventLab.ledger)}));assert.deepEqual(after,before);return after});
+await test('Rifiuto consumo eccedente e risorsa protetta',async()=>evalGame(()=>{
+ const state=JSON.parse(JSON.stringify(S)),r=state.regions.r1,food=r.food,held=r.protectedFood;
+ const bad=ResourceEventDelta57.apply(state,{op:'stock.forage.delta',value:-999,target:'main'});
+ if(bad.ok||r.forage!==S.regions.r1.forage||r.food!==food||r.protectedFood!==held)throw Error('Failed rejection');
+ return {rejected:true};
+}));
+}catch(e){report.errors.push('Fatal '+(e.stack||e));console.error(e)}finally{
+ report.status=report.errors.length||report.tests.some(t=>!t.ok)?'failed':'passed';
+ fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({status:report.status,passed:report.tests.filter(t=>t.ok).length,failed:report.tests.filter(t=>!t.ok).length,errors:report.errors.length}));
+ if(browser)await browser.close();if(server)await new Promise(r=>server.close(r));if(report.status==='failed')process.exitCode=1;
+}})();
