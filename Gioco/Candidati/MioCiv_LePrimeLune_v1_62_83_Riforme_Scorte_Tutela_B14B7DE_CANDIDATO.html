@@ -4180,10 +4180,21 @@ Di quale usanza parlerà prima la comunità?`,
    return {adapt:{floor:next,text:`Adeguare l'aiuto comune: prima delle altre precedenze si tenterà di destinare a ogni fascia fino al ${Math.round(next*100)}% del proprio fabbisogno, se il cibo basta.`},
     reform:{floor:reformed,text:reformed>0?`Rimodulare la garanzia comune fino al ${Math.round(reformed*100)}% del fabbisogno per fascia, nei limiti delle scorte disponibili. Il resto continua a seguire il diritto alimentare vigente.`:'Rinunciare alla garanzia comune preliminare. Le provviste torneranno a essere distribuite soltanto secondo il diritto alimentare precedentemente riconosciuto.'}};
   }
-  if(target.kind==='scorte')return {adapt:{regionId:target.regionId,policy:S.unifiedCatalog?.events?.find(e=>e.id==='peso-riforma')?.stockReform?.adapt??'libero',text:`Nel campo di ${displayName(target.regionId)} si permetterà di utilizzare liberamente le provviste, pur lasciando in vigore la politica generale negli altri campi. La tecnica resterà conosciuta.`},
-   reform:{policy:S.unifiedCatalog?.events?.find(e=>e.id==='peso-riforma')?.stockReform?.reform??'libero',text:'Rinunciare alla politica generale di riserva e tornare al consumo ordinario. Le eccezioni già stabilite per altre regioni resteranno sotto il controllo del giocatore; le tecniche apprese non saranno dimenticate.'}};
-  if(target.kind==='tutela')return {adapt:{priority:S.unifiedCatalog?.events?.find(e=>e.id==='peso-riforma')?.protectionReform?.adapt??4,text:`In ${displayName(target.regionId)} la specie ${target.species} non sarà più del tutto esclusa dalla caccia: potrà essere cacciata soltanto con la priorità locale più bassa (4), senza modificare le altre terre.`},
-   reform:{priority:S.unifiedCatalog?.events?.find(e=>e.id==='peso-riforma')?.protectionReform?.reform??null,text:`Rinunciare al divieto particolare in ${displayName(target.regionId)}: la caccia a ${target.species} tornerà a seguire le direttive generali. La promessa originaria rimarrà nella memoria.`}};
+  if(target.kind==='scorte'){
+   const config=S.unifiedCatalog?.events?.find(e=>e.id==='peso-riforma')?.stockReform;
+   const choose=policy=>StockEngine.known(policy)?policy:'libero';
+   const adapt=choose(config?.adapt??'libero'),reform=choose(config?.reform??'libero');
+   return {adapt:{regionId:target.regionId,policy:adapt,text:`Nel campo di ${displayName(target.regionId)} si adotterà «${StockEngine.label(adapt)}». La nuova regola usa solo tecniche già conosciute e non modifica le scorte fisiche né gli altri campi.`},
+    reform:{policy:reform,text:`La politica generale diventerà «${StockEngine.label(reform)}». Le eccezioni regionali restano sotto il controllo del giocatore. Nessuna risorsa sarà creata.`}};
+  }
+  if(target.kind==='tutela'){
+   const config=S.unifiedCatalog?.events?.find(e=>e.id==='peso-riforma')?.protectionReform;
+   const adapt=config&&Object.hasOwn(config,'adapt')?config.adapt:4;
+   const reform=config&&Object.hasOwn(config,'reform')?config.reform:null;
+   const describe=p=>p===null?'tornerà a seguire le direttive generali':p===0?'sarà vietata alla caccia':`avrà priorità locale ${p}`;
+   return {adapt:{priority:adapt,text:`In ${displayName(target.regionId)}, ${target.species} ${describe(adapt)}. Le altre specie e terre non cambiano.`},
+    reform:{priority:reform,text:`In ${displayName(target.regionId)}, ${target.species} ${describe(reform)}. Il patto originario rimarrà nella memoria.`}};
+  }
   return {adapt:null,reform:null};
  },
  traditionEvent(p){
@@ -4254,20 +4265,20 @@ Di quale usanza parlerà prima la comunità?`,
     const r=reg(change.regionId);
     if(r){if(!r.local)r.local={priorities:{},harvest:{},hunt:{},extraction:{},policy:null};r.local.policy=change.policy;
      effect={type:'riforma_scorte_locale',regionId:r.id,from:t.policy,to:change.policy};
-     consequence=`In ${displayName(r.id)} il cibo potrà essere consumato liberamente, mentre gli altri campi continueranno a seguire le rispettive direttive. La tecnica di conservazione non sarà dimenticata.`;}
+     consequence=`In ${displayName(r.id)} si applicherà «${StockEngine.label(change.policy)}»; gli altri campi continueranno a seguire le rispettive direttive. Le quantità conservate non sono create né cancellate.`;}
    }else{
     const old=S.policy;S.policy=change.policy;
     if(old==='libero'&&reg(t.regionId)){if(!reg(t.regionId).local)reg(t.regionId).local={priorities:{},harvest:{},hunt:{},extraction:{},policy:null};reg(t.regionId).local.policy=change.policy;}
     effect={type:'riforma_scorte',from:old,to:change.policy};
-    consequence='Il popolo sospende la riserva generale. Le provviste potranno essere utilizzate per i bisogni quotidiani, salvo eccezioni territoriali già stabilite. Tutte le tecniche di conservazione apprese restano conosciute.';
+    consequence='Il popolo cambia la politica generale delle scorte in «${StockEngine.label(change.policy)}», conservando le eccezioni territoriali. Nessuna provvista è creata o cancellata.';
    }
   }else if(change&&t?.kind==='tutela'){
    const r=reg(t.regionId);
    if(r){if(!r.local)r.local={priorities:{},harvest:{},hunt:{},extraction:{},policy:null};if(!r.local.hunt)r.local.hunt={};
     if(choice==='adattare'){if(change.priority===null)delete r.local.hunt[t.species];else r.local.hunt[t.species]=change.priority;effect={type:'riforma_caccia',regionId:t.regionId,species:t.species,priority:change.priority};
-     consequence=`In ${displayName(t.regionId)}, il popolo non esclude più del tutto ${t.species} dalla caccia: la specie riceve priorità locale 4. Fuori da quella terra, le direttive rimangono invariate.`;}
+     consequence=`In ${displayName(t.regionId)}, la priorità di caccia locale di ${t.species} diventa ${change.priority===null?'quella generale':change.priority}. Fuori da quella terra, le direttive rimangono invariate.`;}
     else{if(change.priority===null)delete r.local.hunt[t.species];else r.local.hunt[t.species]=change.priority;effect={type:'riforma_caccia',regionId:t.regionId,species:t.species,priority:change.priority};
-     consequence=`La comunità rinuncia al divieto particolare su ${t.species} in ${displayName(t.regionId)}. In quella terra la caccia seguirà nuovamente la direttiva generale.`;}
+     consequence=`La priorità locale di ${t.species} in ${displayName(t.regionId)} diventa ${change.priority===null?'quella generale':change.priority}. Le altre terre non cambiano.`;}
    }
   }
   if(!consequence)consequence='Il popolo riconosce che anche gli accordi più antichi possono cambiare. Nessuna regola che non sia realmente in vigore viene modificata.';
