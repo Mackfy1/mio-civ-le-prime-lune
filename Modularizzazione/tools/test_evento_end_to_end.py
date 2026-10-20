@@ -216,7 +216,7 @@ def launch(chrome, filename, injected_js):
         raise RuntimeError("HTML privo di </body>: " + filename)
     with tempfile.TemporaryDirectory(prefix="miociv-e2e-") as folder:
         path = Path(folder) / filename
-        path.write_text(original[:end] + "<script>" + injected_js + "</script>" +
+        path.write_text(original[:end] + "<script>(function(){\n" + injected_js + "\n})();</script>" +
                         original[end:], encoding="utf-8")
         args = [chrome, "--headless=new", "--no-sandbox", "--disable-gpu",
                 "--disable-dev-shm-usage", "--disable-background-networking",
