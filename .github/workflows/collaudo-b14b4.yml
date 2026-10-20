@@ -1,0 +1,32 @@
+name: Collaudo B14B4 consuetudini
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Test/Candidati/COLLAUDO_B14B_4.cjs'
+      - 'Gioco/Candidati/MioCiv_LePrimeLune_v1_62_71_Consuetudini_Patto_B14B_CANDIDATO.html'
+      - 'Atlante/Candidati/MioCiv_Atlante_v5_37_Consuetudini_Patto_B14B_CANDIDATO.html'
+      - '.github/workflows/collaudo-b14b4.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --prefix Test/Candidati --no-save --no-audit --no-fund playwright@1.58.2
+          ./Test/Candidati/node_modules/.bin/playwright install --with-deps chromium
+      - run: node --check Test/Candidati/COLLAUDO_B14B_4.cjs
+      - run: node Test/Candidati/COLLAUDO_B14B_4.cjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: report-b14b4-${{ github.run_id }}
+          path: Test/Risultati/B14B_4
+          if-no-files-found: warn
