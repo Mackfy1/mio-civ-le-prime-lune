@@ -702,6 +702,22 @@ ATLAS = r'''
   const current=JSON.parse(localStorage.getItem(key)||"null");
   return current?.events?.find(e=>e.id==="prima-voce")?.text==="{{originale}}";
  });
+ check("atlante_elenco_completo_43_nativi_e_nuovi", () => {
+  const dropdown=document.getElementById("catalog44KindFilter"),search=document.getElementById("catalog44Search");
+  const data=JSON.parse(document.getElementById("unifiedCatalogData").textContent).events;
+  const target=mode=>new Set(data.filter(e=>mode==="all"||e.mode===(mode==="native"?"native-presentation":"registry")).map(e=>e.id));
+  const seen=()=>[...document.querySelectorAll("#catalog44List button[title]")].map(b=>b.title);
+  const checkMode=mode=>{
+   dropdown.value=mode;dropdown.dispatchEvent(new Event("change",{bubbles:true}));
+   const expected=target(mode),actual=seen();
+   return actual.length===expected.size&&new Set(actual).size===actual.length&&actual.every(id=>expected.has(id));
+  };
+  search.value="";search.dispatchEvent(new Event("input",{bubbles:true}));
+  const total=checkMode("all"),native=checkMode("native"),custom=checkMode("registry");
+  checkMode("all");
+  return data.length===45&&data.filter(e=>e.mode==="native-presentation").length===43&&
+   data.filter(e=>e.mode==="registry").length===2&&total&&native&&custom;
+ });
  check("atlas_export_project", () => {
   const click = HTMLAnchorElement.prototype.click;
   let captured = null;
