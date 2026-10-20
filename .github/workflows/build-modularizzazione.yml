@@ -48,3 +48,5 @@ jobs:
             fi
             echo "PASS CHROMIUM apertura file:// offline: $name"
           done
+      - name: Chromium - sonde runtime su copie temporanee (save/load/export)
+        run: python3 Modularizzazione/tools/browser_probe.py
