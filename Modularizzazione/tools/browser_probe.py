@@ -257,6 +257,24 @@ GAME = r'''
    return true;
   } finally {S=before;}
  });
+
+ check("expedition_five_delay_difference", () => {
+  const original=S;
+  try {
+   for(const name of ["sentiero","acqua","orientamento","fauna","isolamento"]){
+    const values=[];
+    for(const delay of [0,5]){
+     S=JSON.parse(JSON.stringify(original));
+     S.unifiedCatalog.events.find(x=>x.id==="sped-"+name).expeditionExtraDelay=delay;
+     const e={region:"r1",phase:"travel",delay:0,survivors:4,crew:4,started:S.day,triggered:[],eventObservations:[],food:50,carriedEquipment:2,departureSkill:40,departureEquipment:1,riskLastIndex:20};
+     applyExpeditionEventChoice(e,{eventId:name,context:{region:"r1",phase:"travel",species:"Lupo"}},0);
+     values.push({delay:e.delay,observations:JSON.stringify(e.eventObservations)});
+    }
+    if(values[1].delay-values[0].delay!==5||values[1].observations!==values[0].observations)return false;
+   }
+   return true;
+  }finally{S=original;}
+ });
  check("game_save_json", () => {
   const ok = save(true);
   const raw = localStorage.getItem("miociv-v162-unified-pilot-local");
