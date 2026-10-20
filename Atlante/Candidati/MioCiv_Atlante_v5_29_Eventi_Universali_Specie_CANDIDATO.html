@@ -2080,6 +2080,15 @@ const EventSpeciesContract529={
   ['requirePresence','requireHunted','requireLocked'].every(k=>typeof c[k]==='boolean')&&
   typeof c.minAptitude==='number'&&Number.isFinite(c.minAptitude)&&c.minAptitude>=0&&c.minAptitude<=1;},
  validAction(a){return !!a&&typeof a==='object'&&!Array.isArray(a)&&Object.keys(a).length===2&&a.op==='breeding.unlock'&&['preda','commensale','diretta'].includes(a.route);},
+
+ // Classificazione qualitativa delle vie candidate; NON e' un nuovo parametro biologico.
+ routes:{
+  preda:['Bisonte','Cammello','Capra','Cavallo','Cervo','Cinghiale','Coniglio','Elefante','Gazzella','Lepre Artica','Mammut','Mucca','Renna'],
+  commensale:['Cinghiale','Gatto selvatico','Lupo','Orso','Topo','Volpe'],
+  diretta:['Bisonte','Cammello','Capra','Cavallo','Cervo','Cinghiale','Coniglio','Elefante','Gatto selvatico','Gazzella','Ghepardo','Leone','Leopardo','Lupo','Mammut','Mucca','Orso','Renna','Tigre','Tigre dai Denti a Sciabola','Volpe']
+ },
+ compatible(e,name){return (e?.choices||[]).flatMap(c=>c.actions||[]).filter(a=>a.op==='breeding.unlock')
+  .every(a=>this.routes[a.route]?.includes(name));},
  defaultAction(){return {op:'breeding.unlock',route:'preda'};}
 };
 
@@ -2218,6 +2227,8 @@ const UnifiedCatalogRules44={
        throw Error('Azione del registro non consentita: '+e.id);
      }
     }
+    const selector=e.conditions.find(c=>c.op==='species.match');
+    if(selector&&selector.species!=='any'&&!EventSpeciesContract529.compatible(e,selector.species))throw Error('Via di allevamento non compatibile con la specie: '+e.id);
     const entry=this.clone(e);delete entry.activationPolicy;custom.push({...entry,delivery,activation:this.clone(activation)});
    }else throw Error('Modalità evento non ammessa: '+e.id);
   }
@@ -2406,7 +2417,7 @@ const UnifiedCatalogRules44={
      });
      if(action.op==='breeding.unlock'){
       picker(ed,'Via narrativa', [['preda','Via della preda'],['commensale','Via commensale'],['diretta','Gestione diretta']],action.route,v=>{action.route=v});
-      ed.append(eNode('p','Sblocca SOLO la specie individuata dall’evento; non crea animali, non aumenta competenze e non modifica il progresso biologico. La plausibilità della via per la specie selezionata resta da valutare.'));
+      ed.append(eNode('p','Sblocca SOLO la specie individuata dall’evento; non crea animali, non aumenta competenze e non modifica il progresso biologico. Le vie sono limitate da una classificazione qualitativa specifica per specie; gli animali difficili richiedono anche un filtro rigoroso sull’addomesticabilità.'));
      }else if(UnifiedFaunaContract515.supports(action.op)){
       picker(ed,'Insediamento di caccia',UnifiedFaunaContract515.targets,action.target,v=>{action.target=v});
       picker(ed,'Specie (richiede avvistamento locale)',UnifiedFaunaContract515.species.map(x=>[x,x]),action.species,v=>{action.species=v});
