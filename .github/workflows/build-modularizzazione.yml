@@ -26,8 +26,8 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/mio-civ-dist"
           python3 Modularizzazione/tools/build.py --out-dir "$RUNNER_TEMP/mio-civ-dist"
-          cmp "$RUNNER_TEMP/mio-civ-dist/MioCiv_Gioco_Modulare_CANDIDATO.html" Modularizzazione/dist/MioCiv_Gioco_Modulare_CANDIDATO.html
-          cmp "$RUNNER_TEMP/mio-civ-dist/MioCiv_Atlante_Modulare_CANDIDATO.html" Modularizzazione/dist/MioCiv_Atlante_Modulare_CANDIDATO.html
+          cmp "$RUNNER_TEMP/mio-civ-dist/MioCiv_Gioco_Catalogo_Canonico_CANDIDATO.html" Modularizzazione/dist/MioCiv_Gioco_Catalogo_Canonico_CANDIDATO.html
+          cmp "$RUNNER_TEMP/mio-civ-dist/MioCiv_Atlante_Catalogo_Canonico_CANDIDATO.html" Modularizzazione/dist/MioCiv_Atlante_Catalogo_Canonico_CANDIDATO.html
       - name: Chromium headless - apertura offline (smoke)
         shell: bash
         run: |
@@ -37,7 +37,7 @@ jobs:
             echo "SKIP: Chromium/Chrome non presente sul runner"
             exit 0
           fi
-          for name in MioCiv_Gioco_Modulare_CANDIDATO MioCiv_Atlante_Modulare_CANDIDATO; do
+          for name in MioCiv_Gioco_Catalogo_Canonico_CANDIDATO MioCiv_Atlante_Catalogo_Canonico_CANDIDATO; do
             success=0
             for attempt in 1 2 3; do
             file="$(pwd)/Modularizzazione/dist/$name.html"
