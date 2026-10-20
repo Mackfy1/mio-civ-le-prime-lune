@@ -61,6 +61,44 @@ await test('Rifiuto consumo eccedente e risorsa protetta',async()=>evalGame(()=>
  if(bad.ok||r.forage!==S.regions.r1.forage||r.food!==food||r.protectedFood!==held)throw Error('Failed rejection');
  return {rejected:true};
 }));
+
+await test('B13C: scelta multi-azione valida con apprendimento e foraggio',async()=>evalGame(()=>{
+ const base=UnifiedCatalog44.default(),name=Object.keys(S.speciesExperience.knowledge).find(k=>S.regions.r1.faunaKnowledge[k]==='studiata'&&S.regions.r1.faunaState.populations[k]?.value>0);
+ if(!name)throw Error('Fixture specie assente');
+ const co={...EventSpeciesContract529.defaultCondition(),target:'r1',species:name,minCoexistDays:0,minKnowledge:0,requirePresence:true,requireHunted:false,requireLocked:false,minAptitude:0};
+ const ev={mode:'registry',id:'test-b13c-multi',title:'Multi',text:'Prova',conditions:[co],choices:[{id:'ok',label:'OK',description:'OK',actions:[{op:'species.knowledge.gain',value:2},{op:'stock.forage.delta',value:-2,target:'main'}]}],delivery:'decision',activation:EventSchedule59.defaults()};
+ UnifiedCatalog44.install({...base,events:[...base.events,ev]});S.eventLab.enabled=true;
+ const key=ev.id+'@'+name,occ='registry:'+ev.id+':'+name+':1';S.eventLab.ledger[key]=EventSchedule59.pending(null,occ,S.day);
+ S.pending={kind:'registry-lab',eventId:ev.id,occurrenceKey:occ,ledgerId:key,speciesName:name};
+ const before=S.speciesExperience.knowledge[name],forage=S.regions.r1.forage,decision=EventLab.event(S.pending);
+ if(!decision)throw Error('Decisione non raggiungibile');
+ const result=EventLab.commit(S.pending,0,decision.choices[0]);
+ if(!result.ok||!(S.speciesExperience.knowledge[name]>before)||S.regions.r1.forage!==forage-2)throw Error('Multi-azione non atomica '+JSON.stringify(result));
+ return {before,after:S.speciesExperience.knowledge[name],forageBefore:forage,forageAfter:S.regions.r1.forage};
+}));
+await test('B13C: fallimento seconda azione non applica la prima',async()=>evalGame(()=>{
+ const base=UnifiedCatalog44.default(),name=Object.keys(S.speciesExperience.knowledge).find(k=>S.regions.r1.faunaKnowledge[k]==='studiata'&&S.regions.r1.faunaState.populations[k]?.value>0);
+ const co={...EventSpeciesContract529.defaultCondition(),target:'r1',species:name,minCoexistDays:0,minKnowledge:0,requirePresence:true,requireHunted:false,requireLocked:false,minAptitude:0};
+ const ev={mode:'registry',id:'test-b13c-rollback',title:'Rollback',text:'Prova',conditions:[co],choices:[{id:'no',label:'NO',description:'NO',actions:[{op:'species.knowledge.gain',value:3},{op:'stock.forage.delta',value:-999,target:'main'}]}],delivery:'decision',activation:EventSchedule59.defaults()};
+ UnifiedCatalog44.install({...base,events:[...base.events,ev]});S.eventLab.enabled=true;
+ const key=ev.id+'@'+name,occ='registry:'+ev.id+':'+name+':1';S.eventLab.ledger[key]=EventSchedule59.pending(null,occ,S.day);
+ S.pending={kind:'registry-lab',eventId:ev.id,occurrenceKey:occ,ledgerId:key,speciesName:name};
+ const before=JSON.stringify({knowledge:S.speciesExperience.knowledge,forage:S.regions.r1.forage,ledger:S.eventLab.ledger[key],pending:S.pending});
+ const result=EventLab.commit(S.pending,0,EventLab.event(S.pending).choices[0]);
+ const after=JSON.stringify({knowledge:S.speciesExperience.knowledge,forage:S.regions.r1.forage,ledger:S.eventLab.ledger[key],pending:S.pending});
+ if(result.ok||before!==after)throw Error('Rollback compromesso: '+JSON.stringify(result));
+ return {rejected:true,unchanged:true};
+}));
+await test('B13C: specie non più idonea fra attivazione e scelta',async()=>evalGame(()=>{
+ const p=S.pending,name=p?.speciesName;
+ if(!name||p.eventId!=='test-b13c-rollback')throw Error('Pending della prova assente');
+ const former=S.regions.r1.faunaKnowledge[name],before=S.speciesExperience.knowledge[name];
+ S.regions.r1.faunaKnowledge[name]='sconosciuta';
+ const result=EventLab.commit(p,0,EventLab.event(p).choices[0]);
+ S.regions.r1.faunaKnowledge[name]=former;
+ if(result.ok||S.speciesExperience.knowledge[name]!==before||!S.pending)throw Error('Inidoneità specie non rispettata');
+ return {rejected:true,knowledgeUnchanged:true};
+}));
 }catch(e){report.errors.push('Fatal '+(e.stack||e));console.error(e)}finally{
  report.status=report.errors.length||report.tests.some(t=>!t.ok)?'failed':'passed';
  fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({status:report.status,passed:report.tests.filter(t=>t.ok).length,failed:report.tests.filter(t=>!t.ok).length,errors:report.errors.length}));
