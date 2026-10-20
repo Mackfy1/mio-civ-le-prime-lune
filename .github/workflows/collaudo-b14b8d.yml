@@ -1,0 +1,32 @@
+name: Collaudo B14B8D audit e regressioni
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Test/Candidati/COLLAUDO_B14B_8D.cjs'
+      - 'Gioco/Candidati/MioCiv_LePrimeLune_v1_62_86_Quattro_Decisioni_B14B8D_CANDIDATO.html'
+      - 'Atlante/Candidati/MioCiv_Atlante_v5_49_Quattro_Decisioni_B14B8D_CANDIDATO.html'
+      - '.github/workflows/collaudo-b14b8d.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --prefix Test/Candidati --no-save --no-audit --no-fund playwright@1.58.2
+          ./Test/Candidati/node_modules/.bin/playwright install --with-deps chromium
+      - run: node --check Test/Candidati/COLLAUDO_B14B_8D.cjs
+      - run: node Test/Candidati/COLLAUDO_B14B_8D.cjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: report-b14b8d-${{ github.run_id }}
+          path: Test/Risultati/B14B_8D
+          if-no-files-found: warn
