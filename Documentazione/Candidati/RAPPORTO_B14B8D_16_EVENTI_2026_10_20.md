@@ -1,6 +1,6 @@
 # Mio Civ — Blocco 14B/8D — Integrazione dei 16 eventi storici residui
 
-**Data:** 20 ottobre 2026. **Stato:** nuove candidate pubblicate e suite Chromium avviata; verifica finale da confermare.
+**Data:** 20 ottobre 2026. **Stato:** nuove candidate pubblicate, collaudo Chromium cumulativo superato; non promosse.
 
 ## Basi e nuovi file
 - Base Gioco: `Gioco/Candidati/MioCiv_LePrimeLune_v1_62_86_Quattro_Decisioni_B14B8C_CANDIDATO.html`.
@@ -20,3 +20,10 @@ I campi di attivazione e risoluzione sono descrittivi e **non eseguono** motori.
 La suite accumula le 52 prove pregresse e una verifica per presenza, identità delle scelte e unicità delle 43 schede; il workflow viene eseguito su GitHub Actions in Chromium. L'effettivo risultato va annotato dopo lettura dei log. La sola copertura del catalogo non certifica che ogni testo venga intercettato o che le conseguenze meccaniche siano configurabili: i motori nativi conservano il controllo. Necessarie prove runtime su segnali e cronache.
 
 **Compatibilità:** invariati ufficiali, `MANIFEST.json`, `STATO_PROGETTO.md`, schema JSON esterno, salvataggi e motori reali. **Rollback:** candidate B14B/8C v1.62.86/v5.49.
+
+## Collaudo finale verificato
+- Run GitHub Actions: https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/39430515425
+- Job Chromium `118654048675`: `completed/success`.
+- Log letto: `{"status":"passed","passed":53,"failed":0,"errors":0}`.
+- La nuova verifica 43/43 passa: nessuna scheda mancante, nessuna duplicazione e numeri di scelte nativi invariati.
+- Resta necessario un collaudo dei singoli produttori runtime e dei salvataggi storici; il conteggio PASS non documenta queste prove.
