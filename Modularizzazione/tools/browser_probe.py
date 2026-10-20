@@ -314,6 +314,24 @@ ATLAS = r'''
    if(old===null)localStorage.removeItem(key);else localStorage.setItem(key,old);
   }
  });
+
+ check("atlas_predator_three_editor_and_persistence", () => {
+  const bridge=window.AtlasBridge519, storage="miociv-atlante-catalogo-v529";
+  const old=localStorage.getItem(storage);
+  try {
+   for(const [id,percent] of [["predatore-campo",70],["predatore-caccia",135],["predatore-raccolta",190]]){
+    if(bridge.openNative(id)!==true)return false;
+    const label=[...document.querySelectorAll("#catalog44Editor label")]
+      .find(l=>l.textContent.includes("Predatore · rischio ferite e morte (%)"));
+    const inp=label?.querySelector("input");
+    if(!inp)return false;
+    inp.value=String(percent);inp.dispatchEvent(new Event("change",{bubbles:true}));
+    const data=JSON.parse(localStorage.getItem(storage)||"null");
+    if(data?.events?.find(e=>e.id===id)?.predatorRiskPercent!==percent)return false;
+   }
+   return true;
+  } finally {if(old===null)localStorage.removeItem(storage);else localStorage.setItem(storage,old);}
+ });
  check("atlas_export_project", () => {
   const click = HTMLAnchorElement.prototype.click;
   let captured = null;
