@@ -27,3 +27,24 @@ jobs:
           python3 Modularizzazione/tools/build.py --out-dir "$RUNNER_TEMP/mio-civ-dist"
           cmp "$RUNNER_TEMP/mio-civ-dist/MioCiv_Gioco_Modulare_CANDIDATO.html" Modularizzazione/dist/MioCiv_Gioco_Modulare_CANDIDATO.html
           cmp "$RUNNER_TEMP/mio-civ-dist/MioCiv_Atlante_Modulare_CANDIDATO.html" Modularizzazione/dist/MioCiv_Atlante_Modulare_CANDIDATO.html
+      - name: Chromium headless - apertura offline (smoke)
+        shell: bash
+        run: |
+          set -euo pipefail
+          CHROME="$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)"
+          if [ -z "$CHROME" ]; then
+            echo "SKIP: Chromium/Chrome non presente sul runner"
+            exit 0
+          fi
+          for name in MioCiv_Gioco_Modulare_CANDIDATO MioCiv_Atlante_Modulare_CANDIDATO; do
+            file="$(pwd)/Modularizzazione/dist/$name.html"
+            rendered="$(mktemp)"
+            errors="$(mktemp)"
+            timeout 40 "$CHROME" --headless=new --no-sandbox --disable-gpu --disable-dev-shm-usage --disable-background-networking --no-first-run --no-default-browser-check --enable-logging=stderr --dump-dom "file://$file" >"$rendered" 2>"$errors"
+            grep -qi '</html>' "$rendered" || { echo "FAIL: DOM non caricato per $name"; exit 1; }
+            if grep -Ei 'Uncaught (TypeError|ReferenceError|SyntaxError)' "$errors"; then
+              echo "FAIL: eccezione JavaScript durante la prima apertura di $name"
+              exit 1
+            fi
+            echo "PASS CHROMIUM apertura file:// offline: $name"
+          done
