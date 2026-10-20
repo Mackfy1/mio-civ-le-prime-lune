@@ -2,8 +2,8 @@
 // B14B8A: rieseguire dopo deduplicazione baseline + autorizzazioni native.
 const fs=require('fs'),path=require('path'),http=require('http'),assert=require('assert/strict');
 const {chromium}=require('playwright');
-const root=path.resolve(__dirname,'../..'),html=path.join(root,'Gioco/Candidati/MioCiv_LePrimeLune_v1_62_85_Tre_Consuetudini_B14B8B_CANDIDATO.html');
-const atlasHtml=path.join(root,'Atlante/Candidati/MioCiv_Atlante_v5_48_Tre_Consuetudini_B14B8B_CANDIDATO.html');
+const root=path.resolve(__dirname,'../..'),html=path.join(root,'Gioco/Candidati/MioCiv_LePrimeLune_v1_62_86_Quattro_Decisioni_B14B8C_CANDIDATO.html');
+const atlasHtml=path.join(root,'Atlante/Candidati/MioCiv_Atlante_v5_49_Quattro_Decisioni_B14B8C_CANDIDATO.html');
 const out=path.join(root,'Test/Risultati/B14B_8C');fs.mkdirSync(out,{recursive:true});
 let server,browser,page;const report={tests:[],errors:[],date:new Date().toISOString()};
 const test=async(name,fn)=>{try{let result=await fn();report.tests.push({name,ok:true,result});console.log('PASS',name)}catch(e){report.tests.push({name,ok:false,error:String(e)});report.errors.push(name+': '+String(e));console.error('FAIL',name,String(e))}};
@@ -895,7 +895,7 @@ await test('B14B8: registro storico 43 eventi coperto da contratti e cataloghi c
  for(const id of ids)assert.ok(observed.slots.includes(id),'Slot mancante '+id);
  assert.equal(observed.slots.filter(id=>ids.includes(id)).length,43);
  const covered=ids.filter(id=>observed.native.includes(id));
- assert.equal(covered.length,23,'Il numero dei record catalogati è cambiato: aggiornare matrice');
+ assert.equal(covered.length,27,'Il numero dei record catalogati è cambiato: aggiornare matrice');
  return {historical:ids.length,nativeSlots:observed.slots.length,catalogued:covered.length,onlySlots:ids.length-covered.length};
 });
 
@@ -955,9 +955,9 @@ await test('B14B8C: sei decisioni sociali residue mantengono registro, runtime e
   for(const id of ids){
    const slot=NativeSlotRegistry[id];if(!slot)throw Error('Registro nativo assente '+id);
    if(!slot.runtime)throw Error('Runtime non dichiarato '+id);
-   const choices=slot.choices||slot.choiceIds||[];if(Array.isArray(choices)&&choices.length&&choices.length!==expectedCounts[id])throw Error('Numero scelte originale diverso '+id);
+   const choices=slot.choiceIds||[];if(Array.isArray(choices)&&choices.length&&choices.length!==expectedCounts[id])throw Error('Numero scelte originale diverso '+id);
    const native=cat.events.filter(x=>x.id===id&&x.mode==='native-presentation');
-   if(native.length>1)throw Error('Contratti duplicati '+id);
+   if(native.length!==1)throw Error('Scheda nativa mancante o duplicata '+id);
    if(native.length){
     const contract=contracts.find(x=>x.id===id);
     if(!contract||JSON.stringify(native[0])!==JSON.stringify(contract))throw Error('Catalogo e contratto divergenti '+id);
