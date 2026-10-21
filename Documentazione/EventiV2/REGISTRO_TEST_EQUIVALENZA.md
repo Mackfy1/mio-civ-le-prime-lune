@@ -10,6 +10,8 @@
 | S-04 | statico lettura codice | Traccia first-voice: SocialEngine.tick → firstVoiceEvent → SocialEngine.resolve → adoptInstitution → concatenamento | PASS: call graph ricostruito e trascritto | Non simula esecuzione |
 | S-05 | statico lettura codice | Traccia institution-selection → addPhilosophy → SkillsEngine.update | PASS: chiamate e formule individuate | Non verifica valori runtime |
 | S-06 | statico lettura codice | Traccia stock-first-memory → StockEngine.choose/plan → Politiche e flags | PASS: chiamate, default e override individuati | Non testa distribuzione reale |
+| S-07 | statico lettura codice | Analisi OriginEngine.assign/activate/show, condizioni quattro Origini, effetto mandrie ed esploratori | PASS: schede con puntatori alle fonti originali | Non testa seed, migrazione fauna o spedizione |
+| S-08 | statico lettura codice | Lettura WorkTutorial 306-422 e conservazione esatta delle sette varianti di show() | PASS: tutte le stringhe del sorgente archiviate | Non esegue UI o avanzamento alba |
 
 Questi PASS attestano **corrispondenza statica o lettura verificabile**. Non sono test browser, gameplay, regressioni né comparazioni vecchio-vs-nuovo.
 
@@ -28,4 +30,4 @@ Questi PASS attestano **corrispondenza statica o lettura verificabile**. Non son
 | E-09 | integrità trasversale | Replay con veri salvataggi v1.61 e pilota v1.62 | regioni, coorti sesso/età, nutrizione, cibo, salute, lavoro, morale | Da eseguire |
 | E-10 | personalizzazione | NativeSlots, UnifiedEvents, override foundation/nativeStartDay/reserveDays | presentazione coerente con ID e nessun secondo handler effetti | Da eseguire |
 
-I vettori completi di prova sono descritti nelle schede dei tre eventi. Mancano ancora test e scenari dei **restanti 40 contratti**, Origini, Tutorial e candidati fuori catalogo. Non dichiarare la compatibilità dei salvataggi certificata prima del confronto con partite reali.
+I vettori completi di prova sono descritti nelle schede dei tre eventi. Mancano ancora test runtime di tutti gli 8 contratti documentati; per i **restanti 35 contratti** mancano anche le schede approfondite. Le Origini e il Tutorial hanno ora piani test individuali statici, non test effettivi. Non dichiarare la compatibilità dei salvataggi certificata prima del confronto con partite reali.
