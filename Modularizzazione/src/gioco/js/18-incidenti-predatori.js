@@ -76,10 +76,12 @@ const PredatorIncidentEngine={
       }))note('cronaca','Un animale nei dintorni',description,id);
       return {location,species:animal.name,result:'avvistamento'};
     }
-    S.pending={kind:'predator-incident',regionId:id,species:animal.name,aggression:animal.aggression,location,startedDay:S.day};
-    const title=location==='campo'?'Un predatore si avvicina al campo':location==='caccia'?'Un pericolo durante la caccia':'Un pericolo durante la raccolta';
-    note('decisioni',title,`Un incontro con ${species} richiede una decisione a ${place}.`,id);
-    return {location,species:animal.name,result:'decisione'};
+    // L'incidente resta simulato dal motore; nessun evento nativo interrompe il gioco.
+    const pending={kind:'predator-incident',regionId:id,species:animal.name,aggression:animal.aggression,location,startedDay:S.day};
+    const choice=location==='campo'?['Riunire tutti al riparo','','riparo']:
+      ['Ritirarsi con prudenza','','ritirata'];
+    const result=this.resolve(pending,0,choice);
+    return {location,species:animal.name,result:result?.result||'risolto'};
   },
   event(p){
     const name=String(p.species||'un animale pericoloso').toLowerCase(),place=displayName(p.regionId);
