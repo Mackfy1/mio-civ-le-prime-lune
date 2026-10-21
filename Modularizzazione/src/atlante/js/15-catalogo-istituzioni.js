@@ -3,11 +3,13 @@
 (function(){
 'use strict';
 const studio=!!window.AtlasCatalogAPI;
-const key='miociv-studio-istituzioni-v1';
+const embedded=document.getElementById('atlasEmbeddedProjectData');
+const project=embedded?JSON.parse(embedded.textContent):null;
+const key=project?'miociv-studio-istituzioni-'+project.id:'miociv-studio-istituzioni-v1';
 let studioData;
 function current(){
  if(studio){
-  if(!studioData){try{studioData=InstitutionCatalog.validate(JSON.parse(localStorage.getItem(key)));}catch{studioData=InstitutionCatalog.empty();}}
+  if(!studioData){try{const saved=localStorage.getItem(key);studioData=InstitutionCatalog.validate(saved?JSON.parse(saved):(project?.institutions||InstitutionCatalog.empty()));}catch{studioData=InstitutionCatalog.empty();}}
   return studioData;
  }
  return typeof S!=='undefined'?(S.institutionCatalog||InstitutionCatalog.empty()):InstitutionCatalog.empty();
