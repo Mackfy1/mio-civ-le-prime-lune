@@ -4499,7 +4499,15 @@ const PredatorIncidentEngine={
       const description=location==='campo'?`Nei pressi di ${place}, gli abitanti hanno avvistato ${species}; l'animale si è allontanato senza attaccare.`:
        `Durante ${location==='caccia'?'una battuta di caccia':'la raccolta'} nei dintorni di ${place}, un gruppo ha incontrato ${species}. Le persone sono rientrate senza conseguenze.`;
       this.record({regionId:id,species:animal.name,location},'avvistamento',0,0,description);
-      note('cronaca','Un animale nei dintorni',description,id);
+      // L'incontro e le sue conseguenze sono esclusivamente del PredatorIncidentEngine.
+      // L'Atlante può sostituire soltanto la narrazione dell'avvistamento.
+      const narrative=S.unifiedCatalog?.events?.find(e=>e.id==='avvistamento-fauna'&&e.mode==='registry'&&e.delivery==='chronicle');
+      const template=(str)=>String(str).replaceAll('{{giorno}}',String(S.day)).replaceAll('{{regione}}',place).replaceAll('{{specie}}',animal.name.toLowerCase());
+      if(narrative){
+        note('cronaca',template(narrative.title),template(narrative.text),id);
+      }else{
+        note('cronaca','Un animale nei dintorni',description,id);
+      }
       return {location,species:animal.name,result:'avvistamento'};
     }
     S.pending={kind:'predator-incident',regionId:id,species:animal.name,aggression:animal.aggression,location,startedDay:S.day};
@@ -6883,6 +6891,8 @@ const UnifiedEvents={
  },
  chronicle(type,title,value,region=null,originalTitle=title){
   if(type!=='cronaca')return {title,text:value};
+  // La presentazione migrata è gestita dal catalogo programmabile, non dal vecchio slot nativo.
+  if(originalTitle==='Un animale nei dintorni'&&S.unifiedCatalog?.events?.some(e=>e.id==='avvistamento-fauna'&&e.mode==='registry'))return {title,text:value};
   // NativeSlots may replace the displayed title: match the immutable original signal first.
   // This affects PRESENTATION only: note() still owns the original emission and mechanics.
   const found=Object.entries(NativeSlotRegistry).find(([id,slot])=>slot.kind==='chronicle'&&slot.runtime===originalTitle);
@@ -7348,7 +7358,7 @@ const EventLab={
   if(!st.enabled||pack.schema!==EventLabRules.schema||S.pending||S.expeditionReports?.length||S.eventLab.lastActivationDay===S.day)return false;
   const facts={day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()},seed=S.world?.seed||'';
   const candidates=[];
-  for(const e of pack.drafts.filter(e=>!Object.hasOwn(NativeSlotRegistry,e.id)&&!S.eventPack?.events?.some(x=>x.id===e.id))){
+  for(const e of pack.drafts.filter(e=>e.id!=='avvistamento-fauna'&&!Object.hasOwn(NativeSlotRegistry,e.id)&&!S.eventPack?.events?.some(x=>x.id===e.id))){
    if(!EventLabRules.preview(e,facts).eligible)continue;
    if(e.delivery==='decision'&&!this.availableChoices(e).length)continue;
    const speciesRule=e.conditions.find(c=>c.op==='species.match');
