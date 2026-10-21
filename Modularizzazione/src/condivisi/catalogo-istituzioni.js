@@ -10,6 +10,8 @@ const InstitutionCatalog={
   reaction:['mediazione','votazione','revisione','decisione-guida','sostituzione'],
   orientation:['accentrato','condiviso','distribuito']
  },
+ knownGovernment(id){return typeof id==='string'&&(/^[a-z][a-z0-9-]{2,55}$/.test(id)||['chief','council'].includes(id));},
+ knownCriterion(government,id){return this.knownGovernment(government)&&typeof id==='string'&&/^[a-z][a-z0-9-]{1,55}$/.test(id);},
  empty(){return {schema:this.schema,institutions:[]};},
  validate(raw){
   if(!raw||raw.schema!==this.schema||!Array.isArray(raw.institutions)||raw.institutions.length>80||Object.keys(raw).sort().join(',')!=='institutions,schema')throw Error('Formato istituzioni non valido');
