@@ -105,7 +105,8 @@
         "src/atlante/js/09-contratti-fauna.js",
         "src/atlante/js/10-contratti-spedizioni.js",
         "src/atlante/js/11-insediamenti.js",
-        "src/atlante/js/12-validatore-catalogo.js"
+        "src/atlante/js/12-validatore-catalogo.js",
+        "src/atlante/js/13-registro-universale.js"
       ]
     }
   ],
