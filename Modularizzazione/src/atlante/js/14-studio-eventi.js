@@ -86,7 +86,7 @@ function setup(){
 function render(){
  const root=by('atlasStudioApp');if(!root)return;
  const d=data(),e=current();
- root.innerHTML='<div class="st-header"><div class="st-logo"><div class="st-emblem">✺</div><div><strong>MIO CIV</strong><small>LE PRIME LUNE · ATLANTE STUDIO</small></div></div><div class="st-head-right"><span class="st-tag">Catalogo '+esc(d.schema)+'</span>'+button('↺ Ripristina','reset')+button('↑ Importa','import')+button('↓ Esporta per il Gioco','export','','st-btn-primary')+'</div></div>'+
+ root.innerHTML='<div class="st-header"><div class="st-logo"><div class="st-emblem">✺</div><div><strong>MIO CIV</strong><small>LE PRIME LUNE · ATLANTE STUDIO</small></div></div><div class="st-head-right"><span class="st-tag">Catalogo '+esc(d.schema)+'</span>'+button('💾 Salva progetto HTML','save-html')+button('↺ Ripristina','reset')+button('↑ Importa','import')+button('↓ Esporta per il Gioco','export','','st-btn-primary')+'</div></div>'+
  '<div class="st-layout"><nav class="st-rail" aria-label="Aree studio">'+views.map(([id,ico,label])=>'<button type="button" class="'+(state.view===id?'on':'')+'" data-act="view" data-info="'+id+'"><span>'+ico+'</span>'+label+'</button>').join('')+'</nav>'+
  '<aside class="st-library"><div class="st-library-head"><div class="st-kicker">Biblioteca degli eventi</div><h2>Le tue storie</h2><input class="st-search" id="stSearch" type="search" placeholder="Cerca per titolo, ID, contenuto" value="'+esc(state.search)+'" aria-label="Cerca eventi"><div class="st-row">'+
  '<span class="st-badge">Solo eventi programmabili</span></div>'+button('＋ Nuovo evento','new','','st-btn-primary')+'<div class="st-list-count">'+d.events.filter(x=>x.mode==='registry').length+' eventi programmabili · nativi conservati nell’archivio</div></div><div class="st-list" id="stEventList">'+library(d)+'</div></aside>'+
@@ -431,8 +431,9 @@ function onClick(ev){
  if(action==='import'){by('stImportInput').click();return;}
  if(action==='load-diagnostic'){by('stDiagnosticInput').click();return;}
  if(action==='export'){exportCatalog();return;}
+ if(action==='save-html'){saveHtmlProject();return;}
  if(action==='validate'){try{api.validate(data());msg('Catalogo compatibile con lo schema e i validatori attualmente dichiarati.');}catch(e){msg(e.message,true);}return;}
- if(action==='reset'){if(confirm('Ripristinare le schede di base? Le personalizzazioni non esportate potrebbero andare perdute.')){api.reset();state.selected=data().events.find(x=>x.mode==='registry')?.id||null;render();msg('Catalogo iniziale ripristinato.');}return;}
+ if(action==='reset'){if(confirm('ATTENZIONE: Ripristina sostituisce tutte le modifiche locali con il catalogo iniziale di questo HTML. Prima scaricheremo automaticamente un backup JSON. Continuare?')){exportCatalog();api.reset();state.selected=data().events.find(x=>x.mode==='registry')?.id||null;render();msg('Catalogo ripristinato. Backup JSON richiesto prima del ripristino.');}return;}
  if(action==='new'){patch(d=>{const id=unique(d,'evento-nuovo');d.events.push({mode:'registry',id,title:'Un nuovo incontro',text:'Racconta cosa accade alla comunità.',conditions:[Object.assign(UnifiedConditionBridge511.default('tempo.alba'),{compare:'gte',value:1})],choices:[{id:'scelta-1',label:'Prima risposta',description:'Descrivi la decisione.',actions:[]}],delivery:'decision',activation:EventSchedule59.defaults()});state.selected=id;state.section='identity';state.view='edit';});return;}
  if(action==='duplicate'){patch(d=>{const e=d.events.find(x=>x.id===state.selected);if(e.mode!=='registry')throw Error('Non duplicare gli eventi nativi');const copy=clone(e);copy.id=unique(d,e.id+'-copia');d.events.push(copy);state.selected=copy.id;state.section='identity';});return;}
  if(action==='delete'){if(!confirm('Eliminare questo evento dal catalogo?'))return;patch(d=>{const i=d.events.findIndex(x=>x.id===state.selected&&x.mode==='registry');if(i<0)throw Error('I contratti nativi non possono essere eliminati qui');d.events.splice(i,1);state.selected=d.events.find(x=>x.mode==='registry')?.id||d.events[0].id;});return;}
@@ -463,6 +464,24 @@ function onClick(ev){
 function pick(d){const e=d.events.find(x=>x.id===state.selected&&x.mode==='registry');if(!e)throw Error('Seleziona un evento modificabile');return e;}
 function unique(d,base){let id=String(base).toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/^-|-$/g,'').slice(0,51)||'evento';let n=1,candidate=id;while(d.events.some(e=>e.id===candidate)||Object.hasOwn(window.AtlasStudioReserved||{},candidate)){candidate=id+'-'+n++;}return candidate;}
 function uniqueChoice(e){let n=1;while(e.choices.some(c=>c.id==='scelta-'+n))n++;return 'scelta-'+n;}
+function saveHtmlProject(){
+ try{
+  const catalog=api.validate(data());
+  const clone=document.documentElement.cloneNode(true);
+  clone.querySelector('#atlasStudioApp')?.remove();
+  clone.querySelector('#atlasEmbeddedProjectData')?.remove();
+  const script=document.createElement('script');
+  script.id='atlasEmbeddedProjectData';
+  script.type='application/json';
+  script.textContent=JSON.stringify({schema:'miociv-atlas-html-project/1.0',id:'p'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10),catalog}).replace(/</g,'\\u003c');
+  clone.append(script);
+  const html='<!DOCTYPE html>\\n'+clone.outerHTML;
+  const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='MioCiv_Atlante_Progetto_'+new Date().toISOString().slice(0,10)+'.html';
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+  msg('Copia HTML del progetto generata. Conserva il file scaricato: il browser non sovrascrive il precedente.');
+ }catch(err){msg('Salvataggio progetto non riuscito: '+err.message,true);}
+}
 function exportCatalog(){
  try{const d=api.validate(data());const blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='MioCiv_Atlante_Studio_Catalogo_3_5_CANDIDATO.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);msg('Catalogo verificato ed esportato: '+d.events.length+' eventi.');}
  catch(err){msg('Esportazione bloccata: '+err.message,true);}
