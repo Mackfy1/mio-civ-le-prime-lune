@@ -1,0 +1,37 @@
+# Rapporto candidato — Atlante Studio, nuova interfaccia indipendente
+_Data: 21 ottobre 2026 · Branch: `feat/atlante-studio-ui-20261021` · PR: #18 (draft) · Base: `feat/registro-universale-collaudo-20261021` / PR #17_
+
+## Fonti consultate
+- `Documentazione/ISTRUZIONI_IA.md`, `Documentazione/ARCHITETTURA.md`, `Documentazione/STATO_PROGETTO.md`, `MANIFEST.json`.
+- `Modularizzazione/README.md`; configurazioni, sorgenti Atlante, registro condiviso e prove PR #17.
+- Motori e contratti preservati: `UnifiedCatalogRules44` (`miociv-unified-events/3.5`), `UnifiedConditionBridge511`, `EventSchedule59`, `UnifiedSocialContract512`, `UnifiedHealthContract513`, `UnifiedWorkContract514`, `UnifiedFaunaContract515`, `EventAdapter`, `EventLab`, registri nativi e salvataggi esistenti.
+
+## Architettura implementata
+**Vista:** `Modularizzazione/src/atlante/js/14-studio-eventi.js` e `src/atlante/css/studio-06.css`. Nuova app full-page con struttura radicalmente distinta dal vecchio `catalog44Dialog`: rail Edit/Mappa/Archivio/Registro, biblioteca filtrabile, workspace con tab Identità, Attivazione, Destinatari, Scelte, Collegamenti, Verifica. Il vecchio editor resta nel bundle per compatibilità ma non viene visualizzato dopo bootstrap riuscito dello Studio. Se manca il ponte, il vecchio percorso non viene nascosto.
+
+**Backend riutilizzato:** `AtlasCatalogAPI` esposta all'interno della closure `12-validatore-catalogo.js`; unico catalogo e unica chiave `miociv-atlante-catalogo-v529`. `apply` valida PRIMA di persistere con `UnifiedCatalogRules44.clean`, notifica la mappa e rifiuta un oggetto invalido. `AtlasStudioContracts` espone i riferimenti agli stessi costruttori/validatori preesistenti (nessuna loro replica).
+
+**Serializzazione:** schema esistente `miociv-unified-events/3.5`; non aggiunti nuovi campi incomprensibili al Gioco. Eventi nativi `native-presentation` separati da nuovi `registry`; archivio delle 43 schede storico/documentali non promosso implicitamente a codice eseguibile.
+
+**Condizioni ed effetti:** lettori organizzati in categorie leggibili; confronto numerico/enum/bool/testo, ambito globale o campo dove supportato, probabilità, ricorrenza, massimi. Prerequisiti `civ.evento_completato` e `ID#scelta`, con controllo cicli sul backend. Scelte con requisiti e fino a quattro effetti per scelta, operazioni enumerate dal registro condiviso e parametri costruiti dai contratti. Operazioni reali applicate dal solo Gioco, nessun secondo esecutore nella UI.
+
+## Test effettivamente eseguiti
+Workflow di PR #18 `Mio Civ - Atlante Studio UI autonoma`, run [39565712365](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/39565712365), **success**:
+1. `python3 Modularizzazione/tools/build.py --allow-changes` → PASS gioco (invariato), PASS Atlante nuovo; due HTML offline.
+2. `node --check .../14-studio-eventi.js`, `test_static.mjs`, build --check con --allow-changes → PASS. Parsing 5 script Atlas e 5 JSON; registro 125 lettori / 22 operazioni coincidente nel Gioco e nell'Atlante.
+3. `test_studio.mjs` → PASS nel browser Chromium: nuova UI (vecchio pannello nascosto), 2 eventi creati tramite veri controlli, narrazione, soglia `regione.cibo_accessibile < 50`, requisiti scelta, azioni, catena scelta-specifica, mappa, salvataggio locale, validatore.
+4. `test_editor.mjs` → PASS Chromium: crea eventi tramite vecchio percorso *ancora presente nel bundle per test legacy*, valida e importa JSON nel Gioco, applica consumo di cibo e modifica morale reali, conserva ledger e impedisce raddoppio dopo reload.
+5. `test_readers.mjs` → PASS sui lettori reali, più `browser_probe.py` → PASS (smoke, salvataggi e aperture).
+6. Gli HTML candidati sono stati caricati come artefatto Action e rigenerati sul solo ramo Studio in seguito a test verdi. `main` non modificato.
+
+## Parti ancora mancanti — vietato dichiarare completamento
+- **Categoria eseguibile** e **varianti narrative condizionali generali**: il modello 3.5 non le rappresenta. I 43 archiviati possiedono categorie *documentali*, non proprietà runtime per i nuovi eventi.
+- **OR e alberi di condizioni annidati**: il motore corrente usa AND tra condizioni (max 5); OR non è supportato.
+- **Destinatari generici civiltà/popoli/coorti**: sono disponibili soltanto i target che ciascuna operazione supporta. La demografia usa target, sesso e fascia aggregata.
+- **Conseguenze differite arbitrariamente dopo N albe**: serve schema esteso, coda persistente/idempotente, interprete che esegua attraverso il motore originale e regressioni su riavvii/duplicazione; NON implementate.
+- **Test live da stato corrente dell'altro HTML direttamente nell'Atlante**: il browser non condivide automaticamente S o il localStorage fra HTML; Studio valida ma non simula falsamente. Il test reale resta il workflow export→Gioco→decisione→verifica di S.
+- **Cronache con scelte**: non supportate dallo schema; decisioni fino a 4 scelte. Rimozione dati nativi proibita.
+- **Migrazioni esaustive di salvataggi reali storici, tutte le 11 scelte sociali e tutte le interazioni fra motori**: non certificate.
+
+## Uso e rollback
+Aprire `Modularizzazione/dist/MioCiv_Atlante_Modulare_CANDIDATO.html` della branch Studio, creare/validare/esportare il catalogo, importarlo in `Modularizzazione/dist/MioCiv_Gioco_Modulare_CANDIDATO.html` e provare nel Gioco. Esportare le modifiche prima di cambiare browser, macchina o origine file. Per rollback usare i due HTML della branch base PR #17; non cancellare localStorage. Il nuovo Studio condivide la chiave del catalogo PR #17 e **non** esegue migrazioni distruttive. Non promuovere la PR senza collaudo funzionale esteso e approvazione.
