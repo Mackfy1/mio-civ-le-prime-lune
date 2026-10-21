@@ -149,6 +149,7 @@ const probe=String.raw`
    const compromised=chain.choices[0].when;
    chain.choices[0].when=[];
    if(EventLab.institutionPilotReady())throw Error('Il pilota incompleto ha disattivato il nativo');
+   if(EventLab.evaluateNow()||S.pending)throw Error('Pilota incompleto attivato in parallelo al fallback nativo');
    chain.choices[0].when=compromised;
    if(!EventLab.institutionPilotReady())throw Error('Il ripristino del contratto non riattiva il pilota');
 
