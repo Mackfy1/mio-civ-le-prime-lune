@@ -20,3 +20,18 @@ Il runtime può applicare successivamente modifiche NativeNarratives, NativeSlot
 ### Inventario da recuperare
 
 Testi completi e tutte le varianti di altri **27** contratti, inclusi spedizioni, predatori, ritornati, cronache automatiche e segnali; inoltre tutte le emissioni fuori catalogo dopo classificazione nel registro extra. Il censimento dei testi NON è chiuso.
+
+## Schede narrative sociali aggiuntive già verificate sul codice (21 ottobre 2026)
+
+| Contratto | Testi preservati | Scheda |
+|---|---|---|
+| oltre-visibile | Dieci scene basate su mondo reale, 40 nomi culturali e quattro interpretazioni; sorgente integrale | [oltre-visibile](eventi/oltre-visibile.md) |
+| primo-patto | Tre scene contestuali, cinque o sei scelte, tutela opzionale, conseguenze e override; sorgente integrale | [primo-patto](eventi/primo-patto.md) |
+| primo-boccone | Due intro condizionali e quattro diritti alimentari con mapping a regole reali | [primo-boccone](eventi/primo-boccone.md) |
+| uno-molti | Scene lavoro/Patto/scarsità, quattro scelte e risultati; sorgente integrale | [uno-molti](eventi/uno-molti.md) |
+| confini | Viaggi e migrazioni reali, cinque scene, quattro propositi e varianti originali | [confini](eventi/confini.md) |
+| via-forza | Nove scenari da rischi realmente osservati, quattro scelte, risposte e varianti | [via-forza](eventi/via-forza.md) |
+| peso-scelta | Scelte dinamiche fino a quindici candidati reali e testo originale | [peso-scelta](eventi/peso-scelta.md) |
+| peso-riforma | Narrativa e conseguenze effettive di riforma per tipologie di consuetudini | [peso-riforma](eventi/peso-riforma.md) |
+
+Nota: nessuna di queste schede è certificata mediante esecuzione browser o replay di salvataggi. I 27 contratti non ancora descritti restano **fuori** dal catalogo narrativo completo.
