@@ -16,6 +16,8 @@ function run(app,probe){
  const value=JSON.parse(match[1].replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&'));
  assert.equal(value.ok,true,app+': '+(value.error||''));return value;
 }
+const providedProject=JSON.parse(fs.readFileSync(path.join(root,'..','Documentazione','Candidati','MioCiv_Progetto_Primi_Eventi_Istituzioni.json'),'utf8'));
+assert.equal(providedProject.events.events.length,2);
 const sample=String.raw`(function(){const out={ok:false};try{
  const item=InstitutionCatalog.newInstitution('consiglio-anziani');item.name='Consiglio degli Anziani';
  const institutions={schema:InstitutionCatalog.schema,institutions:[item]};
@@ -36,6 +38,7 @@ const sample=String.raw`(function(){const out={ok:false};try{
  }catch(e){out.error=String(e.stack||e)}const pre=document.createElement('pre');pre.id='bundle-probe';pre.textContent=JSON.stringify(out);document.body.append(pre);})();`;
 try{
  const atlas=run('Atlante',sample.replace('__SAVE__',String.raw`MioCivInstitutions.install(institutions);AtlasCatalogAPI.apply(events);const exported=MioCivAtlasProject.exportProject();if(exported.events.events.length!==1)throw Error('Eventi non esportati');const dialog=document.getElementById('institutionCatalogDialog');document.getElementById('institutionCatalogButton').click();if(!dialog.querySelector('select')||!dialog.querySelector('input'))throw Error('Editor visuale mancante');dialog.close();`));
+ run('Atlante',String.raw`(function(){const out={ok:false};try{const pack=__PACK__;const p=MioCivAtlasProject.validate(pack);if(p.events.events.length!==2||p.institutions.institutions.length!==4)throw Error('Contenuto primo progetto errato');out.ok=true;}catch(e){out.error=String(e.stack||e)}const pre=document.createElement('pre');pre.id='bundle-probe';pre.textContent=JSON.stringify(out);document.body.append(pre);})();`.replace('__PACK__',JSON.stringify(providedProject)));
  const json=JSON.stringify(atlas.project);
  run('Gioco',String.raw`(function(){const out={ok:false};try{
  const pack=__JSON__;
