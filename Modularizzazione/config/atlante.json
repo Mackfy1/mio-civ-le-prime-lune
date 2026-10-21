@@ -110,7 +110,8 @@
         "src/atlante/js/13-registro-universale.js",
         "src/condivisi/catalogo-istituzioni.js",
         "src/atlante/js/14-studio-eventi.js",
-        "src/atlante/js/15-catalogo-istituzioni.js"
+        "src/atlante/js/15-catalogo-istituzioni.js",
+        "src/condivisi/pacchetto-atlante.js"
       ]
     }
   ],
