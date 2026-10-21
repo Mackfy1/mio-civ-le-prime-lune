@@ -2,9 +2,9 @@
   "schema": "miociv-modular-sources/1.0",
   "name": "atlante",
   "base": {
-    "path": "Atlante/Candidati/MioCiv_Atlante_v5_64_Sociali_Validatore_Cumulativo_B14B12I_CANDIDATO.html",
-    "git_blob_sha": "031a1ad1d06ae0f18b9c30a061380a831847acdf",
-    "bytes": 1151621,
+    "path": "dist/MioCiv_Atlante_Modulare_CANDIDATO.html",
+    "git_blob_sha": "b3bce3eba473349bea58ef829ae79ab0706defbd",
+    "bytes": 1177890,
     "base_head": "e42762d2ec083baa473e21faef108a7264026021"
   },
   "template": "src/atlante/template.html",
@@ -108,5 +108,15 @@
         "src/atlante/js/12-validatore-catalogo.js"
       ]
     }
-  ]
+  ],
+  "candidate_provenance": {
+    "original_base": {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_64_Sociali_Validatore_Cumulativo_B14B12I_CANDIDATO.html",
+      "git_blob_sha": "031a1ad1d06ae0f18b9c30a061380a831847acdf",
+      "bytes": 1151621,
+      "base_head": "e42762d2ec083baa473e21faef108a7264026021"
+    },
+    "reason": "PR #16 e Registro Universale condiviso v0.1",
+    "status": "CANDIDATO NON PROMOSSO"
+  }
 }
