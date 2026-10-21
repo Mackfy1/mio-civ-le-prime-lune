@@ -63,6 +63,7 @@
         "src/gioco/js/17-rischi-spedizioni.js",
         "src/gioco/js/18-incidenti-predatori.js",
         "src/gioco/js/19-esperienza.js",
+        "src/condivisi/catalogo-istituzioni.js",
         "src/gioco/js/20-societa.js",
         "src/gioco/js/21-eventi-adattatore.js",
         "src/gioco/js/22-narrative-native.js",
@@ -83,7 +84,8 @@
         "src/gioco/js/36-metriche-lavoro.js",
         "src/gioco/js/37-impostazioni-interfaccia.js",
         "src/gioco/js/38-import-export-bootstrap.js",
-        "src/gioco/js/39-laboratorio-regioni.js"
+        "src/gioco/js/39-laboratorio-regioni.js",
+        "src/gioco/js/40-catalogo-istituzioni.js"
       ]
     }
   ],
