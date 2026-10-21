@@ -234,7 +234,13 @@ const UnifiedCatalog44={
  original:JSON.parse(document.getElementById('unifiedCatalogData').textContent),
  baseline:[], // Non esistono più eventi nativi obbligatori.
 
- clean(p){return UnifiedCatalogRules44.clean(p,this.baseline,NativeSlotRegistry,NativeContracts53.templates());},
+ clean(p){
+  // Un vecchio salvataggio può contenere i 43 eventi eliminati. Scarta
+  // esclusivamente quei record, non gli eventi creati dal giocatore.
+  const migrated=Array.isArray(p?.events)?
+   {...p,events:p.events.filter(e=>e?.mode!=='native-presentation')}:p;
+  return UnifiedCatalogRules44.clean(migrated,[],{},[]);
+ },
  default(){return this.clean(this.original);},
  current(){return S.unifiedCatalog;},
  install(input){
@@ -250,9 +256,9 @@ const UnifiedCatalog44={
   if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('Il file JSON non è un catalogo di eventi.');
   if([this.original.schema,'miociv-unified-events/3.5','miociv-unified-events/3.4','miociv-unified-events/3.3','miociv-unified-events/3.2','miociv-unified-events/3.1','miociv-unified-events/3.0','miociv-unified-events/2.9','miociv-unified-events/2.8','miociv-unified-events/2.7','miociv-unified-events/2.6','miociv-unified-events/2.5','miociv-unified-events/2.4','miociv-unified-events/2.3','miociv-unified-events/2.2','miociv-unified-events/2.1','miociv-unified-events/2.0'].includes(raw.schema))return {checked:this.clean(raw),legacy:raw.schema!==this.original.schema,detail:'Catalogo dichiarativo validato'};
   if(['miociv-unified-events/1.0','miociv-unified-events/1.1'].includes(raw.schema)){
-   const converted=UnifiedEvents.clean(raw);
-   const entries=[...converted.events,...this.current().events.filter(e=>e.mode==='registry')];
-   return {checked:this.clean({schema:this.original.schema,version:'4.4.1-migrazione-nativa',events:entries}),legacy:true,detail:'JSON nativo storico: aggiornati solo i cinque testi nativi, conservati gli eventi nuovi'};
+   // I vecchi pacchetti 1.x contengono esclusivamente eventi eliminati.
+   // Il caricamento non riattiva le decisioni storiche e non tocca gli eventi utente.
+   return {checked:this.clean(this.current()),legacy:true,detail:'Pacchetto nativo storico ignorato: i nuovi eventi rimangono invariati'};
   }
   if(raw.schema==='miociv-event-lab/0.2'&&raw.mode==='registry-ready'){
    const old=EventLabRules.clean(raw);
@@ -265,12 +271,14 @@ const UnifiedCatalog44={
   if(raw.schema==='miociv-event-lab/0.1')throw Error('Laboratorio 0.1 è solo un formato di anteprima, non può essere attivato. Esporta un catalogo v2 dall’Atlante.');
   throw Error('Formato non eseguibile dal catalogo v2. Usa un catalogo miociv-unified-events/2.0, un nativo 1.x o laboratorio 0.2 esplicitamente migrabile.');
  },
- status(){const c=this.current();return c.events.filter(x=>x.mode==='native-presentation').length+' nativi · '+c.events.filter(x=>x.mode==='registry').length+' nuovi · '+(S.eventLab.enabled?'nuovi eventi abilitati':'nuovi eventi sospesi');},
+ status(){
+  const c=this.current(),count=c.events.filter(e=>e.mode==='registry').length;
+  return count+' eventi configurabili · '+(S.eventLab.enabled?'attivi':'sospesi');
+ },
  manager(){
-  const c=this.current();
-  const natives=c.events.filter(e=>e.mode==='native-presentation'),registry=c.events.filter(e=>e.mode==='registry');
-  const body='<p class="notice">Un solo catalogo JSON v5.5: tutti i testi nativi e gli eventi nuovi provengono dallo stesso documento della partita. Le definizioni native conservano il motore originale e non applicano effetti dal JSON.</p><p><b>'+esc(this.status())+'</b>. Importare un nuovo catalogo sospende le attivazioni nuove, ma preserva la memoria delle decisioni già concluse.</p><div class="modal-actions"><button id="importUnifiedCatalog44" class="btn-main" '+(S.pending?'disabled':'')+'>Importa catalogo unificato JSON</button><button id="toggleEventLab" class="btn-outline" '+(S.pending?'disabled':'')+'>'+(S.eventLab.enabled?'Sospendi nuovi eventi':'Attiva eventi nuovi in partita')+'</button></div><details class="report-disclosure"><summary>'+natives.length+' eventi collegati ai motori originali</summary><div class="report-disclosure-body">'+natives.map(e=>'<p>'+esc(e.title)+' · '+esc(e.id)+'</p>').join('')+'</div></details><details class="report-disclosure"><summary>'+registry.length+' nuovi eventi modificabili dall’Atlante</summary><div class="report-disclosure-body">'+registry.map(e=>'<p>'+esc(e.title)+' · '+esc(e.id)+' · '+(Object.entries(S.eventLab.ledger).filter(([k])=>k===e.id||k.startsWith(e.id+'@')).reduce((sum,[,v])=>sum+EventSchedule59.count(v),0)+' occorrenze attivate')+'</p>').join('')+'</div></details><p class="option-desc">Le occorrenze concluse restano in memoria; probabilità e limiti dichiarati determinano nuove attivazioni.</p>';
-  openModal(modalShell('ATLANTE v5.11 · CANDIDATO','Catalogo unificato degli eventi',body));
+  const registry=this.current().events.filter(e=>e.mode==='registry');
+  const body='<p class="notice">Il catalogo del Gioco parte vuoto. Gli eventi creati nell’Atlante sono dati dichiarativi; le conseguenze autorizzate vengono applicate dai motori esistenti.</p><p><b>'+esc(this.status())+'</b></p><div class="modal-actions"><button id="importUnifiedCatalog44" class="btn-main" '+(S.pending?'disabled':'')+'>Importa catalogo eventi JSON</button><button id="toggleEventLab" class="btn-outline" '+(S.pending?'disabled':'')+'>'+(S.eventLab.enabled?'Sospendi eventi':'Attiva eventi')+'</button></div><details class="report-disclosure"><summary>'+registry.length+' eventi disponibili</summary><div class="report-disclosure-body">'+registry.map(e=>'<p>'+esc(e.title)+' · '+esc(e.id)+'</p>').join('')+'</div></details>';
+  openModal(modalShell('ATLANTE · CANDIDATO','Catalogo degli eventi',body));
  }
 };
 // Dati reali in sola lettura: scorte sommate nelle regioni, senza modificarle.
