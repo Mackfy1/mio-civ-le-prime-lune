@@ -495,7 +495,8 @@ function onChange(ev){
   else if(kind==='requirement')obj=e.choices[i].when[j];
   else if(kind==='action')obj=e.choices[i].actions[j];
   if(kind==='trigger'){if(val==='periodic')delete e.triggerSource;else {if(e.delivery!=='chronicle')throw Error('Le sorgenti contestuali sono supportate solo per cronache.');e.triggerSource=val;}return;}
-  if(kind==='native-json'){if(!Object.hasOwn(e,key)||['id','mode','kind','runtime','activation','resolution'].includes(key))throw Error('Campo nativo non modificabile');e[key]=JSON.parse(val);return;}\n  if(kind==='native'&&!['title','text'].includes(key))throw Error('Non è un campo nativo consentito');
+  if(kind==='native-json'){if(!Object.hasOwn(e,key)||['id','mode','kind','runtime','activation','resolution'].includes(key))throw Error('Campo nativo non modificabile');e[key]=JSON.parse(val);return;}
+  if(kind==='native'&&!['title','text'].includes(key))throw Error('Non è un campo nativo consentito');
   if(kind==='action'&&key==='delayDays'){obj.delayDays=Number(val);return;}
   if(kind==='action'&&key==='op'){Object.assign(obj,actionDefault(val));for(const old of Object.keys(obj))if(!Object.hasOwn(actionDefault(val),old))delete obj[old];return;}
   if((kind==='condition'||kind==='requirement')&&key==='op'){Object.assign(obj,defaultSpecial(val));for(const old of Object.keys(obj))if(!Object.hasOwn(defaultSpecial(val),old))delete obj[old];return;}
