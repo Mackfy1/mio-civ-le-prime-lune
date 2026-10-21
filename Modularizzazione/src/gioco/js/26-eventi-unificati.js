@@ -5,7 +5,7 @@ const UnifiedEvents={
  templateOk(value){if(typeof value!=='string'||value.length>16000)return false;
   const tokens=value.match(/\{\{[^{}]*\}\}/g)||[];
   const residue=value.replace(/\{\{[^{}]*\}\}/g,'');
-  return !residue.includes('{{')&&!residue.includes('}}')&&tokens.every(t=>['{{originale}}','{{giorno}}','{{regione}}','{{specie}}'].includes(t));
+  return !residue.includes('{{')&&!residue.includes('}}')&&tokens.every(t=>['{{originale}}','{{giorno}}','{{regione}}','{{specie}}','{{luogo}}'].includes(t));
  },
  clean(raw){
   if(!raw||!['miociv-unified-events/1.0',this.schema].includes(raw.schema)||!Array.isArray(raw.events)||raw.events.length!==this.defaults.events.length)throw Error('Pacchetto unificato v4 incompleto o di formato errato.');
