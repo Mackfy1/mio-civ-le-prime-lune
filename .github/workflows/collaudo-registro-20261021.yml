@@ -25,6 +25,8 @@ jobs:
         run: python3 Modularizzazione/tools/browser_probe.py
       - name: Chromium - tutti i lettori, contratti e 10 correzioni dopo un'alba simulata
         run: node Modularizzazione/tools/test_readers.mjs
+      - name: Chromium - evento creato nell'Atlante, importato e risolto nel Gioco
+        run: node Modularizzazione/tools/test_editor.mjs
       - name: Conserva HTML candidati solo se tutti i test passano
         if: success()
         uses: actions/upload-artifact@v4
