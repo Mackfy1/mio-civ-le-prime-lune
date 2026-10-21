@@ -3,6 +3,9 @@ on:
   push:
     branches:
       - feat/atlante-studio-ui-20261021
+  pull_request:
+    branches:
+      - feat/registro-universale-collaudo-20261021
   workflow_dispatch:
 jobs:
   studio-candidate:
