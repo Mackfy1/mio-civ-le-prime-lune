@@ -252,7 +252,17 @@ function map(d){
  '<div class="st-map"><svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Collegamenti fra eventi programmabili"><defs><marker id="stArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#bf9864"/></marker></defs>'+lines+nodes+'</svg></div>'+
  '<p class="st-hint">'+all.length+' eventi eseguibili · '+edges.length+' collegamenti causali configurati · '+hist.length+' schede storiche mantenute nell’Archivio.</p>');
 }
-function onInput(ev){if(ev.target.id==='stSearch')return;}
+function onInput(ev){
+ if(ev.target.id==='stSearch')return;
+ if(ev.target.id==='stRegistrySearch'){
+  state.registrySearch=ev.target.value;
+  const previous=document.activeElement;
+  const cursor=previous.selectionStart;
+  render();
+  const input=by('stRegistrySearch');
+  if(input){input.focus();try{input.setSelectionRange(cursor,cursor);}catch(_){}}
+ }
+}
 function onChange(ev){
  const x=ev.target;
  if(x.id==='stFilter')return;
@@ -287,6 +297,7 @@ function onClick(ev){
  const x=ev.target.closest('[data-act]');if(!x)return;
  const action=x.dataset.act,info=x.dataset.info||'';
  if(action==='view'){state.view=info;render();return;}
+ if(action==='registryTab'){state.registryTab=info;render();return;}
  if(action==='section'){state.section=info;render();return;}
  if(action==='select'){if(!data().events.some(e=>e.id===info&&e.mode==='registry')){msg('I nativi sono consultabili soltanto nell’archivio storico.',true);return;}state.selected=info;state.view='edit';state.section='identity';render();return;}
  if(action==='open-map-node'){state.selected=info;state.view='edit';state.section='links';render();return;}
