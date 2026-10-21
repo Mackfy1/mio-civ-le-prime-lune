@@ -453,11 +453,11 @@ function triggerExpeditionEvent(e,id){
  e.riskPressure*=EXP_EVENT_RULES.postEventResidual;
  if(event.kind==='auto'){known.push(selected);resolveAutomaticExpeditionEvent(e,selected,ctx);return true;}
  const species=selected==='fauna'?ctx.aggressive.slice().sort((a,b)=>b[1].value*EXCEL_FAUNA_MODEL.species[b[0]].aggressivita-a[1].value*EXCEL_FAUNA_MODEL.species[a[0]].aggressivita)[0]?.[0]:null;
- S.pending={kind:'expedition',eventId:selected,expeditionId:e.id,context:{region:id,species,phase:e.phase},day:S.day};
+ const pending={kind:'expedition',eventId:selected,expeditionId:e.id,context:{region:id,species,phase:e.phase},day:S.day};
  e.eventDecisionCount=(e.eventDecisionCount||0)+1;
- expLog(e,'evento',`Il gruppo affronta una difficoltà: ${event.title.toLowerCase()}. È necessaria una scelta.`);
- if(ui.previousSpeed===null)ui.previousSpeed=S.speed;
- pause();save(true);return true;
+ applyExpeditionEventChoice(e,pending,0);
+ expLog(e,'evento','La spedizione affronta autonomamente la difficoltà.');
+ return true;
 }
 function processExpeditionDay(e){
  const m=EXP_MODES[e.mode]||EXP_MODES.ordinaria,destination=reg(e.region);if(!destination)return true;
