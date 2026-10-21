@@ -28,8 +28,8 @@ Workflow di PR #18 `Mio Civ - Atlante Studio UI autonoma`, run [39565712365](htt
 ## Parti ancora mancanti — vietato dichiarare completamento
 - **Categoria eseguibile** e **varianti narrative condizionali generali**: il modello 3.5 non le rappresenta. I 43 archiviati possiedono categorie *documentali*, non proprietà runtime per i nuovi eventi.
 - **AND/OR semplice: IMPLEMENTATO NELLA CANDIDATA**: il Gioco interpreta `conditionMode: 'or'` e mantiene AND predefinito per cataloghi precedenti. **Alberi annidati** non implementati e differiti, non bloccanti per l'uso iniziale.
-- **Destinatari generici civiltà/popoli/coorti**: sono disponibili soltanto i target che ciascuna operazione supporta. La demografia usa target, sesso e fascia aggregata.
-- **Conseguenze differite arbitrariamente dopo N albe**: serve schema esteso, coda persistente/idempotente, interprete che esegua attraverso il motore originale e regressioni su riavvii/duplicazione; NON implementate.
+- **Destinatari supportati**: editabili nella scheda Destinatari per ciascuna azione con target / sex / band; nessun destinatario astratto non supportato.
+- **Effetti differiti PARZIALMENTE IMPLEMENTATI**: morale.delta e stock.(food|wood|material|medicinal|forage).delta dopo 1–720 albe. Altri effetti non differibili.
 - **Test live da stato corrente dell'altro HTML direttamente nell'Atlante**: il browser non condivide automaticamente S o il localStorage fra HTML; Studio valida ma non simula falsamente. Il test reale resta il workflow export→Gioco→decisione→verifica di S.
 - **Cronache con scelte**: non supportate dallo schema; decisioni fino a 4 scelte. Rimozione dati nativi proibita.
 - **Migrazioni esaustive di salvataggi reali storici, tutte le 11 scelte sociali e tutte le interazioni fra motori**: non certificate.
@@ -47,3 +47,13 @@ Aprire `Modularizzazione/dist/MioCiv_Atlante_Modulare_CANDIDATO.html` della bran
 **Fuori perimetro del primo uso:** OR annidati, conseguenze differite arbitrarie, target universali non dichiarati, varianti narrative generiche, simulatore integrato nello Studio, certificazione di tutti i salvataggi storici. NON estendere queste capacità senza supporto di schema e Gioco. Non modificare main / non promuovere automaticamente la candidata.
 
 **Backup di lavoro:** esportare periodicamente il JSON dall'Atlante; non contare solo sul localStorage di un file HTML aperto da una cartella diversa. Conservare copia dello ZIP candidato e usare il Gioco incluso nello stesso pacchetto.
+
+## Incremento 21 ottobre — Destinatari ed effetti differiti
+- Scheda Destinatari: modificabili direttamente target, sesso e fascia di età se previsti dall'operazione. Le opzioni provengono dai contratti esistenti.
+- Scelte: Differisci e Immediato su morale e scorte, ritardo da 1 a 720 albe; vecchi eventi restano immediati.
+- Validazione schema: nuovi delayDays fuori range o su operazioni non certificate sono rifiutati tanto dall'Atlante quanto dal Gioco.
+- EventLab.commit: le azioni differite entrano in S.eventLab.deferred, nel salvataggio atomico della decisione. Un identificatore univoco collega evento, occorrenza, scelta e posizione azione.
+- EventLab.processDeferred: esegue ogni alba soltanto righe pending scadute; applica i motori esistenti, salva esito done o failed con lo stato nello stesso snapshot; dopo ricaricamento non duplica.
+- normalizeSave: inizializza la coda nei salvataggi precedenti e conserva le voci concluse.
+- Test Chromium: modifica destinatari; attiva/disattiva ritardo; validazione; commit vero -> scadenza -> effetto -> salvataggio -> ricaricamento -> nessuna duplicazione.
+- Limitazioni: differiti non universali per tutte le 22 operazioni; contesto interamente reale ma tutte le interazioni specialistiche e salvataggi storici non certificati esaustivamente. Nessuna modifica su main.
