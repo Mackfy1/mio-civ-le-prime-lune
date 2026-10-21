@@ -138,9 +138,33 @@ try{
   const persisted=JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local'));
   if(persisted?.eventLab?.ledger[id]?.status!=='done')throw Error('Salvataggio non contiene la decisione');
   S=JSON.parse(JSON.stringify(persisted));S.day+=1;
+  const follow=EventLab.current().drafts.find(e=>e.id===followId);
+  if(!follow)throw Error('Secondo evento non importato');
+  if(!UnifiedConditionBridge511.observe(follow.conditions[0],c=>UnifiedConditionBridge511.readGame(c)).pass)
+    throw Error('Collegamento causale non verificato dopo il primo evento');
+  let followActivated=false;
+  for(let step=0;step<30;step++){
+   const fired=EventLab.evaluateNow();
+   if(fired&&S.pending?.eventId===followId){followActivated=true;break;}
+   if(S.pending?.kind==='registry-lab'){
+    const earlier=S.pending,shown=EventLab.event(earlier);
+    if(!shown)throw Error('Evento intermedio non presentabile: '+earlier.eventId);
+    let done=false;
+    for(let i=0;i<shown.choices.length;i++)if(EventLab.commit(earlier,i,shown.choices[i]).ok){done=true;break;}
+    if(!done)throw Error('Evento intermedio non risolvibile: '+earlier.eventId);
+   }
+   S.day++;
+  }
+  if(!followActivated||S.pending?.eventId!==followId)throw Error('Secondo evento non attivato dopo il primo');
+  const second=S.pending,decision=EventLab.event(second);
+  if(!decision||!EventLab.commit(second,0,decision.choices[0]).ok)
+   throw Error('Secondo evento non risolto');
+  if(S.eventLab.ledger[followId]?.status!=='done')throw Error('Manca la conclusione del seguito');
+  const afterBoth=JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local'));
+  S=JSON.parse(JSON.stringify(afterBoth));S.day++;
   const twice=EventLab.evaluateNow();
-  if((twice&&S.pending?.eventId===id)||S.eventLab.ledger[id].count!==1)throw Error('Duplicazione dopo caricamento');
-  out.ok=true;out.id=id;out.activated=activated;out.moraleFrom=initialMorale;out.moraleTo=S.morale;out.repeatPrevented=!twice;
+  if((twice&&[id,followId].includes(S.pending?.eventId))||S.eventLab.ledger[id].count!==1||S.eventLab.ledger[followId].count!==1)throw Error('Duplicazione dopo caricamento');
+  out.ok=true;out.id=id;out.follow=followId;out.activated=activated;out.moraleFrom=initialMorale;out.moraleTo=S.morale;out.repeatPrevented=!twice;
  }catch(e){out.error=String(e.stack||e);}
  const el=document.createElement('pre');el.id='miociv-e2e';el.textContent=JSON.stringify(out);document.body.append(el);
 })();`.replace('__CATALOG__',JSON.stringify(a.catalog)).replace('__ID__',JSON.stringify(a.id)).replace('__FOLLOW__',JSON.stringify(a.follow));
