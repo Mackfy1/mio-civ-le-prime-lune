@@ -65,7 +65,15 @@ const PredatorIncidentEngine={
       const description=location==='campo'?`Nei pressi di ${place}, gli abitanti hanno avvistato ${species}; l'animale si è allontanato senza attaccare.`:
        `Durante ${location==='caccia'?'una battuta di caccia':'la raccolta'} nei dintorni di ${place}, un gruppo ha incontrato ${species}. Le persone sono rientrate senza conseguenze.`;
       this.record({regionId:id,species:animal.name,location},'avvistamento',0,0,description);
-      note('cronaca','Un animale nei dintorni',description,id);
+      // L'incontro e le sue conseguenze sono esclusivamente del PredatorIncidentEngine.
+      // L'Atlante può sostituire soltanto la narrazione dell'avvistamento.
+      const narrative=S.unifiedCatalog?.events?.find(e=>e.id==='avvistamento-fauna'&&e.mode==='registry'&&e.delivery==='chronicle');
+      const template=(str)=>String(str).replaceAll('{{giorno}}',String(S.day)).replaceAll('{{regione}}',place).replaceAll('{{specie}}',animal.name.toLowerCase());
+      if(narrative){
+        note('cronaca',template(narrative.title),template(narrative.text),id);
+      }else{
+        note('cronaca','Un animale nei dintorni',description,id);
+      }
       return {location,species:animal.name,result:'avvistamento'};
     }
     S.pending={kind:'predator-incident',regionId:id,species:animal.name,aggression:animal.aggression,location,startedDay:S.day};
