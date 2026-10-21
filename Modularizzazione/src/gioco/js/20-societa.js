@@ -202,7 +202,7 @@ const SocialEngine={
   ['Formare un consiglio degli esperti','Più persone riconosciute per esperienza condividono le responsabilità.','council'],
   ['Riunire un’assemblea comunitaria','Le decisioni principali vengono discusse collettivamente.','assembly'],
   ['Affidarsi a guide temporanee','La responsabilità cambia secondo il compito e le competenze.','guides']]};},
- adoptInstitution(id,authorityOverride){const item=SOCIAL_INSTITUTIONS[id];if(!item)return;
+ adoptInstitution(id,authorityOverride){const custom=InstitutionCatalog.find(S.institutionCatalog,id);const item=custom?{name:custom.name,authority:custom.authority.text,legitimacy:custom.legitimacy.text,duration:custom.duration.text,scope:custom.scope.map(x=>x.text).join('; '),reaction:custom.reaction.text,orientation:custom.orientation.code,intrinsic:JSON.parse(JSON.stringify(custom))}:SOCIAL_INSTITUTIONS[id];if(!item)return;
   const social=S.social=this.normalize(S.social);social.institution={id,chosenDay:S.day,origin:'La Prima Voce',status:'attiva',selection:null,...item};social.philosophy.authority=item.orientation;social.philosophyScores.authority=(Number.isInteger(authorityOverride)&&authorityOverride>=-9&&authorityOverride<=9?authorityOverride:(this.leadershipConfiguration()?.authorityPoints?.[id]??INSTITUTION_AUTHORITY_POINTS[id]??0));social.formative.institution=true;social.formative.institutionSelection=false;
   this.remember('institution',`La comunità ha riconosciuto ${id==='chief'?'un':id==='council'?'un':id==='assembly'?'un’':'delle'} ${item.name.toLowerCase()} come prima forma di organizzazione.`);
  },
