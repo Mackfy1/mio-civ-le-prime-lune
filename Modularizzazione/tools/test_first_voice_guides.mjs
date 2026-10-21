@@ -36,7 +36,7 @@ try{
   ['council','memoria','La comunità ha affidato le decisioni a un consiglio.','tradition',-1],
   ['assembly','parola','La comunità ha scelto di discutere le decisioni in assemblea.','authority',3],
   ['guides','esperienza','Il popolo ha scelto guide diverse per compiti diversi.',null,null],
-  ['consiglio-anziani','esperienza-riconosciuta','Consiglio degli Anziani', 'individualism',1]
+  ['consiglio-anziani','esperienza-riconosciuta','La comunità ha riconosciuto consiglio degli anziani', 'individualism',1]
  ];
  const original=JSON.parse(JSON.stringify(S));const scenariosDone=[];
  for(const [gov,criterion,intro,axis,expected] of scenarios){
