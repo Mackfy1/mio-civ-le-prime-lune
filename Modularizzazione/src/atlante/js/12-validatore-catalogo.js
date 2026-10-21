@@ -884,6 +884,8 @@ const UnifiedCatalogRules44={
   work:UnifiedWorkContract514,
   health:UnifiedHealthContract513,
   fauna:UnifiedFaunaContract515,
+  expedition:UnifiedExpeditionContract516,
+  settlement:UnifiedSettlementContract517,
   speciesKnowledge:SpeciesKnowledgeContract13,
   speciesEvent:EventSpeciesContract529
  };
