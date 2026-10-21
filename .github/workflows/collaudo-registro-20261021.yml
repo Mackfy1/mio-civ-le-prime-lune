@@ -1,0 +1,36 @@
+name: Mio Civ - collaudo lettori e nuova base
+on:
+  push:
+    branches:
+      - feat/registro-universale-collaudo-20261021
+  workflow_dispatch:
+jobs:
+  collaudo-lettori:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Genera candidata v1.62.101 con PR 16 applicata (senza promozione)
+        run: python3 Modularizzazione/tools/build.py --allow-changes
+      - name: Verifica statica e invarianti esistenti
+        run: node Modularizzazione/tools/test_static.mjs
+      - name: Verifica di costruzione riproducibile
+        run: |
+          mkdir -p "$RUNNER_TEMP/miociv-dist"
+          python3 Modularizzazione/tools/build.py --allow-changes --out-dir "$RUNNER_TEMP/miociv-dist"
+          cmp "$RUNNER_TEMP/miociv-dist/MioCiv_Gioco_Modulare_CANDIDATO.html" Modularizzazione/dist/MioCiv_Gioco_Modulare_CANDIDATO.html
+          cmp "$RUNNER_TEMP/miociv-dist/MioCiv_Atlante_Modulare_CANDIDATO.html" Modularizzazione/dist/MioCiv_Atlante_Modulare_CANDIDATO.html
+      - name: Chromium - sonde gioco e Atlante, salvataggi e import legacy
+        run: python3 Modularizzazione/tools/browser_probe.py
+      - name: Chromium - 116 lettori e 10 correzioni dopo un'alba simulata
+        run: node Modularizzazione/tools/test_readers.mjs
+      - name: Conserva HTML candidati solo se tutti i test passano
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mio-civ-pr16-collaudato-html
+          path: |
+            Modularizzazione/dist/MioCiv_Gioco_Modulare_CANDIDATO.html
+            Modularizzazione/dist/MioCiv_Atlante_Modulare_CANDIDATO.html
+          retention-days: 14
