@@ -68,10 +68,15 @@ const PredatorIncidentEngine={
       note('cronaca','Un animale nei dintorni',description,id);
       return {location,species:animal.name,result:'avvistamento'};
     }
-    S.pending={kind:'predator-incident',regionId:id,species:animal.name,aggression:animal.aggression,location,startedDay:S.day};
-    const title=location==='campo'?'Un predatore si avvicina al campo':location==='caccia'?'Un pericolo durante la caccia':'Un pericolo durante la raccolta';
-    note('decisioni',title,`Un incontro con ${species} richiede una decisione a ${place}.`,id);
-    return {location,species:animal.name,result:'decisione'};
+    // Senza un evento configurato, il rischio del predatore resta reale ma la
+    // comunità applica autonomamente la reazione prudente del motore originale.
+    // Non generiamo più una decisione narrativa predefinita.
+    const incident={kind:'predator-incident',regionId:id,species:animal.name,aggression:animal.aggression,location,startedDay:S.day};
+    const reaction=location==='campo'?['Riunire tutti al riparo','','riparo']:
+      location==='caccia'?['Rinunciare alla battuta e tornare','','ritirata']:
+      ['Ritirarsi e lasciare la zona','','ritirata'];
+    const result=this.resolve(incident,0,reaction);
+    return {location,species:animal.name,result:result?.result||'risolto'};
   },
   event(p){
     const name=String(p.species||'un animale pericoloso').toLowerCase(),place=displayName(p.regionId);
