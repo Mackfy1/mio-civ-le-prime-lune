@@ -10,7 +10,7 @@ const UnifiedConditionBridge511={
  valid(c){
   if(!c||typeof c!=='object'||Array.isArray(c)||Object.keys(c).length!==6||!['op','param','compare','target','value','context'].every(k=>Object.hasOwn(c,k))||c.op!=='state.check')return false;
   const s=this.spec(c.param);
-  if(!s||!this.operators(s).includes(c.compare)||!(s.contextKey?(typeof c.context==='string'&&c.context.trim().length>0&&c.context.length<=80):c.context===''))return false;
+  if(!s||!this.operators(s).includes(c.compare)||!(s.contextKey?(typeof c.context==='string'&&c.context.trim().length>0&&c.context.length<=160):c.context===''))return false;
   if(s.scope==='global'?c.target!=='global':!(['main',...Array.from({length:10},(_,i)=>'r'+(i+1))].includes(c.target)))return false;
   return s.type==='number'?typeof c.value==='number'&&Number.isFinite(c.value)&&Math.abs(c.value)<=1e9:s.type==='boolean'?typeof c.value==='boolean':typeof c.value==='string'&&c.value.length>0&&c.value.length<=160&&(s.type==='string'||Array.isArray(s.values)&&s.values.includes(c.value));
  },
