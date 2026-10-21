@@ -27,7 +27,7 @@ Workflow di PR #18 `Mio Civ - Atlante Studio UI autonoma`, run [39565712365](htt
 
 ## Parti ancora mancanti — vietato dichiarare completamento
 - **Categoria eseguibile** e **varianti narrative condizionali generali**: il modello 3.5 non le rappresenta. I 43 archiviati possiedono categorie *documentali*, non proprietà runtime per i nuovi eventi.
-- **OR e alberi di condizioni annidati**: il motore corrente usa AND tra condizioni (max 5); OR non è supportato.
+- **AND/OR semplice: IMPLEMENTATO NELLA CANDIDATA**: il Gioco interpreta `conditionMode: 'or'` e mantiene AND predefinito per cataloghi precedenti. **Alberi annidati** non implementati e differiti, non bloccanti per l'uso iniziale.
 - **Destinatari generici civiltà/popoli/coorti**: sono disponibili soltanto i target che ciascuna operazione supporta. La demografia usa target, sesso e fascia aggregata.
 - **Conseguenze differite arbitrariamente dopo N albe**: serve schema esteso, coda persistente/idempotente, interprete che esegua attraverso il motore originale e regressioni su riavvii/duplicazione; NON implementate.
 - **Test live da stato corrente dell'altro HTML direttamente nell'Atlante**: il browser non condivide automaticamente S o il localStorage fra HTML; Studio valida ma non simula falsamente. Il test reale resta il workflow export→Gioco→decisione→verifica di S.
@@ -36,3 +36,14 @@ Workflow di PR #18 `Mio Civ - Atlante Studio UI autonoma`, run [39565712365](htt
 
 ## Uso e rollback
 Aprire `Modularizzazione/dist/MioCiv_Atlante_Modulare_CANDIDATO.html` della branch Studio, creare/validare/esportare il catalogo, importarlo in `Modularizzazione/dist/MioCiv_Gioco_Modulare_CANDIDATO.html` e provare nel Gioco. Esportare le modifiche prima di cambiare browser, macchina o origine file. Per rollback usare i due HTML della branch base PR #17; non cancellare localStorage. Il nuovo Studio condivide la chiave del catalogo PR #17 e **non** esegue migrazioni distruttive. Non promuovere la PR senza collaudo funzionale esteso e approvazione.
+
+## Obiettivo operativo del 22 ottobre 2026 — uso iniziale in ufficio
+**Perimetro della candidata utilizzabile:** nuovo Studio; soli eventi programmabili nella biblioteca; 125 lettori e 22 operazioni documentati; creazione/modifica di eventi e scelte; condizioni AND/OR non annidate e famiglie specialistiche secondo contratto; prerequisiti e collegamenti; importazione/esportazione; esecuzione nel Gioco mediante il file HTML candidato aggiornato.
+
+**Test automatici già verdi:** workflow [39571564962](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/39571564962): Chromium nuova UI, editor→Gioco, reader, regressione, salvataggi. Il test editor comprende selezione OR e creazione di una condizione nutrizionale; il test motore confronta risultati AND/OR sullo stesso stato.
+
+**Criteri di via libera operativo ancora richiesti:** aprire *entrambi* gli HTML dello stesso artefatto; creare e modificare un evento realistico; esportare JSON, importare nel Gioco, verificare attivazione/scelta/effetti, salvare e ricaricare; ripetere con almeno un evento di seguito; provare import di progetto preesistente e confermare che il lavoro locale non vada perso. Le prove automatiche già verdi non sostituiscono questo collaudo manuale di uso quotidiano.
+
+**Fuori perimetro del primo uso:** OR annidati, conseguenze differite arbitrarie, target universali non dichiarati, varianti narrative generiche, simulatore integrato nello Studio, certificazione di tutti i salvataggi storici. NON estendere queste capacità senza supporto di schema e Gioco. Non modificare main / non promuovere automaticamente la candidata.
+
+**Backup di lavoro:** esportare periodicamente il JSON dall'Atlante; non contare solo sul localStorage di un file HTML aperto da una cartella diversa. Conservare copia dello ZIP candidato e usare il Gioco incluso nello stesso pacchetto.
