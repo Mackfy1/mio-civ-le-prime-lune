@@ -112,6 +112,32 @@ try{
   let cyclicRejected=false;
   try{UnifiedCatalog44.clean(cycle);}catch(_){cyclicRejected=true;}
   if(!cyclicRejected)throw Error('Dipendenza circolare non respinta');
+
+  // Validazione: il ritardo e' permesso soltanto per scorte e morale.
+  const delayCatalog=JSON.parse(JSON.stringify(candidate));
+  const firstDelayed=delayCatalog.events.find(e=>e.id===id);
+  firstDelayed.choices[0].actions[0].delayDays=3;
+  UnifiedCatalog44.clean(delayCatalog);
+  let invalidDelay=false;
+  firstDelayed.choices[0].actions[0].delayDays=0;
+  try{UnifiedCatalog44.clean(delayCatalog);}catch(_){invalidDelay=true;}
+  if(!invalidDelay)throw Error('Delay 0 accettato senza validazione');
+  // Scadenza persistita: esegue una volta e resta conclusa dopo una seconda elaborazione.
+  S.eventLab.deferred=[{id:'test:una-volta',eventId:id,choiceId:'prima-scelta',dueDay:14,action:{op:'morale.delta',value:1},status:'pending'}];
+  const deferredStart=S.morale;
+  S.day=13;
+  EventLab.processDeferred();
+  if(S.morale!==deferredStart||S.eventLab.deferred[0].status!=='pending')throw Error('Differito applicato prima della scadenza');
+  S.day=14;
+  const deferredResult=EventLab.processDeferred();
+  if(deferredResult.done!==1||S.morale!==Math.min(100,deferredStart+1)||S.eventLab.deferred[0].status!=='done')
+    throw Error('Conseguenza differita non applicata a scadenza');
+  const deferredAfter=S.morale;
+  EventLab.processDeferred();
+  if(S.morale!==deferredAfter)throw Error('Conseguenza differita duplicata');
+  const savedDeferred=JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local'));
+  if(savedDeferred.eventLab.deferred[0].status!=='done')throw Error('Stato differito non salvato');
+  S.eventLab.deferred=[];S.day=12;
   UnifiedCatalog44.install(candidate);
   EventLab.enable();
   // Il catalogo distribuito contiene gia eventi di prova con priorita precedente:
