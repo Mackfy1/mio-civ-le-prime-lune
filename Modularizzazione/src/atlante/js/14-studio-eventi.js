@@ -43,7 +43,7 @@ const clone=x=>JSON.parse(JSON.stringify(x));
 const names={eq:'Uguale a',ne:'Diverso da',gt:'Maggiore di',gte:'Almeno',lt:'Minore di',lte:'Al massimo',contains:'Contiene',not_contains:'Non contiene'};
 const regions=[['main','Campo principale'],...Array.from({length:10},(_,i)=>['r'+(i+1),'Regione '+(i+1)])];
 const sections=[['identity','Identità e storia'],['activation','Attivazione'],['targets','Destinatari'],['choices','Scelte ed effetti'],['links','Collegamenti'],['test','Verifica']];
-const views=[['edit','✎','Editor'],['map','◇','Mappa'],['archive','▤','Archivio'],['timeline','◷','Cronologia'],['registry','⚙','Registro']];
+const views=[['edit','✎','Editor'],['map','◇','Mappa'],['archive','▤','Archivio'],['timeline','◷','Cronologia'],['registry','⚙','Registro'],['institutions','🏛','Istituzioni']];
 const state={view:'edit',section:'identity',selected:null,search:'',archiveSearch:'',timelineMode:'time',timelineSelected:'',filter:'registry',group:'',registryTab:'parameters',registrySearch:'',chainSelection:{},diagnostic:null,trialDay:5,trialSignal:'predator.sighting.safe',trialSpecies:'Cinghiale',trialRegion:'Regione di prova',trialLocation:'durante la caccia',trialPresent:true,mapSource:'',mapTarget:'',mapChoice:'*',message:'La nuova interfaccia usa il validatore reale del catalogo.',error:false};
 const registry=AtlasUniversalRegistry?.data;
 const specs=UnifiedConditionBridge511?.specs||{};
@@ -95,17 +95,18 @@ function render(){
  const fileCatalog=embedded?JSON.parse(embedded.textContent).catalog:JSON.parse(document.getElementById('unifiedCatalogData').textContent);
  const fileUpToDate=JSON.stringify(d)===JSON.stringify(fileCatalog);
  const migratedProjectWarning=state.selected==='governo-fondazione'&&!fileUpToDate?'<div class="st-block" style="margin:0 20px 8px">Le modifiche locali differiscono dal file aperto: salva il progetto HTML per conservarle.</div>':'';
- root.innerHTML='<div class="st-header"><div class="st-logo"><div class="st-emblem">✺</div><div><strong>MIO CIV</strong><small>LE PRIME LUNE · ATLANTE STUDIO</small></div></div><div class="st-head-right"><span class="st-tag">Catalogo '+esc(d.schema)+'</span>'+button('💾 Salva progetto HTML','save-html')+button('↺ Ripristina','reset')+button('↑ Importa','import')+'<button id="institutionCatalogButton" type="button" class="st-btn">🏛 Istituzioni</button>'+button('↓ Esporta per il Gioco','export','','st-btn-primary')+'</div></div>'+
+ root.innerHTML='<div class="st-header"><div class="st-logo"><div class="st-emblem">✺</div><div><strong>MIO CIV</strong><small>LE PRIME LUNE · ATLANTE STUDIO</small></div></div><div class="st-head-right"><span class="st-tag">Catalogo '+esc(d.schema)+'</span>'+button('💾 Salva progetto HTML','save-html')+button('↺ Ripristina','reset')+button('↑ Importa','import') +button('🏛 Istituzioni','view','institutions')+button('↓ Esporta per il Gioco','export','','st-btn-primary')+'</div></div>'+
  '<div class="st-block" style="margin:0 20px 8px">'+(fileUpToDate?'Progetto corrispondente al file HTML aperto.':'Modifiche salvate nel browser, ma non ancora nel file HTML. Usa «Salva progetto HTML» per creare una nuova copia permanente.')+'</div>'+ 
  '<div class="st-layout"><nav class="st-rail" aria-label="Aree studio">'+views.map(([id,ico,label])=>'<button type="button" class="'+(state.view===id?'on':'')+'" data-act="view" data-info="'+id+'"><span>'+ico+'</span>'+label+'</button>').join('')+'</nav>'+
- '<aside class="st-library"><div class="st-library-head"><div class="st-kicker">Biblioteca degli eventi</div><h2>Le tue storie</h2><input class="st-search" id="stSearch" type="search" placeholder="Cerca per titolo, ID, contenuto" value="'+esc(state.search)+'" aria-label="Cerca eventi"><div class="st-row">'+
+ '<aside class="st-library"'+(state.view==='institutions'?' style="display:none"':'')+'><div class="st-library-head"><div class="st-kicker">Biblioteca degli eventi</div><h2>Le tue storie</h2><input class="st-search" id="stSearch" type="search" placeholder="Cerca per titolo, ID, contenuto" value="'+esc(state.search)+'" aria-label="Cerca eventi"><div class="st-row">'+
  '<span class="st-badge">Solo eventi programmabili</span></div>'+button('＋ Nuovo evento','new','','st-btn-primary')+'<div class="st-list-count">'+d.events.filter(x=>x.mode==='registry').length+' eventi programmabili</div></div><div class="st-list" id="stEventList">'+library(d)+'</div></aside>'+
- '<main class="st-main" id="stMain">'+(state.view==='edit'?migratedNotice(e):'')+main(e,d)+'</main></div>'+
+ '<main class="st-main" id="stMain">'+(state.view==='institutions'?'<div id="institutionStudioSection"></div>':(state.view==='edit'?migratedNotice(e):'')+main(e,d))+'</main></div>'+
  '<div class="st-footer"><span class="st-status" id="stMessage" aria-live="polite">'+esc(state.message)+'</span><span>Salvataggio locale · esporta per trasferire nel Gioco</span></div>'+
  '<input id="stImportInput" class="st-file" type="file" accept=".json,application/json"><input id="stDiagnosticInput" class="st-file" type="file" accept=".json,application/json">';
  const chooser=by('stImportInput');chooser.addEventListener('change',importFile);
  by('stDiagnosticInput').addEventListener('change',importDiagnostic);
  const search=by('stSearch');search.addEventListener('input',ev=>{state.search=ev.target.value;by('stEventList').innerHTML=library(data());});
+ if(state.view==='institutions')window.MioCivInstitutionStudio?.mount(by('institutionStudioSection'));
  if(state.error)msg(state.message,true);
 }
 function library(d){
