@@ -32,7 +32,7 @@ jobs:
         if: github.ref_name == 'feat/eventi-prima-voce-guide-20261021'
         run: node Modularizzazione/tools/test_first_voice_guides.mjs
       - name: Pubblica build modulari verificate nella branch
-        if: success() && github.event_name == 'push' && github.actor != 'github-actions[bot]' && github.ref_name == 'feat/catalogo-istituzioni-configurabili-20261021'
+        if: success() && github.event_name == 'push' && github.actor != 'github-actions[bot]' && (github.ref_name == 'feat/catalogo-istituzioni-configurabili-20261021' || github.ref_name == 'feat/eventi-prima-voce-guide-20261021')
         run: |
           python3 - <<'PY'
           import json
@@ -54,5 +54,5 @@ jobs:
           git add Modularizzazione/config/gioco.json Modularizzazione/config/atlante.json Modularizzazione/dist/MioCiv_Gioco_Modulare_CANDIDATO.html Modularizzazione/dist/MioCiv_Atlante_Modulare_CANDIDATO.html
           if ! git diff --cached --quiet; then
             git commit -m "Build Catalogo Istituzioni verificata"
-            git push origin "HEAD:refs/heads/feat/catalogo-istituzioni-configurabili-20261021"
+            git push origin "HEAD:refs/heads/${GITHUB_REF_NAME}"
           fi
