@@ -20,7 +20,7 @@ GAME = r'''
   typeof FoodDistributionEngine === "object" && typeof UnifiedCatalogRules44 === "object");
  check("social_state", () => !!SocialEngine.normalize(S.social).philosophy);
  check("native_slots_import_empty", () => NativeSlots.clean(NativeSlots.empty()).patches.length === 0);
- check("native_registry", () => Object.keys(NativeSlotRegistry).length >= 43);
+ check("no_legacy_event_registry", () => Object.keys(NativeSlotRegistry).length === 0 && S.unifiedCatalog.events.length === 0);
  check("game_save_json", () => {
   const ok = save(true);
   const raw = localStorage.getItem("miociv-v162-unified-pilot-local");
@@ -64,11 +64,11 @@ ATLAS = r'''
  function check(id, fn) { try { result[id] = !!fn(); } catch (e) { result[id] = "ERROR: " + e.message; } }
  check("atlas_data_json", () => {
   const data = JSON.parse(document.getElementById("atlasData").textContent);
-  return Array.isArray(data.events) && data.events.length >= 43;
+  return Array.isArray(data.events) && data.events.length === 0;
  });
  check("atlas_editor", () => typeof AtlasEditor === "object" &&
   typeof AtlasEditor.exportProject === "function" && typeof AtlasEditor.validate === "function");
- check("atlas_native_slots", () => AtlasEditor.nativeSlotIds().length >= 43);
+ check("atlas_no_native_slots", () => AtlasEditor.nativeSlotIds().length === 0);
  check("atlas_local_storage", () => {
   const key = "__miociv_smoke", old = localStorage.getItem(key);
   try { localStorage.setItem(key, "ok"); return localStorage.getItem(key) === "ok"; }
