@@ -26,6 +26,8 @@ jobs:
         run: |
           node Modularizzazione/tools/test_studio_clean.mjs
           python3 Modularizzazione/tools/browser_probe.py
+      - name: Quinta istituzione Atlante-Gioco, criterio e salvataggio
+        run: node Modularizzazione/tools/test_institution_runtime.mjs
       - name: Pubblica build modulari verificate nella branch
         if: success() && github.event_name == 'push' && github.actor != 'github-actions[bot]'
         run: |
