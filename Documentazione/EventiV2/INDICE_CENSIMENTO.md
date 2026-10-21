@@ -1,0 +1,76 @@
+# Mio Civ — Manuale di ricostruzione eventi, indice verificato
+
+**Stato:** censimento automatico da `main`, non ancora analisi semantica né certificazione.
+**Fonte:** `Modularizzazione/src/gioco/dati/unifiedCatalogData.json` su `main` (blob aeae9813e9995df267f62c21f9fc8877dcea6951).
+**Regola:** nessuna rimozione da Gioco o Atlante prima che ogni contratto e le sue dipendenze siano documentati, provati e sostituiti. Il catalogo è un punto di partenza, non prova che la logica reale sia stata ricostruita.
+
+## Conteggi
+43 schede native censite: 38 da classificare e ricostruire e 5 separate (4 Origini + 1 Tutorial). Il numero di schede non corrisponde necessariamente al numero di meccaniche o eventi futuri. Nessuna di queste schede è certificata per la nuova architettura.
+
+## Censimento puntuale
+
+| ID | Classe | Titolo del catalogo | Runtime indicato | Copertura |
+|---|---|---|---|---|
+| `prima-voce` | social | La Prima Voce | `first-voice` | Solo censito |
+| `primo-patto` | social | Il Primo Patto | `first-pact` | Solo censito |
+| `uno-molti` | social | L’Uno e i Molti | `one-and-many` | Solo censito |
+| `predatore-caccia` | predator | Un pericolo durante la caccia | `caccia` | Solo censito |
+| `sped-sentiero` | expedition | Il cammino si fa difficile | `sentiero` | Solo censito |
+| `un-animale-nei-dintorni` | chronicle | Un animale nei dintorni | `Un animale nei dintorni` | Solo censito |
+| `la-vita-segue-il-suo-corso` | chronicle | {{originale}} | `La vita segue il suo corso` | Solo censito |
+| `prelievo-scorte-spedizione` | chronicle | {{originale}} | `Provviste aperte per un viaggio` | Solo censito |
+| `rimedi-insufficienti` | signal | {{originale}} | `Rimedi insufficienti per i feriti` | Solo censito |
+| `morale-fragile` | signal | {{originale}} | `Lo spirito della comunità è fragile` | Solo censito |
+| `spedizione-richiede-attenzione` | signal | {{originale}} | `Una spedizione richiede attenzione` | Solo censito |
+| `avvicinarsi-dell-inverno-v1-42` | signal | {{originale}} | `I lunghi freddi si avvicinano` | Solo censito |
+| `fame-cibo-disponibile-ma-protetto` | signal | {{originale}} | `Razioni ostacolate dalle riserve` | Solo censito |
+| `sped-acqua` | expedition | {{originale}} | `acqua` | Solo censito |
+| `sped-orientamento` | expedition | {{originale}} | `orientamento` | Solo censito |
+| `sped-fauna` | expedition | {{originale}} | `fauna` | Solo censito |
+| `peso-riforma` | social | Il Peso delle Tradizioni | `weight-of-traditions` | Solo censito |
+| `sped-isolamento` | expedition | {{originale}} | `isolamento` | Solo censito |
+| `predatore-campo` | predator | {{originale}} | `campo` | Solo censito |
+| `predatore-raccolta` | predator | {{originale}} | `raccolta` | Solo censito |
+| `memoria-scorte` | social | {{originale}} | `stock-first-memory` | Solo censito |
+| `oltre-visibile` | social | {{originale}} | `beyond-visible` | Solo censito |
+| `primo-boccone` | social | {{originale}} | `food-rights` | Solo censito |
+| `confini` | social | {{originale}} | `beyond-our-borders` | Solo censito |
+| `via-forza` | social | {{originale}} | `the-way-of-force` | Solo censito |
+| `peso-scelta` | social | {{originale}} | `tradition-focus` | Solo censito |
+| `criteri-guide` | social | {{originale}} | `institution-selection` | Solo censito |
+| `campo-abbandonato` | return | {{originale}} | `abandoned-return` | Solo censito |
+| `origine-esploratori` | origin | {{originale}} | `esploratori` | Solo censito |
+| `origine-mandrie` | origin | {{originale}} | `mandrie` | Solo censito |
+| `origine-nuove-terre` | origin | {{originale}} | `nuove-terre` | Solo censito |
+| `origine-oltre-orizzonte` | origin | {{originale}} | `oltre-orizzonte` | Solo censito |
+| `tutorial-lavoro` | tutorial | {{originale}} | `WorkTutorial.show` | Solo censito |
+| `condizioni-avverse` | exp-auto | {{originale}} | `condizioni` | Solo censito |
+| `tracce-nel-territorio` | exp-auto | {{originale}} | `tracce` | Solo censito |
+| `materiali-superficiali-osservati` | exp-auto | {{originale}} | `materiali` | Solo censito |
+| `resoconto-spedizione` | report | {{originale}} | `showExpeditionReport` | Solo censito |
+| `la-fame-si-avvicina` | signal-multi | {{originale}} | `Provviste ordinarie limitate / Razioni inferiori alla scelta del popolo` | Solo censito |
+| `il-cambio-di-stagione` | season | {{originale}} | `SeasonalPlanning.headline` | Solo censito |
+| `situazioni-correnti-v1-41` | signals-common | {{originale}} | `CommunitySignals.current` | Solo censito |
+| `arrivi-ritorni-trasferimenti` | migration-chronicle | {{originale}} | `deliverMigration / deliverTransfer / abandoned-return` | Solo censito |
+| `prede-non-trovate` | hunt-warning | {{originale}} | `HuntingWatch.step / current` | Solo censito |
+| `prede-tornate` | hunt-return | {{originale}} | `HuntingWatch.step` | Solo censito |
+
+## Scheda obbligatoria per ciascun comportamento
+1. Provenienza esatta: file, funzione, posizione, trigger e motore proprietario.
+2. Testi: fonte originale in codice, varianti, interpolazioni e alternative; non sostituire mai con `{{originale}}`.
+3. Condizioni: predicati, precedenze, priorità, cooldown, blocchi e default.
+4. Destinatari: coorti, stato sociale, regioni, popolazione, spedizione, fauna.
+5. Scelte: ID semantici, guardie e conseguenze immediate/differite.
+6. Scritture: tutte le proprietà dello stato, formule e funzioni chiamate.
+7. Salvataggio: flag storici, chiavi persistenti, migrazione e idempotenza.
+8. Natura del comportamento: decisione, segnale, cronaca, automazione o meccanica ordinaria.
+9. Dipendenze: altri motori, eventi precedenti e successivi, gestione rollback.
+10. Test equivalenza: input, esito originario, esito sostitutivo e prova su salvataggi preesistenti.
+
+## Vincoli della ricostruzione
+- Non cambiare `main` né promuovere la PR #18.
+- La nuova soluzione parte dalla base modulare corrente di `main`, NON dai patch di PR #18.
+- Non duplicare SocialEngine, NutritionCohorts, WorkCohorts, FoodDistributionEngine, salute, coorti e salvataggi.
+- Il nuovo schema degli eventi e l'interprete saranno definiti **dopo** l'analisi delle operazioni necessarie, non come facciata UI.
+- La prima prova sarà `prima-voce` + `criteri-guide`, ma la documentazione comprenderà tutti i 43 contratti prima della bonifica generalizzata.
+- Un test browser passato non implica equivalenza funzionale; misurare sempre conseguenze reali, duplicati, persistenza e regressioni.
