@@ -437,6 +437,37 @@ try{
    const catalog=JSON.parse(JSON.stringify(S.unifiedCatalog));
    catalog.events.push(event);
    UnifiedCatalog44.clean(catalog);
+   const initial=JSON.stringify(S);
+   const storage=localStorage.getItem('miociv-v162-unified-pilot-local');
+   try{
+    S.unifiedCatalog=JSON.parse(JSON.stringify(S.unifiedCatalog));
+    S.unifiedCatalog.events=S.unifiedCatalog.events.filter(x=>x.mode==='native-presentation');
+    S.unifiedCatalog.events.push(event);
+    S.pending=null;S.expeditionReports=[];S.day=20;
+    S.eventLab.enabled=true;S.eventLab.ledger={};S.eventLab.lastActivationDay=null;
+    const region=ResourceEventDelta57.settlements(S)[0];
+    if(!region)throw Error('Nessun campo abitato');
+    region.food=1;region.protectedFood=0;
+    if(EventLab.availableChoices(event).length!==1)throw Error('Pasto visibile senza cibo');
+    region.food=2.5;
+    if(EventLab.availableChoices(event).length!==2)throw Error('Pasto assente con cibo disponibile');
+    if(!UnifiedConditionBridge511.observe(event.conditions[0],x=>UnifiedConditionBridge511.readGame(x)).pass)throw Error('Crisi non rilevata');
+    const food=region.food,morale=S.morale;
+    const ration=JSON.stringify(S.rationPolicy),rights=JSON.stringify(S.social?.rights);
+    if(!EventLab.evaluateNow()||S.pending?.eventId!==event.id)throw Error('Attivazione fallita');
+    const choice=EventLab.event(S.pending)?.choices?.[0];
+    if(!choice)throw Error('Scelta non esposta');
+    const result=EventLab.commit(S.pending,0,choice);
+    if(!result.ok)throw Error('Commit fallito: '+result.message);
+    if(Math.abs(S.regions[region.id].food-(food-2))>1e-8||S.morale!==Math.min(100,morale+1))throw Error('Effetti scorte/morale errati');
+    if(JSON.stringify(S.rationPolicy)!==ration||JSON.stringify(S.social?.rights)!==rights)throw Error('Politiche alimentari alterate');
+    const loaded=normalizeSave(JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local')));
+    if(Math.abs(loaded.regions[region.id].food-S.regions[region.id].food)>1e-8||loaded.eventLab.ledger[event.id]?.status!=='done')throw Error('Salvataggio non persistente');
+   }finally{
+    S=JSON.parse(initial);
+    if(storage===null)localStorage.removeItem('miociv-v162-unified-pilot-local');
+    else localStorage.setItem('miociv-v162-unified-pilot-local',storage);
+   }
    const preview=EventLab.sandboxChoice(event,event.choices[0],null);
    if(!preview.supported||!preview.isolated)throw Error('Anteprima risorse non disponibile');
   }
