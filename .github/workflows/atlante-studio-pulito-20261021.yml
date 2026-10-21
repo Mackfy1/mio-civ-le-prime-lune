@@ -1,7 +1,7 @@
 name: Mio Civ - Atlante Studio senza eventi
 on:
   push:
-    branches: [feat/atlante-studio-senza-eventi-20261021]
+    branches: [feat/atlante-studio-senza-eventi-20261021, feat/eventi-prima-voce-guide-20261021]
   pull_request:
     paths: ['Modularizzazione/**','.github/workflows/atlante-studio-pulito-20261021.yml']
 permissions:
@@ -57,5 +57,5 @@ jobs:
           git add Modularizzazione/config/gioco.json Modularizzazione/config/atlante.json Modularizzazione/dist/MioCiv_Gioco_Modulare_CANDIDATO.html Modularizzazione/dist/MioCiv_Atlante_Modulare_CANDIDATO.html
           if ! git diff --cached --quiet; then
             git commit -m "Build Studio pulito verificata"
-            git push origin "HEAD:refs/heads/feat/atlante-studio-senza-eventi-20261021"
+            git push origin "HEAD:refs/heads/${GITHUB_REF_NAME}"
           fi
