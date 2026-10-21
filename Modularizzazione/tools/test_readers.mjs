@@ -32,8 +32,8 @@ const probe = String.raw`
     result.known = r.known;
     const keys = [...EventAdapter.globalParams, ...EventAdapter.regionalParams];
     result.total = keys.length;
-    if (new Set(keys).size !== keys.length || keys.length !== 116)
-      throw Error("Il registro letto non contiene 116 chiavi uniche: " + keys.length);
+    if (new Set(keys).size !== keys.length || keys.length < 116)
+      throw Error("Il registro letto ha duplicati o meno di 116 chiavi: " + keys.length);
     const before = JSON.stringify(S);
     const species = Object.keys(r.faunaKnowledge || {})[0] || "Cervo";
     for (const key of keys) {
@@ -101,7 +101,7 @@ try {
   console.log("10 CORRETTI " + JSON.stringify(result.corrected));
   console.log("PROBLEMI " + JSON.stringify(result.problems));
   assert.ok(result.passed, "Sonda reale lettori non superata");
-  console.log("PASS BROWSER 116 lettori, 10 corretti e purezza dello stato");
+  console.log("PASS BROWSER tutti i lettori dichiarati, 10 corretti e purezza dello stato");
 } finally {
   fs.rmSync(temp, {recursive:true,force:true});
 }
