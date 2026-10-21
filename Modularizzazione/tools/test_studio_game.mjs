@@ -139,6 +139,14 @@ try{
   if(savedDeferred.eventLab.deferred[0].status!=='done')throw Error('Stato differito non salvato');
   S.eventLab.deferred=[];S.day=12;
   UnifiedCatalog44.install(candidate);
+  const diagnostic=EventLab.diagnostic();
+  if(diagnostic.schema!=='miociv-event-diagnostic/1.0'||diagnostic.day!==S.day||
+     !diagnostic.events.some(x=>x.id===id&&Array.isArray(x.conditions)&&Array.isArray(x.choices)))
+    throw Error('Report diagnostico reale non restituisce eventi e verifiche');
+  const diagBefore=JSON.stringify(S);
+  EventLab.diagnostic();
+  if(JSON.stringify(S)!==diagBefore)throw Error('La diagnosi ha modificato lo stato reale della partita');
+
   EventLab.enable();
   // Il catalogo distribuito contiene gia eventi di prova con priorita precedente:
   // farli risolvere normalmente, senza cancellarli o falsificare il loro ledger.
