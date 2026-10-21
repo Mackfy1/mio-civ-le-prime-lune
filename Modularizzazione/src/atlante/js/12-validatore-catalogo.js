@@ -875,5 +875,17 @@ const UnifiedCatalogRules44={
   reset(){return this.apply(copy(base));}
  };
  window.AtlasStudioReserved=copy(reserved);
+ // Accesso esplicito ai contratti dentro la closure originale (non duplicati).
+ window.AtlasStudioContracts={
+  conditions:UnifiedConditionBridge511,
+  schedule:EventSchedule59,
+  social:UnifiedSocialContract512,
+  work:UnifiedWorkContract514,
+  health:UnifiedHealthContract513,
+  fauna:UnifiedFaunaContract515,
+  speciesKnowledge:SpeciesKnowledgeContract13,
+  speciesEvent:EventSpeciesContract529
+ };
+
 
 })();
