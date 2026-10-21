@@ -4647,6 +4647,14 @@ function test(e){
    if(act)details+='<div class="st-grid2"><div class="st-block"><b>Sorgente</b>: '+esc(act.source==='periodic'?'Controllo periodico':act.source)+' · '+(act.signalStatus==='awaiting-signal'?'in attesa del segnale':'segnale non richiesto')+'</div>'+
     '<div class="st-block"><b>Risultato</b>: '+esc(act.overall==='awaiting-signal'?'Condizioni valide, in attesa del segnale':act.overall==='eligible'?'Attivabile secondo lo stato corrente':'Bloccato')+'</div></div>'+
     '<p class="st-hint">'+esc(act.note)+'</p>';
+   if(act&&act.source!=='periodic'){
+    const history=Array.isArray(record.signalHistory)?record.signalHistory:[];
+    details+='<h4>Storico dei segnali ricevuti</h4>'+
+      (history.length?'<table class="st-table"><thead><tr><th>Alba</th><th>Segnale</th><th>Esito</th><th>Motivo</th></tr></thead><tbody>'+
+       history.map(row=>'<tr><td>'+esc(row.day)+'</td><td>'+esc(row.species||row.signalId)+'</td><td>'+esc(row.outcome==='accepted'?'Cronaca prodotta':row.outcome==='filtered'?'Filtrato':'Senza definizione')+'</td><td>'+esc(row.reason)+'</td></tr>').join('')+'</tbody></table>':
+       '<div class="st-block">Nessun segnale registrato nello storico disponibile. Il registro non ricostruisce le albe precedenti alla sua introduzione.</div>');
+    details+='<p class="st-hint">Storico diagnostico limitato agli ultimi 60 segnali complessivi (massimo 20 mostrati per evento). Non appare al giocatore.</p>';
+   }
    details+='<table class="st-table"><thead><tr><th>Controllo</th><th>Valore reale</th><th>Confronto</th><th>Risultato</th></tr></thead><tbody>'+record.conditions.map(c=>'<tr><td>'+esc(c.op)+'</td><td>'+esc(c.actual==null?'non disponibile':JSON.stringify(c.actual))+'</td><td>'+esc(c.target==null?'—':JSON.stringify(c.target))+'</td><td>'+(c.pass?'✓ vero':'✕ falso')+'</td></tr>').join('')+'</tbody></table>';
    if(record.delivery==='chronicle')details+='<div class="st-block"><b>Cronaca automatica</b>: non prevede scelte né conseguenze selezionabili. La visualizzazione dipende dal segnale e dalla programmazione.</div>';
    else details+='<h4>Scelte e conseguenze dichiarate</h4>'+record.choices.map(ch=>'<div class="st-subcard"><b>'+esc(ch.label)+'</b> · '+(ch.available?'disponibile':'bloccata')+'<p class="st-hint">'+esc(ch.actions.map(a=>a.op+(a.target?' → '+a.target:'')+(a.delayDays?' · dopo '+a.delayDays+' albe':'')).join('; ')||'Nessun effetto')+'</p></div>').join('');
