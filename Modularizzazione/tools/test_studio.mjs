@@ -12,7 +12,7 @@ function browserProbe(){
  const out={ok:false};
  try{
   const root=document.getElementById('atlasStudioApp');
-  if(!root||!document.body.classList.contains('atlas-studio-mode'))throw Error('Nuova UI assente · ponte='+!!window.AtlasCatalogAPI+' · registro='+(typeof AtlasUniversalRegistry)+' · classe='+document.body.className+' · ultimo elemento='+document.body.lastElementChild?.outerHTML.slice(0,360));
+  if(!root||!document.body.classList.contains('atlas-studio-mode'))throw Error('Nuova UI assente · ponte='+!!window.AtlasCatalogAPI+' · registro='+(typeof AtlasUniversalRegistry)+' · classe='+document.body.className+' · jsErrors='+JSON.stringify(window.__studioErrors||[])+' · ultimo elemento='+document.body.lastElementChild?.outerHTML.slice(0,360));
   if(getComputedStyle(document.getElementById('catalog44Dialog')).display!=='none')throw Error('Vecchio editor visibile');
   if(!window.AtlasCatalogAPI)throw Error('Ponte catalogo assente');
   const click=(action,info)=>{const sel='[data-act="'+action+'"]'+(info!==undefined?'[data-info="'+info+'"]':'');const e=root.querySelector(sel);if(!e)throw Error('Pulsante non trovato: '+sel);e.click();};
@@ -64,7 +64,7 @@ function browserProbe(){
 const folder=fs.mkdtempSync(path.join(os.tmpdir(),'miociv-studio-'));
 try{
  const html=fs.readFileSync(path.join(root,'dist','MioCiv_Atlante_Modulare_CANDIDATO.html'),'utf8');
- fs.writeFileSync(path.join(folder,'studio.html'),html.replace(/<\/body>/i,'<script>('+browserProbe.toString()+')();</script></body>'));
+ fs.writeFileSync(path.join(folder,'studio.html'),html.replace(/<head>/i,'<head><script>window.__studioErrors=[];window.addEventListener("error",e=>window.__studioErrors.push(e.message+" at "+e.lineno));</script>').replace(/<\/body>/i,'<script>('+browserProbe.toString()+')();</script></body>'));
  const stdout=execFileSync(chrome,['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--disable-background-networking','--no-first-run','--dump-dom',pathToFileURL(path.join(folder,'studio.html')).href],{encoding:'utf8',timeout:90000,maxBuffer:30*1024*1024,stdio:['ignore','pipe','pipe']});
  const match=stdout.match(/<pre id="miociv-studio-result">([^<]*)<\/pre>/);assert.ok(match,'Risultato Studio mancante');
  const obj=JSON.parse(match[1].replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&'));
