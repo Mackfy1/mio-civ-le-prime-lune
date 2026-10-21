@@ -96,6 +96,14 @@ try{
   S.eventLab.ledger={};
   S.eventLab.lastActivationDay=null;
   S.day=12;
+  const orCase={conditions:[{op:'day.gte',value:1},{op:'population.gte',value:99999}],choices:[],conditionMode:'or'};
+  const andCase={...orCase,conditionMode:'and'};
+  const facts={day:12,population:5,morale:50,stock:{}};
+  const orPreview=EventLabRules.preview(orCase,facts);
+  const andPreview=EventLabRules.preview(andCase,facts);
+  if(!orPreview.eligible||andPreview.eligible||orPreview.checks.filter(c=>c.pass).length!==1)
+    throw Error('AND/OR non applicato realmente da EventLabRules');
+
   // Scenario di scarsita' controllato sullo stato vero, non sul valore del lettore.
   S.regions.r1.food=40;S.regions.r1.protectedFood=0;
   const cycle=JSON.parse(JSON.stringify(candidate));
