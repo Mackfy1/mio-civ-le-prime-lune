@@ -13,6 +13,30 @@ const UnifiedHealthContract513=contracts.health;
 const UnifiedFaunaContract515=contracts.fauna;
 const SpeciesKnowledgeContract13=contracts.speciesKnowledge;
 const EventSpeciesContract529=contracts.speciesEvent;
+const specialContracts={
+ 'nutrition.debt':contracts.health,
+ 'work.observed':contracts.work,
+ 'fauna.evidence':contracts.fauna,
+ 'expedition.evidence':contracts.expedition,
+ 'settlement.evidence':contracts.settlement,
+ 'species.match':contracts.speciesEvent
+};
+const specialNames={
+ 'nutrition.debt':'Debito nutrizionale',
+ 'work.observed':'Lavoro osservato',
+ 'fauna.evidence':'Fauna',
+ 'expedition.evidence':'Spedizioni',
+ 'settlement.evidence':'Insediamenti',
+ 'species.match':'Specie dinamica'
+};
+const conditionTypes=[['state.check','Parametro reale'],...Object.entries(specialNames).map(([id,label])=>[id,label])];
+function defaultSpecial(op){
+ if(op==='state.check')return UnifiedConditionBridge511.default('tempo.alba');
+ const contract=specialContracts[op];
+ if(typeof contract?.defaultCondition!=='function')throw Error('Contratto specialistico non disponibile: '+op);
+ return contract.defaultCondition();
+}
+
 const by=id=>document.getElementById(id);
 const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone=x=>JSON.parse(JSON.stringify(x));
@@ -116,7 +140,7 @@ function paramChoices(){return Object.entries(specs).filter(([key,s])=>!state.gr
 function conditionRow(c,i,kind,j){
  const prefix=kind==='requirement'?{kind:'requirement',i:j,j:i}:{kind:'condition',i};
  const attrs=(key)=>Object.assign({},prefix,{key});
- if(c.op!=='state.check')return '<article class="st-subcard"><h4><span>Condizione specialistica '+(i+1)+' · '+esc(c.op)+'</span>'+button('✕','remove-'+kind,(j==null?'':j+':')+i)+'</h4><p class="st-hint">Modifica i valori già previsti dal contratto del Gioco. Ogni modifica è convalidata; valori non supportati vengono rifiutati. Il tipo di condizione resta invariato.</p><div class="st-grid2">'+Object.entries(c).filter(([k,v])=>k!=='op'&&['string','number','boolean'].includes(typeof v)).map(([k,v])=>field(k,String(v),attrs(k),typeof v==='boolean'?[['true','Sì'],['false','No']]:null)).join('')+'</div>'+button('Converti a parametro reale','convert-'+kind,(j==null?'':j+':')+i)+'</article>';
+ if(c.op!=='state.check')return '<article class="st-subcard"><h4><span>Condizione specialistica '+(i+1)+'</span>'+button('✕','remove-'+kind,(j==null?'':j+':')+i)+'</h4>'+field('Tipo',c.op,attrs('op'),conditionTypes)+'<p class="st-hint">Ogni modifica è convalidata dal contratto specialistico del Gioco. Un valore non valido viene respinto.</p><div class="st-grid2">'+Object.entries(c).filter(([k,v])=>k!=='op'&&['string','number','boolean'].includes(typeof v)).map(([k,v])=>field(k,String(v),attrs(k),typeof v==='boolean'?[['true','Sì'],['false','No']]:null)).join('')+'</div></article>';
  const s=specs[c.param]||specs['tempo.alba'];
  const rows=paramChoices();
  if(!rows.some(([id])=>id===c.param))rows.unshift([c.param,(s?.label||c.param)+' · categoria diversa']);
@@ -125,7 +149,7 @@ function conditionRow(c,i,kind,j){
  else if(s.type==='enum'||s.type==='set')valField=field('Valore desiderato',c.value,attrs('value'),(s.values||[]).map(v=>[v,v]));
  else valField=field(s.type==='number'?'Soglia numerica':'Valore testuale',c.value,attrs('value'));
  return '<article class="st-subcard"><h4><span>Condizione '+(i+1)+' · '+esc(groupName(s.group))+'</span>'+button('✕','remove-'+kind,(j==null?'':j+':')+i)+'</h4>'+
- '<div class="st-grid2">'+field('Parametro osservato',c.param,attrs('param'),rows)+field('Operatore',c.compare,attrs('compare'),UnifiedConditionBridge511.operators(s).map(v=>[v,names[v]]))+'</div>'+
+ '<div class="st-grid2">'+field('Tipo',c.op,attrs('op'),conditionTypes)+field('Parametro osservato',c.param,attrs('param'),rows)+field('Operatore',c.compare,attrs('compare'),UnifiedConditionBridge511.operators(s).map(v=>[v,names[v]]))+'</div>'+
  '<div class="st-grid2">'+valField+(s.scope==='regional'?field('Quale campo?',c.target,attrs('target'),regions):'<div class="st-block">Ambito: intera civiltà</div>')+'</div>'+
  (s.contextKey?field(c.param==='civ.evento_completato'?'Evento concluso (ID o ID#scelta)':'Identificativo del contesto',c.context,attrs('context')):'')+'</article>';
 }
@@ -280,6 +304,7 @@ function onChange(ev){
   else if(kind==='action')obj=e.choices[i].actions[j];
   if(kind==='native'&&!['title','text'].includes(key))throw Error('Non è un campo nativo consentito');
   if(kind==='action'&&key==='op'){Object.assign(obj,actionDefault(val));for(const old of Object.keys(obj))if(!Object.hasOwn(actionDefault(val),old))delete obj[old];return;}
+  if((kind==='condition'||kind==='requirement')&&key==='op'){Object.assign(obj,defaultSpecial(val));for(const old of Object.keys(obj))if(!Object.hasOwn(defaultSpecial(val),old))delete obj[old];return;}
   if((kind==='condition'||kind==='requirement')&&key==='param'){Object.assign(obj,UnifiedConditionBridge511.default(val));return;}
   if((kind==='condition'||kind==='requirement')&&key==='compare'){obj.compare=val;return;}
   if(kind==='event'&&key==='delivery'){e.delivery=val;if(val==='chronicle')e.choices=[];else if(!e.choices.length)e.choices=[{id:'prima-scelta',label:'Prima scelta',description:'Una decisione da prendere.',actions:[]}];return;}
