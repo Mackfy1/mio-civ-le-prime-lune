@@ -4478,41 +4478,51 @@ const LEADERSHIP_DEFAULTS_STUDIO={"chief":{"forza":{"deltas":{"force":-1},"learn
 const LEADERSHIP_AXES_STUDIO=['authority','force','individualism','openness','tradition'];
 function editor(e){
  if(!e)return panel('Nessun evento','Premi Nuovo evento per iniziare','');
- if(e.mode==='native-presentation'){
-  const editable=Object.keys(e).filter(k=>!['id','mode','kind','runtime','title','text','activation','resolution','choices','variants','foundation','nativeStartDay','expeditionExtraDelay'].includes(k));
-  const fields=editable.map(k=>'<div class="st-subcard"><h4>'+esc(k)+'</h4>'+
-   '<textarea class="st-input" rows="5" data-kind="native-json" data-key="'+esc(k)+'">'+
-   esc(JSON.stringify(e[k],null,2))+'</textarea></div>').join('');
-  return panel('Evento nativo · '+e.id,'I campi sono salvati soltanto se rispettano il contratto originale. La rimozione toglie il binding ma non disattiva la meccanica. Il motore predatori può invece essere disattivato esplicitamente. Attivazione e risoluzione restano native.',
-    field('Titolo',e.title,{kind:'native',key:'title'})+
-    field('Narrazione',e.text,{kind:'native',key:'text',multiline:true,long:true})+
-    (e.kind==='expedition'?field('Ritardo aggiuntivo spedizione (0–5 giorni)',e.expeditionExtraDelay??0,{kind:'expedition-delay',key:'expeditionExtraDelay'}):'')+
-    (['memoria-scorte','prima-voce','oltre-visibile','primo-patto','primo-boccone','uno-molti','confini','via-forza','peso-riforma','predatore-campo','predatore-caccia','predatore-raccolta'].includes(e.id)?field('Prima alba consentita (1–3600)',e.nativeStartDay??1,{kind:'native-start',key:'nativeStartDay'}):'')+
-    (e.id==='prima-voce'?'<h4>Fondazione delle istituzioni</h4><p class="st-hint">Ogni punteggio è applicato dal motore sociale quando viene fondata l’istituzione scelta. Gli ID di governo sono stabili e non vengono sostituiti dal testo delle scelte.</p>'+
-      ['chief','council','assembly','guides'].map((id,i)=>field(['Capo tribù — autorità','Consiglio — autorità','Assemblea — autorità','Guide temporanee — autorità'][i],e.foundation?.authorityPoints?.[id]??[-3,1,2,3][i],{kind:'institution-authority',key:id})).join(''):'')+
-    (e.id==='prima-voce'?'<p class="st-hint">Proseguimento meccanico: '+button('Apri Il riconoscimento delle guide','select','criteri-guide')+'. I criteri del governo scelto sono modificabili nella seconda scheda.</p>':'')+
-    (e.id==='criteri-guide'?'<h4>Il riconoscimento delle guide — criteri istituzionali</h4><p class="st-hint">Questo evento si attiva dopo la fondazione in '+button('La Prima Voce','select','prima-voce')+'. I valori sono applicati dal SocialEngine dopo la scelta del criterio e restano collegati al contratto storico foundation.criteria.</p>'+
-      Object.entries(LEADERSHIP_DEFAULTS_STUDIO).map(([government,options])=>'<details class="st-subcard"><summary>'+esc(({chief:'Capo tribù',council:'Consiglio',assembly:'Assemblea',guides:'Guide temporanee'})[government])+'</summary>'+
-        Object.entries(options).map(([choice,def])=>'<div class="st-subcard"><h4>'+esc(choice)+'</h4>'+
-          LEADERSHIP_AXES_STUDIO.map(axis=>field('Variazione '+axis,(data().events.find(x=>x.id==='prima-voce')?.foundation?.criteria?.[government]?.[choice]?.deltas??def.deltas)[axis]??0,{kind:'leadership-axis',key:government+'|'+choice+'|'+axis})).join('')+
-          field('Moltiplicatore apprendimento',data().events.find(x=>x.id==='prima-voce')?.foundation?.criteria?.[government]?.[choice]?.learningFactor??def.learningFactor,{kind:'leadership-factor',key:government+'|'+choice})+
-          '</div>').join('')+'</details>').join(''):'')+
-    '<h4>Scelte native</h4><p class="st-hint">Modifica titolo e descrizione di ogni scelta. Gli ID stabili e gli effetti meccanici non vengono rinominati. I parametri del governo sono nei controlli qui sopra.</p>'+
-    (e.choices||[]).map((choice,i)=>'<div class="st-subcard"><h4>'+esc((i+1)+' · '+(choice.id||'Scelta'))+'</h4>'+
-      field('Testo della scelta',choice.label,{kind:'native-choice',key:'label',i})+
-      field('Descrizione della scelta',choice.description,{kind:'native-choice',key:'description',i,multiline:true})+'</div>').join('')+
-    (e.variants?.length?'<h4>Varianti native</h4>'+e.variants.map((variant,i)=>'<div class="st-subcard"><h4>Variante '+esc(i+1)+'</h4>'+
-      Object.entries(variant).filter(([key,value])=>['title','text','label','description'].includes(key)&&typeof value==='string').map(([key,value])=>field(key,value,{kind:'native-variant',key,i,multiline:key==='text'||key==='description'})).join('')+'</div>').join(''):'')+
-    (fields?'<h4>Altri parametri collegati ai motori</h4>'+fields:'')+
-    '<details><summary>Attivazione e risoluzione (motore, sola lettura)</summary><pre>'+
-    esc(JSON.stringify({activation:e.activation,resolution:e.resolution},null,2))+'</pre></details>');
- }
+ if(e.mode==='native-presentation')return nativeEditorSections(e);
  if(state.section==='identity')return identity(e);
  if(state.section==='activation')return activation(e);
  if(state.section==='targets')return targets(e);
  if(state.section==='choices')return choices(e);
  if(state.section==='links')return links(e);
  return test(e);
+}
+function nativeEditorSections(e){
+ const continuation=e.id==='prima-voce'?'criteri-guide':e.id==='criteri-guide'?'prima-voce':null;
+ const bridge=continuation?'<div class="st-subcard"><h4>Catena istituzionale</h4><p>La Prima Voce fonda il governo; Il riconoscimento delle guide ne definisce i criteri. Entrambi usano SocialEngine.</p>'+button(e.id==='prima-voce'?'Apri Il riconoscimento delle guide':'Apri La Prima Voce','select',continuation)+'</div>':'';
+ if(state.section==='identity')return panel('Identità e storia · '+e.id,'Campi narrativi editabili; ID e motore originale invariati.',
+  field('Titolo mostrato nel Gioco',e.title,{kind:'native',key:'title'})+
+  field('Testo narrativo',e.text,{kind:'native',key:'text',multiline:true,long:true})+
+  '<p class="st-hint">ID stabile: '+esc(e.id)+' · Motore: '+esc(e.activation?.engine||e.runtime)+'</p>');
+ if(state.section==='activation')return panel('Attivazione nativa · '+e.id,'Il motore originale resta proprietario dell’attivazione.',
+  (['memoria-scorte','prima-voce','oltre-visibile','primo-patto','primo-boccone','uno-molti','confini','via-forza','peso-riforma','predatore-campo','predatore-caccia','predatore-raccolta'].includes(e.id)?field('Prima alba consentita (1–3600)',e.nativeStartDay??(e.id==='prima-voce'?12:1),{kind:'native-start',key:'nativeStartDay'}):'')+
+  (e.kind==='expedition'?field('Ritardo aggiuntivo (0–5 giorni)',e.expeditionExtraDelay??0,{kind:'expedition-delay',key:'expeditionExtraDelay'}):'')+
+  (e.id==='criteri-guide'?'<p>Attivazione: dopo La Prima Voce, quando un governo esiste e il criterio non è ancora stato scelto. Questa condizione è applicata da SocialEngine.tick(), non da un secondo esecutore.</p>':'')+
+  bridge+'<details><summary>Contratto originale (sola lettura)</summary><pre>'+esc(JSON.stringify(e.activation,null,2))+'</pre></details>');
+ if(state.section==='targets')return panel('Destinatari · '+e.id,'Destinatari effettivi del motore originale.',
+  '<p>La decisione riguarda la comunità. Il governo fondato viene conservato in S.social.institution e i criteri vengono applicati alla stessa istituzione. Non è possibile assegnare destinatari arbitrari tramite questo contratto.</p>'+bridge);
+ if(state.section==='choices'){
+  const narrative=(e.choices||[]).map((choice,i)=>'<div class="st-subcard"><h4>Scelta '+esc(i+1)+' · '+esc(choice.id)+'</h4>'+
+    field('Testo del pulsante',choice.label,{kind:'native-choice',key:'label',i})+
+    field('Descrizione',choice.description,{kind:'native-choice',key:'description',i,multiline:true})+'</div>').join('');
+  const institution=e.id==='prima-voce'?'<h4>Fondazione dei governi · punteggio iniziale</h4>'+
+    ['chief','council','assembly','guides'].map((id,i)=>field(['Capo tribù','Consiglio','Assemblea','Guide temporanee'][i],e.foundation?.authorityPoints?.[id]??[-3,1,2,3][i],{kind:'institution-authority',key:id})).join(''):'';
+  const leadership=e.id==='criteri-guide'?'<h4>Criteri di leadership</h4><p class="st-hint">Ogni modifica è salvata nel contratto foundation.criteria letto da SocialEngine.</p>'+
+    Object.entries(LEADERSHIP_DEFAULTS_STUDIO).map(([government,options])=>'<details class="st-subcard"><summary>'+esc(({chief:'Capo tribù',council:'Consiglio',assembly:'Assemblea',guides:'Guide temporanee'})[government])+'</summary>'+
+      Object.entries(options).map(([choice,def])=>'<div class="st-subcard"><h4>'+esc(choice)+'</h4>'+
+        LEADERSHIP_AXES_STUDIO.map(axis=>field('Variazione '+axis,(data().events.find(x=>x.id==='prima-voce')?.foundation?.criteria?.[government]?.[choice]?.deltas??def.deltas)[axis]??0,{kind:'leadership-axis',key:government+'|'+choice+'|'+axis})).join('')+
+        field('Moltiplicatore apprendimento',data().events.find(x=>x.id==='prima-voce')?.foundation?.criteria?.[government]?.[choice]?.learningFactor??def.learningFactor,{kind:'leadership-factor',key:government+'|'+choice})+'</div>').join('')+'</details>').join(''):'';
+  const excluded=['id','mode','kind','runtime','title','text','choices','variants','activation','resolution','foundation','nativeStartDay','expeditionExtraDelay'];
+  const remaining=Object.keys(e).filter(key=>!excluded.includes(key)).map(key=>'<div class="st-subcard"><h4>'+esc(key)+'</h4><textarea class="st-input" rows="5" data-kind="native-json" data-key="'+esc(key)+'">'+esc(JSON.stringify(e[key],null,2))+'</textarea></div>').join('');
+  return panel('Scelte ed effetti · '+e.id,'Testi e conseguenze compatibili con il risolutore originale. Gli ID delle scelte restano stabili.',
+    institution+leadership+narrative+(remaining?'<h4>Parametri nativi avanzati</h4>'+remaining:'')+bridge+
+    '<p class="st-hint">Aggiunta/rimozione di scelte e operazioni arbitrarie non sono ancora supportate dai risolutori nativi: non vengono presentati pulsanti fittizi.</p>');
+ }
+ if(state.section==='links')return panel('Collegamenti · '+e.id,'Legami applicati dal motore, senza duplicare gli eventi.',
+  bridge+'<p>Le decisioni native possono essere utilizzate come prerequisito per eventi programmabili quando sono registrate nel ledger. Il collegamento entrante alla scheda nativa continua a dipendere dal motore originale.</p>');
+ return panel('Verifica · '+e.id,'Verifica della configurazione, distinta dalla prova di esecuzione nel Gioco.',
+  button('Verifica validità del catalogo','validate')+bridge+
+  '<details><summary>Contratto di attivazione e risoluzione</summary><pre>'+esc(JSON.stringify({activation:e.activation,resolution:e.resolution},null,2))+'</pre></details>'+
+  '<p class="st-hint">La verifica sintattica non certifica tutte le possibili interazioni di gioco. Per la catena istituzionale usare i test end-to-end SocialEngine.</p>');
 }
 function identity(e){
  return panel('Identità dell’evento','Titolo e storia sono dati editoriali, non codice eseguibile.',
