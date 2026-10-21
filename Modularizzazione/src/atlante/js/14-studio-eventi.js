@@ -43,8 +43,8 @@ const clone=x=>JSON.parse(JSON.stringify(x));
 const names={eq:'Uguale a',ne:'Diverso da',gt:'Maggiore di',gte:'Almeno',lt:'Minore di',lte:'Al massimo',contains:'Contiene',not_contains:'Non contiene'};
 const regions=[['main','Campo principale'],...Array.from({length:10},(_,i)=>['r'+(i+1),'Regione '+(i+1)])];
 const sections=[['identity','Identità e storia'],['activation','Attivazione'],['targets','Destinatari'],['choices','Scelte ed effetti'],['links','Collegamenti'],['test','Verifica']];
-const views=[['edit','✎','Editor'],['map','◇','Mappa'],['archive','▤','Archivio'],['registry','⚙','Registro']];
-const state={view:'edit',section:'identity',selected:null,search:'',filter:'registry',group:'',registryTab:'parameters',registrySearch:'',diagnostic:null,mapSource:'',mapTarget:'',mapChoice:'*',message:'La nuova interfaccia usa il validatore reale del catalogo.',error:false};
+const views=[['edit','✎','Editor'],['map','◇','Mappa'],['archive','▤','Archivio'],['timeline','◷','Cronologia'],['registry','⚙','Registro']];
+const state={view:'edit',section:'identity',selected:null,search:'',archiveSearch:'',filter:'registry',group:'',registryTab:'parameters',registrySearch:'',diagnostic:null,mapSource:'',mapTarget:'',mapChoice:'*',message:'La nuova interfaccia usa il validatore reale del catalogo.',error:false};
 const registry=AtlasUniversalRegistry?.data;
 const specs=UnifiedConditionBridge511?.specs||{};
 const ops=registry?.operations||[];
@@ -104,11 +104,11 @@ function library(d){
  return filtered.map(e=>'<button type="button" class="st-event '+(state.selected===e.id?'active':'')+'" data-act="select" data-info="'+esc(e.id)+'"><strong><span class="st-dot '+(e.mode==='native-presentation'?'native':'')+'"></span>'+esc(e.title)+'</strong><small>'+esc(prettyMode(e))+' · '+esc(e.id)+'</small></button>').join('')||'<p class="st-empty">Nessun evento corrisponde ai filtri.</p>';
 }
 function main(e,d){
- const title=state.view==='edit'?(e?.title||'Seleziona un evento'):state.view==='map'?'Mappa delle cause':state.view==='archive'?'Archivio storico':'Registro delle capacità';
- const intro=state.view==='edit'?'Una storia personalizzabile, collegata ai parametri effettivi del Gioco.':state.view==='map'?'I collegamenti di attivazione già eseguibili restano distinti dalle schede documentali.':state.view==='archive'?'Una memoria del progetto, non un elenco di eventi automaticamente giocabili.':'125 parametri e 22 operazioni realmente dichiarate dal motore.';
+ const title=state.view==='edit'?(e?.title||'Seleziona un evento'):state.view==='map'?'Mappa delle cause':state.view==='archive'?'Archivio storico':state.view==='timeline'?'Cronologia degli eventi':'Registro delle capacità';
+ const intro=state.view==='edit'?'Una storia personalizzabile, collegata ai parametri effettivi del Gioco.':state.view==='map'?'I collegamenti di attivazione già eseguibili restano distinti dalle schede documentali.':state.view==='archive'?'Una memoria del progetto, non un elenco di eventi automaticamente giocabili.':state.view==='timeline'?'Sequenza editoriale ordinata per prima alba possibile, con eventi nativi e programmabili distinti.':'125 parametri e 22 operazioni realmente dichiarate dal motore.';
  return '<div class="st-worktop"><span class="st-kicker">'+esc(state.view==='edit'?'Laboratorio narrativo · '+(e?.id||'nessun evento'):'Atlante universale')+'</span><h1>'+esc(title)+'</h1><p>'+esc(intro)+'</p>'+
  (state.view==='edit'&&e?'<div class="st-row"><span class="st-badge">'+esc(prettyMode(e))+'</span>'+ (e.mode==='registry'?button('Duplica','duplicate')+button('Elimina','delete','','st-btn-danger'):'<span class="st-muted">Effetti nativi protetti</span>')+'</div><nav class="st-progress" aria-label="Sezioni evento">'+sections.map(([id,label])=>'<button type="button" class="'+(state.section===id?'on':'')+'" data-act="section" data-info="'+id+'">'+esc(label)+'</button>').join('')+'</nav>':'')+'</div>'+
- '<div class="st-content">'+(state.view==='edit'?editor(e):state.view==='map'?map(d):state.view==='archive'?archive(d):registryView())+'</div>';
+ '<div class="st-content">'+(state.view==='edit'?editor(e):state.view==='map'?map(d):state.view==='archive'?archive(d):state.view==='timeline'?timeline(d):registryView())+'</div>';
 }
 function editor(e){
  if(!e)return panel('Nessun evento','Premi Nuovo evento per iniziare','');
@@ -253,11 +253,30 @@ function test(e){
   '<p class="st-hint">Nel Gioco apri «Eventi laboratorio», scegli «Esporta diagnosi reale per Atlante», poi importa qui il JSON ottenuto. Rigenera il rapporto dopo ogni modifica alla partita o al catalogo.</p>'+
   (details||'<div class="st-block">Nessuna diagnosi caricata. Il test dello stato corrente non è disponibile finché il Gioco non produce il rapporto.</div>'));
 }
+function nativeRecords(d){
+ const historical=JSON.parse(by('atlasData').textContent).events||[];
+ const known=new Set(historical.map(e=>e.id));
+ return [...d.events.filter(e=>e.mode==='native-presentation').map(e=>({...e,documented:known.has(e.id)})),
+ ...historical.filter(e=>!d.events.some(x=>x.id===e.id)).map(e=>({...e,mode:'historical-only'}))];
+}
 function archive(d){
- const all=JSON.parse(by('atlasData').textContent).events||[];
- const originals=new Set(d.events.filter(x=>x.mode==='native-presentation').map(x=>x.id));
- return panel('43 schede storiche e contratti nativi','Le schede originali non vengono trasformate in eventi programmabili senza autorizzazione.',
- '<table class="st-table"><thead><tr><th>Evento</th><th>Categoria storica</th><th>Stato</th></tr></thead><tbody>'+all.map(x=>'<tr><td>'+esc(x.title)+'</td><td>'+esc(x.category||'storico')+'</td><td>'+(originals.has(x.id)?'Nativo collegato':'Solo documentazione')+'</td></tr>').join('')+'</tbody></table>');
+ const records=nativeRecords(d),q=state.archiveSearch.toLocaleLowerCase('it').trim();
+ const filtered=records.filter(e=>!q||(e.title+' '+e.id+' '+(e.runtime||'')).toLocaleLowerCase('it').includes(q));
+ return panel('Archivio dei contratti nativi e delle schede storiche','Tutti i contratti nativi del catalogo sono mostrati, anche quelli non presenti fra le schede documentali. Nessuno è duplicato nell’editor programmabile.',
+ '<label for="stArchiveSearch">Cerca per nome, ID o contratto</label><input class="st-search" id="stArchiveSearch" type="search" value="'+esc(state.archiveSearch)+'" placeholder="Es. memoria-scorte">'+
+ '<p class="st-hint">'+filtered.length+' risultati · '+d.events.filter(e=>e.mode==='native-presentation').length+' contratti nativi · '+records.filter(e=>e.mode==='historical-only').length+' schede solo documentali</p>'+
+ '<table class="st-table"><thead><tr><th>Evento</th><th>Contratto</th><th>Stato</th></tr></thead><tbody>'+
+ filtered.map(e=>'<tr><td>'+esc(e.title||e.id)+'<p class="st-hint">'+esc(e.id)+'</p></td><td>'+esc(e.runtime||e.kind||'—')+'</td><td>'+(e.mode==='native-presentation'?'Nativo collegato':'Solo documentazione')+'</td></tr>').join('')+'</tbody></table>');
+}
+function timeline(d){
+ const entries=[...d.events.filter(e=>e.mode==='registry'||e.mode==='native-presentation')].map(e=>{
+  const temporal=e.mode==='native-presentation'?e.nativeStartDay:(e.conditions||[]).filter(c=>c.op==='state.check'&&c.param==='tempo.alba'&&['gte','eq'].includes(c.compare)).map(c=>Number(c.value)).filter(Number.isFinite).sort((a,b)=>a-b)[0];
+  return {...e,firstDay:Number.isInteger(temporal)&&temporal>=1?temporal:null};
+ }).sort((a,b)=>(a.firstDay??Infinity)-(b.firstDay??Infinity)||a.title.localeCompare(b.title,'it'));
+ return panel('Cronologia editoriale','Ordina le prime albe configurate. Le condizioni, i precedenti e la probabilità possono posticipare o impedire gli eventi: non è una cronaca di una partita già giocata.',
+ '<div class="st-block"><b>'+entries.length+' eventi collegati al catalogo</b> · '+entries.filter(e=>e.mode==='native-presentation').length+' nativi · '+entries.filter(e=>e.mode==='registry').length+' programmabili</div>'+
+ entries.map(e=>'<div class="st-subcard"><div class="st-row"><b>'+(e.firstDay!=null?'Alba ≥ '+e.firstDay:'Alba non determinata')+'</b> · '+esc(e.mode==='registry'?'Programmabile':'Nativo')+'</div><h4>'+esc(e.title)+'</h4><p class="st-hint">'+esc(e.id)+'</p>'+
+ (e.mode==='registry'?button('Apri editor','select',e.id):'<p class="st-hint">Contratto nativo protetto</p>')+'</div>').join(''));
 }
 function registryView(){
  const catalogParams=registry?.parameters||[];
@@ -305,6 +324,7 @@ function map(d){
 }
 function onInput(ev){
  if(ev.target.id==='stSearch')return;
+ if(ev.target.id==='stArchiveSearch'){const x=ev.target;state.archiveSearch=x.value;const at=x.selectionStart;render();const y=by('stArchiveSearch');y?.focus();try{y?.setSelectionRange(at,at);}catch(_){}return;}
  if(ev.target.id==='stRegistrySearch'){
   state.registrySearch=ev.target.value;
   const previous=document.activeElement;
