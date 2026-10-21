@@ -35,8 +35,14 @@ function browserProbe(){
    e.value=String(val);e.dispatchEvent(new Event('change',{bubbles:true}));
    if(root.querySelector('#stMessage')?.textContent.includes('non salvata'))throw Error(root.querySelector('#stMessage').textContent);
   };
+  click('select','prima-voce');
+  for(const tab of ['identity','activation','targets','choices','links','test']){
+    click('section',tab);
+    if(!root.querySelector('.st-panel'))throw Error('Scheda nativa '+tab+' priva di contenuto');
+  }
   // Nativi ammessi: accesso, modifica reale delle scelte e validazione del contratto.
   click('select','prima-voce');
+  click('section','choices');
   const nativeEditor=root.querySelector('[data-kind="native-choice"][data-key="label"][data-i="0"]');
   if(!nativeEditor||root.querySelector('[data-kind="native-json"][data-key="choices"]'))
     throw Error('La scheda nativa mostra ancora JSON grezzo invece delle scelte editabili');
@@ -49,10 +55,12 @@ function browserProbe(){
   if(updatedNative.choices[0].id!==firstNative.choices[0].id)throw Error('ID tecnico scelta nativa alterato');
   window.AtlasCatalogAPI.apply(originalNative);
   click('select','prima-voce');
+  click('section','choices');
   if(root.querySelector('[data-kind="native-choice"][data-key="label"][data-i="0"]')?.value==='Scelta nativa collaudata')
     throw Error('Ripristino prova native fallito');
   // Contratti sociali: campo temporale realmente interpretato da SocialEngine.tick.
   click('select','prima-voce');
+  click('section','activation');
   const socialDay=root.querySelector('[data-kind="native-start"][data-key="nativeStartDay"]');
   if(!socialDay)throw Error('Editor prima alba evento sociale assente');
   socialDay.value='33';
@@ -61,6 +69,7 @@ function browserProbe(){
     throw Error('Prima alba sociale non persistita nel catalogo');
   // La Prima Voce deve configurare un punteggio realmente usato da adoptInstitution.
   click('select','prima-voce');
+  click('section','choices');
   const governance=root.querySelector('[data-kind="institution-authority"][data-key="council"]');
   if(!governance)throw Error('Editor governi di Prima Voce assente');
   governance.value='4';
@@ -73,6 +82,7 @@ function browserProbe(){
   // Due schede, una catena: i criteri si modificano dal secondo evento,
   // il motore storico usa il contratto del primo senza doppia esecuzione.
   click('select','criteri-guide');
+  click('section','choices');
   const councilCriterion=root.querySelector('[data-kind="leadership-axis"][data-key="council|memoria|tradition"]');
   if(!councilCriterion)throw Error('Editor dei criteri delle guide assente');
   councilCriterion.value='-2';
@@ -82,6 +92,7 @@ function browserProbe(){
   if(!root.querySelector('[data-act="select"][data-info="prima-voce"]'))throw Error('Collegamento esplicito tra schede mancante');
   // Spedizioni: la scelta dell'editor aggiorna il parametro letto dal flusso originale.
   click('select','sped-isolamento');
+  click('section','activation');
   const expeditionDelay=root.querySelector('[data-kind="expedition-delay"][data-key="expeditionExtraDelay"]');
   if(!expeditionDelay)throw Error('Editor ritardo spedizione assente');
   expeditionDelay.value='2';
