@@ -19,6 +19,35 @@ const probe=String.raw`
   const region=S.regions[id];if(!region)throw Error('Regione assente');
   region.pop=Math.max(1,Number(region.pop)||0);
   S.day=Math.max(3,S.day);S.pending=null;
+  // La Prima Voce: risoluzione reale tramite dispatcher e SocialEngine; nessun motore duplicato.
+  const previousSocial=JSON.parse(JSON.stringify(S.social));
+  const originalFirstVoice=S.unifiedCatalog.events.find(e=>e.id==='prima-voce');
+  if(!originalFirstVoice)throw Error('Contratto istituzioni mancante');
+  const previousFoundation=originalFirstVoice.foundation;
+  originalFirstVoice.foundation={authorityPoints:{chief:-3,council:4,assembly:2,guides:3}};
+  S.social=SocialEngine.initial();
+  const firstVoicePending={kind:'social',eventId:'first-voice'};
+  const firstVoiceEvent=SocialEngine.firstVoiceEvent();
+  const council=firstVoiceEvent.choices.findIndex(x=>x[2]==='council');
+  if(council<0)throw Error('Consiglio non previsto dalle scelte originarie');
+  const founded=UnifiedEventDispatcher.resolve(firstVoicePending,firstVoiceEvent,council,firstVoiceEvent.choices[council]);
+  if(!founded.ok||S.social.institution?.id!=='council'||S.social.philosophyScores.authority!==4||!S.social.formative.institution)
+    throw Error('Fondazione del consiglio non usa il contratto Atlante');
+  if(!S.social.institution?.chosenDay||S.social.institution.status!=='attiva')
+    throw Error('Stato istituzione non inizializzato');
+  const repeated=UnifiedEventDispatcher.resolve(firstVoicePending,firstVoiceEvent,council,firstVoiceEvent.choices[council]);
+  if(repeated.ok||!repeated.duplicate)throw Error('Prima Voce eseguita due volte');
+  const next={kind:'social',eventId:'institution-selection',institutionId:'council'};
+  const nextEvent=SocialEngine.institutionSelectionEvent(next);
+  if(!nextEvent?.choices?.length)throw Error('Scelta dei criteri del consiglio non disponibile');
+  const chosen=UnifiedEventDispatcher.resolve(next,nextEvent,0,nextEvent.choices[0]);
+  if(!chosen.ok||!S.social.formative.institutionSelection||!S.social.institution.selection)
+    throw Error('Criteri di leadership non inizializzati');
+  const roundTrip=normalizeSave(JSON.parse(JSON.stringify(S)));
+  if(roundTrip.social?.institution?.id!=='council'||roundTrip.social.institution.selection?.id!==S.social.institution.selection.id||roundTrip.social.philosophyScores.authority!==S.social.philosophyScores.authority)
+    throw Error('Fondazione istituzionale non conservata da normalizeSave');
+  S.social=previousSocial;
+  if(previousFoundation===undefined)delete originalFirstVoice.foundation;else originalFirstVoice.foundation=previousFoundation;
   const predatorName=Object.keys(EXCEL_FAUNA_MODEL.species).find(n=>FaunaEngine.isPredator(n));
   if(!predatorName)throw Error('Nessun predatore del modello');
   const inc=ExperienceEngine.ensure().predatorIncidents;
