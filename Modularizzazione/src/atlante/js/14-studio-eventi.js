@@ -135,7 +135,7 @@ function editor(e){
     (e.id==='criteri-guide'?'<h4>Il riconoscimento delle guide — criteri istituzionali</h4><p class="st-hint">Questo evento si attiva dopo la fondazione in '+button('La Prima Voce','select','prima-voce')+'. I valori sono applicati dal SocialEngine dopo la scelta del criterio e restano collegati al contratto storico foundation.criteria.</p>'+
       Object.entries(LEADERSHIP_DEFAULTS_STUDIO).map(([government,options])=>'<details class="st-subcard"><summary>'+esc(({chief:'Capo tribù',council:'Consiglio',assembly:'Assemblea',guides:'Guide temporanee'})[government])+'</summary>'+
         Object.entries(options).map(([choice,def])=>'<div class="st-subcard"><h4>'+esc(choice)+'</h4>'+
-          LEADERSHIP_AXES_STUDIO.map(axis=>field('Variazione '+axis,e._unused??(data().events.find(x=>x.id==='prima-voce')?.foundation?.criteria?.[government]?.[choice]?.deltas??def.deltas)[axis]??0,{kind:'leadership-axis',key:government+'|'+choice+'|'+axis})).join('')+
+          LEADERSHIP_AXES_STUDIO.map(axis=>field('Variazione '+axis,(data().events.find(x=>x.id==='prima-voce')?.foundation?.criteria?.[government]?.[choice]?.deltas??def.deltas)[axis]??0,{kind:'leadership-axis',key:government+'|'+choice+'|'+axis})).join('')+
           field('Moltiplicatore apprendimento',data().events.find(x=>x.id==='prima-voce')?.foundation?.criteria?.[government]?.[choice]?.learningFactor??def.learningFactor,{kind:'leadership-factor',key:government+'|'+choice})+
           '</div>').join('')+'</details>').join(''):'')+
     '<h4>Scelte, varianti e parametri nativi</h4>'+fields+
