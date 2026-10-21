@@ -1,7 +1,7 @@
 name: Mio Civ - Catalogo Istituzioni
 on:
   push:
-    branches: [feat/catalogo-istituzioni-configurabili-20261021]
+    branches: [feat/catalogo-istituzioni-configurabili-20261021, feat/eventi-prima-voce-guide-20261021]
   pull_request:
     paths: ['Modularizzazione/**']
 permissions:
@@ -29,7 +29,7 @@ jobs:
       - name: Quinta istituzione Atlante-Gioco, criterio e salvataggio
         run: node Modularizzazione/tools/test_institution_runtime.mjs
       - name: Pubblica build modulari verificate nella branch
-        if: success() && github.event_name == 'push' && github.actor != 'github-actions[bot]'
+        if: success() && github.event_name == 'push' && github.actor != 'github-actions[bot]' && github.ref_name == 'feat/catalogo-istituzioni-configurabili-20261021'
         run: |
           python3 - <<'PY'
           import json
