@@ -47,7 +47,7 @@ function field(label,val,attr={},options=null){
  return '<label class="st-field"><span>'+esc(label)+'</span>'+text+'</label>';
 }
 function panel(title,sub,body){return '<section class="st-panel"><h3>'+esc(title)+'</h3><p>'+esc(sub)+'</p>'+body+'</section>';}
-function button(name,action,info='',style=''){return '<button type="button" class="st-btn '+esc(style)+'" data-act="'+esc(action)+'"'+(info?' data-info="'+esc(info)+'"':'')+'>'+esc(name)+'</button>';}
+function button(name,action,info='',style=''){return '<button type="button" class="st-btn '+esc(style)+'" data-act="'+esc(action)+'"'+(info!==''&&info!==null&&info!==undefined?' data-info="'+esc(info)+'"':'')+'>'+esc(name)+'</button>';}
 function prettyMode(e){return e.mode==='native-presentation'?'Nativo collegato':e.delivery==='chronicle'?'Cronaca automatica':'Decisione';}
 function setup(){
  if(!api||!registry||!UnifiedConditionBridge511){document.body.insertAdjacentHTML('beforeend','<div style="padding:28px;background:#422;color:#fff"><h1>Atlante Studio non disponibile</h1><p>Manca il ponte validato al catalogo universale. L’editor precedente non è stato disattivato.</p></div>');return;}
