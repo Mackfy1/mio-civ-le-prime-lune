@@ -129,14 +129,25 @@ function identity(e){
  panel('Anteprima narrativa','Questa è una resa editoriale, non una simulazione della partita.','<article class="st-preview"><div class="st-kicker">Una storia nelle Prime Lune</div><h3>'+esc(e.title)+'</h3><p>'+esc(e.text)+'</p>'+(e.choices||[]).map(ch=>'<div class="st-preview-choice"><strong>'+esc(ch.label)+'</strong><p>'+esc(ch.description)+'</p></div>').join('')+'</article>');
 }
 function activation(e){
- let body='<div class="st-grid3">'+field('Probabilità (%)',e.activation.chance,{kind:'activation',key:'chance'})+
+ const signal=e.triggerSource||'periodic';
+ const origin='<div class="st-subcard"><h4>1 · Origine dell’attivazione</h4>'+
+ field('Quando il Gioco valuta questo evento?',signal,{kind:'trigger',key:'triggerSource'},
+ [['periodic','Controllo periodico del Gioco'],['predator.sighting.safe','Avvistamento pacifico di un predatore']])+
+ '<p class="st-hint">'+(signal==='predator.sighting.safe'?'Il PredatorIncidentEngine segnala un avvistamento senza aggressione. L’Atlante può filtrare la cronaca, ma non modifica incontri, esperienza o conoscenza della fauna.':'Il Gioco verifica periodicamente le condizioni e decide se attivare l’evento.')+'</p>'+
+ '<p class="st-hint">Sono selezionabili soltanto sorgenti realmente collegate e certificate. Spedizioni, stagioni e altri segnali saranno aggiunti quando i rispettivi contratti saranno implementati.</p></div>';
+ let conditions='<div class="st-subcard"><h4>2 · Condizioni aggiuntive</h4>'+
+ field('Logica delle condizioni',e.conditionMode||'and',{kind:'event',key:'conditionMode'},[['and','Tutte (AND)'],['or','Almeno una (OR)']])+
+ '<p class="st-hint">Questi controlli filtrano l’evento dopo la sua origine; non producono nuovi avvistamenti. Un dato assente non vale come vero.</p>'+
+ e.conditions.map((c,i)=>conditionRow(c,i,'condition')).join('')+
+ '<div class="st-row">'+button('＋ Aggiungi condizione','add-condition')+'</div></div>';
+ let frequency='<div class="st-subcard"><h4>3 · Frequenza e probabilità</h4>'+
+ '<div class="st-grid3">'+field('Probabilità di attivazione (%)',e.activation.chance,{kind:'activation',key:'chance'})+
  field('Frequenza',e.activation.mode,{kind:'activation',key:'mode'},[['once','Una volta'],['repeat','Ripetibile']])+
- field('Intervallo minimo (albe)',e.activation.cooldownDays,{kind:'activation',key:'cooldownDays'})+'</div>';
- body+='<div class="st-grid2">'+field('Numero massimo (vuoto = illimitato)',e.activation.maxOccurrences==null?'':e.activation.maxOccurrences,{kind:'activation',key:'maxOccurrences'})+field('Calcola intervallo da',e.activation.cooldownFrom,{kind:'activation',key:'cooldownFrom'},[['triggered','Attivazione'],['resolved','Risoluzione']])+'</div>';
- body+='<div class="st-grid2">'+field('Logica delle condizioni',e.conditionMode||'and',{kind:'event',key:'conditionMode'},[['and','Tutte (AND)'],['or','Almeno una (OR)']])+'<div class="st-block">AND è il comportamento predefinito per i cataloghi precedenti. OR richiede almeno una condizione vera; un dato non disponibile non vale come vero.</div></div><p class="st-hint">La probabilità è gestita dal sorteggio deterministico del Gioco. Fino a cinque condizioni verificabili.</p>';
- body+=e.conditions.map((c,i)=>conditionRow(c,i,'condition')).join('');
- body+='<div class="st-row">'+button('＋ Aggiungi condizione','add-condition')+'</div><div class="st-block">Le condizioni della famiglia «Parametro reale» usano gli stessi 125 lettori disponibili nel Gioco. Le altre famiglie specialistiche richiedono i rispettivi contratti e non vengono trasformate silenziosamente in condizioni generiche.</div>';
- return panel('Quando succede?','Scegli cosa deve essere vero, senza imparare nomi di variabili.',body);
+ field('Intervallo minimo (albe)',e.activation.cooldownDays,{kind:'activation',key:'cooldownDays'})+'</div>'+
+ '<div class="st-grid2">'+field('Numero massimo (vuoto = illimitato)',e.activation.maxOccurrences==null?'':e.activation.maxOccurrences,{kind:'activation',key:'maxOccurrences'})+
+ field('Calcola intervallo da',e.activation.cooldownFrom,{kind:'activation',key:'cooldownFrom'},[['triggered','Attivazione'],['resolved','Risoluzione']])+'</div>'+
+ '<p class="st-hint">La probabilità è valutata dal sorteggio deterministico del Gioco. Per le cronache contestuali si applica dopo il segnale del motore.</p></div>';
+ return panel('Quando succede?','Sorgente, condizioni e frequenza sono tre aspetti distinti dell’attivazione.',origin+conditions+frequency);
 }
 function paramChoices(){return Object.entries(specs).filter(([key,s])=>!state.group||groupName(s.group)===state.group).map(([key,s])=>[key,s.label+' · '+(s.scope==='regional'?'insediamento':'civiltà')]);}
 function conditionRow(c,i,kind,j){
@@ -385,13 +396,14 @@ function onChange(ev){
   else if(kind==='condition')obj=e.conditions[i];
   else if(kind==='requirement')obj=e.choices[i].when[j];
   else if(kind==='action')obj=e.choices[i].actions[j];
+  if(kind==='trigger'){if(val==='periodic')delete e.triggerSource;else {if(e.delivery!=='chronicle')throw Error('Le sorgenti contestuali sono supportate solo per cronache.');e.triggerSource=val;}return;}
   if(kind==='native'&&!['title','text'].includes(key))throw Error('Non è un campo nativo consentito');
   if(kind==='action'&&key==='delayDays'){obj.delayDays=Number(val);return;}
   if(kind==='action'&&key==='op'){Object.assign(obj,actionDefault(val));for(const old of Object.keys(obj))if(!Object.hasOwn(actionDefault(val),old))delete obj[old];return;}
   if((kind==='condition'||kind==='requirement')&&key==='op'){Object.assign(obj,defaultSpecial(val));for(const old of Object.keys(obj))if(!Object.hasOwn(defaultSpecial(val),old))delete obj[old];return;}
   if((kind==='condition'||kind==='requirement')&&key==='param'){Object.assign(obj,UnifiedConditionBridge511.default(val));return;}
   if((kind==='condition'||kind==='requirement')&&key==='compare'){obj.compare=val;return;}
-  if(kind==='event'&&key==='delivery'){e.delivery=val;if(val==='chronicle')e.choices=[];else if(!e.choices.length)e.choices=[{id:'prima-scelta',label:'Prima scelta',description:'Una decisione da prendere.',actions:[]}];return;}
+  if(kind==='event'&&key==='delivery'){if(e.triggerSource&&val!=='chronicle')throw Error('Rimuovi prima la sorgente contestuale.');e.delivery=val;if(val==='chronicle')e.choices=[];else if(!e.choices.length)e.choices=[{id:'prima-scelta',label:'Prima scelta',description:'Una decisione da prendere.',actions:[]}];return;}
   if(kind==='activation'&&key==='maxOccurrences'){obj[key]=val.trim()===''?null:Number(val);return;}
   if((kind==='condition'||kind==='requirement')&&obj.op!=='state.check'&&key!=='op'){
     if(!Object.hasOwn(obj,key))throw Error('Campo specialistico non previsto dal contratto');
