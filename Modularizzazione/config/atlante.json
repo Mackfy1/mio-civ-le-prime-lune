@@ -111,7 +111,8 @@
         "src/condivisi/catalogo-istituzioni.js",
         "src/atlante/js/14-studio-eventi.js",
         "src/atlante/js/15-catalogo-istituzioni.js",
-        "src/condivisi/pacchetto-atlante.js"
+        "src/condivisi/pacchetto-atlante.js",
+        "src/atlante/js/16-sezione-istituzioni.js"
       ]
     }
   ],
