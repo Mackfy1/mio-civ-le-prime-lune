@@ -7548,6 +7548,27 @@ const EventLab={
  },
  sandboxChoice(e,ch,speciesName){
   // Copia in memoria: il motore reale non esegue commit e nessun salvataggio viene scritto.
+  // Anteprima isolata delle stesse operazioni su scorte e morale usate dal commit.
+  // Nessun salvataggio e nessuna variazione della partita originale.
+  if(ch.actions.length>0&&ch.actions.every(a=>!Object.hasOwn(a,'delayDays')&&
+      (a.op==='morale.delta'||/^stock\\.(food|wood|material|medicinal|forage)\\.delta$/.test(a.op)))){
+   const next=JSON.parse(JSON.stringify(S));
+   const before={morale:next.morale,stocks:UnifiedCatalogFacts55.stocks()},changes=[];
+   for(const action of ch.actions){
+    if(action.op==='morale.delta')next.morale=clamp(next.morale+action.value,0,100);
+    else{
+     const result=ResourceEventDelta57.apply(next,action);
+     if(!result.ok)return {supported:true,ok:false,reason:result.message,isolated:true};
+     changes.push(...result.changes);
+    }
+   }
+   const live=S;
+   let afterStocks;
+   try{S=next;afterStocks=UnifiedCatalogFacts55.stocks();}
+   finally{S=live;}
+   return {supported:true,ok:true,operation:'resource-morale',before,after:{morale:next.morale,stocks:afterStocks},
+    changes,isolated:true};
+  }
   if(ch.actions.length!==1||ch.actions[0].op!=='breeding.unlock')
    return {supported:false,reason:'Questa combinazione di effetti richiede ancora un adattatore sandbox certificato.'};
   const next=JSON.parse(JSON.stringify(S));
