@@ -32,6 +32,26 @@ const EventLab={
    regionId:String(ctx?.regionId||''),species:String(ctx?.species||'').slice(0,80)});
   if(lab.signalHistory.length>60)lab.signalHistory.splice(0,lab.signalHistory.length-60);
  },
+ communityGate(event,regionId){
+  // Un solo proprietario dell'avviso: CommunitySignals. L'Atlante filtra
+  // condizioni e programmazione, senza generare una seconda notifica.
+  const lab=S.eventLab||(S.eventLab={enabled:false,ledger:{}});
+  if(!lab.communityGates||typeof lab.communityGates!=='object')lab.communityGates={};
+  if(!lab.ledger||typeof lab.ledger!=='object')lab.ledger={};
+  const key=event.id+'@'+String(regionId||'global'),cache=lab.communityGates[key];
+  // Rendering ripetuti nella stessa alba non consumano nuove occorrenze.
+  if(cache?.day===S.day)return cache.visible===true;
+  const facts={day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()};
+  const conditions=EventLabRules.preview(event,facts).eligible;
+  const prior=lab.ledger[key],schedule=conditions?EventSchedule59.assess(event,prior,S.day,S.world?.seed||''):null;
+  const visible=!!conditions&&!!schedule?.eligible;
+  lab.communityGates[key]={day:S.day,visible};
+  if(visible){
+   const pending=EventSchedule59.pending(prior,'bulletin:'+key+':'+(EventSchedule59.count(prior)+1),S.day);
+   lab.ledger[key]=EventSchedule59.done(pending,S.day,null,'chronicle');
+  }
+  return visible;
+ },
  receiveSignal(signalId,ctx){
   // Il motore proprietario ha gia' registrato le conseguenze dell'incontro.
   const context=ctx||{},e=this.current().drafts.find(x=>x.triggerSource===signalId&&x.delivery==='chronicle');
