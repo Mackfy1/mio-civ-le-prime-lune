@@ -4,6 +4,15 @@
 (function(){
 'use strict';
 const api=window.AtlasCatalogAPI;
+const contracts=window.AtlasStudioContracts||{};
+const UnifiedConditionBridge511=contracts.conditions;
+const EventSchedule59=contracts.schedule;
+const UnifiedSocialContract512=contracts.social;
+const UnifiedWorkContract514=contracts.work;
+const UnifiedHealthContract513=contracts.health;
+const UnifiedFaunaContract515=contracts.fauna;
+const SpeciesKnowledgeContract13=contracts.speciesKnowledge;
+const EventSpeciesContract529=contracts.speciesEvent;
 const by=id=>document.getElementById(id);
 const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone=x=>JSON.parse(JSON.stringify(x));
