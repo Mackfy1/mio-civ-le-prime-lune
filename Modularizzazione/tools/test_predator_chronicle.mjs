@@ -30,6 +30,10 @@ const probe=String.raw`
   eng.location=()=> 'caccia';
   const native=S.unifiedCatalog.events.find(e=>e.id==='predatore-caccia');
   if(!native)throw Error('Contratto predatore mancante');
+  native.nativeStartDay=S.day+1;
+  const earlyFeed=S.feed.length;
+  if(eng.tick(region,id)!==null||S.feed.length!==earlyFeed||Number(inc.encounters)!==before)throw Error('Alba minima del contratto nativo ignorata');
+  native.nativeStartDay=S.day;
   native.disabled=true;
   const blockedFeed=S.feed.length;
   if(eng.tick(region,id)!==null||S.feed.length!==blockedFeed||Number(inc.encounters)!==before||S.pending)
