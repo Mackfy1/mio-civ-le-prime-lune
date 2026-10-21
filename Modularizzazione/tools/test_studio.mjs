@@ -53,6 +53,11 @@ function browserProbe(){
    throw Error('Ripristino prova native fallito');
   // Rimozione editoriale e disattivazione effettiva non sono sinonimi.
   click('select','predatore-caccia');
+  const nativeDay=root.querySelector('[data-kind="native-start"][data-key="nativeStartDay"]');
+  if(!nativeDay)throw Error('Editor giorno attivazione predatore assente');
+  nativeDay.value='55';
+  nativeDay.dispatchEvent(new Event('change',{bubbles:true}));
+  if(window.AtlasCatalogAPI.snapshot().events.find(x=>x.id==='predatore-caccia')?.nativeStartDay!==55)throw Error('Prima alba predatore non persiste nel catalogo');
   click('toggle-native');
   if(window.AtlasCatalogAPI.snapshot().events.find(x=>x.id==='predatore-caccia')?.disabled!==true)
    throw Error('Disattivazione predatore non registrata');
