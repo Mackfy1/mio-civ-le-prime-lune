@@ -26,6 +26,8 @@ jobs:
         run: node Modularizzazione/tools/test_first_voice_guides.mjs
       - name: Pacchetto unico e editor visuale
         run: node Modularizzazione/tools/test_atlas_project.mjs
+      - name: Save and reopen complete Studio project
+        run: node Modularizzazione/tools/test_studio_save_reopen.mjs
       - name: Browser Gioco e Atlante
         run: python3 Modularizzazione/tools/browser_probe.py
       - name: Pubblica HTML generati
