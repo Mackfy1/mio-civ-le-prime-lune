@@ -53,7 +53,27 @@ const probe=String.raw`
   eng.tick(region,id);
   if(count()!==2)throw Error('Condizione del catalogo ignorata');
   if(inc.encounters!==before+4)throw Error('Il motore fauna non è rimasto proprietario dell’incontro');
-  out.ok=true;out.chronicles=count();out.encounters=inc.encounters-before;out.text=msg;
+  // Scelta originale vera: le conseguenze sono del motore predatori, il ledger
+  // acquisisce soltanto l'identita' del ramo concluso per le catene universali.
+  const pending={kind:'predator-incident',regionId:id,species:predatorName,aggression:30,location:'caccia',startedDay:S.day};
+  const event=PredatorIncidentEngine.event(pending);
+  const nativeId=NativeSlots.eventId(pending),choiceId=NativeSlots.choiceId(nativeId,event.choices[0],0,pending);
+  const previous=EventSchedule59.count(S.eventLab?.ledger?.[nativeId]);
+  const encountersBeforeResolve=Number(inc.encounters)||0;
+  const applied=UnifiedEventDispatcher.resolve(pending,event,0,event.choices[0]);
+  if(!applied.ok)throw Error('Risoluzione originale rifiutata: '+applied.message);
+  if(EventSchedule59.count(S.eventLab.ledger[nativeId])!==previous+1)
+   throw Error('Ledger nativo non registra la scelta una sola volta');
+  if(!EventSchedule59.history(S.eventLab.ledger[nativeId]).some(row=>row.choiceId===choiceId))
+   throw Error('ID ramo nativo non persistito');
+  const duplicate=UnifiedEventDispatcher.resolve(pending,event,0,event.choices[0]);
+  if(duplicate.ok||!duplicate.duplicate||EventSchedule59.count(S.eventLab.ledger[nativeId])!==previous+1)
+   throw Error('Doppia risoluzione native non bloccata');
+  if((Number(inc.encounters)||0)!==encountersBeforeResolve+1)
+   throw Error('Risoluzione predatore duplicata');
+  const hasNative=S.eventLab.ledger[nativeId]?.history?.some(x=>x.choiceId===choiceId);
+  if(!hasNative)throw Error('Catena condizionale non potra vedere il ramo nativo');
+  out.ok=true;out.chronicles=count();out.encounters=inc.encounters-before;out.text=msg;out.nativeChoice=choiceId;
  }catch(e){out.error=String(e.stack||e);}
  const el=document.createElement('pre');el.id='predator-chronicle-check';el.textContent=JSON.stringify(out);document.body.append(el);
 })();`;
