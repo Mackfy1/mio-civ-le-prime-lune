@@ -67,7 +67,7 @@ const PredatorIncidentEngine={
       this.record({regionId:id,species:animal.name,location},'avvistamento',0,0,description);
       // Solo il motore predatori valuta e registra l'avvistamento.
       // La cronaca passa per un unico segnale, senza riprodurre le conseguenze.
-      if(!EventLab.receiveSignal('avvistamento-fauna',{
+      if(!EventLab.receiveSignal('predator.sighting.safe',{
         regionId:id,region:place,species:species,
         location:location==='campo'?'presso il campo':location==='caccia'?'durante la caccia':'durante la raccolta'
       }))note('cronaca','Un animale nei dintorni',description,id);
