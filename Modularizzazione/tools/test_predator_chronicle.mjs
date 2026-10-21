@@ -42,7 +42,7 @@ const probe=String.raw`
   S.day++;
   eng.tick(region,id);
   if(count()!==2)throw Error('Ripetizione dopo cooldown non eseguita');
-  x.conditions=[{op:'state.check',param:'tempo.alba',compare:'gte',target:'global',value:S.day+2}];
+  x.conditions=[{op:'state.check',param:'tempo.alba',compare:'gte',target:'global',value:S.day+2,context:''}];
   eng.tick(region,id);
   if(count()!==2)throw Error('Condizione del catalogo ignorata');
   if(inc.encounters!==before+4)throw Error('Il motore fauna non è rimasto proprietario dell’incontro');
