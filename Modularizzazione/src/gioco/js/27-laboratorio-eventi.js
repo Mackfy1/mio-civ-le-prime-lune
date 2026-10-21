@@ -25,37 +25,33 @@ const EventLab={
  },
  current(){return this.state().pack;},
  institutionPilotReady(){
-  // Un solo proprietario della catena: prima di sopprimere lo spawn nativo,
-  // verifica che il catalogo programmabile conservi una via raggiungibile.
   const st=this.state();
   if(!st.enabled||st.pack.schema!==EventLabRules.schema)return false;
   const foundation=st.pack.drafts.find(e=>e.id==='governo-fondazione');
   const criteria=st.pack.drafts.find(e=>e.id==='governo-riconoscimento');
-  const governments=['chief','council','assembly','guides'];
-  const criteriaByGovernment={
-   chief:['forza','saggezza','generosita','abilita'],
-   council:['memoria','capacita','fiducia','incarichi'],
-   assembly:['parola','accordo','coinvolti','portavoce'],
-   guides:['esperienza','coraggio','fiducia','rotazione']
-  };
   const once=e=>e?.delivery==='decision'&&e.activation?.mode==='once'&&e.activation?.chance===100&&e.activation?.maxOccurrences===1;
   const condition=(e,param,compare,value)=>e?.conditions?.some(c=>c.op==='state.check'&&c.param===param&&c.compare===compare&&c.value===value);
-  if(!once(foundation)||!once(criteria)||foundation.choices?.length!==4||criteria.choices?.length!==16)return false;
-  if(!condition(foundation,'civ.formativa_istituzione','eq',false)||
-     !condition(criteria,'civ.formativa_istituzione','eq',true))return false;
-  // Non cedere l'attivazione al catalogo se una condizione inventata lo
-  // renderebbe irraggiungibile, o se il seguito non verifica la guida scelta.
+  if(!once(foundation)||!once(criteria)||!Array.isArray(foundation.choices)||!foundation.choices.length||!Array.isArray(criteria.choices)||!criteria.choices.length)return false;
+  if(!condition(foundation,'civ.formativa_istituzione','eq',false)||!condition(criteria,'civ.formativa_istituzione','eq',true))return false;
   if(foundation.conditions.some(c=>c.op==='state.check'&&!['tempo.alba','civ.popolazione','civ.formativa_istituzione'].includes(c.param)))return false;
   if(criteria.conditions.some(c=>c.op!=='state.check'||c.param!=='civ.formativa_istituzione'))return false;
-  if(!governments.every(government=>foundation.choices.filter(ch=>ch.actions?.length===1&&
-     ch.actions[0].op==='institution.found'&&ch.actions[0].government===government&&(!ch.when||ch.when.length===0)).length===1))return false;
-  return governments.every(government=>criteriaByGovernment[government].every(criterion=>
-   criteria.choices.filter(ch=>ch.actions?.length===1&&
-    ch.actions[0].op==='institution.leadership.select'&&
-    ch.actions[0].government===government&&ch.actions[0].criterion===criterion&&
-    ch.when?.length===1&&ch.when[0].op==='state.check'&&
-    ch.when[0].param==='civ.istituzione'&&ch.when[0].compare==='eq'&&
-    ch.when[0].value===government).length===1));
+  const governments=new Set();
+  for(const ch of foundation.choices){
+   if(ch.actions?.length!==1||ch.actions[0].op!=='institution.found'||ch.when?.length)return false;
+   const government=ch.actions[0].government;
+   if(governments.has(government)||!InstitutionCatalog.find(S.institutionCatalog,government)&&!Object.hasOwn(SOCIAL_INSTITUTIONS,government))return false;
+   governments.add(government);
+  }
+  // Ogni governo proposto deve avere almeno una via valida al riconoscimento.
+  // Non imporre quattro governi o sedici criteri: il catalogo può averne quanti ne necessita.
+  for(const government of governments){
+   if(!criteria.choices.some(ch=>ch.actions?.length===1&&ch.actions[0].op==='institution.leadership.select'&&
+    ch.actions[0].government===government&&ch.when?.length===1&&ch.when[0].op==='state.check'&&
+    ch.when[0].param==='civ.istituzione'&&ch.when[0].compare==='eq'&&ch.when[0].value===government))return false;
+  }
+  return criteria.choices.every(ch=>ch.actions?.length===1&&ch.actions[0].op==='institution.leadership.select'&&
+   governments.has(ch.actions[0].government)&&ch.when?.length===1&&ch.when[0].param==='civ.istituzione'&&
+   ch.when[0].compare==='eq'&&ch.when[0].value===ch.actions[0].government);
  },
  recordSignal(signalId,ctx,eventId,outcome,reason){
   // Ring buffer diagnostico persistito con lo stato normale, mai nel feed del giocatore.
