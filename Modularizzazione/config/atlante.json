@@ -77,6 +77,12 @@
       ]
     },
     {
+      "marker": "__MIOCIV_ATLAS_UNIVERSAL_DATA__",
+      "files": [
+        "src/condivisi/registro-universale.json"
+      ]
+    },
+    {
       "marker": "__MIOCIV_ATLAS_JS_3__",
       "files": [
         "src/atlante/js/02-eventi-unificati-editor.js"
