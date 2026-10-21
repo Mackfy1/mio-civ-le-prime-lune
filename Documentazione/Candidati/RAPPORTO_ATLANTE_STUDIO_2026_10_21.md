@@ -64,3 +64,9 @@ Aprire `Modularizzazione/dist/MioCiv_Atlante_Modulare_CANDIDATO.html` della bran
 - Nell'Atlante, Editor → Verifica → Carica diagnosi del Gioco importa il report e lo mostra per evento. Nessun import diretto dello stato completo S e nessuna modifica del salvataggio della partita.
 - NON confondere l'anteprima dichiarativa degli effetti con una simulazione atomica delle variazioni di tutte le risorse. Il report è una fotografia della partita al momento dell'esportazione; rigenerarlo dopo cambi di stato o di catalogo.
 - CI Studio Chromium con prova aggiuntiva sulla mancata mutazione di S e compatibilità E2E: run 39575332194, successo.
+
+## Miglioramenti narrativa e mappa — 21 ottobre 2026
+- Anteprima narrativa con testi completi e descrizioni delle scelte. Documentazione visibile dei segnaposto runtime supportati (giorno, regione, specie), senza promettere varianti condizionali non gestite dallo schema.
+- Mappa programmabile: selezione sorgente/destinazione/scelta, creazione e rimozione dei prerequisiti reali civ.evento_completato, verifica di limiti (max 5), duplicati e cicli tramite validatore condiviso.
+- Test browser: rimozione e ricreazione link dalla mappa, persistenza su catalogo, compatibilità editor→Gioco e smoke. Workflow 39576429458 verde.
+- Limiti dichiarati: niente categorie runtime, varianti condizionali multiple o trascinamento fisico dei nodi; niente nuovi effetti per collegamenti visivi. Tutto resta candidato in PR #18; main non modificato.
