@@ -98,6 +98,7 @@
     {
       "marker": "__MIOCIV_ATLAS_JS_5__",
       "files": [
+        "src/condivisi/catalogo-istituzioni.js",
         "src/atlante/js/04-contratti-nativi.js",
         "src/atlante/js/05-effetti-risorse.js",
         "src/atlante/js/06-effetti-demografia.js",
@@ -108,7 +109,6 @@
         "src/atlante/js/11-insediamenti.js",
         "src/atlante/js/12-validatore-catalogo.js",
         "src/atlante/js/13-registro-universale.js",
-        "src/condivisi/catalogo-istituzioni.js",
         "src/atlante/js/14-studio-eventi.js",
         "src/atlante/js/15-catalogo-istituzioni.js",
         "src/condivisi/pacchetto-atlante.js"

@@ -670,13 +670,14 @@ function uniqueChoice(e){let n=1;while(e.choices.some(c=>c.id==='scelta-'+n))n++
 function saveHtmlProject(){
  try{
   const catalog=api.validate(data());
+  const institutions=InstitutionCatalog.validate(MioCivInstitutions.current());
   const clone=document.documentElement.cloneNode(true);
   clone.querySelector('#atlasStudioApp')?.remove();
   clone.querySelector('#atlasEmbeddedProjectData')?.remove();
   const script=document.createElement('script');
   script.id='atlasEmbeddedProjectData';
   script.type='application/json';
-  script.textContent=JSON.stringify({schema:'miociv-atlas-html-project/1.0',id:'p'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10),catalog}).replace(/</g,'\\u003c');
+  script.textContent=JSON.stringify({schema:'miociv-atlas-html-project/1.0',id:'p'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10),catalog,institutions}).replace(/</g,'\\u003c');
   const head=clone.querySelector('head'),charset=head.querySelector('meta[charset]');
   if(charset)charset.after(script);else head.prepend(script);
   const html='<!DOCTYPE html>\n'+clone.outerHTML;
