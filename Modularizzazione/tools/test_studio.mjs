@@ -111,6 +111,8 @@ function browserProbe(){
   const mapSource=root.querySelector('[data-kind="mapControl"][data-key="source"]');
   const mapTarget=root.querySelector('[data-kind="mapControl"][data-key="target"]');
   if(!mapSource||!mapTarget||!root.querySelector('[data-act="map-add-link"]'))throw Error('Editor mappa non presente');
+  const srcBefore=root.querySelector('[data-kind="mapControl"][data-key="source"]');srcBefore.value=first;srcBefore.dispatchEvent(new Event('change',{bubbles:true}));
+  const targetBefore=root.querySelector('[data-kind="mapControl"][data-key="target"]');targetBefore.value=second;targetBefore.dispatchEvent(new Event('change',{bubbles:true}));
   const deleteEdge=root.querySelector('[data-act="map-remove-link"][data-info="'+second+'|'+first+'#scelta-1"]');
   if(!deleteEdge)throw Error('Rimozione collegamento su mappa non disponibile');
   deleteEdge.click();
