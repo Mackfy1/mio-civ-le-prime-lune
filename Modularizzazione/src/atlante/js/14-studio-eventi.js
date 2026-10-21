@@ -62,7 +62,7 @@ const migratedIds=new Set(Object.keys(migratedNativeIds));
 const promotedIds=new Set(Object.values(migratedNativeIds));
 
 const allowed=e=>e.mode==='registry'||(e.mode==='native-presentation'&&!['tutorial','origin'].includes(e.kind));
-const current=()=>data().events.find(e=>e.id===state.selected&&allowed(e))||null;
+const current=()=>{const d=data();const replacement=migratedNativeIds[state.selected];if(replacement&&d.events.some(e=>e.id===replacement&&e.mode==='registry'))state.selected=replacement;return d.events.find(e=>e.id===state.selected&&allowed(e))||null;};
 function msg(value,error=false){state.message=value;state.error=error;const box=by('stMessage');if(box){box.textContent=value;box.style.color=error?'#ffd2a1':'#bedbcb';}}
 function patch(fn,silent=false){
  const oldSelection=state.selected;
@@ -94,6 +94,7 @@ function render(){
  const embedded=document.getElementById('atlasEmbeddedProjectData');
  const fileCatalog=embedded?JSON.parse(embedded.textContent).catalog:JSON.parse(document.getElementById('unifiedCatalogData').textContent);
  const fileUpToDate=JSON.stringify(d)===JSON.stringify(fileCatalog);
+ const migratedProjectWarning=state.selected==='governo-fondazione'&&!fileUpToDate?'<div class="st-block" style="margin:0 20px 8px">Le modifiche locali differiscono dal file aperto: salva il progetto HTML per conservarle.</div>':'';
  root.innerHTML='<div class="st-header"><div class="st-logo"><div class="st-emblem">✺</div><div><strong>MIO CIV</strong><small>LE PRIME LUNE · ATLANTE STUDIO</small></div></div><div class="st-head-right"><span class="st-tag">Catalogo '+esc(d.schema)+'</span>'+button('💾 Salva progetto HTML','save-html')+button('↺ Ripristina','reset')+button('↑ Importa','import')+button('↓ Esporta per il Gioco','export','','st-btn-primary')+'</div></div>'+
  '<div class="st-block" style="margin:0 20px 8px">'+(fileUpToDate?'Progetto corrispondente al file HTML aperto.':'Modifiche salvate nel browser, ma non ancora nel file HTML. Usa «Salva progetto HTML» per creare una nuova copia permanente.')+'</div>'+ 
  '<div class="st-layout"><nav class="st-rail" aria-label="Aree studio">'+views.map(([id,ico,label])=>'<button type="button" class="'+(state.view===id?'on':'')+'" data-act="view" data-info="'+id+'"><span>'+ico+'</span>'+label+'</button>').join('')+'</nav>'+
