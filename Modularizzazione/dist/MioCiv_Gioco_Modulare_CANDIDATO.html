@@ -7357,6 +7357,26 @@ const EventLab={
    regionId:String(ctx?.regionId||''),species:String(ctx?.species||'').slice(0,80)});
   if(lab.signalHistory.length>60)lab.signalHistory.splice(0,lab.signalHistory.length-60);
  },
+ communityGate(event,regionId){
+  // Un solo proprietario dell'avviso: CommunitySignals. L'Atlante filtra
+  // condizioni e programmazione, senza generare una seconda notifica.
+  const lab=S.eventLab||(S.eventLab={enabled:false,ledger:{}});
+  if(!lab.communityGates||typeof lab.communityGates!=='object')lab.communityGates={};
+  if(!lab.ledger||typeof lab.ledger!=='object')lab.ledger={};
+  const key=event.id+'@'+String(regionId||'global'),cache=lab.communityGates[key];
+  // Rendering ripetuti nella stessa alba non consumano nuove occorrenze.
+  if(cache?.day===S.day)return cache.visible===true;
+  const facts={day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()};
+  const conditions=EventLabRules.preview(event,facts).eligible;
+  const prior=lab.ledger[key],schedule=conditions?EventSchedule59.assess(event,prior,S.day,S.world?.seed||''):null;
+  const visible=!!conditions&&!!schedule?.eligible;
+  lab.communityGates[key]={day:S.day,visible};
+  if(visible){
+   const pending=EventSchedule59.pending(prior,'bulletin:'+key+':'+(EventSchedule59.count(prior)+1),S.day);
+   lab.ledger[key]=EventSchedule59.done(pending,S.day,null,'chronicle');
+  }
+  return visible;
+ },
  receiveSignal(signalId,ctx){
   // Il motore proprietario ha gia' registrato le conseguenze dell'incontro.
   const context=ctx||{},e=this.current().drafts.find(x=>x.triggerSource===signalId&&x.delivery==='chronicle');
@@ -8028,7 +8048,7 @@ const CommunitySignals={
    const explanation=f.restricted?
     `A ${region} il cibo ordinario non copre la razione scelta e una parte del magazzino resta protetta. Puoi autorizzare un prelievo senza annullare la politica.`:
     `A ${region} le provviste utilizzabili coprono circa ${fmt(f.days,1)} albe al fabbisogno attuale, senza nuova produzione. Il cibo conservato in altri campi non arriva da solo.`;
-   items.push({kind:'food',severity:critical?'critical':'attention',title:f.restricted?'Razioni ostacolate dalle riserve':f.hungry?'Razioni inferiori alla scelta del popolo':'Provviste ordinarie limitate',text:explanation});
+   items.push({kind:'food',region:f.region,severity:critical?'critical':'attention',title:f.restricted?'Razioni ostacolate dalle riserve':f.hungry?'Razioni inferiori alla scelta del popolo':'Provviste ordinarie limitate',text:explanation});
   }
   for(const h of this.health()){
    const region=displayName(h.region),parts=[`${h.count} ${h.count===1?'persona ferita':'persone ferite'}`];
@@ -8049,7 +8069,14 @@ const CommunitySignals={
   }
   for(const h of HuntingWatch.current())items.push({kind:'hunting',severity:h.severity,title:h.title,text:h.text,region:h.region});
   const seasonal=SeasonalPlanning.signal();if(seasonal)items.push(seasonal);
-  return items.map(item=>UnifiedEvents.bulletin(item,NativeSlots.bulletin(item)));
+  return items.filter(item=>{
+   // Nessun duplicato: il segnale nativo è l'unica origine dell'avviso.
+   if(item.kind!=='food')return true;
+   const event=S.unifiedCatalog?.events?.find(e=>e.mode==='registry'&&e.triggerSource==='community.signal.food-shortage');
+   if(!event)return true; // cataloghi precedenti: comportamento nativo invariato
+   const regionId=item.region||'global';
+   return EventLab.communityGate(event,regionId);
+  }).map(item=>UnifiedEvents.bulletin(item,NativeSlots.bulletin(item)));
  },
  summary(kind){return this.current().filter(x=>x.kind===kind);},
  byCategory(kind){return this.current().filter(x=>x.kind===kind).map(x=>this.signalBox(x)).join('');},
