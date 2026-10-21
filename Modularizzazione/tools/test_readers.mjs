@@ -71,6 +71,34 @@ const probe = String.raw`
       result.problems.push("Lettore corretto indisponibile alla prima alba: " + item.key);
     result.valid = Object.keys(result.values).length;
     if (result.valid < 110) result.problems.push("Troppi lettori indisponibili: " + result.valid);
+    const registry = UniversalEventRegistry.manifest();
+    result.registry = {parameters: registry.parameters.length, operations:registry.operations.length,
+      legacy:registry.legacyActions.length};
+    if (registry.parameters.length !== keys.length || registry.operations.length !== 22)
+      result.problems.push("Registro Universale non allineato: " + JSON.stringify(result.registry));
+    for (const p of registry.parameters) {
+      const contextKey = p.contextKeyRequired ?
+        (p.id === "regione.fauna_conosciuta" ? species : "sonda-evento-assente") : "";
+      const info = UniversalEventRegistry.read(p.id, {regionId:"r1"}, {contextKey});
+      if (!info.supported || (Object.hasOwn(result.values,p.id) !== info.available))
+        result.problems.push("Disaccordo lettore/registro: " + p.id);
+    }
+    const defaults = [
+      UnifiedSocialContract512.default('social.morale'),
+      UnifiedHealthContract513.defaultAction('health.wound.add'),
+      UnifiedWorkContract514.defaultAction('work.access.set'),
+      UnifiedFaunaContract515.defaultAction(),
+      SpeciesKnowledgeContract13.defaultAction(),
+      EventSpeciesContract529.defaultAction()
+    ];
+    for (const d of defaults) {
+      const valid = UniversalEventRegistry.validateOperation(d, [{op:"species.match"}]);
+      if (!valid.valid) result.problems.push("Validatore non accetta l'azione del motore " + d.op);
+    }
+    if (UniversalEventRegistry.validateOperation({op:"work.access.set",activity:"caccia",access:"sconosciuto"}).valid)
+      result.problems.push("Registro accetta una regola lavoro non valida");
+    if (UniversalEventRegistry.validateOperation(SpeciesKnowledgeContract13.defaultAction()).valid)
+      result.problems.push("Registro accetta conoscenza specie senza species.match");
     result.passed = result.problems.length === 0;
   } catch(e) { result.problems.push("SONDA: " + (e.stack || e.message)); }
   const el = document.createElement("pre");
