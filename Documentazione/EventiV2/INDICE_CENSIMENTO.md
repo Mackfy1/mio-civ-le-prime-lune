@@ -1,6 +1,6 @@
 # Mio Civ — Manuale di ricostruzione eventi, indice verificato
 
-**Stato al 21/10/2026:** censimento statico verificato su `main`; **8 schede documentate e verificate sul codice (nessuna testata in gameplay), 35 ancora solo censite**. Le 8 schede sono `memoria-scorte`, `prima-voce`, `criteri-guide`, le quattro Origini e il Tutorial lavoro. Il manuale resta INCOMPLETO.
+**Stato al 21/10/2026:** censimento statico verificato su `main`; **10 schede documentate e verificate sul codice (nessuna testata in gameplay), 33 ancora solo censite**. Le 10 schede sono `memoria-scorte`, `prima-voce`, `criteri-guide`, le quattro Origini, il Tutorial lavoro, `primo-patto` e `primo-boccone`. Il manuale resta INCOMPLETO.
 **Fonte:** `Modularizzazione/src/gioco/dati/unifiedCatalogData.json` su `main` (blob aeae9813e9995df267f62c21f9fc8877dcea6951).
 **Regola:** nessuna rimozione da Gioco o Atlante prima che ogni contratto e le sue dipendenze siano documentati, provati e sostituiti. Il catalogo è un punto di partenza, non prova che la logica reale sia stata ricostruita.
 
@@ -12,7 +12,7 @@
 | ID | Classe | Titolo del catalogo | Runtime indicato | Copertura |
 |---|---|---|---|---|
 | `prima-voce` | social | La Prima Voce | `first-voice` | **Documentato; verificato sul codice; test NON eseguiti** · [scheda](eventi/prima-voce.md) |
-| `primo-patto` | social | Il Primo Patto | `first-pact` | Solo censito |
+| `primo-patto` | social | Il Primo Patto | `first-pact` | **Documentato; verificato sul codice; test NON eseguiti** · [scheda](eventi/primo-patto.md) |
 | `uno-molti` | social | L’Uno e i Molti | `one-and-many` | Solo censito |
 | `predatore-caccia` | predator | Un pericolo durante la caccia | `caccia` | Solo censito |
 | `sped-sentiero` | expedition | Il cammino si fa difficile | `sentiero` | Solo censito |
@@ -33,7 +33,7 @@
 | `predatore-raccolta` | predator | {{originale}} | `raccolta` | Solo censito |
 | `memoria-scorte` | social | {{originale}} | `stock-first-memory` | **Documentato; verificato sul codice; test NON eseguiti** · [scheda](eventi/memoria-scorte.md) |
 | `oltre-visibile` | social | {{originale}} | `beyond-visible` | Solo censito |
-| `primo-boccone` | social | {{originale}} | `food-rights` | Solo censito |
+| `primo-boccone` | social | {{originale}} | `food-rights` | **Documentato; verificato sul codice; test NON eseguiti** · [scheda](eventi/primo-boccone.md) |
 | `confini` | social | {{originale}} | `beyond-our-borders` | Solo censito |
 | `via-forza` | social | {{originale}} | `the-way-of-force` | Solo censito |
 | `peso-scelta` | social | {{originale}} | `tradition-focus` | Solo censito |
@@ -78,11 +78,13 @@
 
 ## Avanzamento e documenti collegati (21 ottobre 2026)
 
-- **8/43** contratti documentati e verificati staticamente: [La fame alle nostre spalle](eventi/memoria-scorte.md), [La Prima Voce](eventi/prima-voce.md), [Il riconoscimento delle guide](eventi/criteri-guide.md), [quattro Origini](ORIGINI_MECCANICHE_CONDIVISE.md) con schede individuali, [Tutorial lavoro](tutorial/tutorial-lavoro.md). Per tutte le otto schede, test di gameplay **non eseguiti**.
-- **35/43** contratti rimangono solo censiti: occorre scheda completa A–K e verifica sul codice. Non considerarli documentati solo perché elencati.
+- **10/43** contratti documentati e verificati staticamente: [La fame alle nostre spalle](eventi/memoria-scorte.md), [La Prima Voce](eventi/prima-voce.md), [Il riconoscimento delle guide](eventi/criteri-guide.md), [quattro Origini](ORIGINI_MECCANICHE_CONDIVISE.md) con schede individuali, [Tutorial lavoro](tutorial/tutorial-lavoro.md). Per tutte le dieci schede, test di gameplay **non eseguiti**.
+- **33/43** contratti rimangono solo censiti: occorre scheda completa A–K e verifica sul codice. Non considerarli documentati solo perché elencati.
 - **Censimento ID validato:** 43 native-presentation nel JSON su main, 43 chiavi in NativeSlotRegistry, 43 righe nell'indice; 0 ID mancanti fra i tre gruppi. Il catalogo include anche 1 record registry distinto (laboratorio-fuoco), quindi 44 record totali, NON 44 nativi.
 - [Manuale operativo](MANUALE_RICOSTRUZIONE.md), [Matrice delle dipendenze](MATRICE_DIPENDENZE.md), [Meccaniche condivise](MECCANICHE_CONDIVISE.md), [Catalogo narrativo](CATALOGO_NARRATIVO_ORIGINALI.md), [Mappa condizioni/effetti](MAPPA_CONDIZIONI_EFFETTI.md), [Registro test](REGISTRO_TEST_EQUIVALENZA.md), [Ricognizione extra catalogo](RICOGNIZIONE_EXTRA_CATALOGO.md).
 - Il censimento delle emissioni non mappate non è concluso: le note automatiche vengono classificate in [RICOGNIZIONE_EXTRA_CATALOGO.md](RICOGNIZIONE_EXTRA_CATALOGO.md) **senza trasformarle prematuramente in decisioni native**.
 - Non è stato modificato alcun modulo del Gioco, dell'Atlante o del branch main; non è stata integrata la PR #18.
 
 - La meccanica trasversale di assegnazione Origini è in [ORIGINI_MECCANICHE_CONDIVISE.md](ORIGINI_MECCANICHE_CONDIVISE.md); le quattro schede individuali conservano i testi originali e distinguono worldGen/assign da prologo/show. Il Tutorial conserva nell'appendice i testi sorgenti completi di tutte le sei schermate e del risultato.
+
+- [Il Primo Patto](eventi/primo-patto.md) e [A chi dare il primo boccone](eventi/primo-boccone.md) sono ora documentati con effetti reali su FoodDistributionEngine, condizioni d'attivazione, scelte, testi originali e salvataggi; mancano test effettivi.
