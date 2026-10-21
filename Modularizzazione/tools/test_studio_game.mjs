@@ -209,7 +209,7 @@ try{
   // Il filtro di un avviso nativo non deve consumare occorrenze a ogni render.
   {
    const oldDay=S.day,oldGates=S.eventLab.communityGates,oldLedger=JSON.parse(JSON.stringify(S.eventLab.ledger));
-   const e={id:'test-community-gate',conditions:[{op:'day.gte',value:10}],
+   const e={id:'test-community-gate',delivery:'chronicle',choices:[],conditions:[{op:'day.gte',value:10}],
     activation:{mode:'repeat',chance:100,cooldownDays:3,maxOccurrences:null,cooldownFrom:'resolved'}};
    try{
     S.day=9;
