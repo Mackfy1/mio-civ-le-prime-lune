@@ -4337,7 +4337,7 @@ const names={eq:'Uguale a',ne:'Diverso da',gt:'Maggiore di',gte:'Almeno',lt:'Min
 const regions=[['main','Campo principale'],...Array.from({length:10},(_,i)=>['r'+(i+1),'Regione '+(i+1)])];
 const sections=[['identity','Identità e storia'],['activation','Attivazione'],['targets','Destinatari'],['choices','Scelte ed effetti'],['links','Collegamenti'],['test','Verifica']];
 const views=[['edit','✎','Editor'],['map','◇','Mappa'],['archive','▤','Archivio'],['registry','⚙','Registro']];
-const state={view:'edit',section:'identity',selected:null,search:'',filter:'all',group:'',message:'La nuova interfaccia usa il validatore reale del catalogo.',error:false};
+const state={view:'edit',section:'identity',selected:null,search:'',filter:'registry',group:'',message:'La nuova interfaccia usa il validatore reale del catalogo.',error:false};
 const registry=AtlasUniversalRegistry?.data;
 const specs=UnifiedConditionBridge511?.specs||{};
 const ops=registry?.operations||[];
@@ -4350,11 +4350,11 @@ const groupName=g=>({
  'Tempo':'Tempo','Società':'Società','Fauna':'Fauna','Ecologia':'Ecologia'}[g]||g||'Altri');
 const groups=[...new Set(Object.values(specs).map(s=>groupName(s.group)))].sort((a,b)=>a.localeCompare(b,'it'));
 const data=()=>api.snapshot();
-const current=()=>data().events.find(e=>e.id===state.selected)||null;
+const current=()=>data().events.find(e=>e.id===state.selected&&e.mode==='registry')||null;
 function msg(value,error=false){state.message=value;state.error=error;const box=by('stMessage');if(box){box.textContent=value;box.style.color=error?'#ffd2a1':'#bedbcb';}}
 function patch(fn,silent=false){
  const oldSelection=state.selected;
- try{const next=data();fn(next);const checked=api.apply(next);state.selected=checked.events.some(e=>e.id===state.selected)?state.selected:(checked.events.find(e=>e.mode==='registry')||checked.events[0])?.id;render();if(!silent)msg('Modifica controllata dal validatore e salvata nel catalogo locale.');return true;}
+ try{const next=data();fn(next);const checked=api.apply(next);state.selected=checked.events.some(e=>e.id===state.selected)?state.selected:checked.events.find(e=>e.mode==='registry')?.id;render();if(!silent)msg('Modifica controllata dal validatore e salvata nel catalogo locale.');return true;}
  catch(err){state.selected=oldSelection;render();msg('Modifica non salvata: '+err.message,true);return false;}
 }
 function choiceValues(options,value){return options.map(([k,v])=>'<option value="'+esc(k)+'"'+(String(k)===String(value)?' selected':'')+'>'+esc(v)+'</option>').join('');}
@@ -4373,7 +4373,7 @@ function setup(){
  app.addEventListener('click',onClick);
  app.addEventListener('change',onChange);
  app.addEventListener('input',onInput);
- state.selected=(data().events.find(e=>e.mode==='registry')||data().events[0])?.id;
+ state.selected=data().events.find(e=>e.mode==='registry')?.id||null;
  render();
 }
 function render(){
@@ -4382,7 +4382,7 @@ function render(){
  root.innerHTML='<div class="st-header"><div class="st-logo"><div class="st-emblem">✺</div><div><strong>MIO CIV</strong><small>LE PRIME LUNE · ATLANTE STUDIO</small></div></div><div class="st-head-right"><span class="st-tag">Catalogo '+esc(d.schema)+'</span>'+button('↺ Ripristina','reset')+button('↑ Importa','import')+button('↓ Esporta per il Gioco','export','','st-btn-primary')+'</div></div>'+
  '<div class="st-layout"><nav class="st-rail" aria-label="Aree studio">'+views.map(([id,ico,label])=>'<button type="button" class="'+(state.view===id?'on':'')+'" data-act="view" data-info="'+id+'"><span>'+ico+'</span>'+label+'</button>').join('')+'</nav>'+
  '<aside class="st-library"><div class="st-library-head"><div class="st-kicker">Biblioteca degli eventi</div><h2>Le tue storie</h2><input class="st-search" id="stSearch" type="search" placeholder="Cerca per titolo, ID, contenuto" value="'+esc(state.search)+'" aria-label="Cerca eventi"><div class="st-row">'+
- '<select id="stFilter" aria-label="Filtra gli eventi">'+choiceValues([['all','Tutti i catalogati'],['registry','Creati e modificabili'],['native','Nativi collegati']],state.filter)+'</select></div>'+button('＋ Nuovo evento','new','','st-btn-primary')+'<div class="st-list-count">'+d.events.length+' schede nel catalogo · '+d.events.filter(x=>x.mode==='registry').length+' programmabili</div></div><div class="st-list" id="stEventList">'+library(d)+'</div></aside>'+
+ '<span class="st-badge">Solo eventi programmabili</span></div>'+button('＋ Nuovo evento','new','','st-btn-primary')+'<div class="st-list-count">'+d.events.filter(x=>x.mode==='registry').length+' eventi programmabili · nativi conservati nell’archivio</div></div><div class="st-list" id="stEventList">'+library(d)+'</div></aside>'+
  '<main class="st-main" id="stMain">'+main(e,d)+'</main></div>'+
  '<div class="st-footer"><span class="st-status" id="stMessage" aria-live="polite">'+esc(state.message)+'</span><span>Salvataggio locale · esporta per trasferire nel Gioco</span></div>'+
  '<input id="stImportInput" class="st-file" type="file" accept=".json,application/json">';
@@ -4392,7 +4392,7 @@ function render(){
 }
 function library(d){
  const q=state.search.toLocaleLowerCase('it');
- const filtered=d.events.filter(e=>(state.filter==='all'||(state.filter==='native'?e.mode==='native-presentation':e.mode==='registry'))&&(!q||(e.id+' '+e.title+' '+e.text).toLocaleLowerCase('it').includes(q)));
+ const filtered=d.events.filter(e=>e.mode==='registry'&&(!q||(e.id+' '+e.title+' '+e.text).toLocaleLowerCase('it').includes(q)));
  return filtered.map(e=>'<button type="button" class="st-event '+(state.selected===e.id?'active':'')+'" data-act="select" data-info="'+esc(e.id)+'"><strong><span class="st-dot '+(e.mode==='native-presentation'?'native':'')+'"></span>'+esc(e.title)+'</strong><small>'+esc(prettyMode(e))+' · '+esc(e.id)+'</small></button>').join('')||'<p class="st-empty">Nessun evento corrisponde ai filtri.</p>';
 }
 function main(e,d){
@@ -4554,7 +4554,7 @@ function map(d){
 function onInput(ev){if(ev.target.id==='stSearch')return;}
 function onChange(ev){
  const x=ev.target;
- if(x.id==='stFilter'){state.filter=x.value;by('stEventList').innerHTML=library(data());return;}
+ if(x.id==='stFilter')return;
  const a=x.dataset;if(!a.kind)return;
  if(a.kind==='linkControl')return;
  if(a.kind==='group'){state.group=x.value;render();return;}
@@ -4587,12 +4587,12 @@ function onClick(ev){
  const action=x.dataset.act,info=x.dataset.info||'';
  if(action==='view'){state.view=info;render();return;}
  if(action==='section'){state.section=info;render();return;}
- if(action==='select'){state.selected=info;state.view='edit';state.section='identity';render();return;}
+ if(action==='select'){if(!data().events.some(e=>e.id===info&&e.mode==='registry')){msg('I nativi sono consultabili soltanto nell’archivio storico.',true);return;}state.selected=info;state.view='edit';state.section='identity';render();return;}
  if(action==='open-map-node'){state.selected=info;state.view='edit';state.section='links';render();return;}
  if(action==='import'){by('stImportInput').click();return;}
  if(action==='export'){exportCatalog();return;}
  if(action==='validate'){try{api.validate(data());msg('Catalogo compatibile con lo schema e i validatori attualmente dichiarati.');}catch(e){msg(e.message,true);}return;}
- if(action==='reset'){if(confirm('Ripristinare le schede di base? Le personalizzazioni non esportate potrebbero andare perdute.')){api.reset();state.selected=(data().events.find(x=>x.mode==='registry')||data().events[0])?.id;render();msg('Catalogo iniziale ripristinato.');}return;}
+ if(action==='reset'){if(confirm('Ripristinare le schede di base? Le personalizzazioni non esportate potrebbero andare perdute.')){api.reset();state.selected=data().events.find(x=>x.mode==='registry')?.id||null;render();msg('Catalogo iniziale ripristinato.');}return;}
  if(action==='new'){patch(d=>{const id=unique(d,'evento-nuovo');d.events.push({mode:'registry',id,title:'Un nuovo incontro',text:'Racconta cosa accade alla comunità.',conditions:[Object.assign(UnifiedConditionBridge511.default('tempo.alba'),{compare:'gte',value:1})],choices:[{id:'scelta-1',label:'Prima risposta',description:'Descrivi la decisione.',actions:[]}],delivery:'decision',activation:EventSchedule59.defaults()});state.selected=id;state.section='identity';state.view='edit';});return;}
  if(action==='duplicate'){patch(d=>{const e=d.events.find(x=>x.id===state.selected);if(e.mode!=='registry')throw Error('Non duplicare gli eventi nativi');const copy=clone(e);copy.id=unique(d,e.id+'-copia');d.events.push(copy);state.selected=copy.id;state.section='identity';});return;}
  if(action==='delete'){if(!confirm('Eliminare questo evento dal catalogo?'))return;patch(d=>{const i=d.events.findIndex(x=>x.id===state.selected&&x.mode==='registry');if(i<0)throw Error('I contratti nativi non possono essere eliminati qui');d.events.splice(i,1);state.selected=d.events.find(x=>x.mode==='registry')?.id||d.events[0].id;});return;}
@@ -4617,7 +4617,7 @@ function exportCatalog(){
 }
 async function importFile(ev){
  const file=ev.target.files?.[0];if(!file)return;
- try{if(file.size>400000)throw Error('File superiore a 400 KB');const raw=JSON.parse(await file.text());const checked=api.validate(raw);if(!confirm('Importare '+checked.events.length+' eventi nel catalogo? Il catalogo locale sarà sostituito, senza eliminare eventuali esportazioni precedenti.'))return;api.apply(checked);state.selected=(checked.events.find(x=>x.mode==='registry')||checked.events[0])?.id;state.view='edit';render();msg('Importazione completata e validata: '+checked.events.length+' eventi.');}
+ try{if(file.size>400000)throw Error('File superiore a 400 KB');const raw=JSON.parse(await file.text());const checked=api.validate(raw);if(!confirm('Importare '+checked.events.length+' eventi nel catalogo? Il catalogo locale sarà sostituito, senza eliminare eventuali esportazioni precedenti.'))return;api.apply(checked);state.selected=checked.events.find(x=>x.mode==='registry')?.id||null;state.view='edit';render();msg('Importazione completata e validata: '+checked.events.length+' eventi.');}
  catch(err){msg('Importazione rifiutata: '+err.message,true);}finally{ev.target.value='';}
 }
 setup();
