@@ -3452,10 +3452,12 @@ const UnifiedCatalogRules44={
     }
     natives.push(this.clone(e));
    }else if(e.mode==='registry'){
-    if(!this.exact(e,raw.schema==='miociv-unified-events/2.0'?['mode','id','title','text','conditions','choices']:['miociv-unified-events/2.6','miociv-unified-events/2.7','miociv-unified-events/2.8','miociv-unified-events/2.9','miociv-unified-events/3.0','miociv-unified-events/3.1','miociv-unified-events/3.2','miociv-unified-events/3.3',this.schema].includes(raw.schema)?raw.schema==='miociv-unified-events/2.6'&&Object.hasOwn(e,'activationPolicy')?['mode','id','title','text','conditions','choices','delivery','activationPolicy']:['mode','id','title','text','conditions','choices','delivery','activation',...(raw.schema===this.schema&&Object.hasOwn(e,'conditionMode')?['conditionMode']:[]),...(raw.schema===this.schema&&Object.hasOwn(e,'triggerSource')?['triggerSource']:[])]:['mode','id','title','text','conditions','choices','delivery'])||typeof e.id!=='string'||!/^[-a-z0-9]{3,60}$/.test(e.id)||registrySeen.has(e.id)||base.has(e.id)||(restricted&&Object.hasOwn(restricted,e.id))||!this.text(e.title,100)||!this.text(e.text,2500))throw Error('ID o testo evento nuovo non valido: '+e.id);
+    if(!this.exact(e,raw.schema==='miociv-unified-events/2.0'?['mode','id','title','text','conditions','choices']:['miociv-unified-events/2.6','miociv-unified-events/2.7','miociv-unified-events/2.8','miociv-unified-events/2.9','miociv-unified-events/3.0','miociv-unified-events/3.1','miociv-unified-events/3.2','miociv-unified-events/3.3',this.schema].includes(raw.schema)?raw.schema==='miociv-unified-events/2.6'&&Object.hasOwn(e,'activationPolicy')?['mode','id','title','text','conditions','choices','delivery','activationPolicy']:['mode','id','title','text','conditions','choices','delivery','activation',...(raw.schema===this.schema&&Object.hasOwn(e,'conditionMode')?['conditionMode']:[]),...(raw.schema===this.schema&&Object.hasOwn(e,'triggerSource')?['triggerSource']:[]),...(raw.schema===this.schema&&Object.hasOwn(e,'foodDaysThreshold')?['foodDaysThreshold']:[])]:['mode','id','title','text','conditions','choices','delivery'])||typeof e.id!=='string'||!/^[-a-z0-9]{3,60}$/.test(e.id)||registrySeen.has(e.id)||base.has(e.id)||(restricted&&Object.hasOwn(restricted,e.id))||!this.text(e.title,100)||!this.text(e.text,2500))throw Error('ID o testo evento nuovo non valido: '+e.id);
     if(e.id!=='avvistamento-fauna'&&(e.title.includes('{{luogo}}')||e.text.includes('{{luogo}}')))throw Error('Variabile luogo disponibile solo nel contesto avvistamento fauna: '+e.id);
     if(Object.hasOwn(e,'triggerSource')&&(raw.schema!==this.schema||e.delivery!=='chronicle'||!['predator.sighting.safe','community.signal.food-shortage','community.signal.health-shortage','community.signal.morale-fragile'].includes(e.triggerSource)))throw Error('Sorgente di attivazione non supportata: '+e.id);
     if(e.triggerSource&&raw.events.some(x=>x!==e&&x.mode==='registry'&&x.triggerSource===e.triggerSource))throw Error('Sorgente contestuale già associata a un altro evento: '+e.triggerSource);
+    if(Object.hasOwn(e,'foodDaysThreshold')&&(e.triggerSource!=='community.signal.food-shortage'||typeof e.foodDaysThreshold!=='number'||!Number.isFinite(e.foodDaysThreshold)||e.foodDaysThreshold<0||e.foodDaysThreshold>365))
+     throw Error('Soglia scorte in albe non valida: '+e.id);
     registrySeen.add(e.id);
     let activation=EventSchedule59.defaults();
     if(raw.schema==='miociv-unified-events/2.6'&&Object.hasOwn(e,'activationPolicy')){
@@ -4494,7 +4496,10 @@ function activation(e){
  [['periodic','Controllo periodico del Gioco'],['predator.sighting.safe','Avvistamento pacifico di un predatore'],['community.signal.food-shortage','Avviso reale: provviste insufficienti'],['community.signal.health-shortage','Avviso reale: rimedi insufficienti'],['community.signal.morale-fragile','Avviso reale: morale fragile']])+
  '<p class="st-hint">'+(signal==='predator.sighting.safe'?'Il PredatorIncidentEngine segnala un avvistamento senza aggressione. L’Atlante può filtrare la cronaca, ma non modifica incontri, esperienza o conoscenza della fauna.':signal.startsWith('community.signal.')?'CommunitySignals decide quando l’avviso è reale; l’Atlante ne personalizza il testo senza creare un secondo evento, cambiare gravità o applicare effetti. Usa {{segnale}} per includere la descrizione dinamica del motore.':'Il Gioco verifica periodicamente le condizioni e decide se attivare l’evento.')+'</p>'+
  '<p class="st-hint">Sono selezionabili soltanto sorgenti realmente collegate e certificate. Spedizioni, stagioni e altri segnali saranno aggiunti quando i rispettivi contratti saranno implementati.</p></div>';
- let conditions='<div class="st-subcard"><h4>2 · Condizioni aggiuntive</h4>'+
+ const foodRule=signal==='community.signal.food-shortage'?'<div class="st-subcard"><h4>Soglia alimentare effettiva</h4>'+
+ field('Avvisa sotto questa autonomia (albe)',e.foodDaysThreshold??3,{kind:'event',key:'foodDaysThreshold'})+
+ '<p class="st-hint">La soglia viene letta dal motore per ogni campo abitato: scorte libere divise per fabbisogno quotidiano. Le razioni già insufficienti restano sempre segnalate. Non vengono modificati cibo, distribuzione o riserve.</p></div>':'';
+  let conditions='<div class="st-subcard"><h4>2 · Condizioni aggiuntive</h4>'+
  field('Logica delle condizioni',e.conditionMode||'and',{kind:'event',key:'conditionMode'},[['and','Tutte (AND)'],['or','Almeno una (OR)']])+
  '<p class="st-hint">Questi controlli filtrano l’evento dopo la sua origine; non producono nuovi avvistamenti. Un dato assente non vale come vero.</p>'+
  e.conditions.map((c,i)=>conditionRow(c,i,'condition')).join('')+
@@ -4506,7 +4511,7 @@ function activation(e){
  '<div class="st-grid2">'+field('Numero massimo (vuoto = illimitato)',e.activation.maxOccurrences==null?'':e.activation.maxOccurrences,{kind:'activation',key:'maxOccurrences'})+
  field('Calcola intervallo da',e.activation.cooldownFrom,{kind:'activation',key:'cooldownFrom'},[['triggered','Attivazione'],['resolved','Risoluzione']])+'</div>'+
  '<p class="st-hint">La probabilità è valutata dal sorteggio deterministico del Gioco. Per le cronache contestuali si applica dopo il segnale del motore.</p></div>';
- return panel('Quando succede?','Sorgente, condizioni e frequenza sono tre aspetti distinti dell’attivazione.',origin+conditions+frequency);
+ return panel('Quando succede?','Sorgente, condizioni e frequenza sono tre aspetti distinti dell’attivazione.',origin+foodRule+conditions+frequency);
 }
 function paramChoices(){return Object.entries(specs).filter(([key,s])=>!state.group||groupName(s.group)===state.group).map(([key,s])=>[key,s.label+' · '+(s.scope==='regional'?'insediamento':'civiltà')]);}
 function conditionRow(c,i,kind,j){
@@ -4818,6 +4823,7 @@ function onChange(ev){
   if((kind==='condition'||kind==='requirement')&&key==='op'){Object.assign(obj,defaultSpecial(val));for(const old of Object.keys(obj))if(!Object.hasOwn(defaultSpecial(val),old))delete obj[old];return;}
   if((kind==='condition'||kind==='requirement')&&key==='param'){Object.assign(obj,UnifiedConditionBridge511.default(val));return;}
   if((kind==='condition'||kind==='requirement')&&key==='compare'){obj.compare=val;return;}
+  if(kind==='event'&&key==='foodDaysThreshold'){const n=Number(val);if(!Number.isFinite(n)||n<0||n>365)throw Error('Soglia da 0 a 365 albe');e.foodDaysThreshold=n;return;}
   if(kind==='event'&&key==='delivery'){if(e.triggerSource&&val!=='chronicle')throw Error('Rimuovi prima la sorgente contestuale.');e.delivery=val;if(val==='chronicle')e.choices=[];else if(!e.choices.length)e.choices=[{id:'prima-scelta',label:'Prima scelta',description:'Una decisione da prendere.',actions:[]}];return;}
   if(kind==='activation'&&key==='maxOccurrences'){obj[key]=val.trim()===''?null:Number(val);return;}
   if((kind==='condition'||kind==='requirement')&&obj.op!=='state.check'&&key!=='op'){

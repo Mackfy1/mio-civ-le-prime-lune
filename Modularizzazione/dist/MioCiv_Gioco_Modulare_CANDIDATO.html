@@ -6664,10 +6664,12 @@ const UnifiedCatalogRules44={
     }
     natives.push(this.clone(e));
    }else if(e.mode==='registry'){
-    if(!this.exact(e,raw.schema==='miociv-unified-events/2.0'?['mode','id','title','text','conditions','choices']:['miociv-unified-events/2.6','miociv-unified-events/2.7','miociv-unified-events/2.8','miociv-unified-events/2.9','miociv-unified-events/3.0','miociv-unified-events/3.1','miociv-unified-events/3.2','miociv-unified-events/3.3',this.schema].includes(raw.schema)?raw.schema==='miociv-unified-events/2.6'&&Object.hasOwn(e,'activationPolicy')?['mode','id','title','text','conditions','choices','delivery','activationPolicy']:['mode','id','title','text','conditions','choices','delivery','activation',...(raw.schema===this.schema&&Object.hasOwn(e,'conditionMode')?['conditionMode']:[]),...(raw.schema===this.schema&&Object.hasOwn(e,'triggerSource')?['triggerSource']:[])]:['mode','id','title','text','conditions','choices','delivery'])||typeof e.id!=='string'||!/^[-a-z0-9]{3,60}$/.test(e.id)||registrySeen.has(e.id)||base.has(e.id)||(restricted&&Object.hasOwn(restricted,e.id))||!this.text(e.title,100)||!this.text(e.text,2500))throw Error('ID o testo evento nuovo non valido: '+e.id);
+    if(!this.exact(e,raw.schema==='miociv-unified-events/2.0'?['mode','id','title','text','conditions','choices']:['miociv-unified-events/2.6','miociv-unified-events/2.7','miociv-unified-events/2.8','miociv-unified-events/2.9','miociv-unified-events/3.0','miociv-unified-events/3.1','miociv-unified-events/3.2','miociv-unified-events/3.3',this.schema].includes(raw.schema)?raw.schema==='miociv-unified-events/2.6'&&Object.hasOwn(e,'activationPolicy')?['mode','id','title','text','conditions','choices','delivery','activationPolicy']:['mode','id','title','text','conditions','choices','delivery','activation',...(raw.schema===this.schema&&Object.hasOwn(e,'conditionMode')?['conditionMode']:[]),...(raw.schema===this.schema&&Object.hasOwn(e,'triggerSource')?['triggerSource']:[]),...(raw.schema===this.schema&&Object.hasOwn(e,'foodDaysThreshold')?['foodDaysThreshold']:[])]:['mode','id','title','text','conditions','choices','delivery'])||typeof e.id!=='string'||!/^[-a-z0-9]{3,60}$/.test(e.id)||registrySeen.has(e.id)||base.has(e.id)||(restricted&&Object.hasOwn(restricted,e.id))||!this.text(e.title,100)||!this.text(e.text,2500))throw Error('ID o testo evento nuovo non valido: '+e.id);
     if(e.id!=='avvistamento-fauna'&&(e.title.includes('{{luogo}}')||e.text.includes('{{luogo}}')))throw Error('Variabile luogo disponibile solo nel contesto avvistamento fauna: '+e.id);
     if(Object.hasOwn(e,'triggerSource')&&(raw.schema!==this.schema||e.delivery!=='chronicle'||!['predator.sighting.safe','community.signal.food-shortage','community.signal.health-shortage','community.signal.morale-fragile'].includes(e.triggerSource)))throw Error('Sorgente di attivazione non supportata: '+e.id);
     if(e.triggerSource&&raw.events.some(x=>x!==e&&x.mode==='registry'&&x.triggerSource===e.triggerSource))throw Error('Sorgente contestuale già associata a un altro evento: '+e.triggerSource);
+    if(Object.hasOwn(e,'foodDaysThreshold')&&(e.triggerSource!=='community.signal.food-shortage'||typeof e.foodDaysThreshold!=='number'||!Number.isFinite(e.foodDaysThreshold)||e.foodDaysThreshold<0||e.foodDaysThreshold>365))
+     throw Error('Soglia scorte in albe non valida: '+e.id);
     registrySeen.add(e.id);
     let activation=EventSchedule59.defaults();
     if(raw.schema==='miociv-unified-events/2.6'&&Object.hasOwn(e,'activationPolicy')){
@@ -7976,7 +7978,8 @@ const CommunitySignals={
    const available=Math.max(0,food-protectedNow),days=available/need;
    const restricted=protectedNow>0&&c.last?.lastAlba===S.day&&!!c.last.stockRestricted;
    const hungry=c.last?.lastAlba===S.day&&!!c.last.rationShortfall;
-   if((days<(S.unifiedCatalog?.events?.find(e=>e.id==='la-fame-si-avvicina')?.nativeThreshold??3)&&c.last?.lastAlba===S.day)||hungry)results.push({region:r.id,days,need,available,protectedNow,restricted,hungry,voluntary:!!c.last?.rationVoluntary});
+   if((days<(S.unifiedCatalog?.events?.find(e=>e.mode==='registry'&&e.triggerSource==='community.signal.food-shortage')?.foodDaysThreshold??
+      S.unifiedCatalog?.events?.find(e=>e.id==='la-fame-si-avvicina')?.nativeThreshold??3)&&c.last?.lastAlba===S.day)||hungry)results.push({region:r.id,days,need,available,protectedNow,restricted,hungry,voluntary:!!c.last?.rationVoluntary});
   }
   return results;
  },
