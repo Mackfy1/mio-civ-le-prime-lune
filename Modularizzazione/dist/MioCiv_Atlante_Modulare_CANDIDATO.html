@@ -369,6 +369,23 @@ body.atlas-studio-mode > :not(#atlasStudioApp){display:none!important}
 #atlasStudioApp .st-badge{border:1px solid #5d7b6e;padding:3px 8px;color:#cadec9;border-radius:99px;font-size:10px;text-transform:uppercase;letter-spacing:.06em}
 @media(max-width:1100px){#atlasStudioApp .st-layout{grid-template-columns:66px 235px minmax(0,1fr)}#atlasStudioApp .st-content,#atlasStudioApp .st-worktop{padding-left:20px;padding-right:20px}#atlasStudioApp .st-grid3{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){#atlasStudioApp .st-layout{display:flex;flex-direction:column}#atlasStudioApp .st-rail{flex-direction:row;gap:3px;padding:5px;overflow-x:auto;flex:0}#atlasStudioApp .st-rail button{padding:7px;min-width:70px}#atlasStudioApp .st-rail button span{font-size:17px}#atlasStudioApp .st-library{max-height:170px;flex:0}#atlasStudioApp .st-library-head{padding:10px}#atlasStudioApp .st-library-head h2,#atlasStudioApp .st-list{display:none}#atlasStudioApp .st-head-right .st-tag{display:none}#atlasStudioApp .st-grid2,#atlasStudioApp .st-grid3{grid-template-columns:1fr}#atlasStudioApp .st-header{padding:8px}#atlasStudioApp .st-progress{flex-wrap:nowrap;overflow-x:auto}#atlasStudioApp .st-progress button{flex-shrink:0}}
+
+/* Dizionario motori e operazioni: lettura progressiva senza tabelle gigantesche */
+#atlasStudioApp .st-registry-summary{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 20px}
+#atlasStudioApp .st-registry-summary strong{background:#243b39;border:1px solid #49645b;border-radius:9px;padding:11px 14px;color:#dceadc;font-size:12px}
+#atlasStudioApp .st-registry-controls{display:flex;flex-wrap:wrap;gap:9px;margin:5px 0 20px}
+#atlasStudioApp .st-registry-list{display:grid;gap:9px;margin-top:17px}
+#atlasStudioApp .st-registry-entry{background:#243533;border:1px solid #455a53;border-radius:11px;overflow:hidden}
+#atlasStudioApp .st-registry-entry[open]{border-color:#bda073}
+#atlasStudioApp .st-registry-entry summary{padding:13px 16px;cursor:pointer;display:grid;grid-template-columns:minmax(190px,1fr) minmax(150px,1fr) auto;align-items:center;gap:12px;list-style-position:inside}
+#atlasStudioApp .st-registry-entry summary:hover{background:#30423c}
+#atlasStudioApp .st-registry-entry summary strong{color:#f4eee0;font-size:14px}
+#atlasStudioApp .st-registry-entry summary code{color:#acc7c2;font-size:11px;overflow-wrap:anywhere}
+#atlasStudioApp .st-registry-entry summary span{font-size:12px;color:#dec297}
+#atlasStudioApp .st-registry-details{padding:15px 20px 17px;display:grid;gap:10px;border-top:1px solid #455a53;font-size:13px;color:#dce5df}
+#atlasStudioApp .st-registry-details code{display:inline-block;margin:3px 4px 3px 0;padding:3px 6px;border-radius:5px;background:#172725}
+#atlasStudioApp .st-registry-details p{margin:4px 0;color:#aebeb8}
+@media(max-width:760px){#atlasStudioApp .st-registry-entry summary{grid-template-columns:1fr;gap:3px}}
 </style></head><body>
 <header><div class="brand"><span class="mark">✺</span><div><strong>MIO CIV</strong><small>LE PRIME LUNE</small></div></div><div class="mast"><h1>Atlante degli Eventi</h1><p>La storia del popolo, vista come una rete di possibilità e conseguenze</p></div><div class="topmeta">ATLANTE v5.36 · FLOW CHART ED EDITOR · CANDIDATO</div></header>
 <section id="catalog44Dialog" class="atlas-primary" aria-labelledby="primaryEditorTitle">
@@ -4337,7 +4354,7 @@ const names={eq:'Uguale a',ne:'Diverso da',gt:'Maggiore di',gte:'Almeno',lt:'Min
 const regions=[['main','Campo principale'],...Array.from({length:10},(_,i)=>['r'+(i+1),'Regione '+(i+1)])];
 const sections=[['identity','Identità e storia'],['activation','Attivazione'],['targets','Destinatari'],['choices','Scelte ed effetti'],['links','Collegamenti'],['test','Verifica']];
 const views=[['edit','✎','Editor'],['map','◇','Mappa'],['archive','▤','Archivio'],['registry','⚙','Registro']];
-const state={view:'edit',section:'identity',selected:null,search:'',filter:'registry',group:'',message:'La nuova interfaccia usa il validatore reale del catalogo.',error:false};
+const state={view:'edit',section:'identity',selected:null,search:'',filter:'registry',group:'',registryTab:'parameters',registrySearch:'',message:'La nuova interfaccia usa il validatore reale del catalogo.',error:false};
 const registry=AtlasUniversalRegistry?.data;
 const specs=UnifiedConditionBridge511?.specs||{};
 const ops=registry?.operations||[];
@@ -4535,9 +4552,27 @@ function archive(d){
  '<table class="st-table"><thead><tr><th>Evento</th><th>Categoria storica</th><th>Stato</th></tr></thead><tbody>'+all.map(x=>'<tr><td>'+esc(x.title)+'</td><td>'+esc(x.category||'storico')+'</td><td>'+(originals.has(x.id)?'Nativo collegato':'Solo documentazione')+'</td></tr>').join('')+'</tbody></table>');
 }
 function registryView(){
- return panel('Vocabolario del Gioco','I parametri sono raggruppati secondo il loro significato, non per codice interno.',
- '<div class="st-grid2">'+field('Categoria',state.group,{kind:'group'},[['','Tutte le categorie'],...groups.map(x=>[x,x])])+'<div class="st-block">'+Object.keys(specs).length+' lettori riconosciuti · '+ops.length+' operazioni · gli ID tecnici restano consultabili.</div></div>'+
- '<table class="st-table"><thead><tr><th>Parametro leggibile</th><th>Ambito</th><th>Categoria</th></tr></thead><tbody>'+Object.entries(specs).filter(([key,s])=>!state.group||groupName(s.group)===state.group).map(([key,s])=>'<tr><td><strong>'+esc(s.label)+'</strong><div class="st-muted">'+esc(key)+'</div></td><td>'+esc(s.scope==='regional'?'Campo':'Civiltà')+'</td><td>'+esc(groupName(s.group))+'</td></tr>').join('')+'</tbody></table>');
+ const catalogParams=registry?.parameters||[];
+ const indexed=new Map(catalogParams.map(p=>[p.id,p]));
+ const query=state.registrySearch.toLocaleLowerCase('it').trim();
+ const isOps=state.registryTab==='operations';
+ const params=Object.entries(specs).filter(([key,s])=>(!state.group||groupName(s.group)===state.group)&&(!query||(key+' '+s.label+' '+groupName(s.group)).toLocaleLowerCase('it').includes(query)));
+ const filteredOps=ops.filter(op=>!query||(op.id+' '+op.label+' '+op.area+' '+op.engine).toLocaleLowerCase('it').includes(query));
+ const typeName={number:'Numero',boolean:'Vero / falso',enum:'Scelta tra valori',set:'Insieme di valori',string:'Testo'};
+ const typesFor=s=>s.type==='number'?'Uguale, diverso, maggiore, almeno, minore, al massimo':s.type==='set'||s.type==='string'?'Uguale, diverso, contiene, non contiene':'Uguale, diverso';
+ const status=param=>param?'Dichiarato nel Registro condiviso':'Presente nel lettore, assente dal Registro condiviso';
+ return panel('Dizionario delle capacità del Gioco',
+  'Le condizioni leggono lo stato. Le operazioni agiscono sullo stato tramite i motori: non tutti i parametri leggibili sono modificabili da un evento.',
+  '<div class="st-registry-summary"><strong>'+Object.keys(specs).length+' lettori di condizioni</strong><strong>'+catalogParams.length+' parametri dichiarati</strong><strong>'+ops.length+' operazioni di effetto</strong></div>'+
+  '<div class="st-registry-controls">'+button('Parametri e condizioni ('+Object.keys(specs).length+')','registryTab','parameters',isOps?'':'st-btn-primary')+button('Effetti e operazioni ('+ops.length+')','registryTab','operations',isOps?'st-btn-primary':'')+'</div>'+
+  '<label class="st-field"><span>Cerca nel Registro</span><input id="stRegistrySearch" type="search" placeholder="Cerca per nome, ID o motore" value="'+esc(state.registrySearch)+'"></label>'+
+  (isOps?
+   '<p class="st-muted">'+filteredOps.length+' operazioni mostrate su '+ops.length+'. Campi richiesti e motore dichiarato provengono dal Registro condiviso; la validazione finale avviene nel motore del Gioco.</p>'+
+   '<div class="st-registry-list">'+filteredOps.map(op=>'<details class="st-registry-entry"><summary><strong>'+esc(op.label)+'</strong><code>'+esc(op.id)+'</code><span>'+esc(op.area)+'</span></summary><div class="st-registry-details"><div><b>Argomenti dichiarati</b>: '+(op.fields||[]).map(f=>'<code>'+esc(f)+'</code>').join(' ')+'</div><div><b>Motore</b>: '+esc(op.engine||'Non specificato')+'</div><div><b>Richiede una condizione sulla specie</b>: '+(op.requiresSpeciesCondition?'Sì':'No')+'</div><p>Il Registro definisce i nomi dei campi, non tutti i loro intervalli ammessi. Gli effetti sono convalidati dal contratto eseguibile.</p></div></details>').join('')+'</div>'
+   :
+   '<div class="st-grid2">'+field('Categoria',state.group,{kind:'group'},[['','Tutte le categorie'],...groups.map(x=>[x,x])])+'<div class="st-block">'+params.length+' parametri visualizzati · '+catalogParams.length+' voci nel Registro condiviso</div></div>'+
+   '<div class="st-registry-list">'+params.map(([key,s])=>{const p=indexed.get(key);return '<details class="st-registry-entry"><summary><strong>'+esc(s.label)+'</strong><code>'+esc(key)+'</code><span>'+esc(groupName(s.group))+'</span></summary><div class="st-registry-details"><div><b>Ambito</b>: '+esc(s.scope==='regional'?'Campo / regione':'Civiltà globale')+'</div><div><b>Tipo</b>: '+esc(typeName[s.type]||s.type||'Non definito')+'</div><div><b>Confronti disponibili</b>: '+esc(typesFor(s))+'</div>'+(s.values?'<div><b>Valori previsti</b>: '+s.values.map(esc).join(', ')+'</div>':'')+'<div><b>Chiave di contesto</b>: '+(p?.contextKeyRequired?'Richiesta':'Non richiesta')+'</div><div><b>Disponibilità</b>: '+esc(status(p))+'</div><div><b>Modificabilità diretta</b>: '+(p?.readonly?'Sola lettura (modifiche tramite operazioni dedicate, se disponibili)':'Non dichiarata dal Registro')+'</div><p>Disponibilità durante la partita: dipende dai dati effettivamente prodotti dai motori; il Registro non certifica che ogni valore sia sempre presente.</p></div></details>'}).join('')+'</div>'
+  ));
 }
 function map(d){
  const all=d.events.filter(e=>e.mode==='registry'),hist=JSON.parse(by('atlasData').textContent).events||[];
@@ -4551,7 +4586,17 @@ function map(d){
  '<div class="st-map"><svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Collegamenti fra eventi programmabili"><defs><marker id="stArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#bf9864"/></marker></defs>'+lines+nodes+'</svg></div>'+
  '<p class="st-hint">'+all.length+' eventi eseguibili · '+edges.length+' collegamenti causali configurati · '+hist.length+' schede storiche mantenute nell’Archivio.</p>');
 }
-function onInput(ev){if(ev.target.id==='stSearch')return;}
+function onInput(ev){
+ if(ev.target.id==='stSearch')return;
+ if(ev.target.id==='stRegistrySearch'){
+  state.registrySearch=ev.target.value;
+  const previous=document.activeElement;
+  const cursor=previous.selectionStart;
+  render();
+  const input=by('stRegistrySearch');
+  if(input){input.focus();try{input.setSelectionRange(cursor,cursor);}catch(_){}}
+ }
+}
 function onChange(ev){
  const x=ev.target;
  if(x.id==='stFilter')return;
@@ -4586,6 +4631,7 @@ function onClick(ev){
  const x=ev.target.closest('[data-act]');if(!x)return;
  const action=x.dataset.act,info=x.dataset.info||'';
  if(action==='view'){state.view=info;render();return;}
+ if(action==='registryTab'){state.registryTab=info;render();return;}
  if(action==='section'){state.section=info;render();return;}
  if(action==='select'){if(!data().events.some(e=>e.id===info&&e.mode==='registry')){msg('I nativi sono consultabili soltanto nell’archivio storico.',true);return;}state.selected=info;state.view='edit';state.section='identity';render();return;}
  if(action==='open-map-node'){state.selected=info;state.view='edit';state.section='links';render();return;}
