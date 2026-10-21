@@ -33,6 +33,16 @@ const UnifiedConditionBridge511={
   return EventAdapter.readParam(c.param,{regionId},{});
  }
 };
+// Parametri certificati dal Registro Universale, aggiunti al contratto v5.11.
+// I due lettori che richiedono contextKey e gli enum senza dominio stabile
+// non vengono offerti come state.check finché non hanno input validabili.
+Object.assign(UnifiedConditionBridge511.specs,{
+ 'civ.carestie_registrate':{type:'number',scope:'global',label:'Carestie documentate',group:'Memoria'},
+ 'civ.esperienze_registrate':{type:'number',scope:'global',label:'Esperienze documentate',group:'Memoria'},
+ 'civ.evento_pendente':{type:'boolean',scope:'global',label:'Decisione in sospeso',group:'Eventi'},
+ 'regione.cibo_accessibile':{type:'number',scope:'regional',label:'Cibo realmente accessibile',group:'Scorte'},
+ 'regione.autonomia':{type:'number',scope:'regional',label:'Autonomia alimentare',group:'Scorte'}
+});
 const EventSchedule59={
  defaults(){return {mode:'once',chance:100,cooldownDays:0,maxOccurrences:1,cooldownFrom:'resolved'};},
  valid(x){return !!x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===5&&
