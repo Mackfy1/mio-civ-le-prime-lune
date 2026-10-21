@@ -83,6 +83,21 @@ const probe = String.raw`
       if (!info.supported || (Object.hasOwn(result.values,p.id) !== info.available))
         result.problems.push("Disaccordo lettore/registro: " + p.id);
     }
+    // Il catalogo di condizioni e il registro di runtime devono essere completi.
+    const exposed=new Set(Object.keys(UnifiedConditionBridge511.specs));
+    const missing=registry.parameters.filter(p=>!exposed.has(p.id));
+    result.conditionCoverage={available:exposed.size,expected:registry.parameters.length,missing:missing.map(p=>p.id)};
+    if(missing.length||exposed.size!==registry.parameters.length)result.problems.push('Condizioni mancanti o estranee: '+JSON.stringify(result.conditionCoverage));
+    for(const p of registry.parameters){
+      try{
+        const condition=UnifiedConditionBridge511.default(p.id);
+        if(!UnifiedConditionBridge511.valid(condition))result.problems.push('Default non valido: '+p.id);
+        if(p.contextKeyRequired){
+          const invalid={...condition,context:''};
+          if(UnifiedConditionBridge511.valid(invalid))result.problems.push('Chiave contestuale non obbligatoria: '+p.id);
+        }
+      }catch(error){result.problems.push('Condizione non costruibile '+p.id+': '+error.message);}
+    }
     const defaults = [
       UnifiedSocialContract512.default('social.morale'),
       UnifiedHealthContract513.defaultAction('health.wound.add'),
