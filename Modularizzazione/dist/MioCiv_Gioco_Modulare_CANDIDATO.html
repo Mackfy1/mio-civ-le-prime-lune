@@ -7308,6 +7308,23 @@ const UniversalEventRegistry={
   openModal(modalShell('ATLANTE · CONTRATTI UNIVERSALI','Registro Universale v0.1',body));
  }
 };
+// Unico contratto di mutazione condiviso fra scelta reale e banco isolato.
+// Non salva, non modifica S e verifica l'idoneità contro la copia ricevuta.
+const EventBreedingUnlockSandbox={
+ apply(next,event,action,speciesName){
+  const rule=event.conditions.find(c=>c.op==='species.match');
+  if(!speciesName||!rule||!EventSpeciesContract529.matchAll(next,rule).includes(speciesName)||!EventSpeciesContract529.compatible(event,speciesName))
+   return {ok:false,message:'Specie non più idonea, nessun effetto applicato.'};
+  const row=next.domestication?.species?.[speciesName];
+  if(!row)return {ok:false,message:'Stato della specie non disponibile.'};
+  const before={speciesUnlocked:!!row.unlocked,route:row.route??null,generalUnlocked:!!next.unlocked?.allevamento,discovered:!!next.discoveries?.allevamento,progress:row.progress||0,controlledGenerations:row.controlledGenerations||0};
+  row.unlocked=true;row.route=action.route;
+  if(!next.unlocked||typeof next.unlocked!=='object')next.unlocked={};
+  if(!next.discoveries||typeof next.discoveries!=='object')next.discoveries={};
+  next.unlocked.allevamento=true;next.discoveries.allevamento=true;
+  return {ok:true,before,after:{speciesUnlocked:!!row.unlocked,route:row.route,generalUnlocked:!!next.unlocked.allevamento,discovered:!!next.discoveries.allevamento,progress:row.progress||0,controlledGenerations:row.controlledGenerations||0}};
+ }
+};
 const EventLab={
  baseline:EventLabRules.clean(JSON.parse(document.getElementById('eventLabData').textContent)),
  state(){
@@ -7441,14 +7458,8 @@ const EventLab={
     finally{S=live;}
    }
    else if(a.op==='breeding.unlock'){
-    const target=p.speciesName,rule=e.conditions.find(c=>c.op==='species.match');
-    if(!target||!rule||!EventSpeciesContract529.matchAll(next,rule).includes(target)||!EventSpeciesContract529.compatible(e,target))return {ok:false,message:'Specie non più idonea, nessun effetto applicato.'};
-    if(!next.domestication?.species?.[target])return {ok:false,message:'Stato della specie non disponibile.'};
-    next.domestication.species[target].unlocked=true;
-    next.domestication.species[target].route=a.route;
-    if(!next.unlocked||typeof next.unlocked!=='object')next.unlocked={};
-    if(!next.discoveries||typeof next.discoveries!=='object')next.discoveries={};
-    next.unlocked.allevamento=true;next.discoveries.allevamento=true;
+    const result=EventBreedingUnlockSandbox.apply(next,e,a,p.speciesName);
+    if(!result.ok)return result;
    }
    else if(a.op==='morale.delta')next.morale=clamp(next.morale+a.value,0,100);
    else if(a.op==='chronicle.add'){
@@ -7488,6 +7499,18 @@ const EventLab={
   catch(error){return {ok:false,message:'Salvataggio fallito, nessun effetto applicato.'};}
   S=next;return {ok:true,committed:true,before,after:next.morale};
  },
+ sandboxChoice(e,ch,speciesName){
+  // Copia in memoria: il motore reale non esegue commit e nessun salvataggio viene scritto.
+  if(ch.actions.length!==1||ch.actions[0].op!=='breeding.unlock')
+   return {supported:false,reason:'Questa combinazione di effetti richiede ancora un adattatore sandbox certificato.'};
+  const next=JSON.parse(JSON.stringify(S));
+  const result=EventBreedingUnlockSandbox.apply(next,e,ch.actions[0],speciesName);
+  if(!result.ok)return {supported:true,ok:false,reason:result.message};
+  return {supported:true,ok:true,operation:'breeding.unlock',species:speciesName,before:result.before,after:result.after,
+    visibility:{before:result.before.discovered,after:result.after.discovered,
+      rule:'Allevamento visibile soltanto se discoveries.allevamento è vero; specie gestibile soltanto se domestication.species[specie].unlocked è vero.'},
+    isolated:true};
+ },
  diagnostic(){
   const st=this.state(),facts={day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()};
   const events=st.pack.drafts.map(e=>{
@@ -7497,7 +7520,8 @@ const EventLab={
    const key=rule&&eligibleSpecies.length?e.id+'@'+eligibleSpecies[0]:e.id;
    const schedule=EventSchedule59.assess(e,st.ledger[key],S.day,S.world?.seed||'');
    const choices=e.choices.map(ch=>({id:ch.id,label:ch.label,available:(!ch.when||ch.when.every(c=>UnifiedConditionBridge511.observe(c,x=>UnifiedConditionBridge511.readGame(x)).pass)),actions:ch.actions.map(a=>JSON.parse(JSON.stringify(a)))}));
-   return {id:e.id,title:e.title,conditions:evaluation.checks.map(c=>({op:String(c.op),actual:c.actual??null,target:c.target??null,pass:c.pass===true})),conditionsSatisfied:evaluation.eligible,schedule:{eligible:schedule.eligible,reason:String(schedule.reason||'')},eligible:evaluation.eligible&&schedule.eligible&&(!rule||eligibleSpecies.length>0)&&choices.some(c=>c.available),choices,species:eligibleSpecies};
+   return {id:e.id,title:e.title,conditions:evaluation.checks.map(c=>({op:String(c.op),actual:c.actual??null,target:c.target??null,pass:c.pass===true})),conditionsSatisfied:evaluation.eligible,schedule:{eligible:schedule.eligible,reason:String(schedule.reason||'')},eligible:evaluation.eligible&&schedule.eligible&&(!rule||eligibleSpecies.length>0)&&choices.some(c=>c.available),choices,species:eligibleSpecies,
+    sandbox:choices.map((choice,i)=>({choiceId:choice.id,...this.sandboxChoice(e,e.choices[i],eligibleSpecies[0]||null)}))};
   });
   return {schema:'miociv-event-diagnostic/1.0',catalogSchema:S.unifiedCatalog?.schema,day:S.day,enabled:st.enabled,generatedAt:new Date().toISOString(),events};
  },
