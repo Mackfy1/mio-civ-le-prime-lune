@@ -139,6 +139,10 @@ const probe=String.raw`
    S.stockTradition=S.stockTradition||{};S.stockTradition.originDone=true;
    S.eventLab=S.eventLab||{};S.eventLab.enabled=true;S.eventLab.ledger={};S.eventLab.lastActivationDay=null;
    S.unifiedCatalog.events=S.unifiedCatalog.events.filter(e=>e.mode!=='registry'||['governo-fondazione','governo-riconoscimento'].includes(e.id));
+   const customFound=S.unifiedCatalog.events.find(e=>e.id==='governo-fondazione').choices.find(c=>c.actions[0].government===government).actions[0];
+   customFound.authority=5;
+   const customCriteria=S.unifiedCatalog.events.find(e=>e.id==='governo-riconoscimento').choices.find(c=>c.actions[0].government===government).actions[0];
+   customCriteria.force=2;customCriteria.learningFactor=1.03;
    if(!EventLab.institutionPilotReady())throw Error('Pilota istituzionale non riconosciuto');
    // Un catalogo incompleto non può sopprimere la sequenza istituzionale.
    const chain=S.unifiedCatalog.events.find(e=>e.id==='governo-riconoscimento');
@@ -156,7 +160,7 @@ const probe=String.raw`
    if(choiceIndex<0)throw Error('Scelta fondazione '+government+' assente');
    const firstPending=S.pending;
    const founded=EventLab.commit(firstPending,choiceIndex,first.choices[choiceIndex]);
-   if(!founded.ok||S.social.institution?.id!==government||!S.social.formative.institution)throw Error('Fondazione programmabile fallita: '+government+' '+JSON.stringify(founded));
+   if(!founded.ok||S.social.institution?.id!==government||!S.social.formative.institution||S.social.philosophyScores.authority!==5)throw Error('Fondazione programmabile fallita: '+government+' '+JSON.stringify(founded));
    if(EventLab.commit(firstPending,choiceIndex,first.choices[choiceIndex]).ok)throw Error('Fondazione duplicata');
    S.day=13;S.pending=null;
    SocialEngine.tick();
@@ -166,7 +170,7 @@ const probe=String.raw`
    if(follow.choices.length!==4)throw Error('Criteri non filtrati per '+government+': '+follow.choices.length);
    const p=S.pending;
    const result=EventLab.commit(p,0,follow.choices[0]);
-   if(!result.ok||!S.social.formative.institutionSelection||S.social.institution.selection?.id!==follow.choices[0][2].slice(government.length+1))
+   if(!result.ok||!S.social.formative.institutionSelection||S.social.institution.selection?.id!==follow.choices[0][2].slice(government.length+1)||S.social.institution.selection?.learningFactor!==1.03||S.social.institution.selection?.deltas.force!==2)
     throw Error('Criterio programmabile non applicato: '+government+' '+JSON.stringify(result));
    if(EventLab.commit(p,0,follow.choices[0]).ok)throw Error('Risoluzione criterio duplicata');
    const roundTrip=normalizeSave(JSON.parse(JSON.stringify(S)));
