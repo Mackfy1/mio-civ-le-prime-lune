@@ -8,7 +8,7 @@ jobs:
   collaudo-lettori:
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - name: Genera candidata v1.62.101 con PR 16 applicata (senza promozione)
@@ -34,3 +34,39 @@ jobs:
             Modularizzazione/dist/MioCiv_Gioco_Modulare_CANDIDATO.html
             Modularizzazione/dist/MioCiv_Atlante_Modulare_CANDIDATO.html
           retention-days: 14
+      - name: Congela HTML verificato solo sul ramo candidato (mai main)
+        if: success() && github.ref == 'refs/heads/feat/registro-universale-collaudo-20261021'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, 'Modularizzazione/tools')
+          from build import git_blob_sha
+          cfg = Path('Modularizzazione/config/gioco.json')
+          data = json.loads(cfg.read_text(encoding='utf-8'))
+          dist = Path('Modularizzazione') / data['output']
+          content = dist.read_bytes()
+          new_sha = git_blob_sha(content)
+          if new_sha != data['base']['git_blob_sha'] or len(content) != data['base']['bytes']:
+              if 'candidate_provenance' not in data:
+                  data['candidate_provenance'] = {
+                      'original_base': dict(data['base']),
+                      'reason': 'PR #16 fix lettori + Registro Universale v0.1',
+                      'status': 'CANDIDATO NON PROMOSSO'
+                  }
+              data['base']['git_blob_sha'] = new_sha
+              data['base']['bytes'] = len(content)
+              data['base']['path'] = data['output']
+              cfg.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+          PY
+          python3 Modularizzazione/tools/build.py --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Modularizzazione/config/gioco.json Modularizzazione/dist/MioCiv_Gioco_Modulare_CANDIDATO.html
+          if ! git diff --cached --quiet; then
+            git commit -m "build: HTML candidato del Registro Universale collaudato"
+            git push origin HEAD:refs/heads/feat/registro-universale-collaudo-20261021
+          fi
