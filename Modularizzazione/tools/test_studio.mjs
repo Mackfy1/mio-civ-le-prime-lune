@@ -65,6 +65,12 @@ function browserProbe(){
   update('condition','param','regione.cibo_accessibile',0);
   update('condition','compare','lt',0);
   update('condition','value',50,0);
+  click('add-condition');
+  update('condition','op','nutrition.debt',1);
+  const specialist=window.AtlasCatalogAPI.snapshot().events.find(x=>x.id===first).conditions[1];
+  if(specialist.op!=='nutrition.debt')throw Error('Condizione nutrizionale non creata tramite lo Studio');
+  click('remove-condition','1');
+
   click('section','choices');
   update('choice','label','Ridistribuire',0);
   click('add-action','0');
