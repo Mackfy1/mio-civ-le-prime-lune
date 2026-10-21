@@ -108,6 +108,22 @@ function browserProbe(){
   if(!later.conditions.some(c=>c.param==='civ.evento_completato'&&c.context===first+'#scelta-1'))throw Error('Collegamento causale non salvato');
   click('view','map');
   if(!root.querySelector('.st-map svg .st-link'))throw Error('Mappa causale non disegnata');
+  const mapSource=root.querySelector('[data-kind="mapControl"][data-key="source"]');
+  const mapTarget=root.querySelector('[data-kind="mapControl"][data-key="target"]');
+  if(!mapSource||!mapTarget||!root.querySelector('[data-act="map-add-link"]'))throw Error('Editor mappa non presente');
+  const deleteEdge=root.querySelector('[data-act="map-remove-link"][data-info="'+second+'|'+first+'#scelta-1"]');
+  if(!deleteEdge)throw Error('Rimozione collegamento su mappa non disponibile');
+  deleteEdge.click();
+  if(window.AtlasCatalogAPI.snapshot().events.find(x=>x.id===second).conditions.some(c=>c.context===first+'#scelta-1'))throw Error('Mappa non rimuove collegamento');
+  const src=root.querySelector('[data-kind="mapControl"][data-key="source"]');
+  src.value=first;src.dispatchEvent(new Event('change',{bubbles:true}));
+  const dst=root.querySelector('[data-kind="mapControl"][data-key="target"]');
+  dst.value=second;dst.dispatchEvent(new Event('change',{bubbles:true}));
+  const ch=root.querySelector('[data-kind="mapControl"][data-key="choice"]');
+  ch.value='scelta-1';ch.dispatchEvent(new Event('change',{bubbles:true}));
+  click('map-add-link');
+  if(!window.AtlasCatalogAPI.snapshot().events.find(x=>x.id===second).conditions.some(c=>c.context===first+'#scelta-1'))throw Error('Mappa non crea collegamento');
+
   const saved=JSON.parse(localStorage.getItem('miociv-atlante-catalogo-v529'));
   if(!saved||!saved.events.some(e=>e.id===first)||!saved.events.some(e=>e.id===second))throw Error('Persistenza browser assente');
   window.AtlasCatalogAPI.validate(saved);
