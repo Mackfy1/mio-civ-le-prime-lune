@@ -155,11 +155,17 @@ function conditionRow(c,i,kind,j){
 }
 function targets(e){
  const observed=e.conditions.filter(c=>c.op==='state.check'&&c.target!=='global').map(c=>c.target);
- const used=e.choices.flatMap(c=>c.actions||[]).map(a=>a.target).filter(Boolean);
- return panel('Chi riguarda l’evento?','Il Gioco distingue la lettura di un ambito da un effetto esercitato su un destinatario.',
- '<div class="st-grid2"><div class="st-subcard"><h4>Ambiti di attivazione</h4><p>'+esc(observed.length?[...new Set(observed)].join(', '):'Civiltà globale')+'</p><p class="st-hint">Il destinatario di ogni parametro regionale è configurato nella scheda Attivazione.</p></div>'+
- '<div class="st-subcard"><h4>Destinatari delle conseguenze</h4><p>'+esc(used.length?[...new Set(used)].join(', '):'Da definire nelle singole operazioni')+'</p><p class="st-hint">Le coorti sono supportate solo per le operazioni demografiche che richiedono sesso e fascia di età.</p></div></div>'+
- '<div class="st-alert warn">Regioni non abitate, popolazioni astratte, altri popoli e gruppi arbitrari non sono bersagli universali. La UI offre soltanto i target che il singolo contratto consente.</div>');
+ const affected=e.choices.flatMap((ch,i)=>(ch.actions||[]).map((a,j)=>({a,i,j,label:ch.label}))).filter(({a})=>Object.hasOwn(a,'target')||Object.hasOwn(a,'sex')||Object.hasOwn(a,'band'));
+ const editors=affected.map(({a,i,j,label})=>'<article class="st-subcard"><h4>'+esc(label)+' · '+esc(ops.find(x=>x.id===a.op)?.label||a.op)+'</h4><div class="st-grid3">'+
+  (Object.hasOwn(a,'target')?field('Destinatario',a.target,{kind:'action',i,j,key:'target'},propOptions(a,'target')):'')+
+  (Object.hasOwn(a,'sex')?field('Sesso',a.sex,{kind:'action',i,j,key:'sex'},propOptions(a,'sex')):'')+
+  (Object.hasOwn(a,'band')?field('Fascia di età',a.band,{kind:'action',i,j,key:'band'},propOptions(a,'band')):'')+
+  '</div><p class="st-hint">Il destinatario è quello dichiarato dall’operazione e verificato dal suo motore, non una popolazione arbitraria.</p></article>').join('');
+ return panel('Chi riguarda l’evento?','Modifica qui i destinatari già supportati dai contratti degli effetti, senza duplicare dati rispetto alla sezione Scelte.',
+  '<div class="st-grid2"><div class="st-subcard"><h4>Ambiti di attivazione</h4><p>'+esc(observed.length?[...new Set(observed)].join(', '):'Civiltà globale')+'</p><p class="st-hint">Gli ambiti di lettura si configurano nella scheda Attivazione.</p></div>'+
+  '<div class="st-subcard"><h4>Destinatari modificabili</h4><p>'+affected.length+' operazioni con destinatari specifici</p><p class="st-hint">Morale globale e altri effetti senza campo destinatario operano nel loro ambito nativo.</p></div></div>'+
+  (editors||'<div class="st-empty">Nessuna operazione con un destinatario configurabile. Aggiungine una nella sezione Scelte ed effetti.</div>')+
+  '<div class="st-alert warn">Popoli esterni, gruppi astratti e coorti non previste dai motori NON vengono simulati. Le coorti si configurano tramite i campi sesso e fascia soltanto quando disponibili.</div>');
 }
 function choices(e){
  if(e.delivery==='chronicle')return panel('Cronaca automatica','Nello schema 3.5 una cronaca ha zero scelte. Per aggiungere effetti interattivi imposta il tipo Decisione nella sezione Identità.',
