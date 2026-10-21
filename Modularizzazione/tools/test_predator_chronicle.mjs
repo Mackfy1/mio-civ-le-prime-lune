@@ -73,6 +73,13 @@ const probe=String.raw`
    throw Error('Risoluzione predatore duplicata');
   const hasNative=S.eventLab.ledger[nativeId]?.history?.some(x=>x.choiceId===choiceId);
   if(!hasNative)throw Error('Catena condizionale non potra vedere il ramo nativo');
+  const condition=UnifiedConditionBridge511.default('civ.evento_completato');
+  condition.context=nativeId+'#'+choiceId;condition.value=true;condition.compare='eq';
+  const liveCheck=UnifiedConditionBridge511.observe(condition,c=>UnifiedConditionBridge511.readGame(c));
+  if(liveCheck.pass!==true)throw Error('Condizione di catena non riconosce la scelta nativa: '+JSON.stringify(liveCheck));
+  const wrong={...condition,context:nativeId+'#ramo-inesistente'};
+  if(UnifiedConditionBridge511.observe(wrong,c=>UnifiedConditionBridge511.readGame(c)).pass)
+   throw Error('Condizione catena accetta un ramo inesistente');
   out.ok=true;out.chronicles=count();out.encounters=inc.encounters-before;out.text=msg;out.nativeChoice=choiceId;
  }catch(e){out.error=String(e.stack||e);}
  const el=document.createElement('pre');el.id='predator-chronicle-check';el.textContent=JSON.stringify(out);document.body.append(el);
