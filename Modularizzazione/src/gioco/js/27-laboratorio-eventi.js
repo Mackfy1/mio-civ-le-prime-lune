@@ -210,7 +210,13 @@ const EventLab={
    const key=rule&&eligibleSpecies.length?e.id+'@'+eligibleSpecies[0]:e.id;
    const schedule=EventSchedule59.assess(e,st.ledger[key],S.day,S.world?.seed||'');
    const choices=e.choices.map(ch=>({id:ch.id,label:ch.label,available:(!ch.when||ch.when.every(c=>UnifiedConditionBridge511.observe(c,x=>UnifiedConditionBridge511.readGame(x)).pass)),actions:ch.actions.map(a=>JSON.parse(JSON.stringify(a)))}));
-   return {id:e.id,title:e.title,conditions:evaluation.checks.map(c=>({op:String(c.op),actual:c.actual??null,target:c.target??null,pass:c.pass===true})),conditionsSatisfied:evaluation.eligible,schedule:{eligible:schedule.eligible,reason:String(schedule.reason||'')},eligible:evaluation.eligible&&schedule.eligible&&(!rule||eligibleSpecies.length>0)&&choices.some(c=>c.available),choices,species:eligibleSpecies,
+   return {id:e.id,title:e.title,conditions:evaluation.checks.map(c=>({op:String(c.op),actual:c.actual??null,target:c.target??null,pass:c.pass===true})),conditionsSatisfied:evaluation.eligible,schedule:{eligible:schedule.eligible,reason:String(schedule.reason||'')},eligible:evaluation.eligible&&schedule.eligible&&(!rule||eligibleSpecies.length>0)&&(e.delivery==='chronicle'||choices.some(c=>c.available)),
+    activation:{source:e.triggerSource||'periodic',signalStatus:e.triggerSource?'awaiting-signal':'not-required',
+      conditionsEligible:evaluation.eligible,scheduleEligible:schedule.eligible,
+      speciesEligible:!rule||eligibleSpecies.length>0,choicesEligible:e.delivery==='chronicle'||choices.some(c=>c.available),
+      overall:evaluation.eligible&&schedule.eligible&&(!rule||eligibleSpecies.length>0)?(e.triggerSource?'awaiting-signal':(e.delivery==='chronicle'||choices.some(c=>c.available)?'eligible':'blocked')):'blocked',
+      note:e.triggerSource?'Il rapporto fotografa lo stato corrente: non certifica la ricezione futura del segnale.':'Valutazione periodica, senza esecuzione.'},
+    delivery:e.delivery,choices,species:eligibleSpecies,
     sandbox:choices.map((choice,i)=>({choiceId:choice.id,...this.sandboxChoice(e,e.choices[i],eligibleSpecies[0]||null)}))};
   });
   return {schema:'miociv-event-diagnostic/1.0',catalogSchema:S.unifiedCatalog?.schema,day:S.day,enabled:st.enabled,generatedAt:new Date().toISOString(),events};
