@@ -107,7 +107,7 @@ function activation(e){
  field('Frequenza',e.activation.mode,{kind:'activation',key:'mode'},[['once','Una volta'],['repeat','Ripetibile']])+
  field('Intervallo minimo (albe)',e.activation.cooldownDays,{kind:'activation',key:'cooldownDays'})+'</div>';
  body+='<div class="st-grid2">'+field('Numero massimo (vuoto = illimitato)',e.activation.maxOccurrences==null?'':e.activation.maxOccurrences,{kind:'activation',key:'maxOccurrences'})+field('Calcola intervallo da',e.activation.cooldownFrom,{kind:'activation',key:'cooldownFrom'},[['triggered','Attivazione'],['resolved','Risoluzione']])+'</div>';
- body+='<p class="st-hint">La probabilità è gestita dal sorteggio deterministico del Gioco. Tutte le condizioni indicate devono essere soddisfatte: OR non è un operatore supportato dallo schema attuale.</p>';
+ body+='<div class="st-grid2">'+field('Logica delle condizioni',e.conditionMode||'and',{kind:'event',key:'conditionMode'},[['and','Tutte (AND)'],['or','Almeno una (OR)']])+'<div class="st-block">AND è il comportamento predefinito per i cataloghi precedenti. OR richiede almeno una condizione vera; un dato non disponibile non vale come vero.</div></div><p class="st-hint">La probabilità è gestita dal sorteggio deterministico del Gioco. Fino a cinque condizioni verificabili.</p>';
  body+=e.conditions.map((c,i)=>conditionRow(c,i,'condition')).join('');
  body+='<div class="st-row">'+button('＋ Aggiungi condizione','add-condition')+'</div><div class="st-block">Le condizioni della famiglia «Parametro reale» usano gli stessi 125 lettori disponibili nel Gioco. Le altre famiglie specialistiche richiedono i rispettivi contratti e non vengono trasformate silenziosamente in condizioni generiche.</div>';
  return panel('Quando succede?','Scegli cosa deve essere vero, senza imparare nomi di variabili.',body);
@@ -116,7 +116,7 @@ function paramChoices(){return Object.entries(specs).filter(([key,s])=>!state.gr
 function conditionRow(c,i,kind,j){
  const prefix=kind==='requirement'?{kind:'requirement',i:j,j:i}:{kind:'condition',i};
  const attrs=(key)=>Object.assign({},prefix,{key});
- if(c.op!=='state.check')return '<div class="st-subcard"><h4>Condizione speciale '+(i+1)+button('Rimuovi','remove-'+kind,(j==null?'':j+':')+i)+'</h4><p class="st-hint">'+esc(c.op)+' · contratto specialistico. Questo pannello gestisce senza conversioni soltanto i parametri reali; per sostituire questa condizione scegli «Parametro reale».</p>'+button('Converti a parametro reale','convert-'+kind,(j==null?'':j+':')+i)+'</div>';
+ if(c.op!=='state.check')return '<article class="st-subcard"><h4><span>Condizione specialistica '+(i+1)+' · '+esc(c.op)+'</span>'+button('✕','remove-'+kind,(j==null?'':j+':')+i)+'</h4><p class="st-hint">Modifica i valori già previsti dal contratto del Gioco. Ogni modifica è convalidata; valori non supportati vengono rifiutati. Il tipo di condizione resta invariato.</p><div class="st-grid2">'+Object.entries(c).filter(([k,v])=>k!=='op'&&['string','number','boolean'].includes(typeof v)).map(([k,v])=>field(k,String(v),attrs(k),typeof v==='boolean'?[['true','Sì'],['false','No']]:null)).join('')+'</div>'+button('Converti a parametro reale','convert-'+kind,(j==null?'':j+':')+i)+'</article>';
  const s=specs[c.param]||specs['tempo.alba'];
  const rows=paramChoices();
  if(!rows.some(([id])=>id===c.param))rows.unshift([c.param,(s?.label||c.param)+' · categoria diversa']);
@@ -284,11 +284,17 @@ function onChange(ev){
   if((kind==='condition'||kind==='requirement')&&key==='compare'){obj.compare=val;return;}
   if(kind==='event'&&key==='delivery'){e.delivery=val;if(val==='chronicle')e.choices=[];else if(!e.choices.length)e.choices=[{id:'prima-scelta',label:'Prima scelta',description:'Una decisione da prendere.',actions:[]}];return;}
   if(kind==='activation'&&key==='maxOccurrences'){obj[key]=val.trim()===''?null:Number(val);return;}
+  if((kind==='condition'||kind==='requirement')&&obj.op!=='state.check'&&key!=='op'){
+    if(!Object.hasOwn(obj,key))throw Error('Campo specialistico non previsto dal contratto');
+    obj[key]=typeof obj[key]==='number'?Number(val):typeof obj[key]==='boolean'?val==='true':val;
+    return;
+  }
   if(key==='value'&&['condition','requirement'].includes(kind)){
     const spec=specs[obj.param];
     obj.value=spec.type==='number'?Number(val):spec.type==='boolean'?val==='true':val;
     return;
   }
+  if(kind==='event'&&key==='conditionMode'){if(!['and','or'].includes(val))throw Error('Logica non valida');e.conditionMode=val;return;}
   if(kind==='event'&&key==='id'){if(!/^[-a-z0-9]{3,60}$/.test(val))throw Error('ID: usare 3–60 caratteri minuscoli, numeri o trattini.');state.selected=val;}
   obj[key]=typeof obj[key]==='number'?Number(val):val;
  });
