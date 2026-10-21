@@ -3,7 +3,24 @@ function animateAuto(){clearInterval(ticker);ticker=null;if(!S.speed)return;cons
 function pause(remember=true){if(remember&&S.speed>0)ui.lastManualSpeed=S.speed;S.speed=0;clearInterval(ticker);ticker=null;renderSpeed()}
 function setSpeed(n){if(S.expeditionReports.length){showExpeditionReport();return;}if(S.pending){modalEvent();return;}n=Number(n)||1;ui.lastManualSpeed=n;S.speed=n;renderSpeed();animateAuto();}
 function renderSpeed(){document.querySelectorAll('[data-speed]').forEach(b=>b.classList.toggle('active',Number(b.dataset.speed)===S.speed));$('pauseBtn').classList.toggle('active',!S.speed);$('autoLabel').textContent=S.speed?`Scorre a velocità ×${S.speed}`:'In pausa · la storia aspetta'}
-function tick(){if(S.pending)return false;CivEngine.syncGlobalMorale();S.day++;SpeciesExperience.beginBreedingDay();DomesticationProgressA.beginDay();const s=season();let severe=false;
+function settleLegacyPending(){
+ const p=S.legacyPendingToResolve;
+ if(p){
+  if(p.kind==='predator-incident'){
+   const ch=p.location==='campo'?['Riunire tutti al riparo','','riparo']:['Ritirarsi con prudenza','','ritirata'];
+   PredatorIncidentEngine.resolve(p,0,ch);
+  }else if(p.kind==='expedition'){
+   const e=S.expeditions.find(x=>x.id===p.expeditionId);
+   if(e)applyExpeditionEventChoice(e,p,0);
+  }else if(p.kind==='abandoned-return'){
+   resolveAbandonedReturn(0,p);
+  }
+  // Una scelta sociale mai effettuata non applica arbitrariamente alcuna norma.
+  S.legacyPendingToResolve=null;
+ }
+ if(S.returnDecisions?.length)activateNextReturnDecision();
+}
+function tick(){if(S.pending)return false;settleLegacyPending();CivEngine.syncGlobalMorale();S.day++;SpeciesExperience.beginBreedingDay();DomesticationProgressA.beginDay();const s=season();let severe=false;
  const faunaBefore={};
  for(const [id,r] of Object.entries(S.regions)){
    // Unobserved places continue to change, but information remains at the last observation.
