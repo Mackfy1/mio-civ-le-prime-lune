@@ -168,7 +168,15 @@ try{
     const diff=S.feed.filter(f=>f.title==='Un animale nei dintorni').length-countBefore;
     if(result?.result!=='avvistamento'||diff!==1||EventSchedule59.count(S.eventLab.ledger['avvistamento-fauna'])!==1)
       throw Error('Avvistamento non attraversa il percorso unico Atlante: '+JSON.stringify({result,diff,ledger:S.eventLab.ledger['avvistamento-fauna']}));
-    if(localStorage.getItem('miociv-v162-unified-pilot-local')!==saveBefore)throw Error('Test motore ha scritto il salvataggio');
+    const signalRows=S.eventLab.signalHistory||[];
+    if(signalRows.at(-1)?.outcome!=='accepted'||signalRows.at(-1)?.eventId!=='avvistamento-fauna')throw Error('Storico segnale accettato assente');
+    const report=EventLab.diagnostic(),record=report.events.find(e=>e.id==='avvistamento-fauna');
+    if(record?.signalHistory?.[0]?.outcome!=='accepted')throw Error('Diagnosi non esporta segnale ricevuto');
+    const count=S.feed.filter(f=>f.title==='Un animale nei dintorni').length;
+    S.day=5;EventLab.receiveSignal('predator.sighting.safe',{regionId:'r1',species:'Cinghiale'});
+    if(S.eventLab.signalHistory.at(-1)?.outcome!=='filtered'||S.feed.filter(f=>f.title==='Un animale nei dintorni').length!==count)
+      throw Error('Segnale filtrato non registrato oppure cronaca duplicata');
+        if(localStorage.getItem('miociv-v162-unified-pilot-local')!==saveBefore)throw Error('Test motore ha scritto il salvataggio');
    }finally{
     Object.assign(PredatorIncidentEngine,methods);S=JSON.parse(before);
    }
