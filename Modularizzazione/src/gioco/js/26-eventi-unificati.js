@@ -175,6 +175,17 @@ const UnifiedEventDispatcher={
     this.claims.delete(raw);
     return {ok:false,message:outcome?.message||'Scelta non applicata.'};
    }
+   // Solo il risolutore nativo ha gia' applicato gli effetti. Si registra il FATTO
+   // storico nel ledger condiviso, senza eseguire una seconda azione o secondo trigger.
+   // Gli ID stabili delle scelte derivano dal registro locale, mai dal JSON.
+   if(id&&['social','predator-incident','expedition','abandoned-return'].includes(raw.kind)){
+    const stableChoice=NativeSlots.choiceId(id,choice,index,raw);
+    const ledger=S.eventLab?.ledger;
+    if(typeof stableChoice==='string'&&ledger&&typeof ledger==='object'&&!Array.isArray(ledger)){
+     const old=ledger[id],key='native:'+id+':'+(EventSchedule59.count(old)+1);
+     ledger[id]=EventSchedule59.done(EventSchedule59.pending(old,key,S.day),S.day,stableChoice,'decision');
+    }
+   }
    this.claims.set(raw,'done');
    return {ok:true,pending,committed:outcome.committed===true};
   }catch(error){
