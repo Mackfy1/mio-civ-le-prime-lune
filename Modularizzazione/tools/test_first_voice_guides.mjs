@@ -32,10 +32,10 @@ try{
  probe('Gioco',String.raw`(function(){let out={ok:false};try{
  const source=__PACK__;
  const scenarios=[
-  ['chief','forza','Chi guiderà il nostro popolo?','force',-1],
-  ['council','memoria','Chi prenderà posto nel consiglio?','tradition',-1],
-  ['assembly','parola','Come ascolteremo tutte le voci?','authority',3],
-  ['guides','esperienza','Come riconosceremo una guida temporanea?',null,null],
+  ['chief','forza','È stato riconosciuto il bisogno di un capo.','force',-1],
+  ['council','memoria','La comunità ha affidato le decisioni a un consiglio.','tradition',-1],
+  ['assembly','parola','La comunità ha scelto di discutere le decisioni in assemblea.','authority',3],
+  ['guides','esperienza','Il popolo ha scelto guide diverse per compiti diversi.',null,null],
   ['consiglio-anziani','esperienza-riconosciuta','Consiglio degli Anziani', 'individualism',1]
  ];
  const original=JSON.parse(JSON.stringify(S));const scenariosDone=[];
