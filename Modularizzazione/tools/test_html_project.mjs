@@ -20,6 +20,7 @@ const probe=String.raw`
   api.apply({...original,events:original.events.map(e=>e.id===event.id?event:e)});
   const urlOriginal=URL.createObjectURL,blobs=[];
   URL.createObjectURL=function(blob){blobs.push(blob);return urlOriginal.call(URL,blob);};
+  document.getElementById('testHtmlProbe')?.remove();
   document.querySelector('[data-act="save-html"]').click();
   URL.createObjectURL=urlOriginal;
   const blob=blobs.find(x=>x.type.startsWith('text/html'));
@@ -46,7 +47,7 @@ const probe=String.raw`
 try{
  const html=fs.readFileSync(path.join(root,'dist','MioCiv_Atlante_Modulare_CANDIDATO.html'),'utf8');
  const file=path.join(folder,'Atlante.html');
- fs.writeFileSync(file,html.replace(/<\/body>/i,'<script>'+probe+'</script></body>'));
+ fs.writeFileSync(file,html.replace(/<\/body>/i,'<script id="testHtmlProbe">'+probe+'</script></body>'));
  const output=execFileSync(chrome,['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--disable-background-networking','--no-first-run','--virtual-time-budget=11000','--dump-dom',pathToFileURL(file).href],{encoding:'utf8',timeout:90000,maxBuffer:40*1024*1024,stdio:['ignore','pipe','pipe']});
  const match=output.match(/<pre id="html-project-result">([^<]*)<\/pre>/);
  assert.ok(match,'Risultato del test HTML non prodotto');
