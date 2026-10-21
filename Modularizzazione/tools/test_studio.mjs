@@ -70,6 +70,16 @@ function browserProbe(){
   // Controllare anche la validazione dell'intero catalogo e l'identita' degli altri governi.
   if(!['chief','assembly','guides'].every(id=>Number.isInteger(foundation.authorityPoints[id])))
     throw Error('La configurazione delle istituzioni ha cancellato altri governi');
+  // Due schede, una catena: i criteri si modificano dal secondo evento,
+  // il motore storico usa il contratto del primo senza doppia esecuzione.
+  click('select','criteri-guide');
+  const councilCriterion=root.querySelector('[data-kind="leadership-axis"][data-key="council|memoria|tradition"]');
+  if(!councilCriterion)throw Error('Editor dei criteri delle guide assente');
+  councilCriterion.value='-2';
+  councilCriterion.dispatchEvent(new Event('change',{bubbles:true}));
+  const linked=window.AtlasCatalogAPI.snapshot().events.find(e=>e.id==='prima-voce')?.foundation?.criteria?.council?.memoria;
+  if(linked?.deltas?.tradition!==-2)throw Error('Seconda scheda non aggiorna la conseguenza reale del governo');
+  if(!root.querySelector('[data-act="select"][data-info="prima-voce"]'))throw Error('Collegamento esplicito tra schede mancante');
   // Spedizioni: la scelta dell'editor aggiorna il parametro letto dal flusso originale.
   click('select','sped-isolamento');
   const expeditionDelay=root.querySelector('[data-kind="expedition-delay"][data-key="expeditionExtraDelay"]');
