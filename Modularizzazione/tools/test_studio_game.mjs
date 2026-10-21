@@ -483,7 +483,7 @@ try{
        actions:[{op:'stock.food.delta',target:'main',value:-2},{op:'morale.delta',value:2}]},
       {id:'rinviare',label:'Rinvio',description:'Nessuna risposta',actions:[{op:'morale.delta',value:-1}]}],
      delivery:'decision',activation:EventSchedule59.defaults()};
-    const cat=JSON.parse(JSON.stringify(S.unifiedCatalog));cat.events.push(event);
+    const cat=JSON.parse(JSON.stringify(S.unifiedCatalog));cat.events=cat.events.filter(x=>x.mode==='native-presentation');cat.events.push(event);
     UnifiedCatalog44.clean(cat);
     S.unifiedCatalog=cat;S.day=20;S.morale=30;S.pending=null;S.expeditionReports=[];
     S.eventLab.enabled=true;S.eventLab.ledger={};S.eventLab.lastActivationDay=null;
