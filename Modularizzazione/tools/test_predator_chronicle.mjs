@@ -28,6 +28,13 @@ const probe=String.raw`
   eng.random=(_id,salt)=>salt===6?.99:0;
   eng.choose=()=>({name:predatorName,aggression:20});
   eng.location=()=> 'caccia';
+  const native=S.unifiedCatalog.events.find(e=>e.id==='predatore-caccia');
+  if(!native)throw Error('Contratto predatore mancante');
+  native.disabled=true;
+  const blockedFeed=S.feed.length;
+  if(eng.tick(region,id)!==null||S.feed.length!==blockedFeed||Number(inc.encounters)!==before||S.pending)
+    throw Error('Disattivazione effettiva non blocca il motore proprietario');
+  delete native.disabled;
   x.title='CRONACA-PILOTA-UNICA';
   x.text='Avvistato {{specie}} {{luogo}} presso {{regione}}, alba {{giorno}}.';
   x.activation.cooldownDays=1;
