@@ -474,7 +474,7 @@ function saveHtmlProject(){
   script.id='atlasEmbeddedProjectData';
   script.type='application/json';
   script.textContent=JSON.stringify({schema:'miociv-atlas-html-project/1.0',id:'p'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10),catalog}).replace(/</g,'\\u003c');
-  clone.append(script);
+  clone.querySelector('head').prepend(script);
   const html='<!DOCTYPE html>\\n'+clone.outerHTML;
   const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
   const a=document.createElement('a');a.href=url;a.download='MioCiv_Atlante_Progetto_'+new Date().toISOString().slice(0,10)+'.html';
