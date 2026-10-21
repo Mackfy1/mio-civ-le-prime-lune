@@ -12,9 +12,9 @@ const folder=fs.mkdtempSync(path.join(os.tmpdir(),'miociv-studio-vuoto-'));
 function browser(app,probe){
  const src=fs.readFileSync(path.join(root,'dist','MioCiv_'+app+'_Modulare_CANDIDATO.html'),'utf8');
  const dest=path.join(folder,app+'.html');
- fs.writeFileSync(dest,src.replace(/<\\/body>/i,'<script>'+probe+'</script></body>'));
+ fs.writeFileSync(dest,src.replace('</body>','<script>'+probe+'</script></body>'));
  const out=execFileSync(chrome,['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--disable-background-networking','--no-first-run','--dump-dom',pathToFileURL(dest).href],{encoding:'utf8',timeout:90000,maxBuffer:30*1024*1024});
- const match=out.match(/<pre id="miociv-clean-probe">([^<]*)<\\/pre>/);
+ const match=out.match(new RegExp('<pre id="miociv-clean-probe">([^<]*)</pre>'));
  assert.ok(match,'Sonda non eseguita: '+app);
  const obj=JSON.parse(match[1].replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&'));
  assert.equal(obj.ok,true,app+': '+(obj.error||JSON.stringify(obj)));
