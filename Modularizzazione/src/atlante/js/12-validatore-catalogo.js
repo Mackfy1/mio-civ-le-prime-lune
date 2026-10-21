@@ -171,6 +171,22 @@ const UnifiedCatalogRules44={
     const entry=this.clone(e);delete entry.activationPolicy;custom.push({...entry,delivery,activation:this.clone(activation)});
    }else throw Error('Modalità evento non ammessa: '+e.id);
   }
+  // Catene causali esplicite: i cicli di prerequisiti tra eventi nuovi
+  // non possono attivarsi spontaneamente e devono essere respinti all'import.
+  const customIds=new Set(custom.map(e=>e.id));
+  const linkedPrerequisite=c=>c.op==='state.check'&&c.param==='civ.evento_completato'&&
+    (c.compare==='eq'&&c.value===true||c.compare==='ne'&&c.value===false);
+  const dependencies=new Map(custom.map(e=>[e.id,e.conditions.filter(linkedPrerequisite)
+    .map(c=>c.context).filter(id=>customIds.has(id))]));
+  const finished=new Set(),walking=new Set();
+  function visitDependency(id){
+   if(walking.has(id))throw Error('Collegamenti fra eventi ciclici senza ingresso: '+id);
+   if(finished.has(id))return;
+   walking.add(id);
+   for(const dependency of dependencies.get(id)||[])visitDependency(dependency);
+   walking.delete(id);finished.add(id);
+  }
+  for(const id of customIds)visitDependency(id);
   if(reference.slice(0,5).some(e=>!nativeSeen.has(e.id)))throw Error('I cinque eventi nativi originali sono obbligatori.');
   if(custom.length>95)throw Error('Troppi eventi nuovi nel catalogo.');
   return {schema:this.schema,version:raw.version,events:[...reference.map(x=>natives.find(y=>y.id===x.id)||this.clone(x)),...authorized.flatMap(x=>{const found=natives.find(y=>y.id===x.id);return found?[found]:[]}),...custom]};
