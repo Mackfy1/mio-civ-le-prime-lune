@@ -2337,7 +2337,7 @@ const UnifiedCatalogRules44={
     if(!EventSchedule59.valid(activation))throw Error('Programmazione evento non valida: '+e.id);
     const delivery=raw.schema==='miociv-unified-events/2.0'?'decision':e.delivery;
     if(!['decision','chronicle'].includes(delivery))throw Error('Tipologia evento programmabile non valida: '+e.id);
-    if(!Array.isArray(e.conditions)||e.conditions.length<1||e.conditions.length>5||!Array.isArray(e.choices)||(delivery==='decision'&&(e.choices.length<1||e.choices.length>(e.id==='governo-riconoscimento'?16:4)))||(delivery==='chronicle'&&e.choices.length!==0))throw Error('Condizioni/scelte del nuovo evento non valide: '+e.id);
+    if(!Array.isArray(e.conditions)||e.conditions.length<1||e.conditions.length>5||!Array.isArray(e.choices)||(delivery==='decision'&&(e.choices.length<1||e.choices.length>(e.id==='governo-riconoscimento'?80:e.id==='governo-fondazione'?40:4)))||(delivery==='chronicle'&&e.choices.length!==0))throw Error('Condizioni/scelte del nuovo evento non valide: '+e.id);
     if(Object.hasOwn(e,'conditionMode')&&!['and','or'].includes(e.conditionMode))throw Error('Operatore condizioni non valido: '+e.id);
     const condSeen=new Set(),chSeen=new Set();
     for(const c of e.conditions){
