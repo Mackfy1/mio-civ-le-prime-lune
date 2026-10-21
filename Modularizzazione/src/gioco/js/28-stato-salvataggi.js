@@ -40,6 +40,12 @@ function normalizeSave(o){
   const record=o.eventLab.ledger[o.pending.ledgerId||o.pending.eventId];
   if(!record||record.status!=='pending'||record.key!==o.pending.occurrenceKey||!o.unifiedCatalog.events.some(d=>d.mode==='registry'&&d.id===o.pending.eventId))o.pending=null;
  }
+ // Migra esclusivamente decisioni storiche senza alterare le coorti o il ledger
+ // degli eventi programmabili.
+ if(['social','predator-incident','expedition','abandoned-return','milestone'].includes(o.pending?.kind)){
+  o.legacyPendingToResolve=o.pending;
+  o.pending=null;
+ }
  if(!o.eventPack||o.eventPack.schema!=="miociv-event-pack/2.0")o.eventPack={schema:"miociv-event-pack/2.0",name:"",events:[],ledger:{},skipped:[],importDay:null};
 
   o.nativeNarratives=NativeNarratives.forSave(o.nativeNarratives);
