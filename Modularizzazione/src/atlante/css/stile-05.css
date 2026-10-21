@@ -38,3 +38,20 @@ body.atlas-editor-max #catalog44Dialog .atlas-518-grid{grid-template-columns:min
 #inspectorContent .atlas519-entry button{background:#e0c089;color:#203226;border:0;border-radius:5px;padding:9px;font-weight:750}
 @media(max-width:950px){body.atlas-editor-open:not(.atlas-editor-max)>.shell{grid-template-columns:110px minmax(0,1fr)!important}body.atlas-editor-open #catalog44Dialog .atlas-518-grid{grid-template-columns:1fr!important}body.atlas-editor-open #catalog44Dialog .cat44-list{max-height:170px}}
 @media(max-width:760px){body.atlas-editor-open>.shell{display:none!important}body.atlas-editor-open #catalog44Dialog.atlas-primary{top:63px;width:100vw;height:calc(100dvh - 63px);padding:9px;z-index:150}body.atlas-editor-open #catalog44Dialog .atlas-518-grid{grid-template-columns:1fr!important}}
+
+/* Sezione istituzioni: stesso sistema visivo dell'editor di eventi */
+#institutionStudioSection{max-width:1500px;width:100%;margin:0 auto}
+.st-ins-layout{display:grid;grid-template-columns:minmax(210px,270px) minmax(0,1fr);gap:20px;align-items:start}
+.st-ins-list,.st-ins-editor{min-width:0}
+.st-ins-list{display:grid;gap:12px;padding:16px;background:#192b2a;border:1px solid #3b5750;border-radius:12px;position:sticky;top:16px}
+.st-ins-items{display:grid;gap:6px;max-height:65vh;overflow:auto}
+.st-ins-editor{display:grid;gap:16px;padding-bottom:30px}
+.st-ins-editor .st-panel{margin:0}
+.st-ins-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.st-ins-grid>.st-panel{min-width:0}
+.st-ins-scopes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.st-ins-scope{padding:10px;border:1px solid #445c56;border-radius:8px}
+.st-ins-scope>label{display:block;margin-bottom:8px}
+.st-ins-scope input[type=checkbox]{accent-color:#e6bd78}
+.st-ins-editor textarea,.st-ins-editor input[type=text],.st-ins-editor select{max-width:100%;box-sizing:border-box}
+@media(max-width:1000px){.st-ins-layout{grid-template-columns:1fr}.st-ins-list{position:static}.st-ins-items{max-height:190px}.st-ins-grid,.st-ins-scopes{grid-template-columns:1fr}}
