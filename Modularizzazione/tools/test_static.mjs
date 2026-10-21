@@ -57,8 +57,8 @@ const sharedRegistry = [];
 for (const app of ["gioco","atlante"]) {
   const cfg=JSON.parse(fs.readFileSync(path.join(root,"config",app+".json"),"utf8"));
   const html=fs.readFileSync(path.join(root,cfg.output),"utf8");
-  const matches=[...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
-  const script=matches.find(([,attrs])=>/\\bid=["']universalRegistryData["']/.test(attrs));
+  const matches=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+  const script=matches.find(([,attrs])=>/\bid=["']universalRegistryData["']/.test(attrs));
   assert.ok(script,app+": manca il registro universale incorporato");
   const data=JSON.parse(script[2]);
   assert.equal(data.schema,"miociv-universal-registry/0.1");
