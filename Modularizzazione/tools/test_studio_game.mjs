@@ -115,6 +115,31 @@ try{
   if(!orPreview.eligible||andPreview.eligible||orPreview.checks.filter(c=>c.pass).length!==1)
     throw Error('AND/OR non applicato realmente da EventLabRules');
 
+  // Test isolato sul CONTRATTO reale di breeding.unlock, senza commit o localStorage.
+  const testSpecies='Cinghiale';
+  const savedMatch=EventSpeciesContract529.matchAll;
+  const savedCompatible=EventSpeciesContract529.compatible;
+  const originalS=JSON.stringify(S);
+  const storageBefore=localStorage.getItem('miociv-v162-unified-pilot-local');
+  const sandboxEvent={id:'test-breeding',conditions:[{op:'species.match'}],choices:[{id:'gestione',label:'Gestione',actions:[{op:'breeding.unlock',route:'preda'}]}]};
+  try{
+   if(!S.domestication)S.domestication={species:{}};
+   if(!S.domestication.species)S.domestication.species={};
+   S.domestication.species[testSpecies]={unlocked:false,route:null,progress:0,controlledGenerations:0};
+   S.unlocked=S.unlocked||{};S.discoveries=S.discoveries||{};
+   S.unlocked.allevamento=false;S.discoveries.allevamento=false;
+   const beforeSandbox=JSON.stringify(S);
+   EventSpeciesContract529.matchAll=()=>[testSpecies];
+   EventSpeciesContract529.compatible=()=>true;
+   const result=EventLab.sandboxChoice(sandboxEvent,sandboxEvent.choices[0],testSpecies);
+   if(!result.ok||!result.isolated||result.before.speciesUnlocked||!result.after.speciesUnlocked||result.after.route!=='preda'||!result.after.discovered||result.after.progress!==0)
+    throw Error('Sandbox allevamento non restituisce lo stato previsto: '+JSON.stringify(result));
+   if(JSON.stringify(S)!==beforeSandbox)throw Error('Sandbox ha mutato S');
+   if(localStorage.getItem('miociv-v162-unified-pilot-local')!==storageBefore)throw Error('Sandbox ha salvato su localStorage');
+  }finally{
+   EventSpeciesContract529.matchAll=savedMatch;EventSpeciesContract529.compatible=savedCompatible;
+   S=JSON.parse(originalS);
+  }
   // Scenario di scarsita' controllato sullo stato vero, non sul valore del lettore.
   S.regions.r1.food=40;S.regions.r1.protectedFood=0;
   const cycle=JSON.parse(JSON.stringify(candidate));
