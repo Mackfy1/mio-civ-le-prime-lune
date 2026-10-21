@@ -20,7 +20,7 @@ const names={eq:'Uguale a',ne:'Diverso da',gt:'Maggiore di',gte:'Almeno',lt:'Min
 const regions=[['main','Campo principale'],...Array.from({length:10},(_,i)=>['r'+(i+1),'Regione '+(i+1)])];
 const sections=[['identity','Identità e storia'],['activation','Attivazione'],['targets','Destinatari'],['choices','Scelte ed effetti'],['links','Collegamenti'],['test','Verifica']];
 const views=[['edit','✎','Editor'],['map','◇','Mappa'],['archive','▤','Archivio'],['registry','⚙','Registro']];
-const state={view:'edit',section:'identity',selected:null,search:'',filter:'registry',group:'',message:'La nuova interfaccia usa il validatore reale del catalogo.',error:false};
+const state={view:'edit',section:'identity',selected:null,search:'',filter:'registry',group:'',registryTab:'parameters',registrySearch:'',message:'La nuova interfaccia usa il validatore reale del catalogo.',error:false};
 const registry=AtlasUniversalRegistry?.data;
 const specs=UnifiedConditionBridge511?.specs||{};
 const ops=registry?.operations||[];
@@ -218,9 +218,27 @@ function archive(d){
  '<table class="st-table"><thead><tr><th>Evento</th><th>Categoria storica</th><th>Stato</th></tr></thead><tbody>'+all.map(x=>'<tr><td>'+esc(x.title)+'</td><td>'+esc(x.category||'storico')+'</td><td>'+(originals.has(x.id)?'Nativo collegato':'Solo documentazione')+'</td></tr>').join('')+'</tbody></table>');
 }
 function registryView(){
- return panel('Vocabolario del Gioco','I parametri sono raggruppati secondo il loro significato, non per codice interno.',
- '<div class="st-grid2">'+field('Categoria',state.group,{kind:'group'},[['','Tutte le categorie'],...groups.map(x=>[x,x])])+'<div class="st-block">'+Object.keys(specs).length+' lettori riconosciuti · '+ops.length+' operazioni · gli ID tecnici restano consultabili.</div></div>'+
- '<table class="st-table"><thead><tr><th>Parametro leggibile</th><th>Ambito</th><th>Categoria</th></tr></thead><tbody>'+Object.entries(specs).filter(([key,s])=>!state.group||groupName(s.group)===state.group).map(([key,s])=>'<tr><td><strong>'+esc(s.label)+'</strong><div class="st-muted">'+esc(key)+'</div></td><td>'+esc(s.scope==='regional'?'Campo':'Civiltà')+'</td><td>'+esc(groupName(s.group))+'</td></tr>').join('')+'</tbody></table>');
+ const catalogParams=registry?.parameters||[];
+ const indexed=new Map(catalogParams.map(p=>[p.id,p]));
+ const query=state.registrySearch.toLocaleLowerCase('it').trim();
+ const isOps=state.registryTab==='operations';
+ const params=Object.entries(specs).filter(([key,s])=>(!state.group||groupName(s.group)===state.group)&&(!query||(key+' '+s.label+' '+groupName(s.group)).toLocaleLowerCase('it').includes(query)));
+ const filteredOps=ops.filter(op=>!query||(op.id+' '+op.label+' '+op.area+' '+op.engine).toLocaleLowerCase('it').includes(query));
+ const typeName={number:'Numero',boolean:'Vero / falso',enum:'Scelta tra valori',set:'Insieme di valori',string:'Testo'};
+ const typesFor=s=>s.type==='number'?'Uguale, diverso, maggiore, almeno, minore, al massimo':s.type==='set'||s.type==='string'?'Uguale, diverso, contiene, non contiene':'Uguale, diverso';
+ const status=param=>param?'Dichiarato nel Registro condiviso':'Presente nel lettore, assente dal Registro condiviso';
+ return panel('Dizionario delle capacità del Gioco',
+  'Le condizioni leggono lo stato. Le operazioni agiscono sullo stato tramite i motori: non tutti i parametri leggibili sono modificabili da un evento.',
+  '<div class="st-registry-summary"><strong>'+Object.keys(specs).length+' lettori di condizioni</strong><strong>'+catalogParams.length+' parametri dichiarati</strong><strong>'+ops.length+' operazioni di effetto</strong></div>'+
+  '<div class="st-registry-controls">'+button('Parametri e condizioni ('+Object.keys(specs).length+')','registryTab','parameters',isOps?'':'st-btn-primary')+button('Effetti e operazioni ('+ops.length+')','registryTab','operations',isOps?'st-btn-primary':'')+'</div>'+
+  '<label class="st-field"><span>Cerca nel Registro</span><input id="stRegistrySearch" type="search" placeholder="Cerca per nome, ID o motore" value="'+esc(state.registrySearch)+'"></label>'+
+  (isOps?
+   '<p class="st-muted">'+filteredOps.length+' operazioni mostrate su '+ops.length+'. Campi richiesti e motore dichiarato provengono dal Registro condiviso; la validazione finale avviene nel motore del Gioco.</p>'+
+   '<div class="st-registry-list">'+filteredOps.map(op=>'<details class="st-registry-entry"><summary><strong>'+esc(op.label)+'</strong><code>'+esc(op.id)+'</code><span>'+esc(op.area)+'</span></summary><div class="st-registry-details"><div><b>Argomenti dichiarati</b>: '+(op.fields||[]).map(f=>'<code>'+esc(f)+'</code>').join(' ')+'</div><div><b>Motore</b>: '+esc(op.engine||'Non specificato')+'</div><div><b>Richiede una condizione sulla specie</b>: '+(op.requiresSpeciesCondition?'Sì':'No')+'</div><p>Il Registro definisce i nomi dei campi, non tutti i loro intervalli ammessi. Gli effetti sono convalidati dal contratto eseguibile.</p></div></details>').join('')+'</div>'
+   :
+   '<div class="st-grid2">'+field('Categoria',state.group,{kind:'group'},[['','Tutte le categorie'],...groups.map(x=>[x,x])])+'<div class="st-block">'+params.length+' parametri visualizzati · '+catalogParams.length+' voci nel Registro condiviso</div></div>'+
+   '<div class="st-registry-list">'+params.map(([key,s])=>{const p=indexed.get(key);return '<details class="st-registry-entry"><summary><strong>'+esc(s.label)+'</strong><code>'+esc(key)+'</code><span>'+esc(groupName(s.group))+'</span></summary><div class="st-registry-details"><div><b>Ambito</b>: '+esc(s.scope==='regional'?'Campo / regione':'Civiltà globale')+'</div><div><b>Tipo</b>: '+esc(typeName[s.type]||s.type||'Non definito')+'</div><div><b>Confronti disponibili</b>: '+esc(typesFor(s))+'</div>'+(s.values?'<div><b>Valori previsti</b>: '+s.values.map(esc).join(', ')+'</div>':'')+'<div><b>Chiave di contesto</b>: '+(p?.contextKeyRequired?'Richiesta':'Non richiesta')+'</div><div><b>Disponibilità</b>: '+esc(status(p))+'</div><div><b>Modificabilità diretta</b>: '+(p?.readonly?'Sola lettura (modifiche tramite operazioni dedicate, se disponibili)':'Non dichiarata dal Registro')+'</div><p>Disponibilità durante la partita: dipende dai dati effettivamente prodotti dai motori; il Registro non certifica che ogni valore sia sempre presente.</p></div></details>'}).join('')+'</div>'
+  ));
 }
 function map(d){
  const all=d.events.filter(e=>e.mode==='registry'),hist=JSON.parse(by('atlasData').textContent).events||[];
