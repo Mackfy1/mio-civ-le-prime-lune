@@ -7,7 +7,7 @@ const UnifiedCatalogRules44={
   if(typeof x!=='string'||x.length>16000)return false;
   const tokens=x.match(/\{\{[^{}]*\}\}/g)||[];
   const rest=x.replace(/\{\{[^{}]*\}\}/g,'');
-  return !rest.includes('{{')&&!rest.includes('}}')&&tokens.every(t=>['{{originale}}','{{giorno}}','{{regione}}','{{specie}}'].includes(t));
+  return !rest.includes('{{')&&!rest.includes('}}')&&tokens.every(t=>['{{originale}}','{{giorno}}','{{regione}}','{{specie}}','{{luogo}}'].includes(t));
  },
  clean(raw,reference,restricted,authorized=[]){
   if(!this.exact(raw,['schema','version','events'])||!['miociv-unified-events/2.0','miociv-unified-events/2.1','miociv-unified-events/2.2','miociv-unified-events/2.3','miociv-unified-events/2.4','miociv-unified-events/2.5','miociv-unified-events/2.6','miociv-unified-events/2.7','miociv-unified-events/2.8','miociv-unified-events/2.9','miociv-unified-events/3.0','miociv-unified-events/3.1','miociv-unified-events/3.2','miociv-unified-events/3.3','miociv-unified-events/3.4',this.schema].includes(raw.schema)||!this.text(raw.version,70)||!Array.isArray(raw.events)||raw.events.length<5||raw.events.length>reference.length+authorized.length+95)throw Error('Schema, versione o numero eventi non valido.');
