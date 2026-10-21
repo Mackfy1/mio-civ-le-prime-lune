@@ -55,6 +55,24 @@ function browserProbe(){
       if(!root.querySelector('.st-panel'))throw Error('Scheda '+section+' assente per '+native.id);
     }
   }
+  // Nuova catena: le conseguenze istituzionali devono essere modificabili
+  // dalla stessa scheda usata dagli eventi creati da zero.
+  click('select','governo-fondazione');
+  click('section','choices');
+  const originalPilot=window.AtlasCatalogAPI.snapshot();
+  const councilIndex=originalPilot.events.find(e=>e.id==='governo-fondazione').choices.findIndex(c=>c.actions[0].government==='council');
+  if(councilIndex<0)throw Error('Consiglio programmabile mancante');
+  update('action','authority',5,councilIndex,0);
+  if(window.AtlasCatalogAPI.snapshot().events.find(e=>e.id==='governo-fondazione').choices[councilIndex].actions[0].authority!==5)
+    throw Error('Autorità programmabile non modificabile nel vero editor');
+  click('select','governo-riconoscimento');
+  click('section','choices');
+  update('action','force',2,0,0);
+  update('action','learningFactor',1.03,0,0);
+  const chosenAction=window.AtlasCatalogAPI.snapshot().events.find(e=>e.id==='governo-riconoscimento').choices[0].actions[0];
+  if(chosenAction.force!==2||chosenAction.learningFactor!==1.03)
+    throw Error('Effetti culturali programmabili non salvati');
+  window.AtlasCatalogAPI.apply(originalPilot);
   // Nativi ammessi: accesso, modifica reale delle scelte e validazione del contratto.
   click('select','prima-voce');
   click('section','choices');
