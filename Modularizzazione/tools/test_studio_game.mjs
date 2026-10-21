@@ -1,0 +1,191 @@
+// Prova end-to-end: evento creato dai controlli dell'Atlante, importato ed eseguito nel Gioco.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import {execFileSync} from 'node:child_process';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const chrome=['google-chrome','chromium','chromium-browser'].find(n=>{try{execFileSync('which',[n],{stdio:'ignore'});return true;}catch{return false;}});
+assert.ok(chrome,'Chromium richiesto per il collaudo');
+const folder=fs.mkdtempSync(path.join(os.tmpdir(),'miociv-event-editor-'));
+function check(app,probe){
+ const src=fs.readFileSync(path.join(root,'dist','MioCiv_'+app+'_Modulare_CANDIDATO.html'),'utf8');
+ const target=path.join(folder,app+'.html');
+ fs.writeFileSync(target,src.replace(/<\/body>/i,'<script>'+probe+'</script></body>'));
+ const output=execFileSync(chrome,['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--disable-background-networking','--no-first-run','--dump-dom',pathToFileURL(target).href],
+  {encoding:'utf8',timeout:90000,maxBuffer:30*1024*1024,stdio:['ignore','pipe','pipe']});
+ const match=output.match(/<pre id="miociv-e2e">([^<]*)<\/pre>/);
+ assert.ok(match,'Risultato browser assente per '+app);
+ const obj=JSON.parse(match[1].replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&'));
+ assert.ok(obj.ok,app+': '+JSON.stringify(obj.error));
+ return obj;
+}
+const atlas=String.raw`
+(function(){
+ const out={ok:false};
+ try{
+  const root=document.getElementById('atlasStudioApp');
+  if(!root||!document.body.classList.contains('atlas-studio-mode'))throw Error('La nuova UI non è attiva');
+  const click=(a,info)=>{
+    const query='[data-act="'+a+'"]'+(info!==undefined?'[data-info="'+info+'"]':'');
+    const el=root.querySelector(query);if(!el)throw Error('Pulsante Studio mancante '+query);el.click();
+  };
+  const update=(kind,key,value,i=null,j=null)=>{
+    const query='[data-kind="'+kind+'"][data-key="'+key+'"]'+(i===null?'':'[data-i="'+i+'"]')+(j===null?'':'[data-j="'+j+'"]');
+    const el=root.querySelector(query);if(!el)throw Error('Campo Studio mancante '+query);
+    el.value=String(value);el.dispatchEvent(new Event('change',{bubbles:true}));
+    const status=document.getElementById('stMessage')?.textContent||'';
+    if(status.includes('non salvata'))throw Error('Studio '+status);
+  };
+  click('new');
+  const first=window.AtlasCatalogAPI.snapshot().events.filter(e=>e.mode==='registry').at(-1).id;
+  update('event','title','Le Scorte Diminuiscono');
+  update('event','text','Le scorte cominciano a scarseggiare. Come agisce la comunità?');
+  click('section','activation');
+  update('condition','param','regione.cibo_accessibile',0);
+  update('condition','compare','lt',0);
+  update('condition','value',50,0);
+  click('section','choices');
+  update('choice','id','prima-scelta',0);
+  update('choice','label','Razionare le provviste',0);
+  update('choice','description','Organizzare una distribuzione controllata.',0);
+  click('add-action','0');
+  update('action','value',-1,0,0);
+  click('add-action','0');
+  update('action','op','morale.delta',0,1);
+  click('add-requirement','0');
+  update('requirement','compare','gte',0,0);
+  update('requirement','value',1,0,0);
+  const mine=window.AtlasCatalogAPI.snapshot().events.find(e=>e.id===first);
+  if(!mine||mine.conditions[0].param!=='regione.cibo_accessibile'||mine.conditions[0].value!==50||mine.choices[0].actions[0].value!==-1||mine.choices[0].actions[1].op!=='morale.delta'||mine.choices[0].when[0].value!==1)
+    throw Error('Primo evento non validato nel nuovo Studio');
+  click('new');
+  const second=window.AtlasCatalogAPI.snapshot().events.filter(e=>e.mode==='registry').at(-1).id;
+  update('event','title','Dopo le Scorte');
+  update('event','text','La comunità torna sulla decisione precedente.');
+  click('section','activation');
+  update('condition','param','civ.evento_completato',0);
+  update('condition','context',first+'#prima-scelta',0);
+  click('section','choices');
+  update('choice','id','prima-scelta',0);
+  update('choice','label','Registrare il seguito',0);
+  click('add-action','0');
+  update('action','op','chronicle.add',0,0);
+  const catalog=JSON.parse(localStorage.getItem('miociv-atlante-catalogo-v529'));
+  const follow=catalog?.events?.find(e=>e.id===second);
+  if(!follow||follow.conditions[0].context!==first+'#prima-scelta')throw Error('Catena Studio non persistita');
+  window.AtlasCatalogAPI.validate(catalog);
+  out.ok=true;out.catalog=catalog;out.id=first;out.follow=second;
+  out.conditions=mine.conditions.length;out.operations=mine.choices[0].actions.length;
+ }catch(e){out.error=String(e.stack||e);}
+ const el=document.createElement('pre');el.id='miociv-e2e';el.textContent=JSON.stringify(out);document.body.append(el);
+})();
+`;
+try{
+ const a=check('Atlante',atlas);
+ const game=String.raw`
+(function(){
+ const out={ok:false};
+ try{
+  const candidate=__CATALOG__;
+  const id=__ID__,followId=__FOLLOW__;
+  S.pending=null;
+  S.expeditionReports=[];
+  S.eventLab.enabled=false;
+  S.eventLab.ledger={};
+  S.eventLab.lastActivationDay=null;
+  S.day=12;
+  // Scenario di scarsita' controllato sullo stato vero, non sul valore del lettore.
+  S.regions.r1.food=40;S.regions.r1.protectedFood=0;
+  const cycle=JSON.parse(JSON.stringify(candidate));
+  const first=cycle.events.find(e=>e.id===id);
+  first.conditions=[{...UnifiedConditionBridge511.default('civ.evento_completato'),context:followId+'#prima-scelta'}];
+  let cyclicRejected=false;
+  try{UnifiedCatalog44.clean(cycle);}catch(_){cyclicRejected=true;}
+  if(!cyclicRejected)throw Error('Dipendenza circolare non respinta');
+  UnifiedCatalog44.install(candidate);
+  EventLab.enable();
+  // Il catalogo distribuito contiene gia eventi di prova con priorita precedente:
+  // farli risolvere normalmente, senza cancellarli o falsificare il loro ledger.
+  let activated=false;
+  const earlier=[];
+  for(let step=0;step<30;step++){
+   const fired=EventLab.evaluateNow();
+   if(fired&&S.pending?.eventId===id){activated=true;break;}
+   if(S.pending?.kind==='registry-lab'){
+    const previous=S.pending,ev=EventLab.event(previous);
+    if(!ev)throw Error('Evento antecedente non presentabile: '+previous.eventId);
+    let done=false;
+    for(let i=0;i<ev.choices.length;i++){
+     const outcome=EventLab.commit(previous,i,ev.choices[i]);
+     if(outcome.ok){done=true;break;}
+    }
+    if(!done)throw Error('Non si riesce a risolvere evento antecedente: '+previous.eventId);
+    earlier.push(previous.eventId);
+   }
+   S.day++;
+  }
+  if(!activated||S.pending?.eventId!==id)throw Error('Evento non attivato dal motore dopo 30 albe di laboratorio; precedenti: '+earlier.join(','));
+  const live=EventLab.current().drafts.find(e=>e.id===id);
+  if(EventLab.availableChoices(live).length!==1)throw Error('Scelta con requisito valido non mostrata');
+  const blocked=JSON.parse(JSON.stringify(live));
+  blocked.choices[0].when=[{...UnifiedConditionBridge511.default('tempo.alba'),compare:'gte',value:9999}];
+  if(EventLab.availableChoices(blocked).length!==0)throw Error('Scelta con requisito falso ancora disponibile');
+  const initialMorale=S.morale;
+  const settlement=ResourceEventDelta57.settlements(S)[0];
+  const initialFood=settlement.food;
+  const p=S.pending,ev=EventLab.event(p);
+  if(!ev||!ev.choices.some(c=>c[2]==='prima-scelta'))throw Error('Decisione non presentata');
+  const result=EventLab.commit(p,0,ev.choices[0]);
+  if(!result.ok||S.pending)throw Error('Decisione non confermata: '+JSON.stringify(result));
+  const expected=Math.min(100,initialMorale+1);
+  if(S.morale!==expected)throw Error('Motore effetti: morale '+S.morale+' atteso '+expected);
+  if(S.regions[settlement.id].food!==initialFood-1)throw Error('Consumo scorte non registrato: '+S.regions[settlement.id].food+' atteso '+(initialFood-1));
+  const completed=EventAdapter.readParam('civ.evento_completato',{}, {contextKey:id});
+  if(completed!==true)throw Error('Collegamento a evento registrato non leggibile');
+  if(EventAdapter.readParam('civ.evento_completato',{}, {contextKey:id+'#prima-scelta'})!==true||
+     EventAdapter.readParam('civ.evento_completato',{}, {contextKey:id+'#scelta-mai-presa'})!==false)
+   throw Error('Collegamento al ramo della scelta errato');
+  const linked=UnifiedConditionBridge511.default('civ.evento_completato');
+  linked.context=id+'#prima-scelta';linked.value=true;
+  if(!UnifiedConditionBridge511.valid(linked)||!UnifiedConditionBridge511.observe(linked, c=>UnifiedConditionBridge511.readGame(c)).pass)
+   throw Error('Una condizione collegata a evento concluso non risulta soddisfatta');
+  const ledger=S.eventLab.ledger[id];
+  if(ledger?.status!=='done'||ledger.count!==1)throw Error('Registro dell evento non persistente');
+  const persisted=JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local'));
+  if(persisted?.eventLab?.ledger[id]?.status!=='done')throw Error('Salvataggio non contiene la decisione');
+  S=JSON.parse(JSON.stringify(persisted));S.day+=1;
+  const follow=EventLab.current().drafts.find(e=>e.id===followId);
+  if(!follow)throw Error('Secondo evento non importato');
+  if(!UnifiedConditionBridge511.observe(follow.conditions[0],c=>UnifiedConditionBridge511.readGame(c)).pass)
+    throw Error('Collegamento causale non verificato dopo il primo evento');
+  let followActivated=false;
+  for(let step=0;step<30;step++){
+   const fired=EventLab.evaluateNow();
+   if(fired&&S.pending?.eventId===followId){followActivated=true;break;}
+   if(S.pending?.kind==='registry-lab'){
+    const earlier=S.pending,shown=EventLab.event(earlier);
+    if(!shown)throw Error('Evento intermedio non presentabile: '+earlier.eventId);
+    let done=false;
+    for(let i=0;i<shown.choices.length;i++)if(EventLab.commit(earlier,i,shown.choices[i]).ok){done=true;break;}
+    if(!done)throw Error('Evento intermedio non risolvibile: '+earlier.eventId);
+   }
+   S.day++;
+  }
+  if(!followActivated||S.pending?.eventId!==followId)throw Error('Secondo evento non attivato dopo il primo');
+  const second=S.pending,decision=EventLab.event(second);
+  if(!decision||!EventLab.commit(second,0,decision.choices[0]).ok)
+   throw Error('Secondo evento non risolto');
+  if(S.eventLab.ledger[followId]?.status!=='done')throw Error('Manca la conclusione del seguito');
+  const afterBoth=JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local'));
+  S=JSON.parse(JSON.stringify(afterBoth));S.day++;
+  const twice=EventLab.evaluateNow();
+  if((twice&&[id,followId].includes(S.pending?.eventId))||S.eventLab.ledger[id].count!==1||S.eventLab.ledger[followId].count!==1)throw Error('Duplicazione dopo caricamento');
+  out.ok=true;out.id=id;out.follow=followId;out.activated=activated;out.moraleFrom=initialMorale;out.moraleTo=S.morale;out.foodFrom=initialFood;out.foodTo=initialFood-1;out.repeatPrevented=!twice;
+ }catch(e){out.error=String(e.stack||e);}
+ const el=document.createElement('pre');el.id='miociv-e2e';el.textContent=JSON.stringify(out);document.body.append(el);
+})();`.replace('__CATALOG__',JSON.stringify(a.catalog)).replace('__ID__',JSON.stringify(a.id)).replace('__FOLLOW__',JSON.stringify(a.follow));
+ const g=check('Gioco',game);
+ console.log('PASS E2E editor Atlas → JSON validato → Gioco → scelta → effetti → salvataggio → non duplicazione',JSON.stringify({id:a.id,conditions:a.conditions,operations:a.operations,moraleFrom:g.moraleFrom,moraleTo:g.moraleTo}));
+}finally{fs.rmSync(folder,{recursive:true,force:true});}
