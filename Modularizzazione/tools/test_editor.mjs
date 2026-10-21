@@ -76,18 +76,30 @@ try{
   S.eventLab.ledger={};
   S.eventLab.lastActivationDay=null;
   S.day=12;
-  const initialMorale=S.morale;
   UnifiedCatalog44.install(candidate);
   EventLab.enable();
-  const activated=EventLab.evaluateNow();
-  if(!activated||S.pending?.eventId!==id){
-   const draft=EventLab.current().drafts.find(e=>e.id===id);
-   const c=draft?.conditions?.[0];
-   const facts={day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()};
-   throw Error('Evento non attivato dal motore: '+JSON.stringify({activated,pending:S.pending,enabled:S.eventLab.enabled,last:S.eventLab.lastActivationDay,
-    condition:c,actual:c?.op==='state.check'?UnifiedConditionBridge511.readGame(c):null,
-    preview:draft?EventLabRules.preview(draft,facts):null}));
+  // Il catalogo distribuito contiene gia eventi di prova con priorita precedente:
+  // farli risolvere normalmente, senza cancellarli o falsificare il loro ledger.
+  let activated=false;
+  const earlier=[];
+  for(let step=0;step<30;step++){
+   const fired=EventLab.evaluateNow();
+   if(fired&&S.pending?.eventId===id){activated=true;break;}
+   if(S.pending?.kind==='registry-lab'){
+    const previous=S.pending,ev=EventLab.event(previous);
+    if(!ev)throw Error('Evento antecedente non presentabile: '+previous.eventId);
+    let done=false;
+    for(let i=0;i<ev.choices.length;i++){
+     const outcome=EventLab.commit(previous,i,ev.choices[i]);
+     if(outcome.ok){done=true;break;}
+    }
+    if(!done)throw Error('Non si riesce a risolvere evento antecedente: '+previous.eventId);
+    earlier.push(previous.eventId);
+   }
+   S.day++;
   }
+  if(!activated||S.pending?.eventId!==id)throw Error('Evento non attivato dal motore dopo 30 albe di laboratorio; precedenti: '+earlier.join(','));
+  const initialMorale=S.morale;
   const p=S.pending,ev=EventLab.event(p);
   if(!ev||!ev.choices.some(c=>c[2]==='prima-scelta'))throw Error('Decisione non presentata');
   const result=EventLab.commit(p,0,ev.choices[0]);
@@ -100,7 +112,7 @@ try{
   if(persisted?.eventLab?.ledger[id]?.status!=='done')throw Error('Salvataggio non contiene la decisione');
   S=JSON.parse(JSON.stringify(persisted));S.day+=1;
   const twice=EventLab.evaluateNow();
-  if(twice||S.eventLab.ledger[id].count!==1)throw Error('Duplicazione dopo caricamento');
+  if((twice&&S.pending?.eventId===id)||S.eventLab.ledger[id].count!==1)throw Error('Duplicazione dopo caricamento');
   out.ok=true;out.id=id;out.activated=activated;out.moraleFrom=initialMorale;out.moraleTo=S.morale;out.repeatPrevented=!twice;
  }catch(e){out.error=String(e.stack||e);}
  const el=document.createElement('pre');el.id='miociv-e2e';el.textContent=JSON.stringify(out);document.body.append(el);
