@@ -61,7 +61,7 @@ const migratedNativeIds={"prima-voce":"governo-fondazione","criteri-guide":"gove
 const migratedIds=new Set(Object.keys(migratedNativeIds));
 const promotedIds=new Set(Object.values(migratedNativeIds));
 
-const allowed=e=>e.mode==='registry'||(e.mode==='native-presentation'&&!['tutorial','origin'].includes(e.kind));
+const allowed=e=>e.mode==='registry';
 const current=()=>{const d=data();const replacement=migratedNativeIds[state.selected];if(replacement&&d.events.some(e=>e.id===replacement&&e.mode==='registry'))state.selected=replacement;return d.events.find(e=>e.id===state.selected&&allowed(e))||null;};
 function msg(value,error=false){state.message=value;state.error=error;const box=by('stMessage');if(box){box.textContent=value;box.style.color=error?'#ffd2a1':'#bedbcb';}}
 function patch(fn,silent=false){
@@ -428,14 +428,14 @@ function nativeRecords(d){
  }),...historical.filter(e=>!originalIds.has(e.id)).map(e=>({...e,mode:'historical-only'}))];
 }
 function archive(d){
- const records=nativeRecords(d),q=state.archiveSearch.toLocaleLowerCase('it').trim();
- const filtered=records.filter(e=>!q||(e.title+' '+e.id+' '+(e.runtime||'')).toLocaleLowerCase('it').includes(q));
- return panel('Archivio dei contratti nativi e delle schede storiche','L’archivio distingue i collegamenti presenti da quelli rimossi editorialmente. La rimozione non disattiva la meccanica originale.',
- '<label for="stArchiveSearch">Cerca per nome, ID o contratto</label><input class="st-search" id="stArchiveSearch" type="search" value="'+esc(state.archiveSearch)+'" placeholder="Es. memoria-scorte">'+
- '<p class="st-hint">'+filtered.length+' risultati · '+d.events.filter(e=>e.mode==='native-presentation').length+' contratti nativi · '+records.filter(e=>e.mode==='historical-only').length+' schede solo documentali</p>'+
- '<table class="st-table"><thead><tr><th>Evento</th><th>Contratto</th><th>Stato</th></tr></thead><tbody>'+
- filtered.map(e=>'<tr><td>'+esc(e.title||e.id)+'<p class="st-hint">'+esc(e.id)+'</p></td><td>'+esc(e.runtime||e.kind||'—')+'</td><td>'+(e.mode==='native-presentation'?(e.disabled===true?'Disattivato nel motore predatori':'Nativo collegato'):e.mode==='editorially-removed'?'Rimosso dal catalogo; motore invariato '+(!['origin','tutorial'].includes(e.kind)?button('Ripristina collegamento','restore-native',e.id):''):'Solo documentazione')+'</td></tr>').join('')+'</tbody></table>');
+ const q=state.archiveSearch.toLocaleLowerCase('it').trim();
+ const records=d.events.filter(e=>e.mode==='registry'&&(!q||(e.title+' '+e.id).toLocaleLowerCase('it').includes(q)));
+ return panel('Archivio degli eventi personalizzati','Nessun evento preinstallato: crea eventi da zero oppure importa un catalogo.',
+ '<label for="stArchiveSearch">Cerca evento</label><input class="st-search" id="stArchiveSearch" type="search" value="'+esc(state.archiveSearch)+'">'+
+ '<p class="st-hint">'+records.length+' eventi programmabili</p>'+
+ records.map(e=>'<div class="st-subcard"><strong>'+esc(e.title)+'</strong><p>'+esc(e.id)+'</p></div>').join(''));
 }
+
 function timeline(d){
  const nativeStart={'memoria-scorte':3,'prima-voce':12,'oltre-visibile':100,'primo-patto':180,'primo-boccone':240,'uno-molti':720,'confini':1800,'via-forza':2880,'peso-riforma':3150};
  const nativeLabels={'memoria-scorte':'Memoria delle scorte','prima-voce':'La Prima Voce','oltre-visibile':'Oltre il visibile','primo-patto':'Il primo patto','primo-boccone':'Il primo boccone','uno-molti':'Uno e molti','confini':'I confini','via-forza':'La via della forza','peso-riforma':'Il peso della riforma'};
