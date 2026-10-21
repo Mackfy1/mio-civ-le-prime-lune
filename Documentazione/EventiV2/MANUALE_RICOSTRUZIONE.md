@@ -24,7 +24,9 @@ Hash Git/blob verificati: catalogo aeae9813e9995df267f62c21f9fc8877dcea6951; reg
 - eventi/memoria-scorte.md — «La fame alle nostre spalle» (scelta preliminare, soglia alba 3).
 - eventi/prima-voce.md — «La Prima Voce» (soglia alba 12).
 - eventi/criteri-guide.md — «Il riconoscimento delle guide» (deciso immediatamente dopo la prima istituzione).
-- Tutte le altre 40 schede, incluse Origini e Tutorial: **NON ANCORA DOCUMENTATE**. Lo stato preciso e gli ID sono in INDICE_CENSIMENTO.md. Non attribuire loro completezza a causa del registro.
+- origini/origine-esploratori.md, origine-mandrie.md, origine-nuove-terre.md, origine-oltre-orizzonte.md — quattro Origini, con il flusso di generazione mondo in ORIGINI_MECCANICHE_CONDIVISE.md.
+- tutorial/tutorial-lavoro.md — tutorial in sei schermate, appendice con codice e narrazioni originali.
+- Le quattro Origini e il Tutorial lavoro hanno ora schede individuali verificate staticamente; **restano 35 contratti senza scheda approfondita**. Lo stato preciso e gli ID sono in INDICE_CENSIMENTO.md. Non attribuire loro completezza a causa del registro.
 
 I file delle schede adottano A–K: identità, testi, condizioni, destinatari, scelte, meccanica, persistenza, dipendenze, separazione evento/motore, specifica futura, test di equivalenza. Gli effetti indiretti devono arrivare alla scrittura dello stato, e i nomi delle variabili narrative non sostituiscono il testo originale. Dove non c'è una conferma sul codice o sul runtime, lo stato rimane aperto.
 
