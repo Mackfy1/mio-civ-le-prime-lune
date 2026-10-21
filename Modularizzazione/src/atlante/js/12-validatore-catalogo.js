@@ -7,7 +7,7 @@ const UnifiedCatalogRules44={
   if(typeof x!=='string'||x.length>16000)return false;
   const tokens=x.match(/\{\{[^{}]*\}\}/g)||[];
   const rest=x.replace(/\{\{[^{}]*\}\}/g,'');
-  return !rest.includes('{{')&&!rest.includes('}}')&&tokens.every(t=>['{{originale}}','{{giorno}}','{{regione}}','{{specie}}','{{luogo}}'].includes(t));
+  return !rest.includes('{{')&&!rest.includes('}}')&&tokens.every(t=>['{{originale}}','{{giorno}}','{{regione}}','{{specie}}','{{luogo}}','{{segnale}}'].includes(t));
  },
  clean(raw,reference,restricted,authorized=[]){
   if(!this.exact(raw,['schema','version','events'])||!['miociv-unified-events/2.0','miociv-unified-events/2.1','miociv-unified-events/2.2','miociv-unified-events/2.3','miociv-unified-events/2.4','miociv-unified-events/2.5','miociv-unified-events/2.6','miociv-unified-events/2.7','miociv-unified-events/2.8','miociv-unified-events/2.9','miociv-unified-events/3.0','miociv-unified-events/3.1','miociv-unified-events/3.2','miociv-unified-events/3.3','miociv-unified-events/3.4',this.schema].includes(raw.schema)||!this.text(raw.version,70)||!Array.isArray(raw.events)||raw.events.length<5||raw.events.length>reference.length+authorized.length+95)throw Error('Schema, versione o numero eventi non valido.');
@@ -66,7 +66,7 @@ const UnifiedCatalogRules44={
    }else if(e.mode==='registry'){
     if(!this.exact(e,raw.schema==='miociv-unified-events/2.0'?['mode','id','title','text','conditions','choices']:['miociv-unified-events/2.6','miociv-unified-events/2.7','miociv-unified-events/2.8','miociv-unified-events/2.9','miociv-unified-events/3.0','miociv-unified-events/3.1','miociv-unified-events/3.2','miociv-unified-events/3.3',this.schema].includes(raw.schema)?raw.schema==='miociv-unified-events/2.6'&&Object.hasOwn(e,'activationPolicy')?['mode','id','title','text','conditions','choices','delivery','activationPolicy']:['mode','id','title','text','conditions','choices','delivery','activation',...(raw.schema===this.schema&&Object.hasOwn(e,'conditionMode')?['conditionMode']:[]),...(raw.schema===this.schema&&Object.hasOwn(e,'triggerSource')?['triggerSource']:[])]:['mode','id','title','text','conditions','choices','delivery'])||typeof e.id!=='string'||!/^[-a-z0-9]{3,60}$/.test(e.id)||registrySeen.has(e.id)||base.has(e.id)||(restricted&&Object.hasOwn(restricted,e.id))||!this.text(e.title,100)||!this.text(e.text,2500))throw Error('ID o testo evento nuovo non valido: '+e.id);
     if(e.id!=='avvistamento-fauna'&&(e.title.includes('{{luogo}}')||e.text.includes('{{luogo}}')))throw Error('Variabile luogo disponibile solo nel contesto avvistamento fauna: '+e.id);
-    if(Object.hasOwn(e,'triggerSource')&&(raw.schema!==this.schema||e.delivery!=='chronicle'||e.triggerSource!=='predator.sighting.safe'))throw Error('Sorgente di attivazione non supportata: '+e.id);
+    if(Object.hasOwn(e,'triggerSource')&&(raw.schema!==this.schema||e.delivery!=='chronicle'||!['predator.sighting.safe','community.signal.food-shortage','community.signal.health-shortage','community.signal.morale-fragile'].includes(e.triggerSource)))throw Error('Sorgente di attivazione non supportata: '+e.id);
     if(e.triggerSource&&raw.events.some(x=>x!==e&&x.mode==='registry'&&x.triggerSource===e.triggerSource))throw Error('Sorgente contestuale già associata a un altro evento: '+e.triggerSource);
     registrySeen.add(e.id);
     let activation=EventSchedule59.defaults();
