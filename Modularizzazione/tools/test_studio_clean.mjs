@@ -72,6 +72,20 @@ try{
   if(S.unifiedCatalog.events.length!==0)throw Error('Gioco non parte con catalogo vuoto');
   const clean=UnifiedCatalog44.clean(raw);
   if(clean.events.length!==1||clean.events[0].id!==id)throw Error('Il Gioco non valida il JSON Studio');
+  // Verifica il recupero di una vecchia partita che conteneva un evento
+  // dimostrativo dello Studio, senza eliminare i nuovi eventi dell'utente.
+  const oldSave=JSON.parse(JSON.stringify(S));
+  oldSave.unifiedCatalog={...clean,events:[
+   ...clean.events,
+   {...JSON.parse(JSON.stringify(clean.events[0])),id:'governo-fondazione'}
+  ]};
+  delete oldSave.studioEmptyCatalogMigration;
+  const migrated=normalizeSave(oldSave);
+  if(migrated.unifiedCatalog.events.length!==1||
+     migrated.unifiedCatalog.events[0].id!==id||
+     migrated.day!==S.day||
+     migrated.regions.r1.pop!==S.regions.r1.pop)
+   throw Error('Migrazione di un vecchio catalogo Studio non corretta');
   S.pending=null;S.expeditionReports=[];S.day=10;
   S.eventLab.enabled=true;S.eventLab.ledger={};S.eventLab.lastActivationDay=null;
   UnifiedCatalog44.install(clean);
