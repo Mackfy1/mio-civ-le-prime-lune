@@ -6,7 +6,7 @@
       "mode": "registry",
       "id": "governo-fondazione",
       "title": "La Prima Voce",
-      "text": "Nelle prime albe, fra le necessità del campo e le decisioni quotidiane, emerge il bisogno di riconoscere una forma di coordinamento.\n\nA chi affidare le decisioni comuni? Nessuna scelta crea un potere assoluto: le persone potranno continuare a sostenere o contestare le decisioni della guida.",
+      "text": "{{intro_lavoro}}\n\nA chi affidare le decisioni comuni? Nessuna scelta crea un potere assoluto: le persone potranno continuare a sostenere o contestare le decisioni della guida.",
       "conditions": [
         {
           "op": "day.gte",
@@ -92,7 +92,7 @@
       "mode": "registry",
       "id": "governo-riconoscimento",
       "title": "Il riconoscimento delle guide",
-      "text": "La comunità ha riconosciuto una prima forma di governo. Ora deve decidere quali qualità rendano una persona degna di essere ascoltata. La scelta influenzerà l’orientamento della civiltà senza modificare le direttive di lavoro.",
+      "text": "{{intro_istituzione}}\n\nLa scelta stabilirà come si riconoscono le guide, lasciando intatte le direttive del giocatore. Influenzerà l’orientamento della civiltà; l’eventuale piccolo vantaggio all’apprendimento riguarda soltanto attività realmente svolte.",
       "conditions": [
         {
           "op": "state.check",
