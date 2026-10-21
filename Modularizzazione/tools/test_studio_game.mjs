@@ -252,6 +252,32 @@ try{
    if(JSON.stringify(S)!==before||localStorage.getItem('miociv-v162-unified-pilot-local')!==saved)
      throw Error('Anteprima economica ha modificato partita o salvataggio');
   }
+  // Evento decisionale alimentare: verifica contratto, condizione regionale
+  // e anteprima reale senza mutare le scorte o il salvataggio.
+  {
+   const crisis={
+    mode:'registry',id:'decisione-crisi-scorte',title:'Il peso delle ultime provviste',
+    text:'Le scorte del campo principale scarseggiano.',
+    conditions:[
+     {op:'state.check',param:'regione.autonomia',compare:'lte',target:'main',value:3,context:''},
+     {op:'state.check',param:'tempo.alba',compare:'gte',target:'global',value:10,context:''}],
+    choices:[
+     {id:'pasto-comunitario',label:'Offrire un piccolo pasto',description:'Spende cibo libero, migliora il morale.',
+      when:[{op:'state.check',param:'regione.cibo_accessibile',compare:'gte',target:'main',value:2,context:''}],
+      actions:[{op:'stock.food.delta',target:'main',value:-2},{op:'morale.delta',value:1}]},
+     {id:'conservare-scorte',label:'Conservare le provviste',description:'Nessun cambiamento alle scorte.',actions:[]}],
+    delivery:'decision',
+    activation:{mode:'once',chance:100,cooldownDays:0,maxOccurrences:1,cooldownFrom:'resolved'}};
+   const testCatalog=JSON.parse(JSON.stringify(S.unifiedCatalog));
+   testCatalog.events.push(crisis);
+   UnifiedCatalog44.clean(testCatalog);
+   const before=JSON.stringify(S),saved=localStorage.getItem('miociv-v162-unified-pilot-local');
+   const preview=EventLab.sandboxChoice(crisis,crisis.choices[0],null);
+   if(preview.ok&&(!preview.changes.some(c=>c.resource==='food'&&c.delta===-2)))
+     throw Error('Anteprima alimentare non registra il decremento vero');
+   if(JSON.stringify(S)!==before||localStorage.getItem('miociv-v162-unified-pilot-local')!==saved)
+     throw Error('Anteprima ha modificato partita o salvataggio');
+  }
   // Scenario di scarsita' controllato sullo stato vero, non sul valore del lettore.
   S.regions.r1.food=40;S.regions.r1.protectedFood=0;
   const cycle=JSON.parse(JSON.stringify(candidate));
