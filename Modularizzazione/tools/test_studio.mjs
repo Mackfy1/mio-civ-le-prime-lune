@@ -1,0 +1,73 @@
+// Browser test Studio, separato dal test reale del motore (test_editor.mjs)
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import {execFileSync} from 'node:child_process';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const chrome=['google-chrome','chromium','chromium-browser'].find(n=>{try{execFileSync('which',[n],{stdio:'ignore'});return true;}catch{return false;}});
+assert.ok(chrome,'Chromium richiesto');
+function browserProbe(){
+ const out={ok:false};
+ try{
+  const root=document.getElementById('atlasStudioApp');
+  if(!root||!document.body.classList.contains('atlas-studio-mode'))throw Error('Nuova UI assente');
+  if(getComputedStyle(document.getElementById('catalog44Dialog')).display!=='none')throw Error('Vecchio editor visibile');
+  if(!window.AtlasCatalogAPI)throw Error('Ponte catalogo assente');
+  const click=(action,info)=>{const sel='[data-act="'+action+'"]'+(info!==undefined?'[data-info="'+info+'"]':'');const e=root.querySelector(sel);if(!e)throw Error('Pulsante non trovato: '+sel);e.click();};
+  const update=(kind,key,val,i=null,j=null)=>{
+   const selector='[data-kind="'+kind+'"][data-key="'+key+'"]'+(i!==null?'[data-i="'+i+'"]':'')+(j!==null?'[data-j="'+j+'"]':'');
+   const e=root.querySelector(selector);if(!e)throw Error('Campo mancante: '+selector);
+   e.value=String(val);e.dispatchEvent(new Event('change',{bubbles:true}));
+   if(root.querySelector('#stMessage')?.textContent.includes('non salvata'))throw Error(root.querySelector('#stMessage').textContent);
+  };
+  click('new');
+  const first=window.AtlasCatalogAPI.snapshot().events.filter(x=>x.mode==='registry').at(-1).id;
+  update('event','title','Le Scorte nella Notte');
+  update('event','text','Le provviste stanno per finire. Il popolo deve decidere.');
+  click('section','activation');
+  update('condition','param','regione.cibo_accessibile',0);
+  update('condition','compare','lt',0);
+  update('condition','value',50,0);
+  click('section','choices');
+  update('choice','label','Ridistribuire',0);
+  click('add-action','0');
+  update('action','value',-1,0,0);
+  click('add-action','0');
+  update('action','op','morale.delta',0,1);
+  update('action','value',2,0,1);
+  click('add-requirement','0');
+  update('requirement','compare','gte',0,0);
+  update('requirement','value',1,0,0);
+  const current=window.AtlasCatalogAPI.snapshot().events.find(x=>x.id===first);
+  if(current?.title!=='Le Scorte nella Notte'||current.conditions[0].param!=='regione.cibo_accessibile'||current.conditions[0].compare!=='lt'||current.conditions[0].value!==50)throw Error('Narrazione/condizioni non persistite');
+  if(current.choices[0].actions[0].value!==-1||current.choices[0].actions[1].op!=='morale.delta'||current.choices[0].when[0].value!==1)throw Error('Effetti/requisiti non persistiti');
+  click('new');
+  const second=window.AtlasCatalogAPI.snapshot().events.filter(x=>x.mode==='registry').at(-1).id;
+  if(first===second)throw Error('ID duplicato');
+  click('section','links');
+  update('linkControl','source',first);
+  update('linkControl','choice',first+'#scelta-1');
+  click('add-link');
+  const later=window.AtlasCatalogAPI.snapshot().events.find(x=>x.id===second);
+  if(!later.conditions.some(c=>c.param==='civ.evento_completato'&&c.context===first+'#scelta-1'))throw Error('Collegamento causale non salvato');
+  click('view','map');
+  if(!root.querySelector('.st-map svg .st-link'))throw Error('Mappa causale non disegnata');
+  const saved=JSON.parse(localStorage.getItem('miociv-atlante-catalogo-v529'));
+  if(!saved||!saved.events.some(e=>e.id===first)||!saved.events.some(e=>e.id===second))throw Error('Persistenza browser assente');
+  window.AtlasCatalogAPI.validate(saved);
+  out.ok=true;out.first=first;out.second=second;out.events=saved.events.length;
+ }catch(err){out.error=String(err.stack||err);}
+ const el=document.createElement('pre');el.id='miociv-studio-result';el.textContent=JSON.stringify(out);document.body.append(el);
+}
+const folder=fs.mkdtempSync(path.join(os.tmpdir(),'miociv-studio-'));
+try{
+ const html=fs.readFileSync(path.join(root,'dist','MioCiv_Atlante_Modulare_CANDIDATO.html'),'utf8');
+ fs.writeFileSync(path.join(folder,'studio.html'),html.replace(/<\/body>/i,'<script>('+browserProbe.toString()+')();</script></body>'));
+ const stdout=execFileSync(chrome,['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--disable-background-networking','--no-first-run','--dump-dom',pathToFileURL(path.join(folder,'studio.html')).href],{encoding:'utf8',timeout:90000,maxBuffer:30*1024*1024,stdio:['ignore','pipe','pipe']});
+ const match=stdout.match(/<pre id="miociv-studio-result">([^<]*)<\/pre>/);assert.ok(match,'Risultato Studio mancante');
+ const obj=JSON.parse(match[1].replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&'));
+ assert.ok(obj.ok,'Studio: '+obj.error);
+ console.log('PASS STUDIO: UI autonoma, condizioni, scelte, effetti, legami, mappa, persistenza e validazione',JSON.stringify(obj));
+}finally{fs.rmSync(folder,{recursive:true,force:true});}
