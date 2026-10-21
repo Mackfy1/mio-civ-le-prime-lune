@@ -5666,7 +5666,15 @@ const EventAdapter={
    case 'civ.spedizioni_attive':return S.expeditions.length;
    case 'civ.trasferimenti_attivi':return S.migrations.length+S.transfers.length;
    case 'civ.evento_pendente':return !!S.pending;
-   case 'civ.evento_completato':return typeof rule.contextKey==='string'&&rule.contextKey?S.eventDone.includes(rule.contextKey)||!!S.eventPack?.ledger?.[rule.contextKey]:undefined;
+   case 'civ.evento_completato':{
+    const id=rule.contextKey;
+    if(typeof id!=='string'||!id)return undefined;
+    // I nuovi eventi sono tracciati nel ledger dichiarativo: non sono eventi nativi.
+    // Un evento multi-specie e' completato se almeno una occorrenza per specie e' conclusa.
+    const lab=S.eventLab?.ledger||{};
+    return !!(S.eventDone?.includes(id)||S.eventPack?.ledger?.[id]||
+      lab[id]?.status==='done'||Object.entries(lab).some(([key,row])=>key.startsWith(id+'@')&&row?.status==='done'));
+   }
   }
   return undefined;
  },
