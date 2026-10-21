@@ -1,0 +1,58 @@
+name: Mio Civ - Atlante Studio senza eventi
+on:
+  push:
+    branches: [feat/atlante-studio-senza-eventi-20261021]
+  pull_request:
+    paths: ['Modularizzazione/**','.github/workflows/atlante-studio-pulito-20261021.yml']
+permissions:
+  contents: write
+jobs:
+  studio-clean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Genera entrambi gli HTML Studio/Gioco
+        run: python3 Modularizzazione/tools/build.py --allow-changes
+      - name: Parsing e cataloghi di partenza
+        run: |
+          node --check Modularizzazione/src/atlante/js/14-studio-eventi.js
+          node Modularizzazione/tools/test_static.mjs
+      - name: Prova Studio reale
+        run: node Modularizzazione/tools/test_studio.mjs
+      - name: Prova Studio → Gioco
+        run: node Modularizzazione/tools/test_studio_game.mjs
+      - name: Browser Gioco e Atlante
+        run: python3 Modularizzazione/tools/browser_probe.py
+      - name: Pubblica HTML generati
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: miociv-studio-pulito-html
+          path: |
+            Modularizzazione/dist/MioCiv_Gioco_Modulare_CANDIDATO.html
+            Modularizzazione/dist/MioCiv_Atlante_Modulare_CANDIDATO.html
+      - name: Fissa le due build testate nella branch
+        if: success() && github.event_name == 'push' && github.actor != 'github-actions[bot]'
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          import sys
+          sys.path.insert(0,"Modularizzazione/tools")
+          from build import git_blob_sha
+          for n in ("gioco","atlante"):
+            p=Path("Modularizzazione/config")/(n+".json")
+            cfg=json.loads(p.read_text())
+            data=(Path("Modularizzazione")/cfg["output"]).read_bytes()
+            cfg["base"]["git_blob_sha"]=git_blob_sha(data)
+            cfg["base"]["bytes"]=len(data)
+            p.write_text(json.dumps(cfg,ensure_ascii=False,indent=2)+"\n")
+          PY
+          python3 Modularizzazione/tools/build.py --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Modularizzazione/config/gioco.json Modularizzazione/config/atlante.json Modularizzazione/dist/MioCiv_Gioco_Modulare_CANDIDATO.html Modularizzazione/dist/MioCiv_Atlante_Modulare_CANDIDATO.html
+          if ! git diff --cached --quiet; then
+            git commit -m "Build Studio pulito verificata"
+            git push origin "HEAD:refs/heads/feat/atlante-studio-senza-eventi-20261021"
+          fi
