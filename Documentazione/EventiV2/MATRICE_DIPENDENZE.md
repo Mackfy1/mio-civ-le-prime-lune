@@ -1,6 +1,6 @@
 # Matrice dipendenze fra eventi e motori
 
-**Stato:** prime tre schede approfondite; tutti gli altri riferimenti qui sono SOLO mappa di indagine, non analisi completa. Fonte main 2026-10-21, nessuna PR #18.
+**Stato:** otto schede approfondite (tre sociali iniziali, quattro Origini e un Tutorial); tutti gli altri riferimenti qui sono SOLO mappa di indagine, non analisi completa. Fonte main 2026-10-21, nessuna PR #18.
 
 | Contratto | Proprietario effettivo o indicato | Dati letti | Scritture/risoluzione | Dipendenze e stato |
 |---|---|---|---|---|
@@ -11,8 +11,8 @@
 | predatore-campo, predatore-caccia, predatore-raccolta | PredatorIncidentEngine | 18-incidenti-predatori.js, fauna regionale e rischio | Scelte e conseguenze native — da seguire | **Solo localizzati** |
 | sped-sentiero, sped-acqua, sped-orientamento, sped-fauna, sped-isolamento | expeditionFlow e applyExpeditionEventChoice | 16,17,34-spedizioni-percorsi.js | viaggio, ritardo, ferite, eventuali decessi — non inferire formule | **Solo localizzati** |
 | condizioni-avverse, tracce-nel-territorio, materiali-superficiali-osservati | automazioni di spedizione | 34-spedizioni-percorsi.js | esperienza/osservazioni — da seguire | **Solo localizzati** |
-| origine-esploratori, origine-mandrie, origine-nuove-terre, origine-oltre-orizzonte | OriginEngine | 15-origini.js; baseState()/WorldGen | effetti iniziali, settaggio world.origin e stato iniziale | **Solo localizzati** |
-| tutorial-lavoro | WorkTutorial.show | 29-politiche-interfaccia.js:393-422 e sezioni antecedenti | modifica priorità reali per step, guide/persistenza — da tracciare | **Solo localizzato**, sei passi evidenti |
+| origine-esploratori, origine-mandrie, origine-nuove-terre, origine-oltre-orizzonte | OriginEngine | 15-origini.js; baseState()/WorldGen | effetti iniziali, settaggio world.origin e stato iniziale | **Verificato staticamente** — 4 schede individuali e ORIGINI_MECCANICHE_CONDIVISE.md |
+| tutorial-lavoro | WorkTutorial.show | 29-politiche-interfaccia.js:393-422 e sezioni antecedenti | modifica priorità reali per step, guide/persistenza — da tracciare | **Verificato staticamente**, sei passi + schermata risultati, appendice narrativa originale |
 | cronache, segnali, report, cambi stagionali, migrazioni, caccia | note(), CommunitySignals, SeasonalPlanning, HuntingWatch, MigrationEngine | 29,34,35,37 e altri motori | emissioni testuali vs modifiche del motore ancora da separare | **Solo localizzati** |
 
 ## Dipendenze puntuali, verificate
