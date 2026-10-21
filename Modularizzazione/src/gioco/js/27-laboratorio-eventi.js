@@ -7,6 +7,26 @@ const EventLab={
    get ledger(){return S.eventLab.ledger;}};
  },
  current(){return this.state().pack;},
+ receiveSignal(eventId,ctx){
+  // Il segnale arriva dal motore proprietario solo DOPO che ha aggiornato le conseguenze.
+  // Non attiva lo scheduler per alba e non ripete alcuna mutazione della fauna.
+  const e=this.current().drafts.find(x=>x.id===eventId&&x.delivery==='chronicle');
+  if(!e)return false;
+  const facts={day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()};
+  if(!EventLabRules.preview(e,facts).eligible)return true;
+  const ledger=this.state().ledger,previous=ledger[e.id];
+  if(!EventSchedule59.assess(e,previous,S.day,S.world?.seed||'').eligible)return true;
+  const context=ctx||{},render=v=>String(v).replaceAll('{{giorno}}',String(S.day))
+   .replaceAll('{{regione}}',String(context.region||''))
+   .replaceAll('{{specie}}',String(context.species||''))
+   .replaceAll('{{luogo}}',String(context.location||''));
+  const key='signal:'+e.id+':'+(EventSchedule59.count(previous)+1);
+  const pending=EventSchedule59.pending(previous,key,S.day);
+  note('cronaca',render(e.title),render(e.text),context.regionId||null);
+  ledger[e.id]=EventSchedule59.done(pending,S.day,null,'chronicle');
+  return true;
+ },
+
  fmt(n){return Number(n).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});},
  showValue(x){return x==null?'non disponibile':typeof x==='number'?this.fmt(x):Array.isArray(x)?x.join(', '):String(x);},
  availableChoices(e){
