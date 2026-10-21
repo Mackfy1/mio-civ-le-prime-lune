@@ -219,11 +219,11 @@ const UnifiedCatalogRules44={
  const embeddedNode=$('atlasEmbeddedProjectData');
  const embeddedProject=embeddedNode?JSON.parse(embeddedNode.textContent):null;
  const base=embeddedProject?embeddedProject.catalog:JSON.parse($('unifiedCatalogData').textContent);
- const baseline=[...JSON.parse($('unifiedV4Data').textContent).events,...base.events.filter(e=>e.mode==='native-presentation'&&!JSON.parse($('unifiedV4Data').textContent).events.some(x=>x.id===e.id)&&!NativeContracts53.approved.some(x=>x.id===e.id))];
+ const baseline=[];
  const key=embeddedProject?'miociv-atlante-progetto-'+embeddedProject.id:'miociv-atlante-catalogo-v529',previousKey='miociv-atlante-catalogo-v528';
  const reserved=Object.fromEntries(AtlasEditor.nativeSlotIds().map(id=>[id,true]));
- const validate=p=>UnifiedCatalogRules44.clean(p,baseline,reserved,NativeContracts53.templates());
- let catalog=validate(base),chosen=catalog.events[0].id,phase='travel';
+ const validate=p=>UnifiedCatalogRules44.clean(Array.isArray(p?.events)?{...p,events:p.events.filter(e=>e.mode!=='native-presentation')}:p,[],{},[]);
+ let catalog=validate(base),chosen=catalog.events[0]?.id??null,phase='travel';
  const msg=text=>$('catalog44Message').textContent=text;
  const eNode=(tag,value)=>{const e=document.createElement(tag);if(value!==undefined)e.textContent=value;return e;};
  function commit(change){
@@ -279,7 +279,7 @@ const UnifiedCatalogRules44={
   if(custom.length){list.append(eNode('h4','Eventi nuovi · '+custom.length));custom.forEach(item);}
   if(!shown.length)list.append(eNode('p','Nessun evento trovato: modifica i filtri.'));
   const event=catalog.events.find(x=>x.id===chosen);
-  if(!event){chosen=catalog.events[0].id;display();return;}
+  if(!event){if(!catalog.events.length){chosen=null;$('catalog44Selection').textContent='Catalogo vuoto';ed.append(eNode('p','Crea il primo evento nello Studio.'));return;}chosen=catalog.events[0].id;display();return;}
   $('catalog44Selection').textContent=(event.title==='{{originale}}'?(event.runtime||event.id):event.title)+(event.mode==='native-presentation'?' · Testi nativi protetti':' · Evento programmabile');
   ed.append(eNode('h3',event.title==='{{originale}}'?(event.runtime||event.id):event.title));
   ed.append(eNode('p',event.id+' · '+(event.mode==='native-presentation'?'Contratto nativo protetto: puoi cambiare la narrazione, non gli effetti':'Evento programmabile: usa solo condizioni e operazioni consentite dal motore.')));
@@ -706,7 +706,7 @@ const UnifiedCatalogRules44={
    Object.values(fixtures).forEach(obj=>Object.values(obj).forEach(c=>c.oninput=simulate));
    Object.values(cohortInputs).forEach(obj=>Object.values(obj).forEach(c=>c.oninput=simulate));
    simulate();
-   button(ed,'Elimina questo evento nuovo',()=>commit(()=>{catalog.events=catalog.events.filter(x=>x.id!==event.id);chosen=catalog.events[0].id}));
+   button(ed,'Elimina questo evento nuovo',()=>commit(()=>{catalog.events=catalog.events.filter(x=>x.id!==event.id);chosen=catalog.events[0]?.id??null}));
   }
  }
  try{
@@ -748,7 +748,7 @@ const UnifiedCatalogRules44={
   const pos=catalog.events.findIndex(e=>e.mode==='registry');
   catalog.events.splice(pos<0?catalog.events.length:pos,0,entry);chosen=id;
  });};
- $('catalog44Reset').onclick=()=>{if(!confirm('Ripristinare il catalogo unificato v5.33? Le personalizzazioni locali della candidata saranno sostituite.'))return;commit(()=>{catalog=copy(base);chosen=catalog.events[0].id})};
+ $('catalog44Reset').onclick=()=>{if(!confirm('Ripristinare il catalogo unificato v5.33? Le personalizzazioni locali della candidata saranno sostituite.'))return;commit(()=>{catalog=copy(base);chosen=catalog.events[0]?.id??null})};
  $('catalog44Export').onclick=()=>{
   try{const data=validate(catalog),url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=eNode('a');a.href=url;a.download='MioCiv_Eventi_Unificati_v5_36_CRITERI_COMPLETI_SCHEMA_3_5_CANDIDATO.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);msg('Esportati '+data.events.length+' eventi con un solo formato JSON.');}
   catch(err){msg('Esportazione rifiutata: '+err.message)}
@@ -879,7 +879,7 @@ const UnifiedCatalogRules44={
  $('catalog44Import').onclick=()=>$('catalog44File').click();
  $('catalog44File').onchange=async ev=>{
   const file=ev.target.files?.[0];if(!file)return;
-  try{if(file.size>400000)throw Error('File maggiore di 400 KB');const next=validate(JSON.parse(await file.text()));commit(()=>{catalog=next;chosen=catalog.events[0].id})}
+  try{if(file.size>400000)throw Error('File maggiore di 400 KB');const next=validate(JSON.parse(await file.text()));commit(()=>{catalog=next;chosen=catalog.events[0]?.id??null})}
   catch(err){msg('Importazione rifiutata: '+err.message)}finally{ev.target.value='';}
  };
  // Ponte dati in sola grammatica v3.5: la nuova UI non replica validatori, storage o effetti.
@@ -890,7 +890,7 @@ const UnifiedCatalogRules44={
    const next=validate(copy(raw));
    localStorage.setItem(key,JSON.stringify(next));
    catalog=next;
-   if(!catalog.events.some(e=>e.id===chosen))chosen=catalog.events[0].id;
+   if(!catalog.events.some(e=>e.id===chosen))chosen=catalog.events[0]?.id??null;
    display();
    window.AtlasBridge519?.onCatalogChanged();
    return copy(catalog);
