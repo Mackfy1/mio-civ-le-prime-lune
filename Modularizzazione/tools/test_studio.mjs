@@ -59,6 +59,14 @@ function browserProbe(){
   socialDay.dispatchEvent(new Event('change',{bubbles:true}));
   if(window.AtlasCatalogAPI.snapshot().events.find(x=>x.id==='prima-voce')?.nativeStartDay!==33)
     throw Error('Prima alba sociale non persistita nel catalogo');
+  // Spedizioni: la scelta dell'editor aggiorna il parametro letto dal flusso originale.
+  click('select','sped-isolamento');
+  const expeditionDelay=root.querySelector('[data-kind="expedition-delay"][data-key="expeditionExtraDelay"]');
+  if(!expeditionDelay)throw Error('Editor ritardo spedizione assente');
+  expeditionDelay.value='2';
+  expeditionDelay.dispatchEvent(new Event('change',{bubbles:true}));
+  if(window.AtlasCatalogAPI.snapshot().events.find(x=>x.id==='sped-isolamento')?.expeditionExtraDelay!==2)
+    throw Error('Ritardo spedizione non persistito');
   // Rimozione editoriale e disattivazione effettiva non sono sinonimi.
   click('select','predatore-caccia');
   const nativeDay=root.querySelector('[data-kind="native-start"][data-key="nativeStartDay"]');
