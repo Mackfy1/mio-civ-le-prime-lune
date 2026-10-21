@@ -6707,8 +6707,13 @@ const UnifiedCatalogRules44={
      condSeen.add(c.op);
     }
     for(const c of e.choices){
-     if(!this.exact(c,['id','label','description','actions'])||typeof c.id!=='string'||!/^[-a-z0-9]{2,60}$/.test(c.id)||chSeen.has(c.id)||!this.text(c.label,100)||!this.text(c.description,500)||!Array.isArray(c.actions)||c.actions.length>4)throw Error('Scelta nuovo evento non valida: '+e.id);
+     if(!this.exact(c,Object.hasOwn(c||{},'when')?['id','label','description','actions','when']:['id','label','description','actions'])||typeof c.id!=='string'||!/^[-a-z0-9]{2,60}$/.test(c.id)||chSeen.has(c.id)||!this.text(c.label,100)||!this.text(c.description,500)||!Array.isArray(c.actions)||c.actions.length>4)throw Error('Scelta nuovo evento non valida: '+e.id);
      chSeen.add(c.id);
+     // Requisiti opzionali per mostrare una scelta: solo condizioni reali certificate.
+     if(Object.hasOwn(c,'when')&&(!Array.isArray(c.when)||c.when.length<1||c.when.length>3||
+       c.when.some(rule=>rule?.op!=='state.check'||!UnifiedConditionBridge511.valid(rule))||
+       new Set(c.when.map(rule=>rule.param+':'+rule.target+':'+rule.context)).size!==c.when.length))
+      throw Error('Requisiti della scelta non validi: '+e.id+' / '+c.id);
      if(c.actions.some(a=>a.op==='morale.delta')&&c.actions.some(a=>a.op==='social.morale'))throw Error('Non combinare morale globale e morale comunitario nella stessa scelta: '+e.id);
      for(const a of c.actions){
       if(a?.op==='species.knowledge.gain'){
@@ -7266,7 +7271,13 @@ const EventLab={
  current(){return this.state().pack;},
  fmt(n){return Number(n).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});},
  showValue(x){return x==null?'non disponibile':typeof x==='number'?this.fmt(x):Array.isArray(x)?x.join(', '):String(x);},
- status(){const st=this.state(),n=Object.values(st.ledger).reduce((s,r)=>s+(Array.isArray(r?.history)?r.history.length:r?.status==='done'?1:0),0);return st.pack.drafts.length+' eventi · '+n+' occorrenze concluse · '+(st.enabled?'attivi':st.pack.schema===EventLabRules.schema?'non ancora attivati':'solo anteprima v0.1');},
+ availableChoices(e){
+  // Le condizioni delle scelte sono lette in tempo reale: un'opzione bloccata
+  // non e' mostrata, ne' eseguibile tramite ID manipolati.
+  return e.choices.filter(choice=>!choice.when||choice.when.every(condition=>
+   UnifiedConditionBridge511.observe(condition,c=>UnifiedConditionBridge511.readGame(c)).pass));
+ },
+  status(){const st=this.state(),n=Object.values(st.ledger).reduce((s,r)=>s+(Array.isArray(r?.history)?r.history.length:r?.status==='done'?1:0),0);return st.pack.drafts.length+' eventi · '+n+' occorrenze concluse · '+(st.enabled?'attivi':st.pack.schema===EventLabRules.schema?'non ancora attivati':'solo anteprima v0.1');},
  install(){throw Error('Usa Importa catalogo unificato v5.9: il JSON laboratorio separato non è più modificabile.');},
  enable(){
   if(S.pending)throw Error('Completa prima la scelta obbligatoria.');
@@ -7282,6 +7293,7 @@ const EventLab={
   const candidates=[];
   for(const e of pack.drafts.filter(e=>!Object.hasOwn(NativeSlotRegistry,e.id)&&!S.eventPack?.events?.some(x=>x.id===e.id))){
    if(!EventLabRules.preview(e,facts).eligible)continue;
+   if(e.delivery==='decision'&&!this.availableChoices(e).length)continue;
    const speciesRule=e.conditions.find(c=>c.op==='species.match');
    const choices=speciesRule?EventSpeciesContract529.matchAll(S,speciesRule).filter(name=>EventSpeciesContract529.compatible(e,name)).map(name=>({speciesName:name,ledgerId:e.id+'@'+name})):[{speciesName:null,ledgerId:e.id}];
    for(const candidate of choices)if(EventSchedule59.assess(e,st.ledger[candidate.ledgerId],S.day,seed).eligible)
@@ -7318,10 +7330,10 @@ const EventLab={
   if(!e||!r||r.key!==p.occurrenceKey||r.status!=='pending')return null;
   if(e.delivery!=='decision')return null;
   const rendered=v=>p.speciesName?String(v).replaceAll('{{specie}}',p.speciesName):String(v);
-  return {id:e.id,title:rendered(e.title),text:rendered(e.text),choices:e.choices.map(c=>[rendered(c.label),rendered(c.description),c.id,null])};
+  return {id:e.id,title:rendered(e.title),text:rendered(e.text),choices:this.availableChoices(e).map(c=>[rendered(c.label),rendered(c.description),c.id,null])};
  },
  commit(p,index,ch){
-  const st=this.state(),e=st.pack.drafts.find(x=>x.id===p.eventId),r=st.ledger[p.ledgerId||p.eventId],choice=e?.choices[index];
+  const st=this.state(),e=st.pack.drafts.find(x=>x.id===p.eventId),r=st.ledger[p.ledgerId||p.eventId],choice=e?this.availableChoices(e)[index]:null;
   if(!st.enabled||!e||e.delivery!=='decision'||!r||r.status!=='pending'||r.key!==p.occurrenceKey||!choice||choice.id!==ch[2]||S.pending?.occurrenceKey!==p.occurrenceKey)return {ok:false,message:'Scelta già completata o non valida.'};
   // I dati sono controllati all'import, e la mutazione avviene su una copia dello stato.
   const next=JSON.parse(JSON.stringify(S)),before=next.morale,resourceChanges=[],demographicChanges=[];
