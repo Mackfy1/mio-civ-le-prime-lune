@@ -110,7 +110,7 @@ function library(d){
 }
 function main(e,d){
  const title=state.view==='edit'?(e?.title||'Seleziona un evento'):state.view==='map'?'Mappa delle cause':state.view==='archive'?'Archivio storico':state.view==='timeline'?'Cronologia degli eventi':'Registro delle capacità';
- const intro=state.view==='edit'?'Una storia personalizzabile, collegata ai parametri effettivi del Gioco.':state.view==='map'?'I collegamenti di attivazione già eseguibili restano distinti dalle schede documentali.':state.view==='archive'?'Una memoria del progetto, non un elenco di eventi automaticamente giocabili.':state.view==='timeline'?'Sequenza editoriale ordinata per prima alba possibile, con eventi nativi e programmabili distinti.':'125 parametri e 22 operazioni realmente dichiarate dal motore.';
+ const intro=state.view==='edit'?'Una storia personalizzabile, collegata ai parametri effettivi del Gioco.':state.view==='map'?'I collegamenti di attivazione già eseguibili restano distinti dalle schede documentali.':state.view==='archive'?'Una memoria del progetto, non un elenco di eventi automaticamente giocabili.':state.view==='timeline'?'Sequenza editoriale ordinata per prima alba possibile, con eventi nativi e programmabili distinti.':'125 parametri e 24 operazioni realmente dichiarate dal motore.';
  return '<div class="st-worktop"><span class="st-kicker">'+esc(state.view==='edit'?'Laboratorio narrativo · '+(e?.id||'nessun evento'):'Atlante universale')+'</span><h1>'+esc(title)+'</h1><p>'+esc(intro)+'</p>'+
  (state.view==='edit'&&e?'<div class="st-row"><span class="st-badge">'+esc(prettyMode(e))+'</span>'+ (e.mode==='registry'?button('Duplica','duplicate')+button('Elimina','delete','','st-btn-danger'):button('Rimuovi dal catalogo','delete','','st-btn-danger')+(e.kind==='predator'?button(e.disabled===true?'Riattiva nel Gioco':'Disattiva nel Gioco','toggle-native'):'<span class="st-muted">Disattivazione non certificata per questo motore</span>'))+'</div><nav class="st-progress" aria-label="Sezioni evento">'+sections.map(([id,label])=>'<button type="button" class="'+(state.section===id?'on':'')+'" data-act="section" data-info="'+id+'">'+esc(label)+'</button>').join('')+'</nav>':'')+'</div>'+
  '<div class="st-content">'+(state.view==='edit'?editor(e):state.view==='map'?map(d):state.view==='archive'?archive(d):state.view==='timeline'?timeline(d):registryView())+'</div>';
@@ -279,6 +279,8 @@ function propOptions(a,k){
  if(k==='policy')return UnifiedSocialContract512.policies.map(x=>[x,x]);
  if(k==='rule')return UnifiedSocialContract512.rights.map(x=>[x,x]);
  if(k==='kind')return UnifiedSocialContract512.kinds.map(x=>[x,x]);
+ if(k==='government')return [['chief','Capo tribù'],['council','Consiglio'],['assembly','Assemblea'],['guides','Guide temporanee']];
+ if(k==='criterion')return ({chief:['forza','saggezza','generosita','abilita'],council:['memoria','capacita','fiducia','incarichi'],assembly:['parola','accordo','coinvolti','portavoce'],guides:['esperienza','coraggio','fiducia','rotazione']})[a.government]?.map(x=>[x,x])||[];
  if(k==='route')return [['preda','Preda'],['commensale','Commensale'],['diretta','Gestione diretta']];
  return null;
 }
