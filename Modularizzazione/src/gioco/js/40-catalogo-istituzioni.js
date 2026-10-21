@@ -96,6 +96,6 @@ function ui(){
  panel.append(h,info,textarea,status,controls);document.body.append(button,panel);
  button.onclick=()=>{load();panel.showModal();};
 }
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ui);else ui();
+if(document.body)ui();else document.addEventListener('DOMContentLoaded',ui);
 window.MioCivInstitutions={current,install,validate:x=>InstitutionCatalog.validate(x)};
 })();
