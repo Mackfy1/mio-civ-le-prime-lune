@@ -19,6 +19,12 @@ for (const [name, filename] of [
   console.log("PASS catalogo vuoto: " + name);
 }
 
+for (const name of ["gioco","atlante"]) {
+  const d=JSON.parse(fs.readFileSync(path.join(root,"src",name,"dati/eventLabData.json"),"utf8"));
+  assert.ok(Array.isArray(d.drafts) && d.drafts.length===0, name+": laboratorio non vuoto");
+  console.log("PASS laboratorio vuoto: "+name);
+}
+
 const manifests = ["config/gioco.json", "config/atlante.json"];
 for (const filename of manifests) {
   const cfg = JSON.parse(fs.readFileSync(path.join(root, filename), "utf8"));
