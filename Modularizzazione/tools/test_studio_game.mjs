@@ -90,6 +90,14 @@ try{
  try{
   const candidate=__CATALOG__;
   const id=__ID__,followId=__FOLLOW__;
+  // Controllo regressione: clic reale sul pulsante della diagnosi.
+  let diagClicks=0;
+  const prevExport=EventLab.exportDiagnostic;
+  const testButton=document.createElement('button');testButton.id='exportEventDiagnostic';document.body.append(testButton);
+  try{EventLab.exportDiagnostic=()=>{diagClicks++;};testButton.click();}
+  finally{EventLab.exportDiagnostic=prevExport;testButton.remove();}
+  if(diagClicks!==1)throw Error('Pulsante esportazione diagnosi non collegato al gestore clic');
+
   S.pending=null;
   S.expeditionReports=[];
   S.eventLab.enabled=false;
