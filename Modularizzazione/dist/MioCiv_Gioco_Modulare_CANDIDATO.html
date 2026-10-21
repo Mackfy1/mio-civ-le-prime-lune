@@ -5667,13 +5667,21 @@ const EventAdapter={
    case 'civ.trasferimenti_attivi':return S.migrations.length+S.transfers.length;
    case 'civ.evento_pendente':return !!S.pending;
    case 'civ.evento_completato':{
-    const id=rule.contextKey;
-    if(typeof id!=='string'||!id)return undefined;
-    // I nuovi eventi sono tracciati nel ledger dichiarativo: non sono eventi nativi.
-    // Un evento multi-specie e' completato se almeno una occorrenza per specie e' conclusa.
+    const key=rule.contextKey;
+    if(typeof key!=='string'||!key)return undefined;
+    // Forma base: "id-evento". Variante di ramo: "id-evento#id-scelta".
+    // I rami sono verificati attraverso le scelte realmente concluse nel ledger.
+    const separator=key.indexOf('#');
+    const id=separator<0?key:key.slice(0,separator);
+    const chosen=separator<0?null:key.slice(separator+1);
+    if(!id||chosen==='')return undefined;
     const lab=S.eventLab?.ledger||{};
+    const entries=Object.entries(lab).filter(([entry])=>entry===id||entry.startsWith(id+'@'))
+      .map(([,record])=>record);
+    if(chosen!==null)return entries.some(record=>EventSchedule59.history(record).some(h=>h.choiceId===chosen));
     return !!(S.eventDone?.includes(id)||S.eventPack?.ledger?.[id]||
-      lab[id]?.status==='done'||Object.entries(lab).some(([key,row])=>key.startsWith(id+'@')&&row?.status==='done'));
+      entries.some(record=>record?.status==='done'||EventSchedule59.history(record).length>0));
+
    }
   }
   return undefined;
@@ -6024,7 +6032,7 @@ const UnifiedConditionBridge511={
  valid(c){
   if(!c||typeof c!=='object'||Array.isArray(c)||Object.keys(c).length!==6||!['op','param','compare','target','value','context'].every(k=>Object.hasOwn(c,k))||c.op!=='state.check')return false;
   const s=this.spec(c.param);
-  if(!s||!this.operators(s).includes(c.compare)||!(s.contextKey?(typeof c.context==='string'&&c.context.trim().length>0&&c.context.length<=80):c.context===''))return false;
+  if(!s||!this.operators(s).includes(c.compare)||!(s.contextKey?(typeof c.context==='string'&&c.context.trim().length>0&&c.context.length<=160):c.context===''))return false;
   if(s.scope==='global'?c.target!=='global':!(['main',...Array.from({length:10},(_,i)=>'r'+(i+1))].includes(c.target)))return false;
   return s.type==='number'?typeof c.value==='number'&&Number.isFinite(c.value)&&Math.abs(c.value)<=1e9:s.type==='boolean'?typeof c.value==='boolean':typeof c.value==='string'&&c.value.length>0&&c.value.length<=160&&(s.type==='string'||Array.isArray(s.values)&&s.values.includes(c.value));
  },
@@ -6763,7 +6771,7 @@ const UnifiedCatalogRules44={
   const linkedPrerequisite=c=>c.op==='state.check'&&c.param==='civ.evento_completato'&&
     (c.compare==='eq'&&c.value===true||c.compare==='ne'&&c.value===false);
   const dependencies=new Map(custom.map(e=>[e.id,e.conditions.filter(linkedPrerequisite)
-    .map(c=>c.context).filter(id=>customIds.has(id))]));
+    .map(c=>c.context.split('#')[0]).filter(id=>customIds.has(id))]));
   const finished=new Set(),walking=new Set();
   function visitDependency(id){
    if(walking.has(id))throw Error('Collegamenti fra eventi ciclici senza ingresso: '+id);
