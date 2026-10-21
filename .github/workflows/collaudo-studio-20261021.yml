@@ -23,6 +23,8 @@ jobs:
           python3 Modularizzazione/tools/build.py --allow-changes --check
       - name: Browser - prova del nuovo Studio
         run: node Modularizzazione/tools/test_studio.mjs
+      - name: Browser - salva e riapre progetto HTML portatile
+        run: node Modularizzazione/tools/test_html_project.mjs
       - name: Browser - avvistamento fauna migrato senza duplicati
         run: node Modularizzazione/tools/test_predator_chronicle.mjs
       - name: Browser - nuova UI esporta e il Gioco interpreta senza duplicazioni
