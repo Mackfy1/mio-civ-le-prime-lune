@@ -24,6 +24,23 @@ const EventLab={
    get ledger(){return S.eventLab.ledger;}};
  },
  current(){return this.state().pack;},
+ narrative(event,text){
+  let result=String(text);
+  if(event.id==='governo-fondazione'&&result.includes('{{intro_lavoro}}')){
+   const work=ExperienceEngine.ensure().work||{};
+   const main=Object.entries(work).sort((a,b)=>b[1]-a[1])[0];
+   const activities={raccolta:'alla raccolta',caccia:'alla caccia',artigianato:'all’artigianato',estrazione:'all’estrazione',coltivazione:'alla coltivazione',pesca:'alla pesca',allevamento:'all’allevamento'};
+   const intro=main&&main[1]>0?'Le prime albe hanno visto la comunità dedicarsi soprattutto '+(activities[main[0]]||'alle attività quotidiane')+'. Fra gli incarichi del campo e i bisogni di chi vi abita, cresce la necessità di riconoscere chi debba coordinare le scelte comuni.':'Nelle prime albe, fra le necessità del campo e le decisioni quotidiane, emerge il bisogno di riconoscere una forma di coordinamento.';
+   result=result.replaceAll('{{intro_lavoro}}',intro);
+  }
+  if(event.id==='governo-riconoscimento'&&result.includes('{{intro_istituzione}}')){
+   const id=S.social?.institution?.id,config=SOCIAL_LEADERSHIP_CRITERIA[id];
+   const name=S.social?.institution?.name||'la guida';
+   const intro=config?.intro||('La comunità ha riconosciuto '+name.toLowerCase()+' come propria istituzione. Deve ora stabilire come individuare le persone a cui affidare le responsabilità comuni.');
+   result=result.replaceAll('{{intro_istituzione}}',intro);
+  }
+  return result;
+ },
  institutionPilotReady(){
   const st=this.state();
   if(!st.enabled||st.pack.schema!==EventLabRules.schema)return false;
@@ -141,12 +158,13 @@ const EventLab={
   if(!save(true)){st.enabled=!st.enabled;throw Error('Salvataggio attivazione fallito.');}
   return st.enabled;
  },
- evaluateNow(){
+ evaluateNow(forceEventId=null){
+  if(forceEventId!==null&&forceEventId!=='governo-riconoscimento')return false;
   const st=this.state(),pack=st.pack;
-  if(!st.enabled||pack.schema!==EventLabRules.schema||S.pending||S.expeditionReports?.length||S.eventLab.lastActivationDay===S.day)return false;
+  if(!st.enabled||pack.schema!==EventLabRules.schema||S.pending||S.expeditionReports?.length||(forceEventId===null&&S.eventLab.lastActivationDay===S.day))return false;
   const facts={day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()},seed=S.world?.seed||'';
   const candidates=[],institutionalPilotReady=this.institutionPilotReady();
-  for(const e of pack.drafts.filter(e=>!e.triggerSource&&!Object.hasOwn(NativeSlotRegistry,e.id)&&!S.eventPack?.events?.some(x=>x.id===e.id))){
+  for(const e of pack.drafts.filter(e=>(forceEventId===null||e.id===forceEventId)&&!e.triggerSource&&!Object.hasOwn(NativeSlotRegistry,e.id)&&!S.eventPack?.events?.some(x=>x.id===e.id))){
    if((e.id==='governo-fondazione'||e.id==='governo-riconoscimento')&&!institutionalPilotReady)continue;
    if(e.id==='governo-fondazione'&&S.social?.formative?.institution)continue;
    if(e.id==='governo-riconoscimento'&&(S.social?.formative?.institutionSelection||!S.social?.formative?.institution))continue;
@@ -170,7 +188,7 @@ const EventLab={
   if(e.delivery==='chronicle'){
    next.eventLab.ledger[ledgerId]=EventSchedule59.done(pending,S.day,null,'chronicle');
    next.feed.unshift({id:'f'+next.day+'-'+(++next.iteration),type:'cronaca',title:rendered(e.title),
-    text:rendered(e.text),region:null,action:null,day:next.day,registryEventId:e.id,registrySpecies:speciesName,occurrenceKey:key});
+    text:this.narrative(e,rendered(e.text)),region:null,action:null,day:next.day,registryEventId:e.id,registrySpecies:speciesName,occurrenceKey:key});
    if(next.feed.length>180)next.feed.length=180;
   }else if(e.delivery==='decision'){
    next.eventLab.ledger[ledgerId]=pending;
@@ -188,7 +206,7 @@ const EventLab={
   if(!e||!r||r.key!==p.occurrenceKey||r.status!=='pending')return null;
   if(e.delivery!=='decision')return null;
   const rendered=v=>p.speciesName?String(v).replaceAll('{{specie}}',p.speciesName):String(v);
-  return {id:e.id,title:rendered(e.title),text:rendered(e.text),choices:this.availableChoices(e).map(c=>[rendered(c.label),rendered(c.description),c.id,null])};
+  return {id:e.id,title:rendered(e.title),text:this.narrative(e,rendered(e.text)),choices:this.availableChoices(e).map(c=>[rendered(c.label),rendered(c.description),c.id,null])};
  },
  commit(p,index,ch){
   const st=this.state(),e=st.pack.drafts.find(x=>x.id===p.eventId),r=st.ledger[p.ledgerId||p.eventId],choice=e?this.availableChoices(e)[index]:null;
