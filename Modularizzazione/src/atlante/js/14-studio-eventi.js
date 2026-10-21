@@ -44,7 +44,7 @@ const names={eq:'Uguale a',ne:'Diverso da',gt:'Maggiore di',gte:'Almeno',lt:'Min
 const regions=[['main','Campo principale'],...Array.from({length:10},(_,i)=>['r'+(i+1),'Regione '+(i+1)])];
 const sections=[['identity','Identità e storia'],['activation','Attivazione'],['targets','Destinatari'],['choices','Scelte ed effetti'],['links','Collegamenti'],['test','Verifica']];
 const views=[['edit','✎','Editor'],['map','◇','Mappa'],['archive','▤','Archivio'],['registry','⚙','Registro']];
-const state={view:'edit',section:'identity',selected:null,search:'',filter:'registry',group:'',registryTab:'parameters',registrySearch:'',message:'La nuova interfaccia usa il validatore reale del catalogo.',error:false};
+const state={view:'edit',section:'identity',selected:null,search:'',filter:'registry',group:'',registryTab:'parameters',registrySearch:'',diagnostic:null,message:'La nuova interfaccia usa il validatore reale del catalogo.',error:false};
 const registry=AtlasUniversalRegistry?.data;
 const specs=UnifiedConditionBridge511?.specs||{};
 const ops=registry?.operations||[];
@@ -92,8 +92,9 @@ function render(){
  '<span class="st-badge">Solo eventi programmabili</span></div>'+button('＋ Nuovo evento','new','','st-btn-primary')+'<div class="st-list-count">'+d.events.filter(x=>x.mode==='registry').length+' eventi programmabili · nativi conservati nell’archivio</div></div><div class="st-list" id="stEventList">'+library(d)+'</div></aside>'+
  '<main class="st-main" id="stMain">'+main(e,d)+'</main></div>'+
  '<div class="st-footer"><span class="st-status" id="stMessage" aria-live="polite">'+esc(state.message)+'</span><span>Salvataggio locale · esporta per trasferire nel Gioco</span></div>'+
- '<input id="stImportInput" class="st-file" type="file" accept=".json,application/json">';
+ '<input id="stImportInput" class="st-file" type="file" accept=".json,application/json"><input id="stDiagnosticInput" class="st-file" type="file" accept=".json,application/json">';
  const chooser=by('stImportInput');chooser.addEventListener('change',importFile);
+ by('stDiagnosticInput').addEventListener('change',importDiagnostic);
  const search=by('stSearch');search.addEventListener('input',ev=>{state.search=ev.target.value;by('stEventList').innerHTML=library(data());});
  if(state.error)msg(state.message,true);
 }
@@ -232,14 +233,25 @@ function links(e){
  return panel('Racconti che si intrecciano','Sblocca questo evento solo quando un altro evento è stato davvero completato.',body);
 }
 function test(e){
- let d=data(),issues=[];
- try{api.validate(d);}catch(err){issues.push(err.message);}
- return panel('Collaudo sul Gioco reale','Il catalogo viene validato qui; la valutazione delle letture e l’esecuzione degli effetti avvengono esclusivamente nel Gioco, non in un finto scenario dell’Atlante.',
- '<div class="st-alert">'+(issues.length?esc(issues.join(' · ')):'Catalogo attualmente accettato dal validatore dello schema 3.5.')+'</div>'+
- '<table class="st-table"><tr><th>Elemento</th><th>Configurazione</th></tr><tr><td>Condizioni</td><td>'+e.conditions.length+' controlli, '+(e.conditionMode==='or'?'OR':'AND')+'</td></tr>'+
- '<tr><td>Scelte</td><td>'+e.choices.length+' opzioni</td></tr><tr><td>Operazioni</td><td>'+e.choices.reduce((n,ch)=>n+ch.actions.length,0)+' totali</td></tr><tr><td>Probabilità</td><td>'+e.activation.chance+'%</td></tr></table>'+
- '<div class="st-block">Per verificare valori letti, attivazione e applicazione reale: esporta il catalogo, importalo nell’HTML Gioco candidato e prova una partita salvabile. Qui non ho accesso diretto allo stato S dell’altro HTML o al suo localStorage.</div>'+
- '<div class="st-row">'+button('✓ Verifica catalogo','validate')+button('↓ Esporta per la prova in partita','export','','st-btn-primary')+'</div>');
+ let issues=[];
+ try{api.validate(data());}catch(err){issues.push(err.message);}
+ const report=state.diagnostic,record=report?.events.find(x=>x.id===e.id);
+ let details='';
+ if(report){
+  details='<div class="st-block"><b>Diagnosi del Gioco</b> · alba '+esc(report.day)+' · '+esc(report.generatedAt)+' · '+(report.enabled?'eventi attivi':'eventi sospesi')+'</div>';
+  if(!record)details+='<div class="st-alert warn">Questo evento non compare nel catalogo usato dal Gioco per generare il rapporto. Esporta il catalogo corrente, importalo nel Gioco e rigenera la diagnosi.</div>';
+  else{
+   details+='<div class="st-grid2"><div class="st-block"><b>Condizioni</b>: '+(record.conditionsSatisfied?'soddisfatte':'non soddisfatte')+'</div><div class="st-block"><b>Attivazione</b>: '+(record.eligible?'ammissibile':'non ancora ammissibile')+' · '+esc(record.schedule.reason)+'</div></div>';
+   details+='<table class="st-table"><thead><tr><th>Controllo</th><th>Valore reale</th><th>Confronto</th><th>Risultato</th></tr></thead><tbody>'+record.conditions.map(c=>'<tr><td>'+esc(c.op)+'</td><td>'+esc(c.actual==null?'non disponibile':JSON.stringify(c.actual))+'</td><td>'+esc(c.target==null?'—':JSON.stringify(c.target))+'</td><td>'+(c.pass?'✓ vero':'✕ falso')+'</td></tr>').join('')+'</tbody></table>';
+   details+='<h4>Scelte e conseguenze dichiarate</h4>'+record.choices.map(ch=>'<div class="st-subcard"><b>'+esc(ch.label)+'</b> · '+(ch.available?'disponibile':'bloccata')+'<p class="st-hint">'+esc(ch.actions.map(a=>a.op+(a.target?' → '+a.target:'')+(a.delayDays?' · dopo '+a.delayDays+' albe':'')).join('; ')||'Nessun effetto')+'</p></div>').join('');
+   details+='<p class="st-hint">La diagnosi è una fotografia dello stato del Gioco. Gli effetti qui sono dichiarati, non eseguiti in anteprima: nessuna scorta, coorte o altra risorsa viene modificata.</p>';
+  }
+ }
+ return panel('Banco di prova su partita reale','Il Gioco valuta gli eventi nello stato S effettivo ed esporta un rapporto di sola lettura. L’Atlante visualizza quel rapporto senza importare né esporre l’intero salvataggio.',
+  '<div class="st-alert">'+(issues.length?esc(issues.join(' · ')):'Catalogo valido secondo lo schema condiviso.')+'</div>'+
+  '<div class="st-row">'+button('↑ Carica diagnosi del Gioco','load-diagnostic')+button('↓ Esporta catalogo per il Gioco','export','','st-btn-primary')+'</div>'+
+  '<p class="st-hint">Nel Gioco apri «Eventi laboratorio», scegli «Esporta diagnosi reale per Atlante», poi importa qui il JSON ottenuto. Rigenera il rapporto dopo ogni modifica alla partita o al catalogo.</p>'+
+  (details||'<div class="st-block">Nessuna diagnosi caricata. Il test dello stato corrente non è disponibile finché il Gioco non produce il rapporto.</div>'));
 }
 function archive(d){
  const all=JSON.parse(by('atlasData').textContent).events||[];
@@ -340,6 +352,7 @@ function onClick(ev){
  if(action==='select'){if(!data().events.some(e=>e.id===info&&e.mode==='registry')){msg('I nativi sono consultabili soltanto nell’archivio storico.',true);return;}state.selected=info;state.view='edit';state.section='identity';render();return;}
  if(action==='open-map-node'){state.selected=info;state.view='edit';state.section='links';render();return;}
  if(action==='import'){by('stImportInput').click();return;}
+ if(action==='load-diagnostic'){by('stDiagnosticInput').click();return;}
  if(action==='export'){exportCatalog();return;}
  if(action==='validate'){try{api.validate(data());msg('Catalogo compatibile con lo schema e i validatori attualmente dichiarati.');}catch(e){msg(e.message,true);}return;}
  if(action==='reset'){if(confirm('Ripristinare le schede di base? Le personalizzazioni non esportate potrebbero andare perdute.')){api.reset();state.selected=data().events.find(x=>x.mode==='registry')?.id||null;render();msg('Catalogo iniziale ripristinato.');}return;}
@@ -366,7 +379,21 @@ function exportCatalog(){
  try{const d=api.validate(data());const blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='MioCiv_Atlante_Studio_Catalogo_3_5_CANDIDATO.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);msg('Catalogo verificato ed esportato: '+d.events.length+' eventi.');}
  catch(err){msg('Esportazione bloccata: '+err.message,true);}
 }
-async function importFile(ev){
+async async function importDiagnostic(ev){
+ const file=ev.target.files?.[0];
+ if(!file)return;
+ try{
+  if(file.size>1000000)throw Error('Diagnosi troppo grande (massimo 1 MB)');
+  const raw=JSON.parse(await file.text());
+  if(raw?.schema!=='miociv-event-diagnostic/1.0'||!Number.isInteger(raw.day)||!Array.isArray(raw.events)||raw.events.length>200)
+   throw Error('Il file non è una diagnosi valida del Gioco.');
+  if(!raw.events.every(x=>typeof x.id==='string'&&Array.isArray(x.conditions)&&Array.isArray(x.choices)&&typeof x.conditionsSatisfied==='boolean'&&x.schedule&&typeof x.schedule.eligible==='boolean'&&typeof x.eligible==='boolean'&&x.choices.every(c=>typeof c.label==='string'&&typeof c.available==='boolean'&&Array.isArray(c.actions))))
+   throw Error('Struttura della diagnosi incompleta.');
+  state.diagnostic=clone(raw);render();msg('Diagnosi reale caricata: alba '+raw.day+', '+raw.events.length+' eventi.');
+ }catch(e){msg('Diagnosi respinta: '+e.message,true);}
+ finally{ev.target.value='';}
+}
+function importFile(ev){
  const file=ev.target.files?.[0];if(!file)return;
  try{if(file.size>400000)throw Error('File superiore a 400 KB');const raw=JSON.parse(await file.text());const checked=api.validate(raw);if(!confirm('Importare '+checked.events.length+' eventi nel catalogo? Il catalogo locale sarà sostituito, senza eliminare eventuali esportazioni precedenti.'))return;api.apply(checked);state.selected=checked.events.find(x=>x.mode==='registry')?.id||null;state.view='edit';render();msg('Importazione completata e validata: '+checked.events.length+' eventi.');}
  catch(err){msg('Importazione rifiutata: '+err.message,true);}finally{ev.target.value='';}
