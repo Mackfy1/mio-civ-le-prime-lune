@@ -1,0 +1,63 @@
+// Prova browser mirata: segnale contestuale -> una sola cronaca del catalogo, senza nuovi effetti fauna.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import {execFileSync} from 'node:child_process';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const chrome=['google-chrome','chromium','chromium-browser'].find(n=>{try{execFileSync('which',[n],{stdio:'ignore'});return true;}catch{return false;}});
+assert.ok(chrome,'Chromium richiesto');
+const dir=fs.mkdtempSync(path.join(os.tmpdir(),'miociv-predator-chronicle-'));
+const probe=String.raw`
+(function(){
+ const out={ok:false};
+ try{
+  const x=S.unifiedCatalog?.events?.find(e=>e.id==='avvistamento-fauna');
+  if(!x||x.mode!=='registry'||x.delivery!=='chronicle')throw Error('Cronaca migrata assente dal catalogo');
+  const id=Object.keys(S.regions).find(k=>S.regions[k]?.pop>0)||Object.keys(S.regions)[0];
+  const region=S.regions[id];if(!region)throw Error('Regione assente');
+  region.pop=Math.max(1,Number(region.pop)||0);
+  S.day=Math.max(3,S.day);S.pending=null;
+  const predatorName=Object.keys(EXCEL_FAUNA_MODEL.species).find(n=>FaunaEngine.isPredator(n));
+  if(!predatorName)throw Error('Nessun predatore del modello');
+  const inc=ExperienceEngine.ensure().predatorIncidents;
+  const before=Number(inc.encounters)||0;
+  const eng=PredatorIncidentEngine;
+  eng.pressure=()=>({total:1,chance:1});
+  eng.random=(_id,salt)=>salt===6?.99:0;
+  eng.choose=()=>({name:predatorName,aggression:20});
+  eng.location=()=> 'caccia';
+  x.title='CRONACA-PILOTA-UNICA';
+  x.text='Avvistato {{specie}} {{luogo}} presso {{regione}}, alba {{giorno}}.';
+  x.activation.cooldownDays=1;
+  const count=()=>S.feed.filter(row=>row.title==='CRONACA-PILOTA-UNICA').length;
+  const a=eng.tick(region,id);
+  if(a?.result!=='avvistamento'||count()!==1)throw Error('Primo segnale non produce esattamente una cronaca');
+  const msg=S.feed.find(row=>row.title==='CRONACA-PILOTA-UNICA')?.text||'';
+  if(msg.includes('{{')||!msg.includes('durante la caccia'))throw Error('Template dinamico non risolto: '+msg);
+  eng.tick(region,id);
+  if(count()!==1)throw Error('Cooldown ignorato: seconda cronaca nella stessa alba');
+  if(inc.encounters!==before+2)throw Error('Contatori incidenti duplicati o saltati');
+  S.day++;
+  eng.tick(region,id);
+  if(count()!==2)throw Error('Ripetizione dopo cooldown non eseguita');
+  x.conditions=[{op:'day.gte',value:S.day+2}];
+  eng.tick(region,id);
+  if(count()!==2)throw Error('Condizione del catalogo ignorata');
+  if(inc.encounters!==before+4)throw Error('Il motore fauna non è rimasto proprietario dell’incontro');
+  out.ok=true;out.chronicles=count();out.encounters=inc.encounters-before;out.text=msg;
+ }catch(e){out.error=String(e.stack||e);}
+ const el=document.createElement('pre');el.id='predator-chronicle-check';el.textContent=JSON.stringify(out);document.body.append(el);
+})();`;
+try{
+ const file=path.join(dir,'Gioco.html');
+ const html=fs.readFileSync(path.join(root,'dist','MioCiv_Gioco_Modulare_CANDIDATO.html'),'utf8');
+ fs.writeFileSync(file,html.replace(/<\/body>/i,'<script>'+probe+'</script></body>'));
+ const dom=execFileSync(chrome,['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--disable-background-networking','--no-first-run','--dump-dom',pathToFileURL(file).href],{encoding:'utf8',timeout:90000,maxBuffer:30*1024*1024,stdio:['ignore','pipe','pipe']});
+ const result=dom.match(/<pre id="predator-chronicle-check">([^<]*)<\/pre>/);
+ assert.ok(result,'Il browser non ha prodotto il test dell’avvistamento');
+ const data=JSON.parse(result[1].replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&'));
+ assert.ok(data.ok,'Avvistamento: '+data.error);
+ console.log('PASS migrazione cronaca fauna: unico segnale, template dinamico, cooldown, condizione, nessuna duplicazione',data);
+}finally{fs.rmSync(dir,{recursive:true,force:true});}
