@@ -1,6 +1,6 @@
 # Catalogo narrativo originale — inventario di testi recuperati
 
-**Stato: PARZIALE, verificato su sorgente main per otto contratti.** Questo file è un indice del testo originale, non un sostituto delle schede A–K. Non introdurre il segnaposto originale al posto di narrazioni autentiche.
+**Stato: PARZIALE, verificato su sorgente main per sedici contratti.** Questo file è un indice del testo originale, non un sostituto delle schede A–K. Non introdurre il segnaposto originale al posto di narrazioni autentiche.
 
 | Contratto | Luogo della narrativa ORIGINALE | Testi e varianti recuperati |
 |---|---|---|
@@ -19,4 +19,4 @@ Il runtime può applicare successivamente modifiche NativeNarratives, NativeSlot
 
 ### Inventario da recuperare
 
-Testi completi e tutte le varianti di altri **35** contratti, inclusi spedizioni, predatori, ritornati, cronache automatiche e segnali; inoltre tutte le emissioni fuori catalogo dopo classificazione nel registro extra. Il censimento dei testi NON è chiuso.
+Testi completi e tutte le varianti di altri **27** contratti, inclusi spedizioni, predatori, ritornati, cronache automatiche e segnali; inoltre tutte le emissioni fuori catalogo dopo classificazione nel registro extra. Il censimento dei testi NON è chiuso.
