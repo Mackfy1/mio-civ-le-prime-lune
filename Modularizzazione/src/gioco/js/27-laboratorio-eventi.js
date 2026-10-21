@@ -24,6 +24,15 @@ const EventLab={
    get ledger(){return S.eventLab.ledger;}};
  },
  current(){return this.state().pack;},
+ institutionPilotReady(){
+  const st=this.state();if(!st.enabled||st.pack.schema!==EventLabRules.schema)return false;
+  const foundation=st.pack.drafts.find(e=>e.id==='governo-fondazione');
+  const criteria=st.pack.drafts.find(e=>e.id==='governo-riconoscimento');
+  const governments=['chief','council','assembly','guides'];
+  if(!foundation||!criteria||foundation.delivery!=='decision'||criteria.delivery!=='decision'||foundation.choices?.length!==4||criteria.choices?.length!==16)return false;
+  if(!governments.every(government=>foundation.choices.some(ch=>ch.actions?.length===1&&ch.actions[0].op==='institution.found'&&ch.actions[0].government===government)))return false;
+  return governments.every(government=>criteria.choices.filter(ch=>ch.actions?.length===1&&ch.actions[0].op==='institution.leadership.select'&&ch.actions[0].government===government&&ch.when?.some(c=>c.op==='state.check'&&c.param==='civ.istituzione'&&c.compare==='eq'&&c.value===government)).length===4);
+ },
  recordSignal(signalId,ctx,eventId,outcome,reason){
   // Ring buffer diagnostico persistito con lo stato normale, mai nel feed del giocatore.
   const lab=S.eventLab||(S.eventLab={enabled:false,ledger:{}});
@@ -118,6 +127,8 @@ const EventLab={
   const facts={day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()},seed=S.world?.seed||'';
   const candidates=[];
   for(const e of pack.drafts.filter(e=>!e.triggerSource&&!Object.hasOwn(NativeSlotRegistry,e.id)&&!S.eventPack?.events?.some(x=>x.id===e.id))){
+   if(e.id==='governo-fondazione'&&S.social?.formative?.institution)continue;
+   if(e.id==='governo-riconoscimento'&&(S.social?.formative?.institutionSelection||!S.social?.formative?.institution))continue;
    if(!EventLabRules.preview(e,facts).eligible)continue;
    if(e.delivery==='decision'&&!this.availableChoices(e).length)continue;
    const speciesRule=e.conditions.find(c=>c.op==='species.match');
