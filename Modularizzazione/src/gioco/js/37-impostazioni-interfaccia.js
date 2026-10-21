@@ -54,6 +54,7 @@ function tick(){if(S.pending)return false;CivEngine.syncGlobalMorale();S.day++;S
  if(daySeason()===1){note('cronaca',seasonNames[season()],`Il tempo cambia: è cominciata una nuova stagione.`, 'r1');S.lastGlobalPop=populations();}
  if(S.day%28===0)note('cronaca','La vita segue il suo corso',`Le giornate trascorrono tra lavoro, osservazione e riparo. Il popolo conta ${populationInt(populations())} persone.`, 'r1');
  SocialEngine.tick();
+ EventLab.processDeferred();
  EventAdapter.evaluateNow();
  EventLab.evaluateNow();
  MetricsEngine.capture();
