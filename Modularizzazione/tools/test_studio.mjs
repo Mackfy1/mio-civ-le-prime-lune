@@ -38,6 +38,7 @@ function browserProbe(){
   click('select','prima-voce');
   for(const tab of ['identity','activation','targets','choices','links','test']){
     click('section',tab);
+    if(tab==='identity'&&root.querySelector('[data-kind="native"][data-key="text"]')?.value==='{{originale}}')throw Error('Narrazione nativa ancora nascosta nel segnaposto');
     if(!root.querySelector('.st-panel'))throw Error('Scheda nativa '+tab+' priva di contenuto');
   }
   // Nativi ammessi: accesso, modifica reale delle scelte e validazione del contratto.
