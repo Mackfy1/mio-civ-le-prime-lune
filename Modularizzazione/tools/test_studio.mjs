@@ -146,7 +146,7 @@ function browserProbe(){
   if(!root.querySelector('.st-registry-entry .st-registry-details')?.textContent.includes('Confronti disponibili'))
     throw Error('Scheda parametro priva dei metadati di confronto');
   click('registryTab','operations');
-  if(root.querySelectorAll('.st-registry-entry').length!==22)throw Error('Registro non mostra tutte le 22 operazioni');
+  if(root.querySelectorAll('.st-registry-entry').length!==24)throw Error('Registro non mostra tutte le 24 operazioni');
   if(!root.querySelector('.st-registry-entry .st-registry-details')?.textContent.includes('Argomenti dichiarati'))
     throw Error('Scheda operazione priva dei campi');
   const searchInput=root.querySelector('#stRegistrySearch');
