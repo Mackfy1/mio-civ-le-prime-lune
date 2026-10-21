@@ -115,6 +115,8 @@ function main(e,d){
  (state.view==='edit'&&e?'<div class="st-row"><span class="st-badge">'+esc(prettyMode(e))+'</span>'+ (e.mode==='registry'?button('Duplica','duplicate')+button('Elimina','delete','','st-btn-danger'):button('Rimuovi dal catalogo','delete','','st-btn-danger')+(e.kind==='predator'?button(e.disabled===true?'Riattiva nel Gioco':'Disattiva nel Gioco','toggle-native'):'<span class="st-muted">Disattivazione non certificata per questo motore</span>'))+'</div><nav class="st-progress" aria-label="Sezioni evento">'+sections.map(([id,label])=>'<button type="button" class="'+(state.section===id?'on':'')+'" data-act="section" data-info="'+id+'">'+esc(label)+'</button>').join('')+'</nav>':'')+'</div>'+
  '<div class="st-content">'+(state.view==='edit'?editor(e):state.view==='map'?map(d):state.view==='archive'?archive(d):state.view==='timeline'?timeline(d):registryView())+'</div>';
 }
+const LEADERSHIP_DEFAULTS_STUDIO={"chief":{"forza":{"deltas":{"force":-1},"learningFactor":1},"saggezza":{"deltas":{"force":1},"learningFactor":1},"generosita":{"deltas":{"individualism":1},"learningFactor":1},"abilita":{"deltas":{},"learningFactor":1.02}},"council":{"memoria":{"deltas":{"tradition":-1},"learningFactor":1},"capacita":{"deltas":{},"learningFactor":1.02},"fiducia":{"deltas":{"individualism":1},"learningFactor":1},"incarichi":{"deltas":{"authority":1},"learningFactor":1}},"assembly":{"parola":{"deltas":{"authority":1},"learningFactor":1},"accordo":{"deltas":{"force":1},"learningFactor":1},"coinvolti":{"deltas":{"individualism":-1},"learningFactor":1},"portavoce":{"deltas":{"tradition":1},"learningFactor":1}},"guides":{"esperienza":{"deltas":{},"learningFactor":1.02},"coraggio":{"deltas":{"force":-1},"learningFactor":1},"fiducia":{"deltas":{"individualism":1},"learningFactor":1},"rotazione":{"deltas":{"authority":1,"tradition":1},"learningFactor":1}}};
+const LEADERSHIP_AXES_STUDIO=['authority','force','individualism','openness','tradition'];
 function editor(e){
  if(!e)return panel('Nessun evento','Premi Nuovo evento per iniziare','');
  if(e.mode==='native-presentation'){
@@ -129,6 +131,13 @@ function editor(e){
     (['memoria-scorte','prima-voce','oltre-visibile','primo-patto','primo-boccone','uno-molti','confini','via-forza','peso-riforma','predatore-campo','predatore-caccia','predatore-raccolta'].includes(e.id)?field('Prima alba consentita (1–3600)',e.nativeStartDay??1,{kind:'native-start',key:'nativeStartDay'}):'')+
     (e.id==='prima-voce'?'<h4>Fondazione delle istituzioni</h4><p class="st-hint">Ogni punteggio è applicato dal motore sociale quando viene fondata l’istituzione scelta. Gli ID di governo sono stabili e non vengono sostituiti dal testo delle scelte.</p>'+
       ['chief','council','assembly','guides'].map((id,i)=>field(['Capo tribù — autorità','Consiglio — autorità','Assemblea — autorità','Guide temporanee — autorità'][i],e.foundation?.authorityPoints?.[id]??[-3,1,2,3][i],{kind:'institution-authority',key:id})).join(''):'')+
+    (e.id==='prima-voce'?'<p class="st-hint">Proseguimento meccanico: '+button('Apri Il riconoscimento delle guide','select','criteri-guide')+'. I criteri del governo scelto sono modificabili nella seconda scheda.</p>':'')+
+    (e.id==='criteri-guide'?'<h4>Il riconoscimento delle guide — criteri istituzionali</h4><p class="st-hint">Questo evento si attiva dopo la fondazione in '+button('La Prima Voce','select','prima-voce')+'. I valori sono applicati dal SocialEngine dopo la scelta del criterio e restano collegati al contratto storico foundation.criteria.</p>'+
+      Object.entries(LEADERSHIP_DEFAULTS_STUDIO).map(([government,options])=>'<details class="st-subcard"><summary>'+esc(({chief:'Capo tribù',council:'Consiglio',assembly:'Assemblea',guides:'Guide temporanee'})[government])+'</summary>'+
+        Object.entries(options).map(([choice,def])=>'<div class="st-subcard"><h4>'+esc(choice)+'</h4>'+
+          LEADERSHIP_AXES_STUDIO.map(axis=>field('Variazione '+axis,e._unused??(data().events.find(x=>x.id==='prima-voce')?.foundation?.criteria?.[government]?.[choice]?.deltas??def.deltas)[axis]??0,{kind:'leadership-axis',key:government+'|'+choice+'|'+axis})).join('')+
+          field('Moltiplicatore apprendimento',data().events.find(x=>x.id==='prima-voce')?.foundation?.criteria?.[government]?.[choice]?.learningFactor??def.learningFactor,{kind:'leadership-factor',key:government+'|'+choice})+
+          '</div>').join('')+'</details>').join(''):'')+
     '<h4>Scelte, varianti e parametri nativi</h4>'+fields+
     '<details><summary>Attivazione e risoluzione (motore, sola lettura)</summary><pre>'+
     esc(JSON.stringify({activation:e.activation,resolution:e.resolution},null,2))+'</pre></details>');
@@ -509,6 +518,21 @@ function onChange(ev){
   else if(kind==='requirement')obj=e.choices[i].when[j];
   else if(kind==='action')obj=e.choices[i].actions[j];
   if(kind==='trigger'){if(val==='periodic')delete e.triggerSource;else {if(e.delivery!=='chronicle')throw Error('Le sorgenti contestuali sono supportate solo per cronache.');e.triggerSource=val;}return;}
+  if(kind==='leadership-axis'||kind==='leadership-factor'){
+    if(e.id!=='criteri-guide')throw Error('Solo la scheda dei criteri puo modificare la leadership');
+    const [government,choice,axis]=key.split('|');
+    const base=LEADERSHIP_DEFAULTS_STUDIO[government]?.[choice];
+    if(!base||(kind==='leadership-axis'&&!LEADERSHIP_AXES_STUDIO.includes(axis)))throw Error('Criterio inesistente');
+    const parent=d.events.find(v=>v.id==='prima-voce');
+    if(!parent)throw Error('La Prima Voce e necessaria per i criteri di governo');
+    const defaults={chief:-3,council:1,assembly:2,guides:3};
+    const current=parent.foundation?.criteria?.[government]?.[choice]||base;
+    const changed={deltas:{...current.deltas},learningFactor:current.learningFactor};
+    if(kind==='leadership-axis'){const number=Number(val);if(!Number.isInteger(number)||number< -3||number>3)throw Error('Variazione culturale: ammessi valori interi da -3 a 3');if(number===0)delete changed.deltas[axis];else changed.deltas[axis]=number;}
+    else {const number=Number(val);if(!Number.isFinite(number)||number<1||number>1.05)throw Error('Apprendimento ammesso da 1 a 1.05');changed.learningFactor=number;}
+    parent.foundation={...(parent.foundation||{}),authorityPoints:{...defaults,...(parent.foundation?.authorityPoints||{})},criteria:{...(parent.foundation?.criteria||{}),[government]:{...(parent.foundation?.criteria?.[government]||{}),[choice]:changed}}};
+    return;
+  }
   if(kind==='institution-authority'){if(e.id!=='prima-voce'||!['chief','council','assembly','guides'].includes(key))throw Error('Contratto governo non autorizzato');const baseline={chief:-3,council:1,assembly:2,guides:3};e.foundation={...(e.foundation||{}),authorityPoints:{...baseline,...(e.foundation?.authorityPoints||{}),[key]:Number(val)}};return;}
   if(kind==='expedition-delay'){if(e.kind!=='expedition')throw Error('Ritardo riservato alle spedizioni native');e.expeditionExtraDelay=Number(val);return;}
   if(kind==='native-start'){if(!['memoria-scorte','prima-voce','oltre-visibile','primo-patto','primo-boccone','uno-molti','confini','via-forza','peso-riforma','predatore-campo','predatore-caccia','predatore-raccolta'].includes(e.id))throw Error('Soglia temporale nativa non autorizzata');e.nativeStartDay=Number(val);return;}
