@@ -68,6 +68,19 @@ const UnifiedEvents={
   if(!original||!patched||typeof original.title!=='string')return patched;
   // Detect the original runtime name before stable legacy patches change its display title.
   // Severity, emission conditions and consequences remain owned by CommunitySignals.
+  // Presentazione dichiarativa degli avvisi: CommunitySignals resta proprietario
+  // della condizione e della gravità. Nessun feed/evento o effetto duplicato.
+  const source=original.title==='Lo spirito della comunità è fragile'?'community.signal.morale-fragile':
+   original.title==='Rimedi insufficienti per i feriti'?'community.signal.health-shortage':
+   ['Provviste ordinarie limitate','Razioni inferiori alla scelta del popolo'].includes(original.title)?'community.signal.food-shortage':null;
+  const dynamic=source&&S.unifiedCatalog?.events?.find(e=>e.mode==='registry'&&e.delivery==='chronicle'&&e.triggerSource===source);
+  if(dynamic){
+   // Il testo originale è un dato contestuale, non codice; se il nuovo testo non
+   // usa il segnaposto, l'autore sceglie deliberatamente una resa completamente nuova.
+   const values={'{{segnale}}':patched.text,'{{giorno}}':String(S.day),'{{regione}}':original.region?displayName(original.region):''};
+   const fill=txt=>Object.entries(values).reduce((v,[k,val])=>v.replaceAll(k,String(val||'')),String(txt));
+   return {...patched,title:fill(dynamic.title),text:fill(dynamic.text)};
+  }
   const binding=Object.entries(NativeSlotRegistry).find(([id,s])=>s.kind==='signal'&&s.runtime===original.title);
   const e=binding&&this.find(binding[0]);
   if(!e||e.kind!=='signal')return patched;
