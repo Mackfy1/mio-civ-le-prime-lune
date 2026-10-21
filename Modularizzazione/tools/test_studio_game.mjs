@@ -201,7 +201,7 @@ try{
      if(output.title!=='Titolo '+i||output.text!=='Contesto: Valore dinamico reale'||output.severity!=='attention')
       throw Error('Bridge segnale editoriale errato: '+JSON.stringify(output));
     });
-    UnifiedCatalogRules44.clean(S.unifiedCatalog);
+    UnifiedCatalog44.clean(S.unifiedCatalog);
     if(S.feed.filter(x=>x.title?.startsWith('Titolo ')).length)
      throw Error('Bridge di presentazione ha creato un evento nel feed');
    }finally{S.unifiedCatalog=originalCatalog;}
