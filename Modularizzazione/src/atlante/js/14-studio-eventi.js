@@ -289,6 +289,17 @@ function test(e){
    details+='<div class="st-grid2"><div class="st-block"><b>Condizioni</b>: '+(record.conditionsSatisfied?'soddisfatte':'non soddisfatte')+'</div><div class="st-block"><b>Attivazione</b>: '+(record.eligible?'ammissibile':'non ancora ammissibile')+' · '+esc(record.schedule.reason)+'</div></div>';
    details+='<table class="st-table"><thead><tr><th>Controllo</th><th>Valore reale</th><th>Confronto</th><th>Risultato</th></tr></thead><tbody>'+record.conditions.map(c=>'<tr><td>'+esc(c.op)+'</td><td>'+esc(c.actual==null?'non disponibile':JSON.stringify(c.actual))+'</td><td>'+esc(c.target==null?'—':JSON.stringify(c.target))+'</td><td>'+(c.pass?'✓ vero':'✕ falso')+'</td></tr>').join('')+'</tbody></table>';
    details+='<h4>Scelte e conseguenze dichiarate</h4>'+record.choices.map(ch=>'<div class="st-subcard"><b>'+esc(ch.label)+'</b> · '+(ch.available?'disponibile':'bloccata')+'<p class="st-hint">'+esc(ch.actions.map(a=>a.op+(a.target?' → '+a.target:'')+(a.delayDays?' · dopo '+a.delayDays+' albe':'')).join('; ')||'Nessun effetto')+'</p></div>').join('');
+   if(Array.isArray(record.sandbox)){
+    details+='<h4>Effetti isolati certificati · stato prima e dopo</h4>';
+    details+=record.sandbox.map(entry=>'<div class="st-subcard"><b>'+esc(record.choices.find(c=>c.id===entry.choiceId)?.label||entry.choiceId)+'</b>'+
+      (!entry.supported?'<p class="st-hint">Non ancora simulabile: '+esc(entry.reason)+'</p>':
+       !entry.ok?'<p class="st-hint">Bloccato: '+esc(entry.reason)+'</p>':
+       '<p class="st-hint">Operazione reale: '+esc(entry.operation)+' · '+esc(entry.species)+' · COPIA ISOLATA, nessun salvataggio</p>'+
+       '<div class="st-grid2"><div class="st-block"><b>Prima</b><pre>'+esc(JSON.stringify(entry.before,null,2))+'</pre></div><div class="st-block"><b>Dopo</b><pre>'+esc(JSON.stringify(entry.after,null,2))+'</pre></div></div>'+
+       '<p class="st-hint">Visibilità generale prima: '+(entry.visibility.before?'scoperta':'nascosta')+' · dopo: '+(entry.visibility.after?'scoperta':'nascosta')+'</p>')+
+      '</div>').join('');
+    details+='<p class="st-hint">La visibilità mostrata è quella richiesta dai flag del motore; non equivale ancora a un test automatico di tutti i menu dell’interfaccia del giocatore.</p>';
+   }
    details+='<p class="st-hint">La diagnosi è una fotografia dello stato del Gioco. Gli effetti qui sono dichiarati, non eseguiti in anteprima: nessuna scorta, coorte o altra risorsa viene modificata.</p>';
   }
  }
