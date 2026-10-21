@@ -17,8 +17,11 @@ function browserProbe(){
   if(!window.AtlasCatalogAPI)throw Error('Ponte catalogo assente');
   const nativeCatalog=window.AtlasCatalogAPI.snapshot().events.filter(e=>e.mode==='native-presentation');
   if(!nativeCatalog.length)throw Error('Contratti nativi non preservati');
-  if([...root.querySelectorAll('#stEventList [data-act="select"]')].some(x=>nativeCatalog.some(n=>n.id===x.dataset.info)))
-    throw Error('Gli eventi nativi compaiono ancora nella biblioteca di lavoro');
+  const allowedNative=nativeCatalog.filter(e=>!['origin','tutorial'].includes(e.kind));
+  const excludedNative=nativeCatalog.filter(e=>['origin','tutorial'].includes(e.kind));
+  const visibleIds=new Set([...root.querySelectorAll('#stEventList [data-act="select"]')].map(x=>x.dataset.info));
+  if(allowedNative.some(e=>!visibleIds.has(e.id))||excludedNative.some(e=>visibleIds.has(e.id)))
+    throw Error('Censimento nativi nell’editor incoerente: '+allowedNative.length+' ammessi, '+excludedNative.length+' esclusi');
   if(root.querySelector('#stFilter'))throw Error('Il filtro nativo esiste ancora nello Studio');
   const archiveButton=root.querySelector('[data-act="view"][data-info="archive"]');
   if(!archiveButton)throw Error('Archivio consultabile assente');
