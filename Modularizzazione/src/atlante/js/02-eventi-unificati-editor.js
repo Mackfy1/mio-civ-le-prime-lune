@@ -8,7 +8,7 @@
  const allowed=new Map(original.events.map(e=>[e.id,e]));
  const $=id=>document.getElementById(id);
  const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!=null)el.textContent=text;return el;};
- let pack=copy(base),selection=base.events[0].id,previewPhase='travel';
+ let pack=copy(base),selection=base.events[0]?.id??null,previewPhase='travel';
  const safeTemplate=v=>{if(typeof v!=='string'||v.length>16000)return false;const t=v.match(/\{\{[^{}]*\}\}/g)||[];const remainder=v.replace(/\{\{[^{}]*\}\}/g,'');return t.every(x=>['{{originale}}','{{giorno}}','{{regione}}','{{specie}}'].includes(x))&&!remainder.includes('{{')&&!remainder.includes('}}');};
  function upgradeLegacy(p){
   if(p?.schema!== 'miociv-unified-events/1.0')return p;
@@ -55,6 +55,7 @@
  }
  function showDetail(){
   const editor=$('unifiedV4Editor');editor.replaceChildren();const e=pack.events.find(x=>x.id===selection);
+  if(!e){editor.append(make('p','uv4-hint','Nessun evento pilota predefinito. Questo editor legacy non contiene più contratti nativi.'));return;}
   editor.append(make('p','uv4-subtitle',e.id+' · '+e.kind+' · '+e.runtime));
   editor.append(make('p','uv4-hint','Contratto protetto: attivazione '+e.activation.engine+' ('+e.activation.key+') · risoluzione '+(e.resolution.mode==='none'?'nessuna':e.resolution.engine)+'. Il JSON non contiene codice.'));
   field(editor,'Titolo',e.title,v=>{e.title=v;showList()});
