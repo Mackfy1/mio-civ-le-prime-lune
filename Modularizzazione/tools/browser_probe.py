@@ -61,6 +61,17 @@ GAME = r'''
   return S.day === initial + 15 && !S.pending && !!S.regions.r1;
  });
 
+ check("declarative_event_still_importable", () => {
+  const registry={
+   mode:"registry",id:"evento-verifica-vuoto",title:"Evento di prova",text:"Test di collegamento.",
+   conditions:[{op:"day.gte",value:10}],activation:EventSchedule59.defaults(),
+   choices:[{id:"prima-scelta",label:"Scegli",description:"Nessun effetto",actions:[]}],
+   delivery:"decision"
+  };
+  const pack={schema:UnifiedCatalog44.original.schema,version:"verifica-catalogo-vuoto",events:[registry]};
+  const validated=UnifiedCatalog44.clean(pack);
+  return validated.events.length===1 && validated.events[0].id===registry.id;
+ });
  check("stock_policy_without_event", () => POLICY.every(entry => StockEngine.known(entry[0])));
  check("legacy_social_pending_migrates", () => {
   const snapshot=JSON.parse(JSON.stringify(S));
