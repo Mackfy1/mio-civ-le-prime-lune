@@ -22,3 +22,12 @@ Data: 2026-10-21. Origine: main, sorgenti modulari ufficiali v1.62.101 Gioco / v
 La branch è un lavoro parziale che mostra l'effettiva eliminazione dei dati predefiniti, ma **NON è funzionante né pronta al merge**. La branch main resta intatta. Non considerare queste modifiche sufficienti a eliminare gli eventi dal runtime: completare i consumatori dei dati, gli attivatori e i test prima di distribuire.
 
 Archivio delle 43 schede: branch `feat/eventi-v2-documentazione-20261021`, cartella `Documentazione/EventiV2/`.
+
+## Ripresa: correzioni ulteriori
+
+- Rimossi i vincoli minimi di cinque eventi e di cinque baseline native in `25-validatore-catalogo.js`.
+- Eliminata la baseline nativa dei cinque pilota da `UnifiedCatalog44` in `26-eventi-unificati.js`.
+- Svuotati i pacchetti pilota `gioco/dati/unifiedEventsData.json` e `atlante/dati/unifiedV4Data.json`.
+- Adeguato `atlante/js/02-eventi-unificati-editor.js` per non accedere a `events[0].id` né ai dettagli di un evento mancante in caso di array vuoto.
+
+**Ancora non risolto:** gli altri consumatori dell'Atlante e i generatori `S.pending` interni ai motori. Nessun build/test gameplay eseguito; una branch che compila non implica correttezza della simulazione. Questo aggiornamento non cambia lo stato WIP.
