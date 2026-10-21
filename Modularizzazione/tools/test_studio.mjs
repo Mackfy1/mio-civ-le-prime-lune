@@ -12,7 +12,7 @@ function browserProbe(){
  const out={ok:false};
  try{
   const root=document.getElementById('atlasStudioApp');
-  if(!root||!document.body.classList.contains('atlas-studio-mode'))throw Error('Nuova UI assente');
+  if(!root||!document.body.classList.contains('atlas-studio-mode'))throw Error('Nuova UI assente · ponte='+!!window.AtlasCatalogAPI+' · registro='+(typeof AtlasUniversalRegistry)+' · classe='+document.body.className+' · ultimo elemento='+document.body.lastElementChild?.outerHTML.slice(0,360));
   if(getComputedStyle(document.getElementById('catalog44Dialog')).display!=='none')throw Error('Vecchio editor visibile');
   if(!window.AtlasCatalogAPI)throw Error('Ponte catalogo assente');
   const click=(action,info)=>{const sel='[data-act="'+action+'"]'+(info!==undefined?'[data-info="'+info+'"]':'');const e=root.querySelector(sel);if(!e)throw Error('Pulsante non trovato: '+sel);e.click();};
