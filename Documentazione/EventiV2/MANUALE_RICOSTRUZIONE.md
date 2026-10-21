@@ -1,6 +1,6 @@
 # Manuale tecnico di ricostruzione — indice operativo
 
-**Stato del manuale: INCOMPLETO; NON AUTORIZZA rimozioni o migrazioni.** Snapshot tecnico: main di Mio Civ — Le Prime Lune, 21/10/2026; base Gioco v1.62.101, Atlante v5.64 adottati senza certificazione end-to-end. Documentazione sviluppata esclusivamente in feat/eventi-v2-documentazione-20261021, indipendente dalla PR #18.
+**Stato del manuale: CENSIMENTO DOCUMENTALE 43/43 COMPLETATO STATICAMENTE; CERTIFICAZIONE RUNTIME ED EVENTI EXTRA CATALOGO INCOMPLETI. NON AUTORIZZA rimozioni o migrazioni.** Snapshot tecnico: main di Mio Civ — Le Prime Lune, 21/10/2026; base Gioco v1.62.101, Atlante v5.64 adottati senza certificazione end-to-end. Documentazione sviluppata esclusivamente in feat/eventi-v2-documentazione-20261021, indipendente dalla PR #18.
 
 ## Fonti di autorità
 
@@ -50,9 +50,9 @@ Questa descrizione è **specifica ai percorsi effettivamente verificati**, non v
 - Avere parametri di attivazione configurabili **non significa** che il catalogo corrente già esegua eventi nativi dichiarativi; le schede descrivono le funzioni realmente chiamate oggi.
 - Per test futuri registrare input (stato JSON e seed), scenario, scelta, output del vecchio motore, output del futuro, differenze chiave e salute dei dati al reload.
 
-## Stato di qualità
+## Stato di qualità e limite per futura rimozione
 
-**Verifica realmente eseguita:** ispezione statica file sorgenti ufficiali, confronto programmatico ID catalogo/registro/indice, tracciamento dei tre flussi; nessuna modifica del Gioco o Atlante. **Non eseguito:** esecuzione browser, gameplay con tutti i rami, test di coorti/vecchi save, passaggio da sistema nativo a nuovo. Il manuale NON è completo, il futuro lavoro va proseguito sul repository e non sulla memoria di una chat.
+**Verifica realmente eseguita:** ispezione statica file sorgenti ufficiali, confronto programmatico ID catalogo/registro/indice, tracciamento dei tre flussi; nessuna modifica del Gioco o Atlante. **Non eseguito:** esecuzione browser, gameplay con tutti i rami, test di coorti/vecchi save, passaggio da sistema nativo a nuovo. Il censimento **documentale dei 43 contratti** è completo: restano **non certificati** gli eventi al runtime, il comportamento di salvataggi legacy, le interazioni tra motori e il censimento esaustivo di emissioni extra catalogo. Il lavoro futuro deve proseguire sul repository e non sulla memoria di una chat.
 
 ## Documenti trasversali
 
@@ -66,3 +66,14 @@ Questa descrizione è **specifica ai percorsi effettivamente verificati**, non v
 ## Aggiornamento copertura documentale (21 ottobre 2026)
 
 Il registro INDICE_CENSIMENTO.md attesta 16 schede individuali verificate solo tramite lettura del codice: **11 sociali**, **4 Origini**, **1 Tutorial**. Mancano **27 contratti**, oltre alla classificazione esaustiva di emissioni fuori catalogo. I test progettati non costituiscono test eseguiti e il manuale non è ancora completo. Per la ricostruzione futura la base è vincolata al commit storico main e ai blob SHA elencati in [SNAPSHOT_FONTI_ORIGINALI.md](SNAPSHOT_FONTI_ORIGINALI.md); non affidarsi a un main successivamente modificato.
+
+
+## Conclusione del censimento statico 43/43
+
+La directory [eventi](eventi/) contiene 38 schede, [origini](origini/) quattro e [tutorial](tutorial/) una. [INDICE_CENSIMENTO.md](INDICE_CENSIMENTO.md) collega ogni contratto censito alla scheda effettivamente presente.
+
+**Esito di conservazione:** la branch contiene solo documenti, nessun modulo del Gioco/Atlante è stato riscritto. [SNAPSHOT_FONTI_ORIGINALI.md](SNAPSHOT_FONTI_ORIGINALI.md) individua un commit Git immutabile di main con 40 JS, dati e riferimenti ufficiali. I test di equivalenza sono **progettati ma non eseguiti**, come indicato nel [registro](REGISTRO_TEST_EQUIVALENZA.md).
+
+**Difetti/mismatch storici da gestire esplicitamente nei test:** `peso-scelta` presenta candidati dinamici (potenzialmente fino a 15) ma il registro storico ne indica 4; la scelta del `campo-abbandonato` può avere 1 o 2 pulsanti; `StockEngine` usa giorni riserva configurabili mentre il testo originale del tutorial scorte espone valori hardcoded; una conseguenza di `peso-riforma` ha un segnaposto letterale non interpolato. Queste sono proprietà della versione originale, non correzioni già effettuate. Anche il rapporto di spedizione può avere zero superstiti e **nessun testimone**: non inventare resoconti.
+
+La futura rimozione delle definizioni native richiede, oltre alla documentazione, un interprete alternativo funzionante, prove automatiche e riproduzioni in partita, test di salvataggi legacy e una migrazione reversibile. La documentazione non deve essere scambiata per la fase implementativa.
