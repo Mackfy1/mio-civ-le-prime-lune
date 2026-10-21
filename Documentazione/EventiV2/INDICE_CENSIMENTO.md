@@ -1,6 +1,6 @@
 # Mio Civ — Manuale di ricostruzione eventi, indice verificato
 
-**Stato al 21/10/2026:** censimento statico verificato su `main`; **16 schede documentate e verificate sul codice (nessuna testata in gameplay), 27 ancora solo censite**. Le 16 schede includono `memoria-scorte`, `prima-voce`, `criteri-guide`, le quattro Origini, il Tutorial lavoro, `primo-patto` e `primo-boccone`. Il manuale resta INCOMPLETO.
+**Stato al 21/10/2026:** censimento statico verificato su `main`; **27 schede documentate e verificate sul codice (nessuna testata in gameplay), 16 ancora solo censite**. Le 27 schede includono `memoria-scorte`, `prima-voce`, `criteri-guide`, le quattro Origini, il Tutorial lavoro, `primo-patto` e `primo-boccone`. Il manuale resta INCOMPLETO.
 **Fonte:** `Modularizzazione/src/gioco/dati/unifiedCatalogData.json` su `main` (blob aeae9813e9995df267f62c21f9fc8877dcea6951).
 **Regola:** nessuna rimozione da Gioco o Atlante prima che ogni contratto e le sue dipendenze siano documentati, provati e sostituiti. Il catalogo è un punto di partenza, non prova che la logica reale sia stata ricostruita.
 
@@ -14,8 +14,8 @@
 | `prima-voce` | social | La Prima Voce | `first-voice` | **Documentato; verificato sul codice; test NON eseguiti** · [scheda](eventi/prima-voce.md) |
 | `primo-patto` | social | Il Primo Patto | `first-pact` | **Documentato; verificato sul codice; test NON eseguiti** · [scheda](eventi/primo-patto.md) |
 | `uno-molti` | social | L’Uno e i Molti | `one-and-many` | **Documentato; verificato sul codice; test NON eseguiti** · [scheda](eventi/uno-molti.md) |
-| `predatore-caccia` | predator | Un pericolo durante la caccia | `caccia` | Solo censito |
-| `sped-sentiero` | expedition | Il cammino si fa difficile | `sentiero` | Solo censito |
+| `predatore-caccia` | predator | Un pericolo durante la caccia | `caccia` | **Documentato; verificato sul codice; test NON eseguiti** · [scheda](eventi/predatore-caccia.md) |
+| `sped-sentiero` | expedition | Il cammino si fa difficile | `sentiero` | **Documentato; verificato sul codice; test NON eseguiti** · [scheda](eventi/sped-sentiero.md) |
 | `un-animale-nei-dintorni` | chronicle | Un animale nei dintorni | `Un animale nei dintorni` | Solo censito |
 | `la-vita-segue-il-suo-corso` | chronicle | {{originale}} | `La vita segue il suo corso` | Solo censito |
 | `prelievo-scorte-spedizione` | chronicle | {{originale}} | `Provviste aperte per un viaggio` | Solo censito |
@@ -24,13 +24,13 @@
 | `spedizione-richiede-attenzione` | signal | {{originale}} | `Una spedizione richiede attenzione` | Solo censito |
 | `avvicinarsi-dell-inverno-v1-42` | signal | {{originale}} | `I lunghi freddi si avvicinano` | Solo censito |
 | `fame-cibo-disponibile-ma-protetto` | signal | {{originale}} | `Razioni ostacolate dalle riserve` | Solo censito |
-| `sped-acqua` | expedition | {{originale}} | `acqua` | Solo censito |
-| `sped-orientamento` | expedition | {{originale}} | `orientamento` | Solo censito |
-| `sped-fauna` | expedition | {{originale}} | `fauna` | Solo censito |
+| `sped-acqua` | expedition | {{originale}} | `acqua` | **Documentato; verificato sul codice; test NON eseguiti** · [scheda](eventi/sped-acqua.md) |
+| `sped-orientamento` | expedition | {{originale}} | `orientamento` | **Documentato; verificato sul codice; test NON eseguiti** · [scheda](eventi/sped-orientamento.md) |
+| `sped-fauna` | expedition | {{originale}} | `fauna` | **Documentato; verificato sul codice; test NON eseguiti** · [scheda](eventi/sped-fauna.md) |
 | `peso-riforma` | social | Il Peso delle Tradizioni | `weight-of-traditions` | **Documentato; verificato sul codice; test NON eseguiti** · [scheda](eventi/peso-riforma.md) |
-| `sped-isolamento` | expedition | {{originale}} | `isolamento` | Solo censito |
-| `predatore-campo` | predator | {{originale}} | `campo` | Solo censito |
-| `predatore-raccolta` | predator | {{originale}} | `raccolta` | Solo censito |
+| `sped-isolamento` | expedition | {{originale}} | `isolamento` | **Documentato; verificato sul codice; test NON eseguiti** · [scheda](eventi/sped-isolamento.md) |
+| `predatore-campo` | predator | {{originale}} | `campo` | **Documentato; verificato sul codice; test NON eseguiti** · [scheda](eventi/predatore-campo.md) |
+| `predatore-raccolta` | predator | {{originale}} | `raccolta` | **Documentato; verificato sul codice; test NON eseguiti** · [scheda](eventi/predatore-raccolta.md) |
 | `memoria-scorte` | social | {{originale}} | `stock-first-memory` | **Documentato; verificato sul codice; test NON eseguiti** · [scheda](eventi/memoria-scorte.md) |
 | `oltre-visibile` | social | {{originale}} | `beyond-visible` | **Documentato; verificato sul codice; test NON eseguiti** · [scheda](eventi/oltre-visibile.md) |
 | `primo-boccone` | social | {{originale}} | `food-rights` | **Documentato; verificato sul codice; test NON eseguiti** · [scheda](eventi/primo-boccone.md) |
@@ -44,9 +44,9 @@
 | `origine-nuove-terre` | origin | {{originale}} | `nuove-terre` | **Documentato; verificato sul codice; test NON eseguiti** · [scheda](origini/origine-nuove-terre.md) |
 | `origine-oltre-orizzonte` | origin | {{originale}} | `oltre-orizzonte` | **Documentato; verificato sul codice; test NON eseguiti** · [scheda](origini/origine-oltre-orizzonte.md) |
 | `tutorial-lavoro` | tutorial | {{originale}} | `WorkTutorial.show` | **Documentato; verificato sul codice; test NON eseguiti** · [scheda](tutorial/tutorial-lavoro.md) |
-| `condizioni-avverse` | exp-auto | {{originale}} | `condizioni` | Solo censito |
-| `tracce-nel-territorio` | exp-auto | {{originale}} | `tracce` | Solo censito |
-| `materiali-superficiali-osservati` | exp-auto | {{originale}} | `materiali` | Solo censito |
+| `condizioni-avverse` | exp-auto | {{originale}} | `condizioni` | **Documentato; verificato sul codice; test NON eseguiti** · [scheda](eventi/condizioni-avverse.md) |
+| `tracce-nel-territorio` | exp-auto | {{originale}} | `tracce` | **Documentato; verificato sul codice; test NON eseguiti** · [scheda](eventi/tracce-nel-territorio.md) |
+| `materiali-superficiali-osservati` | exp-auto | {{originale}} | `materiali` | **Documentato; verificato sul codice; test NON eseguiti** · [scheda](eventi/materiali-superficiali-osservati.md) |
 | `resoconto-spedizione` | report | {{originale}} | `showExpeditionReport` | Solo censito |
 | `la-fame-si-avvicina` | signal-multi | {{originale}} | `Provviste ordinarie limitate / Razioni inferiori alla scelta del popolo` | Solo censito |
 | `il-cambio-di-stagione` | season | {{originale}} | `SeasonalPlanning.headline` | Solo censito |
@@ -78,8 +78,8 @@
 
 ## Avanzamento e documenti collegati (21 ottobre 2026)
 
-- **16/43** contratti documentati e verificati staticamente: [La fame alle nostre spalle](eventi/memoria-scorte.md), [La Prima Voce](eventi/prima-voce.md), [Il riconoscimento delle guide](eventi/criteri-guide.md), [quattro Origini](ORIGINI_MECCANICHE_CONDIVISE.md) con schede individuali, [Tutorial lavoro](tutorial/tutorial-lavoro.md). Per tutte le sedici schede, test di gameplay **non eseguiti**.
-- **27/43** contratti rimangono solo censiti: occorre scheda completa A–K e verifica sul codice. Non considerarli documentati solo perché elencati.
+- **27/43** contratti documentati e verificati staticamente: [La fame alle nostre spalle](eventi/memoria-scorte.md), [La Prima Voce](eventi/prima-voce.md), [Il riconoscimento delle guide](eventi/criteri-guide.md), [quattro Origini](ORIGINI_MECCANICHE_CONDIVISE.md) con schede individuali, [Tutorial lavoro](tutorial/tutorial-lavoro.md). Per tutte le ventisette schede, test di gameplay **non eseguiti**.
+- **16/43** contratti rimangono solo censiti: occorre scheda completa A–K e verifica sul codice. Non considerarli documentati solo perché elencati.
 - **Censimento ID validato:** 43 native-presentation nel JSON su main, 43 chiavi in NativeSlotRegistry, 43 righe nell'indice; 0 ID mancanti fra i tre gruppi. Il catalogo include anche 1 record registry distinto (laboratorio-fuoco), quindi 44 record totali, NON 44 nativi.
 - [Manuale operativo](MANUALE_RICOSTRUZIONE.md), [Matrice delle dipendenze](MATRICE_DIPENDENZE.md), [Meccaniche condivise](MECCANICHE_CONDIVISE.md), [Catalogo narrativo](CATALOGO_NARRATIVO_ORIGINALI.md), [Mappa condizioni/effetti](MAPPA_CONDIZIONI_EFFETTI.md), [Registro test](REGISTRO_TEST_EQUIVALENZA.md), [Ricognizione extra catalogo](RICOGNIZIONE_EXTRA_CATALOGO.md).
 - Il censimento delle emissioni non mappate non è concluso: le note automatiche vengono classificate in [RICOGNIZIONE_EXTRA_CATALOGO.md](RICOGNIZIONE_EXTRA_CATALOGO.md) **senza trasformarle prematuramente in decisioni native**.
@@ -90,3 +90,5 @@
 - [Il Primo Patto](eventi/primo-patto.md) e [A chi dare il primo boccone](eventi/primo-boccone.md) sono ora documentati con effetti reali su FoodDistributionEngine, condizioni d'attivazione, scelte, testi originali e salvataggi; mancano test effettivi.
 
 - Documentate anche [Oltre il Visibile](eventi/oltre-visibile.md), [L’Uno e i Molti](eventi/uno-molti.md), [Oltre i Nostri Confini](eventi/confini.md), [La Via della Forza](eventi/via-forza.md), [Scelta delle tradizioni](eventi/peso-scelta.md) e [Riforma delle tradizioni](eventi/peso-riforma.md). Il registro storico delle 4 scelte di `peso-scelta` non rappresenta tutte le opzioni generate dinamicamente: rischio di compatibilità dei testi, da testare.
+
+- Analizzati anche 3 eventi decisionali [PredatorIncidentEngine](eventi/predatore-campo.md), 5 eventi decisionali delle [spedizioni](eventi/sped-sentiero.md) e 3 eventi automatici della [spedizione](eventi/condizioni-avverse.md), con calcoli di rischio, ferite/coorti, ritardi e osservazioni differite. **Restano 16 contratti non ancora approfonditi**, principalmente cronache, avvisi e un ritorno obbligatorio.
