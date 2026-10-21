@@ -56,6 +56,10 @@ function browserProbe(){
     throw Error('Ricerca parametri non recupera tutte le voci');
   click('view','edit');
   click('select','avvistamento-fauna');
+  const trialCatalog=window.AtlasCatalogAPI.snapshot();
+  const pilot=trialCatalog.events.find(e=>e.id==='avvistamento-fauna');
+  pilot.conditions.find(c=>c.param==='tempo.alba').value=10;
+  window.AtlasCatalogAPI.apply(trialCatalog);
   click('section','test');
   if(!root.textContent.includes('Simulazione editoriale isolata'))throw Error('Banco di prova isolato non presente');
   if(!root.textContent.includes('BLOCCATO'))throw Error('Prima dell’alba minima il banco deve bloccare la cronaca');
