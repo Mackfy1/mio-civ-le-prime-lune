@@ -291,12 +291,16 @@ const UnifiedCatalog44={
   if(raw.schema==='miociv-event-lab/0.1')throw Error('Laboratorio 0.1 è solo un formato di anteprima, non può essere attivato. Esporta un catalogo v2 dall’Atlante.');
   throw Error('Formato non eseguibile dal catalogo v2. Usa un catalogo miociv-unified-events/2.0, un nativo 1.x o laboratorio 0.2 esplicitamente migrabile.');
  },
- status(){const c=this.current();return c.events.filter(x=>x.mode==='native-presentation').length+' nativi · '+c.events.filter(x=>x.mode==='registry').length+' nuovi · '+(S.eventLab.enabled?'nuovi eventi abilitati':'nuovi eventi sospesi');},
+ status(){
+  const events=this.current().events.filter(e=>e.mode==='registry');
+  return events.length+' eventi programmabili · '+(S.eventLab.enabled?'abilitati':'sospesi');
+ },
  manager(){
-  const c=this.current();
-  const natives=c.events.filter(e=>e.mode==='native-presentation'),registry=c.events.filter(e=>e.mode==='registry');
-  const body='<p class="notice">Un solo catalogo JSON v5.5: tutti i testi nativi e gli eventi nuovi provengono dallo stesso documento della partita. Le definizioni native conservano il motore originale e non applicano effetti dal JSON.</p><p><b>'+esc(this.status())+'</b>. Importare un nuovo catalogo sospende le attivazioni nuove, ma preserva la memoria delle decisioni già concluse.</p><div class="modal-actions"><button id="importUnifiedCatalog44" class="btn-main" '+(S.pending?'disabled':'')+'>Importa catalogo unificato JSON</button><button id="toggleEventLab" class="btn-outline" '+(S.pending?'disabled':'')+'>'+(S.eventLab.enabled?'Sospendi nuovi eventi':'Attiva eventi nuovi in partita')+'</button></div><details class="report-disclosure"><summary>'+natives.length+' eventi collegati ai motori originali</summary><div class="report-disclosure-body">'+natives.map(e=>'<p>'+esc(e.title)+' · '+esc(e.id)+'</p>').join('')+'</div></details><details class="report-disclosure"><summary>'+registry.length+' nuovi eventi modificabili dall’Atlante</summary><div class="report-disclosure-body">'+registry.map(e=>'<p>'+esc(e.title)+' · '+esc(e.id)+' · '+(Object.entries(S.eventLab.ledger).filter(([k])=>k===e.id||k.startsWith(e.id+'@')).reduce((sum,[,v])=>sum+EventSchedule59.count(v),0)+' occorrenze attivate')+'</p>').join('')+'</div></details><p class="option-desc">Le occorrenze concluse restano in memoria; probabilità e limiti dichiarati determinano nuove attivazioni.</p>';
-  openModal(modalShell('ATLANTE v5.11 · CANDIDATO','Catalogo unificato degli eventi',body));
+  const events=this.current().events.filter(e=>e.mode==='registry');
+  const body='<p class="notice">Il catalogo iniziale non contiene eventi. Importa gli eventi costruiti nell’Atlante Studio: il Gioco li interpreta tramite i motori esistenti.</p>'+
+   '<p><b>'+esc(this.status())+'</b></p><div class="modal-actions"><button id="importUnifiedCatalog44" class="btn-main" '+(S.pending?'disabled':'')+'>Importa catalogo Studio JSON</button><button id="toggleEventLab" class="btn-outline" '+(S.pending?'disabled':'')+'>'+(S.eventLab.enabled?'Sospendi eventi':'Attiva eventi')+'</button></div>'+
+   '<details class="report-disclosure"><summary>'+events.length+' eventi configurati</summary><div class="report-disclosure-body">'+events.map(e=>'<p>'+esc(e.title)+' · '+esc(e.id)+'</p>').join('')+'</div></details>';
+  openModal(modalShell('ATLANTE STUDIO','Catalogo degli eventi',body));
  }
 };
 // Dati reali in sola lettura: scorte sommate nelle regioni, senza modificarle.
