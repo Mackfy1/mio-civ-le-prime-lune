@@ -120,7 +120,7 @@ const LEADERSHIP_AXES_STUDIO=['authority','force','individualism','openness','tr
 function editor(e){
  if(!e)return panel('Nessun evento','Premi Nuovo evento per iniziare','');
  if(e.mode==='native-presentation'){
-  const editable=Object.keys(e).filter(k=>!['id','mode','kind','runtime','title','text','activation','resolution'].includes(k));
+  const editable=Object.keys(e).filter(k=>!['id','mode','kind','runtime','title','text','activation','resolution','choices','variants','foundation','nativeStartDay','expeditionExtraDelay'].includes(k));
   const fields=editable.map(k=>'<div class="st-subcard"><h4>'+esc(k)+'</h4>'+
    '<textarea class="st-input" rows="5" data-kind="native-json" data-key="'+esc(k)+'">'+
    esc(JSON.stringify(e[k],null,2))+'</textarea></div>').join('');
@@ -138,7 +138,13 @@ function editor(e){
           LEADERSHIP_AXES_STUDIO.map(axis=>field('Variazione '+axis,(data().events.find(x=>x.id==='prima-voce')?.foundation?.criteria?.[government]?.[choice]?.deltas??def.deltas)[axis]??0,{kind:'leadership-axis',key:government+'|'+choice+'|'+axis})).join('')+
           field('Moltiplicatore apprendimento',data().events.find(x=>x.id==='prima-voce')?.foundation?.criteria?.[government]?.[choice]?.learningFactor??def.learningFactor,{kind:'leadership-factor',key:government+'|'+choice})+
           '</div>').join('')+'</details>').join(''):'')+
-    '<h4>Scelte, varianti e parametri nativi</h4>'+fields+
+    '<h4>Scelte native</h4><p class="st-hint">Modifica titolo e descrizione di ogni scelta. Gli ID stabili e gli effetti meccanici non vengono rinominati. I parametri del governo sono nei controlli qui sopra.</p>'+
+    (e.choices||[]).map((choice,i)=>'<div class="st-subcard"><h4>'+esc((i+1)+' · '+(choice.id||'Scelta'))+'</h4>'+
+      field('Testo della scelta',choice.label,{kind:'native-choice',key:'label',i})+
+      field('Descrizione della scelta',choice.description,{kind:'native-choice',key:'description',i,multiline:true})+'</div>').join('')+
+    (e.variants?.length?'<h4>Varianti native</h4>'+e.variants.map((variant,i)=>'<div class="st-subcard"><h4>Variante '+esc(i+1)+'</h4>'+
+      Object.entries(variant).filter(([key,value])=>['title','text','label','description'].includes(key)&&typeof value==='string').map(([key,value])=>field(key,value,{kind:'native-variant',key,i,multiline:key==='text'||key==='description'})).join('')+'</div>').join(''):'')+
+    (fields?'<h4>Altri parametri collegati ai motori</h4>'+fields:'')+
     '<details><summary>Attivazione e risoluzione (motore, sola lettura)</summary><pre>'+
     esc(JSON.stringify({activation:e.activation,resolution:e.resolution},null,2))+'</pre></details>');
  }
@@ -536,6 +542,8 @@ function onChange(ev){
   if(kind==='institution-authority'){if(e.id!=='prima-voce'||!['chief','council','assembly','guides'].includes(key))throw Error('Contratto governo non autorizzato');const baseline={chief:-3,council:1,assembly:2,guides:3};e.foundation={...(e.foundation||{}),authorityPoints:{...baseline,...(e.foundation?.authorityPoints||{}),[key]:Number(val)}};return;}
   if(kind==='expedition-delay'){if(e.kind!=='expedition')throw Error('Ritardo riservato alle spedizioni native');e.expeditionExtraDelay=Number(val);return;}
   if(kind==='native-start'){if(!['memoria-scorte','prima-voce','oltre-visibile','primo-patto','primo-boccone','uno-molti','confini','via-forza','peso-riforma','predatore-campo','predatore-caccia','predatore-raccolta'].includes(e.id))throw Error('Soglia temporale nativa non autorizzata');e.nativeStartDay=Number(val);return;}
+  if(kind==='native-choice'){if(e.mode!=='native-presentation'||!['label','description'].includes(key)||!e.choices?.[i])throw Error('Scelta nativa non valida');e.choices[i][key]=val;return;}
+  if(kind==='native-variant'){if(e.mode!=='native-presentation'||!['title','text','label','description'].includes(key)||!e.variants?.[i]||!Object.hasOwn(e.variants[i],key))throw Error('Variante nativa non valida');e.variants[i][key]=val;return;}
   if(kind==='native-json'){if(!Object.hasOwn(e,key)||['id','mode','kind','runtime','activation','resolution'].includes(key))throw Error('Campo nativo non modificabile');e[key]=JSON.parse(val);return;}
   if(kind==='native'&&!['title','text'].includes(key))throw Error('Non è un campo nativo consentito');
   if(kind==='action'&&key==='delayDays'){obj.delayDays=Number(val);return;}
