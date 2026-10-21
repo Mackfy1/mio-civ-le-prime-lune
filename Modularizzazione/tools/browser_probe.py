@@ -74,6 +74,23 @@ ATLAS = r'''
   try { localStorage.setItem(key, "ok"); return localStorage.getItem(key) === "ok"; }
   finally { if (old === null) localStorage.removeItem(key); else localStorage.setItem(key, old); }
  });
+ check("atlas_universal_registry", () =>
+  AtlasUniversalRegistry.valid() &&
+  AtlasUniversalRegistry.data.parameters.length === 125 &&
+  AtlasUniversalRegistry.data.operations.length === 22);
+ check("atlas_universal_registry_dialog", () => {
+  AtlasUniversalRegistry.show();
+  const modal = document.getElementById("atlasUniversalRegistryDialog");
+  const visible = modal.open && document.getElementById("atlasUniversalRegistrySummary").textContent.includes("125 parametri");
+  document.getElementById("atlasUniversalShowOperations").click();
+  const search = document.getElementById("atlasUniversalRegistrySearch");
+  search.value = "work.access.set";
+  search.dispatchEvent(new Event("input", {bubbles:true}));
+  const list = document.getElementById("atlasUniversalRegistryList").textContent;
+  const filtered = list.includes("work.access.set") && !list.includes("breeding.unlock");
+  modal.close();
+  return visible && filtered;
+ });
  check("atlas_export_project", () => {
   const click = HTMLAnchorElement.prototype.click;
   let captured = null;
