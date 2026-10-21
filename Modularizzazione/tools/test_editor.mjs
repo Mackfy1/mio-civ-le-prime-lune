@@ -80,7 +80,14 @@ try{
   UnifiedCatalog44.install(candidate);
   EventLab.enable();
   const activated=EventLab.evaluateNow();
-  if(!activated||S.pending?.eventId!==id)throw Error('Evento non attivato dal motore');
+  if(!activated||S.pending?.eventId!==id){
+   const draft=EventLab.current().drafts.find(e=>e.id===id);
+   const c=draft?.conditions?.[0];
+   const facts={day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()};
+   throw Error('Evento non attivato dal motore: '+JSON.stringify({activated,pending:S.pending,enabled:S.eventLab.enabled,last:S.eventLab.lastActivationDay,
+    condition:c,actual:c?.op==='state.check'?UnifiedConditionBridge511.readGame(c):null,
+    preview:draft?EventLabRules.preview(draft,facts):null}));
+  }
   const p=S.pending,ev=EventLab.event(p);
   if(!ev||!ev.choices.some(c=>c[2]==='prima-scelta'))throw Error('Decisione non presentata');
   const result=EventLab.commit(p,0,ev.choices[0]);
