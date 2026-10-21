@@ -89,3 +89,20 @@ body.atlas-studio-mode > :not(#atlasStudioApp){display:none!important}
 #atlasStudioApp .st-badge{border:1px solid #5d7b6e;padding:3px 8px;color:#cadec9;border-radius:99px;font-size:10px;text-transform:uppercase;letter-spacing:.06em}
 @media(max-width:1100px){#atlasStudioApp .st-layout{grid-template-columns:66px 235px minmax(0,1fr)}#atlasStudioApp .st-content,#atlasStudioApp .st-worktop{padding-left:20px;padding-right:20px}#atlasStudioApp .st-grid3{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){#atlasStudioApp .st-layout{display:flex;flex-direction:column}#atlasStudioApp .st-rail{flex-direction:row;gap:3px;padding:5px;overflow-x:auto;flex:0}#atlasStudioApp .st-rail button{padding:7px;min-width:70px}#atlasStudioApp .st-rail button span{font-size:17px}#atlasStudioApp .st-library{max-height:170px;flex:0}#atlasStudioApp .st-library-head{padding:10px}#atlasStudioApp .st-library-head h2,#atlasStudioApp .st-list{display:none}#atlasStudioApp .st-head-right .st-tag{display:none}#atlasStudioApp .st-grid2,#atlasStudioApp .st-grid3{grid-template-columns:1fr}#atlasStudioApp .st-header{padding:8px}#atlasStudioApp .st-progress{flex-wrap:nowrap;overflow-x:auto}#atlasStudioApp .st-progress button{flex-shrink:0}}
+
+/* Dizionario motori e operazioni: lettura progressiva senza tabelle gigantesche */
+#atlasStudioApp .st-registry-summary{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 20px}
+#atlasStudioApp .st-registry-summary strong{background:#243b39;border:1px solid #49645b;border-radius:9px;padding:11px 14px;color:#dceadc;font-size:12px}
+#atlasStudioApp .st-registry-controls{display:flex;flex-wrap:wrap;gap:9px;margin:5px 0 20px}
+#atlasStudioApp .st-registry-list{display:grid;gap:9px;margin-top:17px}
+#atlasStudioApp .st-registry-entry{background:#243533;border:1px solid #455a53;border-radius:11px;overflow:hidden}
+#atlasStudioApp .st-registry-entry[open]{border-color:#bda073}
+#atlasStudioApp .st-registry-entry summary{padding:13px 16px;cursor:pointer;display:grid;grid-template-columns:minmax(190px,1fr) minmax(150px,1fr) auto;align-items:center;gap:12px;list-style-position:inside}
+#atlasStudioApp .st-registry-entry summary:hover{background:#30423c}
+#atlasStudioApp .st-registry-entry summary strong{color:#f4eee0;font-size:14px}
+#atlasStudioApp .st-registry-entry summary code{color:#acc7c2;font-size:11px;overflow-wrap:anywhere}
+#atlasStudioApp .st-registry-entry summary span{font-size:12px;color:#dec297}
+#atlasStudioApp .st-registry-details{padding:15px 20px 17px;display:grid;gap:10px;border-top:1px solid #455a53;font-size:13px;color:#dce5df}
+#atlasStudioApp .st-registry-details code{display:inline-block;margin:3px 4px 3px 0;padding:3px 6px;border-radius:5px;background:#172725}
+#atlasStudioApp .st-registry-details p{margin:4px 0;color:#aebeb8}
+@media(max-width:760px){#atlasStudioApp .st-registry-entry summary{grid-template-columns:1fr;gap:3px}}
