@@ -108,7 +108,9 @@
         "src/atlante/js/11-insediamenti.js",
         "src/atlante/js/12-validatore-catalogo.js",
         "src/atlante/js/13-registro-universale.js",
-        "src/atlante/js/14-studio-eventi.js"
+        "src/condivisi/catalogo-istituzioni.js",
+        "src/atlante/js/14-studio-eventi.js",
+        "src/atlante/js/15-catalogo-istituzioni.js"
       ]
     }
   ],
