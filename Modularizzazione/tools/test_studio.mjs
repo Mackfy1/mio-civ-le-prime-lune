@@ -106,6 +106,11 @@ function browserProbe(){
   click('add-link');
   const later=window.AtlasCatalogAPI.snapshot().events.find(x=>x.id===second);
   if(!later.conditions.some(c=>c.param==='civ.evento_completato'&&c.context===first+'#scelta-1'))throw Error('Collegamento causale non salvato');
+  click('view','archive');
+  const archiveBox=root.querySelector('#stMain')?.textContent||'';
+  if(!archiveBox.includes('memoria-scorte'))throw Error('Contratto Memoria delle scorte assente nell’Archivio');
+  click('view','timeline');
+  if(!root.querySelector('#stMain')?.textContent.includes('Cronologia editoriale'))throw Error('Cronologia separata non disponibile');
   click('view','map');
   if(!root.querySelector('.st-map svg .st-link'))throw Error('Mappa causale non disegnata');
   const mapSource=root.querySelector('[data-kind="mapControl"][data-key="source"]');
