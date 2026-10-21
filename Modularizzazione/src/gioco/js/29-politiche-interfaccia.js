@@ -198,7 +198,8 @@ const CommunitySignals={
    const available=Math.max(0,food-protectedNow),days=available/need;
    const restricted=protectedNow>0&&c.last?.lastAlba===S.day&&!!c.last.stockRestricted;
    const hungry=c.last?.lastAlba===S.day&&!!c.last.rationShortfall;
-   if((days<(S.unifiedCatalog?.events?.find(e=>e.id==='la-fame-si-avvicina')?.nativeThreshold??3)&&c.last?.lastAlba===S.day)||hungry)results.push({region:r.id,days,need,available,protectedNow,restricted,hungry,voluntary:!!c.last?.rationVoluntary});
+   if((days<(S.unifiedCatalog?.events?.find(e=>e.mode==='registry'&&e.triggerSource==='community.signal.food-shortage')?.foodDaysThreshold??
+      S.unifiedCatalog?.events?.find(e=>e.id==='la-fame-si-avvicina')?.nativeThreshold??3)&&c.last?.lastAlba===S.day)||hungry)results.push({region:r.id,days,need,available,protectedNow,restricted,hungry,voluntary:!!c.last?.rationVoluntary});
   }
   return results;
  },
