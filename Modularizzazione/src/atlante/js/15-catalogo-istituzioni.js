@@ -94,7 +94,7 @@ function ui(){
  make('Importa progetto completo JSON',()=>{const pick=document.createElement('input');pick.type='file';pick.accept='.json,application/json';pick.onchange=async()=>{try{const f=pick.files[0];if(!f)return;if(f.size>800000)throw Error('File troppo grande');MioCivAtlasProject.install(JSON.parse(await f.text()));load();status.textContent='Progetto validato e importato.';}catch(e){status.textContent='Importazione rifiutata: '+e.message;}};pick.click();});
  make('Chiudi',()=>panel.close());
  panel.append(h,info,textarea,status,controls);document.body.append(panel);
- button.onclick=()=>{load();panel.showModal();};
+ document.addEventListener('click',event=>{if(event.target.closest?.('#institutionCatalogButton')){load();panel.showModal();}});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ui);else ui();
 window.MioCivInstitutions={current,install,validate:x=>InstitutionCatalog.validate(x)};
