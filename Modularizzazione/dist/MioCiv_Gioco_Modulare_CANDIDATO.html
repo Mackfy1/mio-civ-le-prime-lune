@@ -6715,7 +6715,7 @@ const UnifiedCatalogRules44={
       condSeen.add('species.match');continue;
      }
      if(c?.op==='state.check'&&['miociv-unified-events/2.8','miociv-unified-events/2.9','miociv-unified-events/3.0','miociv-unified-events/3.1','miociv-unified-events/3.2','miociv-unified-events/3.3',this.schema].includes(raw.schema)){
-      const key='state.check:'+c.param+':'+c.target+':'+c.compare;
+      const key='state.check:'+c.param+':'+c.target+':'+c.compare+':'+(UnifiedConditionBridge511.spec(c.param)?.contextKey?c.context:'');
       if(condSeen.has(key)||!UnifiedConditionBridge511.valid(c))throw Error('Condizione non valida: '+e.id);
       condSeen.add(key);continue;
      }
@@ -6992,6 +6992,17 @@ const UnifiedEventDispatcher={
     // Se un altro handler fallisce dopo una modifica parziale, deve lanciare errore.
     this.claims.delete(raw);
     return {ok:false,message:outcome?.message||'Scelta non applicata.'};
+   }
+   // Solo il risolutore nativo ha gia' applicato gli effetti. Si registra il FATTO
+   // storico nel ledger condiviso, senza eseguire una seconda azione o secondo trigger.
+   // Gli ID stabili delle scelte derivano dal registro locale, mai dal JSON.
+   if(id&&['social','predator-incident','expedition','abandoned-return'].includes(raw.kind)){
+    const stableChoice=NativeSlots.choiceId(id,choice,index,raw);
+    const ledger=S.eventLab?.ledger;
+    if(typeof stableChoice==='string'&&ledger&&typeof ledger==='object'&&!Array.isArray(ledger)){
+     const old=ledger[id],key='native:'+id+':'+(EventSchedule59.count(old)+1);
+     ledger[id]=EventSchedule59.done(EventSchedule59.pending(old,key,S.day),S.day,stableChoice,'decision');
+    }
    }
    this.claims.set(raw,'done');
    return {ok:true,pending,committed:outcome.committed===true};

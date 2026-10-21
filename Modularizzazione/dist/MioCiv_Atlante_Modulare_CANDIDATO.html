@@ -3501,7 +3501,7 @@ const UnifiedCatalogRules44={
       condSeen.add('species.match');continue;
      }
      if(c?.op==='state.check'&&['miociv-unified-events/2.8','miociv-unified-events/2.9','miociv-unified-events/3.0','miociv-unified-events/3.1','miociv-unified-events/3.2','miociv-unified-events/3.3',this.schema].includes(raw.schema)){
-      const key='state.check:'+c.param+':'+c.target+':'+c.compare;
+      const key='state.check:'+c.param+':'+c.target+':'+c.compare+':'+(UnifiedConditionBridge511.spec(c.param)?.contextKey?c.context:'');
       if(condSeen.has(key)||!UnifiedConditionBridge511.valid(c))throw Error('Condizione non valida: '+e.id);
       condSeen.add(key);continue;
      }
@@ -4612,9 +4612,15 @@ function actionRow(a,j,k){
  html+='</div>'+(a.op==='morale.delta'||/^stock\.(food|wood|material|medicinal|forage)\.delta$/.test(a.op)?'<div class="st-row">'+button(Object.hasOwn(a,'delayDays')?'↻ Immediato':'⌛ Differisci','toggle-delay',j+':'+k)+(Object.hasOwn(a,'delayDays')?'<span class="st-muted">Applicazione dopo '+esc(a.delayDays)+' albe</span>':'<span class="st-muted">Applica subito alla scelta</span>')+'</div>':'')+'<p class="st-hint">Contratto: '+esc(a.op)+' · '+esc((op?.fields||[]).join(', '))+'</p></div>';
  return html;
 }
+// Solo gli eventi decisionali con una scelta stabile hanno un esito tracciabile
+// nel registro. I nativi restano sorgenti, non destinatari del motore programmabile.
+function linkableSource(e){
+ return e.mode==='registry'||(e.mode==='native-presentation'&&
+  ['social','predator','expedition','return'].includes(e.kind)&&Array.isArray(e.choices)&&e.choices.length>0);
+}
 function links(e){
  const dependencies=e.conditions.filter(c=>c.op==='state.check'&&c.param==='civ.evento_completato'&&c.value===true);
- const list=data().events.filter(x=>x.mode==='registry'&&x.id!==e.id);
+ const list=data().events.filter(x=>linkableSource(x)&&x.id!==e.id);
  let body='<div class="st-grid2">'+field('Evento precedente','',{kind:'linkControl',key:'source'},list.map(x=>[x.id,x.title]))+
  field('Esito necessario','*',{kind:'linkControl',key:'choice'},[['*','Qualsiasi scelta'],...list.flatMap(x=>(x.choices||[]).map(ch=>[x.id+'#'+ch.id,x.title+' → '+ch.label]))])+'</div>'+
  '<div class="st-row">'+button('＋ Collega prerequisito','add-link')+'</div>';
@@ -4807,13 +4813,13 @@ function registryView(){
   ));
 }
 function map(d){
- const all=d.events.filter(e=>e.mode==='registry'),hist=JSON.parse(by('atlasData').textContent).events||[];
- const source=all.find(x=>x.id===state.mapSource)||all[0],target=all.find(x=>x.id===state.mapTarget)||all.find(x=>x.id!==source?.id);
+ const all=d.events.filter(linkableSource),targets=all.filter(e=>e.mode==='registry'),hist=JSON.parse(by('atlasData').textContent).events||[];
+ const source=all.find(x=>x.id===state.mapSource)||all[0],target=targets.find(x=>x.id===state.mapTarget)||targets.find(x=>x.id!==source?.id);
  const existing=target?.conditions.filter(c=>c.op==='state.check'&&c.param==='civ.evento_completato'&&c.value===true)||[];
  const choiceOptions=source?[['*','Qualsiasi scelta'],...(source.choices||[]).map(c=>[c.id,c.label])]:[['*','Qualsiasi scelta']];
  const controls='<div class="st-subcard"><h4>Modifica i collegamenti dalla mappa</h4><div class="st-grid3">'+
  field('Evento sorgente',source?.id||'',{kind:'mapControl',key:'source'},all.map(e=>[e.id,e.title]))+
- field('Evento successivo',target?.id||'',{kind:'mapControl',key:'target'},all.filter(e=>e.id!==source?.id).map(e=>[e.id,e.title]))+
+ field('Evento successivo',target?.id||'',{kind:'mapControl',key:'target'},targets.filter(e=>e.id!==source?.id).map(e=>[e.id,e.title]))+
  field('Esito della sorgente',state.mapChoice,{kind:'mapControl',key:'choice'},choiceOptions)+'</div><div class="st-row">'+button('＋ Crea collegamento','map-add-link')+'</div>'+
  '<p class="st-hint">Collegamento reale: il secondo evento controlla nel ledger che il primo sia concluso, eventualmente con la scelta indicata. Il validatore rifiuta i cicli.</p>'+
  '<h4>Prerequisiti del successivo</h4>'+(existing.length?existing.map(c=>'<div class="st-row st-map-link-row"><code>'+esc(c.context)+'</code>'+button('Rimuovi','map-remove-link',target.id+'|'+c.context)+'</div>').join(''):'<p class="st-hint">Nessun collegamento causale.</p>')+'</div>';
@@ -4825,7 +4831,7 @@ function map(d){
  const nodes=all.map(e=>{const p=loc.get(e.id);return '<g class="st-mapnode" data-act="open-map-node" data-info="'+esc(e.id)+'" transform="translate('+p.x+' '+p.y+')"><rect width="138" height="70"></rect><text x="10" y="24">'+esc(e.title.slice(0,17))+'</text><text x="10" y="47" style="font-size:10px;fill:#b5d2c3">'+esc(e.id.slice(0,22))+'</text></g>';}).join('');
  return panel('Rete causale','I nodi programmabili mostrano soltanto collegamenti al completamento interpretati davvero dal ledger del Gioco.',
  controls+'<div class="st-map"><svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Collegamenti fra eventi programmabili"><defs><marker id="stArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#bf9864"/></marker></defs>'+lines+nodes+'</svg></div>'+
- '<p class="st-hint">'+all.length+' eventi eseguibili · '+edges.length+' collegamenti causali configurati · '+hist.length+' schede storiche mantenute nell’Archivio.</p>');
+ '<p class="st-hint">'+all.length+' sorgenti con esito registrabile (incluse le scelte native) · '+targets.length+' eventi programmabili destinatari · '+edges.length+' collegamenti causali configurati · '+hist.length+' schede storiche nell’Archivio. Le scelte native precedenti a questa versione non sono ricostruite retroattivamente.</p>');
 }
 function onInput(ev){
  if(ev.target.id==='stSearch')return;
@@ -4920,7 +4926,7 @@ function onClick(ev){
   const notice=incoming.length
     ?'ATTENZIONE: Questo evento è un prerequisito per '+incoming.length+' altro/i evento/i:\n'+
       incoming.map(e=>'• '+e.title+' ('+e.id+')').join('\n')+
-      '\n\nEliminandolo, questi collegamenti non potranno più attivarsi. Vuoi eliminarlo comunque?'
+      '\n\nQuesta rimozione potrebbe interrompere la catena narrativa o la sua futura gestione. Per i nativi il motore rimane comunque attivo. Vuoi proseguire?'
     :current.mode==='native-presentation'?'Rimuovere il collegamento editoriale di questo nativo? Il motore originale resterà attivo. Potrai ripristinarlo dall’Archivio.':'Eliminare questo evento dal catalogo?';
   if(!confirm(notice))return;
   patch(d=>{const i=d.events.findIndex(x=>x.id===state.selected&&allowed(x));if(i<0)throw Error('Evento non eliminabile');d.events.splice(i,1);state.selected=d.events.find(x=>x.mode==='registry')?.id||d.events.find(allowed)?.id||null;});return;}
@@ -4939,7 +4945,7 @@ function onClick(ev){
  if(action==='timeline-day'){const input=by('atlasStudioApp').querySelector('[data-kind="timelineControl"][data-key="day"]');const raw=input?.value.trim()||'';patch(d=>{const e=d.events.find(x=>x.id===state.timelineSelected&&x.mode==='registry');if(!e)throw Error('Evento non selezionato');const c=e.conditions.filter(x=>x.op==='state.check'&&x.param==='tempo.alba');if(raw===''){if(e.conditions.length<=c.length)throw Error('Serve almeno una condizione');e.conditions=e.conditions.filter(x=>!c.includes(x));return;}const n=Number(raw);if(!Number.isInteger(n)||n<1||n>3600)throw Error('Inserisci un’alba da 1 a 3600');if(c.length){c[0].value=n;c[0].compare='gte';}else{if(e.conditions.length>=5)throw Error('Massimo cinque condizioni');const x=UnifiedConditionBridge511.default('tempo.alba');x.compare='gte';x.value=n;e.conditions.push(x);}});return;}
  if(action==='timeline-link'){const id=by('atlasStudioApp').querySelector('[data-kind="timelineControl"][data-key="precedent"]')?.value;if(!id){msg('Scegli prima un evento precedente.',true);return;}patch(d=>{const e=d.events.find(x=>x.id===state.timelineSelected&&x.mode==='registry');if(!e||id===e.id)throw Error('Collegamento non valido');if(e.conditions.length>=5)throw Error('Massimo cinque condizioni');const c=UnifiedConditionBridge511.default('civ.evento_completato');c.context=id;c.compare='eq';c.value=true;e.conditions.push(c);});return;}
  if(action==='map-add-link'){
-  const d=data(),all=d.events.filter(x=>x.mode==='registry'),source=all.find(x=>x.id===state.mapSource)||all[0],target=all.find(x=>x.id===state.mapTarget)||all.find(x=>x.id!==source?.id);
+  const d=data(),all=d.events.filter(linkableSource),targets=all.filter(x=>x.mode==='registry'),source=all.find(x=>x.id===state.mapSource)||all[0],target=targets.find(x=>x.id===state.mapTarget)||targets.find(x=>x.id!==source?.id);
   if(!source||!target||source.id===target.id){msg('Seleziona due eventi differenti.',true);return;}
   const context=state.mapChoice!=='*'&&source.choices.some(c=>c.id===state.mapChoice)?source.id+'#'+state.mapChoice:source.id;
   patch(copy=>{const e=copy.events.find(x=>x.id===target.id);if(e.conditions.length>=5)throw Error('Massimo cinque condizioni');if(e.conditions.some(c=>c.param==='civ.evento_completato'&&c.context===context))throw Error('Collegamento già presente');const c=UnifiedConditionBridge511.default('civ.evento_completato');c.context=context;c.compare='eq';c.value=true;e.conditions.push(c);});return;
