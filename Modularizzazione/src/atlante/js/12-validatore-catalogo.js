@@ -113,7 +113,7 @@ const UnifiedCatalogRules44={
       condSeen.add('species.match');continue;
      }
      if(c?.op==='state.check'&&['miociv-unified-events/2.8','miociv-unified-events/2.9','miociv-unified-events/3.0','miociv-unified-events/3.1','miociv-unified-events/3.2','miociv-unified-events/3.3',this.schema].includes(raw.schema)){
-      const key='state.check:'+c.param+':'+c.target+':'+c.compare;
+      const key='state.check:'+c.param+':'+c.target+':'+c.compare+':'+(UnifiedConditionBridge511.spec(c.param)?.contextKey?c.context:'');
       if(condSeen.has(key)||!UnifiedConditionBridge511.valid(c))throw Error('Condizione non valida: '+e.id);
       condSeen.add(key);continue;
      }
