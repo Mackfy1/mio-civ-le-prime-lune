@@ -27,7 +27,7 @@ const atlas=String.raw`
  try{
   const $=id=>document.getElementById(id);
   const editor=$('catalog44Editor');
-  if(!window.AtlasBridge519||!window.AtlasUniversalRegistry||!editor)throw Error('Editor unico non inizializzato');
+  if(!window.AtlasBridge519||typeof AtlasUniversalRegistry==='undefined'||!editor)throw Error('Editor unico non inizializzato');
   $('catalog44Add').click();
   function field(name,value){
    const label=[...editor.querySelectorAll('label')].find(x=>x.firstChild?.textContent===name);
@@ -52,7 +52,7 @@ const atlas=String.raw`
   field('Etichetta','Razionare le provviste');
   field('Descrizione','Organizzare una distribuzione controllata.');
   btn('＋ Morale');
-  field('Variazione morale globale',1); // un effetto verificabile del motore
+  field('Quantità (negativa = consumo)',1); // un effetto verificabile del motore
   const saved=JSON.parse(localStorage.getItem('miociv-atlante-catalogo-v529'));
   if(!saved)throw Error('Catalogo non persistito');
   const mine=saved.events.filter(e=>e.mode==='registry').at(-1);
