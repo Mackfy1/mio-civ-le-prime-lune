@@ -4559,10 +4559,10 @@ function actionRow(a,j,k){
  field('Azione consentita',a.op,{kind:'action',i:j,j:k,key:'op'},ops.map(x=>[x.id,x.label+' · '+x.area]))+
  '<div class="st-grid2">';
  for(const [name,v] of Object.entries(a).filter(([name])=>name!=='op')){
-  const labels={value:'Variazione / valore',target:'Destinatario',delta:'Variazione',amount:'Quantità',sex:'Sesso',band:'Fascia di età',cause:'Causa',text:'Testo della memoria',priority:'Priorità',activity:'Attività',axis:'Orientamento',access:'Accesso',severity:'Gravità',species:'Specie',kind:'Tipo',policy:'Politica',rule:'Diritto',route:'Via di allevamento'};
+  const labels={delayDays:'Dopo quante albe (1–720)',value:'Variazione / valore',target:'Destinatario',delta:'Variazione',amount:'Quantità',sex:'Sesso',band:'Fascia di età',cause:'Causa',text:'Testo della memoria',priority:'Priorità',activity:'Attività',axis:'Orientamento',access:'Accesso',severity:'Gravità',species:'Specie',kind:'Tipo',policy:'Politica',rule:'Diritto',route:'Via di allevamento'};
   html+=field(labels[name]||name,v,{kind:'action',i:j,j:k,key:name,multiline:(name==='text')},propOptions(a,name));
  }
- html+='</div><p class="st-hint">Contratto: '+esc(a.op)+' · '+esc((op?.fields||[]).join(', '))+'</p></div>';
+ html+='</div>'+(a.op==='morale.delta'||/^stock\.(food|wood|material|medicinal|forage)\.delta$/.test(a.op)?'<div class="st-row">'+button(Object.hasOwn(a,'delayDays')?'↻ Immediato':'⌛ Differisci','toggle-delay',j+':'+k)+(Object.hasOwn(a,'delayDays')?'<span class="st-muted">Applicazione dopo '+esc(a.delayDays)+' albe</span>':'<span class="st-muted">Applica subito alla scelta</span>')+'</div>':'')+'<p class="st-hint">Contratto: '+esc(a.op)+' · '+esc((op?.fields||[]).join(', '))+'</p></div>';
  return html;
 }
 function links(e){
@@ -4572,7 +4572,7 @@ function links(e){
  field('Esito necessario','*',{kind:'linkControl',key:'choice'},[['*','Qualsiasi scelta'],...list.flatMap(x=>(x.choices||[]).map(ch=>[x.id+'#'+ch.id,x.title+' → '+ch.label]))])+'</div>'+
  '<div class="st-row">'+button('＋ Collega prerequisito','add-link')+'</div>';
  body+='<h4>Prerequisiti registrati</h4>'+(dependencies.length?dependencies.map(x=>'<div class="st-block">Dopo '+esc(x.context)+'</div>').join(''):'<div class="st-empty">Nessun predecessore obbligatorio configurato.</div>');
- body+='<div class="st-alert warn">I cicli fra eventi nuovi vengono rifiutati dal validatore. Eventi differiti di N albe, ramificazioni automatiche per esito e OR tra condizioni richiedono un interprete ancora non presente e non sono esportati come capacità fittizie.</div>';
+ body+='<div class="st-alert warn">I cicli fra eventi nuovi vengono rifiutati dal validatore. Gli effetti differiti sono supportati per morale e scorte, fino a 720 albe. Altri effetti, ramificazioni automatiche e alberi logici annidati non sono ancora supportati.</div>';
  return panel('Racconti che si intrecciano','Sblocca questo evento solo quando un altro evento è stato davvero completato.',body);
 }
 function test(e){
@@ -4580,7 +4580,7 @@ function test(e){
  try{api.validate(d);}catch(err){issues.push(err.message);}
  return panel('Collaudo sul Gioco reale','Il catalogo viene validato qui; la valutazione delle letture e l’esecuzione degli effetti avvengono esclusivamente nel Gioco, non in un finto scenario dell’Atlante.',
  '<div class="st-alert">'+(issues.length?esc(issues.join(' · ')):'Catalogo attualmente accettato dal validatore dello schema 3.5.')+'</div>'+
- '<table class="st-table"><tr><th>Elemento</th><th>Configurazione</th></tr><tr><td>Condizioni</td><td>'+e.conditions.length+' controlli, AND</td></tr>'+
+ '<table class="st-table"><tr><th>Elemento</th><th>Configurazione</th></tr><tr><td>Condizioni</td><td>'+e.conditions.length+' controlli, '+(e.conditionMode==='or'?'OR':'AND')+'</td></tr>'+
  '<tr><td>Scelte</td><td>'+e.choices.length+' opzioni</td></tr><tr><td>Operazioni</td><td>'+e.choices.reduce((n,ch)=>n+ch.actions.length,0)+' totali</td></tr><tr><td>Probabilità</td><td>'+e.activation.chance+'%</td></tr></table>'+
  '<div class="st-block">Per verificare valori letti, attivazione e applicazione reale: esporta il catalogo, importalo nell’HTML Gioco candidato e prova una partita salvabile. Qui non ho accesso diretto allo stato S dell’altro HTML o al suo localStorage.</div>'+
  '<div class="st-row">'+button('✓ Verifica catalogo','validate')+button('↓ Esporta per la prova in partita','export','','st-btn-primary')+'</div>');
@@ -4653,6 +4653,7 @@ function onChange(ev){
   else if(kind==='requirement')obj=e.choices[i].when[j];
   else if(kind==='action')obj=e.choices[i].actions[j];
   if(kind==='native'&&!['title','text'].includes(key))throw Error('Non è un campo nativo consentito');
+  if(kind==='action'&&key==='delayDays'){obj.delayDays=Number(val);return;}
   if(kind==='action'&&key==='op'){Object.assign(obj,actionDefault(val));for(const old of Object.keys(obj))if(!Object.hasOwn(actionDefault(val),old))delete obj[old];return;}
   if((kind==='condition'||kind==='requirement')&&key==='op'){Object.assign(obj,defaultSpecial(val));for(const old of Object.keys(obj))if(!Object.hasOwn(defaultSpecial(val),old))delete obj[old];return;}
   if((kind==='condition'||kind==='requirement')&&key==='param'){Object.assign(obj,UnifiedConditionBridge511.default(val));return;}
@@ -4696,6 +4697,7 @@ function onClick(ev){
  if(action==='remove-choice'){patch(d=>{const e=pick(d);if(e.choices.length<=1)throw Error('Una decisione richiede almeno una scelta');e.choices.splice(Number(info),1);});return;}
  if(action==='add-requirement'){patch(d=>{const ch=pick(d).choices[Number(info)];ch.when=ch.when||[];if(ch.when.length>=3)throw Error('Massimo tre requisiti');const used=new Set(ch.when.map(x=>x.param));let param=Object.keys(specs).find(k=>!used.has(k))||'tempo.alba';ch.when.push(UnifiedConditionBridge511.default(param));});return;}
  if(action==='remove-requirement'||action==='convert-requirement'){patch(d=>{const [i,j]=info.split(':').map(Number),ch=pick(d).choices[i];if(action==='convert-requirement')ch.when[j]=UnifiedConditionBridge511.default('tempo.alba');else{ch.when.splice(j,1);if(!ch.when.length)delete ch.when;}});return;}
+ if(action==='toggle-delay'){patch(d=>{const [i,j]=info.split(':').map(Number),a=pick(d).choices[i].actions[j];if(Object.hasOwn(a,'delayDays'))delete a.delayDays;else if(a.op==='morale.delta'||/^stock\.(food|wood|material|medicinal|forage)\.delta$/.test(a.op))a.delayDays=1;else throw Error('Questo effetto non supporta il differimento');});return;}
  if(action==='add-action'){patch(d=>{const e=pick(d),ch=e.choices[Number(info)];if(ch.actions.length>=4)throw Error('Massimo quattro effetti');ch.actions.push({op:'stock.food.delta',value:1,target:'main'});});return;}
  if(action==='remove-action'){patch(d=>{const [i,j]=info.split(':').map(Number);pick(d).choices[i].actions.splice(j,1);});return;}
  if(action==='add-link'){const source=by('atlasStudioApp').querySelector('[data-kind="linkControl"][data-key="source"]')?.value;const selection=by('atlasStudioApp').querySelector('[data-kind="linkControl"][data-key="choice"]')?.value;if(!source){msg('Seleziona prima un evento precedente.',true);return;}patch(d=>{const e=pick(d);if(e.conditions.length>=5)throw Error('Massimo cinque condizioni: elimina una condizione o libera uno spazio.');const context=selection&&selection!=='*'&&selection.startsWith(source+'#')?selection:source;const c=UnifiedConditionBridge511.default('civ.evento_completato');c.context=context;c.value=true;c.compare='eq';e.conditions.push(c);});return;}
