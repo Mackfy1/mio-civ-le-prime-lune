@@ -44,7 +44,7 @@ const names={eq:'Uguale a',ne:'Diverso da',gt:'Maggiore di',gte:'Almeno',lt:'Min
 const regions=[['main','Campo principale'],...Array.from({length:10},(_,i)=>['r'+(i+1),'Regione '+(i+1)])];
 const sections=[['identity','Identità e storia'],['activation','Attivazione'],['targets','Destinatari'],['choices','Scelte ed effetti'],['links','Collegamenti'],['test','Verifica']];
 const views=[['edit','✎','Editor'],['map','◇','Mappa'],['archive','▤','Archivio'],['timeline','◷','Cronologia'],['registry','⚙','Registro']];
-const state={view:'edit',section:'identity',selected:null,search:'',archiveSearch:'',timelineMode:'time',timelineSelected:'',filter:'registry',group:'',registryTab:'parameters',registrySearch:'',diagnostic:null,trialDay:5,trialSignal:'predator.sighting.safe',trialSpecies:'Cinghiale',trialRegion:'Regione di prova',trialLocation:'durante la caccia',trialPresent:true,mapSource:'',mapTarget:'',mapChoice:'*',message:'La nuova interfaccia usa il validatore reale del catalogo.',error:false};
+const state={view:'edit',section:'identity',selected:null,search:'',archiveSearch:'',timelineMode:'time',timelineSelected:'',filter:'registry',group:'',registryTab:'parameters',registrySearch:'',chainSelection:{},diagnostic:null,trialDay:5,trialSignal:'predator.sighting.safe',trialSpecies:'Cinghiale',trialRegion:'Regione di prova',trialLocation:'durante la caccia',trialPresent:true,mapSource:'',mapTarget:'',mapChoice:'*',message:'La nuova interfaccia usa il validatore reale del catalogo.',error:false};
 const registry=AtlasUniversalRegistry?.data;
 const specs=UnifiedConditionBridge511?.specs||{};
 const ops=registry?.operations||[];
@@ -287,16 +287,21 @@ function chainAudit(e){
  const inbound=(e.conditions||[]).filter(c=>c.op==='state.check'&&c.param==='civ.evento_completato');
  const refs=ids=>ids.map(c=>'<li><b>'+esc(c.context)+'</b> · '+esc(c.compare==='eq'?'richiede completamento':'esclusione')+'</li>').join('');
  const out=outbound.map(x=>'<li><b>'+esc(x.title)+'</b> · '+esc(x.conditions.filter(c=>c.param==='civ.evento_completato').map(c=>c.context).join(' / '))+'</li>').join('');
+ const selected=state.chainSelection[e.id]||e.choices?.[0]?.id||null;
+ const hypothetical=outbound.filter(x=>x.conditions.some(rule=>rule.param==='civ.evento_completato'&&rule.context===e.id+'#'+selected));
  const branches=(e.choices||[]).map(c=>{
   const targets=outbound.filter(x=>x.conditions.some(rule=>rule.param==='civ.evento_completato'&&rule.context===e.id+'#'+c.id));
-  return '<div class="st-subcard"><b>'+esc(c.label)+'</b> → '+(targets.length?targets.map(x=>esc(x.title)).join(', '):'nessun seguito esplicito')+
+  return '<div class="st-subcard">'+button((selected===c.id?'● ':'○ ')+c.label,'chain-select',c.id)+(selected===c.id?' <b>scelta simulata</b>':'')+' → '+(targets.length?targets.map(x=>esc(x.title)).join(', '):'nessun seguito esplicito')+
    '<p class="st-hint">Effetti: '+esc(c.actions.map(a=>a.op+(a.delayDays?' dopo '+a.delayDays+' albe':'')).join(' · ')||'nessuno')+'</p></div>';
  }).join('');
  return '<div class="st-subcard"><h4>Catena narrativa · collegamenti dichiarati</h4>'+
   '<p class="st-hint">Lettura statica del catalogo: non inventa lo stato del Gioco. Per certificare condizioni, disponibilità e commit importa una diagnosi del Gioco.</p>'+
   (inbound.length?'<b>Prerequisiti</b><ul>'+refs(inbound)+'</ul>':'<p>Nessun prerequisito narrativo.</p>')+
   '<b>Seguiti collegati</b>'+(outbound.length?'<ul>'+out+'</ul>':'<p>Nessun seguito.</p>')+
-  (branches?'<h4>Ramificazioni ed effetti</h4>'+branches:'')+'</div>';
+  (branches?'<h4>Ramificazioni ed effetti</h4>'+branches+
+   '<div class="st-alert"><b>Se viene scelta «'+esc(e.choices.find(c=>c.id===selected)?.label||selected)+'»:</b> '+
+   (hypothetical.length?hypothetical.map(x=>esc(x.title)).join(', ')+' riceve il prerequisito narrativo.':'nessun seguito collegato a questa scelta.')+
+   ' Le altre condizioni reali e la programmazione restano da verificare nel Gioco.</div>':'')+'</div>';
 }
 function test(e){
  let issues=[];
@@ -508,6 +513,7 @@ function onClick(ev){
  const action=x.dataset.act,info=x.dataset.info||'';
  if(action==='view'){state.view=info;render();return;}
  if(action==='registryTab'){state.registryTab=info;render();return;}
+ if(action==='chain-select'){const e=current();if(e?.choices?.some(c=>c.id===info)){state.chainSelection[e.id]=info;render();}return;}
  if(action==='section'){state.section=info;render();return;}
  if(action==='select'){if(!data().events.some(e=>e.id===info&&e.mode==='registry')){msg('I nativi sono consultabili soltanto nell’archivio storico.',true);return;}state.selected=info;state.view='edit';state.section='identity';render();return;}
  if(action==='open-map-node'){state.selected=info;state.view='edit';state.section='links';render();return;}
