@@ -37,20 +37,20 @@ function browserProbe(){
   };
   // Nativi ammessi: accesso, modifica reale delle scelte e validazione del contratto.
   click('select','prima-voce');
-  const nativeEditor=root.querySelector('[data-kind="native-json"][data-key="choices"]');
-  if(!nativeEditor)throw Error('Editor delle scelte native non disponibile');
+  const nativeEditor=root.querySelector('[data-kind="native-choice"][data-key="label"][data-i="0"]');
+  if(!nativeEditor||root.querySelector('[data-kind="native-json"][data-key="choices"]'))
+    throw Error('La scheda nativa mostra ancora JSON grezzo invece delle scelte editabili');
   const originalNative=window.AtlasCatalogAPI.snapshot();
   const firstNative=originalNative.events.find(e=>e.id==='prima-voce');
   if(!firstNative?.choices?.length)throw Error('Scelte native non disponibili');
-  const changed=JSON.parse(nativeEditor.value);
-  changed[0].label='Scelta nativa collaudata';
-  update('native-json','choices',JSON.stringify(changed));
+  update('native-choice','label','Scelta nativa collaudata');
   const updatedNative=window.AtlasCatalogAPI.snapshot().events.find(e=>e.id==='prima-voce');
-  if(updatedNative.choices[0].label!=='Scelta nativa collaudata')throw Error('Modifica native choices non persistita');
+  if(updatedNative.choices[0].label!=='Scelta nativa collaudata')throw Error('Modifica del testo scelta non persistita');
+  if(updatedNative.choices[0].id!==firstNative.choices[0].id)throw Error('ID tecnico scelta nativa alterato');
   window.AtlasCatalogAPI.apply(originalNative);
   click('select','prima-voce');
-  if(root.querySelector('[data-kind="native-json"][data-key="choices"]')?.value.includes('Scelta nativa collaudata'))
-   throw Error('Ripristino prova native fallito');
+  if(root.querySelector('[data-kind="native-choice"][data-key="label"][data-i="0"]')?.value==='Scelta nativa collaudata')
+    throw Error('Ripristino prova native fallito');
   // Contratti sociali: campo temporale realmente interpretato da SocialEngine.tick.
   click('select','prima-voce');
   const socialDay=root.querySelector('[data-kind="native-start"][data-key="nativeStartDay"]');
