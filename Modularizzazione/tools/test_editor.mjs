@@ -48,17 +48,18 @@ const atlas=String.raw`
   field('Tipo','state.check');
   field('Parametro','regione.cibo_accessibile');
   field('Confronto','lt');
-  field('Valore',1000000000);
+  field('Valore',50);
   field('Etichetta','Razionare le provviste');
   field('Descrizione','Organizzare una distribuzione controllata.');
-  btn('＋ Morale');
-  field('Quantità (negativa = consumo)',1); // un effetto verificabile del motore
+  btn('＋ Risorsa');
+  field('Quantità (negativa = consumo)',-1); // consumo reale: non crea cibo
+  btn('＋ Morale'); // secondo effetto verificabile
   btn('＋ Requisito scelta'); // interazione reale: alba >= 1
   const saved=JSON.parse(localStorage.getItem('miociv-atlante-catalogo-v529'));
   if(!saved)throw Error('Catalogo non persistito');
   const mine=saved.events.filter(e=>e.mode==='registry').at(-1);
   if(!mine||mine.title!=='Le Scorte Diminuiscono'||mine.conditions[0]?.param!=='regione.cibo_accessibile')throw Error('La UI non ha salvato l evento');
-  if(mine.choices[0]?.actions[0]?.op!=='morale.delta'||mine.choices[0]?.actions[0]?.value!==1)throw Error('La UI non ha salvato l effetto');
+  if(mine.choices[0]?.actions[0]?.op!=='stock.food.delta'||mine.choices[0]?.actions[0]?.value!==-1||mine.choices[0]?.actions[1]?.op!=='morale.delta')throw Error('La UI non ha salvato i due effetti');
   if(mine.choices[0]?.when?.[0]?.op!=='state.check'||mine.choices[0].when[0].param!=='tempo.alba')throw Error('Requisito scelta non salvato');
   // Secondo evento creato dall'interfaccia: il primo e' il prerequisito causale.
   $('catalog44Add').click();
@@ -92,6 +93,8 @@ try{
   S.eventLab.ledger={};
   S.eventLab.lastActivationDay=null;
   S.day=12;
+  // Scenario di scarsita' controllato sullo stato vero, non sul valore del lettore.
+  S.regions.r1.food=40;S.regions.r1.protectedFood=0;
   UnifiedCatalog44.install(candidate);
   EventLab.enable();
   // Il catalogo distribuito contiene gia eventi di prova con priorita precedente:
@@ -121,12 +124,15 @@ try{
   blocked.choices[0].when=[{...UnifiedConditionBridge511.default('tempo.alba'),compare:'gte',value:9999}];
   if(EventLab.availableChoices(blocked).length!==0)throw Error('Scelta con requisito falso ancora disponibile');
   const initialMorale=S.morale;
+  const settlement=ResourceEventDelta57.settlements(S)[0];
+  const initialFood=settlement.food;
   const p=S.pending,ev=EventLab.event(p);
   if(!ev||!ev.choices.some(c=>c[2]==='prima-scelta'))throw Error('Decisione non presentata');
   const result=EventLab.commit(p,0,ev.choices[0]);
   if(!result.ok||S.pending)throw Error('Decisione non confermata: '+JSON.stringify(result));
   const expected=Math.min(100,initialMorale+1);
   if(S.morale!==expected)throw Error('Motore effetti: morale '+S.morale+' atteso '+expected);
+  if(S.regions[settlement.id].food!==initialFood-1)throw Error('Consumo scorte non registrato: '+S.regions[settlement.id].food+' atteso '+(initialFood-1));
   const completed=EventAdapter.readParam('civ.evento_completato',{}, {contextKey:id});
   if(completed!==true)throw Error('Collegamento a evento registrato non leggibile');
   const linked=UnifiedConditionBridge511.default('civ.evento_completato');
@@ -164,7 +170,7 @@ try{
   S=JSON.parse(JSON.stringify(afterBoth));S.day++;
   const twice=EventLab.evaluateNow();
   if((twice&&[id,followId].includes(S.pending?.eventId))||S.eventLab.ledger[id].count!==1||S.eventLab.ledger[followId].count!==1)throw Error('Duplicazione dopo caricamento');
-  out.ok=true;out.id=id;out.follow=followId;out.activated=activated;out.moraleFrom=initialMorale;out.moraleTo=S.morale;out.repeatPrevented=!twice;
+  out.ok=true;out.id=id;out.follow=followId;out.activated=activated;out.moraleFrom=initialMorale;out.moraleTo=S.morale;out.foodFrom=initialFood;out.foodTo=initialFood-1;out.repeatPrevented=!twice;
  }catch(e){out.error=String(e.stack||e);}
  const el=document.createElement('pre');el.id='miociv-e2e';el.textContent=JSON.stringify(out);document.body.append(el);
 })();`.replace('__CATALOG__',JSON.stringify(a.catalog)).replace('__ID__',JSON.stringify(a.id)).replace('__FOLLOW__',JSON.stringify(a.follow));
