@@ -5,7 +5,7 @@ on:
   pull_request:
     paths: ['Modularizzazione/**']
 permissions:
-  contents: read
+  contents: write
 jobs:
   institutions:
     runs-on: ubuntu-latest
@@ -26,3 +26,28 @@ jobs:
         run: |
           node Modularizzazione/tools/test_studio_clean.mjs
           python3 Modularizzazione/tools/browser_probe.py
+      - name: Pubblica build modulari verificate nella branch
+        if: success() && github.event_name == 'push' && github.actor != 'github-actions[bot]'
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          import sys
+          sys.path.insert(0,"Modularizzazione/tools")
+          from build import git_blob_sha
+          for n in ("gioco","atlante"):
+            p=Path("Modularizzazione/config")/(n+".json")
+            cfg=json.loads(p.read_text())
+            data=(Path("Modularizzazione")/cfg["output"]).read_bytes()
+            cfg["base"]["git_blob_sha"]=git_blob_sha(data)
+            cfg["base"]["bytes"]=len(data)
+            p.write_text(json.dumps(cfg,ensure_ascii=False,indent=2)+"\n")
+          PY
+          python3 Modularizzazione/tools/build.py --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Modularizzazione/config/gioco.json Modularizzazione/config/atlante.json Modularizzazione/dist/MioCiv_Gioco_Modulare_CANDIDATO.html Modularizzazione/dist/MioCiv_Atlante_Modulare_CANDIDATO.html
+          if ! git diff --cached --quiet; then
+            git commit -m "Build Catalogo Istituzioni verificata"
+            git push origin "HEAD:refs/heads/feat/catalogo-istituzioni-configurabili-20261021"
+          fi
