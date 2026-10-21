@@ -248,7 +248,7 @@ const CommunitySignals={
    const explanation=f.restricted?
     `A ${region} il cibo ordinario non copre la razione scelta e una parte del magazzino resta protetta. Puoi autorizzare un prelievo senza annullare la politica.`:
     `A ${region} le provviste utilizzabili coprono circa ${fmt(f.days,1)} albe al fabbisogno attuale, senza nuova produzione. Il cibo conservato in altri campi non arriva da solo.`;
-   items.push({kind:'food',severity:critical?'critical':'attention',title:f.restricted?'Razioni ostacolate dalle riserve':f.hungry?'Razioni inferiori alla scelta del popolo':'Provviste ordinarie limitate',text:explanation});
+   items.push({kind:'food',region:f.region,severity:critical?'critical':'attention',title:f.restricted?'Razioni ostacolate dalle riserve':f.hungry?'Razioni inferiori alla scelta del popolo':'Provviste ordinarie limitate',text:explanation});
   }
   for(const h of this.health()){
    const region=displayName(h.region),parts=[`${h.count} ${h.count===1?'persona ferita':'persone ferite'}`];
@@ -269,7 +269,14 @@ const CommunitySignals={
   }
   for(const h of HuntingWatch.current())items.push({kind:'hunting',severity:h.severity,title:h.title,text:h.text,region:h.region});
   const seasonal=SeasonalPlanning.signal();if(seasonal)items.push(seasonal);
-  return items.map(item=>UnifiedEvents.bulletin(item,NativeSlots.bulletin(item)));
+  return items.filter(item=>{
+   // Nessun duplicato: il segnale nativo è l'unica origine dell'avviso.
+   if(item.kind!=='food')return true;
+   const event=S.unifiedCatalog?.events?.find(e=>e.mode==='registry'&&e.triggerSource==='community.signal.food-shortage');
+   if(!event)return true; // cataloghi precedenti: comportamento nativo invariato
+   const regionId=item.region||'global';
+   return EventLab.communityGate(event,regionId);
+  }).map(item=>UnifiedEvents.bulletin(item,NativeSlots.bulletin(item)));
  },
  summary(kind){return this.current().filter(x=>x.kind===kind);},
  byCategory(kind){return this.current().filter(x=>x.kind===kind).map(x=>this.signalBox(x)).join('');},
