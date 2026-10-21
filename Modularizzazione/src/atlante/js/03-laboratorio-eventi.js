@@ -47,8 +47,9 @@ const EventLabRules={
  const clone=x=>JSON.parse(JSON.stringify(x));
  let pack=clone(BASE),selected=BASE.drafts[0]?.id??null;
  try{const stored=localStorage.getItem(KEY)||localStorage.getItem(LEGACY_KEY);if(stored){
-  const restored=EventLabRules.clean(JSON.parse(stored));restored.schema=EventLabRules.schema;restored.mode='registry-ready';pack=EventLabRules.clean(restored);
+  const restored=EventLabRules.clean(JSON.parse(stored));restored.schema=EventLabRules.schema;restored.mode='registry-ready';restored.drafts=restored.drafts.filter(e=>e.id!=='laboratorio-fuoco');pack=EventLabRules.clean(restored);
  }}catch(_){pack=clone(BASE);}
+ selected=pack.drafts[0]?.id??null;
  const status=msg=>$('eventLabStatus').textContent=msg;
  const save=()=>{EventLabRules.clean(pack);localStorage.setItem(KEY,JSON.stringify(pack));};
  const txt=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el;};
