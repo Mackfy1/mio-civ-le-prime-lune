@@ -148,6 +148,31 @@ try{
    EventSpeciesContract529.matchAll=savedMatch;EventSpeciesContract529.compatible=savedCompatible;
    S=JSON.parse(originalS);
   }
+  // Avvistamento pacifico reale: motore predatori -> signal -> unica cronaca Atlante.
+  {
+   const before=JSON.stringify(S),saveBefore=localStorage.getItem('miociv-v162-unified-pilot-local');
+   const native=JSON.parse(document.getElementById('unifiedCatalogData').textContent);
+   const event=native.events.find(e=>e.id==='avvistamento-fauna');
+   if(!event)throw Error('Evento fauna programmabile non disponibile nel catalogo di riferimento');
+   const methods={pressure:PredatorIncidentEngine.pressure,random:PredatorIncidentEngine.random,
+     choose:PredatorIncidentEngine.choose,location:PredatorIncidentEngine.location};
+   try{
+    S.unifiedCatalog=native;S.day=20;S.pending=null;S.eventLab.ledger={};
+    S.regions.r1.pop=Math.max(1,S.regions.r1.pop||1);
+    PredatorIncidentEngine.pressure=()=>({total:1,chance:1,candidates:[{name:'Cinghiale',aggression:40}]});
+    PredatorIncidentEngine.random=(_id,salt)=>salt===1?0:salt===6?0.99:0.5;
+    PredatorIncidentEngine.choose=()=>({name:'Cinghiale',aggression:40});
+    PredatorIncidentEngine.location=()=> 'campo';
+    const countBefore=S.feed.filter(f=>f.title==='Un animale nei dintorni').length;
+    const result=PredatorIncidentEngine.tick(S.regions.r1,'r1');
+    const diff=S.feed.filter(f=>f.title==='Un animale nei dintorni').length-countBefore;
+    if(result?.result!=='avvistamento'||diff!==1||EventSchedule59.count(S.eventLab.ledger['avvistamento-fauna'])!==1)
+      throw Error('Avvistamento non attraversa il percorso unico Atlante: '+JSON.stringify({result,diff,ledger:S.eventLab.ledger['avvistamento-fauna']}));
+    if(localStorage.getItem('miociv-v162-unified-pilot-local')!==saveBefore)throw Error('Test motore ha scritto il salvataggio');
+   }finally{
+    Object.assign(PredatorIncidentEngine,methods);S=JSON.parse(before);
+   }
+  }
   // Scenario di scarsita' controllato sullo stato vero, non sul valore del lettore.
   S.regions.r1.food=40;S.regions.r1.protectedFood=0;
   const cycle=JSON.parse(JSON.stringify(candidate));
