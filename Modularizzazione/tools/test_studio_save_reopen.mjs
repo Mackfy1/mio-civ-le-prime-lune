@@ -22,7 +22,7 @@ try{
  assert.ok(match,'Export probe missing');assert.ok(!match[1].startsWith('ERROR:'),match[1].slice(0,250));
  const saved=Buffer.from(match[1],'base64').toString('utf8');assert.ok(saved.includes('atlasEmbeddedProjectData'));
  const second=launch(saved,'reopened');
- assert.ok(second.includes('id="atlasStudioApp"'), 'Saved HTML did not create Studio root');
+ assert.ok(second.includes('id="atlasStudioApp"'), 'Saved HTML did not create Studio root; saved bytes='+saved.length+'; raw scripts='+((saved.match(/<script/g)||[]).length)+'; decoded DOM='+second.slice(-1600)+'; document head='+saved.slice(0,650));
  assert.ok(second.includes('id="institutionCatalogButton"'), 'Saved HTML did not render Institutions button');
  assert.ok(second.includes('governo-fondazione'), 'Saved HTML lost imported historical events');
  console.log('PASS: saved standalone HTML reopens with Studio and Institutions');
