@@ -130,6 +130,19 @@ const UnifiedCatalogRules44={
       throw Error('Requisiti della scelta non validi: '+e.id+' / '+c.id);
      if(c.actions.some(a=>a.op==='morale.delta')&&c.actions.some(a=>a.op==='social.morale'))throw Error('Non combinare morale globale e morale comunitario nella stessa scelta: '+e.id);
      for(const a of c.actions){
+      // Differimento controllato: soltanto operazioni già certificate, nessun interprete parallelo.
+      if(Object.hasOwn(a||{},'delayDays')){
+       const op=a.op,stock=/^stock\.(food|wood|material|medicinal|forage)\.delta$/.test(op);
+       const keys=Object.hasOwn(a,'target')?['op','value','target','delayDays']:['op','value','delayDays'];
+       if(raw.schema!==this.schema||!this.exact(a,keys)||!Number.isInteger(a.delayDays)||a.delayDays<1||a.delayDays>720||
+          !(op==='morale.delta'||stock)||
+          !(op==='morale.delta'?Number.isInteger(a.value)&&a.value>=-5&&a.value<=5&&!Object.hasOwn(a,'target'):
+            Number.isInteger(a.value)&&a.value!==0&&a.value>=-1000&&a.value<=1000&&
+            (Object.hasOwn(a,'target')?ResourceEventDelta57.targetOk(a.target):op!=='stock.forage.delta')))
+        throw Error('Effetto differito non valido (solo morale e scorte, 1–720 albe): '+e.id);
+       continue;
+      }
+
       if(a?.op==='species.knowledge.gain'){
        if(raw.schema!==this.schema||!e.conditions.some(c=>c.op==='species.match')||!SpeciesKnowledgeContract13.valid(a))throw Error('Conoscenza specie senza condizione coerente: '+e.id);
        continue;
