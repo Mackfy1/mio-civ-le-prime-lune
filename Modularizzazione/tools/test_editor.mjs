@@ -1,0 +1,103 @@
+// Prova end-to-end: evento creato dai controlli dell'Atlante, importato ed eseguito nel Gioco.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import {execFileSync} from 'node:child_process';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const chrome=['google-chrome','chromium','chromium-browser'].find(n=>{try{execFileSync('which',[n],{stdio:'ignore'});return true;}catch{return false;}});
+assert.ok(chrome,'Chromium richiesto per il collaudo');
+const folder=fs.mkdtempSync(path.join(os.tmpdir(),'miociv-event-editor-'));
+function check(app,probe){
+ const src=fs.readFileSync(path.join(root,'dist','MioCiv_'+app+'_Modulare_CANDIDATO.html'),'utf8');
+ const target=path.join(folder,app+'.html');
+ fs.writeFileSync(target,src.replace(/<\/body>/i,'<script>'+probe+'</script></body>'));
+ const output=execFileSync(chrome,['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--disable-background-networking','--no-first-run','--dump-dom',pathToFileURL(target).href],
+  {encoding:'utf8',timeout:90000,maxBuffer:30*1024*1024,stdio:['ignore','pipe','pipe']});
+ const match=output.match(/<pre id="miociv-e2e">([^<]*)<\/pre>/);
+ assert.ok(match,'Risultato browser assente per '+app);
+ const obj=JSON.parse(match[1].replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&'));
+ assert.ok(obj.ok,app+': '+JSON.stringify(obj.error));
+ return obj;
+}
+const atlas=String.raw`
+(function(){
+ const out={ok:false};
+ try{
+  const $=id=>document.getElementById(id);
+  const editor=$('catalog44Editor');
+  if(!window.AtlasBridge519||!window.AtlasUniversalRegistry||!editor)throw Error('Editor unico non inizializzato');
+  $('catalog44Add').click();
+  function field(name,value){
+   const label=[...editor.querySelectorAll('label')].find(x=>x.firstChild?.textContent===name);
+   if(!label)throw Error('Campo non trovato: '+name);
+   const input=label.querySelector('input,textarea,select');
+   input.value=String(value);
+   input.dispatchEvent(new Event('change',{bubbles:true}));
+   if($('catalog44Message').textContent.includes('rifiutata'))throw Error($('catalog44Message').textContent);
+  }
+  function btn(name){
+   const b=[...editor.querySelectorAll('button')].find(x=>x.textContent.trim()===name);
+   if(!b)throw Error('Pulsante non trovato: '+name);
+   b.click();
+   if($('catalog44Message').textContent.includes('rifiutata'))throw Error($('catalog44Message').textContent);
+  }
+  field('Titolo','Le Scorte Diminuiscono');
+  field('Narrazione','Le scorte cominciano a scarseggiare. Come agisce la comunità?');
+  field('Tipo','state.check');
+  field('Parametro','regione.cibo_accessibile');
+  field('Confronto','lt');
+  field('Valore',1000000000);
+  field('Etichetta','Razionare le provviste');
+  field('Descrizione','Organizzare una distribuzione controllata.');
+  btn('＋ Morale');
+  field('Variazione morale globale',1); // un effetto verificabile del motore
+  const saved=JSON.parse(localStorage.getItem('miociv-atlante-catalogo-v529'));
+  if(!saved)throw Error('Catalogo non persistito');
+  const mine=saved.events.filter(e=>e.mode==='registry').at(-1);
+  if(!mine||mine.title!=='Le Scorte Diminuiscono'||mine.conditions[0]?.param!=='regione.cibo_accessibile')throw Error('La UI non ha salvato l evento');
+  if(mine.choices[0]?.actions[0]?.op!=='morale.delta'||mine.choices[0]?.actions[0]?.value!==1)throw Error('La UI non ha salvato l effetto');
+  out.ok=true;out.catalog=saved;out.id=mine.id;out.conditions=mine.conditions.length;out.operations=mine.choices[0].actions.length;
+ }catch(e){out.error=String(e.stack||e);}
+ const el=document.createElement('pre');el.id='miociv-e2e';el.textContent=JSON.stringify(out);document.body.append(el);
+})();`;
+try{
+ const a=check('Atlante',atlas);
+ const game=String.raw`
+(function(){
+ const out={ok:false};
+ try{
+  const candidate=__CATALOG__;
+  const id=__ID__;
+  S.pending=null;
+  S.expeditionReports=[];
+  S.eventLab.enabled=false;
+  S.eventLab.ledger={};
+  S.eventLab.lastActivationDay=null;
+  S.day=12;
+  const initialMorale=S.morale;
+  UnifiedCatalog44.install(candidate);
+  EventLab.enable();
+  const activated=EventLab.evaluateNow();
+  if(!activated||S.pending?.eventId!==id)throw Error('Evento non attivato dal motore');
+  const p=S.pending,ev=EventLab.event(p);
+  if(!ev||!ev.choices.some(c=>c[2]==='prima-scelta'))throw Error('Decisione non presentata');
+  const result=EventLab.commit(p,0,ev.choices[0]);
+  if(!result.ok||S.pending)throw Error('Decisione non confermata: '+JSON.stringify(result));
+  const expected=Math.min(100,initialMorale+1);
+  if(S.morale!==expected)throw Error('Motore effetti: morale '+S.morale+' atteso '+expected);
+  const ledger=S.eventLab.ledger[id];
+  if(ledger?.status!=='done'||ledger.count!==1)throw Error('Registro dell evento non persistente');
+  const persisted=JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local'));
+  if(persisted?.eventLab?.ledger[id]?.status!=='done')throw Error('Salvataggio non contiene la decisione');
+  S=JSON.parse(JSON.stringify(persisted));S.day+=1;
+  const twice=EventLab.evaluateNow();
+  if(twice||S.eventLab.ledger[id].count!==1)throw Error('Duplicazione dopo caricamento');
+  out.ok=true;out.id=id;out.activated=activated;out.moraleFrom=initialMorale;out.moraleTo=S.morale;out.repeatPrevented=!twice;
+ }catch(e){out.error=String(e.stack||e);}
+ const el=document.createElement('pre');el.id='miociv-e2e';el.textContent=JSON.stringify(out);document.body.append(el);
+})();`.replace('__CATALOG__',JSON.stringify(a.catalog)).replace('__ID__',JSON.stringify(a.id));
+ const g=check('Gioco',game);
+ console.log('PASS E2E editor Atlas → JSON validato → Gioco → scelta → effetti → salvataggio → non duplicazione',JSON.stringify({id:a.id,conditions:a.conditions,operations:a.operations,moraleFrom:g.moraleFrom,moraleTo:g.moraleTo}));
+}finally{fs.rmSync(folder,{recursive:true,force:true});}
