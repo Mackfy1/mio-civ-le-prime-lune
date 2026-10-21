@@ -28,6 +28,12 @@ function browserProbe(){
   // Non aprire l'archivio prima della prova funzionale: la verifica strutturale
   // della separazione e' gia' coperta dal filtro e dalla navigazione.
 
+  if(root.querySelector('[data-act="select"][data-info="prima-voce"]')||root.querySelector('[data-act="select"][data-info="criteri-guide"]'))
+    throw Error('Atlante presenta ancora le schede native istituzionali');
+  if(!root.querySelector('[data-act="select"][data-info="governo-fondazione"]'))
+    throw Error('Il sostituto programmabile non compare nella biblioteca');
+  if(root.querySelector('.st-worktop .st-kicker')?.textContent.includes('prima-voce'))
+    throw Error('Il caricamento mostra ancora il vecchio editor nativo');
   const click=(action,info)=>{const sel='[data-act="'+action+'"]'+(info!==undefined?'[data-info="'+info+'"]':'');const e=root.querySelector(sel);if(!e)throw Error('Pulsante non trovato: '+sel);e.click();};
   const update=(kind,key,val,i=null,j=null)=>{
    const selector='[data-kind="'+kind+'"][data-key="'+key+'"]'+(i!==null?'[data-i="'+i+'"]':'')+(j!==null?'[data-j="'+j+'"]':'');
