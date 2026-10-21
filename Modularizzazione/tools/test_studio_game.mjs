@@ -509,6 +509,25 @@ try{
     else localStorage.setItem('miociv-v162-unified-pilot-local',saved);
    }
   }
+  // Catena decisionale: solo il ramo assemblea sblocca il seguito.
+  {
+   const original=JSON.stringify(S);
+   try{
+    const link={op:'state.check',param:'civ.evento_completato',compare:'eq',
+     target:'global',value:true,context:'consiglio-morale-fragile#assemblea'};
+    const pass=()=>UnifiedConditionBridge511.observe(link,c=>UnifiedConditionBridge511.readGame(c)).pass;
+    S.eventLab.ledger={};
+    if(pass())throw Error('Catena attiva senza assemblea');
+    S.eventLab.ledger['consiglio-morale-fragile']={status:'done',key:'test',day:20,
+     choiceId:'rinviare',resolvedDay:20,delivery:'decision'};
+    if(pass())throw Error('Catena attiva dopo scelta sbagliata');
+    S.eventLab.ledger['consiglio-morale-fragile'].choiceId='assemblea';
+    if(!pass())throw Error('Catena non attiva dopo assemblea');
+    const reloaded=JSON.parse(JSON.stringify(S));
+    S=reloaded;
+    if(!pass())throw Error('Legame perduto dopo ricaricamento');
+   }finally{S=JSON.parse(original);}
+  }
   out.ok=true;out.id=id;out.follow=followId;out.activated=activated;out.moraleFrom=initialMorale;out.moraleTo=S.morale;out.foodFrom=initialFood;out.foodTo=initialFood-1;out.repeatPrevented=!twice;
  }catch(e){out.error=String(e.stack||e);}
  const el=document.createElement('pre');el.id='miociv-e2e';el.textContent=JSON.stringify(out);document.body.append(el);
