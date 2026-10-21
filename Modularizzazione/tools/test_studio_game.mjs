@@ -565,6 +565,48 @@ try{
     else localStorage.setItem('miociv-v162-unified-pilot-local',saved);
    }
   }
+  // Sequenza completa: consiglio -> scelta assemblea -> seguito -> commit persistito.
+  {
+   const initial=JSON.stringify(S),storage=localStorage.getItem('miociv-v162-unified-pilot-local');
+   try{
+    const activation=EventSchedule59.defaults();
+    const mainEvent={mode:'registry',id:'consiglio-morale-fragile',title:'Voci intorno al fuoco',
+     text:'La comunita discute.',conditions:[{op:'day.gte',value:10}],
+     choices:[{id:'assemblea',label:'Assemblea',description:'Confronto',actions:[{op:'morale.delta',value:1}]},
+      {id:'rinviare',label:'Rinvio',description:'Rimandare',actions:[]}],
+     delivery:'decision',activation};
+    const followEvent={mode:'registry',id:'dopo-assemblea-al-fuoco',title:'Le parole diventano impegno',
+     text:'Il seguito del confronto.',conditions:[{op:'state.check',param:'civ.evento_completato',
+       compare:'eq',target:'global',value:true,context:'consiglio-morale-fragile#assemblea'}],
+     choices:[{id:'dialogo-continuo',label:'Proseguire',description:'Nessuna spesa',actions:[]}],
+     delivery:'decision',activation};
+    const cat=JSON.parse(JSON.stringify(S.unifiedCatalog));
+    cat.events=cat.events.filter(x=>x.mode==='native-presentation');
+    cat.events.push(mainEvent,followEvent);UnifiedCatalog44.clean(cat);
+    S.unifiedCatalog=cat;S.day=20;S.pending=null;S.expeditionReports=[];
+    S.eventLab.enabled=true;S.eventLab.ledger={};S.eventLab.lastActivationDay=null;
+    if(!EventLab.evaluateNow()||S.pending?.eventId!==mainEvent.id)
+      throw Error('Evento iniziale non attivato');
+    const first=EventLab.event(S.pending)?.choices?.[0];
+    if(!first||first[2]!=='assemblea')throw Error('Scelta assemblea assente');
+    if(!EventLab.commit(S.pending,0,first).ok)throw Error('Scelta assemblea non applicata');
+    S=normalizeSave(JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local')));
+    S.day=21;S.eventLab.lastActivationDay=null;
+    if(!EventLab.evaluateNow()||S.pending?.eventId!==followEvent.id)
+      throw Error('Evento concatenato non attivato');
+    const second=EventLab.event(S.pending)?.choices?.[0];
+    if(!second||second[2]!=='dialogo-continuo')throw Error('Scelta del seguito assente');
+    if(!EventLab.commit(S.pending,0,second).ok)throw Error('Scelta del seguito non applicata');
+    const persisted=normalizeSave(JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local')));
+    if(persisted.eventLab.ledger[mainEvent.id]?.choiceId!=='assemblea'||
+       persisted.eventLab.ledger[followEvent.id]?.choiceId!=='dialogo-continuo')
+      throw Error('Catena completa non persistita');
+   }finally{
+    S=JSON.parse(initial);
+    if(storage===null)localStorage.removeItem('miociv-v162-unified-pilot-local');
+    else localStorage.setItem('miociv-v162-unified-pilot-local',storage);
+   }
+  }
   out.ok=true;out.id=id;out.follow=followId;out.activated=activated;out.moraleFrom=initialMorale;out.moraleTo=S.morale;out.foodFrom=initialFood;out.foodTo=initialFood-1;out.repeatPrevented=!twice;
  }catch(e){out.error=String(e.stack||e);}
  const el=document.createElement('pre');el.id='miociv-e2e';el.textContent=JSON.stringify(out);document.body.append(el);
