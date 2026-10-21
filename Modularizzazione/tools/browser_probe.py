@@ -72,6 +72,15 @@ GAME = r'''
   const validated=UnifiedCatalog44.clean(pack);
   return validated.events.length===1 && validated.events[0].id===registry.id;
  });
+ check("no_legacy_buttons_in_settings", () => {
+  showSettings();
+  const selectors=["manageEventPacks","manageStableTexts","manageNativeTexts"];
+  const gone=selectors.every(id=>document.getElementById(id)===null);
+  const settings=document.getElementById("overlay");
+  const clean=!settings?.textContent?.includes("Pacchetti eventi storici separati");
+  closeModal();
+  return gone && clean;
+ });
  check("stock_policy_without_event", () => POLICY.every(entry => StockEngine.known(entry[0])));
  check("legacy_social_pending_migrates", () => {
   const snapshot=JSON.parse(JSON.stringify(S));
