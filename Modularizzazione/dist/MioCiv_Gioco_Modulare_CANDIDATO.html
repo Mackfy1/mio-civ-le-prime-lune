@@ -6367,6 +6367,14 @@ function normalizeSave(o){
  // Salvataggi v1.62 precedenti: nessuna coda esistente. Preservare le righe concluse per idempotenza.
  o.eventLab.deferred=o.eventLab.deferred.filter(x=>x&&typeof x.id==='string'&&Number.isInteger(x.dueDay)&&x.dueDay>=1&&x.dueDay<=100000&&['pending','done','failed'].includes(x.status)&&x.action&&typeof x.action==='object').slice(0,1000);
  try{o.unifiedCatalog=UnifiedCatalog44.clean(o.unifiedCatalog);}catch(_){o.unifiedCatalog=UnifiedCatalog44.default();o.eventLab.enabled=false;}
+ // Un salvataggio del vecchio Studio può contenere i quattro eventi
+ // dimostrativi preinstallati. Eliminali una sola volta, preservando gli
+ // eventi dell'utente e lo stato di popolazione, motori e ledger.
+ if(!o.studioEmptyCatalogMigration){
+  const obsolete=new Set(['laboratorio-fuoco','avvistamento-fauna','governo-fondazione','governo-riconoscimento']);
+  o.unifiedCatalog.events=o.unifiedCatalog.events.filter(e=>!obsolete.has(e.id));
+  o.studioEmptyCatalogMigration=1;
+ }
  delete o.eventLab.pack; // eliminate duplicate copy: catalog canonical on S
  o.eventLab.enabled=o.eventLab.enabled===true;
  if(o.pending?.kind==='registry-lab'){
