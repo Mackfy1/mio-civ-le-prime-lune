@@ -64,6 +64,7 @@
         "src/gioco/js/24-contratti-nativi.js",
         "src/gioco/js/25-validatore-catalogo.js",
         "src/gioco/js/26-eventi-unificati.js",
+        "src/gioco/js/26a-registro-universale.js",
         "src/gioco/js/27-laboratorio-eventi.js",
         "src/gioco/js/28-stato-salvataggi.js",
         "src/gioco/js/29-politiche-interfaccia.js",
