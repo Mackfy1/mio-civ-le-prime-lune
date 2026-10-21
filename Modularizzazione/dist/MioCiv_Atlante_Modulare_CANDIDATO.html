@@ -4473,7 +4473,18 @@ function main(e,d){
 }
 function editor(e){
  if(!e)return panel('Nessun evento','Premi Nuovo evento per iniziare','');
- if(e.mode==='native-presentation')return panel('Narrazione storica collegata','L’interprete nativo mantiene le scelte e le conseguenze originali.','<div class="st-alert">I testi nativi sono protetti dal contratto esistente. Per creare logiche nuove duplica la tua idea in un nuovo evento programmabile, senza eseguire due volte il nativo.</div>'+field('Titolo',e.title,{kind:'native',key:'title'})+field('Narrazione',e.text,{kind:'native',key:'text',multiline:true,long:true}));
+ if(e.mode==='native-presentation'){
+  const editable=Object.keys(e).filter(k=>!['id','mode','kind','runtime','title','text','activation','resolution'].includes(k));
+  const fields=editable.map(k=>'<div class="st-subcard"><h4>'+esc(k)+'</h4>'+
+   '<textarea class="st-input" rows="5" data-kind="native-json" data-key="'+esc(k)+'">'+
+   esc(JSON.stringify(e[k],null,2))+'</textarea></div>').join('');
+  return panel('Evento nativo · '+e.id,'I campi sottostanti sono salvati soltanto se rispettano il contratto originale. Attivazione e risoluzione nativa restano vincolate al motore.',
+    field('Titolo',e.title,{kind:'native',key:'title'})+
+    field('Narrazione',e.text,{kind:'native',key:'text',multiline:true,long:true})+
+    '<h4>Scelte, varianti e parametri nativi</h4>'+fields+
+    '<details><summary>Attivazione e risoluzione (motore, sola lettura)</summary><pre>'+
+    esc(JSON.stringify({activation:e.activation,resolution:e.resolution},null,2))+'</pre></details>');
+ }
  if(state.section==='identity')return identity(e);
  if(state.section==='activation')return activation(e);
  if(state.section==='targets')return targets(e);
@@ -4841,6 +4852,7 @@ function onChange(ev){
   else if(kind==='requirement')obj=e.choices[i].when[j];
   else if(kind==='action')obj=e.choices[i].actions[j];
   if(kind==='trigger'){if(val==='periodic')delete e.triggerSource;else {if(e.delivery!=='chronicle')throw Error('Le sorgenti contestuali sono supportate solo per cronache.');e.triggerSource=val;}return;}
+  if(kind==='native-json'){if(!Object.hasOwn(e,key)||['id','mode','kind','runtime','activation','resolution'].includes(key))throw Error('Campo nativo non modificabile');e[key]=JSON.parse(val);return;}
   if(kind==='native'&&!['title','text'].includes(key))throw Error('Non è un campo nativo consentito');
   if(kind==='action'&&key==='delayDays'){obj.delayDays=Number(val);return;}
   if(kind==='action'&&key==='op'){Object.assign(obj,actionDefault(val));for(const old of Object.keys(obj))if(!Object.hasOwn(actionDefault(val),old))delete obj[old];return;}
