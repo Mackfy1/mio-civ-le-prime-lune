@@ -60,6 +60,27 @@ GAME = r'''
   }
   return S.day === initial + 15 && !S.pending && !!S.regions.r1;
  });
+
+ check("stock_policy_without_event", () => POLICY.every(entry => StockEngine.known(entry[0])));
+ check("legacy_social_pending_migrates", () => {
+  const snapshot=JSON.parse(JSON.stringify(S));
+  snapshot.pending={kind:"social",eventId:"first-voice"};
+  const migrated=normalizeSave(snapshot);
+  return migrated.pending===null && migrated.legacyPendingToResolve?.eventId==="first-voice" &&
+   migrated.regions.r1.pop===S.regions.r1.pop && migrated.day===S.day;
+ });
+ check("legacy_predator_pending_settles", () => {
+  const original=S;
+  try {
+   const copy=JSON.parse(JSON.stringify(S));
+   copy.pending={kind:"predator-incident",regionId:"r1",species:"predatore simulato",
+     aggression:45,location:"campo",startedDay:S.day};
+   S=normalizeSave(copy);
+   settleLegacyPending();
+   return S.pending===null && S.legacyPendingToResolve===null &&
+    S.regions.r1.pop>=0 && Number.isFinite(S.regions.r1.food);
+  } finally { S=original; WorldGen.install(original.world); }
+ });
  const probe = document.createElement("pre");
  probe.id = "miociv-runtime-probe"; probe.textContent = JSON.stringify(result);
  document.body.appendChild(probe);
@@ -89,6 +110,15 @@ ATLAS = r'''
    AtlasEditor.exportProject();
    return typeof captured === "string" && captured.endsWith(".json");
   } finally { HTMLAnchorElement.prototype.click = click; }
+ });
+
+ check("create_event_from_empty_atlas", () => {
+  const add=document.getElementById("catalog44Add");
+  if (!add || !D || D.events.length!==0) return false;
+  add.click();
+  const stored=JSON.parse(localStorage.getItem("miociv-atlante-catalogo-v529")||"null");
+  return stored?.events?.length===1 && stored.events[0].mode==="registry" &&
+   stored.events[0].id==="evento-atlante-1" && document.getElementById("catalog44Editor").textContent.includes("Nuova decisione");
  });
  const probe = document.createElement("pre");
  probe.id = "miociv-runtime-probe"; probe.textContent = JSON.stringify(result);
