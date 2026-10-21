@@ -1,6 +1,6 @@
 # Matrice dipendenze fra eventi e motori
 
-**Stato:** otto schede approfondite (tre sociali iniziali, quattro Origini e un Tutorial); tutti gli altri riferimenti qui sono SOLO mappa di indagine, non analisi completa. Fonte main 2026-10-21, nessuna PR #18.
+**Stato:** sedici schede approfondite (undici sociali, quattro Origini e un Tutorial); tutti gli altri riferimenti qui sono SOLO mappa di indagine, non analisi completa. Fonte main 2026-10-21, nessuna PR #18.
 
 | Contratto | Proprietario effettivo o indicato | Dati letti | Scritture/risoluzione | Dipendenze e stato |
 |---|---|---|---|---|
