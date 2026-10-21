@@ -471,6 +471,44 @@ try{
    const preview=EventLab.sandboxChoice(event,event.choices[0],null);
    if(!preview.supported||!preview.isolated)throw Error('Anteprima risorse non disponibile');
   }
+  // Seconda decisione: morale fragile, tre scelte, requisiti di cibo e commit.
+  {
+   const backup=JSON.stringify(S),saved=localStorage.getItem('miociv-v162-unified-pilot-local');
+   try{
+    const req={op:'state.check',param:'regione.cibo_accessibile',compare:'gte',target:'main',value:2,context:''};
+    const event={mode:'registry',id:'consiglio-morale-fragile',title:'Voci intorno al fuoco',
+     text:'Gli abitanti chiedono un confronto.',conditions:[{op:'state.check',param:'civ.morale',compare:'lte',target:'global',value:35,context:''}],
+     choices:[{id:'assemblea',label:'Assemblea',description:'Dialogo',actions:[{op:'morale.delta',value:1}]},
+      {id:'convivio',label:'Pasto collettivo',description:'Cibo per morale',when:[req],
+       actions:[{op:'stock.food.delta',target:'main',value:-2},{op:'morale.delta',value:2}]},
+      {id:'rinviare',label:'Rinvio',description:'Nessuna risposta',actions:[{op:'morale.delta',value:-1}]}],
+     delivery:'decision',activation:EventSchedule59.defaults()};
+    const cat=JSON.parse(JSON.stringify(S.unifiedCatalog));cat.events.push(event);
+    UnifiedCatalog44.clean(cat);
+    S.unifiedCatalog=cat;S.day=20;S.morale=30;S.pending=null;S.expeditionReports=[];
+    S.eventLab.enabled=true;S.eventLab.ledger={};S.eventLab.lastActivationDay=null;
+    const camp=ResourceEventDelta57.settlements(S)[0];
+    if(!camp)throw Error('Nessun campo per prova morale');
+    camp.food=1;camp.protectedFood=0;
+    if(EventLab.availableChoices(event).length!==2)throw Error('Requisiti del pasto non applicati');
+    camp.food=3;
+    if(EventLab.availableChoices(event).length!==3)throw Error('Scelte del consiglio incomplete');
+    const initialFood=camp.food;
+    if(!EventLab.evaluateNow()||S.pending?.eventId!==event.id)throw Error('Consiglio non attivato');
+    const offered=EventLab.event(S.pending)?.choices||[];
+    const index=offered.findIndex(choice=>choice[2]==='convivio');
+    if(index<0)throw Error('Convivio non visibile');
+    const response=EventLab.commit(S.pending,index,offered[index]);
+    if(!response.ok||S.morale!==32||Math.abs(S.regions[camp.id].food-(initialFood-2))>1e-8)
+     throw Error('Conseguenze del consiglio non applicate');
+    const restored=normalizeSave(JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local')));
+    if(restored.eventLab.ledger[event.id]?.status!=='done'||restored.morale!==32)throw Error('Consiglio non persistito');
+   }finally{
+    S=JSON.parse(backup);
+    if(saved===null)localStorage.removeItem('miociv-v162-unified-pilot-local');
+    else localStorage.setItem('miociv-v162-unified-pilot-local',saved);
+   }
+  }
   out.ok=true;out.id=id;out.follow=followId;out.activated=activated;out.moraleFrom=initialMorale;out.moraleTo=S.morale;out.foodFrom=initialFood;out.foodTo=initialFood-1;out.repeatPrevented=!twice;
  }catch(e){out.error=String(e.stack||e);}
  const el=document.createElement('pre');el.id='miociv-e2e';el.textContent=JSON.stringify(out);document.body.append(el);
