@@ -533,9 +533,9 @@ function onClick(ev){
    ].some(c=>c.op==='state.check'&&c.param==='civ.evento_completato'&&
      typeof c.context==='string'&&c.context.split('#')[0]===current.id));
   const notice=incoming.length
-    ?'ATTENZIONE: Questo evento è un prerequisito per '+incoming.length+' altro/i evento/i:\\n'+
-      incoming.map(e=>'• '+e.title+' ('+e.id+')').join('\\n')+
-      '\\n\\nEliminandolo, questi collegamenti non potranno più attivarsi. Vuoi eliminarlo comunque?'
+    ?'ATTENZIONE: Questo evento è un prerequisito per '+incoming.length+' altro/i evento/i:\n'+
+      incoming.map(e=>'• '+e.title+' ('+e.id+')').join('\n')+
+      '\n\nEliminandolo, questi collegamenti non potranno più attivarsi. Vuoi eliminarlo comunque?'
     :'Eliminare questo evento dal catalogo?';
   if(!confirm(notice))return;
   patch(d=>{const i=d.events.findIndex(x=>x.id===state.selected&&x.mode==='registry');if(i<0)throw Error('I contratti nativi non possono essere eliminati qui');d.events.splice(i,1);state.selected=d.events.find(x=>x.mode==='registry')?.id||d.events[0].id;});return;}
