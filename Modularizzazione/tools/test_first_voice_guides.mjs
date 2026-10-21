@@ -36,10 +36,10 @@ try{
  if(!EventLab.institutionPilotReady())throw Error('Catena istituzionale non pronta');
  EventLab.evaluateNow();
  if(S.pending?.eventId!=='governo-fondazione')throw Error('Prima Voce non attivata: '+JSON.stringify(S.pending));
- let ev=EventLab.event(S.pending),r=EventLab.commit(S.pending,1,ev.choices[1]);
- if(!r.ok||S.social.institution?.id!=='council')throw Error('Fondazione Consiglio fallita: '+JSON.stringify(r));
- S.day=13;S.eventLab.lastActivationDay=null;
- EventLab.evaluateNow();
+ let ev=EventLab.event(S.pending),r;
+ resolveEvent(1);
+ if(S.social.institution?.id!=='council')throw Error('Fondazione Consiglio fallita');
+ if(S.day!==12)throw Error('Secondo evento ha avanzato l’alba');
  if(S.pending?.eventId!=='governo-riconoscimento')throw Error('Guide non attivate: '+JSON.stringify(S.pending));
  ev=EventLab.event(S.pending);
  if(ev.choices.length!==4)throw Error('Sono visibili '+ev.choices.length+' scelte, non quattro');
