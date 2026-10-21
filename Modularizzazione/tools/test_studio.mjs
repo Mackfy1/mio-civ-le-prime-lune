@@ -111,6 +111,8 @@ function browserProbe(){
   if(!archiveBox.includes('memoria-scorte'))throw Error('Contratto Memoria delle scorte assente nell’Archivio');
   click('view','timeline');
   if(!root.querySelector('#stMain')?.textContent.includes('Cronologia editoriale'))throw Error('Cronologia separata non disponibile');
+  if(!root.querySelector('#stMain')?.textContent.includes('Prima alba configurata: 3'))throw Error('Alba nativa Memoria delle scorte assente dalla cronologia');
+  if(!root.querySelector('#stMain')?.textContent.includes('Precedenti richiesti nel catalogo'))throw Error('Cronologia senza prerequisiti causali');
   click('view','map');
   if(!root.querySelector('.st-map svg .st-link'))throw Error('Mappa causale non disegnata');
   const mapSource=root.querySelector('[data-kind="mapControl"][data-key="source"]');
