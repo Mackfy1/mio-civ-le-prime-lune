@@ -1,17 +1,17 @@
 # Mio Civ — Manuale di ricostruzione eventi, indice verificato
 
-**Stato:** censimento automatico da `main`, non ancora analisi semantica né certificazione.
+**Stato al 21/10/2026:** censimento statico verificato su `main`; **3 schede documentate e verificate sul codice (nessuna testata in gameplay), 40 ancora solo censite**. Le 3 schede sono `memoria-scorte`, `prima-voce`, `criteri-guide`. Il manuale resta INCOMPLETO.
 **Fonte:** `Modularizzazione/src/gioco/dati/unifiedCatalogData.json` su `main` (blob aeae9813e9995df267f62c21f9fc8877dcea6951).
 **Regola:** nessuna rimozione da Gioco o Atlante prima che ogni contratto e le sue dipendenze siano documentati, provati e sostituiti. Il catalogo è un punto di partenza, non prova che la logica reale sia stata ricostruita.
 
 ## Conteggi
-43 schede native censite: 38 da classificare e ricostruire e 5 separate (4 Origini + 1 Tutorial). Il numero di schede non corrisponde necessariamente al numero di meccaniche o eventi futuri. Nessuna di queste schede è certificata per la nuova architettura.
+43 schede native censite: 38 da classificare e ricostruire e 5 separate (4 Origini + 1 Tutorial). Il numero di schede non corrisponde necessariamente al numero di meccaniche o eventi futuri. Nessuna di queste schede è certificata tramite prove di equivalenza runtime.
 
 ## Censimento puntuale
 
 | ID | Classe | Titolo del catalogo | Runtime indicato | Copertura |
 |---|---|---|---|---|
-| `prima-voce` | social | La Prima Voce | `first-voice` | Solo censito |
+| `prima-voce` | social | La Prima Voce | `first-voice` | **Documentato; verificato sul codice; test NON eseguiti** · [scheda](eventi/prima-voce.md) |
 | `primo-patto` | social | Il Primo Patto | `first-pact` | Solo censito |
 | `uno-molti` | social | L’Uno e i Molti | `one-and-many` | Solo censito |
 | `predatore-caccia` | predator | Un pericolo durante la caccia | `caccia` | Solo censito |
@@ -31,13 +31,13 @@
 | `sped-isolamento` | expedition | {{originale}} | `isolamento` | Solo censito |
 | `predatore-campo` | predator | {{originale}} | `campo` | Solo censito |
 | `predatore-raccolta` | predator | {{originale}} | `raccolta` | Solo censito |
-| `memoria-scorte` | social | {{originale}} | `stock-first-memory` | Solo censito |
+| `memoria-scorte` | social | {{originale}} | `stock-first-memory` | **Documentato; verificato sul codice; test NON eseguiti** · [scheda](eventi/memoria-scorte.md) |
 | `oltre-visibile` | social | {{originale}} | `beyond-visible` | Solo censito |
 | `primo-boccone` | social | {{originale}} | `food-rights` | Solo censito |
 | `confini` | social | {{originale}} | `beyond-our-borders` | Solo censito |
 | `via-forza` | social | {{originale}} | `the-way-of-force` | Solo censito |
 | `peso-scelta` | social | {{originale}} | `tradition-focus` | Solo censito |
-| `criteri-guide` | social | {{originale}} | `institution-selection` | Solo censito |
+| `criteri-guide` | social | {{originale}} | `institution-selection` | **Documentato; verificato sul codice; test NON eseguiti** · [scheda](eventi/criteri-guide.md) |
 | `campo-abbandonato` | return | {{originale}} | `abandoned-return` | Solo censito |
 | `origine-esploratori` | origin | {{originale}} | `esploratori` | Solo censito |
 | `origine-mandrie` | origin | {{originale}} | `mandrie` | Solo censito |
@@ -74,3 +74,13 @@
 - Il nuovo schema degli eventi e l'interprete saranno definiti **dopo** l'analisi delle operazioni necessarie, non come facciata UI.
 - La prima prova sarà `prima-voce` + `criteri-guide`, ma la documentazione comprenderà tutti i 43 contratti prima della bonifica generalizzata.
 - Un test browser passato non implica equivalenza funzionale; misurare sempre conseguenze reali, duplicati, persistenza e regressioni.
+
+
+## Avanzamento e documenti collegati (21 ottobre 2026)
+
+- **3/43** contratti documentati e verificati staticamente: [La fame alle nostre spalle](eventi/memoria-scorte.md), [La Prima Voce](eventi/prima-voce.md), [Il riconoscimento delle guide](eventi/criteri-guide.md). Per tutti e tre, test di gameplay **non eseguiti**.
+- **40/43** contratti rimangono solo censiti: occorre scheda completa A–K e verifica sul codice. Non considerarli documentati solo perché elencati.
+- **Censimento ID validato:** 43 native-presentation nel JSON su main, 43 chiavi in NativeSlotRegistry, 43 righe nell'indice; 0 ID mancanti fra i tre gruppi. Il catalogo include anche 1 record registry distinto (laboratorio-fuoco), quindi 44 record totali, NON 44 nativi.
+- [Manuale operativo](MANUALE_RICOSTRUZIONE.md), [Matrice delle dipendenze](MATRICE_DIPENDENZE.md), [Meccaniche condivise](MECCANICHE_CONDIVISE.md), [Catalogo narrativo](CATALOGO_NARRATIVO_ORIGINALI.md), [Mappa condizioni/effetti](MAPPA_CONDIZIONI_EFFETTI.md), [Registro test](REGISTRO_TEST_EQUIVALENZA.md), [Ricognizione extra catalogo](RICOGNIZIONE_EXTRA_CATALOGO.md).
+- Il censimento delle emissioni non mappate non è concluso: le note automatiche vengono classificate in [RICOGNIZIONE_EXTRA_CATALOGO.md](RICOGNIZIONE_EXTRA_CATALOGO.md) **senza trasformarle prematuramente in decisioni native**.
+- Non è stato modificato alcun modulo del Gioco, dell'Atlante o del branch main; non è stata integrata la PR #18.
