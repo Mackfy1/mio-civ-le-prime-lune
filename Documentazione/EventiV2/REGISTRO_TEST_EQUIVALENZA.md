@@ -31,3 +31,60 @@ Questi PASS attestano **corrispondenza statica o lettura verificabile**. Non son
 | E-10 | personalizzazione | NativeSlots, UnifiedEvents, override foundation/nativeStartDay/reserveDays | presentazione coerente con ID e nessun secondo handler effetti | Da eseguire |
 
 I vettori completi di prova sono descritti nelle schede dei tre eventi. Mancano ancora test runtime di tutti i 16 contratti documentati; per i **restanti 27 contratti** mancano anche le schede approfondite. Le Origini e il Tutorial hanno ora piani test individuali statici, non test effettivi. Non dichiarare la compatibilità dei salvataggi certificata prima del confronto con partite reali.
+
+
+## Matrice definitiva delle prove da eseguire per tutti i 43 contratti
+
+**Tutte le 43 prove seguenti sono SOLO PROGETTATE, stato NON ESEGUITO.** Sono riproduzioni distinte; i controlli statici S-01–S-08 sopra non vanno conteggiati come prove eseguite.
+
+| Test | Scheda / ID | Prova richiesta | Stato |
+|---|---|---|---|
+| T-001 | [`prima-voce`](eventi/prima-voce.md) | Riprodurre trigger e ogni scelta disponibile, confrontare S.social, motori derivati e save/reload | **NON ESEGUITO** |
+| T-002 | [`primo-patto`](eventi/primo-patto.md) | Riprodurre trigger e ogni scelta disponibile, confrontare S.social, motori derivati e save/reload | **NON ESEGUITO** |
+| T-003 | [`uno-molti`](eventi/uno-molti.md) | Riprodurre trigger e ogni scelta disponibile, confrontare S.social, motori derivati e save/reload | **NON ESEGUITO** |
+| T-004 | [`predatore-caccia`](eventi/predatore-caccia.md) | Riprodurre presenza fauna, location, RNG e 3 decisioni; confrontare ferite, coorti, lavoro | **NON ESEGUITO** |
+| T-005 | [`sped-sentiero`](eventi/sped-sentiero.md) | Riprodurre fase/terreno/pressione, 3 scelte e rientro; confrontare ritardi, perdite e osservazioni | **NON ESEGUITO** |
+| T-006 | [`un-animale-nei-dintorni`](eventi/un-animale-nei-dintorni.md) | Trigger note() e interpolazione, nessuna mutazione causata dal rendering | **NON ESEGUITO** |
+| T-007 | [`la-vita-segue-il-suo-corso`](eventi/la-vita-segue-il-suo-corso.md) | Trigger note() e interpolazione, nessuna mutazione causata dal rendering | **NON ESEGUITO** |
+| T-008 | [`prelievo-scorte-spedizione`](eventi/prelievo-scorte-spedizione.md) | Trigger note() e interpolazione, nessuna mutazione causata dal rendering | **NON ESEGUITO** |
+| T-009 | [`rimedi-insufficienti`](eventi/rimedi-insufficienti.md) | Tutte le soglie, severità, letture reali e nessuna modifica dello stato | **NON ESEGUITO** |
+| T-010 | [`morale-fragile`](eventi/morale-fragile.md) | Tutte le soglie, severità, letture reali e nessuna modifica dello stato | **NON ESEGUITO** |
+| T-011 | [`spedizione-richiede-attenzione`](eventi/spedizione-richiede-attenzione.md) | Tutte le soglie, severità, letture reali e nessuna modifica dello stato | **NON ESEGUITO** |
+| T-012 | [`avvicinarsi-dell-inverno-v1-42`](eventi/avvicinarsi-dell-inverno-v1-42.md) | Tutte le soglie, severità, letture reali e nessuna modifica dello stato | **NON ESEGUITO** |
+| T-013 | [`fame-cibo-disponibile-ma-protetto`](eventi/fame-cibo-disponibile-ma-protetto.md) | Tutte le soglie, severità, letture reali e nessuna modifica dello stato | **NON ESEGUITO** |
+| T-014 | [`sped-acqua`](eventi/sped-acqua.md) | Riprodurre fase/terreno/pressione, 3 scelte e rientro; confrontare ritardi, perdite e osservazioni | **NON ESEGUITO** |
+| T-015 | [`sped-orientamento`](eventi/sped-orientamento.md) | Riprodurre fase/terreno/pressione, 3 scelte e rientro; confrontare ritardi, perdite e osservazioni | **NON ESEGUITO** |
+| T-016 | [`sped-fauna`](eventi/sped-fauna.md) | Riprodurre fase/terreno/pressione, 3 scelte e rientro; confrontare ritardi, perdite e osservazioni | **NON ESEGUITO** |
+| T-017 | [`peso-riforma`](eventi/peso-riforma.md) | Riprodurre trigger e ogni scelta disponibile, confrontare S.social, motori derivati e save/reload | **NON ESEGUITO** |
+| T-018 | [`sped-isolamento`](eventi/sped-isolamento.md) | Riprodurre fase/terreno/pressione, 3 scelte e rientro; confrontare ritardi, perdite e osservazioni | **NON ESEGUITO** |
+| T-019 | [`predatore-campo`](eventi/predatore-campo.md) | Riprodurre presenza fauna, location, RNG e 3 decisioni; confrontare ferite, coorti, lavoro | **NON ESEGUITO** |
+| T-020 | [`predatore-raccolta`](eventi/predatore-raccolta.md) | Riprodurre presenza fauna, location, RNG e 3 decisioni; confrontare ferite, coorti, lavoro | **NON ESEGUITO** |
+| T-021 | [`memoria-scorte`](eventi/memoria-scorte.md) | Riprodurre trigger e ogni scelta disponibile, confrontare S.social, motori derivati e save/reload | **NON ESEGUITO** |
+| T-022 | [`oltre-visibile`](eventi/oltre-visibile.md) | Riprodurre trigger e ogni scelta disponibile, confrontare S.social, motori derivati e save/reload | **NON ESEGUITO** |
+| T-023 | [`primo-boccone`](eventi/primo-boccone.md) | Riprodurre trigger e ogni scelta disponibile, confrontare S.social, motori derivati e save/reload | **NON ESEGUITO** |
+| T-024 | [`confini`](eventi/confini.md) | Riprodurre trigger e ogni scelta disponibile, confrontare S.social, motori derivati e save/reload | **NON ESEGUITO** |
+| T-025 | [`via-forza`](eventi/via-forza.md) | Riprodurre trigger e ogni scelta disponibile, confrontare S.social, motori derivati e save/reload | **NON ESEGUITO** |
+| T-026 | [`peso-scelta`](eventi/peso-scelta.md) | Riprodurre trigger e ogni scelta disponibile, confrontare S.social, motori derivati e save/reload | **NON ESEGUITO** |
+| T-027 | [`criteri-guide`](eventi/criteri-guide.md) | Riprodurre trigger e ogni scelta disponibile, confrontare S.social, motori derivati e save/reload | **NON ESEGUITO** |
+| T-028 | [`campo-abbandonato`](eventi/campo-abbandonato.md) | Ritorno campo abbandonato con/no route, popolazione, età e merci dopo reload | **NON ESEGUITO** |
+| T-029 | [`origine-esploratori`](origini/origine-esploratori.md) | Stesso seed e world, assegnazione, prologo e reload, nessun doppio world/fauna/persone | **NON ESEGUITO** |
+| T-030 | [`origine-mandrie`](origini/origine-mandrie.md) | Stesso seed e world, assegnazione, prologo e reload, nessun doppio world/fauna/persone | **NON ESEGUITO** |
+| T-031 | [`origine-nuove-terre`](origini/origine-nuove-terre.md) | Stesso seed e world, assegnazione, prologo e reload, nessun doppio world/fauna/persone | **NON ESEGUITO** |
+| T-032 | [`origine-oltre-orizzonte`](origini/origine-oltre-orizzonte.md) | Stesso seed e world, assegnazione, prologo e reload, nessun doppio world/fauna/persone | **NON ESEGUITO** |
+| T-033 | [`tutorial-lavoro`](tutorial/tutorial-lavoro.md) | Sei step e risultati veri con nuove/vecchie partite, direttive e coorti invariate | **NON ESEGUITO** |
+| T-034 | [`condizioni-avverse`](eventi/condizioni-avverse.md) | Validare trigger senza pending, emissione/ritardo e trasferimento delle conoscenze al rientro | **NON ESEGUITO** |
+| T-035 | [`tracce-nel-territorio`](eventi/tracce-nel-territorio.md) | Validare trigger senza pending, emissione/ritardo e trasferimento delle conoscenze al rientro | **NON ESEGUITO** |
+| T-036 | [`materiali-superficiali-osservati`](eventi/materiali-superficiali-osservati.md) | Validare trigger senza pending, emissione/ritardo e trasferimento delle conoscenze al rientro | **NON ESEGUITO** |
+| T-037 | [`resoconto-spedizione`](eventi/resoconto-spedizione.md) | Rapporto da 0/1/multi superstiti, priorità modal e nessuna falsa scoperta | **NON ESEGUITO** |
+| T-038 | [`la-fame-si-avvicina`](eventi/la-fame-si-avvicina.md) | Scorte protected vs hungry, soglia nativeThreshold, note periodica distinta | **NON ESEGUITO** |
+| T-039 | [`il-cambio-di-stagione`](eventi/il-cambio-di-stagione.md) | Confini di stagione e memoria metrica con storico sufficiente/insufficiente | **NON ESEGUITO** |
+| T-040 | [`situazioni-correnti-v1-41`](eventi/situazioni-correnti-v1-41.md) | Composizione titoli e patch comune vs specifiche senza duplicare | **NON ESEGUITO** |
+| T-041 | [`arrivi-ritorni-trasferimenti`](eventi/arrivi-ritorni-trasferimenti.md) | Percorso, manifest età/sesso, merci, portatori e ritorni abbandonati | **NON ESEGUITO** |
+| T-042 | [`prede-non-trovate`](eventi/prede-non-trovate.md) | Specie identificata e lavoro caccia>0, soglia e reset dopo 14 giorni | **NON ESEGUITO** |
+| T-043 | [`prede-tornate`](eventi/prede-tornate.md) | Cattura dopo avviso, cancellazione watch e nessuna preda inventata | **NON ESEGUITO** |
+
+### Criteri minimi per passare da «documentato» a «certificato»
+
+Per ognuna delle 43 righe: stato S iniziale serializzato, seed e eventuale controllo del RNG (incluso Math.random nei contesti culturali), trigger osservato, log del vecchio Gioco, scelta e write-set, salvataggio/reload, stesso test sul nuovo interprete, confronto differenziale dell'intero JSON preservando coorti età/sesso, lavoro, nutrizione e salute. Segnalare ogni divergenza di presentazione separatamente da quella meccanica. Per gli avvisi che non generano azioni deve essere dimostrata l'invarianza degli stati al rendering.
+
+Il registro è completo come **piano dei test**, non come **risultato**.
