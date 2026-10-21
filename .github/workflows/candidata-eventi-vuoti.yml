@@ -1,0 +1,61 @@
+name: Mio Civ - candidata senza eventi predefiniti
+on:
+  push:
+    branches:
+      - feat/rimozione-eventi-predefiniti-20261021
+    paths:
+      - 'Modularizzazione/**'
+      - '.github/workflows/candidata-eventi-vuoti.yml'
+permissions:
+  contents: write
+jobs:
+  candidate-build:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Rigenera HTML standalone da sorgenti modulari
+        run: python3 Modularizzazione/tools/build.py --allow-changes
+      - name: Fissa hash della candidata senza eventi
+        run: |
+          python3 - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          root=Path("Modularizzazione")
+          for name in ("gioco","atlante"):
+              p=root/"config"/(name+".json")
+              cfg=json.loads(p.read_text(encoding="utf8"))
+              data=(root/cfg["output"]).read_bytes()
+              blob=b"blob "+str(len(data)).encode()+b"\0"+data
+              cfg["base"]["git_blob_sha"]=hashlib.sha1(blob).hexdigest()
+              cfg["base"]["bytes"]=len(data)
+              p.write_text(json.dumps(cfg,ensure_ascii=False,indent=2)+"\n",encoding="utf8")
+          PY
+      - name: Verifica build riproducibile
+        run: python3 Modularizzazione/tools/build.py --check
+      - name: Verifica struttura e cataloghi vuoti
+        run: node Modularizzazione/tools/test_static.mjs
+      - name: Smoke e avanzamento Gioco in Chromium
+        run: python3 Modularizzazione/tools/browser_probe.py
+      - name: Pubblica HTML e log come artefatti della candidata
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: miociv-candidata-senza-eventi
+          path: |
+            Modularizzazione/dist/MioCiv_Gioco_Modulare_CANDIDATO.html
+            Modularizzazione/dist/MioCiv_Atlante_Modulare_CANDIDATO.html
+          if-no-files-found: warn
+      - name: Registra su branch solo dopo controlli superati
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Modularizzazione/dist/MioCiv_Gioco_Modulare_CANDIDATO.html Modularizzazione/dist/MioCiv_Atlante_Modulare_CANDIDATO.html Modularizzazione/config/gioco.json Modularizzazione/config/atlante.json
+          if git diff --cached --quiet; then
+            echo "La candidata corrisponde ai sorgenti"
+          else
+            git commit -m "Rigenera HTML candidati senza eventi predefiniti dopo test"
+            git push origin "HEAD:refs/heads/feat/rimozione-eventi-predefiniti-20261021"
+          fi
