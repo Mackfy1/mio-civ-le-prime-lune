@@ -45,7 +45,7 @@ const EventLabRules={
  const KEY='miociv-atlante-event-lab-v43',LEGACY_KEY='miociv-atlante-event-lab-v42';
  const $=id=>document.getElementById(id);
  const clone=x=>JSON.parse(JSON.stringify(x));
- let pack=clone(BASE),selected=BASE.drafts[0].id;
+ let pack=clone(BASE),selected=BASE.drafts[0]?.id??null;
  try{const stored=localStorage.getItem(KEY)||localStorage.getItem(LEGACY_KEY);if(stored){
   const restored=EventLabRules.clean(JSON.parse(stored));restored.schema=EventLabRules.schema;restored.mode='registry-ready';pack=EventLabRules.clean(restored);
  }}catch(_){pack=clone(BASE);}
