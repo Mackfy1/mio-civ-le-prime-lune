@@ -23,7 +23,7 @@ jobs:
           cmp "$RUNNER_TEMP/miociv-dist/MioCiv_Atlante_Modulare_CANDIDATO.html" Modularizzazione/dist/MioCiv_Atlante_Modulare_CANDIDATO.html
       - name: Chromium - sonde gioco e Atlante, salvataggi e import legacy
         run: python3 Modularizzazione/tools/browser_probe.py
-      - name: Chromium - 116 lettori e 10 correzioni dopo un'alba simulata
+      - name: Chromium - tutti i lettori, contratti e 10 correzioni dopo un'alba simulata
         run: node Modularizzazione/tools/test_readers.mjs
       - name: Conserva HTML candidati solo se tutti i test passano
         if: success()
@@ -45,27 +45,28 @@ jobs:
           import sys
           sys.path.insert(0, 'Modularizzazione/tools')
           from build import git_blob_sha
-          cfg = Path('Modularizzazione/config/gioco.json')
-          data = json.loads(cfg.read_text(encoding='utf-8'))
-          dist = Path('Modularizzazione') / data['output']
-          content = dist.read_bytes()
-          new_sha = git_blob_sha(content)
-          if new_sha != data['base']['git_blob_sha'] or len(content) != data['base']['bytes']:
-              if 'candidate_provenance' not in data:
-                  data['candidate_provenance'] = {
-                      'original_base': dict(data['base']),
-                      'reason': 'PR #16 fix lettori + Registro Universale v0.1',
-                      'status': 'CANDIDATO NON PROMOSSO'
-                  }
-              data['base']['git_blob_sha'] = new_sha
-              data['base']['bytes'] = len(content)
-              data['base']['path'] = data['output']
-              cfg.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+          for app in ('gioco', 'atlante'):
+              cfg = Path(f'Modularizzazione/config/{app}.json')
+              data = json.loads(cfg.read_text(encoding='utf-8'))
+              dist = Path('Modularizzazione') / data['output']
+              content = dist.read_bytes()
+              new_sha = git_blob_sha(content)
+              if new_sha != data['base']['git_blob_sha'] or len(content) != data['base']['bytes']:
+                  if 'candidate_provenance' not in data:
+                      data['candidate_provenance'] = {
+                          'original_base': dict(data['base']),
+                          'reason': 'PR #16 e Registro Universale condiviso v0.1',
+                          'status': 'CANDIDATO NON PROMOSSO'
+                      }
+                  data['base']['git_blob_sha'] = new_sha
+                  data['base']['bytes'] = len(content)
+                  data['base']['path'] = data['output']
+                  cfg.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
           PY
           python3 Modularizzazione/tools/build.py --check
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Modularizzazione/config/gioco.json Modularizzazione/dist/MioCiv_Gioco_Modulare_CANDIDATO.html
+          git add Modularizzazione/config/gioco.json Modularizzazione/config/atlante.json Modularizzazione/dist/MioCiv_Gioco_Modulare_CANDIDATO.html Modularizzazione/dist/MioCiv_Atlante_Modulare_CANDIDATO.html
           if ! git diff --cached --quiet; then
             git commit -m "build: HTML candidato del Registro Universale collaudato"
             git push origin HEAD:refs/heads/feat/registro-universale-collaudo-20261021
