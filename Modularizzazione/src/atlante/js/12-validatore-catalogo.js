@@ -748,8 +748,23 @@ const UnifiedCatalogRules44={
   virtualNodes(){return catalog.events.filter(e=>e.mode==='registry').map((e,i)=>({...e,position:[80+305*(i%6),2180+125*Math.floor(i/6)]}));},
   appendRegistryNodes(stage,makeSvg){
    const nodes=this.virtualNodes();if(!nodes.length)return;
-   const caption=makeSvg('text',{x:80,y:2138,class:'lane'});caption.textContent='EVENTI CREATI NELL’ATLANTE · SENZA LEGAMI INVENTATI';stage.append(caption);
+   const caption=makeSvg('text',{x:80,y:2138,class:'lane'});caption.textContent='EVENTI CREATI NELL’ATLANTE · COLLEGAMENTI CAUSALI DICHIARATI';stage.append(caption);
    stage.append(makeSvg('path',{d:'M80 2154h1850',class:'lane-line'}));
+   const byEventId=new Map(nodes.map(e=>[e.id,e]));
+   for(const child of nodes){
+    const links=(child.conditions||[]).filter(c=>c.op==='state.check'&&c.param==='civ.evento_completato'&&
+      (c.compare==='eq'&&c.value===true||c.compare==='ne'&&c.value===false));
+    for(const link of links){
+     const source=byEventId.get(link.context);
+     if(!source)continue; // I legami con eventi nativi restano riportati nell'editor.
+     const [ax,ay]=source.position,[bx,by]=child.position;
+     const fromX=ax+234,fromY=ay+45,toX=bx,toY=by+45;
+     const arc=makeSvg('path',{d:'M'+fromX+' '+fromY+' C'+(fromX+40)+' '+fromY+','+(toX-40)+' '+toY+','+toX+' '+toY,
+       fill:'none',stroke:'#d8b66a','stroke-width':2,'stroke-dasharray':'7 4'});
+     const hint=makeSvg('title');hint.textContent='Prerequisito reale: '+source.title+' completato prima di '+child.title;
+     arc.append(hint);stage.append(arc);
+    }
+   }
    for(const e of nodes){
     const [x,y]=e.position;
     const node=makeSvg('g',{transform:'translate('+x+' '+y+')',class:'graphnode atlas519-registry'+(chosen===e.id&&document.body.classList.contains('atlas-editor-open')?' selected':'')});
@@ -759,7 +774,7 @@ const UnifiedCatalogRules44={
     for(const w of String(e.title).split(' ')){if((line+' '+w).trim().length>27&&line){lines.push(line);line=w;}else line=(line+' '+w).trim();}
     if(line)lines.push(line);
     lines.slice(0,2).forEach((v,i)=>{const t=makeSvg('tspan',{x:14,dy:i?19:0});t.textContent=v.length>27?v.slice(0,25)+'…':v;title.append(t)});
-    node.append(title);const sub=makeSvg('text',{x:14,y:76,class:'node-sub'});sub.textContent=(e.conditions?.length||0)+' condizioni · nessuna rotta creata';node.append(sub);
+    node.append(title);const sub=makeSvg('text',{x:14,y:76,class:'node-sub'});sub.textContent=(e.conditions?.length||0)+' condizioni · '+(e.conditions||[]).filter(c=>c.op==='state.check'&&c.param==='civ.evento_completato').length+' legami';node.append(sub);
     const tip=makeSvg('title');tip.textContent='Modifica '+e.title+' nel catalogo unificato';node.append(tip);
     node.addEventListener('click',event=>{event.stopPropagation();this.openRegistry(e.id)});stage.append(node);
    }
