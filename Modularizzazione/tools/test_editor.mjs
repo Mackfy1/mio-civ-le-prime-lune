@@ -53,11 +53,13 @@ const atlas=String.raw`
   field('Descrizione','Organizzare una distribuzione controllata.');
   btn('＋ Morale');
   field('Quantità (negativa = consumo)',1); // un effetto verificabile del motore
+  btn('＋ Requisito scelta'); // interazione reale: alba >= 1
   const saved=JSON.parse(localStorage.getItem('miociv-atlante-catalogo-v529'));
   if(!saved)throw Error('Catalogo non persistito');
   const mine=saved.events.filter(e=>e.mode==='registry').at(-1);
   if(!mine||mine.title!=='Le Scorte Diminuiscono'||mine.conditions[0]?.param!=='regione.cibo_accessibile')throw Error('La UI non ha salvato l evento');
   if(mine.choices[0]?.actions[0]?.op!=='morale.delta'||mine.choices[0]?.actions[0]?.value!==1)throw Error('La UI non ha salvato l effetto');
+  if(mine.choices[0]?.when?.[0]?.op!=='state.check'||mine.choices[0].when[0].param!=='tempo.alba')throw Error('Requisito scelta non salvato');
   out.ok=true;out.catalog=saved;out.id=mine.id;out.conditions=mine.conditions.length;out.operations=mine.choices[0].actions.length;
  }catch(e){out.error=String(e.stack||e);}
  const el=document.createElement('pre');el.id='miociv-e2e';el.textContent=JSON.stringify(out);document.body.append(el);
@@ -99,6 +101,11 @@ try{
    S.day++;
   }
   if(!activated||S.pending?.eventId!==id)throw Error('Evento non attivato dal motore dopo 30 albe di laboratorio; precedenti: '+earlier.join(','));
+  const live=EventLab.current().drafts.find(e=>e.id===id);
+  if(EventLab.availableChoices(live).length!==1)throw Error('Scelta con requisito valido non mostrata');
+  const blocked=JSON.parse(JSON.stringify(live));
+  blocked.choices[0].when=[{...UnifiedConditionBridge511.default('tempo.alba'),compare:'gte',value:9999}];
+  if(EventLab.availableChoices(blocked).length!==0)throw Error('Scelta con requisito falso ancora disponibile');
   const initialMorale=S.morale;
   const p=S.pending,ev=EventLab.event(p);
   if(!ev||!ev.choices.some(c=>c[2]==='prima-scelta'))throw Error('Decisione non presentata');
