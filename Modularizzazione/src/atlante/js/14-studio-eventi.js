@@ -139,7 +139,10 @@ function activation(e){
  [['periodic','Controllo periodico del Gioco'],['predator.sighting.safe','Avvistamento pacifico di un predatore'],['community.signal.food-shortage','Avviso reale: provviste insufficienti'],['community.signal.health-shortage','Avviso reale: rimedi insufficienti'],['community.signal.morale-fragile','Avviso reale: morale fragile']])+
  '<p class="st-hint">'+(signal==='predator.sighting.safe'?'Il PredatorIncidentEngine segnala un avvistamento senza aggressione. L’Atlante può filtrare la cronaca, ma non modifica incontri, esperienza o conoscenza della fauna.':signal.startsWith('community.signal.')?'CommunitySignals decide quando l’avviso è reale; l’Atlante ne personalizza il testo senza creare un secondo evento, cambiare gravità o applicare effetti. Usa {{segnale}} per includere la descrizione dinamica del motore.':'Il Gioco verifica periodicamente le condizioni e decide se attivare l’evento.')+'</p>'+
  '<p class="st-hint">Sono selezionabili soltanto sorgenti realmente collegate e certificate. Spedizioni, stagioni e altri segnali saranno aggiunti quando i rispettivi contratti saranno implementati.</p></div>';
- let conditions='<div class="st-subcard"><h4>2 · Condizioni aggiuntive</h4>'+
+ const foodRule=signal==='community.signal.food-shortage'?'<div class="st-subcard"><h4>Soglia alimentare effettiva</h4>'+
+ field('Avvisa sotto questa autonomia (albe)',e.foodDaysThreshold??3,{kind:'event',key:'foodDaysThreshold'})+
+ '<p class="st-hint">La soglia viene letta dal motore per ogni campo abitato: scorte libere divise per fabbisogno quotidiano. Le razioni già insufficienti restano sempre segnalate. Non vengono modificati cibo, distribuzione o riserve.</p></div>':'';
+  let conditions='<div class="st-subcard"><h4>2 · Condizioni aggiuntive</h4>'+
  field('Logica delle condizioni',e.conditionMode||'and',{kind:'event',key:'conditionMode'},[['and','Tutte (AND)'],['or','Almeno una (OR)']])+
  '<p class="st-hint">Questi controlli filtrano l’evento dopo la sua origine; non producono nuovi avvistamenti. Un dato assente non vale come vero.</p>'+
  e.conditions.map((c,i)=>conditionRow(c,i,'condition')).join('')+
