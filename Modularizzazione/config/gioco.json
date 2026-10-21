@@ -2,9 +2,9 @@
   "schema": "miociv-modular-sources/1.0",
   "name": "gioco",
   "base": {
-    "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_101_Sociali_Validatore_Cumulativo_B14B12I_CANDIDATO.html",
-    "git_blob_sha": "92d918a9d4d5c7c9ed591075b19ce665f3c6887e",
-    "bytes": 1566843,
+    "path": "dist/MioCiv_Gioco_Modulare_CANDIDATO.html",
+    "git_blob_sha": "0af7a4682d92c6824c808c87f5ef878d1f91365a",
+    "bytes": 1550022,
     "base_head": "e42762d2ec083baa473e21faef108a7264026021"
   },
   "template": "src/gioco/template.html",
@@ -32,6 +32,12 @@
       "marker": "__MIOCIV_GAME_DATA_3__",
       "files": [
         "src/gioco/dati/unifiedEventsData.json"
+      ]
+    },
+    {
+      "marker": "__MIOCIV_GAME_UNIVERSAL_DATA__",
+      "files": [
+        "src/condivisi/registro-universale.json"
       ]
     },
     {
@@ -64,6 +70,7 @@
         "src/gioco/js/24-contratti-nativi.js",
         "src/gioco/js/25-validatore-catalogo.js",
         "src/gioco/js/26-eventi-unificati.js",
+        "src/gioco/js/26a-registro-universale.js",
         "src/gioco/js/27-laboratorio-eventi.js",
         "src/gioco/js/28-stato-salvataggi.js",
         "src/gioco/js/29-politiche-interfaccia.js",
@@ -79,5 +86,15 @@
         "src/gioco/js/39-laboratorio-regioni.js"
       ]
     }
-  ]
+  ],
+  "candidate_provenance": {
+    "original_base": {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_101_Sociali_Validatore_Cumulativo_B14B12I_CANDIDATO.html",
+      "git_blob_sha": "92d918a9d4d5c7c9ed591075b19ce665f3c6887e",
+      "bytes": 1566843,
+      "base_head": "e42762d2ec083baa473e21faef108a7264026021"
+    },
+    "reason": "PR #16 fix lettori + Registro Universale v0.1",
+    "status": "CANDIDATO NON PROMOSSO"
+  }
 }

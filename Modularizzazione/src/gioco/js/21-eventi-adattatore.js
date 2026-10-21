@@ -29,7 +29,7 @@ const EventAdapter={
      const value=fields[key];return typeof value==='number'&&Number.isFinite(value)&&value>=0?value:undefined;
     }
     // Blocco 9, secondo incremento: risultati dell'ultima alba senza simulare produzione.
-    if(key.startsWith('regione.lavoro_')||key.startsWith('regione.produzione_')||['regione.raccolta_alba','regione.pescato_alba','regione.raccolto_agricolo_alba'].includes(key)){
+    if(['regione.lavoro_raccolta','regione.lavoro_coltivazione','regione.lavoro_pesca','regione.produzione_commestibile','regione.produzione_foraggio','regione.produzione_legname','regione.produzione_medicinali','regione.raccolta_alba','regione.pescato_alba','regione.raccolto_agricolo_alba'].includes(key)){
      if(!(r.known>=2)||!r.civ?.last||r.civ.last.lastAlba!==S.day)return undefined;
      const last=r.civ.last,fields={
       'regione.lavoro_raccolta':last.workPlan?.planned?.raccolta,
@@ -46,7 +46,7 @@ const EventAdapter={
      const v=fields[key];return typeof v==='number'&&Number.isFinite(v)&&v>=0?v:undefined;
     }
     // Blocco 10: letture osservabili; nessuna esecuzione di produzione o crafting.
-    if(key.startsWith('regione.lavoro_')||key.endsWith('_alba')||key.startsWith('regione.strumenti_')||key.startsWith('regione.infrastruttura_')){
+    if(['regione.lavoro_estrazione','regione.lavoro_artigianato','regione.materiali_estratti_alba','regione.strumenti_prodotti_alba','regione.costruzione_alba','regione.strumenti_raccolta','regione.strumenti_pesca','regione.infrastruttura_abitazioni','regione.infrastruttura_stoccaggio'].includes(key)){
      const direct={'regione.strumenti_raccolta':r.civ?.tools?.raccolta,'regione.strumenti_pesca':r.civ?.tools?.pesca,'regione.infrastruttura_abitazioni':r.civ?.infrastructure?.abitazioni,'regione.infrastruttura_stoccaggio':r.civ?.infrastructure?.stoccaggio};
      const recent=r.civ?.last?.lastAlba===S.day;
      const daily=recent?{'regione.lavoro_estrazione':r.civ.last.workPlan?.planned?.estrazione,'regione.lavoro_artigianato':r.civ.last.workPlan?.planned?.artigianato,'regione.materiali_estratti_alba':r.civ.last.extracted,'regione.strumenti_prodotti_alba':r.civ.last.toolProduction,'regione.costruzione_alba':r.civ.last.construction}:{};
@@ -124,7 +124,23 @@ const EventAdapter={
    case 'civ.spedizioni_attive':return S.expeditions.length;
    case 'civ.trasferimenti_attivi':return S.migrations.length+S.transfers.length;
    case 'civ.evento_pendente':return !!S.pending;
-   case 'civ.evento_completato':return typeof rule.contextKey==='string'&&rule.contextKey?S.eventDone.includes(rule.contextKey)||!!S.eventPack?.ledger?.[rule.contextKey]:undefined;
+   case 'civ.evento_completato':{
+    const key=rule.contextKey;
+    if(typeof key!=='string'||!key)return undefined;
+    // Forma base: "id-evento". Variante di ramo: "id-evento#id-scelta".
+    // I rami sono verificati attraverso le scelte realmente concluse nel ledger.
+    const separator=key.indexOf('#');
+    const id=separator<0?key:key.slice(0,separator);
+    const chosen=separator<0?null:key.slice(separator+1);
+    if(!id||chosen==='')return undefined;
+    const lab=S.eventLab?.ledger||{};
+    const entries=Object.entries(lab).filter(([entry])=>entry===id||entry.startsWith(id+'@'))
+      .map(([,record])=>record);
+    if(chosen!==null)return entries.some(record=>EventSchedule59.history(record).some(h=>h.choiceId===chosen));
+    return !!(S.eventDone?.includes(id)||S.eventPack?.ledger?.[id]||
+      entries.some(record=>record?.status==='done'||EventSchedule59.history(record).length>0));
+
+   }
   }
   return undefined;
  },

@@ -58,6 +58,9 @@ const PredatorIncidentEngine={
     if(info.total<=0||this.random(id,1)>=info.chance)return null;
     const animal=this.choose(info,id);if(!animal)return null;
     const location=this.location(r,id),species=animal.name.toLowerCase(),place=displayName(id);
+    // La rimozione editoriale non inibisce il motore. Solo il flag validato per questo engine lo fa.
+    const contract=S.unifiedCatalog?.events?.find(e=>e.id==='predatore-'+location&&e.mode==='native-presentation');
+    if(contract?.disabled===true||S.day<(contract?.nativeStartDay??1))return null;
     if(!r.faunaKnowledge)r.faunaKnowledge={};
     FaunaKnowledgeV138.record(r,id,animal.name,'avvistamento',location==='campo'?'campo':location);
     const danger=clamp(.22+animal.aggression/100*.45+(location==='caccia'?.07:0),.20,.68);
@@ -65,13 +68,20 @@ const PredatorIncidentEngine={
       const description=location==='campo'?`Nei pressi di ${place}, gli abitanti hanno avvistato ${species}; l'animale si è allontanato senza attaccare.`:
        `Durante ${location==='caccia'?'una battuta di caccia':'la raccolta'} nei dintorni di ${place}, un gruppo ha incontrato ${species}. Le persone sono rientrate senza conseguenze.`;
       this.record({regionId:id,species:animal.name,location},'avvistamento',0,0,description);
-      note('cronaca','Un animale nei dintorni',description,id);
+      // Solo il motore predatori valuta e registra l'avvistamento.
+      // La cronaca passa per un unico segnale, senza riprodurre le conseguenze.
+      if(!EventLab.receiveSignal('predator.sighting.safe',{
+        regionId:id,region:place,species:species,
+        location:location==='campo'?'presso il campo':location==='caccia'?'durante la caccia':'durante la raccolta'
+      }))note('cronaca','Un animale nei dintorni',description,id);
       return {location,species:animal.name,result:'avvistamento'};
     }
-    S.pending={kind:'predator-incident',regionId:id,species:animal.name,aggression:animal.aggression,location,startedDay:S.day};
-    const title=location==='campo'?'Un predatore si avvicina al campo':location==='caccia'?'Un pericolo durante la caccia':'Un pericolo durante la raccolta';
-    note('decisioni',title,`Un incontro con ${species} richiede una decisione a ${place}.`,id);
-    return {location,species:animal.name,result:'decisione'};
+    // L'incidente resta simulato dal motore; nessun evento nativo interrompe il gioco.
+    const pending={kind:'predator-incident',regionId:id,species:animal.name,aggression:animal.aggression,location,startedDay:S.day};
+    const choice=location==='campo'?['Riunire tutti al riparo','','riparo']:
+      ['Ritirarsi con prudenza','','ritirata'];
+    const result=this.resolve(pending,0,choice);
+    return {location,species:animal.name,result:result?.result||'risolto'};
   },
   event(p){
     const name=String(p.species||'un animale pericoloso').toLowerCase(),place=displayName(p.regionId);

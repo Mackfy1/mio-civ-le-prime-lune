@@ -2,9 +2,9 @@
   "schema": "miociv-modular-sources/1.0",
   "name": "atlante",
   "base": {
-    "path": "Atlante/Candidati/MioCiv_Atlante_v5_64_Sociali_Validatore_Cumulativo_B14B12I_CANDIDATO.html",
-    "git_blob_sha": "031a1ad1d06ae0f18b9c30a061380a831847acdf",
-    "bytes": 1151621,
+    "path": "dist/MioCiv_Atlante_Modulare_CANDIDATO.html",
+    "git_blob_sha": "0019f0c406c5fb27d71cb64b3c2ad66721ab829f",
+    "bytes": 602605,
     "base_head": "e42762d2ec083baa473e21faef108a7264026021"
   },
   "template": "src/atlante/template.html",
@@ -37,7 +37,8 @@
     {
       "marker": "__MIOCIV_ATLAS_CSS_5__",
       "files": [
-        "src/atlante/css/stile-05.css"
+        "src/atlante/css/stile-05.css",
+        "src/atlante/css/studio-06.css"
       ]
     },
     {
@@ -77,6 +78,12 @@
       ]
     },
     {
+      "marker": "__MIOCIV_ATLAS_UNIVERSAL_DATA__",
+      "files": [
+        "src/condivisi/registro-universale.json"
+      ]
+    },
+    {
       "marker": "__MIOCIV_ATLAS_JS_3__",
       "files": [
         "src/atlante/js/02-eventi-unificati-editor.js"
@@ -99,8 +106,20 @@
         "src/atlante/js/09-contratti-fauna.js",
         "src/atlante/js/10-contratti-spedizioni.js",
         "src/atlante/js/11-insediamenti.js",
-        "src/atlante/js/12-validatore-catalogo.js"
+        "src/atlante/js/12-validatore-catalogo.js",
+        "src/atlante/js/13-registro-universale.js",
+        "src/atlante/js/14-studio-eventi.js"
       ]
     }
-  ]
+  ],
+  "candidate_provenance": {
+    "original_base": {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_64_Sociali_Validatore_Cumulativo_B14B12I_CANDIDATO.html",
+      "git_blob_sha": "031a1ad1d06ae0f18b9c30a061380a831847acdf",
+      "bytes": 1151621,
+      "base_head": "e42762d2ec083baa473e21faef108a7264026021"
+    },
+    "reason": "PR #16 e Registro Universale condiviso v0.1",
+    "status": "CANDIDATO NON PROMOSSO"
+  }
 }

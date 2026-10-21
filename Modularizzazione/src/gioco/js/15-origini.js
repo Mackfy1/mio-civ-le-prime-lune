@@ -95,12 +95,10 @@ const OriginEngine={
         o.activeExpeditionId='origin-explorers';
       }else{o.id='nuove-terre';o.target=null;}
     }
-    note('cronaca',this.title(o),this.description(o),'r1');
     S.social=SocialEngine.normalize(S.social);
     SocialEngine.remember('origine',this.title(o)+'. '+this.description(o));
   },
-  show(){const o=S.origin;if(!o||o.seen)return false;
-    pause();openModal(modalShell('LE ORIGINI DEL POPOLO',this.title(o),`<p>${esc(this.description(o))}</p><div class="notice">Il cammino non è obbligatorio. Solo le terre già conosciute compaiono con informazioni attendibili; quelle oltre i confini richiedono esplorazione.</div><div class="modal-actions"><button class="btn-main" id="originContinue">Comincia il cammino</button></div>`),'origin');$('closeModal').hidden=true;return true;
+  show(){if(S.origin)S.origin.seen=true;return false;
   }
 };
 
