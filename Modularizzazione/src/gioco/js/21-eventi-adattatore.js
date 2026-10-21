@@ -29,7 +29,7 @@ const EventAdapter={
      const value=fields[key];return typeof value==='number'&&Number.isFinite(value)&&value>=0?value:undefined;
     }
     // Blocco 9, secondo incremento: risultati dell'ultima alba senza simulare produzione.
-    if(key.startsWith('regione.lavoro_')||key.startsWith('regione.produzione_')||['regione.raccolta_alba','regione.pescato_alba','regione.raccolto_agricolo_alba'].includes(key)){
+    if(['regione.lavoro_raccolta','regione.lavoro_coltivazione','regione.lavoro_pesca','regione.produzione_commestibile','regione.produzione_foraggio','regione.produzione_legname','regione.produzione_medicinali','regione.raccolta_alba','regione.pescato_alba','regione.raccolto_agricolo_alba'].includes(key)){
      if(!(r.known>=2)||!r.civ?.last||r.civ.last.lastAlba!==S.day)return undefined;
      const last=r.civ.last,fields={
       'regione.lavoro_raccolta':last.workPlan?.planned?.raccolta,
@@ -46,7 +46,7 @@ const EventAdapter={
      const v=fields[key];return typeof v==='number'&&Number.isFinite(v)&&v>=0?v:undefined;
     }
     // Blocco 10: letture osservabili; nessuna esecuzione di produzione o crafting.
-    if(key.startsWith('regione.lavoro_')||key.endsWith('_alba')||key.startsWith('regione.strumenti_')||key.startsWith('regione.infrastruttura_')){
+    if(['regione.lavoro_estrazione','regione.lavoro_artigianato','regione.materiali_estratti_alba','regione.strumenti_prodotti_alba','regione.costruzione_alba','regione.strumenti_raccolta','regione.strumenti_pesca','regione.infrastruttura_abitazioni','regione.infrastruttura_stoccaggio'].includes(key)){
      const direct={'regione.strumenti_raccolta':r.civ?.tools?.raccolta,'regione.strumenti_pesca':r.civ?.tools?.pesca,'regione.infrastruttura_abitazioni':r.civ?.infrastructure?.abitazioni,'regione.infrastruttura_stoccaggio':r.civ?.infrastructure?.stoccaggio};
      const recent=r.civ?.last?.lastAlba===S.day;
      const daily=recent?{'regione.lavoro_estrazione':r.civ.last.workPlan?.planned?.estrazione,'regione.lavoro_artigianato':r.civ.last.workPlan?.planned?.artigianato,'regione.materiali_estratti_alba':r.civ.last.extracted,'regione.strumenti_prodotti_alba':r.civ.last.toolProduction,'regione.costruzione_alba':r.civ.last.construction}:{};
