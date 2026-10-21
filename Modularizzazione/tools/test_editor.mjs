@@ -106,6 +106,12 @@ try{
   if(!result.ok||S.pending)throw Error('Decisione non confermata: '+JSON.stringify(result));
   const expected=Math.min(100,initialMorale+1);
   if(S.morale!==expected)throw Error('Motore effetti: morale '+S.morale+' atteso '+expected);
+  const completed=EventAdapter.readParam('civ.evento_completato',{}, {contextKey:id});
+  if(completed!==true)throw Error('Collegamento a evento registrato non leggibile');
+  const linked=UnifiedConditionBridge511.default('civ.evento_completato');
+  linked.context=id;linked.value=true;
+  if(!UnifiedConditionBridge511.valid(linked)||!UnifiedConditionBridge511.observe(linked, c=>UnifiedConditionBridge511.readGame(c)).pass)
+   throw Error('Una condizione collegata a evento concluso non risulta soddisfatta');
   const ledger=S.eventLab.ledger[id];
   if(ledger?.status!=='done'||ledger.count!==1)throw Error('Registro dell evento non persistente');
   const persisted=JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local'));
