@@ -219,7 +219,7 @@ const SocialEngine={
  adoptInstitutionSelection(choice,override=null){
   const social=S.social=this.normalize(S.social),institution=social.institution,id=institution?.id;
   if(!id||social.formative.institutionSelection)return 'Il criterio di riconoscimento è già stato deciso.';
-  const option=SOCIAL_LEADERSHIP_CRITERIA[id]?.choices.find(x=>x.id===choice);if(!option)return '';
+  const option=SOCIAL_LEADERSHIP_CRITERIA[id]?.choices.find(x=>x.id===choice)||(InstitutionCatalog.find(S.institutionCatalog,id)&&InstitutionCatalog.knownCriterion(id,choice)?{id:choice,name:choice.replace(/-/g,' '),text:'La comunità ha definito il criterio di riconoscimento: '+choice.replace(/-/g,' ')+'.',deltas:{},learningFactor:1}:null);if(!option)return '';
   const tuning=this.leadershipConfiguration()?.criteria?.[id]?.[choice];
   const deltas=override?.deltas??tuning?.deltas??option.deltas,learningFactor=override?.learningFactor??tuning?.learningFactor??option.learningFactor;
   institution.selection={id:option.id,name:option.name,text:option.text,day:S.day,deltas:{...deltas},learningFactor:learningFactor||1};
