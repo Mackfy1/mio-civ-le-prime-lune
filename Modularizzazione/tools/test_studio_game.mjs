@@ -181,6 +181,31 @@ try{
     Object.assign(PredatorIncidentEngine,methods);S=JSON.parse(before);
    }
   }
+  // Schede editoriali CommunitySignals: il motore decide l'avviso e l'Atlante
+  // sostituisce soltanto la resa, senza aggiungere un secondo elemento.
+  {
+   const originalCatalog=S.unifiedCatalog;
+   const keys=[
+    ['community.signal.food-shortage','Provviste ordinarie limitate'],
+    ['community.signal.health-shortage','Rimedi insufficienti per i feriti'],
+    ['community.signal.morale-fragile','Lo spirito della comunità è fragile']
+   ];
+   try{
+    S.unifiedCatalog=JSON.parse(JSON.stringify(originalCatalog));
+    keys.forEach(([source,title],i)=>{
+     S.unifiedCatalog.events.push({mode:'registry',id:'test-bulletin-'+i,title:'Titolo '+i,
+      text:'Contesto: {{segnale}}',conditions:[{...UnifiedConditionBridge511.default('tempo.alba'),value:1}],
+      choices:[],delivery:'chronicle',activation:EventSchedule59.defaults(),triggerSource:source});
+     const input={kind:'morale',severity:'attention',title,text:'Valore dinamico reale'};
+     const output=UnifiedEvents.bulletin(input,input);
+     if(output.title!=='Titolo '+i||output.text!=='Contesto: Valore dinamico reale'||output.severity!=='attention')
+      throw Error('Bridge segnale editoriale errato: '+JSON.stringify(output));
+    });
+    UnifiedCatalogRules44.clean(S.unifiedCatalog);
+    if(S.feed.filter(x=>x.title?.startsWith('Titolo ')).length)
+     throw Error('Bridge di presentazione ha creato un evento nel feed');
+   }finally{S.unifiedCatalog=originalCatalog;}
+  }
   // Scenario di scarsita' controllato sullo stato vero, non sul valore del lettore.
   S.regions.r1.food=40;S.regions.r1.protectedFood=0;
   const cycle=JSON.parse(JSON.stringify(candidate));
