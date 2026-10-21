@@ -86,7 +86,11 @@ function setup(){
 function render(){
  const root=by('atlasStudioApp');if(!root)return;
  const d=data(),e=current();
+ const embedded=document.getElementById('atlasEmbeddedProjectData');
+ const fileCatalog=embedded?JSON.parse(embedded.textContent).catalog:JSON.parse(document.getElementById('unifiedCatalogData').textContent);
+ const fileUpToDate=JSON.stringify(d)===JSON.stringify(fileCatalog);
  root.innerHTML='<div class="st-header"><div class="st-logo"><div class="st-emblem">✺</div><div><strong>MIO CIV</strong><small>LE PRIME LUNE · ATLANTE STUDIO</small></div></div><div class="st-head-right"><span class="st-tag">Catalogo '+esc(d.schema)+'</span>'+button('💾 Salva progetto HTML','save-html')+button('↺ Ripristina','reset')+button('↑ Importa','import')+button('↓ Esporta per il Gioco','export','','st-btn-primary')+'</div></div>'+
+ '<div class="st-block" style="margin:0 20px 8px">'+(fileUpToDate?'Progetto corrispondente al file HTML aperto.':'Modifiche salvate nel browser, ma non ancora nel file HTML. Usa «Salva progetto HTML» per creare una nuova copia permanente.')+'</div>'+ 
  '<div class="st-layout"><nav class="st-rail" aria-label="Aree studio">'+views.map(([id,ico,label])=>'<button type="button" class="'+(state.view===id?'on':'')+'" data-act="view" data-info="'+id+'"><span>'+ico+'</span>'+label+'</button>').join('')+'</nav>'+
  '<aside class="st-library"><div class="st-library-head"><div class="st-kicker">Biblioteca degli eventi</div><h2>Le tue storie</h2><input class="st-search" id="stSearch" type="search" placeholder="Cerca per titolo, ID, contenuto" value="'+esc(state.search)+'" aria-label="Cerca eventi"><div class="st-row">'+
  '<span class="st-badge">Solo eventi programmabili</span></div>'+button('＋ Nuovo evento','new','','st-btn-primary')+'<div class="st-list-count">'+d.events.filter(x=>x.mode==='registry').length+' eventi programmabili · nativi conservati nell’archivio</div></div><div class="st-list" id="stEventList">'+library(d)+'</div></aside>'+
