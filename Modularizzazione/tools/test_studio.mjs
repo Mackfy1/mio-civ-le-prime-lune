@@ -57,6 +57,16 @@ function browserProbe(){
   const saved=JSON.parse(localStorage.getItem('miociv-atlante-catalogo-v529'));
   if(!saved||!saved.events.some(e=>e.id===first)||!saved.events.some(e=>e.id===second))throw Error('Persistenza browser assente');
   window.AtlasCatalogAPI.validate(saved);
+  click('view','edit');
+  click('duplicate');
+  if(window.AtlasCatalogAPI.snapshot().events.length!==saved.events.length+1)throw Error('Duplica non ha creato nuovo evento');
+  window.confirm=()=>true;
+  click('delete');
+  if(window.AtlasCatalogAPI.snapshot().events.length!==saved.events.length)throw Error('Elimina non ha rimosso la copia');
+  click('export');
+  if(!root.querySelector('#stMessage')?.textContent.includes('esportato'))throw Error('Esportazione nuova UI non confermata');
+  click('reset');
+  if(window.AtlasCatalogAPI.snapshot().events.some(e=>e.id===first))throw Error('Ripristino non ha recuperato il catalogo base');
   out.ok=true;out.first=first;out.second=second;out.events=saved.events.length;
  }catch(err){out.error=String(err.stack||err);}
  const el=document.createElement('pre');el.id='miociv-studio-result';el.textContent=JSON.stringify(out);document.body.append(el);
