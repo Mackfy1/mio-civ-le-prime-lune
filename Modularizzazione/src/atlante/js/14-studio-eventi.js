@@ -128,7 +128,7 @@ function editor(e){
     (e.kind==='expedition'?field('Ritardo aggiuntivo spedizione (0–5 giorni)',e.expeditionExtraDelay??0,{kind:'expedition-delay',key:'expeditionExtraDelay'}):'')+
     (['memoria-scorte','prima-voce','oltre-visibile','primo-patto','primo-boccone','uno-molti','confini','via-forza','peso-riforma','predatore-campo','predatore-caccia','predatore-raccolta'].includes(e.id)?field('Prima alba consentita (1–3600)',e.nativeStartDay??1,{kind:'native-start',key:'nativeStartDay'}):'')+
     (e.id==='prima-voce'?'<h4>Fondazione delle istituzioni</h4><p class="st-hint">Ogni punteggio è applicato dal motore sociale quando viene fondata l’istituzione scelta. Gli ID di governo sono stabili e non vengono sostituiti dal testo delle scelte.</p>'+
-      ['chief','council','assembly','guides'].map((id,i)=>field(['Capo tribù — autorità','Consiglio — autorità','Assemblea — autorità','Guide temporanee — autorità'][i],e.foundation?.authorityPoints?.[id]??0,{kind:'institution-authority',key:id})).join(''):'')+
+      ['chief','council','assembly','guides'].map((id,i)=>field(['Capo tribù — autorità','Consiglio — autorità','Assemblea — autorità','Guide temporanee — autorità'][i],e.foundation?.authorityPoints?.[id]??[-3,1,2,3][i],{kind:'institution-authority',key:id})).join(''):'')+
     '<h4>Scelte, varianti e parametri nativi</h4>'+fields+
     '<details><summary>Attivazione e risoluzione (motore, sola lettura)</summary><pre>'+
     esc(JSON.stringify({activation:e.activation,resolution:e.resolution},null,2))+'</pre></details>');
@@ -509,7 +509,7 @@ function onChange(ev){
   else if(kind==='requirement')obj=e.choices[i].when[j];
   else if(kind==='action')obj=e.choices[i].actions[j];
   if(kind==='trigger'){if(val==='periodic')delete e.triggerSource;else {if(e.delivery!=='chronicle')throw Error('Le sorgenti contestuali sono supportate solo per cronache.');e.triggerSource=val;}return;}
-  if(kind==='institution-authority'){if(e.id!=='prima-voce'||!['chief','council','assembly','guides'].includes(key))throw Error('Contratto governo non autorizzato');const baseline={chief:0,council:0,assembly:0,guides:0};e.foundation={...(e.foundation||{}),authorityPoints:{...baseline,...(e.foundation?.authorityPoints||{}),[key]:Number(val)}};return;}
+  if(kind==='institution-authority'){if(e.id!=='prima-voce'||!['chief','council','assembly','guides'].includes(key))throw Error('Contratto governo non autorizzato');const baseline={chief:-3,council:1,assembly:2,guides:3};e.foundation={...(e.foundation||{}),authorityPoints:{...baseline,...(e.foundation?.authorityPoints||{}),[key]:Number(val)}};return;}
   if(kind==='expedition-delay'){if(e.kind!=='expedition')throw Error('Ritardo riservato alle spedizioni native');e.expeditionExtraDelay=Number(val);return;}
   if(kind==='native-start'){if(!['memoria-scorte','prima-voce','oltre-visibile','primo-patto','primo-boccone','uno-molti','confini','via-forza','peso-riforma','predatore-campo','predatore-caccia','predatore-raccolta'].includes(e.id))throw Error('Soglia temporale nativa non autorizzata');e.nativeStartDay=Number(val);return;}
   if(kind==='native-json'){if(!Object.hasOwn(e,key)||['id','mode','kind','runtime','activation','resolution'].includes(key))throw Error('Campo nativo non modificabile');e[key]=JSON.parse(val);return;}
