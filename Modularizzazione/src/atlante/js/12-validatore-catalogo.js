@@ -428,6 +428,7 @@ const UnifiedCatalogRules44={
      else if(s.type==='string')field(ed,'Valore testuale esatto',c.value,v=>{c.value=v});
      else picker(ed,'Valore',s.values.map(v=>[v,v]),c.value,v=>{c.value=v});
      if(s.contextKey)field(ed,c.param==='civ.evento_completato'?'ID evento precedente da verificare':'ID della specie da verificare',c.context,v=>{c.context=v});
+     if(c.param==='civ.evento_completato')ed.append(eNode('p','Collegamenti: usa ID evento per il completamento generale oppure ID evento#ID scelta per attivare soltanto dopo una risposta specifica.'));
      ed.append(eNode('p',((['regione.terreno','regione.clima'].includes(c.param)||c.param.startsWith('regione.ecologia_')||c.param.startsWith('regione.coltura_')||c.param.startsWith('regione.pesca_')||c.param.startsWith('regione.lavoro_')||c.param.startsWith('regione.produzione_')||['regione.raccolta_alba','regione.pescato_alba','regione.raccolto_agricolo_alba'].includes(c.param))?'I dati ambientali ed ecologici sono leggibili solo nei territori abitati e sufficientemente conosciuti (livello almeno 2). Le risorse ecologiche sono naturali, non scorte della popolazione. Colture e pesca leggono stati persistenti senza avviare raccolti, rigenerazione o catture. I risultati produttivi sono riferiti alla sola alba precedente; valori assenti o non validi non attivano eventi. Nessuna modifica al mondo.':'Controllo sul Gioco: valori non disponibili o regioni disabitate non soddisfano la condizione.')));
     }else if(c.op==='nutrition.debt'){
      picker(ed,'Regione da osservare',UnifiedHealthContract513.targets,c.target,v=>{c.target=v});
@@ -755,7 +756,7 @@ const UnifiedCatalogRules44={
     const links=(child.conditions||[]).filter(c=>c.op==='state.check'&&c.param==='civ.evento_completato'&&
       (c.compare==='eq'&&c.value===true||c.compare==='ne'&&c.value===false));
     for(const link of links){
-     const source=byEventId.get(link.context);
+     const source=byEventId.get(link.context.split('#')[0]);
      if(!source)continue; // I legami con eventi nativi restano riportati nell'editor.
      const [ax,ay]=source.position,[bx,by]=child.position;
      const fromX=ax+234,fromY=ay+45,toX=bx,toY=by+45;
