@@ -74,7 +74,7 @@ const probe = String.raw`
     const registry = UniversalEventRegistry.manifest();
     result.registry = {parameters: registry.parameters.length, operations:registry.operations.length,
       legacy:registry.legacyActions.length};
-    if (registry.parameters.length !== keys.length || registry.operations.length !== 22)
+    if (registry.parameters.length !== keys.length || registry.operations.length !== 24)
       result.problems.push("Registro Universale non allineato: " + JSON.stringify(result.registry));
     for (const p of registry.parameters) {
       const contextKey = p.contextKeyRequired ?
