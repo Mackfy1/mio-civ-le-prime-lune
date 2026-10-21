@@ -223,6 +223,25 @@ try{
     if(EventLab.communityGate(e,'r1'))throw Error('Cooldown non rispettato');
    }finally{S.day=oldDay;S.eventLab.ledger=oldLedger;S.eventLab.communityGates=oldGates;}
   }
+  // Il gate è indipendente per campo/evento: un allarme sanitario non
+  // consuma le occorrenze del morale e viceversa.
+  {
+   const oldDay=S.day,oldGates=S.eventLab.communityGates,oldLedger=JSON.parse(JSON.stringify(S.eventLab.ledger));
+   try{
+    S.day=20;S.eventLab.communityGates={};
+    for(const id of ['segnale-rimedi-feriti','segnale-morale-fragile']){
+     const e={id,delivery:'chronicle',choices:[],conditions:[{op:'day.gte',value:1}],
+      activation:{mode:'repeat',chance:100,cooldownDays:4,maxOccurrences:null,cooldownFrom:'resolved'}};
+     if(!EventLab.communityGate(e,'r1')||!EventLab.communityGate(e,'r1'))
+      throw Error('Gate non attiva '+id);
+     if(EventSchedule59.count(S.eventLab.ledger[id+'@r1'])!==1)
+      throw Error('Duplicazione stessa alba '+id);
+     S.day=21;
+     if(EventLab.communityGate(e,'r1'))throw Error('Cooldown ignorato per '+id);
+     S.day=20;
+    }
+   }finally{S.day=oldDay;S.eventLab.ledger=oldLedger;S.eventLab.communityGates=oldGates;}
+  }
   // Scenario di scarsita' controllato sullo stato vero, non sul valore del lettore.
   S.regions.r1.food=40;S.regions.r1.protectedFood=0;
   const cycle=JSON.parse(JSON.stringify(candidate));
