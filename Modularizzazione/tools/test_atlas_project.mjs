@@ -27,8 +27,8 @@ const sample=String.raw`(function(){const out={ok:false};try{
  delivery:'decision',choices:[{id:'anziani',label:'Consiglio degli anziani',description:'Fondare il consiglio',actions:[{op:'institution.found',government:'consiglio-anziani',authority:2}]}]
  }]};
  const project={schema:'miociv-atlas-project/1.0',institutions,events};
- if(!document.getElementById('institutionCatalogButton')&&document.readyState==='loading')document.dispatchEvent(new Event('DOMContentLoaded'));
- if(!document.getElementById('institutionCatalogButton'))throw Error('Pulsante editor istituzioni mancante');
+ if(!document.querySelector('[data-act="view"][data-info="institutions"]')&&document.readyState==='loading')document.dispatchEvent(new Event('DOMContentLoaded'));
+ if(!document.querySelector('[data-act="view"][data-info="institutions"]'))throw Error('Pulsante editor istituzioni mancante');
  __SAVE__
  const missing=JSON.parse(JSON.stringify(project));missing.institutions.institutions=[];
  let rejected=false;try{MioCivAtlasProject.validate(missing);}catch{rejected=true;}if(!rejected)throw Error('Riferimento mancante accettato');
@@ -37,7 +37,14 @@ const sample=String.raw`(function(){const out={ok:false};try{
  out.ok=true;out.project=project;
  }catch(e){out.error=String(e.stack||e)}const pre=document.createElement('pre');pre.id='bundle-probe';pre.textContent=JSON.stringify(out);document.body.append(pre);})();`;
 try{
- const atlas=run('Atlante',sample.replace('__SAVE__',String.raw`MioCivInstitutions.install(institutions);AtlasCatalogAPI.apply(events);const exported=MioCivAtlasProject.exportProject();if(exported.events.events.length!==1)throw Error('Eventi non esportati');const button=document.getElementById('institutionCatalogButton');if(!button||!button.isConnected||getComputedStyle(button).display==='none'||getComputedStyle(button).visibility==='hidden')throw Error('Pulsante Istituzioni non visibile: '+JSON.stringify({exists:!!button,html:button?.outerHTML.slice(0,400),connected:button?.isConnected,display:button?getComputedStyle(button).display:null,visibility:button?getComputedStyle(button).visibility:null}));const dialog=document.getElementById('institutionCatalogDialog');button.click();if(!dialog.open||!dialog.querySelector('select')||!dialog.querySelector('input'))throw Error('Editor visuale non si apre');dialog.close();`));
+ const atlas=run('Atlante',sample.replace('__SAVE__',String.raw`MioCivInstitutions.install(institutions);AtlasCatalogAPI.apply(events);const exported=MioCivAtlasProject.exportProject();if(exported.events.events.length!==1)throw Error('Eventi non esportati');const button=document.querySelector('[data-act="view"][data-info="institutions"]');if(!button||!button.isConnected||getComputedStyle(button).display==='none'||getComputedStyle(button).visibility==='hidden')throw Error('Pulsante Istituzioni non visibile: '+JSON.stringify({exists:!!button,html:button?.outerHTML.slice(0,400),connected:button?.isConnected,display:button?getComputedStyle(button).display:null,visibility:button?getComputedStyle(button).visibility:null}));button.click();const section=document.getElementById('institutionStudioSection');if(!section||!section.querySelector('.st-ins-layout')||!section.querySelector('[data-ins-action="new"]'))throw Error('Sezione istituzioni non montata');
+ const count=MioCivInstitutions.current().institutions.length;section.querySelector('[data-ins-action="new"]').click();
+ if(MioCivInstitutions.current().institutions.length!==count+1)throw Error('Nuova istituzione non salvata');
+ const name=section.querySelector('[data-ins-field="name"]');name.value='Comitato di prova';name.dispatchEvent(new Event('change',{bubbles:true}));
+ if(!MioCivInstitutions.current().institutions.some(x=>x.name==='Comitato di prova'))throw Error('Nome istituzione non modificato');
+ const scope=section.querySelector('[data-ins-scope="difesa"]');scope.checked=true;scope.dispatchEvent(new Event('change',{bubbles:true}));
+ if(!MioCivInstitutions.current().institutions.some(x=>x.name==='Comitato di prova'&&x.scope.some(y=>y.code==='difesa')))throw Error('Competenze multiple non salvate');
+ `));
  run('Atlante',String.raw`(function(){const out={ok:false};try{const pack=__PACK__;const p=MioCivAtlasProject.validate(pack);if(p.events.events.length!==2||p.institutions.institutions.length!==4)throw Error('Contenuto primo progetto errato');out.ok=true;}catch(e){out.error=String(e.stack||e)}const pre=document.createElement('pre');pre.id='bundle-probe';pre.textContent=JSON.stringify(out);document.body.append(pre);})();`.replace('__PACK__',JSON.stringify(providedProject)));
  const json=JSON.stringify(atlas.project);
  run('Gioco',String.raw`(function(){const out={ok:false};try{
