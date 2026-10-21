@@ -37,7 +37,8 @@
     {
       "marker": "__MIOCIV_ATLAS_CSS_5__",
       "files": [
-        "src/atlante/css/stile-05.css"
+        "src/atlante/css/stile-05.css",
+        "src/atlante/css/studio-06.css"
       ]
     },
     {
@@ -106,7 +107,8 @@
         "src/atlante/js/10-contratti-spedizioni.js",
         "src/atlante/js/11-insediamenti.js",
         "src/atlante/js/12-validatore-catalogo.js",
-        "src/atlante/js/13-registro-universale.js"
+        "src/atlante/js/13-registro-universale.js",
+        "src/atlante/js/14-studio-eventi.js"
       ]
     }
   ],
