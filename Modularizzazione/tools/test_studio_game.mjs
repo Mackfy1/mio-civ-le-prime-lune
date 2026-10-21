@@ -206,6 +206,23 @@ try{
      throw Error('Bridge di presentazione ha creato un evento nel feed');
    }finally{S.unifiedCatalog=originalCatalog;}
   }
+  // Il filtro di un avviso nativo non deve consumare occorrenze a ogni render.
+  {
+   const oldDay=S.day,oldGates=S.eventLab.communityGates,oldLedger=JSON.parse(JSON.stringify(S.eventLab.ledger));
+   const e={id:'test-community-gate',conditions:[{op:'day.gte',value:10}],
+    activation:{mode:'repeat',chance:100,cooldownDays:3,maxOccurrences:null,cooldownFrom:'resolved'}};
+   try{
+    S.day=9;
+    if(EventLab.communityGate(e,'r1'))throw Error('Avviso prima del requisito temporale');
+    S.day=10;
+    if(!EventLab.communityGate(e,'r1'))throw Error('Avviso ammissibile bloccato');
+    const count=EventSchedule59.count(S.eventLab.ledger['test-community-gate@r1']);
+    if(!EventLab.communityGate(e,'r1')||EventSchedule59.count(S.eventLab.ledger['test-community-gate@r1'])!==count)
+      throw Error('Render ripetuto ha consumato una nuova occorrenza');
+    S.day=11;
+    if(EventLab.communityGate(e,'r1'))throw Error('Cooldown non rispettato');
+   }finally{S.day=oldDay;S.eventLab.ledger=oldLedger;S.eventLab.communityGates=oldGates;}
+  }
   // Scenario di scarsita' controllato sullo stato vero, non sul valore del lettore.
   S.regions.r1.food=40;S.regions.r1.protectedFood=0;
   const cycle=JSON.parse(JSON.stringify(candidate));
