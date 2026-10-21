@@ -9,8 +9,6 @@ function bind(){
  document.addEventListener('click',e=>{const t=e.target.closest('[data-action],[data-open],[data-policy],[data-ration],[data-stock-release],[data-stock-open],[data-tab],[data-close],[data-feed],[data-event],[data-choice],[data-hunt],[data-setting],[data-view-region],[data-exp-region],[data-exp-log],[data-work-tutorial],[data-attention],#ackExpedition,#continueExpedition,#startExpedition,#releaseExpeditionFood,#confirmRename,#confirmSettle,#confirmRelocate,#confirmTransfer,#saveCropPlan,#exportBtn,#importBtn,#resetBtn,#confirmNewWorld,#originContinue,#readOrigin,#manageEventPacks,#installEventPack,#removeEventPack,#manageNativeTexts,#importNativeTexts,#exportNativeTextsBackup,#clearNativeTexts,#manageStableTexts,#importStableTexts,#exportStableTexts,#clearStableTexts,#manageUnifiedCatalog44,#importUnifiedCatalog44,#manageUnifiedEvents,#manageEventLab,#importEventLab,#toggleEventLab,#importUnifiedEvents,#toggleUnifiedEvents,#resetUnifiedEvents,#policyGuideReplay,#policyGuideCareJump');if(!t){if(!e.target.closest('#contextMenu'))closeMenu();return;}
    if(t.id==='policyGuideReplay'){showPolicies(true);return;}
    if(t.id==='policyGuideCareJump'){$('policyCareSection')?.scrollIntoView({block:'start',behavior:'smooth'});return;}
-   if(t.id==='manageEventPacks'){EventAdapter.showManager();return;}
-   if(t.id==='manageStableTexts'){NativeSlots.manager();return;}
    if(t.id==='manageUnifiedCatalog44'){UnifiedCatalog44.manager();return;}
    if(t.id==='importUnifiedCatalog44'){if(!S.pending)$('unifiedCatalogFile44').click();return;}
    if(t.id==='manageUnifiedEvents'){UnifiedCatalog44.manager();return;}
@@ -23,7 +21,6 @@ function bind(){
    if(t.id==='importStableTexts'){if(!S.pending)$('stableTextFile').click();return;}
    if(t.id==='exportStableTexts'){NativeSlots.export();return;}
    if(t.id==='clearStableTexts'){if(S.pending)return;if(confirm('Ripristinare i testi originali collegati con ID stabile?')){NativeSlots.clear();NativeSlots.manager();}return;}
-   if(t.id==='manageNativeTexts'){NativeNarratives.manager();return;}
    if(t.id==='importNativeTexts'){if(!S.pending)$('nativeTextFile').click();return;}
    if(t.id==='exportNativeTextsBackup'){NativeNarratives.export();return;}
    if(t.id==='clearNativeTexts'){if(S.pending)return;if(confirm('Ripristinare tutti i testi originali del gioco? L’Atlante e le sue schede non verranno modificati.')){NativeNarratives.clear();NativeNarratives.manager();}return;}
