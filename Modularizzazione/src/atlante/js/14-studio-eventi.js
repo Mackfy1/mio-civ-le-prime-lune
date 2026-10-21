@@ -154,7 +154,7 @@ function activation(e){
  '<div class="st-grid2">'+field('Numero massimo (vuoto = illimitato)',e.activation.maxOccurrences==null?'':e.activation.maxOccurrences,{kind:'activation',key:'maxOccurrences'})+
  field('Calcola intervallo da',e.activation.cooldownFrom,{kind:'activation',key:'cooldownFrom'},[['triggered','Attivazione'],['resolved','Risoluzione']])+'</div>'+
  '<p class="st-hint">La probabilità è valutata dal sorteggio deterministico del Gioco. Per le cronache contestuali si applica dopo il segnale del motore.</p></div>';
- return panel('Quando succede?','Sorgente, condizioni e frequenza sono tre aspetti distinti dell’attivazione.',origin+conditions+frequency);
+ return panel('Quando succede?','Sorgente, condizioni e frequenza sono tre aspetti distinti dell’attivazione.',origin+foodRule+conditions+frequency);
 }
 function paramChoices(){return Object.entries(specs).filter(([key,s])=>!state.group||groupName(s.group)===state.group).map(([key,s])=>[key,s.label+' · '+(s.scope==='regional'?'insediamento':'civiltà')]);}
 function conditionRow(c,i,kind,j){
@@ -466,6 +466,7 @@ function onChange(ev){
   if((kind==='condition'||kind==='requirement')&&key==='op'){Object.assign(obj,defaultSpecial(val));for(const old of Object.keys(obj))if(!Object.hasOwn(defaultSpecial(val),old))delete obj[old];return;}
   if((kind==='condition'||kind==='requirement')&&key==='param'){Object.assign(obj,UnifiedConditionBridge511.default(val));return;}
   if((kind==='condition'||kind==='requirement')&&key==='compare'){obj.compare=val;return;}
+  if(kind==='event'&&key==='foodDaysThreshold'){const n=Number(val);if(!Number.isFinite(n)||n<0||n>365)throw Error('Soglia da 0 a 365 albe');e.foodDaysThreshold=n;return;}
   if(kind==='event'&&key==='delivery'){if(e.triggerSource&&val!=='chronicle')throw Error('Rimuovi prima la sorgente contestuale.');e.delivery=val;if(val==='chronicle')e.choices=[];else if(!e.choices.length)e.choices=[{id:'prima-scelta',label:'Prima scelta',description:'Una decisione da prendere.',actions:[]}];return;}
   if(kind==='activation'&&key==='maxOccurrences'){obj[key]=val.trim()===''?null:Number(val);return;}
   if((kind==='condition'||kind==='requirement')&&obj.op!=='state.check'&&key!=='op'){
