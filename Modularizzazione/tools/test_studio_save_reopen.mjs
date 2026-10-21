@@ -7,7 +7,7 @@ function launch(content,name){const file=path.join(dir,name+'.html');fs.writeFil
 try{
  const project=JSON.parse(fs.readFileSync(path.join(root,'..','Documentazione/Candidati/MioCiv_Progetto_Primi_Eventi_Istituzioni.json'),'utf8'));
  const injector=`<script>(async()=>{
- const out=document.createElement('pre');out.id='exported-atlante-html';document.body.append(out);
+ const probe=document.currentScript;const out=document.createElement('pre');out.id='exported-atlante-html';document.body.append(out);probe?.remove();
  try{
  MioCivAtlasProject.install(__PROJECT__);
  const old=URL.createObjectURL.bind(URL);let captured;
