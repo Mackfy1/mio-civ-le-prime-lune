@@ -521,7 +521,7 @@ function map(d){
  const nodes=all.map(e=>{const p=loc.get(e.id);return '<g class="st-mapnode" data-act="open-map-node" data-info="'+esc(e.id)+'" transform="translate('+p.x+' '+p.y+')"><rect width="138" height="70"></rect><text x="10" y="24">'+esc(e.title.slice(0,17))+'</text><text x="10" y="47" style="font-size:10px;fill:#b5d2c3">'+esc(e.id.slice(0,22))+'</text></g>';}).join('');
  return panel('Rete causale','I nodi programmabili mostrano soltanto collegamenti al completamento interpretati davvero dal ledger del Gioco.',
  controls+'<div class="st-map"><svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Collegamenti fra eventi programmabili"><defs><marker id="stArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#bf9864"/></marker></defs>'+lines+nodes+'</svg></div>'+
- '<p class="st-hint">'+all.length+' sorgenti con esito registrabile (incluse le scelte native) · '+targets.length+' eventi programmabili destinatari · '+edges.length+' collegamenti causali configurati · '+hist.length+' schede storiche nell’Archivio. Le scelte native precedenti a questa versione non sono ricostruite retroattivamente.</p>');
+ '<p class="st-hint">'+all.length+' eventi sorgente · '+targets.length+' possibili destinazioni · '+edges.length+' collegamenti causali configurati. Il catalogo iniziale è vuoto.</p>');
 }
 function onInput(ev){
  if(ev.target.id==='stSearch')return;
