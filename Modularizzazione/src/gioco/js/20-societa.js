@@ -202,8 +202,8 @@ const SocialEngine={
   ['Formare un consiglio degli esperti','Più persone riconosciute per esperienza condividono le responsabilità.','council'],
   ['Riunire un’assemblea comunitaria','Le decisioni principali vengono discusse collettivamente.','assembly'],
   ['Affidarsi a guide temporanee','La responsabilità cambia secondo il compito e le competenze.','guides']]};},
- adoptInstitution(id,authorityOverride){const item=SOCIAL_INSTITUTIONS[id];if(!item)return;
-  const social=S.social=this.normalize(S.social);social.institution={id,chosenDay:S.day,origin:'La Prima Voce',status:'attiva',selection:null,...item};social.philosophy.authority=item.orientation;social.philosophyScores.authority=(Number.isInteger(authorityOverride)&&authorityOverride>=-9&&authorityOverride<=9?authorityOverride:(this.leadershipConfiguration()?.authorityPoints?.[id]??INSTITUTION_AUTHORITY_POINTS[id]??0));social.formative.institution=true;social.formative.institutionSelection=false;
+ adoptInstitution(id,authorityOverride){const custom=InstitutionCatalog.find(S.institutionCatalog,id);const item=custom?{name:custom.name,authority:custom.authority.text,legitimacy:custom.legitimacy.text,duration:custom.duration.text,scope:custom.scope.map(x=>x.text).join('; '),reaction:custom.reaction.text,orientation:custom.orientation.code,intrinsic:JSON.parse(JSON.stringify(custom))}:SOCIAL_INSTITUTIONS[id];if(!item)return;
+  const social=S.social=this.normalize(S.social);social.institution={id,chosenDay:S.day,origin:custom?'Fondazione da catalogo':'La Prima Voce',status:'attiva',selection:null,...item};social.philosophy.authority=item.orientation;social.philosophyScores.authority=(Number.isInteger(authorityOverride)&&authorityOverride>=-9&&authorityOverride<=9?authorityOverride:(this.leadershipConfiguration()?.authorityPoints?.[id]??INSTITUTION_AUTHORITY_POINTS[id]??0));social.formative.institution=true;social.formative.institutionSelection=false;
   this.remember('institution',`La comunità ha riconosciuto ${id==='chief'?'un':id==='council'?'un':id==='assembly'?'un’':'delle'} ${item.name.toLowerCase()} come prima forma di organizzazione.`);
  },
  institutionSelectionEvent(p){
@@ -219,7 +219,8 @@ const SocialEngine={
  adoptInstitutionSelection(choice,override=null){
   const social=S.social=this.normalize(S.social),institution=social.institution,id=institution?.id;
   if(!id||social.formative.institutionSelection)return 'Il criterio di riconoscimento è già stato deciso.';
-  const option=SOCIAL_LEADERSHIP_CRITERIA[id]?.choices.find(x=>x.id===choice);if(!option)return '';
+  const declared=S.unifiedCatalog?.events?.flatMap(e=>e.mode==='registry'?(e.choices||[]):[]).find(ch=>(ch.actions||[]).some(a=>a.op==='institution.leadership.select'&&a.government===id&&a.criterion===choice));
+  const option=SOCIAL_LEADERSHIP_CRITERIA[id]?.choices.find(x=>x.id===choice)||(InstitutionCatalog.find(S.institutionCatalog,id)&&InstitutionCatalog.knownCriterion(id,choice)?{id:choice,name:declared?.label||choice.replace(/-/g,' '),text:declared?.description||'La comunità ha definito il criterio di riconoscimento: '+choice.replace(/-/g,' ')+'.',deltas:{},learningFactor:1}:null);if(!option)return '';
   const tuning=this.leadershipConfiguration()?.criteria?.[id]?.[choice];
   const deltas=override?.deltas??tuning?.deltas??option.deltas,learningFactor=override?.learningFactor??tuning?.learningFactor??option.learningFactor;
   institution.selection={id:option.id,name:option.name,text:option.text,day:S.day,deltas:{...deltas},learningFactor:learningFactor||1};

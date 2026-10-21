@@ -24,8 +24,8 @@ const UnifiedSocialContract512={
   if(a.op==='social.remember')return this.kinds.includes(a.kind)&&words(a.text,500);
   if(a.op==='stock.policy.unlock'||a.op==='stock.policy.apply')return this.policies.includes(a.policy);
   if(a.op==='food.rights.apply')return this.rights.includes(a.rule);
-  if(a.op==='institution.found')return ['chief','council','assembly','guides'].includes(a.government)&&Number.isInteger(a.authority)&&a.authority>=-9&&a.authority<=9;
-  if(a.op==='institution.leadership.select')return !!({chief:['forza','saggezza','generosita','abilita'],council:['memoria','capacita','fiducia','incarichi'],assembly:['parola','accordo','coinvolti','portavoce'],guides:['esperienza','coraggio','fiducia','rotazione']}[a.government]||[]).includes(a.criterion)&&this.axes.every(k=>Number.isInteger(a[k])&&a[k]>=-3&&a[k]<=3)&&typeof a.learningFactor==='number'&&Number.isFinite(a.learningFactor)&&a.learningFactor>=1&&a.learningFactor<=1.05;
+  if(a.op==='institution.found')return InstitutionCatalog.knownGovernment(a.government)&&Number.isInteger(a.authority)&&a.authority>=-9&&a.authority<=9;
+  if(a.op==='institution.leadership.select')return InstitutionCatalog.knownGovernment(a.government)&&InstitutionCatalog.knownCriterion(a.government,a.criterion)&&this.axes.every(k=>Number.isInteger(a[k])&&a[k]>=-3&&a[k]<=3)&&typeof a.learningFactor==='number'&&Number.isFinite(a.learningFactor)&&a.learningFactor>=1&&a.learningFactor<=1.05;
   return false;
  },
  default(op){const values={

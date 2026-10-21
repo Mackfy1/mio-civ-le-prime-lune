@@ -1,0 +1,16 @@
+import fs from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+const source=fs.readFileSync(new URL('../src/condivisi/catalogo-istituzioni.js',import.meta.url),'utf8');
+const contract=vm.runInNewContext(source+'\nInstitutionCatalog;');
+const empty=contract.validate(contract.empty());
+assert.equal(empty.institutions.length,0);
+const fifth=contract.newInstitution('consiglio-anziani');
+fifth.name='Consiglio degli Anziani';
+const catalog=contract.validate({schema:contract.schema,institutions:[fifth]});
+assert.equal(catalog.institutions[0].legitimacy.code,'riconoscimento');
+assert.equal(contract.find(catalog,'consiglio-anziani').name,'Consiglio degli Anziani');
+assert.throws(()=>contract.validate({...catalog,institutions:[fifth,fifth]}),/Identità/);
+assert.throws(()=>contract.validate({...catalog,institutions:[{...fifth,duration:{code:'ignoto',text:'Ignoto'}}]}),/Caratteristica/);
+assert.throws(()=>contract.validate({...catalog,institutions:[{...fifth,unexpected:true}]}),/Campi/);
+console.log('PASS catalogo istituzioni: validazione, quinta istituzione, duplicati e valori vietati');

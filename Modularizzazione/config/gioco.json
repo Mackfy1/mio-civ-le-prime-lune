@@ -3,8 +3,8 @@
   "name": "gioco",
   "base": {
     "path": "dist/MioCiv_Gioco_Modulare_CANDIDATO.html",
-    "git_blob_sha": "0af7a4682d92c6824c808c87f5ef878d1f91365a",
-    "bytes": 1550022,
+    "git_blob_sha": "6fbc629a7b46ca3178a30a8637236b663b86b089",
+    "bytes": 1558645,
     "base_head": "e42762d2ec083baa473e21faef108a7264026021"
   },
   "template": "src/gioco/template.html",
@@ -63,6 +63,7 @@
         "src/gioco/js/17-rischi-spedizioni.js",
         "src/gioco/js/18-incidenti-predatori.js",
         "src/gioco/js/19-esperienza.js",
+        "src/condivisi/catalogo-istituzioni.js",
         "src/gioco/js/20-societa.js",
         "src/gioco/js/21-eventi-adattatore.js",
         "src/gioco/js/22-narrative-native.js",
@@ -83,7 +84,8 @@
         "src/gioco/js/36-metriche-lavoro.js",
         "src/gioco/js/37-impostazioni-interfaccia.js",
         "src/gioco/js/38-import-export-bootstrap.js",
-        "src/gioco/js/39-laboratorio-regioni.js"
+        "src/gioco/js/39-laboratorio-regioni.js",
+        "src/gioco/js/40-catalogo-istituzioni.js"
       ]
     }
   ],

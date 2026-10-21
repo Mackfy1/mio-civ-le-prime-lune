@@ -3550,6 +3550,52 @@ const ExperienceEngine={
  }
 };
 
+/* Catalogo delle istituzioni — contratto dati senza codice eseguibile importato.
+ * Le caratteristiche descrittive non producono effetti numerici autonomi. */
+const InstitutionCatalog={
+ schema:'miociv-institutions/1.0',
+ categories:{
+  authority:['accentrata','condivisa','distribuita'],
+  legitimacy:['anzianita','esperienza','ereditarieta','elezione','forza','riconoscimento','altro'],
+  duration:['permanente','temporanea','rotazione','mandato','revocabile'],
+  scope:['generale','sociale','risorse','controversie','difesa','lavoro','esplorazione'],
+  reaction:['mediazione','votazione','revisione','decisione-guida','sostituzione'],
+  orientation:['accentrato','condiviso','distribuito']
+ },
+ knownGovernment(id){return typeof id==='string'&&(/^[a-z][a-z0-9-]{2,55}$/.test(id)||['chief','council'].includes(id));},
+ knownCriterion(government,id){return this.knownGovernment(government)&&typeof id==='string'&&/^[a-z][a-z0-9-]{1,55}$/.test(id);},
+ empty(){return {schema:this.schema,institutions:[]};},
+ validate(raw){
+  if(!raw||raw.schema!==this.schema||!Array.isArray(raw.institutions)||raw.institutions.length>80||Object.keys(raw).sort().join(',')!=='institutions,schema')throw Error('Formato istituzioni non valido');
+  const ids=new Set(),clean=[];
+  const safe=(s,max)=>typeof s==='string'&&s.trim()&&s.length<=max&&!/[<>]/.test(s);
+  for(const item of raw.institutions){
+   if(!item||typeof item!=='object'||Array.isArray(item))throw Error('Istituzione non valida');
+   const allowed=['id','name','description','authority','legitimacy','duration','scope','reaction','orientation'];
+   if(Object.keys(item).sort().join(',')!==allowed.sort().join(','))throw Error('Campi istituzione non validi');
+   if(!/^[a-z][a-z0-9-]{2,55}$/.test(item.id)||ids.has(item.id)||!safe(item.name,100)||!safe(item.description,1000))throw Error('Identità istituzione non valida');
+   ids.add(item.id);
+   for(const key of ['authority','legitimacy','duration','reaction','orientation']){
+    const v=item[key];
+    if(!v||!this.categories[key].includes(v.code)||!safe(v.text,500)||Object.keys(v).sort().join(',')!=='code,text')throw Error('Caratteristica '+key+' non valida');
+   }
+   if(!Array.isArray(item.scope)||item.scope.length<1||item.scope.length>7||new Set(item.scope.map(x=>x.code)).size!==item.scope.length||item.scope.some(v=>!this.categories.scope.includes(v.code)||!safe(v.text,500)||Object.keys(v).sort().join(',')!=='code,text'))throw Error('Ambito istituzionale non valido');
+   clean.push(JSON.parse(JSON.stringify(item)));
+  }
+  return {schema:this.schema,institutions:clean};
+ },
+ find(catalog,id){return catalog?.institutions?.find(x=>x.id===id)||null;},
+ newInstitution(id='nuova-istituzione'){
+  const entry=(code,text)=>({code,text});
+  return {id,name:'Nuova istituzione',description:'Descrizione da personalizzare',
+   authority:entry('condivisa','Autorità condivisa'),
+   legitimacy:entry('riconoscimento','Riconoscimento comunitario'),
+   duration:entry('revocabile','Fino a revoca'),
+   scope:[entry('generale','Decisioni comuni')],
+   reaction:entry('mediazione','Mediazione delle controversie'),
+   orientation:entry('condiviso','Orientamento condiviso')};
+ }
+};
 const SocialEngine={
  initial(){return {institution:null,philosophy:{authority:null,force:null,individualism:null,openness:null,tradition:null},philosophyScores:{authority:0,force:0,individualism:0,openness:0,tradition:0},beliefs:[],customs:[],questions:[],memory:[],formative:{institution:false,institutionSelection:false,religion:false,customs:false,collective:false,force:false,foreign:false,tradition:false},nextReviewDay:null,workTrial:null,religiousOrigin:null,experiences:null,firstPact:null,collectiveChoice:null,forceChoice:null,foreignChoice:null,traditionChoice:null,traditionFocus:null};},
  normalize(o){const defaults=this.initial();if(!o||typeof o!=='object')return defaults;
@@ -3754,8 +3800,8 @@ const SocialEngine={
   ['Formare un consiglio degli esperti','Più persone riconosciute per esperienza condividono le responsabilità.','council'],
   ['Riunire un’assemblea comunitaria','Le decisioni principali vengono discusse collettivamente.','assembly'],
   ['Affidarsi a guide temporanee','La responsabilità cambia secondo il compito e le competenze.','guides']]};},
- adoptInstitution(id,authorityOverride){const item=SOCIAL_INSTITUTIONS[id];if(!item)return;
-  const social=S.social=this.normalize(S.social);social.institution={id,chosenDay:S.day,origin:'La Prima Voce',status:'attiva',selection:null,...item};social.philosophy.authority=item.orientation;social.philosophyScores.authority=(Number.isInteger(authorityOverride)&&authorityOverride>=-9&&authorityOverride<=9?authorityOverride:(this.leadershipConfiguration()?.authorityPoints?.[id]??INSTITUTION_AUTHORITY_POINTS[id]??0));social.formative.institution=true;social.formative.institutionSelection=false;
+ adoptInstitution(id,authorityOverride){const custom=InstitutionCatalog.find(S.institutionCatalog,id);const item=custom?{name:custom.name,authority:custom.authority.text,legitimacy:custom.legitimacy.text,duration:custom.duration.text,scope:custom.scope.map(x=>x.text).join('; '),reaction:custom.reaction.text,orientation:custom.orientation.code,intrinsic:JSON.parse(JSON.stringify(custom))}:SOCIAL_INSTITUTIONS[id];if(!item)return;
+  const social=S.social=this.normalize(S.social);social.institution={id,chosenDay:S.day,origin:custom?'Fondazione da catalogo':'La Prima Voce',status:'attiva',selection:null,...item};social.philosophy.authority=item.orientation;social.philosophyScores.authority=(Number.isInteger(authorityOverride)&&authorityOverride>=-9&&authorityOverride<=9?authorityOverride:(this.leadershipConfiguration()?.authorityPoints?.[id]??INSTITUTION_AUTHORITY_POINTS[id]??0));social.formative.institution=true;social.formative.institutionSelection=false;
   this.remember('institution',`La comunità ha riconosciuto ${id==='chief'?'un':id==='council'?'un':id==='assembly'?'un’':'delle'} ${item.name.toLowerCase()} come prima forma di organizzazione.`);
  },
  institutionSelectionEvent(p){
@@ -3771,7 +3817,8 @@ const SocialEngine={
  adoptInstitutionSelection(choice,override=null){
   const social=S.social=this.normalize(S.social),institution=social.institution,id=institution?.id;
   if(!id||social.formative.institutionSelection)return 'Il criterio di riconoscimento è già stato deciso.';
-  const option=SOCIAL_LEADERSHIP_CRITERIA[id]?.choices.find(x=>x.id===choice);if(!option)return '';
+  const declared=S.unifiedCatalog?.events?.flatMap(e=>e.mode==='registry'?(e.choices||[]):[]).find(ch=>(ch.actions||[]).some(a=>a.op==='institution.leadership.select'&&a.government===id&&a.criterion===choice));
+  const option=SOCIAL_LEADERSHIP_CRITERIA[id]?.choices.find(x=>x.id===choice)||(InstitutionCatalog.find(S.institutionCatalog,id)&&InstitutionCatalog.knownCriterion(id,choice)?{id:choice,name:declared?.label||choice.replace(/-/g,' '),text:declared?.description||'La comunità ha definito il criterio di riconoscimento: '+choice.replace(/-/g,' ')+'.',deltas:{},learningFactor:1}:null);if(!option)return '';
   const tuning=this.leadershipConfiguration()?.criteria?.[id]?.[choice];
   const deltas=override?.deltas??tuning?.deltas??option.deltas,learningFactor=override?.learningFactor??tuning?.learningFactor??option.learningFactor;
   institution.selection={id:option.id,name:option.name,text:option.text,day:S.day,deltas:{...deltas},learningFactor:learningFactor||1};
@@ -4852,8 +4899,8 @@ const UnifiedSocialContract512={
   if(a.op==='social.remember')return this.kinds.includes(a.kind)&&words(a.text,500);
   if(a.op==='stock.policy.unlock'||a.op==='stock.policy.apply')return this.policies.includes(a.policy);
   if(a.op==='food.rights.apply')return this.rights.includes(a.rule);
-  if(a.op==='institution.found')return ['chief','council','assembly','guides'].includes(a.government)&&Number.isInteger(a.authority)&&a.authority>=-9&&a.authority<=9;
-  if(a.op==='institution.leadership.select')return !!({chief:['forza','saggezza','generosita','abilita'],council:['memoria','capacita','fiducia','incarichi'],assembly:['parola','accordo','coinvolti','portavoce'],guides:['esperienza','coraggio','fiducia','rotazione']}[a.government]||[]).includes(a.criterion)&&this.axes.every(k=>Number.isInteger(a[k])&&a[k]>=-3&&a[k]<=3)&&typeof a.learningFactor==='number'&&Number.isFinite(a.learningFactor)&&a.learningFactor>=1&&a.learningFactor<=1.05;
+  if(a.op==='institution.found')return InstitutionCatalog.knownGovernment(a.government)&&Number.isInteger(a.authority)&&a.authority>=-9&&a.authority<=9;
+  if(a.op==='institution.leadership.select')return InstitutionCatalog.knownGovernment(a.government)&&InstitutionCatalog.knownCriterion(a.government,a.criterion)&&this.axes.every(k=>Number.isInteger(a[k])&&a[k]>=-3&&a[k]<=3)&&typeof a.learningFactor==='number'&&Number.isFinite(a.learningFactor)&&a.learningFactor>=1&&a.learningFactor<=1.05;
   return false;
  },
  default(op){const values={
@@ -5975,37 +6022,33 @@ const EventLab={
  },
  current(){return this.state().pack;},
  institutionPilotReady(){
-  // Un solo proprietario della catena: prima di sopprimere lo spawn nativo,
-  // verifica che il catalogo programmabile conservi una via raggiungibile.
   const st=this.state();
   if(!st.enabled||st.pack.schema!==EventLabRules.schema)return false;
   const foundation=st.pack.drafts.find(e=>e.id==='governo-fondazione');
   const criteria=st.pack.drafts.find(e=>e.id==='governo-riconoscimento');
-  const governments=['chief','council','assembly','guides'];
-  const criteriaByGovernment={
-   chief:['forza','saggezza','generosita','abilita'],
-   council:['memoria','capacita','fiducia','incarichi'],
-   assembly:['parola','accordo','coinvolti','portavoce'],
-   guides:['esperienza','coraggio','fiducia','rotazione']
-  };
   const once=e=>e?.delivery==='decision'&&e.activation?.mode==='once'&&e.activation?.chance===100&&e.activation?.maxOccurrences===1;
   const condition=(e,param,compare,value)=>e?.conditions?.some(c=>c.op==='state.check'&&c.param===param&&c.compare===compare&&c.value===value);
-  if(!once(foundation)||!once(criteria)||foundation.choices?.length!==4||criteria.choices?.length!==16)return false;
-  if(!condition(foundation,'civ.formativa_istituzione','eq',false)||
-     !condition(criteria,'civ.formativa_istituzione','eq',true))return false;
-  // Non cedere l'attivazione al catalogo se una condizione inventata lo
-  // renderebbe irraggiungibile, o se il seguito non verifica la guida scelta.
+  if(!once(foundation)||!once(criteria)||!Array.isArray(foundation.choices)||!foundation.choices.length||!Array.isArray(criteria.choices)||!criteria.choices.length)return false;
+  if(!condition(foundation,'civ.formativa_istituzione','eq',false)||!condition(criteria,'civ.formativa_istituzione','eq',true))return false;
   if(foundation.conditions.some(c=>c.op==='state.check'&&!['tempo.alba','civ.popolazione','civ.formativa_istituzione'].includes(c.param)))return false;
   if(criteria.conditions.some(c=>c.op!=='state.check'||c.param!=='civ.formativa_istituzione'))return false;
-  if(!governments.every(government=>foundation.choices.filter(ch=>ch.actions?.length===1&&
-     ch.actions[0].op==='institution.found'&&ch.actions[0].government===government&&(!ch.when||ch.when.length===0)).length===1))return false;
-  return governments.every(government=>criteriaByGovernment[government].every(criterion=>
-   criteria.choices.filter(ch=>ch.actions?.length===1&&
-    ch.actions[0].op==='institution.leadership.select'&&
-    ch.actions[0].government===government&&ch.actions[0].criterion===criterion&&
-    ch.when?.length===1&&ch.when[0].op==='state.check'&&
-    ch.when[0].param==='civ.istituzione'&&ch.when[0].compare==='eq'&&
-    ch.when[0].value===government).length===1));
+  const governments=new Set();
+  for(const ch of foundation.choices){
+   if(ch.actions?.length!==1||ch.actions[0].op!=='institution.found'||ch.when?.length)return false;
+   const government=ch.actions[0].government;
+   if(governments.has(government)||!InstitutionCatalog.find(S.institutionCatalog,government)&&!Object.hasOwn(SOCIAL_INSTITUTIONS,government))return false;
+   governments.add(government);
+  }
+  // Ogni governo proposto deve avere almeno una via valida al riconoscimento.
+  // Non imporre quattro governi o sedici criteri: il catalogo può averne quanti ne necessita.
+  for(const government of governments){
+   if(!criteria.choices.some(ch=>ch.actions?.length===1&&ch.actions[0].op==='institution.leadership.select'&&
+    ch.actions[0].government===government&&ch.when?.length===1&&ch.when[0].op==='state.check'&&
+    ch.when[0].param==='civ.istituzione'&&ch.when[0].compare==='eq'&&ch.when[0].value===government))return false;
+  }
+  return criteria.choices.every(ch=>ch.actions?.length===1&&ch.actions[0].op==='institution.leadership.select'&&
+   governments.has(ch.actions[0].government)&&ch.when?.length===1&&ch.when[0].param==='civ.istituzione'&&
+   ch.when[0].compare==='eq'&&ch.when[0].value===ch.actions[0].government);
  },
  recordSignal(signalId,ctx,eventId,outcome,reason){
   // Ring buffer diagnostico persistito con lo stato normale, mai nel feed del giocatore.
@@ -6332,7 +6375,7 @@ OriginEngine.title=function(o){return NativeSlots.origin(o?.id,'title',_originTi
 
 
 let S,ui={tab:'cronaca',selected:null,modal:null,reportOpen:false,previousSpeed:null,lastManualSpeed:1,resumeOnClose:false,zoom:1,panX:0,panY:0,drag:null},ticker=null,toastTimer=null;
-function baseState(mode='procedurale',seed=null){const world=mode==='excel'?JSON.parse(JSON.stringify(LEGACY_WORLD_V038)):WorldGen.generate(seed||WorldGen.defaultSeed());world.origin=OriginEngine.assign(world,arguments[2]||'auto');WorldGen.install(world);const start=REGION_DEFS.find(d=>d.id==='r1')||REGION_DEFS[0];for(const d of REGION_DEFS){d.pop=0;d.food=0;d.wood=0;d.material=0;d.medicinal=0;}start.pop=40;start.food=160;start.wood=18;start.material=12;start.medicinal=0;let regions={};for(const d of REGION_DEFS){const faunaKnowledge={};d.fauna.forEach((sp,i)=>faunaKnowledge[sp]=d.known>=2?(i<2?'avvistamento':'ignoto'):d.known===1?(i===0?'tracce':'ignoto'):'ignoto');regions[d.id]={id:d.id,known:d.known,nameKnown:d.pop>0,discoveredName:'',faunaKnowledge,faunaSightings:{reports:[],effort:[],last:{}},customName:'',pop:d.pop,food:d.food,protectedFood:0,wood:d.wood,material:d.material,medicinal:d.medicinal,forage:14,flora:d.flora,observedFlora:d.flora,lastObserved:d.known?1:-1,local:null,ecology:RegionEngine.createState(d.id),faunaState:FaunaEngine.createState(d.id),fishing:FishingEngine.createState(d.id),civ:CivEngine.createState(d.pop),knowledge:initialKnowledgeForRegion(d)};}for(const r of Object.values(regions)){if(r.pop>0){const d=REGION_DEFS.find(x=>x.id===r.id);/* Le sole conoscenze iniziali restano quelle dichiarate dal prologo: niente identificazione di tutte le specie realmente vive. */}r.known=derivedKnownLevel(r);}return {version:1,world,origin:world.origin,day:1,regions,speciesExperience:SpeciesExperience.initial(regions),domestication:DomesticationProgressA.initial(),discoveries:{allevamento:false},morale:53,priorities:{raccolta:1,caccia:2,artigianato:3,estrazione:4},harvest:{commestibile:1,foraggio:0,legname:2,medicinali:0},extraction:{materiali:1,rame:0,stagno:0,ferro:0},hunt:{Cervo:2,Cinghiale:2,Coniglio:2,Lupo:0,Volpe:0,Orso:0,Capra:2,Pesce:2,Anatra:2},policy:'libero',rationPolicy:'normale',carePolicy:'tutti',workCustom:WorkCustom.initial(),stockTradition:StockEngine.initial(),foodCustom:FoodDistributionEngine.initial(),unlocked:{raccolta:true,caccia:true,artigianato:true,estrazione:true,esplorazione:true},expeditions:[],expeditionReports:[],transfers:[],migrations:[],feed:initialFeed.map(x=>({...x})),eventDone:[],eventPack:{schema:"miociv-event-pack/2.0",name:"",events:[],ledger:{},skipped:[],importDay:null},nativeNarratives:NativeNarratives.forSave(null),nativeSlots:NativeSlots.forSave(null),unifiedCatalog:UnifiedCatalog44.default(),speciesCoexistDays:{},eventLab:{enabled:false,ledger:{},deferred:[]},social:SocialEngine.initial(),tutorials:{work:{seen:false,completed:false,lastDay:null}},pending:null,settings:{technical:false},metrics:{history:[]},resourceMetrics:{byRegion:{}},faunaMetrics:{byRegion:{}},lastGlobalPop:40,iteration:0};}
+function baseState(mode='procedurale',seed=null){const world=mode==='excel'?JSON.parse(JSON.stringify(LEGACY_WORLD_V038)):WorldGen.generate(seed||WorldGen.defaultSeed());world.origin=OriginEngine.assign(world,arguments[2]||'auto');WorldGen.install(world);const start=REGION_DEFS.find(d=>d.id==='r1')||REGION_DEFS[0];for(const d of REGION_DEFS){d.pop=0;d.food=0;d.wood=0;d.material=0;d.medicinal=0;}start.pop=40;start.food=160;start.wood=18;start.material=12;start.medicinal=0;let regions={};for(const d of REGION_DEFS){const faunaKnowledge={};d.fauna.forEach((sp,i)=>faunaKnowledge[sp]=d.known>=2?(i<2?'avvistamento':'ignoto'):d.known===1?(i===0?'tracce':'ignoto'):'ignoto');regions[d.id]={id:d.id,known:d.known,nameKnown:d.pop>0,discoveredName:'',faunaKnowledge,faunaSightings:{reports:[],effort:[],last:{}},customName:'',pop:d.pop,food:d.food,protectedFood:0,wood:d.wood,material:d.material,medicinal:d.medicinal,forage:14,flora:d.flora,observedFlora:d.flora,lastObserved:d.known?1:-1,local:null,ecology:RegionEngine.createState(d.id),faunaState:FaunaEngine.createState(d.id),fishing:FishingEngine.createState(d.id),civ:CivEngine.createState(d.pop),knowledge:initialKnowledgeForRegion(d)};}for(const r of Object.values(regions)){if(r.pop>0){const d=REGION_DEFS.find(x=>x.id===r.id);/* Le sole conoscenze iniziali restano quelle dichiarate dal prologo: niente identificazione di tutte le specie realmente vive. */}r.known=derivedKnownLevel(r);}return {version:1,world,origin:world.origin,day:1,regions,speciesExperience:SpeciesExperience.initial(regions),domestication:DomesticationProgressA.initial(),discoveries:{allevamento:false},morale:53,priorities:{raccolta:1,caccia:2,artigianato:3,estrazione:4},harvest:{commestibile:1,foraggio:0,legname:2,medicinali:0},extraction:{materiali:1,rame:0,stagno:0,ferro:0},hunt:{Cervo:2,Cinghiale:2,Coniglio:2,Lupo:0,Volpe:0,Orso:0,Capra:2,Pesce:2,Anatra:2},policy:'libero',rationPolicy:'normale',carePolicy:'tutti',workCustom:WorkCustom.initial(),stockTradition:StockEngine.initial(),foodCustom:FoodDistributionEngine.initial(),unlocked:{raccolta:true,caccia:true,artigianato:true,estrazione:true,esplorazione:true},expeditions:[],expeditionReports:[],transfers:[],migrations:[],feed:initialFeed.map(x=>({...x})),eventDone:[],eventPack:{schema:"miociv-event-pack/2.0",name:"",events:[],ledger:{},skipped:[],importDay:null},nativeNarratives:NativeNarratives.forSave(null),nativeSlots:NativeSlots.forSave(null),unifiedCatalog:UnifiedCatalog44.default(),speciesCoexistDays:{},eventLab:{enabled:false,ledger:{},deferred:[]},institutionCatalog:InstitutionCatalog.empty(),social:SocialEngine.initial(),tutorials:{work:{seen:false,completed:false,lastDay:null}},pending:null,settings:{technical:false},metrics:{history:[]},resourceMetrics:{byRegion:{}},faunaMetrics:{byRegion:{}},lastGlobalPop:40,iteration:0};}
 // Compatibilità: la priorità Esplorazione della v0.4 non esiste più.
 // Le spedizioni in corso sono conservate; i loro rapporti sono gestiti separatamente.
 function huntPriority(value){if(value===true)return 2;if(value===false||value==null)return 0;const n=Number(value);return Number.isFinite(n)?Math.max(0,Math.min(4,Math.floor(n))):0;}
@@ -6391,6 +6434,7 @@ function normalizeSave(o){
 
   o.nativeNarratives=NativeNarratives.forSave(o.nativeNarratives);
  o.nativeSlots=NativeSlots.forSave(o.nativeSlots);
+ try{o.institutionCatalog=InstitutionCatalog.validate(o.institutionCatalog||InstitutionCatalog.empty());}catch{o.institutionCatalog=InstitutionCatalog.empty();}
  o.social=SocialEngine.normalize(o.social);
   if(!o.tutorials||typeof o.tutorials!=='object')o.tutorials={};
   if(!o.tutorials.work||typeof o.tutorials.work!=='object')o.tutorials.work={seen:Boolean(o.day>1||o.social.workTrial),completed:Boolean(o.social.workTrial),lastDay:null};
@@ -9260,6 +9304,61 @@ ${[...availableCraftCategories().map(k=>['equipment',k]),...(S.unlocked?.infrast
 
 S=load();S.speed=0;OriginEngine.activate();MetricsEngine.capture();save();if(innerWidth<=1050){document.querySelector('.workspace').classList.add('left-collapsed','right-collapsed')}bind();initRegionLab();ui.selected=Object.values(S.regions).find(r=>r.pop>0)?.id||'r1';const startDef=def(ui.selected);ui.zoom=1;ui.panX=550-startDef.cx;ui.panY=370-startDef.cy;renderAll();if(S.expeditionReports.length)showExpeditionReport();else if(S.pending)modalEvent();else if(S.day===1&&!S.origin?.seen)OriginEngine.show();
 
+/* Interfaccia indipendente per il catalogo delle istituzioni.
+   Atlante conserva un progetto locale; il Gioco conserva la versione nella partita. */
+(function(){
+'use strict';
+const studio=!!window.AtlasCatalogAPI;
+const key='miociv-studio-istituzioni-v1';
+let studioData;
+function current(){
+ if(studio){
+  if(!studioData){try{studioData=InstitutionCatalog.validate(JSON.parse(localStorage.getItem(key)));}catch{studioData=InstitutionCatalog.empty();}}
+  return studioData;
+ }
+ return typeof S!=='undefined'?(S.institutionCatalog||InstitutionCatalog.empty()):InstitutionCatalog.empty();
+}
+function install(c){
+ const checked=InstitutionCatalog.validate(c);
+ if(studio){studioData=checked;localStorage.setItem(key,JSON.stringify(checked));}
+ else{
+  if(typeof S==='undefined'||!S)throw Error('Nessuna partita attiva');
+  if(S.pending)throw Error('Concludere prima la decisione in corso');
+  S.institutionCatalog=checked;
+  if(typeof save==='function')save(true);
+ }
+ return checked;
+}
+function download(blob,name){
+ const url=URL.createObjectURL(new Blob([JSON.stringify(blob,null,2)],{type:'application/json'}));
+ const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function ui(){
+ if(document.getElementById('institutionCatalogButton'))return;
+ const button=document.createElement('button');
+ button.id='institutionCatalogButton';button.textContent='Istituzioni';
+ Object.assign(button.style,{position:'fixed',right:'18px',bottom:'18px',zIndex:'9000',padding:'10px 15px',borderRadius:'8px',background:'#243a48',color:'white',border:'1px solid #bcbcbc',cursor:'pointer'});
+ const panel=document.createElement('dialog');panel.id='institutionCatalogDialog';panel.style.cssText='max-width:760px;width:92vw;max-height:90vh;overflow:auto;padding:18px;color:#242424;background:#fff;border:1px solid #777;border-radius:10px;z-index:9001';
+ const h=document.createElement('h2');h.textContent='Catalogo delle Istituzioni';
+ const info=document.createElement('p');info.textContent=studio?'Definisci istituzioni ed esporta il JSON.':'Importa un catalogo validato nella partita. I testi non applicano effetti meccanici.';
+ const textarea=document.createElement('textarea');textarea.style.cssText='width:100%;height:340px;font-family:monospace;font-size:12px;box-sizing:border-box';
+ const status=document.createElement('p');status.setAttribute('role','status');
+ const controls=document.createElement('div');controls.style.cssText='display:flex;flex-wrap:wrap;gap:8px';
+ const make=(title,fn)=>{const b=document.createElement('button');b.textContent=title;b.type='button';b.style.cssText='padding:8px;cursor:pointer';b.onclick=fn;controls.append(b);return b};
+ function load(){textarea.value=JSON.stringify(current(),null,2);status.textContent='';}
+ make('Valida e salva',()=>{try{install(JSON.parse(textarea.value));status.textContent='Catalogo validato e salvato.';}catch(e){status.textContent='Errore: '+e.message;}});
+ if(studio)make('Aggiungi istituzione',()=>{try{const c=InstitutionCatalog.validate(JSON.parse(textarea.value));let i=1,id;do{id='istituzione-'+i++;}while(InstitutionCatalog.find(c,id));c.institutions.push(InstitutionCatalog.newInstitution(id));textarea.value=JSON.stringify(c,null,2);status.textContent='Nuova definizione aggiunta. Modifica i campi e salva.';}catch(e){status.textContent='Errore: '+e.message;}});
+ make('Esporta JSON',()=>{try{const c=InstitutionCatalog.validate(JSON.parse(textarea.value));download(c,'MioCiv_Istituzioni.json');status.textContent='Catalogo esportato.';}catch(e){status.textContent=e.message;}});
+ const file=document.createElement('input');file.type='file';file.accept='.json,application/json';file.onchange=async()=>{try{const f=file.files[0];if(!f)return;if(f.size>200000)throw Error('File troppo grande');let c=InstitutionCatalog.validate(JSON.parse(await f.text()));textarea.value=JSON.stringify(c,null,2);status.textContent='JSON caricato nell’editor. Premi Valida e salva per applicarlo.';}catch(e){status.textContent='Importazione rifiutata: '+e.message;}finally{file.value='';}};
+ controls.append(file);
+ make('Chiudi',()=>panel.close());
+ panel.append(h,info,textarea,status,controls);document.body.append(button,panel);
+ button.onclick=()=>{load();panel.showModal();};
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ui);else ui();
+window.MioCivInstitutions={current,install,validate:x=>InstitutionCatalog.validate(x)};
+})();
 </script>
 </body>
 </html>
