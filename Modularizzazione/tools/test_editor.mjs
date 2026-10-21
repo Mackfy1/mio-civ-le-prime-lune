@@ -67,12 +67,12 @@ const atlas=String.raw`
   field('Narrazione','La comunità torna sulla decisione precedente.');
   field('Tipo','state.check');
   field('Parametro','civ.evento_completato');
-  field('ID evento precedente da verificare',mine.id);
+  field('ID evento precedente da verificare',mine.id+'#prima-scelta');
   field('Etichetta','Registrare il seguito');
   btn('＋ Cronaca');
   const linkedCatalog=JSON.parse(localStorage.getItem('miociv-atlante-catalogo-v529'));
   const follow=linkedCatalog?.events?.filter(e=>e.mode==='registry').at(-1);
-  if(!follow||follow.id===mine.id||follow.conditions[0]?.context!==mine.id)
+  if(!follow||follow.id===mine.id||follow.conditions[0]?.context!==mine.id+'#prima-scelta')
    throw Error('Collegamento tra nuovi eventi non salvato dalla UI');
   out.ok=true;out.catalog=linkedCatalog;out.id=mine.id;out.follow=follow.id;
   out.conditions=mine.conditions.length;out.operations=mine.choices[0].actions.length;
@@ -95,6 +95,12 @@ try{
   S.day=12;
   // Scenario di scarsita' controllato sullo stato vero, non sul valore del lettore.
   S.regions.r1.food=40;S.regions.r1.protectedFood=0;
+  const cycle=JSON.parse(JSON.stringify(candidate));
+  const first=cycle.events.find(e=>e.id===id);
+  first.conditions=[{...UnifiedConditionBridge511.default('civ.evento_completato'),context:followId+'#prima-scelta'}];
+  let cyclicRejected=false;
+  try{UnifiedCatalog44.clean(cycle);}catch(_){cyclicRejected=true;}
+  if(!cyclicRejected)throw Error('Dipendenza circolare non respinta');
   UnifiedCatalog44.install(candidate);
   EventLab.enable();
   // Il catalogo distribuito contiene gia eventi di prova con priorita precedente:
@@ -135,8 +141,11 @@ try{
   if(S.regions[settlement.id].food!==initialFood-1)throw Error('Consumo scorte non registrato: '+S.regions[settlement.id].food+' atteso '+(initialFood-1));
   const completed=EventAdapter.readParam('civ.evento_completato',{}, {contextKey:id});
   if(completed!==true)throw Error('Collegamento a evento registrato non leggibile');
+  if(EventAdapter.readParam('civ.evento_completato',{}, {contextKey:id+'#prima-scelta'})!==true||
+     EventAdapter.readParam('civ.evento_completato',{}, {contextKey:id+'#scelta-mai-presa'})!==false)
+   throw Error('Collegamento al ramo della scelta errato');
   const linked=UnifiedConditionBridge511.default('civ.evento_completato');
-  linked.context=id;linked.value=true;
+  linked.context=id+'#prima-scelta';linked.value=true;
   if(!UnifiedConditionBridge511.valid(linked)||!UnifiedConditionBridge511.observe(linked, c=>UnifiedConditionBridge511.readGame(c)).pass)
    throw Error('Una condizione collegata a evento concluso non risulta soddisfatta');
   const ledger=S.eventLab.ledger[id];
