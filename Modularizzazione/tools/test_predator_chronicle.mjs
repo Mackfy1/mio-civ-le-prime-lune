@@ -80,6 +80,10 @@ const probe=String.raw`
   const wrong={...condition,context:nativeId+'#ramo-inesistente'};
   if(UnifiedConditionBridge511.observe(wrong,c=>UnifiedConditionBridge511.readGame(c)).pass)
    throw Error('Condizione catena accetta un ramo inesistente');
+  const restored=normalizeSave(JSON.parse(JSON.stringify(S)));
+  const remembered=EventSchedule59.history(restored.eventLab?.ledger?.[nativeId]);
+  if(!remembered.some(x=>x.choiceId===choiceId))
+   throw Error('Salvataggio normalizzato perde il ramo nativo completato');
   out.ok=true;out.chronicles=count();out.encounters=inc.encounters-before;out.text=msg;out.nativeChoice=choiceId;
  }catch(e){out.error=String(e.stack||e);}
  const el=document.createElement('pre');el.id='predator-chronicle-check';el.textContent=JSON.stringify(out);document.body.append(el);
