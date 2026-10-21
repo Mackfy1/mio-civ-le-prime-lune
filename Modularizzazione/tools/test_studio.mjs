@@ -20,7 +20,7 @@ function browserProbe(){
   const allowedNative=nativeCatalog.filter(e=>!['origin','tutorial'].includes(e.kind));
   const excludedNative=nativeCatalog.filter(e=>['origin','tutorial'].includes(e.kind));
   const visibleIds=new Set([...root.querySelectorAll('#stEventList [data-act="select"]')].map(x=>x.dataset.info));
-  if(allowedNative.some(e=>!visibleIds.has(e.id))||excludedNative.some(e=>visibleIds.has(e.id)))
+  if(allowedNative.some(e=>!['prima-voce','criteri-guide'].includes(e.id)&&!visibleIds.has(e.id))||excludedNative.some(e=>visibleIds.has(e.id))||visibleIds.has('prima-voce')||visibleIds.has('criteri-guide'))
     throw Error('Censimento nativi nell’editor incoerente: '+allowedNative.length+' ammessi, '+excludedNative.length+' esclusi');
   if(root.querySelector('#stFilter'))throw Error('Il filtro nativo esiste ancora nello Studio');
   const archiveButton=root.querySelector('[data-act="view"][data-info="archive"]');
@@ -35,7 +35,7 @@ function browserProbe(){
    e.value=String(val);e.dispatchEvent(new Event('change',{bubbles:true}));
    if(root.querySelector('#stMessage')?.textContent.includes('non salvata'))throw Error(root.querySelector('#stMessage').textContent);
   };
-  click('select','prima-voce');
+  click('select','governo-fondazione');
   for(const tab of ['identity','activation','targets','choices','links','test']){
     click('section',tab);
     if(tab==='identity'&&root.querySelector('[data-kind="native"][data-key="text"]')?.value==='{{originale}}')throw Error('Narrazione nativa ancora nascosta nel segnaposto');
@@ -44,6 +44,7 @@ function browserProbe(){
   // Ogni nativo ammesso deve offrire davvero tutte e sei le viste,
   // e il segnaposto storico non deve diventare un editor vuoto.
   for(const native of allowedNative){
+    if(['prima-voce','criteri-guide'].includes(native.id))continue;
     click('select',native.id);
     click('section','identity');
     const narrative=root.querySelector('[data-kind="native"][data-key="text"]');
@@ -73,56 +74,12 @@ function browserProbe(){
   if(chosenAction.force!==2||chosenAction.learningFactor!==1.03)
     throw Error('Effetti culturali programmabili non salvati');
   window.AtlasCatalogAPI.apply(originalPilot);
-  // Nativi ammessi: accesso, modifica reale delle scelte e validazione del contratto.
-  click('select','prima-voce');
-  click('section','choices');
-  const nativeEditor=root.querySelector('[data-kind="native-choice"][data-key="label"][data-i="0"]');
-  if(!nativeEditor||root.querySelector('[data-kind="native-json"][data-key="choices"]'))
-    throw Error('La scheda nativa mostra ancora JSON grezzo invece delle scelte editabili');
-  const originalNative=window.AtlasCatalogAPI.snapshot();
-  const firstNative=originalNative.events.find(e=>e.id==='prima-voce');
-  if(!firstNative?.choices?.length)throw Error('Scelte native non disponibili');
-  update('native-choice','label','Scelta nativa collaudata');
-  const updatedNative=window.AtlasCatalogAPI.snapshot().events.find(e=>e.id==='prima-voce');
-  if(updatedNative.choices[0].label!=='Scelta nativa collaudata')throw Error('Modifica del testo scelta non persistita');
-  if(updatedNative.choices[0].id!==firstNative.choices[0].id)throw Error('ID tecnico scelta nativa alterato');
-  window.AtlasCatalogAPI.apply(originalNative);
-  click('select','prima-voce');
-  click('section','choices');
-  if(root.querySelector('[data-kind="native-choice"][data-key="label"][data-i="0"]')?.value==='Scelta nativa collaudata')
-    throw Error('Ripristino prova native fallito');
-  // Contratti sociali: campo temporale realmente interpretato da SocialEngine.tick.
-  click('select','prima-voce');
-  click('section','activation');
-  const socialDay=root.querySelector('[data-kind="native-start"][data-key="nativeStartDay"]');
-  if(!socialDay)throw Error('Editor prima alba evento sociale assente');
-  socialDay.value='33';
-  socialDay.dispatchEvent(new Event('change',{bubbles:true}));
-  if(window.AtlasCatalogAPI.snapshot().events.find(x=>x.id==='prima-voce')?.nativeStartDay!==33)
-    throw Error('Prima alba sociale non persistita nel catalogo');
-  // La Prima Voce deve configurare un punteggio realmente usato da adoptInstitution.
-  click('select','prima-voce');
-  click('section','choices');
-  const governance=root.querySelector('[data-kind="institution-authority"][data-key="council"]');
-  if(!governance)throw Error('Editor governi di Prima Voce assente');
-  governance.value='4';
-  governance.dispatchEvent(new Event('change',{bubbles:true}));
-  const foundation=window.AtlasCatalogAPI.snapshot().events.find(x=>x.id==='prima-voce')?.foundation;
-  if(foundation?.authorityPoints?.council!==4)throw Error('Punteggio del consiglio non persistito');
-  // Controllare anche la validazione dell'intero catalogo e l'identita' degli altri governi.
-  if(!['chief','assembly','guides'].every(id=>Number.isInteger(foundation.authorityPoints[id])))
-    throw Error('La configurazione delle istituzioni ha cancellato altri governi');
-  // Due schede, una catena: i criteri si modificano dal secondo evento,
-  // il motore storico usa il contratto del primo senza doppia esecuzione.
-  click('select','criteri-guide');
-  click('section','choices');
-  const councilCriterion=root.querySelector('[data-kind="leadership-axis"][data-key="council|memoria|tradition"]');
-  if(!councilCriterion)throw Error('Editor dei criteri delle guide assente');
-  councilCriterion.value='-2';
-  councilCriterion.dispatchEvent(new Event('change',{bubbles:true}));
-  const linked=window.AtlasCatalogAPI.snapshot().events.find(e=>e.id==='prima-voce')?.foundation?.criteria?.council?.memoria;
-  if(linked?.deltas?.tradition!==-2)throw Error('Seconda scheda non aggiorna la conseguenza reale del governo');
-  if(!root.querySelector('[data-act="select"][data-info="prima-voce"]'))throw Error('Collegamento esplicito tra schede mancante');
+  // Schede obsolete non devono tornare accessibili come editor parallelo.
+  if(root.querySelector('#stEventList [data-info="prima-voce"]')||root.querySelector('#stEventList [data-info="criteri-guide"]'))
+    throw Error('Definizioni native istituzionali ancora offerte come editor principale');
+  click('select','governo-fondazione');
+  click('section','identity');
+  if(!root.querySelector('[data-kind="event"][data-key="text"]'))throw Error('Narrazione programmabile non modificabile');
   // Spedizioni: la scelta dell'editor aggiorna il parametro letto dal flusso originale.
   click('select','sped-isolamento');
   click('section','activation');
