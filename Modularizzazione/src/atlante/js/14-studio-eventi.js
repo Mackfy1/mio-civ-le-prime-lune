@@ -1,0 +1,297 @@
+/* Atlante Studio — UI completamente autonoma. Nessun motore duplicato.
+ * Dipendenza esplicita: AtlasCatalogAPI espone l'unica sorgente del catalogo v3.5.
+ * Fallisce in modo visibile se il ponte non e disponibile. */
+(function(){
+'use strict';
+const api=window.AtlasCatalogAPI;
+const by=id=>document.getElementById(id);
+const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone=x=>JSON.parse(JSON.stringify(x));
+const names={eq:'Uguale a',ne:'Diverso da',gt:'Maggiore di',gte:'Almeno',lt:'Minore di',lte:'Al massimo',contains:'Contiene',not_contains:'Non contiene'};
+const regions=[['main','Campo principale'],...Array.from({length:10},(_,i)=>['r'+(i+1),'Regione '+(i+1)])];
+const sections=[['identity','Identità e storia'],['activation','Attivazione'],['targets','Destinatari'],['choices','Scelte ed effetti'],['links','Collegamenti'],['test','Verifica']];
+const views=[['edit','✎','Editor'],['map','◇','Mappa'],['archive','▤','Archivio'],['registry','⚙','Registro']];
+const state={view:'edit',section:'identity',selected:null,search:'',filter:'all',group:'',message:'La nuova interfaccia usa il validatore reale del catalogo.',error:false};
+const registry=window.AtlasUniversalRegistry?.data;
+const specs=window.UnifiedConditionBridge511?.specs||{};
+const ops=registry?.operations||[];
+const groupName=g=>({
+ 'Demografia':'Popolazione','Scorte':'Risorse','Politiche':'Società','Cultura':'Società',
+ 'Direttive':'Lavoro','Memoria':'Società','Produzione':'Lavoro','Artigianato e infrastrutture':'Lavoro',
+ 'Agricoltura':'Alimentazione','Pesca':'Alimentazione','Allevamento':'Alimentazione','Spedizioni':'Esplorazione',
+ 'Spostamenti':'Esplorazione','Ambiente':'Ecologia','Conoscenza':'Esplorazione','Abilità':'Lavoro',
+ 'Attrezzature e usura':'Lavoro','Storia':'Società','Nutrizione':'Alimentazione','Salute':'Salute',
+ 'Tempo':'Tempo','Società':'Società','Fauna':'Fauna','Ecologia':'Ecologia'}[g]||g||'Altri');
+const groups=[...new Set(Object.values(specs).map(s=>groupName(s.group)))].sort((a,b)=>a.localeCompare(b,'it'));
+const data=()=>api.snapshot();
+const current=()=>data().events.find(e=>e.id===state.selected)||null;
+function msg(value,error=false){state.message=value;state.error=error;const box=by('stMessage');if(box){box.textContent=value;box.style.color=error?'#ffd2a1':'#bedbcb';}}
+function patch(fn,silent=false){
+ try{const next=data();fn(next);const checked=api.apply(next);state.selected=checked.events.some(e=>e.id===state.selected)?state.selected:(checked.events.find(e=>e.mode==='registry')||checked.events[0])?.id;render();if(!silent)msg('Modifica controllata dal validatore e salvata nel catalogo locale.');return true;}
+ catch(err){render();msg('Modifica non salvata: '+err.message,true);return false;}
+}
+function choiceValues(options,value){return options.map(([k,v])=>'<option value="'+esc(k)+'"'+(String(k)===String(value)?' selected':'')+'>'+esc(v)+'</option>').join('');}
+function field(label,val,attr={},options=null){
+ const a=Object.entries(attr).map(([k,v])=>' data-'+esc(k)+'="'+esc(v)+'"').join('');
+ const text=options?'<select'+a+'>'+choiceValues(options,val)+'</select>':attr.multiline?'<textarea'+a+' rows="'+(attr.long?'9':'4')+'">'+esc(val)+'</textarea>':'<input type="'+(typeof val==='number'?'number':'text')+'" value="'+esc(val)+'"'+a+(typeof val==='number'?' step="any"':'')+'>';
+ return '<label class="st-field"><span>'+esc(label)+'</span>'+text+'</label>';
+}
+function panel(title,sub,body){return '<section class="st-panel"><h3>'+esc(title)+'</h3><p>'+esc(sub)+'</p>'+body+'</section>';}
+function button(name,action,info='',style=''){return '<button type="button" class="st-btn '+esc(style)+'" data-act="'+esc(action)+'"'+(info?' data-info="'+esc(info)+'"':'')+'>'+esc(name)+'</button>';}
+function prettyMode(e){return e.mode==='native-presentation'?'Nativo collegato':e.delivery==='chronicle'?'Cronaca automatica':'Decisione';}
+function setup(){
+ if(!api||!registry||!window.UnifiedConditionBridge511){document.body.insertAdjacentHTML('beforeend','<div style="padding:28px;background:#422;color:#fff"><h1>Atlante Studio non disponibile</h1><p>Manca il ponte validato al catalogo universale. L’editor precedente non è stato disattivato.</p></div>');return;}
+ document.body.classList.add('atlas-studio-mode');
+ const app=document.createElement('div');app.id='atlasStudioApp';document.body.append(app);
+ app.addEventListener('click',onClick);
+ app.addEventListener('change',onChange);
+ app.addEventListener('input',onInput);
+ state.selected=(data().events.find(e=>e.mode==='registry')||data().events[0])?.id;
+ render();
+}
+function render(){
+ const root=by('atlasStudioApp');if(!root)return;
+ const d=data(),e=current();
+ root.innerHTML='<div class="st-header"><div class="st-logo"><div class="st-emblem">✺</div><div><strong>MIO CIV</strong><small>LE PRIME LUNE · ATLANTE STUDIO</small></div></div><div class="st-head-right"><span class="st-tag">Catalogo '+esc(d.schema)+'</span>'+button('↑ Importa','import')+button('↓ Esporta per il Gioco','export','','st-btn-primary')+'</div></div>'+
+ '<div class="st-layout"><nav class="st-rail" aria-label="Aree studio">'+views.map(([id,ico,label])=>'<button type="button" class="'+(state.view===id?'on':'')+'" data-act="view" data-info="'+id+'"><span>'+ico+'</span>'+label+'</button>').join('')+'</nav>'+
+ '<aside class="st-library"><div class="st-library-head"><div class="st-kicker">Biblioteca degli eventi</div><h2>Le tue storie</h2><input class="st-search" id="stSearch" type="search" placeholder="Cerca per titolo, ID, contenuto" value="'+esc(state.search)+'" aria-label="Cerca eventi"><div class="st-row">'+
+ '<select id="stFilter" aria-label="Filtra gli eventi">'+choiceValues([['all','Tutti i catalogati'],['registry','Creati e modificabili'],['native','Nativi collegati']],state.filter)+'</select></div>'+button('＋ Nuovo evento','new','','st-btn-primary')+'<div class="st-list-count">'+d.events.length+' schede nel catalogo · '+d.events.filter(x=>x.mode==='registry').length+' programmabili</div></div><div class="st-list" id="stEventList">'+library(d)+'</div></aside>'+
+ '<main class="st-main" id="stMain">'+main(e,d)+'</main></div>'+
+ '<div class="st-footer"><span class="st-status" id="stMessage" aria-live="polite">'+esc(state.message)+'</span><span>Salvataggio locale · esporta per trasferire nel Gioco</span></div>'+
+ '<input id="stImportInput" class="st-file" type="file" accept=".json,application/json">';
+ const chooser=by('stImportInput');chooser.addEventListener('change',importFile);
+ const search=by('stSearch');search.addEventListener('input',ev=>{state.search=ev.target.value;by('stEventList').innerHTML=library(data());});
+ if(state.error)msg(state.message,true);
+}
+function library(d){
+ const q=state.search.toLocaleLowerCase('it');
+ const filtered=d.events.filter(e=>(state.filter==='all'||(state.filter==='native'?e.mode==='native-presentation':e.mode==='registry'))&&(!q||(e.id+' '+e.title+' '+e.text).toLocaleLowerCase('it').includes(q)));
+ return filtered.map(e=>'<button type="button" class="st-event '+(state.selected===e.id?'active':'')+'" data-act="select" data-info="'+esc(e.id)+'"><strong><span class="st-dot '+(e.mode==='native-presentation'?'native':'')+'"></span>'+esc(e.title)+'</strong><small>'+esc(prettyMode(e))+' · '+esc(e.id)+'</small></button>').join('')||'<p class="st-empty">Nessun evento corrisponde ai filtri.</p>';
+}
+function main(e,d){
+ const title=state.view==='edit'?(e?.title||'Seleziona un evento'):state.view==='map'?'Mappa delle cause':state.view==='archive'?'Archivio storico':'Registro delle capacità';
+ const intro=state.view==='edit'?'Una storia personalizzabile, collegata ai parametri effettivi del Gioco.':state.view==='map'?'I collegamenti di attivazione già eseguibili restano distinti dalle schede documentali.':state.view==='archive'?'Una memoria del progetto, non un elenco di eventi automaticamente giocabili.':'125 parametri e 22 operazioni realmente dichiarate dal motore.';
+ return '<div class="st-worktop"><span class="st-kicker">'+esc(state.view==='edit'?'Laboratorio narrativo · '+(e?.id||'nessun evento'):'Atlante universale')+'</span><h1>'+esc(title)+'</h1><p>'+esc(intro)+'</p>'+
+ (state.view==='edit'&&e?'<div class="st-row"><span class="st-badge">'+esc(prettyMode(e))+'</span>'+ (e.mode==='registry'?button('Duplica','duplicate')+button('Elimina','delete','','st-btn-danger'):'<span class="st-muted">Effetti nativi protetti</span>')+'</div><nav class="st-progress" aria-label="Sezioni evento">'+sections.map(([id,label])=>'<button type="button" class="'+(state.section===id?'on':'')+'" data-act="section" data-info="'+id+'">'+esc(label)+'</button>').join('')+'</nav>':'')+'</div>'+
+ '<div class="st-content">'+(state.view==='edit'?editor(e):state.view==='map'?map(d):state.view==='archive'?archive(d):registryView())+'</div>';
+}
+function editor(e){
+ if(!e)return panel('Nessun evento','Premi Nuovo evento per iniziare','');
+ if(e.mode==='native-presentation')return panel('Narrazione storica collegata','L’interprete nativo mantiene le scelte e le conseguenze originali.','<div class="st-alert">I testi nativi sono protetti dal contratto esistente. Per creare logiche nuove duplica la tua idea in un nuovo evento programmabile, senza eseguire due volte il nativo.</div>'+field('Titolo',e.title,{kind:'native',key:'title'})+field('Narrazione',e.text,{kind:'native',key:'text',multiline:true,long:true}));
+ if(state.section==='identity')return identity(e);
+ if(state.section==='activation')return activation(e);
+ if(state.section==='targets')return targets(e);
+ if(state.section==='choices')return choices(e);
+ if(state.section==='links')return links(e);
+ return test(e);
+}
+function identity(e){
+ return panel('Identità dell’evento','Titolo e storia sono dati editoriali, non codice eseguibile.',
+ '<div class="st-grid2">'+field('ID univoco',e.id,{kind:'event',key:'id'})+field('Modalità',e.delivery,{kind:'event',key:'delivery'},[['decision','Decisione con scelte'],['chronicle','Cronaca automatica']])+'</div>'+
+ field('Titolo mostrato nel Gioco',e.title,{kind:'event',key:'title'})+field('Testo narrativo completo',e.text,{kind:'event',key:'text',multiline:true,long:true})+
+ '<p class="st-hint">Categorie e varianti narrative multiple non appartengono ancora al formato eseguibile 3.5. Non verranno aggiunte proprietà ignorate dal Gioco.</p>')+
+ panel('Anteprima narrativa','Questa è una resa editoriale, non una simulazione della partita.','<article class="st-preview"><div class="st-kicker">Una storia nelle Prime Lune</div><h3>'+esc(e.title)+'</h3><p>'+esc(e.text)+'</p>'+(e.choices||[]).map(ch=>'<button type="button">'+esc(ch.label)+'</button>').join('')+'</article>');
+}
+function activation(e){
+ let body='<div class="st-grid3">'+field('Probabilità (%)',e.activation.chance,{kind:'activation',key:'chance'})+
+ field('Frequenza',e.activation.mode,{kind:'activation',key:'mode'},[['once','Una volta'],['repeat','Ripetibile']])+
+ field('Intervallo minimo (albe)',e.activation.cooldownDays,{kind:'activation',key:'cooldownDays'})+'</div>';
+ body+='<div class="st-grid2">'+field('Numero massimo (vuoto = illimitato)',e.activation.maxOccurrences==null?'':e.activation.maxOccurrences,{kind:'activation',key:'maxOccurrences'})+field('Calcola intervallo da',e.activation.cooldownFrom,{kind:'activation',key:'cooldownFrom'},[['triggered','Attivazione'],['resolved','Risoluzione']])+'</div>';
+ body+='<p class="st-hint">La probabilità è gestita dal sorteggio deterministico del Gioco. Tutte le condizioni indicate devono essere soddisfatte: OR non è un operatore supportato dallo schema attuale.</p>';
+ body+=e.conditions.map((c,i)=>conditionRow(c,i,'condition')).join('');
+ body+='<div class="st-row">'+button('＋ Aggiungi condizione','add-condition')+'</div><div class="st-block">Le condizioni della famiglia «Parametro reale» usano gli stessi 125 lettori disponibili nel Gioco. Le altre famiglie specialistiche richiedono i rispettivi contratti e non vengono trasformate silenziosamente in condizioni generiche.</div>';
+ return panel('Quando succede?','Scegli cosa deve essere vero, senza imparare nomi di variabili.',body);
+}
+function paramChoices(){return Object.entries(specs).filter(([key,s])=>!state.group||groupName(s.group)===state.group).map(([key,s])=>[key,s.label+' · '+(s.scope==='regional'?'insediamento':'civiltà')]);}
+function conditionRow(c,i,kind,j){
+ const prefix=kind==='requirement'?{kind:'requirement',i:j,j:i}:{kind:'condition',i};
+ const attrs=(key)=>Object.assign({},prefix,{key});
+ if(c.op!=='state.check')return '<div class="st-subcard"><h4>Condizione speciale '+(i+1)+button('Rimuovi','remove-'+kind,(j==null?'':j+':')+i)+'</h4><p class="st-hint">'+esc(c.op)+' · contratto specialistico. Questo pannello gestisce senza conversioni soltanto i parametri reali; per sostituire questa condizione scegli «Parametro reale».</p>'+button('Converti a parametro reale','convert-'+kind,(j==null?'':j+':')+i)+'</div>';
+ const s=specs[c.param]||specs['tempo.alba'];
+ const rows=paramChoices();
+ if(!rows.some(([id])=>id===c.param))rows.unshift([c.param,(s?.label||c.param)+' · categoria diversa']);
+ let valField='';
+ if(s.type==='boolean')valField=field('Valore desiderato',String(c.value),attrs('value'),[['true','Sì'],['false','No']]);
+ else if(s.type==='enum'||s.type==='set')valField=field('Valore desiderato',c.value,attrs('value'),(s.values||[]).map(v=>[v,v]));
+ else valField=field(s.type==='number'?'Soglia numerica':'Valore testuale',c.value,attrs('value'));
+ return '<article class="st-subcard"><h4><span>Condizione '+(i+1)+' · '+esc(groupName(s.group))+'</span>'+button('✕','remove-'+kind,(j==null?'':j+':')+i)+'</h4>'+
+ '<div class="st-grid2">'+field('Parametro osservato',c.param,attrs('param'),rows)+field('Operatore',c.compare,attrs('compare'),window.UnifiedConditionBridge511.operators(s).map(v=>[v,names[v]]))+'</div>'+
+ '<div class="st-grid2">'+valField+(s.scope==='regional'?field('Quale campo?',c.target,attrs('target'),regions):'<div class="st-block">Ambito: intera civiltà</div>')+'</div>'+
+ (s.contextKey?field(c.param==='civ.evento_completato'?'Evento concluso (ID o ID#scelta)':'Identificativo del contesto',c.context,attrs('context')):'')+'</article>';
+}
+function targets(e){
+ const observed=e.conditions.filter(c=>c.op==='state.check'&&c.target!=='global').map(c=>c.target);
+ const used=e.choices.flatMap(c=>c.actions||[]).map(a=>a.target).filter(Boolean);
+ return panel('Chi riguarda l’evento?','Il Gioco distingue la lettura di un ambito da un effetto esercitato su un destinatario.',
+ '<div class="st-grid2"><div class="st-subcard"><h4>Ambiti di attivazione</h4><p>'+esc(observed.length?[...new Set(observed)].join(', '):'Civiltà globale')+'</p><p class="st-hint">Il destinatario di ogni parametro regionale è configurato nella scheda Attivazione.</p></div>'+
+ '<div class="st-subcard"><h4>Destinatari delle conseguenze</h4><p>'+esc(used.length?[...new Set(used)].join(', '):'Da definire nelle singole operazioni')+'</p><p class="st-hint">Le coorti sono supportate solo per le operazioni demografiche che richiedono sesso e fascia di età.</p></div></div>'+
+ '<div class="st-alert warn">Regioni non abitate, popolazioni astratte, altri popoli e gruppi arbitrari non sono bersagli universali. La UI offre soltanto i target che il singolo contratto consente.</div>');
+}
+function choices(e){
+ if(e.delivery==='chronicle')return panel('Cronaca automatica','Nello schema 3.5 una cronaca ha zero scelte. Per aggiungere effetti interattivi imposta il tipo Decisione nella sezione Identità.',
+ '<div class="st-alert">Le cronache automatiche non presentano pulsanti decisionali.</div>');
+ const cards=e.choices.map((ch,j)=>{
+ let inner='<article class="st-subcard"><h4><span>'+esc(ch.label)+' · '+esc(ch.id)+'</span>'+button('Elimina scelta','remove-choice',j)+'</h4><div class="st-grid2">'+field('ID della scelta',ch.id,{kind:'choice',i:j,key:'id'})+field('Titolo pulsante',ch.label,{kind:'choice',i:j,key:'label'})+'</div>'+
+ field('Descrizione per il giocatore',ch.description,{kind:'choice',i:j,key:'description',multiline:true})+
+ '<h4>Disponibilità della scelta</h4><p class="st-hint">Tutti i requisiti (massimo 3) devono risultare veri nello stato corrente del Gioco.</p>'+
+ (ch.when||[]).map((r,i)=>conditionRow(r,i,'requirement',j)).join('')+
+ '<div class="st-row">'+button('＋ Requisito','add-requirement',j)+'</div>'+
+ '<h4>Conseguenze effettive <small>massimo 4 operazioni per scelta</small></h4>';
+ inner+=(ch.actions||[]).map((a,k)=>actionRow(a,j,k)).join('');
+ inner+='<div class="st-row">'+button('＋ Aggiungi un effetto','add-action',j)+'</div></article>';
+ return inner;
+ }).join('');
+ return panel('Le decisioni cambiano la storia','Ogni conseguenza è una singola operazione esistente, interpretata una volta dal Gioco.',cards+'<div class="st-row">'+button('＋ Nuova scelta','add-choice')+'</div>');
+}
+function actionDefault(op){
+ if(op==='species.knowledge.gain')return window.SpeciesKnowledgeContract13.defaultAction();
+ if(op==='breeding.unlock')return window.EventSpeciesContract529.defaultAction();
+ if(window.UnifiedFaunaContract515.supports(op))return window.UnifiedFaunaContract515.defaultAction(op);
+ if(window.UnifiedWorkContract514.supports(op))return window.UnifiedWorkContract514.defaultAction(op);
+ if(window.UnifiedHealthContract513.supports(op))return window.UnifiedHealthContract513.defaultAction(op);
+ if(window.UnifiedSocialContract512.supported(op))return window.UnifiedSocialContract512.default(op);
+ const a={op,value:op==='chronicle.add'?'La comunità ricorderà questa scelta.':1};
+ if(op==='population.delta')Object.assign(a,{target:'main',sex:'f',band:'16-49'});
+ else if(/^stock\.(food|wood|material|medicinal|forage)\.delta$/.test(op))a.target='main';
+ return a;
+}
+function propOptions(a,k){
+ if(k==='target')return regions.concat(a.op.startsWith('stock.')?[['global','Scorte generali']]:[]);
+ if(k==='sex')return [['f','Femmine'],['m','Maschi']];
+ if(k==='band')return ['0-5','6-11','12-15','16-49','50-59','60+'].map(x=>[x,x+' anni']);
+ if(k==='axis')return window.UnifiedSocialContract512.axes.map(x=>[x,x]);
+ if(k==='access')return window.UnifiedWorkContract514.accesses;
+ if(k==='activity')return window.UnifiedWorkContract514.activities;
+ if(k==='severity')return window.UnifiedHealthContract513.severities;
+ if(k==='policy')return window.UnifiedSocialContract512.policies.map(x=>[x,x]);
+ if(k==='rule')return window.UnifiedSocialContract512.rights.map(x=>[x,x]);
+ if(k==='kind')return window.UnifiedSocialContract512.kinds.map(x=>[x,x]);
+ if(k==='route')return [['preda','Preda'],['commensale','Commensale'],['diretta','Gestione diretta']];
+ return null;
+}
+function actionRow(a,j,k){
+ const op=ops.find(x=>x.id===a.op);
+ let html='<div class="st-subcard"><h4><span>Effetto '+(k+1)+' · '+esc(op?.label||a.op)+'</span>'+button('Rimuovi','remove-action',j+':'+k)+'</h4>'+
+ field('Azione consentita',a.op,{kind:'action',i:j,j:k,key:'op'},ops.map(x=>[x.id,x.label+' · '+x.area]))+
+ '<div class="st-grid2">';
+ for(const [name,v] of Object.entries(a).filter(([name])=>name!=='op')){
+  const labels={value:'Variazione / valore',target:'Destinatario',delta:'Variazione',amount:'Quantità',sex:'Sesso',band:'Fascia di età',cause:'Causa',text:'Testo della memoria',priority:'Priorità',activity:'Attività',axis:'Orientamento',access:'Accesso',severity:'Gravità',species:'Specie',kind:'Tipo',policy:'Politica',rule:'Diritto',route:'Via di allevamento'};
+  html+=field(labels[name]||name,v,{kind:'action',i:j,j:k,key:name,multiline:(name==='text')},propOptions(a,name));
+ }
+ html+='</div><p class="st-hint">Contratto: '+esc(a.op)+' · '+esc((op?.fields||[]).join(', '))+'</p></div>';
+ return html;
+}
+function links(e){
+ const dependencies=e.conditions.filter(c=>c.op==='state.check'&&c.param==='civ.evento_completato'&&c.value===true);
+ const list=data().events.filter(x=>x.mode==='registry'&&x.id!==e.id);
+ let body='<div class="st-grid2">'+field('Evento precedente','',{kind:'linkControl',key:'source'},list.map(x=>[x.id,x.title]))+
+ field('Esito necessario','*',{kind:'linkControl',key:'choice'},[['*','Qualsiasi scelta'],...list.flatMap(x=>(x.choices||[]).map(ch=>[x.id+'#'+ch.id,x.title+' → '+ch.label]))])+'</div>'+
+ '<div class="st-row">'+button('＋ Collega prerequisito','add-link')+'</div>';
+ body+='<h4>Prerequisiti registrati</h4>'+(dependencies.length?dependencies.map(x=>'<div class="st-block">Dopo '+esc(x.context)+'</div>').join(''):'<div class="st-empty">Nessun predecessore obbligatorio configurato.</div>');
+ body+='<div class="st-alert warn">I cicli fra eventi nuovi vengono rifiutati dal validatore. Eventi differiti di N albe, ramificazioni automatiche per esito e OR tra condizioni richiedono un interprete ancora non presente e non sono esportati come capacità fittizie.</div>';
+ return panel('Racconti che si intrecciano','Sblocca questo evento solo quando un altro evento è stato davvero completato.',body);
+}
+function test(e){
+ let d=data(),issues=[];
+ try{api.validate(d);}catch(err){issues.push(err.message);}
+ return panel('Collaudo sul Gioco reale','Il catalogo viene validato qui; la valutazione delle letture e l’esecuzione degli effetti avvengono esclusivamente nel Gioco, non in un finto scenario dell’Atlante.',
+ '<div class="st-alert">'+(issues.length?esc(issues.join(' · ')):'Catalogo attualmente accettato dal validatore dello schema 3.5.')+'</div>'+
+ '<table class="st-table"><tr><th>Elemento</th><th>Configurazione</th></tr><tr><td>Condizioni</td><td>'+e.conditions.length+' controlli, AND</td></tr>'+
+ '<tr><td>Scelte</td><td>'+e.choices.length+' opzioni</td></tr><tr><td>Operazioni</td><td>'+e.choices.reduce((n,ch)=>n+ch.actions.length,0)+' totali</td></tr><tr><td>Probabilità</td><td>'+e.activation.chance+'%</td></tr></table>'+
+ '<div class="st-block">Per verificare valori letti, attivazione e applicazione reale: esporta il catalogo, importalo nell’HTML Gioco candidato e prova una partita salvabile. Qui non ho accesso diretto allo stato S dell’altro HTML o al suo localStorage.</div>'+
+ '<div class="st-row">'+button('✓ Verifica catalogo','validate')+button('↓ Esporta per la prova in partita','export','','st-btn-primary')+'</div>');
+}
+function archive(d){
+ const all=JSON.parse(by('atlasData').textContent).events||[];
+ const originals=new Set(d.events.filter(x=>x.mode==='native-presentation').map(x=>x.id));
+ return panel('43 schede storiche e contratti nativi','Le schede originali non vengono trasformate in eventi programmabili senza autorizzazione.',
+ '<table class="st-table"><thead><tr><th>Evento</th><th>Categoria storica</th><th>Stato</th></tr></thead><tbody>'+all.map(x=>'<tr><td>'+esc(x.title)+'</td><td>'+esc(x.category||'storico')+'</td><td>'+(originals.has(x.id)?'Nativo collegato':'Solo documentazione')+'</td></tr>').join('')+'</tbody></table>');
+}
+function registryView(){
+ return panel('Vocabolario del Gioco','I parametri sono raggruppati secondo il loro significato, non per codice interno.',
+ '<div class="st-grid2">'+field('Categoria','',{kind:'group'},[['','Tutte le categorie'],...groups.map(x=>[x,x])])+'<div class="st-block">'+Object.keys(specs).length+' lettori riconosciuti · '+ops.length+' operazioni · gli ID tecnici restano consultabili.</div></div>'+
+ '<table class="st-table"><thead><tr><th>Parametro leggibile</th><th>Ambito</th><th>Categoria</th></tr></thead><tbody>'+Object.entries(specs).filter(([key,s])=>!state.group||groupName(s.group)===state.group).map(([key,s])=>'<tr><td><strong>'+esc(s.label)+'</strong><div class="st-muted">'+esc(key)+'</div></td><td>'+esc(s.scope==='regional'?'Campo':'Civiltà')+'</td><td>'+esc(groupName(s.group))+'</td></tr>').join('')+'</tbody></table>');
+}
+function map(d){
+ const all=d.events.filter(e=>e.mode==='registry'),hist=JSON.parse(by('atlasData').textContent).events||[];
+ const width=Math.max(960,Math.min(2300,Math.max(all.length,6)*150+300));
+ const loc=new Map(all.map((e,i)=>[e.id,{x:150+(i%5)*Math.max(175,Math.min(250,width/5)),y:135+Math.floor(i/5)*160}]));
+ const edges=all.flatMap(e=>(e.conditions||[]).filter(c=>c.op==='state.check'&&c.param==='civ.evento_completato'&&c.value===true).map(c=>({from:String(c.context||'').split('#')[0],to:e.id}))).filter(x=>loc.has(x.from)&&loc.has(x.to));
+ const height=Math.max(550,Math.ceil(all.length/5)*160+160);
+ const lines=edges.map(l=>{let a=loc.get(l.from),b=loc.get(l.to);return '<path class="st-link" marker-end="url(#stArrow)" d="M '+(a.x+135)+' '+(a.y+28)+' C '+(a.x+175)+' '+(a.y+28)+', '+(b.x-45)+' '+(b.y+28)+', '+b.x+' '+(b.y+28)+'"/>';}).join('');
+ const nodes=all.map(e=>{const p=loc.get(e.id);return '<g class="st-mapnode" data-act="open-map-node" data-info="'+esc(e.id)+'" transform="translate('+p.x+' '+p.y+')"><rect width="138" height="70"></rect><text x="10" y="24">'+esc(e.title.slice(0,17))+'</text><text x="10" y="47" style="font-size:10px;fill:#b5d2c3">'+esc(e.id.slice(0,22))+'</text></g>';}).join('');
+ return panel('Rete causale','I nodi programmabili mostrano soltanto collegamenti al completamento interpretati davvero dal ledger del Gioco.',
+ '<div class="st-map"><svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Collegamenti fra eventi programmabili"><defs><marker id="stArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#bf9864"/></marker></defs>'+lines+nodes+'</svg></div>'+
+ '<p class="st-hint">'+all.length+' eventi eseguibili · '+edges.length+' collegamenti causali configurati · '+hist.length+' schede storiche mantenute nell’Archivio.</p>');
+}
+function onInput(ev){if(ev.target.id==='stSearch')return;}
+function onChange(ev){
+ const x=ev.target;
+ if(x.id==='stFilter'){state.filter=x.value;by('stEventList').innerHTML=library(data());return;}
+ const a=x.dataset;if(!a.kind)return;
+ if(a.kind==='linkControl')return;
+ if(a.kind==='group'){state.group=x.value;render();return;}
+ const kind=a.kind,key=a.key,i=Number(a.i),j=Number(a.j),val=x.value;
+ patch(d=>{
+  const e=d.events.find(t=>t.id===state.selected);if(!e)throw Error('Evento non trovato');
+  let obj=e;
+  if(kind==='activation')obj=e.activation;
+  else if(kind==='choice')obj=e.choices[i];
+  else if(kind==='condition')obj=e.conditions[i];
+  else if(kind==='requirement')obj=e.choices[i].when[j];
+  else if(kind==='action')obj=e.choices[i].actions[j];
+  if(kind==='native'&&!['title','text'].includes(key))throw Error('Non è un campo nativo consentito');
+  if(kind==='action'&&key==='op'){Object.assign(obj,actionDefault(val));for(const old of Object.keys(obj))if(!Object.hasOwn(actionDefault(val),old))delete obj[old];return;}
+  if((kind==='condition'||kind==='requirement')&&key==='param'){Object.assign(obj,window.UnifiedConditionBridge511.default(val));return;}
+  if((kind==='condition'||kind==='requirement')&&key==='compare'){obj.compare=val;return;}
+  if(kind==='event'&&key==='delivery'){e.delivery=val;if(val==='chronicle')e.choices=[];else if(!e.choices.length)e.choices=[{id:'prima-scelta',label:'Prima scelta',description:'Una decisione da prendere.',actions:[]}];return;}
+  if(kind==='activation'&&key==='maxOccurrences'){obj[key]=val.trim()===''?null:Number(val);return;}
+  if(key==='value'&&['condition','requirement'].includes(kind)){
+    const spec=specs[obj.param];
+    obj.value=spec.type==='number'?Number(val):spec.type==='boolean'?val==='true':val;
+    return;
+  }
+  if(kind==='event'&&key==='id'){if(!/^[-a-z0-9]{3,60}$/.test(val))throw Error('ID: usare 3–60 caratteri minuscoli, numeri o trattini.');state.selected=val;}
+  obj[key]=typeof obj[key]==='number'?Number(val):val;
+ });
+}
+function onClick(ev){
+ const x=ev.target.closest('[data-act]');if(!x)return;
+ const action=x.dataset.act,info=x.dataset.info||'';
+ if(action==='view'){state.view=info;render();return;}
+ if(action==='section'){state.section=info;render();return;}
+ if(action==='select'){state.selected=info;state.view='edit';state.section='identity';render();return;}
+ if(action==='open-map-node'){state.selected=info;state.view='edit';state.section='links';render();return;}
+ if(action==='import'){by('stImportInput').click();return;}
+ if(action==='export'){exportCatalog();return;}
+ if(action==='validate'){try{api.validate(data());msg('Catalogo compatibile con lo schema e i validatori attualmente dichiarati.');}catch(e){msg(e.message,true);}return;}
+ if(action==='reset'){if(confirm('Ripristinare le schede di base? Le personalizzazioni non esportate potrebbero andare perdute.')){api.reset();state.selected=(data().events.find(x=>x.mode==='registry')||data().events[0])?.id;render();msg('Catalogo iniziale ripristinato.');}return;}
+ if(action==='new'){patch(d=>{const id=unique(d,'evento-nuovo');d.events.push({mode:'registry',id,title:'Un nuovo incontro',text:'Racconta cosa accade alla comunità.',conditions:[window.UnifiedConditionBridge511.default('tempo.alba')],choices:[{id:'scelta-1',label:'Prima risposta',description:'Descrivi la decisione.',actions:[]}],delivery:'decision',activation:window.EventSchedule59.defaults()});state.selected=id;state.section='identity';state.view='edit';});return;}
+ if(action==='duplicate'){patch(d=>{const e=d.events.find(x=>x.id===state.selected);if(e.mode!=='registry')throw Error('Non duplicare gli eventi nativi');const copy=clone(e);copy.id=unique(d,e.id+'-copia');d.events.push(copy);state.selected=copy.id;state.section='identity';});return;}
+ if(action==='delete'){if(!confirm('Eliminare questo evento dal catalogo?'))return;patch(d=>{const i=d.events.findIndex(x=>x.id===state.selected&&x.mode==='registry');if(i<0)throw Error('I contratti nativi non possono essere eliminati qui');d.events.splice(i,1);state.selected=d.events.find(x=>x.mode==='registry')?.id||d.events[0].id;});return;}
+ if(action==='add-condition'){patch(d=>{const e=pick(d);if(e.conditions.length>=5)throw Error('Massimo cinque condizioni');const used=new Set(e.conditions.filter(c=>c.op==='state.check').map(c=>c.param+':'+c.target+':'+c.compare));const spec=Object.keys(specs).find(k=>!used.has(k+':'+(specs[k].scope==='regional'?'main':'global')+':eq'));e.conditions.push(window.UnifiedConditionBridge511.default(spec||'tempo.alba'));});return;}
+ if(action==='remove-condition'){patch(d=>{const e=pick(d);if(e.conditions.length<=1)throw Error('Serve almeno una condizione');e.conditions.splice(Number(info),1);});return;}
+ if(action==='convert-condition'){patch(d=>{pick(d).conditions[Number(info)]=window.UnifiedConditionBridge511.default('tempo.alba');});return;}
+ if(action==='add-choice'){patch(d=>{const e=pick(d);if(e.choices.length>=4)throw Error('Massimo quattro scelte');e.choices.push({id:uniqueChoice(e),label:'Nuova risposta',description:'Descrivi che cosa può fare il giocatore.',actions:[]});});return;}
+ if(action==='remove-choice'){patch(d=>{const e=pick(d);if(e.choices.length<=1)throw Error('Una decisione richiede almeno una scelta');e.choices.splice(Number(info),1);});return;}
+ if(action==='add-requirement'){patch(d=>{const ch=pick(d).choices[Number(info)];ch.when=ch.when||[];if(ch.when.length>=3)throw Error('Massimo tre requisiti');const used=new Set(ch.when.map(x=>x.param));let param=Object.keys(specs).find(k=>!used.has(k))||'tempo.alba';ch.when.push(window.UnifiedConditionBridge511.default(param));});return;}
+ if(action==='remove-requirement'||action==='convert-requirement'){patch(d=>{const [i,j]=info.split(':').map(Number),ch=pick(d).choices[i];if(action==='convert-requirement')ch.when[j]=window.UnifiedConditionBridge511.default('tempo.alba');else{ch.when.splice(j,1);if(!ch.when.length)delete ch.when;}});return;}
+ if(action==='add-action'){patch(d=>{const e=pick(d),ch=e.choices[Number(info)];if(ch.actions.length>=4)throw Error('Massimo quattro effetti');ch.actions.push({op:'stock.food.delta',value:1,target:'main'});});return;}
+ if(action==='remove-action'){patch(d=>{const [i,j]=info.split(':').map(Number);pick(d).choices[i].actions.splice(j,1);});return;}
+ if(action==='add-link'){const source=by('atlasStudioApp').querySelector('[data-kind="linkControl"][data-key="source"]')?.value;const selection=by('atlasStudioApp').querySelector('[data-kind="linkControl"][data-key="choice"]')?.value;if(!source){msg('Seleziona prima un evento precedente.',true);return;}patch(d=>{const e=pick(d);if(e.conditions.length>=5)throw Error('Massimo cinque condizioni: elimina una condizione o libera uno spazio.');const context=selection&&selection!=='*'&&selection.startsWith(source+'#')?selection:source;const c=window.UnifiedConditionBridge511.default('civ.evento_completato');c.context=context;c.value=true;c.compare='eq';e.conditions.push(c);});return;}
+ if(action==='reset-main'){if(confirm('Vuoi ripristinare il catalogo iniziale?')){api.reset();render();}return;}
+}
+function pick(d){const e=d.events.find(x=>x.id===state.selected&&x.mode==='registry');if(!e)throw Error('Seleziona un evento modificabile');return e;}
+function unique(d,base){let id=String(base).toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/^-|-$/g,'').slice(0,51)||'evento';let n=1,candidate=id;while(d.events.some(e=>e.id===candidate)||Object.hasOwn(window.AtlasStudioReserved||{},candidate)){candidate=id+'-'+n++;}return candidate;}
+function uniqueChoice(e){let n=1;while(e.choices.some(c=>c.id==='scelta-'+n))n++;return 'scelta-'+n;}
+function exportCatalog(){
+ try{const d=api.validate(data());const blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='MioCiv_Atlante_Studio_Catalogo_3_5_CANDIDATO.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);msg('Catalogo verificato ed esportato: '+d.events.length+' eventi.');}
+ catch(err){msg('Esportazione bloccata: '+err.message,true);}
+}
+async function importFile(ev){
+ const file=ev.target.files?.[0];if(!file)return;
+ try{if(file.size>400000)throw Error('File superiore a 400 KB');const raw=JSON.parse(await file.text());const checked=api.validate(raw);if(!confirm('Importare '+checked.events.length+' eventi nel catalogo? Il catalogo locale sarà sostituito, senza eliminare eventuali esportazioni precedenti.'))return;api.apply(checked);state.selected=(checked.events.find(x=>x.mode==='registry')||checked.events[0])?.id;state.view='edit';render();msg('Importazione completata e validata: '+checked.events.length+' eventi.');}
+ catch(err){msg('Importazione rifiutata: '+err.message,true);}finally{ev.target.value='';}
+}
+setup();
+})();
