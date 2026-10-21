@@ -32,6 +32,29 @@ function browserProbe(){
    e.value=String(val);e.dispatchEvent(new Event('change',{bubbles:true}));
    if(root.querySelector('#stMessage')?.textContent.includes('non salvata'))throw Error(root.querySelector('#stMessage').textContent);
   };
+  click('view','registry');
+  const indexed=window.AtlasUniversalRegistry.data;
+  if(root.querySelectorAll('.st-registry-entry').length!==125)throw Error('Registro non mostra tutti i 125 lettori');
+  if(!root.querySelector('.st-registry-entry')?.textContent.includes('Tipo')) {
+    root.querySelector('.st-registry-entry')?.setAttribute('open','');
+  }
+  if(!root.querySelector('.st-registry-entry .st-registry-details')?.textContent.includes('Confronti disponibili'))
+    throw Error('Scheda parametro priva dei metadati di confronto');
+  click('registryTab','operations');
+  if(root.querySelectorAll('.st-registry-entry').length!==22)throw Error('Registro non mostra tutte le 22 operazioni');
+  if(!root.querySelector('.st-registry-entry .st-registry-details')?.textContent.includes('Argomenti dichiarati'))
+    throw Error('Scheda operazione priva dei campi');
+  const searchInput=root.querySelector('#stRegistrySearch');
+  searchInput.value='morale.delta';
+  searchInput.dispatchEvent(new Event('input',{bubbles:true}));
+  if(root.querySelectorAll('.st-registry-entry').length!==1)throw Error('Ricerca operazioni non funzionante');
+  click('registryTab','parameters');
+  const freshSearch=root.querySelector('#stRegistrySearch');
+  freshSearch.value='';
+  freshSearch.dispatchEvent(new Event('input',{bubbles:true}));
+  if(root.querySelectorAll('.st-registry-entry').length!==indexed.parameters.length)
+    throw Error('Ricerca parametri non recupera tutte le voci');
+  click('view','edit');
   click('new');
   const first=window.AtlasCatalogAPI.snapshot().events.filter(x=>x.mode==='registry').at(-1).id;
   update('event','title','Le Scorte nella Notte');
