@@ -156,6 +156,17 @@ function browserProbe(){
   click('add-link');
   const later=window.AtlasCatalogAPI.snapshot().events.find(x=>x.id===second);
   if(!later.conditions.some(c=>c.param==='civ.evento_completato'&&c.context===first+'#scelta-1'))throw Error('Collegamento causale non salvato');
+  // Un nativo reale puo' essere sorgente di un evento nuovo, non un secondo motore.
+  const nativeSource=window.AtlasCatalogAPI.snapshot().events.find(x=>x.id==='predatore-caccia');
+  const branch=nativeSource?.choices?.[0]?.id;
+  if(!branch)throw Error('Ramo nativo non disponibile');
+  const sourceOptions=[...root.querySelector('[data-kind="linkControl"][data-key="source"]').options];
+  if(!sourceOptions.some(o=>o.value===nativeSource.id))throw Error('Nativo non collegabile come predecessore');
+  update('linkControl','source',nativeSource.id);
+  update('linkControl','choice',nativeSource.id+'#'+branch);
+  click('add-link');
+  if(!window.AtlasCatalogAPI.snapshot().events.find(x=>x.id===second).conditions.some(c=>c.context===nativeSource.id+'#'+branch))
+    throw Error('Collegamento native -> programmabile non persistito');
   click('view','archive');
   const archiveBox=root.querySelector('#stMain')?.textContent||'';
   if(!archiveBox.includes('memoria-scorte'))throw Error('Contratto Memoria delle scorte assente nell’Archivio');
