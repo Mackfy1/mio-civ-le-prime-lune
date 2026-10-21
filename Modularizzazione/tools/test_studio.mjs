@@ -35,6 +35,22 @@ function browserProbe(){
    e.value=String(val);e.dispatchEvent(new Event('change',{bubbles:true}));
    if(root.querySelector('#stMessage')?.textContent.includes('non salvata'))throw Error(root.querySelector('#stMessage').textContent);
   };
+  // Nativi ammessi: accesso, modifica reale delle scelte e validazione del contratto.
+  click('select','prima-voce');
+  const nativeEditor=root.querySelector('[data-kind="native-json"][data-key="choices"]');
+  if(!nativeEditor)throw Error('Editor delle scelte native non disponibile');
+  const originalNative=window.AtlasCatalogAPI.snapshot();
+  const firstNative=originalNative.events.find(e=>e.id==='prima-voce');
+  if(!firstNative?.choices?.length)throw Error('Scelte native non disponibili');
+  const changed=JSON.parse(nativeEditor.value);
+  changed[0].label='Scelta nativa collaudata';
+  update('native-json','choices',JSON.stringify(changed));
+  const updatedNative=window.AtlasCatalogAPI.snapshot().events.find(e=>e.id==='prima-voce');
+  if(updatedNative.choices[0].label!=='Scelta nativa collaudata')throw Error('Modifica native choices non persistita');
+  window.AtlasCatalogAPI.apply(originalNative);
+  click('select','prima-voce');
+  if(root.querySelector('[data-kind="native-json"][data-key="choices"]')?.value.includes('Scelta nativa collaudata'))
+   throw Error('Ripristino prova native fallito');
   click('view','registry');
   const indexed=JSON.parse(document.getElementById('universalRegistryData').textContent);
   if(root.querySelectorAll('.st-registry-entry').length!==125)throw Error('Registro non mostra tutti i 125 lettori');
