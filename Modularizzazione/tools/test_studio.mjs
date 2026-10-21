@@ -15,6 +15,17 @@ function browserProbe(){
   if(!root||!document.body.classList.contains('atlas-studio-mode'))throw Error('Nuova UI assente · ponte='+!!window.AtlasCatalogAPI+' · registro='+(typeof AtlasUniversalRegistry)+' · classe='+document.body.className+' · jsErrors='+JSON.stringify(window.__studioErrors||[])+' · ultimo elemento='+document.body.lastElementChild?.outerHTML.slice(0,360));
   if(getComputedStyle(document.getElementById('catalog44Dialog')).display!=='none')throw Error('Vecchio editor visibile');
   if(!window.AtlasCatalogAPI)throw Error('Ponte catalogo assente');
+  const nativeCatalog=window.AtlasCatalogAPI.snapshot().events.filter(e=>e.mode==='native-presentation');
+  if(!nativeCatalog.length)throw Error('Contratti nativi non preservati');
+  if([...root.querySelectorAll('#stEventList [data-act="select"]')].some(x=>nativeCatalog.some(n=>n.id===x.dataset.info)))
+    throw Error('Gli eventi nativi compaiono ancora nella biblioteca di lavoro');
+  if(root.querySelector('#stFilter'))throw Error('Il filtro nativo esiste ancora nello Studio');
+  const archiveButton=root.querySelector('[data-act="view"][data-info="archive"]');
+  if(!archiveButton)throw Error('Archivio consultabile assente');
+  archiveButton.click();
+  if(!root.querySelector('.st-table')?.textContent.includes('Nativo collegato'))throw Error('Nativi assenti dall’archivio');
+  root.querySelector('[data-act="view"][data-info="edit"]').click();
+
   const click=(action,info)=>{const sel='[data-act="'+action+'"]'+(info!==undefined?'[data-info="'+info+'"]':'');const e=root.querySelector(sel);if(!e)throw Error('Pulsante non trovato: '+sel);e.click();};
   const update=(kind,key,val,i=null,j=null)=>{
    const selector='[data-kind="'+kind+'"][data-key="'+key+'"]'+(i!==null?'[data-i="'+i+'"]':'')+(j!==null?'[data-j="'+j+'"]':'');
