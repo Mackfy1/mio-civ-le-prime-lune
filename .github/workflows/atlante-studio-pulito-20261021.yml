@@ -1,7 +1,7 @@
 name: Mio Civ - Atlante Studio senza eventi
 on:
   push:
-    branches: [feat/atlante-studio-senza-eventi-20261021, feat/eventi-prima-voce-guide-20261021, feat/studio-istituzioni-pacchetto-unico-20261022 , fix/importazione-progetto-atlante-20261022, fix/istituzioni-visibili-atlante-20261022]
+    branches: [feat/atlante-studio-senza-eventi-20261021, feat/eventi-prima-voce-guide-20261021, feat/studio-istituzioni-pacchetto-unico-20261022 , fix/importazione-progetto-atlante-20261022, fix/istituzioni-visibili-atlante-20261022 , fix/atlante-salvataggio-html-avvio-20261022]
   pull_request:
     paths: ['Modularizzazione/**','.github/workflows/atlante-studio-pulito-20261021.yml']
 permissions:
