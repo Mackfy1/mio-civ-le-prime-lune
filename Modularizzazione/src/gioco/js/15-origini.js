@@ -95,7 +95,7 @@ const OriginEngine={
         o.activeExpeditionId='origin-explorers';
       }else{o.id='nuove-terre';o.target=null;}
     }
-    note('cronaca',this.title(o),this.description(o),'r1');
+    // La storia dell'origine resta nella memoria sociale, non nella cronaca eventi.
     S.social=SocialEngine.normalize(S.social);
     SocialEngine.remember('origine',this.title(o)+'. '+this.description(o));
   },
