@@ -124,8 +124,8 @@ function identity(e){
  return panel('Identità dell’evento','Titolo e storia sono dati editoriali, non codice eseguibile.',
  '<div class="st-grid2">'+field('ID univoco',e.id,{kind:'event',key:'id'})+field('Modalità',e.delivery,{kind:'event',key:'delivery'},[['decision','Decisione con scelte'],['chronicle','Cronaca automatica']])+'</div>'+
  field('Titolo mostrato nel Gioco',e.title,{kind:'event',key:'title'})+field('Testo narrativo completo',e.text,{kind:'event',key:'text',multiline:true,long:true})+
- '<p class="st-hint">Categorie e varianti narrative multiple non appartengono ancora al formato eseguibile 3.5. Non verranno aggiunte proprietà ignorate dal Gioco.</p>')+
- panel('Anteprima narrativa','Questa è una resa editoriale, non una simulazione della partita.','<article class="st-preview"><div class="st-kicker">Una storia nelle Prime Lune</div><h3>'+esc(e.title)+'</h3><p>'+esc(e.text)+'</p>'+(e.choices||[]).map(ch=>'<button type="button">'+esc(ch.label)+'</button>').join('')+'</article>');
+ '<div class="st-block"><b>Variabili narrative supportate dal Gioco</b>: <code>{{giorno}}</code> <code>{{regione}}</code> <code>{{specie}}</code>. Usa soltanto le variabili riconosciute; non scrivere <code>{{originale}}</code> nei nuovi eventi. Varianti multiple condizionali richiedono un nuovo contratto runtime e non sono attive.</div>')+
+ panel('Anteprima narrativa','Questa è una resa editoriale, non una simulazione della partita.','<article class="st-preview"><div class="st-kicker">Una storia nelle Prime Lune</div><h3>'+esc(e.title)+'</h3><p>'+esc(e.text)+'</p>'+(e.choices||[]).map(ch=>'<div class="st-preview-choice"><strong>'+esc(ch.label)+'</strong><p>'+esc(ch.description)+'</p></div>').join('')+'</article>');
 }
 function activation(e){
  let body='<div class="st-grid3">'+field('Probabilità (%)',e.activation.chance,{kind:'activation',key:'chance'})+
