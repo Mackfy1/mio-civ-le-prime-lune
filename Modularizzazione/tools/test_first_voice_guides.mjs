@@ -69,7 +69,7 @@ try{
   if(S.social.institution?.id!==gov||S.day!==12)throw Error('Fondazione fallita o alba avanzata '+gov);
   if(S.pending?.eventId!=='governo-riconoscimento')throw Error('Collegamento immediato assente '+gov);
   ev=EventLab.event(S.pending);
-  if(!ev.text.includes(intro))throw Error('Introduzione istituzione non coerente '+gov);
+  if(!ev.text.includes(intro))throw Error('Introduzione istituzione non coerente '+gov+': '+JSON.stringify({expected:intro,actual:ev.text,institution:S.social.institution?.id}));
   const relevant=ev.choices.filter(x=>x[2].startsWith(gov+'--'));
   if(ev.choices.length!==relevant.length||relevant.length!== (gov==='consiglio-anziani'?1:4))throw Error('Criteri non filtrati '+gov+': '+ev.choices.length);
   const selectedIndex=ev.choices.findIndex(x=>x[2]===gov+'--'+criterion);
