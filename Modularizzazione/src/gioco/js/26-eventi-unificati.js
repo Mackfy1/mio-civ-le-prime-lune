@@ -215,7 +215,7 @@ const EventLabRules={
    const parts=c.op.split('.'),actual=parts[0]==='stock'?facts.stock?.[parts[1]]:facts[parts[0]];
    return {op:c.op,target:c.value,actual,pass:Number.isFinite(actual)&&(parts[parts.length-1]==='lte'?actual<=c.value:actual>=c.value)};
   });
-  return {eligible:checks.every(c=>c.pass),checks,choices:e.choices.map(choice=>{
+  return {eligible:e.conditionMode==='or'?checks.some(c=>c.pass===true):checks.every(c=>c.pass===true),checks,choices:e.choices.map(choice=>{
    let morale=facts.morale;const notes=[],resources=[];
    for(const a of choice.actions){
     if(a.op==='morale.delta')morale=Math.max(0,Math.min(100,morale+a.value));
