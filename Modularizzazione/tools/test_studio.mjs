@@ -82,6 +82,11 @@ function browserProbe(){
   if(window.AtlasCatalogAPI.snapshot().events.find(x=>x.id===first).choices[0].actions[0].delayDays!==3)
     throw Error('Ritardo in albe non persistito');
   click('toggle-delay','0:0');
+  click('section','targets');
+  update('action','target','r1',0,0);
+  if(window.AtlasCatalogAPI.snapshot().events.find(x=>x.id===first).choices[0].actions[0].target!=='r1')throw Error('Destinatario non salvato');
+  update('action','target','main',0,0);
+  click('section','choices');
 
   click('add-action','0');
   update('action','op','morale.delta',0,1);
