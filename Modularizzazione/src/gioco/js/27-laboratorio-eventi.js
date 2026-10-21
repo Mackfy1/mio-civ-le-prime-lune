@@ -24,16 +24,27 @@ const EventLab={
    get ledger(){return S.eventLab.ledger;}};
  },
  current(){return this.state().pack;},
+ recordSignal(signalId,ctx,eventId,outcome,reason){
+  // Ring buffer diagnostico persistito con lo stato normale, mai nel feed del giocatore.
+  const lab=S.eventLab||(S.eventLab={enabled:false,ledger:{}});
+  if(!Array.isArray(lab.signalHistory))lab.signalHistory=[];
+  lab.signalHistory.push({day:S.day,signalId,eventId:eventId||null,outcome,reason,
+   regionId:String(ctx?.regionId||''),species:String(ctx?.species||'').slice(0,80)});
+  if(lab.signalHistory.length>60)lab.signalHistory.splice(0,lab.signalHistory.length-60);
+ },
  receiveSignal(signalId,ctx){
-  // Il segnale arriva dal motore proprietario solo DOPO che ha aggiornato le conseguenze.
-  // Non attiva lo scheduler per alba e non ripete alcuna mutazione della fauna.
-  const e=this.current().drafts.find(x=>x.triggerSource===signalId&&x.delivery==='chronicle');
-  if(!e)return false;
+  // Il motore proprietario ha gia' registrato le conseguenze dell'incontro.
+  const context=ctx||{},e=this.current().drafts.find(x=>x.triggerSource===signalId&&x.delivery==='chronicle');
+  if(!e){this.recordSignal(signalId,context,null,'unhandled','Nessuna definizione contestuale installata');return false;}
   const facts={day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()};
-  if(!EventLabRules.preview(e,facts).eligible)return true;
-  const ledger=this.state().ledger,previous=ledger[e.id];
-  if(!EventSchedule59.assess(e,previous,S.day,S.world?.seed||'').eligible)return true;
-  const context=ctx||{},render=v=>String(v).replaceAll('{{giorno}}',String(S.day))
+  if(!EventLabRules.preview(e,facts).eligible){
+   this.recordSignal(signalId,context,e.id,'filtered','Condizioni non soddisfatte');return true;
+  }
+  const ledger=this.state().ledger,previous=ledger[e.id],schedule=EventSchedule59.assess(e,previous,S.day,S.world?.seed||'');
+  if(!schedule.eligible){
+   this.recordSignal(signalId,context,e.id,'filtered','Programmazione: '+String(schedule.reason||'non ammissibile'));return true;
+  }
+  const render=v=>String(v).replaceAll('{{giorno}}',String(S.day))
    .replaceAll('{{regione}}',String(context.region||''))
    .replaceAll('{{specie}}',String(context.species||''))
    .replaceAll('{{luogo}}',String(context.location||''));
@@ -41,6 +52,7 @@ const EventLab={
   const pending=EventSchedule59.pending(previous,key,S.day);
   note('cronaca',render(e.title),render(e.text),context.regionId||null);
   ledger[e.id]=EventSchedule59.done(pending,S.day,null,'chronicle');
+  this.recordSignal(signalId,context,e.id,'accepted','Cronaca prodotta');
   return true;
  },
 
@@ -216,6 +228,7 @@ const EventLab={
       speciesEligible:!rule||eligibleSpecies.length>0,choicesEligible:e.delivery==='chronicle'||choices.some(c=>c.available),
       overall:evaluation.eligible&&schedule.eligible&&(!rule||eligibleSpecies.length>0)?(e.triggerSource?'awaiting-signal':(e.delivery==='chronicle'||choices.some(c=>c.available)?'eligible':'blocked')):'blocked',
       note:e.triggerSource?'Il rapporto fotografa lo stato corrente: non certifica la ricezione futura del segnale.':'Valutazione periodica, senza esecuzione.'},
+    signalHistory:(Array.isArray(S.eventLab?.signalHistory)?S.eventLab.signalHistory:[]).filter(row=>row.eventId===e.id||(row.eventId===null&&row.signalId===e.triggerSource)).slice(-20).reverse(),
     delivery:e.delivery,choices,species:eligibleSpecies,
     sandbox:choices.map((choice,i)=>({choiceId:choice.id,...this.sandboxChoice(e,e.choices[i],eligibleSpecies[0]||null)}))};
   });
