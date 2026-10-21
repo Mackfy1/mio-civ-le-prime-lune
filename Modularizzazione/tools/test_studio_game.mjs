@@ -528,6 +528,43 @@ try{
     if(!pass())throw Error('Legame perduto dopo ricaricamento');
    }finally{S=JSON.parse(original);}
   }
+  // Catene ramificate: ogni scelta precedente sblocca un solo seguito.
+  {
+   const original=JSON.stringify(S),saved=localStorage.getItem('miociv-v162-unified-pilot-local');
+   try{
+    const branches=['assemblea','convivio','rinviare'];
+    const successors=['dopo-assemblea-al-fuoco','dopo-convivio-al-fuoco','dopo-rinvio-al-fuoco'];
+    const rule=choice=>({op:'state.check',param:'civ.evento_completato',compare:'eq',target:'global',
+     value:true,context:'consiglio-morale-fragile#'+choice});
+    for(let i=0;i<branches.length;i++){
+     S.eventLab.ledger={'consiglio-morale-fragile':{status:'done',key:'branch',day:20,
+       resolvedDay:20,choiceId:branches[i],delivery:'decision'}};
+     for(let j=0;j<branches.length;j++){
+      const ok=UnifiedConditionBridge511.observe(rule(branches[j]),c=>UnifiedConditionBridge511.readGame(c)).pass;
+      if(ok!==(i===j))throw Error('Ramo erroneo: '+branches[i]+' / '+successors[j]);
+     }
+    }
+    // Scenario di una conseguenza differita reale senza duplicazioni.
+    const main=ResourceEventDelta57.settlements(S)[0];
+    if(!main)throw Error('Nessun campo per test catene');
+    S.day=24;S.morale=40;
+    const due={id:'ramo:ascoltare:0',eventId:'dopo-rinvio-al-fuoco',choiceId:'ascoltare',
+      dueDay:26,action:{op:'morale.delta',value:1},status:'pending'};
+    S.eventLab.deferred=[due];
+    const before=S.morale;
+    EventLab.processDeferred();
+    if(S.morale!==before)throw Error('Conseguenza anticipata');
+    S.day=26;EventLab.processDeferred();
+    if(S.morale!==before+1||S.eventLab.deferred[0].status!=='done')throw Error('Conseguenza differita mancante');
+    S=normalizeSave(JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local')));
+    EventLab.processDeferred();
+    if(S.morale!==before+1)throw Error('Conseguenza differita duplicata');
+   }finally{
+    S=JSON.parse(original);
+    if(saved===null)localStorage.removeItem('miociv-v162-unified-pilot-local');
+    else localStorage.setItem('miociv-v162-unified-pilot-local',saved);
+   }
+  }
   out.ok=true;out.id=id;out.follow=followId;out.activated=activated;out.moraleFrom=initialMorale;out.moraleTo=S.morale;out.foodFrom=initialFood;out.foodTo=initialFood-1;out.repeatPrevented=!twice;
  }catch(e){out.error=String(e.stack||e);}
  const el=document.createElement('pre');el.id='miociv-e2e';el.textContent=JSON.stringify(out);document.body.append(el);
