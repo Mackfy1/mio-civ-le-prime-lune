@@ -176,7 +176,7 @@ const UnifiedCatalogRules44={
   const linkedPrerequisite=c=>c.op==='state.check'&&c.param==='civ.evento_completato'&&
     (c.compare==='eq'&&c.value===true||c.compare==='ne'&&c.value===false);
   const dependencies=new Map(custom.map(e=>[e.id,e.conditions.filter(linkedPrerequisite)
-    .map(c=>c.context).filter(id=>customIds.has(id))]));
+    .map(c=>c.context.split('#')[0]).filter(id=>customIds.has(id))]));
   const finished=new Set(),walking=new Set();
   function visitDependency(id){
    if(walking.has(id))throw Error('Collegamenti fra eventi ciclici senza ingresso: '+id);
