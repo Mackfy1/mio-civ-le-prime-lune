@@ -33,7 +33,7 @@ function browserProbe(){
    if(root.querySelector('#stMessage')?.textContent.includes('non salvata'))throw Error(root.querySelector('#stMessage').textContent);
   };
   click('view','registry');
-  const indexed=window.AtlasUniversalRegistry.data;
+  const indexed=JSON.parse(document.getElementById('universalRegistryData').textContent);
   if(root.querySelectorAll('.st-registry-entry').length!==125)throw Error('Registro non mostra tutti i 125 lettori');
   if(!root.querySelector('.st-registry-entry')?.textContent.includes('Tipo')) {
     root.querySelector('.st-registry-entry')?.setAttribute('open','');
