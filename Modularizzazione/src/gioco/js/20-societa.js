@@ -804,10 +804,10 @@ Di quale usanza parlerà prima la comunità?`,
   if(S.pending||S.expeditionReports?.length||populations()<=0)return false;
   this.auditFirstPact();this.auditCollectiveChoice();
   if(!S.stockTradition?.originDone&&S.day>=this.activationDay('memoria-scorte',3)){S.pending={kind:'social',eventId:'stock-first-memory'};note('decisioni','La fame alle nostre spalle','La comunità impara a confrontare le politiche delle scorte e delle cure: tutte le riserve saranno selezionabili dopo la decisione.');return true;}
-  if(!social.formative.institution&&S.day>=this.activationDay('prima-voce',12)&&S.day<=3600){S.pending={kind:'social',eventId:'first-voice'};
+  if(!social.formative.institution&&!EventLab.institutionPilotReady()&&S.day>=this.activationDay('prima-voce',12)&&S.day<=3600){S.pending={kind:'social',eventId:'first-voice'};
    note('decisioni','La Prima Voce','La comunità deve riconoscere una prima forma di coordinamento.');return true;}
   // Anche una vecchia partita può completare la nuova scelta, senza cambiare la guida già scelta.
-  if(social.formative.institution&&!social.formative.institutionSelection&&social.institution?.id){
+  if(social.formative.institution&&!social.formative.institutionSelection&&social.institution?.id&&!EventLab.institutionPilotReady()){
    S.pending={kind:'social',eventId:'institution-selection',institutionId:social.institution.id};
    note('decisioni','Il riconoscimento delle guide','La comunità deve stabilire quale qualità riconoscere nelle proprie guide.');return true;
   }
