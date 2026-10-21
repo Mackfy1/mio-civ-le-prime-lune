@@ -1,0 +1,91 @@
+
+/* Atlante Studio: interfaccia indipendente dai pannelli v5.x */
+body.atlas-studio-mode{margin:0;background:#101a1a;color:#e8e6db;overflow:hidden;font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+body.atlas-studio-mode > :not(#atlasStudioApp){display:none!important}
+#atlasStudioApp{position:fixed;inset:0;display:flex;flex-direction:column;z-index:25000;background:#121e1f;color:#e7e7dc;letter-spacing:normal}
+#atlasStudioApp *{box-sizing:border-box}
+#atlasStudioApp button,#atlasStudioApp input,#atlasStudioApp textarea,#atlasStudioApp select{font:inherit}
+#atlasStudioApp button{cursor:pointer;transition:background .15s,border-color .15s;white-space:normal}
+#atlasStudioApp button:focus-visible,#atlasStudioApp input:focus-visible,#atlasStudioApp textarea:focus-visible,#atlasStudioApp select:focus-visible{outline:2px solid #e9b76a;outline-offset:2px}
+#atlasStudioApp button:disabled{cursor:not-allowed;opacity:.43}
+#atlasStudioApp .st-header{display:flex;align-items:center;justify-content:space-between;padding:17px 27px;border-bottom:1px solid #324446;background:#172426;gap:20px}
+#atlasStudioApp .st-logo{display:flex;align-items:center;gap:13px}
+#atlasStudioApp .st-emblem{width:47px;height:47px;display:grid;place-items:center;border:1px solid #bc9967;border-radius:12px;font-size:25px;color:#e9bd74;background:#2a3834}
+#atlasStudioApp .st-logo strong{font-size:18px;letter-spacing:.14em;display:block;font-weight:800}
+#atlasStudioApp .st-logo small,#atlasStudioApp .st-kicker{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.16em;color:#a4b2ae;font-weight:700}
+#atlasStudioApp .st-head-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#atlasStudioApp .st-tag{font-size:12px;background:#293d39;border:1px solid #47685e;padding:7px 12px;border-radius:99px;color:#c6dbc9}
+#atlasStudioApp .st-btn{border:1px solid #51625e;border-radius:9px;background:#243534;color:#f2f1e9;padding:10px 14px;font-size:13px;font-weight:650}
+#atlasStudioApp .st-btn:hover{background:#344944}
+#atlasStudioApp .st-btn-primary{background:#e0b574;border-color:#e0b574;color:#1e2828}
+#atlasStudioApp .st-btn-primary:hover{background:#f0c88a}
+#atlasStudioApp .st-btn-danger{border-color:#76514d;color:#ffbbb2}
+#atlasStudioApp .st-layout{display:grid;grid-template-columns:80px minmax(245px,300px) minmax(0,1fr);flex:1;min-height:0}
+#atlasStudioApp .st-rail{background:#132021;border-right:1px solid #304442;padding:22px 10px;display:flex;flex-direction:column;align-items:stretch;gap:10px}
+#atlasStudioApp .st-rail button{border:1px solid transparent;background:transparent;border-radius:12px;color:#aabbba;padding:13px 3px;font-size:11px;display:flex;gap:6px;align-items:center;flex-direction:column}
+#atlasStudioApp .st-rail button span{font-size:22px;line-height:24px}
+#atlasStudioApp .st-rail button.on{background:#31453e;color:#f9e2b9;border-color:#576950}
+#atlasStudioApp .st-library{background:#1a2a2a;border-right:1px solid #324647;display:flex;flex-direction:column;min-height:0}
+#atlasStudioApp .st-library-head{padding:23px 20px 16px;border-bottom:1px solid #304443}
+#atlasStudioApp .st-library-head h2{font-size:19px;margin:6px 0 15px;color:#f5efe3}
+#atlasStudioApp .st-search,#atlasStudioApp .st-field input,#atlasStudioApp .st-field textarea,#atlasStudioApp .st-field select,#atlasStudioApp .st-library select{width:100%;border:1px solid #526864;border-radius:8px;background:#172625;color:#e9eae1;padding:10px 11px;min-width:0}
+#atlasStudioApp input[type=number]{font-variant-numeric:tabular-nums}
+#atlasStudioApp .st-list{padding:12px;overflow-y:auto;flex:1;min-height:0}
+#atlasStudioApp .st-event{display:block;width:100%;text-align:left;background:transparent;color:#dfe7dd;border:1px solid transparent;border-radius:12px;padding:13px 14px;margin-bottom:5px}
+#atlasStudioApp .st-event:hover{background:#273b38}
+#atlasStudioApp .st-event.active{border-color:#ac8655;background:#33433d}
+#atlasStudioApp .st-event strong{display:block;font-size:14px;font-weight:650}
+#atlasStudioApp .st-event small{display:block;color:#9fb5ae;font-size:11px;margin-top:6px;overflow-wrap:anywhere}
+#atlasStudioApp .st-dot{width:7px;height:7px;display:inline-block;border-radius:50%;background:#e8b972;margin-right:7px}
+#atlasStudioApp .st-dot.native{background:#88b5ad}
+#atlasStudioApp .st-dot.old{background:#879394}
+#atlasStudioApp .st-list-count{color:#aab9ad;font-size:12px;padding-top:13px}
+#atlasStudioApp .st-main{min-height:0;overflow:auto;position:relative;background:radial-gradient(ellipse at 80% 0,#263838 0,transparent 46%),#162324}
+#atlasStudioApp .st-worktop{max-width:1220px;margin:auto;padding:33px 37px 0}
+#atlasStudioApp .st-worktop h1{font-size:29px;font-weight:760;line-height:1.17;letter-spacing:-.035em;margin:6px 0 10px;color:#fbf4e5}
+#atlasStudioApp .st-worktop p{color:#b1c1bb;margin:0}
+#atlasStudioApp .st-content{max-width:1220px;padding:20px 37px 55px;margin:auto}
+#atlasStudioApp .st-progress{display:flex;gap:7px;flex-wrap:wrap;margin-top:26px;padding-bottom:13px;border-bottom:1px solid #405252}
+#atlasStudioApp .st-progress button{padding:11px 15px;border:0;background:transparent;color:#b0c5bd;border-radius:9px;font-size:12px;font-weight:650}
+#atlasStudioApp .st-progress button.on{color:#f5e1b7;background:#415046}
+#atlasStudioApp .st-panel{border:1px solid #415655;background:#223232e8;border-radius:15px;margin:17px 0;padding:23px;box-shadow:0 8px 25px #0913131c}
+#atlasStudioApp .st-panel h3{font-size:19px;color:#fbf0db;margin:0 0 6px}
+#atlasStudioApp .st-panel>p{color:#afc2b9;margin:0 0 18px;font-size:13px}
+#atlasStudioApp .st-grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+#atlasStudioApp .st-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+#atlasStudioApp .st-field{display:block;font-size:12px;font-weight:650;color:#b6c9be;margin-bottom:13px;min-width:0}
+#atlasStudioApp .st-field>span{display:block;margin-bottom:6px}
+#atlasStudioApp .st-field textarea{resize:vertical;min-height:128px}
+#atlasStudioApp .st-field .st-tall{min-height:190px}
+#atlasStudioApp .st-hint{font-size:12px;color:#abc3b8;line-height:1.5;margin:6px 0}
+#atlasStudioApp .st-muted{color:#94a9a5;font-size:12px}
+#atlasStudioApp .st-row{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:12px 0}
+#atlasStudioApp .st-subcard{border:1px solid #425754;background:#1a2a2a;border-radius:12px;padding:17px;margin:12px 0}
+#atlasStudioApp .st-subcard h4{font-size:15px;color:#f5e5c7;margin:0 0 13px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+#atlasStudioApp .st-subcard h4 small{font-weight:400;color:#a3b8b3}
+#atlasStudioApp .st-empty{padding:32px;border:1px dashed #56726c;border-radius:12px;text-align:center;color:#a8beb5}
+#atlasStudioApp .st-preview{background:#efe4cb;color:#322f2b;padding:25px;border-radius:10px;margin:14px 0;max-width:700px}
+#atlasStudioApp .st-preview h3{color:#2a3029;font-family:Georgia,serif;font-size:23px}
+#atlasStudioApp .st-preview p{color:#373a36}
+#atlasStudioApp .st-preview button{background:#415447;color:#f6ebce;border:0;padding:11px 15px;border-radius:7px;display:block;width:100%;text-align:left;margin-top:8px}
+#atlasStudioApp .st-alert{padding:14px 17px;border-radius:10px;background:#2d4141;border:1px solid #54716c;color:#d7e2d9}
+#atlasStudioApp .st-alert.warn{background:#473c31;border-color:#b28c58;color:#ffe2b4}
+#atlasStudioApp .st-footer{padding:12px 23px;background:#172527;border-top:1px solid #374746;display:flex;justify-content:space-between;align-items:center;gap:18px;font-size:12px;color:#b3c4b9}
+#atlasStudioApp .st-status{max-width:82%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#atlasStudioApp .st-map{border:1px solid #425b59;background:#152728;border-radius:13px;overflow:auto;height:min(68vh,720px);position:relative}
+#atlasStudioApp .st-map svg{min-width:950px;min-height:600px;width:100%;height:100%}
+#atlasStudioApp .st-link{stroke:#bf9864;stroke-width:2;fill:none}
+#atlasStudioApp .st-mapnode rect{fill:#324841;stroke:#698277;stroke-width:1.5;rx:12}
+#atlasStudioApp .st-mapnode text{fill:#f9f1df;font-size:14px}
+#atlasStudioApp .st-mapnode{cursor:pointer}
+#atlasStudioApp .st-mapnode:hover rect{stroke:#e7b775;stroke-width:3}
+#atlasStudioApp .st-mapnode.historical rect{fill:#333e41;stroke:#687878}
+#atlasStudioApp .st-table{width:100%;border-collapse:collapse}
+#atlasStudioApp .st-table td,#atlasStudioApp .st-table th{padding:11px 12px;text-align:left;border-bottom:1px solid #425753;font-size:13px}
+#atlasStudioApp .st-table th{color:#e0c18a}
+#atlasStudioApp .st-block{border-left:3px solid #b99a6c;padding:12px 14px;background:#2c3935;margin:14px 0;font-size:13px;color:#d6e1d8}
+#atlasStudioApp .st-file{display:none}
+#atlasStudioApp .st-tools{display:flex;gap:7px;flex-wrap:wrap}
+#atlasStudioApp .st-badge{border:1px solid #5d7b6e;padding:3px 8px;color:#cadec9;border-radius:99px;font-size:10px;text-transform:uppercase;letter-spacing:.06em}
+@media(max-width:1100px){#atlasStudioApp .st-layout{grid-template-columns:66px 235px minmax(0,1fr)}#atlasStudioApp .st-content,#atlasStudioApp .st-worktop{padding-left:20px;padding-right:20px}#atlasStudioApp .st-grid3{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){#atlasStudioApp .st-layout{display:flex;flex-direction:column}#atlasStudioApp .st-rail{flex-direction:row;gap:3px;padding:5px;overflow-x:auto;flex:0}#atlasStudioApp .st-rail button{padding:7px;min-width:70px}#atlasStudioApp .st-rail button span{font-size:17px}#atlasStudioApp .st-library{max-height:170px;flex:0}#atlasStudioApp .st-library-head{padding:10px}#atlasStudioApp .st-library-head h2,#atlasStudioApp .st-list{display:none}#atlasStudioApp .st-head-right .st-tag{display:none}#atlasStudioApp .st-grid2,#atlasStudioApp .st-grid3{grid-template-columns:1fr}#atlasStudioApp .st-header{padding:8px}#atlasStudioApp .st-progress{flex-wrap:nowrap;overflow-x:auto}#atlasStudioApp .st-progress button{flex-shrink:0}}
