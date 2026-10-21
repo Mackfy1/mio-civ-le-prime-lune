@@ -258,8 +258,9 @@ const EventLabRules={
 /* Bridge di compatibilità: ONE catalog; state.eventLab stores only ledger and enable flag. */
 const UnifiedCatalog44={
  original:JSON.parse(document.getElementById('unifiedCatalogData').textContent),
- baseline:[...JSON.parse(document.getElementById('unifiedEventsData').textContent).events,...JSON.parse(document.getElementById('unifiedCatalogData').textContent).events.filter(e=>e.mode==='native-presentation'&&!JSON.parse(document.getElementById('unifiedEventsData').textContent).events.some(x=>x.id===e.id)&&!NativeContracts53.approved.some(x=>x.id===e.id))],
- clean(p){return UnifiedCatalogRules44.clean(p,this.baseline,NativeSlotRegistry,NativeContracts53.templates());},
+ baseline:[],
+
+ clean(p){return UnifiedCatalogRules44.clean(Array.isArray(p?.events)?{...p,events:p.events.filter(e=>e.mode!=='native-presentation')}:p,[],{},[]);},
  default(){return this.clean(this.original);},
  current(){return S.unifiedCatalog;},
  install(input){
