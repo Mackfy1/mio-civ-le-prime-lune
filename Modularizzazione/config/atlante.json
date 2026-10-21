@@ -3,8 +3,8 @@
   "name": "atlante",
   "base": {
     "path": "dist/MioCiv_Atlante_Modulare_CANDIDATO.html",
-    "git_blob_sha": "869b929be78c7ed039ef7428cc6872fd752b126b",
-    "bytes": 610190,
+    "git_blob_sha": "cbd942177e8b10b5be94ba9d898bfe101aaf9530",
+    "bytes": 617779,
     "base_head": "e42762d2ec083baa473e21faef108a7264026021"
   },
   "template": "src/atlante/template.html",
@@ -110,7 +110,8 @@
         "src/atlante/js/13-registro-universale.js",
         "src/condivisi/catalogo-istituzioni.js",
         "src/atlante/js/14-studio-eventi.js",
-        "src/atlante/js/15-catalogo-istituzioni.js"
+        "src/atlante/js/15-catalogo-istituzioni.js",
+        "src/condivisi/pacchetto-atlante.js"
       ]
     }
   ],

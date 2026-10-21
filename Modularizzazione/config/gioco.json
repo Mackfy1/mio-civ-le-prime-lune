@@ -3,8 +3,8 @@
   "name": "gioco",
   "base": {
     "path": "dist/MioCiv_Gioco_Modulare_CANDIDATO.html",
-    "git_blob_sha": "73437dc5ccc4fdca36b83d5f9c2e4862b786c723",
-    "bytes": 1560568,
+    "git_blob_sha": "00c75797106fa3f03760ef8202386f569d5cf651",
+    "bytes": 1567594,
     "base_head": "e42762d2ec083baa473e21faef108a7264026021"
   },
   "template": "src/gioco/template.html",
@@ -85,7 +85,8 @@
         "src/gioco/js/37-impostazioni-interfaccia.js",
         "src/gioco/js/38-import-export-bootstrap.js",
         "src/gioco/js/39-laboratorio-regioni.js",
-        "src/gioco/js/40-catalogo-istituzioni.js"
+        "src/gioco/js/40-catalogo-istituzioni.js",
+        "src/condivisi/pacchetto-atlante.js"
       ]
     }
   ],

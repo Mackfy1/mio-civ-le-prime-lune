@@ -1,7 +1,7 @@
 name: Mio Civ - Atlante Studio senza eventi
 on:
   push:
-    branches: [feat/atlante-studio-senza-eventi-20261021, feat/eventi-prima-voce-guide-20261021]
+    branches: [feat/atlante-studio-senza-eventi-20261021, feat/eventi-prima-voce-guide-20261021, feat/studio-istituzioni-pacchetto-unico-20261022]
   pull_request:
     paths: ['Modularizzazione/**','.github/workflows/atlante-studio-pulito-20261021.yml']
 permissions:
@@ -24,6 +24,8 @@ jobs:
       - name: Eventi istituzionali storici (solo branch eventi)
         if: startsWith(github.head_ref, 'feat/eventi-prima-voce-guide-') || startsWith(github.ref_name, 'feat/eventi-prima-voce-guide-')
         run: node Modularizzazione/tools/test_first_voice_guides.mjs
+      - name: Pacchetto unico e editor visuale
+        run: node Modularizzazione/tools/test_atlas_project.mjs
       - name: Browser Gioco e Atlante
         run: python3 Modularizzazione/tools/browser_probe.py
       - name: Pubblica HTML generati
