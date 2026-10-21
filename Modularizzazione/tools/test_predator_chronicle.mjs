@@ -140,6 +140,14 @@ const probe=String.raw`
    S.eventLab=S.eventLab||{};S.eventLab.enabled=true;S.eventLab.ledger={};S.eventLab.lastActivationDay=null;
    S.unifiedCatalog.events=S.unifiedCatalog.events.filter(e=>e.mode!=='registry'||['governo-fondazione','governo-riconoscimento'].includes(e.id));
    if(!EventLab.institutionPilotReady())throw Error('Pilota istituzionale non riconosciuto');
+   // Un catalogo incompleto non può sopprimere la sequenza istituzionale.
+   const chain=S.unifiedCatalog.events.find(e=>e.id==='governo-riconoscimento');
+   const compromised=chain.choices[0].when;
+   chain.choices[0].when=[];
+   if(EventLab.institutionPilotReady())throw Error('Il pilota incompleto ha disattivato il nativo');
+   chain.choices[0].when=compromised;
+   if(!EventLab.institutionPilotReady())throw Error('Il ripristino del contratto non riattiva il pilota');
+
    SocialEngine.tick();
    if(S.pending?.eventId==='first-voice')throw Error('Vecchia Prima Voce duplicata dal motore');
    if(!EventLab.evaluateNow()||S.pending?.eventId!=='governo-fondazione')throw Error('Fondazione programmabile non attivata');
