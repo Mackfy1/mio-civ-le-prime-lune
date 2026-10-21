@@ -2296,7 +2296,7 @@ const RationPolicy={
  label(){return this.modes.find(m=>m[0]===this.current())[1];}
 };
 const StockEngine={
- initial(){return {known:['libero'],originDone:false,originChoice:null,originDay:null};},
+ initial(){return {known:POLICY.map(p=>p[0]),originDone:true,originChoice:'senza-evento',originDay:null};},
  normalize(raw,policy='libero',regions={}){
   const existed=raw&&typeof raw==='object',v=existed?{...this.initial(),...raw}:this.initial();
   if(!existed){v.originDone=true;v.originChoice='partita-precedente';}
@@ -2307,7 +2307,12 @@ const StockEngine={
   // v1.51: migrazione retrocompatibile per i prologhi già affrontati.
   if(v.originDone&&v.originChoice&&v.originChoice!=='partita-precedente')for(const id of valid)known.add(id);
   for(const r of Object.values(regions||{}))if(valid.includes(r?.local?.policy))known.add(r.local.policy);
-  v.known=valid.filter(k=>known.has(k));return v;
+  // Rimossa la scelta narrativa che sbloccava le politiche: rendi disponibili
+  // tutte le regole economiche, senza cambiare la politica scelta né le scorte.
+  v.known=[...valid];
+  v.originDone=true;
+  if(!v.originChoice)v.originChoice='senza-evento';
+  return v;
  },
  known(id){return id==='libero'||(S.stockTradition?.known||[]).includes(id);},
  label(id){return POLICY.find(x=>x[0]===id)?.[1]||'Consumo ordinario';},
