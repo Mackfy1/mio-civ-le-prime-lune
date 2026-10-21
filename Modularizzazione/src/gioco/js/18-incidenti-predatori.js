@@ -59,7 +59,8 @@ const PredatorIncidentEngine={
     const animal=this.choose(info,id);if(!animal)return null;
     const location=this.location(r,id),species=animal.name.toLowerCase(),place=displayName(id);
     // La rimozione editoriale non inibisce il motore. Solo il flag validato per questo engine lo fa.
-    if(S.unifiedCatalog?.events?.some(e=>e.id==='predatore-'+location&&e.mode==='native-presentation'&&e.disabled===true))return null;
+    const contract=S.unifiedCatalog?.events?.find(e=>e.id==='predatore-'+location&&e.mode==='native-presentation');
+    if(contract?.disabled===true||S.day<(contract?.nativeStartDay??1))return null;
     if(!r.faunaKnowledge)r.faunaKnowledge={};
     FaunaKnowledgeV138.record(r,id,animal.name,'avvistamento',location==='campo'?'campo':location);
     const danger=clamp(.22+animal.aggression/100*.45+(location==='caccia'?.07:0),.20,.68);
