@@ -313,7 +313,7 @@ function test(e){
        !entry.ok?'<p class="st-hint">Bloccato: '+esc(entry.reason)+'</p>':
        '<p class="st-hint">Operazione reale: '+esc(entry.operation)+' · '+esc(entry.species)+' · COPIA ISOLATA, nessun salvataggio</p>'+
        '<div class="st-grid2"><div class="st-block"><b>Prima</b><pre>'+esc(JSON.stringify(entry.before,null,2))+'</pre></div><div class="st-block"><b>Dopo</b><pre>'+esc(JSON.stringify(entry.after,null,2))+'</pre></div></div>'+
-       '<p class="st-hint">Visibilità generale prima: '+(entry.visibility.before?'scoperta':'nascosta')+' · dopo: '+(entry.visibility.after?'scoperta':'nascosta')+'</p>')+
+       (entry.visibility?'<p class="st-hint">Visibilità generale prima: '+(entry.visibility.before?'scoperta':'nascosta')+' · dopo: '+(entry.visibility.after?'scoperta':'nascosta')+'</p>':'<p class="st-hint">Simulazione isolata delle risorse reali, senza mutazioni dello stato.</p>'))+
       '</div>').join('');
     details+='<p class="st-hint">La visibilità mostrata è quella richiesta dai flag del motore; non equivale ancora a un test automatico di tutti i menu dell’interfaccia del giocatore.</p>';
    }
