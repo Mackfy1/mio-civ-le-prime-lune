@@ -79,6 +79,8 @@ const UnifiedEvents={
  },
  chronicle(type,title,value,region=null,originalTitle=title){
   if(type!=='cronaca')return {title,text:value};
+  // La presentazione migrata è gestita dal catalogo programmabile, non dal vecchio slot nativo.
+  if(originalTitle==='Un animale nei dintorni'&&S.unifiedCatalog?.events?.some(e=>e.id==='avvistamento-fauna'&&e.mode==='registry'))return {title,text:value};
   // NativeSlots may replace the displayed title: match the immutable original signal first.
   // This affects PRESENTATION only: note() still owns the original emission and mechanics.
   const found=Object.entries(NativeSlotRegistry).find(([id,slot])=>slot.kind==='chronicle'&&slot.runtime===originalTitle);
