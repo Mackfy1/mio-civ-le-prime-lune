@@ -12,8 +12,8 @@ const regions=[['main','Campo principale'],...Array.from({length:10},(_,i)=>['r'
 const sections=[['identity','Identità e storia'],['activation','Attivazione'],['targets','Destinatari'],['choices','Scelte ed effetti'],['links','Collegamenti'],['test','Verifica']];
 const views=[['edit','✎','Editor'],['map','◇','Mappa'],['archive','▤','Archivio'],['registry','⚙','Registro']];
 const state={view:'edit',section:'identity',selected:null,search:'',filter:'all',group:'',message:'La nuova interfaccia usa il validatore reale del catalogo.',error:false};
-const registry=window.AtlasUniversalRegistry?.data;
-const specs=window.UnifiedConditionBridge511?.specs||{};
+const registry=AtlasUniversalRegistry?.data;
+const specs=UnifiedConditionBridge511?.specs||{};
 const ops=registry?.operations||[];
 const groupName=g=>({
  'Demografia':'Popolazione','Scorte':'Risorse','Politiche':'Società','Cultura':'Società',
@@ -27,8 +27,9 @@ const data=()=>api.snapshot();
 const current=()=>data().events.find(e=>e.id===state.selected)||null;
 function msg(value,error=false){state.message=value;state.error=error;const box=by('stMessage');if(box){box.textContent=value;box.style.color=error?'#ffd2a1':'#bedbcb';}}
 function patch(fn,silent=false){
+ const oldSelection=state.selected;
  try{const next=data();fn(next);const checked=api.apply(next);state.selected=checked.events.some(e=>e.id===state.selected)?state.selected:(checked.events.find(e=>e.mode==='registry')||checked.events[0])?.id;render();if(!silent)msg('Modifica controllata dal validatore e salvata nel catalogo locale.');return true;}
- catch(err){render();msg('Modifica non salvata: '+err.message,true);return false;}
+ catch(err){state.selected=oldSelection;render();msg('Modifica non salvata: '+err.message,true);return false;}
 }
 function choiceValues(options,value){return options.map(([k,v])=>'<option value="'+esc(k)+'"'+(String(k)===String(value)?' selected':'')+'>'+esc(v)+'</option>').join('');}
 function field(label,val,attr={},options=null){
@@ -40,7 +41,7 @@ function panel(title,sub,body){return '<section class="st-panel"><h3>'+esc(title
 function button(name,action,info='',style=''){return '<button type="button" class="st-btn '+esc(style)+'" data-act="'+esc(action)+'"'+(info?' data-info="'+esc(info)+'"':'')+'>'+esc(name)+'</button>';}
 function prettyMode(e){return e.mode==='native-presentation'?'Nativo collegato':e.delivery==='chronicle'?'Cronaca automatica':'Decisione';}
 function setup(){
- if(!api||!registry||!window.UnifiedConditionBridge511){document.body.insertAdjacentHTML('beforeend','<div style="padding:28px;background:#422;color:#fff"><h1>Atlante Studio non disponibile</h1><p>Manca il ponte validato al catalogo universale. L’editor precedente non è stato disattivato.</p></div>');return;}
+ if(!api||!registry||!UnifiedConditionBridge511){document.body.insertAdjacentHTML('beforeend','<div style="padding:28px;background:#422;color:#fff"><h1>Atlante Studio non disponibile</h1><p>Manca il ponte validato al catalogo universale. L’editor precedente non è stato disattivato.</p></div>');return;}
  document.body.classList.add('atlas-studio-mode');
  const app=document.createElement('div');app.id='atlasStudioApp';document.body.append(app);
  app.addEventListener('click',onClick);
@@ -115,7 +116,7 @@ function conditionRow(c,i,kind,j){
  else if(s.type==='enum'||s.type==='set')valField=field('Valore desiderato',c.value,attrs('value'),(s.values||[]).map(v=>[v,v]));
  else valField=field(s.type==='number'?'Soglia numerica':'Valore testuale',c.value,attrs('value'));
  return '<article class="st-subcard"><h4><span>Condizione '+(i+1)+' · '+esc(groupName(s.group))+'</span>'+button('✕','remove-'+kind,(j==null?'':j+':')+i)+'</h4>'+
- '<div class="st-grid2">'+field('Parametro osservato',c.param,attrs('param'),rows)+field('Operatore',c.compare,attrs('compare'),window.UnifiedConditionBridge511.operators(s).map(v=>[v,names[v]]))+'</div>'+
+ '<div class="st-grid2">'+field('Parametro osservato',c.param,attrs('param'),rows)+field('Operatore',c.compare,attrs('compare'),UnifiedConditionBridge511.operators(s).map(v=>[v,names[v]]))+'</div>'+
  '<div class="st-grid2">'+valField+(s.scope==='regional'?field('Quale campo?',c.target,attrs('target'),regions):'<div class="st-block">Ambito: intera civiltà</div>')+'</div>'+
  (s.contextKey?field(c.param==='civ.evento_completato'?'Evento concluso (ID o ID#scelta)':'Identificativo del contesto',c.context,attrs('context')):'')+'</article>';
 }
@@ -144,12 +145,12 @@ function choices(e){
  return panel('Le decisioni cambiano la storia','Ogni conseguenza è una singola operazione esistente, interpretata una volta dal Gioco.',cards+'<div class="st-row">'+button('＋ Nuova scelta','add-choice')+'</div>');
 }
 function actionDefault(op){
- if(op==='species.knowledge.gain')return window.SpeciesKnowledgeContract13.defaultAction();
- if(op==='breeding.unlock')return window.EventSpeciesContract529.defaultAction();
- if(window.UnifiedFaunaContract515.supports(op))return window.UnifiedFaunaContract515.defaultAction(op);
- if(window.UnifiedWorkContract514.supports(op))return window.UnifiedWorkContract514.defaultAction(op);
- if(window.UnifiedHealthContract513.supports(op))return window.UnifiedHealthContract513.defaultAction(op);
- if(window.UnifiedSocialContract512.supported(op))return window.UnifiedSocialContract512.default(op);
+ if(op==='species.knowledge.gain')return SpeciesKnowledgeContract13.defaultAction();
+ if(op==='breeding.unlock')return EventSpeciesContract529.defaultAction();
+ if(UnifiedFaunaContract515.supports(op))return UnifiedFaunaContract515.defaultAction(op);
+ if(UnifiedWorkContract514.supports(op))return UnifiedWorkContract514.defaultAction(op);
+ if(UnifiedHealthContract513.supports(op))return UnifiedHealthContract513.defaultAction(op);
+ if(UnifiedSocialContract512.supported(op))return UnifiedSocialContract512.default(op);
  const a={op,value:op==='chronicle.add'?'La comunità ricorderà questa scelta.':1};
  if(op==='population.delta')Object.assign(a,{target:'main',sex:'f',band:'16-49'});
  else if(/^stock\.(food|wood|material|medicinal|forage)\.delta$/.test(op))a.target='main';
@@ -159,13 +160,13 @@ function propOptions(a,k){
  if(k==='target')return regions.concat(a.op.startsWith('stock.')?[['global','Scorte generali']]:[]);
  if(k==='sex')return [['f','Femmine'],['m','Maschi']];
  if(k==='band')return ['0-5','6-11','12-15','16-49','50-59','60+'].map(x=>[x,x+' anni']);
- if(k==='axis')return window.UnifiedSocialContract512.axes.map(x=>[x,x]);
- if(k==='access')return window.UnifiedWorkContract514.accesses;
- if(k==='activity')return window.UnifiedWorkContract514.activities;
- if(k==='severity')return window.UnifiedHealthContract513.severities;
- if(k==='policy')return window.UnifiedSocialContract512.policies.map(x=>[x,x]);
- if(k==='rule')return window.UnifiedSocialContract512.rights.map(x=>[x,x]);
- if(k==='kind')return window.UnifiedSocialContract512.kinds.map(x=>[x,x]);
+ if(k==='axis')return UnifiedSocialContract512.axes.map(x=>[x,x]);
+ if(k==='access')return UnifiedWorkContract514.accesses;
+ if(k==='activity')return UnifiedWorkContract514.activities;
+ if(k==='severity')return UnifiedHealthContract513.severities;
+ if(k==='policy')return UnifiedSocialContract512.policies.map(x=>[x,x]);
+ if(k==='rule')return UnifiedSocialContract512.rights.map(x=>[x,x]);
+ if(k==='kind')return UnifiedSocialContract512.kinds.map(x=>[x,x]);
  if(k==='route')return [['preda','Preda'],['commensale','Commensale'],['diretta','Gestione diretta']];
  return null;
 }
@@ -209,7 +210,7 @@ function archive(d){
 }
 function registryView(){
  return panel('Vocabolario del Gioco','I parametri sono raggruppati secondo il loro significato, non per codice interno.',
- '<div class="st-grid2">'+field('Categoria','',{kind:'group'},[['','Tutte le categorie'],...groups.map(x=>[x,x])])+'<div class="st-block">'+Object.keys(specs).length+' lettori riconosciuti · '+ops.length+' operazioni · gli ID tecnici restano consultabili.</div></div>'+
+ '<div class="st-grid2">'+field('Categoria',state.group,{kind:'group'},[['','Tutte le categorie'],...groups.map(x=>[x,x])])+'<div class="st-block">'+Object.keys(specs).length+' lettori riconosciuti · '+ops.length+' operazioni · gli ID tecnici restano consultabili.</div></div>'+
  '<table class="st-table"><thead><tr><th>Parametro leggibile</th><th>Ambito</th><th>Categoria</th></tr></thead><tbody>'+Object.entries(specs).filter(([key,s])=>!state.group||groupName(s.group)===state.group).map(([key,s])=>'<tr><td><strong>'+esc(s.label)+'</strong><div class="st-muted">'+esc(key)+'</div></td><td>'+esc(s.scope==='regional'?'Campo':'Civiltà')+'</td><td>'+esc(groupName(s.group))+'</td></tr>').join('')+'</tbody></table>');
 }
 function map(d){
@@ -242,7 +243,7 @@ function onChange(ev){
   else if(kind==='action')obj=e.choices[i].actions[j];
   if(kind==='native'&&!['title','text'].includes(key))throw Error('Non è un campo nativo consentito');
   if(kind==='action'&&key==='op'){Object.assign(obj,actionDefault(val));for(const old of Object.keys(obj))if(!Object.hasOwn(actionDefault(val),old))delete obj[old];return;}
-  if((kind==='condition'||kind==='requirement')&&key==='param'){Object.assign(obj,window.UnifiedConditionBridge511.default(val));return;}
+  if((kind==='condition'||kind==='requirement')&&key==='param'){Object.assign(obj,UnifiedConditionBridge511.default(val));return;}
   if((kind==='condition'||kind==='requirement')&&key==='compare'){obj.compare=val;return;}
   if(kind==='event'&&key==='delivery'){e.delivery=val;if(val==='chronicle')e.choices=[];else if(!e.choices.length)e.choices=[{id:'prima-scelta',label:'Prima scelta',description:'Una decisione da prendere.',actions:[]}];return;}
   if(kind==='activation'&&key==='maxOccurrences'){obj[key]=val.trim()===''?null:Number(val);return;}
@@ -266,19 +267,19 @@ function onClick(ev){
  if(action==='export'){exportCatalog();return;}
  if(action==='validate'){try{api.validate(data());msg('Catalogo compatibile con lo schema e i validatori attualmente dichiarati.');}catch(e){msg(e.message,true);}return;}
  if(action==='reset'){if(confirm('Ripristinare le schede di base? Le personalizzazioni non esportate potrebbero andare perdute.')){api.reset();state.selected=(data().events.find(x=>x.mode==='registry')||data().events[0])?.id;render();msg('Catalogo iniziale ripristinato.');}return;}
- if(action==='new'){patch(d=>{const id=unique(d,'evento-nuovo');d.events.push({mode:'registry',id,title:'Un nuovo incontro',text:'Racconta cosa accade alla comunità.',conditions:[window.UnifiedConditionBridge511.default('tempo.alba')],choices:[{id:'scelta-1',label:'Prima risposta',description:'Descrivi la decisione.',actions:[]}],delivery:'decision',activation:window.EventSchedule59.defaults()});state.selected=id;state.section='identity';state.view='edit';});return;}
+ if(action==='new'){patch(d=>{const id=unique(d,'evento-nuovo');d.events.push({mode:'registry',id,title:'Un nuovo incontro',text:'Racconta cosa accade alla comunità.',conditions:[Object.assign(UnifiedConditionBridge511.default('tempo.alba'),{compare:'gte',value:1})],choices:[{id:'scelta-1',label:'Prima risposta',description:'Descrivi la decisione.',actions:[]}],delivery:'decision',activation:EventSchedule59.defaults()});state.selected=id;state.section='identity';state.view='edit';});return;}
  if(action==='duplicate'){patch(d=>{const e=d.events.find(x=>x.id===state.selected);if(e.mode!=='registry')throw Error('Non duplicare gli eventi nativi');const copy=clone(e);copy.id=unique(d,e.id+'-copia');d.events.push(copy);state.selected=copy.id;state.section='identity';});return;}
  if(action==='delete'){if(!confirm('Eliminare questo evento dal catalogo?'))return;patch(d=>{const i=d.events.findIndex(x=>x.id===state.selected&&x.mode==='registry');if(i<0)throw Error('I contratti nativi non possono essere eliminati qui');d.events.splice(i,1);state.selected=d.events.find(x=>x.mode==='registry')?.id||d.events[0].id;});return;}
- if(action==='add-condition'){patch(d=>{const e=pick(d);if(e.conditions.length>=5)throw Error('Massimo cinque condizioni');const used=new Set(e.conditions.filter(c=>c.op==='state.check').map(c=>c.param+':'+c.target+':'+c.compare));const spec=Object.keys(specs).find(k=>!used.has(k+':'+(specs[k].scope==='regional'?'main':'global')+':eq'));e.conditions.push(window.UnifiedConditionBridge511.default(spec||'tempo.alba'));});return;}
+ if(action==='add-condition'){patch(d=>{const e=pick(d);if(e.conditions.length>=5)throw Error('Massimo cinque condizioni');const used=new Set(e.conditions.filter(c=>c.op==='state.check').map(c=>c.param+':'+c.target+':'+c.compare));const spec=Object.keys(specs).find(k=>!used.has(k+':'+(specs[k].scope==='regional'?'main':'global')+':eq'));e.conditions.push(UnifiedConditionBridge511.default(spec||'tempo.alba'));});return;}
  if(action==='remove-condition'){patch(d=>{const e=pick(d);if(e.conditions.length<=1)throw Error('Serve almeno una condizione');e.conditions.splice(Number(info),1);});return;}
- if(action==='convert-condition'){patch(d=>{pick(d).conditions[Number(info)]=window.UnifiedConditionBridge511.default('tempo.alba');});return;}
+ if(action==='convert-condition'){patch(d=>{pick(d).conditions[Number(info)]=UnifiedConditionBridge511.default('tempo.alba');});return;}
  if(action==='add-choice'){patch(d=>{const e=pick(d);if(e.choices.length>=4)throw Error('Massimo quattro scelte');e.choices.push({id:uniqueChoice(e),label:'Nuova risposta',description:'Descrivi che cosa può fare il giocatore.',actions:[]});});return;}
  if(action==='remove-choice'){patch(d=>{const e=pick(d);if(e.choices.length<=1)throw Error('Una decisione richiede almeno una scelta');e.choices.splice(Number(info),1);});return;}
- if(action==='add-requirement'){patch(d=>{const ch=pick(d).choices[Number(info)];ch.when=ch.when||[];if(ch.when.length>=3)throw Error('Massimo tre requisiti');const used=new Set(ch.when.map(x=>x.param));let param=Object.keys(specs).find(k=>!used.has(k))||'tempo.alba';ch.when.push(window.UnifiedConditionBridge511.default(param));});return;}
- if(action==='remove-requirement'||action==='convert-requirement'){patch(d=>{const [i,j]=info.split(':').map(Number),ch=pick(d).choices[i];if(action==='convert-requirement')ch.when[j]=window.UnifiedConditionBridge511.default('tempo.alba');else{ch.when.splice(j,1);if(!ch.when.length)delete ch.when;}});return;}
+ if(action==='add-requirement'){patch(d=>{const ch=pick(d).choices[Number(info)];ch.when=ch.when||[];if(ch.when.length>=3)throw Error('Massimo tre requisiti');const used=new Set(ch.when.map(x=>x.param));let param=Object.keys(specs).find(k=>!used.has(k))||'tempo.alba';ch.when.push(UnifiedConditionBridge511.default(param));});return;}
+ if(action==='remove-requirement'||action==='convert-requirement'){patch(d=>{const [i,j]=info.split(':').map(Number),ch=pick(d).choices[i];if(action==='convert-requirement')ch.when[j]=UnifiedConditionBridge511.default('tempo.alba');else{ch.when.splice(j,1);if(!ch.when.length)delete ch.when;}});return;}
  if(action==='add-action'){patch(d=>{const e=pick(d),ch=e.choices[Number(info)];if(ch.actions.length>=4)throw Error('Massimo quattro effetti');ch.actions.push({op:'stock.food.delta',value:1,target:'main'});});return;}
  if(action==='remove-action'){patch(d=>{const [i,j]=info.split(':').map(Number);pick(d).choices[i].actions.splice(j,1);});return;}
- if(action==='add-link'){const source=by('atlasStudioApp').querySelector('[data-kind="linkControl"][data-key="source"]')?.value;const selection=by('atlasStudioApp').querySelector('[data-kind="linkControl"][data-key="choice"]')?.value;if(!source){msg('Seleziona prima un evento precedente.',true);return;}patch(d=>{const e=pick(d);if(e.conditions.length>=5)throw Error('Massimo cinque condizioni: elimina una condizione o libera uno spazio.');const context=selection&&selection!=='*'&&selection.startsWith(source+'#')?selection:source;const c=window.UnifiedConditionBridge511.default('civ.evento_completato');c.context=context;c.value=true;c.compare='eq';e.conditions.push(c);});return;}
+ if(action==='add-link'){const source=by('atlasStudioApp').querySelector('[data-kind="linkControl"][data-key="source"]')?.value;const selection=by('atlasStudioApp').querySelector('[data-kind="linkControl"][data-key="choice"]')?.value;if(!source){msg('Seleziona prima un evento precedente.',true);return;}patch(d=>{const e=pick(d);if(e.conditions.length>=5)throw Error('Massimo cinque condizioni: elimina una condizione o libera uno spazio.');const context=selection&&selection!=='*'&&selection.startsWith(source+'#')?selection:source;const c=UnifiedConditionBridge511.default('civ.evento_completato');c.context=context;c.value=true;c.compare='eq';e.conditions.push(c);});return;}
  if(action==='reset-main'){if(confirm('Vuoi ripristinare il catalogo iniziale?')){api.reset();render();}return;}
 }
 function pick(d){const e=d.events.find(x=>x.id===state.selected&&x.mode==='registry');if(!e)throw Error('Seleziona un evento modificabile');return e;}
