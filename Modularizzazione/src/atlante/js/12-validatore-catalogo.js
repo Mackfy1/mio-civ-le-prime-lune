@@ -859,4 +859,21 @@ const UnifiedCatalogRules44={
   try{if(file.size>400000)throw Error('File maggiore di 400 KB');const next=validate(JSON.parse(await file.text()));commit(()=>{catalog=next;chosen=catalog.events[0].id})}
   catch(err){msg('Importazione rifiutata: '+err.message)}finally{ev.target.value='';}
  };
+ // Ponte dati in sola grammatica v3.5: la nuova UI non replica validatori, storage o effetti.
+ window.AtlasCatalogAPI={
+  snapshot(){return copy(catalog);},
+  validate(raw){return validate(copy(raw));},
+  apply(raw){
+   const next=validate(copy(raw));
+   localStorage.setItem(key,JSON.stringify(next));
+   catalog=next;
+   if(!catalog.events.some(e=>e.id===chosen))chosen=catalog.events[0].id;
+   display();
+   window.AtlasBridge519?.onCatalogChanged();
+   return copy(catalog);
+  },
+  reset(){return this.apply(copy(base));}
+ };
+ window.AtlasStudioReserved=copy(reserved);
+
 })();
