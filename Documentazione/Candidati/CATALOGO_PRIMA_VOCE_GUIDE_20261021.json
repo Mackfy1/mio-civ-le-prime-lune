@@ -1,0 +1,566 @@
+{
+  "schema": "miociv-unified-events/3.5",
+  "version": "prima-voce-riconoscimento-v1",
+  "events": [
+    {
+      "mode": "registry",
+      "id": "governo-fondazione",
+      "title": "La Prima Voce",
+      "text": "Nelle prime albe, fra le necessità del campo e le decisioni quotidiane, emerge il bisogno di riconoscere una forma di coordinamento.\n\nA chi affidare le decisioni comuni? Nessuna scelta crea un potere assoluto: le persone potranno continuare a sostenere o contestare le decisioni della guida.",
+      "conditions": [
+        {
+          "op": "day.gte",
+          "value": 12
+        },
+        {
+          "op": "state.check",
+          "param": "civ.popolazione",
+          "compare": "gte",
+          "target": "global",
+          "value": 1,
+          "context": ""
+        },
+        {
+          "op": "state.check",
+          "param": "civ.formativa_istituzione",
+          "compare": "eq",
+          "target": "global",
+          "value": false,
+          "context": ""
+        }
+      ],
+      "choices": [
+        {
+          "id": "chief",
+          "label": "Riconoscere un capo tribù",
+          "description": "Una guida stabile assume il coordinamento della comunità.",
+          "actions": [
+            {
+              "op": "institution.found",
+              "government": "chief",
+              "authority": -3
+            }
+          ]
+        },
+        {
+          "id": "council",
+          "label": "Formare un consiglio degli esperti",
+          "description": "Più persone riconosciute per esperienza condividono le responsabilità.",
+          "actions": [
+            {
+              "op": "institution.found",
+              "government": "council",
+              "authority": 1
+            }
+          ]
+        },
+        {
+          "id": "assembly",
+          "label": "Riunire un’assemblea comunitaria",
+          "description": "Le decisioni principali vengono discusse collettivamente.",
+          "actions": [
+            {
+              "op": "institution.found",
+              "government": "assembly",
+              "authority": 2
+            }
+          ]
+        },
+        {
+          "id": "guides",
+          "label": "Affidarsi a guide temporanee",
+          "description": "La responsabilità cambia secondo il compito e le competenze.",
+          "actions": [
+            {
+              "op": "institution.found",
+              "government": "guides",
+              "authority": 3
+            }
+          ]
+        }
+      ],
+      "delivery": "decision",
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      }
+    },
+    {
+      "mode": "registry",
+      "id": "governo-riconoscimento",
+      "title": "Il riconoscimento delle guide",
+      "text": "La comunità ha riconosciuto una prima forma di governo. Ora deve decidere quali qualità rendano una persona degna di essere ascoltata. La scelta influenzerà l’orientamento della civiltà senza modificare le direttive di lavoro.",
+      "conditions": [
+        {
+          "op": "state.check",
+          "param": "civ.formativa_istituzione",
+          "compare": "eq",
+          "target": "global",
+          "value": true,
+          "context": ""
+        }
+      ],
+      "choices": [
+        {
+          "id": "chief--forza",
+          "label": "Il più forte fra noi",
+          "description": "La capacità di fronteggiare un pericolo e difendere il gruppo conta più delle altre qualità.",
+          "when": [
+            {
+              "op": "state.check",
+              "param": "civ.istituzione",
+              "compare": "eq",
+              "target": "global",
+              "value": "chief",
+              "context": ""
+            }
+          ],
+          "actions": [
+            {
+              "op": "institution.leadership.select",
+              "government": "chief",
+              "criterion": "forza",
+              "authority": 0,
+              "force": -1,
+              "individualism": 0,
+              "openness": 0,
+              "tradition": 0,
+              "learningFactor": 1
+            }
+          ]
+        },
+        {
+          "id": "chief--saggezza",
+          "label": "Il più saggio fra noi",
+          "description": "La capacità di ascoltare, giudicare con misura e cercare un accordo guiderà la scelta.",
+          "when": [
+            {
+              "op": "state.check",
+              "param": "civ.istituzione",
+              "compare": "eq",
+              "target": "global",
+              "value": "chief",
+              "context": ""
+            }
+          ],
+          "actions": [
+            {
+              "op": "institution.leadership.select",
+              "government": "chief",
+              "criterion": "saggezza",
+              "authority": 0,
+              "force": 1,
+              "individualism": 0,
+              "openness": 0,
+              "tradition": 0,
+              "learningFactor": 1
+            }
+          ]
+        },
+        {
+          "id": "chief--generosita",
+          "label": "Il più generoso",
+          "description": "Il popolo riconoscerà chi condivide le risorse e non abbandona chi ha bisogno.",
+          "when": [
+            {
+              "op": "state.check",
+              "param": "civ.istituzione",
+              "compare": "eq",
+              "target": "global",
+              "value": "chief",
+              "context": ""
+            }
+          ],
+          "actions": [
+            {
+              "op": "institution.leadership.select",
+              "government": "chief",
+              "criterion": "generosita",
+              "authority": 0,
+              "force": 0,
+              "individualism": 1,
+              "openness": 0,
+              "tradition": 0,
+              "learningFactor": 1
+            }
+          ]
+        },
+        {
+          "id": "chief--abilita",
+          "label": "Il più abile",
+          "description": "La guida verrà scelta fra chi sa affrontare i compiti quotidiani e trasmettere ciò che ha imparato.",
+          "when": [
+            {
+              "op": "state.check",
+              "param": "civ.istituzione",
+              "compare": "eq",
+              "target": "global",
+              "value": "chief",
+              "context": ""
+            }
+          ],
+          "actions": [
+            {
+              "op": "institution.leadership.select",
+              "government": "chief",
+              "criterion": "abilita",
+              "authority": 0,
+              "force": 0,
+              "individualism": 0,
+              "openness": 0,
+              "tradition": 0,
+              "learningFactor": 1.02
+            }
+          ]
+        },
+        {
+          "id": "council--memoria",
+          "label": "Chi custodisce la memoria del popolo",
+          "description": "I racconti e le esperienze tramandate saranno la prima fonte di autorevolezza.",
+          "when": [
+            {
+              "op": "state.check",
+              "param": "civ.istituzione",
+              "compare": "eq",
+              "target": "global",
+              "value": "council",
+              "context": ""
+            }
+          ],
+          "actions": [
+            {
+              "op": "institution.leadership.select",
+              "government": "council",
+              "criterion": "memoria",
+              "authority": 0,
+              "force": 0,
+              "individualism": 0,
+              "openness": 0,
+              "tradition": -1,
+              "learningFactor": 1
+            }
+          ]
+        },
+        {
+          "id": "council--capacita",
+          "label": "Chi ha dimostrato maggiori capacità",
+          "description": "Il riconoscimento dipenderà dalle competenze mostrate nel lavoro e nelle difficoltà.",
+          "when": [
+            {
+              "op": "state.check",
+              "param": "civ.istituzione",
+              "compare": "eq",
+              "target": "global",
+              "value": "council",
+              "context": ""
+            }
+          ],
+          "actions": [
+            {
+              "op": "institution.leadership.select",
+              "government": "council",
+              "criterion": "capacita",
+              "authority": 0,
+              "force": 0,
+              "individualism": 0,
+              "openness": 0,
+              "tradition": 0,
+              "learningFactor": 1.02
+            }
+          ]
+        },
+        {
+          "id": "council--fiducia",
+          "label": "Chi gode della fiducia della comunità",
+          "description": "Le persone riconosciute per correttezza e attenzione agli altri avranno voce nel consiglio.",
+          "when": [
+            {
+              "op": "state.check",
+              "param": "civ.istituzione",
+              "compare": "eq",
+              "target": "global",
+              "value": "council",
+              "context": ""
+            }
+          ],
+          "actions": [
+            {
+              "op": "institution.leadership.select",
+              "government": "council",
+              "criterion": "fiducia",
+              "authority": 0,
+              "force": 0,
+              "individualism": 1,
+              "openness": 0,
+              "tradition": 0,
+              "learningFactor": 1
+            }
+          ]
+        },
+        {
+          "id": "council--incarichi",
+          "label": "Chi rappresenta i diversi incarichi",
+          "description": "Nessuna esperienza pratica dovrebbe restare sempre esclusa dalle decisioni comuni.",
+          "when": [
+            {
+              "op": "state.check",
+              "param": "civ.istituzione",
+              "compare": "eq",
+              "target": "global",
+              "value": "council",
+              "context": ""
+            }
+          ],
+          "actions": [
+            {
+              "op": "institution.leadership.select",
+              "government": "council",
+              "criterion": "incarichi",
+              "authority": 1,
+              "force": 0,
+              "individualism": 0,
+              "openness": 0,
+              "tradition": 0,
+              "learningFactor": 1
+            }
+          ]
+        },
+        {
+          "id": "assembly--parola",
+          "label": "Ogni adulto avrà pari diritto di parola",
+          "description": "La partecipazione sarà riconosciuta a tutte le persone adulte, senza riservarla a un gruppo ristretto.",
+          "when": [
+            {
+              "op": "state.check",
+              "param": "civ.istituzione",
+              "compare": "eq",
+              "target": "global",
+              "value": "assembly",
+              "context": ""
+            }
+          ],
+          "actions": [
+            {
+              "op": "institution.leadership.select",
+              "government": "assembly",
+              "criterion": "parola",
+              "authority": 1,
+              "force": 0,
+              "individualism": 0,
+              "openness": 0,
+              "tradition": 0,
+              "learningFactor": 1
+            }
+          ]
+        },
+        {
+          "id": "assembly--accordo",
+          "label": "Cercheremo un accordo prima di decidere",
+          "description": "I contrasti dovranno essere discussi finché sarà possibile trovare una soluzione condivisa.",
+          "when": [
+            {
+              "op": "state.check",
+              "param": "civ.istituzione",
+              "compare": "eq",
+              "target": "global",
+              "value": "assembly",
+              "context": ""
+            }
+          ],
+          "actions": [
+            {
+              "op": "institution.leadership.select",
+              "government": "assembly",
+              "criterion": "accordo",
+              "authority": 0,
+              "force": 1,
+              "individualism": 0,
+              "openness": 0,
+              "tradition": 0,
+              "learningFactor": 1
+            }
+          ]
+        },
+        {
+          "id": "assembly--coinvolti",
+          "label": "Ascolteremo soprattutto chi è coinvolto",
+          "description": "Chi subirà direttamente le conseguenze di una decisione riceverà particolare attenzione.",
+          "when": [
+            {
+              "op": "state.check",
+              "param": "civ.istituzione",
+              "compare": "eq",
+              "target": "global",
+              "value": "assembly",
+              "context": ""
+            }
+          ],
+          "actions": [
+            {
+              "op": "institution.leadership.select",
+              "government": "assembly",
+              "criterion": "coinvolti",
+              "authority": 0,
+              "force": 0,
+              "individualism": -1,
+              "openness": 0,
+              "tradition": 0,
+              "learningFactor": 1
+            }
+          ]
+        },
+        {
+          "id": "assembly--portavoce",
+          "label": "Affideremo a turno il compito di parlare",
+          "description": "Portavoce diversi prepareranno e riferiranno le questioni, senza appropriarsi stabilmente della guida.",
+          "when": [
+            {
+              "op": "state.check",
+              "param": "civ.istituzione",
+              "compare": "eq",
+              "target": "global",
+              "value": "assembly",
+              "context": ""
+            }
+          ],
+          "actions": [
+            {
+              "op": "institution.leadership.select",
+              "government": "assembly",
+              "criterion": "portavoce",
+              "authority": 0,
+              "force": 0,
+              "individualism": 0,
+              "openness": 0,
+              "tradition": 1,
+              "learningFactor": 1
+            }
+          ]
+        },
+        {
+          "id": "guides--esperienza",
+          "label": "Chi conosce meglio il compito",
+          "description": "L’esperienza diretta sarà il primo motivo per affidare una responsabilità, e le conoscenze saranno trasmesse ad altri.",
+          "when": [
+            {
+              "op": "state.check",
+              "param": "civ.istituzione",
+              "compare": "eq",
+              "target": "global",
+              "value": "guides",
+              "context": ""
+            }
+          ],
+          "actions": [
+            {
+              "op": "institution.leadership.select",
+              "government": "guides",
+              "criterion": "esperienza",
+              "authority": 0,
+              "force": 0,
+              "individualism": 0,
+              "openness": 0,
+              "tradition": 0,
+              "learningFactor": 1.02
+            }
+          ]
+        },
+        {
+          "id": "guides--coraggio",
+          "label": "Chi ha mostrato coraggio nelle difficoltà",
+          "description": "Chi sa affrontare il pericolo senza tirarsi indietro potrà guidare gli altri quando occorre.",
+          "when": [
+            {
+              "op": "state.check",
+              "param": "civ.istituzione",
+              "compare": "eq",
+              "target": "global",
+              "value": "guides",
+              "context": ""
+            }
+          ],
+          "actions": [
+            {
+              "op": "institution.leadership.select",
+              "government": "guides",
+              "criterion": "coraggio",
+              "authority": 0,
+              "force": -1,
+              "individualism": 0,
+              "openness": 0,
+              "tradition": 0,
+              "learningFactor": 1
+            }
+          ]
+        },
+        {
+          "id": "guides--fiducia",
+          "label": "Chi ottiene la fiducia delle persone coinvolte",
+          "description": "La guida dovrà essere accettata da coloro che prenderanno parte al compito.",
+          "when": [
+            {
+              "op": "state.check",
+              "param": "civ.istituzione",
+              "compare": "eq",
+              "target": "global",
+              "value": "guides",
+              "context": ""
+            }
+          ],
+          "actions": [
+            {
+              "op": "institution.leadership.select",
+              "government": "guides",
+              "criterion": "fiducia",
+              "authority": 0,
+              "force": 0,
+              "individualism": 1,
+              "openness": 0,
+              "tradition": 0,
+              "learningFactor": 1
+            }
+          ]
+        },
+        {
+          "id": "guides--rotazione",
+          "label": "A turno, perché più persone imparino",
+          "description": "Le responsabilità passeranno fra le persone, evitando che restino sempre nelle stesse mani.",
+          "when": [
+            {
+              "op": "state.check",
+              "param": "civ.istituzione",
+              "compare": "eq",
+              "target": "global",
+              "value": "guides",
+              "context": ""
+            }
+          ],
+          "actions": [
+            {
+              "op": "institution.leadership.select",
+              "government": "guides",
+              "criterion": "rotazione",
+              "authority": 1,
+              "force": 0,
+              "individualism": 0,
+              "openness": 0,
+              "tradition": 1,
+              "learningFactor": 1
+            }
+          ]
+        }
+      ],
+      "delivery": "decision",
+      "activation": {
+        "mode": "once",
+        "chance": 100,
+        "cooldownDays": 0,
+        "maxOccurrences": 1,
+        "cooldownFrom": "resolved"
+      }
+    }
+  ]
+}
