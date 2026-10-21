@@ -44,7 +44,7 @@ const names={eq:'Uguale a',ne:'Diverso da',gt:'Maggiore di',gte:'Almeno',lt:'Min
 const regions=[['main','Campo principale'],...Array.from({length:10},(_,i)=>['r'+(i+1),'Regione '+(i+1)])];
 const sections=[['identity','Identità e storia'],['activation','Attivazione'],['targets','Destinatari'],['choices','Scelte ed effetti'],['links','Collegamenti'],['test','Verifica']];
 const views=[['edit','✎','Editor'],['map','◇','Mappa'],['archive','▤','Archivio'],['timeline','◷','Cronologia'],['registry','⚙','Registro']];
-const state={view:'edit',section:'identity',selected:null,search:'',archiveSearch:'',timelineMode:'time',timelineSelected:'',filter:'registry',group:'',registryTab:'parameters',registrySearch:'',diagnostic:null,mapSource:'',mapTarget:'',mapChoice:'*',message:'La nuova interfaccia usa il validatore reale del catalogo.',error:false};
+const state={view:'edit',section:'identity',selected:null,search:'',archiveSearch:'',timelineMode:'time',timelineSelected:'',filter:'registry',group:'',registryTab:'parameters',registrySearch:'',diagnostic:null,trialDay:5,trialSignal:'predator.sighting.safe',trialSpecies:'Cinghiale',trialRegion:'Regione di prova',trialLocation:'durante la caccia',trialPresent:true,mapSource:'',mapTarget:'',mapChoice:'*',message:'La nuova interfaccia usa il validatore reale del catalogo.',error:false};
 const registry=AtlasUniversalRegistry?.data;
 const specs=UnifiedConditionBridge511?.specs||{};
 const ops=registry?.operations||[];
@@ -248,6 +248,35 @@ function links(e){
  body+='<div class="st-alert warn">I cicli fra eventi nuovi vengono rifiutati dal validatore. Gli effetti differiti sono supportati per morale e scorte, fino a 720 albe. Altri effetti, ramificazioni automatiche e alberi logici annidati non sono ancora supportati.</div>';
  return panel('Racconti che si intrecciano','Sblocca questo evento solo quando un altro evento è stato davvero completato.',body);
 }
+// Banco editoriale di sola lettura: prova il tempo e la sorgente, mai le meccaniche del motore.
+function trialPreview(e){
+ const day=Number(state.trialDay),validDay=Number.isInteger(day)&&day>=1&&day<=7200;
+ const checks=e.conditions.map(c=>{
+  if(c.op==='state.check'&&c.param==='tempo.alba'&&validDay){
+   const value=Number(c.value),ok=({gte:()=>day>=value,gt:()=>day>value,lte:()=>day<=value,lt:()=>day<value,eq:()=>day===value,ne:()=>day!==value}[c.compare]);
+   return {name:'Alba corrente',pass:ok?ok():null,info:'Alba '+day+' '+(names[c.compare]||c.compare)+' '+value};
+  }
+  return {name:c.param||c.op,pass:null,info:'Richiede una diagnosi reale del Gioco; il banco editoriale non inventa valori.'};
+ });
+ const signal=e.triggerSource||'periodic';
+ const sourcePass=signal==='periodic'?true:state.trialPresent&&state.trialSignal===signal;
+ const fail=checks.some(x=>x.pass===false),unknown=checks.some(x=>x.pass===null);
+ const conditionsPass=e.conditionMode==='or'?(checks.some(x=>x.pass===true)?true:unknown?null:false):(fail?false:unknown?null:true);
+ const status=!validDay?'Alba non valida':!sourcePass?'BLOCCATO · manca il segnale richiesto':conditionsPass===false?'BLOCCATO · condizioni non soddisfatte':conditionsPass===null?'NON DETERMINABILE · servono dati di partita':'CONDIZIONI VERIFICATE · restano probabilità, cooldown, occorrenze e stato partita';
+ const replacements={'{{giorno}}':String(day),'{{regione}}':state.trialRegion,'{{specie}}':state.trialSpecies,'{{luogo}}':state.trialLocation};
+ const render=t=>Object.entries(replacements).reduce((v,[k,val])=>v.replaceAll(k,val),String(t));
+ return '<div class="st-subcard"><h4>Simulazione editoriale isolata</h4><p class="st-hint">Questa prova non genera incontri, non legge o modifica il salvataggio e non esegue operazioni. I risultati ignoti restano ignoti. Per certificare tutti gli effetti usa la diagnosi del Gioco e i test del motore.</p>'+
+ '<div class="st-grid3">'+field('Alba di prova',state.trialDay,{kind:'trial',key:'trialDay'})+
+ field('Segnale inviato',state.trialSignal,{kind:'trial',key:'trialSignal'},[['predator.sighting.safe','Avvistamento pacifico'],['none','Nessun segnale']])+
+ field('Segnale presente?',String(state.trialPresent),{kind:'trial',key:'trialPresent'},[['true','Sì'],['false','No']])+'</div>'+
+ '<div class="st-grid3">'+field('Specie (esempio)',state.trialSpecies,{kind:'trial',key:'trialSpecies'})+field('Regione (esempio)',state.trialRegion,{kind:'trial',key:'trialRegion'})+field('Contesto (esempio)',state.trialLocation,{kind:'trial',key:'trialLocation'})+'</div>'+
+ '<div class="st-alert'+(fail||!sourcePass?' warn':'')+'"><b>'+esc(status)+'</b></div>'+
+ '<table class="st-table"><thead><tr><th>Controllo</th><th>Esito</th><th>Dettaglio</th></tr></thead><tbody>'+
+ '<tr><td>Sorgente</td><td>'+(sourcePass?'✓':'✕')+'</td><td>'+esc(signal)+'</td></tr>'+
+ checks.map(c=>'<tr><td>'+esc(c.name)+'</td><td>'+(c.pass===null?'?':c.pass?'✓':'✕')+'</td><td>'+esc(c.info)+'</td></tr>').join('')+'</tbody></table>'+
+ '<div class="st-preview"><h3>'+esc(render(e.title))+'</h3><p>'+esc(render(e.text))+'</p>'+(e.choices||[]).map(ch=>'<div class="st-preview-choice"><b>'+esc(ch.label)+'</b><p>'+esc(render(ch.description))+'</p><small>Effetti non eseguiti: '+esc(ch.actions.map(a=>a.op).join(', ')||'nessuno')+'</small></div>').join('')+'</div>'+
+ '<p class="st-hint">La comparsa delle funzioni nel Gioco dipende dai veri flag di scoperta: questa anteprima non li sblocca e non li rivela al giocatore.</p></div>';
+}
 function test(e){
  let issues=[];
  try{api.validate(data());}catch(err){issues.push(err.message);}
@@ -265,6 +294,7 @@ function test(e){
  }
  return panel('Banco di prova su partita reale','Il Gioco valuta gli eventi nello stato S effettivo ed esporta un rapporto di sola lettura. L’Atlante visualizza quel rapporto senza importare né esporre l’intero salvataggio.',
   '<div class="st-alert">'+(issues.length?esc(issues.join(' · ')):'Catalogo valido secondo lo schema condiviso.')+'</div>'+
+  trialPreview(e)+
   '<div class="st-row">'+button('↑ Carica diagnosi del Gioco','load-diagnostic')+button('↓ Esporta catalogo per il Gioco','export','','st-btn-primary')+'</div>'+
   '<p class="st-hint">Nel Gioco apri «Eventi laboratorio», scegli «Esporta diagnosi reale per Atlante», poi importa qui il JSON ottenuto. Rigenera il rapporto dopo ogni modifica alla partita o al catalogo.</p>'+
   (details||'<div class="st-block">Nessuna diagnosi caricata. Il test dello stato corrente non è disponibile finché il Gioco non produce il rapporto.</div>'));
@@ -388,6 +418,7 @@ function onChange(ev){
  if(x.id==='stFilter')return;
  const a=x.dataset;if(!a.kind)return;
  if(a.kind==='linkControl')return;
+ if(a.kind==='trial'){state[a.key]=a.key==='trialDay'?Number(x.value):a.key==='trialPresent'?x.value==='true':x.value;render();return;}
  if(a.kind==='group'){state.group=x.value;render();return;}
  if(a.kind==='timelineControl')return;
  if(a.kind==='mapControl'){if(a.key==='source'){state.mapSource=x.value;state.mapChoice='*';if(state.mapSource===state.mapTarget)state.mapTarget='';}else if(a.key==='target')state.mapTarget=x.value;else state.mapChoice=x.value;render();return;}
