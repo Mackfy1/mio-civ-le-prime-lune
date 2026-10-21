@@ -254,7 +254,7 @@ const UnifiedCatalogRules44={
   // Registro condiviso: la UI usa esattamente le operazioni dichiarate per il Gioco.
   // La validazione degli argomenti resta affidata a UnifiedCatalogRules44.clean.
   const universal=JSON.parse(document.getElementById('universalRegistryData').textContent);
-  if(universal.schema!=='miociv-universal-registry/0.1'||universal.operations.length!==22)
+  if(universal.schema!=='miociv-universal-registry/0.1'||universal.operations.length!==24)
    throw Error('Registro operazioni non coerente col Gioco');
   const actionOptions56=universal.operations.map(op=>[op.id,op.label+' · '+op.area]);
   const conditionOptions55=[['day.gte','Alba almeno'],['day.lte','Alba al massimo'],['population.gte','Popolazione almeno'],['population.lte','Popolazione al massimo'],['morale.gte','Morale almeno'],['morale.lte','Morale al massimo'],['stock.food.gte','Cibo in scorta almeno'],['stock.food.lte','Cibo in scorta al massimo'],['stock.wood.gte','Legname in scorta almeno'],['stock.wood.lte','Legname in scorta al massimo'],['stock.material.gte','Materiali in scorta almeno'],['stock.material.lte','Materiali in scorta al massimo'],['stock.medicinal.gte','Medicinali in scorta almeno'],['stock.medicinal.lte','Medicinali in scorta al massimo']];
