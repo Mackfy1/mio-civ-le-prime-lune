@@ -41,6 +41,20 @@ function browserProbe(){
     if(tab==='identity'&&root.querySelector('[data-kind="native"][data-key="text"]')?.value==='{{originale}}')throw Error('Narrazione nativa ancora nascosta nel segnaposto');
     if(!root.querySelector('.st-panel'))throw Error('Scheda nativa '+tab+' priva di contenuto');
   }
+  // Ogni nativo ammesso deve offrire davvero tutte e sei le viste,
+  // e il segnaposto storico non deve diventare un editor vuoto.
+  for(const native of allowedNative){
+    click('select',native.id);
+    click('section','identity');
+    const narrative=root.querySelector('[data-kind="native"][data-key="text"]');
+    if(!narrative)throw Error('Narrazione nativa non editabile: '+native.id);
+    if(native.text==='{{originale}}'&&!narrative.value.trim())
+      throw Error('Anteprima storica assente: '+native.id);
+    for(const section of ['activation','targets','choices','links','test']){
+      click('section',section);
+      if(!root.querySelector('.st-panel'))throw Error('Scheda '+section+' assente per '+native.id);
+    }
+  }
   // Nativi ammessi: accesso, modifica reale delle scelte e validazione del contratto.
   click('select','prima-voce');
   click('section','choices');
