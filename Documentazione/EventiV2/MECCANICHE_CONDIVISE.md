@@ -50,8 +50,8 @@
 | WorkCustom, WorkCohorts | 06-lavoro-consuetudini.js, 07-lavoro-produzione.js | da approfondire |
 | DemographyV119, DemographySex | 09-demografia-coorti.js | da approfondire |
 | HealthEngine e ferite | 12-distribuzione-alimentare.js e motori chiamati | da approfondire |
-| OriginEngine | 15-origini.js | da approfondire (quattro Origini) |
-| WorkTutorial | 29-politiche-interfaccia.js | da approfondire (sei passi) |
+| OriginEngine | 15-origini.js | **analizzato staticamente**: ORIGINI_MECCANICHE_CONDIVISE.md e quattro schede individuali; test runtime mancanti |
+| WorkTutorial | 29-politiche-interfaccia.js | **analizzato staticamente**: tutorial/tutorial-lavoro.md, sei passi + risultati, con trascrizione sorgente; test runtime mancanti |
 | PredatorIncidentEngine | 18-incidenti-predatori.js | da approfondire |
 | Spedizioni/rischi/rapporti | 16,17,34-spedizioni-percorsi.js | da approfondire |
 | Fauna | 02-fauna-ecosistema.js | da approfondire |
