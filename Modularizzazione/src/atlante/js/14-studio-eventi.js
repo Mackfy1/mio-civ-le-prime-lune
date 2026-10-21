@@ -57,6 +57,10 @@ const groupName=g=>({
  'Tempo':'Tempo','Società':'Società','Fauna':'Fauna','Ecologia':'Ecologia'}[g]||g||'Altri');
 const groups=[...new Set(Object.values(specs).map(s=>groupName(s.group)))].sort((a,b)=>a.localeCompare(b,'it'));
 const data=()=>api.snapshot();
+const migratedNativeIds={"prima-voce":"governo-fondazione","criteri-guide":"governo-riconoscimento"};
+const migratedIds=new Set(Object.keys(migratedNativeIds));
+const promotedIds=new Set(Object.values(migratedNativeIds));
+
 const allowed=e=>e.mode==='registry'||(e.mode==='native-presentation'&&!['tutorial','origin'].includes(e.kind));
 const current=()=>data().events.find(e=>e.id===state.selected&&allowed(e))||null;
 function msg(value,error=false){state.message=value;state.error=error;const box=by('stMessage');if(box){box.textContent=value;box.style.color=error?'#ffd2a1':'#bedbcb';}}
@@ -81,7 +85,7 @@ function setup(){
  app.addEventListener('click',onClick);
  app.addEventListener('change',onChange);
  app.addEventListener('input',onInput);
- state.selected=data().events.find(e=>e.mode==='registry')?.id||null;
+ state.selected=data().events.find(e=>e.id==='governo-fondazione')?.id||data().events.find(e=>e.mode==='registry')?.id||null;
  render();
 }
 function render(){
@@ -95,7 +99,7 @@ function render(){
  '<div class="st-layout"><nav class="st-rail" aria-label="Aree studio">'+views.map(([id,ico,label])=>'<button type="button" class="'+(state.view===id?'on':'')+'" data-act="view" data-info="'+id+'"><span>'+ico+'</span>'+label+'</button>').join('')+'</nav>'+
  '<aside class="st-library"><div class="st-library-head"><div class="st-kicker">Biblioteca degli eventi</div><h2>Le tue storie</h2><input class="st-search" id="stSearch" type="search" placeholder="Cerca per titolo, ID, contenuto" value="'+esc(state.search)+'" aria-label="Cerca eventi"><div class="st-row">'+
  '<span class="st-badge">Solo eventi programmabili</span></div>'+button('＋ Nuovo evento','new','','st-btn-primary')+'<div class="st-list-count">'+d.events.filter(x=>x.mode==='registry').length+' eventi programmabili · nativi conservati nell’archivio</div></div><div class="st-list" id="stEventList">'+library(d)+'</div></aside>'+
- '<main class="st-main" id="stMain">'+main(e,d)+'</main></div>'+
+ '<main class="st-main" id="stMain">'+(state.view==='edit'?migratedNotice(e):'')+main(e,d)+'</main></div>'+
  '<div class="st-footer"><span class="st-status" id="stMessage" aria-live="polite">'+esc(state.message)+'</span><span>Salvataggio locale · esporta per trasferire nel Gioco</span></div>'+
  '<input id="stImportInput" class="st-file" type="file" accept=".json,application/json"><input id="stDiagnosticInput" class="st-file" type="file" accept=".json,application/json">';
  const chooser=by('stImportInput');chooser.addEventListener('change',importFile);
@@ -105,10 +109,11 @@ function render(){
 }
 function library(d){
  const q=state.search.toLocaleLowerCase('it');
- const filtered=d.events.filter(e=>allowed(e)&&(!q||(e.id+' '+e.title+' '+e.text).toLocaleLowerCase('it').includes(q)));
+ const filtered=d.events.filter(e=>allowed(e)&&(!migratedIds.has(e.id)||!d.events.some(x=>x.id===migratedNativeIds[e.id]&&x.mode==='registry'))&&(!q||(e.id+' '+e.title+' '+e.text).toLocaleLowerCase('it').includes(q))).sort((a,b)=>Number(promotedIds.has(b.id))-Number(promotedIds.has(a.id)));
  return filtered.map(e=>'<button type="button" class="st-event '+(state.selected===e.id?'active':'')+'" data-act="select" data-info="'+esc(e.id)+'"><strong><span class="st-dot '+(e.mode==='native-presentation'?'native':'')+'"></span>'+esc(e.title)+'</strong><small>'+esc(prettyMode(e))+' · '+esc(e.id)+'</small></button>').join('')||'<p class="st-empty">Nessun evento corrisponde ai filtri.</p>';
 }
 function main(e,d){
+ const migratedNotice=e&&promotedIds.has(e.id)?'<div class="st-block" style="margin-bottom:14px"><strong>Evento programmabile · sostituisce la vecchia scheda nativa</strong><p>Testi, condizioni e azioni di governo appartengono a questa definizione. Le vecchie schede istituzionali sono conservate soltanto per la compatibilità storica.</p></div>':'';
  const title=state.view==='edit'?(e?.title||'Seleziona un evento'):state.view==='map'?'Mappa delle cause':state.view==='archive'?'Archivio storico':state.view==='timeline'?'Cronologia degli eventi':'Registro delle capacità';
  const intro=state.view==='edit'?'Una storia personalizzabile, collegata ai parametri effettivi del Gioco.':state.view==='map'?'I collegamenti di attivazione già eseguibili restano distinti dalle schede documentali.':state.view==='archive'?'Una memoria del progetto, non un elenco di eventi automaticamente giocabili.':state.view==='timeline'?'Sequenza editoriale ordinata per prima alba possibile, con eventi nativi e programmabili distinti.':'125 parametri e 24 operazioni realmente dichiarate dal motore.';
  return '<div class="st-worktop"><span class="st-kicker">'+esc(state.view==='edit'?'Laboratorio narrativo · '+(e?.id||'nessun evento'):'Atlante universale')+'</span><h1>'+esc(title)+'</h1><p>'+esc(intro)+'</p>'+
@@ -600,7 +605,7 @@ function onClick(ev){
  if(action==='registryTab'){state.registryTab=info;render();return;}
  if(action==='chain-select'){const e=current();if(e?.choices?.some(c=>c.id===info)){state.chainSelection[e.id]=info;render();}return;}
  if(action==='section'){state.section=info;render();return;}
- if(action==='select'){if(!data().events.some(e=>e.id===info&&allowed(e))){msg('Tutorial e Origini restano fuori dall’editor universale.',true);return;}state.selected=info;state.view='edit';state.section='identity';render();return;}
+ if(action==='select'){const destination=(migratedNativeIds[info]&&data().events.some(e=>e.id===migratedNativeIds[info]&&e.mode==='registry'))?migratedNativeIds[info]:info;if(!data().events.some(e=>e.id===destination&&allowed(e))){msg('Tutorial e Origini restano fuori dall’editor universale.',true);return;}state.selected=destination;state.view='edit';state.section='identity';render();return;}
  if(action==='open-map-node'){state.selected=info;state.view='edit';state.section='links';render();return;}
  if(action==='import'){by('stImportInput').click();return;}
  if(action==='load-diagnostic'){by('stDiagnosticInput').click();return;}
