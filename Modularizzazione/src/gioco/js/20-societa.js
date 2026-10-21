@@ -202,8 +202,8 @@ const SocialEngine={
   ['Formare un consiglio degli esperti','Più persone riconosciute per esperienza condividono le responsabilità.','council'],
   ['Riunire un’assemblea comunitaria','Le decisioni principali vengono discusse collettivamente.','assembly'],
   ['Affidarsi a guide temporanee','La responsabilità cambia secondo il compito e le competenze.','guides']]};},
- adoptInstitution(id){const item=SOCIAL_INSTITUTIONS[id];if(!item)return;
-  const social=S.social=this.normalize(S.social);social.institution={id,chosenDay:S.day,origin:'La Prima Voce',status:'attiva',selection:null,...item};social.philosophy.authority=item.orientation;social.philosophyScores.authority=(this.leadershipConfiguration()?.authorityPoints?.[id]??INSTITUTION_AUTHORITY_POINTS[id]??0);social.formative.institution=true;social.formative.institutionSelection=false;
+ adoptInstitution(id,authorityOverride){const item=SOCIAL_INSTITUTIONS[id];if(!item)return;
+  const social=S.social=this.normalize(S.social);social.institution={id,chosenDay:S.day,origin:'La Prima Voce',status:'attiva',selection:null,...item};social.philosophy.authority=item.orientation;social.philosophyScores.authority=(Number.isInteger(authorityOverride)&&authorityOverride>=-9&&authorityOverride<=9?authorityOverride:(this.leadershipConfiguration()?.authorityPoints?.[id]??INSTITUTION_AUTHORITY_POINTS[id]??0));social.formative.institution=true;social.formative.institutionSelection=false;
   this.remember('institution',`La comunità ha riconosciuto ${id==='chief'?'un':id==='council'?'un':id==='assembly'?'un’':'delle'} ${item.name.toLowerCase()} come prima forma di organizzazione.`);
  },
  institutionSelectionEvent(p){
@@ -216,12 +216,12 @@ const SocialEngine={
    `Effetto culturale: ${Object.entries(configured[o.id]?.deltas??o.deltas).map(([k,v])=>`${k}: ${v>0?'+':''}${v}`).join('; ')||'nessun asse direttamente modificato'}.${(configured[o.id]?.learningFactor??o.learningFactor??1)>1?' Apprendimento positivo da attività svolte: '+Math.round(((configured[o.id]?.learningFactor??o.learningFactor)-1)*100)+'%.':''} Nessuna direttiva modificata.`
   ])};
  },
- adoptInstitutionSelection(choice){
+ adoptInstitutionSelection(choice,override=null){
   const social=S.social=this.normalize(S.social),institution=social.institution,id=institution?.id;
   if(!id||social.formative.institutionSelection)return 'Il criterio di riconoscimento è già stato deciso.';
   const option=SOCIAL_LEADERSHIP_CRITERIA[id]?.choices.find(x=>x.id===choice);if(!option)return '';
   const tuning=this.leadershipConfiguration()?.criteria?.[id]?.[choice];
-  const deltas=tuning?.deltas??option.deltas,learningFactor=tuning?.learningFactor??option.learningFactor;
+  const deltas=override?.deltas??tuning?.deltas??option.deltas,learningFactor=override?.learningFactor??tuning?.learningFactor??option.learningFactor;
   institution.selection={id:option.id,name:option.name,text:option.text,day:S.day,deltas:{...deltas},learningFactor:learningFactor||1};
   social.formative.institutionSelection=true;
   for(const [axis,value] of Object.entries(deltas))this.addPhilosophy(axis,value);
@@ -804,10 +804,10 @@ Di quale usanza parlerà prima la comunità?`,
   if(S.pending||S.expeditionReports?.length||populations()<=0)return false;
   this.auditFirstPact();this.auditCollectiveChoice();
   if(!S.stockTradition?.originDone&&S.day>=this.activationDay('memoria-scorte',3)){S.pending={kind:'social',eventId:'stock-first-memory'};note('decisioni','La fame alle nostre spalle','La comunità impara a confrontare le politiche delle scorte e delle cure: tutte le riserve saranno selezionabili dopo la decisione.');return true;}
-  if(!social.formative.institution&&S.day>=this.activationDay('prima-voce',12)&&S.day<=3600){S.pending={kind:'social',eventId:'first-voice'};
+  if(!social.formative.institution&&!EventLab.institutionPilotReady()&&S.day>=this.activationDay('prima-voce',12)&&S.day<=3600){S.pending={kind:'social',eventId:'first-voice'};
    note('decisioni','La Prima Voce','La comunità deve riconoscere una prima forma di coordinamento.');return true;}
   // Anche una vecchia partita può completare la nuova scelta, senza cambiare la guida già scelta.
-  if(social.formative.institution&&!social.formative.institutionSelection&&social.institution?.id){
+  if(social.formative.institution&&!social.formative.institutionSelection&&social.institution?.id&&!EventLab.institutionPilotReady()){
    S.pending={kind:'social',eventId:'institution-selection',institutionId:social.institution.id};
    note('decisioni','Il riconoscimento delle guide','La comunità deve stabilire quale qualità riconoscere nelle proprie guide.');return true;
   }

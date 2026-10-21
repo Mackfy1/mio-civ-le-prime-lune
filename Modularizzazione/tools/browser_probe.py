@@ -77,7 +77,7 @@ ATLAS = r'''
  check("atlas_universal_registry", () =>
   AtlasUniversalRegistry.valid() &&
   AtlasUniversalRegistry.data.parameters.length === 125 &&
-  AtlasUniversalRegistry.data.operations.length === 22);
+  AtlasUniversalRegistry.data.operations.length === 24);
  check("atlas_universal_registry_dialog", () => {
   AtlasUniversalRegistry.show();
   const modal = document.getElementById("atlasUniversalRegistryDialog");

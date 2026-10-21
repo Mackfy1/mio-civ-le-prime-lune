@@ -1,3 +1,20 @@
+// Unico contratto di mutazione condiviso fra scelta reale e banco isolato.
+// Non salva, non modifica S e verifica l'idoneità contro la copia ricevuta.
+const EventBreedingUnlockSandbox={
+ apply(next,event,action,speciesName){
+  const rule=event.conditions.find(c=>c.op==='species.match');
+  if(!speciesName||!rule||!EventSpeciesContract529.matchAll(next,rule).includes(speciesName)||!EventSpeciesContract529.compatible(event,speciesName))
+   return {ok:false,message:'Specie non più idonea, nessun effetto applicato.'};
+  const row=next.domestication?.species?.[speciesName];
+  if(!row)return {ok:false,message:'Stato della specie non disponibile.'};
+  const before={speciesUnlocked:!!row.unlocked,route:row.route??null,generalUnlocked:!!next.unlocked?.allevamento,discovered:!!next.discoveries?.allevamento,progress:row.progress||0,controlledGenerations:row.controlledGenerations||0};
+  row.unlocked=true;row.route=action.route;
+  if(!next.unlocked||typeof next.unlocked!=='object')next.unlocked={};
+  if(!next.discoveries||typeof next.discoveries!=='object')next.discoveries={};
+  next.unlocked.allevamento=true;next.discoveries.allevamento=true;
+  return {ok:true,before,after:{speciesUnlocked:!!row.unlocked,route:row.route,generalUnlocked:!!next.unlocked.allevamento,discovered:!!next.discoveries.allevamento,progress:row.progress||0,controlledGenerations:row.controlledGenerations||0}};
+ }
+};
 const EventLab={
  baseline:EventLabRules.clean(JSON.parse(document.getElementById('eventLabData').textContent)),
  state(){
@@ -7,6 +24,91 @@ const EventLab={
    get ledger(){return S.eventLab.ledger;}};
  },
  current(){return this.state().pack;},
+ institutionPilotReady(){
+  // Un solo proprietario della catena: prima di sopprimere lo spawn nativo,
+  // verifica che il catalogo programmabile conservi una via raggiungibile.
+  const st=this.state();
+  if(!st.enabled||st.pack.schema!==EventLabRules.schema)return false;
+  const foundation=st.pack.drafts.find(e=>e.id==='governo-fondazione');
+  const criteria=st.pack.drafts.find(e=>e.id==='governo-riconoscimento');
+  const governments=['chief','council','assembly','guides'];
+  const criteriaByGovernment={
+   chief:['forza','saggezza','generosita','abilita'],
+   council:['memoria','capacita','fiducia','incarichi'],
+   assembly:['parola','accordo','coinvolti','portavoce'],
+   guides:['esperienza','coraggio','fiducia','rotazione']
+  };
+  const once=e=>e?.delivery==='decision'&&e.activation?.mode==='once'&&e.activation?.chance===100&&e.activation?.maxOccurrences===1;
+  const condition=(e,param,compare,value)=>e?.conditions?.some(c=>c.op==='state.check'&&c.param===param&&c.compare===compare&&c.value===value);
+  if(!once(foundation)||!once(criteria)||foundation.choices?.length!==4||criteria.choices?.length!==16)return false;
+  if(!condition(foundation,'civ.formativa_istituzione','eq',false)||
+     !condition(criteria,'civ.formativa_istituzione','eq',true))return false;
+  // Non cedere l'attivazione al catalogo se una condizione inventata lo
+  // renderebbe irraggiungibile, o se il seguito non verifica la guida scelta.
+  if(foundation.conditions.some(c=>c.op==='state.check'&&!['tempo.alba','civ.popolazione','civ.formativa_istituzione'].includes(c.param)))return false;
+  if(criteria.conditions.some(c=>c.op!=='state.check'||c.param!=='civ.formativa_istituzione'))return false;
+  if(!governments.every(government=>foundation.choices.filter(ch=>ch.actions?.length===1&&
+     ch.actions[0].op==='institution.found'&&ch.actions[0].government===government&&(!ch.when||ch.when.length===0)).length===1))return false;
+  return governments.every(government=>criteriaByGovernment[government].every(criterion=>
+   criteria.choices.filter(ch=>ch.actions?.length===1&&
+    ch.actions[0].op==='institution.leadership.select'&&
+    ch.actions[0].government===government&&ch.actions[0].criterion===criterion&&
+    ch.when?.length===1&&ch.when[0].op==='state.check'&&
+    ch.when[0].param==='civ.istituzione'&&ch.when[0].compare==='eq'&&
+    ch.when[0].value===government).length===1));
+ },
+ recordSignal(signalId,ctx,eventId,outcome,reason){
+  // Ring buffer diagnostico persistito con lo stato normale, mai nel feed del giocatore.
+  const lab=S.eventLab||(S.eventLab={enabled:false,ledger:{}});
+  if(!Array.isArray(lab.signalHistory))lab.signalHistory=[];
+  lab.signalHistory.push({day:S.day,signalId,eventId:eventId||null,outcome,reason,
+   regionId:String(ctx?.regionId||''),species:String(ctx?.species||'').slice(0,80)});
+  if(lab.signalHistory.length>60)lab.signalHistory.splice(0,lab.signalHistory.length-60);
+ },
+ communityGate(event,regionId){
+  // Un solo proprietario dell'avviso: CommunitySignals. L'Atlante filtra
+  // condizioni e programmazione, senza generare una seconda notifica.
+  const lab=S.eventLab||(S.eventLab={enabled:false,ledger:{}});
+  if(!lab.communityGates||typeof lab.communityGates!=='object')lab.communityGates={};
+  if(!lab.ledger||typeof lab.ledger!=='object')lab.ledger={};
+  const key=event.id+'@'+String(regionId||'global'),cache=lab.communityGates[key];
+  // Rendering ripetuti nella stessa alba non consumano nuove occorrenze.
+  if(cache?.day===S.day)return cache.visible===true;
+  const facts={day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()};
+  const conditions=EventLabRules.preview(event,facts).eligible;
+  const prior=lab.ledger[key],schedule=conditions?EventSchedule59.assess(event,prior,S.day,S.world?.seed||''):null;
+  const visible=!!conditions&&!!schedule?.eligible;
+  lab.communityGates[key]={day:S.day,visible};
+  if(visible){
+   const pending=EventSchedule59.pending(prior,'bulletin:'+key+':'+(EventSchedule59.count(prior)+1),S.day);
+   lab.ledger[key]=EventSchedule59.done(pending,S.day,null,'chronicle');
+  }
+  return visible;
+ },
+ receiveSignal(signalId,ctx){
+  // Il motore proprietario ha gia' registrato le conseguenze dell'incontro.
+  const context=ctx||{},e=this.current().drafts.find(x=>x.triggerSource===signalId&&x.delivery==='chronicle');
+  if(!e){this.recordSignal(signalId,context,null,'unhandled','Nessuna definizione contestuale installata');return false;}
+  const facts={day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()};
+  if(!EventLabRules.preview(e,facts).eligible){
+   this.recordSignal(signalId,context,e.id,'filtered','Condizioni non soddisfatte');return true;
+  }
+  const ledger=this.state().ledger,previous=ledger[e.id],schedule=EventSchedule59.assess(e,previous,S.day,S.world?.seed||'');
+  if(!schedule.eligible){
+   this.recordSignal(signalId,context,e.id,'filtered','Programmazione: '+String(schedule.reason||'non ammissibile'));return true;
+  }
+  const render=v=>String(v).replaceAll('{{giorno}}',String(S.day))
+   .replaceAll('{{regione}}',String(context.region||''))
+   .replaceAll('{{specie}}',String(context.species||''))
+   .replaceAll('{{luogo}}',String(context.location||''));
+  const key='signal:'+e.id+':'+(EventSchedule59.count(previous)+1);
+  const pending=EventSchedule59.pending(previous,key,S.day);
+  note('cronaca',render(e.title),render(e.text),context.regionId||null);
+  ledger[e.id]=EventSchedule59.done(pending,S.day,null,'chronicle');
+  this.recordSignal(signalId,context,e.id,'accepted','Cronaca prodotta');
+  return true;
+ },
+
  fmt(n){return Number(n).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});},
  showValue(x){return x==null?'non disponibile':typeof x==='number'?this.fmt(x):Array.isArray(x)?x.join(', '):String(x);},
  availableChoices(e){
@@ -15,6 +117,25 @@ const EventLab={
   return e.choices.filter(choice=>!choice.when||choice.when.every(condition=>
    UnifiedConditionBridge511.observe(condition,c=>UnifiedConditionBridge511.readGame(c)).pass));
  },
+  processDeferred(){
+   const queue=S.eventLab?.deferred;
+   if(!Array.isArray(queue)||!queue.some(x=>x.status==='pending'&&x.dueDay<=S.day))return {done:0,failed:0};
+   const next=JSON.parse(JSON.stringify(S));let done=0,failed=0;
+   for(const entry of next.eventLab.deferred){
+    if(entry.status!=='pending'||entry.dueDay>next.day)continue;
+    const a=entry.action;let result={ok:false,message:'Operazione non supportata'};
+    if(a.op==='morale.delta'){
+     if(Number.isInteger(a.value)&&a.value>=-5&&a.value<=5){next.morale=clamp(next.morale+a.value,0,100);result={ok:true};}
+    }else if(/^stock\.(food|wood|material|medicinal|forage)\.delta$/.test(a.op))result=ResourceEventDelta57.apply(next,a);
+    entry.status=result.ok?'done':'failed';entry.resolvedDay=next.day;
+    if(result.ok)done++;else{failed++;entry.error=String(result.message||'Effetto rifiutato');}
+    next.feed.unshift({id:'f'+next.day+'-'+(++next.iteration),type:'cronaca',title:result.ok?'Conseguenza differita':'Conseguenza non applicata',text:entry.eventId+' / '+entry.choiceId+' · '+(result.ok?a.op:entry.error),region:null,action:null,day:next.day});
+    if(next.feed.length>180)next.feed.length=180;
+   }
+   try{localStorage.setItem('miociv-v162-unified-pilot-local',JSON.stringify(next));}
+   catch(_){return {done:0,failed:0,saved:false};}
+   S=next;return {done,failed,saved:true};
+  },
   status(){const st=this.state(),n=Object.values(st.ledger).reduce((s,r)=>s+(Array.isArray(r?.history)?r.history.length:r?.status==='done'?1:0),0);return st.pack.drafts.length+' eventi · '+n+' occorrenze concluse · '+(st.enabled?'attivi':st.pack.schema===EventLabRules.schema?'non ancora attivati':'solo anteprima v0.1');},
  install(){throw Error('Usa Importa catalogo unificato v5.9: il JSON laboratorio separato non è più modificabile.');},
  enable(){
@@ -28,8 +149,11 @@ const EventLab={
   const st=this.state(),pack=st.pack;
   if(!st.enabled||pack.schema!==EventLabRules.schema||S.pending||S.expeditionReports?.length||S.eventLab.lastActivationDay===S.day)return false;
   const facts={day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()},seed=S.world?.seed||'';
-  const candidates=[];
-  for(const e of pack.drafts.filter(e=>!Object.hasOwn(NativeSlotRegistry,e.id)&&!S.eventPack?.events?.some(x=>x.id===e.id))){
+  const candidates=[],institutionalPilotReady=this.institutionPilotReady();
+  for(const e of pack.drafts.filter(e=>!e.triggerSource&&!Object.hasOwn(NativeSlotRegistry,e.id)&&!S.eventPack?.events?.some(x=>x.id===e.id))){
+   if((e.id==='governo-fondazione'||e.id==='governo-riconoscimento')&&!institutionalPilotReady)continue;
+   if(e.id==='governo-fondazione'&&S.social?.formative?.institution)continue;
+   if(e.id==='governo-riconoscimento'&&(S.social?.formative?.institutionSelection||!S.social?.formative?.institution))continue;
    if(!EventLabRules.preview(e,facts).eligible)continue;
    if(e.delivery==='decision'&&!this.availableChoices(e).length)continue;
    const speciesRule=e.conditions.find(c=>c.op==='species.match');
@@ -75,7 +199,15 @@ const EventLab={
   if(!st.enabled||!e||e.delivery!=='decision'||!r||r.status!=='pending'||r.key!==p.occurrenceKey||!choice||choice.id!==ch[2]||S.pending?.occurrenceKey!==p.occurrenceKey)return {ok:false,message:'Scelta già completata o non valida.'};
   // I dati sono controllati all'import, e la mutazione avviene su una copia dello stato.
   const next=JSON.parse(JSON.stringify(S)),before=next.morale,resourceChanges=[],demographicChanges=[];
-  for(const a of choice.actions){
+  for(const [actionIndex,a] of choice.actions.entries()){
+   if(Number.isInteger(a.delayDays)){
+    if(!Array.isArray(next.eventLab.deferred))next.eventLab.deferred=[];
+    if(next.eventLab.deferred.length>=1000)return {ok:false,message:'Coda differita piena'};
+    const {delayDays,...action}=a,id=p.occurrenceKey+':'+choice.id+':'+actionIndex;
+    if(next.eventLab.deferred.some(x=>x.id===id))return {ok:false,message:'Effetto già programmato'};
+    next.eventLab.deferred.push({id,eventId:e.id,choiceId:choice.id,dueDay:next.day+delayDays,action,status:'pending'});
+    continue;
+   }
    if(a.op==='species.knowledge.gain'){
     const target=p.speciesName,rule=e.conditions.find(c=>c.op==='species.match');
     if(!SpeciesKnowledgeContract13.valid(a)||!target||!rule||!EXCEL_FAUNA_MODEL.species[target]||!EventSpeciesContract529.matchAll(next,rule).includes(target)||!EventSpeciesContract529.compatible(e,target))return {ok:false,message:'Specie non più idonea: conoscenza non applicata.'};
@@ -84,14 +216,8 @@ const EventLab={
     finally{S=live;}
    }
    else if(a.op==='breeding.unlock'){
-    const target=p.speciesName,rule=e.conditions.find(c=>c.op==='species.match');
-    if(!target||!rule||!EventSpeciesContract529.matchAll(next,rule).includes(target)||!EventSpeciesContract529.compatible(e,target))return {ok:false,message:'Specie non più idonea, nessun effetto applicato.'};
-    if(!next.domestication?.species?.[target])return {ok:false,message:'Stato della specie non disponibile.'};
-    next.domestication.species[target].unlocked=true;
-    next.domestication.species[target].route=a.route;
-    if(!next.unlocked||typeof next.unlocked!=='object')next.unlocked={};
-    if(!next.discoveries||typeof next.discoveries!=='object')next.discoveries={};
-    next.unlocked.allevamento=true;next.discoveries.allevamento=true;
+    const result=EventBreedingUnlockSandbox.apply(next,e,a,p.speciesName);
+    if(!result.ok)return result;
    }
    else if(a.op==='morale.delta')next.morale=clamp(next.morale+a.value,0,100);
    else if(a.op==='chronicle.add'){
@@ -130,6 +256,67 @@ const EventLab={
   try{localStorage.setItem('miociv-v162-unified-pilot-local',JSON.stringify(next));}
   catch(error){return {ok:false,message:'Salvataggio fallito, nessun effetto applicato.'};}
   S=next;return {ok:true,committed:true,before,after:next.morale};
+ },
+ sandboxChoice(e,ch,speciesName){
+  // Copia in memoria: il motore reale non esegue commit e nessun salvataggio viene scritto.
+  // Anteprima isolata delle stesse operazioni su scorte e morale usate dal commit.
+  // Nessun salvataggio e nessuna variazione della partita originale.
+  if(ch.actions.length>0&&ch.actions.every(a=>!Object.hasOwn(a,'delayDays')&&
+      (a.op==='morale.delta'||/^stock\.(food|wood|material|medicinal|forage)\.delta$/.test(a.op)))){
+   const next=JSON.parse(JSON.stringify(S));
+   const before={morale:next.morale,stocks:UnifiedCatalogFacts55.stocks()},changes=[];
+   for(const action of ch.actions){
+    if(action.op==='morale.delta')next.morale=clamp(next.morale+action.value,0,100);
+    else{
+     const result=ResourceEventDelta57.apply(next,action);
+     if(!result.ok)return {supported:true,ok:false,reason:result.message,isolated:true};
+     changes.push(...result.changes);
+    }
+   }
+   const live=S;
+   let afterStocks;
+   try{S=next;afterStocks=UnifiedCatalogFacts55.stocks();}
+   finally{S=live;}
+   return {supported:true,ok:true,operation:'resource-morale',before,after:{morale:next.morale,stocks:afterStocks},
+    changes,isolated:true};
+  }
+  if(ch.actions.length!==1||ch.actions[0].op!=='breeding.unlock')
+   return {supported:false,reason:'Questa combinazione di effetti richiede ancora un adattatore sandbox certificato.'};
+  const next=JSON.parse(JSON.stringify(S));
+  const result=EventBreedingUnlockSandbox.apply(next,e,ch.actions[0],speciesName);
+  if(!result.ok)return {supported:true,ok:false,reason:result.message};
+  return {supported:true,ok:true,operation:'breeding.unlock',species:speciesName,before:result.before,after:result.after,
+    visibility:{before:result.before.discovered,after:result.after.discovered,
+      rule:'Allevamento visibile soltanto se discoveries.allevamento è vero; specie gestibile soltanto se domestication.species[specie].unlocked è vero.'},
+    isolated:true};
+ },
+ diagnostic(){
+  const st=this.state(),facts={day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()};
+  const events=st.pack.drafts.map(e=>{
+   const evaluation=EventLabRules.preview(e,facts);
+   const rule=e.conditions.find(c=>c.op==='species.match');
+   const eligibleSpecies=rule?EventSpeciesContract529.matchAll(S,rule).filter(name=>EventSpeciesContract529.compatible(e,name)):[];
+   const key=rule&&eligibleSpecies.length?e.id+'@'+eligibleSpecies[0]:e.id;
+   const schedule=EventSchedule59.assess(e,st.ledger[key],S.day,S.world?.seed||'');
+   const choices=e.choices.map(ch=>({id:ch.id,label:ch.label,available:(!ch.when||ch.when.every(c=>UnifiedConditionBridge511.observe(c,x=>UnifiedConditionBridge511.readGame(x)).pass)),actions:ch.actions.map(a=>JSON.parse(JSON.stringify(a)))}));
+   return {id:e.id,title:e.title,conditions:evaluation.checks.map(c=>({op:String(c.op),actual:c.actual??null,target:c.target??null,pass:c.pass===true})),conditionsSatisfied:evaluation.eligible,schedule:{eligible:schedule.eligible,reason:String(schedule.reason||'')},eligible:evaluation.eligible&&schedule.eligible&&(!rule||eligibleSpecies.length>0)&&(e.delivery==='chronicle'||choices.some(c=>c.available)),
+    activation:{source:e.triggerSource||'periodic',signalStatus:e.triggerSource?'awaiting-signal':'not-required',
+      conditionsEligible:evaluation.eligible,scheduleEligible:schedule.eligible,
+      speciesEligible:!rule||eligibleSpecies.length>0,choicesEligible:e.delivery==='chronicle'||choices.some(c=>c.available),
+      overall:evaluation.eligible&&schedule.eligible&&(!rule||eligibleSpecies.length>0)?(e.triggerSource?'awaiting-signal':(e.delivery==='chronicle'||choices.some(c=>c.available)?'eligible':'blocked')):'blocked',
+      note:e.triggerSource?'Il rapporto fotografa lo stato corrente: non certifica la ricezione futura del segnale.':'Valutazione periodica, senza esecuzione.'},
+    signalHistory:(Array.isArray(S.eventLab?.signalHistory)?S.eventLab.signalHistory:[]).filter(row=>row.eventId===e.id||(row.eventId===null&&row.signalId===e.triggerSource)).slice(-20).reverse(),
+    delivery:e.delivery,choices,species:eligibleSpecies,
+    sandbox:choices.map((choice,i)=>({choiceId:choice.id,...this.sandboxChoice(e,e.choices[i],eligibleSpecies[0]||null)}))};
+  });
+  return {schema:'miociv-event-diagnostic/1.0',catalogSchema:S.unifiedCatalog?.schema,day:S.day,enabled:st.enabled,generatedAt:new Date().toISOString(),events};
+ },
+ exportDiagnostic(){
+  const report=this.diagnostic();
+  const blob=new Blob([JSON.stringify(report,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='MioCiv_Diagnostica_Eventi_Alba_'+S.day+'.json';document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
  },
  manager(){
   const st=this.state(),facts={day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()};
@@ -182,7 +369,7 @@ const EventLab={
    return '<details class="report-disclosure"><summary>'+esc(e.title)+' · '+esc(label)+'</summary><div class="report-disclosure-body"><p>'+esc(e.text)+'</p><p>Probabilità '+e.activation.chance+'% · intervallo '+e.activation.cooldownDays+' albe · massimo '+(e.activation.maxOccurrences===null?'illimitato':e.activation.maxOccurrences)+' · attivate '+resolvedCount+'</p><p>'+esc(scheduling.reason)+'</p><ul>'+checks+'</ul><b>Simulazione, non applicata da questa schermata:</b><ul>'+choices+'</ul></div></details>';
   }).join('');
   const button=st.pack.schema===EventLabRules.schema&&!S.pending;
-  const body='<p class="notice">L’anteprima legge esclusivamente gli eventi nuovi del catalogo v2; gli eventi si attivano secondo probabilità, ricorrenza e limite; il registro delle scelte è conservato.</p><p><b>'+esc(this.status())+'</b> · alba '+S.day+' · popolazione '+facts.population+' · morale '+this.fmt(facts.morale)+'</p><div class="modal-actions"><button class="btn-main" id="importUnifiedCatalog44" '+(S.pending?'disabled':'')+'>Importa JSON catalogo unico v2</button><button class="btn-outline" id="toggleEventLab" '+(button?'':'disabled')+'>'+(st.enabled?'Sospendi nuovi eventi':'Attiva eventi del laboratorio in partita')+'</button></div>'+(items||'<p>Nessun evento caricato.</p>')+'<p class="option-desc">Valutazione alla prossima alba disponibile: le scelte non vengono eseguite da questo pannello.</p>';
+  const body='<p class="notice">L’anteprima legge esclusivamente gli eventi nuovi del catalogo v2; gli eventi si attivano secondo probabilità, ricorrenza e limite; il registro delle scelte è conservato.</p><p><b>'+esc(this.status())+'</b> · alba '+S.day+' · popolazione '+facts.population+' · morale '+this.fmt(facts.morale)+'</p><div class="modal-actions"><button class="btn-main" id="importUnifiedCatalog44" '+(S.pending?'disabled':'')+'>Importa JSON catalogo unico v2</button><button class="btn-outline" id="toggleEventLab" '+(button?'':'disabled')+'>'+(st.enabled?'Sospendi nuovi eventi':'Attiva eventi del laboratorio in partita')+'</button><button class="btn-outline" id="exportEventDiagnostic">Esporta diagnosi reale per Atlante</button></div>'+(items||'<p>Nessun evento caricato.</p>')+'<p class="option-desc">Valutazione alla prossima alba disponibile: le scelte non vengono eseguite da questo pannello.</p>';
   openModal(modalShell('ATLANTE v5.11 · CANDIDATO','Anteprima eventi del catalogo unico',body));
  }
 };

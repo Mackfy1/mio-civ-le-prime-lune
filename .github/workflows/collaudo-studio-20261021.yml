@@ -1,0 +1,78 @@
+name: Mio Civ - Atlante Studio UI autonoma
+on:
+  push:
+    branches:
+      - feat/atlante-studio-ui-20261021
+  pull_request:
+    branches:
+      - feat/registro-universale-collaudo-20261021
+  workflow_dispatch:
+jobs:
+  studio-candidate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Genera i due HTML offline dalla sorgente modulare
+        run: python3 Modularizzazione/tools/build.py --allow-changes
+      - name: Controlla sintassi e codice dichiarativo
+        run: |
+          node --check Modularizzazione/src/atlante/js/14-studio-eventi.js
+          node Modularizzazione/tools/test_static.mjs
+          python3 Modularizzazione/tools/build.py --allow-changes --check
+      - name: Browser - prova del nuovo Studio
+        run: node Modularizzazione/tools/test_studio.mjs
+      - name: Browser - salva e riapre progetto HTML portatile
+        run: node Modularizzazione/tools/test_html_project.mjs
+      - name: Browser - avvistamento fauna migrato senza duplicati
+        run: node Modularizzazione/tools/test_predator_chronicle.mjs
+      - name: Browser - nuova UI esporta e il Gioco interpreta senza duplicazioni
+        run: node Modularizzazione/tools/test_studio_game.mjs
+      - name: Browser - evento e effetti reali nel Gioco
+        run: node Modularizzazione/tools/test_editor.mjs
+      - name: Browser - lettori reali ed effetti senza duplicati
+        run: node Modularizzazione/tools/test_readers.mjs
+      - name: Browser - test smoke e salvataggi
+        run: python3 Modularizzazione/tools/browser_probe.py
+      - name: Conserva entrambi gli HTML candidati
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: miociv-atlante-studio-candidato-html
+          path: |
+            Modularizzazione/dist/MioCiv_Atlante_Modulare_CANDIDATO.html
+            Modularizzazione/dist/MioCiv_Gioco_Modulare_CANDIDATO.html
+          retention-days: 14
+      - name: Congela i nuovi HTML solo nella branch dello Studio
+        if: success() && github.ref == 'refs/heads/feat/atlante-studio-ui-20261021'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          import sys
+          sys.path.insert(0,'Modularizzazione/tools')
+          from build import git_blob_sha
+          for app in ('gioco','atlante'):
+              config_path=Path('Modularizzazione/config')/(app+'.json')
+              conf=json.loads(config_path.read_text(encoding='utf8'))
+              dist=Path('Modularizzazione')/conf['output']
+              raw=dist.read_bytes()
+              sha=git_blob_sha(raw)
+              if sha!=conf['base']['git_blob_sha'] or len(raw)!=conf['base']['bytes']:
+                  conf.setdefault('candidate_provenance',{'original_base':dict(conf['base']),'reason':'Nuova UI Studio separata dal percorso visivo storico','status':'NON PROMOSSO'})
+                  conf['base']['git_blob_sha']=sha
+                  conf['base']['bytes']=len(raw)
+                  conf['base']['path']=conf['output']
+                  config_path.write_text(json.dumps(conf,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+          PY
+          python3 Modularizzazione/tools/build.py --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add Modularizzazione/config/atlante.json Modularizzazione/config/gioco.json Modularizzazione/dist/MioCiv_Atlante_Modulare_CANDIDATO.html Modularizzazione/dist/MioCiv_Gioco_Modulare_CANDIDATO.html
+          if ! git diff --cached --quiet; then
+            git commit -m 'build(studio): HTML autonomi collaudati, candidato non promosso'
+            git push origin HEAD:refs/heads/feat/atlante-studio-ui-20261021
+          fi

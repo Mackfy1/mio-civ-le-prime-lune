@@ -5,7 +5,7 @@ const UnifiedEvents={
  templateOk(value){if(typeof value!=='string'||value.length>16000)return false;
   const tokens=value.match(/\{\{[^{}]*\}\}/g)||[];
   const residue=value.replace(/\{\{[^{}]*\}\}/g,'');
-  return !residue.includes('{{')&&!residue.includes('}}')&&tokens.every(t=>['{{originale}}','{{giorno}}','{{regione}}','{{specie}}'].includes(t));
+  return !residue.includes('{{')&&!residue.includes('}}')&&tokens.every(t=>['{{originale}}','{{giorno}}','{{regione}}','{{specie}}','{{luogo}}'].includes(t));
  },
  clean(raw){
   if(!raw||!['miociv-unified-events/1.0',this.schema].includes(raw.schema)||!Array.isArray(raw.events)||raw.events.length!==this.defaults.events.length)throw Error('Pacchetto unificato v4 incompleto o di formato errato.');
@@ -68,6 +68,19 @@ const UnifiedEvents={
   if(!original||!patched||typeof original.title!=='string')return patched;
   // Detect the original runtime name before stable legacy patches change its display title.
   // Severity, emission conditions and consequences remain owned by CommunitySignals.
+  // Presentazione dichiarativa degli avvisi: CommunitySignals resta proprietario
+  // della condizione e della gravità. Nessun feed/evento o effetto duplicato.
+  const source=original.title==='Lo spirito della comunità è fragile'?'community.signal.morale-fragile':
+   original.title==='Rimedi insufficienti per i feriti'?'community.signal.health-shortage':
+   ['Provviste ordinarie limitate','Razioni inferiori alla scelta del popolo'].includes(original.title)?'community.signal.food-shortage':null;
+  const dynamic=source&&S.unifiedCatalog?.events?.find(e=>e.mode==='registry'&&e.delivery==='chronicle'&&e.triggerSource===source);
+  if(dynamic){
+   // Il testo originale è un dato contestuale, non codice; se il nuovo testo non
+   // usa il segnaposto, l'autore sceglie deliberatamente una resa completamente nuova.
+   const values={'{{segnale}}':patched.text,'{{giorno}}':String(S.day),'{{regione}}':original.region?displayName(original.region):''};
+   const fill=txt=>Object.entries(values).reduce((v,[k,val])=>v.replaceAll(k,String(val||'')),String(txt));
+   return {...patched,title:fill(dynamic.title),text:fill(dynamic.text)};
+  }
   const binding=Object.entries(NativeSlotRegistry).find(([id,s])=>s.kind==='signal'&&s.runtime===original.title);
   const e=binding&&this.find(binding[0]);
   if(!e||e.kind!=='signal')return patched;
@@ -79,6 +92,8 @@ const UnifiedEvents={
  },
  chronicle(type,title,value,region=null,originalTitle=title){
   if(type!=='cronaca')return {title,text:value};
+  // La presentazione migrata è gestita dal catalogo programmabile, non dal vecchio slot nativo.
+  if(originalTitle==='Un animale nei dintorni'&&S.unifiedCatalog?.events?.some(e=>e.id==='avvistamento-fauna'&&e.mode==='registry'))return {title,text:value};
   // NativeSlots may replace the displayed title: match the immutable original signal first.
   // This affects PRESENTATION only: note() still owns the original emission and mechanics.
   const found=Object.entries(NativeSlotRegistry).find(([id,slot])=>slot.kind==='chronicle'&&slot.runtime===originalTitle);
@@ -160,6 +175,17 @@ const UnifiedEventDispatcher={
     this.claims.delete(raw);
     return {ok:false,message:outcome?.message||'Scelta non applicata.'};
    }
+   // Solo il risolutore nativo ha gia' applicato gli effetti. Si registra il FATTO
+   // storico nel ledger condiviso, senza eseguire una seconda azione o secondo trigger.
+   // Gli ID stabili delle scelte derivano dal registro locale, mai dal JSON.
+   if(id&&['social','predator-incident','expedition','abandoned-return'].includes(raw.kind)){
+    const stableChoice=NativeSlots.choiceId(id,choice,index,raw);
+    const ledger=S.eventLab?.ledger;
+    if(typeof stableChoice==='string'&&ledger&&typeof ledger==='object'&&!Array.isArray(ledger)){
+     const old=ledger[id],key='native:'+id+':'+(EventSchedule59.count(old)+1);
+     ledger[id]=EventSchedule59.done(EventSchedule59.pending(old,key,S.day),S.day,stableChoice,'decision');
+    }
+   }
    this.claims.set(raw,'done');
    return {ok:true,pending,committed:outcome.committed===true};
   }catch(error){
@@ -215,7 +241,7 @@ const EventLabRules={
    const parts=c.op.split('.'),actual=parts[0]==='stock'?facts.stock?.[parts[1]]:facts[parts[0]];
    return {op:c.op,target:c.value,actual,pass:Number.isFinite(actual)&&(parts[parts.length-1]==='lte'?actual<=c.value:actual>=c.value)};
   });
-  return {eligible:checks.every(c=>c.pass),checks,choices:e.choices.map(choice=>{
+  return {eligible:e.conditionMode==='or'?checks.some(c=>c.pass===true):checks.every(c=>c.pass===true),checks,choices:e.choices.map(choice=>{
    let morale=facts.morale;const notes=[],resources=[];
    for(const a of choice.actions){
     if(a.op==='morale.delta')morale=Math.max(0,Math.min(100,morale+a.value));

@@ -134,7 +134,9 @@ const UnifiedSocialContract512={
   'social.remember':['op','kind','text'],
   'stock.policy.unlock':['op','policy'],
   'stock.policy.apply':['op','policy'],
-  'food.rights.apply':['op','rule']
+  'food.rights.apply':['op','rule'],
+  'institution.found':['op','government','authority'],
+  'institution.leadership.select':['op','government','criterion','authority','force','individualism','openness','tradition','learningFactor']
  })[op]||null;},
  supported(op){return !!this.fields(op);},
  valid(a){
@@ -147,6 +149,8 @@ const UnifiedSocialContract512={
   if(a.op==='social.remember')return this.kinds.includes(a.kind)&&words(a.text,500);
   if(a.op==='stock.policy.unlock'||a.op==='stock.policy.apply')return this.policies.includes(a.policy);
   if(a.op==='food.rights.apply')return this.rights.includes(a.rule);
+  if(a.op==='institution.found')return ['chief','council','assembly','guides'].includes(a.government)&&Number.isInteger(a.authority)&&a.authority>=-9&&a.authority<=9;
+  if(a.op==='institution.leadership.select')return !!({chief:['forza','saggezza','generosita','abilita'],council:['memoria','capacita','fiducia','incarichi'],assembly:['parola','accordo','coinvolti','portavoce'],guides:['esperienza','coraggio','fiducia','rotazione']}[a.government]||[]).includes(a.criterion)&&this.axes.every(k=>Number.isInteger(a[k])&&a[k]>=-3&&a[k]<=3)&&typeof a.learningFactor==='number'&&Number.isFinite(a.learningFactor)&&a.learningFactor>=1&&a.learningFactor<=1.05;
   return false;
  },
  default(op){const values={
@@ -155,7 +159,9 @@ const UnifiedSocialContract512={
   'social.remember':{op,kind:'atlante',text:'La comunità conserva memoria della decisione.'},
   'stock.policy.unlock':{op,policy:'stagionale'},
   'stock.policy.apply':{op,policy:'libero'},
-  'food.rights.apply':{op,rule:'pari'}
+  'food.rights.apply':{op,rule:'pari'},
+  'institution.found':{op,government:'council',authority:1},
+  'institution.leadership.select':{op,government:'council',criterion:'memoria',authority:0,force:0,individualism:0,openness:0,tradition:-1,learningFactor:1}
  };return values[op]||null;},
  legacy(a){switch(a.op){
   case 'social.morale':return {type:'morale_varia',args:{delta:a.delta,causa:a.cause}};
@@ -175,6 +181,19 @@ const UnifiedSocialEffects512={
   if(!UnifiedSocialContract512.valid(a))return {ok:false,message:'Conseguenza sociale non valida.'};
   if(a.op==='stock.policy.apply'&&a.policy!=='libero'&&!(next.stockTradition?.known||[]).includes(a.policy))
    return {ok:false,message:'Politica delle scorte non ancora sbloccata.'};
+  if(a.op==='institution.found'||a.op==='institution.leadership.select'){
+   const social=SocialEngine.normalize(next.social);
+   if(a.op==='institution.found'&&(social.formative.institution||social.institution))return {ok:false,message:'Istituzione già fondata'};
+   if(a.op==='institution.leadership.select'&&(!social.formative.institution||social.formative.institutionSelection||social.institution?.id!==a.government))return {ok:false,message:'Governo non idoneo alla scelta'};
+   const live=S;try{
+    S=next;
+    if(a.op==='institution.found')SocialEngine.adoptInstitution(a.government,a.authority);
+    else SocialEngine.adoptInstitutionSelection(a.criterion,{deltas:Object.fromEntries(UnifiedSocialContract512.axes.filter(axis=>a[axis]!==0).map(axis=>[axis,a[axis]])),learningFactor:a.learningFactor});
+    if(a.op==='institution.found'&&(!S.social.formative.institution||S.social.institution?.id!==a.government))return {ok:false,message:'Fondazione non avvenuta'};
+    if(a.op==='institution.leadership.select'&&!S.social.formative.institutionSelection)return {ok:false,message:'Criterio non applicato'};
+    return {ok:true};
+   }catch(err){return {ok:false,message:String(err?.message||err)};}finally{S=live;}
+  }
   const legacy=UnifiedSocialContract512.legacy(a),error=EventAdapter.validateAction(legacy);
   if(error)return {ok:false,message:error};
   const live=S;

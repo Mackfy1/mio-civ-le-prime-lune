@@ -3,8 +3,8 @@
   "name": "atlante",
   "base": {
     "path": "dist/MioCiv_Atlante_Modulare_CANDIDATO.html",
-    "git_blob_sha": "69ccb6d1177bc2aaa8d61ca0c0fb4a3d0eb573db",
-    "bytes": 1188353,
+    "git_blob_sha": "31b9b1667c2d8757de511ecb6cf40264e480ef65",
+    "bytes": 1292496,
     "base_head": "e42762d2ec083baa473e21faef108a7264026021"
   },
   "template": "src/atlante/template.html",
@@ -37,7 +37,8 @@
     {
       "marker": "__MIOCIV_ATLAS_CSS_5__",
       "files": [
-        "src/atlante/css/stile-05.css"
+        "src/atlante/css/stile-05.css",
+        "src/atlante/css/studio-06.css"
       ]
     },
     {
@@ -106,7 +107,8 @@
         "src/atlante/js/10-contratti-spedizioni.js",
         "src/atlante/js/11-insediamenti.js",
         "src/atlante/js/12-validatore-catalogo.js",
-        "src/atlante/js/13-registro-universale.js"
+        "src/atlante/js/13-registro-universale.js",
+        "src/atlante/js/14-studio-eventi.js"
       ]
     }
   ],

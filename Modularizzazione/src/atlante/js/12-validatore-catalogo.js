@@ -7,7 +7,7 @@ const UnifiedCatalogRules44={
   if(typeof x!=='string'||x.length>16000)return false;
   const tokens=x.match(/\{\{[^{}]*\}\}/g)||[];
   const rest=x.replace(/\{\{[^{}]*\}\}/g,'');
-  return !rest.includes('{{')&&!rest.includes('}}')&&tokens.every(t=>['{{originale}}','{{giorno}}','{{regione}}','{{specie}}'].includes(t));
+  return !rest.includes('{{')&&!rest.includes('}}')&&tokens.every(t=>['{{originale}}','{{giorno}}','{{regione}}','{{specie}}','{{luogo}}','{{segnale}}'].includes(t));
  },
  clean(raw,reference,restricted,authorized=[]){
   if(!this.exact(raw,['schema','version','events'])||!['miociv-unified-events/2.0','miociv-unified-events/2.1','miociv-unified-events/2.2','miociv-unified-events/2.3','miociv-unified-events/2.4','miociv-unified-events/2.5','miociv-unified-events/2.6','miociv-unified-events/2.7','miociv-unified-events/2.8','miociv-unified-events/2.9','miociv-unified-events/3.0','miociv-unified-events/3.1','miociv-unified-events/3.2','miociv-unified-events/3.3','miociv-unified-events/3.4',this.schema].includes(raw.schema)||!this.text(raw.version,70)||!Array.isArray(raw.events)||raw.events.length<5||raw.events.length>reference.length+authorized.length+95)throw Error('Schema, versione o numero eventi non valido.');
@@ -20,10 +20,12 @@ const UnifiedCatalogRules44={
    if(!e||typeof e!=='object'||Array.isArray(e))throw Error('Record evento non valido.');
    if(e.mode==='native-presentation'){
     const expected=base.get(e.id);
-    if(!expected||nativeSeen.has(e.id)||!this.exact(e,Array.from(new Set((['uno-molti','via-forza','confini'].includes(e.id)&&Object.hasOwn(e,'philosophyPoints')?['id','mode','kind','runtime','title','text','choices','variants','activation','resolution','philosophyPoints',...(e.id==='uno-molti'&&Object.hasOwn(e,'collectiveGuaranteePercent')?['collectiveGuaranteePercent']:[])]:e.id==='uno-molti'&&Object.hasOwn(e,'collectiveGuaranteePercent')?['id','mode','kind','runtime','title','text','choices','variants','activation','resolution','collectiveGuaranteePercent']:['memoria-scorte','prima-voce','oltre-visibile','primo-patto','primo-boccone','uno-molti','confini','via-forza','peso-riforma'].includes(e.id)&&Object.hasOwn(e,'nativeStartDay')?['id','mode','kind','runtime','title','text','choices','variants','activation','resolution','nativeStartDay']:e.id==='peso-scelta'&&Object.hasOwn(e,'traditionWeights')?['id','mode','kind','runtime','title','text','choices','variants','activation','resolution','traditionWeights']:e.id==='primo-boccone'&&Object.hasOwn(e,'foodChoiceRules')?['id','mode','kind','runtime','title','text','choices','variants','activation','resolution','foodChoiceRules']:e.id==='memoria-scorte'&&Object.hasOwn(e,'reserveDays')?['id','mode','kind','runtime','title','text','choices','variants','activation','resolution','reserveDays']:['prede-non-trovate','morale-fragile','spedizione-richiede-attenzione','avvicinarsi-dell-inverno-v1-42','la-fame-si-avvicina','condizioni-avverse','tracce-nel-territorio','materiali-superficiali-osservati'].includes(e.id)&&Object.hasOwn(e,'nativeThreshold')?['id','mode','kind','runtime','title','text','choices','variants','activation','resolution','nativeThreshold']:e.kind==='expedition'&&Object.hasOwn(e,'expeditionExtraDelay')?['id','mode','kind','runtime','title','text','choices','variants','activation','resolution','expeditionExtraDelay']:e.kind==='predator'&&Object.hasOwn(e,'predatorRiskPercent')?['id','mode','kind','runtime','title','text','choices','variants','activation','resolution','predatorRiskPercent']:e.id==='campo-abbandonato'&&Object.hasOwn(e,'returnSurvival')?['id','mode','kind','runtime','title','text','choices','variants','activation','resolution','returnSurvival']:e.id==='prima-voce'&&Object.hasOwn(e,'foundation')?['id','mode','kind','runtime','title','text','choices','variants','activation','resolution','foundation']:e.id==='primo-patto'&&(Object.hasOwn(e,'customRules')||Object.hasOwn(e,'tutelaPriority'))?['id','mode','kind','runtime','title','text','choices','variants','activation','resolution',...(Object.hasOwn(e,'customRules')?['customRules']:[]),...(Object.hasOwn(e,'tutelaPriority')?['tutelaPriority']:[])]:e.id==='peso-riforma'&&(Object.hasOwn(e,'workReform')||Object.hasOwn(e,'rationReform')||Object.hasOwn(e,'guaranteeReform')||Object.hasOwn(e,'hunterReform')||Object.hasOwn(e,'stockReform')||Object.hasOwn(e,'protectionReform'))?['id','mode','kind','runtime','title','text','choices','variants','activation','resolution',...(Object.hasOwn(e,'workReform')?['workReform']:[]),...(Object.hasOwn(e,'rationReform')?['rationReform']:[]),...(Object.hasOwn(e,'guaranteeReform')?['guaranteeReform']:[]),...(Object.hasOwn(e,'hunterReform')?['hunterReform']:[]),...(Object.hasOwn(e,'stockReform')?['stockReform']:[]),...(Object.hasOwn(e,'protectionReform')?['protectionReform']:[])]:['id','mode','kind','runtime','title','text','choices','variants','activation','resolution']).concat((({"uno-molti":["philosophyPoints","collectiveGuaranteePercent","nativeStartDay"],"via-forza":["philosophyPoints","nativeStartDay"],"confini":["philosophyPoints","nativeStartDay"],"prima-voce":["foundation","nativeStartDay"],"primo-patto":["customRules","tutelaPriority","nativeStartDay"],"primo-boccone":["foodChoiceRules","nativeStartDay"],"memoria-scorte":["reserveDays","nativeStartDay"],"oltre-visibile":["nativeStartDay"],"peso-scelta":["traditionWeights"],"peso-riforma":["workReform","rationReform","guaranteeReform","hunterReform","stockReform","protectionReform","nativeStartDay"]})[e.id]||[]).filter(key=>Object.hasOwn(e,key))))))||e.kind!==expected.kind||e.runtime!==expected.runtime||!this.template(e.title)||!this.template(e.text))throw Error('Binding nativo non valido: '+e.id);
+    const nativeShape=Object.hasOwn(e,'disabled')?Object.fromEntries(Object.entries(e).filter(([key])=>key!=='disabled')):e;
+    if(Object.hasOwn(e,'disabled')&&(e.kind!=='predator'||typeof e.disabled!=='boolean'))throw Error('Disattivazione effettiva non certificata per '+e.id);
+    if(!expected||nativeSeen.has(e.id)||!this.exact(nativeShape,Array.from(new Set((['uno-molti','via-forza','confini'].includes(e.id)&&Object.hasOwn(e,'philosophyPoints')?['id','mode','kind','runtime','title','text','choices','variants','activation','resolution','philosophyPoints',...(e.id==='uno-molti'&&Object.hasOwn(e,'collectiveGuaranteePercent')?['collectiveGuaranteePercent']:[])]:e.id==='uno-molti'&&Object.hasOwn(e,'collectiveGuaranteePercent')?['id','mode','kind','runtime','title','text','choices','variants','activation','resolution','collectiveGuaranteePercent']:['memoria-scorte','prima-voce','oltre-visibile','primo-patto','primo-boccone','uno-molti','confini','via-forza','peso-riforma'].includes(e.id)&&Object.hasOwn(e,'nativeStartDay')?['id','mode','kind','runtime','title','text','choices','variants','activation','resolution','nativeStartDay']:e.id==='peso-scelta'&&Object.hasOwn(e,'traditionWeights')?['id','mode','kind','runtime','title','text','choices','variants','activation','resolution','traditionWeights']:e.id==='primo-boccone'&&Object.hasOwn(e,'foodChoiceRules')?['id','mode','kind','runtime','title','text','choices','variants','activation','resolution','foodChoiceRules']:e.id==='memoria-scorte'&&Object.hasOwn(e,'reserveDays')?['id','mode','kind','runtime','title','text','choices','variants','activation','resolution','reserveDays']:['prede-non-trovate','morale-fragile','spedizione-richiede-attenzione','avvicinarsi-dell-inverno-v1-42','la-fame-si-avvicina','condizioni-avverse','tracce-nel-territorio','materiali-superficiali-osservati'].includes(e.id)&&Object.hasOwn(e,'nativeThreshold')?['id','mode','kind','runtime','title','text','choices','variants','activation','resolution','nativeThreshold']:e.kind==='expedition'&&Object.hasOwn(e,'expeditionExtraDelay')?['id','mode','kind','runtime','title','text','choices','variants','activation','resolution','expeditionExtraDelay']:e.kind==='predator'&&Object.hasOwn(e,'predatorRiskPercent')?['id','mode','kind','runtime','title','text','choices','variants','activation','resolution','predatorRiskPercent']:e.id==='campo-abbandonato'&&Object.hasOwn(e,'returnSurvival')?['id','mode','kind','runtime','title','text','choices','variants','activation','resolution','returnSurvival']:e.id==='prima-voce'&&Object.hasOwn(e,'foundation')?['id','mode','kind','runtime','title','text','choices','variants','activation','resolution','foundation']:e.id==='primo-patto'&&(Object.hasOwn(e,'customRules')||Object.hasOwn(e,'tutelaPriority'))?['id','mode','kind','runtime','title','text','choices','variants','activation','resolution',...(Object.hasOwn(e,'customRules')?['customRules']:[]),...(Object.hasOwn(e,'tutelaPriority')?['tutelaPriority']:[])]:e.id==='peso-riforma'&&(Object.hasOwn(e,'workReform')||Object.hasOwn(e,'rationReform')||Object.hasOwn(e,'guaranteeReform')||Object.hasOwn(e,'hunterReform')||Object.hasOwn(e,'stockReform')||Object.hasOwn(e,'protectionReform'))?['id','mode','kind','runtime','title','text','choices','variants','activation','resolution',...(Object.hasOwn(e,'workReform')?['workReform']:[]),...(Object.hasOwn(e,'rationReform')?['rationReform']:[]),...(Object.hasOwn(e,'guaranteeReform')?['guaranteeReform']:[]),...(Object.hasOwn(e,'hunterReform')?['hunterReform']:[]),...(Object.hasOwn(e,'stockReform')?['stockReform']:[]),...(Object.hasOwn(e,'protectionReform')?['protectionReform']:[])]:['id','mode','kind','runtime','title','text','choices','variants','activation','resolution']).concat((({"uno-molti":["philosophyPoints","collectiveGuaranteePercent","nativeStartDay"],"via-forza":["philosophyPoints","nativeStartDay"],"confini":["philosophyPoints","nativeStartDay"],"prima-voce":["foundation","nativeStartDay"],"primo-patto":["customRules","tutelaPriority","nativeStartDay"],"primo-boccone":["foodChoiceRules","nativeStartDay"],"memoria-scorte":["reserveDays","nativeStartDay"],"oltre-visibile":["nativeStartDay"],"peso-scelta":["traditionWeights"],"predatore-campo":["nativeStartDay"],"predatore-caccia":["nativeStartDay"],"predatore-raccolta":["nativeStartDay"],"peso-riforma":["workReform","rationReform","guaranteeReform","hunterReform","stockReform","protectionReform","nativeStartDay"]})[e.id]||[]).filter(key=>Object.hasOwn(e,key))))))||e.kind!==expected.kind||e.runtime!==expected.runtime||!this.template(e.title)||!this.template(e.text))throw Error('Binding nativo non valido: '+e.id);
     nativeSeen.add(e.id);
     if(Object.hasOwn(e,'collectiveGuaranteePercent')&&(e.id!=='uno-molti'||!Number.isInteger(e.collectiveGuaranteePercent)||e.collectiveGuaranteePercent<0||e.collectiveGuaranteePercent>100))throw Error('Garanzia collettiva non valida: '+e.id);
-    if(Object.hasOwn(e,'nativeStartDay')&&(!["memoria-scorte","prima-voce","oltre-visibile","primo-patto","primo-boccone","uno-molti","confini","via-forza","peso-riforma"].includes(e.id)||!Number.isInteger(e.nativeStartDay)||e.nativeStartDay<1||e.nativeStartDay>3600))throw Error('Attivazione sociale non valida: '+e.id);
+    if(Object.hasOwn(e,'nativeStartDay')&&(!["memoria-scorte","prima-voce","oltre-visibile","primo-patto","primo-boccone","uno-molti","confini","via-forza","peso-riforma","predatore-campo","predatore-caccia","predatore-raccolta"].includes(e.id)||!Number.isInteger(e.nativeStartDay)||e.nativeStartDay<1||e.nativeStartDay>3600))throw Error('Attivazione sociale non valida: '+e.id);
     if(Object.hasOwn(e,'traditionWeights')&&(e.id!=='peso-scelta'||!this.exact(e.traditionWeights, ['razioni','garanzia','cacciatori','accesso_lavoro','scorte','tutela'])||!Object.values(e.traditionWeights).every(n=>Number.isInteger(n)&&n>=-5&&n<=5)))throw Error('Pesi precedenti non validi: '+e.id);
     if(Object.hasOwn(e,'foodChoiceRules')&&(e.id!=='primo-boccone'||!this.exact(e.foodChoiceRules,['pari','giovani','adulti','fragili'])||!Object.values(e.foodChoiceRules).every(v=>['pari','giovani','adulti','fragili'].includes(v))))throw Error('Mappatura Primo Boccone non valida: '+e.id);
     if(Object.hasOwn(e,'reserveDays')&&(e.id!=='memoria-scorte'||!this.exact(e.reserveDays,['stagionale','inverno','emergenza'])||!Object.values(e.reserveDays).every(n=>Number.isInteger(n)&&n>=1&&n<=90)))throw Error('Giorni riserva non validi: '+e.id);
@@ -64,7 +66,12 @@ const UnifiedCatalogRules44={
     }
     natives.push(this.clone(e));
    }else if(e.mode==='registry'){
-    if(!this.exact(e,raw.schema==='miociv-unified-events/2.0'?['mode','id','title','text','conditions','choices']:['miociv-unified-events/2.6','miociv-unified-events/2.7','miociv-unified-events/2.8','miociv-unified-events/2.9','miociv-unified-events/3.0','miociv-unified-events/3.1','miociv-unified-events/3.2','miociv-unified-events/3.3',this.schema].includes(raw.schema)?raw.schema==='miociv-unified-events/2.6'&&Object.hasOwn(e,'activationPolicy')?['mode','id','title','text','conditions','choices','delivery','activationPolicy']:['mode','id','title','text','conditions','choices','delivery','activation']:['mode','id','title','text','conditions','choices','delivery'])||typeof e.id!=='string'||!/^[-a-z0-9]{3,60}$/.test(e.id)||registrySeen.has(e.id)||base.has(e.id)||(restricted&&Object.hasOwn(restricted,e.id))||!this.text(e.title,100)||!this.text(e.text,2500))throw Error('ID o testo evento nuovo non valido: '+e.id);
+    if(!this.exact(e,raw.schema==='miociv-unified-events/2.0'?['mode','id','title','text','conditions','choices']:['miociv-unified-events/2.6','miociv-unified-events/2.7','miociv-unified-events/2.8','miociv-unified-events/2.9','miociv-unified-events/3.0','miociv-unified-events/3.1','miociv-unified-events/3.2','miociv-unified-events/3.3',this.schema].includes(raw.schema)?raw.schema==='miociv-unified-events/2.6'&&Object.hasOwn(e,'activationPolicy')?['mode','id','title','text','conditions','choices','delivery','activationPolicy']:['mode','id','title','text','conditions','choices','delivery','activation',...(raw.schema===this.schema&&Object.hasOwn(e,'conditionMode')?['conditionMode']:[]),...(raw.schema===this.schema&&Object.hasOwn(e,'triggerSource')?['triggerSource']:[]),...(raw.schema===this.schema&&Object.hasOwn(e,'foodDaysThreshold')?['foodDaysThreshold']:[])]:['mode','id','title','text','conditions','choices','delivery'])||typeof e.id!=='string'||!/^[-a-z0-9]{3,60}$/.test(e.id)||registrySeen.has(e.id)||base.has(e.id)||(restricted&&Object.hasOwn(restricted,e.id))||!this.text(e.title,100)||!this.text(e.text,2500))throw Error('ID o testo evento nuovo non valido: '+e.id);
+    if(e.id!=='avvistamento-fauna'&&(e.title.includes('{{luogo}}')||e.text.includes('{{luogo}}')))throw Error('Variabile luogo disponibile solo nel contesto avvistamento fauna: '+e.id);
+    if(Object.hasOwn(e,'triggerSource')&&(raw.schema!==this.schema||e.delivery!=='chronicle'||!['predator.sighting.safe','community.signal.food-shortage','community.signal.health-shortage','community.signal.morale-fragile'].includes(e.triggerSource)))throw Error('Sorgente di attivazione non supportata: '+e.id);
+    if(e.triggerSource&&raw.events.some(x=>x!==e&&x.mode==='registry'&&x.triggerSource===e.triggerSource))throw Error('Sorgente contestuale già associata a un altro evento: '+e.triggerSource);
+    if(Object.hasOwn(e,'foodDaysThreshold')&&(e.triggerSource!=='community.signal.food-shortage'||typeof e.foodDaysThreshold!=='number'||!Number.isFinite(e.foodDaysThreshold)||e.foodDaysThreshold<0||e.foodDaysThreshold>365))
+     throw Error('Soglia scorte in albe non valida: '+e.id);
     registrySeen.add(e.id);
     let activation=EventSchedule59.defaults();
     if(raw.schema==='miociv-unified-events/2.6'&&Object.hasOwn(e,'activationPolicy')){
@@ -82,7 +89,8 @@ const UnifiedCatalogRules44={
     if(!EventSchedule59.valid(activation))throw Error('Programmazione evento non valida: '+e.id);
     const delivery=raw.schema==='miociv-unified-events/2.0'?'decision':e.delivery;
     if(!['decision','chronicle'].includes(delivery))throw Error('Tipologia evento programmabile non valida: '+e.id);
-    if(!Array.isArray(e.conditions)||e.conditions.length<1||e.conditions.length>5||!Array.isArray(e.choices)||(delivery==='decision'&&(e.choices.length<1||e.choices.length>4))||(delivery==='chronicle'&&e.choices.length!==0))throw Error('Condizioni/scelte del nuovo evento non valide: '+e.id);
+    if(!Array.isArray(e.conditions)||e.conditions.length<1||e.conditions.length>5||!Array.isArray(e.choices)||(delivery==='decision'&&(e.choices.length<1||e.choices.length>(e.id==='governo-riconoscimento'?16:4)))||(delivery==='chronicle'&&e.choices.length!==0))throw Error('Condizioni/scelte del nuovo evento non valide: '+e.id);
+    if(Object.hasOwn(e,'conditionMode')&&!['and','or'].includes(e.conditionMode))throw Error('Operatore condizioni non valido: '+e.id);
     const condSeen=new Set(),chSeen=new Set();
     for(const c of e.conditions){
      if(c?.op==='nutrition.debt'&&['miociv-unified-events/3.0','miociv-unified-events/3.1','miociv-unified-events/3.2','miociv-unified-events/3.3',this.schema].includes(raw.schema)){
@@ -105,7 +113,7 @@ const UnifiedCatalogRules44={
       condSeen.add('species.match');continue;
      }
      if(c?.op==='state.check'&&['miociv-unified-events/2.8','miociv-unified-events/2.9','miociv-unified-events/3.0','miociv-unified-events/3.1','miociv-unified-events/3.2','miociv-unified-events/3.3',this.schema].includes(raw.schema)){
-      const key='state.check:'+c.param+':'+c.target+':'+c.compare;
+      const key='state.check:'+c.param+':'+c.target+':'+c.compare+':'+(UnifiedConditionBridge511.spec(c.param)?.contextKey?c.context:'');
       if(condSeen.has(key)||!UnifiedConditionBridge511.valid(c))throw Error('Condizione non valida: '+e.id);
       condSeen.add(key);continue;
      }
@@ -129,6 +137,19 @@ const UnifiedCatalogRules44={
       throw Error('Requisiti della scelta non validi: '+e.id+' / '+c.id);
      if(c.actions.some(a=>a.op==='morale.delta')&&c.actions.some(a=>a.op==='social.morale'))throw Error('Non combinare morale globale e morale comunitario nella stessa scelta: '+e.id);
      for(const a of c.actions){
+      // Differimento controllato: soltanto operazioni già certificate, nessun interprete parallelo.
+      if(Object.hasOwn(a||{},'delayDays')){
+       const op=a.op,stock=/^stock\.(food|wood|material|medicinal|forage)\.delta$/.test(op);
+       const keys=Object.hasOwn(a,'target')?['op','value','target','delayDays']:['op','value','delayDays'];
+       if(raw.schema!==this.schema||!this.exact(a,keys)||!Number.isInteger(a.delayDays)||a.delayDays<1||a.delayDays>720||
+          !(op==='morale.delta'||stock)||
+          !(op==='morale.delta'?Number.isInteger(a.value)&&a.value>=-5&&a.value<=5&&!Object.hasOwn(a,'target'):
+            Number.isInteger(a.value)&&a.value!==0&&a.value>=-1000&&a.value<=1000&&
+            (Object.hasOwn(a,'target')?ResourceEventDelta57.targetOk(a.target):op!=='stock.forage.delta')))
+        throw Error('Effetto differito non valido (solo morale e scorte, 1–720 albe): '+e.id);
+       continue;
+      }
+
       if(a?.op==='species.knowledge.gain'){
        if(raw.schema!==this.schema||!e.conditions.some(c=>c.op==='species.match')||!SpeciesKnowledgeContract13.valid(a))throw Error('Conoscenza specie senza condizione coerente: '+e.id);
        continue;
@@ -187,17 +208,19 @@ const UnifiedCatalogRules44={
    walking.delete(id);finished.add(id);
   }
   for(const id of customIds)visitDependency(id);
-  if(reference.slice(0,5).some(e=>!nativeSeen.has(e.id)))throw Error('I cinque eventi nativi originali sono obbligatori.');
+  // La rimozione editoriale elimina soltanto il binding; l'engine originale rimane invariato.
   if(custom.length>95)throw Error('Troppi eventi nuovi nel catalogo.');
-  return {schema:this.schema,version:raw.version,events:[...reference.map(x=>natives.find(y=>y.id===x.id)||this.clone(x)),...authorized.flatMap(x=>{const found=natives.find(y=>y.id===x.id);return found?[found]:[]}),...custom]};
+  return {schema:this.schema,version:raw.version,events:[...reference.flatMap(x=>{const found=natives.find(y=>y.id===x.id);return found?[found]:['origin','tutorial'].includes(x.kind)?[this.clone(x)]:[];}),...authorized.flatMap(x=>{const found=natives.find(y=>y.id===x.id);return found?[found]:[]}),...custom]};
  },
  asNative(c){return {schema:'miociv-unified-events/1.1',version:'4.4',name:'Catalogo unificato',sourceGameVersion:'1.61',events:c.events.filter(e=>e.mode==='native-presentation')};},
  asRegistry(c){return {schema:'miociv-event-lab/0.2',mode:'registry-ready',drafts:c.events.filter(e=>e.mode==='registry').map(({mode,...e})=>this.clone(e))};}
 };
  const $=id=>document.getElementById(id),copy=x=>JSON.parse(JSON.stringify(x));
- const base=JSON.parse($('unifiedCatalogData').textContent);
+ const embeddedNode=$('atlasEmbeddedProjectData');
+ const embeddedProject=embeddedNode?JSON.parse(embeddedNode.textContent):null;
+ const base=embeddedProject?embeddedProject.catalog:JSON.parse($('unifiedCatalogData').textContent);
  const baseline=[...JSON.parse($('unifiedV4Data').textContent).events,...base.events.filter(e=>e.mode==='native-presentation'&&!JSON.parse($('unifiedV4Data').textContent).events.some(x=>x.id===e.id)&&!NativeContracts53.approved.some(x=>x.id===e.id))];
- const key='miociv-atlante-catalogo-v529',previousKey='miociv-atlante-catalogo-v528';
+ const key=embeddedProject?'miociv-atlante-progetto-'+embeddedProject.id:'miociv-atlante-catalogo-v529',previousKey='miociv-atlante-catalogo-v528';
  const reserved=Object.fromEntries(AtlasEditor.nativeSlotIds().map(id=>[id,true]));
  const validate=p=>UnifiedCatalogRules44.clean(p,baseline,reserved,NativeContracts53.templates());
  let catalog=validate(base),chosen=catalog.events[0].id,phase='travel';
@@ -231,7 +254,7 @@ const UnifiedCatalogRules44={
   // Registro condiviso: la UI usa esattamente le operazioni dichiarate per il Gioco.
   // La validazione degli argomenti resta affidata a UnifiedCatalogRules44.clean.
   const universal=JSON.parse(document.getElementById('universalRegistryData').textContent);
-  if(universal.schema!=='miociv-universal-registry/0.1'||universal.operations.length!==22)
+  if(universal.schema!=='miociv-universal-registry/0.1'||universal.operations.length!==24)
    throw Error('Registro operazioni non coerente col Gioco');
   const actionOptions56=universal.operations.map(op=>[op.id,op.label+' · '+op.area]);
   const conditionOptions55=[['day.gte','Alba almeno'],['day.lte','Alba al massimo'],['population.gte','Popolazione almeno'],['population.lte','Popolazione al massimo'],['morale.gte','Morale almeno'],['morale.lte','Morale al massimo'],['stock.food.gte','Cibo in scorta almeno'],['stock.food.lte','Cibo in scorta al massimo'],['stock.wood.gte','Legname in scorta almeno'],['stock.wood.lte','Legname in scorta al massimo'],['stock.material.gte','Materiali in scorta almeno'],['stock.material.lte','Materiali in scorta al massimo'],['stock.medicinal.gte','Medicinali in scorta almeno'],['stock.medicinal.lte','Medicinali in scorta al massimo']];
@@ -687,7 +710,7 @@ const UnifiedCatalogRules44={
   }
  }
  try{
-  const saved=localStorage.getItem(key)||localStorage.getItem(previousKey)||localStorage.getItem('miociv-atlante-catalogo-v527')||localStorage.getItem('miociv-atlante-catalogo-v526')||localStorage.getItem('miociv-atlante-catalogo-v525')||localStorage.getItem('miociv-atlante-catalogo-v524')||localStorage.getItem('miociv-atlante-catalogo-v523')||localStorage.getItem('miociv-atlante-catalogo-v522')||localStorage.getItem('miociv-atlante-catalogo-v521')||localStorage.getItem('miociv-atlante-catalogo-v520')||localStorage.getItem('miociv-atlante-catalogo-v519')||localStorage.getItem('miociv-atlante-catalogo-v518')||localStorage.getItem('miociv-atlante-catalogo-v517')||localStorage.getItem('miociv-atlante-catalogo-v516')||localStorage.getItem('miociv-atlante-catalogo-v515')||localStorage.getItem('miociv-atlante-catalogo-v514')||localStorage.getItem('miociv-atlante-catalogo-v513')||localStorage.getItem('miociv-atlante-catalogo-v512')||localStorage.getItem('miociv-atlante-catalogo-v511')||localStorage.getItem('miociv-atlante-catalogo-v510')||localStorage.getItem('miociv-atlante-catalogo-v59')||localStorage.getItem('miociv-atlante-catalogo-v58')||localStorage.getItem('miociv-atlante-catalogo-v57')||localStorage.getItem('miociv-atlante-catalogo-v56')||localStorage.getItem('miociv-atlante-catalogo-v44');
+  const saved=localStorage.getItem(key)||(embeddedProject?null:localStorage.getItem(previousKey))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v527'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v526'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v525'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v524'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v523'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v522'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v521'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v520'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v519'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v518'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v517'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v516'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v515'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v514'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v513'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v512'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v511'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v510'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v59'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v58'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v57'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v56'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v44'));
   if(saved){catalog=validate(JSON.parse(saved));
    // Migrazione non distruttiva: aggiungere il modello universale solo se il profilo
    // proviene dalla v5.28 (nella v5.29 l'utente puo' cancellarlo intenzionalmente).
@@ -859,4 +882,35 @@ const UnifiedCatalogRules44={
   try{if(file.size>400000)throw Error('File maggiore di 400 KB');const next=validate(JSON.parse(await file.text()));commit(()=>{catalog=next;chosen=catalog.events[0].id})}
   catch(err){msg('Importazione rifiutata: '+err.message)}finally{ev.target.value='';}
  };
+ // Ponte dati in sola grammatica v3.5: la nuova UI non replica validatori, storage o effetti.
+ window.AtlasCatalogAPI={
+  snapshot(){return copy(catalog);},
+  validate(raw){return validate(copy(raw));},
+  apply(raw){
+   const next=validate(copy(raw));
+   localStorage.setItem(key,JSON.stringify(next));
+   catalog=next;
+   if(!catalog.events.some(e=>e.id===chosen))chosen=catalog.events[0].id;
+   display();
+   window.AtlasBridge519?.onCatalogChanged();
+   return copy(catalog);
+  },
+  reset(){return this.apply(copy(base));}
+ };
+ window.AtlasStudioReserved=copy(reserved);
+ // Accesso esplicito ai contratti dentro la closure originale (non duplicati).
+ window.AtlasStudioContracts={
+  conditions:UnifiedConditionBridge511,
+  schedule:EventSchedule59,
+  social:UnifiedSocialContract512,
+  work:UnifiedWorkContract514,
+  health:UnifiedHealthContract513,
+  fauna:UnifiedFaunaContract515,
+  expedition:UnifiedExpeditionContract516,
+  settlement:UnifiedSettlementContract517,
+  speciesKnowledge:SpeciesKnowledgeContract13,
+  speciesEvent:EventSpeciesContract529
+ };
+
+
 })();

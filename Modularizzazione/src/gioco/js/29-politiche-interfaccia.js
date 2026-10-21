@@ -198,7 +198,8 @@ const CommunitySignals={
    const available=Math.max(0,food-protectedNow),days=available/need;
    const restricted=protectedNow>0&&c.last?.lastAlba===S.day&&!!c.last.stockRestricted;
    const hungry=c.last?.lastAlba===S.day&&!!c.last.rationShortfall;
-   if((days<(S.unifiedCatalog?.events?.find(e=>e.id==='la-fame-si-avvicina')?.nativeThreshold??3)&&c.last?.lastAlba===S.day)||hungry)results.push({region:r.id,days,need,available,protectedNow,restricted,hungry,voluntary:!!c.last?.rationVoluntary});
+   if((days<(S.unifiedCatalog?.events?.find(e=>e.mode==='registry'&&e.triggerSource==='community.signal.food-shortage')?.foodDaysThreshold??
+      S.unifiedCatalog?.events?.find(e=>e.id==='la-fame-si-avvicina')?.nativeThreshold??3)&&c.last?.lastAlba===S.day)||hungry)results.push({region:r.id,days,need,available,protectedNow,restricted,hungry,voluntary:!!c.last?.rationVoluntary});
   }
   return results;
  },
@@ -247,7 +248,7 @@ const CommunitySignals={
    const explanation=f.restricted?
     `A ${region} il cibo ordinario non copre la razione scelta e una parte del magazzino resta protetta. Puoi autorizzare un prelievo senza annullare la politica.`:
     `A ${region} le provviste utilizzabili coprono circa ${fmt(f.days,1)} albe al fabbisogno attuale, senza nuova produzione. Il cibo conservato in altri campi non arriva da solo.`;
-   items.push({kind:'food',severity:critical?'critical':'attention',title:f.restricted?'Razioni ostacolate dalle riserve':f.hungry?'Razioni inferiori alla scelta del popolo':'Provviste ordinarie limitate',text:explanation});
+   items.push({kind:'food',region:f.region,severity:critical?'critical':'attention',title:f.restricted?'Razioni ostacolate dalle riserve':f.hungry?'Razioni inferiori alla scelta del popolo':'Provviste ordinarie limitate',text:explanation});
   }
   for(const h of this.health()){
    const region=displayName(h.region),parts=[`${h.count} ${h.count===1?'persona ferita':'persone ferite'}`];
@@ -255,7 +256,7 @@ const CommunitySignals={
    const explanation=h.shortage?
     `A ${region}: ${parts.join(', ')}. Con le scorte attuali le piante medicinali non bastano per un trattamento completo. La guarigione naturale resta possibile.`:
     `A ${region}: ${parts.join(', ')}. È in vigore la politica «Cure per tutti»; l'assistenza dipende dalle scorte medicinali locali.`;
-   items.push({kind:'population',severity:h.grave||h.shortage?'critical':'attention',title:h.shortage?'Rimedi insufficienti per i feriti':'Persone in convalescenza',text:explanation});
+   items.push({kind:'population',region:h.region,severity:h.grave||h.shortage?'critical':'attention',title:h.shortage?'Rimedi insufficienti per i feriti':'Persone in convalescenza',text:explanation});
   }
   const m=this.morale();
   if(m.low){
@@ -268,7 +269,16 @@ const CommunitySignals={
   }
   for(const h of HuntingWatch.current())items.push({kind:'hunting',severity:h.severity,title:h.title,text:h.text,region:h.region});
   const seasonal=SeasonalPlanning.signal();if(seasonal)items.push(seasonal);
-  return items.map(item=>UnifiedEvents.bulletin(item,NativeSlots.bulletin(item)));
+  return items.filter(item=>{
+   // Nessun duplicato: il segnale nativo è l'unica origine dell'avviso.
+   const source=item.kind==='food'&&['Provviste ordinarie limitate','Razioni inferiori alla scelta del popolo'].includes(item.title)?'community.signal.food-shortage':
+    item.title==='Rimedi insufficienti per i feriti'?'community.signal.health-shortage':
+    item.title==='Lo spirito della comunità è fragile'?'community.signal.morale-fragile':null;
+   if(!source)return true;
+   const event=S.unifiedCatalog?.events?.find(e=>e.mode==='registry'&&e.triggerSource===source);
+   if(!event)return true; // cataloghi precedenti: comportamento nativo invariato
+   return EventLab.communityGate(event,item.region||'global');
+  }).map(item=>UnifiedEvents.bulletin(item,NativeSlots.bulletin(item)));
  },
  summary(kind){return this.current().filter(x=>x.kind===kind);},
  byCategory(kind){return this.current().filter(x=>x.kind===kind).map(x=>this.signalBox(x)).join('');},

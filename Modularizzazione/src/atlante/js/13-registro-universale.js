@@ -8,7 +8,7 @@ const AtlasUniversalRegistry={
  valid(){
   const d=this.data;
   return d?.schema===this.schema&&Array.isArray(d.parameters)&&Array.isArray(d.operations)
-   &&d.parameters.length===125&&d.operations.length===22
+   &&d.parameters.length===125&&d.operations.length===24
    &&new Set(d.parameters.map(p=>p.id)).size===d.parameters.length
    &&new Set(d.operations.map(o=>o.id)).size===d.operations.length;
  },
