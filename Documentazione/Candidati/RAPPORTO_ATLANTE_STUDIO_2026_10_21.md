@@ -30,7 +30,7 @@ Workflow di PR #18 `Mio Civ - Atlante Studio UI autonoma`, run [39565712365](htt
 - **AND/OR semplice: IMPLEMENTATO NELLA CANDIDATA**: il Gioco interpreta `conditionMode: 'or'` e mantiene AND predefinito per cataloghi precedenti. **Alberi annidati** non implementati e differiti, non bloccanti per l'uso iniziale.
 - **Destinatari supportati**: editabili nella scheda Destinatari per ciascuna azione con target / sex / band; nessun destinatario astratto non supportato.
 - **Effetti differiti PARZIALMENTE IMPLEMENTATI**: morale.delta e stock.(food|wood|material|medicinal|forage).delta dopo 1–720 albe. Altri effetti non differibili.
-- **Test live da stato corrente dell'altro HTML direttamente nell'Atlante**: il browser non condivide automaticamente S o il localStorage fra HTML; Studio valida ma non simula falsamente. Il test reale resta il workflow export→Gioco→decisione→verifica di S.
+- **Diagnostica su stato reale: PRIMA IMPLEMENTAZIONE**. Il Gioco calcola il rapporto con EventLabRules.preview, contratti specialistici e EventSchedule59 sul proprio S e lo esporta in JSON; l'Atlante lo importa in sola lettura. Non esiste ancora un canale live fra i due HTML né una simulazione eseguibile di tutte le 22 operazioni nella vista Atlante.
 - **Cronache con scelte**: non supportate dallo schema; decisioni fino a 4 scelte. Rimozione dati nativi proibita.
 - **Migrazioni esaustive di salvataggi reali storici, tutte le 11 scelte sociali e tutte le interazioni fra motori**: non certificate.
 
@@ -57,3 +57,10 @@ Aprire `Modularizzazione/dist/MioCiv_Atlante_Modulare_CANDIDATO.html` della bran
 - normalizeSave: inizializza la coda nei salvataggi precedenti e conserva le voci concluse.
 - Test Chromium: modifica destinatari; attiva/disattiva ritardo; validazione; commit vero -> scadenza -> effetto -> salvataggio -> ricaricamento -> nessuna duplicazione.
 - Limitazioni: differiti non universali per tutte le 22 operazioni; contesto interamente reale ma tutte le interazioni specialistiche e salvataggi storici non certificati esaustivamente. Nessuna modifica su main.
+
+## Banco di prova su partita reale (candidato)
+- Nel Gioco, il gestore EventLab include il pulsante Esporta diagnosi reale per Atlante.
+- Il report miociv-event-diagnostic/1.0 contiene alba, stato di attivazione del laboratorio, verifiche (valore osservato / soglia / esito), esito dei limiti di ricorrenza, disponibilità delle scelte e operazioni dichiarate per ciascun evento del catalogo presente nel salvataggio S.
+- Nell'Atlante, Editor → Verifica → Carica diagnosi del Gioco importa il report e lo mostra per evento. Nessun import diretto dello stato completo S e nessuna modifica del salvataggio della partita.
+- NON confondere l'anteprima dichiarativa degli effetti con una simulazione atomica delle variazioni di tutte le risorse. Il report è una fotografia della partita al momento dell'esportazione; rigenerarlo dopo cambi di stato o di catalogo.
+- CI Studio Chromium con prova aggiuntiva sulla mancata mutazione di S e compatibilità E2E: run 39575332194, successo.
