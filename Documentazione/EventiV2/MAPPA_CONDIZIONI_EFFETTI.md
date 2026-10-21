@@ -1,6 +1,6 @@
 # Mappa condizioni → conseguenze originali
 
-**Stato PARZIALE (3 di 43); valori da lettura codice, non da simulazioni.** Consultare le schede individuali per i testi letterali e i dati delle scelte.
+**Stato PARZIALE (8 di 43: tre eventi sociali dettagliati qui, Origini e Tutorial in schede dedicate); valori da lettura codice, non da simulazioni.** Consultare le schede individuali per i testi letterali e i dati delle scelte.
 
 | ID | Trigger, blocchi e precedenza | Azione nativa | Proprietà S scritte in commit |
 |---|---|---|---|
@@ -23,4 +23,4 @@ Non equivalgono a eventi in tre file eseguibili indipendenti: i proprietari orig
 
 ## Aree non mappate
 
-40 contratti principali e tutte le emissioni ulteriori; non esistono ancora in questi documenti formule certificate per salute, demografia, distribuzione alimentare, rischio predatori o perdite spedizioni. Non inventarle fino a lettura del codice e test.
+35 contratti principali e tutte le emissioni ulteriori; non esistono ancora in questi documenti formule certificate per salute, demografia, distribuzione alimentare, rischio predatori o perdite spedizioni. Non inventarle fino a lettura del codice e test.
