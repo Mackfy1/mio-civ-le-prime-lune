@@ -1,37 +1,64 @@
-# Catalogo narrativo originale — inventario di testi recuperati
+# Catalogo narrativo originale — copertura statica 43/43
 
-**Stato: PARZIALE, verificato su sorgente main per sedici contratti.** Questo file è un indice del testo originale, non un sostituto delle schede A–K. Non introdurre il segnaposto originale al posto di narrazioni autentiche.
+**Stato:** per tutti i 43 contratti native-presentation è disponibile una scheda individuale con gli originali rintracciabili nel relativo sorgente main, varianti, scelte e contesto. **Le ricostruzioni dinamiche non sono state testate in gameplay.** Riferimento immutabile Git in [SNAPSHOT_FONTI_ORIGINALI.md](SNAPSHOT_FONTI_ORIGINALI.md).
 
-| Contratto | Luogo della narrativa ORIGINALE | Testi e varianti recuperati |
-|---|---|---|
-| memoria-scorte / stock-first-memory | 14-razioni-scorte.js:61-76 | Introduzione in 6 capoversi, 4 scelte, descrizioni e quarta colonna tecnica, esiti di scelta; scheda eventi/memoria-scorte.md |
-| prima-voce / first-voice | 20-societa.js:200-204 e :205-208 | 2 varianti del primo capoverso, secondo capoverso fisso, dizionario attività e 4 scelte; scheda eventi/prima-voce.md |
-| criteri-guide / institution-selection | 17-rischi-spedizioni.js:250-275; 20-societa.js:209-231 | 4 titoli e 4 intro, 16 scelte e testi, 16 effetti culturali, risposte dinamiche; scheda eventi/criteri-guide.md |
-| origine-esploratori / esploratori | 15-origini.js:73-105 | Apertura ambientale dinamica + prologo completo e cronaca/memoria; scheda origini/origine-esploratori.md |
-| origine-mandrie / mandrie | 15-origini.js:73-105 | Apertura dinamica con interpolazione della specie trasferita, prologo, cronaca e memoria; origini/origine-mandrie.md |
-| origine-nuove-terre / nuove-terre | 15-origini.js:73-105 | Apertura ambientale, prologo originale, fallback da ramo esploratori; origini/origine-nuove-terre.md |
-| origine-oltre-orizzonte / oltre-orizzonte | 15-origini.js:73-105 | Apertura dinamica, testo della curiosità, avviso e conferma; origini/origine-oltre-orizzonte.md |
-| tutorial-lavoro / WorkTutorial.show | 29-politiche-interfaccia.js:306-422 | Tutti e sei gli step e la schermata risultati, testo HTML sorgente integrale in appendice; tutorial/tutorial-lavoro.md |
+Il testo del catalogo `unifiedCatalogData.json` non coincide sempre con la narrazione visualizzata: molti campi contengono `{{originale}}`, sostituito dal testo costruito dinamicamente dai motori e talvolta sovrascritto da NativeNarratives → NativeSlots → UnifiedEvents. **Una scheda di codice sorgente conserva i rami e i template, non necessariamente una stringa già interpolata per ogni possibile stato.** Per riprodurre la partita occorrono i relativi lettori reali.
 
-### Sistema dei testi non equivalenti
+| ID storico / scheda originale | Titolo / classe | Origine dei testi nel main | Contenuto preservato |
+|---|---|---|---|
+| [`prima-voce`](eventi/prima-voce.md) | La Prima Voce · social | 20-societa.js (SocialEngine e testi dinamici), 17-rischi-spedizioni.js (istituzioni e criteri), 12-distribuzione-alimentare.js/14-razioni-scorte.js (diritti e scorte) | titolo, varianti del contesto, scelte e conseguenze narrative |
+| [`primo-patto`](eventi/primo-patto.md) | Il Primo Patto · social | 20-societa.js (SocialEngine e testi dinamici), 17-rischi-spedizioni.js (istituzioni e criteri), 12-distribuzione-alimentare.js/14-razioni-scorte.js (diritti e scorte) | titolo, varianti del contesto, scelte e conseguenze narrative |
+| [`uno-molti`](eventi/uno-molti.md) | L’Uno e i Molti · social | 20-societa.js (SocialEngine e testi dinamici), 17-rischi-spedizioni.js (istituzioni e criteri), 12-distribuzione-alimentare.js/14-razioni-scorte.js (diritti e scorte) | titolo, varianti del contesto, scelte e conseguenze narrative |
+| [`predatore-caccia`](eventi/predatore-caccia.md) | Un pericolo durante la caccia · predator | 18-incidenti-predatori.js (3 luoghi, testi, rischio, conseguenze) | scena dinamica per regione/specie, 3 scelte con rischio |
+| [`sped-sentiero`](eventi/sped-sentiero.md) | Il cammino si fa difficile · expedition | 17-rischi-spedizioni.js EXP_EVENTS + 34-spedizioni-percorsi.js (presentazione e scelta) | titolo, testo e 3 scelte; fase return può cambiarne una |
+| [`un-animale-nei-dintorni`](eventi/un-animale-nei-dintorni.md) | Un animale nei dintorni · chronicle | note() in motori originali, 18-incidenti-predatori.js, 37-impostazioni-interfaccia.js o 34-spedizioni-percorsi.js | testo dinamico note() alimentato da fatti veri |
+| [`la-vita-segue-il-suo-corso`](eventi/la-vita-segue-il-suo-corso.md) | {{originale}} · chronicle | note() in motori originali, 18-incidenti-predatori.js, 37-impostazioni-interfaccia.js o 34-spedizioni-percorsi.js | testo dinamico note() alimentato da fatti veri |
+| [`prelievo-scorte-spedizione`](eventi/prelievo-scorte-spedizione.md) | {{originale}} · chronicle | note() in motori originali, 18-incidenti-predatori.js, 37-impostazioni-interfaccia.js o 34-spedizioni-percorsi.js | testo dinamico note() alimentato da fatti veri |
+| [`rimedi-insufficienti`](eventi/rimedi-insufficienti.md) | {{originale}} · signal | 29-politiche-interfaccia.js CommunitySignals/SeasonalPlanning, 37-impostazioni-interfaccia.js | descrizione di stato attuale, severità, nessun handler scelte |
+| [`morale-fragile`](eventi/morale-fragile.md) | {{originale}} · signal | 29-politiche-interfaccia.js CommunitySignals/SeasonalPlanning, 37-impostazioni-interfaccia.js | descrizione di stato attuale, severità, nessun handler scelte |
+| [`spedizione-richiede-attenzione`](eventi/spedizione-richiede-attenzione.md) | {{originale}} · signal | 29-politiche-interfaccia.js CommunitySignals/SeasonalPlanning, 37-impostazioni-interfaccia.js | descrizione di stato attuale, severità, nessun handler scelte |
+| [`avvicinarsi-dell-inverno-v1-42`](eventi/avvicinarsi-dell-inverno-v1-42.md) | {{originale}} · signal | 29-politiche-interfaccia.js CommunitySignals/SeasonalPlanning, 37-impostazioni-interfaccia.js | descrizione di stato attuale, severità, nessun handler scelte |
+| [`fame-cibo-disponibile-ma-protetto`](eventi/fame-cibo-disponibile-ma-protetto.md) | {{originale}} · signal | 29-politiche-interfaccia.js CommunitySignals/SeasonalPlanning, 37-impostazioni-interfaccia.js | descrizione di stato attuale, severità, nessun handler scelte |
+| [`sped-acqua`](eventi/sped-acqua.md) | {{originale}} · expedition | 17-rischi-spedizioni.js EXP_EVENTS + 34-spedizioni-percorsi.js (presentazione e scelta) | titolo, testo e 3 scelte; fase return può cambiarne una |
+| [`sped-orientamento`](eventi/sped-orientamento.md) | {{originale}} · expedition | 17-rischi-spedizioni.js EXP_EVENTS + 34-spedizioni-percorsi.js (presentazione e scelta) | titolo, testo e 3 scelte; fase return può cambiarne una |
+| [`sped-fauna`](eventi/sped-fauna.md) | {{originale}} · expedition | 17-rischi-spedizioni.js EXP_EVENTS + 34-spedizioni-percorsi.js (presentazione e scelta) | titolo, testo e 3 scelte; fase return può cambiarne una |
+| [`peso-riforma`](eventi/peso-riforma.md) | Il Peso delle Tradizioni · social | 20-societa.js (SocialEngine e testi dinamici), 17-rischi-spedizioni.js (istituzioni e criteri), 12-distribuzione-alimentare.js/14-razioni-scorte.js (diritti e scorte) | titolo, varianti del contesto, scelte e conseguenze narrative |
+| [`sped-isolamento`](eventi/sped-isolamento.md) | {{originale}} · expedition | 17-rischi-spedizioni.js EXP_EVENTS + 34-spedizioni-percorsi.js (presentazione e scelta) | titolo, testo e 3 scelte; fase return può cambiarne una |
+| [`predatore-campo`](eventi/predatore-campo.md) | {{originale}} · predator | 18-incidenti-predatori.js (3 luoghi, testi, rischio, conseguenze) | scena dinamica per regione/specie, 3 scelte con rischio |
+| [`predatore-raccolta`](eventi/predatore-raccolta.md) | {{originale}} · predator | 18-incidenti-predatori.js (3 luoghi, testi, rischio, conseguenze) | scena dinamica per regione/specie, 3 scelte con rischio |
+| [`memoria-scorte`](eventi/memoria-scorte.md) | {{originale}} · social | 20-societa.js (SocialEngine e testi dinamici), 17-rischi-spedizioni.js (istituzioni e criteri), 12-distribuzione-alimentare.js/14-razioni-scorte.js (diritti e scorte) | titolo, varianti del contesto, scelte e conseguenze narrative |
+| [`oltre-visibile`](eventi/oltre-visibile.md) | {{originale}} · social | 20-societa.js (SocialEngine e testi dinamici), 17-rischi-spedizioni.js (istituzioni e criteri), 12-distribuzione-alimentare.js/14-razioni-scorte.js (diritti e scorte) | titolo, varianti del contesto, scelte e conseguenze narrative |
+| [`primo-boccone`](eventi/primo-boccone.md) | {{originale}} · social | 20-societa.js (SocialEngine e testi dinamici), 17-rischi-spedizioni.js (istituzioni e criteri), 12-distribuzione-alimentare.js/14-razioni-scorte.js (diritti e scorte) | titolo, varianti del contesto, scelte e conseguenze narrative |
+| [`confini`](eventi/confini.md) | {{originale}} · social | 20-societa.js (SocialEngine e testi dinamici), 17-rischi-spedizioni.js (istituzioni e criteri), 12-distribuzione-alimentare.js/14-razioni-scorte.js (diritti e scorte) | titolo, varianti del contesto, scelte e conseguenze narrative |
+| [`via-forza`](eventi/via-forza.md) | {{originale}} · social | 20-societa.js (SocialEngine e testi dinamici), 17-rischi-spedizioni.js (istituzioni e criteri), 12-distribuzione-alimentare.js/14-razioni-scorte.js (diritti e scorte) | titolo, varianti del contesto, scelte e conseguenze narrative |
+| [`peso-scelta`](eventi/peso-scelta.md) | {{originale}} · social | 20-societa.js (SocialEngine e testi dinamici), 17-rischi-spedizioni.js (istituzioni e criteri), 12-distribuzione-alimentare.js/14-razioni-scorte.js (diritti e scorte) | titolo, varianti del contesto, scelte e conseguenze narrative |
+| [`criteri-guide`](eventi/criteri-guide.md) | {{originale}} · social | 20-societa.js (SocialEngine e testi dinamici), 17-rischi-spedizioni.js (istituzioni e criteri), 12-distribuzione-alimentare.js/14-razioni-scorte.js (diritti e scorte) | titolo, varianti del contesto, scelte e conseguenze narrative |
+| [`campo-abbandonato`](eventi/campo-abbandonato.md) | {{originale}} · return | 32-interfaccia-regione.js abandonedReturnEvent e resolveAbandonedReturn | testo dipendente da rotta, 1 o 2 pulsanti |
+| [`origine-esploratori`](origini/origine-esploratori.md) | {{originale}} · origin | 15-origini.js OriginEngine.title/description/assign/activate/show | apertura bioma/clima e suffisso scelto alla creazione |
+| [`origine-mandrie`](origini/origine-mandrie.md) | {{originale}} · origin | 15-origini.js OriginEngine.title/description/assign/activate/show | apertura bioma/clima e suffisso scelto alla creazione |
+| [`origine-nuove-terre`](origini/origine-nuove-terre.md) | {{originale}} · origin | 15-origini.js OriginEngine.title/description/assign/activate/show | apertura bioma/clima e suffisso scelto alla creazione |
+| [`origine-oltre-orizzonte`](origini/origine-oltre-orizzonte.md) | {{originale}} · origin | 15-origini.js OriginEngine.title/description/assign/activate/show | apertura bioma/clima e suffisso scelto alla creazione |
+| [`tutorial-lavoro`](tutorial/tutorial-lavoro.md) | {{originale}} · tutorial | 29-politiche-interfaccia.js WorkTutorial.show (sei passi + risultati) | 6 schermate, tabelle reali e riepilogo; codice HTML/JS in appendice |
+| [`condizioni-avverse`](eventi/condizioni-avverse.md) | {{originale}} · exp-auto | 34-spedizioni-percorsi.js resolveAutomaticExpeditionEvent + EXP_EVENTS | messaggio di log e condizioni originali, nessuna scelta |
+| [`tracce-nel-territorio`](eventi/tracce-nel-territorio.md) | {{originale}} · exp-auto | 34-spedizioni-percorsi.js resolveAutomaticExpeditionEvent + EXP_EVENTS | messaggio di log e condizioni originali, nessuna scelta |
+| [`materiali-superficiali-osservati`](eventi/materiali-superficiali-osservati.md) | {{originale}} · exp-auto | 34-spedizioni-percorsi.js resolveAutomaticExpeditionEvent + EXP_EVENTS | messaggio di log e condizioni originali, nessuna scelta |
+| [`resoconto-spedizione`](eventi/resoconto-spedizione.md) | {{originale}} · report | 32-interfaccia-regione.js expeditionNarrativeSummary/showExpeditionReport | riepilogo condizionale e ramo nessun superstite |
+| [`la-fame-si-avvicina`](eventi/la-fame-si-avvicina.md) | {{originale}} · signal-multi | 29-politiche-interfaccia.js CommunitySignals.food e 37-impostazioni-interfaccia.js | messaggi per scorte ordinarie/razioni inferiori e cronaca distinta |
+| [`il-cambio-di-stagione`](eventi/il-cambio-di-stagione.md) | {{originale}} · season | 29-politiche-interfaccia.js SeasonalPlanning e 37-impostazioni-interfaccia.js | preavviso stagionale e ricordo storico solo se disponibile |
+| [`situazioni-correnti-v1-41`](eventi/situazioni-correnti-v1-41.md) | {{originale}} · signals-common | 29-politiche-interfaccia.js CommunitySignals.current + NativeSlots.bulletin | aggregazione di famiglie segnalazioni e patch comune |
+| [`arrivi-ritorni-trasferimenti`](eventi/arrivi-ritorni-trasferimenti.md) | {{originale}} · migration-chronicle | 35-trasporti-migrazioni.js e 37-impostazioni-interfaccia.js | testi dinamici di viaggio/arrivo/portatori |
+| [`prede-non-trovate`](eventi/prede-non-trovate.md) | {{originale}} · hunt-warning | 29-politiche-interfaccia.js HuntingWatch.step/current | avviso per specie dopo cacce infruttuose |
+| [`prede-tornate`](eventi/prede-tornate.md) | {{originale}} · hunt-return | 29-politiche-interfaccia.js HuntingWatch.step | cronaca alla prima cattura dopo avviso |
 
-Il runtime può applicare successivamente modifiche NativeNarratives, NativeSlots e UnifiedEvents alla visualizzazione e all'esito (33-decisioni-eventi.js:1-8; 26-eventi-unificati.js:49-65; 23-registro-slot-nativi.js:53-65). I campi catalogo con segnaposto non contengono da soli il testo originale. Le personalizzazioni locali di un utente possono non essere presenti nel sorgente Git: non inventare testi per riprodurle.
+## Regole di ricostruzione narrativa
 
-### Inventario da recuperare
+1. Un frammento con interpolazione di specie, regione, coorte, stagione, memoria o riserva va ricostruito da dati del Gioco, non da una stringa sostitutiva fissa.
+2. Le opzioni dei dialoghi non sono necessariamente tutte presenti: `primo-patto` può mostrare una tutela animale solo su prove; `peso-scelta` ha un numero variabile di candidati; `campo-abbandonato` mostra la seconda opzione solo se esiste un percorso; le quattro istituzioni definiscono 16 scelte alternative ma solo quattro visibili per volta.
+3. Le Origini decidono mondo/fauna/spedizioni prima della schermata prologo; il Tutorial ha controlli UI reali e non è un evento sociale `S.pending`.
+4. Le segnalazioni e cronache vengono emesse da motori reali: renderizzare non deve scrivere effetti (salvo quando il proprietario già esegue la mutazione, come HuntingWatch.step).
+5. Eventuali personalizzazioni locali salvate nel browser non possono essere ricostruite da main senza quel salvataggio: non inventare una testimonianza.
+6. Il conteggio **43** riguarda esattamente il registro e il catalogo originari, non tutte le emissioni `note()` possibili; vedere [RICOGNIZIONE_EXTRA_CATALOGO.md](RICOGNIZIONE_EXTRA_CATALOGO.md).
 
-Testi completi e tutte le varianti di altri **27** contratti, inclusi spedizioni, predatori, ritornati, cronache automatiche e segnali; inoltre tutte le emissioni fuori catalogo dopo classificazione nel registro extra. Il censimento dei testi NON è chiuso.
+## Limite della certificazione
 
-## Schede narrative sociali aggiuntive già verificate sul codice (21 ottobre 2026)
-
-| Contratto | Testi preservati | Scheda |
-|---|---|---|
-| oltre-visibile | Dieci scene basate su mondo reale, 40 nomi culturali e quattro interpretazioni; sorgente integrale | [oltre-visibile](eventi/oltre-visibile.md) |
-| primo-patto | Tre scene contestuali, cinque o sei scelte, tutela opzionale, conseguenze e override; sorgente integrale | [primo-patto](eventi/primo-patto.md) |
-| primo-boccone | Due intro condizionali e quattro diritti alimentari con mapping a regole reali | [primo-boccone](eventi/primo-boccone.md) |
-| uno-molti | Scene lavoro/Patto/scarsità, quattro scelte e risultati; sorgente integrale | [uno-molti](eventi/uno-molti.md) |
-| confini | Viaggi e migrazioni reali, cinque scene, quattro propositi e varianti originali | [confini](eventi/confini.md) |
-| via-forza | Nove scenari da rischi realmente osservati, quattro scelte, risposte e varianti | [via-forza](eventi/via-forza.md) |
-| peso-scelta | Scelte dinamiche fino a quindici candidati reali e testo originale | [peso-scelta](eventi/peso-scelta.md) |
-| peso-riforma | Narrativa e conseguenze effettive di riforma per tipologie di consuetudini | [peso-riforma](eventi/peso-riforma.md) |
-
-Nota: nessuna di queste schede è certificata mediante esecuzione browser o replay di salvataggi. I 27 contratti non ancora descritti restano **fuori** dal catalogo narrativo completo.
+Tutti i 43 testi/rami sono **localizzati e trascritti nella loro funzione originale dove rilevante**. La combinazione di varianti (per esempi di contesto) rimane da verificare con scenari di gioco. I test con file legacy e nuova architettura sono da eseguire, non superati.
