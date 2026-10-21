@@ -18,9 +18,9 @@ jobs:
           node --check Modularizzazione/src/atlante/js/14-studio-eventi.js
           node Modularizzazione/tools/test_static.mjs
       - name: Prova Studio reale
-        run: node Modularizzazione/tools/test_studio.mjs
+        run: node Modularizzazione/tools/test_studio_clean.mjs
       - name: Prova Studio → Gioco
-        run: node Modularizzazione/tools/test_studio_game.mjs
+        run: node Modularizzazione/tools/test_readers.mjs
       - name: Browser Gioco e Atlante
         run: python3 Modularizzazione/tools/browser_probe.py
       - name: Pubblica HTML generati
