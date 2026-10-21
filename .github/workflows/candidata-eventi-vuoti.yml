@@ -6,11 +6,18 @@ on:
     paths:
       - 'Modularizzazione/**'
       - '.github/workflows/candidata-eventi-vuoti.yml'
+  pull_request:
+    paths:
+      - 'Modularizzazione/**'
+      - '.github/workflows/candidata-eventi-vuoti.yml'
+concurrency:
+  group: eventi-vuoti-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: write
 jobs:
   candidate-build:
-    if: github.actor != 'github-actions[bot]'
+    if: github.event_name == 'push' && github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -59,3 +66,26 @@ jobs:
             git commit -m "Rigenera HTML candidati senza eventi predefiniti dopo test"
             git push origin "HEAD:refs/heads/feat/rimozione-eventi-predefiniti-20261021"
           fi
+
+  pr-validation:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rigenera i due HTML da sorgenti, senza richiedere la vecchia baseline
+        run: python3 Modularizzazione/tools/build.py --allow-changes
+      - name: Controlla la sintassi e i cinque cataloghi vuoti
+        run: node Modularizzazione/tools/test_static.mjs
+      - name: Esegui sonde browser e avanzamento 15 albe
+        run: python3 Modularizzazione/tools/browser_probe.py
+      - name: Conserva i due HTML generati anche in caso di errori
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: miociv-pr19-html
+          path: |
+            Modularizzazione/dist/MioCiv_Gioco_Modulare_CANDIDATO.html
+            Modularizzazione/dist/MioCiv_Atlante_Modulare_CANDIDATO.html
+          if-no-files-found: warn
