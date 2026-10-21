@@ -9,7 +9,9 @@ const UnifiedSocialContract512={
   'social.remember':['op','kind','text'],
   'stock.policy.unlock':['op','policy'],
   'stock.policy.apply':['op','policy'],
-  'food.rights.apply':['op','rule']
+  'food.rights.apply':['op','rule'],
+  'institution.found':['op','government'],
+  'institution.leadership.select':['op','government','criterion']
  })[op]||null;},
  supported(op){return !!this.fields(op);},
  valid(a){
@@ -22,6 +24,8 @@ const UnifiedSocialContract512={
   if(a.op==='social.remember')return this.kinds.includes(a.kind)&&words(a.text,500);
   if(a.op==='stock.policy.unlock'||a.op==='stock.policy.apply')return this.policies.includes(a.policy);
   if(a.op==='food.rights.apply')return this.rights.includes(a.rule);
+  if(a.op==='institution.found')return ['chief','council','assembly','guides'].includes(a.government);
+  if(a.op==='institution.leadership.select')return !!({chief:['forza','saggezza','generosita','abilita'],council:['memoria','capacita','fiducia','incarichi'],assembly:['parola','accordo','coinvolti','portavoce'],guides:['esperienza','coraggio','fiducia','rotazione']}[a.government]||[]).includes(a.criterion);
   return false;
  },
  default(op){const values={
@@ -30,7 +34,9 @@ const UnifiedSocialContract512={
   'social.remember':{op,kind:'atlante',text:'La comunità conserva memoria della decisione.'},
   'stock.policy.unlock':{op,policy:'stagionale'},
   'stock.policy.apply':{op,policy:'libero'},
-  'food.rights.apply':{op,rule:'pari'}
+  'food.rights.apply':{op,rule:'pari'},
+  'institution.found':{op,government:'council'},
+  'institution.leadership.select':{op,government:'council',criterion:'memoria'}
  };return values[op]||null;},
  legacy(a){switch(a.op){
   case 'social.morale':return {type:'morale_varia',args:{delta:a.delta,causa:a.cause}};
