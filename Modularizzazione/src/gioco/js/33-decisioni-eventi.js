@@ -49,6 +49,10 @@ function resolveEvent(i){
  const outcome=UnifiedEventDispatcher.resolve(S.pending,ev,i,ch);
  if(!outcome.ok){if(outcome.message)announce(outcome.message);return;}
  if(outcome.committed){
+  // La fondazione dichiarativa apre subito il riconoscimento, senza avanzare l'alba.
+  if(ev.id==='governo-fondazione'&&EventLab.evaluateNow('governo-riconoscimento')){
+   renderAll();modalEvent();announce('Scegli come riconoscere le guide.');return;
+  }
   // Già completati in unica scrittura: effetto, cronaca, ledger e S.pending=null.
   const speed=ui.previousSpeed??0;ui.previousSpeed=null;
   $('closeModal').hidden=false;ui.modal=null;$('overlay').hidden=true;renderAll();
