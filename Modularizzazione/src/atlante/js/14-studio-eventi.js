@@ -286,10 +286,16 @@ function test(e){
   details='<div class="st-block"><b>Diagnosi del Gioco</b> · alba '+esc(report.day)+' · '+esc(report.generatedAt)+' · '+(report.enabled?'eventi attivi':'eventi sospesi')+'</div>';
   if(!record)details+='<div class="st-alert warn">Questo evento non compare nel catalogo usato dal Gioco per generare il rapporto. Esporta il catalogo corrente, importalo nel Gioco e rigenera la diagnosi.</div>';
   else{
-   details+='<div class="st-grid2"><div class="st-block"><b>Condizioni</b>: '+(record.conditionsSatisfied?'soddisfatte':'non soddisfatte')+'</div><div class="st-block"><b>Attivazione</b>: '+(record.eligible?'ammissibile':'non ancora ammissibile')+' · '+esc(record.schedule.reason)+'</div></div>';
+   const act=record.activation;
+   details+='<div class="st-grid2"><div class="st-block"><b>Condizioni</b>: '+(record.conditionsSatisfied?'soddisfatte':'non soddisfatte')+'</div>'+
+    '<div class="st-block"><b>Programmazione</b>: '+(record.schedule.eligible?'ammissibile':'bloccata')+' · '+esc(record.schedule.reason)+'</div></div>';
+   if(act)details+='<div class="st-grid2"><div class="st-block"><b>Sorgente</b>: '+esc(act.source==='periodic'?'Controllo periodico':act.source)+' · '+(act.signalStatus==='awaiting-signal'?'in attesa del segnale':'segnale non richiesto')+'</div>'+
+    '<div class="st-block"><b>Risultato</b>: '+esc(act.overall==='awaiting-signal'?'Condizioni valide, in attesa del segnale':act.overall==='eligible'?'Attivabile secondo lo stato corrente':'Bloccato')+'</div></div>'+
+    '<p class="st-hint">'+esc(act.note)+'</p>';
    details+='<table class="st-table"><thead><tr><th>Controllo</th><th>Valore reale</th><th>Confronto</th><th>Risultato</th></tr></thead><tbody>'+record.conditions.map(c=>'<tr><td>'+esc(c.op)+'</td><td>'+esc(c.actual==null?'non disponibile':JSON.stringify(c.actual))+'</td><td>'+esc(c.target==null?'—':JSON.stringify(c.target))+'</td><td>'+(c.pass?'✓ vero':'✕ falso')+'</td></tr>').join('')+'</tbody></table>';
-   details+='<h4>Scelte e conseguenze dichiarate</h4>'+record.choices.map(ch=>'<div class="st-subcard"><b>'+esc(ch.label)+'</b> · '+(ch.available?'disponibile':'bloccata')+'<p class="st-hint">'+esc(ch.actions.map(a=>a.op+(a.target?' → '+a.target:'')+(a.delayDays?' · dopo '+a.delayDays+' albe':'')).join('; ')||'Nessun effetto')+'</p></div>').join('');
-   if(Array.isArray(record.sandbox)){
+   if(record.delivery==='chronicle')details+='<div class="st-block"><b>Cronaca automatica</b>: non prevede scelte né conseguenze selezionabili. La visualizzazione dipende dal segnale e dalla programmazione.</div>';
+   else details+='<h4>Scelte e conseguenze dichiarate</h4>'+record.choices.map(ch=>'<div class="st-subcard"><b>'+esc(ch.label)+'</b> · '+(ch.available?'disponibile':'bloccata')+'<p class="st-hint">'+esc(ch.actions.map(a=>a.op+(a.target?' → '+a.target:'')+(a.delayDays?' · dopo '+a.delayDays+' albe':'')).join('; ')||'Nessun effetto')+'</p></div>').join('');
+   if(record.delivery!=='chronicle'&&Array.isArray(record.sandbox)){
     details+='<h4>Effetti isolati certificati · stato prima e dopo</h4>';
     details+=record.sandbox.map(entry=>'<div class="st-subcard"><b>'+esc(record.choices.find(c=>c.id===entry.choiceId)?.label||entry.choiceId)+'</b>'+
       (!entry.supported?'<p class="st-hint">Non ancora simulabile: '+esc(entry.reason)+'</p>':
