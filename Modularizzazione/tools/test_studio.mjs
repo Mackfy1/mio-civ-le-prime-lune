@@ -51,6 +51,23 @@ function browserProbe(){
   click('select','prima-voce');
   if(root.querySelector('[data-kind="native-json"][data-key="choices"]')?.value.includes('Scelta nativa collaudata'))
    throw Error('Ripristino prova native fallito');
+  // Rimozione editoriale e disattivazione effettiva non sono sinonimi.
+  click('select','predatore-caccia');
+  click('toggle-native');
+  if(window.AtlasCatalogAPI.snapshot().events.find(x=>x.id==='predatore-caccia')?.disabled!==true)
+   throw Error('Disattivazione predatore non registrata');
+  click('toggle-native');
+  if(window.AtlasCatalogAPI.snapshot().events.find(x=>x.id==='predatore-caccia')?.disabled===true)
+   throw Error('Riattivazione predatore non registrata');
+  click('select','la-vita-segue-il-suo-corso');
+  const oldConfirm=window.confirm;window.confirm=()=>true;
+  try{click('delete');}finally{window.confirm=oldConfirm;}
+  if(window.AtlasCatalogAPI.snapshot().events.some(x=>x.id==='la-vita-segue-il-suo-corso'))
+   throw Error('Rimozione editoriale nativa ripristinata indebitamente dal validatore');
+  click('view','archive');
+  click('restore-native','la-vita-segue-il-suo-corso');
+  if(!window.AtlasCatalogAPI.snapshot().events.some(x=>x.id==='la-vita-segue-il-suo-corso'))
+   throw Error('Ripristino collegamento nativo fallito');
   click('view','registry');
   const indexed=JSON.parse(document.getElementById('universalRegistryData').textContent);
   if(root.querySelectorAll('.st-registry-entry').length!==125)throw Error('Registro non mostra tutti i 125 lettori');
