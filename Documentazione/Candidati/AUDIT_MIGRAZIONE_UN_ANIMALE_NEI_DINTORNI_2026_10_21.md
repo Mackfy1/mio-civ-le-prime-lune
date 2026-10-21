@@ -34,6 +34,13 @@ ID `un-animale-nei-dintorni`; kind `chronicle`; runtime titolo `Un animale nei d
 - Copertura test deterministica: un avvistamento => una cronaca e un solo aggiornamento fauna/esperienza; aggressione => nessuna cronaca di avvistamento e decisione nativa invariata; catalogo importato/persistito; assenza di definizione => fallback da definire esplicitamente.
 - Nessun bisogno di conservare vecchi salvataggi. Mantenere invece coerenza dei nuovi salvataggi.
 
-## Stato
+## Stato dopo il primo pilota
 
-**Audit concreto verificato. Migrazione del codice NON ancora eseguita.** Non disattivare `note` senza il bridge di eventi: si perderebbe la cronaca. Non aggiungere una cronaca `registry` a trigger giornaliero, perché introdurrebbe doppie emissioni.
+**Prima migrazione realizzata nella branch candidata**:
+- Evento `registry` `avvistamento-fauna` dichiarato nei cataloghi iniziali **sia dell'Atlante sia del Gioco**.
+- `PredatorIncidentEngine.tick` rimane l'unico proprietario della rilevazione, della conoscenza della fauna e della registrazione degli incontri. Emette un segnale soltanto per l'avvistamento senza aggressione.
+- `EventLab.receiveSignal` utilizza la definizione programmabile, le condizioni e `EventSchedule59` per ricorrenza, chance e cooldown. La cronaca è prodotta una sola volta e contiene `{{giorno}}`, `{{regione}}`, `{{specie}}`, `{{luogo}}`.
+- `EventLab.evaluateNow` esclude l'ID dal normale scheduler giornaliero. La vecchia personalizzazione di testo `NativeSlotRegistry` non sovrascrive il messaggio migrato. In assenza del nuovo evento nel catalogo, è ancora disponibile un fallback nativo; **non vengono eseguite due cronache per lo stesso incontro**.
+- Test browser `Modularizzazione/tools/test_predator_chronicle.mjs`: avvistamento forzato, una cronaca, risoluzione variabili, cooldown, condizione negata, contatori `ExperienceEngine` aumentati una sola volta per incontro. Primo ciclo verde nel workflow Studio `39586345145`.
+
+**Limiti espliciti del pilota:** la sorgente del segnale è per ora vincolata all'ID `avvistamento-fauna`, non scelta liberamente da un elenco di signal types. La modifica di condizioni specialistiche che dipendono dal *payload dell'incontro* (es. regione o specie incontrata) richiederà contratti contestuali dedicati prima di dichiarare la migrazione completamente universale. Il toggle generale del laboratorio riguarda i normali eventi schedulati; questo segnale ha un percorso dedicato sempre disponibile. Nessuna promozione automatica a `main`.
