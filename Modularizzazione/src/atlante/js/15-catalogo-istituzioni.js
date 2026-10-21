@@ -98,6 +98,6 @@ function ui(){
  panel.append(h,info,textarea,status,controls);document.body.append(panel);
  document.addEventListener('click',event=>{if(event.target.closest?.('#institutionCatalogButton')){load();panel.showModal();}});
 }
-if(document.body)ui();else document.addEventListener('DOMContentLoaded',ui);
+if(!studio){if(document.body)ui();else document.addEventListener('DOMContentLoaded',ui);}
 window.MioCivInstitutions={current,install,validate:x=>InstitutionCatalog.validate(x)};
 })();
