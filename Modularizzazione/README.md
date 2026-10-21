@@ -71,11 +71,14 @@ Nuovo/Importa/Esporta/Ripristina lavorano sul catalogo persistito e validato.
   Ogni scelta puo' avere fino a tre requisiti opzionali; il Gioco li controlla
   prima di mostrare ed eseguire le scelte.
 - I prerequisiti di completamento riconoscono i nuovi eventi nel ledger.
+  La sintassi id-evento#id-scelta consente di subordinare l'attivazione
+  a un preciso esito, verificato sulle occorrenze concluse e salvate.
   I cicli dichiarativi fra eventi nuovi sono rifiutati e i collegamenti
   fra nuovi nodi sono disegnati sulla mappa.
 - Il test Chromium test_editor.mjs crea **due eventi concatenati** tramite
   i controlli dell'Atlante, esporta il catalogo JSON, lo installa nel Gioco,
-  risolve entrambe le scelte e verifica effetti, salvataggio e non duplicazione.
+  risolve entrambe le scelte e verifica le scorte reali sotto 50, il morale,
+  i vincoli sul ramo della scelta, il salvataggio e la non duplicazione.
 - Gli HTML vengono aggiornati soltanto dopo successo nella branch candidata;
   main rimane invariato.
 
