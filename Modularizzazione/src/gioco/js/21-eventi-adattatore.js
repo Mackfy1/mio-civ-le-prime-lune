@@ -125,13 +125,21 @@ const EventAdapter={
    case 'civ.trasferimenti_attivi':return S.migrations.length+S.transfers.length;
    case 'civ.evento_pendente':return !!S.pending;
    case 'civ.evento_completato':{
-    const id=rule.contextKey;
-    if(typeof id!=='string'||!id)return undefined;
-    // I nuovi eventi sono tracciati nel ledger dichiarativo: non sono eventi nativi.
-    // Un evento multi-specie e' completato se almeno una occorrenza per specie e' conclusa.
+    const key=rule.contextKey;
+    if(typeof key!=='string'||!key)return undefined;
+    // Forma base: "id-evento". Variante di ramo: "id-evento#id-scelta".
+    // I rami sono verificati attraverso le scelte realmente concluse nel ledger.
+    const separator=key.indexOf('#');
+    const id=separator<0?key:key.slice(0,separator);
+    const chosen=separator<0?null:key.slice(separator+1);
+    if(!id||chosen==='')return undefined;
     const lab=S.eventLab?.ledger||{};
+    const entries=Object.entries(lab).filter(([entry])=>entry===id||entry.startsWith(id+'@'))
+      .map(([,record])=>record);
+    if(chosen!==null)return entries.some(record=>EventSchedule59.history(record).some(h=>h.choiceId===chosen));
     return !!(S.eventDone?.includes(id)||S.eventPack?.ledger?.[id]||
-      lab[id]?.status==='done'||Object.entries(lab).some(([key,row])=>key.startsWith(id+'@')&&row?.status==='done'));
+      entries.some(record=>record?.status==='done'||EventSchedule59.history(record).length>0));
+
    }
   }
   return undefined;
