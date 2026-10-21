@@ -3,8 +3,8 @@
   "name": "gioco",
   "base": {
     "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_101_Sociali_Validatore_Cumulativo_B14B12I_CANDIDATO.html",
-    "git_blob_sha": "84addc11cd4e461da162862d6f26d187cf4fbd5d",
-    "bytes": 1514500,
+    "git_blob_sha": "41e174a5fd5d3f1148de80ee637821d1f811f299",
+    "bytes": 1507451,
     "base_head": "e42762d2ec083baa473e21faef108a7264026021"
   },
   "template": "src/gioco/template.html",
