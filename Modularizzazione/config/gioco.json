@@ -3,8 +3,8 @@
   "name": "gioco",
   "base": {
     "path": "dist/MioCiv_Gioco_Modulare_CANDIDATO.html",
-    "git_blob_sha": "77603238fd114d0d37083b1d6ff1e78427911d64",
-    "bytes": 1612495,
+    "git_blob_sha": "1fe7123c517d6ec835745dddede391ab49e6f79a",
+    "bytes": 1612761,
     "base_head": "e42762d2ec083baa473e21faef108a7264026021"
   },
   "template": "src/gioco/template.html",
