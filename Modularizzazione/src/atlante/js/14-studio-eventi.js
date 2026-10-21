@@ -125,6 +125,7 @@ function editor(e){
   return panel('Evento nativo · '+e.id,'I campi sono salvati soltanto se rispettano il contratto originale. La rimozione toglie il binding ma non disattiva la meccanica. Il motore predatori può invece essere disattivato esplicitamente. Attivazione e risoluzione restano native.',
     field('Titolo',e.title,{kind:'native',key:'title'})+
     field('Narrazione',e.text,{kind:'native',key:'text',multiline:true,long:true})+
+    (e.kind==='predator'?field('Prima alba consentita (1–3600)',e.nativeStartDay??1,{kind:'native-start',key:'nativeStartDay'}):'')+
     '<h4>Scelte, varianti e parametri nativi</h4>'+fields+
     '<details><summary>Attivazione e risoluzione (motore, sola lettura)</summary><pre>'+
     esc(JSON.stringify({activation:e.activation,resolution:e.resolution},null,2))+'</pre></details>');
@@ -505,6 +506,7 @@ function onChange(ev){
   else if(kind==='requirement')obj=e.choices[i].when[j];
   else if(kind==='action')obj=e.choices[i].actions[j];
   if(kind==='trigger'){if(val==='periodic')delete e.triggerSource;else {if(e.delivery!=='chronicle')throw Error('Le sorgenti contestuali sono supportate solo per cronache.');e.triggerSource=val;}return;}
+  if(kind==='native-start'){if(e.kind!=='predator')throw Error('Soglia temporale nativa non autorizzata');e.nativeStartDay=Number(val);return;}
   if(kind==='native-json'){if(!Object.hasOwn(e,key)||['id','mode','kind','runtime','activation','resolution'].includes(key))throw Error('Campo nativo non modificabile');e[key]=JSON.parse(val);return;}
   if(kind==='native'&&!['title','text'].includes(key))throw Error('Non è un campo nativo consentito');
   if(kind==='action'&&key==='delayDays'){obj.delayDays=Number(val);return;}
