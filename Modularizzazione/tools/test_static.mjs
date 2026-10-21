@@ -5,6 +5,22 @@ import vm from "node:vm";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const emptyData=[
+ ["Gioco", "src/gioco/dati/unifiedCatalogData.json","events"],
+ ["Atlante Studio", "src/atlante/dati/unifiedCatalogData.json","events"],
+ ["Atlante storico", "src/atlante/dati/atlasData.json","events"],
+ ["Gioco pilota", "src/gioco/dati/unifiedEventsData.json","events"],
+ ["Atlante pilota", "src/atlante/dati/unifiedV4Data.json","events"],
+ ["Gioco laboratorio", "src/gioco/dati/eventLabData.json","drafts"],
+ ["Atlante laboratorio", "src/atlante/dati/eventLabData.json","drafts"]
+];
+for(const [name,file,key] of emptyData){
+ const d=JSON.parse(fs.readFileSync(path.join(root,file),"utf8"));
+ assert.ok(Array.isArray(d[key]),name+" non ha "+key);
+ assert.equal(d[key].length,0,name+" non parte vuoto");
+ console.log("PASS pacchetto eventi vuoto: "+name);
+}
+
 const manifests = ["config/gioco.json", "config/atlante.json"];
 for (const filename of manifests) {
   const cfg = JSON.parse(fs.readFileSync(path.join(root, filename), "utf8"));
