@@ -10,9 +10,9 @@ const UnifiedCatalogRules44={
   return !rest.includes('{{')&&!rest.includes('}}')&&tokens.every(t=>['{{originale}}','{{giorno}}','{{regione}}','{{specie}}'].includes(t));
  },
  clean(raw,reference,restricted,authorized=[]){
-  if(!this.exact(raw,['schema','version','events'])||!['miociv-unified-events/2.0','miociv-unified-events/2.1','miociv-unified-events/2.2','miociv-unified-events/2.3','miociv-unified-events/2.4','miociv-unified-events/2.5','miociv-unified-events/2.6','miociv-unified-events/2.7','miociv-unified-events/2.8','miociv-unified-events/2.9','miociv-unified-events/3.0','miociv-unified-events/3.1','miociv-unified-events/3.2','miociv-unified-events/3.3','miociv-unified-events/3.4',this.schema].includes(raw.schema)||!this.text(raw.version,70)||!Array.isArray(raw.events)||raw.events.length<5||raw.events.length>reference.length+authorized.length+95)throw Error('Schema, versione o numero eventi non valido.');
+  if(!this.exact(raw,['schema','version','events'])||!['miociv-unified-events/2.0','miociv-unified-events/2.1','miociv-unified-events/2.2','miociv-unified-events/2.3','miociv-unified-events/2.4','miociv-unified-events/2.5','miociv-unified-events/2.6','miociv-unified-events/2.7','miociv-unified-events/2.8','miociv-unified-events/2.9','miociv-unified-events/3.0','miociv-unified-events/3.1','miociv-unified-events/3.2','miociv-unified-events/3.3','miociv-unified-events/3.4',this.schema].includes(raw.schema)||!this.text(raw.version,70)||!Array.isArray(raw.events)||raw.events.length>reference.length+authorized.length+95)throw Error('Schema, versione o numero eventi non valido.');
   if(raw.schema==='miociv-unified-events/3.4')raw={...raw,schema:this.schema};
-  if(!Array.isArray(reference)||reference.length<5||reference.length>43||!Array.isArray(authorized)||authorized.length>43)throw Error('Baseline nativa non disponibile.');
+  if(!Array.isArray(reference)||reference.length>43||!Array.isArray(authorized)||authorized.length>43)throw Error('Baseline nativa non disponibile.');
   const eligible=[...reference,...authorized];
   if(new Set(eligible.map(e=>e.id)).size!==eligible.length||authorized.some(e=>!restricted||!Object.hasOwn(restricted,e.id)))throw Error('Registro autorizzazioni native non valido.');
   const base=new Map(eligible.map(e=>[e.id,e])),nativeSeen=new Set(),registrySeen=new Set(),natives=[],custom=[];
@@ -166,7 +166,7 @@ const UnifiedCatalogRules44={
     const entry=this.clone(e);delete entry.activationPolicy;custom.push({...entry,delivery,activation:this.clone(activation)});
    }else throw Error('Modalità evento non ammessa: '+e.id);
   }
-  if(reference.slice(0,5).some(e=>!nativeSeen.has(e.id)))throw Error('I cinque eventi nativi originali sono obbligatori.');
+  
   if(custom.length>95)throw Error('Troppi eventi nuovi nel catalogo.');
   return {schema:this.schema,version:raw.version,events:[...reference.map(x=>natives.find(y=>y.id===x.id)||this.clone(x)),...authorized.flatMap(x=>{const found=natives.find(y=>y.id===x.id);return found?[found]:[]}),...custom]};
  },
@@ -175,11 +175,11 @@ const UnifiedCatalogRules44={
 };
  const $=id=>document.getElementById(id),copy=x=>JSON.parse(JSON.stringify(x));
  const base=JSON.parse($('unifiedCatalogData').textContent);
- const baseline=[...JSON.parse($('unifiedV4Data').textContent).events,...base.events.filter(e=>e.mode==='native-presentation'&&!JSON.parse($('unifiedV4Data').textContent).events.some(x=>x.id===e.id)&&!NativeContracts53.approved.some(x=>x.id===e.id))];
+ const baseline=[];
  const key='miociv-atlante-catalogo-v529',previousKey='miociv-atlante-catalogo-v528';
  const reserved=Object.fromEntries(AtlasEditor.nativeSlotIds().map(id=>[id,true]));
- const validate=p=>UnifiedCatalogRules44.clean(p,baseline,reserved,NativeContracts53.templates());
- let catalog=validate(base),chosen=catalog.events[0].id,phase='travel';
+ const validate=p=>UnifiedCatalogRules44.clean(Array.isArray(p?.events)?{...p,events:p.events.filter(e=>e?.mode!=='native-presentation')}:p,[],{},[]);
+ let catalog=validate(base),chosen=catalog.events[0]?.id??null,phase='travel';
  const msg=text=>$('catalog44Message').textContent=text;
  const eNode=(tag,value)=>{const e=document.createElement(tag);if(value!==undefined)e.textContent=value;return e;};
  function commit(change){
@@ -207,6 +207,8 @@ const UnifiedCatalogRules44={
   const candidates=NativeContracts53.templates().filter(x=>!catalog.events.some(y=>y.id===x.id));
   for(const e of candidates){const opt=eNode('option',e.id);opt.value=e.id;sel.append(opt);}
   $('catalog44ConnectNative').disabled=!candidates.length;
+  $('catalog44ConnectNative').hidden=true;
+  sel.hidden=true;
   const actionOptions56=[['morale.delta','Morale globale (storico)'],['chronicle.add','Testo cronaca'],['stock.food.delta','Aggiungi / consuma cibo'],['stock.wood.delta','Aggiungi / consuma legname'],['stock.material.delta','Aggiungi / consuma materiali'],['stock.medicinal.delta','Aggiungi / consuma medicinali'],['stock.forage.delta','Aggiungi / consuma foraggio locale'],['population.delta','Arrivi / partenze della popolazione'],['social.morale','Morale comunitario · SocialEngine'],['social.philosophy','Orientamento filosofico'],['social.remember','Memoria culturale'],['stock.policy.unlock','Sblocca politica delle scorte'],['stock.policy.apply','Applica politica delle scorte'],['food.rights.apply','Diritto alimentare'],['health.food.consume','Consuma cibo libero · salute'],['health.medicinal.consume','Consuma medicinali · salute'],['health.wound.add','Aggiungi ferita · salute'],['work.access.set','Consuetudine di accesso al lavoro'],['work.priority.set','Direttiva globale del lavoro (0–4)'],['fauna.hunt.priority','Priorità locale di caccia per specie identificata'],['breeding.unlock','Sblocca allevamento della specie individuata'],['species.knowledge.gain','Approfondisci conoscenza della specie']];
   const conditionOptions55=[['day.gte','Alba almeno'],['day.lte','Alba al massimo'],['population.gte','Popolazione almeno'],['population.lte','Popolazione al massimo'],['morale.gte','Morale almeno'],['morale.lte','Morale al massimo'],['stock.food.gte','Cibo in scorta almeno'],['stock.food.lte','Cibo in scorta al massimo'],['stock.wood.gte','Legname in scorta almeno'],['stock.wood.lte','Legname in scorta al massimo'],['stock.material.gte','Materiali in scorta almeno'],['stock.material.lte','Materiali in scorta al massimo'],['stock.medicinal.gte','Medicinali in scorta almeno'],['stock.medicinal.lte','Medicinali in scorta al massimo']];
   const conditionDefault55=op=>op.startsWith('day.')?10:op.startsWith('population.')?20:op.startsWith('morale.')?60:op.startsWith('stock.food.')?100:op.startsWith('stock.wood.')?10:op.startsWith('stock.material.')?10:0;
@@ -216,7 +218,7 @@ const UnifiedCatalogRules44={
   const visible=e=>(filter==='all'||(filter==='native'?e.mode==='native-presentation':e.mode==='registry'))&&
    (!query||[e.id,e.title,e.text,...(e.choices||[]).map(ch=>ch.label)].join(' ').toLocaleLowerCase('it').includes(query));
   const shown=catalog.events.filter(visible);
-  $('catalog44Count').textContent=shown.length+' / '+catalog.events.length+' eventi · '+catalog.events.filter(e=>e.mode==='native-presentation').length+' nativi collegati';
+  $('catalog44Count').textContent=shown.length+' / '+catalog.events.length+' eventi configurabili';
   function item(e){
    const b=eNode('button',e.title==='{{originale}}'?(e.runtime||e.id):e.title);
    b.type='button';b.title=e.id;b.setAttribute('aria-current',e.id===chosen?'true':'false');
@@ -230,7 +232,15 @@ const UnifiedCatalogRules44={
   if(custom.length){list.append(eNode('h4','Eventi nuovi · '+custom.length));custom.forEach(item);}
   if(!shown.length)list.append(eNode('p','Nessun evento trovato: modifica i filtri.'));
   const event=catalog.events.find(x=>x.id===chosen);
-  if(!event){chosen=catalog.events[0].id;display();return;}
+  if(!event){
+   if(!catalog.events.length){
+    chosen=null;
+    $('catalog44Selection').textContent='Nessun evento selezionato';
+    ed.append(eNode('p','Catalogo vuoto: crea un evento da zero con il comando Nuovo evento.'));
+    return;
+   }
+   chosen=catalog.events[0].id;display();return;
+  }
   $('catalog44Selection').textContent=(event.title==='{{originale}}'?(event.runtime||event.id):event.title)+(event.mode==='native-presentation'?' · Testi nativi protetti':' · Evento programmabile');
   ed.append(eNode('h3',event.title==='{{originale}}'?(event.runtime||event.id):event.title));
   ed.append(eNode('p',event.id+' · '+(event.mode==='native-presentation'?'Contratto nativo protetto: puoi cambiare la narrazione, non gli effetti':'Evento programmabile: usa solo condizioni e operazioni consentite dal motore.')));
@@ -627,7 +637,7 @@ const UnifiedCatalogRules44={
    Object.values(fixtures).forEach(obj=>Object.values(obj).forEach(c=>c.oninput=simulate));
    Object.values(cohortInputs).forEach(obj=>Object.values(obj).forEach(c=>c.oninput=simulate));
    simulate();
-   button(ed,'Elimina questo evento nuovo',()=>commit(()=>{catalog.events=catalog.events.filter(x=>x.id!==event.id);chosen=catalog.events[0].id}));
+   button(ed,'Elimina questo evento nuovo',()=>commit(()=>{catalog.events=catalog.events.filter(x=>x.id!==event.id);chosen=catalog.events[0]?.id??null}));
   }
  }
  try{
@@ -669,7 +679,7 @@ const UnifiedCatalogRules44={
   const pos=catalog.events.findIndex(e=>e.mode==='registry');
   catalog.events.splice(pos<0?catalog.events.length:pos,0,entry);chosen=id;
  });};
- $('catalog44Reset').onclick=()=>{if(!confirm('Ripristinare il catalogo unificato v5.33? Le personalizzazioni locali della candidata saranno sostituite.'))return;commit(()=>{catalog=copy(base);chosen=catalog.events[0].id})};
+ $('catalog44Reset').onclick=()=>{if(!confirm('Ripristinare il catalogo unificato v5.33? Le personalizzazioni locali della candidata saranno sostituite.'))return;commit(()=>{catalog=copy(base);chosen=catalog.events[0]?.id??null})};
  $('catalog44Export').onclick=()=>{
   try{const data=validate(catalog),url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=eNode('a');a.href=url;a.download='MioCiv_Eventi_Unificati_v5_36_CRITERI_COMPLETI_SCHEMA_3_5_CANDIDATO.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);msg('Esportati '+data.events.length+' eventi con un solo formato JSON.');}
   catch(err){msg('Esportazione rifiutata: '+err.message)}
@@ -785,7 +795,7 @@ const UnifiedCatalogRules44={
  $('catalog44Import').onclick=()=>$('catalog44File').click();
  $('catalog44File').onchange=async ev=>{
   const file=ev.target.files?.[0];if(!file)return;
-  try{if(file.size>400000)throw Error('File maggiore di 400 KB');const next=validate(JSON.parse(await file.text()));commit(()=>{catalog=next;chosen=catalog.events[0].id})}
+  try{if(file.size>400000)throw Error('File maggiore di 400 KB');const next=validate(JSON.parse(await file.text()));commit(()=>{catalog=next;chosen=catalog.events[0]?.id??null})}
   catch(err){msg('Importazione rifiutata: '+err.message)}finally{ev.target.value='';}
  };
 })();

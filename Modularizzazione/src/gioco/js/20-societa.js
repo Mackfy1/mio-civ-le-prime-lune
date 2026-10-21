@@ -800,47 +800,12 @@ Di quale usanza parlerà prima la comunità?`,
   return ch[1]||'';
  },
  activationDay(id,defaultDay){return S.unifiedCatalog?.events?.find(e=>e.id===id)?.nativeStartDay??defaultDay;},
- tick(){const social=S.social=this.normalize(S.social);
-  if(S.pending||S.expeditionReports?.length||populations()<=0)return false;
+ tick(){
+  // Il motore sociale aggiorna le proprie memorie e verifica gli accordi reali.
+  // Le decisioni culturali non sono più generate automaticamente: saranno eventi dell'Atlante.
+  S.social=this.normalize(S.social);
+  if(populations()<=0)return false;
   this.auditFirstPact();this.auditCollectiveChoice();
-  if(!S.stockTradition?.originDone&&S.day>=this.activationDay('memoria-scorte',3)){S.pending={kind:'social',eventId:'stock-first-memory'};note('decisioni','La fame alle nostre spalle','La comunità impara a confrontare le politiche delle scorte e delle cure: tutte le riserve saranno selezionabili dopo la decisione.');return true;}
-  if(!social.formative.institution&&S.day>=this.activationDay('prima-voce',12)&&S.day<=3600){S.pending={kind:'social',eventId:'first-voice'};
-   note('decisioni','La Prima Voce','La comunità deve riconoscere una prima forma di coordinamento.');return true;}
-  // Anche una vecchia partita può completare la nuova scelta, senza cambiare la guida già scelta.
-  if(social.formative.institution&&!social.formative.institutionSelection&&social.institution?.id){
-   S.pending={kind:'social',eventId:'institution-selection',institutionId:social.institution.id};
-   note('decisioni','Il riconoscimento delle guide','La comunità deve stabilire quale qualità riconoscere nelle proprie guide.');return true;
-  }
-  if(social.formative.institution&&!social.formative.religion&&S.day>=Math.max(this.activationDay('oltre-visibile',100),(social.institution?.chosenDay||12)+30)&&S.day<=3600){
-   const ctx=this.religiousContext();
-   if(ctx){const exp=ExperienceEngine.ensure();exp.latestContext={day:S.day,description:`Oltre il Visibile · ${ctx.subject||ctx.species||'Stagioni'}`,justification:`Tema ${ctx.theme||ctx.kind}. ${ctx.technicalReason||ctx.observed||''} Selezione casuale ponderata: ${(ctx.selection?.chosenWeight||0).toFixed(2)} su ${(ctx.selection?.totalWeight||0).toFixed(2)}; candidati: ${(ctx.selection?.candidates||[]).map(c=>c.theme+' '+c.weight.toFixed(2)).join(', ')}.`};S.pending={kind:'social',eventId:'beyond-visible',context:ctx};
-    note('decisioni','Oltre il Visibile','La comunità riflette sul significato di una propria esperienza del mondo naturale.',ctx.regionId);return true;}
-  }
-  if(social.formative.religion&&!social.formative.customs&&S.day>=Math.max(this.activationDay('primo-patto',180),(social.religiousOrigin?.day||100)+35)&&S.day<=3600){
-   const ctx=this.firstPactContext();if(ctx){S.pending={kind:'social',eventId:'first-pact',context:ctx};
-    note('decisioni','Il Primo Patto','La comunità è chiamata a riconoscere la prima responsabilità o consuetudine condivisa.',ctx.regionId);return true;}
-  }
-  if(social.formative.customs&&!S.foodCustom?.decided&&S.day>=Math.max(this.activationDay('primo-boccone',240),(social.firstPact?.chosenDay||180)+35)&&populations()>0){
-   S.pending={kind:'social',eventId:'food-rights'};
-   note('decisioni','A chi dare il primo boccone','La comunità è chiamata a riconoscere come condividere il cibo quando le provviste non bastano.');return true;
-  }
-  if(social.formative.customs&&!social.formative.collective&&S.day>=Math.max(this.activationDay('uno-molti',720),(social.firstPact?.chosenDay||180)+90)&&S.day<=3600){
-   const ctx=this.collectiveContext();if(ctx){S.pending={kind:'social',eventId:'one-and-many',context:ctx};
-    note('decisioni','L’Uno e i Molti','La comunità riflette sul rapporto fra libertà individuale e responsabilità comuni.',ctx.regionId);return true;}
-  }
-  if(social.formative.collective&&!social.formative.foreign&&S.day>=Math.max(this.activationDay('confini',1800),(social.collectiveChoice?.day||720)+90)&&S.day<=3600){
-   const ctx=this.foreignContext();if(ctx){S.pending={kind:'social',eventId:'beyond-our-borders',context:ctx};
-    note('decisioni','Oltre i Nostri Confini','La comunità decide come vorrebbe comportarsi con altre tribù, se le incontrasse.',ctx.regionId);return true;}
-  }
-  if(social.formative.foreign&&!social.formative.force&&S.day>=Math.max(this.activationDay('via-forza',2880),(social.foreignChoice?.day||1800)+90)&&S.day<=3600){
-   const ctx=this.forceContext();if(ctx){S.pending={kind:'social',eventId:'the-way-of-force',context:ctx};
-    note('decisioni','La Via della Forza','La comunità riflette sulle minacce reali già incontrate e su come affrontarle in futuro.',ctx.regionId);return true;}
-  }
-  if(social.formative.foreign&&social.formative.force&&!social.formative.tradition&&S.day>=Math.max(this.activationDay('peso-riforma',3150),(social.forceChoice?.day||2880)+90,(social.foreignChoice?.day||1800)+90)&&S.day<=3600){
-   const ctx=this.traditionContext();if(ctx){const choose=ctx.candidates.length>1&&!social.traditionFocus;
-    S.pending={kind:'social',eventId:choose?'tradition-focus':'weight-of-traditions',context:ctx};
-    note('decisioni','Il Peso delle Tradizioni','La comunità torna a discutere gli accordi che ancora guidano la sua vita.',ctx.regionId);return true;}
-  }
   return false;
  },
  event(p){if(p?.eventId==='stock-first-memory')return StockEngine.event();if(p?.eventId==='food-rights')return FoodDistributionEngine.event();if(p?.eventId==='first-voice')return this.firstVoiceEvent();if(p?.eventId==='institution-selection')return this.institutionSelectionEvent(p);if(p?.eventId==='beyond-visible')return this.beyondVisibleEvent(p);if(p?.eventId==='first-pact')return this.firstPactEvent(p);if(p?.eventId==='one-and-many')return this.collectiveEvent(p);if(p?.eventId==='the-way-of-force')return this.forceEvent(p);if(p?.eventId==='beyond-our-borders')return this.foreignEvent(p);if(p?.eventId==='tradition-focus')return this.traditionFocusEvent(p);if(p?.eventId==='weight-of-traditions')return this.traditionEvent(p);return null;}

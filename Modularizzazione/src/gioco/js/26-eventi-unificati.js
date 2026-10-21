@@ -1,94 +1,21 @@
+// API di compatibilità del vecchio editor testi. Non contiene né interpreta
+// eventi nativi e non può riattivarli. L'esecutore dichiarativo è EventLab.
 const UnifiedEvents={
- schema:'miociv-unified-events/1.1',key:'miociv-unified-events-v4-pilot',statusKey:'miociv-unified-events-v4-enabled',
- defaults:JSON.parse(document.getElementById('unifiedEventsData').textContent),
- cache:null,
- templateOk(value){if(typeof value!=='string'||value.length>16000)return false;
-  const tokens=value.match(/\{\{[^{}]*\}\}/g)||[];
-  const residue=value.replace(/\{\{[^{}]*\}\}/g,'');
-  return !residue.includes('{{')&&!residue.includes('}}')&&tokens.every(t=>['{{originale}}','{{giorno}}','{{regione}}','{{specie}}'].includes(t));
- },
- clean(raw){
-  if(!raw||!['miociv-unified-events/1.0',this.schema].includes(raw.schema)||!Array.isArray(raw.events)||raw.events.length!==this.defaults.events.length)throw Error('Pacchetto unificato v4 incompleto o di formato errato.');
-  const originals=new Map(this.defaults.events.map(e=>[e.id,e])),seen=new Set();
-  for(const e of raw.events){
-   const known=originals.get(e?.id),registry=NativeSlotRegistry[e?.id];
-   if(!known||!registry||seen.has(e.id)||e.mode!=='native-presentation'||e.kind!==known.kind||e.runtime!==known.runtime)throw Error('Binding di evento non supportato: '+(e?.id||'sconosciuto'));
-   seen.add(e.id);
-   const legacy=raw.schema==='miociv-unified-events/1.0';
-   for(const name of ['activation','resolution']){
-    const expected=known[name],given=e[name];
-    if(!legacy&&!given)throw Error('Contratto '+name+' mancante: '+e.id);
-    if(given&&(!given||typeof given!=='object'||Array.isArray(given)||Object.keys(given).length!==Object.keys(expected).length||Object.keys(expected).some(key=>given[key]!==expected[key])))throw Error('Contratto '+name+' modificato: '+e.id);
-   }
-   if(Object.keys(e).some(k=>!['id','mode','kind','runtime','title','text','choices','variants','activation','resolution'].includes(k)))throw Error('Campi non ammessi nell’evento: '+e.id);
-   if(!this.templateOk(e.title)||!this.templateOk(e.text))throw Error('Testo o segnaposto non sicuro in '+e.id);
-   if(!Array.isArray(e.choices)||e.choices.length!==known.choices.length||e.choices.length!==registry.choiceIds.length)throw Error('Numero scelte non compatibile: '+e.id);
-   for(let i=0;i<e.choices.length;i++){const c=e.choices[i];if(!c||Object.keys(c).sort().join('|')!=='description|id|label'||c?.id!==known.choices[i].id||c.id!==registry.choiceIds[i]||!this.templateOk(c.label)||!this.templateOk(c.description))throw Error('ID/scelta/testo non valido: '+e.id);}
-   if(!Array.isArray(e.variants)||e.variants.length>3)throw Error('Troppe varianti: '+e.id);
-   const variants=new Set(),phases=new Set();
-   for(const v of e.variants){
-    if(e.kind!=='expedition'||!v||typeof v.id!=='string'||v.id.length>60||variants.has(v.id)||Object.keys(v).sort().join('|')!=='choices|id|when'||!v.when||Object.keys(v.when).join('|')!=='phase'||!['return','travel','search'].includes(v.when.phase)||phases.has(v.when.phase)||!Array.isArray(v.choices)||!v.choices.length||v.choices.length>e.choices.length)throw Error('Variante non autorizzata: '+e.id);
-    variants.add(v.id);phases.add(v.when.phase);
-    const choiceSet=new Set();
-    for(const c of v.choices){if(!c||Object.keys(c).sort().join('|')!=='description|id|label'||!e.choices.some(x=>x.id===c?.id)||choiceSet.has(c.id)||!this.templateOk(c.label)||!this.templateOk(c.description))throw Error('Testo di variante non valido.');choiceSet.add(c.id);}
-   }
-  }
-  return JSON.parse(JSON.stringify({schema:this.schema,version:String(raw.version||'4.1'),name:String(raw.name||'Atlante v4').slice(0,120),sourceGameVersion:String(raw.sourceGameVersion||'1.61'),events:raw.events.map(e=>({...e,activation:JSON.parse(JSON.stringify(originals.get(e.id).activation)),resolution:JSON.parse(JSON.stringify(originals.get(e.id).resolution))}))}));
- },
- current(){return UnifiedCatalogRules44.asNative(S?.unifiedCatalog||UnifiedCatalog44.default());},
- enabled(){return true;},
- toggle(){throw Error('Il catalogo v4.4 è la fonte unica. Non esiste una seconda attivazione dei testi nativi.');},
- install(raw){return UnifiedCatalog44.install(UnifiedCatalog44.importable(raw).checked);},
- reset(){throw Error('Ripristina il catalogo v2 tramite l’Atlante; il vecchio archivio non è più attivo.');},
- status(){return 'Testi nativi dal catalogo unico v2';},
- field(value,original,p){
-  const context={originale:String(original??''),giorno:String(S.day),regione:p?.regionId||p?.context?.region?displayName(p.regionId||p.context.region):'',specie:String(p?.species||p?.context?.species||'')};
-  return value.replace(/\{\{(originale|giorno|regione|specie)\}\}/g,(_,key)=>context[key]);
- },
- find(id){return this.current().events.find(e=>e.id===id)},
- present(p,ev){
-  if(!this.enabled()||!p||!ev||p.kind==='atlas')return ev;
-  const id=NativeSlots.eventId(p),def=id&&this.find(id);
-  if(!def||def.kind==='chronicle'||!Array.isArray(ev.choices)||ev.choices.length!==def.choices.length)return ev;
-  const copy={...ev,choices:ev.choices.map(c=>Array.isArray(c)?[...c]:c)};
-  copy.title=this.field(def.title,copy.title,p);
-  copy.text=this.field(def.text,copy.text,p);
-  let variant=null;for(const v of def.variants){if(v.when.phase===p?.context?.phase){variant=v;break;}}
-  for(let i=0;i<copy.choices.length;i++){
-   const ch=copy.choices[i],id=NativeSlots.choiceId(def.id,ch,i,p);
-   if(!Array.isArray(ch)||!id)continue;
-   const base=def.choices.find(x=>x.id===id);if(!base)continue;
-   const alternate=variant?.choices?.find(x=>x.id===id);
-   ch[0]=this.field(alternate?.label??base.label,ch[0],p);
-   ch[1]=this.field(alternate?.description??base.description,ch[1],p);
-  }
-  return copy;
- },
- bulletin(original,patched){
-  if(!original||!patched||typeof original.title!=='string')return patched;
-  // Detect the original runtime name before stable legacy patches change its display title.
-  // Severity, emission conditions and consequences remain owned by CommunitySignals.
-  const binding=Object.entries(NativeSlotRegistry).find(([id,s])=>s.kind==='signal'&&s.runtime===original.title);
-  const e=binding&&this.find(binding[0]);
-  if(!e||e.kind!=='signal')return patched;
-  const keepLegacyTitle=e.title===original.title&&patched.title!==original.title;
-  return {...patched,
-    title:keepLegacyTitle?patched.title:this.field(e.title,patched.title,{regionId:original.region||null}),
-    text:this.field(e.text,patched.text,{regionId:original.region||null})
-  };
- },
- chronicle(type,title,value,region=null,originalTitle=title){
-  if(type!=='cronaca')return {title,text:value};
-  // NativeSlots may replace the displayed title: match the immutable original signal first.
-  // This affects PRESENTATION only: note() still owns the original emission and mechanics.
-  const found=Object.entries(NativeSlotRegistry).find(([id,slot])=>slot.kind==='chronicle'&&slot.runtime===originalTitle);
-  const d=found&&this.find(found[0]);
-  if(!d||d.kind!=='chronicle')return {title,text:value};
-  // If the catalog still uses the unmodified historical title, respect a NativeSlots
-  // title patch already applied. A deliberately edited catalog title overrides it.
-  const keepNativeTitle=d.title===originalTitle&&title!==originalTitle;
-  return {title:keepNativeTitle?title:this.field(d.title,title,{regionId:region}),text:this.field(d.text,value,{regionId:region})};
- },
+ schema:'miociv-unified-events/1.1',
+ defaults:{schema:'miociv-unified-events/1.1',events:[]},
+ templateOk(){return false;},
+ clean(){throw Error('I vecchi pacchetti di presentazione nativa sono disattivati.');},
+ current(){return {schema:this.schema,events:[]};},
+ enabled(){return false;},
+ toggle(){throw Error('I vecchi eventi non sono attivabili.');},
+ install(){throw Error('Importa un catalogo dichiarativo dall’Atlante.');},
+ reset(){return false;},
+ status(){return 'Nessun evento nativo';},
+ field(value,original){return original;},
+ find(){return null;},
+ present(p,ev){return ev;},
+ bulletin(original,patched){return patched;},
+ chronicle(type,title,value){return {title,text:value};},
  manager(){UnifiedCatalog44.manager();}
 };
 
@@ -232,8 +159,15 @@ const EventLabRules={
 /* Bridge di compatibilità: ONE catalog; state.eventLab stores only ledger and enable flag. */
 const UnifiedCatalog44={
  original:JSON.parse(document.getElementById('unifiedCatalogData').textContent),
- baseline:[...JSON.parse(document.getElementById('unifiedEventsData').textContent).events,...JSON.parse(document.getElementById('unifiedCatalogData').textContent).events.filter(e=>e.mode==='native-presentation'&&!JSON.parse(document.getElementById('unifiedEventsData').textContent).events.some(x=>x.id===e.id)&&!NativeContracts53.approved.some(x=>x.id===e.id))],
- clean(p){return UnifiedCatalogRules44.clean(p,this.baseline,NativeSlotRegistry,NativeContracts53.templates());},
+ baseline:[], // Non esistono più eventi nativi obbligatori.
+
+ clean(p){
+  // Un vecchio salvataggio può contenere i 43 eventi eliminati. Scarta
+  // esclusivamente quei record, non gli eventi creati dal giocatore.
+  const migrated=Array.isArray(p?.events)?
+   {...p,events:p.events.filter(e=>e?.mode!=='native-presentation')}:p;
+  return UnifiedCatalogRules44.clean(migrated,[],{},[]);
+ },
  default(){return this.clean(this.original);},
  current(){return S.unifiedCatalog;},
  install(input){
@@ -249,9 +183,9 @@ const UnifiedCatalog44={
   if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('Il file JSON non è un catalogo di eventi.');
   if([this.original.schema,'miociv-unified-events/3.5','miociv-unified-events/3.4','miociv-unified-events/3.3','miociv-unified-events/3.2','miociv-unified-events/3.1','miociv-unified-events/3.0','miociv-unified-events/2.9','miociv-unified-events/2.8','miociv-unified-events/2.7','miociv-unified-events/2.6','miociv-unified-events/2.5','miociv-unified-events/2.4','miociv-unified-events/2.3','miociv-unified-events/2.2','miociv-unified-events/2.1','miociv-unified-events/2.0'].includes(raw.schema))return {checked:this.clean(raw),legacy:raw.schema!==this.original.schema,detail:'Catalogo dichiarativo validato'};
   if(['miociv-unified-events/1.0','miociv-unified-events/1.1'].includes(raw.schema)){
-   const converted=UnifiedEvents.clean(raw);
-   const entries=[...converted.events,...this.current().events.filter(e=>e.mode==='registry')];
-   return {checked:this.clean({schema:this.original.schema,version:'4.4.1-migrazione-nativa',events:entries}),legacy:true,detail:'JSON nativo storico: aggiornati solo i cinque testi nativi, conservati gli eventi nuovi'};
+   // I vecchi pacchetti 1.x contengono esclusivamente eventi eliminati.
+   // Il caricamento non riattiva le decisioni storiche e non tocca gli eventi utente.
+   return {checked:this.clean(this.current()),legacy:true,detail:'Pacchetto nativo storico ignorato: i nuovi eventi rimangono invariati'};
   }
   if(raw.schema==='miociv-event-lab/0.2'&&raw.mode==='registry-ready'){
    const old=EventLabRules.clean(raw);
@@ -264,12 +198,14 @@ const UnifiedCatalog44={
   if(raw.schema==='miociv-event-lab/0.1')throw Error('Laboratorio 0.1 è solo un formato di anteprima, non può essere attivato. Esporta un catalogo v2 dall’Atlante.');
   throw Error('Formato non eseguibile dal catalogo v2. Usa un catalogo miociv-unified-events/2.0, un nativo 1.x o laboratorio 0.2 esplicitamente migrabile.');
  },
- status(){const c=this.current();return c.events.filter(x=>x.mode==='native-presentation').length+' nativi · '+c.events.filter(x=>x.mode==='registry').length+' nuovi · '+(S.eventLab.enabled?'nuovi eventi abilitati':'nuovi eventi sospesi');},
+ status(){
+  const c=this.current(),count=c.events.filter(e=>e.mode==='registry').length;
+  return count+' eventi configurabili · '+(S.eventLab.enabled?'attivi':'sospesi');
+ },
  manager(){
-  const c=this.current();
-  const natives=c.events.filter(e=>e.mode==='native-presentation'),registry=c.events.filter(e=>e.mode==='registry');
-  const body='<p class="notice">Un solo catalogo JSON v5.5: tutti i testi nativi e gli eventi nuovi provengono dallo stesso documento della partita. Le definizioni native conservano il motore originale e non applicano effetti dal JSON.</p><p><b>'+esc(this.status())+'</b>. Importare un nuovo catalogo sospende le attivazioni nuove, ma preserva la memoria delle decisioni già concluse.</p><div class="modal-actions"><button id="importUnifiedCatalog44" class="btn-main" '+(S.pending?'disabled':'')+'>Importa catalogo unificato JSON</button><button id="toggleEventLab" class="btn-outline" '+(S.pending?'disabled':'')+'>'+(S.eventLab.enabled?'Sospendi nuovi eventi':'Attiva eventi nuovi in partita')+'</button></div><details class="report-disclosure"><summary>'+natives.length+' eventi collegati ai motori originali</summary><div class="report-disclosure-body">'+natives.map(e=>'<p>'+esc(e.title)+' · '+esc(e.id)+'</p>').join('')+'</div></details><details class="report-disclosure"><summary>'+registry.length+' nuovi eventi modificabili dall’Atlante</summary><div class="report-disclosure-body">'+registry.map(e=>'<p>'+esc(e.title)+' · '+esc(e.id)+' · '+(Object.entries(S.eventLab.ledger).filter(([k])=>k===e.id||k.startsWith(e.id+'@')).reduce((sum,[,v])=>sum+EventSchedule59.count(v),0)+' occorrenze attivate')+'</p>').join('')+'</div></details><p class="option-desc">Le occorrenze concluse restano in memoria; probabilità e limiti dichiarati determinano nuove attivazioni.</p>';
-  openModal(modalShell('ATLANTE v5.11 · CANDIDATO','Catalogo unificato degli eventi',body));
+  const registry=this.current().events.filter(e=>e.mode==='registry');
+  const body='<p class="notice">Il catalogo del Gioco parte vuoto. Gli eventi creati nell’Atlante sono dati dichiarativi; le conseguenze autorizzate vengono applicate dai motori esistenti.</p><p><b>'+esc(this.status())+'</b></p><div class="modal-actions"><button id="importUnifiedCatalog44" class="btn-main" '+(S.pending?'disabled':'')+'>Importa catalogo eventi JSON</button><button id="toggleEventLab" class="btn-outline" '+(S.pending?'disabled':'')+'>'+(S.eventLab.enabled?'Sospendi eventi':'Attiva eventi')+'</button></div><details class="report-disclosure"><summary>'+registry.length+' eventi disponibili</summary><div class="report-disclosure-body">'+registry.map(e=>'<p>'+esc(e.title)+' · '+esc(e.id)+'</p>').join('')+'</div></details>';
+  openModal(modalShell('ATLANTE · CANDIDATO','Catalogo degli eventi',body));
  }
 };
 // Dati reali in sola lettura: scorte sommate nelle regioni, senza modificarle.

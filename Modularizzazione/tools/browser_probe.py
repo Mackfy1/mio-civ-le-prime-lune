@@ -20,7 +20,7 @@ GAME = r'''
   typeof FoodDistributionEngine === "object" && typeof UnifiedCatalogRules44 === "object");
  check("social_state", () => !!SocialEngine.normalize(S.social).philosophy);
  check("native_slots_import_empty", () => NativeSlots.clean(NativeSlots.empty()).patches.length === 0);
- check("native_registry", () => Object.keys(NativeSlotRegistry).length >= 43);
+ check("no_native_events", () => Array.isArray(S.unifiedCatalog?.events) && S.unifiedCatalog.events.length === 0);
  check("game_save_json", () => {
   const ok = save(true);
   const raw = localStorage.getItem("miociv-v162-unified-pilot-local");
@@ -53,6 +53,54 @@ GAME = r'''
    S.pending = pending; ui.decisionChainActive = chain;
   }
  });
+ check("advance_without_native_events", () => {
+  const initial = S.day;
+  for (let i = 0; i < 15; i++) {
+   if (!tick() || S.pending) return false;
+  }
+  return S.day === initial + 15 && !S.pending && !!S.regions.r1;
+ });
+
+ check("declarative_event_still_importable", () => {
+  const registry={
+   mode:"registry",id:"evento-verifica-vuoto",title:"Evento di prova",text:"Test di collegamento.",
+   conditions:[{op:"day.gte",value:10}],activation:EventSchedule59.defaults(),
+   choices:[{id:"prima-scelta",label:"Scegli",description:"Nessun effetto",actions:[]}],
+   delivery:"decision"
+  };
+  const pack={schema:UnifiedCatalog44.original.schema,version:"verifica-catalogo-vuoto",events:[registry]};
+  const validated=UnifiedCatalog44.clean(pack);
+  return validated.events.length===1 && validated.events[0].id===registry.id;
+ });
+ check("no_legacy_buttons_in_settings", () => {
+  showSettings();
+  const selectors=["manageEventPacks","manageStableTexts","manageNativeTexts"];
+  const gone=selectors.every(id=>document.getElementById(id)===null);
+  const settings=document.getElementById("overlay");
+  const clean=!settings?.textContent?.includes("Pacchetti eventi storici separati");
+  closeModal();
+  return gone && clean;
+ });
+ check("stock_policy_without_event", () => POLICY.every(entry => StockEngine.known(entry[0])));
+ check("legacy_social_pending_migrates", () => {
+  const snapshot=JSON.parse(JSON.stringify(S));
+  snapshot.pending={kind:"social",eventId:"first-voice"};
+  const migrated=normalizeSave(snapshot);
+  return migrated.pending===null && migrated.legacyPendingToResolve?.eventId==="first-voice" &&
+   migrated.regions.r1.pop===S.regions.r1.pop && migrated.day===S.day;
+ });
+ check("legacy_predator_pending_settles", () => {
+  const original=S;
+  try {
+   const copy=JSON.parse(JSON.stringify(S));
+   copy.pending={kind:"predator-incident",regionId:"r1",species:"predatore simulato",
+     aggression:45,location:"campo",startedDay:S.day};
+   S=normalizeSave(copy);
+   settleLegacyPending();
+   return S.pending===null && S.legacyPendingToResolve===null &&
+    S.regions.r1.pop>=0 && Number.isFinite(S.regions.r1.food);
+  } finally { S=original; WorldGen.install(original.world); }
+ });
  const probe = document.createElement("pre");
  probe.id = "miociv-runtime-probe"; probe.textContent = JSON.stringify(result);
  document.body.appendChild(probe);
@@ -64,11 +112,11 @@ ATLAS = r'''
  function check(id, fn) { try { result[id] = !!fn(); } catch (e) { result[id] = "ERROR: " + e.message; } }
  check("atlas_data_json", () => {
   const data = JSON.parse(document.getElementById("atlasData").textContent);
-  return Array.isArray(data.events) && data.events.length >= 43;
+  return Array.isArray(data.events) && data.events.length === 0;
  });
  check("atlas_editor", () => typeof AtlasEditor === "object" &&
   typeof AtlasEditor.exportProject === "function" && typeof AtlasEditor.validate === "function");
- check("atlas_native_slots", () => AtlasEditor.nativeSlotIds().length >= 43);
+ check("atlas_no_default_events", () => D.events.length === 0);
  check("atlas_local_storage", () => {
   const key = "__miociv_smoke", old = localStorage.getItem(key);
   try { localStorage.setItem(key, "ok"); return localStorage.getItem(key) === "ok"; }
@@ -82,6 +130,15 @@ ATLAS = r'''
    AtlasEditor.exportProject();
    return typeof captured === "string" && captured.endsWith(".json");
   } finally { HTMLAnchorElement.prototype.click = click; }
+ });
+
+ check("create_event_from_empty_atlas", () => {
+  const add=document.getElementById("catalog44Add");
+  if (!add || !D || D.events.length!==0) return false;
+  add.click();
+  const stored=JSON.parse(localStorage.getItem("miociv-atlante-catalogo-v529")||"null");
+  return stored?.events?.length===1 && stored.events[0].mode==="registry" &&
+   stored.events[0].id==="evento-atlante-1" && document.getElementById("catalog44Editor").textContent.includes("Nuova decisione");
  });
  const probe = document.createElement("pre");
  probe.id = "miociv-runtime-probe"; probe.textContent = JSON.stringify(result);
