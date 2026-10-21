@@ -46,6 +46,19 @@ const probe=String.raw`
   const roundTrip=normalizeSave(JSON.parse(JSON.stringify(S)));
   if(roundTrip.social?.institution?.id!=='council'||roundTrip.social.institution.selection?.id!==S.social.institution.selection.id||roundTrip.social.philosophyScores.authority!==S.social.philosophyScores.authority)
     throw Error('Fondazione istituzionale non conservata da normalizeSave');
+  for(const [government,score] of Object.entries({chief:-3,assembly:2,guides:3})){
+    S.social=SocialEngine.initial();
+    delete originalFirstVoice.foundation;
+    SocialEngine.adoptInstitution(government);
+    if(S.social.institution?.id!==government||S.social.philosophyScores.authority!==score||!S.social.formative.institution)
+      throw Error('Istituzione '+government+' non conserva gli effetti originali');
+    const options=SocialEngine.institutionSelectionEvent({eventId:'institution-selection',institutionId:government});
+    if(!options?.choices?.length)throw Error('Criteri del governo '+government+' mancanti');
+    SocialEngine.adoptInstitutionSelection(options.choices[0][2]);
+    const loaded=normalizeSave(JSON.parse(JSON.stringify(S)));
+    if(!loaded.social.formative.institutionSelection||loaded.social.institution.selection?.id!==options.choices[0][2])
+      throw Error('Criterio del governo '+government+' perso durante il salvataggio');
+  }
   S.social=previousSocial;
   if(previousFoundation===undefined)delete originalFirstVoice.foundation;else originalFirstVoice.foundation=previousFoundation;
   const predatorName=Object.keys(EXCEL_FAUNA_MODEL.species).find(n=>FaunaEngine.isPredator(n));
