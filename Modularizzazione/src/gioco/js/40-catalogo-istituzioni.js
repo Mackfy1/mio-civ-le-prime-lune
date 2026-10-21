@@ -90,8 +90,6 @@ function ui(){
   const remove=document.createElement('button');remove.type='button';remove.textContent='Elimina istituzione selezionata';remove.onclick=()=>{try{const cat=read();cat.institutions=cat.institutions.filter(x=>x.id!==chooser.value);textarea.value=JSON.stringify(cat,null,2);refresh();}catch(e){status.textContent=e.message;}};editor.append(remove);
   panel.insertBefore(editor,status);button.addEventListener('click',()=>setTimeout(refresh,0));
   make('Esporta progetto completo',()=>{try{download(MioCivAtlasProject.exportProject(),'MioCiv_Progetto_Atlante.json');status.textContent='Esportati istituzioni ed eventi.';}catch(e){status.textContent=e.message;}});
- }else{
-  make('Importa progetto completo',()=>{const pick=document.createElement('input');pick.type='file';pick.accept='.json,application/json';pick.onchange=async()=>{try{const f=pick.files[0];if(!f)return;if(f.size>800000)throw Error('File troppo grande');const project=JSON.parse(await f.text());MioCivAtlasProject.install(project);load();status.textContent='Progetto importato: istituzioni ed eventi salvati in una sola operazione. Eventi sospesi fino all’attivazione.';}catch(e){status.textContent='Importazione rifiutata: '+e.message;}};pick.click();});
  }
  make('Importa progetto completo JSON',()=>{const pick=document.createElement('input');pick.type='file';pick.accept='.json,application/json';pick.onchange=async()=>{try{const f=pick.files[0];if(!f)return;if(f.size>800000)throw Error('File troppo grande');MioCivAtlasProject.install(JSON.parse(await f.text()));load();status.textContent='Progetto validato e importato.';}catch(e){status.textContent='Importazione rifiutata: '+e.message;}};pick.click();});
  make('Chiudi',()=>panel.close());
