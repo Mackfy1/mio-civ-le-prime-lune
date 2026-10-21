@@ -62,3 +62,7 @@ Questa descrizione è **specifica ai percorsi effettivamente verificati**, non v
 - MAPPA_CONDIZIONI_EFFETTI.md — soli eventi con trigger ed effetti verificati.
 - REGISTRO_TEST_EQUIVALENZA.md — distinzione controlli statici eseguiti e test funzionali da eseguire.
 - RICOGNIZIONE_EXTRA_CATALOGO.md — emissioni/casi aggiuntivi da indagare.
+
+## Aggiornamento copertura documentale (21 ottobre 2026)
+
+Il registro INDICE_CENSIMENTO.md attesta 16 schede individuali verificate solo tramite lettura del codice: **11 sociali**, **4 Origini**, **1 Tutorial**. Mancano **27 contratti**, oltre alla classificazione esaustiva di emissioni fuori catalogo. I test progettati non costituiscono test eseguiti e il manuale non è ancora completo. Per la ricostruzione futura la base è vincolata al commit storico main e ai blob SHA elencati in [SNAPSHOT_FONTI_ORIGINALI.md](SNAPSHOT_FONTI_ORIGINALI.md); non affidarsi a un main successivamente modificato.
