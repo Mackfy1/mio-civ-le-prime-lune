@@ -44,7 +44,7 @@ const names={eq:'Uguale a',ne:'Diverso da',gt:'Maggiore di',gte:'Almeno',lt:'Min
 const regions=[['main','Campo principale'],...Array.from({length:10},(_,i)=>['r'+(i+1),'Regione '+(i+1)])];
 const sections=[['identity','Identità e storia'],['activation','Attivazione'],['targets','Destinatari'],['choices','Scelte ed effetti'],['links','Collegamenti'],['test','Verifica']];
 const views=[['edit','✎','Editor'],['map','◇','Mappa'],['archive','▤','Archivio'],['registry','⚙','Registro']];
-const state={view:'edit',section:'identity',selected:null,search:'',filter:'registry',group:'',registryTab:'parameters',registrySearch:'',diagnostic:null,message:'La nuova interfaccia usa il validatore reale del catalogo.',error:false};
+const state={view:'edit',section:'identity',selected:null,search:'',filter:'registry',group:'',registryTab:'parameters',registrySearch:'',diagnostic:null,mapSource:'',mapTarget:'',mapChoice:'*',message:'La nuova interfaccia usa il validatore reale del catalogo.',error:false};
 const registry=AtlasUniversalRegistry?.data;
 const specs=UnifiedConditionBridge511?.specs||{};
 const ops=registry?.operations||[];
@@ -284,6 +284,15 @@ function registryView(){
 }
 function map(d){
  const all=d.events.filter(e=>e.mode==='registry'),hist=JSON.parse(by('atlasData').textContent).events||[];
+ const source=all.find(x=>x.id===state.mapSource)||all[0],target=all.find(x=>x.id===state.mapTarget)||all.find(x=>x.id!==source?.id);
+ const existing=target?.conditions.filter(c=>c.op==='state.check'&&c.param==='civ.evento_completato'&&c.value===true)||[];
+ const choiceOptions=source?[['*','Qualsiasi scelta'],...(source.choices||[]).map(c=>[c.id,c.label])]:[['*','Qualsiasi scelta']];
+ const controls='<div class="st-subcard"><h4>Modifica i collegamenti dalla mappa</h4><div class="st-grid3">'+
+ field('Evento sorgente',source?.id||'',{kind:'mapControl',key:'source'},all.map(e=>[e.id,e.title]))+
+ field('Evento successivo',target?.id||'',{kind:'mapControl',key:'target'},all.filter(e=>e.id!==source?.id).map(e=>[e.id,e.title]))+
+ field('Esito della sorgente',state.mapChoice,{kind:'mapControl',key:'choice'},choiceOptions)+'</div><div class="st-row">'+button('＋ Crea collegamento','map-add-link')+'</div>'+
+ '<p class="st-hint">Collegamento reale: il secondo evento controlla nel ledger che il primo sia concluso, eventualmente con la scelta indicata. Il validatore rifiuta i cicli.</p>'+
+ '<h4>Prerequisiti del successivo</h4>'+(existing.length?existing.map(c=>'<div class="st-row st-map-link-row"><code>'+esc(c.context)+'</code>'+button('Rimuovi','map-remove-link',target.id+'|'+c.context)+'</div>').join(''):'<p class="st-hint">Nessun collegamento causale.</p>')+'</div>';
  const width=Math.max(960,Math.min(2300,Math.max(all.length,6)*150+300));
  const loc=new Map(all.map((e,i)=>[e.id,{x:150+(i%5)*Math.max(175,Math.min(250,width/5)),y:135+Math.floor(i/5)*160}]));
  const edges=all.flatMap(e=>(e.conditions||[]).filter(c=>c.op==='state.check'&&c.param==='civ.evento_completato'&&c.value===true).map(c=>({from:String(c.context||'').split('#')[0],to:e.id}))).filter(x=>loc.has(x.from)&&loc.has(x.to));
@@ -291,7 +300,7 @@ function map(d){
  const lines=edges.map(l=>{let a=loc.get(l.from),b=loc.get(l.to);return '<path class="st-link" marker-end="url(#stArrow)" d="M '+(a.x+135)+' '+(a.y+28)+' C '+(a.x+175)+' '+(a.y+28)+', '+(b.x-45)+' '+(b.y+28)+', '+b.x+' '+(b.y+28)+'"/>';}).join('');
  const nodes=all.map(e=>{const p=loc.get(e.id);return '<g class="st-mapnode" data-act="open-map-node" data-info="'+esc(e.id)+'" transform="translate('+p.x+' '+p.y+')"><rect width="138" height="70"></rect><text x="10" y="24">'+esc(e.title.slice(0,17))+'</text><text x="10" y="47" style="font-size:10px;fill:#b5d2c3">'+esc(e.id.slice(0,22))+'</text></g>';}).join('');
  return panel('Rete causale','I nodi programmabili mostrano soltanto collegamenti al completamento interpretati davvero dal ledger del Gioco.',
- '<div class="st-map"><svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Collegamenti fra eventi programmabili"><defs><marker id="stArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#bf9864"/></marker></defs>'+lines+nodes+'</svg></div>'+
+ controls+'<div class="st-map"><svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Collegamenti fra eventi programmabili"><defs><marker id="stArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#bf9864"/></marker></defs>'+lines+nodes+'</svg></div>'+
  '<p class="st-hint">'+all.length+' eventi eseguibili · '+edges.length+' collegamenti causali configurati · '+hist.length+' schede storiche mantenute nell’Archivio.</p>');
 }
 function onInput(ev){
@@ -311,6 +320,7 @@ function onChange(ev){
  const a=x.dataset;if(!a.kind)return;
  if(a.kind==='linkControl')return;
  if(a.kind==='group'){state.group=x.value;render();return;}
+ if(a.kind==='mapControl'){if(a.key==='source'){state.mapSource=x.value;state.mapChoice='*';if(state.mapSource===state.mapTarget)state.mapTarget='';}else if(a.key==='target')state.mapTarget=x.value;else state.mapChoice=x.value;render();return;}
  const kind=a.kind,key=a.key,i=Number(a.i),j=Number(a.j),val=x.value;
  patch(d=>{
   const e=d.events.find(t=>t.id===state.selected);if(!e)throw Error('Evento non trovato');
@@ -369,6 +379,13 @@ function onClick(ev){
  if(action==='toggle-delay'){patch(d=>{const [i,j]=info.split(':').map(Number),a=pick(d).choices[i].actions[j];if(Object.hasOwn(a,'delayDays'))delete a.delayDays;else if(a.op==='morale.delta'||/^stock\.(food|wood|material|medicinal|forage)\.delta$/.test(a.op))a.delayDays=1;else throw Error('Questo effetto non supporta il differimento');});return;}
  if(action==='add-action'){patch(d=>{const e=pick(d),ch=e.choices[Number(info)];if(ch.actions.length>=4)throw Error('Massimo quattro effetti');ch.actions.push({op:'stock.food.delta',value:1,target:'main'});});return;}
  if(action==='remove-action'){patch(d=>{const [i,j]=info.split(':').map(Number);pick(d).choices[i].actions.splice(j,1);});return;}
+ if(action==='map-add-link'){
+  const d=data(),all=d.events.filter(x=>x.mode==='registry'),source=all.find(x=>x.id===state.mapSource)||all[0],target=all.find(x=>x.id===state.mapTarget)||all.find(x=>x.id!==source?.id);
+  if(!source||!target||source.id===target.id){msg('Seleziona due eventi differenti.',true);return;}
+  const context=state.mapChoice!=='*'&&source.choices.some(c=>c.id===state.mapChoice)?source.id+'#'+state.mapChoice:source.id;
+  patch(copy=>{const e=copy.events.find(x=>x.id===target.id);if(e.conditions.length>=5)throw Error('Massimo cinque condizioni');if(e.conditions.some(c=>c.param==='civ.evento_completato'&&c.context===context))throw Error('Collegamento già presente');const c=UnifiedConditionBridge511.default('civ.evento_completato');c.context=context;c.compare='eq';c.value=true;e.conditions.push(c);});return;
+ }
+ if(action==='map-remove-link'){const [id,...rest]=info.split('|'),context=rest.join('|');patch(d=>{const e=d.events.find(x=>x.id===id&&x.mode==='registry');if(!e)throw Error('Evento non trovato');const n=e.conditions.findIndex(c=>c.op==='state.check'&&c.param==='civ.evento_completato'&&c.context===context);if(n<0)throw Error('Collegamento non trovato');if(e.conditions.length<=1)throw Error('Serve almeno una condizione: sostituisci prima il prerequisito');e.conditions.splice(n,1);});return;}
  if(action==='add-link'){const source=by('atlasStudioApp').querySelector('[data-kind="linkControl"][data-key="source"]')?.value;const selection=by('atlasStudioApp').querySelector('[data-kind="linkControl"][data-key="choice"]')?.value;if(!source){msg('Seleziona prima un evento precedente.',true);return;}patch(d=>{const e=pick(d);if(e.conditions.length>=5)throw Error('Massimo cinque condizioni: elimina una condizione o libera uno spazio.');const context=selection&&selection!=='*'&&selection.startsWith(source+'#')?selection:source;const c=UnifiedConditionBridge511.default('civ.evento_completato');c.context=context;c.value=true;c.compare='eq';e.conditions.push(c);});return;}
  if(action==='reset-main'){if(confirm('Vuoi ripristinare il catalogo iniziale?')){api.reset();render();}return;}
 }
