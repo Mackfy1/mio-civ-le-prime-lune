@@ -38,6 +38,16 @@ jobs:
           path: |
             Modularizzazione/dist/MioCiv_Gioco_Modulare_CANDIDATO.html
             Modularizzazione/dist/MioCiv_Atlante_Modulare_CANDIDATO.html
+      - name: Prepara kit offline Copilot
+        if: success()
+        run: |
+          tar -czf MioCiv_KIT_OFFLINE_Copilot.tar.gz --exclude=.git --exclude=node_modules Documentazione Modularizzazione .github
+      - name: Pubblica kit offline Copilot
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: miociv-kit-offline-copilot
+          path: MioCiv_KIT_OFFLINE_Copilot.tar.gz
       - name: Fissa le due build testate nella branch
         if: success() && github.event_name == 'push' && github.actor != 'github-actions[bot]'
         run: |
