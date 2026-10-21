@@ -5,7 +5,20 @@ import vm from "node:vm";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const manifests = ["config/gioco.json", "config/atlante.json"];
+
+for (const [name, filename] of [
+  ["Gioco", "src/gioco/dati/unifiedCatalogData.json"],
+  ["Atlante", "src/atlante/dati/unifiedCatalogData.json"],
+  ["Atlante storico", "src/atlante/dati/atlasData.json"],
+  ["Gioco pilota", "src/gioco/dati/unifiedEventsData.json"],
+  ["Atlante pilota", "src/atlante/dati/unifiedV4Data.json"],
+]) {
+  const d = JSON.parse(fs.readFileSync(path.join(root, filename), "utf8"));
+  assert.ok(Array.isArray(d.events), name + ": manca events");
+  assert.equal(d.events.length, 0, name + ": presenti eventi predefiniti");
+  console.log("PASS catalogo vuoto: " + name);
+}
+\nconst manifests = ["config/gioco.json", "config/atlante.json"];
 for (const filename of manifests) {
   const cfg = JSON.parse(fs.readFileSync(path.join(root, filename), "utf8"));
   const file = path.join(root, cfg.output);
