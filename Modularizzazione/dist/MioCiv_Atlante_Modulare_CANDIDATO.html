@@ -4637,6 +4637,24 @@ function trialPreview(e){
  '<div class="st-preview"><h3>'+esc(render(e.title))+'</h3><p>'+esc(render(e.text))+'</p>'+(e.choices||[]).map(ch=>'<div class="st-preview-choice"><b>'+esc(ch.label)+'</b><p>'+esc(render(ch.description))+'</p><small>Effetti non eseguiti: '+esc(ch.actions.map(a=>a.op).join(', ')||'nessuno')+'</small></div>').join('')+'</div>'+
  '<p class="st-hint">La comparsa delle funzioni nel Gioco dipende dai veri flag di scoperta: questa anteprima non li sblocca e non li rivela al giocatore.</p></div>';
 }
+function chainAudit(e){
+ const list=data().events.filter(x=>x.mode==='registry');
+ const linked=list.filter(x=>x.conditions?.some(c=>c.op==='state.check'&&c.param==='civ.evento_completato'));
+ const outbound=linked.filter(x=>x.conditions.some(c=>c.param==='civ.evento_completato'&&c.context.split('#')[0]===e.id));
+ const inbound=(e.conditions||[]).filter(c=>c.op==='state.check'&&c.param==='civ.evento_completato');
+ const refs=ids=>ids.map(c=>'<li><b>'+esc(c.context)+'</b> · '+esc(c.compare==='eq'?'richiede completamento':'esclusione')+'</li>').join('');
+ const out=outbound.map(x=>'<li><b>'+esc(x.title)+'</b> · '+esc(x.conditions.filter(c=>c.param==='civ.evento_completato').map(c=>c.context).join(' / '))+'</li>').join('');
+ const branches=(e.choices||[]).map(c=>{
+  const targets=outbound.filter(x=>x.conditions.some(rule=>rule.param==='civ.evento_completato'&&rule.context===e.id+'#'+c.id));
+  return '<div class="st-subcard"><b>'+esc(c.label)+'</b> → '+(targets.length?targets.map(x=>esc(x.title)).join(', '):'nessun seguito esplicito')+
+   '<p class="st-hint">Effetti: '+esc(c.actions.map(a=>a.op+(a.delayDays?' dopo '+a.delayDays+' albe':'')).join(' · ')||'nessuno')+'</p></div>';
+ }).join('');
+ return '<div class="st-subcard"><h4>Catena narrativa · collegamenti dichiarati</h4>'+
+  '<p class="st-hint">Lettura statica del catalogo: non inventa lo stato del Gioco. Per certificare condizioni, disponibilità e commit importa una diagnosi del Gioco.</p>'+
+  (inbound.length?'<b>Prerequisiti</b><ul>'+refs(inbound)+'</ul>':'<p>Nessun prerequisito narrativo.</p>')+
+  '<b>Seguiti collegati</b>'+(outbound.length?'<ul>'+out+'</ul>':'<p>Nessun seguito.</p>')+
+  (branches?'<h4>Ramificazioni ed effetti</h4>'+branches:'')+'</div>';
+}
 function test(e){
  let issues=[];
  try{api.validate(data());}catch(err){issues.push(err.message);}
@@ -4679,6 +4697,7 @@ function test(e){
  }
  return panel('Banco di prova su partita reale','Il Gioco valuta gli eventi nello stato S effettivo ed esporta un rapporto di sola lettura. L’Atlante visualizza quel rapporto senza importare né esporre l’intero salvataggio.',
   '<div class="st-alert">'+(issues.length?esc(issues.join(' · ')):'Catalogo valido secondo lo schema condiviso.')+'</div>'+
+  chainAudit(e)+
   trialPreview(e)+
   '<div class="st-row">'+button('↑ Carica diagnosi del Gioco','load-diagnostic')+button('↓ Esporta catalogo per il Gioco','export','','st-btn-primary')+'</div>'+
   '<p class="st-hint">Nel Gioco apri «Eventi laboratorio», scegli «Esporta diagnosi reale per Atlante», poi importa qui il JSON ottenuto. Rigenera il rapporto dopo ogni modifica alla partita o al catalogo.</p>'+
