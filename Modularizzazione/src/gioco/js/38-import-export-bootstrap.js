@@ -17,6 +17,7 @@ function bind(){
    if(t.id==='importUnifiedCatalog44'){if(!S.pending)$('unifiedCatalogFile44').click();return;}
    if(t.id==='manageUnifiedEvents'){UnifiedCatalog44.manager();return;}
    if(t.id==='manageEventLab'){EventLab.manager();return;}
+   if(t.id==='exportEventDiagnostic'){EventLab.exportDiagnostic();return;}
    if(t.id==='importEventLab'){if(!S.pending)$('eventLabFile').click();return;}
    if(t.id==='toggleEventLab'){try{const active=EventLab.enable();EventLab.manager();announce(active?'Eventi laboratorio attivi dalla prossima alba.':'Nuove attivazioni sospese.');}catch(err){announce(err.message)}return;}
    if(t.id==='importUnifiedEvents'){if(!S.pending)$('unifiedEventsFile').click();return;}
