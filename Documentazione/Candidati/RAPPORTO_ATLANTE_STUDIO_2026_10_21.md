@@ -20,9 +20,10 @@ Workflow di PR #18 `Mio Civ - Atlante Studio UI autonoma`, run [39565712365](htt
 1. `python3 Modularizzazione/tools/build.py --allow-changes` → PASS gioco (invariato), PASS Atlante nuovo; due HTML offline.
 2. `node --check .../14-studio-eventi.js`, `test_static.mjs`, build --check con --allow-changes → PASS. Parsing 5 script Atlas e 5 JSON; registro 125 lettori / 22 operazioni coincidente nel Gioco e nell'Atlante.
 3. `test_studio.mjs` → PASS nel browser Chromium: nuova UI (vecchio pannello nascosto), 2 eventi creati tramite veri controlli, narrazione, soglia `regione.cibo_accessibile < 50`, requisiti scelta, azioni, catena scelta-specifica, mappa, salvataggio locale, validatore.
-4. `test_editor.mjs` → PASS Chromium: crea eventi tramite vecchio percorso *ancora presente nel bundle per test legacy*, valida e importa JSON nel Gioco, applica consumo di cibo e modifica morale reali, conserva ledger e impedisce raddoppio dopo reload.
-5. `test_readers.mjs` → PASS sui lettori reali, più `browser_probe.py` → PASS (smoke, salvataggi e aperture).
-6. Gli HTML candidati sono stati caricati come artefatto Action e rigenerati sul solo ramo Studio in seguito a test verdi. `main` non modificato.
+4. `test_studio_game.mjs` → **PASS**, workflow [39566156263](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/39566156263): creazione di due eventi direttamente dai controlli del nuovo Studio, importazione del JSON validato nel Gioco, applicazione reale dei due effetti (−1 scorta alimentare, +1 morale), verifica della scelta disponibile, catena basata sulla risposta, controllo cicli, persistenza ledger e assenza di duplicazione dopo ricaricamento.
+5. `test_editor.mjs` → PASS Chromium: crea eventi tramite vecchio percorso *ancora presente nel bundle per test legacy*, valida e importa JSON nel Gioco, applica consumo di cibo e modifica morale reali, conserva ledger e impedisce raddoppio dopo reload.
+6. `test_readers.mjs` → PASS sui lettori reali, più `browser_probe.py` → PASS (smoke, salvataggi e aperture).
+7. Gli HTML candidati sono stati caricati come artefatto Action e rigenerati sul solo ramo Studio in seguito a test verdi. `main` non modificato.
 
 ## Parti ancora mancanti — vietato dichiarare completamento
 - **Categoria eseguibile** e **varianti narrative condizionali generali**: il modello 3.5 non le rappresenta. I 43 archiviati possiedono categorie *documentali*, non proprietà runtime per i nuovi eventi.
