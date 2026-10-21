@@ -269,14 +269,35 @@ function archive(d){
  filtered.map(e=>'<tr><td>'+esc(e.title||e.id)+'<p class="st-hint">'+esc(e.id)+'</p></td><td>'+esc(e.runtime||e.kind||'—')+'</td><td>'+(e.mode==='native-presentation'?'Nativo collegato':'Solo documentazione')+'</td></tr>').join('')+'</tbody></table>');
 }
 function timeline(d){
- const entries=[...d.events.filter(e=>e.mode==='registry'||e.mode==='native-presentation')].map(e=>{
-  const temporal=e.mode==='native-presentation'?e.nativeStartDay:(e.conditions||[]).filter(c=>c.op==='state.check'&&c.param==='tempo.alba'&&['gte','eq'].includes(c.compare)).map(c=>Number(c.value)).filter(Number.isFinite).sort((a,b)=>a-b)[0];
-  return {...e,firstDay:Number.isInteger(temporal)&&temporal>=1?temporal:null};
- }).sort((a,b)=>(a.firstDay??Infinity)-(b.firstDay??Infinity)||a.title.localeCompare(b.title,'it'));
- return panel('Cronologia editoriale','Ordina le prime albe configurate. Le condizioni, i precedenti e la probabilità possono posticipare o impedire gli eventi: non è una cronaca di una partita già giocata.',
- '<div class="st-block"><b>'+entries.length+' eventi collegati al catalogo</b> · '+entries.filter(e=>e.mode==='native-presentation').length+' nativi · '+entries.filter(e=>e.mode==='registry').length+' programmabili</div>'+
- entries.map(e=>'<div class="st-subcard"><div class="st-row"><b>'+(e.firstDay!=null?'Alba ≥ '+e.firstDay:'Alba non determinata')+'</b> · '+esc(e.mode==='registry'?'Programmabile':'Nativo')+'</div><h4>'+esc(e.title)+'</h4><p class="st-hint">'+esc(e.id)+'</p>'+
- (e.mode==='registry'?button('Apri editor','select',e.id):'<p class="st-hint">Contratto nativo protetto</p>')+'</div>').join(''));
+ const nativeStart={'memoria-scorte':3,'prima-voce':12,'oltre-visibile':100,'primo-patto':180,'primo-boccone':240,'uno-molti':720,'confini':1800,'via-forza':2880,'peso-riforma':3150};
+ const all=d.events.filter(e=>e.mode==='registry'||e.mode==='native-presentation');
+ const byId=new Map(all.map(e=>[e.id,e]));
+ const entries=all.map(e=>{
+  const bounds=e.mode==='native-presentation'?[]:(e.conditions||[]).filter(c=>c.op==='state.check'&&c.param==='tempo.alba'&&['gte','eq'].includes(c.compare)).map(c=>Number(c.value)).filter(n=>Number.isInteger(n)&&n>=1);
+  const day=e.mode==='native-presentation'?(e.nativeStartDay??nativeStart[e.id]??null):(bounds.length?Math.max(...bounds):null);
+  const requires=e.mode==='registry'?(e.conditions||[]).filter(c=>c.op==='state.check'&&c.param==='civ.evento_completato'&&c.value===true).map(c=>String(c.context||'')):[];
+  return {e,day,requires};
+ }).sort((a,b)=>(a.day??Infinity)-(b.day??Infinity)||a.e.title.localeCompare(b.e.title,'it'));
+ const edgeCount=entries.reduce((n,x)=>n+x.requires.length,0);
+ const legend='<div class="st-block"><b>'+entries.length+' eventi</b> · '+entries.filter(x=>x.e.mode==='native-presentation').length+' nativi · '+entries.filter(x=>x.e.mode==='registry').length+' programmabili · '+edgeCount+' prerequisiti espliciti</div>';
+ const rows=entries.map(({e,day,requires})=>{
+  const incoming=requires.map(ctx=>{
+   const source=ctx.split('#')[0],choice=ctx.includes('#')?ctx.slice(source.length+1):'';
+   const predecessor=byId.get(source);
+   return '<li>'+esc(predecessor?.title||source)+(choice?' · scelta '+esc(choice):' · qualsiasi esito')+(predecessor?'':' · riferimento esterno')+'</li>';
+  }).join('');
+  const outgoing=entries.filter(x=>x.requires.some(ctx=>ctx===e.id||ctx.startsWith(e.id+'#'))).map(x=>x.e.title);
+  const marker=e.mode==='native-presentation'?'Nativo · protetto':'Programmabile';
+  const approximate=e.mode==='registry'&&e.conditionMode==='or'&&requires.length;
+  return '<div class="st-subcard"><div class="st-row"><b>'+(day!=null?'Prima alba configurata: '+day:'Senza alba minima esplicita')+'</b><span class="st-badge">'+esc(marker)+'</span></div>'+
+  '<h4>'+esc(e.title)+'</h4><p class="st-hint">'+esc(e.id)+'</p>'+
+  (incoming?'<p><b>Precedenti richiesti nel catalogo</b></p><ul>'+incoming+'</ul>':'<p class="st-hint">Nessun precedente esplicito nel catalogo.</p>')+
+  (outgoing.length?'<p><b>Sviluppi collegati:</b> '+outgoing.map(esc).join(' · ')+'</p>':'')+
+  (approximate?'<div class="st-alert warn">Questo evento usa OR: il collegamento è una delle alternative di attivazione, non un obbligo assoluto.</div>':'')+
+  (e.mode==='registry'?button('Modifica condizioni e collegamenti','select',e.id):'<p class="st-hint">La prima alba è un limite minimo; il motore nativo verifica anche altri prerequisiti.</p>')+'</div>';
+ }).join('');
+ return panel('Cronologia editoriale — struttura della storia','Progetta quali eventi possono precederne altri. È una vista del catalogo, non un calendario certo e non registra gli eventi accaduti in partita.',
+ legend+rows+'<div class="st-alert">L’ordine di visualizzazione è basato sulle prime albe disponibili. Non forza il Gioco a seguire questa sequenza: condizioni, scelta, probabilità e motori nativi rimangono determinanti. Per modificare i collegamenti utilizza Mappa oppure Apri editor.</div>');
 }
 function registryView(){
  const catalogParams=registry?.parameters||[];
