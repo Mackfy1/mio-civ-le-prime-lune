@@ -29,10 +29,8 @@ function download(blob,name){
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function ui(){
- if(document.getElementById('institutionCatalogButton'))return;
- const button=document.createElement('button');
- button.id='institutionCatalogButton';button.textContent='Istituzioni';
- Object.assign(button.style,{position:'fixed',right:'18px',bottom:'18px',zIndex:'9000',padding:'10px 15px',borderRadius:'8px',background:'#243a48',color:'white',border:'1px solid #bcbcbc',cursor:'pointer'});
+ let button=document.getElementById('institutionCatalogButton');
+ if(!button){button=document.createElement('button');button.id='institutionCatalogButton';button.textContent='🏛 Istituzioni';Object.assign(button.style,{position:'fixed',right:'18px',bottom:'48px',zIndex:'2147483000',padding:'12px 17px',borderRadius:'8px',background:'#253c40',color:'white',border:'2px solid #efc67a',cursor:'pointer'});document.body.append(button);}
  const panel=document.createElement('dialog');panel.id='institutionCatalogDialog';panel.style.cssText='max-width:760px;width:92vw;max-height:90vh;overflow:auto;padding:18px;color:#242424;background:#fff;border:1px solid #777;border-radius:10px;z-index:9001';
  const h=document.createElement('h2');h.textContent='Catalogo delle Istituzioni';
  const info=document.createElement('p');info.textContent=studio?'Definisci istituzioni ed esporta il JSON.':'Importa un catalogo validato nella partita. I testi non applicano effetti meccanici.';
@@ -95,9 +93,9 @@ function ui(){
  }
  make('Importa progetto completo JSON',()=>{const pick=document.createElement('input');pick.type='file';pick.accept='.json,application/json';pick.onchange=async()=>{try{const f=pick.files[0];if(!f)return;if(f.size>800000)throw Error('File troppo grande');MioCivAtlasProject.install(JSON.parse(await f.text()));load();status.textContent='Progetto validato e importato.';}catch(e){status.textContent='Importazione rifiutata: '+e.message;}};pick.click();});
  make('Chiudi',()=>panel.close());
- panel.append(h,info,textarea,status,controls);document.body.append(button,panel);
- button.onclick=()=>{load();panel.showModal();};
+ panel.append(h,info,textarea,status,controls);document.body.append(panel);
+ document.addEventListener('click',event=>{if(event.target.closest?.('#institutionCatalogButton')){load();panel.showModal();}});
 }
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ui);else ui();
+if(document.body)ui();else document.addEventListener('DOMContentLoaded',ui);
 window.MioCivInstitutions={current,install,validate:x=>InstitutionCatalog.validate(x)};
 })();
