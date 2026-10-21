@@ -60,7 +60,21 @@ const atlas=String.raw`
   if(!mine||mine.title!=='Le Scorte Diminuiscono'||mine.conditions[0]?.param!=='regione.cibo_accessibile')throw Error('La UI non ha salvato l evento');
   if(mine.choices[0]?.actions[0]?.op!=='morale.delta'||mine.choices[0]?.actions[0]?.value!==1)throw Error('La UI non ha salvato l effetto');
   if(mine.choices[0]?.when?.[0]?.op!=='state.check'||mine.choices[0].when[0].param!=='tempo.alba')throw Error('Requisito scelta non salvato');
-  out.ok=true;out.catalog=saved;out.id=mine.id;out.conditions=mine.conditions.length;out.operations=mine.choices[0].actions.length;
+  // Secondo evento creato dall'interfaccia: il primo e' il prerequisito causale.
+  $('catalog44Add').click();
+  field('Titolo','Dopo le Scorte');
+  field('Narrazione','La comunità torna sulla decisione precedente.');
+  field('Tipo','state.check');
+  field('Parametro','civ.evento_completato');
+  field('ID evento precedente da verificare',mine.id);
+  field('Etichetta','Registrare il seguito');
+  btn('＋ Cronaca');
+  const linkedCatalog=JSON.parse(localStorage.getItem('miociv-atlante-catalogo-v529'));
+  const follow=linkedCatalog?.events?.filter(e=>e.mode==='registry').at(-1);
+  if(!follow||follow.id===mine.id||follow.conditions[0]?.context!==mine.id)
+   throw Error('Collegamento tra nuovi eventi non salvato dalla UI');
+  out.ok=true;out.catalog=linkedCatalog;out.id=mine.id;out.follow=follow.id;
+  out.conditions=mine.conditions.length;out.operations=mine.choices[0].actions.length;
  }catch(e){out.error=String(e.stack||e);}
  const el=document.createElement('pre');el.id='miociv-e2e';el.textContent=JSON.stringify(out);document.body.append(el);
 })();`;
@@ -71,7 +85,7 @@ try{
  const out={ok:false};
  try{
   const candidate=__CATALOG__;
-  const id=__ID__;
+  const id=__ID__,followId=__FOLLOW__;
   S.pending=null;
   S.expeditionReports=[];
   S.eventLab.enabled=false;
@@ -129,7 +143,7 @@ try{
   out.ok=true;out.id=id;out.activated=activated;out.moraleFrom=initialMorale;out.moraleTo=S.morale;out.repeatPrevented=!twice;
  }catch(e){out.error=String(e.stack||e);}
  const el=document.createElement('pre');el.id='miociv-e2e';el.textContent=JSON.stringify(out);document.body.append(el);
-})();`.replace('__CATALOG__',JSON.stringify(a.catalog)).replace('__ID__',JSON.stringify(a.id));
+})();`.replace('__CATALOG__',JSON.stringify(a.catalog)).replace('__ID__',JSON.stringify(a.id)).replace('__FOLLOW__',JSON.stringify(a.follow));
  const g=check('Gioco',game);
  console.log('PASS E2E editor Atlas → JSON validato → Gioco → scelta → effetti → salvataggio → non duplicazione',JSON.stringify({id:a.id,conditions:a.conditions,operations:a.operations,moraleFrom:g.moraleFrom,moraleTo:g.moraleTo}));
 }finally{fs.rmSync(folder,{recursive:true,force:true});}
