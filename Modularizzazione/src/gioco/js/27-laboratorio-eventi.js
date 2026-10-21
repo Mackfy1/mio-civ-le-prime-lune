@@ -7,10 +7,10 @@ const EventLab={
    get ledger(){return S.eventLab.ledger;}};
  },
  current(){return this.state().pack;},
- receiveSignal(eventId,ctx){
+ receiveSignal(signalId,ctx){
   // Il segnale arriva dal motore proprietario solo DOPO che ha aggiornato le conseguenze.
   // Non attiva lo scheduler per alba e non ripete alcuna mutazione della fauna.
-  const e=this.current().drafts.find(x=>x.id===eventId&&x.delivery==='chronicle');
+  const e=this.current().drafts.find(x=>x.triggerSource===signalId&&x.delivery==='chronicle');
   if(!e)return false;
   const facts={day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()};
   if(!EventLabRules.preview(e,facts).eligible)return true;
@@ -68,7 +68,7 @@ const EventLab={
   if(!st.enabled||pack.schema!==EventLabRules.schema||S.pending||S.expeditionReports?.length||S.eventLab.lastActivationDay===S.day)return false;
   const facts={day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()},seed=S.world?.seed||'';
   const candidates=[];
-  for(const e of pack.drafts.filter(e=>e.id!=='avvistamento-fauna'&&!Object.hasOwn(NativeSlotRegistry,e.id)&&!S.eventPack?.events?.some(x=>x.id===e.id))){
+  for(const e of pack.drafts.filter(e=>!e.triggerSource&&!Object.hasOwn(NativeSlotRegistry,e.id)&&!S.eventPack?.events?.some(x=>x.id===e.id))){
    if(!EventLabRules.preview(e,facts).eligible)continue;
    if(e.delivery==='decision'&&!this.availableChoices(e).length)continue;
    const speciesRule=e.conditions.find(c=>c.op==='species.match');
