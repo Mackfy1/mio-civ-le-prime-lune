@@ -4,43 +4,9 @@
  * I controlli di validità delegano ai validatori esistenti, senza reinterpretarli. */
 const UniversalEventRegistry={
  schema:'miociv-universal-registry/0.1',
- operationDefs:[
-  ['morale.delta','Morale globale',['op','value'],'base'],
-  ['chronicle.add','Cronaca',['op','value'],'base'],
-  ['stock.food.delta','Variazione cibo',['op','value','target'],'scorte'],
-  ['stock.wood.delta','Variazione legname',['op','value','target'],'scorte'],
-  ['stock.material.delta','Variazione materiali',['op','value','target'],'scorte'],
-  ['stock.medicinal.delta','Variazione medicinali',['op','value','target'],'scorte'],
-  ['stock.forage.delta','Variazione foraggio',['op','value','target'],'scorte'],
-  ['population.delta','Coorti demografiche',['op','value','target','sex','band'],'demografia'],
-  ['social.morale','Morale comunitario',['op','delta','cause'],'societa'],
-  ['social.philosophy','Orientamento filosofico',['op','axis','delta'],'societa'],
-  ['social.remember','Memoria culturale',['op','kind','text'],'societa'],
-  ['stock.policy.unlock','Scoperta politica scorte',['op','policy'],'societa'],
-  ['stock.policy.apply','Applicazione politica scorte',['op','policy'],'societa'],
-  ['food.rights.apply','Diritto alimentare',['op','rule'],'societa'],
-  ['health.food.consume','Consumo cibo',['op','target','amount'],'salute'],
-  ['health.medicinal.consume','Consumo medicinali',['op','target','amount'],'salute'],
-  ['health.wound.add','Ferita',['op','target','severity','cause'],'salute'],
-  ['work.access.set','Accesso al lavoro',['op','activity','access'],'lavoro'],
-  ['work.priority.set','Priorità lavorativa',['op','activity','priority'],'lavoro'],
-  ['fauna.hunt.priority','Direttiva caccia',['op','target','species','priority'],'fauna'],
-  ['species.knowledge.gain','Conoscenza specie',['op','value'],'specie'],
-  ['breeding.unlock','Sblocco via allevamento',['op','route'],'specie']
- ],
- parameters(){
-  return [...EventAdapter.globalParams,...EventAdapter.regionalParams].map(id=>({
-   id,type:EventAdapter.paramTypes[id]||'unknown',
-   scope:EventAdapter.regionalParams.has(id)?'regione':'globale',
-   contextKeyRequired:id==='regione.fauna_conosciuta'||id==='civ.evento_completato',
-   readonly:true
-  }));
- },
- operations(){return this.operationDefs.map(([id,label,fields,area])=>({
-  id,label,fields:[...fields],area,
-  requiresSpeciesCondition:id==='species.knowledge.gain'||id==='breeding.unlock',
-  engine:'UnifiedCatalogRules44 / EventLab'
- }));},
+ data:JSON.parse(document.getElementById('universalRegistryData').textContent),
+ parameters(){return this.data.parameters.map(p=>({...p}));},
+ operations(){return this.data.operations.map(o=>({...o,fields:[...o.fields]}));},
  legacyActions(){return [...EventAdapter.actions].map(id=>({id,engine:'EventAdapter',legacy:true}));},
  parameter(id){return this.parameters().find(item=>item.id===id)||null;},
  operation(id){return this.operations().find(item=>item.id===id)||null;},
