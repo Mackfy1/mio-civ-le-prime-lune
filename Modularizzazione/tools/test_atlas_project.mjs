@@ -25,6 +25,7 @@ const sample=String.raw`(function(){const out={ok:false};try{
  delivery:'decision',choices:[{id:'anziani',label:'Consiglio degli anziani',description:'Fondare il consiglio',actions:[{op:'institution.found',government:'consiglio-anziani',authority:2}]}]
  }]};
  const project={schema:'miociv-atlas-project/1.0',institutions,events};
+ if(!document.getElementById('institutionCatalogButton')&&document.readyState==='loading')document.dispatchEvent(new Event('DOMContentLoaded'));
  if(!document.getElementById('institutionCatalogButton'))throw Error('Pulsante editor istituzioni mancante');
  __SAVE__
  const missing=JSON.parse(JSON.stringify(project));missing.institutions.institutions=[];
