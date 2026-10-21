@@ -256,7 +256,7 @@ const CommunitySignals={
    const explanation=h.shortage?
     `A ${region}: ${parts.join(', ')}. Con le scorte attuali le piante medicinali non bastano per un trattamento completo. La guarigione naturale resta possibile.`:
     `A ${region}: ${parts.join(', ')}. È in vigore la politica «Cure per tutti»; l'assistenza dipende dalle scorte medicinali locali.`;
-   items.push({kind:'population',severity:h.grave||h.shortage?'critical':'attention',title:h.shortage?'Rimedi insufficienti per i feriti':'Persone in convalescenza',text:explanation});
+   items.push({kind:'population',region:h.region,severity:h.grave||h.shortage?'critical':'attention',title:h.shortage?'Rimedi insufficienti per i feriti':'Persone in convalescenza',text:explanation});
   }
   const m=this.morale();
   if(m.low){
@@ -271,11 +271,13 @@ const CommunitySignals={
   const seasonal=SeasonalPlanning.signal();if(seasonal)items.push(seasonal);
   return items.filter(item=>{
    // Nessun duplicato: il segnale nativo è l'unica origine dell'avviso.
-   if(item.kind!=='food')return true;
-   const event=S.unifiedCatalog?.events?.find(e=>e.mode==='registry'&&e.triggerSource==='community.signal.food-shortage');
+   const source=item.kind==='food'&&['Provviste ordinarie limitate','Razioni inferiori alla scelta del popolo'].includes(item.title)?'community.signal.food-shortage':
+    item.title==='Rimedi insufficienti per i feriti'?'community.signal.health-shortage':
+    item.title==='Lo spirito della comunità è fragile'?'community.signal.morale-fragile':null;
+   if(!source)return true;
+   const event=S.unifiedCatalog?.events?.find(e=>e.mode==='registry'&&e.triggerSource===source);
    if(!event)return true; // cataloghi precedenti: comportamento nativo invariato
-   const regionId=item.region||'global';
-   return EventLab.communityGate(event,regionId);
+   return EventLab.communityGate(event,item.region||'global');
   }).map(item=>UnifiedEvents.bulletin(item,NativeSlots.bulletin(item)));
  },
  summary(kind){return this.current().filter(x=>x.kind===kind);},
