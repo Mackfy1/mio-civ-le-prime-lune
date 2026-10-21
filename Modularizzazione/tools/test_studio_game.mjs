@@ -242,6 +242,16 @@ try{
     }
    }finally{S.day=oldDay;S.eventLab.ledger=oldLedger;S.eventLab.communityGates=oldGates;}
   }
+  // Sandbox delle scelte economiche: usa il motore risorse, ma non scrive la partita.
+  {
+   const before=JSON.stringify(S),saved=localStorage.getItem('miociv-v162-unified-pilot-local');
+   const event={id:'test-crisi',conditions:[],choices:[]};
+   const preview=EventLab.sandboxChoice(event,{id:'sostegno',actions:[{op:'morale.delta',value:1}]},null);
+   if(!preview.supported||!preview.ok||preview.after.morale!==Math.min(100,S.morale+1))
+     throw Error('Anteprima morale non corretta');
+   if(JSON.stringify(S)!==before||localStorage.getItem('miociv-v162-unified-pilot-local')!==saved)
+     throw Error('Anteprima economica ha modificato partita o salvataggio');
+  }
   // Scenario di scarsita' controllato sullo stato vero, non sul valore del lettore.
   S.regions.r1.food=40;S.regions.r1.protectedFood=0;
   const cycle=JSON.parse(JSON.stringify(candidate));
