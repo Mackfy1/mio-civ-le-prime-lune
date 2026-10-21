@@ -711,7 +711,9 @@ const UnifiedCatalogRules44={
  }
  try{
   const saved=localStorage.getItem(key)||(embeddedProject?null:localStorage.getItem(previousKey))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v527'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v526'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v525'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v524'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v523'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v522'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v521'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v520'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v519'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v518'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v517'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v516'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v515'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v514'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v513'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v512'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v511'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v510'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v59'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v58'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v57'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v56'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v44'));
-  if(saved){catalog=validate(JSON.parse(saved));
+  if(saved){
+   // Preserva gli eventi dichiarativi dell'utente; scarta i record nativi.
+   catalog=validate(JSON.parse(saved));
    // Migrazione non distruttiva: aggiungere il modello universale solo se il profilo
    // proviene dalla v5.28 (nella v5.29 l'utente puo' cancellarlo intenzionalmente).
    if(!localStorage.getItem(key)){
@@ -721,11 +723,8 @@ const UnifiedCatalogRules44={
    }
   }
   else{
-   // Recupero conservativo dalle precedenti DUE aree locali, senza cancellarle.
-   const nativeText=localStorage.getItem('miociv_atlante_unificati_v4_1_candidato');
-   const labText=localStorage.getItem('miociv-atlante-event-lab-v43');
-   if(nativeText){const n=JSON.parse(nativeText);if(n.schema==='miociv-unified-events/1.1'&&Array.isArray(n.events))catalog.events.splice(0,5,...n.events);}
-   if(labText){const l=JSON.parse(labText);if(l.schema==='miociv-event-lab/0.2'&&l.mode==='registry-ready'&&Array.isArray(l.drafts))catalog.events.splice(5,catalog.events.length-5,...l.drafts.map(e=>({mode:'registry',...e})));}
+   // Non importare vecchi pacchetti nativi o bozze dimostrative:
+   // Studio parte davvero da zero; l'utente puo importare nuovi eventi quando vuole.
    catalog=validate(catalog);
   }
  }catch(err){catalog=validate(base);msg('Vecchie personalizzazioni non caricate: '+err.message);}
