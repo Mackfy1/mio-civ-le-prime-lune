@@ -60,6 +60,8 @@ function browserProbe(){
   update('event','title','Le Scorte nella Notte');
   update('event','text','Le provviste stanno per finire. Il popolo deve decidere.');
   click('section','activation');
+  update('event','conditionMode','or');
+  if(window.AtlasCatalogAPI.snapshot().events.find(x=>x.id===first).conditionMode!=='or')throw Error('Modalità OR non salvata');
   update('condition','param','regione.cibo_accessibile',0);
   update('condition','compare','lt',0);
   update('condition','value',50,0);
