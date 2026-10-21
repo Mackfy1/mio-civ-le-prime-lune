@@ -706,7 +706,7 @@ async function importDiagnostic(ev){
 }
 async function importFile(ev){
  const file=ev.target.files?.[0];if(!file)return;
- try{if(file.size>400000)throw Error('File superiore a 400 KB');const raw=JSON.parse(await file.text());const checked=api.validate(raw);if(!confirm('Importare '+checked.events.length+' eventi nel catalogo? Il catalogo locale sarà sostituito, senza eliminare eventuali esportazioni precedenti.'))return;api.apply(checked);state.selected=checked.events.find(x=>x.mode==='registry')?.id||null;state.view='edit';render();msg('Importazione completata e validata: '+checked.events.length+' eventi.');}
+ try{if(file.size>400000)throw Error('File superiore a 400 KB');const raw=JSON.parse(await file.text());const project=raw?.schema==='miociv-atlas-project/1.0';const checked=project?MioCivAtlasProject.validate(raw).events:api.validate(raw);if(!confirm(project?'Importare il progetto completo con '+checked.events.length+' eventi e le sue istituzioni? I cataloghi locali saranno sostituiti.':'Importare '+checked.events.length+' eventi nel catalogo? Il catalogo locale sarà sostituito, senza eliminare eventuali esportazioni precedenti.'))return;if(project)MioCivAtlasProject.install(raw);else api.apply(checked);state.selected=checked.events.find(x=>x.mode==='registry')?.id||null;state.view='edit';render();msg(project?'Progetto completo importato: '+checked.events.length+' eventi e istituzioni.':'Importazione completata e validata: '+checked.events.length+' eventi.');}
  catch(err){msg('Importazione rifiutata: '+err.message,true);}finally{ev.target.value='';}
 }
 setup();
