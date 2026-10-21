@@ -18,7 +18,8 @@ for (const [name, filename] of [
   assert.equal(d.events.length, 0, name + ": presenti eventi predefiniti");
   console.log("PASS catalogo vuoto: " + name);
 }
-\nconst manifests = ["config/gioco.json", "config/atlante.json"];
+
+const manifests = ["config/gioco.json", "config/atlante.json"];
 for (const filename of manifests) {
   const cfg = JSON.parse(fs.readFileSync(path.join(root, filename), "utf8"));
   const file = path.join(root, cfg.output);
