@@ -1,0 +1,28 @@
+name: Mio Civ - Catalogo Istituzioni
+on:
+  push:
+    branches: [feat/catalogo-istituzioni-configurabili-20261021]
+  pull_request:
+    paths: ['Modularizzazione/**']
+permissions:
+  contents: read
+jobs:
+  institutions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sintassi e contratto
+        run: |
+          node --check Modularizzazione/src/condivisi/catalogo-istituzioni.js
+          node --check Modularizzazione/src/atlante/js/15-catalogo-istituzioni.js
+          node --check Modularizzazione/src/gioco/js/40-catalogo-istituzioni.js
+          node --check Modularizzazione/src/gioco/js/20-societa.js
+          node Modularizzazione/tools/test_institutions.mjs
+      - name: Costruisci Gioco e Atlante
+        run: python3 Modularizzazione/tools/build.py --allow-changes
+      - name: Controlli statici esistenti
+        run: node Modularizzazione/tools/test_static.mjs
+      - name: Browser interoperabilita esistente
+        run: |
+          node Modularizzazione/tools/test_studio_clean.mjs
+          python3 Modularizzazione/tools/browser_probe.py
