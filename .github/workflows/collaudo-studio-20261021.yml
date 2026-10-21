@@ -23,6 +23,8 @@ jobs:
           python3 Modularizzazione/tools/build.py --allow-changes --check
       - name: Browser - prova del nuovo Studio
         run: node Modularizzazione/tools/test_studio.mjs
+      - name: Browser - nuova UI esporta e il Gioco interpreta senza duplicazioni
+        run: node Modularizzazione/tools/test_studio_game.mjs
       - name: Browser - evento e effetti reali nel Gioco
         run: node Modularizzazione/tools/test_editor.mjs
       - name: Browser - lettori reali ed effetti senza duplicati
