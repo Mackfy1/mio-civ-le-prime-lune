@@ -55,6 +55,16 @@ function browserProbe(){
   if(root.querySelectorAll('.st-registry-entry').length!==indexed.parameters.length)
     throw Error('Ricerca parametri non recupera tutte le voci');
   click('view','edit');
+  click('select','avvistamento-fauna');
+  click('section','test');
+  if(!root.textContent.includes('Simulazione editoriale isolata'))throw Error('Banco di prova isolato non presente');
+  if(!root.textContent.includes('BLOCCATO'))throw Error('Prima dell’alba minima il banco deve bloccare la cronaca');
+  update('trial','trialDay',20);
+  if(!root.textContent.includes('CONDIZIONI VERIFICATE'))throw Error('Soglia alba non verificata nel banco');
+  update('trial','trialPresent','false');
+  if(!root.textContent.includes('manca il segnale richiesto'))throw Error('Origine segnale ignorata nel banco');
+  update('trial','trialPresent','true');
+  if(!root.textContent.includes('durante la caccia'))throw Error('Payload narrativo di prova non mostrato');
   click('new');
   const first=window.AtlasCatalogAPI.snapshot().events.filter(x=>x.mode==='registry').at(-1).id;
   update('event','title','Le Scorte nella Notte');
