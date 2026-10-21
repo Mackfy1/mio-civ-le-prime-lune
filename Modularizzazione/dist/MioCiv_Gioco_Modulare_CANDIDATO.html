@@ -7315,6 +7315,25 @@ const EventLab={
   return e.choices.filter(choice=>!choice.when||choice.when.every(condition=>
    UnifiedConditionBridge511.observe(condition,c=>UnifiedConditionBridge511.readGame(c)).pass));
  },
+  processDeferred(){
+   const queue=S.eventLab?.deferred;
+   if(!Array.isArray(queue)||!queue.some(x=>x.status==='pending'&&x.dueDay<=S.day))return {done:0,failed:0};
+   const next=JSON.parse(JSON.stringify(S));let done=0,failed=0;
+   for(const entry of next.eventLab.deferred){
+    if(entry.status!=='pending'||entry.dueDay>next.day)continue;
+    const a=entry.action;let result={ok:false,message:'Operazione non supportata'};
+    if(a.op==='morale.delta'){
+     if(Number.isInteger(a.value)&&a.value>=-5&&a.value<=5){next.morale=clamp(next.morale+a.value,0,100);result={ok:true};}
+    }else if(/^stock\.(food|wood|material|medicinal|forage)\.delta$/.test(a.op))result=ResourceEventDelta57.apply(next,a);
+    entry.status=result.ok?'done':'failed';entry.resolvedDay=next.day;
+    if(result.ok)done++;else{failed++;entry.error=String(result.message||'Effetto rifiutato');}
+    next.feed.unshift({id:'f'+next.day+'-'+(++next.iteration),type:'cronaca',title:result.ok?'Conseguenza differita':'Conseguenza non applicata',text:entry.eventId+' / '+entry.choiceId+' · '+(result.ok?a.op:entry.error),region:null,action:null,day:next.day});
+    if(next.feed.length>180)next.feed.length=180;
+   }
+   try{localStorage.setItem('miociv-v162-unified-pilot-local',JSON.stringify(next));}
+   catch(_){return {done:0,failed:0,saved:false};}
+   S=next;return {done,failed,saved:true};
+  },
   status(){const st=this.state(),n=Object.values(st.ledger).reduce((s,r)=>s+(Array.isArray(r?.history)?r.history.length:r?.status==='done'?1:0),0);return st.pack.drafts.length+' eventi · '+n+' occorrenze concluse · '+(st.enabled?'attivi':st.pack.schema===EventLabRules.schema?'non ancora attivati':'solo anteprima v0.1');},
  install(){throw Error('Usa Importa catalogo unificato v5.9: il JSON laboratorio separato non è più modificabile.');},
  enable(){
@@ -7375,7 +7394,15 @@ const EventLab={
   if(!st.enabled||!e||e.delivery!=='decision'||!r||r.status!=='pending'||r.key!==p.occurrenceKey||!choice||choice.id!==ch[2]||S.pending?.occurrenceKey!==p.occurrenceKey)return {ok:false,message:'Scelta già completata o non valida.'};
   // I dati sono controllati all'import, e la mutazione avviene su una copia dello stato.
   const next=JSON.parse(JSON.stringify(S)),before=next.morale,resourceChanges=[],demographicChanges=[];
-  for(const a of choice.actions){
+  for(const [actionIndex,a] of choice.actions.entries()){
+   if(Number.isInteger(a.delayDays)){
+    if(!Array.isArray(next.eventLab.deferred))next.eventLab.deferred=[];
+    if(next.eventLab.deferred.length>=1000)return {ok:false,message:'Coda differita piena'};
+    const {delayDays,...action}=a,id=p.occurrenceKey+':'+choice.id+':'+actionIndex;
+    if(next.eventLab.deferred.some(x=>x.id===id))return {ok:false,message:'Effetto già programmato'};
+    next.eventLab.deferred.push({id,eventId:e.id,choiceId:choice.id,dueDay:next.day+delayDays,action,status:'pending'});
+    continue;
+   }
    if(a.op==='species.knowledge.gain'){
     const target=p.speciesName,rule=e.conditions.find(c=>c.op==='species.match');
     if(!SpeciesKnowledgeContract13.valid(a)||!target||!rule||!EXCEL_FAUNA_MODEL.species[target]||!EventSpeciesContract529.matchAll(next,rule).includes(target)||!EventSpeciesContract529.compatible(e,target))return {ok:false,message:'Specie non più idonea: conoscenza non applicata.'};
@@ -10204,6 +10231,7 @@ function tick(){if(S.pending)return false;CivEngine.syncGlobalMorale();S.day++;S
  if(daySeason()===1){note('cronaca',seasonNames[season()],`Il tempo cambia: è cominciata una nuova stagione.`, 'r1');S.lastGlobalPop=populations();}
  if(S.day%28===0)note('cronaca','La vita segue il suo corso',`Le giornate trascorrono tra lavoro, osservazione e riparo. Il popolo conta ${populationInt(populations())} persone.`, 'r1');
  SocialEngine.tick();
+ EventLab.processDeferred();
  EventAdapter.evaluateNow();
  EventLab.evaluateNow();
  MetricsEngine.capture();
