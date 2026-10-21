@@ -63,10 +63,10 @@ for (const app of ["gioco","atlante"]) {
   const data=JSON.parse(script[2]);
   assert.equal(data.schema,"miociv-universal-registry/0.1");
   assert.equal(data.parameters.length,125);
-  assert.equal(data.operations.length,22);
+  assert.equal(data.operations.length,24);
   assert.equal(new Set(data.parameters.map(p=>p.id)).size,125);
-  assert.equal(new Set(data.operations.map(o=>o.id)).size,22);
+  assert.equal(new Set(data.operations.map(o=>o.id)).size,24);
   sharedRegistry.push(data);
 }
 assert.deepEqual(sharedRegistry[0],sharedRegistry[1],"Gioco e Atlante hanno registri universali divergenti");
-console.log("PASS condiviso: 125 parametri e 22 operazioni identici in Gioco e Atlante");
+console.log("PASS condiviso: 125 parametri e 24 operazioni identici in Gioco e Atlante");
