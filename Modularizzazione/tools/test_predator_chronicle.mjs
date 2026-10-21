@@ -130,6 +130,46 @@ const probe=String.raw`
   const remembered=EventSchedule59.history(restored.eventLab?.ledger?.[nativeId]);
   if(!remembered.some(x=>x.choiceId===choiceId))
    throw Error('Salvataggio normalizzato perde il ramo nativo completato');
+  // Due eventi programmabili veri: le scelte passano da EventLab.commit,
+  // SocialEngine applica le transizioni su copia e il native tick non duplica.
+  const pilotSeed=JSON.parse(JSON.stringify(S));
+  for(const government of ['chief','council','assembly','guides']){
+   S=JSON.parse(JSON.stringify(pilotSeed));
+   S.day=12;S.pending=null;S.social=SocialEngine.initial();
+   S.stockTradition=S.stockTradition||{};S.stockTradition.originDone=true;
+   S.eventLab=S.eventLab||{};S.eventLab.enabled=true;S.eventLab.ledger={};S.eventLab.lastActivationDay=null;
+   S.unifiedCatalog.events=S.unifiedCatalog.events.filter(e=>e.mode!=='registry'||['governo-fondazione','governo-riconoscimento'].includes(e.id));
+   if(!EventLab.institutionPilotReady())throw Error('Pilota istituzionale non riconosciuto');
+   SocialEngine.tick();
+   if(S.pending?.eventId==='first-voice')throw Error('Vecchia Prima Voce duplicata dal motore');
+   if(!EventLab.evaluateNow()||S.pending?.eventId!=='governo-fondazione')throw Error('Fondazione programmabile non attivata');
+   const first=EventLab.event(S.pending);
+   const choiceIndex=first.choices.findIndex(c=>c[2]===government);
+   if(choiceIndex<0)throw Error('Scelta fondazione '+government+' assente');
+   const firstPending=S.pending;
+   const founded=EventLab.commit(firstPending,choiceIndex,first.choices[choiceIndex]);
+   if(!founded.ok||S.social.institution?.id!==government||!S.social.formative.institution)throw Error('Fondazione programmabile fallita: '+government+' '+JSON.stringify(founded));
+   if(EventLab.commit(firstPending,choiceIndex,first.choices[choiceIndex]).ok)throw Error('Fondazione duplicata');
+   S.day=13;S.pending=null;
+   SocialEngine.tick();
+   if(S.pending?.eventId==='institution-selection')throw Error('Vecchio riconoscimento guide duplicato');
+   if(!EventLab.evaluateNow()||S.pending?.eventId!=='governo-riconoscimento')throw Error('Criteri programmabili non attivati: '+government);
+   const follow=EventLab.event(S.pending);
+   if(follow.choices.length!==4)throw Error('Criteri non filtrati per '+government+': '+follow.choices.length);
+   const p=S.pending;
+   const result=EventLab.commit(p,0,follow.choices[0]);
+   if(!result.ok||!S.social.formative.institutionSelection||S.social.institution.selection?.id!==follow.choices[0][2].slice(government.length+1))
+    throw Error('Criterio programmabile non applicato: '+government+' '+JSON.stringify(result));
+   if(EventLab.commit(p,0,follow.choices[0]).ok)throw Error('Risoluzione criterio duplicata');
+   const roundTrip=normalizeSave(JSON.parse(JSON.stringify(S)));
+   if(roundTrip.social?.institution?.id!==government||!roundTrip.social.formative.institutionSelection)
+    throw Error('Governo programmabile perso nel salvataggio: '+government);
+  }
+  // Il fallback protegge le partite che non attivano la migrazione.
+  S=JSON.parse(JSON.stringify(pilotSeed));S.day=12;S.pending=null;S.social=SocialEngine.initial();
+  S.stockTradition=S.stockTradition||{};S.stockTradition.originDone=true;S.eventLab.enabled=false;
+  SocialEngine.tick();
+  if(S.pending?.eventId!=='first-voice')throw Error('Fallback nativo indisponibile senza pilota');
   out.ok=true;out.chronicles=count();out.encounters=inc.encounters-before;out.text=msg;out.nativeChoice=choiceId;
  }catch(e){out.error=String(e.stack||e);}
  const el=document.createElement('pre');el.id='predator-chronicle-check';el.textContent=JSON.stringify(out);document.body.append(el);
