@@ -216,6 +216,31 @@ try{
   S=JSON.parse(JSON.stringify(afterBoth));S.day++;
   const twice=EventLab.evaluateNow();
   if((twice&&[id,followId].includes(S.pending?.eventId))||S.eventLab.ledger[id].count!==1||S.eventLab.ledger[followId].count!==1)throw Error('Duplicazione dopo caricamento');
+
+  // E2E aggiuntivo: un vero commit pianifica l'effetto anziché eseguirlo immediatamente.
+  const deferredEvent=S.unifiedCatalog.events.find(e=>e.id===id);
+  deferredEvent.choices[0].actions[0].delayDays=2;
+  const deferredKey='registry:'+id+':test-differito';
+  const dueFrom=S.day,foodBeforeDeferred=S.regions[settlement.id].food;
+  S.eventLab.ledger[id]=EventSchedule59.pending(null,deferredKey,S.day);
+  S.pending={kind:'registry-lab',eventId:id,occurrenceKey:deferredKey,ledgerId:id,speciesName:null};
+  const pendingView=EventLab.event(S.pending);
+  if(!pendingView)throw Error('Decisione differita non presentabile');
+  const committedDeferred=EventLab.commit(S.pending,0,pendingView.choices[0]);
+  if(!committedDeferred.ok||S.regions[settlement.id].food!==foodBeforeDeferred)
+   throw Error('Differimento applicato subito o commit non riuscito');
+  if(S.eventLab.deferred?.length!==1||S.eventLab.deferred[0].dueDay!==dueFrom+2)
+   throw Error('Coda differita non creata dal commit reale');
+  S=JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local'));
+  S.day=dueFrom+1;EventLab.processDeferred();
+  if(S.regions[settlement.id].food!==foodBeforeDeferred)throw Error('Stock modificato prima della scadenza');
+  S.day=dueFrom+2;EventLab.processDeferred();
+  if(S.regions[settlement.id].food!==foodBeforeDeferred-1||S.eventLab.deferred[0].status!=='done')
+   throw Error('Stock differito non applicato nel giorno previsto');
+  const afterDue=S.regions[settlement.id].food;
+  S=JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local'));
+  EventLab.processDeferred();
+  if(S.regions[settlement.id].food!==afterDue)throw Error('Stock differito duplicato dopo ricaricamento');
   out.ok=true;out.id=id;out.follow=followId;out.activated=activated;out.moraleFrom=initialMorale;out.moraleTo=S.morale;out.foodFrom=initialFood;out.foodTo=initialFood-1;out.repeatPrevented=!twice;
  }catch(e){out.error=String(e.stack||e);}
  const el=document.createElement('pre');el.id='miociv-e2e';el.textContent=JSON.stringify(out);document.body.append(el);
