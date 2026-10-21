@@ -120,8 +120,13 @@ const UnifiedCatalogRules44={
      condSeen.add(c.op);
     }
     for(const c of e.choices){
-     if(!this.exact(c,['id','label','description','actions'])||typeof c.id!=='string'||!/^[-a-z0-9]{2,60}$/.test(c.id)||chSeen.has(c.id)||!this.text(c.label,100)||!this.text(c.description,500)||!Array.isArray(c.actions)||c.actions.length>4)throw Error('Scelta nuovo evento non valida: '+e.id);
+     if(!this.exact(c,Object.hasOwn(c||{},'when')?['id','label','description','actions','when']:['id','label','description','actions'])||typeof c.id!=='string'||!/^[-a-z0-9]{2,60}$/.test(c.id)||chSeen.has(c.id)||!this.text(c.label,100)||!this.text(c.description,500)||!Array.isArray(c.actions)||c.actions.length>4)throw Error('Scelta nuovo evento non valida: '+e.id);
      chSeen.add(c.id);
+     // Requisiti opzionali per mostrare una scelta: solo condizioni reali certificate.
+     if(Object.hasOwn(c,'when')&&(!Array.isArray(c.when)||c.when.length<1||c.when.length>3||
+       c.when.some(rule=>rule?.op!=='state.check'||!UnifiedConditionBridge511.valid(rule))||
+       new Set(c.when.map(rule=>rule.param+':'+rule.target+':'+rule.context)).size!==c.when.length))
+      throw Error('Requisiti della scelta non validi: '+e.id+' / '+c.id);
      if(c.actions.some(a=>a.op==='morale.delta')&&c.actions.some(a=>a.op==='social.morale'))throw Error('Non combinare morale globale e morale comunitario nella stessa scelta: '+e.id);
      for(const a of c.actions){
       if(a?.op==='species.knowledge.gain'){
