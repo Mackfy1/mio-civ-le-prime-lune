@@ -51,6 +51,14 @@ function browserProbe(){
   click('select','prima-voce');
   if(root.querySelector('[data-kind="native-json"][data-key="choices"]')?.value.includes('Scelta nativa collaudata'))
    throw Error('Ripristino prova native fallito');
+  // Contratti sociali: campo temporale realmente interpretato da SocialEngine.tick.
+  click('select','prima-voce');
+  const socialDay=root.querySelector('[data-kind="native-start"][data-key="nativeStartDay"]');
+  if(!socialDay)throw Error('Editor prima alba evento sociale assente');
+  socialDay.value='33';
+  socialDay.dispatchEvent(new Event('change',{bubbles:true}));
+  if(window.AtlasCatalogAPI.snapshot().events.find(x=>x.id==='prima-voce')?.nativeStartDay!==33)
+    throw Error('Prima alba sociale non persistita nel catalogo');
   // Rimozione editoriale e disattivazione effettiva non sono sinonimi.
   click('select','predatore-caccia');
   const nativeDay=root.querySelector('[data-kind="native-start"][data-key="nativeStartDay"]');
