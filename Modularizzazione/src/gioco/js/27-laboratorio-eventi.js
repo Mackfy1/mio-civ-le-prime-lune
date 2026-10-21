@@ -158,6 +158,26 @@ const EventLab={
   catch(error){return {ok:false,message:'Salvataggio fallito, nessun effetto applicato.'};}
   S=next;return {ok:true,committed:true,before,after:next.morale};
  },
+ diagnostic(){
+  const st=this.state(),facts={day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()};
+  const events=st.pack.drafts.map(e=>{
+   const evaluation=EventLabRules.preview(e,facts);
+   const rule=e.conditions.find(c=>c.op==='species.match');
+   const eligibleSpecies=rule?EventSpeciesContract529.matchAll(S,rule).filter(name=>EventSpeciesContract529.compatible(e,name)):[];
+   const key=rule&&eligibleSpecies.length?e.id+'@'+eligibleSpecies[0]:e.id;
+   const schedule=EventSchedule59.assess(e,st.ledger[key],S.day,S.world?.seed||'');
+   const choices=e.choices.map(ch=>({id:ch.id,label:ch.label,available:(!ch.when||ch.when.every(c=>UnifiedConditionBridge511.observe(c,x=>UnifiedConditionBridge511.readGame(x)).pass)),actions:ch.actions.map(a=>JSON.parse(JSON.stringify(a)))}));
+   return {id:e.id,title:e.title,conditions:evaluation.checks.map(c=>({op:String(c.op),actual:c.actual??null,target:c.target??null,pass:c.pass===true})),conditionsSatisfied:evaluation.eligible,schedule:{eligible:schedule.eligible,reason:String(schedule.reason||'')},eligible:evaluation.eligible&&schedule.eligible&&(!rule||eligibleSpecies.length>0)&&choices.some(c=>c.available),choices,species:eligibleSpecies};
+  });
+  return {schema:'miociv-event-diagnostic/1.0',catalogSchema:S.unifiedCatalog?.schema,day:S.day,enabled:st.enabled,generatedAt:new Date().toISOString(),events};
+ },
+ exportDiagnostic(){
+  const report=this.diagnostic();
+  const blob=new Blob([JSON.stringify(report,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='MioCiv_Diagnostica_Eventi_Alba_'+S.day+'.json';document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+ },
  manager(){
   const st=this.state(),facts={day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()};
   const items=st.pack.drafts.map(e=>{
@@ -209,7 +229,7 @@ const EventLab={
    return '<details class="report-disclosure"><summary>'+esc(e.title)+' · '+esc(label)+'</summary><div class="report-disclosure-body"><p>'+esc(e.text)+'</p><p>Probabilità '+e.activation.chance+'% · intervallo '+e.activation.cooldownDays+' albe · massimo '+(e.activation.maxOccurrences===null?'illimitato':e.activation.maxOccurrences)+' · attivate '+resolvedCount+'</p><p>'+esc(scheduling.reason)+'</p><ul>'+checks+'</ul><b>Simulazione, non applicata da questa schermata:</b><ul>'+choices+'</ul></div></details>';
   }).join('');
   const button=st.pack.schema===EventLabRules.schema&&!S.pending;
-  const body='<p class="notice">L’anteprima legge esclusivamente gli eventi nuovi del catalogo v2; gli eventi si attivano secondo probabilità, ricorrenza e limite; il registro delle scelte è conservato.</p><p><b>'+esc(this.status())+'</b> · alba '+S.day+' · popolazione '+facts.population+' · morale '+this.fmt(facts.morale)+'</p><div class="modal-actions"><button class="btn-main" id="importUnifiedCatalog44" '+(S.pending?'disabled':'')+'>Importa JSON catalogo unico v2</button><button class="btn-outline" id="toggleEventLab" '+(button?'':'disabled')+'>'+(st.enabled?'Sospendi nuovi eventi':'Attiva eventi del laboratorio in partita')+'</button></div>'+(items||'<p>Nessun evento caricato.</p>')+'<p class="option-desc">Valutazione alla prossima alba disponibile: le scelte non vengono eseguite da questo pannello.</p>';
+  const body='<p class="notice">L’anteprima legge esclusivamente gli eventi nuovi del catalogo v2; gli eventi si attivano secondo probabilità, ricorrenza e limite; il registro delle scelte è conservato.</p><p><b>'+esc(this.status())+'</b> · alba '+S.day+' · popolazione '+facts.population+' · morale '+this.fmt(facts.morale)+'</p><div class="modal-actions"><button class="btn-main" id="importUnifiedCatalog44" '+(S.pending?'disabled':'')+'>Importa JSON catalogo unico v2</button><button class="btn-outline" id="toggleEventLab" '+(button?'':'disabled')+'>'+(st.enabled?'Sospendi nuovi eventi':'Attiva eventi del laboratorio in partita')+'</button><button class="btn-outline" id="exportEventDiagnostic">Esporta diagnosi reale per Atlante</button></div>'+(items||'<p>Nessun evento caricato.</p>')+'<p class="option-desc">Valutazione alla prossima alba disponibile: le scelte non vengono eseguite da questo pannello.</p>';
   openModal(modalShell('ATLANTE v5.11 · CANDIDATO','Anteprima eventi del catalogo unico',body));
  }
 };
