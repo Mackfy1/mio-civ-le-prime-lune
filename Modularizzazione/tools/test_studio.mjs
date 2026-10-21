@@ -75,6 +75,14 @@ function browserProbe(){
   update('choice','label','Ridistribuire',0);
   click('add-action','0');
   update('action','value',-1,0,0);
+  click('toggle-delay','0:0');
+  const delayed=window.AtlasCatalogAPI.snapshot().events.find(x=>x.id===first).choices[0].actions[0];
+  if(delayed.delayDays!==1)throw Error('Effetto differito non salvato');
+  update('action','delayDays',3,0,0);
+  if(window.AtlasCatalogAPI.snapshot().events.find(x=>x.id===first).choices[0].actions[0].delayDays!==3)
+    throw Error('Ritardo in albe non persistito');
+  click('toggle-delay','0:0');
+
   click('add-action','0');
   update('action','op','morale.delta',0,1);
   update('action','value',2,0,1);
