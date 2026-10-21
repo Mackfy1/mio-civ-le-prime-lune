@@ -112,7 +112,7 @@ function main(e,d){
  const title=state.view==='edit'?(e?.title||'Seleziona un evento'):state.view==='map'?'Mappa delle cause':state.view==='archive'?'Archivio storico':state.view==='timeline'?'Cronologia degli eventi':'Registro delle capacità';
  const intro=state.view==='edit'?'Una storia personalizzabile, collegata ai parametri effettivi del Gioco.':state.view==='map'?'I collegamenti di attivazione già eseguibili restano distinti dalle schede documentali.':state.view==='archive'?'Una memoria del progetto, non un elenco di eventi automaticamente giocabili.':state.view==='timeline'?'Sequenza editoriale ordinata per prima alba possibile, con eventi nativi e programmabili distinti.':'125 parametri e 22 operazioni realmente dichiarate dal motore.';
  return '<div class="st-worktop"><span class="st-kicker">'+esc(state.view==='edit'?'Laboratorio narrativo · '+(e?.id||'nessun evento'):'Atlante universale')+'</span><h1>'+esc(title)+'</h1><p>'+esc(intro)+'</p>'+
- (state.view==='edit'&&e?'<div class="st-row"><span class="st-badge">'+esc(prettyMode(e))+'</span>'+ (e.mode==='registry'?button('Duplica','duplicate')+button('Elimina','delete','','st-btn-danger'):'<span class="st-muted">Contratto originale · validazione attiva</span>')+'</div><nav class="st-progress" aria-label="Sezioni evento">'+sections.map(([id,label])=>'<button type="button" class="'+(state.section===id?'on':'')+'" data-act="section" data-info="'+id+'">'+esc(label)+'</button>').join('')+'</nav>':'')+'</div>'+
+ (state.view==='edit'&&e?'<div class="st-row"><span class="st-badge">'+esc(prettyMode(e))+'</span>'+ (e.mode==='registry'?button('Duplica','duplicate')+button('Elimina','delete','','st-btn-danger'):button('Rimuovi dal catalogo','delete','','st-btn-danger')+(e.kind==='predator'?button(e.disabled===true?'Riattiva nel Gioco':'Disattiva nel Gioco','toggle-native'):'<span class="st-muted">Disattivazione non certificata per questo motore</span>'))+'</div><nav class="st-progress" aria-label="Sezioni evento">'+sections.map(([id,label])=>'<button type="button" class="'+(state.section===id?'on':'')+'" data-act="section" data-info="'+id+'">'+esc(label)+'</button>').join('')+'</nav>':'')+'</div>'+
  '<div class="st-content">'+(state.view==='edit'?editor(e):state.view==='map'?map(d):state.view==='archive'?archive(d):state.view==='timeline'?timeline(d):registryView())+'</div>';
 }
 function editor(e){
@@ -122,7 +122,7 @@ function editor(e){
   const fields=editable.map(k=>'<div class="st-subcard"><h4>'+esc(k)+'</h4>'+
    '<textarea class="st-input" rows="5" data-kind="native-json" data-key="'+esc(k)+'">'+
    esc(JSON.stringify(e[k],null,2))+'</textarea></div>').join('');
-  return panel('Evento nativo · '+e.id,'I campi sottostanti sono salvati soltanto se rispettano il contratto originale. Attivazione e risoluzione nativa restano vincolate al motore.',
+  return panel('Evento nativo · '+e.id,'I campi sono salvati soltanto se rispettano il contratto originale. La rimozione toglie il binding ma non disattiva la meccanica. Il motore predatori può invece essere disattivato esplicitamente. Attivazione e risoluzione restano native.',
     field('Titolo',e.title,{kind:'native',key:'title'})+
     field('Narrazione',e.text,{kind:'native',key:'text',multiline:true,long:true})+
     '<h4>Scelte, varianti e parametri nativi</h4>'+fields+
@@ -365,18 +365,21 @@ function test(e){
 }
 function nativeRecords(d){
  const historical=JSON.parse(by('atlasData').textContent).events||[];
- const known=new Set(historical.map(e=>e.id));
- return [...d.events.filter(e=>e.mode==='native-presentation').map(e=>({...e,documented:known.has(e.id)})),
- ...historical.filter(e=>!d.events.some(x=>x.id===e.id)).map(e=>({...e,mode:'historical-only'}))];
+ const originals=JSON.parse(by('unifiedCatalogData').textContent).events.filter(e=>e.mode==='native-presentation');
+ const originalIds=new Set(originals.map(e=>e.id));
+ return [...originals.map(e=>{
+  const installed=d.events.find(x=>x.id===e.id&&x.mode==='native-presentation');
+  return {...(installed||e),mode:installed?'native-presentation':'editorially-removed',documented:historical.some(x=>x.id===e.id)};
+ }),...historical.filter(e=>!originalIds.has(e.id)).map(e=>({...e,mode:'historical-only'}))];
 }
 function archive(d){
  const records=nativeRecords(d),q=state.archiveSearch.toLocaleLowerCase('it').trim();
  const filtered=records.filter(e=>!q||(e.title+' '+e.id+' '+(e.runtime||'')).toLocaleLowerCase('it').includes(q));
- return panel('Archivio dei contratti nativi e delle schede storiche','Tutti i contratti nativi del catalogo sono mostrati, anche quelli non presenti fra le schede documentali. Nessuno è duplicato nell’editor programmabile.',
+ return panel('Archivio dei contratti nativi e delle schede storiche','L’archivio distingue i collegamenti presenti da quelli rimossi editorialmente. La rimozione non disattiva la meccanica originale.',
  '<label for="stArchiveSearch">Cerca per nome, ID o contratto</label><input class="st-search" id="stArchiveSearch" type="search" value="'+esc(state.archiveSearch)+'" placeholder="Es. memoria-scorte">'+
  '<p class="st-hint">'+filtered.length+' risultati · '+d.events.filter(e=>e.mode==='native-presentation').length+' contratti nativi · '+records.filter(e=>e.mode==='historical-only').length+' schede solo documentali</p>'+
  '<table class="st-table"><thead><tr><th>Evento</th><th>Contratto</th><th>Stato</th></tr></thead><tbody>'+
- filtered.map(e=>'<tr><td>'+esc(e.title||e.id)+'<p class="st-hint">'+esc(e.id)+'</p></td><td>'+esc(e.runtime||e.kind||'—')+'</td><td>'+(e.mode==='native-presentation'?'Nativo collegato':'Solo documentazione')+'</td></tr>').join('')+'</tbody></table>');
+ filtered.map(e=>'<tr><td>'+esc(e.title||e.id)+'<p class="st-hint">'+esc(e.id)+'</p></td><td>'+esc(e.runtime||e.kind||'—')+'</td><td>'+(e.mode==='native-presentation'?(e.disabled===true?'Disattivato nel motore predatori':'Nativo collegato'):e.mode==='editorially-removed'?'Rimosso dal catalogo; motore invariato '+(!['origin','tutorial'].includes(e.kind)?button('Ripristina collegamento','restore-native',e.id):''):'Solo documentazione')+'</td></tr>').join('')+'</tbody></table>');
 }
 function timeline(d){
  const nativeStart={'memoria-scorte':3,'prima-voce':12,'oltre-visibile':100,'primo-patto':180,'primo-boccone':240,'uno-molti':720,'confini':1800,'via-forza':2880,'peso-riforma':3150};
@@ -538,8 +541,18 @@ function onClick(ev){
  if(action==='reset'){if(confirm('ATTENZIONE: Ripristina sostituisce tutte le modifiche locali con il catalogo iniziale di questo HTML. Prima scaricheremo automaticamente un backup JSON. Continuare?')){exportCatalog();api.reset();state.selected=data().events.find(x=>x.mode==='registry')?.id||null;render();msg('Catalogo ripristinato. Backup JSON richiesto prima del ripristino.');}return;}
  if(action==='new'){patch(d=>{const id=unique(d,'evento-nuovo');d.events.push({mode:'registry',id,title:'Un nuovo incontro',text:'Racconta cosa accade alla comunità.',conditions:[Object.assign(UnifiedConditionBridge511.default('tempo.alba'),{compare:'gte',value:1})],choices:[{id:'scelta-1',label:'Prima risposta',description:'Descrivi la decisione.',actions:[]}],delivery:'decision',activation:EventSchedule59.defaults()});state.selected=id;state.section='identity';state.view='edit';});return;}
  if(action==='duplicate'){patch(d=>{const e=d.events.find(x=>x.id===state.selected);if(e.mode!=='registry')throw Error('Non duplicare gli eventi nativi');const copy=clone(e);copy.id=unique(d,e.id+'-copia');d.events.push(copy);state.selected=copy.id;state.section='identity';});return;}
+ if(action==='toggle-native'){
+  patch(d=>{const e=d.events.find(x=>x.id===state.selected&&x.mode==='native-presentation');if(e?.kind!=='predator')throw Error('Solo il motore predatori supporta la disattivazione qui');if(e.disabled===true)delete e.disabled;else e.disabled=true;});return;
+ }
+ if(action==='restore-native'){
+  const original=JSON.parse(by('unifiedCatalogData').textContent).events.find(e=>e.id===info&&e.mode==='native-presentation'&&!['origin','tutorial'].includes(e.kind));
+  if(!original){msg('Contratto nativo non ripristinabile.',true);return;}
+  patch(d=>{if(d.events.some(x=>x.id===original.id))throw Error('Evento già presente nel catalogo');d.events.push(clone(original));state.selected=original.id;state.view='edit';state.section='identity';});return;
+ }
  if(action==='delete'){
-  const current=pick(data());
+  const current=data().events.find(e=>e.id===state.selected&&allowed(e));
+  if(!current){msg('Evento da eliminare non trovato.',true);return;}
+  if(current.mode==='native-presentation'&&current.disabled===true){msg('Prima riattiva il motore: la rimozione editoriale non conserva una disattivazione effettiva.',true);return;}
   const incoming=data().events.filter(e=>e.id!==current.id&&[
     ...(e.conditions||[]),
     ...(e.choices||[]).flatMap(c=>c.when||[])
@@ -549,9 +562,9 @@ function onClick(ev){
     ?'ATTENZIONE: Questo evento è un prerequisito per '+incoming.length+' altro/i evento/i:\n'+
       incoming.map(e=>'• '+e.title+' ('+e.id+')').join('\n')+
       '\n\nEliminandolo, questi collegamenti non potranno più attivarsi. Vuoi eliminarlo comunque?'
-    :'Eliminare questo evento dal catalogo?';
+    :current.mode==='native-presentation'?'Rimuovere il collegamento editoriale di questo nativo? Il motore originale resterà attivo. Potrai ripristinarlo dall’Archivio.':'Eliminare questo evento dal catalogo?';
   if(!confirm(notice))return;
-  patch(d=>{const i=d.events.findIndex(x=>x.id===state.selected&&x.mode==='registry');if(i<0)throw Error('I contratti nativi non possono essere eliminati qui');d.events.splice(i,1);state.selected=d.events.find(x=>x.mode==='registry')?.id||d.events[0].id;});return;}
+  patch(d=>{const i=d.events.findIndex(x=>x.id===state.selected&&allowed(x));if(i<0)throw Error('Evento non eliminabile');d.events.splice(i,1);state.selected=d.events.find(x=>x.mode==='registry')?.id||d.events.find(allowed)?.id||null;});return;}
  if(action==='add-condition'){patch(d=>{const e=pick(d);if(e.conditions.length>=5)throw Error('Massimo cinque condizioni');const used=new Set(e.conditions.filter(c=>c.op==='state.check').map(c=>c.param+':'+c.target+':'+c.compare));const spec=Object.keys(specs).find(k=>!used.has(k+':'+(specs[k].scope==='regional'?'main':'global')+':eq'));e.conditions.push(UnifiedConditionBridge511.default(spec||'tempo.alba'));});return;}
  if(action==='remove-condition'){patch(d=>{const e=pick(d);if(e.conditions.length<=1)throw Error('Serve almeno una condizione');e.conditions.splice(Number(info),1);});return;}
  if(action==='convert-condition'){patch(d=>{pick(d).conditions[Number(info)]=UnifiedConditionBridge511.default('tempo.alba');});return;}
