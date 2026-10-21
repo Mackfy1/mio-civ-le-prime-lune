@@ -3,8 +3,8 @@
   "name": "atlante",
   "base": {
     "path": "Atlante/Candidati/MioCiv_Atlante_v5_64_Sociali_Validatore_Cumulativo_B14B12I_CANDIDATO.html",
-    "git_blob_sha": "a2c7178365aafd9c50faa8c96dc3a40019f418df",
-    "bytes": 474158,
+    "git_blob_sha": "e2e89b3192d4b626d6ec7f54cf7c3e37ce34e05b",
+    "bytes": 474264,
     "base_head": "e42762d2ec083baa473e21faef108a7264026021"
   },
   "template": "src/atlante/template.html",
