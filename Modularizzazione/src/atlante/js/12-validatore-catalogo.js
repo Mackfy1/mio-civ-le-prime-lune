@@ -207,6 +207,8 @@ const UnifiedCatalogRules44={
   const candidates=NativeContracts53.templates().filter(x=>!catalog.events.some(y=>y.id===x.id));
   for(const e of candidates){const opt=eNode('option',e.id);opt.value=e.id;sel.append(opt);}
   $('catalog44ConnectNative').disabled=!candidates.length;
+  $('catalog44ConnectNative').hidden=true;
+  sel.hidden=true;
   const actionOptions56=[['morale.delta','Morale globale (storico)'],['chronicle.add','Testo cronaca'],['stock.food.delta','Aggiungi / consuma cibo'],['stock.wood.delta','Aggiungi / consuma legname'],['stock.material.delta','Aggiungi / consuma materiali'],['stock.medicinal.delta','Aggiungi / consuma medicinali'],['stock.forage.delta','Aggiungi / consuma foraggio locale'],['population.delta','Arrivi / partenze della popolazione'],['social.morale','Morale comunitario · SocialEngine'],['social.philosophy','Orientamento filosofico'],['social.remember','Memoria culturale'],['stock.policy.unlock','Sblocca politica delle scorte'],['stock.policy.apply','Applica politica delle scorte'],['food.rights.apply','Diritto alimentare'],['health.food.consume','Consuma cibo libero · salute'],['health.medicinal.consume','Consuma medicinali · salute'],['health.wound.add','Aggiungi ferita · salute'],['work.access.set','Consuetudine di accesso al lavoro'],['work.priority.set','Direttiva globale del lavoro (0–4)'],['fauna.hunt.priority','Priorità locale di caccia per specie identificata'],['breeding.unlock','Sblocca allevamento della specie individuata'],['species.knowledge.gain','Approfondisci conoscenza della specie']];
   const conditionOptions55=[['day.gte','Alba almeno'],['day.lte','Alba al massimo'],['population.gte','Popolazione almeno'],['population.lte','Popolazione al massimo'],['morale.gte','Morale almeno'],['morale.lte','Morale al massimo'],['stock.food.gte','Cibo in scorta almeno'],['stock.food.lte','Cibo in scorta al massimo'],['stock.wood.gte','Legname in scorta almeno'],['stock.wood.lte','Legname in scorta al massimo'],['stock.material.gte','Materiali in scorta almeno'],['stock.material.lte','Materiali in scorta al massimo'],['stock.medicinal.gte','Medicinali in scorta almeno'],['stock.medicinal.lte','Medicinali in scorta al massimo']];
   const conditionDefault55=op=>op.startsWith('day.')?10:op.startsWith('population.')?20:op.startsWith('morale.')?60:op.startsWith('stock.food.')?100:op.startsWith('stock.wood.')?10:op.startsWith('stock.material.')?10:0;
@@ -216,7 +218,7 @@ const UnifiedCatalogRules44={
   const visible=e=>(filter==='all'||(filter==='native'?e.mode==='native-presentation':e.mode==='registry'))&&
    (!query||[e.id,e.title,e.text,...(e.choices||[]).map(ch=>ch.label)].join(' ').toLocaleLowerCase('it').includes(query));
   const shown=catalog.events.filter(visible);
-  $('catalog44Count').textContent=shown.length+' / '+catalog.events.length+' eventi · '+catalog.events.filter(e=>e.mode==='native-presentation').length+' nativi collegati';
+  $('catalog44Count').textContent=shown.length+' / '+catalog.events.length+' eventi configurabili';
   function item(e){
    const b=eNode('button',e.title==='{{originale}}'?(e.runtime||e.id):e.title);
    b.type='button';b.title=e.id;b.setAttribute('aria-current',e.id===chosen?'true':'false');
@@ -230,7 +232,15 @@ const UnifiedCatalogRules44={
   if(custom.length){list.append(eNode('h4','Eventi nuovi · '+custom.length));custom.forEach(item);}
   if(!shown.length)list.append(eNode('p','Nessun evento trovato: modifica i filtri.'));
   const event=catalog.events.find(x=>x.id===chosen);
-  if(!event){chosen=catalog.events[0]?.id??null;display();return;}
+  if(!event){
+   if(!catalog.events.length){
+    chosen=null;
+    $('catalog44Selection').textContent='Nessun evento selezionato';
+    ed.append(eNode('p','Catalogo vuoto: crea un evento da zero con il comando Nuovo evento.'));
+    return;
+   }
+   chosen=catalog.events[0].id;display();return;
+  }
   $('catalog44Selection').textContent=(event.title==='{{originale}}'?(event.runtime||event.id):event.title)+(event.mode==='native-presentation'?' · Testi nativi protetti':' · Evento programmabile');
   ed.append(eNode('h3',event.title==='{{originale}}'?(event.runtime||event.id):event.title));
   ed.append(eNode('p',event.id+' · '+(event.mode==='native-presentation'?'Contratto nativo protetto: puoi cambiare la narrazione, non gli effetti':'Evento programmabile: usa solo condizioni e operazioni consentite dal motore.')));
