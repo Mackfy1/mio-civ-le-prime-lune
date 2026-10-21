@@ -38,8 +38,8 @@ Questa lista nasce da una scansione di invocazioni note() nei moduli interessati
 - SocialEngine genera undici contratti sociali ma anche cronache derivate da varie scelte.
 - Lavoro/salute/ferite emettono cronache autonome da processi di alba.
 - Spedizioni e predatori usano pending e report proprietari.
-- Origini si applicano alla generazione dello stato, non sono semplici finestre di scelta.
-- Tutorial lavoro usa WorkTutorial.show con sei passaggi effettivi.
+- Le quattro Origini sono ora documentate individualmente con la separazione tra assegnazione del mondo e presentazione del prologo.
+- Tutorial lavoro è ora documentato con i sei passaggi, settimo schermo risultati e funzioni reali WorkTutorial; servono ancora test runtime.
 - Cambi stagionali, fame, caccia, rientri e migrazioni producono segnali e cronache.
 
 ## Procedura per chiudere il censimento
