@@ -53,6 +53,16 @@ GAME = r'''
    S.pending = pending; ui.decisionChainActive = chain;
   }
  });
+ check("15_albe_senza_eventi_nativi", () => {
+  const before=S;
+  try {
+   S=JSON.parse(JSON.stringify(before));
+   S.pending=null;S.expeditions=[];S.expeditionReports=[];S.returnDecisions=[];
+   const initial=S.day;
+   for(let i=0;i<15;i++)if(!tick()||S.pending)return false;
+   return S.day===initial+15 && S.unifiedCatalog.events.length===0;
+  } finally { S=before;WorldGen.install(before.world); }
+ });
  const probe = document.createElement("pre");
  probe.id = "miociv-runtime-probe"; probe.textContent = JSON.stringify(result);
  document.body.appendChild(probe);
