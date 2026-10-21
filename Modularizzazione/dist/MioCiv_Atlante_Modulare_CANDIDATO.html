@@ -279,6 +279,23 @@ body.atlas-editor-max #catalog44Dialog .atlas-518-grid{grid-template-columns:min
 @media(max-width:950px){body.atlas-editor-open:not(.atlas-editor-max)>.shell{grid-template-columns:110px minmax(0,1fr)!important}body.atlas-editor-open #catalog44Dialog .atlas-518-grid{grid-template-columns:1fr!important}body.atlas-editor-open #catalog44Dialog .cat44-list{max-height:170px}}
 @media(max-width:760px){body.atlas-editor-open>.shell{display:none!important}body.atlas-editor-open #catalog44Dialog.atlas-primary{top:63px;width:100vw;height:calc(100dvh - 63px);padding:9px;z-index:150}body.atlas-editor-open #catalog44Dialog .atlas-518-grid{grid-template-columns:1fr!important}}
 
+/* Sezione istituzioni: stesso sistema visivo dell'editor di eventi */
+#institutionStudioSection{max-width:1500px;width:100%;margin:0 auto}
+.st-ins-layout{display:grid;grid-template-columns:minmax(210px,270px) minmax(0,1fr);gap:20px;align-items:start}
+.st-ins-list,.st-ins-editor{min-width:0}
+.st-ins-list{display:grid;gap:12px;padding:16px;background:#192b2a;border:1px solid #3b5750;border-radius:12px;position:sticky;top:16px}
+.st-ins-items{display:grid;gap:6px;max-height:65vh;overflow:auto}
+.st-ins-editor{display:grid;gap:16px;padding-bottom:30px}
+.st-ins-editor .st-panel{margin:0}
+.st-ins-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.st-ins-grid>.st-panel{min-width:0}
+.st-ins-scopes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.st-ins-scope{padding:10px;border:1px solid #445c56;border-radius:8px}
+.st-ins-scope>label{display:block;margin-bottom:8px}
+.st-ins-scope input[type=checkbox]{accent-color:#e6bd78}
+.st-ins-editor textarea,.st-ins-editor input[type=text],.st-ins-editor select{max-width:100%;box-sizing:border-box}
+@media(max-width:1000px){.st-ins-layout{grid-template-columns:1fr}.st-ins-list{position:static}.st-ins-items{max-height:190px}.st-ins-grid,.st-ins-scopes{grid-template-columns:1fr}}
+
 /* Atlante Studio: interfaccia indipendente dai pannelli v5.x */
 body.atlas-studio-mode{margin:0;background:#101a1a;color:#e8e6db;overflow:hidden;font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
 body.atlas-studio-mode > :not(#atlasStudioApp){display:none!important}
@@ -1656,7 +1673,53 @@ const EventLabRules={
  };
  $('eventLabExport').onclick=()=>{try{EventLabRules.clean(pack);const url=URL.createObjectURL(new Blob([JSON.stringify(pack,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='MioCiv_Laboratorio_Eventi_v4_3_CANDIDATO.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status('Esportato JSON valido. Importalo nel Laboratorio del gioco.');}catch(err){status(err.message)}};
 })();
-</script><script>
+</script><script>/* Catalogo delle istituzioni — contratto dati senza codice eseguibile importato.
+ * Le caratteristiche descrittive non producono effetti numerici autonomi. */
+const InstitutionCatalog={
+ schema:'miociv-institutions/1.0',
+ categories:{
+  authority:['accentrata','condivisa','distribuita'],
+  legitimacy:['anzianita','esperienza','ereditarieta','elezione','forza','riconoscimento','altro'],
+  duration:['permanente','temporanea','rotazione','mandato','revocabile'],
+  scope:['generale','sociale','risorse','controversie','difesa','lavoro','esplorazione'],
+  reaction:['mediazione','votazione','revisione','decisione-guida','sostituzione'],
+  orientation:['accentrato','condiviso','distribuito']
+ },
+ knownGovernment(id){return typeof id==='string'&&(/^[a-z][a-z0-9-]{2,55}$/.test(id)||['chief','council'].includes(id));},
+ knownCriterion(government,id){return this.knownGovernment(government)&&typeof id==='string'&&/^[a-z][a-z0-9-]{1,55}$/.test(id);},
+ empty(){return {schema:this.schema,institutions:[]};},
+ validate(raw){
+  if(!raw||raw.schema!==this.schema||!Array.isArray(raw.institutions)||raw.institutions.length>80||Object.keys(raw).sort().join(',')!=='institutions,schema')throw Error('Formato istituzioni non valido');
+  const ids=new Set(),clean=[];
+  const safe=(s,max)=>typeof s==='string'&&s.trim()&&s.length<=max&&!/[<>]/.test(s);
+  for(const item of raw.institutions){
+   if(!item||typeof item!=='object'||Array.isArray(item))throw Error('Istituzione non valida');
+   const allowed=['id','name','description','authority','legitimacy','duration','scope','reaction','orientation'];
+   if(Object.keys(item).sort().join(',')!==allowed.sort().join(','))throw Error('Campi istituzione non validi');
+   if(!/^[a-z][a-z0-9-]{2,55}$/.test(item.id)||ids.has(item.id)||!safe(item.name,100)||!safe(item.description,1000))throw Error('Identità istituzione non valida');
+   ids.add(item.id);
+   for(const key of ['authority','legitimacy','duration','reaction','orientation']){
+    const v=item[key];
+    if(!v||!this.categories[key].includes(v.code)||!safe(v.text,500)||Object.keys(v).sort().join(',')!=='code,text')throw Error('Caratteristica '+key+' non valida');
+   }
+   if(!Array.isArray(item.scope)||item.scope.length<1||item.scope.length>7||new Set(item.scope.map(x=>x.code)).size!==item.scope.length||item.scope.some(v=>!this.categories.scope.includes(v.code)||!safe(v.text,500)||Object.keys(v).sort().join(',')!=='code,text'))throw Error('Ambito istituzionale non valido');
+   clean.push(JSON.parse(JSON.stringify(item)));
+  }
+  return {schema:this.schema,institutions:clean};
+ },
+ find(catalog,id){return catalog?.institutions?.find(x=>x.id===id)||null;},
+ newInstitution(id='nuova-istituzione'){
+  const entry=(code,text)=>({code,text});
+  return {id,name:'Nuova istituzione',description:'Descrizione da personalizzare',
+   authority:entry('condivisa','Autorità condivisa'),
+   legitimacy:entry('riconoscimento','Riconoscimento comunitario'),
+   duration:entry('revocabile','Fino a revoca'),
+   scope:[entry('generale','Decisioni comuni')],
+   reaction:entry('mediazione','Mediazione delle controversie'),
+   orientation:entry('condiviso','Orientamento condiviso')};
+ }
+};
+
 'use strict';
 (function(){
 /* Canonical Atlante v4.4 validator: stesso corpo in Atlante e Gioco.
@@ -3216,52 +3279,6 @@ const AtlasUniversalRegistry={
  }
 };
 AtlasUniversalRegistry.bind();
-/* Catalogo delle istituzioni — contratto dati senza codice eseguibile importato.
- * Le caratteristiche descrittive non producono effetti numerici autonomi. */
-const InstitutionCatalog={
- schema:'miociv-institutions/1.0',
- categories:{
-  authority:['accentrata','condivisa','distribuita'],
-  legitimacy:['anzianita','esperienza','ereditarieta','elezione','forza','riconoscimento','altro'],
-  duration:['permanente','temporanea','rotazione','mandato','revocabile'],
-  scope:['generale','sociale','risorse','controversie','difesa','lavoro','esplorazione'],
-  reaction:['mediazione','votazione','revisione','decisione-guida','sostituzione'],
-  orientation:['accentrato','condiviso','distribuito']
- },
- knownGovernment(id){return typeof id==='string'&&(/^[a-z][a-z0-9-]{2,55}$/.test(id)||['chief','council'].includes(id));},
- knownCriterion(government,id){return this.knownGovernment(government)&&typeof id==='string'&&/^[a-z][a-z0-9-]{1,55}$/.test(id);},
- empty(){return {schema:this.schema,institutions:[]};},
- validate(raw){
-  if(!raw||raw.schema!==this.schema||!Array.isArray(raw.institutions)||raw.institutions.length>80||Object.keys(raw).sort().join(',')!=='institutions,schema')throw Error('Formato istituzioni non valido');
-  const ids=new Set(),clean=[];
-  const safe=(s,max)=>typeof s==='string'&&s.trim()&&s.length<=max&&!/[<>]/.test(s);
-  for(const item of raw.institutions){
-   if(!item||typeof item!=='object'||Array.isArray(item))throw Error('Istituzione non valida');
-   const allowed=['id','name','description','authority','legitimacy','duration','scope','reaction','orientation'];
-   if(Object.keys(item).sort().join(',')!==allowed.sort().join(','))throw Error('Campi istituzione non validi');
-   if(!/^[a-z][a-z0-9-]{2,55}$/.test(item.id)||ids.has(item.id)||!safe(item.name,100)||!safe(item.description,1000))throw Error('Identità istituzione non valida');
-   ids.add(item.id);
-   for(const key of ['authority','legitimacy','duration','reaction','orientation']){
-    const v=item[key];
-    if(!v||!this.categories[key].includes(v.code)||!safe(v.text,500)||Object.keys(v).sort().join(',')!=='code,text')throw Error('Caratteristica '+key+' non valida');
-   }
-   if(!Array.isArray(item.scope)||item.scope.length<1||item.scope.length>7||new Set(item.scope.map(x=>x.code)).size!==item.scope.length||item.scope.some(v=>!this.categories.scope.includes(v.code)||!safe(v.text,500)||Object.keys(v).sort().join(',')!=='code,text'))throw Error('Ambito istituzionale non valido');
-   clean.push(JSON.parse(JSON.stringify(item)));
-  }
-  return {schema:this.schema,institutions:clean};
- },
- find(catalog,id){return catalog?.institutions?.find(x=>x.id===id)||null;},
- newInstitution(id='nuova-istituzione'){
-  const entry=(code,text)=>({code,text});
-  return {id,name:'Nuova istituzione',description:'Descrizione da personalizzare',
-   authority:entry('condivisa','Autorità condivisa'),
-   legitimacy:entry('riconoscimento','Riconoscimento comunitario'),
-   duration:entry('revocabile','Fino a revoca'),
-   scope:[entry('generale','Decisioni comuni')],
-   reaction:entry('mediazione','Mediazione delle controversie'),
-   orientation:entry('condiviso','Orientamento condiviso')};
- }
-};
 /* Atlante Studio — UI completamente autonoma. Nessun motore duplicato.
  * Dipendenza esplicita: AtlasCatalogAPI espone l'unica sorgente del catalogo v3.5.
  * Fallisce in modo visibile se il ponte non e disponibile. */
@@ -3307,7 +3324,7 @@ const clone=x=>JSON.parse(JSON.stringify(x));
 const names={eq:'Uguale a',ne:'Diverso da',gt:'Maggiore di',gte:'Almeno',lt:'Minore di',lte:'Al massimo',contains:'Contiene',not_contains:'Non contiene'};
 const regions=[['main','Campo principale'],...Array.from({length:10},(_,i)=>['r'+(i+1),'Regione '+(i+1)])];
 const sections=[['identity','Identità e storia'],['activation','Attivazione'],['targets','Destinatari'],['choices','Scelte ed effetti'],['links','Collegamenti'],['test','Verifica']];
-const views=[['edit','✎','Editor'],['map','◇','Mappa'],['archive','▤','Archivio'],['timeline','◷','Cronologia'],['registry','⚙','Registro']];
+const views=[['edit','✎','Editor'],['map','◇','Mappa'],['archive','▤','Archivio'],['timeline','◷','Cronologia'],['registry','⚙','Registro'],['institutions','🏛','Istituzioni']];
 const state={view:'edit',section:'identity',selected:null,search:'',archiveSearch:'',timelineMode:'time',timelineSelected:'',filter:'registry',group:'',registryTab:'parameters',registrySearch:'',chainSelection:{},diagnostic:null,trialDay:5,trialSignal:'predator.sighting.safe',trialSpecies:'Cinghiale',trialRegion:'Regione di prova',trialLocation:'durante la caccia',trialPresent:true,mapSource:'',mapTarget:'',mapChoice:'*',message:'La nuova interfaccia usa il validatore reale del catalogo.',error:false};
 const registry=AtlasUniversalRegistry?.data;
 const specs=UnifiedConditionBridge511?.specs||{};
@@ -3359,17 +3376,18 @@ function render(){
  const fileCatalog=embedded?JSON.parse(embedded.textContent).catalog:JSON.parse(document.getElementById('unifiedCatalogData').textContent);
  const fileUpToDate=JSON.stringify(d)===JSON.stringify(fileCatalog);
  const migratedProjectWarning=state.selected==='governo-fondazione'&&!fileUpToDate?'<div class="st-block" style="margin:0 20px 8px">Le modifiche locali differiscono dal file aperto: salva il progetto HTML per conservarle.</div>':'';
- root.innerHTML='<div class="st-header"><div class="st-logo"><div class="st-emblem">✺</div><div><strong>MIO CIV</strong><small>LE PRIME LUNE · ATLANTE STUDIO</small></div></div><div class="st-head-right"><span class="st-tag">Catalogo '+esc(d.schema)+'</span>'+button('💾 Salva progetto HTML','save-html')+button('↺ Ripristina','reset')+button('↑ Importa','import')+'<button id="institutionCatalogButton" type="button" class="st-btn">🏛 Istituzioni</button>'+button('↓ Esporta per il Gioco','export','','st-btn-primary')+'</div></div>'+
+ root.innerHTML='<div class="st-header"><div class="st-logo"><div class="st-emblem">✺</div><div><strong>MIO CIV</strong><small>LE PRIME LUNE · ATLANTE STUDIO</small></div></div><div class="st-head-right"><span class="st-tag">Catalogo '+esc(d.schema)+'</span>'+button('💾 Salva progetto HTML','save-html')+button('↺ Ripristina','reset')+button('↑ Importa','import') +button('🏛 Istituzioni','view','institutions')+button('↓ Esporta per il Gioco','export','','st-btn-primary')+'</div></div>'+
  '<div class="st-block" style="margin:0 20px 8px">'+(fileUpToDate?'Progetto corrispondente al file HTML aperto.':'Modifiche salvate nel browser, ma non ancora nel file HTML. Usa «Salva progetto HTML» per creare una nuova copia permanente.')+'</div>'+ 
  '<div class="st-layout"><nav class="st-rail" aria-label="Aree studio">'+views.map(([id,ico,label])=>'<button type="button" class="'+(state.view===id?'on':'')+'" data-act="view" data-info="'+id+'"><span>'+ico+'</span>'+label+'</button>').join('')+'</nav>'+
- '<aside class="st-library"><div class="st-library-head"><div class="st-kicker">Biblioteca degli eventi</div><h2>Le tue storie</h2><input class="st-search" id="stSearch" type="search" placeholder="Cerca per titolo, ID, contenuto" value="'+esc(state.search)+'" aria-label="Cerca eventi"><div class="st-row">'+
+ '<aside class="st-library"'+(state.view==='institutions'?' style="display:none"':'')+'><div class="st-library-head"><div class="st-kicker">Biblioteca degli eventi</div><h2>Le tue storie</h2><input class="st-search" id="stSearch" type="search" placeholder="Cerca per titolo, ID, contenuto" value="'+esc(state.search)+'" aria-label="Cerca eventi"><div class="st-row">'+
  '<span class="st-badge">Solo eventi programmabili</span></div>'+button('＋ Nuovo evento','new','','st-btn-primary')+'<div class="st-list-count">'+d.events.filter(x=>x.mode==='registry').length+' eventi programmabili</div></div><div class="st-list" id="stEventList">'+library(d)+'</div></aside>'+
- '<main class="st-main" id="stMain">'+(state.view==='edit'?migratedNotice(e):'')+main(e,d)+'</main></div>'+
+ '<main class="st-main" id="stMain">'+(state.view==='institutions'?'<div id="institutionStudioSection"></div>':(state.view==='edit'?migratedNotice(e):'')+main(e,d))+'</main></div>'+
  '<div class="st-footer"><span class="st-status" id="stMessage" aria-live="polite">'+esc(state.message)+'</span><span>Salvataggio locale · esporta per trasferire nel Gioco</span></div>'+
  '<input id="stImportInput" class="st-file" type="file" accept=".json,application/json"><input id="stDiagnosticInput" class="st-file" type="file" accept=".json,application/json">';
  const chooser=by('stImportInput');chooser.addEventListener('change',importFile);
  by('stDiagnosticInput').addEventListener('change',importDiagnostic);
  const search=by('stSearch');search.addEventListener('input',ev=>{state.search=ev.target.value;by('stEventList').innerHTML=library(data());});
+ if(state.view==='institutions')window.MioCivInstitutionStudio?.mount(by('institutionStudioSection'));
  if(state.error)msg(state.message,true);
 }
 function library(d){
@@ -3934,13 +3952,14 @@ function uniqueChoice(e){let n=1;while(e.choices.some(c=>c.id==='scelta-'+n))n++
 function saveHtmlProject(){
  try{
   const catalog=api.validate(data());
+  const institutions=InstitutionCatalog.validate(MioCivInstitutions.current());
   const clone=document.documentElement.cloneNode(true);
   clone.querySelector('#atlasStudioApp')?.remove();
   clone.querySelector('#atlasEmbeddedProjectData')?.remove();
   const script=document.createElement('script');
   script.id='atlasEmbeddedProjectData';
   script.type='application/json';
-  script.textContent=JSON.stringify({schema:'miociv-atlas-html-project/1.0',id:'p'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10),catalog}).replace(/</g,'\\u003c');
+  script.textContent=JSON.stringify({schema:'miociv-atlas-html-project/1.0',id:'p'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10),catalog,institutions}).replace(/</g,'\\u003c');
   const head=clone.querySelector('head'),charset=head.querySelector('meta[charset]');
   if(charset)charset.after(script);else head.prepend(script);
   const html='<!DOCTYPE html>\n'+clone.outerHTML;
@@ -3979,11 +3998,13 @@ setup();
 (function(){
 'use strict';
 const studio=!!window.AtlasCatalogAPI;
-const key='miociv-studio-istituzioni-v1';
+const embedded=document.getElementById('atlasEmbeddedProjectData');
+const project=embedded?JSON.parse(embedded.textContent):null;
+const key=project?'miociv-studio-istituzioni-'+project.id:'miociv-studio-istituzioni-v1';
 let studioData;
 function current(){
  if(studio){
-  if(!studioData){try{studioData=InstitutionCatalog.validate(JSON.parse(localStorage.getItem(key)));}catch{studioData=InstitutionCatalog.empty();}}
+  if(!studioData){try{const saved=localStorage.getItem(key);studioData=InstitutionCatalog.validate(saved?JSON.parse(saved):(project?.institutions||InstitutionCatalog.empty()));}catch{studioData=InstitutionCatalog.empty();}}
   return studioData;
  }
  return typeof S!=='undefined'?(S.institutionCatalog||InstitutionCatalog.empty()):InstitutionCatalog.empty();
@@ -4072,7 +4093,7 @@ function ui(){
  panel.append(h,info,textarea,status,controls);document.body.append(panel);
  document.addEventListener('click',event=>{if(event.target.closest?.('#institutionCatalogButton')){load();panel.showModal();}});
 }
-if(document.body)ui();else document.addEventListener('DOMContentLoaded',ui);
+if(!studio){if(document.body)ui();else document.addEventListener('DOMContentLoaded',ui);}
 window.MioCivInstitutions={current,install,validate:x=>InstitutionCatalog.validate(x)};
 })();
 /* Pacchetto dichiarativo: nessun codice, validazione preventiva, commit unico nel Gioco. */
@@ -4112,4 +4133,86 @@ function install(raw){
  return pack;
 }
 window.MioCivAtlasProject={schema,validate,exportProject,install};
+})();/* Istituzioni: sezione nativa dell'Atlante Studio, usa il contratto condiviso. */
+(function(){
+'use strict';
+let selected='',query='',error='',notice='';
+const names={authority:'Autorità',legitimacy:'Legittimazione',duration:'Durata',reaction:'Gestione delle contestazioni',orientation:'Orientamento'};
+const labels={
+ authority:{accentrata:'Accentrata',condivisa:'Condivisa',distribuita:'Distribuita'},
+ legitimacy:{anzianita:'Anzianità',esperienza:'Esperienza',ereditarieta:'Ereditarietà',elezione:'Elezione',forza:'Forza',riconoscimento:'Riconoscimento collettivo',altro:'Altro'},
+ duration:{permanente:'Permanente',temporanea:'Temporanea',rotazione:'A rotazione',mandato:'Mandato definito',revocabile:'Revocabile'},
+ reaction:{mediazione:'Mediazione',votazione:'Votazione',revisione:'Revisione collegiale','decisione-guida':'Decisione della guida',sostituzione:'Sostituzione dei responsabili'},
+ orientation:{accentrato:'Accentrato',condiviso:'Condiviso',distribuito:'Distribuito'},
+ scope:{generale:'Decisioni comuni',sociale:'Questioni sociali',risorse:'Gestione risorse',controversie:'Giustizia e controversie',difesa:'Difesa',lavoro:'Coordinamento del lavoro',esplorazione:'Esplorazione'}
+};
+const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','"':'&quot;',"'":'&#39;'}[c]));
+function read(){return MioCivInstitutions.current();}
+function save(cat){MioCivInstitutions.install(cat);notice='Modifiche validate e salvate nel catalogo locale.';error='';}
+function field(title,name,val,multiline=false){
+ return '<label class="st-field"><span>'+h(title)+'</span>'+(multiline?'<textarea data-ins-field="'+h(name)+'" rows="3">'+h(val)+'</textarea>':'<input type="text" data-ins-field="'+h(name)+'" value="'+h(val)+'">')+'</label>';
+}
+function menu(title,key,item){
+ return '<label class="st-field"><span>'+h(title)+' — caratteristica</span><select data-ins-code="'+h(key)+'">'+InstitutionCatalog.categories[key].map(code=>'<option value="'+h(code)+'"'+(item[key].code===code?' selected':'')+'>'+h(labels[key]?.[code]||code)+'</option>').join('')+'</select></label>';
+}
+function render(host){
+ const cat=read(),items=cat.institutions;
+ if(!items.some(x=>x.id===selected))selected=items[0]?.id||'';
+ const item=items.find(x=>x.id===selected);
+ const filtered=items.filter(x=>(x.name+' '+x.id+' '+x.description).toLocaleLowerCase('it').includes(query.toLocaleLowerCase('it')));
+ host.innerHTML='<div class="st-worktop"><span class="st-kicker">Atlante Studio · catalogo autonomo</span><h1>Le istituzioni</h1><p>Definisci il governo, le sue competenze e le sue caratteristiche. Le regole e gli effetti restano di proprietà del motore del Gioco.</p></div>'+
+ '<div class="st-ins-layout"><aside class="st-ins-list"><div class="st-row"><strong>Catalogo delle Istituzioni</strong><span class="st-badge">'+items.length+'</span></div>'+
+ '<input class="st-search" data-ins-search type="search" placeholder="Cerca un’istituzione" aria-label="Cerca istituzione" value="'+h(query)+'">'+
+ '<button type="button" class="st-btn st-btn-primary" data-ins-action="new">＋ Nuova istituzione</button>'+
+ '<div class="st-ins-items">'+(filtered.map(x=>'<button class="st-event '+(x.id===selected?'active':'')+'" type="button" data-ins-select="'+h(x.id)+'"><strong>'+h(x.name)+'</strong><small>'+h(x.id)+'</small></button>').join('')||'<p class="st-muted">Nessuna istituzione corrisponde alla ricerca.</p>')+'</div></aside>'+
+ '<div class="st-ins-editor">'+(item?'<div class="st-row"><span class="st-badge">Istituzione configurabile</span><button class="st-btn" type="button" data-ins-action="duplicate">Duplica</button><button class="st-btn st-btn-danger" type="button" data-ins-action="delete">Elimina</button></div>'+
+ '<h2>'+h(item.name)+'</h2><p class="st-muted">Ogni modifica viene validata. L’ID stabile identifica l’istituzione negli eventi: rinominarlo può invalidare collegamenti esistenti.</p>'+
+ '<section class="st-panel"><h3>Identità</h3>'+field('ID stabile','id',item.id)+field('Nome','name',item.name)+field('Descrizione','description',item.description,true)+'</section>'+
+ '<div class="st-ins-grid">'+Object.entries(names).map(([key,title])=>'<section class="st-panel"><h3>'+h(title)+'</h3>'+menu(title,key,item)+field('Descrizione libera',key+'.text',item[key].text,true)+'</section>').join('')+'</div>'+
+ '<section class="st-panel"><h3>Ambito delle competenze</h3><p>Puoi selezionare più competenze contemporaneamente; almeno una è richiesta.</p><div class="st-ins-scopes">'+InstitutionCatalog.categories.scope.map(code=>{const value=item.scope.find(x=>x.code===code);return '<div class="st-ins-scope"><label><input type="checkbox" data-ins-scope="'+h(code)+'"'+(value?' checked':'')+'> '+h(labels.scope[code])+'</label>'+(value?field('Descrizione competenza','scope.'+code,value.text,true):'')+'</div>';}).join('')+'</div></section>':
+ '<section class="st-panel"><h3>Nessuna istituzione</h3><p>Seleziona «Nuova istituzione» per iniziare.</p></section>')+
+ '<div class="st-row"><span role="status" class="st-ins-status" style="color:'+(error?'#f4a898':'#b8d9ca')+'">'+h(error||notice)+'</span><button class="st-btn st-btn-primary" type="button" data-ins-action="save">Convalida catalogo</button></div></div></div>';
+}
+function mount(host){
+ if(!host)return;
+ render(host);
+ host.oninput=e=>{if(e.target.matches('[data-ins-search]')){query=e.target.value;const list=host.querySelector('.st-ins-items');if(list){const focus=document.activeElement;render(host);host.querySelector('[data-ins-search]')?.focus();host.querySelector('[data-ins-search]')?.setSelectionRange(query.length,query.length);}}};
+ host.onchange=e=>{
+  const cat=read(),item=cat.institutions.find(x=>x.id===selected);if(!item)return;
+  const target=e.target;let changed=false;
+  if(target.hasAttribute('data-ins-field')){
+   const key=target.dataset.insField,val=target.value;
+   if(key.startsWith('scope.')){const scope=item.scope.find(x=>x.code===key.slice(6));if(scope)scope.text=val;}
+   else if(key.includes('.')){const [k,sub]=key.split('.');item[k][sub]=val;}
+   else item[key]=val;
+   if(key==='id')selected=val;
+   changed=true;
+  }else if(target.hasAttribute('data-ins-code')){item[target.dataset.insCode].code=target.value;changed=true;}
+  else if(target.hasAttribute('data-ins-scope')){
+   const code=target.dataset.insScope;
+   if(target.checked)item.scope.push({code,text:labels.scope[code]||code});
+   else item.scope=item.scope.filter(x=>x.code!==code);
+   changed=true;
+  }
+  if(changed){try{save(cat);render(host);}catch(ex){error=ex.message;render(host);}}
+ };
+ host.onclick=e=>{
+  const b=e.target.closest('[data-ins-select],[data-ins-action]');if(!b)return;
+  if(b.dataset.insSelect){selected=b.dataset.insSelect;notice='';error='';render(host);return;}
+  const act=b.dataset.insAction;
+  if(act==='save'){try{save(read());}catch(ex){error=ex.message;}render(host);return;}
+  const cat=read(),item=cat.institutions.find(x=>x.id===selected);
+  if(act==='new'||act==='duplicate'){
+   let n=1,id;do{id='istituzione-'+n++;}while(cat.institutions.some(x=>x.id===id));
+   const next=act==='duplicate'&&item?JSON.parse(JSON.stringify(item)):InstitutionCatalog.newInstitution(id);
+   next.id=id;if(act==='duplicate')next.name+=' (copia)';
+   cat.institutions.push(next);selected=id;query='';
+  }else if(act==='delete'&&item){
+   if(!confirm('Eliminare '+item.name+' dal catalogo? Verifica gli eventi che la richiamano.'))return;
+   cat.institutions=cat.institutions.filter(x=>x.id!==selected);selected=cat.institutions[0]?.id||'';
+  }else return;
+  try{save(cat);render(host);}catch(ex){error=ex.message;render(host);}
+ };
+}
+window.MioCivInstitutionStudio={mount};
 })();</script></body></html>
