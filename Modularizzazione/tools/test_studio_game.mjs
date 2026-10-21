@@ -423,6 +423,23 @@ try{
   S=JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local'));
   EventLab.processDeferred();
   if(S.regions[settlement.id].food!==afterDue)throw Error('Stock differito duplicato dopo ricaricamento');
+  // Verifica dedicata del contratto del nuovo evento decisionale.
+  {
+   const event={mode:'registry',id:'decisione-crisi-scorte',title:'Il peso delle ultime provviste',
+    text:'Una decisione sulle riserve alimentari.',
+    conditions:[{op:'state.check',param:'regione.autonomia',compare:'lte',target:'main',value:3,context:''},{op:'day.gte',value:10}],
+    choices:[
+     {id:'pasto-comunitario',label:'Pasto comunitario',description:'Spendere due cibo',
+      when:[{op:'state.check',param:'regione.cibo_accessibile',compare:'gte',target:'main',value:2,context:''}],
+      actions:[{op:'stock.food.delta',target:'main',value:-2},{op:'morale.delta',value:1}]},
+     {id:'conservare-scorte',label:'Conservare',description:'Non spendere cibo',actions:[]}],
+    delivery:'decision',activation:EventSchedule59.defaults()};
+   const catalog=JSON.parse(JSON.stringify(S.unifiedCatalog));
+   catalog.events.push(event);
+   UnifiedCatalog44.clean(catalog);
+   const preview=EventLab.sandboxChoice(event,event.choices[0],null);
+   if(!preview.supported||!preview.isolated)throw Error('Anteprima risorse non disponibile');
+  }
   out.ok=true;out.id=id;out.follow=followId;out.activated=activated;out.moraleFrom=initialMorale;out.moraleTo=S.morale;out.foodFrom=initialFood;out.foodTo=initialFood-1;out.repeatPrevented=!twice;
  }catch(e){out.error=String(e.stack||e);}
  const el=document.createElement('pre');el.id='miociv-e2e';el.textContent=JSON.stringify(out);document.body.append(el);
