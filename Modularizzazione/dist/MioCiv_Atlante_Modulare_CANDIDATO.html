@@ -4882,7 +4882,20 @@ function onClick(ev){
  if(action==='reset'){if(confirm('ATTENZIONE: Ripristina sostituisce tutte le modifiche locali con il catalogo iniziale di questo HTML. Prima scaricheremo automaticamente un backup JSON. Continuare?')){exportCatalog();api.reset();state.selected=data().events.find(x=>x.mode==='registry')?.id||null;render();msg('Catalogo ripristinato. Backup JSON richiesto prima del ripristino.');}return;}
  if(action==='new'){patch(d=>{const id=unique(d,'evento-nuovo');d.events.push({mode:'registry',id,title:'Un nuovo incontro',text:'Racconta cosa accade alla comunità.',conditions:[Object.assign(UnifiedConditionBridge511.default('tempo.alba'),{compare:'gte',value:1})],choices:[{id:'scelta-1',label:'Prima risposta',description:'Descrivi la decisione.',actions:[]}],delivery:'decision',activation:EventSchedule59.defaults()});state.selected=id;state.section='identity';state.view='edit';});return;}
  if(action==='duplicate'){patch(d=>{const e=d.events.find(x=>x.id===state.selected);if(e.mode!=='registry')throw Error('Non duplicare gli eventi nativi');const copy=clone(e);copy.id=unique(d,e.id+'-copia');d.events.push(copy);state.selected=copy.id;state.section='identity';});return;}
- if(action==='delete'){if(!confirm('Eliminare questo evento dal catalogo?'))return;patch(d=>{const i=d.events.findIndex(x=>x.id===state.selected&&x.mode==='registry');if(i<0)throw Error('I contratti nativi non possono essere eliminati qui');d.events.splice(i,1);state.selected=d.events.find(x=>x.mode==='registry')?.id||d.events[0].id;});return;}
+ if(action==='delete'){
+  const current=pick(data());
+  const incoming=data().events.filter(e=>e.id!==current.id&&[
+    ...(e.conditions||[]),
+    ...(e.choices||[]).flatMap(c=>c.when||[])
+   ].some(c=>c.op==='state.check'&&c.param==='civ.evento_completato'&&
+     typeof c.context==='string'&&c.context.split('#')[0]===current.id));
+  const notice=incoming.length
+    ?'ATTENZIONE: Questo evento è un prerequisito per '+incoming.length+' altro/i evento/i:\n'+
+      incoming.map(e=>'• '+e.title+' ('+e.id+')').join('\n')+
+      '\n\nEliminandolo, questi collegamenti non potranno più attivarsi. Vuoi eliminarlo comunque?'
+    :'Eliminare questo evento dal catalogo?';
+  if(!confirm(notice))return;
+  patch(d=>{const i=d.events.findIndex(x=>x.id===state.selected&&x.mode==='registry');if(i<0)throw Error('I contratti nativi non possono essere eliminati qui');d.events.splice(i,1);state.selected=d.events.find(x=>x.mode==='registry')?.id||d.events[0].id;});return;}
  if(action==='add-condition'){patch(d=>{const e=pick(d);if(e.conditions.length>=5)throw Error('Massimo cinque condizioni');const used=new Set(e.conditions.filter(c=>c.op==='state.check').map(c=>c.param+':'+c.target+':'+c.compare));const spec=Object.keys(specs).find(k=>!used.has(k+':'+(specs[k].scope==='regional'?'main':'global')+':eq'));e.conditions.push(UnifiedConditionBridge511.default(spec||'tempo.alba'));});return;}
  if(action==='remove-condition'){patch(d=>{const e=pick(d);if(e.conditions.length<=1)throw Error('Serve almeno una condizione');e.conditions.splice(Number(info),1);});return;}
  if(action==='convert-condition'){patch(d=>{pick(d).conditions[Number(info)]=UnifiedConditionBridge511.default('tempo.alba');});return;}
