@@ -101,6 +101,7 @@ function browserProbe(){
     throw Error('Ritardo spedizione non persistito');
   // Rimozione editoriale e disattivazione effettiva non sono sinonimi.
   click('select','predatore-caccia');
+  click('section','activation');
   const nativeDay=root.querySelector('[data-kind="native-start"][data-key="nativeStartDay"]');
   if(!nativeDay)throw Error('Editor giorno attivazione predatore assente');
   nativeDay.value='55';
