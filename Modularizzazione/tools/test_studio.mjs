@@ -59,6 +59,17 @@ function browserProbe(){
   socialDay.dispatchEvent(new Event('change',{bubbles:true}));
   if(window.AtlasCatalogAPI.snapshot().events.find(x=>x.id==='prima-voce')?.nativeStartDay!==33)
     throw Error('Prima alba sociale non persistita nel catalogo');
+  // La Prima Voce deve configurare un punteggio realmente usato da adoptInstitution.
+  click('select','prima-voce');
+  const governance=root.querySelector('[data-kind="institution-authority"][data-key="council"]');
+  if(!governance)throw Error('Editor governi di Prima Voce assente');
+  governance.value='4';
+  governance.dispatchEvent(new Event('change',{bubbles:true}));
+  const foundation=window.AtlasCatalogAPI.snapshot().events.find(x=>x.id==='prima-voce')?.foundation;
+  if(foundation?.authorityPoints?.council!==4)throw Error('Punteggio del consiglio non persistito');
+  // Controllare anche la validazione dell'intero catalogo e l'identita' degli altri governi.
+  if(!['chief','assembly','guides'].every(id=>Number.isInteger(foundation.authorityPoints[id])))
+    throw Error('La configurazione delle istituzioni ha cancellato altri governi');
   // Spedizioni: la scelta dell'editor aggiorna il parametro letto dal flusso originale.
   click('select','sped-isolamento');
   const expeditionDelay=root.querySelector('[data-kind="expedition-delay"][data-key="expeditionExtraDelay"]');
