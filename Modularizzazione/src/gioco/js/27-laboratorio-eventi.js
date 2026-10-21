@@ -141,12 +141,13 @@ const EventLab={
   if(!save(true)){st.enabled=!st.enabled;throw Error('Salvataggio attivazione fallito.');}
   return st.enabled;
  },
- evaluateNow(){
+ evaluateNow(forceEventId=null){
+  if(forceEventId!==null&&forceEventId!=='governo-riconoscimento')return false;
   const st=this.state(),pack=st.pack;
-  if(!st.enabled||pack.schema!==EventLabRules.schema||S.pending||S.expeditionReports?.length||S.eventLab.lastActivationDay===S.day)return false;
+  if(!st.enabled||pack.schema!==EventLabRules.schema||S.pending||S.expeditionReports?.length||(forceEventId===null&&S.eventLab.lastActivationDay===S.day))return false;
   const facts={day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()},seed=S.world?.seed||'';
   const candidates=[],institutionalPilotReady=this.institutionPilotReady();
-  for(const e of pack.drafts.filter(e=>!e.triggerSource&&!Object.hasOwn(NativeSlotRegistry,e.id)&&!S.eventPack?.events?.some(x=>x.id===e.id))){
+  for(const e of pack.drafts.filter(e=>(forceEventId===null||e.id===forceEventId)&&!e.triggerSource&&!Object.hasOwn(NativeSlotRegistry,e.id)&&!S.eventPack?.events?.some(x=>x.id===e.id))){
    if((e.id==='governo-fondazione'||e.id==='governo-riconoscimento')&&!institutionalPilotReady)continue;
    if(e.id==='governo-fondazione'&&S.social?.formative?.institution)continue;
    if(e.id==='governo-riconoscimento'&&(S.social?.formative?.institutionSelection||!S.social?.formative?.institution))continue;
