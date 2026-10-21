@@ -4414,7 +4414,8 @@ const groupName=g=>({
  'Tempo':'Tempo','Società':'Società','Fauna':'Fauna','Ecologia':'Ecologia'}[g]||g||'Altri');
 const groups=[...new Set(Object.values(specs).map(s=>groupName(s.group)))].sort((a,b)=>a.localeCompare(b,'it'));
 const data=()=>api.snapshot();
-const current=()=>data().events.find(e=>e.id===state.selected&&e.mode==='registry')||null;
+const allowed=e=>e.mode==='registry'||(e.mode==='native-presentation'&&!['tutorial','origin'].includes(e.kind));
+const current=()=>data().events.find(e=>e.id===state.selected&&allowed(e))||null;
 function msg(value,error=false){state.message=value;state.error=error;const box=by('stMessage');if(box){box.textContent=value;box.style.color=error?'#ffd2a1':'#bedbcb';}}
 function patch(fn,silent=false){
  const oldSelection=state.selected;
@@ -4461,14 +4462,14 @@ function render(){
 }
 function library(d){
  const q=state.search.toLocaleLowerCase('it');
- const filtered=d.events.filter(e=>e.mode==='registry'&&(!q||(e.id+' '+e.title+' '+e.text).toLocaleLowerCase('it').includes(q)));
+ const filtered=d.events.filter(e=>allowed(e)&&(!q||(e.id+' '+e.title+' '+e.text).toLocaleLowerCase('it').includes(q)));
  return filtered.map(e=>'<button type="button" class="st-event '+(state.selected===e.id?'active':'')+'" data-act="select" data-info="'+esc(e.id)+'"><strong><span class="st-dot '+(e.mode==='native-presentation'?'native':'')+'"></span>'+esc(e.title)+'</strong><small>'+esc(prettyMode(e))+' · '+esc(e.id)+'</small></button>').join('')||'<p class="st-empty">Nessun evento corrisponde ai filtri.</p>';
 }
 function main(e,d){
  const title=state.view==='edit'?(e?.title||'Seleziona un evento'):state.view==='map'?'Mappa delle cause':state.view==='archive'?'Archivio storico':state.view==='timeline'?'Cronologia degli eventi':'Registro delle capacità';
  const intro=state.view==='edit'?'Una storia personalizzabile, collegata ai parametri effettivi del Gioco.':state.view==='map'?'I collegamenti di attivazione già eseguibili restano distinti dalle schede documentali.':state.view==='archive'?'Una memoria del progetto, non un elenco di eventi automaticamente giocabili.':state.view==='timeline'?'Sequenza editoriale ordinata per prima alba possibile, con eventi nativi e programmabili distinti.':'125 parametri e 22 operazioni realmente dichiarate dal motore.';
  return '<div class="st-worktop"><span class="st-kicker">'+esc(state.view==='edit'?'Laboratorio narrativo · '+(e?.id||'nessun evento'):'Atlante universale')+'</span><h1>'+esc(title)+'</h1><p>'+esc(intro)+'</p>'+
- (state.view==='edit'&&e?'<div class="st-row"><span class="st-badge">'+esc(prettyMode(e))+'</span>'+ (e.mode==='registry'?button('Duplica','duplicate')+button('Elimina','delete','','st-btn-danger'):'<span class="st-muted">Effetti nativi protetti</span>')+'</div><nav class="st-progress" aria-label="Sezioni evento">'+sections.map(([id,label])=>'<button type="button" class="'+(state.section===id?'on':'')+'" data-act="section" data-info="'+id+'">'+esc(label)+'</button>').join('')+'</nav>':'')+'</div>'+
+ (state.view==='edit'&&e?'<div class="st-row"><span class="st-badge">'+esc(prettyMode(e))+'</span>'+ (e.mode==='registry'?button('Duplica','duplicate')+button('Elimina','delete','','st-btn-danger'):'<span class="st-muted">Contratto originale · validazione attiva</span>')+'</div><nav class="st-progress" aria-label="Sezioni evento">'+sections.map(([id,label])=>'<button type="button" class="'+(state.section===id?'on':'')+'" data-act="section" data-info="'+id+'">'+esc(label)+'</button>').join('')+'</nav>':'')+'</div>'+
  '<div class="st-content">'+(state.view==='edit'?editor(e):state.view==='map'?map(d):state.view==='archive'?archive(d):state.view==='timeline'?timeline(d):registryView())+'</div>';
 }
 function editor(e){
@@ -4884,7 +4885,7 @@ function onClick(ev){
  if(action==='registryTab'){state.registryTab=info;render();return;}
  if(action==='chain-select'){const e=current();if(e?.choices?.some(c=>c.id===info)){state.chainSelection[e.id]=info;render();}return;}
  if(action==='section'){state.section=info;render();return;}
- if(action==='select'){if(!data().events.some(e=>e.id===info&&e.mode==='registry')){msg('I nativi sono consultabili soltanto nell’archivio storico.',true);return;}state.selected=info;state.view='edit';state.section='identity';render();return;}
+ if(action==='select'){if(!data().events.some(e=>e.id===info&&allowed(e))){msg('Tutorial e Origini restano fuori dall’editor universale.',true);return;}state.selected=info;state.view='edit';state.section='identity';render();return;}
  if(action==='open-map-node'){state.selected=info;state.view='edit';state.section='links';render();return;}
  if(action==='import'){by('stImportInput').click();return;}
  if(action==='load-diagnostic'){by('stDiagnosticInput').click();return;}
