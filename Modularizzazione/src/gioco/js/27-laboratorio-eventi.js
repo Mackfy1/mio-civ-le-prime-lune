@@ -226,7 +226,7 @@ const EventLab={
   // Anteprima isolata delle stesse operazioni su scorte e morale usate dal commit.
   // Nessun salvataggio e nessuna variazione della partita originale.
   if(ch.actions.length>0&&ch.actions.every(a=>!Object.hasOwn(a,'delayDays')&&
-      (a.op==='morale.delta'||/^stock\\.(food|wood|material|medicinal|forage)\\.delta$/.test(a.op)))){
+      (a.op==='morale.delta'||/^stock\.(food|wood|material|medicinal|forage)\.delta$/.test(a.op)))){
    const next=JSON.parse(JSON.stringify(S));
    const before={morale:next.morale,stocks:UnifiedCatalogFacts55.stocks()},changes=[];
    for(const action of ch.actions){
