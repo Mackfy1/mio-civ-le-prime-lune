@@ -379,7 +379,7 @@ function exportCatalog(){
  try{const d=api.validate(data());const blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='MioCiv_Atlante_Studio_Catalogo_3_5_CANDIDATO.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);msg('Catalogo verificato ed esportato: '+d.events.length+' eventi.');}
  catch(err){msg('Esportazione bloccata: '+err.message,true);}
 }
-async async function importDiagnostic(ev){
+async function importDiagnostic(ev){
  const file=ev.target.files?.[0];
  if(!file)return;
  try{
