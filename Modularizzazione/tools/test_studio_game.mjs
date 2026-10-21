@@ -96,6 +96,17 @@ try{
   S.eventLab.ledger={};
   S.eventLab.lastActivationDay=null;
   S.day=12;
+  // Migrazione salvataggio precedente, privo della coda differita.
+  const legacySave=JSON.parse(JSON.stringify(S));
+  delete legacySave.eventLab.deferred;
+  const migrated=normalizeSave(legacySave);
+  if(!Array.isArray(migrated.eventLab.deferred)||migrated.eventLab.deferred.length)
+    throw Error('Un salvataggio precedente non riceve la coda differita vuota');
+  // Voci già applicate restano concluse dopo la normalizzazione.
+  const persistedDue=JSON.parse(JSON.stringify(S));
+  persistedDue.eventLab.deferred=[{id:'regressione:conclusa',eventId:'test',choiceId:'scelta',dueDay:5,action:{op:'morale.delta',value:1},status:'done',resolvedDay:5}];
+  const normalizedDue=normalizeSave(persistedDue);
+  if(normalizedDue.eventLab.deferred[0]?.status!=='done')throw Error('Migrazione perde un effetto già concluso');
   const orCase={conditions:[{op:'day.gte',value:1},{op:'population.gte',value:99999}],choices:[],conditionMode:'or'};
   const andCase={...orCase,conditionMode:'and'};
   const facts={day:12,population:5,morale:50,stock:{}};
