@@ -220,7 +220,7 @@ const UnifiedCatalogRules44={
  const embeddedProject=embeddedNode?JSON.parse(embeddedNode.textContent):null;
  const base=embeddedProject?embeddedProject.catalog:JSON.parse($('unifiedCatalogData').textContent);
  const baseline=[];
- const key=embeddedProject?'miociv-atlante-progetto-'+embeddedProject.id:'miociv-atlante-catalogo-v529',previousKey='miociv-atlante-catalogo-v528';
+ const key=embeddedProject?'miociv-atlante-progetto-'+embeddedProject.id:'miociv-atlante-studio-v2-pulito',previousKey='miociv-atlante-catalogo-v528';
  const reserved=Object.fromEntries(AtlasEditor.nativeSlotIds().map(id=>[id,true]));
  const validate=p=>UnifiedCatalogRules44.clean(Array.isArray(p?.events)?{...p,events:p.events.filter(e=>e.mode!=='native-presentation')}:p,[],{},[]);
  let catalog=validate(base),chosen=catalog.events[0]?.id??null,phase='travel';
@@ -710,7 +710,7 @@ const UnifiedCatalogRules44={
   }
  }
  try{
-  const saved=localStorage.getItem(key)||(embeddedProject?null:localStorage.getItem(previousKey))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v527'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v526'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v525'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v524'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v523'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v522'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v521'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v520'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v519'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v518'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v517'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v516'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v515'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v514'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v513'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v512'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v511'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v510'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v59'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v58'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v57'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v56'))||(embeddedProject?null:localStorage.getItem('miociv-atlante-catalogo-v44'));
+  const saved=localStorage.getItem(key);
   if(saved){
    // Preserva gli eventi dichiarativi dell'utente; scarta i record nativi.
    catalog=validate(JSON.parse(saved));
