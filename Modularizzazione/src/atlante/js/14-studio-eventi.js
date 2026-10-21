@@ -127,12 +127,14 @@ function editor(e){
  if(state.section==='links')return links(e);
  return test(e);
 }
+const FIRST_VOICE_SOURCE_TEXT='Nelle prime albe, fra le necessità del campo e le decisioni quotidiane, emerge il bisogno di riconoscere una forma di coordinamento.\\n\\nA chi affidare le decisioni comuni? Nessuna scelta crea un potere assoluto: le persone potranno continuare a sostenere o contestare le decisioni della guida.';
+function nativeNarrativeForEditor(e){return e.id==='prima-voce'&&e.text==='{{originale}}'?FIRST_VOICE_SOURCE_TEXT.replaceAll('\\\\n','\\n'):e.text;}
 function nativeEditorSections(e){
  const continuation=e.id==='prima-voce'?'criteri-guide':e.id==='criteri-guide'?'prima-voce':null;
  const bridge=continuation?'<div class="st-subcard"><h4>Catena istituzionale</h4><p>La Prima Voce fonda il governo; Il riconoscimento delle guide ne definisce i criteri. Entrambi usano SocialEngine.</p>'+button(e.id==='prima-voce'?'Apri Il riconoscimento delle guide':'Apri La Prima Voce','select',continuation)+'</div>':'';
  if(state.section==='identity')return panel('Identità e storia · '+e.id,'Campi narrativi editabili; ID e motore originale invariati.',
   field('Titolo mostrato nel Gioco',e.title,{kind:'native',key:'title'})+
-  field('Testo narrativo',e.text,{kind:'native',key:'text',multiline:true,long:true})+
+  field('Testo narrativo',nativeNarrativeForEditor(e),{kind:'native',key:'text',multiline:true,long:true})+
   '<p class="st-hint">ID stabile: '+esc(e.id)+' · Motore: '+esc(e.activation?.engine||e.runtime)+'</p>');
  if(state.section==='activation')return panel('Attivazione nativa · '+e.id,'Il motore originale resta proprietario dell’attivazione.',
   (['memoria-scorte','prima-voce','oltre-visibile','primo-patto','primo-boccone','uno-molti','confini','via-forza','peso-riforma','predatore-campo','predatore-caccia','predatore-raccolta'].includes(e.id)?field('Prima alba consentita (1–3600)',e.nativeStartDay??(e.id==='prima-voce'?12:1),{kind:'native-start',key:'nativeStartDay'}):'')+
