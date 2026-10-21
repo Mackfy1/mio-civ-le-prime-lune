@@ -3745,6 +3745,33 @@ const UnifiedCatalogRules44={
     ed.append(eNode('h4','Scelta · '+ch.id));
     field(ed,'Etichetta',ch.label,v=>{ch.label=v});
     field(ed,'Descrizione',ch.description,v=>{ch.description=v},'multiline');
+    // Requisiti per ogni scelta, separati dalle condizioni di attivazione evento.
+    // Stesso contratto state.check letto dal Gioco, nessun codice nel JSON.
+    const requirementKeys=Object.entries(UnifiedConditionBridge511.specs)
+      .map(([key,spec])=>[key,spec.group+' · '+spec.label])
+      .sort((a,b)=>a[1].localeCompare(b[1],'it'));
+    for(const requirement of ch.when||[]){
+      const spec=UnifiedConditionBridge511.spec(requirement.param);
+      ed.append(eNode('h4','Requisito scelta · '+ch.id));
+      picker(ed,'Requisito · Parametro',requirementKeys,requirement.param,v=>{
+        Object.assign(requirement,UnifiedConditionBridge511.default(v));
+      });
+      picker(ed,'Requisito · Confronto',UnifiedConditionBridge511.operators(spec).map(op=>[op,op]),requirement.compare,v=>{requirement.compare=v});
+      if(spec.scope==='regional')picker(ed,'Requisito · Insediamento',[['main','Insediamento più popoloso'],...Array.from({length:10},(_,i)=>['r'+(i+1),'Regione '+(i+1)])],requirement.target,v=>{requirement.target=v});
+      if(spec.type==='number')field(ed,'Requisito · Soglia numerica',requirement.value,v=>{requirement.value=v},'number');
+      else if(spec.type==='boolean')picker(ed,'Requisito · Vero o falso',[['true','Sì'],['false','No']],String(requirement.value),v=>{requirement.value=v==='true'});
+      else if(spec.type==='string')field(ed,'Requisito · Testo esatto',requirement.value,v=>{requirement.value=v});
+      else picker(ed,'Requisito · Valore',spec.values.map(v=>[v,v]),requirement.value,v=>{requirement.value=v});
+      if(spec.contextKey)field(ed,'Requisito · ID di contesto',requirement.context,v=>{requirement.context=v});
+    }
+    if(!ch.when||ch.when.length<3)button(ed,'＋ Requisito scelta',()=>commit(()=>{
+      ch.when??=[];
+      ch.when.push({...UnifiedConditionBridge511.default('tempo.alba'),compare:'gte',value:1});
+    }));
+    if(ch.when?.length)button(ed,'− Ultimo requisito scelta',()=>commit(()=>{
+      ch.when.pop();if(!ch.when.length)delete ch.when;
+    }));
+    if(ch.when?.length)ed.append(eNode('p','La scelta viene mostrata solo se TUTTI i suoi requisiti sono veri nel Gioco. Senza requisiti rimane sempre disponibile.'));
     for(const action of ch.actions){
      picker(ed,'Operazione',actionOptions56,action.op,v=>{
       if(v==='species.knowledge.gain'){Object.keys(action).forEach(k=>delete action[k]);Object.assign(action,SpeciesKnowledgeContract13.defaultAction());}
