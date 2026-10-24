@@ -313,7 +313,7 @@ const ClothingDiscovery={
   // Le sole risorse accumulate non sbloccano nulla: serve una pratica reale.
   if(animalGained>0)t.evidence+=Math.min(1,animalGained)*.12;
   if(roughProduced>0)t.craftPractice+=roughProduced;
-  if(t.evidence<2||t.craftPractice<4)return false;
+  if(t.evidence<2||t.craftPractice<4||roughProduced<=0)return false;
   // Tentativo tecnico periodico in base all'esperienza, mai un timer gratuito.
   t.attempts++;
   const probability=clamp(.05+.005*(t.evidence-2)+.004*(t.craftPractice-4),.05,.35);
