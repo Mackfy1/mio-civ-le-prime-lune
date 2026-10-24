@@ -1,5 +1,25 @@
 # Stato ufficiale — Mio Civ — Le Prime Lune
 
+## Pipeline permanente di integrazione e pubblicazione
+
+Il workflow `.github/workflows/verifica-rilascio-fix42.yml` mantiene il percorso storico per non interrompere gli eventuali controlli richiesti, ma contiene ora la pipeline permanente **Mio Civ - Pipeline permanente**.
+
+- Su ogni PR verso `main`, indipendentemente dal nome della branch: ricostruisce entrambi gli HTML dai moduli sorgente, calcola le nuove impronte nelle copie di lavoro, verifica la build, JS/JSON, istituzioni, catalogo Atlante, browser reale, predatori, spedizioni, decisioni sociali e import/export.
+- Il risultato verificato è pubblicato come **artifact** GitHub Actions. Una PR non deve modificare a mano i due HTML generati per ottenere i test verdi.
+- Dopo il **merge** su `main`, lo stesso workflow ricostruisce e ricontrolla; soltanto se tutti i test passano, `pubblica-main` registra automaticamente gli HTML e le impronte nella branch ufficiale. Se non cambia nulla, non crea commit.
+- Se `main` applica protezioni che impediscono ai GitHub Actions bot di fare push, la pubblicazione fallisce visibilmente e gli artifact restano disponibili; occorre autorizzare tale push o utilizzare una PR automatica. Non ignorare un job `pubblica-main` rosso.
+- La suite riguarda il progetto editoriale attualmente incorporato (37 eventi), quindi quando si modifica intenzionalmente il contenuto del progetto bisogna aggiornare insieme i relativi contratti/test, non indebolire o saltare le verifiche.
+- Il vecchio workflow dello Studio vuoto continua a servire le sole branch storiche; la sincronizzazione FIX42 specifica è archiviata.
+
+### Procedura ordinaria
+
+1. Creare una branch da `main`, modificare solo `Modularizzazione/src/` (e, se necessario, i test).
+2. Aprire una PR su `main`; attendere `verifica-build` e `prova-browser` entrambi verdi.
+3. Unire la PR dopo la revisione; controllare anche il job `pubblica-main` sull'evento push verso `main`.
+4. Prima di dichiarare la release ufficiale, aggiornare `STATO_PROGETTO.md` e accertarsi che le build nel dist corrispondano ai sorgenti approvati.
+
+**Nota:** l'obbligatorietà del controllo verde nelle regole di protezione della branch deve essere configurata su GitHub (Rulesets/Branch protection). Il solo workflow non può impedire a un amministratore di forzare un merge.
+
 ## Rilascio integrato FIX42 + Atlante progetto 23 ottobre 2026
 
 **Fonte ufficiale:** sorgenti in `Modularizzazione/src/`, configurazioni in `Modularizzazione/config/`, HTML autonomi in `Modularizzazione/dist/`. La branch di integrazione è `release/fix42-atlante23-ci-20261024`, PR #29. La sezione storica successiva descrive le release precedenti e non sostituisce questo stato aggiornato.
