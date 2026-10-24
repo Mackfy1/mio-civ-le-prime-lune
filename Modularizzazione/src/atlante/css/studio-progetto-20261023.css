@@ -402,3 +402,15 @@ body.atlas-studio-mode > :not(#atlasStudioApp){display:none!important}
 #atlasStudioApp .st-map-card text{pointer-events:none}.st-map-card .title{fill:#f8ead0;font:bold 13px Georgia,serif}.st-map-card .meta{fill:#afc8bc;font:10px system-ui}.st-map-card .badge{fill:#e2bd7c;font:bold 9px system-ui}
 #atlasStudioApp .st-map-legend{display:flex;gap:16px;flex-wrap:wrap;color:#b9cbc2;font-size:11px;margin:10px 0}.st-map-legend span:before{content:"";display:inline-block;width:18px;height:3px;background:#d2b06f;margin-right:6px;vertical-align:middle}.st-map-legend span.choice:before{background:#9cc3b2}
 @media(max-width:700px){#atlasStudioApp .st-chrono-board:before{left:63px}#atlasStudioApp .st-chrono-row{grid-template-columns:48px 16px minmax(0,1fr)}#atlasStudioApp .st-chrono-date{font-size:10px}}
+
+/* Tecnologie: occupa la stessa area centrale di Istituzioni e Religioni. */
+#atlasStudioApp .st-layout:has(#technologyStudioSection){grid-template-columns:80px minmax(0,1fr)!important}
+#atlasStudioApp .st-layout:has(#technologyStudioSection)>.st-library{display:none!important}
+#atlasStudioApp .st-layout:has(#technologyStudioSection)>.st-main{grid-column:2!important;min-width:0;width:100%;overflow:auto!important}
+#technologyStudioSection{width:100%;max-width:none;min-width:0;margin:0;padding:22px 37px 55px;box-sizing:border-box}
+#technologyStudioSection #technologyOverlay{width:100%;min-width:0;box-sizing:border-box}
+#technologyStudioSection #technologyPanel{width:100%;max-width:1280px!important;box-sizing:border-box;margin:0 auto!important}
+#technologyStudioSection #technologyColumns{grid-template-columns:minmax(250px,340px) minmax(0,1fr);gap:24px;align-items:start}
+#technologyStudioSection #technologyList,#technologyStudioSection #technologyDetails{min-width:0;box-sizing:border-box}
+#technologyStudioSection #technologyDetails{padding:0 4px 26px;max-height:none}
+@media(max-width:850px){#technologyStudioSection{padding:15px 12px 35px}#technologyStudioSection #technologyColumns{grid-template-columns:minmax(0,1fr)}#technologyStudioSection #technologyList{max-height:32vh}}
