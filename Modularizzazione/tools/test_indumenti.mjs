@@ -85,5 +85,13 @@ assert.ok(cycle.includes('ClothingEngine.distribution(c,'));
 assert.ok(ui.includes("kind==='group'"));
 assert.ok(ui.includes('ClothingEngine.sewingKnown()?'));
 assert.ok(ui.includes('S.settings.technical?'));
+assert.ok(ui.includes('<h3 class="craft-heading">Attrezzature</h3>'));
+assert.ok(!ui.includes('Le infrastrutture non sono ancora conosciute dalla civiltà.'));
+assert.ok(ui.includes('In stock: '));
+const header=fs.readFileSync(new URL('29-politiche-interfaccia.js',root),'utf8');
+const template=fs.readFileSync(new URL('../template.html',root),'utf8');
+assert.ok(header.includes('materials.total-materials.animal'));
+assert.ok(template.includes('materialsTotalLabel')&&template.includes('materialsBreakdownLabel'));
+
 assert.ok(source.includes('x.secondary===secondary'));
 console.log('PASS: priorità 0, concorrenza lavoro, ledger materiali, produzione condizionata, usura multi-alba, distribuzione per coorte, rischio esposizione');
