@@ -1,0 +1,125 @@
+{
+  "schema": "miociv-technology-discovery-pilot/1.0",
+  "technologyId": "cucitura-pelli",
+  "mode": "experimental-not-integrated",
+  "initial": {
+    "knowledge": "unknown",
+    "adoption": "none",
+    "evidence": 0,
+    "craftPractice": 0,
+    "attempts": 0
+  },
+  "thresholds": {
+    "experiment": 2,
+    "discovery": 4
+  },
+  "events": [
+    {
+      "id": "cucitura-pelli-caccia",
+      "context": "caccia",
+      "title": "Le pelli strappate",
+      "text": "Al rientro dalla caccia, una pelle presenta un taglio irregolare. Qualcuno nota che i margini potrebbero essere riavvicinati anziché scartati.",
+      "choices": [
+        {
+          "id": "recuperare",
+          "label": "Conservare le parti integre",
+          "evidence": 0,
+          "practice": 0
+        },
+        {
+          "id": "osservare",
+          "label": "Esaminare i bordi e le fibre",
+          "evidence": 1,
+          "practice": 0
+        }
+      ],
+      "eligibility": {
+        "requires": "caccia-realizzata",
+        "optional": true
+      }
+    },
+    {
+      "id": "cucitura-pelli-artigianato",
+      "context": "artigianato",
+      "title": "Un piccolo foro",
+      "text": "Lavorando una pelle, un punteruolo apre una serie di fori regolari. Alcuni artigiani provano a far passare legacci attraverso i fori.",
+      "choices": [
+        {
+          "id": "produzione",
+          "label": "Continuare il lavoro ordinario",
+          "evidence": 0,
+          "practice": 0
+        },
+        {
+          "id": "prova",
+          "label": "Dedicare una breve prova alle legature",
+          "evidence": 1,
+          "practice": 1
+        }
+      ],
+      "eligibility": {
+        "requires": "artigianato-attivo",
+        "optional": true
+      }
+    },
+    {
+      "id": "cucitura-pelli-osservazione",
+      "context": "osservazione",
+      "title": "Una cucitura spontanea",
+      "text": "Una vecchia copertura mostra un punto in cui una legatura tiene unite due porzioni di pelle. È un dettaglio facile da ignorare.",
+      "choices": [
+        {
+          "id": "ignorare",
+          "label": "Lasciarla com'è",
+          "evidence": 0,
+          "practice": 0
+        },
+        {
+          "id": "studiare",
+          "label": "Osservarne il fissaggio",
+          "evidence": 1,
+          "practice": 0
+        }
+      ],
+      "eligibility": {
+        "requires": "copertura-in-pelle-presente",
+        "optional": true
+      }
+    },
+    {
+      "id": "cucitura-pelli-tentativo",
+      "context": "artigianato",
+      "title": "Unire due lembi",
+      "text": "L'esperienza raccolta rende plausibile tentare una cucitura più resistente. Nessuno sa se funzionerà.",
+      "choices": [
+        {
+          "id": "rimandare",
+          "label": "Rimandare la prova",
+          "attempt": false
+        },
+        {
+          "id": "tentare",
+          "label": "Provare una cucitura",
+          "attempt": true
+        }
+      ],
+      "eligibility": {
+        "evidenceAtLeast": 2,
+        "optional": true
+      }
+    }
+  ],
+  "decisions": {
+    "afterDiscovery": [
+      "adopt",
+      "defer"
+    ],
+    "adoptionOptional": true
+  },
+  "future": {
+    "forgetting": "reserved",
+    "rediscovery": "reserved",
+    "transmission": "reserved"
+  },
+  "notes": "I tre eventi osservativi sono indipendenti e facoltativi; non sono tappe obbligatorie. Il quarto è una possibilità di tentativo, non una garanzia. Evidenza e sperimentazione non modificano risorse o salute del Gioco."
+}
