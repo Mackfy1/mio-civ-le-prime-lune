@@ -94,6 +94,18 @@
       "files": [
         "src/atlante/js/studio-progetto-20261023-11.js"
       ]
+    },
+    {
+      "marker": "__MIOCIV_ATLAS_TECH_DATA__",
+      "files": [
+        "src/atlante/dati/technologyCatalogData.json"
+      ]
+    },
+    {
+      "marker": "__MIOCIV_ATLAS_TECH_JS__",
+      "files": [
+        "src/atlante/js/17-catalogo-tecnologie.js"
+      ]
     }
   ],
   "candidate_provenance": {
