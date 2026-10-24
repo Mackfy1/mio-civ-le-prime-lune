@@ -64,43 +64,56 @@ GAME = r'''
   } finally { S=before;WorldGen.install(before.world); }
  });
  check("720_albe_demografia_reale", () => {
-  // Tre repliche sullo stesso mondo; reali tick, nascite, decessi e scorte.
-  // Le decisioni bloccanti vengono escluse dalla sonda e sono registrate:
-  // il test non sostituisce il collaudo narrativo completo.
+  // Scenario Excel artico (r10), alimentazione uguale e controllata ogni alba
+  // per isolare il freddo dalla fame. Il resto usa tick e motori reali.
   const original=S,random=Math.random,discoveryStep=ClothingDiscovery.step,results=[];
   let seed=1945;
   function fixedRandom(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
-  try{
+  try {
    ClothingDiscovery.step=()=>false;
    for(const kind of ['none','rudimentary','sewn']){
-    S=JSON.parse(JSON.stringify(original));WorldGen.install(S.world);
+    S=baseState('excel');
     S.pending=null;S.expeditions=[];S.expeditionReports=[];S.returnDecisions=[];
     S.unifiedCatalog.events=[];S.eventPack.events=[];
-    const region=S.regions.r1,c=CivEngine.ensure(region);
-    c.clothing={rudimentary:kind==='rudimentary'?region.pop:0,sewn:kind==='sewn'?region.pop:0};
+    S.regions.r1.pop=0;S.regions.r1.civ=CivEngine.createState(0);
+    const region=S.regions.r10;
+    region.pop=200;region.civ=CivEngine.createState(200);region.known=2;
+    region.material=3000;region.animalMaterial=3000;region.wood=1200;region.food=5000;
+    const c=CivEngine.ensure(region);
+    c.clothing={rudimentary:kind==='rudimentary'?200:0,sewn:kind==='sewn'?200:0};
     c.craftGroupPriorities.clothing=kind==='none'?0:1;
     c.craftGroupPriorities.equipment=2;
+    S.unlocked.infrastrutture=false;
+    S.priorities={...S.priorities,caccia:0,raccolta:0,estrazione:0,artigianato:1};
     S.technologyProgress={'cucitura-pelli':{knowledge:kind==='sewn'?'known':'unknown',evidence:0,craftPractice:0,attempts:0,use:0}};
-    // Nessuna nuova scoperta nelle tre condizioni di controllo.
-    let deaths=0,demographicTicks=0,forcedDecisions=0;
+    S.demographySeason=DemographySeasonEngine.initial();
+    let deaths=0,expectedExposure=0,materialsCrafted=0,forcedDecisions=0;
     seed=1945;Math.random=fixedRandom;
     for(let day=0;day<720;day++){
      if(S.pending){forcedDecisions++;S.pending=null;}
+     // Razione esterna identica nei tre gruppi; non è produzione spontanea.
+     region.food=Math.max(region.food,Math.max(1000,region.pop*10));
      const before=S.day;
-     tick();if(S.day!==before+1)throw Error('Alba non avanzata a '+day+' nello scenario '+kind);
-     deaths+=Math.max(0,Number(S.regions.r1.civ?.last?.exposureDeaths)||0);
-     demographicTicks++;
+     tick();
+     if(S.day!==before+1)throw Error('Alba non avanzata a '+day+' nello scenario '+kind);
+     deaths+=Math.max(0,Number(region.civ?.last?.exposureDeaths)||0);
+     materialsCrafted+=Math.max(0,Number(region.civ?.last?.clothing?.usedMaterials)||0);
+     const risk=clamp((1-(region.civ.last?.housingCoverage||0))*
+      EXCEL_CIV_MODEL.climateDanger.Artico*EXCEL_CIV_MODEL.seasonDanger[seasons[season()]]*
+      EXCEL_CIV_MODEL.exposureMortality,0,1);
+     const distribution=ClothingEngine.distribution(region.civ,risk);
+     const sexes=DemographySex.ensure(region.civ);
+     for(const sex of ['m','f'])for(let month=0;month<sexes[sex].length;month++)
+      expectedExposure+=(sexes[sex][month]||0)*(distribution.rates[sex][month]||0)*DemographyV119.vulnerability(month);
     }
-    results.push({kind,days:demographicTicks,exposureDeaths:deaths,pop:S.regions.r1.pop,food:S.regions.r1.food,
-      material:S.regions.r1.material,animalMaterial:S.regions.r1.animalMaterial,forcedDecisions});
+    results.push({kind,days:720,exposureDeaths:deaths,expectedExposure,
+      pop:region.pop,food:region.food,material:region.material,
+      animalMaterial:region.animalMaterial,materialsCrafted,forcedDecisions});
    }
-   window.__indumenti720Report=results;
-   const report=document.createElement('pre');
-   report.id='miociv-720-report';
-   report.textContent=JSON.stringify(results);
-   document.body.appendChild(report);
-   return results.every(x=>x.days===720&&Number.isFinite(x.exposureDeaths)&&Number.isFinite(x.pop)&&x.pop>=0);
-  }finally{Math.random=random;ClothingDiscovery.step=discoveryStep;S=original;WorldGen.install(original.world);}
+   const report=document.createElement('pre');report.id='miociv-720-report';
+   report.textContent=JSON.stringify(results);document.body.appendChild(report);
+   return results.every(x=>x.days===720&&x.pop>0&&x.expectedExposure>0&&Number.isFinite(x.exposureDeaths)&&Number.isFinite(x.materialsCrafted));
+  } finally {Math.random=random;ClothingDiscovery.step=discoveryStep;S=original;WorldGen.install(original.world);}
  });
  const probe = document.createElement("pre");
  probe.id = "miociv-runtime-probe"; probe.textContent = JSON.stringify(result);
