@@ -880,7 +880,7 @@ function saveHtmlProject(){
     const religions=MioCivReligioniStudio.snapshot();
      const technologies=MioCivTecnologieStudio.snapshot();
     const doc=document.documentElement.cloneNode(true);
-    doc.querySelectorAll('#atlasStudioApp').forEach(node=>node.remove());
+    doc.querySelectorAll('#atlasStudioApp,#technologyOverlay').forEach(node=>node.remove());
     doc.querySelector('#atlasEmbeddedProjectData')?.remove();
     doc.querySelector('body')?.classList.remove('atlas-studio-mode','atlas-editor-open','atlas-editor-max','atlas-event-expanded','atlas-mechanics-view');
     const catScript=doc.querySelector('#atlasNarrativeCategoriesData');if(!catScript)throw Error('Archivio categorie assente dal progetto HTML');catScript.textContent=JSON.stringify(NarrativeCategories.get()).replace(/</g,'\u003c');
