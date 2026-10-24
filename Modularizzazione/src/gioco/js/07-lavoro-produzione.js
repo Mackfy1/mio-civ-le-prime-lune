@@ -177,8 +177,8 @@ const EquipmentEngine={
     maxP=Math.max(maxP,c.craftGroupPriorities.equipment,c.craftGroupPriorities.clothing);
     result.clothing={kind,produced:0,usedMaterials:0,stocks:null};
     let material=Math.max(0,r.material),wood=Math.max(0,r.wood),animal=Math.min(material,r.animalMaterial);
-    for(let p=1;p<=Math.min(maxP,99)&&availableWork>0;p++){
-      const group=priorityTasks.filter(x=>x.priority===p&&x.need>0&&x.secondary>0);
+    for(let p=1;p<=Math.min(maxP,4)&&availableWork>0;p++)for(let secondary=1;secondary<=4&&availableWork>0;secondary++){
+      const group=priorityTasks.filter(x=>x.priority===p&&x.secondary===secondary&&x.need>0);
       const totalNeed=group.reduce((v,x)=>v+x.need,0);
       if(totalNeed<=0)continue;
       const groupCapacity=Math.min(availableWork,totalNeed);
