@@ -1,0 +1,70 @@
+name: Mio Civ - verifiche rilascio Gioco e Atlante
+on:
+  push:
+    branches:
+      - release/fix42-atlante23-ci-20261024
+  pull_request:
+    paths:
+      - 'Modularizzazione/**'
+      - '.github/workflows/verifica-rilascio-fix42.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verifica-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verifica sorgenti e HTML generati
+        run: python Modularizzazione/tools/build.py --check
+      - name: Verifica sintassi, JSON e registri
+        run: node Modularizzazione/tools/test_static.mjs
+      - name: Verifica catalogo istituzioni
+        run: node Modularizzazione/tools/test_institutions.mjs
+      - name: Verifica contratti eventi quando disponibili
+        run: |
+          if test -f Modularizzazione/tools/test_progetto23_contratti.mjs; then
+            node Modularizzazione/tools/test_progetto23_contratti.mjs
+          else
+            echo "SKIP: contratto candidato non ancora caricato"
+          fi
+      - name: Pubblica HTML verificati
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: miociv-html-verificati
+          path: |
+            Modularizzazione/dist/MioCiv_Gioco_Modulare_CANDIDATO.html
+            Modularizzazione/dist/MioCiv_Atlante_Modulare_CANDIDATO.html
+  prova-browser:
+    needs: verifica-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: browser-actions/setup-chrome@v1
+      - name: Verifica presenza Chromium
+        run: google-chrome --version
+      - name: Sonda browser del repository
+        run: python3 Modularizzazione/tools/browser_probe.py
+      - name: Incontri predatori senza duplicazione delle conseguenze
+        run: node Modularizzazione/tools/test_release_predator_once.mjs
+      - name: Incidenti di spedizione e scelte sociali senza duplicazioni
+        run: node Modularizzazione/tools/test_release_social_expedition.mjs
+      - name: Test salvataggio progetto Atlante 23 ottobre
+        run: |
+          if test -f Modularizzazione/tools/test_atlante23_save_reload.mjs; then
+            node Modularizzazione/tools/test_atlante23_save_reload.mjs
+          else
+            echo "SKIP: sorgenti Atlante 23 ottobre e relativo test non ancora caricati in questa branch"
+          fi

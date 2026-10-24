@@ -96,6 +96,12 @@ function ui(){
  panel.append(h,info,textarea,status,controls);document.body.append(button,panel);
  button.onclick=()=>{load();panel.showModal();};
 }
-if(document.body)ui();else document.addEventListener('DOMContentLoaded',ui);
+// Il vecchio pannello flottante non viene più montato: importazione tramite progetto Atlante.
 window.MioCivInstitutions={current,install,validate:x=>InstitutionCatalog.validate(x)};
 })();
+const AtlasPersistentLibrary={
+ key:'miociv.atlas-project.library/1.0',
+ save(pack){try{localStorage.setItem(this.key,JSON.stringify(pack));return true;}catch(e){throw Error('Pacchetto importato nella partita, ma non memorizzabile per le nuove partite: '+e.message);}},
+ load(){try{const raw=localStorage.getItem(this.key);return raw?JSON.parse(raw):null;}catch(_){return null;}},
+ applyTo(state){const raw=this.load();if(!raw)return false;try{const pack=MioCivAtlasProject.validate(raw);state.institutionCatalog=pack.institutions;state.unifiedCatalog=pack.events;state.sacredContextCatalog=pack.religions;if(state.eventLab)state.eventLab.enabled=true;return true;}catch(_){return false;}}
+};

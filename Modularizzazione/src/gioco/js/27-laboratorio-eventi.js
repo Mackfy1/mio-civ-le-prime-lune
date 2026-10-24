@@ -15,6 +15,62 @@ const EventBreedingUnlockSandbox={
   return {ok:true,before,after:{speciesUnlocked:!!row.unlocked,route:row.route,generalUnlocked:!!next.unlocked.allevamento,discovered:!!next.discoveries.allevamento,progress:row.progress||0,controlledGenerations:row.controlledGenerations||0}};
  }
 };
+const SacredSpeciesSelector={
+ find(state=S){const exp=state.social?.experiences||ExperienceEngine.ensure(),faith=(state.social?.beliefs||[]).find(v=>v.origin?.theme==='rare'&&v.origin?.kind==='fauna'&&v.religious),species=faith?.origin?.species,regionId=faith?.origin?.regionId;if(!species||!regionId||!state.regions?.[regionId]||!ExperienceEngine.knownSpecies(species)||Number(exp.species?.[species]?.hunted)>0)return null;
+  // La specie venerata esiste, ma la tutela e' proponibile solo se
+  // UnifiedFaunaEffects515 puo' applicare una direttiva locale reale.
+  const region=UnifiedFaunaContract515.region(state,regionId);
+  if(!region||!region.local||typeof region.local!=='object'||!UnifiedFaunaContract515.identified(region,species))return null;
+  if(!state.unlocked?.caccia||!state.hunt||(!Object.hasOwn(state.hunt,species)&&!Object.hasOwn(region.local.hunt||{},species)))return null;
+  if(!region.local.hunt||typeof region.local.hunt!=='object'||Array.isArray(region.local.hunt))return null;
+  const old=Object.hasOwn(region.local.hunt,species)?region.local.hunt[species]:null;
+  if(old!==null&&(!Number.isInteger(old)||old<0||old>4))return null;
+  return {species,regionId};}
+};
+const NarrativeVariantContract={
+ valid(e){const list=e.textVariants;if(list===undefined)return true;if(!Array.isArray(list)||list.length>10)return false;const ids=new Set();return list.every(v=>v&&typeof v.id==='string'&&/^[a-z0-9][a-z0-9-]{1,39}$/.test(v.id)&&!ids.has(v.id)&&ids.add(v.id)&&Number.isInteger(v.priority)&&v.priority>=0&&v.priority<=100&&typeof v.title==='string'&&v.title.length<=140&&typeof v.text==='string'&&v.text.length<=4500&&Array.isArray(v.conditions)&&v.conditions.length>=1&&v.conditions.length<=5&&v.conditions.every(c=>UnifiedConditionBridge511.valid(c)));},
+ choose(e){const valid=(e.textVariants||[]).filter(v=>v.conditions.every(c=>UnifiedConditionBridge511.observe(c,x=>UnifiedConditionBridge511.readGame(x)).pass)).sort((a,b)=>b.priority-a.priority||a.id.localeCompare(b.id,'it'));return valid[0]||null;}
+};
+
+/* Contesti del sacro: catalogo editoriale, mai codice importato dal JSON. */
+const SacredContext20={
+ savedOrigin(){return S.social?.religiousOrigin||null;},
+ catalog(){try{const o=S?.sacredContextCatalog||JSON.parse(document.getElementById('sacredContextCatalogData').textContent);return o.schema==='miociv-sacred-contexts/1.0'&&Array.isArray(o.contexts)?o.contexts:[];}catch(_){return []; }},
+ candidates(){
+  const native=SocialEngine.religiousCandidates(),primary=SocialEngine.inhabited();
+  if(!primary)return [];
+  const byTheme=theme=>native.find(c=>c.theme===theme),water=byTheme('water'),land=byTheme('land'),rare=byTheme('rare'),hunted=byTheme('hunted'),predator=byTheme('predator');
+  const faunaKnown=Object.entries(primary.faunaKnowledge||{}).filter(([name,stage])=>['avvistamento','conosciuta','studiata'].includes(stage)&&Number(primary.faunaState?.populations?.[name]?.value)>0);
+  const massive=faunaKnown.sort((a,b)=>Number(primary.faunaState.populations[b[0]].value)-Number(primary.faunaState.populations[a[0]].value))[0];
+  const kind={preda:hunted,raro:rare,maestoso:massive?{kind:'fauna',species:massive[0],regionId:primary.id}:null,meteo:byTheme('weather'),terra:land,fiumi:water,fuoco:byTheme('fire'),alberi:byTheme('vegetation'),montagne:land&&['Montagna','Collina'].includes(land.terrain)?land:null,sorgenti:water&&/sorgent|cascat/i.test(String(water.subject))?water:null,fulmini:null};
+  // Fulmini ed eclissi richiedono una osservazione reale: non li inventiamo.
+  return this.catalog().filter(item=>item.enabled&&Number.isFinite(item.weight)&&item.weight>0).flatMap(item=>{
+   const contextual=Object.hasOwn(kind,item.id)?kind[item.id]:{};
+   if(!contextual)return [];
+   if(item.id==='antenati'&&!(Number(S.social?.experiences?.predatorIncidents?.dead)>0)&&!S.feed?.some(f=>/morte|decesso|defunt/i.test(String(f.text||''))))return [];
+   const subject=(contextual&&contextual.species)||({'sole':'il Sole','luna':'la Luna','stagioni':'le stagioni','donne':'la nascita','grotte':'le grotte','stelle':'le stelle','sogni':'i sogni','ciclo':'la vita e la morte'}[item.id])||contextual.subject||item.title.toLowerCase();
+   return [{id:item.id,theme:item.id,kind:item.group,subject,species:contextual.species||null,regionId:contextual.regionId||primary.id,weight:item.weight,title:item.title,fragment:item.text,evidence:contextual.evidence||null}];
+  });
+ },
+ choose(){const candidates=this.candidates();if(!candidates.length)return null;let draw=Math.random()*candidates.reduce((n,x)=>n+x.weight,0);for(const c of candidates){draw-=c.weight;if(draw<0)return JSON.parse(JSON.stringify(c));}return JSON.parse(JSON.stringify(candidates[candidates.length-1]));},
+ prose(ctx){return ctx?this.fragment(ctx):'';},
+ fragment(ctx){const source=String(ctx?.fragment||'');return source.replaceAll('{{specie}}',String(ctx?.species||ctx?.subject||'l’animale osservato'));},
+ compose(ctx,text){const narrative=String(text||'');if(narrative.includes('{{contesto_sacro}}'))return narrative.replaceAll('{{contesto_sacro}}',ctx?this.fragment(ctx):'Un’esperienza insolita ha lasciato nel popolo nuove domande.');return ctx?this.fragment(ctx)+'\n\n'+narrative:narrative;}
+};
+
+const ReligiousEventText={
+ apply(value){
+  const s=S.social||{},origin=s.religiousOrigin||{},belief=(s.beliefs||[]).find(x=>x.id==='prima-interpretazione')||{};
+  if(!s.formative?.religion)return String(value||'');
+  const row=SacredContext20.catalog().find(x=>x.id===origin.id)||{};
+  const item=origin.species||origin.title||row.title||'ciò che il popolo ha osservato';
+  const names={spiriti:'presenze invisibili',divinita:'una volontà superiore',sacro:'una forza sacra della natura',simbolico:'un ricordo condiviso'};
+  const text=String(value||'');
+  const replacements={'{{religione.nome}}':belief.name||names[belief.type]||'la propria credenza',
+   '{{religione.elemento}}':item,'{{religione.esperienza}}':String(origin.fragment||row.text||'Quell’esperienza continua ad alimentare racconti e domande.').replaceAll('{{specie}}',origin.species||item)};
+  return Object.entries(replacements).reduce((v,[key,repl])=>v.replaceAll(key,String(repl)),text);
+ }
+};
 const EventLab={
  baseline:EventLabRules.clean(JSON.parse(document.getElementById('eventLabData').textContent)),
  state(){
@@ -51,24 +107,25 @@ const EventLab={
   if(!once(foundation)||!once(criteria)||!Array.isArray(foundation.choices)||!foundation.choices.length||!Array.isArray(criteria.choices)||!criteria.choices.length)return false;
   if(!condition(foundation,'civ.formativa_istituzione','eq',false)||!condition(criteria,'civ.formativa_istituzione','eq',true))return false;
   if(foundation.conditions.some(c=>c.op==='state.check'&&!['tempo.alba','civ.popolazione','civ.formativa_istituzione'].includes(c.param)))return false;
-  if(criteria.conditions.some(c=>c.op!=='state.check'||c.param!=='civ.formativa_istituzione'))return false;
+  if(criteria.conditions.some(c=>c.op!=='state.check'||!['civ.formativa_istituzione','civ.evento_completato'].includes(c.param)))return false;
+  if(!condition(criteria,'civ.evento_completato','eq',true)||!criteria.conditions.some(c=>c.param==='civ.evento_completato'&&c.context==='governo-fondazione'))return false;
   const governments=new Set();
   for(const ch of foundation.choices){
-   if(ch.actions?.length!==1||ch.actions[0].op!=='institution.found'||ch.when?.length)return false;
-   const government=ch.actions[0].government;
+   if(!Array.isArray(ch.actions)||ch.actions.filter(a=>a.op==='institution.found').length!==1||ch.actions.some(a=>!['institution.found','social.philosophy'].includes(a.op))||ch.when?.length)return false;
+   const government=ch.actions.find(a=>a.op==='institution.found').government;
    if(governments.has(government)||!InstitutionCatalog.find(S.institutionCatalog,government)&&!Object.hasOwn(SOCIAL_INSTITUTIONS,government))return false;
    governments.add(government);
   }
   // Ogni governo proposto deve avere almeno una via valida al riconoscimento.
   // Non imporre quattro governi o sedici criteri: il catalogo può averne quanti ne necessita.
   for(const government of governments){
-   if(!criteria.choices.some(ch=>ch.actions?.length===1&&ch.actions[0].op==='institution.leadership.select'&&
-    ch.actions[0].government===government&&ch.when?.length===1&&ch.when[0].op==='state.check'&&
+   if(!criteria.choices.some(ch=>ch.actions?.filter(a=>a.op==='institution.leadership.select').length===1&&ch.actions.every(a=>['institution.leadership.select','social.philosophy','learning.modify'].includes(a.op))&&
+    ch.actions.find(a=>a.op==='institution.leadership.select').government===government&&ch.when?.length===1&&ch.when[0].op==='state.check'&&
     ch.when[0].param==='civ.istituzione'&&ch.when[0].compare==='eq'&&ch.when[0].value===government))return false;
   }
-  return criteria.choices.every(ch=>ch.actions?.length===1&&ch.actions[0].op==='institution.leadership.select'&&
-   governments.has(ch.actions[0].government)&&ch.when?.length===1&&ch.when[0].param==='civ.istituzione'&&
-   ch.when[0].compare==='eq'&&ch.when[0].value===ch.actions[0].government);
+  return criteria.choices.every(ch=>ch.actions?.filter(a=>a.op==='institution.leadership.select').length===1&&ch.actions.every(a=>['institution.leadership.select','social.philosophy','learning.modify'].includes(a.op))&&
+   governments.has(ch.actions.find(a=>a.op==='institution.leadership.select').government)&&ch.when?.length===1&&ch.when[0].param==='civ.istituzione'&&
+   ch.when[0].compare==='eq'&&ch.when[0].value===ch.actions.find(a=>a.op==='institution.leadership.select').government);
  },
  recordSignal(signalId,ctx,eventId,outcome,reason){
   // Ring buffer diagnostico persistito con lo stato normale, mai nel feed del giocatore.
@@ -164,7 +221,7 @@ const EventLab={
   if(!st.enabled||pack.schema!==EventLabRules.schema||S.pending||S.expeditionReports?.length||(forceEventId===null&&S.eventLab.lastActivationDay===S.day))return false;
   const facts={day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()},seed=S.world?.seed||'';
   const candidates=[],institutionalPilotReady=this.institutionPilotReady();
-  for(const e of pack.drafts.filter(e=>(forceEventId===null||e.id===forceEventId)&&!e.triggerSource&&!Object.hasOwn(NativeSlotRegistry,e.id)&&!S.eventPack?.events?.some(x=>x.id===e.id))){
+  for(const e of pack.drafts.filter(e=>NarrativeVariantContract.valid(e)&&(forceEventId===null||e.id===forceEventId)&&!e.triggerSource&&!Object.hasOwn(NativeSlotRegistry,e.id)&&!S.eventPack?.events?.some(x=>x.id===e.id))){
    if((e.id==='governo-fondazione'||e.id==='governo-riconoscimento')&&!institutionalPilotReady)continue;
    if(e.id==='governo-fondazione'&&S.social?.formative?.institution)continue;
    if(e.id==='governo-riconoscimento'&&(S.social?.formative?.institutionSelection||!S.social?.formative?.institution))continue;
@@ -182,7 +239,9 @@ const EventLab={
   });
   if(!candidates.length)return false;
   const {e,speciesName,ledgerId}=candidates[0],old=st.ledger[ledgerId],key='registry:'+e.id+':'+(speciesName?speciesName+':':'')+(EventSchedule59.count(old)+1);
-  const next=JSON.parse(JSON.stringify(S)),pending=EventSchedule59.pending(old,key,S.day);
+  const next=JSON.parse(JSON.stringify(S)),pending=EventSchedule59.pending(old,key,S.day),variant=NarrativeVariantContract.choose(e),sacred=SacredSpeciesSelector.find(S);
+  const selectedTitle=variant?.title||e.title,selectedText=variant?.text||e.text;
+  const sacredContext=e.id==='origine-sacro'?SacredContext20.choose():null;
   const rendered=text=>speciesName?String(text).replaceAll('{{specie}}',speciesName):String(text);
   next.eventLab.lastActivationDay=S.day;
   if(e.delivery==='chronicle'){
@@ -192,9 +251,9 @@ const EventLab={
    if(next.feed.length>180)next.feed.length=180;
   }else if(e.delivery==='decision'){
    next.eventLab.ledger[ledgerId]=pending;
-   next.pending={kind:'registry-lab',eventId:e.id,occurrenceKey:key,ledgerId,speciesName};
-   next.feed.unshift({id:'f'+next.day+'-'+(++next.iteration),type:'decisioni',title:rendered(e.title),
-    text:rendered(e.text),region:null,action:null,day:next.day,registryEventId:e.id,registrySpecies:speciesName,occurrenceKey:key});
+   next.pending={kind:'registry-lab',eventId:e.id,occurrenceKey:key,ledgerId,speciesName,variantId:variant?.id||null,sacredSpecies:sacred?.species||null,sacredRegionId:sacred?.regionId||null,sacredContext};
+   next.feed.unshift({id:'f'+next.day+'-'+(++next.iteration),type:'decisioni',title:rendered(selectedTitle),
+    text:e.id==='primo-rito'?ReligiousEventText.apply(rendered(selectedText)):SacredContext20.compose(sacredContext,rendered(selectedText)),region:null,action:null,day:next.day,registryEventId:e.id,registrySpecies:speciesName,occurrenceKey:key});
    if(next.feed.length>180)next.feed.length=180;
   }else return false;
   try{localStorage.setItem('miociv-v162-unified-pilot-local',JSON.stringify(next));}
@@ -205,14 +264,14 @@ const EventLab={
   const st=this.state(),r=st.ledger[p?.ledgerId||p?.eventId],e=st.pack.drafts.find(x=>x.id===p?.eventId);
   if(!e||!r||r.key!==p.occurrenceKey||r.status!=='pending')return null;
   if(e.delivery!=='decision')return null;
-  const rendered=v=>p.speciesName?String(v).replaceAll('{{specie}}',p.speciesName):String(v);
-  return {id:e.id,title:rendered(e.title),text:this.narrative(e,rendered(e.text)),choices:this.availableChoices(e).map(c=>[rendered(c.label),rendered(c.description),c.id,null])};
+  const rendered=v=>String(v).replaceAll('{{specie}}',p.speciesName||'').replaceAll('{{specie_venerata}}',p.sacredSpecies||'').replaceAll('{{regione_venerata}}',p.sacredRegionId?displayName(p.sacredRegionId):''),variant=(e.textVariants||[]).find(v=>v.id===p.variantId);
+  return {id:e.id,title:rendered(variant?.title||e.title),text:e.id==='primo-rito'?ReligiousEventText.apply(this.narrative(e,rendered(variant?.text||e.text))):SacredContext20.compose(p.sacredContext,this.narrative(e,rendered(variant?.text||e.text))),variantId:variant?.id||null,choices:this.availableChoices(e).map(c=>{const kind=({spiriti:'spiriti',divinita:'divinita',sacro:'sacro',simbolico:'simbolico'})[c.id];const variant=kind&&p.sacredContext&&SacredContext20.catalog().find(x=>x.id===p.sacredContext.id)?.choiceTexts?.[kind];return [e.id==='primo-rito'?ReligiousEventText.apply(rendered(c.label)):rendered(variant?.label||c.label),e.id==='primo-rito'?ReligiousEventText.apply(rendered(c.description)):rendered(variant?.description||c.description),c.id,null];})};
  },
  commit(p,index,ch){
   const st=this.state(),e=st.pack.drafts.find(x=>x.id===p.eventId),r=st.ledger[p.ledgerId||p.eventId],choice=e?this.availableChoices(e)[index]:null;
   if(!st.enabled||!e||e.delivery!=='decision'||!r||r.status!=='pending'||r.key!==p.occurrenceKey||!choice||choice.id!==ch[2]||S.pending?.occurrenceKey!==p.occurrenceKey)return {ok:false,message:'Scelta già completata o non valida.'};
   // I dati sono controllati all'import, e la mutazione avviene su una copia dello stato.
-  const next=JSON.parse(JSON.stringify(S)),before=next.morale,resourceChanges=[],demographicChanges=[];
+  const next=JSON.parse(JSON.stringify(S)),before=next.morale,resourceChanges=[],demographicChanges=[],renderDynamic=v=>String(v).replaceAll('{{specie_venerata}}',p.sacredSpecies||'').replaceAll('{{regione_venerata}}',p.sacredRegionId?displayName(p.sacredRegionId):'');
   for(const [actionIndex,a] of choice.actions.entries()){
    if(Number.isInteger(a.delayDays)){
     if(!Array.isArray(next.eventLab.deferred))next.eventLab.deferred=[];
@@ -235,14 +294,16 @@ const EventLab={
    }
    else if(a.op==='morale.delta')next.morale=clamp(next.morale+a.value,0,100);
    else if(a.op==='chronicle.add'){
-    next.feed.unshift({id:'f'+next.day+'-'+(++next.iteration),type:'cronaca',title:e.title,text:p.speciesName?String(a.value).replaceAll('{{specie}}',p.speciesName):a.value,region:null,action:null,day:next.day});
+    next.feed.unshift({id:'f'+next.day+'-'+(++next.iteration),type:'cronaca',title:e.title,text:renderDynamic(p.speciesName?String(a.value).replaceAll('{{specie}}',p.speciesName):a.value),region:p.sacredRegionId||null,action:null,day:next.day});
     if(next.feed.length>180)next.feed.length=180;
    }else if(/^stock\.(food|wood|material|medicinal|forage)\.delta$/.test(a.op)){
     const result=ResourceEventDelta57.apply(next,a);
     if(!result.ok)return {ok:false,message:result.message};
     resourceChanges.push(...result.changes);
    }else if(UnifiedFaunaContract515.supports(a.op)){
-    const result=UnifiedFaunaEffects515.apply(next,a);
+    const faunaAction=a.op==='fauna.hunt.priority'&&a.target==='sacred'&&a.species==='dynamic'?{...a,target:p.sacredRegionId,species:p.sacredSpecies}:a;
+    if(!faunaAction.target||!faunaAction.species)return {ok:false,message:'La specie venerata non è più disponibile.'};
+    const result=UnifiedFaunaEffects515.apply(next,faunaAction);
     if(!result.ok)return {ok:false,message:result.message};
    }else if(UnifiedWorkContract514.supports(a.op)){
     const result=UnifiedWorkEffects514.apply(next,a);
@@ -251,7 +312,8 @@ const EventLab={
     const result=UnifiedHealthEffects513.apply(next,a);
     if(!result.ok)return {ok:false,message:result.message};
    }else if(UnifiedSocialContract512.supported(a.op)){
-    const result=UnifiedSocialEffects512.apply(next,a);
+    const socialAction=['social.precedent.record','social.remember'].includes(a.op)?Object.fromEntries(Object.entries(a).map(([k,v])=>[k,typeof v==='string'?renderDynamic(v):v])):a;
+    const result=UnifiedSocialEffects512.apply(next,socialAction);
     if(!result.ok)return {ok:false,message:result.message};
    }else if(a.op==='population.delta'){
     const result=DemographicEventDelta58.apply(next,a);
@@ -260,7 +322,7 @@ const EventLab={
    }else return {ok:false,message:'Operazione sconosciuta: nessuna conseguenza.'};
   }
   const decision=next.feed.find(f=>f.type==='decisioni'&&f.registryEventId===e.id&&f.occurrenceKey===p.occurrenceKey&&!f.choice)||(r.count===1?next.feed.find(f=>f.type==='decisioni'&&f.registryEventId===e.id&&!f.occurrenceKey&&!f.choice):null)||(r.count===1?next.feed.find(f=>f.type==='decisioni'&&!f.registryEventId&&f.title===e.title&&!f.choice):null);
-  if(decision){const rendered=v=>p.speciesName?String(v).replaceAll('{{specie}}',p.speciesName):String(v);decision.choice=rendered(choice.label);decision.text='Scelta del giocatore: '+rendered(choice.label)+'.';decision.action=rendered(choice.description);decision.resolvedDay=next.day;}
+  if(decision){const rendered=v=>p.speciesName?String(v).replaceAll('{{specie}}',p.speciesName):String(v);decision.choice=e.id==='primo-rito'?ReligiousEventText.apply(rendered(choice.label)):rendered(choice.label);decision.text='Scelta del giocatore: '+decision.choice+'.';decision.action=e.id==='primo-rito'?ReligiousEventText.apply(rendered(choice.description)):rendered(choice.description);decision.resolvedDay=next.day;}
   else{
    next.feed.unshift({id:'f'+next.day+'-'+(++next.iteration),type:'decisioni',title:e.title,text:'Scelta del giocatore: '+choice.label+'.',region:null,action:choice.description,day:next.day,choice:choice.label,resolvedDay:next.day,registryEventId:e.id,occurrenceKey:p.occurrenceKey});
    if(next.feed.length>180)next.feed.length=180;

@@ -236,41 +236,41 @@ const SOCIAL_FORMATIVE=[['institution','La Prima Voce'],['religion','Oltre il Vi
 
 /* v1.23 — Secondo passo istituzionale. Ogni scelta definisce il criterio di
    legittimazione, non un personaggio specifico o un ruolo imposto dal sesso.
-   Nei punteggi: potere + condiviso, forza + pacifista,
-   individualismo + collettivista, apertura + aperta,
-   tradizione + riformatrice. Nessuna decisione cambia le direttive. */
+   Nei punteggi: potere + accentrato, forza + militarista,
+   individualismo + individualista, apertura + chiusura,
+   tradizione + conservatrice. Nessuna decisione cambia le direttive. */
 const SOCIAL_AXES={
- authority:{negative:'Potere accentrato',positive:'Potere condiviso'},
- force:{negative:'Militarista',positive:'Pacifista'},
- individualism:{negative:'Individualista',positive:'Collettivista'},
- openness:{negative:'Chiusura',positive:'Apertura'},
- tradition:{negative:'Conservatrice',positive:'Riformatrice'}
+ authority:{negative:'Potere condiviso',positive:'Potere accentrato'},
+ force:{negative:'Pacifista',positive:'Militarista'},
+ individualism:{negative:'Collettivista',positive:'Individualista'},
+ openness:{negative:'Apertura',positive:'Chiusura'},
+ tradition:{negative:'Riformatrice',positive:'Conservatrice'}
 };
-const INSTITUTION_AUTHORITY_POINTS={chief:-3,council:1,assembly:2,guides:3};
+const INSTITUTION_AUTHORITY_POINTS={chief:3,council:-1,assembly:-2,guides:-3};
 const SOCIAL_LEADERSHIP_CRITERIA={
  chief:{title:'Chi guiderà il nostro popolo?',intro:'È stato riconosciuto il bisogno di un capo. Ma da cosa dovrà nascere il suo prestigio? La comunità conosce già persone capaci di affrontare difficoltà diverse, e ora deve decidere quali qualità desidera riconoscere in una guida.',choices:[
-  {id:'forza',name:'Il più forte fra noi',text:'La capacità di fronteggiare un pericolo e difendere il gruppo conta più delle altre qualità.',deltas:{force:-1}},
-  {id:'saggezza',name:'Il più saggio fra noi',text:'La capacità di ascoltare, giudicare con misura e cercare un accordo guiderà la scelta.',deltas:{force:1}},
-  {id:'generosita',name:'Il più generoso',text:'Il popolo riconoscerà chi condivide le risorse e non abbandona chi ha bisogno.',deltas:{individualism:1}},
-  {id:'abilita',name:'Il più abile',text:'La guida verrà scelta fra chi sa affrontare i compiti quotidiani e trasmettere ciò che ha imparato.',deltas:{},learningFactor:1.02}
+  {id:'forza',name:'Il più forte fra noi',text:'La capacità di fronteggiare un pericolo e difendere il gruppo conta più delle altre qualità.',deltas:{force:1}},
+  {id:'saggezza',name:'Il più saggio fra noi',text:'La capacità di ascoltare, giudicare con misura e cercare un accordo guiderà la scelta.',deltas:{force:-1}},
+  {id:'generosita',name:'Il più generoso',text:'Il popolo riconoscerà chi condivide le risorse e non abbandona chi ha bisogno.',deltas:{individualism:-1}},
+  {id:'abilita',name:'Il più abile',text:'La guida verrà scelta fra chi sa affrontare i compiti quotidiani e trasmettere ciò che ha imparato.',deltas:{},learningFactor:1}
  ]},
  council:{title:'Chi prenderà posto nel consiglio?',intro:'La comunità ha affidato le decisioni a un consiglio. Non basta però riunire alcune persone attorno al fuoco: bisogna decidere perché una voce meriti di essere ascoltata più di un’altra.',choices:[
-  {id:'memoria',name:'Chi custodisce la memoria del popolo',text:'I racconti e le esperienze tramandate saranno la prima fonte di autorevolezza.',deltas:{tradition:-1}},
-  {id:'capacita',name:'Chi ha dimostrato maggiori capacità',text:'Il riconoscimento dipenderà dalle competenze mostrate nel lavoro e nelle difficoltà.',deltas:{},learningFactor:1.02},
-  {id:'fiducia',name:'Chi gode della fiducia della comunità',text:'Le persone riconosciute per correttezza e attenzione agli altri avranno voce nel consiglio.',deltas:{individualism:1}},
-  {id:'incarichi',name:'Chi rappresenta i diversi incarichi',text:'Nessuna esperienza pratica dovrebbe restare sempre esclusa dalle decisioni comuni.',deltas:{authority:1}}
+  {id:'memoria',name:'Chi custodisce la memoria del popolo',text:'I racconti e le esperienze tramandate saranno la prima fonte di autorevolezza.',deltas:{tradition:1}},
+  {id:'capacita',name:'Chi ha dimostrato maggiori capacità',text:'Il riconoscimento dipenderà dalle competenze mostrate nel lavoro e nelle difficoltà.',deltas:{},learningFactor:1},
+  {id:'fiducia',name:'Chi gode della fiducia della comunità',text:'Le persone riconosciute per correttezza e attenzione agli altri avranno voce nel consiglio.',deltas:{individualism:-1}},
+  {id:'incarichi',name:'Chi rappresenta i diversi incarichi',text:'Nessuna esperienza pratica dovrebbe restare sempre esclusa dalle decisioni comuni.',deltas:{authority:-1}}
  ]},
  assembly:{title:'Come ascolteremo tutte le voci?',intro:'La comunità ha scelto di discutere le decisioni in assemblea. Ma stare insieme non significa ancora sapere come prendere la parola, come affrontare un contrasto o a chi affidare la preparazione delle scelte.',choices:[
-  {id:'parola',name:'Ogni adulto avrà pari diritto di parola',text:'La partecipazione sarà riconosciuta a tutte le persone adulte, senza riservarla a un gruppo ristretto.',deltas:{authority:1}},
-  {id:'accordo',name:'Cercheremo un accordo prima di decidere',text:'I contrasti dovranno essere discussi finché sarà possibile trovare una soluzione condivisa.',deltas:{force:1}},
-  {id:'coinvolti',name:'Ascolteremo soprattutto chi è coinvolto',text:'Chi subirà direttamente le conseguenze di una decisione riceverà particolare attenzione.',deltas:{individualism:-1}},
-  {id:'portavoce',name:'Affideremo a turno il compito di parlare',text:'Portavoce diversi prepareranno e riferiranno le questioni, senza appropriarsi stabilmente della guida.',deltas:{tradition:1}}
+  {id:'parola',name:'Ogni adulto avrà pari diritto di parola',text:'La partecipazione sarà riconosciuta a tutte le persone adulte, senza riservarla a un gruppo ristretto.',deltas:{authority:-1}},
+  {id:'accordo',name:'Cercheremo un accordo prima di decidere',text:'I contrasti dovranno essere discussi finché sarà possibile trovare una soluzione condivisa.',deltas:{force:-1}},
+  {id:'coinvolti',name:'Ascolteremo soprattutto chi è coinvolto',text:'Chi subirà direttamente le conseguenze di una decisione riceverà particolare attenzione.',deltas:{individualism:1}},
+  {id:'portavoce',name:'Affideremo a turno il compito di parlare',text:'Portavoce diversi prepareranno e riferiranno le questioni, senza appropriarsi stabilmente della guida.',deltas:{tradition:-1}}
  ]},
  guides:{title:'Come riconosceremo una guida temporanea?',intro:'Il popolo ha scelto guide diverse per compiti diversi. Quando una difficoltà richiederà una decisione rapida, come verrà individuata la persona da ascoltare?',choices:[
-  {id:'esperienza',name:'Chi conosce meglio il compito',text:'L’esperienza diretta sarà il primo motivo per affidare una responsabilità, e le conoscenze saranno trasmesse ad altri.',deltas:{},learningFactor:1.02},
-  {id:'coraggio',name:'Chi ha mostrato coraggio nelle difficoltà',text:'Chi sa affrontare il pericolo senza tirarsi indietro potrà guidare gli altri quando occorre.',deltas:{force:-1}},
-  {id:'fiducia',name:'Chi ottiene la fiducia delle persone coinvolte',text:'La guida dovrà essere accettata da coloro che prenderanno parte al compito.',deltas:{individualism:1}},
-  {id:'rotazione',name:'A turno, perché più persone imparino',text:'Le responsabilità passeranno fra le persone, evitando che restino sempre nelle stesse mani.',deltas:{authority:1,tradition:1}}
+  {id:'esperienza',name:'Chi conosce meglio il compito',text:'L’esperienza diretta sarà il primo motivo per affidare una responsabilità, e le conoscenze saranno trasmesse ad altri.',deltas:{},learningFactor:1},
+  {id:'coraggio',name:'Chi ha mostrato coraggio nelle difficoltà',text:'Chi sa affrontare il pericolo senza tirarsi indietro potrà guidare gli altri quando occorre.',deltas:{force:1}},
+  {id:'fiducia',name:'Chi ottiene la fiducia delle persone coinvolte',text:'La guida dovrà essere accettata da coloro che prenderanno parte al compito.',deltas:{individualism:-1}},
+  {id:'rotazione',name:'A turno, perché più persone imparino',text:'Le responsabilità passeranno fra le persone, evitando che restino sempre nelle stesse mani.',deltas:{authority:-1,tradition:-1}}
  ]}
 };
 

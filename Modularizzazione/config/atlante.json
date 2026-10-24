@@ -3,127 +3,102 @@
   "name": "atlante",
   "base": {
     "path": "dist/MioCiv_Atlante_Modulare_CANDIDATO.html",
-    "git_blob_sha": "8c8c747dfffd71d585fd8cd429c61a053b960087",
-    "bytes": 627921,
-    "base_head": "e42762d2ec083baa473e21faef108a7264026021"
+    "git_blob_sha": "d93086b4317741df0ca49a98bc9941e16652153d",
+    "bytes": 597154,
+    "base_head": "0a32849aa844062fc982171e3f9c00dfc8fe5b0f"
   },
-  "template": "src/atlante/template.html",
+  "template": "src/atlante/template-progetto-20261023.html",
   "output": "dist/MioCiv_Atlante_Modulare_CANDIDATO.html",
   "sections": [
     {
-      "marker": "__MIOCIV_ATLAS_CSS_1__",
+      "marker": "__MIOCIV_ATLAS_PROJECT_DATA_0__",
       "files": [
-        "src/atlante/css/stile-01.css"
+        "src/atlante/dati/atlasEmbeddedProjectData.json"
       ]
     },
     {
-      "marker": "__MIOCIV_ATLAS_CSS_2__",
+      "marker": "__MIOCIV_ATLAS_PROJECT_CSS__",
       "files": [
-        "src/atlante/css/stile-02.css"
+        "src/atlante/css/studio-progetto-20261023.css"
       ]
     },
     {
-      "marker": "__MIOCIV_ATLAS_CSS_3__",
+      "marker": "__MIOCIV_ATLAS_PROJECT_DATA_2__",
       "files": [
-        "src/atlante/css/stile-03.css"
+        "src/atlante/dati/sacredContextCatalogData.json"
       ]
     },
     {
-      "marker": "__MIOCIV_ATLAS_CSS_4__",
+      "marker": "__MIOCIV_ATLAS_PROJECT_DATA_3__",
       "files": [
-        "src/atlante/css/stile-04.css"
+        "src/atlante/dati/atlasNarrativeCategoriesData.json"
       ]
     },
     {
-      "marker": "__MIOCIV_ATLAS_CSS_5__",
-      "files": [
-        "src/atlante/css/stile-05.css",
-        "src/atlante/css/studio-06.css"
-      ]
-    },
-    {
-      "marker": "__MIOCIV_ATLAS_DATA_1__",
+      "marker": "__MIOCIV_ATLAS_PROJECT_DATA_4__",
       "files": [
         "src/atlante/dati/atlasData.json"
       ]
     },
     {
-      "marker": "__MIOCIV_ATLAS_JS_1__",
+      "marker": "__MIOCIV_ATLAS_PROJECT_DATA_5__",
       "files": [
-        "src/atlante/js/00-atlante-navigazione.js"
+        "src/atlante/dati/universalRegistryData.json"
       ]
     },
     {
-      "marker": "__MIOCIV_ATLAS_JS_2__",
-      "files": [
-        "src/atlante/js/01-atlante-editor.js"
-      ]
-    },
-    {
-      "marker": "__MIOCIV_ATLAS_DATA_2__",
+      "marker": "__MIOCIV_ATLAS_PROJECT_DATA_6__",
       "files": [
         "src/atlante/dati/unifiedCatalogData.json"
       ]
     },
     {
-      "marker": "__MIOCIV_ATLAS_DATA_3__",
+      "marker": "__MIOCIV_ATLAS_PROJECT_DATA_7__",
       "files": [
         "src/atlante/dati/eventLabData.json"
       ]
     },
     {
-      "marker": "__MIOCIV_ATLAS_DATA_4__",
+      "marker": "__MIOCIV_ATLAS_PROJECT_DATA_8__",
       "files": [
         "src/atlante/dati/unifiedV4Data.json"
       ]
     },
     {
-      "marker": "__MIOCIV_ATLAS_UNIVERSAL_DATA__",
+      "marker": "__MIOCIV_ATLAS_PROJECT_JS_9__",
       "files": [
-        "src/condivisi/registro-universale.json"
+        "src/atlante/js/studio-progetto-20261023-9.js"
       ]
     },
     {
-      "marker": "__MIOCIV_ATLAS_JS_3__",
+      "marker": "__MIOCIV_ATLAS_PROJECT_JS_10__",
       "files": [
-        "src/atlante/js/02-eventi-unificati-editor.js"
+        "src/atlante/js/progetto23-catalogo-istituzioni.js",
+        "src/atlante/js/progetto23-effetti-risorse.js",
+        "src/atlante/js/progetto23-condizioni-programmazione.js",
+        "src/atlante/js/progetto23-contratti-sociali.js",
+        "src/atlante/js/progetto23-contratti-salute.js",
+        "src/atlante/js/progetto23-contratti-fauna.js",
+        "src/atlante/js/progetto23-contratti-spedizioni.js",
+        "src/atlante/js/progetto23-contratti-specie.js",
+        "src/atlante/js/progetto23-validatore-unificato.js",
+        "src/atlante/js/progetto23-registro-universale.js",
+        "src/atlante/js/progetto23-studio-eventi-interfaccia.js",
+        "src/atlante/js/progetto23-istituzioni-runtime.js",
+        "src/atlante/js/progetto23-pacchetto-atlante.js",
+        "src/atlante/js/progetto23-istituzioni-interfaccia.js"
       ]
     },
     {
-      "marker": "__MIOCIV_ATLAS_JS_4__",
+      "marker": "__MIOCIV_ATLAS_PROJECT_JS_11__",
       "files": [
-        "src/atlante/js/03-laboratorio-eventi.js"
-      ]
-    },
-    {
-      "marker": "__MIOCIV_ATLAS_JS_5__",
-      "files": [
-        "src/condivisi/catalogo-istituzioni.js",
-        "src/atlante/js/04-contratti-nativi.js",
-        "src/atlante/js/05-effetti-risorse.js",
-        "src/atlante/js/06-effetti-demografia.js",
-        "src/atlante/js/07-condizioni-eventi.js",
-        "src/atlante/js/08-contratti-sociali.js",
-        "src/atlante/js/09-contratti-fauna.js",
-        "src/atlante/js/10-contratti-spedizioni.js",
-        "src/atlante/js/11-insediamenti.js",
-        "src/atlante/js/12-validatore-catalogo.js",
-        "src/atlante/js/13-registro-universale.js",
-        "src/atlante/js/14-studio-eventi.js",
-        "src/atlante/js/15-catalogo-istituzioni.js",
-        "src/condivisi/pacchetto-atlante.js",
-        "src/atlante/js/16-sezione-istituzioni.js"
+        "src/atlante/js/studio-progetto-20261023-11.js"
       ]
     }
   ],
   "candidate_provenance": {
-    "original_base": {
-      "path": "Atlante/Candidati/MioCiv_Atlante_v5_64_Sociali_Validatore_Cumulativo_B14B12I_CANDIDATO.html",
-      "git_blob_sha": "031a1ad1d06ae0f18b9c30a061380a831847acdf",
-      "bytes": 1151621,
-      "base_head": "e42762d2ec083baa473e21faef108a7264026021"
-    },
-    "reason": "PR #16 e Registro Universale condiviso v0.1",
-    "status": "CANDIDATO NON PROMOSSO"
+    "source": "MioCiv_Atlante_Progetto_2026-10-23(2).html",
+    "status": "CANDIDATO DA VALIDARE",
+    "note": "Atlante Studio completo, progetto incorporato conservato. I vecchi moduli Atlante rimangono in src per riferimento ma la build usa i nuovi segmenti espliciti."
   }
 }

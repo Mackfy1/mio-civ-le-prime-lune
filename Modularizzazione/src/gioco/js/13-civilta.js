@@ -124,6 +124,12 @@ const CivEngine={
     const hungerState=NutritionCohorts.active()?NutritionCohorts.step(c,distribution):HungerEngine.step(c,distribution.ratios);
     const cycle=DemographyV119.applyVitalCycle(c,{births,hungerRatesByBand:hungerState.risks,
       hungerRate:0,hungerRatesBySexMonth:hungerState.risksBySexMonth||null,exposureRate:clamp(exposureRisk*x.exposureMortality,0,1),regionId:id});
+    // FIX31: ledger causale atomico rispetto al ciclo vitale.
+    // Il motore delle coorti determina gli esiti; civ.last serve solo alla UI.
+    if(cycle.births>0)DemographySeasonEngine.recordBirth(cycle.births,r.id);
+    if(cycle.natural>0)DemographySeasonEngine.recordDeath('natural',cycle.natural,r.id);
+    if(cycle.hunger>0)DemographySeasonEngine.recordDeath('hunger',cycle.hunger,r.id);
+    if(cycle.exposure>0)DemographySeasonEngine.recordDeath('exposure',cycle.exposure,r.id);
     const hunger=cycle.hunger,exposure=cycle.exposure;
     r.pop=DemographyV119.total(c);
     // Stoccaggio combinato del VBA, quota non protetta deperisce 3x.

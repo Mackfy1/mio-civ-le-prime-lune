@@ -50,5 +50,5 @@ ${[...availableCraftCategories().map(k=>['equipment',k]),...(S.unlocked?.infrast
  if(v036WasOpen&&box.querySelector('details'))box.querySelector('details').open=true;
 }
 
-S=load();S.speed=0;OriginEngine.activate();MetricsEngine.capture();save();if(innerWidth<=1050){document.querySelector('.workspace').classList.add('left-collapsed','right-collapsed')}bind();initRegionLab();ui.selected=Object.values(S.regions).find(r=>r.pop>0)?.id||'r1';const startDef=def(ui.selected);ui.zoom=1;ui.panX=550-startDef.cx;ui.panY=370-startDef.cy;renderAll();if(S.expeditionReports.length)showExpeditionReport();else if(S.pending)modalEvent();else if(S.day===1&&!S.origin?.seen)OriginEngine.show();
+S=load();TutorialPreference40.apply();if(!S.demographySeason)S.demographySeason=DemographySeasonEngine.initial();S.speed=0;OriginEngine.activate();MetricsEngine.capture();save();if(innerWidth<=1050){document.querySelector('.workspace').classList.add('left-collapsed','right-collapsed')}bind();initRegionLab();ui.selected=Object.values(S.regions).find(r=>r.pop>0)?.id||'r1';const startDef=def(ui.selected);ui.zoom=1;ui.panX=550-startDef.cx;ui.panY=370-startDef.cy;renderAll();if(S.expeditionReports.length)showExpeditionReport();else if(S.pending)modalEvent();else if(TutorialEngine.resume()){}else if(S.day===1&&!S.origin?.seen){OriginEngine.show();TutorialEngine.start();}
 

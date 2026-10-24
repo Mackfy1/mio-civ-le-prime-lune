@@ -1,111 +1,103 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="it">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#142225">
-  <title>Mio Civ — Le Prime Lune · v1.62.83 CANDIDATO — Riforma lavoro B14B/6B · Atlante v5.41</title>
-  
-
-
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="#142225" name="theme-color"/>
+<title>Mio Civ — Le Prime Lune · v1.62.83 CANDIDATO — Riforma lavoro B14B/6B · Atlante v5.41</title>
 <style>__MIOCIV_GAME_CSS_1__</style>
 <!-- MIO CIV v1.45: tutorial completo alle direttive; conserva onnivori e predazione v1.44. -->
-</head>
+<script id="sacredContextCatalogData" type="application/json">__MIOCIV_GAME_SACRED_DATA__</script></head>
 <body>
-  <div id="app" class="app">
-    <header class="topbar">
-      <button id="brand" class="brand" title="Panoramica della civiltà" aria-label="Apri panoramica">
-        <span class="brand-mark">✺</span><span class="brand-text"><strong>MIO CIV</strong><small>LE PRIME LUNE</small></span>
-      </button>
-      <div class="top-meta">
-        <button id="toggleLeft" class="icon-button" title="Mostra/nascondi direttive" aria-label="Mostra direttive">☷</button>
-        <div class="top-stat"><span class="stat-icon">◷</span><div><small>IL PASSARE DEL TEMPO</small><strong id="timeLabel">Prima luna · Giorno 1</strong></div></div>
-        <button class="top-stat stat-click" id="populationBtn"><span class="stat-icon">♟</span><div><small>LA COMUNITÀ</small><strong id="populationLabel">Una piccola comunità</strong><span id="populationAttention" class="mc-top-context" hidden></span></div><span class="trend" id="popTrend">↗</span></button>
-        <button class="top-stat stat-click" id="foodBtn" title="Scorte e autonomia della civiltà" aria-label="Scorte di cibo: dettagli"><span class="stat-icon">◈</span><div><small>SCORTE DI CIBO</small><strong id="foodLabel">— Cibo</strong><span id="foodAutonomy" class="top-food-autonomy">Autonomia: —</span><span id="foodAttention" class="mc-top-context" hidden></span></div><span class="trend" id="foodTrend">→</span></button>
-        <button class="top-stat stat-click morale-top" id="moraleBtn"><span class="stat-icon">✧</span><div><small>SPIRITO DEL GRUPPO</small><strong id="moraleLabel">Fiducioso</strong><span id="moraleAttention" class="mc-top-context" hidden></span></div><span class="trend" id="moraleTrend">→</span></button>
-        <button class="top-stat stat-click" id="expeditionsBtn"><span class="stat-icon">⌖</span><div><small>SPEDIZIONI</small><strong id="expeditionsLabel">Nessuna in corso</strong><span id="expeditionsAttention" class="mc-top-context" hidden></span></div><span class="trend" id="expeditionsTrend">·</span></button>
-      </div>
-      <div class="top-actions"><button id="societyBtn" class="society-nav" aria-label="Società e tradizioni" title="Società e tradizioni"><span class="society-nav-icon" aria-hidden="true">✦</span><span class="society-nav-label">Società e tradizioni</span></button><button id="policiesBtn" class="society-nav policies-nav" aria-label="Politiche della civiltà" title="Politiche della civiltà · Scorte e cure"><span class="society-nav-icon" aria-hidden="true">⚖</span><span class="society-nav-label">Politiche</span></button><button id="toggleRight" class="icon-button mobile-only" aria-label="Mostra cronaca">☰</button><button id="settingsBtn" class="icon-button" aria-label="Impostazioni" title="Impostazioni">⚙</button></div>
-    </header>
-
-    <div class="workspace">
-      <aside class="leftpanel" id="leftPanel">
-        <div class="panel-top"><div class="kicker">GUIDARE SENZA IMPORRE</div><h2>Direttive</h2><p>Stabilisci le priorità. La comunità sceglierà come distribuirsi il lavoro.</p></div>
-        <div class="panel-scroll">
-          <div class="section-label"><span>ATTIVITÀ CONOSCIUTE</span><span class="mini-help" title="1 = alta priorità · 4 = bassa priorità · — = disattivata">ⓘ</span></div>
-          <div id="globalPriorities" class="priority-list"></div>
-          <p class="micro-note" id="priorityHint">Le attività disattivate non ricevono lavoratori, nemmeno in emergenza.</p><button id="workTutorialBtn" class="work-guide-trigger" title="Rileggi la guida alle direttive">✦ &nbsp; Come funzionano le priorità</button><button id="workBtn" class="mc-work-button" title="Scopri come ha lavorato la comunità e cosa ha prodotto nell’ultima alba">⌁ &nbsp; Il lavoro del campo <span aria-hidden="true">↗</span></button>
-          <div class="separate"></div>
-          <div class="section-label"><span>SCELTE OPERATIVE</span></div>
-          <div id="directiveOptions" class="option-buttons"></div>
-          <div class="small-rule"><span class="dot"></span><span>Le direttive regolano il lavoro. Le politiche di scorte e cure sono raccolte nel nuovo pulsante «Politiche» in alto. Le regioni possono avere direttive locali.</span></div>
-        </div>
-        <div class="panel-foot"><span class="tiny-circle">?</span> <span>Un <b>—</b> significa: non eseguire l’attività.</span></div>
-      </aside>
-
-      <main class="map-area" id="mapArea">
-        <div class="map-heading">
-          <div><div class="kicker dark-kicker">IL MONDO CONOSCIUTO</div><h1 id="mapHeadline">Dove comincia il cammino</h1><p id="mapSubline">Oltre il fiume, le terre non hanno ancora un nome.</p></div>
-          <div class="map-top-controls"><span class="mode-tag">◌ Mappa della memoria</span><button id="zoomOut" class="map-control" aria-label="Riduci zoom">−</button><button id="zoomIn" class="map-control" aria-label="Aumenta zoom">+</button><button id="zoomReset" class="map-control small-text" title="Reimposta vista">⌖</button></div>
-        </div>
-        <div class="map-stage" id="mapStage">
-          <svg id="worldSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 740" role="img" aria-label="Mappa interattiva delle regioni della civiltà">
-            <defs>
-              <pattern id="papergrain" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="3" cy="7" r="0.8" fill="#664a2a" opacity=".09"/><circle cx="17" cy="21" r="1.3" fill="#fff" opacity=".1"/><path d="M8 27l3 -2M27 4l2 2" stroke="#816f43" opacity=".07"/></pattern>
-              <pattern id="fogPattern" width="35" height="35" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 3 H35 M0 20 H35" stroke="#57615b" stroke-width="2" opacity=".14"/></pattern>
-              <pattern id="scrub" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M8 14q5 -8 10 0 M30 35q4 -9 8 0" fill="none" stroke="#6f7b48" stroke-width="1.7" opacity=".25"/></pattern>
-              <pattern id="waterPattern" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M4 12q8 -6 16 0t16 0" fill="none" stroke="#5f8e97" stroke-width="1.8" opacity=".25"/><path d="M4 30q8 -6 16 0t16 0" fill="none" stroke="#d9ede8" stroke-width="1" opacity=".15"/></pattern>
-              <pattern id="forestPattern" width="44" height="44" patternUnits="userSpaceOnUse"><path d="M11 22l5 -10 5 10h-3l3 6h-10l3-6z" fill="#456a51" opacity=".18"/><path d="M31 10l4 -7 4 7h-2l2 5h-8l2-5z" fill="#547a5e" opacity=".16"/></pattern>
-              <pattern id="hillPattern" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M4 37q9 -14 19 0t21 0" fill="none" stroke="#8e7d67" stroke-width="1.4" opacity=".18"/></pattern>
-              <pattern id="plainPattern" width="46" height="46" patternUnits="userSpaceOnUse"><path d="M6 18q4 -8 8 0 M18 28q3 -6 6 0 M31 16q4 -8 8 0" fill="none" stroke="#708a58" stroke-width="1.3" opacity=".17"/></pattern>
-              <filter id="softGlow"><feGaussianBlur stdDeviation="8"/></filter>
-              <filter id="mapShadow"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#312b1c" flood-opacity=".14"/></filter>
-            </defs>
-            <rect width="1100" height="740" fill="#c3b58e"/><rect width="1100" height="740" fill="url(#papergrain)"/>
-            <g id="mapWorld"></g>
-            <g class="map-border-decoration" pointer-events="none"><path d="M17 56V17H61 M1038 17h45v39 M17 680v42h44 M1038 722h45v-42" fill="none" stroke="#66563e" stroke-width="2" opacity=".4"/><text x="55" y="706" font-size="13" letter-spacing="3" fill="#776b50">TERRA INCOGNITA</text><text x="1039" y="705" text-anchor="end" font-size="13" letter-spacing="3" fill="#776b50">✦  N</text></g>
-          </svg>
-          <div class="map-tooltip" id="mapTooltip" hidden></div>
-          <div class="map-legend"><div><span class="legend-swatch known"></span> Esplorata</div><div><span class="legend-swatch sighted"></span> Avvistata</div><div><span class="legend-swatch unknown"></span> Sconosciuta</div></div>
-          <div class="map-instruction">Scegli una regione · <strong>clic destro</strong> per le azioni · rotella per zoom</div>
-          <div id="contextMenu" class="context-menu" hidden></div>
-        </div>
-        <div class="lowerbar">
-          <div class="lower-intro"><div class="kicker dark-kicker">IL RACCONTO CONTINUA</div><div id="seasonLabel" class="season-title">Stagione dei germogli</div><div id="seasonDesc" class="small-muted">I primi germogli, un’alba alla volta</div></div>
-          <div class="time-progress"><div class="progress-info"><span id="dayCounter">1ª alba della stagione</span><span id="progressPct">1%</span></div><div class="progress-track"><div id="progressFill" class="progress-fill" style="width:1%"></div></div><div class="time-buttons"><button id="dayBtn" class="ghost-cream">+ 1 alba</button><button id="weekBtn" class="ghost-cream">+ 7 albe</button><button id="seasonBtn" class="ghost-cream">+ 1 stagione</button></div></div>
-          <div class="speed-controls"><div class="kicker dark-kicker">TEMPO AUTOMATICO</div><div class="speed-row"><button id="pauseBtn" class="speed-btn active" title="Metti in pausa">Ⅱ</button><button data-speed="1" class="speed-btn">×1</button><button data-speed="3" class="speed-btn">×3</button><button data-speed="5" class="speed-btn">×5</button></div><div class="small-muted" id="autoLabel">In pausa · la storia aspetta</div></div>
-        </div>
-      </main>
-
-      <aside class="rightpanel" id="rightPanel">
-        <div class="right-top"><div class="kicker">VOCI DELLA COMUNITÀ</div><h2>Memorie e presagi</h2><p>Segui gli eventi che segnano il cammino del tuo popolo.</p></div>
-        <div class="tabbar"><button data-tab="cronaca" class="tab active">Cronaca <span id="countChronicles"></span></button><button data-tab="avvisi" class="tab">Avvisi <span id="countWarnings"></span></button><button data-tab="decisioni" class="tab">Decisioni <span id="countDecisions"></span></button></div>
-        <div id="feed" class="feed"></div>
-        <div class="right-bottom"><span class="scribe-mark">✦</span><span>La memoria del popolo prende forma attraverso i suoi gesti.</span></div>
-      </aside>
-    </div>
-  </div>
-
-  <div class="region-drawer" id="regionDrawer" aria-label="Dettagli regione" hidden><button id="regionClose" class="close-drawer" aria-label="Chiudi regione">×</button><div id="regionContent"></div></div>
-  <div id="overlay" class="overlay" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button id="closeModal" class="modal-x" aria-label="Chiudi">×</button><div id="modalContent"></div></div></div>
-  <input type="file" id="importFile" accept="application/json,.json" hidden>
-  <input type="file" id="eventPackFile" accept="application/json,.json" hidden>
-  <input type="file" id="nativeTextFile" accept="application/json,.json" hidden>
-  <input type="file" id="stableTextFile" accept="application/json,.json" hidden><input type="file" id="unifiedEventsFile" accept="application/json,.json" hidden><input type="file" id="unifiedCatalogFile44" accept="application/json,.json" hidden><input type="file" id="eventLabFile" accept="application/json,.json" hidden>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  
+<div class="app" id="app">
+<header class="topbar">
+<button aria-label="Apri panoramica" class="brand" id="brand" title="Panoramica della civiltà">
+<span class="brand-mark">✺</span><span class="brand-text"><strong>MIO CIV</strong><small>LE PRIME LUNE</small></span>
+</button>
+<div class="top-meta">
+<button aria-label="Mostra direttive" class="icon-button" id="toggleLeft" title="Mostra/nascondi direttive">☷</button>
+<div class="top-stat"><span class="stat-icon">◷</span><div><small>IL PASSARE DEL TEMPO</small><strong id="timeLabel">Prima luna · Giorno 1</strong></div></div>
+<button class="top-stat stat-click" id="populationBtn"><span class="stat-icon">♟</span><div><small>LA COMUNITÀ</small><strong id="populationLabel">Una piccola comunità</strong><span class="mc-top-context" hidden="" id="populationAttention"></span></div><span class="trend" id="popTrend">↗</span></button>
+<button aria-label="Scorte di cibo: dettagli" class="top-stat stat-click" id="foodBtn" title="Scorte e autonomia della civiltà"><span class="stat-icon">◈</span><div><small>SCORTE DI CIBO</small><strong id="foodLabel">— Cibo</strong><span class="top-food-autonomy" id="foodAutonomy">Autonomia: —</span><span class="mc-top-context" hidden="" id="foodAttention"></span></div><span class="trend" id="foodTrend">→</span></button>
+<button class="top-stat stat-click morale-top" id="moraleBtn"><span class="stat-icon">✧</span><div><small>SPIRITO DEL GRUPPO</small><strong id="moraleLabel">Fiducioso</strong><span class="mc-top-context" hidden="" id="moraleAttention"></span></div><span class="trend" id="moraleTrend">→</span></button>
+<button class="top-stat stat-click" id="expeditionsBtn"><span class="stat-icon">⌖</span><div><small>SPEDIZIONI</small><strong id="expeditionsLabel">Nessuna in corso</strong><span class="mc-top-context" hidden="" id="expeditionsAttention"></span></div><span class="trend" id="expeditionsTrend">·</span></button>
+</div>
+<div class="top-actions"><button aria-label="Società e tradizioni" class="society-nav" id="societyBtn" title="Società e tradizioni"><span aria-hidden="true" class="society-nav-icon">✦</span><span class="society-nav-label">Società e tradizioni</span></button><button aria-label="Politiche della civiltà" class="society-nav policies-nav" id="policiesBtn" title="Politiche della civiltà · Scorte e cure"><span aria-hidden="true" class="society-nav-icon">⚖</span><span class="society-nav-label">Politiche</span></button><button aria-label="Mostra cronaca" class="icon-button mobile-only" id="toggleRight">☰</button><button aria-label="Impostazioni" class="icon-button" id="settingsBtn" title="Impostazioni">⚙</button></div>
+</header>
+<div class="workspace">
+<aside class="leftpanel" id="leftPanel">
+<div class="panel-top"><div class="kicker">GUIDARE SENZA IMPORRE</div><h2>Direttive</h2><p>Stabilisci le priorità. La comunità sceglierà come distribuirsi il lavoro.</p></div>
+<div class="panel-scroll">
+<div class="section-label"><span>ATTIVITÀ CONOSCIUTE</span><span class="mini-help" title="1 = alta priorità · 4 = bassa priorità · — = disattivata">ⓘ</span></div>
+<div class="priority-list" id="globalPriorities"></div>
+<p class="micro-note" id="priorityHint">Le attività disattivate non ricevono lavoratori, nemmeno in emergenza.</p><button class="work-guide-trigger" id="workTutorialBtn" title="Rileggi la guida alle direttive">✦   Come funzionano le priorità</button><button class="mc-work-button" id="workBtn" title="Scopri come ha lavorato la comunità e cosa ha prodotto nell’ultima alba">⌁   Il lavoro del campo <span aria-hidden="true">↗</span></button>
+<div class="separate"></div>
+<div class="section-label"><span>SCELTE OPERATIVE</span></div>
+<div class="option-buttons" id="directiveOptions"></div>
+<div class="small-rule"><span class="dot"></span><span>Le direttive regolano il lavoro. Le politiche di scorte e cure sono raccolte nel nuovo pulsante «Politiche» in alto. Le regioni possono avere direttive locali.</span></div>
+</div>
+<div class="panel-foot"><span class="tiny-circle">?</span> <span>Un <b>—</b> significa: non eseguire l’attività.</span></div>
+</aside>
+<main class="map-area" id="mapArea">
+<div class="map-heading">
+<div><div class="kicker dark-kicker">IL MONDO CONOSCIUTO</div><h1 id="mapHeadline">Dove comincia il cammino</h1><p id="mapSubline">Oltre il fiume, le terre non hanno ancora un nome.</p></div>
+<div class="map-top-controls"><span class="mode-tag">◌ Mappa della memoria</span><button aria-label="Riduci zoom" class="map-control" id="zoomOut">−</button><button aria-label="Aumenta zoom" class="map-control" id="zoomIn">+</button><button class="map-control small-text" id="zoomReset" title="Reimposta vista">⌖</button></div>
+</div>
+<div class="map-stage" id="mapStage">
+<svg aria-label="Mappa interattiva delle regioni della civiltà" id="worldSvg" role="img" viewbox="0 0 1100 740" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern height="32" id="papergrain" patternunits="userSpaceOnUse" width="32"><circle cx="3" cy="7" fill="#664a2a" opacity=".09" r="0.8"></circle><circle cx="17" cy="21" fill="#fff" opacity=".1" r="1.3"></circle><path d="M8 27l3 -2M27 4l2 2" opacity=".07" stroke="#816f43"></path></pattern>
+<pattern height="35" id="fogPattern" patterntransform="rotate(32)" patternunits="userSpaceOnUse" width="35"><path d="M0 3 H35 M0 20 H35" opacity=".14" stroke="#57615b" stroke-width="2"></path></pattern>
+<pattern height="48" id="scrub" patternunits="userSpaceOnUse" width="48"><path d="M8 14q5 -8 10 0 M30 35q4 -9 8 0" fill="none" opacity=".25" stroke="#6f7b48" stroke-width="1.7"></path></pattern>
+<pattern height="42" id="waterPattern" patternunits="userSpaceOnUse" width="42"><path d="M4 12q8 -6 16 0t16 0" fill="none" opacity=".25" stroke="#5f8e97" stroke-width="1.8"></path><path d="M4 30q8 -6 16 0t16 0" fill="none" opacity=".15" stroke="#d9ede8" stroke-width="1"></path></pattern>
+<pattern height="44" id="forestPattern" patternunits="userSpaceOnUse" width="44"><path d="M11 22l5 -10 5 10h-3l3 6h-10l3-6z" fill="#456a51" opacity=".18"></path><path d="M31 10l4 -7 4 7h-2l2 5h-8l2-5z" fill="#547a5e" opacity=".16"></path></pattern>
+<pattern height="48" id="hillPattern" patternunits="userSpaceOnUse" width="48"><path d="M4 37q9 -14 19 0t21 0" fill="none" opacity=".18" stroke="#8e7d67" stroke-width="1.4"></path></pattern>
+<pattern height="46" id="plainPattern" patternunits="userSpaceOnUse" width="46"><path d="M6 18q4 -8 8 0 M18 28q3 -6 6 0 M31 16q4 -8 8 0" fill="none" opacity=".17" stroke="#708a58" stroke-width="1.3"></path></pattern>
+<filter id="softGlow"><fegaussianblur stddeviation="8"></fegaussianblur></filter>
+<filter id="mapShadow"><fedropshadow dx="0" dy="2" flood-color="#312b1c" flood-opacity=".14" stddeviation="3"></fedropshadow></filter>
+</defs>
+<rect fill="#c3b58e" height="740" width="1100"></rect><rect fill="url(#papergrain)" height="740" width="1100"></rect>
+<g id="mapWorld"></g>
+<g class="map-border-decoration" pointer-events="none"><path d="M17 56V17H61 M1038 17h45v39 M17 680v42h44 M1038 722h45v-42" fill="none" opacity=".4" stroke="#66563e" stroke-width="2"></path><text fill="#776b50" font-size="13" letter-spacing="3" x="55" y="706">TERRA INCOGNITA</text><text fill="#776b50" font-size="13" letter-spacing="3" text-anchor="end" x="1039" y="705">✦  N</text></g>
+</svg>
+<div class="map-tooltip" hidden="" id="mapTooltip"></div>
+<div class="map-legend"><div><span class="legend-swatch known"></span> Esplorata</div><div><span class="legend-swatch sighted"></span> Avvistata</div><div><span class="legend-swatch unknown"></span> Sconosciuta</div></div>
+<div class="map-instruction">Scegli una regione · <strong>clic destro</strong> per le azioni · rotella per zoom</div>
+<div class="context-menu" hidden="" id="contextMenu"></div>
+</div>
+<div class="lowerbar">
+<div class="lower-intro"><div class="kicker dark-kicker">IL RACCONTO CONTINUA</div><div class="season-title" id="seasonLabel">Stagione dei germogli</div><div class="small-muted" id="seasonDesc">I primi germogli, un’alba alla volta</div></div>
+<div class="time-progress"><div class="progress-info"><span id="dayCounter">1ª alba della stagione</span><span id="progressPct">1%</span></div><div class="progress-track"><div class="progress-fill" id="progressFill" style="width:1%"></div></div><div class="time-buttons"><button class="ghost-cream" id="dayBtn">+ 1 alba</button><button class="ghost-cream" id="weekBtn">+ 7 albe</button><button class="ghost-cream" id="seasonBtn">+ 1 stagione</button></div></div>
+<div class="speed-controls"><div class="kicker dark-kicker">TEMPO AUTOMATICO</div><div class="speed-row"><button class="speed-btn active" id="pauseBtn" title="Metti in pausa">Ⅱ</button><button class="speed-btn" data-speed="1">×1</button><button class="speed-btn" data-speed="3">×3</button><button class="speed-btn" data-speed="5">×5</button></div><div class="small-muted" id="autoLabel">In pausa · la storia aspetta</div></div>
+</div>
+</main>
+<aside class="rightpanel" id="rightPanel">
+<div class="right-top"><div class="kicker">VOCI DELLA COMUNITÀ</div><h2>Memorie e presagi</h2><p>Segui gli eventi che segnano il cammino del tuo popolo.</p></div>
+<div class="tabbar"><button class="tab active" data-tab="cronaca">Cronaca <span id="countChronicles"></span></button><button class="tab" data-tab="avvisi">Avvisi <span id="countWarnings"></span></button><button class="tab" data-tab="decisioni">Decisioni <span id="countDecisions"></span></button></div>
+<div class="feed" id="feed"></div>
+<div class="right-bottom"><span class="scribe-mark">✦</span><span>La memoria del popolo prende forma attraverso i suoi gesti.</span></div>
+</aside>
+</div>
+</div>
+<div aria-label="Dettagli regione" class="region-drawer" hidden="" id="regionDrawer"><button aria-label="Chiudi regione" class="close-drawer" id="regionClose">×</button><div id="regionContent"></div></div>
+<div class="overlay" hidden="" id="overlay"><div aria-labelledby="modalTitle" aria-modal="true" class="modal" role="dialog"><button aria-label="Chiudi" class="modal-x" id="closeModal">×</button><div id="modalContent"></div></div></div>
+<input accept="application/json,.json" hidden="" id="importFile" type="file"/>
+<input accept="application/json,.json" hidden="" id="eventPackFile" type="file"/>
+<input accept="application/json,.json" hidden="" id="nativeTextFile" type="file"/>
+<input accept="application/json,.json" hidden="" id="stableTextFile" type="file"/><input accept="application/json,.json" hidden="" id="unifiedEventsFile" type="file"/><input accept="application/json,.json" hidden="" id="unifiedCatalogFile44" type="file"/><input accept="application/json,.json" hidden="" id="eventLabFile" type="file"/>
+<div aria-live="polite" class="toast" id="toast" role="status"></div>
 <details class="region-lab" id="regionLab">
- <summary>Regioni della mappa · dati territoriali</summary>
- <div class="region-lab-body">
-  <select id="regionLabSelect" aria-label="Regione del modello Excel"></select>
-  <div id="regionLabContent"></div>
-  <div class="region-lab-note"><strong>v1.01:</strong> Corretto il riconoscimento tecnico delle acque interne: Fiume, Lago, Estuario, Zona umida e Corso stagionale alimentano ora coerentemente rapporti, pesca e pannello regionale.</div></div>
+<summary>Regioni della mappa · dati territoriali</summary>
+<div class="region-lab-body">
+<select aria-label="Regione del modello Excel" id="regionLabSelect"></select>
+<div id="regionLabContent"></div>
+<div class="region-lab-note"><strong>v1.01:</strong> Corretto il riconoscimento tecnico delle acque interne: Fiume, Lago, Estuario, Zona umida e Corso stagionale alimentano ora coerentemente rapporti, pesca e pannello regionale.</div></div>
 </details>
-
-  <script id="unifiedCatalogData" type="application/json">__MIOCIV_GAME_DATA_1__</script>
+<script id="unifiedCatalogData" type="application/json">__MIOCIV_GAME_DATA_1__</script>
 <script id="eventLabData" type="application/json">__MIOCIV_GAME_DATA_2__</script>
 <script id="unifiedEventsData" type="application/json">__MIOCIV_GAME_DATA_3__</script>
-  <script id="universalRegistryData" type="application/json">__MIOCIV_GAME_UNIVERSAL_DATA__</script>
-  <script>__MIOCIV_GAME_JS_1__</script>
+<script id="universalRegistryData" type="application/json">__MIOCIV_GAME_UNIVERSAL_DATA__</script>
+<script>__MIOCIV_GAME_JS_1__</script>
 </body>
 </html>

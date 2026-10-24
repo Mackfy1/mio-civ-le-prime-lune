@@ -76,7 +76,7 @@ function foodTransferLabel(q){return q<=10?'Poche provviste':q<=20?'Una scorta m
 function elapsedAlbe(n){n=Math.max(0,Math.floor(Number(n)||0));return S.settings.technical?`${n} ${n===1?'giorno':'giorni'}`:`${n} ${n===1?'alba':'albe'}`;}
 function dayLabel(day){const d=Math.max(1,Math.floor(Number(day)||1));return S.settings.technical?`Giorno ${d}`:`${((d-1)%30)+1}ª alba della ${Math.floor((d-1)/30)+1}ª luna`;}
 function dateText(day){if(S.settings.technical)return `Anno ${Math.floor((day-1)/360)+1} · ${seasons[Math.floor(((day-1)%360)/90)]} · ${((day-1)%90)+1}° giorno`;return `${((day-1)%30)+1}ª alba · ${Math.floor((day-1)/30)+1}ª luna · ${seasonNames[Math.floor(((day-1)%360)/90)]}`;}
-function note(type,title,text,region=null,action=null){const stable=NativeSlots.chronicle(type,title,text),changed=UnifiedEvents.chronicle(type,stable.title,stable.text,region,title);S.feed.unshift({id:`f${S.day}-${++S.iteration}`,type,title:changed.title,text:NativeNarratives.chronicle(changed.text),region,action,day:S.day});if(S.feed.length>180)S.feed.length=180}
+function note(type,title,text,region=null,action=null){const stable=NativeSlots.chronicle(type,title,text),changed=UnifiedEvents.chronicle(type,stable.title,stable.text,region,title);S.feed.unshift({id:`f${S.day}-${++S.iteration}`,type,title:changed.title,text:changed.text,region,action,day:S.day});if(S.feed.length>180)S.feed.length=180}
 function announce(msg){const el=$('toast');el.textContent=msg;el.classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('visible'),3500)}
 /* L'opzione vuota significa «eredita», mentre 0 è un divieto esplicito. */
 function localOverrides(id){return reg(id)?.local||null;}
@@ -116,7 +116,15 @@ function allocate(pop,p){const entries=Object.keys(p).filter(k=>p[k]>0);const to
  * non sulla lettura onnisciente delle popolazioni del Laboratorio tecnico.
  * I dati si mantengono fra salvataggi e non cambiano mai le direttive. */
 const HuntingWatch={
- get threshold(){return S?.unifiedCatalog?.events?.find(e=>e.id==='prede-non-trovate')?.nativeThreshold??4;},
+ get rule(){return S?.unifiedCatalog?.events?.find(e=>e.mode==='registry'&&e.triggerSource==='hunting.no-catch')||null;},
+ get returnRule(){return S?.unifiedCatalog?.events?.find(e=>e.mode==='registry'&&e.triggerSource==='hunting.catch-resumed')||null;},
+ get threshold(){return this.rule?.huntMissThreshold??4;},
+ render(value,r,species,missed){return String(value||'').replaceAll('{{regione}}',displayName(r.id)).replaceAll('{{specie}}',species).replaceAll('{{giornate}}',String(missed)).replaceAll('{{giorno}}',String(S.day));},
+ announce(r,species,missed){
+  const e=this.rule;
+  if(!e)return; // I vecchi eventi nativi sono stati rimossi: nessuna notizia in assenza di definizione Atlante.
+  note('avvisi',this.render(e.title,r,species,missed),this.render(e.text,r,species,missed),r.id);
+ },
  normalize(r){
   if(!r.huntWatch||typeof r.huntWatch!=='object'||Array.isArray(r.huntWatch))r.huntWatch={};
   for(const [species,entry] of Object.entries(r.huntWatch)){
@@ -143,22 +151,27 @@ const HuntingWatch={
    const row=record[species]||(record[species]={missed:0,lastAttempt:0,notified:false});
    const success=Number(caught[species])>1e-9;
    if(success){
-    if(row.notified)note('cronaca',`La caccia alla specie ${species} riprende`,`A ${displayName(r.id)} i cacciatori hanno di nuovo catturato un esemplare di ${species.toLowerCase()} dopo diverse battute infruttuose.`,r.id);
+    // Racconta solo il recupero dopo un avviso già emesso per questa specie e regione.
+    // La cattura e il bottino sono già stati calcolati dal motore.
+    const recovery=this.returnRule;
+    if(row.notified&&recovery){
+     note('cronaca',this.render(recovery.title,r,species,row.missed),this.render(recovery.text,r,species,row.missed),r.id);
+    }
     delete record[species];
     continue;
    }
    // Una lunga interruzione non vale come una serie continua di ricerche.
    if(row.lastAttempt&&S.day-row.lastAttempt>14){row.missed=0;row.notified=false;}
    row.missed++;row.lastAttempt=S.day;
-   if(row.missed>=this.threshold&&!row.notified){
+   if(row.missed>=this.threshold&&!row.notified&&this.rule){
     row.notified=true;
-    note('avvisi',`La caccia non dà risultati: ${species}`,
-     `A ${displayName(r.id)}, dopo ${row.missed} giornate di caccia effettiva, non è stato catturato alcun esemplare di ${species.toLowerCase()}. Gli abitanti non sanno se gli animali siano migrati, diventati rari o difficili da trovare. La direttiva resta invariata: puoi scegliere altre prede o cercare nuove tracce.`,r.id);
+    this.announce(r,species,row.missed);
    }
   }
  },
  current(){
   const list=[];
+  if(!this.rule)return list;
   for(const r of Object.values(S.regions)){
    if(r.pop<=0||!r.civ?.last||r.civ.last.lastAlba!==S.day)continue;
    const work=Number(r.civ.last.workByActivity?.caccia)||0;
@@ -169,14 +182,24 @@ const HuntingWatch={
     if(!row?.notified||row.missed<this.threshold||S.day-row.lastAttempt>14)continue;
     const onlyThis=selected.length===1;
     list.push({region:r.id,species,missed:row.missed,severity:onlyThis?'critical':'attention',
-     title:onlyThis?`Nessuna preda trovata: ${species}`:`Nessuna cattura recente: ${species}`,
-     text:`A ${displayName(r.id)} i cacciatori non catturano esemplari di ${species.toLowerCase()} da ${row.missed} giornate di caccia. È un segnale delle battute infruttuose, non una prova della scomparsa della specie. ${onlyThis?'È l’unica preda autorizzata in questo campo. ':''}Le tue priorità non sono state modificate.`});
+     title:this.render(this.rule.title,r,species,row.missed),
+     text:this.render(this.rule.text,r,species,row.missed)});
    }
   }
   return list;
  }
 };
 
+function communityWarningText(source,context,fallbackTitle,fallbackText){
+ const event=S.unifiedCatalog?.events?.find(e=>e.mode==='registry'&&e.triggerSource===source);if(!event)return {title:fallbackTitle,text:fallbackText};
+ const repl=v=>String(v||'').replaceAll('{{regione}}',displayName(context.region)).replaceAll('{{giornate}}',fmt(context.days||0,1)).replaceAll('{{feriti}}',String(context.wounded||0)+(context.wounded===1?' persona ferita':' persone ferite')).replaceAll('{{dettaglio}}',context.detail||'');
+ return {title:repl(event.title),text:repl(event.text)};
+}
+function catalogContextText(source,context={},fallback={title:'',text:''}){
+ const event=S.unifiedCatalog?.events?.find(e=>e.mode==='registry'&&e.triggerSource===source);if(!event)return fallback;
+ const render=v=>String(v||'').replaceAll('{{regione}}',context.region?displayName(context.region):'la comunità').replaceAll('{{dettaglio}}',context.detail||'');return {title:render(event.title),text:render(event.text),event};
+}
+function journeyProvisionNotice(context){const out=catalogContextText('journey.notice.provisions-opened',context,{title:'Provviste aperte per un viaggio',text:context.detail});note('cronaca',out.title,out.text,context.region||null);return out;}
 const CommunitySignals={
  camps(){return Object.values(S.regions).filter(r=>r.pop>0);},
  health(){
@@ -248,7 +271,8 @@ const CommunitySignals={
    const explanation=f.restricted?
     `A ${region} il cibo ordinario non copre la razione scelta e una parte del magazzino resta protetta. Puoi autorizzare un prelievo senza annullare la politica.`:
     `A ${region} le provviste utilizzabili coprono circa ${fmt(f.days,1)} albe al fabbisogno attuale, senza nuova produzione. Il cibo conservato in altri campi non arriva da solo.`;
-   items.push({kind:'food',region:f.region,severity:critical?'critical':'attention',title:f.restricted?'Razioni ostacolate dalle riserve':f.hungry?'Razioni inferiori alla scelta del popolo':'Provviste ordinarie limitate',text:explanation});
+   const source=f.restricted?'community.warning.reserves-block-rations':'community.signal.food-shortage',rendered=communityWarningText(source,{region:f.region,days:f.days,detail:f.hungry?'Nell’ultima alba le razioni sono già risultate insufficienti.':'Senza nuova produzione, il margine alimentare continua a ridursi.'},f.restricted?'Razioni ostacolate dalle riserve':f.hungry?'Razioni inferiori alla scelta del popolo':'Provviste ordinarie limitate',explanation);
+   items.push({kind:'food',region:f.region,severity:critical?'critical':'attention',title:rendered.title,text:rendered.text,triggerSource:source});
   }
   for(const h of this.health()){
    const region=displayName(h.region),parts=[`${h.count} ${h.count===1?'persona ferita':'persone ferite'}`];
@@ -256,22 +280,23 @@ const CommunitySignals={
    const explanation=h.shortage?
     `A ${region}: ${parts.join(', ')}. Con le scorte attuali le piante medicinali non bastano per un trattamento completo. La guarigione naturale resta possibile.`:
     `A ${region}: ${parts.join(', ')}. È in vigore la politica «Cure per tutti»; l'assistenza dipende dalle scorte medicinali locali.`;
-   items.push({kind:'population',region:h.region,severity:h.grave||h.shortage?'critical':'attention',title:h.shortage?'Rimedi insufficienti per i feriti':'Persone in convalescenza',text:explanation});
+   const rendered=h.shortage?communityWarningText('community.warning.insufficient-remedies',{region:h.region,wounded:h.count,detail:h.grave?`${h.grave} ${h.grave===1?'ferito grave richiede':'feriti gravi richiedono'} particolare attenzione.`:'La guarigione naturale resta possibile, ma le cure complete non sono garantite.'},'Rimedi insufficienti per i feriti',explanation):{title:'Persone in convalescenza',text:explanation};
+   items.push({kind:'population',region:h.region,severity:h.grave||h.shortage?'critical':'attention',title:rendered.title,text:rendered.text,triggerSource:h.shortage?'community.warning.insufficient-remedies':null});
   }
   const m=this.morale();
   if(m.low){
    const seen=[m.hungry?'razioni insufficienti nell’ultima alba':'',m.deaths?'perdite legate alla fame o all’esposizione':''].filter(Boolean);
-   items.push({kind:'morale',severity:S.morale<30?'critical':'attention',title:'Lo spirito della comunità è fragile',text:`La comunità appare ${moraleText().toLowerCase()}. ${seen.length?'Fra le condizioni registrate: '+seen.join(' e ')+'. ':''}Il Morale dipende anche dalle condizioni materiali; questo non equivale a una controversia sociale o a una ribellione.`});
+   const detail=`${moraleText().toLowerCase()}${seen.length?'. Fra le condizioni registrate: '+seen.join(' e '):''}`,rendered=catalogContextText('community.warning.fragile-morale',{detail},{title:'Lo spirito della comunità è fragile',text:`La comunità appare ${detail}. Il Morale dipende anche dalle condizioni materiali; questo non equivale a una controversia sociale o a una ribellione.`});items.push({kind:'morale',severity:S.morale<30?'critical':'attention',title:rendered.title,text:rendered.text,triggerSource:'community.warning.fragile-morale'});
   }
   for(const x of this.expedition()){
    const messages=[x.injured?`${x.injured} ${x.injured===1?'ferito':'feriti'}`:'',x.hunger?'privazioni alimentari':'',x.lowFood?'provviste scarse rispetto al viaggio previsto':''].filter(Boolean);
-   items.push({kind:'expeditions',severity:x.hunger||x.lowFood?'critical':'attention',title:'Una spedizione richiede attenzione',text:`Il gruppo diretto a ${displayName(x.expedition.region)} segnala: ${messages.join(', ')}. Le condizioni della spedizione sono descritte nel suo resoconto.`});
+   items.push({kind:'expeditions',severity:x.hunger||x.lowFood?'critical':'attention',title:S.unifiedCatalog?.events?.find(e=>e.triggerSource==='expedition.signal.attention')?.title||'Una spedizione richiede attenzione',text:(S.unifiedCatalog?.events?.find(e=>e.triggerSource==='expedition.signal.attention')?.text||`Il gruppo diretto a {{regione}} segnala: {{dettaglio}}.`).replaceAll('{{regione}}',displayName(x.expedition.region)).replaceAll('{{dettaglio}}',messages.join(', '))});
   }
   for(const h of HuntingWatch.current())items.push({kind:'hunting',severity:h.severity,title:h.title,text:h.text,region:h.region});
   const seasonal=SeasonalPlanning.signal();if(seasonal)items.push(seasonal);
   return items.filter(item=>{
    // Nessun duplicato: il segnale nativo è l'unica origine dell'avviso.
-   const source=item.kind==='food'&&['Provviste ordinarie limitate','Razioni inferiori alla scelta del popolo'].includes(item.title)?'community.signal.food-shortage':
+   const source=item.triggerSource||item.kind==='food'&&['Provviste ordinarie limitate','Razioni inferiori alla scelta del popolo'].includes(item.title)?'community.signal.food-shortage':
     item.title==='Rimedi insufficienti per i feriti'?'community.signal.health-shortage':
     item.title==='Lo spirito della comunità è fragile'?'community.signal.morale-fragile':null;
    if(!source)return true;
@@ -482,6 +507,19 @@ function showCarePolicy(){showPolicies();}
 
 function renderPriorities(){let html='';for(const k of allowedActions()){const [name,ic]=ACTIVITIES[k],p=S.priorities[k],ban=WorkCustom.rule(k)==='nessuno';html+=`<div class="priority-item"><div class="priority-main"><span class="priority-icon">${ic}</span><div><div class="priority-name">${name}</div><div class="priority-status">${ban?'Vietata dalla consuetudine':p===0?'Attività disattivata':p===1?'Priorità massima':`${p}ª priorità`}</div></div></div><div class="priority-right"><select class="number-select" data-p="${k}" aria-label="Priorità ${name}">${[0,1,2,3,4].map(v=>`<option value="${v}" ${v===p?'selected':''}>${v||'—'}</option>`).join('')}</select><button class="priority-open" data-open="${k}" title="Opzioni ${name}">›</button></div></div>`} $('globalPriorities').innerHTML=html;let links=[['raccolta','Risorse da raccogliere'],['caccia','Specie cacciabili']];if(S.unlocked?.estrazione)links.push(['estrazione','Materiali da estrarre']);if(S.unlocked?.artigianato)links.push(['artigianato','Produzione attrezzature']);if(S.unlocked.coltivazione)links.push(['coltivazione','Colture sperimentali']);links.push(['consuetudini-lavoro','Consuetudini sul lavoro']);$('directiveOptions').innerHTML=links.map(([k,l])=>`<button class="option-link" data-open="${k}"><span>${l}</span><span>↗</span></button>`).join('');}
 
+// Rende leggibili anche le cronache create dalle versioni precedenti,
+// quando una descrizione veniva salvata accidentalmente come {title,text}.
+function chronicleText(value){
+ let v=value;
+ for(let i=0;i<4 && v!==null && typeof v==='object';i++){
+  if(Array.isArray(v))return v.map(chronicleText).filter(Boolean).join(' ');
+  if(Object.prototype.hasOwnProperty.call(v,'text'))v=v.text;
+  else if(Object.prototype.hasOwnProperty.call(v,'description'))v=v.description;
+  else if(Object.prototype.hasOwnProperty.call(v,'title'))v=v.title;
+  else return '';
+ }
+ return typeof v==='string'?v:(typeof v==='number'?String(v):'');
+}
 function renderRight(){
  const feedEl=$('feed'),savedScroll=feedEl.scrollTop;
  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===ui.tab));
@@ -499,7 +537,7 @@ function renderRight(){
  }
  for(const f of n.slice(0,50)){
   const resolved=f.type==='decisioni'&&f.choice;
-  h+=`<div class="feed-item ${f.type==='avvisi'?'warning':''} ${resolved?'resolved':''}" data-feed="${esc(f.id)}"><div class="feed-date">${dateText(f.day)} <span>${f.region?esc(displayName(f.region)):''}</span></div><div class="feed-title">${esc(f.title)}</div><div class="feed-text">${resolved?`<strong>Scelta:</strong> ${esc(f.choice)}`:esc(f.expeditionData?expeditionNarrativeSummary({region:f.expeditionRegion||f.region},f.expeditionData):f.text)}</div><span class="feed-link">${resolved?'Apri la decisione →':f.region?'Vedi evento →':'Apri →'}</span></div>`;
+  h+=`<div class="feed-item ${f.type==='avvisi'?'warning':''} ${resolved?'resolved':''}" data-feed="${esc(f.id)}"><div class="feed-date">${dateText(f.day)} <span>${f.region?esc(displayName(f.region)):''}</span></div><div class="feed-title">${esc(f.title)}</div><div class="feed-text">${resolved?`<strong>Scelta:</strong> ${esc(f.choice)}`:esc(f.expeditionData?expeditionNarrativeSummary({region:f.expeditionRegion||f.region},f.expeditionData):chronicleText(f.text))}</div><span class="feed-link">${resolved?'Apri la decisione →':f.region?'Vedi evento →':'Apri →'}</span></div>`;
  }
  feedEl.innerHTML=h||'<div class="feed-empty">Nessuna voce per ora. La memoria aspetta di essere scritta.</div>';
  feedEl.scrollTop=savedScroll;

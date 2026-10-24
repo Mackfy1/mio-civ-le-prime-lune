@@ -1,18 +1,23 @@
 const SocialEngine={
- initial(){return {institution:null,philosophy:{authority:null,force:null,individualism:null,openness:null,tradition:null},philosophyScores:{authority:0,force:0,individualism:0,openness:0,tradition:0},beliefs:[],customs:[],questions:[],memory:[],formative:{institution:false,institutionSelection:false,religion:false,customs:false,collective:false,force:false,foreign:false,tradition:false},nextReviewDay:null,workTrial:null,religiousOrigin:null,experiences:null,firstPact:null,collectiveChoice:null,forceChoice:null,foreignChoice:null,traditionChoice:null,traditionFocus:null};},
+ initial(){return {institution:null,learningModifiers:[],philosophy:{authority:null,force:null,individualism:null,openness:null,tradition:null},philosophyScores:{authority:0,force:0,individualism:0,openness:0,tradition:0},philosophyConvention:'right-positive-v2',beliefs:[],customs:[],questions:[],memory:[],formative:{institution:false,institutionSelection:false,religion:false,customs:false,collective:false,force:false,foreign:false,tradition:false},nextReviewDay:null,workTrial:null,religiousOrigin:null,experiences:null,firstPact:null,collectiveChoice:null,forceChoice:null,foreignChoice:null,traditionChoice:null,traditionFocus:null};},
  normalize(o){const defaults=this.initial();if(!o||typeof o!=='object')return defaults;
   const scores={...defaults.philosophyScores};
   if(o.philosophyScores&&typeof o.philosophyScores==='object'){
-   for(const key of Object.keys(scores))scores[key]=Math.max(-9,Math.min(9,Number(o.philosophyScores[key])||0));
+   for(const key of Object.keys(scores))scores[key]=Math.max(-100,Math.min(100,Number(o.philosophyScores[key])||0));
   }else{
    // Vecchi salvataggi: ricostruire il quadro dai precedenti effettivamente registrati.
    scores.authority=INSTITUTION_AUTHORITY_POINTS[o.institution?.id]||0;
-   scores.individualism={comune:2,autonomia:-2,reciprocita:0,aperto:0}[o.collectiveChoice?.choice]||0;
-   scores.force={determinazione:-2,mediazione:2,misura:0,aperto:0}[o.forceChoice?.choice]||0;
-   scores.openness={apertura:2,prudenza:0,chiusura:-2,aperto:0}[o.foreignChoice?.choice]||0;
-   scores.tradition={custodire:-2,adattare:1,riformare:2,aperto:0}[o.traditionChoice?.choice]||0;
+   scores.individualism={comune:-2,autonomia:2,reciprocita:0,aperto:0}[o.collectiveChoice?.choice]||0;
+   scores.force={determinazione:2,mediazione:-2,misura:0,aperto:0}[o.forceChoice?.choice]||0;
+   scores.openness={apertura:-2,prudenza:0,chiusura:2,aperto:0}[o.foreignChoice?.choice]||0;
+   scores.tradition={custodire:2,adattare:-1,riformare:-2,aperto:0}[o.traditionChoice?.choice]||0;
   }
-  const result={...defaults,...o,philosophy:{...defaults.philosophy,...(o.philosophy||{})},philosophyScores:scores,formative:{...defaults.formative,...(o.formative||{})},beliefs:Array.isArray(o.beliefs)?o.beliefs:[],customs:Array.isArray(o.customs)?o.customs:[],questions:Array.isArray(o.questions)?o.questions:[],memory:Array.isArray(o.memory)?o.memory:[],workTrial:o.workTrial&&typeof o.workTrial==='object'?o.workTrial:null,firstPact:o.firstPact&&typeof o.firstPact==='object'?o.firstPact:null,collectiveChoice:o.collectiveChoice&&typeof o.collectiveChoice==='object'?o.collectiveChoice:null,forceChoice:o.forceChoice&&typeof o.forceChoice==='object'?o.forceChoice:null,foreignChoice:o.foreignChoice&&typeof o.foreignChoice==='object'?o.foreignChoice:null,traditionChoice:o.traditionChoice&&typeof o.traditionChoice==='object'?o.traditionChoice:null,traditionFocus:o.traditionFocus&&typeof o.traditionFocus==='object'?o.traditionFocus:null};
+  // Migrazione: i salvataggi anteriori usavano il polo positivo opposto.
+  // La conversione avviene una volta sola e resta marcata nel salvataggio.
+  if(o.philosophyScores&&o.philosophyConvention!=='right-positive-v2'){
+   for(const key of Object.keys(scores))scores[key]=-scores[key];
+  }
+  const result={...defaults,...o,philosophyConvention:'right-positive-v2',philosophy:{...defaults.philosophy,...(o.philosophy||{})},philosophyScores:scores,formative:{...defaults.formative,...(o.formative||{})},beliefs:Array.isArray(o.beliefs)?o.beliefs:[],customs:Array.isArray(o.customs)?o.customs:[],questions:Array.isArray(o.questions)?o.questions:[],memory:Array.isArray(o.memory)?o.memory:[],learningModifiers:Array.isArray(o.learningModifiers)?o.learningModifiers.filter(m=>m&&Number.isFinite(m.factor)&&m.factor>0):[],workTrial:o.workTrial&&typeof o.workTrial==='object'?o.workTrial:null,firstPact:o.firstPact&&typeof o.firstPact==='object'?o.firstPact:null,collectiveChoice:o.collectiveChoice&&typeof o.collectiveChoice==='object'?o.collectiveChoice:null,forceChoice:o.forceChoice&&typeof o.forceChoice==='object'?o.forceChoice:null,foreignChoice:o.foreignChoice&&typeof o.foreignChoice==='object'?o.foreignChoice:null,traditionChoice:o.traditionChoice&&typeof o.traditionChoice==='object'?o.traditionChoice:null,traditionFocus:o.traditionFocus&&typeof o.traditionFocus==='object'?o.traditionFocus:null};
   if(result.institution?.selection&&!result.formative.institutionSelection)result.formative.institutionSelection=true;
   return result;},
  remember(kind,text){const social=S.social=this.normalize(S.social);social.memory.push({day:S.day,kind,text});if(social.memory.length>100)social.memory.shift();},
@@ -121,35 +126,48 @@ const SocialEngine={
  /* Conserviamo la presentazione compatibile con i salvataggi antichi (fauna
     senza tema, stagioni), ma distinguiamo i nuovi soggetti in ogni esito. */
  beliefPresentation(b){
-  const o=b.origin||{},kind=o.kind,theme=o.theme||(kind==='fauna'?'hunted':'seasons');
-  const types={spiriti:'spiriti',divinita:'divinita',sacro:'sacro',simbolico:'simbolico'};
-  if(!types[b.type])return {name:b.name||'Una prima interpretazione',text:b.text||''};
-  const animal=kind==='fauna',subject=animal?this.animalInProse(o.species):String(o.subject||'il mondo naturale');
-  const namesByTheme={
-   hunted:['Gli spiriti della preda','La divinità della caccia','La preda sacra','Il ricordo della caccia'],
-   predator:['Gli spiriti del predatore','Il segno del predatore','La forza sacra del predatore','Il ricordo del predatore'],
-   rare:['Gli spiriti dell’animale raro','Il segno dell’animale raro','L’animale considerato sacro','Il racconto dell’animale raro'],
-   land:['Gli spiriti della terra','La divinità della terra','La terra sacra','La memoria della terra'],
-   water:['Gli spiriti delle acque','La divinità delle acque','Le acque sacre','La memoria delle acque'],
-   vegetation:['Gli spiriti delle piante','La divinità della vegetazione','Le piante sacre','Il ricordo delle piante'],
-   sky:['Gli spiriti del cielo','La divinità del cielo','Il cielo sacro','I cicli del cielo'],
-   weather:['Gli spiriti del vento e delle piogge','La divinità del clima','Le forze sacre della natura','La memoria del clima'],
-   fire:['Gli spiriti del fuoco','La divinità del fuoco','Il fuoco sacro','Il fuoco nei racconti'],
-   seasons:['Gli spiriti delle stagioni','Il segno delle stagioni','L’ordine sacro delle stagioni','La memoria delle stagioni']};
-  const row=namesByTheme[theme]||namesByTheme.seasons;
-  const names={spiriti:row[0],divinita:row[1],sacro:row[2],simbolico:row[3]};
-  const description={
-   spiriti:`La comunità comincia a riconoscere presenze invisibili che accompagnano ${subject}. Non ne sono nati riti o precetti.`,
-   divinita:`Il popolo interpreta ${subject} come manifestazione di una divinità ancora senza nome e culto.`,
-   sacro:`La comunità considera ${subject} parte di un ordine sacro, senza attribuirlo necessariamente a esseri divini.`,
-   simbolico:`Il popolo decide di osservare ${subject} e di tramandarne la memoria, senza considerarlo soprannaturale.`
+  const o=b.origin||{},type=b.type;
+  const interpretations={
+   spiriti:{singular:'Gli spiriti',action:'riconosce possibili presenze invisibili legate a'},
+   divinita:{singular:'La divinità',action:'interpreta come segno di una possibile divinità'},
+   sacro:{singular:'Il sacro',action:'riconosce un valore sacro in'},
+   simbolico:{singular:'La memoria',action:'sceglie di osservare e tramandare'}
   };
-  if(theme==='rare'&&b.type!=='simbolico')description[b.type]+=' La specie diventa un riferimento spirituale, non ancora un divieto di caccia.';
-  if(theme==='seasons'){
-   const legacy={spiriti:{name:'Gli spiriti delle stagioni',text:'Nel succedersi delle stagioni la comunità comincia a riconoscere la presenza di spiriti invisibili. È una prima interpretazione, ancora priva di rituali.'},divinita:{name:'Il segno delle stagioni',text:'La comunità interpreta l’alternarsi delle stagioni come un segno di una divinità. Non ne sono stati stabiliti nome, riti o precetti.'},sacro:{name:'L’ordine sacro delle stagioni',text:'Il mutare delle stagioni viene considerato espressione di un ordine naturale sacro, senza immaginare divinità personali.'},simbolico:{name:'La memoria delle stagioni',text:'La comunità sceglie di osservare e tramandare il mutare delle stagioni senza attribuirgli un significato religioso.'}};
-   return legacy[b.type];
+  if(!interpretations[type])return {name:b.name||'Una prima interpretazione',text:b.text||''};
+  // Per i cataloghi nuovi usiamo l'identificatore esatto scelto e salvato,
+  // senza ricadere sulla vecchia voce generica "stagioni".
+  const labels={sole:'il Sole',luna:'la Luna',stagioni:'le stagioni',preda:'la preda più cacciata',raro:'un animale raro',maestoso:'un animale maestoso',meteo:'il vento e le piogge',terra:'la Terra',donne:'la nascita e la maternità',fiumi:'i fiumi',grotte:'le grotte e gli echi',fulmini:'i fulmini e i tuoni',fuoco:'il fuoco',alberi:'gli alberi antichi',stelle:'le stelle',antenati:'i defunti e gli antenati',sogni:'i sogni',montagne:'le montagne e le rocce',sorgenti:'le sorgenti e le cascate',ciclo:'il ciclo della vita e della morte'};
+  const id=o.id||'',isNew=!!(id&&Object.hasOwn(labels,id));
+  if(isNew){
+   // La narrazione delle credenze arriva dal catalogo importato dall'Atlante.
+   // Per vecchi salvataggi/cataloghi privi di beliefTexts resta il ripiego originale.
+   const sacredCatalog=S.sacredContextCatalog||(()=>{try{return JSON.parse(document.getElementById('sacredContextCatalogData').textContent);}catch(_){return null;}})();
+   const entry=sacredCatalog?.contexts?.find(c=>c.id===id);
+   const editorial=entry?.beliefTexts?.[type];
+   if(editorial?.title&&editorial?.description){
+    const specie=o.species?String(o.species):'';
+    const render=x=>String(x).replace(/\{\{specie\}\}/g,specie);
+    return {name:render(editorial.title),text:render(editorial.description),subject:o.subject||entry.title,sourceId:id,interpretation:type};
+   }
+   const subject=o.species?this.animalInProse(o.species):(o.subject&&String(o.subject).trim()||labels[id]);
+   const proper=String(o.title||id).trim();
+   const poetic={sole:'del Sole',luna:'della Luna',stagioni:'delle stagioni',preda:'della preda',raro:'dell’animale sconosciuto',maestoso:'della grande creatura',meteo:'del vento e della pioggia',terra:'della Terra',donne:'della vita che nasce',fiumi:'del fiume',grotte:'delle grotte',fulmini:'del tuono',fuoco:'del fuoco',alberi:'degli alberi antichi',stelle:'delle stelle',antenati:'degli antenati',sogni:'dei sogni',montagne:'delle montagne',sorgenti:'delle sorgenti',ciclo:'della vita e della morte'};
+   const originPhrase=o.species?'di '+String(o.species):(poetic[id]||'di '+proper);
+   const prefixes={spiriti:'Gli spiriti ',divinita:'Il volere ',sacro:'Il sacro ',simbolico:'La memoria '};
+   const name=prefixes[type]+originPhrase;
+   const descriptions={
+    spiriti:`Nei racconti intorno al campo, ${subject} non è più soltanto ciò che gli occhi possono osservare. Alcuni immaginano presenze invisibili che accompagnano questa esperienza, e altri cominciano ad ascoltarli.`,
+    divinita:`Di fronte a ${subject}, il popolo comincia a immaginare una volontà più grande, ancora priva di nome e di volto. Nessuno ne conosce i desideri, ma la domanda è entrata nei racconti della comunità.`,
+    sacro:`Per alcuni abitanti, ${subject} merita un rispetto che va oltre l’utilità quotidiana. Non parlano necessariamente di dèi o spiriti: sentono piuttosto che ciò che hanno incontrato abbia un valore speciale.`,
+    simbolico:`Il popolo sceglie di ricordare ${subject} attraverso storie ed esperienze condivise, senza immaginare forze invisibili. Questo ricordo potrebbe diventare una parte importante della memoria comune.`
+   };
+   return {name,text:descriptions[type],subject,sourceId:id,interpretation:type};
   }
-  return {name:names[b.type],text:description[b.type]};
+  // Salvataggi precedenti al catalogo dei venti contesti.
+  if(b.name||b.text)return {name:b.name||'Una prima interpretazione',text:b.text||''};
+  const theme=o.theme||(o.kind==='fauna'?'hunted':'seasons');
+  const legacy={spiriti:'Gli spiriti',divinita:'Il segno',sacro:'Il sacro',simbolico:'La memoria'};
+  return {name:legacy[type]+' di '+(o.subject||theme),text:'Una prima interpretazione nata dalle esperienze della comunità.'};
  },
  beyondVisibleEvent(p){
   const ctx=p.context||this.religiousContext();if(!ctx)return null;
@@ -223,21 +241,23 @@ const SocialEngine={
   const option=SOCIAL_LEADERSHIP_CRITERIA[id]?.choices.find(x=>x.id===choice)||(InstitutionCatalog.find(S.institutionCatalog,id)&&InstitutionCatalog.knownCriterion(id,choice)?{id:choice,name:declared?.label||choice.replace(/-/g,' '),text:declared?.description||'La comunità ha definito il criterio di riconoscimento: '+choice.replace(/-/g,' ')+'.',deltas:{},learningFactor:1}:null);if(!option)return '';
   const tuning=this.leadershipConfiguration()?.criteria?.[id]?.[choice];
   const deltas=override?.deltas??tuning?.deltas??option.deltas,learningFactor=override?.learningFactor??tuning?.learningFactor??option.learningFactor;
-  institution.selection={id:option.id,name:option.name,text:option.text,day:S.day,deltas:{...deltas},learningFactor:learningFactor||1};
+  institution.selection={id:option.id,name:option.name,text:option.text,day:S.day,deltas:{...deltas}};
   social.formative.institutionSelection=true;
   for(const [axis,value] of Object.entries(deltas))this.addPhilosophy(axis,value);
-  const result=`${option.text} Da oggi questo criterio accompagnerà ${institution.name.toLowerCase()} nelle decisioni della comunità. Non cambia le direttive di lavoro.${learningFactor>1?' Le conoscenze apprese praticando le attività cresceranno leggermente più in fretta.':''}`;
+  const result=`${option.text} Da oggi questo criterio accompagnerà ${institution.name.toLowerCase()} nelle decisioni della comunità. Non cambia le direttive di lavoro.`;
   this.remember('criterio-guida',`${option.name}. ${result}`);
   note('cronaca','Il riconoscimento delle guide',result);
   return result;
  },
  addPhilosophy(axis,value){
   const social=S.social=this.normalize(S.social);if(!Object.hasOwn(social.philosophyScores,axis))return;
-  social.philosophyScores[axis]=Math.max(-9,Math.min(9,(Number(social.philosophyScores[axis])||0)+value));
+  social.philosophyScores[axis]=Math.max(-100,Math.min(100,(Number(social.philosophyScores[axis])||0)+value));
  },
  leadershipLearningMultiplier(){
-  const x=S.social?.institution?.selection?.learningFactor;
-  return Number.isFinite(Number(x))&&Number(x)>1?Math.min(1.05,Number(x)):1;
+  const day=Number(S.day)||0,social=S.social=SocialEngine.normalize(S.social),institution=social.institution;
+  for(const m of social.learningModifiers){if(m.endedDay!=null)continue;if(m.expiresDay!=null&&day>=m.expiresDay){m.endedDay=day;m.endedReason='duration-ended';continue;}if(m.durationType==='condition'){const results=(m.activeWhile||[]).map(c=>UnifiedConditionBridge511.observe(c,x=>UnifiedConditionBridge511.readGame(x)).pass),still=m.conditionMode==='or'?results.some(Boolean):results.every(Boolean);if(!still){m.endedDay=day;m.endedReason='condition-ended';}}}
+  const mods=social.learningModifiers.filter(m=>m.endedDay==null);
+  return Math.max(.5,Math.min(1.5,mods.reduce((factor,m)=>factor*Number(m.factor||1),1)));
  },
  /* v1.58 — Il Primo Patto NON insegna nuovamente le politiche delle scorte:
     sono tutte state spiegate e sbloccate da «La fame alle nostre spalle».
@@ -389,7 +409,7 @@ Quale accordo sarà ricordato dal popolo?`,choices};
   const effect={type:choice==='reciprocita'?'priorita_cacciatori':floor>0?'garanzia_razione':'precedente',floor,priorRule:FoodDistributionEngine.current()};
   const outcome={id:'one-and-many',choice,name:names[choice],day:S.day,orientation:orientations[choice],origin:ctx,effect,status:'precedente',result};
   social.collectiveChoice=outcome;social.formative.collective=true;
-  social.philosophy.individualism=orientations[choice];this.addPhilosophy('individualism',S.unifiedCatalog?.events?.find(e=>e.id==='uno-molti')?.philosophyPoints?.[choice]??{comune:2,autonomia:-2,reciprocita:0,aperto:0}[choice]);
+  social.philosophy.individualism=orientations[choice];if(!ctx.declarativePhilosophy)this.addPhilosophy('individualism',S.unifiedCatalog?.events?.find(e=>e.id==='uno-molti')?.philosophyPoints?.[choice]??{comune:-2,autonomia:2,reciprocita:0,aperto:0}[choice]);
   this.remember('filosofia-individuo-collettivo',`${names[choice]}. ${result}`);note('cronaca','L’Uno e i Molti',result,ctx.regionId);
   const exp=ExperienceEngine.ensure();
   exp.latestContext={day:S.day,description:'L’Uno e i Molti',justification:`Albe documentate ${ctx.recordedDays}; scarsità ${ctx.scarcityDays}; lavoro prevalente: ${ctx.popular.map(x=>`${x.key} ${x.amount.toFixed(2)}`).join('; ')||'non determinato'}; Primo Patto ${ctx.pact?.choice||'assente'}; diritto alimentare ${ctx.foodRule}; eccezione ${effect.type}; quota garantita ${floor*100}%.`};
@@ -454,7 +474,7 @@ Quale accordo sarà ricordato dal popolo?`,choices};
    misura:'La comunità preferisce la prudenza e ammette la forza quando non vede alternative.',
    aperto:'Il popolo sceglie di valutare ogni pericolo senza adottare un principio generale.'};
   const outcome={id:'the-way-of-force',choice,name:names[choice],day:S.day,orientation:orientations[choice],origin:ctx,result:texts[choice],status:'precedente',effect:{type:'precedente'}};
-  social.forceChoice=outcome;social.formative.force=true;social.philosophy.force=orientations[choice];this.addPhilosophy('force',S.unifiedCatalog?.events?.find(e=>e.id==='via-forza')?.philosophyPoints?.[choice]??{determinazione:-2,mediazione:2,misura:0,aperto:0}[choice]);
+  social.forceChoice=outcome;social.formative.force=true;social.philosophy.force=orientations[choice];if(!ctx.declarativePhilosophy)this.addPhilosophy('force',S.unifiedCatalog?.events?.find(e=>e.id==='via-forza')?.philosophyPoints?.[choice]??{determinazione:2,mediazione:-2,misura:0,aperto:0}[choice]);
   this.remember('filosofia-forza',`${names[choice]}. ${texts[choice]}`);note('cronaca','La Via della Forza',texts[choice],ctx.regionId);
   ExperienceEngine.ensure().latestContext={day:S.day,description:'La Via della Forza',justification:`Origine: ${ctx.kind}; incontri nel campo ${ctx.dangers.encounters}, feriti ${ctx.dangers.wounded}, morti ${ctx.dangers.fatalities}; incontri durante spedizioni ${ctx.dangers.expeditionFauna}; perdite in spedizione ${ctx.dangers.lost}, feriti ${ctx.dangers.injured}, controversie ${ctx.dangers.disputes}. Nessun nemico umano inventato.`};
   return texts[choice];
@@ -513,11 +533,11 @@ Quale accordo sarà ricordato dal popolo?`,choices};
   const social=S.social=this.normalize(S.social);
   if(social.formative.foreign)return 'Questo orientamento è già stato affrontato.';
   const options={
-   apertura:{name:'Ascoltare chi arriva',orientation:'apertura',points:2,
+   apertura:{name:'Ascoltare chi arriva',orientation:'apertura',points:-2,
     result:'Se incontreremo un’altra tribù, cercheremo prima di ascoltarla e di capire se può nascere un rapporto.',guidance:'dialogo'},
    prudenza:{name:'Avvicinarci con cautela',orientation:'prudente',points:0,
     result:'Prima di accogliere una tribù sconosciuta, vorremo comprenderne le intenzioni.',guidance:'osservazione'},
-   chiusura:{name:'Proteggere il nostro campo',orientation:'chiusura',points:-2,
+   chiusura:{name:'Proteggere il nostro campo',orientation:'chiusura',points:2,
     result:'Terremo al riparo il campo e le provviste, senza aprirci facilmente a una tribù sconosciuta.',guidance:'distanza'},
    aperto:{name:'Decidere quando sarà il momento',orientation:null,points:0,
     result:'Non abbiamo stabilito una regola generale: giudicheremo un eventuale incontro quando accadrà.',guidance:'nessuna_regola'}
@@ -526,7 +546,7 @@ Quale accordo sarà ricordato dal popolo?`,choices};
   const outcome={id:'beyond-our-borders',choice,name:selected.name,day:S.day,orientation:selected.orientation,
    origin:{...ctx},result:selected.result,status:'precedente',effect:{type:'precedente',futureEncounterGuidance:selected.guidance}};
   social.foreignChoice=outcome;social.formative.foreign=true;
-  social.philosophy.openness=selected.orientation;this.addPhilosophy('openness',S.unifiedCatalog?.events?.find(e=>e.id==='confini')?.philosophyPoints?.[choice]??selected.points);
+  social.philosophy.openness=selected.orientation;if(!ctx.declarativePhilosophy)this.addPhilosophy('openness',S.unifiedCatalog?.events?.find(e=>e.id==='confini')?.philosophyPoints?.[choice]??selected.points);
   this.remember('filosofia-esterni',`${selected.name}. ${selected.result}`);
   note('cronaca','Oltre i Nostri Confini',selected.result,ctx.regionId);
   ExperienceEngine.ensure().latestContext={day:S.day,description:'Oltre i Nostri Confini',
@@ -760,7 +780,7 @@ Di quale usanza parlerà prima la comunità?`,
    origin:{...ctx,target:t},target:t?{id:t.id,title:t.title,current:t.current,day:t.day}:null,
    status:'precedente',effect,result:consequence};
   social.traditionChoice=outcome;social.formative.tradition=true;social.traditionFocus=null;
-  social.philosophy.tradition=orientations[choice];this.addPhilosophy('tradition',{custodire:-2,adattare:1,riformare:2,aperto:0}[choice]);
+  social.philosophy.tradition=orientations[choice];if(!ctx.declarativePhilosophy)this.addPhilosophy('tradition',{custodire:2,adattare:-1,riformare:-2,aperto:0}[choice]);
   this.remember('filosofia-tradizione',`${names[choice]}. ${consequence}`);
   note('cronaca','Il Peso delle Tradizioni',consequence,ctx.regionId);
   ExperienceEngine.ensure().latestContext={day:S.day,description:'Il Peso delle Tradizioni',

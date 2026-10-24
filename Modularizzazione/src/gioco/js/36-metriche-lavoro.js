@@ -107,6 +107,75 @@ const WorkDashboard={
   }
 };
 
+const DemographySeasonEngine={
+ snapshot(){const st=S;if(!st?.regions)return {total:40,regions:{r1:40},travellers:0,camps:40,expeditions:0,migrations:0,carriers:0};const census=populationCensus(st);if(census.total!==census.camps+census.expeditions+census.migrations+census.carriers)throw new Error('Invariante demografico violato');return {...census,regions:Object.fromEntries(Object.values(st.regions).map(r=>[r.id,populationInt(r.pop)]))};},
+ emptyRegions(){const st=S;if(!st?.regions)return {r1:{start:40,end:40,births:0,deaths:0,arrivals:0,departures:0,transfersIn:0,transfersOut:0}};return Object.fromEntries(Object.values(st.regions).map(r=>[r.id,{start:populationInt(r.pop),end:populationInt(r.pop),births:0,deaths:0,arrivals:0,departures:0,transfersIn:0,transfersOut:0}]))},
+ initial(){const snap=this.snapshot(),st=S;return {version:2,year:st?year():1,season:st?season():0,startDay:st?.day||1,startingPopulation:snap.total,endingPopulation:snap.total,startingTravellers:snap.travellers,endingTravellers:snap.travellers,startingCensus:{camps:snap.camps,expeditions:snap.expeditions,migrations:snap.migrations,carriers:snap.carriers},endingCensus:{camps:snap.camps,expeditions:snap.expeditions,migrations:snap.migrations,carriers:snap.carriers},births:0,unknownIncrease:0,unknownDecrease:0,deaths:{natural:0,hunger:0,exposure:0,wounds:0,predator:0,journey:0,transfer:0,'transfer-death':0,migration:0,'work-accident':0,unknown:0},woundDeathOrigins:{},arrivals:0,departures:0,transfers:0,events:[],lastEventIndex:0,regions:this.emptyRegions(),lastSnapshot:snap};},
+ normalize(x,state=S){const base=this.initial(),v={...base,...(x||{}),deaths:{...base.deaths,...(x?.deaths||{})},woundDeathOrigins:{...(x?.woundDeathOrigins||{})},regions:{...base.regions,...(x?.regions||{})},events:Array.isArray(x?.events)?x.events:[]};v.unknownIncrease=Math.max(0,Number(x?.unknownIncrease)||0);v.unknownDecrease=Math.max(0,Number(x?.unknownDecrease)||0);v.startingTravellers=Math.max(0,Number(x?.startingTravellers)||0);v.endingTravellers=Math.max(0,Number(x?.endingTravellers??v.startingTravellers)||0);v.lastSnapshot=x?.lastSnapshot||this.snapshot();return v;},
+ add(type,count=1,regionId=null,context={}){count=Math.max(0,Number(count)||0);if(!count)return;const x=S.demographySeason=this.normalize(S.demographySeason,S),r=regionId?(x.regions[regionId]||(x.regions[regionId]={start:populationInt(reg(regionId)?.pop),end:populationInt(reg(regionId)?.pop),births:0,deaths:0,arrivals:0,departures:0,transfersIn:0,transfersOut:0})):null;if(type==='birth'){x.births+=count;if(r)r.births+=count}else if(type==='arrival'){x.arrivals+=count;if(r)r.arrivals+=count}else if(type==='departure'){x.departures+=count;if(r)r.departures+=count}else if(type==='transfer'){x.transfers+=count;if(context.from&&x.regions[context.from])x.regions[context.from].transfersOut+=count;if(context.to&&x.regions[context.to])x.regions[context.to].transfersIn+=count}else{if(!Object.hasOwn(x.deaths,type)||type==='unknown'||type==='transfer')throw new Error(`Causa demografica non ammessa: ${type}`);if(type==='wounds'&&(!context.origin||context.origin==='unknown'))throw new Error('Decesso per ferite senza origine tracciabile');const cause=type;x.deaths[cause]+=count;if(r)r.deaths+=count;if(context.origin)x.woundDeathOrigins[context.origin]=(x.woundDeathOrigins[context.origin]||0)+count}x.events.push({day:S.day,type,count,regionId,context});},
+ recordBirth(count,regionId){this.add('birth',count,regionId)},recordDeath(cause,count,regionId,context={}){this.add(cause==='transfer'?'transfer-death':cause,count,regionId,context)},recordArrival(count,regionId,context={}){this.add('arrival',count,regionId,context)},recordDeparture(count,regionId,context={}){this.add('departure',count,regionId,context)},recordTransfer(count,from,to,context={}){this.add('transfer',count,null,{...context,from,to})},recordWorkAccident(count,regionId,context={}){this.add('work-accident',count,regionId,context)},
+ recordDay(){let x=S.demographySeason=this.normalize(S.demographySeason,S);const before=x.lastSnapshot||this.snapshot(),after=this.snapshot();
+  // FIX33: le morti per ferite sono gia registrate atomicamente da HealthEngine.step.
+  x=S.demographySeason=this.normalize(S.demographySeason,S);
+  const globalDelta=after.total-before.total,newEvents=x.events.slice(Number(x.lastEventIndex)||0),explicitDelta=newEvents.reduce((n,e)=>n+(e.type==='birth'||e.type==='arrival'?e.count:e.type==='departure'||(e.type!=='transfer'&&Object.hasOwn(x.deaths,e.type))?-e.count:0),0),diff=globalDelta-explicitDelta;if(diff>0){x.unknownIncrease=(Number(x.unknownIncrease)||0)+diff;x.events.push({day:S.day,type:'unknown-increase',count:diff,regionId:null,context:{reconciled:true,scope:'global'}})}else if(diff<0){x.unknownDecrease=(Number(x.unknownDecrease)||0)+(-diff);x.events.push({day:S.day,type:'unknown-decrease',count:-diff,regionId:null,context:{reconciled:true,scope:'global'}})}x.lastEventIndex=x.events.length;
+  if(diff!==0){
+   x.endingPopulation=after.total;x.lastSnapshot=after;
+   throw new Error(`Variazione demografica senza causa: ${diff} (alba ${S.day}; prima ${before.total}, dopo ${after.total}; eventi registrati ${explicitDelta}).`);
+  }
+  for(const [id,end] of Object.entries(after.regions)){const rr=x.regions[id]||(x.regions[id]={start:before.regions[id]||0,end,births:0,deaths:0,arrivals:0,departures:0,transfersIn:0,transfersOut:0});rr.end=end;const delta=end-(before.regions[id]||0);if(globalDelta===0&&delta>0)rr.transfersIn+=delta;if(globalDelta===0&&delta<0)rr.transfersOut+=-delta}
+  x.endingPopulation=after.total;x.endingTravellers=after.travellers;x.endingCensus={camps:after.camps,expeditions:after.expeditions,migrations:after.migrations,carriers:after.carriers};x.lastSnapshot=after;},
+ close(){const x=this.normalize(S.demographySeason,S),event=S.unifiedCatalog?.events?.find(e=>e.triggerSource==='demography.report.seasonal'),finalSnapshot=this.snapshot(),end=finalSnapshot.total;for(const [id,value] of Object.entries(finalSnapshot.regions)){const rr=x.regions[id]||(x.regions[id]={start:value,end:value,births:0,deaths:0,arrivals:0,departures:0,transfersIn:0,transfersOut:0});rr.end=value}x.endingTravellers=finalSnapshot.travellers;x.endingCensus={camps:finalSnapshot.camps,expeditions:finalSnapshot.expeditions,migrations:finalSnapshot.migrations,carriers:finalSnapshot.carriers};const deathTotal=Object.values(x.deaths).reduce((a,b)=>a+(Number(b)||0),0);const unclassified=(Number(x.unknownIncrease)||0)+(Number(x.unknownDecrease)||0);if(x.deaths.unknown||x.woundDeathOrigins.unknown)throw new Error('Rapporto demografico non certificabile: decessi con origine sconosciuta nei dati.');if(unclassified)throw new Error(`Rapporto demografico non certificabile: ${unclassified} variazioni prive di causa.`);const expectedWithoutAdjustments=x.startingPopulation+x.births+x.arrivals-deathTotal-x.departures;if(end!==expectedWithoutAdjustments)throw new Error(`Variazione demografica stagionale senza causa: ${end-expectedWithoutAdjustments}.`);const net=end-x.startingPopulation,seasonLabel=seasonNames[x.season]||'la stagione trascorsa',opening=x.births>0?(x.births===1?'Una nuova vita si è affacciata tra i fuochi della comunità.':`${Math.round(x.births)} nuove vite si sono affacciate tra i fuochi della comunità.`):(deathTotal>0?'La stagione ha cambiato il volto della comunità.':'La vita ha continuato il proprio corso attorno ai fuochi.'),parts=[];if(x.births)parts.push(x.births===1?`Una persona è nata durante ${seasonLabel.toLowerCase()}.`:`Durante ${seasonLabel.toLowerCase()} sono nate ${Math.round(x.births)} persone.`);if(deathTotal){const causes=[];for(const [k,label] of Object.entries({natural:'per il naturale trascorrere della vita',hunger:'per la fame',exposure:'per l’esposizione',wounds:'per ferite che non è stato possibile curare',predator:'durante incontri con predatori',journey:'durante viaggi e spedizioni','transfer-death':'durante trasferimenti',migration:'durante migrazioni','work-accident':'in incidenti durante il lavoro',unknown:'per cause non determinate'}))if(x.deaths[k])causes.push(`${Math.round(x.deaths[k])} ${label}`);parts.push(`${deathTotal===1?'Una persona non ha visto':'Non hanno visto'} l’inizio della nuova stagione: ${causes.join(', ')}.`)}if(Number(x.unknownIncrease)||Number(x.unknownDecrease)){const adjustments=[];if(Number(x.unknownIncrease))adjustments.push(`${Math.round(Number(x.unknownIncrease))} aumento${Number(x.unknownIncrease)===1?'':'i'} non classificato${Number(x.unknownIncrease)===1?'':'i'}`);if(Number(x.unknownDecrease))adjustments.push(`${Math.round(Number(x.unknownDecrease))} diminuzione${Number(x.unknownDecrease)===1?'':'i'} non classificata${Number(x.unknownDecrease)===1?'':'e'}`);parts.push(`La riconciliazione demografica segnala inoltre ${adjustments.join(' e ')}.`)}parts.push(`Ora il popolo conta ${end} persone${net===0?', quante all’inizio della stagione':net>0?`, ${net} in più rispetto al suo inizio`:`, ${Math.abs(net)} in meno rispetto al suo inizio`}.`);const detail=parts.join(' '),render=v=>String(v||'').replaceAll('{{stagione}}',seasonLabel.toLowerCase()).replaceAll('{{popolazione_iniziale}}',String(x.startingPopulation)).replaceAll('{{popolazione_finale}}',String(end)).replaceAll('{{apertura}}',opening).replaceAll('{{dettaglio}}',detail),expected=x.startingPopulation+x.births+x.arrivals+(Number(x.unknownIncrease)||0)-deathTotal-x.departures-(Number(x.unknownDecrease)||0),report={...x,endDay:S.day,endingPopulation:end,net,seasonName:seasonLabel,expectedPopulation:expected,unexplainedDifference:end-expected,title:event?.title||'La vita segue il suo corso',text:render(event?.text||'{{apertura}} {{dettaglio}}')};S.demographyReports.push(report);note('cronaca',report.title,report.text,null);report.feedId=S.feed[0]?.id||null;return report;},
+ rolloverIfNeeded(){if(S.day>1&&daySeason()===90){
+  // FIX34: la certificazione del rapporto non deve interrompere il motore del tempo.
+  // Se il conto non torna, conserviamo l'intero registro per una diagnosi successiva,
+  // senza alterare il censimento e senza inventare cause demografiche.
+  try{this.close();}
+  catch(error){
+   const snapshot=this.snapshot(),current=this.normalize(S.demographySeason,S);
+   if(!Array.isArray(S.demographyAuditIssues))S.demographyAuditIssues=[];
+   const issue={day:S.day,year:current.year,season:current.season,
+     message:String(error?.message||error),startingPopulation:current.startingPopulation,
+     observedPopulation:snapshot.total,births:current.births,
+     deaths:{...current.deaths},arrivals:current.arrivals,departures:current.departures,
+     unknownIncrease:current.unknownIncrease,unknownDecrease:current.unknownDecrease,
+     events:current.events.map(e=>({...e,context:e.context?{...e.context}:{}})),
+     startingCensus:current.startingCensus,endingCensus:{camps:snapshot.camps,expeditions:snapshot.expeditions,migrations:snapshot.migrations,carriers:snapshot.carriers},
+     status:'non-certificato'};
+   S.demographyAuditIssues.push(issue);
+   // FIX35: anche un rapporto non certificato resta consultabile nella cronaca.
+   // I conteggi provengono dal registro; le discrepanze non diventano nuove cause.
+   const deathTotal=Object.values(current.deaths||{}).reduce((sum,n)=>sum+(Number(n)||0),0);
+   const expected=current.startingPopulation+current.births+current.arrivals-deathTotal-current.departures;
+   const event=S.unifiedCatalog?.events?.find(e=>e.triggerSource==='demography.report.seasonal');
+   const title=event?.title||'La vita segue il suo corso';
+   const seasonLabel=seasonNames[current.season]||'la stagione trascorsa';
+   const parts=[`Alla fine di ${seasonLabel.toLowerCase()} il censimento conta ${snapshot.total} persone (inizio: ${current.startingPopulation}).`,
+     `Il registro contiene ${current.births} nascite e ${deathTotal} decessi; arrivi esterni ${current.arrivals}, partenze esterne ${current.departures}.`,
+     'ATTENZIONE: verifica demografica non superata. I totali registrati non sono certificati come completi e non è stata attribuita alcuna causa mancante.',
+     `Anomalia tecnica: ${issue.message}`];
+   const detail=parts.join(' ');
+   const template=event?.text||'{{apertura}} {{dettaglio}}';
+   const report={...current,endDay:S.day,endingPopulation:snapshot.total,net:snapshot.total-current.startingPopulation,
+     seasonName:seasonLabel,expectedPopulation:expected,unexplainedDifference:snapshot.total-expected,
+     status:'non-certificato',certified:false,auditIssue:issue.message,title,
+     text:String(template).replaceAll('{{stagione}}',seasonLabel.toLowerCase())
+       .replaceAll('{{popolazione_iniziale}}',String(current.startingPopulation))
+       .replaceAll('{{popolazione_finale}}',String(snapshot.total))
+       .replaceAll('{{apertura}}','Resoconto demografico provvisorio.')
+       .replaceAll('{{dettaglio}}',detail)};
+   if(!Array.isArray(S.demographyReports))S.demographyReports=[];
+   S.demographyReports.push(report);
+   note('cronaca',report.title,report.text,null);
+   report.feedId=S.feed[0]?.id||null;
+   note('avvisi','Verifica demografica non superata',
+     `Il rapporto della stagione terminata alla ${S.day}ª alba è consultabile nella cronaca, ma non è certificato: ${issue.message}. Il registro originale è stato conservato.`,null);
+  }
+  const nextSeason=(season()+1)%4,nextYear=nextSeason===0?year()+1:year();
+  S.demographySeason=this.initial();S.demographySeason.startDay=S.day+1;
+  S.demographySeason.season=nextSeason;S.demographySeason.year=nextYear;
+ }}
+};
+
 const MetricsEngine={
   limit:361,
   normalize(o){
@@ -227,3 +296,47 @@ function showNewWorldDialog(){
  <p class="micro-note">Inserendo lo stesso seed e la stessa versione del generatore otterrai la stessa geografia. Il prologo scelto può cambiare la situazione iniziale, non il clima. Il seed non modifica le regole economiche.</p>
  <div class="modal-actions"><button class="btn-main" id="confirmNewWorld">Genera nuova partita</button><button class="btn-outline" data-close="1">Annulla</button></div>`));
 }
+// Diagnostica eventi: sola lettura, nessun avanzamento del tempo o applicazione di azioni.
+const EventActivationInspectorFix4={
+ show(){
+  const originalState=S;S=JSON.parse(JSON.stringify(originalState));
+  try{
+  const state=EventLab.state(),items=state.pack.drafts;
+  const actualPending=S.pending?.kind==='registry-lab'?S.pending:null;
+  const frozen=actualPending&&items.find(e=>e.id===actualPending.eventId);
+  const entries=items.map(e=>{
+   const facts={day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()};
+   const evaluation=EventLabRules.preview(e,facts),schedule=EventSchedule59.assess(e,state.ledger[e.id],S.day,S.world?.seed||'');
+   const d={conditions:evaluation.checks,eligible:evaluation.eligible&&schedule.eligible,schedule};
+   const validVariants=(e.textVariants||[]).map(v=>({variant:v,conditions:v.conditions.map(c=>{
+    const x=UnifiedConditionBridge511.observe(c,y=>UnifiedConditionBridge511.readGame(y));
+    return {op:c.op,pass:x.pass===true,actual:x.actual??null,target:x.target??null};
+   })}));
+   const sorted=validVariants.filter(v=>v.conditions.every(c=>c.pass)).sort((a,b)=>b.variant.priority-a.variant.priority||a.variant.id.localeCompare(b.variant.id,'it'));
+   const selected=sorted[0]?.variant||null;
+   const pending=actualPending?.eventId===e.id?actualPending:null;
+   const sac=SacredSpeciesSelector.find({...S,social:{...S.social,experiences:S.social?.experiences||{species:{}}}});
+   const visibleChoices=e.choices.map(ch=>({id:ch.id,label:ch.label,checks:(ch.when||[]).map(c=>{
+    const x=UnifiedConditionBridge511.observe(c,y=>UnifiedConditionBridge511.readGame(y));
+    return {op:c.op,pass:x.pass===true,actual:x.actual??null,target:x.target??null};
+   })}));
+   const can=ch=>ch.checks.every(x=>x.pass);
+   const renderedChecks=(d?.conditions||[]).map(c=>'<li>'+esc(c.op)+' · '+(c.pass?'✓ soddisfatta':'✕ non soddisfatta')+' · attuale '+esc(JSON.stringify(c.actual))+' / richiesto '+esc(JSON.stringify(c.target))+'</li>').join('');
+   const variants=validVariants.map(v=>'<li>'+esc(v.variant.id)+' · priorità '+v.variant.priority+' · '+(v.conditions.every(c=>c.pass)?'✓ valida':'✕ non valida')+(selected?.id===v.variant.id?' · <b>vincente ora</b>':'')+'<ul>'+v.conditions.map(c=>'<li>'+esc(c.op)+': '+(c.pass?'OK':'NO')+' · '+esc(JSON.stringify(c.actual))+' / '+esc(JSON.stringify(c.target))+'</li>').join('')+'</ul></li>').join('');
+   const choices=visibleChoices.map(ch=>'<li>'+esc(ch.label)+' · '+(can(ch)?'✓ disponibile ora':'✕ non disponibile ora')+(ch.checks.length?'<ul>'+ch.checks.map(c=>'<li>'+esc(c.op)+' · '+(c.pass?'OK':'NO')+'</li>').join('')+'</ul>':'')+'</li>').join('');
+   const sacred=e.id==='primo-patto'?'<p><b>Specie venerata candidata:</b> '+(sac?esc(sac.species)+' · regione '+esc(sac.regionId):'nessuna specie/regione idonea nello stato attuale')+'</p><p>La quinta scelta richiede la condizione <code>civ.specie_venerata_disponibile</code>. I valori congelati nel pending prevalgono su quelli correnti.</p>':'';
+   return '<details class="report-disclosure"'+(pending?' open':'')+'><summary>'+esc(e.title)+' · '+esc(e.id)+' · '+(d?.eligible?'✓ attivabile secondo condizioni e calendario':'non attivabile ora')+'</summary><div class="report-disclosure-body">'+
+    '<p><b>Calendario:</b> '+esc(d?.schedule?.reason||'nessuna indicazione')+' · probabilità '+e.activation.chance+'% · '+(state.enabled?'catalogo attivo':'catalogo sospeso')+'</p>'+
+    '<p><b>Condizioni:</b></p><ul>'+renderedChecks+'</ul>'+
+    '<p><b>Varianti narrative:</b> '+(selected?'ora vincerebbe '+esc(selected.id):'testo principale (nessuna variante valida)')+'</p>'+(variants?'<ul>'+variants+'</ul>':'<p>Nessuna variante definita.</p>')+
+    (pending?'<p><b>PENDING CONGELATO:</b> variante '+esc(pending.variantId||'testo principale')+' · specie '+esc(pending.sacredSpecies||'non presente')+' · regione '+esc(pending.sacredRegionId||'non presente')+' · occorrenza '+esc(pending.occurrenceKey||'')+'</p>':'')+
+    sacred+'<p><b>Scelte e condizioni:</b></p><ul>'+choices+'</ul>'+
+    '<p class="option-desc">La diagnosi fotografa lo stato attuale. Non effettua una scelta, non sorteggia l’attivazione e non modifica il pending.</p></div></details>';
+  }).join('');
+  const body='<p class="notice">Controllo di sola lettura. Le condizioni mostrate sono valutate sullo stato corrente: probabilità, priorità fra eventi, blocchi e segnali possono influire sull’attivazione effettiva. Per le decisioni già aperte fa fede il pending congelato.</p>'+
+   '<p><b>Alba '+S.day+'</b> · '+esc(EventLab.status())+' · '+(S.pending?'decisione pendente':'nessuna decisione pendente')+'</p>'+
+   '<div class="modal-actions"><button class="btn-outline" id="exportEventDiagnostic">Esporta diagnosi JSON</button><button class="btn-outline" id="manageEventLab">Anteprima tecnica preesistente</button><button class="btn-main" id="backFromEventDiagnostics">Torna alle impostazioni</button></div>'+(entries||'<p>Nessun evento caricato: importa il catalogo esportato dall’Atlante.</p>');
+  openModal(modalShell('STRUMENTI · SOLA LETTURA','Diagnostica eventi',body));
+  }finally{S=originalState;}
+ }
+};

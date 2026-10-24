@@ -1,5 +1,20 @@
 # Stato ufficiale — Mio Civ — Le Prime Lune
 
+## Rilascio integrato FIX42 + Atlante progetto 23 ottobre 2026
+
+**Fonte ufficiale:** sorgenti in `Modularizzazione/src/`, configurazioni in `Modularizzazione/config/`, HTML autonomi in `Modularizzazione/dist/`. La branch di integrazione è `release/fix42-atlante23-ci-20261024`, PR #29. La sezione storica successiva descrive le release precedenti e non sostituisce questo stato aggiornato.
+
+- **Gioco:** versione FIX42, HTML `Modularizzazione/dist/MioCiv_Gioco_Modulare_CANDIDATO.html`; blob Git `3f907b4477d30fa3bb82c26fa1561c209096ca10`, 1.697.510 byte.
+- **Atlante Studio:** progetto editoriale del 23 ottobre con 37 eventi, 4 istituzioni e 20 contesti religiosi; HTML `Modularizzazione/dist/MioCiv_Atlante_Modulare_CANDIDATO.html`; blob Git `d93086b4317741df0ca49a98bc9941e16652153d`, 597.154 byte. La differenza rispetto all'HTML originario è la correzione del controllo interno del registro.
+- **Registro universale:** 128 parametri, 32 operazioni condivisi e verificati.
+- **Test CI superati:** ricostruzione byte per byte degli HTML, parsing JS/JSON, test istituzioni e contratti, avvio Chromium offline, sonde Gioco e Atlante, 15 albe simulate, salvataggio e caricamento base, modifica/esportazione/reimportazione del progetto Atlante, tre incontri predatori, cinque tipi di incidenti di spedizione e decisione sociale con controllo di mancata doppia applicazione.
+- **Test storico escluso:** `test_studio_clean.mjs` richiede uno Studio inizialmente vuoto ed è incompatibile con il progetto editoriale incorporato del 23 ottobre. Resta disponibile per le branch precedenti; non costituisce un test della release attuale.
+- **Limiti della certificazione:** non tutte le combinazioni di scelte, salvataggi reali storici e simulazioni prolungate sono state testate. Le prove degli incidenti di spedizione verificano le risoluzioni deterministiche selezionate, non l'intera distribuzione probabilistica degli esiti.
+
+Per nuove modifiche leggere `Documentazione/ISTRUZIONI_IA.md` e `Documentazione/ARCHITETTURA.md` prima di intervenire. Non aggiungere effetti duplicati tra catalogo editoriale e motori nativi.
+
+---
+
 ## Architettura ufficiale dal 20 ottobre 2026
 
 **Fonte tecnica per le modifiche future:** `Modularizzazione/src/` con ordinamento `Modularizzazione/config/`, generatore `Modularizzazione/tools/build.py` e HTML autonomi in `Modularizzazione/dist/`.

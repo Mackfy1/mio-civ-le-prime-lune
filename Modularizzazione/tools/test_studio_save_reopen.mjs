@@ -5,7 +5,7 @@ assert.ok(chrome);const dir=fs.mkdtempSync(path.join(os.tmpdir(),'miociv-save-re
 const original=fs.readFileSync(path.join(root,'dist/MioCiv_Atlante_Modulare_CANDIDATO.html'),'utf8');
 function launch(content,name){const file=path.join(dir,name+'.html');fs.writeFileSync(file,content);return execFileSync(chrome,['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--disable-background-networking','--no-first-run','--virtual-time-budget=2500','--dump-dom',pathToFileURL(file).href],{encoding:'utf8',timeout:90000,maxBuffer:12*1024*1024});}
 try{
- const project=JSON.parse(fs.readFileSync(path.join(root,'..','Documentazione/Candidati/MioCiv_Progetto_Primi_Eventi_Istituzioni.json'),'utf8'));
+ const project=JSON.parse(original.match(/<script id="atlasEmbeddedProjectData" type="application\/json">([\s\S]*?)<\/script>/)[1]);
  const injector=`<script>(async()=>{
  const probe=document.currentScript;const out=document.createElement('pre');out.id='exported-atlante-html';document.body.append(out);probe?.remove();
  try{
@@ -26,7 +26,7 @@ try{
  const second=launch(debugSaved,'reopened');
  assert.ok(second.includes('id="atlasStudioApp"'), 'Saved HTML did not create Studio root; saved bytes='+saved.length+'; raw scripts='+((saved.match(/<script/g)||[]).length)+'; boot errors='+second.slice(0,1100)+'; decoded DOM='+second.slice(-1200)+'; document head='+saved.slice(0,650));
  assert.ok(second.includes('data-info="institutions"'), 'Saved HTML did not render Institutions navigation');
- assert.ok(second.includes('id="reopen-confirm">{"events":2,"institutions":4}'), 'Saved HTML did not restore both catalogs after reload');
+ assert.ok(second.includes('id="reopen-confirm">{"events":37,"institutions":4}'), 'Saved HTML did not restore both catalogs after reload');
  assert.ok(second.includes('data-section-open="true"'), 'Institutions section does not open after reload');
  console.log('PASS: saved standalone HTML reopens with Studio and Institutions');
 }finally{fs.rmSync(dir,{recursive:true,force:true})}
