@@ -9,7 +9,10 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const chrome=['google-chrome','chromium','chromium-browser'].find(n=>{try{execFileSync('which',[n],{stdio:'ignore'});return true;}catch{return false;}});
 assert.ok(chrome,'Chromium obbligatorio per il test degli eventi');
 const atlante=fs.readFileSync(path.join(root,'dist','MioCiv_Atlante_Modulare_CANDIDATO.html'),'utf8');
-const embedded=atlante.match(/<script id="atlasEmbeddedProjectData" type="application\\/json">([\\s\\S]*?)<\\/script>/);
+const start=atlante.indexOf('<script id="atlasEmbeddedProjectData" type="application/json">');
+const from=start<0?-1:atlante.indexOf('>',start)+1;
+const until=from<0?-1:atlante.indexOf('</script>',from);
+const embedded=from<0||until<0?null:[null,atlante.slice(from,until)];
 assert.ok(embedded,'Progetto Atlante incorporato assente');
 const catalog=JSON.parse(embedded[1]).catalog;
 const injected=String.raw`
