@@ -8,7 +8,7 @@ const AtlasUniversalRegistry={
  valid(){
   const d=this.data;
   return d?.schema===this.schema&&Array.isArray(d.parameters)&&Array.isArray(d.operations)
-   &&d.parameters.length===125&&d.operations.length===24
+   &&d.parameters.length===128&&d.operations.length===32
    &&new Set(d.parameters.map(p=>p.id)).size===d.parameters.length
    &&new Set(d.operations.map(o=>o.id)).size===d.operations.length;
  },
@@ -28,7 +28,7 @@ const AtlasUniversalRegistry={
   const filtered=set.filter(x=>([x.id,x.label,x.scope,x.area,x.type,...(x.fields||[])]
     .filter(Boolean).join(' ')).toLocaleLowerCase('it').includes(q));
   document.getElementById('atlasUniversalRegistrySummary').textContent=
-   d.parameters.length+' parametri (45 globali, 80 regionali) · '+d.operations.length+
+   d.parameters.length+' parametri · '+d.operations.length+
    ' operazioni. '+filtered.length+' voci visualizzate. Nessuna modifica alla simulazione.';
   const html=filtered.map(x=>{
    if(params)return '<div style="padding:10px 0;border-bottom:1px solid #496458"><strong><code>'+
