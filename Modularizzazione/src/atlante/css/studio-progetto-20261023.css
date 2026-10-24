@@ -414,3 +414,28 @@ body.atlas-studio-mode > :not(#atlasStudioApp){display:none!important}
 #technologyStudioSection #technologyList,#technologyStudioSection #technologyDetails{min-width:0;box-sizing:border-box}
 #technologyStudioSection #technologyDetails{padding:0 4px 26px;max-height:none}
 @media(max-width:850px){#technologyStudioSection{padding:15px 12px 35px}#technologyStudioSection #technologyColumns{grid-template-columns:minmax(0,1fr)}#technologyStudioSection #technologyList{max-height:32vh}}
+
+/* Tema Tecnologie: riusa la palette scura e gli accenti oro dello Studio. */
+#technologyStudioSection #technologyPanel{background:transparent!important;color:#c8dbd0!important;padding:8px 0 35px!important;border-radius:0!important}
+#technologyStudioSection #technologyPanel h2{color:#f1dbac!important;font:700 27px Georgia,serif;margin:0 0 20px!important}
+#technologyStudioSection #technologyPanel h3{color:#eed5a6!important;font:700 20px Georgia,serif;margin:0 0 14px!important}
+#technologyStudioSection #technologyPanel .tech-warning{background:#263934!important;color:#d4e2d6!important;border:1px solid #536f64!important;border-left:4px solid #dbb675!important;border-radius:9px;margin:0 0 22px;padding:13px 17px}
+#technologyStudioSection #technologyToolbar{padding:15px 17px;background:#20332f;border:1px solid #415c52;border-radius:12px;margin-bottom:22px}
+#technologyStudioSection #technologyToolbar input{max-width:480px;margin:0 0 10px}
+#technologyStudioSection #technologyPanel input,#technologyStudioSection #technologyPanel textarea{background:#152725!important;color:#f1e9d9!important;border:1px solid #58736a!important;border-radius:7px!important;font:inherit;line-height:1.5}
+#technologyStudioSection #technologyPanel input:focus,#technologyStudioSection #technologyPanel textarea:focus{outline:2px solid #d6b277;outline-offset:1px}
+#technologyStudioSection #technologyPanel input::placeholder{color:#a6beb2}
+#technologyStudioSection #technologyPanel label{color:#d3e1d8!important;font-size:13px;font-weight:650;line-height:1.5}
+#technologyStudioSection #technologyPanel label span{color:#bccec4!important;font-size:12px;margin-bottom:6px}
+#technologyStudioSection #technologyPanel button{background:#2c433c!important;color:#f1e4ca!important;border:1px solid #607b70!important;border-radius:8px!important;padding:9px 13px!important;font-weight:650}
+#technologyStudioSection #technologyPanel button:hover{background:#365348!important;border-color:#d8b574!important}
+#technologyStudioSection #technologyToolbar button:first-of-type{background:#dcb473!important;color:#152722!important;border-color:#dcb473!important}
+#technologyStudioSection #technologyList,#technologyStudioSection #technologyDetails{background:#203330;border:1px solid #455e56;border-radius:13px;padding:20px!important}
+#technologyStudioSection #technologyList details{border:1px solid #466258;border-radius:8px;margin:7px 0;background:#192c29;padding:10px 12px}
+#technologyStudioSection #technologyList summary{color:#f0dbb6;font-weight:650;cursor:pointer}
+#technologyStudioSection #technologyList details p{color:#b8d0c1;font-size:12px;line-height:1.55}
+#technologyStudioSection #technologyList button{display:block;width:100%;text-align:left;margin:6px 0!important}
+#technologyStudioSection #technologyList button[style*="background"]{border-color:#d8b574!important;background:#344b41!important;color:#ffe5b1!important}
+#technologyStudioSection #technologyDetails h3{border-bottom:1px solid #566d60;padding-bottom:13px}
+#technologyStudioSection #technologyDetails>p{color:#b7cabd;font-size:12px;line-height:1.55}
+#technologyStudioSection #technologyColumns{gap:22px!important}
