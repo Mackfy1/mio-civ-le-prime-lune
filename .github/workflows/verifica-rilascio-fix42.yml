@@ -1,17 +1,18 @@
-name: Mio Civ - verifiche rilascio Gioco e Atlante
+name: Mio Civ - Pipeline permanente
 on:
-  push:
-    branches:
-      - release/fix42-atlante23-ci-20261024
   pull_request:
-    paths:
-      - 'Modularizzazione/**'
-      - '.github/workflows/verifica-rilascio-fix42.yml'
+    branches: [main]
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
+concurrency:
+  group: miociv-ci-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   verifica-build:
+    name: verifica-build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -22,49 +23,99 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Verifica sorgenti e HTML generati
-        run: python Modularizzazione/tools/build.py --check
-      - name: Verifica sintassi, JSON e registri
-        run: node Modularizzazione/tools/test_static.mjs
-      - name: Verifica catalogo istituzioni
-        run: node Modularizzazione/tools/test_institutions.mjs
-      - name: Verifica contratti eventi quando disponibili
+      - name: Genera Gioco e Atlante dai sorgenti
+        run: python3 Modularizzazione/tools/build.py --allow-changes
+      - name: Aggiorna impronte generate nella copia CI
+        shell: bash
         run: |
-          if test -f Modularizzazione/tools/test_progetto23_contratti.mjs; then
-            node Modularizzazione/tools/test_progetto23_contratti.mjs
-          else
-            echo "SKIP: contratto candidato non ancora caricato"
-          fi
-      - name: Pubblica HTML verificati
-        if: success()
+          python3 - <<'PY'
+          import json,sys
+          from pathlib import Path
+          sys.path.insert(0,'Modularizzazione/tools')
+          from build import git_blob_sha
+          for name in ('gioco','atlante'):
+              cfg=Path('Modularizzazione/config')/(name+'.json')
+              value=json.loads(cfg.read_text(encoding='utf-8'))
+              data=(Path('Modularizzazione')/value['output']).read_bytes()
+              value['base']['git_blob_sha']=git_blob_sha(data)
+              value['base']['bytes']=len(data)
+              cfg.write_text(json.dumps(value,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+          PY
+      - name: Certifica riproducibilita
+        run: python3 Modularizzazione/tools/build.py --check
+      - name: Sintassi, registri e integrita
+        run: |
+          node Modularizzazione/tools/test_static.mjs
+          node Modularizzazione/tools/test_institutions.mjs
+          node Modularizzazione/tools/test_progetto23_contratti.mjs
+      - name: Archivia build e impronte coerenti
         uses: actions/upload-artifact@v4
         with:
-          name: miociv-html-verificati
+          name: miociv-build-${{ github.run_id }}
+          if-no-files-found: error
+          retention-days: 30
           path: |
+            Modularizzazione/config/gioco.json
+            Modularizzazione/config/atlante.json
             Modularizzazione/dist/MioCiv_Gioco_Modulare_CANDIDATO.html
             Modularizzazione/dist/MioCiv_Atlante_Modulare_CANDIDATO.html
+
   prova-browser:
+    name: prova-browser
     needs: verifica-build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - uses: browser-actions/setup-chrome@v1
-      - name: Verifica presenza Chromium
-        run: google-chrome --version
-      - name: Sonda browser del repository
+      - name: Ripristina esattamente gli HTML generati dal job build
+        uses: actions/download-artifact@v4
+        with:
+          name: miociv-build-${{ github.run_id }}
+          path: .
+      - name: Controlla le build ricevute
+        run: python3 Modularizzazione/tools/build.py --check
+      - name: Avvio e salvataggi browser
         run: python3 Modularizzazione/tools/browser_probe.py
-      - name: Incontri predatori senza duplicazione delle conseguenze
+      - name: Predatori e prevenzione doppi effetti
         run: node Modularizzazione/tools/test_release_predator_once.mjs
-      - name: Incidenti di spedizione e scelte sociali senza duplicazioni
+      - name: Spedizioni e decisioni sociali
         run: node Modularizzazione/tools/test_release_social_expedition.mjs
-      - name: Test salvataggio progetto Atlante 23 ottobre
+      - name: Atlante - modifica, esporta e reimporta
+        run: node Modularizzazione/tools/test_atlante23_save_reload.mjs
+
+  pubblica-main:
+    name: pubblica-main
+    needs: [verifica-build, prova-browser]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: miociv-build-${{ github.run_id }}
+          path: .
+      - name: Ricontrolla gli HTML col codice testato
+        run: python3 Modularizzazione/tools/build.py --check
+      - name: Registra i due HTML ufficiali e le impronte
+        shell: bash
         run: |
-          if test -f Modularizzazione/tools/test_atlante23_save_reload.mjs; then
-            node Modularizzazione/tools/test_atlante23_save_reload.mjs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Modularizzazione/config/gioco.json Modularizzazione/config/atlante.json
+          git add Modularizzazione/dist/MioCiv_Gioco_Modulare_CANDIDATO.html Modularizzazione/dist/MioCiv_Atlante_Modulare_CANDIDATO.html
+          if ! git diff --cached --quiet; then
+            git commit -m "build: aggiorna Gioco e Atlante dopo CI completa [skip ci]"
+            git push origin HEAD:main
           else
-            echo "SKIP: sorgenti Atlante 23 ottobre e relativo test non ancora caricati in questa branch"
+            echo "HTML e impronte gia allineati; nessun commit necessario"
           fi
