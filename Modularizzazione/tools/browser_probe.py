@@ -71,48 +71,15 @@ GAME = r'''
 ATLAS = r'''
 (function() {
  const result = {};
- function check(id, fn) { try { result[id] = !!fn(); } catch (e) { result[id] = "ERROR: " + e.message; } }
- check("atlas_data_json", () => {
-  const data = JSON.parse(document.getElementById("atlasData").textContent);
-  return Array.isArray(data.events) && data.events.length === 0;
- });
- check("atlas_editor", () => typeof AtlasEditor === "object" &&
-  typeof AtlasEditor.exportProject === "function" && typeof AtlasEditor.validate === "function");
- check("atlas_no_native_slots", () => AtlasEditor.nativeSlotIds().length === 0);
- check("atlas_local_storage", () => {
-  const key = "__miociv_smoke", old = localStorage.getItem(key);
-  try { localStorage.setItem(key, "ok"); return localStorage.getItem(key) === "ok"; }
-  finally { if (old === null) localStorage.removeItem(key); else localStorage.setItem(key, old); }
- });
- check("atlas_universal_registry", () =>
-  AtlasUniversalRegistry.valid() &&
-  AtlasUniversalRegistry.data.parameters.length === 125 &&
-  AtlasUniversalRegistry.data.operations.length === 24);
- check("atlas_universal_registry_dialog", () => {
-  AtlasUniversalRegistry.show();
-  const modal = document.getElementById("atlasUniversalRegistryDialog");
-  const visible = modal.open && document.getElementById("atlasUniversalRegistrySummary").textContent.includes("125 parametri");
-  document.getElementById("atlasUniversalShowOperations").click();
-  const search = document.getElementById("atlasUniversalRegistrySearch");
-  search.value = "work.access.set";
-  search.dispatchEvent(new Event("input", {bubbles:true}));
-  const list = document.getElementById("atlasUniversalRegistryList").textContent;
-  const filtered = list.includes("work.access.set") && !list.includes("breeding.unlock");
-  modal.close();
-  return visible && filtered;
- });
- check("atlas_export_project", () => {
-  const click = HTMLAnchorElement.prototype.click;
-  let captured = null;
-  try {
-   HTMLAnchorElement.prototype.click = function() { captured = this.download; };
-   AtlasEditor.exportProject();
-   return typeof captured === "string" && captured.endsWith(".json");
-  } finally { HTMLAnchorElement.prototype.click = click; }
- });
- const probe = document.createElement("pre");
- probe.id = "miociv-runtime-probe"; probe.textContent = JSON.stringify(result);
- document.body.appendChild(probe);
+ function check(id,fn){try{result[id]=!!fn();}catch(e){result[id]="ERROR: "+e.message;}}
+ check("studio_visible",()=>document.body.classList.contains("atlas-studio-mode") && !!document.getElementById("atlasStudioApp"));
+ check("catalog_api",()=>typeof AtlasCatalogAPI==="object" && typeof AtlasCatalogAPI.snapshot==="function" && typeof AtlasCatalogAPI.validate==="function");
+ check("embedded_events",()=>{const x=JSON.parse(document.getElementById("atlasEmbeddedProjectData").textContent);return x.catalog.events.length===37 && x.institutions.institutions.length===4 && x.religions.contexts.length===20;});
+ check("project_contract",()=>typeof MioCivAtlasProject==="object" && typeof MioCivAtlasProject.exportProject==="function" && typeof MioCivAtlasProject.validate==="function");
+ check("project_export",()=>{const x=MioCivAtlasProject.exportProject();return !!x && x.catalog.events.length===37;});
+ check("universal_registry",()=>AtlasUniversalRegistry.valid() && AtlasUniversalRegistry.data.parameters.length===128 && AtlasUniversalRegistry.data.operations.length===32);
+ check("local_storage",()=>{const k="__miociv_smoke",old=localStorage.getItem(k);try{localStorage.setItem(k,"ok");return localStorage.getItem(k)==="ok";}finally{if(old===null)localStorage.removeItem(k);else localStorage.setItem(k,old);}});
+ const probe=document.createElement("pre");probe.id="miociv-runtime-probe";probe.textContent=JSON.stringify(result);document.body.appendChild(probe);
 })();
 '''
 
