@@ -284,8 +284,11 @@ const ClothingEngine={
   /* La conoscenza tecnologica sarà collegata successivamente al motore scoperte.
      Mai sbloccare la cucitura dal solo catalogo editoriale. */
   const sewn=S?.technologyProgress?.['cucitura-pelli']?.knowledge==='known';
+  for(const k of ['rudimentary','sewn'])c.clothing[k]*=.998;
   const kind=sewn?'sewn':'rudimentary',cost=sewn?1.4:1;
-  const made=Math.min(remaining,Math.max(0,r.animalMaterial)/cost);
+  const current=c.clothing.rudimentary+c.clothing.sewn;
+  const need=Math.max(0,(Number(r.pop)||0)-current);
+  const made=Math.min(remaining,need,Math.max(0,r.animalMaterial)/cost);
   r.animalMaterial=Math.max(0,r.animalMaterial-made*cost);
   r.material=Math.max(0,r.material-made*cost);
   c.clothing[kind]+=made;
