@@ -10,7 +10,7 @@ function validateReligions(raw){
  return copy(raw);
 }
 function validate(raw){
- if(!raw||Array.isArray(raw)||!['events,institutions,schema','events,institutions,religions,schema'].includes(Object.keys(raw).sort().join(','))||raw.schema!==schema)throw Error('Formato progetto Atlante non valido');
+ if(!raw||Array.isArray(raw)||!['events,institutions,schema','events,institutions,religions,schema','events,institutions,religions,schema,technologies'].includes(Object.keys(raw).sort().join(','))||raw.schema!==schema)throw Error('Formato progetto Atlante non valido');
  const institutions=InstitutionCatalog.validate(copy(raw.institutions));
  const events=window.AtlasCatalogAPI?AtlasCatalogAPI.validate(copy(raw.events)):UnifiedCatalog44.clean(copy(raw.events));
  const known=new Set(institutions.institutions.map(x=>x.id));
@@ -20,26 +20,27 @@ function validate(raw){
    throw Error('L’evento '+e.id+' richiama un’istituzione assente: '+a.government);
  }
  const religions=raw.religions?validateReligions(copy(raw.religions)):validateReligions(JSON.parse(document.getElementById('sacredContextCatalogData').textContent));
- return {schema,institutions,events,religions};
+ const technologies=raw.technologies?(window.MioCivTecnologieStudio?MioCivTecnologieStudio.validate(copy(raw.technologies)):(raw.technologies.schema==='miociv-technology-catalog/1.0'&&Array.isArray(raw.technologies.basics)&&Array.isArray(raw.technologies.technologies)?copy(raw.technologies):(()=>{throw Error('Catalogo tecnologie non valido');})())):(window.MioCivTecnologieStudio?MioCivTecnologieStudio.snapshot():JSON.parse(document.getElementById('technologyCatalogData')?.textContent||'null'));
+ return {schema,institutions,events,religions,technologies};
 }
 function exportProject(){
  if(!window.AtlasCatalogAPI)throw Error('Esportazione consentita solo in Atlante');
- return validate({schema,institutions:MioCivInstitutions.current(),events:AtlasCatalogAPI.snapshot(),religions:MioCivReligioniStudio.snapshot()});
+ return validate({schema,institutions:MioCivInstitutions.current(),events:AtlasCatalogAPI.snapshot(),religions:MioCivReligioniStudio.snapshot(),technologies:MioCivTecnologieStudio.snapshot()});
 }
 function install(raw){
  const pack=validate(raw);
  if(window.AtlasCatalogAPI){
   const oldI=copy(MioCivInstitutions.current()),oldE=AtlasCatalogAPI.snapshot();
-  const oldR=MioCivReligioniStudio.snapshot();
-  try{AtlasCatalogAPI.apply(pack.events);MioCivInstitutions.install(pack.institutions);MioCivReligioniStudio.install(pack.religions);}
-  catch(err){try{AtlasCatalogAPI.apply(oldE);MioCivInstitutions.install(oldI);MioCivReligioniStudio.install(oldR);}catch{}throw err;}
+  const oldR=MioCivReligioniStudio.snapshot(),oldT=MioCivTecnologieStudio.snapshot();
+  try{AtlasCatalogAPI.apply(pack.events);MioCivInstitutions.install(pack.institutions);MioCivReligioniStudio.install(pack.religions);MioCivTecnologieStudio.install(pack.technologies);}
+  catch(err){try{AtlasCatalogAPI.apply(oldE);MioCivInstitutions.install(oldI);MioCivReligioniStudio.install(oldR);MioCivTecnologieStudio.install(oldT);}catch{}throw err;}
   return pack;
  }
  if(S.pending)throw Error('Completa prima la decisione corrente');
  if(pack.events.events.some(e=>S.eventPack?.events?.some(x=>x.id===e.id)))throw Error('ID evento esterno già utilizzato');
- const old={institutions:S.institutionCatalog,events:S.unifiedCatalog,enabled:S.eventLab.enabled};
- S.institutionCatalog=pack.institutions;S.unifiedCatalog=pack.events;S.eventLab.enabled=false;
- if(!save(true)){S.institutionCatalog=old.institutions;S.unifiedCatalog=old.events;S.eventLab.enabled=old.enabled;throw Error('Salvataggio non riuscito; progetto precedente ripristinato');}
+ const old={institutions:S.institutionCatalog,events:S.unifiedCatalog,enabled:S.eventLab.enabled,technologies:S.technologyCatalog};
+ S.institutionCatalog=pack.institutions;S.unifiedCatalog=pack.events;S.eventLab.enabled=false;S.technologyCatalog=pack.technologies;
+ if(!save(true)){S.institutionCatalog=old.institutions;S.unifiedCatalog=old.events;S.eventLab.enabled=old.enabled;S.technologyCatalog=old.technologies;throw Error('Salvataggio non riuscito; progetto precedente ripristinato');}
  return pack;
 }
 window.MioCivAtlasProject={schema,validate,exportProject,install};
