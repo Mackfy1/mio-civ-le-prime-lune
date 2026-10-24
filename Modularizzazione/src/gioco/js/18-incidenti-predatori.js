@@ -98,27 +98,9 @@ const PredatorIncidentEngine={
         return {title:fill(catalog.title),text:fill(catalog.text),choices:choices.map(c=>[fill(c[0]),fill(c[1]),c[2]])};
       }
     }
-    if(p.location==='campo')return {title:'Un predatore si avvicina al campo',
-      text:`Nel territorio di ${place}, ${name} si è avvicinato fin quasi ai ripari. Gli abitanti hanno notato il pericolo e hanno richiamato chi si trova più vicino ai fuochi. Non è ancora possibile sapere se l'animale si allontanerà o tenterà di avanzare.\n\nCome risponderà la comunità?`,
-      choices:[
-       ['Cercare di respingerlo','Alcuni adulti terranno il campo e cercheranno di scacciare il predatore. Il lavoro potrà proseguire, ma chi si espone rischia ferite o la vita.','respingere','Nessuna interruzione programmata; rischio ferita e morte più elevato.'],
-       ['Riunire tutti al riparo','Gli abitanti si stringeranno nei luoghi più protetti, rinunciando per due albe a gran parte del lavoro. Il rischio di ferite sarà molto più basso.','riparo','Per 2 albe: −60% capacità lavorativa generale; rischio di vittime molto basso.'],
-       ['Sospendere le uscite dal campo','La gente rimarrà vicina ai fuochi e limiterà raccolta e caccia per tre albe. Resta un piccolo rischio per chi deve muoversi.','uscite','Per 3 albe: −45% lavoro di Raccolta e Caccia; rischio di vittime basso.']
-      ]};
-    if(p.location==='caccia')return {title:'Un pericolo durante la caccia',
-      text:`Una battuta di caccia nei dintorni di ${place} è stata interrotta dalla presenza di ${name}. Il gruppo ha ancora modo di decidere se tentare di passare, opporsi o rinunciare per il momento alla preda.\n\nChi è fuori dal campo aspetta una decisione.`,
-      choices:[
-       ['Rinunciare alla battuta e tornare','Il gruppo si ritirerà e lascerà riposare la caccia per due albe, evitando per quanto possibile il confronto.','ritirata','Per 2 albe: −80% lavoro di Caccia; rischio di ferite minimo.'],
-       ['Affrontare il predatore','I cacciatori cercheranno di allontanarlo con determinazione. Non abbandoneranno le battute successive, ma correranno un rischio serio.','affrontare','Lavoro invariato; rischio di ferite e morte più elevato.'],
-       ['Aggirarlo e procedere con prudenza','Il gruppo cercherà un altro passaggio; nella prossima alba caccerà più lentamente per evitare un nuovo confronto.','prudenza','Per 1 alba: −35% lavoro di Caccia; rischio moderato.']
-      ]};
-    return {title:'Un pericolo durante la raccolta',
-      text:`Alcuni raccoglitori nei dintorni di ${place} si sono trovati davanti a ${name}. Hanno ancora la possibilità di tornare sui propri passi, tentare di allontanarlo oppure evitare la zona e proseguire con cautela.\n\nChe cosa faranno?`,
-      choices:[
-       ['Ritirarsi e lasciare la zona','I raccoglitori torneranno al campo. Per due albe eviteranno gran parte della raccolta in quel territorio.','ritirata','Per 2 albe: −80% lavoro di Raccolta; rischio di ferite minimo.'],
-       ['Tentare di scacciare l’animale','Il gruppo proverà a mantenere accessibile la zona, accettando la possibilità di uno scontro.','affrontare','Lavoro invariato; rischio di ferite e morte più elevato.'],
-       ['Raccogliere altrove con prudenza','Gli abitanti cercheranno un percorso più sicuro. Nella prossima alba il lavoro sarà meno produttivo.','prudenza','Per 1 alba: −35% lavoro di Raccolta; rischio moderato.']
-      ]};
+    // Solo recupero di salvataggi con una vecchia scelta pendente: nessun evento narrativo nativo.
+    const safe=p.location==='campo'?'riparo':'ritirata';
+    return {title:'Decisione di sicurezza',text:'L’evento editoriale non è più presente. Scegli la risposta prudente per concludere l’incontro senza perdere la partita.',choices:[['Adottare la risposta prudente','La conseguenza viene calcolata esclusivamente dal motore.',safe]]};
   },
   resolve(p,index,ch){
     const r=reg(p.regionId);if(!r)return null;
