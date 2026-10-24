@@ -101,6 +101,8 @@ const EquipmentEngine={
   ensure(c){
     if(!c.tools)c.tools={};
     for(const k of this.keys)c.tools[k]=Math.max(0,Number(c.tools[k])||0);
+    if(!c.craftGroupPriorities)c.craftGroupPriorities={equipment:1,clothing:0};
+    for(const k of ['equipment','clothing'])c.craftGroupPriorities[k]=clamp(Math.round(Number(c.craftGroupPriorities[k])||0),0,4);
     if(!c.equipmentConfig)c.equipmentConfig={};
     for(const k of this.keys){
       const x=c.equipmentConfig[k]||{};
@@ -154,14 +156,14 @@ const EquipmentEngine={
       result.equipmentStock[k]=prepared.afterWear[k];
       const need=Math.max(0,prepared.target[k]-prepared.afterWear[k]);
       const cfg=c.equipmentConfig[k];maxP=Math.max(maxP,Math.round(cfg.priority));
-      if(S.unlocked?.[k])priorityTasks.push({kind:'equipment',key:k,need,priority:Math.round(cfg.priority),costM:cfg.materialCost,costW:cfg.woodCost});
+      if(S.unlocked?.[k])priorityTasks.push({kind:'equipment',key:k,need,priority:c.craftGroupPriorities.equipment,secondary:Math.round(cfg.priority),costM:cfg.materialCost,costW:cfg.woodCost});
     }
     const needs={abitazioni:Math.max(0,r.pop),stoccaggio:Math.max(0,r.food)+Math.max(0,r.forage),contenimento:Math.max(0,forageNeed)};
     for(const k of this.infra){
       if(!S.unlocked?.infrastrutture){result.infrastructureWork[k]=0;result.infrastructureCapacity[k]=c.infrastructure[k];result.needInfrastructure[k]=0;result.workNeededInfrastructure[k]=0;continue;}
       const cfg=c.infrastructureConfig[k];maxP=Math.max(maxP,Math.round(cfg.priority));
       const need=this.infrastructureWork(c.infrastructure[k],needs[k],cfg.capacityLot,cfg.workLot,c.buildProgress[k]);
-      priorityTasks.push({kind:'infra',key:k,need,priority:Math.round(cfg.priority),costM:cfg.materialCost/cfg.workLot,costW:cfg.woodCost/cfg.workLot});
+      priorityTasks.push({kind:'infra',key:k,need,priority:c.craftGroupPriorities.equipment,secondary:Math.round(cfg.priority),costM:cfg.materialCost/cfg.workLot,costW:cfg.woodCost/cfg.workLot});
       result.infrastructureWork[k]=0;result.infrastructureCapacity[k]=c.infrastructure[k];
       result.needInfrastructure[k]=needs[k];result.workNeededInfrastructure[k]=need;
     }
@@ -170,13 +172,13 @@ const EquipmentEngine={
     const known=ClothingEngine.sewingKnown();
     const kind=known?'sewn':'rudimentary',cost=known?1.4:1;
     const desiredClothes=Math.max(0,r.pop-c.clothing.rudimentary-c.clothing.sewn);
-    if(c.clothingConfig.priority>0)priorityTasks.push({kind:'clothing',key:kind,need:desiredClothes,
-      priority:Math.round(c.clothingConfig.priority),costM:cost,costW:0});
-    maxP=Math.max(maxP,Math.round(c.clothingConfig.priority));
+    if(c.craftGroupPriorities.clothing>0)priorityTasks.push({kind:'clothing',key:kind,need:desiredClothes,
+      priority:c.craftGroupPriorities.clothing,secondary:1,costM:cost,costW:0});
+    maxP=Math.max(maxP,c.craftGroupPriorities.equipment,c.craftGroupPriorities.clothing);
     result.clothing={kind,produced:0,usedMaterials:0,stocks:null};
     let material=Math.max(0,r.material),wood=Math.max(0,r.wood),animal=Math.min(material,r.animalMaterial);
     for(let p=1;p<=Math.min(maxP,99)&&availableWork>0;p++){
-      const group=priorityTasks.filter(x=>x.priority===p&&x.need>0);
+      const group=priorityTasks.filter(x=>x.priority===p&&x.need>0&&x.secondary>0);
       const totalNeed=group.reduce((v,x)=>v+x.need,0);
       if(totalNeed<=0)continue;
       const groupCapacity=Math.min(availableWork,totalNeed);
