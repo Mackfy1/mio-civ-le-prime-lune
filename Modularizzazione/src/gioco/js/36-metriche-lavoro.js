@@ -257,6 +257,11 @@ function showInfo(kind){const count=populations();let intro='',title='',data='';
    <div class="region-block"><h3>Fertilità per donna</h3>${DEMOGRAPHY_FERTILITY.map(v=>`<div class="region-data"><span>${v.from}–${v.to-1} anni</span><strong>${fmt(v.rate,3)} nascite/anno</strong></div>`).join('')}</div>
    </details>`;
  }
+ }else if(kind==='materials'){
+ intro='LE RISORSE DELLA COMUNITÀ';title='Scorte di materiali';
+ const regions=Object.values(S.regions),items=regions.map(r=>{const total=Math.max(0,Number(r.material)||0),animal=Math.min(total,Math.max(0,Number(r.animalMaterial)||0));return {r,total,animal,ordinary:total-animal};});
+ const sums=items.reduce((a,x)=>({total:a.total+x.total,animal:a.animal+x.animal,ordinary:a.ordinary+x.ordinary}),{total:0,animal:0,ordinary:0});
+ data=`<p>I materiali sono conservati nei singoli territori. La quota animale è compresa nel totale, non si aggiunge ad esso.</p><div class="mc-metrics">${MetricsEngine.indicator('Materiali complessivi',fmt(sums.total,1),'Tutti i territori')}${MetricsEngine.indicator('Materiali animali',fmt(sums.animal,1),'Compresi nel totale')}${MetricsEngine.indicator('Materiali comuni',fmt(sums.ordinary,1),'Differenza fra totale e quota animale')}</div>${items.filter(x=>x.r.pop>0||x.total>0).map(x=>`<div class="region-block"><h3>${esc(displayName(x.r.id))}</h3><div class="region-data"><span>Materiali complessivi</span><strong>${fmt(x.total,2)}</strong></div><div class="region-data"><span>Materiali animali</span><strong>${fmt(x.animal,2)}</strong></div><div class="region-data"><span>Materiali comuni</span><strong>${fmt(x.ordinary,2)}</strong></div>${S.settings.technical?`<div class="notice">Le scorte vengono utilizzate dalle attività produttive del territorio. Non vengono condivise automaticamente fra campi.</div>`:''}</div>`).join('')||'<p>Non risultano scorte disponibili.</p>'}`;
  }else if(kind==='food'){
  intro='IL SOSTENTAMENTO';title='Le provviste della civiltà';
  const rows=Object.values(S.regions).filter(r=>r.pop>0).map(r=>`<div class="region-data"><span>${esc(displayName(r.id))}</span><strong>${S.settings.technical?`${fmt(r.food,1)} unità · ${fmt(r.food/(CivEngine.ration(CivEngine.ensure(r))||1),1)} giorni`:localFoodStatus(r)+' · '+localFoodAutonomy(r).toLowerCase()+' autonomia'}</strong></div>`).join('');

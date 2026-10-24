@@ -1,15 +1,148 @@
-import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';import {execFileSync} from 'node:child_process';
-const root=new URL('../src/gioco/js/',import.meta.url);for(const file of ['07-lavoro-produzione.js','09-demografia-coorti.js','13-civilta.js'])execFileSync('node',['--check',new URL(file,root).pathname]);
-const source=fs.readFileSync(new URL('07-lavoro-produzione.js',root),'utf8');const pos=source.indexOf('const ClothingEngine=');assert.ok(pos>0);
-const ctx={clamp:(x,a,b)=>Math.min(b,Math.max(a,x)),S:{},DemographySex:{ensure:c=>c.sexMonths},DemographyV119:{vulnerability:i=>i===0?2:1}};
-vm.createContext(ctx);vm.runInContext(source.slice(pos)+'\nthis.ClothingEngine=ClothingEngine;',ctx);
-const engine=ctx.ClothingEngine;
-const region={material:20,animalMaterial:8,pop:10},civ={clothing:{rudimentary:0,sewn:0},sexMonths:{m:[3,2],f:[3,2]}};
-engine.ensure(region,civ);const basic=engine.craft(region,civ,{artisanCapacity:5,production:1,constructionWork:1});assert.equal(basic.produced,3);assert.equal(region.material,17);assert.equal(region.animalMaterial,5);assert.equal(civ.clothing.rudimentary,3);
-const risks=engine.exposureRates(civ,.1);assert.ok(risks.f[0]<.1);assert.equal(risks.m[1],.1);
-const before=region.material;region.material-=7;engine.commonSpend(region,7,before);assert.equal(region.material,10);assert.equal(region.animalMaterial,5);
-const before2=region.material;region.material-=8;engine.commonSpend(region,8,before2);assert.equal(region.material,2);assert.equal(region.animalMaterial,2);
-region.material=2;region.animalMaterial=20;engine.ensure(region,civ);assert.equal(region.animalMaterial,2);
-ctx.S.technologyProgress={'cucitura-pelli':{knowledge:'known'}};region.material=12;region.animalMaterial=12;const sewn=engine.craft(region,civ,{artisanCapacity:2,production:0,constructionWork:0});assert.equal(sewn.kind,'sewn');assert.ok(sewn.produced>0);assert.ok(engine.exposureRates(civ,.1).f[0]<=risks.f[0]);
-const demography=fs.readFileSync(new URL('09-demografia-coorti.js',root),'utf8');const cycle=fs.readFileSync(new URL('13-civilta.js',root),'utf8');assert.ok(demography.includes('exposureRatesBySexMonth?.[sex]?.[i]'));assert.ok(cycle.includes('ClothingEngine.commonSpend(r,craft.materialUsed,materialsBeforeCraft)'));assert.ok(cycle.includes('ClothingEngine.exposureRates(c,'));
-console.log('PASS: contabilità materiali, uso residuo artigiani, coorti protette, mortalità con rischio differenziato e limite sottorisorsa');
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import {execFileSync} from 'node:child_process';
+const root=new URL('../src/gioco/js/',import.meta.url);
+for(const f of ['07-lavoro-produzione.js','09-demografia-coorti.js','13-civilta.js','32-interfaccia-regione.js'])
+ execFileSync('node',['--check',new URL(f,root).pathname]);
+const source=fs.readFileSync(new URL('07-lavoro-produzione.js',root),'utf8');
+const beg=source.indexOf('const EquipmentEngine='),end=source.indexOf('/* v0.37:',beg);
+const clothing=source.indexOf('const ClothingDiscovery=');
+assert.ok(beg>=0&&end>beg&&clothing>end);
+const ctx={clamp:(x,a,b)=>Math.min(b,Math.max(a,x)),
+ S:{unlocked:{caccia:true,artigianato:true},technologyProgress:{}},
+ DemographySex:{ensure:c=>c.sexMonths},
+ DemographyV119:{vulnerability:i=>i===0?2:1},
+ EXCEL_CIV_MODEL:{infrastructure:{abitazioni:{priority:0,costMaterial:1,costWood:1,workLot:1,capacityLot:1},stoccaggio:{priority:0,costMaterial:1,costWood:1,workLot:1,capacityLot:1},contenimento:{priority:0,costMaterial:1,costWood:1,workLot:1,capacityLot:1}}}};
+vm.createContext(ctx);
+vm.runInContext(source.slice(beg,end)+'\n'+source.slice(clothing)+'\nthis.EquipmentEngine=EquipmentEngine;this.ClothingEngine=ClothingEngine;this.ClothingDiscovery=ClothingDiscovery;',ctx);
+const {EquipmentEngine:e,ClothingEngine:t}=ctx;
+function fixture(priority=1){
+ const r={pop:10,material:20,animalMaterial:8,wood:20};
+ const c={skills:{manualita:50},tools:{},clothing:{rudimentary:0,sewn:0},clothingConfig:{priority},craftGroupPriorities:{equipment:1,clothing:priority},sexMonths:{m:[3,2],f:[3,2]}};
+ e.ensure(c);t.ensure(r,c);for(const k of e.keys)c.equipmentConfig[k].priority=0;
+ return {r,c};
+}
+function craft(r,c,capacity=4){
+ const prep={target:Object.fromEntries(e.keys.map(k=>[k,k==='artigianato'?capacity*4:0])),
+ afterWear:Object.fromEntries(e.keys.map(k=>[k,0])),
+ wearLoss:{},mult:{artigianato:1}};
+ return e.craft(r,c,{},prep);
+}
+{
+ const {r,c}=fixture(0);
+ for(let day=0;day<20;day++){t.wear(c);const result=craft(r,c);assert.equal(result.clothing.produced,0);}
+ assert.equal(r.material,20);assert.equal(r.animalMaterial,8);
+}
+{
+ const {r,c}=fixture();
+ let total=0;
+ for(let day=0;day<15;day++){
+  const before=r.material,animalBefore=r.animalMaterial;
+  t.wear(c);const made=craft(r,c);
+  total+=made.clothing.produced;
+  assert.ok(Math.abs((before-r.material)-made.materialUsed)<1e-7);
+  assert.ok(Math.abs((animalBefore-r.animalMaterial)-made.clothing.usedMaterials)<1e-7);
+  assert.ok(r.animalMaterial>=-1e-8&&r.animalMaterial<=r.material+1e-8);
+  assert.ok(c.clothing.rudimentary+c.clothing.sewn<=r.pop+1e-8);
+  assert.ok(made.clothing.produced<=made.artisanCapacity+1e-8);
+ }
+ assert.ok(total>0);assert.ok(c.clothing.rudimentary>0);
+ const report=t.distribution(c,.12);
+ const covered=Object.values(report.allocations).flat().reduce((n,p)=>n+(p?.sewn||0)+(p?.rudimentary||0),0);
+ assert.ok(Math.abs(covered-report.covered)<1e-8);
+ assert.ok(report.covered<=r.pop);
+ assert.ok(report.rates.m[0]<.12);
+ assert.ok(report.rates.f[1]<=.12);
+ assert.ok(report.rates.m[0]>0);
+}
+{
+ const {r,c}=fixture();
+ assert.equal(t.sewingKnown(),false);
+ let made=craft(r,c);assert.equal(made.clothing.kind,'rudimentary');
+ ctx.S.technologyProgress={'cucitura-pelli':{knowledge:'known'}};
+ const next=fixture();made=craft(next.r,next.c);
+ assert.equal(made.clothing.kind,'sewn');assert.ok(next.c.clothing.sewn>0);
+ assert.ok(next.r.material<20&&next.r.animalMaterial<8);
+ ctx.S.technologyProgress={};
+}
+{
+ const {r,c}=fixture(1);
+ c.equipmentConfig.caccia.priority=1;
+ const prep={target:Object.fromEntries(e.keys.map(k=>[k,k==='artigianato'?16:k==='caccia'?3:0])),
+ afterWear:Object.fromEntries(e.keys.map(k=>[k,0])),wearLoss:{},mult:{artigianato:1}};
+ const result=e.craft(r,c,{},prep);
+ assert.ok(result.production>0&&result.clothing.produced>0);
+ assert.ok(result.production+result.constructionWork+result.clothing.produced<=result.artisanCapacity+1e-8);
+ assert.ok(r.animalMaterial<=r.material);
+}
+{
+ const {r,c}=fixture(0);
+ c.clothing.rudimentary=40;c.clothing.sewn=0;
+ let expected=40;
+ for(let dawn=0;dawn<720;dawn++){t.wear(c);expected*=.995;assert.ok(Math.abs(c.clothing.rudimentary-expected)<1e-8);}
+ assert.ok(c.clothing.rudimentary<2);
+ c.clothing.rudimentary=0;c.clothing.sewn=40;expected=40;
+ for(let dawn=0;dawn<720;dawn++){t.wear(c);expected*=.998;assert.ok(Math.abs(c.clothing.sewn-expected)<1e-8);}
+ assert.ok(c.clothing.sewn>9&&c.clothing.sewn<10);
+}
+// Esperimento controllato di 720 albe a demografia iniziale costante:
+// rischio di esposizione atteso, reintegro richiesto e lavoro/materiali effettivi.
+{
+ function scenario(kind){
+  const {r,c}=fixture(kind==='none'?0:1);r.pop=10;r.material=10000;r.animalMaterial=10000;
+  c.sexMonths={m:[3,2],f:[3,2]};c.clothing.rudimentary=kind==='rough'?10:0;c.clothing.sewn=kind==='sewn'?10:0;
+  if(kind==='sewn')ctx.S.technologyProgress={'cucitura-pelli':{knowledge:'known'}};
+  let exposureExpected=0,spent=0,work=0;
+  for(let dawn=0;dawn<720;dawn++){
+   t.wear(c);
+   const report=t.distribution(c,.02);
+   for(const sex of ['m','f'])for(let month=0;month<2;month++)
+    exposureExpected+=c.sexMonths[sex][month]*report.rates[sex][month]*ctx.DemographyV119.vulnerability(month);
+   if(kind!=='none'){
+    const before=r.material,produced=craft(r,c);
+    spent+=before-r.material;work+=produced.clothing.produced;
+   }
+  }
+  ctx.S.technologyProgress={};
+  return {exposureExpected,spent,work,coverage:t.distribution(c,.02).covered};
+ }
+ const none=scenario('none'),rough=scenario('rough'),sewn=scenario('sewn');
+ assert.ok(none.exposureExpected>rough.exposureExpected&&rough.exposureExpected>sewn.exposureExpected);
+ assert.equal(none.spent,0);assert.ok(rough.spent>0&&sewn.spent>0);
+ assert.ok(rough.work>0&&sewn.work>0);
+ console.log('720 albe controllate (decessi attesi da esposizione, NON decessi simulati):',JSON.stringify({none,rough,sewn}));
+}
+{
+ const discovery=ctx.ClothingDiscovery;ctx.S.day=20;
+ ctx.S.technologyProgress={};
+ const initial=discovery.ensure();assert.equal(initial.knowledge,'unknown');
+ for(let dawn=0;dawn<100;dawn++)discovery.step({animalGained:2,roughProduced:0});
+ assert.equal(initial.knowledge,'unknown');assert.equal(initial.attempts,0);
+ // Controlliamo l'esito mediante generatore deterministico, senza creare
+ // una tecnologia artificiale nel normale ciclo di gioco.
+ vm.runInContext('Math.random=()=>0',ctx);
+ for(let dawn=0;dawn<5;dawn++)discovery.step({animalGained:1,roughProduced:1});
+ assert.equal(initial.knowledge,'known');
+ assert.equal(discovery.step({sewnProduced:2}),false);assert.equal(initial.use,2);
+ ctx.S.technologyProgress={};
+}
+const demographic=fs.readFileSync(new URL('09-demografia-coorti.js',root),'utf8');
+const cycle=fs.readFileSync(new URL('13-civilta.js',root),'utf8');
+const ui=fs.readFileSync(new URL('32-interfaccia-regione.js',root),'utf8');
+assert.ok(demographic.includes('exposureRatesBySexMonth?.[sex]?.[i]'));
+assert.ok(cycle.includes('ClothingEngine.wear(c)'));
+assert.ok(cycle.includes('ClothingEngine.distribution(c,'));
+assert.ok(ui.includes("kind==='group'"));
+assert.ok(ui.includes('ClothingEngine.sewingKnown()?'));
+assert.ok(ui.includes('S.settings.technical?'));
+assert.ok(ui.includes('<h3 class="craft-heading">Attrezzature</h3>'));
+assert.ok(!ui.includes('Le infrastrutture non sono ancora conosciute dalla civiltà.'));
+assert.ok(ui.includes('In stock: '));
+const header=fs.readFileSync(new URL('29-politiche-interfaccia.js',root),'utf8');
+const template=fs.readFileSync(new URL('../template.html',root),'utf8');
+assert.ok(header.includes('materials.total-materials.animal'));
+assert.ok(template.includes('materialsTotalLabel')&&template.includes('materialsBreakdownLabel'));
+
+assert.ok(source.includes('x.secondary===secondary'));
+console.log('PASS: priorità 0, concorrenza lavoro, ledger materiali, produzione condizionata, usura multi-alba, distribuzione per coorte, rischio esposizione');

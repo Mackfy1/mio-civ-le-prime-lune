@@ -312,6 +312,9 @@ const CommunitySignals={
 };
 
 function renderHeader(){const count=populations(),food=foodTotal(),prev=S.lastGlobalPop||count;$('timeLabel').textContent=S.settings.technical?`Anno ${year()} · Giorno ${S.day}`:`${((S.day-1)%30)+1}ª alba · ${Math.floor((S.day-1)/30)+1}ª luna · ${seasonNames[season()]}`;$('populationLabel').textContent=`${populationInt(count)} persone`;$('popTrend').textContent=count>prev+.1?'↗':count<prev-.1?'↘':'→';const overview=foodAvailabilitySummary();
+ const materials=Object.values(S.regions).reduce((o,r)=>{const total=Math.max(0,Number(r.material)||0),animal=Math.min(total,Math.max(0,Number(r.animalMaterial)||0));o.total+=total;o.animal+=animal;return o;},{total:0,animal:0});
+ $('materialsTotalLabel').textContent=fmt(materials.total,1)+' totali';
+ $('materialsBreakdownLabel').textContent='Animali '+fmt(materials.animal,1)+' · Comuni '+fmt(materials.total-materials.animal,1);
  $('foodLabel').textContent=`${fmt(overview.total,1)} Cibo`;
  $('foodAutonomy').textContent=`${innerWidth<=690?'≈ ':'Autonomia ≈ '}${overview.autonomy===null?'—':fmt(overview.autonomy,1)+' albe'}`;
  $('foodBtn').title=`Scorte complessive: ${fmt(overview.total,2)} Cibo, incluse eventuali riserve protette e depositi non abitati. Autonomia stimata: ${overview.autonomy===null?'non calcolabile':fmt(overview.autonomy,1)+' albe'} dalle sole provviste prelevabili nei campi abitati, senza futura produzione né deterioramento. I campi non condividono automaticamente il cibo.`;

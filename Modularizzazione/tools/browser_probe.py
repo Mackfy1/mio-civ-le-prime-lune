@@ -63,6 +63,63 @@ GAME = r'''
    return S.day===initial+15 && S.unifiedCatalog.events.length===0;
   } finally { S=before;WorldGen.install(before.world); }
  });
+ check("720_albe_demografia_reale", () => {
+  // Scenario Excel artico (r10), alimentazione uguale e controllata ogni alba
+  // per isolare il freddo dalla fame. Il resto usa tick e motori reali.
+  const original=S,random=Math.random,discoveryStep=ClothingDiscovery.step,results=[];
+  let seed=1945;
+  function fixedRandom(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
+  try {
+   ClothingDiscovery.step=()=>false;
+   for(const kind of ['none','rudimentary','sewn']){
+    S=baseState('excel');
+    S.pending=null;S.expeditions=[];S.expeditionReports=[];S.returnDecisions=[];
+    S.unifiedCatalog.events=[];S.eventPack.events=[];
+    S.regions.r1.pop=0;S.regions.r1.civ=CivEngine.createState(0);
+    const region=S.regions.r10;
+    region.pop=200;region.civ=CivEngine.createState(200);region.known=2;
+    region.material=3000;region.animalMaterial=3000;region.wood=1200;region.food=5000;
+    const c=CivEngine.ensure(region);
+    c.clothing={rudimentary:kind==='rudimentary'?200:0,sewn:kind==='sewn'?200:0};
+    c.craftGroupPriorities.clothing=kind==='none'?0:1;
+    c.craftGroupPriorities.equipment=2;
+    S.unlocked.infrastrutture=false;
+    S.priorities={...S.priorities,caccia:0,raccolta:0,estrazione:0,artigianato:1};
+    S.technologyProgress={'cucitura-pelli':{knowledge:kind==='sewn'?'known':'unknown',evidence:0,craftPractice:0,attempts:0,use:0}};
+    S.demographySeason=DemographySeasonEngine.initial();
+    let deaths=0,expectedExposure=0,materialsCrafted=0,forcedDecisions=0;
+    seed=1945;Math.random=fixedRandom;
+    for(let day=0;day<720;day++){
+     if(S.pending){forcedDecisions++;S.pending=null;}
+     // Razione esterna identica nei tre gruppi; non è produzione spontanea.
+     region.food=Math.max(region.food,Math.max(1000,region.pop*10));
+     const before=S.day;
+     tick();
+     if(S.day!==before+1)throw Error('Alba non avanzata a '+day+' nello scenario '+kind);
+     deaths+=Math.max(0,Number(region.civ?.last?.exposureDeaths)||0);
+     materialsCrafted+=Math.max(0,Number(region.civ?.last?.clothing?.usedMaterials)||0);
+     const risk=clamp((1-(region.civ.last?.housingCoverage||0))*
+      EXCEL_CIV_MODEL.climateDanger.Artico*EXCEL_CIV_MODEL.seasonDanger[seasons[season()]]*
+      EXCEL_CIV_MODEL.exposureMortality,0,1);
+     const distribution=ClothingEngine.distribution(region.civ,risk);
+     const sexes=DemographySex.ensure(region.civ);
+     for(const sex of ['m','f'])for(let month=0;month<sexes[sex].length;month++)
+      expectedExposure+=(sexes[sex][month]||0)*(distribution.rates[sex][month]||0)*DemographyV119.vulnerability(month);
+    }
+    results.push({kind,days:720,exposureDeaths:deaths,expectedExposure,
+      pop:region.pop,food:region.food,material:region.material,
+      animalMaterial:region.animalMaterial,materialsCrafted,forcedDecisions});
+   }
+   const report=document.createElement('pre');report.id='miociv-720-report';
+   report.textContent=JSON.stringify(results);document.body.appendChild(report);
+   return results.every(x=>x.days===720&&x.pop>0&&x.expectedExposure>0&&Number.isFinite(x.exposureDeaths)&&Number.isFinite(x.materialsCrafted))
+    &&results[0].expectedExposure>results[1].expectedExposure
+    &&results[1].expectedExposure>results[2].expectedExposure
+    &&results[0].materialsCrafted===0
+    &&results[1].materialsCrafted>results[2].materialsCrafted
+    &&results[2].materialsCrafted>0;
+  } finally {Math.random=random;ClothingDiscovery.step=discoveryStep;S=original;WorldGen.install(original.world);}
+ });
  const probe = document.createElement("pre");
  probe.id = "miociv-runtime-probe"; probe.textContent = JSON.stringify(result);
  document.body.appendChild(probe);
@@ -106,7 +163,7 @@ def main():
                 "--disable-dev-shm-usage", "--disable-background-networking",
                 "--no-first-run", "--no-default-browser-check", "--dump-dom", temp.as_uri(),
             ]
-            run = subprocess.run(args, capture_output=True, text=True, timeout=60)
+            run = subprocess.run(args, capture_output=True, text=True, timeout=180)
             if run.returncode:
                 raise RuntimeError(label + " chromium status " + str(run.returncode) +
                                    " " + run.stderr[-1500:])
@@ -114,6 +171,10 @@ def main():
             if not match:
                 raise RuntimeError(label + ": runtime probe non eseguita")
             findings = json.loads(html.unescape(match.group(1)))
+            if label == "gioco":
+                comparison = re.search(r'<pre id="miociv-720-report">([\s\S]*?)</pre>', run.stdout)
+                if comparison:
+                    print("RISULTATI 720 ALBE:", html.unescape(comparison.group(1)))
             for k, v in findings.items():
                 print(("PASS" if v is True else "FAIL") + " BROWSER " + label + " " + k +
                       " " + str(v))
