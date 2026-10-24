@@ -39,6 +39,34 @@ GAME = r'''
    if (prevOld === null) localStorage.removeItem(oldKey); else localStorage.setItem(oldKey, prevOld);
   }
  });
+ check("cucitura_due_eventi_integrati", () => {
+  const original=S,store=localStorage.getItem("miociv-v162-unified-pilot-local");
+  try {
+   S=JSON.parse(JSON.stringify(original));
+   S.pending=null;S.expeditionReports=[];
+   S.unifiedCatalog=UnifiedCatalog44.clean(__CUCITURA_EVENTS__);
+   S.eventLab.enabled=true;S.eventLab.ledger={};S.eventLab.lastActivationDay=-1;
+   S.day=Math.max(20,S.day);
+   S.technologyProgress={'cucitura-pelli':{knowledge:'unknown',evidence:0,craftPractice:0,attempts:0,use:0}};
+   const region=S.regions.r1,c=CivEngine.ensure(region);
+   c.last={...c.last,lastAlba:S.day,workByActivity:{caccia:2,artigianato:2}};
+   const before={material:region.material,animalMaterial:region.animalMaterial,pop:region.pop};
+   if(!EventLab.evaluateNow()||S.pending?.eventId!=='cucitura-pelli-caccia')return false;
+   const first=S.pending,selected=EventLab.commit(first,1,[null,null,'osservare']);
+   if(!selected.ok||S.technologyProgress['cucitura-pelli'].evidence!==1||S.pending)return false;
+   if(EventLab.commit(first,1,[null,null,'osservare']).ok)return false;
+   S.day++;S.eventLab.lastActivationDay=-1;
+   S.regions.r1.civ.last.lastAlba=S.day;
+   if(!EventLab.evaluateNow()||S.pending?.eventId!=='cucitura-pelli-artigianato')return false;
+   const second=EventLab.commit(S.pending,1,[null,null,'prova']);
+   const t=S.technologyProgress['cucitura-pelli'],end=S.regions.r1;
+   return second.ok&&t.evidence===1&&t.craftPractice===1&&t.knowledge==='unknown'&&
+    end.material===before.material&&end.animalMaterial===before.animalMaterial&&end.pop===before.pop;
+  } finally {
+   if(store===null)localStorage.removeItem("miociv-v162-unified-pilot-local");else localStorage.setItem("miociv-v162-unified-pilot-local",store);
+   S=original;WorldGen.install(original.world);
+  }
+ });
  check("game_export_json", () => {
   const click = HTMLAnchorElement.prototype.click, pending = S.pending,
    chain = ui.decisionChainActive;
@@ -131,9 +159,9 @@ ATLAS = r'''
  function check(id,fn){try{result[id]=!!fn();}catch(e){result[id]="ERROR: "+e.message;}}
  check("studio_visible",()=>document.body.classList.contains("atlas-studio-mode") && !!document.getElementById("atlasStudioApp"));
  check("catalog_api",()=>typeof AtlasCatalogAPI==="object" && typeof AtlasCatalogAPI.snapshot==="function" && typeof AtlasCatalogAPI.validate==="function");
- check("embedded_events",()=>{const x=JSON.parse(document.getElementById("atlasEmbeddedProjectData").textContent);return x.catalog.events.length===37 && x.institutions.institutions.length===4 && x.religions.contexts.length===20;});
+ check("embedded_events",()=>{const x=JSON.parse(document.getElementById("atlasEmbeddedProjectData").textContent);return x.catalog.events.length===39 && x.institutions.institutions.length===4 && x.religions.contexts.length===20;});
  check("project_contract",()=>typeof MioCivAtlasProject==="object" && typeof MioCivAtlasProject.exportProject==="function" && typeof MioCivAtlasProject.validate==="function");
- check("project_export",()=>{const x=MioCivAtlasProject.exportProject();return !!x && x.events.events.length===37 && x.institutions.institutions.length===4 && x.religions.contexts.length===20;});
+ check("project_export",()=>{const x=MioCivAtlasProject.exportProject();return !!x && x.events.events.length===39 && x.institutions.institutions.length===4 && x.religions.contexts.length===20;});
  check("universal_registry",()=>AtlasUniversalRegistry.valid() && AtlasUniversalRegistry.data.parameters.length===128 && AtlasUniversalRegistry.data.operations.length===32);
  check("local_storage",()=>{const k="__miociv_smoke",old=localStorage.getItem(k);try{localStorage.setItem(k,"ok");return localStorage.getItem(k)==="ok";}finally{if(old===null)localStorage.removeItem(k);else localStorage.setItem(k,old);}});
  const probe=document.createElement("pre");probe.id="miociv-runtime-probe";probe.textContent=JSON.stringify(result);document.body.appendChild(probe);
@@ -151,6 +179,13 @@ def main():
         ("atlante", "MioCiv_Atlante_Modulare_CANDIDATO.html", ATLAS),
     ]:
         original = (ROOT / "dist" / filename).read_bytes()
+        if label == "gioco":
+            project = json.loads((ROOT / "src/atlante/dati/atlasEmbeddedProjectData.json").read_text(encoding="utf-8"))
+            events = [x for x in project["catalog"]["events"] if x["id"] in ("cucitura-pelli-caccia", "cucitura-pelli-artigianato")]
+            if len(events) != 2:
+                raise ValueError("Mancano i due eventi Cucitura nel progetto Atlante")
+            probe = probe.replace("__CUCITURA_EVENTS__", json.dumps({"schema":project["catalog"]["schema"], "version":"collaudo-cucitura", "events":events},ensure_ascii=False))
+
         idx = original.rfind(b"</body>")
         if idx == -1:
             raise ValueError(label + " privo di </body>")

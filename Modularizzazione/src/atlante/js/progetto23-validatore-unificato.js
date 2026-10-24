@@ -155,6 +155,12 @@ const UnifiedCatalogRules44={
        continue;
       }
 
+      if(a?.op==='technology.cucitura.experience'){
+       if(raw.schema!==this.schema||!this.exact(a,['op','kind','value'])||
+          !['evidence','craftPractice'].includes(a.kind)||!Number.isInteger(a.value)||
+          a.value<1||a.value>2)throw Error('Esperienza Cucitura non valida: '+e.id);
+       continue;
+      }
       if(a?.op==='species.knowledge.gain'){
        if(raw.schema!==this.schema||!e.conditions.some(c=>c.op==='species.match')||!SpeciesKnowledgeContract13.valid(a))throw Error('Conoscenza specie senza condizione coerente: '+e.id);
        continue;
@@ -261,7 +267,7 @@ const UnifiedCatalogRules44={
   const universal=JSON.parse(document.getElementById('universalRegistryData').textContent);
   if(universal.schema!=='miociv-universal-registry/0.1'||universal.operations.length!==24)
    throw Error('Registro operazioni non coerente col Gioco');
-  const actionOptions56=universal.operations.map(op=>[op.id,op.label+' · '+op.area]);
+  const actionOptions56=[...universal.operations.map(op=>[op.id,op.label+' · '+op.area]),['technology.cucitura.experience','Esperienza Cucitura delle pelli · Conoscenze']];
   const conditionOptions55=[['day.gte','Alba almeno'],['day.lte','Alba al massimo'],['population.gte','Popolazione almeno'],['population.lte','Popolazione al massimo'],['morale.gte','Morale almeno'],['morale.lte','Morale al massimo'],['stock.food.gte','Cibo in scorta almeno'],['stock.food.lte','Cibo in scorta al massimo'],['stock.wood.gte','Legname in scorta almeno'],['stock.wood.lte','Legname in scorta al massimo'],['stock.material.gte','Materiali in scorta almeno'],['stock.material.lte','Materiali in scorta al massimo'],['stock.medicinal.gte','Medicinali in scorta almeno'],['stock.medicinal.lte','Medicinali in scorta al massimo']];
   const conditionDefault55=op=>op.startsWith('day.')?10:op.startsWith('population.')?20:op.startsWith('morale.')?60:op.startsWith('stock.food.')?100:op.startsWith('stock.wood.')?10:op.startsWith('stock.material.')?10:0;
   const groups=[['social','Decisioni sociali'],['predator','Incontri con predatori'],['expedition','Eventi di spedizione'],['signal','Avvisi e segnali'],['chronicle','Cronache']];
@@ -539,7 +545,8 @@ const UnifiedCatalogRules44={
     if(ch.when?.length)ed.append(eNode('p','La scelta viene mostrata solo se TUTTI i suoi requisiti sono veri nel Gioco. Senza requisiti rimane sempre disponibile.'));
     for(const action of ch.actions){
      picker(ed,'Operazione',actionOptions56,action.op,v=>{
-      if(v==='species.knowledge.gain'){Object.keys(action).forEach(k=>delete action[k]);Object.assign(action,SpeciesKnowledgeContract13.defaultAction());}
+      if(v==='technology.cucitura.experience'){Object.keys(action).forEach(k=>delete action[k]);Object.assign(action,{op:v,kind:'evidence',value:1});}
+      else if(v==='species.knowledge.gain'){Object.keys(action).forEach(k=>delete action[k]);Object.assign(action,SpeciesKnowledgeContract13.defaultAction());}
       else if(v==='breeding.unlock'){Object.keys(action).forEach(k=>delete action[k]);Object.assign(action,EventSpeciesContract529.defaultAction());}
       else if(UnifiedFaunaContract515.supports(v)){Object.keys(action).forEach(k=>delete action[k]);Object.assign(action,UnifiedFaunaContract515.defaultAction());}
       else if(UnifiedWorkContract514.supports(v)){Object.keys(action).forEach(k=>delete action[k]);Object.assign(action,UnifiedWorkContract514.defaultAction(v));}
@@ -550,7 +557,11 @@ const UnifiedCatalogRules44={
        else if(/^stock\.(food|wood|material|medicinal|forage)\.delta$/.test(v))action.target=previous||'main';
       }
      });
-     if(action.op==='species.knowledge.gain'){
+     if(action.op==='technology.cucitura.experience'){
+      picker(ed,'Tipo di esperienza',[['evidence','Osservazione delle pelli'],['craftPractice','Pratica artigianale']],action.kind,v=>{action.kind=v});
+      picker(ed,'Incremento di esperienza',[['1','1'],['2','2']],String(action.value),v=>{action.value=Number(v)});
+      ed.append(eNode('p','Aggiunge esperienza al motore della Cucitura, senza sbloccare automaticamente la tecnologia o produrre risorse.'));
+     }else if(action.op==='species.knowledge.gain'){
       picker(ed,'Incremento massimo per incontro',[1,2,3,4,5].map(v=>[String(v),String(v)]),String(action.value),v=>{action.value=Number(v)});
       ed.append(eNode('p','Solo la specie selezionata dai requisiti. Il Gioco applica la propria formula di apprendimento, senza catture o sblocco automatico.'));
      }else if(action.op==='breeding.unlock'){
