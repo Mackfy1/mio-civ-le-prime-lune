@@ -3230,9 +3230,9 @@ window.MioCivInstitutionStudio={mount};
   "technologies": [
     {
       "id": "utensili-compositi",
-      "title": "Utensili compositi",
+      "title": "Immanicatura perfezionata",
       "group": "Attrezzature",
-      "description": "Immanicatura e assemblaggio perfezionati.",
+      "description": "Perfezionamento delle tecniche già note per fissare punte e lame a impugnature e aste, usando legature e assemblaggi più affidabili.",
       "kind": "migliorativa",
       "prerequisites": [
         "pietra",
@@ -3251,10 +3251,10 @@ window.MioCivInstitutionStudio={mount};
           "parameter": null
         }
       ],
-      "discovery": "Esperienza pratica, osservazione e sperimentazione da dettagliare.",
+      "discovery": "Sperimentazione durante l'Artigianato e osservazione dell'usura degli strumenti; condizioni precise da definire.",
       "diffusion": "ricambio-attrezzature",
       "implementation": "proposta",
-      "historicalNotes": "Da verificare rispetto al contesto cronologico e ambientale della partita.",
+      "historicalNotes": "Le legature sono una competenza iniziale, non una risorsa di magazzino. Il Gioco dispone già delle risorse aggregate legno e materiali: nessuna nuova risorsa 'fibre' è richiesta. Il costo effettivo resta quello dell'EquipmentEngine finché non viene progettata una modifica esplicita.",
       "enabled": true
     },
     {
@@ -3437,7 +3437,7 @@ function validate(p){
  for(const x of p.technologies)for(const req of x.prerequisites)if(!known.has(req)&&!ids.has(req))throw Error('Prerequisito sconosciuto: '+req);
  return clone(p);
 }
-let catalog=validate(seed);try{const saved=localStorage.getItem(storage);if(saved)catalog=validate(JSON.parse(saved));}catch(e){console.warn(e);}
+let catalog=validate(seed);try{const saved=localStorage.getItem(storage);if(saved){catalog=validate(JSON.parse(saved));const old=catalog.technologies.find(x=>x.id==='utensili-compositi');if(old&&old.title==='Utensili compositi'&&old.description==='Immanicatura e assemblaggio perfezionati.'&&old.historicalNotes==='Da verificare rispetto al contesto cronologico e ambientale della partita.'){const revised=seed.technologies.find(x=>x.id==='utensili-compositi');old.title=revised.title;old.description=revised.description;old.discovery=revised.discovery;old.historicalNotes=revised.historicalNotes;localStorage.setItem(storage,JSON.stringify(catalog));}}}catch(e){console.warn(e);}
 const install=p=>{catalog=validate(p);localStorage.setItem(storage,JSON.stringify(catalog));render();return clone(catalog);};
 const style=document.createElement('style');style.textContent='#technologyOpen{position:fixed;right:18px;bottom:18px;z-index:9998;background:#153d32;color:white;border:2px solid #bda86b;border-radius:24px;padding:13px 20px;font-weight:bold;cursor:pointer}#technologyOverlay{position:fixed;inset:0;z-index:9999;background:#0d1b18ed;overflow:auto;padding:3vh 3vw}#technologyOverlay[hidden]{display:none}#technologyPanel{max-width:1050px;margin:auto;padding:22px;border-radius:12px;background:#f4eedb;color:#21372d}#technologyPanel h2,#technologyPanel h3{color:#1c4338}#technologyPanel button{padding:8px;margin:4px;border-radius:6px;cursor:pointer}#technologyPanel input,#technologyPanel textarea{padding:8px;width:100%;box-sizing:border-box;color:#172f24;background:white;border:1px solid #9aa79b;border-radius:5px}#technologyPanel label{display:block;margin:8px 0;font-weight:600}#technologyPanel label span{display:block;margin-bottom:4px}#technologyColumns{display:grid;grid-template-columns:1fr 2fr;gap:18px}#technologyList{max-height:70vh;overflow:auto}#technologyList button{display:block;width:100%;text-align:left}#technologyDetails{max-height:75vh;overflow:auto}#technologyPanel .tech-warning{padding:10px;background:#fff2c6;border-left:4px solid #987a2f}@media(max-width:700px){#technologyColumns{grid-template-columns:1fr}#technologyList{max-height:30vh}}';document.head.append(style);
 const make=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
@@ -3464,7 +3464,8 @@ function renderDetails(){
  const host=overlay.querySelector('#technologyDetails');host.replaceChildren();const t=catalog.technologies.find(x=>x.id===selected);
  if(!t){host.append(make('p','Seleziona una tecnologia'));return;}host.append(make('h3',t.title),make('p','ID: '+t.id+' · Stato: '+t.implementation+' (non operativo)'));
  function field(title,key,large){const label=make('label'),caption=make('span',title),input=make(large?'textarea':'input');input.value=Array.isArray(t[key])?t[key].join(', '):t[key];if(large)input.rows=3;input.onchange=()=>{const next=clone(catalog),item=next.technologies.find(x=>x.id===t.id);item[key]=Array.isArray(t[key])?input.value.split(',').map(x=>x.trim()).filter(Boolean):input.value;try{install(next);selected=t.id;}catch(e){alert(e.message);renderDetails();}};label.append(caption,input);host.append(label);}
- field('Nome','title');field('Famiglia','group');field('Descrizione','description',true);field('Tipologia','kind');field('Prerequisiti (ID separati da virgole)','prerequisites');field('Ambiti coinvolti','domains');field('Scoperta','discovery',true);field('Diffusione','diffusion');field('Note storiche','historicalNotes',true);
+ field('Nome','title');field('Famiglia','group');field('Descrizione','description',true);field('Tipologia','kind');field('Conoscenze richieste (ID, non risorse di magazzino)','prerequisites');
+ if(t.id==='utensili-compositi'){const explain=make('p','Materiali per la produzione: legno e materiali aggregati già gestiti dall’Artigianato. La conoscenza «Fibre e legature» non crea né consuma una risorsa «fibre». Nessun costo aggiuntivo implementato.');explain.className='tech-warning';host.append(explain);}field('Ambiti coinvolti','domains');field('Scoperta','discovery',true);field('Diffusione','diffusion');field('Note storiche','historicalNotes',true);
  const label=make('label'),caption=make('span','Effetti proposti (uno per riga)'),input=make('textarea');input.rows=4;input.value=t.effects.map(x=>x.description).join('\n');input.onchange=()=>{const next=clone(catalog);next.technologies.find(x=>x.id===t.id).effects=input.value.split('\n').map(x=>x.trim()).filter(Boolean).map(description=>({description,status:'proposto',parameter:null}));install(next);selected=t.id;};label.append(caption,input);host.append(label);
  const del=make('button','Elimina scheda');del.onclick=()=>{if(!confirm('Eliminare questa tecnologia?'))return;const next=clone(catalog);next.technologies=next.technologies.filter(x=>x.id!==t.id);try{selected=next.technologies[0]?.id||'';install(next);}catch(e){alert(e.message);}};host.append(del);
 }
