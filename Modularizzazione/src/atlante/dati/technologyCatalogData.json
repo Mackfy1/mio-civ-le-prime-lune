@@ -75,9 +75,9 @@
   "technologies": [
     {
       "id": "utensili-compositi",
-      "title": "Utensili compositi",
+      "title": "Immanicatura perfezionata",
       "group": "Attrezzature",
-      "description": "Immanicatura e assemblaggio perfezionati.",
+      "description": "Perfezionamento delle tecniche già note per fissare punte e lame a impugnature e aste, usando legature e assemblaggi più affidabili.",
       "kind": "migliorativa",
       "prerequisites": [
         "pietra",
@@ -96,10 +96,10 @@
           "parameter": null
         }
       ],
-      "discovery": "Esperienza pratica, osservazione e sperimentazione da dettagliare.",
+      "discovery": "Sperimentazione durante l'Artigianato e osservazione dell'usura degli strumenti; condizioni precise da definire.",
       "diffusion": "ricambio-attrezzature",
       "implementation": "proposta",
-      "historicalNotes": "Da verificare rispetto al contesto cronologico e ambientale della partita.",
+      "historicalNotes": "Le legature sono una competenza iniziale, non una risorsa di magazzino. Il Gioco dispone già delle risorse aggregate legno e materiali: nessuna nuova risorsa 'fibre' è richiesta. Il costo effettivo resta quello dell'EquipmentEngine finché non viene progettata una modifica esplicita.",
       "enabled": true
     },
     {
