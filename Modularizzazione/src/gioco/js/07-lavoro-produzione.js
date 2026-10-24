@@ -165,7 +165,16 @@ const EquipmentEngine={
       result.infrastructureWork[k]=0;result.infrastructureCapacity[k]=c.infrastructure[k];
       result.needInfrastructure[k]=needs[k];result.workNeededInfrastructure[k]=need;
     }
-    let material=Math.max(0,r.material),wood=Math.max(0,r.wood);
+    // Gli indumenti concorrono alla stessa graduatoria di attrezzature e infrastrutture.
+    ClothingEngine.ensure(r,c);
+    const known=ClothingEngine.sewingKnown();
+    const kind=known?'sewn':'rudimentary',cost=known?1.4:1;
+    const desiredClothes=Math.max(0,r.pop-c.clothing.rudimentary-c.clothing.sewn);
+    if(c.clothingConfig.priority>0)priorityTasks.push({kind:'clothing',key:kind,need:desiredClothes,
+      priority:Math.round(c.clothingConfig.priority),costM:cost,costW:0});
+    maxP=Math.max(maxP,Math.round(c.clothingConfig.priority));
+    result.clothing={kind,produced:0,usedMaterials:0,stocks:null};
+    let material=Math.max(0,r.material),wood=Math.max(0,r.wood),animal=Math.min(material,r.animalMaterial);
     for(let p=1;p<=Math.min(maxP,99)&&availableWork>0;p++){
       const group=priorityTasks.filter(x=>x.priority===p&&x.need>0);
       const totalNeed=group.reduce((v,x)=>v+x.need,0);
@@ -173,11 +182,21 @@ const EquipmentEngine={
       const groupCapacity=Math.min(availableWork,totalNeed);
       const desired=group.map(x=>groupCapacity*x.need/totalNeed);
       const reqM=group.reduce((v,x,i)=>v+desired[i]*x.costM,0),reqW=group.reduce((v,x,i)=>v+desired[i]*x.costW,0);
-      const scale=clamp(Math.min(1,reqM>0?material/reqM:1,reqW>0?wood/reqW:1),0,1);
+      // I materiali animali sono parte del totale: riservare la quota necessaria
+      // ai capi, mentre gli altri lavori utilizzano prima il materiale ordinario.
+      const clothingM=group.reduce((v,x,i)=>v+(x.kind==='clothing'?desired[i]*x.costM:0),0);
+      const commonM=reqM-clothingM,ordinary=Math.max(0,material-animal);
+      const animalDemand=clothingM+Math.max(0,commonM-ordinary);
+      const scale=clamp(Math.min(1,reqM>0?material/reqM:1,reqW>0?wood/reqW:1,
+        animalDemand>0?animal/animalDemand:1),0,1);
       let groupWork=0,groupMat=0,groupWood=0;
       for(let i=0;i<group.length;i++){
         const x=group[i],real=desired[i]*scale;groupWork+=real;groupMat+=real*x.costM;groupWood+=real*x.costW;
-        if(x.kind==='equipment'){
+        if(x.kind==='clothing'){
+          c.clothing[x.key]+=real;
+          result.clothing.produced+=real;
+          result.clothing.usedMaterials+=real*x.costM;
+        }else if(x.kind==='equipment'){
           result.equipmentProduction[x.key]+=real;result.equipmentStock[x.key]+=real;
           result.production+=real;
         }else{
@@ -190,10 +209,15 @@ const EquipmentEngine={
         }
       }
       result.materialUsed+=groupMat;result.woodUsed+=groupWood;
+      const groupClothes=group.reduce((v,x,i)=>v+(x.kind==='clothing'?desired[i]*scale*x.costM:0),0);
+      const groupOrdinary=Math.max(0,groupMat-groupClothes);
+      animal=Math.max(0,animal-groupClothes-Math.max(0,groupOrdinary-Math.max(0,material-animal)));
       material=Math.max(0,material-groupMat);wood=Math.max(0,wood-groupWood);
+      animal=Math.min(animal,material);
       availableWork=Math.max(0,availableWork-groupWork);
     }
-    r.material=material;r.wood=wood;
+    r.material=material;r.animalMaterial=animal;r.wood=wood;
+    result.clothing.stocks={...c.clothing};
     for(const k of this.keys)c.tools[k]=Math.max(0,result.equipmentStock[k]);
     result.artisansUsed=perWorker>0?Math.min(artisans,(result.production+result.constructionWork)/perWorker):0;
     return result;
@@ -269,6 +293,8 @@ const ClothingEngine={
  ensure(r,c){
   r.animalMaterial=clamp(Number(r.animalMaterial)||0,0,Math.max(0,Number(r.material)||0));
   if(!c.clothing)c.clothing={rudimentary:0,sewn:0};
+  if(!c.clothingConfig)c.clothingConfig={priority:0};
+  c.clothingConfig.priority=clamp(Math.round(Number(c.clothingConfig.priority)||0),0,4);
   for(const k of ['rudimentary','sewn'])c.clothing[k]=Math.max(0,Number(c.clothing[k])||0);
  },
  /* Prima dei costi comuni preserva la quota animale quando esistono materiali ordinari;
@@ -278,38 +304,38 @@ const ClothingEngine={
   r.animalMaterial=Math.max(0,r.animalMaterial-Math.max(0,amount-nonAnimal));
   r.animalMaterial=Math.min(r.animalMaterial,Math.max(0,r.material));
  },
- craft(r,c,craft){
-  this.ensure(r,c);
-  const remaining=Math.max(0,(Number(craft.artisanCapacity)||0)-(Number(craft.production)||0)-(Number(craft.constructionWork)||0));
-  /* La conoscenza tecnologica sarà collegata successivamente al motore scoperte.
-     Mai sbloccare la cucitura dal solo catalogo editoriale. */
-  const sewn=S?.technologyProgress?.['cucitura-pelli']?.knowledge==='known';
-  for(const k of ['rudimentary','sewn'])c.clothing[k]*=.998;
-  const kind=sewn?'sewn':'rudimentary',cost=sewn?1.4:1;
-  const current=c.clothing.rudimentary+c.clothing.sewn;
-  const need=Math.max(0,(Number(r.pop)||0)-current);
-  const made=Math.min(remaining,need,Math.max(0,r.animalMaterial)/cost);
-  r.animalMaterial=Math.max(0,r.animalMaterial-made*cost);
-  r.material=Math.max(0,r.material-made*cost);
-  c.clothing[kind]+=made;
-  return {kind,produced:made,usedMaterials:made*cost,stocks:{...c.clothing}};
+ sewingKnown(){
+  // Il catalogo Atlante non è conoscenza acquisita. Nessun pulsante di adozione.
+  return S?.technologyProgress?.['cucitura-pelli']?.knowledge==='known';
  },
- exposureRates(c,baseRate){
-  const sexes=DemographySex.ensure(c),rates={m:[],f:[]},people=[];
+ wear(c){
+  this.ensureClothingOnly(c);
+  for(const k of ['rudimentary','sewn'])c.clothing[k]*=.998;
+ },
+ ensureClothingOnly(c){
+  if(!c.clothing)c.clothing={rudimentary:0,sewn:0};
+  for(const k of ['rudimentary','sewn'])c.clothing[k]=Math.max(0,Number(c.clothing[k])||0);
+ },
+ distribution(c,baseRate){
+  this.ensureClothingOnly(c);
+  const sexes=DemographySex.ensure(c),rates={m:[],f:[]},allocations={m:[],f:[]};
+  const people=[];
   for(const sex of ['m','f'])for(let month=0;month<sexes[sex].length;month++){
    const count=Math.max(0,Number(sexes[sex][month])||0);
-   if(count>0)people.push({sex,month,count,vulnerability:DemographyV119.vulnerability(month)});
-   rates[sex][month]=baseRate;
+   people.push({sex,month,count,vulnerability:DemographyV119.vulnerability(month)});
   }
-  const tiers=[...new Set(people.map(p=>p.vulnerability))].sort((a,b)=>b-a);
-  let sewn=Math.max(0,c.clothing.sewn),rough=Math.max(0,c.clothing.rudimentary);
-  for(const vulnerability of tiers){
-   const group=people.filter(p=>p.vulnerability===vulnerability),count=group.reduce((n,p)=>n+p.count,0);
-   const high=Math.min(count,sewn);sewn-=high;
-   const low=Math.min(count-high,rough);rough-=low;
-   const protection=count>0?(high*.50+low*.20)/count:0;
-   for(const p of group)rates[p.sex][p.month]=clamp(baseRate*(1-protection),0,1);
+  // Ordine stabile: più vulnerabili prima; a parità, mese e sesso.
+  people.sort((a,b)=>b.vulnerability-a.vulnerability||a.month-b.month||a.sex.localeCompare(b.sex));
+  let sewn=c.clothing.sewn,rough=c.clothing.rudimentary,covered=0;
+  for(const p of people){
+   const high=Math.min(p.count,sewn);sewn-=high;
+   const low=Math.min(p.count-high,rough);rough-=low;
+   const protectedCount=high+low;covered+=protectedCount;
+   allocations[p.sex][p.month]={sewn:high,rudimentary:low,uncovered:p.count-protectedCount};
+   rates[p.sex][p.month]=clamp(baseRate*(1-(high*.50+low*.20)/Math.max(1,p.count)),0,1);
   }
-  return rates;
- }
+  return {rates,allocations,covered,uncovered:Math.max(0,people.reduce((n,p)=>n+p.count,0)-covered)};
+ },
+ exposureRates(c,baseRate){return this.distribution(c,baseRate).rates;}
+
 };
