@@ -240,7 +240,7 @@ function craftRegionSettings(regionId){
  const c=CivEngine.ensure(r),last=c.last?.equipment;
  const cats=availableCraftCategories();
  const header=`<p>Gli artigiani producono automaticamente in base alle priorità scelte, ai materiali, al legname e alla disponibilità di lavoro. <strong>—</strong> esclude una produzione. La priorità dell’attività Artigianato determina quanti adulti vi lavorano; qui scegli <em>cosa</em> realizzano.</p>`;
- const select=(kind,k)=>`<select class="modal-select" data-craft-priority="${kind}:${k}" data-craft-region="${regionId}" aria-label="Priorità produzione ${CRAFT_NAMES[k]||k}">${[0,1,2,3,4].map(p=>`<option value="${p}" ${Number((kind==='equipment'?c.equipmentConfig[k]:c.infrastructureConfig[k]).priority)===p?'selected':''}>${p||'—'}</option>`).join('')}</select>`;
+ const select=(kind,k)=>`<select class="modal-select" data-craft-priority="${kind}:${k}" data-craft-region="${regionId}" aria-label="Priorità produzione ${CRAFT_NAMES[k]||k}">${[0,1,2,3,4].map(p=>`<option value="${p}" ${Number((kind==='equipment'?c.equipmentConfig[k]:kind==='clothing'?c.clothingConfig:c.infrastructureConfig[k]).priority)===p?'selected':''}>${p||'—'}</option>`).join('')}</select>`;
  const rows=cats.map(k=>{
   const stock=Number(c.tools[k])||0,produced=Number(last?.equipmentProduction?.[k])||0;
   const extra=S.settings.technical?` · Stock ${fmt(stock,2)} · Prodotte nell'ultimo giorno ${fmt(produced,3)}`:'';
@@ -250,7 +250,7 @@ function craftRegionSettings(regionId){
  const lockedInfra=!S.unlocked?.infrastrutture;
  const infraHtml=lockedInfra?'<div class="notice">Le infrastrutture non sono ancora conosciute dalla civiltà. Potranno essere costruite solo dopo lo sblocco previsto da eventi o tecnologie.</div>':`<div class="modal-rule"></div><h3 class="craft-heading">Infrastrutture</h3><p>La costruzione condivide il lavoro degli artigiani con le attrezzature.</p>${EquipmentEngine.infra.map(k=>`<div class="craft-line"><div><strong>${CRAFT_NAMES[k]}</strong><small>${S.settings.technical?`Capacità ${fmt(c.infrastructure[k],1)} · Avanzamento ${fmt(c.buildProgress[k]||0,2)}`:'Disponibile per la costruzione'}</small></div>${select('infra',k)}</div>`).join('')}`;
  const recent=S.settings.technical?`<div class="notice">Ultimo giorno simulato: capacità artigiana ${fmt(last?.artisanCapacity||0,3)} · attrezzature ${fmt(last?.production||0,3)} · costruzioni ${fmt(last?.construction||0,3)} · materiali consumati ${fmt(last?.materialUsed||0,3)} · legname consumato ${fmt(last?.woodUsed||0,3)}.</div>`: last?.production>0?'<div class="notice">Nell’ultima giornata gli artigiani hanno realizzato nuove attrezzature.</div>': '<div class="notice">Nell’ultima giornata non risultano nuove attrezzature completate. Le produzioni dipendono da lavoro e risorse disponibili.</div>';
- const clothes=`<div class="modal-rule"></div><h3 class="craft-heading">Indumenti</h3><p>Gli indumenti sono prodotti con il lavoro artigianale residuo e la quota animale dei Materiali.</p><div class="craft-line"><div><strong>Materiali animali</strong><small>${fmt(r.animalMaterial||0,2)} su ${fmt(r.material||0,2)} Materiali totali</small></div></div><div class="craft-line"><div><strong>Indumenti rudimentali</strong><small>${fmt(c.clothing?.rudimentary||0,2)} · Protezione di base</small></div></div><div class="craft-line"><div><strong>Indumenti cuciti</strong><small>${fmt(c.clothing?.sewn||0,2)} · Richiedono Cucitura delle pelli</small></div></div>`;
+ const clothes=`<div class="modal-rule"></div><h3 class="craft-heading">Indumenti</h3><p>La produzione degli indumenti condivide lavoro e priorità con attrezzature e infrastrutture. «—» disattiva la produzione.</p><div class="craft-line"><div><strong>Priorità indumenti</strong><small>Rudimentali o cuciti secondo conoscenze effettive</small></div>${select('clothing','indumenti')}</div><div class="craft-line"><div><strong>Materiali animali</strong><small>${fmt(r.animalMaterial||0,2)} su ${fmt(r.material||0,2)} Materiali totali</small></div></div><div class="craft-line"><div><strong>Indumenti rudimentali</strong><small>${fmt(c.clothing?.rudimentary||0,2)} · Protezione di base</small></div></div><div class="craft-line"><div><strong>Indumenti cuciti</strong><small>${fmt(c.clothing?.sewn||0,2)} · Richiedono Cucitura delle pelli</small></div></div>`;
  return header+`<h3 class="craft-heading">Attrezzature conosciute</h3><div class="craft-list">${rows||'<p>Nessuna attrezzatura ancora disponibile.</p>'}</div>`+infraHtml+clothes+recent+techPiePanel('Proporzione delle attrezzature prodotte',techProductionRows('craft',regionId),'attrezzature',displayName(regionId));
 }
 function showCraftDirective(preferred=null){
@@ -261,12 +261,12 @@ function showCraftDirective(preferred=null){
  openModal(modalShell('DIRETTIVA · ARTIGIANATO','Lavori degli artigiani',body));
 }
 function setCraftPriority(regionId,kind,key,priority){
- const r=reg(regionId),isEquipment=kind==='equipment',isInfra=kind==='infra';
+ const r=reg(regionId),isEquipment=kind==='equipment',isInfra=kind==='infra',isClothing=kind==='clothing';
  if(!r||r.pop<=0||!Number.isInteger(priority)||priority<0||priority>4)return false;
  if(isEquipment&&(!EquipmentEngine.keys.includes(key)||!S.unlocked?.[key]))return false;
  if(isInfra&&(!EquipmentEngine.infra.includes(key)||!S.unlocked?.infrastrutture))return false;
- if(!isEquipment&&!isInfra)return false;
- const c=CivEngine.ensure(r),cfg=isEquipment?c.equipmentConfig[key]:c.infrastructureConfig[key];
+ if(!isEquipment&&!isInfra&&!isClothing)return false;
+ const c=CivEngine.ensure(r),cfg=isEquipment?c.equipmentConfig[key]:isClothing&&key==='indumenti'?c.clothingConfig:isInfra?c.infrastructureConfig[key]:null;
  if(!cfg)return false;
  cfg.priority=priority;save();return true;
 }
