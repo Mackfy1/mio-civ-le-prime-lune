@@ -8,6 +8,10 @@ import {pathToFileURL,fileURLToPath} from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const chrome=['google-chrome','chromium','chromium-browser'].find(n=>{try{execFileSync('which',[n],{stdio:'ignore'});return true;}catch{return false;}});
 assert.ok(chrome,'Chromium obbligatorio per il test degli eventi');
+const atlante=fs.readFileSync(path.join(root,'dist','MioCiv_Atlante_Modulare_CANDIDATO.html'),'utf8');
+const embedded=atlante.match(/<script id="atlasEmbeddedProjectData" type="application\\/json">([\\s\\S]*?)<\\/script>/);
+assert.ok(embedded,'Progetto Atlante incorporato assente');
+const catalog=JSON.parse(embedded[1]).catalog;
 const injected=String.raw`
 (function(){
  const out={ok:false};
@@ -16,6 +20,8 @@ const injected=String.raw`
   try{
    S=JSON.parse(JSON.stringify(original));
    S.pending=null;
+   const catalog=__CAT__;
+   UnifiedCatalog44.install(catalog);
    const regionId=Object.keys(S.regions).find(id=>S.regions[id]?.pop>0);
    if(!regionId)throw Error('Nessuna regione abitata');
    const region=S.regions[regionId];
@@ -44,7 +50,7 @@ const injected=String.raw`
  }catch(e){out.error=String(e.stack||e);}
  const p=document.createElement('pre');p.id='miociv-predator-once';p.textContent=JSON.stringify(out);document.body.appendChild(p);
 })();
-`;
+`.replace('__CAT__',JSON.stringify(catalog));
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'miociv-predator-once-'));
 try{
  const html=fs.readFileSync(path.join(root,'dist','MioCiv_Gioco_Modulare_CANDIDATO.html'),'utf8');
