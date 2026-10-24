@@ -96,6 +96,11 @@ const CivEngine={
     ClothingEngine.wear(c);
     const craft=EquipmentEngine.craft(r,c,shares,equipment,herdPlan.containmentLoad);
     const clothing={...craft.clothing,distribution:null};
+    const discovery=ClothingDiscovery.step({animalGained:Math.max(0,hunt.materials)+Math.max(0,livestockEarly.materials),
+      roughProduced:craft.clothing.kind==='rudimentary'?craft.clothing.produced:0,
+      sewnProduced:craft.clothing.kind==='sewn'?craft.clothing.produced:0});
+    if(discovery)note('successo','La Cucitura delle pelli',
+      'Dopo numerose prove nella lavorazione delle pelli, gli artigiani hanno trovato un modo per unirle con maggiore efficacia.',id);
     const madeTools=craft.production,construction=craft.construction;
     const foodAvailable=Math.max(0,foodStart+foodGather+hunt.food+fish+harvest+livestockEarly.food);
     const need=this.ration(c);
