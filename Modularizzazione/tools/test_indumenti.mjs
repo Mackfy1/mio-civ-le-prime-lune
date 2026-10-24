@@ -76,6 +76,16 @@ function craft(r,c,capacity=4){
  assert.ok(result.production+result.constructionWork+result.clothing.produced<=result.artisanCapacity+1e-8);
  assert.ok(r.animalMaterial<=r.material);
 }
+{
+ const {r,c}=fixture(0);
+ c.clothing.rudimentary=40;c.clothing.sewn=0;
+ let expected=40;
+ for(let dawn=0;dawn<720;dawn++){t.wear(c);expected*=.995;assert.ok(Math.abs(c.clothing.rudimentary-expected)<1e-8);}
+ assert.ok(c.clothing.rudimentary<2);
+ c.clothing.rudimentary=0;c.clothing.sewn=40;expected=40;
+ for(let dawn=0;dawn<720;dawn++){t.wear(c);expected*=.998;assert.ok(Math.abs(c.clothing.sewn-expected)<1e-8);}
+ assert.ok(c.clothing.sewn>9&&c.clothing.sewn<10);
+}
 const demographic=fs.readFileSync(new URL('09-demografia-coorti.js',root),'utf8');
 const cycle=fs.readFileSync(new URL('13-civilta.js',root),'utf8');
 const ui=fs.readFileSync(new URL('32-interfaccia-regione.js',root),'utf8');
