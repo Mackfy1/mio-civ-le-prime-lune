@@ -291,6 +291,37 @@ const EXCEL_FISHING_MODEL={"params":{"inlandGrowth":0.8,"kgPerFisher":7.0,"kgPer
 
 /* Indumenti: produzione fisica tramite lavoro residuo dell'Artigianato.
    animalMaterial è una sottocomponente di r.material, MAI una seconda riserva aggiuntiva. */
+/* La scoperta emerge dalla pratica effettiva: caccia/macellazione produce
+   esperienza sulle pelli, lavoro artigiano con indumenti produce prove.
+   Nessuna voce del catalogo Atlante modifica direttamente la conoscenza. */
+const ClothingDiscovery={
+ ensure(){
+  if(!S.technologyProgress||typeof S.technologyProgress!=='object')S.technologyProgress={};
+  const old=S.technologyProgress['cucitura-pelli'];
+  if(!old||typeof old!=='object')S.technologyProgress['cucitura-pelli']={knowledge:'unknown',evidence:0,craftPractice:0,attempts:0,use:0};
+  const t=S.technologyProgress['cucitura-pelli'];
+  for(const key of ['evidence','craftPractice','attempts','use'])t[key]=Math.max(0,Number(t[key])||0);
+  if(t.knowledge!=='known')t.knowledge='unknown';
+  return t;
+ },
+ step({animalGained=0,roughProduced=0,sewnProduced=0}={}){
+  const t=this.ensure();
+  if(t.knowledge==='known'){
+   if(sewnProduced>0)t.use+=sewnProduced;
+   return false;
+  }
+  // Le sole risorse accumulate non sbloccano nulla: serve una pratica reale.
+  if(animalGained>0)t.evidence+=Math.min(1,animalGained)*.12;
+  if(roughProduced>0)t.craftPractice+=roughProduced;
+  if(t.evidence<2||t.craftPractice<4)return false;
+  // Tentativo tecnico periodico in base all'esperienza, mai un timer gratuito.
+  t.attempts++;
+  const probability=clamp(.05+.005*(t.evidence-2)+.004*(t.craftPractice-4),.05,.35);
+  if(Math.random()>=probability)return false;
+  t.knowledge='known';t.discoveredDay=S.day;
+  return true;
+ }
+};
 const ClothingEngine={
  ensure(r,c){
   r.animalMaterial=clamp(Number(r.animalMaterial)||0,0,Math.max(0,Number(r.material)||0));
