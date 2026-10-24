@@ -16,22 +16,33 @@ const style=document.createElement('style');style.textContent='#technologyOpen{p
 const make=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
 const button=make('button','Tecnologie');button.id='technologyOpen';button.hidden=true;
 const overlay=make('section');overlay.id='technologyOverlay';overlay.hidden=true;overlay.innerHTML='<div id="technologyPanel"><button id="technologyClose" style="float:right">Chiudi</button><h2>Atlante · Catalogo delle tecnologie</h2><p class="tech-warning">Archivio editoriale: gli effetti sono ipotesi documentate, non modificano ancora il motore del Gioco.</p><div id="technologyToolbar"></div><div id="technologyColumns"><div id="technologyList"></div><div id="technologyDetails"></div></div></div>';
-let selected=catalog.technologies[0]?.id||'',query='';
+let selected=catalog.technologies[0]?.id||'',query='',family='all',section='technologies';
 button.onclick=()=>{overlay.hidden=false;render();};overlay.querySelector('#technologyClose').onclick=()=>overlay.hidden=true;
 overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.hidden=true;});
 function download(){const url=URL.createObjectURL(new Blob([JSON.stringify(catalog,null,2)],{type:'application/json'})),a=make('a');a.href=url;a.download='MioCiv_Tecnologie.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function render(){
  const bar=overlay.querySelector('#technologyToolbar');bar.replaceChildren();
- const search=make('input');search.placeholder='Cerca tecnologia o conoscenza';search.value=query;search.oninput=()=>{query=search.value;renderList();};bar.append(search);
+ const tabs=make('div');tabs.className='tech-tabs';for(const [id,label] of [['technologies','Tecnologie sviluppabili'],['basics','Conoscenze iniziali (14)']]){const t=make('button',label);t.type='button';t.setAttribute('aria-pressed',String(section===id));t.onclick=()=>{section=id;render();};tabs.append(t);}bar.append(tabs);
+ const search=make('input');search.placeholder=section==='basics'?'Cerca conoscenza iniziale':'Cerca tecnologia';search.value=query;search.oninput=()=>{query=search.value;renderList();};bar.append(search);
+ if(section==='technologies'){const sel=make('select');sel.id='technologyFamilyFilter';sel.setAttribute('aria-label','Filtra per famiglia');const opt=make('option','Tutte le famiglie');opt.value='all';sel.append(opt);for(const name of [...new Set(catalog.technologies.map(t=>t.group))].sort((a,b)=>a.localeCompare(b,'it'))){const o=make('option',name);o.value=name;sel.append(o);}if(family!=='all'&&!catalog.technologies.some(t=>t.group===family))family='all';sel.value=family;sel.onchange=()=>{family=sel.value;renderList();};bar.append(sel);}
  const file=make('input');file.type='file';file.accept='.json,application/json';file.hidden=true;file.onchange=async()=>{try{if(file.files[0])install(JSON.parse(await file.files[0].text()));}catch(e){alert(e.message);}file.value='';};bar.append(file);
- for(const [name,fn] of [['Nuova tecnologia',()=>{const next=clone(catalog);let id='tecnologia-nuova',i=2;while(next.technologies.some(t=>t.id===id))id='tecnologia-nuova-'+i++;next.technologies.push({id,title:'Nuova tecnologia',group:'Da classificare',description:'',kind:'abilitante',prerequisites:[],domains:[],effects:[],discovery:'',diffusion:'pratica',implementation:'proposta',historicalNotes:'',enabled:true});selected=id;install(next);}],['Ripristina predefiniti',()=>{if(confirm('Sostituire le modifiche locali?'))install(seed);}]]){const b=make('button',name);b.onclick=fn;bar.append(b);}
+ for(const [name,fn] of [['Nuova tecnologia',()=>{const next=clone(catalog);let id='tecnologia-nuova',i=2;while(next.technologies.some(t=>t.id===id))id='tecnologia-nuova-'+i++;next.technologies.push({id,title:'Nuova tecnologia',group:'Da classificare',description:'',kind:'abilitante',prerequisites:[],domains:[],effects:[],discovery:'',diffusion:'pratica',implementation:'proposta',historicalNotes:'',enabled:true});selected=id;install(next);}],['Ripristina predefiniti',()=>{if(confirm('Ripristinare il catalogo originale di tecnologie e conoscenze iniziali? Le modifiche locali e le nuove schede tecnologiche non esportate andranno perse. Eventi, istituzioni, religioni e salvataggi del Gioco non saranno modificati.')){family='all';section='technologies';selected=seed.technologies[0]?.id||'';install(seed);};}]]){const b=make('button',name);b.onclick=fn;if(section==='technologies')bar.append(b);}
  renderList();
 }
 function renderList(){
- const list=overlay.querySelector('#technologyList');list.replaceChildren();const q=query.toLowerCase();list.append(make('h3','14 conoscenze iniziali'));
- for(const c of catalog.basics.filter(x=>(x.title+' '+x.description).toLowerCase().includes(q))){const d=make('details'),summary=make('summary',c.title);d.append(summary,make('p',c.description));list.append(d);}
- list.append(make('h3','Tecnologie · '+catalog.technologies.length));
- for(const t of catalog.technologies.filter(x=>(x.title+' '+x.group+' '+x.description).toLowerCase().includes(q))){const b=make('button',t.title+' · '+t.group);b.style.background=t.id===selected?'#b0ceb9':'';b.onclick=()=>{selected=t.id;renderList();};list.append(b);}renderDetails();
+ const list=overlay.querySelector('#technologyList');list.replaceChildren();const q=query.toLowerCase();
+ if(section==='basics'){
+  list.append(make('h3','Patrimonio culturale iniziale'));
+  for(const c of catalog.basics.filter(x=>(x.title+' '+x.description).toLowerCase().includes(q))){const d=make('details'),summary=make('summary',c.title);d.append(summary,make('p',c.description));list.append(d);}
+  const host=overlay.querySelector('#technologyDetails');host.replaceChildren();host.append(make('h3','14 conoscenze fondamentali'),make('p','Sono capacità possedute dalla comunità all’inizio della partita, non tecnologie da ricercare e non risorse di magazzino.'));
+  for(const c of catalog.basics){const card=make('div');card.className='tech-basic-card';card.append(make('h4',c.title),make('p',c.description));host.append(card);}return;
+ }
+ const matches=catalog.technologies.filter(t=>(family==='all'||t.group===family)&&(t.title+' '+t.group+' '+t.description).toLowerCase().includes(q));
+ list.append(make('h3','Tecnologie · '+matches.length+' / '+catalog.technologies.length));
+ for(const t of matches){const b=make('button',t.title+' · '+t.group);b.className='tech-entry';b.setAttribute('aria-current',String(t.id===selected));b.onclick=()=>{selected=t.id;renderList();};list.append(b);}
+ if(matches.length&&!matches.some(t=>t.id===selected))selected=matches[0].id;
+ if(!matches.length){overlay.querySelector('#technologyDetails').replaceChildren(make('p','Nessuna tecnologia corrisponde ai filtri.'));return;}
+ renderDetails();
 }
 function renderDetails(){
  const host=overlay.querySelector('#technologyDetails');host.replaceChildren();const t=catalog.technologies.find(x=>x.id===selected);
