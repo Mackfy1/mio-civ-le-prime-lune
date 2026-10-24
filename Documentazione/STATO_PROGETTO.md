@@ -1,5 +1,13 @@
 # Stato ufficiale — Mio Civ — Le Prime Lune
 
+## Catalogo tecnologie Atlante (24 ottobre 2026)
+
+Il nuovo catalogo editoriale `miociv-technology-catalog/1.0` include 14 competenze fondamentali iniziali e 7 proposte di tecnologie significative. Nell'Atlante Studio è presente il pulsante **Tecnologie** con ricerca, schede modificabili, creazione/eliminazione, salvataggio locale e import/export JSON dedicato. Il modulo sorgente è `Modularizzazione/src/atlante/js/17-catalogo-tecnologie.js`; i dati di partenza sono in `Modularizzazione/src/atlante/dati/technologyCatalogData.json`.
+
+**Confine intenzionale di questa fase:** il catalogo è documentale; gli effetti sono tutti `proposto` e `parameter:null`, non vengono applicati al Gioco. Non è ancora una sezione del formato aggregato `miociv-atlas-project/1.0`: esportare il progetto eventi/istituzioni non esporta automaticamente il catalogo tecnologico, che ha una propria esportazione. Le modifiche locali sono proprie del browser e non riscrivono l'HTML incorporato. La successiva fase sarà collegare le tecnologie a contratti di parametri del motore con validazione e migrazione esplicite; non inventare bonus multipli né sostituire l'Artigianato.
+
+Il controllo con impronte congelate in `build-modularizzazione.yml` resta dedicato alla branch storica: sulle PR e su main operano le verifiche della pipeline permanente.
+
 ## Pipeline permanente di integrazione e pubblicazione
 
 Il workflow `.github/workflows/verifica-rilascio-fix42.yml` mantiene il percorso storico per non interrompere gli eventuali controlli richiesti, ma contiene ora la pipeline permanente **Mio Civ - Pipeline permanente**.
