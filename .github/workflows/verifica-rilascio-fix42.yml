@@ -88,6 +88,8 @@ jobs:
         run: node Modularizzazione/tools/test_editorial_absence.mjs
       - name: Contratti catalogo tecnologie
         run: node Modularizzazione/tools/test_tecnologie_atlante.mjs
+      - name: Materiali animali e indumenti
+        run: node Modularizzazione/tools/test_indumenti.mjs
       - name: Quattro scenari pilota cucitura pelli
         run: node Modularizzazione/tools/test_pilota_cucitura_pelli.mjs
       - name: Atlante - modifica, esporta e reimporta
