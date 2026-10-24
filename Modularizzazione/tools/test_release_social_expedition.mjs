@@ -40,7 +40,7 @@ const probe=String.raw`
    const event=S.unifiedCatalog.events.find(e=>e.id==='via-forza');
    if(!event)throw Error('Evento sociale assente');
    S.unifiedCatalog={...S.unifiedCatalog,events:[event]};
-   S.day=180;S.pending=null;S.eventLab.enabled=true;S.eventLab.ledger={};S.eventLab.lastActivationDay=null;
+   S.day=180;S.pending=null;S.social.formative.foreign=true;S.eventLab.enabled=true;S.eventLab.ledger={};S.eventLab.lastActivationDay=null;
    if(!EventLab.evaluateNow()||S.pending?.eventId!==event.id)throw Error('Evento sociale non attivato');
    const raw=S.pending,ev=EventLab.event(raw);
    if(!ev?.choices?.length)throw Error('Scelte sociali non mostrate');
