@@ -4,7 +4,7 @@
   "mode": "experimental-not-integrated",
   "initial": {
     "knowledge": "unknown",
-    "adoption": "none",
+    "use": 0,
     "evidence": 0,
     "craftPractice": 0,
     "attempts": 0
@@ -109,17 +109,21 @@
       }
     }
   ],
-  "decisions": {
-    "afterDiscovery": [
-      "adopt",
-      "defer"
-    ],
-    "adoptionOptional": true
-  },
   "future": {
     "forgetting": "reserved",
     "rediscovery": "reserved",
     "transmission": "reserved"
   },
-  "notes": "I tre eventi osservativi sono indipendenti e facoltativi; non sono tappe obbligatorie. Il quarto è una possibilità di tentativo, non una garanzia. Evidenza e sperimentazione non modificano risorse o salute del Gioco."
+  "notes": "Eventi indipendenti e facoltativi. La scoperta rende la tecnica nota; la diffusione deriva esclusivamente da produzioni effettive e necessarie, con materiali disponibili. Segnali ancora simulati nel prototipo, non collegati ai motori reali.",
+  "diffusion": {
+    "mode": "observed-practice",
+    "signals": [
+      "conoscenza scoperta",
+      "lavorazione effettivamente svolta",
+      "bisogno concreto",
+      "materiali realmente disponibili"
+    ],
+    "playerAdoptionChoice": false,
+    "noAutomaticGlobalBenefit": true
+  }
 }
