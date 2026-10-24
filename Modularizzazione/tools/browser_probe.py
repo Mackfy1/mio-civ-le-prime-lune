@@ -67,10 +67,11 @@ GAME = r'''
   // Tre repliche sullo stesso mondo; reali tick, nascite, decessi e scorte.
   // Le decisioni bloccanti vengono escluse dalla sonda e sono registrate:
   // il test non sostituisce il collaudo narrativo completo.
-  const original=S,random=Math.random,results=[];
+  const original=S,random=Math.random,discoveryStep=ClothingDiscovery.step,results=[];
   let seed=1945;
   function fixedRandom(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
   try{
+   ClothingDiscovery.step=()=>false;
    for(const kind of ['none','rudimentary','sewn']){
     S=JSON.parse(JSON.stringify(original));WorldGen.install(S.world);
     S.pending=null;S.expeditions=[];S.expeditionReports=[];S.returnDecisions=[];
@@ -93,9 +94,9 @@ GAME = r'''
     results.push({kind,days:demographicTicks,exposureDeaths:deaths,pop:S.regions.r1.pop,food:S.regions.r1.food,
       material:S.regions.r1.material,animalMaterial:S.regions.r1.animalMaterial,forcedDecisions});
    }
-   console.log('INDUMENTI_720_REAL',JSON.stringify(results));
+   window.__indumenti720Report=results;
    return results.every(x=>x.days===720&&Number.isFinite(x.exposureDeaths)&&Number.isFinite(x.pop)&&x.pop>=0);
-  }finally{Math.random=random;S=original;WorldGen.install(original.world);}
+  }finally{Math.random=random;ClothingDiscovery.step=discoveryStep;S=original;WorldGen.install(original.world);}
  });
  const probe = document.createElement("pre");
  probe.id = "miociv-runtime-probe"; probe.textContent = JSON.stringify(result);
