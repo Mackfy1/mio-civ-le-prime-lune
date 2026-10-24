@@ -84,6 +84,8 @@ jobs:
         run: node Modularizzazione/tools/test_release_predator_once.mjs
       - name: Spedizioni e decisioni sociali
         run: node Modularizzazione/tools/test_release_social_expedition.mjs
+      - name: Verifica assenza del fallback narrativo nativo
+        run: node Modularizzazione/tools/test_editorial_absence.mjs
       - name: Atlante - modifica, esporta e reimporta
         run: node Modularizzazione/tools/test_atlante23_save_reload.mjs
 
