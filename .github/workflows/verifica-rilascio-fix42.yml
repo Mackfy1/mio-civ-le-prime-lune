@@ -105,7 +105,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: miociv-build-${{ github.run_id }}
-          path: .
+          path: Modularizzazione
       - name: Ricontrolla gli HTML col codice testato
         run: python3 Modularizzazione/tools/build.py --check
       - name: Registra i due HTML ufficiali e le impronte
