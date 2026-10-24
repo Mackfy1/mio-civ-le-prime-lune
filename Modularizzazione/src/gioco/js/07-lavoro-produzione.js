@@ -312,7 +312,8 @@ const ClothingEngine={
  },
  wear(c){
   this.ensureClothingOnly(c);
-  for(const k of ['rudimentary','sewn'])c.clothing[k]*=.998;
+  c.clothing.rudimentary*=.995;
+  c.clothing.sewn*=.998;
  },
  ensureClothingOnly(c){
   if(!c.clothing)c.clothing={rudimentary:0,sewn:0};
