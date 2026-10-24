@@ -47,6 +47,9 @@ Object.assign(UnifiedConditionBridge511.specs,{
  'regione.autonomia':{type:'number',scope:'regional',label:'Autonomia alimentare',group:'Scorte'},
  'civ.cure':{type:'string',scope:'global',label:'Politica delle cure',group:'Politiche'},
  'civ.istituzione':{type:'string',scope:'global',label:'Istituzione corrente',group:'Società'},
+ 'civ.esperienza_caccia':{type:'number',scope:'global',label:'Albe di esperienza nella caccia',group:'Esperienza'},
+ 'civ.specie_venerata_disponibile':{type:'boolean',scope:'global',label:'Specie venerata mai cacciata disponibile',group:'Fauna e credenze'},
+ 'civ.criterio_guida':{type:'string',scope:'global',label:'Criterio di guida corrente',group:'Società'},
  'civ.evento_completato':{type:'boolean',scope:'global',label:'Evento precedente completato',group:'Collegamenti',contextKey:true},
  'regione.fauna_conosciuta':{type:'string',scope:'regional',label:'Conoscenza della specie',group:'Fauna',contextKey:true}
 });
@@ -130,11 +133,19 @@ const UnifiedSocialContract512={
   'social.morale':['op','delta','cause'],
   'social.philosophy':['op','axis','delta'],
   'social.remember':['op','kind','text'],
+  'social.precedent.record':['op','kind','name','text'],
+  'social.collective.adopt':['op','choice'],
+  'social.foreign.adopt':['op','choice'],
+  'social.force.adopt':['op','choice'],
+  'social.tradition.adopt':['op','choice'],
+  'social.belief.adopt':['op','choice'],
+  'social.rite.adopt':['op','choice'],
   'stock.policy.unlock':['op','policy'],
   'stock.policy.apply':['op','policy'],
   'food.rights.apply':['op','rule'],
-  'institution.found':['op','government','authority'],
-  'institution.leadership.select':['op','government','criterion','authority','force','individualism','openness','tradition','learningFactor']
+  'institution.found':['op','government'],
+  'institution.leadership.select':['op','government','criterion'],
+  'learning.modify':['op','percent','durationType','durationDays','conditionMode','activeWhile']
  })[op]||null;},
  supported(op){return !!this.fields(op);},
  valid(a){
@@ -143,23 +154,39 @@ const UnifiedSocialContract512={
   if(Object.keys(a).length!==keys.length||keys.some(k=>!Object.prototype.hasOwnProperty.call(a,k)))return false;
   const words=(v,max)=>typeof v==='string'&&v.trim().length>0&&v.length<=max&&!v.includes('{{')&&!v.includes('}}');
   if(a.op==='social.morale')return Number.isInteger(a.delta)&&Math.abs(a.delta)<=20&&a.delta!==0&&words(a.cause,160);
-  if(a.op==='social.philosophy')return this.axes.includes(a.axis)&&Number.isInteger(a.delta)&&a.delta!==0&&Math.abs(a.delta)<=5;
+  if(a.op==='social.philosophy')return this.axes.includes(a.axis)&&Number.isSafeInteger(a.delta)&&a.delta!==0&&Math.abs(a.delta)<=20;
   if(a.op==='social.remember')return this.kinds.includes(a.kind)&&words(a.text,500);
+  if(a.op==='social.precedent.record')return a.kind==='first-pact'&&words(a.name,120)&&words(a.text,500);
+  if(a.op==='social.collective.adopt')return ['comune','autonomia','reciprocita','aperto'].includes(a.choice);
+  if(a.op==='social.foreign.adopt')return ['apertura','prudenza','chiusura','aperto'].includes(a.choice);
+  if(a.op==='social.force.adopt')return ['determinazione','mediazione','misura','aperto'].includes(a.choice);
+  if(a.op==='social.tradition.adopt')return ['custodire','adattare','riformare','aperto'].includes(a.choice);
+  if(a.op==='social.belief.adopt')return ['spiriti','divinita','sacro','simbolico'].includes(a.choice);
+  if(a.op==='social.rite.adopt')return ['comune','libero','custodi','nessuno'].includes(a.choice);
   if(a.op==='stock.policy.unlock'||a.op==='stock.policy.apply')return this.policies.includes(a.policy);
   if(a.op==='food.rights.apply')return this.rights.includes(a.rule);
-  if(a.op==='institution.found')return InstitutionCatalog.knownGovernment(a.government)&&Number.isInteger(a.authority)&&a.authority>=-9&&a.authority<=9;
-  if(a.op==='institution.leadership.select')return InstitutionCatalog.knownGovernment(a.government)&&InstitutionCatalog.knownCriterion(a.government,a.criterion)&&this.axes.every(k=>Number.isInteger(a[k])&&a[k]>=-3&&a[k]<=3)&&typeof a.learningFactor==='number'&&Number.isFinite(a.learningFactor)&&a.learningFactor>=1&&a.learningFactor<=1.05;
+  if(a.op==='institution.found')return InstitutionCatalog.knownGovernment(a.government);
+  if(a.op==='institution.leadership.select')return InstitutionCatalog.knownGovernment(a.government)&&InstitutionCatalog.knownCriterion(a.government,a.criterion);
+  if(a.op==='learning.modify')return Number.isFinite(a.percent)&&a.percent!==0&&['permanent','days','condition'].includes(a.durationType)&&Number.isInteger(a.durationDays)&&a.durationDays>=0&&(a.durationType==='days'?a.durationDays>=1:a.durationDays===0)&&['and','or'].includes(a.conditionMode)&&(a.durationType!=='condition'||(Array.isArray(a.activeWhile)&&a.activeWhile.length>=1&&a.activeWhile.length<=5&&a.activeWhile.every(c=>UnifiedConditionBridge511.valid(c))));
   return false;
  },
  default(op){const values={
   'social.morale':{op,delta:1,cause:'Decisione condivisa'},
   'social.philosophy':{op,axis:'openness',delta:1},
   'social.remember':{op,kind:'atlante',text:'La comunità conserva memoria della decisione.'},
+  'social.precedent.record':{op,kind:'first-pact',name:'Un precedente comune',text:'La comunità riconosce un nuovo precedente.'},
+  'social.collective.adopt':{op,choice:'comune'},
+  'social.foreign.adopt':{op,choice:'prudenza'},
+  'social.force.adopt':{op,choice:'misura'},
+  'social.tradition.adopt':{op,choice:'custodire'},
+  'social.belief.adopt':{op,choice:'sacro'},
+  'social.rite.adopt':{op,choice:'comune'},
   'stock.policy.unlock':{op,policy:'stagionale'},
   'stock.policy.apply':{op,policy:'libero'},
   'food.rights.apply':{op,rule:'pari'},
-  'institution.found':{op,government:'council',authority:1},
-  'institution.leadership.select':{op,government:'council',criterion:'memoria',authority:0,force:0,individualism:0,openness:0,tradition:-1,learningFactor:1}
+  'institution.found':{op,government:'council'},
+  'institution.leadership.select':{op,government:'council',criterion:'memoria'},
+  'learning.modify':{op,percent:2,durationType:'permanent',durationDays:0,conditionMode:'and',activeWhile:[]}
  };return values[op]||null;},
  legacy(a){switch(a.op){
   case 'social.morale':return {type:'morale_varia',args:{delta:a.delta,causa:a.cause}};
@@ -179,18 +206,108 @@ const UnifiedSocialEffects512={
   if(!UnifiedSocialContract512.valid(a))return {ok:false,message:'Conseguenza sociale non valida.'};
   if(a.op==='stock.policy.apply'&&a.policy!=='libero'&&!(next.stockTradition?.known||[]).includes(a.policy))
    return {ok:false,message:'Politica delle scorte non ancora sbloccata.'};
+  if(a.op==='learning.modify'){
+   const social=next.social=SocialEngine.normalize(next.social),factor=1+Number(a.percent)/100;
+   if(!Number.isFinite(factor)||factor<=0)return {ok:false,message:'Moltiplicatore di apprendimento non valido'};
+   const start=Number(next.day)||0,expires=a.durationType==='days'?start+a.durationDays:null;
+   social.learningModifiers.push({id:'learning-'+start+'-'+social.learningModifiers.length,percent:a.percent,factor,startDay:start,expiresDay:expires,durationType:a.durationType,conditionMode:a.conditionMode,activeWhile:JSON.parse(JSON.stringify(a.activeWhile||[])),endedDay:null,endedReason:null});
+   return {ok:true};
+  }
   if(a.op==='institution.found'||a.op==='institution.leadership.select'){
    const social=SocialEngine.normalize(next.social);
    if(a.op==='institution.found'&&(social.formative.institution||social.institution))return {ok:false,message:'Istituzione già fondata'};
    if(a.op==='institution.leadership.select'&&(!social.formative.institution||social.formative.institutionSelection||social.institution?.id!==a.government))return {ok:false,message:'Governo non idoneo alla scelta'};
    const live=S;try{
     S=next;
-    if(a.op==='institution.found')SocialEngine.adoptInstitution(a.government,a.authority);
-    else SocialEngine.adoptInstitutionSelection(a.criterion,{deltas:Object.fromEntries(UnifiedSocialContract512.axes.filter(axis=>a[axis]!==0).map(axis=>[axis,a[axis]])),learningFactor:a.learningFactor});
+    if(a.op==='institution.found'){const current=Number(S.social?.philosophyScores?.authority)||0;SocialEngine.adoptInstitution(a.government,current);}
+    else SocialEngine.adoptInstitutionSelection(a.criterion);
     if(a.op==='institution.found'&&(!S.social.formative.institution||S.social.institution?.id!==a.government))return {ok:false,message:'Fondazione non avvenuta'};
     if(a.op==='institution.leadership.select'&&!S.social.formative.institutionSelection)return {ok:false,message:'Criterio non applicato'};
     return {ok:true};
    }catch(err){return {ok:false,message:String(err?.message||err)};}finally{S=live;}
+  }
+  if(a.op==='social.rite.adopt'){
+   const social=next.social=SocialEngine.normalize(next.social);
+   const belief=(social.beliefs||[]).find(b=>b.id==='prima-interpretazione');
+   if(!social.formative.religion||!belief||!social.religiousOrigin)return {ok:false,message:'Il primo rapporto con il sacro deve essere già avvenuto.'};
+   if(social.firstRite)return {ok:false,message:'Il Primo Rito è già stato deciso.'};
+   const record={choice:a.choice,day:Number(next.day)||0,originId:social.religiousOrigin.id||null,beliefType:belief.type};
+   social.firstRite=record;
+   belief.practices=belief.practices||[];
+   if(a.choice!=='nessuno')belief.practices.push({id:'primo-rito',type:a.choice,day:record.day,originId:record.originId});
+   const descriptions={comune:'Il popolo ha scelto una cerimonia comune.',libero:'Il popolo lascia libere le pratiche personali.',custodi:'Alcuni custodi trasmetteranno i gesti e i racconti.',nessuno:'Il popolo conserva la propria credenza senza istituire un rito.'};
+   social.memory.push({day:record.day,kind:'rito',text:descriptions[a.choice]});
+   if(social.memory.length>100)social.memory.shift();
+   return {ok:true};
+  }
+  if(a.op==='social.belief.adopt'){
+   const social=SocialEngine.normalize(next.social);
+   if(social.formative.religion)return {ok:false,message:'Una prima interpretazione è già stata registrata.'};
+   const settlements=Object.values(next.regions||{}).filter(r=>Number.isInteger(r?.pop)&&r.pop>0);
+   if(!settlements.length)return {ok:false,message:'Nessuna comunità abitata disponibile.'};
+   const main=settlements.sort((x,y)=>y.pop-x.pop||String(x.id).localeCompare(String(y.id)))[0];
+   const live=S;
+   try{S=next;
+    const context=next.pending?.sacredContext||SocialEngine.religiousContext()||{kind:'seasons',theme:'seasons',subject:'il ritorno delle stagioni',regionId:main.id};
+    SocialEngine.adoptBelief(a.choice,context);
+    if(!S.social?.formative?.religion||!S.social?.beliefs?.some(b=>b.id==='prima-interpretazione'&&b.type===a.choice))return {ok:false,message:'Interpretazione non registrata.'};
+    return {ok:true};
+   }catch(err){return {ok:false,message:String(err?.message||err)};}finally{S=live;}
+  }
+  if(a.op==='social.tradition.adopt'){
+   const social=SocialEngine.normalize(next.social);
+   if(social.formative.tradition||social.traditionChoice)return {ok:false,message:'La questione delle tradizioni è già stata affrontata.'};
+   const live=S;
+   try{S=next;
+    const context=SocialEngine.traditionContext();
+    if(!context)return {ok:false,message:'Contesto delle consuetudini non disponibile.'};
+    SocialEngine.adoptTradition(a.choice,{...context,declarativePhilosophy:true});
+    if(!S.social?.formative?.tradition||S.social.traditionChoice?.choice!==a.choice)return {ok:false,message:'Scelta sulle tradizioni non registrata.'};
+    return {ok:true};
+   }catch(err){return {ok:false,message:String(err?.message||err)};}finally{S=live;}
+  }
+  if(a.op==='social.force.adopt'){
+   const social=SocialEngine.normalize(next.social);
+   if(social.formative.force||social.forceChoice)return {ok:false,message:'La Via della Forza è già stata affrontata.'};
+   if(!social.formative.foreign)return {ok:false,message:'I confini del gruppo devono essere completati.'};
+   const live=S;
+   try{S=next;
+    const context=SocialEngine.forceContext();
+    if(!context)return {ok:false,message:'Nessun insediamento abitato.'};
+    SocialEngine.adoptForce(a.choice,{...context,declarativePhilosophy:true});
+    if(!S.social?.formative?.force||S.social.forceChoice?.choice!==a.choice)return {ok:false,message:'Orientamento sulla forza non registrato.'};
+    return {ok:true};
+   }catch(err){return {ok:false,message:String(err?.message||err)};}finally{S=live;}
+  }
+  if(a.op==='social.foreign.adopt'){
+   const social=SocialEngine.normalize(next.social);
+   if(social.formative.foreign||social.foreignChoice)return {ok:false,message:'L’orientamento verso gli esterni è già stato scelto.'};
+   if(!social.formative.collective)return {ok:false,message:'L’Uno e i Molti deve essere completato.'};
+   const live=S;
+   try{S=next;
+    const context=SocialEngine.foreignContext();
+    if(!context)return {ok:false,message:'Nessun insediamento abitato.'};
+    SocialEngine.adoptForeign(a.choice,{...context,declarativePhilosophy:true});
+    if(!S.social?.formative?.foreign||S.social.foreignChoice?.choice!==a.choice)return {ok:false,message:'Orientamento non registrato.'};
+    return {ok:true};
+   }catch(err){return {ok:false,message:String(err?.message||err)};}finally{S=live;}
+  }
+  if(a.op==='social.collective.adopt'){
+   const social=SocialEngine.normalize(next.social);
+   if(social.formative.collective||social.collectiveChoice)return {ok:false,message:'L’Uno e i Molti è già stato affrontato.'};
+   if(!social.formative.customs||!next.foodCustom?.decided)return {ok:false,message:'Il Primo Patto deve essere stato completato.'};
+   const live=S;
+   try{S=next;
+    const context=SocialEngine.collectiveContext();
+    if(!context)return {ok:false,message:'Nessun insediamento abitato per l’accordo.'};
+    SocialEngine.adoptCollective(a.choice,{...context,declarativePhilosophy:true});
+    if(!S.social?.formative?.collective||S.social.collectiveChoice?.choice!==a.choice)return {ok:false,message:'Accordo non applicato.'};
+    return {ok:true};
+   }catch(err){return {ok:false,message:String(err?.message||err)};}finally{S=live;}
+  }
+  if(a.op==='social.precedent.record'){
+   const social=next.social=SocialEngine.normalize(next.social),pact={id:'first-pact',name:a.name,kind:'diritto alimentare',chosenDay:Number(next.day)||0,choice:null,origin:{kind:'atlante'},consequence:a.text,effect:{type:'ripartizione_alimentare',rule:next.food?.distributionRule||'pari'},status:'precedente',established:false};
+   if(social.formative.customs||social.firstPact)return {ok:false,message:'Primo Patto già registrato: nessun precedente duplicato.'};social.firstPact=pact;if(!Array.isArray(social.customs))social.customs=[];social.customs.push(pact);social.formative.customs=true;return {ok:true};
   }
   const legacy=UnifiedSocialContract512.legacy(a),error=EventAdapter.validateAction(legacy);
   if(error)return {ok:false,message:error};
@@ -343,8 +460,8 @@ const UnifiedFaunaContract515={
  species:["Bisonte","Cammello","Capra","Cavallo","Cervo","Cinghiale","Coniglio","Elefante","Gatto selvatico","Gazzella","Ghepardo","Leone","Leopardo","Lepre Artica","Lupo","Mammut","Mucca","Orso","Tigre","Tigre dai Denti a Sciabola","Topo","Renna","Volpe"],
  targets:[['main','Insediamento più popoloso'],...Array.from({length:10},(_,i)=>['r'+(i+1),'Regione '+(i+1)+' (abitata)'])],
  metrics:[['identified','Specie identificata nella regione'],['recent','Albe dall’ultimo avvistamento'],['hunted','Cattura stimata dell’ultima alba (esemplari equivalenti)'],['missed','Battute infruttuose consecutive documentate'],['predator-encounters','Incontri con predatori registrati'],['predator-injured','Feriti da predatori registrati'],['predator-dead','Morti da predatori registrati']],
- validSpecies(s){return this.species.includes(s);},
- validTarget(t){return t==='main'||/^r(?:[1-9]|10)$/.test(t);},
+ validSpecies(s){return s==='dynamic'||this.species.includes(s);},
+ validTarget(t){return t==='main'||t==='sacred'||/^r(?:[1-9]|10)$/.test(t);},
  exact(obj,keys){return !!obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).length===keys.length&&keys.every(k=>Object.hasOwn(obj,k));},
  supports(op){return op==='fauna.hunt.priority';},
  validAction(a){return this.exact(a,['op','target','species','priority'])&&this.supports(a.op)&&this.validTarget(a.target)&&this.validSpecies(a.species)&&Number.isInteger(a.priority)&&a.priority>=0&&a.priority<=4;},

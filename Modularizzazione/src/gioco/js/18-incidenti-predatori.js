@@ -70,21 +70,34 @@ const PredatorIncidentEngine={
       this.record({regionId:id,species:animal.name,location},'avvistamento',0,0,description);
       // Solo il motore predatori valuta e registra l'avvistamento.
       // La cronaca passa per un unico segnale, senza riprodurre le conseguenze.
-      if(!EventLab.receiveSignal('predator.sighting.safe',{
+      EventLab.receiveSignal('predator.sighting.safe',{
         regionId:id,region:place,species:species,
         location:location==='campo'?'presso il campo':location==='caccia'?'durante la caccia':'durante la raccolta'
-      }))note('cronaca','Un animale nei dintorni',description,id);
+      });
       return {location,species:animal.name,result:'avvistamento'};
     }
     // L'incidente resta simulato dal motore; nessun evento nativo interrompe il gioco.
     const pending={kind:'predator-incident',regionId:id,species:animal.name,aggression:animal.aggression,location,startedDay:S.day};
     const choice=location==='campo'?['Riunire tutti al riparo','','riparo']:
       ['Ritirarsi con prudenza','','ritirata'];
+    if(S.unifiedCatalog?.events?.some(e=>e.mode==='registry'&&e.triggerSource==='predator.incident.'+location&&e.delivery==='decision')){
+      S.pending=pending;
+      return {location,species:animal.name,result:'decisione-pendente'};
+    }
     const result=this.resolve(pending,0,choice);
     return {location,species:animal.name,result:result?.result||'risolto'};
   },
   event(p){
     const name=String(p.species||'un animale pericoloso').toLowerCase(),place=displayName(p.regionId);
+    const catalog=S.unifiedCatalog?.events?.find(e=>e.mode==='registry'&&e.triggerSource==='predator.incident.'+p.location&&e.delivery==='decision')||null;
+    if(catalog){
+      const allowed=p.location==='campo'?{respingere:'respingere',riparo:'riparo',uscite:'uscite'}:{ritirata:'ritirata',affrontare:'affrontare',prudenza:'prudenza'};
+      const choices=catalog.choices.filter(c=>Object.hasOwn(allowed,c.id)).map(c=>[c.label,c.description,allowed[c.id]]);
+      if(choices.length===3&&new Set(choices.map(c=>c[2])).size===3){
+        const fill=t=>String(t).replaceAll('{{specie}}',name).replaceAll('{{regione}}',place);
+        return {title:fill(catalog.title),text:fill(catalog.text),choices:choices.map(c=>[fill(c[0]),fill(c[1]),c[2]])};
+      }
+    }
     if(p.location==='campo')return {title:'Un predatore si avvicina al campo',
       text:`Nel territorio di ${place}, ${name} si è avvicinato fin quasi ai ripari. Gli abitanti hanno notato il pericolo e hanno richiamato chi si trova più vicino ai fuochi. Non è ancora possibile sapere se l'animale si allontanerà o tenterà di avanzare.\n\nCome risponderà la comunità?`,
       choices:[
@@ -127,7 +140,7 @@ const PredatorIncidentEngine={
     deathProb=clamp(deathProb*configuredRisk/100,0,1-woundProb);
     // Un solo esito per ciascuno scontro. Il rischio di morte non si somma a quello di ferita.
     const roll=this.random(p.regionId,17+index);let dead=0,injured=0,result='respinto';
-    if(roll<deathProb){const removed=CivEngine.takePeople(r,1,p.location==='campo'?'all':'adult');if(removed.length){dead=1;result='morte';}}
+    if(roll<deathProb){const removed=CivEngine.takePeople(r,1,p.location==='campo'?'all':'adult');if(removed.length){dead=1;result='morte';DemographySeasonEngine.recordDeath('predator',1,p.regionId,{species:p.species,immediate:true});}}
     else if(roll<deathProb+woundProb&&r.pop>0){
       const severity=risk>.57&&kind==='affrontare'?'grave':risk>.35?'seria':'lieve';
       if(HealthEngine.add(r,severity,'predatore',p.species)){injured=1;result='ferita';}

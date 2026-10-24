@@ -177,25 +177,36 @@ const HealthEngine={
   r.medicinal=Math.max(0,stock-treatment-routine);
   const skill=clamp(Number(c.skills?.piante)||0,0,100);
   const extra=q.careSpeed*(.75+.5*skill/100)*coverage;
-  let healed=0,complications=0;const keep=[];
+  let healed=0,complications=0;const fatalOrigins={};const fatalCandidates=[];const keep=[];
   const rng=DemographyDiscrete.random('salute',S?.world?.seed||0,S.day,r.id,wounds.length);
   for(const w of wounds){
    // Un rischio di complicazioni, non un nuovo motore di malattie.
    const risk=q.complication[w.severity]*(1-coverage*(1-q.treatedComplicationFactor));
-   if(rng()<risk){complications++;continue;}
+   if(rng()<risk){complications++;fatalCandidates.push({origin:w.origin,species:w.species,created:w.created});continue;}
    w.remaining=Math.max(0,w.remaining-(1+extra));
    if(w.remaining<=0)healed++;else keep.push(w);
   }
   c.wounds=keep;
   if(complications>0){
+   // Fallire prima di modificare le coorti se la provenienza delle ferite non e tracciabile.
+   for(const [index,w] of fatalCandidates.entries())if(typeof w.origin!=='string'||!w.origin.trim()||w.origin==='unknown')throw new Error(`Salute: origine mancante per possibile decesso ${index+1} a ${r.id}, alba ${S.day}.`);
    const removed=DemographyV119.extract(c,Math.min(complications,r.pop),'adult');
    r.pop=DemographyV119.total(c);
    complications=removed.length;
-   if(complications){c.morale=clamp(c.morale-complications*1.2,0,100);
+   if(complications){
+    // FIX33: una perdita effettiva delle coorti e la sua origine sono registrate insieme.
+    // Gli esiti di ferite che non hanno causato la rimozione di persone non sono decessi.
+    if(fatalCandidates.length<complications)throw new Error('Salute: decessi effettivi superiori alle ferite fatali tracciate.');
+    for(const [index,w] of fatalCandidates.slice(0,complications).entries()){
+     if(typeof w.origin!=='string'||!w.origin.trim()||w.origin==='unknown')throw new Error(`Salute: origine mancante per decesso ${index+1} a ${r.id}, alba ${S.day}.`);
+     fatalOrigins[w.origin]=(fatalOrigins[w.origin]||0)+1;
+     DemographySeasonEngine.recordDeath('wounds',1,r.id,{origin:w.origin,species:w.species||'',woundCreatedDay:w.created,deathDay:S.day,source:'HealthEngine.step'});
+    }
+    c.morale=clamp(c.morale-complications*1.2,0,100);
     note('avvisi','Una ferita ha avuto conseguenze fatali',`${complications} ${complications===1?'persona non è sopravvissuta':'persone non sono sopravvissute'} alle ferite a ${displayName(r.id)}.`,r.id);}
   }
   if(healed>0)note('cronaca','Le ferite si rimarginano',`${healed} ${healed===1?'persona ha recuperato':'persone hanno recuperato'} le forze a ${displayName(r.id)}.`,r.id);
-  c.lastHealth={day:S.day,routine,treatment,treated:wounds.length?coverage:0,healed,complications};
+  c.lastHealth={day:S.day,routine,treatment,treated:wounds.length?coverage:0,healed,complications,fatalities:complications,fatalOrigins};
   return c.lastHealth;
  }
 };

@@ -49,7 +49,7 @@ function relocationPlan(from,to,requested){
  let remaining=Math.max(0,capacity-toolCargoLoad(carriedTools)),carried=Object.fromEntries(CARGO_FIELDS.map(([k])=>[k,0]));
  // Ordine naturale di emergenza: cibo, medicinali, materiali, legname, foraggio.
  for(const k of ['food','medicinal','material','wood','forage']){const weight=CARGO_WEIGHTS[k]||1,wanted=Math.max(0,Math.min(Number(requested?.[k])||0,Number(src?.[k])||0)),amount=Math.min(wanted,remaining/weight);carried[k]=amount;remaining=Math.max(0,remaining-amount*weight);}
- const need=moveFoodNeed(people,travelDays),foodRatio=need>0?clamp(carried.food/need,0,1):1,survivors=people<=0?0:Math.max(0,Math.floor(people*(.35+.65*foodRatio))),hungerLoss=Math.max(0,people-survivors);
+ const need=moveFoodNeed(people,travelDays),foodRatio=need>0?clamp(carried.food/need,0,1):1,survivors=people,hungerLoss=0;
  const left=Object.fromEntries(CARGO_FIELDS.map(([k])=>[k,Math.max(0,(Number(src?.[k])||0)-carried[k])])),leftTools=Object.fromEntries(EquipmentEngine.keys.map(k=>[k,Math.max(0,(Number(tools[k])||0)-(Number(carriedTools[k])||0))]));
  return {from,to,people,route,travelDays,capacity,carried,carriedTools,left,leftTools,need,foodRatio,survivors,hungerLoss,load:cargoLoad(carried)+toolCargoLoad(carriedTools)};
 }
@@ -57,7 +57,7 @@ function relocationWarning(plan){
  const lines=[];
  if(!plan.route)lines.push('Non è possibile raggiungere questa terra attraverso un percorso terrestre.');
  if(plan.load>=plan.capacity-.001)lines.push('Il gruppo partirà con tutto ciò che riesce a portare; il resto sarà abbandonato.');
- if(plan.foodRatio<1)lines.push(plan.hungerLoss>=plan.people?'Le provviste non bastano: nessuno potrebbe raggiungere la destinazione.':`Le provviste non coprono il viaggio: la fame potrebbe causare la perdita di ${plan.hungerLoss} ${plan.hungerLoss===1?'persona':'persone'}.`);
+ if(plan.foodRatio<1)lines.push(plan.hungerLoss>=plan.people?'Le provviste non bastano: nessuno potrebbe raggiungere la destinazione.':`Le provviste non coprono il viaggio. Il gruppo cercherà cibo lungo il percorso, ma potrebbe comunque subire perdite.`);
  if(Object.values(plan.leftTools).some(v=>v>.001))lines.push('Una parte delle attrezzature resterà nel campo abbandonato.');
  if(S.expeditions.some(e=>e.from===plan.from)||S.migrations.some(m=>m.from===plan.from)||S.transfers.some(t=>t.from===plan.from))lines.push('Alcuni gruppi sono già lontani dal campo e non partiranno con la comunità.');
  return lines.join(' ');
@@ -65,18 +65,18 @@ function relocationWarning(plan){
 function showRelocateCamp(){
  const from=ui.selected,src=reg(from);if(!src||src.pop<1)return announce('Il campo selezionato non ha abitanti da trasferire.');
  const destinations=Object.values(S.regions).filter(r=>r.id!==from&&!RouteEngine.marine(r.id)&&moveRoute(from,r.id,Math.floor(src.pop),true));if(!destinations.length)return announce('Non esistono altre regioni terrestri verso cui partire.');
- const people=Math.floor(src.pop),h=modalShell('AZIONE · TRASFERIMENTO TOTALE','Abbandonare il campo',`<p>Tutti gli abitanti lasceranno <strong>${esc(displayName(from))}</strong>. La comunità può partire anche verso una regione disabitata o poco conosciuta e anche senza provviste sufficienti.</p><label for="relocateTo">Destinazione</label><select id="relocateTo" class="modal-select">${destinations.map(r=>`<option value="${r.id}">${esc(displayName(r.id))}${r.pop>0?' · campo abitato':r.known>0?' · regione conosciuta':' · terra sconosciuta'}</option>`).join('')}</select><div class="region-data"><span>Persone in partenza</span><strong>${people}</strong></div><div class="notice"><strong>Partenza sempre consentita:</strong> attrezzature e risorse entrano nel carico fino alla capacità disponibile. L’eccedenza resta nel vecchio campo. Se il cibo non basta, il gruppo soffrirà la fame durante il viaggio.</div>${cargoInputFields(from,'relocate',Object.fromEntries(CARGO_FIELDS.map(([k])=>[k,Math.floor(src[k]||0)])))}<div class="notice" id="relocatePreview"></div><div class="modal-actions"><button class="btn-outline" data-close="1">Annulla</button><button class="btn-danger" id="confirmRelocate">Parti comunque</button></div>`);openModal(h);ui.relocateFrom=from;updateRelocatePreview();
+ const people=Math.floor(src.pop),h=modalShell('AZIONE · TRASFERIMENTO TOTALE','Abbandonare il campo',`<p>Tutti gli abitanti lasceranno <strong>${esc(displayName(from))}</strong>. La comunità può partire anche verso una regione disabitata o poco conosciuta e anche senza provviste sufficienti.</p><label for="relocateTo">Destinazione</label><select id="relocateTo" class="modal-select">${destinations.map(r=>`<option value="${r.id}">${esc(displayName(r.id))}${r.pop>0?' · campo abitato':r.known>0?' · regione conosciuta':' · terra sconosciuta'}</option>`).join('')}</select><div class="region-data"><span>Persone in partenza</span><strong>${people}</strong></div><div class="notice"><strong>Partenza sempre consentita:</strong> attrezzature e risorse entrano nel carico fino alla capacità disponibile. L’eccedenza resta nel vecchio campo. Se il cibo non basta, il gruppo cercherà di procurarselo lungo il percorso: il rischio di fame rimane concreto.</div>${cargoInputFields(from,'relocate',Object.fromEntries(CARGO_FIELDS.map(([k])=>[k,Math.floor(src[k]||0)])))}<div class="notice" id="relocatePreview"></div><div class="modal-actions"><button class="btn-outline" data-close="1">Annulla</button><button class="btn-danger" id="confirmRelocate">Parti comunque</button></div>`);openModal(h);ui.relocateFrom=from;updateRelocatePreview();
 }
 function updateRelocatePreview(){
  const box=$('relocatePreview');if(!box)return;const from=ui.relocateFrom,to=$('relocateTo')?.value,requested=readCargo(),plan=relocationPlan(from,to,requested),warning=relocationWarning(plan);
- const loadText=S.settings.technical?`${fmt(plan.load,1)} / ${fmt(plan.capacity,1)} unità · cibo ${fmt(plan.carried.food,1)}/${plan.need} · superstiti stimati ${plan.survivors}/${plan.people}`:`carico ${cargoLoadNarrative(plan.load,plan.capacity)}`;
+ const loadText=S.settings.technical?`${fmt(plan.load,1)} / ${fmt(plan.capacity,1)} unità · cibo ${fmt(plan.carried.food,1)}/${plan.need} · sopravvivenza da verificare lungo il viaggio`:`carico ${cargoLoadNarrative(plan.load,plan.capacity)}`;
  box.innerHTML=`<strong>${plan.route?elapsedAlbe(plan.travelDays):'Percorso terrestre non disponibile'}</strong> di viaggio · ${plan.people} persone.<div style="margin-top:7px">Carico realmente trasportabile: ${esc(readableCargo(plan.carried))}.</div><div style="margin-top:7px"><strong>Capacità:</strong> ${esc(loadText)}.</div>${warning?`<div class="crisis" style="margin-top:7px"><strong>Avviso:</strong> ${esc(warning)}</div>`:'<div class="ok-text" style="margin-top:7px">Il gruppo può compiere il viaggio con le provviste previste.</div>'}`;
  const b=$('confirmRelocate');if(b)b.disabled=!reg(to)||!plan.route||plan.people<1;
 }
 function confirmRelocateCamp(){
  const from=ui.relocateFrom,to=$('relocateTo')?.value,src=reg(from),dst=reg(to);if(!src||!dst||from===to)return;const plan=relocationPlan(from,to,readCargo()),c=CivEngine.ensure(src);if(plan.people<1||!plan.route)return announce('Non esiste un percorso terrestre praticabile verso questa regione.');
  const healthManifest=HealthEngine.depart(c,plan.people,src.pop,true);const ageManifest=CivEngine.takePeople(src,plan.people,'all');src.abandonedTo=to;src.abandonedDay=S.day;for(const [k] of CARGO_FIELDS)src[k]=plan.left[k];for(const k of EquipmentEngine.keys)c.tools[k]=plan.leftTools[k];
- S.migrations.push({from,to,people:plan.people,ageManifest,healthManifest,started:S.day,survivors:plan.survivors,hungerLoss:plan.hungerLoss,cargo:plan.carried,tools:plan.carriedTools,founding:dst.pop<=0,total:true,forced:true,route:plan.route,travelDays:plan.travelDays,end:S.day+plan.travelDays});
+ S.migrations.push({from,to,people:plan.people,ageManifest,healthManifest,started:S.day,survivors:plan.survivors,hungerLoss:plan.hungerLoss,cargo:plan.carried,tools:plan.carriedTools,founding:dst.pop<=0,total:true,forced:true,foodForageVersion:40,route:plan.route,travelDays:plan.travelDays,end:S.day+plan.travelDays});
  note('cronaca','La comunità abbandona il campo',`Tutti gli abitanti lasciano ${displayName(from)} diretti a ${displayName(to)}.${plan.hungerLoss?` Le provviste sono insufficienti e il viaggio sarà segnato dalla fame.`:''} Le risorse che non possono essere trasportate restano indietro.`,from);closeModal();save();renderAll();announce(`${plan.people} persone hanno lasciato il campo.`);
 }
 function showMovePeople(founding,origin,total=false){
@@ -102,7 +102,37 @@ function confirmSettle(){
  if(founding&&(dst.known<2||dst.pop>0)||!founding&&dst.pop<=0||!Number.isInteger(people)||people<2||people>moveMaxPeople(from,total)||!cargoValid(cargo,src)||!route||cargo.food<moveFoodNeed(people,route.days)||load>cargoCapacity(people))return announce('Trasferimento impossibile: controlla persone, scorte e capacita.');
  if(total&&(S.expeditions.some(e=>e.from===from)||S.migrations.some(m=>m.from===from)||S.transfers.some(t=>t.from===from)))return announce('Il campo ha ancora gruppi o carichi in viaggio.');const healthManifest=HealthEngine.depart(c,people,src.pop,total);const ageManifest=CivEngine.takePeople(src,people,total?'all':'adult');for(const [k] of CARGO_FIELDS)src[k]-=cargo[k];if(total)removeToolCargo(c,tools);S.migrations.push({from,to,people,ageManifest,healthManifest,started:S.day,cargo,tools,founding,total,route,travelDays:route.days,end:S.day+route.days});note('cronaca',total?'Un campo viene abbandonato':founding?'I primi coloni partono':'Una comunita in viaggio',`${people} persone lasciano ${displayName(from)} dirette a ${displayName(to)}.`,to);closeModal();save();renderAll();announce(`${people} persone in viaggio.`);
 }
-function deliverMigration(m){const d=reg(m.to);if(!d)return;const departed=Math.max(0,Number(m.people)||0),n=m.forced?Math.max(0,Number(m.survivors)||0):departed,cargo=m.cargo||{};const c=CivEngine.receivePeople(d,n,m.ageManifest,Math.max(0,S.day-(m.started||S.day)));HealthEngine.arrive(c,m.healthManifest,n,departed);for(const [k] of CARGO_FIELDS)d[k]=(d[k]||0)+Math.max(0,(Number(cargo[k])||0)-(k==='food'?Math.min(Number(cargo[k])||0,moveFoodNeed(departed,migrationTravelDays(m))):0));if(m.tools)addToolCargo(c,m.tools);if(n>0&&m.eventObservations?.length)commitExpeditionEventObservations({eventObservations:m.eventObservations});d.lastObserved=S.day;d.observedFlora=d.flora;const loss=Math.max(0,departed-n);ExperienceEngine.recordMigration(m.to,n,loss);note('cronaca',m.total?'La comunità raggiunge una nuova terra':m.founding?'Un nuovo campo è stato fondato':'Il trasferimento è terminato',`${n} persone sono arrivate in ${displayName(m.to)}.${loss?` ${loss} ${loss===1?'persona non è sopravvissuta':'persone non sono sopravvissute'} alla fame durante il viaggio.`:''} Le scorte rimaste e le attrezzature trasportate sono state consegnate.`,m.to);announce(`${n} persone sono arrivate in ${displayName(m.to)}.`);}
+function deliverMigration(m){const d=reg(m.to);if(!d||m.delivered)return;m.delivered=true;const departed=Math.max(0,Number(m.people)||0),cargo=m.cargo||{};
+ // FIX40: nutrimento ricercato durante la migrazione; nessun decesso imposto in partenza.
+ // La difficoltà cresce con la carenza residua e con la sterilità dei territori attraversati.
+ let n=m.forced?Math.max(0,Number(m.survivors??departed)||0):departed;
+ if(m.forced&&m.foodForageVersion===40&&!m.foodResolved){
+  const days=migrationTravelDays(m),need=moveFoodNeed(departed,days),carried=Math.max(0,Number(cargo.food)||0);
+  const path=Array.isArray(m.route?.path)&&m.route.path.length?m.route.path:[m.from,m.to];
+  // Raccogliere solo risorse commestibili realmente disponibili nelle regioni del percorso.
+  // La quota esplorabile è limitata da persone, tempo, accessibilità e terreno;
+  // lo stock regionale diminuisce e il cibo è utilizzato durante il viaggio.
+  const pathDays=days/Math.max(1,path.length);
+  let gathered=0;
+  for(const id of path){
+   const region=reg(id),d=def(id);if(!region||!d)continue;
+   const type=d.type||'',productivity=type==='Deserto'||type==='Tundra'?.12:type==='Montagna'?.28:type==='Palude'?.50:.72;
+   const stock=region.ecology?.resources?.commestibile;
+   if(!stock||!Number.isFinite(Number(stock.stock)))continue;
+   const accessible= Math.max(0,Math.min(1.4,Number(EXCEL_REGION_MODEL.regions[id]?.risorseTerritoriali?.accessibilita)||.6));
+   const potential=Math.max(0,departed*pathDays*MOVE_RATION*productivity*accessible*.75);
+   const found=Math.min(Math.max(0,Number(stock.stock)||0),potential);
+   stock.stock=Math.max(0,stock.stock-found);gathered+=found;
+  }
+  const gap=Math.max(0,need-carried-gathered),shortage=need>0?Math.min(1,gap/need):0;
+  const hazard=shortage*.68;
+  let lost=0;for(let i=0;i<departed;i++){
+   const seed=WorldGen.seedHash(String(S.world?.seed||'')+'|migrazione|'+m.started+'|'+m.from+'|'+m.to+'|'+i);
+   const roll=(seed%1000000)/1000000;if(roll<hazard)lost++;
+  }
+  n=Math.max(0,departed-lost);m.survivors=n;m.hungerLoss=lost;m.foodForaged=gathered;m.foodResolved=true;
+ }
+const c=CivEngine.receivePeople(d,n,m.ageManifest,Math.max(0,S.day-(m.started||S.day)));if(n>0){d.known=Math.max(2,Number(d.known)||0);d.nameKnown=true;d.knowledge=ensureKnowledge(d);d.knowledge.territorio.level=Math.max(2,Number(d.knowledge.territorio.level)||0);}HealthEngine.arrive(c,m.healthManifest,n,departed);for(const [k] of CARGO_FIELDS)d[k]=(d[k]||0)+Math.max(0,(Number(cargo[k])||0)-(k==='food'?Math.min(Number(cargo[k])||0,moveFoodNeed(departed,migrationTravelDays(m))):0));if(m.tools)addToolCargo(c,m.tools);if(n>0&&m.eventObservations?.length)commitExpeditionEventObservations({eventObservations:m.eventObservations});d.lastObserved=S.day;d.observedFlora=d.flora;const loss=Math.max(0,departed-n);if(loss)DemographySeasonEngine.recordDeath(m.total||m.founding||m.reunion?'migration':'transfer',loss,m.from,{destination:m.to,reason:'viaggio'});DemographySeasonEngine.recordTransfer(n,m.from,m.to,{kind:m.total?'relocation':m.founding?'founding':'migration'});ExperienceEngine.recordMigration(m.to,n,loss);if(!movementNotice(m.total?'community-relocated':m.founding?'camp-founded':'transfer-completed',{origin:m.from,destination:m.to,region:m.to,detail:`${n} persone sono arrivate in ${displayName(m.to)}.${loss?` ${loss} ${loss===1?'persona non è sopravvissuta':'persone non sono sopravvissute'} durante il viaggio.`:''} Le scorte e le attrezzature trasportate sono state consegnate.`}))note('cronaca',m.total?'La comunità raggiunge una nuova terra':m.founding?'Un nuovo campo è stato fondato':'Il trasferimento è terminato',`${n} persone sono arrivate in ${displayName(m.to)}.${loss?` ${loss} ${loss===1?'persona non è sopravvissuta':'persone non sono sopravvissute'} alla fame durante il viaggio.`:''} Le scorte rimaste e le attrezzature trasportate sono state consegnate.`,m.to);announce(`${n} persone sono arrivate in ${displayName(m.to)}.`);}
 function showTransfer(){const from=ui.selected,dests=Object.values(S.regions).filter(r=>r.id!==from&&r.pop>0),src=reg(from);if(!src||src.pop<=1||!dests.length)return;openModal(modalShell('AZIONE · INVIO RISORSE','Inviare risorse',`<p>I portatori resteranno assenti per andata e ritorno.</p><label for="transferTo">Destinazione</label><select id="transferTo" class="modal-select">${dests.map(r=>`<option value="${r.id}">${esc(displayName(r.id))}</option>`).join('')}</select><label for="transferPeople">Portatori</label><input id="transferPeople" type="number" class="modal-input" min="1" max="${Math.floor(src.pop-1)}" value="1">${cargoInputFields(from,'transfer',initialCargo(src))}<div class="notice" id="transferPreview"></div><div class="modal-actions"><button class="btn-outline" data-close="1">Annulla</button><button class="btn-main" id="confirmTransfer">Invia</button></div>`));updateTransferPreview();}
 function updateTransferPreview(){
  const b=$('transferPreview');if(!b)return;
@@ -117,7 +147,7 @@ function confirmTransfer(){
  const route=moveRoute(from,to,n),days=route?.days||0,food=moveFoodNeed(n,days,2);
  if(!src||!dst||!route||!Number.isInteger(n)||n<1||n>Math.floor(src.pop-1)||!cargoValid(c,src)||cargoSum(c)<=0||cargoLoad(c)>cargoCapacity(n)||c.food<food)return announce('Controlla il percorso, i portatori, il carico e le provviste.');
  const ageManifest=CivEngine.takePeople(src,n,'adult');for(const [k] of CARGO_FIELDS)src[k]-=c[k];
- S.transfers.push({from,to,cargo:c,carriers:n,ageManifest,started:S.day,route,travelDays:days,end:S.day+days,returnEnd:S.day+days*2});
+ S.transfers.push({from,to,cargo:c,carriers:n,ageManifest,started:S.day,route,travelDays:days,end:S.day+days,returnEnd:S.day+days*2});DemographySeasonEngine.recordTransfer(n,from,to,{kind:'carriers',temporary:true});
  note('cronaca','Risorse in viaggio',`${n} portatori partono verso ${displayName(to)}.`,from);closeModal();save();renderAll();
 }
 function deliverTransfer(t){const d=reg(t.to);if(!d)return;for(const [k] of CARGO_FIELDS)d[k]=(d[k]||0)+Math.max(0,(Number(t.cargo?.[k])||0)-(k==='food'?moveFoodNeed(Number(t.carriers)||0,transferTravelDays(t),t.travelDays?2:1):0));t.delivered=true;note('cronaca','Le risorse sono arrivate',`Il carico e giunto a ${displayName(t.to)}; i portatori tornano indietro.`,t.to);}

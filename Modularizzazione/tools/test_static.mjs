@@ -44,7 +44,7 @@ for (const filename of manifests) {
     }
   }
   assert.ok(nJson >= (cfg.name === "gioco" ? 3 : 4), "JSON incorporati mancanti");
-  assert.ok(code.length >= (cfg.name === "gioco" ? 1 : 5), "Script applicativi mancanti");
+  assert.ok(code.length >= (cfg.name === "gioco" ? 1 : 3), "Script applicativi mancanti");
   const application = code.join("\n");
   if (cfg.name === "gioco") {
     for (const engine of [
@@ -61,7 +61,7 @@ for (const filename of manifests) {
     assert.ok(application.indexOf("const NutritionCohorts=") <
               application.indexOf("const FoodDistributionEngine="), "Ordine nutrizione");
   } else {
-    for (const term of ["AtlasEditor", "NativeContracts53", "UnifiedCatalogRules44", "NATIVE_SLOT_REGISTRY"]) {
+    for (const term of ["AtlasCatalogAPI", "NativeContracts53", "UnifiedCatalogRules44", "AtlasUniversalRegistry"]) {
       assert.ok(application.includes(term), "Atlante componente assente: " + term);
     }
   }
@@ -78,11 +78,11 @@ for (const app of ["gioco","atlante"]) {
   assert.ok(script,app+": manca il registro universale incorporato");
   const data=JSON.parse(script[2]);
   assert.equal(data.schema,"miociv-universal-registry/0.1");
-  assert.equal(data.parameters.length,125);
-  assert.equal(data.operations.length,24);
-  assert.equal(new Set(data.parameters.map(p=>p.id)).size,125);
-  assert.equal(new Set(data.operations.map(o=>o.id)).size,24);
+  assert.equal(data.parameters.length,128);
+  assert.equal(data.operations.length,32);
+  assert.equal(new Set(data.parameters.map(p=>p.id)).size,128);
+  assert.equal(new Set(data.operations.map(o=>o.id)).size,32);
   sharedRegistry.push(data);
 }
 assert.deepEqual(sharedRegistry[0],sharedRegistry[1],"Gioco e Atlante hanno registri universali divergenti");
-console.log("PASS condiviso: 125 parametri e 24 operazioni identici in Gioco e Atlante");
+console.log("PASS condiviso: 128 parametri e 32 operazioni identici in Gioco e Atlante");

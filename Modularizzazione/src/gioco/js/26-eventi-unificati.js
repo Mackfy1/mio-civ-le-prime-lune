@@ -210,7 +210,7 @@ const UnifiedCatalog44={
  manager(){
   const events=this.current().events.filter(e=>e.mode==='registry');
   const body='<p class="notice">Il catalogo iniziale non contiene eventi. Importa gli eventi costruiti nell’Atlante Studio: il Gioco li interpreta tramite i motori esistenti.</p>'+
-   '<p><b>'+esc(this.status())+'</b></p><div class="modal-actions"><button id="importUnifiedCatalog44" class="btn-main" '+(S.pending?'disabled':'')+'>Importa catalogo Studio JSON</button><button id="toggleEventLab" class="btn-outline" '+(S.pending?'disabled':'')+'>'+(S.eventLab.enabled?'Sospendi eventi':'Attiva eventi')+'</button></div>'+
+   '<p><b>'+esc(this.status())+'</b></p><div class="modal-actions"><button id="backFromUnifiedCatalog44" class="btn-outline">← Indietro</button></div><div class="modal-actions"><button id="importUnifiedCatalog44" class="btn-main" '+(S.pending?'disabled':'')+'>Importa catalogo Studio JSON</button><button id="toggleEventLab" class="btn-outline" '+(S.pending?'disabled':'')+'>'+(S.eventLab.enabled?'Sospendi eventi':'Attiva eventi')+'</button></div>'+
    '<details class="report-disclosure"><summary>'+events.length+' eventi configurati</summary><div class="report-disclosure-body">'+events.map(e=>'<p>'+esc(e.title)+' · '+esc(e.id)+'</p>').join('')+'</div></details>';
   openModal(modalShell('ATLANTE STUDIO','Catalogo degli eventi',body));
  }

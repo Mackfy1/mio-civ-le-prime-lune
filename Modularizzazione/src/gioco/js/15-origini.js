@@ -82,19 +82,7 @@ const OriginEngine={
   activate(){
     const o=S.origin;if(!o||o.activated)return;
     o.activated=true;
-    if(o.id==='esploratori'&&o.target){
-      const source=reg('r1'),dest=reg(o.target),crew=2,plan=expeditionPlan(o.target,'r1',crew,'generale','rapida','moderate');
-      if(plan.route&&source.pop>=40&&source.food>=plan.food){
-        // I due esploratori provengono da una comunità originaria di 42 persone.
-        // Non sottrarre individui alla dotazione di 24 adulti e 16 giovani rimasti: aggiungili e trasferiscili nella spedizione reale.
-        CivEngine.receivePeople(source,crew);
-        source.food-=plan.food;
-        const ageManifest=CivEngine.takePeople(source,crew,'adult');
-        const log=[{day:1,type:'partenza',phase:'outbound',text:'Due esploratori sono partiti dalle terre del popolo. Non sono ancora tornati.'}];
-        S.expeditions.push({id:'origin-explorers',region:o.target,from:'r1',ageManifest,mode:'ordinaria',objective:'generale',depth:'rapida',supply:'moderate',knowledgeBefore:Object.fromEntries(KNOWLEDGE_KEYS.map(k=>[k,{...ensureKnowledge(dest)[k]}])),narrativesBefore:{},faunaBefore:{...dest.faunaKnowledge},crew,survivors:crew,food:plan.food,travelDays:plan.travelDays,route:plan.route,expectedDays:plan.totalDays,phase:'outbound',phaseProgress:0,searchProgress:0,searchTarget:plan.searchDays,trainingGain:0,trainingDays:0,delay:0,injured:0,departureSkill:plan.exploration,departureEquipment:0,departureToolStock:0,departureEquipped:0,carriedEquipment:0,returnedEquipment:0,lostEquipment:0,departureEquipmentPriority:4,riskPressure:0,riskDays:0,riskLastDaily:0,riskLastIndex:0,riskPeakDaily:0,riskMaxIndex:0,riskByPhase:{outbound:0,search:0,return:0},discoveries:[],log,eventObservations:[],eventDecisionCount:0,eventDeaths:0,hungerRisk:0,riskBonus:0,knowledgeBonus:0,samples:0,triggered:[],foragingBoost:0,foragingDays:0,foragingSession:null,foragingSessions:[],started:1});
-        o.activeExpeditionId='origin-explorers';
-      }else{o.id='nuove-terre';o.target=null;}
-    }
+    // FIX40: il prologo degli esploratori è solo narrativo. Nessuna coorte, scorta o spedizione viene alterata.
     S.social=SocialEngine.normalize(S.social);
     SocialEngine.remember('origine',this.title(o)+'. '+this.description(o));
   },
@@ -102,6 +90,25 @@ const OriginEngine={
   }
 };
 
+const TutorialPreference40={
+ key:'miociv:tutorial-enabled',
+ enabled(){try{return localStorage.getItem(this.key)!=='false';}catch(_){return true;}},
+ set(value){try{localStorage.setItem(this.key,value?'true':'false');}catch(_){}},
+ apply(){if(!this.enabled()&&S?.tutorials?.engine){const t=S.tutorials.engine;t.skipped=true;t.completed=false;t.activeModule=null;t.currentStep=0;}}
+};
+const TutorialEngine={
+ version:1,
+ steps(){const tutorial=S.unifiedCatalog?.events?.find(e=>e.id==='tutorial-iniziale'&&e.presentation==='guided-panel'&&Array.isArray(e.tutorialSteps));return tutorial?.tutorialSteps?.map(x=>({...x}))||[];},
+ state(){return S.tutorials.engine;},
+ applyAction(action){document.querySelectorAll('.tutorial-focus').forEach(x=>x.classList.remove('tutorial-focus'));const selectors={'highlight-time':'.time-controls','highlight-directives':'.left-panel','highlight-stocks':'#foodBtn','highlight-map':'#mapWrap','highlight-chronicle':'.right-panel'};const el=document.querySelector(selectors[action]);if(el)el.classList.add('tutorial-focus');},
+ start(replay=false){if(!TutorialPreference40.enabled()){this.applyAction('');return false;}const t=this.state();if(!replay&&(t.completed||t.skipped))return false;S.speed=0;t.activeModule='interface';t.currentStep=replay?0:Math.max(0,t.currentStep||0);save(true);this.show();return true;},
+ show(){const t=this.state(),steps=this.steps();if(!steps.length){announce('Tutorial non disponibile nel catalogo Atlante.');return false;}const step=steps[Math.min(t.currentStep,steps.length-1)],last=t.currentStep>=steps.length-1;this.applyAction(step.action);openModal(modalShell('GUIDA INIZIALE · '+(t.currentStep+1)+' / '+steps.length,step.title,`<p>${esc(step.text)}</p><div class="notice">La guida non fa avanzare il tempo e non applica effetti alla simulazione.</div><div class="modal-actions"><button class="btn-outline" id="tutorialSkip">Salta la guida</button>${t.currentStep>0?'<button class="btn-outline" id="tutorialPrevious">Indietro</button>':''}<button class="btn-main" id="tutorialNext">${last?'Apri le Politiche e termina':'Continua'}</button></div>`));},
+ next(){const t=this.state(),steps=this.steps();if(t.currentStep<steps.length-1){t.currentStep++;save(true);this.show();return;}t.modules.interface='completed';t.modules.stocks='completed';t.completed=true;t.skipped=false;t.activeModule=null;const finalAction=steps[steps.length-1]?.action;t.currentStep=0;if(S.stockTradition)S.stockTradition.originDone=true;save(true);closeModal();if(finalAction==='open-policies')showPolicies(true);announce('Guida completata. Puoi riaprirla dalle Impostazioni.');},
+ previous(){const t=this.state();t.currentStep=Math.max(0,t.currentStep-1);save(true);this.show();},
+ skip(){if(!confirm('Saltare la guida iniziale? Potrai riaprirla dalle Impostazioni.'))return;const t=this.state();t.skipped=true;t.completed=false;t.activeModule=null;t.currentStep=0;save(true);closeModal();announce('Guida saltata. Puoi riaprirla dalle Impostazioni.');},
+ resume(){if(!TutorialPreference40.enabled())return false;const t=this.state();if(t.activeModule==='interface'&&!t.completed&&!t.skipped){this.show();return true;}return false;},
+ unlock(module){const t=this.state();if(t.modules[module]==='locked')t.modules[module]='available';save(true);}
+};
 const WorldGen={
  version:1,
  seedHash(seed){let h=2166136261>>>0;for(const c of String(seed)){h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;}return h||1;},
@@ -160,7 +167,7 @@ const WorldGen={
   const max=k=>natural[k]?.max||0,fill=k=>max(k)>0?(natural[k].stock/max(k)):0,area=Math.max(1,model.areaKm2),themes=[];
   const add=(key,score,reason,pool)=>{if(score>0)themes.push({key,score,reason,pool});};
   const waterScore=q.water==='Fiume'||q.water==='Lago'||q.water==='Estuario'||q.water==='Zona umida'?95:q.water==='Corso stagionale'?48:0;
-  add('water',waterScore,q.type==='Montagna'?'Cascate, torrenti e acque che scendono dai versanti hanno segnato il paesaggio':'La presenza evidente delle acque ha segnato il paesaggio',q.water==='Corso stagionale'?this.nameCatalog.seasonalWater:this.nameCatalog.water);
+  add('water',waterScore*.55,q.type==='Montagna'?'Cascate, torrenti e acque che scendono dai versanti hanno segnato il paesaggio':'La presenza evidente delle acque ha segnato il paesaggio',q.water==='Corso stagionale'?this.nameCatalog.seasonalWater:this.nameCatalog.water);
   const woodRel=max('legname')/Math.max(1,area),forageRel=max('foraggio')/Math.max(1,area);
   add('forest',clamp(woodRel/1.5,0,1)*75*fill('legname'),'Le estese aree alberate sono il tratto più memorabile della regione',this.nameCatalog.forest);
   add('grass',clamp(forageRel/1000,0,1)*70*fill('foraggio'),'Le grandi distese erbose dominano il paesaggio',this.nameCatalog.grass);
@@ -168,10 +175,10 @@ const WorldGen={
   add('cold',q.climate==='Artico'?82:q.climate==='Freddo'?58:0,'Il gelo e i venti freddi hanno segnato il viaggio',this.nameCatalog.cold);
   add('arid',q.climate==='Arido'?82:q.wet<22?54:0,'L’aridità, la polvere e il sole dominano queste terre',this.nameCatalog.arid);
   add('wet',q.wet>72?65:0,'Piogge, nebbie e umidità dominano il paesaggio',this.nameCatalog.wet);
-  add('routes',clamp((model.collegamenti?.length||0)-2,0,5)*12+(model.risorseTerritoriali?.esplorabilita||0)*18,'I numerosi passaggi naturali rendono la regione un luogo di cammini',this.nameCatalog.routes);
+  add('routes',clamp((model.collegamenti?.length||0)-2,0,5)*4+(model.risorseTerritoriali?.esplorabilita||0)*8,'I numerosi passaggi naturali rendono la regione un luogo di cammini',this.nameCatalog.routes);
   const fauna=Object.entries(entries).map(([name,count])=>({name,count,density:count/area})).sort((a,b)=>b.density-a.density),top=fauna[0];
   if(top){const exceptional=clamp(Math.log10(1+top.density)*28,12,88),knownBySight=top.density>=1||top.count>=500;add(knownBySight&&this.nameCatalog.species[top.name]?'species':'fauna',exceptional,knownBySight?`La presenza eccezionale di ${top.name} ha reso la regione immediatamente riconoscibile`:'Orme, tane e passaggi animali sono diffusi in tutta la regione',knownBySight&&this.nameCatalog.species[top.name]?this.nameCatalog.species[top.name]:this.nameCatalog.unknownFauna);}
-  add('generic',24,'La forma stessa del territorio ha suggerito il nome',this.nameCatalog.generic[q.type]||[]);return themes.sort((a,b)=>b.score-a.score);
+  add('generic',38,'La forma stessa del territorio ha suggerito il nome',this.nameCatalog.generic[q.type]||[]);return themes.sort((a,b)=>b.score-a.score);
  },
  chooseRegionName(q,natural,entries,model,used,r,index){
   const themes=this.namingThemes(q,natural,entries,model),best=themes[0],second=themes[1]?.score||0,bases=this.nameCatalog.bases[q.type]||['Terre'],candidates=[];
