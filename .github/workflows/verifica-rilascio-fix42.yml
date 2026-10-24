@@ -57,10 +57,10 @@ jobs:
         run: google-chrome --version
       - name: Sonda browser del repository
         run: python3 Modularizzazione/tools/browser_probe.py
-      - name: Test salvataggio HTML con progetto incorporato
+      - name: Test salvataggio progetto Atlante 23 ottobre
         run: |
-          if test -f Modularizzazione/tools/test_html_project.mjs; then
-            node Modularizzazione/tools/test_html_project.mjs
+          if test -f Modularizzazione/tools/test_atlante23_save_reload.mjs; then
+            node Modularizzazione/tools/test_atlante23_save_reload.mjs
           else
-            echo "SKIP: test del progetto non ancora caricato"
+            echo "SKIP: sorgenti Atlante 23 ottobre e relativo test non ancora caricati in questa branch"
           fi
