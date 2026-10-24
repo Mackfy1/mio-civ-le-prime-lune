@@ -93,10 +93,9 @@ const CivEngine={
     // modEconomia: usura/bonus attrezzature e produzione simultanea di 8 categorie
     // e 3 infrastrutture, rispettando priorità, lotti e disponibilità materiali.
     const infrastructureBefore=Object.fromEntries(EquipmentEngine.infra.map(k=>[k,Number(c.infrastructure[k])||0]));
-    const materialsBeforeCraft=r.material;
-     const craft=EquipmentEngine.craft(r,c,shares,equipment,herdPlan.containmentLoad);
-     ClothingEngine.commonSpend(r,craft.materialUsed,materialsBeforeCraft);
-     const clothing=ClothingEngine.craft(r,c,craft);
+    ClothingEngine.wear(c);
+    const craft=EquipmentEngine.craft(r,c,shares,equipment,herdPlan.containmentLoad);
+    const clothing={...craft.clothing,distribution:null};
     const madeTools=craft.production,construction=craft.construction;
     const foodAvailable=Math.max(0,foodStart+foodGather+hunt.food+fish+harvest+livestockEarly.food);
     const need=this.ration(c);
@@ -127,7 +126,7 @@ const CivEngine={
     // pochi giorni senza cibo non producono più stragi istantanee.
     const hungerState=NutritionCohorts.active()?NutritionCohorts.step(c,distribution):HungerEngine.step(c,distribution.ratios);
     const cycle=DemographyV119.applyVitalCycle(c,{births,hungerRatesByBand:hungerState.risks,
-      hungerRate:0,hungerRatesBySexMonth:hungerState.risksBySexMonth||null,exposureRate:clamp(exposureRisk*x.exposureMortality,0,1),exposureRatesBySexMonth:ClothingEngine.exposureRates(c,clamp(exposureRisk*x.exposureMortality,0,1)),regionId:id});
+      hungerRate:0,hungerRatesBySexMonth:hungerState.risksBySexMonth||null,exposureRate:clamp(exposureRisk*x.exposureMortality,0,1),exposureRatesBySexMonth:ClothingEngine.distribution(c,clamp(exposureRisk*x.exposureMortality,0,1)).rates,regionId:id});
     // FIX31: ledger causale atomico rispetto al ciclo vitale.
     // Il motore delle coorti determina gli esiti; civ.last serve solo alla UI.
     if(cycle.births>0)DemographySeasonEngine.recordBirth(cycle.births,r.id);
