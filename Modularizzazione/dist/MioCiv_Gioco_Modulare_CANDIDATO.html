@@ -9942,7 +9942,7 @@ function validateReligions(raw){
  return copy(raw);
 }
 function validate(raw){
- if(!raw||Array.isArray(raw)||!['events,institutions,schema','events,institutions,religions,schema'].includes(Object.keys(raw).sort().join(','))||raw.schema!==schema)throw Error('Formato progetto Atlante non valido');
+ if(!raw||Array.isArray(raw)||!['events,institutions,schema','events,institutions,religions,schema','events,institutions,religions,schema,technologies'].includes(Object.keys(raw).sort().join(','))||raw.schema!==schema)throw Error('Formato progetto Atlante non valido');
  const institutions=InstitutionCatalog.validate(copy(raw.institutions));
  const events=window.AtlasCatalogAPI?AtlasCatalogAPI.validate(copy(raw.events)):UnifiedCatalog44.clean(copy(raw.events));
  const known=new Set(institutions.institutions.map(x=>x.id));
@@ -9952,7 +9952,17 @@ function validate(raw){
    throw Error('L’evento '+e.id+' richiama un’istituzione assente: '+a.government);
  }
  const religions=raw.religions?validateReligions(copy(raw.religions)):validateReligions(JSON.parse(document.getElementById('sacredContextCatalogData').textContent));
- return {schema,institutions,events,religions};
+ let technologies=null;
+ if(raw.technologies){
+  const t=raw.technologies;
+  if(t.schema!=='miociv-technology-catalog/1.0'||!Array.isArray(t.basics)||t.basics.length!==14||!Array.isArray(t.technologies))throw Error('Catalogo tecnologie non valido');
+  const known=new Set(t.basics.map(x=>x.id)),ids=new Set();
+  if(known.size!==14||t.basics.some(x=>typeof x.id!=='string'||typeof x.title!=='string'||typeof x.description!=='string'))throw Error('Conoscenze iniziali non valide');
+  for(const x of t.technologies){if(!x||typeof x.id!=='string'||ids.has(x.id)||!Array.isArray(x.prerequisites)||!Array.isArray(x.domains)||!Array.isArray(x.effects)||typeof x.title!=='string'||typeof x.description!=='string'||typeof x.discovery!=='string'||typeof x.historicalNotes!=='string'||typeof x.diffusion!=='string'||typeof x.group!=='string'||typeof x.kind!=='string'||x.effects.some(e=>e.status!=='proposto'||e.parameter!==null||typeof e.description!=='string'))throw Error('Tecnologia non valida');ids.add(x.id);}
+  for(const x of t.technologies)for(const id of x.prerequisites)if(!known.has(id)&&!ids.has(id))throw Error('Prerequisito tecnologico non valido');
+  technologies=copy(t);
+ }
+ return {schema,institutions,events,religions,technologies};
 }
 function exportProject(){
  if(!window.AtlasCatalogAPI)throw Error('Esportazione consentita solo in Atlante');
@@ -9968,9 +9978,9 @@ function install(raw){
  }
  if(S.pending)throw Error('Completa prima la decisione corrente');
  if(pack.events.events.some(e=>S.eventPack?.events?.some(x=>x.id===e.id)))throw Error('ID evento esterno già utilizzato');
- const old={institutions:S.institutionCatalog,events:S.unifiedCatalog,religions:S.sacredContextCatalog,enabled:S.eventLab.enabled};
- S.institutionCatalog=pack.institutions;S.unifiedCatalog=pack.events;S.sacredContextCatalog=pack.religions;S.eventLab.enabled=true;
- if(!save(true)){S.institutionCatalog=old.institutions;S.unifiedCatalog=old.events;S.sacredContextCatalog=old.religions;S.eventLab.enabled=old.enabled;throw Error('Salvataggio non riuscito; progetto precedente ripristinato');}
+ const old={institutions:S.institutionCatalog,events:S.unifiedCatalog,religions:S.sacredContextCatalog,technologies:S.technologyCatalog,enabled:S.eventLab.enabled};
+ S.institutionCatalog=pack.institutions;S.unifiedCatalog=pack.events;S.sacredContextCatalog=pack.religions;S.technologyCatalog=pack.technologies;S.eventLab.enabled=true;
+ if(!save(true)){S.institutionCatalog=old.institutions;S.unifiedCatalog=old.events;S.sacredContextCatalog=old.religions;S.technologyCatalog=old.technologies;S.eventLab.enabled=old.enabled;throw Error('Salvataggio non riuscito; progetto precedente ripristinato');}
  return pack;
 }
 window.MioCivAtlasProject={schema,validate,exportProject,install};

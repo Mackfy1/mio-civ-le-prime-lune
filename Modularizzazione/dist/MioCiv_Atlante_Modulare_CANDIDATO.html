@@ -1949,7 +1949,7 @@ const clone=x=>JSON.parse(JSON.stringify(x));
 const names={eq:'Uguale a',ne:'Diverso da',gt:'Maggiore di',gte:'Almeno',lt:'Minore di',lte:'Al massimo',contains:'Contiene',not_contains:'Non contiene'};
 const regions=[['main','Campo principale'],...Array.from({length:10},(_,i)=>['r'+(i+1),'Regione '+(i+1)])];
 const sections=[['identity','Identità e storia'],['activation','Attivazione'],['targets','Destinatari'],['choices','Scelte ed effetti'],['links','Collegamenti'],['test','Verifica']];
-const views=[['edit','✎','Editor'],['map','◇','Mappa'],['archive','▤','Archivio'],['timeline','◷','Cronologia'],['registry','⚙','Registro'],['institutions','🏛','Istituzioni'],['religions','✦','Religioni']];
+const views=[['edit','✎','Editor'],['map','◇','Mappa'],['archive','▤','Archivio'],['timeline','◷','Cronologia'],['registry','⚙','Registro'],['institutions','🏛','Istituzioni'],['religions','✦','Religioni'],['technologies','⚒','Tecnologie']];
 const NarrativeCategories=(function(){
  const node=document.getElementById('atlasNarrativeCategoriesData');
  const embedded=JSON.parse(node?.textContent||'{}');
@@ -2047,9 +2047,9 @@ function render(){
  root.innerHTML='<div class="st-header"><div class="st-logo"><div class="st-emblem">✺</div><div><strong>MIO CIV</strong><small>LE PRIME LUNE · ATLANTE STUDIO</small></div></div><div class="st-head-right"><span class="st-tag">Catalogo '+esc(d.schema)+'</span>'+button('💾 Salva progetto HTML','save-html')+button('↺ Ripristina','reset')+button('↑ Importa','import') +button('↓ Esporta per il Gioco','export','','st-btn-primary')+'</div></div>'+
  '<div class="st-block" style="margin:0 20px 8px">'+(fileUpToDate?'Progetto corrispondente al file HTML aperto.':'Modifiche salvate nel browser, ma non ancora nel file HTML. Usa «Salva progetto HTML» per creare una nuova copia permanente.')+'</div>'+ 
  '<div class="st-layout"><nav class="st-rail" aria-label="Aree studio">'+views.map(([id,ico,label])=>'<button type="button" class="'+(state.view===id?'on':'')+'" data-act="view" data-info="'+id+'"><span>'+ico+'</span>'+label+'</button>').join('')+'</nav>'+
- '<aside class="st-library"'+(['institutions','religions'].includes(state.view)?' style="display:none"':'')+'><div class="st-library-head"><div class="st-kicker">Biblioteca degli eventi</div><h2>Le tue storie</h2><input class="st-search" id="stSearch" type="search" placeholder="Cerca per titolo, ID, contenuto" value="'+esc(state.search)+'" aria-label="Cerca eventi"><div class="st-row">'+
+ '<aside class="st-library"'+(['institutions','religions','technologies'].includes(state.view)?' style="display:none"':'')+'><div class="st-library-head"><div class="st-kicker">Biblioteca degli eventi</div><h2>Le tue storie</h2><input class="st-search" id="stSearch" type="search" placeholder="Cerca per titolo, ID, contenuto" value="'+esc(state.search)+'" aria-label="Cerca eventi"><div class="st-row">'+
  '</div><label class="st-filter-label" for="stCategoryFilter">Categoria narrativa</label><select class="st-area-filter" id="stCategoryFilter">'+categoryOptions(state.libraryCategory)+'</select>'+categoryManager()+'<label class="st-filter-label" for="stAreaFilter">Filtra per ambito delle conseguenze</label><select class="st-area-filter" id="stAreaFilter" aria-label="Filtra eventi per ambito">'+areaOptions(d)+'</select>'+button('＋ Nuovo evento','new','','st-btn-primary')+'<div class="st-list-count">'+d.events.filter(x=>x.mode==='registry').length+' eventi programmabili</div></div><div class="st-list" id="stEventList">'+library(d)+'</div></aside>'+
- '<main class="st-main" id="stMain">'+(state.view==='institutions'?'<div id="institutionStudioSection"></div>':state.view==='religions'?'<div id="religionsStudioSection"></div>':main(e,d))+'</main></div>'+
+ '<main class="st-main" id="stMain">'+(state.view==='institutions'?'<div id="institutionStudioSection"></div>':state.view==='religions'?'<div id="religionsStudioSection"></div>':state.view==='technologies'?'<div id="technologyStudioSection"></div>':main(e,d))+'</main></div>'+
  '<div class="st-footer"><span class="st-status" id="stMessage" aria-live="polite">'+esc(state.message)+'</span><span>Salvataggio locale · esporta per trasferire nel Gioco</span></div>'+
  '<input id="stImportInput" class="st-file" type="file" accept=".json,application/json"><input id="stDiagnosticInput" class="st-file" type="file" accept=".json,application/json">';
  const chooser=by('stImportInput');chooser.addEventListener('change',importFile);
@@ -2065,6 +2065,7 @@ function render(){
  by('stTimelineAreaFilter')?.addEventListener('change',ev=>{const position=scrollSnapshot();state.timelineArea=ev.target.value;render();restoreScroll(position);});
  if(state.view==='institutions')window.MioCivInstitutionStudio?.mount(by('institutionStudioSection'));
   if(state.view==='religions')window.MioCivReligioniStudio?.mount(by('religionsStudioSection'));
+  if(state.view==='technologies')window.MioCivTecnologieStudio?.mount(by('technologyStudioSection'));
  if(state.error)msg(state.message,true);
 }
 // Ambiti calcolati esclusivamente dalle operazioni reali; nessuna categoria inventata nel JSON.
@@ -2776,12 +2777,14 @@ function saveHtmlProject(){
     const catalog=api.validate(data());
     const institutions=InstitutionCatalog.validate(MioCivInstitutions.current());
     const religions=MioCivReligioniStudio.snapshot();
+     const technologies=MioCivTecnologieStudio.snapshot();
     const doc=document.documentElement.cloneNode(true);
-    doc.querySelectorAll('#atlasStudioApp').forEach(node=>node.remove());
+    doc.querySelectorAll('#atlasStudioApp,#technologyOverlay').forEach(node=>node.remove());
     doc.querySelector('#atlasEmbeddedProjectData')?.remove();
     doc.querySelector('body')?.classList.remove('atlas-studio-mode','atlas-editor-open','atlas-editor-max','atlas-event-expanded','atlas-mechanics-view');
     const catScript=doc.querySelector('#atlasNarrativeCategoriesData');if(!catScript)throw Error('Archivio categorie assente dal progetto HTML');catScript.textContent=JSON.stringify(NarrativeCategories.get()).replace(/</g,'\u003c');
-    const payload=JSON.stringify({schema:'miociv-atlas-html-project/1.0',id:'p'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10),catalog,institutions,religions}).replace(/</g,'\u003c');
+    const technologyScript=doc.querySelector('#technologyCatalogData');if(!technologyScript)throw Error('Archivio tecnologie assente dal progetto HTML');technologyScript.textContent=JSON.stringify(technologies).replace(/</g,'\\u003c');
+     const payload=JSON.stringify({schema:'miociv-atlas-html-project/1.0',id:'p'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10),catalog,institutions,religions,technologies}).replace(/</g,'\u003c');
     const script=doc.ownerDocument.createElement('script');
     script.id='atlasEmbeddedProjectData';script.type='application/json';script.textContent=payload;
     const head=doc.querySelector('head'),charset=head?.querySelector('meta[charset]');
@@ -2792,11 +2795,11 @@ function saveHtmlProject(){
     const a=document.createElement('a');a.href=url;a.download='MioCiv_Atlante_Progetto_'+new Date().toISOString().slice(0,10)+'.html';a.hidden=true;
     document.body.appendChild(a);a.click();
     setTimeout(()=>{a.remove();URL.revokeObjectURL(url);},30000);
-    msg('Copia HTML completa generata: eventi e istituzioni sono incorporati nel file.');
+    msg('Copia HTML completa generata: eventi, istituzioni, religioni e tecnologie sono incorporati nel file.');
    }catch(err){msg('Salvataggio progetto non riuscito: '+(err?.message||String(err)),true);}
   }
   function exportCatalog(){
- try{const d=MioCivAtlasProject.exportProject();const blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='MioCiv_Atlante_Progetto_Completo.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);msg('Progetto completo esportato: '+d.events.events.length+' eventi, istituzioni e 20 contesti religiosi.');}
+ try{const d=MioCivAtlasProject.exportProject();const blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='MioCiv_Atlante_Progetto_Completo.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);msg('Progetto completo esportato: '+d.events.events.length+' eventi, istituzioni e 20 contesti religiosi e '+d.technologies.technologies.length+' tecnologie.');}
  catch(err){msg('Esportazione bloccata: '+err.message,true);}
 }
 async function importDiagnostic(ev){
@@ -2815,7 +2818,7 @@ async function importDiagnostic(ev){
 }
 async function importFile(ev){
  const file=ev.target.files?.[0];if(!file)return;
- try{if(file.size>400000)throw Error('File superiore a 400 KB');const raw=JSON.parse(await file.text());const project=raw?.schema==='miociv-atlas-project/1.0';const checked=project?MioCivAtlasProject.validate(raw).events:api.validate(raw);if(!confirm(project?'Importare il progetto completo con '+checked.events.length+' eventi e le sue istituzioni? I cataloghi locali saranno sostituiti.':'Importare '+checked.events.length+' eventi nel catalogo? Il catalogo locale sarà sostituito, senza eliminare eventuali esportazioni precedenti.'))return;if(project)MioCivAtlasProject.install(raw);else api.apply(checked);state.selected=checked.events.find(x=>x.mode==='registry')?.id||null;state.view='edit';render();msg(project?'Progetto completo importato: '+checked.events.length+' eventi e istituzioni.':'Importazione completata e validata: '+checked.events.length+' eventi.');}
+ try{if(file.size>400000)throw Error('File superiore a 400 KB');const raw=JSON.parse(await file.text());const project=raw?.schema==='miociv-atlas-project/1.0';const checked=project?MioCivAtlasProject.validate(raw).events:api.validate(raw);if(!confirm(project?'Importare il progetto completo con '+checked.events.length+' eventi, istituzioni, religioni e tecnologie? I cataloghi locali saranno sostituiti.':'Importare '+checked.events.length+' eventi nel catalogo? Il catalogo locale sarà sostituito, senza eliminare eventuali esportazioni precedenti.'))return;if(project)MioCivAtlasProject.install(raw);else api.apply(checked);state.selected=checked.events.find(x=>x.mode==='registry')?.id||null;state.view='edit';render();msg(project?'Progetto completo importato: '+checked.events.length+' eventi e istituzioni.':'Importazione completata e validata: '+checked.events.length+' eventi.');}
  catch(err){msg('Importazione rifiutata: '+err.message,true);}finally{ev.target.value='';}
 }
 setup();
@@ -2933,7 +2936,7 @@ function validateReligions(raw){
  return copy(raw);
 }
 function validate(raw){
- if(!raw||Array.isArray(raw)||!['events,institutions,schema','events,institutions,religions,schema'].includes(Object.keys(raw).sort().join(','))||raw.schema!==schema)throw Error('Formato progetto Atlante non valido');
+ if(!raw||Array.isArray(raw)||!['events,institutions,schema','events,institutions,religions,schema','events,institutions,religions,schema,technologies'].includes(Object.keys(raw).sort().join(','))||raw.schema!==schema)throw Error('Formato progetto Atlante non valido');
  const institutions=InstitutionCatalog.validate(copy(raw.institutions));
  const events=window.AtlasCatalogAPI?AtlasCatalogAPI.validate(copy(raw.events)):UnifiedCatalog44.clean(copy(raw.events));
  const known=new Set(institutions.institutions.map(x=>x.id));
@@ -2943,26 +2946,27 @@ function validate(raw){
    throw Error('L’evento '+e.id+' richiama un’istituzione assente: '+a.government);
  }
  const religions=raw.religions?validateReligions(copy(raw.religions)):validateReligions(JSON.parse(document.getElementById('sacredContextCatalogData').textContent));
- return {schema,institutions,events,religions};
+ const technologies=raw.technologies?(window.MioCivTecnologieStudio?MioCivTecnologieStudio.validate(copy(raw.technologies)):(raw.technologies.schema==='miociv-technology-catalog/1.0'&&Array.isArray(raw.technologies.basics)&&Array.isArray(raw.technologies.technologies)?copy(raw.technologies):(()=>{throw Error('Catalogo tecnologie non valido');})())):(window.MioCivTecnologieStudio?MioCivTecnologieStudio.snapshot():JSON.parse(document.getElementById('technologyCatalogData')?.textContent||'null'));
+ return {schema,institutions,events,religions,technologies};
 }
 function exportProject(){
  if(!window.AtlasCatalogAPI)throw Error('Esportazione consentita solo in Atlante');
- return validate({schema,institutions:MioCivInstitutions.current(),events:AtlasCatalogAPI.snapshot(),religions:MioCivReligioniStudio.snapshot()});
+ return validate({schema,institutions:MioCivInstitutions.current(),events:AtlasCatalogAPI.snapshot(),religions:MioCivReligioniStudio.snapshot(),technologies:MioCivTecnologieStudio.snapshot()});
 }
 function install(raw){
  const pack=validate(raw);
  if(window.AtlasCatalogAPI){
   const oldI=copy(MioCivInstitutions.current()),oldE=AtlasCatalogAPI.snapshot();
-  const oldR=MioCivReligioniStudio.snapshot();
-  try{AtlasCatalogAPI.apply(pack.events);MioCivInstitutions.install(pack.institutions);MioCivReligioniStudio.install(pack.religions);}
-  catch(err){try{AtlasCatalogAPI.apply(oldE);MioCivInstitutions.install(oldI);MioCivReligioniStudio.install(oldR);}catch{}throw err;}
+  const oldR=MioCivReligioniStudio.snapshot(),oldT=MioCivTecnologieStudio.snapshot();
+  try{AtlasCatalogAPI.apply(pack.events);MioCivInstitutions.install(pack.institutions);MioCivReligioniStudio.install(pack.religions);MioCivTecnologieStudio.install(pack.technologies);}
+  catch(err){try{AtlasCatalogAPI.apply(oldE);MioCivInstitutions.install(oldI);MioCivReligioniStudio.install(oldR);MioCivTecnologieStudio.install(oldT);}catch{}throw err;}
   return pack;
  }
  if(S.pending)throw Error('Completa prima la decisione corrente');
  if(pack.events.events.some(e=>S.eventPack?.events?.some(x=>x.id===e.id)))throw Error('ID evento esterno già utilizzato');
- const old={institutions:S.institutionCatalog,events:S.unifiedCatalog,enabled:S.eventLab.enabled};
- S.institutionCatalog=pack.institutions;S.unifiedCatalog=pack.events;S.eventLab.enabled=false;
- if(!save(true)){S.institutionCatalog=old.institutions;S.unifiedCatalog=old.events;S.eventLab.enabled=old.enabled;throw Error('Salvataggio non riuscito; progetto precedente ripristinato');}
+ const old={institutions:S.institutionCatalog,events:S.unifiedCatalog,enabled:S.eventLab.enabled,technologies:S.technologyCatalog};
+ S.institutionCatalog=pack.institutions;S.unifiedCatalog=pack.events;S.eventLab.enabled=false;S.technologyCatalog=pack.technologies;
+ if(!save(true)){S.institutionCatalog=old.institutions;S.unifiedCatalog=old.events;S.eventLab.enabled=old.enabled;S.technologyCatalog=old.technologies;throw Error('Salvataggio non riuscito; progetto precedente ripristinato');}
  return pack;
 }
 window.MioCivAtlasProject={schema,validate,exportProject,install};
@@ -3400,8 +3404,8 @@ let catalog=validate(seed);try{const saved=localStorage.getItem(storage);if(save
 const install=p=>{catalog=validate(p);localStorage.setItem(storage,JSON.stringify(catalog));render();return clone(catalog);};
 const style=document.createElement('style');style.textContent='#technologyOpen{position:fixed;right:18px;bottom:18px;z-index:9998;background:#153d32;color:white;border:2px solid #bda86b;border-radius:24px;padding:13px 20px;font-weight:bold;cursor:pointer}#technologyOverlay{position:fixed;inset:0;z-index:9999;background:#0d1b18ed;overflow:auto;padding:3vh 3vw}#technologyOverlay[hidden]{display:none}#technologyPanel{max-width:1050px;margin:auto;padding:22px;border-radius:12px;background:#f4eedb;color:#21372d}#technologyPanel h2,#technologyPanel h3{color:#1c4338}#technologyPanel button{padding:8px;margin:4px;border-radius:6px;cursor:pointer}#technologyPanel input,#technologyPanel textarea{padding:8px;width:100%;box-sizing:border-box;color:#172f24;background:white;border:1px solid #9aa79b;border-radius:5px}#technologyPanel label{display:block;margin:8px 0;font-weight:600}#technologyPanel label span{display:block;margin-bottom:4px}#technologyColumns{display:grid;grid-template-columns:1fr 2fr;gap:18px}#technologyList{max-height:70vh;overflow:auto}#technologyList button{display:block;width:100%;text-align:left}#technologyDetails{max-height:75vh;overflow:auto}#technologyPanel .tech-warning{padding:10px;background:#fff2c6;border-left:4px solid #987a2f}@media(max-width:700px){#technologyColumns{grid-template-columns:1fr}#technologyList{max-height:30vh}}';document.head.append(style);
 const make=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
-const button=make('button','Tecnologie');button.id='technologyOpen';document.body.append(button);
-const overlay=make('section');overlay.id='technologyOverlay';overlay.hidden=true;overlay.innerHTML='<div id="technologyPanel"><button id="technologyClose" style="float:right">Chiudi</button><h2>Atlante · Catalogo delle tecnologie</h2><p class="tech-warning">Archivio editoriale: gli effetti sono ipotesi documentate, non modificano ancora il motore del Gioco.</p><div id="technologyToolbar"></div><div id="technologyColumns"><div id="technologyList"></div><div id="technologyDetails"></div></div></div>';document.body.append(overlay);
+const button=make('button','Tecnologie');button.id='technologyOpen';button.hidden=true;
+const overlay=make('section');overlay.id='technologyOverlay';overlay.hidden=true;overlay.innerHTML='<div id="technologyPanel"><button id="technologyClose" style="float:right">Chiudi</button><h2>Atlante · Catalogo delle tecnologie</h2><p class="tech-warning">Archivio editoriale: gli effetti sono ipotesi documentate, non modificano ancora il motore del Gioco.</p><div id="technologyToolbar"></div><div id="technologyColumns"><div id="technologyList"></div><div id="technologyDetails"></div></div></div>';
 let selected=catalog.technologies[0]?.id||'',query='';
 button.onclick=()=>{overlay.hidden=false;render();};overlay.querySelector('#technologyClose').onclick=()=>overlay.hidden=true;
 overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.hidden=true;});
@@ -3410,7 +3414,7 @@ function render(){
  const bar=overlay.querySelector('#technologyToolbar');bar.replaceChildren();
  const search=make('input');search.placeholder='Cerca tecnologia o conoscenza';search.value=query;search.oninput=()=>{query=search.value;renderList();};bar.append(search);
  const file=make('input');file.type='file';file.accept='.json,application/json';file.hidden=true;file.onchange=async()=>{try{if(file.files[0])install(JSON.parse(await file.files[0].text()));}catch(e){alert(e.message);}file.value='';};bar.append(file);
- for(const [name,fn] of [['Esporta catalogo',download],['Importa catalogo',()=>file.click()],['Nuova tecnologia',()=>{const next=clone(catalog);let id='tecnologia-nuova',i=2;while(next.technologies.some(t=>t.id===id))id='tecnologia-nuova-'+i++;next.technologies.push({id,title:'Nuova tecnologia',group:'Da classificare',description:'',kind:'abilitante',prerequisites:[],domains:[],effects:[],discovery:'',diffusion:'pratica',implementation:'proposta',historicalNotes:'',enabled:true});selected=id;install(next);}],['Ripristina predefiniti',()=>{if(confirm('Sostituire le modifiche locali?'))install(seed);}]]){const b=make('button',name);b.onclick=fn;bar.append(b);}
+ for(const [name,fn] of [['Nuova tecnologia',()=>{const next=clone(catalog);let id='tecnologia-nuova',i=2;while(next.technologies.some(t=>t.id===id))id='tecnologia-nuova-'+i++;next.technologies.push({id,title:'Nuova tecnologia',group:'Da classificare',description:'',kind:'abilitante',prerequisites:[],domains:[],effects:[],discovery:'',diffusion:'pratica',implementation:'proposta',historicalNotes:'',enabled:true});selected=id;install(next);}],['Ripristina predefiniti',()=>{if(confirm('Sostituire le modifiche locali?'))install(seed);}]]){const b=make('button',name);b.onclick=fn;bar.append(b);}
  renderList();
 }
 function renderList(){
@@ -3427,5 +3431,5 @@ function renderDetails(){
  const label=make('label'),caption=make('span','Effetti proposti (uno per riga)'),input=make('textarea');input.rows=4;input.value=t.effects.map(x=>x.description).join('\n');input.onchange=()=>{const next=clone(catalog);next.technologies.find(x=>x.id===t.id).effects=input.value.split('\n').map(x=>x.trim()).filter(Boolean).map(description=>({description,status:'proposto',parameter:null}));install(next);selected=t.id;};label.append(caption,input);host.append(label);
  const del=make('button','Elimina scheda');del.onclick=()=>{if(!confirm('Eliminare questa tecnologia?'))return;const next=clone(catalog);next.technologies=next.technologies.filter(x=>x.id!==t.id);try{selected=next.technologies[0]?.id||'';install(next);}catch(e){alert(e.message);}};host.append(del);
 }
-window.MioCivTecnologieStudio={schema,validate,snapshot:()=>clone(catalog),install};
+window.MioCivTecnologieStudio={schema,validate,snapshot:()=>clone(catalog),install,mount(host){if(!host)return;host.replaceChildren(overlay);overlay.hidden=false;overlay.style.cssText='position:static;inset:auto;background:none;overflow:visible;padding:0;';const panel=overlay.querySelector('#technologyPanel');panel.style.cssText='max-width:none;margin:0;box-shadow:none;';overlay.querySelector('#technologyClose').hidden=true;render();}};
 })();</script></body></html>
