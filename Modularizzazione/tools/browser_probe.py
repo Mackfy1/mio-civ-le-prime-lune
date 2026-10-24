@@ -95,6 +95,10 @@ GAME = r'''
       material:S.regions.r1.material,animalMaterial:S.regions.r1.animalMaterial,forcedDecisions});
    }
    window.__indumenti720Report=results;
+   const report=document.createElement('pre');
+   report.id='miociv-720-report';
+   report.textContent=JSON.stringify(results);
+   document.body.appendChild(report);
    return results.every(x=>x.days===720&&Number.isFinite(x.exposureDeaths)&&Number.isFinite(x.pop)&&x.pop>=0);
   }finally{Math.random=random;ClothingDiscovery.step=discoveryStep;S=original;WorldGen.install(original.world);}
  });
@@ -149,6 +153,10 @@ def main():
             if not match:
                 raise RuntimeError(label + ": runtime probe non eseguita")
             findings = json.loads(html.unescape(match.group(1)))
+            if label == "gioco":
+                comparison = re.search(r'<pre id="miociv-720-report">([\\s\\S]*?)</pre>', run.stdout)
+                if comparison:
+                    print("RISULTATI 720 ALBE:", html.unescape(comparison.group(1)))
             for k, v in findings.items():
                 print(("PASS" if v is True else "FAIL") + " BROWSER " + label + " " + k +
                       " " + str(v))
