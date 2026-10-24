@@ -1342,6 +1342,58 @@ const SkillsEngine={
 };
 
 const EXCEL_FISHING_MODEL={"params":{"inlandGrowth":0.8,"kgPerFisher":7.0,"kgPerFood":17.5,"initialFraction":0.8,"coastFactor":1.0,"coastBandKm":1.0,"coastBiomassKgHa":60.0,"coastGrowth":0.8},"regions":{"r1":{"waterLevel":2,"factorInland":0.5,"inlandMax":2571.4285714285716,"inland":2133.5827341215318,"coastKm":0.0,"marineHabitat":0.0,"marineMax":0.0,"marine":0.0,"marineGrowth":0},"r2":{"waterLevel":3,"factorInland":1.0,"inlandMax":6428.571428571428,"inland":5333.956835303831,"coastKm":0.0,"marineHabitat":0.0,"marineMax":0.0,"marine":0.0,"marineGrowth":0},"r3":{"waterLevel":2,"factorInland":0.5,"inlandMax":2185.714285714286,"inland":1813.5453240033016,"coastKm":0.0,"marineHabitat":0.0,"marineMax":0.0,"marine":0.0,"marineGrowth":0},"r4":{"waterLevel":1,"factorInland":0.15,"inlandMax":171.42857142857142,"inland":142.23884894143532,"coastKm":0.0,"marineHabitat":0.0,"marineMax":0.0,"marine":0.0,"marineGrowth":0},"r5":{"waterLevel":2,"factorInland":0.8,"inlandMax":3857.1428571428573,"inland":3200.3741011822995,"coastKm":5.0,"marineHabitat":5.0,"marineMax":1714.2857142857142,"marine":1422.3884894143544,"marineGrowth":0.8},"r6":{"waterLevel":3,"factorInland":1.0,"inlandMax":21857.14285714286,"inland":17774.930668080353,"coastKm":10.0,"marineHabitat":10.0,"marineMax":3428.5714285714284,"marine":2518.7040202245435,"marineGrowth":0.8},"r7":{"waterLevel":0,"factorInland":0.0,"inlandMax":0.0,"inland":0.0,"coastKm":0.0,"marineHabitat":0.0,"marineMax":0.0,"marine":0.0,"marineGrowth":0},"r8":{"waterLevel":0,"factorInland":0.0,"inlandMax":0.0,"inland":0.0,"coastKm":0.0,"marineHabitat":0.0,"marineMax":0.0,"marine":0.0,"marineGrowth":0},"r9":{"waterLevel":0,"factorInland":0.0,"inlandMax":0.0,"inland":0.0,"coastKm":10.0,"marineHabitat":10.0,"marineMax":3428.5714285714284,"marine":2844.7769788287087,"marineGrowth":0.8},"r10":{"waterLevel":0,"factorInland":0.0,"inlandMax":0.0,"inland":0.0,"coastKm":10.0,"marineHabitat":10.0,"marineMax":3428.5714285714284,"marine":2844.7769788287087,"marineGrowth":0.8}}};
+
+
+/* Indumenti: produzione fisica tramite lavoro residuo dell'Artigianato.
+   animalMaterial è una sottocomponente di r.material, MAI una seconda riserva aggiuntiva. */
+const ClothingEngine={
+ ensure(r,c){
+  r.animalMaterial=clamp(Number(r.animalMaterial)||0,0,Math.max(0,Number(r.material)||0));
+  if(!c.clothing)c.clothing={rudimentary:0,sewn:0};
+  for(const k of ['rudimentary','sewn'])c.clothing[k]=Math.max(0,Number(c.clothing[k])||0);
+ },
+ /* Prima dei costi comuni preserva la quota animale quando esistono materiali ordinari;
+    l'eventuale consumo residuo riduce invece anche la quota animale. */
+ commonSpend(r,amount,before){
+  const nonAnimal=Math.max(0,before-r.animalMaterial);
+  r.animalMaterial=Math.max(0,r.animalMaterial-Math.max(0,amount-nonAnimal));
+  r.animalMaterial=Math.min(r.animalMaterial,Math.max(0,r.material));
+ },
+ craft(r,c,craft){
+  this.ensure(r,c);
+  const remaining=Math.max(0,(Number(craft.artisanCapacity)||0)-(Number(craft.production)||0)-(Number(craft.constructionWork)||0));
+  /* La conoscenza tecnologica sarà collegata successivamente al motore scoperte.
+     Mai sbloccare la cucitura dal solo catalogo editoriale. */
+  const sewn=S?.technologyProgress?.['cucitura-pelli']?.knowledge==='known';
+  for(const k of ['rudimentary','sewn'])c.clothing[k]*=.998;
+  const kind=sewn?'sewn':'rudimentary',cost=sewn?1.4:1;
+  const current=c.clothing.rudimentary+c.clothing.sewn;
+  const need=Math.max(0,(Number(r.pop)||0)-current);
+  const made=Math.min(remaining,need,Math.max(0,r.animalMaterial)/cost);
+  r.animalMaterial=Math.max(0,r.animalMaterial-made*cost);
+  r.material=Math.max(0,r.material-made*cost);
+  c.clothing[kind]+=made;
+  return {kind,produced:made,usedMaterials:made*cost,stocks:{...c.clothing}};
+ },
+ exposureRates(c,baseRate){
+  const sexes=DemographySex.ensure(c),rates={m:[],f:[]},people=[];
+  for(const sex of ['m','f'])for(let month=0;month<sexes[sex].length;month++){
+   const count=Math.max(0,Number(sexes[sex][month])||0);
+   if(count>0)people.push({sex,month,count,vulnerability:DemographyV119.vulnerability(month)});
+   rates[sex][month]=baseRate;
+  }
+  const tiers=[...new Set(people.map(p=>p.vulnerability))].sort((a,b)=>b-a);
+  let sewn=Math.max(0,c.clothing.sewn),rough=Math.max(0,c.clothing.rudimentary);
+  for(const vulnerability of tiers){
+   const group=people.filter(p=>p.vulnerability===vulnerability),count=group.reduce((n,p)=>n+p.count,0);
+   const high=Math.min(count,sewn);sewn-=high;
+   const low=Math.min(count-high,rough);rough-=low;
+   const protection=count>0?(high*.50+low*.20)/count:0;
+   for(const p of group)rates[p.sex][p.month]=clamp(baseRate*(1-protection),0,1);
+  }
+  return rates;
+ }
+};
 const FishingEngine={
   waterLevel(d){const x=d?.acqueInterne;if(Number.isFinite(Number(x)))return clamp(Math.round(Number(x)),0,3);const t=String(x||'').trim().toLowerCase();if(!t||t==='nessuna'||t==='assente')return 0;if(t.includes('grandi')||t.includes('zona umida')||t.includes('estuario'))return 3;if(t.includes('fiume')||t.includes('fiumi')||t.includes('lago')||t.includes('laghi'))return 2;if(t.includes('ruscell')||t.includes('stagno')||t.includes('stagni')||t.includes('corso stagionale')||t.includes('corso'))return 1;return 0;},
   inlandTable(level){return [{stockKg:0,factor:0},{stockKg:1500,factor:.15},{stockKg:45000,factor:.5},{stockKg:225000,factor:1}][clamp(level,0,3)];},
@@ -1700,7 +1752,7 @@ const DemographyV119={
     }
     DemographySex.sync(c);
   },
-  applyVitalCycle(c,{births,hungerRate,exposureRate,hungerRatesByBand=null,hungerRatesBySexMonth=null,regionId=''}){
+  applyVitalCycle(c,{births,hungerRate,exposureRate,hungerRatesByBand=null,hungerRatesBySexMonth=null,exposureRatesBySexMonth=null,regionId=''}){
     const r={births:0,natural:0,hunger:0,exposure:0},sexes=DemographySex.ensure(c);
     const rng=DemographyDiscrete.random('ciclo',S?.world?.seed||0,S?.day||0,regionId);
     for(const sex of ['m','f']){
@@ -1713,7 +1765,7 @@ const DemographyV119={
         const ageSpecificRisk=hungerRatesBySexMonth?.[sex]?.[i]??(Array.isArray(hungerRatesByBand)?hungerRatesByBand[FoodDistributionEngine.bandAtMonth(i)]:hungerRate);
         const hunger=DemographyDiscrete.binomial(afterNatural,clamp((Number(ageSpecificRisk)||0)*vulnerability,0,1),rng);
         const afterHunger=afterNatural-hunger;
-        const exposure=DemographyDiscrete.binomial(afterHunger,clamp(exposureRate*vulnerability,0,1),rng);
+        const exposure=DemographyDiscrete.binomial(afterHunger,clamp((exposureRatesBySexMonth?.[sex]?.[i]??exposureRate)*vulnerability,0,1),rng);
         arr[i]=afterHunger-exposure;
         r.natural+=natural;r.hunger+=hunger;r.exposure+=exposure;
       }
@@ -2089,7 +2141,7 @@ const CivEngine={
     if(!c.last)c.last={};if(!c.tools)c.tools={};LivestockEngine.normalize(c);AgricultureEngine.normalize(c);
     if(!c.infrastructure)c.infrastructure={abitazioni:0,stoccaggio:0,contenimento:0};
     if(!c.buildProgress)c.buildProgress={abitazioni:0,stoccaggio:0,contenimento:0};
-    if(!c.skills)c.skills={...EXCEL_CIV_MODEL.initialSkills};SkillsEngine.ensure(c);EquipmentEngine.ensure(c);HealthEngine.normalize(c,p);return c;
+    if(!c.skills)c.skills={...EXCEL_CIV_MODEL.initialSkills};SkillsEngine.ensure(c);EquipmentEngine.ensure(c);ClothingEngine.ensure(r,c);HealthEngine.normalize(c,p);return c;
   },
   theoreticalWorkers(c){return DemographyV119.summary(c).reduce((n,b)=>n+b.workers,0);},
   workers(c){const base=NutritionCohorts.active()?NutritionCohorts.workerCapacity(c):HungerEngine.workerCapacity(c);const healthyBase=this.theoreticalWorkers(c);const fatigue=healthyBase>0?clamp(base/healthyBase,0,1):1;return Math.max(0,base-HealthEngine.workersLost(c)*fatigue);},
@@ -2156,12 +2208,16 @@ const CivEngine={
       Math.max(0,stockPlan.accessibleStart+foodGather+hunt.food+fish+harvest));
     let newMaterials=extracted+hunt.materials+livestockEarly.materials;
     r.material=Math.max(0,r.material+newMaterials);
+     r.animalMaterial=Math.min(r.material,Math.max(0,r.animalMaterial||0)+Math.max(0,hunt.materials)+Math.max(0,livestockEarly.materials));
     r.wood+=woodGather;r.medicinal+=medicineGather;
     const health=HealthEngine.step(r);
     // modEconomia: usura/bonus attrezzature e produzione simultanea di 8 categorie
     // e 3 infrastrutture, rispettando priorità, lotti e disponibilità materiali.
     const infrastructureBefore=Object.fromEntries(EquipmentEngine.infra.map(k=>[k,Number(c.infrastructure[k])||0]));
-    const craft=EquipmentEngine.craft(r,c,shares,equipment,herdPlan.containmentLoad);
+    const materialsBeforeCraft=r.material;
+     const craft=EquipmentEngine.craft(r,c,shares,equipment,herdPlan.containmentLoad);
+     ClothingEngine.commonSpend(r,craft.materialUsed,materialsBeforeCraft);
+     const clothing=ClothingEngine.craft(r,c,craft);
     const madeTools=craft.production,construction=craft.construction;
     const foodAvailable=Math.max(0,foodStart+foodGather+hunt.food+fish+harvest+livestockEarly.food);
     const need=this.ration(c);
@@ -2192,7 +2248,7 @@ const CivEngine={
     // pochi giorni senza cibo non producono più stragi istantanee.
     const hungerState=NutritionCohorts.active()?NutritionCohorts.step(c,distribution):HungerEngine.step(c,distribution.ratios);
     const cycle=DemographyV119.applyVitalCycle(c,{births,hungerRatesByBand:hungerState.risks,
-      hungerRate:0,hungerRatesBySexMonth:hungerState.risksBySexMonth||null,exposureRate:clamp(exposureRisk*x.exposureMortality,0,1),regionId:id});
+      hungerRate:0,hungerRatesBySexMonth:hungerState.risksBySexMonth||null,exposureRate:clamp(exposureRisk*x.exposureMortality,0,1),exposureRatesBySexMonth:ClothingEngine.exposureRates(c,clamp(exposureRisk*x.exposureMortality,0,1)),regionId:id});
     // FIX31: ledger causale atomico rispetto al ciclo vitale.
     // Il motore delle coorti determina gli esiti; civ.last serve solo alla UI.
     if(cycle.births>0)DemographySeasonEngine.recordBirth(cycle.births,r.id);
@@ -2259,7 +2315,7 @@ const CivEngine={
       stockShortageBecauseReserve:shortageBecauseReserve,stockProtectedEnd:r.protectedFood,
       stockHumanWithdrawal:Math.max(0,consumed-freshlyProduced),
       youngBirths:cycle.births,naturalDeaths:cycle.natural,hungerDeaths:hunger,exposureDeaths:exposure,ageBands:DemographyV119.summary(c),
-      foodDecay,forageDecay,health,injured:HealthEngine.totals(c),medicalStock:r.medicinal,hunted:hunt.kills,harvested:foodGather,huntFood:hunt.food,workByActivity:{...shares,avvicinamentoDiretto:plan.directReserved||0},predatorWorkLost:predatorWork.loss,unusedWork:Math.max(0,work-used),
+      foodDecay,forageDecay,clothing,health,injured:HealthEngine.totals(c),medicalStock:r.medicinal,hunted:hunt.kills,harvested:foodGather,huntFood:hunt.food,workByActivity:{...shares,avvicinamentoDiretto:plan.directReserved||0},predatorWorkLost:predatorWork.loss,unusedWork:Math.max(0,work-used),
       fish,extracted,extractionByType:{materiali:extracted},huntBySpecies:hunt.bySpecies||{},lastAlba:S.day,toolProduction:madeTools,construction,housingCoverage,skills:skillsResult,equipment:{...craft,coverage:equipment.coverage,multiplier:equipment.mult},
       farming:{...farming,name:c.crop.name,days:c.crop.days,potential:c.crop.potential},
       workPlan:{initial:plan.first,planned:{...plan.assignments},priorities:{...plan.priorities},eligible:{...plan.eligible},unassigned:plan.unused,cohorts:plan.cohorts||[]},
@@ -8305,7 +8361,8 @@ function craftRegionSettings(regionId){
  const lockedInfra=!S.unlocked?.infrastrutture;
  const infraHtml=lockedInfra?'<div class="notice">Le infrastrutture non sono ancora conosciute dalla civiltà. Potranno essere costruite solo dopo lo sblocco previsto da eventi o tecnologie.</div>':`<div class="modal-rule"></div><h3 class="craft-heading">Infrastrutture</h3><p>La costruzione condivide il lavoro degli artigiani con le attrezzature.</p>${EquipmentEngine.infra.map(k=>`<div class="craft-line"><div><strong>${CRAFT_NAMES[k]}</strong><small>${S.settings.technical?`Capacità ${fmt(c.infrastructure[k],1)} · Avanzamento ${fmt(c.buildProgress[k]||0,2)}`:'Disponibile per la costruzione'}</small></div>${select('infra',k)}</div>`).join('')}`;
  const recent=S.settings.technical?`<div class="notice">Ultimo giorno simulato: capacità artigiana ${fmt(last?.artisanCapacity||0,3)} · attrezzature ${fmt(last?.production||0,3)} · costruzioni ${fmt(last?.construction||0,3)} · materiali consumati ${fmt(last?.materialUsed||0,3)} · legname consumato ${fmt(last?.woodUsed||0,3)}.</div>`: last?.production>0?'<div class="notice">Nell’ultima giornata gli artigiani hanno realizzato nuove attrezzature.</div>': '<div class="notice">Nell’ultima giornata non risultano nuove attrezzature completate. Le produzioni dipendono da lavoro e risorse disponibili.</div>';
- return header+`<h3 class="craft-heading">Attrezzature conosciute</h3><div class="craft-list">${rows||'<p>Nessuna attrezzatura ancora disponibile.</p>'}</div>`+infraHtml+recent+techPiePanel('Proporzione delle attrezzature prodotte',techProductionRows('craft',regionId),'attrezzature',displayName(regionId));
+ const clothes=`<div class="modal-rule"></div><h3 class="craft-heading">Indumenti</h3><p>Gli indumenti sono prodotti con il lavoro artigianale residuo e la quota animale dei Materiali.</p><div class="craft-line"><div><strong>Materiali animali</strong><small>${fmt(r.animalMaterial||0,2)} su ${fmt(r.material||0,2)} Materiali totali</small></div></div><div class="craft-line"><div><strong>Indumenti rudimentali</strong><small>${fmt(c.clothing?.rudimentary||0,2)} · Protezione di base</small></div></div><div class="craft-line"><div><strong>Indumenti cuciti</strong><small>${fmt(c.clothing?.sewn||0,2)} · Richiedono Cucitura delle pelli</small></div></div>`;
+ return header+`<h3 class="craft-heading">Attrezzature conosciute</h3><div class="craft-list">${rows||'<p>Nessuna attrezzatura ancora disponibile.</p>'}</div>`+infraHtml+clothes+recent+techPiePanel('Proporzione delle attrezzature prodotte',techProductionRows('craft',regionId),'attrezzature',displayName(regionId));
 }
 function showCraftDirective(preferred=null){
  const inhabited=Object.values(S.regions).filter(r=>r.pop>0);
