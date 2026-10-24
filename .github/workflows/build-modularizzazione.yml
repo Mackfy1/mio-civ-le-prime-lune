@@ -3,11 +3,6 @@ on:
   push:
     branches:
       - candidata/modularizzazione-lossless-20261020
-      - main
-    paths:
-      - 'Modularizzazione/**'
-      - '.github/workflows/build-modularizzazione.yml'
-  pull_request:
     paths:
       - 'Modularizzazione/**'
       - '.github/workflows/build-modularizzazione.yml'
