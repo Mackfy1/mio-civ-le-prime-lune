@@ -20,6 +20,16 @@ Il workflow `.github/workflows/verifica-rilascio-fix42.yml` mantiene il percorso
 
 **Nota:** l'obbligatorietà del controllo verde nelle regole di protezione della branch deve essere configurata su GitHub (Rulesets/Branch protection). Il solo workflow non può impedire a un amministratore di forzare un merge.
 
+## Eventi ordinari: Atlante proprietario della presentazione (24 ottobre 2026)
+
+I motori rimangono proprietari della simulazione, ma le schede decisionali ordinare vengono presentate dal catalogo importato dall'Atlante.
+
+- **Predatori senza scheda Atlante:** il motore simula automaticamente la risposta conservativa (`riparo` presso il campo; `ritirata` durante caccia e raccolta); non apre una finestra nativa. I vecchi salvataggi con un incidente già pendente possono concludere con una sola scelta neutra di sicurezza.
+- **Spedizioni senza scheda Atlante:** i cinque incidenti decisionali non aprono la vecchia interfaccia nativa; viene applicata una sola volta la prima opzione conservativa del motore, con annotazione nel registro di spedizione. I pendenti delle vecchie partite possono essere conclusi con una scelta di sicurezza, senza testi nativi.
+- **Atlante installato:** scelte e descrizioni provengono dal catalogo; il motore continua ad applicare ferite, morti, ritardi e altre conseguenze secondo le meccaniche originarie. I test Chromium regressivi verificano sia il catalogo completo sia l'assenza della scheda.
+
+L'assenza editoriale non disattiva il rischio reale né significa che tutti gli eventi siano stati testati in ogni condizione casuale. Tutorial e Origini conservano il trattamento speciale: Tutorial in Atlante, inizializzazione delle Origini nel motore.
+
 ## Rilascio integrato FIX42 + Atlante progetto 23 ottobre 2026
 
 **Fonte ufficiale:** sorgenti in `Modularizzazione/src/`, configurazioni in `Modularizzazione/config/`, HTML autonomi in `Modularizzazione/dist/`. La branch di integrazione è `release/fix42-atlante23-ci-20261024`, PR #29. La sezione storica successiva descrive le release precedenti e non sostituisce questo stato aggiornato.
