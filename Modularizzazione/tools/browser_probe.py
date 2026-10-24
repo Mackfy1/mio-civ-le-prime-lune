@@ -154,7 +154,7 @@ def main():
                 raise RuntimeError(label + ": runtime probe non eseguita")
             findings = json.loads(html.unescape(match.group(1)))
             if label == "gioco":
-                comparison = re.search(r'<pre id="miociv-720-report">([\\s\\S]*?)</pre>', run.stdout)
+                comparison = re.search(r'<pre id="miociv-720-report">([\s\S]*?)</pre>', run.stdout)
                 if comparison:
                     print("RISULTATI 720 ALBE:", html.unescape(comparison.group(1)))
             for k, v in findings.items():
