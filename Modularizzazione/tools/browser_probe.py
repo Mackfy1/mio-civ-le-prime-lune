@@ -112,7 +112,12 @@ GAME = r'''
    }
    const report=document.createElement('pre');report.id='miociv-720-report';
    report.textContent=JSON.stringify(results);document.body.appendChild(report);
-   return results.every(x=>x.days===720&&x.pop>0&&x.expectedExposure>0&&Number.isFinite(x.exposureDeaths)&&Number.isFinite(x.materialsCrafted));
+   return results.every(x=>x.days===720&&x.pop>0&&x.expectedExposure>0&&Number.isFinite(x.exposureDeaths)&&Number.isFinite(x.materialsCrafted))
+    &&results[0].expectedExposure>results[1].expectedExposure
+    &&results[1].expectedExposure>results[2].expectedExposure
+    &&results[0].materialsCrafted===0
+    &&results[1].materialsCrafted>results[2].materialsCrafted
+    &&results[2].materialsCrafted>0;
   } finally {Math.random=random;ClothingDiscovery.step=discoveryStep;S=original;WorldGen.install(original.world);}
  });
  const probe = document.createElement("pre");
