@@ -63,6 +63,40 @@ GAME = r'''
    return S.day===initial+15 && S.unifiedCatalog.events.length===0;
   } finally { S=before;WorldGen.install(before.world); }
  });
+ check("720_albe_demografia_reale", () => {
+  // Tre repliche sullo stesso mondo; reali tick, nascite, decessi e scorte.
+  // Le decisioni bloccanti vengono escluse dalla sonda e sono registrate:
+  // il test non sostituisce il collaudo narrativo completo.
+  const original=S,random=Math.random,results=[];
+  let seed=1945;
+  function fixedRandom(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
+  try{
+   for(const kind of ['none','rudimentary','sewn']){
+    S=JSON.parse(JSON.stringify(original));WorldGen.install(S.world);
+    S.pending=null;S.expeditions=[];S.expeditionReports=[];S.returnDecisions=[];
+    S.unifiedCatalog.events=[];S.eventPack.events=[];
+    const region=S.regions.r1,c=CivEngine.ensure(region);
+    c.clothing={rudimentary:kind==='rudimentary'?region.pop:0,sewn:kind==='sewn'?region.pop:0};
+    c.craftGroupPriorities.clothing=kind==='none'?0:1;
+    c.craftGroupPriorities.equipment=2;
+    S.technologyProgress={'cucitura-pelli':{knowledge:kind==='sewn'?'known':'unknown',evidence:0,craftPractice:0,attempts:0,use:0}};
+    // Nessuna nuova scoperta nelle tre condizioni di controllo.
+    let deaths=0,demographicTicks=0,forcedDecisions=0;
+    seed=1945;Math.random=fixedRandom;
+    for(let day=0;day<720;day++){
+     if(S.pending){forcedDecisions++;S.pending=null;}
+     const before=S.day;
+     if(!tick()||S.day!==before+1)throw Error('Tick fallito a '+day+' nello scenario '+kind);
+     deaths+=Math.max(0,Number(S.regions.r1.civ?.last?.exposureDeaths)||0);
+     demographicTicks++;
+    }
+    results.push({kind,days:demographicTicks,exposureDeaths:deaths,pop:S.regions.r1.pop,food:S.regions.r1.food,
+      material:S.regions.r1.material,animalMaterial:S.regions.r1.animalMaterial,forcedDecisions});
+   }
+   console.log('INDUMENTI_720_REAL',JSON.stringify(results));
+   return results.every(x=>x.days===720&&Number.isFinite(x.exposureDeaths)&&Number.isFinite(x.pop)&&x.pop>=0);
+  }finally{Math.random=random;S=original;WorldGen.install(original.world);}
+ });
  const probe = document.createElement("pre");
  probe.id = "miociv-runtime-probe"; probe.textContent = JSON.stringify(result);
  document.body.appendChild(probe);
@@ -106,7 +140,7 @@ def main():
                 "--disable-dev-shm-usage", "--disable-background-networking",
                 "--no-first-run", "--no-default-browser-check", "--dump-dom", temp.as_uri(),
             ]
-            run = subprocess.run(args, capture_output=True, text=True, timeout=60)
+            run = subprocess.run(args, capture_output=True, text=True, timeout=180)
             if run.returncode:
                 raise RuntimeError(label + " chromium status " + str(run.returncode) +
                                    " " + run.stderr[-1500:])
