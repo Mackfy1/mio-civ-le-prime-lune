@@ -322,6 +322,7 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
 <div class="top-stat"><span class="stat-icon">◷</span><div><small>IL PASSARE DEL TEMPO</small><strong id="timeLabel">Prima luna · Giorno 1</strong></div></div>
 <button class="top-stat stat-click" id="populationBtn"><span class="stat-icon">♟</span><div><small>LA COMUNITÀ</small><strong id="populationLabel">Una piccola comunità</strong><span class="mc-top-context" hidden="" id="populationAttention"></span></div><span class="trend" id="popTrend">↗</span></button>
 <button aria-label="Scorte di cibo: dettagli" class="top-stat stat-click" id="foodBtn" title="Scorte e autonomia della civiltà"><span class="stat-icon">◈</span><div><small>SCORTE DI CIBO</small><strong id="foodLabel">— Cibo</strong><span class="top-food-autonomy" id="foodAutonomy">Autonomia: —</span><span class="mc-top-context" hidden="" id="foodAttention"></span></div><span class="trend" id="foodTrend">→</span></button>
+<button type="button" class="top-stat stat-click" id="materialsPanel" aria-label="Materiali: dettagli" title="Materiali conservati nelle regioni"><span class="stat-icon">▣</span><div><small>MATERIALI</small><strong id="materialsTotalLabel">—</strong><span class="mc-top-context" id="materialsBreakdownLabel">Animali — · Comuni —</span></div></button>
 <button class="top-stat stat-click morale-top" id="moraleBtn"><span class="stat-icon">✧</span><div><small>SPIRITO DEL GRUPPO</small><strong id="moraleLabel">Fiducioso</strong><span class="mc-top-context" hidden="" id="moraleAttention"></span></div><span class="trend" id="moraleTrend">→</span></button>
 <button class="top-stat stat-click" id="expeditionsBtn"><span class="stat-icon">⌖</span><div><small>SPEDIZIONI</small><strong id="expeditionsLabel">Nessuna in corso</strong><span class="mc-top-context" hidden="" id="expeditionsAttention"></span></div><span class="trend" id="expeditionsTrend">·</span></button>
 </div>
@@ -1182,6 +1183,8 @@ const EquipmentEngine={
   ensure(c){
     if(!c.tools)c.tools={};
     for(const k of this.keys)c.tools[k]=Math.max(0,Number(c.tools[k])||0);
+    if(!c.craftGroupPriorities)c.craftGroupPriorities={equipment:1,clothing:0};
+    for(const k of ['equipment','clothing'])c.craftGroupPriorities[k]=clamp(Math.round(Number(c.craftGroupPriorities[k])||0),0,4);
     if(!c.equipmentConfig)c.equipmentConfig={};
     for(const k of this.keys){
       const x=c.equipmentConfig[k]||{};
@@ -1235,30 +1238,49 @@ const EquipmentEngine={
       result.equipmentStock[k]=prepared.afterWear[k];
       const need=Math.max(0,prepared.target[k]-prepared.afterWear[k]);
       const cfg=c.equipmentConfig[k];maxP=Math.max(maxP,Math.round(cfg.priority));
-      if(S.unlocked?.[k])priorityTasks.push({kind:'equipment',key:k,need,priority:Math.round(cfg.priority),costM:cfg.materialCost,costW:cfg.woodCost});
+      if(S.unlocked?.[k])priorityTasks.push({kind:'equipment',key:k,need,priority:c.craftGroupPriorities.equipment,secondary:Math.round(cfg.priority),costM:cfg.materialCost,costW:cfg.woodCost});
     }
     const needs={abitazioni:Math.max(0,r.pop),stoccaggio:Math.max(0,r.food)+Math.max(0,r.forage),contenimento:Math.max(0,forageNeed)};
     for(const k of this.infra){
       if(!S.unlocked?.infrastrutture){result.infrastructureWork[k]=0;result.infrastructureCapacity[k]=c.infrastructure[k];result.needInfrastructure[k]=0;result.workNeededInfrastructure[k]=0;continue;}
       const cfg=c.infrastructureConfig[k];maxP=Math.max(maxP,Math.round(cfg.priority));
       const need=this.infrastructureWork(c.infrastructure[k],needs[k],cfg.capacityLot,cfg.workLot,c.buildProgress[k]);
-      priorityTasks.push({kind:'infra',key:k,need,priority:Math.round(cfg.priority),costM:cfg.materialCost/cfg.workLot,costW:cfg.woodCost/cfg.workLot});
+      priorityTasks.push({kind:'infra',key:k,need,priority:c.craftGroupPriorities.equipment,secondary:Math.round(cfg.priority),costM:cfg.materialCost/cfg.workLot,costW:cfg.woodCost/cfg.workLot});
       result.infrastructureWork[k]=0;result.infrastructureCapacity[k]=c.infrastructure[k];
       result.needInfrastructure[k]=needs[k];result.workNeededInfrastructure[k]=need;
     }
-    let material=Math.max(0,r.material),wood=Math.max(0,r.wood);
-    for(let p=1;p<=Math.min(maxP,99)&&availableWork>0;p++){
-      const group=priorityTasks.filter(x=>x.priority===p&&x.need>0);
+    // Gli indumenti concorrono alla stessa graduatoria di attrezzature e infrastrutture.
+    ClothingEngine.ensure(r,c);
+    const known=ClothingEngine.sewingKnown();
+    const kind=known?'sewn':'rudimentary',cost=known?1.4:1;
+    const desiredClothes=Math.max(0,r.pop-c.clothing.rudimentary-c.clothing.sewn);
+    if(c.craftGroupPriorities.clothing>0)priorityTasks.push({kind:'clothing',key:kind,need:desiredClothes,
+      priority:c.craftGroupPriorities.clothing,secondary:1,costM:cost,costW:0});
+    maxP=Math.max(maxP,c.craftGroupPriorities.equipment,c.craftGroupPriorities.clothing);
+    result.clothing={kind,produced:0,usedMaterials:0,stocks:null};
+    let material=Math.max(0,r.material),wood=Math.max(0,r.wood),animal=Math.min(material,r.animalMaterial);
+    for(let p=1;p<=Math.min(maxP,4)&&availableWork>0;p++)for(let secondary=1;secondary<=4&&availableWork>0;secondary++){
+      const group=priorityTasks.filter(x=>x.priority===p&&x.secondary===secondary&&x.need>0);
       const totalNeed=group.reduce((v,x)=>v+x.need,0);
       if(totalNeed<=0)continue;
       const groupCapacity=Math.min(availableWork,totalNeed);
       const desired=group.map(x=>groupCapacity*x.need/totalNeed);
       const reqM=group.reduce((v,x,i)=>v+desired[i]*x.costM,0),reqW=group.reduce((v,x,i)=>v+desired[i]*x.costW,0);
-      const scale=clamp(Math.min(1,reqM>0?material/reqM:1,reqW>0?wood/reqW:1),0,1);
+      // I materiali animali sono parte del totale: riservare la quota necessaria
+      // ai capi, mentre gli altri lavori utilizzano prima il materiale ordinario.
+      const clothingM=group.reduce((v,x,i)=>v+(x.kind==='clothing'?desired[i]*x.costM:0),0);
+      const commonM=reqM-clothingM,ordinary=Math.max(0,material-animal);
+      const animalDemand=clothingM+Math.max(0,commonM-ordinary);
+      const scale=clamp(Math.min(1,reqM>0?material/reqM:1,reqW>0?wood/reqW:1,
+        animalDemand>0?animal/animalDemand:1),0,1);
       let groupWork=0,groupMat=0,groupWood=0;
       for(let i=0;i<group.length;i++){
         const x=group[i],real=desired[i]*scale;groupWork+=real;groupMat+=real*x.costM;groupWood+=real*x.costW;
-        if(x.kind==='equipment'){
+        if(x.kind==='clothing'){
+          c.clothing[x.key]+=real;
+          result.clothing.produced+=real;
+          result.clothing.usedMaterials+=real*x.costM;
+        }else if(x.kind==='equipment'){
           result.equipmentProduction[x.key]+=real;result.equipmentStock[x.key]+=real;
           result.production+=real;
         }else{
@@ -1271,12 +1293,17 @@ const EquipmentEngine={
         }
       }
       result.materialUsed+=groupMat;result.woodUsed+=groupWood;
+      const groupClothes=group.reduce((v,x,i)=>v+(x.kind==='clothing'?desired[i]*scale*x.costM:0),0);
+      const groupOrdinary=Math.max(0,groupMat-groupClothes);
+      animal=Math.max(0,animal-groupClothes-Math.max(0,groupOrdinary-Math.max(0,material-animal)));
       material=Math.max(0,material-groupMat);wood=Math.max(0,wood-groupWood);
+      animal=Math.min(animal,material);
       availableWork=Math.max(0,availableWork-groupWork);
     }
-    r.material=material;r.wood=wood;
+    r.material=material;r.animalMaterial=animal;r.wood=wood;
+    result.clothing.stocks={...c.clothing};
     for(const k of this.keys)c.tools[k]=Math.max(0,result.equipmentStock[k]);
-    result.artisansUsed=perWorker>0?Math.min(artisans,(result.production+result.constructionWork)/perWorker):0;
+    result.artisansUsed=perWorker>0?Math.min(artisans,(result.production+result.constructionWork+result.clothing.produced)/perWorker):0;
     return result;
   }
 };
@@ -1346,10 +1373,43 @@ const EXCEL_FISHING_MODEL={"params":{"inlandGrowth":0.8,"kgPerFisher":7.0,"kgPer
 
 /* Indumenti: produzione fisica tramite lavoro residuo dell'Artigianato.
    animalMaterial è una sottocomponente di r.material, MAI una seconda riserva aggiuntiva. */
+/* La scoperta emerge dalla pratica effettiva: caccia/macellazione produce
+   esperienza sulle pelli, lavoro artigiano con indumenti produce prove.
+   Nessuna voce del catalogo Atlante modifica direttamente la conoscenza. */
+const ClothingDiscovery={
+ ensure(){
+  if(!S.technologyProgress||typeof S.technologyProgress!=='object')S.technologyProgress={};
+  const old=S.technologyProgress['cucitura-pelli'];
+  if(!old||typeof old!=='object')S.technologyProgress['cucitura-pelli']={knowledge:'unknown',evidence:0,craftPractice:0,attempts:0,use:0};
+  const t=S.technologyProgress['cucitura-pelli'];
+  for(const key of ['evidence','craftPractice','attempts','use'])t[key]=Math.max(0,Number(t[key])||0);
+  if(t.knowledge!=='known')t.knowledge='unknown';
+  return t;
+ },
+ step({animalGained=0,roughProduced=0,sewnProduced=0}={}){
+  const t=this.ensure();
+  if(t.knowledge==='known'){
+   if(sewnProduced>0)t.use+=sewnProduced;
+   return false;
+  }
+  // Le sole risorse accumulate non sbloccano nulla: serve una pratica reale.
+  if(animalGained>0)t.evidence+=Math.min(1,animalGained)*.12;
+  if(roughProduced>0)t.craftPractice+=roughProduced;
+  if(t.evidence<2||t.craftPractice<4||roughProduced<=0)return false;
+  // Tentativo tecnico periodico in base all'esperienza, mai un timer gratuito.
+  t.attempts++;
+  const probability=clamp(.05+.005*(t.evidence-2)+.004*(t.craftPractice-4),.05,.35);
+  if(Math.random()>=probability)return false;
+  t.knowledge='known';t.discoveredDay=S.day;
+  return true;
+ }
+};
 const ClothingEngine={
  ensure(r,c){
   r.animalMaterial=clamp(Number(r.animalMaterial)||0,0,Math.max(0,Number(r.material)||0));
   if(!c.clothing)c.clothing={rudimentary:0,sewn:0};
+  if(!c.clothingConfig)c.clothingConfig={priority:0};
+  c.clothingConfig.priority=clamp(Math.round(Number(c.clothingConfig.priority)||0),0,4);
   for(const k of ['rudimentary','sewn'])c.clothing[k]=Math.max(0,Number(c.clothing[k])||0);
  },
  /* Prima dei costi comuni preserva la quota animale quando esistono materiali ordinari;
@@ -1359,40 +1419,41 @@ const ClothingEngine={
   r.animalMaterial=Math.max(0,r.animalMaterial-Math.max(0,amount-nonAnimal));
   r.animalMaterial=Math.min(r.animalMaterial,Math.max(0,r.material));
  },
- craft(r,c,craft){
-  this.ensure(r,c);
-  const remaining=Math.max(0,(Number(craft.artisanCapacity)||0)-(Number(craft.production)||0)-(Number(craft.constructionWork)||0));
-  /* La conoscenza tecnologica sarà collegata successivamente al motore scoperte.
-     Mai sbloccare la cucitura dal solo catalogo editoriale. */
-  const sewn=S?.technologyProgress?.['cucitura-pelli']?.knowledge==='known';
-  for(const k of ['rudimentary','sewn'])c.clothing[k]*=.998;
-  const kind=sewn?'sewn':'rudimentary',cost=sewn?1.4:1;
-  const current=c.clothing.rudimentary+c.clothing.sewn;
-  const need=Math.max(0,(Number(r.pop)||0)-current);
-  const made=Math.min(remaining,need,Math.max(0,r.animalMaterial)/cost);
-  r.animalMaterial=Math.max(0,r.animalMaterial-made*cost);
-  r.material=Math.max(0,r.material-made*cost);
-  c.clothing[kind]+=made;
-  return {kind,produced:made,usedMaterials:made*cost,stocks:{...c.clothing}};
+ sewingKnown(){
+  // Il catalogo Atlante non è conoscenza acquisita. Nessun pulsante di adozione.
+  return S?.technologyProgress?.['cucitura-pelli']?.knowledge==='known';
  },
- exposureRates(c,baseRate){
-  const sexes=DemographySex.ensure(c),rates={m:[],f:[]},people=[];
+ wear(c){
+  this.ensureClothingOnly(c);
+  c.clothing.rudimentary*=.995;
+  c.clothing.sewn*=.998;
+ },
+ ensureClothingOnly(c){
+  if(!c.clothing)c.clothing={rudimentary:0,sewn:0};
+  for(const k of ['rudimentary','sewn'])c.clothing[k]=Math.max(0,Number(c.clothing[k])||0);
+ },
+ distribution(c,baseRate){
+  this.ensureClothingOnly(c);
+  const sexes=DemographySex.ensure(c),rates={m:[],f:[]},allocations={m:[],f:[]};
+  const people=[];
   for(const sex of ['m','f'])for(let month=0;month<sexes[sex].length;month++){
    const count=Math.max(0,Number(sexes[sex][month])||0);
-   if(count>0)people.push({sex,month,count,vulnerability:DemographyV119.vulnerability(month)});
-   rates[sex][month]=baseRate;
+   people.push({sex,month,count,vulnerability:DemographyV119.vulnerability(month)});
   }
-  const tiers=[...new Set(people.map(p=>p.vulnerability))].sort((a,b)=>b-a);
-  let sewn=Math.max(0,c.clothing.sewn),rough=Math.max(0,c.clothing.rudimentary);
-  for(const vulnerability of tiers){
-   const group=people.filter(p=>p.vulnerability===vulnerability),count=group.reduce((n,p)=>n+p.count,0);
-   const high=Math.min(count,sewn);sewn-=high;
-   const low=Math.min(count-high,rough);rough-=low;
-   const protection=count>0?(high*.50+low*.20)/count:0;
-   for(const p of group)rates[p.sex][p.month]=clamp(baseRate*(1-protection),0,1);
+  // Ordine stabile: più vulnerabili prima; a parità, mese e sesso.
+  people.sort((a,b)=>b.vulnerability-a.vulnerability||a.month-b.month||a.sex.localeCompare(b.sex));
+  let sewn=c.clothing.sewn,rough=c.clothing.rudimentary,covered=0;
+  for(const p of people){
+   const high=Math.min(p.count,sewn);sewn-=high;
+   const low=Math.min(p.count-high,rough);rough-=low;
+   const protectedCount=high+low;covered+=protectedCount;
+   allocations[p.sex][p.month]={sewn:high,rudimentary:low,uncovered:p.count-protectedCount};
+   rates[p.sex][p.month]=clamp(baseRate*(1-(high*.50+low*.20)/Math.max(1,p.count)),0,1);
   }
-  return rates;
- }
+  return {rates,allocations,covered,uncovered:Math.max(0,people.reduce((n,p)=>n+p.count,0)-covered)};
+ },
+ exposureRates(c,baseRate){return this.distribution(c,baseRate).rates;}
+
 };
 const FishingEngine={
   waterLevel(d){const x=d?.acqueInterne;if(Number.isFinite(Number(x)))return clamp(Math.round(Number(x)),0,3);const t=String(x||'').trim().toLowerCase();if(!t||t==='nessuna'||t==='assente')return 0;if(t.includes('grandi')||t.includes('zona umida')||t.includes('estuario'))return 3;if(t.includes('fiume')||t.includes('fiumi')||t.includes('lago')||t.includes('laghi'))return 2;if(t.includes('ruscell')||t.includes('stagno')||t.includes('stagni')||t.includes('corso stagionale')||t.includes('corso'))return 1;return 0;},
@@ -2214,10 +2275,14 @@ const CivEngine={
     // modEconomia: usura/bonus attrezzature e produzione simultanea di 8 categorie
     // e 3 infrastrutture, rispettando priorità, lotti e disponibilità materiali.
     const infrastructureBefore=Object.fromEntries(EquipmentEngine.infra.map(k=>[k,Number(c.infrastructure[k])||0]));
-    const materialsBeforeCraft=r.material;
-     const craft=EquipmentEngine.craft(r,c,shares,equipment,herdPlan.containmentLoad);
-     ClothingEngine.commonSpend(r,craft.materialUsed,materialsBeforeCraft);
-     const clothing=ClothingEngine.craft(r,c,craft);
+    ClothingEngine.wear(c);
+    const craft=EquipmentEngine.craft(r,c,shares,equipment,herdPlan.containmentLoad);
+    const clothing={...craft.clothing,distribution:null};
+    const discovery=ClothingDiscovery.step({animalGained:Math.max(0,hunt.materials)+Math.max(0,livestockEarly.materials),
+      roughProduced:craft.clothing.kind==='rudimentary'?craft.clothing.produced:0,
+      sewnProduced:craft.clothing.kind==='sewn'?craft.clothing.produced:0});
+    if(discovery)note('successo','La Cucitura delle pelli',
+      'Dopo numerose prove nella lavorazione delle pelli, gli artigiani hanno trovato un modo per unirle con maggiore efficacia.',id);
     const madeTools=craft.production,construction=craft.construction;
     const foodAvailable=Math.max(0,foodStart+foodGather+hunt.food+fish+harvest+livestockEarly.food);
     const need=this.ration(c);
@@ -2248,7 +2313,7 @@ const CivEngine={
     // pochi giorni senza cibo non producono più stragi istantanee.
     const hungerState=NutritionCohorts.active()?NutritionCohorts.step(c,distribution):HungerEngine.step(c,distribution.ratios);
     const cycle=DemographyV119.applyVitalCycle(c,{births,hungerRatesByBand:hungerState.risks,
-      hungerRate:0,hungerRatesBySexMonth:hungerState.risksBySexMonth||null,exposureRate:clamp(exposureRisk*x.exposureMortality,0,1),exposureRatesBySexMonth:ClothingEngine.exposureRates(c,clamp(exposureRisk*x.exposureMortality,0,1)),regionId:id});
+      hungerRate:0,hungerRatesBySexMonth:hungerState.risksBySexMonth||null,exposureRate:clamp(exposureRisk*x.exposureMortality,0,1),exposureRatesBySexMonth:ClothingEngine.distribution(c,clamp(exposureRisk*x.exposureMortality,0,1)).rates,regionId:id});
     // FIX31: ledger causale atomico rispetto al ciclo vitale.
     // Il motore delle coorti determina gli esiti; civ.last serve solo alla UI.
     if(cycle.births>0)DemographySeasonEngine.recordBirth(cycle.births,r.id);
@@ -7163,6 +7228,9 @@ const CommunitySignals={
 };
 
 function renderHeader(){const count=populations(),food=foodTotal(),prev=S.lastGlobalPop||count;$('timeLabel').textContent=S.settings.technical?`Anno ${year()} · Giorno ${S.day}`:`${((S.day-1)%30)+1}ª alba · ${Math.floor((S.day-1)/30)+1}ª luna · ${seasonNames[season()]}`;$('populationLabel').textContent=`${populationInt(count)} persone`;$('popTrend').textContent=count>prev+.1?'↗':count<prev-.1?'↘':'→';const overview=foodAvailabilitySummary();
+ const materials=Object.values(S.regions).reduce((o,r)=>{const total=Math.max(0,Number(r.material)||0),animal=Math.min(total,Math.max(0,Number(r.animalMaterial)||0));o.total+=total;o.animal+=animal;return o;},{total:0,animal:0});
+ $('materialsTotalLabel').textContent=fmt(materials.total,1)+' totali';
+ $('materialsBreakdownLabel').textContent='Animali '+fmt(materials.animal,1)+' · Comuni '+fmt(materials.total-materials.animal,1);
  $('foodLabel').textContent=`${fmt(overview.total,1)} Cibo`;
  $('foodAutonomy').textContent=`${innerWidth<=690?'≈ ':'Autonomia ≈ '}${overview.autonomy===null?'—':fmt(overview.autonomy,1)+' albe'}`;
  $('foodBtn').title=`Scorte complessive: ${fmt(overview.total,2)} Cibo, incluse eventuali riserve protette e depositi non abitati. Autonomia stimata: ${overview.autonomy===null?'non calcolabile':fmt(overview.autonomy,1)+' albe'} dalle sole provviste prelevabili nei campi abitati, senza futura produzione né deterioramento. I campi non condividono automaticamente il cibo.`;
@@ -8350,19 +8418,22 @@ function craftRegionSettings(regionId){
  const r=reg(regionId);if(!r||r.pop<=0)return '<div class="notice">Non è presente una comunità in questo territorio.</div>';
  const c=CivEngine.ensure(r),last=c.last?.equipment;
  const cats=availableCraftCategories();
- const header=`<p>Gli artigiani producono automaticamente in base alle priorità scelte, ai materiali, al legname e alla disponibilità di lavoro. <strong>—</strong> esclude una produzione. La priorità dell’attività Artigianato determina quanti adulti vi lavorano; qui scegli <em>cosa</em> realizzano.</p>`;
- const select=(kind,k)=>`<select class="modal-select" data-craft-priority="${kind}:${k}" data-craft-region="${regionId}" aria-label="Priorità produzione ${CRAFT_NAMES[k]||k}">${[0,1,2,3,4].map(p=>`<option value="${p}" ${Number((kind==='equipment'?c.equipmentConfig[k]:c.infrastructureConfig[k]).priority)===p?'selected':''}>${p||'—'}</option>`).join('')}</select>`;
+ const groupSelect=key=>`<select class="modal-select" data-craft-priority="group:${key}" data-craft-region="${regionId}">${[0,1,2,3,4].map(p=>`<option value="${p}" ${c.craftGroupPriorities[key]===p?'selected':''}>${p||'—'}</option>`).join('')}</select>`;
+ const header=`<p>Stabilisci l'importanza di Attrezzature e Indumenti. Le priorità delle singole attrezzature sono secondarie.</p><h3 class="craft-heading">Priorità principali</h3><div class="craft-line"><strong>Attrezzature</strong>${groupSelect('equipment')}</div><div class="craft-line"><strong>Indumenti</strong>${groupSelect('clothing')}</div>`;
+ const select=(kind,k)=>`<select class="modal-select" data-craft-priority="${kind}:${k}" data-craft-region="${regionId}" aria-label="Priorità produzione ${CRAFT_NAMES[k]||k}">${[0,1,2,3,4].map(p=>`<option value="${p}" ${Number((kind==='equipment'?c.equipmentConfig[k]:kind==='clothing'?c.clothingConfig:c.infrastructureConfig[k]).priority)===p?'selected':''}>${p||'—'}</option>`).join('')}</select>`;
  const rows=cats.map(k=>{
   const stock=Number(c.tools[k])||0,produced=Number(last?.equipmentProduction?.[k])||0;
-  const extra=S.settings.technical?` · Stock ${fmt(stock,2)} · Prodotte nell'ultimo giorno ${fmt(produced,3)}`:'';
-  const status=craftingStockDescription(stock);
+  const extra=S.settings.technical?` · Prodotte nell'ultimo giorno ${fmt(produced,3)}`:'';
+  const status=`In stock: ${fmt(stock,2)}${S.settings.technical?' unità':''}`;
   return `<div class="craft-line"><div><strong>${CRAFT_NAMES[k]||k}</strong><small>${status}${extra}</small></div>${select('equipment',k)}</div>`;
  }).join('');
  const lockedInfra=!S.unlocked?.infrastrutture;
- const infraHtml=lockedInfra?'<div class="notice">Le infrastrutture non sono ancora conosciute dalla civiltà. Potranno essere costruite solo dopo lo sblocco previsto da eventi o tecnologie.</div>':`<div class="modal-rule"></div><h3 class="craft-heading">Infrastrutture</h3><p>La costruzione condivide il lavoro degli artigiani con le attrezzature.</p>${EquipmentEngine.infra.map(k=>`<div class="craft-line"><div><strong>${CRAFT_NAMES[k]}</strong><small>${S.settings.technical?`Capacità ${fmt(c.infrastructure[k],1)} · Avanzamento ${fmt(c.buildProgress[k]||0,2)}`:'Disponibile per la costruzione'}</small></div>${select('infra',k)}</div>`).join('')}`;
+ const infraHtml=lockedInfra?'':`<div class="modal-rule"></div><h3 class="craft-heading">Infrastrutture</h3><p>La costruzione condivide il lavoro degli artigiani con le attrezzature.</p>${EquipmentEngine.infra.map(k=>`<div class="craft-line"><div><strong>${CRAFT_NAMES[k]}</strong><small>${S.settings.technical?`Capacità ${fmt(c.infrastructure[k],1)} · Avanzamento ${fmt(c.buildProgress[k]||0,2)}`:'Disponibile per la costruzione'}</small></div>${select('infra',k)}</div>`).join('')}`;
  const recent=S.settings.technical?`<div class="notice">Ultimo giorno simulato: capacità artigiana ${fmt(last?.artisanCapacity||0,3)} · attrezzature ${fmt(last?.production||0,3)} · costruzioni ${fmt(last?.construction||0,3)} · materiali consumati ${fmt(last?.materialUsed||0,3)} · legname consumato ${fmt(last?.woodUsed||0,3)}.</div>`: last?.production>0?'<div class="notice">Nell’ultima giornata gli artigiani hanno realizzato nuove attrezzature.</div>': '<div class="notice">Nell’ultima giornata non risultano nuove attrezzature completate. Le produzioni dipendono da lavoro e risorse disponibili.</div>';
- const clothes=`<div class="modal-rule"></div><h3 class="craft-heading">Indumenti</h3><p>Gli indumenti sono prodotti con il lavoro artigianale residuo e la quota animale dei Materiali.</p><div class="craft-line"><div><strong>Materiali animali</strong><small>${fmt(r.animalMaterial||0,2)} su ${fmt(r.material||0,2)} Materiali totali</small></div></div><div class="craft-line"><div><strong>Indumenti rudimentali</strong><small>${fmt(c.clothing?.rudimentary||0,2)} · Protezione di base</small></div></div><div class="craft-line"><div><strong>Indumenti cuciti</strong><small>${fmt(c.clothing?.sewn||0,2)} · Richiedono Cucitura delle pelli</small></div></div>`;
- return header+`<h3 class="craft-heading">Attrezzature conosciute</h3><div class="craft-list">${rows||'<p>Nessuna attrezzatura ancora disponibile.</p>'}</div>`+infraHtml+clothes+recent+techPiePanel('Proporzione delle attrezzature prodotte',techProductionRows('craft',regionId),'attrezzature',displayName(regionId));
+ const distribution=ClothingEngine.distribution(c,0);
+ const lastClothes=c.last?.clothing;
+ const clothes=`<div class="modal-rule"></div><h3 class="craft-heading">Indumenti</h3><p>La produzione segue la priorità principale.</p><div class="craft-line"><div><strong>Materiali animali</strong><small>${S.settings.technical?`${fmt(r.animalMaterial||0,2)} su ${fmt(r.material||0,2)} Materiali totali`:craftingStockDescription(r.animalMaterial||0)}</small></div></div><div class="craft-line"><div><strong>Indumenti rudimentali</strong><small>${S.settings.technical?`${fmt(c.clothing?.rudimentary||0,2)} · Protezione di base`:`In stock: ${fmt(c.clothing?.rudimentary||0,2)}`}</small></div></div>${ClothingEngine.sewingKnown()?`<div class="craft-line"><div><strong>Indumenti cuciti</strong><small>${S.settings.technical?fmt(c.clothing?.sewn||0,2):`In stock: ${fmt(c.clothing?.sewn||0,2)}`}</small></div></div>`:""}${S.settings.technical?`<div class="craft-line"><div><strong>Copertura della comunità</strong><small>${fmt(distribution.covered,1)} protetti · ${fmt(distribution.uncovered,1)} senza indumenti · ${fmt(lastClothes?.produced||0,2)} prodotti nell'ultima alba</small></div></div>`:""}`;
+ return header+`<h3 class="craft-heading">Attrezzature</h3><div class="craft-list">${rows||'<p>Nessuna attrezzatura ancora disponibile.</p>'}</div>`+infraHtml+clothes+recent+techPiePanel('Proporzione delle attrezzature prodotte',techProductionRows('craft',regionId),'attrezzature',displayName(regionId));
 }
 function showCraftDirective(preferred=null){
  const inhabited=Object.values(S.regions).filter(r=>r.pop>0);
@@ -8372,14 +8443,14 @@ function showCraftDirective(preferred=null){
  openModal(modalShell('DIRETTIVA · ARTIGIANATO','Lavori degli artigiani',body));
 }
 function setCraftPriority(regionId,kind,key,priority){
- const r=reg(regionId),isEquipment=kind==='equipment',isInfra=kind==='infra';
+ const r=reg(regionId),isEquipment=kind==='equipment',isInfra=kind==='infra',isClothing=kind==='clothing',isGroup=kind==='group';
  if(!r||r.pop<=0||!Number.isInteger(priority)||priority<0||priority>4)return false;
  if(isEquipment&&(!EquipmentEngine.keys.includes(key)||!S.unlocked?.[key]))return false;
  if(isInfra&&(!EquipmentEngine.infra.includes(key)||!S.unlocked?.infrastrutture))return false;
- if(!isEquipment&&!isInfra)return false;
- const c=CivEngine.ensure(r),cfg=isEquipment?c.equipmentConfig[key]:c.infrastructureConfig[key];
+ if(!isEquipment&&!isInfra&&!isClothing&&!isGroup)return false;
+ const c=CivEngine.ensure(r),cfg=isGroup&&['equipment','clothing'].includes(key)?c.craftGroupPriorities:isEquipment?c.equipmentConfig[key]:isClothing&&key==='indumenti'?c.clothingConfig:isInfra?c.infrastructureConfig[key]:null;
  if(!cfg)return false;
- cfg.priority=priority;save();return true;
+ if(isGroup)cfg[key]=priority;else cfg.priority=priority;save();return true;
 }
 
 function socialExperiencePanel(){
@@ -9536,6 +9607,11 @@ function showInfo(kind){const count=populations();let intro='',title='',data='';
    <div class="region-block"><h3>Fertilità per donna</h3>${DEMOGRAPHY_FERTILITY.map(v=>`<div class="region-data"><span>${v.from}–${v.to-1} anni</span><strong>${fmt(v.rate,3)} nascite/anno</strong></div>`).join('')}</div>
    </details>`;
  }
+ }else if(kind==='materials'){
+ intro='LE RISORSE DELLA COMUNITÀ';title='Scorte di materiali';
+ const regions=Object.values(S.regions),items=regions.map(r=>{const total=Math.max(0,Number(r.material)||0),animal=Math.min(total,Math.max(0,Number(r.animalMaterial)||0));return {r,total,animal,ordinary:total-animal};});
+ const sums=items.reduce((a,x)=>({total:a.total+x.total,animal:a.animal+x.animal,ordinary:a.ordinary+x.ordinary}),{total:0,animal:0,ordinary:0});
+ data=`<p>I materiali sono conservati nei singoli territori. La quota animale è compresa nel totale, non si aggiunge ad esso.</p><div class="mc-metrics">${MetricsEngine.indicator('Materiali complessivi',fmt(sums.total,1),'Tutti i territori')}${MetricsEngine.indicator('Materiali animali',fmt(sums.animal,1),'Compresi nel totale')}${MetricsEngine.indicator('Materiali comuni',fmt(sums.ordinary,1),'Differenza fra totale e quota animale')}</div>${items.filter(x=>x.r.pop>0||x.total>0).map(x=>`<div class="region-block"><h3>${esc(displayName(x.r.id))}</h3><div class="region-data"><span>Materiali complessivi</span><strong>${fmt(x.total,2)}</strong></div><div class="region-data"><span>Materiali animali</span><strong>${fmt(x.animal,2)}</strong></div><div class="region-data"><span>Materiali comuni</span><strong>${fmt(x.ordinary,2)}</strong></div>${S.settings.technical?`<div class="notice">Le scorte vengono utilizzate dalle attività produttive del territorio. Non vengono condivise automaticamente fra campi.</div>`:''}</div>`).join('')||'<p>Non risultano scorte disponibili.</p>'}`;
  }else if(kind==='food'){
  intro='IL SOSTENTAMENTO';title='Le provviste della civiltà';
  const rows=Object.values(S.regions).filter(r=>r.pop>0).map(r=>`<div class="region-data"><span>${esc(displayName(r.id))}</span><strong>${S.settings.technical?`${fmt(r.food,1)} unità · ${fmt(r.food/(CivEngine.ration(CivEngine.ensure(r))||1),1)} giorni`:localFoodStatus(r)+' · '+localFoodAutonomy(r).toLowerCase()+' autonomia'}</strong></div>`).join('');
@@ -9730,7 +9806,7 @@ function panZoom(n){const oldZoom=ui.zoom,newZoom=clamp(oldZoom+n,.8,2.2),cx=550
 function exportGame(){if(!canSave()){announce('Completa la decisione prima di esportare.');return;}const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`MioCiv_demo_giorno_${S.day}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),500);announce('Partita esportata in formato JSON.');}
 function bind(){
  $('workTutorialBtn').onclick=()=>WorkTutorial.start();
- $('brand').onclick=()=>showInfo('population');$('populationBtn').onclick=()=>showInfo('population');$('foodBtn').onclick=()=>showInfo('food');$('workBtn').onclick=()=>WorkDashboard.show();$('moraleBtn').onclick=()=>showInfo('morale');$('settingsBtn').onclick=showSettings;$('societyBtn').onclick=showSociety;$('policiesBtn').onclick=showPolicies;$('expeditionsBtn').onclick=showExpeditions;
+ $('brand').onclick=()=>showInfo('population');$('populationBtn').onclick=()=>showInfo('population');$('foodBtn').onclick=()=>showInfo('food');$('materialsPanel').onclick=()=>showInfo('materials');$('workBtn').onclick=()=>WorkDashboard.show();$('moraleBtn').onclick=()=>showInfo('morale');$('settingsBtn').onclick=showSettings;$('societyBtn').onclick=showSociety;$('policiesBtn').onclick=showPolicies;$('expeditionsBtn').onclick=showExpeditions;
  $('toggleLeft').onclick=()=>{const w=$('app').querySelector('.workspace');w.classList.toggle('left-collapsed');if(innerWidth<=1050)w.classList.add('right-collapsed')};
  $('toggleRight').onclick=()=>{const w=$('app').querySelector('.workspace');w.classList.toggle('right-collapsed');if(innerWidth<=1050)w.classList.add('left-collapsed')};
  $('regionClose').onclick=()=>{$('regionDrawer').hidden=true;ui.selected=null;renderMap()};$('closeModal').onclick=()=>{if(S.pending){announce('La storia non può proseguire finché non scegli.');return;}closeModal();};$('overlay').addEventListener('click',e=>{if(e.target===$('overlay')&&!S.pending)closeModal()});
