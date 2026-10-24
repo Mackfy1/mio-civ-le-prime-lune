@@ -57,6 +57,8 @@ jobs:
         run: google-chrome --version
       - name: Sonda browser del repository
         run: python3 Modularizzazione/tools/browser_probe.py
+      - name: Incontri predatori senza duplicazione delle conseguenze
+        run: node Modularizzazione/tools/test_release_predator_once.mjs
       - name: Test salvataggio progetto Atlante 23 ottobre
         run: |
           if test -f Modularizzazione/tools/test_atlante23_save_reload.mjs; then
