@@ -153,6 +153,12 @@ const UnifiedCatalogRules44={
        continue;
       }
 
+      if(a?.op==='technology.cucitura.experience'){
+       if(raw.schema!==this.schema||!this.exact(a,['op','kind','value'])||
+          !['evidence','craftPractice'].includes(a.kind)||!Number.isInteger(a.value)||
+          a.value<1||a.value>2)throw Error('Esperienza Cucitura non valida: '+e.id);
+       continue;
+      }
       if(a?.op==='species.knowledge.gain'){
        if(raw.schema!==this.schema||!e.conditions.some(c=>c.op==='species.match')||!SpeciesKnowledgeContract13.valid(a))throw Error('Conoscenza specie senza condizione coerente: '+e.id);
        continue;
