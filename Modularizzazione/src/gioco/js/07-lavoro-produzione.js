@@ -219,7 +219,7 @@ const EquipmentEngine={
     r.material=material;r.animalMaterial=animal;r.wood=wood;
     result.clothing.stocks={...c.clothing};
     for(const k of this.keys)c.tools[k]=Math.max(0,result.equipmentStock[k]);
-    result.artisansUsed=perWorker>0?Math.min(artisans,(result.production+result.constructionWork)/perWorker):0;
+    result.artisansUsed=perWorker>0?Math.min(artisans,(result.production+result.constructionWork+result.clothing.produced)/perWorker):0;
     return result;
   }
 };
