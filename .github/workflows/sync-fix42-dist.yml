@@ -1,53 +1,9 @@
-name: Mio Civ - sincronizza HTML release
+name: Mio Civ - archivio sync FIX42 (disattivato)
 on:
-  push:
-    branches: [release/fix42-atlante23-ci-20261024]
-    paths:
-      - 'Modularizzazione/src/**'
-      - 'Modularizzazione/tools/browser_probe.py'
-      - '.github/workflows/sync-fix42-dist.yml'
   workflow_dispatch:
-permissions:
-  contents: write
-concurrency:
-  group: fix42-dist-release
-  cancel-in-progress: false
 jobs:
-  sync:
-    if: github.actor != 'github-actions[bot]'
+  storico:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: release/fix42-atlante23-ci-20261024
-          fetch-depth: 0
-      - name: Ricostruisci HTML da sorgenti
-        run: python3 Modularizzazione/tools/build.py --allow-changes
-      - name: Aggiorna impronte delle build
-        run: |
-          python3 - <<'PY'
-          import json,sys
-          from pathlib import Path
-          sys.path.insert(0,'Modularizzazione/tools')
-          from build import git_blob_sha
-          for name in ('gioco','atlante'):
-              config=Path('Modularizzazione/config')/(name+'.json')
-              obj=json.loads(config.read_text(encoding='utf-8'))
-              data=(Path('Modularizzazione')/obj['output']).read_bytes()
-              obj['base']['git_blob_sha']=git_blob_sha(data)
-              obj['base']['bytes']=len(data)
-              config.write_text(json.dumps(obj,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
-          PY
-          python3 Modularizzazione/tools/build.py --check
-          node Modularizzazione/tools/test_static.mjs
-          node Modularizzazione/tools/test_institutions.mjs
-          node Modularizzazione/tools/test_progetto23_contratti.mjs
-      - name: Commit versioni sincronizzate
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Modularizzazione/config/gioco.json Modularizzazione/config/atlante.json Modularizzazione/dist/MioCiv_Gioco_Modulare_CANDIDATO.html Modularizzazione/dist/MioCiv_Atlante_Modulare_CANDIDATO.html
-          if ! git diff --cached --quiet; then
-            git commit -m "build: rigenera Atlante e aggiorna fingerprint della release"
-            git push origin HEAD:release/fix42-atlante23-ci-20261024
-          fi
+      - name: Pipeline storica sostituita
+        run: echo "Usare Mio Civ - Pipeline permanente per tutte le prossime release."
