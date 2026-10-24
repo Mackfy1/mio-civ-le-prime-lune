@@ -1,0 +1,272 @@
+{
+  "schema": "miociv-technology-catalog/1.0",
+  "basics": [
+    {
+      "id": "raccolta",
+      "title": "Raccolta",
+      "description": "Riconoscimento di frutti, radici, semi e tuberi comuni"
+    },
+    {
+      "id": "caccia",
+      "title": "Caccia",
+      "description": "Inseguimento, avvicinamento, caccia di gruppo e finitura della preda"
+    },
+    {
+      "id": "macellazione",
+      "title": "Macellazione",
+      "description": "Separazione di carne, pelle, ossa, tendini e grasso"
+    },
+    {
+      "id": "fuoco",
+      "title": "Fuoco",
+      "description": "Accensione, mantenimento, cucina, riscaldamento e difesa dagli animali"
+    },
+    {
+      "id": "pietra",
+      "title": "Lavorazione della pietra",
+      "description": "Schegge, lame grezze, raschiatoi e punte semplici"
+    },
+    {
+      "id": "legno",
+      "title": "Lavorazione del legno",
+      "description": "Bastoni, aste, lance e utensili semplici"
+    },
+    {
+      "id": "pelli",
+      "title": "Pelli",
+      "description": "Scuoiatura e trattamento rudimentale per vesti e coperture"
+    },
+    {
+      "id": "fibre",
+      "title": "Fibre e legature",
+      "description": "Corde semplici in fibre, tendini o pelle"
+    },
+    {
+      "id": "riparo",
+      "title": "Riparo",
+      "description": "Capanne temporanee, tende e ripari naturali"
+    },
+    {
+      "id": "trasporto",
+      "title": "Trasporto",
+      "description": "Sacche in pelle, cesti rudimentali e fasci"
+    },
+    {
+      "id": "esplorazione",
+      "title": "Esplorazione",
+      "description": "Piste, punti di riferimento e ricerca d'acqua"
+    },
+    {
+      "id": "fauna",
+      "title": "Conoscenza animale",
+      "description": "Specie locali, tracce, comportamenti e pericoli; non conoscenza universale delle specie"
+    },
+    {
+      "id": "combattimento",
+      "title": "Combattimento",
+      "description": "Uso rudimentale di lance, pietre e bastoni"
+    },
+    {
+      "id": "cooperazione",
+      "title": "Cooperazione",
+      "description": "Divisione spontanea dei compiti e trasmissione orale"
+    }
+  ],
+  "technologies": [
+    {
+      "id": "utensili-compositi",
+      "title": "Utensili compositi",
+      "group": "Attrezzature",
+      "description": "Immanicatura e assemblaggio perfezionati.",
+      "kind": "migliorativa",
+      "prerequisites": [
+        "pietra",
+        "legno",
+        "fibre"
+      ],
+      "domains": [
+        "artigianato",
+        "caccia",
+        "raccolta"
+      ],
+      "effects": [
+        {
+          "description": "Riduzione dell'usura e maggiore affidabilità delle attrezzature; da verificare con EquipmentEngine.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Esperienza pratica, osservazione e sperimentazione da dettagliare.",
+      "diffusion": "ricambio-attrezzature",
+      "implementation": "proposta",
+      "historicalNotes": "Da verificare rispetto al contesto cronologico e ambientale della partita.",
+      "enabled": true
+    },
+    {
+      "id": "cucitura-pelli",
+      "title": "Cucitura delle pelli",
+      "group": "Protezione",
+      "description": "Punzoni e aghi adatti a unire le pelli.",
+      "kind": "abilitante",
+      "prerequisites": [
+        "pelli",
+        "macellazione"
+      ],
+      "domains": [
+        "salute",
+        "riparo"
+      ],
+      "effects": [
+        {
+          "description": "Migliore protezione dal freddo; richiede un contratto controllato con il motore della salute.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Esperienza pratica, osservazione e sperimentazione da dettagliare.",
+      "diffusion": "pratica",
+      "implementation": "proposta",
+      "historicalNotes": "Da verificare rispetto al contesto cronologico e ambientale della partita.",
+      "enabled": true
+    },
+    {
+      "id": "conservazione-alimenti",
+      "title": "Conservazione alimentare",
+      "group": "Alimentazione",
+      "description": "Essiccazione, affumicatura e trattamento delle scorte.",
+      "kind": "trasformativa",
+      "prerequisites": [
+        "fuoco",
+        "macellazione",
+        "raccolta"
+      ],
+      "domains": [
+        "scorte",
+        "alimentazione"
+      ],
+      "effects": [
+        {
+          "description": "Riduzione del deterioramento per risorse idonee, senza moltiplicatori cumulativi.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Esperienza pratica, osservazione e sperimentazione da dettagliare.",
+      "diffusion": "pratica",
+      "implementation": "proposta",
+      "historicalNotes": "Da verificare rispetto al contesto cronologico e ambientale della partita.",
+      "enabled": true
+    },
+    {
+      "id": "propulsore-lance",
+      "title": "Propulsore per lance",
+      "group": "Caccia",
+      "description": "Uso di un propulsore per aumentare la portata delle lance.",
+      "kind": "migliorativa",
+      "prerequisites": [
+        "caccia",
+        "legno",
+        "pietra"
+      ],
+      "domains": [
+        "caccia",
+        "sicurezza"
+      ],
+      "effects": [
+        {
+          "description": "Nuova tecnica di caccia; parametri e rischi da valutare sul motore fauna.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Esperienza pratica, osservazione e sperimentazione da dettagliare.",
+      "diffusion": "ricambio-attrezzature",
+      "implementation": "proposta",
+      "historicalNotes": "Da verificare rispetto al contesto cronologico e ambientale della partita.",
+      "enabled": true
+    },
+    {
+      "id": "reti-trappole",
+      "title": "Reti e trappole",
+      "group": "Caccia e pesca",
+      "description": "Dispositivi di cattura più elaborati.",
+      "kind": "abilitante",
+      "prerequisites": [
+        "fibre",
+        "caccia",
+        "fauna"
+      ],
+      "domains": [
+        "caccia",
+        "pesca"
+      ],
+      "effects": [
+        {
+          "description": "Nuove strategie e condizioni di cattura, non bonus indiscriminati.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Esperienza pratica, osservazione e sperimentazione da dettagliare.",
+      "diffusion": "ricambio-attrezzature",
+      "implementation": "proposta",
+      "historicalNotes": "Da verificare rispetto al contesto cronologico e ambientale della partita.",
+      "enabled": true
+    },
+    {
+      "id": "contenitori-perfezionati",
+      "title": "Contenitori perfezionati",
+      "group": "Trasporto",
+      "description": "Recipienti più solidi e meglio adattati alle risorse.",
+      "kind": "migliorativa",
+      "prerequisites": [
+        "trasporto",
+        "fibre"
+      ],
+      "domains": [
+        "scorte",
+        "raccolta"
+      ],
+      "effects": [
+        {
+          "description": "Miglior trasporto e minori dispersioni, se supportati dalle meccaniche.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Esperienza pratica, osservazione e sperimentazione da dettagliare.",
+      "diffusion": "ricambio-attrezzature",
+      "implementation": "proposta",
+      "historicalNotes": "Da verificare rispetto al contesto cronologico e ambientale della partita.",
+      "enabled": true
+    },
+    {
+      "id": "ripari-durevoli",
+      "title": "Ripari durevoli",
+      "group": "Insediamenti",
+      "description": "Strutture più resistenti e meglio protette.",
+      "kind": "trasformativa",
+      "prerequisites": [
+        "riparo",
+        "legno",
+        "fibre"
+      ],
+      "domains": [
+        "infrastrutture",
+        "salute"
+      ],
+      "effects": [
+        {
+          "description": "Evoluzione delle infrastrutture esistenti, con costi e protezione da definire.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Esperienza pratica, osservazione e sperimentazione da dettagliare.",
+      "diffusion": "infrastruttura",
+      "implementation": "proposta",
+      "historicalNotes": "Da verificare rispetto al contesto cronologico e ambientale della partita.",
+      "enabled": true
+    }
+  ]
+}
