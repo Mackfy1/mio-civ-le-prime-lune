@@ -226,7 +226,7 @@ const DemographyV119={
     }
     DemographySex.sync(c);
   },
-  applyVitalCycle(c,{births,hungerRate,exposureRate,hungerRatesByBand=null,hungerRatesBySexMonth=null,regionId=''}){
+  applyVitalCycle(c,{births,hungerRate,exposureRate,hungerRatesByBand=null,hungerRatesBySexMonth=null,exposureRatesBySexMonth=null,regionId=''}){
     const r={births:0,natural:0,hunger:0,exposure:0},sexes=DemographySex.ensure(c);
     const rng=DemographyDiscrete.random('ciclo',S?.world?.seed||0,S?.day||0,regionId);
     for(const sex of ['m','f']){
@@ -239,7 +239,7 @@ const DemographyV119={
         const ageSpecificRisk=hungerRatesBySexMonth?.[sex]?.[i]??(Array.isArray(hungerRatesByBand)?hungerRatesByBand[FoodDistributionEngine.bandAtMonth(i)]:hungerRate);
         const hunger=DemographyDiscrete.binomial(afterNatural,clamp((Number(ageSpecificRisk)||0)*vulnerability,0,1),rng);
         const afterHunger=afterNatural-hunger;
-        const exposure=DemographyDiscrete.binomial(afterHunger,clamp(exposureRate*vulnerability,0,1),rng);
+        const exposure=DemographyDiscrete.binomial(afterHunger,clamp((exposureRatesBySexMonth?.[sex]?.[i]??exposureRate)*vulnerability,0,1),rng);
         arr[i]=afterHunger-exposure;
         r.natural+=natural;r.hunger+=hunger;r.exposure+=exposure;
       }

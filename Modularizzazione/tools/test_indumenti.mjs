@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';import {execFileSync} from 'node:child_process';
+const root=new URL('../src/gioco/js/',import.meta.url);for(const file of ['07-lavoro-produzione.js','09-demografia-coorti.js','13-civilta.js'])execFileSync('node',['--check',new URL(file,root).pathname]);
+const source=fs.readFileSync(new URL('07-lavoro-produzione.js',root),'utf8');const pos=source.indexOf('const ClothingEngine=');assert.ok(pos>0);
+const ctx={clamp:(x,a,b)=>Math.min(b,Math.max(a,x)),S:{},DemographySex:{ensure:c=>c.sexMonths},DemographyV119:{vulnerability:i=>i===0?2:1}};
+vm.createContext(ctx);vm.runInContext(source.slice(pos)+'\nthis.ClothingEngine=ClothingEngine;',ctx);
+const engine=ctx.ClothingEngine;
+const region={material:20,animalMaterial:8,pop:10},civ={clothing:{rudimentary:0,sewn:0},sexMonths:{m:[3,2],f:[3,2]}};
+engine.ensure(region,civ);const basic=engine.craft(region,civ,{artisanCapacity:5,production:1,constructionWork:1});assert.equal(basic.produced,3);assert.equal(region.material,17);assert.equal(region.animalMaterial,5);assert.equal(civ.clothing.rudimentary,3);
+const risks=engine.exposureRates(civ,.1);assert.ok(risks.f[0]<.1);assert.equal(risks.m[1],.1);
+const before=region.material;region.material-=7;engine.commonSpend(region,7,before);assert.equal(region.material,10);assert.equal(region.animalMaterial,5);
+const before2=region.material;region.material-=8;engine.commonSpend(region,8,before2);assert.equal(region.material,2);assert.equal(region.animalMaterial,2);
+region.material=2;region.animalMaterial=20;engine.ensure(region,civ);assert.equal(region.animalMaterial,2);
+ctx.S.technologyProgress={'cucitura-pelli':{knowledge:'known'}};region.material=12;region.animalMaterial=12;const sewn=engine.craft(region,civ,{artisanCapacity:2,production:0,constructionWork:0});assert.equal(sewn.kind,'sewn');assert.ok(sewn.produced>0);assert.ok(engine.exposureRates(civ,.1).f[0]<=risks.f[0]);
+const demography=fs.readFileSync(new URL('09-demografia-coorti.js',root),'utf8');const cycle=fs.readFileSync(new URL('13-civilta.js',root),'utf8');assert.ok(demography.includes('exposureRatesBySexMonth?.[sex]?.[i]'));assert.ok(cycle.includes('ClothingEngine.commonSpend(r,craft.materialUsed,materialsBeforeCraft)'));assert.ok(cycle.includes('ClothingEngine.exposureRates(c,'));
+console.log('PASS: contabilità materiali, uso residuo artigiani, coorti protette, mortalità con rischio differenziato e limite sottorisorsa');

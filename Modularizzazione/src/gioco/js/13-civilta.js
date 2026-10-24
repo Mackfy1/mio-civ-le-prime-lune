@@ -20,7 +20,7 @@ const CivEngine={
     if(!c.last)c.last={};if(!c.tools)c.tools={};LivestockEngine.normalize(c);AgricultureEngine.normalize(c);
     if(!c.infrastructure)c.infrastructure={abitazioni:0,stoccaggio:0,contenimento:0};
     if(!c.buildProgress)c.buildProgress={abitazioni:0,stoccaggio:0,contenimento:0};
-    if(!c.skills)c.skills={...EXCEL_CIV_MODEL.initialSkills};SkillsEngine.ensure(c);EquipmentEngine.ensure(c);HealthEngine.normalize(c,p);return c;
+    if(!c.skills)c.skills={...EXCEL_CIV_MODEL.initialSkills};SkillsEngine.ensure(c);EquipmentEngine.ensure(c);ClothingEngine.ensure(r,c);HealthEngine.normalize(c,p);return c;
   },
   theoreticalWorkers(c){return DemographyV119.summary(c).reduce((n,b)=>n+b.workers,0);},
   workers(c){const base=NutritionCohorts.active()?NutritionCohorts.workerCapacity(c):HungerEngine.workerCapacity(c);const healthyBase=this.theoreticalWorkers(c);const fatigue=healthyBase>0?clamp(base/healthyBase,0,1):1;return Math.max(0,base-HealthEngine.workersLost(c)*fatigue);},
@@ -87,12 +87,16 @@ const CivEngine={
       Math.max(0,stockPlan.accessibleStart+foodGather+hunt.food+fish+harvest));
     let newMaterials=extracted+hunt.materials+livestockEarly.materials;
     r.material=Math.max(0,r.material+newMaterials);
+     r.animalMaterial=Math.min(r.material,Math.max(0,r.animalMaterial||0)+Math.max(0,hunt.materials)+Math.max(0,livestockEarly.materials));
     r.wood+=woodGather;r.medicinal+=medicineGather;
     const health=HealthEngine.step(r);
     // modEconomia: usura/bonus attrezzature e produzione simultanea di 8 categorie
     // e 3 infrastrutture, rispettando priorità, lotti e disponibilità materiali.
     const infrastructureBefore=Object.fromEntries(EquipmentEngine.infra.map(k=>[k,Number(c.infrastructure[k])||0]));
-    const craft=EquipmentEngine.craft(r,c,shares,equipment,herdPlan.containmentLoad);
+    const materialsBeforeCraft=r.material;
+     const craft=EquipmentEngine.craft(r,c,shares,equipment,herdPlan.containmentLoad);
+     ClothingEngine.commonSpend(r,craft.materialUsed,materialsBeforeCraft);
+     const clothing=ClothingEngine.craft(r,c,craft);
     const madeTools=craft.production,construction=craft.construction;
     const foodAvailable=Math.max(0,foodStart+foodGather+hunt.food+fish+harvest+livestockEarly.food);
     const need=this.ration(c);
@@ -123,7 +127,7 @@ const CivEngine={
     // pochi giorni senza cibo non producono più stragi istantanee.
     const hungerState=NutritionCohorts.active()?NutritionCohorts.step(c,distribution):HungerEngine.step(c,distribution.ratios);
     const cycle=DemographyV119.applyVitalCycle(c,{births,hungerRatesByBand:hungerState.risks,
-      hungerRate:0,hungerRatesBySexMonth:hungerState.risksBySexMonth||null,exposureRate:clamp(exposureRisk*x.exposureMortality,0,1),regionId:id});
+      hungerRate:0,hungerRatesBySexMonth:hungerState.risksBySexMonth||null,exposureRate:clamp(exposureRisk*x.exposureMortality,0,1),exposureRatesBySexMonth:ClothingEngine.exposureRates(c,clamp(exposureRisk*x.exposureMortality,0,1)),regionId:id});
     // FIX31: ledger causale atomico rispetto al ciclo vitale.
     // Il motore delle coorti determina gli esiti; civ.last serve solo alla UI.
     if(cycle.births>0)DemographySeasonEngine.recordBirth(cycle.births,r.id);
@@ -190,7 +194,7 @@ const CivEngine={
       stockShortageBecauseReserve:shortageBecauseReserve,stockProtectedEnd:r.protectedFood,
       stockHumanWithdrawal:Math.max(0,consumed-freshlyProduced),
       youngBirths:cycle.births,naturalDeaths:cycle.natural,hungerDeaths:hunger,exposureDeaths:exposure,ageBands:DemographyV119.summary(c),
-      foodDecay,forageDecay,health,injured:HealthEngine.totals(c),medicalStock:r.medicinal,hunted:hunt.kills,harvested:foodGather,huntFood:hunt.food,workByActivity:{...shares,avvicinamentoDiretto:plan.directReserved||0},predatorWorkLost:predatorWork.loss,unusedWork:Math.max(0,work-used),
+      foodDecay,forageDecay,clothing,health,injured:HealthEngine.totals(c),medicalStock:r.medicinal,hunted:hunt.kills,harvested:foodGather,huntFood:hunt.food,workByActivity:{...shares,avvicinamentoDiretto:plan.directReserved||0},predatorWorkLost:predatorWork.loss,unusedWork:Math.max(0,work-used),
       fish,extracted,extractionByType:{materiali:extracted},huntBySpecies:hunt.bySpecies||{},lastAlba:S.day,toolProduction:madeTools,construction,housingCoverage,skills:skillsResult,equipment:{...craft,coverage:equipment.coverage,multiplier:equipment.mult},
       farming:{...farming,name:c.crop.name,days:c.crop.days,potential:c.crop.potential},
       workPlan:{initial:plan.first,planned:{...plan.assignments},priorities:{...plan.priorities},eligible:{...plan.eligible},unassigned:plan.unused,cohorts:plan.cohorts||[]},

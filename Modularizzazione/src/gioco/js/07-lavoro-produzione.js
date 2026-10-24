@@ -261,3 +261,55 @@ const SkillsEngine={
 };
 
 const EXCEL_FISHING_MODEL={"params":{"inlandGrowth":0.8,"kgPerFisher":7.0,"kgPerFood":17.5,"initialFraction":0.8,"coastFactor":1.0,"coastBandKm":1.0,"coastBiomassKgHa":60.0,"coastGrowth":0.8},"regions":{"r1":{"waterLevel":2,"factorInland":0.5,"inlandMax":2571.4285714285716,"inland":2133.5827341215318,"coastKm":0.0,"marineHabitat":0.0,"marineMax":0.0,"marine":0.0,"marineGrowth":0},"r2":{"waterLevel":3,"factorInland":1.0,"inlandMax":6428.571428571428,"inland":5333.956835303831,"coastKm":0.0,"marineHabitat":0.0,"marineMax":0.0,"marine":0.0,"marineGrowth":0},"r3":{"waterLevel":2,"factorInland":0.5,"inlandMax":2185.714285714286,"inland":1813.5453240033016,"coastKm":0.0,"marineHabitat":0.0,"marineMax":0.0,"marine":0.0,"marineGrowth":0},"r4":{"waterLevel":1,"factorInland":0.15,"inlandMax":171.42857142857142,"inland":142.23884894143532,"coastKm":0.0,"marineHabitat":0.0,"marineMax":0.0,"marine":0.0,"marineGrowth":0},"r5":{"waterLevel":2,"factorInland":0.8,"inlandMax":3857.1428571428573,"inland":3200.3741011822995,"coastKm":5.0,"marineHabitat":5.0,"marineMax":1714.2857142857142,"marine":1422.3884894143544,"marineGrowth":0.8},"r6":{"waterLevel":3,"factorInland":1.0,"inlandMax":21857.14285714286,"inland":17774.930668080353,"coastKm":10.0,"marineHabitat":10.0,"marineMax":3428.5714285714284,"marine":2518.7040202245435,"marineGrowth":0.8},"r7":{"waterLevel":0,"factorInland":0.0,"inlandMax":0.0,"inland":0.0,"coastKm":0.0,"marineHabitat":0.0,"marineMax":0.0,"marine":0.0,"marineGrowth":0},"r8":{"waterLevel":0,"factorInland":0.0,"inlandMax":0.0,"inland":0.0,"coastKm":0.0,"marineHabitat":0.0,"marineMax":0.0,"marine":0.0,"marineGrowth":0},"r9":{"waterLevel":0,"factorInland":0.0,"inlandMax":0.0,"inland":0.0,"coastKm":10.0,"marineHabitat":10.0,"marineMax":3428.5714285714284,"marine":2844.7769788287087,"marineGrowth":0.8},"r10":{"waterLevel":0,"factorInland":0.0,"inlandMax":0.0,"inland":0.0,"coastKm":10.0,"marineHabitat":10.0,"marineMax":3428.5714285714284,"marine":2844.7769788287087,"marineGrowth":0.8}}};
+
+
+/* Indumenti: produzione fisica tramite lavoro residuo dell'Artigianato.
+   animalMaterial è una sottocomponente di r.material, MAI una seconda riserva aggiuntiva. */
+const ClothingEngine={
+ ensure(r,c){
+  r.animalMaterial=clamp(Number(r.animalMaterial)||0,0,Math.max(0,Number(r.material)||0));
+  if(!c.clothing)c.clothing={rudimentary:0,sewn:0};
+  for(const k of ['rudimentary','sewn'])c.clothing[k]=Math.max(0,Number(c.clothing[k])||0);
+ },
+ /* Prima dei costi comuni preserva la quota animale quando esistono materiali ordinari;
+    l'eventuale consumo residuo riduce invece anche la quota animale. */
+ commonSpend(r,amount,before){
+  const nonAnimal=Math.max(0,before-r.animalMaterial);
+  r.animalMaterial=Math.max(0,r.animalMaterial-Math.max(0,amount-nonAnimal));
+  r.animalMaterial=Math.min(r.animalMaterial,Math.max(0,r.material));
+ },
+ craft(r,c,craft){
+  this.ensure(r,c);
+  const remaining=Math.max(0,(Number(craft.artisanCapacity)||0)-(Number(craft.production)||0)-(Number(craft.constructionWork)||0));
+  /* La conoscenza tecnologica sarà collegata successivamente al motore scoperte.
+     Mai sbloccare la cucitura dal solo catalogo editoriale. */
+  const sewn=S?.technologyProgress?.['cucitura-pelli']?.knowledge==='known';
+  for(const k of ['rudimentary','sewn'])c.clothing[k]*=.998;
+  const kind=sewn?'sewn':'rudimentary',cost=sewn?1.4:1;
+  const current=c.clothing.rudimentary+c.clothing.sewn;
+  const need=Math.max(0,(Number(r.pop)||0)-current);
+  const made=Math.min(remaining,need,Math.max(0,r.animalMaterial)/cost);
+  r.animalMaterial=Math.max(0,r.animalMaterial-made*cost);
+  r.material=Math.max(0,r.material-made*cost);
+  c.clothing[kind]+=made;
+  return {kind,produced:made,usedMaterials:made*cost,stocks:{...c.clothing}};
+ },
+ exposureRates(c,baseRate){
+  const sexes=DemographySex.ensure(c),rates={m:[],f:[]},people=[];
+  for(const sex of ['m','f'])for(let month=0;month<sexes[sex].length;month++){
+   const count=Math.max(0,Number(sexes[sex][month])||0);
+   if(count>0)people.push({sex,month,count,vulnerability:DemographyV119.vulnerability(month)});
+   rates[sex][month]=baseRate;
+  }
+  const tiers=[...new Set(people.map(p=>p.vulnerability))].sort((a,b)=>b-a);
+  let sewn=Math.max(0,c.clothing.sewn),rough=Math.max(0,c.clothing.rudimentary);
+  for(const vulnerability of tiers){
+   const group=people.filter(p=>p.vulnerability===vulnerability),count=group.reduce((n,p)=>n+p.count,0);
+   const high=Math.min(count,sewn);sewn-=high;
+   const low=Math.min(count-high,rough);rough-=low;
+   const protection=count>0?(high*.50+low*.20)/count:0;
+   for(const p of group)rates[p.sex][p.month]=clamp(baseRate*(1-protection),0,1);
+  }
+  return rates;
+ }
+};
