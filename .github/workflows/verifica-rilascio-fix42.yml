@@ -75,7 +75,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: miociv-build-${{ github.run_id }}
-          path: .
+          path: Modularizzazione
       - name: Controlla le build ricevute
         run: python3 Modularizzazione/tools/build.py --check
       - name: Avvio e salvataggi browser
