@@ -64,7 +64,7 @@ GAME = r'''
   } finally { S=before;WorldGen.install(before.world); }
  });
  check("720_albe_demografia_reale", () => {
-  // Scenario Excel artico (r10), alimentazione uguale e controllata ogni alba
+  // Scenario Excel freddo (r9), alimentazione uguale e controllata ogni alba
   // per isolare il freddo dalla fame. Il resto usa tick e motori reali.
   const original=S,random=Math.random,discoveryStep=ClothingDiscovery.step,results=[];
   let seed=1945;
@@ -76,7 +76,7 @@ GAME = r'''
     S.pending=null;S.expeditions=[];S.expeditionReports=[];S.returnDecisions=[];
     S.unifiedCatalog.events=[];S.eventPack.events=[];
     S.regions.r1.pop=0;S.regions.r1.civ=CivEngine.createState(0);
-    const region=S.regions.r10;
+    const region=S.regions.r9;
     region.pop=200;region.civ=CivEngine.createState(200);region.known=2;
     region.material=3000;region.animalMaterial=3000;region.wood=1200;region.food=5000;
     const c=CivEngine.ensure(region);
@@ -99,7 +99,7 @@ GAME = r'''
      deaths+=Math.max(0,Number(region.civ?.last?.exposureDeaths)||0);
      materialsCrafted+=Math.max(0,Number(region.civ?.last?.clothing?.usedMaterials)||0);
      const risk=clamp((1-(region.civ.last?.housingCoverage||0))*
-      EXCEL_CIV_MODEL.climateDanger.Artico*EXCEL_CIV_MODEL.seasonDanger[seasons[season()]]*
+      EXCEL_CIV_MODEL.climateDanger.Freddo*EXCEL_CIV_MODEL.seasonDanger[seasons[season()]]*
       EXCEL_CIV_MODEL.exposureMortality,0,1);
      const distribution=ClothingEngine.distribution(region.civ,risk);
      const sexes=DemographySex.ensure(region.civ);
