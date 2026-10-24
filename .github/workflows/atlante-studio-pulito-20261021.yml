@@ -8,6 +8,9 @@ permissions:
   contents: write
 jobs:
   studio-clean:
+    # Lo Studio storico parte vuoto; la candidata Atlante 23 ottobre incorpora 37 eventi.
+    # Il collaudo della candidata e' gestito da verifica-rilascio-fix42.yml.
+    if: github.head_ref != 'release/fix42-atlante23-ci-20261024' && github.ref_name != 'release/fix42-atlante23-ci-20261024'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
