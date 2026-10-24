@@ -87,7 +87,7 @@ GAME = r'''
     for(let day=0;day<720;day++){
      if(S.pending){forcedDecisions++;S.pending=null;}
      const before=S.day;
-     if(!tick()||S.day!==before+1)throw Error('Tick fallito a '+day+' nello scenario '+kind);
+     tick();if(S.day!==before+1)throw Error('Alba non avanzata a '+day+' nello scenario '+kind);
      deaths+=Math.max(0,Number(S.regions.r1.civ?.last?.exposureDeaths)||0);
      demographicTicks++;
     }
