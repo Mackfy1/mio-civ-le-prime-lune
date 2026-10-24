@@ -15,7 +15,7 @@ const ctx={clamp:(x,a,b)=>Math.min(b,Math.max(a,x)),
  DemographyV119:{vulnerability:i=>i===0?2:1},
  EXCEL_CIV_MODEL:{infrastructure:{abitazioni:{priority:0,costMaterial:1,costWood:1,workLot:1,capacityLot:1},stoccaggio:{priority:0,costMaterial:1,costWood:1,workLot:1,capacityLot:1},contenimento:{priority:0,costMaterial:1,costWood:1,workLot:1,capacityLot:1}}}};
 vm.createContext(ctx);
-vm.runInContext(source.slice(beg,end)+'\n'+source.slice(clothing)+'\nthis.EquipmentEngine=EquipmentEngine;this.ClothingEngine=ClothingEngine;',ctx);
+vm.runInContext(source.slice(beg,end)+'\n'+source.slice(clothing)+'\nthis.EquipmentEngine=EquipmentEngine;this.ClothingEngine=ClothingEngine;this.ClothingDiscovery=ClothingDiscovery;',ctx);
 const {EquipmentEngine:e,ClothingEngine:t}=ctx;
 function fixture(priority=1){
  const r={pop:10,material:20,animalMaterial:8,wood:20};
@@ -112,6 +112,20 @@ function craft(r,c,capacity=4){
  assert.equal(none.spent,0);assert.ok(rough.spent>0&&sewn.spent>0);
  assert.ok(rough.work>0&&sewn.work>0);
  console.log('720 albe controllate (decessi attesi da esposizione, NON decessi simulati):',JSON.stringify({none,rough,sewn}));
+}
+{
+ const discovery=ctx.ClothingDiscovery;ctx.S.day=20;
+ ctx.S.technologyProgress={};
+ const initial=discovery.ensure();assert.equal(initial.knowledge,'unknown');
+ for(let dawn=0;dawn<100;dawn++)discovery.step({animalGained:2,roughProduced:0});
+ assert.equal(initial.knowledge,'unknown');assert.equal(initial.attempts,0);
+ // Controlliamo l'esito mediante generatore deterministico, senza creare
+ // una tecnologia artificiale nel normale ciclo di gioco.
+ vm.runInContext('Math.random=()=>0',ctx);
+ for(let dawn=0;dawn<5;dawn++)discovery.step({animalGained:1,roughProduced:1});
+ assert.equal(initial.knowledge,'known');
+ assert.equal(discovery.step({sewnProduced:2}),false);assert.equal(initial.use,2);
+ ctx.S.technologyProgress={};
 }
 const demographic=fs.readFileSync(new URL('09-demografia-coorti.js',root),'utf8');
 const cycle=fs.readFileSync(new URL('13-civilta.js',root),'utf8');
