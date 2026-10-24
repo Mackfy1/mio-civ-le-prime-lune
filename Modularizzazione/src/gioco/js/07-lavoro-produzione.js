@@ -301,13 +301,14 @@ const ClothingEngine={
    if(count>0)people.push({sex,month,count,vulnerability:DemographyV119.vulnerability(month)});
    rates[sex][month]=baseRate;
   }
-  people.sort((a,b)=>b.vulnerability-a.vulnerability||a.month-b.month||a.sex.localeCompare(b.sex));
+  const tiers=[...new Set(people.map(p=>p.vulnerability))].sort((a,b)=>b-a);
   let sewn=Math.max(0,c.clothing.sewn),rough=Math.max(0,c.clothing.rudimentary);
-  for(const p of people){
-   const high=Math.min(p.count,sewn);sewn-=high;
-   const low=Math.min(p.count-high,rough);rough-=low;
-   const protection=(high*.50+low*.20)/p.count;
-   rates[p.sex][p.month]=clamp(baseRate*(1-protection),0,1);
+  for(const vulnerability of tiers){
+   const group=people.filter(p=>p.vulnerability===vulnerability),count=group.reduce((n,p)=>n+p.count,0);
+   const high=Math.min(count,sewn);sewn-=high;
+   const low=Math.min(count-high,rough);rough-=low;
+   const protection=count>0?(high*.50+low*.20)/count:0;
+   for(const p of group)rates[p.sex][p.month]=clamp(baseRate*(1-protection),0,1);
   }
   return rates;
  }
