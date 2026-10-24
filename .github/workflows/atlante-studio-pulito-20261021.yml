@@ -2,15 +2,14 @@ name: Mio Civ - Atlante Studio senza eventi
 on:
   push:
     branches: [feat/atlante-studio-senza-eventi-20261021, feat/eventi-prima-voce-guide-20261021, feat/studio-istituzioni-pacchetto-unico-20261022 , fix/importazione-progetto-atlante-20261022, fix/istituzioni-visibili-atlante-20261022 , fix/atlante-salvataggio-html-avvio-20261022 , feat/atlante-istituzioni-consolidato-20261022]
-  pull_request:
-    paths: ['Modularizzazione/**','.github/workflows/atlante-studio-pulito-20261021.yml']
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
   studio-clean:
     # Lo Studio storico parte vuoto; la candidata Atlante 23 ottobre incorpora 37 eventi.
     # Il collaudo della candidata e' gestito da verifica-rilascio-fix42.yml.
-    if: github.head_ref != 'release/fix42-atlante23-ci-20261024' && github.ref_name != 'release/fix42-atlante23-ci-20261024'
+    if: github.ref_name != 'main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
