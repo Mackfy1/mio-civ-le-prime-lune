@@ -86,6 +86,33 @@ function craft(r,c,capacity=4){
  for(let dawn=0;dawn<720;dawn++){t.wear(c);expected*=.998;assert.ok(Math.abs(c.clothing.sewn-expected)<1e-8);}
  assert.ok(c.clothing.sewn>9&&c.clothing.sewn<10);
 }
+// Esperimento controllato di 720 albe a demografia iniziale costante:
+// rischio di esposizione atteso, reintegro richiesto e lavoro/materiali effettivi.
+{
+ function scenario(kind){
+  const {r,c}=fixture(kind==='none'?0:1);r.pop=10;r.material=10000;r.animalMaterial=10000;
+  c.sexMonths={m:[3,2],f:[3,2]};c.clothing.rudimentary=kind==='rough'?10:0;c.clothing.sewn=kind==='sewn'?10:0;
+  if(kind==='sewn')ctx.S.technologyProgress={'cucitura-pelli':{knowledge:'known'}};
+  let exposureExpected=0,spent=0,work=0;
+  for(let dawn=0;dawn<720;dawn++){
+   t.wear(c);
+   const report=t.distribution(c,.02);
+   for(const sex of ['m','f'])for(let month=0;month<2;month++)
+    exposureExpected+=c.sexMonths[sex][month]*report.rates[sex][month]*ctx.DemographyV119.vulnerability(month);
+   if(kind!=='none'){
+    const before=r.material,produced=craft(r,c);
+    spent+=before-r.material;work+=produced.clothing.produced;
+   }
+  }
+  ctx.S.technologyProgress={};
+  return {exposureExpected,spent,work,coverage:t.distribution(c,.02).covered};
+ }
+ const none=scenario('none'),rough=scenario('rough'),sewn=scenario('sewn');
+ assert.ok(none.exposureExpected>rough.exposureExpected&&rough.exposureExpected>sewn.exposureExpected);
+ assert.equal(none.spent,0);assert.ok(rough.spent>0&&sewn.spent>0);
+ assert.ok(rough.work>0&&sewn.work>0);
+ console.log('720 albe controllate (decessi attesi da esposizione, NON decessi simulati):',JSON.stringify({none,rough,sewn}));
+}
 const demographic=fs.readFileSync(new URL('09-demografia-coorti.js',root),'utf8');
 const cycle=fs.readFileSync(new URL('13-civilta.js',root),'utf8');
 const ui=fs.readFileSync(new URL('32-interfaccia-regione.js',root),'utf8');
