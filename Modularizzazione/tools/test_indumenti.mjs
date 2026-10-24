@@ -19,7 +19,7 @@ vm.runInContext(source.slice(beg,end)+'\n'+source.slice(clothing)+'\nthis.Equipm
 const {EquipmentEngine:e,ClothingEngine:t}=ctx;
 function fixture(priority=1){
  const r={pop:10,material:20,animalMaterial:8,wood:20};
- const c={skills:{manualita:50},tools:{},clothing:{rudimentary:0,sewn:0},clothingConfig:{priority},sexMonths:{m:[3,2],f:[3,2]}};
+ const c={skills:{manualita:50},tools:{},clothing:{rudimentary:0,sewn:0},clothingConfig:{priority},craftGroupPriorities:{equipment:1,clothing:priority},sexMonths:{m:[3,2],f:[3,2]}};
  e.ensure(c);t.ensure(r,c);for(const k of e.keys)c.equipmentConfig[k].priority=0;
  return {r,c};
 }
@@ -82,5 +82,8 @@ const ui=fs.readFileSync(new URL('32-interfaccia-regione.js',root),'utf8');
 assert.ok(demographic.includes('exposureRatesBySexMonth?.[sex]?.[i]'));
 assert.ok(cycle.includes('ClothingEngine.wear(c)'));
 assert.ok(cycle.includes('ClothingEngine.distribution(c,'));
-assert.ok(ui.includes("kind==='clothing'"));
+assert.ok(ui.includes("kind==='group'"));
+assert.ok(ui.includes('ClothingEngine.sewingKnown()?'));
+assert.ok(ui.includes('S.settings.technical?'));
+assert.ok(source.includes('x.secondary===secondary'));
 console.log('PASS: priorità 0, concorrenza lavoro, ledger materiali, produzione condizionata, usura multi-alba, distribuzione per coorte, rischio esposizione');
