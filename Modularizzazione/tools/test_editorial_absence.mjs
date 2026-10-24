@@ -37,7 +37,9 @@ try{
  const src=fs.readFileSync(path.join(root,'dist','MioCiv_Gioco_Modulare_CANDIDATO.html'),'utf8');
  const f=path.join(dir,'Gioco.html');fs.writeFileSync(f,src.replace('</body>','<script>'+probe+'</script></body>'));
  const output=execFileSync(chrome,['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--disable-background-networking','--no-first-run','--dump-dom',pathToFileURL(f).href],{encoding:'utf8',timeout:90000,maxBuffer:30*1024*1024});
- const match=output.match(/<pre id="miociv-editorial-absence">([^<]*)<\\/pre>/);
+ const begin=output.indexOf('<pre id="miociv-editorial-absence">');
+ const end=begin<0?-1:output.indexOf('</pre>',begin);
+ const match=end<0?null:[null,output.slice(begin+'<pre id="miociv-editorial-absence">'.length,end)];
  assert.ok(match,'Sonda non eseguita');
  const obj=JSON.parse(match[1].replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&'));
  assert.equal(obj.ok,true,obj.error||'Regressione assenza editoriale');
