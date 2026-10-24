@@ -50,7 +50,7 @@ const clone=x=>JSON.parse(JSON.stringify(x));
 const names={eq:'Uguale a',ne:'Diverso da',gt:'Maggiore di',gte:'Almeno',lt:'Minore di',lte:'Al massimo',contains:'Contiene',not_contains:'Non contiene'};
 const regions=[['main','Campo principale'],...Array.from({length:10},(_,i)=>['r'+(i+1),'Regione '+(i+1)])];
 const sections=[['identity','Identità e storia'],['activation','Attivazione'],['targets','Destinatari'],['choices','Scelte ed effetti'],['links','Collegamenti'],['test','Verifica']];
-const views=[['edit','✎','Editor'],['map','◇','Mappa'],['archive','▤','Archivio'],['timeline','◷','Cronologia'],['registry','⚙','Registro'],['institutions','🏛','Istituzioni'],['religions','✦','Religioni']];
+const views=[['edit','✎','Editor'],['map','◇','Mappa'],['archive','▤','Archivio'],['timeline','◷','Cronologia'],['registry','⚙','Registro'],['institutions','🏛','Istituzioni'],['religions','✦','Religioni'],['technologies','⚒','Tecnologie']];
 const NarrativeCategories=(function(){
  const node=document.getElementById('atlasNarrativeCategoriesData');
  const embedded=JSON.parse(node?.textContent||'{}');
@@ -148,9 +148,9 @@ function render(){
  root.innerHTML='<div class="st-header"><div class="st-logo"><div class="st-emblem">✺</div><div><strong>MIO CIV</strong><small>LE PRIME LUNE · ATLANTE STUDIO</small></div></div><div class="st-head-right"><span class="st-tag">Catalogo '+esc(d.schema)+'</span>'+button('💾 Salva progetto HTML','save-html')+button('↺ Ripristina','reset')+button('↑ Importa','import') +button('↓ Esporta per il Gioco','export','','st-btn-primary')+'</div></div>'+
  '<div class="st-block" style="margin:0 20px 8px">'+(fileUpToDate?'Progetto corrispondente al file HTML aperto.':'Modifiche salvate nel browser, ma non ancora nel file HTML. Usa «Salva progetto HTML» per creare una nuova copia permanente.')+'</div>'+ 
  '<div class="st-layout"><nav class="st-rail" aria-label="Aree studio">'+views.map(([id,ico,label])=>'<button type="button" class="'+(state.view===id?'on':'')+'" data-act="view" data-info="'+id+'"><span>'+ico+'</span>'+label+'</button>').join('')+'</nav>'+
- '<aside class="st-library"'+(['institutions','religions'].includes(state.view)?' style="display:none"':'')+'><div class="st-library-head"><div class="st-kicker">Biblioteca degli eventi</div><h2>Le tue storie</h2><input class="st-search" id="stSearch" type="search" placeholder="Cerca per titolo, ID, contenuto" value="'+esc(state.search)+'" aria-label="Cerca eventi"><div class="st-row">'+
+ '<aside class="st-library"'+(['institutions','religions','technologies'].includes(state.view)?' style="display:none"':'')+'><div class="st-library-head"><div class="st-kicker">Biblioteca degli eventi</div><h2>Le tue storie</h2><input class="st-search" id="stSearch" type="search" placeholder="Cerca per titolo, ID, contenuto" value="'+esc(state.search)+'" aria-label="Cerca eventi"><div class="st-row">'+
  '</div><label class="st-filter-label" for="stCategoryFilter">Categoria narrativa</label><select class="st-area-filter" id="stCategoryFilter">'+categoryOptions(state.libraryCategory)+'</select>'+categoryManager()+'<label class="st-filter-label" for="stAreaFilter">Filtra per ambito delle conseguenze</label><select class="st-area-filter" id="stAreaFilter" aria-label="Filtra eventi per ambito">'+areaOptions(d)+'</select>'+button('＋ Nuovo evento','new','','st-btn-primary')+'<div class="st-list-count">'+d.events.filter(x=>x.mode==='registry').length+' eventi programmabili</div></div><div class="st-list" id="stEventList">'+library(d)+'</div></aside>'+
- '<main class="st-main" id="stMain">'+(state.view==='institutions'?'<div id="institutionStudioSection"></div>':state.view==='religions'?'<div id="religionsStudioSection"></div>':main(e,d))+'</main></div>'+
+ '<main class="st-main" id="stMain">'+(state.view==='institutions'?'<div id="institutionStudioSection"></div>':state.view==='religions'?'<div id="religionsStudioSection"></div>':state.view==='technologies'?'<div id="technologyStudioSection"></div>':main(e,d))+'</main></div>'+
  '<div class="st-footer"><span class="st-status" id="stMessage" aria-live="polite">'+esc(state.message)+'</span><span>Salvataggio locale · esporta per trasferire nel Gioco</span></div>'+
  '<input id="stImportInput" class="st-file" type="file" accept=".json,application/json"><input id="stDiagnosticInput" class="st-file" type="file" accept=".json,application/json">';
  const chooser=by('stImportInput');chooser.addEventListener('change',importFile);
@@ -166,6 +166,7 @@ function render(){
  by('stTimelineAreaFilter')?.addEventListener('change',ev=>{const position=scrollSnapshot();state.timelineArea=ev.target.value;render();restoreScroll(position);});
  if(state.view==='institutions')window.MioCivInstitutionStudio?.mount(by('institutionStudioSection'));
   if(state.view==='religions')window.MioCivReligioniStudio?.mount(by('religionsStudioSection'));
+  if(state.view==='technologies')window.MioCivTecnologieStudio?.mount(by('technologyStudioSection'));
  if(state.error)msg(state.message,true);
 }
 // Ambiti calcolati esclusivamente dalle operazioni reali; nessuna categoria inventata nel JSON.
@@ -877,12 +878,14 @@ function saveHtmlProject(){
     const catalog=api.validate(data());
     const institutions=InstitutionCatalog.validate(MioCivInstitutions.current());
     const religions=MioCivReligioniStudio.snapshot();
+     const technologies=MioCivTecnologieStudio.snapshot();
     const doc=document.documentElement.cloneNode(true);
     doc.querySelectorAll('#atlasStudioApp').forEach(node=>node.remove());
     doc.querySelector('#atlasEmbeddedProjectData')?.remove();
     doc.querySelector('body')?.classList.remove('atlas-studio-mode','atlas-editor-open','atlas-editor-max','atlas-event-expanded','atlas-mechanics-view');
     const catScript=doc.querySelector('#atlasNarrativeCategoriesData');if(!catScript)throw Error('Archivio categorie assente dal progetto HTML');catScript.textContent=JSON.stringify(NarrativeCategories.get()).replace(/</g,'\u003c');
-    const payload=JSON.stringify({schema:'miociv-atlas-html-project/1.0',id:'p'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10),catalog,institutions,religions}).replace(/</g,'\u003c');
+    const technologyScript=doc.querySelector('#technologyCatalogData');if(!technologyScript)throw Error('Archivio tecnologie assente dal progetto HTML');technologyScript.textContent=JSON.stringify(technologies).replace(/</g,'\\u003c');
+     const payload=JSON.stringify({schema:'miociv-atlas-html-project/1.0',id:'p'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10),catalog,institutions,religions,technologies}).replace(/</g,'\u003c');
     const script=doc.ownerDocument.createElement('script');
     script.id='atlasEmbeddedProjectData';script.type='application/json';script.textContent=payload;
     const head=doc.querySelector('head'),charset=head?.querySelector('meta[charset]');
@@ -893,11 +896,11 @@ function saveHtmlProject(){
     const a=document.createElement('a');a.href=url;a.download='MioCiv_Atlante_Progetto_'+new Date().toISOString().slice(0,10)+'.html';a.hidden=true;
     document.body.appendChild(a);a.click();
     setTimeout(()=>{a.remove();URL.revokeObjectURL(url);},30000);
-    msg('Copia HTML completa generata: eventi e istituzioni sono incorporati nel file.');
+    msg('Copia HTML completa generata: eventi, istituzioni, religioni e tecnologie sono incorporati nel file.');
    }catch(err){msg('Salvataggio progetto non riuscito: '+(err?.message||String(err)),true);}
   }
   function exportCatalog(){
- try{const d=MioCivAtlasProject.exportProject();const blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='MioCiv_Atlante_Progetto_Completo.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);msg('Progetto completo esportato: '+d.events.events.length+' eventi, istituzioni e 20 contesti religiosi.');}
+ try{const d=MioCivAtlasProject.exportProject();const blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='MioCiv_Atlante_Progetto_Completo.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);msg('Progetto completo esportato: '+d.events.events.length+' eventi, istituzioni e 20 contesti religiosi e '+d.technologies.technologies.length+' tecnologie.');}
  catch(err){msg('Esportazione bloccata: '+err.message,true);}
 }
 async function importDiagnostic(ev){
@@ -916,7 +919,7 @@ async function importDiagnostic(ev){
 }
 async function importFile(ev){
  const file=ev.target.files?.[0];if(!file)return;
- try{if(file.size>400000)throw Error('File superiore a 400 KB');const raw=JSON.parse(await file.text());const project=raw?.schema==='miociv-atlas-project/1.0';const checked=project?MioCivAtlasProject.validate(raw).events:api.validate(raw);if(!confirm(project?'Importare il progetto completo con '+checked.events.length+' eventi e le sue istituzioni? I cataloghi locali saranno sostituiti.':'Importare '+checked.events.length+' eventi nel catalogo? Il catalogo locale sarà sostituito, senza eliminare eventuali esportazioni precedenti.'))return;if(project)MioCivAtlasProject.install(raw);else api.apply(checked);state.selected=checked.events.find(x=>x.mode==='registry')?.id||null;state.view='edit';render();msg(project?'Progetto completo importato: '+checked.events.length+' eventi e istituzioni.':'Importazione completata e validata: '+checked.events.length+' eventi.');}
+ try{if(file.size>400000)throw Error('File superiore a 400 KB');const raw=JSON.parse(await file.text());const project=raw?.schema==='miociv-atlas-project/1.0';const checked=project?MioCivAtlasProject.validate(raw).events:api.validate(raw);if(!confirm(project?'Importare il progetto completo con '+checked.events.length+' eventi, istituzioni, religioni e tecnologie? I cataloghi locali saranno sostituiti.':'Importare '+checked.events.length+' eventi nel catalogo? Il catalogo locale sarà sostituito, senza eliminare eventuali esportazioni precedenti.'))return;if(project)MioCivAtlasProject.install(raw);else api.apply(checked);state.selected=checked.events.find(x=>x.mode==='registry')?.id||null;state.view='edit';render();msg(project?'Progetto completo importato: '+checked.events.length+' eventi e istituzioni.':'Importazione completata e validata: '+checked.events.length+' eventi.');}
  catch(err){msg('Importazione rifiutata: '+err.message,true);}finally{ev.target.value='';}
 }
 setup();
