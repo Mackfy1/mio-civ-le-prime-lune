@@ -373,10 +373,12 @@ function expeditionEventContext(e,id){
 function expeditionEventPresentation(p){
  const native=EXP_EVENTS[p.eventId];if(!native)return null;
  const map={sentiero:'spedizione-ostacolo-sentiero',acqua:'spedizione-difficolta-acqua',orientamento:'spedizione-perdita-orientamento',fauna:'spedizione-incontro-fauna',isolamento:'spedizione-isolamento'};
- const declared=S.unifiedCatalog?.events?.find(e=>e.id===map[p.eventId]&&e.triggerSource==='expedition.incident.'+p.eventId),source=declared||native;
+ const declared=S.unifiedCatalog?.events?.find(e=>e.mode==='registry'&&e.delivery==='decision'&&e.id===map[p.eventId]&&e.triggerSource==='expedition.incident.'+p.eventId);
+ // Compatibilità salvataggi: nessun testo nativo ricompare se il progetto editoriale manca.
+ if(!declared)return {title:'Decisione di sicurezza della spedizione',text:'La definizione editoriale di questo incidente non è disponibile. Il gruppo può procedere con la soluzione prudente prevista dal motore.',choices:[['Adottare la soluzione prudente','Il motore applicherà una sola volta la conseguenza conservativa prevista per questo pericolo.']]};
  const species=p.context?.species,known=species&&civilizationSpeciesRecognition(species)>=2,animal=known?`Il gruppo riconosce ${species.toLowerCase()}. `:'';
  const render=v=>String(v||'').replaceAll('{{dettaglio}}',p.context?.narrativeDetail||'Una difficoltà locale interrompe il cammino').replaceAll('{{specie}}',species||'un animale').replaceAll('{{regione}}',p.context?.region?displayName(p.context.region):'la regione');
- const choices=declared?declared.choices.map(c=>[render(c.label),render(c.description)]):(native.choices||[]).map(x=>[...x]);
+ const choices=declared.choices.map(c=>[render(c.label),render(c.description)]);
  if(p.context?.phase==='return'&&['sentiero','acqua','orientamento'].includes(p.eventId)&&choices[2])choices[2]=['Procedere con maggiore cautela','Si impiegano altre albe per affrontare il viaggio di ritorno.'];
  return {title:render(source.title),text:(p.eventId==='fauna'?animal:'')+render(source.text||''),choices};
 }
@@ -481,6 +483,15 @@ function triggerExpeditionEvent(e,id){
  const species=selected==='fauna'?ctx.aggressive.slice().sort((a,b)=>b[1].value*EXCEL_FAUNA_MODEL.species[b[0]].aggressivita-a[1].value*EXCEL_FAUNA_MODEL.species[a[0]].aggressivita)[0]?.[0]:null;
  const pending={kind:'expedition',eventId:selected,expeditionId:e.id,context:{region:id,species,phase:e.phase,riskPressure:pressure,survivors:e.survivors,food:e.food,remainingDays:ctx.remaining},day:S.day};
  pending.context.narrativeDetail=ExpeditionNarrativeDetail.choose(e,selected,{...ctx,species});
+ // Senza scelta nell'Atlante il rischio rimane simulato, ma non viene aperta una finestra nativa.
+ const catalogueIds={sentiero:'spedizione-ostacolo-sentiero',acqua:'spedizione-difficolta-acqua',orientamento:'spedizione-perdita-orientamento',fauna:'spedizione-incontro-fauna',isolamento:'spedizione-isolamento'};
+ const hasEditorialDecision=S.unifiedCatalog?.events?.some(x=>x.mode==='registry'&&x.delivery==='decision'&&x.id===catalogueIds[selected]&&x.triggerSource==='expedition.incident.'+selected&&Array.isArray(x.choices)&&x.choices.length===3);
+ if(!hasEditorialDecision){
+  // Prima opzione del motore: via prudente. Evita il blocco di partita e il fallback narrativo.
+  known.push(selected);applyExpeditionEventChoice(e,pending,0);
+  expLog(e,'evento','Incidente gestito automaticamente con la scelta prudente: evento editoriale assente.');
+  return true;
+ }
  e.eventDecisionCount=(e.eventDecisionCount||0)+1;known.push(selected);S.pending=pending;expLog(e,'evento','La spedizione incontra una difficoltà e attende una decisione.');
  return true;
 }
