@@ -439,3 +439,12 @@ body.atlas-studio-mode > :not(#atlasStudioApp){display:none!important}
 #technologyStudioSection #technologyDetails h3{border-bottom:1px solid #566d60;padding-bottom:13px}
 #technologyStudioSection #technologyDetails>p{color:#b7cabd;font-size:12px;line-height:1.55}
 #technologyStudioSection #technologyColumns{gap:22px!important}
+
+/* Tecnologie: navigazione interna, filtro Famiglia e conoscenze iniziali. */
+#technologyStudioSection .tech-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+#technologyStudioSection .tech-tabs button[aria-pressed="true"]{background:#dcb473!important;color:#152722!important;border-color:#dcb473!important}
+#technologyStudioSection #technologyFamilyFilter{display:block;max-width:440px;min-width:220px;width:100%;margin:4px 0 12px;padding:10px;background:#152725;color:#f1e9d9;border:1px solid #58736a;border-radius:8px}
+#technologyStudioSection #technologyList .tech-entry[aria-current="true"]{border-color:#d8b574!important;background:#344b41!important;color:#ffe5b1!important}
+#technologyStudioSection .tech-basic-card{padding:14px 16px;margin:10px 0;background:#1a2d29;border:1px solid #4a675b;border-radius:10px}
+#technologyStudioSection .tech-basic-card h4{margin:0 0 6px;color:#e9d2a6;font-size:15px}
+#technologyStudioSection .tech-basic-card p{margin:0;color:#c3d8c9;line-height:1.6}
