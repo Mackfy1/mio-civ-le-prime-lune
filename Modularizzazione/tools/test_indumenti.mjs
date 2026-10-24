@@ -7,7 +7,7 @@ for(const f of ['07-lavoro-produzione.js','09-demografia-coorti.js','13-civilta.
  execFileSync('node',['--check',new URL(f,root).pathname]);
 const source=fs.readFileSync(new URL('07-lavoro-produzione.js',root),'utf8');
 const beg=source.indexOf('const EquipmentEngine='),end=source.indexOf('/* v0.37:',beg);
-const clothing=source.indexOf('const ClothingEngine=');
+const clothing=source.indexOf('const ClothingDiscovery=');
 assert.ok(beg>=0&&end>beg&&clothing>end);
 const ctx={clamp:(x,a,b)=>Math.min(b,Math.max(a,x)),
  S:{unlocked:{caccia:true,artigianato:true},technologyProgress:{}},
