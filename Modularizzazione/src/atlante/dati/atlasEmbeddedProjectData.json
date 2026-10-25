@@ -2367,7 +2367,7 @@
         "delivery": "decision",
         "activation": {
           "mode": "once",
-          "chance": 100,
+          "chance": 45,
           "cooldownDays": 0,
           "maxOccurrences": 1,
           "cooldownFrom": "resolved"
@@ -2390,14 +2390,6 @@
             "activity": "artigianato",
             "compare": "gte",
             "value": 0.01
-          },
-          {
-            "op": "state.check",
-            "param": "civ.evento_completato",
-            "compare": "eq",
-            "target": "global",
-            "value": true,
-            "context": "cucitura-pelli-caccia"
           }
         ],
         "choices": [
@@ -2423,7 +2415,7 @@
         "delivery": "decision",
         "activation": {
           "mode": "once",
-          "chance": 100,
+          "chance": 45,
           "cooldownDays": 0,
           "maxOccurrences": 1,
           "cooldownFrom": "resolved"
