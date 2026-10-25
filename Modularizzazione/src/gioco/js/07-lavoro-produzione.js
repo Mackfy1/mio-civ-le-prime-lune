@@ -401,7 +401,7 @@ const ClothingEngine={
    covered+=Math.min(p.count,p.sewn+p.rudimentary);
    protectionWeighted+=p.count*protection;
    allocations[p.sex][p.month]={sewn:p.sewn,rudimentary:p.rudimentary,uncovered:Math.max(0,p.count-Math.min(p.count,p.sewn+p.rudimentary))};
-   rates[p.sex][p.month]=clamp(baseRate*(1-.65*protection),0,1);
+   rates[p.sex][p.month]=clamp(baseRate*(1-protection),0,1);
   }
   return {rates,allocations,covered,uncovered:Math.max(0,people.reduce((n,p)=>n+p.count,0)-covered),protection:protectionWeighted/Math.max(1,people.reduce((n,p)=>n+p.count,0))};
  },
