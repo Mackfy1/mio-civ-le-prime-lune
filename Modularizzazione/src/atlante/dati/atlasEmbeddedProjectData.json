@@ -2408,6 +2408,10 @@
                 "op": "technology.cucitura.experience",
                 "kind": "craftPractice",
                 "value": 1
+              },
+              {
+                "op": "technology.experiment.unlock",
+                "technology": "cucitura-pelli"
               }
             ]
           }
@@ -2453,6 +2457,11 @@
             "description": "Gli artigiani potranno sperimentare quando il giocatore lo autorizzera'.",
             "actions": [
               {
+                "op": "technology.progress.gain",
+                "technology": "prime-abitazioni",
+                "value": 1
+              },
+              {
                 "op": "technology.experiment.unlock",
                 "technology": "prime-abitazioni"
               }
@@ -2463,6 +2472,244 @@
         "activation": {
           "mode": "once",
           "chance": 15,
+          "cooldownDays": 0,
+          "maxOccurrences": 1,
+          "cooldownFrom": "resolved"
+        }
+      },
+      {
+        "mode": "registry",
+        "id": "cucitura-pelli-fibre",
+        "title": "Il filo ricavato dalla pelle",
+        "text": "Fra gli scarti della lavorazione, qualcuno separa una striscia sottile e resistente. Non è ancora un filo come quelli che verranno, ma sembra poter tenere vicini due lembi. Alcuni artigiani sono incuriositi; altri preferiscono conservare il materiale per gli indumenti che già sanno preparare.",
+        "conditions": [
+          {
+            "op": "day.gte",
+            "value": 6
+          },
+          {
+            "op": "work.observed",
+            "target": "main",
+            "metric": "performed",
+            "activity": "artigianato",
+            "compare": "gte",
+            "value": 0.01
+          }
+        ],
+        "choices": [
+          {
+            "id": "conservare",
+            "label": "Utilizzare le pelli come sempre",
+            "description": "Non si dedica ulteriore attenzione alla striscia; la lavorazione prosegue normalmente.",
+            "actions": []
+          },
+          {
+            "id": "studiare",
+            "label": "Osservare la resistenza delle strisce",
+            "description": "Gli artigiani esaminano i lembi e annotano mentalmente quelli che sembrano più robusti. Non consumano una riserva supplementare di materiali.",
+            "actions": [
+              {
+                "op": "technology.cucitura.experience",
+                "kind": "evidence",
+                "value": 1
+              }
+            ]
+          }
+        ],
+        "delivery": "decision",
+        "activation": {
+          "mode": "once",
+          "chance": 30,
+          "cooldownDays": 0,
+          "maxOccurrences": 1,
+          "cooldownFrom": "resolved"
+        }
+      },
+      {
+        "mode": "registry",
+        "id": "cucitura-pelli-lembi",
+        "title": "Due lembi, una possibilità",
+        "text": "Due pezzi di pelle vengono accostati per riparare una copertura consumata. I fori e le strisce di cuoio osservati in passato potrebbero tenere uniti i margini, ma occorrerebbero prove deliberate. Non è detto che funzionino: ogni tentativo sottrarrebbe tempo e materiali agli altri lavori.",
+        "conditions": [
+          {
+            "op": "day.gte",
+            "value": 9
+          },
+          {
+            "op": "work.observed",
+            "target": "main",
+            "metric": "performed",
+            "activity": "artigianato",
+            "compare": "gte",
+            "value": 0.01
+          }
+        ],
+        "choices": [
+          {
+            "id": "rinviare",
+            "label": "Continuare con gli indumenti rudimentali",
+            "description": "La comunità non apre nuove sperimentazioni; rimangono disponibili le tecniche già conosciute.",
+            "actions": []
+          },
+          {
+            "id": "considerare",
+            "label": "Consentire future prove di unione",
+            "description": "L'occasione rende disponibile la sperimentazione della Cucitura delle pelli, ma la decisione di autorizzarla e sostenerne i costi resterà al giocatore nell'Artigianato.",
+            "actions": [
+              {
+                "op": "technology.experiment.unlock",
+                "technology": "cucitura-pelli"
+              }
+            ]
+          }
+        ],
+        "delivery": "decision",
+        "activation": {
+          "mode": "once",
+          "chance": 25,
+          "cooldownDays": 0,
+          "maxOccurrences": 1,
+          "cooldownFrom": "resolved"
+        }
+      },
+      {
+        "mode": "registry",
+        "id": "prime-abitazioni-riparo-instabile",
+        "title": "Il riparo che cede",
+        "text": "Dopo giorni di vento, alcuni sostegni dei ripari elementari iniziano a inclinarsi. Gli abitanti li raddrizzano, ma notano che certi incastri resistono meglio di altri. È una difficoltà concreta e forse un'occasione per imparare.",
+        "conditions": [
+          {
+            "op": "day.gte",
+            "value": 4
+          },
+          {
+            "op": "work.observed",
+            "target": "main",
+            "metric": "performed",
+            "activity": "artigianato",
+            "compare": "gte",
+            "value": 0.01
+          }
+        ],
+        "choices": [
+          {
+            "id": "riparare",
+            "label": "Ripristinare il riparo come sempre",
+            "description": "Gli artigiani proseguono con le tecniche già conosciute.",
+            "actions": []
+          },
+          {
+            "id": "osservare",
+            "label": "Osservare i sostegni più resistenti",
+            "description": "L'osservazione aumenta l'esperienza costruttiva, senza avviare esperimenti né consumare risorse aggiuntive.",
+            "actions": [
+              {
+                "op": "technology.progress.gain",
+                "technology": "prime-abitazioni",
+                "value": 1
+              }
+            ]
+          }
+        ],
+        "delivery": "decision",
+        "activation": {
+          "mode": "once",
+          "chance": 35,
+          "cooldownDays": 0,
+          "maxOccurrences": 1,
+          "cooldownFrom": "resolved"
+        }
+      },
+      {
+        "mode": "registry",
+        "id": "prime-abitazioni-giunture",
+        "title": "Un sostegno diverso",
+        "text": "Durante la costruzione di un nuovo riparo, alcuni artigiani notano che un sostegno incrociato distribuisce il peso in modo diverso. Nessuno sa ancora se reggerebbe per molte lune, ma l'idea merita attenzione.",
+        "conditions": [
+          {
+            "op": "day.gte",
+            "value": 7
+          },
+          {
+            "op": "work.observed",
+            "target": "main",
+            "metric": "performed",
+            "activity": "artigianato",
+            "compare": "gte",
+            "value": 0.01
+          }
+        ],
+        "choices": [
+          {
+            "id": "tradizione",
+            "label": "Seguire la struttura conosciuta",
+            "description": "La costruzione continua come sempre.",
+            "actions": []
+          },
+          {
+            "id": "studiare",
+            "label": "Studiare la disposizione dei sostegni",
+            "description": "L'osservazione alimenta il progresso comune delle prime abitazioni senza costruire immediatamente nuovi edifici.",
+            "actions": [
+              {
+                "op": "technology.progress.gain",
+                "technology": "prime-abitazioni",
+                "value": 1
+              }
+            ]
+          }
+        ],
+        "delivery": "decision",
+        "activation": {
+          "mode": "once",
+          "chance": 30,
+          "cooldownDays": 0,
+          "maxOccurrences": 1,
+          "cooldownFrom": "resolved"
+        }
+      },
+      {
+        "mode": "registry",
+        "id": "prime-abitazioni-prove",
+        "title": "Un riparo per molte lune",
+        "text": "Gli artigiani immaginano una struttura più duratura dei ripari elementari. Occorrerebbero tentativi con legname e materiali, sottraendo una parte del lavoro alle costruzioni quotidiane. Per ora resta solo una possibilità.",
+        "conditions": [
+          {
+            "op": "day.gte",
+            "value": 14
+          },
+          {
+            "op": "work.observed",
+            "target": "main",
+            "metric": "performed",
+            "activity": "artigianato",
+            "compare": "gte",
+            "value": 0.01
+          }
+        ],
+        "choices": [
+          {
+            "id": "rinviare",
+            "label": "Non impegnare la comunità in nuove prove",
+            "description": "I ripari continueranno a essere costruiti con le tecniche già disponibili.",
+            "actions": []
+          },
+          {
+            "id": "apertura",
+            "label": "Considerare una struttura più durevole",
+            "description": "Si apre la possibilità di autorizzare esperimenti sulle prime abitazioni nell'Artigianato. Nessun esperimento viene ancora avviato.",
+            "actions": [
+              {
+                "op": "technology.experiment.unlock",
+                "technology": "prime-abitazioni"
+              }
+            ]
+          }
+        ],
+        "delivery": "decision",
+        "activation": {
+          "mode": "once",
+          "chance": 25,
           "cooldownDays": 0,
           "maxOccurrences": 1,
           "cooldownFrom": "resolved"

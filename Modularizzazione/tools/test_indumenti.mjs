@@ -49,6 +49,90 @@ const {EquipmentEngine:e,ClothingEngine:t}=ctx;
  assert.equal(tech.ensure('prime-abitazioni').experimentEnabled,false);
  ctx.S={unlocked:{caccia:true,artigianato:true},technologyProgress:{}};
 }
+// Due insediamenti: un solo sorteggio a fine alba e risultato indipendente dall'ordine.
+{
+ const tech=ctx.TechnologyEngine;
+ function scenario(order){
+  ctx.S={day:100,unlocked:{},technologyProgress:{}};
+  tech.unlockExperiment('cucitura-pelli');tech.authorize('cucitura-pelli',true);
+  tech.progress('cucitura-pelli',8);
+  vm.runInContext('Math.random=()=>0.008',ctx);
+  const regions={
+   small:{material:10,animalMaterial:5,wood:10},
+   large:{material:10,animalMaterial:5,wood:10}
+  };
+  const initial=structuredClone(regions),results={},workers={small:1,large:10};
+  for(const id of order){
+   const shares={artigianato:workers[id]};
+   results[id]=tech.experiment(regions[id],{},shares);
+   assert.ok(Math.abs(shares.artigianato-(workers[id]-results[id].workUsed))<1e-8);
+   assert.ok(Math.abs(initial[id].material-regions[id].material-results[id].materialUsed)<1e-8);
+   assert.ok(Math.abs(initial[id].animalMaterial-regions[id].animalMaterial-results[id].animalUsed)<1e-8);
+   assert.equal(tech.known('cucitura-pelli'),false,'Nessuna scoperta prima della chiusura dell’alba');
+  }
+  const discoveries=Array.from(tech.finishDay());
+  assert.deepEqual(discoveries,['cucitura-pelli']);
+  assert.deepEqual(Array.from(tech.finishDay()),[],'Nessun secondo sorteggio nella stessa alba');
+  assert.equal(tech.ensure('cucitura-pelli').experimentEnabled,false);
+  return {progress:tech.ensure('cucitura-pelli').progress,
+   work:results.small.workUsed+results.large.workUsed,
+   materials:results.small.materialUsed+results.large.materialUsed};
+ }
+ const a=scenario(['small','large']),b=scenario(['large','small']);
+ assert.ok(Math.abs(a.progress-b.progress)<1e-9);
+ assert.ok(Math.abs(a.work-b.work)<1e-9);
+ assert.ok(Math.abs(a.materials-b.materials)<1e-9);
+ console.log('PASS: due insediamenti, budget e consumi locali, una scoperta per alba senza dipendenza dall’ordine');
+ ctx.S={unlocked:{caccia:true,artigianato:true},technologyProgress:{}};
+}
+// Certificazione deterministica dei due rami e delle risorse condivise.
+{
+ const tech=ctx.TechnologyEngine;
+ ctx.S={day:80,unlocked:{},technologyProgress:{}};
+ for(const id of Object.keys(tech.definitions)){tech.unlockExperiment(id);tech.authorize(id,true);tech.progress(id,20);}
+ const regions=[{material:20,animalMaterial:8,wood:20},{material:20,animalMaterial:0,wood:0}];
+ const shares=[{artigianato:10},{artigianato:10}];
+ const results=regions.map((r,i)=>tech.experiment(r,{},shares[i]));
+ assert.ok(results[0].workUsed>0&&results[0].workUsed<=1+1e-8,'budget condiviso 10%');
+ assert.equal(results[1].workUsed,0,'senza risorse la sperimentazione non consuma lavoro');
+ assert.ok(results[0].animalUsed>0&&results[0].woodUsed>0,'entrambi gli esperimenti consumano risorse pertinenti');
+ assert.equal(regions[1].material,20,'nessun trasferimento occulto');
+ vm.runInContext('Math.random=()=>0',ctx);
+ const found=Array.from(tech.finishDay());
+ assert.deepEqual(found,['cucitura-pelli','prime-abitazioni']);
+ assert.equal(ctx.S.unlocked.abitazioniRudimentali,true,'solo la scoperta abilita le abitazioni');
+ assert.deepEqual(Array.from(tech.finishDay()),[],'un sorteggio per tecnologia e alba');
+ ctx.S={day:81,unlocked:{},technologyProgress:{}};
+ tech.unlockExperiment('prime-abitazioni');tech.authorize('prime-abitazioni',true);
+ const zero=tech.experiment({material:0,animalMaterial:0,wood:0},{},{artigianato:10});
+ assert.equal(zero.workUsed,0,'assenza materiali: nessun lavoro di ricerca obbligatorio');
+ assert.deepEqual(Array.from(tech.finishDay()),[]);
+ ctx.S={unlocked:{caccia:true,artigianato:true},technologyProgress:{}};
+ console.log('PASS: due tecnologie, budget artigiano condiviso, risorse locali, scoperta unica e abitazioni');
+}
+// Campione riproducibile: solo prove autorizzate producono scoperte,
+// e le probabilita' non creano scoperte senza materiale o lavoro.
+{
+ const tech=ctx.TechnologyEngine;
+ vm.runInContext('Math.random=(()=>{let seed=123456789;return ()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296;};})()',ctx);
+ const N=1000,counts={'cucitura-pelli':0,'prime-abitazioni':0};
+ for(const id of Object.keys(counts)){
+  for(let i=0;i<N;i++){
+   ctx.S={day:10,unlocked:{},technologyProgress:{}};
+   tech.unlockExperiment(id);tech.authorize(id,true);tech.progress(id,20);
+   const r={material:20,animalMaterial:10,wood:20},shares={artigianato:10};
+   const actual=tech.experiment(r,{},shares);
+   assert.ok(actual.workUsed>0&&actual.workUsed<=1+1e-8);
+   const discovered=Array.from(tech.finishDay());
+   if(discovered.includes(id))counts[id]++;
+   assert.deepEqual(Array.from(tech.finishDay()),[]);
+   assert.equal(tech.known(id),discovered.includes(id));
+  }
+  assert.ok(counts[id]>20&&counts[id]<150,id+' frequenza fuori intervallo di controllo per 1000 prove');
+ }
+ ctx.S={unlocked:{caccia:true,artigianato:true},technologyProgress:{}};
+ console.log('PASS: 1000 simulazioni per tecnologia, scoperta probabilistica autorizzata',JSON.stringify(counts));
+}
 function fixture(priority=1){
  const r={pop:10,material:20,animalMaterial:8,wood:20};
  const c={skills:{manualita:50},tools:{},clothing:{rudimentary:0,sewn:0},clothingConfig:{priority},craftGroupPriorities:{equipment:1,clothing:priority},sexMonths:{m:[3,2],f:[3,2]}};
@@ -163,6 +247,7 @@ function craft(r,c,capacity=4){
  const r={material:30,animalMaterial:15,wood:10},workers={artigianato:8};
  const trial=tech.experiment(r,{},workers);
  assert.ok(trial.workUsed>0&&trial.materialUsed>0);
+ assert.deepEqual(Array.from(tech.finishDay()),['cucitura-pelli']);
  assert.equal(initial.knowledge,'known');
  assert.equal(initial.experimentEnabled,false);
  assert.equal(discovery.step({sewnProduced:2}),false);

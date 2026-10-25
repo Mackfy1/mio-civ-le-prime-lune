@@ -73,7 +73,7 @@ function categoryManager(){const c=NarrativeCategories.get();return '<details cl
 const state={view:'edit',section:'identity',selected:null,search:'',libraryArea:'all',libraryCategory:'all',libraryDesiredScroll:0,archiveSearch:'',archiveArea:'all',archiveCategory:'all',mapArea:'all',mapCategory:'all',timelineCategory:'all',timelineArea:'all',timelineMode:'time',timelineSelected:'',filter:'registry',group:'',registryTab:'parameters',registrySearch:'',chainSelection:{},diagnostic:null,trialDay:5,trialSignal:'predator.sighting.safe',trialSpecies:'Cinghiale',trialRegion:'Regione di prova',trialLocation:'durante la caccia',trialPresent:true,mapSource:'',mapTarget:'',mapChoice:'*',message:'La nuova interfaccia usa il validatore reale del catalogo.',error:false};
 const registry=AtlasUniversalRegistry?.data;
 const specs=UnifiedConditionBridge511?.specs||{};
-const ops=[...(registry?.operations||[]),{id:'technology.cucitura.experience',label:'Esperienza di Cucitura delle pelli',area:'Conoscenza',fields:['kind','value']},{id:'technology.experiment.unlock',label:'Disponibilità di sperimentazione',area:'Conoscenza',fields:['technology']}];
+const ops=[...(registry?.operations||[]),{id:'technology.progress.gain',label:'Progresso tecnologico',area:'Conoscenza',fields:['technology','value']},{id:'technology.cucitura.experience',label:'Esperienza di Cucitura delle pelli',area:'Conoscenza',fields:['kind','value']},{id:'technology.experiment.unlock',label:'Disponibilità di sperimentazione',area:'Conoscenza',fields:['technology']}];
 const operationAreaLabels={società:'Società e istituzioni',salute:'Salute e nutrizione',lavoro:'Lavoro e direttive',fauna:'Fauna e caccia',specie:'Specie e allevamento',popolazione:'Popolazione',scorte:'Scorte e risorse',cronaca:'Cronaca',morale:'Morale',eventi:'Eventi'};
 function groupedOperationOptions(){
  const groups=new Map();
@@ -327,6 +327,7 @@ function previewConsequences(e,ch){
    case 'learning.modify':return '<span class="st-preview-effect">Apprendimento '+esc(String(x.percent>0?'+':''))+esc(String(x.percent))+'% '+esc(x.durationType==='condition'?'finché persistono le condizioni':'secondo durata configurata')+'</span>';
    case 'social.precedent.record':return '<span class="st-preview-effect note">Precedente: '+esc(x.name)+'</span>';
    case 'social.remember':return '<span class="st-preview-effect note">Memoria collettiva registrata</span>';
+   case 'technology.progress.gain':return '<span class="st-preview-effect note">Progresso '+esc(x.technology)+' +'+esc(String(x.value))+'</span>';
    case 'technology.cucitura.experience':return '<span class="st-preview-effect note">Esperienza di cucitura +'+esc(String(x.value))+'</span>';
    case 'technology.experiment.unlock':return '<span class="st-preview-effect note">Sperimentazione possibile: '+esc(x.technology)+'</span>';
    case 'chronicle.add':return '<span class="st-preview-effect note">Voce nella cronaca</span>';
@@ -416,6 +417,7 @@ function choices(e){
  return consequencePanel(e)+panel('Le decisioni cambiano la storia','Ogni conseguenza è una singola operazione esistente, interpretata una volta dal Gioco.',cards+'<div class="st-row">'+button('＋ Nuova scelta','add-choice')+'</div>');
 }
 function actionDefault(op){
+ if(op==='technology.progress.gain')return {op,technology:'prime-abitazioni',value:1};
  if(op==='technology.cucitura.experience')return {op,kind:'evidence',value:1};
  if(op==='technology.experiment.unlock')return {op,technology:'cucitura-pelli'};
  if(op==='species.knowledge.gain')return SpeciesKnowledgeContract13.defaultAction();
@@ -431,7 +433,7 @@ function actionDefault(op){
 }
 function propOptions(a,k){
  if(k==='target')return regions.concat(a.op.startsWith('stock.')?[['global','Scorte generali']]:[]);
- if(k==='value'&&a.op==='technology.cucitura.experience')return [[1,'1'],[2,'2']];
+ if(k==='value'&&(a.op==='technology.cucitura.experience'||a.op==='technology.progress.gain'))return [[1,'1'],[2,'2']];
  if(k==='sex')return [['f','Femmine'],['m','Maschi']];
  if(k==='band')return ['0-5','6-11','12-15','16-49','50-59','60+'].map(x=>[x,x+' anni']);
  if(k==='axis')return UnifiedSocialContract512.axes.map(x=>[x,x]);
@@ -443,6 +445,7 @@ function propOptions(a,k){
  if(k==='policy')return UnifiedSocialContract512.policies.map(x=>[x,x]);
  if(k==='rule')return UnifiedSocialContract512.rights.map(x=>[x,x]);
  if(k==='technology')return [['cucitura-pelli','Cucitura delle pelli'],['prime-abitazioni','Prime abitazioni']];
+ if(k==='technology'&&a.op==='technology.progress.gain')return [['prime-abitazioni','Prime abitazioni'],['cucitura-pelli','Cucitura delle pelli']];
  if(k==='kind')return a.op==='technology.cucitura.experience'?[['evidence','Osservazione delle pelli'],['craftPractice','Pratica artigianale']]:UnifiedSocialContract512.kinds.map(x=>[x,x]);
  if(k==='government')return [['chief','Capo tribù'],['council','Consiglio'],['assembly','Assemblea'],['guides','Guide temporanee']];
  if(k==='criterion')return ({chief:['forza','saggezza','generosita','abilita'],council:['memoria','capacita','fiducia','incarichi'],assembly:['parola','accordo','coinvolti','portavoce'],guides:['esperienza','coraggio','fiducia','rotazione']})[a.government]?.map(x=>[x,x])||[];
