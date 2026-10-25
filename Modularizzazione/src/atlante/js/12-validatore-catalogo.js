@@ -150,6 +150,12 @@ const UnifiedCatalogRules44={
        continue;
       }
 
+      if(a?.op==='technology.experiment.unlock'){
+       if(raw.schema!==this.schema||!this.exact(a,['op','technology'])||
+          !['cucitura-pelli','prime-abitazioni'].includes(a.technology))
+        throw Error('Sblocco sperimentazione non valido: '+e.id);
+       continue;
+      }
       if(a?.op==='technology.cucitura.experience'){
        if(raw.schema!==this.schema||!this.exact(a,['op','kind','value'])||
           !['evidence','craftPractice'].includes(a.kind)||!Number.isInteger(a.value)||

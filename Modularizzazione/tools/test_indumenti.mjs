@@ -15,8 +15,40 @@ const ctx={clamp:(x,a,b)=>Math.min(b,Math.max(a,x)),
  DemographyV119:{vulnerability:i=>i===0?2:1},
  EXCEL_CIV_MODEL:{infrastructure:{ripari:{priority:4,costMaterial:2,costWood:2,workLot:2,capacityLot:4},abitazioni:{priority:0,costMaterial:1,costWood:1,workLot:1,capacityLot:1},consolidate:{priority:4,costMaterial:5,costWood:5,workLot:5,capacityLot:1},specializzate:{priority:4,costMaterial:6,costWood:6,workLot:6,capacityLot:1},stoccaggio:{priority:0,costMaterial:1,costWood:1,workLot:1,capacityLot:1},contenimento:{priority:0,costMaterial:1,costWood:1,workLot:1,capacityLot:1}}}};
 vm.createContext(ctx);
-vm.runInContext(source.slice(beg,end)+'\n'+source.slice(clothing)+'\nthis.EquipmentEngine=EquipmentEngine;this.ClothingEngine=ClothingEngine;this.ClothingDiscovery=ClothingDiscovery;',ctx);
+vm.runInContext(source.slice(beg,end)+'\n'+source.slice(source.indexOf('const TechnologyEngine='),clothing)+'\n'+source.slice(clothing)+'\nthis.EquipmentEngine=EquipmentEngine;this.ClothingEngine=ClothingEngine;this.ClothingDiscovery=ClothingDiscovery;this.TechnologyEngine=TechnologyEngine;',ctx);
 const {EquipmentEngine:e,ClothingEngine:t}=ctx;
+// Motore unico: disponibilita', autorizzazione, consumi reali e sospensione.
+{
+ const tech=ctx.TechnologyEngine;
+ const testState={day:21,unlocked:{},technologyProgress:{}};
+ ctx.S=testState;
+ const r={material:10,animalMaterial:5,wood:10};
+ let workers={artigianato:10};
+ assert.equal(tech.authorize('cucitura-pelli',true),false,'Non autorizzabile senza opportunita');
+ assert.equal(tech.experiment(r,{},workers).workUsed,0);
+ tech.progress('cucitura-pelli',2);
+ assert.ok(tech.ensure('cucitura-pelli').progress>0,'Esperienza passiva conservata');
+ tech.unlockExperiment('cucitura-pelli');
+ assert.ok(tech.authorize('cucitura-pelli',true));
+ const before={...r};
+ const result=tech.experiment(r,{},workers);
+ assert.ok(result.workUsed>0&&result.workUsed<=1+1e-8);
+ assert.ok(Math.abs(workers.artigianato+result.workUsed-10)<1e-8);
+ assert.ok(result.animalUsed>0&&result.materialUsed>0);
+ assert.ok(Math.abs(before.material-r.material-result.materialUsed)<1e-8);
+ assert.ok(Math.abs(before.animalMaterial-r.animalMaterial-result.animalUsed)<1e-8);
+ const progress=tech.ensure('cucitura-pelli').progress;
+ tech.authorize('cucitura-pelli',false);
+ assert.equal(tech.experiment(r,{},workers).workUsed,0);
+ assert.equal(tech.ensure('cucitura-pelli').progress,progress,'Punti conservati sospendendo');
+ assert.equal(tech.known('prime-abitazioni'),false);
+ tech.unlockExperiment('prime-abitazioni');
+ assert.equal(tech.authorize('prime-abitazioni',true),true);
+ tech.discover('prime-abitazioni');
+ assert.equal(testState.unlocked.abitazioniRudimentali,true);
+ assert.equal(tech.ensure('prime-abitazioni').experimentEnabled,false);
+ ctx.S={unlocked:{caccia:true,artigianato:true},technologyProgress:{}};
+}
 function fixture(priority=1){
  const r={pop:10,material:20,animalMaterial:8,wood:20};
  const c={skills:{manualita:50},tools:{},clothing:{rudimentary:0,sewn:0},clothingConfig:{priority},craftGroupPriorities:{equipment:1,clothing:priority},sexMonths:{m:[3,2],f:[3,2]}};
@@ -121,13 +153,19 @@ function craft(r,c,capacity=4){
  ctx.S.technologyProgress={};
  const initial=discovery.ensure();assert.equal(initial.knowledge,'unknown');
  for(let dawn=0;dawn<100;dawn++)discovery.step({animalGained:2,roughProduced:0});
- assert.equal(initial.knowledge,'unknown');assert.equal(initial.attempts,0);
- // Controlliamo l'esito mediante generatore deterministico, senza creare
- // una tecnologia artificiale nel normale ciclo di gioco.
+ assert.equal(initial.knowledge,'unknown');assert.ok(initial.progress>=11.99);
+ const tech=ctx.TechnologyEngine;
+ assert.equal(tech.available('cucitura-pelli'),false);
+ assert.equal(tech.authorize('cucitura-pelli',true),false);
+ tech.unlockExperiment('cucitura-pelli');
+ assert.equal(tech.authorize('cucitura-pelli',true),true);
  vm.runInContext('Math.random=()=>0',ctx);
- for(let dawn=0;dawn<5;dawn++)discovery.step({animalGained:1,roughProduced:1});
+ const r={material:30,animalMaterial:15,wood:10},workers={artigianato:8};
+ const trial=tech.experiment(r,{},workers);
+ assert.ok(trial.workUsed>0&&trial.materialUsed>0);
  assert.equal(initial.knowledge,'known');
- assert.equal(discovery.step({sewnProduced:2}),false);assert.equal(initial.use,2);
+ assert.equal(initial.experimentEnabled,false);
+ assert.equal(discovery.step({sewnProduced:2}),false);
  ctx.S.technologyProgress={};
 }
 // Test numerico del nuovo debito termico: 720 albe per clima.
@@ -205,6 +243,7 @@ function craft(r,c,capacity=4){
 {
  const {r,c}=fixture(1);
  ctx.S.unlocked.infrastrutture=true;
+ ctx.TechnologyEngine.discover('prime-abitazioni'); // La vecchia infrastruttura generica non sblocca più le abitazioni.
  c.craftGroupPriorities.equipment=0;
  c.craftGroupPriorities.clothing=0;
  c.craftGroupPriorities.ripari=0;
@@ -214,6 +253,8 @@ function craft(r,c,capacity=4){
  assert.ok(result.infrastructureWork.abitazioni>0,'Le abitazioni devono usare la loro macropriorità');
  assert.equal(result.infrastructureWork.ripari,0);
  ctx.S.unlocked.infrastrutture=false;
+ ctx.S.unlocked.abitazioniRudimentali=false;
+ ctx.S.technologyProgress={};
 }
 // Ripari spontanei: consumo territoriale reale, lavoro riservato, durata e niente doppi conteggi.
 {
