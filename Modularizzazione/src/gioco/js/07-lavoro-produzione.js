@@ -171,7 +171,7 @@ const EquipmentEngine={
     ClothingEngine.ensure(r,c);
     const known=ClothingEngine.sewingKnown();
     const kind=known?'sewn':'rudimentary',cost=known?1.4:1;
-    const seasonalNeed=ClothingEngine.seasonalNeed(EXCEL_REGION_MODEL.regions[r.id]?.clima,typeof seasons==='function'?seasons[season()]:seasons[season()]);
+    const seasonalNeed=ClothingEngine.seasonalNeed(typeof EXCEL_REGION_MODEL!=='undefined'?EXCEL_REGION_MODEL.regions[r.id]?.clima:'Temperato',typeof seasons!=='undefined'&&typeof season==='function'?seasons[season()]:'Primavera');
     const desiredClothes=Math.max(0,r.pop*seasonalNeed-c.clothing.rudimentary-c.clothing.sewn*1.6);
     if(c.craftGroupPriorities.clothing>0)priorityTasks.push({kind:'clothing',key:kind,need:desiredClothes,
       priority:c.craftGroupPriorities.clothing,secondary:1,costM:cost,costW:0});
