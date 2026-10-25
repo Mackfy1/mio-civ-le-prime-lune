@@ -103,6 +103,10 @@ const EquipmentEngine={
     for(const k of this.keys)c.tools[k]=Math.max(0,Number(c.tools[k])||0);
     if(!c.craftGroupPriorities)c.craftGroupPriorities={equipment:1,clothing:0};
     for(const k of ['equipment','clothing'])c.craftGroupPriorities[k]=clamp(Math.round(Number(c.craftGroupPriorities[k])||0),0,4);
+    // Le nuove macrocategorie ereditano la priorità storica delle
+    // attrezzature nei salvataggi precedenti, evitando migrazioni distruttive.
+    for(const k of ['ripari','abitazioni'])
+      c.craftGroupPriorities[k]=clamp(Math.round(Number(c.craftGroupPriorities[k]??c.craftGroupPriorities.equipment)||0),0,4);
     if(!c.equipmentConfig)c.equipmentConfig={};
     for(const k of this.keys){
       const x=c.equipmentConfig[k]||{};
@@ -185,7 +189,8 @@ const EquipmentEngine={
       if(!permitted){result.infrastructureWork[k]=0;result.infrastructureCapacity[k]=c.infrastructure[k];result.needInfrastructure[k]=0;result.workNeededInfrastructure[k]=0;continue;}
       const cfg=c.infrastructureConfig[k];maxP=Math.max(maxP,Math.round(cfg.priority));
       const need=this.infrastructureWork(c.infrastructure[k],needs[k],cfg.capacityLot,cfg.workLot,c.buildProgress[k]);
-      priorityTasks.push({kind:'infra',key:k,need,priority:c.craftGroupPriorities.equipment,secondary:Math.round(cfg.priority),costM:cfg.materialCost/cfg.workLot,costW:cfg.woodCost/cfg.workLot});
+      const mainGroup=k==='ripari'?'ripari':['abitazioni','consolidate','specializzate'].includes(k)?'abitazioni':'equipment';
+      priorityTasks.push({kind:'infra',key:k,need,priority:c.craftGroupPriorities[mainGroup],secondary:Math.round(cfg.priority),costM:cfg.materialCost/cfg.workLot,costW:cfg.woodCost/cfg.workLot});
       result.infrastructureWork[k]=0;result.infrastructureCapacity[k]=c.infrastructure[k];
       result.needInfrastructure[k]=needs[k];result.workNeededInfrastructure[k]=need;
     }
@@ -197,7 +202,7 @@ const EquipmentEngine={
     const desiredClothes=Math.max(0,r.pop*seasonalNeed-c.clothing.rudimentary-c.clothing.sewn*1.6);
     if(c.craftGroupPriorities.clothing>0)priorityTasks.push({kind:'clothing',key:kind,need:desiredClothes,
       priority:c.craftGroupPriorities.clothing,secondary:1,costM:cost,costW:0});
-    maxP=Math.max(maxP,c.craftGroupPriorities.equipment,c.craftGroupPriorities.clothing);
+    maxP=Math.max(maxP,...Object.values(c.craftGroupPriorities));
     result.clothing={kind,produced:0,usedMaterials:0,stocks:null};
     let material=Math.max(0,r.material),wood=Math.max(0,r.wood),animal=Math.min(material,r.animalMaterial);
     for(let p=1;p<=Math.min(maxP,4)&&availableWork>0;p++)for(let secondary=1;secondary<=4&&availableWork>0;secondary++){
