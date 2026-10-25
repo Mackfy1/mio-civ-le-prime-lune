@@ -244,28 +244,29 @@
       "id": "ripari-durevoli",
       "title": "Ripari durevoli",
       "group": "Insediamenti",
-      "description": "Strutture più resistenti e meglio protette.",
-      "kind": "trasformativa",
+      "description": "Tecniche di costruzione e smontaggio adatte agli accampamenti mobili: ripari più riutilizzabili e minori perdite di materiali durante i trasferimenti.",
+      "kind": "migliorativa",
       "prerequisites": [
         "riparo",
         "legno",
         "fibre"
       ],
       "domains": [
+        "artigianato",
         "infrastrutture",
-        "salute"
+        "mobilità"
       ],
       "effects": [
         {
-          "description": "Evoluzione delle infrastrutture esistenti, con costi e protezione da definire.",
-          "status": "proposto",
-          "parameter": null
+          "description": "Smontaggio più efficiente: maggiore recupero delle risorse registrate e minore lavoro artigiano. Il trasporto segue le normali regole di carico.",
+          "status": "implementato",
+          "parameter": "infrastructure.shelterRecovery"
         }
       ],
-      "discovery": "Esperienza pratica, osservazione e sperimentazione da dettagliare.",
+      "discovery": "Esperienza maturata smontando ripari; eventi di osservazione e sperimentazione autorizzata nel motore TechnologyEngine.",
       "diffusion": "infrastruttura",
-      "implementation": "proposta",
-      "historicalNotes": "Da verificare rispetto al contesto cronologico e ambientale della partita.",
+      "implementation": "implementata",
+      "historicalNotes": "Tecnologia indipendente dalle prime abitazioni. Il recupero si basa sulle spese tracciate durante la costruzione, non stima retroattivamente i materiali dei ripari preesistenti ai salvataggi. Gli importi recuperati entrano nelle scorte regionali prima del trasporto; nessun carico gratuito.",
       "enabled": true
     },
     {
