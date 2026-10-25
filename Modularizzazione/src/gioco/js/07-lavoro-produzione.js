@@ -322,32 +322,79 @@ const EXCEL_FISHING_MODEL={"params":{"inlandGrowth":0.8,"kgPerFisher":7.0,"kgPer
 /* La scoperta emerge dalla pratica effettiva: caccia/macellazione produce
    esperienza sulle pelli, lavoro artigiano con indumenti produce prove.
    Nessuna voce del catalogo Atlante modifica direttamente la conoscenza. */
-const ClothingDiscovery={
- ensure(){
-  if(!S.technologyProgress||typeof S.technologyProgress!=='object')S.technologyProgress={};
-  const old=S.technologyProgress['cucitura-pelli'];
-  if(!old||typeof old!=='object')S.technologyProgress['cucitura-pelli']={knowledge:'unknown',evidence:0,craftPractice:0,attempts:0,use:0};
-  const t=S.technologyProgress['cucitura-pelli'];
-  for(const key of ['evidence','craftPractice','attempts','use'])t[key]=Math.max(0,Number(t[key])||0);
-  if(t.knowledge!=='known')t.knowledge='unknown';
+/* Motore condiviso: un contatore e tre stati per tecnologia.
+   L'Atlante rende disponibile un esperimento; il giocatore lo autorizza;
+   solo il Gioco applica lavoro, costi e scoperta. */
+const TechnologyEngine={
+ definitions:{
+  'cucitura-pelli':{name:'Cucitura delle pelli',workShare:.10,materialAnimal:.35,wood:0,material:0},
+  'prime-abitazioni':{name:'Costruzione delle prime abitazioni',workShare:.10,materialAnimal:0,wood:.30,material:.20}
+ },
+ ensure(id,state=S){
+  if(!this.definitions[id])return null;
+  if(!state.technologyProgress||typeof state.technologyProgress!=='object')state.technologyProgress={};
+  let t=state.technologyProgress[id];
+  if(!t||typeof t!=='object')t=state.technologyProgress[id]={};
+  if(!Number.isFinite(Number(t.progress))){
+   // Compatibilita' con l'esperienza gia' raccolta nella Cucitura.
+   t.progress=Math.max(0,(Number(t.evidence)||0)+(Number(t.craftPractice)||0));
+  }
+  t.progress=Math.max(0,Number(t.progress)||0);
+  t.discovered=t.discovered===true||t.knowledge==='known';
+  t.experimentAvailable=t.experimentAvailable===true;
+  t.experimentEnabled=t.experimentAvailable&&!t.discovered&&t.experimentEnabled===true;
+  t.knowledge=t.discovered?'known':'unknown';
   return t;
  },
- step({animalGained=0,roughProduced=0,sewnProduced=0}={}){
-  const t=this.ensure();
-  if(t.knowledge==='known'){
-   if(sewnProduced>0)t.use+=sewnProduced;
-   return false;
-  }
-  // Le sole risorse accumulate non sbloccano nulla: serve una pratica reale.
-  if(animalGained>0)t.evidence+=Math.min(1,animalGained)*.12;
-  if(roughProduced>0)t.craftPractice+=roughProduced;
-  if(t.evidence<2||t.craftPractice<4||roughProduced<=0)return false;
-  // Tentativo tecnico periodico in base all'esperienza, mai un timer gratuito.
-  t.attempts++;
-  const probability=clamp(.05+.005*(t.evidence-2)+.004*(t.craftPractice-4),.05,.35);
-  if(Math.random()>=probability)return false;
-  t.knowledge='known';t.discoveredDay=S.day;
+ available(id,state=S){return this.ensure(id,state)?.experimentAvailable===true;},
+ known(id,state=S){return this.ensure(id,state)?.discovered===true;},
+ unlockExperiment(id,state=S){const t=this.ensure(id,state);if(!t||t.discovered)return false;t.experimentAvailable=true;return true;},
+ authorize(id,enabled,state=S){const t=this.ensure(id,state);if(!t||!t.experimentAvailable||t.discovered)return false;t.experimentEnabled=enabled===true;return true;},
+ progress(id,delta,state=S){const t=this.ensure(id,state);if(!t||t.discovered||!Number.isFinite(delta)||delta<=0)return false;t.progress+=delta;return true;},
+ discover(id,state=S){
+  const t=this.ensure(id,state);if(!t||t.discovered)return false;
+  t.discovered=true;t.knowledge='known';t.experimentEnabled=false;t.discoveredDay=state.day;
+  if(id==='prime-abitazioni'){if(!state.unlocked)state.unlocked={};state.unlocked.abitazioniRudimentali=true;}
   return true;
+ },
+ // Prenota un budget unico pari al 10% degli artigiani assegnati;
+ // se piu' sperimentazioni sono accese, lo divide in parti uguali.
+ experiment(r,c,shares){
+  const enabled=Object.keys(this.definitions).filter(id=>{const t=this.ensure(id);return t.experimentAvailable&&t.experimentEnabled&&!t.discovered;});
+  const capacity=Math.max(0,Number(shares.artigianato)||0)*.10;
+  if(!enabled.length||capacity<=0)return {workUsed:0,materialUsed:0,woodUsed:0,animalUsed:0,results:[]};
+  const result={workUsed:0,materialUsed:0,woodUsed:0,animalUsed:0,results:[]},slot=capacity/enabled.length;
+  for(const id of enabled){
+   const d=this.definitions[id],t=this.ensure(id);
+   const requiredAnimal=d.materialAnimal,requiredMat=d.material,requiredWood=d.wood;
+   const affordable=Math.min(1,
+    requiredAnimal>0?Math.max(0,r.animalMaterial||0)/requiredAnimal:1,
+    requiredMat>0?Math.max(0,(r.material||0)-(r.animalMaterial||0))/requiredMat:1,
+    requiredWood>0?Math.max(0,r.wood||0)/requiredWood:1);
+   const work=Math.max(0,slot)*affordable;
+   if(work<=1e-9)continue;
+   const scale=work/Math.max(1e-9,slot),animal=requiredAnimal*scale,material=requiredMat*scale,wood=requiredWood*scale;
+   r.material=Math.max(0,r.material-animal-material);
+   r.animalMaterial=Math.max(0,(r.animalMaterial||0)-animal);
+   r.wood=Math.max(0,r.wood-wood);
+   result.workUsed+=work;result.animalUsed+=animal;result.materialUsed+=animal+material;result.woodUsed+=wood;
+   t.progress+=Math.min(.6,work*.75);
+   const chance=t.progress<8?0:clamp(.01+(t.progress-8)*.005,.01,.35);
+   const success=chance>0&&Math.random()<chance;
+   if(success)this.discover(id);
+   result.results.push({id,success,work,material:animal+material,wood});
+  }
+  shares.artigianato=Math.max(0,(shares.artigianato||0)-result.workUsed);
+  return result;
+ }
+};
+const ClothingDiscovery={
+ ensure(){return TechnologyEngine.ensure('cucitura-pelli');},
+ step({animalGained=0,roughProduced=0,sewnProduced=0}={}){
+  const t=this.ensure();if(t.discovered)return false;
+  if(animalGained>0)TechnologyEngine.progress('cucitura-pelli',Math.min(1,animalGained)*.12);
+  if(roughProduced>0)TechnologyEngine.progress('cucitura-pelli',Math.min(.6,roughProduced*.20));
+  return false; // Nessuna scoperta senza un tentativo reale del motore tecnologico.
  }
 };
 const ClothingEngine={
@@ -367,7 +414,7 @@ const ClothingEngine={
  },
  sewingKnown(){
   // Il catalogo Atlante non è conoscenza acquisita. Nessun pulsante di adozione.
-  return S?.technologyProgress?.['cucitura-pelli']?.knowledge==='known';
+  return TechnologyEngine.known('cucitura-pelli');
  },
  wear(c){
   this.ensureClothingOnly(c);
