@@ -99,7 +99,7 @@ const {EquipmentEngine:e,ClothingEngine:t}=ctx;
  assert.equal(regions[1].material,20,'nessun trasferimento occulto');
  vm.runInContext('Math.random=()=>0',ctx);
  const found=Array.from(tech.finishDay());
- assert.deepEqual(found,['cucitura-pelli','prime-abitazioni']);
+ assert.deepEqual(found,['cucitura-pelli','prime-abitazioni','ripari-durevoli']);
  assert.equal(ctx.S.unlocked.abitazioniRudimentali,true,'solo la scoperta abilita le abitazioni');
  assert.deepEqual(Array.from(tech.finishDay()),[],'un sorteggio per tecnologia e alba');
  ctx.S={day:81,unlocked:{},technologyProgress:{}};
