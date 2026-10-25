@@ -44,7 +44,8 @@ GAME = r'''
   try {
    S=JSON.parse(JSON.stringify(original));
    S.pending=null;S.expeditionReports=[];
-   S.unifiedCatalog=UnifiedCatalog44.clean(__CUCITURA_EVENTS__);
+   const catalogForTest=__CUCITURA_EVENTS__;catalogForTest.events.forEach(e=>e.activation.chance=100);
+   S.unifiedCatalog=UnifiedCatalog44.clean(catalogForTest);
    S.eventLab.enabled=true;S.eventLab.ledger={};S.eventLab.lastActivationDay=-1;
    S.day=Math.max(20,S.day);
    S.technologyProgress={'cucitura-pelli':{knowledge:'unknown',evidence:0,craftPractice:0,attempts:0,use:0}};
@@ -53,7 +54,7 @@ GAME = r'''
    const before={material:region.material,animalMaterial:region.animalMaterial,pop:region.pop};
    if(!EventLab.evaluateNow()||S.pending?.eventId!=='cucitura-pelli-caccia')return false;
    const first=S.pending,selected=EventLab.commit(first,1,[null,null,'osservare']);
-   if(!selected.ok||S.technologyProgress['cucitura-pelli'].evidence!==1||S.pending)return false;
+   if(!selected.ok||S.technologyProgress['cucitura-pelli'].evidence!==1||!S.technologyProgress['cucitura-pelli'].experimentAvailable||S.pending)return false;
    if(EventLab.commit(first,1,[null,null,'osservare']).ok)return false;
    S.day++;S.eventLab.lastActivationDay=-1;
    S.regions.r1.civ.last.lastAlba=S.day;
