@@ -248,7 +248,7 @@ function craftRegionSettings(regionId){
   const status=`In stock: ${fmt(stock,2)}${S.settings.technical?' unità':''}`;
   return `<div class="craft-line"><div><strong>${CRAFT_NAMES[k]||k}</strong><small>${status}${extra}</small></div>${select('equipment',k)}</div>`;
  }).join('');
- const availableInfrastructure=EquipmentEngine.infra.filter(k=>k==='ripari'||(S.unlocked?.infrastrutture&&(k!=='consolidate'&&k!=='specializzate'||k==='consolidate'&&S.unlocked?.abitazioniConsolidate||k==='specializzate'&&S.unlocked?.abitazioniSpecializzate)));
+ const availableInfrastructure=EquipmentEngine.infra.filter(k=>k==='ripari'||(k==='abitazioni'?TechnologyEngine.known('prime-abitazioni'):k==='consolidate'?S.unlocked?.abitazioniConsolidate:k==='specializzate'?S.unlocked?.abitazioniSpecializzate:S.unlocked?.infrastrutture));
  const infraStatus=k=>`${S.settings.technical?`Capacità ${fmt(c.infrastructure[k]||0,1)} · Avanzamento ${fmt(c.buildProgress[k]||0,2)}`:`Capacità: ${fmt(c.infrastructure[k]||0,1)} persone`}`;
  const storage=availableInfrastructure.filter(k=>['stoccaggio','contenimento'].includes(k));
  const buildings=availableInfrastructure.filter(k=>['abitazioni','consolidate','specializzate'].includes(k));
@@ -282,7 +282,7 @@ function setCraftPriority(regionId,kind,key,priority){
  const r=reg(regionId),isEquipment=kind==='equipment',isInfra=kind==='infra',isClothing=kind==='clothing',isGroup=kind==='group';
  if(!r||r.pop<=0||!Number.isInteger(priority)||priority<0||priority>4)return false;
  if(isEquipment&&(!EquipmentEngine.keys.includes(key)||!S.unlocked?.[key]))return false;
- if(isInfra&&(!EquipmentEngine.infra.includes(key)||(key!=='ripari'&&!S.unlocked?.infrastrutture)||(key==='consolidate'&&!S.unlocked?.abitazioniConsolidate)||(key==='specializzate'&&!S.unlocked?.abitazioniSpecializzate)))return false;
+ if(isInfra&&(!EquipmentEngine.infra.includes(key)||(key==='abitazioni'&&!TechnologyEngine.known('prime-abitazioni'))||(key==='consolidate'&&!S.unlocked?.abitazioniConsolidate)||(key==='specializzate'&&!S.unlocked?.abitazioniSpecializzate)||(['stoccaggio','contenimento'].includes(key)&&!S.unlocked?.infrastrutture)))return false;
  if(!isEquipment&&!isInfra&&!isClothing&&!isGroup)return false;
  const c=CivEngine.ensure(r),cfg=isGroup&&['equipment','clothing','ripari','abitazioni'].includes(key)?c.craftGroupPriorities:isEquipment?c.equipmentConfig[key]:isClothing&&key==='indumenti'?c.clothingConfig:isInfra?c.infrastructureConfig[key]:null;
  if(!cfg)return false;
