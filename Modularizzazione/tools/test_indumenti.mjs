@@ -31,6 +31,7 @@ function craft(r,c,capacity=4){
 }
 {
  const {r,c}=fixture(0);
+ c.craftGroupPriorities.equipment=0; // Solo il gruppo indumenti è disattivato: isoliamo il relativo consumo.
  for(let day=0;day<20;day++){t.wear(c);const result=craft(r,c);assert.equal(result.clothing.produced,0);}
  assert.equal(r.material,20);assert.equal(r.animalMaterial,8);
 }
