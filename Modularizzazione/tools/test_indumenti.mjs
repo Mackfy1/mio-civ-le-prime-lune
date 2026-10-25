@@ -13,7 +13,7 @@ const ctx={clamp:(x,a,b)=>Math.min(b,Math.max(a,x)),
  S:{unlocked:{caccia:true,artigianato:true},technologyProgress:{}},
  DemographySex:{ensure:c=>c.sexMonths},
  DemographyV119:{vulnerability:i=>i===0?2:1},
- EXCEL_CIV_MODEL:{infrastructure:{abitazioni:{priority:0,costMaterial:1,costWood:1,workLot:1,capacityLot:1},stoccaggio:{priority:0,costMaterial:1,costWood:1,workLot:1,capacityLot:1},contenimento:{priority:0,costMaterial:1,costWood:1,workLot:1,capacityLot:1}}}};
+ EXCEL_CIV_MODEL:{infrastructure:{ripari:{priority:4,costMaterial:2,costWood:2,workLot:2,capacityLot:4},abitazioni:{priority:0,costMaterial:1,costWood:1,workLot:1,capacityLot:1},consolidate:{priority:4,costMaterial:5,costWood:5,workLot:5,capacityLot:1},specializzate:{priority:4,costMaterial:6,costWood:6,workLot:6,capacityLot:1},stoccaggio:{priority:0,costMaterial:1,costWood:1,workLot:1,capacityLot:1},contenimento:{priority:0,costMaterial:1,costWood:1,workLot:1,capacityLot:1}}}};
 vm.createContext(ctx);
 vm.runInContext(source.slice(beg,end)+'\n'+source.slice(clothing)+'\nthis.EquipmentEngine=EquipmentEngine;this.ClothingEngine=ClothingEngine;this.ClothingDiscovery=ClothingDiscovery;',ctx);
 const {EquipmentEngine:e,ClothingEngine:t}=ctx;
@@ -31,6 +31,7 @@ function craft(r,c,capacity=4){
 }
 {
  const {r,c}=fixture(0);
+ c.craftGroupPriorities.equipment=0; // Solo il gruppo indumenti è disattivato: isoliamo il relativo consumo.
  for(let day=0;day<20;day++){t.wear(c);const result=craft(r,c);assert.equal(result.clothing.produced,0);}
  assert.equal(r.material,20);assert.equal(r.animalMaterial,8);
 }
@@ -126,6 +127,66 @@ function craft(r,c,capacity=4){
  assert.equal(initial.knowledge,'known');
  assert.equal(discovery.step({sewnProduced:2}),false);assert.equal(initial.use,2);
  ctx.S.technologyProgress={};
+}
+// Test numerico del nuovo debito termico: 720 albe per clima.
+{
+ const cycleSource=fs.readFileSync(new URL('13-civilta.js',root),'utf8');
+ const segment=cycleSource.slice(cycleSource.indexOf('const ColdExposureEngine='),cycleSource.indexOf('const CivEngine='));
+ assert.ok(segment.includes('coldExposureDebt'));
+ vm.runInContext(segment+'\nthis.ColdExposureEngine=ColdExposureEngine;',ctx);
+ const cold=ctx.ColdExposureEngine;
+ function scenario(clima,garment){
+  const {r,c}=fixture(0);r.pop=10;
+  c.infrastructure.abitazioni=0; c.infrastructure.ripari=0; c.infrastructure.consolidate=0; c.infrastructure.specializzate=0;
+  if(garment==='rough')c.clothing.rudimentary=40;
+  if(garment==='sewn')c.clothing.sewn=40;
+  let expected=0,maxDebt=0;
+  for(let day=0;day<720;day++){
+   const seasonName=['Primavera','Estate','Autunno','Inverno'][Math.floor(day%360/90)];
+   const status=cold.step(c,{clima,terreno:'Prateria'},seasonName,r.pop);
+   const distributed=t.distribution(c,status.rate);
+   for(const sex of ['m','f'])for(let month=0;month<2;month++){
+    expected+=c.sexMonths[sex][month]*distributed.rates[sex][month]*ctx.DemographyV119.vulnerability(month);
+   }
+   maxDebt=Math.max(maxDebt,status.debt);
+  }
+  return {expected,maxDebt};
+ }
+ const oneLayer=fixture(0),threeLayers=fixture(0);
+ oneLayer.c.clothing.rudimentary=10;
+ threeLayers.c.clothing.rudimentary=30;
+ const partial=t.distribution(oneLayer.c,.02),layered=t.distribution(threeLayers.c,.02);
+ assert.ok(layered.protection>partial.protection);
+ assert.ok(layered.protection<1);
+ assert.ok(Math.abs(partial.protection-.15)<1e-8);
+ assert.ok(Math.abs(layered.protection-(1-Math.pow(.85,3)))<1e-8);
+ assert.equal(t.seasonalNeed('Artico','Inverno'),4);
+ assert.equal(t.seasonalNeed('Temperato','Estate'),0);
+ const shelterFixture=fixture(0);
+ shelterFixture.c.infrastructure.ripari=4;
+ shelterFixture.c.infrastructure.abitazioni=3;
+ shelterFixture.c.infrastructure.consolidate=2;
+ shelterFixture.c.infrastructure.specializzate=1;
+ const shelterState=cold.step(shelterFixture.c,{clima:'Artico',terreno:'Prateria'},'Inverno',10);
+ assert.ok(Math.abs(shelterState.housingProtection-(4*.30+3*.45+2*.60+1*.75)/10)<1e-9);
+ assert.ok(shelterState.rate<shelterState.baseRate*1.1);
+ assert.ok(shelterState.debt>=0);
+ const wearCheck=fixture(0);
+ wearCheck.c.infrastructure.ripari=20;
+ wearCheck.c.infrastructure.abitazioni=20;
+ e.wearHousing(wearCheck.c);
+ assert.ok(wearCheck.c.infrastructure.ripari<20);
+ assert.ok(wearCheck.c.infrastructure.ripari<wearCheck.c.infrastructure.abitazioni);
+ const basic=fixture(0);
+ const madeShelters=craft(basic.r,basic.c);
+ assert.ok(madeShelters.infrastructureCapacity.ripari>0,'I ripari iniziali devono essere costruibili senza sblocchi tecnologici');
+ const temperate=scenario('Temperato','none'),coldRegion=scenario('Freddo','none'),arctic=scenario('Artico','none');
+ const arcticRough=scenario('Artico','rough'),arcticSewn=scenario('Artico','sewn');
+ assert.ok(temperate.expected<coldRegion.expected&&coldRegion.expected<arctic.expected);
+ assert.ok(arcticSewn.expected<arcticRough.expected&&arcticRough.expected<arctic.expected);
+ assert.ok(arctic.maxDebt>temperate.maxDebt);
+ assert.ok(Number.isFinite(arctic.expected)&&arctic.expected>0);
+ console.log('PASS: 720 albe esposizione termica',JSON.stringify({temperate,coldRegion,arctic,arcticRough,arcticSewn}));
 }
 const demographic=fs.readFileSync(new URL('09-demografia-coorti.js',root),'utf8');
 const cycle=fs.readFileSync(new URL('13-civilta.js',root),'utf8');

@@ -173,7 +173,7 @@ function openRegionFromEvent(id){
 /* v0.73 — La configurazione dell'Artigianato viene dalle stesse strutture
  * usate da EquipmentEngine.craft. Nessuno sblocco tecnologico è modificato.
  * Le produzioni ancora bloccate non sono modificabili neppure dal laboratorio. */
-const CRAFT_NAMES={raccolta:'Raccolta',caccia:'Caccia',artigianato:'Artigianato',estrazione:'Estrazione',esplorazione:'Esplorazione',coltivazione:'Coltivazione',pesca:'Pesca',allevamento:'Allevamento',abitazioni:'Abitazioni',stoccaggio:'Stoccaggio',contenimento:'Contenimento'};
+const CRAFT_NAMES={raccolta:'Raccolta',caccia:'Caccia',artigianato:'Artigianato',estrazione:'Estrazione',esplorazione:'Esplorazione',coltivazione:'Coltivazione',pesca:'Pesca',allevamento:'Allevamento',ripari:'Ripari elementari',abitazioni:'Abitazioni rudimentali',consolidate:'Abitazioni consolidate',specializzate:'Abitazioni specializzate',stoccaggio:'Stoccaggio',contenimento:'Contenimento'};
 function availableCraftCategories(){return EquipmentEngine.keys.filter(k=>S.unlocked?.[k]);}
 function craftingStockDescription(n){return n<.01?'Assenti':n<2?'Pochissime':n<6?'Limitate':n<15?'Disponibili':'Ben fornite';}
 /* v1.11: grafici costruiti solo dai dati delle produzioni effettivamente registrate. */
@@ -248,13 +248,19 @@ function craftRegionSettings(regionId){
   const status=`In stock: ${fmt(stock,2)}${S.settings.technical?' unità':''}`;
   return `<div class="craft-line"><div><strong>${CRAFT_NAMES[k]||k}</strong><small>${status}${extra}</small></div>${select('equipment',k)}</div>`;
  }).join('');
- const lockedInfra=!S.unlocked?.infrastrutture;
- const infraHtml=lockedInfra?'':`<div class="modal-rule"></div><h3 class="craft-heading">Infrastrutture</h3><p>La costruzione condivide il lavoro degli artigiani con le attrezzature.</p>${EquipmentEngine.infra.map(k=>`<div class="craft-line"><div><strong>${CRAFT_NAMES[k]}</strong><small>${S.settings.technical?`Capacità ${fmt(c.infrastructure[k],1)} · Avanzamento ${fmt(c.buildProgress[k]||0,2)}`:'Disponibile per la costruzione'}</small></div>${select('infra',k)}</div>`).join('')}`;
+ const availableInfrastructure=EquipmentEngine.infra.filter(k=>k==='ripari'||(S.unlocked?.infrastrutture&&(k!=='consolidate'&&k!=='specializzate'||k==='consolidate'&&S.unlocked?.abitazioniConsolidate||k==='specializzate'&&S.unlocked?.abitazioniSpecializzate)));
+ const infraHtml=`<div class="modal-rule"></div><h3 class="craft-heading">Ripari e abitazioni</h3><p>La comunità conosce fin dall'inizio i ripari elementari. Le costruzioni più avanzate richiedono conoscenze e materiali.</p>${availableInfrastructure.map(k=>`<div class="craft-line"><div><strong>${CRAFT_NAMES[k]}</strong><small>${S.settings.technical?`Capacità ${fmt(c.infrastructure[k]||0,1)} · Avanzamento ${fmt(c.buildProgress[k]||0,2)}`: `Capacità: ${fmt(c.infrastructure[k]||0,1)} persone`}</small></div>${select('infra',k)}</div>`).join('')}`;
  const recent=S.settings.technical?`<div class="notice">Ultimo giorno simulato: capacità artigiana ${fmt(last?.artisanCapacity||0,3)} · attrezzature ${fmt(last?.production||0,3)} · costruzioni ${fmt(last?.construction||0,3)} · materiali consumati ${fmt(last?.materialUsed||0,3)} · legname consumato ${fmt(last?.woodUsed||0,3)}.</div>`: last?.production>0?'<div class="notice">Nell’ultima giornata gli artigiani hanno realizzato nuove attrezzature.</div>': '<div class="notice">Nell’ultima giornata non risultano nuove attrezzature completate. Le produzioni dipendono da lavoro e risorse disponibili.</div>';
  const distribution=ClothingEngine.distribution(c,0);
  const lastClothes=c.last?.clothing;
+ const climate=EXCEL_REGION_MODEL.regions[regionId]?.clima||'Temperato';
+ const currentSeason=seasons[season()];
+ const needed=ClothingEngine.seasonalNeed(climate,currentSeason)*r.pop;
+ const available=(c.clothing?.rudimentary||0)+(c.clothing?.sewn||0)*1.6;
+ const thermal=c.last?.coldExposure;
+ const coldStatus=`<div class="notice"><strong>Protezione dal freddo</strong><div>Fabbisogno stagionale: ${fmt(needed,1)} unità equivalenti · disponibili ${fmt(available,1)}.</div><div>Protezione dagli indumenti: ${fmt((thermal?.clothingProtection||0)*100,0)}% · Protezione abitativa: ${fmt((thermal?.housingProtection||0)*100,0)}%.</div><div>Esposizione accumulata: ${thermal?.debt>5?'Alta':thermal?.debt>1?'Moderata':'Bassa'}.</div></div>`;
  const clothes=`<div class="modal-rule"></div><h3 class="craft-heading">Indumenti</h3><p>La produzione segue la priorità principale.</p><div class="craft-line"><div><strong>Materiali animali</strong><small>${S.settings.technical?`${fmt(r.animalMaterial||0,2)} su ${fmt(r.material||0,2)} Materiali totali`:craftingStockDescription(r.animalMaterial||0)}</small></div></div><div class="craft-line"><div><strong>Indumenti rudimentali</strong><small>${S.settings.technical?`${fmt(c.clothing?.rudimentary||0,2)} · Protezione di base`:`In stock: ${fmt(c.clothing?.rudimentary||0,2)}`}</small></div></div>${ClothingEngine.sewingKnown()?`<div class="craft-line"><div><strong>Indumenti cuciti</strong><small>${S.settings.technical?fmt(c.clothing?.sewn||0,2):`In stock: ${fmt(c.clothing?.sewn||0,2)}`}</small></div></div>`:""}${S.settings.technical?`<div class="craft-line"><div><strong>Copertura della comunità</strong><small>${fmt(distribution.covered,1)} protetti · ${fmt(distribution.uncovered,1)} senza indumenti · ${fmt(lastClothes?.produced||0,2)} prodotti nell'ultima alba</small></div></div>`:""}`;
- return header+`<h3 class="craft-heading">Attrezzature</h3><div class="craft-list">${rows||'<p>Nessuna attrezzatura ancora disponibile.</p>'}</div>`+infraHtml+clothes+recent+techPiePanel('Proporzione delle attrezzature prodotte',techProductionRows('craft',regionId),'attrezzature',displayName(regionId));
+ return header+coldStatus+`<h3 class="craft-heading">Attrezzature</h3><div class="craft-list">${rows||'<p>Nessuna attrezzatura ancora disponibile.</p>'}</div>`+infraHtml+clothes+recent+techPiePanel('Proporzione delle attrezzature prodotte',techProductionRows('craft',regionId),'attrezzature',displayName(regionId));
 }
 function showCraftDirective(preferred=null){
  const inhabited=Object.values(S.regions).filter(r=>r.pop>0);
@@ -267,7 +273,7 @@ function setCraftPriority(regionId,kind,key,priority){
  const r=reg(regionId),isEquipment=kind==='equipment',isInfra=kind==='infra',isClothing=kind==='clothing',isGroup=kind==='group';
  if(!r||r.pop<=0||!Number.isInteger(priority)||priority<0||priority>4)return false;
  if(isEquipment&&(!EquipmentEngine.keys.includes(key)||!S.unlocked?.[key]))return false;
- if(isInfra&&(!EquipmentEngine.infra.includes(key)||!S.unlocked?.infrastrutture))return false;
+ if(isInfra&&(!EquipmentEngine.infra.includes(key)||(key!=='ripari'&&!S.unlocked?.infrastrutture)||(key==='consolidate'&&!S.unlocked?.abitazioniConsolidate)||(key==='specializzate'&&!S.unlocked?.abitazioniSpecializzate)))return false;
  if(!isEquipment&&!isInfra&&!isClothing&&!isGroup)return false;
  const c=CivEngine.ensure(r),cfg=isGroup&&['equipment','clothing'].includes(key)?c.craftGroupPriorities:isEquipment?c.equipmentConfig[key]:isClothing&&key==='indumenti'?c.clothingConfig:isInfra?c.infrastructureConfig[key]:null;
  if(!cfg)return false;

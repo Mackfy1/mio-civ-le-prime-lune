@@ -1,7 +1,41 @@
+/* Esposizione termica: indipendente dalla pericolosita ambientale; unica
+   applicazione dei decessi tramite DemographyV119.applyVitalCycle. */
+const ColdExposureEngine={
+ perThousand:{Tropicale:[0,0,0,0],Arido:[.005,0,.010,.025],
+  Temperato:[.010,.002,.025,.080],Freddo:[.070,.015,.120,.260],
+  Artico:[.220,.070,.320,.550]},
+ terrainFactor:{Pianura:1,Prateria:1,Collina:1.10,Montagna:1.25,Tundra:1.15,Costa:1.05,Palude:1.10,Deserto:1},
+ seasonNames:['Primavera','Estate','Autunno','Inverno'],
+ step(c,region,seasonName,pop){
+  const series=this.perThousand[region.clima]||this.perThousand.Temperato;
+  const risk=series[Math.max(0,this.seasonNames.indexOf(seasonName))]/1000*(this.terrainFactor[region.terreno]||1);
+  // Gli edifici esistenti danno protezione media, ma non immunita totale.
+  const capacities=[
+   ['specializzate',.75],['consolidate',.60],
+   ['abitazioni',.45],['ripari',.30]
+  ];
+  let remaining=Math.max(0,pop),weighted=0;
+  for(const [kind,quality] of capacities){
+   const served=Math.min(remaining,Math.max(0,Number(c.infrastructure[kind])||0));
+   weighted+=served*quality;remaining-=served;
+  }
+  const housingProtection=pop>0?weighted/pop:0;
+  const clothing=ClothingEngine.distribution(c,0);
+  const protection=clothing.protection;
+  const residual=(1-housingProtection)*(1-protection);
+  // Debito termico distinto dal debito nutrizionale, con recupero graduale.
+  const old=clamp(Number(c.coldExposureDebt)||0,0,30);
+  const severity=clamp(risk/.00055,0,2);
+  c.coldExposureDebt=clamp(old+severity*residual*.12-(1-severity*residual)*.045,0,30);
+  const multiplier=1+Math.min(8,c.coldExposureDebt*.45);
+  return {baseRate:risk,residual,rate:clamp(risk*multiplier*(1-housingProtection),0,1),
+   debt:c.coldExposureDebt,housingProtection,clothingProtection:clothing.protection,multiplier};
+ }
+};
 const CivEngine={
   createState(pop){const starting=pop===40;const tools=Object.fromEntries([...WORK_NAMES,'esplorazione'].map(k=>[k,0]));if(starting)Object.assign(tools,{raccolta:8,caccia:6,artigianato:4,estrazione:4,esplorazione:4});return {young:starting?16:Math.max(0,pop*.40),adults:starting?24:Math.max(0,pop*.60),ageMonths:null,sexMonths:null,ageShiftedDay:S?.day??1,morale:50,
-    skills:{...EXCEL_CIV_MODEL.initialSkills},infrastructure:{abitazioni:0,stoccaggio:0,contenimento:0},
-    buildProgress:{abitazioni:0,stoccaggio:0,contenimento:0},
+    skills:{...EXCEL_CIV_MODEL.initialSkills},infrastructure:{ripari:0,abitazioni:0,consolidate:0,specializzate:0,stoccaggio:0,contenimento:0},
+    buildProgress:{ripari:0,abitazioni:0,consolidate:0,specializzate:0,stoccaggio:0,contenimento:0},
     tools,
     herds:{},crop:AgricultureEngine.state(),
     last:{work:0,availableAdults:0,availableYoung:0,foodRequired:0,foodConsumed:0,foodFactor:1,
@@ -18,8 +52,8 @@ const CivEngine={
     DemographyV119.reconcile(c,p);
     HungerEngine.ensure(c); // migrazione dei salvataggi: nessuna carestia passata inventata
     if(!c.last)c.last={};if(!c.tools)c.tools={};LivestockEngine.normalize(c);AgricultureEngine.normalize(c);
-    if(!c.infrastructure)c.infrastructure={abitazioni:0,stoccaggio:0,contenimento:0};
-    if(!c.buildProgress)c.buildProgress={abitazioni:0,stoccaggio:0,contenimento:0};
+    if(!c.infrastructure)c.infrastructure={ripari:0,abitazioni:0,consolidate:0,specializzate:0,stoccaggio:0,contenimento:0};
+    if(!c.buildProgress)c.buildProgress={ripari:0,abitazioni:0,consolidate:0,specializzate:0,stoccaggio:0,contenimento:0};
     if(!c.skills)c.skills={...EXCEL_CIV_MODEL.initialSkills};SkillsEngine.ensure(c);EquipmentEngine.ensure(c);ClothingEngine.ensure(r,c);HealthEngine.normalize(c,p);return c;
   },
   theoreticalWorkers(c){return DemographyV119.summary(c).reduce((n,b)=>n+b.workers,0);},
@@ -94,6 +128,7 @@ const CivEngine={
     // e 3 infrastrutture, rispettando priorità, lotti e disponibilità materiali.
     const infrastructureBefore=Object.fromEntries(EquipmentEngine.infra.map(k=>[k,Number(c.infrastructure[k])||0]));
     ClothingEngine.wear(c);
+    EquipmentEngine.wearHousing(c);
     const craft=EquipmentEngine.craft(r,c,shares,equipment,herdPlan.containmentLoad);
     const clothing={...craft.clothing,distribution:null};
     const discovery=ClothingDiscovery.step({animalGained:Math.max(0,hunt.materials)+Math.max(0,livestockEarly.materials),
@@ -126,12 +161,12 @@ const CivEngine={
     const births=FoodDistributionEngine.fedBirths(c,distribution)/x.yearDays
       *(NutritionCohorts.active()?NutritionCohorts.fertilityFactor(c):HungerEngine.fertilityFactor(c))*clamp(.95+c.morale/1000,.95,1.05);
     const housingCoverage=popStart?clamp(c.infrastructure.abitazioni/popStart,0,1):1;
-    const exposureRisk=(1-housingCoverage)*x.climateDanger[terrain.clima]*x.seasonDanger[seasonName];
+    const cold=ColdExposureEngine.step(c,terrain,seasonName,popStart);
     // Il deficit della singola alba aggiorna uno stato persistente:
     // pochi giorni senza cibo non producono più stragi istantanee.
     const hungerState=NutritionCohorts.active()?NutritionCohorts.step(c,distribution):HungerEngine.step(c,distribution.ratios);
     const cycle=DemographyV119.applyVitalCycle(c,{births,hungerRatesByBand:hungerState.risks,
-      hungerRate:0,hungerRatesBySexMonth:hungerState.risksBySexMonth||null,exposureRate:clamp(exposureRisk*x.exposureMortality,0,1),exposureRatesBySexMonth:ClothingEngine.distribution(c,clamp(exposureRisk*x.exposureMortality,0,1)).rates,regionId:id});
+      hungerRate:0,hungerRatesBySexMonth:hungerState.risksBySexMonth||null,exposureRate:cold.rate,exposureRatesBySexMonth:ClothingEngine.distribution(c,cold.rate).rates,regionId:id});
     // FIX31: ledger causale atomico rispetto al ciclo vitale.
     // Il motore delle coorti determina gli esiti; civ.last serve solo alla UI.
     if(cycle.births>0)DemographySeasonEngine.recordBirth(cycle.births,r.id);
@@ -199,7 +234,7 @@ const CivEngine={
       stockHumanWithdrawal:Math.max(0,consumed-freshlyProduced),
       youngBirths:cycle.births,naturalDeaths:cycle.natural,hungerDeaths:hunger,exposureDeaths:exposure,ageBands:DemographyV119.summary(c),
       foodDecay,forageDecay,clothing,health,injured:HealthEngine.totals(c),medicalStock:r.medicinal,hunted:hunt.kills,harvested:foodGather,huntFood:hunt.food,workByActivity:{...shares,avvicinamentoDiretto:plan.directReserved||0},predatorWorkLost:predatorWork.loss,unusedWork:Math.max(0,work-used),
-      fish,extracted,extractionByType:{materiali:extracted},huntBySpecies:hunt.bySpecies||{},lastAlba:S.day,toolProduction:madeTools,construction,housingCoverage,skills:skillsResult,equipment:{...craft,coverage:equipment.coverage,multiplier:equipment.mult},
+      coldExposure:{...cold},fish,extracted,extractionByType:{materiali:extracted},huntBySpecies:hunt.bySpecies||{},lastAlba:S.day,toolProduction:madeTools,construction,housingCoverage,skills:skillsResult,equipment:{...craft,coverage:equipment.coverage,multiplier:equipment.mult},
       farming:{...farming,name:c.crop.name,days:c.crop.days,potential:c.crop.potential},
       workPlan:{initial:plan.first,planned:{...plan.assignments},priorities:{...plan.priorities},eligible:{...plan.eligible},unassigned:plan.unused,cohorts:plan.cohorts||[]},
       harvestByType:{...gathering.production},gatheringCapacity:gathering.capacity,
