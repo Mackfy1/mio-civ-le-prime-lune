@@ -10,8 +10,16 @@ const ColdExposureEngine={
   const series=this.perThousand[region.clima]||this.perThousand.Temperato;
   const risk=series[Math.max(0,this.seasonNames.indexOf(seasonName))]/1000*(this.terrainFactor[region.terreno]||1);
   // Gli edifici esistenti danno protezione media, ma non immunita totale.
-  const housing=pop>0?clamp(Number(c.infrastructure.abitazioni||0)/pop,0,1):0;
-  const housingProtection=.60*housing;
+  const capacities=[
+   ['specializzate',.75],['consolidate',.60],
+   ['abitazioni',.45],['ripari',.30]
+  ];
+  let remaining=Math.max(0,pop),weighted=0;
+  for(const [kind,quality] of capacities){
+   const served=Math.min(remaining,Math.max(0,Number(c.infrastructure[kind])||0));
+   weighted+=served*quality;remaining-=served;
+  }
+  const housingProtection=pop>0?weighted/pop:0;
   const clothing=ClothingEngine.distribution(c,0);
   const protection=.65*clothing.protection;
   const residual=(1-.65*housingProtection)*(1-protection);
@@ -26,8 +34,8 @@ const ColdExposureEngine={
 };
 const CivEngine={
   createState(pop){const starting=pop===40;const tools=Object.fromEntries([...WORK_NAMES,'esplorazione'].map(k=>[k,0]));if(starting)Object.assign(tools,{raccolta:8,caccia:6,artigianato:4,estrazione:4,esplorazione:4});return {young:starting?16:Math.max(0,pop*.40),adults:starting?24:Math.max(0,pop*.60),ageMonths:null,sexMonths:null,ageShiftedDay:S?.day??1,morale:50,
-    skills:{...EXCEL_CIV_MODEL.initialSkills},infrastructure:{abitazioni:0,stoccaggio:0,contenimento:0},
-    buildProgress:{abitazioni:0,stoccaggio:0,contenimento:0},
+    skills:{...EXCEL_CIV_MODEL.initialSkills},infrastructure:{ripari:0,abitazioni:0,consolidate:0,specializzate:0,stoccaggio:0,contenimento:0},
+    buildProgress:{ripari:0,abitazioni:0,consolidate:0,specializzate:0,stoccaggio:0,contenimento:0},
     tools,
     herds:{},crop:AgricultureEngine.state(),
     last:{work:0,availableAdults:0,availableYoung:0,foodRequired:0,foodConsumed:0,foodFactor:1,
@@ -44,8 +52,8 @@ const CivEngine={
     DemographyV119.reconcile(c,p);
     HungerEngine.ensure(c); // migrazione dei salvataggi: nessuna carestia passata inventata
     if(!c.last)c.last={};if(!c.tools)c.tools={};LivestockEngine.normalize(c);AgricultureEngine.normalize(c);
-    if(!c.infrastructure)c.infrastructure={abitazioni:0,stoccaggio:0,contenimento:0};
-    if(!c.buildProgress)c.buildProgress={abitazioni:0,stoccaggio:0,contenimento:0};
+    if(!c.infrastructure)c.infrastructure={ripari:0,abitazioni:0,consolidate:0,specializzate:0,stoccaggio:0,contenimento:0};
+    if(!c.buildProgress)c.buildProgress={ripari:0,abitazioni:0,consolidate:0,specializzate:0,stoccaggio:0,contenimento:0};
     if(!c.skills)c.skills={...EXCEL_CIV_MODEL.initialSkills};SkillsEngine.ensure(c);EquipmentEngine.ensure(c);ClothingEngine.ensure(r,c);HealthEngine.normalize(c,p);return c;
   },
   theoreticalWorkers(c){return DemographyV119.summary(c).reduce((n,b)=>n+b.workers,0);},
