@@ -1,3 +1,46 @@
+/* Ripari improvvisati: conoscenza iniziale, non nuova infrastruttura
+   artigiana. Il costo in lavoro viene riservato prima delle attivita ordinarie;
+   il prelievo di legname locale utilizza RegionEngine.consume. */
+const EmergencyShelterEngine={
+ capacity:4,protection:.15,workCost:2,localWoodCost:1,days:4,
+ ensure(c){if(!Array.isArray(c.emergencyShelters))c.emergencyShelters=[];
+  c.emergencyShelters=c.emergencyShelters.filter(x=>Number.isFinite(x?.capacity)&&x.capacity>0&&Number.isFinite(x?.expires)&&x.expires>S.day);
+  return c.emergencyShelters;
+ },
+ step(r,c,terrain,seasonName,work){
+  const lots=this.ensure(c),pop=Math.max(0,r.pop);
+  const existing=['ripari','abitazioni','consolidate','specializzate'].reduce((n,k)=>n+Math.max(0,Number(c.infrastructure[k])||0),0);
+  let provisional=lots.reduce((n,x)=>n+x.capacity,0);
+  // Nessuna emergenza se il rischio termico senza vestiti e' trascurabile.
+  const risk=ColdExposureEngine.dailyRisk(terrain,seasonName);
+  const uncovered=Math.max(0,pop-existing-provisional);
+  const urgency=risk>=.00010?.15:risk>=.00002?.05:0;
+  const budget=Math.max(0,work)*urgency;
+  const eco=RegionEngine.ensure(r,r.id);
+  const natural=eco?.resources?.legname?.stock||0;
+  let availableLocal=Math.max(0,natural),availableStored=Math.max(0,Number(r.wood)||0)*.20;
+  let workUsed=0,localUsed=0,storedUsed=0,built=0,remaining=uncovered;
+  // I lotti frazionari permettono di spendere solo lavoro effettivo
+  // e coprire una parte della popolazione senza creare lavoro extra.
+  while(remaining>1e-9&&budget-workUsed>1e-9){
+   const naturalShare=Math.min(1,availableLocal/this.localWoodCost);
+   const useLocal=naturalShare>1e-9;
+   const costWork=useLocal?this.workCost:1.5,unitWood=useLocal?this.localWoodCost:2;
+   const stockLimit=useLocal?availableLocal/unitWood:availableStored/unitWood;
+   const portion=Math.min(1,remaining/this.capacity,(budget-workUsed)/costWork,stockLimit);
+   if(portion<=1e-9)break;
+   const consumed=useLocal?RegionEngine.consume(r,'legname',portion*unitWood):portion*unitWood;
+   const actual=consumed/unitWood;
+   if(!useLocal){r.wood=Math.max(0,r.wood-consumed);availableStored-=consumed;storedUsed+=consumed;}
+   else{availableLocal-=consumed;localUsed+=consumed;}
+   const served=this.capacity*actual;
+   lots.push({capacity:served,expires:S.day+(useLocal?this.days:6)});
+   workUsed+=actual*costWork;remaining-=served;built+=served;
+  }
+  provisional=lots.reduce((n,x)=>n+x.capacity,0);
+  return {built,capacity:Math.min(provisional,Math.max(0,pop-existing)),workUsed,localUsed,storedUsed,uncovered:Math.max(0,pop-existing-provisional),urgency};
+ }
+};
 /* Esposizione termica: indipendente dalla pericolosita ambientale; unica
    applicazione dei decessi tramite DemographyV119.applyVitalCycle. */
 const ColdExposureEngine={
@@ -6,17 +49,21 @@ const ColdExposureEngine={
   Artico:[.220,.070,.320,.550]},
  terrainFactor:{Pianura:1,Prateria:1,Collina:1.10,Montagna:1.25,Tundra:1.15,Costa:1.05,Palude:1.10,Deserto:1},
  seasonNames:['Primavera','Estate','Autunno','Inverno'],
- step(c,region,seasonName,pop){
+ dailyRisk(region,seasonName){
   const series=this.perThousand[region.clima]||this.perThousand.Temperato;
-  const risk=series[Math.max(0,this.seasonNames.indexOf(seasonName))]/1000*(this.terrainFactor[region.terreno]||1);
+  return series[Math.max(0,this.seasonNames.indexOf(seasonName))]/1000*(this.terrainFactor[region.terreno]||1);
+ },
+ step(c,region,seasonName,pop){
+  const risk=this.dailyRisk(region,seasonName);
   // Gli edifici esistenti danno protezione media, ma non immunita totale.
   const capacities=[
    ['specializzate',.75],['consolidate',.60],
-   ['abitazioni',.45],['ripari',.30]
+   ['abitazioni',.45],['ripari',.30],['emergencyShelters',.15]
   ];
   let remaining=Math.max(0,pop),weighted=0;
   for(const [kind,quality] of capacities){
-   const served=Math.min(remaining,Math.max(0,Number(c.infrastructure[kind])||0));
+   const quantity=kind==='emergencyShelters'?EmergencyShelterEngine.ensure(c).reduce((n,x)=>n+x.capacity,0):Number(c.infrastructure[kind])||0;
+   const served=Math.min(remaining,Math.max(0,quantity));
    weighted+=served*quality;remaining-=served;
   }
   const housingProtection=pop>0?weighted/pop:0;
@@ -81,7 +128,10 @@ const CivEngine={
     const work=this.workers(c)*moraleWork;
     const queuedDirect=S.directBreedingPlans?.[id]||null;
     const directReservation=queuedDirect&&DirectBreedingAttempt557.eligible(S,r,queuedDirect)?{species:queuedDirect}:null;
-    const plan=WorkEngine.plan(r,c,work,seasonName,directReservation),shares={...plan.assignments};
+    // Prenotazione effettiva PRIMA del piano lavorativo: nessuna doppia
+     // assegnazione ai ripari e alle normali mansioni.
+     const emergency=EmergencyShelterEngine.step(r,c,terrain,seasonName,work);
+     const plan=WorkEngine.plan(r,c,Math.max(0,work-emergency.workUsed),seasonName,directReservation),shares={...plan.assignments};
     if(queuedDirect){
       if(!S.directBreedingPlans||typeof S.directBreedingPlans!=='object')S.directBreedingPlans={};
       delete S.directBreedingPlans[id];
@@ -91,7 +141,7 @@ const CivEngine={
       }else note('avviso','Avvicinamento rinviato','Lavoro disponibile nelle coorti autorizzate insufficiente: nessun materiale consumato.',id);
     }
     const predatorWork=PredatorIncidentEngine.applyWork(c,shares);
-    const used=Object.values(shares).reduce((a,b)=>a+b,0)+(plan.directReserved||0);
+    const used=Object.values(shares).reduce((a,b)=>a+b,0)+(plan.directReserved||0)+emergency.workUsed;
     const equipment=EquipmentEngine.prepare(c,shares);
     const tool=k=>equipment.mult[k]??1;
     const hunt=FaunaEngine.hunt(r,effectiveHunt(id),(shares.caccia||0)*tool('caccia'));
@@ -234,7 +284,7 @@ const CivEngine={
       stockHumanWithdrawal:Math.max(0,consumed-freshlyProduced),
       youngBirths:cycle.births,naturalDeaths:cycle.natural,hungerDeaths:hunger,exposureDeaths:exposure,ageBands:DemographyV119.summary(c),
       foodDecay,forageDecay,clothing,health,injured:HealthEngine.totals(c),medicalStock:r.medicinal,hunted:hunt.kills,harvested:foodGather,huntFood:hunt.food,workByActivity:{...shares,avvicinamentoDiretto:plan.directReserved||0},predatorWorkLost:predatorWork.loss,unusedWork:Math.max(0,work-used),
-      coldExposure:{...cold},fish,extracted,extractionByType:{materiali:extracted},huntBySpecies:hunt.bySpecies||{},lastAlba:S.day,toolProduction:madeTools,construction,housingCoverage,skills:skillsResult,equipment:{...craft,coverage:equipment.coverage,multiplier:equipment.mult},
+      coldExposure:{...cold},emergencyShelters:emergency,fish,extracted,extractionByType:{materiali:extracted},huntBySpecies:hunt.bySpecies||{},lastAlba:S.day,toolProduction:madeTools,construction,housingCoverage,skills:skillsResult,equipment:{...craft,coverage:equipment.coverage,multiplier:equipment.mult},
       farming:{...farming,name:c.crop.name,days:c.crop.days,potential:c.crop.potential},
       workPlan:{initial:plan.first,planned:{...plan.assignments},priorities:{...plan.priorities},eligible:{...plan.eligible},unassigned:plan.unused,cohorts:plan.cohorts||[]},
       harvestByType:{...gathering.production},gatheringCapacity:gathering.capacity,
