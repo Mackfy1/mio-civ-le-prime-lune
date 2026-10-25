@@ -171,7 +171,8 @@ const EquipmentEngine={
     ClothingEngine.ensure(r,c);
     const known=ClothingEngine.sewingKnown();
     const kind=known?'sewn':'rudimentary',cost=known?1.4:1;
-    const desiredClothes=Math.max(0,r.pop-c.clothing.rudimentary-c.clothing.sewn);
+    const seasonalNeed=ClothingEngine.seasonalNeed(EXCEL_REGION_MODEL.regions[r.id]?.clima,typeof seasons==='function'?seasons[season()]:seasons[season()]);
+    const desiredClothes=Math.max(0,r.pop*seasonalNeed-c.clothing.rudimentary-c.clothing.sewn*1.6);
     if(c.craftGroupPriorities.clothing>0)priorityTasks.push({kind:'clothing',key:kind,need:desiredClothes,
       priority:c.craftGroupPriorities.clothing,secondary:1,costM:cost,costW:0});
     maxP=Math.max(maxP,c.craftGroupPriorities.equipment,c.craftGroupPriorities.clothing);
@@ -350,25 +351,44 @@ const ClothingEngine={
   if(!c.clothing)c.clothing={rudimentary:0,sewn:0};
   for(const k of ['rudimentary','sewn'])c.clothing[k]=Math.max(0,Number(c.clothing[k])||0);
  },
+ seasonalNeed(climate,seasonName){
+  const requirements={
+   Tropicale:[0,0,0,0],Arido:[0,0,0,0],
+   Temperato:[1,0,1,2],Freddo:[2,1,2,3],Artico:[3,2,3,4]
+  };
+  const names=['Primavera','Estate','Autunno','Inverno'];
+  return (requirements[climate]||requirements.Temperato)[Math.max(0,names.indexOf(seasonName))];
+ },
  distribution(c,baseRate){
   this.ensureClothingOnly(c);
   const sexes=DemographySex.ensure(c),rates={m:[],f:[]},allocations={m:[],f:[]};
   const people=[];
   for(const sex of ['m','f'])for(let month=0;month<sexes[sex].length;month++){
    const count=Math.max(0,Number(sexes[sex][month])||0);
-   people.push({sex,month,count,vulnerability:DemographyV119.vulnerability(month)});
+   people.push({sex,month,count,vulnerability:DemographyV119.vulnerability(month),sewn:0,rudimentary:0});
   }
-  // Ordine stabile: più vulnerabili prima; a parità, mese e sesso.
   people.sort((a,b)=>b.vulnerability-a.vulnerability||a.month-b.month||a.sex.localeCompare(b.sex));
-  let sewn=c.clothing.sewn,rough=c.clothing.rudimentary,covered=0;
-  for(const p of people){
-   const high=Math.min(p.count,sewn);sewn-=high;
-   const low=Math.min(p.count-high,rough);rough-=low;
-   const protectedCount=high+low;covered+=protectedCount;
-   allocations[p.sex][p.month]={sewn:high,rudimentary:low,uncovered:p.count-protectedCount};
-   rates[p.sex][p.month]=clamp(baseRate*(1-(high*.50+low*.20)/Math.max(1,p.count)),0,1);
+  // Distribuzione per strati: prima un capo ai vulnerabili, poi i successivi.
+  // Stock anche frazionario, non crea o distrugge indumenti.
+  let sewn=c.clothing.sewn,rough=c.clothing.rudimentary;
+  const maxLayers=4;
+  for(let layer=0;layer<maxLayers;layer++)for(const p of people){
+   const capacity=p.count;
+   const high=Math.min(capacity,sewn);sewn-=high;p.sewn+=high;
+   const low=Math.min(Math.max(0,capacity-high),rough);rough-=low;p.rudimentary+=low;
   }
-  return {rates,allocations,covered,uncovered:Math.max(0,people.reduce((n,p)=>n+p.count,0)-covered)};
+  let covered=0,protectionWeighted=0;
+  for(const p of people){
+   const n=Math.max(1,p.count);
+   // Media prudente della protezione di ciascuna coorte; percentuali 15% e 25%.
+   const sewnLayers=p.sewn/n,roughLayers=p.rudimentary/n;
+   const protection=1-Math.pow(.75,sewnLayers)*Math.pow(.85,roughLayers);
+   covered+=Math.min(p.count,p.sewn+p.rudimentary);
+   protectionWeighted+=p.count*protection;
+   allocations[p.sex][p.month]={sewn:p.sewn,rudimentary:p.rudimentary,uncovered:Math.max(0,p.count-Math.min(p.count,p.sewn+p.rudimentary))};
+   rates[p.sex][p.month]=clamp(baseRate*(1-.65*protection),0,1);
+  }
+  return {rates,allocations,covered,uncovered:Math.max(0,people.reduce((n,p)=>n+p.count,0)-covered),protection:protectionWeighted/Math.max(1,people.reduce((n,p)=>n+p.count,0))};
  },
  exposureRates(c,baseRate){return this.distribution(c,baseRate).rates;}
 
