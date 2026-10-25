@@ -54,14 +54,14 @@ GAME = r'''
    const before={material:region.material,animalMaterial:region.animalMaterial,pop:region.pop};
    if(!EventLab.evaluateNow()||S.pending?.eventId!=='cucitura-pelli-caccia')return false;
    const first=S.pending,selected=EventLab.commit(first,1,[null,null,'osservare']);
-   if(!selected.ok||S.technologyProgress['cucitura-pelli'].evidence!==1||!S.technologyProgress['cucitura-pelli'].experimentAvailable||S.pending)return false;
+   if(!selected.ok||S.technologyProgress['cucitura-pelli'].evidence!==1||S.technologyProgress['cucitura-pelli'].experimentAvailable||S.pending)return false;
    if(EventLab.commit(first,1,[null,null,'osservare']).ok)return false;
    S.day++;S.eventLab.lastActivationDay=-1;
    S.regions.r1.civ.last.lastAlba=S.day;
    if(!EventLab.evaluateNow()||S.pending?.eventId!=='cucitura-pelli-artigianato')return false;
    const second=EventLab.commit(S.pending,1,[null,null,'prova']);
    const t=S.technologyProgress['cucitura-pelli'],end=S.regions.r1;
-   return second.ok&&t.evidence===1&&t.craftPractice===1&&t.knowledge==='unknown'&&
+   return second.ok&&t.evidence===1&&t.craftPractice===1&&t.experimentAvailable===true&&t.knowledge==='unknown'&&
     end.material===before.material&&end.animalMaterial===before.animalMaterial&&end.pop===before.pop;
   } finally {
    if(store===null)localStorage.removeItem("miociv-v162-unified-pilot-local");else localStorage.setItem("miociv-v162-unified-pilot-local",store);
@@ -165,9 +165,9 @@ ATLAS = r'''
  function check(id,fn){try{result[id]=!!fn();}catch(e){result[id]="ERROR: "+e.message;}}
  check("studio_visible",()=>document.body.classList.contains("atlas-studio-mode") && !!document.getElementById("atlasStudioApp"));
  check("catalog_api",()=>typeof AtlasCatalogAPI==="object" && typeof AtlasCatalogAPI.snapshot==="function" && typeof AtlasCatalogAPI.validate==="function");
- check("embedded_events",()=>{const x=JSON.parse(document.getElementById("atlasEmbeddedProjectData").textContent);return x.catalog.events.length===40 && x.institutions.institutions.length===4 && x.religions.contexts.length===20;});
+ check("embedded_events",()=>{const x=JSON.parse(document.getElementById("atlasEmbeddedProjectData").textContent);return x.catalog.events.length===42 && x.institutions.institutions.length===4 && x.religions.contexts.length===20;});
  check("project_contract",()=>typeof MioCivAtlasProject==="object" && typeof MioCivAtlasProject.exportProject==="function" && typeof MioCivAtlasProject.validate==="function");
- check("project_export",()=>{const x=MioCivAtlasProject.exportProject();return !!x && x.events.events.length===40 && x.institutions.institutions.length===4 && x.religions.contexts.length===20;});
+ check("project_export",()=>{const x=MioCivAtlasProject.exportProject();return !!x && x.events.events.length===42 && x.institutions.institutions.length===4 && x.religions.contexts.length===20;});
  check("universal_registry",()=>AtlasUniversalRegistry.valid() && AtlasUniversalRegistry.data.parameters.length===128 && AtlasUniversalRegistry.data.operations.length===32);
  check("local_storage",()=>{const k="__miociv_smoke",old=localStorage.getItem(k);try{localStorage.setItem(k,"ok");return localStorage.getItem(k)==="ok";}finally{if(old===null)localStorage.removeItem(k);else localStorage.setItem(k,old);}});
  const probe=document.createElement("pre");probe.id="miociv-runtime-probe";probe.textContent=JSON.stringify(result);document.body.appendChild(probe);
