@@ -211,10 +211,32 @@ function main(e,d){
 }
 const LEADERSHIP_DEFAULTS_STUDIO={"chief":{"forza":{"deltas":{"force":-1},"learningFactor":1},"saggezza":{"deltas":{"force":1},"learningFactor":1},"generosita":{"deltas":{"individualism":1},"learningFactor":1},"abilita":{"deltas":{},"learningFactor":1.02}},"council":{"memoria":{"deltas":{"tradition":-1},"learningFactor":1},"capacita":{"deltas":{},"learningFactor":1.02},"fiducia":{"deltas":{"individualism":1},"learningFactor":1},"incarichi":{"deltas":{"authority":1},"learningFactor":1}},"assembly":{"parola":{"deltas":{"authority":1},"learningFactor":1},"accordo":{"deltas":{"force":1},"learningFactor":1},"coinvolti":{"deltas":{"individualism":-1},"learningFactor":1},"portavoce":{"deltas":{"tradition":1},"learningFactor":1}},"guides":{"esperienza":{"deltas":{},"learningFactor":1.02},"coraggio":{"deltas":{"force":-1},"learningFactor":1},"fiducia":{"deltas":{"individualism":1},"learningFactor":1},"rotazione":{"deltas":{"authority":1,"tradition":1},"learningFactor":1}}};
 const LEADERSHIP_AXES_STUDIO=['authority','force','individualism','openness','tradition'];
+// Ponte editoriale bidirezionale: nessun dato e' inviato al Gioco.
+function eventTechnologies(e){
+ const found=new Set();
+ for(const c of e?.choices||[])for(const a of c.actions||[]){
+  if(a.op==='technology.cucitura.experience')found.add('cucitura-pelli');
+  else if(a.op==='technology.progress.gain'||a.op==='technology.experiment.unlock')if(a.technology)found.add(a.technology);
+ }
+ return [...found];
+}
+function technologyAssociations(e){
+ const ids=eventTechnologies(e);if(!ids.length)return '';
+ const catalog=window.MioCivTecnologieStudio?.snapshot?.();
+ return '<section class="st-block"><h3>Tecnologie collegate</h3>'+ids.map(id=>{
+  const t=catalog?.technologies?.find(x=>x.id===id);
+  return '<div>'+esc(t?.title||id)+' · '+esc(id)+(t?'':' · Scheda tecnologica mancante')+' '+button('Apri tecnologia','open-related-technology',id)+'</div>';
+ }).join('')+'</section>';
+}
+window.AtlasStudioTechnologyBridge={
+ events:()=>data().events.map(e=>clone(e)),
+ openEvent:id=>{if(!data().events.some(e=>e.id===id&&allowed(e)))return false;state.selected=id;state.view='edit';state.section='identity';render();return true;},
+ openTechnology:id=>{state.view='technologies';render();window.MioCivTecnologieStudio?.select?.(id);return true;}
+};
 function editor(e){
  if(!e)return panel('Nessun evento','Premi Nuovo evento per iniziare','');
  if(e.mode==='native-presentation')return nativeEditorSections(e);
- if(state.section==='identity')return identity(e);
+ if(state.section==='identity')return identity(e)+technologyAssociations(e);
  if(state.section==='activation')return activation(e);
  if(state.section==='targets')return targets(e);
  if(state.section==='choices')return choices(e);
@@ -812,6 +834,7 @@ function onClick(ev){
  if(action==='registryTab'){state.registryTab=info;render();return;}
  if(action==='chain-select'){const e=current();if(e?.choices?.some(c=>c.id===info)){const position=scrollSnapshot();state.chainSelection[e.id]=info;render();restoreScroll(position);}return;}
  if(action==='section'){state.section=info;render();return;}
+ if(action==='open-related-technology'){window.AtlasStudioTechnologyBridge?.openTechnology(info);return;}
  if(action==='select'){const position=scrollSnapshot();const destination=(migratedNativeIds[info]&&data().events.some(e=>e.id===migratedNativeIds[info]&&e.mode==='registry'))?migratedNativeIds[info]:info;if(!data().events.some(e=>e.id===destination&&allowed(e))){msg('Tutorial e Origini restano fuori dall’editor universale.',true);return;}state.selected=destination;state.view='edit';state.section='identity';render();restoreScroll(position);return;}
  if(action==='open-map-node'){state.selected=info;state.view='edit';state.section='links';render();return;}
  if(action==='import'){by('stImportInput').click();return;}
