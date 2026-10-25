@@ -153,13 +153,19 @@ function craft(r,c,capacity=4){
  ctx.S.technologyProgress={};
  const initial=discovery.ensure();assert.equal(initial.knowledge,'unknown');
  for(let dawn=0;dawn<100;dawn++)discovery.step({animalGained:2,roughProduced:0});
- assert.equal(initial.knowledge,'unknown');assert.equal(initial.attempts,0);
- // Controlliamo l'esito mediante generatore deterministico, senza creare
- // una tecnologia artificiale nel normale ciclo di gioco.
+ assert.equal(initial.knowledge,'unknown');assert.ok(initial.progress>=12);
+ const tech=ctx.TechnologyEngine;
+ assert.equal(tech.available('cucitura-pelli'),false);
+ assert.equal(tech.authorize('cucitura-pelli',true),false);
+ tech.unlockExperiment('cucitura-pelli');
+ assert.equal(tech.authorize('cucitura-pelli',true),true);
  vm.runInContext('Math.random=()=>0',ctx);
- for(let dawn=0;dawn<5;dawn++)discovery.step({animalGained:1,roughProduced:1});
+ const r={material:30,animalMaterial:15,wood:10},workers={artigianato:8};
+ const trial=tech.experiment(r,{},workers);
+ assert.ok(trial.workUsed>0&&trial.materialUsed>0);
  assert.equal(initial.knowledge,'known');
- assert.equal(discovery.step({sewnProduced:2}),false);assert.equal(initial.use,2);
+ assert.equal(initial.experimentEnabled,false);
+ assert.equal(discovery.step({sewnProduced:2}),false);
  ctx.S.technologyProgress={};
 }
 // Test numerico del nuovo debito termico: 720 albe per clima.
