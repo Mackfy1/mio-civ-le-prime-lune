@@ -180,6 +180,7 @@ const CivEngine={
     ClothingEngine.wear(c);
     EquipmentEngine.wearHousing(c);
     const experiments=TechnologyEngine.experiment(r,c,shares);
+    equipment.target.artigianato=Math.max(0,(equipment.target.artigianato||0)-experiments.workUsed);
     const craft=EquipmentEngine.craft(r,c,shares,equipment,herdPlan.containmentLoad);
     for(const attempt of experiments.results)if(attempt.success)note('successo',TechnologyEngine.definitions[attempt.id].name,'Una nuova tecnica è stata finalmente perfezionata dalla comunità.',id);
     const clothing={...craft.clothing,distribution:null};
