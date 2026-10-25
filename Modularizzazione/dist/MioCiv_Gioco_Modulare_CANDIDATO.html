@@ -1267,10 +1267,9 @@ const EquipmentEngine={
     for(const k of this.infra){
       // Il riparo elementare è conoscenza iniziale; gli edifici successivi
       // richiedono gli sblocchi del sistema tecnologico.
-      const permitted=k==='ripari'||(S.unlocked?.infrastrutture&&
-        (k!=='consolidate'&&k!=='specializzate'||
-          (k==='consolidate'&&S.unlocked?.abitazioniConsolidate)||
-          (k==='specializzate'&&S.unlocked?.abitazioniSpecializzate)));
+      const permitted=k==='ripari'||(k==='abitazioni'?TechnologyEngine.known('prime-abitazioni'):
+       k==='consolidate'?S.unlocked?.abitazioniConsolidate:
+       k==='specializzate'?S.unlocked?.abitazioniSpecializzate:Boolean(S.unlocked?.infrastrutture));
       if(!permitted){result.infrastructureWork[k]=0;result.infrastructureCapacity[k]=c.infrastructure[k];result.needInfrastructure[k]=0;result.workNeededInfrastructure[k]=0;continue;}
       const cfg=c.infrastructureConfig[k];maxP=Math.max(maxP,Math.round(cfg.priority));
       const need=this.infrastructureWork(c.infrastructure[k],needs[k],cfg.capacityLot,cfg.workLot,c.buildProgress[k]);
@@ -1407,32 +1406,83 @@ const EXCEL_FISHING_MODEL={"params":{"inlandGrowth":0.8,"kgPerFisher":7.0,"kgPer
 /* La scoperta emerge dalla pratica effettiva: caccia/macellazione produce
    esperienza sulle pelli, lavoro artigiano con indumenti produce prove.
    Nessuna voce del catalogo Atlante modifica direttamente la conoscenza. */
-const ClothingDiscovery={
- ensure(){
-  if(!S.technologyProgress||typeof S.technologyProgress!=='object')S.technologyProgress={};
-  const old=S.technologyProgress['cucitura-pelli'];
-  if(!old||typeof old!=='object')S.technologyProgress['cucitura-pelli']={knowledge:'unknown',evidence:0,craftPractice:0,attempts:0,use:0};
-  const t=S.technologyProgress['cucitura-pelli'];
-  for(const key of ['evidence','craftPractice','attempts','use'])t[key]=Math.max(0,Number(t[key])||0);
-  if(t.knowledge!=='known')t.knowledge='unknown';
+/* Motore condiviso: un contatore e tre stati per tecnologia.
+   L'Atlante rende disponibile un esperimento; il giocatore lo autorizza;
+   solo il Gioco applica lavoro, costi e scoperta. */
+const TechnologyEngine={
+ definitions:{
+  'cucitura-pelli':{name:'Cucitura delle pelli',workShare:.10,materialAnimal:.35,wood:0,material:0},
+  'prime-abitazioni':{name:'Costruzione delle prime abitazioni',workShare:.10,materialAnimal:0,wood:.30,material:.20}
+ },
+ ensure(id,state=S){
+  if(!this.definitions[id])return null;
+  if(!state.technologyProgress||typeof state.technologyProgress!=='object')state.technologyProgress={};
+  let t=state.technologyProgress[id];
+  if(!t||typeof t!=='object')t=state.technologyProgress[id]={};
+  if(!Number.isFinite(Number(t.progress))){
+   // Compatibilita' con l'esperienza gia' raccolta nella Cucitura.
+   t.progress=Math.max(0,(Number(t.evidence)||0)+(Number(t.craftPractice)||0));
+  }
+  t.progress=Math.max(0,Number(t.progress)||0);
+  t.discovered=t.discovered===true||t.knowledge==='known';
+  t.experimentAvailable=t.experimentAvailable===true;
+  t.experimentEnabled=t.experimentAvailable&&!t.discovered&&t.experimentEnabled===true;
+  t.knowledge=t.discovered?'known':'unknown';
   return t;
  },
- step({animalGained=0,roughProduced=0,sewnProduced=0}={}){
-  const t=this.ensure();
-  if(t.knowledge==='known'){
-   if(sewnProduced>0)t.use+=sewnProduced;
-   return false;
-  }
-  // Le sole risorse accumulate non sbloccano nulla: serve una pratica reale.
-  if(animalGained>0)t.evidence+=Math.min(1,animalGained)*.12;
-  if(roughProduced>0)t.craftPractice+=roughProduced;
-  if(t.evidence<2||t.craftPractice<4||roughProduced<=0)return false;
-  // Tentativo tecnico periodico in base all'esperienza, mai un timer gratuito.
-  t.attempts++;
-  const probability=clamp(.05+.005*(t.evidence-2)+.004*(t.craftPractice-4),.05,.35);
-  if(Math.random()>=probability)return false;
-  t.knowledge='known';t.discoveredDay=S.day;
+ available(id,state=S){return this.ensure(id,state)?.experimentAvailable===true;},
+ known(id,state=S){return this.ensure(id,state)?.discovered===true;},
+ unlockExperiment(id,state=S){const t=this.ensure(id,state);if(!t||t.discovered)return false;t.experimentAvailable=true;return true;},
+ authorize(id,enabled,state=S){const t=this.ensure(id,state);if(!t||!t.experimentAvailable||t.discovered)return false;t.experimentEnabled=enabled===true;return true;},
+ progress(id,delta,state=S){const t=this.ensure(id,state);if(!t||t.discovered||!Number.isFinite(delta)||delta<=0)return false;t.progress+=delta;return true;},
+ discover(id,state=S){
+  const t=this.ensure(id,state);if(!t||t.discovered)return false;
+  t.discovered=true;t.knowledge='known';t.experimentEnabled=false;t.discoveredDay=state.day;
+  if(id==='prime-abitazioni'){if(!state.unlocked)state.unlocked={};state.unlocked.abitazioniRudimentali=true;}
   return true;
+ },
+ // Prenota un budget unico pari al 10% degli artigiani assegnati;
+ // se piu' sperimentazioni sono accese, lo divide in parti uguali.
+ experiment(r,c,shares){
+  const enabled=Object.keys(this.definitions).filter(id=>{const t=this.ensure(id);return t.experimentAvailable&&t.experimentEnabled&&!t.discovered;});
+  const capacity=Math.max(0,Number(shares.artigianato)||0)*.10;
+  if(!enabled.length||capacity<=0)return {workUsed:0,materialUsed:0,woodUsed:0,animalUsed:0,results:[]};
+  const result={workUsed:0,materialUsed:0,woodUsed:0,animalUsed:0,results:[]},slot=capacity/enabled.length;
+  for(const id of enabled){
+   const d=this.definitions[id],t=this.ensure(id);
+   const requiredAnimal=d.materialAnimal*slot,requiredMat=d.material*slot,requiredWood=d.wood*slot;
+   const affordable=Math.min(1,
+    requiredAnimal>0?Math.max(0,r.animalMaterial||0)/requiredAnimal:1,
+    requiredMat>0?Math.max(0,(r.material||0)-(r.animalMaterial||0))/requiredMat:1,
+    requiredWood>0?Math.max(0,r.wood||0)/requiredWood:1);
+   const work=Math.max(0,slot)*affordable;
+   if(work<=1e-9)continue;
+   const animal=d.materialAnimal*work,material=d.material*work,wood=d.wood*work;
+   r.material=Math.max(0,r.material-animal-material);
+   r.animalMaterial=Math.max(0,(r.animalMaterial||0)-animal);
+   r.wood=Math.max(0,r.wood-wood);
+   result.workUsed+=work;result.animalUsed+=animal;result.materialUsed+=animal+material;result.woodUsed+=wood;
+   t.progress+=Math.min(.6,work*.75);
+   // Un solo sorteggio per tecnologia e alba, anche con piu' insediamenti.
+   // Prove piccole hanno una probabilita' proporzionalmente minore.
+   const eligible=t.lastTrialDay!==S.day;
+   const chance=eligible&&t.progress>=8?clamp(.01+(t.progress-8)*.005,.01,.35)*Math.min(1,work/.5):0;
+   if(eligible&&Number.isFinite(S.day))t.lastTrialDay=S.day;
+   const success=chance>0&&Math.random()<chance;
+   if(success)this.discover(id);
+   result.results.push({id,success,work,material:animal+material,wood});
+  }
+  shares.artigianato=Math.max(0,(shares.artigianato||0)-result.workUsed);
+  return result;
+ }
+};
+const ClothingDiscovery={
+ ensure(){return TechnologyEngine.ensure('cucitura-pelli');},
+ step({animalGained=0,roughProduced=0,sewnProduced=0}={}){
+  const t=this.ensure();if(t.discovered)return false;
+  if(animalGained>0)TechnologyEngine.progress('cucitura-pelli',Math.min(1,animalGained)*.12);
+  if(roughProduced>0)TechnologyEngine.progress('cucitura-pelli',Math.min(.6,roughProduced*.20));
+  return false; // Nessuna scoperta senza un tentativo reale del motore tecnologico.
  }
 };
 const ClothingEngine={
@@ -1452,7 +1502,7 @@ const ClothingEngine={
  },
  sewingKnown(){
   // Il catalogo Atlante non è conoscenza acquisita. Nessun pulsante di adozione.
-  return S?.technologyProgress?.['cucitura-pelli']?.knowledge==='known';
+  return TechnologyEngine.known('cucitura-pelli');
  },
  wear(c){
   this.ensureClothingOnly(c);
@@ -2411,13 +2461,16 @@ const CivEngine={
     const infrastructureBefore=Object.fromEntries(EquipmentEngine.infra.map(k=>[k,Number(c.infrastructure[k])||0]));
     ClothingEngine.wear(c);
     EquipmentEngine.wearHousing(c);
+    const experiments=TechnologyEngine.experiment(r,c,shares);
+    equipment.target.artigianato=Math.max(0,(equipment.target.artigianato||0)-experiments.workUsed);
     const craft=EquipmentEngine.craft(r,c,shares,equipment,herdPlan.containmentLoad);
+    for(const attempt of experiments.results)if(attempt.success)note('successo',TechnologyEngine.definitions[attempt.id].name,'Una nuova tecnica è stata finalmente perfezionata dalla comunità.',id);
     const clothing={...craft.clothing,distribution:null};
     const discovery=ClothingDiscovery.step({animalGained:Math.max(0,hunt.materials)+Math.max(0,livestockEarly.materials),
       roughProduced:craft.clothing.kind==='rudimentary'?craft.clothing.produced:0,
       sewnProduced:craft.clothing.kind==='sewn'?craft.clothing.produced:0});
-    if(discovery)note('successo','La Cucitura delle pelli',
-      'Dopo numerose prove nella lavorazione delle pelli, gli artigiani hanno trovato un modo per unirle con maggiore efficacia.',id);
+    // La scoperta e' applicata una sola volta da TechnologyEngine.experiment.
+    if(craft.infrastructureWork?.ripari>0)TechnologyEngine.progress('prime-abitazioni',Math.min(.5,craft.infrastructureWork.ripari*.04));
     const madeTools=craft.production,construction=craft.construction;
     const foodAvailable=Math.max(0,foodStart+foodGather+hunt.food+fish+harvest+livestockEarly.food);
     const need=this.ration(c);
@@ -2515,8 +2568,8 @@ const CivEngine={
       stockShortageBecauseReserve:shortageBecauseReserve,stockProtectedEnd:r.protectedFood,
       stockHumanWithdrawal:Math.max(0,consumed-freshlyProduced),
       youngBirths:cycle.births,naturalDeaths:cycle.natural,hungerDeaths:hunger,exposureDeaths:exposure,ageBands:DemographyV119.summary(c),
-      foodDecay,forageDecay,clothing,health,injured:HealthEngine.totals(c),medicalStock:r.medicinal,hunted:hunt.kills,harvested:foodGather,huntFood:hunt.food,workByActivity:{...shares,avvicinamentoDiretto:plan.directReserved||0},predatorWorkLost:predatorWork.loss,unusedWork:Math.max(0,work-used),
-      coldExposure:{...cold},emergencyShelters:emergency,fish,extracted,extractionByType:{materiali:extracted},huntBySpecies:hunt.bySpecies||{},lastAlba:S.day,toolProduction:madeTools,construction,housingCoverage,skills:skillsResult,equipment:{...craft,coverage:equipment.coverage,multiplier:equipment.mult},
+      foodDecay,forageDecay,clothing,health,injured:HealthEngine.totals(c),medicalStock:r.medicinal,hunted:hunt.kills,harvested:foodGather,huntFood:hunt.food,workByActivity:{...shares,sperimentazione:experiments.workUsed,avvicinamentoDiretto:plan.directReserved||0},predatorWorkLost:predatorWork.loss,unusedWork:Math.max(0,work-used),
+      coldExposure:{...cold},emergencyShelters:emergency,experimentation:experiments,fish,extracted,extractionByType:{materiali:extracted},huntBySpecies:hunt.bySpecies||{},lastAlba:S.day,toolProduction:madeTools,construction,housingCoverage,skills:skillsResult,equipment:{...craft,coverage:equipment.coverage,multiplier:equipment.mult},
       farming:{...farming,name:c.crop.name,days:c.crop.days,potential:c.crop.potential},
       workPlan:{initial:plan.first,planned:{...plan.assignments},priorities:{...plan.priorities},eligible:{...plan.eligible},unassigned:plan.unused,cohorts:plan.cohorts||[]},
       harvestByType:{...gathering.production},gatheringCapacity:gathering.capacity,
@@ -5902,6 +5955,12 @@ const UnifiedCatalogRules44={
        continue;
       }
 
+      if(a?.op==='technology.experiment.unlock'){
+       if(raw.schema!==this.schema||!this.exact(a,['op','technology'])||
+          !['cucitura-pelli','prime-abitazioni'].includes(a.technology))
+        throw Error('Sblocco sperimentazione non valido: '+e.id);
+       continue;
+      }
       if(a?.op==='technology.cucitura.experience'){
        if(raw.schema!==this.schema||!this.exact(a,['op','kind','value'])||
           !['evidence','craftPractice'].includes(a.kind)||!Number.isInteger(a.value)||
@@ -6694,11 +6753,19 @@ const EventLab={
     next.eventLab.deferred.push({id,eventId:e.id,choiceId:choice.id,dueDay:next.day+delayDays,action,status:'pending'});
     continue;
    }
-   if(a.op==='technology.cucitura.experience'){
+   if(a.op==='technology.experiment.unlock'){
+    const technology=TechnologyEngine.ensure(a.technology,next);
+    if(!technology)return {ok:false,message:'Tecnologia non valida'};
+    if(!technology.discovered)technology.experimentAvailable=true;
+   }else if(a.op==='technology.cucitura.experience'){
      if(!next.technologyProgress||typeof next.technologyProgress!=='object')next.technologyProgress={};
      if(!next.technologyProgress['cucitura-pelli'])next.technologyProgress['cucitura-pelli']={knowledge:'unknown',evidence:0,craftPractice:0,attempts:0,use:0};
      const technology=next.technologyProgress['cucitura-pelli'];
-     if(technology.knowledge!=='known')technology[a.kind]=Math.max(0,Number(technology[a.kind])||0)+a.value;
+     if(technology.knowledge!=='known'){
+      technology[a.kind]=Math.max(0,Number(technology[a.kind])||0)+a.value;
+      technology.progress=Math.max(0,Number(technology.progress)||0)+a.value;
+      technology.experimentAvailable=true;
+     }
     }else if(a.op==='species.knowledge.gain'){
     const target=p.speciesName,rule=e.conditions.find(c=>c.op==='species.match');
     if(!SpeciesKnowledgeContract13.valid(a)||!target||!rule||!EXCEL_FAUNA_MODEL.species[target]||!EventSpeciesContract529.matchAll(next,rule).includes(target)||!EventSpeciesContract529.compatible(e,target))return {ok:false,message:'Specie non più idonea: conoscenza non applicata.'};
@@ -8573,14 +8640,16 @@ function craftRegionSettings(regionId){
   const status=`In stock: ${fmt(stock,2)}${S.settings.technical?' unità':''}`;
   return `<div class="craft-line"><div><strong>${CRAFT_NAMES[k]||k}</strong><small>${status}${extra}</small></div>${select('equipment',k)}</div>`;
  }).join('');
- const availableInfrastructure=EquipmentEngine.infra.filter(k=>k==='ripari'||(S.unlocked?.infrastrutture&&(k!=='consolidate'&&k!=='specializzate'||k==='consolidate'&&S.unlocked?.abitazioniConsolidate||k==='specializzate'&&S.unlocked?.abitazioniSpecializzate)));
+ const availableInfrastructure=EquipmentEngine.infra.filter(k=>k==='ripari'||(k==='abitazioni'?TechnologyEngine.known('prime-abitazioni'):k==='consolidate'?S.unlocked?.abitazioniConsolidate:k==='specializzate'?S.unlocked?.abitazioniSpecializzate:S.unlocked?.infrastrutture));
  const infraStatus=k=>`${S.settings.technical?`Capacità ${fmt(c.infrastructure[k]||0,1)} · Avanzamento ${fmt(c.buildProgress[k]||0,2)}`:`Capacità: ${fmt(c.infrastructure[k]||0,1)} persone`}`;
  const storage=availableInfrastructure.filter(k=>['stoccaggio','contenimento'].includes(k));
  const buildings=availableInfrastructure.filter(k=>['abitazioni','consolidate','specializzate'].includes(k));
  const equipmentDetails=`<details class="craft-detail"><summary>Attrezzature · dettaglio delle priorità</summary><div class="craft-list">${rows||'<p>Nessuna attrezzatura disponibile.</p>'}${storage.length?`<h4>Altre infrastrutture</h4>${storage.map(k=>`<div class="craft-line"><div><strong>${CRAFT_NAMES[k]}</strong><small>${infraStatus(k)}</small></div>${select('infra',k)}</div>`).join('')}`:''}</div></details>`;
  const shelterDetails=`<div class="craft-line"><div><strong>Ripari</strong><small>${infraStatus('ripari')}</small></div>${groupSelect('ripari')}</div>`;
- const housingDetails=`<div class="craft-line"><div><strong>Abitazioni</strong><small>${buildings.length?`Capacità complessiva: ${fmt(buildings.reduce((sum,k)=>sum+(c.infrastructure[k]||0),0),1)} persone`:'Non ancora disponibili'}</small></div>${groupSelect('abitazioni')}</div>`;
+ const housingDetails=buildings.length?`<div class="craft-line"><div><strong>Abitazioni</strong><small>${buildings.length?`Capacità complessiva: ${fmt(buildings.reduce((sum,k)=>sum+(c.infrastructure[k]||0),0),1)} persone`:'Non ancora disponibili'}</small></div>${groupSelect('abitazioni')}</div>`:'';
  const housingExpanded=buildings.length>1?`<details class="craft-detail"><summary>Abitazioni · tipi e priorità secondarie</summary>${buildings.map(k=>`<div class="craft-line"><div><strong>${CRAFT_NAMES[k]}</strong><small>${infraStatus(k)}</small></div>${select('infra',k)}</div>`).join('')}</details>`:'';
+ const research=Object.entries(TechnologyEngine.definitions).map(([id,d])=>{const t=TechnologyEngine.ensure(id);if(!t.experimentAvailable||t.discovered)return '';return `<div class="craft-line"><div><strong>${d.name}</strong><small>Progressi acquisiti ${S.settings.technical?fmt(t.progress,2):'in crescita'} · costi fino al 10% del lavoro artigiano condiviso e materiali consumati realmente</small></div><select class="modal-select" data-experiment-technology="${id}" aria-label="Autorizza ${d.name}"><option value="0" ${!t.experimentEnabled?'selected':''}>Sospesa</option><option value="1" ${t.experimentEnabled?'selected':''}>Autorizzata</option></select></div>`;}).filter(Boolean).join('');
+ const researchSection=research?`<div class="modal-rule"></div><h3 class="craft-heading">Sperimentazioni</h3><p>Gli esperimenti consumano lavoro e risorse senza garantire la scoperta. Puoi sospenderli conservando i progressi.</p>${research}`:'';
  const recent=S.settings.technical?`<div class="notice">Ultimo giorno simulato: capacità artigiana ${fmt(last?.artisanCapacity||0,3)} · attrezzature ${fmt(last?.production||0,3)} · costruzioni ${fmt(last?.construction||0,3)} · materiali consumati ${fmt(last?.materialUsed||0,3)} · legname consumato ${fmt(last?.woodUsed||0,3)}.</div>`: last?.production>0?'<div class="notice">Nell’ultima giornata gli artigiani hanno realizzato nuove attrezzature.</div>': '<div class="notice">Nell’ultima giornata non risultano nuove attrezzature completate. Le produzioni dipendono da lavoro e risorse disponibili.</div>';
  const distribution=ClothingEngine.distribution(c,0);
  const lastClothes=c.last?.clothing;
@@ -8592,7 +8661,7 @@ function craftRegionSettings(regionId){
  const emergency=c.last?.emergencyShelters;
  const coldStatus=`<div class="notice"><strong>Protezione dal freddo</strong><div>Fabbisogno stagionale: ${fmt(needed,1)} unità equivalenti · disponibili ${fmt(available,1)}.</div><div>Protezione dagli indumenti: ${fmt((thermal?.clothingProtection||0)*100,0)}% · Protezione abitativa: ${fmt((thermal?.housingProtection||0)*100,0)}%.</div><div>Esposizione accumulata: ${thermal?.debt>5?'Alta':thermal?.debt>1?'Moderata':'Bassa'}.</div><div>Ripari improvvisati: ${fmt(emergency?.capacity||0,1)} persone protette · lavoro sottratto ${fmt(emergency?.workUsed||0,2)}.</div></div>`;
  const clothes=`<div class="modal-rule"></div><h3 class="craft-heading">Indumenti</h3><p>La produzione segue la priorità principale.</p><div class="craft-line"><div><strong>Materiali animali</strong><small>${S.settings.technical?`${fmt(r.animalMaterial||0,2)} su ${fmt(r.material||0,2)} Materiali totali`:craftingStockDescription(r.animalMaterial||0)}</small></div></div><div class="craft-line"><div><strong>Indumenti rudimentali</strong><small>${S.settings.technical?`${fmt(c.clothing?.rudimentary||0,2)} · Protezione di base`:`In stock: ${fmt(c.clothing?.rudimentary||0,2)}`}</small></div></div>${ClothingEngine.sewingKnown()?`<div class="craft-line"><div><strong>Indumenti cuciti</strong><small>${S.settings.technical?fmt(c.clothing?.sewn||0,2):`In stock: ${fmt(c.clothing?.sewn||0,2)}`}</small></div></div>`:""}${S.settings.technical?`<div class="craft-line"><div><strong>Copertura della comunità</strong><small>${fmt(distribution.covered,1)} protetti · ${fmt(distribution.uncovered,1)} senza indumenti · ${fmt(lastClothes?.produced||0,2)} prodotti nell'ultima alba</small></div></div>`:""}`;
- return header+`<div class="craft-line"><strong>Attrezzature</strong>${groupSelect('equipment')}</div>`+equipmentDetails+`<div class="craft-line"><strong>Indumenti</strong>${groupSelect('clothing')}</div>`+shelterDetails+housingDetails+housingExpanded+coldStatus+clothes+recent+techPiePanel('Proporzione delle attrezzature prodotte',techProductionRows('craft',regionId),'attrezzature',displayName(regionId));
+ return header+`<div class="craft-line"><strong>Attrezzature</strong>${groupSelect('equipment')}</div>`+equipmentDetails+`<div class="craft-line"><strong>Indumenti</strong>${groupSelect('clothing')}</div>`+shelterDetails+housingDetails+housingExpanded+researchSection+coldStatus+clothes+recent+techPiePanel('Proporzione delle attrezzature prodotte',techProductionRows('craft',regionId),'attrezzature',displayName(regionId));
 }
 function showCraftDirective(preferred=null){
  const inhabited=Object.values(S.regions).filter(r=>r.pop>0);
@@ -8605,7 +8674,7 @@ function setCraftPriority(regionId,kind,key,priority){
  const r=reg(regionId),isEquipment=kind==='equipment',isInfra=kind==='infra',isClothing=kind==='clothing',isGroup=kind==='group';
  if(!r||r.pop<=0||!Number.isInteger(priority)||priority<0||priority>4)return false;
  if(isEquipment&&(!EquipmentEngine.keys.includes(key)||!S.unlocked?.[key]))return false;
- if(isInfra&&(!EquipmentEngine.infra.includes(key)||(key!=='ripari'&&!S.unlocked?.infrastrutture)||(key==='consolidate'&&!S.unlocked?.abitazioniConsolidate)||(key==='specializzate'&&!S.unlocked?.abitazioniSpecializzate)))return false;
+ if(isInfra&&(!EquipmentEngine.infra.includes(key)||(key==='abitazioni'&&!TechnologyEngine.known('prime-abitazioni'))||(key==='consolidate'&&!S.unlocked?.abitazioniConsolidate)||(key==='specializzate'&&!S.unlocked?.abitazioniSpecializzate)||(['stoccaggio','contenimento'].includes(key)&&!S.unlocked?.infrastrutture)))return false;
  if(!isEquipment&&!isInfra&&!isClothing&&!isGroup)return false;
  const c=CivEngine.ensure(r),cfg=isGroup&&['equipment','clothing','ripari','abitazioni'].includes(key)?c.craftGroupPriorities:isEquipment?c.equipmentConfig[key]:isClothing&&key==='indumenti'?c.clothingConfig:isInfra?c.infrastructureConfig[key]:null;
  if(!cfg)return false;
@@ -10009,7 +10078,7 @@ function bind(){
    if(t.dataset.stockOpen){const r=reg(t.dataset.stockOpen);if(!r)return;const released=StockEngine.release(r,'tutto');save();renderAll();showInfo('food');announce(released>0?'Hai liberato le scorte protette: la politica resta in vigore.':'Nessuna scorta protetta da liberare.');return}if(t.dataset.tab){ui.tab=t.dataset.tab;$('feed').scrollTop=0;renderRight();return}if(t.dataset.close){closeModal();return}if(t.dataset.expLog){showExpeditionLog(t.dataset.expLog);return}if(t.dataset.expRegion){showExpeditionDetails(t.dataset.expRegion);return}if(t.dataset.viewRegion){openRegionFromEvent(t.dataset.viewRegion);return}if(t.dataset.feed){showFeedEvent(t.dataset.feed);return}if(t.dataset.event){modalEvent();return}if(t.dataset.choice!==undefined){resolveEvent(Number(t.dataset.choice));return}if(t.dataset.setting){let k=t.dataset.setting;S.settings[k]=!S.settings[k];t.classList.toggle('on',S.settings[k]);save();renderHeader();renderRight();renderDrawer();renderRegionLab();return}
    if(t.id==='saveCropPlan'){saveCropPlan();return}if(t.id==='continueExpedition'){continueExploringRegion();return}if(t.id==='ackExpedition'){acknowledgeExpeditionReport();return}if(t.id==='releaseExpeditionFood'){releaseExpeditionFood();return}if(t.id==='startExpedition'){startExpedition();return}if(t.id==='confirmRename'){let name=$('newRegionName')?.value.trim()||'';if(!name){announce('Inserisci un nome valido.');return;}reg(ui.selected).customName=name.slice(0,35);reg(ui.selected).nameKnown=true;note('cronaca','Un luogo riceve un nome',`La comunità chiama questa terra ${name.slice(0,35)}.`,ui.selected);closeModal();save();renderAll();return}if(t.id==='confirmSettle'){confirmSettle();return}if(t.id==='confirmRelocate'){confirmRelocateCamp();return}if(t.id==='confirmTransfer'){confirmTransfer();return}if(t.id==='exportBtn'){exportGame();return}if(t.id==='importBtn'){if(!canSave()){announce('Completa la decisione prima di importare.');return;}$('importFile').click();return}if(t.id==='readOrigin'){closeModal();S.origin.seen=false;OriginEngine.show();return}if(t.id==='toggleTutorialPermanent'){TutorialPreference40.set(!TutorialPreference40.enabled());TutorialPreference40.apply();save(true);showSettings();return;}if(t.id==='replayTutorial'){closeModal();TutorialEngine.start(true);return;}if(t.id==='tutorialNext'){TutorialEngine.next();return;}if(t.id==='tutorialPrevious'){TutorialEngine.previous();return;}if(t.id==='tutorialSkip'){TutorialEngine.skip();return;}if(t.id==='originContinue'){closeModal();TutorialEngine.start();return}if(t.id==='resetBtn'){showNewWorldDialog();return}if(t.id==='confirmNewWorld'){if(!canSave())return;const mode=$('worldMode')?.value==='excel'?'excel':'procedurale',seed=($('worldSeed')?.value||'').trim()||WorldGen.defaultSeed();if(!confirm('Creare un nuovo mondo? La partita attuale sarà sostituita.'))return;pause();ui.reportOpen=false;ui.modal=null;$('overlay').hidden=true;S=baseState(mode,seed,$('originType')?.value||'auto');S.demographySeason=DemographySeasonEngine.initial();TutorialPreference40.apply();const atlasRestored=AtlasPersistentLibrary.applyTo(S);OriginEngine.activate();MetricsEngine.capture();ui.selected='r1';ui.zoom=1;ui.panX=0;ui.panY=0;ui.previousSpeed=null;ui.resumeOnClose=false;ui.reportOpen=false;save();refreshRegionLabSelect();ui.zoom=1;ui.panX=0;ui.panY=0;ui.selected='r1';focusRegion('r1',1);renderDrawer();renderAll();OriginEngine.show();TutorialEngine.start();announce((mode==='excel'?'Scenario Excel ripristinato.':'Mondo procedurale creato · seed '+S.world.seed)+(atlasRestored?' · eventi e istituzioni Atlante mantenuti':''));return}
  });
- document.addEventListener('change',e=>{const t=e.target;if(t.dataset.herdField){const y=$('regionDrawer').scrollTop;const ok=setHerdDirectiveC(t.dataset.herdRegion,t.dataset.herdName,t.dataset.herdField,t.value);renderDrawer();$('regionDrawer').scrollTop=y;announce(ok?'Direttiva della mandria registrata.':'Direttiva non applicata.');return;}if(t.dataset.tutorialKind){WorkTutorial.select(t.dataset.tutorialKind,t.dataset.tutorialKey,t.value,t.dataset.tutorialRegion||null);return;}if(t.id==='craftRegionSelect'){const panel=$('craftSettings');if(panel)panel.innerHTML=craftRegionSettings(t.value);return;}if(t.dataset.craftPriority){const [kind,key]=t.dataset.craftPriority.split(':');if(!setCraftPriority(t.dataset.craftRegion,kind,key,Number(t.value))){announce('Produzione non disponibile.');const panel=$('craftSettings');if(panel)panel.innerHTML=craftRegionSettings(t.dataset.craftRegion);return;}const panel=$('craftSettings');if(panel)panel.innerHTML=craftRegionSettings(t.dataset.craftRegion);renderRegionLab();announce('Priorità produttiva salvata.');return;}if(t.id==='cropRegionSelect'){const choice=$('cropChoice');if(choice)choice.value=reg(t.value)?.civ?.crop?.name||'';return;}if(t.id==='moveFrom'){showMovePeople(!!ui.moveFounding,t.value,!!ui.moveTotal);return;}if(t.id==='movePeople'||t.id==='transferPeople'||t.dataset.cargo){if($('movePreview'))updateMovePreview();if($('relocatePreview'))updateRelocatePreview();if($('transferPreview'))updateTransferPreview();return;}if(t.id==='relocateTo'){updateRelocatePreview();return;}if(t.id==='transferTo'){updateTransferPreview();return;}if(t.id==='crewExp'||t.id==='objectiveExp'||t.id==='depthExp'||t.id==='supplyExp'){updateExpeditionPreview();return;}if(t.dataset.workAccess){const key=t.dataset.workAccess,rule=t.value;
+ document.addEventListener('change',e=>{const t=e.target;if(t.dataset.herdField){const y=$('regionDrawer').scrollTop;const ok=setHerdDirectiveC(t.dataset.herdRegion,t.dataset.herdName,t.dataset.herdField,t.value);renderDrawer();$('regionDrawer').scrollTop=y;announce(ok?'Direttiva della mandria registrata.':'Direttiva non applicata.');return;}if(t.dataset.tutorialKind){WorkTutorial.select(t.dataset.tutorialKind,t.dataset.tutorialKey,t.value,t.dataset.tutorialRegion||null);return;}if(t.dataset.experimentTechnology){const id=t.dataset.experimentTechnology;if(!TechnologyEngine.authorize(id,t.value==='1')){announce('Sperimentazione non disponibile.');return;}save();const panel=$('craftSettings');const region=$('craftRegionSelect')?.value||ui.selected;if(panel&&region)panel.innerHTML=craftRegionSettings(region);announce(t.value==='1'?'Sperimentazione autorizzata.':'Sperimentazione sospesa.');return;}if(t.id==='craftRegionSelect'){const panel=$('craftSettings');if(panel)panel.innerHTML=craftRegionSettings(t.value);return;}if(t.dataset.craftPriority){const [kind,key]=t.dataset.craftPriority.split(':');if(!setCraftPriority(t.dataset.craftRegion,kind,key,Number(t.value))){announce('Produzione non disponibile.');const panel=$('craftSettings');if(panel)panel.innerHTML=craftRegionSettings(t.dataset.craftRegion);return;}const panel=$('craftSettings');if(panel)panel.innerHTML=craftRegionSettings(t.dataset.craftRegion);renderRegionLab();announce('Priorità produttiva salvata.');return;}if(t.id==='cropRegionSelect'){const choice=$('cropChoice');if(choice)choice.value=reg(t.value)?.civ?.crop?.name||'';return;}if(t.id==='moveFrom'){showMovePeople(!!ui.moveFounding,t.value,!!ui.moveTotal);return;}if(t.id==='movePeople'||t.id==='transferPeople'||t.dataset.cargo){if($('movePreview'))updateMovePreview();if($('relocatePreview'))updateRelocatePreview();if($('transferPreview'))updateTransferPreview();return;}if(t.id==='relocateTo'){updateRelocatePreview();return;}if(t.id==='transferTo'){updateTransferPreview();return;}if(t.id==='crewExp'||t.id==='objectiveExp'||t.id==='depthExp'||t.id==='supplyExp'){updateExpeditionPreview();return;}if(t.dataset.workAccess){const key=t.dataset.workAccess,rule=t.value;
    if(!WorkCustom.change(key,rule)){WorkCustom.show();return;}
    save();renderAll();WorkCustom.show();announce('Consuetudine registrata: le assegnazioni cambieranno dalla prossima alba.');return;
   }if(t.dataset.p){S.priorities[t.dataset.p]=Number(t.value);save();renderPriorities();return;}if(t.dataset.harvest){S.harvest[t.dataset.harvest]=Number(t.value);save();return;}if(t.dataset.huntPriority){const sp=t.dataset.huntPriority;S.hunt[sp]=huntPriority(t.value);for(const r of Object.values(S.regions))HuntingWatch.reset(r.id,sp);save();renderRight();return;}if(t.dataset.extractGlobal){if(t.dataset.extractMaterial!=='materiali')return;S.extraction.materiali=huntPriority(t.value);save();renderRegionLab();return;}if(t.dataset.extractLocal){if(t.dataset.extractMaterial!=='materiali')return;const r=reg(t.dataset.extractLocal);if(!r?.local)return;setLocalDirective(r.id,'extraction','materiali',t.value);save();renderDrawer();return;}if(t.dataset.localKind){const id=t.dataset.localRegion,key=t.dataset.localKey||'';setLocalDirective(id,t.dataset.localKind,key,t.value);if(t.dataset.localKind==='hunt')HuntingWatch.reset(id,key);save();renderRight();const y=$('regionDrawer').scrollTop,localY=$('regionDrawer').querySelector('.local-regional-controls')?.scrollTop||0;renderDrawer();$('regionDrawer').scrollTop=y;const box=$('regionDrawer').querySelector('.local-regional-controls');if(box)box.scrollTop=localY;renderRegionLab();return;}});
