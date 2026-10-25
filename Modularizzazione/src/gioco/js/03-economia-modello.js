@@ -8,7 +8,10 @@ const EXCEL_CIV_MODEL={
   terrain:{Prateria:{materiali:.55,accessibilita:.65,pesca:0,esplorabilita:1},Pianura:{materiali:.5,accessibilita:.7,pesca:0,esplorabilita:1},Collina:{materiali:.8,accessibilita:.75,pesca:0,esplorabilita:.85},Montagna:{materiali:1,accessibilita:.65,pesca:0,esplorabilita:.6},Deserto:{materiali:.75,accessibilita:.85,pesca:0,esplorabilita:.7},Tundra:{materiali:.6,accessibilita:.4,pesca:0,esplorabilita:.55},Palude:{materiali:.35,accessibilita:.25,pesca:.8,esplorabilita:.5},Costa:{materiali:.7,accessibilita:.8,pesca:1.25,esplorabilita:.9}},
   initialSkills:{analisi:0,animali:25,caccia:40,pesca:0,piante:25,raccolta:45,coltivazione:0,combattimento:20,manualita:38,diplomazia:0,esplorazione:40,materiali:35},
   tool:{wear:.001,materials:1,wood:1,bonus:.10},
-  infrastructure:{abitazioni:{priority:1,costMaterial:10,costWood:10,workLot:10,capacityLot:1},stoccaggio:{priority:2,costMaterial:10,costWood:10,workLot:10,capacityLot:50},contenimento:{priority:3,costMaterial:10,costWood:10,workLot:10,capacityLot:1}},
+  infrastructure:{ripari:{priority:4,costMaterial:2,costWood:2,workLot:2,capacityLot:4},
+  abitazioni:{priority:1,costMaterial:10,costWood:10,workLot:10,capacityLot:1},
+  consolidate:{priority:3,costMaterial:18,costWood:14,workLot:16,capacityLot:1},
+  specializzate:{priority:4,costMaterial:28,costWood:20,workLot:24,capacityLot:1},stoccaggio:{priority:2,costMaterial:10,costWood:10,workLot:10,capacityLot:50},contenimento:{priority:3,costMaterial:10,costWood:10,workLot:10,capacityLot:1}},
   grano:{yield:1,growthDays:180,activeSeasons:['Primavera','Estate'],harvestSeason:'Autunno',fertility:70,water:60,tolerance:.65,work:1,difficulty:.4}
 };
 const WORK_NAMES=['raccolta','coltivazione','caccia','pesca','allevamento','artigianato','estrazione'];
