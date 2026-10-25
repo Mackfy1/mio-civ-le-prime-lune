@@ -16,7 +16,7 @@ const probe=String.raw`
   const api=window.AtlasCatalogAPI,project=window.MioCivAtlasProject;
   if(!api||!project)throw Error('API Atlante non disponibili');
   const original=api.snapshot();
-  if(original.events.length!==45)throw Error('Catalogo originario non contiene 45 eventi');
+  if(original.events.length!==49)throw Error('Catalogo originario non contiene 49 eventi');
   const modified=JSON.parse(JSON.stringify(original));
   const id=modified.events[0].id;
   modified.events[0].title='Prova persistenza Atlante 23 ottobre';
@@ -44,5 +44,5 @@ try{
  assert.ok(m,'Test non eseguito nel browser');
  const out=JSON.parse(m[1].replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&'));
  assert.equal(out.ok,true,out.error||'Round-trip non riuscito');
- console.log('PASS Atlante23 esportazione/importazione con modifica evento, 45 eventi, 4 istituzioni, 20 religioni');
+ console.log('PASS Atlante23 esportazione/importazione con modifica evento, 49 eventi, 4 istituzioni, 20 religioni');
 }finally{fs.rmSync(dir,{recursive:true,force:true});}

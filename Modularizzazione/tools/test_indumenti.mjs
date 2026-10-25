@@ -99,7 +99,7 @@ const {EquipmentEngine:e,ClothingEngine:t}=ctx;
  assert.equal(regions[1].material,20,'nessun trasferimento occulto');
  vm.runInContext('Math.random=()=>0',ctx);
  const found=Array.from(tech.finishDay());
- assert.deepEqual(found,['cucitura-pelli','prime-abitazioni']);
+ assert.deepEqual(found,['cucitura-pelli','prime-abitazioni','ripari-durevoli']);
  assert.equal(ctx.S.unlocked.abitazioniRudimentali,true,'solo la scoperta abilita le abitazioni');
  assert.deepEqual(Array.from(tech.finishDay()),[],'un sorteggio per tecnologia e alba');
  ctx.S={day:81,unlocked:{},technologyProgress:{}};
@@ -144,6 +144,40 @@ function craft(r,c,capacity=4){
  afterWear:Object.fromEntries(e.keys.map(k=>[k,0])),
  wearLoss:{},mult:{artigianato:1}};
  return e.craft(r,c,{},prep);
+}
+// Smontaggio: risorse tracciate, lavoro reale, capacità distrutta e nessuna duplicazione.
+{
+ const tech=ctx.TechnologyEngine;
+ ctx.S={day:120,unlocked:{},technologyProgress:{}};
+ const {r,c}=fixture(0);
+ c.craftGroupPriorities.equipment=0;c.craftGroupPriorities.ripari=0;
+ c.infrastructure.ripari=4;c.shelterRecovery={wood:2,material:2};
+ c.shelterDismantleTarget=2;
+ const before={wood:r.wood,material:r.material};
+ const first=craft(r,c,4);
+ assert.ok(first.dismantling.removed>0&&first.dismantling.workUsed>0);
+ assert.ok(c.infrastructure.ripari<4);
+ assert.ok(r.wood>before.wood&&r.material>before.material);
+ assert.ok(first.dismantling.wood<=2&&first.dismantling.material<=2);
+ assert.ok(first.dismantling.workUsed<=first.artisanCapacity+1e-9);
+ assert.ok(c.shelterRecovery.wood>=0&&c.shelterRecovery.material>=0);
+ const recovered=first.dismantling.wood+first.dismantling.material;
+ assert.ok(recovered<=4*.30+1e-8,'nessuna creazione oltre la frazione recuperabile');
+ c.shelterDismantleTarget=2;c.infrastructure.ripari=2;c.shelterRecovery={wood:0,material:0};
+ const ghost=craft(r,c,4);
+ assert.equal(ghost.dismantling.wood,0);
+ assert.equal(ghost.dismantling.material,0);
+ tech.discover('ripari-durevoli');
+ assert.equal(tech.known('ripari-durevoli'),true);
+ const {r:better,c:improved}=fixture(0);
+ improved.craftGroupPriorities.equipment=0;improved.craftGroupPriorities.ripari=0;
+ improved.infrastructure.ripari=4;improved.shelterRecovery={wood:2,material:2};
+ improved.shelterDismantleTarget=2;
+ const enhanced=craft(better,improved,4);
+ assert.ok(enhanced.dismantling.wood>first.dismantling.wood);
+ assert.ok(enhanced.dismantling.workUsed<first.dismantling.workUsed);
+ ctx.S={unlocked:{caccia:true,artigianato:true},technologyProgress:{}};
+ console.log('PASS: smontaggio tracciato, nessun recupero fantasma e vantaggio tecnologico');
 }
 {
  const {r,c}=fixture(0);

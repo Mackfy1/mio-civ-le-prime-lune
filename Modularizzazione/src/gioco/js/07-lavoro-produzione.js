@@ -114,6 +114,9 @@ const EquipmentEngine={
         materialCost:Math.max(0,Number(x.materialCost??1)||0),woodCost:Math.max(0,Number(x.woodCost??1)||0),bonus:Math.max(0,Number(x.bonus??.1)||0)};
     }
     if(!c.infrastructure)c.infrastructure={};if(!c.buildProgress)c.buildProgress={};
+    if(!c.shelterRecovery||typeof c.shelterRecovery!=='object')c.shelterRecovery={wood:0,material:0};
+    for(const key of ['wood','material'])c.shelterRecovery[key]=Math.max(0,Number(c.shelterRecovery[key])||0);
+    c.shelterDismantleTarget=Math.max(0,Number(c.shelterDismantleTarget)||0);
     if(!c.infrastructureConfig)c.infrastructureConfig={};
     for(const [i,k] of this.infra.entries()){
       c.infrastructure[k]=Math.max(0,Number(c.infrastructure[k])||0);
@@ -142,9 +145,11 @@ const EquipmentEngine={
   wearHousing(c){
     if(!c.infrastructure)return;
     // Usura della capacita abitativa: ripari economici ma poco durevoli.
-    const wear={ripari:.004,abitazioni:.001,consolidate:.0005,specializzate:.0003};
-    for(const [kind,rate] of Object.entries(wear))
+    const wear={ripari:TechnologyEngine.known('ripari-durevoli')?.002:.004,abitazioni:.001,consolidate:.0005,specializzate:.0003};
+    for(const [kind,rate] of Object.entries(wear)){
       c.infrastructure[kind]=Math.max(0,(Number(c.infrastructure[kind])||0)*(1-rate));
+      if(kind==='ripari'&&c.shelterRecovery){c.shelterRecovery.wood*=1-rate;c.shelterRecovery.material*=1-rate;}
+    }
   },
   infrastructureWork(cap,need,lotCapacity,lotWork,progress){
     const deficit=Math.max(0,need-cap);
@@ -161,6 +166,28 @@ const EquipmentEngine={
     const artisans=prepared.target.artigianato||0;
     const perWorker=.25*(.5+manual/100)*(prepared.mult.artigianato||1);
     let availableWork=artisans*perWorker;result.artisanCapacity=availableWork;
+    // Smontaggio differito: il lavoro viene realmente sottratto alla produzione.
+    // Non restituisce costi storici non registrati, evitando risorse dal nulla.
+    const target=Math.min(c.shelterDismantleTarget,c.infrastructure.ripari||0);
+    const dismantlingRequested=target>0;
+    if(target>0&&availableWork>0){
+      const efficient=TechnologyEngine.known('ripari-durevoli');
+      const capacityWork=efficient?.14:.28;
+      const removed=Math.min(target,availableWork/capacityWork);
+      const fraction=(c.infrastructure.ripari||0)>0?removed/c.infrastructure.ripari:0;
+      const rate=efficient?.65:.30;
+      const backWood=Math.min(c.shelterRecovery.wood,c.shelterRecovery.wood*fraction)*rate;
+      const backMaterial=Math.min(c.shelterRecovery.material,c.shelterRecovery.material*fraction)*rate;
+      c.shelterRecovery.wood=Math.max(0,c.shelterRecovery.wood*(1-fraction));
+      c.shelterRecovery.material=Math.max(0,c.shelterRecovery.material*(1-fraction));
+      c.infrastructure.ripari=Math.max(0,c.infrastructure.ripari-removed);
+      c.shelterDismantleTarget=Math.max(0,c.shelterDismantleTarget-removed);
+      r.wood+=backWood;r.material+=backMaterial;
+      const used=removed*capacityWork;availableWork=Math.max(0,availableWork-used);
+      result.dismantling={removed,workUsed:used,wood:backWood,material:backMaterial};
+      if(!efficient)TechnologyEngine.progress('ripari-durevoli',Math.min(.5,removed*.08));
+    }
+    if(c.shelterDismantleTarget>c.infrastructure.ripari)c.shelterDismantleTarget=c.infrastructure.ripari;
     let maxP=0;
     for(const k of this.keys){
       result.equipmentProduction[k]=0;
@@ -187,7 +214,7 @@ const EquipmentEngine={
        k==='specializzate'?S.unlocked?.abitazioniSpecializzate:Boolean(S.unlocked?.infrastrutture));
       if(!permitted){result.infrastructureWork[k]=0;result.infrastructureCapacity[k]=c.infrastructure[k];result.needInfrastructure[k]=0;result.workNeededInfrastructure[k]=0;continue;}
       const cfg=c.infrastructureConfig[k];maxP=Math.max(maxP,Math.round(cfg.priority));
-      const need=this.infrastructureWork(c.infrastructure[k],needs[k],cfg.capacityLot,cfg.workLot,c.buildProgress[k]);
+      const need=k==='ripari'&&dismantlingRequested?0:this.infrastructureWork(c.infrastructure[k],needs[k],cfg.capacityLot,cfg.workLot,c.buildProgress[k]);
       const mainGroup=k==='ripari'?'ripari':['abitazioni','consolidate','specializzate'].includes(k)?'abitazioni':'equipment';
       priorityTasks.push({kind:'infra',key:k,need,priority:c.craftGroupPriorities[mainGroup],secondary:Math.round(cfg.priority),costM:cfg.materialCost/cfg.workLot,costW:cfg.woodCost/cfg.workLot});
       result.infrastructureWork[k]=0;result.infrastructureCapacity[k]=c.infrastructure[k];
@@ -233,6 +260,7 @@ const EquipmentEngine={
           const sum=c.buildProgress[x.key]+real,lots=Math.floor(sum/cfg.workLot+1e-12);
           const increase=lots*cfg.capacityLot;
           if(lots>0){c.infrastructure[x.key]+=increase;result.construction+=increase;}
+          if(x.key==='ripari'){c.shelterRecovery.wood+=real*x.costW;c.shelterRecovery.material+=real*x.costM;if(lots>0&&!TechnologyEngine.known('ripari-durevoli'))TechnologyEngine.progress('ripari-durevoli',Math.min(.25,increase*.025));}
           c.buildProgress[x.key]=Math.max(0,sum-lots*cfg.workLot);
           result.infrastructureCapacity[x.key]=c.infrastructure[x.key];
         }
@@ -248,7 +276,7 @@ const EquipmentEngine={
     r.material=material;r.animalMaterial=animal;r.wood=wood;
     result.clothing.stocks={...c.clothing};
     for(const k of this.keys)c.tools[k]=Math.max(0,result.equipmentStock[k]);
-    result.artisansUsed=perWorker>0?Math.min(artisans,(result.production+result.constructionWork+result.clothing.produced)/perWorker):0;
+    result.artisansUsed=perWorker>0?Math.min(artisans,(result.production+result.constructionWork+result.clothing.produced+(result.dismantling?.workUsed||0))/perWorker):0;
     return result;
   }
 };
@@ -327,7 +355,8 @@ const EXCEL_FISHING_MODEL={"params":{"inlandGrowth":0.8,"kgPerFisher":7.0,"kgPer
 const TechnologyEngine={
  definitions:{
   'cucitura-pelli':{name:'Cucitura delle pelli',workShare:.10,materialAnimal:.35,wood:0,material:0},
-  'prime-abitazioni':{name:'Costruzione delle prime abitazioni',workShare:.10,materialAnimal:0,wood:.30,material:.20}
+  'prime-abitazioni':{name:'Costruzione delle prime abitazioni',workShare:.10,materialAnimal:0,wood:.30,material:.20},
+  'ripari-durevoli':{name:'Ripari durevoli',workShare:.10,materialAnimal:0,wood:.20,material:.15}
  },
  ensure(id,state=S){
   if(!this.definitions[id])return null;
