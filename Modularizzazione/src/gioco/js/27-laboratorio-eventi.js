@@ -285,6 +285,10 @@ const EventLab={
     const technology=TechnologyEngine.ensure(a.technology,next);
     if(!technology)return {ok:false,message:'Tecnologia non valida'};
     if(!technology.discovered)technology.experimentAvailable=true;
+   }else if(a.op==='technology.progress.gain'){
+    const technology=TechnologyEngine.ensure(a.technology,next);
+    if(!technology)return {ok:false,message:'Tecnologia non valida'};
+    if(!technology.discovered)technology.progress+=a.value;
    }else if(a.op==='technology.cucitura.experience'){
      if(!next.technologyProgress||typeof next.technologyProgress!=='object')next.technologyProgress={};
      if(!next.technologyProgress['cucitura-pelli'])next.technologyProgress['cucitura-pelli']={knowledge:'unknown',evidence:0,craftPractice:0,attempts:0,use:0};
