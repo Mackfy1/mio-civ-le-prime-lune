@@ -1,5 +1,12 @@
 # Stato ufficiale — Mio Civ — Le Prime Lune
 
+## Ripari durevoli e smontaggio controllato (25 ottobre 2026)
+
+La tecnologia `ripari-durevoli` è stata aggiunta al `TechnologyEngine` con lo stesso modello delle altre scoperte: esperienza passiva da costruzione/smontaggio, eventi osservativi e disponibilità della sperimentazione, autorizzazione del giocatore, costi reali e scoperta probabilistica. Quattro eventi dichiarativi dell'Atlante la alimentano senza anticipazioni al giocatore. La sua scheda nel Catalogo delle tecnologie è contrassegnata come implementata; i collegamenti evento-tecnologia restano derivati dalle azioni.
+
+Gli artigiani possono programmare lo smontaggio dalla direttiva Artigianato. La lavorazione avviene alla prossima alba con lavoro realmente sottratto alle altre produzioni. Smontare riduce la capacità dei ripari esistenti e recupera una frazione di legname e materiali **solo dalle spese di costruzione registrate dal nuovo motore** nel registro `c.shelterRecovery`. I ripari già presenti nei salvataggi non ricevono retroattivamente un valore recuperabile inventato. La tecnologia aumenta il recupero, diminuisce il lavoro di smontaggio e rallenta l'usura dei ripari. Le risorse recuperate rientrano nelle scorte della regione e viaggiano solo tramite i limiti di carico già esistenti; non si trasferiscono automaticamente né si duplicano. Questa integrazione non modifica le abitazioni permanenti.
+
+
 ## Motore tecnologico a sperimentazione autorizzata (25 ottobre 2026)
 
 La Cucitura delle pelli e le Prime abitazioni condividono ora `TechnologyEngine` nel modulo `07-lavoro-produzione.js`. Per ogni tecnologia persistono un progresso numerico, l'opportunità di sperimentazione, l'autorizzazione del giocatore e la scoperta; un registro dell'ultima prova impedisce estrazioni duplicate nella stessa alba. Esperienza passiva da lavorazioni pertinenti, ma scoperta possibile solo durante esperimenti autorizzati e con lavoro/materiali realmente spesi. Le tecnologie attive condividono un massimo del 10% dei lavoratori artigiani assegnati. Disattivare la sperimentazione conserva i progressi.
