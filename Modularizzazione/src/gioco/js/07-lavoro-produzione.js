@@ -182,10 +182,9 @@ const EquipmentEngine={
     for(const k of this.infra){
       // Il riparo elementare è conoscenza iniziale; gli edifici successivi
       // richiedono gli sblocchi del sistema tecnologico.
-      const permitted=k==='ripari'||(S.unlocked?.infrastrutture&&
-        (k!=='consolidate'&&k!=='specializzate'||
-          (k==='consolidate'&&S.unlocked?.abitazioniConsolidate)||
-          (k==='specializzate'&&S.unlocked?.abitazioniSpecializzate)));
+      const permitted=k==='ripari'||(k==='abitazioni'?TechnologyEngine.known('prime-abitazioni'):
+       k==='consolidate'?S.unlocked?.abitazioniConsolidate:
+       k==='specializzate'?S.unlocked?.abitazioniSpecializzate:Boolean(S.unlocked?.infrastrutture));
       if(!permitted){result.infrastructureWork[k]=0;result.infrastructureCapacity[k]=c.infrastructure[k];result.needInfrastructure[k]=0;result.workNeededInfrastructure[k]=0;continue;}
       const cfg=c.infrastructureConfig[k];maxP=Math.max(maxP,Math.round(cfg.priority));
       const need=this.infrastructureWork(c.infrastructure[k],needs[k],cfg.capacityLot,cfg.workLot,c.buildProgress[k]);
@@ -366,14 +365,14 @@ const TechnologyEngine={
   const result={workUsed:0,materialUsed:0,woodUsed:0,animalUsed:0,results:[]},slot=capacity/enabled.length;
   for(const id of enabled){
    const d=this.definitions[id],t=this.ensure(id);
-   const requiredAnimal=d.materialAnimal,requiredMat=d.material,requiredWood=d.wood;
+   const requiredAnimal=d.materialAnimal*slot,requiredMat=d.material*slot,requiredWood=d.wood*slot;
    const affordable=Math.min(1,
     requiredAnimal>0?Math.max(0,r.animalMaterial||0)/requiredAnimal:1,
     requiredMat>0?Math.max(0,(r.material||0)-(r.animalMaterial||0))/requiredMat:1,
     requiredWood>0?Math.max(0,r.wood||0)/requiredWood:1);
    const work=Math.max(0,slot)*affordable;
    if(work<=1e-9)continue;
-   const scale=work/Math.max(1e-9,slot),animal=requiredAnimal*scale,material=requiredMat*scale,wood=requiredWood*scale;
+   const animal=d.materialAnimal*work,material=d.material*work,wood=d.wood*work;
    r.material=Math.max(0,r.material-animal-material);
    r.animalMaterial=Math.max(0,(r.animalMaterial||0)-animal);
    r.wood=Math.max(0,r.wood-wood);
