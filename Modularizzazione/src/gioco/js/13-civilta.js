@@ -128,6 +128,7 @@ const CivEngine={
     // e 3 infrastrutture, rispettando priorità, lotti e disponibilità materiali.
     const infrastructureBefore=Object.fromEntries(EquipmentEngine.infra.map(k=>[k,Number(c.infrastructure[k])||0]));
     ClothingEngine.wear(c);
+    EquipmentEngine.wearHousing(c);
     const craft=EquipmentEngine.craft(r,c,shares,equipment,herdPlan.containmentLoad);
     const clothing={...craft.clothing,distribution:null};
     const discovery=ClothingDiscovery.step({animalGained:Math.max(0,hunt.materials)+Math.max(0,livestockEarly.materials),
