@@ -2715,6 +2715,197 @@
           "maxOccurrences": 1,
           "cooldownFrom": "resolved"
         }
+      },
+      {
+        "mode": "registry",
+        "id": "ripari-durevoli-vento",
+        "title": "Il riparo controvento",
+        "text": "Al mattino, gli abitanti trovano un riparo ancora in piedi accanto ad altri piegati dal vento. Alcuni sostegni sono disposti diversamente e nessuno ricorda esattamente chi li abbia piantati.",
+        "conditions": [
+          {
+            "op": "day.gte",
+            "value": 4
+          },
+          {
+            "op": "work.observed",
+            "target": "main",
+            "metric": "performed",
+            "activity": "artigianato",
+            "compare": "gte",
+            "value": 0.01
+          }
+        ],
+        "choices": [
+          {
+            "id": "proseguire",
+            "label": "Riprendere le attività",
+            "description": "La comunità tornerà al lavoro abituale, senza soffermarsi su quanto è accaduto.",
+            "actions": []
+          },
+          {
+            "id": "osservare",
+            "label": "Confrontare i sostegni",
+            "description": "Prima di sistemare il campo, alcuni abitanti osservano i punti rimasti più saldi.",
+            "actions": [
+              {
+                "op": "technology.progress.gain",
+                "technology": "ripari-durevoli",
+                "value": 1
+              }
+            ]
+          }
+        ],
+        "delivery": "decision",
+        "activation": {
+          "mode": "once",
+          "chance": 25,
+          "cooldownDays": 0,
+          "maxOccurrences": 1,
+          "cooldownFrom": "resolved"
+        }
+      },
+      {
+        "mode": "registry",
+        "id": "ripari-durevoli-trasporto",
+        "title": "Il peso dei vecchi rami",
+        "text": "Alla partenza, due abitanti discutono su quali rami lasciare. Uno di loro sostiene che quelli ancora solidi potranno servire altrove; gli altri temono di rallentare il cammino.",
+        "conditions": [
+          {
+            "op": "day.gte",
+            "value": 4
+          },
+          {
+            "op": "work.observed",
+            "target": "main",
+            "metric": "performed",
+            "activity": "artigianato",
+            "compare": "gte",
+            "value": 0.01
+          }
+        ],
+        "choices": [
+          {
+            "id": "proseguire",
+            "label": "Riprendere le attività",
+            "description": "La comunità tornerà al lavoro abituale, senza soffermarsi su quanto è accaduto.",
+            "actions": []
+          },
+          {
+            "id": "osservare",
+            "label": "Esaminare i rami",
+            "description": "Gli abitanti cercheranno di distinguere quelli riutilizzabili prima di abbandonarli.",
+            "actions": [
+              {
+                "op": "technology.progress.gain",
+                "technology": "ripari-durevoli",
+                "value": 1
+              }
+            ]
+          }
+        ],
+        "delivery": "decision",
+        "activation": {
+          "mode": "once",
+          "chance": 25,
+          "cooldownDays": 0,
+          "maxOccurrences": 1,
+          "cooldownFrom": "resolved"
+        }
+      },
+      {
+        "mode": "registry",
+        "id": "ripari-durevoli-pioggia",
+        "title": "Una copertura asciutta",
+        "text": "La pioggia è penetrata in molti ripari, ma uno è rimasto quasi asciutto. La differenza incuriosisce alcuni artigiani, mentre altri preferiscono asciugare le pelli e riprendere il lavoro.",
+        "conditions": [
+          {
+            "op": "day.gte",
+            "value": 4
+          },
+          {
+            "op": "work.observed",
+            "target": "main",
+            "metric": "performed",
+            "activity": "artigianato",
+            "compare": "gte",
+            "value": 0.01
+          }
+        ],
+        "choices": [
+          {
+            "id": "proseguire",
+            "label": "Riprendere le attività",
+            "description": "La comunità tornerà al lavoro abituale, senza soffermarsi su quanto è accaduto.",
+            "actions": []
+          },
+          {
+            "id": "osservare",
+            "label": "Osservare la copertura",
+            "description": "Alcuni abitanti confronteranno le disposizioni dei rami e delle pelli, senza sapere se il risultato dipenda dalla fortuna.",
+            "actions": [
+              {
+                "op": "technology.progress.gain",
+                "technology": "ripari-durevoli",
+                "value": 1
+              }
+            ]
+          }
+        ],
+        "delivery": "decision",
+        "activation": {
+          "mode": "once",
+          "chance": 25,
+          "cooldownDays": 0,
+          "maxOccurrences": 1,
+          "cooldownFrom": "resolved"
+        }
+      },
+      {
+        "mode": "registry",
+        "id": "ripari-durevoli-riuso",
+        "title": "Il sostegno conservato",
+        "text": "Un anziano ritrova un ramo già utilizzato in un vecchio accampamento. Lo dispone accanto a un sostegno nuovo e racconta che ha resistito a molti spostamenti.",
+        "conditions": [
+          {
+            "op": "day.gte",
+            "value": 4
+          },
+          {
+            "op": "work.observed",
+            "target": "main",
+            "metric": "performed",
+            "activity": "artigianato",
+            "compare": "gte",
+            "value": 0.01
+          }
+        ],
+        "choices": [
+          {
+            "id": "proseguire",
+            "label": "Riprendere le attività",
+            "description": "La comunità tornerà al lavoro abituale, senza soffermarsi su quanto è accaduto.",
+            "actions": []
+          },
+          {
+            "id": "osservare",
+            "label": "Dare spazio ai tentativi",
+            "description": "Alcuni artigiani potranno mettere alla prova quella curiosa osservazione. Se vorranno provare sul serio, serviranno tempo e materiali.",
+            "actions": [
+              {
+                "op": "technology.experiment.unlock",
+                "technology": "ripari-durevoli"
+              }
+            ]
+          }
+        ],
+        "delivery": "decision",
+        "activation": {
+          "mode": "once",
+          "chance": 25,
+          "cooldownDays": 0,
+          "maxOccurrences": 1,
+          "cooldownFrom": "resolved"
+        }
       }
     ]
   },
@@ -5027,13 +5218,13 @@ const UnifiedCatalogRules44={
 
       if(a?.op==='technology.experiment.unlock'){
        if(raw.schema!==this.schema||!this.exact(a,['op','technology'])||
-          !['cucitura-pelli','prime-abitazioni'].includes(a.technology))
+          !['cucitura-pelli','prime-abitazioni','ripari-durevoli'].includes(a.technology))
         throw Error('Sblocco sperimentazione non valido: '+e.id);
        continue;
       }
       if(a?.op==='technology.progress.gain'){
        if(raw.schema!==this.schema||!this.exact(a,['op','technology','value'])||
-          !['cucitura-pelli','prime-abitazioni'].includes(a.technology)||
+          !['cucitura-pelli','prime-abitazioni','ripari-durevoli'].includes(a.technology)||
           !Number.isInteger(a.value)||a.value<1||a.value>2)
         throw Error('Progresso tecnologico non valido: '+e.id);
        continue;
@@ -6185,8 +6376,8 @@ function propOptions(a,k){
  if(k==='durationType')return [['permanent','Permanente'],['days','Per un numero di albe'],['condition','Finché una condizione resta valida']];
  if(k==='policy')return UnifiedSocialContract512.policies.map(x=>[x,x]);
  if(k==='rule')return UnifiedSocialContract512.rights.map(x=>[x,x]);
- if(k==='technology')return [['cucitura-pelli','Cucitura delle pelli'],['prime-abitazioni','Prime abitazioni']];
- if(k==='technology'&&a.op==='technology.progress.gain')return [['prime-abitazioni','Prime abitazioni'],['cucitura-pelli','Cucitura delle pelli']];
+ if(k==='technology')return [['cucitura-pelli','Cucitura delle pelli'],['prime-abitazioni','Prime abitazioni'],['ripari-durevoli','Ripari durevoli']];
+ if(k==='technology'&&a.op==='technology.progress.gain')return [['prime-abitazioni','Prime abitazioni'],['ripari-durevoli','Ripari durevoli'],['cucitura-pelli','Cucitura delle pelli']];
  if(k==='kind')return a.op==='technology.cucitura.experience'?[['evidence','Osservazione delle pelli'],['craftPractice','Pratica artigianale']]:UnifiedSocialContract512.kinds.map(x=>[x,x]);
  if(k==='government')return [['chief','Capo tribù'],['council','Consiglio'],['assembly','Assemblea'],['guides','Guide temporanee']];
  if(k==='criterion')return ({chief:['forza','saggezza','generosita','abilita'],council:['memoria','capacita','fiducia','incarichi'],assembly:['parola','accordo','coinvolti','portavoce'],guides:['esperienza','coraggio','fiducia','rotazione']})[a.government]?.map(x=>[x,x])||[];
@@ -7214,28 +7405,29 @@ window.MioCivInstitutionStudio={mount};
       "id": "ripari-durevoli",
       "title": "Ripari durevoli",
       "group": "Insediamenti",
-      "description": "Strutture più resistenti e meglio protette.",
-      "kind": "trasformativa",
+      "description": "Tecniche di costruzione e smontaggio adatte agli accampamenti mobili: ripari più riutilizzabili e minori perdite di materiali durante i trasferimenti.",
+      "kind": "migliorativa",
       "prerequisites": [
         "riparo",
         "legno",
         "fibre"
       ],
       "domains": [
+        "artigianato",
         "infrastrutture",
-        "salute"
+        "mobilità"
       ],
       "effects": [
         {
-          "description": "Evoluzione delle infrastrutture esistenti, con costi e protezione da definire.",
-          "status": "proposto",
-          "parameter": null
+          "description": "Smontaggio più efficiente: maggiore recupero delle risorse registrate e minore lavoro artigiano. Il trasporto segue le normali regole di carico.",
+          "status": "implementato",
+          "parameter": "infrastructure.shelterRecovery"
         }
       ],
-      "discovery": "Esperienza pratica, osservazione e sperimentazione da dettagliare.",
+      "discovery": "Esperienza maturata smontando ripari; eventi di osservazione e sperimentazione autorizzata nel motore TechnologyEngine.",
       "diffusion": "infrastruttura",
-      "implementation": "proposta",
-      "historicalNotes": "Da verificare rispetto al contesto cronologico e ambientale della partita.",
+      "implementation": "implementata",
+      "historicalNotes": "Tecnologia indipendente dalle prime abitazioni. Il recupero si basa sulle spese tracciate durante la costruzione, non stima retroattivamente i materiali dei ripari preesistenti ai salvataggi. Gli importi recuperati entrano nelle scorte regionali prima del trasporto; nessun carico gratuito.",
       "enabled": true
     },
     {

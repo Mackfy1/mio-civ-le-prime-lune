@@ -3,8 +3,8 @@
   "name": "atlante",
   "base": {
     "path": "dist/MioCiv_Atlante_Modulare_CANDIDATO.html",
-    "git_blob_sha": "90021766a73ed345438dda54d85f9a2b5120cf17",
-    "bytes": 693835,
+    "git_blob_sha": "f2234b26eca020ad3af1f2ade238b0faa438450c",
+    "bytes": 700751,
     "base_head": "0a32849aa844062fc982171e3f9c00dfc8fe5b0f"
   },
   "template": "src/atlante/template-progetto-20261023.html",
