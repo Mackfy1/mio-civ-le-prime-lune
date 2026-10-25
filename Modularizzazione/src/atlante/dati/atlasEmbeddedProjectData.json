@@ -2714,6 +2714,197 @@
           "maxOccurrences": 1,
           "cooldownFrom": "resolved"
         }
+      },
+      {
+        "mode": "registry",
+        "id": "ripari-durevoli-vento",
+        "title": "Il riparo controvento",
+        "text": "Al mattino, gli abitanti trovano un riparo ancora in piedi accanto ad altri piegati dal vento. Alcuni sostegni sono disposti diversamente e nessuno ricorda esattamente chi li abbia piantati.",
+        "conditions": [
+          {
+            "op": "day.gte",
+            "value": 4
+          },
+          {
+            "op": "work.observed",
+            "target": "main",
+            "metric": "performed",
+            "activity": "artigianato",
+            "compare": "gte",
+            "value": 0.01
+          }
+        ],
+        "choices": [
+          {
+            "id": "proseguire",
+            "label": "Riprendere le attività",
+            "description": "La comunità tornerà al lavoro abituale, senza soffermarsi su quanto è accaduto.",
+            "actions": []
+          },
+          {
+            "id": "osservare",
+            "label": "Confrontare i sostegni",
+            "description": "Prima di sistemare il campo, alcuni abitanti osservano i punti rimasti più saldi.",
+            "actions": [
+              {
+                "op": "technology.progress.gain",
+                "technology": "ripari-durevoli",
+                "value": 1
+              }
+            ]
+          }
+        ],
+        "delivery": "decision",
+        "activation": {
+          "mode": "once",
+          "chance": 25,
+          "cooldownDays": 0,
+          "maxOccurrences": 1,
+          "cooldownFrom": "resolved"
+        }
+      },
+      {
+        "mode": "registry",
+        "id": "ripari-durevoli-trasporto",
+        "title": "Il peso dei vecchi rami",
+        "text": "Alla partenza, due abitanti discutono su quali rami lasciare. Uno di loro sostiene che quelli ancora solidi potranno servire altrove; gli altri temono di rallentare il cammino.",
+        "conditions": [
+          {
+            "op": "day.gte",
+            "value": 4
+          },
+          {
+            "op": "work.observed",
+            "target": "main",
+            "metric": "performed",
+            "activity": "artigianato",
+            "compare": "gte",
+            "value": 0.01
+          }
+        ],
+        "choices": [
+          {
+            "id": "proseguire",
+            "label": "Riprendere le attività",
+            "description": "La comunità tornerà al lavoro abituale, senza soffermarsi su quanto è accaduto.",
+            "actions": []
+          },
+          {
+            "id": "osservare",
+            "label": "Esaminare i rami",
+            "description": "Gli abitanti cercheranno di distinguere quelli riutilizzabili prima di abbandonarli.",
+            "actions": [
+              {
+                "op": "technology.progress.gain",
+                "technology": "ripari-durevoli",
+                "value": 1
+              }
+            ]
+          }
+        ],
+        "delivery": "decision",
+        "activation": {
+          "mode": "once",
+          "chance": 25,
+          "cooldownDays": 0,
+          "maxOccurrences": 1,
+          "cooldownFrom": "resolved"
+        }
+      },
+      {
+        "mode": "registry",
+        "id": "ripari-durevoli-pioggia",
+        "title": "Una copertura asciutta",
+        "text": "La pioggia è penetrata in molti ripari, ma uno è rimasto quasi asciutto. La differenza incuriosisce alcuni artigiani, mentre altri preferiscono asciugare le pelli e riprendere il lavoro.",
+        "conditions": [
+          {
+            "op": "day.gte",
+            "value": 4
+          },
+          {
+            "op": "work.observed",
+            "target": "main",
+            "metric": "performed",
+            "activity": "artigianato",
+            "compare": "gte",
+            "value": 0.01
+          }
+        ],
+        "choices": [
+          {
+            "id": "proseguire",
+            "label": "Riprendere le attività",
+            "description": "La comunità tornerà al lavoro abituale, senza soffermarsi su quanto è accaduto.",
+            "actions": []
+          },
+          {
+            "id": "osservare",
+            "label": "Osservare la copertura",
+            "description": "Alcuni abitanti confronteranno le disposizioni dei rami e delle pelli, senza sapere se il risultato dipenda dalla fortuna.",
+            "actions": [
+              {
+                "op": "technology.progress.gain",
+                "technology": "ripari-durevoli",
+                "value": 1
+              }
+            ]
+          }
+        ],
+        "delivery": "decision",
+        "activation": {
+          "mode": "once",
+          "chance": 25,
+          "cooldownDays": 0,
+          "maxOccurrences": 1,
+          "cooldownFrom": "resolved"
+        }
+      },
+      {
+        "mode": "registry",
+        "id": "ripari-durevoli-riuso",
+        "title": "Il sostegno conservato",
+        "text": "Un anziano ritrova un ramo già utilizzato in un vecchio accampamento. Lo dispone accanto a un sostegno nuovo e racconta che ha resistito a molti spostamenti.",
+        "conditions": [
+          {
+            "op": "day.gte",
+            "value": 4
+          },
+          {
+            "op": "work.observed",
+            "target": "main",
+            "metric": "performed",
+            "activity": "artigianato",
+            "compare": "gte",
+            "value": 0.01
+          }
+        ],
+        "choices": [
+          {
+            "id": "proseguire",
+            "label": "Riprendere le attività",
+            "description": "La comunità tornerà al lavoro abituale, senza soffermarsi su quanto è accaduto.",
+            "actions": []
+          },
+          {
+            "id": "osservare",
+            "label": "Dare spazio ai tentativi",
+            "description": "Alcuni artigiani potranno mettere alla prova quella curiosa osservazione. Se vorranno provare sul serio, serviranno tempo e materiali.",
+            "actions": [
+              {
+                "op": "technology.experiment.unlock",
+                "technology": "ripari-durevoli"
+              }
+            ]
+          }
+        ],
+        "delivery": "decision",
+        "activation": {
+          "mode": "once",
+          "chance": 25,
+          "cooldownDays": 0,
+          "maxOccurrences": 1,
+          "cooldownFrom": "resolved"
+        }
       }
     ]
   },
