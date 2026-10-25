@@ -285,7 +285,11 @@ const EventLab={
      if(!next.technologyProgress||typeof next.technologyProgress!=='object')next.technologyProgress={};
      if(!next.technologyProgress['cucitura-pelli'])next.technologyProgress['cucitura-pelli']={knowledge:'unknown',evidence:0,craftPractice:0,attempts:0,use:0};
      const technology=next.technologyProgress['cucitura-pelli'];
-     if(technology.knowledge!=='known')technology[a.kind]=Math.max(0,Number(technology[a.kind])||0)+a.value;
+     if(technology.knowledge!=='known'){
+      technology[a.kind]=Math.max(0,Number(technology[a.kind])||0)+a.value;
+      technology.progress=Math.max(0,Number(technology.progress)||0)+a.value;
+      technology.experimentAvailable=true;
+     }
     }else if(a.op==='species.knowledge.gain'){
     const target=p.speciesName,rule=e.conditions.find(c=>c.op==='species.match');
     if(!SpeciesKnowledgeContract13.valid(a)||!target||!rule||!EXCEL_FAUNA_MODEL.species[target]||!EventSpeciesContract529.matchAll(next,rule).includes(target)||!EventSpeciesContract529.compatible(e,target))return {ok:false,message:'Specie non più idonea: conoscenza non applicata.'};
