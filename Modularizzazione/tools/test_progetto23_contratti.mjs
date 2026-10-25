@@ -10,7 +10,7 @@ assert.ok(match,'Progetto incorporato non trovato');
 const p=JSON.parse(match[1]);
 assert.equal(p.schema,'miociv-atlas-html-project/1.0');
 assert.equal(p.catalog.schema,'miociv-unified-events/3.5');
-assert.equal(p.catalog.events.length,42);
+assert.equal(p.catalog.events.length,45);
 assert.ok(p.catalog.events.some(e=>e.id==='prime-abitazioni-osservazione-ripari'));
 assert.equal(p.institutions.institutions.length,4);
 assert.equal(p.religions.contexts.length,20);
