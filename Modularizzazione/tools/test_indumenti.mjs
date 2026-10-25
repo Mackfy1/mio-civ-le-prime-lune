@@ -37,6 +37,42 @@ const {EquipmentEngine:e,ClothingEngine:t}=ctx;
  assert.ok(result.animalUsed>0&&result.materialUsed>0);
  assert.ok(Math.abs(before.material-r.material-result.materialUsed)<1e-8);
  assert.ok(Math.abs(before.animalMaterial-r.animalMaterial-result.animalUsed)<1e-8);
+// Due insediamenti: un solo sorteggio a fine alba e risultato indipendente dall'ordine.
+{
+ const tech=ctx.TechnologyEngine;
+ function scenario(order){
+  ctx.S={day:100,unlocked:{},technologyProgress:{}};
+  tech.unlockExperiment('cucitura-pelli');tech.authorize('cucitura-pelli',true);
+  tech.progress('cucitura-pelli',8);
+  let randomCalls=0;
+  vm.runInContext('Math.random=()=>0.008',ctx);
+  const regions={
+   small:{material:10,animalMaterial:5,wood:10},
+   large:{material:10,animalMaterial:5,wood:10}
+  };
+  const initial=structuredClone(regions),results={},workers={small:1,large:10};
+  for(const id of order){
+   const shares={artigianato:workers[id]};
+   results[id]=tech.experiment(regions[id],{},shares);
+   assert.ok(Math.abs(shares.artigianato-(workers[id]-results[id].workUsed))<1e-8);
+   assert.ok(Math.abs(initial[id].material-regions[id].material-results[id].materialUsed)<1e-8);
+   assert.ok(Math.abs(initial[id].animalMaterial-regions[id].animalMaterial-results[id].animalUsed)<1e-8);
+   assert.equal(tech.known('cucitura-pelli'),false,'Nessuna scoperta prima della chiusura dell’alba');
+  }
+  const discoveries=Array.from(tech.finishDay());
+  assert.deepEqual(discoveries,['cucitura-pelli']);
+  assert.deepEqual(Array.from(tech.finishDay()),[],'Nessun secondo sorteggio nella stessa alba');
+  assert.equal(tech.ensure('cucitura-pelli').experimentEnabled,false);
+  return {progress:tech.ensure('cucitura-pelli').progress,
+   work:results.small.workUsed+results.large.workUsed,
+   materials:results.small.materialUsed+results.large.materialUsed};
+ }
+ const a=scenario(['small','large']),b=scenario(['large','small']);
+ assert.ok(Math.abs(a.progress-b.progress)<1e-9);
+ assert.ok(Math.abs(a.work-b.work)<1e-9);
+ assert.ok(Math.abs(a.materials-b.materials)<1e-9);
+ console.log('PASS: due insediamenti, budget e consumi locali, una scoperta per alba senza dipendenza dall’ordine');
+}
  const progress=tech.ensure('cucitura-pelli').progress;
  tech.authorize('cucitura-pelli',false);
  assert.equal(tech.experiment(r,{},workers).workUsed,0);
@@ -163,6 +199,7 @@ function craft(r,c,capacity=4){
  const r={material:30,animalMaterial:15,wood:10},workers={artigianato:8};
  const trial=tech.experiment(r,{},workers);
  assert.ok(trial.workUsed>0&&trial.materialUsed>0);
+ assert.deepEqual(Array.from(tech.finishDay()),['cucitura-pelli']);
  assert.equal(initial.knowledge,'known');
  assert.equal(initial.experimentEnabled,false);
  assert.equal(discovery.step({sewnProduced:2}),false);
