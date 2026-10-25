@@ -152,6 +152,16 @@ function craft(r,c,capacity=4){
   }
   return {expected,maxDebt};
  }
+ const oneLayer=fixture(0),threeLayers=fixture(0);
+ oneLayer.c.clothing.rudimentary=10;
+ threeLayers.c.clothing.rudimentary=30;
+ const partial=t.distribution(oneLayer.c,.02),layered=t.distribution(threeLayers.c,.02);
+ assert.ok(layered.protection>partial.protection);
+ assert.ok(layered.protection<1);
+ assert.ok(Math.abs(partial.protection-.15)<1e-8);
+ assert.ok(Math.abs(layered.protection-(1-Math.pow(.85,3)))<1e-8);
+ assert.equal(t.seasonalNeed('Artico','Inverno'),4);
+ assert.equal(t.seasonalNeed('Temperato','Estate'),0);
  const shelterFixture=fixture(0);
  shelterFixture.c.infrastructure.ripari=4;
  shelterFixture.c.infrastructure.abitazioni=3;
