@@ -151,6 +151,18 @@ function craft(r,c,capacity=4){
   }
   return {expected,maxDebt};
  }
+ const shelterFixture=fixture(0);
+ shelterFixture.c.infrastructure.ripari=4;
+ shelterFixture.c.infrastructure.abitazioni=3;
+ shelterFixture.c.infrastructure.consolidate=2;
+ shelterFixture.c.infrastructure.specializzate=1;
+ const shelterState=cold.step(shelterFixture.c,{clima:'Artico',terreno:'Prateria'},'Inverno',10);
+ assert.ok(Math.abs(shelterState.housingProtection-(4*.30+3*.45+2*.60+1*.75)/10)<1e-9);
+ assert.ok(shelterState.rate<shelterState.baseRate*1.1);
+ assert.ok(shelterState.debt>=0);
+ const basic=fixture(0);
+ const madeShelters=craft(basic.r,basic.c);
+ assert.ok(madeShelters.infrastructureCapacity.ripari>0,'I ripari iniziali devono essere costruibili senza sblocchi tecnologici');
  const temperate=scenario('Temperato','none'),coldRegion=scenario('Freddo','none'),arctic=scenario('Artico','none');
  const arcticRough=scenario('Artico','rough'),arcticSewn=scenario('Artico','sewn');
  assert.ok(temperate.expected<coldRegion.expected&&coldRegion.expected<arctic.expected);
