@@ -169,6 +169,7 @@ const EquipmentEngine={
     // Smontaggio differito: il lavoro viene realmente sottratto alla produzione.
     // Non restituisce costi storici non registrati, evitando risorse dal nulla.
     const target=Math.min(c.shelterDismantleTarget,c.infrastructure.ripari||0);
+    const dismantlingRequested=target>0;
     if(target>0&&availableWork>0){
       const efficient=TechnologyEngine.known('ripari-durevoli');
       const capacityWork=efficient?.14:.28;
@@ -213,7 +214,7 @@ const EquipmentEngine={
        k==='specializzate'?S.unlocked?.abitazioniSpecializzate:Boolean(S.unlocked?.infrastrutture));
       if(!permitted){result.infrastructureWork[k]=0;result.infrastructureCapacity[k]=c.infrastructure[k];result.needInfrastructure[k]=0;result.workNeededInfrastructure[k]=0;continue;}
       const cfg=c.infrastructureConfig[k];maxP=Math.max(maxP,Math.round(cfg.priority));
-      const need=k==='ripari'&&c.shelterDismantleTarget>0?0:this.infrastructureWork(c.infrastructure[k],needs[k],cfg.capacityLot,cfg.workLot,c.buildProgress[k]);
+      const need=k==='ripari'&&dismantlingRequested?0:this.infrastructureWork(c.infrastructure[k],needs[k],cfg.capacityLot,cfg.workLot,c.buildProgress[k]);
       const mainGroup=k==='ripari'?'ripari':['abitazioni','consolidate','specializzate'].includes(k)?'abitazioni':'equipment';
       priorityTasks.push({kind:'infra',key:k,need,priority:c.craftGroupPriorities[mainGroup],secondary:Math.round(cfg.priority),costM:cfg.materialCost/cfg.workLot,costW:cfg.woodCost/cfg.workLot});
       result.infrastructureWork[k]=0;result.infrastructureCapacity[k]=c.infrastructure[k];
