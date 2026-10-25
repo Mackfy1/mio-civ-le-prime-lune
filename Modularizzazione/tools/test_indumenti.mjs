@@ -85,6 +85,31 @@ const {EquipmentEngine:e,ClothingEngine:t}=ctx;
  console.log('PASS: due insediamenti, budget e consumi locali, una scoperta per alba senza dipendenza dall’ordine');
  ctx.S={unlocked:{caccia:true,artigianato:true},technologyProgress:{}};
 }
+// Certificazione deterministica dei due rami e delle risorse condivise.
+{
+ const tech=ctx.TechnologyEngine;
+ ctx.S={day:80,unlocked:{},technologyProgress:{}};
+ for(const id of Object.keys(tech.definitions)){tech.unlockExperiment(id);tech.authorize(id,true);tech.progress(id,20);}
+ const regions=[{material:20,animalMaterial:8,wood:20},{material:20,animalMaterial:0,wood:0}];
+ const shares=[{artigianato:10},{artigianato:10}];
+ const results=regions.map((r,i)=>tech.experiment(r,{},shares[i]));
+ assert.ok(results[0].workUsed>0&&results[0].workUsed<=1+1e-8,'budget condiviso 10%');
+ assert.equal(results[1].workUsed,0,'senza risorse la sperimentazione non consuma lavoro');
+ assert.ok(results[0].animalUsed>0&&results[0].woodUsed>0,'entrambi gli esperimenti consumano risorse pertinenti');
+ assert.equal(regions[1].material,20,'nessun trasferimento occulto');
+ vm.runInContext('Math.random=()=>0',ctx);
+ const found=Array.from(tech.finishDay());
+ assert.deepEqual(found,['cucitura-pelli','prime-abitazioni']);
+ assert.equal(ctx.S.unlocked.abitazioniRudimentali,true,'solo la scoperta abilita le abitazioni');
+ assert.deepEqual(Array.from(tech.finishDay()),[],'un sorteggio per tecnologia e alba');
+ ctx.S={day:81,unlocked:{},technologyProgress:{}};
+ tech.unlockExperiment('prime-abitazioni');tech.authorize('prime-abitazioni',true);
+ const zero=tech.experiment({material:0,animalMaterial:0,wood:0},{},{artigianato:10});
+ assert.equal(zero.workUsed,0,'assenza materiali: nessun lavoro di ricerca obbligatorio');
+ assert.deepEqual(Array.from(tech.finishDay()),[]);
+ ctx.S={unlocked:{caccia:true,artigianato:true},technologyProgress:{}};
+ console.log('PASS: due tecnologie, budget artigiano condiviso, risorse locali, scoperta unica e abitazioni');
+}
 function fixture(priority=1){
  const r={pop:10,material:20,animalMaterial:8,wood:20};
  const c={skills:{manualita:50},tools:{},clothing:{rudimentary:0,sewn:0},clothingConfig:{priority},craftGroupPriorities:{equipment:1,clothing:priority},sexMonths:{m:[3,2],f:[3,2]}};
