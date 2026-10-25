@@ -2408,6 +2408,10 @@
                 "op": "technology.cucitura.experience",
                 "kind": "craftPractice",
                 "value": 1
+              },
+              {
+                "op": "technology.experiment.unlock",
+                "technology": "cucitura-pelli"
               }
             ]
           }
@@ -2463,6 +2467,101 @@
         "activation": {
           "mode": "once",
           "chance": 15,
+          "cooldownDays": 0,
+          "maxOccurrences": 1,
+          "cooldownFrom": "resolved"
+        }
+      },
+      {
+        "mode": "registry",
+        "id": "cucitura-pelli-fibre",
+        "title": "Il filo ricavato dalla pelle",
+        "text": "Fra gli scarti della lavorazione, qualcuno separa una striscia sottile e resistente. Non è ancora un filo come quelli che verranno, ma sembra poter tenere vicini due lembi. Alcuni artigiani sono incuriositi; altri preferiscono conservare il materiale per gli indumenti che già sanno preparare.",
+        "conditions": [
+          {
+            "op": "day.gte",
+            "value": 6
+          },
+          {
+            "op": "work.observed",
+            "target": "main",
+            "metric": "performed",
+            "activity": "artigianato",
+            "compare": "gte",
+            "value": 0.01
+          }
+        ],
+        "choices": [
+          {
+            "id": "conservare",
+            "label": "Utilizzare le pelli come sempre",
+            "description": "Non si dedica ulteriore attenzione alla striscia; la lavorazione prosegue normalmente.",
+            "actions": []
+          },
+          {
+            "id": "studiare",
+            "label": "Osservare la resistenza delle strisce",
+            "description": "Gli artigiani esaminano i lembi e annotano mentalmente quelli che sembrano più robusti. Non consumano una riserva supplementare di materiali.",
+            "actions": [
+              {
+                "op": "technology.cucitura.experience",
+                "kind": "evidence",
+                "value": 1
+              }
+            ]
+          }
+        ],
+        "delivery": "decision",
+        "activation": {
+          "mode": "once",
+          "chance": 30,
+          "cooldownDays": 0,
+          "maxOccurrences": 1,
+          "cooldownFrom": "resolved"
+        }
+      },
+      {
+        "mode": "registry",
+        "id": "cucitura-pelli-lembi",
+        "title": "Due lembi, una possibilità",
+        "text": "Due pezzi di pelle vengono accostati per riparare una copertura consumata. I fori e le strisce di cuoio osservati in passato potrebbero tenere uniti i margini, ma occorrerebbero prove deliberate. Non è detto che funzionino: ogni tentativo sottrarrebbe tempo e materiali agli altri lavori.",
+        "conditions": [
+          {
+            "op": "day.gte",
+            "value": 9
+          },
+          {
+            "op": "work.observed",
+            "target": "main",
+            "metric": "performed",
+            "activity": "artigianato",
+            "compare": "gte",
+            "value": 0.01
+          }
+        ],
+        "choices": [
+          {
+            "id": "rinviare",
+            "label": "Continuare con gli indumenti rudimentali",
+            "description": "La comunità non apre nuove sperimentazioni; rimangono disponibili le tecniche già conosciute.",
+            "actions": []
+          },
+          {
+            "id": "considerare",
+            "label": "Consentire future prove di unione",
+            "description": "L'occasione rende disponibile la sperimentazione della Cucitura delle pelli, ma la decisione di autorizzarla e sostenerne i costi resterà al giocatore nell'Artigianato.",
+            "actions": [
+              {
+                "op": "technology.experiment.unlock",
+                "technology": "cucitura-pelli"
+              }
+            ]
+          }
+        ],
+        "delivery": "decision",
+        "activation": {
+          "mode": "once",
+          "chance": 25,
           "cooldownDays": 0,
           "maxOccurrences": 1,
           "cooldownFrom": "resolved"
