@@ -37,6 +37,18 @@ const {EquipmentEngine:e,ClothingEngine:t}=ctx;
  assert.ok(result.animalUsed>0&&result.materialUsed>0);
  assert.ok(Math.abs(before.material-r.material-result.materialUsed)<1e-8);
  assert.ok(Math.abs(before.animalMaterial-r.animalMaterial-result.animalUsed)<1e-8);
+ const progress=tech.ensure('cucitura-pelli').progress;
+ tech.authorize('cucitura-pelli',false);
+ assert.equal(tech.experiment(r,{},workers).workUsed,0);
+ assert.equal(tech.ensure('cucitura-pelli').progress,progress,'Punti conservati sospendendo');
+ assert.equal(tech.known('prime-abitazioni'),false);
+ tech.unlockExperiment('prime-abitazioni');
+ assert.equal(tech.authorize('prime-abitazioni',true),true);
+ tech.discover('prime-abitazioni');
+ assert.equal(testState.unlocked.abitazioniRudimentali,true);
+ assert.equal(tech.ensure('prime-abitazioni').experimentEnabled,false);
+ ctx.S={unlocked:{caccia:true,artigianato:true},technologyProgress:{}};
+}
 // Due insediamenti: un solo sorteggio a fine alba e risultato indipendente dall'ordine.
 {
  const tech=ctx.TechnologyEngine;
@@ -44,7 +56,6 @@ const {EquipmentEngine:e,ClothingEngine:t}=ctx;
   ctx.S={day:100,unlocked:{},technologyProgress:{}};
   tech.unlockExperiment('cucitura-pelli');tech.authorize('cucitura-pelli',true);
   tech.progress('cucitura-pelli',8);
-  let randomCalls=0;
   vm.runInContext('Math.random=()=>0.008',ctx);
   const regions={
    small:{material:10,animalMaterial:5,wood:10},
@@ -72,18 +83,6 @@ const {EquipmentEngine:e,ClothingEngine:t}=ctx;
  assert.ok(Math.abs(a.work-b.work)<1e-9);
  assert.ok(Math.abs(a.materials-b.materials)<1e-9);
  console.log('PASS: due insediamenti, budget e consumi locali, una scoperta per alba senza dipendenza dall’ordine');
-}
- const progress=tech.ensure('cucitura-pelli').progress;
- tech.authorize('cucitura-pelli',false);
- assert.equal(tech.experiment(r,{},workers).workUsed,0);
- assert.equal(tech.ensure('cucitura-pelli').progress,progress,'Punti conservati sospendendo');
- assert.equal(tech.known('prime-abitazioni'),false);
- tech.unlockExperiment('prime-abitazioni');
- assert.equal(tech.authorize('prime-abitazioni',true),true);
- tech.discover('prime-abitazioni');
- assert.equal(testState.unlocked.abitazioniRudimentali,true);
- assert.equal(tech.ensure('prime-abitazioni').experimentEnabled,false);
- ctx.S={unlocked:{caccia:true,artigianato:true},technologyProgress:{}};
 }
 function fixture(priority=1){
  const r={pop:10,material:20,animalMaterial:8,wood:20};
