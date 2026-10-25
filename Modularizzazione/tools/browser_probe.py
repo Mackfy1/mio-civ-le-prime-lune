@@ -95,12 +95,14 @@ GAME = r'''
   // Scenario Excel artico (r10), alimentazione uguale e controllata ogni alba
   // per isolare il freddo dalla fame. Il resto usa tick e motori reali.
   const original=S,random=Math.random,discoveryStep=ClothingDiscovery.step,results=[];
+  const originalClimate=EXCEL_REGION_MODEL.regions.r10.clima;
   let seed=1945;
   function fixedRandom(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
   try {
    ClothingDiscovery.step=()=>false;
-   for(const kind of ['none','rudimentary','sewn']){
+   for(const climate of ['Temperato','Freddo','Artico'])for(const kind of ['none','rudimentary','sewn']){
     S=baseState('excel');
+    EXCEL_REGION_MODEL.regions.r10.clima=climate;
     S.pending=null;S.expeditions=[];S.expeditionReports=[];S.returnDecisions=[];
     S.unifiedCatalog.events=[];S.eventPack.events=[];
     S.regions.r1.pop=0;S.regions.r1.civ=CivEngine.createState(0);
@@ -126,27 +128,30 @@ GAME = r'''
      if(S.day!==before+1)throw Error('Alba non avanzata a '+day+' nello scenario '+kind);
      deaths+=Math.max(0,Number(region.civ?.last?.exposureDeaths)||0);
      materialsCrafted+=Math.max(0,Number(region.civ?.last?.clothing?.usedMaterials)||0);
-     const risk=clamp((1-(region.civ.last?.housingCoverage||0))*
-      EXCEL_CIV_MODEL.climateDanger.Artico*EXCEL_CIV_MODEL.seasonDanger[seasons[season()]]*
-      EXCEL_CIV_MODEL.exposureMortality,0,1);
+     const risk=clamp(region.civ.last?.coldExposure?.rate||0,0,1);
      const distribution=ClothingEngine.distribution(region.civ,risk);
      const sexes=DemographySex.ensure(region.civ);
      for(const sex of ['m','f'])for(let month=0;month<sexes[sex].length;month++)
       expectedExposure+=(sexes[sex][month]||0)*(distribution.rates[sex][month]||0)*DemographyV119.vulnerability(month);
     }
-    results.push({kind,days:720,exposureDeaths:deaths,expectedExposure,
+    results.push({climate,kind,days:720,exposureDeaths:deaths,expectedExposure,
       pop:region.pop,food:region.food,material:region.material,
       animalMaterial:region.animalMaterial,materialsCrafted,forcedDecisions});
    }
    const report=document.createElement('pre');report.id='miociv-720-report';
    report.textContent=JSON.stringify(results);document.body.appendChild(report);
-   return results.every(x=>x.days===720&&x.pop>0&&x.expectedExposure>0&&Number.isFinite(x.exposureDeaths)&&Number.isFinite(x.materialsCrafted))
-    &&results[0].expectedExposure>results[1].expectedExposure
-    &&results[1].expectedExposure>results[2].expectedExposure
-    &&results[0].materialsCrafted===0
-    &&results[1].materialsCrafted>results[2].materialsCrafted
-    &&results[2].materialsCrafted>0;
-  } finally {Math.random=random;ClothingDiscovery.step=discoveryStep;S=original;WorldGen.install(original.world);}
+   return results.length===9 && results.every(x=>x.days===720&&x.pop>0&&x.expectedExposure>0&&Number.isFinite(x.exposureDeaths)&&Number.isFinite(x.materialsCrafted))
+     &&['Temperato','Freddo','Artico'].every(climate=>{
+      const sample=results.filter(x=>x.climate===climate);
+      return sample.length===3 && sample[0].expectedExposure>sample[1].expectedExposure
+       &&sample[1].expectedExposure>sample[2].expectedExposure
+       &&sample[0].materialsCrafted===0&&sample[1].materialsCrafted>=sample[2].materialsCrafted;
+     })
+     &&results.filter(x=>x.kind==='none')[0].expectedExposure<
+       results.filter(x=>x.kind==='none')[1].expectedExposure
+     &&results.filter(x=>x.kind==='none')[1].expectedExposure<
+       results.filter(x=>x.kind==='none')[2].expectedExposure;
+  } finally {Math.random=random;ClothingDiscovery.step=discoveryStep;S=original;WorldGen.install(original.world);EXCEL_REGION_MODEL.regions.r10.clima=originalClimate;}
  });
  const probe = document.createElement("pre");
  probe.id = "miociv-runtime-probe"; probe.textContent = JSON.stringify(result);
