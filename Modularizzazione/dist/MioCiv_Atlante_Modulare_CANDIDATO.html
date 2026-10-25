@@ -2330,7 +2330,7 @@
         "mode": "registry",
         "id": "cucitura-pelli-caccia",
         "title": "Le pelli strappate",
-        "text": "I cacciatori tornano con alcune pelli lacerate. Una parte è ancora buona, ma lungo gli strappi le fibre si arricciano e si intrecciano in modi curiosi. C'è chi vorrebbe gettare gli avanzi nel fuoco e chi continua a rigirarli tra le dita.",
+        "text": "I cacciatori tornano all'accampamento portando alcune pelli malridotte. Molte sono lacerate, altre presentano piccoli tagli lungo i bordi.\n\nMentre vengono separate le parti utilizzabili, un cacciatore nota che alcune fibre sembrano aggrapparsi le une alle altre, mentre altre si dividono con estrema facilità.\n\nMostra la cosa ai compagni, ma non tutti condividono il suo interesse. Il lavoro è stato lungo e gli scarti sono numerosi.",
         "conditions": [
           {
             "op": "day.gte",
@@ -2348,14 +2348,14 @@
         "choices": [
           {
             "id": "recuperare",
-            "label": "Conservare le parti integre",
-            "description": "Si mettono da parte i pezzi migliori; il resto finirà fra gli scarti.",
+            "label": "Salvare ciò che si può",
+            "description": "Le parti ancora integre verranno conservate. Non vale la pena perdere altro tempo su quelle rovinate.",
             "actions": []
           },
           {
             "id": "osservare",
-            "label": "Esaminare i bordi e le fibre",
-            "description": "Qualcuno prende tempo per guardare più da vicino quelle fibre, cercando di capire perché certi strappi tengano e altri si allarghino.",
+            "label": "Osservare gli strappi",
+            "description": "Prima di gettare gli avanzi, qualcuno esaminerà con maggiore attenzione i bordi lacerati. Forse riuscirà almeno a capire perché alcune pelli si rompono più facilmente di altre.",
             "actions": [
               {
                 "op": "technology.cucitura.experience",
@@ -2378,7 +2378,7 @@
         "mode": "registry",
         "id": "cucitura-pelli-artigianato",
         "title": "Un piccolo foro",
-        "text": "Un punteruolo scivola e lascia un foro nella pelle. Un artigiano infila per gioco una sottile striscia di cuoio nell'apertura, poi la tira. Il lembo si piega in modo inatteso. Gli altri interrompono per un momento il lavoro per osservare.",
+        "text": "Durante la lavorazione di una pelle, un punteruolo scivola e lascia un piccolo foro vicino al bordo.\n\nUn giovane artigiano vi infila distrattamente una sottile striscia di cuoio e la tira. Il lembo si piega, ma non si spezza.\n\nAlcuni osservano incuriositi. Altri scuotono la testa: ci sono ancora molte pelli da preparare e il tempo non va sprecato.",
         "conditions": [
           {
             "op": "day.gte",
@@ -2396,14 +2396,14 @@
         "choices": [
           {
             "id": "produzione",
-            "label": "Continuare il lavoro ordinario",
-            "description": "Il foro è un piccolo incidente. Si riprende il lavoro, badando a non rovinare altre pelli.",
+            "label": "Continuare il lavoro",
+            "description": "Le pelli ancora da preparare richiedono attenzione. Gli artigiani riprenderanno le proprie occupazioni, lasciando perdere quello strano incidente.",
             "actions": []
           },
           {
             "id": "prova",
-            "label": "Provare una legatura",
-            "description": "Si lascia che l'artigiano riprovi con qualche altro foro e una striscia di cuoio.",
+            "label": "Lasciarlo provare ancora",
+            "description": "La curiosità del giovane contagia alcuni compagni. Gli verrà concesso di osservare meglio ciò che è accaduto, anche se nessuno sembra sapere a cosa potrebbe servire.",
             "actions": [
               {
                 "op": "technology.cucitura.experience",
@@ -2430,7 +2430,7 @@
         "mode": "registry",
         "id": "prime-abitazioni-osservazione-ripari",
         "title": "Una struttura che resista",
-        "text": "Durante la riparazione dei ripari, alcuni abitanti osservano che certi sostegni durano piu' a lungo di altri. Qualcuno propone di lasciare agli artigiani il tempo di provare costruzioni meno fragili, anche se cio' richiederebbe lavoro e risorse.",
+        "text": "Con il passare delle lune, alcuni ripari devono essere sistemati sempre negli stessi punti.\n\nUn palo si allenta, una copertura scivola, un sostegno si piega sotto il peso dei rami. Ogni volta gli abitanti intervengono e la vita riprende.\n\nUn anziano osserva i lavori e domanda perché certe parti cedano continuamente, mentre altre sembrano resistere stagione dopo stagione.\n\nLa domanda attira l'attenzione degli artigiani. Ognuno ha una spiegazione diversa.",
         "conditions": [
           {
             "op": "day.gte",
@@ -2448,14 +2448,14 @@
         "choices": [
           {
             "id": "conservare",
-            "label": "Continuare a costruire come sempre",
-            "description": "La comunita' non dedica altro tempo alle prove.",
+            "label": "Affidarsi all'esperienza",
+            "description": "Gli abitanti continueranno a riparare le strutture quando necessario. Sono lavori conosciuti e non c'è motivo di cambiarli soltanto per qualche dubbio.",
             "actions": []
           },
           {
             "id": "esaminare",
-            "label": "Considerare nuove tecniche costruttive",
-            "description": "Gli artigiani potranno sperimentare quando il giocatore lo autorizzera'.",
+            "label": "Ascoltare gli artigiani",
+            "description": "Le loro osservazioni verranno prese sul serio. Potranno confrontare ciò che hanno visto e, se la comunità lo riterrà opportuno, dedicare tempo e materiali a mettere alla prova alcune idee.",
             "actions": [
               {
                 "op": "technology.progress.gain",
@@ -2482,7 +2482,7 @@
         "mode": "registry",
         "id": "cucitura-pelli-fibre",
         "title": "Il filo ricavato dalla pelle",
-        "text": "Fra gli scarti della lavorazione, qualcuno separa una striscia sottile e resistente. Non è ancora un filo come quelli che verranno, ma sembra poter tenere vicini due lembi. Alcuni artigiani sono incuriositi; altri preferiscono conservare il materiale per gli indumenti che già sanno preparare.",
+        "text": "Mentre ripulisce gli scarti di una lavorazione, una donna tira una striscia di pelle rimasta impigliata tra le dita.\n\nLa striscia è sottile, eppure non si spezza facilmente. La donna prova ad assottigliarla ancora, poi la tende tra le mani.\n\nUn compagno le mostra un'altra striscia, più larga, che si rompe quasi subito. Ne nasce una piccola discussione: forse non tutte le parti della pelle si comportano allo stesso modo.",
         "conditions": [
           {
             "op": "day.gte",
@@ -2500,14 +2500,14 @@
         "choices": [
           {
             "id": "conservare",
-            "label": "Utilizzare le pelli come sempre",
-            "description": "Non si dedica ulteriore attenzione alla striscia; la lavorazione prosegue normalmente.",
+            "label": "Non perdere altro tempo",
+            "description": "Gli scarti verranno raccolti e il lavoro continuerà. Ci sono cose più importanti da fare che confrontare pezzi di pelle.",
             "actions": []
           },
           {
             "id": "studiare",
-            "label": "Osservare la resistenza delle strisce",
-            "description": "Gli artigiani esaminano i lembi e annotano mentalmente quelli che sembrano più robusti. Non consumano una riserva supplementare di materiali.",
+            "label": "Mettere alla prova le strisce",
+            "description": "Alcuni artigiani confronteranno i ritagli, tirandoli e piegandoli con attenzione. Forse riusciranno a distinguere quelli più resistenti, anche se non è chiaro quale utilità possa avere.",
             "actions": [
               {
                 "op": "technology.cucitura.experience",
@@ -2530,7 +2530,7 @@
         "mode": "registry",
         "id": "cucitura-pelli-lembi",
         "title": "Due lembi, una possibilità",
-        "text": "Due pezzi di pelle vengono accostati per riparare una copertura consumata. I fori e le strisce di cuoio osservati in passato potrebbero tenere uniti i margini, ma occorrerebbero prove deliberate. Non è detto che funzionino: ogni tentativo sottrarrebbe tempo e materiali agli altri lavori.",
+        "text": "Una vecchia copertura di pelle lascia passare l'aria attraverso una lunga lacerazione.\n\nUn artigiano prova ad accostarne i bordi, mentre un altro suggerisce di sovrapporre un ritaglio alla parte danneggiata. Per qualche istante il vento sembra trovare meno spazio, ma basta un movimento brusco perché i pezzi tornino a separarsi.\n\nGli abitanti discutono. Qualcuno pensa che sia meglio sostituire la copertura; altri non vogliono arrendersi così facilmente.",
         "conditions": [
           {
             "op": "day.gte",
@@ -2548,14 +2548,14 @@
         "choices": [
           {
             "id": "rinviare",
-            "label": "Continuare con gli indumenti rudimentali",
-            "description": "La comunità non apre nuove sperimentazioni; rimangono disponibili le tecniche già conosciute.",
+            "label": "Sostituire la parte rovinata",
+            "description": "Gli artigiani utilizzeranno le soluzioni che già conoscono. La vecchia copertura non merita ulteriori tentativi.",
             "actions": []
           },
           {
             "id": "considerare",
-            "label": "Consentire future prove di unione",
-            "description": "L'occasione rende disponibile la sperimentazione della Cucitura delle pelli, ma la decisione di autorizzarla e sostenerne i costi resterà al giocatore nell'Artigianato.",
+            "label": "Insistere con i ritagli",
+            "description": "Alcuni abitanti continueranno a interrogarsi su come impedire ai pezzi di separarsi. Non sarà un compito semplice e, se vorranno andare oltre le osservazioni, serviranno tempo e materiali.",
             "actions": [
               {
                 "op": "technology.experiment.unlock",
@@ -2577,7 +2577,7 @@
         "mode": "registry",
         "id": "prime-abitazioni-riparo-instabile",
         "title": "Il riparo che cede",
-        "text": "Dopo giorni di vento, alcuni sostegni dei ripari elementari iniziano a inclinarsi. Gli abitanti li raddrizzano, ma notano che certi incastri resistono meglio di altri. È una difficoltà concreta e forse un'occasione per imparare.",
+        "text": "Durante una notte ventosa, uno dei ripari comincia a inclinarsi.\n\nAl mattino, gli abitanti trovano alcuni sostegni piegati e altri quasi completamente sfilati dal terreno. Per fortuna la struttura non è crollata, ma occorrerà rimetterla in ordine.\n\nMentre gli artigiani esaminano i danni, qualcuno nota che un sostegno è rimasto sorprendentemente saldo, nonostante fosse esposto al vento quanto gli altri.",
         "conditions": [
           {
             "op": "day.gte",
@@ -2595,14 +2595,14 @@
         "choices": [
           {
             "id": "riparare",
-            "label": "Ripristinare il riparo come sempre",
-            "description": "Gli artigiani proseguono con le tecniche già conosciute.",
+            "label": "Rimettere tutto al suo posto",
+            "description": "Gli abitanti ripristineranno il riparo come hanno sempre fatto. La struttura ha resistito abbastanza da proteggere chi vi dormiva.",
             "actions": []
           },
           {
             "id": "osservare",
-            "label": "Osservare i sostegni più resistenti",
-            "description": "L'osservazione aumenta l'esperienza costruttiva, senza avviare esperimenti né consumare risorse aggiuntive.",
+            "label": "Osservare ciò che ha resistito",
+            "description": "Prima di raddrizzare i sostegni, alcuni artigiani esamineranno quelli rimasti saldi. Forse la loro posizione, o il modo in cui sono stati piantati, ha fatto qualche differenza.",
             "actions": [
               {
                 "op": "technology.progress.gain",
@@ -2625,7 +2625,7 @@
         "mode": "registry",
         "id": "prime-abitazioni-giunture",
         "title": "Un sostegno diverso",
-        "text": "Durante la costruzione di un nuovo riparo, alcuni artigiani notano che un sostegno incrociato distribuisce il peso in modo diverso. Nessuno sa ancora se reggerebbe per molte lune, ma l'idea merita attenzione.",
+        "text": "Durante la preparazione di un nuovo riparo, due artigiani discutono su dove collocare un lungo ramo.\n\nIl primo vuole piantarlo diritto, come si è sempre fatto. Il secondo lo appoggia di traverso, contro un altro sostegno, per mostrare ciò che intende.\n\nLa disposizione è insolita. Quando uno dei due preme sulla struttura, il ramo si sposta appena, ma gli altri sostegni sembrano muoversi insieme a lui.\n\nNessuno è sicuro che sia una buona idea.",
         "conditions": [
           {
             "op": "day.gte",
@@ -2643,14 +2643,14 @@
         "choices": [
           {
             "id": "tradizione",
-            "label": "Seguire la struttura conosciuta",
-            "description": "La costruzione continua come sempre.",
+            "label": "Seguire l'abitudine",
+            "description": "Gli artigiani sistemeranno il ramo nel modo conosciuto. Le strutture abituali hanno già dimostrato di poter offrire riparo.",
             "actions": []
           },
           {
             "id": "studiare",
-            "label": "Studiare la disposizione dei sostegni",
-            "description": "L'osservazione alimenta il progresso comune delle prime abitazioni senza costruire immediatamente nuovi edifici.",
+            "label": "Osservare quella disposizione",
+            "description": "Prima di proseguire, gli artigiani confronteranno il comportamento dei sostegni. Non intendono cambiare tutto il riparo, ma vorrebbero capire perché il peso sembra distribuirsi diversamente.",
             "actions": [
               {
                 "op": "technology.progress.gain",
@@ -2673,7 +2673,7 @@
         "mode": "registry",
         "id": "prime-abitazioni-prove",
         "title": "Un riparo per molte lune",
-        "text": "Gli artigiani immaginano una struttura più duratura dei ripari elementari. Occorrerebbero tentativi con legname e materiali, sottraendo una parte del lavoro alle costruzioni quotidiane. Per ora resta solo una possibilità.",
+        "text": "Un gruppo di abitanti sta sostituendo i rami ormai secchi di un vecchio riparo.\n\nUno degli artigiani si ferma a osservare la struttura. Ricorda di averla sistemata molte volte, spesso negli stessi punti.\n\n«Ogni volta rimettiamo ciò che cade», commenta. «E ogni volta sappiamo già dove cadrà.»\n\nQualcuno ride, ma altri rimangono in silenzio. Un giovane prende alcuni rami da terra e comincia a disporli in modo diverso, cercando di spiegare un'idea che non riesce ancora a esprimere.",
         "conditions": [
           {
             "op": "day.gte",
@@ -2691,14 +2691,14 @@
         "choices": [
           {
             "id": "rinviare",
-            "label": "Non impegnare la comunità in nuove prove",
-            "description": "I ripari continueranno a essere costruiti con le tecniche già disponibili.",
+            "label": "Finire prima che faccia buio",
+            "description": "Gli abitanti riprenderanno il lavoro abituale. Il riparo deve essere sistemato e non è il momento di inseguire idee incerte.",
             "actions": []
           },
           {
             "id": "apertura",
-            "label": "Considerare una struttura più durevole",
-            "description": "Si apre la possibilità di autorizzare esperimenti sulle prime abitazioni nell'Artigianato. Nessun esperimento viene ancora avviato.",
+            "label": "Dare ascolto al giovane",
+            "description": "Gli artigiani potranno discutere la sua proposta. Per il momento sono soltanto rami disposti sulla terra; se qualcuno vorrà provarci davvero, serviranno lavoro e materiali, senza alcuna certezza sul risultato.",
             "actions": [
               {
                 "op": "technology.experiment.unlock",
