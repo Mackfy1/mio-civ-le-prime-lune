@@ -110,6 +110,29 @@ const {EquipmentEngine:e,ClothingEngine:t}=ctx;
  ctx.S={unlocked:{caccia:true,artigianato:true},technologyProgress:{}};
  console.log('PASS: due tecnologie, budget artigiano condiviso, risorse locali, scoperta unica e abitazioni');
 }
+// Campione riproducibile: solo prove autorizzate producono scoperte,
+// e le probabilita' non creano scoperte senza materiale o lavoro.
+{
+ const tech=ctx.TechnologyEngine;
+ vm.runInContext('Math.random=(()=>{let seed=123456789;return ()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296;};})()',ctx);
+ const N=1000,counts={'cucitura-pelli':0,'prime-abitazioni':0};
+ for(const id of Object.keys(counts)){
+  for(let i=0;i<N;i++){
+   ctx.S={day:10,unlocked:{},technologyProgress:{}};
+   tech.unlockExperiment(id);tech.authorize(id,true);tech.progress(id,20);
+   const r={material:20,animalMaterial:10,wood:20},shares={artigianato:10};
+   const actual=tech.experiment(r,{},shares);
+   assert.ok(actual.workUsed>0&&actual.workUsed<=1+1e-8);
+   const discovered=Array.from(tech.finishDay());
+   if(discovered.includes(id))counts[id]++;
+   assert.deepEqual(Array.from(tech.finishDay()),[]);
+   assert.equal(tech.known(id),discovered.includes(id));
+  }
+  assert.ok(counts[id]>20&&counts[id]<150,id+' frequenza fuori intervallo di controllo per 1000 prove');
+ }
+ ctx.S={unlocked:{caccia:true,artigianato:true},technologyProgress:{}};
+ console.log('PASS: 1000 simulazioni per tecnologia, scoperta probabilistica autorizzata',JSON.stringify(counts));
+}
 function fixture(priority=1){
  const r={pop:10,material:20,animalMaterial:8,wood:20};
  const c={skills:{manualita:50},tools:{},clothing:{rudimentary:0,sewn:0},clothingConfig:{priority},craftGroupPriorities:{equipment:1,clothing:priority},sexMonths:{m:[3,2],f:[3,2]}};
