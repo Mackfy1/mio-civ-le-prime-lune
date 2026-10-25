@@ -724,7 +724,10 @@ const EXCEL_CIV_MODEL={
   terrain:{Prateria:{materiali:.55,accessibilita:.65,pesca:0,esplorabilita:1},Pianura:{materiali:.5,accessibilita:.7,pesca:0,esplorabilita:1},Collina:{materiali:.8,accessibilita:.75,pesca:0,esplorabilita:.85},Montagna:{materiali:1,accessibilita:.65,pesca:0,esplorabilita:.6},Deserto:{materiali:.75,accessibilita:.85,pesca:0,esplorabilita:.7},Tundra:{materiali:.6,accessibilita:.4,pesca:0,esplorabilita:.55},Palude:{materiali:.35,accessibilita:.25,pesca:.8,esplorabilita:.5},Costa:{materiali:.7,accessibilita:.8,pesca:1.25,esplorabilita:.9}},
   initialSkills:{analisi:0,animali:25,caccia:40,pesca:0,piante:25,raccolta:45,coltivazione:0,combattimento:20,manualita:38,diplomazia:0,esplorazione:40,materiali:35},
   tool:{wear:.001,materials:1,wood:1,bonus:.10},
-  infrastructure:{abitazioni:{priority:1,costMaterial:10,costWood:10,workLot:10,capacityLot:1},stoccaggio:{priority:2,costMaterial:10,costWood:10,workLot:10,capacityLot:50},contenimento:{priority:3,costMaterial:10,costWood:10,workLot:10,capacityLot:1}},
+  infrastructure:{ripari:{priority:4,costMaterial:2,costWood:2,workLot:2,capacityLot:4},
+  abitazioni:{priority:1,costMaterial:10,costWood:10,workLot:10,capacityLot:1},
+  consolidate:{priority:3,costMaterial:18,costWood:14,workLot:16,capacityLot:1},
+  specializzate:{priority:4,costMaterial:28,costWood:20,workLot:24,capacityLot:1},stoccaggio:{priority:2,costMaterial:10,costWood:10,workLot:10,capacityLot:50},contenimento:{priority:3,costMaterial:10,costWood:10,workLot:10,capacityLot:1}},
   grano:{yield:1,growthDays:180,activeSeasons:['Primavera','Estate'],harvestSeason:'Autunno',fertility:70,water:60,tolerance:.65,work:1,difficulty:.4}
 };
 const WORK_NAMES=['raccolta','coltivazione','caccia','pesca','allevamento','artigianato','estrazione'];
@@ -1179,7 +1182,7 @@ const RaccoltaEngine={
    per-regione sono modificabili nel laboratorio tecnico. */
 const EquipmentEngine={
   keys:['raccolta','coltivazione','caccia','pesca','allevamento','artigianato','esplorazione','estrazione'],
-  infra:['abitazioni','stoccaggio','contenimento'],
+  infra:['ripari','abitazioni','consolidate','specializzate','stoccaggio','contenimento'],
   ensure(c){
     if(!c.tools)c.tools={};
     for(const k of this.keys)c.tools[k]=Math.max(0,Number(c.tools[k])||0);
@@ -1217,6 +1220,13 @@ const EquipmentEngine={
     }
     return {target,coverage,mult,afterWear,wearLoss};
   },
+  wearHousing(c){
+    if(!c.infrastructure)return;
+    // Usura della capacita abitativa: ripari economici ma poco durevoli.
+    const wear={ripari:.004,abitazioni:.001,consolidate:.0005,specializzate:.0003};
+    for(const [kind,rate] of Object.entries(wear))
+      c.infrastructure[kind]=Math.max(0,(Number(c.infrastructure[kind])||0)*(1-rate));
+  },
   infrastructureWork(cap,need,lotCapacity,lotWork,progress){
     const deficit=Math.max(0,need-cap);
     if(deficit<=0||lotCapacity<=0||lotWork<=0)return 0;
@@ -1240,9 +1250,24 @@ const EquipmentEngine={
       const cfg=c.equipmentConfig[k];maxP=Math.max(maxP,Math.round(cfg.priority));
       if(S.unlocked?.[k])priorityTasks.push({kind:'equipment',key:k,need,priority:c.craftGroupPriorities.equipment,secondary:Math.round(cfg.priority),costM:cfg.materialCost,costW:cfg.woodCost});
     }
-    const needs={abitazioni:Math.max(0,r.pop),stoccaggio:Math.max(0,r.food)+Math.max(0,r.forage),contenimento:Math.max(0,forageNeed)};
+    const higher=Math.max(0,c.infrastructure.specializzate||0)+Math.max(0,c.infrastructure.consolidate||0);
+    const ordinary=Math.max(0,c.infrastructure.abitazioni||0);
+    const needs={
+      ripari:Math.max(0,r.pop-higher-ordinary),
+      abitazioni:Math.max(0,r.pop-higher),
+      consolidate:Math.max(0,r.pop-(c.infrastructure.specializzate||0)),
+      specializzate:Math.max(0,r.pop),
+      stoccaggio:Math.max(0,r.food)+Math.max(0,r.forage),
+      contenimento:Math.max(0,forageNeed)
+    };
     for(const k of this.infra){
-      if(!S.unlocked?.infrastrutture){result.infrastructureWork[k]=0;result.infrastructureCapacity[k]=c.infrastructure[k];result.needInfrastructure[k]=0;result.workNeededInfrastructure[k]=0;continue;}
+      // Il riparo elementare è conoscenza iniziale; gli edifici successivi
+      // richiedono gli sblocchi del sistema tecnologico.
+      const permitted=k==='ripari'||(S.unlocked?.infrastrutture&&
+        (k!=='consolidate'&&k!=='specializzate'||
+          (k==='consolidate'&&S.unlocked?.abitazioniConsolidate)||
+          (k==='specializzate'&&S.unlocked?.abitazioniSpecializzate)));
+      if(!permitted){result.infrastructureWork[k]=0;result.infrastructureCapacity[k]=c.infrastructure[k];result.needInfrastructure[k]=0;result.workNeededInfrastructure[k]=0;continue;}
       const cfg=c.infrastructureConfig[k];maxP=Math.max(maxP,Math.round(cfg.priority));
       const need=this.infrastructureWork(c.infrastructure[k],needs[k],cfg.capacityLot,cfg.workLot,c.buildProgress[k]);
       priorityTasks.push({kind:'infra',key:k,need,priority:c.craftGroupPriorities.equipment,secondary:Math.round(cfg.priority),costM:cfg.materialCost/cfg.workLot,costW:cfg.woodCost/cfg.workLot});
@@ -1253,7 +1278,8 @@ const EquipmentEngine={
     ClothingEngine.ensure(r,c);
     const known=ClothingEngine.sewingKnown();
     const kind=known?'sewn':'rudimentary',cost=known?1.4:1;
-    const desiredClothes=Math.max(0,r.pop-c.clothing.rudimentary-c.clothing.sewn);
+    const seasonalNeed=ClothingEngine.seasonalNeed(typeof EXCEL_REGION_MODEL!=='undefined'?EXCEL_REGION_MODEL.regions[r.id]?.clima:'Temperato',typeof seasons!=='undefined'&&typeof season==='function'?seasons[season()]:'Primavera');
+    const desiredClothes=Math.max(0,r.pop*seasonalNeed-c.clothing.rudimentary-c.clothing.sewn*1.6);
     if(c.craftGroupPriorities.clothing>0)priorityTasks.push({kind:'clothing',key:kind,need:desiredClothes,
       priority:c.craftGroupPriorities.clothing,secondary:1,costM:cost,costW:0});
     maxP=Math.max(maxP,c.craftGroupPriorities.equipment,c.craftGroupPriorities.clothing);
@@ -1432,25 +1458,44 @@ const ClothingEngine={
   if(!c.clothing)c.clothing={rudimentary:0,sewn:0};
   for(const k of ['rudimentary','sewn'])c.clothing[k]=Math.max(0,Number(c.clothing[k])||0);
  },
+ seasonalNeed(climate,seasonName){
+  const requirements={
+   Tropicale:[0,0,0,0],Arido:[0,0,0,0],
+   Temperato:[1,0,1,2],Freddo:[2,1,2,3],Artico:[3,2,3,4]
+  };
+  const names=['Primavera','Estate','Autunno','Inverno'];
+  return (requirements[climate]||requirements.Temperato)[Math.max(0,names.indexOf(seasonName))];
+ },
  distribution(c,baseRate){
   this.ensureClothingOnly(c);
   const sexes=DemographySex.ensure(c),rates={m:[],f:[]},allocations={m:[],f:[]};
   const people=[];
   for(const sex of ['m','f'])for(let month=0;month<sexes[sex].length;month++){
    const count=Math.max(0,Number(sexes[sex][month])||0);
-   people.push({sex,month,count,vulnerability:DemographyV119.vulnerability(month)});
+   people.push({sex,month,count,vulnerability:DemographyV119.vulnerability(month),sewn:0,rudimentary:0});
   }
-  // Ordine stabile: più vulnerabili prima; a parità, mese e sesso.
   people.sort((a,b)=>b.vulnerability-a.vulnerability||a.month-b.month||a.sex.localeCompare(b.sex));
-  let sewn=c.clothing.sewn,rough=c.clothing.rudimentary,covered=0;
-  for(const p of people){
-   const high=Math.min(p.count,sewn);sewn-=high;
-   const low=Math.min(p.count-high,rough);rough-=low;
-   const protectedCount=high+low;covered+=protectedCount;
-   allocations[p.sex][p.month]={sewn:high,rudimentary:low,uncovered:p.count-protectedCount};
-   rates[p.sex][p.month]=clamp(baseRate*(1-(high*.50+low*.20)/Math.max(1,p.count)),0,1);
+  // Distribuzione per strati: prima un capo ai vulnerabili, poi i successivi.
+  // Stock anche frazionario, non crea o distrugge indumenti.
+  let sewn=c.clothing.sewn,rough=c.clothing.rudimentary;
+  const maxLayers=4;
+  for(let layer=0;layer<maxLayers;layer++)for(const p of people){
+   const capacity=p.count;
+   const high=Math.min(capacity,sewn);sewn-=high;p.sewn+=high;
+   const low=Math.min(Math.max(0,capacity-high),rough);rough-=low;p.rudimentary+=low;
   }
-  return {rates,allocations,covered,uncovered:Math.max(0,people.reduce((n,p)=>n+p.count,0)-covered)};
+  let covered=0,protectionWeighted=0;
+  for(const p of people){
+   const n=Math.max(1,p.count);
+   // Media prudente della protezione di ciascuna coorte; percentuali 15% e 25%.
+   const sewnLayers=p.sewn/n,roughLayers=p.rudimentary/n;
+   const protection=1-Math.pow(.75,sewnLayers)*Math.pow(.85,roughLayers);
+   covered+=Math.min(p.count,p.sewn+p.rudimentary);
+   protectionWeighted+=p.count*protection;
+   allocations[p.sex][p.month]={sewn:p.sewn,rudimentary:p.rudimentary,uncovered:Math.max(0,p.count-Math.min(p.count,p.sewn+p.rudimentary))};
+   rates[p.sex][p.month]=clamp(baseRate*(1-protection),0,1);
+  }
+  return {rates,allocations,covered,uncovered:Math.max(0,people.reduce((n,p)=>n+p.count,0)-covered),protection:protectionWeighted/Math.max(1,people.reduce((n,p)=>n+p.count,0))};
  },
  exposureRates(c,baseRate){return this.distribution(c,baseRate).rates;}
 
@@ -2180,10 +2225,44 @@ const HealthEngine={
  }
 };
 
+/* Esposizione termica: indipendente dalla pericolosita ambientale; unica
+   applicazione dei decessi tramite DemographyV119.applyVitalCycle. */
+const ColdExposureEngine={
+ perThousand:{Tropicale:[0,0,0,0],Arido:[.005,0,.010,.025],
+  Temperato:[.010,.002,.025,.080],Freddo:[.070,.015,.120,.260],
+  Artico:[.220,.070,.320,.550]},
+ terrainFactor:{Pianura:1,Prateria:1,Collina:1.10,Montagna:1.25,Tundra:1.15,Costa:1.05,Palude:1.10,Deserto:1},
+ seasonNames:['Primavera','Estate','Autunno','Inverno'],
+ step(c,region,seasonName,pop){
+  const series=this.perThousand[region.clima]||this.perThousand.Temperato;
+  const risk=series[Math.max(0,this.seasonNames.indexOf(seasonName))]/1000*(this.terrainFactor[region.terreno]||1);
+  // Gli edifici esistenti danno protezione media, ma non immunita totale.
+  const capacities=[
+   ['specializzate',.75],['consolidate',.60],
+   ['abitazioni',.45],['ripari',.30]
+  ];
+  let remaining=Math.max(0,pop),weighted=0;
+  for(const [kind,quality] of capacities){
+   const served=Math.min(remaining,Math.max(0,Number(c.infrastructure[kind])||0));
+   weighted+=served*quality;remaining-=served;
+  }
+  const housingProtection=pop>0?weighted/pop:0;
+  const clothing=ClothingEngine.distribution(c,0);
+  const protection=clothing.protection;
+  const residual=(1-housingProtection)*(1-protection);
+  // Debito termico distinto dal debito nutrizionale, con recupero graduale.
+  const old=clamp(Number(c.coldExposureDebt)||0,0,30);
+  const severity=clamp(risk/.00055,0,2);
+  c.coldExposureDebt=clamp(old+severity*residual*.12-(1-severity*residual)*.045,0,30);
+  const multiplier=1+Math.min(8,c.coldExposureDebt*.45);
+  return {baseRate:risk,residual,rate:clamp(risk*multiplier*(1-housingProtection),0,1),
+   debt:c.coldExposureDebt,housingProtection,clothingProtection:clothing.protection,multiplier};
+ }
+};
 const CivEngine={
   createState(pop){const starting=pop===40;const tools=Object.fromEntries([...WORK_NAMES,'esplorazione'].map(k=>[k,0]));if(starting)Object.assign(tools,{raccolta:8,caccia:6,artigianato:4,estrazione:4,esplorazione:4});return {young:starting?16:Math.max(0,pop*.40),adults:starting?24:Math.max(0,pop*.60),ageMonths:null,sexMonths:null,ageShiftedDay:S?.day??1,morale:50,
-    skills:{...EXCEL_CIV_MODEL.initialSkills},infrastructure:{abitazioni:0,stoccaggio:0,contenimento:0},
-    buildProgress:{abitazioni:0,stoccaggio:0,contenimento:0},
+    skills:{...EXCEL_CIV_MODEL.initialSkills},infrastructure:{ripari:0,abitazioni:0,consolidate:0,specializzate:0,stoccaggio:0,contenimento:0},
+    buildProgress:{ripari:0,abitazioni:0,consolidate:0,specializzate:0,stoccaggio:0,contenimento:0},
     tools,
     herds:{},crop:AgricultureEngine.state(),
     last:{work:0,availableAdults:0,availableYoung:0,foodRequired:0,foodConsumed:0,foodFactor:1,
@@ -2200,8 +2279,8 @@ const CivEngine={
     DemographyV119.reconcile(c,p);
     HungerEngine.ensure(c); // migrazione dei salvataggi: nessuna carestia passata inventata
     if(!c.last)c.last={};if(!c.tools)c.tools={};LivestockEngine.normalize(c);AgricultureEngine.normalize(c);
-    if(!c.infrastructure)c.infrastructure={abitazioni:0,stoccaggio:0,contenimento:0};
-    if(!c.buildProgress)c.buildProgress={abitazioni:0,stoccaggio:0,contenimento:0};
+    if(!c.infrastructure)c.infrastructure={ripari:0,abitazioni:0,consolidate:0,specializzate:0,stoccaggio:0,contenimento:0};
+    if(!c.buildProgress)c.buildProgress={ripari:0,abitazioni:0,consolidate:0,specializzate:0,stoccaggio:0,contenimento:0};
     if(!c.skills)c.skills={...EXCEL_CIV_MODEL.initialSkills};SkillsEngine.ensure(c);EquipmentEngine.ensure(c);ClothingEngine.ensure(r,c);HealthEngine.normalize(c,p);return c;
   },
   theoreticalWorkers(c){return DemographyV119.summary(c).reduce((n,b)=>n+b.workers,0);},
@@ -2276,6 +2355,7 @@ const CivEngine={
     // e 3 infrastrutture, rispettando priorità, lotti e disponibilità materiali.
     const infrastructureBefore=Object.fromEntries(EquipmentEngine.infra.map(k=>[k,Number(c.infrastructure[k])||0]));
     ClothingEngine.wear(c);
+    EquipmentEngine.wearHousing(c);
     const craft=EquipmentEngine.craft(r,c,shares,equipment,herdPlan.containmentLoad);
     const clothing={...craft.clothing,distribution:null};
     const discovery=ClothingDiscovery.step({animalGained:Math.max(0,hunt.materials)+Math.max(0,livestockEarly.materials),
@@ -2308,12 +2388,12 @@ const CivEngine={
     const births=FoodDistributionEngine.fedBirths(c,distribution)/x.yearDays
       *(NutritionCohorts.active()?NutritionCohorts.fertilityFactor(c):HungerEngine.fertilityFactor(c))*clamp(.95+c.morale/1000,.95,1.05);
     const housingCoverage=popStart?clamp(c.infrastructure.abitazioni/popStart,0,1):1;
-    const exposureRisk=(1-housingCoverage)*x.climateDanger[terrain.clima]*x.seasonDanger[seasonName];
+    const cold=ColdExposureEngine.step(c,terrain,seasonName,popStart);
     // Il deficit della singola alba aggiorna uno stato persistente:
     // pochi giorni senza cibo non producono più stragi istantanee.
     const hungerState=NutritionCohorts.active()?NutritionCohorts.step(c,distribution):HungerEngine.step(c,distribution.ratios);
     const cycle=DemographyV119.applyVitalCycle(c,{births,hungerRatesByBand:hungerState.risks,
-      hungerRate:0,hungerRatesBySexMonth:hungerState.risksBySexMonth||null,exposureRate:clamp(exposureRisk*x.exposureMortality,0,1),exposureRatesBySexMonth:ClothingEngine.distribution(c,clamp(exposureRisk*x.exposureMortality,0,1)).rates,regionId:id});
+      hungerRate:0,hungerRatesBySexMonth:hungerState.risksBySexMonth||null,exposureRate:cold.rate,exposureRatesBySexMonth:ClothingEngine.distribution(c,cold.rate).rates,regionId:id});
     // FIX31: ledger causale atomico rispetto al ciclo vitale.
     // Il motore delle coorti determina gli esiti; civ.last serve solo alla UI.
     if(cycle.births>0)DemographySeasonEngine.recordBirth(cycle.births,r.id);
@@ -2381,7 +2461,7 @@ const CivEngine={
       stockHumanWithdrawal:Math.max(0,consumed-freshlyProduced),
       youngBirths:cycle.births,naturalDeaths:cycle.natural,hungerDeaths:hunger,exposureDeaths:exposure,ageBands:DemographyV119.summary(c),
       foodDecay,forageDecay,clothing,health,injured:HealthEngine.totals(c),medicalStock:r.medicinal,hunted:hunt.kills,harvested:foodGather,huntFood:hunt.food,workByActivity:{...shares,avvicinamentoDiretto:plan.directReserved||0},predatorWorkLost:predatorWork.loss,unusedWork:Math.max(0,work-used),
-      fish,extracted,extractionByType:{materiali:extracted},huntBySpecies:hunt.bySpecies||{},lastAlba:S.day,toolProduction:madeTools,construction,housingCoverage,skills:skillsResult,equipment:{...craft,coverage:equipment.coverage,multiplier:equipment.mult},
+      coldExposure:{...cold},fish,extracted,extractionByType:{materiali:extracted},huntBySpecies:hunt.bySpecies||{},lastAlba:S.day,toolProduction:madeTools,construction,housingCoverage,skills:skillsResult,equipment:{...craft,coverage:equipment.coverage,multiplier:equipment.mult},
       farming:{...farming,name:c.crop.name,days:c.crop.days,potential:c.crop.potential},
       workPlan:{initial:plan.first,planned:{...plan.assignments},priorities:{...plan.priorities},eligible:{...plan.eligible},unassigned:plan.unused,cohorts:plan.cohorts||[]},
       harvestByType:{...gathering.production},gatheringCapacity:gathering.capacity,
@@ -8363,7 +8443,7 @@ function openRegionFromEvent(id){
 /* v0.73 — La configurazione dell'Artigianato viene dalle stesse strutture
  * usate da EquipmentEngine.craft. Nessuno sblocco tecnologico è modificato.
  * Le produzioni ancora bloccate non sono modificabili neppure dal laboratorio. */
-const CRAFT_NAMES={raccolta:'Raccolta',caccia:'Caccia',artigianato:'Artigianato',estrazione:'Estrazione',esplorazione:'Esplorazione',coltivazione:'Coltivazione',pesca:'Pesca',allevamento:'Allevamento',abitazioni:'Abitazioni',stoccaggio:'Stoccaggio',contenimento:'Contenimento'};
+const CRAFT_NAMES={raccolta:'Raccolta',caccia:'Caccia',artigianato:'Artigianato',estrazione:'Estrazione',esplorazione:'Esplorazione',coltivazione:'Coltivazione',pesca:'Pesca',allevamento:'Allevamento',ripari:'Ripari elementari',abitazioni:'Abitazioni rudimentali',consolidate:'Abitazioni consolidate',specializzate:'Abitazioni specializzate',stoccaggio:'Stoccaggio',contenimento:'Contenimento'};
 function availableCraftCategories(){return EquipmentEngine.keys.filter(k=>S.unlocked?.[k]);}
 function craftingStockDescription(n){return n<.01?'Assenti':n<2?'Pochissime':n<6?'Limitate':n<15?'Disponibili':'Ben fornite';}
 /* v1.11: grafici costruiti solo dai dati delle produzioni effettivamente registrate. */
@@ -8438,13 +8518,19 @@ function craftRegionSettings(regionId){
   const status=`In stock: ${fmt(stock,2)}${S.settings.technical?' unità':''}`;
   return `<div class="craft-line"><div><strong>${CRAFT_NAMES[k]||k}</strong><small>${status}${extra}</small></div>${select('equipment',k)}</div>`;
  }).join('');
- const lockedInfra=!S.unlocked?.infrastrutture;
- const infraHtml=lockedInfra?'':`<div class="modal-rule"></div><h3 class="craft-heading">Infrastrutture</h3><p>La costruzione condivide il lavoro degli artigiani con le attrezzature.</p>${EquipmentEngine.infra.map(k=>`<div class="craft-line"><div><strong>${CRAFT_NAMES[k]}</strong><small>${S.settings.technical?`Capacità ${fmt(c.infrastructure[k],1)} · Avanzamento ${fmt(c.buildProgress[k]||0,2)}`:'Disponibile per la costruzione'}</small></div>${select('infra',k)}</div>`).join('')}`;
+ const availableInfrastructure=EquipmentEngine.infra.filter(k=>k==='ripari'||(S.unlocked?.infrastrutture&&(k!=='consolidate'&&k!=='specializzate'||k==='consolidate'&&S.unlocked?.abitazioniConsolidate||k==='specializzate'&&S.unlocked?.abitazioniSpecializzate)));
+ const infraHtml=`<div class="modal-rule"></div><h3 class="craft-heading">Ripari e abitazioni</h3><p>La comunità conosce fin dall'inizio i ripari elementari. Le costruzioni più avanzate richiedono conoscenze e materiali.</p>${availableInfrastructure.map(k=>`<div class="craft-line"><div><strong>${CRAFT_NAMES[k]}</strong><small>${S.settings.technical?`Capacità ${fmt(c.infrastructure[k]||0,1)} · Avanzamento ${fmt(c.buildProgress[k]||0,2)}`: `Capacità: ${fmt(c.infrastructure[k]||0,1)} persone`}</small></div>${select('infra',k)}</div>`).join('')}`;
  const recent=S.settings.technical?`<div class="notice">Ultimo giorno simulato: capacità artigiana ${fmt(last?.artisanCapacity||0,3)} · attrezzature ${fmt(last?.production||0,3)} · costruzioni ${fmt(last?.construction||0,3)} · materiali consumati ${fmt(last?.materialUsed||0,3)} · legname consumato ${fmt(last?.woodUsed||0,3)}.</div>`: last?.production>0?'<div class="notice">Nell’ultima giornata gli artigiani hanno realizzato nuove attrezzature.</div>': '<div class="notice">Nell’ultima giornata non risultano nuove attrezzature completate. Le produzioni dipendono da lavoro e risorse disponibili.</div>';
  const distribution=ClothingEngine.distribution(c,0);
  const lastClothes=c.last?.clothing;
+ const climate=EXCEL_REGION_MODEL.regions[regionId]?.clima||'Temperato';
+ const currentSeason=seasons[season()];
+ const needed=ClothingEngine.seasonalNeed(climate,currentSeason)*r.pop;
+ const available=(c.clothing?.rudimentary||0)+(c.clothing?.sewn||0)*1.6;
+ const thermal=c.last?.coldExposure;
+ const coldStatus=`<div class="notice"><strong>Protezione dal freddo</strong><div>Fabbisogno stagionale: ${fmt(needed,1)} unità equivalenti · disponibili ${fmt(available,1)}.</div><div>Protezione dagli indumenti: ${fmt((thermal?.clothingProtection||0)*100,0)}% · Protezione abitativa: ${fmt((thermal?.housingProtection||0)*100,0)}%.</div><div>Esposizione accumulata: ${thermal?.debt>5?'Alta':thermal?.debt>1?'Moderata':'Bassa'}.</div></div>`;
  const clothes=`<div class="modal-rule"></div><h3 class="craft-heading">Indumenti</h3><p>La produzione segue la priorità principale.</p><div class="craft-line"><div><strong>Materiali animali</strong><small>${S.settings.technical?`${fmt(r.animalMaterial||0,2)} su ${fmt(r.material||0,2)} Materiali totali`:craftingStockDescription(r.animalMaterial||0)}</small></div></div><div class="craft-line"><div><strong>Indumenti rudimentali</strong><small>${S.settings.technical?`${fmt(c.clothing?.rudimentary||0,2)} · Protezione di base`:`In stock: ${fmt(c.clothing?.rudimentary||0,2)}`}</small></div></div>${ClothingEngine.sewingKnown()?`<div class="craft-line"><div><strong>Indumenti cuciti</strong><small>${S.settings.technical?fmt(c.clothing?.sewn||0,2):`In stock: ${fmt(c.clothing?.sewn||0,2)}`}</small></div></div>`:""}${S.settings.technical?`<div class="craft-line"><div><strong>Copertura della comunità</strong><small>${fmt(distribution.covered,1)} protetti · ${fmt(distribution.uncovered,1)} senza indumenti · ${fmt(lastClothes?.produced||0,2)} prodotti nell'ultima alba</small></div></div>`:""}`;
- return header+`<h3 class="craft-heading">Attrezzature</h3><div class="craft-list">${rows||'<p>Nessuna attrezzatura ancora disponibile.</p>'}</div>`+infraHtml+clothes+recent+techPiePanel('Proporzione delle attrezzature prodotte',techProductionRows('craft',regionId),'attrezzature',displayName(regionId));
+ return header+coldStatus+`<h3 class="craft-heading">Attrezzature</h3><div class="craft-list">${rows||'<p>Nessuna attrezzatura ancora disponibile.</p>'}</div>`+infraHtml+clothes+recent+techPiePanel('Proporzione delle attrezzature prodotte',techProductionRows('craft',regionId),'attrezzature',displayName(regionId));
 }
 function showCraftDirective(preferred=null){
  const inhabited=Object.values(S.regions).filter(r=>r.pop>0);
@@ -8457,7 +8543,7 @@ function setCraftPriority(regionId,kind,key,priority){
  const r=reg(regionId),isEquipment=kind==='equipment',isInfra=kind==='infra',isClothing=kind==='clothing',isGroup=kind==='group';
  if(!r||r.pop<=0||!Number.isInteger(priority)||priority<0||priority>4)return false;
  if(isEquipment&&(!EquipmentEngine.keys.includes(key)||!S.unlocked?.[key]))return false;
- if(isInfra&&(!EquipmentEngine.infra.includes(key)||!S.unlocked?.infrastrutture))return false;
+ if(isInfra&&(!EquipmentEngine.infra.includes(key)||(key!=='ripari'&&!S.unlocked?.infrastrutture)||(key==='consolidate'&&!S.unlocked?.abitazioniConsolidate)||(key==='specializzate'&&!S.unlocked?.abitazioniSpecializzate)))return false;
  if(!isEquipment&&!isInfra&&!isClothing&&!isGroup)return false;
  const c=CivEngine.ensure(r),cfg=isGroup&&['equipment','clothing'].includes(key)?c.craftGroupPriorities:isEquipment?c.equipmentConfig[key]:isClothing&&key==='indumenti'?c.clothingConfig:isInfra?c.infrastructureConfig[key]:null;
  if(!cfg)return false;
