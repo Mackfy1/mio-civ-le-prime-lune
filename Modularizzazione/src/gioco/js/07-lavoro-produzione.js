@@ -378,17 +378,25 @@ const TechnologyEngine={
    r.wood=Math.max(0,r.wood-wood);
    result.workUsed+=work;result.animalUsed+=animal;result.materialUsed+=animal+material;result.woodUsed+=wood;
    t.progress+=Math.min(.6,work*.75);
-   // Un solo sorteggio per tecnologia e alba, anche con piu' insediamenti.
-   // Prove piccole hanno una probabilita' proporzionalmente minore.
-   const eligible=t.lastTrialDay!==S.day;
-   const chance=eligible&&t.progress>=8?clamp(.01+(t.progress-8)*.005,.01,.35)*Math.min(1,work/.5):0;
-   if(eligible&&Number.isFinite(S.day))t.lastTrialDay=S.day;
-   const success=chance>0&&Math.random()<chance;
-   if(success)this.discover(id);
-   result.results.push({id,success,work,material:animal+material,wood});
+   // Accumula solo le prove pagate: il sorteggio avviene dopo TUTTI gli insediamenti.
+   if(t.trialDay!==S.day){t.trialDay=S.day;t.trialWork=0;}
+   t.trialWork+=work;
+   result.results.push({id,success:false,work,material:animal+material,wood});
   }
   shares.artigianato=Math.max(0,(shares.artigianato||0)-result.workUsed);
   return result;
+ },
+ // Chiamata una sola volta da tick dopo il lavoro di tutte le regioni.
+ finishDay(){
+  const discovered=[];
+  for(const id of Object.keys(this.definitions)){
+   const t=this.ensure(id);
+   if(t.discovered||t.trialDay!==S.day||!(t.trialWork>1e-9)||t.lastTrialDay===S.day)continue;
+   t.lastTrialDay=S.day;
+   const chance=t.progress>=8?clamp(.01+(t.progress-8)*.005,.01,.35)*Math.min(1,t.trialWork/.5):0;
+   if(chance>0&&Math.random()<chance&&this.discover(id))discovered.push(id);
+  }
+  return discovered;
  }
 };
 const ClothingDiscovery={
