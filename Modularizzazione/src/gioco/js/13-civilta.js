@@ -179,13 +179,15 @@ const CivEngine={
     const infrastructureBefore=Object.fromEntries(EquipmentEngine.infra.map(k=>[k,Number(c.infrastructure[k])||0]));
     ClothingEngine.wear(c);
     EquipmentEngine.wearHousing(c);
+    const experiments=TechnologyEngine.experiment(r,c,shares);
     const craft=EquipmentEngine.craft(r,c,shares,equipment,herdPlan.containmentLoad);
+    for(const attempt of experiments.results)if(attempt.success)note('successo',TechnologyEngine.definitions[attempt.id].name,'Una nuova tecnica è stata finalmente perfezionata dalla comunità.',id);
     const clothing={...craft.clothing,distribution:null};
     const discovery=ClothingDiscovery.step({animalGained:Math.max(0,hunt.materials)+Math.max(0,livestockEarly.materials),
       roughProduced:craft.clothing.kind==='rudimentary'?craft.clothing.produced:0,
       sewnProduced:craft.clothing.kind==='sewn'?craft.clothing.produced:0});
-    if(discovery)note('successo','La Cucitura delle pelli',
-      'Dopo numerose prove nella lavorazione delle pelli, gli artigiani hanno trovato un modo per unirle con maggiore efficacia.',id);
+    // La scoperta e' applicata una sola volta da TechnologyEngine.experiment.
+    if(craft.infrastructureWork?.ripari>0)TechnologyEngine.progress('prime-abitazioni',Math.min(.5,craft.infrastructureWork.ripari*.04));
     const madeTools=craft.production,construction=craft.construction;
     const foodAvailable=Math.max(0,foodStart+foodGather+hunt.food+fish+harvest+livestockEarly.food);
     const need=this.ration(c);
