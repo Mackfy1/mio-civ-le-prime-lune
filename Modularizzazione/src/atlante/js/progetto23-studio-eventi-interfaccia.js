@@ -466,8 +466,8 @@ function propOptions(a,k){
  if(k==='durationType')return [['permanent','Permanente'],['days','Per un numero di albe'],['condition','Finché una condizione resta valida']];
  if(k==='policy')return UnifiedSocialContract512.policies.map(x=>[x,x]);
  if(k==='rule')return UnifiedSocialContract512.rights.map(x=>[x,x]);
- if(k==='technology')return [['cucitura-pelli','Cucitura delle pelli'],['prime-abitazioni','Prime abitazioni']];
- if(k==='technology'&&a.op==='technology.progress.gain')return [['prime-abitazioni','Prime abitazioni'],['cucitura-pelli','Cucitura delle pelli']];
+ if(k==='technology')return [['cucitura-pelli','Cucitura delle pelli'],['prime-abitazioni','Prime abitazioni'],['ripari-durevoli','Ripari durevoli']];
+ if(k==='technology'&&a.op==='technology.progress.gain')return [['prime-abitazioni','Prime abitazioni'],['ripari-durevoli','Ripari durevoli'],['cucitura-pelli','Cucitura delle pelli']];
  if(k==='kind')return a.op==='technology.cucitura.experience'?[['evidence','Osservazione delle pelli'],['craftPractice','Pratica artigianale']]:UnifiedSocialContract512.kinds.map(x=>[x,x]);
  if(k==='government')return [['chief','Capo tribù'],['council','Consiglio'],['assembly','Assemblea'],['guides','Guide temporanee']];
  if(k==='criterion')return ({chief:['forza','saggezza','generosita','abilita'],council:['memoria','capacita','fiducia','incarichi'],assembly:['parola','accordo','coinvolti','portavoce'],guides:['esperienza','coraggio','fiducia','rotazione']})[a.government]?.map(x=>[x,x])||[];
