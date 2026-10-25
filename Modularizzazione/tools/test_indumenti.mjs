@@ -222,7 +222,7 @@ function craft(r,c,capacity=4){
  const context={clamp:ctx.clamp,S:{day:1},ClothingEngine:{distribution:()=>({protection:0})},
  RegionEngine:{ensure:r=>r.ecology,consume:(r,k,q)=>{const taken=Math.min(r.ecology.resources[k].stock,q);r.ecology.resources[k].stock-=taken;return taken;}}};
  vm.createContext(context);
- vm.runInContext(segment+'\\nthis.Shelters=EmergencyShelterEngine;this.Cold=ColdExposureEngine;',context);
+ vm.runInContext(segment+'\nthis.Shelters=EmergencyShelterEngine;this.Cold=ColdExposureEngine;',context);
  const e=context.Shelters;
  const r={id:'r1',pop:40,wood:20,ecology:{resources:{legname:{stock:100}}}};
  const c={infrastructure:{ripari:0,abitazioni:0,consolidate:0,specializzate:0},emergencyShelters:[]};
