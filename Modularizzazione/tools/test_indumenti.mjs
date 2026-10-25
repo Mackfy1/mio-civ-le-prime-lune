@@ -209,6 +209,7 @@ function craft(r,c,capacity=4){
  c.craftGroupPriorities.clothing=0;
  c.craftGroupPriorities.ripari=0;
  c.craftGroupPriorities.abitazioni=1;
+ c.infrastructureConfig.abitazioni.priority=1; // Il fixture storico disabilita questa sotto-priorità impostandola a zero.
  const result=craft(r,c);
  assert.ok(result.infrastructureWork.abitazioni>0,'Le abitazioni devono usare la loro macropriorità');
  assert.equal(result.infrastructureWork.ripari,0);
