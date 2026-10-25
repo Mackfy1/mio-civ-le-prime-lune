@@ -1,5 +1,14 @@
 # Stato ufficiale — Mio Civ — Le Prime Lune
 
+## Motore tecnologico a sperimentazione autorizzata (25 ottobre 2026)
+
+La Cucitura delle pelli e le Prime abitazioni condividono ora `TechnologyEngine` nel modulo `07-lavoro-produzione.js`. Per ogni tecnologia persistono un progresso numerico, l'opportunità di sperimentazione, l'autorizzazione del giocatore e la scoperta; un registro dell'ultima prova impedisce estrazioni duplicate nella stessa alba. Esperienza passiva da lavorazioni pertinenti, ma scoperta possibile solo durante esperimenti autorizzati e con lavoro/materiali realmente spesi. Le tecnologie attive condividono un massimo del 10% dei lavoratori artigiani assegnati. Disattivare la sperimentazione conserva i progressi.
+
+L'Atlante supporta la nuova azione dichiarativa `technology.experiment.unlock` (Cucitura o Prime abitazioni). I due eventi originali della Cucitura sono indipendenti, e un nuovo evento edilizio può aprire la sperimentazione sulle prime abitazioni. Lo sblocco effettivo è deciso dal Gioco e non dall'evento. La direttiva Artigianato mostra il selettore solo per opportunità emerse; le Abitazioni non compaiono e non vengono costruite prima della scoperta di `prime-abitazioni`. Gli eventi non applicano autonomamente consumi artigiani.
+
+Questa integrazione è distinta dal catalogo editoriale documentale delle 7 tecnologie: il catalogo generale non applica automaticamente effetti né bonus economici. Le abitazioni consolidate e specializzate attendono ancora le rispettive scoperte.
+
+
 ## Catalogo tecnologie Atlante (24 ottobre 2026)
 
 Il nuovo catalogo editoriale `miociv-technology-catalog/1.0` include 14 competenze fondamentali iniziali e 7 proposte di tecnologie significative. Nell'Atlante Studio è presente la sezione **Tecnologie** nella navigazione principale, con ricerca, schede modificabili, creazione/eliminazione e salvataggio locale. Il modulo sorgente è `Modularizzazione/src/atlante/js/17-catalogo-tecnologie.js`; i dati di partenza sono in `Modularizzazione/src/atlante/dati/technologyCatalogData.json`.
