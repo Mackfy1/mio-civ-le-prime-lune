@@ -1,58 +1,21 @@
-name: Mio Civ - Catalogo Istituzioni
+# Workflow storico conservato per la consultazione manuale.
+# I controlli ordinari del progetto sono eseguiti dalla Pipeline permanente.
+name: Mio Civ - Catalogo Istituzioni (storico)
 on:
-  push:
-    branches: [feat/catalogo-istituzioni-configurabili-20261021, feat/eventi-prima-voce-guide-20261021]
-  pull_request:
-    paths: ['Modularizzazione/**']
+  workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
   institutions:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Sintassi e contratto
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verifica catalogo istituzioni
         run: |
           node --check Modularizzazione/src/condivisi/catalogo-istituzioni.js
           node --check Modularizzazione/src/atlante/js/15-catalogo-istituzioni.js
           node --check Modularizzazione/src/gioco/js/40-catalogo-istituzioni.js
-          node --check Modularizzazione/src/gioco/js/20-societa.js
           node Modularizzazione/tools/test_institutions.mjs
-      - name: Costruisci Gioco e Atlante
-        run: python3 Modularizzazione/tools/build.py --allow-changes
-      - name: Controlli statici esistenti
-        run: node Modularizzazione/tools/test_static.mjs
-      - name: Browser interoperabilita esistente
-        run: |
-          node Modularizzazione/tools/test_studio_clean.mjs
-          python3 Modularizzazione/tools/browser_probe.py
-      - name: Quinta istituzione Atlante-Gioco, criterio e salvataggio
-        run: node Modularizzazione/tools/test_institution_runtime.mjs
-      - name: Prima Voce e riconoscimento guide: catena reale
-        if: github.ref_name == 'feat/eventi-prima-voce-guide-20261021'
-        run: node Modularizzazione/tools/test_first_voice_guides.mjs
-      - name: Pubblica build modulari verificate nella branch
-        if: success() && github.event_name == 'push' && github.actor != 'github-actions[bot]' && (github.ref_name == 'feat/catalogo-istituzioni-configurabili-20261021' || github.ref_name == 'feat/eventi-prima-voce-guide-20261021')
-        run: |
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-          import sys
-          sys.path.insert(0,"Modularizzazione/tools")
-          from build import git_blob_sha
-          for n in ("gioco","atlante"):
-            p=Path("Modularizzazione/config")/(n+".json")
-            cfg=json.loads(p.read_text())
-            data=(Path("Modularizzazione")/cfg["output"]).read_bytes()
-            cfg["base"]["git_blob_sha"]=git_blob_sha(data)
-            cfg["base"]["bytes"]=len(data)
-            p.write_text(json.dumps(cfg,ensure_ascii=False,indent=2)+"\n")
-          PY
-          python3 Modularizzazione/tools/build.py --check
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Modularizzazione/config/gioco.json Modularizzazione/config/atlante.json Modularizzazione/dist/MioCiv_Gioco_Modulare_CANDIDATO.html Modularizzazione/dist/MioCiv_Atlante_Modulare_CANDIDATO.html
-          if ! git diff --cached --quiet; then
-            git commit -m "Build Catalogo Istituzioni verificata"
-            git push origin "HEAD:refs/heads/${GITHUB_REF_NAME}"
-          fi
