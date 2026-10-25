@@ -13,7 +13,7 @@ const ctx={clamp:(x,a,b)=>Math.min(b,Math.max(a,x)),
  S:{unlocked:{caccia:true,artigianato:true},technologyProgress:{}},
  DemographySex:{ensure:c=>c.sexMonths},
  DemographyV119:{vulnerability:i=>i===0?2:1},
- EXCEL_CIV_MODEL:{infrastructure:{abitazioni:{priority:0,costMaterial:1,costWood:1,workLot:1,capacityLot:1},stoccaggio:{priority:0,costMaterial:1,costWood:1,workLot:1,capacityLot:1},contenimento:{priority:0,costMaterial:1,costWood:1,workLot:1,capacityLot:1}}}};
+ EXCEL_CIV_MODEL:{infrastructure:{ripari:{priority:4,costMaterial:2,costWood:2,workLot:2,capacityLot:4},abitazioni:{priority:0,costMaterial:1,costWood:1,workLot:1,capacityLot:1},consolidate:{priority:4,costMaterial:5,costWood:5,workLot:5,capacityLot:1},specializzate:{priority:4,costMaterial:6,costWood:6,workLot:6,capacityLot:1},stoccaggio:{priority:0,costMaterial:1,costWood:1,workLot:1,capacityLot:1},contenimento:{priority:0,costMaterial:1,costWood:1,workLot:1,capacityLot:1}}}};
 vm.createContext(ctx);
 vm.runInContext(source.slice(beg,end)+'\n'+source.slice(clothing)+'\nthis.EquipmentEngine=EquipmentEngine;this.ClothingEngine=ClothingEngine;this.ClothingDiscovery=ClothingDiscovery;',ctx);
 const {EquipmentEngine:e,ClothingEngine:t}=ctx;
@@ -136,7 +136,7 @@ function craft(r,c,capacity=4){
  const cold=ctx.ColdExposureEngine;
  function scenario(clima,garment){
   const {r,c}=fixture(0);r.pop=10;
-  c.infrastructure.abitazioni=0;
+  c.infrastructure.abitazioni=0; c.infrastructure.ripari=0; c.infrastructure.consolidate=0; c.infrastructure.specializzate=0;
   if(garment==='rough')c.clothing.rudimentary=40;
   if(garment==='sewn')c.clothing.sewn=40;
   let expected=0,maxDebt=0;
