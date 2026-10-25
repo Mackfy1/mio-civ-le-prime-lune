@@ -21,14 +21,14 @@ const ColdExposureEngine={
   }
   const housingProtection=pop>0?weighted/pop:0;
   const clothing=ClothingEngine.distribution(c,0);
-  const protection=.65*clothing.protection;
-  const residual=(1-.65*housingProtection)*(1-protection);
+  const protection=clothing.protection;
+  const residual=(1-housingProtection)*(1-protection);
   // Debito termico distinto dal debito nutrizionale, con recupero graduale.
   const old=clamp(Number(c.coldExposureDebt)||0,0,30);
   const severity=clamp(risk/.00055,0,2);
   c.coldExposureDebt=clamp(old+severity*residual*.12-(1-severity*residual)*.045,0,30);
   const multiplier=1+Math.min(8,c.coldExposureDebt*.45);
-  return {baseRate:risk,residual,rate:clamp(risk*multiplier*(1-.65*housingProtection),0,1),
+  return {baseRate:risk,residual,rate:clamp(risk*multiplier*(1-housingProtection),0,1),
    debt:c.coldExposureDebt,housingProtection,clothingProtection:clothing.protection,multiplier};
  }
 };
