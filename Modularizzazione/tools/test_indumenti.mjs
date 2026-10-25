@@ -243,6 +243,7 @@ function craft(r,c,capacity=4){
 {
  const {r,c}=fixture(1);
  ctx.S.unlocked.infrastrutture=true;
+ ctx.TechnologyEngine.discover('prime-abitazioni'); // La vecchia infrastruttura generica non sblocca più le abitazioni.
  c.craftGroupPriorities.equipment=0;
  c.craftGroupPriorities.clothing=0;
  c.craftGroupPriorities.ripari=0;
@@ -252,6 +253,8 @@ function craft(r,c,capacity=4){
  assert.ok(result.infrastructureWork.abitazioni>0,'Le abitazioni devono usare la loro macropriorità');
  assert.equal(result.infrastructureWork.ripari,0);
  ctx.S.unlocked.infrastrutture=false;
+ ctx.S.unlocked.abitazioniRudimentali=false;
+ ctx.S.technologyProgress={};
 }
 // Ripari spontanei: consumo territoriale reale, lavoro riservato, durata e niente doppi conteggi.
 {
