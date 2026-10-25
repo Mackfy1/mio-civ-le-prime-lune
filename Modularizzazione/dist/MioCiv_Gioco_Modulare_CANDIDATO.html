@@ -1463,17 +1463,25 @@ const TechnologyEngine={
    r.wood=Math.max(0,r.wood-wood);
    result.workUsed+=work;result.animalUsed+=animal;result.materialUsed+=animal+material;result.woodUsed+=wood;
    t.progress+=Math.min(.6,work*.75);
-   // Un solo sorteggio per tecnologia e alba, anche con piu' insediamenti.
-   // Prove piccole hanno una probabilita' proporzionalmente minore.
-   const eligible=t.lastTrialDay!==S.day;
-   const chance=eligible&&t.progress>=8?clamp(.01+(t.progress-8)*.005,.01,.35)*Math.min(1,work/.5):0;
-   if(eligible&&Number.isFinite(S.day))t.lastTrialDay=S.day;
-   const success=chance>0&&Math.random()<chance;
-   if(success)this.discover(id);
-   result.results.push({id,success,work,material:animal+material,wood});
+   // Accumula solo le prove pagate: il sorteggio avviene dopo TUTTI gli insediamenti.
+   if(t.trialDay!==S.day){t.trialDay=S.day;t.trialWork=0;}
+   t.trialWork+=work;
+   result.results.push({id,success:false,work,material:animal+material,wood});
   }
   shares.artigianato=Math.max(0,(shares.artigianato||0)-result.workUsed);
   return result;
+ },
+ // Chiamata una sola volta da tick dopo il lavoro di tutte le regioni.
+ finishDay(){
+  const discovered=[];
+  for(const id of Object.keys(this.definitions)){
+   const t=this.ensure(id);
+   if(t.discovered||t.trialDay!==S.day||!(t.trialWork>1e-9)||t.lastTrialDay===S.day)continue;
+   t.lastTrialDay=S.day;
+   const chance=t.progress>=8?clamp(.01+(t.progress-8)*.005,.01,.35)*Math.min(1,t.trialWork/.5):0;
+   if(chance>0&&Math.random()<chance&&this.discover(id))discovered.push(id);
+  }
+  return discovered;
  }
 };
 const ClothingDiscovery={
@@ -2464,7 +2472,6 @@ const CivEngine={
     const experiments=TechnologyEngine.experiment(r,c,shares);
     equipment.target.artigianato=Math.max(0,(equipment.target.artigianato||0)-experiments.workUsed);
     const craft=EquipmentEngine.craft(r,c,shares,equipment,herdPlan.containmentLoad);
-    for(const attempt of experiments.results)if(attempt.success)note('successo',TechnologyEngine.definitions[attempt.id].name,'Una nuova tecnica è stata finalmente perfezionata dalla comunità.',id);
     const clothing={...craft.clothing,distribution:null};
     const discovery=ClothingDiscovery.step({animalGained:Math.max(0,hunt.materials)+Math.max(0,livestockEarly.materials),
       roughProduced:craft.clothing.kind==='rudimentary'?craft.clothing.produced:0,
@@ -5961,6 +5968,13 @@ const UnifiedCatalogRules44={
         throw Error('Sblocco sperimentazione non valido: '+e.id);
        continue;
       }
+      if(a?.op==='technology.progress.gain'){
+       if(raw.schema!==this.schema||!this.exact(a,['op','technology','value'])||
+          !['cucitura-pelli','prime-abitazioni'].includes(a.technology)||
+          !Number.isInteger(a.value)||a.value<1||a.value>2)
+        throw Error('Progresso tecnologico non valido: '+e.id);
+       continue;
+      }
       if(a?.op==='technology.cucitura.experience'){
        if(raw.schema!==this.schema||!this.exact(a,['op','kind','value'])||
           !['evidence','craftPractice'].includes(a.kind)||!Number.isInteger(a.value)||
@@ -6757,6 +6771,10 @@ const EventLab={
     const technology=TechnologyEngine.ensure(a.technology,next);
     if(!technology)return {ok:false,message:'Tecnologia non valida'};
     if(!technology.discovered)technology.experimentAvailable=true;
+   }else if(a.op==='technology.progress.gain'){
+    const technology=TechnologyEngine.ensure(a.technology,next);
+    if(!technology)return {ok:false,message:'Tecnologia non valida'};
+    if(!technology.discovered)technology.progress+=a.value;
    }else if(a.op==='technology.cucitura.experience'){
      if(!next.technologyProgress||typeof next.technologyProgress!=='object')next.technologyProgress={};
      if(!next.technologyProgress['cucitura-pelli'])next.technologyProgress['cucitura-pelli']={knowledge:'unknown',evidence:0,craftPractice:0,attempts:0,use:0};
@@ -6764,7 +6782,7 @@ const EventLab={
      if(technology.knowledge!=='known'){
       technology[a.kind]=Math.max(0,Number(technology[a.kind])||0)+a.value;
       technology.progress=Math.max(0,Number(technology.progress)||0)+a.value;
-      technology.experimentAvailable=true;
+      // L'esperienza non apre automaticamente un'opportunità: serve un'azione unlock esplicita.
      }
     }else if(a.op==='species.knowledge.gain'){
     const target=p.speciesName,rule=e.conditions.find(c=>c.op==='species.match');
@@ -9963,6 +9981,16 @@ function tick(){if(S.pending)return false;settleLegacyPending();DemographySeason
    FaunaKnowledgeV138.observeWork(r,id);
    FaunaKnowledgeV138.observeCamp(r,id);
    ResourceMetricsEngine.captureRegion(r,id,resourceBefore);
+ }
+ // Probabilita' valutata sul totale delle prove realmente pagate nell'alba.
+ for(const technologyId of TechnologyEngine.finishDay()){
+  const technology=TechnologyEngine.definitions[technologyId];
+  note('successo',technology.name,'Una nuova tecnica è stata finalmente perfezionata dalla comunità.',null);
+  for(const region of Object.values(S.regions)){
+   const attempts=region.civ?.last?.experimentation?.results||[];
+   const attempt=attempts.find(x=>x.id===technologyId);
+   if(attempt)attempt.success=true;
+  }
  }
  DomesticationProgressA.finishDay();
  SpeciesExperience.finishBreedingDay();
