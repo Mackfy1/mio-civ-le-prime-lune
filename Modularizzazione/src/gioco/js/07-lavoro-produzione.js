@@ -135,6 +135,13 @@ const EquipmentEngine={
     }
     return {target,coverage,mult,afterWear,wearLoss};
   },
+  wearHousing(c){
+    if(!c.infrastructure)return;
+    // Usura della capacita abitativa: ripari economici ma poco durevoli.
+    const wear={ripari:.004,abitazioni:.001,consolidate:.0005,specializzate:.0003};
+    for(const [kind,rate] of Object.entries(wear))
+      c.infrastructure[kind]=Math.max(0,(Number(c.infrastructure[kind])||0)*(1-rate));
+  },
   infrastructureWork(cap,need,lotCapacity,lotWork,progress){
     const deficit=Math.max(0,need-cap);
     if(deficit<=0||lotCapacity<=0||lotWork<=0)return 0;
