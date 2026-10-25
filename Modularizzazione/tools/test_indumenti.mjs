@@ -215,6 +215,31 @@ function craft(r,c,capacity=4){
  assert.equal(result.infrastructureWork.ripari,0);
  ctx.S.unlocked.infrastrutture=false;
 }
+// Ripari spontanei: consumo territoriale reale, lavoro riservato, durata e niente doppi conteggi.
+{
+ const source=fs.readFileSync(new URL('13-civilta.js',root),'utf8');
+ const segment=source.slice(0,source.indexOf('const CivEngine='));
+ const context={clamp:ctx.clamp,S:{day:1},ClothingEngine:{distribution:()=>({protection:0})},
+ RegionEngine:{ensure:r=>r.ecology,consume:(r,k,q)=>{const taken=Math.min(r.ecology.resources[k].stock,q);r.ecology.resources[k].stock-=taken;return taken;}}};
+ vm.createContext(context);
+ vm.runInContext(segment+'\\nthis.Shelters=EmergencyShelterEngine;this.Cold=ColdExposureEngine;',context);
+ const e=context.Shelters;
+ const r={id:'r1',pop:40,wood:20,ecology:{resources:{legname:{stock:100}}}};
+ const c={infrastructure:{ripari:0,abitazioni:0,consolidate:0,specializzate:0},emergencyShelters:[]};
+ const first=e.step(r,c,{clima:'Artico',terreno:'Tundra'},'Inverno',24);
+ assert.ok(first.workUsed<=24*.15+1e-8);
+ assert.ok(first.localUsed>0&&first.storedUsed===0&&r.wood===20);
+ assert.ok(Math.abs(r.ecology.resources.legname.stock-(100-first.localUsed))<1e-8);
+ assert.ok(first.capacity>0&&first.capacity<40);
+ const rate=context.Cold.step(c,{clima:'Artico',terreno:'Tundra'},'Inverno',40);
+ assert.ok(rate.housingProtection>0&&rate.housingProtection<=.15);
+ context.S.day=6;
+ e.ensure(c);assert.equal(c.emergencyShelters.length,0);
+ r.ecology.resources.legname.stock=0;
+ const second=e.step(r,c,{clima:'Artico',terreno:'Tundra'},'Inverno',24);
+ assert.ok(second.storedUsed>0&&second.localUsed===0&&r.wood<20);
+ assert.ok(second.storedUsed<=4+1e-8);
+}
 const demographic=fs.readFileSync(new URL('09-demografia-coorti.js',root),'utf8');
 const cycle=fs.readFileSync(new URL('13-civilta.js',root),'utf8');
 const ui=fs.readFileSync(new URL('32-interfaccia-regione.js',root),'utf8');
