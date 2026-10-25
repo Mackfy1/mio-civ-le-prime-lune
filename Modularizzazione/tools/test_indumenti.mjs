@@ -15,7 +15,7 @@ const ctx={clamp:(x,a,b)=>Math.min(b,Math.max(a,x)),
  DemographyV119:{vulnerability:i=>i===0?2:1},
  EXCEL_CIV_MODEL:{infrastructure:{ripari:{priority:4,costMaterial:2,costWood:2,workLot:2,capacityLot:4},abitazioni:{priority:0,costMaterial:1,costWood:1,workLot:1,capacityLot:1},consolidate:{priority:4,costMaterial:5,costWood:5,workLot:5,capacityLot:1},specializzate:{priority:4,costMaterial:6,costWood:6,workLot:6,capacityLot:1},stoccaggio:{priority:0,costMaterial:1,costWood:1,workLot:1,capacityLot:1},contenimento:{priority:0,costMaterial:1,costWood:1,workLot:1,capacityLot:1}}}};
 vm.createContext(ctx);
-vm.runInContext(source.slice(beg,end)+'\n'+source.slice(clothing)+'\nthis.EquipmentEngine=EquipmentEngine;this.ClothingEngine=ClothingEngine;this.ClothingDiscovery=ClothingDiscovery;this.TechnologyEngine=TechnologyEngine;',ctx);
+vm.runInContext(source.slice(beg,end)+'\n'+source.slice(source.indexOf('const TechnologyEngine='),clothing)+'\n'+source.slice(clothing)+'\nthis.EquipmentEngine=EquipmentEngine;this.ClothingEngine=ClothingEngine;this.ClothingDiscovery=ClothingDiscovery;this.TechnologyEngine=TechnologyEngine;',ctx);
 const {EquipmentEngine:e,ClothingEngine:t}=ctx;
 // Motore unico: disponibilita', autorizzazione, consumi reali e sospensione.
 {
