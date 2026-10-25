@@ -156,6 +156,13 @@ const UnifiedCatalogRules44={
         throw Error('Sblocco sperimentazione non valido: '+e.id);
        continue;
       }
+      if(a?.op==='technology.progress.gain'){
+       if(raw.schema!==this.schema||!this.exact(a,['op','technology','value'])||
+          !['cucitura-pelli','prime-abitazioni'].includes(a.technology)||
+          !Number.isInteger(a.value)||a.value<1||a.value>2)
+        throw Error('Progresso tecnologico non valido: '+e.id);
+       continue;
+      }
       if(a?.op==='technology.cucitura.experience'){
        if(raw.schema!==this.schema||!this.exact(a,['op','kind','value'])||
           !['evidence','craftPractice'].includes(a.kind)||!Number.isInteger(a.value)||
