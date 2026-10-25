@@ -74,14 +74,49 @@ function renderList(){
  if(!matches.length){overlay.querySelector('#technologyDetails').replaceChildren(make('p','Nessuna tecnologia corrisponde ai filtri.'));return;}
  renderDetails();
 }
+// Collegamenti calcolati dall'unico catalogo degli eventi, non duplicati in tecnologia.
+function linkedEvents(technologyId){
+ const events=window.AtlasStudioTechnologyBridge?.events?.()||[];
+ const out=[];
+ for(const e of events){
+  const choices=[];
+  for(const c of e.choices||[]){
+   const roles=new Set();
+   for(const a of c.actions||[]){
+    const tech=a.op==='technology.cucitura.experience'?'cucitura-pelli':a.technology;
+    if(tech!==technologyId)continue;
+    if(a.op==='technology.experiment.unlock')roles.add('Apre la possibilità di sperimentare');
+    else if(a.op==='technology.progress.gain'||a.op==='technology.cucitura.experience')roles.add('Contribuisce al progresso');
+    else roles.add(a.op);
+   }
+   if(roles.size)choices.push({id:c.id,label:c.label,roles:[...roles]});
+  }
+  if(choices.length)out.push({id:e.id,title:e.title,choices});
+ }
+ return out;
+}
 function renderDetails(){
  const host=overlay.querySelector('#technologyDetails');host.replaceChildren();const t=catalog.technologies.find(x=>x.id===selected);
  if(!t){host.append(make('p','Seleziona una tecnologia'));return;}host.append(make('h3',t.title),make('p','ID: '+t.id+' · Stato: '+t.implementation+(t.implementation==='implementata'?' (operativa nel Gioco)':' (non operativa)')));
  function field(title,key,large){const label=make('label'),caption=make('span',title),input=make(large?'textarea':'input');input.value=Array.isArray(t[key])?t[key].join(', '):t[key];if(large)input.rows=3;input.onchange=()=>{const next=clone(catalog),item=next.technologies.find(x=>x.id===t.id);item[key]=Array.isArray(t[key])?input.value.split(',').map(x=>x.trim()).filter(Boolean):input.value;try{install(next);selected=t.id;}catch(e){alert(e.message);renderDetails();}};label.append(caption,input);host.append(label);}
+ const associated=make('section');associated.className='tech-associated-events';
+ associated.append(make('h4','Eventi associati'));
+ const linked=linkedEvents(t.id);
+ associated.append(make('p',linked.length+' eventi collegati tramite effetti dichiarativi. Elenco aggiornato automaticamente.'));
+ if(!linked.length)associated.append(make('p','Nessun evento associato: verifica il percorso di scoperta.'));
+ for(const event of linked){
+  const item=make('div');item.className='tech-event-reference';
+  const jump=make('button','Apri evento: '+event.title);jump.type='button';
+  jump.onclick=()=>window.AtlasStudioTechnologyBridge?.openEvent?.(event.id);
+  item.append(jump);
+  for(const choice of event.choices)item.append(make('p','Scelta «'+choice.label+'»: '+choice.roles.join('; ')));
+  associated.append(item);
+ }
+ host.append(associated);
  field('Nome','title');field('Famiglia','group');field('Descrizione','description',true);field('Tipologia','kind');field('Conoscenze richieste (ID, non risorse di magazzino)','prerequisites');
  if(t.id==='utensili-compositi'){const explain=make('p','Materiali per la produzione: legno e materiali aggregati già gestiti dall’Artigianato. La conoscenza «Fibre e legature» non crea né consuma una risorsa «fibre». Nessun costo aggiuntivo implementato.');explain.className='tech-warning';host.append(explain);}field('Ambiti coinvolti','domains');field('Scoperta','discovery',true);field('Diffusione','diffusion');field('Note storiche','historicalNotes',true);
  const operational=t.implementation==='implementata';const label=make('label'),caption=make('span',operational?'Effetti verificati nel Gioco (sola lettura)':'Effetti proposti (uno per riga)'),input=make('textarea');input.disabled=operational;input.rows=4;input.value=t.effects.map(x=>x.description).join('\n');input.onchange=()=>{const next=clone(catalog);next.technologies.find(x=>x.id===t.id).effects=input.value.split('\n').map(x=>x.trim()).filter(Boolean).map(description=>({description,status:'proposto',parameter:null}));install(next);selected=t.id;};label.append(caption,input);host.append(label);
  const del=make('button','Elimina scheda');del.disabled=t.implementation==='implementata';del.onclick=()=>{if(!confirm('Eliminare questa tecnologia?'))return;const next=clone(catalog);next.technologies=next.technologies.filter(x=>x.id!==t.id);try{selected=next.technologies[0]?.id||'';install(next);}catch(e){alert(e.message);}};host.append(del);
 }
-window.MioCivTecnologieStudio={schema,validate,snapshot:()=>clone(catalog),install,mount(host){if(!host)return;host.replaceChildren(overlay);overlay.hidden=false;overlay.style.cssText='position:static;inset:auto;background:none;overflow:visible;padding:0;';const panel=overlay.querySelector('#technologyPanel');panel.style.cssText='max-width:none;margin:0;box-shadow:none;';overlay.querySelector('#technologyClose').hidden=true;render();}};
+window.MioCivTecnologieStudio={schema,validate,snapshot:()=>clone(catalog),install,select(id){if(!catalog.technologies.some(t=>t.id===id))return false;selected=id;section='technologies';family='all';query='';render();return true;},mount(host){if(!host)return;host.replaceChildren(overlay);overlay.hidden=false;overlay.style.cssText='position:static;inset:auto;background:none;overflow:visible;padding:0;';const panel=overlay.querySelector('#technologyPanel');panel.style.cssText='max-width:none;margin:0;box-shadow:none;';overlay.querySelector('#technologyClose').hidden=true;render();}};
 })();
