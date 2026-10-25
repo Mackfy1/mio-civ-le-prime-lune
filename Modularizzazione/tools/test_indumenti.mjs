@@ -127,6 +127,38 @@ function craft(r,c,capacity=4){
  assert.equal(discovery.step({sewnProduced:2}),false);assert.equal(initial.use,2);
  ctx.S.technologyProgress={};
 }
+// Test numerico del nuovo debito termico: 720 albe per clima.
+{
+ const cycleSource=fs.readFileSync(new URL('13-civilta.js',root),'utf8');
+ const segment=cycleSource.slice(cycleSource.indexOf('const ColdExposureEngine='),cycleSource.indexOf('const CivEngine='));
+ assert.ok(segment.includes('coldExposureDebt'));
+ vm.runInContext(segment+'\nthis.ColdExposureEngine=ColdExposureEngine;',ctx);
+ const cold=ctx.ColdExposureEngine;
+ function scenario(clima,garment){
+  const {r,c}=fixture(0);r.pop=10;
+  c.infrastructure.abitazioni=0;
+  if(garment==='rough')c.clothing.rudimentary=40;
+  if(garment==='sewn')c.clothing.sewn=40;
+  let expected=0,maxDebt=0;
+  for(let day=0;day<720;day++){
+   const seasonName=['Primavera','Estate','Autunno','Inverno'][Math.floor(day%360/90)];
+   const status=cold.step(c,{clima,terreno:'Prateria'},seasonName,r.pop);
+   const distributed=t.distribution(c,status.rate);
+   for(const sex of ['m','f'])for(let month=0;month<2;month++){
+    expected+=c.sexMonths[sex][month]*distributed.rates[sex][month]*ctx.DemographyV119.vulnerability(month);
+   }
+   maxDebt=Math.max(maxDebt,status.debt);
+  }
+  return {expected,maxDebt};
+ }
+ const temperate=scenario('Temperato','none'),coldRegion=scenario('Freddo','none'),arctic=scenario('Artico','none');
+ const arcticRough=scenario('Artico','rough'),arcticSewn=scenario('Artico','sewn');
+ assert.ok(temperate.expected<coldRegion.expected&&coldRegion.expected<arctic.expected);
+ assert.ok(arcticSewn.expected<arcticRough.expected&&arcticRough.expected<arctic.expected);
+ assert.ok(arctic.maxDebt>temperate.maxDebt);
+ assert.ok(Number.isFinite(arctic.expected)&&arctic.expected>0);
+ console.log('PASS: 720 albe esposizione termica',JSON.stringify({temperate,coldRegion,arctic,arcticRough,arcticSewn}));
+}
 const demographic=fs.readFileSync(new URL('09-demografia-coorti.js',root),'utf8');
 const cycle=fs.readFileSync(new URL('13-civilta.js',root),'utf8');
 const ui=fs.readFileSync(new URL('32-interfaccia-regione.js',root),'utf8');
