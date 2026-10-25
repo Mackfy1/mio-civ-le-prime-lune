@@ -171,6 +171,12 @@ function craft(r,c,capacity=4){
  assert.ok(Math.abs(shelterState.housingProtection-(4*.30+3*.45+2*.60+1*.75)/10)<1e-9);
  assert.ok(shelterState.rate<shelterState.baseRate*1.1);
  assert.ok(shelterState.debt>=0);
+ const wearCheck=fixture(0);
+ wearCheck.c.infrastructure.ripari=20;
+ wearCheck.c.infrastructure.abitazioni=20;
+ e.wearHousing(wearCheck.c);
+ assert.ok(wearCheck.c.infrastructure.ripari<20);
+ assert.ok(wearCheck.c.infrastructure.ripari<wearCheck.c.infrastructure.abitazioni);
  const basic=fixture(0);
  const madeShelters=craft(basic.r,basic.c);
  assert.ok(madeShelters.infrastructureCapacity.ripari>0,'I ripari iniziali devono essere costruibili senza sblocchi tecnologici');
