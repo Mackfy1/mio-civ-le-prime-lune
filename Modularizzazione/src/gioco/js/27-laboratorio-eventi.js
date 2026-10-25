@@ -292,7 +292,7 @@ const EventLab={
      if(technology.knowledge!=='known'){
       technology[a.kind]=Math.max(0,Number(technology[a.kind])||0)+a.value;
       technology.progress=Math.max(0,Number(technology.progress)||0)+a.value;
-      technology.experimentAvailable=true;
+      // L'esperienza non apre automaticamente un'opportunità: serve un'azione unlock esplicita.
      }
     }else if(a.op==='species.knowledge.gain'){
     const target=p.speciesName,rule=e.conditions.find(c=>c.op==='species.match');
