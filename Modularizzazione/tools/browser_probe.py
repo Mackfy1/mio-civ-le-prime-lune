@@ -68,6 +68,33 @@ GAME = r'''
    S=original;WorldGen.install(original.world);
   }
  });
+ check("artigianato_sperimentazione_globale", () => {
+  const original=S,stored=localStorage.getItem("miociv-v162-unified-pilot-local");
+  try {
+   S=JSON.parse(JSON.stringify(original));S.pending=null;
+   S.technologyProgress={};TechnologyEngine.unlockExperiment('cucitura-pelli');
+   let first=craftRegionSettings('r1');
+   if(!first.includes('data-experiment-technology="cucitura-pelli"'))return false;
+   showCraftDirective('r1');
+   let el=document.querySelector('[data-experiment-technology="cucitura-pelli"]');
+   if(!el||el.value!=='0')return false;
+   el.value='1';el.dispatchEvent(new Event('change',{bubbles:true}));
+   if(!TechnologyEngine.ensure('cucitura-pelli').experimentEnabled)return false;
+   const saved=JSON.parse(localStorage.getItem("miociv-v162-unified-pilot-local")||'{}');
+   if(!saved.technologyProgress?.['cucitura-pelli']?.experimentEnabled)return false;
+   el=document.querySelector('[data-experiment-technology="cucitura-pelli"]');
+   if(!el||el.value!=='1')return false;
+   el.value='0';el.dispatchEvent(new Event('change',{bubbles:true}));
+   if(TechnologyEngine.ensure('cucitura-pelli').experimentEnabled)return false;
+   const before=TechnologyEngine.ensure('cucitura-pelli').progress;
+   if(before!==TechnologyEngine.ensure('cucitura-pelli').progress)return false;
+   TechnologyEngine.discover('cucitura-pelli');
+   return !craftRegionSettings('r1').includes('data-experiment-technology="cucitura-pelli"');
+  } finally {
+   if(stored===null)localStorage.removeItem("miociv-v162-unified-pilot-local");else localStorage.setItem("miociv-v162-unified-pilot-local",stored);
+   S=original;WorldGen.install(original.world);closeModal();
+  }
+ });
  check("game_export_json", () => {
   const click = HTMLAnchorElement.prototype.click, pending = S.pending,
    chain = ui.decisionChainActive;
