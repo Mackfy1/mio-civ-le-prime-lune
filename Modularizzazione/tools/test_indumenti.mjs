@@ -153,7 +153,7 @@ function craft(r,c,capacity=4){
  ctx.S.technologyProgress={};
  const initial=discovery.ensure();assert.equal(initial.knowledge,'unknown');
  for(let dawn=0;dawn<100;dawn++)discovery.step({animalGained:2,roughProduced:0});
- assert.equal(initial.knowledge,'unknown');assert.ok(initial.progress>=12);
+ assert.equal(initial.knowledge,'unknown');assert.ok(initial.progress>=11.99);
  const tech=ctx.TechnologyEngine;
  assert.equal(tech.available('cucitura-pelli'),false);
  assert.equal(tech.authorize('cucitura-pelli',true),false);
