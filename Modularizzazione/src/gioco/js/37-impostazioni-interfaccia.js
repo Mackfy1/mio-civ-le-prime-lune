@@ -39,6 +39,16 @@ function tick(){if(S.pending)return false;settleLegacyPending();DemographySeason
    FaunaKnowledgeV138.observeCamp(r,id);
    ResourceMetricsEngine.captureRegion(r,id,resourceBefore);
  }
+ // Probabilita' valutata sul totale delle prove realmente pagate nell'alba.
+ for(const technologyId of TechnologyEngine.finishDay()){
+  const technology=TechnologyEngine.definitions[technologyId];
+  note('successo',technology.name,'Una nuova tecnica è stata finalmente perfezionata dalla comunità.',null);
+  for(const region of Object.values(S.regions)){
+   const attempts=region.civ?.last?.experimentation?.results||[];
+   const attempt=attempts.find(x=>x.id===technologyId);
+   if(attempt)attempt.success=true;
+  }
+ }
  DomesticationProgressA.finishDay();
  SpeciesExperience.finishBreedingDay();
  ExperienceEngine.captureDay();
