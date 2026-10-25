@@ -378,7 +378,11 @@ const TechnologyEngine={
    r.wood=Math.max(0,r.wood-wood);
    result.workUsed+=work;result.animalUsed+=animal;result.materialUsed+=animal+material;result.woodUsed+=wood;
    t.progress+=Math.min(.6,work*.75);
-   const chance=t.progress<8?0:clamp(.01+(t.progress-8)*.005,.01,.35);
+   // Un solo sorteggio per tecnologia e alba, anche con piu' insediamenti.
+   // Prove piccole hanno una probabilita' proporzionalmente minore.
+   const eligible=t.lastTrialDay!==S.day;
+   const chance=eligible&&t.progress>=8?clamp(.01+(t.progress-8)*.005,.01,.35)*Math.min(1,work/.5):0;
+   if(eligible&&Number.isFinite(S.day))t.lastTrialDay=S.day;
    const success=chance>0&&Math.random()<chance;
    if(success)this.discover(id);
    result.results.push({id,success,work,material:animal+material,wood});
