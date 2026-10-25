@@ -83,6 +83,7 @@ const {EquipmentEngine:e,ClothingEngine:t}=ctx;
  assert.ok(Math.abs(a.work-b.work)<1e-9);
  assert.ok(Math.abs(a.materials-b.materials)<1e-9);
  console.log('PASS: due insediamenti, budget e consumi locali, una scoperta per alba senza dipendenza dall’ordine');
+ ctx.S={unlocked:{caccia:true,artigianato:true},technologyProgress:{}};
 }
 function fixture(priority=1){
  const r={pop:10,material:20,animalMaterial:8,wood:20};
