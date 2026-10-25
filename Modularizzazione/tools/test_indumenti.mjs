@@ -31,7 +31,9 @@ function craft(r,c,capacity=4){
 }
 {
  const {r,c}=fixture(0);
- c.craftGroupPriorities.equipment=0; // Solo il gruppo indumenti è disattivato: isoliamo il relativo consumo.
+ c.craftGroupPriorities.equipment=0;
+ c.craftGroupPriorities.ripari=0;
+ c.craftGroupPriorities.abitazioni=0; // Isoliamo tutte le altre categorie per controllare il consumo degli indumenti.
  for(let day=0;day<20;day++){t.wear(c);const result=craft(r,c);assert.equal(result.clothing.produced,0);}
  assert.equal(r.material,20);assert.equal(r.animalMaterial,8);
 }
@@ -188,6 +190,31 @@ function craft(r,c,capacity=4){
  assert.ok(Number.isFinite(arctic.expected)&&arctic.expected>0);
  console.log('PASS: 720 albe esposizione termica',JSON.stringify({temperate,coldRegion,arctic,arcticRough,arcticSewn}));
 }
+// Le quattro macro-priorità devono incidere sui lavori, non soltanto sull'interfaccia.
+{
+ const {r,c}=fixture(1);
+ c.craftGroupPriorities.equipment=0;
+ c.craftGroupPriorities.clothing=0;
+ c.craftGroupPriorities.ripari=1;
+ c.craftGroupPriorities.abitazioni=0;
+ const result=craft(r,c);
+ assert.ok(result.infrastructureWork.ripari>0,'I ripari devono essere realizzati indipendentemente dalle attrezzature');
+ assert.equal(result.clothing.produced,0);
+ assert.equal(result.production,0);
+}
+{
+ const {r,c}=fixture(1);
+ ctx.S.unlocked.infrastrutture=true;
+ c.craftGroupPriorities.equipment=0;
+ c.craftGroupPriorities.clothing=0;
+ c.craftGroupPriorities.ripari=0;
+ c.craftGroupPriorities.abitazioni=1;
+ c.infrastructureConfig.abitazioni.priority=1; // Il fixture storico disabilita questa sotto-priorità impostandola a zero.
+ const result=craft(r,c);
+ assert.ok(result.infrastructureWork.abitazioni>0,'Le abitazioni devono usare la loro macropriorità');
+ assert.equal(result.infrastructureWork.ripari,0);
+ ctx.S.unlocked.infrastrutture=false;
+}
 const demographic=fs.readFileSync(new URL('09-demografia-coorti.js',root),'utf8');
 const cycle=fs.readFileSync(new URL('13-civilta.js',root),'utf8');
 const ui=fs.readFileSync(new URL('32-interfaccia-regione.js',root),'utf8');
@@ -197,7 +224,9 @@ assert.ok(cycle.includes('ClothingEngine.distribution(c,'));
 assert.ok(ui.includes("kind==='group'"));
 assert.ok(ui.includes('ClothingEngine.sewingKnown()?'));
 assert.ok(ui.includes('S.settings.technical?'));
-assert.ok(ui.includes('<h3 class="craft-heading">Attrezzature</h3>'));
+assert.ok(ui.includes('Attrezzature · dettaglio delle priorità'));
+assert.ok(ui.includes("groupSelect('ripari')")&&ui.includes("groupSelect('abitazioni')"));
+assert.ok(ui.includes('Abitazioni · tipi e priorità secondarie'));
 assert.ok(!ui.includes('Le infrastrutture non sono ancora conosciute dalla civiltà.'));
 assert.ok(ui.includes('In stock: '));
 const header=fs.readFileSync(new URL('29-politiche-interfaccia.js',root),'utf8');
