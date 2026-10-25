@@ -145,7 +145,7 @@ const EquipmentEngine={
   wearHousing(c){
     if(!c.infrastructure)return;
     // Usura della capacita abitativa: ripari economici ma poco durevoli.
-    const wear={ripari:.004,abitazioni:.001,consolidate:.0005,specializzate:.0003};
+    const wear={ripari:TechnologyEngine.known('ripari-durevoli')?.002:.004,abitazioni:.001,consolidate:.0005,specializzate:.0003};
     for(const [kind,rate] of Object.entries(wear)){
       c.infrastructure[kind]=Math.max(0,(Number(c.infrastructure[kind])||0)*(1-rate));
       if(kind==='ripari'&&c.shelterRecovery){c.shelterRecovery.wood*=1-rate;c.shelterRecovery.material*=1-rate;}
@@ -260,7 +260,7 @@ const EquipmentEngine={
           const sum=c.buildProgress[x.key]+real,lots=Math.floor(sum/cfg.workLot+1e-12);
           const increase=lots*cfg.capacityLot;
           if(lots>0){c.infrastructure[x.key]+=increase;result.construction+=increase;}
-          if(x.key==='ripari'){c.shelterRecovery.wood+=real*x.costW;c.shelterRecovery.material+=real*x.costM;}
+          if(x.key==='ripari'){c.shelterRecovery.wood+=real*x.costW;c.shelterRecovery.material+=real*x.costM;if(lots>0&&!TechnologyEngine.known('ripari-durevoli'))TechnologyEngine.progress('ripari-durevoli',Math.min(.25,increase*.025));}
           c.buildProgress[x.key]=Math.max(0,sum-lots*cfg.workLot);
           result.infrastructureCapacity[x.key]=c.infrastructure[x.key];
         }
