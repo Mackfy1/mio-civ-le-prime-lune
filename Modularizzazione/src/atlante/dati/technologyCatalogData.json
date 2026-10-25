@@ -106,27 +106,27 @@
       "id": "cucitura-pelli",
       "title": "Cucitura delle pelli",
       "group": "Protezione",
-      "description": "Punzoni e aghi adatti a unire le pelli.",
+      "description": "Tecnica di unione delle pelli che permette di confezionare indumenti cuciti, più protettivi rispetto agli indumenti rudimentali.",
       "kind": "abilitante",
       "prerequisites": [
         "pelli",
         "macellazione"
       ],
       "domains": [
-        "salute",
-        "riparo"
+        "artigianato",
+        "salute"
       ],
       "effects": [
         {
-          "description": "Migliore protezione dal freddo; richiede un contratto controllato con il motore della salute.",
-          "status": "proposto",
-          "parameter": null
+          "description": "Abilita gli indumenti cuciti e ne applica la protezione dal freddo tramite ClothingEngine e ColdExposureEngine.",
+          "status": "implementato",
+          "parameter": "clothing.sewn"
         }
       ],
-      "discovery": "Esperienza pratica, osservazione e sperimentazione da dettagliare.",
+      "discovery": "Esperienza passiva da lavorazioni pertinenti; sperimentazione disponibile in seguito a opportunità emerse dall'Atlante, autorizzata dal giocatore e finanziata con lavoro e materiali animali reali. Scoperta probabilistica.",
       "diffusion": "pratica",
-      "implementation": "proposta",
-      "historicalNotes": "Da verificare rispetto al contesto cronologico e ambientale della partita.",
+      "implementation": "implementata",
+      "historicalNotes": "Motore ufficiale TechnologyEngine (cucitura-pelli); progresso globale condiviso e massimo 10% degli artigiani assegnati per le tecnologie attive. Gli indumenti cuciti non si producono prima della scoperta.",
       "enabled": true
     },
     {
@@ -266,6 +266,34 @@
       "diffusion": "infrastruttura",
       "implementation": "proposta",
       "historicalNotes": "Da verificare rispetto al contesto cronologico e ambientale della partita.",
+      "enabled": true
+    },
+    {
+      "id": "prime-abitazioni",
+      "title": "Costruzione delle prime abitazioni",
+      "group": "Insediamenti",
+      "description": "Tecniche per costruire abitazioni rudimentali più durature dei ripari elementari.",
+      "kind": "abilitante",
+      "prerequisites": [
+        "riparo",
+        "legno"
+      ],
+      "domains": [
+        "artigianato",
+        "infrastrutture",
+        "salute"
+      ],
+      "effects": [
+        {
+          "description": "Dopo la scoperta abilita la costruzione delle abitazioni rudimentali tramite EquipmentEngine e la loro protezione abitativa.",
+          "status": "implementato",
+          "parameter": "infrastructure.abitazioni"
+        }
+      ],
+      "discovery": "Osservazione delle costruzioni e delle riparazioni; opportunità emerse dagli eventi dell'Atlante, sperimentazione autorizzata e pagata in lavoro, legname e materiali. Scoperta probabilistica.",
+      "diffusion": "infrastruttura",
+      "implementation": "implementata",
+      "historicalNotes": "TechnologyEngine (prime-abitazioni). Ripari elementari e d'emergenza restano disponibili. «Ripari durevoli» è una distinta proposta futura, non un alias della tecnologia implementata.",
       "enabled": true
     }
   ]
