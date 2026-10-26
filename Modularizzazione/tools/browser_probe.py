@@ -33,14 +33,16 @@ GAME = r'''
    let decisions=0,seen=new Set(),stops=0;
    Math.random=()=>.11;
    for(let n=0;n<110;n++){
-    if(S.pending){
+    let chain=0;
+    while(S.pending){
+     if(++chain>16)throw Error("Catena eventi eccessiva: "+JSON.stringify(S.pending));
      stops++;
      const p=S.pending,ev=pendingEventData();
      if(!ev||!Array.isArray(ev.choices)||!ev.choices.length)throw Error("Evento non risolvibile: "+JSON.stringify(p));
      seen.add(ev.id);
      resolveEvent(0);
      decisions++;
-     if(S.pending)throw Error("Scelta non risolta: "+JSON.stringify(S.pending));
+     if(S.pending?.eventId===p.eventId&&S.pending?.occurrenceKey===p.occurrenceKey)throw Error("Scelta non risolta: "+JSON.stringify(S.pending));
     }
     if(S.expeditionReports?.length){S.expeditionReports=[];}
     const start=S.day;
