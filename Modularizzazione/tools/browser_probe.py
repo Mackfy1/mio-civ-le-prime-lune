@@ -139,6 +139,36 @@ GAME = r'''
       Number.isFinite(r.material)&&Number.isFinite(r.wood);
   } finally {Math.random=random;S=original;WorldGen.install(original.world);}
  });
+ check("preparazione_migrazione_collettiva", () => {
+  const original=S,selected=ui.selected,originalPlan=RouteEngine.plan,originalMarine=RouteEngine.marine,stored=localStorage.getItem("miociv-v162-unified-pilot-local");
+  try {
+   S=JSON.parse(JSON.stringify(original));S.pending=null;ui.selected='r1';
+   const r=S.regions.r1,c=CivEngine.ensure(r);EquipmentEngine.ensure(c);
+   const population=r.pop;
+   if(!(population>0))return false;
+   c.infrastructure.ripari=6;c.shelterRecovery={wood:6,material:3};
+   RouteEngine.plan=()=>({days:2,path:['r1','r2'],km:10});
+   RouteEngine.marine=()=>false;
+   showRelocateCamp();
+   const mode=document.getElementById('relocatePrepMode');
+   if(!mode)return false;
+   mode.value='thorough';
+   const submit=document.getElementById('confirmRelocate');
+   if(!submit||submit.disabled)return false;
+   submit.click();
+   if(c.shelterRelocation?.mode!=='thorough'||Math.abs(c.shelterDismantleTarget-6)>1e-9||!c.shelterConstructionSuspended||r.pop!==population)return false;
+   showRelocateCamp();
+   const blocked=!!document.getElementById('confirmRelocate')?.disabled;
+   const cancel=document.getElementById('cancelRelocatePreparation');
+   if(!blocked||!cancel)return false;
+   cancel.click();
+   return !c.shelterRelocation&&c.shelterDismantleTarget===0&&r.pop===population;
+  } finally {
+   RouteEngine.plan=originalPlan;RouteEngine.marine=originalMarine;
+   if(stored===null)localStorage.removeItem("miociv-v162-unified-pilot-local");else localStorage.setItem("miociv-v162-unified-pilot-local",stored);
+   S=original;ui.selected=selected;WorldGen.install(original.world);closeModal();
+  }
+ });
  check("game_export_json", () => {
   const click = HTMLAnchorElement.prototype.click, pending = S.pending,
    chain = ui.decisionChainActive;
