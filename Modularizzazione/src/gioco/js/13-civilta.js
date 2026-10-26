@@ -131,7 +131,13 @@ const CivEngine={
     // Prenotazione effettiva PRIMA del piano lavorativo: nessuna doppia
      // assegnazione ai ripari e alle normali mansioni.
      const emergency=EmergencyShelterEngine.step(r,c,terrain,seasonName,work);
-     const plan=WorkEngine.plan(r,c,Math.max(0,work-emergency.workUsed),seasonName,directReservation),shares={...plan.assignments};
+     // La preparazione e lo smontaggio impegnano gli abitanti idonei prima della distribuzione dei mestieri.
+     EquipmentEngine.ensure(c);
+     const dismantleTarget=Math.min(c.shelterDismantleTarget||0,c.infrastructure.ripari||0);
+     const dismantlePerPlace=TechnologyEngine.known('ripari-durevoli')?.14:.28;
+     const eligibleCommonWork=Math.max(0,work-emergency.workUsed);
+     const commonWork=Math.min(eligibleCommonWork,dismantleTarget*dismantlePerPlace);
+     const plan=WorkEngine.plan(r,c,Math.max(0,eligibleCommonWork-commonWork),seasonName,directReservation),shares={...plan.assignments};
     if(queuedDirect){
       if(!S.directBreedingPlans||typeof S.directBreedingPlans!=='object')S.directBreedingPlans={};
       delete S.directBreedingPlans[id];
@@ -140,8 +146,10 @@ const CivEngine={
         if(!outcome.invalid)note(outcome.ok?'successo':'avviso',outcome.ok?'Avvicinamento diretto riuscito':'Avvicinamento diretto fallito',outcome.text,id);
       }else note('avviso','Avvicinamento rinviato','Lavoro disponibile nelle coorti autorizzate insufficiente: nessun materiale consumato.',id);
     }
+    // I materiali vengono recuperati con lavoro collettivo riservato, non con la quota Artigianato.
+    const dismantling=EquipmentEngine.dismantleShelters(r,c,commonWork);
     const predatorWork=PredatorIncidentEngine.applyWork(c,shares);
-    const used=Object.values(shares).reduce((a,b)=>a+b,0)+(plan.directReserved||0)+emergency.workUsed;
+    const used=Object.values(shares).reduce((a,b)=>a+b,0)+(plan.directReserved||0)+emergency.workUsed+dismantling.workUsed;
     const equipment=EquipmentEngine.prepare(c,shares);
     const tool=k=>equipment.mult[k]??1;
     const hunt=FaunaEngine.hunt(r,effectiveHunt(id),(shares.caccia||0)*tool('caccia'));
@@ -182,6 +190,7 @@ const CivEngine={
     const experiments=TechnologyEngine.experiment(r,c,shares);
     equipment.target.artigianato=Math.max(0,(equipment.target.artigianato||0)-experiments.workUsed);
     const craft=EquipmentEngine.craft(r,c,shares,equipment,herdPlan.containmentLoad);
+    craft.dismantling=dismantling;
     const clothing={...craft.clothing,distribution:null};
     const discovery=ClothingDiscovery.step({animalGained:Math.max(0,hunt.materials)+Math.max(0,livestockEarly.materials),
       roughProduced:craft.clothing.kind==='rudimentary'?craft.clothing.produced:0,
