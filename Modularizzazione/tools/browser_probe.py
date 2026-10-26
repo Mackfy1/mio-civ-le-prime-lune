@@ -95,6 +95,50 @@ GAME = r'''
    S=original;WorldGen.install(original.world);closeModal();
   }
  });
+ check("smontaggio_collettivo_interfaccia", () => {
+  const original=S,selected=ui.selected,stored=localStorage.getItem("miociv-v162-unified-pilot-local");
+  try {
+   S=JSON.parse(JSON.stringify(original));S.pending=null;ui.selected='r1';
+   const r=S.regions.r1,c=CivEngine.ensure(r);EquipmentEngine.ensure(c);
+   if(!(r.pop>0))return false;
+   c.infrastructure.ripari=Math.max(8,c.infrastructure.ripari);
+   c.shelterRecovery={wood:6,material:3};
+   if(craftRegionSettings('r1').includes('data-shelter-dismantle'))return false;
+   showDismantleShelters();
+   let selector=document.querySelector('[data-shelter-dismantle="r1"]');
+   if(!selector)return false;
+   selector.value='2';selector.dispatchEvent(new Event('change',{bubbles:true}));
+   if(Math.abs(c.shelterDismantleTarget-2)>1e-9||!c.shelterConstructionSuspended)return false;
+   c.shelterDismantleTarget=0;showDismantleShelters();
+   const resume=document.querySelector('[data-resume-shelters="r1"]');
+   if(!resume)return false;
+   resume.click();
+   return c.shelterDismantleTarget===0&&!c.shelterConstructionSuspended;
+  } finally {
+   if(stored===null)localStorage.removeItem("miociv-v162-unified-pilot-local");else localStorage.setItem("miociv-v162-unified-pilot-local",stored);
+   S=original;ui.selected=selected;WorldGen.install(original.world);closeModal();
+  }
+ });
+ check("smontaggio_collettivo_alba", () => {
+  const original=S,random=Math.random;
+  try {
+   S=JSON.parse(JSON.stringify(original));S.pending=null;S.unifiedCatalog.events=[];S.eventPack.events=[];
+   const r=S.regions.r1,c=CivEngine.ensure(r);EquipmentEngine.ensure(c);
+   if(!(r.pop>0)||!(CivEngine.workers(c)>0))return false;
+   r.food=Math.max(1000,r.food);r.wood=Math.max(100,r.wood);r.material=Math.max(100,r.material);
+   c.infrastructure.ripari=8;c.shelterRecovery={wood:8,material:4};
+   c.shelterDismantleTarget=4;c.shelterConstructionSuspended=true;
+   S.priorities={...S.priorities,artigianato:0};
+   S.day+=1;Math.random=()=>.95;
+   const before=c.infrastructure.ripari;
+   CivEngine.workRegion(r,'r1',seasons[season()]);
+   const used=c.last?.workByActivity?.smontaggio||0;
+   return used>0&&c.infrastructure.ripari<before&&c.shelterDismantleTarget<4&&
+      (c.last?.equipment?.dismantling?.workUsed||0)===used &&
+      !(c.last?.equipment?.infrastructureWork?.ripari>0) &&
+      Number.isFinite(r.material)&&Number.isFinite(r.wood);
+  } finally {Math.random=random;S=original;WorldGen.install(original.world);}
+ });
  check("game_export_json", () => {
   const click = HTMLAnchorElement.prototype.click, pending = S.pending,
    chain = ui.decisionChainActive;
