@@ -117,6 +117,7 @@ const EquipmentEngine={
     if(!c.shelterRecovery||typeof c.shelterRecovery!=='object')c.shelterRecovery={wood:0,material:0};
     for(const key of ['wood','material'])c.shelterRecovery[key]=Math.max(0,Number(c.shelterRecovery[key])||0);
     c.shelterDismantleTarget=Math.max(0,Number(c.shelterDismantleTarget)||0);
+    c.shelterConstructionSuspended=c.shelterConstructionSuspended===true;
     if(!c.infrastructureConfig)c.infrastructureConfig={};
     for(const [i,k] of this.infra.entries()){
       c.infrastructure[k]=Math.max(0,Number(c.infrastructure[k])||0);
@@ -151,6 +152,33 @@ const EquipmentEngine={
       if(kind==='ripari'&&c.shelterRecovery){c.shelterRecovery.wood*=1-rate;c.shelterRecovery.material*=1-rate;}
     }
   },
+  dismantleShelters(r,c,commonWork){
+    this.ensure(c);
+    let result={removed:0,workUsed:0,wood:0,material:0};
+    // Smontaggio differito: il lavoro viene realmente sottratto alla produzione.
+    // Non restituisce costi storici non registrati, evitando risorse dal nulla.
+    const target=Math.min(c.shelterDismantleTarget,c.infrastructure.ripari||0);
+    
+    if(target>0&&commonWork>0){
+      const efficient=TechnologyEngine.known('ripari-durevoli');
+      const capacityWork=efficient?.14:.28;
+      const removed=Math.min(target,commonWork/capacityWork);
+      const fraction=(c.infrastructure.ripari||0)>0?removed/c.infrastructure.ripari:0;
+      const rate=efficient?.65:.30;
+      const backWood=Math.min(c.shelterRecovery.wood,c.shelterRecovery.wood*fraction)*rate;
+      const backMaterial=Math.min(c.shelterRecovery.material,c.shelterRecovery.material*fraction)*rate;
+      c.shelterRecovery.wood=Math.max(0,c.shelterRecovery.wood*(1-fraction));
+      c.shelterRecovery.material=Math.max(0,c.shelterRecovery.material*(1-fraction));
+      c.infrastructure.ripari=Math.max(0,c.infrastructure.ripari-removed);
+      c.shelterDismantleTarget=Math.max(0,c.shelterDismantleTarget-removed);
+      r.wood+=backWood;r.material+=backMaterial;
+      const used=removed*capacityWork;
+      result={removed,workUsed:used,wood:backWood,material:backMaterial};
+      if(!efficient)TechnologyEngine.progress('ripari-durevoli',Math.min(.5,removed*.08));
+    }
+    if(c.shelterDismantleTarget>c.infrastructure.ripari)c.shelterDismantleTarget=c.infrastructure.ripari;
+    return result;
+  },
   infrastructureWork(cap,need,lotCapacity,lotWork,progress){
     const deficit=Math.max(0,need-cap);
     if(deficit<=0||lotCapacity<=0||lotWork<=0)return 0;
@@ -166,28 +194,7 @@ const EquipmentEngine={
     const artisans=prepared.target.artigianato||0;
     const perWorker=.25*(.5+manual/100)*(prepared.mult.artigianato||1);
     let availableWork=artisans*perWorker;result.artisanCapacity=availableWork;
-    // Smontaggio differito: il lavoro viene realmente sottratto alla produzione.
-    // Non restituisce costi storici non registrati, evitando risorse dal nulla.
-    const target=Math.min(c.shelterDismantleTarget,c.infrastructure.ripari||0);
-    const dismantlingRequested=target>0;
-    if(target>0&&availableWork>0){
-      const efficient=TechnologyEngine.known('ripari-durevoli');
-      const capacityWork=efficient?.14:.28;
-      const removed=Math.min(target,availableWork/capacityWork);
-      const fraction=(c.infrastructure.ripari||0)>0?removed/c.infrastructure.ripari:0;
-      const rate=efficient?.65:.30;
-      const backWood=Math.min(c.shelterRecovery.wood,c.shelterRecovery.wood*fraction)*rate;
-      const backMaterial=Math.min(c.shelterRecovery.material,c.shelterRecovery.material*fraction)*rate;
-      c.shelterRecovery.wood=Math.max(0,c.shelterRecovery.wood*(1-fraction));
-      c.shelterRecovery.material=Math.max(0,c.shelterRecovery.material*(1-fraction));
-      c.infrastructure.ripari=Math.max(0,c.infrastructure.ripari-removed);
-      c.shelterDismantleTarget=Math.max(0,c.shelterDismantleTarget-removed);
-      r.wood+=backWood;r.material+=backMaterial;
-      const used=removed*capacityWork;availableWork=Math.max(0,availableWork-used);
-      result.dismantling={removed,workUsed:used,wood:backWood,material:backMaterial};
-      if(!efficient)TechnologyEngine.progress('ripari-durevoli',Math.min(.5,removed*.08));
-    }
-    if(c.shelterDismantleTarget>c.infrastructure.ripari)c.shelterDismantleTarget=c.infrastructure.ripari;
+    const dismantlingRequested=c.shelterConstructionSuspended===true||Boolean(c.shelterDismantleTarget>0)||Boolean(c.shelterRelocation);
     let maxP=0;
     for(const k of this.keys){
       result.equipmentProduction[k]=0;
@@ -276,7 +283,7 @@ const EquipmentEngine={
     r.material=material;r.animalMaterial=animal;r.wood=wood;
     result.clothing.stocks={...c.clothing};
     for(const k of this.keys)c.tools[k]=Math.max(0,result.equipmentStock[k]);
-    result.artisansUsed=perWorker>0?Math.min(artisans,(result.production+result.constructionWork+result.clothing.produced+(result.dismantling?.workUsed||0))/perWorker):0;
+    result.artisansUsed=perWorker>0?Math.min(artisans,(result.production+result.constructionWork+result.clothing.produced)/perWorker):0;
     return result;
   }
 };
