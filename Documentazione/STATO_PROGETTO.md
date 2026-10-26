@@ -1,5 +1,10 @@
 # Stato ufficiale — Mio Civ — Le Prime Lune
 
+## Catalogo eventi ufficiale nel Gioco e collaudo 110 albe (26 ottobre 2026)
+
+Le build del Gioco incorporano direttamente il JSON editoriale approvato `Modularizzazione/src/atlante/dati/atlasEmbeddedProjectData.json` come dati dichiarativi, non come editor. `UnifiedCatalog44.default()` usa `catalog` di quel progetto: le nuove partite partono con i 49 eventi integrati e `eventLab.enabled=true`. Il Gioco conserva l'importazione esplicita di cataloghi personalizzati. Il collaudo browser copre 110 albe con catene di decisioni, oltre ai test precedenti. Le decisioni in sospeso arrestano intenzionalmente il tempo fino alla risoluzione; non sono malfunzionamenti della velocità. Salvataggi precedenti con cataloghi vuoti non vengono migrati automaticamente in questa fase di sviluppo.
+
+
 ## Ripari durevoli e smontaggio controllato (25 ottobre 2026)
 
 La tecnologia `ripari-durevoli` è stata aggiunta al `TechnologyEngine` con lo stesso modello delle altre scoperte: esperienza passiva da costruzione/smontaggio, eventi osservativi e disponibilità della sperimentazione, autorizzazione del giocatore, costi reali e scoperta probabilistica. Quattro eventi dichiarativi dell'Atlante la alimentano senza anticipazioni al giocatore. La sua scheda nel Catalogo delle tecnologie è contrassegnata come implementata; i collegamenti evento-tecnologia restano derivati dalle azioni.
