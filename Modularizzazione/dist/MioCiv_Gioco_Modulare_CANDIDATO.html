@@ -14379,7 +14379,7 @@ function validate(raw){
   if(t.schema!=='miociv-technology-catalog/1.0'||!Array.isArray(t.basics)||t.basics.length!==14||!Array.isArray(t.technologies))throw Error('Catalogo tecnologie non valido');
   const known=new Set(t.basics.map(x=>x.id)),ids=new Set();
   if(known.size!==14||t.basics.some(x=>typeof x.id!=='string'||typeof x.title!=='string'||typeof x.description!=='string'))throw Error('Conoscenze iniziali non valide');
-  for(const x of t.technologies){if(!x||typeof x.id!=='string'||ids.has(x.id)||!Array.isArray(x.prerequisites)||!Array.isArray(x.domains)||!Array.isArray(x.effects)||typeof x.title!=='string'||typeof x.description!=='string'||typeof x.discovery!=='string'||typeof x.historicalNotes!=='string'||typeof x.diffusion!=='string'||typeof x.group!=='string'||typeof x.kind!=='string'||x.effects.some(e=>e.status!=='proposto'||e.parameter!==null||typeof e.description!=='string'))throw Error('Tecnologia non valida');ids.add(x.id);}
+  for(const x of t.technologies){if(!x||typeof x.id!=='string'||ids.has(x.id)||!Array.isArray(x.prerequisites)||!Array.isArray(x.domains)||!Array.isArray(x.effects)||typeof x.title!=='string'||typeof x.description!=='string'||typeof x.discovery!=='string'||typeof x.historicalNotes!=='string'||typeof x.diffusion!=='string'||typeof x.group!=='string'||typeof x.kind!=='string'||x.effects.some(e=>!e||typeof e.description!=='string'||!((e.status==='proposto'&&e.parameter===null)||(e.status==='implementato'&&typeof e.parameter==='string'&&e.parameter.length>0))))throw Error('Tecnologia non valida');ids.add(x.id);}
   for(const x of t.technologies)for(const id of x.prerequisites)if(!known.has(id)&&!ids.has(id))throw Error('Prerequisito tecnologico non valido');
   technologies=copy(t);
  }
