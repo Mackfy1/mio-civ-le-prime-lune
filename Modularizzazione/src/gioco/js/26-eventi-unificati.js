@@ -173,7 +173,11 @@ const UnifiedCatalog44={
  baseline:[],
 
  clean(p){return UnifiedCatalogRules44.clean(Array.isArray(p?.events)?{...p,events:p.events.filter(e=>e.mode!=='native-presentation')}:p,[],{},[]);},
- default(){return this.clean(this.original);},
+ default(){
+  const el=document.getElementById('officialAtlasProjectData');
+  if(el){const project=JSON.parse(el.textContent);return this.clean(project.catalog);}
+  return this.clean(this.original);
+ },
  current(){return S.unifiedCatalog;},
  install(input){
   if(S.pending)throw Error('Completa la decisione obbligatoria prima di importare.');
