@@ -117,6 +117,7 @@ const EquipmentEngine={
     if(!c.shelterRecovery||typeof c.shelterRecovery!=='object')c.shelterRecovery={wood:0,material:0};
     for(const key of ['wood','material'])c.shelterRecovery[key]=Math.max(0,Number(c.shelterRecovery[key])||0);
     c.shelterDismantleTarget=Math.max(0,Number(c.shelterDismantleTarget)||0);
+    c.shelterConstructionSuspended=c.shelterConstructionSuspended===true;
     if(!c.infrastructureConfig)c.infrastructureConfig={};
     for(const [i,k] of this.infra.entries()){
       c.infrastructure[k]=Math.max(0,Number(c.infrastructure[k])||0);
@@ -193,7 +194,7 @@ const EquipmentEngine={
     const artisans=prepared.target.artigianato||0;
     const perWorker=.25*(.5+manual/100)*(prepared.mult.artigianato||1);
     let availableWork=artisans*perWorker;result.artisanCapacity=availableWork;
-    const dismantlingRequested=Boolean(c.shelterDismantleTarget>0);
+    const dismantlingRequested=c.shelterConstructionSuspended===true||Boolean(c.shelterDismantleTarget>0)||Boolean(c.shelterRelocation);
     let maxP=0;
     for(const k of this.keys){
       result.equipmentProduction[k]=0;
