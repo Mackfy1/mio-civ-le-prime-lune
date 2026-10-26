@@ -20,7 +20,38 @@ GAME = r'''
   typeof FoodDistributionEngine === "object" && typeof UnifiedCatalogRules44 === "object");
  check("social_state", () => !!SocialEngine.normalize(S.social).philosophy);
  check("native_slots_import_empty", () => NativeSlots.clean(NativeSlots.empty()).patches.length === 0);
- check("no_legacy_event_registry", () => Object.keys(NativeSlotRegistry).length === 0 && S.unifiedCatalog.events.length === 0);
+ check("no_legacy_event_registry", () => Object.keys(NativeSlotRegistry).length === 0 && S.unifiedCatalog.events.length === 49 && S.eventLab.enabled===true);
+ check("catalogo_ufficiale_49_eventi", () => {
+  const raw=JSON.parse(document.getElementById('officialAtlasProjectData').textContent);
+  return raw.catalog.events.length===49&&S.eventLab.enabled===true&&S.unifiedCatalog.events.length===49;
+ });
+ check("100_albe_catalogo_eventi_e_decisioni", () => {
+  const original=S,random=Math.random;
+  try {
+   S=baseState('excel');S.pending=null;S.expeditionReports=[];S.returnDecisions=[];
+   S.eventLab.enabled=true;S.eventLab.ledger={};S.eventLab.lastActivationDay=-1;
+   let decisions=0,seen=new Set(),stops=0;
+   Math.random=()=>.11;
+   for(let n=0;n<110;n++){
+    let chain=0;
+    while(S.pending){
+     if(++chain>16)throw Error("Catena eventi eccessiva: "+JSON.stringify(S.pending));
+     stops++;
+     const p=S.pending,ev=pendingEventData();
+     if(!ev||!Array.isArray(ev.choices)||!ev.choices.length)throw Error("Evento non risolvibile: "+JSON.stringify(p));
+     seen.add(ev.id);
+     resolveEvent(0);
+     decisions++;
+     if(S.pending?.eventId===p.eventId&&S.pending?.occurrenceKey===p.occurrenceKey)throw Error("Scelta non risolta: "+JSON.stringify(S.pending));
+    }
+    if(S.expeditionReports?.length){S.expeditionReports=[];}
+    const start=S.day;
+    tick();
+    if(S.day!==start+1)throw Error("Alba ferma: "+S.day+" giorno "+n);
+   }
+   if(!(S.day===111&&decisions>0&&stops>0&&seen.size>0&&S.unifiedCatalog.events.length===49))throw Error("Stato conclusivo "+JSON.stringify({day:S.day,decisions,stops,seen:[...seen],events:S.unifiedCatalog.events.length}));return true;
+  } finally {Math.random=random;S=original;WorldGen.install(original.world);closeModal();}
+ });
  check("game_save_json", () => {
   const ok = save(true);
   const raw = localStorage.getItem("miociv-v162-unified-pilot-local");
@@ -187,7 +218,7 @@ GAME = r'''
   const before=S;
   try {
    S=JSON.parse(JSON.stringify(before));
-   S.pending=null;S.expeditions=[];S.expeditionReports=[];S.returnDecisions=[];
+   S.pending=null;S.expeditions=[];S.expeditionReports=[];S.returnDecisions=[];S.unifiedCatalog.events=[];
    const initial=S.day;
    for(let i=0;i<15;i++)if(!tick()||S.pending)return false;
    return S.day===initial+15 && S.unifiedCatalog.events.length===0;
