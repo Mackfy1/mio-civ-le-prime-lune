@@ -52,6 +52,21 @@ GAME = r'''
    if(!(S.day===111&&decisions>0&&stops>0&&seen.size>0&&S.unifiedCatalog.events.length===49))throw Error("Stato conclusivo "+JSON.stringify({day:S.day,decisions,stops,seen:[...seen],events:S.unifiedCatalog.events.length}));return true;
   } finally {Math.random=random;S=original;WorldGen.install(original.world);closeModal();}
  });
+ check("import_progetto_atlante_tecnologie", () => {
+  const original=S,stored=localStorage.getItem("miociv-v162-unified-pilot-local");
+  try {
+   S=JSON.parse(JSON.stringify(original));S.pending=null;
+   const raw=JSON.parse(document.getElementById('officialAtlasProjectData').textContent);
+   const project={schema:'miociv-atlas-project/1.0',institutions:raw.institutions,events:raw.catalog,religions:raw.religions,technologies:__TECH_CATALOG__};
+   const validated=MioCivAtlasProject.validate(project);
+   if(!validated.technologies||!validated.technologies.technologies.some(t=>t.id==='ripari-durevoli'&&t.effects.some(e=>e.status==='implementato')))return false;
+   MioCivAtlasProject.install(project);
+   return S.unifiedCatalog.events.length===49&&S.eventLab.enabled===true;
+  } finally {
+   if(stored===null)localStorage.removeItem("miociv-v162-unified-pilot-local");else localStorage.setItem("miociv-v162-unified-pilot-local",stored);
+   S=original;WorldGen.install(original.world);
+  }
+ });
  check("game_save_json", () => {
   const ok = save(true);
   const raw = localStorage.getItem("miociv-v162-unified-pilot-local");
@@ -323,6 +338,8 @@ def main():
             if len(events) != 2:
                 raise ValueError("Mancano i due eventi Cucitura nel progetto Atlante")
             probe = probe.replace("__CUCITURA_EVENTS__", json.dumps({"schema":project["catalog"]["schema"], "version":"collaudo-cucitura", "events":events},ensure_ascii=False))
+            tech = json.loads((ROOT / "src/atlante/dati/technologyCatalogData.json").read_text(encoding="utf-8"))
+            probe = probe.replace("__TECH_CATALOG__", json.dumps(tech,ensure_ascii=False))
 
         idx = original.rfind(b"</body>")
         if idx == -1:
