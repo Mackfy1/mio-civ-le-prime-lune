@@ -23,6 +23,12 @@
       ]
     },
     {
+      "marker": "__MIOCIV_OFFICIAL_ATLAS_DATA__",
+      "files": [
+        "src/atlante/dati/atlasEmbeddedProjectData.json"
+      ]
+    },
+    {
       "marker": "__MIOCIV_GAME_DATA_1__",
       "files": [
         "src/gioco/dati/unifiedCatalogData.json"
