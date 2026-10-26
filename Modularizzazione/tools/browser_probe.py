@@ -36,18 +36,18 @@ GAME = r'''
     if(S.pending){
      stops++;
      const p=S.pending,ev=pendingEventData();
-     if(!ev||!Array.isArray(ev.choices)||!ev.choices.length)return false;
+     if(!ev||!Array.isArray(ev.choices)||!ev.choices.length)throw Error("Evento non risolvibile: "+JSON.stringify(p));
      seen.add(ev.id);
      resolveEvent(0);
      decisions++;
-     if(S.pending)return false;
+     if(S.pending)throw Error("Scelta non risolta: "+JSON.stringify(S.pending));
     }
     if(S.expeditionReports?.length){S.expeditionReports=[];}
     const start=S.day;
     tick();
-    if(S.day!==start+1)return false;
+    if(S.day!==start+1)throw Error("Alba ferma: "+S.day+" giorno "+n);
    }
-   return S.day===111&&decisions>0&&stops>0&&seen.size>0&&S.unifiedCatalog.events.length===49;
+   if(!(S.day===111&&decisions>0&&stops>0&&seen.size>0&&S.unifiedCatalog.events.length===49))throw Error("Stato conclusivo "+JSON.stringify({day:S.day,decisions,stops,seen:[...seen],events:S.unifiedCatalog.events.length}));return true;
   } finally {Math.random=random;S=original;WorldGen.install(original.world);closeModal();}
  });
  check("game_save_json", () => {
