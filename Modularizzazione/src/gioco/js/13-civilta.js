@@ -187,6 +187,7 @@ const CivEngine={
     const infrastructureBefore=Object.fromEntries(EquipmentEngine.infra.map(k=>[k,Number(c.infrastructure[k])||0]));
     ClothingEngine.wear(c);
     EquipmentEngine.wearHousing(c);
+    const rudimentaryBeforeCraft=Math.max(0,Number(c.clothing?.rudimentary)||0);
     const experiments=TechnologyEngine.experiment(r,c,shares);
     equipment.target.artigianato=Math.max(0,(equipment.target.artigianato||0)-experiments.workUsed);
     const craft=EquipmentEngine.craft(r,c,shares,equipment,herdPlan.containmentLoad);
@@ -197,6 +198,30 @@ const CivEngine={
       sewnProduced:craft.clothing.kind==='sewn'?craft.clothing.produced:0});
     // La scoperta e' applicata una sola volta da TechnologyEngine.experiment.
     if(craft.infrastructureWork?.ripari>0)TechnologyEngine.progress('prime-abitazioni',Math.min(.5,craft.infrastructureWork.ripari*.04));
+    // Storico delle attivita' realmente eseguite, non stime a partire dalle scorte.
+    // Idempotenza per alba e insediamento; stato persistente nel salvataggio della comunita'.
+    if(!c.technologyExperience||typeof c.technologyExperience!=='object')c.technologyExperience={};
+    const hx=c.technologyExperience;
+    if(hx.lastDayRecorded!==S.day){
+      const add=(key,value)=>{hx[key]=Math.max(0,Number(hx[key])||0)+Math.max(0,Number(value)||0);};
+      const rough=Math.max(0,(Number(c.clothing?.rudimentary)||0)-rudimentaryBeforeCraft);
+      const built=Math.max(0,(Number(c.infrastructure?.ripari)||0)-(Number(infrastructureBefore.ripari)||0));
+      const dismantled=Math.max(0,Number(dismantling.removed)||0);
+      const recovered=Math.max(0,Number(dismantling.wood)||0)+Math.max(0,Number(dismantling.material)||0);
+      add('animalRecovered',Math.max(0,Number(hunt.materials)||0)+Math.max(0,Number(livestockEarly.materials)||0));
+      add('roughProduced',rough);
+      add('roughDays',rough>1e-9?1:0);
+      add('shelterBuilt',built);
+      add('shelterWork',Math.max(0,Number(craft.infrastructureWork?.ripari)||0));
+      add('shelterDismantled',dismantled);
+      add('dismantleDays',dismantled>1e-9?1:0);
+      add('recoveredMaterials',recovered);
+      add('recoveryDays',recovered>1e-9?1:0);
+      // La misura cumulativa dell'usura richiede uno snapshot immediatamente prima di wearHousing.
+      // Non dedurre usura da costruzioni o smontaggi effettuati nello stesso giorno.
+      add('shelterOccupiedDays',c.pop>0&&(Number(c.infrastructure?.ripari)||0)>0?1:0);
+      hx.lastDayRecorded=S.day;
+    }
     const madeTools=craft.production,construction=craft.construction;
     const foodAvailable=Math.max(0,foodStart+foodGather+hunt.food+fish+harvest+livestockEarly.food);
     const need=this.ration(c);
