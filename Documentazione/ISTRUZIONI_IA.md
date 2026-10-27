@@ -86,3 +86,13 @@ La conclusione presenta un **epilogo storico** fondato sui fatti registrati (pop
 **I 300 anni sono un orizzonte di bilanciamento**, non un calendario di sblocco delle tecnologie e degli eventi: le scoperte dipendono da esperienza, ambiente, opportunità e decisioni. Evitare progressi forzati per raggiungere il termine. La durata reale della sessione dipenderà dalle velocità di avanzamento e dalle pause decisionali.
 
 **Stato tecnico:** decisione documentata; non attestare che la condizione di fine partita o l'epilogo siano già implementati. Prima di intervenire sul motore verificare il calendario e il passaggio delle albe, i salvataggi e il comportamento di fine partita; introdurre la modifica in una candidata separata, con test appropriati.
+
+### Tempo assoluto e calendario conosciuto — integrazione del 27 ottobre 2026
+
+- **Tempo assoluto del motore:** dalla prima alba fino al massimo di **300 anni complessivi**, conteggiati secondo il calendario interno reale del Gioco. Questo limite non dipende da tecnologie, eventi, calendari adottati o perdita delle conoscenze; non va azzerato o posticipato.
+- **Percezione della comunità:** inizialmente il giocatore vede soltanto riferimenti temporali effettivamente conosciuti (albe, stagioni, ricorrenze). Non esporre un anno assoluto onnisciente nell'interfaccia ordinaria.
+- **Misurazione degli anni:** il conteggio calendariale esplicito emerge da una o più conoscenze/tecnologie da progettare nell'Atlante con osservazioni, prove e condizioni coerenti; non rappresenta uno sblocco automatico a data fissa.
+- **Epoca del calendario:** quando la comunità adotta una datazione, il calendario visibile può partire da un nuovo riferimento (es. Anno 1 della prima datazione), senza rivelare retroattivamente i decenni assoluti trascorsi. Eventuali revisioni o calendari alternativi non mutano il tempo simulato.
+- **Fine partita:** raggiunti 300 anni assoluti, il Gioco conclude e genera l'epilogo; non è necessario che la comunità abbia imparato a contare gli anni. L'epilogo può utilizzare i dati storici interni, distinguendo la ricostruzione finale dal sapere posseduto durante la partita.
+
+**Stato:** principio progettuale vincolante; il calendario culturale e il blocco automatico a 300 anni non sono per questo dichiarati implementati o testati.
