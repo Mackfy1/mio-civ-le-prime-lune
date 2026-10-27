@@ -153,6 +153,11 @@ const UnifiedCatalogRules44={
        continue;
       }
 
+      if(a?.op==='agriculture.sowing.offer'){
+       if(raw.schema!==this.schema||!this.exact(a,['op']))
+        throw Error('Offerta di semina non valida: '+e.id);
+       continue;
+      }
       if(a?.op==='technology.experiment.unlock'){
        if(raw.schema!==this.schema||!this.exact(a,['op','technology'])||
           !['cucitura-pelli','prime-abitazioni','ripari-durevoli'].includes(a.technology))
