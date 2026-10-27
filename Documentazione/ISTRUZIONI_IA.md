@@ -63,3 +63,16 @@ Una IA alla volta modifica la **stessa linea ufficiale**. Non lavorare in parall
 ## 7. Fonte tecnica ufficiale dopo la modularizzazione
 
 Dal 20 ottobre 2026 modificare solo `Modularizzazione/src/` e configurazioni pertinenti. Non modificare a mano gli HTML finali; rigenerarli con `python3 Modularizzazione/tools/build.py` e usare `--allow-changes` esclusivamente per cambiamenti intenzionali e tracciati in una nuova candidata. Verificare `python3 Modularizzazione/tools/build.py --check`, `node Modularizzazione/tools/test_static.mjs` e, se presente Chromium, `python3 Modularizzazione/tools/browser_probe.py`. Conservare due HTML standalone offline, uno per il Gioco e uno per l'Atlante. Non dichiarare verificate le 11 schede sociali o le migrazioni con veri salvataggi legacy sulla sola base dei test di architettura.
+
+## Vincolo progettuale trasversale — Scoperta e conoscenza (27 ottobre 2026)
+
+**Obbligatorio per qualsiasi IA e contributore:** prima di progettare o modificare tecnologie, eventi, condizioni, interfaccia della conoscenza o simulazioni collegate, leggere e rispettare integralmente [MIOCIV_PRINCIPI_FONDAMENTALI_SCOPERTA_E_CONOSCENZA.md](MIOCIV_PRINCIPI_FONDAMENTALI_SCOPERTA_E_CONOSCENZA.md). Questo documento integra i principi non negoziabili già presenti e prevale sulle proposte narrative incompatibili; non sostituisce il codice effettivo né autorizza modifiche non richieste.
+
+- Il giocatore apprende assieme alla comunità: nessuna anticipazione di tecnologie, probabilità, formule o certezze sconosciute alla civiltà.
+- Separare sempre fenomeni reali, osservazioni, ipotesi anche false, esperienza, conoscenza acquisita e capacità tecnologiche.
+- Progettare eventi come occasioni di osservazione, decisione e sperimentazione, non come sblocchi automatici. Fallimenti e risultati devono fornire indizi comprensibili senza divulgare dati nascosti.
+- Non imporre agricoltura, sedentarietà o una progressione tecnologica lineare; preservare alternative nomadi, venatorie, di pesca, raccolta e miste.
+- Atlante = dati dichiarativi modificabili; Gioco = verifica e simulazione; operazioni tipizzate validate, mai codice eseguibile nel JSON o duplicazione degli effetti dei motori.
+- Procedere tecnologia per tecnologia: scheda originale → prerequisiti e osservazioni → motori e operazioni → eventi e scelte → integrazione e test. Distinguere progetto, implementazione e certificazione.
+
+**Verifica obbligatoria nei rapporti:** dichiarare esplicitamente se la modifica rispetta ciascun vincolo pertinente e motivare ogni eccezione prima di proporla all'utente. Nessuna versione candidata diventa ufficiale soltanto in virtù di questo aggiornamento documentale.
