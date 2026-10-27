@@ -187,6 +187,8 @@ const CivEngine={
     const infrastructureBefore=Object.fromEntries(EquipmentEngine.infra.map(k=>[k,Number(c.infrastructure[k])||0]));
     ClothingEngine.wear(c);
     EquipmentEngine.wearHousing(c);
+    const shelterAfterWear=Math.max(0,Number(c.infrastructure?.ripari)||0);
+    const shelterWearToday=Math.max(0,(Number(infrastructureBefore.ripari)||0)-shelterAfterWear);
     const rudimentaryBeforeCraft=Math.max(0,Number(c.clothing?.rudimentary)||0);
     const experiments=TechnologyEngine.experiment(r,c,shares);
     equipment.target.artigianato=Math.max(0,(equipment.target.artigianato||0)-experiments.workUsed);
@@ -205,7 +207,7 @@ const CivEngine={
     if(hx.lastDayRecorded!==S.day){
       const add=(key,value)=>{hx[key]=Math.max(0,Number(hx[key])||0)+Math.max(0,Number(value)||0);};
       const rough=Math.max(0,(Number(c.clothing?.rudimentary)||0)-rudimentaryBeforeCraft);
-      const built=Math.max(0,(Number(c.infrastructure?.ripari)||0)-(Number(infrastructureBefore.ripari)||0));
+      const built=Math.max(0,(Number(c.infrastructure?.ripari)||0)-shelterAfterWear);
       const dismantled=Math.max(0,Number(dismantling.removed)||0);
       const recovered=Math.max(0,Number(dismantling.wood)||0)+Math.max(0,Number(dismantling.material)||0);
       add('animalRecovered',Math.max(0,Number(hunt.materials)||0)+Math.max(0,Number(livestockEarly.materials)||0));
@@ -213,6 +215,7 @@ const CivEngine={
       add('roughDays',rough>1e-9?1:0);
       add('shelterBuilt',built);
       add('shelterWork',Math.max(0,Number(craft.infrastructureWork?.ripari)||0));
+      add('shelterWear',shelterWearToday);
       add('shelterDismantled',dismantled);
       add('dismantleDays',dismantled>1e-9?1:0);
       add('recoveredMaterials',recovered);
