@@ -1,5 +1,16 @@
 # Stato ufficiale — Mio Civ — Le Prime Lune
 
+## Durata standard e conclusione della partita — decisione del 27 ottobre 2026
+
+**Decisione progettuale approvata:** una partita standard di Mio Civ — Le Prime Lune termina al compimento di **300 anni simulati** secondo il calendario effettivamente implementato nel Gioco. L'estinzione della comunità può concludere la partita anticipatamente.
+
+La conclusione presenta un **epilogo storico** fondato sui fatti registrati (popolazione, conoscenze, istituzioni, territorio, migrazioni, cultura e crisi), senza attribuire automaticamente una vittoria al raggiungimento di una soglia demografica o tecnologica. La crescita fino a circa 1.000–2.000 abitanti è un possibile esito, non una condizione di vittoria e non un risultato garantito. Nomadismo e altre traiettorie di sviluppo restano valide.
+
+**I 300 anni sono un orizzonte di bilanciamento**, non un calendario di sblocco delle tecnologie e degli eventi: le scoperte dipendono da esperienza, ambiente, opportunità e decisioni. Evitare progressi forzati per raggiungere il termine. La durata reale della sessione dipenderà dalle velocità di avanzamento e dalle pause decisionali.
+
+**Stato tecnico:** decisione documentata; non attestare che la condizione di fine partita o l'epilogo siano già implementati. Prima di intervenire sul motore verificare il calendario e il passaggio delle albe, i salvataggi e il comportamento di fine partita; introdurre la modifica in una candidata separata, con test appropriati.
+
+
 ## Decisione progettuale vincolante — Scoperta e conoscenza (27 ottobre 2026)
 
 **Approvata dall'utente e recepita nella documentazione ufficiale.** Fonte: [MIOCIV_PRINCIPI_FONDAMENTALI_SCOPERTA_E_CONOSCENZA.md](MIOCIV_PRINCIPI_FONDAMENTALI_SCOPERTA_E_CONOSCENZA.md); obblighi operativi in [ISTRUZIONI_IA.md](ISTRUZIONI_IA.md) e vincoli architetturali in [ARCHITETTURA.md](ARCHITETTURA.md).
