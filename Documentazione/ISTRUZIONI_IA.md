@@ -76,3 +76,13 @@ Dal 20 ottobre 2026 modificare solo `Modularizzazione/src/` e configurazioni per
 - Procedere tecnologia per tecnologia: scheda originale → prerequisiti e osservazioni → motori e operazioni → eventi e scelte → integrazione e test. Distinguere progetto, implementazione e certificazione.
 
 **Verifica obbligatoria nei rapporti:** dichiarare esplicitamente se la modifica rispetta ciascun vincolo pertinente e motivare ogni eccezione prima di proporla all'utente. Nessuna versione candidata diventa ufficiale soltanto in virtù di questo aggiornamento documentale.
+
+## Durata standard e conclusione della partita — decisione del 27 ottobre 2026
+
+**Decisione progettuale approvata:** una partita standard di Mio Civ — Le Prime Lune termina al compimento di **300 anni simulati** secondo il calendario effettivamente implementato nel Gioco. L'estinzione della comunità può concludere la partita anticipatamente.
+
+La conclusione presenta un **epilogo storico** fondato sui fatti registrati (popolazione, conoscenze, istituzioni, territorio, migrazioni, cultura e crisi), senza attribuire automaticamente una vittoria al raggiungimento di una soglia demografica o tecnologica. La crescita fino a circa 1.000–2.000 abitanti è un possibile esito, non una condizione di vittoria e non un risultato garantito. Nomadismo e altre traiettorie di sviluppo restano valide.
+
+**I 300 anni sono un orizzonte di bilanciamento**, non un calendario di sblocco delle tecnologie e degli eventi: le scoperte dipendono da esperienza, ambiente, opportunità e decisioni. Evitare progressi forzati per raggiungere il termine. La durata reale della sessione dipenderà dalle velocità di avanzamento e dalle pause decisionali.
+
+**Stato tecnico:** decisione documentata; non attestare che la condizione di fine partita o l'epilogo siano già implementati. Prima di intervenire sul motore verificare il calendario e il passaggio delle albe, i salvataggi e il comportamento di fine partita; introdurre la modifica in una candidata separata, con test appropriati.
