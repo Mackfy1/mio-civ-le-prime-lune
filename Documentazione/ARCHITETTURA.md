@@ -80,3 +80,17 @@ In futuro converrebbe dividere il monolite HTML in moduli per economia, demograf
 ## G. Architettura di sviluppo ufficiale — 20 ottobre 2026
 
 I paragrafi A-F descrivono l'architettura storica v1.61. Da ora la fonte tecnica e `Modularizzazione/src/`: 40 frammenti JavaScript Gioco, 13 Atlante, CSS, JSON e template distinti; `Modularizzazione/config/` conserva l'ordine delle inserzioni, `Modularizzazione/tools/build.py` genera due HTML autonomi offline in `Modularizzazione/dist/`. I frammenti JS non sono ESM e non sono eseguiti individualmente. Alcune macrosezioni restano intenzionalmente contigue. Distinguere la promozione dell'architettura dal collaudo funzionale incompleto delle candidate v1.62.101/v5.64. Rapporto in `Documentazione/Candidati/RAPPORTO_MODULARIZZAZIONE_LOSSLESS_2026_10_20.md`.
+
+## H. Vincoli architetturali sulla scoperta e sulla conoscenza — 27 ottobre 2026
+
+Riferimento normativo del progetto: [Principi fondamentali — Scoperta e conoscenza](MIOCIV_PRINCIPI_FONDAMENTALI_SCOPERTA_E_CONOSCENZA.md). Questa sezione è **vincolante per gli sviluppi futuri**; i paragrafi storici A–F descrivono versioni precedenti e non autorizzano una UI onnisciente.
+
+1. **Verità simulata vs conoscenza percepita.** I motori conservano stato fisico e regole indipendenti dal sapere dei gruppi. La presentazione al giocatore usa soltanto osservazioni, ipotesi, esperienze e conoscenze disponibili alla comunità; non leggere direttamente variabili nascoste per rivelarne spiegazioni o probabilità.
+2. **Modello concettuale distinto.** Osservazione, ipotesi (anche errata), esperienza accumulata, conoscenza e tecnologia sono stati/concetti differenti. Non trattare un evento come sinonimo di tecnologia scoperta o un livello numerico come verità nota.
+3. **Scoperta emergente.** Le tecnologie possono avere più percorsi di apprendimento, prove fallite e risultati differiti. Lo sblocco deve derivare da condizioni ed esperimenti realmente risolti dal Gioco; nessuna risposta editoriale garantisce da sola una tecnologia, salvo un meccanismo esplicitamente progettato e approvato.
+4. **Confine Atlante–Gioco.** L'Atlante possiede testi, eventi, condizioni, scelte, concatenamenti e dichiarazioni tecnologiche editabili; gli adattatori validano operazioni tipizzate e i motori competenti applicano gli effetti una sola volta. Nessuna formula concorrente per consumo, crescita, deterioramento o altre conseguenze già governate dal Gioco.
+5. **Diversità delle civiltà.** Ambiente, conoscenze e risorse governano le possibilità: agricoltura e sedentarietà non sono requisiti universali o percorsi obbligati. Le comunità nomadi conservano saperi; i terreni e le infrastrutture restano legati alle regioni secondo le regole dei motori.
+6. **Informazione progressiva e verificabile.** Le interfacce non devono rivelare tecnologie ignote, percentuali reali di successo o cause nascoste. Devono però offrire riscontri osservabili dei tentativi, così da consentire apprendimento invece di casualità incomprensibile.
+7. **Evoluzione controllata.** Una nuova meccanica richiede intervento esplicito nei motori e nei contratti condivisi, non codice nei cataloghi narrativi. Per ciascuna tecnologia usare matrice prerequisiti → operazioni → adattatore → motore → effetto, con test di mancata doppia applicazione.
+
+Questi sono **vincoli di design e implementazione**, non un'affermazione che tutti i motori correnti li soddisfino già. Ogni scostamento osservato va registrato e corretto in una candidata verificata; non riscrivere retroattivamente la cronologia tecnica.
