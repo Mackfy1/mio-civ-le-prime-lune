@@ -2905,6 +2905,158 @@
           "maxOccurrences": 1,
           "cooldownFrom": "resolved"
         }
+      },
+      {
+        "mode": "registry",
+        "id": "agricoltura-semi-dispersi",
+        "title": "Semi nella terra",
+        "text": "Durante la raccolta, alcuni semi cadono fra la terra smossa. Qualcuno nota che non tutti rimangono sulla superficie. Non è ancora chiaro che cosa accadrà.",
+        "conditions": [
+          {
+            "op": "work.observed",
+            "target": "main",
+            "metric": "performed",
+            "activity": "raccolta",
+            "compare": "gte",
+            "value": 0.01
+          }
+        ],
+        "choices": [
+          {
+            "id": "osservare",
+            "label": "Ricordare il luogo",
+            "description": "Alcuni raccoglitori terranno a mente il punto in cui sono caduti i semi.",
+            "actions": []
+          },
+          {
+            "id": "proseguire",
+            "label": "Continuare la raccolta",
+            "description": "La comunità non dedica particolare attenzione ai semi dispersi.",
+            "actions": []
+          }
+        ],
+        "delivery": "decision",
+        "activation": {
+          "mode": "once",
+          "chance": 25,
+          "cooldownDays": 0,
+          "maxOccurrences": 1,
+          "cooldownFrom": "resolved"
+        }
+      },
+      {
+        "mode": "registry",
+        "id": "agricoltura-germogli-spontanei",
+        "title": "Piccoli germogli",
+        "text": "Fra le piante selvatiche compaiono nuovi germogli. C'è chi si domanda da dove siano arrivati e se abbiano qualche relazione con i semi incontrati durante la raccolta.",
+        "conditions": [
+          {
+            "op": "work.observed",
+            "target": "main",
+            "metric": "performed",
+            "activity": "raccolta",
+            "compare": "gte",
+            "value": 0.01
+          }
+        ],
+        "choices": [
+          {
+            "id": "confrontare",
+            "label": "Osservare dove crescono",
+            "description": "I raccoglitori confrontano terreni e germogli, senza trarre ancora conclusioni sicure.",
+            "actions": []
+          },
+          {
+            "id": "rimandare",
+            "label": "Non fermarsi",
+            "description": "L'osservazione rimane un ricordo incerto.",
+            "actions": []
+          }
+        ],
+        "delivery": "decision",
+        "activation": {
+          "mode": "once",
+          "chance": 25,
+          "cooldownDays": 0,
+          "maxOccurrences": 1,
+          "cooldownFrom": "resolved"
+        }
+      },
+      {
+        "mode": "registry",
+        "id": "agricoltura-terreni-diversi",
+        "title": "Non tutte le piante crescono uguali",
+        "text": "Le piante incontrate nei diversi luoghi non sembrano svilupparsi nello stesso modo. Alcune hanno foglie vigorose, altre appaiono deboli. Le cause non sono ancora note.",
+        "conditions": [
+          {
+            "op": "work.observed",
+            "target": "main",
+            "metric": "performed",
+            "activity": "raccolta",
+            "compare": "gte",
+            "value": 0.01
+          }
+        ],
+        "choices": [
+          {
+            "id": "confrontare",
+            "label": "Confrontare i luoghi",
+            "description": "La comunità presta attenzione alle differenze che incontra durante le raccolte successive.",
+            "actions": []
+          },
+          {
+            "id": "ignorare",
+            "label": "Seguire il percorso abituale",
+            "description": "Si continua a cercare ciò che già cresce, senza tentare di spiegare le differenze.",
+            "actions": []
+          }
+        ],
+        "delivery": "decision",
+        "activation": {
+          "mode": "once",
+          "chance": 25,
+          "cooldownDays": 0,
+          "maxOccurrences": 1,
+          "cooldownFrom": "resolved"
+        }
+      },
+      {
+        "mode": "registry",
+        "id": "agricoltura-cure-ipotesi",
+        "title": "Una mano alle piante",
+        "text": "Osservando le piante selvatiche, qualcuno propone che liberare lo spazio intorno ai germogli o proteggerli dal passaggio possa aiutarli. Nessuno sa ancora se la proposta funzionerà.",
+        "conditions": [
+          {
+            "op": "work.observed",
+            "target": "main",
+            "metric": "performed",
+            "activity": "raccolta",
+            "compare": "gte",
+            "value": 0.01
+          }
+        ],
+        "choices": [
+          {
+            "id": "considerare",
+            "label": "Prendere in considerazione la proposta",
+            "description": "L'idea viene ricordata, ma nessuna prova agricola viene avviata automaticamente.",
+            "actions": []
+          },
+          {
+            "id": "lasciare",
+            "label": "Lasciare crescere la vegetazione",
+            "description": "La comunità non modifica le proprie attività.",
+            "actions": []
+          }
+        ],
+        "delivery": "decision",
+        "activation": {
+          "mode": "once",
+          "chance": 25,
+          "cooldownDays": 0,
+          "maxOccurrences": 1,
+          "cooldownFrom": "resolved"
+        }
       }
     ]
   },
