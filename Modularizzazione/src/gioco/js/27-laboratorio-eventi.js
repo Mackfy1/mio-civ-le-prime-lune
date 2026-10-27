@@ -281,7 +281,9 @@ const EventLab={
     next.eventLab.deferred.push({id,eventId:e.id,choiceId:choice.id,dueDay:next.day+delayDays,action,status:'pending'});
     continue;
    }
-   if(a.op==='technology.experiment.unlock'){
+   if(a.op==='agriculture.sowing.offer'){
+    if(!ExperimentalSowing.offer(next))return {ok:false,message:'Esiste già una prova di semina da collocare.'};
+   }else if(a.op==='technology.experiment.unlock'){
     const technology=TechnologyEngine.ensure(a.technology,next);
     if(!technology)return {ok:false,message:'Tecnologia non valida'};
     if(!technology.discovered)technology.experimentAvailable=true;
