@@ -3109,6 +3109,96 @@
           "cooldownFrom": "resolved"
         },
         "conditionMode": "and"
+      },
+      {
+        "mode": "registry",
+        "id": "depositi-dedicati-osservazione",
+        "title": "Provviste esposte",
+        "text": "Le scorte raccolte dalla comunità occupano ormai diversi angoli del campo. Alcune provviste restano sotto ripari improvvisati; altre sono esposte all’umidità e agli animali. Gli abitanti osservano che raccogliere il cibo non basta, se non si riesce a conservarlo.\n\nQualcuno propone di dedicare tempo e materiali a sperimentare un luogo comune per custodire le scorte.",
+        "conditions": [
+          {
+            "op": "day.gte",
+            "value": 25
+          },
+          {
+            "op": "state.check",
+            "param": "civ.popolazione",
+            "compare": "gte",
+            "target": "global",
+            "value": 1,
+            "context": ""
+          }
+        ],
+        "choices": [
+          {
+            "id": "sperimentare",
+            "label": "Consentire le prime prove",
+            "description": "Gli artigiani potranno sperimentare una soluzione di stoccaggio, usando lavoro e materiali reali; la scoperta non sarà immediata.",
+            "actions": [
+              {
+                "op": "technology.experiment.unlock",
+                "technology": "depositi-dedicati"
+              }
+            ]
+          },
+          {
+            "id": "rimandare",
+            "label": "Continuare con i ripari disponibili",
+            "description": "Per ora la comunità non investirà nella sperimentazione dei depositi.",
+            "actions": []
+          }
+        ],
+        "delivery": "decision",
+        "activation": {
+          "mode": "once",
+          "chance": 100,
+          "cooldownDays": 0,
+          "maxOccurrences": 1,
+          "cooldownFrom": "resolved"
+        }
+      },
+      {
+        "mode": "registry",
+        "id": "semi-dimenticati",
+        "title": "I semi dimenticati",
+        "text": "Dove la comunità ha raccolto e lavorato le piante selvatiche, alcuni semi hanno dato origine a nuovi germogli. Gli abitanti hanno imparato a riconoscere il fenomeno e custodiscono semi della stessa specie. Qualcuno propone di metterne da parte una piccola quantità per verificare se sia possibile farli crescere volontariamente. La prova richiederebbe sementi reali e lavoro, senza garanzia di successo.",
+        "conditions": [
+          {
+            "op": "state.check",
+            "param": "civ.botanica_pronta",
+            "compare": "eq",
+            "target": "global",
+            "value": true,
+            "context": ""
+          }
+        ],
+        "choices": [
+          {
+            "id": "sperimentare",
+            "label": "Autorizzare le prime prove di semina",
+            "actions": [
+              {
+                "op": "technology.experiment.unlock",
+                "technology": "semina-intenzionale"
+              }
+            ],
+            "description": "La comunità avvierà la sperimentazione usando semi e lavoro reali, senza acquisire subito la tecnologia."
+          },
+          {
+            "id": "osservare",
+            "label": "Continuare a osservare prima di sperimentare",
+            "actions": [],
+            "description": "La comunità continua a osservare senza consumare sementi per un esperimento."
+          }
+        ],
+        "delivery": "decision",
+        "activation": {
+          "mode": "repeat",
+          "chance": 100,
+          "cooldownDays": 30,
+          "maxOccurrences": null,
+          "cooldownFrom": "resolved"
+        }
       }
     ]
   },
