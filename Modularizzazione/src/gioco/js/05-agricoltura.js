@@ -1,3 +1,57 @@
+
+/* Semina pre-agricola: prove regionali reali, senza attivare Coltivazione.
+   La scelta dell'Atlante offre una prova; solo il giocatore sceglie il luogo.
+   Quantità fissa per bilanciamento, mai un premio narrativo. */
+const ExperimentalSowing={
+ seedCost:8,
+ workCost:1,
+ ensure(state=S){
+  if(!Array.isArray(state.sowingTrials))state.sowingTrials=[];
+  if(!state.sowingOffer||typeof state.sowingOffer!=='object')state.sowingOffer=null;
+  return state.sowingTrials;
+ },
+ offer(state=S){
+  this.ensure(state);
+  if(state.sowingOffer)return false;
+  state.sowingOffer={amount:this.seedCost,day:state.day};
+  return true;
+ },
+ eligible(state=S){
+  return Object.values(state.regions||{}).filter(r=>r&&r.pop>0&&r.known>0);
+ },
+ begin(state,regionId){
+  this.ensure(state);
+  const amount=state.sowingOffer?.amount;
+  const r=state.regions?.[regionId];
+  if(!r||!this.eligible(state).some(x=>x.id===regionId))return {ok:false,message:'Serve un territorio conosciuto e abitato.'};
+  if(amount!==this.seedCost)return {ok:false,message:'Offerta di semina non valida.'};
+  // Le scorte aggregate non distinguono ancora semi e cibo: il costo
+  // e' esplicitamente detratto dalle provviste, senza creare sementi.
+  const free=Math.max(0,Number(r.food)||0)-Math.max(0,Number(r.protectedFood)||0);
+  if(free<amount)return {ok:false,message:'Provviste non sufficienti per la prova.'};
+  r.food-=amount;
+  const trial={id:'semina-'+state.day+'-'+(state.sowingTrials.length+1),regionId,
+   startedDay:state.day,seedCost:amount,workNeeded:this.workCost,workDone:0,
+   status:'preparazione',sownDay:null,observations:[]};
+  state.sowingTrials.push(trial);
+  state.sowingOffer=null;
+  return {ok:true,trial};
+ },
+ step(state,r,shares){
+  this.ensure(state);
+  const trials=state.sowingTrials.filter(t=>t.regionId===r.id&&t.status==='preparazione');
+  let workUsed=0;
+  for(const t of trials){
+   const available=Math.max(0,Number(shares.raccolta)||0);
+   const work=Math.min(available,Math.max(0,t.workNeeded-t.workDone));
+   t.workDone+=work;workUsed+=work;shares.raccolta=available-work;
+   if(t.workDone+1e-9>=t.workNeeded){t.status='seminato';t.sownDay=state.day;}
+  }
+  return {workUsed};
+ },
+ cancelOffer(state=S){this.ensure(state);state.sowingOffer=null;}
+};
+
 const AgricultureEngine={
  crops:{Grano:EXCEL_CIV_MODEL.grano},
  state(name=''){return {name,days:0,progress:0,potential:0,maturation:0,last:null};},
