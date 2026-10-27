@@ -150,6 +150,8 @@ const CivEngine={
     const dismantling=EquipmentEngine.dismantleShelters(r,c,commonWork);
     const predatorWork=PredatorIncidentEngine.applyWork(c,shares);
     const used=Object.values(shares).reduce((a,b)=>a+b,0)+(plan.directReserved||0)+emergency.workUsed+dismantling.workUsed;
+    // La semina sperimentale sottrae lavoro reale alla Raccolta prima della sua esecuzione.
+    const sowingWork=ExperimentalSowing.step(S,r,shares);
     const equipment=EquipmentEngine.prepare(c,shares);
     const tool=k=>equipment.mult[k]??1;
     const hunt=FaunaEngine.hunt(r,effectiveHunt(id),(shares.caccia||0)*tool('caccia'));
