@@ -56,6 +56,7 @@ function resolveEvent(i){
   // Già completati in unica scrittura: effetto, cronaca, ledger e S.pending=null.
   const speed=ui.previousSpeed??0;ui.previousSpeed=null;
   $('closeModal').hidden=false;ui.modal=null;$('overlay').hidden=true;renderAll();
+  if(S.sowingOffer){showExperimentalSowingPanel();announce('Scegli dove eseguire la prima semina.');return;}
   if(speed>0)setSpeed(speed);
   announce('Evento del laboratorio completato e salvato (una sola applicazione).');return;
  }
@@ -96,3 +97,19 @@ function expeditionWarning(id){const r=reg(id);if(!r||Number(r.knowledge?.perico
  * note e terrestri. Lungo ogni spostamento il rischio usa la regione attraversata.
  * I viaggi già avviati in v0.71 mantengono la durata storica salvata. */
 const ROUTE_V072={baseKmDay:20,visualWidthFactor:1.55};
+
+/* Pannello raggiungibile dalla decisione dell'Atlante e dalle Direttive
+   finché l'offerta di semina resta nello stato della partita. */
+function showExperimentalSowingPanel(){
+ ExperimentalSowing.ensure(S);
+ if(!S.sowingOffer){announce('Non ci sono prove di semina da collocare.');return;}
+ const options=ExperimentalSowing.eligible(S);
+ const amount=S.sowingOffer.amount;
+ const rows=options.map(r=>`<option value="${esc(r.id)}">${esc(displayName(r.id))} · provviste ${fmt(Math.max(0,r.food-r.protectedFood),1)}</option>`).join('');
+ const body=`<p>La comunità ha proposto di interrare ${amount} unità delle proprie provviste alimentari come semi sperimentali. Scegli il territorio in cui tentare. Il lavoro necessario sarà sottratto alla Raccolta nelle prossime albe.</p><p class="option-desc">Le provviste aggregate non distinguono ancora le specie dei semi: questa è una prova a costo reale, ma non garantisce germinazione né raccolto.</p>
+ <label for="experimentalSowingRegion">Territorio</label>
+ <select id="experimentalSowingRegion" class="number-select">${rows}</select>
+ <div class="modal-actions"><button class="btn-main" id="confirmExperimentalSowing" ${options.length?'':'disabled'}>Programma la semina</button><button class="btn-outline" id="deferExperimentalSowing">Decidi più tardi</button></div>`;
+ pause();
+ openModal(modalShell('PROVA AGRICOLA','I primi semi affidati alla terra',body));
+}
