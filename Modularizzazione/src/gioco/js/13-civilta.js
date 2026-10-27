@@ -219,7 +219,7 @@ const CivEngine={
       add('recoveryDays',recovered>1e-9?1:0);
       // La misura cumulativa dell'usura richiede uno snapshot immediatamente prima di wearHousing.
       // Non dedurre usura da costruzioni o smontaggi effettuati nello stesso giorno.
-      add('shelterOccupiedDays',c.pop>0&&(Number(c.infrastructure?.ripari)||0)>0?1:0);
+      add('shelterOccupiedDays',r.pop>0&&(Number(c.infrastructure?.ripari)||0)>0?1:0);
       hx.lastDayRecorded=S.day;
     }
     const madeTools=craft.production,construction=craft.construction;
