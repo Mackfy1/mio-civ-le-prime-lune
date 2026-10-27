@@ -1,5 +1,14 @@
 # Stato ufficiale — Mio Civ — Le Prime Lune
 
+## Decisione progettuale vincolante — Scoperta e conoscenza (27 ottobre 2026)
+
+**Approvata dall'utente e recepita nella documentazione ufficiale.** Fonte: [MIOCIV_PRINCIPI_FONDAMENTALI_SCOPERTA_E_CONOSCENZA.md](MIOCIV_PRINCIPI_FONDAMENTALI_SCOPERTA_E_CONOSCENZA.md); obblighi operativi in [ISTRUZIONI_IA.md](ISTRUZIONI_IA.md) e vincoli architetturali in [ARCHITETTURA.md](ARCHITETTURA.md).
+
+Il giocatore impara insieme alla civiltà: mondo fisico indipendente dal sapere della comunità; distinzione fra osservazione, ipotesi, esperienza, conoscenza e tecnologia; scoperte non automaticamente regalate dagli eventi; informazione progressiva e indizi leggibili anche nei fallimenti; più percorsi vitali, compreso il nomadismo senza agricoltura obbligatoria; Atlante dichiarativo e modificabile, Gioco proprietario dei motori e degli effetti applicati una sola volta. Progettazione e integrazione procedono tecnologia per tecnologia, con analisi delle schede originali ed eventi associati.
+
+**Ambito della decisione:** vincolo documentale per le modifiche future; non equivale a certificazione di conformità del codice esistente, a promozione delle build candidate o all'introduzione automatica di nuove tecnologie. I test e le release già documentati mantengono il loro stato precedente.
+
+
 ## Catalogo eventi ufficiale nel Gioco e collaudo 110 albe (26 ottobre 2026)
 
 Le build del Gioco incorporano direttamente il JSON editoriale approvato `Modularizzazione/src/atlante/dati/atlasEmbeddedProjectData.json` come dati dichiarativi, non come editor. `UnifiedCatalog44.default()` usa `catalog` di quel progetto: le nuove partite partono con i 49 eventi integrati e `eventLab.enabled=true`. Il Gioco conserva l'importazione esplicita di cataloghi personalizzati. Il collaudo browser copre 110 albe con catene di decisioni, oltre ai test precedenti. Le decisioni in sospeso arrestano intenzionalmente il tempo fino alla risoluzione; non sono malfunzionamenti della velocità. Salvataggi precedenti con cataloghi vuoti non vengono migrati automaticamente in questa fase di sviluppo.
