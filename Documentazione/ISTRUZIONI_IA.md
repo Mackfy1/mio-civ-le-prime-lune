@@ -96,3 +96,14 @@ La conclusione presenta un **epilogo storico** fondato sui fatti registrati (pop
 - **Fine partita:** raggiunti 300 anni assoluti, il Gioco conclude e genera l'epilogo; non è necessario che la comunità abbia imparato a contare gli anni. L'epilogo può utilizzare i dati storici interni, distinguendo la ricostruzione finale dal sapere posseduto durante la partita.
 
 **Stato:** principio progettuale vincolante; il calendario culturale e il blocco automatico a 300 anni non sono per questo dichiarati implementati o testati.
+
+
+## Protocollo di collaudo HTML autonomi — 27 ottobre 2026
+
+**Problema riscontrato:** l'ambiente del browser automatizzato può bloccare l'apertura diretta degli HTML via `file://` e, in alcuni ambienti, anche l'accesso a un server locale. Questo blocco non dimostra un difetto del Gioco o dell'Atlante.
+
+**Procedura alternativa verificata in una sessione di Chromium:** caricare il **contenuto HTML** del file direttamente in una pagina del browser di test (per esempio con l'API di navigazione al contenuto / `setContent` del framework di automazione disponibile), senza aprire `file://` e senza richiedere un server HTTP locale. In quella sessione sia Atlante sia Gioco hanno mostrato l'interfaccia all'avvio senza errori JavaScript; **questo non certifica** import/export, simulazione o gameplay.
+
+**Per le nuove sessioni:** rileggere questa procedura, verificare che Chromium e il caricamento del contenuto siano effettivamente disponibili nell'ambiente corrente e dichiarare quali test sono stati realmente eseguiti. Non fingere di avere il browser o attribuire ogni errore al sandbox. Se la procedura non è disponibile, riportare il limite e usare test statici/unitari, senza dichiarare il collaudo browser riuscito.
+
+**Sequenza minima di certificazione candidata:** (1) validità sintattica e strutturale degli HTML e dei cataloghi; (2) apertura reale Atlante e Gioco nel browser con registrazione di errori e console; (3) esportazione Atlante e importazione Gioco con gli eventi ufficiali; (4) almeno 100 albe di partita nuova, comprese velocità del tempo, comparsa eventi, decisioni e loro risoluzione; (5) salvataggio/ricaricamento e controllo dei sistemi modificati; (6) report con test superati, falliti e non eseguiti. Nessuna promozione alla versione ufficiale sulla sola base dell'avvio.
