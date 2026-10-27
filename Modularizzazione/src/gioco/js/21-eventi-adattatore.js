@@ -7,6 +7,23 @@ const EventAdapter={
  normalize(){if(!S.eventPack||typeof S.eventPack!=='object')S.eventPack={schema:this.schema,name:'',events:[],ledger:{},skipped:[],importDay:null};const p=S.eventPack;if(!Array.isArray(p.events))p.events=[];if(!p.ledger||typeof p.ledger!=='object'||Array.isArray(p.ledger))p.ledger={};if(!Array.isArray(p.skipped))p.skipped=[];return p;},
  hasRegionRules(e){return [...e.trigger.conditions,...e.choices.flatMap(c=>c.availableWhen)].some(r=>this.regionalParams.has(r.param))||e.choices.some(c=>c.actions.some(a=>['cibo_consuma','medicinali_consuma','ferita_aggiungi'].includes(a.type)));},
  readParam(key,ctx,rule={}){
+  // Sola lettura di fatti persistenti e stato del TechnologyEngine.
+  if(key.startsWith('civ.tecnologia_')){
+    const id=key.slice('civ.tecnologia_'.length).replaceAll('_','-');
+    if(!['cucitura-pelli','prime-abitazioni','ripari-durevoli'].includes(id))return undefined;
+    return TechnologyEngine.known(id);
+  }
+  if(key.startsWith('regione.esperienza_')||key==='regione.ripari_capacita'){
+    const rr=reg(ctx.regionId);if(!rr||!(rr.pop>0))return undefined;
+    if(key==='regione.ripari_capacita')return Math.max(0,Number(rr.civ?.infrastructure?.ripari)||0);
+    const code=key.slice('regione.esperienza_'.length);
+    const mapping={pelli_recuperate:'animalRecovered',pelli_manufatti:'roughProduced',pelli_albe:'roughDays',
+     ripari_costruiti:'shelterBuilt',ripari_lavoro:'shelterWork',ripari_smontati:'shelterDismantled',
+     ripari_albe_smontaggio:'dismantleDays',ripari_materiali_recuperati:'recoveredMaterials',
+     ripari_albe_recupero:'recoveryDays',ripari_albe_occupazione:'shelterOccupiedDays'};
+    if(!Object.hasOwn(mapping,code))return undefined;
+    return Math.max(0,Number(rr.civ?.technologyExperience?.[mapping[code]])||0);
+  }
   const r=reg(ctx.regionId),social=S.social||{},exp=social.experiences||{};
   if(key.startsWith('regione.')){
    if(!r)return undefined;
