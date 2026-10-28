@@ -46,6 +46,8 @@ jobs:
               p.write_text(json.dumps(obj,ensure_ascii=False,indent=2)+'\n')
           PY
           python3 Modularizzazione/tools/build.py --check
+      - name: Diagnostica build e avvio
+        run: python3 Modularizzazione/tools/diag_20261028.py
       - name: Test statici
         run: |
           node Modularizzazione/tools/test_static.mjs
