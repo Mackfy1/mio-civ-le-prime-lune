@@ -96,7 +96,7 @@ const AdvancedThermalEngine={
 const FuelEngine={
  cookingPerFood:.0125,heatingPerExposure:.025,
  ensure(r){if(!r.fuelHistory||typeof r.fuelHistory!=='object')r.fuelHistory={requested:0,consumed:0,deficit:0,byPurpose:{cooking:0,heating:0},last:null};if(!r.fuelHistory.byPurpose)r.fuelHistory.byPurpose={cooking:0,heating:0};return r.fuelHistory;},
- step(r,{foodConsumed=0,cold=null,pop=0}={}){const h=this.ensure(r),cooking=Math.max(0,Number(foodConsumed)||0)*this.cookingPerFood,exposure=Math.max(0,Number(pop)||0)*clamp(Number(cold?.residual)||0,0,1)*clamp(Number(cold?.baseRate||0)/.00055,0,2),heating=exposure*this.heatingPerExposure,total=cooking+heating,used=Math.min(Math.max(0,Number(r.wood)||0),total),cookingUsed=Math.min(cooking,used),heatingUsed=Math.max(0,used-cookingUsed),cookingDeficit=Math.max(0,cooking-cookingUsed),heatingDeficit=Math.max(0,heating-heatingUsed),deficit=cookingDeficit+heatingDeficit;r.wood=Math.max(0,r.wood-used);h.requested+=total;h.consumed+=used;h.deficit+=deficit;h.byPurpose.cooking+=cookingUsed;h.byPurpose.heating+=heatingUsed;h.last={day:S.day,requested:total,consumed:used,deficit,cookingRequested:cooking,cookingConsumed:cookingUsed,cookingDeficit,heatingRequested:heating,heatingConsumed:heatingUsed,heatingDeficit};return {...h.last,cookingFactor:cooking>0?clamp(cookingUsed/cooking,0,1):1,heatingFactor:heating>0?clamp(heatingUsed/heating,0,1):1};}
+ step(r,{foodConsumed=0,cold=null,pop=0}={}){const h=this.ensure(r),cooking=Math.max(0,Number(foodConsumed)||0)*(typeof TechnologyEngine!=='undefined'&&TechnologyEngine.known('forni')?.0100:this.cookingPerFood),exposure=Math.max(0,Number(pop)||0)*clamp(Number(cold?.residual)||0,0,1)*clamp(Number(cold?.baseRate||0)/.00055,0,2),heating=exposure*this.heatingPerExposure,total=cooking+heating,used=Math.min(Math.max(0,Number(r.wood)||0),total),cookingUsed=Math.min(cooking,used),heatingUsed=Math.max(0,used-cookingUsed),cookingDeficit=Math.max(0,cooking-cookingUsed),heatingDeficit=Math.max(0,heating-heatingUsed),deficit=cookingDeficit+heatingDeficit;r.wood=Math.max(0,r.wood-used);h.requested+=total;h.consumed+=used;h.deficit+=deficit;h.byPurpose.cooking+=cookingUsed;h.byPurpose.heating+=heatingUsed;h.last={day:S.day,requested:total,consumed:used,deficit,cookingRequested:cooking,cookingConsumed:cookingUsed,cookingDeficit,heatingRequested:heating,heatingConsumed:heatingUsed,heatingDeficit};return {...h.last,cookingFactor:cooking>0?clamp(cookingUsed/cooking,0,1):1,heatingFactor:heating>0?clamp(heatingUsed/heating,0,1):1};}
 };
 const SeedReservePolicy={
  settings(){
@@ -187,8 +187,13 @@ const FoodLotEngine={
   amount=Math.max(0,Number(amount)||0);
   // Prima i lotti commestibili prossimi al deterioramento, non i piu freschi.
   const lots=this.ensure(r).sort((a,b)=>a.quality-b.quality||a.createdDay-b.createdDay);
-  let remaining=amount,used=0;
-  for(const lot of lots){if(remaining<=1e-9)break;const take=Math.min(Math.max(0,lot.quantity-(lot.reserved||0)),remaining);lot.quantity-=take;remaining-=take;used+=take;}
+  let remaining=amount,used=0,riskMass=0;
+  for(const lot of lots){if(remaining<=1e-9)break;const take=Math.min(Math.max(0,lot.quantity-(lot.reserved||0)),remaining);lot.quantity-=take;remaining-=take;used+=take;
+   const perishable=['meat','fish','milkDairy'].includes(lot.category),q=lot.quality??100;
+   const risk=q<45?(perishable?.10:.03):q<70?(perishable?.015:.003):0;
+   riskMass+=take*Math.min(.25,risk+(lot.damage>=60?.015:0));
+  }
+  r.lastFoodMeal={day:S.day,quantity:used,riskMass};
   r.foodLots=lots.filter(x=>x.quantity>1e-8);this.sync(r);return used;
  },
  qualityFactor(env,method,category,covered){
@@ -267,6 +272,23 @@ const FoodLotEngine={
  },
  sync(r){const lots=this.ensure(r),sources=FoodCompositionEngine?FoodCompositionEngine.empty(FoodCompositionEngine.sourceKeys):{},cats=FoodCompositionEngine?FoodCompositionEngine.empty(FoodCompositionEngine.categoryKeys):{};let total=0;for(const l of lots){total+=l.quantity;if(Object.hasOwn(sources,l.source))sources[l.source]+=l.quantity;if(Object.hasOwn(cats,l.category))cats[l.category]+=l.quantity;}r.food=Math.max(0,total);r.foodBySource=sources;r.foodByCategory=cats;},
  summary(r){const out={fresh:0,preserved:0,byMethod:{}};for(const l of this.ensure(r)){out.byMethod[l.method]=(out.byMethod[l.method]||0)+l.quantity;if(l.method==='fresh')out.fresh+=l.quantity;else out.preserved+=l.quantity;}return out;}
+};
+/* Rischio alimentare quotidiano aggregato: solo ferite lievi nel motore sanitario
+ * esistente, nessun decesso immediato, nessuna ferita duplicata nella stessa alba.
+ * La cottura attenua solo il rischio trattabile, non rende edibile uno scarto. */
+const FoodSafetyEngine={
+ step(r,fuel){
+  const meal=r.lastFoodMeal;
+  if(!meal||meal.day!==S.day||r.lastFoodSafetyDay===S.day||meal.quantity<=0)return {risk:0,ill:false};
+  r.lastFoodSafetyDay=S.day;
+  const cooked=clamp(Number(fuel?.cookingFactor)||0,0,1);
+  const treatment=typeof TechnologyEngine!=='undefined'&&TechnologyEngine.known('forni')?.70:.50;
+  const risk=Math.min(.25,meal.riskMass/meal.quantity*(1-cooked*treatment));
+  const seed=S.world?.seed??'EXCEL-10';
+  const sample=typeof EnvironmentEngine!=='undefined'?EnvironmentEngine.random(seed,r.id,S.day,'food-safety'):Math.random();
+  const ill=sample<risk&&typeof HealthEngine!=='undefined'&&HealthEngine.add(r,'lieve','alimentazione');
+  return {risk,ill:!!ill};
+ }
 };
 const FoodCompositionEngine={
  sourceKeys:['gathering','hunting','fishing','livestock','agriculture'],
@@ -503,6 +525,7 @@ const CivEngine={
     const housingCoverage=popStart?clamp(c.infrastructure.abitazioni/popStart,0,1):1;
     const cold=ColdExposureEngine.step(c,terrain,seasonName,popStart);
     const fuel=FuelEngine.step(r,{foodConsumed:consumed,cold,pop:popStart});
+    const foodSafety=FoodSafetyEngine.step(r,fuel);c.lastFoodSafety=foodSafety;
     // La scarsita di combustibile aggrava soltanto l'esposizione residua gia calcolata.
     if(fuel.heatingDeficit>0){const heatShortfall=1-fuel.heatingFactor;c.coldExposureDebt=clamp((Number(c.coldExposureDebt)||0)+heatShortfall*Math.max(.03,cold.residual*.10),0,30);cold.rate=clamp(cold.rate*(1+heatShortfall*.35),0,1);cold.fuelHeatingFactor=fuel.heatingFactor;}
     // Il deficit della singola alba aggiorna uno stato persistente:
