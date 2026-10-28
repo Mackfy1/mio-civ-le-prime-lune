@@ -306,7 +306,7 @@ function craft(r,c,capacity=4){
 // Test numerico del nuovo debito termico: 720 albe per clima.
 {
  const cycleSource=fs.readFileSync(new URL('13-civilta.js',root),'utf8');
- const segment=cycleSource.slice(cycleSource.indexOf('const EmergencyShelterEngine='),cycleSource.indexOf('const CivEngine='));
+ const segment=cycleSource.slice(cycleSource.indexOf('const EmergencyShelterEngine='),cycleSource.indexOf('const FiberEngine='));
  assert.ok(segment.includes('coldExposureDebt'));
  vm.runInContext(segment+'\nthis.ColdExposureEngine=ColdExposureEngine;',ctx);
  const cold=ctx.ColdExposureEngine;
