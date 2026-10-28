@@ -425,7 +425,7 @@ assert.ok(cycle.includes('ClothingEngine.distribution(c,'));
 assert.ok(ui.includes("kind==='group'"));
 assert.ok(ui.includes('ClothingEngine.sewingKnown()?'));
 assert.ok(ui.includes('S.settings.technical?'));
-assert.ok(ui.includes('Attrezzature · dettaglio delle priorità'));
+assert.ok(ui.includes('data-open-equipment="1"')&&ui.includes("groupSelect('equipment')"),'Pannello attrezzature cliccabile e priorità disponibili');
 assert.ok(ui.includes("groupSelect('ripari')")&&ui.includes("groupSelect('abitazioni')"));
 assert.ok(ui.includes('Abitazioni · tipi e priorità secondarie'));
 assert.ok(!ui.includes('Le infrastrutture non sono ancora conosciute dalla civiltà.'));
