@@ -9,7 +9,7 @@ const counts=[12,12,10,40,15,11],clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const climates={Artico:{temperatureC:-8,relativeHumidityPct:55},Freddo:{temperatureC:5,relativeHumidityPct:70},Temperato:{temperatureC:18,relativeHumidityPct:60},Arido:{temperatureC:31,relativeHumidityPct:25},Tropicale:{temperatureC:32,relativeHumidityPct:87}};
 const results=[];
 for(const duration of [360,720])for(const [climate,weather] of Object.entries(climates))for(const mode of ['fresh','dry','smoke']){
- const state={day:1,world:{seed:'calibration-'+climate+'-'+mode}},data={sourceKeys:['gathering','hunting'],categoryKeys:['vegetal','meat'],empty:ks=>Object.fromEntries(ks.map(k=>[k,0]))};
+ const state={day:1,world:{seed:'calibration-'+climate}},data={sourceKeys:['gathering','hunting'],categoryKeys:['vegetal','meat'],empty:ks=>Object.fromEntries(ks.map(k=>[k,0]))};
  const reg={id:'r1',pop:100,wood:1000,foodLots:[],civ:{wounds:[]}};
  const context={S:state,clamp,BotanicalSpeciesCatalog:{},FoodCompositionEngine:data,TechnologyEngine:{known:id=>id==='essiccazione'||id==='affumicatura'},CivEngine:{ensure:r=>r.civ},DemographyV119:{summary:()=>counts.map(persons=>({persons}))},HealthEngine:{addFood:(r,kind,band)=>{r.civ.wounds.push({kind,band});return true}}};
  vm.createContext(context);
