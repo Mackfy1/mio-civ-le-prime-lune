@@ -100,7 +100,7 @@ function localDirectivesHtml(id){const r=reg(id);if(!r?.local)return '';
  return `<div class="local-regional-controls"><p class="local-desc">Modifica soltanto le eccezioni di questa regione. Le voci «Generale» seguiranno sempre le direttive della civiltà.</p>`+
  localGroupHtml(id,'priorities','ATTIVITÀ',acts,S.priorities)+
  localGroupHtml(id,'harvest','RACCOLTA PER RISORSA',Object.entries(GOODS),S.harvest)+
- localGroupHtml(id,'extraction','ESTRAZIONE MATERIALI', [['materiali','Materiali comuni']],S.extraction)+
+ localGroupHtml(id,'extraction','ESTRAZIONE MATERIALI', [['materiali','Materiali comuni'],...(reg(id)?.ecology?.deposits?.sale?.scoperto?[['sale','Sale naturale']]:[])],S.extraction)+
  (known.length?localGroupHtml(id,'hunt','CACCIA PER SPECIE · CONOSCENZE STORICHE',known.map(n=>[n,n]),S.hunt):'<p class="local-desc">Non sono ancora state identificate specie cacciabili in questa regione.</p>')+
  `<div class="local-group">POLITICA DELLE SCORTE</div><select class="modal-select" data-local-kind="policy" data-local-region="${esc(id)}"><option value="inherit" ${pol==null?'selected':''}>↳ Generale (${esc(POLICY.find(x=>x[0]===S.policy)?.[1]||S.policy)})</option>${POLICY.filter(([p])=>StockEngine.known(p)).map(([p,label])=>`<option value="${p}" ${pol===p?'selected':''}>${esc(label)}</option>`).join('')}</select></div>`;
 }
@@ -377,8 +377,9 @@ const WorkTutorial={
    if(!this.knownHuntable().includes(key))return;
    S.hunt[key]=huntPriority(n);
   }else if(kind==='extraction'){
-   if(!S.unlocked?.estrazione||key!=='materiali')return;
-   S.extraction.materiali=huntPriority(n);
+   if(!S.unlocked?.estrazione||!['materiali','sale'].includes(key))return;
+   if(key==='sale'&&!Object.values(S.regions).some(r=>r.pop>0&&r.ecology?.deposits?.sale?.scoperto))return;
+   S.extraction[key]=huntPriority(n);
   }else if(kind==='equipment'){
    // Le priorità delle attrezzature sono proprie di ciascun campo.
    if(!regionId||!setCraftPriority(regionId,'equipment',key,n))return;
@@ -396,7 +397,7 @@ const WorkTutorial={
   if(kind==='activity')data=allowedActions().map(k=>[k,ACTIVITIES[k]?.[0]||k,Number(S.priorities[k])||0]);
   if(kind==='harvest')data=['commestibile','foraggio','legname','medicinali'].map(k=>[k,GOODS[k]||k,Number(S.harvest[k])||0]);
   if(kind==='hunt')data=this.knownHuntable().map(k=>[k,k,huntPriority(S.hunt[k])]);
-  if(kind==='extraction'&&S.unlocked?.estrazione)data=[['materiali','Materiali comuni',huntPriority(S.extraction.materiali)]];
+  if(kind==='extraction'&&S.unlocked?.estrazione){data=[['materiali','Materiali comuni',huntPriority(S.extraction.materiali)]];if(Object.values(S.regions).some(r=>r.pop>0&&r.ecology?.deposits?.sale?.scoperto))data.push(['sale','Sale naturale',huntPriority(S.extraction.sale)]);}
   if(!data.length){
    const empty=kind==='hunt'?'Non sono ancora state identificate specie cacciabili. La comunità potrà stabilire le preferenze quando avrà riconosciuto degli animali nel territorio.':'Questa attività non è disponibile alla comunità.';
    return `<div class="work-guide-grid"><p class="option-desc">${empty}</p></div>`;
