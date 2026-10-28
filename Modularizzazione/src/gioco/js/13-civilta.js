@@ -240,11 +240,14 @@ const FoodLotEngine={
   const available=lots.reduce((n,x)=>n+Math.max(0,x.quantity-(x.reserved||0)),0);
   if(amount<=0||available+1e-8<amount)return {ok:false,reason:'Eccedenza idonea insufficiente.'};
   if((Number(r.wood)||0)+1e-8<fuel)return {ok:false,reason:'Combustibile insufficiente.'};
+  const saltNeed=method==='salted'?amount*.1:0;
+  if(saltNeed>0&&(Number(r.salt)||0)+1e-8<saltNeed)return {ok:false,reason:'Sale insufficiente.'};
   let left=amount;const outputs=[];
   for(const lot of lots){const take=Math.min(Math.max(0,lot.quantity-(lot.reserved||0)),left);lot.quantity-=take;left-=take;if(take>0)outputs.push({source:lot.source,amount:take,speciesId:lot.speciesId||null,quality:lot.quality,damage:lot.damage,viability:method==='naturalDried'?lot.viability:0});}
   r.foodLots=this.ensure(r).filter(x=>x.quantity>1e-8);
   for(const o of outputs)this.add(r,o.source,category,o.amount,method,o.speciesId,{quality:o.quality,damage:o.damage,viability:o.viability});
   r.wood=Math.max(0,(Number(r.wood)||0)-fuel);
+  if(saltNeed>0)r.salt=Math.max(0,(Number(r.salt)||0)-saltNeed);
   r.foodLots=this.ensure(r).filter(x=>x.quantity>1e-8);this.sync(r);
   return {ok:true,input:amount,output:amount,fuel,work,method,category};
  },
@@ -263,7 +266,7 @@ const FoodLotEngine={
    const eligible=this.ensure(r).filter(l=>l.category===cat&&l.method==='fresh'&&l.quality>=45).reduce((n,l)=>n+Math.max(0,l.quantity-(l.reserved||0)),0);
    const amount=Math.min(remaining,eligible);
    const fuel=method==='firePreserved'?amount*.0125:0;
-   const feasible=fuel?Math.min(amount,(Number(r.wood)||0)/.0125):amount;
+   const feasible=Math.min(fuel?Math.min(amount,(Number(r.wood)||0)/.0125):amount,method==='salted'?(Number(r.salt)||0)/.1:amount);
    if(feasible<=1e-8)continue;
    const result=this.transform(r,{category:cat,method,amount:feasible,fuel:method==='firePreserved'?feasible*.0125:0});
    if(result.ok){remaining-=feasible;processed+=feasible;}
