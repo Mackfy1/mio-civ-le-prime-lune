@@ -46,6 +46,7 @@ jobs:
       - name: Sintassi, registri e integrita
         run: |
           node Modularizzazione/tools/test_menu_style.mjs
+          node Modularizzazione/tools/test_event_experience_61.mjs
           node Modularizzazione/tools/test_seed_policy_unlock.mjs
           node Modularizzazione/tools/test_environment.mjs
           node Modularizzazione/tools/test_static.mjs
