@@ -83,6 +83,16 @@ GAME = r'''
      if(S.day!==before+1)throw Error("Alba bloccata");
      for(const [id,r] of Object.entries(S.regions)){
       if(!Number.isFinite(Number(r.wood))||Number(r.wood)<-1e-8)throw Error("Legna negativa o NaN "+id);
+      const wood=r.civ?.lastWoodLedger;
+      if(r.pop>0){
+       if(!wood||!Array.isArray(wood.entries)||!Number.isFinite(wood.closing))throw Error("Registro legna assente "+id);
+       if(Math.abs(wood.unattributed)>1e-5)throw Error("Legna non attribuita "+id+": "+wood.unattributed);
+       const spent=wood.entries.reduce((n,e)=>n+e.spent,0);
+       const gained=wood.entries.reduce((n,e)=>n+e.gained,0);
+       if(Math.abs(wood.opening+wood.gathered+gained-spent-wood.closing)>1e-5)throw Error("Bilancio legna incoerente "+id);
+       if(Math.abs(wood.closing-r.wood)>1e-5)throw Error("Saldo scorte differente "+id);
+       if(wood.entries.some(e=>e.spent<0||e.work<0||e.output<0))throw Error("Lavoro o produzione negativa "+id);
+      }
       const ledger=r.fuelHistory?.last;
       if(ledger?.day===S.day&&ledger.consumed>ledger.requested+1e-8)throw Error("Doppia spesa combustibile "+id);
      }
