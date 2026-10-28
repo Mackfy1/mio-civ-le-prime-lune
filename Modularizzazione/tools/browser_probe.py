@@ -20,10 +20,10 @@ GAME = r'''
   typeof FoodDistributionEngine === "object" && typeof UnifiedCatalogRules44 === "object");
  check("social_state", () => !!SocialEngine.normalize(S.social).philosophy);
  check("native_slots_import_empty", () => NativeSlots.clean(NativeSlots.empty()).patches.length === 0);
- check("no_legacy_event_registry", () => Object.keys(NativeSlotRegistry).length === 0 && S.unifiedCatalog.events.length === 49 && S.eventLab.enabled===true);
- check("catalogo_ufficiale_49_eventi", () => {
+ check("no_legacy_event_registry", () => Object.keys(NativeSlotRegistry).length === 0 && S.unifiedCatalog.events.length === 61 && S.eventLab.enabled===true);
+ check("catalogo_ufficiale_61_eventi", () => {
   const raw=JSON.parse(document.getElementById('officialAtlasProjectData').textContent);
-  return raw.catalog.events.length===49&&S.eventLab.enabled===true&&S.unifiedCatalog.events.length===49;
+  return raw.catalog.events.length===61&&S.eventLab.enabled===true&&S.unifiedCatalog.events.length===61;
  });
  check("100_albe_catalogo_eventi_e_decisioni", () => {
   const original=S,random=Math.random;
@@ -37,19 +37,24 @@ GAME = r'''
     while(S.pending){
      if(++chain>16)throw Error("Catena eventi eccessiva: "+JSON.stringify(S.pending));
      stops++;
-     const p=S.pending,ev=pendingEventData();
-     if(!ev||!Array.isArray(ev.choices)||!ev.choices.length)throw Error("Evento non risolvibile: "+JSON.stringify(p));
-     seen.add(ev.id);
-     resolveEvent(0);
-     decisions++;
-     if(S.pending?.eventId===p.eventId&&S.pending?.occurrenceKey===p.occurrenceKey)throw Error("Scelta non risolta: "+JSON.stringify(S.pending));
+     const p=S.pending;
+     if(p.kind==='registry-discovery'){
+      const ev=EventLab.event(p);
+      if(!ev||ev.delivery!=='discovery'||!acknowledgeDiscovery())throw Error("Scoperta non risolvibile: "+JSON.stringify(p));
+      seen.add(ev.id);decisions++;
+     } else {
+      const ev=pendingEventData();
+      if(!ev||!Array.isArray(ev.choices)||!ev.choices.length)throw Error("Evento non risolvibile: "+JSON.stringify(p));
+      seen.add(ev.id);resolveEvent(0);decisions++;
+     }
+     if(S.pending?.eventId===p.eventId&&S.pending?.occurrenceKey===p.occurrenceKey)throw Error("Evento non risolto: "+JSON.stringify(S.pending));
     }
     if(S.expeditionReports?.length){S.expeditionReports=[];}
     const start=S.day;
     tick();
     if(S.day!==start+1)throw Error("Alba ferma: "+S.day+" giorno "+n);
    }
-   if(!(S.day===111&&decisions>0&&stops>0&&seen.size>0&&S.unifiedCatalog.events.length===49))throw Error("Stato conclusivo "+JSON.stringify({day:S.day,decisions,stops,seen:[...seen],events:S.unifiedCatalog.events.length}));return true;
+   if(!(S.day===111&&decisions>0&&stops>0&&seen.size>0&&S.unifiedCatalog.events.length===61))throw Error("Stato conclusivo "+JSON.stringify({day:S.day,decisions,stops,seen:[...seen],events:S.unifiedCatalog.events.length}));return true;
   } finally {Math.random=random;S=original;WorldGen.install(original.world);closeModal();}
  });
  check("import_progetto_atlante_tecnologie", () => {
@@ -61,7 +66,7 @@ GAME = r'''
    const validated=MioCivAtlasProject.validate(project);
    if(!validated.technologies||!validated.technologies.technologies.some(t=>t.id==='ripari-durevoli'&&t.effects.some(e=>e.status==='implementato')))return false;
    MioCivAtlasProject.install(project);
-   return S.unifiedCatalog.events.length===49&&S.eventLab.enabled===true;
+   return S.unifiedCatalog.events.length===61&&S.eventLab.enabled===true;
   } finally {
    if(stored===null)localStorage.removeItem("miociv-v162-unified-pilot-local");else localStorage.setItem("miociv-v162-unified-pilot-local",stored);
    S=original;WorldGen.install(original.world);
@@ -245,7 +250,7 @@ GAME = r'''
   const original=S,random=Math.random,discoveryStep=ClothingDiscovery.step,results=[];
   const originalClimate=EXCEL_REGION_MODEL.regions.r10.clima;
   let seed=1945;
-  function fixedRandom(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
+  function fixedRandom(){seed=(seed*1664525+1013904223)>>>0;return seed/4296167296;}
   try {
    ClothingDiscovery.step=()=>false;
    for(const climate of ['Temperato','Freddo','Artico'])for(const kind of ['none','rudimentary','sewn']){
@@ -270,7 +275,7 @@ GAME = r'''
     for(let day=0;day<720;day++){
      if(S.pending){forcedDecisions++;S.pending=null;}
      // Razione esterna identica nei tre gruppi; non è produzione spontanea.
-     region.food=Math.max(region.food,Math.max(1000,region.pop*10));
+     FoodLotEngine.add(region,'collaudo-razioni-controllate','vegetal',Math.max(1000,region.pop*10),'naturalDried');FoodLotEngine.sync(region);
      const before=S.day;
      tick();
      if(S.day!==before+1)throw Error('Alba non avanzata a '+day+' nello scenario '+kind);
@@ -312,9 +317,9 @@ ATLAS = r'''
  function check(id,fn){try{result[id]=!!fn();}catch(e){result[id]="ERROR: "+e.message;}}
  check("studio_visible",()=>document.body.classList.contains("atlas-studio-mode") && !!document.getElementById("atlasStudioApp"));
  check("catalog_api",()=>typeof AtlasCatalogAPI==="object" && typeof AtlasCatalogAPI.snapshot==="function" && typeof AtlasCatalogAPI.validate==="function");
- check("embedded_events",()=>{const x=JSON.parse(document.getElementById("atlasEmbeddedProjectData").textContent);return x.catalog.events.length===49 && x.institutions.institutions.length===4 && x.religions.contexts.length===20;});
+ check("embedded_events",()=>{const x=JSON.parse(document.getElementById("atlasEmbeddedProjectData").textContent);return x.catalog.events.length===61 && x.institutions.institutions.length===4 && x.religions.contexts.length===20;});
  check("project_contract",()=>typeof MioCivAtlasProject==="object" && typeof MioCivAtlasProject.exportProject==="function" && typeof MioCivAtlasProject.validate==="function");
- check("project_export",()=>{const x=MioCivAtlasProject.exportProject();return !!x && x.events.events.length===49 && x.institutions.institutions.length===4 && x.religions.contexts.length===20;});
+ check("project_export",()=>{const x=MioCivAtlasProject.exportProject();return !!x && x.events.events.length===61 && x.institutions.institutions.length===4 && x.religions.contexts.length===20;});
  check("universal_registry",()=>AtlasUniversalRegistry.valid() && AtlasUniversalRegistry.data.parameters.length===128 && AtlasUniversalRegistry.data.operations.length===32);
  check("local_storage",()=>{const k="__miociv_smoke",old=localStorage.getItem(k);try{localStorage.setItem(k,"ok");return localStorage.getItem(k)==="ok";}finally{if(old===null)localStorage.removeItem(k);else localStorage.setItem(k,old);}});
  const probe=document.createElement("pre");probe.id="miociv-runtime-probe";probe.textContent=JSON.stringify(result);document.body.appendChild(probe);
