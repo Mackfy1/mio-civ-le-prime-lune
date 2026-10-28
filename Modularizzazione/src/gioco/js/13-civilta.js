@@ -557,7 +557,7 @@ const CivEngine={
     const reserveBeforeDecay=Math.min(foodBeforeDecay,protectedAfterMeals+reserveAdded);
     const storageAllocation=DedicatedStorageEngine.allocate(r,c);
     const weather=typeof EnvironmentEngine!=='undefined'?EnvironmentEngine.read(S.environment,r.id):null;
-    const preservation=FoodLotEngine.preserveSurplus(r,popStart,S.settings,weather);
+    const preservation=FoodLotEngine.preserveSurplus(r,need,S.settings,weather);
     const lotDecay=FoodLotEngine.decay(r,terrain.clima,seasonName,{capacity:storageAllocation.capacity,environment:weather}),foodDecay=lotDecay.total;
     c.lastPreservation=preservation;
     // Esperienza reale, non conoscenza automatica: i lotti esposti sono osservabili.
