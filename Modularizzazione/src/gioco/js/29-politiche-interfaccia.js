@@ -494,6 +494,18 @@ function showPolicies(guided=false){
  <div class="policy-list">${choices}</div><p class="option-desc">${esc(stockNote)}</p>
  ${stockRows?`<details class="report-disclosure"><summary>Politiche applicate nei campi</summary><div class="report-disclosure-body">${stockRows}</div></details>`:''}
  </section>
+ <section class="policy-section" id="policyWoodAllocation"><h3>Destinazione della legna</h3>
+ <p>Le direttive sono persistenti. Le attività produttive rispettano le priorità lavorative.</p>
+ <label for="woodGeneral">Priorità generale</label>
+ <select class="modal-select" id="woodGeneral">
+ ${[['domestic','Necessità domestiche'],['balanced','Distribuzione equilibrata'],['production','Attività produttive']].map(([v,l])=>'<option value="'+v+'" '+(WoodAllocationEngine.settings().general===v?'selected':'')+'>'+l+'</option>').join('')}
+ </select>
+ <label for="woodDomestic">Priorità domestica</label>
+ <select class="modal-select" id="woodDomestic">
+ ${[['cooking','Cottura'],['balanced','Equilibrio'],['heating','Riscaldamento']].map(([v,l])=>'<option value="'+v+'" '+(WoodAllocationEngine.settings().domestic===v?'selected':'')+'>'+l+'</option>').join('')}
+ </select>
+ <button class="btn-main" id="saveWoodAllocation" type="button">Applica direttive sulla legna</button>
+ </section>
  <section class="policy-section" id="policyFoodPreservation"><h3>Conservazione delle eccedenze</h3>
  <p>Scegli la tecnica abituale per ciascun alimento. Solo le pratiche conosciute sono disponibili; la comunità le applica alle eccedenze, senza sottrarre lavoratori.</p>
  ${[['vegetal','Vegetali'],['meat','Carne'],['fish','Pesce'],['milkDairy','Latte e derivati'],['seedsGrains','Semi e cereali']].map(([cat,label])=>{
@@ -536,6 +548,15 @@ function showPolicies(guided=false){
  </div><div class="modal-actions"><button class="btn-main" data-close="1">Torna al mondo</button></div>`;
  openModal(modalShell('LE REGOLE DEL POPOLO','Politiche della civiltà',body));
 }
+document.addEventListener('click',e=>{
+ if(e.target?.id!=='saveWoodAllocation')return;
+ const general=document.getElementById('woodGeneral')?.value;
+ const domestic=document.getElementById('woodDomestic')?.value;
+ if(!['domestic','balanced','production'].includes(general)||!['cooking','balanced','heating'].includes(domestic))return;
+ if(!S.settings||typeof S.settings!=='object')S.settings={};
+ S.settings.woodAllocation={general,domestic};
+ save();showPolicies();
+});
 document.addEventListener('click',e=>{
  if(e.target?.id!=='saveFoodPreservation')return;
  if(!S.settings)S.settings={};
