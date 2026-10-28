@@ -6,8 +6,8 @@ const root=new URL('../src/gioco/js/',import.meta.url);
 for(const f of ['07-lavoro-produzione.js','09-demografia-coorti.js','13-civilta.js','32-interfaccia-regione.js'])
  execFileSync('node',['--check',new URL(f,root).pathname]);
 const source=fs.readFileSync(new URL('07-lavoro-produzione.js',root),'utf8');
-const civSource=fs.readFileSync(new URL('13-civilta.js',root),'utf8');
-const fiberSource=civSource.slice(civSource.indexOf('const FiberEngine='),civSource.indexOf('const CivEngine='));
+const fiberCivSource=fs.readFileSync(new URL('13-civilta.js',root),'utf8');
+const fiberSource=fiberCivSource.slice(fiberCivSource.indexOf('const FiberEngine='),fiberCivSource.indexOf('const CivEngine='));
 assert.ok(fiberSource.startsWith('const FiberEngine='));
 const beg=source.indexOf('const EquipmentEngine='),end=source.indexOf('/* v0.37:',beg);
 const clothing=source.indexOf('const ClothingDiscovery=');
