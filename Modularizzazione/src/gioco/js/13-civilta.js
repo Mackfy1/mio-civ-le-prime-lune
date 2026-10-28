@@ -196,7 +196,7 @@ const FoodLotEngine={
   const protective=env&&covered&&typeof StorageExposureEngine!=='undefined'
    ?StorageExposureEngine.evaluate(env,{thermalProtection:.35,humidityProtection:.35}):null;
   const v=(protective||outside)?.combined??1;
-  return v*(this.methods[method]?.factor??1);
+  return v;
  },
  decay(r,climate,seasonName,policy=1){
   const lots=this.ensure(r),losses={total:0,byCategory:{},byMethod:{},qualityLoss:0};
@@ -241,11 +241,16 @@ const FoodLotEngine={
   r.foodLots=this.ensure(r).filter(x=>x.quantity>1e-8);this.sync(r);
   return {ok:true,input:amount,output:amount,fuel,work,method,category};
  },
+ methodKnown(method){
+  // Non anticipare tecniche. Mappature esplicite estendibili attraverso TechnologyEngine.
+  const tech={naturalDried:'essiccazione',firePreserved:'affumicatura',salted:'salatura',fermented:'fermentazione'};
+  return !!(tech[method]&&typeof TechnologyEngine!=='undefined'&&TechnologyEngine.known(tech[method]));
+ },
  preserveSurplus(r,pop,settings,weather){
   const pref=settings?.foodPreservation||{},capacity=Math.max(0,Number(pop)||0)*.5;
   let remaining=capacity,processed=0;
   for(const cat of ['fish','meat','milkDairy','vegetal','seedsGrains']){
-   const method=pref[cat]||'fresh';if(method==='fresh'||!this.methodAllowed[cat]?.includes(method))continue;
+   const method=pref[cat]||'fresh';if(method==='fresh'||!this.methodAllowed[cat]?.includes(method)||!this.methodKnown(method))continue;
    const suitable=!weather||method!=='naturalDried'||weather.relativeHumidityPct<80;
    if(!suitable)continue;
    const eligible=this.ensure(r).filter(l=>l.category===cat&&l.method==='fresh'&&l.quality>=45).reduce((n,l)=>n+Math.max(0,l.quantity-(l.reserved||0)),0);
