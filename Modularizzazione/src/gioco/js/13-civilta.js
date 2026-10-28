@@ -458,7 +458,9 @@ const CivEngine={
       }else note('avviso','Avvicinamento rinviato','Lavoro disponibile nelle coorti autorizzate insufficiente: nessun materiale consumato.',id);
     }
     // I materiali vengono recuperati con lavoro collettivo riservato, non con la quota Artigianato.
+    const woodBeforeDismantle=r.wood;
     const dismantling=EquipmentEngine.dismantleShelters(r,c,commonWork);
+    recordWood('smontaggio-ripari',woodBeforeDismantle,r.wood,dismantling.workUsed,dismantling.removed);
     const predatorWork=PredatorIncidentEngine.applyWork(c,shares);
     const used=Object.values(shares).reduce((a,b)=>a+b,0)+(plan.directReserved||0)+emergency.workUsed+dismantling.workUsed;
     const equipment=EquipmentEngine.prepare(c,shares);
