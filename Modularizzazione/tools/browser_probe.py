@@ -314,6 +314,7 @@ GAME = r'''
 ATLAS = r'''
 (function() {
  const result = {};
+ if(window.__miocivEarlyErrors?.length)result.boot_exception=window.__miocivEarlyErrors.join(" | ");
  function check(id,fn){try{result[id]=!!fn();}catch(e){result[id]="ERROR: "+e.message;}}
  check("studio_visible",()=>document.body.classList.contains("atlas-studio-mode") && !!document.getElementById("atlasStudioApp"));
  check("catalog_api",()=>typeof AtlasCatalogAPI==="object" && typeof AtlasCatalogAPI.snapshot==="function" && typeof AtlasCatalogAPI.validate==="function");
@@ -349,6 +350,10 @@ def main():
         idx = original.rfind(b"</body>")
         if idx == -1:
             raise ValueError(label + " privo di </body>")
+        if label == "atlante":
+            capture = b'<script>window.__miocivEarlyErrors=[];window.addEventListener("error",function(e){window.__miocivEarlyErrors.push(e.message+" @ "+e.lineno+":"+e.colno)});window.addEventListener("unhandledrejection",function(e){window.__miocivEarlyErrors.push(String(e.reason))});</script>'
+            original = original.replace(b"<head>",b"<head>"+capture,1)
+            idx = original.rfind(b"</body>")
         injected = original[:idx] + ("<script>" + probe + "</script>").encode("utf-8") + original[idx:]
         with tempfile.TemporaryDirectory(prefix="miociv-browser-probe-") as folder:
             temp = Path(folder) / filename
