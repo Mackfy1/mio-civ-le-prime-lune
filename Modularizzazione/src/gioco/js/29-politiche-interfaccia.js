@@ -494,7 +494,7 @@ function showPolicies(guided=false){
  <div class="policy-list">${choices}</div><p class="option-desc">${esc(stockNote)}</p>
  ${stockRows?`<details class="report-disclosure"><summary>Politiche applicate nei campi</summary><div class="report-disclosure-body">${stockRows}</div></details>`:''}
  </section>
- <section class="policy-section" id="policySeedReserveSection"><h3>Conservazione delle sementi</h3>
+ ${S.seedPolicyUnlocked?` <section class="policy-section" id="policySeedReserveSection"><h3>Conservazione delle sementi</h3>
  <p>Stabilisci quale percentuale dei semi freschi identificati viene protetta dall'alimentazione ordinaria, in ogni regione e separatamente per specie. Le sementi continuano a deperire e possono essere consumate dalla semina.</p>
  <label for="policySeedPercent">Quota riservata alla semina</label>
  <select class="modal-select" id="policySeedPercent">
@@ -510,6 +510,7 @@ function showPolicies(guided=false){
  <button class="btn-main" id="saveSeedPolicy" type="button">Applica politica sementi</button>
  <p class="option-desc">La percentuale è un obiettivo: i lotti vengono ricalcolati prima dei pasti. Una eventuale riserva di provviste generale resta separata.</p>
  </section>
+`:''}
  <section class="policy-section" id="policyRationsSection"><h3>Razioni del popolo</h3>
  <p>Decidi quanto il popolo tenterà di mangiare ogni alba. Il cibo effettivamente ricevuto può essere inferiore quando le scorte accessibili non bastano. Le privazioni si accumulano e incidono già su lavoro, fertilità e sopravvivenza; la consuetudine del diritto alimentare determina a chi viene dato il cibo disponibile.</p>
  <div class="policy-list">${rationChoices}</div>
@@ -528,6 +529,7 @@ function showPolicies(guided=false){
 }
 document.addEventListener('click',e=>{
  if(e.target?.id!=='saveSeedPolicy')return;
+ if(!S?.seedPolicyUnlocked)return;
  const n=document.getElementById('policySeedCustom')?.value;
  const custom=n!==''?Number(n):null;
  const chosen=custom===null?Number(document.getElementById('policySeedPercent')?.value):custom;
