@@ -6,7 +6,7 @@ const WorkEngine={
     for(const k of WORK_NAMES){
       p[k]=EconomicVBA.priority(raw[k]);
       if(k==='raccolta')active[k]=Object.values(effectiveHarvest(region.id)).some(v=>EconomicVBA.priority(v)>0);
-      else if(k==='estrazione')active[k]=EconomicVBA.priority(effectiveExtraction(region.id).materiali)>0;
+      else if(k==='estrazione'){const pref=effectiveExtraction(region.id),salt=RegionEngine.ensure(region,region.id).deposits?.sale;active[k]=EconomicVBA.priority(pref.materiali)>0||!!(salt?.scoperto&&salt.stock>0&&salt.accessibilita>0&&salt.kind!=='brine'&&EconomicVBA.priority(pref.sale)>0);}
       else if(k==='coltivazione')active[k]=(rPopHasFields(region)&&['Primavera','Estate','Autunno'].includes(seasonName)&&(!S.experimentalCarePolicy||S.experimentalCarePolicy.mode==='regular'||TechnologyEngine.known('coltivazione-semplice')));
       else if(k==='pesca')active[k]=(terrain?.pesca||0)>0;
       else active[k]=true;
