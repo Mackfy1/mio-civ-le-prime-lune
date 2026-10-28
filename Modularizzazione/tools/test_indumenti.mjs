@@ -138,7 +138,7 @@ const {EquipmentEngine:e,ClothingEngine:t}=ctx;
  console.log('PASS: 1000 simulazioni per tecnologia, scoperta probabilistica autorizzata',JSON.stringify(counts));
 }
 function fixture(priority=1){
- const r={pop:10,material:20,animalMaterial:8,wood:20};
+ const r={pop:10,material:20,animalMaterial:8,wood:20,fibers:20};
  const c={skills:{manualita:50},tools:{},clothing:{rudimentary:0,sewn:0},clothingConfig:{priority},craftGroupPriorities:{equipment:1,clothing:priority},sexMonths:{m:[3,2],f:[3,2]}};
  e.ensure(c);t.ensure(r,c);for(const k of e.keys)c.equipmentConfig[k].priority=0;
  return {r,c};
