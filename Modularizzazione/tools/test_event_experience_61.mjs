@@ -9,6 +9,7 @@ assert.equal(restored.length,12,'must restore exactly 12 experience events');
 const bridge=read('src/gioco/js/21-eventi-adattatore.js');
 const producer=read('src/gioco/js/13-civilta.js');
 const specs=read('src/gioco/js/24-contratti-nativi.js');
+const atlasSpecs=read('src/atlante/js/07-condizioni-eventi.js');
 const map={pelli_recuperate:'animalRecovered',pelli_manufatti:'roughProduced',pelli_albe:'roughDays',ripari_costruiti:'shelterBuilt',ripari_lavoro:'shelterWork',ripari_smontati:'shelterDismantled',ripari_albe_smontaggio:'dismantleDays',ripari_materiali_recuperati:'recoveredMaterials',ripari_albe_recupero:'recoveryDays',ripari_albe_occupazione:'shelterOccupiedDays'};
 for(const event of restored){
  assert.equal(event.activation.chance,8,event.id+' probability');
@@ -21,7 +22,8 @@ for(const event of restored){
   assert.ok(actual,event.id+' unmapped parameter '+c.param);
   assert.ok(bridge.includes(field+":'"+actual+"'"),event.id+' adapter mapping missing: '+c.param);
   assert.ok(producer.includes("add('"+actual+"'"),event.id+' producer missing: '+actual);
-  assert.ok(specs.includes("'"+c.param+"'"),event.id+' spec missing');
+  assert.ok(specs.includes("'"+c.param+"'"),event.id+' game spec missing');
+  assert.ok(atlasSpecs.includes("'"+c.param+"'"),event.id+' Atlante spec missing');
  }
 }
 for(const id of ['agri-germogli','semi-dimenticati','agri-germinazione-osservata','agri-piante-contese','agri-acqua-terra','agri-scoperta-cure','agri-lavoro-ripetere','agri-sapere-coltivare','agri-tempo-mietitura','agri-mangiare-conservare','agri-pratica-consolidata'])assert.ok(catalog.some(e=>e.id===id),'agricultural event missing: '+id);
