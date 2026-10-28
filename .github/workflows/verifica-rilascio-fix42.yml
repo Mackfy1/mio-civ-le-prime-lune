@@ -53,6 +53,7 @@ jobs:
           node Modularizzazione/tools/test_food_health_cohorts.mjs
           node Modularizzazione/tools/calibrate_food_health.mjs
           node Modularizzazione/tools/calibrate_food_cooking.mjs
+          node Modularizzazione/tools/test_wood_allocation.mjs
           node Modularizzazione/tools/test_static.mjs
           node Modularizzazione/tools/test_institutions.mjs
           node Modularizzazione/tools/test_progetto23_contratti.mjs
