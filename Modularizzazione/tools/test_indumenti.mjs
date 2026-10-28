@@ -6,6 +6,9 @@ const root=new URL('../src/gioco/js/',import.meta.url);
 for(const f of ['07-lavoro-produzione.js','09-demografia-coorti.js','13-civilta.js','32-interfaccia-regione.js'])
  execFileSync('node',['--check',new URL(f,root).pathname]);
 const source=fs.readFileSync(new URL('07-lavoro-produzione.js',root),'utf8');
+const civSource=fs.readFileSync(new URL('13-civilta.js',root),'utf8');
+const fiberSource=civSource.slice(civSource.indexOf('const FiberEngine='),civSource.indexOf('const CivEngine='));
+assert.ok(fiberSource.startsWith('const FiberEngine='));
 const beg=source.indexOf('const EquipmentEngine='),end=source.indexOf('/* v0.37:',beg);
 const clothing=source.indexOf('const ClothingDiscovery=');
 assert.ok(beg>=0&&end>beg&&clothing>end);
@@ -16,7 +19,7 @@ const ctx={clamp:(x,a,b)=>Math.min(b,Math.max(a,x)),
  EXCEL_REGION_MODEL:{regions:{}}, ClayEngine:{known:()=>false}, StoneEngine:{known:()=>false},
  EXCEL_CIV_MODEL:{infrastructure:{ripari:{priority:4,costMaterial:2,costWood:2,workLot:2,capacityLot:4},abitazioni:{priority:0,costMaterial:1,costWood:1,workLot:1,capacityLot:1},consolidate:{priority:4,costMaterial:5,costWood:5,workLot:5,capacityLot:1},specializzate:{priority:4,costMaterial:6,costWood:6,workLot:6,capacityLot:1},stoccaggio:{priority:0,costMaterial:1,costWood:1,workLot:1,capacityLot:1},contenimento:{priority:0,costMaterial:1,costWood:1,workLot:1,capacityLot:1}}}};
 vm.createContext(ctx);
-vm.runInContext(source.slice(source.indexOf('const DedicatedStorageEngine='),beg)+'\n'+source.slice(beg,end)+'\n'+source.slice(source.indexOf('const TechnologyEngine='),clothing)+'\n'+source.slice(clothing)+'\nthis.EquipmentEngine=EquipmentEngine;this.ClothingEngine=ClothingEngine;this.ClothingDiscovery=ClothingDiscovery;this.TechnologyEngine=TechnologyEngine;',ctx);
+vm.runInContext(fiberSource+'\n'+source.slice(source.indexOf('const DedicatedStorageEngine='),beg)+'\n'+source.slice(beg,end)+'\n'+source.slice(source.indexOf('const TechnologyEngine='),clothing)+'\n'+source.slice(clothing)+'\nthis.EquipmentEngine=EquipmentEngine;this.ClothingEngine=ClothingEngine;this.ClothingDiscovery=ClothingDiscovery;this.TechnologyEngine=TechnologyEngine;',ctx);
 const {EquipmentEngine:e,ClothingEngine:t}=ctx;
 // Motore unico: disponibilita', autorizzazione, consumi reali e sospensione.
 {
