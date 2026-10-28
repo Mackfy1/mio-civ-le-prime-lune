@@ -40,7 +40,7 @@ GAME = r'''
      const p=S.pending;
      if(p.kind==='registry-discovery'){
       const ev=EventLab.event(p);
-      if(!ev||ev.delivery!=='discovery'||!acknowledgeDiscovery())throw Error("Scoperta non risolvibile: "+JSON.stringify(p));
+      if(!ev||!Array.isArray(ev.choices)||ev.choices.length!==0||!acknowledgeDiscovery())throw Error("Scoperta non risolvibile: "+JSON.stringify(p));
       seen.add(ev.id);decisions++;
      } else {
       const ev=pendingEventData();
