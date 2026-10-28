@@ -50,6 +50,7 @@ jobs:
           node Modularizzazione/tools/test_seed_policy_unlock.mjs
           node Modularizzazione/tools/test_environment.mjs
           node Modularizzazione/tools/test_food_preservation_b.mjs
+          node Modularizzazione/tools/test_food_health_cohorts.mjs
           node Modularizzazione/tools/test_static.mjs
           node Modularizzazione/tools/test_institutions.mjs
           node Modularizzazione/tools/test_progetto23_contratti.mjs
