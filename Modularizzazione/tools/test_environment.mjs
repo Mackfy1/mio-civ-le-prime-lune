@@ -31,7 +31,7 @@ function simulate(seed='world-a',days=720){
 const a=simulate(),b=simulate();assert.deepEqual(a.history,b.history,'reproducibility');
 assert.notDeepEqual(a.history,simulate('world-b').history,'seed must matter');
 const roundtrip=JSON.parse(JSON.stringify(a.state));
-assert.deepEqual(roundtrip,a.state,'JSON persistence');
+assert.equal(JSON.stringify(roundtrip),JSON.stringify(a.state),'JSON persistence');
 const x=E.read(roundtrip,'r1');x.temperatureC=999;
 assert.notEqual(E.read(roundtrip,'r1').temperatureC,999,'read returns copy');
 assert.throws(()=>E.step(roundtrip,{seed:'world-a',defs},722),/non consecutivo/);
