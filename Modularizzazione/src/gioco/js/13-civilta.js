@@ -415,8 +415,7 @@ const CivEngine={
     DemographyV119.advance(c,S.day);
     if(NutritionCohorts.active())NutritionCohorts.advance(c,S.day);
     const popStart=r.pop,foodStart=r.food,moraleBeforeDay=c.morale;
-    const coldForFuel=ColdExposureEngine.step(c,terrain,seasonName,popStart);
-    const woodAllocation=WoodAllocationEngine.reserve(r,this.ration(c),coldForFuel,popStart);
+    const woodAllocation=WoodAllocationEngine.reserve(r,this.ration(c),null,popStart);
     const stockPlan=StockEngine.plan(id,this.ration(c),foodStart,seasonName);
     // V20.6: gli esploratori sono assenti come PERSONE. Il prototipo li ha già
     // rimossi da r.pop al momento della partenza; non vanno sottratti due volte.
@@ -574,7 +573,7 @@ const CivEngine={
     const births=FoodDistributionEngine.fedBirths(c,distribution)/x.yearDays
       *(NutritionCohorts.active()?NutritionCohorts.fertilityFactor(c):HungerEngine.fertilityFactor(c))*clamp(.95+c.morale/1000,.95,1.05);
     const housingCoverage=popStart?clamp(c.infrastructure.abitazioni/popStart,0,1):1;
-    const cold=coldForFuel;
+    const cold=ColdExposureEngine.step(c,terrain,seasonName,popStart);
     WoodAllocationEngine.release(r,woodAllocation);
     const fuel=FuelEngine.step(r,{foodConsumed:consumed,cold,pop:popStart});
     const foodSafety=FoodSafetyEngine.step(r,fuel);c.lastFoodSafety=foodSafety;
