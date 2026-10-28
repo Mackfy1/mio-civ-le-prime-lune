@@ -1,5 +1,18 @@
 # Stato ufficiale — Mio Civ — Le Prime Lune
 
+## EnvironmentEngine — Fase A pubblicata (28 ottobre 2026)
+
+**Ufficiale su main:** PR #68, merge commit `970b8640fef9c96cf38270e682e302ffb969f10b`. La pipeline PR `40696028136` e la pipeline di pubblicazione dopo il merge `40696406158` hanno superato verifica-build, prova-browser e pubblica-main.
+
+- Sorgente: `Modularizzazione/src/gioco/js/01a-environment-engine.js`, incluso in `Modularizzazione/config/gioco.json`. Calcolo dell'atmosfera regionale con temperatura esterna °C, umidità relativa %, precipitazioni sintetiche mm/alba e vento km/h; nessun effetto diretto su crescita, scorte, popolazione o viaggio.
+- Stato ambientale inizializzato in `28-stato-salvataggi.js` e aggiornato una volta per alba in `37-impostazioni-interfaccia.js`; letture in sola copia, stato serializzabile e idempotenza quotidiana.
+- `32-interfaccia-regione.js` presenta osservazioni qualitative, con misure fisiche soltanto in Vista tecnica.
+- Dati fisici regionali disponibili: classificazione climatica, terreno e indice di piovosità; non sono disponibili altitudine o latitudine fisica. Le medie termiche, i fattori di terreno, la variabilità e i mm simulati derivano da coefficienti sintetici dichiarati nel modulo e sono da calibrare prima delle fasi con conseguenze meccaniche.
+- Test aggiunto: `Modularizzazione/tools/test_environment.mjs` eseguito dalla pipeline permanente; verifica 720 albe su 4 regioni, riproducibilità, idempotenza, stato JSON, stagione e differenze climatiche. Browser: nuova partita 110 albe con catalogo 61 eventi, oltre alle regressioni della pipeline.
+- **Fasi B/C/D non implementate:** `FoodLotEngine`, `ColdExposureEngine`, `FuelEngine`, `ClothingEngine`, `TerritorialCrops`, spedizioni e migrazioni conservano per ora gli algoritmi e le conseguenze precedenti. Da definire successivamente microclimi di ripari e depositi, umidità alimentare e del suolo; nessuna doppia applicazione autorizzata.
+- Salvataggi legacy non migrati in questa fase progettuale; certificazione mirata alle nuove partite.
+
+
 ## Durata standard e conclusione della partita — decisione del 27 ottobre 2026
 
 **Decisione progettuale approvata:** una partita standard di Mio Civ — Le Prime Lune termina al compimento di **300 anni simulati** secondo il calendario effettivamente implementato nel Gioco. L'estinzione della comunità può concludere la partita anticipatamente.
