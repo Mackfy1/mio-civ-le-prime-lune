@@ -3666,6 +3666,174 @@
           "maxOccurrences": 1,
           "cooldownFrom": "resolved"
         }
+      },
+      {
+        "mode": "registry",
+        "id": "conservazione-essiccazione",
+        "title": "Alimenti esposti all'aria",
+        "text": "Alcuni alimenti rimasti al sole sembrano aver perso umidità. Altri, conservati all'ombra, cambiano più in fretta. La comunità non sa ancora se sia il calore, l'aria o il tempo a fare la differenza.",
+        "conditions": [
+          {
+            "op": "state.check",
+            "param": "civ.tecnologia_essiccazione",
+            "compare": "eq",
+            "target": "global",
+            "value": false,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.esperienza_conservazione_albe",
+            "compare": "gte",
+            "target": "main",
+            "value": 5,
+            "context": ""
+          }
+        ],
+        "choices": [
+          {
+            "id": "continuare",
+            "label": "Lasciare che ciascuno faccia come sa",
+            "description": "Il fenomeno resterà una semplice osservazione.",
+            "actions": []
+          },
+          {
+            "id": "provare",
+            "label": "Confrontare i pezzi esposti in luoghi diversi",
+            "description": "La comunità può cominciare a sperimentare questa osservazione, senza garanzia di scoperta.",
+            "actions": [
+              {
+                "op": "technology.progress.gain",
+                "technology": "essiccazione",
+                "value": 1
+              },
+              {
+                "op": "technology.experiment.unlock",
+                "technology": "essiccazione"
+              }
+            ]
+          }
+        ],
+        "delivery": "decision",
+        "activation": {
+          "mode": "once",
+          "chance": 8,
+          "cooldownDays": 0,
+          "maxOccurrences": 1,
+          "cooldownFrom": "resolved"
+        }
+      },
+      {
+        "mode": "registry",
+        "id": "conservazione-affumicatura",
+        "title": "Le provviste presso il focolare",
+        "text": "Un pezzo di carne rimasto vicino al fumo ha cambiato odore e consistenza. Alcuni pensano che sia stato il calore, altri osservano il fumo che lo avvolge.",
+        "conditions": [
+          {
+            "op": "state.check",
+            "param": "civ.tecnologia_affumicatura",
+            "compare": "eq",
+            "target": "global",
+            "value": false,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.esperienza_conservazione_albe",
+            "compare": "gte",
+            "target": "main",
+            "value": 10,
+            "context": ""
+          }
+        ],
+        "choices": [
+          {
+            "id": "continuare",
+            "label": "Non insistere",
+            "description": "Il fenomeno resterà una semplice osservazione.",
+            "actions": []
+          },
+          {
+            "id": "provare",
+            "label": "Provare su una piccola parte delle scorte",
+            "description": "La comunità può cominciare a sperimentare questa osservazione, senza garanzia di scoperta.",
+            "actions": [
+              {
+                "op": "technology.progress.gain",
+                "technology": "affumicatura",
+                "value": 1
+              },
+              {
+                "op": "technology.experiment.unlock",
+                "technology": "affumicatura"
+              }
+            ]
+          }
+        ],
+        "delivery": "decision",
+        "activation": {
+          "mode": "once",
+          "chance": 8,
+          "cooldownDays": 0,
+          "maxOccurrences": 1,
+          "cooldownFrom": "resolved"
+        }
+      },
+      {
+        "mode": "registry",
+        "id": "conservazione-fermentazione",
+        "title": "Una trasformazione inattesa",
+        "text": "Alcuni alimenti conservati in un recipiente hanno cambiato odore e sapore, senza mostrare gli stessi segni di altri ormai guasti. Nessuno sa ancora se il cambiamento sia vantaggioso.",
+        "conditions": [
+          {
+            "op": "state.check",
+            "param": "civ.tecnologia_fermentazione",
+            "compare": "eq",
+            "target": "global",
+            "value": false,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.esperienza_conservazione_albe",
+            "compare": "gte",
+            "target": "main",
+            "value": 16,
+            "context": ""
+          }
+        ],
+        "choices": [
+          {
+            "id": "continuare",
+            "label": "Non rischiare altri alimenti",
+            "description": "Il fenomeno resterà una semplice osservazione.",
+            "actions": []
+          },
+          {
+            "id": "provare",
+            "label": "Osservare con prudenza piccoli campioni",
+            "description": "La comunità può cominciare a sperimentare questa osservazione, senza garanzia di scoperta.",
+            "actions": [
+              {
+                "op": "technology.progress.gain",
+                "technology": "fermentazione",
+                "value": 1
+              },
+              {
+                "op": "technology.experiment.unlock",
+                "technology": "fermentazione"
+              }
+            ]
+          }
+        ],
+        "delivery": "decision",
+        "activation": {
+          "mode": "once",
+          "chance": 8,
+          "cooldownDays": 0,
+          "maxOccurrences": 1,
+          "cooldownFrom": "resolved"
+        }
       }
     ]
   },
@@ -6583,6 +6751,78 @@
         "diffusion": "pratica",
         "implementation": "proposta",
         "historicalNotes": "Non richiede scrittura completa. Solo archivio progettuale: non crea risorse, non sblocca funzionalità nel Gioco e non prescrive un percorso stanziale.",
+        "enabled": true
+      },
+      {
+        "id": "essiccazione",
+        "title": "Essiccazione naturale",
+        "group": "Alimentazione",
+        "description": "Tecnica di conservazione delle eccedenze adatta a categorie alimentari specifiche.",
+        "kind": "trasformativa",
+        "prerequisites": [],
+        "domains": [
+          "scorte",
+          "alimentazione"
+        ],
+        "effects": [
+          {
+            "description": "Permette la tecnica nelle direttive per categoria dopo sperimentazione e scoperta.",
+            "status": "implementato",
+            "parameter": null
+          }
+        ],
+        "discovery": "Osservazione delle alterazioni alimentari, eventi e sperimentazione autorizzata.",
+        "diffusion": "pratica",
+        "implementation": "implementata",
+        "historicalNotes": "Non garantisce sicurezza assoluta, non recupera qualità perduta e resta soggetta a clima e risorse.",
+        "enabled": true
+      },
+      {
+        "id": "affumicatura",
+        "title": "Affumicatura",
+        "group": "Alimentazione",
+        "description": "Tecnica di conservazione delle eccedenze adatta a categorie alimentari specifiche.",
+        "kind": "trasformativa",
+        "prerequisites": [],
+        "domains": [
+          "scorte",
+          "alimentazione"
+        ],
+        "effects": [
+          {
+            "description": "Permette la tecnica nelle direttive per categoria dopo sperimentazione e scoperta.",
+            "status": "implementato",
+            "parameter": null
+          }
+        ],
+        "discovery": "Osservazione delle alterazioni alimentari, eventi e sperimentazione autorizzata.",
+        "diffusion": "pratica",
+        "implementation": "implementata",
+        "historicalNotes": "Non garantisce sicurezza assoluta, non recupera qualità perduta e resta soggetta a clima e risorse.",
+        "enabled": true
+      },
+      {
+        "id": "fermentazione",
+        "title": "Fermentazione alimentare",
+        "group": "Alimentazione",
+        "description": "Tecnica di conservazione delle eccedenze adatta a categorie alimentari specifiche.",
+        "kind": "trasformativa",
+        "prerequisites": [],
+        "domains": [
+          "scorte",
+          "alimentazione"
+        ],
+        "effects": [
+          {
+            "description": "Permette la tecnica nelle direttive per categoria dopo sperimentazione e scoperta.",
+            "status": "implementato",
+            "parameter": null
+          }
+        ],
+        "discovery": "Osservazione delle alterazioni alimentari, eventi e sperimentazione autorizzata.",
+        "diffusion": "pratica",
+        "implementation": "implementata",
+        "historicalNotes": "Non garantisce sicurezza assoluta, non recupera qualità perduta e resta soggetta a clima e risorse.",
         "enabled": true
       }
     ]
