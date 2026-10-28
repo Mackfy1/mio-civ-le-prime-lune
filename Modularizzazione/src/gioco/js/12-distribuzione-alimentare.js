@@ -136,7 +136,7 @@ const HealthEngine={
  },
  add(r,severity,origin='incidente',species=''){
   const c=CivEngine.ensure(r),w=this.normalize(c,r.pop),adultTotal=DemographyV119.summary(c).slice(3).reduce((n,b)=>n+b.persons,0);
-  if(w.length>=adultTotal||!adultTotal)return false;
+  if(w.filter(x=>x.ageBand===null||x.ageBand>=3).length>=adultTotal||!adultTotal)return false;
   const kind=this.kinds.includes(severity)?severity:'lieve';
   w.push({severity:kind,remaining:this.config.days[kind],origin,species,created:S.day,ageBand:null});
   return true;
