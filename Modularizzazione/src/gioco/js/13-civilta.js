@@ -442,6 +442,7 @@ const CivEngine={
      // assegnazione ai ripari e alle normali mansioni.
      const emergency=EmergencyShelterEngine.step(r,c,terrain,seasonName,work);
      recordWood('ripari-emergenza',woodLedger.opening-woodAllocation.amount,r.wood,emergency.workUsed,emergency.built);
+     if(Math.abs((woodLedger.entries.at(-1)?.spent||0)-(emergency.storedUsed||0))>1e-5)throw Error('Ripari: legna depositata non riconciliata');
      // La preparazione e lo smontaggio impegnano gli abitanti idonei prima della distribuzione dei mestieri.
      EquipmentEngine.ensure(c);
      const dismantleTarget=Math.min(c.shelterDismantleTarget||0,c.infrastructure.ripari||0);
@@ -527,10 +528,12 @@ const CivEngine={
     const woodBeforeExperiments=r.wood;
     const experiments=TechnologyEngine.experiment(r,c,shares);
     recordWood('sperimentazioni',woodBeforeExperiments,r.wood,experiments.workUsed,experiments.results?.length||0);
+    if(Math.abs((woodLedger.entries.at(-1)?.spent||0)-(experiments.woodUsed||0))>1e-5)throw Error('Sperimentazioni: legna non riconciliata');
     equipment.target.artigianato=Math.max(0,(equipment.target.artigianato||0)-experiments.workUsed);
     const woodBeforeCraft=r.wood;
     const craft=EquipmentEngine.craft(r,c,shares,equipment,herdPlan.containmentLoad);
     recordWood('attrezzature-abitazioni',woodBeforeCraft,r.wood,craft.artisansUsed,craft.production+craft.construction);
+    if(Math.abs((woodLedger.entries.at(-1)?.spent||0)-(craft.woodUsed||0))>1e-5)throw Error('Edilizia e attrezzature: legna non riconciliata');
     craft.dismantling=dismantling;
     const clothing={...craft.clothing,distribution:null};
     const discovery=ClothingDiscovery.step({animalGained:Math.max(0,hunt.materials)+Math.max(0,livestockEarly.materials),
@@ -599,6 +602,7 @@ const CivEngine={
     const woodBeforeFuel=r.wood;
     const fuel=FuelEngine.step(r,{foodConsumed:consumed,cold,pop:popStart});
     recordWood('cottura-riscaldamento',woodBeforeFuel,r.wood,0,0);
+    if(Math.abs((woodLedger.entries.at(-1)?.spent||0)-(fuel.consumed||0))>1e-5)throw Error('Combustibile domestico: legna non riconciliata');
     const foodSafety=FoodSafetyEngine.step(r,fuel);c.lastFoodSafety=foodSafety;
     // La scarsita di combustibile aggrava soltanto l'esposizione residua gia calcolata.
     if(fuel.heatingDeficit>0){const heatShortfall=1-fuel.heatingFactor;c.coldExposureDebt=clamp((Number(c.coldExposureDebt)||0)+heatShortfall*Math.max(.03,cold.residual*.10),0,30);cold.rate=clamp(cold.rate*(1+heatShortfall*.35),0,1);cold.fuelHeatingFactor=fuel.heatingFactor;}
@@ -631,6 +635,7 @@ const CivEngine={
     const woodBeforePreservation=r.wood;
     const preservation=FoodLotEngine.preserveSurplus(r,need,S.settings,weather);
     recordWood('conservazione-alimenti',woodBeforePreservation,r.wood,0,preservation.processed);
+    if(woodLedger.entries.at(-1).spent>1e-8&&!(preservation.processed>1e-8))throw Error('Conservazione: legna spesa senza trattamento');
     woodLedger.closing=Math.max(0,Number(r.wood)||0);
     const spentWood=woodLedger.entries.reduce((n,e)=>n+e.spent,0),gainedWood=woodLedger.entries.reduce((n,e)=>n+e.gained,0);
     const untracked=woodLedger.opening+woodLedger.gathered+gainedWood-spentWood-woodLedger.closing;
