@@ -3,7 +3,8 @@ import fs from 'node:fs';
 const root=new URL('../',import.meta.url);
 const read=p=>fs.readFileSync(new URL(p,root),'utf8');
 const catalog=JSON.parse(read('src/atlante/dati/atlasEmbeddedProjectData.json')).catalog.events;
-assert.equal(catalog.length,61,'must preserve current 61 events');
+assert.equal(catalog.length,64,'must preserve 61 original events and add exactly 3 Fase B observation events');
+for(const id of ['conservazione-essiccazione','conservazione-affumicatura','conservazione-fermentazione'])assert.ok(catalog.some(e=>e.id===id),'missing preservation observation '+id);
 const restored=catalog.filter(e=>/^(cucitura-pelli-|prime-abitazioni-|ripari-durevoli-)/.test(e.id));
 assert.equal(restored.length,12,'must restore exactly 12 experience events');
 const bridge=read('src/gioco/js/21-eventi-adattatore.js');
@@ -30,4 +31,4 @@ for(const id of ['agri-germogli','semi-dimenticati','agri-germinazione-osservata
 const seed=catalog.find(e=>e.id==='agri-mangiare-conservare');
 assert.ok(seed.choices.some(c=>c.actions.some(a=>a.op==='agriculture.seeds.policy')),'seed policy event operation missing');
 assert.ok(read('src/gioco/js/05-agricoltura.js').includes('state.seedPolicyUnlocked=true'),'seed policy must be unlocked by event');
-console.log('61-event preservation; 12 experience gates; producing engines; agricultural/seed chain: OK');
+console.log('61 original + 3 preservation events; 12 experience gates; producing engines; agricultural/seed chain: OK');
