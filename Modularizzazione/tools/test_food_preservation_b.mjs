@@ -6,7 +6,7 @@ const game=fs.readFileSync(new URL('../src/gioco/js/13-civilta.js',import.meta.u
 const weather=fs.readFileSync(new URL('../src/gioco/js/01a-environment-engine.js',import.meta.url),'utf8');
 const start=game.indexOf('const FoodLotEngine='),end=game.indexOf('const FoodCompositionEngine=',start);
 assert.ok(start>=0&&end>start);
-const sandbox={S:{day:1,settings:{}},BotanicalSpeciesCatalog:{grain:{name:'Grain'}},clamp:(x,a,b)=>Math.max(a,Math.min(b,x)),TechnologyEngine:{known:id=>id==='essiccazione'}};
+const sandbox={S:{day:1,settings:{}},BotanicalSpeciesCatalog:{grain:{name:'Grain'}},clamp:(x,a,b)=>Math.max(a,Math.min(b,x)),TechnologyEngine:{known:id=>id==='essiccazione'},FoodCompositionEngine:{sourceKeys:['gathering','hunting'],categoryKeys:['vegetal','seedsGrains','fish'],empty:keys=>Object.fromEntries(keys.map(k=>[k,0]))}};
 vm.createContext(sandbox);
 vm.runInContext(weather+'\n'+game.slice(start,end)+'\nthis.FoodLotEngine=FoodLotEngine;this.StorageExposureEngine=StorageExposureEngine;',sandbox);
 const F=sandbox.FoodLotEngine;
