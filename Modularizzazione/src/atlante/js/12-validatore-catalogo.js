@@ -88,8 +88,8 @@ const UnifiedCatalogRules44={
     }
     if(!EventSchedule59.valid(activation))throw Error('Programmazione evento non valida: '+e.id);
     const delivery=raw.schema==='miociv-unified-events/2.0'?'decision':e.delivery;
-    if(!['decision','chronicle'].includes(delivery))throw Error('Tipologia evento programmabile non valida: '+e.id);
-    if(!Array.isArray(e.conditions)||e.conditions.length<1||e.conditions.length>5||!Array.isArray(e.choices)||(delivery==='decision'&&(e.choices.length<1||e.choices.length>(e.id==='governo-riconoscimento'?80:e.id==='governo-fondazione'?40:4)))||(delivery==='chronicle'&&e.choices.length!==0))throw Error('Condizioni/scelte del nuovo evento non valide: '+e.id);
+    if(!['decision','chronicle','discovery'].includes(delivery))throw Error('Tipologia evento programmabile non valida: '+e.id);
+    if(!Array.isArray(e.conditions)||e.conditions.length<1||e.conditions.length>5||!Array.isArray(e.choices)||(delivery==='decision'&&(e.choices.length<1||e.choices.length>(e.id==='governo-riconoscimento'?80:e.id==='governo-fondazione'?40:e.id==='primo-patto'?8:e.id==='agri-piante-contese'?5:4)))||(['chronicle','discovery'].includes(delivery)&&e.choices.length!==0))throw Error('Condizioni/scelte del nuovo evento non valide: '+e.id);
     if(Object.hasOwn(e,'conditionMode')&&!['and','or'].includes(e.conditionMode))throw Error('Operatore condizioni non valido: '+e.id);
     const condSeen=new Set(),chSeen=new Set();
     for(const c of e.conditions){
@@ -150,15 +150,32 @@ const UnifiedCatalogRules44={
        continue;
       }
 
+
+      if(a?.op==='agriculture.harvest.priority'){
+       if(raw.schema!==this.schema||!this.exact(a,['op','mode'])||!['temporary','unchanged'].includes(a.mode))throw Error('Priorita mietitura non valida: '+e.id);
+       continue;
+      }
+      if(a?.op==='agriculture.seeds.policy'){
+       if(raw.schema!==this.schema||!this.exact(a,['op','mode'])||!['reserve','free'].includes(a.mode))throw Error('Politica sementi non valida: '+e.id);
+       continue;
+      }
+      if(a?.op==='agriculture.care.policy'){
+       if(raw.schema!==this.schema||!this.exact(a,['op','mode'])||!['regular','paused','declined'].includes(a.mode))throw Error('Politica di cure agricole non valida: '+e.id);
+       continue;
+      }
+      if(a?.op==='agriculture.intervention.plan'){
+       if(raw.schema!==this.schema||!this.exact(a,['op','mode'])||!['weeding','watering','mulching','loosening','observe'].includes(a.mode))throw Error('Intervento agricolo non valido: '+e.id);
+       continue;
+      }
       if(a?.op==='technology.experiment.unlock'){
        if(raw.schema!==this.schema||!this.exact(a,['op','technology'])||
-          !['cucitura-pelli','prime-abitazioni','ripari-durevoli'].includes(a.technology))
+          !['cucitura-pelli','prime-abitazioni','ripari-durevoli','depositi-dedicati','semina-intenzionale'].includes(a.technology))
         throw Error('Sblocco sperimentazione non valido: '+e.id);
        continue;
       }
       if(a?.op==='technology.progress.gain'){
        if(raw.schema!==this.schema||!this.exact(a,['op','technology','value'])||
-          !['cucitura-pelli','prime-abitazioni','ripari-durevoli'].includes(a.technology)||
+          !['cucitura-pelli','prime-abitazioni','ripari-durevoli','depositi-dedicati','semina-intenzionale'].includes(a.technology)||
           !Number.isInteger(a.value)||a.value<1||a.value>2)
         throw Error('Progresso tecnologico non valido: '+e.id);
        continue;

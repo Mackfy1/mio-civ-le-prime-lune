@@ -152,4 +152,3 @@ const PredatorIncidentEngine={
     return {before,loss};
   }
 };
-

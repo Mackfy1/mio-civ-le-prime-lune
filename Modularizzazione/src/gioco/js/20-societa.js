@@ -153,8 +153,7 @@ const SocialEngine={
    const proper=String(o.title||id).trim();
    const poetic={sole:'del Sole',luna:'della Luna',stagioni:'delle stagioni',preda:'della preda',raro:'dell’animale sconosciuto',maestoso:'della grande creatura',meteo:'del vento e della pioggia',terra:'della Terra',donne:'della vita che nasce',fiumi:'del fiume',grotte:'delle grotte',fulmini:'del tuono',fuoco:'del fuoco',alberi:'degli alberi antichi',stelle:'delle stelle',antenati:'degli antenati',sogni:'dei sogni',montagne:'delle montagne',sorgenti:'delle sorgenti',ciclo:'della vita e della morte'};
    const originPhrase=o.species?'di '+String(o.species):(poetic[id]||'di '+proper);
-   const prefixes={spiriti:'Gli spiriti ',divinita:'Il volere ',sacro:'Il sacro ',simbolico:'La memoria '};
-   const name=prefixes[type]+originPhrase;
+   const prefixes={spiriti:'Gli spiriti ',divinita:'Il volere ',sacro:'Il sacro ',simbolico:'La memoria '};   const name=prefixes[type]+originPhrase;
    const descriptions={
     spiriti:`Nei racconti intorno al campo, ${subject} non è più soltanto ciò che gli occhi possono osservare. Alcuni immaginano presenze invisibili che accompagnano questa esperienza, e altri cominciano ad ascoltarli.`,
     divinita:`Di fronte a ${subject}, il popolo comincia a immaginare una volontà più grande, ancora priva di nome e di volto. Nessuno ne conosce i desideri, ma la domanda è entrata nei racconti della comunità.`,

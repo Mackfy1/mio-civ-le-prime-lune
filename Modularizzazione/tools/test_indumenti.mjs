@@ -6,6 +6,9 @@ const root=new URL('../src/gioco/js/',import.meta.url);
 for(const f of ['07-lavoro-produzione.js','09-demografia-coorti.js','13-civilta.js','32-interfaccia-regione.js'])
  execFileSync('node',['--check',new URL(f,root).pathname]);
 const source=fs.readFileSync(new URL('07-lavoro-produzione.js',root),'utf8');
+const fiberCivSource=fs.readFileSync(new URL('13-civilta.js',root),'utf8');
+const fiberSource=fiberCivSource.slice(fiberCivSource.indexOf('const FiberEngine='),fiberCivSource.indexOf('const CivEngine='));
+assert.ok(fiberSource.startsWith('const FiberEngine='));
 const beg=source.indexOf('const EquipmentEngine='),end=source.indexOf('/* v0.37:',beg);
 const clothing=source.indexOf('const ClothingDiscovery=');
 assert.ok(beg>=0&&end>beg&&clothing>end);
@@ -13,9 +16,10 @@ const ctx={clamp:(x,a,b)=>Math.min(b,Math.max(a,x)),
  S:{unlocked:{caccia:true,artigianato:true},technologyProgress:{}},
  DemographySex:{ensure:c=>c.sexMonths},
  DemographyV119:{vulnerability:i=>i===0?2:1},
+ EXCEL_REGION_MODEL:{regions:{}}, ClayEngine:{known:()=>false}, StoneEngine:{known:()=>false},
  EXCEL_CIV_MODEL:{infrastructure:{ripari:{priority:4,costMaterial:2,costWood:2,workLot:2,capacityLot:4},abitazioni:{priority:0,costMaterial:1,costWood:1,workLot:1,capacityLot:1},consolidate:{priority:4,costMaterial:5,costWood:5,workLot:5,capacityLot:1},specializzate:{priority:4,costMaterial:6,costWood:6,workLot:6,capacityLot:1},stoccaggio:{priority:0,costMaterial:1,costWood:1,workLot:1,capacityLot:1},contenimento:{priority:0,costMaterial:1,costWood:1,workLot:1,capacityLot:1}}}};
 vm.createContext(ctx);
-vm.runInContext(source.slice(beg,end)+'\n'+source.slice(source.indexOf('const TechnologyEngine='),clothing)+'\n'+source.slice(clothing)+'\nthis.EquipmentEngine=EquipmentEngine;this.ClothingEngine=ClothingEngine;this.ClothingDiscovery=ClothingDiscovery;this.TechnologyEngine=TechnologyEngine;',ctx);
+vm.runInContext(fiberSource+'\n'+source.slice(source.indexOf('const InfrastructureTechniqueEngine='),beg)+'\n'+source.slice(beg,end)+'\n'+source.slice(source.indexOf('const TechnologyEngine='),clothing)+'\n'+source.slice(clothing)+'\nthis.EquipmentEngine=EquipmentEngine;this.ClothingEngine=ClothingEngine;this.ClothingDiscovery=ClothingDiscovery;this.TechnologyEngine=TechnologyEngine;',ctx);
 const {EquipmentEngine:e,ClothingEngine:t}=ctx;
 // Motore unico: disponibilita', autorizzazione, consumi reali e sospensione.
 {
@@ -89,7 +93,7 @@ const {EquipmentEngine:e,ClothingEngine:t}=ctx;
 {
  const tech=ctx.TechnologyEngine;
  ctx.S={day:80,unlocked:{},technologyProgress:{}};
- for(const id of Object.keys(tech.definitions)){tech.unlockExperiment(id);tech.authorize(id,true);tech.progress(id,20);}
+ for(const id of ['cucitura-pelli','prime-abitazioni','ripari-durevoli']){tech.unlockExperiment(id);tech.authorize(id,true);tech.progress(id,20);}
  const regions=[{material:20,animalMaterial:8,wood:20},{material:20,animalMaterial:0,wood:0}];
  const shares=[{artigianato:10},{artigianato:10}];
  const results=regions.map((r,i)=>tech.experiment(r,{},shares[i]));
@@ -134,7 +138,7 @@ const {EquipmentEngine:e,ClothingEngine:t}=ctx;
  console.log('PASS: 1000 simulazioni per tecnologia, scoperta probabilistica autorizzata',JSON.stringify(counts));
 }
 function fixture(priority=1){
- const r={pop:10,material:20,animalMaterial:8,wood:20};
+ const r={pop:10,material:20,animalMaterial:8,wood:20,fibers:20};
  const c={skills:{manualita:50},tools:{},clothing:{rudimentary:0,sewn:0},clothingConfig:{priority},craftGroupPriorities:{equipment:1,clothing:priority},sexMonths:{m:[3,2],f:[3,2]}};
  e.ensure(c);t.ensure(r,c);for(const k of e.keys)c.equipmentConfig[k].priority=0;
  return {r,c};
@@ -302,7 +306,7 @@ function craft(r,c,capacity=4){
 // Test numerico del nuovo debito termico: 720 albe per clima.
 {
  const cycleSource=fs.readFileSync(new URL('13-civilta.js',root),'utf8');
- const segment=cycleSource.slice(cycleSource.indexOf('const EmergencyShelterEngine='),cycleSource.indexOf('const CivEngine='));
+ const segment=cycleSource.slice(cycleSource.indexOf('const EmergencyShelterEngine='),cycleSource.indexOf('const FiberEngine='));
  assert.ok(segment.includes('coldExposureDebt'));
  vm.runInContext(segment+'\nthis.ColdExposureEngine=ColdExposureEngine;',ctx);
  const cold=ctx.ColdExposureEngine;
@@ -421,7 +425,7 @@ assert.ok(cycle.includes('ClothingEngine.distribution(c,'));
 assert.ok(ui.includes("kind==='group'"));
 assert.ok(ui.includes('ClothingEngine.sewingKnown()?'));
 assert.ok(ui.includes('S.settings.technical?'));
-assert.ok(ui.includes('Attrezzature · dettaglio delle priorità'));
+assert.ok(ui.includes('data-open-equipment="1"')&&ui.includes("groupSelect('equipment')"),'Pannello attrezzature cliccabile e priorità disponibili');
 assert.ok(ui.includes("groupSelect('ripari')")&&ui.includes("groupSelect('abitazioni')"));
 assert.ok(ui.includes('Abitazioni · tipi e priorità secondarie'));
 assert.ok(!ui.includes('Le infrastrutture non sono ancora conosciute dalla civiltà.'));

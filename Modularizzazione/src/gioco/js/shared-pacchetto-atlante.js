@@ -52,3 +52,14 @@ function install(raw){
 }
 window.MioCivAtlasProject={schema,validate,exportProject,install};
 })();
+// Diagnostica accessibile anche quando un evento obbligatorio non puo' essere rappresentato.
+document.addEventListener('click',e=>{
+ if(e.target?.id==='copyBlockedDecisionDiagnostics'){
+  const snapshot={day:S.day,pending:S.pending,modal:ui.modal,overlayHidden:$('overlay').hidden};
+  navigator.clipboard?.writeText(JSON.stringify(snapshot,null,2)).then(()=>announce('Diagnostica copiata.'),()=>announce('Copia non consentita dal browser; fotografa il riferimento.'));
+ }
+ if(e.target?.id==='openPendingDecisionNow'&&S.pending)modalEvent();
+});
+// Il menu viene collegato una sola volta dopo il caricamento di tutti i moduli.
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bindMainMenu,{once:true});
+else bindMainMenu();

@@ -134,8 +134,7 @@ const DemographySeasonEngine={
    const snapshot=this.snapshot(),current=this.normalize(S.demographySeason,S);
    if(!Array.isArray(S.demographyAuditIssues))S.demographyAuditIssues=[];
    const issue={day:S.day,year:current.year,season:current.season,
-     message:String(error?.message||error),startingPopulation:current.startingPopulation,
-     observedPopulation:snapshot.total,births:current.births,
+     message:String(error?.message||error),startingPopulation:current.startingPopulation,     observedPopulation:snapshot.total,births:current.births,
      deaths:{...current.deaths},arrivals:current.arrivals,departures:current.departures,
      unknownIncrease:current.unknownIncrease,unknownDecrease:current.unknownDecrease,
      events:current.events.map(e=>({...e,context:e.context?{...e.context}:{}})),
@@ -264,11 +263,11 @@ function showInfo(kind){const count=populations();let intro='',title='',data='';
  data=`<p>I materiali sono conservati nei singoli territori. La quota animale è compresa nel totale, non si aggiunge ad esso.</p><div class="mc-metrics">${MetricsEngine.indicator('Materiali complessivi',fmt(sums.total,1),'Tutti i territori')}${MetricsEngine.indicator('Materiali animali',fmt(sums.animal,1),'Compresi nel totale')}${MetricsEngine.indicator('Materiali comuni',fmt(sums.ordinary,1),'Differenza fra totale e quota animale')}</div>${items.filter(x=>x.r.pop>0||x.total>0).map(x=>`<div class="region-block"><h3>${esc(displayName(x.r.id))}</h3><div class="region-data"><span>Materiali complessivi</span><strong>${fmt(x.total,2)}</strong></div><div class="region-data"><span>Materiali animali</span><strong>${fmt(x.animal,2)}</strong></div><div class="region-data"><span>Materiali comuni</span><strong>${fmt(x.ordinary,2)}</strong></div>${S.settings.technical?`<div class="notice">Le scorte vengono utilizzate dalle attività produttive del territorio. Non vengono condivise automaticamente fra campi.</div>`:''}</div>`).join('')||'<p>Non risultano scorte disponibili.</p>'}`;
  }else if(kind==='food'){
  intro='IL SOSTENTAMENTO';title='Le provviste della civiltà';
- const rows=Object.values(S.regions).filter(r=>r.pop>0).map(r=>`<div class="region-data"><span>${esc(displayName(r.id))}</span><strong>${S.settings.technical?`${fmt(r.food,1)} unità · ${fmt(r.food/(CivEngine.ration(CivEngine.ensure(r))||1),1)} giorni`:localFoodStatus(r)+' · '+localFoodAutonomy(r).toLowerCase()+' autonomia'}</strong></div>`).join('');
- data=`${CommunitySignals.byCategory('food')}${SeasonalPlanning.panel()}<p>Le risorse sono immagazzinate nei singoli campi: una riserva lontana non può sfamare automaticamente un altro insediamento.</p>${(()=>{const m=MetricsEngine.latest(),previous=MetricsEngine.previous(),total=foodTotal(),protectedNow=Object.values(S.regions).filter(r=>r.pop>0).reduce((n,r)=>n+StockEngine.held(r),0),available=Math.max(0,Object.values(S.regions).filter(r=>r.pop>0).reduce((n,r)=>n+(Number(r.food)||0),0)-protectedNow),need=Object.values(S.regions).filter(r=>r.pop>0).reduce((n,r)=>n+CivEngine.ration(CivEngine.ensure(r)),0),delta=m&&previous?m.food-previous.food:null;return `<div class="mc-metrics">${MetricsEngine.indicator('Cibo complessivo',fmt(total,1),'unità')}${MetricsEngine.indicator('Scorte protette',fmt(protectedNow,1),'unità, incluse nel totale')}${MetricsEngine.indicator('Cibo prelevabile',fmt(available,1),'unità nei campi abitati')}${MetricsEngine.indicator('Produzione ultima alba',m&&m.day>1?'+'+fmt(m.produced,1):'—','Raccolta, caccia e altre fonti')}${MetricsEngine.indicator('Consumo ultima alba',m&&m.day>1?fmt(m.consumed,1):'—','unità effettivamente consumate')}${MetricsEngine.indicator('Variazione delle scorte',delta===null?'—':(delta>0?'+':'')+fmt(delta,1),'Dopo consumi e deterioramento',delta!==null&&delta<0)}${MetricsEngine.indicator('Fabbisogno attuale',fmt(need,1),'Cibo / alba')}${MetricsEngine.indicator('Deterioramento ultima alba',m&&m.day>1?fmt(m.decay,1):'—','unità perdute')}${MetricsEngine.indicator('Autonomia stimata',need>0?fmt(available/need,1)+' albe':'—','Cibo prelevabile nei campi, senza nuova produzione né deterioramento')}</div>`;})()}${MetricsEngine.charts('food')}${rows}
+ const rows=Object.values(S.regions).filter(r=>r.pop>0).map(r=>{FoodCompositionEngine.ensure(r);return `<div class="region-data"><span>${esc(displayName(r.id))}</span><strong>${S.settings.technical?`${fmt(r.food,1)} unità · ${fmt(r.food/(CivEngine.ration(CivEngine.ensure(r))||1),1)} giorni`:localFoodStatus(r)+' · '+localFoodAutonomy(r).toLowerCase()+' autonomia'}</strong></div>`;}).join('');
+ data=`${CommunitySignals.byCategory('food')}${SeasonalPlanning.panel()}<p>Le risorse sono immagazzinate nei singoli campi: una riserva lontana non può sfamare automaticamente un altro insediamento.</p><h3>Categorie alimentari disponibili</h3>${(()=>{const total=FoodCompositionEngine.empty(FoodCompositionEngine.categoryKeys);for(const r of Object.values(S.regions).filter(r=>r.pop>0)){FoodCompositionEngine.ensure(r);for(const k of FoodCompositionEngine.categoryKeys)total[k]+=r.foodByCategory[k];}return FoodCompositionEngine.table(total,FoodCompositionEngine.categoryLabels,'category');})()}<h3>Provenienza delle scorte</h3>${(()=>{const total=FoodCompositionEngine.empty(FoodCompositionEngine.sourceKeys);for(const r of Object.values(S.regions).filter(r=>r.pop>0)){FoodCompositionEngine.ensure(r);for(const k of FoodCompositionEngine.sourceKeys)total[k]+=r.foodBySource[k];}return FoodCompositionEngine.table(total,FoodCompositionEngine.sourceLabels,'source');})()}${(()=>{const m=MetricsEngine.latest(),previous=MetricsEngine.previous(),total=foodTotal(),protectedNow=Object.values(S.regions).filter(r=>r.pop>0).reduce((n,r)=>n+StockEngine.held(r),0),available=Math.max(0,Object.values(S.regions).filter(r=>r.pop>0).reduce((n,r)=>n+(Number(r.food)||0),0)-protectedNow),need=Object.values(S.regions).filter(r=>r.pop>0).reduce((n,r)=>n+CivEngine.ration(CivEngine.ensure(r)),0),delta=m&&previous?m.food-previous.food:null;return `<div class="mc-metrics">${MetricsEngine.indicator('Cibo complessivo',fmt(total,1),'unità')}${MetricsEngine.indicator('Scorte protette',fmt(protectedNow,1),'unità, incluse nel totale')}${MetricsEngine.indicator('Cibo prelevabile',fmt(available,1),'unità nei campi abitati')}${MetricsEngine.indicator('Produzione ultima alba',m&&m.day>1?'+'+fmt(m.produced,1):'—','Raccolta, caccia e altre fonti')}${MetricsEngine.indicator('Consumo ultima alba',m&&m.day>1?fmt(m.consumed,1):'—','unità effettivamente consumate')}${MetricsEngine.indicator('Variazione delle scorte',delta===null?'—':(delta>0?'+':'')+fmt(delta,1),'Dopo consumi e deterioramento',delta!==null&&delta<0)}${MetricsEngine.indicator('Fabbisogno attuale',fmt(need,1),'Cibo / alba')}${MetricsEngine.indicator('Deterioramento ultima alba',m&&m.day>1?fmt(m.decay,1):'—','unità perdute')}${MetricsEngine.indicator('Autonomia stimata',need>0?fmt(available/need,1)+' albe':'—','Cibo prelevabile nei campi, senza nuova produzione né deterioramento')}</div>`;})()}${MetricsEngine.charts('food')}${rows}
   ${Object.values(S.regions).filter(r=>r.pop>0).map(r=>{const last=r.civ?.last||{},need=CivEngine.ration(CivEngine.ensure(r)),policy=effectivePolicy(r.id),target=need*StockEngine.days(policy),protectedNow=StockEngine.held(r),availableNow=Math.max(0,r.food-protectedNow),hasShortage=last.stockRestricted&&last.lastAlba===S.day&&protectedNow>1e-6;
    return `<div class="region-block"><h3>${esc(displayName(r.id))} · ${esc(StockEngine.label(policy))}</h3><div class="region-data"><span>Scorte complessive</span><strong>${fmt(r.food,2)} Cibo</strong></div><div class="region-data"><span>Regola di conservazione</span><strong>${esc(StockEngine.ruleText(policy))}</strong></div><div class="region-data"><span>Obiettivo di riserva</span><strong>${fmt(target,2)} Cibo${target>r.food?' · scorte insufficienti per raggiungerlo':''}</strong></div><div class="region-data"><span>Quota protetta ora</span><strong>${fmt(protectedNow,2)} Cibo</strong></div><div class="region-data"><span>Quota prelevabile ora</span><strong>${fmt(availableNow,2)} Cibo</strong></div>${S.settings.technical?`<div class="region-data"><span>Fabbisogno previsto</span><strong>${fmt(need,2)} per alba</strong></div><div class="region-data"><span>Razione desiderata nell'ultima alba</span><strong>${fmt(last.rationTarget??last.foodRequired??0,2)} Cibo</strong></div><div class="region-data"><span>Effettivamente distribuito</span><strong>${fmt(last.foodConsumed||0,2)} Cibo</strong></div><div class="region-data"><span>Accantonato / prelevato ultima alba</span><strong>+${fmt(last.stockReserveAdded||0,2)} / −${fmt(last.stockReserveUsed||0,2)} Cibo</strong></div><div class="region-data"><span>Ripartizione adottata</span><strong>${esc(FoodDistributionEngine.label(last.foodDistribution?.rule||FoodDistributionEngine.current()))}</strong></div>`:''}${hasShortage?`<div class="notice" style="border-left:4px solid #a34d37"><strong>RAZIONI INSUFFICIENTI E SCORTE PROTETTE</strong><p>Le provviste ordinarie non bastano per la razione scelta. Le scorte protette restano custodite dalla tua politica: autorizza un prelievo oppure modifica le scelte alimentari. Il deficit fisiologico viene già calcolato sugli alimenti effettivamente ricevuti.</p><button class="btn-main" data-stock-open="${esc(r.id)}">Rendi prelevabile la riserva, senza cambiare politica</button></div>`:''}</div>`;}).join('')}
-  <div class="notice">${S.settings.technical?`Totale posseduto: ${fmt(foodTotal(),1)} unità.`:`Quadro generale: ${foodMood()}.`} Le riserve continuano a deteriorarsi secondo la capacità di stoccaggio. Ogni trasferimento deve essere organizzato. L'autonomia complessiva è una stima: un campo non può utilizzare da solo le scorte di un altro.</div><button class="btn-outline" data-open="politiche">Apri le politiche delle scorte e delle cure</button>`;
+  <h3>Stato di conservazione</h3>${Object.values(S.regions).filter(r=>r.pop>0).map(r=>{const q=FoodLotEngine.summary(r);return `<div class="region-block"><h3>${esc(displayName(r.id))}</h3><div class="region-data"><span>Cibo fresco</span><strong>${fmt(q.fresh,2)} Cibo</strong></div>${q.preserved>0?`<div class="region-data"><span>Cibo conservato</span><strong>${fmt(q.preserved,2)} Cibo</strong></div>${Object.entries(q.byMethod).filter(([k,v])=>k!=='fresh'&&v>1e-8).map(([k,v])=>`<div class="region-data"><span>${FoodLotEngine.methods[k]?.label||k}</span><strong>${fmt(v,2)} Cibo</strong></div>`).join('')}`:''}</div>`;}).join('')}<h3>Processi termici avanzati</h3>${Object.values(S.regions).filter(r=>r.pop>0).map(r=>{const q=AdvancedThermalEngine.status(r),a=q.stocks,known=[['forni','Forni'],['carbone-vegetale','Carbone vegetale'],['ceramica','Ceramica'],['metallurgia-rame','Metallurgia del rame']].filter(([id])=>TechnologyEngine.known(id));if(!known.length&&!a.charcoal&&!a.ceramics&&!a.copper)return '';return `<div class="region-block"><h3>${esc(displayName(r.id))}</h3><div class="region-data"><span>Capacità conosciute</span><strong>${known.map(x=>x[1]).join(' · ')||'Nessuna'}</strong></div><div class="region-data"><span>Calore disponibile</span><strong>${fmt(q.heatAvailable,2)} unità</strong></div>${a.charcoal>0?`<div class="region-data"><span>Carbone vegetale</span><strong>${fmt(a.charcoal,2)}</strong></div>`:''}${a.ceramics>0?`<div class="region-data"><span>Produzioni ceramiche</span><strong>${fmt(a.ceramics,2)}</strong></div>`:''}${a.copper>0?`<div class="region-data"><span>Rame lavorato</span><strong>${fmt(a.copper,2)}</strong></div>`:''}${q.history?.last?`<div class="region-data"><span>Ultimo processo</span><strong>${esc(q.history.last.label)} · ${fmt(q.history.last.thermal.supplied,2)} calore</strong></div>`:''}</div>`;}).join('')}<h3>Combustibile ordinario</h3>${Object.values(S.regions).filter(r=>r.pop>0).map(r=>{const h=FuelEngine.ensure(r),f=h.last||{};return `<div class="region-block"><h3>${esc(displayName(r.id))}</h3><div class="region-data"><span>Legname disponibile</span><strong>${fmt(r.wood||0,2)}</strong></div><div class="region-data"><span>Richiesta ultima alba</span><strong>${fmt(f.requested||0,2)} legname</strong></div><div class="region-data"><span>Consumata ultima alba</span><strong>${fmt(f.consumed||0,2)} legname</strong></div><div class="region-data"><span>Deficit ultima alba</span><strong>${fmt(f.deficit||0,2)} legname</strong></div>${S.settings.technical?`<div class="region-data"><span>Cottura richiesta / coperta</span><strong>${fmt(f.cookingRequested||0,3)} / ${fmt(f.cookingConsumed||0,3)}</strong></div><div class="region-data"><span>Riscaldamento richiesto / coperto</span><strong>${fmt(f.heatingRequested||0,3)} / ${fmt(f.heatingConsumed||0,3)}</strong></div>`:''}${f.cookingDeficit>0?'<div class="notice" style="border-left:4px solid #a34d37">Il combustibile non basta per la cottura ordinaria: aumenta il rischio alimentare e non sarà possibile alimentare correttamente le future lavorazioni termiche.</div>':''}${f.heatingDeficit>0?'<div class="notice" style="border-left:4px solid #a34d37">Il combustibile non basta per il riscaldamento necessario: l’esposizione al freddo aumenta.</div>':''}</div>`;}).join('')}<div class="notice">${S.settings.technical?`Totale posseduto: ${fmt(foodTotal(),1)} unità.`:`Quadro generale: ${foodMood()}.`} Le riserve continuano a deteriorarsi secondo la capacità di stoccaggio. Ogni trasferimento deve essere organizzato. L'autonomia complessiva è una stima: un campo non può utilizzare da solo le scorte di un altro.</div><button class="btn-outline" data-open="politiche">Apri le politiche delle scorte e delle cure</button>`;
 }else{intro='LO SPIRITO DEL POPOLO';title='Una comunità, molte emozioni';data=`${CommunitySignals.byCategory('morale')}<p>Il Morale esprime narrativamente la fiducia e le difficoltà della comunità. In questo momento la comunità appare <strong>${moraleText().toLowerCase()}</strong>.</p>${S.settings.technical?`<div class="region-data"><span>Valore tecnico del Morale</span><strong>${fmt(S.morale,1)} / 100</strong></div>`:''}${CommunitySignals.moraleFactorsHtml()}<div class="notice">Il Morale generale rappresenta una sintesi dei campi. Le controversie e le richieste dei futuri gruppi sociali compariranno qui soltanto quando saranno realmente simulate.</div>`;}openModal(modalShell(intro,title,data+'<button class="btn-main" data-close="1">Torna al mondo</button>'));}
 function expeditionPhaseText(e){return e.phase==='outbound'?'In viaggio verso la destinazione':e.phase==='search'?'Ricerca sul posto':'In viaggio verso casa';}
 function expeditionSupplyText(e){const need=e.survivors*DAILY_RATION*Math.max(1,remainingExpeditionDays(e));const r=need?e.food/need:2;return r>1.35?'Abbondanti':r>.85?'Adeguate':r>.45?'In diminuzione':r>.12?'Quasi esaurite':'Esaurite';}
@@ -291,16 +290,119 @@ function showExpeditions(){
  const cards=CommunitySignals.byCategory('expeditions')+S.expeditions.map(expeditionCard).join('');
  openModal(modalShell('SPEDIZIONI IN CORSO',S.expeditions.length===1?'1 gruppo fuori dalla comunità':S.expeditions.length?`${S.expeditions.length} gruppi fuori dalla comunità`:'Nessun gruppo in viaggio',cards||'<p>Nessuna spedizione è attualmente in corso.</p><div class="modal-actions"><button class="btn-main" data-close="1">Chiudi</button></div>'));
 }
+let launchAsDeveloper=false;
+function mainMenuShow(){pause();document.getElementById('mainMenu').hidden=false;}
+function mainMenuHide(){document.getElementById('mainMenu').hidden=true;document.getElementById('devBanner').hidden=!S.devMode;}
+function devRegion(){
+ const chosen=reg(ui.selected);
+ return chosen?.pop>0?chosen:Object.values(S.regions).find(x=>x.pop>0)||null;
+}
+function devControls(){
+ if(!S.devMode)return;
+ const r=devRegion(),c=r?CivEngine.ensure(r):null;
+ if(!c)return;
+ SkillsEngine.ensure(c);
+ const technologyRows=Object.entries(TechnologyEngine.definitions).map(([id,def])=>{
+  const t=TechnologyEngine.ensure(id);
+  return `<div class="check-row"><span>${esc(def.name)}</span><button class="btn-outline" style="width:auto" data-dev-tech="${esc(id)}">${t.discovered?'Scoperta':'Sblocca'}</button></div>`;
+ }).join('');
+ const abilities=SkillsEngine.keys.map(k=>`<label>${esc(k)} <input class="modal-input" type="number" min="0" max="100" step="1" data-dev-skill="${esc(k)}" value="${Math.round(c.skills[k])}"></label>`).join('');
+ const fieldRows=Object.entries(TerritorialCrops.ensure(r)).map(([id,f])=>`<p class="option-desc">${esc(BotanicalSpeciesCatalog[id]?.name||id)} · ${f.age}/${TerritorialCrops.species[id].growthDays} albe · condizione ${Math.round(f.condition*100)}% · semi ${fmt(f.seeds,2)}</p>`).join('')||'<p class="option-desc">Nessun campo presente.</p>';
+ const speciesOptions=Object.keys(TerritorialCrops.species).map(id=>`<option value="${esc(id)}">${esc(BotanicalSpeciesCatalog[id].name)}</option>`).join('');
+ const botanical=Object.keys(TerritorialCrops.species).map(id=>{
+  const k=BotanicalKnowledge.ensure(c)[id]||{};
+  return `<div class="check-row"><span>${esc(BotanicalSpeciesCatalog[id].name)}<small style="display:block">${['recognized','foodUse','reproduction','seasonality'].filter(x=>k[x]).length}/4 conoscenze · ${fmt(TerritorialCrops.availableSeeds(r,id),2)} semi freschi</small></span><button class="btn-outline" style="width:auto" data-dev-botany="${esc(id)}">Completa conoscenze</button></div>`;
+ }).join('');
+ openModal(modalShell('PARTITA DI COLLAUDO','Strumenti sviluppatore',
+ `<p>Regione abitata: <b>${esc(displayName(r.id))}</b>. Le modifiche usano i registri reali della partita e vengono salvate.</p>
+ <h3>Botanica · conoscenze</h3>${botanical}
+ <h3>Risorse per il test</h3><label>Specie</label><select class="modal-select" id="devSpecies">${speciesOptions}</select>
+ <label>Semi identificati freschi da aggiungere alle scorte reali</label><input class="modal-input" id="devSeedAmount" type="number" min="0.1" step="1" value="100"/><button class="btn-outline" id="devAddSeeds">Aggiungi semi (DEV)</button>
+ <h3>Campi sperimentali</h3>${fieldRows}<label>Semi da seminare</label><input class="modal-input" type="number" id="devSowAmount" min="0.1" step="1" value="50"/>
+ <button class="btn-main" id="devSow">Semina tramite motore reale</button>
+ <p class="option-desc">La semina consuma semi reali, richiede conoscenza della riproduzione e autorizzazione o tecnologia. Per provare la mietitura puoi avanzare le albe normalmente.</p>
+ <button class="btn-outline" id="devAuthorizeSowing">Autorizza esperimento Semina intenzionale</button>
+ <div class="modal-rule"></div><h3>Abilità della comunità</h3>${abilities}<button class="btn-main" id="devSaveSkills">Applica abilità</button>
+ <div class="modal-rule"></div><h3>Tecnologie</h3>${technologyRows}
+ <p class="option-desc">Sblocco forzato per test: i prerequisiti non vengono inventati. Le tecnologie non implementate non acquistano effetti nuovi.</p><button class="btn-outline" id="devResetMenu">Torna al menu principale</button>`));
+}
+function devCommit(){save(true);renderAll();devControls();}
+
+
+let devDraft=null,devSetupFromMenu=false;
+function devDraftFromState(){
+ const r=devRegion(),c=r?CivEngine.ensure(r):null;
+ return {population:40,techs:Object.fromEntries(Object.keys(TechnologyEngine.definitions).map(k=>[k,!!TechnologyEngine.ensure(k)?.discovered])),skills:Object.fromEntries(SkillsEngine.keys.map(k=>[k,c?.skills?.[k]||0])),botany:Object.fromEntries(Object.keys(TerritorialCrops.species).map(k=>[k,false])),seeds:Object.fromEntries(Object.keys(TerritorialCrops.species).map(k=>[k,0])),authorize:false};
+}
+function showDeveloperSetup(fromMenu=false){
+ pause();closeModal();devSetupFromMenu=fromMenu;
+ devDraft=devDraftFromState();
+ const screen=document.getElementById('devSetupScreen');screen.hidden=false;screen.querySelector('.mc-dev-actions').innerHTML='<button id="devSetupConfirmAgain">Conferma configurazione</button><button class="secondary" id="devSetupCancelAgain">Annulla</button>';
+ document.getElementById('mainMenu').hidden=true;
+ const tech=Object.entries(TechnologyEngine.definitions).map(([k,d])=>`<label class="mc-dev-check">${esc(d.name)}<input type="checkbox" data-dev-config-tech="${esc(k)}" ${devDraft.techs[k]?'checked':''}></label>`).join('');
+ const skills=SkillsEngine.keys.map(k=>`<label class="mc-dev-check">${esc(k)}<input type="number" min="0" max="100" step="1" data-dev-config-skill="${esc(k)}" value="${Math.round(devDraft.skills[k])}"></label>`).join('');
+ const plants=Object.keys(TerritorialCrops.species).map(k=>`<label class="mc-dev-check">Conoscenze complete: ${esc(BotanicalSpeciesCatalog[k]?.name||k)}<input type="checkbox" data-dev-config-plant="${esc(k)}"></label><label class="mc-dev-check">Semi freschi aggiuntivi (${esc(BotanicalSpeciesCatalog[k]?.name||k)})<input type="number" min="0" max="100000" step="1" data-dev-config-seeds="${esc(k)}" value="0"></label>`).join('');
+ document.getElementById('devSetupContent').innerHTML=`<details class="mc-dev-section" open><summary>Popolazione iniziale</summary><div class="mc-dev-body"><p>Applicata alla creazione di una nuova partita, con coorti generate dal motore.</p><label class="mc-dev-check">Abitanti iniziali <input id="devInitialPopulation" type="number" min="1" max="2000" step="1" value="40"></label><small>La popolazione della partita corrente non viene cambiata da questa opzione.</small></div></details><details class="mc-dev-section"><summary>Tecnologie da sbloccare</summary><div class="mc-dev-body">${tech}</div></details><details class="mc-dev-section"><summary>Abilità della civiltà</summary><div class="mc-dev-body">${skills}</div></details><details class="mc-dev-section"><summary>Botanica e sementi</summary><div class="mc-dev-body">${plants}<label class="mc-dev-check">Autorizza esperimento Semina intenzionale <input type="checkbox" id="devConfigAuthorize"></label></div></details>`;
+}
+function collectDeveloperSetup(){
+ const population=Number(document.getElementById('devInitialPopulation').value);
+ if(!Number.isInteger(population)||population<1||population>2000){alert('Popolazione iniziale: scegli un numero intero fra 1 e 2000.');return false;}
+ devDraft.population=population;
+ document.querySelectorAll('[data-dev-config-tech]').forEach(el=>devDraft.techs[el.dataset.devConfigTech]=el.checked);
+ document.querySelectorAll('[data-dev-config-skill]').forEach(el=>devDraft.skills[el.dataset.devConfigSkill]=clamp(Number(el.value)||0,0,100));
+ document.querySelectorAll('[data-dev-config-plant]').forEach(el=>devDraft.botany[el.dataset.devConfigPlant]=el.checked);
+ document.querySelectorAll('[data-dev-config-seeds]').forEach(el=>devDraft.seeds[el.dataset.devConfigSeeds]=Math.max(0,Math.min(100000,Number(el.value)||0)));
+ devDraft.authorize=document.getElementById('devConfigAuthorize').checked;
+ return true;
+}
+function applyDeveloperSetup(initializing=false){
+ const r=devRegion(),c=r?CivEngine.ensure(r):null;if(!c){announce('Nessuna regione abitata.');return false;}
+ S.devMode=true;SkillsEngine.ensure(c);
+ for(const [id,active] of Object.entries(devDraft.techs)){if(active&&!TechnologyEngine.ensure(id)?.discovered)TechnologyEngine.discover(id);}
+ for(const [k,n] of Object.entries(devDraft.skills))c.skills[k]=clamp(n,0,100);
+ for(const [id,active] of Object.entries(devDraft.botany)){if(active)for(const k of ['recognized','foodUse','reproduction','seasonality'])BotanicalKnowledge.learn(c,id,k);}
+ for(const [id,n] of Object.entries(devDraft.seeds)){if(n>0)FoodLotEngine.add(r,'developer','seedsGrains',n,'fresh',id);}
+ FoodLotEngine.sync(r);
+ if(devDraft.authorize){const tech=TechnologyEngine.ensure('semina-intenzionale');if(tech)tech.experimentAvailable=true;}
+ document.getElementById('devBanner').hidden=false;
+ if(!initializing){renderAll();save(true);}return true;
+}
+function closeDeveloperSetup(){document.getElementById('devSetupScreen').hidden=true;devDraft=null;}
+function developerNextStep(){if(!collectDeveloperSetup())return;document.querySelectorAll('#devSetupContent input').forEach(x=>x.disabled=true);const buttons=document.querySelector('#devSetupScreen .mc-dev-actions');buttons.innerHTML='<button id="devStartNew">Crea nuova partita</button><button class="secondary" id="devApplyCurrent">Continua partita attuale</button><button class="secondary" id="devEditSetup">Modifica configurazione</button>';}
+document.getElementById('devSetupConfirm').addEventListener('click',developerNextStep);
+document.getElementById('devSetupBack').addEventListener('click',()=>{closeDeveloperSetup();if(devSetupFromMenu)mainMenuShow();else showSettings()});
+document.getElementById('devSetupCancel').addEventListener('click',()=>{closeDeveloperSetup();if(devSetupFromMenu)mainMenuShow();else showSettings()});
+document.getElementById('devSetupScreen').addEventListener('click',e=>{
+ const id=e.target?.id;
+ if(id==='devEditSetup'){document.querySelectorAll('#devSetupContent input').forEach(x=>x.disabled=false);document.querySelector('#devSetupScreen .mc-dev-actions').innerHTML='<button id="devSetupConfirmAgain">Conferma configurazione</button><button class="secondary" id="devSetupCancelAgain">Annulla</button>';return;}
+ if(id==='devSetupConfirmAgain'){developerNextStep();return;}
+ if(id==='devSetupCancelAgain'){closeDeveloperSetup();if(devSetupFromMenu)mainMenuShow();else showSettings();return;}
+ if(id==='devApplyCurrent'){if(!canSave()){announce('Completa prima la decisione pendente.');return;}if(!applyDeveloperSetup())return;closeDeveloperSetup();mainMenuHide();return;}
+ if(id==='devStartNew'){if(!canSave()){announce('Completa prima la decisione pendente.');return;}launchAsDeveloper=true;document.getElementById('devSetupScreen').hidden=true;showNewWorldDialog();return;}
+});
+
+function bindMainMenu(){
+ const el=document.getElementById('mainMenu');
+ document.getElementById('menuContinue').onclick=()=>{mainMenuHide();if(S.pending)modalEvent();else if(S.expeditionReports?.length)showExpeditionReport();else if(S.day===1&&!S.origin?.seen){} };
+ document.getElementById('menuNew').onclick=()=>{launchAsDeveloper=false;showNewWorldDialog();};
+ document.getElementById('menuLoad').onclick=()=>{if(!canSave()){announce('Completa prima la decisione pendente.');return;}document.getElementById('importFile').click();};
+ document.getElementById('menuDeveloper').onclick=()=>showDeveloperSetup(true);
+ document.getElementById('menuSettings').onclick=()=>{mainMenuHide();showSettings();};
+ document.getElementById('menuEvents').onclick=()=>{mainMenuHide();showEventToolsMenu();};
+ document.getElementById('devBanner').onclick=devControls;
+ document.getElementById('brand').addEventListener('contextmenu',e=>{e.preventDefault();mainMenuShow();});
+ el.hidden=false;
+}
 function showNewWorldDialog(){
  if(!canSave()){announce('Completa la decisione prima di ricominciare.');return;}
- const seed=WorldGen.defaultSeed();
- openModal(modalShell('NUOVA PARTITA · MONDO','Una terra ancora da conoscere',
- `<p>La comunità inizia con 40 persone: 24 adulti e 16 giovani. Conosce soltanto raccolta, caccia, attrezzatura semplice, materiali superficiali ed esplorazione. Le altre attività dovranno emergere da osservazioni, azioni ed eventi.</p><div class="notice">Dotazione iniziale: scorte essenziali, pochi strumenti conosciuti, nessuna coltura o infrastruttura permanente.</div>
- <label for="worldMode">Tipo di mondo</label><select class="modal-select" id="worldMode"><option value="procedurale">Mondo procedurale · 30 regioni</option><option value="excel">Scenario Excel di riferimento · 10 regioni</option></select>
- <label for="originType">Origine del popolo</label><select class="modal-select" id="originType"><option value="auto">Casuale, coerente col seed</option><option value="esploratori">Esploratori non rientrati (se possibile)</option><option value="mandrie">Mandrie migrate (se possibile)</option><option value="nuove-terre">Ricerca di nuove terre</option><option value="oltre-orizzonte">Curiosità oltre l’orizzonte</option></select><p class="micro-note">Se la storia richiesta non è compatibile con il mondo, viene scelto un altro inizio coerente. Nessun territorio o animale sarà creato per forzare il racconto.</p><label for="worldSeed">Seed del mondo</label><input class="modal-select" id="worldSeed" maxlength="64" value="${esc(seed)}" aria-label="Seed del mondo"/>
- <p class="micro-note">Inserendo lo stesso seed e la stessa versione del generatore otterrai la stessa geografia. Il prologo scelto può cambiare la situazione iniziale, non il clima. Il seed non modifica le regole economiche.</p>
- <div class="modal-actions"><button class="btn-main" id="confirmNewWorld">Genera nuova partita</button><button class="btn-outline" data-close="1">Annulla</button></div>`));
+ pause();closeModal();document.getElementById('devSetupScreen').hidden=true;
+ document.getElementById('mainMenu').hidden=true;
+ document.getElementById('worldSeed').value=WorldGen.defaultSeed();
+ document.getElementById('newGameScreen').hidden=false;
 }
+function closeNewGameScreen(){document.getElementById('newGameScreen').hidden=true;mainMenuShow();}
+document.getElementById('newGameBack').addEventListener('click',closeNewGameScreen);
+document.getElementById('newGameCancel').addEventListener('click',closeNewGameScreen);
 // Diagnostica eventi: sola lettura, nessun avanzamento del tempo o applicazione di azioni.
 const EventActivationInspectorFix4={
  show(){
@@ -340,8 +442,16 @@ const EventActivationInspectorFix4={
   }).join('');
   const body='<p class="notice">Controllo di sola lettura. Le condizioni mostrate sono valutate sullo stato corrente: probabilità, priorità fra eventi, blocchi e segnali possono influire sull’attivazione effettiva. Per le decisioni già aperte fa fede il pending congelato.</p>'+
    '<p><b>Alba '+S.day+'</b> · '+esc(EventLab.status())+' · '+(S.pending?'decisione pendente':'nessuna decisione pendente')+'</p>'+
-   '<div class="modal-actions"><button class="btn-outline" id="exportEventDiagnostic">Esporta diagnosi JSON</button><button class="btn-outline" id="manageEventLab">Anteprima tecnica preesistente</button><button class="btn-main" id="backFromEventDiagnostics">Torna alle impostazioni</button></div>'+(entries||'<p>Nessun evento caricato: importa il catalogo esportato dall’Atlante.</p>');
+   '<div class="modal-actions"><button class="btn-outline" id="exportEventDiagnostic">Esporta diagnosi JSON</button><button class="btn-outline" id="manageEventLab">Anteprima tecnica preesistente</button><button class="btn-main" id="backFromEventDiagnostics">Torna al menu eventi</button></div>'+(entries||'<p>Nessun evento caricato: importa il catalogo esportato dall’Atlante.</p>');
   openModal(modalShell('STRUMENTI · SOLA LETTURA','Diagnostica eventi',body));
   }finally{S=originalState;}
  }
 };
+function showEventToolsMenu(){
+ pause();
+ openModal(modalShell('MENU PRINCIPALE · EVENTI','Catalogo e diagnostica eventi',
+ `<p>Consulta il catalogo unificato e controlla l’attivazione degli eventi. Gli strumenti di diagnostica non avanzano le albe.</p>
+ <button class="btn-main" id="manageUnifiedCatalog44" style="width:100%;margin:9px 0">Catalogo degli eventi</button>
+ <button class="btn-outline" id="showEventDiagnostics" style="width:100%;margin:9px 0">Diagnostica eventi</button>
+ <button class="btn-outline" id="backEventToolsMenu" style="width:100%;margin:9px 0">Torna al menu principale</button>`));
+}

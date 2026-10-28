@@ -78,8 +78,7 @@ const DomesticationProgressA={
     const aptitude=clamp(Number(EXCEL_FAUNA_MODEL.species[name].addomesticabilita)||0,0,1);
     const competence=clamp(SpeciesExperience.breeding(name)/100,0,1);
     const care=clamp(d.careWeighted/d.births,0,1);
-    if((Number(record.progress)||0)>=30&&aptitude>0&&competence>0&&care>0)
-     record.progress=clamp((Number(record.progress)||0)+completed*aptitude*competence*care,0,100);
+    if((Number(record.progress)||0)>=30&&aptitude>0&&competence>0&&care>0)     record.progress=clamp((Number(record.progress)||0)+completed*aptitude*competence*care,0,100);
    }
   }
   this._daily=null;

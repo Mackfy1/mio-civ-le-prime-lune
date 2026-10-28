@@ -1,6 +1,6 @@
 const MOVE_RATION=.20, CARGO_LIMIT_PER_PERSON=25;
-const CARGO_FIELDS=[['food','Provviste alimentari'],['wood','Legname'],['forage','Foraggio'],['material','Materiali'],['medicinal','Piante medicinali']];
-const CARGO_WEIGHTS={food:1,wood:2,forage:.5,material:2,medicinal:.5};
+const CARGO_FIELDS=[['food','Provviste alimentari'],['wood','Legname'],['forage','Foraggio'],['material','Materiali'],['clay','Argilla'],['stone','Pietra'],['medicinal','Piante medicinali'],['fibers','Fibre e legature']];
+const CARGO_WEIGHTS={food:1,wood:2,forage:.5,material:2,clay:1.5,stone:2.5,medicinal:.5,fibers:.5};
 function cargoLoad(c){return CARGO_FIELDS.reduce((n,[k])=>n+Math.max(0,Number(c?.[k])||0)*(CARGO_WEIGHTS[k]||1),0)}
 function cargoCapacity(n){return Math.max(0,Number(n)||0)*CARGO_LIMIT_PER_PERSON}
 function cargoLoadNarrative(a,b){const x=b>0?a/b:2;return x<=.25?'molto leggero':x<=.55?'leggero':x<=.82?'consistente':x<=1?'quasi al limite':'oltre la capacita';}
@@ -48,7 +48,7 @@ function relocationPlan(from,to,requested){
  if(toolLoad>capacity&&toolLoad>0){const scale=capacity/toolLoad;for(const k of Object.keys(carriedTools))carriedTools[k]*=scale;}
  let remaining=Math.max(0,capacity-toolCargoLoad(carriedTools)),carried=Object.fromEntries(CARGO_FIELDS.map(([k])=>[k,0]));
  // Ordine naturale di emergenza: cibo, medicinali, materiali, legname, foraggio.
- for(const k of ['food','medicinal','material','wood','forage']){const weight=CARGO_WEIGHTS[k]||1,wanted=Math.max(0,Math.min(Number(requested?.[k])||0,Number(src?.[k])||0)),amount=Math.min(wanted,remaining/weight);carried[k]=amount;remaining=Math.max(0,remaining-amount*weight);}
+ for(const k of ['food','medicinal','material','clay','stone','wood','forage','fibers']){const weight=CARGO_WEIGHTS[k]||1,wanted=Math.max(0,Math.min(Number(requested?.[k])||0,Number(src?.[k])||0)),amount=Math.min(wanted,remaining/weight);carried[k]=amount;remaining=Math.max(0,remaining-amount*weight);}
  const need=moveFoodNeed(people,travelDays),foodRatio=need>0?clamp(carried.food/need,0,1):1,survivors=people,hungerLoss=0;
  const left=Object.fromEntries(CARGO_FIELDS.map(([k])=>[k,Math.max(0,(Number(src?.[k])||0)-carried[k])])),leftTools=Object.fromEntries(EquipmentEngine.keys.map(k=>[k,Math.max(0,(Number(tools[k])||0)-(Number(carriedTools[k])||0))]));
  return {from,to,people,route,travelDays,capacity,carried,carriedTools,left,leftTools,need,foodRatio,survivors,hungerLoss,load:cargoLoad(carried)+toolCargoLoad(carriedTools)};
@@ -176,6 +176,3 @@ function confirmTransfer(){
  note('cronaca','Risorse in viaggio',`${n} portatori partono verso ${displayName(to)}.`,from);closeModal();save();renderAll();
 }
 function deliverTransfer(t){const d=reg(t.to);if(!d)return;for(const [k] of CARGO_FIELDS)d[k]=(d[k]||0)+Math.max(0,(Number(t.cargo?.[k])||0)-(k==='food'?moveFoodNeed(Number(t.carriers)||0,transferTravelDays(t),t.travelDays?2:1):0));t.delivered=true;note('cronaca','Le risorse sono arrivate',`Il carico e giunto a ${displayName(t.to)}; i portatori tornano indietro.`,t.to);}
-
-
-

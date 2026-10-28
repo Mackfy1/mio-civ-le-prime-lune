@@ -12,7 +12,6 @@ const EXCEL_CIV_MODEL={
   abitazioni:{priority:1,costMaterial:10,costWood:10,workLot:10,capacityLot:1},
   consolidate:{priority:3,costMaterial:18,costWood:14,workLot:16,capacityLot:1},
   specializzate:{priority:4,costMaterial:28,costWood:20,workLot:24,capacityLot:1},stoccaggio:{priority:2,costMaterial:10,costWood:10,workLot:10,capacityLot:50},contenimento:{priority:3,costMaterial:10,costWood:10,workLot:10,capacityLot:1}},
-  grano:{yield:1,growthDays:180,activeSeasons:['Primavera','Estate'],harvestSeason:'Autunno',fertility:70,water:60,tolerance:.65,work:1,difficulty:.4}
 };
 const WORK_NAMES=['raccolta','coltivazione','caccia','pesca','allevamento','artigianato','estrazione'];
 /* Mio Civ v0.33 — Porting verificabile di modEconomia.bas (file Excel 20261010-205332).

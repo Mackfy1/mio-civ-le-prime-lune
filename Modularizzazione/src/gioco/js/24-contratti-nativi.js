@@ -33,6 +33,42 @@ const UnifiedConditionBridge511={
    const r=c.target==='main'?occupied[0]:S.regions?.[c.target];
    if(!r||!(r.pop>0))return undefined;regionId=r.id;
   }
+  if(c.param.startsWith('civ.agri_')){
+   const inhabited=Object.values(S.regions||{}).filter(r=>r&&Number(r.pop)>0);
+   const fields=inhabited.flatMap(r=>Object.entries(r.fieldCrops||{}).filter(([id,c])=>TerritorialCrops.species[id]&&c).map(([id,c])=>({id,c})));
+   const histories=Object.values(S.regions||{}).map(r=>r?.agricultureExperience||{});
+   if(c.param==='civ.agri_reproduction_ready')return inhabited.some(r=>r.civ&&Object.keys(TerritorialCrops.species).some(id=>BotanicalKnowledge.knows(r.civ,id,'reproduction')));
+   if(c.param==='civ.agri_field_active')return fields.length>0;
+   if(c.param==='civ.agri_germination_observed')return Object.values(S.regions||{}).some(r=>Array.isArray(r?.agricultureExperience?.germinations)&&r.agricultureExperience.germinations.some(g=>Number.isInteger(g.observedDay)&&g.observedDay<=S.day));
+   if(c.param==='civ.agri_cultivation_known')return TechnologyEngine.known('coltivazione-semplice');
+   if(c.param==='civ.agri_care_evidence')return Object.values(S.regions||{}).some(r=>{
+    const history=r.agricultureExperience||{};
+    const germinations=Array.isArray(history.germinations)?history.germinations:[];
+    const interventions=Array.isArray(history.interventions)?history.interventions:[];
+    const witnessed=interventions.filter(x=>x&&Number.isFinite(x.day)&&
+      ['weeding','watering','mulching','loosening'].includes(x.mode)&&
+      Number(x.workDone)>=.999&&x.effect&&
+      germinations.some(g=>g.speciesId===x.speciesId&&
+        g.startedDay===x.startedDay&&g.observedDay<=x.day));
+    return new Set(witnessed.map(x=>x.day)).size>=2;
+   });
+   if(c.param==='civ.agri_water_soil_observed')return Object.values(S.regions||{}).some(r=>{
+    if(r.pop<=0)return false;
+    const obs=r.agricultureExperience?.waterSoilObservations||[];
+    return obs.some(o=>r.fieldCrops?.[o.speciesId]?.startedDay===o.startedDay&&
+      obs.some(other=>other.speciesId===o.speciesId&&other.startedDay===o.startedDay&&other.day!==o.day));
+   });
+   if(c.param==='civ.agri_field_pressure')return fields.some(({c:crop})=>Object.values(crop.pressures||{}).some(x=>Number(x)>=.22));
+   if(c.param==='civ.agri_field_mature')return fields.some(({id,c:crop})=>crop.age>=TerritorialCrops.species[id].growthDays);
+   if(c.param==='civ.agri_completed_cycles')return histories.reduce((n,h)=>n+(Number(h.cycles)||0),0);
+   if(c.param==='civ.agri_harvested_total')return histories.reduce((n,h)=>n+(Number(h.harvestedTotal)||0),0);
+  }
+  if(c.param==='civ.botanica_pronta'){
+   if(TechnologyEngine.available('semina-intenzionale')||TechnologyEngine.known('semina-intenzionale'))return false;
+   return Object.values(S.regions||{}).some(r=>r?.pop>0&&r.civ&&
+    Object.keys(BotanicalSpeciesCatalog).some(id=>BotanicalKnowledge.knows(r.civ,id,'reproduction')&&
+     TerritorialCrops.availableSeeds(r,id)>0.009));
+  }
   return EventAdapter.readParam(c.param,{regionId},{contextKey:c.context});
  }
 };
@@ -43,6 +79,17 @@ Object.assign(UnifiedConditionBridge511.specs,{
  'civ.carestie_registrate':{type:'number',scope:'global',label:'Carestie documentate',group:'Memoria'},
  'civ.esperienze_registrate':{type:'number',scope:'global',label:'Esperienze documentate',group:'Memoria'},
  'civ.evento_pendente':{type:'boolean',scope:'global',label:'Decisione in sospeso',group:'Eventi'},
+ 'civ.botanica_pronta':{type:'boolean',scope:'global',label:'Osservazione botanica e sementi disponibili',group:'Botanica'},
+ 'civ.agri_reproduction_ready':{type:'boolean',scope:'global',label:'civ.agri_reproduction_ready',group:'Agricoltura'},
+ 'civ.agri_field_active':{type:'boolean',scope:'global',label:'civ.agri_field_active',group:'Agricoltura'},
+ 'civ.agri_germination_observed':{type:'boolean',scope:'global',label:'Germinazione realmente osservata',group:'Agricoltura'},
+ 'civ.agri_water_soil_observed':{type:'boolean',scope:'global',label:'Osservazioni reali di acqua e terreno sul campo',group:'Agricoltura'},
+ 'civ.agri_care_evidence':{type:'boolean',scope:'global',label:'Esperienza verificata di cure agricole',group:'Agricoltura'},
+  'civ.agri_cultivation_known':{type:'boolean',scope:'global',label:'Coltivazione semplice acquisita dal motore',group:'Agricoltura'},
+ 'civ.agri_field_pressure':{type:'boolean',scope:'global',label:'civ.agri_field_pressure',group:'Agricoltura'},
+ 'civ.agri_field_mature':{type:'boolean',scope:'global',label:'civ.agri_field_mature',group:'Agricoltura'},
+ 'civ.agri_completed_cycles':{type:'number',scope:'global',label:'civ.agri_completed_cycles',group:'Agricoltura'},
+ 'civ.agri_harvested_total':{type:'number',scope:'global',label:'civ.agri_harvested_total',group:'Agricoltura'},
  'regione.cibo_accessibile':{type:'number',scope:'regional',label:'Cibo realmente accessibile',group:'Scorte'},
  'regione.autonomia':{type:'number',scope:'regional',label:'Autonomia alimentare',group:'Scorte'},
  'civ.cure':{type:'string',scope:'global',label:'Politica delle cure',group:'Politiche'},
@@ -52,6 +99,23 @@ Object.assign(UnifiedConditionBridge511.specs,{
  'civ.criterio_guida':{type:'string',scope:'global',label:'Criterio di guida corrente',group:'Società'},
  'civ.evento_completato':{type:'boolean',scope:'global',label:'Evento precedente completato',group:'Collegamenti',contextKey:true},
  'regione.fauna_conosciuta':{type:'string',scope:'regional',label:'Conoscenza della specie',group:'Fauna',contextKey:true}
+});
+
+Object.assign(UnifiedConditionBridge511.specs,{
+ 'regione.esperienza_pelli_recuperate':{type:'number',scope:'regional',label:'regione.esperienza_pelli_recuperate',group:'Esperienza tecnologica'},
+ 'regione.esperienza_pelli_manufatti':{type:'number',scope:'regional',label:'regione.esperienza_pelli_manufatti',group:'Esperienza tecnologica'},
+ 'regione.esperienza_pelli_albe':{type:'number',scope:'regional',label:'regione.esperienza_pelli_albe',group:'Esperienza tecnologica'},
+ 'regione.esperienza_ripari_costruiti':{type:'number',scope:'regional',label:'regione.esperienza_ripari_costruiti',group:'Esperienza tecnologica'},
+ 'regione.esperienza_ripari_lavoro':{type:'number',scope:'regional',label:'regione.esperienza_ripari_lavoro',group:'Esperienza tecnologica'},
+ 'regione.esperienza_ripari_smontati':{type:'number',scope:'regional',label:'regione.esperienza_ripari_smontati',group:'Esperienza tecnologica'},
+ 'regione.esperienza_ripari_albe_smontaggio':{type:'number',scope:'regional',label:'regione.esperienza_ripari_albe_smontaggio',group:'Esperienza tecnologica'},
+ 'regione.esperienza_ripari_materiali_recuperati':{type:'number',scope:'regional',label:'regione.esperienza_ripari_materiali_recuperati',group:'Esperienza tecnologica'},
+ 'regione.esperienza_ripari_albe_recupero':{type:'number',scope:'regional',label:'regione.esperienza_ripari_albe_recupero',group:'Esperienza tecnologica'},
+ 'regione.esperienza_ripari_albe_occupazione':{type:'number',scope:'regional',label:'regione.esperienza_ripari_albe_occupazione',group:'Esperienza tecnologica'},
+ 'regione.ripari_capacita':{type:'number',scope:'regional',label:'regione.ripari_capacita',group:'Esperienza tecnologica'},
+ 'civ.tecnologia_cucitura_pelli':{type:'boolean',scope:'global',label:'civ.tecnologia_cucitura_pelli',group:'Esperienza tecnologica'},
+ 'civ.tecnologia_prime_abitazioni':{type:'boolean',scope:'global',label:'civ.tecnologia_prime_abitazioni',group:'Esperienza tecnologica'},
+ 'civ.tecnologia_ripari_durevoli':{type:'boolean',scope:'global',label:'civ.tecnologia_ripari_durevoli',group:'Esperienza tecnologica'}
 });
 const EventSchedule59={
  defaults(){return {mode:'once',chance:100,cooldownDays:0,maxOccurrences:1,cooldownFrom:'resolved'};},
@@ -269,7 +333,7 @@ const UnifiedSocialEffects512={
   if(a.op==='social.force.adopt'){
    const social=SocialEngine.normalize(next.social);
    if(social.formative.force||social.forceChoice)return {ok:false,message:'La Via della Forza è già stata affrontata.'};
-   if(!social.formative.foreign)return {ok:false,message:'I confini del gruppo devono essere completati.'};
+   // L’orientamento verso la forza è indipendente da quello verso gli esterni.
    const live=S;
    try{S=next;
     const context=SocialEngine.forceContext();

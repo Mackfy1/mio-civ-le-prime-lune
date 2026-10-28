@@ -214,8 +214,7 @@ function canExplore(id){
  const origins=Object.values(S.regions).filter(x=>x.pop>=3);
  const reachable=origins.some(x=>RouteEngine.plan(x.id,id)?.days>0);
  return regionHasKnowledgeAdvances(d,r)&&reachable&&!S.expeditions.some(x=>x.region===id);
-}
-function exploredFrom(id){
+}function exploredFrom(id){
  const inhabited=Object.values(S.regions).filter(x=>x.pop>=3);
  const paths=inhabited.map(x=>({id:x.id,route:RouteEngine.plan(x.id,id)})).filter(x=>x.route);
  paths.sort((a,b)=>a.route.rawDays-b.route.rawDays);

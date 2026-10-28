@@ -7,6 +7,20 @@ const EventAdapter={
  normalize(){if(!S.eventPack||typeof S.eventPack!=='object')S.eventPack={schema:this.schema,name:'',events:[],ledger:{},skipped:[],importDay:null};const p=S.eventPack;if(!Array.isArray(p.events))p.events=[];if(!p.ledger||typeof p.ledger!=='object'||Array.isArray(p.ledger))p.ledger={};if(!Array.isArray(p.skipped))p.skipped=[];return p;},
  hasRegionRules(e){return [...e.trigger.conditions,...e.choices.flatMap(c=>c.availableWhen)].some(r=>this.regionalParams.has(r.param))||e.choices.some(c=>c.actions.some(a=>['cibo_consuma','medicinali_consuma','ferita_aggiungi'].includes(a.type)));},
  readParam(key,ctx,rule={}){
+
+  if(key.startsWith('civ.tecnologia_')){
+    const id=key.slice('civ.tecnologia_'.length).replaceAll('_','-');
+    if(!['cucitura-pelli','prime-abitazioni','ripari-durevoli'].includes(id))return undefined;
+    return TechnologyEngine.known(id);
+  }
+  if(key.startsWith('regione.esperienza_')||key==='regione.ripari_capacita'){
+    const rr=reg(ctx.regionId);if(!rr||!(rr.pop>0))return undefined;
+    if(key==='regione.ripari_capacita')return Math.max(0,Number(rr.civ?.infrastructure?.ripari)||0);
+    const code=key.slice('regione.esperienza_'.length);
+    const mapping={pelli_recuperate:'animalRecovered',pelli_manufatti:'roughProduced',pelli_albe:'roughDays',ripari_costruiti:'shelterBuilt',ripari_lavoro:'shelterWork',ripari_smontati:'shelterDismantled',ripari_albe_smontaggio:'dismantleDays',ripari_materiali_recuperati:'recoveredMaterials',ripari_albe_recupero:'recoveryDays',ripari_albe_occupazione:'shelterOccupiedDays'};
+    if(!Object.hasOwn(mapping,code))return undefined;
+    return Math.max(0,Number(rr.civ?.technologyExperience?.[mapping[code]])||0);
+  }
   const r=reg(ctx.regionId),social=S.social||{},exp=social.experiences||{};
   if(key.startsWith('regione.')){
    if(!r)return undefined;
@@ -24,7 +38,8 @@ const EventAdapter={
     // Blocco 9: soli dati persistenti, senza step di agricoltura o pesca.
     if(key.startsWith('regione.coltura_')||key.startsWith('regione.pesca_')){
      if(!(r.known>=2))return undefined;
-     const fields={'regione.coltura_giorni':r.civ?.crop?.days,'regione.coltura_potenziale':r.civ?.crop?.potential,'regione.coltura_maturazione':r.civ?.crop?.maturation,'regione.pesca_acque_interne':r.fishing?.inland,'regione.pesca_mare':r.fishing?.marine,'regione.pesca_ultima':r.fishing?.lastCatch};
+     const crops=Object.values(r.fieldCrops||{}).filter(x=>x&&TerritorialCrops.species[x.speciesId]);
+     const fields={'regione.coltura_giorni':crops.length?Math.max(...crops.map(x=>x.age||0)):undefined,'regione.coltura_potenziale':crops.length?crops.reduce((n,x)=>n+(x.harvestRemaining===undefined?x.seeds*(TerritorialCrops.species[x.speciesId]?.baseYield||0)*x.condition:x.harvestRemaining),0):undefined,'regione.coltura_maturazione':crops.length?crops.reduce((n,x)=>n+Math.min(1,x.age/TerritorialCrops.species[x.speciesId].growthDays),0)/crops.length:undefined,'regione.pesca_acque_interne':r.fishing?.inland,'regione.pesca_mare':r.fishing?.marine,'regione.pesca_ultima':r.fishing?.lastCatch};
      if(!Object.hasOwn(fields,key))return undefined;
      const value=fields[key];return typeof value==='number'&&Number.isFinite(value)&&value>=0?value:undefined;
     }

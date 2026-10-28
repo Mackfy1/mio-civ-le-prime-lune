@@ -365,4 +365,3 @@ const DemographicEventDelta58={
   return {ok:true,change:{regionId:r.id,sex:a.sex,band:a.band,delta:a.value,before,after:r.pop,availableBefore:available}};
  }
 };
-

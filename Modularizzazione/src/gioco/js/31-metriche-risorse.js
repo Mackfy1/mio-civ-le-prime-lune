@@ -465,3 +465,34 @@ function renderHerdOverviewB(r){
  <details class="report-disclosure"><summary>Risultati dell’alba corrente</summary><div class="report-disclosure-body">${summary}</div></details>
  </div>`;
 }
+function regionCropsDrawerHtml(r){
+ // Campi conosciuti per esperienza diretta della comunità, anche se la regione
+ // non ha ancora raggiunto il livello di esplorazione delle risorse naturali.
+ const entries=Object.entries(r?.fieldCrops||{}).filter(([id,c])=>TerritorialCrops.species[id]&&c&&typeof c==='object');
+ if(!entries.length)return '';
+ const percent=value=>fmt(clamp(Number(value)||0,0,1)*100,0)+'%';
+ const rows=entries.map(([id,c])=>{
+  const sp=TerritorialCrops.species[id],age=Math.max(0,Number(c.age)||0);
+  const remaining=c.harvestRemaining===undefined?null:Math.max(0,Number(c.harvestRemaining)||0);
+  const stage=remaining!==null?(remaining>0?'Mietitura in corso':'Mietitura terminata'):
+   age>=sp.growthDays?'Matura, da mietere':'In crescita';
+  const pressures=c.pressures||{};
+  return `<details class="report-disclosure" style="margin:9px 0"><summary>${esc(BotanicalSpeciesCatalog[id]?.name||id)} · ${esc(stage)}</summary>
+   <div class="report-disclosure-body">
+    <div class="region-data"><span>Semina effettuata</span><strong>${fmt(c.seeds,2)} unità di semi</strong></div>
+    <div class="region-data"><span>Crescita</span><strong>${fmt(age,0)} / ${fmt(sp.growthDays,0)} albe</strong></div>
+    <div class="region-data"><span>Condizione del campo</span><strong>${percent(c.condition)}</strong></div>
+    <div class="region-data"><span>Stagione di mietitura</span><strong>${esc(sp.harvestSeason)}</strong></div>
+    <div class="region-data"><span>Albe di cura</span><strong>${fmt(c.careDays,0)}</strong></div>
+    ${remaining!==null?`<div class="region-data"><span>Raccolto ancora da mietere</span><strong>${fmt(remaining,2)}</strong></div>`:''}
+    ${S.settings.technical?`<p class="local-desc">Pressioni simulate: erbacce ${percent(pressures.weeds)}, parassiti ${percent(pressures.pests)}, animali ${percent(pressures.animals)}, malattie ${percent(pressures.disease)}. Questi valori tecnici non rappresentano automaticamente conoscenze acquisite dalla comunità.</p>`:''}
+   </div></details>`;
+ }).join('');
+ return `<div class="region-block"><h3>COLTURE PRESENTI</h3><p class="local-desc">Campi seminati dalla comunità in questo territorio. Restano legati alla regione anche dopo un trasferimento.</p>${rows}</div>`;
+}
+function regionAgricultureHistoryHtml(r){
+ const hist=Array.isArray(r?.agricultureExperience?.cycleHistory)?r.agricultureExperience.cycleHistory:[];
+ if(!hist.length)return '';
+ const rows=hist.slice(-5).reverse().map(h=>`<div class="region-block"><strong>${esc(BotanicalSpeciesCatalog[h.speciesId]?.name||h.speciesId)}</strong><div class="region-data"><span>Esito e alba</span><strong>${esc(h.outcome)} · ${fmt(h.endedDay,0)}</strong></div><div class="region-data"><span>Sementi impiegate</span><strong>${fmt(h.seeds,2)}</strong></div><div class="region-data"><span>Raccolto totale effettivo</span><strong>${fmt(h.harvested,2)}</strong></div><div class="region-data"><span>Perdite non mietute</span><strong>${fmt(h.lost,2)}</strong></div><div class="region-data"><span>Albe di cura · lavoro</span><strong>${fmt(h.careDays,0)} · ${fmt(h.careWork,2)}</strong></div></div>`).join('');
+ return `<details class="report-disclosure region-knowledge"><summary>STORICO AGRICOLO (${hist.length} cicli conservati)</summary><div class="report-disclosure-body"><p class="local-desc">Bilancio delle colture concluse; le scorte residue variano con consumi e deterioramento.</p>${rows}</div></details>`;
+}

@@ -104,7 +104,12 @@ function localDirectivesHtml(id){const r=reg(id);if(!r?.local)return '';
  (known.length?localGroupHtml(id,'hunt','CACCIA PER SPECIE · CONOSCENZE STORICHE',known.map(n=>[n,n]),S.hunt):'<p class="local-desc">Non sono ancora state identificate specie cacciabili in questa regione.</p>')+
  `<div class="local-group">POLITICA DELLE SCORTE</div><select class="modal-select" data-local-kind="policy" data-local-region="${esc(id)}"><option value="inherit" ${pol==null?'selected':''}>↳ Generale (${esc(POLICY.find(x=>x[0]===S.policy)?.[1]||S.policy)})</option>${POLICY.filter(([p])=>StockEngine.known(p)).map(([p,label])=>`<option value="${p}" ${pol===p?'selected':''}>${esc(label)}</option>`).join('')}</select></div>`;
 }
-function allowedActions(){return Object.keys(ACTIVITIES).filter(k=>S.unlocked?.[k]&&(k in S.priorities))}
+function agricultureWorkAvailable(){
+ // La semina territoriale e la cura dei campi possono precedere lo sblocco
+ // della tecnologia agricola formale: i lavoratori devono poter essere assegnati.
+ return !!(S.unlocked?.coltivazione||Object.values(S.regions||{}).some(r=>rPopHasFields(r)));
+}
+function allowedActions(){return Object.keys(ACTIVITIES).filter(k=>(k==='coltivazione'?agricultureWorkAvailable():S.unlocked?.[k])&&(k in S.priorities))}
 function weightPriority(p){return p>0?1/p:0}
 function allocate(pop,p){const entries=Object.keys(p).filter(k=>p[k]>0);const total=entries.reduce((a,k)=>a+weightPriority(+p[k]),0);return Object.fromEntries(entries.map(k=>[k,pop*(weightPriority(+p[k])/total)]))}
 
@@ -312,9 +317,9 @@ const CommunitySignals={
 };
 
 function renderHeader(){const count=populations(),food=foodTotal(),prev=S.lastGlobalPop||count;$('timeLabel').textContent=S.settings.technical?`Anno ${year()} · Giorno ${S.day}`:`${((S.day-1)%30)+1}ª alba · ${Math.floor((S.day-1)/30)+1}ª luna · ${seasonNames[season()]}`;$('populationLabel').textContent=`${populationInt(count)} persone`;$('popTrend').textContent=count>prev+.1?'↗':count<prev-.1?'↘':'→';const overview=foodAvailabilitySummary();
- const materials=Object.values(S.regions).reduce((o,r)=>{const total=Math.max(0,Number(r.material)||0),animal=Math.min(total,Math.max(0,Number(r.animalMaterial)||0));o.total+=total;o.animal+=animal;return o;},{total:0,animal:0});
+ const materials=Object.values(S.regions).reduce((o,r)=>{const total=Math.max(0,Number(r.material)||0),animal=Math.min(total,Math.max(0,Number(r.animalMaterial)||0)),fibers=Math.max(0,Number(r.fibers)||0);o.total+=total;o.animal+=animal;o.fibers+=fibers;o.clay+=Math.max(0,Number(r.clay)||0);o.stone+=Math.max(0,Number(r.stone)||0);return o;},{total:0,animal:0,fibers:0,clay:0,stone:0});
  $('materialsTotalLabel').textContent=fmt(materials.total,1)+' totali';
- $('materialsBreakdownLabel').textContent='Animali '+fmt(materials.animal,1)+' · Comuni '+fmt(materials.total-materials.animal,1);
+ const clayVisible=materials.clay>1e-8||Object.values(S.regions).some(r=>r.pop>0&&ClayEngine.known(r,EXCEL_REGION_MODEL.regions[r.id]));$('materialsBreakdownLabel').textContent='Animali '+fmt(materials.animal,1)+' · Comuni '+fmt(materials.total-materials.animal,1)+' · Fibre '+fmt(materials.fibers,1)+(clayVisible?' · Argilla '+fmt(materials.clay,1):'')+((materials.stone>1e-8||Object.values(S.regions).some(r=>r.pop>0&&StoneEngine.known(r,EXCEL_REGION_MODEL.regions[r.id])))?' · Pietra '+fmt(materials.stone,1):'');
  $('foodLabel').textContent=`${fmt(overview.total,1)} Cibo`;
  $('foodAutonomy').textContent=`${innerWidth<=690?'≈ ':'Autonomia ≈ '}${overview.autonomy===null?'—':fmt(overview.autonomy,1)+' albe'}`;
  $('foodBtn').title=`Scorte complessive: ${fmt(overview.total,2)} Cibo, incluse eventuali riserve protette e depositi non abitati. Autonomia stimata: ${overview.autonomy===null?'non calcolabile':fmt(overview.autonomy,1)+' albe'} dalle sole provviste prelevabili nei campi abitati, senza futura produzione né deterioramento. I campi non condividono automaticamente il cibo.`;
@@ -489,6 +494,22 @@ function showPolicies(guided=false){
  <div class="policy-list">${choices}</div><p class="option-desc">${esc(stockNote)}</p>
  ${stockRows?`<details class="report-disclosure"><summary>Politiche applicate nei campi</summary><div class="report-disclosure-body">${stockRows}</div></details>`:''}
  </section>
+ <section class="policy-section" id="policySeedReserveSection"><h3>Conservazione delle sementi</h3>
+ <p>Stabilisci quale percentuale dei semi freschi identificati viene protetta dall'alimentazione ordinaria, in ogni regione e separatamente per specie. Le sementi continuano a deperire e possono essere consumate dalla semina.</p>
+ <label for="policySeedPercent">Quota riservata alla semina</label>
+ <select class="modal-select" id="policySeedPercent">
+ ${[0,10,25,50,75,90].map(v=>`<option value="${v}" ${SeedReservePolicy.settings().percent===v?'selected':''}>${v}% dei semi disponibili</option>`).join('')}
+ ${![0,10,25,50,75,90].includes(SeedReservePolicy.settings().percent)?`<option selected value="${SeedReservePolicy.settings().percent}">${fmt(SeedReservePolicy.settings().percent,1)}% (personalizzata)</option>`:''}
+ </select>
+ <label for="policySeedCustom">Oppure imposta una percentuale personalizzata (0–100)</label>
+ <input id="policySeedCustom" class="modal-input" type="number" min="0" max="100" step="1" placeholder="Percentuale personalizzata">
+ <label for="policySeedEmergency">Consumo delle sementi in caso di fame</label>
+ <select class="modal-select" id="policySeedEmergency">
+ ${[['protected','Non consumarle automaticamente'],['shortage','Consumale solo se manca cibo ordinario'],['free','Nessuna protezione: tutti i semi disponibili']].map(([id,label])=>`<option value="${id}" ${SeedReservePolicy.settings().emergency===id?'selected':''}>${label}</option>`).join('')}
+ </select>
+ <button class="btn-main" id="saveSeedPolicy" type="button">Applica politica sementi</button>
+ <p class="option-desc">La percentuale è un obiettivo: i lotti vengono ricalcolati prima dei pasti. Una eventuale riserva di provviste generale resta separata.</p>
+ </section>
  <section class="policy-section" id="policyRationsSection"><h3>Razioni del popolo</h3>
  <p>Decidi quanto il popolo tenterà di mangiare ogni alba. Il cibo effettivamente ricevuto può essere inferiore quando le scorte accessibili non bastano. Le privazioni si accumulano e incidono già su lavoro, fertilità e sopravvivenza; la consuetudine del diritto alimentare determina a chi viene dato il cibo disponibile.</p>
  <div class="policy-list">${rationChoices}</div>
@@ -505,10 +526,21 @@ function showPolicies(guided=false){
  </div><div class="modal-actions"><button class="btn-main" data-close="1">Torna al mondo</button></div>`;
  openModal(modalShell('LE REGOLE DEL POPOLO','Politiche della civiltà',body));
 }
+document.addEventListener('click',e=>{
+ if(e.target?.id!=='saveSeedPolicy')return;
+ const n=document.getElementById('policySeedCustom')?.value;
+ const custom=n!==''?Number(n):null;
+ const chosen=custom===null?Number(document.getElementById('policySeedPercent')?.value):custom;
+ if(!Number.isFinite(chosen)||chosen<0||chosen>100){alert('Percentuale di sementi non valida.');return;}
+ const emergency=document.getElementById('policySeedEmergency')?.value||'protected';
+ S.settings.seedReserve={percent:chosen,emergency};
+ for(const r of Object.values(S.regions))SeedReservePolicy.apply(r);
+ showPolicies();
+});
 // Compatibilità con eventuali rimandi preesistenti alla scheda delle cure.
 function showCarePolicy(){showPolicies();}
 
-function renderPriorities(){let html='';for(const k of allowedActions()){const [name,ic]=ACTIVITIES[k],p=S.priorities[k],ban=WorkCustom.rule(k)==='nessuno';html+=`<div class="priority-item"><div class="priority-main"><span class="priority-icon">${ic}</span><div><div class="priority-name">${name}</div><div class="priority-status">${ban?'Vietata dalla consuetudine':p===0?'Attività disattivata':p===1?'Priorità massima':`${p}ª priorità`}</div></div></div><div class="priority-right"><select class="number-select" data-p="${k}" aria-label="Priorità ${name}">${[0,1,2,3,4].map(v=>`<option value="${v}" ${v===p?'selected':''}>${v||'—'}</option>`).join('')}</select><button class="priority-open" data-open="${k}" title="Opzioni ${name}">›</button></div></div>`} $('globalPriorities').innerHTML=html;let links=[['raccolta','Risorse da raccogliere'],['caccia','Specie cacciabili']];if(S.unlocked?.estrazione)links.push(['estrazione','Materiali da estrarre']);if(S.unlocked?.artigianato)links.push(['artigianato','Produzione attrezzature']);if(S.unlocked.coltivazione)links.push(['coltivazione','Colture sperimentali']);links.push(['consuetudini-lavoro','Consuetudini sul lavoro']);$('directiveOptions').innerHTML=links.map(([k,l])=>`<button class="option-link" data-open="${k}"><span>${l}</span><span>↗</span></button>`).join('');}
+function renderPriorities(){let html='';for(const k of allowedActions()){const [name,ic]=ACTIVITIES[k],p=S.priorities[k],ban=WorkCustom.rule(k)==='nessuno';html+=`<div class="priority-item"><div class="priority-main"><span class="priority-icon">${ic}</span><div><div class="priority-name">${name}</div><div class="priority-status">${ban?'Vietata dalla consuetudine':p===0?'Attività disattivata':p===1?'Priorità massima':`${p}ª priorità`}</div></div></div><div class="priority-right"><select class="number-select" data-p="${k}" aria-label="Priorità ${name}">${[0,1,2,3,4].map(v=>`<option value="${v}" ${v===p?'selected':''}>${v||'—'}</option>`).join('')}</select><button class="priority-open" data-open="${k}" title="Opzioni ${name}">›</button></div></div>`} $('globalPriorities').innerHTML=html;let links=[['raccolta','Risorse da raccogliere'],['caccia','Specie cacciabili']];if(S.unlocked?.estrazione)links.push(['estrazione','Materiali da estrarre']);if(S.unlocked?.artigianato)links.push(['artigianato','Produzione attrezzature']);if(agricultureWorkAvailable()||TechnologyEngine.available('semina-intenzionale')||TechnologyEngine.known('semina-intenzionale'))links.push(['coltivazione','Colture territoriali']);links.push(['consuetudini-lavoro','Consuetudini sul lavoro']);$('directiveOptions').innerHTML=links.map(([k,l])=>`<button class="option-link" data-open="${k}"><span>${l}</span><span>↗</span></button>`).join('');}
 
 // Rende leggibili anche le cronache create dalle versioni precedenti,
 // quando una descrizione veniva salvata accidentalmente come {title,text}.
@@ -532,6 +564,7 @@ function renderRight(){
  $('countWarnings').textContent=current.length?current.length:'';
  $('countDecisions').textContent=S.pending?'1':S.feed.filter(x=>x.type==='decisioni').length;
  let h='';
+ if(S.pending&&ui.tab!=='decisioni')h+='<div class="feed-item critical"><div class="feed-title">Decisione in attesa</div><button type="button" class="btn-main" id="openPendingDecisionNow">Apri la decisione obbligatoria</button></div>';
  if(ui.tab==='decisioni'&&S.pending)h+=`<div class="feed-item critical" data-event="1"><div class="feed-date">SCELTA RICHIESTA · ${dateText(S.day)}</div><div class="feed-title">${esc(pendingEventData()?.title||'Decisione aperta')}</div><div class="feed-text">La comunità aspetta la tua risposta.</div><span class="feed-link">Prendi una decisione →</span></div>`;
  if(ui.tab==='avvisi'){
   if(current.length)h+='<div class="mc-feed-heading">SITUAZIONI ANCORA ATTUALI</div>'+current.map(x=>`<div class="mc-signal-feed ${x.severity==='critical'?'critical':''}"><strong>${esc(x.title)}</strong>${esc(x.text)}<button data-attention="${esc(x.kind)}">Apri ${esc({population:'la Comunità',food:'le Scorte',morale:'lo Spirito',expeditions:'le Spedizioni',hunting:'le Direttive di caccia'}[x.kind]||'i dettagli')} →</button></div>`).join('');
