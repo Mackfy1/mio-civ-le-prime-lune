@@ -99,7 +99,7 @@ const WoodAllocationEngine={
   return {general:['domestic','balanced','production'].includes(v.general)?v.general:'balanced',
           domestic:['cooking','balanced','heating'].includes(v.domestic)?v.domestic:'balanced'};
  },
- // Prenotazione cautelativa prima delle lavorazioni: il budget e' fisicamente
+ // Prenotazione prudenziale con esposizione termica massima prima delle lavorazioni:\n // il consumo effettivo viene calcolato dopo, con ripari e vestiario reali.\n // Il budget e' fisicamente
  // escluso dalle scorte produttive fino alla distribuzione domestica.
  reserve(r,expectedFood,cold,pop){
   const policy=this.settings(),existing=Math.max(0,Number(r.wood)||0);
@@ -415,7 +415,7 @@ const CivEngine={
     DemographyV119.advance(c,S.day);
     if(NutritionCohorts.active())NutritionCohorts.advance(c,S.day);
     const popStart=r.pop,foodStart=r.food,moraleBeforeDay=c.morale;
-    const woodAllocation=WoodAllocationEngine.reserve(r,this.ration(c),null,popStart);
+    const woodAllocation=WoodAllocationEngine.reserve(r,this.ration(c),{baseRate:ColdExposureEngine.dailyRisk(terrain,seasonName),residual:1},popStart);
     const stockPlan=StockEngine.plan(id,this.ration(c),foodStart,seasonName);
     // V20.6: gli esploratori sono assenti come PERSONE. Il prototipo li ha già
     // rimossi da r.pop al momento della partenza; non vanno sottratti due volte.
