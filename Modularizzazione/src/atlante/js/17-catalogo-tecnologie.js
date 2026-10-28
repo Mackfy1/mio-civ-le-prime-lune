@@ -37,7 +37,12 @@ let catalog=validate(seed);
 try{
  const saved=localStorage.getItem(storage);
  if(saved){
-  catalog=reconcile(validate(JSON.parse(saved)));
+  const previous=validate(JSON.parse(saved));
+  const ids=new Set(seed.technologies.map(t=>t.id));
+  // Conserva le personalizzazioni locali delle schede note e le tecnologie create dall'utente.
+  const merged=clone(seed);
+  for(const t of previous.technologies){const index=merged.technologies.findIndex(x=>x.id===t.id);if(index>=0){merged.technologies[index]=t;}else if(!ids.has(t.id)){merged.technologies.push(t);ids.add(t.id);}}
+  catalog=reconcile(validate(merged));
   localStorage.setItem(storage,JSON.stringify(catalog));
  }
 }catch(e){console.warn(e);}
@@ -52,7 +57,8 @@ overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.hidden=true;}
 function download(){const url=URL.createObjectURL(new Blob([JSON.stringify(catalog,null,2)],{type:'application/json'})),a=make('a');a.href=url;a.download='MioCiv_Tecnologie.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function render(){
  const bar=overlay.querySelector('#technologyToolbar');bar.replaceChildren();
- const tabs=make('div');tabs.className='tech-tabs';for(const [id,label] of [['technologies','Tecnologie sviluppabili'],['basics','Conoscenze iniziali (14)']]){const t=make('button',label);t.type='button';t.setAttribute('aria-pressed',String(section===id));t.onclick=()=>{section=id;render();};tabs.append(t);}bar.append(tabs);
+ const tabs=make('div');tabs.className='tech-tabs';for(const [id,label] of [['technologies','Tecnologie sviluppabili'],['basics','Conoscenze iniziali (14)'],['map','Mappa delle tecnologie']]){const t=make('button',label);t.type='button';t.setAttribute('aria-pressed',String(section===id));t.onclick=()=>{section=id;render();};tabs.append(t);}bar.append(tabs);
+ if(section==='map'){renderList();return;}
  const search=make('input');search.placeholder=section==='basics'?'Cerca conoscenza iniziale':'Cerca tecnologia';search.value=query;search.oninput=()=>{query=search.value;renderList();};bar.append(search);
  if(section==='technologies'){const sel=make('select');sel.id='technologyFamilyFilter';sel.setAttribute('aria-label','Filtra per famiglia');const opt=make('option','Tutte le famiglie');opt.value='all';sel.append(opt);for(const name of [...new Set(catalog.technologies.map(t=>t.group))].sort((a,b)=>a.localeCompare(b,'it'))){const o=make('option',name);o.value=name;sel.append(o);}if(family!=='all'&&!catalog.technologies.some(t=>t.group===family))family='all';sel.value=family;sel.onchange=()=>{family=sel.value;renderList();};bar.append(sel);}
  const file=make('input');file.type='file';file.accept='.json,application/json';file.hidden=true;file.onchange=async()=>{try{if(file.files[0])install(JSON.parse(await file.files[0].text()));}catch(e){alert(e.message);}file.value='';};bar.append(file);
@@ -60,7 +66,7 @@ function render(){
  renderList();
 }
 function renderList(){
- const list=overlay.querySelector('#technologyList');list.replaceChildren();const q=query.toLowerCase();
+ const list=overlay.querySelector('#technologyList');list.replaceChildren();overlay.querySelector('#technologyColumns').classList.remove('mc-map-wide');if(section==='map'){renderTechnologyMap();return;}const q=query.toLowerCase();
  if(section==='basics'){
   list.append(make('h3','Patrimonio culturale iniziale'));
   for(const c of catalog.basics.filter(x=>(x.title+' '+x.description).toLowerCase().includes(q))){const d=make('details'),summary=make('summary',c.title);d.append(summary,make('p',c.description));list.append(d);}
@@ -74,6 +80,65 @@ function renderList(){
  if(!matches.length){overlay.querySelector('#technologyDetails').replaceChildren(make('p','Nessuna tecnologia corrisponde ai filtri.'));return;}
  renderDetails();
 }
+
+function renderTechnologyMap(){
+ const list=overlay.querySelector('#technologyList'),detail=overlay.querySelector('#technologyDetails');
+ list.replaceChildren();detail.replaceChildren();overlay.querySelector('#technologyColumns').classList.add('mc-map-wide');
+ const all=[...catalog.basics.map(x=>({...x,isBasic:true,prerequisites:[],group:'Conoscenze iniziali'})),...catalog.technologies];
+ const lookup=new Map(all.map(x=>[x.id,x])),depths=new Map();
+ function depth(id,path=new Set()){
+  if(depths.has(id))return depths.get(id);if(path.has(id))return 0;
+  const t=lookup.get(id);if(!t)return 0;const next=new Set(path);next.add(id);
+  const n=t.isBasic?0:1+Math.max(0,...(t.prerequisites||[]).map(r=>depth(r,next)));
+  depths.set(id,Math.min(12,n));return depths.get(id);
+ }
+ all.forEach(x=>depth(x.id));const columns=new Map();
+ all.forEach(x=>{const d=depth(x.id);if(!columns.has(d))columns.set(d,[]);columns.get(d).push(x);});
+ const xgap=340,ygap=95,nw=268,nh=64,positions=new Map();
+ for(const [d,items] of columns)items.sort((a,b)=>a.group.localeCompare(b.group,'it')||a.title.localeCompare(b.title,'it')).forEach((t,i)=>positions.set(t.id,{x:45+d*xgap,y:60+i*ygap}));
+ const width=Math.max(1800,145+(Math.max(...columns.keys())+1)*xgap),height=Math.max(900,170+Math.max(...[...columns.values()].map(x=>x.length))*ygap);
+ const colors=['#e7b78b','#b3d5ae','#9bbfda','#d1b6e3','#e0d387','#b0d7d5','#e9bfc4','#bdc7ed','#c5d8aa','#d2b9a0','#f0cba5','#bbcbd5'];
+ const groups=[...new Set(all.map(x=>x.group))].sort((a,b)=>a.localeCompare(b,'it')),color=new Map(groups.map((g,i)=>[g,colors[i%colors.length]]));
+ const ns='http://www.w3.org/2000/svg';
+ const mk=(type,attributes,parent)=>{const el=document.createElementNS(ns,type);for(const [k,v] of Object.entries(attributes||{}))el.setAttribute(k,String(v));if(parent)parent.append(el);return el;};
+ const container=make('section');container.className='mc-technology-map-page';
+ const heading=make('h3','Mappa delle tecnologie'),intro=make('p','Trascina per navigare, usa la rotella o i pulsanti per ingrandire e clicca un nodo per aprirne la scheda. I colori indicano le famiglie tecnologiche.');
+ const legend=make('div');legend.className='mc-map-legend';let mapFamily='all';const legendButtons=new Map();
+ for(const group of groups){const b=make('button',group);b.type='button';b.style.backgroundColor=color.get(group);b.style.color='#18372b';b.setAttribute('aria-pressed','false');legendButtons.set(group,b);legend.append(b);}
+ const status=make('span','Tutte le famiglie visibili');status.className='mc-map-filter-status';
+ const reset=make('button','Mostra tutte');reset.hidden=true;legend.append(reset,status);
+ const controls=make('div');controls.className='mc-map-controls';controls.innerHTML='<button type="button" data-z="out">−</button><button type="button" data-z="in">+</button><button type="button" data-z="reset">Adatta</button><span data-zoom-label>100%</span>';
+ const viewport=make('div');viewport.className='mc-map-panzoom';
+ const svg=mk('svg',{width,height,viewBox:`0 0 ${width} ${height}`,role:'img','aria-label':'Mappa delle dipendenze tecnologiche'},viewport);
+ const defs=mk('defs',{},svg),arrow=mk('marker',{id:'mcTechMapArrow',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:6,markerHeight:6,orient:'auto'},defs);
+ mk('path',{d:'M0 0 L10 5 L0 10z',fill:'#a0b4a4'},arrow);
+ for(const t of all){const b=positions.get(t.id);for(const req of t.prerequisites||[]){const a=positions.get(req);if(!a)continue;mk('path',{'data-from':req,'data-to':t.id,d:`M${a.x+nw} ${a.y+nh/2} C${a.x+nw+45} ${a.y+nh/2} ${b.x-45} ${b.y+nh/2} ${b.x} ${b.y+nh/2}`,fill:'none',stroke:'#91b9a2','stroke-width':2,'marker-end':'url(#mcTechMapArrow)'},svg);}}
+ function openNode(id){const t=lookup.get(id);if(!t)return;section=t.isBasic?'basics':'technologies';selected=id;query=t.isBasic?t.title:'';family='all';render();}
+ for(const t of all){const p=positions.get(t.id),g=mk('g',{transform:`translate(${p.x},${p.y})`,class:'mc-tech-node',tabindex:0,role:'button','aria-label':t.title,'data-tech':t.id},svg);
+  mk('rect',{width:nw,height:nh,rx:9,fill:color.get(t.group),stroke:'#4a635b','stroke-width':1.5},g);
+  mk('text',{x:12,y:25,fill:'#1a342d','font-size':13,'font-weight':700,'pointer-events':'none'},g).textContent=t.title.length>32?t.title.slice(0,30)+'…':t.title;
+  mk('text',{x:12,y:46,fill:'#345248','font-size':11,'pointer-events':'none'},g).textContent=t.group;
+  g.addEventListener('click',()=>openNode(t.id));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openNode(t.id);}});
+ }
+ function applyFamily(group){mapFamily=group;const shown=new Set(all.filter(t=>group==='all'||t.group===group).map(t=>t.id));
+ svg.querySelectorAll('.mc-tech-node').forEach(n=>{n.style.display=shown.has(n.dataset.tech)?'':'none';});
+ svg.querySelectorAll('path[data-from][data-to]').forEach(e=>{e.style.display=shown.has(e.dataset.from)&&shown.has(e.dataset.to)?'':'none';});
+ legendButtons.forEach((b,name)=>b.setAttribute('aria-pressed',String(name===group)));reset.hidden=group==='all';status.textContent=group==='all'?'Tutte le famiglie visibili':'Filtro: '+group;}
+ legendButtons.forEach((b,group)=>b.onclick=()=>applyFamily(mapFamily===group?'all':group));reset.onclick=()=>applyFamily('all');
+ container.append(heading,intro,legend,controls,viewport);detail.append(container);applyFamily('all');
+ setupMapNavigation(viewport,svg,controls,width,height);
+}
+function setupMapNavigation(viewport,svg,controls,width,height){
+ let zoom=1,drag=null;const label=controls.querySelector('[data-zoom-label]');
+ function apply(next,cx=viewport.clientWidth/2,cy=viewport.clientHeight/2){const old=zoom;zoom=Math.max(.22,Math.min(3.5,next));const x=(viewport.scrollLeft+cx)/old,y=(viewport.scrollTop+cy)/old;svg.style.width=(width*zoom)+'px';svg.style.height=(height*zoom)+'px';viewport.scrollLeft=x*zoom-cx;viewport.scrollTop=y*zoom-cy;label.textContent=Math.round(zoom*100)+'%';}
+ controls.addEventListener('click',e=>{const a=e.target.closest('[data-z]');if(!a)return;if(a.dataset.z==='reset'){apply(Math.min(1,(viewport.clientWidth-15)/width));viewport.scrollLeft=0;viewport.scrollTop=0;}else apply(zoom*(a.dataset.z==='in'?1.2:1/1.2));});
+ viewport.addEventListener('wheel',e=>{e.preventDefault();const r=viewport.getBoundingClientRect();apply(zoom*(e.deltaY<0?1.13:1/1.13),e.clientX-r.left,e.clientY-r.top);},{passive:false});
+ viewport.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('.mc-tech-node'))return;drag={x:e.clientX,y:e.clientY,sx:viewport.scrollLeft,sy:viewport.scrollTop};viewport.setPointerCapture(e.pointerId);viewport.classList.add('dragging');});
+ viewport.addEventListener('pointermove',e=>{if(!drag)return;viewport.scrollLeft=drag.sx-(e.clientX-drag.x);viewport.scrollTop=drag.sy-(e.clientY-drag.y);});
+ for(const event of ['pointerup','pointercancel'])viewport.addEventListener(event,()=>{drag=null;viewport.classList.remove('dragging');});
+ requestAnimationFrame(()=>{apply(Math.max(.35,Math.min(1,(viewport.clientWidth-15)/width)));viewport.scrollLeft=0;viewport.scrollTop=0;});
+}
+
 // Collegamenti calcolati dall'unico catalogo degli eventi, non duplicati in tecnologia.
 function linkedEvents(technologyId){
  const events=window.AtlasStudioTechnologyBridge?.events?.()||[];
@@ -119,4 +184,63 @@ function renderDetails(){
  const del=make('button','Elimina scheda');del.disabled=t.implementation==='implementata';del.onclick=()=>{if(!confirm('Eliminare questa tecnologia?'))return;const next=clone(catalog);next.technologies=next.technologies.filter(x=>x.id!==t.id);try{selected=next.technologies[0]?.id||'';install(next);}catch(e){alert(e.message);}};host.append(del);
 }
 window.MioCivTecnologieStudio={schema,validate,snapshot:()=>clone(catalog),install,select(id){if(!catalog.technologies.some(t=>t.id===id))return false;selected=id;section='technologies';family='all';query='';render();return true;},mount(host){if(!host)return;host.replaceChildren(overlay);overlay.hidden=false;overlay.style.cssText='position:static;inset:auto;background:none;overflow:visible;padding:0;';const panel=overlay.querySelector('#technologyPanel');panel.style.cssText='max-width:none;margin:0;box-shadow:none;';overlay.querySelector('#technologyClose').hidden=true;render();}};
+})();
+
+/* Restored interaction for Atlas EVENT map; independent from technology map. */
+(function(){
+ 'use strict';
+ const initialized=new WeakSet();
+ function setup(board){
+  if(initialized.has(board))return;
+  const svg=board.querySelector('svg[viewBox]');if(!svg)return;
+  initialized.add(board);
+  const base=svg.viewBox.baseVal;
+  const width=base.width,height=base.height;
+  if(!(width>0&&height>0))return;
+  let zoom=1,drag=null,dragged=false;
+  const bar=document.createElement('div');bar.className='mc-event-zoom-bar';
+  bar.innerHTML='<button type="button" data-map-zoom="in" aria-label="Ingrandisci la mappa">+</button><button type="button" data-map-zoom="out" aria-label="Riduci la mappa">−</button><button type="button" data-map-zoom="fit">Adatta</button><button type="button" data-map-zoom="100">100%</button><output aria-live="polite">100%</output><span>Rotella: zoom senza Ctrl · trascina lo sfondo per spostarti · clicca una casella per aprirla</span>';
+  board.parentNode.insertBefore(bar,board);
+  const out=bar.querySelector('output');
+  const apply=(next,cx=board.clientWidth/2,cy=board.clientHeight/2)=>{
+   const old=zoom;zoom=Math.max(.12,Math.min(4,Number(next)||1));
+   const bx=(board.scrollLeft+cx)/old,by=(board.scrollTop+cy)/old;
+   svg.style.setProperty('width',(width*zoom)+'px','important');
+   svg.style.setProperty('height',(height*zoom)+'px','important');
+   board.scrollLeft=bx*zoom-cx;board.scrollTop=by*zoom-cy;
+   out.textContent=Math.round(zoom*100)+'%';
+  };
+  const fit=()=>Math.max(.12,Math.min(1,(board.clientWidth-20)/width,(board.clientHeight-20)/height));
+  bar.addEventListener('click',e=>{
+   const b=e.target.closest('[data-map-zoom]');if(!b)return;
+   const z=b.dataset.mapZoom;
+   if(z==='fit'){apply(fit());board.scrollLeft=0;board.scrollTop=0;}
+   else if(z==='100')apply(1);
+   else apply(zoom*(z==='in'?1.3:1/1.3));
+  });
+  board.addEventListener('wheel',e=>{
+   e.preventDefault();e.stopPropagation();
+   const r=board.getBoundingClientRect();
+   apply(zoom*(e.deltaY<0?1.18:1/1.18),e.clientX-r.left,e.clientY-r.top);
+  },{passive:false});
+  board.addEventListener('pointerdown',e=>{
+   if(e.button!==0||e.target.closest('.st-map-card'))return;
+   drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:board.scrollLeft,top:board.scrollTop};dragged=false;
+   board.setPointerCapture(e.pointerId);board.classList.add('mc-map-dragging');
+  });
+  board.addEventListener('pointermove',e=>{
+   if(!drag||e.pointerId!==drag.id)return;
+   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+   if(Math.abs(dx)+Math.abs(dy)>4)dragged=true;
+   board.scrollLeft=drag.left-dx;board.scrollTop=drag.top-dy;
+  });
+  function end(){drag=null;board.classList.remove('mc-map-dragging');}
+  board.addEventListener('pointerup',end);board.addEventListener('pointercancel',end);
+  board.addEventListener('click',e=>{if(dragged){e.preventDefault();e.stopPropagation();dragged=false;}},true);
+  apply(fit());board.scrollLeft=0;board.scrollTop=0;
+ }
+ function discover(){document.querySelectorAll('#atlasStudioApp .st-map-board').forEach(setup);}
+ const observer=new MutationObserver(discover);
+ function start(){observer.observe(document.body,{subtree:true,childList:true});discover();}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
