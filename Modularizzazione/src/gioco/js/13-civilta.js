@@ -499,10 +499,20 @@ const CivEngine={
     const woodGather=gathering.production.legname;
     const medicineGather=gathering.production.medicinali;
     FiberEngine.gather(r,gathering.production);
-    const extractionPrefs=effectiveExtraction(id),commonWeight=EconomicVBA.weight(extractionPrefs.materiali),clayKnown=ClayEngine.known(r,terrain),clayWeight=clayKnown?EconomicVBA.weight(extractionPrefs.argilla):0,stoneKnown=StoneEngine.known(r,terrain),stoneWeight=stoneKnown?EconomicVBA.weight(extractionPrefs.pietra):0,extractionWeight=commonWeight+clayWeight+stoneWeight,extractionCommonWork=extractionWeight>0?(shares.estrazione||0)*commonWeight/extractionWeight:0,clayWork=extractionWeight>0?(shares.estrazione||0)*clayWeight/extractionWeight:0,stoneWork=extractionWeight>0?(shares.estrazione||0)*stoneWeight/extractionWeight:0;
+    const extractionPrefs=effectiveExtraction(id),commonWeight=EconomicVBA.weight(extractionPrefs.materiali),clayKnown=ClayEngine.known(r,terrain),clayWeight=clayKnown?EconomicVBA.weight(extractionPrefs.argilla):0,stoneKnown=StoneEngine.known(r,terrain),stoneWeight=stoneKnown?EconomicVBA.weight(extractionPrefs.pietra):0;
+    const saline=RegionEngine.ensure(r,id).deposits?.sale;
+    const salineKnown=!!(saline?.scoperto&&saline.stock>0&&saline.accessibilita>0&&saline.kind!=='brine');
+    const saltWeight=salineKnown?EconomicVBA.weight(extractionPrefs.sale):0;
+    const extractionWeight=commonWeight+clayWeight+stoneWeight+saltWeight;
+    const extractionCommonWork=extractionWeight>0?(shares.estrazione||0)*commonWeight/extractionWeight:0;
+    const clayWork=extractionWeight>0?(shares.estrazione||0)*clayWeight/extractionWeight:0;
+    const stoneWork=extractionWeight>0?(shares.estrazione||0)*stoneWeight/extractionWeight:0;
+    const saltWork=extractionWeight>0?(shares.estrazione||0)*saltWeight/extractionWeight:0;
     const extracted=extractionCommonWork*tool('estrazione')*tt.materiali*tt.accessibilita*.18;
     const clayExtracted=clayKnown?ClayEngine.extract(r,terrain,clayWork,tool('estrazione')):0;
     const stoneExtracted=stoneKnown?StoneEngine.extract(r,terrain,stoneWork,tool('estrazione')):0;
+    const saltExtracted=salineKnown?Math.min(saline.stock,Math.max(0,saltWork)*tool('estrazione')*saline.accessibilita*.18):0;
+    if(saltExtracted>0){saline.stock-=saltExtracted;r.salt=Math.max(0,Number(r.salt)||0)+saltExtracted;}
     // I campi territoriali sono l'unica fonte agricola; la mietitura è
     // conteggiata da TerritorialCrops.step dopo il lavoro dell'alba.
     const harvest=0;
