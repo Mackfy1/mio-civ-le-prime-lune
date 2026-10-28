@@ -9,7 +9,7 @@ assert.equal(restored.length,12,'must restore exactly 12 experience events');
 const bridge=read('src/gioco/js/21-eventi-adattatore.js');
 const producer=read('src/gioco/js/13-civilta.js');
 const specs=read('src/gioco/js/24-contratti-nativi.js');
-const atlasSpecs=read('src/atlante/js/07-condizioni-eventi.js');
+const atlasSpecs=read('src/atlante/js/progetto23-condizioni-programmazione.js');
 const map={pelli_recuperate:'animalRecovered',pelli_manufatti:'roughProduced',pelli_albe:'roughDays',ripari_costruiti:'shelterBuilt',ripari_lavoro:'shelterWork',ripari_smontati:'shelterDismantled',ripari_albe_smontaggio:'dismantleDays',ripari_materiali_recuperati:'recoveredMaterials',ripari_albe_recupero:'recoveryDays',ripari_albe_occupazione:'shelterOccupiedDays'};
 for(const event of restored){
  assert.equal(event.activation.chance,8,event.id+' probability');
