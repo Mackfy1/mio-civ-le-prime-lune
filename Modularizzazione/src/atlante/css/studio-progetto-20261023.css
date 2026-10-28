@@ -448,3 +448,13 @@ body.atlas-studio-mode > :not(#atlasStudioApp){display:none!important}
 #technologyStudioSection .tech-basic-card{padding:14px 16px;margin:10px 0;background:#1a2d29;border:1px solid #4a675b;border-radius:10px}
 #technologyStudioSection .tech-basic-card h4{margin:0 0 6px;color:#e9d2a6;font-size:15px}
 #technologyStudioSection .tech-basic-card p{margin:0;color:#c3d8c9;line-height:1.6}
+
+/* Ripristino mappa eventi dallo snapshot 2026-10-28 */
+#atlasStudioApp .st-map-board{height:70vh;min-height:430px;overflow:auto!important;overscroll-behavior:contain;cursor:grab;touch-action:none}
+#atlasStudioApp .st-map-board.mc-map-dragging{cursor:grabbing}
+#atlasStudioApp .st-map-board svg{display:block!important;width:auto!important;min-width:0!important;max-width:none!important;height:auto!important;max-height:none!important}
+#atlasStudioApp .mc-event-zoom-bar{display:flex;align-items:center;gap:9px;margin:10px 0 8px;flex-wrap:wrap;color:#e5d5ae;font-size:12px}
+#atlasStudioApp .mc-event-zoom-bar button{min-width:38px;padding:8px 12px;border:1px solid #aa9263;border-radius:6px;background:#2d5045;color:#fff0cf;font-weight:bold;cursor:pointer}
+#atlasStudioApp .mc-event-zoom-bar button:hover{background:#426e59}
+#atlasStudioApp .mc-event-zoom-bar output{min-width:50px;font-variant-numeric:tabular-nums}
+#atlasStudioApp .st-map-card{cursor:pointer}
