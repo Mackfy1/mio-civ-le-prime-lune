@@ -119,16 +119,16 @@ const HealthEngine={
   // Migrazione v1.38: preserva il tempo residuo delle ferite realmente esistenti.
   if(Array.isArray(c.predatorWounds)){
    for(const old of c.predatorWounds){const remaining=Math.max(0,Math.ceil((Number(old.until)||S.day)-S.day+1));
-    if(remaining>0)c.wounds.push({severity:'lieve',remaining,origin:'predatore',species:old.species||'',created:Number(old.day)||S.day});}
+    if(remaining>0)c.wounds.push({severity:'lieve',remaining,origin:'predatore',species:old.species||'',created:Number(old.day)||S.day,ageBand:null});}
    delete c.predatorWounds;
   }
   c.wounds=c.wounds.filter(x=>x&&typeof x==='object').map(x=>({
    severity:this.kinds.includes(x.severity)?x.severity:'lieve',
    remaining:clamp(Number(x.remaining)||0,0,360),origin:String(x.origin||'incidente'),
-   species:String(x.species||''),created:Number(x.created)||S.day
+   species:String(x.species||''),created:Number(x.created)||S.day,ageBand:Number.isInteger(x.ageBand)&&x.ageBand>=0&&x.ageBand<6?x.ageBand:null
   })).filter(x=>x.remaining>0);
   if(pop!==null){const adultTotal=DemographyV119.summary(c).slice(3).reduce((n,b)=>n+b.persons,0);
-   const limit=Math.max(0,Math.min(Math.floor(Number(pop)||0),adultTotal));
+   const limit=Math.max(0,Math.floor(Number(pop)||0));
    if(c.wounds.length>limit)c.wounds=c.wounds.slice(0,limit);
   }
   if(!c.lastHealth||typeof c.lastHealth!=='object')c.lastHealth={routine:0,treatment:0,treated:0,healed:0,complications:0,day:0};
@@ -138,10 +138,19 @@ const HealthEngine={
   const c=CivEngine.ensure(r),w=this.normalize(c,r.pop),adultTotal=DemographyV119.summary(c).slice(3).reduce((n,b)=>n+b.persons,0);
   if(w.length>=adultTotal||!adultTotal)return false;
   const kind=this.kinds.includes(severity)?severity:'lieve';
-  w.push({severity:kind,remaining:this.config.days[kind],origin,species,created:S.day});
+  w.push({severity:kind,remaining:this.config.days[kind],origin,species,created:S.day,ageBand:null});
   return true;
  },
- workersLost(c){const arr=this.normalize(c);return arr.reduce((n,w)=>n+this.config.workLoss[w.severity],0);},
+ addFood(r,severity,ageBand){
+  const c=CivEngine.ensure(r),w=this.normalize(c,r.pop),bands=DemographyV119.summary(c);
+  const idx=Math.floor(Number(ageBand));
+  if(!Number.isInteger(idx)||idx<0||idx>=bands.length)return false;
+  const occupied=w.filter(x=>x.ageBand===idx||(x.ageBand===null&&idx===3)).length;
+  if(occupied>=Math.floor(bands[idx].persons)||w.length>=r.pop)return false;
+  w.push({severity:this.kinds.includes(severity)?severity:'lieve',remaining:this.config.days[severity]||7,origin:'alimentazione',species:'',created:S.day,ageBand:idx});
+  return true;
+ },
+ workersLost(c){const arr=this.normalize(c);return arr.reduce((n,w)=>n+(w.ageBand===null||w.ageBand>=3?this.config.workLoss[w.severity]:0),0);},
  totals(c){const wounds=this.normalize(c),bySeverity={lieve:0,seria:0,grave:0};for(const w of wounds)bySeverity[w.severity]++;
   return {count:wounds.length,...bySeverity};},
  // Il personale che si trasferisce porta con sé le proprie ferite;
@@ -182,7 +191,7 @@ const HealthEngine={
   for(const w of wounds){
    // Un rischio di complicazioni, non un nuovo motore di malattie.
    const risk=q.complication[w.severity]*(1-coverage*(1-q.treatedComplicationFactor));
-   if(rng()<risk){complications++;fatalCandidates.push({origin:w.origin,species:w.species,created:w.created});continue;}
+   if(rng()<risk){complications++;fatalCandidates.push({origin:w.origin,species:w.species,created:w.created,ageBand:w.ageBand});continue;}
    w.remaining=Math.max(0,w.remaining-(1+extra));
    if(w.remaining<=0)healed++;else keep.push(w);
   }
@@ -190,14 +199,31 @@ const HealthEngine={
   if(complications>0){
    // Fallire prima di modificare le coorti se la provenienza delle ferite non e tracciabile.
    for(const [index,w] of fatalCandidates.entries())if(typeof w.origin!=='string'||!w.origin.trim()||w.origin==='unknown')throw new Error(`Salute: origine mancante per possibile decesso ${index+1} a ${r.id}, alba ${S.day}.`);
-   const removed=DemographyV119.extract(c,Math.min(complications,r.pop),'adult');
-   r.pop=DemographyV119.total(c);
-   complications=removed.length;
+   let deaths=0;const actualFatal=[];
+   for(const candidate of fatalCandidates){
+    // Le complicazioni alimentari non possono uccidere adulti al posto di bambini:
+    // usa la fascia d'eta' originaria, quando disponibile.
+    const b=candidate.ageBand;
+    if(b!==null&&b!==undefined){
+     const before=DemographyV119.summary(c)[b]?.persons||0;
+     if(before<=0)continue;
+     const sexes=DemographySex.ensure(c),band=AGE_BANDS_V119[b];
+     const first=band.from*12,last=Math.min(DemographyV119.months,band.to*12);
+     let found=-1;for(let age=first;age<last;age++)if((sexes.m[age]||0)+(sexes.f[age]||0)>0){found=age;break;}
+     if(found<0)continue;
+     if(sexes.m[found]>0)sexes.m[found]--;else sexes.f[found]--;
+     DemographySex.sync(c);deaths++;actualFatal.push(candidate);
+    }else{
+     const removed=DemographyV119.extract(c,1,'adult');
+     if(removed.length){deaths++;actualFatal.push(candidate);}
+    }
+   }
+   r.pop=DemographyV119.total(c);complications=deaths;
    if(complications){
     // FIX33: una perdita effettiva delle coorti e la sua origine sono registrate insieme.
     // Gli esiti di ferite che non hanno causato la rimozione di persone non sono decessi.
     if(fatalCandidates.length<complications)throw new Error('Salute: decessi effettivi superiori alle ferite fatali tracciate.');
-    for(const [index,w] of fatalCandidates.slice(0,complications).entries()){     if(typeof w.origin!=='string'||!w.origin.trim()||w.origin==='unknown')throw new Error(`Salute: origine mancante per decesso ${index+1} a ${r.id}, alba ${S.day}.`);
+    for(const [index,w] of actualFatal.entries()){     if(typeof w.origin!=='string'||!w.origin.trim()||w.origin==='unknown')throw new Error(`Salute: origine mancante per decesso ${index+1} a ${r.id}, alba ${S.day}.`);
      fatalOrigins[w.origin]=(fatalOrigins[w.origin]||0)+1;
      DemographySeasonEngine.recordDeath('wounds',1,r.id,{origin:w.origin,species:w.species||'',woundCreatedDay:w.created,deathDay:S.day,source:'HealthEngine.step'});
     }
