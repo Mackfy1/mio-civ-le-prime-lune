@@ -8,6 +8,8 @@ def segment(v):
  end=v.rfind('</script>')
  return v[start:end]
 a=segment(candidate);b=segment(root)
+for ii in range(17542,17551):
+ print('SOURCE_LINE',ii,repr(root.splitlines()[ii-1][:280]))
 print('DIAGNOSTIC candidate JS',len(a),'generated JS',len(b),'equal',a==b)
 if a!=b:
  from itertools import zip_longest
