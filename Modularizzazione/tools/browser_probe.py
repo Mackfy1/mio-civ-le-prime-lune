@@ -57,6 +57,44 @@ GAME = r'''
    if(!(S.day===111&&decisions>0&&stops>0&&seen.size>0&&S.unifiedCatalog.events.length===64))throw Error("Stato conclusivo "+JSON.stringify({day:S.day,decisions,stops,seen:[...seen],events:S.unifiedCatalog.events.length}));return true;
   } finally {Math.random=random;S=original;WorldGen.install(original.world);closeModal();}
  });
+ check("legna_integrata_nove_direttive_108_albe", () => {
+  const original=S,rand=Math.random;
+  const savedReserve=WoodAllocationEngine.reserve,savedTopUp=WoodAllocationEngine.topUp,savedRelease=WoodAllocationEngine.release;
+  let reservations=0,returns=0;
+  try{
+   Math.random=()=>.11;
+   WoodAllocationEngine.reserve=function(...args){const a=savedReserve.apply(this,args);reservations++;return a;};
+   WoodAllocationEngine.topUp=function(...args){const before=args[0].wood,amount=args[1].amount;const paid=savedTopUp.apply(this,args);if(Math.abs(before-args[0].wood-paid)>1e-7||args[1].amount<amount)throw Error("Prenotazione nuova legna incoerente");return paid;};
+   WoodAllocationEngine.release=function(...args){const a=args[1],old=args[0].wood,refund=savedRelease.apply(this,args);if(Math.abs(args[0].wood-old-refund)>1e-7)throw Error("Rimborso legna incoerente");if(refund)returns++;return refund;};
+   for(const general of ['domestic','balanced','production'])for(const domestic of ['cooking','balanced','heating']){
+    S=baseState('excel');S.pending=null;
+    if(!S.settings)S.settings={};S.settings.woodAllocation={general,domestic};
+    S.expeditionReports=[];S.returnDecisions=[];
+    for(let n=0;n<12;n++){
+     let chain=0;
+     while(S.pending){
+      if(++chain>16)throw Error("Eventi pendenti "+general+"/"+domestic);
+      const p=S.pending;
+      if(p.kind==='registry-discovery'){if(!acknowledgeDiscovery())throw Error("Scoperta non risolta");}
+      else {const ev=pendingEventData();if(!ev?.choices?.length)throw Error("Evento senza scelta");resolveEvent(0);}
+     }
+     S.expeditionReports=[];
+     const before=S.day;tick();
+     if(S.day!==before+1)throw Error("Alba bloccata");
+     for(const [id,r] of Object.entries(S.regions)){
+      if(!Number.isFinite(Number(r.wood))||Number(r.wood)<-1e-8)throw Error("Legna negativa o NaN "+id);
+      const ledger=r.fuelHistory?.last;
+      if(ledger?.day===S.day&&ledger.consumed>ledger.requested+1e-8)throw Error("Doppia spesa combustibile "+id);
+     }
+    }
+   }
+   if(reservations<100||returns<1)throw Error("Prenotazioni non attraversate "+reservations+"/"+returns);
+   return true;
+  }finally{
+   WoodAllocationEngine.reserve=savedReserve;WoodAllocationEngine.topUp=savedTopUp;WoodAllocationEngine.release=savedRelease;
+   Math.random=rand;S=original;WorldGen.install(original.world);closeModal();
+  }
+ });
  check("import_progetto_atlante_tecnologie", () => {
   const original=S,stored=localStorage.getItem("miociv-v162-unified-pilot-local");
   try {
