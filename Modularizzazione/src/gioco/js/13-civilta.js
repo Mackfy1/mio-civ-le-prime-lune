@@ -186,7 +186,12 @@ const FoodLotEngine={
  consume(r,amount){
   amount=Math.max(0,Number(amount)||0);
   // Prima i lotti commestibili prossimi al deterioramento, non i piu freschi.
-  const lots=this.ensure(r).sort((a,b)=>a.quality-b.quality||a.createdDay-b.createdDay);
+  const lots=this.ensure(r).sort((a,b)=>{
+   // Normale: prima alimenti ragionevolmente sicuri prossimi al deterioramento.
+   // Le scorte molto deteriorate (25-44) soltanto dopo quelle piu sicure.
+   const tier=x=>(x.quality??100)<45?1:0;
+   return tier(a)-tier(b)||(a.quality??100)-(b.quality??100)||a.createdDay-b.createdDay;
+  });
   let remaining=amount,used=0,riskMass=0;
   for(const lot of lots){if(remaining<=1e-9)break;const take=Math.min(Math.max(0,lot.quantity-(lot.reserved||0)),remaining);lot.quantity-=take;remaining-=take;used+=take;
    const perishable=['meat','fish','milkDairy'].includes(lot.category),q=lot.quality??100;
@@ -279,18 +284,35 @@ const FoodLotEngine={
 /* Rischio alimentare quotidiano aggregato: solo ferite lievi nel motore sanitario
  * esistente, nessun decesso immediato, nessuna ferita duplicata nella stessa alba.
  * La cottura attenua solo il rischio trattabile, non rende edibile uno scarto. */
+/* Esposizione alimentare per coorti: usa esclusivamente HealthEngine per
+ * le conseguenze e la cura. Estrae un numero di casi, non un solo dado regionale. */
 const FoodSafetyEngine={
  step(r,fuel){
   const meal=r.lastFoodMeal;
-  if(!meal||meal.day!==S.day||r.lastFoodSafetyDay===S.day||meal.quantity<=0)return {risk:0,ill:false};
+  if(!meal||meal.day!==S.day||r.lastFoodSafetyDay===S.day||meal.quantity<=0)return {risk:0,cases:0,bySeverity:{lieve:0,seria:0,grave:0}};
   r.lastFoodSafetyDay=S.day;
   const cooked=clamp(Number(fuel?.cookingFactor)||0,0,1);
   const treatment=typeof TechnologyEngine!=='undefined'&&TechnologyEngine.known('forni')?.70:.50;
-  const risk=Math.min(.25,meal.riskMass/meal.quantity*(1-cooked*treatment));
+  const risk=clamp(meal.riskMass/meal.quantity*(1-cooked*treatment),0,.25);
+  const c=CivEngine.ensure(r),bands=DemographyV119.summary(c),sum={lieve:0,seria:0,grave:0};
   const seed=S.world?.seed??'EXCEL-10';
-  const sample=typeof EnvironmentEngine!=='undefined'?EnvironmentEngine.random(seed,r.id,S.day,'food-safety'):Math.random();
-  const ill=sample<risk&&typeof HealthEngine!=='undefined'&&HealthEngine.add(r,'lieve','alimentazione');
-  return {risk,ill:!!ill};
+  let cases=0;
+  const vulnerability=[1.6,1.35,1.15,1,1.15,1.5];
+  const sample=(band,person)=>typeof EnvironmentEngine!=='undefined'?EnvironmentEngine.random(seed,r.id,S.day,'food-safety-'+band+'-'+person):Math.random();
+  for(let b=0;b<bands.length;b++){
+   const available=Math.max(0,Math.floor(bands[b].persons));
+   const probability=clamp(risk*vulnerability[b],0,.50);
+   for(let n=0;n<available;n++){
+    const x=sample(b,n);
+    if(x>=probability)continue;
+    // Malesseri seri e gravi poco comuni; più probabili nelle età vulnerabili.
+    const severe=sample(b,'severity-'+n),grave=severe<.015*vulnerability[b];
+    const seria=!grave&&severe<.12*vulnerability[b];
+    const kind=grave?'grave':seria?'seria':'lieve';
+    if(typeof HealthEngine!=='undefined'&&HealthEngine.addFood(r,kind,b)){sum[kind]++;cases++;}
+   }
+  }
+  return {risk,cases,bySeverity:sum,ill:cases>0};
  }
 };
 const FoodCompositionEngine={
