@@ -61,3 +61,38 @@ const WorkCohorts={
  snapshot(groups){return groups.map(g=>({band:g.band,sex:g.sex,people:g.people,capacity:g.capacity+Math.max(0,Number(g.jobs?.avvicinamentoDiretto)||0),jobs:{...g.jobs}}));}
 };
 
+function rPopHasFields(region){return Number(region?.pop)>0&&Object.keys(region.fieldCrops||{}).length>0;}
+const TerritorialCropLabor={
+ // La quantita' seminata e' l'unita' aggregata di estensione del campo.
+ // Massimo lavoro necessario ogni alba, senza dipendere dalla direttiva richiesta.
+ carePerSeed:.02,
+ demand(region,seasonName){
+  if(!['Primavera','Estate','Autunno'].includes(seasonName))return 0;
+  let care=0,harvest=0;
+  for(const [id,c] of Object.entries(region.fieldCrops||{})){
+   const k=TerritorialCrops.species[id];if(!k)continue;
+   const seeds=Math.max(0,Number(c.seeds)||0);
+   const age=Math.max(0,Number(c.age)||0);
+   if((age>=k.growthDays||(age+1>=k.growthDays&&['Primavera','Estate'].includes(seasonName)))&&seasonName===k.harvestSeason){
+    // Capacita' riservata alla mietitura: puo' non essere tutta necessaria
+    // se le condizioni ambientali hanno ridotto la resa.
+    harvest+=c.harvestRemaining===undefined?seeds*k.baseYield:Math.max(0,Number(c.harvestRemaining)||0);
+   }else if(age<k.growthDays)care+=seeds*this.carePerSeed;
+  }
+  return Math.max(0,care+harvest);
+ },
+ rebalanceGroups(groups,active,priorities,limit){
+  const assigned=groups.reduce((n,g)=>n+Math.max(0,Number(g.jobs?.coltivazione)||0),0);
+  if(assigned<=limit+1e-9)return;
+  const factor=clamp(limit/assigned,0,1);
+  for(const g of groups){
+   const old=Math.max(0,Number(g.jobs?.coltivazione)||0),excess=old*(1-factor);
+   if(!excess)continue;
+   g.jobs.coltivazione=old*factor;
+   const allowed=WORK_NAMES.filter(k=>k!=='coltivazione'&&active[k]&&priorities[k]>0&&WorkCustom.allows(k,g.sex));
+   const total=allowed.reduce((n,k)=>n+EconomicVBA.weight(priorities[k]),0);
+   if(total>0)for(const k of allowed)g.jobs[k]=(g.jobs[k]||0)+excess*EconomicVBA.weight(priorities[k])/total;
+   // Senza lavori alternativi compatibili l'eccedenza resta inutilizzata.
+  }
+ }
+};

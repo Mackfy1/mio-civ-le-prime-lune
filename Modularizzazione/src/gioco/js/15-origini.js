@@ -263,4 +263,3 @@ const WorldGen={
  defaultSeed(){return 'MC-'+Date.now().toString(36).toUpperCase()+'-'+Math.floor(Math.random()*1e7).toString(36).toUpperCase();},
  resetToLegacy(){this.install(LEGACY_WORLD_V038);}
 };
-

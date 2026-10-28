@@ -1,5 +1,4 @@
-function pendingEventData(){
- if(!S.pending)return null;
+function pendingEventData(){ if(!S.pending)return null;
  let e;
  if(S.pending.kind==='atlas')e=EventAdapter.event(S.pending);
  else if(S.pending.kind==='abandoned-return')e=abandonedReturnEvent(S.pending);
@@ -27,7 +26,35 @@ function expeditionEventLocationMarkup(p){
    ${destination}</div>`;
 }
 function modalEvent(){
- const ev=pendingEventData();if(!ev)return;
+ if(!S.pending)return;
+ if(S.pending.kind==='registry-discovery'){
+  const ev=EventLab.event(S.pending);
+  if(!ev){console.error('[MioCiv] Scoperta pendente non visualizzabile',S.pending);pause();return;}
+  if(ui.previousSpeed===null)ui.previousSpeed=S.speed;
+  ui.resumeOnClose=false;pause();$('closeModal').hidden=true;
+  const narrative=String(ev.text).split(/\n\s*\n/).map(t=>`<p>${esc(t)}</p>`).join('');
+  const h=modalShell('UNA SCOPERTA DEL POPOLO',ev.title,`<div class="belief-narrative">${narrative}</div><div class="modal-rule"></div><div class="modal-actions"><button type="button" class="btn-main" data-ack-discovery="1">Continua</button></div>`);
+  openModal(h,'event');return;
+ }
+
+ let ev=null, presentationError=null;
+ try{ev=pendingEventData();}catch(error){presentationError=error;console.error('[MioCiv] Errore di presentazione della decisione pendente',S.pending,error);}
+ if(!ev||!Array.isArray(ev.choices)||ev.choices.length===0){
+  // La decisione resta bloccante: mai eliminarla o scegliere arbitrariamente.
+  // Mostrare sempre lo stato anomalo, invece di lasciare il gioco fermo in silenzio.
+  if(ui.previousSpeed===null)ui.previousSpeed=S.speed;
+  ui.resumeOnClose=false;pause();
+  const pendingInfo={kind:S.pending.kind||null,eventId:S.pending.eventId||null,regionId:S.pending.regionId||null,day:S.day};
+  const details=esc(JSON.stringify(pendingInfo));
+  const errorText=presentationError?`<p class="option-desc">Errore: ${esc(String(presentationError.message||presentationError))}</p>`:'';
+  const body=`<p>Una decisione obbligatoria è stata registrata ma il suo contenuto o le sue opzioni non sono disponibili. La simulazione resta correttamente in pausa, senza applicare scelte automatiche.</p><div class="notice"><strong>Riferimento diagnostico:</strong> ${details}</div>${errorText}<p>Riporta questo riferimento per correggere l'evento o il suo adattatore. La decisione originale non è stata modificata.</p><div class="modal-actions"><button type="button" class="btn-main" id="copyBlockedDecisionDiagnostics">Copia diagnostica</button></div>`;
+  ui.modal='event';$('closeModal').hidden=true;
+  $('modalContent').innerHTML=modalShell('ERRORE · DECISIONE OBBLIGATORIA','Decisione non visualizzabile',body);
+  $('overlay').hidden=false;
+  return;
+ }
+ // Una finestra gia' chiusa non puo' trattenere una decisione obbligatoria.
+ if(ui.modal&&ui.modal!=='event'&&$('overlay').hidden)ui.modal=null;
  if(ui.modal&&ui.modal!=='event'){
   if(ui.previousSpeed===null)ui.previousSpeed=S.speed;
   ui.resumeOnClose=false;pause();announce('È richiesta una decisione. Verrà mostrata dopo la finestra corrente.');return;
@@ -44,6 +71,21 @@ function modalEvent(){
  const h=modalShell(kicker,ev.title,`${location}${narrative}<div class="modal-rule"></div>${ev.choices.map(([title,desc,,detail],i)=>{const originalRule=foodOverrides?foodChoices[i]:null;const actualRule=originalRule?(foodOverrides[originalRule]??originalRule):null;const actualNotice=actualRule?`<span class="choice-tech">Regola alimentare effettiva: ${esc(FoodDistributionEngine.label(actualRule))}. ${esc(FoodDistributionEngine.RULES[actualRule].description)}</span>`:'';return `<button class="modal-choice" data-choice="${i}"><strong>${esc(title)}</strong><span>${esc(desc)}</span>${actualNotice}${S.settings.technical&&detail?`<span class="choice-tech">${esc(detail)}</span>`:''}</button>`;}).join('')}<p class="option-desc">${closing}</p>`);
  openModal(h,'event');
 }
+function acknowledgeDiscovery(){
+ const p=S.pending;if(p?.kind!=='registry-discovery')return false;
+ const e=S.unifiedCatalog?.events?.find(x=>x.id===p.eventId);
+ const r=S.eventLab?.ledger?.[p.ledgerId];
+ if(!e||e.delivery!=='discovery'||!r||r.status!=='pending'||r.key!==p.occurrenceKey)return false;
+ const next=JSON.parse(JSON.stringify(S));
+ next.eventLab.ledger[p.ledgerId]=EventSchedule59.done(r,S.day,null,'discovery');
+ next.pending=null;
+ try{localStorage.setItem('miociv-v162-unified-pilot-local',JSON.stringify(next));}catch(error){announce('Scoperta non confermata: impossibile salvare.');return false;}
+ S=next;
+ const speed=ui.previousSpeed??0;ui.previousSpeed=null;
+ ui.modal=null;$('overlay').hidden=true;$('closeModal').hidden=false;renderAll();
+ if(speed>0)setSpeed(speed);
+ return true;
+}
 function resolveEvent(i){
  const ev=pendingEventData();if(!ev)return;const ch=ev.choices[i];if(!ch)return;
  const outcome=UnifiedEventDispatcher.resolve(S.pending,ev,i,ch);
@@ -56,6 +98,14 @@ function resolveEvent(i){
   // Già completati in unica scrittura: effetto, cronaca, ledger e S.pending=null.
   const speed=ui.previousSpeed??0;ui.previousSpeed=null;
   $('closeModal').hidden=false;ui.modal=null;$('overlay').hidden=true;renderAll();
+  if(ev.id==='semi-dimenticati'&&ch[2]==='sperimentare'){
+    // Lo sblocco dell'esperimento e' gia' stato salvato dall'Atlante.
+    // Apriamo il pannello originale senza creare una seconda interfaccia.
+    S.sowingEventPrompt={day:S.day,amount:2};
+    save(true);showDirective('coltivazione');
+    announce('Scegli dove seminare e quale specie utilizzare: la prova richiede lavoro reale.');
+    return;
+  }
   if(speed>0)setSpeed(speed);
   announce('Evento del laboratorio completato e salvato (una sola applicazione).');return;
  }

@@ -101,4 +101,3 @@ const ExperienceEngine={
   return {summary:summary.slice(0,7),technical:[]};
  }
 };
-

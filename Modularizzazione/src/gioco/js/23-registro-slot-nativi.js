@@ -5,8 +5,7 @@ const NativeSlots={
  schema:'miociv-native-slots/2.0',key:'miociv-native-slots-global-v2',
  empty(){return {schema:this.schema,patches:[],sourceGameVersion:'1.60'};},
  valid(){return false;},
- clean(raw){
-  const r=raw?.schema===this.schema?raw:raw?.nativeSlotEdits?.schema===this.schema?raw.nativeSlotEdits:null;
+ clean(raw){  const r=raw?.schema===this.schema?raw:raw?.nativeSlotEdits?.schema===this.schema?raw.nativeSlotEdits:null;
   if(!r||!Array.isArray(r.patches))throw Error('Archivio slot storico non valido.');
   return JSON.parse(JSON.stringify(r));
  },

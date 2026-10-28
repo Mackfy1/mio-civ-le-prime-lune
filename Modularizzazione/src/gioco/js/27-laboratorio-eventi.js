@@ -223,10 +223,17 @@ const EventLab={
   const candidates=[],institutionalPilotReady=this.institutionPilotReady();
   for(const e of pack.drafts.filter(e=>NarrativeVariantContract.valid(e)&&(forceEventId===null||e.id===forceEventId)&&!e.triggerSource&&!Object.hasOwn(NativeSlotRegistry,e.id)&&!S.eventPack?.events?.some(x=>x.id===e.id))){
    if((e.id==='governo-fondazione'||e.id==='governo-riconoscimento')&&!institutionalPilotReady)continue;
+   // Le operazioni sociali sono validate anche al momento della decisione:
+   // impediamo che un catalogo privo del prerequisito crei scelte irrisolvibili.
+   const socialFormative=SocialEngine.normalize(S.social).formative;
+   const allChoiceActions=(e.choices||[]).flatMap(choice=>choice.actions||[]);
+   if(allChoiceActions.some(a=>a.op==='social.foreign.adopt')&&!socialFormative.collective)continue;
+   if(allChoiceActions.some(a=>a.op==='social.collective.adopt')&&(!socialFormative.customs||!S.foodCustom?.decided))continue;
    if(e.id==='governo-fondazione'&&S.social?.formative?.institution)continue;
    if(e.id==='governo-riconoscimento'&&(S.social?.formative?.institutionSelection||!S.social?.formative?.institution))continue;
    if(!EventLabRules.preview(e,facts).eligible)continue;
    if(e.delivery==='decision'&&!this.availableChoices(e).length)continue;
+   if(allChoiceActions.some(a=>a.op==='agriculture.intervention.plan')&&!AgriculturalIntervention.selectTarget(S,e.conditions.some(c=>c.param==='civ.agri_water_soil_observed')))continue;
    const speciesRule=e.conditions.find(c=>c.op==='species.match');
    const choices=speciesRule?EventSpeciesContract529.matchAll(S,speciesRule).filter(name=>EventSpeciesContract529.compatible(e,name)).map(name=>({speciesName:name,ledgerId:e.id+'@'+name})):[{speciesName:null,ledgerId:e.id}];
    for(const candidate of choices)if(EventSchedule59.assess(e,st.ledger[candidate.ledgerId],S.day,seed).eligible)
@@ -242,16 +249,25 @@ const EventLab={
   const next=JSON.parse(JSON.stringify(S)),pending=EventSchedule59.pending(old,key,S.day),variant=NarrativeVariantContract.choose(e),sacred=SacredSpeciesSelector.find(S);
   const selectedTitle=variant?.title||e.title,selectedText=variant?.text||e.text;
   const sacredContext=e.id==='origine-sacro'?SacredContext20.choose():null;
-  const rendered=text=>speciesName?String(text).replaceAll('{{specie}}',speciesName):String(text);
+  const fieldTarget=(e.choices||[]).some(c=>(c.actions||[]).some(a=>a.op==='agriculture.intervention.plan'))?AgriculturalIntervention.selectTarget(S,e.conditions.some(c=>c.param==='civ.agri_water_soil_observed')):null;
+  if((e.choices||[]).some(c=>(c.actions||[]).some(a=>a.op==='agriculture.intervention.plan'))&&!fieldTarget)return false;
+  const rendered=text=>String(text).replaceAll('{{specie}}',speciesName||'').replaceAll('{{campo_regione}}',fieldTarget?displayName(fieldTarget.regionId):'').replaceAll('{{campo_specie}}',fieldTarget?fieldTarget.speciesId.replaceAll('-',' '):'');
   next.eventLab.lastActivationDay=S.day;
   if(e.delivery==='chronicle'){
    next.eventLab.ledger[ledgerId]=EventSchedule59.done(pending,S.day,null,'chronicle');
    next.feed.unshift({id:'f'+next.day+'-'+(++next.iteration),type:'cronaca',title:rendered(e.title),
     text:this.narrative(e,rendered(e.text)),region:null,action:null,day:next.day,registryEventId:e.id,registrySpecies:speciesName,occurrenceKey:key});
    if(next.feed.length>180)next.feed.length=180;
+  }else if(e.delivery==='discovery'){
+   // Scoperta: presa visione esplicita, senza scelte o effetti impliciti.
+   next.eventLab.ledger[ledgerId]=pending;
+   next.pending={kind:'registry-discovery',eventId:e.id,occurrenceKey:key,ledgerId,speciesName,variantId:variant?.id||null};
+   next.feed.unshift({id:'f'+next.day+'-'+(++next.iteration),type:'cronaca',title:rendered(selectedTitle),
+    text:this.narrative(e,rendered(selectedText)),region:null,action:null,day:next.day,registryEventId:e.id,registrySpecies:speciesName,occurrenceKey:key});
+   if(next.feed.length>180)next.feed.length=180;
   }else if(e.delivery==='decision'){
    next.eventLab.ledger[ledgerId]=pending;
-   next.pending={kind:'registry-lab',eventId:e.id,occurrenceKey:key,ledgerId,speciesName,variantId:variant?.id||null,sacredSpecies:sacred?.species||null,sacredRegionId:sacred?.regionId||null,sacredContext};
+   next.pending={kind:'registry-lab',eventId:e.id,occurrenceKey:key,ledgerId,speciesName,variantId:variant?.id||null,sacredSpecies:sacred?.species||null,sacredRegionId:sacred?.regionId||null,sacredContext,fieldTarget};
    next.feed.unshift({id:'f'+next.day+'-'+(++next.iteration),type:'decisioni',title:rendered(selectedTitle),
     text:e.id==='primo-rito'?ReligiousEventText.apply(rendered(selectedText)):SacredContext20.compose(sacredContext,rendered(selectedText)),region:null,action:null,day:next.day,registryEventId:e.id,registrySpecies:speciesName,occurrenceKey:key});
    if(next.feed.length>180)next.feed.length=180;
@@ -263,9 +279,10 @@ const EventLab={
  event(p){
   const st=this.state(),r=st.ledger[p?.ledgerId||p?.eventId],e=st.pack.drafts.find(x=>x.id===p?.eventId);
   if(!e||!r||r.key!==p.occurrenceKey||r.status!=='pending')return null;
-  if(e.delivery!=='decision')return null;
+  if(!['decision','discovery'].includes(e.delivery))return null;
+  const fieldText=v=>String(v).replaceAll('{{campo_regione}}',p.fieldTarget?displayName(p.fieldTarget.regionId):'').replaceAll('{{campo_specie}}',p.fieldTarget?(BotanicalKnowledge?.species?.[p.fieldTarget.speciesId]?.name||p.fieldTarget.speciesId.replaceAll('-',' ')):'');
   const rendered=v=>String(v).replaceAll('{{specie}}',p.speciesName||'').replaceAll('{{specie_venerata}}',p.sacredSpecies||'').replaceAll('{{regione_venerata}}',p.sacredRegionId?displayName(p.sacredRegionId):''),variant=(e.textVariants||[]).find(v=>v.id===p.variantId);
-  return {id:e.id,title:rendered(variant?.title||e.title),text:e.id==='primo-rito'?ReligiousEventText.apply(this.narrative(e,rendered(variant?.text||e.text))):SacredContext20.compose(p.sacredContext,this.narrative(e,rendered(variant?.text||e.text))),variantId:variant?.id||null,choices:this.availableChoices(e).map(c=>{const kind=({spiriti:'spiriti',divinita:'divinita',sacro:'sacro',simbolico:'simbolico'})[c.id];const variant=kind&&p.sacredContext&&SacredContext20.catalog().find(x=>x.id===p.sacredContext.id)?.choiceTexts?.[kind];return [e.id==='primo-rito'?ReligiousEventText.apply(rendered(c.label)):rendered(variant?.label||c.label),e.id==='primo-rito'?ReligiousEventText.apply(rendered(c.description)):rendered(variant?.description||c.description),c.id,null];})};
+  return {id:e.id,title:rendered(variant?.title||e.title),text:e.id==='primo-rito'?ReligiousEventText.apply(this.narrative(e,fieldText(rendered(variant?.text||e.text)))):SacredContext20.compose(p.sacredContext,this.narrative(e,fieldText(rendered(variant?.text||e.text)))),variantId:variant?.id||null,choices:e.delivery==='discovery'?[]:this.availableChoices(e).map(c=>{const kind=({spiriti:'spiriti',divinita:'divinita',sacro:'sacro',simbolico:'simbolico'})[c.id];const variant=kind&&p.sacredContext&&SacredContext20.catalog().find(x=>x.id===p.sacredContext.id)?.choiceTexts?.[kind];return [e.id==='primo-rito'?ReligiousEventText.apply(rendered(c.label)):rendered(variant?.label||c.label),e.id==='primo-rito'?ReligiousEventText.apply(rendered(c.description)):rendered(variant?.description||c.description),c.id,null];})};
  },
  commit(p,index,ch){
   const st=this.state(),e=st.pack.drafts.find(x=>x.id===p.eventId),r=st.ledger[p.ledgerId||p.eventId],choice=e?this.availableChoices(e)[index]:null;
@@ -281,7 +298,17 @@ const EventLab={
     next.eventLab.deferred.push({id,eventId:e.id,choiceId:choice.id,dueDay:next.day+delayDays,action,status:'pending'});
     continue;
    }
-   if(a.op==='technology.experiment.unlock'){
+   if(a.op==='agriculture.harvest.priority'){
+    const result=HarvestEventPriority.apply(next,a.mode);if(!result.ok)return result;
+   }else if(a.op==='agriculture.seeds.policy'){
+    const result=AgriculturalSeedChoice.apply(next,a.mode);if(!result.ok)return result;
+   }else if(a.op==='agriculture.care.policy'){
+     const result=ExperimentalCarePolicy.apply(next,a.mode);
+     if(!result.ok)return result;
+    }else if(a.op==='agriculture.intervention.plan'){
+    const result=AgriculturalIntervention.plan(next,a.mode,p.fieldTarget);
+    if(!result.ok)return result;
+   }else if(a.op==='technology.experiment.unlock'){
     const technology=TechnologyEngine.ensure(a.technology,next);
     if(!technology)return {ok:false,message:'Tecnologia non valida'};
     if(!technology.discovered)technology.experimentAvailable=true;
@@ -392,11 +419,11 @@ const EventLab={
    const key=rule&&eligibleSpecies.length?e.id+'@'+eligibleSpecies[0]:e.id;
    const schedule=EventSchedule59.assess(e,st.ledger[key],S.day,S.world?.seed||'');
    const choices=e.choices.map(ch=>({id:ch.id,label:ch.label,available:(!ch.when||ch.when.every(c=>UnifiedConditionBridge511.observe(c,x=>UnifiedConditionBridge511.readGame(x)).pass)),actions:ch.actions.map(a=>JSON.parse(JSON.stringify(a)))}));
-   return {id:e.id,title:e.title,conditions:evaluation.checks.map(c=>({op:String(c.op),actual:c.actual??null,target:c.target??null,pass:c.pass===true})),conditionsSatisfied:evaluation.eligible,schedule:{eligible:schedule.eligible,reason:String(schedule.reason||'')},eligible:evaluation.eligible&&schedule.eligible&&(!rule||eligibleSpecies.length>0)&&(e.delivery==='chronicle'||choices.some(c=>c.available)),
+   return {id:e.id,title:e.title,conditions:evaluation.checks.map(c=>({op:String(c.op),actual:c.actual??null,target:c.target??null,pass:c.pass===true})),conditionsSatisfied:evaluation.eligible,schedule:{eligible:schedule.eligible,reason:String(schedule.reason||'')},eligible:evaluation.eligible&&schedule.eligible&&(!rule||eligibleSpecies.length>0)&&(['chronicle','discovery'].includes(e.delivery)||choices.some(c=>c.available)),
     activation:{source:e.triggerSource||'periodic',signalStatus:e.triggerSource?'awaiting-signal':'not-required',
       conditionsEligible:evaluation.eligible,scheduleEligible:schedule.eligible,
-      speciesEligible:!rule||eligibleSpecies.length>0,choicesEligible:e.delivery==='chronicle'||choices.some(c=>c.available),
-      overall:evaluation.eligible&&schedule.eligible&&(!rule||eligibleSpecies.length>0)?(e.triggerSource?'awaiting-signal':(e.delivery==='chronicle'||choices.some(c=>c.available)?'eligible':'blocked')):'blocked',
+      speciesEligible:!rule||eligibleSpecies.length>0,choicesEligible:['chronicle','discovery'].includes(e.delivery)||choices.some(c=>c.available),
+      overall:evaluation.eligible&&schedule.eligible&&(!rule||eligibleSpecies.length>0)?(e.triggerSource?'awaiting-signal':(['chronicle','discovery'].includes(e.delivery)||choices.some(c=>c.available)?'eligible':'blocked')):'blocked',
       note:e.triggerSource?'Il rapporto fotografa lo stato corrente: non certifica la ricezione futura del segnale.':'Valutazione periodica, senza esecuzione.'},
     signalHistory:(Array.isArray(S.eventLab?.signalHistory)?S.eventLab.signalHistory:[]).filter(row=>row.eventId===e.id||(row.eventId===null&&row.signalId===e.triggerSource)).slice(-20).reverse(),
     delivery:e.delivery,choices,species:eligibleSpecies,
@@ -466,11 +493,8 @@ const EventLab={
   openModal(modalShell('ATLANTE v5.11 · CANDIDATO','Anteprima eventi del catalogo unico',body));
  }
 };
-
 // Il prologo non passa dalle finestre degli eventi: ha punti di aggancio dedicati.
 const _originDescriptionV159=OriginEngine.description;
 OriginEngine.description=function(o){return NativeSlots.origin(o?.id,'intro',_originDescriptionV159.call(this,o));};
 const _originTitleV159=OriginEngine.title;
 OriginEngine.title=function(o){return NativeSlots.origin(o?.id,'title',_originTitleV159.call(this,o));};
-
-

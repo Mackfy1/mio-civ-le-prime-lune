@@ -1,4 +1,4 @@
-function showSettings(){const locked=!!S.pending;openModal(modalShell('PREFERENZE · PROTOTIPO','Impostazioni e salvataggi',`<p>Le scelte vengono salvate nel browser quando non esiste una decisione obbligatoria.</p><div class="check-row"><span>Vista tecnica (grafici, formule e dettagli)</span><button class="toggle-switch ${S.settings.technical?'on':''}" data-setting="technical"><i></i></button></div><div class="region-data"><span>Mondo attuale</span><strong>${S.world?.mode==='procedurale'?'Procedurale · '+REGION_DEFS.length+' regioni':'Scenario Excel · 10 regioni'}</strong></div><div class="region-data"><span>Seed</span><strong>${esc(S.world?.seed||'EXCEL-10')}</strong></div><div class="region-data"><span>Origini</span><strong>${esc(OriginEngine.title(S.origin))}</strong></div><button class="btn-outline" id="readOrigin" style="width:100%">Rileggi il prologo</button><div class="check-row"><span>Tutorial automatico nelle nuove partite</span><button id="toggleTutorialPermanent" class="toggle-switch ${TutorialPreference40.enabled()?'on':''}" aria-label="Attiva o disattiva permanentemente il tutorial"><i></i></button></div><button class="btn-outline" id="replayTutorial" style="width:100%;margin-top:9px" ${TutorialPreference40.enabled()?'':'disabled'}>Guide e tutorial</button><div class="notice">Le decisioni sono sempre bloccanti: il tempo, il salvataggio, l’esportazione e l’importazione restano sospesi fino alla scelta.</div><div class="modal-rule"></div><div class="region-data"><span>Atlante v4.6 · catalogo unificato</span><strong>${esc(UnifiedCatalog44.status())}</strong></div><button class="btn-main" id="manageUnifiedCatalog44" style="width:100%;margin-bottom:9px">Catalogo degli eventi</button><button class="btn-outline" id="showEventDiagnostics" style="width:100%;margin-bottom:9px">🔎 Diagnostica eventi</button><div class="modal-actions"><button class="btn-outline" id="exportBtn" ${locked?'disabled':''}>Esporta partita (.json)</button><button class="btn-outline" id="importBtn" ${locked?'disabled':''}>Importa partita</button></div><div class="modal-actions"><button class="btn-danger" id="resetBtn" ${locked?'disabled':''}>Nuova partita / Genera mondo</button><button class="btn-main" data-close="1">Chiudi</button></div><div class="footer-credits">Mio Civ · v1.63.0 CAUSE DEMOGRAFICHE ESPLICITE · Catalogo unico v4.6 · motore v1.61</div>`));}
+function showSettings(){const locked=!!S.pending;openModal(modalShell('PREFERENZE · PROTOTIPO','Impostazioni e salvataggi',`<p>Le scelte vengono salvate nel browser quando non esiste una decisione obbligatoria.</p><div class="check-row"><span>Vista tecnica (grafici, formule e dettagli)</span><button class="toggle-switch ${S.settings.technical?'on':''}" data-setting="technical"><i></i></button></div><button class="btn-outline" id="openDeveloperSettings" style="width:100%;margin:9px 0">Modalità sviluppatore</button><button class="btn-outline" id="goMainMenu" style="width:100%;margin:9px 0">Menu principale</button><div class="region-data"><span>Mondo attuale</span><strong>${S.world?.mode==='procedurale'?'Procedurale · '+REGION_DEFS.length+' regioni':'Scenario Excel · 10 regioni'}</strong></div><div class="region-data"><span>Seed</span><strong>${esc(S.world?.seed||'EXCEL-10')}</strong></div><div class="region-data"><span>Origini</span><strong>${esc(OriginEngine.title(S.origin))}</strong></div><button class="btn-outline" id="readOrigin" style="width:100%">Rileggi il prologo</button><div class="check-row"><span>Tutorial automatico nelle nuove partite</span><button id="toggleTutorialPermanent" class="toggle-switch ${TutorialPreference40.enabled()?'on':''}" aria-label="Attiva o disattiva permanentemente il tutorial"><i></i></button></div><button class="btn-outline" id="replayTutorial" style="width:100%;margin-top:9px" ${TutorialPreference40.enabled()?'':'disabled'}>Guide e tutorial</button><div class="modal-rule"></div><div class="region-data"><span>Atlante v4.6 · catalogo unificato</span><strong>${esc(UnifiedCatalog44.status())}</strong></div><div class="modal-actions"><button class="btn-outline" id="exportBtn" ${locked?'disabled':''}>Esporta partita (.json)</button><button class="btn-outline" id="importBtn" ${locked?'disabled':''}>Importa partita</button></div><div class="modal-actions"><button class="btn-danger" id="resetBtn" ${locked?'disabled':''}>Nuova partita / Genera mondo</button><button class="btn-main" data-close="1">Chiudi</button></div><div class="footer-credits">Mio Civ · v1.63.0 CAUSE DEMOGRAFICHE ESPLICITE · Catalogo unico v4.6 · motore v1.61</div>`));}
 function animateAuto(){clearInterval(ticker);ticker=null;if(!S.speed)return;const speed=S.speed;const interval=1100/speed;ticker=setInterval(()=>{if(S.expeditionReports.length){showExpeditionReport();return;}if(S.pending){modalEvent();return;}advance(1,true)},interval)}
 function pause(remember=true){if(remember&&S.speed>0)ui.lastManualSpeed=S.speed;S.speed=0;clearInterval(ticker);ticker=null;renderSpeed()}
 function setSpeed(n){if(S.expeditionReports.length){showExpeditionReport();return;}if(S.pending){modalEvent();return;}n=Number(n)||1;ui.lastManualSpeed=n;S.speed=n;renderSpeed();animateAuto();}
@@ -20,7 +20,7 @@ function settleLegacyPending(){
  }
  if(S.returnDecisions?.length)activateNextReturnDecision();
 }
-function tick(){if(S.pending)return false;settleLegacyPending();DemographySeasonEngine.rolloverIfNeeded();CivEngine.syncGlobalMorale();S.day++;const mcDiagStart=DemographySeasonEngine.snapshot();const mcDiagEventStart=(S.demographySeason?.events||[]).length;SpeciesExperience.beginBreedingDay();DomesticationProgressA.beginDay();const s=season();let severe=false;
+function tick(){if(S.pending)return false;HarvestEventPriority.tick(S);settleLegacyPending();DemographySeasonEngine.rolloverIfNeeded();CivEngine.syncGlobalMorale();S.day++;const mcDiagStart=DemographySeasonEngine.snapshot();const mcDiagEventStart=(S.demographySeason?.events||[]).length;SpeciesExperience.beginBreedingDay();DomesticationProgressA.beginDay();const s=season();let severe=false;
  const faunaBefore={};
  for(const [id,r] of Object.entries(S.regions)){
    // Unobserved places continue to change, but information remains at the last observation.
@@ -29,15 +29,26 @@ function tick(){if(S.pending)return false;settleLegacyPending();DemographySeason
    if(r.pop>0)faunaBefore[id]=FaunaMetricsEngine.before(r);
    RegionEngine.tickRegion(r,id,seasons[s]);
    FaunaEngine.tickRegion(r,id);
-   if(r.pop<=0)continue;
+   if(r.pop<=0){TerritorialCrops.step(r,EXCEL_REGION_MODEL.regions[id]||d,seasons[s]);continue;}
    r.lastObserved=S.day;r.observedFlora=r.flora;
    const outcomes=CivEngine.workRegion(r,id,seasons[s]);
+   // Dopo il lavoro effettivo, non prima: la mietitura attinge alla stessa quota.
+   const botanicalHarvests=TerritorialCrops.step(r,EXCEL_REGION_MODEL.regions[id]||d,seasons[s]);
+   if(r.civ?.last?.lastAlba===S.day)r.civ.last.farming={...r.civ.last.farming,harvest:botanicalHarvests.reduce((n,h)=>n+h.amount,0)};
+   for(const h of botanicalHarvests)note('cronaca','Raccolto botanico',`${BotanicalSpeciesCatalog[h.speciesId].name}: ${fmt(h.amount,2)} unità mietute con ${fmt(h.harvestWork,2)} lavoro.`,id);
    if(outcomes?.foodFactor<.5)severe=true;
    HuntingWatch.step(r,outcomes);
    PredatorIncidentEngine.tick(r,id);
    FaunaKnowledgeV138.observeWork(r,id);
    FaunaKnowledgeV138.observeCamp(r,id);
    ResourceMetricsEngine.captureRegion(r,id,resourceBefore);
+ }
+ // Usura territoriale: le infrastrutture non si trasferiscono con gli abitanti.
+ // I campi abbandonati perdono capacità più rapidamente e continuano a invecchiare.
+ for(const region of Object.values(S.regions)){
+   const civ=CivEngine.ensure(region),inhabited=Number(region.pop)>0;
+   if(!inhabited)EquipmentEngine.wearHousing(civ,true);
+   InfrastructureTerritorialWear.step(civ,inhabited);
  }
  // Probabilita' valutata sul totale delle prove realmente pagate nell'alba.
  for(const technologyId of TechnologyEngine.finishDay()){

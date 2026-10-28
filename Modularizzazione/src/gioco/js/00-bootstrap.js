@@ -1,4 +1,3 @@
-
 /* MIO CIV — PROTOTIPO DI INTERFACCIA v0.31 · FAUNA, PREDATORI E DISPERSIONE
  * Motore regionale collegato al modello Excel; gli altri sottosistemi restano prototipali.
  * Nessuna dipendenza esterna; i dati dimostrativi rimangono nel browser.

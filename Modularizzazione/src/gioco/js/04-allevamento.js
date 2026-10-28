@@ -158,8 +158,7 @@ const LivestockEngine={
    // RisolviFugheContenimentoRegione / ApplicaEstinzioneMandrieRegione.
    const flee=Math.min(h.count,h.count*(1-coverage)*LIVESTOCK_V034.escapeBase*(1.5-clamp(sp.addomesticabilita,0,1)));
    h.count=Math.max(0,h.count-flee);escaped+=flee;
-   // Una specie ha un solo denominatore: tutte le mandrie ancora vive.
-   // Soltanto le nascite sotto cura e contenimento danno credito.
+   // Una specie ha un solo denominatore: tutte le mandrie ancora vive.   // Soltanto le nascite sotto cura e contenimento danno credito.
    // Generazioni equivalenti gestionali, NON genealogiche.
    if(h.count>=1){
     const record=S.domestication?.species?.[name];
@@ -182,11 +181,3 @@ const LivestockEngine={
   return {animalConsumed:amount,animalFactor:factor,food,escaped,births,naturalDeaths,hungerDeaths,extinctions,coverage};
  }
 };
-
-
-/* MIO CIV v0.35 — modAgricoltura.bas / RisolviColtivazioneRegione.
- * I dati delle colture provengono da Elementi A30:J31 (Excel 10-10-2026).
- * La mancata selezione di una coltura equivale a indiceColtura=0 nel VBA.
- * Il ciclo viene chiuso in OGNI giorno della stagione di raccolta, incluso
- * un raccolto pari a 0: così il potenziale non si trascina all'anno dopo.
- */

@@ -1,13 +1,13 @@
 function renderDrawer(){if(!ui.selected){$('regionDrawer').hidden=true;return;}const d=def(ui.selected),r=reg(ui.selected);$('regionDrawer').hidden=false;const k=r.known,knownLevel=['Sconosciuta','Avvistata','Esplorata','Studiata'][k];const descr=k===0?'La comunità non possiede informazioni attendibili su queste terre. Potrebbe inviare degli esploratori.':k===1?`Da lontano si distinguono ${r.observedFlora>=75?'una vegetazione molto fitta':d.type==='Montagna'?'rilievi elevati':d.water>85?'una grande distesa d’acqua':'la forma del territorio'}, ma le risorse e i rischi restano sconosciuti.`:(narrativeRegionStory(d)+' '+environmentNarrative(d,r));let h=`<div class="region-inner"><div class="region-state">${knownLevel.toUpperCase()} · ${esc(observedText(d.id))}</div><h2>${esc(displayName(d.id))}</h2>${S.settings.technical?`<div class="region-sub" data-region-technical-id="${esc(d.id)}">Regione ${esc(d.id.slice(1))} · ${esc(d.type)} · ${esc(EXCEL_REGION_MODEL.regions[d.id]?.clima||d.climate||'Clima non definito')}</div>`:k>1?`<div class="region-sub">${esc(d.type)} ${r.customName?'· Nome assegnato dalla comunità':''}</div>`:''}<div class="region-story">${esc(descr)}</div>`;
  if(k>0){h+=`<details class="report-disclosure region-knowledge"><summary>QUELLO CHE SAPPIAMO</summary><div class="report-disclosure-body"><div class="knowledge-freshness"><span>Aggiornamento</span><strong>${infoFreshness(d.id)}</strong></div>${KNOWLEDGE_KEYS.map(x=>regionKnowledgeParameterHtml(d,r,x)).join('')}</div></details>`;}
- if(k>=2)h+=ResourceMetricsEngine.panel(d.id);if(k>=2||faunaDocumentedLevel(r)>0)h+=FaunaMetricsEngine.panel(d.id);
+ if(k>=2)h+=ResourceMetricsEngine.panel(d.id);h+=regionCropsDrawerHtml(r);h+=regionAgricultureHistoryHtml(r);if(k>=2||faunaDocumentedLevel(r)>0)h+=FaunaMetricsEngine.panel(d.id);
  if(r.pop>0){const pf=effectivePriorities(d.id),local=!!r.local;h+=`<div class="region-block"><h3>LA COMUNITÀ PRESENTE</h3><div class="region-data"><span>Presenza</span><strong>${d.id==='r1'?'Campo principale':'Campo temporaneo'}</strong></div><div class="region-data"><span>Popolazione</span><strong>${populationInt(r.pop)} persone</strong></div><div class="region-data"><span>Scorte alimentari locali</span><strong class="${r.food<r.pop?'crisis':''}">${S.settings.technical?fmt(r.food,1)+' unità':localFoodStatus(r)}</strong></div><div class="region-data"><span>Autonomia</span><strong>${S.settings.technical?fmt(r.food/(CivEngine.ration(CivEngine.ensure(r))||1),1)+' giorni':localFoodAutonomy(r)}</strong></div><div class="region-data"><span>Legname</span><strong>${S.settings.technical?fmt(r.wood,1):r.wood>15?'Disponibile':'Limitato'}</strong></div><div class="region-data"><span>Morale</span><strong>${moraleText()}</strong></div><div class="region-data"><span>Piante medicinali</span><strong>${fmt(r.medicinal,2)} unità</strong></div><div class="region-data"><span>Persone ferite</span><strong>${HealthEngine.totals(CivEngine.ensure(r)).count}</strong></div><button class="btn-outline" data-open="politiche">Politiche della comunità</button></div><div class="region-block"><h3>DIRETTIVE REGIONALI</h3><div class="region-data"><span>Modalità attiva</span><strong>${local?'Gestione locale':'Eredita dalla civiltà'}</strong></div>${local?localDirectivesHtml(d.id):`<p class="local-desc">Tutte le direttive seguono quelle generali.</p>`}<div class="region-actions"><button class="btn-outline" data-action="${local?'reset-local':'set-local'}">${local?'Ripristina direttive generali':'Attiva gestione locale'}</button></div></div>`;}
  if(r.pop>0)h+=renderHerdOverviewB(r);
  if(r.pop>0)h+=technicalHuntingRegion(d.id);
  let actions=[];if(canExplore(d.id))actions.push(`<button class="btn-main" data-action="explore">${k===0?'Invia esploratori':k===1?'Esplora la regione':'Studia il territorio'}</button>`);if(k>0)actions.push(`<button class="btn-outline" data-action="rename">Rinomina regione</button>`);if(k>=2&&r.pop===0&&!S.migrations.some(m=>m.to===d.id&&m.founding))actions.push(`<button class="btn-outline" data-action="settle">Fonda un campo</button>`);if(r.pop>0){actions.push(`<button class="btn-outline" data-open="smontaggio">Gestisci i ripari del campo</button>`);actions.push(`<button class="btn-danger" data-action="relocate">Abbandona e trasferisci il campo</button>`);}if(r.pop>0&&Object.values(S.regions).filter(x=>x.pop>0).length>1){actions.push(`<button class="btn-outline" data-action="migrate">Trasferisci persone</button>`);actions.push(`<button class="btn-outline" data-action="transfer">Invia risorse</button>`);}if(S.migrations.some(m=>m.to===d.id))actions.push(`<div class="notice">Un gruppo di persone è in viaggio verso questa regione.</div>`);if(S.expeditions.some(x=>x.region===d.id))actions.push(`<div class="notice">✦ Spedizione in corso. Saranno disponibili nuove informazioni al suo ritorno.</div>`);if(r.pop>0&&S.unlocked?.artigianato)actions.push(`<button class="btn-outline" data-open="artigianato">Gestisci l’Artigianato</button>`);if(actions.length)h+=`<div class="region-block"><h3>AZIONI DISPONIBILI</h3><div class="region-actions">${actions.join('')}</div></div>`;if(k===0&&!canExplore(d.id))h+=`<div class="map-hint">Questa regione richiede prima di conoscere una zona confinante.</div>`;h+='</div>';$('regionContent').innerHTML=h;}
 function menuRegion(id,x,y){ui.selected=id;renderMap();const r=reg(id),k=r.known;let actions=[['observe','Osserva il territorio',true],['explore',k===0?'Invia esploratori':k===1?'Esplora la regione':'Studia la regione',canExplore(id)],['rename','Rinomina',k>0],['settle','Fonda un campo',k>=2&&r.pop===0&&!S.migrations.some(m=>m.to===id&&m.founding)],['migrate','Trasferisci persone',r.pop>0&&Object.values(S.regions).filter(x=>x.pop>0).length>1],['transfer','Invia risorse',r.pop>0&&Object.values(S.regions).filter(x=>x.pop>0).length>1]];const el=$('contextMenu');el.innerHTML=`<div class="context-header">${esc(displayName(id))}</div>`+actions.map(([a,l,ok])=>`<button class="context-action" data-action="${a}" ${!ok?'disabled':''}>${esc(l)}</button>`).join('');el.hidden=false;el.style.left=`${clamp(x,8,innerWidth-250)}px`;el.style.top=`${clamp(y,8,innerHeight-280)}px`;}
 function closeMenu(){$('contextMenu').hidden=true}
-function openModal(inner,kind='action'){ui.modal=kind;$('modalContent').innerHTML=inner;$('overlay').hidden=false;if(kind==='action')$('closeModal').hidden=false;closeMenu()}
+function openModal(inner,kind='action'){if(S?.pending&&ui.modal==='event'&&kind!=='event'){modalEvent();return;}ui.modal=kind;$('modalContent').innerHTML=inner;$('overlay').hidden=false;if(kind==='action')$('closeModal').hidden=false;closeMenu()}
 function pauseForNarrativeModal(){
  if(ui.previousSpeed===null)ui.previousSpeed=S.speed;
  ui.resumeOnClose=true;
@@ -188,7 +188,7 @@ function techProductionRows(kind,regionId=null){
   if(!data||typeof data!=='object')continue;
   for(const [key,v] of Object.entries(data)){const n=Math.max(0,Number(v)||0);if(n>0)totals[key]=(totals[key]||0)+n;}
  }
- const names={...GOODS,...CRAFT_NAMES,materiali:'Materiali comuni'};
+ const names={...GOODS,...CRAFT_NAMES,materiali:'Materiali comuni',argilla:'Argilla',pietra:'Pietra'};
  return Object.entries(totals).map(([key,value])=>({label:names[key]||key,value})).sort((a,b)=>b.value-a.value);
 }
 function techPiePanel(title,rows,unit='unità',scope='Tutti gli insediamenti'){
@@ -212,16 +212,31 @@ function extractionPriorityHtml(regionId=null){
  const curr=regionId?effectiveExtraction(regionId):S.extraction;
  const metalNames={rame:'Rame',stagno:'Stagno',ferro:'Ferro'};
  const generic=Number(curr.materiali??1),source=regionId?`data-extract-local="${esc(regionId)}"`:'data-extract-global="1"';
- let html=`<div class="craft-line"><div><strong>Materiali comuni</strong><small>Materiali grezzi già presenti nell'economia. Attualmente sono l'unico prodotto del motore di estrazione.</small></div><select class="modal-select" ${source} data-extract-material="materiali">${[0,1,2,3,4].map(n=>`<option value="${n}" ${n===generic?'selected':''}>${n||'—'}</option>`).join('')}</select></div>`;
+ let html=`<div class="craft-line"><div><strong>Materiali comuni</strong><small>Risorse di uso generale ricavate dal territorio e impiegate nelle attività della comunità.</small></div><select class="modal-select" ${source} data-extract-material="materiali">${[0,1,2,3,4].map(n=>`<option value="${n}" ${n===generic?'selected':''}>${n||'—'}</option>`).join('')}</select></div>`;
+ const clayRegions=Object.values(S.regions).filter(r=>r.pop>0&&ClayEngine.known(r,EXCEL_REGION_MODEL.regions[r.id])),clayVisible=regionId?clayRegions.some(r=>r.id===regionId):clayRegions.length>0,clayPriority=Number(curr.argilla??0);if(clayVisible){const target=regionId?reg(regionId):clayRegions[0],def=EXCEL_REGION_MODEL.regions[target.id],pot=ClayEngine.potential(def),values=clayRegions.map(x=>ClayEngine.potential(EXCEL_REGION_MODEL.regions[x.id])),potText=regionId?ClayEngine.label(pot).toLowerCase():values.length>1?`${ClayEngine.label(Math.min(...values)).toLowerCase()}–${ClayEngine.label(Math.max(...values)).toLowerCase()}`:ClayEngine.label(pot).toLowerCase(),accessText=regionId?` · accessibilità ${fmt(ClayEngine.accessibility(def)*100,0)}%`:'';html+=`<div class="craft-line"><div><strong>Argilla</strong><small>Risorsa naturale lavorabile, utilizzata nelle produzioni e nelle costruzioni che la richiedono.</small></div><select class="modal-select" ${source} data-extract-material="argilla">${[0,1,2,3,4].map(n=>`<option value="${n}" ${n===clayPriority?'selected':''}>${n||'—'}</option>`).join('')}</select></div>`;}
+ const stoneRegions=Object.values(S.regions).filter(r=>r.pop>0&&StoneEngine.known(r,EXCEL_REGION_MODEL.regions[r.id])),stoneVisible=regionId?stoneRegions.some(r=>r.id===regionId):stoneRegions.length>0,stonePriority=Number(curr.pietra??0);if(stoneVisible){const target=regionId?reg(regionId):stoneRegions[0],def=EXCEL_REGION_MODEL.regions[target.id],pot=StoneEngine.potential(def),values=stoneRegions.map(x=>StoneEngine.potential(EXCEL_REGION_MODEL.regions[x.id])),potText=regionId?StoneEngine.label(pot).toLowerCase():values.length>1?`${StoneEngine.label(Math.min(...values)).toLowerCase()}–${StoneEngine.label(Math.max(...values)).toLowerCase()}`:StoneEngine.label(pot).toLowerCase(),accessText=regionId?` · accessibilità ${fmt(StoneEngine.accessibility(def)*100,0)}%`:'';html+=`<div class="craft-line"><div><strong>Pietra</strong><small>Risorsa minerale destinata alle costruzioni e alle lavorazioni che ne richiedono l’impiego.</small></div><select class="modal-select" ${source} data-extract-material="pietra">${[0,1,2,3,4].map(n=>`<option value="${n}" ${n===stonePriority?'selected':''}>${n||'—'}</option>`).join('')}</select></div>`;}
  for(const [k,label] of Object.entries(metalNames)){
   html+=`<div class="craft-line extract-row-disabled"><div><strong>${label} · Da scoprire</strong><small>Deposito previsto nell'ecosistema; estrazione non ancora implementata e disattivata.</small></div><select class="modal-select" aria-label="Priorità ${label} bloccata" disabled><option>—</option></select></div>`;
  }
  return html;
 }
+function showEquipmentPriorities(){
+ const inhabited=Object.values(S.regions).filter(region=>region.pop>0);const r=inhabited.find(region=>region.id===ui.selected)||inhabited[0]||null,c=r?CivEngine.ensure(r):null;if(!c){announce('Nessun insediamento abitato disponibile.');return;}
+ const select=(kind,k)=>`<select class="modal-select" data-craft-priority="${kind}:${k}">${[0,1,2,3,4].map(n=>`<option value="${n}" ${Number((kind==='equipment'?c.equipmentConfig[k]:c.infrastructureConfig[k]).priority)===n?'selected':''}>${n||'—'}</option>`).join('')}</select>`;
+ const rows=availableCraftCategories().map(k=>`<div class="craft-line"><div><strong>${CRAFT_NAMES[k]||k}</strong><small>Disponibili ${fmt(c.tools[k]||0,2)} · Obiettivo ${fmt(c.equipmentConfig[k]?.target||0,2)}</small></div>${select('equipment',k)}</div>`).join('');
+ openModal(modalShell('ARTIGIANATO · ATTREZZATURE','Priorità delle attrezzature',`<p>Definisci la priorità secondaria delle singole attrezzature. La priorità generale resta nel pannello Lavori degli artigiani.</p><div class="craft-list">${rows||'<p>Nessuna attrezzatura disponibile.</p>'}</div><div class="modal-actions"><button class="btn-outline" id="backToCraftDirective">← Lavori degli artigiani</button><button class="btn-main" data-close="1">Conferma</button></div>`));
+}
+function showPeopleNeeds(){
+ const camps=Object.values(S.regions).filter(r=>r.pop>0);const pop=camps.reduce((n,r)=>n+r.pop,0),food=camps.reduce((n,r)=>n+Math.max(0,r.food||0),0),ration=camps.reduce((n,r)=>n+CivEngine.ration(CivEngine.ensure(r)),0);
+ const clothes=camps.reduce((n,r)=>{const c=CivEngine.ensure(r);return n+(c.clothing?.rudimentary||0)+(c.clothing?.sewn||0)*1.6;},0),housing=camps.reduce((n,r)=>{const i=CivEngine.ensure(r).infrastructure;return n+(i.ripari||0)+(i.abitazioni||0)+(i.consolidate||0)+(i.specializzate||0);},0);
+ 
+ const row=(name,have,need,note)=>`<div class="craft-line"><div><strong>${name}</strong><small>${note}</small></div><b>${fmt(have,1)} / ${fmt(need,1)}</b></div>`;
+ openModal(modalShell('COMUNITÀ','Bisogni del popolo',`<p>Quadro riassuntivo dei bisogni materiali correnti della comunità.</p><div class="craft-list">${row('Cibo',food,ration,'Scorta disponibile / fabbisogno di un’alba')}${row('Indumenti',clothes,pop,'Copertura equivalente / popolazione')}${row('Abitazioni',housing,pop,'Capacità complessiva / popolazione')}</div><div class="modal-actions"><button class="btn-main" data-close="1">Chiudi</button></div>`));
+}
 function showExtractionDirective(){
  const inhabitants=Object.values(S.regions).filter(r=>r.pop>0);
  const scopeText=inhabitants.length>1?'Tutti gli insediamenti':'Insediamento attivo';
- const h=modalShell('DIRETTIVA · ESTRAZIONE','Materiali da estrarre',`<p>Imposta la priorità dei materiali che la comunità può realmente estrarre. <strong>—</strong> disattiva l'estrazione dei materiali comuni. Le priorità dei metalli diventeranno disponibili con le future scoperte e con il relativo motore minerario.</p><div class="craft-list">${extractionPriorityHtml()}</div><div class="notice">Per ora il motore registra un'unica risorsa aggregata: «Materiali». Non distinguiamo arbitrariamente pietra, selce o argilla. Le scorte di Rame, Stagno e Ferro non vengono consumate da questa attività.</div>${techPiePanel('Proporzione dei materiali estratti',techProductionRows('extraction'),'materiali',scopeText)}<div class="modal-actions"><button class="btn-main" data-close="1">Conferma</button></div>`);
+ const h=modalShell('DIRETTIVA · ESTRAZIONE','Materiali da estrarre',`<p>Imposta la priorità dei materiali che la comunità può realmente estrarre. <strong>—</strong> disattiva una risorsa. L’argilla compare soltanto nelle regioni dove è stata riconosciuta. Le priorità dei metalli diventeranno disponibili con le future scoperte e con il relativo motore minerario.</p><div class="craft-list">${extractionPriorityHtml()}</div><div class="notice">Materiali comuni e argilla sono scorte distinte. L’argilla deriva da terreno, acque interne, piovosità, fertilità e clima; la resa dipende anche dall’accessibilità. Rame, Stagno e Ferro restano disattivati.</div>${techPiePanel('Proporzione dei materiali estratti',techProductionRows('extraction'),'materiali',scopeText)}<div class="modal-actions"><button class="btn-main" data-close="1">Conferma</button></div>`);
  openModal(h);
 }
 function technicalHuntingRegion(id){
@@ -248,15 +263,15 @@ function craftRegionSettings(regionId){
   const status=`In stock: ${fmt(stock,2)}${S.settings.technical?' unità':''}`;
   return `<div class="craft-line"><div><strong>${CRAFT_NAMES[k]||k}</strong><small>${status}${extra}</small></div>${select('equipment',k)}</div>`;
  }).join('');
- const availableInfrastructure=EquipmentEngine.infra.filter(k=>k==='ripari'||(k==='abitazioni'?TechnologyEngine.known('prime-abitazioni'):k==='consolidate'?S.unlocked?.abitazioniConsolidate:k==='specializzate'?S.unlocked?.abitazioniSpecializzate:S.unlocked?.infrastrutture));
+ const availableInfrastructure=EquipmentEngine.infra.filter(k=>k==='ripari'||(k==='abitazioni'?TechnologyEngine.known('prime-abitazioni'):k==='consolidate'?S.unlocked?.abitazioniConsolidate:k==='specializzate'?S.unlocked?.abitazioniSpecializzate:k==='stoccaggio'?DedicatedStorageEngine.unlocked():S.unlocked?.infrastrutture));
  const infraStatus=k=>`${S.settings.technical?`Capacità ${fmt(c.infrastructure[k]||0,1)} · Avanzamento ${fmt(c.buildProgress[k]||0,2)}`:`Capacità: ${fmt(c.infrastructure[k]||0,1)} persone`}`;
  const storage=availableInfrastructure.filter(k=>['stoccaggio','contenimento'].includes(k));
  const buildings=availableInfrastructure.filter(k=>['abitazioni','consolidate','specializzate'].includes(k));
- const equipmentDetails=`<details class="craft-detail"><summary>Attrezzature · dettaglio delle priorità</summary><div class="craft-list">${rows||'<p>Nessuna attrezzatura disponibile.</p>'}${storage.length?`<h4>Altre infrastrutture</h4>${storage.map(k=>`<div class="craft-line"><div><strong>${CRAFT_NAMES[k]}</strong><small>${infraStatus(k)}</small></div>${select('infra',k)}</div>`).join('')}`:''}</div></details>`;
+ const equipmentDetails='';
  const shelterDetails=`<div class="craft-line"><div><strong>Ripari</strong><small>${infraStatus('ripari')}</small></div>${groupSelect('ripari')}</div>`;
  const housingDetails=buildings.length?`<div class="craft-line"><div><strong>Abitazioni</strong><small>${buildings.length?`Capacità complessiva: ${fmt(buildings.reduce((sum,k)=>sum+(c.infrastructure[k]||0),0),1)} persone`:'Non ancora disponibili'}</small></div>${groupSelect('abitazioni')}</div>`:'';
  const housingExpanded=buildings.length>1?`<details class="craft-detail"><summary>Abitazioni · tipi e priorità secondarie</summary>${buildings.map(k=>`<div class="craft-line"><div><strong>${CRAFT_NAMES[k]}</strong><small>${infraStatus(k)}</small></div>${select('infra',k)}</div>`).join('')}</details>`:'';
- const research=Object.entries(TechnologyEngine.definitions).map(([id,d])=>{const t=TechnologyEngine.ensure(id);if(!t.experimentAvailable||t.discovered)return '';return `<div class="craft-line"><div><strong>${d.name}</strong><small>Progressi acquisiti ${S.settings.technical?fmt(t.progress,2):'in crescita'} · costi fino al 10% del lavoro artigiano condiviso e materiali consumati realmente</small></div><select class="modal-select" data-experiment-technology="${id}" aria-label="Autorizza ${d.name}"><option value="0" ${!t.experimentEnabled?'selected':''}>Sospesa</option><option value="1" ${t.experimentEnabled?'selected':''}>Autorizzata</option></select></div>`;}).filter(Boolean).join('');
+ const research=Object.entries(TechnologyEngine.definitions).filter(([id,d])=>!d.botanical||id==='coltivazione-semplice').map(([id,d])=>{const t=TechnologyEngine.ensure(id);if(!t.experimentAvailable||t.discovered)return '';return `<div class="craft-line"><div><strong>${d.name}</strong><small>Progressi acquisiti ${S.settings.technical?fmt(t.progress,2):'in crescita'} · ${d.botanical?'prove con semi, cicli e lavoro agricolo reali':'costi fino al 10% del lavoro artigiano condiviso e materiali consumati realmente'}</small></div><select class="modal-select" data-experiment-technology="${id}" aria-label="Autorizza ${d.name}"><option value="0" ${!t.experimentEnabled?'selected':''}>Sospesa</option><option value="1" ${t.experimentEnabled?'selected':''}>Autorizzata</option></select></div>`;}).filter(Boolean).join('');
  const researchSection=research?`<div class="modal-rule"></div><h3 class="craft-heading">Sperimentazioni</h3><p>Gli esperimenti consumano lavoro e risorse senza garantire la scoperta. Puoi sospenderli conservando i progressi.</p>${research}`:'';
  const recent=S.settings.technical?`<div class="notice">Ultimo giorno simulato: capacità artigiana ${fmt(last?.artisanCapacity||0,3)} · attrezzature ${fmt(last?.production||0,3)} · costruzioni ${fmt(last?.construction||0,3)} · materiali consumati ${fmt(last?.materialUsed||0,3)} · legname consumato ${fmt(last?.woodUsed||0,3)}.</div>`: last?.production>0?'<div class="notice">Nell’ultima giornata gli artigiani hanno realizzato nuove attrezzature.</div>': '<div class="notice">Nell’ultima giornata non risultano nuove attrezzature completate. Le produzioni dipendono da lavoro e risorse disponibili.</div>';
  const distribution=ClothingEngine.distribution(c,0);
@@ -269,7 +284,7 @@ function craftRegionSettings(regionId){
  const emergency=c.last?.emergencyShelters;
  const coldStatus=`<div class="notice"><strong>Protezione dal freddo</strong><div>Fabbisogno stagionale: ${fmt(needed,1)} unità equivalenti · disponibili ${fmt(available,1)}.</div><div>Protezione dagli indumenti: ${fmt((thermal?.clothingProtection||0)*100,0)}% · Protezione abitativa: ${fmt((thermal?.housingProtection||0)*100,0)}%.</div><div>Esposizione accumulata: ${thermal?.debt>5?'Alta':thermal?.debt>1?'Moderata':'Bassa'}.</div><div>Ripari improvvisati: ${fmt(emergency?.capacity||0,1)} persone protette · lavoro sottratto ${fmt(emergency?.workUsed||0,2)}.</div></div>`;
  const clothes=`<div class="modal-rule"></div><h3 class="craft-heading">Indumenti</h3><p>La produzione segue la priorità principale.</p><div class="craft-line"><div><strong>Materiali animali</strong><small>${S.settings.technical?`${fmt(r.animalMaterial||0,2)} su ${fmt(r.material||0,2)} Materiali totali`:craftingStockDescription(r.animalMaterial||0)}</small></div></div><div class="craft-line"><div><strong>Indumenti rudimentali</strong><small>${S.settings.technical?`${fmt(c.clothing?.rudimentary||0,2)} · Protezione di base`:`In stock: ${fmt(c.clothing?.rudimentary||0,2)}`}</small></div></div>${ClothingEngine.sewingKnown()?`<div class="craft-line"><div><strong>Indumenti cuciti</strong><small>${S.settings.technical?fmt(c.clothing?.sewn||0,2):`In stock: ${fmt(c.clothing?.sewn||0,2)}`}</small></div></div>`:""}${S.settings.technical?`<div class="craft-line"><div><strong>Copertura della comunità</strong><small>${fmt(distribution.covered,1)} protetti · ${fmt(distribution.uncovered,1)} senza indumenti · ${fmt(lastClothes?.produced||0,2)} prodotti nell'ultima alba</small></div></div>`:""}`;
- return header+`<div class="craft-line"><strong>Attrezzature</strong>${groupSelect('equipment')}</div>`+equipmentDetails+`<div class="craft-line"><strong>Indumenti</strong>${groupSelect('clothing')}</div>`+shelterDetails+housingDetails+housingExpanded+researchSection+coldStatus+clothes+recent+techPiePanel('Proporzione delle attrezzature prodotte',techProductionRows('craft',regionId),'attrezzature',displayName(regionId));
+ return header+`<div class="craft-line"><strong data-open-equipment="1" role="button" tabindex="0" style="text-decoration:underline;cursor:pointer">Attrezzature</strong>${groupSelect('equipment')}</div>`+equipmentDetails+`<div class="craft-line"><strong>Indumenti</strong>${groupSelect('clothing')}</div>`+shelterDetails+housingDetails+housingExpanded+researchSection+coldStatus+clothes+recent+techPiePanel('Proporzione delle attrezzature prodotte',techProductionRows('craft',regionId),'attrezzature',displayName(regionId));
 }
 function showCraftDirective(preferred=null){
  const inhabited=Object.values(S.regions).filter(r=>r.pop>0);
@@ -282,7 +297,7 @@ function setCraftPriority(regionId,kind,key,priority){
  const r=reg(regionId),isEquipment=kind==='equipment',isInfra=kind==='infra',isClothing=kind==='clothing',isGroup=kind==='group';
  if(!r||r.pop<=0||!Number.isInteger(priority)||priority<0||priority>4)return false;
  if(isEquipment&&(!EquipmentEngine.keys.includes(key)||!S.unlocked?.[key]))return false;
- if(isInfra&&(!EquipmentEngine.infra.includes(key)||(key==='abitazioni'&&!TechnologyEngine.known('prime-abitazioni'))||(key==='consolidate'&&!S.unlocked?.abitazioniConsolidate)||(key==='specializzate'&&!S.unlocked?.abitazioniSpecializzate)||(['stoccaggio','contenimento'].includes(key)&&!S.unlocked?.infrastrutture)))return false;
+ if(isInfra&&(!EquipmentEngine.infra.includes(key)||(key==='abitazioni'&&!TechnologyEngine.known('prime-abitazioni'))||(key==='consolidate'&&!S.unlocked?.abitazioniConsolidate)||(key==='specializzate'&&!S.unlocked?.abitazioniSpecializzate)||(key==='stoccaggio'&&!DedicatedStorageEngine.unlocked())||(key==='contenimento'&&!S.unlocked?.infrastrutture)))return false;
  if(!isEquipment&&!isInfra&&!isClothing&&!isGroup)return false;
  const c=CivEngine.ensure(r),cfg=isGroup&&['equipment','clothing','ripari','abitazioni'].includes(key)?c.craftGroupPriorities:isEquipment?c.equipmentConfig[key]:isClothing&&key==='indumenti'?c.clothingConfig:isInfra?c.infrastructureConfig[key]:null;
  if(!cfg)return false;
@@ -365,33 +380,86 @@ function showDismantleShelters(){
  const body=description+extra+'<label for="shelterDismantleSelect">Posti riparo da smontare progressivamente</label><select class="modal-select" id="shelterDismantleSelect" data-shelter-dismantle="'+esc(r.id)+'">'+options.map(n=>'<option value="'+n+'" '+(Math.abs(reserved-n)<.001?'selected':'')+'>'+ (n===0?'Nessuno':fmt(n,0)+' posti')+'</option>').join('')+'</select><div class="notice">Smontare i ripari ridurrà la protezione abitativa prima di un eventuale trasferimento. Il lavoro verrà svolto nelle albe successive nei limiti delle persone disponibili.</div><div class="modal-actions"><button class="btn-main" data-close="1">Conferma</button></div>';
  openModal(modalShell('AZIONE · INSEDIAMENTO','Smontaggio dei ripari',body));
 }
-function showDirective(kind){if(kind==='smontaggio'){showDismantleShelters();return;}if(kind==='consuetudini-lavoro'){WorkCustom.show();return;}if(kind==='societa'){showSociety();return;}if(kind==='cure'||kind==='politiche'){showPolicies();return;}let h='';if(kind==='raccolta'){h=modalShell('DIRETTIVA · RACCOLTA','Cosa raccogliere',`<p>Stabilisci l’ordine delle risorse. Il valore — esclude completamente la risorsa dalla raccolta.</p><div class="directive-grid">${Object.entries(GOODS).map(([id,l])=>`<label>${l}</label><select class="modal-select" data-harvest="${id}">${[0,1,2,3,4].map(v=>`<option value="${v}" ${S.harvest[id]==v?'selected':''}>${v||'—'}</option>`).join('')}</select>`).join('')}</div><div class="notice">Le risorse disponibili ricevono una quota proporzionale alla priorità scelta: 1 ha il doppio del peso di 2. Anche durante una scarsità il cibo non prevale automaticamente sul Legname. Se mancano lavoratori o risorse, la produzione può comunque essere nulla.</div>${techPiePanel('Proporzione delle risorse raccolte',techProductionRows('harvest'),'unità di risorsa')}<div class="modal-actions"><button class="btn-main" data-close="1">Conferma</button></div>`);
+function showDirective(kind){if(kind==='smontaggio'){showDismantleShelters();return;}if(kind==='consuetudini-lavoro'){WorkCustom.show();return;}if(kind==='societa'){showSociety();return;}if(kind==='cure'||kind==='politiche'){showPolicies();return;}let h='';if(kind==='raccolta'){const camps=Object.values(S.regions).filter(r=>r.pop>0),gatherRows=Object.entries(GOODS).map(([id,label])=>{const collected=camps.reduce((n,r)=>n+(Number(r.civ?.last?.harvestByType?.[id])||0),0),stock=camps.reduce((n,r)=>n+(id==='commestibile'?Number(r.food)||0:id==='foraggio'?Number(r.forage)||0:id==='legname'?Number(r.wood)||0:Number(r.medicinal)||0),0);return `<tr><td>${label}</td><td style="text-align:right">${fmt(collected,2)}</td><td style="text-align:right">${fmt(stock,2)}</td></tr>`;}).join('');h=modalShell('DIRETTIVA · RACCOLTA','Cosa raccogliere',`<p>Stabilisci l’ordine delle risorse. Il valore — esclude completamente la risorsa dalla raccolta.</p><div class="directive-grid">${Object.entries(GOODS).map(([id,l])=>`<label>${l}</label><select class="modal-select" data-harvest="${id}">${[0,1,2,3,4].map(v=>`<option value="${v}" ${S.harvest[id]==v?'selected':''}>${v||'—'}</option>`).join('')}</select>`).join('')}</div><table class="mc-table" style="width:100%;margin-top:12px"><thead><tr><th>Risorsa</th><th>Raccolto ultima alba</th><th>Stock</th></tr></thead><tbody>${gatherRows}</tbody></table><div class="notice">Le risorse disponibili ricevono una quota proporzionale alla priorità scelta: 1 ha il doppio del peso di 2. Anche durante una scarsità il cibo non prevale automaticamente sul Legname. Se mancano lavoratori o risorse, la produzione può comunque essere nulla.</div>${techPiePanel('Proporzione delle risorse raccolte',techProductionRows('harvest'),'unità di risorsa')}<div class="modal-actions"><button class="btn-main" data-close="1">Conferma</button></div>`);
  }else if(kind==='artigianato'){showCraftDirective();return;
   }else if(kind==='estrazione'){showExtractionDirective();return;
   }else if(kind==='caccia'){let species=new Set();for(const d of REGION_DEFS)if(reg(d.id).known>=2)faunaVisibile(d,reg(d.id)).forEach(x=>species.add(x));h=modalShell('DIRETTIVA · CACCIA','Priorità delle specie',`<p>Assegna una priorità alle specie <strong>riconosciute in passato</strong>: <strong>1 = alta</strong>, <strong>4 = bassa</strong>, <strong>— = esclusa</strong>. Sono preferenze <strong>generali della civiltà</strong>, valide dove la specie viene realmente trovata. Non sono un elenco degli animali oggi presenti.</p><div class="directive-grid">${[...species].sort((a,b)=>a.localeCompare(b,'it')).map(sp=>`<label>${esc(sp)}<small class="hunt-evidence">${esc(huntSharedEvidence(sp))}</small></label><select class="modal-select" data-hunt-priority="${esc(sp)}" aria-label="Priorità caccia ${esc(sp)}">${[0,1,2,3,4].map(v=>`<option value="${v}" ${huntPriority(S.hunt[sp])===v?'selected':''}>${v||'—'}</option>`).join('')}</select>`).join('')}</div>${CommunitySignals.byCategory('hunting')}<div class="notice">Un avvistamento resta nella memoria anche se gli animali si sono spostati o sono scomparsi: nessuna preda viene abbattuta se non vive più nella regione. La comunità non conosce automaticamente le popolazioni attuali. Per una singola regione usa le direttive locali.</div>${techPiePanel('Proporzione delle specie cacciate',techProductionRows('hunt'),'esemplari')}<div class="modal-actions"><button class="btn-main" data-close="1">Conferma</button></div>`);
   }else if(kind==='coltivazione'){
    const inhabited=REGION_DEFS.filter(d=>reg(d.id).pop>0);
    const regionId=inhabited.some(d=>d.id===ui.selected)?ui.selected:inhabited[0]?.id;
-   const chosen=regionId?(reg(regionId).civ?.crop?.name||''):'';
    h=modalShell('DIRETTIVA · COLTIVAZIONE','Le prime semine',
-   `<p>Scegli quale coltura avviare in ogni insediamento. Nessuna coltura viene seminata automaticamente. Gli adulti verranno assegnati al lavoro soltanto nelle stagioni di crescita.</p>
+   `<p>Ogni coltura passa dalla stessa semina territoriale: non esistono più un percorso separato per il frumento monococco selvatico e uno per le altre specie. Nessuna coltura viene seminata automaticamente e il campo rimane nella regione anche dopo una migrazione.</p>
    <label for="cropRegionSelect">Insediamento</label><select id="cropRegionSelect" class="modal-select">${inhabited.map(d=>`<option value="${d.id}" ${regionId===d.id?'selected':''}>${esc(displayName(d.id))}</option>`).join('')}</select>
-   <label for="cropChoice">Coltura attiva</label><select id="cropChoice" class="modal-select"><option value="">Nessuna coltura</option><option value="Grano" ${chosen==='Grano'?'selected':''}>Grano</option></select>
-   <div class="notice">Grano: cresce nella stagione dei germogli e in quella del sole alto, con raccolto nella stagione del raccolto. Il potenziale si accumula giorno per giorno; la maturazione dipende dai giorni effettivi di coltivazione. Cambiare coltura azzera il ciclo precedente, come nel VBA.</div>
-   <div class="modal-actions"><button class="btn-main" id="saveCropPlan">Salva coltura</button><button class="btn-outline" data-close="1">Chiudi</button></div>`);
+   ${S.experimentalCarePolicy?`<h3 class="craft-heading">Cure agricole sperimentali</h3>
+   <p>Stato: <strong>${S.experimentalCarePolicy.mode==='regular'?'Attive':S.experimentalCarePolicy.mode==='paused'?'Sospese':'Non organizzate'}</strong>. Le cure usano i normali lavoratori di Coltivazione e le priorità del lavoro.</p>
+   <button type="button" class="btn-outline" data-experimental-care="regular">Autorizza / riprendi le cure</button>
+   <button type="button" class="btn-outline" data-experimental-care="paused">Sospendi le cure</button>`:''}
+   <h3 class="craft-heading">Semina territoriale</h3>
+   <p>Semina soltanto semi identificati già presenti nei lotti alimentari. La prova può precedere la scoperta di Coltivazione: occorrono osservazione della riproduzione e autorizzazione tramite evento dell’Atlante. La semina richiede 1 unità di lavoro effettivo, sottratta alla Raccolta nelle albe successive. Il frumento monococco selvatico è ora gestito nello stesso sistema delle altre specie.</p>
+   <label for="botanicalSpeciesSelect">Specie</label><select id="botanicalSpeciesSelect" class="modal-select">${Object.values(BotanicalSpeciesCatalog).map(sp=>`<option value="${esc(sp.id)}">${esc(sp.name)}</option>`).join('')}</select>
+   <label for="botanicalSeedAmount">Quantità di semi da impiegare</label><input id="botanicalSeedAmount" type="number" min="0.01" step="0.1" value="${S.sowingEventPrompt?.amount||1}" ${S.sowingEventPrompt?'readonly':''} class="modal-input">
+   <p class="option-desc">Le specie non vengono riconosciute automaticamente e non sono introdotte artificialmente nelle scorte. Un esperimento può iniziare solo dopo la loro identificazione e raccolta.</p>
+   <h3 class="craft-heading">Sementi disponibili</h3>
+   <p>La quantità riservata dipende dalle <strong>Politiche della civiltà</strong>. La semina consuma anche le sementi protette, senza duplicare scorte.</p>
+   <div class="notice" id="botanicalSeedReserveStatus"></div>
+   <div class="notice" id="botanicalSowForecast" role="status">La previsione dipende dalle osservazioni della comunità.</div>
+   <button type="button" class="btn-outline" id="sowBotanicalField">${TechnologyEngine.available('semina-intenzionale')||TechnologyEngine.known('semina-intenzionale')?'Avvia la semina':'Sperimentazione non ancora autorizzata'}</button>
+   <div class="modal-actions"><button class="btn-outline" data-close="1">Chiudi</button></div>`);
 
- }else{h=modalShell('DIRETTIVA',ACTIVITIES[kind]?.[0]||kind,`<p>Questa attività è disponibile. Le opzioni approfondite verranno aggiunte nelle prossime versioni del prototipo.</p><button class="btn-main" data-close="1">Chiudi</button>`);}openModal(h)}
-function saveCropPlan(){
- const rid=$('cropRegionSelect')?.value,choice=$('cropChoice')?.value||'';
- const r=rid?reg(rid):null;
- if(!r||r.pop<=0){announce('Seleziona un insediamento abitato.');return;}
- if(!S.unlocked.coltivazione){announce('La coltivazione non è ancora conosciuta.');return;}
- const c=CivEngine.ensure(r),old=c.crop.name;
- AgricultureEngine.select(c,choice);
- if(old!==c.crop.name)note('cronaca',c.crop.name?'Una nuova semina':'La terra riposa',
-   c.crop.name?`La comunità ha scelto di coltivare ${c.crop.name.toLowerCase()}.`:'Il campo ha sospeso la coltivazione.',rid);
- closeModal();save();renderAll();announce(c.crop.name?'Coltura selezionata.':'Coltura rimossa.');
+ }else{h=modalShell('DIRETTIVA',ACTIVITIES[kind]?.[0]||kind,`<p>Questa attività è disponibile. Le opzioni approfondite verranno aggiunte nelle prossime versioni del prototipo.</p><button class="btn-main" data-close="1">Chiudi</button>`);}openModal(h);if(kind==='coltivazione')updateBotanicalSowForecast();}
+function updateBotanicalSowForecast(){
+ const regionId=document.getElementById('cropRegionSelect')?.value;
+ const speciesId=document.getElementById('botanicalSpeciesSelect')?.value;
+ const el=document.getElementById('botanicalSowForecast');
+ if(!el)return;
+ const r=regionId?reg(regionId):null;
+ const quantity=Number(document.getElementById('botanicalSeedAmount')?.value);
+ const result=TerritorialCrops.sowWindow(r,speciesId,quantity);
+ const status=document.getElementById('botanicalSeedReserveStatus');
+ if(status&&r&&speciesId){
+  SeedReservePolicy.apply(r);
+  const lots=FoodLotEngine.reservable(r,speciesId);
+  const total=lots.reduce((n,x)=>n+x.quantity,0),reserved=FoodLotEngine.reserved(r,speciesId);
+  status.textContent=`Semi identificati freschi: ${fmt(total,2)} · riservati alla semina: ${fmt(reserved,2)} · disponibili per alimentazione: ${fmt(Math.max(0,total-reserved),2)}.`;
+ }
+
+ el.textContent='Finestra di semina: '+result.detail+' La previsione non garantisce il raccolto.';
 }
+document.addEventListener('input',e=>{if(e.target?.id==='botanicalSeedAmount')updateBotanicalSowForecast();});
+document.addEventListener('change',e=>{
+ if(['cropRegionSelect','botanicalSpeciesSelect','botanicalSeedAmount'].includes(e.target?.id))updateBotanicalSowForecast();
+});
+document.addEventListener('click',e=>{
+ const mode=e.target?.dataset?.experimentalCare;
+ if(!mode)return;
+ if(!S.experimentalCarePolicy)return;
+ const before=JSON.parse(JSON.stringify(S));
+ const result=ExperimentalCarePolicy.apply(S,mode);
+ if(!result.ok||!save()){S=before;announce('Impossibile aggiornare le cure agricole.');return;}
+ showDirective('coltivazione');render();
+});
+document.addEventListener('click',e=>{if(e.target?.id!=='sowBotanicalField')return;
+ const rid=document.getElementById('cropRegionSelect')?.value||ui.selected;
+ const speciesId=document.getElementById('botanicalSpeciesSelect')?.value;
+ const quantity=Number(document.getElementById('botanicalSeedAmount')?.value);
+ const r=rid?reg(rid):null;
+ if(!r||r.pop<=0){announce('Occorre una comunità presente nel territorio.');return;}
+ if(r.experimentalSowingPlan){announce('In questo territorio esiste già una semina in preparazione.');return;}
+ if(!Number.isFinite(quantity)||quantity<=0){announce('Quantità di semi non valida.');return;}
+ if(S.sowingEventPrompt&&quantity!==S.sowingEventPrompt.amount){announce('La prova prevede una quota fissa di semi.');return;}
+ if(!TerritorialCrops.species[speciesId]||!BotanicalKnowledge.knows(r.civ,speciesId,'reproduction')||
+    !(TechnologyEngine.available('semina-intenzionale')||TechnologyEngine.known('semina-intenzionale'))){
+  announce('La specie o la conoscenza per questa semina non sono disponibili.');return;
+ }
+ if(TerritorialCrops.ensure(r)[speciesId]){announce('Una coltura di questa specie è già presente.');return;}
+ if(TerritorialCrops.availableSeeds(r,speciesId)+1e-8<quantity){announce('Semi identificati e freschi insufficienti.');return;}
+ // Il motore agricolo esistente gestisce il prelievo dei lotti al completamento.
+ // Il piano non consuma semi prima della semina effettiva.
+ r.experimentalSowingPlan={speciesId,amount:quantity,requiredWork:1,doneWork:0,requestedDay:S.day};
+ S.sowingEventPrompt=null;
+ save();closeModal();renderAll();announce('Semina programmata: richiede 1 unità di lavoro sottratta alla Raccolta.');
+});
+
 function queueAbandonedReturn(group){if(!S.returnDecisions)S.returnDecisions=[];S.returnDecisions.push(group);activateNextReturnDecision();}
 function activateNextReturnDecision(){
  if(S.pending||!S.returnDecisions?.length)return;

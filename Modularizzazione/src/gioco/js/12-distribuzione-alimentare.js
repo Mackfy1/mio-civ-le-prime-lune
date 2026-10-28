@@ -197,8 +197,7 @@ const HealthEngine={
     // FIX33: una perdita effettiva delle coorti e la sua origine sono registrate insieme.
     // Gli esiti di ferite che non hanno causato la rimozione di persone non sono decessi.
     if(fatalCandidates.length<complications)throw new Error('Salute: decessi effettivi superiori alle ferite fatali tracciate.');
-    for(const [index,w] of fatalCandidates.slice(0,complications).entries()){
-     if(typeof w.origin!=='string'||!w.origin.trim()||w.origin==='unknown')throw new Error(`Salute: origine mancante per decesso ${index+1} a ${r.id}, alba ${S.day}.`);
+    for(const [index,w] of fatalCandidates.slice(0,complications).entries()){     if(typeof w.origin!=='string'||!w.origin.trim()||w.origin==='unknown')throw new Error(`Salute: origine mancante per decesso ${index+1} a ${r.id}, alba ${S.day}.`);
      fatalOrigins[w.origin]=(fatalOrigins[w.origin]||0)+1;
      DemographySeasonEngine.recordDeath('wounds',1,r.id,{origin:w.origin,species:w.species||'',woundCreatedDay:w.created,deathDay:S.day,source:'HealthEngine.step'});
     }
@@ -210,4 +209,3 @@ const HealthEngine={
   return c.lastHealth;
  }
 };
-

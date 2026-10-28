@@ -380,7 +380,7 @@ function expeditionEventPresentation(p){
  const render=v=>String(v||'').replaceAll('{{dettaglio}}',p.context?.narrativeDetail||'Una difficoltà locale interrompe il cammino').replaceAll('{{specie}}',species||'un animale').replaceAll('{{regione}}',p.context?.region?displayName(p.context.region):'la regione');
  const choices=declared.choices.map(c=>[render(c.label),render(c.description)]);
  if(p.context?.phase==='return'&&['sentiero','acqua','orientamento'].includes(p.eventId)&&choices[2])choices[2]=['Procedere con maggiore cautela','Si impiegano altre albe per affrontare il viaggio di ritorno.'];
- return {title:render(source.title),text:(p.eventId==='fauna'?animal:'')+render(source.text||''),choices};
+ return {title:render(declared.title),text:(p.eventId==='fauna'?animal:'')+render(declared.text||''),choices};
 }
 function expeditionRecordObservation(e,region,key,progress,species=null){
  if(!Array.isArray(e.eventObservations))e.eventObservations=[];
