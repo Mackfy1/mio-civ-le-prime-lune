@@ -425,6 +425,8 @@ const CivEngine={
     DemographyV119.advance(c,S.day);
     if(NutritionCohorts.active())NutritionCohorts.advance(c,S.day);
     const popStart=r.pop,foodStart=r.food,moraleBeforeDay=c.morale;
+    const woodLedger={day:S.day,opening:Math.max(0,Number(r.wood)||0),gathered:0,entries:[],closing:null};
+    const recordWood=(activity,before,after,work=0,output=0)=>{const delta=before-after;if(!Number.isFinite(delta)||!Number.isFinite(work)||!Number.isFinite(output))throw Error('Legna: valore non finito '+activity);woodLedger.entries.push({activity,spent:Math.max(0,delta),gained:Math.max(0,-delta),work:Math.max(0,work),output:Math.max(0,output)});};
     const woodAllocation=WoodAllocationEngine.reserve(r,this.ration(c),{baseRate:ColdExposureEngine.dailyRisk(terrain,seasonName),residual:1},popStart);
     const stockPlan=StockEngine.plan(id,this.ration(c),foodStart,seasonName);
     // V20.6: gli esploratori sono assenti come PERSONE. Il prototipo li ha già
@@ -439,6 +441,7 @@ const CivEngine={
     // Prenotazione effettiva PRIMA del piano lavorativo: nessuna doppia
      // assegnazione ai ripari e alle normali mansioni.
      const emergency=EmergencyShelterEngine.step(r,c,terrain,seasonName,work);
+     recordWood('ripari-emergenza',woodLedger.opening-woodAllocation.amount,r.wood,emergency.workUsed,emergency.built);
      // La preparazione e lo smontaggio impegnano gli abitanti idonei prima della distribuzione dei mestieri.
      EquipmentEngine.ensure(c);
      const dismantleTarget=Math.min(c.shelterDismantleTarget||0,c.infrastructure.ripari||0);
@@ -508,6 +511,7 @@ const CivEngine={
     r.material=Math.max(0,r.material+newMaterials);
      r.animalMaterial=Math.min(r.material,Math.max(0,r.animalMaterial||0)+Math.max(0,hunt.materials)+Math.max(0,livestockEarly.materials));
     r.wood+=woodGather;r.medicinal+=medicineGather;
+    woodLedger.gathered+=woodGather;
     WoodAllocationEngine.topUp(r,woodAllocation);
     const health=HealthEngine.step(r);
     // modEconomia: usura/bonus attrezzature e produzione simultanea di 8 categorie
@@ -518,9 +522,13 @@ const CivEngine={
     const shelterAfterWear=Math.max(0,Number(c.infrastructure?.ripari)||0);
     const shelterWearToday=Math.max(0,(Number(infrastructureBefore.ripari)||0)-shelterAfterWear);
     const rudimentaryBeforeCraft=Math.max(0,Number(c.clothing?.rudimentary)||0);
+    const woodBeforeExperiments=r.wood;
     const experiments=TechnologyEngine.experiment(r,c,shares);
+    recordWood('sperimentazioni',woodBeforeExperiments,r.wood,experiments.workUsed,experiments.results?.length||0);
     equipment.target.artigianato=Math.max(0,(equipment.target.artigianato||0)-experiments.workUsed);
+    const woodBeforeCraft=r.wood;
     const craft=EquipmentEngine.craft(r,c,shares,equipment,herdPlan.containmentLoad);
+    recordWood('attrezzature-abitazioni',woodBeforeCraft,r.wood,craft.artisansUsed,craft.production+craft.construction);
     craft.dismantling=dismantling;
     const clothing={...craft.clothing,distribution:null};
     const discovery=ClothingDiscovery.step({animalGained:Math.max(0,hunt.materials)+Math.max(0,livestockEarly.materials),
@@ -586,7 +594,9 @@ const CivEngine={
     const housingCoverage=popStart?clamp(c.infrastructure.abitazioni/popStart,0,1):1;
     const cold=ColdExposureEngine.step(c,terrain,seasonName,popStart);
     WoodAllocationEngine.release(r,woodAllocation);
+    const woodBeforeFuel=r.wood;
     const fuel=FuelEngine.step(r,{foodConsumed:consumed,cold,pop:popStart});
+    recordWood('cottura-riscaldamento',woodBeforeFuel,r.wood,0,0);
     const foodSafety=FoodSafetyEngine.step(r,fuel);c.lastFoodSafety=foodSafety;
     // La scarsita di combustibile aggrava soltanto l'esposizione residua gia calcolata.
     if(fuel.heatingDeficit>0){const heatShortfall=1-fuel.heatingFactor;c.coldExposureDebt=clamp((Number(c.coldExposureDebt)||0)+heatShortfall*Math.max(.03,cold.residual*.10),0,30);cold.rate=clamp(cold.rate*(1+heatShortfall*.35),0,1);cold.fuelHeatingFactor=fuel.heatingFactor;}
@@ -616,7 +626,15 @@ const CivEngine={
     const reserveBeforeDecay=Math.min(foodBeforeDecay,protectedAfterMeals+reserveAdded);
     const storageAllocation=DedicatedStorageEngine.allocate(r,c);
     const weather=typeof EnvironmentEngine!=='undefined'?EnvironmentEngine.read(S.environment,r.id):null;
+    const woodBeforePreservation=r.wood;
     const preservation=FoodLotEngine.preserveSurplus(r,need,S.settings,weather);
+    recordWood('conservazione-alimenti',woodBeforePreservation,r.wood,0,preservation.processed);
+    woodLedger.closing=Math.max(0,Number(r.wood)||0);
+    const spentWood=woodLedger.entries.reduce((n,e)=>n+e.spent,0),gainedWood=woodLedger.entries.reduce((n,e)=>n+e.gained,0);
+    const untracked=woodLedger.opening+woodLedger.gathered+gainedWood-spentWood-woodLedger.closing;
+    woodLedger.unattributed=untracked;
+    if(!Number.isFinite(untracked)||Math.abs(untracked)>1e-5)throw Error('Registro legna incoerente a '+r.id+' alba '+S.day+': '+untracked);
+    c.lastWoodLedger=woodLedger;
     const lotDecay=FoodLotEngine.decay(r,terrain.clima,seasonName,{capacity:storageAllocation.capacity,environment:weather}),foodDecay=lotDecay.total;
     c.lastPreservation=preservation;
     // Esperienza reale, non conoscenza automatica: i lotti esposti sono osservabili.
