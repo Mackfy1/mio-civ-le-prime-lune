@@ -295,6 +295,7 @@ const FoodSafetyEngine={
   const treatment=typeof TechnologyEngine!=='undefined'&&TechnologyEngine.known('forni')?.70:.50;
   const risk=clamp(meal.riskMass/meal.quantity*(1-cooked*treatment),0,.25);
   const c=CivEngine.ensure(r),bands=DemographyV119.summary(c),sum={lieve:0,seria:0,grave:0};
+  if(risk<=0)return {risk,cases:0,bySeverity:sum,ill:false};
   const seed=S.world?.seed??'EXCEL-10';
   let cases=0;
   const vulnerability=[1.6,1.35,1.15,1,1.15,1.5];
