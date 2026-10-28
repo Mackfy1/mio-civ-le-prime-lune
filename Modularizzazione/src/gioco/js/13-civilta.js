@@ -93,10 +93,33 @@ const AdvancedThermalEngine={
  process(r,id,multiplier=1){const spec=this.processes[id];if(!spec)return {ok:false,reason:'Processo termico sconosciuto.'};if(!this.has(spec.technology))return {ok:false,reason:'Tecnologia non conosciuta: '+spec.label};multiplier=Math.max(0,Number(multiplier)||0);if(multiplier<=0)return {ok:false,reason:'Quantita non valida.'};const a=this.ensure(r),before={wood:r.wood,advanced:{...a},material:r.material,clay:r.clay},inputs={};for(const [k,v] of Object.entries(spec.input)){const need=v*multiplier,available=k==='wood'?Number(r.wood)||0:k==='material'?Number(r.material)||0:k==='clay'?Number(r.clay)||0:Number(a[k])||0;if(available+1e-8<need)return {ok:false,reason:'Risorsa insufficiente: '+k};inputs[k]=need;}const thermal=this.drawHeat(r,spec.heat*multiplier,{requireCharcoal:id==='copper'});if(!thermal.ok){r.wood=before.wood;Object.assign(a,before.advanced);r.material=before.material;r.clay=before.clay;return {ok:false,reason:'Calore insufficiente.',thermal};}for(const [k,v] of Object.entries(inputs)){if(k==='wood')r.wood-=v;else if(k==='material')r.material-=v;else if(k==='clay'){r.clay-=v;const ch=ClayEngine.ensure(r);ch.used+=v;const useKey=id==='pottery'?'pottery':id==='copper'?'metallurgy':'furnaces';ch.usedBy[useKey]=(Number(ch.usedBy[useKey])||0)+v;}else a[k]-=v;}for(const [k,v] of Object.entries(spec.output))a[k]=(Number(a[k])||0)+v*multiplier;const h=r.thermalHistory;h.requestedHeat+=thermal.requested;h.suppliedHeat+=thermal.supplied;h.deficitHeat+=thermal.deficit;h.byProcess[id]=(h.byProcess[id]||0)+multiplier;h.last={day:S.day,id,label:spec.label,multiplier,thermal,inputs,output:Object.fromEntries(Object.entries(spec.output).map(([k,v])=>[k,v*multiplier]))};return {ok:true,...h.last};},
  status(r){const a=this.ensure(r);return {stocks:a,heatAvailable:this.fuelAvailable(r),history:r.thermalHistory};}
 };
+const WoodAllocationEngine={
+ settings(){
+  const v=S.settings?.woodAllocation||{};
+  return {general:['domestic','balanced','production'].includes(v.general)?v.general:'balanced',
+          domestic:['cooking','balanced','heating'].includes(v.domestic)?v.domestic:'balanced'};
+ },
+ // Prenotazione cautelativa prima delle lavorazioni: il budget e' fisicamente
+ // escluso dalle scorte produttive fino alla distribuzione domestica.
+ reserve(r,expectedFood,cold,pop){
+  const policy=this.settings(),existing=Math.max(0,Number(r.wood)||0);
+  const cooking=Math.max(0,expectedFood)*(TechnologyEngine.known('forni')?.0100:FuelEngine.cookingPerFood);
+  const heating=Math.max(0,pop)*clamp(Number(cold?.residual)||0,0,1)*clamp(Number(cold?.baseRate||0)/.00055,0,2)*FuelEngine.heatingPerExposure;
+  const expected=cooking+heating;
+  const amount=Math.min(existing,expected*(policy.general==='domestic'?1:policy.general==='balanced'?.5:0));
+  r.wood=existing-amount;
+  return {day:S.day,amount,expected,policy};
+ },
+ release(r,allocation){
+  if(!allocation||allocation.day!==S.day||allocation.released)return;
+  r.wood=(Number(r.wood)||0)+allocation.amount;
+  allocation.released=true;
+ }
+};
 const FuelEngine={
  cookingPerFood:.0125,heatingPerExposure:.025,
  ensure(r){if(!r.fuelHistory||typeof r.fuelHistory!=='object')r.fuelHistory={requested:0,consumed:0,deficit:0,byPurpose:{cooking:0,heating:0},last:null};if(!r.fuelHistory.byPurpose)r.fuelHistory.byPurpose={cooking:0,heating:0};return r.fuelHistory;},
- step(r,{foodConsumed=0,cold=null,pop=0}={}){const h=this.ensure(r),cooking=Math.max(0,Number(foodConsumed)||0)*(typeof TechnologyEngine!=='undefined'&&TechnologyEngine.known('forni')?.0100:this.cookingPerFood),exposure=Math.max(0,Number(pop)||0)*clamp(Number(cold?.residual)||0,0,1)*clamp(Number(cold?.baseRate||0)/.00055,0,2),heating=exposure*this.heatingPerExposure,total=cooking+heating,used=Math.min(Math.max(0,Number(r.wood)||0),total),cookingUsed=Math.min(cooking,used),heatingUsed=Math.max(0,used-cookingUsed),cookingDeficit=Math.max(0,cooking-cookingUsed),heatingDeficit=Math.max(0,heating-heatingUsed),deficit=cookingDeficit+heatingDeficit;r.wood=Math.max(0,r.wood-used);h.requested+=total;h.consumed+=used;h.deficit+=deficit;h.byPurpose.cooking+=cookingUsed;h.byPurpose.heating+=heatingUsed;h.last={day:S.day,requested:total,consumed:used,deficit,cookingRequested:cooking,cookingConsumed:cookingUsed,cookingDeficit,heatingRequested:heating,heatingConsumed:heatingUsed,heatingDeficit};return {...h.last,cookingFactor:cooking>0?clamp(cookingUsed/cooking,0,1):1,heatingFactor:heating>0?clamp(heatingUsed/heating,0,1):1};}
+ step(r,{foodConsumed=0,cold=null,pop=0}={}){const h=this.ensure(r),cooking=Math.max(0,Number(foodConsumed)||0)*(typeof TechnologyEngine!=='undefined'&&TechnologyEngine.known('forni')?.0100:this.cookingPerFood),exposure=Math.max(0,Number(pop)||0)*clamp(Number(cold?.residual)||0,0,1)*clamp(Number(cold?.baseRate||0)/.00055,0,2),heating=exposure*this.heatingPerExposure,total=cooking+heating,used=Math.min(Math.max(0,Number(r.wood)||0),total),cookingUsed=WoodAllocationEngine.settings().domestic==='heating'?Math.max(0,used-Math.min(heating,used)):WoodAllocationEngine.settings().domestic==='balanced'&&total>0?used*cooking/total:Math.min(cooking,used),heatingUsed=Math.max(0,used-cookingUsed),cookingDeficit=Math.max(0,cooking-cookingUsed),heatingDeficit=Math.max(0,heating-heatingUsed),deficit=cookingDeficit+heatingDeficit;r.wood=Math.max(0,r.wood-used);h.requested+=total;h.consumed+=used;h.deficit+=deficit;h.byPurpose.cooking+=cookingUsed;h.byPurpose.heating+=heatingUsed;h.last={day:S.day,requested:total,consumed:used,deficit,cookingRequested:cooking,cookingConsumed:cookingUsed,cookingDeficit,heatingRequested:heating,heatingConsumed:heatingUsed,heatingDeficit};return {...h.last,cookingFactor:cooking>0?clamp(cookingUsed/cooking,0,1):1,heatingFactor:heating>0?clamp(heatingUsed/heating,0,1):1};}
 };
 const SeedReservePolicy={
  settings(){
@@ -392,6 +415,8 @@ const CivEngine={
     DemographyV119.advance(c,S.day);
     if(NutritionCohorts.active())NutritionCohorts.advance(c,S.day);
     const popStart=r.pop,foodStart=r.food,moraleBeforeDay=c.morale;
+    const coldForFuel=ColdExposureEngine.step(c,terrain,seasonName,popStart);
+    const woodAllocation=WoodAllocationEngine.reserve(r,this.ration(c),coldForFuel,popStart);
     const stockPlan=StockEngine.plan(id,this.ration(c),foodStart,seasonName);
     // V20.6: gli esploratori sono assenti come PERSONE. Il prototipo li ha già
     // rimossi da r.pop al momento della partenza; non vanno sottratti due volte.
@@ -549,7 +574,8 @@ const CivEngine={
     const births=FoodDistributionEngine.fedBirths(c,distribution)/x.yearDays
       *(NutritionCohorts.active()?NutritionCohorts.fertilityFactor(c):HungerEngine.fertilityFactor(c))*clamp(.95+c.morale/1000,.95,1.05);
     const housingCoverage=popStart?clamp(c.infrastructure.abitazioni/popStart,0,1):1;
-    const cold=ColdExposureEngine.step(c,terrain,seasonName,popStart);
+    const cold=coldForFuel;
+    WoodAllocationEngine.release(r,woodAllocation);
     const fuel=FuelEngine.step(r,{foodConsumed:consumed,cold,pop:popStart});
     const foodSafety=FoodSafetyEngine.step(r,fuel);c.lastFoodSafety=foodSafety;
     // La scarsita di combustibile aggrava soltanto l'esposizione residua gia calcolata.
