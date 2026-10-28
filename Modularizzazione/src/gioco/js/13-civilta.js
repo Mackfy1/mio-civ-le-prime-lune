@@ -99,21 +99,31 @@ const WoodAllocationEngine={
   return {general:['domestic','balanced','production'].includes(v.general)?v.general:'balanced',
           domestic:['cooking','balanced','heating'].includes(v.domestic)?v.domestic:'balanced'};
  },
- // Prenotazione prudenziale con esposizione termica massima prima delle lavorazioni:\n // il consumo effettivo viene calcolato dopo, con ripari e vestiario reali.\n // Il budget e' fisicamente
- // escluso dalle scorte produttive fino alla distribuzione domestica.
+ // La quota prenotata non e' nel saldo spendibile da edilizia, attrezzature,
+ // esperimenti e altri consumatori produttivi. Nessuna copia di risorse.
  reserve(r,expectedFood,cold,pop){
   const policy=this.settings(),existing=Math.max(0,Number(r.wood)||0);
   const cooking=Math.max(0,expectedFood)*(TechnologyEngine.known('forni')?.0100:FuelEngine.cookingPerFood);
   const heating=Math.max(0,pop)*clamp(Number(cold?.residual)||0,0,1)*clamp(Number(cold?.baseRate||0)/.00055,0,2)*FuelEngine.heatingPerExposure;
   const expected=cooking+heating;
-  const amount=Math.min(existing,expected*(policy.general==='domestic'?1:policy.general==='balanced'?.5:0));
+  const target=expected*(policy.general==='domestic'?1:policy.general==='balanced'?.5:0);
+  const amount=Math.min(existing,target);
   r.wood=existing-amount;
-  return {day:S.day,amount,expected,policy};
+  return {day:S.day,amount,expected,target,policy,released:false};
+ },
+ // Il legname raccolto durante l'alba entra nel medesimo bilancio.
+ // Completa la prenotazione senza superare il target ne' spendere due volte.
+ topUp(r,allocation){
+  if(!allocation||allocation.day!==S.day||allocation.released)return 0;
+  const available=Math.max(0,Number(r.wood)||0);
+  const added=Math.min(available,Math.max(0,allocation.target-allocation.amount));
+  r.wood=available-added;allocation.amount+=added;
+  return added;
  },
  release(r,allocation){
-  if(!allocation||allocation.day!==S.day||allocation.released)return;
-  r.wood=(Number(r.wood)||0)+allocation.amount;
-  allocation.released=true;
+  if(!allocation||allocation.day!==S.day||allocation.released)return 0;
+  r.wood=Math.max(0,Number(r.wood)||0)+allocation.amount;
+  allocation.released=true;return allocation.amount;
  }
 };
 const FuelEngine={
@@ -498,6 +508,7 @@ const CivEngine={
     r.material=Math.max(0,r.material+newMaterials);
      r.animalMaterial=Math.min(r.material,Math.max(0,r.animalMaterial||0)+Math.max(0,hunt.materials)+Math.max(0,livestockEarly.materials));
     r.wood+=woodGather;r.medicinal+=medicineGather;
+    WoodAllocationEngine.topUp(r,woodAllocation);
     const health=HealthEngine.step(r);
     // modEconomia: usura/bonus attrezzature e produzione simultanea di 8 categorie
     // e 3 infrastrutture, rispettando priorità, lotti e disponibilità materiali.
