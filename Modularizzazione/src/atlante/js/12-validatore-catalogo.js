@@ -150,15 +150,32 @@ const UnifiedCatalogRules44={
        continue;
       }
 
+
+      if(a?.op==='agriculture.harvest.priority'){
+       if(raw.schema!==this.schema||!this.exact(a,['op','mode'])||!['temporary','unchanged'].includes(a.mode))throw Error('Priorita mietitura non valida: '+e.id);
+       continue;
+      }
+      if(a?.op==='agriculture.seeds.policy'){
+       if(raw.schema!==this.schema||!this.exact(a,['op','mode'])||!['reserve','free'].includes(a.mode))throw Error('Politica sementi non valida: '+e.id);
+       continue;
+      }
+      if(a?.op==='agriculture.care.policy'){
+       if(raw.schema!==this.schema||!this.exact(a,['op','mode'])||!['regular','paused','declined'].includes(a.mode))throw Error('Politica di cure agricole non valida: '+e.id);
+       continue;
+      }
+      if(a?.op==='agriculture.intervention.plan'){
+       if(raw.schema!==this.schema||!this.exact(a,['op','mode'])||!['weeding','watering','mulching','loosening','observe'].includes(a.mode))throw Error('Intervento agricolo non valido: '+e.id);
+       continue;
+      }
       if(a?.op==='technology.experiment.unlock'){
        if(raw.schema!==this.schema||!this.exact(a,['op','technology'])||
-          !['cucitura-pelli','prime-abitazioni','ripari-durevoli'].includes(a.technology))
+          !['cucitura-pelli','prime-abitazioni','ripari-durevoli','depositi-dedicati','semina-intenzionale'].includes(a.technology))
         throw Error('Sblocco sperimentazione non valido: '+e.id);
        continue;
       }
       if(a?.op==='technology.progress.gain'){
        if(raw.schema!==this.schema||!this.exact(a,['op','technology','value'])||
-          !['cucitura-pelli','prime-abitazioni','ripari-durevoli'].includes(a.technology)||
+          !['cucitura-pelli','prime-abitazioni','ripari-durevoli','depositi-dedicati','semina-intenzionale'].includes(a.technology)||
           !Number.isInteger(a.value)||a.value<1||a.value>2)
         throw Error('Progresso tecnologico non valido: '+e.id);
        continue;
