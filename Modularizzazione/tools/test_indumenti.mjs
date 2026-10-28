@@ -89,7 +89,7 @@ const {EquipmentEngine:e,ClothingEngine:t}=ctx;
 {
  const tech=ctx.TechnologyEngine;
  ctx.S={day:80,unlocked:{},technologyProgress:{}};
- for(const id of Object.keys(tech.definitions)){tech.unlockExperiment(id);tech.authorize(id,true);tech.progress(id,20);}
+ for(const id of ['cucitura-pelli','prime-abitazioni','ripari-durevoli']){tech.unlockExperiment(id);tech.authorize(id,true);tech.progress(id,20);}
  const regions=[{material:20,animalMaterial:8,wood:20},{material:20,animalMaterial:0,wood:0}];
  const shares=[{artigianato:10},{artigianato:10}];
  const results=regions.map((r,i)=>tech.experiment(r,{},shares[i]));
