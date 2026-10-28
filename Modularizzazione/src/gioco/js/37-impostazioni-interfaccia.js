@@ -20,7 +20,7 @@ function settleLegacyPending(){
  }
  if(S.returnDecisions?.length)activateNextReturnDecision();
 }
-function tick(){if(S.pending)return false;HarvestEventPriority.tick(S);settleLegacyPending();DemographySeasonEngine.rolloverIfNeeded();CivEngine.syncGlobalMorale();S.day++;const mcDiagStart=DemographySeasonEngine.snapshot();const mcDiagEventStart=(S.demographySeason?.events||[]).length;SpeciesExperience.beginBreedingDay();DomesticationProgressA.beginDay();const s=season();let severe=false;
+function tick(){if(S.pending)return false;HarvestEventPriority.tick(S);settleLegacyPending();DemographySeasonEngine.rolloverIfNeeded();CivEngine.syncGlobalMorale();S.day++;EnvironmentEngine.step(S.environment,S.world,S.day);const mcDiagStart=DemographySeasonEngine.snapshot();const mcDiagEventStart=(S.demographySeason?.events||[]).length;SpeciesExperience.beginBreedingDay();DomesticationProgressA.beginDay();const s=season();let severe=false;
  const faunaBefore={};
  for(const [id,r] of Object.entries(S.regions)){
    // Unobserved places continue to change, but information remains at the last observation.

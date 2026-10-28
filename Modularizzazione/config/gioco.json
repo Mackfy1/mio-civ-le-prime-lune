@@ -57,6 +57,7 @@
       "files": [
         "src/gioco/js/00-bootstrap.js",
         "src/gioco/js/01-regioni-modello.js",
+        "src/gioco/js/01a-environment-engine.js",
         "src/gioco/js/02-fauna-ecosistema.js",
         "src/gioco/js/03-economia-modello.js",
         "src/gioco/js/04-allevamento.js",
