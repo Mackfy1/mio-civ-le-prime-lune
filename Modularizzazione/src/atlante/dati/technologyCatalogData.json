@@ -348,6 +348,1613 @@
       "implementation": "proposta",
       "historicalNotes": "La specializzazione non conferisce bonus fino alla definizione di strutture concrete, requisiti, costi e motore di esecuzione. Non implica nuovi edifici disponibili nel Gioco.",
       "enabled": true
+    },
+    {
+      "id": "allevamento-animali",
+      "title": "Allevamento degli animali",
+      "group": "Allevamento",
+      "description": "Gestione continuativa di animali addomesticati o controllati per riproduzione, alimentazione e produzione rinnovabile, senza creare automaticamente capi o risorse.",
+      "kind": "abilitante",
+      "prerequisites": [
+        "fauna",
+        "cooperazione"
+      ],
+      "domains": [
+        "allevamento",
+        "alimentazione",
+        "artigianato"
+      ],
+      "effects": [
+        {
+          "description": "Abilita la gestione stabile delle mandrie e prepara l’uso dei prodotti secondari animali; effetti specifici ancora da collegare ai motori.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Percorso di convivenza, conoscenza della specie e sblocco dell’allevamento già previsto dagli eventi di specie; soglie ed eventi saranno definiti separatamente.",
+      "diffusion": "pratica",
+      "implementation": "proposta",
+      "historicalNotes": "Tecnologia trasversale necessaria per il ramo della lana. Non crea animali e non rende automaticamente tutte le specie allevabili: ogni specie mantiene i propri requisiti biologici e storici.",
+      "enabled": true
+    },
+    {
+      "id": "concia-pelli",
+      "title": "Concia e conservazione delle pelli",
+      "group": "Protezione",
+      "description": "Trattamenti sistematici con essiccazione, grassi, fumo o sostanze vegetali per ottenere pelli più flessibili, durevoli e resistenti al deterioramento.",
+      "kind": "migliorativa",
+      "prerequisites": [
+        "pelli",
+        "cucitura-pelli",
+        "fuoco"
+      ],
+      "domains": [
+        "artigianato",
+        "salute",
+        "scorte"
+      ],
+      "effects": [
+        {
+          "description": "Proposta: maggiore durata degli indumenti in pelle, minore deterioramento dei materiali animali e riparazioni più efficaci.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Esperienza nella preparazione delle pelli, deterioramento osservato, sostituzione e riparazione degli indumenti; eventi da progettare.",
+      "diffusion": "pratica",
+      "implementation": "proposta",
+      "historicalNotes": "Ramo animale distinto dalla tessitura. Una comunità cacciatrice può svilupparlo senza produrre tessuti.",
+      "enabled": true
+    },
+    {
+      "id": "filatura-semplice",
+      "title": "Filatura semplice",
+      "group": "Tessitura",
+      "description": "Torsione regolare di fibre vegetali o animali preparate per ottenere fili più lunghi, uniformi e adatti a lavorazioni ripetibili.",
+      "kind": "abilitante",
+      "prerequisites": [
+        "fibre"
+      ],
+      "domains": [
+        "artigianato",
+        "tessitura"
+      ],
+      "effects": [
+        {
+          "description": "Proposta: migliore resa delle fibre, legature più affidabili e accesso alle lavorazioni tessili.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Uso ripetuto di fibre e legature, sprechi osservati e pratica artigianale pertinente; eventi da progettare.",
+      "diffusion": "pratica",
+      "implementation": "proposta",
+      "historicalNotes": "Conoscenza generale applicabile alle fibre vegetali e, dopo la preparazione, alla lana. Non introduce ancora la tessitura.",
+      "enabled": true
+    },
+    {
+      "id": "intreccio-stuoie",
+      "title": "Intreccio e stuoie",
+      "group": "Tessitura",
+      "description": "Intreccio ordinato di fibre e strisce per produrre stuoie, ceste, pannelli, sacche e coperture vegetali semplici.",
+      "kind": "abilitante",
+      "prerequisites": [
+        "fibre",
+        "filatura-semplice"
+      ],
+      "domains": [
+        "artigianato",
+        "trasporto",
+        "scorte",
+        "infrastrutture"
+      ],
+      "effects": [
+        {
+          "description": "Proposta: abilita contenitori intrecciati, stuoie e coperture leggere con effetti logistici da definire.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Produzione ripetuta di legature e contenitori, necessità di trasporto e protezione delle scorte; eventi da progettare.",
+      "diffusion": "pratica",
+      "implementation": "proposta",
+      "historicalNotes": "Passaggio intermedio fra legature semplici e superfici tessili regolari. Non equivale ancora alla tessitura su telaio.",
+      "enabled": true
+    },
+    {
+      "id": "raccolta-lana",
+      "title": "Raccolta della lana",
+      "group": "Allevamento",
+      "description": "Raccolta periodica del vello da specie allevate adatte, tramite tosatura, pettinatura o recupero della fibra persa naturalmente.",
+      "kind": "abilitante",
+      "prerequisites": [
+        "allevamento-animali",
+        "fauna"
+      ],
+      "domains": [
+        "allevamento",
+        "artigianato"
+      ],
+      "effects": [
+        {
+          "description": "Proposta: rende disponibile lana grezza da animali vivi idonei, secondo specie, stagione, salute e consistenza della mandria.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Convivenza con specie produttrici di fibra, cura continuativa della mandria e osservazione del vello; eventi da progettare.",
+      "diffusion": "pratica",
+      "implementation": "proposta",
+      "historicalNotes": "Non tutte le specie producono lana utilizzabile. Lo sblocco non genera lana e richiede animali realmente allevati.",
+      "enabled": true
+    },
+    {
+      "id": "preparazione-lana",
+      "title": "Preparazione della lana",
+      "group": "Tessitura",
+      "description": "Pulizia, selezione, districatura e pettinatura della lana grezza per trasformarla in fibra lavorabile.",
+      "kind": "trasformativa",
+      "prerequisites": [
+        "raccolta-lana",
+        "fibre"
+      ],
+      "domains": [
+        "allevamento",
+        "artigianato",
+        "tessitura"
+      ],
+      "effects": [
+        {
+          "description": "Proposta: trasforma lana grezza realmente disponibile in fibra animale lavorabile, con costo di lavoro e resa da definire.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Accumulo e lavorazione della lana grezza, osservazione degli scarti e pratica artigianale; eventi da progettare.",
+      "diffusion": "pratica",
+      "implementation": "proposta",
+      "historicalNotes": "La lana grezza non è immediatamente equivalente alle fibre pronte. La filatura della lana richiede anche Filatura semplice.",
+      "enabled": true
+    },
+    {
+      "id": "tessitura-elementare",
+      "title": "Tessitura elementare",
+      "group": "Tessitura",
+      "description": "Produzione di superfici tessili regolari mediante intreccio controllato di trama e ordito su dispositivi semplici.",
+      "kind": "abilitante",
+      "prerequisites": [
+        "filatura-semplice",
+        "intreccio-stuoie"
+      ],
+      "domains": [
+        "artigianato",
+        "tessitura",
+        "protezione"
+      ],
+      "effects": [
+        {
+          "description": "Proposta: abilita tessuti e indumenti tessuti vegetali; con Preparazione della lana abilita anche tessuti di lana.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Filati prodotti con continuità, pratica di intreccio e sperimentazione con strutture di tensione; eventi da progettare.",
+      "diffusion": "pratica",
+      "implementation": "proposta",
+      "historicalNotes": "Per i tessuti di lana sono richieste anche Raccolta della lana e Preparazione della lana. Non rende obbligatorio il ramo pastorale per i tessuti vegetali.",
+      "enabled": true
+    },
+    {
+      "id": "telaio-organizzato",
+      "title": "Telaio organizzato",
+      "group": "Tessitura",
+      "description": "Telai più affidabili e una produzione continuativa che migliorano uniformità, velocità e impiego delle fibre.",
+      "kind": "migliorativa",
+      "prerequisites": [
+        "tessitura-elementare",
+        "legno"
+      ],
+      "domains": [
+        "artigianato",
+        "tessitura",
+        "infrastrutture"
+      ],
+      "effects": [
+        {
+          "description": "Proposta: maggiore efficienza tessile, minori sprechi e qualità più uniforme; richiede telai realmente costruiti.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Uso prolungato della tessitura elementare, manutenzione degli strumenti e richiesta di produzione continuativa; eventi da progettare.",
+      "diffusion": "infrastruttura",
+      "implementation": "proposta",
+      "historicalNotes": "La conoscenza non basta da sola: la capacità produttiva dipenderà da attrezzature o infrastrutture costruite e mantenute.",
+      "enabled": true
+    },
+    {
+      "id": "tintura-finitura",
+      "title": "Tintura e finitura tessile",
+      "group": "Tessitura",
+      "description": "Uso controllato di sostanze vegetali e minerali per colorare, fissare e rifinire pelli, filati e tessuti.",
+      "kind": "migliorativa",
+      "prerequisites": [
+        "tessitura-elementare",
+        "raccolta"
+      ],
+      "domains": [
+        "artigianato",
+        "tessitura",
+        "cultura",
+        "scambi"
+      ],
+      "effects": [
+        {
+          "description": "Proposta: aumenta valore simbolico e commerciale dei prodotti tessili senza fornire automaticamente protezione aggiuntiva.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Produzione tessile eccedente i bisogni immediati, conoscenza delle piante e sperimentazione con bagni e fissanti; eventi da progettare.",
+      "diffusion": "pratica",
+      "implementation": "proposta",
+      "historicalNotes": "Tecnologia soprattutto sociale, culturale ed economica. Eventuali effetti su prestigio e scambi richiedono sistemi dedicati.",
+      "enabled": true
+    },
+    {
+      "id": "produzione-tessile-specializzata",
+      "title": "Produzione tessile specializzata",
+      "group": "Tessitura",
+      "description": "Organizzazione stabile di artigiani, telai, approvvigionamenti e scorte per produrre indumenti e tessuti in eccedenza e con qualità più uniforme.",
+      "kind": "trasformativa",
+      "prerequisites": [
+        "telaio-organizzato",
+        "tintura-finitura",
+        "cooperazione"
+      ],
+      "domains": [
+        "artigianato",
+        "tessitura",
+        "economia",
+        "istituzioni"
+      ],
+      "effects": [
+        {
+          "description": "Proposta: laboratori tessili, produzione organizzata, accumulo ed eventuale scambio di tessuti e indumenti.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Richiede produzione tessile continuativa, eccedenze alimentari, specializzazione del lavoro e domanda sociale o istituzionale; eventi da progettare.",
+      "diffusion": "infrastruttura",
+      "implementation": "proposta",
+      "historicalNotes": "Rappresenta il livello vicino alle prime civiltà organizzate. Non conferisce produzione in serie finché specialisti, strutture, costi e distribuzione non saranno implementati.",
+      "enabled": true
+    },
+    {
+      "id": "trappole-caccia",
+      "title": "Trappole da caccia",
+      "group": "Caccia",
+      "description": "Abilita tecniche di cattura passiva con preparazione e manutenzione; efficacia dipendente da specie, terreno ed esperienza.",
+      "kind": "abilitante",
+      "prerequisites": [
+        "fauna",
+        "fibre"
+      ],
+      "domains": [
+        "caccia",
+        "fauna",
+        "artigianato"
+      ],
+      "effects": [
+        {
+          "description": "Abilita tecniche di cattura passiva con preparazione e manutenzione; efficacia dipendente da specie, terreno ed esperienza.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Eventi e soglie di evidenza saranno progettati separatamente dopo l’implementazione dei sistemi pertinenti.",
+      "diffusion": "pratica",
+      "implementation": "proposta",
+      "historicalNotes": "La specializzazione per specie e terreno resta un progresso interno, non una tecnologia separata.",
+      "enabled": true
+    },
+    {
+      "id": "ami-lenze",
+      "title": "Ami e lenze",
+      "group": "Pesca",
+      "description": "Abilita attrezzature individuali per pescare oltre la raccolta manuale in acque basse.",
+      "kind": "abilitante",
+      "prerequisites": [
+        "fibre",
+        "fauna"
+      ],
+      "domains": [
+        "pesca",
+        "artigianato",
+        "fauna"
+      ],
+      "effects": [
+        {
+          "description": "Abilita attrezzature individuali per pescare oltre la raccolta manuale in acque basse.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Eventi e soglie di evidenza saranno progettati separatamente dopo l’implementazione dei sistemi pertinenti.",
+      "diffusion": "pratica",
+      "implementation": "proposta",
+      "historicalNotes": "Richiede acque adatte e materiali reali; ami e lenze sono trattati come un’unica capacità tecnologica.",
+      "enabled": true
+    },
+    {
+      "id": "nasse",
+      "title": "Nasse",
+      "group": "Pesca",
+      "description": "Abilita catture passive in acque interne mediante strutture intrecciate, con manutenzione e rischio di perdita.",
+      "kind": "abilitante",
+      "prerequisites": [
+        "fibre",
+        "intreccio-stuoie"
+      ],
+      "domains": [
+        "pesca",
+        "artigianato",
+        "fauna"
+      ],
+      "effects": [
+        {
+          "description": "Abilita catture passive in acque interne mediante strutture intrecciate, con manutenzione e rischio di perdita.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Eventi e soglie di evidenza saranno progettati separatamente dopo l’implementazione dei sistemi pertinenti.",
+      "diffusion": "pratica",
+      "implementation": "proposta",
+      "historicalNotes": "La resa dipende dal tipo di acqua, dalle specie e dalla conoscenza locale.",
+      "enabled": true
+    },
+    {
+      "id": "reti-pesca",
+      "title": "Reti da pesca",
+      "group": "Pesca",
+      "description": "Abilita pesca collettiva con alto impiego di fibre, maggiore resa e possibile pressione sulle popolazioni ittiche.",
+      "kind": "abilitante",
+      "prerequisites": [
+        "filatura-semplice",
+        "intreccio-stuoie"
+      ],
+      "domains": [
+        "pesca",
+        "artigianato",
+        "fauna"
+      ],
+      "effects": [
+        {
+          "description": "Abilita pesca collettiva con alto impiego di fibre, maggiore resa e possibile pressione sulle popolazioni ittiche.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Eventi e soglie di evidenza saranno progettati separatamente dopo l’implementazione dei sistemi pertinenti.",
+      "diffusion": "pratica",
+      "implementation": "proposta",
+      "historicalNotes": "Qualità e adattamento delle reti maturano con l’uso; non esiste una seconda tecnologia “reti specializzate”.",
+      "enabled": true
+    },
+    {
+      "id": "mungitura",
+      "title": "Mungitura",
+      "group": "Allevamento",
+      "description": "Abilita produzione reale di latte fresco da specie idonee e mandrie effettivamente presenti.",
+      "kind": "abilitante",
+      "prerequisites": [
+        "fauna"
+      ],
+      "domains": [
+        "allevamento",
+        "alimentazione",
+        "artigianato"
+      ],
+      "effects": [
+        {
+          "description": "Abilita produzione reale di latte fresco da specie idonee e mandrie effettivamente presenti.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Eventi e soglie di evidenza saranno progettati separatamente dopo l’implementazione dei sistemi pertinenti.",
+      "diffusion": "pratica",
+      "implementation": "proposta",
+      "historicalNotes": "Richiede lavoro, stagione riproduttiva e compatibilità della specie; non è automatica con la domesticazione.",
+      "enabled": true
+    },
+    {
+      "id": "natanti-semplici",
+      "title": "Natanti semplici",
+      "group": "Navigazione",
+      "description": "Abilita attraversamenti, pesca e brevi spostamenti su acque interne o coste riparate con capacità nautica regionale astratta.",
+      "kind": "abilitante",
+      "prerequisites": [
+        "fibre",
+        "legno"
+      ],
+      "domains": [
+        "navigazione",
+        "pesca",
+        "esplorazione",
+        "trasporto"
+      ],
+      "effects": [
+        {
+          "description": "Abilita attraversamenti, pesca e brevi spostamenti su acque interne o coste riparate con capacità nautica regionale astratta.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Eventi e soglie di evidenza saranno progettati separatamente dopo l’implementazione dei sistemi pertinenti.",
+      "diffusion": "infrastruttura",
+      "implementation": "proposta",
+      "historicalNotes": "Comprende zattere, fasci galleggianti e piccole imbarcazioni; non richiede il conteggio di ogni natante.",
+      "enabled": true
+    },
+    {
+      "id": "navigazione-interna",
+      "title": "Navigazione fluviale e lacustre",
+      "group": "Navigazione",
+      "description": "Abilita rotte lungo fiumi e laghi, carichi maggiori e costi diversi secondo corrente, distanza e stagione.",
+      "kind": "migliorativa",
+      "prerequisites": [
+        "natanti-semplici"
+      ],
+      "domains": [
+        "navigazione",
+        "trasporto",
+        "pesca",
+        "esplorazione"
+      ],
+      "effects": [
+        {
+          "description": "Abilita rotte lungo fiumi e laghi, carichi maggiori e costi diversi secondo corrente, distanza e stagione.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Eventi e soglie di evidenza saranno progettati separatamente dopo l’implementazione dei sistemi pertinenti.",
+      "diffusion": "infrastruttura",
+      "implementation": "proposta",
+      "historicalNotes": "La capacità dipende dall’esperienza nautica e dalla geografia reale delle regioni.",
+      "enabled": true
+    },
+    {
+      "id": "navigazione-costiera",
+      "title": "Navigazione costiera",
+      "group": "Navigazione",
+      "description": "Abilita collegamenti lungo coste conosciute, pesca costiera, trasporto e nuove rotte di esplorazione.",
+      "kind": "abilitante",
+      "prerequisites": [
+        "navigazione-interna"
+      ],
+      "domains": [
+        "navigazione",
+        "trasporto",
+        "pesca",
+        "esplorazione",
+        "scambi"
+      ],
+      "effects": [
+        {
+          "description": "Abilita collegamenti lungo coste conosciute, pesca costiera, trasporto e nuove rotte di esplorazione.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Eventi e soglie di evidenza saranno progettati separatamente dopo l’implementazione dei sistemi pertinenti.",
+      "diffusion": "infrastruttura",
+      "implementation": "proposta",
+      "historicalNotes": "Non comprende navigazione d’altura o traversate oceaniche.",
+      "enabled": true
+    },
+    {
+      "id": "depositi-dedicati",
+      "title": "Depositi dedicati",
+      "group": "Infrastrutture",
+      "description": "Abilita una capacità aggregata di stoccaggio separata dagli spazi abitativi, senza rappresentare singoli depositi.",
+      "kind": "abilitante",
+      "prerequisites": [
+        "riparo",
+        "trasporto",
+        "fibre"
+      ],
+      "domains": [
+        "infrastrutture",
+        "conservazione",
+        "scorte"
+      ],
+      "effects": [
+        {
+          "description": "Abilita una capacità aggregata di stoccaggio separata dagli spazi abitativi, senza rappresentare singoli depositi.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Osservazioni legate a scorte accumulate, deterioramento o carenza alimentare dopo perdite; sperimentazione autorizzata dal giocatore. Le tecniche costruttive avanzate conservano requisiti separati.",
+      "diffusion": "infrastruttura",
+      "implementation": "proposto",
+      "historicalNotes": "Accessibile anche alle comunità nomadi; i depositi restano nel territorio, subiscono usura accelerata durante l’abbandono e non viaggiano con le persone. Le scorte seguono soltanto la capacità di carico reale.",
+      "enabled": true
+    },
+    {
+      "id": "costruzione-terra-cruda",
+      "title": "Costruzione in terra cruda",
+      "group": "Infrastrutture",
+      "description": "Abilita abitazioni e stoccaggio con tecnica dominante in terra cruda, consumando argilla, legname, fibre, materiali comuni e lavoro edilizio.",
+      "kind": "trasformativa",
+      "prerequisites": [
+        "prime-abitazioni"
+      ],
+      "domains": [
+        "infrastrutture",
+        "artigianato",
+        "argilla"
+      ],
+      "effects": [
+        {
+          "description": "Abilita abitazioni e stoccaggio con tecnica dominante in terra cruda, consumando argilla, legname, fibre, materiali comuni e lavoro edilizio.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Eventi preparatori e soglie di evidenza saranno definiti separatamente usando la storia reale delle costruzioni, delle scorte e dei materiali.",
+      "diffusion": "infrastruttura",
+      "implementation": "motore parziale",
+      "historicalNotes": "Tecnologia sistemica: abilita o modifica capacità aggregate; non rappresenta singoli edifici o componenti.",
+      "enabled": true
+    },
+    {
+      "id": "aree-produttive-dedicate",
+      "title": "Aree produttive dedicate",
+      "group": "Infrastrutture",
+      "description": "Abilita una capacità produttiva aggregata per svolgere lavorazioni specializzate in spazi separati da quelli domestici.",
+      "kind": "abilitante",
+      "prerequisites": [
+        "prime-abitazioni"
+      ],
+      "domains": [
+        "infrastrutture",
+        "artigianato",
+        "produzione"
+      ],
+      "effects": [
+        {
+          "description": "Abilita una capacità produttiva aggregata per svolgere lavorazioni specializzate in spazi separati da quelli domestici.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Eventi preparatori e soglie di evidenza saranno definiti separatamente usando la storia reale delle costruzioni, delle scorte e dei materiali.",
+      "diffusion": "infrastruttura",
+      "implementation": "proposto",
+      "historicalNotes": "Tecnologia sistemica: abilita o modifica capacità aggregate; non rappresenta singoli edifici o componenti.",
+      "enabled": true
+    },
+    {
+      "id": "granai",
+      "title": "Granai",
+      "group": "Infrastrutture",
+      "description": "Abilita la specializzazione di una parte della capacità di stoccaggio per semi e granaglie, senza creare una funzione infrastrutturale parallela.",
+      "kind": "abilitante",
+      "prerequisites": [
+        "prime-abitazioni"
+      ],
+      "domains": [
+        "infrastrutture",
+        "agricoltura",
+        "conservazione"
+      ],
+      "effects": [
+        {
+          "description": "Abilita la specializzazione di una parte della capacità di stoccaggio per semi e granaglie, senza creare una funzione infrastrutturale parallela.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Richiede coltivazione praticata, semi e granaglie realmente presenti, eccedenze da proteggere e capacità di stoccaggio utilizzata; queste sono evidenze, non prerequisiti di catalogo separati.",
+      "diffusion": "infrastruttura",
+      "implementation": "motore parziale",
+      "historicalNotes": "Tecnologia sistemica: abilita o modifica capacità aggregate; non rappresenta singoli edifici o componenti.",
+      "enabled": true
+    },
+    {
+      "id": "opere-idrauliche-semplici",
+      "title": "Opere idrauliche semplici",
+      "group": "Acqua",
+      "description": "Abilita canaletti, raccolta delle acque, piccoli argini, deviazioni e bacini elementari dove la geografia fornisce acqua utilizzabile.",
+      "kind": "abilitante",
+      "prerequisites": [
+        "prime-abitazioni"
+      ],
+      "domains": [
+        "acqua",
+        "agricoltura",
+        "infrastrutture",
+        "allevamento"
+      ],
+      "effects": [
+        {
+          "description": "Abilita canaletti, raccolta delle acque, piccoli argini, deviazioni e bacini elementari dove la geografia fornisce acqua utilizzabile.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Eventi preparatori e soglie di evidenza saranno definiti separatamente usando la storia reale delle costruzioni, delle scorte e dei materiali.",
+      "diffusion": "infrastruttura",
+      "implementation": "proposto",
+      "historicalNotes": "Tecnologia sistemica: abilita o modifica capacità aggregate; non rappresenta singoli edifici o componenti.",
+      "enabled": true
+    },
+    {
+      "id": "irrigazione-organizzata",
+      "title": "Irrigazione organizzata",
+      "group": "Acqua",
+      "description": "Abilita reti irrigue estese; efficacia e manutenzione dipendono anche dal coordinamento istituzionale e dal lavoro collettivo.",
+      "kind": "trasformativa",
+      "prerequisites": [
+        "opere-idrauliche-semplici"
+      ],
+      "domains": [
+        "acqua",
+        "agricoltura",
+        "infrastrutture",
+        "organizzazione"
+      ],
+      "effects": [
+        {
+          "description": "Abilita reti irrigue estese; efficacia e manutenzione dipendono anche dal coordinamento istituzionale e dal lavoro collettivo.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Richiede coltivazione consolidata, territorio compatibile, manutenzione e coordinamento collettivo; queste condizioni saranno verificate dagli eventi e dal motore.",
+      "diffusion": "infrastruttura",
+      "implementation": "proposto",
+      "historicalNotes": "Tecnologia sistemica: abilita o modifica capacità aggregate; non rappresenta singoli edifici o componenti.",
+      "enabled": true
+    },
+    {
+      "id": "mattoni-crudi-standardizzati",
+      "title": "Mattoni crudi standardizzati",
+      "group": "Infrastrutture",
+      "description": "Abilita una tecnica dominante basata su elementi in terra cruda ripetibili, riducendo lavoro e sprechi senza introdurre singoli mattoni come scorta.",
+      "kind": "migliorativa",
+      "prerequisites": [
+        "costruzione-terra-cruda"
+      ],
+      "domains": [
+        "infrastrutture",
+        "artigianato",
+        "argilla"
+      ],
+      "effects": [
+        {
+          "description": "Abilita una tecnica dominante basata su elementi in terra cruda ripetibili, riducendo lavoro e sprechi senza introdurre singoli mattoni come scorta.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Eventi preparatori e soglie di evidenza saranno definiti separatamente usando la storia reale delle costruzioni, delle scorte e dei materiali.",
+      "diffusion": "infrastruttura",
+      "implementation": "proposto",
+      "historicalNotes": "Tecnologia sistemica: abilita o modifica capacità aggregate; non rappresenta singoli edifici o componenti.",
+      "enabled": true
+    },
+    {
+      "id": "progettazione-edilizia",
+      "title": "Progettazione edilizia",
+      "group": "Infrastrutture",
+      "description": "Riduce i costi di lavoro e materiali delle costruzioni permanenti compatibili attraverso misure ricorrenti, stime e sequenze di lavoro pianificate.",
+      "kind": "trasformativa",
+      "prerequisites": [
+        "mattoni-crudi-standardizzati"
+      ],
+      "domains": [
+        "infrastrutture",
+        "artigianato",
+        "organizzazione"
+      ],
+      "effects": [
+        {
+          "description": "Riduce i costi di lavoro e materiali delle costruzioni permanenti compatibili attraverso misure ricorrenti, stime e sequenze di lavoro pianificate.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Eventi preparatori e soglie di evidenza saranno definiti separatamente usando la storia reale delle costruzioni, delle scorte e dei materiali.",
+      "diffusion": "infrastruttura",
+      "implementation": "proposto",
+      "historicalNotes": "Tecnologia sistemica: abilita o modifica capacità aggregate; non rappresenta singoli edifici o componenti.",
+      "enabled": true
+    },
+    {
+      "id": "muratura-pietra",
+      "title": "Muratura in pietra",
+      "group": "Infrastrutture",
+      "description": "Abilita capacità infrastrutturale con tecnica dominante in pietra, fortemente dipendente da disponibilità locale, estrazione, trasporto e lavoro.",
+      "kind": "trasformativa",
+      "prerequisites": [
+        "prime-abitazioni",
+        "progettazione-edilizia"
+      ],
+      "domains": [
+        "infrastrutture",
+        "artigianato",
+        "pietra"
+      ],
+      "effects": [
+        {
+          "description": "Abilita capacità infrastrutturale con tecnica dominante in pietra, fortemente dipendente da disponibilità locale, estrazione, trasporto e lavoro.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Eventi preparatori e soglie di evidenza saranno definiti separatamente usando la storia reale delle costruzioni, delle scorte e dei materiali.",
+      "diffusion": "infrastruttura",
+      "implementation": "motore parziale",
+      "historicalNotes": "Tecnologia sistemica: abilita o modifica capacità aggregate; non rappresenta singoli edifici o componenti.",
+      "enabled": true
+    },
+    {
+      "id": "semina-intenzionale",
+      "title": "Semina intenzionale",
+      "group": "Agricoltura",
+      "description": "Deposizione deliberata di semi in luoghi scelti e osservazione della germinazione.",
+      "kind": "abilitante",
+      "prerequisites": [
+        "raccolta"
+      ],
+      "domains": [
+        "agricoltura",
+        "alimentazione"
+      ],
+      "effects": [
+        {
+          "description": "Prepara la coltivazione su terreni adatti senza garantire raccolti.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Semi dispersi osservati germogliare; sperimentazioni stagionali con specie locali.",
+      "diffusion": "pratica",
+      "implementation": "proposta",
+      "historicalNotes": "Praticabile anche in campi occupati stagionalmente. Solo archivio progettuale: non crea risorse, non sblocca funzionalità nel Gioco e non prescrive un percorso stanziale.",
+      "enabled": true
+    },
+    {
+      "id": "coltivazione-semplice",
+      "title": "Coltivazione semplice",
+      "group": "Agricoltura",
+      "description": "Cura ricorrente di piante seminate: preparazione minima del suolo, protezione e raccolta.",
+      "kind": "abilitante",
+      "prerequisites": [
+        "semina-intenzionale"
+      ],
+      "domains": [
+        "agricoltura",
+        "alimentazione"
+      ],
+      "effects": [
+        {
+          "description": "Consente cicli produttivi agricoli dipendenti da terreno, acqua, stagione e lavoro.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Pratiche ripetute di semina e osservazione di rese effettive.",
+      "diffusion": "pratica",
+      "implementation": "proposta",
+      "historicalNotes": "Non presuppone villaggi permanenti. Solo archivio progettuale: non crea risorse, non sblocca funzionalità nel Gioco e non prescrive un percorso stanziale.",
+      "enabled": true
+    },
+    {
+      "id": "selezione-sementi",
+      "title": "Selezione delle sementi",
+      "group": "Agricoltura",
+      "description": "Confronto e conservazione delle sementi ottenute da piante con caratteristiche utili.",
+      "kind": "migliorativa",
+      "prerequisites": [
+        "semina-intenzionale"
+      ],
+      "domains": [
+        "agricoltura",
+        "conoscenze"
+      ],
+      "effects": [
+        {
+          "description": "Prepara variazioni graduali e verificabili delle rese in base alle varietà disponibili.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Osservazione di differenze tra raccolti e semi conservati.",
+      "diffusion": "pratica",
+      "implementation": "proposta",
+      "historicalNotes": "Solo archivio progettuale: non crea risorse, non sblocca funzionalità nel Gioco e non prescrive un percorso stanziale.",
+      "enabled": true
+    },
+    {
+      "id": "lavorazione-suolo",
+      "title": "Lavorazione del suolo con zappa",
+      "group": "Agricoltura",
+      "description": "Preparazione manuale del terreno mediante strumenti semplici e lavoro dedicato.",
+      "kind": "abilitante",
+      "prerequisites": [
+        "coltivazione-semplice",
+        "legno"
+      ],
+      "domains": [
+        "agricoltura",
+        "attrezzature"
+      ],
+      "effects": [
+        {
+          "description": "Riduce ostacoli alla coltivazione dove terreno e utensili lo consentono.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Difficoltà ripetute nell’apertura del suolo e uso pratico di attrezzi.",
+      "diffusion": "pratica",
+      "implementation": "proposta",
+      "historicalNotes": "Solo archivio progettuale: non crea risorse, non sblocca funzionalità nel Gioco e non prescrive un percorso stanziale.",
+      "enabled": true
+    },
+    {
+      "id": "falcetti-mietitura",
+      "title": "Falcetti e mietitura organizzata",
+      "group": "Agricoltura",
+      "description": "Utensili specializzati per tagliare gli steli e raccogliere cereali ed erbe utili.",
+      "kind": "migliorativa",
+      "prerequisites": [
+        "coltivazione-semplice",
+        "pietra",
+        "legno"
+      ],
+      "domains": [
+        "agricoltura",
+        "attrezzature"
+      ],
+      "effects": [
+        {
+          "description": "Migliora la raccolta di colture compatibili con utensili prodotti e mantenuti.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Osservazione delle perdite durante la mietitura e prove con lame inserite in supporti.",
+      "diffusion": "ricambio-attrezzature",
+      "implementation": "proposta",
+      "historicalNotes": "Può servire anche alla raccolta di piante spontanee. Solo archivio progettuale: non crea risorse, non sblocca funzionalità nel Gioco e non prescrive un percorso stanziale.",
+      "enabled": true
+    },
+    {
+      "id": "aratro-semplice",
+      "title": "Aratro semplice",
+      "group": "Agricoltura",
+      "description": "Attrezzo per incidere il terreno trascinato da persone o, con conoscenze idonee, animali da tiro.",
+      "kind": "abilitante",
+      "prerequisites": [
+        "lavorazione-suolo",
+        "legno"
+      ],
+      "domains": [
+        "agricoltura",
+        "attrezzature",
+        "trasporto"
+      ],
+      "effects": [
+        {
+          "description": "Abilita lavorazioni agricole diverse; la trazione animale è una possibilità aggiuntiva, non un prerequisito.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Limiti delle zappe in aree ampie e sperimentazione del trascinamento.",
+      "diffusion": "pratica",
+      "implementation": "proposta",
+      "historicalNotes": "Solo archivio progettuale: non crea risorse, non sblocca funzionalità nel Gioco e non prescrive un percorso stanziale.",
+      "enabled": true
+    },
+    {
+      "id": "gestione-fertilita",
+      "title": "Gestione della fertilità del suolo",
+      "group": "Agricoltura",
+      "description": "Osservazione di impoverimento e recupero del terreno con riposo, residui e trattamenti disponibili.",
+      "kind": "migliorativa",
+      "prerequisites": [
+        "coltivazione-semplice"
+      ],
+      "domains": [
+        "agricoltura",
+        "ecologia"
+      ],
+      "effects": [
+        {
+          "description": "Permette pratiche per contenere il calo della resa a condizioni ambientali reali.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Successione di raccolti con rese differenti e confronto tra appezzamenti.",
+      "diffusion": "pratica",
+      "implementation": "proposta",
+      "historicalNotes": "Solo archivio progettuale: non crea risorse, non sblocca funzionalità nel Gioco e non prescrive un percorso stanziale.",
+      "enabled": true
+    },
+    {
+      "id": "preparazione-argilla",
+      "title": "Preparazione dell’argilla",
+      "group": "Ceramica",
+      "description": "Selezione, depurazione e impasto di terre argillose adatte alla modellazione.",
+      "kind": "abilitante",
+      "prerequisites": [
+        "raccolta"
+      ],
+      "domains": [
+        "artigianato",
+        "argilla"
+      ],
+      "effects": [
+        {
+          "description": "Prepara impasti utilizzabili quando esistono depositi di argilla accessibili.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Manipolazione di terre umide e confronto della tenuta dopo l’essiccazione.",
+      "diffusion": "pratica",
+      "implementation": "proposta",
+      "historicalNotes": "Non richiede insediamento permanente. Solo archivio progettuale: non crea risorse, non sblocca funzionalità nel Gioco e non prescrive un percorso stanziale.",
+      "enabled": true
+    },
+    {
+      "id": "contenitori-argilla-cruda",
+      "title": "Recipienti di argilla non cotta",
+      "group": "Ceramica",
+      "description": "Modellazione ed essiccazione di contenitori non cotti, fragili e sensibili all’acqua.",
+      "kind": "abilitante",
+      "prerequisites": [
+        "preparazione-argilla"
+      ],
+      "domains": [
+        "artigianato",
+        "scorte"
+      ],
+      "effects": [
+        {
+          "description": "Fornisce una possibile classe di contenitori adatti soltanto a impieghi compatibili.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Osservazione della forma e dell’asciugatura degli impasti.",
+      "diffusion": "pratica",
+      "implementation": "proposta",
+      "historicalNotes": "Solo archivio progettuale: non crea risorse, non sblocca funzionalità nel Gioco e non prescrive un percorso stanziale.",
+      "enabled": true
+    },
+    {
+      "id": "ceramica-cotta",
+      "title": "Cottura della ceramica",
+      "group": "Ceramica",
+      "description": "Cottura controllata di argilla modellata per ottenere recipienti più resistenti.",
+      "kind": "trasformativa",
+      "prerequisites": [
+        "preparazione-argilla",
+        "fuoco"
+      ],
+      "domains": [
+        "artigianato",
+        "scorte",
+        "alimentazione"
+      ],
+      "effects": [
+        {
+          "description": "Abilita recipienti cotti mediante combustibile, lavoro e perdita di scarti da cottura.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Osservazione della resistenza dell’argilla vicino ai focolari.",
+      "diffusion": "pratica",
+      "implementation": "proposta",
+      "historicalNotes": "Solo archivio progettuale: non crea risorse, non sblocca funzionalità nel Gioco e non prescrive un percorso stanziale.",
+      "enabled": true
+    },
+    {
+      "id": "forni-ceramici",
+      "title": "Forni per ceramica",
+      "group": "Ceramica",
+      "description": "Strutture dedicate a cotture più regolari e ripetibili.",
+      "kind": "migliorativa",
+      "prerequisites": [
+        "ceramica-cotta",
+        "riparo"
+      ],
+      "domains": [
+        "artigianato",
+        "infrastrutture"
+      ],
+      "effects": [
+        {
+          "description": "Permette lotti di cottura controllati quando sono presenti forno, combustibile e materiali.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Difetti di cottura frequenti e tentativi di controllare aria e calore.",
+      "diffusion": "infrastruttura",
+      "implementation": "proposta",
+      "historicalNotes": "Può essere un impianto stagionale che resta nel territorio. Solo archivio progettuale: non crea risorse, non sblocca funzionalità nel Gioco e non prescrive un percorso stanziale.",
+      "enabled": true
+    },
+    {
+      "id": "tornio-vasaio",
+      "title": "Tornio da vasaio",
+      "group": "Ceramica",
+      "description": "Uso di una piattaforma rotante per modellare forme ripetibili.",
+      "kind": "migliorativa",
+      "prerequisites": [
+        "ceramica-cotta",
+        "legno"
+      ],
+      "domains": [
+        "artigianato",
+        "attrezzature"
+      ],
+      "effects": [
+        {
+          "description": "Migliora la regolarità dei recipienti senza creare una produzione automatica.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Domanda di vasi più uniformi e prove con supporti rotanti.",
+      "diffusion": "ricambio-attrezzature",
+      "implementation": "proposta",
+      "historicalNotes": "Solo archivio progettuale: non crea risorse, non sblocca funzionalità nel Gioco e non prescrive un percorso stanziale.",
+      "enabled": true
+    },
+    {
+      "id": "minerali-metalliferi",
+      "title": "Riconoscimento dei minerali metalliferi",
+      "group": "Metallurgia",
+      "description": "Distinzione empirica fra rocce comuni e materiali potenzialmente metalliferi.",
+      "kind": "abilitante",
+      "prerequisites": [
+        "pietra"
+      ],
+      "domains": [
+        "minerali",
+        "esplorazione"
+      ],
+      "effects": [
+        {
+          "description": "Consente identificazione e raccolta di minerali soltanto nei luoghi che li contengono.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Osservazione di colori, densità e reazioni al fuoco durante l’uso di pietre.",
+      "diffusion": "pratica",
+      "implementation": "proposta",
+      "historicalNotes": "Solo archivio progettuale: non crea risorse, non sblocca funzionalità nel Gioco e non prescrive un percorso stanziale.",
+      "enabled": true
+    },
+    {
+      "id": "rame-nativo",
+      "title": "Lavorazione del rame nativo",
+      "group": "Metallurgia",
+      "description": "Martellatura e ricottura di rame metallico reperito in natura, senza riduzione mineraria.",
+      "kind": "abilitante",
+      "prerequisites": [
+        "minerali-metalliferi"
+      ],
+      "domains": [
+        "artigianato",
+        "metalli"
+      ],
+      "effects": [
+        {
+          "description": "Prepara manufatti limitati dalla disponibilità effettiva di rame nativo.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Prove di deformazione di masse metalliche naturali.",
+      "diffusion": "pratica",
+      "implementation": "proposta",
+      "historicalNotes": "Solo archivio progettuale: non crea risorse, non sblocca funzionalità nel Gioco e non prescrive un percorso stanziale.",
+      "enabled": true
+    },
+    {
+      "id": "riduzione-rame",
+      "title": "Estrazione del rame dai minerali",
+      "group": "Metallurgia",
+      "description": "Riduzione termica di minerali compatibili per ricavare metallo, con combustibile e residui.",
+      "kind": "trasformativa",
+      "prerequisites": [
+        "minerali-metalliferi",
+        "fuoco"
+      ],
+      "domains": [
+        "estrazione",
+        "metalli",
+        "artigianato"
+      ],
+      "effects": [
+        {
+          "description": "Prepara una filiera di produzione del rame con costi e rese da modellare.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Osservazione delle trasformazioni dei minerali a temperature elevate.",
+      "diffusion": "pratica",
+      "implementation": "proposta",
+      "historicalNotes": "Solo archivio progettuale: non crea risorse, non sblocca funzionalità nel Gioco e non prescrive un percorso stanziale.",
+      "enabled": true
+    },
+    {
+      "id": "fusione-colata",
+      "title": "Fusione e colata dei metalli",
+      "group": "Metallurgia",
+      "description": "Riscaldamento e versamento controllato di metallo in forme predisposte.",
+      "kind": "trasformativa",
+      "prerequisites": [
+        "rame-nativo",
+        "ceramica-cotta"
+      ],
+      "domains": [
+        "metalli",
+        "artigianato"
+      ],
+      "effects": [
+        {
+          "description": "Consente forme fuse soltanto con metallo, combustibile e utensili idonei.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Prove di riscaldamento di rame lavorato e recipienti resistenti al calore.",
+      "diffusion": "pratica",
+      "implementation": "proposta",
+      "historicalNotes": "La ceramica è un possibile percorso per crogioli; verificarne alternative tecniche prima dell’implementazione. Solo archivio progettuale: non crea risorse, non sblocca funzionalità nel Gioco e non prescrive un percorso stanziale.",
+      "enabled": true
+    },
+    {
+      "id": "stampi-metallo",
+      "title": "Stampi per utensili metallici",
+      "group": "Metallurgia",
+      "description": "Preparazione di matrici per riprodurre forme metalliche compatibili.",
+      "kind": "migliorativa",
+      "prerequisites": [
+        "fusione-colata"
+      ],
+      "domains": [
+        "metalli",
+        "attrezzature"
+      ],
+      "effects": [
+        {
+          "description": "Riduce irregolarità e rende replicabili manufatti se materiali e capacità di fusione lo consentono.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Necessità di produrre più oggetti simili dopo le prime colate.",
+      "diffusion": "pratica",
+      "implementation": "proposta",
+      "historicalNotes": "Solo archivio progettuale: non crea risorse, non sblocca funzionalità nel Gioco e non prescrive un percorso stanziale.",
+      "enabled": true
+    },
+    {
+      "id": "bronzo-leghe",
+      "title": "Leghe di bronzo",
+      "group": "Metallurgia",
+      "description": "Preparazione di leghe a base di rame e materiali di lega realmente disponibili.",
+      "kind": "trasformativa",
+      "prerequisites": [
+        "fusione-colata",
+        "minerali-metalliferi"
+      ],
+      "domains": [
+        "metalli",
+        "artigianato"
+      ],
+      "effects": [
+        {
+          "description": "Abilita qualità e impieghi differenti dei manufatti metallici, con costi reali.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Confronto di oggetti fusi con materiali di provenienza diversa.",
+      "diffusion": "pratica",
+      "implementation": "proposta",
+      "historicalNotes": "Non garantire stagno né specifiche composizioni ovunque. Solo archivio progettuale: non crea risorse, non sblocca funzionalità nel Gioco e non prescrive un percorso stanziale.",
+      "enabled": true
+    },
+    {
+      "id": "slitte-traino",
+      "title": "Slitte e traino dei carichi",
+      "group": "Trasporto terrestre",
+      "description": "Trasferimento di carichi su pattini, rami o supporti trascinati.",
+      "kind": "abilitante",
+      "prerequisites": [
+        "trasporto",
+        "legno"
+      ],
+      "domains": [
+        "trasporto",
+        "mobilita"
+      ],
+      "effects": [
+        {
+          "description": "Prepara trasporto di carichi con lavoro e attrito dipendenti dal terreno.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Osservazione di carichi trascinati invece che portati a mano.",
+      "diffusion": "pratica",
+      "implementation": "proposta",
+      "historicalNotes": "Tecnologia pienamente compatibile con il nomadismo. Solo archivio progettuale: non crea risorse, non sblocca funzionalità nel Gioco e non prescrive un percorso stanziale.",
+      "enabled": true
+    },
+    {
+      "id": "gioghi-finimenti",
+      "title": "Gioghi e finimenti da tiro",
+      "group": "Trasporto terrestre",
+      "description": "Dispositivi per impiegare animali idonei nel traino, senza trasformare tutte le specie in animali da lavoro.",
+      "kind": "abilitante",
+      "prerequisites": [
+        "fibre",
+        "legno",
+        "allevamento-animali"
+      ],
+      "domains": [
+        "allevamento",
+        "trasporto",
+        "attrezzature"
+      ],
+      "effects": [
+        {
+          "description": "Prepara il traino animale solo per specie addestrate, presenti e compatibili.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Pratica continuativa con animali idonei e tentativi di distribuzione del carico.",
+      "diffusion": "pratica",
+      "implementation": "proposta",
+      "historicalNotes": "Solo archivio progettuale: non crea risorse, non sblocca funzionalità nel Gioco e non prescrive un percorso stanziale.",
+      "enabled": true
+    },
+    {
+      "id": "ruota-asse",
+      "title": "Ruota e asse",
+      "group": "Trasporto terrestre",
+      "description": "Assemblaggio di elementi rotanti e assi per ridurre l’attrito su terreni compatibili.",
+      "kind": "abilitante",
+      "prerequisites": [
+        "legno",
+        "slitte-traino"
+      ],
+      "domains": [
+        "trasporto",
+        "attrezzature"
+      ],
+      "effects": [
+        {
+          "description": "Abilita dispositivi rotanti e prepara i veicoli a ruote; non richiede animali domestici.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Osservazione di tronchi rotolanti e sperimentazione su carichi pesanti.",
+      "diffusion": "pratica",
+      "implementation": "proposta",
+      "historicalNotes": "Solo archivio progettuale: non crea risorse, non sblocca funzionalità nel Gioco e non prescrive un percorso stanziale.",
+      "enabled": true
+    },
+    {
+      "id": "carri-ruote",
+      "title": "Carri e piattaforme a ruote",
+      "group": "Trasporto terrestre",
+      "description": "Veicoli su ruote con capacità dipendente da costruzione, terreno e forza di traino.",
+      "kind": "abilitante",
+      "prerequisites": [
+        "ruota-asse",
+        "legno"
+      ],
+      "domains": [
+        "trasporto",
+        "mobilita",
+        "attrezzature"
+      ],
+      "effects": [
+        {
+          "description": "Consente trasporto di carichi su percorsi adatti, con persone o animali.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Richiesta ricorrente di spostare grandi carichi e prove con piattaforme.",
+      "diffusion": "ricambio-attrezzature",
+      "implementation": "proposta",
+      "historicalNotes": "Nomadismo compatibile; manutenzione e carico effettivo necessari. Solo archivio progettuale: non crea risorse, non sblocca funzionalità nel Gioco e non prescrive un percorso stanziale.",
+      "enabled": true
+    },
+    {
+      "id": "carpenteria-veicoli",
+      "title": "Carpenteria dei veicoli",
+      "group": "Trasporto terrestre",
+      "description": "Perfezionamento di giunzioni, assi e strutture dei veicoli per utilizzo ripetuto.",
+      "kind": "migliorativa",
+      "prerequisites": [
+        "carri-ruote",
+        "utensili-compositi"
+      ],
+      "domains": [
+        "trasporto",
+        "artigianato"
+      ],
+      "effects": [
+        {
+          "description": "Potenziale riduzione dell’usura dei carri e miglioramento della portata in condizioni adatte.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Rotture e riparazioni ricorrenti durante il trasporto.",
+      "diffusion": "ricambio-attrezzature",
+      "implementation": "proposta",
+      "historicalNotes": "Solo archivio progettuale: non crea risorse, non sblocca funzionalità nel Gioco e non prescrive un percorso stanziale.",
+      "enabled": true
+    },
+    {
+      "id": "contrassegni-quantita",
+      "title": "Contrassegni di quantità",
+      "group": "Registrazione",
+      "description": "Uso di segni, incisioni o oggetti per rappresentare conteggi concreti.",
+      "kind": "abilitante",
+      "prerequisites": [
+        "cooperazione"
+      ],
+      "domains": [
+        "registrazione",
+        "scorte"
+      ],
+      "effects": [
+        {
+          "description": "Prepara registrazioni verificabili di quantità senza istituire autorità o norme.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Difficoltà nel ricordare ripartizioni, consegne e quantità di scorte.",
+      "diffusion": "pratica",
+      "implementation": "proposta",
+      "historicalNotes": "Solo archivio progettuale: non crea risorse, non sblocca funzionalità nel Gioco e non prescrive un percorso stanziale.",
+      "enabled": true
+    },
+    {
+      "id": "conteggio-strutturato",
+      "title": "Conteggio strutturato",
+      "group": "Registrazione",
+      "description": "Regole ripetibili per contare e confrontare quantità oltre il conteggio immediato.",
+      "kind": "migliorativa",
+      "prerequisites": [
+        "contrassegni-quantita"
+      ],
+      "domains": [
+        "registrazione",
+        "calcolo"
+      ],
+      "effects": [
+        {
+          "description": "Migliora la precisione di conteggi di scorte e lavorazioni, se esiste un sistema che li usa.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Errori ripetuti nel confronto di gruppi e registrazioni.",
+      "diffusion": "pratica",
+      "implementation": "proposta",
+      "historicalNotes": "Solo archivio progettuale: non crea risorse, non sblocca funzionalità nel Gioco e non prescrive un percorso stanziale.",
+      "enabled": true
+    },
+    {
+      "id": "registri-materiali",
+      "title": "Registri materiali delle scorte",
+      "group": "Registrazione",
+      "description": "Tracce durevoli di entrate, uscite e quantità di beni mediante supporti disponibili.",
+      "kind": "abilitante",
+      "prerequisites": [
+        "contrassegni-quantita",
+        "trasporto"
+      ],
+      "domains": [
+        "registrazione",
+        "scorte"
+      ],
+      "effects": [
+        {
+          "description": "Permette registrazioni materiali, ma non crea tasse, proprietà o amministrazioni.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Incongruenze fra quantità raccolte, conservate e distribuite.",
+      "diffusion": "pratica",
+      "implementation": "proposta",
+      "historicalNotes": "Può usare legno, ossa, pietre o altri supporti; non richiede argilla né scrittura. Solo archivio progettuale: non crea risorse, non sblocca funzionalità nel Gioco e non prescrive un percorso stanziale.",
+      "enabled": true
+    },
+    {
+      "id": "misure-standard",
+      "title": "Misure ripetibili di peso e volume",
+      "group": "Registrazione",
+      "description": "Campioni e procedure per confrontare quantità, pesi e volumi.",
+      "kind": "migliorativa",
+      "prerequisites": [
+        "conteggio-strutturato"
+      ],
+      "domains": [
+        "registrazione",
+        "artigianato",
+        "scambi"
+      ],
+      "effects": [
+        {
+          "description": "Prepara controlli di produzione e scambio compatibili, senza introdurre un sistema commerciale.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Discrepanze frequenti fra contenitori, porzioni e carichi.",
+      "diffusion": "pratica",
+      "implementation": "proposta",
+      "historicalNotes": "Standard locali possibili anche per comunità nomadi. Solo archivio progettuale: non crea risorse, non sblocca funzionalità nel Gioco e non prescrive un percorso stanziale.",
+      "enabled": true
+    },
+    {
+      "id": "segni-scritti",
+      "title": "Scrittura su supporti materiali",
+      "group": "Registrazione",
+      "description": "Sistema di segni convenzionali durevoli capace di esprimere informazioni oltre la semplice quantità.",
+      "kind": "trasformativa",
+      "prerequisites": [
+        "registri-materiali",
+        "conteggio-strutturato"
+      ],
+      "domains": [
+        "registrazione",
+        "informazione"
+      ],
+      "effects": [
+        {
+          "description": "Prepara conservazione e trasmissione di informazioni su supporti disponibili.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Limiti dei contrassegni nella registrazione di nomi, beni e descrizioni.",
+      "diffusion": "pratica",
+      "implementation": "proposta",
+      "historicalNotes": "Non genera automaticamente scuole, governi o religione organizzata. Solo archivio progettuale: non crea risorse, non sblocca funzionalità nel Gioco e non prescrive un percorso stanziale.",
+      "enabled": true
+    },
+    {
+      "id": "calcolo-applicato",
+      "title": "Calcolo pratico applicato",
+      "group": "Registrazione",
+      "description": "Procedure aritmetiche per ripartizioni, dimensionamento e stime ripetibili.",
+      "kind": "migliorativa",
+      "prerequisites": [
+        "conteggio-strutturato",
+        "misure-standard"
+      ],
+      "domains": [
+        "registrazione",
+        "calcolo",
+        "produzione"
+      ],
+      "effects": [
+        {
+          "description": "Prepara calcoli utili a trasporto, edilizia o produzione quando i relativi motori sono disponibili.",
+          "status": "proposto",
+          "parameter": null
+        }
+      ],
+      "discovery": "Problemi ricorrenti di ripartizione e confronto di quantità.",
+      "diffusion": "pratica",
+      "implementation": "proposta",
+      "historicalNotes": "Non richiede scrittura completa. Solo archivio progettuale: non crea risorse, non sblocca funzionalità nel Gioco e non prescrive un percorso stanziale.",
+      "enabled": true
+    },
+    {
+      "id": "essiccazione",
+      "title": "Essiccazione naturale",
+      "group": "Alimentazione",
+      "description": "Tecnica di conservazione delle eccedenze adatta a categorie alimentari specifiche.",
+      "kind": "trasformativa",
+      "prerequisites": [],
+      "domains": [
+        "scorte",
+        "alimentazione"
+      ],
+      "effects": [
+        {
+          "description": "Permette la tecnica nelle direttive per categoria dopo sperimentazione e scoperta.",
+          "status": "implementato",
+          "parameter": null
+        }
+      ],
+      "discovery": "Osservazione delle alterazioni alimentari, eventi e sperimentazione autorizzata.",
+      "diffusion": "pratica",
+      "implementation": "implementata",
+      "historicalNotes": "Non garantisce sicurezza assoluta, non recupera qualità perduta e resta soggetta a clima e risorse.",
+      "enabled": true
+    },
+    {
+      "id": "affumicatura",
+      "title": "Affumicatura",
+      "group": "Alimentazione",
+      "description": "Tecnica di conservazione delle eccedenze adatta a categorie alimentari specifiche.",
+      "kind": "trasformativa",
+      "prerequisites": [],
+      "domains": [
+        "scorte",
+        "alimentazione"
+      ],
+      "effects": [
+        {
+          "description": "Permette la tecnica nelle direttive per categoria dopo sperimentazione e scoperta.",
+          "status": "implementato",
+          "parameter": null
+        }
+      ],
+      "discovery": "Osservazione delle alterazioni alimentari, eventi e sperimentazione autorizzata.",
+      "diffusion": "pratica",
+      "implementation": "implementata",
+      "historicalNotes": "Non garantisce sicurezza assoluta, non recupera qualità perduta e resta soggetta a clima e risorse.",
+      "enabled": true
+    },
+    {
+      "id": "fermentazione",
+      "title": "Fermentazione alimentare",
+      "group": "Alimentazione",
+      "description": "Tecnica di conservazione delle eccedenze adatta a categorie alimentari specifiche.",
+      "kind": "trasformativa",
+      "prerequisites": [],
+      "domains": [
+        "scorte",
+        "alimentazione"
+      ],
+      "effects": [
+        {
+          "description": "Permette la tecnica nelle direttive per categoria dopo sperimentazione e scoperta.",
+          "status": "implementato",
+          "parameter": null
+        }
+      ],
+      "discovery": "Osservazione delle alterazioni alimentari, eventi e sperimentazione autorizzata.",
+      "diffusion": "pratica",
+      "implementation": "implementata",
+      "historicalNotes": "Non garantisce sicurezza assoluta, non recupera qualità perduta e resta soggetta a clima e risorse.",
+      "enabled": true
     }
   ]
 }
