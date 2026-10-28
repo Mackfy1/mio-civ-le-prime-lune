@@ -2333,16 +2333,28 @@
         "text": "I cacciatori tornano all'accampamento portando alcune pelli malridotte. Molte sono lacerate, altre presentano piccoli tagli lungo i bordi.\n\nMentre vengono separate le parti utilizzabili, un cacciatore nota che alcune fibre sembrano aggrapparsi le une alle altre, mentre altre si dividono con estrema facilità.\n\nMostra la cosa ai compagni, ma non tutti condividono il suo interesse. Il lavoro è stato lungo e gli scarti sono numerosi.",
         "conditions": [
           {
-            "op": "day.gte",
-            "value": 2
+            "op": "state.check",
+            "param": "civ.tecnologia_cucitura_pelli",
+            "compare": "eq",
+            "target": "global",
+            "value": false,
+            "context": ""
           },
           {
-            "op": "work.observed",
-            "target": "main",
-            "metric": "performed",
-            "activity": "caccia",
+            "op": "state.check",
+            "param": "regione.esperienza_pelli_recuperate",
             "compare": "gte",
-            "value": 0.01
+            "target": "main",
+            "value": 10,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.esperienza_pelli_manufatti",
+            "compare": "gte",
+            "target": "main",
+            "value": 5,
+            "context": ""
           }
         ],
         "choices": [
@@ -2368,7 +2380,7 @@
         "delivery": "decision",
         "activation": {
           "mode": "once",
-          "chance": 45,
+          "chance": 8,
           "cooldownDays": 0,
           "maxOccurrences": 1,
           "cooldownFrom": "resolved"
@@ -2381,16 +2393,28 @@
         "text": "Durante la lavorazione di una pelle, un punteruolo scivola e lascia un piccolo foro vicino al bordo.\n\nUn giovane artigiano vi infila distrattamente una sottile striscia di cuoio e la tira. Il lembo si piega, ma non si spezza.\n\nAlcuni osservano incuriositi. Altri scuotono la testa: ci sono ancora molte pelli da preparare e il tempo non va sprecato.",
         "conditions": [
           {
-            "op": "day.gte",
-            "value": 3
+            "op": "state.check",
+            "param": "civ.tecnologia_cucitura_pelli",
+            "compare": "eq",
+            "target": "global",
+            "value": false,
+            "context": ""
           },
           {
-            "op": "work.observed",
-            "target": "main",
-            "metric": "performed",
-            "activity": "artigianato",
+            "op": "state.check",
+            "param": "regione.esperienza_pelli_albe",
             "compare": "gte",
-            "value": 0.01
+            "target": "main",
+            "value": 30,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.esperienza_pelli_manufatti",
+            "compare": "gte",
+            "target": "main",
+            "value": 8,
+            "context": ""
           }
         ],
         "choices": [
@@ -2420,7 +2444,7 @@
         "delivery": "decision",
         "activation": {
           "mode": "once",
-          "chance": 45,
+          "chance": 8,
           "cooldownDays": 0,
           "maxOccurrences": 1,
           "cooldownFrom": "resolved"
@@ -2433,16 +2457,36 @@
         "text": "Con il passare delle lune, alcuni ripari devono essere sistemati sempre negli stessi punti.\n\nUn palo si allenta, una copertura scivola, un sostegno si piega sotto il peso dei rami. Ogni volta gli abitanti intervengono e la vita riprende.\n\nUn anziano osserva i lavori e domanda perché certe parti cedano continuamente, mentre altre sembrano resistere stagione dopo stagione.\n\nLa domanda attira l'attenzione degli artigiani. Ognuno ha una spiegazione diversa.",
         "conditions": [
           {
-            "op": "day.gte",
-            "value": 10
+            "op": "state.check",
+            "param": "civ.tecnologia_prime_abitazioni",
+            "compare": "eq",
+            "target": "global",
+            "value": false,
+            "context": ""
           },
           {
-            "op": "work.observed",
-            "target": "main",
-            "metric": "performed",
-            "activity": "artigianato",
+            "op": "state.check",
+            "param": "regione.esperienza_ripari_costruiti",
             "compare": "gte",
-            "value": 0.01
+            "target": "main",
+            "value": 30,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.esperienza_ripari_albe_occupazione",
+            "compare": "gte",
+            "target": "main",
+            "value": 120,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.ripari_capacita",
+            "compare": "gte",
+            "target": "main",
+            "value": 1,
+            "context": ""
           }
         ],
         "choices": [
@@ -2472,7 +2516,7 @@
         "delivery": "decision",
         "activation": {
           "mode": "once",
-          "chance": 15,
+          "chance": 8,
           "cooldownDays": 0,
           "maxOccurrences": 1,
           "cooldownFrom": "resolved"
@@ -2485,16 +2529,28 @@
         "text": "Mentre ripulisce gli scarti di una lavorazione, una donna tira una striscia di pelle rimasta impigliata tra le dita.\n\nLa striscia è sottile, eppure non si spezza facilmente. La donna prova ad assottigliarla ancora, poi la tende tra le mani.\n\nUn compagno le mostra un'altra striscia, più larga, che si rompe quasi subito. Ne nasce una piccola discussione: forse non tutte le parti della pelle si comportano allo stesso modo.",
         "conditions": [
           {
-            "op": "day.gte",
-            "value": 6
+            "op": "state.check",
+            "param": "civ.tecnologia_cucitura_pelli",
+            "compare": "eq",
+            "target": "global",
+            "value": false,
+            "context": ""
           },
           {
-            "op": "work.observed",
-            "target": "main",
-            "metric": "performed",
-            "activity": "artigianato",
+            "op": "state.check",
+            "param": "regione.esperienza_pelli_albe",
             "compare": "gte",
-            "value": 0.01
+            "target": "main",
+            "value": 50,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.esperienza_pelli_manufatti",
+            "compare": "gte",
+            "target": "main",
+            "value": 15,
+            "context": ""
           }
         ],
         "choices": [
@@ -2520,7 +2576,7 @@
         "delivery": "decision",
         "activation": {
           "mode": "once",
-          "chance": 30,
+          "chance": 8,
           "cooldownDays": 0,
           "maxOccurrences": 1,
           "cooldownFrom": "resolved"
@@ -2533,16 +2589,28 @@
         "text": "Una vecchia copertura di pelle lascia passare l'aria attraverso una lunga lacerazione.\n\nUn artigiano prova ad accostarne i bordi, mentre un altro suggerisce di sovrapporre un ritaglio alla parte danneggiata. Per qualche istante il vento sembra trovare meno spazio, ma basta un movimento brusco perché i pezzi tornino a separarsi.\n\nGli abitanti discutono. Qualcuno pensa che sia meglio sostituire la copertura; altri non vogliono arrendersi così facilmente.",
         "conditions": [
           {
-            "op": "day.gte",
-            "value": 9
+            "op": "state.check",
+            "param": "civ.tecnologia_cucitura_pelli",
+            "compare": "eq",
+            "target": "global",
+            "value": false,
+            "context": ""
           },
           {
-            "op": "work.observed",
-            "target": "main",
-            "metric": "performed",
-            "activity": "artigianato",
+            "op": "state.check",
+            "param": "regione.esperienza_pelli_albe",
             "compare": "gte",
-            "value": 0.01
+            "target": "main",
+            "value": 80,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.esperienza_pelli_manufatti",
+            "compare": "gte",
+            "target": "main",
+            "value": 25,
+            "context": ""
           }
         ],
         "choices": [
@@ -2567,7 +2635,7 @@
         "delivery": "decision",
         "activation": {
           "mode": "once",
-          "chance": 25,
+          "chance": 8,
           "cooldownDays": 0,
           "maxOccurrences": 1,
           "cooldownFrom": "resolved"
@@ -2580,16 +2648,36 @@
         "text": "Durante una notte ventosa, uno dei ripari comincia a inclinarsi.\n\nAl mattino, gli abitanti trovano alcuni sostegni piegati e altri quasi completamente sfilati dal terreno. Per fortuna la struttura non è crollata, ma occorrerà rimetterla in ordine.\n\nMentre gli artigiani esaminano i danni, qualcuno nota che un sostegno è rimasto sorprendentemente saldo, nonostante fosse esposto al vento quanto gli altri.",
         "conditions": [
           {
-            "op": "day.gte",
-            "value": 4
+            "op": "state.check",
+            "param": "civ.tecnologia_prime_abitazioni",
+            "compare": "eq",
+            "target": "global",
+            "value": false,
+            "context": ""
           },
           {
-            "op": "work.observed",
-            "target": "main",
-            "metric": "performed",
-            "activity": "artigianato",
+            "op": "state.check",
+            "param": "regione.esperienza_ripari_costruiti",
             "compare": "gte",
-            "value": 0.01
+            "target": "main",
+            "value": 20,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.esperienza_ripari_albe_occupazione",
+            "compare": "gte",
+            "target": "main",
+            "value": 60,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.ripari_capacita",
+            "compare": "gte",
+            "target": "main",
+            "value": 1,
+            "context": ""
           }
         ],
         "choices": [
@@ -2615,7 +2703,7 @@
         "delivery": "decision",
         "activation": {
           "mode": "once",
-          "chance": 35,
+          "chance": 8,
           "cooldownDays": 0,
           "maxOccurrences": 1,
           "cooldownFrom": "resolved"
@@ -2628,16 +2716,36 @@
         "text": "Durante la preparazione di un nuovo riparo, due artigiani discutono su dove collocare un lungo ramo.\n\nIl primo vuole piantarlo diritto, come si è sempre fatto. Il secondo lo appoggia di traverso, contro un altro sostegno, per mostrare ciò che intende.\n\nLa disposizione è insolita. Quando uno dei due preme sulla struttura, il ramo si sposta appena, ma gli altri sostegni sembrano muoversi insieme a lui.\n\nNessuno è sicuro che sia una buona idea.",
         "conditions": [
           {
-            "op": "day.gte",
-            "value": 7
+            "op": "state.check",
+            "param": "civ.tecnologia_prime_abitazioni",
+            "compare": "eq",
+            "target": "global",
+            "value": false,
+            "context": ""
           },
           {
-            "op": "work.observed",
-            "target": "main",
-            "metric": "performed",
-            "activity": "artigianato",
+            "op": "state.check",
+            "param": "regione.esperienza_ripari_costruiti",
             "compare": "gte",
-            "value": 0.01
+            "target": "main",
+            "value": 40,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.esperienza_ripari_lavoro",
+            "compare": "gte",
+            "target": "main",
+            "value": 6,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.ripari_capacita",
+            "compare": "gte",
+            "target": "main",
+            "value": 1,
+            "context": ""
           }
         ],
         "choices": [
@@ -2663,7 +2771,7 @@
         "delivery": "decision",
         "activation": {
           "mode": "once",
-          "chance": 30,
+          "chance": 8,
           "cooldownDays": 0,
           "maxOccurrences": 1,
           "cooldownFrom": "resolved"
@@ -2676,16 +2784,36 @@
         "text": "Un gruppo di abitanti sta sostituendo i rami ormai secchi di un vecchio riparo.\n\nUno degli artigiani si ferma a osservare la struttura. Ricorda di averla sistemata molte volte, spesso negli stessi punti.\n\n«Ogni volta rimettiamo ciò che cade», commenta. «E ogni volta sappiamo già dove cadrà.»\n\nQualcuno ride, ma altri rimangono in silenzio. Un giovane prende alcuni rami da terra e comincia a disporli in modo diverso, cercando di spiegare un'idea che non riesce ancora a esprimere.",
         "conditions": [
           {
-            "op": "day.gte",
-            "value": 14
+            "op": "state.check",
+            "param": "civ.tecnologia_prime_abitazioni",
+            "compare": "eq",
+            "target": "global",
+            "value": false,
+            "context": ""
           },
           {
-            "op": "work.observed",
-            "target": "main",
-            "metric": "performed",
-            "activity": "artigianato",
+            "op": "state.check",
+            "param": "regione.esperienza_ripari_costruiti",
             "compare": "gte",
-            "value": 0.01
+            "target": "main",
+            "value": 35,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.esperienza_ripari_albe_occupazione",
+            "compare": "gte",
+            "target": "main",
+            "value": 180,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.ripari_capacita",
+            "compare": "gte",
+            "target": "main",
+            "value": 1,
+            "context": ""
           }
         ],
         "choices": [
@@ -2710,7 +2838,7 @@
         "delivery": "decision",
         "activation": {
           "mode": "once",
-          "chance": 25,
+          "chance": 8,
           "cooldownDays": 0,
           "maxOccurrences": 1,
           "cooldownFrom": "resolved"
@@ -2723,16 +2851,36 @@
         "text": "Al mattino, gli abitanti trovano un riparo ancora in piedi accanto ad altri piegati dal vento. Alcuni sostegni sono disposti diversamente e nessuno ricorda esattamente chi li abbia piantati.",
         "conditions": [
           {
-            "op": "day.gte",
-            "value": 4
+            "op": "state.check",
+            "param": "civ.tecnologia_ripari_durevoli",
+            "compare": "eq",
+            "target": "global",
+            "value": false,
+            "context": ""
           },
           {
-            "op": "work.observed",
-            "target": "main",
-            "metric": "performed",
-            "activity": "artigianato",
+            "op": "state.check",
+            "param": "regione.esperienza_ripari_costruiti",
             "compare": "gte",
-            "value": 0.01
+            "target": "main",
+            "value": 20,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.esperienza_ripari_albe_occupazione",
+            "compare": "gte",
+            "target": "main",
+            "value": 45,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.ripari_capacita",
+            "compare": "gte",
+            "target": "main",
+            "value": 1,
+            "context": ""
           }
         ],
         "choices": [
@@ -2758,7 +2906,7 @@
         "delivery": "decision",
         "activation": {
           "mode": "once",
-          "chance": 25,
+          "chance": 8,
           "cooldownDays": 0,
           "maxOccurrences": 1,
           "cooldownFrom": "resolved"
@@ -2771,16 +2919,28 @@
         "text": "Alla partenza, due abitanti discutono su quali rami lasciare. Uno di loro sostiene che quelli ancora solidi potranno servire altrove; gli altri temono di rallentare il cammino.",
         "conditions": [
           {
-            "op": "day.gte",
-            "value": 4
+            "op": "state.check",
+            "param": "civ.tecnologia_ripari_durevoli",
+            "compare": "eq",
+            "target": "global",
+            "value": false,
+            "context": ""
           },
           {
-            "op": "work.observed",
-            "target": "main",
-            "metric": "performed",
-            "activity": "artigianato",
+            "op": "state.check",
+            "param": "regione.esperienza_ripari_smontati",
             "compare": "gte",
-            "value": 0.01
+            "target": "main",
+            "value": 10,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.esperienza_ripari_albe_smontaggio",
+            "compare": "gte",
+            "target": "main",
+            "value": 2,
+            "context": ""
           }
         ],
         "choices": [
@@ -2806,7 +2966,7 @@
         "delivery": "decision",
         "activation": {
           "mode": "once",
-          "chance": 25,
+          "chance": 8,
           "cooldownDays": 0,
           "maxOccurrences": 1,
           "cooldownFrom": "resolved"
@@ -2819,16 +2979,36 @@
         "text": "La pioggia è penetrata in molti ripari, ma uno è rimasto quasi asciutto. La differenza incuriosisce alcuni artigiani, mentre altri preferiscono asciugare le pelli e riprendere il lavoro.",
         "conditions": [
           {
-            "op": "day.gte",
-            "value": 4
+            "op": "state.check",
+            "param": "civ.tecnologia_ripari_durevoli",
+            "compare": "eq",
+            "target": "global",
+            "value": false,
+            "context": ""
           },
           {
-            "op": "work.observed",
-            "target": "main",
-            "metric": "performed",
-            "activity": "artigianato",
+            "op": "state.check",
+            "param": "regione.esperienza_ripari_costruiti",
             "compare": "gte",
-            "value": 0.01
+            "target": "main",
+            "value": 25,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.esperienza_ripari_albe_occupazione",
+            "compare": "gte",
+            "target": "main",
+            "value": 90,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.ripari_capacita",
+            "compare": "gte",
+            "target": "main",
+            "value": 1,
+            "context": ""
           }
         ],
         "choices": [
@@ -2854,7 +3034,7 @@
         "delivery": "decision",
         "activation": {
           "mode": "once",
-          "chance": 25,
+          "chance": 8,
           "cooldownDays": 0,
           "maxOccurrences": 1,
           "cooldownFrom": "resolved"
@@ -2867,16 +3047,28 @@
         "text": "Un anziano ritrova un ramo già utilizzato in un vecchio accampamento. Lo dispone accanto a un sostegno nuovo e racconta che ha resistito a molti spostamenti.",
         "conditions": [
           {
-            "op": "day.gte",
-            "value": 4
+            "op": "state.check",
+            "param": "civ.tecnologia_ripari_durevoli",
+            "compare": "eq",
+            "target": "global",
+            "value": false,
+            "context": ""
           },
           {
-            "op": "work.observed",
-            "target": "main",
-            "metric": "performed",
-            "activity": "artigianato",
+            "op": "state.check",
+            "param": "regione.esperienza_ripari_materiali_recuperati",
             "compare": "gte",
-            "value": 0.01
+            "target": "main",
+            "value": 1,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.esperienza_ripari_albe_recupero",
+            "compare": "gte",
+            "target": "main",
+            "value": 3,
+            "context": ""
           }
         ],
         "choices": [
@@ -2901,7 +3093,7 @@
         "delivery": "decision",
         "activation": {
           "mode": "once",
-          "chance": 25,
+          "chance": 8,
           "cooldownDays": 0,
           "maxOccurrences": 1,
           "cooldownFrom": "resolved"
@@ -3471,6 +3663,174 @@
         "activation": {
           "mode": "once",
           "chance": 100,
+          "cooldownDays": 0,
+          "maxOccurrences": 1,
+          "cooldownFrom": "resolved"
+        }
+      },
+      {
+        "mode": "registry",
+        "id": "conservazione-essiccazione",
+        "title": "Alimenti esposti all'aria",
+        "text": "Alcuni alimenti rimasti al sole sembrano aver perso umidità. Altri, conservati all'ombra, cambiano più in fretta. La comunità non sa ancora se sia il calore, l'aria o il tempo a fare la differenza.",
+        "conditions": [
+          {
+            "op": "state.check",
+            "param": "civ.tecnologia_essiccazione",
+            "compare": "eq",
+            "target": "global",
+            "value": false,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.esperienza_conservazione_albe",
+            "compare": "gte",
+            "target": "main",
+            "value": 5,
+            "context": ""
+          }
+        ],
+        "choices": [
+          {
+            "id": "continuare",
+            "label": "Lasciare che ciascuno faccia come sa",
+            "description": "Il fenomeno resterà una semplice osservazione.",
+            "actions": []
+          },
+          {
+            "id": "provare",
+            "label": "Confrontare i pezzi esposti in luoghi diversi",
+            "description": "La comunità può cominciare a sperimentare questa osservazione, senza garanzia di scoperta.",
+            "actions": [
+              {
+                "op": "technology.progress.gain",
+                "technology": "essiccazione",
+                "value": 1
+              },
+              {
+                "op": "technology.experiment.unlock",
+                "technology": "essiccazione"
+              }
+            ]
+          }
+        ],
+        "delivery": "decision",
+        "activation": {
+          "mode": "once",
+          "chance": 8,
+          "cooldownDays": 0,
+          "maxOccurrences": 1,
+          "cooldownFrom": "resolved"
+        }
+      },
+      {
+        "mode": "registry",
+        "id": "conservazione-affumicatura",
+        "title": "Le provviste presso il focolare",
+        "text": "Un pezzo di carne rimasto vicino al fumo ha cambiato odore e consistenza. Alcuni pensano che sia stato il calore, altri osservano il fumo che lo avvolge.",
+        "conditions": [
+          {
+            "op": "state.check",
+            "param": "civ.tecnologia_affumicatura",
+            "compare": "eq",
+            "target": "global",
+            "value": false,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.esperienza_conservazione_albe",
+            "compare": "gte",
+            "target": "main",
+            "value": 10,
+            "context": ""
+          }
+        ],
+        "choices": [
+          {
+            "id": "continuare",
+            "label": "Non insistere",
+            "description": "Il fenomeno resterà una semplice osservazione.",
+            "actions": []
+          },
+          {
+            "id": "provare",
+            "label": "Provare su una piccola parte delle scorte",
+            "description": "La comunità può cominciare a sperimentare questa osservazione, senza garanzia di scoperta.",
+            "actions": [
+              {
+                "op": "technology.progress.gain",
+                "technology": "affumicatura",
+                "value": 1
+              },
+              {
+                "op": "technology.experiment.unlock",
+                "technology": "affumicatura"
+              }
+            ]
+          }
+        ],
+        "delivery": "decision",
+        "activation": {
+          "mode": "once",
+          "chance": 8,
+          "cooldownDays": 0,
+          "maxOccurrences": 1,
+          "cooldownFrom": "resolved"
+        }
+      },
+      {
+        "mode": "registry",
+        "id": "conservazione-fermentazione",
+        "title": "Una trasformazione inattesa",
+        "text": "Alcuni alimenti conservati in un recipiente hanno cambiato odore e sapore, senza mostrare gli stessi segni di altri ormai guasti. Nessuno sa ancora se il cambiamento sia vantaggioso.",
+        "conditions": [
+          {
+            "op": "state.check",
+            "param": "civ.tecnologia_fermentazione",
+            "compare": "eq",
+            "target": "global",
+            "value": false,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.esperienza_conservazione_albe",
+            "compare": "gte",
+            "target": "main",
+            "value": 16,
+            "context": ""
+          }
+        ],
+        "choices": [
+          {
+            "id": "continuare",
+            "label": "Non rischiare altri alimenti",
+            "description": "Il fenomeno resterà una semplice osservazione.",
+            "actions": []
+          },
+          {
+            "id": "provare",
+            "label": "Osservare con prudenza piccoli campioni",
+            "description": "La comunità può cominciare a sperimentare questa osservazione, senza garanzia di scoperta.",
+            "actions": [
+              {
+                "op": "technology.progress.gain",
+                "technology": "fermentazione",
+                "value": 1
+              },
+              {
+                "op": "technology.experiment.unlock",
+                "technology": "fermentazione"
+              }
+            ]
+          }
+        ],
+        "delivery": "decision",
+        "activation": {
+          "mode": "once",
+          "chance": 8,
           "cooldownDays": 0,
           "maxOccurrences": 1,
           "cooldownFrom": "resolved"
@@ -6393,6 +6753,78 @@
         "implementation": "proposta",
         "historicalNotes": "Non richiede scrittura completa. Solo archivio progettuale: non crea risorse, non sblocca funzionalità nel Gioco e non prescrive un percorso stanziale.",
         "enabled": true
+      },
+      {
+        "id": "essiccazione",
+        "title": "Essiccazione naturale",
+        "group": "Alimentazione",
+        "description": "Tecnica di conservazione delle eccedenze adatta a categorie alimentari specifiche.",
+        "kind": "trasformativa",
+        "prerequisites": [],
+        "domains": [
+          "scorte",
+          "alimentazione"
+        ],
+        "effects": [
+          {
+            "description": "Permette la tecnica nelle direttive per categoria dopo sperimentazione e scoperta.",
+            "status": "implementato",
+            "parameter": null
+          }
+        ],
+        "discovery": "Osservazione delle alterazioni alimentari, eventi e sperimentazione autorizzata.",
+        "diffusion": "pratica",
+        "implementation": "implementata",
+        "historicalNotes": "Non garantisce sicurezza assoluta, non recupera qualità perduta e resta soggetta a clima e risorse.",
+        "enabled": true
+      },
+      {
+        "id": "affumicatura",
+        "title": "Affumicatura",
+        "group": "Alimentazione",
+        "description": "Tecnica di conservazione delle eccedenze adatta a categorie alimentari specifiche.",
+        "kind": "trasformativa",
+        "prerequisites": [],
+        "domains": [
+          "scorte",
+          "alimentazione"
+        ],
+        "effects": [
+          {
+            "description": "Permette la tecnica nelle direttive per categoria dopo sperimentazione e scoperta.",
+            "status": "implementato",
+            "parameter": null
+          }
+        ],
+        "discovery": "Osservazione delle alterazioni alimentari, eventi e sperimentazione autorizzata.",
+        "diffusion": "pratica",
+        "implementation": "implementata",
+        "historicalNotes": "Non garantisce sicurezza assoluta, non recupera qualità perduta e resta soggetta a clima e risorse.",
+        "enabled": true
+      },
+      {
+        "id": "fermentazione",
+        "title": "Fermentazione alimentare",
+        "group": "Alimentazione",
+        "description": "Tecnica di conservazione delle eccedenze adatta a categorie alimentari specifiche.",
+        "kind": "trasformativa",
+        "prerequisites": [],
+        "domains": [
+          "scorte",
+          "alimentazione"
+        ],
+        "effects": [
+          {
+            "description": "Permette la tecnica nelle direttive per categoria dopo sperimentazione e scoperta.",
+            "status": "implementato",
+            "parameter": null
+          }
+        ],
+        "discovery": "Osservazione delle alterazioni alimentari, eventi e sperimentazione autorizzata.",
+        "diffusion": "pratica",
+        "implementation": "implementata",
+        "historicalNotes": "Non garantisce sicurezza assoluta, non recupera qualità perduta e resta soggetta a clima e risorse.",
+        "enabled": true
       }
     ]
   }
@@ -7103,6 +7535,27 @@ Object.assign(UnifiedConditionBridge511.specs,{
  'civ.evento_completato':{type:'boolean',scope:'global',label:'Evento precedente completato',group:'Collegamenti',contextKey:true},
  'regione.fauna_conosciuta':{type:'string',scope:'regional',label:'Conoscenza della specie',group:'Fauna',contextKey:true}
 });
+Object.assign(UnifiedConditionBridge511.specs,{
+ 'regione.esperienza_conservazione_albe':{type:'number',scope:'regional',label:'Albe di esperienza sulla conservazione',group:'Esperienza tecnologica'},
+ 'civ.tecnologia_essiccazione':{type:'boolean',scope:'global',label:'Essiccazione conosciuta',group:'Esperienza tecnologica'},
+ 'civ.tecnologia_affumicatura':{type:'boolean',scope:'global',label:'Affumicatura conosciuta',group:'Esperienza tecnologica'},
+ 'civ.tecnologia_salatura':{type:'boolean',scope:'global',label:'Salatura conosciuta',group:'Esperienza tecnologica'},
+ 'civ.tecnologia_fermentazione':{type:'boolean',scope:'global',label:'Fermentazione conosciuta',group:'Esperienza tecnologica'},
+ 'regione.esperienza_pelli_recuperate':{type:'number',scope:'regional',label:'regione.esperienza_pelli_recuperate',group:'Esperienza tecnologica'},
+ 'regione.esperienza_pelli_manufatti':{type:'number',scope:'regional',label:'regione.esperienza_pelli_manufatti',group:'Esperienza tecnologica'},
+ 'regione.esperienza_pelli_albe':{type:'number',scope:'regional',label:'regione.esperienza_pelli_albe',group:'Esperienza tecnologica'},
+ 'regione.esperienza_ripari_costruiti':{type:'number',scope:'regional',label:'regione.esperienza_ripari_costruiti',group:'Esperienza tecnologica'},
+ 'regione.esperienza_ripari_lavoro':{type:'number',scope:'regional',label:'regione.esperienza_ripari_lavoro',group:'Esperienza tecnologica'},
+ 'regione.esperienza_ripari_smontati':{type:'number',scope:'regional',label:'regione.esperienza_ripari_smontati',group:'Esperienza tecnologica'},
+ 'regione.esperienza_ripari_albe_smontaggio':{type:'number',scope:'regional',label:'regione.esperienza_ripari_albe_smontaggio',group:'Esperienza tecnologica'},
+ 'regione.esperienza_ripari_materiali_recuperati':{type:'number',scope:'regional',label:'regione.esperienza_ripari_materiali_recuperati',group:'Esperienza tecnologica'},
+ 'regione.esperienza_ripari_albe_recupero':{type:'number',scope:'regional',label:'regione.esperienza_ripari_albe_recupero',group:'Esperienza tecnologica'},
+ 'regione.esperienza_ripari_albe_occupazione':{type:'number',scope:'regional',label:'regione.esperienza_ripari_albe_occupazione',group:'Esperienza tecnologica'},
+ 'regione.ripari_capacita':{type:'number',scope:'regional',label:'regione.ripari_capacita',group:'Esperienza tecnologica'},
+ 'civ.tecnologia_cucitura_pelli':{type:'boolean',scope:'global',label:'civ.tecnologia_cucitura_pelli',group:'Esperienza tecnologica'},
+ 'civ.tecnologia_prime_abitazioni':{type:'boolean',scope:'global',label:'civ.tecnologia_prime_abitazioni',group:'Esperienza tecnologica'},
+ 'civ.tecnologia_ripari_durevoli':{type:'boolean',scope:'global',label:'civ.tecnologia_ripari_durevoli',group:'Esperienza tecnologica'}
+});
 const EventSchedule59={
  defaults(){return {mode:'once',chance:100,cooldownDays:0,maxOccurrences:1,cooldownFrom:'resolved'};},
  valid(x){return !!x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===5&&
@@ -7703,13 +8156,13 @@ const UnifiedCatalogRules44={
       }
       if(a?.op==='technology.experiment.unlock'){
        if(raw.schema!==this.schema||!this.exact(a,['op','technology'])||
-          !['cucitura-pelli','prime-abitazioni','ripari-durevoli','depositi-dedicati','semina-intenzionale'].includes(a.technology))
+          !['cucitura-pelli','prime-abitazioni','ripari-durevoli','depositi-dedicati','semina-intenzionale','essiccazione','affumicatura','salatura','fermentazione'].includes(a.technology))
         throw Error('Sblocco sperimentazione non valido: '+e.id);
        continue;
       }
       if(a?.op==='technology.progress.gain'){
        if(raw.schema!==this.schema||!this.exact(a,['op','technology','value'])||
-          !['cucitura-pelli','prime-abitazioni','ripari-durevoli','depositi-dedicati','semina-intenzionale'].includes(a.technology)||
+          !['cucitura-pelli','prime-abitazioni','ripari-durevoli','depositi-dedicati','semina-intenzionale','essiccazione','affumicatura','salatura','fermentazione'].includes(a.technology)||
           !Number.isInteger(a.value)||a.value<1||a.value>2)
         throw Error('Progresso tecnologico non valido: '+e.id);
        continue;
