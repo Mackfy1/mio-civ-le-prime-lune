@@ -13,8 +13,8 @@ for(const general of ['domestic','balanced','production']){
  assert.ok(reservation.amount>=0&&reservation.amount<=10);
  assert.equal(r.wood+reservation.amount,10);
  const production=Math.min(r.wood,6);r.wood-=production;
- W.release(r,reservation);assert.equal(r.wood,10-production);
- W.release(r,reservation);assert.equal(r.wood,10-production,'release only once');
+ r.wood+=2;const topUp=W.topUp(r,reservation);assert.ok(topUp>=0&&topUp<=2);assert.equal(r.wood+reservation.amount,12-production);W.release(r,reservation);assert.equal(r.wood,12-production);
+ W.release(r,reservation);assert.equal(r.wood,12-production,'release only once');
 }
 for(const domestic of ['cooking','balanced','heating']){
  ctx.S.settings.woodAllocation={general:'balanced',domestic};
