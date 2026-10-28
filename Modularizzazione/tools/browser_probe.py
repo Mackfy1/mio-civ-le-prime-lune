@@ -101,6 +101,8 @@ GAME = r'''
    S.day=Math.max(20,S.day);
    S.technologyProgress={'cucitura-pelli':{knowledge:'unknown',evidence:0,craftPractice:0,attempts:0,use:0}};
    const region=S.regions.r1,c=CivEngine.ensure(region);
+    // Fixture esplicita: l'evento richiede esperienza reale, non basta il lavoro dell'alba.
+    c.technologyExperience={...(c.technologyExperience||{}),animalRecovered:10,roughProduced:5,roughDays:30};
    c.last={...c.last,lastAlba:S.day,workByActivity:{caccia:2,artigianato:2}};
    const before={material:region.material,animalMaterial:region.animalMaterial,pop:region.pop};
    if(!EventLab.evaluateNow()||S.pending?.eventId!=='cucitura-pelli-caccia')return false;
@@ -108,6 +110,7 @@ GAME = r'''
    if(!selected.ok||S.technologyProgress['cucitura-pelli'].evidence!==1||S.technologyProgress['cucitura-pelli'].experimentAvailable||S.pending)return false;
    if(EventLab.commit(first,1,[null,null,'osservare']).ok)return false;
    S.day++;S.eventLab.lastActivationDay=-1;
+   S.regions.r1.civ.technologyExperience.roughProduced=8;
    S.regions.r1.civ.last.lastAlba=S.day;
    if(!EventLab.evaluateNow()||S.pending?.eventId!=='cucitura-pelli-artigianato')return false;
    const second=EventLab.commit(S.pending,1,[null,null,'prova']);
