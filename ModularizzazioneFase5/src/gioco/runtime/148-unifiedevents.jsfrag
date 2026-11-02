@@ -1,0 +1,22 @@
+const UnifiedEvents={
+ schema:'miociv-unified-events/1.1',
+ defaults:{schema:'miociv-unified-events/1.1',events:[]},
+ templateOk(){return false;},
+ clean(){throw Error('I vecchi pacchetti di presentazione nativa sono disattivati.');},
+ current(){return {schema:this.schema,events:[]};},
+ enabled(){return false;},
+ toggle(){throw Error('I vecchi eventi non sono attivabili.');},
+ install(){throw Error('Importa un catalogo dichiarativo dall’Atlante.');},
+ reset(){return false;},
+ status(){return 'Nessun evento nativo';},
+ field(value,original){return original;},
+ find(){return null;},
+ present(p,ev){return ev;},
+ bulletin(original,patched){return patched;},
+ chronicle(type,title,value){return {title,text:value};},
+ manager(){UnifiedCatalog44.manager();}
+};
+
+// MIO CIV v1.62.2 — dispatcher unico di RISOLUZIONE: nessuna nuova attivazione.
+// I collegamenti dei JSON sono validati ma mai eseguiti come codice. Le sole funzioni
+// eseguibili vivono in questo registro locale. Ogni S.pending è gestito una volta.

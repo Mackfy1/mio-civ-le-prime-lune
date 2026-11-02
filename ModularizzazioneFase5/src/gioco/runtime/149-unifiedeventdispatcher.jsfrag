@@ -1,0 +1,89 @@
+const UnifiedEventDispatcher={
+ claims:new WeakMap(),
+ owners:Object.freeze({
+  'abandoned-return':'resolveAbandonedReturn',
+  social:'SocialEngine.resolve',
+  expedition:'applyExpeditionEventChoice',
+  'predator-incident':'PredatorIncidentEngine.resolve'
+ }),
+ handlers:Object.freeze({
+  'registry-lab'(p,i,ch){return EventLab.commit(p,i,ch);},
+  atlas(p,i,ch){
+   const outcome=EventAdapter.resolve(ch[2],p);
+   if(!outcome.ok)return {ok:false,message:outcome.message||'Scelta non disponibile.'};
+   p.socialResult=outcome.message;
+   return {ok:true};
+  },
+  'abandoned-return'(p,i){resolveAbandonedReturn(i,p);return {ok:true};},
+  expedition(p,i,ch,ev){
+   const exp=S.expeditions.find(e=>e.id===p.expeditionId);
+   if(!exp)return {ok:false,message:'Spedizione non più disponibile.'};
+   expLog(exp,'decisione',ev.title+': '+ch[0]+'.');
+   applyExpeditionEventChoice(exp,p,i);
+   return {ok:true};
+  },
+  social(p,i,ch){
+   p.socialResult=NativeSlots.result(p,i,NativeNarratives.result(p,SocialEngine.resolve(p,i,ch)),ch);
+   return {ok:true};
+  },
+  'predator-incident'(p,i,ch){
+   p.socialResult=NativeSlots.result(p,i,NativeNarratives.result(p,PredatorIncidentEngine.resolve(p,i,ch)?.description||null),ch);
+   return {ok:true};
+  },
+  milestone(p,i,ch,ev){
+   // Questo callback proviene solo da MILESTONES nel codice HTML, mai dal JSON.
+   if(typeof ch[2]!=='function')return {ok:false,message:'Scelta nativa senza handler.'};
+   ch[2](S);
+   S.morale=clamp(S.morale,0,100);
+   S.eventDone.push(ev.id);
+   return {ok:true};
+  }
+ }),
+ resolve(raw,ev,index,choice){
+  if(!raw||typeof raw!=='object'||!ev||!Array.isArray(ev.choices)||!Array.isArray(choice))
+   return {ok:false,message:'Nessuna decisione valida da risolvere.'};
+  const claimed=this.claims.get(raw);
+  if(claimed)return {ok:false,duplicate:true,message:'Questa decisione è già stata elaborata. Nessuna conseguenza riapplicata.'};
+  // Il contratto importato NON sceglie la funzione da eseguire: deve solo coincidere
+  // con il proprietario nativo atteso per i quattro eventi pilota decisionali.
+  const id=NativeSlots.eventId(raw),definition=id?UnifiedEvents.find(id):null;
+  if(definition){
+   const owner=this.owners[raw.kind];
+   if(!owner||definition.activation.mode!=='native'||definition.resolution.mode!=='native'||definition.resolution.engine!==owner)
+    return {ok:false,message:'Contratto del motore non compatibile con '+id+'.'};
+  }
+  const handler=this.handlers[raw.kind]||this.handlers.milestone;
+  const pending={...raw};
+  this.claims.set(raw,'running');
+  try{
+   const outcome=handler(pending,index,choice,ev);
+   if(!outcome?.ok){
+    // Una scelta rifiutata dall'adattatore non esegue azioni native.
+    // Se un altro handler fallisce dopo una modifica parziale, deve lanciare errore.
+    this.claims.delete(raw);
+    return {ok:false,message:outcome?.message||'Scelta non applicata.'};
+   }
+   // Solo il risolutore nativo ha gia' applicato gli effetti. Si registra il FATTO
+   // storico nel ledger condiviso, senza eseguire una seconda azione o secondo trigger.
+   // Gli ID stabili delle scelte derivano dal registro locale, mai dal JSON.
+   if(id&&['social','predator-incident','expedition','abandoned-return'].includes(raw.kind)){
+    const stableChoice=NativeSlots.choiceId(id,choice,index,raw);
+    const ledger=S.eventLab?.ledger;
+    if(typeof stableChoice==='string'&&ledger&&typeof ledger==='object'&&!Array.isArray(ledger)){
+     const old=ledger[id],key='native:'+id+':'+(EventSchedule59.count(old)+1);
+     ledger[id]=EventSchedule59.done(EventSchedule59.pending(old,key,S.day),S.day,stableChoice,'decision');
+    }
+   }
+   this.claims.set(raw,'done');
+   return {ok:true,pending,committed:outcome.committed===true};
+  }catch(error){
+   // Non riprovare una conseguenza che potrebbe essere stata applicata parzialmente.
+   this.claims.set(raw,'uncertain');
+   console.error('Mio Civ · errore dispatcher (stato incerto)',error);
+   return {ok:false,message:'Errore nella risoluzione: per sicurezza la scelta non verrà ripetuta automaticamente. Controlla la console.'};
+  }
+ }
+};
+
+
+/* Mio Civ · Laboratorio eventi v0.1 — dati importati SOLO per anteprima, mai per risoluzione. */

@@ -1,0 +1,42 @@
+const EXP_FORAGING={travellingWork:.18,focusedWork:.85,foodDensityReference:120,successBase:.35,successHabitat:.45,successSkill:.20,focusedBonus:.10};
+function expeditionForageDay(e,r,dedicated=false){
+ const id=r?.id,regional=EXCEL_REGION_MODEL.regions[id];
+ if(!regional||e.survivors<=0)return 0;
+ const eco=RegionEngine.ensure(r,id),sourceFood=eco?.resources?.commestibile;
+ if(!sourceFood||sourceFood.stock<=0||sourceFood.max<=0)return 0;
+ const gatherSkill=clamp(Number(reg(e.from)?.civ?.skills?.raccolta??EXCEL_CIV_MODEL.initialSkills.raccolta)||0,0,100);
+ const terrain=EXCEL_CIV_MODEL.terrain[regional.terreno]||{};
+ const density=Math.max(0,Number(EXCEL_REGION_MODEL.terrain[regional.terreno]?.commestibile)||0);
+ const abundance=Math.sqrt(clamp(density/EXP_FORAGING.foodDensityReference,0,1));
+ const availability=clamp(sourceFood.stock/sourceFood.max,0,1);
+ const accessibility=clamp(Number(terrain.accessibilita)||0,.2,1);
+ const habitat=abundance*Math.sqrt(availability)*accessibility;
+ const seasonal=Math.max(0,Number(WORK_V033.seasonGather[seasons[season()]])||0);
+ const workFraction=dedicated?EXP_FORAGING.focusedWork:EXP_FORAGING.travellingWork;
+ const capacity=e.survivors*WORK_V033.baseGatherEfficiency*(.5+gatherSkill/100)*seasonal*workFraction*habitat;
+ // La ricerca può fallire. Il tiro è deterministico per spedizione+alba.
+ const chance=clamp(EXP_FORAGING.successBase+EXP_FORAGING.successHabitat*habitat+
+   EXP_FORAGING.successSkill*(gatherSkill/100)+(dedicated?EXP_FORAGING.focusedBonus:0),.1,.98);
+ if(expeditionEventRand(e,dedicated?367:359)>=chance)return 0;
+ // Nessun prelievo che ecceda le risorse ambientali: questa chiamata
+ // aggiorna lo stesso stock usato dalla comunità e dalla fauna.
+ return RegionEngine.consume(r,'commestibile',Math.max(0,capacity));
+}
+function finishExpeditionForaging(e){
+ const session=e.foragingSession;if(!session)return;
+ const found=Math.max(0,Number(session.found)||0),consumed=Math.max(0,Number(session.consumed)||0);
+ const diff=found-consumed;
+ let text;
+ if(found<=1e-7)text='La ricerca di cibo non ha dato risultati: durante la sosta sono state consumate soltanto provviste.';
+ else if(diff>=.015)text='La ricerca di cibo ha coperto i consumi durante la sosta e ha lasciato qualche provvista aggiuntiva.';
+ else if(diff<=-.015)text='Il gruppo ha trovato cibo, ma non abbastanza da compensare le provviste consumate durante la sosta.';
+ else text='Il cibo raccolto ha compensato all’incirca le provviste consumate durante la sosta.';
+ expLog(e,'evento',text);
+ if(!Array.isArray(e.foragingSessions))e.foragingSessions=[];
+ e.foragingSessions.push({...session,finished:S.day,balance:diff});
+ e.foragingSession=null;e.foragingDays=0;
+}
+
+/* Il diario della spedizione contiene le notizie lontane dal campo. Gli eventi
+ * non sono mostrati nella cronaca della civiltà finché qualcuno non rientra. */
+function expeditionEventRand(e,salt=0){return rand((e.started||1)*97+S.day*109+Number(String(e.region).replace(/\D/g,''))*47+(e.crew||1)*13+salt);}

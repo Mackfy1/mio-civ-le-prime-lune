@@ -1,0 +1,57 @@
+const EventLabRules={
+ schema:'miociv-event-lab/0.2',oldSchema:'miociv-event-lab/0.1',
+ exact(v,keys){return !!v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.prototype.hasOwnProperty.call(v,k));},
+ string(v,max){return typeof v==='string'&&v.trim().length>0&&v.length<=max&&!v.includes('{{')&&!v.includes('}}');},
+ int(v,min,max){return typeof v==='number'&&Number.isInteger(v)&&v>=min&&v<=max;},
+ clean(p){
+  if(!this.exact(p,['schema','mode','drafts'])||!(p.schema===this.schema&&p.mode==='registry-ready')&&!(p.schema===this.oldSchema&&p.mode==='preview-only')||!Array.isArray(p.drafts)||p.drafts.length>8)throw Error('Pacchetto laboratorio non valido.');
+  const ids=new Set();
+  for(const e of p.drafts){
+   if(!this.exact(e,['id','title','text','conditions','choices'])||typeof e.id!=='string'||!/^[-a-z0-9]{3,60}$/.test(e.id)||ids.has(e.id)||!this.string(e.title,100)||!this.string(e.text,2500))throw Error('Bozza non valida: '+(e?.id||'?'));
+   ids.add(e.id);
+   if(!Array.isArray(e.conditions)||!e.conditions.length||e.conditions.length>3)throw Error('Condizioni non valide: '+e.id);
+   const predicates=new Set();
+   for(const c of e.conditions){
+    const range=({'day.gte':[1,7200],'population.gte':[0,100000],'morale.lte':[0,100]})[c?.op];
+    if(!this.exact(c,['op','value'])||!range||predicates.has(c.op)||!this.int(c.value,...range))throw Error('Condizione non consentita: '+e.id);
+    predicates.add(c.op);
+   }
+   if(!Array.isArray(e.choices)||!e.choices.length||e.choices.length>4)throw Error('Scelte non valide: '+e.id);
+   const choices=new Set();
+   for(const c of e.choices){
+    if(!this.exact(c,['id','label','description','actions'])||typeof c.id!=='string'||!/^[-a-z0-9]{2,60}$/.test(c.id)||choices.has(c.id)||!this.string(c.label,100)||!this.string(c.description,500)||!Array.isArray(c.actions)||c.actions.length>4)throw Error('Scelta non consentita: '+e.id);
+    choices.add(c.id);
+    for(const a of c.actions){
+     if(!this.exact(a,['op','value'])||(a.op==='morale.delta'?!this.int(a.value,-5,5):a.op==='chronicle.add'?!this.string(a.value,180):true))throw Error('Operazione non consentita: '+e.id);
+    }
+   }
+  }
+  return JSON.parse(JSON.stringify(p));
+ },
+ preview(e,facts){
+  const checks=e.conditions.map(c=>{
+   if(c.op==='state.check')return UnifiedConditionBridge511.observe(c,c=>UnifiedConditionBridge511.readGame(c));
+   if(c.op==='nutrition.debt')return UnifiedHealthContract513.observe(S,c);
+   if(c.op==='work.observed')return UnifiedWorkContract514.observe(S,c);
+   if(c.op==='fauna.evidence')return UnifiedFaunaContract515.observe(S,c);
+   if(c.op==='species.match')return EventSpeciesContract529.observe(S,c,e);
+    if(c.op==='expedition.evidence')return UnifiedExpeditionContract516.observe(S,c);
+    if(c.op==='settlement.evidence')return UnifiedSettlementContract517.observe(S,c);
+   const parts=c.op.split('.'),actual=parts[0]==='stock'?facts.stock?.[parts[1]]:facts[parts[0]];
+   return {op:c.op,target:c.value,actual,pass:Number.isFinite(actual)&&(parts[parts.length-1]==='lte'?actual<=c.value:actual>=c.value)};
+  });
+  return {eligible:e.conditionMode==='or'?checks.some(c=>c.pass===true):checks.every(c=>c.pass===true),checks,choices:e.choices.map(choice=>{
+   let morale=facts.morale;const notes=[],resources=[];
+   for(const a of choice.actions){
+    if(a.op==='morale.delta')morale=Math.max(0,Math.min(100,morale+a.value));
+    else if(a.op==='chronicle.add')notes.push(a.value);
+    else if(/^stock\.(food|wood|material|medicinal|forage)\.delta$/.test(a.op)){const key=a.op.split('.')[1];resources.push({key,delta:a.value,stock:Number(facts.stock?.[key])||0});}
+   }
+   return {id:choice.id,label:choice.label,morale,notes,resources};
+  })};
+ }
+};
+/* v1.62.4 — registro eventi laboratorio, risoluzione esattamente una volta per ID
+ * all'interno dello stesso salvataggio. La scrittura della scelta è atomica a livello
+ * di localStorage della scheda, non fra schede concorrenti e non è una transazione filesystem. */
+/* Bridge di compatibilità: ONE catalog; state.eventLab stores only ledger and enable flag. */

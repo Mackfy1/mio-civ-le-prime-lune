@@ -1,0 +1,52 @@
+const UnifiedCatalog44={
+ original:JSON.parse(document.getElementById('unifiedCatalogData').textContent),
+ baseline:[],
+
+ clean(p){return UnifiedCatalogRules44.clean(Array.isArray(p?.events)?{...p,events:p.events.filter(e=>e.mode!=='native-presentation')}:p,[],{},[]);},
+ default(){
+  const el=document.getElementById('officialAtlasProjectData');
+  if(el){const project=JSON.parse(el.textContent);return this.clean(project.catalog);}
+  return this.clean(this.original);
+ },
+ current(){return S.unifiedCatalog;},
+ install(input){
+  if(S.pending)throw Error('Completa la decisione obbligatoria prima di importare.');
+  const checked=this.clean(input);
+  if(checked.events.some(e=>e.mode==='registry'&&S.eventPack?.events?.some(x=>x.id===e.id)))throw Error('Conflitto con ID di eventi esterni.');
+  const old=S.unifiedCatalog,wasEnabled=S.eventLab.enabled;
+  S.unifiedCatalog=checked;S.eventLab.enabled=false;
+  if(!save(true)){S.unifiedCatalog=old;S.eventLab.enabled=wasEnabled;throw Error('Salvataggio catalogo fallito. Nessuna modifica applicata.');}
+  return checked.events.length;
+ },
+ importable(raw){
+  if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('Il file JSON non è un catalogo di eventi.');
+  if([this.original.schema,'miociv-unified-events/3.5','miociv-unified-events/3.4','miociv-unified-events/3.3','miociv-unified-events/3.2','miociv-unified-events/3.1','miociv-unified-events/3.0','miociv-unified-events/2.9','miociv-unified-events/2.8','miociv-unified-events/2.7','miociv-unified-events/2.6','miociv-unified-events/2.5','miociv-unified-events/2.4','miociv-unified-events/2.3','miociv-unified-events/2.2','miociv-unified-events/2.1','miociv-unified-events/2.0'].includes(raw.schema))return {checked:this.clean(raw),legacy:raw.schema!==this.original.schema,detail:'Catalogo dichiarativo validato'};
+  if(['miociv-unified-events/1.0','miociv-unified-events/1.1'].includes(raw.schema)){
+   const converted=UnifiedEvents.clean(raw);
+   const entries=[...converted.events,...this.current().events.filter(e=>e.mode==='registry')];
+   return {checked:this.clean({schema:this.original.schema,version:'4.4.1-migrazione-nativa',events:entries}),legacy:true,detail:'JSON nativo storico: aggiornati solo i cinque testi nativi, conservati gli eventi nuovi'};
+  }
+  if(raw.schema==='miociv-event-lab/0.2'&&raw.mode==='registry-ready'){
+   const old=EventLabRules.clean(raw);
+   const existing=this.current().events.filter(e=>e.mode==='registry');
+   const merged=new Map(existing.map(e=>[e.id,e]));
+   for(const e of old.drafts)merged.set(e.id,{mode:'registry',...e});
+   const entries=[...this.current().events.filter(e=>e.mode==='native-presentation'),...merged.values()];
+   return {checked:this.clean({schema:this.original.schema,version:'4.4.1-migrazione-laboratorio',events:entries}),legacy:true,detail:'Laboratorio 0.2 convertito: eventi accorpati per ID, attivazione sospesa; registro decisioni conservato'};
+  }
+  if(raw.schema==='miociv-event-lab/0.1')throw Error('Laboratorio 0.1 è solo un formato di anteprima, non può essere attivato. Esporta un catalogo v2 dall’Atlante.');
+  throw Error('Formato non eseguibile dal catalogo v2. Usa un catalogo miociv-unified-events/2.0, un nativo 1.x o laboratorio 0.2 esplicitamente migrabile.');
+ },
+ status(){
+  const events=this.current().events.filter(e=>e.mode==='registry');
+  return events.length+' eventi programmabili · '+(S.eventLab.enabled?'abilitati':'sospesi');
+ },
+ manager(){
+  const events=this.current().events.filter(e=>e.mode==='registry');
+  const body='<p class="notice">Il catalogo iniziale non contiene eventi. Importa gli eventi costruiti nell’Atlante Studio: il Gioco li interpreta tramite i motori esistenti.</p>'+
+   '<p><b>'+esc(this.status())+'</b></p><div class="modal-actions"><button id="backFromUnifiedCatalog44" class="btn-outline">← Indietro</button></div><div class="modal-actions"><button id="importUnifiedCatalog44" class="btn-main" '+(S.pending?'disabled':'')+'>Importa catalogo Studio JSON</button><button id="toggleEventLab" class="btn-outline" '+(S.pending?'disabled':'')+'>'+(S.eventLab.enabled?'Sospendi eventi':'Attiva eventi')+'</button></div>'+
+   '<details class="report-disclosure"><summary>'+events.length+' eventi configurati</summary><div class="report-disclosure-body">'+events.map(e=>'<p>'+esc(e.title)+' · '+esc(e.id)+'</p>').join('')+'</div></details>';
+  openModal(modalShell('ATLANTE STUDIO','Catalogo degli eventi',body));
+ }
+};
+// Dati reali in sola lettura: scorte sommate nelle regioni, senza modificarle.

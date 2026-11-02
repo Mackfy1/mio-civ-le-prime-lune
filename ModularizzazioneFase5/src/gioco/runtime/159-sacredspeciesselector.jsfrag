@@ -1,0 +1,12 @@
+const SacredSpeciesSelector={
+ find(state=S){const exp=state.social?.experiences||ExperienceEngine.ensure(),faith=(state.social?.beliefs||[]).find(v=>v.origin?.theme==='rare'&&v.origin?.kind==='fauna'&&v.religious),species=faith?.origin?.species,regionId=faith?.origin?.regionId;if(!species||!regionId||!state.regions?.[regionId]||!ExperienceEngine.knownSpecies(species)||Number(exp.species?.[species]?.hunted)>0)return null;
+  // La specie venerata esiste, ma la tutela e' proponibile solo se
+  // UnifiedFaunaEffects515 puo' applicare una direttiva locale reale.
+  const region=UnifiedFaunaContract515.region(state,regionId);
+  if(!region||!region.local||typeof region.local!=='object'||!UnifiedFaunaContract515.identified(region,species))return null;
+  if(!state.unlocked?.caccia||!state.hunt||(!Object.hasOwn(state.hunt,species)&&!Object.hasOwn(region.local.hunt||{},species)))return null;
+  if(!region.local.hunt||typeof region.local.hunt!=='object'||Array.isArray(region.local.hunt))return null;
+  const old=Object.hasOwn(region.local.hunt,species)?region.local.hunt[species]:null;
+  if(old!==null&&(!Number.isInteger(old)||old<0||old>4))return null;
+  return {species,regionId};}
+};

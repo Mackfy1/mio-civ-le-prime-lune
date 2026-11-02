@@ -1,5 +1,17 @@
 # Registro delle modifiche — Mio Civ
 
+## 2026-11-02 — Adozione dei sorgenti Fase 5 unificata come base tecnica
+
+- **Tipo:** cambiamento del processo tecnico, non nuova versione di gioco né nuova meccanica.
+- **Fonte di sviluppo:** `ModularizzazioneFase5/src/` con ordine dichiarato in `ModularizzazioneFase5/manifest.json` e compilatore `ModularizzazioneFase5/tools/build.py`.
+- **HTML ufficiale conservato:** `Gioco/MioCiv_Le_Prime_Lune_Fase5_DEFINITIVO_2026-11-02.html`, 3.072.645 byte, SHA-256 `c02e340d3ea946af86a7eba1469ac559b8d417f656458b4339811fb9d86e07ee`.
+- **Verifiche:** build byte-identica; controllo statico, motori tecnologia/alimentazione, integrazione Civ/Social/Eventi/Progetti, browser Chromium HTTP con persistenza nativa, `EventLab.commit` reale e sincronizzazione dopo sospensione: run `41520037772` SUCCESS, 18/18 controlli browser.
+- **Protezione dello storico:** la pipeline dei due HTML precedenti mantiene i test legacy ma non può più pubblicare automaticamente artefatti storici su `main`.
+- **Limiti:** 282 frammenti classici, non API ESM indipendenti; test del caso tecnologico con condizione controllata valida, non verifica della progressione naturale; future release richiedono nuova versione, nuovi hash e test dedicati.
+- **Compatibilità:** nessuna modifica ai motori, al catalogo incorporato, ai salvataggi o all'HTML giocabile in questa adozione.
+- **Rollback:** ripristinare il commit precedente tramite Git, con baseline HTML Fase 5 già immutata.
+
+
 ## 2026-11-02 — Promozione ufficiale della Fase 5 unificata su main
 
 - **Sorgente approvata:** `MioCiv_Le_Prime_Lune_Fase5_DEFINITIVO_2026-11-02.html` generata e chiusa nella sessione Fase 5.

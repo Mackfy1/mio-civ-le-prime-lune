@@ -1,0 +1,25 @@
+const ResourceEventDelta56={
+ labels:{food:'cibo',wood:'legname',material:'materiali',medicinal:'medicinali'},
+ apply(state,op,delta){
+  const match=/^stock\.(food|wood|material|medicinal)\.delta$/.exec(op);
+  if(!match||!Number.isInteger(delta)||delta===0||delta< -1000||delta>1000)
+   return {ok:false,message:'Operazione sulle risorse non consentita.'};
+  const key=match[1],label=this.labels[key];
+  const places=Object.values(state.regions||{}).filter(r=>Number.isInteger(r.pop)&&r.pop>0)
+   .sort((a,b)=>b.pop-a.pop||String(a.id).localeCompare(String(b.id)));
+  if(!places.length)return {ok:false,message:'Nessun insediamento abitato può ricevere o spendere '+label+'.'};
+  if(places.some(r=>!Number.isFinite(r[key])||Number(r[key])<0))return {ok:false,message:'Magazzino non valido: '+label};
+  if(delta>0){const place=places[0];place[key]=(Number(place[key])||0)+delta;return {ok:true,resource:key,delta};}
+  const available=r=>Math.max(0,(Number(r[key])||0)-(key==='food'?(Number(r.protectedFood)||0):0));
+  const total=places.reduce((sum,r)=>sum+available(r),0);
+  if(total+1e-8< -delta)return {ok:false,message:'Scorte accessibili di '+label+' insufficienti: richiesta '+(-delta)+', disponibili '+total.toFixed(2)+'. Scegli un’altra opzione.'};
+  let remaining=-delta;
+  for(const r of places){const take=Math.min(remaining,available(r));r[key]=Math.max(0,r[key]-take);remaining-=take;if(remaining<=1e-8)break;}
+  return {ok:true,resource:key,delta};
+ }
+};
+/* Atlante v5.9 / Gioco v1.62.21 — scelta esplicita del magazzino.
+ * Senza target: identico contratto globale v5.9 (migrazione 2.0–2.3).
+ * target='global' usa lo stesso percorso; target='main' o 'rN'
+ * effettua una sola operazione su un insediamento abitato.
+ */

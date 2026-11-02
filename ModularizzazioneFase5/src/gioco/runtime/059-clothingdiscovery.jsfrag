@@ -1,0 +1,9 @@
+const ClothingDiscovery={
+ ensure(){return TechnologyEngine.ensure('cucitura-pelli');},
+ step({animalGained=0,roughProduced=0,sewnProduced=0}={}){
+  const t=this.ensure();if(t.discovered)return false;
+  if(animalGained>0)TechnologyEngine.progress('cucitura-pelli',Math.min(1,animalGained)*.12);
+  if(roughProduced>0)TechnologyEngine.progress('cucitura-pelli',Math.min(.6,roughProduced*.20));
+  return false; // Nessuna scoperta senza un tentativo reale del motore tecnologico.
+ }
+};

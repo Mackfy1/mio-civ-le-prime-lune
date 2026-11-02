@@ -1,0 +1,13 @@
+const MIO_CIV_baseState_original=baseState;
+baseState=function(...args){
+  const state=MIO_CIV_baseState_original(...args);
+  try{const stored=window.parent.MioCivShell?.canonicalForNewGame?.()||AtlasPersistentLibrary.load();if(stored){
+    const validated=MioCivAtlasProject.validate(stored);
+    state.unifiedCatalog=validated.events;
+    state.institutionCatalog=validated.institutions;
+    state.sacredContextCatalog=validated.religions;
+    state.technologyCatalog=validated.technologies;
+    if(state.eventLab)state.eventLab.enabled=true;
+  }}catch(e){console.warn('[MioCiv] Progetto Atlante non applicabile alla nuova partita',e);}
+  return state;
+};

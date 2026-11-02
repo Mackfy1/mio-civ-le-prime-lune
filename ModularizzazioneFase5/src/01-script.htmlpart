@@ -1,0 +1,23 @@
+<script>
+/* Preferenza UI autonoma: non modifica salvataggi né cataloghi. */
+(function(){
+  const key='miociv-unified-toolbar-collapsed-v1';
+  const button=document.getElementById('toolbarToggle');
+  function setCollapsed(collapsed){
+    document.body.classList.toggle('toolbar-collapsed',collapsed);
+    button.textContent=collapsed?'▾':'▴';
+    const description=collapsed?'Mostra barra superiore':'Nascondi barra superiore';
+    button.setAttribute('aria-label',description);
+    button.setAttribute('title',description);
+    button.setAttribute('aria-expanded',String(!collapsed));
+  }
+  let collapsed=false;
+  try{collapsed=localStorage.getItem(key)==='1';}catch(_error){}
+  setCollapsed(collapsed);
+  button.addEventListener('click',function(){
+    const next=!document.body.classList.contains('toolbar-collapsed');
+    setCollapsed(next);
+    try{localStorage.setItem(key,next?'1':'0');}catch(_error){}
+  });
+})();
+</script>

@@ -1,0 +1,38 @@
+const UnifiedHealthEffects513={
+ apply(next,a){
+  if(!UnifiedHealthContract513.validAction(a))return {ok:false,message:'Azione sanitaria non valida.'};
+  const r=UnifiedHealthContract513.settlement(next,a.target);
+  if(!r||!r.civ)return {ok:false,message:'Insediamento abitato e coorti richiesti.'};
+  const legacy=a.op==='health.food.consume'?{type:'cibo_consuma',args:{quantita:a.amount,regione:r.id}}:
+   a.op==='health.medicinal.consume'?{type:'medicinali_consuma',args:{quantita:a.amount,regione:r.id}}:
+   {type:'ferita_aggiungi',args:{gravita:a.severity,causa:a.cause}};
+  const err=EventAdapter.validateAction(legacy);if(err)return {ok:false,message:err};
+  const live=S;
+  try{
+   S=next;
+   if(a.op==='health.food.consume'){
+    if(typeof r.food!=='number'||!Number.isFinite(r.food)||r.food<0||
+       typeof r.protectedFood!=='number'||!Number.isFinite(r.protectedFood)||r.protectedFood<0||r.protectedFood>r.food)
+     return {ok:false,message:'Cibo o riserva protetta incoerenti.'};
+    if(ResourceEventDelta57.free(r,'food')+1e-8<a.amount)return {ok:false,message:'Cibo non protetto insufficiente.'};
+   }else if(a.op==='health.medicinal.consume'){
+    if(typeof r.medicinal!=='number'||!Number.isFinite(r.medicinal)||r.medicinal<0||r.medicinal+1e-8<a.amount)
+     return {ok:false,message:'Medicinali insufficienti.'};
+   }else{
+    if(!DemographySex.valid(r.civ)||DemographySex.total(r.civ)!==r.pop)return {ok:false,message:'Coorti invalide.'};
+    const adults=DemographyV119.summary(r.civ).slice(3).reduce((sum,b)=>sum+b.persons,0);
+    const wounds=HealthEngine.normalize(r.civ,r.pop);
+    if(!adults||wounds.length>=adults)return {ok:false,message:'Nessun adulto disponibile per la nuova ferita.'};
+   }
+   const before=a.op==='health.wound.add'?r.civ.wounds.length:null;
+   EventAdapter.apply(legacy,{regionId:r.id});
+   if(a.op==='health.wound.add'&&r.civ.wounds.length!==before+1)return {ok:false,message:'Ferita non registrata.'};
+   return {ok:true,regionId:r.id,op:a.op};
+  }catch(err){return {ok:false,message:'Impossibile applicare la scelta: '+String(err?.message||err)};}
+  finally{S=live;}
+ }
+};
+
+
+/* v5.14: lavoro: nessun numero di persone viene creato o assegnato dal JSON.
+ * Solo direttive reali + lettura della ultima alba effettivamente simulata. */

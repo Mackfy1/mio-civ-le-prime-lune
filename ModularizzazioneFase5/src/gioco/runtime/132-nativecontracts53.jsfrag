@@ -1,0 +1,2 @@
+const NativeContracts53=Object.freeze({approved:Object.freeze([]),templates(){return [];}});
+/* v5.9: ripetibilità, cap, probabilità per alba, cronologia senza codice JSON. */

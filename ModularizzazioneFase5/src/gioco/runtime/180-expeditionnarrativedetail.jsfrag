@@ -1,0 +1,188 @@
+const ExpeditionNarrativeDetail={
+ choose(e,event,ctx){
+  const terrain=String(ctx.m?.terreno||'').toLowerCase(),water=String(ctx.m?.acqueInterne||ctx.m?.acqua||'').toLowerCase();
+  const sets={
+   sentiero:terrain.includes('mont')||terrain.includes('coll')?['un canalone interrompe il percorso','un crepaccio costringe il gruppo a fermarsi','un pendio di roccia friabile rende incerto il passaggio']:terrain.includes('forest')||terrain.includes('bosco')?['un intreccio di tronchi e radici chiude il cammino','la vegetazione diventa troppo fitta per avanzare direttamente']:['una depressione fangosa ostacola il passaggio','il terreno diventa cedevole sotto i passi','un tratto disseminato di massi spezza il cammino'],
+   acqua:water.includes('fium')?['un guado è più profondo del previsto','la corrente rende incerto l’attraversamento','una riva scoscesa impedisce di proseguire direttamente']:water.includes('lago')?['la riva diventa fangosa e difficile da seguire','un canneto fitto chiude il passaggio lungo l’acqua']:water.includes('estuar')||water.includes('umid')?['canali secondari e lingue di fango interrompono il cammino','l’acqua nascosta dalla vegetazione rende incerto ogni passo']:['un letto d’acqua profondamente inciso taglia il percorso','il fondo instabile presso l’acqua rallenta il gruppo'],
+   orientamento:['le tracce del cammino si dividono e diventano indistinte','i riferimenti lontani scompaiono dietro il terreno','più passaggi sembrano condurre nella stessa direzione','le tracce lasciate dal gruppo non sono più leggibili'],
+   fauna:[ctx.species?`la presenza di ${ctx.species.toLowerCase()} blocca il passaggio`:'un animale selvatico compare lungo il cammino','movimenti nella vegetazione costringono il gruppo a fermarsi'],
+   isolamento:['i punti di riferimento conosciuti sono ormai lontani','la distanza dal campo pesa sulle decisioni del gruppo','le tracce del ritorno diventano sempre meno sicure','la stanchezza e le scorte ridotte rendono il cammino più incerto']
+  };
+  const list=sets[event]||['una difficoltà locale interrompe il cammino'];return list[Math.floor(expeditionEventRand(e,71)*list.length)%list.length];
+ }
+};
+function expeditionInformationEvent(source,context={}){
+ const event=S.unifiedCatalog?.events?.find(e=>e.triggerSource===source&&e.delivery==='chronicle');if(!event)return false;
+ const text=String(event.text||'').replaceAll('{{regione}}',context.region?displayName(context.region):'una regione lontana').replaceAll('{{dettaglio}}',context.detail||'una difficoltà del viaggio').replaceAll('{{specie}}',context.species?` riconducibili a ${context.species.toLowerCase()}`:'');
+ note('cronaca',event.title,text,context.region||null);return true;
+}
+function expeditionEventContext(e,id){
+ const r=reg(id),m=EXCEL_REGION_MODEL.regions[id];if(!r||!m)return null;
+ const risk=DangerEngine.assess(id,{from:e.from,crew:e.survivors,depth:e.depth,travelDays:e.travelDays,duration:e.expectedDays,remainingDays:remainingExpeditionDays(e),food:e.food,injured:e.injured,skill:e.departureSkill,equipment:e.departureEquipment});
+ const animals=Object.entries(r.faunaState?.populations||{}).filter(([name,p])=>p.value>0&&EXCEL_FAUNA_MODEL.species[name]);
+ const aggressive=animals.filter(([name,p])=>EXCEL_FAUNA_MODEL.species[name].aggressivita>=20 && p.value/Math.max(1,m.areaKm2)>=.008);
+ const unknown=animals.filter(([name])=>!['tracce','avvistamento','conosciuta','studiata'].includes(r.faunaKnowledge?.[name]||'ignoto'));
+ return {id,r,m,risk,aggressive,unknown,level:Math.max(0,FishingEngine.waterLevel(m)),remaining:remainingExpeditionDays(e),terrain:EXCEL_CIV_MODEL.terrain[m.terreno]||{},phase:e.phase};
+}
+function expeditionEventPresentation(p){
+ const native=EXP_EVENTS[p.eventId];if(!native)return null;
+ const map={sentiero:'spedizione-ostacolo-sentiero',acqua:'spedizione-difficolta-acqua',orientamento:'spedizione-perdita-orientamento',fauna:'spedizione-incontro-fauna',isolamento:'spedizione-isolamento'};
+ const declared=S.unifiedCatalog?.events?.find(e=>e.mode==='registry'&&e.delivery==='decision'&&e.id===map[p.eventId]&&e.triggerSource==='expedition.incident.'+p.eventId);
+ // Compatibilità salvataggi: nessun testo nativo ricompare se il progetto editoriale manca.
+ if(!declared)return {title:'Decisione di sicurezza della spedizione',text:'La definizione editoriale di questo incidente non è disponibile. Il gruppo può procedere con la soluzione prudente prevista dal motore.',choices:[['Adottare la soluzione prudente','Il motore applicherà una sola volta la conseguenza conservativa prevista per questo pericolo.']]};
+ const species=p.context?.species,known=species&&civilizationSpeciesRecognition(species)>=2,animal=known?`Il gruppo riconosce ${species.toLowerCase()}. `:'';
+ const render=v=>String(v||'').replaceAll('{{dettaglio}}',p.context?.narrativeDetail||'Una difficoltà locale interrompe il cammino').replaceAll('{{specie}}',species||'un animale').replaceAll('{{regione}}',p.context?.region?displayName(p.context.region):'la regione');
+ const choices=declared.choices.map(c=>[render(c.label),render(c.description)]);
+ if(p.context?.phase==='return'&&['sentiero','acqua','orientamento'].includes(p.eventId)&&choices[2])choices[2]=['Procedere con maggiore cautela','Si impiegano altre albe per affrontare il viaggio di ritorno.'];
+ return {title:render(declared.title),text:(p.eventId==='fauna'?animal:'')+render(declared.text||''),choices};
+}
+function expeditionRecordObservation(e,region,key,progress,species=null){
+ if(!Array.isArray(e.eventObservations))e.eventObservations=[];
+ e.eventObservations.push({region,key,progress:Math.max(0,Number(progress)||0),species:species||null,day:S.day});
+}
+function expeditionLoss(e,reason,lethality=0,injury=0,salt=1){
+ if(e.survivors<=0)return;
+ const protection=clamp(.30*(e.departureSkill||0)/100+.22*(e.departureEquipment||0)+.07*Math.max(0,e.survivors-2),0,.54);
+ const hazard=clamp((Number(e.riskLastIndex)||0)/100,.05,1);
+ const injuryChance=clamp(injury*(.65+.35*hazard)*(1-protection),0,.85);
+ const deathChance=clamp(lethality*(.5+.5*hazard)*(1-protection),0,.35);
+ const roll=expeditionEventRand(e,200+salt);
+ if(roll<deathChance){e.survivors=Math.max(0,e.survivors-1);e.eventDeaths=(e.eventDeaths||0)+1;DemographySeasonEngine.recordDeath('journey',1,e.from,{expeditionId:e.id,region:e.region,reason});e.injured=Math.min(e.injured||0,e.survivors);expLog(e,'perdita',`Uno degli esploratori ha perso la vita: ${reason}.`);return;}
+ if(roll<deathChance+injuryChance){e.injured=Math.min(e.survivors,(e.injured||0)+1);e.delay=Math.max(0,e.delay||0)+1;expLog(e,'ferita',`Un esploratore è rimasto ferito: ${reason}. Il gruppo deve rallentare.`);return;}
+ expLog(e,'evento',`Il gruppo ha superato il pericolo senza perdite: ${reason}.`);
+}
+function applyExpeditionEventChoice(e,p,index){
+ const event=p.eventId,region=p.context?.region||e.region,species=p.context?.species||null;
+ e.triggered=e.triggered||[];if(!e.triggered.includes(event))e.triggered.push(event);
+ if(event==='sentiero'){
+  if(index===0){e.delay+=2;expeditionRecordObservation(e,region,'percorsi',3);expLog(e,'evento','Gli esploratori hanno cercato una via meno impegnativa, perdendo tempo ma imparando a leggere il territorio.');}
+  else if(index===1){expeditionLoss(e,'attraversamento difficoltoso',.065,.28,11);expeditionRecordObservation(e,region,'pericoli',2);}
+  else {if(e.phase==='return'){e.delay+=2;expLog(e,'evento','La spedizione rallenta per affrontare l’ultimo tratto con cautela.');}else requestReturn(e,'La missione è stata interrotta per evitare un passaggio troppo rischioso.');}
+ }else if(event==='acqua'){
+  if(index===0){e.delay+=2;expeditionRecordObservation(e,region,'acqua',4);expLog(e,'evento','Il gruppo dedica altre albe alla ricerca di condizioni più favorevoli.');}
+  else if(index===1){expeditionLoss(e,'difficoltà nel territorio povero d’acqua',.025,.18,23);}
+  else {if(e.phase==='return'){e.delay+=2;expLog(e,'evento','Durante il ritorno il gruppo procede più lentamente.');}else requestReturn(e,'La scarsità di acque interne spinge il gruppo a interrompere la ricerca.');}
+ }else if(event==='orientamento'){
+  if(index===0){e.delay+=2;expeditionRecordObservation(e,region,'percorsi',5);expLog(e,'evento','Gli esploratori si fermano a interpretare i riferimenti del terreno.');}
+  else if(index===1){if(expeditionEventRand(e,243)<.55){e.delay+=2;expLog(e,'evento','Il gruppo deve correggere una deviazione, perdendo albe preziose.');}else expeditionLoss(e,'percorso incerto',.025,.16,31);}
+  else {if(e.phase==='return'){e.delay+=3;expLog(e,'evento','Il ritorno viene affrontato con prudenza.');}else requestReturn(e,'Il gruppo rinuncia a proseguire la ricerca per evitare di perdersi.');}
+ }else if(event==='fauna'){
+  e.predatorEncounters=(e.predatorEncounters||0)+1;
+  if(species){if(!Array.isArray(e.predatorSpecies))e.predatorSpecies=[];if(!e.predatorSpecies.includes(species))e.predatorSpecies.push(species);}
+  if(index===0){e.delay+=1;expLog(e,'evento','Gli esploratori si allontanano senza provocare gli animali.');}
+  else if(index===1){expeditionRecordObservation(e,region,'fauna',5,species);expeditionLoss(e,'osservazione ravvicinata di animali',.018,.17,47);}
+  else {expeditionLoss(e,'contatto con animali potenzialmente aggressivi',.13,.38,57);expeditionRecordObservation(e,region,'pericoli',3);}
+ }else if(event==='isolamento'){
+  if(index===0){e.delay+=2;e.foragingDays=(e.foragingDays||0)+2;e.foragingSession={started:S.day,days:0,found:0,consumed:0,region,planned:2};expLog(e,'evento','Il gruppo decide di fermarsi per due albe a cercare alimenti nel territorio. Il risultato dipenderà dalle risorse disponibili.');}
+  else if(index===1){e.delay=Math.max(0,e.delay-1);expeditionLoss(e,'sforzo durante il viaggio con poche scorte',.05,.22,61);}
+  else {const drop=Math.min(e.carriedEquipment||0,Math.max(0,(e.carriedEquipment||0)*.35));e.carriedEquipment=Math.max(0,(e.carriedEquipment||0)-drop);if(e.phase!=='return')requestReturn(e,'La spedizione interrompe la ricerca e si concentra sul rientro.');expLog(e,'evento',drop>0?'Per alleggerire il carico sono state abbandonate alcune attrezzature.':'La spedizione rinuncia ad ulteriori rischi per tornare al campo.');}
+ }
+ // Solo la risoluzione nativa applica il ritardo editoriale; non alterare la produzione di conoscenza.
+ const extraDelay=S.unifiedCatalog?.events?.find(x=>x.id==='sped-'+event)?.expeditionExtraDelay??0;
+ if(extraDelay>0)e.delay+=extraDelay;
+ // Le scelte non trasferiscono anticipatamente esperienza o conoscenze al campo.
+}
+function commitExpeditionEventObservations(e){
+ for(const obs of (e.eventObservations||[])){
+  const r=reg(obs.region),d=def(obs.region);if(!r||!d)continue;
+  const k=ensureKnowledge(r),item=k[obs.key];if(!item)continue;
+  item.progress=Math.max(0,item.progress+(obs.progress||0));
+  item.level=clamp(Math.max(item.level,item.progress>=62?3:item.progress>=30?2:item.progress>=12?1:0),0,3);
+  item.lastObserved=S.day;item.reliability=Math.max(item.reliability,.7);r.lastObserved=S.day;
+  if(obs.species&&r.faunaState?.populations?.[obs.species]?.value>0){
+   r.faunaKnowledge=r.faunaKnowledge||{};
+   FaunaKnowledgeV138.record(r,obs.region,obs.species,'tracce','spedizione');
+  }
+  refreshDynamicKnowledgeState(d,r);r.known=derivedKnownLevel(r);
+ }
+}
+function resolveAutomaticExpeditionEvent(e,event,ctx){
+ if(event==='condizioni'){e.delay+=1;const detail='condizioni stagionali e locali rendono il cammino più lento';expLog(e,'evento',NativeSlots.apply('condizioni-avverse/intro','Le condizioni stagionali e climatiche rallentano la spedizione.'));expeditionInformationEvent('expedition.notice.adverse-conditions',{region:ctx.id,detail});expeditionRecordObservation(e,ctx.id,'pericoli',S.unifiedCatalog?.events?.find(x=>x.id==='condizioni-avverse')?.nativeThreshold??3);}
+ if(event==='tracce'){
+  const sorted=ctx.unknown.slice().sort((a,b)=>b[1].value-a[1].value);
+  const name=sorted[0]?.[0];if(name){expeditionRecordObservation(e,ctx.id,'fauna',S.unifiedCatalog?.events?.find(x=>x.id==='tracce-nel-territorio')?.nativeThreshold??4,name);expLog(e,'osservazione',NativeSlots.apply('tracce-nel-territorio/intro','Gli esploratori rilevano impronte di animali non ancora identificati.'));}
+ }
+ if(event==='materiali'){expeditionRecordObservation(e,ctx.id,'materiali',S.unifiedCatalog?.events?.find(x=>x.id==='materiali-superficiali-osservati')?.nativeThreshold??4);expLog(e,'osservazione',NativeSlots.apply('materiali-superficiali-osservati/intro','La ricognizione permette di riconoscere alcune caratteristiche dei materiali superficiali della regione.'));}
+}
+function triggerExpeditionEvent(e,id){
+ if(S.pending||e.survivors<=0)return false;
+ if(!Array.isArray(e.triggered))e.triggered=[];
+ const ctx=expeditionEventContext(e,id);if(!ctx)return false;
+ const known=e.triggered,pressure=Math.max(0,e.riskPressure||0);
+ // Opportunità conoscitive non devono dipendere dalla pericolosità.
+ if(e.phase==='search'&&!known.includes('tracce')&&ctx.unknown.length&&expeditionEventRand(e,3)<(e.objective==='fauna'?.20:.085)){
+  known.push('tracce');resolveAutomaticExpeditionEvent(e,'tracce',ctx);e.riskPressure*=EXP_EVENT_RULES.postEventResidual;return true;
+ }
+ if(e.phase==='search'&&!known.includes('materiali')&&(ctx.terrain.materiali||0)>.25&&expeditionEventRand(e,7)<(e.objective==='materiali'?.15:.045)){
+  known.push('materiali');resolveAutomaticExpeditionEvent(e,'materiali',ctx);e.riskPressure*=EXP_EVENT_RULES.postEventResidual;return true;
+ }
+ if(pressure<EXP_EVENT_RULES.minPressure)return false;
+ if(expeditionEventRand(e,11)>=clamp(.06+(pressure-12)*.006,.06,.58))return false;
+ const comp=ctx.risk?.components||{},opts=[];
+ function candidate(key,allowed,weight){if(allowed&&!known.includes(key)&&weight>0)opts.push({key,weight});}
+ candidate('sentiero',(ctx.terrain.esplorabilita??1)<.95,Math.max(0,(comp.terreno||0))*.90);
+ candidate('condizioni',(ctx.risk?.seasonMultiplier||1)>=1.2||comp.stagione>=40,Math.max(0,(comp.stagione||0))*.80);
+ candidate('acqua',ctx.level<=1,Math.max(0,(comp.acqua||0))*.65);
+ candidate('orientamento',ctx.r.knowledge?.percorsi?.level<2&&(ctx.terrain.esplorabilita??1)<.92,Math.max(0,(comp.orientamento||0))*.75);
+ candidate('fauna',ctx.aggressive.length>0,Math.max(0,(comp.fauna||0))*1.3);
+ const foodNeed=e.survivors*DAILY_RATION*Math.max(1,ctx.remaining);
+ candidate('isolamento',foodNeed>0&&e.food/foodNeed<.75&&ctx.risk?.components?.isolamento>=20,Math.max(0,(comp.isolamento||0))*.9);
+ const eligible=opts.filter(x=>EXP_EVENTS[x.key]?.kind==='auto'||(e.eventDecisionCount||0)<EXP_EVENT_RULES.maxDecisionEvents);
+ if(!eligible.length)return false;
+ let r=expeditionEventRand(e,13)*eligible.reduce((n,x)=>n+x.weight,0),selected=eligible.at(-1)?.key;
+ for(const o of eligible){r-=o.weight;if(r<=0){selected=o.key;break;}}
+ const event=EXP_EVENTS[selected];if(!event)return false;
+ e.riskPressure*=EXP_EVENT_RULES.postEventResidual;
+ if(event.kind==='auto'){known.push(selected);resolveAutomaticExpeditionEvent(e,selected,ctx);return true;}
+ const species=selected==='fauna'?ctx.aggressive.slice().sort((a,b)=>b[1].value*EXCEL_FAUNA_MODEL.species[b[0]].aggressivita-a[1].value*EXCEL_FAUNA_MODEL.species[a[0]].aggressivita)[0]?.[0]:null;
+ const pending={kind:'expedition',eventId:selected,expeditionId:e.id,context:{region:id,species,phase:e.phase,riskPressure:pressure,survivors:e.survivors,food:e.food,remainingDays:ctx.remaining},day:S.day};
+ pending.context.narrativeDetail=ExpeditionNarrativeDetail.choose(e,selected,{...ctx,species});
+ // Senza scelta nell'Atlante il rischio rimane simulato, ma non viene aperta una finestra nativa.
+ const catalogueIds={sentiero:'spedizione-ostacolo-sentiero',acqua:'spedizione-difficolta-acqua',orientamento:'spedizione-perdita-orientamento',fauna:'spedizione-incontro-fauna',isolamento:'spedizione-isolamento'};
+ const hasEditorialDecision=S.unifiedCatalog?.events?.some(x=>x.mode==='registry'&&x.delivery==='decision'&&x.id===catalogueIds[selected]&&x.triggerSource==='expedition.incident.'+selected&&Array.isArray(x.choices)&&x.choices.length===3);
+ if(!hasEditorialDecision){
+  // Prima opzione del motore: via prudente. Evita il blocco di partita e il fallback narrativo.
+  known.push(selected);applyExpeditionEventChoice(e,pending,0);
+  expLog(e,'evento','Incidente gestito automaticamente con la scelta prudente: evento editoriale assente.');
+  return true;
+ }
+ e.eventDecisionCount=(e.eventDecisionCount||0)+1;known.push(selected);S.pending=pending;expLog(e,'evento','La spedizione incontra una difficoltà e attende una decisione.');
+ return true;
+}
+function processExpeditionDay(e){
+ const m=EXP_MODES[e.mode]||EXP_MODES.ordinaria,destination=reg(e.region);if(!destination)return true;
+ const currentRegion=reg(RouteEngine.dailyRegion(e))||destination;
+ // La fase di viaggio deve rispettare il calcolo reale del piano, non i
+ // vecchi giorni fissi della modalità dimostrativa (4 anziché, ad es., 7).
+ const travelDays=Math.max(1,Number(e.travelDays)||m.travelDays);
+ const consumption=e.survivors*DAILY_RATION;e.food=Math.max(0,e.food-consumption);
+ // Le soste deliberate impiegano due albe nella ricerca effettiva di cibo.
+ // Ogni alba costa provviste e mantiene la normale esposizione al rischio.
+ const dedicated=Boolean(e.foragingSession&&e.foragingDays>0&&e.delay>0);
+ const forage=expeditionForageDay(e,currentRegion,dedicated);
+ e.food+=forage;e.foraged=(e.foraged||0)+forage;
+ if(dedicated){
+  e.foragingSession.days++;e.foragingSession.found+=forage;
+  e.foragingSession.consumed+=consumption;
+  e.foragingDays--;
+  if(e.foragingDays<=0)finishExpeditionForaging(e);
+ }
+ if(e.food<=0&&e.survivors>0){e.hungerDays=(e.hungerDays||0)+1;if(expRand(e,70)<clamp(.08+e.hungerRisk+e.hungerDays*.04,0,.8)){e.survivors=Math.max(0,e.survivors-1);e.eventDeaths=(e.eventDeaths||0)+1;DemographySeasonEngine.recordDeath('journey',1,e.from,{expeditionId:e.id,region:e.region,reason:'fame'});expLog(e,'perdita','La fame ha causato una perdita durante la spedizione.');}}
+ RiskPressureEngine.accrue(e);
+ if(e.survivors<=0)return true;
+ const delayedToday=e.delay>0;
+ if(delayedToday)e.delay--;
+ triggerExpeditionEvent(e,currentRegion.id);
+ if(S.pending)return false;
+ if(!delayedToday&&e.phase==='outbound'){e.phaseProgress++;if(e.phaseProgress>=travelDays){e.phase='search';e.phaseProgress=0;expLog(e,'fase','Il gruppo ha raggiunto la regione e ha iniziato l’esplorazione.');}}
+ else if(!delayedToday&&e.phase==='search'){
+  if(e.survivors>0)accrueExpeditionLearning(e);
+  e.searchProgress++;if(e.searchProgress>=e.searchTarget){e.phase='return';e.phaseProgress=0;expLog(e,'fase','La ricerca è terminata e il gruppo ha iniziato il ritorno.');}}
+ else if(!delayedToday&&e.phase==='return'){e.phaseProgress++;if(e.phaseProgress>=travelDays||e.survivors<=0)return true;}
+ if(e.survivors<=0)return true;
+ return false;
+}
+function showRename(){const id=ui.selected;if(reg(id).known===0)return;openModal(modalShell('LA MEMORIA DEI LUOGHI','Dare un nome al territorio',`<p>Le comunità iniziano a riconoscere i luoghi attraverso i propri racconti. Come chiamerai questa regione?</p><label for="newRegionName">Nome assegnato dalla civiltà</label><input id="newRegionName" class="modal-input" maxlength="35" value="${esc(officialRegionName(id))}"><div class="modal-actions"><button class="btn-outline" data-close="1">Annulla</button><button class="btn-main" id="confirmRename">Assegna nome</button></div>`));}
+// v1.36: colonizzazione, migrazione, abbandono e portatori utilizzano
+// lo stesso pianificatore geografico delle spedizioni, senza durata fissa.
+// La durata viene fissata alla partenza e conservata nel salvataggio.

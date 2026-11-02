@@ -1,0 +1,48 @@
+const SeedReservePolicy={
+ settings(){
+  if(!S.settings||typeof S.settings!=='object')S.settings={};
+  const raw=S.settings.seedReserve||{};
+  const percent=raw.emergency==='free'?0:clamp(Number(raw.percent)||0,0,100);
+  const emergency=['protected','shortage','free'].includes(raw.emergency)?raw.emergency:'protected';
+  return {percent,emergency};
+ },
+ apply(r){
+  const cfg=this.settings();
+  for(const id of Object.keys(BotanicalSpeciesCatalog)){
+   const total=FoodLotEngine.reservable(r,id).reduce((n,lot)=>n+lot.quantity,0);
+   // La percentuale stabilisce un minimo da accantonare quando viene scelta,
+   // non una quota da ridurre ogni giorno dopo il consumo delle scorte libere.
+   // Le perdite fisiche continuano a ridurre la riserva nei singoli lotti.
+   const current=FoodLotEngine.reserved(r,id);
+   const stamp=cfg.percent+'|'+cfg.emergency;
+   if(!r.seedReserveApplied||typeof r.seedReserveApplied!=='object')r.seedReserveApplied={};
+   const previous=r.seedReserveApplied[id];
+   const explicitChange=previous!==stamp;
+   if(explicitChange){
+    if(r.seedReserveShortageReleased)delete r.seedReserveShortageReleased[id];
+    FoodLotEngine.reserve(r,id,total*cfg.percent/100);
+    r.seedReserveApplied[id]=stamp;
+   }else if(cfg.emergency!=='shortage'||!r.seedReserveShortageReleased?.[id]){
+    // Riserve esistenti intoccabili dal consumo; nuove scorte possono
+    // portare l'accantonamento fino alla percentuale richiesta.
+    FoodLotEngine.reserve(r,id,Math.max(current,total*cfg.percent/100));
+   }
+  }
+ },
+ releaseForShortage(r,needed){
+  const cfg=this.settings();
+  if(cfg.emergency!=='shortage'||needed<=0)return 0;
+  let left=needed,freed=0;
+  const lots=FoodLotEngine.ensure(r).filter(x=>(x.reserved||0)>0).sort((a,b)=>a.createdDay-b.createdDay);
+  for(const lot of lots){const n=Math.min(left,lot.reserved||0);lot.reserved-=n;left-=n;freed+=n;if(left<=1e-9)break;}
+  if(freed>0){
+   if(!r.seedReserveShortageReleased||typeof r.seedReserveShortageReleased!=='object')r.seedReserveShortageReleased={};
+   for(const lot of lots)if(lot.speciesId)r.seedReserveShortageReleased[lot.speciesId]=true;
+  }
+  return freed;
+ },
+ available(r){return FoodLotEngine.ensure(r).reduce((n,lot)=>n+Math.max(0,lot.quantity-(lot.reserved||0)),0);}
+};
+/* Fase B: proprieta persistenti per lotto e deterioramento unico. Le unita di cibo
+ * restano equivalenti nutrizionali: l'essiccazione NON distrugge calorie per
+ * evaporazione. Nessuna simulazione di un clima interno. */

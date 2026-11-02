@@ -1,5 +1,8 @@
 # Mio Civ — Kit di sviluppo condiviso
 
+> **Istruzioni correnti (2 novembre 2026):** la Fase 5 unificata dispone di sorgenti riproducibili in `ModularizzazioneFase5/src/`. Controllare sempre `MANIFEST.json` per distinguere la fonte tecnica ufficiale dall'HTML standalone ufficiale; la precedente struttura a due HTML in `Modularizzazione/` e l'albero illustrato più sotto sono **storici**. Prima di qualsiasi modifica leggere `Documentazione/ISTRUZIONI_IA.md`, `ARCHITETTURA.md`, `STATO_PROGETTO.md` e il README della cartella sorgenti.
+
+
 **Edizione dell'archivio di sviluppo:** 1.1 · **Data dello snapshot:** 18 ottobre 2026  
 **Gioco di riferimento:** v1.61, *Coorti, nutrizione e tradizioni*, compatibile con l’Atlante v3.1.  
 **Atlante di riferimento:** v3.1, *L’Uno e i Molti allineato*, con ID stabili.  

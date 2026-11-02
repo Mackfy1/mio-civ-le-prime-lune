@@ -1,0 +1,17 @@
+const CaptureEngine={
+  available(r){return Object.entries(r?.faunaState?.populations||{}).filter(([n,p])=>{const sp=EXCEL_FAUNA_MODEL.species[n];return sp&&p.value>=2&&(sp.addomesticabilita||0)>0&&S.domestication?.species?.[n]?.unlocked===true;});},
+  attempt(r,id,name,people=2){const c=CivEngine.ensure(r),p=r.faunaState?.populations?.[name],sp=EXCEL_FAUNA_MODEL.species[name];
+    if(!p||!sp||p.value<2)return {ok:false,text:'Non ci sono abbastanza esemplari.'};
+    if(!S.domestication?.species?.[name]?.unlocked)return {ok:false,text:'La specie richiede prima uno sblocco specifico tramite eventi.'};
+    const k=r.faunaKnowledge?.[name]||'ignoto',localKnowledge={ignoto:0,tracce:.15,avvistamento:.5,conosciuta:.8,studiata:1}[k]||0,sharedKnowledge=civilizationSpeciesKnowledgeFactor(name),knowledge=clamp(.55*localKnowledge+.45*sharedKnowledge,0,1);if(localKnowledge<.45)return {ok:false,text:'La presenza della specie non è ancora stata confermata abbastanza da organizzare una cattura.'};
+    const skill=clamp(Number(c.skills?.animali)||0,0,100)/100,hunt=clamp(Number(c.skills?.caccia)||0,0,100)/100;
+    const chance=clamp((sp.addomesticabilita||0)*(.15+.45*knowledge+.25*skill+.15*hunt),.02,.85);
+    const roll=rand(id+':capture:'+name+':'+S.day);const wounded=roll>chance&&roll<chance+.12;
+    if(roll<=chance){const h=LivestockEngine.herd(c,name);if(!h)return {ok:false,text:'Specie non valida.'};const count=Math.min(p.value,Math.max(1,Math.floor(1+chance*3)));p.value-=count;h.count+=count;h.historicMax=Math.max(h.historicMax,h.count);h.state='Contenuta';h.management=true;h.grazing=false;BreedingDiscovery.mark();return {ok:true,count,text:`${count} esemplari di ${name} sono stati catturati e trasferiti alla mandria.`};}
+    if(wounded)c.morale=clamp(c.morale-.5,0,100);return {ok:false,text:wounded?'La cattura fallisce e alcuni partecipanti riportano ferite leggere.':'Gli animali sfuggono al tentativo di cattura.'};
+  }
+};
+
+/* v1.62.57 candidata — via diretta: iniziativa intenzionale, non una scelta di via negli eventi.
+ * Il tentativo sblocca soltanto l'accesso alla cattura, mai animali o progresso biologico.
+ * L'esperienza precedente richiede una mandria effettivamente gestita, non un flag narrativo. */

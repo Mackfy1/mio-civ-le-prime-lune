@@ -1,0 +1,6 @@
+const DEMOGRAPHY_FERTILITY=[
+ {from:16,to:20,rate:.050}, {from:20,to:25,rate:.180},
+ {from:25,to:30,rate:.225}, {from:30,to:35,rate:.205},
+ {from:35,to:40,rate:.130}, {from:40,to:45,rate:.040},
+ {from:45,to:50,rate:.004}
+];

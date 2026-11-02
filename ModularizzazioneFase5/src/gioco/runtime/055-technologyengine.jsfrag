@@ -1,0 +1,94 @@
+const TechnologyEngine={
+ definitions:{
+  'essiccazione':{name:'Essiccazione alimentare',workShare:.10,materialAnimal:0,wood:0,material:0},
+  'affumicatura':{name:'Conservazione mediante fumo',workShare:.10,materialAnimal:0,wood:.10,material:0},
+  'salatura':{name:'Conservazione mediante sale',workShare:.10,materialAnimal:0,wood:0,material:0},
+  'fermentazione':{name:'Fermentazione alimentare',workShare:.10,materialAnimal:0,wood:0,material:0},
+  'semina-intenzionale':{name:'Semina intenzionale',workShare:0,materialAnimal:0,wood:0,material:0,botanical:true},
+  'coltivazione-semplice':{name:'Coltivazione semplice',workShare:0,materialAnimal:0,wood:0,material:0,botanical:true},
+  'cucitura-pelli':{name:'Cucitura delle pelli',workShare:.10,materialAnimal:.35,wood:0,material:0},
+  'prime-abitazioni':{name:'Costruzione delle prime abitazioni',workShare:.10,materialAnimal:0,wood:.30,material:.20},
+  'ripari-durevoli':{name:'Ripari durevoli',workShare:.10,materialAnimal:0,wood:.20,material:.15},
+  'costruzione-terra-cruda':{name:'Costruzione in terra cruda',workShare:.12,materialAnimal:0,wood:.20,material:.15},
+  'mattoni-crudi-standardizzati':{name:'Mattoni crudi standardizzati',workShare:.12,materialAnimal:0,wood:.18,material:.12},
+  'muratura-pietra':{name:'Muratura in pietra',workShare:.14,materialAnimal:0,wood:.20,material:.10},
+  'progettazione-edilizia':{name:'Progettazione edilizia',workShare:.12,materialAnimal:0,wood:.15,material:.12},
+  'depositi-dedicati':{name:'Depositi dedicati',workShare:.10,materialAnimal:0,wood:.20,material:.15},
+  'forni':{name:'Forni',workShare:.10,materialAnimal:0,wood:.20,material:.20},
+  'carbone-vegetale':{name:'Carbone vegetale',workShare:.10,materialAnimal:0,wood:.35,material:0},
+  'ceramica':{name:'Ceramica',workShare:.10,materialAnimal:0,wood:.10,material:.25},
+  'metallurgia-rame':{name:'Metallurgia del rame',workShare:.12,materialAnimal:0,wood:.10,material:.30}
+ },
+ ensure(id,state=S){
+  if(!this.definitions[id])return null;
+  if(!state.technologyProgress||typeof state.technologyProgress!=='object')state.technologyProgress={};
+  let t=state.technologyProgress[id];
+  if(!t||typeof t!=='object')t=state.technologyProgress[id]={};
+  if(!Number.isFinite(Number(t.progress))){
+   // Compatibilita' con l'esperienza gia' raccolta nella Cucitura.
+   t.progress=Math.max(0,(Number(t.evidence)||0)+(Number(t.craftPractice)||0));
+  }
+  t.progress=Math.max(0,Number(t.progress)||0);
+  t.discovered=t.discovered===true||t.knowledge==='known';
+  t.experimentAvailable=t.experimentAvailable===true;
+  t.experimentEnabled=t.experimentAvailable&&!t.discovered&&t.experimentEnabled===true;
+  t.knowledge=t.discovered?'known':'unknown';
+  return t;
+ },
+ available(id,state=S){return this.ensure(id,state)?.experimentAvailable===true;},
+ known(id,state=S){return this.ensure(id,state)?.discovered===true;},
+ unlockExperiment(id,state=S){const t=this.ensure(id,state);if(!t||t.discovered)return false;t.experimentAvailable=true;return true;},
+ authorize(id,enabled,state=S){const t=this.ensure(id,state);if(!t||!t.experimentAvailable||t.discovered)return false;t.experimentEnabled=enabled===true;return true;},
+ progress(id,delta,state=S){const t=this.ensure(id,state);if(!t||t.discovered||!Number.isFinite(delta)||delta<=0)return false;t.progress+=delta;return true;},
+ discover(id,state=S){
+  const t=this.ensure(id,state);if(!t||t.discovered)return false;
+  t.discovered=true;t.knowledge='known';t.experimentEnabled=false;t.discoveredDay=state.day;
+  if(id==='prime-abitazioni'){if(!state.unlocked)state.unlocked={};state.unlocked.abitazioniRudimentali=true;}
+   if(id==='coltivazione-semplice'){if(!state.unlocked)state.unlocked={};state.unlocked.coltivazione=true;}
+  return true;
+ },
+ // Prenota un budget unico pari al 10% degli artigiani assegnati;
+ // se piu' sperimentazioni sono accese, lo divide in parti uguali.
+ experiment(r,c,shares){
+  const enabled=Object.keys(this.definitions).filter(id=>{const t=this.ensure(id);return !this.definitions[id].botanical&&t.experimentAvailable&&t.experimentEnabled&&!t.discovered;});
+  const capacity=Math.max(0,Number(shares.artigianato)||0)*.10;
+  if(!enabled.length||capacity<=0)return {workUsed:0,materialUsed:0,woodUsed:0,animalUsed:0,results:[]};
+  const result={workUsed:0,materialUsed:0,woodUsed:0,animalUsed:0,results:[]},slot=capacity/enabled.length;
+  for(const id of enabled){
+   const d=this.definitions[id],t=this.ensure(id);
+   const requiredAnimal=d.materialAnimal*slot,requiredMat=d.material*slot,requiredWood=d.wood*slot;
+   const affordable=Math.min(1,
+    requiredAnimal>0?Math.max(0,r.animalMaterial||0)/requiredAnimal:1,
+    requiredMat>0?Math.max(0,(r.material||0)-(r.animalMaterial||0))/requiredMat:1,
+    requiredWood>0?Math.max(0,r.wood||0)/requiredWood:1);
+   const work=Math.max(0,slot)*affordable;
+   if(work<=1e-9)continue;
+   const animal=d.materialAnimal*work,material=d.material*work,wood=d.wood*work;
+   r.material=Math.max(0,r.material-animal-material);
+   r.animalMaterial=Math.max(0,(r.animalMaterial||0)-animal);
+   r.wood=Math.max(0,r.wood-wood);
+   result.workUsed+=work;result.animalUsed+=animal;result.materialUsed+=animal+material;result.woodUsed+=wood;
+   t.progress+=Math.min(.6,work*.75);
+   // Accumula solo le prove pagate: il sorteggio avviene dopo TUTTI gli insediamenti.
+   if(t.trialDay!==S.day){t.trialDay=S.day;t.trialWork=0;}
+   t.trialWork+=work;
+   result.results.push({id,success:false,work,material:animal+material,wood});
+  }
+  shares.artigianato=Math.max(0,(shares.artigianato||0)-result.workUsed);
+  return result;
+ },
+ // Chiamata una sola volta da tick dopo il lavoro di tutte le regioni.
+ finishDay(){
+  const discovered=[];
+  for(const id of Object.keys(this.definitions)){
+   const t=this.ensure(id);
+   if(this.definitions[id].botanical||t.discovered||t.trialDay!==S.day||!(t.trialWork>1e-9)||t.lastTrialDay===S.day)continue;
+   t.lastTrialDay=S.day;
+   const chance=t.progress>=8?clamp(.01+(t.progress-8)*.005,.01,.35)*Math.min(1,t.trialWork/.5):0;
+   if(chance>0&&Math.random()<chance&&this.discover(id))discovered.push(id);
+  }
+  return discovered;
+ }
+};
+/* Motore universale dei tentativi tecnologici: scelte dichiarate dall'Atlante,
+   costi atomici, lavoro reale dalla quota Artigianato, esiti ed evidenze persistenti. */

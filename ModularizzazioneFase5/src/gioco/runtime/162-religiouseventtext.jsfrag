@@ -1,0 +1,13 @@
+const ReligiousEventText={
+ apply(value){
+  const s=S.social||{},origin=s.religiousOrigin||{},belief=(s.beliefs||[]).find(x=>x.id==='prima-interpretazione')||{};
+  if(!s.formative?.religion)return String(value||'');
+  const row=SacredContext20.catalog().find(x=>x.id===origin.id)||{};
+  const item=origin.species||origin.title||row.title||'ciò che il popolo ha osservato';
+  const names={spiriti:'presenze invisibili',divinita:'una volontà superiore',sacro:'una forza sacra della natura',simbolico:'un ricordo condiviso'};
+  const text=String(value||'');
+  const replacements={'{{religione.nome}}':belief.name||names[belief.type]||'la propria credenza',
+   '{{religione.elemento}}':item,'{{religione.esperienza}}':String(origin.fragment||row.text||'Quell’esperienza continua ad alimentare racconti e domande.').replaceAll('{{specie}}',origin.species||item)};
+  return Object.entries(replacements).reduce((v,[key,repl])=>v.replaceAll(key,String(repl)),text);
+ }
+};

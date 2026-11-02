@@ -1,0 +1,87 @@
+const FaunaMetricsEngine={
+ limit:360,
+ known(r){return Object.keys(r.faunaKnowledge||{}).filter(n=>EXCEL_FAUNA_MODEL.species[n]&&['avvistamento','conosciuta','studiata'].includes(r.faunaKnowledge[n]));},
+ fields:['population','births','naturalDeaths','hungerDeaths','predationDeaths','hunted','migration'],
+ normalize(o){
+  const raw=o.faunaMetrics?.byRegion||{},byRegion={};
+  for(const [id,entries] of Object.entries(raw)){
+   if(!o.regions?.[id]||!Array.isArray(entries))continue;
+   const cleaned=[];
+   for(const item of entries){
+    const day=Number(item?.day);
+    if(!Number.isInteger(day)||day<1||day>Number(o.day)||(cleaned.length&&day<=cleaned.at(-1).day))continue;
+    if(!item.species||typeof item.species!=='object')continue;
+    const species={};
+    for(const [name,values] of Object.entries(item.species)){
+     if(!EXCEL_FAUNA_MODEL.species[name]||!values||typeof values!=='object')continue;
+     const v={};
+     for(const f of this.fields){const n=Number(values[f]);v[f]=Number.isFinite(n)?(f==='migration'?n:Math.max(0,n)):0;}
+     species[name]=v;
+    }
+    cleaned.push({day,species});
+   }
+   if(cleaned.length)byRegion[id]=cleaned.slice(-this.limit);
+  }
+  o.faunaMetrics={byRegion};
+ },
+ before(r){const pops=r.faunaState?.populations||{};return Object.fromEntries(Object.entries(pops).map(([n,p])=>[n,Math.max(0,Number(p.value)||0)]));},
+ captureRegion(r,id,before){
+  if(r.pop<=0||!before)return;
+  const names=Object.keys(r.faunaState?.populations||{}).filter(name=>EXCEL_FAUNA_MODEL.species[name]);
+  if(!names.length)return;
+  if(!S.faunaMetrics)S.faunaMetrics={byRegion:{}};
+  const byRegion=S.faunaMetrics.byRegion||(S.faunaMetrics.byRegion={}),history=byRegion[id]||(byRegion[id]=[]);
+  if(history.length&&history.at(-1).day===S.day)return;
+  const species={},pops=r.faunaState?.populations||{};
+  for(const name of names){
+   const p=pops[name]||{};const v={population:Math.max(0,Number(p.value)||0)};
+   for(const f of ['births','naturalDeaths','hungerDeaths','predationDeaths','hunted'])v[f]=Math.max(0,Number(p[f])||0);
+   v.migration=v.population-(Number(before[name])||0)-v.births+v.naturalDeaths+v.hungerDeaths+v.predationDeaths+v.hunted;
+   if(Math.abs(v.migration)<1e-8)v.migration=0;
+   species[name]=v;
+  }
+  history.push({day:S.day,species});
+  if(history.length>this.limit)history.splice(0,history.length-this.limit);
+ },
+ history(id){return S.faunaMetrics?.byRegion?.[id]||[];},
+ latest(id){return this.history(id).at(-1)||null;},
+ charts(id,name,days){
+  // Nessuna ricostruzione retroattiva: i dati del motore sono salvati soltanto quando il campo era abitato.
+  const source=this.history(id).filter(x=>x.species[name]).map(x=>({day:x.day,...x.species[name]}));
+  const title=esc(name);
+  return MetricsEngine.chart(`${name} · popolazione del modello`,[{key:'population',label:'Popolazione stimata'}],days,'animali stimati',source)+
+    MetricsEngine.chart(`${name} · nascite e perdite`,[{key:'births',label:'Nascite'},{key:'naturalDeaths',label:'Morti naturali'},{key:'hunted',label:'Prelievo venatorio'}],days,'animali / alba',source)+
+    MetricsEngine.chart(`${name} · altri fattori`,[{key:'hungerDeaths',label:'Morti per fame'},{key:'predationDeaths',label:'Morti per predazione'},{key:'migration',label:'Saldo migrazioni'}],days,'animali / alba',source);
+ },
+ panel(id){
+  const r=reg(id);if(!r||(r.known<2&&faunaDocumentedLevel(r)===0))return '';
+  const technical=!!S.settings.technical;
+  const known=this.known(r).sort((a,b)=>a.localeCompare(b,'it'));
+  if(!known.length&&!technical)return `<div class="region-block mc-fauna-panel"><h3>LA FAUNA DEL TERRITORIO</h3><p class="mc-fauna-note">${tracceVisibili(def(id),r).length?'Sono state trovate tracce, ma non è stata ancora riconosciuta alcuna specie.':'Non sono ancora stati registrati avvistamenti o tracce identificabili.'} La conoscenza generale del terreno non equivale a conoscere gli animali: una ricognizione dedicata alla fauna può aggiungere osservazioni. L’assenza di notizie non indica assenza di animali.</p></div>`;
+  const last=r.civ?.last?.lastAlba===S.day?r.civ.last:null;
+  const names=technical?[...new Set([...known,...Object.keys(r.faunaState?.populations||{})])].sort((a,b)=>a.localeCompare(b,'it')):known;
+  const observed=this.latest(id),current=observed?.day===S.day;
+  const cards=names.map(name=>{
+   const sp=EXCEL_FAUNA_MODEL.species[name];if(!sp)return '';
+   const p=r.faunaState?.populations?.[name],value=Math.max(0,Number(p?.value)||0);
+   const observedStatus=FaunaKnowledgeV138.impression(r,name),localChange=FaunaKnowledgeV138.localChange(r,name);
+   const localStage=r.faunaKnowledge?.[name]||'ignoto';
+   const breedingKnown=BreedingDiscovery.known();
+   const speciesKnowledgeHtml=`<div class="mc-fauna-knowledge${breedingKnown?' mc-fauna-knowledge--breeding':''}" aria-label="Conoscenza di ${esc(name)}"><div class="mc-fauna-knowledge-item"><span>Rilevamento in questa regione</span><strong>${esc(speciesKnowledgeLabel(localStage))}${localStage==='avvistamento'?' · nel passato':''}</strong></div><div class="mc-fauna-knowledge-item"><span>Conoscenza della specie · civiltà</span><strong>${esc(SpeciesExperience.format(name))}</strong></div>${breedingKnown?`<div class="mc-fauna-knowledge-item"><span>Allevamento della specie · civiltà</span><strong>${esc(SpeciesExperience.format(name,'breeding'))}</strong></div>`:''}</div>`;
+
+   const history=FaunaKnowledgeV138.reports(r,name,S.day-90);
+   const huntingToday=history.some(x=>x.day===S.day&&x.source==='caccia'&&x.kind==='avvistamento');
+   const huntText=r.pop<=0?'Non vi è un campo abitato in questa regione':!last?'Nessuna alba di lavoro trascorsa':huntingToday?'Incontro segnalato durante la caccia':Number(last.workByActivity?.caccia)>1e-5?'Nessun incontro segnalato dai cacciatori in quest’alba':'Nessuna battuta di caccia nell’ultima alba';
+   const line=`<div class="mc-fauna-card-summary"><span>Notizie: <b>${esc(observedStatus.label)}</b></span><span>${esc(huntText)}</span></div>`;
+   const tech=technical?`<div class="mc-fauna-tech"><span><b>Dati interni del motore ecologico, non conosciuti dalla comunità:</b> popolazione simulata ${fmt(value,2)} · alimentazione ${esc(sp.dieta)} · priorità venatoria ${huntPriority(effectiveHunt(id)?.[name])||'—'}</span>${current&&observed?.species?.[name]?(()=>{const v=observed.species[name];return `<span>Nascite ${fmt(v.births,3)} · morti naturali ${fmt(v.naturalDeaths,3)} · fame ${fmt(v.hungerDeaths,3)} · predazione ${fmt(v.predationDeaths,3)} · caccia ${fmt(v.hunted,3)} · saldo migrazioni ${fmt(v.migration,3)}</span>`;})():''}<span>Testimonianze registrate nelle ultime 90 albe: ${history.length}. La loro assenza non implica assenza di animali.</span></div>`:'';
+   return `<div class="mc-fauna-card"><div class="mc-fauna-card-header"><strong>${esc(name)}</strong><span>${esc(sp.dieta)}</span></div>${speciesKnowledgeHtml}${line}<p class="mc-fauna-note">${esc(observedStatus.detail)}</p>${localChange?`<p class="mc-fauna-note">${esc(localChange)}</p>`:''}${tech}</div>`;
+  }).join('');
+  const speciesKnowledgeHint='<p class="mc-fauna-knowledge-help">'+(BreedingDiscovery.known()?'Il rilevamento appartiene a questa regione. La conoscenza della specie e l’esperienza nell’allevamento sono condivise dalla civiltà, ma sono competenze distinte.':'Il rilevamento appartiene a questa regione; la conoscenza della specie è condivisa dalla civiltà. Un animale conosciuto non è necessariamente presente qui.')+'</p>';
+  const note='<p class="mc-fauna-note">Queste sono testimonianze di caccia, raccolta, incontri e spedizioni. Descrivono soltanto i luoghi frequentati dalla comunità: non sono un censimento della fauna, e l’assenza di notizie non dimostra che una specie sia scomparsa. Le sagome sbiadite sulla mappa ricordano avvistamenti storici, non confermano presenze attuali.</p>';
+  const graphs=technical?'<p class="mc-fauna-note"><b>Vista tecnica:</b> i grafici mostrano stime interne del motore ecologico, non avvistamenti della popolazione. Possono contenere valori frazionari e serie incomplete; fuori dai campi abitati il motore continua a evolvere anche senza registrazioni storiche.</p>'+names.map(n=>`<details class="mc-fauna-charts"><summary>Grafici ecologici · ${esc(n)}</summary>${this.charts(id,n,90)}<details class="mc-chart-details"><summary>Confronta 360 albe</summary>${this.charts(id,n,360)}</details></details>`).join(''):'';
+  return `<div class="region-block mc-fauna-panel"><h3>LA FAUNA DEL TERRITORIO</h3>${r.pop<=0?'<p class="mc-fauna-note">La comunità non vive qui, ma conserva le informazioni riportate dalle spedizioni rientrate. Le notizie non sono aggiornate quotidianamente.</p>':''}${note}${speciesKnowledgeHint}<div class="mc-fauna-list">${cards||'<p class="mc-fauna-note">Non sono disponibili conoscenze faunistiche recenti.</p>'}</div>${graphs}</div>`;
+ }
+};
+
+/* Allevamento B — panoramica locale in sola lettura, senza normalizzazioni né mutazioni. */
+/* Allevamento D1 — trasferimento atomico autorizzato: nessuna cattura automatica. */

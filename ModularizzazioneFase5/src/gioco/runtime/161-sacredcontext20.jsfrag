@@ -1,0 +1,25 @@
+const SacredContext20={
+ savedOrigin(){return S.social?.religiousOrigin||null;},
+ catalog(){try{const o=S?.sacredContextCatalog||JSON.parse(document.getElementById('sacredContextCatalogData').textContent);return o.schema==='miociv-sacred-contexts/1.0'&&Array.isArray(o.contexts)?o.contexts:[];}catch(_){return []; }},
+ candidates(){
+  const native=SocialEngine.religiousCandidates(),primary=SocialEngine.inhabited();
+  if(!primary)return [];
+  const byTheme=theme=>native.find(c=>c.theme===theme),water=byTheme('water'),land=byTheme('land'),rare=byTheme('rare'),hunted=byTheme('hunted'),predator=byTheme('predator');
+  const faunaKnown=Object.entries(primary.faunaKnowledge||{}).filter(([name,stage])=>['avvistamento','conosciuta','studiata'].includes(stage)&&Number(primary.faunaState?.populations?.[name]?.value)>0);
+  const massive=faunaKnown.sort((a,b)=>Number(primary.faunaState.populations[b[0]].value)-Number(primary.faunaState.populations[a[0]].value))[0];
+  const kind={preda:hunted,raro:rare,maestoso:massive?{kind:'fauna',species:massive[0],regionId:primary.id}:null,meteo:byTheme('weather'),terra:land,fiumi:water,fuoco:byTheme('fire'),alberi:byTheme('vegetation'),montagne:land&&['Montagna','Collina'].includes(land.terrain)?land:null,sorgenti:water&&/sorgent|cascat/i.test(String(water.subject))?water:null,fulmini:null};
+  // Fulmini ed eclissi richiedono una osservazione reale: non li inventiamo.
+  return this.catalog().filter(item=>item.enabled&&Number.isFinite(item.weight)&&item.weight>0).flatMap(item=>{
+   const contextual=Object.hasOwn(kind,item.id)?kind[item.id]:{};
+   if(!contextual)return [];
+   if(item.id==='antenati'&&!(Number(S.social?.experiences?.predatorIncidents?.dead)>0)&&!S.feed?.some(f=>/morte|decesso|defunt/i.test(String(f.text||''))))return [];
+   const subject=(contextual&&contextual.species)||({'sole':'il Sole','luna':'la Luna','stagioni':'le stagioni','donne':'la nascita','grotte':'le grotte','stelle':'le stelle','sogni':'i sogni','ciclo':'la vita e la morte'}[item.id])||contextual.subject||item.title.toLowerCase();
+   return [{id:item.id,theme:item.id,kind:item.group,subject,species:contextual.species||null,regionId:contextual.regionId||primary.id,weight:item.weight,title:item.title,fragment:item.text,evidence:contextual.evidence||null}];
+  });
+ },
+ choose(){const candidates=this.candidates();if(!candidates.length)return null;let draw=Math.random()*candidates.reduce((n,x)=>n+x.weight,0);for(const c of candidates){draw-=c.weight;if(draw<0)return JSON.parse(JSON.stringify(c));}return JSON.parse(JSON.stringify(candidates[candidates.length-1]));},
+ prose(ctx){return ctx?this.fragment(ctx):'';},
+ fragment(ctx){const source=String(ctx?.fragment||'');return source.replaceAll('{{specie}}',String(ctx?.species||ctx?.subject||'l’animale osservato'));},
+ compose(ctx,text){const narrative=String(text||'');if(narrative.includes('{{contesto_sacro}}'))return narrative.replaceAll('{{contesto_sacro}}',ctx?this.fragment(ctx):'Un’esperienza insolita ha lasciato nel popolo nuove domande.');return ctx?this.fragment(ctx)+'\n\n'+narrative:narrative;}
+};
+

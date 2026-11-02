@@ -1,0 +1,14 @@
+const EXP_MODES={
+ prudente:{travelDays:5,searchDays:8,info:.90,risk:.55,forage:.45,label:'Ricognizione prudente',desc:'Il gruppo privilegia la sicurezza, cerca regolarmente acqua e cibo e rinuncia più facilmente alle opportunità pericolose.'},
+ ordinaria:{travelDays:4,searchDays:7,info:.82,risk:1,forage:.30,label:'Esplorazione ordinaria',desc:'Il gruppo mantiene un equilibrio tra avanzamento, osservazione e sostentamento.'},
+ approfondita:{travelDays:5,searchDays:14,info:.98,risk:.90,forage:.55,label:'Esplorazione approfondita',desc:'Il gruppo resta più a lungo sul territorio, osserva con cura e cerca spesso risorse per sostenersi.'},
+ avventurosa:{travelDays:3,searchDays:5,info:.67,risk:1.65,forage:.10,label:'Ricognizione avventurosa',desc:'Il gruppo privilegia velocità e scoperta, usa soprattutto le provviste e accetta rischi elevati.'},
+ risorse:{travelDays:5,searchDays:12,info:.92,risk:1.05,forage:.50,label:'Ricerca di risorse',desc:'Il gruppo devia per individuare acqua, piante, materiali e luoghi utili.'}
+};
+/* Mio Civ v0.70 — PROFILO DI PERICOLOSITÀ DINAMICA (SOLO DIAGNOSTICO)
+ * Specifica Esplorazione §11: sette cause reali, stagionalità per clima.
+ * L'indice 0–100 NON è una probabilità; NON attiva eventi o danni.
+ * Il modello non crea nuovi elementi geografici, malattie o animali.
+ * Deriva i dati dallo stato reale della regione, non dalle conoscenze del giocatore.
+ * Le funzioni di valutazione non modificano lo stato della partita.
+ */

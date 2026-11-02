@@ -1,0 +1,39 @@
+const RegionEngine={
+  createState(id){const d=EXCEL_REGION_MODEL.regions[id];if(!d)return null;return {resources:Object.fromEntries(Object.entries(d.resources).map(([k,v])=>[k,{max:v.max,stock:v.stock}])),deposits:{...(structuredClone?structuredClone(d.deposits):JSON.parse(JSON.stringify(d.deposits))),sale:SalineDepositEngine.seed(id)},lastSeason:'Primavera'};},
+  ensure(region,id){if(!region.ecology)region.ecology=this.createState(id);return region.ecology;},
+  knowledge(progress){return progress>=60?'Studiata':progress>=25?'Esplorata':progress>0?'Avvistata':'Sconosciuta';},
+  dailyRegeneration(id,seasonName,state){
+    const d=EXCEL_REGION_MODEL.regions[id],base=EXCEL_REGION_MODEL.terrain[d.terreno],eco=state||this.createState(id);
+    const area=d.areaKm2/1000,terrainFactor=(d.piovosita*(d.fertilita/100))/100,climate=(EXCEL_REGION_MODEL.climateMultiplier[d.clima]||1)*(EXCEL_REGION_MODEL.seasonMultiplier[seasonName]||1);
+    const result={};
+    for(const key of ['commestibile','foraggio','legname','medicinale']){
+      let regen=base[key]*area*terrainFactor*climate;
+      if(key==='foraggio'){const cur=eco.resources.foraggio.stock,max=eco.resources.foraggio.max||1;regen*=1+0.5*(1-cur/max)*Math.min(1,climate);}
+      result[key]=Math.max(0,regen);
+    }
+    return result;
+  },
+  tickRegion(region,id,seasonName){
+    const eco=this.ensure(region,id),regen=this.dailyRegeneration(id,seasonName,eco);
+    for(const [key,value] of Object.entries(regen)){const x=eco.resources[key];x.stock=Math.min(x.max,Math.max(0,x.stock+value));}
+    eco.lastSeason=seasonName;
+    const ratios=['commestibile','foraggio','legname','medicinale'].map(k=>eco.resources[k].max?eco.resources[k].stock/eco.resources[k].max:0);
+    region.flora=clamp(100*ratios.reduce((a,b)=>a+b,0)/ratios.length,0,100);
+    return regen;
+  },
+  consume(region,key,amount){const eco=region.ecology;if(!eco?.resources[key])return amount;const taken=Math.min(Math.max(0,amount),eco.resources[key].stock);eco.resources[key].stock-=taken;return taken;}
+};
+
+
+/* Motore fauna trasferito dai fogli Fauna ed Elementi. */
+/* EnvironmentEngine v1 — Fase A: sola atmosfera esterna regionale.
+ * Calibrazione sintetica (non osservazioni geografiche reali).
+ * Climi: media annua °C, semiescursione stagionale °C, umidità di base %.
+ * piovosita del mondo e' indice relativo 0..100, NON mm misurati.
+ * Variabilità persistente AR(1) e PRNG locale deterministico per regione/alba.
+ * Non modifica le condizioni all'interno di case, ripari, depositi, lotti o suoli.
+ */
+
+// Fase B1: esposizione astratta delle scorte. Non simula il clima interno e
+// NON modifica lotti, quantità, qualità, danno o vitalità.
+// Protezioni 0..1; non costituiscono nuovi livelli tecnologici.

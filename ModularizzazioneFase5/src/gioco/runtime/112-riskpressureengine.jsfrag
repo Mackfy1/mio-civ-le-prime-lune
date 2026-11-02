@@ -1,0 +1,68 @@
+const RiskPressureEngine={
+ normalize(e){
+  const positive=v=>Number.isFinite(Number(v))?Math.max(0,Number(v)):0;
+  e.riskPressure=positive(e.riskPressure);
+  e.riskDays=Math.floor(positive(e.riskDays));
+  e.riskLastDaily=positive(e.riskLastDaily);
+  e.riskLastIndex=positive(e.riskLastIndex);
+  e.riskPeakDaily=positive(e.riskPeakDaily);
+  e.riskMaxIndex=positive(e.riskMaxIndex);
+  if(!e.riskByPhase||typeof e.riskByPhase!=='object')e.riskByPhase={};
+  for(const k of ['outbound','search','return'])e.riskByPhase[k]=positive(e.riskByPhase[k]);
+  return e;
+ },
+ band(p){
+  if(p<20)return {label:'Bassa',description:'Evento improbabile secondo le soglie provvisorie.'};
+  if(p<40)return {label:'Moderata',description:'Possibili difficoltà: frequenza degli eventi sperimentale.'};
+  if(p<65)return {label:'Elevata',description:'Esposizione elevata, con eventi più plausibili.'};
+  if(p<85)return {label:'Grave',description:'Esposizione grave, soprattutto se il gruppo è vulnerabile.'};
+  return {label:'Critica',description:'Esposizione critica; non implica automaticamente una crisi mortale.'};
+ },
+ calculate(risk,phase,delayed=false){
+  if(!risk)return 0;
+  const index=clamp(Number(risk.index)||0,0,100);
+  const phaseFactor=RISK_V071.phaseFactor[phase]??1;
+  return Math.max(0,index/100*RISK_V071.dailyScale*phaseFactor*(delayed?RISK_V071.delayFactor:1));
+ },
+ preview(plan){
+  const p=plan?.danger;if(!p)return 0;
+  const t=Math.max(0,Number(plan.travelDays)||0),r=Math.max(0,Number(plan.searchDays)||0);
+  if(!plan.route)return this.calculate(p,'outbound')*t+this.calculate(p,'search')*r+this.calculate(p,'return')*t;
+  const route=plan.route,params={from:route.path[0],crew:p.crew,depth:plan.depth,duration:plan.totalDays,travelDays:t,food:plan.food,remainingDays:plan.totalDays,skill:plan.exploration,equipment:plan.equipment};
+  let result=this.calculate(p,'search')*r;
+  for(const phase of ['outbound','return'])for(const region of route[phase]||[])
+   result+=this.calculate(DangerEngine.assess(region,params),phase);
+  return result;
+ },
+ accrue(e){
+  this.normalize(e);
+  if((Number(e.survivors)||0)<=0)return 0;
+  const phase=e.phase;
+  const actualRegion=RouteEngine.dailyRegion(e);
+  const risk=DangerEngine.assess(actualRegion,{
+   from:e.from,crew:e.survivors,depth:e.depth,
+   travelDays:e.travelDays,duration:e.expectedDays,
+   remainingDays:remainingExpeditionDays(e),food:e.food,injured:e.injured,
+   skill:e.departureSkill,equipment:e.departureEquipment
+  });
+  const amount=this.calculate(risk,phase,(Number(e.delay)||0)>0);
+  e.riskPressure+=amount;
+  e.riskLastDaily=amount;
+  e.riskLastIndex=risk?.index||0;
+  e.riskPeakDaily=Math.max(e.riskPeakDaily,amount);
+  e.riskMaxIndex=Math.max(e.riskMaxIndex,e.riskLastIndex);
+  e.riskDays++;
+  e.riskByPhase[phase]=(e.riskByPhase[phase]||0)+amount;
+  return amount;
+ }
+};
+function riskPressureTechnicalMarkup(e){
+ RiskPressureEngine.normalize(e);
+ const pressure=e.riskPressure,band=RiskPressureEngine.band(pressure);
+ return `<details class="report-disclosure" style="margin:9px 0"><summary>PRESSIONE DI RISCHIO · SOLO VISTA TECNICA</summary><div class="report-disclosure-body"><div class="region-data"><span>Pressione accumulata</span><strong>${fmt(pressure,2)} punti</strong></div><div class="region-data"><span>Fascia attuale</span><strong>${band.label}</strong></div><div class="region-data"><span>Ultimo incremento giornaliero</span><strong>+${fmt(e.riskLastDaily,3)}</strong></div><div class="region-data"><span>Giorni contabilizzati</span><strong>${e.riskDays}</strong></div><div class="region-data"><span>Ultimo indice diagnostico</span><strong>${fmt(e.riskLastIndex,1)} / 100</strong></div><div class="region-data"><span>Andata / Ricerca / Ritorno</span><strong>${['outbound','search','return'].map(k=>fmt(e.riskByPhase[k],1)).join(' / ')}</strong></div><p class="option-desc">${band.description} Le soglie 20, 40, 65 e 85 sono fasce diagnostiche sperimentali, non percentuali. Gli eventi dipendono anche dalle condizioni effettive. ${e.route?'Durante il viaggio è usato il profilo della regione attraversata ogni giorno.':'Per questa spedizione avviata prima della v0.72 resta la precedente approssimazione della destinazione.'}</p></div></details>`;
+}
+
+/* v1.05 — Eventi verticali: le condizioni derivano dalla regione effettivamente
+ * attraversata; gli effetti vengono applicati alla spedizione e le scoperte
+ * arrivano alla comunità soltanto al rientro di almeno un superstite.
+ * I coefficienti che seguono sono sperimentali, non dati storici. */

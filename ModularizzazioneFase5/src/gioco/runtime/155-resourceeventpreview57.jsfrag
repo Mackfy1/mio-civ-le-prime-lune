@@ -1,0 +1,20 @@
+const ResourceEventPreview57={
+ analyzeChoice(choice,state,morale){
+  const next=ResourceEventDelta57.previewState(state),changes=[],notes=[];
+  let m=morale;
+  for(const a of choice.actions){
+   if(a.op==='morale.delta')m=Math.max(0,Math.min(100,m+a.value));
+   else if(a.op==='chronicle.add')notes.push(a.value);
+   else{
+    const result=ResourceEventDelta57.apply(next,a);
+    if(!result.ok)return {ok:false,error:result.message,morale,changes:[],notes:[]};
+    changes.push(...result.changes);
+   }
+  }
+  return {ok:true,morale:m,changes,notes,regions:next.regions};
+ },
+ analyze(event,state,morale){return event.choices.map(choice=>({id:choice.id,label:choice.label,...this.analyzeChoice(choice,state,morale)}));}
+};
+
+
+/* CANDIDATO v1.62.21 — movimenti demografici dichiarativi. */

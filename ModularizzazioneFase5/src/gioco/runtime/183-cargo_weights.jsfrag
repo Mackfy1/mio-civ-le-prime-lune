@@ -1,0 +1,9 @@
+const CARGO_WEIGHTS={food:1,wood:2,forage:.5,material:2,clay:1.5,stone:2.5,medicinal:.5,fibers:.5};
+function cargoLoad(c){return CARGO_FIELDS.reduce((n,[k])=>n+Math.max(0,Number(c?.[k])||0)*(CARGO_WEIGHTS[k]||1),0)}
+function cargoCapacity(n){return Math.max(0,Number(n)||0)*CARGO_LIMIT_PER_PERSON}
+function cargoLoadNarrative(a,b){const x=b>0?a/b:2;return x<=.25?'molto leggero':x<=.55?'leggero':x<=.82?'consistente':x<=1?'quasi al limite':'oltre la capacita';}
+function toolCargo(c){EquipmentEngine.ensure(c);return Object.fromEntries(EquipmentEngine.keys.map(k=>[k,Math.max(0,Number(c.tools[k])||0)]))}
+function toolCargoLoad(t){return Object.values(t||{}).reduce((n,v)=>n+Math.max(0,Number(v)||0)*2,0)}
+function addToolCargo(c,t){EquipmentEngine.ensure(c);for(const k of EquipmentEngine.keys)c.tools[k]+=Math.max(0,Number(t?.[k])||0)}
+function removeToolCargo(c,t){EquipmentEngine.ensure(c);for(const k of EquipmentEngine.keys)c.tools[k]=Math.max(0,c.tools[k]-Math.max(0,Number(t?.[k])||0))}
+

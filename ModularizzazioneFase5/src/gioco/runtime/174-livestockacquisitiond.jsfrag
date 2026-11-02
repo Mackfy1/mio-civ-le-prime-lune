@@ -1,0 +1,328 @@
+const LivestockAcquisitionD={
+ // La formula del foglio Azioni!B2: ConoscenzaSpecie * Caccia * Addomesticabilita * Accessibilita.
+ captureChance(regionId,name){
+  const r=S.regions?.[regionId],sp=EXCEL_FAUNA_MODEL.species[name];
+  if(!r||!sp||!r.civ||!(r.pop>0))return 0;
+  const knowledge=Math.max(0,Math.min(1,(Number(S.speciesExperience?.knowledge?.[name])||0)/100));
+  const hunting=Math.max(0,Math.min(1,(Number(r.civ.skills?.caccia)||0)/100));
+  const aptitude=Math.max(0,Math.min(1,Number(sp.addomesticabilita)||0));
+  const wild=Number(r.faunaState?.populations?.[name]?.value)||0;
+  const accessible=wild>0?Math.max(0,Math.min(1,FaunaEngine.accessibility(name,wild,regionId))):0;
+  return knowledge*hunting*aptitude*accessible;
+ },
+ // Una prova per specie e regione per alba, applicabile in seguito solo da azioni/eventi autorizzati.
+ attempt(regionId,name,roll=Math.random()){
+  if(!canSave()||!Object.hasOwn(EXCEL_FAUNA_MODEL.species,name))return {ok:false,reason:'non autorizzato'};
+  if(!(typeof roll==='number'&&Number.isFinite(roll)&&roll>=0&&roll<1))return {ok:false,reason:'estrazione non valida'};
+  const r=S.regions?.[regionId],d=S.domestication?.species?.[name];
+  if(!r?.civ||!(r.pop>0)||!d?.unlocked||(Number(d.progress)||0)<30||(Number(S.speciesExperience?.breeding?.[name])||0)<=0)return {ok:false,reason:'cattura non sbloccata'};
+  const day=Number(S.day);
+  if(!Number.isInteger(day)||day<0)return {ok:false,reason:'alba non valida'};
+  const existing=Number(r.faunaState?.populations?.[name]?.value);
+  if(!Number.isFinite(existing)||existing<1)return {ok:false,reason:'fauna insufficiente'};
+  const history=S.captureAttempts&&typeof S.captureAttempts==='object'?S.captureAttempts:{};
+  const key=regionId+'::'+name;
+  if(history[key]===day)return {ok:false,reason:'tentativo già effettuato'};
+  const chance=this.captureChance(regionId,name);
+  const prior=S.captureAttempts;
+  S.captureAttempts={...history,[key]:day};
+  if(roll<chance){
+   const transferred=this.transfer(regionId,name,1);
+   if(transferred.ok)return {...transferred,attempted:true,success:true,chance};
+   S.captureAttempts=prior;
+   return transferred;
+  }
+  if(!save()){S.captureAttempts=prior;return {ok:false,reason:'salvataggio fallito'};}
+  return {ok:true,attempted:true,success:false,chance};
+ },
+ transfer(regionId,name,amount){
+  if(!canSave()||!Object.hasOwn(EXCEL_FAUNA_MODEL.species,name))return {ok:false,reason:'non autorizzato'};
+  if(!Number.isInteger(amount)||amount<=0)return {ok:false,reason:'quantità non valida'};
+  const r=S.regions?.[regionId],progress=S.domestication?.species?.[name],competence=Number(S.speciesExperience?.breeding?.[name])||0;
+  if(!(r?.pop>0)||!r.civ||!progress?.unlocked||competence<=0)return {ok:false,reason:'specie non sbloccata'};
+  // Cattività accessibile soltanto a progresso almeno 30; l'acquisizione materiale
+  // nella fase Gestita (10–29) richiederà un adattatore per gli eventi successivo.
+  if((Number(progress.progress)||0)<30)return {ok:false,reason:'contenimento non sbloccato'};
+  const existing=r.faunaState?.populations?.[name],wild=Number(existing?.value);
+  if(!existing||!Number.isFinite(wild)||wild<amount)return {ok:false,reason:'fauna insufficiente'};
+  const old= r.civ.herds?.[name],oldWild=existing.value,hadHerds=!!r.civ.herds;
+  if(!hadHerds)r.civ.herds={};
+  const herd=typeof old==='number'?{count:old}:old&&typeof old==='object'?{...old}:{count:0,knowledge:0,breedingSkill:0,careShare:0,grazing:false,slaughter:false,historicMax:0};
+  const previousCount=Number(herd.count)||0;
+  if(previousCount<0||!Number.isFinite(previousCount)||previousCount+amount>Number.MAX_SAFE_INTEGER)return {ok:false,reason:'mandria non valida'};
+  herd.count=previousCount+amount;if(old===undefined)herd.domesticationGate=true;herd.historicMax=Math.max(Number(herd.historicMax)||0,herd.count);
+  existing.value=oldWild-amount;r.civ.herds[name]=herd;
+  if(!save()){
+   existing.value=oldWild;
+   if(old===undefined)delete r.civ.herds[name];else r.civ.herds[name]=old;
+   if(!hadHerds)delete r.civ.herds;
+   return {ok:false,reason:'salvataggio fallito'};
+  }
+  return {ok:true,transferred:amount,remainingWild:existing.value,herdCount:herd.count};
+ }
+};
+function setHerdDirectiveC(regionId,name,field,raw){
+ if(!canSave()||!BreedingDiscovery.known())return false;
+ if(!['grazing','slaughter','careShare'].includes(field)||!Object.hasOwn(EXCEL_FAUNA_MODEL.species,name))return false;
+ const r=S.regions?.[regionId],h=r?.civ?.herds?.[name];
+ if(!(r?.pop>0)||!h||(typeof h==='number'?h:Number(h.count)||0)<=0)return false;
+ if(field==='careShare'&&WorkCustom.rule('allevamento')==='nessuno')return false;
+ let value;
+ if(field==='careShare'){value=Number(raw);if(!Number.isFinite(value)||value<0||value>1)return false;}
+ else {if(raw!=='true'&&raw!=='false')return false;value=raw==='true';}
+ const herd=typeof h==='number'?{count:h,knowledge:0,breedingSkill:0,careShare:0,grazing:false,slaughter:false,historicMax:h}:{...h};
+ const previous=r.civ.herds[name];herd[field]=value;r.civ.herds[name]=herd;
+ if(!save()){r.civ.herds[name]=previous;return false;}
+ return true;
+}
+function renderHerdOverviewB(r){
+ if(!(r?.pop>0)||!BreedingDiscovery.known())return '';
+ const herds=Object.entries(r.civ?.herds||{}).filter(([name,h])=>Object.hasOwn(EXCEL_FAUNA_MODEL.species,name)&&
+  (typeof h==='number'?h:Number(h?.count)||0)>0);
+ const last=r.civ?.last;
+ const recent=last?.lastAlba===S.day?last.livestock:null;
+ const n=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0?fmt(v,2):'—';
+ const rows=herds.map(([name,raw])=>{
+  const herd=typeof raw==='number'?{count:raw}:raw;
+  const progress=S.domestication?.species?.[name];
+  const stage=progress?DomesticationProgressA.stage(progress.progress):'non registrato';
+  const skill=S.speciesExperience?.breeding?.[name];
+  const knowledge=typeof skill==='number'&&Number.isFinite(skill)?fmt(skill,1)+'/100':'—';
+  return `<div class="region-block"><h3>${esc(name)}</h3>
+   <div class="region-data"><span>Animali presenti</span><strong>${n(herd.count)}</strong></div>
+   <div class="region-data"><span>Esperienza condivisa</span><strong>${knowledge}</strong></div>
+   <div class="region-data"><span>Domesticazione registrata</span><strong>${esc(stage)}${progress?' · '+n(progress.progress)+'/100':''}</strong></div>
+   <div class="region-data"><span>Cura assegnata (quota della mandria)</span><strong>${n(herd.careShare)}</strong></div>
+   <div class="region-data"><span>Pascolo consentito</span><strong>${herd.grazing?'Sì':'No'}</strong></div>
+   <div class="region-data"><span>Macellazione automatica consentita</span><strong>${herd.slaughter?'Sì':'No'}</strong></div>
+   <label class="region-data"><span>Quota di cura (0–100%)</span><select data-herd-field="careShare" data-herd-region="${esc(r.id)}" data-herd-name="${esc(name)}" ${WorkCustom.rule('allevamento')==='nessuno'?'disabled':''}>${[0,.25,.5,.75,1].map(v=>`<option value="${v}" ${Math.abs((Number(herd.careShare)||0)-v)<.001?'selected':''}>${Math.round(v*100)}%</option>`).join('')}</select></label>
+   <label class="region-data"><span>Pascolo</span><select data-herd-field="grazing" data-herd-region="${esc(r.id)}" data-herd-name="${esc(name)}"><option value="false" ${!herd.grazing?'selected':''}>Vietato</option><option value="true" ${herd.grazing?'selected':''}>Consentito</option></select></label>
+   <label class="region-data"><span>Macellazione automatica</span><select data-herd-field="slaughter" data-herd-region="${esc(r.id)}" data-herd-name="${esc(name)}"><option value="false" ${!herd.slaughter?'selected':''}>Vietata</option><option value="true" ${herd.slaughter?'selected':''}>Consentita</option></select></label>
+   </div>`;
+ }).join('');
+ const summary=recent?`<div class="region-data"><span>Pastori effettivi, regione</span><strong>${n(recent.shepherds)}</strong></div>
+ <div class="region-data"><span>Pascolo utilizzato, regione</span><strong>${n(recent.pasture)}</strong></div>
+ <div class="region-data"><span>Foraggio dalle scorte, regione</span><strong>${n(recent.fromStock)}</strong></div>
+ <div class="region-data"><span>Cibo prodotto, regione</span><strong>${n(recent.foodProduced)}</strong></div>
+ <div class="region-data"><span>Nascite / fughe, regione</span><strong>${n(recent.births)} / ${n(recent.escaped)}</strong></div>
+ <div class="region-data"><span>Morti per fame / naturali, regione</span><strong>${n(recent.hungerDeaths)} / ${n(recent.naturalDeaths)}</strong></div>
+ <div class="region-data"><span>Copertura contenimento, regione</span><strong>${n(recent.containmentCoverage)}</strong></div>`: '<p class="local-desc">Il rapporto dell’alba corrente non è disponibile.</p>';
+ return `<div class="region-block"><h3>MANDRIE DELLA COMUNITÀ</h3>
+ <p class="local-desc">Dati osservati; le produzioni e i pastori sono totali regionali, non valori attribuiti alle singole specie.</p>
+ ${rows||'<p class="local-desc">Nessuna mandria presente in questo insediamento.</p>'}
+ <details class="report-disclosure"><summary>Risultati dell’alba corrente</summary><div class="report-disclosure-body">${summary}</div></details>
+ </div>`;
+}
+function regionCropsDrawerHtml(r){
+ // Campi conosciuti per esperienza diretta della comunità, anche se la regione
+ // non ha ancora raggiunto il livello di esplorazione delle risorse naturali.
+ const entries=Object.entries(r?.fieldCrops||{}).filter(([id,c])=>TerritorialCrops.species[id]&&c&&typeof c==='object');
+ if(!entries.length)return '';
+ const percent=value=>fmt(clamp(Number(value)||0,0,1)*100,0)+'%';
+ const rows=entries.map(([id,c])=>{
+  const sp=TerritorialCrops.species[id],age=Math.max(0,Number(c.age)||0);
+  const remaining=c.harvestRemaining===undefined?null:Math.max(0,Number(c.harvestRemaining)||0);
+  const stage=remaining!==null?(remaining>0?'Mietitura in corso':'Mietitura terminata'):
+   age>=sp.growthDays?'Matura, da mietere':'In crescita';
+  const pressures=c.pressures||{};
+  return `<details class="report-disclosure" style="margin:9px 0"><summary>${esc(BotanicalSpeciesCatalog[id]?.name||id)} · ${esc(stage)}</summary>
+   <div class="report-disclosure-body">
+    <div class="region-data"><span>Semina effettuata</span><strong>${fmt(c.seeds,2)} unità di semi</strong></div>
+    <div class="region-data"><span>Crescita</span><strong>${fmt(age,0)} / ${fmt(sp.growthDays,0)} albe</strong></div>
+    <div class="region-data"><span>Condizione del campo</span><strong>${percent(c.condition)}</strong></div>
+    <div class="region-data"><span>Stagione di mietitura</span><strong>${esc(sp.harvestSeason)}</strong></div>
+    <div class="region-data"><span>Albe di cura</span><strong>${fmt(c.careDays,0)}</strong></div>
+    ${remaining!==null?`<div class="region-data"><span>Raccolto ancora da mietere</span><strong>${fmt(remaining,2)}</strong></div>`:''}
+    ${S.settings.technical?`<p class="local-desc">Pressioni simulate: erbacce ${percent(pressures.weeds)}, parassiti ${percent(pressures.pests)}, animali ${percent(pressures.animals)}, malattie ${percent(pressures.disease)}. Questi valori tecnici non rappresentano automaticamente conoscenze acquisite dalla comunità.</p>`:''}
+   </div></details>`;
+ }).join('');
+ return `<div class="region-block"><h3>COLTURE PRESENTI</h3><p class="local-desc">Campi seminati dalla comunità in questo territorio. Restano legati alla regione anche dopo un trasferimento.</p>${rows}</div>`;
+}
+function regionAgricultureHistoryHtml(r){
+ const hist=Array.isArray(r?.agricultureExperience?.cycleHistory)?r.agricultureExperience.cycleHistory:[];
+ if(!hist.length)return '';
+ const rows=hist.slice(-5).reverse().map(h=>`<div class="region-block"><strong>${esc(BotanicalSpeciesCatalog[h.speciesId]?.name||h.speciesId)}</strong><div class="region-data"><span>Esito e alba</span><strong>${esc(h.outcome)} · ${fmt(h.endedDay,0)}</strong></div><div class="region-data"><span>Sementi impiegate</span><strong>${fmt(h.seeds,2)}</strong></div><div class="region-data"><span>Raccolto totale effettivo</span><strong>${fmt(h.harvested,2)}</strong></div><div class="region-data"><span>Perdite non mietute</span><strong>${fmt(h.lost,2)}</strong></div><div class="region-data"><span>Albe di cura · lavoro</span><strong>${fmt(h.careDays,0)} · ${fmt(h.careWork,2)}</strong></div></div>`).join('');
+ return `<details class="report-disclosure region-knowledge"><summary>STORICO AGRICOLO (${hist.length} cicli conservati)</summary><div class="report-disclosure-body"><p class="local-desc">Bilancio delle colture concluse; le scorte residue variano con consumi e deterioramento.</p>${rows}</div></details>`;
+}
+function renderDrawer(){if(!ui.selected){$('regionDrawer').hidden=true;return;}const d=def(ui.selected),r=reg(ui.selected);$('regionDrawer').hidden=false;const k=r.known,knownLevel=['Sconosciuta','Avvistata','Esplorata','Studiata'][k];const descr=k===0?'La comunità non possiede informazioni attendibili su queste terre. Potrebbe inviare degli esploratori.':k===1?`Da lontano si distinguono ${r.observedFlora>=75?'una vegetazione molto fitta':d.type==='Montagna'?'rilievi elevati':d.water>85?'una grande distesa d’acqua':'la forma del territorio'}, ma le risorse e i rischi restano sconosciuti.`:(narrativeRegionStory(d)+' '+environmentNarrative(d,r));let h=`<div class="region-inner"><div class="region-state">${knownLevel.toUpperCase()} · ${esc(observedText(d.id))}</div><h2>${esc(displayName(d.id))}</h2>${S.settings.technical?`<div class="region-sub" data-region-technical-id="${esc(d.id)}">Regione ${esc(d.id.slice(1))} · ${esc(d.type)} · ${esc(EXCEL_REGION_MODEL.regions[d.id]?.clima||d.climate||'Clima non definito')}</div>`:k>1?`<div class="region-sub">${esc(d.type)} ${r.customName?'· Nome assegnato dalla comunità':''}</div>`:''}<div class="region-story">${esc(descr)}</div>`;
+
+ const weather=EnvironmentEngine.read(S.environment,d.id);
+ if(weather&&(k>0||S.settings.technical)){
+  const descriptions=EnvironmentEngine.observation(weather);
+  h+=`<div class="region-block"><h3>Condizioni esterne</h3><p>${esc([descriptions.temperature,descriptions.air,descriptions.precipitation,descriptions.wind].join(' · '))}</p>${S.settings.technical?`<div class="region-data"><span>Temperatura esterna</span><strong>${esc(String(weather.temperatureC))} °C</strong></div><div class="region-data"><span>Umidità relativa dell'aria</span><strong>${esc(String(weather.relativeHumidityPct))}%</strong></div><div class="region-data"><span>Precipitazioni</span><strong>${esc(String(weather.precipitationMm))} mm/alba</strong></div><div class="region-data"><span>Vento</span><strong>${esc(String(weather.windKmh))} km/h</strong></div>`:''}</div>`;
+ }
+
+ if(k>0){h+=`<details class="report-disclosure region-knowledge"><summary>QUELLO CHE SAPPIAMO</summary><div class="report-disclosure-body"><div class="knowledge-freshness"><span>Aggiornamento</span><strong>${infoFreshness(d.id)}</strong></div>${KNOWLEDGE_KEYS.map(x=>regionKnowledgeParameterHtml(d,r,x)).join('')}</div></details>`;}
+ if(k>=2)h+=ResourceMetricsEngine.panel(d.id);h+=regionCropsDrawerHtml(r);h+=regionAgricultureHistoryHtml(r);if(k>=2||faunaDocumentedLevel(r)>0)h+=FaunaMetricsEngine.panel(d.id);
+ if(r.pop>0){const pf=effectivePriorities(d.id),local=!!r.local;h+=`<div class="region-block"><h3>LA COMUNITÀ PRESENTE</h3><div class="region-data"><span>Presenza</span><strong>${d.id==='r1'?'Campo principale':'Campo temporaneo'}</strong></div><div class="region-data"><span>Popolazione</span><strong>${populationInt(r.pop)} persone</strong></div><div class="region-data"><span>Scorte alimentari locali</span><strong class="${r.food<r.pop?'crisis':''}">${S.settings.technical?fmt(r.food,1)+' unità':localFoodStatus(r)}</strong></div><div class="region-data"><span>Autonomia</span><strong>${S.settings.technical?fmt(r.food/(CivEngine.ration(CivEngine.ensure(r))||1),1)+' giorni':localFoodAutonomy(r)}</strong></div><div class="region-data"><span>Legname</span><strong>${S.settings.technical?fmt(r.wood,1):r.wood>15?'Disponibile':'Limitato'}</strong></div><div class="region-data"><span>Morale</span><strong>${moraleText()}</strong></div><div class="region-data"><span>Piante medicinali</span><strong>${fmt(r.medicinal,2)} unità</strong></div><div class="region-data"><span>Persone ferite</span><strong>${HealthEngine.totals(CivEngine.ensure(r)).count}</strong></div><button class="btn-outline" data-open="politiche">Politiche della comunità</button></div><div class="region-block"><h3>DIRETTIVE REGIONALI</h3><div class="region-data"><span>Modalità attiva</span><strong>${local?'Gestione locale':'Eredita dalla civiltà'}</strong></div>${local?localDirectivesHtml(d.id):`<p class="local-desc">Tutte le direttive seguono quelle generali.</p>`}<div class="region-actions"><button class="btn-outline" data-action="${local?'reset-local':'set-local'}">${local?'Ripristina direttive generali':'Attiva gestione locale'}</button></div></div>`;}
+ if(r.pop>0)h+=renderHerdOverviewB(r);
+ if(r.pop>0)h+=technicalHuntingRegion(d.id);
+ let actions=[];if(canExplore(d.id))actions.push(`<button class="btn-main" data-action="explore">${k===0?'Invia esploratori':k===1?'Esplora la regione':'Studia il territorio'}</button>`);if(k>0)actions.push(`<button class="btn-outline" data-action="rename">Rinomina regione</button>`);if(k>=2&&r.pop===0&&!S.migrations.some(m=>m.to===d.id&&m.founding))actions.push(`<button class="btn-outline" data-action="settle">Fonda un campo</button>`);if(r.pop>0){actions.push(`<button class="btn-outline" data-open="smontaggio">Gestisci i ripari del campo</button>`);actions.push(`<button class="btn-danger" data-action="relocate">Abbandona e trasferisci il campo</button>`);}if(r.pop>0&&Object.values(S.regions).filter(x=>x.pop>0).length>1){actions.push(`<button class="btn-outline" data-action="migrate">Trasferisci persone</button>`);actions.push(`<button class="btn-outline" data-action="transfer">Invia risorse</button>`);}if(S.migrations.some(m=>m.to===d.id))actions.push(`<div class="notice">Un gruppo di persone è in viaggio verso questa regione.</div>`);if(S.expeditions.some(x=>x.region===d.id))actions.push(`<div class="notice">✦ Spedizione in corso. Saranno disponibili nuove informazioni al suo ritorno.</div>`);if(r.pop>0&&S.unlocked?.artigianato)actions.push(`<button class="btn-outline" data-open="artigianato">Gestisci l’Artigianato</button>`);if(actions.length)h+=`<div class="region-block"><h3>AZIONI DISPONIBILI</h3><div class="region-actions">${actions.join('')}</div></div>`;if(k===0&&!canExplore(d.id))h+=`<div class="map-hint">Questa regione richiede prima di conoscere una zona confinante.</div>`;h+='</div>';$('regionContent').innerHTML=h;}
+function menuRegion(id,x,y){ui.selected=id;renderMap();const r=reg(id),k=r.known;let actions=[['observe','Osserva il territorio',true],['explore',k===0?'Invia esploratori':k===1?'Esplora la regione':'Studia la regione',canExplore(id)],['rename','Rinomina',k>0],['settle','Fonda un campo',k>=2&&r.pop===0&&!S.migrations.some(m=>m.to===id&&m.founding)],['migrate','Trasferisci persone',r.pop>0&&Object.values(S.regions).filter(x=>x.pop>0).length>1],['transfer','Invia risorse',r.pop>0&&Object.values(S.regions).filter(x=>x.pop>0).length>1]];const el=$('contextMenu');el.innerHTML=`<div class="context-header">${esc(displayName(id))}</div>`+actions.map(([a,l,ok])=>`<button class="context-action" data-action="${a}" ${!ok?'disabled':''}>${esc(l)}</button>`).join('');el.hidden=false;el.style.left=`${clamp(x,8,innerWidth-250)}px`;el.style.top=`${clamp(y,8,innerHeight-280)}px`;}
+function closeMenu(){$('contextMenu').hidden=true}
+function openModal(inner,kind='action'){if(S?.pending&&ui.modal==='event'&&kind!=='event'){modalEvent();return;}ui.modal=kind;$('modalContent').innerHTML=inner;$('overlay').hidden=false;if(kind==='action')$('closeModal').hidden=false;closeMenu()}
+function pauseForNarrativeModal(){
+ if(ui.previousSpeed===null)ui.previousSpeed=S.speed;
+ ui.resumeOnClose=true;
+ pause();
+}
+function resumeAfterNarrativeModal(){
+ if(!ui.resumeOnClose||S.pending||ui.reportOpen)return;
+ const speed=ui.previousSpeed??0;
+ ui.previousSpeed=null;ui.lastManualSpeed=1;ui.resumeOnClose=false;
+ if(speed>0)setSpeed(speed);
+}
+function closeModal(){
+ // Una decisione o un resoconto comparsi mentre era aperta un'azione restano in attesa.
+ // La finestra corrente viene chiusa solo dall'utente, poi si apre la notifica rimandata.
+ if(ui.modal==='event'||ui.reportOpen)return;
+ if(ui.modal==='origin'){S.origin.seen=true;ui.modal=null;$('overlay').hidden=true;$('closeModal').hidden=false;save();if(S.day===1&&!WorkTutorial.state().seen)WorkTutorial.start();return;}
+ ui.modal=null;$('overlay').hidden=true;
+ if(S.expeditionReports?.length){showExpeditionReport();return;}
+ if(S.pending){modalEvent();return;}
+ resumeAfterNarrativeModal();
+}
+function contextualCatalogEvent(source,context={}){
+ const event=S.unifiedCatalog?.events?.find(e=>e.triggerSource===source);if(!event)return null;
+ const render=value=>String(value||'').replaceAll('{{regione}}',context.region?displayName(context.region):'una regione').replaceAll('{{dettaglio}}',context.detail||'').replaceAll('{{origine}}',context.origin?displayName(context.origin):'').replaceAll('{{destinazione}}',context.destination?displayName(context.destination):'');
+ return {event,title:render(event.title),text:render(event.text),choices:(event.choices||[]).map(c=>[render(c.label),render(c.description),c.id])};
+}
+function movementNotice(kind,context={}){
+ const found=contextualCatalogEvent('movement.notice.completed',{...context,detail:context.detail||''});if(!found)return false;note('cronaca',found.title,found.text,context.destination||context.region||null);return true;
+}
+function expeditionReport(title,description,region,severity){
+ const editorial=contextualCatalogEvent('expedition.report.completed',{region,detail:description}),finalTitle=editorial?.title||title,finalDescription=editorial?.text||description;
+ note(severity==='danger'?'avvisi':'cronaca',finalTitle,finalDescription,region);
+ const feedId=S.feed[0]?.id||null;S.expeditionReports.push({title:finalTitle,description:finalDescription,region,severity,day:S.day,feedId,originalTitle:title,originalDescription:description,presentation:editorial?.event?.presentation||null});
+}
+function speciesPlural(name){const map={Topo:'Topi',Coniglio:'Conigli',Cervo:'Cervi',Cinghiale:'Cinghiali',Lupo:'Lupi',Volpe:'Volpi',Orso:'Orsi',Capra:'Capre',Mucca:'Mucche',Renna:'Renne',Cavallo:'Cavalli',Bisonte:'Bisonti',Cammello:'Cammelli',Elefante:'Elefanti',Leone:'Leoni',Leopardo:'Leopardi',Tigre:'Tigri',Gazzella:'Gazzelle',Ghepardo:'Ghepardi'};return map[name]||name;}
+function faunaAbundanceWord(regionId,name){const p=reg(regionId)?.faunaState?.populations?.[name]?.value||0,d=EXCEL_REGION_MODEL.regions[regionId],density=d?.areaKm2?p/d.areaKm2:0,feminine=new Set(['Capra','Mucca','Renna','Volpe','Gazzella','Tigre','Lepre Artica']);const words=density>=5?['numerosi','numerose']:density>=1?['diversi','diverse']:density>=.1?['alcuni','alcune']:['pochi','poche'];return words[feminine.has(name)?1:0];}
+function faunaTracksNarrative(regionId,names){const large=names.filter(n=>(EXCEL_FAUNA_MODEL.species[n]?.resaCibo||0)>=4),small=names.filter(n=>!large.includes(n));const parts=[];if(small.length)parts.push('numerose tracce di piccoli animali');if(large.length)parts.push('impronte e passaggi lasciati da animali di grandi dimensioni');return parts.length?`La fauna appare ben presente: sono state raccolte ${parts.length===2?parts[0]+', insieme a '+parts[1]:parts.join(' e ')}, anche se le specie non sono ancora state identificate con sicurezza.`:'La spedizione ha raccolto indizi della presenza di animali, senza riuscire a identificarli.';}
+function faunaNarrative(regionId,names,tracks=0){const parts=names.map(n=>`${faunaAbundanceWord(regionId,n)} ${speciesPlural(n)}`),list=parts.length<=1?(parts[0]||''):parts.length===2?parts.join(' e '):parts.slice(0,-1).join(', ')+' e '+parts.at(-1);const base=list?`il gruppo ha identificato la presenza di ${list} tra le specie della regione`:'non sono state identificate specie con certezza';return tracks?`${base}. ${tracks===1?'Rimane una serie':'Rimangono '+tracks+' serie'} di impronte non identificate`:base;}
+function reportPhrase(text,key){
+ let t=String(text||'').replace(/\s+/g,' ').trim().replace(/[.]+$/,'');if(!t)return '';
+ const adj={Montagna:'montuoso',Pianura:'pianeggiante',Prateria:'di prateria',Collina:'collinare',Palude:'paludoso',Costa:'costiero',Deserto:'desertico',Tundra:'di tundra'};
+ for(const [raw,a] of Object.entries(adj)){t=t.replace(new RegExp(`un territorio ${raw}(?![a-zà-ù])`,'ig'),`un territorio ${a}`).replace(new RegExp(`appare ${raw}(?![a-zà-ù])`,'ig'),`appare ${a}`).replace(new RegExp(`è ${raw}(?![a-zà-ù]),`,'ig'),`è ${a},`);}
+ if(key==='territorio')t=t.replace(/^La regione è /i,'la regione appare ').replace(/^Da lontano si riconosce /i,'da lontano si distingue ');
+ if(key==='percorsi')t=t.replace(/^Il territorio è /i,'il territorio risulta ').replace(/^Sono stati individuati /i,'sono stati individuati ');
+ if(key==='acqua')t=t.replace(/^Sono presenti /i,'sono presenti ').replace(/^Non sono emerse /i,'non sono emerse ');
+ if(key==='flora')t=t.replace(/Alimenti vegetali ([^;]+); foraggio ([^;]+); legname ([^;]+); piante medicinali (.+)/i,'la vegetazione offre alimenti $1, foraggio $2, legname $3 e piante medicinali $4').replace(/^La vegetazione /i,'la vegetazione ');
+ if(key==='fauna'){const m=t.match(/^Specie osservate:\s*([^.]*)\.?\s*(?:Restano?\s+(\d+)\s+serie di impronte non identificate\.?)?$/i);if(m){const names=m[1].split(',').map(x=>x.trim()).filter(Boolean);t=faunaNarrative(window.__reportRegionId||ui.selected,names,Number(m[2])||0);}t=t.replace(/^Non sono stati raccolti (?:segni|indizi) attendibili di fauna/i,'non sono stati raccolti indizi sufficientemente chiari per identificare la fauna presente').replace(/^Sono state rilevate/i,'sono state rilevate');}
+ if(key==='materiali')t=t.replace(/^I materiali /i,'i materiali ');if(key==='pericoli')t=t.replace(/^Il terreno /i,'il terreno ');
+ return t.charAt(0).toLowerCase()+t.slice(1);
+}
+function naturalSentences(items){const clean=items.filter(Boolean).map(x=>x.charAt(0).toUpperCase()+x.slice(1));if(!clean.length)return '';if(clean.length===1)return clean[0];if(clean.length===2)return `${clean[0]}. ${clean[1]}`;return `${clean.slice(0,-1).join('. ')}. Infine, ${clean.at(-1).charAt(0).toLowerCase()+clean.at(-1).slice(1)}`;}
+function regionNamingReason(id,report){const d=def(id),r=reg(id),name=report?.communicatedName||officialRegionName(id);if(!d||!name)return '';
+ const given=name===(String(d.name||'').replace(/\s+\d+$/,''));
+ const rState=reg(id),m=EXCEL_REGION_MODEL.regions[id],theme=d.namingTheme||'generic';const reasons={
+  routes:'I collegamenti riconosciuti hanno permesso di attraversare il territorio in diverse direzioni',
+  grass:'Le distese erbose osservate hanno caratterizzato il viaggio',
+  forest:'La vegetazione arborea osservata è un tratto riconoscibile di queste terre',
+  water:'La presenza delle acque interne ha segnato il cammino degli esploratori',
+  sparse:'La vegetazione rada caratterizza il paesaggio',
+  cold:'Le condizioni climatiche fredde hanno segnato il viaggio',
+  arid:'L’aridità è uno degli aspetti più riconoscibili della regione',
+  wet:'La forte piovosità caratterizza queste terre',
+  fauna:'Le tracce animali osservate hanno ispirato un nome',
+  species:'Gli animali riconosciuti durante l’esplorazione hanno ispirato la denominazione',
+  generic:'La conformazione generale del territorio ha ispirato la denominazione'};
+ const reason=given?(reasons[theme]||reasons.generic):'';
+ return reason?`${reason}. Per ricordare queste caratteristiche, gli esploratori hanno proposto il nome «${name}».`:`Gli esploratori hanno proposto di chiamare questa terra «${name}», prendendo spunto da ciò che hanno osservato.`;
+}
+function expeditionNarrativeSummary(r,d){window.__reportRegionId=r.region;
+ const objective=(EXP_OBJECTIVES[d.objective]||EXP_OBJECTIVES.generale).label.toLowerCase(),depth=(EXP_DEPTH[d.depth]||EXP_DEPTH.ordinaria).label.toLowerCase(),duration=d.duration||0,survivors=Number(d.survivors??0),crew=Number(d.crew??survivors),injured=Number(d.injured||0),losses=Math.max(0,crew-survivors);
+ if(survivors===0)return `Dopo ${elapsedAlbe(duration)} dalla partenza, nessuno degli esploratori inviati verso ${displayName(r.region)} ha fatto ritorno. La comunità non conosce le cause della loro scomparsa e non ha ricevuto alcuna notizia sulle osservazioni raccolte.`;
+ const journey=losses?`Non tutti hanno fatto ritorno: il gruppo ha perso ${losses} ${losses===1?'persona':'persone'}.`:injured?`Tutti sono rientrati, ma ${injured} ${injured===1?'persona è ferita':'persone sono ferite'}.`:'Il gruppo è rientrato al completo e senza feriti.';
+ const oldFirst=(d.knowledgeBefore?.territorio?.level||0)===0&&(d.knowledgeChanges||[]).some(x=>x.key==='territorio');
+ const introduced=d.nameIntroduced===undefined?oldFirst:Boolean(d.nameIntroduced),namePart=introduced?regionNamingReason(r.region,d):'';
+ const nameOfPlace=introduced?'una regione fino ad allora senza nome':(d.communicatedName||displayName(r.region));
+ const allChanges=d.knowledgeChanges||[],concreteFauna=(d.newTracks||[]).length||(d.newFauna||[]).length;
+ const changed=allChanges.filter(x=>!(concreteFauna&&x.key==='fauna')&&x.narrativeChanged!==false&&normalizeReportText(x.beforeText||d.narrativesBefore?.[x.key])!==normalizeReportText(x.afterText||d.knowledgeNarratives?.[x.key])).map(x=>({key:x.key,text:reportPhrase(x.afterText||d.knowledgeNarratives?.[x.key]||x.text,x.key)})).filter(x=>x.text);
+ // Il paesaggio viene descritto una sola volta: il foraggio si integra nel territorio.
+ const territoryInChanges=changed.some(x=>x.key==='territorio'),floraInChanges=changed.some(x=>x.key==='flora'),forageText=d.landscapeForageText||forageLandscapeText(def(r.region),reg(r.region));
+ const combined=changed.map(x=>{
+   if(x.key==='territorio'&&floraInChanges&&(d.knowledgeSnapshot?.flora?.level||0)>=1){
+    const base=x.text.replace(/[.]+$/,''),terrain=EXCEL_REGION_MODEL.regions[r.region]?.terreno,forageLevel=abundanceLevel((d.vegetationSnapshot?.forage)??observedVegetationProfile(reg(r.region)).forage);
+    if(['Pianura','Prateria'].includes(terrain)&&forageLevel>=4&&/, con clima /i.test(base))return base.replace(/, con clima /i,`, ${forageLevel>=5?'ricoperta da un florido manto erboso':'caratterizzata da ampie distese erbose'}, con clima `);
+    return `${base}. ${forageText}`;
+   }
+   if(x.key==='flora'&&territoryInChanges)return d.floraWithoutForage||floraNarrative(def(r.region),reg(r.region),d.knowledgeSnapshot?.flora?.level||0,true);
+   return x.text;
+ });
+ let result='';
+ if(combined.length)result=` ${combined.map(t=>{const value=t.trim().replace(/[.]+$/,'');return value.charAt(0).toUpperCase()+value.slice(1);}).join('. ')}.`;
+ else if(d.learned){
+  const key={generale:'territorio',percorsi:'percorsi',acqua:'acqua',flora:'flora',fauna:'fauna',materiali:'materiali',pericoli:'pericoli'}[d.objective]||'territorio',current=reportPhrase(d.knowledgeNarratives?.[key],key),before=reportPhrase(d.narrativesBefore?.[key],key);
+  result=current&&current!==before?` ${current.charAt(0).toUpperCase()+current.slice(1).replace(/[.]+$/,'')}.`:' La missione ha confermato quanto era già noto, senza produrre nuove scoperte decisive.';
+ }else result=' Le osservazioni raccolte non sono state sufficienti a modificare stabilmente la conoscenza della regione.';
+ if(d.objective==='generale'&&!changed.some(x=>x.key==='fauna')&&!(d.newFauna||[]).length&&!(d.newTracks||[]).length){const faunaLevel=d.knowledgeSnapshot?.fauna?.level||0,resultFauna=faunaLevel>0?reportPhrase(d.knowledgeNarratives?.fauna,'fauna'):'la spedizione non ha raccolto osservazioni attendibili sulla fauna';if(resultFauna&&!normalizeReportText(result).includes(normalizeReportText(resultFauna)))result+=` ${resultFauna.charAt(0).toUpperCase()+resultFauna.slice(1).replace(/[.]+$/,'')}.`;}
+ const newlyTracked=d.newTracks||[],newlySeen=d.newFauna||[];if(newlyTracked.length&&!newlySeen.length)result+=` ${faunaTracksNarrative(r.region,newlyTracked)}`;
+ const newFaunaAlreadyTold=newlySeen.length&&newlySeen.every(n=>normalizeReportText(result).includes(speciesPlural(n).toLowerCase())||normalizeReportText(result).includes(String(n).toLowerCase()));
+ if(newlySeen.length&&!changed.some(x=>x.key==='fauna')&&!newFaunaAlreadyTold)result+=` ${faunaNarrative(r.region,newlySeen,0).charAt(0).toUpperCase()+faunaNarrative(r.region,newlySeen,0).slice(1)}.`;
+ if(d.objective==='fauna'&&d.knowledgeNarratives?.fauna){const fauna=reportPhrase(d.knowledgeNarratives.fauna,'fauna'),alreadyTold=changed.some(x=>x.key==='fauna')||newlySeen.length||normalizeReportText(result).includes(normalizeReportText(fauna));if(fauna&&!alreadyTold)result+=` Sul piano della fauna, ${fauna}.`;}
+ const extra=d.discoveries?.length?` Durante il viaggio il gruppo ha anche riferito ${d.discoveries.map(x=>String(x).replace(/[.]+$/,'')).join(', ')}.`:'';
+ const intro=`Dopo ${elapsedAlbe(duration)}, la spedizione inviata per ${objective} ${depth} è tornata da ${nameOfPlace}. ${journey} ${seasonalJourneyContext(d,r.region)}`;
+ // Il nome compare soltanto dopo la descrizione del luogo; mai nell'apertura del primo rapporto.
+ const findings=result.trim(),chunks=findings.split(/(?<=\.)\s+/);
+ const firstReportSentence=chunks.length?chunks.shift():'';
+ return `${intro}${firstReportSentence?' '+firstReportSentence:''}${namePart?' '+namePart:''}${chunks.length?' '+chunks.join(' '):''}${extra}`.replace(/\s+/g,' ').trim();
+}
+
+function showExpeditionReport(){
+ if(!S.expeditionReports?.length)return false;
+ if(ui.modal&&ui.modal!=='report'){
+  pauseForNarrativeModal();ui.resumeOnClose=false;announce('È arrivato un resoconto. Verrà mostrato dopo la finestra corrente.');return false;
+ }
+ pauseForNarrativeModal();ui.reportOpen=true;$('closeModal').hidden=true;
+ const r=S.expeditionReports[0],d=r.data||{},critical=r.severity==='danger';
+ const decisions=(d.log||[]).filter(x=>x.type==='decisione');
+ const journey=(d.log||[]).filter(x=>x.type!=='decisione'),regionalHistory=(S.expeditionArchive||[]).filter(x=>x.region===r.region).sort((a,b)=>a.day-b.day),completeJourney=regionalHistory.flatMap((x,idx)=>(x.data?.log||[]).filter(y=>y.type!=='decisione').map(y=>({...y,expeditionDay:x.day,expeditionIndex:idx+1})));
+ const findings=d.discoveries?.length?d.discoveries:['nessuna scoperta confermata'];
+ const narrative=NativeSlots.apply('resoconto-spedizione/intro',expeditionNarrativeSummary(r,d));
+ if(d.survivors===0){openModal(modalShell('AVVISO · SPEDIZIONE SCOMPARSA',r.title,`<div class="expedition-narrative-lead"><p>${esc(narrative)}</p></div><p class="option-desc">Nessun resoconto dettagliato è disponibile: non è tornato alcun testimone. Provviste affidate alla partenza: ${fmt(Number(d.initialFood??0),1)} Cibo.</p><div class="modal-actions"><button class="btn-main" id="ackExpedition">Ho capito</button></div>`),'report');return true;}
+ const body=`<div class="expedition-narrative-lead"><p>${esc(narrative)}</p></div>
+ ${S.settings.technical&&Number.isFinite(d.riskPressure)?`<details class="report-disclosure"><summary>PRESSIONE DI RISCHIO · SOLO VISTA TECNICA</summary><div class="report-disclosure-body"><div class="region-data"><span>Pressione finale accumulata</span><strong>${fmt(d.riskPressure,2)} punti</strong></div><div class="region-data"><span>Giorni misurati</span><strong>${d.riskDays||0}</strong></div><div class="region-data"><span>Fascia</span><strong>${RiskPressureEngine.band(d.riskPressure).label}</strong></div><p class="option-desc">Pressione accumulata usata come uno dei fattori per attivare eventi coerenti con il territorio.</p></div></details>`:''}
+ <details class="report-disclosure expedition-knowledge-detail"><summary>CONOSCENZE REGIONALI · ELENCO DETTAGLIATO</summary><div class="report-disclosure-body">${KNOWLEDGE_KEYS.map(k=>{let text=d.knowledgeNarratives?.[k]||'Nessuna informazione attendibile.';if(k==='fauna'){const known=Object.keys(d.faunaAfter||{}).filter(n=>['avvistamento','conosciuta','studiata'].includes(d.faunaAfter[n]));const tracks=Object.values(d.faunaAfter||{}).filter(v=>v==='tracce').length;text=known.length?faunaNarrative(r.region,known,tracks):tracks?(tracks===1?'È stata rilevata una serie di impronte non ancora identificata.':'Sono state rilevate più serie di impronte non ancora identificate.'):'Non esistono informazioni attendibili.';}return `<div class="exp-card"><h3>${KNOWLEDGE_LABELS[k]} - ${knowledgeLevelText(d.knowledgeSnapshot?.[k]?.level||0)}</h3><p>${esc(text)}</p></div>`;}).join('')}<div class="report-section compact"><h3>ALTRE SCOPERTE RIFERITE</h3><ul class="report-list">${findings.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div></details>
+ <details class="report-disclosure"><summary>DECISIONI PRESE · ${decisions.length}</summary><div class="report-disclosure-body">${decisions.length?`<ul class="report-list">${decisions.map(x=>`<li>${dayLabel(x.day)}: ${esc(x.text)}</li>`).join('')}</ul>`:'<p class="option-desc">Nessuna decisione straordinaria.</p>'}</div></details>
+ <details class="report-disclosure"><summary>CRONACA COMPLETA · ${regionalHistory.length} SPEDIZION${regionalHistory.length===1?'E':'I'}</summary><div class="report-disclosure-body"><div class="report-section compact"><h3>PREPARAZIONE</h3><div class="region-data"><span>Obiettivo</span><strong>${esc((EXP_OBJECTIVES[d.objective]||EXP_OBJECTIVES.generale).label)}</strong></div><div class="region-data"><span>Profondità</span><strong>${esc((EXP_DEPTH[d.depth]||EXP_DEPTH.ordinaria).label)}</strong></div><div class="region-data"><span>Provviste iniziali</span><strong>${esc(d.supply==='nessuna'?'Nessuna':(EXP_SUPPLIES[d.supply]||EXP_SUPPLIES.moderate).label)} · ${fmt(Number(d.initialFood??d.foodAllocated??0),1)} Cibo</strong></div><div class="region-data"><span>Durata</span><strong>${elapsedAlbe(d.duration||0)}</strong></div></div><div class="report-section compact"><h3>ESITO DEL GRUPPO</h3><div class="region-data"><span>Partiti</span><strong>${d.crew??'—'}</strong></div><div class="region-data"><span>Rientrati</span><strong>${d.survivors??'—'}</strong></div><div class="region-data"><span>Condizione</span><strong>${d.injured?`${d.injured} feriti`:'Nessun ferito'}</strong></div>${S.settings.technical?`<div class="region-data"><span>Cibo raccolto durante la missione</span><strong>${fmt(d.foraged||0,2)} unità</strong></div>${(d.foragingSessions||[]).map(f=>`<div class="region-data"><span>Sosta di ricerca cibo (${fmt(f.days,0)} albe)</span><strong>${fmt(f.found,2)} raccolto / ${fmt(f.consumed,2)} consumato · saldo ${fmt(f.balance,2)}</strong></div>`).join('')}`:''}</div>${completeJourney.length?completeJourney.map(x=>`<div class="exp-entry ${esc(x.type||'evento')}"><div class="exp-entry-time">Spedizione ${x.expeditionIndex}<br>${dayLabel(x.day)}</div><div class="exp-entry-text">${esc(x.text)}</div></div>`).join(''):'<p class="option-desc">Nessuna voce registrata.</p>'}</div></details>
+ <div class="notice">${critical?'La spedizione ha avuto conseguenze gravi per la comunità.':'Le notizie sono arrivate al campo e sono entrate nella conoscenza della civiltà.'}</div><div class="modal-actions">${d.survivors>0?'<button class="btn-outline" id="continueExpedition">Continua a esplorare</button>':''}<button class="btn-main" id="ackExpedition">Ho capito</button></div>`;
+ openModal(modalShell(critical?'AVVISO · RICOGNIZIONE':'RESOCONTO · RICOGNIZIONE',r.title,body),'report');return true;
+}
+function continueExploringRegion(){if(!ui.reportOpen||!S.expeditionReports?.length)return;const id=S.expeditionReports[0].region;S.expeditionReports.shift();ui.reportOpen=false;$('closeModal').hidden=false;ui.modal=null;$('overlay').hidden=true;ui.selected=id;save();renderAll();showExplore();}
+function acknowledgeExpeditionReport(){
+ if(!ui.reportOpen)return;
+ S.expeditionReports.shift();ui.reportOpen=false;$('closeModal').hidden=false;
+ ui.modal=null;$('overlay').hidden=true;save();renderAll();
+ if(S.expeditionReports.length)showExpeditionReport();
+ else if(S.pending){ui.resumeOnClose=false;modalEvent();}
+ else resumeAfterNarrativeModal();
+}
+function modalShell(kicker,title,body){return `<div class="modal-kicker">${esc(kicker)}</div><h2 id="modalTitle">${esc(title)}</h2>${body}`}
+function demographicReportDetails(report){if(!report)return '';
+ const d=report.deaths||{},summary=[['Popolazione all’inizio',report.startingPopulation],['Nascite',report.births],['Morti naturali',d.natural],['Morti per fame',d.hunger],['Morti per esposizione',d.exposure],['Morti per ferite',d.wounds],['Morti durante incontri con predatori',d.predator],['Morti durante viaggi e spedizioni',d.journey],['Morti durante trasferimenti',d.transfer],['Morti durante migrazioni',d.migration],['Morti per incidenti durante il lavoro',d['work-accident']],['Arrivi netti registrati',report.arrivals],['Partenze o perdite registrate',report.departures],['Aumento non classificato',report.unknownIncrease],['Diminuzione non classificata',report.unknownDecrease],['Popolazione alla fine',report.endingPopulation]];
+ const regional=Object.entries(report.regions||{}).filter(([id,r])=>r.start||r.end||r.births||r.deaths||r.transfersIn||r.transfersOut).map(([id,r])=>'<div class="region-data"><span>'+esc(displayName(id))+'</span><strong>'+esc(String(r.start))+' → '+esc(String(r.end))+(r.transfersIn||r.transfersOut?' · trasferimenti +'+esc(String(r.transfersIn||0))+' / −'+esc(String(r.transfersOut||0)):'')+'</strong></div>').join('');const human='<details class="demography-details"><summary>Dettagli della stagione</summary><div class="region-data-list">'+summary.filter(x=>Number(x[1])!==0||x[0].includes('Popolazione')).map(([label,value])=>'<div class="region-data"><span>'+esc(label)+'</span><strong>'+esc(String(Math.round(Number(value)||0)))+'</strong></div>').join('')+(regional?'<h4>Distribuzione fra i campi</h4>'+regional:'')+((Number(report.startingTravellers)||0)||(Number(report.endingTravellers)||0)?'<h4>Persone fuori dai campi</h4><div class="region-data"><span>In viaggio, spedizione o migrazione</span><strong>'+esc(String(Math.round(Number(report.startingTravellers)||0)))+' → '+esc(String(Math.round(Number(report.endingTravellers)||0)))+'</strong></div>':'')+'</div></details>';
+ if(!S.settings.technical)return human;
+ const totalDeaths=Object.values(d).reduce((sum,value)=>sum+(Number(value)||0),0),natural=(Number(report.births)||0)-totalDeaths,migration=(Number(report.arrivals)||0)-(Number(report.departures)||0),unknownIncrease=Number(report.unknownIncrease)||0,unknownDecrease=Number(report.unknownDecrease)||0,expected=(Number(report.startingPopulation)||0)+natural+migration+unknownIncrease-unknownDecrease,unexplained=Number.isFinite(report.unexplainedDifference)?report.unexplainedDifference:(Number(report.endingPopulation)||0)-expected,origins=Object.entries(report.woundDeathOrigins||{}).map(([k,v])=>`${k}: ${v}`).join(' · ')||'nessuna';
+ const technical='<details class="demography-details technical"><summary>Dati tecnici del calcolo</summary><div class="region-data-list"><div class="region-data"><span>Anno · stagione</span><strong>'+esc(String(report.year))+' · '+esc(String(report.season))+'</strong></div><div class="region-data"><span>Intervallo</span><strong>Albe '+esc(String(report.startDay))+'–'+esc(String(report.endDay))+'</strong></div><div class="region-data"><span>Nascite registrate</span><strong>'+esc(String(Math.round(Number(report.births)||0)))+'</strong></div><div class="region-data"><span>Arrivi esterni registrati</span><strong>'+esc(String(Math.round(Number(report.arrivals)||0)))+'</strong></div><div class="region-data"><span>Aumento non classificato</span><strong>'+esc(String(Math.round(unknownIncrease)))+'</strong></div><div class="region-data"><span>Diminuzione non classificata</span><strong>'+esc(String(Math.round(unknownDecrease)))+'</strong></div><div class="region-data"><span>Morti per causa ignota</span><strong>'+esc(String(Math.round(Number(d.unknown)||0)))+'</strong></div><div class="region-data"><span>Saldo naturale</span><strong>'+esc((natural>=0?'+':'')+String(Math.round(natural)))+'</strong></div><div class="region-data"><span>Saldo migratorio registrato</span><strong>'+esc((migration>=0?'+':'')+String(Math.round(migration)))+'</strong></div><div class="region-data"><span>Variazione complessiva</span><strong>'+esc(((report.net||0)>=0?'+':'')+String(Math.round(report.net||0)))+'</strong></div><div class="region-data"><span>Differenza non spiegata</span><strong>'+esc((unexplained>=0?'+':'')+String(Math.round(unexplained)))+'</strong></div><div class="region-data"><span>Origine morti per ferita</span><strong>'+esc(origins)+'</strong></div></div></details>';
+ return human+technical;
+}
+function showFeedEvent(id){
+ const f=S.feed.find(x=>x.id===id);if(!f)return;
+ pauseForNarrativeModal();
+ const labels={cronaca:'CRONACA',avvisi:'AVVISO',decisioni:'DECISIONE'};
+ const regionName=f.region?displayName(f.region):'';
+ const location=f.region?`<div class="region-data"><span>Luogo</span><strong>${esc(regionName)}</strong></div>`:'';
+ const choice=f.choice?`<div class="notice"><strong>Scelta del giocatore</strong><br>${esc(f.choice)}</div>`:'';const action=f.action?`<div class="notice"><strong>Conseguenza prevista</strong><br>${esc(f.action)}</div>`:'';
+ const regionButton=f.region?`<button class="btn-outline" data-view-region="${esc(f.region)}">Vai alla regione</button>`:'';
+ const expeditionNarrative=f.expeditionData?`<div class="expedition-narrative-lead"><p>${esc(expeditionNarrativeSummary({region:f.expeditionRegion||f.region},f.expeditionData))}</p></div>`:'';
+ const demographicReport=(S.demographyReports||[]).find(r=>r.feedId===f.id)||(f.title==='La vita segue il suo corso'?(S.demographyReports||[]).findLast(r=>r.endDay===f.day):null),demographyDetails=demographicReportDetails(demographicReport);
+ const body=`<div class="region-data"><span>Quando</span><strong>${esc(dateText(f.day))}</strong></div>${location}<div class="modal-rule"></div>${expeditionNarrative||`<p>${esc(chronicleText(f.text))}</p>`}${demographyDetails}${choice}${action}<div class="modal-actions">${regionButton}<button class="btn-main" data-close="1">Chiudi</button></div>`;
+ openModal(modalShell(labels[f.type]||'MEMORIA',f.title,body));
+}
+function openRegionFromEvent(id){
+ if(!id||!reg(id))return;
+ ui.modal=null;$('overlay').hidden=true;showRegion(id);resumeAfterNarrativeModal();
+}
+/* v0.73 — La configurazione dell'Artigianato viene dalle stesse strutture
+ * usate da EquipmentEngine.craft. Nessuno sblocco tecnologico è modificato.
+ * Le produzioni ancora bloccate non sono modificabili neppure dal laboratorio. */

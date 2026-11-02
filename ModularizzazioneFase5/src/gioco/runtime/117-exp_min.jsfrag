@@ -1,0 +1,38 @@
+const EXP_MIN=2;
+// v0.69 — turni di pratica dell'Esplorazione ricavati dalle spedizioni REALI.
+// Le persone non rientrano nei lavoratori del campo. Il contributo 0,9
+// converte i soli adulti assenti in equivalenti di lavoro per l'apprendimento.
+function explorationDutyForRegion(from){
+ let travellingWorkers=0,researchWorkers=0;
+ for(const e of (S.expeditions||[])){
+  if(e.from!==from||!reg(e.region))continue;
+  const survivors=Math.max(0,Math.min(Number(e.crew)||0,Number(e.survivors)||0));
+  if(survivors<=0)continue;
+  const equivalent=survivors*EXCEL_CIV_MODEL.adultWork;
+  travellingWorkers+=equivalent;
+  if(e.phase==='search'&&(Number(e.delay)||0)<=0&&(Number(e.searchProgress)||0)<(Number(e.searchTarget)||0))
+   researchWorkers+=equivalent;
+ }
+ return {travellingWorkers,researchWorkers};
+}
+// Accumula pratica soltanto nei giorni REALMENTE trascorsi in ricerca.
+// Il progresso entra nelle abilità collettive solo quando sopravvissuti rientrano:
+// una spedizione perduta non trasmette al villaggio la propria esperienza.
+function accrueExpeditionLearning(e){
+ const home=reg(e.from),target=reg(e.region),targetDef=def(e.region);if(!home||!(e.survivors>0)||!target||!targetDef||!regionHasKnowledgeAdvances(targetDef,target))return 0;
+ const c=CivEngine.ensure(home),all=explorationDutyForRegion(e.from);
+ const work=CivEngine.workers(c)*clamp(.9+c.morale/500,.9,1.1);
+ const equivalent=Math.max(0,Math.min(Number(e.crew)||0,Number(e.survivors)||0))*EXCEL_CIV_MODEL.adultWork;
+ const share=work+all.travellingWorkers>0?clamp(equivalent/(work+all.travellingWorkers),0,1):0;
+ const previous=clamp(Number(c.skills.esplorazione)||0,0,100);
+ const already=Math.max(0,Number(e.trainingGain)||0);
+ const step=SkillsEngine.evolve(clamp(previous+already,0,100),share,share,{moraleFactor:SkillsEngine.moraleFactor(c.morale)});
+ const gain=Math.max(0,step.change);
+ e.trainingGain=already+gain;
+ e.trainingDays=Math.max(0,Number(e.trainingDays)||0)+1;
+ return gain;
+}
+const initialFeed=[]; // nessuna cronaca o avviso precompilato
+
+/* v1.13 — Nucleo sociale, prima istituzione e prima interpretazione
+   spirituale. Nessun evento attribuisce poteri soprannaturali al mondo. */

@@ -1,0 +1,26 @@
+const UnifiedWorkEffects514={
+ apply(next,a){
+  if(!UnifiedWorkContract514.validAction(a))return {ok:false,message:'Conseguenza sul lavoro non valida.'};
+  const live=S;
+  try{
+   S=next;
+   if(!S.unlocked?.[a.activity])return {ok:false,message:'Attività non ancora sbloccata nel villaggio.'};
+   if(a.op==='work.access.set'){
+    const before=WorkCustom.rule(a.activity);
+    if(before===a.access)return {ok:true,changed:false};
+    if(!WorkCustom.change(a.activity,a.access,true))return {ok:false,message:'Consuetudine non applicabile.'};
+    return {ok:true,changed:true};
+   }
+   if(!S.priorities||!Object.hasOwn(S.priorities,a.activity))return {ok:false,message:'Direttiva non presente nel motore.'};
+   if(!Number.isInteger(S.priorities[a.activity])||S.priorities[a.activity]<0||S.priorities[a.activity]>4)
+    return {ok:false,message:'La direttiva corrente non è valida.'};
+   const old=S.priorities[a.activity];S.priorities[a.activity]=a.priority;
+   return {ok:true,changed:old!==a.priority};
+  }catch(err){return {ok:false,message:'Modifica del lavoro rifiutata: '+String(err?.message||err)};}
+  finally{S=live;}
+ }
+};
+
+
+/* v5.15. Il catalogo delle specie NON e' un censimento dei territori.
+ * Ogni condizione richiede testimonianze o azioni registrate dal Gioco. */

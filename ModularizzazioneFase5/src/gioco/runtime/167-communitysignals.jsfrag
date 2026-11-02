@@ -1,0 +1,141 @@
+const CommunitySignals={
+ camps(){return Object.values(S.regions).filter(r=>r.pop>0);},
+ health(){
+  const results=[];
+  for(const r of this.camps()){
+   const c=CivEngine.ensure(r),w=HealthEngine.totals(c);if(!w.count)continue;
+   const needed=w.lieve*HealthEngine.config.need.lieve+w.seria*HealthEngine.config.need.seria+w.grave*HealthEngine.config.need.grave;
+   const shortage=needed>1e-9&&r.medicinal+1e-9<needed;
+   results.push({region:r.id,count:w.count,grave:w.grave,seria:w.seria,shortage,medicinal:r.medicinal,needed});
+  }
+  return results;
+ },
+ food(){
+  const results=[];
+  for(const r of this.camps()){
+   const c=CivEngine.ensure(r),need=Math.max(0,CivEngine.ration(c));if(need<=0)continue;
+   const food=Math.max(0,Number(r.food)||0);
+   const protectedNow=StockEngine.held(r);
+   const available=Math.max(0,food-protectedNow),days=available/need;
+   const restricted=protectedNow>0&&c.last?.lastAlba===S.day&&!!c.last.stockRestricted;
+   const hungry=c.last?.lastAlba===S.day&&!!c.last.rationShortfall;
+   if((days<(S.unifiedCatalog?.events?.find(e=>e.mode==='registry'&&e.triggerSource==='community.signal.food-shortage')?.foodDaysThreshold??
+      S.unifiedCatalog?.events?.find(e=>e.id==='la-fame-si-avvicina')?.nativeThreshold??3)&&c.last?.lastAlba===S.day)||hungry)results.push({region:r.id,days,need,available,protectedNow,restricted,hungry,voluntary:!!c.last?.rationVoluntary});
+  }
+  return results;
+ },
+ morale(){
+  const low=Number(S.morale)<(S.unifiedCatalog?.events?.find(e=>e.id==='morale-fragile')?.nativeThreshold??43);
+  const camps=this.camps().filter(r=>r.civ?.last?.lastAlba===S.day);
+  const hungry=camps.filter(r=>!!r.civ.last.rationShortfall);
+  const deaths=camps.reduce((n,r)=>n+Math.max(0,Number(r.civ.last.hungerDeaths)||0)+Math.max(0,Number(r.civ.last.exposureDeaths)||0),0);
+  return {low,hungry:hungry.length,deaths};
+ },
+ moraleFactors(){
+  const rows=[];
+  for(const r of this.camps()){
+   const c=CivEngine.ensure(r),last=c.last||{};
+   const observations=[];
+   if(last.lastAlba===S.day){
+    if(last.rationShortfall)observations.push('razioni ricevute inferiori a quelle stabilite');else if(last.rationVoluntary)observations.push('razionamento volontario');
+    if(Number(last.housingCoverage)<.5)observations.push('ripari insufficienti');
+    else if(Number(last.housingCoverage)<1)observations.push('ripari parziali');
+    const deaths=(Number(last.hungerDeaths)||0)+(Number(last.exposureDeaths)||0);
+    if(deaths>0)observations.push(`${deaths} ${deaths===1?'perdita':'perdite'} legate alla fame o all’esposizione nell’ultima alba`);
+   }
+   const need=CivEngine.ration(c),accessible=need>0?StockEngine.free(r):null;
+   if(need>0&&accessible/need<3&&!observations.some(x=>x.includes('razioni')))observations.push('scorte alimentari ordinarie limitate');
+   rows.push({region:r.id,morale:Number(c.morale)||0,observations});
+  }
+  return rows;
+ },
+ moraleFactorsHtml(){
+  const rows=this.moraleFactors();
+  if(!rows.length)return '';
+  return `<div class="region-block"><h3>Condizioni che influenzano lo spirito del popolo</h3><p class="option-desc">Razioni, disponibilità delle scorte, ripari e perdite contribuiscono al Morale. Questi sono fatti attuali registrati, non un elenco inventato di contestazioni.</p>${rows.map(r=>`<div class="region-data"><span>${esc(displayName(r.region))}</span><strong>${esc(r.observations.join(' · ')||'Nessuna criticità materiale recente evidenziata')}</strong></div>`).join('')}<p class="option-desc">Il Morale risponde gradualmente alle condizioni di vita e può risentire anche di avvenimenti precedenti; l’assenza di problemi nell’ultima alba non significa che sia già tornato alto.</p></div>`;
+ },
+ expedition(){
+  return (S.expeditions||[]).map(e=>{
+   const survivors=Math.max(0,Number(e.survivors??e.crew)||0);
+   const need=survivors*DAILY_RATION*Math.max(1,remainingExpeditionDays(e));
+   return {expedition:e,injured:Math.max(0,Number(e.injured)||0),hunger:Math.max(0,Number(e.hungerDays)||0),lowFood:need>0&&e.food/need<((S.unifiedCatalog?.events?.find(e=>e.id==='spedizione-richiede-attenzione')?.nativeThreshold??85)/100)};
+  }).filter(x=>x.injured||x.hunger||x.lowFood);
+ },
+ current(){
+  const items=[];
+  for(const f of this.food()){
+   const region=displayName(f.region);
+   const critical=f.hungry;
+   const explanation=f.restricted?
+    `A ${region} il cibo ordinario non copre la razione scelta e una parte del magazzino resta protetta. Puoi autorizzare un prelievo senza annullare la politica.`:
+    `A ${region} le provviste utilizzabili coprono circa ${fmt(f.days,1)} albe al fabbisogno attuale, senza nuova produzione. Il cibo conservato in altri campi non arriva da solo.`;
+   const source=f.restricted?'community.warning.reserves-block-rations':'community.signal.food-shortage',rendered=communityWarningText(source,{region:f.region,days:f.days,detail:f.hungry?'Nell’ultima alba le razioni sono già risultate insufficienti.':'Senza nuova produzione, il margine alimentare continua a ridursi.'},f.restricted?'Razioni ostacolate dalle riserve':f.hungry?'Razioni inferiori alla scelta del popolo':'Provviste ordinarie limitate',explanation);
+   items.push({kind:'food',region:f.region,severity:critical?'critical':'attention',title:rendered.title,text:rendered.text,triggerSource:source});
+  }
+  for(const h of this.health()){
+   const region=displayName(h.region),parts=[`${h.count} ${h.count===1?'persona ferita':'persone ferite'}`];
+   if(h.grave)parts.push(`${h.grave} ${h.grave===1?'grave':'gravi'}`);
+   const explanation=h.shortage?
+    `A ${region}: ${parts.join(', ')}. Con le scorte attuali le piante medicinali non bastano per un trattamento completo. La guarigione naturale resta possibile.`:
+    `A ${region}: ${parts.join(', ')}. È in vigore la politica «Cure per tutti»; l'assistenza dipende dalle scorte medicinali locali.`;
+   const rendered=h.shortage?communityWarningText('community.warning.insufficient-remedies',{region:h.region,wounded:h.count,detail:h.grave?`${h.grave} ${h.grave===1?'ferito grave richiede':'feriti gravi richiedono'} particolare attenzione.`:'La guarigione naturale resta possibile, ma le cure complete non sono garantite.'},'Rimedi insufficienti per i feriti',explanation):{title:'Persone in convalescenza',text:explanation};
+   items.push({kind:'population',region:h.region,severity:h.grave||h.shortage?'critical':'attention',title:rendered.title,text:rendered.text,triggerSource:h.shortage?'community.warning.insufficient-remedies':null});
+  }
+  const m=this.morale();
+  if(m.low){
+   const seen=[m.hungry?'razioni insufficienti nell’ultima alba':'',m.deaths?'perdite legate alla fame o all’esposizione':''].filter(Boolean);
+   const detail=`${moraleText().toLowerCase()}${seen.length?'. Fra le condizioni registrate: '+seen.join(' e '):''}`,rendered=catalogContextText('community.warning.fragile-morale',{detail},{title:'Lo spirito della comunità è fragile',text:`La comunità appare ${detail}. Il Morale dipende anche dalle condizioni materiali; questo non equivale a una controversia sociale o a una ribellione.`});items.push({kind:'morale',severity:S.morale<30?'critical':'attention',title:rendered.title,text:rendered.text,triggerSource:'community.warning.fragile-morale'});
+  }
+  for(const x of this.expedition()){
+   const messages=[x.injured?`${x.injured} ${x.injured===1?'ferito':'feriti'}`:'',x.hunger?'privazioni alimentari':'',x.lowFood?'provviste scarse rispetto al viaggio previsto':''].filter(Boolean);
+   items.push({kind:'expeditions',severity:x.hunger||x.lowFood?'critical':'attention',title:S.unifiedCatalog?.events?.find(e=>e.triggerSource==='expedition.signal.attention')?.title||'Una spedizione richiede attenzione',text:(S.unifiedCatalog?.events?.find(e=>e.triggerSource==='expedition.signal.attention')?.text||`Il gruppo diretto a {{regione}} segnala: {{dettaglio}}.`).replaceAll('{{regione}}',displayName(x.expedition.region)).replaceAll('{{dettaglio}}',messages.join(', '))});
+  }
+  for(const h of HuntingWatch.current())items.push({kind:'hunting',severity:h.severity,title:h.title,text:h.text,region:h.region});
+  const seasonal=SeasonalPlanning.signal();if(seasonal)items.push(seasonal);
+  return items.filter(item=>{
+   // Nessun duplicato: il segnale nativo è l'unica origine dell'avviso.
+   const source=item.triggerSource||item.kind==='food'&&['Provviste ordinarie limitate','Razioni inferiori alla scelta del popolo'].includes(item.title)?'community.signal.food-shortage':
+    item.title==='Rimedi insufficienti per i feriti'?'community.signal.health-shortage':
+    item.title==='Lo spirito della comunità è fragile'?'community.signal.morale-fragile':null;
+   if(!source)return true;
+   const event=S.unifiedCatalog?.events?.find(e=>e.mode==='registry'&&e.triggerSource===source);
+   if(!event)return true; // cataloghi precedenti: comportamento nativo invariato
+   return EventLab.communityGate(event,item.region||'global');
+  }).map(item=>UnifiedEvents.bulletin(item,NativeSlots.bulletin(item)));
+ },
+ summary(kind){return this.current().filter(x=>x.kind===kind);},
+ byCategory(kind){return this.current().filter(x=>x.kind===kind).map(x=>this.signalBox(x)).join('');},
+ signalBox(x){return `<div class="mc-signal ${x.severity==='critical'?'critical':''}"><strong>${esc(x.title)}</strong>${esc(x.text)}</div>`;},
+ header(id,message,alert=false){const el=$(id);el.hidden=!message;el.textContent=message||'';el.parentElement?.parentElement?.classList.toggle('exp-attention',!!message&&alert);}
+};
+
+function renderHeader(){const count=populations(),food=foodTotal(),prev=S.lastGlobalPop||count;$('timeLabel').textContent=S.settings.technical?`Anno ${year()} · Giorno ${S.day}`:`${((S.day-1)%30)+1}ª alba · ${Math.floor((S.day-1)/30)+1}ª luna · ${seasonNames[season()]}`;$('populationLabel').textContent=`${populationInt(count)} persone`;$('popTrend').textContent=count>prev+.1?'↗':count<prev-.1?'↘':'→';const overview=foodAvailabilitySummary();
+ const materials=Object.values(S.regions).reduce((o,r)=>{const total=Math.max(0,Number(r.material)||0),animal=Math.min(total,Math.max(0,Number(r.animalMaterial)||0)),fibers=Math.max(0,Number(r.fibers)||0);o.total+=total;o.animal+=animal;o.fibers+=fibers;o.clay+=Math.max(0,Number(r.clay)||0);o.stone+=Math.max(0,Number(r.stone)||0);return o;},{total:0,animal:0,fibers:0,clay:0,stone:0});
+ $('materialsTotalLabel').textContent=fmt(materials.total,1)+' totali';
+ const clayVisible=materials.clay>1e-8||Object.values(S.regions).some(r=>r.pop>0&&ClayEngine.known(r,EXCEL_REGION_MODEL.regions[r.id]));$('materialsBreakdownLabel').textContent='Animali '+fmt(materials.animal,1)+' · Comuni '+fmt(materials.total-materials.animal,1)+' · Fibre '+fmt(materials.fibers,1)+(clayVisible?' · Argilla '+fmt(materials.clay,1):'')+((materials.stone>1e-8||Object.values(S.regions).some(r=>r.pop>0&&StoneEngine.known(r,EXCEL_REGION_MODEL.regions[r.id])))?' · Pietra '+fmt(materials.stone,1):'');
+ $('foodLabel').textContent=`${fmt(overview.total,1)} Cibo`;
+ $('foodAutonomy').textContent=`${innerWidth<=690?'≈ ':'Autonomia ≈ '}${overview.autonomy===null?'—':fmt(overview.autonomy,1)+' albe'}`;
+ $('foodBtn').title=`Scorte complessive: ${fmt(overview.total,2)} Cibo, incluse eventuali riserve protette e depositi non abitati. Autonomia stimata: ${overview.autonomy===null?'non calcolabile':fmt(overview.autonomy,1)+' albe'} dalle sole provviste prelevabili nei campi abitati, senza futura produzione né deterioramento. I campi non condividono automaticamente il cibo.`;
+ $('foodBtn').setAttribute('aria-label',$('foodBtn').title);
+ const foodWarning=overview.atRisk>0||foodMood().includes('riserve protette');
+ $('foodTrend').textContent=foodWarning?'⚠':'→';
+ $('foodBtn').classList.toggle('exp-attention',foodWarning);$('moraleLabel').textContent=S.settings.technical?`${fmt(S.morale,1)} / 100`:moraleText();$('moraleTrend').textContent=S.morale<35?'↘':S.morale>60?'↗':'→';const expCount=S.expeditions.length,expProblem=S.expeditions.some(e=>e.food<=e.survivors*DAILY_RATION*2||e.injured>0),expDecision=S.pending?.kind==='expedition';$('expeditionsLabel').textContent=expCount?`${expCount} ${expCount===1?'in corso':'in corso'}`:'Nessuna in corso';$('expeditionsTrend').textContent=expDecision?'!':expProblem?'⚠':'→';$('expeditionsBtn').classList.toggle('exp-attention',expProblem&&!expDecision);$('expeditionsBtn').classList.toggle('exp-danger',!!expDecision);const health=CommunitySignals.health(),hurt=health.reduce((n,x)=>n+x.count,0),grave=health.reduce((n,x)=>n+x.grave,0),needsCare=health.some(x=>x.shortage);
+ const foodIssues=CommunitySignals.food(),moreFood=foodIssues.some(x=>x.restricted||x.hungry||x.days<1);
+ const mood=CommunitySignals.morale(),trips=CommunitySignals.expedition();
+ const headerLabel=(id,msg)=>{const el=$(id);el.hidden=!msg;el.textContent=msg||'';};
+ headerLabel('populationAttention',hurt?`${hurt} ${hurt===1?'ferito':'feriti'}${grave?' · '+grave+' gravi':''}${needsCare?' · cure scarse':''}`:'');
+ $('populationBtn').classList.toggle('exp-attention',hurt>0);
+ $('populationBtn').classList.toggle('exp-danger',grave>0||needsCare);
+ $('populationBtn').title=hurt?`${hurt} persone ferite nei campi${grave?', di cui '+grave+' gravi':''}. ${needsCare?'In alcuni campi i medicinali non bastano.':'Apri per conoscere condizioni e cure.'}`:'Popolazione e condizioni degli abitanti';
+ headerLabel('foodAttention',foodIssues.length?`${foodIssues.length} ${foodIssues.length===1?'campo da seguire':'campi da seguire'}`:'');
+ $('foodBtn').classList.toggle('exp-danger',moreFood);
+ headerLabel('moraleAttention',mood.low?'Morale fragile':'');
+ $('moraleBtn').classList.toggle('exp-attention',mood.low);
+ $('moraleBtn').title=mood.low?'Lo spirito del gruppo è fragile. Apri per conoscere le condizioni registrate.':'Morale e condizioni della comunità';
+ headerLabel('expeditionsAttention',trips.length?`${trips.length} ${trips.length===1?'gruppo da seguire':'gruppi da seguire'}`:'');
+ $('expeditionsBtn').classList.toggle('exp-attention',trips.length>0&&!expDecision);
+ $('seasonLabel').textContent=seasonNames[season()];$('seasonDesc').textContent=SeasonalPlanning.headline();$('seasonDesc').title=SeasonalPlanning.recollection();$('dayBtn').textContent=S.settings.technical?'+ 1 giorno':'+ 1 alba';$('weekBtn').textContent=S.settings.technical?'+ 7 giorni':'+ 7 albe';$('dayCounter').textContent=S.settings.technical?`Giorno ${daySeason()} di 90`:`${daySeason()}ª alba della stagione`;$('progressPct').textContent=`${Math.floor(daySeason()/90*100)}%`;$('progressFill').style.width=`${daySeason()/90*100}%`}
+/* v1.45 — Guida completa alle direttive: tutte le selezioni agiscono
+   sulle vere configurazioni del motore. Le specie di caccia rimangono limitate
+   a quelle identificate dalla comunità e gli strumenti sono locali al campo.
+   Nessun automatismo cambia le priorità e nessuna alba fittizia viene creata. */

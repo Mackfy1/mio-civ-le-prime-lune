@@ -1,0 +1,80 @@
+const DangerEngine={
+ // Percorso minimo per adiacenze reali. La distanza non dipende dagli ID regionali.
+ hops(from,to){
+  if(!from||!to||!EXCEL_REGION_MODEL.regions[from]||!EXCEL_REGION_MODEL.regions[to])return Infinity;
+  if(from===to)return 0;
+  const queue=[[from,0]],seen=new Set([from]);
+  for(let i=0;i<queue.length;i++)for(const n of EXCEL_REGION_MODEL.regions[queue[i][0]].collegamenti||[]){
+   if(n===to)return queue[i][1]+1;
+   if(!seen.has(n)&&EXCEL_REGION_MODEL.regions[n]){seen.add(n);queue.push([n,queue[i][1]+1]);}
+  }
+  return Infinity;
+ },
+ profile(id,opt={}){
+  const m=EXCEL_REGION_MODEL.regions[id],r=S?.regions?.[id];if(!m||!r)return null;
+  const ter=EXCEL_CIV_MODEL.terrain[m.terreno]||{};
+  const currentSeason=opt.seasonName||seasons[season()];
+  const seasonMultiplier=DANGER_V070.seasonByClimate[m.clima]?.[currentSeason]??1;
+  const terrain=clamp(.56*(DANGER_V070.terrainRisk[m.terreno]??.4)+.44*(1-clamp(ter.accessibilita??.6,0,1)),0,1);
+  const climate=clamp(DANGER_V070.climateRisk[m.clima]??.4,0,1);
+  const seasonal=clamp((seasonMultiplier-.55)/1.7,0,1);
+  const waterLevel=FishingEngine.waterLevel(m);
+  // Non si presume che l'acqua sia potabile; la scarsità è un ostacolo logistico.
+  // Gli ambienti palustri possono essere difficili da attraversare, senza
+  // inventare alluvioni o guadi non presenti nel modello.
+  const water=clamp(([.58,.35,.16,.10][waterLevel]??.58)+(m.terreno==='Palude'&&waterLevel>=2?.18:0),0,1);
+  const paths=clamp(Number(r.knowledge?.percorsi?.level)||0,0,3);
+  const orientation=clamp(.68*(1-clamp(ter.esplorabilita??.7,0,1))+.32*(1-paths/3),0,1);
+  const area=Math.max(1,Number(m.areaKm2)||1);
+  let safeProduct=1;const animalSources=[];
+  for(const [name,p] of Object.entries(r.faunaState?.populations||{})){
+   const n=Math.max(0,Number(p?.value)||0),species=EXCEL_FAUNA_MODEL.species[name];
+   if(n<=0||!species||species.aggressivita<20)continue;
+   // La pressione dipende dal numero REALE di animali per km².
+   const density=clamp(Math.sqrt((n/area)/.04),0,1);
+   const pressure=clamp((species.aggressivita/100)*density*.55,0,.70);
+   if(pressure<=0)continue;
+   safeProduct*=1-pressure;
+   animalSources.push({name,count:n,pressure:Number((pressure*100).toFixed(3))});
+  }
+  const fauna=clamp(1-safeProduct,0,1);
+  const origin=opt.from||Object.values(S.regions).find(x=>x.pop>0)?.id||'r1';
+  const hops=this.hops(origin,id),travel=Math.max(0,Number(opt.travelDays)||0);
+  const isolation=Number.isFinite(hops)?clamp(Math.max(0,hops-1)*.17+travel*.023,0,1):1;
+  const components={terreno:terrain,clima:climate,stagione:seasonal,acqua:water,orientamento:orientation,fauna,isolamento:isolation};
+  const base=100*Object.entries(DANGER_V070.weights).reduce((v,[k,w])=>v+w*components[k],0);
+  return {region:id,origin,season:currentSeason,seasonMultiplier,waterLevel,pathKnowledge:paths,hops,animalSources,
+   components:Object.fromEntries(Object.entries(components).map(([k,v])=>[k,Number((v*100).toFixed(3))])),
+   baseIndex:Number(base.toFixed(3))};
+ },
+ assess(id,opt={}){
+  const p=this.profile(id,opt);if(!p)return null;
+  const crew=Math.max(1,Number(opt.crew)||3),src=S?.regions?.[p.origin]?.civ||{},skill=clamp(Number(opt.skill??src.skills?.esplorazione)||0,0,100);
+  const equipment=clamp(Number(opt.equipment??((src.tools?.esplorazione||0)/crew)),0,1);
+  const duration=Math.max(0,Number(opt.duration)||0),travelDays=Math.max(0,Number(opt.travelDays)||0);
+  const depth=opt.depth==='approfondita'?.17:opt.depth==='rapida'?-.12:0;
+  const exposure=clamp(.70+duration*.012+travelDays*.012+depth,.55,2.0);
+  const injury=clamp((Number(opt.injured)||0)/crew,0,1);
+  // Scorte come rapporto fra cibo posseduto e fabbisogno della parte restante.
+  const remaining=Math.max(1,Number(opt.remainingDays??duration)||1),foodNeed=crew*EXCEL_CIV_MODEL.baseFood*remaining;
+  const supply=opt.food===undefined?1:clamp((Number(opt.food)||0)/foodNeed,0,1);
+  const vulnerability=clamp(.64+(1-equipment)*.27+(1-skill/100)*.24+(crew<=2?.12:0)+injury*.43+(1-supply)*.33, .40,2.25);
+  const index=clamp(p.baseIndex*exposure*vulnerability,0,100);
+  return {...p,crew,skill,equipment,exposure:Number(exposure.toFixed(4)),vulnerability:Number(vulnerability.toFixed(4)),
+   rationCoverage:Number(supply.toFixed(4)),index:Number(index.toFixed(3))};
+ }
+};
+function dangerTechnicalMarkup(a){
+ if(!a)return '';
+ const names={terreno:'Terreno',clima:'Clima',stagione:'Stagione',acqua:'Acqua',orientamento:'Orientamento',fauna:'Fauna',isolamento:'Isolamento'};
+ return `<details class="report-disclosure" style="margin:9px 0"><summary>PERICOLOSITÀ DINAMICA · SOLO VISTA TECNICA</summary><div class="report-disclosure-body"><div class="region-data"><span>Indice diagnostico</span><strong>${fmt(a.index,1)} / 100</strong></div><div class="region-data"><span>Ambiente regionale</span><strong>${fmt(a.baseIndex,1)} / 100</strong></div>${Object.entries(a.components).map(([k,v])=>`<div class="region-data"><span>${names[k]}</span><strong>${fmt(v,1)} / 100</strong></div>`).join('')}<div class="region-data"><span>Esposizione / Vulnerabilità</span><strong>×${fmt(a.exposure,2)} / ×${fmt(a.vulnerability,2)}</strong></div><div class="region-data"><span>Provviste residue / previste</span><strong>${fmt(a.rationCoverage*100,0)}%</strong></div><div class="region-data"><span>Distanza per collegamenti</span><strong>${Number.isFinite(a.hops)?a.hops:'irraggiungibile'}</strong></div><p class="option-desc">Indice diagnostico sperimentale: non è una probabilità di incidente. Il motore eventi usa pressione accumulata e cause regionali reali, oltre alla preparazione del gruppo.</p></div></details>`;
+}
+
+/* v0.71 — PRESSIONE DI RISCHIO GIORNALIERA
+ * Indice diagnostico NON probabilistico. Il sistema v1.05 usa la pressione per valutare eventi.
+ * Il profilo di v0.70 resta puro; questa componente aggiorna solo lo stato
+ * persistente della spedizione. In futuro, dopo un evento reale, la specifica
+ * prevede un residuo pari al 35% della pressione accumulata.
+ * Durante il viaggio usiamo il profilo della destinazione come proxy: non
+ * disponiamo ancora di pericoli localizzati lungo ogni tratto del percorso.
+ */

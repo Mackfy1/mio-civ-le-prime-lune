@@ -1,0 +1,22 @@
+const HarvestEventPriority={
+ apply(state,mode){
+  if(!['temporary','unchanged'].includes(mode))return {ok:false,message:'Priorita non valida'};
+  if(mode==='unchanged')return {ok:true};
+  if(!state.priorities)return {ok:false,message:'Priorita del lavoro assenti'};
+  if(!state.harvestEventPriority||!state.harvestEventPriority.active){
+   state.harvestEventPriority={active:true,previous:Number(state.priorities.coltivazione)||0,
+    applied:1,startedDay:state.day,untilDay:state.day+5};
+  }
+  state.priorities.coltivazione=1;
+  return {ok:true};
+ },
+ tick(state){
+  const p=state.harvestEventPriority;
+  if(!p?.active)return;
+  const mature=Object.values(state.regions||{}).some(r=>r.pop>0&&Object.values(r.fieldCrops||{}).some(f=>f&&f.harvestRemaining>0));
+  if(state.day>=p.untilDay||!mature){
+   if(state.priorities?.coltivazione===p.applied)state.priorities.coltivazione=p.previous;
+   p.active=false;p.finishedDay=state.day;
+  }
+ }
+};

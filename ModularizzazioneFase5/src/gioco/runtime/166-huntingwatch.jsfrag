@@ -1,0 +1,85 @@
+const HuntingWatch={
+ get rule(){return S?.unifiedCatalog?.events?.find(e=>e.mode==='registry'&&e.triggerSource==='hunting.no-catch')||null;},
+ get returnRule(){return S?.unifiedCatalog?.events?.find(e=>e.mode==='registry'&&e.triggerSource==='hunting.catch-resumed')||null;},
+ get threshold(){return this.rule?.huntMissThreshold??4;},
+ render(value,r,species,missed){return String(value||'').replaceAll('{{regione}}',displayName(r.id)).replaceAll('{{specie}}',species).replaceAll('{{giornate}}',String(missed)).replaceAll('{{giorno}}',String(S.day));},
+ announce(r,species,missed){
+  const e=this.rule;
+  if(!e)return; // I vecchi eventi nativi sono stati rimossi: nessuna notizia in assenza di definizione Atlante.
+  note('avvisi',this.render(e.title,r,species,missed),this.render(e.text,r,species,missed),r.id);
+ },
+ normalize(r){
+  if(!r.huntWatch||typeof r.huntWatch!=='object'||Array.isArray(r.huntWatch))r.huntWatch={};
+  for(const [species,entry] of Object.entries(r.huntWatch)){
+   if(!entry||typeof entry!=='object'||!Number.isFinite(Number(entry.missed)))delete r.huntWatch[species];
+   else {entry.missed=Math.max(0,Math.floor(Number(entry.missed)||0));entry.lastAttempt=Math.max(0,Math.floor(Number(entry.lastAttempt)||0));entry.notified=!!entry.notified;}
+  }
+  return r.huntWatch;
+ },
+ reset(id,species=null){
+  const r=reg(id);if(!r)return;
+  const record=this.normalize(r);if(species)delete record[species];else r.huntWatch={};
+ },
+ observed(r,species){return ['avvistamento','conosciuta','studiata'].includes(r.faunaKnowledge?.[species]||'');},
+ selected(r){return Object.entries(effectiveHunt(r.id)).filter(([species,priority])=>
+   huntPriority(priority)>0&&this.observed(r,species)&&Number(EXCEL_FAUNA_MODEL.species?.[species]?.resaCibo)>0).map(([species])=>species);},
+ step(r,outcome){
+  const record=this.normalize(r),selected=this.selected(r),valid=new Set(selected);
+  for(const species of Object.keys(record))if(!valid.has(species))delete record[species];
+  // Senza lavoro reale non è possibile dedurre nulla sulla disponibilità delle prede.
+  const work=Number(outcome?.workByActivity?.caccia)||0;
+  if(work<=0.01||!selected.length)return;
+  const caught=outcome.huntBySpecies||{};
+  for(const species of selected){
+   const row=record[species]||(record[species]={missed:0,lastAttempt:0,notified:false});
+   const success=Number(caught[species])>1e-9;
+   if(success){
+    // Racconta solo il recupero dopo un avviso già emesso per questa specie e regione.
+    // La cattura e il bottino sono già stati calcolati dal motore.
+    const recovery=this.returnRule;
+    if(row.notified&&recovery){
+     note('cronaca',this.render(recovery.title,r,species,row.missed),this.render(recovery.text,r,species,row.missed),r.id);
+    }
+    delete record[species];
+    continue;
+   }
+   // Una lunga interruzione non vale come una serie continua di ricerche.
+   if(row.lastAttempt&&S.day-row.lastAttempt>14){row.missed=0;row.notified=false;}
+   row.missed++;row.lastAttempt=S.day;
+   if(row.missed>=this.threshold&&!row.notified&&this.rule){
+    row.notified=true;
+    this.announce(r,species,row.missed);
+   }
+  }
+ },
+ current(){
+  const list=[];
+  if(!this.rule)return list;
+  for(const r of Object.values(S.regions)){
+   if(r.pop<=0||!r.civ?.last||r.civ.last.lastAlba!==S.day)continue;
+   const work=Number(r.civ.last.workByActivity?.caccia)||0;
+   if(work<=0.01)continue;
+   const selected=this.selected(r),watch=this.normalize(r);
+   for(const species of selected){
+    const row=watch[species];
+    if(!row?.notified||row.missed<this.threshold||S.day-row.lastAttempt>14)continue;
+    const onlyThis=selected.length===1;
+    list.push({region:r.id,species,missed:row.missed,severity:onlyThis?'critical':'attention',
+     title:this.render(this.rule.title,r,species,row.missed),
+     text:this.render(this.rule.text,r,species,row.missed)});
+   }
+  }
+  return list;
+ }
+};
+
+function communityWarningText(source,context,fallbackTitle,fallbackText){
+ const event=S.unifiedCatalog?.events?.find(e=>e.mode==='registry'&&e.triggerSource===source);if(!event)return {title:fallbackTitle,text:fallbackText};
+ const repl=v=>String(v||'').replaceAll('{{regione}}',displayName(context.region)).replaceAll('{{giornate}}',fmt(context.days||0,1)).replaceAll('{{feriti}}',String(context.wounded||0)+(context.wounded===1?' persona ferita':' persone ferite')).replaceAll('{{dettaglio}}',context.detail||'');
+ return {title:repl(event.title),text:repl(event.text)};
+}
+function catalogContextText(source,context={},fallback={title:'',text:''}){
+ const event=S.unifiedCatalog?.events?.find(e=>e.mode==='registry'&&e.triggerSource===source);if(!event)return fallback;
+ const render=v=>String(v||'').replaceAll('{{regione}}',context.region?displayName(context.region):'la comunità').replaceAll('{{dettaglio}}',context.detail||'');return {title:render(event.title),text:render(event.text),event};
+}
+function journeyProvisionNotice(context){const out=catalogContextText('journey.notice.provisions-opened',context,{title:'Provviste aperte per un viaggio',text:context.detail});note('cronaca',out.title,out.text,context.region||null);return out;}

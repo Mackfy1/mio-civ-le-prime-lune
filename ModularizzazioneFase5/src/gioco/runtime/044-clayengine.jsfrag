@@ -1,0 +1,11 @@
+const ClayEngine={
+ terrainBase:{Palude:.48,Prateria:.36,Pianura:.46,Fondovalle:.52,Collina:.30,Foresta:.27,Savana:.24,Steppa:.25,Altopiano:.20,Costa:.32,Deserto:.14,Montagna:.07,Roccioso:.03},
+ accessibilityBase:{Prateria:.95,Pianura:1,Fondovalle:.92,Costa:.82,Steppa:.85,Savana:.82,Deserto:.72,Collina:.67,Altopiano:.60,Foresta:.55,Palude:.55,Montagna:.32,Roccioso:.20},
+ climateModifier:{Tropicale:.02,Umido:.02,Temperato:0,Freddo:0,Arido:-.015,Artico:-.04},
+ potential(d){const terrain=this.terrainBase[d?.terreno]??.18,water=clamp(Number(d?.acqueInterne)||0,0,100),waterBonus=Math.pow(water/100,.85)*.20,rain=clamp(Number(d?.piovosita)||0,0,100),rainMod=(rain-50)*.0008,fert=clamp(Number(d?.fertilita)||0,0,100),fertMod=clamp((fert-30)/70,0,1)*.07,climate=this.climateModifier[d?.clima]??0,floor=d?.terreno==='Roccioso'?.01:.03;return clamp(terrain+waterBonus+rainMod+fertMod+climate,floor,.95);},
+ accessibility(d){const base=this.accessibilityBase[d?.terreno]??.60,territorial=clamp(Number(d?.risorseTerritoriali?.accessibilita)||1,.2,1.5);return clamp(base*territorial,.20,1);},
+ label(v){return v<.12?'Trascurabile':v<.28?'Scarso':v<.50?'Moderato':v<.72?'Abbondante':'Molto abbondante';},
+ known(r,d){return Boolean(r&&d&&Number(r.knowledge?.territorio?.level||0)>=1&&this.potential(d)>=.12);},
+ ensure(r){if(!Number.isFinite(Number(r.clay)))r.clay=0;r.clay=Math.max(0,Number(r.clay)||0);if(!r.clayHistory)r.clayHistory={extracted:0,used:0,usedBy:{construction:0,pottery:0,furnaces:0,metallurgy:0,hydraulics:0}};return r.clayHistory;},
+ extract(r,d,work,toolFactor=1){const h=this.ensure(r),amount=Math.max(0,Number(work)||0)*Math.max(0,Number(toolFactor)||0)*this.potential(d)*this.accessibility(d)*.35;r.clay+=amount;h.extracted+=amount;return amount;}
+};

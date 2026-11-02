@@ -1,0 +1,24 @@
+const UnifiedFaunaEffects515={
+ apply(next,a){
+  if(!UnifiedFaunaContract515.validAction(a))return {ok:false,message:'Direttiva di caccia non valida.'};
+  const r=UnifiedFaunaContract515.region(next,a.target);
+  if(!r||!r.local||typeof r.local!=='object'||!UnifiedFaunaContract515.identified(r,a.species))
+   return {ok:false,message:'Specie non identificata in un insediamento abitato.'};
+  if(!next.unlocked?.caccia||!next.hunt||!Object.hasOwn(next.hunt,a.species)&&!Object.hasOwn(r.local.hunt||{},a.species))
+   return {ok:false,message:'Caccia o direttiva di specie non disponibile.'};
+  const live=S;
+  try{
+   S=next;
+   if(!r.local.hunt||typeof r.local.hunt!=='object'||Array.isArray(r.local.hunt))return {ok:false,message:'Direttive regionali non valide.'};
+   const old=Object.hasOwn(r.local.hunt,a.species)?r.local.hunt[a.species]:null;
+   if(old!==null&&(!Number.isInteger(old)||old<0||old>4))return {ok:false,message:'Priorità locale non valida.'};
+   if(old===a.priority)return {ok:true,changed:false,regionId:r.id};
+   // Equivale al comando manuale della direttiva regionale, con reset dell'avviso.
+   r.local.hunt[a.species]=a.priority;
+   HuntingWatch.reset(r.id,a.species);
+   return {ok:true,changed:true,regionId:r.id};
+  }catch(err){return {ok:false,message:'Direttiva non applicata: '+String(err?.message||err)};}
+  finally{S=live;}
+ }
+};
+

@@ -1,0 +1,60 @@
+const AgriculturalIntervention={
+ modes:Object.freeze(['weeding','watering','mulching','loosening','observe']),
+ // L'evento fissa il campo quando nasce; non sono previste scelte successive.
+ targets(state){
+  return Object.values(state.regions||{}).filter(r=>r.pop>0).flatMap(r=>
+   Object.entries(r.fieldCrops||{}).filter(([id,c])=>TerritorialCrops.species[id]&&c&&
+     c.age<TerritorialCrops.species[id].growthDays&&c.pressures&&
+     Number.isFinite(c.startedDay))
+    .map(([id,c])=>({r,id,c,pressure:Math.max(...Object.values(c.pressures).map(v=>Number(v)||0))})));
+ },
+ selectTarget(state,observedOnly=false){
+  const options=this.targets(state).filter(t=>!observedOnly||(t.r.agricultureExperience?.waterSoilObservations||[]).some(o=>o.speciesId===t.id&&o.startedDay===t.c.startedDay)).sort((a,b)=>b.pressure-a.pressure||
+   String(a.r.id).localeCompare(String(b.r.id))||String(a.id).localeCompare(String(b.id)));
+  const t=options[0];return t?{regionId:t.r.id,speciesId:t.id,startedDay:t.c.startedDay}:null;
+ },
+ plan(state,mode,target){
+  if(!this.modes.includes(mode))return {ok:false,message:'Intervento agricolo non supportato.'};
+  if(!target||typeof target.regionId!=='string'||typeof target.speciesId!=='string')
+   return {ok:false,message:'Il campo dell’evento non è identificato.'};
+  const r=state.regions?.[target.regionId];const c=r?.fieldCrops?.[target.speciesId];
+  if(!r||r.pop<=0||!c||c.startedDay!==target.startedDay||
+     !TerritorialCrops.species[target.speciesId]||c.age>=TerritorialCrops.species[target.speciesId].growthDays)
+   return {ok:false,message:'Il campo osservato non è più disponibile.'};
+  if(mode==='observe')return {ok:true,scheduled:false};
+  if(!Array.isArray(state.agriculturalInterventions))state.agriculturalInterventions=[];
+  if(state.agriculturalInterventions.some(x=>x.status==='pending'&&x.regionId===target.regionId&&
+     x.speciesId===target.speciesId))return {ok:false,message:'Un intervento è già programmato sul campo.'};
+  state.agriculturalInterventions.push({regionId:target.regionId,speciesId:target.speciesId,
+   startedDay:target.startedDay,mode,plannedDay:state.day,status:'pending',workRequired:1,workDone:0});
+  return {ok:true,scheduled:true};
+ },
+ step(state,r,shares){
+  const jobs=state.agriculturalInterventions||[];
+  for(const job of jobs){
+   if(job.status!=='pending'||job.regionId!==r.id)continue;
+   const c=TerritorialCrops.ensure(r)[job.speciesId];
+   if(!c||c.startedDay!==job.startedDay||c.age>=TerritorialCrops.species[job.speciesId].growthDays){job.status='expired';continue;}
+   const available=Math.max(0,Number(shares.raccolta)||0);
+   const work=Math.min(available,Math.max(0,job.workRequired-job.workDone));
+   shares.raccolta=available-work;job.workDone+=work;
+   if(job.workDone+1e-9<job.workRequired)continue;
+   job.status='done';job.completedDay=state.day;
+   const p=c.pressures;
+   const water=clamp((Number(REGION_DEFS.find(x=>x.id===r.id)?.piovosita)||0)/60,0,1);
+   const soil=clamp((Number(REGION_DEFS.find(x=>x.id===r.id)?.fertilita)||0)/60,0,1);
+   const before={...p,condition:c.condition};
+   if(job.mode==='weeding'){p.weeds=clamp(p.weeds-.18,0,1);if(p.weeds<.04)c.condition=clamp(c.condition-.035,0,1);}
+   if(job.mode==='watering'){if(water<.5){c.condition=clamp(c.condition+.015,0,1);p.disease=clamp(p.disease+.025,0,1);}else{p.disease=clamp(p.disease+.11,0,1);c.condition=clamp(c.condition-.02,0,1);}}
+   if(job.mode==='mulching'){p.weeds=clamp(p.weeds-.09,0,1);p.pests=clamp(p.pests+.04,0,1);if(soil<.4)c.condition=clamp(c.condition-.015,0,1);}
+   if(job.mode==='loosening'){p.weeds=clamp(p.weeds-.05,0,1);c.condition=clamp(c.condition-(soil>.55?.055:.025),0,1);}
+   job.effect={pressureBefore:before,pressureAfter:{...p},conditionAfter:c.condition};
+   if(!r.agricultureExperience||typeof r.agricultureExperience!=='object')r.agricultureExperience={};
+   const history=r.agricultureExperience;
+   if(!Array.isArray(history.interventions))history.interventions=[];
+   history.interventions.push({day:state.day,speciesId:job.speciesId,startedDay:job.startedDay,mode:job.mode,effect:job.effect,workDone:job.workDone});
+   history.interventions=history.interventions.slice(-50);
+  }
+ }
+};
+

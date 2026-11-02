@@ -1,0 +1,13 @@
+const SalineDepositEngine={
+ descriptor(id){const candidate=SalineGeologyCatalog[id];return candidate?{...candidate}:null;},
+ seed(id){
+  const d=EXCEL_REGION_MODEL.regions[id],src=this.descriptor(id);
+  if(!d||!src)return {stock:0,accessibilita:0,scoperto:false,kind:null,geology:null};
+  // Pioggia intensa puo' rendere meno accessibili le croste saline;
+  // non crea depositi ne' converte salamoia in sale solido.
+  const rain=Number(d.piovosita)||0;
+  const wetPenalty=src.kind==='surface'?Math.max(.35,1-rain/160):1;
+  return {stock:src.quantity,accessibilita:src.kind==='brine'?0:Math.round(src.accessibility*wetPenalty*1000)/1000,
+   scoperto:false,kind:src.kind,geology:src.geology};
+ }
+};

@@ -1,0 +1,7 @@
+const SPECIES_KNOWLEDGE_STAGE_BY_RANK=['ignoto','tracce','avvistamento','conosciuta','studiata'];
+function speciesKnowledgeLabel(stage){return SPECIES_KNOWLEDGE_STAGE_LABEL[stage]||SPECIES_KNOWLEDGE_STAGE_LABEL.ignoto;}
+function civilizationSpeciesRecognition(name){
+ const rank={ignoto:0,tracce:1,avvistamento:2,conosciuta:3,studiata:4};let best=0;
+ for(const r of Object.values(S.regions||{}))best=Math.max(best,rank[r.faunaKnowledge?.[name]||'ignoto']||0);
+ return best;
+}

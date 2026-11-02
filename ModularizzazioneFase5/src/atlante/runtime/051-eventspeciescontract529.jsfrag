@@ -1,0 +1,39 @@
+const EventSpeciesContract529=contracts.speciesEvent;
+const specialContracts={
+ 'nutrition.debt':contracts.health,
+ 'work.observed':contracts.work,
+ 'fauna.evidence':contracts.fauna,
+ 'expedition.evidence':contracts.expedition,
+ 'settlement.evidence':contracts.settlement,
+ 'species.match':contracts.speciesEvent
+};
+const specialNames={
+ 'nutrition.debt':'Debito nutrizionale',
+ 'work.observed':'Lavoro osservato',
+ 'fauna.evidence':'Fauna',
+ 'expedition.evidence':'Spedizioni',
+ 'settlement.evidence':'Insediamenti',
+ 'species.match':'Specie dinamica'
+};
+const conditionTypes=[['state.check','Parametro del mondo'],['day.gte','Alba minima'],['day.lte','Alba massima'],['day.eq','Alba esatta'],...Object.entries(specialNames).map(([id,label])=>[id,label])];
+const readableSpecialConditions={
+ 'day.gte':{label:'Alba minima',field:'Alba minima',help:v=>'L’evento può essere valutato a partire dall’alba '+v+'.'},
+ 'day.lte':{label:'Alba massima',field:'Alba massima',help:v=>'L’evento può essere valutato fino all’alba '+v+' compresa.'},
+ 'day.eq':{label:'Alba esatta',field:'Alba',help:v=>'L’evento può essere valutato all’alba '+v+'.'}
+};
+function specialistFieldLabel(op,key){const meta=readableSpecialConditions[op];if(meta&&key==='value')return meta.field;const labels={value:'Valore',days:'Albe',count:'Quantità',threshold:'Soglia',species:'Specie',region:'Regione',target:'Destinatario',context:'Contesto'};return labels[key]||key;}
+function specialistHelp(c){const meta=readableSpecialConditions[c.op];if(meta)return meta.help(c.value);return 'Condizione specialistica convalidata dal contratto del Gioco. I campi mostrati dipendono dal tipo scelto.';}
+function defaultSpecial(op){
+ if(op==='state.check')return UnifiedConditionBridge511.default('tempo.alba');
+ const contract=specialContracts[op];
+ if(typeof contract?.defaultCondition!=='function')throw Error('Contratto specialistico non disponibile: '+op);
+ return contract.defaultCondition();
+}
+
+const by=id=>document.getElementById(id);
+const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone=x=>JSON.parse(JSON.stringify(x));
+const names={eq:'Uguale a',ne:'Diverso da',gt:'Maggiore di',gte:'Almeno',lt:'Minore di',lte:'Al massimo',contains:'Contiene',not_contains:'Non contiene'};
+const regions=[['main','Campo principale'],...Array.from({length:10},(_,i)=>['r'+(i+1),'Regione '+(i+1)])];
+const sections=[['identity','Identità e storia'],['activation','Attivazione'],['targets','Destinatari'],['choices','Scelte ed effetti'],['links','Collegamenti'],['test','Verifica']];
+const views=[['edit','✎','Editor'],['map','◇','Mappa'],['archive','▤','Archivio'],['timeline','◷','Cronologia'],['registry','⚙','Registro'],['institutions','🏛','Istituzioni'],['religions','✦','Religioni'],['technologies','⚒','Tecnologie']];

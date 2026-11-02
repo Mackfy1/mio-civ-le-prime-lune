@@ -1,0 +1,2 @@
+const WORK_V033={baseGatherEfficiency:.5,
+  seasonGather:{Primavera:1,Estate:1,Autunno:1.1,Inverno:.5}};

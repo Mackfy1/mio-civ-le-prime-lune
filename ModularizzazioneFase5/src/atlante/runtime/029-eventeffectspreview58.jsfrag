@@ -1,0 +1,16 @@
+const EventEffectsPreview58={
+ analyze(event,state,morale){
+  return event.choices.map(ch=>{
+   const stateCopy=JSON.parse(JSON.stringify(state)),scorte=[],coorti=[],notes=[],social=[];let m=morale;
+   for(const a of ch.actions){
+    if(a.op==='morale.delta')m=Math.max(0,Math.min(100,m+a.value));
+    else if(a.op==='chronicle.add')notes.push(a.value);
+    else if(UnifiedSocialContract512.supported(a.op)||UnifiedHealthContract513.supports(a.op)||UnifiedWorkContract514.supports(a.op)||UnifiedFaunaContract515.supports(a.op))social.push(a.op);
+    else if(a.op==='population.delta'){const result=DemographicEventDelta58.apply(stateCopy,a);if(!result.ok)return {label:ch.label,ok:false,error:result.message};coorti.push(result.change);}
+    else{const result=ResourceEventDelta57.apply(stateCopy,a);if(!result.ok)return {label:ch.label,ok:false,error:result.message};scorte.push(...result.changes);}
+   }return {label:ch.label,ok:true,morale:m,resourceChanges:scorte,demographicChanges:coorti,notes,social};
+  });
+ }
+};
+
+/* v5.11: ripetibilità, cap, probabilità per alba, cronologia senza codice JSON. */

@@ -1,0 +1,32 @@
+<style>:root{color-scheme:dark;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#e7e1cf;background:#13221f}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden}
+body{display:flex;flex-direction:column}
+.unified-toolbar{min-height:64px;display:flex;align-items:center;gap:20px;background:#142725;border-bottom:1px solid #7e6a45;padding:9px 16px;z-index:1}
+.unified-brand{display:grid;min-width:115px;gap:1px}
+.unified-brand b{font:600 19px Georgia,serif;letter-spacing:2px;color:#e8d3a0}
+.unified-brand span{font-size:9px;letter-spacing:1.45px;color:#baa984}
+.unified-nav{display:flex;gap:5px}
+.unified-nav button,.unified-actions button{border:1px solid #947e59;border-radius:5px;background:#263a32;color:#e6ddcb;cursor:pointer;padding:10px 14px;white-space:nowrap;font:600 12px system-ui,sans-serif}
+.unified-nav button.active{background:#d1b27a;color:#26372c;border-color:#eac995}
+.unified-nav button:hover,.unified-actions button:hover{filter:brightness(1.17)}
+.unified-actions{margin-left:auto;display:flex;gap:8px;align-items:center;min-width:0}
+#syncInfo{max-width:min(370px,32vw);font-size:11px;line-height:1.35;color:#bed2c2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#syncInfo.error{color:#ffc2ad}#syncInfo.pending{color:#f7d6a0}
+.unified-main{flex:1;min-height:0;position:relative}
+.unified-view{position:absolute;inset:0;min-width:0;min-height:0}
+.unified-view[hidden]{display:none}
+.unified-view iframe{border:0;display:block;width:100%;height:100%;background:#162c2a}
+@media(max-width:850px){.unified-toolbar{flex-wrap:wrap;gap:7px;min-height:76px;padding:7px}.unified-brand{min-width:77px}.unified-brand b{font-size:13px}.unified-brand span{font-size:7px}.unified-nav button,.unified-actions button{padding:7px 9px;font-size:11px}.unified-actions{flex-basis:100%;justify-content:flex-end;margin-left:0}#syncInfo{max-width:none;flex:1}}
+
+/* Fase 4: i controlli di recupero non devono sparire su display piccoli */
+.unified-toolbar{flex-wrap:wrap;gap:8px 16px}.unified-actions{flex-wrap:wrap;justify-content:flex-end}.unified-actions button{padding:8px 11px}
+@media(max-width:1100px){.unified-actions{flex-basis:100%}#syncInfo{flex:1;min-width:160px;max-width:none}}
+
+/* Barra unificata: piccolo toggle senza ingombri permanenti. */
+.unified-toolbar{padding-right:26px}
+#toolbarToggle{position:fixed;right:2px;top:3px;z-index:1000;width:19px;height:19px;min-width:19px;min-height:19px;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid #947e59;border-radius:3px;background:#263a32;color:#e8d3a0;font:600 14px/1 system-ui,sans-serif;cursor:pointer}
+#toolbarToggle:hover{filter:brightness(1.2)}
+#toolbarToggle:focus-visible{outline:2px solid #e8d3a0;outline-offset:2px}
+body.toolbar-collapsed .unified-toolbar{display:none}
+body.toolbar-collapsed #toolbarToggle{background:#142725}
+</style>

@@ -1,0 +1,294 @@
+const WorkTutorial={
+ state(){
+  if(!S.tutorials||typeof S.tutorials!=='object')S.tutorials={};
+  if(!S.tutorials.work)S.tutorials.work={seen:false,completed:false,lastDay:null};
+  return S.tutorials.work;
+ },
+ start(){
+  if(S.pending){modalEvent();return;}
+  this.state().seen=true;save();this.show(1);
+ },
+ // La stessa selezione globale disponibile in Direttive > Specie cacciabili.
+ knownHuntable(){
+  const species=new Set();
+  for(const d of REGION_DEFS){
+   const r=reg(d.id);
+   if(r&&r.known>=2)for(const name of faunaVisibile(d,r))species.add(name);
+  }
+  return [...species].sort((a,b)=>a.localeCompare(b,'it'));
+ },
+ select(kind,key,value,regionId=null){
+  const n=Math.max(0,Math.min(4,Math.floor(Number(value)||0)));
+  if(kind==='activity'){
+   if(!allowedActions().includes(key))return;
+   S.priorities[key]=n;renderPriorities();
+  }else if(kind==='harvest'){
+   if(!Object.hasOwn(S.harvest,key))return;
+   S.harvest[key]=n;
+  }else if(kind==='hunt'){
+   if(!this.knownHuntable().includes(key))return;
+   S.hunt[key]=huntPriority(n);
+  }else if(kind==='extraction'){
+   if(!S.unlocked?.estrazione||!['materiali','sale'].includes(key))return;
+   if(key==='sale'&&!Object.values(S.regions).some(r=>r.pop>0&&r.ecology?.deposits?.sale?.scoperto))return;
+   S.extraction[key]=huntPriority(n);
+  }else if(kind==='equipment'){
+   // Le priorità delle attrezzature sono proprie di ciascun campo.
+   if(!regionId||!setCraftPriority(regionId,'equipment',key,n))return;
+  }else return;
+  save();
+ },
+ options(current){return [0,1,2,3,4].map(n=>`<option value="${n}" ${Number(current)===n?'selected':''}>${n||'—'}</option>`).join('');},
+ row(kind,key,name,current,regionId=null){
+  const region=regionId?` data-tutorial-region="${esc(regionId)}"`:'';
+  const uid=`work-guide-${kind}-${regionId||'global'}-${key}`;
+  return `<div class="work-guide-row"><label for="${esc(uid)}">${esc(name)}</label><select class="modal-select" id="${esc(uid)}" data-tutorial-kind="${kind}" data-tutorial-key="${esc(key)}"${region} aria-label="Priorità ${esc(name)}">${this.options(current)}</select></div>`;
+ },
+ rows(kind){
+  let data=[];
+  if(kind==='activity')data=allowedActions().map(k=>[k,ACTIVITIES[k]?.[0]||k,Number(S.priorities[k])||0]);
+  if(kind==='harvest')data=['commestibile','foraggio','legname','medicinali'].map(k=>[k,GOODS[k]||k,Number(S.harvest[k])||0]);
+  if(kind==='hunt')data=this.knownHuntable().map(k=>[k,k,huntPriority(S.hunt[k])]);
+  if(kind==='extraction'&&S.unlocked?.estrazione){data=[['materiali','Materiali comuni',huntPriority(S.extraction.materiali)]];if(Object.values(S.regions).some(r=>r.pop>0&&r.ecology?.deposits?.sale?.scoperto))data.push(['sale','Sale naturale',huntPriority(S.extraction.sale)]);}
+  if(!data.length){
+   const empty=kind==='hunt'?'Non sono ancora state identificate specie cacciabili. La comunità potrà stabilire le preferenze quando avrà riconosciuto degli animali nel territorio.':'Questa attività non è disponibile alla comunità.';
+   return `<div class="work-guide-grid"><p class="option-desc">${empty}</p></div>`;
+  }
+  return `<div class="work-guide-grid">${data.map(([key,name,current])=>this.row(kind,key,name,current)).join('')}</div>`;
+ },
+ craftRows(){
+  if(!S.unlocked?.artigianato)return '<div class="work-guide-grid"><p class="option-desc">L’artigianato non è ancora disponibile.</p></div>';
+  const keys=availableCraftCategories();
+  const camps=Object.values(S.regions).filter(r=>r.pop>0);
+  if(!keys.length||!camps.length)return '<div class="work-guide-grid"><p class="option-desc">Non ci sono ancora attrezzature conosciute da produrre in un campo abitato.</p></div>';
+  return camps.map(r=>{
+   const c=CivEngine.ensure(r);
+   const title=`<div class="work-guide-camp"><strong>Campo: ${esc(displayName(r.id))}</strong></div>`;
+   return `<div class="work-guide-grid">${title}${keys.map(k=>this.row('equipment',k,CRAFT_NAMES[k]||k,Number(c.equipmentConfig[k]?.priority)||0,r.id)).join('')}</div>`;
+  }).join('');
+ },
+ results(){
+  const inhabited=Object.values(S.regions).filter(r=>r.pop>0&&r.civ?.last?.lastAlba===S.day);
+  const activities=['raccolta','caccia','artigianato','estrazione','pesca','coltivazione','allevamento'];
+  const worked=activities.filter(k=>inhabited.some(r=>(Number(r.civ.last.workByActivity?.[k])||0)>.001)).map(k=>ACTIVITIES[k]?.[0]||k);
+  const gather=Object.fromEntries(['commestibile','foraggio','legname','medicinali'].map(k=>[k,inhabited.reduce((sum,r)=>sum+(Number(r.civ.last.harvestByType?.[k])||0),0)]));
+  const hunt=inhabited.reduce((sum,r)=>sum+(Number(r.civ.last.huntFood)||0),0);
+  const extra=inhabited.reduce((sum,r)=>sum+(Number(r.civ.last.extracted)||0),0);
+  const tools=inhabited.reduce((sum,r)=>sum+(Number(r.civ.last.toolProduction)||0),0);
+  const species={};const produced={};
+  for(const r of inhabited){
+   for(const [name,n] of Object.entries(r.civ.last.huntBySpecies||{}))if(Number(n)>0)species[name]=(species[name]||0)+Number(n);
+   for(const [key,n] of Object.entries(r.civ.last.equipment?.equipmentProduction||{}))if(Number(n)>0)produced[key]=(produced[key]||0)+Number(n);
+  }
+  const summary=`<p>Nei campi, quest'alba si è lavorato a: <strong>${worked.length?esc(worked.join(', ')):'nessuna attività produttiva'}</strong>.</p>`;
+  const rows=['commestibile','legname','foraggio','medicinali'].map(k=>`<div class="work-guide-result"><span>${esc(GOODS[k]||k)} · raccolta</span><strong>${fmt(gather[k],2)}</strong></div>`).join('');
+  const hunters=Object.entries(species).sort((a,b)=>a[0].localeCompare(b[0],'it')).map(([name,n])=>`<div class="work-guide-result"><span>${esc(name)} · esemplari cacciati</span><strong>${fmt(n,2)}</strong></div>`).join('');
+  const equipment=Object.entries(produced).map(([key,n])=>`<div class="work-guide-result"><span>Attrezzature per ${esc(CRAFT_NAMES[key]||key)}</span><strong>${fmt(n,2)}</strong></div>`).join('');
+  return `${summary}<div class="work-guide-grid">${rows}<div class="work-guide-result"><span>Cibo procurato con la caccia</span><strong>${fmt(hunt,2)}</strong></div>${hunters||'<p class="work-guide-small">Nessuna specie abbattuta durante quest’alba.</p>'}<div class="work-guide-result"><span>Materiali comuni estratti</span><strong>${fmt(extra,2)}</strong></div><div class="work-guide-result"><span>Attrezzature prodotte</span><strong>${fmt(tools,2)}</strong></div>${equipment||'<p class="work-guide-small">Nessuna nuova attrezzatura completata durante quest’alba.</p>'}</div><div class="work-guide-hint">Questi sono i risultati della <strong>vera alba appena trascorsa</strong>, non una previsione. La produzione dipende anche dalle persone presenti, dalle risorse della regione, dalla stagione e dalle abilità. Una priorità alta non garantisce un raccolto, una preda o un'attrezzatura completata.</div>`;
+ },
+ show(step){
+  if(S.pending){modalEvent();return;}
+  pause();ui.workTutorialStep=step;
+  const title='I primi incarichi comuni';
+  let body='';
+  if(step===1)body=`<div class="work-guide-progress">PASSO 1 DI 6 · GLI INCARICHI</div><p>Le mani sono poche e ogni attività domanda tempo. La comunità segue le direttive che tu stabilisci: nessun lavoro riceverà maggiore precedenza soltanto perché il cibo comincia a scarseggiare.</p><p><strong>1</strong> significa precedenza massima, <strong>4</strong> minima. Due attività possono avere la stessa priorità; il segno <strong>—</strong> esclude del tutto l'incarico.</p>${this.rows('activity')}<div class="work-guide-hint">Le precedenze <strong>distribuiscono</strong> il lavoro: non significano «finire tutta la Raccolta prima di cominciare la Caccia». Per esempio, una priorità 1 pesa il doppio di una priorità 2, quando entrambe le attività sono fattibili.</div><p class="option-desc">Puoi provare a cambiarle oppure lasciarle come sono. Sono le direttive reali della partita, modificabili anche più avanti.</p><div class="modal-actions"><button class="btn-outline" data-work-tutorial="exit">Più tardi</button><button class="btn-main" data-work-tutorial="2">Le risorse della Raccolta →</button></div>`;
+  else if(step===2)body=`<div class="work-guide-progress">PASSO 2 DI 6 · COSA RACCOGLIERE</div><p>Non basta decidere quante forze dedicare alla Raccolta. Anche chi si avventura fra gli alberi e nei prati ha bisogno di sapere che cosa cercare per prima cosa.</p>${this.rows('harvest')}<div class="work-guide-hint">Queste precedenze dividono la capacità <strong>all'interno della Raccolta</strong>. Se Commestibile ha priorità 1 e Legname 2, entrambi possono essere raccolti. Se una risorsa è esaurita, il lavoro può rivolgersi alle altre risorse autorizzate. Le tue direttive vengono sempre rispettate, anche nei momenti di difficoltà. Se le scorte alimentari diminuiscono, sarai tu a decidere se dedicare più attenzione alla ricerca di cibo.</div><p class="option-desc">Le scelte sono le stesse del pannello «Risorse da raccogliere». Le direttive locali dei campi restano valide come eccezioni.</p><div class="modal-actions"><button class="btn-outline" data-work-tutorial="1">← Torna indietro</button><button class="btn-main" data-work-tutorial="3">Le specie da cacciare →</button></div>`;
+  else if(step===3)body=`<div class="work-guide-progress">PASSO 3 DI 6 · SPECIE CACCIABILI</div><p>Puoi scegliere quali <strong>specie riconosciute</strong> devono ricevere maggiore attenzione durante la Caccia. Le preferenze non garantiscono abbattimenti: contano anche la presenza reale degli animali, la loro accessibilità e la conoscenza che ne ha la comunità.</p>${this.rows('hunt')}<div class="work-guide-hint"><strong>1</strong> significa la preferenza più alta, <strong>4</strong> la più bassa e <strong>—</strong> vieta la caccia a quella specie. Le preferenze riguardano specie riconosciute in passato, non un censimento degli animali presenti oggi. Le specie non ancora identificate non compaiono nell'elenco.</div><p class="option-desc">Queste sono le priorità generali di «Specie cacciabili». Le eccezioni di una regione continuano a prevalere.</p><div class="modal-actions"><button class="btn-outline" data-work-tutorial="2">← Torna indietro</button><button class="btn-main" data-work-tutorial="4">Materiali da estrarre →</button></div>`;
+  else if(step===4)body=`<div class="work-guide-progress">PASSO 4 DI 6 · MATERIALI DA ESTRARRE</div><p>La comunità può dedicare una parte del lavoro all'Estrazione. Al momento sa produrre soltanto <strong>Materiali comuni</strong>, registrati come un'unica risorsa.</p>${this.rows('extraction')}<div class="work-guide-hint">La priorità dei materiali stabilisce se l'estrazione è consentita (<strong>1–4</strong>) oppure esclusa (<strong>—</strong>). Rame, Stagno e Ferro non sono ancora estraibili: diventeranno disponibili solo quando esisteranno le relative conoscenze e meccaniche.</div><p class="option-desc">È la stessa direttiva del pannello «Materiali da estrarre». La quantità effettiva dipende dal lavoro, dagli strumenti e dal territorio; cambiare una priorità non crea materiali.</p><div class="modal-actions"><button class="btn-outline" data-work-tutorial="3">← Torna indietro</button><button class="btn-main" data-work-tutorial="5">Produzione attrezzature →</button></div>`;
+  else if(step===5)body=`<div class="work-guide-progress">PASSO 5 DI 6 · PRODUZIONE ATTREZZATURE</div><p>Con il lavoro dedicato all'Artigianato, gli abitanti possono fabbricare <strong>attrezzature per le attività conosciute</strong>, purché dispongano di materiali, legname e capacità lavorativa.</p>${this.craftRows()}<div class="work-guide-hint">Le priorità qui indicano <strong>quali attrezzature produrre</strong>, non quante persone assegnare all'Artigianato: quello dipende dalla direttiva generale del primo passo. <strong>1–4</strong> regolano la preferenza; <strong>—</strong> esclude quella produzione.</div><p class="option-desc">Le configurazioni sono <strong>specifiche di ciascun campo</strong>, come in «Produzione attrezzature». Le attrezzature non devono necessariamente essere completate in un'alba e consumano risorse realmente presenti.</p><div class="modal-actions"><button class="btn-outline" data-work-tutorial="4">← Torna indietro</button><button class="btn-main" data-work-tutorial="6">Osserviamo il lavoro →</button></div>`;
+  else if(step===6)body=`<div class="work-guide-progress">PASSO 6 DI 6 · IL PASSARE DI UN'ALBA</div><p>Le direttive sono stabilite, ma sono soltanto una scelta di precedenza. Saranno gli abitanti, i territori e la stagione a determinare che cosa si riuscirà davvero a ottenere.</p><p>Puoi ora lasciare trascorrere <strong>un'alba reale</strong> e vedere che cosa è stato raccolto, cacciato, estratto e prodotto, oppure terminare la guida senza far avanzare il tempo.</p><div class="work-guide-hint">Se non hai dato precedenza a un'attività, non sarà il motore a cambiare la tua volontà per proteggere la comunità. Potrai sempre modificare tu le direttive, in qualsiasi momento.</div><div class="modal-actions"><button class="btn-outline" data-work-tutorial="5">← Torna indietro</button><button class="btn-outline" data-work-tutorial="finish">Concludi senza avanzare</button><button class="btn-main" data-work-tutorial="observe">Fai trascorrere un'alba</button></div>`;
+  else body=`<div class="work-guide-progress">PASSO 6 DI 6 · CIÒ CHE È ACCADUTO</div>${this.results()}<p>Da ora potrai rivedere tutte queste scelte nel pannello <strong>Direttive</strong> e consultare «Il lavoro del campo» per capire che cosa è successo davvero.</p><div class="modal-actions"><button class="btn-main" data-work-tutorial="finish">Concludi la guida</button></div>`;
+  if(step===1)body=body.replace(/(<p>)([^<>]+)(<\/p>)/,(full,start,plain,end)=>start+esc(NativeSlots.apply('tutorial-lavoro/intro',plain))+end);
+  openModal(modalShell('LE PRIME LUNE · GUIDA ALLE DIRETTIVE',NativeSlots.apply('tutorial-lavoro/title',title),body),'tutorial');
+  $('closeModal').hidden=false;
+ },
+ observe(){
+  if(S.pending)return;
+  const before=S.day;
+  ui.modal=null;$('overlay').hidden=true;
+  advance(1);
+  if(S.day>before&&!S.pending&&!S.expeditionReports?.length)this.show(7);
+  else announce('L’alba è trascorsa. Potrai consultare il lavoro del campo una volta chiuso l’evento in corso.');
+ },
+ finish(){
+  const state=this.state();state.seen=true;state.completed=true;state.lastDay=S.day;
+  save();closeModal();announce('La guida è conclusa. Le direttive restano quelle scelte da te.');
+ },
+ exit(){this.state().seen=true;save();closeModal();}
+};
+function showPolicyGuide(){
+ const body=`<div class="modal-body"><div class="notice"><strong>Come funzionano le politiche</strong><p>Le politiche rappresentano regole continuative adottate dalla comunità. La schermata mostra soltanto le possibilità che il popolo ha già maturato nel corso della partita.</p></div>
+ <ol style="line-height:1.65;padding-left:22px">
+  <li><strong>Scegli tra le possibilità conosciute.</strong> Quando sono disponibili più alternative, una scelta può orientare il comportamento della comunità. Cambiarla in seguito non cancella ciò che il popolo ha già imparato.</li>
+  <li><strong>Le regole agiscono sulle risorse reali.</strong> Una politica può modificare come vengono utilizzate, distribuite o conservate le risorse disponibili, ma non crea nuove scorte e non elimina i normali rischi di perdita o deterioramento.</li>
+  <li><strong>Ogni scelta comporta conseguenze.</strong> Risparmiare risorse o limitarne l'uso può essere utile in alcune condizioni, ma decisioni mantenute troppo a lungo possono influire sul benessere e sulla capacità di lavoro della comunità.</li>
+  <li><strong>Le cure dipendono dalla situazione reale.</strong> Ferite, rimedi disponibili e tempo influenzano l'assistenza possibile. Le regole della comunità orientano le cure, ma non garantiscono automaticamente la guarigione.</li>
+  <li><strong>Nuove possibilità emergono dall'esperienza.</strong> Eventi, pratiche e conoscenze possono ampliare nel tempo le decisioni disponibili. La guida non mostra in anticipo quali saranno.</li>
+ </ol></div><div class="modal-actions"><button class="btn-main" id="policyGuideClose" type="button">Torna alle politiche</button></div>`;
+ openModal(modalShell('GUIDA','Politiche della comunità',body));
+}
+function showPolicies(guided=false){
+ ui.policiesGuided=!!guided;
+ const choices=POLICY.filter(([id])=>StockEngine.known(id)).map(([id,label])=>
+  `<button class="policy ${S.policy===id?'on':''}" data-policy="${esc(id)}" aria-pressed="${S.policy===id}"><span class="radio-mark"></span><span><strong>${esc(label)}</strong><small style="display:block;font-size:11px;line-height:1.5;margin-top:4px">${esc(StockEngine.ruleText(id))}</small></span></button>`).join('');
+ const stockNote=POLICY.every(([id])=>StockEngine.known(id))?'':
+  '';
+ const stockRows=Object.values(S.regions).filter(r=>r.pop>0).map(r=>{
+  const policy=effectivePolicy(r.id),local=localOverrides(r.id)?.policy!==null&&localOverrides(r.id)?.policy!==undefined;
+  return `<div class="region-data"><span>${esc(displayName(r.id))}${local?' · scelta locale':''}</span><strong>${esc(StockEngine.label(policy))}</strong></div>`;
+ }).join('');
+ const careRows=Object.values(S.regions).filter(r=>r.pop>0).map(r=>{
+  const c=CivEngine.ensure(r),w=HealthEngine.totals(c),last=c.lastHealth||{};
+  return `<div class="region-block"><h4>${esc(displayName(r.id))}</h4>
+   <div class="region-data"><span>Persone ferite</span><strong>${w.count} · ${w.lieve} lievi, ${w.seria} serie, ${w.grave} gravi</strong></div>
+   <div class="region-data"><span>Piante medicinali custodite</span><strong>${fmt(r.medicinal,2)} unità</strong></div>
+   <div class="region-data"><span>Uso ordinario nell'ultima alba</span><strong>${fmt(last.routine||0,3)} unità</strong></div>
+   <div class="region-data"><span>Usate per le ferite nell'ultima alba</span><strong>${fmt(last.treatment||0,3)} unità</strong></div>
+   ${w.count&&r.medicinal<=0?'<div class="notice">Le scorte di piante medicinali sono esaurite. La guarigione prosegue naturalmente, ma senza il sostegno dei rimedi.</div>':''}
+  </div>`;
+ }).join('');
+ const rationChoices=RationPolicy.modes.map(([id,label,factor,desc])=>
+  `<button class="policy ${RationPolicy.current()===id?'on':''}" data-ration="${esc(id)}" aria-pressed="${RationPolicy.current()===id}"><span class="radio-mark"></span><span><strong>${esc(label)}</strong><small style="display:block;font-size:11px;line-height:1.5;margin-top:4px">${esc(desc)}${S.settings.technical?` · ${fmt(factor*100,0)}% del fabbisogno`:''}</small></span></button>`).join('');
+ const body=`<div class="policy-hub">
+ <button class="btn-outline" id="policyGuideOpen" type="button" style="margin-bottom:14px">GUIDA · POLITICHE DELLA COMUNITÀ</button>
+ <p>Qui sono raccolte le consuetudini che regolano l'uso delle risorse e l'assistenza alla comunità. Non cambiano le priorità dei lavori che hai stabilito. ${!guided?`<button class="btn-outline" id="policyGuideReplay" type="button" style="margin-top:8px">Rivedi la guida alle politiche</button>`:''}</p>
+ <section class="policy-section" id="policyStockSection"><h3>Conservazione delle scorte</h3>
+ <p>Le regole valgono in tutti i campi, salvo una scelta locale. Si accantona soltanto il cibo risparmiato nel corso delle albe: il magazzino non viene bloccato per intero. La riserva stagionale (fino a 15 albe) si usa se il cibo ordinario non basta; quella invernale (fino a 45) soltanto durante l’inverno; quella d’emergenza (fino a 30) si apre su tua autorizzazione. Ogni riserva deperisce realmente.</p>
+ <div class="policy-list">${choices}</div><p class="option-desc">${esc(stockNote)}</p>
+ ${stockRows?`<details class="report-disclosure"><summary>Politiche applicate nei campi</summary><div class="report-disclosure-body">${stockRows}</div></details>`:''}
+ </section>
+ <section class="policy-section" id="policyWoodAllocation"><h3>Destinazione della legna</h3>
+ <p>Le direttive sono persistenti. Le attività produttive rispettano le priorità lavorative.</p>
+ <label for="woodGeneral">Priorità generale</label>
+ <select class="modal-select" id="woodGeneral">
+ ${[['domestic','Necessità domestiche'],['balanced','Distribuzione equilibrata'],['production','Attività produttive']].map(([v,l])=>'<option value="'+v+'" '+(WoodAllocationEngine.settings().general===v?'selected':'')+'>'+l+'</option>').join('')}
+ </select>
+ <label for="woodDomestic">Priorità domestica</label>
+ <select class="modal-select" id="woodDomestic">
+ ${[['cooking','Cottura'],['balanced','Equilibrio'],['heating','Riscaldamento']].map(([v,l])=>'<option value="'+v+'" '+(WoodAllocationEngine.settings().domestic===v?'selected':'')+'>'+l+'</option>').join('')}
+ </select>
+ <button class="btn-main" id="saveWoodAllocation" type="button">Applica direttive sulla legna</button>
+ </section>
+ ${['essiccazione','affumicatura','fermentazione'].some(id=>TechnologyEngine.known(id))?`<section class="policy-section" id="policyFoodPreservation"><h3>Conservazione delle eccedenze</h3>
+ <p>Scegli la tecnica abituale per ciascun alimento. Solo le pratiche conosciute sono disponibili; la comunità le applica alle eccedenze, senza sottrarre lavoratori.</p>
+ ${[['vegetal','Vegetali'],['meat','Carne'],['fish','Pesce'],['milkDairy','Latte e derivati'],['seedsGrains','Semi e cereali']].map(([cat,label])=>{
+ const methods=['fresh',...(FoodLotEngine.methodAllowed[cat]||[]).filter(m=>FoodLotEngine.methodKnown(m))];
+ return `<label for="preserve-${cat}">${label}</label><select class="modal-select" id="preserve-${cat}">
+ ${methods.map(m=>`<option value="${m}" ${(S.settings?.foodPreservation?.[cat]||'fresh')===m?'selected':''}>${m==='fresh'?'Nessun trattamento':FoodLotEngine.methods[m].label}</option>`).join('')}</select>`;
+ }).join('')}
+ <button class="btn-main" id="saveFoodPreservation" type="button">Applica direttive di conservazione</button>
+ </section>
+ ${S.seedPolicyUnlocked?` <section class="policy-section" id="policySeedReserveSection"><h3>Conservazione delle sementi</h3>
+ <p>Stabilisci quale percentuale dei semi freschi identificati viene protetta dall'alimentazione ordinaria, in ogni regione e separatamente per specie. Le sementi continuano a deperire e possono essere consumate dalla semina.</p>
+ <label for="policySeedPercent">Quota riservata alla semina</label>
+ <select class="modal-select" id="policySeedPercent">
+ ${[0,10,25,50,75,90].map(v=>`<option value="${v}" ${SeedReservePolicy.settings().percent===v?'selected':''}>${v}% dei semi disponibili</option>`).join('')}
+ ${![0,10,25,50,75,90].includes(SeedReservePolicy.settings().percent)?`<option selected value="${SeedReservePolicy.settings().percent}">${fmt(SeedReservePolicy.settings().percent,1)}% (personalizzata)</option>`:''}
+ </select>
+ <label for="policySeedCustom">Oppure imposta una percentuale personalizzata (0–100)</label>
+ <input id="policySeedCustom" class="modal-input" type="number" min="0" max="100" step="1" placeholder="Percentuale personalizzata">
+ <label for="policySeedEmergency">Consumo delle sementi in caso di fame</label>
+ <select class="modal-select" id="policySeedEmergency">
+ ${[['protected','Non consumarle automaticamente'],['shortage','Consumale solo se manca cibo ordinario'],['free','Nessuna protezione: tutti i semi disponibili']].map(([id,label])=>`<option value="${id}" ${SeedReservePolicy.settings().emergency===id?'selected':''}>${label}</option>`).join('')}
+ </select>
+ <button class="btn-main" id="saveSeedPolicy" type="button">Applica politica sementi</button>
+ <p class="option-desc">La percentuale è un obiettivo: i lotti vengono ricalcolati prima dei pasti. Una eventuale riserva di provviste generale resta separata.</p>
+ </section>
+`:''}
+ <section class="policy-section" id="policyRationsSection"><h3>Razioni del popolo</h3>
+ <p>Decidi quanto il popolo tenterà di mangiare ogni alba. Il cibo effettivamente ricevuto può essere inferiore quando le scorte accessibili non bastano. Le privazioni si accumulano e incidono già su lavoro, fertilità e sopravvivenza; la consuetudine del diritto alimentare determina a chi viene dato il cibo disponibile.</p>
+ <div class="policy-list">${rationChoices}</div>
+ </section>
+ <section class="policy-section" id="policyReserveStatus"><h3>Riserve nei campi</h3>
+ ${Object.values(S.regions).filter(r=>r.pop>0).map(r=>{const need=CivEngine.ration(CivEngine.ensure(r)),held=StockEngine.held(r),target=need*StockEngine.days(effectivePolicy(r.id));return `<div class="region-block"><h4>${esc(displayName(r.id))}</h4><div class="region-data"><span>Provviste ordinarie</span><strong>${S.settings.technical?fmt(StockEngine.free(r),2)+' unità':StockEngine.free(r)>need*7?'Per diversi giorni':StockEngine.free(r)>need*2?'Limitate':'Molto limitate'}</strong></div><div class="region-data"><span>Riserva protetta</span><strong>${S.settings.technical?fmt(held,2)+' / '+fmt(target,2)+' unità':held>need*10?'Consistente':held>need*2?'In formazione':held>0?'Modesta':'Non costituita'}</strong></div>${held>0?`<p class="option-desc">Puoi rendere prelevabile una parte della riserva senza modificare la politica che hai scelto. Non si tratta di creare altro cibo.</p><button class="btn-outline" data-stock-release="${esc(r.id)}|1">Libera provviste per un’alba</button><button class="btn-outline" data-stock-release="${esc(r.id)}|3">Libera provviste per tre albe</button><button class="btn-outline" data-stock-release="${esc(r.id)}|tutto">Libera tutta la riserva</button>`:''}</div>`;}).join('')}
+ </section>`:''}
+ <section class="policy-section" id="policyCareSection"><h3>Politica delle cure</h3>
+ <div class="social-identity"><strong>Politica iniziale · Cure per tutti</strong><p>Ogni ferito riceve la stessa possibilità di assistenza. Se le risorse scarseggiano, le cure si riducono proporzionalmente per tutti. I feriti hanno precedenza sull'uso ordinario.</p></div>
+ ${careRows||'<p>Nessun campo abitato al momento.</p>'}
+ </section>
+ </div><div class="modal-actions"><button class="btn-main" data-close="1">Torna al mondo</button></div>`;
+ openModal(modalShell('LE REGOLE DEL POPOLO','Politiche della civiltà',body));
+}
+document.addEventListener('click',e=>{
+ if(e.target?.id!=='saveWoodAllocation')return;
+ const general=document.getElementById('woodGeneral')?.value;
+ const domestic=document.getElementById('woodDomestic')?.value;
+ if(!['domestic','balanced','production'].includes(general)||!['cooking','balanced','heating'].includes(domestic))return;
+ if(!S.settings||typeof S.settings!=='object')S.settings={};
+ S.settings.woodAllocation={general,domestic};
+ save();showPolicies();
+});
+document.addEventListener('click',e=>{
+ if(e.target?.id!=='saveFoodPreservation')return;
+ if(!S.settings)S.settings={};
+ const p={};
+ for(const cat of ['vegetal','meat','fish','milkDairy','seedsGrains']){
+  const method=document.getElementById('preserve-'+cat)?.value||'fresh';
+  p[cat]=method==='fresh'||(FoodLotEngine.methodAllowed[cat]?.includes(method)&&FoodLotEngine.methodKnown(method))?method:'fresh';
+ }
+ S.settings.foodPreservation=p;save();showPolicies();
+});
+document.addEventListener('click',e=>{
+ if(e.target?.id!=='saveSeedPolicy')return;
+ if(!S?.seedPolicyUnlocked)return;
+ const n=document.getElementById('policySeedCustom')?.value;
+ const custom=n!==''?Number(n):null;
+ const chosen=custom===null?Number(document.getElementById('policySeedPercent')?.value):custom;
+ if(!Number.isFinite(chosen)||chosen<0||chosen>100){alert('Percentuale di sementi non valida.');return;}
+ const emergency=document.getElementById('policySeedEmergency')?.value||'protected';
+ S.settings.seedReserve={percent:chosen,emergency};
+ for(const r of Object.values(S.regions))SeedReservePolicy.apply(r);
+ showPolicies();
+});
+// Compatibilità con eventuali rimandi preesistenti alla scheda delle cure.
+function showCarePolicy(){showPolicies();}
+
+function renderPriorities(){let html='';for(const k of allowedActions()){const [name,ic]=ACTIVITIES[k],p=S.priorities[k],ban=WorkCustom.rule(k)==='nessuno';html+=`<div class="priority-item"><div class="priority-main"><span class="priority-icon">${ic}</span><div><div class="priority-name">${name}</div><div class="priority-status">${ban?'Vietata dalla consuetudine':p===0?'Attività disattivata':p===1?'Priorità massima':`${p}ª priorità`}</div></div></div><div class="priority-right"><select class="number-select" data-p="${k}" aria-label="Priorità ${name}">${[0,1,2,3,4].map(v=>`<option value="${v}" ${v===p?'selected':''}>${v||'—'}</option>`).join('')}</select><button class="priority-open" data-open="${k}" title="Opzioni ${name}">›</button></div></div>`} $('globalPriorities').innerHTML=html;let links=[['raccolta','Risorse da raccogliere'],['caccia','Specie cacciabili']];if(S.unlocked?.estrazione)links.push(['estrazione','Materiali da estrarre']);if(S.unlocked?.artigianato)links.push(['artigianato','Produzione attrezzature']);if(agricultureWorkAvailable()||TechnologyEngine.available('semina-intenzionale')||TechnologyEngine.known('semina-intenzionale'))links.push(['coltivazione','Colture territoriali']);links.push(['consuetudini-lavoro','Consuetudini sul lavoro']);$('directiveOptions').innerHTML=links.map(([k,l])=>`<button class="option-link" data-open="${k}"><span>${l}</span><span>↗</span></button>`).join('');}
+
+// Rende leggibili anche le cronache create dalle versioni precedenti,
+// quando una descrizione veniva salvata accidentalmente come {title,text}.
+function chronicleText(value){
+ let v=value;
+ for(let i=0;i<4 && v!==null && typeof v==='object';i++){
+  if(Array.isArray(v))return v.map(chronicleText).filter(Boolean).join(' ');
+  if(Object.prototype.hasOwnProperty.call(v,'text'))v=v.text;
+  else if(Object.prototype.hasOwnProperty.call(v,'description'))v=v.description;
+  else if(Object.prototype.hasOwnProperty.call(v,'title'))v=v.title;
+  else return '';
+ }
+ return typeof v==='string'?v:(typeof v==='number'?String(v):'');
+}
+function renderRight(){
+ const feedEl=$('feed'),savedScroll=feedEl.scrollTop;
+ document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===ui.tab));
+ const n=S.feed.filter(x=>x.type===ui.tab),current=CommunitySignals.current();
+ $('countChronicles').textContent=S.feed.filter(x=>x.type==='cronaca').length;
+ // Il contatore mostra solo i problemi ancora attivi, non cento allarmi passati.
+ $('countWarnings').textContent=current.length?current.length:'';
+ $('countDecisions').textContent=S.pending?'1':S.feed.filter(x=>x.type==='decisioni').length;
+ let h='';
+ if(S.pending&&ui.tab!=='decisioni')h+='<div class="feed-item critical"><div class="feed-title">Decisione in attesa</div><button type="button" class="btn-main" id="openPendingDecisionNow">Apri la decisione obbligatoria</button></div>';
+ if(ui.tab==='decisioni'&&S.pending)h+=`<div class="feed-item critical" data-event="1"><div class="feed-date">SCELTA RICHIESTA · ${dateText(S.day)}</div><div class="feed-title">${esc(pendingEventData()?.title||'Decisione aperta')}</div><div class="feed-text">La comunità aspetta la tua risposta.</div><span class="feed-link">Prendi una decisione →</span></div>`;
+ if(ui.tab==='avvisi'){
+  if(current.length)h+='<div class="mc-feed-heading">SITUAZIONI ANCORA ATTUALI</div>'+current.map(x=>`<div class="mc-signal-feed ${x.severity==='critical'?'critical':''}"><strong>${esc(x.title)}</strong>${esc(x.text)}<button data-attention="${esc(x.kind)}">Apri ${esc({population:'la Comunità',food:'le Scorte',morale:'lo Spirito',expeditions:'le Spedizioni',hunting:'le Direttive di caccia'}[x.kind]||'i dettagli')} →</button></div>`).join('');
+  else h+='<div class="mc-feed-heading">Nessuna situazione attuale da segnalare</div>';
+  if(n.length)h+='<div class="mc-feed-heading old">SEGNALAZIONI REGISTRATE IN PASSATO</div>';
+ }
+ for(const f of n.slice(0,50)){
+  const resolved=f.type==='decisioni'&&f.choice;
+  h+=`<div class="feed-item ${f.type==='avvisi'?'warning':''} ${resolved?'resolved':''}" data-feed="${esc(f.id)}"><div class="feed-date">${dateText(f.day)} <span>${f.region?esc(displayName(f.region)):''}</span></div><div class="feed-title">${esc(f.title)}</div><div class="feed-text">${resolved?`<strong>Scelta:</strong> ${esc(f.choice)}`:esc(f.expeditionData?expeditionNarrativeSummary({region:f.expeditionRegion||f.region},f.expeditionData):chronicleText(f.text))}</div><span class="feed-link">${resolved?'Apri la decisione →':f.region?'Vedi evento →':'Apri →'}</span></div>`;
+ }
+ feedEl.innerHTML=h||'<div class="feed-empty">Nessuna voce per ora. La memoria aspetta di essere scritta.</div>';
+ feedEl.scrollTop=savedScroll;
+}
+function shadeRegion(d,r){
+ if(r.known===0)return '#a8a99b';
+ if(r.known===1)return '#b6b39a';
+ const g=r.observedFlora;
+ const base=d.type==='Montagna'?[168,161,147]:d.type==='Collina'?[181,160,129]:[185,171,130];
+ const green=clamp(g/100,0,1);
+ const rgb=base.map((v,i)=>Math.round(v+(i===0?-76:i===1?-27:-44)*green));
+ return `rgb(${rgb.join(',')})`;
+}
+function rand(seed){let x=Math.sin(seed*78.233+3.1)*43758.5453;return x-Math.floor(x)}
+// Piccola sagoma naturalistica, non un'icona sospesa: fauna ammessa solo per conoscenza acquisita.

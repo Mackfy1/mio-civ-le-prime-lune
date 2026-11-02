@@ -1,0 +1,7 @@
+const SOCIAL_FORMATIVE=[['institution','La Prima Voce'],['religion','Oltre il Visibile'],['customs','Il Primo Patto'],['collective','L’Uno e i Molti'],['foreign','Oltre i Nostri Confini'],['force','La Via della Forza'],['tradition','Il Peso delle Tradizioni']];
+
+/* v1.23 — Secondo passo istituzionale. Ogni scelta definisce il criterio di
+   legittimazione, non un personaggio specifico o un ruolo imposto dal sesso.
+   Nei punteggi: potere + accentrato, forza + militarista,
+   individualismo + individualista, apertura + chiusura,
+   tradizione + conservatrice. Nessuna decisione cambia le direttive. */

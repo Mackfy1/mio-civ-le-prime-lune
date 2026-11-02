@@ -1,5 +1,8 @@
 # Architettura — Mio Civ — Le Prime Lune
 
+> **Architettura di sviluppo Fase 5 — 2 novembre 2026.** La distribuzione ufficiale resta **un unico HTML standalone Gioco + Atlante**. I sorgenti riproducibili sono `ModularizzazioneFase5/src/` (282 frammenti ordinati), ricomposti da `ModularizzazioneFase5/tools/build.py`; `ModularizzazioneFase5/manifest.json` definisce l'ordine. La build baseline è **identica byte-per-byte** a `Gioco/MioCiv_Le_Prime_Lune_Fase5_DEFINITIVO_2026-11-02.html`, SHA-256 `c02e340d3ea946af86a7eba1469ac559b8d417f656458b4339811fb9d86e07ee`. La cartella storica `Modularizzazione/` (due HTML) non è la fonte di sviluppo della Fase 5. I frammenti JS **non sono ESM isolati**: mantengono scope condiviso, dipendenze implicite e ordine d'esecuzione. Riferimento delle responsabilità e dei test: `Documentazione/Candidati/CONTRATTI_SEI_MOTORI_FASE5_2026-11-02.md` e `CERTIFICAZIONE_BROWSER_NATIVO_EVENTLAB_2026-11-02.md`. I capitoli sottostanti non aggiornati descrivono anche architetture storiche: questa nota ne chiarisce il contesto, senza cancellarli.
+
+
 > **Stato architetturale corrente — 2 novembre 2026.** La Fase 5 approvata è distribuita come **un solo HTML standalone** che ospita Gioco e Atlante Studio. La fonte ufficiale è nel percorso `Gioco/MioCiv_Le_Prime_Lune_Fase5_DEFINITIVO_2026-11-02.html` e in `MANIFEST.json`. I capitoli che descrivono la distribuzione a due HTML e `Modularizzazione/src` sono riferimenti storici, non la baseline di sviluppo corrente. Il catalogo eventi dell'Atlante è autorevole; il Gioco applica gli effetti attraverso i suoi motori. Verifiche di sincronizzazione durante prove sospese ancora da completare.
 
 

@@ -1,0 +1,5 @@
+const BotanicalSpeciesCatalog=Object.freeze({
+ 'orzo-selvatico':Object.freeze({id:'orzo-selvatico',name:'Orzo selvatico',scientificName:'Hordeum spontaneum',uses:['food','seed'],foodCategory:'seedsGrains'}),
+ 'lenticchia-selvatica':Object.freeze({id:'lenticchia-selvatica',name:'Lenticchia selvatica',scientificName:'Lens orientalis',uses:['food','seed'],foodCategory:'seedsGrains'}),
+ 'frumento-monococco-selvatico':Object.freeze({id:'frumento-monococco-selvatico',name:'Frumento monococco selvatico',scientificName:'Triticum boeoticum',uses:['food','seed'],foodCategory:'seedsGrains'})
+});

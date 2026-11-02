@@ -1,0 +1,20 @@
+const EXP_EVENTS={
+ sentiero:{title:'Il cammino si fa difficile',component:'terreno',kind:'decision',
+  text:'Il gruppo incontra un tratto di territorio che richiede più attenzione del previsto. Aggirarlo costerà tempo; forzare il passaggio espone gli esploratori a incidenti.',
+  choices:[['Cercare un percorso meno impegnativo','Rallenta il viaggio, ma riduce i rischi immediati.'],['Affrontare il passaggio','Più rapido, ma esiste il rischio di ferite e, nei casi peggiori, di una perdita.'],['Interrompere la ricerca e tornare','Rientro anticipato quando possibile; durante il ritorno si procede con estrema cautela.']]},
+ condizioni:{title:'Condizioni avverse',component:'stagione',kind:'auto'},
+ acqua:{title:'L’acqua è difficile da trovare',component:'acqua',kind:'decision',
+  text:'In queste terre le acque interne risultano scarse o limitate. Il gruppo deve decidere quanto tempo e quante energie dedicare alla ricerca di condizioni più favorevoli.',
+  choices:[['Cercare un itinerario meno esposto','Si impiegano altre albe, aumentando il consumo di provviste.'],['Proseguire senza deviazioni','Si risparmia tempo, accettando un rischio maggiore di difficoltà fisiche.'],['Interrompere la ricerca e rientrare','Se si è già sulla via del ritorno, ci si muove con cautela.']]},
+ orientamento:{title:'Riferimenti incerti',component:'orientamento',kind:'decision',
+  text:'Il territorio è poco leggibile e i riferimenti per orientarsi sono incerti. Una deviazione potrebbe allungare il viaggio.',
+  choices:[['Fermarsi e ricostruire la direzione','Occorre più tempo, ma si possono apprendere informazioni sui percorsi.'],['Continuare cercando di orientarsi','Esito incerto: possibile ritardo o incidente.'],['Rinunciare alla ricerca e rientrare','Si interrompe la ricerca quando è ancora possibile.']]},
+ tracce:{title:'Tracce nel territorio',component:'fauna',kind:'auto'},
+ fauna:{title:'Animali potenzialmente pericolosi',component:'fauna',kind:'decision',
+  text:'Il gruppo incontra animali che potrebbero reagire in modo aggressivo. Osservarli, aggirarli o tentare di passare vicino a loro comporta rischi differenti.',
+  choices:[['Allontanarsi senza provocare gli animali','Un percorso più lungo, ma minore rischio di contatto.'],['Osservare da una distanza prudente','Possibile conoscenza del comportamento, ma con rischio moderato.'],['Tentare di passare rapidamente','Possibile risparmio di tempo, con rischio di ferite o morte.']]},
+ isolamento:{title:'Provviste e distanza',component:'isolamento',kind:'decision',
+  text:'La distanza e le provviste rimaste rendono incerta la continuazione della missione. Il gruppo deve rivedere le proprie priorità.',
+  choices:[['Dedicare due albe alla ricerca di cibo','Il gruppo si ferma a raccogliere risorse commestibili realmente presenti. Il risultato può anche non compensare il cibo consumato.'],['Procedere senza soste','Risparmio di tempo, ma possibile esaurimento e incidenti.'],['Alleggerire il carico e concentrarsi sul ritorno','Si abbandona una parte dell’attrezzatura per agevolare il viaggio.']]},
+ materiali:{title:'Materiali superficiali osservati',component:'materiali',kind:'auto'}
+};

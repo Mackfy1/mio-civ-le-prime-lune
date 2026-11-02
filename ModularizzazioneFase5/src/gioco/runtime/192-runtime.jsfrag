@@ -1,0 +1,3 @@
+<script>
+// Allineamento dei soli dati predefiniti alla nuova partita: il codice originale
+// non richiama AtlasPersistentLibrary.applyTo() dopo un reset.

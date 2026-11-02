@@ -1,0 +1,4 @@
+const SpeciesKnowledgeContract13={
+ valid(a){return !!a&&typeof a==='object'&&!Array.isArray(a)&&Object.keys(a).length===2&&a.op==='species.knowledge.gain'&&Number.isInteger(a.value)&&a.value>=1&&a.value<=5;},
+ defaultAction(){return {op:'species.knowledge.gain',value:1};}
+};

@@ -1,0 +1,16 @@
+const BotanicalKnowledge={
+ /* Solo conoscenze realmente apprese. Non deriva dal punteggio skills.piante. */
+ ensure(c){if(!c.plantKnowledge||typeof c.plantKnowledge!=='object'||Array.isArray(c.plantKnowledge))c.plantKnowledge={};
+  for(const id of Object.keys(c.plantKnowledge)){if(!BotanicalSpeciesCatalog[id]){delete c.plantKnowledge[id];continue;}
+   const item=c.plantKnowledge[id];if(!item||typeof item!=='object'){delete c.plantKnowledge[id];continue;}
+   for(const key of ['recognized','foodUse','seasonality','reproduction'])item[key]=item[key]===true;
+  }return c.plantKnowledge;},
+ knows(c,id,key='recognized'){return !!(BotanicalSpeciesCatalog[id]&&this.ensure(c)[id]?.[key]);},
+ learn(c,id,key){if(!BotanicalSpeciesCatalog[id]||!['recognized','foodUse','seasonality','reproduction'].includes(key))return false;
+  const k=this.ensure(c);if(!k[id])k[id]={recognized:false,foodUse:false,seasonality:false,reproduction:false};
+  if(k[id][key])return false;k[id][key]=true;if(key!=='recognized')k[id].recognized=true;return true;}
+};
+/* Botanica Fase 3 — scoperta attraverso la raccolta ordinaria.
+ * Le quote botaniche sono una PARTE della produzione alimentare già calcolata,
+ * mai nuova produzione; la loro identità viene attribuita prima dei lotti.
+ * Le soglie sono provvisorie e non comportano sblocco automatico della semina. */

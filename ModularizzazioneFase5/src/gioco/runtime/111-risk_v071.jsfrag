@@ -1,0 +1,1 @@
+const RISK_V071={dailyScale:3.5,phaseFactor:{outbound:1.08,search:1.0,return:1.05},delayFactor:1.12,eventResidual:.35};

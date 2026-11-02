@@ -1,0 +1,64 @@
+<script>
+(function(){
+  function signal(){try{window.parent.MioCivShell?.editorChanged();}catch(_){} }
+  function intercept(obj,method){
+    if(!obj||typeof obj[method]!=='function')return;
+    const old=obj[method];
+    obj[method]=function(...args){const result=old.apply(this,args);signal();return result;};
+  }
+  intercept(window.AtlasCatalogAPI,'apply');
+  intercept(window.MioCivTecnologieStudio,'install');
+  intercept(window.MioCivReligioniStudio,'install');
+  intercept(window.MioCivInstitutions,'install');
+  intercept(window.MioCivAtlasProject,'install');
+  if(window.AtlasBridge519){const old=window.AtlasBridge519.onCatalogChanged;
+    window.AtlasBridge519.onCatalogChanged=function(...args){if(old)old.apply(this,args);signal();};}
+  document.addEventListener('change',()=>setTimeout(signal,30),true);
+  document.addEventListener('click',()=>setTimeout(signal,80),true);
+  document.addEventListener('keyup',e=>{if(e.key==='Enter')setTimeout(signal,60);},true);
+  signal();
+})();
+/* Test evento: pulsante per la scheda selezionata, senza duplicare alcun motore. */
+(function(){
+ 'use strict';
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function attach(){
+   const main=document.getElementById('stMain');if(!main)return;
+   const panel=[...main.querySelectorAll('.st-panel')].find(p=>/^(Verifica · |Banco di prova su partita reale)/.test(p.querySelector('h3')?.textContent||''));
+   if(!panel||panel.querySelector('#mcTestEventV5'))return;
+   const active=document.querySelector('.st-event.active');const id=active?.dataset?.info;
+   if(!id)return;
+   const block=document.createElement('div');block.id='mcTestEventV5';block.className='st-subcard';
+   block.innerHTML='<h4>Testa evento · motore reale</h4><p class="st-hint">Prova isolata: nel test guidato viene preparata la data minima, senza inventare conoscenze, materiali o esperienze. Il test naturale non modifica neppure la data. La partita salvata resta invariata.</p><div class="st-row"><button type="button" class="st-btn st-btn-primary" data-mctest="guided">Testa evento · guidato</button><button type="button" class="st-btn" data-mctest="natural">Verifica stato naturale</button></div><div class="st-block" id="mcTestV5Report" aria-live="polite">Nessun test eseguito.</div>';
+   panel.append(block);
+   block.addEventListener('click',ev=>{
+     const mode=ev.target.closest('[data-mctest]')?.dataset.mctest;if(!mode)return;
+     const out=block.querySelector('#mcTestV5Report');
+     try{
+       const result=window.parent.MioCivShell?.testEvent?.(id,mode);
+       if(!result)throw Error('Gioco non pronto o test non disponibile');
+       const failed=(result.initialConditions||[]).filter(x=>!x.pass);
+       const status=result.activated?'ATTIVATO DAL MOTORE':result.supported===false?'NON SUPPORTATO':'NON ATTIVATO';
+       out.innerHTML='<strong>'+esc(status)+'</strong> · alba '+esc(result.day??'—')+'<p>'+esc(result.reason||result.note||'')+'</p>'+
+         (failed.length?'<details open><summary>Prerequisiti mancanti ('+failed.length+')</summary><ul>'+failed.map(c=>'<li>'+esc(c.param||c.op)+' — attuale '+esc(JSON.stringify(c.actual))+'; richiesto '+esc(JSON.stringify(c.target))+'</li>').join('')+'</ul></details>':'')+
+         (result.choices?.length?'<details><summary>Scelte e prova effetti isolati ('+result.choices.length+')</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(JSON.stringify(result.choices,null,2))+'</pre></details>':'')+
+         '<button type="button" class="st-btn" id="mcTestV5Download">Esporta rapporto JSON (non è una partita)</button>'+
+         (mode==='guided'&&result.scenarioSave?'<button type="button" class="st-btn st-btn-primary" id="mcTestV5GameSave">Esporta partita simulata (.json)</button>':'');
+       out.querySelector('#mcTestV5GameSave')?.addEventListener('click',()=>{
+         if(!confirm('Esportare una PARTITA SINTETICA con prerequisiti preparati artificialmente? Il file sarà caricabile dal Gioco ma NON dimostra che le condizioni siano raggiungibili naturalmente. Importandolo sostituirai la partita corrente.'))return;
+         const save=result.scenarioSave;
+         if(save?.version!==1||!save?.regions?.r1||!save?.priorities)throw Error('Scenario di prova non esportabile come partita');
+         const url=URL.createObjectURL(new Blob([JSON.stringify(save,null,2)],{type:'application/json'}));
+         const a=document.createElement('a');a.href=url;a.download='MioCiv_PARTITA_SIMULATA_'+id+'_alba_'+save.day+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
+       });
+       out.querySelector('#mcTestV5Download').addEventListener('click',()=>{
+         const url=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}));
+         const a=document.createElement('a');a.href=url;a.download='MioCiv_Testa_Evento_'+id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),700);
+       });
+     }catch(e){out.textContent='Errore test: '+e.message;}
+   });
+ }
+ let scheduled=false;
+ const observer=new MutationObserver(()=>{if(scheduled)return;scheduled=true;queueMicrotask(()=>{scheduled=false;attach();});});
+ observer.observe(document.body,{subtree:true,childList:true});attach();
+})();

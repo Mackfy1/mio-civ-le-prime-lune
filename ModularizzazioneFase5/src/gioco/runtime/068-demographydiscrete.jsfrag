@@ -1,0 +1,66 @@
+const DemographyDiscrete={
+  seed(...parts){
+    const str=parts.map(x=>String(x??'')).join('|');
+    let h=2166136261>>>0;
+    for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}
+    return h||0x9e3779b9;
+  },
+  random(...parts){let v=this.seed(...parts);return ()=>{
+    v^=v<<13;v^=v>>>17;v^=v<<5;return (v>>>0)/4294967296;
+  };},
+  binomial(n,p,rng){n=Math.max(0,Math.floor(n));p=clamp(Number(p)||0,0,1);
+    if(n===0||p<=0)return 0;if(p>=1)return n;
+     // Il risultato resta intero. Oltre le piccole coorti evitiamo
+     // O(popolazione) sorteggi: la simulazione deve scalare fino a città grandi.
+     if(n>256){const mean=n*p,variance=n*p*(1-p);
+       if(variance<2){if(p<=.5)return Math.min(n,this.poisson(mean,rng));
+         return Math.max(0,n-this.poisson(n*(1-p),rng));}
+       let z=0;for(let i=0;i<12;i++)z+=rng();
+       return Math.max(0,Math.min(n,Math.round(mean+Math.sqrt(variance)*(z-6))));
+     }
+     let hits=0;for(let i=0;i<n;i++)if(rng()<p)hits++;return hits;
+  },
+  poisson(mean,rng){mean=Math.max(0,Number(mean)||0);
+    if(mean<=0)return 0;
+    if(mean<20){const bound=Math.exp(-mean);let n=0,product=1;
+      do{n++;product*=Math.max(1e-12,rng());}while(product>bound);
+      return n-1;
+    }
+    // Approssimazione normale per insediamenti molto grandi.
+    let z=0;for(let i=0;i<12;i++)z+=rng();
+    return Math.max(0,Math.round(mean+Math.sqrt(mean)*(z-6)));
+  },
+  // Estrae n persone, senza creare duplicati e senza selezioni frazionarie.
+  // Campionamento sistematico sul registro delle coorti.
+  choose(cohorts,n,rng){const a=cohorts.map(v=>Math.max(0,Number(v)||0));
+    const total=a.reduce((v,x)=>v+x,0);n=Math.max(0,Math.floor(n));
+    // Nella conversione dei salvataggi le coorti erano frazionarie:
+    // 0,6 adulti + 0,4 giovani può corrispondere a UNA persona intera.
+    const result=Array(a.length).fill(0);if(!n||total<=0)return result;
+    const interval=total/n,offset=rng()*interval;let sum=0,counted=0;
+     for(let i=0;i<a.length;i++){
+       sum+=a[i];
+       if(i===a.length-1){result[i]=n-counted;break;}
+       const end=Math.max(counted,Math.min(n,Math.ceil((sum-1e-10-offset)/interval)));
+       result[i]=end-counted;counted=end;
+     }
+     return result;
+  },
+  asPeople(c,total,tag='conversion'){
+    const old=Array.isArray(c.ageMonths)?c.ageMonths:Array(101*12).fill(0);
+    const n=Math.max(0,Math.floor(Number(total)||0));
+    const youngOld=old.slice(0,16*12).reduce((a,b)=>a+Math.max(0,Number(b)||0),0);
+    const adultOld=old.slice(16*12).reduce((a,b)=>a+Math.max(0,Number(b)||0),0);
+    const denom=youngOld+adultOld;
+    const young=n>0&&denom>0?Math.min(n,Math.round(n*youngOld/denom)):0;
+    const adult=n-young;
+    const draw=this.random(tag,'coorti');
+    c.ageMonths=[...this.choose(old.slice(0,16*12),young,draw),
+      ...this.choose(old.slice(16*12),adult,draw)];
+    c.discretePeople=true;
+  }
+};
+/* v1.22 — uomini e donne reali nelle coorti mensili.
+ * I coefficienti di lavoro/cibo restano per età e non discriminano per sesso.
+ * Il sesso è conservato anche nei manifesti di viaggio e nei salvataggi.
+ */

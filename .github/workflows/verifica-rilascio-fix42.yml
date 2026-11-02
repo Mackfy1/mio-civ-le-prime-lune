@@ -101,7 +101,9 @@ jobs:
   pubblica-main:
     name: pubblica-main
     needs: [verifica-build, prova-browser]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.actor != 'github-actions[bot]'
+    # Fase 5 unificata: la pubblicazione automatica dei due vecchi HTML e disabilitata.
+    # Conservare i controlli legacy come regressione, ma NON sovrascrivere lo storico.
+    if: ${{ false }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

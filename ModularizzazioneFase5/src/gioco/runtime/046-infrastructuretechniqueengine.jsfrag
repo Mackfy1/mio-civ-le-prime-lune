@@ -1,0 +1,12 @@
+const InfrastructureTechniqueEngine={
+ techniques:['elementary','rawEarth','standardizedEarthBrick','stone'],
+ ensure(c){if(!c.infrastructureByTechnique)c.infrastructureByTechnique={housing:{elementary:Number(c.infrastructure?.abitazioni)||0,rawEarth:0,standardizedEarthBrick:0,stone:0},storage:{elementary:Number(c.infrastructure?.stoccaggio)||0,rawEarth:0,standardizedEarthBrick:0,stone:0},containment:{elementary:Number(c.infrastructure?.contenimento)||0,stone:0},productive:{elementary:0,rawEarth:0,standardizedEarthBrick:0,stone:0}};if(!c.storageSpecialization)c.storageSpecialization={grain:0};this.sync(c);return c.infrastructureByTechnique;},
+ sum(row){return Object.values(row||{}).reduce((n,v)=>n+Math.max(0,Number(v)||0),0);},
+ sync(c){const x=c.infrastructureByTechnique;if(!x)return;c.infrastructure.abitazioni=this.sum(x.housing);c.infrastructure.stoccaggio=this.sum(x.storage);c.infrastructure.contenimento=this.sum(x.containment);c.storageSpecialization.grain=clamp(Number(c.storageSpecialization.grain)||0,0,c.infrastructure.stoccaggio);},
+ add(c,{type,technique,capacity}={}){this.ensure(c);if(!c.infrastructureByTechnique[type]||!Object.hasOwn(c.infrastructureByTechnique[type],technique))return false;capacity=Math.max(0,Number(capacity)||0);c.infrastructureByTechnique[type][technique]+=capacity;this.sync(c);return true;},
+ convert(c,{type,from,to,capacity}={}){this.ensure(c);const row=c.infrastructureByTechnique[type];if(!row||!Object.hasOwn(row,from)||!Object.hasOwn(row,to))return 0;const moved=Math.min(Math.max(0,Number(capacity)||0),Math.max(0,Number(row[from])||0));row[from]-=moved;row[to]+=moved;this.sync(c);return moved;},
+ setGrain(c,capacity){this.ensure(c);c.storageSpecialization.grain=clamp(Number(capacity)||0,0,c.infrastructure.stoccaggio);return c.storageSpecialization.grain;}
+};
+/* Depositi dedicati — capacità domestica minima, nessun doppio conteggio.
+   La capacità costruita rimane contabilizzata per tecnica; solo la tecnologia
+   Depositi dedicati la rende sistemicamente utilizzabile. */

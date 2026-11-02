@@ -1,0 +1,12 @@
+const RationPolicy={
+ modes:[
+  ['normale','Mangiare secondo il bisogno',1,'Il popolo cerca di soddisfare ogni giorno il proprio fabbisogno.'],
+  ['moderazione','Mangiare con moderazione',.90,'Ognuno rinuncia a una piccola parte del cibo per custodire provviste per il futuro.'],
+  ['ridotte','Ridurre le razioni',.75,'Le porzioni si fanno più piccole; la fame si fa sentire e le privazioni, se prolungate, indeboliscono il popolo.'],
+  ['minimo','Sopravvivere con il minimo',.50,'Si distribuisce soltanto il minimo stabilito: il sacrificio è grave e può diventare pericoloso.']
+ ],
+ valid(id){return this.modes.some(m=>m[0]===id);},
+ current(){return this.valid(S?.rationPolicy)?S.rationPolicy:'normale';},
+ factor(){return this.modes.find(m=>m[0]===this.current())[2];},
+ label(){return this.modes.find(m=>m[0]===this.current())[1];}
+};

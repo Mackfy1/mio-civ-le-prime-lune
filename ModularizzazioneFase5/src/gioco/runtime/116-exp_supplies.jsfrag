@@ -1,0 +1,6 @@
+const EXP_SUPPLIES={
+ scarse:{label:'Scarse',factor:.62,desc:'Provviste limitate. Il gruppo dovrà cercare presto sostentamento sul territorio.'},
+ moderate:{label:'Moderate',factor:.88,desc:'Provviste adatte a una missione regolare, integrate quando necessario.'},
+ abbondanti:{label:'Abbondanti',factor:1.16,desc:'Una riserva generosa che offre un buon margine per ritardi e imprevisti.'},
+ copiose:{label:'Molto abbondanti',factor:1.48,desc:'Un carico molto ampio, più sicuro ma gravoso per il campo di partenza.'}
+};
