@@ -86,9 +86,9 @@ Il codice migra partite più vecchie tramite `normalizeSave()`. Il profilo `S.na
 In futuro converrebbe dividere il monolite HTML in moduli per economia, demografia, società, eventi e UI, introducendo una build che generi sempre un HTML distribuibile. Questa è una **proposta**, non lo stato attuale. Migrare a moduli dovrebbe avvenire in una versione dedicata con test di regressione, senza modificare contemporaneamente le regole del gioco.
 
 
-## G. Architettura di sviluppo ufficiale — 20 ottobre 2026
+## G. Architettura storica — 20 ottobre 2026 (sostituita dalla Fase 5)
 
-I paragrafi A-F descrivono l'architettura storica v1.61. Da ora la fonte tecnica e `Modularizzazione/src/`: 40 frammenti JavaScript Gioco, 13 Atlante, CSS, JSON e template distinti; `Modularizzazione/config/` conserva l'ordine delle inserzioni, `Modularizzazione/tools/build.py` genera due HTML autonomi offline in `Modularizzazione/dist/`. I frammenti JS non sono ESM e non sono eseguiti individualmente. Alcune macrosezioni restano intenzionalmente contigue. Distinguere la promozione dell'architettura dal collaudo funzionale incompleto delle candidate v1.62.101/v5.64. Rapporto in `Documentazione/Candidati/RAPPORTO_MODULARIZZAZIONE_LOSSLESS_2026_10_20.md`.
+**Nota storica: non applicare questa sezione allo sviluppo attuale.** Nel 20 ottobre la fonte tecnica era `Modularizzazione/src/`: 40 frammenti JavaScript Gioco, 13 Atlante, CSS, JSON e template distinti; `Modularizzazione/config/` conserva l'ordine delle inserzioni, `Modularizzazione/tools/build.py` genera due HTML autonomi offline in `Modularizzazione/dist/`. I frammenti JS non sono ESM e non sono eseguiti individualmente. Alcune macrosezioni restano intenzionalmente contigue. Distinguere la promozione dell'architettura dal collaudo funzionale incompleto delle candidate v1.62.101/v5.64. Rapporto in `Documentazione/Candidati/RAPPORTO_MODULARIZZAZIONE_LOSSLESS_2026_10_20.md`.
 
 ## H. Vincoli architetturali sulla scoperta e sulla conoscenza — 27 ottobre 2026
 
