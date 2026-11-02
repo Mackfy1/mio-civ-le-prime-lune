@@ -1,54 +1,56 @@
-# Passaggio di lavoro tra ChatGPT e Copilot in Teams
+# Passaggio di lavoro ChatGPT ↔ Copilot — Fase 5 unificata
 
-**Procedura rapida aggiornata (GitHub + Microsoft 365 Copilot in Teams):** vedi [COPILOT_TEAMS_GUIDA.md](COPILOT_TEAMS_GUIDA.md). Le versioni candidate vanno in `Gioco/Candidati/` o `Atlante/Candidati/`, mai direttamente nelle cartelle ufficiali.
+**Protocollo corrente (2 novembre 2026).** Copilot in Teams non accede a GitHub; il repository privato `Mackfy1/mio-civ-le-prime-lune`, branch `main`, è l'unica fonte ufficiale. Guida dettagliata: [COPILOT_TEAMS_GUIDA.md](COPILOT_TEAMS_GUIDA.md).
 
-Usa questi testi direttamente nelle conversazioni. **Compila le parti fra parentesi quadre** e allega i file citati: un’IA non può presumere di aver ricevuto i documenti dell’altra.
+## A. Consegna del kit
 
-## A. Incarico da inviare a Copilot (o ChatGPT)
+La consegna iniziale è una **copia completa dei sorgenti** `ModularizzazioneFase5/src/`, degli strumenti, del manifest, della documentazione e dell'HTML Fase 5 di riferimento, insieme a `KIT_BASE.json` con commit GitHub esatto e SHA-256 ufficiale. La copia offline è una candidata, non un secondo repository ufficiale.
 
-> Sto sviluppando **Mio Civ — Le Prime Lune**, un simulatore HTML autonomo.  
-> La **sola sorgente autorizzata** per questa modifica è l’HTML che allego ora: `[NOME FILE E VERSIONE]`.  
-> Leggi anche `ISTRUZIONI_IA.md` e `STATO_PROGETTO.md`.  
-> **Modifica richiesta:** `[DESCRIZIONE PUNTUALE]`.  
-> **Cosa non deve cambiare:** `[MECCANICHE E COMPORTAMENTI DA PRESERVARE]`.  
-> Prima individua le funzioni reali, poi applica solo gli interventi necessari. Non riscrivere altre parti. Preserva coorti, nutrizione v1.61, diritti alimentari, scelte native e schema Atlante v3.1, salvo esplicita richiesta.  
-> **Restituiscimi l’intero file HTML modificato** con un nuovo nome e un rapporto contenente: base usata; funzioni cambiate; meccaniche preservate; test realmente eseguiti; test non eseguiti; rischi; eventuali necessità di aggiornare l’Atlante.  
-> Non dichiarare riuscite prove che non hai effettuato. Se ti mancano informazioni o file, chiedili.
+Copilot può occuparsi **di qualsiasi parte del progetto** senza elencare le modifiche in anticipo. Deve individuare le dipendenze in base alle richieste della sessione.
 
-## B. Quando recuperi il lavoro dall'altra IA
+## B. Consegna di Copilot
 
-Allega l’HTML restituito e invia questo messaggio:
+Preferito: ZIP con l'intera struttura modificata, `KIT_BASE.json` originale e `COPILOT_CHANGELOG.md`. Alternativa: tutti i file completi effettivamente modificati e il loro **percorso relativo**, con riferimento al commit base. Patch Git locali consigliate se possibili.
 
-> Questo file è una **versione candidata prodotta da [ChatGPT/Copilot]**, partendo da `[NOME BASE]`.  
-> Obiettivo: `[RICHIESTA]`.  
-> Rapporto precedente: `[INCOLLA IL RIEPILOGO]`.  
-> Verifica che le modifiche richieste siano realmente nel codice, confronta con la versione ufficiale, e controlla che non siano spariti o regrediti coorti, nutrizione, precedenze alimentari, salvataggi, Atlante v3.1 e altri moduli non coinvolti.  
-> **Non continuare a sviluppare da questa candidata prima della revisione.** Segnalami esattamente cosa è stato verificato e cosa resta da testare.
+La consegna deve distinguere:
+- Sorgenti e dati modificati; motivazione; effetti meccanici, narrativi e di interfaccia.
+- Test eseguiti realmente, test non eseguiti, rischi, compatibilità dei salvataggi.
+- File aggiunti, eliminati e rinominati; eventuali JSON Atlante esportati.
+- HTML ricompilato, se prodotto, **solo come artefatto aggiuntivo**.
 
-## C. Scheda di consegna (da chiedere sempre)
+Senza file sorgenti modificati, un HTML prodotto da Copilot non è sufficiente per una integrazione modulare affidabile: va prima ricostruito un diff verificabile, altrimenti rimane candidata non integrabile.
+
+## C. Rientro su GitHub
+
+1. Accertare `base_commit` nel kit e stato corrente di `main`.
+2. Confrontare i file restituiti **sia con il commit base sia con il `main` corrente**; se la base è superata, riconciliare esplicitamente differenze e conflitti.
+3. Pubblicare soltanto su branch candidata, preservando i sistemi non coinvolti e la compilazione ufficiale.
+4. Ricompilare l'HTML unico, usare nuovi hash/nome per una release modificata, eseguire CI e test browser pertinenti. `--strict-baseline` certifica solo la Fase 5 **immutata**.
+5. Dopo revisione e approvazione, integrare la PR in `main`. Generare il prossimo kit solo dalla nuova versione ufficiale.
+
+## D. Modulo di consegna
 
 ```text
 PROGETTO: Mio Civ — Le Prime Lune
-IA USATA:
-FILE DI PARTENZA:
-NUOVO FILE:
-RICHIESTA:
-FUNZIONI/MODULI MODIFICATI:
-MECCANICHE PRESERVATE (COME VERIFICATE):
-SCHEMI DATI / EVENTI / ATLANTE:
-TEST ESEGUITI E RISULTATI:
+IA: Copilot / ChatGPT
+BASE KIT (commit SHA GitHub):
+MANIFEST / versione:
+SORGENTI MODIFICATI (percorsi esatti):
+FILE AGGIUNTI / RIMOSSI / RINOMINATI:
+OBIETTIVI E COMPORTAMENTI MODIFICATI:
+INVARIANTI PRESERVATE E COME VERIFICATE:
+CATALOGHI / ATLANTE / JSON / SALVATAGGI:
+HTML COMPILATO (eventuale, artefatto):
+TEST ESEGUITI CON RISULTATI:
 TEST NON ESEGUITI:
-PROBLEMI NOTI:
-AZIONE RACCOMANDATA:
-STATO: CANDIDATA (non ufficiale finché non approvata)
+RISCHI E CONFLITTI NOTI:
+STATO: CANDIDATA OFFLINE — NON UFFICIALE
 ```
 
-## D. Caso particolare: modifica dei testi narrativi
+## E. Compatibilità narrativa e salvataggi
 
-> Voglio cambiare **soltanto la narrazione** degli eventi nativi. Ti allego il JSON `miociv-native-slots/2.0` esportato dall’Atlante. Mantieni intatti le condizioni, le scelte disponibili, gli effetti e le memorie meccaniche. Se ti chiedo di incorporare permanentemente i testi nell’HTML, aggiorna i valori iniziali del gioco in modo esplicito; **l’importazione locale nel browser non conta** come modifica permanente del sorgente.
+Atlante e Gioco sono incorporati nello **stesso HTML**. L'Atlante conserva dati dichiarativi e la simulazione appartiene ai motori; non applicare effetti due volte. I salvataggi, i progetti editoriali del browser e l'HTML distribuito sono oggetti diversi. I JSON importati localmente non cambiano automaticamente il sorgente. Preservare ID/ordine delle scelte collegate, inclusa la terza scelta storica di «L'Uno e i Molti», senza migrazione esplicita.
 
-**Prima di lavorare su “L’Uno e i Molti”**, consulta `STATO_PROGETTO.md`: la terza scelta dell’Atlante v3.0 è da riallineare alla nuova meccanica della v1.61.
+## F. Anticonflitto
 
-## E. Regola anti-conflitto
-
-Se ChatGPT e Copilot ricevono copie diverse e producono modifiche contemporaneamente, **non decidere in automatico che il file con il numero di versione maggiore sia quello giusto**. Serve confrontare i due codici e unire consapevolmente le differenze, senza perdere effetti né applicarli due volte.
+Nessuna IA presume di avere visto il GitHub remoto se non vi accede. La versione con numero più alto o data più recente non prevale sul confronto dei contenuti. Non copiare indiscriminatamente lo ZIP offline su `main`: fare merge dei cambiamenti verificati, con rollback disponibile.
