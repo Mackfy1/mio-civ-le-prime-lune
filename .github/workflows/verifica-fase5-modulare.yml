@@ -1,7 +1,7 @@
 name: Mio Civ - verifica sorgenti Fase 5
 on:
   push:
-    branches: [candidate/modularizzazione-fase5-20261102]
+    branches: [candidate/modularizzazione-fase5-20261102, main]
     paths:
       - 'ModularizzazioneFase5/**'
       - '.github/workflows/verifica-fase5-modulare.yml'
