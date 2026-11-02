@@ -1,5 +1,8 @@
 # Istruzioni di lavoro per ChatGPT e Copilot — Mio Civ
 
+> **Aggiornamento vincolante — 2 novembre 2026.** La versione ufficiale corrente è l'HTML **unificato Gioco + Atlante** indicato in `MANIFEST.json`: `Gioco/MioCiv_Le_Prime_Lune_Fase5_DEFINITIVO_2026-11-02.html`. La direttiva storica del 20 ottobre «modificare solo Modularizzazione/src» riguarda la precedente architettura modulare e non va applicata automaticamente alla nuova baseline approvata. Ogni intervento futuro deve partire da questo HTML, preservarne le funzioni e dichiarare i test effettivamente eseguiti. Nessuna migrazione o smontaggio del file unificato senza approvazione esplicita.
+
+
 Queste istruzioni sono destinate a **qualsiasi IA** che modifichi il codice. Leggi prima `STATO_PROGETTO.md` e usa **sempre il file ufficiale più recente**, non una versione recuperata da una chat passata.
 
 ## 1. Principi non negoziabili
