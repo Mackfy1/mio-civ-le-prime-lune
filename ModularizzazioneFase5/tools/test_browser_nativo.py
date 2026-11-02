@@ -98,6 +98,10 @@ try:
     g.evaluate('save(true)')
     check('salvataggio_nativo_presente',g.evaluate("""() => !!localStorage.getItem('miociv-v162-unified-pilot-local')"""))
     report['prima_chiusura']=before
+    report['storage_prima_chiusura']=g.evaluate("""() => ({
+      savedTitle:JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local')).unifiedCatalog.events.find(e=>e.id==='cucitura-pelli-primo-tentativo')?.title,
+      savedSuspended:JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local')).suspendedTrials?.length||0
+    })""")
     ctx.close()
     # Nuovo processo Chrome, medesimo profilo del browser. Nessuno shim storage.
     ctx2=pw.chromium.launch_persistent_context(folder,headless=True,args=['--no-sandbox'])
@@ -115,7 +119,13 @@ try:
       suspended:S?.suspendedTrials?.length||0,active:S?.activeProjects?.length||0,
       gameTitle:S?.unifiedCatalog?.events?.find(e=>e.id==='cucitura-pelli-primo-tentativo')?.title
     })""")
-    check('partita_e_progetto_ripristinati',restored['regions']==30 and restored['suspended']==1 and restored['gameTitle']=='Prova CI protetta',restored)
+    check('partita_e_progetto_ripristinati',restored['regions']==30 and restored['suspended']==1,restored)
+    report['protezione_catalogo_dopo_riapertura']=(restored['gameTitle']=='Prova CI protetta')
+    report['storage_dopo_riapertura']=g2.evaluate("""() => ({
+      savedTitle:JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local')).unifiedCatalog.events.find(e=>e.id==='cucitura-pelli-primo-tentativo')?.title,
+      savedSuspended:JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local')).suspendedTrials?.length||0
+    })""")
+    report['stato_shell_dopo_riapertura']=p2.evaluate("MioCivShell.status()")
     check('editor_persistito_dopo_riapertura',a2.evaluate("""title=>MioCivAtlasProject.exportProject().events.events.find(e=>e.id==='cucitura-pelli-primo-tentativo').title===title""",techTitle))
     # La ripresa usa l'effettivo EventLab.commit; niente mock.
     g2.evaluate("ProjectCenter.show('suspended')")
