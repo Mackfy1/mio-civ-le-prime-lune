@@ -87,11 +87,13 @@ def main():
     deps=collections.Counter()
     examples=[]
     for idx,p,declared,src in modules:
-        for symbol,origin in unique.items():
+        # Un passaggio lessicale per file, non una ricerca regex per ogni simbolo.
+        identifiers=set(re.findall(r'(?<![.\\w$])([A-Za-z_$][\\w$]*)(?![\\w$])',src))
+        for symbol in identifiers.intersection(unique.keys()):
+            origin=unique[symbol]
             if origin==p or symbol in declared:continue
-            if re.search(r'(?<![.\w$])'+re.escape(symbol)+r'(?![\w$])',src):
-                deps[(p,origin)]+=1
-                if len(examples)<30:examples.append({'consumer':p,'provider':origin,'symbol':symbol})
+            deps[(p,origin)]+=1
+            if len(examples)<30:examples.append({'consumer':p,'provider':origin,'symbol':symbol})
     report={'official_sha256':sha,'html_bytes':len(data),'ordered_parts':len(parts),
             'js_source_fragments':sum(p.endswith('.jsfrag') for p in parts),
             'js_syntax_checked':checked,'embedded_templates':embedded,
