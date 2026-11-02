@@ -1,5 +1,8 @@
 # Istruzioni di lavoro per ChatGPT e Copilot — Mio Civ
 
+> **Aggiornamento per l'adozione della struttura sorgente Fase 5 (2 novembre 2026).** Quando `MANIFEST.json` dichiara `active_source_architecture.root=ModularizzazioneFase5/src`, la **fonte tecnica di modifica** è quella cartella, con l'ordine indicato in `ModularizzazioneFase5/manifest.json`. Il **prodotto ufficiale per giocare** resta un unico HTML standalone, `Gioco/MioCiv_Le_Prime_Lune_Fase5_DEFINITIVO_2026-11-02.html`, che va conservato immutato come baseline fino all'approvazione di una nuova release. Non usare i percorsi storici `Modularizzazione/src` e non modificare a mano l'HTML. La build baseline usa `python3 ModularizzazioneFase5/tools/build.py --strict-baseline --check`. Per sviluppi futuri, creare una nuova candidata con un nuovo hash e test di regressione: **non sovrascrivere l'hash baseline per aggirare la CI**. I frammenti non sono moduli ESM isolati: ordine e scope globale restano vincolanti. In caso di discrepanza prevalgono `MANIFEST.json`, codice effettivo e decisione di rilascio registrata.
+
+
 > **Aggiornamento vincolante — 2 novembre 2026.** La versione ufficiale corrente è l'HTML **unificato Gioco + Atlante** indicato in `MANIFEST.json`: `Gioco/MioCiv_Le_Prime_Lune_Fase5_DEFINITIVO_2026-11-02.html`. La direttiva storica del 20 ottobre «modificare solo Modularizzazione/src» riguarda la precedente architettura modulare e non va applicata automaticamente alla nuova baseline approvata. Ogni intervento futuro deve partire da questo HTML, preservarne le funzioni e dichiarare i test effettivamente eseguiti. Nessuna migrazione o smontaggio del file unificato senza approvazione esplicita.
 
 
