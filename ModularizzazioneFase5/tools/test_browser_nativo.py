@@ -63,7 +63,8 @@ try:
       e.mode='registry';e.id='cucitura-pelli-primo-tentativo';e.title='Prova CI protetta';
       e.text='Prova CI';e.conditions=[];e.triggerSource=null;
       e.projectCategory='technology';e.deferrable=true;
-      e.choices=[{id:'qa-trial',label:'Una prova senza costi',description:'Conferma',actions:[]}];
+      // Manteniamo tutte le cinque scelte originali, compresa "rinviare",
+      // gia' validata e senza costi. Non creare scelte artificiali.
       e.activation={mode:'once',chance:100,cooldownDays:0,maxOccurrences:1,cooldownFrom:'resolved'};
       const originals=S.unifiedCatalog.events;
       // Isolare SOLO il contesto della fixture al momento dell'attivazione.
@@ -77,8 +78,8 @@ try:
     }""")
     check('attivazione_projectcenter_reale',setup['active']==1 and setup['event']=='cucitura-pelli-primo-tentativo',setup)
     g.evaluate("ProjectCenter.show('active')")
-    check('pulsante_sospensione',g.locator('[data-project-suspend]').count()>0)
-    g.evaluate("document.querySelector('[data-project-suspend]').click()")
+    check('pulsante_sospensione',g.locator('[data-project-suspend$="|rinviare"]').count()==1)
+    g.evaluate("""document.querySelector('[data-project-suspend$="|rinviare"]').click()""")
     check('sospensione_reale',g.evaluate("S.suspendedTrials?.length===1 && (S.activeProjects?.length||0)===0 && !S.pending"))
     # Modifica protetta nell'Atlante, senza perdere il nuovo testo editoriale.
     p.locator('#showAtlas').click()
