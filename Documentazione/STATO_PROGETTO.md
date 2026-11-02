@@ -1,5 +1,13 @@
 # Stato ufficiale — Mio Civ — Le Prime Lune
 
+## Collaborazione offline con Copilot — protocollo corrente (2 novembre 2026)
+
+Il metodo precedente di allegare un HTML e chiedere a Copilot di modificarlo è **superato**. Copilot Teams non può accedere al repository in questa configurazione: deve ricevere un kit di sviluppo **completo** con tutti i sorgenti Fase 5, documentazione, strumenti e `KIT_BASE.json` contenente il commit `main` da cui è stato estratto. Durante la sessione può lavorare su **qualsiasi sistema**, senza selezione preventiva dei moduli; la disponibilità pratica dei file nel client Teams va verificata.
+
+In ritorno, Copilot consegna i sorgenti modificati (meglio uno ZIP con albero completo), rapporto e test eseguiti, non soltanto l'HTML compilato. ChatGPT confronta kit base, ritorno Copilot e `main` corrente, risolve conflitti e pubblica una PR candidata; la release si approva dopo i test pertinenti. Guida: `Documentazione/COPILOT_TEAMS_GUIDA.md` e `PASSAGGIO_TRA_IA.md`.
+
+**Stato operativo:** protocollo documentato; il **kit ZIP non risulta ancora generato o collaudato** in questo intervento. Il protocollo documentale non implica automaticamente che Copilot possa aprire un ZIP o compilare offline.
+
 ## Adozione della fonte tecnica Fase 5 modulare — 2 novembre 2026
 
 **Decisione di processo approvata:** adottare i sorgenti della Fase 5 unificata, mantenendo invariato il prodotto ufficiale per il giocatore. Dopo integrazione su `main`, la **fonte tecnica di sviluppo** è `ModularizzazioneFase5/src/` (ordine in `ModularizzazioneFase5/manifest.json`), con builder `ModularizzazioneFase5/tools/build.py` e controlli in `.github/workflows/verifica-fase5-modulare.yml`. Il giocatore riceve ancora un unico HTML standalone; `Gioco/MioCiv_Le_Prime_Lune_Fase5_DEFINITIVO_2026-11-02.html` resta la baseline ufficiale immutata, SHA-256 `c02e340d3ea946af86a7eba1469ac559b8d417f656458b4339811fb9d86e07ee`.
@@ -15,9 +23,9 @@
 
 La versione comprende l'Atlante incorporato come fonte editoriale degli eventi, l'interfaccia Progetti per le sperimentazioni, i relativi stati e registri, la barra superiore comprimibile ▴/▾ con preferenza locale, e il Laboratorio tecnico privo della precedente sezione duplicata «Prove e sperimentazioni». Sono stati rimossi i comandi «Esporta backup partita» e «Usa catalogo partita» dalla barra; rimangono backup completo e ripristino.
 
-**Limiti di verifica dichiarati:** test di sintassi/struttura e avvio browser effettuati per la candidata precedente; non è certificata la sincronizzazione Atlante–Gioco mentre sono aperti progetti o prove sospese. La modalità sviluppatore ha avuto un controllo parziale, non un collaudo funzionale esaustivo. L'approvazione come base definitiva non implica assenza di difetti. Nessuna meccanica nuova viene rivendicata da questa promozione.
+**Stato della certificazione aggiornato:** la baseline è stata successivamente certificata nella prova mirata di sincronizzazione Atlante–Gioco con progetto sospeso, persistenza nativa e commit reale (`41520037772`); questo test non dimostra la progressione naturale né il comportamento di tutte le scelte. La modalità sviluppatore conserva una copertura parziale. L'approvazione della Fase 5 non implica assenza generale di difetti.
 
-**Procedura di sviluppo successiva:** partire esattamente dall'HTML unificato indicato nel manifest, conservare il file originale e verificare gli invarianti del motore. Le istruzioni relative alla pipeline `Modularizzazione/src` nei documenti storici descrivono la fase precedente e non prevalgono sulla base ufficiale corrente, salvo una nuova migrazione approvata.
+**Procedura di sviluppo corrente:** partire da `main` e dai sorgenti `ModularizzazioneFase5/src/` identificati in `MANIFEST.json`; mantenere l'HTML unificato ufficiale immutato come riferimento. Le istruzioni `Modularizzazione/src` sono storiche. Se si lavora con Copilot Teams, senza accesso GitHub, usare un kit offline completo, tracciato dal commit base, secondo `COPILOT_TEAMS_GUIDA.md`.
 
 
 ## EnvironmentEngine — Fase A pubblicata (28 ottobre 2026)
