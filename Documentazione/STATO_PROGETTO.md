@@ -1,5 +1,14 @@
 # Stato ufficiale — Mio Civ — Le Prime Lune
 
+## Adozione della fonte tecnica Fase 5 modulare — 2 novembre 2026
+
+**Decisione di processo approvata:** adottare i sorgenti della Fase 5 unificata, mantenendo invariato il prodotto ufficiale per il giocatore. Dopo integrazione su `main`, la **fonte tecnica di sviluppo** è `ModularizzazioneFase5/src/` (ordine in `ModularizzazioneFase5/manifest.json`), con builder `ModularizzazioneFase5/tools/build.py` e controlli in `.github/workflows/verifica-fase5-modulare.yml`. Il giocatore riceve ancora un unico HTML standalone; `Gioco/MioCiv_Le_Prime_Lune_Fase5_DEFINITIVO_2026-11-02.html` resta la baseline ufficiale immutata, SHA-256 `c02e340d3ea946af86a7eba1469ac559b8d417f656458b4339811fb9d86e07ee`.
+
+**Certificazione della baseline:** build lossless, sintassi JS, contratti dei sei motori documentati, test mirati sui sistemi tecnologici e alimentari, prove di integrazione e collaudo Chromium su HTTP con localStorage nativo (18/18, `EventLab.commit` originale, sospensione e sincronizzazione Atlante–Gioco senza duplicazioni) — GitHub Actions run `41520037772`. Il test con evento tecnologico usa una condizione controllata validata, non certifica naturalmente i prerequisiti o l'intera economia; non sostituisce la verifica delle nuove release né dimostra API ESM isolate.
+
+**Regola future modifiche:** aggiornare i frammenti sorgente, non il prodotto HTML o le vecchie cartelle `Modularizzazione/src`. Ogni modifica intenzionale richiede branch candidata, output e impronta nuovi, test differenziali e approvazione; la `strict-baseline` certifica soltanto la Fase 5 immutata e non deve essere aggirata aggiornando la vecchia impronta. Preservare sistemi coorti, lavoro, nutrizione, morfologia economica, motori sociali/eventi, ledger e salvataggi. Nessun cambiamento al gameplay è incluso nell'adozione della fonte tecnica.
+
+
 ## VERSIONE UFFICIALE CORRENTE — Fase 5 unificata (2 novembre 2026)
 
 **Approvata dall'utente e pubblicata su `main`.** La base ufficiale per ogni sviluppo successivo è **`Gioco/MioCiv_Le_Prime_Lune_Fase5_DEFINITIVO_2026-11-02.html`** (HTML standalone unico, Gioco + Atlante Studio), registrato in `MANIFEST.json`. Non ripartire dai precedenti HTML modulari o dagli snapshot di ottobre: sono materiali storici preservati nella cronologia del repository.
