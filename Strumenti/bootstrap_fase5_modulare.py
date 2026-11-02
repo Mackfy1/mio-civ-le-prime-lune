@@ -2,7 +2,7 @@
 """Bootstrap reversibile da HTML ufficiale: scrive soltanto ModularizzazioneFase5/."""
 from pathlib import Path
 import json,re,hashlib
-root=Path(__file__).resolve().parents[2]
+root=Path(__file__).resolve().parents[1]
 target=root/'ModularizzazioneFase5'
 source=root/'Gioco/MioCiv_Le_Prime_Lune_Fase5_DEFINITIVO_2026-11-02.html'
 expected='c02e340d3ea946af86a7eba1469ac559b8d417f656458b4339811fb9d86e07ee'
@@ -14,7 +14,7 @@ def add(name,content):
  if name in files:raise ValueError(name)
  files[name]=content.encode('utf8') if isinstance(content,str) else content
  parts.append(name)
-pattern=re.compile(r'<style\\b[^>]*>[\\s\\S]*?</style>|<script\\b[^>]*>[\\s\\S]*?</script>',re.I)
+pattern=re.compile(r'<style\b[^>]*>[\s\S]*?</style>|<script\b[^>]*>[\s\S]*?</script>',re.I)
 last=0
 for number,m in enumerate(pattern.finditer(s)):
  if m.start()>last:add(f'src/{number:02d}-shell.htmlpart',s[last:m.start()])
@@ -25,7 +25,7 @@ for number,m in enumerate(pattern.finditer(s)):
   before=tag[:pos]; payload=tag[pos:-9]
   assert payload.startswith('"') and payload.endswith('"')
   encoded=payload[1:-1]
-  markers=[0]+[x.start() for x in re.finditer(r'\\u003c(?:/)?(?:script|style)\\b',encoded,re.I) if x.start()>0]+[len(encoded)]
+  markers=[0]+[x.start() for x in re.finditer(r'\\u003c(?:/)?(?:script|style)\b',encoded,re.I) if x.start()>0]+[len(encoded)]
   segments=[encoded[markers[i]:markers[i+1]] for i in range(len(markers)-1)]
   sub=[]
   for seg in segments:
@@ -38,7 +38,7 @@ for number,m in enumerate(pattern.finditer(s)):
   a,b=(15,23) if domain=='gioco' else (23,26)
   for i,seg in enumerate(sub):
    if a<=i<=b:
-    matches=list(re.finditer(r'\\n(?=(?:const|function|class)\\s+[A-Z][A-Za-z0-9_$]*)',seg))
+    matches=list(re.finditer(r'\\n(?=(?:const|function|class)\s+[A-Z][A-Za-z0-9_$]*)',seg))
     bounds=[0]+[t.end() for t in matches]+[len(seg)]
     expanded.extend((seg[bounds[j]:bounds[j+1]],True) for j in range(len(bounds)-1))
    else:expanded.append((seg,False))
@@ -46,11 +46,11 @@ for number,m in enumerate(pattern.finditer(s)):
   add(f'src/{domain}/_prefix.htmlpart',before+'"')
   for i,(v,sem) in enumerate(expanded):
    decoded=json.loads('"'+v+'"')
-   if domain=='gioco':back=json.dumps(decoded,ensure_ascii=True)[1:-1].replace('<',r'\\u003c')
-   else:back=json.dumps(decoded,ensure_ascii=False)[1:-1].replace('<',r'\\u003c').replace('>',r'\\u003e').replace('&',r'\\u0026')
+   if domain=='gioco':back=json.dumps(decoded,ensure_ascii=True)[1:-1].replace('<',r'\u003c')
+   else:back=json.dumps(decoded,ensure_ascii=False)[1:-1].replace('<',r'\u003c').replace('>',r'\u003e').replace('&',r'\u0026')
    if back!=v:raise ValueError(f'Encoding differente: {domain} #{i}')
    if sem:
-    found=re.search(r'^(?:const|function|class)\\s+([A-Za-z_$][\\w$]*)',decoded)
+    found=re.search(r'^(?:const|function|class)\s+([A-Za-z_$][\w$]*)',decoded)
     label=re.sub('[^a-z0-9_-]','-',found.group(1).lower() if found else 'runtime')[:40]
     path=f'src/{domain}/runtime/{i:03d}-{label}.jsfrag'
    else:path=f'src/{domain}/{i:03d}-part.'+('jsfrag' if '<script' in decoded or '</script' in decoded else 'htmlfrag')
@@ -62,18 +62,18 @@ for number,m in enumerate(pattern.finditer(s)):
 if last<len(s):add('src/99-shell.htmlpart',s[last:])
 def encode(name,data):
  if name.startswith('src/gioco/') and name.endswith(('.htmlfrag','.jsfrag')):
-  return json.dumps(data.decode('utf8'),ensure_ascii=True)[1:-1].replace('<',r'\\u003c').encode()
+  return json.dumps(data.decode('utf8'),ensure_ascii=True)[1:-1].replace('<',r'\u003c').encode()
  if name.startswith('src/atlante/') and name.endswith(('.htmlfrag','.jsfrag')):
-  return json.dumps(data.decode('utf8'),ensure_ascii=False)[1:-1].replace('<',r'\\u003c').replace('>',r'\\u003e').replace('&',r'\\u0026').encode()
+  return json.dumps(data.decode('utf8'),ensure_ascii=False)[1:-1].replace('<',r'\u003c').replace('>',r'\u003e').replace('&',r'\u0026').encode()
  return data
 assert b''.join(encode(k,files[k]) for k in parts)==raw
 for key,value in files.items():
  path=target/key;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(value)
 manifest=dict(schema='miociv-editable-sources/5.0',source_of_truth=str(source.relative_to(root)),official_sha256=expected,bytes=len(raw),output='dist/MioCiv_Fase5_MODULARE_CANDIDATO.html',parts=parts)
-(target/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\\n')
+(target/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
 (target/'dist').mkdir(exist_ok=True)
 (target/manifest['output']).write_bytes(raw)
-(target/'README.md').write_text('# Mio Civ Fase 5 — sorgenti modulari candidati\\n\\nBuild offline e identica byte per byte al file ufficiale. Le sezioni JavaScript restano frammenti classici in ordine vincolato, non moduli ESM con API isolate. Non modificare dist a mano.\\n')
+(target/'README.md').write_text('# Mio Civ Fase 5 — sorgenti modulari candidati\n\nBuild offline e identica byte per byte al file ufficiale. Le sezioni JavaScript restano frammenti classici in ordine vincolato, non moduli ESM con API isolate. Non modificare dist a mano.\\n')
 build='''#!/usr/bin/env python3
 from pathlib import Path
 import json,hashlib,argparse
@@ -106,7 +106,7 @@ if __name__=='__main__':
 '''
 (target/'tools').mkdir(exist_ok=True)
 (target/'tools/build.py').write_text(build)
-(target/'tools/test_integrita.py').write_text("from build import compile_html\\nimport hashlib\\nm,b=compile_html()\\nassert len(b)==m['bytes'] and hashlib.sha256(b).hexdigest()==m['official_sha256']\\nprint('PASS baseline')\\n")
+(target/'tools/test_integrita.py').write_text("from build import compile_html\nimport hashlib\nm,b=compile_html()\nassert len(b)==m['bytes'] and hashlib.sha256(b).hexdigest()==m['official_sha256']\nprint('PASS baseline')\n")
 (target/'tools/test_build_pipeline.py').write_text("""from pathlib import Path
 import subprocess,tempfile,shutil
 root=Path(__file__).resolve().parents[1]
