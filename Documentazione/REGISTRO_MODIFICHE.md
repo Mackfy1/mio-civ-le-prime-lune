@@ -1,5 +1,14 @@
 # Registro delle modifiche — Mio Civ
 
+## 2026-11-02 — Promozione ufficiale della Fase 5 unificata su main
+
+- **Sorgente approvata:** `MioCiv_Le_Prime_Lune_Fase5_DEFINITIVO_2026-11-02.html` generata e chiusa nella sessione Fase 5.
+- **Percorso pubblicato:** `Gioco/MioCiv_Le_Prime_Lune_Fase5_DEFINITIVO_2026-11-02.html`.
+- **Contenuto:** Gioco e Atlante in un unico HTML; Progetti come interfaccia delle sperimentazioni; barra comprimibile minima; rimozione della sezione duplicata dal Laboratorio tecnico; catalogo Atlante autorevole rispetto a quello di partita.
+- **Aggiornamento archivio:** `MANIFEST.json`, `STATO_PROGETTO.md`, istruzioni di base. Vecchi file preservati; nessun reset forzato della cronologia.
+- **Verifiche non concluse:** sincronizzazione con progetti aperti/sospesi; collaudo completo degli strumenti sviluppatore. La versione è approvata quale baseline, non certificata priva di difetti.
+
+
 Questa è la cronologia **a partire dal nuovo metodo di lavoro**. Le versioni storiche precedenti non vengono ricostruite a memoria come se il registro fosse esaustivo.
 
 ## 2026-10-18 — Rilascio ufficiale Atlante v3.1 «L’Uno e i Molti»
