@@ -1,0 +1,31 @@
+name: Mio Civ - verifica sorgenti Fase 5
+on:
+  pull_request:
+    paths:
+      - 'ModularizzazioneFase5/**'
+      - '.github/workflows/verifica-fase5-modulare.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-lossless:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verifica sorgenti completi
+        run: |
+          test -f ModularizzazioneFase5/manifest.json
+          test -f ModularizzazioneFase5/tools/build.py
+          test -f ModularizzazioneFase5/tools/test_integrita.py
+          test -f ModularizzazioneFase5/tools/test_build_pipeline.py
+      - name: Verifica baseline ufficiale e integrita
+        working-directory: ModularizzazioneFase5
+        run: |
+          python3 tools/build.py --strict-baseline --check
+          python3 tools/test_integrita.py
+      - name: Prova modifica mirata su copia temporanea
+        working-directory: ModularizzazioneFase5
+        run: python3 tools/test_build_pipeline.py
