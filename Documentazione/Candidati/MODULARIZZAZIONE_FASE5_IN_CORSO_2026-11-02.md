@@ -70,3 +70,13 @@ Archivi e risultati nella conversazione: `MioCiv_Fase5_Verifiche_Integrative_202
 - Il collegamento GitHub disponibile accetta solo testo per la creazione di singoli file e non importa direttamente lo ZIP dal container. I 276 sorgenti **non sono ancora sul ramo remoto**. Nessuna PR/merge e nessuna modifica a `main`.
 
 **Blocco concreto per il passaggio successivo:** trasferire tutti i file dello ZIP nella cartella `ModularizzazioneFase5/` sul branch candidato, far girare la CI e verificare dipendenze e semantica. Non proclamare la modularizzazione completa solo per la build lossless.
+
+## Pubblicazione GitHub completata — 2 novembre 2026
+
+Sono stati **pubblicati davvero** i sorgenti modulari in `ModularizzazioneFase5/` nel ramo `candidate/modularizzazione-fase5-20261102`, commit GitHub Actions `b05efaec2a355b957a7c1c4e2efe16428acc3845`. Il nuovo bootstrap deriva direttamente dalla Fase 5 ufficiale controllata con SHA-256: `c02e340d3ea946af86a7eba1469ac559b8d417f656458b4339811fb9d86e07ee`, **3.072.645 byte**.
+
+Il generatore remoto ha creato **282 parti ordinate**, leggibili, con confini parzialmente differenti dai 276 frammenti del precedente ZIP locale: non sono identici nel numero/file, ma producono un HTML identico byte per byte alla versione ufficiale. I test GitHub Actions di bootstrap, build strict-baseline, integrità e modifica minima hanno superato tutti gli step.
+
+Pipeline persistente: `.github/workflows/verifica-fase5-modulare.yml` attiva su push nel ramo candidato e PR che coinvolgono i sorgenti; controlla il manifest, il build lossless e la propagazione di una modifica minima.
+
+**Non promuovere automaticamente a `main`:** mancano la revisione delle dipendenze, il collaudo funzionale dei moduli in una nuova release e la scelta esplicita di adottare questa cartella come fonte di verità. Gli script sono classici frammentati, non vere API isolate.
