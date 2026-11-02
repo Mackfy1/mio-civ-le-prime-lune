@@ -60,3 +60,13 @@ Archivi e risultati nella conversazione: `MioCiv_Fase5_Verifiche_Integrative_202
 - BLOCCATO test persistenza browser nativa: accesso via `file://` e via HTTPS Playwright intercettato respinto dall'amministratore del browser.
 - NON CERTIFICATA sperimentazione naturale con requisiti, materiali, lavoratori e scoperta.
 - Sorgenti della candidata **non pubblicati su GitHub**; questo ramo resta documentale, main invariato. Necessari caricamento sorgenti + CI + collaudi mancanti prima di qualunque merge.
+
+## Preparazione CI + prova di modifica minima (2 novembre, sera)
+
+- Build locale con 276 sorgenti della candidata v4: PASS, 3.072.645 byte, SHA-256 uguale alla Fase 5 ufficiale.
+- Test locale su copia temporanea: aggiunto commento tecnico a `src/01-interfaccia-contenitore.htmlpart`, compilazione modifica il solo output candidato, controllo `--check` PASS e `--strict-baseline` rigetta correttamente la modifica: PASS. Sorgente ufficiale immutato.
+- Workflow `.github/workflows/verifica-fase5-modulare.yml` aggiunto su questo ramo candidato. **Non eseguito in GitHub Actions**. Fallirà il preflight finché la cartella `ModularizzazioneFase5/` non sarà pubblicata.
+- Preparato pacchetto conversazionale `MioCiv_Fase5_MODULI_CI_PRONTI_DA_PUBBLICARE_2026-11-02.zip`, comprendente sorgenti, manifest, build, test integrità, test modifica minima e output riproducibile. Cartella prevista sul repository: `ModularizzazioneFase5/`.
+- Il collegamento GitHub disponibile accetta solo testo per la creazione di singoli file e non importa direttamente lo ZIP dal container. I 276 sorgenti **non sono ancora sul ramo remoto**. Nessuna PR/merge e nessuna modifica a `main`.
+
+**Blocco concreto per il passaggio successivo:** trasferire tutti i file dello ZIP nella cartella `ModularizzazioneFase5/` sul branch candidato, far girare la CI e verificare dipendenze e semantica. Non proclamare la modularizzazione completa solo per la build lossless.
