@@ -40,6 +40,9 @@ jobs:
       - name: Contratti tecnologici e alimentari reali
         working-directory: ModularizzazioneFase5
         run: node tools/test_contratti_motori.cjs
+      - name: Test integrazione quattro motori e sospensioni
+        working-directory: ModularizzazioneFase5
+        run: node tools/test_integrazione_quattro_motori.cjs
       - name: Pubblica rapporto audit come artifact
         if: always()
         uses: actions/upload-artifact@v4
