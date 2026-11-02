@@ -1,20 +1,13 @@
-# Modularizzazione Fase 5 — seconda fase (candidata, non rilasciata)
+# Modularizzazione della Fase 5 — terza iterazione, candidata
 
-**Fonte verificata:** `Gioco/MioCiv_Le_Prime_Lune_Fase5_DEFINITIVO_2026-11-02.html` su main.
+**Base:** file ufficiale `Gioco/MioCiv_Le_Prime_Lune_Fase5_DEFINITIVO_2026-11-02.html`; 3.072.645 byte, SHA-256 `c02e340d3ea946af86a7eba1469ac559b8d417f656458b4339811fb9d86e07ee`.
 
-Differenza del file RAR utente: nell'HTML iniziale l'intestazione diceva `CANDIDATO`; sostituendola con `Fase 5` si ottengono esattamente **3.072.645 byte**, SHA-256 **c02e340d3ea946af86a7eba1469ac559b8d417f656458b4339811fb9d86e07ee**, identici al MANIFEST ufficiale.
+La conversazione ChatGPT del 2 novembre 2026 ha prodotto l'archivio `MioCiv_Fase5_MODULARIZZAZIONE_MOTORI_CANDIDATA_2026-11-02.zip` con una scomposizione **lossless** in 276 parti ordinate; tra queste 176 sezioni nominali del runtime principale del Gioco e 33 dell'Atlante, più UI/CSS/JSON. Il builder Python ricrea esattamente il singolo HTML ufficiale. Nessuna modifica di gameplay.
 
-**Artefatto creato nella conversazione ChatGPT:** `MioCiv_Fase5_MODULARIZZAZIONE_INTERNA_CANDIDATA_2026-11-02.zip`. Comprende manifest, script Python di build, frammenti serializzati di Gioco e Atlante e HTML risultante. Suddivisione lossless in **80 parti**: struttura, UI, CSS, blocchi JSON, blocchi JS e ulteriori segmenti di script molto grandi.
+**Test eseguiti:** verifica SHA-256 e build byte-identica; `node --check` sugli script applicativi ricostruiti (stessa build del precedente collaudo); smoke browser Chromium con entrambi gli iframe avviati e zero errori all'avvio; menu nuova partita e generazione partita aperti.
 
-**Controlli eseguiti:**
-- Concatenazione di tutti i frammenti e confronto SHA-256: PASS, identico all'HTML ufficiale.
-- Controllo `build.py --check`: PASS.
-- Node.js `--check` di tutti gli script JS in Gioco, Atlante e shell: PASS.
-- Chromium Playwright `set_content`: caricamento Gioco e Atlante PASS; zero pageerror all'avvio.
-- Tre script JSON incorporati risultano non validi come JSON puro già nell'originale: il test li ha registrati, non trasformati.
+**Test incompleti:** 100 albe di gioco naturale bloccate da una decisione narrativa non ancora risolta dal test automatizzato. Mancano prove scelte, import/export, salvataggio/ricaricamento, sincronizzazione dei progetti tecnologici. L'assenza del completamento dei test NON certifica la regressione di gameplay.
 
-**NON verificati:** 100 albe, scelte eventi, sync cataloghi durante sperimentazioni sospese, import/export e salvataggi reali.
+**Importante:** i frammenti sono parti serializzate `.jsonpart` di script classici, **non** moduli JavaScript con API isolate. Dipendono dall'ordine originale. Questo passaggio non completa ancora la separazione delle dipendenze fra motori.
 
-**Limite architetturale:** i JS interni sono frammenti serializzati, non ancora moduli software autonomi con API/dipendenze esplicite. Le porzioni più estese sono divise a confini di nuova riga, preservando l'ordine. Qualsiasi modifica deve aggiornare hash, test e documentazione in modo controllato.
-
-**Stato GitHub:** in questo ramo è presente soltanto la relazione. I sorgenti modulari sono stati prodotti nell'archivio conversazione ma non caricati nel repository. Non fondere il ramo né aggiornare main finché sorgenti e test non sono pubblicati e approvati.
+**Stato di pubblicazione:** il report è nel ramo candidato. I sorgenti sono nell'archivio della conversazione e **non sono stati ancora caricati su GitHub**. Non è stata eseguita alcuna modifica a `main`. Non effettuare merge senza importare prima i sorgenti e i test, verificarli e ottenere approvazione.
