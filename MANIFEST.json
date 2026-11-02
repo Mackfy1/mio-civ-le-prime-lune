@@ -1,20 +1,15 @@
 {
   "project": "Mio Civ — Le Prime Lune",
-  "kit_version": "2.0-modular-architecture",
-  "snapshot_date": "2026-10-20",
-  "note": "Architettura tecnica modulare ufficializzata; base funzionale v1.62.101/v5.64 adottata ma NON certificata con test end-to-end completi.",
+  "kit_version": "fase5-unificato-2026-11-02",
+  "snapshot_date": "2026-11-02",
+  "note": "Versione ufficiale approvata dall'utente: unico HTML unificato Gioco + Atlante. La precedente architettura modulare e le sue build restano in repository come storico; non sono la base attiva. Collaudi di sincronizzazione con progetti sospesi rimandati.",
   "official_files": {
-    "game": {
-      "path": "Modularizzazione/dist/MioCiv_Gioco_Modulare_CANDIDATO.html",
-      "git_blob_sha": "92d918a9d4d5c7c9ed591075b19ce665f3c6887e",
-      "size_bytes": 1566843,
-      "functional_status": "baseline candidata adottata; non collaudata integralmente"
-    },
-    "atlas": {
-      "path": "Modularizzazione/dist/MioCiv_Atlante_Modulare_CANDIDATO.html",
-      "git_blob_sha": "031a1ad1d06ae0f18b9c30a061380a831847acdf",
-      "size_bytes": 1151621,
-      "functional_status": "baseline candidata adottata; non collaudata integralmente"
+    "unified": {
+      "path": "Gioco/MioCiv_Le_Prime_Lune_Fase5_DEFINITIVO_2026-11-02.html",
+      "git_blob_sha": "6a668ab617f19f72a31a44b3b252ebbf3a6925bd",
+      "sha256": "c02e340d3ea946af86a7eba1469ac559b8d417f656458b4339811fb9d86e07ee",
+      "size_bytes": 3072645,
+      "functional_status": "Fase 5 approvata come base definitiva; test statici e avvio browser effettuati nelle sessioni precedenti; sincronizzazione Atlante–Gioco con progetti aperti e prove sospese non certificata"
     }
   },
   "core_documents": [
@@ -46,6 +41,21 @@
       "Modularizzazione/config/gioco.json",
       "Modularizzazione/config/atlante.json"
     ],
-    "ci": ".github/workflows/build-modularizzazione.yml"
+    "ci": ".github/workflows/build-modularizzazione.yml",
+    "status": "storica: pipeline modulare conservata, non fonte ufficiale corrente per interventi sulla Fase 5 unificata"
+  },
+  "previous_modular_official_files": {
+    "game": {
+      "path": "Modularizzazione/dist/MioCiv_Gioco_Modulare_CANDIDATO.html",
+      "git_blob_sha": "92d918a9d4d5c7c9ed591075b19ce665f3c6887e",
+      "size_bytes": 1566843,
+      "functional_status": "baseline candidata adottata; non collaudata integralmente"
+    },
+    "atlas": {
+      "path": "Modularizzazione/dist/MioCiv_Atlante_Modulare_CANDIDATO.html",
+      "git_blob_sha": "031a1ad1d06ae0f18b9c30a061380a831847acdf",
+      "size_bytes": 1151621,
+      "functional_status": "baseline candidata adottata; non collaudata integralmente"
+    }
   }
 }
