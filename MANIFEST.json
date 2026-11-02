@@ -2,14 +2,14 @@
   "project": "Mio Civ — Le Prime Lune",
   "kit_version": "fase5-unificato-2026-11-02",
   "snapshot_date": "2026-11-02",
-  "note": "Versione ufficiale approvata dall'utente: unico HTML unificato Gioco + Atlante. La precedente architettura modulare e le sue build restano in repository come storico; non sono la base attiva. Collaudi di sincronizzazione con progetti sospesi rimandati.",
+  "note": "Fase 5 unificata Gioco + Atlante, HTML ufficiale conservato intatto. La fonte tecnica per interventi è ModularizzazioneFase5/src, ricompilata in HTML standalone; la cartella Modularizzazione/src rimane storica.",
   "official_files": {
     "unified": {
       "path": "Gioco/MioCiv_Le_Prime_Lune_Fase5_DEFINITIVO_2026-11-02.html",
       "git_blob_sha": "6a668ab617f19f72a31a44b3b252ebbf3a6925bd",
       "sha256": "c02e340d3ea946af86a7eba1469ac559b8d417f656458b4339811fb9d86e07ee",
       "size_bytes": 3072645,
-      "functional_status": "Fase 5 approvata come base definitiva; test statici e avvio browser effettuati nelle sessioni precedenti; sincronizzazione Atlante–Gioco con progetti aperti e prove sospese non certificata"
+      "functional_status": "HTML ufficiale Fase 5 approvato e immutato; build dai 282 frammenti byte-identica. Controlli browser 18/18 per persistenza nativa, EventLab.commit e sync Progetti sospesi mediante fixture valida; progressione naturale non certificata."
     }
   },
   "core_documents": [
@@ -57,5 +57,18 @@
       "size_bytes": 1151621,
       "functional_status": "baseline candidata adottata; non collaudata integralmente"
     }
+  },
+  "active_source_architecture": {
+    "root": "ModularizzazioneFase5/src",
+    "manifest": "ModularizzazioneFase5/manifest.json",
+    "build_tool": "ModularizzazioneFase5/tools/build.py",
+    "output": "ModularizzazioneFase5/dist/MioCiv_Fase5_MODULARE_CANDIDATO.html",
+    "ci": ".github/workflows/verifica-fase5-modulare.yml",
+    "shape": "frammenti HTML/JS classici ordinati (non ES modules isolati)",
+    "status": "fonte tecnica della Fase 5 unificata; HTML giocabile ufficiale invariato",
+    "source_order_parts": 282,
+    "baseline_sha256": "c02e340d3ea946af86a7eba1469ac559b8d417f656458b4339811fb9d86e07ee",
+    "certification_run": "41520037772",
+    "release_policy": "la strict-baseline verifica l'HTML Fase5 immutato; nuovi sviluppi richiedono candidata, nuovo output/hash e suite regressiva approvata"
   }
 }
