@@ -29,3 +29,13 @@ Per completare il passaggio:
 4. Solo dopo revisione e verifiche verdi, proporre PR su `main` e aggiornare `MANIFEST.json`, `STATO_PROGETTO.md` e le istruzioni ufficiali. Conservare l'HTML Fase 5 immutato come riferimento.
 
 Workflow di verifica: `.github/workflows/verifica-fase5-modulare.yml`. Script: `ModularizzazioneFase5/tools/audit_dipendenze.py`.
+
+## Audit dei sei contratti e test dinamici — aggiornamento del 2 novembre 2026
+
+- Documentazione dei sistemi e delle API effettive pubblicata in `Documentazione/Candidati/CONTRATTI_SEI_MOTORI_FASE5_2026-11-02.md` (lettura delle sei sorgenti `055`, `073`, `087`, `126`, `128`, `198`).
+- Nuovo test isolato `ModularizzazioneFase5/tools/test_contratti_motori.cjs`: **PASS** in GitHub Actions; verifica su codice originale `TechnologyEngine` la disponibilità delle sperimentazioni, autorizzazioni, limiti di quota artigianale, consumi reali, blocco senza risorse e scoperta unica. Su `FoodDistributionEngine` verifica quantità distribuite, priorità giovanile e conservazione del cibo. **Non copre** il percorso end-to-end né i contratti dinamici degli altri quattro motori.
+- `ModularizzazioneFase5/tools/test_build_pipeline.py` è stato potenziato: la modifica temporanea ora agisce sul frammento reale `055-technologyengine.jsfrag`, non sulla shell. La CI conferma che la modifica produce un nuovo HTML, viene rifiutata da `--strict-baseline`, ed è assente nella baseline. **PASS**.
+- Run GitHub Actions di riferimento `41517175932`: **SUCCESS**; compilazione byte-identica a `main`, controllo sintassi, audit dipendenze, test reali dei due motori e mutazione sorgente tecnologico tutti superati.
+- La segnalazione delle 1.627 relazioni tra frammenti rimane **indicativa**: comprende possibili riferimenti lessicali e non dimostra API isolate.
+
+**Decisione invariata:** non eseguire merge e non modificare `main` finché non sono coperte le integrazioni `CivEngine`/`SocialEngine`/`EventAdapter`/`ProjectCenter`, sospensioni e persistenza con test di regressione su build reale. Non cambiare lo scope dei motori per ottenere una modularità soltanto nominale.
