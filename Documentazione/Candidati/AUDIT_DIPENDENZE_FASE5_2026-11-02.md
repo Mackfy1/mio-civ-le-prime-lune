@@ -39,3 +39,11 @@ Workflow di verifica: `.github/workflows/verifica-fase5-modulare.yml`. Script: `
 - La segnalazione delle 1.627 relazioni tra frammenti rimane **indicativa**: comprende possibili riferimenti lessicali e non dimostra API isolate.
 
 **Decisione invariata:** non eseguire merge e non modificare `main` finché non sono coperte le integrazioni `CivEngine`/`SocialEngine`/`EventAdapter`/`ProjectCenter`, sospensioni e persistenza con test di regressione su build reale. Non cambiare lo scope dei motori per ottenere una modularità soltanto nominale.
+
+## Aggiornamento finale del collaudo browser reale (2 novembre 2026)
+
+I limiti funzionali precedenti su **persistenza nativa, `EventLab.commit` reale e sincronizzazione Atlante–Gioco con prova sospesa** sono stati superati **nel perimetro della fixture controllata**. La suite ora avvia Chromium su HTTP reale con localStorage nativo, chiude il browser, lo riapre con lo stesso profilo, verifica il contratto protetto della prova e il testo editoriale, riprende la prova usando il commit originale e sincronizza l'Atlante **senza duplicare risultato o ledger**.
+
+Riferimento obbligatorio: `Documentazione/Candidati/CERTIFICAZIONE_BROWSER_NATIVO_EVENTLAB_2026-11-02.md`; CI **SUCCESS** `41520037772`, tutti i 18 check `true`, zero errori JS. L'evento usa requisiti sostitutivi validati da `UnifiedCatalog44.clean` e una scelta ufficiale senza costi: **non certifica** la progressione naturale e i materiali delle prove.
+
+La decisione sull'architettura non cambia automaticamente: **i sorgenti sono frammenti ordinati e riproducibili, non moduli indipendenti**. Prima dell'adozione di `main` serve una revisione della politica di sviluppo e il mantenimento della baseline Fase 5; nessun gameplay è stato alterato nel corso di questi test.
