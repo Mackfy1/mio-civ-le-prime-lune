@@ -1,5 +1,8 @@
 # Architettura — Mio Civ — Le Prime Lune
 
+> **Stato architetturale corrente — 2 novembre 2026.** La Fase 5 approvata è distribuita come **un solo HTML standalone** che ospita Gioco e Atlante Studio. La fonte ufficiale è nel percorso `Gioco/MioCiv_Le_Prime_Lune_Fase5_DEFINITIVO_2026-11-02.html` e in `MANIFEST.json`. I capitoli che descrivono la distribuzione a due HTML e `Modularizzazione/src` sono riferimenti storici, non la baseline di sviluppo corrente. Il catalogo eventi dell'Atlante è autorevole; il Gioco applica gli effetti attraverso i suoi motori. Verifiche di sincronizzazione durante prove sospese ancora da completare.
+
+
 Documento di orientamento **basato sulla versione v1.61 unificata presente nel kit**. Indica dove cercare nel codice: non sostituisce la lettura della sorgente prima di cambiare una funzione.
 
 ## A. Forma attuale
