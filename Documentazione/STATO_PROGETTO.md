@@ -1,5 +1,16 @@
 # Stato ufficiale — Mio Civ — Le Prime Lune
 
+## VERSIONE UFFICIALE CORRENTE — Fase 5 unificata (2 novembre 2026)
+
+**Approvata dall'utente e pubblicata su `main`.** La base ufficiale per ogni sviluppo successivo è **`Gioco/MioCiv_Le_Prime_Lune_Fase5_DEFINITIVO_2026-11-02.html`** (HTML standalone unico, Gioco + Atlante Studio), registrato in `MANIFEST.json`. Non ripartire dai precedenti HTML modulari o dagli snapshot di ottobre: sono materiali storici preservati nella cronologia del repository.
+
+La versione comprende l'Atlante incorporato come fonte editoriale degli eventi, l'interfaccia Progetti per le sperimentazioni, i relativi stati e registri, la barra superiore comprimibile ▴/▾ con preferenza locale, e il Laboratorio tecnico privo della precedente sezione duplicata «Prove e sperimentazioni». Sono stati rimossi i comandi «Esporta backup partita» e «Usa catalogo partita» dalla barra; rimangono backup completo e ripristino.
+
+**Limiti di verifica dichiarati:** test di sintassi/struttura e avvio browser effettuati per la candidata precedente; non è certificata la sincronizzazione Atlante–Gioco mentre sono aperti progetti o prove sospese. La modalità sviluppatore ha avuto un controllo parziale, non un collaudo funzionale esaustivo. L'approvazione come base definitiva non implica assenza di difetti. Nessuna meccanica nuova viene rivendicata da questa promozione.
+
+**Procedura di sviluppo successiva:** partire esattamente dall'HTML unificato indicato nel manifest, conservare il file originale e verificare gli invarianti del motore. Le istruzioni relative alla pipeline `Modularizzazione/src` nei documenti storici descrivono la fase precedente e non prevalgono sulla base ufficiale corrente, salvo una nuova migrazione approvata.
+
+
 ## EnvironmentEngine — Fase A pubblicata (28 ottobre 2026)
 
 **Ufficiale su main:** PR #68, merge commit `970b8640fef9c96cf38270e682e302ffb969f10b`. La pipeline PR `40696028136` e la pipeline di pubblicazione dopo il merge `40696406158` hanno superato verifica-build, prova-browser e pubblica-main.
