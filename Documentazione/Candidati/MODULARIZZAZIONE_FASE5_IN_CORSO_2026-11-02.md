@@ -21,3 +21,7 @@ Un nuovo `DIPENDENZE.md` documenta aree di responsabilità e vincoli, ma **non c
 ## Pubblicazione
 
 L'archivio completo è stato generato nel container della conversazione ChatGPT e **non è stato caricato nel repository GitHub**: il collegamento attualmente usato non dispone di un'azione per caricare direttamente l'archivio locale. Questo ramo conserva soltanto la documentazione. Prima di una PR/merge bisogna trasferire i sorgenti e rieseguire i collaudi. **Non promuovere a `main`**.
+
+## Collaudo regressivo ripetibile — 2 novembre 2026 (test v5)
+
+Creato archivio conversazionale `MioCiv_Fase5_TEST_REGRESSIONE_CANDIDATA_2026-11-02.zip`: script `tools/test_regressione_browser.py` e risultato `COLLAUDO_AUTOMATICO.json`. Esecuzione Chromium UI effettiva: nuova partita, guida saltata correttamente, **100 clic reali** da alba 1 a 101, **zero pageerror**. Catalogo di 91 eventi e 30 regioni presenti, esportazione JSON effettuata e parsata correttamente. Nessuna decisione narrativa incontrata, quindi **scelte e blocco pending non certificati**. Persistenza `localStorage` e import JSON **non testati** per restrizioni dell'origine browser sandbox. Sincronizzazione progetti tecnologici non testata. Build e SHA-256 identici alla Fase 5 ufficiale. Nessuna modifica al runtime o a `main`. I sorgenti e test rimangono nel ZIP allegato alla conversazione, non ancora su GitHub.
