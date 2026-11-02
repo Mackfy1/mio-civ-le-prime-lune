@@ -25,3 +25,13 @@ L'archivio completo è stato generato nel container della conversazione ChatGPT 
 ## Collaudo regressivo ripetibile — 2 novembre 2026 (test v5)
 
 Creato archivio conversazionale `MioCiv_Fase5_TEST_REGRESSIONE_CANDIDATA_2026-11-02.zip`: script `tools/test_regressione_browser.py` e risultato `COLLAUDO_AUTOMATICO.json`. Esecuzione Chromium UI effettiva: nuova partita, guida saltata correttamente, **100 clic reali** da alba 1 a 101, **zero pageerror**. Catalogo di 91 eventi e 30 regioni presenti, esportazione JSON effettuata e parsata correttamente. Nessuna decisione narrativa incontrata, quindi **scelte e blocco pending non certificati**. Persistenza `localStorage` e import JSON **non testati** per restrizioni dell'origine browser sandbox. Sincronizzazione progetti tecnologici non testata. Build e SHA-256 identici alla Fase 5 ufficiale. Nessuna modifica al runtime o a `main`. I sorgenti e test rimangono nel ZIP allegato alla conversazione, non ancora su GitHub.
+
+## Collaudo mirato decisioni, importazioni e Progetti — 2 novembre 2026
+
+L'archivio creato in ChatGPT è `MioCiv_Fase5_REGRESSIONE_DECISIONI_PROGETTI_2026-11-02.zip`, con script Playwright, risultati JSON e rapporto. Il test usa l'HTML byte-identico alla Fase 5 ufficiale e non modifica il motore.
+
+PASS su **fixture sintetiche esplicitamente dichiarate**: una decisione obbligatoria arresta l'avanzamento, non permette salvataggi normali, viene risolta via UI e registrata una volta; save/load in memoria browser simulata; importazione JSON tramite input file reale; attivazione di un progetto tecnologico pianificabile, sospensione senza effetti, roundtrip save/load simulato, sincronizzazione negativa Atlante→Gioco che preserva la prova sospesa quando l'evento protetto non coincide, ripresa e risoluzione una sola volta; zero pageerror.
+
+**Non certificati**: progressione naturale degli eventi, sincronizzazione positiva di cataloghi reali, persistenza localStorage nativa tra sessioni, migrazione salvataggi legacy, costi e prerequisiti reali di prove tecnologiche. Il browser sandbox impedisce l'origine HTTP/file; per save/load è stato usato un localStorage in memoria **solo nel test**. La sincronizzazione negativa protetta non equivale a un bug.
+
+I sorgenti e i test completi sono nell'archivio della conversazione, non in questo ramo GitHub. `main` non è stato aggiornato e la modularizzazione non è promossa.
