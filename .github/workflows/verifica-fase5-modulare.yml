@@ -34,3 +34,13 @@ jobs:
       - name: Prova modifica mirata su copia temporanea
         working-directory: ModularizzazioneFase5
         run: python3 tools/test_build_pipeline.py
+      - name: Audit dipendenze e sintassi degli script
+        working-directory: ModularizzazioneFase5
+        run: python3 tools/audit_dipendenze.py
+      - name: Pubblica rapporto audit come artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-dipendenze-fase5
+          path: ModularizzazioneFase5/reports/audit_dipendenze.json
+          if-no-files-found: ignore
