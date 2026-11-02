@@ -43,6 +43,20 @@ jobs:
       - name: Test integrazione quattro motori e sospensioni
         working-directory: ModularizzazioneFase5
         run: node tools/test_integrazione_quattro_motori.cjs
+      - name: Installa browser Playwright per collaudo reale
+        run: |
+          python3 -m pip install playwright==1.56.0
+          python3 -m playwright install --with-deps chromium
+      - name: Collaudo browser persistente e commit EventLab reale
+        working-directory: ModularizzazioneFase5
+        run: python3 tools/test_browser_nativo.py
+      - name: Pubblica rapporto browser come artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: collaudo-browser-nativo-fase5
+          path: ModularizzazioneFase5/reports/integrazione_browser_nativo.json
+          if-no-files-found: ignore
       - name: Pubblica rapporto audit come artifact
         if: always()
         uses: actions/upload-artifact@v4
