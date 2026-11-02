@@ -20,7 +20,8 @@
     "Documentazione/ARCHITETTURA.md",
     "Documentazione/REGISTRO_MODIFICHE.md",
     "Documentazione/PASSAGGIO_TRA_IA.md",
-    "Documentazione/CHECKLIST_RILASCIO.md"
+    "Documentazione/CHECKLIST_RILASCIO.md",
+    "Documentazione/COPILOT_TEAMS_GUIDA.md"
   ],
   "previous_official_files": {
     "game": {
@@ -69,6 +70,15 @@
     "source_order_parts": 282,
     "baseline_sha256": "c02e340d3ea946af86a7eba1469ac559b8d417f656458b4339811fb9d86e07ee",
     "certification_run": "41520037772",
-    "release_policy": "la strict-baseline verifica l'HTML Fase5 immutato; nuovi sviluppi richiedono candidata, nuovo output/hash e suite regressiva approvata"
+    "release_policy": "la strict-baseline verifica l'HTML Fase5 immutato; nuovi sviluppi richiedono candidata, nuovo output/hash e suite regressiva approvata",
+    "offline_collaboration": {
+      "mode": "complete-source-kit",
+      "guide": "Documentazione/COPILOT_TEAMS_GUIDA.md",
+      "handoff": "Documentazione/PASSAGGIO_TRA_IA.md",
+      "base_commit_required": true,
+      "source_required": true,
+      "kit_generated": false,
+      "notes": "Copilot Teams senza accesso GitHub: kit completo non ancora generato, file sorgente e changelog da riconciliare con main corrente"
+    }
   }
 }
