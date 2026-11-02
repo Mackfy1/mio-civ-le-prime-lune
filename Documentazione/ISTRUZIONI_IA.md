@@ -1,9 +1,6 @@
 # Istruzioni di lavoro per ChatGPT e Copilot — Mio Civ
 
-> **Aggiornamento per l'adozione della struttura sorgente Fase 5 (2 novembre 2026).** Quando `MANIFEST.json` dichiara `active_source_architecture.root=ModularizzazioneFase5/src`, la **fonte tecnica di modifica** è quella cartella, con l'ordine indicato in `ModularizzazioneFase5/manifest.json`. Il **prodotto ufficiale per giocare** resta un unico HTML standalone, `Gioco/MioCiv_Le_Prime_Lune_Fase5_DEFINITIVO_2026-11-02.html`, che va conservato immutato come baseline fino all'approvazione di una nuova release. Non usare i percorsi storici `Modularizzazione/src` e non modificare a mano l'HTML. La build baseline usa `python3 ModularizzazioneFase5/tools/build.py --strict-baseline --check`. Per sviluppi futuri, creare una nuova candidata con un nuovo hash e test di regressione: **non sovrascrivere l'hash baseline per aggirare la CI**. I frammenti non sono moduli ESM isolati: ordine e scope globale restano vincolanti. In caso di discrepanza prevalgono `MANIFEST.json`, codice effettivo e decisione di rilascio registrata.
-
-
-> **Aggiornamento vincolante — 2 novembre 2026.** La versione ufficiale corrente è l'HTML **unificato Gioco + Atlante** indicato in `MANIFEST.json`: `Gioco/MioCiv_Le_Prime_Lune_Fase5_DEFINITIVO_2026-11-02.html`. La direttiva storica del 20 ottobre «modificare solo Modularizzazione/src» riguarda la precedente architettura modulare e non va applicata automaticamente alla nuova baseline approvata. Ogni intervento futuro deve partire da questo HTML, preservarne le funzioni e dichiarare i test effettivamente eseguiti. Nessuna migrazione o smontaggio del file unificato senza approvazione esplicita.
+> **Regola operativa corrente — 2 novembre 2026.** Il repository `Mackfy1/mio-civ-le-prime-lune`, ramo `main`, è la fonte ufficiale. `MANIFEST.json` distingue la fonte di **sviluppo**, `ModularizzazioneFase5/src/` con `ModularizzazioneFase5/manifest.json`, dall'**HTML ufficiale per giocare**, `Gioco/MioCiv_Le_Prime_Lune_Fase5_DEFINITIVO_2026-11-02.html`. Non modificare direttamente l'HTML compilato; compilare dai sorgenti e usare una branch candidata. Il vecchio percorso `Modularizzazione/src/` e i due HTML separati sono storici. I frammenti non sono moduli ESM indipendenti. Copilot Teams, senza accesso a GitHub, riceve un kit completo identificato da un commit e restituisce sorgenti e changelog (vedi `COPILOT_TEAMS_GUIDA.md`).
 
 
 Queste istruzioni sono destinate a **qualsiasi IA** che modifichi il codice. Leggi prima `STATO_PROGETTO.md` e usa **sempre il file ufficiale più recente**, non una versione recuperata da una chat passata.
@@ -66,9 +63,14 @@ Restituisci sempre, con il file:
 Una IA alla volta modifica la **stessa linea ufficiale**. Non lavorare in parallelo su due versioni divergenti senza chiedere una fusione esplicita e controllata. La nuova base diventa ufficiale **solo dopo verifica e approvazione**; nel frattempo è una candidata. Le chat non sono l’archivio principale.
 
 
-## 7. Fonte tecnica ufficiale dopo la modularizzazione
+## 7. Fonte tecnica, build e interoperabilità offline (Fase 5)
 
-Dal 20 ottobre 2026 modificare solo `Modularizzazione/src/` e configurazioni pertinenti. Non modificare a mano gli HTML finali; rigenerarli con `python3 Modularizzazione/tools/build.py` e usare `--allow-changes` esclusivamente per cambiamenti intenzionali e tracciati in una nuova candidata. Verificare `python3 Modularizzazione/tools/build.py --check`, `node Modularizzazione/tools/test_static.mjs` e, se presente Chromium, `python3 Modularizzazione/tools/browser_probe.py`. Conservare due HTML standalone offline, uno per il Gioco e uno per l'Atlante. Non dichiarare verificate le 11 schede sociali o le migrazioni con veri salvataggi legacy sulla sola base dei test di architettura.
+- **Sviluppo:** `ModularizzazioneFase5/src/` e `ModularizzazioneFase5/manifest.json` ordinato (282 frammenti); non cambiare scope o ordine senza controllo delle dipendenze. Il `manifest` in radice identifica la fonte attiva.
+- **Build:** `python3 ModularizzazioneFase5/tools/build.py --check` per l'HTML corrente; `--strict-baseline --check` certifica esclusivamente la Fase 5 originale **immutata**, non va manipolata cambiando hash a posteriori. Nuova funzione = nuova candidata, nuovo hash/artefatto, test applicabili e PR.
+- **Test:** `python3 ModularizzazioneFase5/tools/test_integrita.py`, `node ModularizzazioneFase5/tools/test_contratti_motori.cjs`, `node ModularizzazioneFase5/tools/test_integrazione_quattro_motori.cjs`, GitHub Actions `.github/workflows/verifica-fase5-modulare.yml` e collaudo Chromium dove disponibile. Non attestare 100 albe o compatibilità legacy senza test specifici realmente eseguiti.
+- **Distribuzione:** un **solo HTML standalone Gioco + Atlante**; l'HTML ufficiale Fase 5 resta archiviato come baseline, invariato fino a release approvata.
+- **Copilot offline:** riceve l'intera struttura con `KIT_BASE.json` (commit base GitHub), può svolgere **qualsiasi** modifica in una sessione. Deve consegnare sorgenti completi modificati o intero kit, percorsi, changelog e test. ChatGPT riconcilia col `main` attuale, verifica e propone PR; non sovrascrivere direttamente `main`.
+- **Storico:** `Modularizzazione/src/`, i due HTML separati e le istruzioni precedenti al 2 novembre 2026 non costituiscono la fonte per ulteriori modifiche Fase 5. Vedi `COPILOT_TEAMS_GUIDA.md` e `PASSAGGIO_TRA_IA.md`.
 
 ## Vincolo progettuale trasversale — Scoperta e conoscenza (27 ottobre 2026)
 

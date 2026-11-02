@@ -3,16 +3,19 @@
 > **Architettura di sviluppo Fase 5 — 2 novembre 2026.** La distribuzione ufficiale resta **un unico HTML standalone Gioco + Atlante**. I sorgenti riproducibili sono `ModularizzazioneFase5/src/` (282 frammenti ordinati), ricomposti da `ModularizzazioneFase5/tools/build.py`; `ModularizzazioneFase5/manifest.json` definisce l'ordine. La build baseline è **identica byte-per-byte** a `Gioco/MioCiv_Le_Prime_Lune_Fase5_DEFINITIVO_2026-11-02.html`, SHA-256 `c02e340d3ea946af86a7eba1469ac559b8d417f656458b4339811fb9d86e07ee`. La cartella storica `Modularizzazione/` (due HTML) non è la fonte di sviluppo della Fase 5. I frammenti JS **non sono ESM isolati**: mantengono scope condiviso, dipendenze implicite e ordine d'esecuzione. Riferimento delle responsabilità e dei test: `Documentazione/Candidati/CONTRATTI_SEI_MOTORI_FASE5_2026-11-02.md` e `CERTIFICAZIONE_BROWSER_NATIVO_EVENTLAB_2026-11-02.md`. I capitoli sottostanti non aggiornati descrivono anche architetture storiche: questa nota ne chiarisce il contesto, senza cancellarli.
 
 
-> **Stato architetturale corrente — 2 novembre 2026.** La Fase 5 approvata è distribuita come **un solo HTML standalone** che ospita Gioco e Atlante Studio. La fonte ufficiale è nel percorso `Gioco/MioCiv_Le_Prime_Lune_Fase5_DEFINITIVO_2026-11-02.html` e in `MANIFEST.json`. I capitoli che descrivono la distribuzione a due HTML e `Modularizzazione/src` sono riferimenti storici, non la baseline di sviluppo corrente. Il catalogo eventi dell'Atlante è autorevole; il Gioco applica gli effetti attraverso i suoi motori. Verifiche di sincronizzazione durante prove sospese ancora da completare.
+> **Interfaccia eventi Fase 5:** Atlante e Gioco convivono in un solo HTML; l'Atlante è proprietario dei dati dichiarativi, i motori del Gioco verificano gli effetti. La sospensione e la persistenza sono state verificate in Chromium nel caso certificato dal run `41520037772` (18/18), non nella progressione naturale di tutti gli eventi.
 
 
-Documento di orientamento **basato sulla versione v1.61 unificata presente nel kit**. Indica dove cercare nel codice: non sostituisce la lettura della sorgente prima di cambiare una funzione.
+Documento d'orientamento per la **Fase 5 unificata**. I riferimenti a v1.61 descrivono specifici sottosistemi ereditati, non il prodotto corrente. Prima di una modifica leggere i sorgenti effettivi.
 
 ## A. Forma attuale
 
-Il gioco è **un singolo HTML autonomo** con struttura visiva, CSS e JavaScript integrati. L’Atlante è un **secondo HTML autonomo** che mantiene un proprio archivio editoriale. Non esiste in questo snapshot una struttura modulare `src/` o un sistema di build: non presumere file `.js` separati già presenti.
-
-Nel motore del gioco, la variabile `S` rappresenta lo stato corrente; `ui` conserva lo stato di interfaccia. `baseState()`, `normalizeSave()`, `load()` e `save()` gestiscono creazione, migrazione e persistenza della partita. La chiave locale del gioco è `miociv-v110-social-local`. Il browser conserva dati per origine e profilo: aprire un file su un altro PC **non trasferisce automaticamente i salvataggi**.
+- **Prodotto giocabile:** un file HTML autonomo con Gioco e Atlante Studio; la baseline ufficiale resta immutata.
+- **Fonte editabile:** `ModularizzazioneFase5/src/`, 282 frammenti ordinati secondo `ModularizzazioneFase5/manifest.json`. Il builder `ModularizzazioneFase5/tools/build.py` ricostruisce il file completo.
+- **JavaScript:** i frammenti condividono scope e ordine d'inizializzazione. Non sono API ESM isolate; un intervento locale richiede verifiche sulle dipendenze.
+- **Stato partita:** `S` contiene i dati persistenti, `ui` conserva lo stato visuale. `baseState()`, `normalizeSave()`, `load()`, `save()` vanno analizzati nella Fase 5 effettiva; le chiavi localStorage della v1.61 sono **storiche** e non vanno usate per migrazioni senza controllo.
+- **Integrazione IA:** i nuovi sorgenti si modificano in una branch GitHub; Copilot senza GitHub usa il kit completo con commit base verificato. Vedi `Documentazione/COPILOT_TEAMS_GUIDA.md`.
+- **Storico:** i due HTML separati e `Modularizzazione/src/` appartengono alle release precedenti.
 
 ## B. Moduli e interdipendenze
 
@@ -83,9 +86,9 @@ Il codice migra partite più vecchie tramite `normalizeSave()`. Il profilo `S.na
 In futuro converrebbe dividere il monolite HTML in moduli per economia, demografia, società, eventi e UI, introducendo una build che generi sempre un HTML distribuibile. Questa è una **proposta**, non lo stato attuale. Migrare a moduli dovrebbe avvenire in una versione dedicata con test di regressione, senza modificare contemporaneamente le regole del gioco.
 
 
-## G. Architettura di sviluppo ufficiale — 20 ottobre 2026
+## G. Architettura storica — 20 ottobre 2026 (sostituita dalla Fase 5)
 
-I paragrafi A-F descrivono l'architettura storica v1.61. Da ora la fonte tecnica e `Modularizzazione/src/`: 40 frammenti JavaScript Gioco, 13 Atlante, CSS, JSON e template distinti; `Modularizzazione/config/` conserva l'ordine delle inserzioni, `Modularizzazione/tools/build.py` genera due HTML autonomi offline in `Modularizzazione/dist/`. I frammenti JS non sono ESM e non sono eseguiti individualmente. Alcune macrosezioni restano intenzionalmente contigue. Distinguere la promozione dell'architettura dal collaudo funzionale incompleto delle candidate v1.62.101/v5.64. Rapporto in `Documentazione/Candidati/RAPPORTO_MODULARIZZAZIONE_LOSSLESS_2026_10_20.md`.
+**Nota storica: non applicare questa sezione allo sviluppo attuale.** Nel 20 ottobre la fonte tecnica era `Modularizzazione/src/`: 40 frammenti JavaScript Gioco, 13 Atlante, CSS, JSON e template distinti; `Modularizzazione/config/` conserva l'ordine delle inserzioni, `Modularizzazione/tools/build.py` genera due HTML autonomi offline in `Modularizzazione/dist/`. I frammenti JS non sono ESM e non sono eseguiti individualmente. Alcune macrosezioni restano intenzionalmente contigue. Distinguere la promozione dell'architettura dal collaudo funzionale incompleto delle candidate v1.62.101/v5.64. Rapporto in `Documentazione/Candidati/RAPPORTO_MODULARIZZAZIONE_LOSSLESS_2026_10_20.md`.
 
 ## H. Vincoli architetturali sulla scoperta e sulla conoscenza — 27 ottobre 2026
 

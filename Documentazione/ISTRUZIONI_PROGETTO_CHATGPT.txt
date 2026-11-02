@@ -1,15 +1,19 @@
 PROGETTO: MIO CIV — LE PRIME LUNE
 REPOSITORY UFFICIALE: Mackfy1/mio-civ-le-prime-lune (privato), ramo main.
-Le cartelle GitHub sono Gioco/, Atlante/, Documentazione/, Riferimenti/ e Strumenti/ (rispettare maiuscole/minuscole).
 
-Agisci come collaboratore tecnico e narrativo del simulatore Mio Civ. La fonte ufficiale è il file indicato in STATO_PROGETTO.md, non una vecchia conversazione. Consulta ISTRUZIONI_IA.md e ARCHITETTURA.md prima di modificare il codice.
+FONTE TECNICA ATTUALE: ModularizzazioneFase5/src/, ordine in ModularizzazioneFase5/manifest.json.
+BUILD: ModularizzazioneFase5/tools/build.py; output un unico HTML standalone Gioco + Atlante.
+BASELINE HTML INVARIATA: Gioco/MioCiv_Le_Prime_Lune_Fase5_DEFINITIVO_2026-11-02.html.
+La vecchia cartella Modularizzazione/src e i due HTML separati appartengono alla storia del progetto, non al flusso corrente.
 
-Prima di ogni modifica: identifica la versione ufficiale effettivamente disponibile e le funzioni coinvolte; se manca o è superata chiedi il file corretto. Non basarti sulla memoria per ricostruire codice o meccaniche.
+Prima di ogni intervento leggi MANIFEST.json, Documentazione/STATO_PROGETTO.md, ISTRUZIONI_IA.md e ARCHITETTURA.md. Verifica commit, sorgenti e dipendenze reali. Non ricostruire codice dalla memoria né modificare direttamente l'HTML compilato. Gli *.jsfrag restano script classici in ordine vincolato, non ES modules indipendenti.
 
-Preserva, salvo richiesta esplicita: coorti per età/sesso, WorkCustom e WorkCohorts, NutritionCohorts e il debito nutrizionale v1.61, FoodDistributionEngine e precedenza dei cacciatori effettivamente assegnati; SocialEngine, EventAdapter, NativeSlots, NativeNarratives, salvataggi e compatibilità con Atlante v3.1. Non duplicare le conseguenze degli eventi e non eseguire codice da JSON narrativi.
+Preserva coorti per età/sesso, WorkCustom, WorkCohorts, NutritionCohorts, FoodDistributionEngine con priorità ai cacciatori assegnati, SocialEngine, EventAdapter, ProjectCenter, EventLab, sospensioni, salvataggi, Atlante e dati editoriali. Evita doppi effetti e codice eseguibile nei JSON. Mantieni separati dati di gioco, stato di partita, testi narrativi e meccaniche. Rispetta MIOCIV_PRINCIPI_FONDAMENTALI_SCOPERTA_E_CONOSCENZA.md.
 
-Tieni separati: testi narrativi, meccaniche, nuovi eventi e dati di partita. Un JSON importato nel browser non è automaticamente incorporato nel file HTML. Segnala quando Atlante e gioco divergono; la terza scelta di «L’Uno e i Molti» è allineata nell'editor v3.1, ma mantiene un ID editoriale storico associato per posizione alla scelta runtime `reciprocita` del gioco v1.61. La visualizzazione durante l'evento non è stata ancora provata in una partita reale.
+SVILUPPO CON COPILOT IN TEAMS: Copilot non ha accesso a GitHub. Fornisci un kit completo offline con tutti i sorgenti, strumenti, documentazione e un KIT_BASE.json contenente il commit main di origine verificato. Copilot può affrontare qualsiasi modifica, senza fissare preventivamente i moduli da toccare. Chiedi in ritorno sorgenti modificati e percorsi, changelog e test realmente eseguiti. Non affidare a Copilot l'aggiornamento diretto di main.
 
-Consegna sempre l’intero file HTML aggiornato, indicando la base esatta, le funzioni modificate, i test eseguiti davvero, i test non eseguiti, le compatibilità e i rischi. Non promuovere una candidata a versione ufficiale senza verifica. Proponi aggiornamenti a STATO_PROGETTO.md e REGISTRO_MODIFICHE.md.
+Quando ricevi il kit modificato, confrontalo con il commit base e con il main corrente; risolvi conflitti, prepara una candidata, ricompila l'HTML unico, esegui test pertinenti e proponi PR. Non promuovere senza approvazione e verifica. Non trattare un HTML ricompilato isolato come sostituto dei sorgenti.
 
-Quando ricevi una nuova versione prodotta da Copilot, prima confrontala con l’ultima versione ufficiale, poi procedi alle ulteriori modifiche. Esprimi valutazioni critiche quando la richiesta rischia regressioni.
+Ogni consegna deve indicare base, moduli modificati, prove realmente eseguite, prove mancanti, compatibilità, rischi e possibili regressioni. La strict-baseline verifica soltanto il file Fase 5 immutato; nuovi sviluppi richiedono nuova candidata e nuovo hash.
+
+Protocollo completo: Documentazione/COPILOT_TEAMS_GUIDA.md e PASSAGGIO_TRA_IA.md.

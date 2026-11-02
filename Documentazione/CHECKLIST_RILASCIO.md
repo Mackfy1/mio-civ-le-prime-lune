@@ -1,48 +1,42 @@
-# Checklist di rilascio — Mio Civ
+# Checklist di rilascio — Mio Civ Fase 5 unificata
 
-Spunta solo ciò che è stato **davvero verificato**. Se manca la possibilità tecnica di eseguire un controllo, segna *non eseguito* nel rapporto.
+Spuntare solo controlli **effettivamente eseguiti**. Per ogni controllo non eseguito indicare ragione e rischio residuo.
 
-## Prima della modifica
+## Base e provenienza
 
-- [ ] Ho identificato il file ufficiale di partenza e la versione dell’Atlante.
-- [ ] Ho conservato una copia immutata della versione precedente.
-- [ ] È chiaro se sto modificando meccaniche, narrazione o interfaccia.
-- [ ] Ho annotato eventuali campi di stato/JSON interessati.
+- [ ] `main` e `MANIFEST.json` verificati; commit base annotato.
+- [ ] Se provenienza Copilot offline: `KIT_BASE.json` e percorsi dei file presenti, contenuto confrontato col commit base.
+- [ ] Se `main` è cambiato dall'esportazione del kit: riconciliazione a tre vie e conflitti documentati.
+- [ ] HTML ufficiale di riferimento salvaguardato e hash verificato.
+- [ ] Distinte modifiche a codice, dati Atlante, interfaccia, stato partita e documentazione.
 
-## Controllo del codice
+## Sorgenti e build
 
-- [ ] L’HTML prodotto è completo e apribile come file singolo.
-- [ ] La sintassi di **tutti** gli script JavaScript è valida.
-- [ ] Ho confrontato il file nuovo con quello vecchio.
-- [ ] Non sono scomparsi moduli non coinvolti nell'intervento.
-- [ ] Non sono stati introdotti `eval`/esecuzioni di JSON narrativi.
-- [ ] Sono rimasti coerenti `S`, `normalizeSave()` e i campi dei salvataggi.
+- [ ] Modificati soltanto sorgenti sotto `ModularizzazioneFase5/src/` e file di build/test/configurazione pertinenti, non HTML dist/ufficiali a mano.
+- [ ] Ordine del manifest e dipendenze condivise rispettati; nessuna trasformazione arbitraria in ESM.
+- [ ] Build dell'HTML standalone unico riproducibile.
+- [ ] La Fase 5 **immutata** supera `--strict-baseline --check`; se la modifica è intenzionale, prodotto candidato con nuovo hash, manifest/test di release aggiornati senza alterare la baseline storica.
+- [ ] Sintassi e validazione dei JSON/JS dei contesti incorporati verificate.
+- [ ] Differenze rispetto alla base e rispetto al main corrente analizzate; nessuna perdita di motori o dati.
 
-## Prove di gioco pertinenti (se accessibili)
+## Regressioni e compatibilità
 
-- [ ] Il gioco si avvia e permette una nuova partita.
-- [ ] Il tempo avanza e le decisioni obbligatorie lo interrompono.
-- [ ] Il salvataggio e il successivo caricamento funzionano.
-- [ ] Esportazione e importazione della partita funzionano.
-- [ ] La funzionalità modificata opera nel caso richiesto.
-- [ ] Nessun evento originale applica la stessa conseguenza due volte.
-- [ ] Le consuetudini del lavoro e le coorti non subiscono regressioni.
-- [ ] La distribuzione del cibo rimane reale; se attiva, la precedenza ai cacciatori usa gli assegnati effettivi.
+- [ ] Nuova partita, tempo, decisioni e sistemi modificati testati nel browser quando possibile.
+- [ ] Almeno 100 albe per modifiche a ciclo, scheduler o attivazione eventi; se non eseguibili dichiararlo.
+- [ ] Salvataggio e ricaricamento; migrazione dei salvataggi coinvolti.
+- [ ] Atlante editoriale, registri, eventi, scelte ed effetti applicati una sola volta.
+- [ ] Progetti attivi/sospesi, `EventLab.commit` e persistenza verificati quando pertinenti.
+- [ ] Coorti età/sesso, `WorkCustom`, `WorkCohorts`, `NutritionCohorts`, razioni e precedenza cacciatori preservati.
+- [ ] Nessuna esecuzione di codice proveniente da JSON narrativi.
+- [ ] Interfaccia unico HTML Gioco + Atlante preservata.
 
-## Prove di integrazione narrativa
+## Promozione e tracciamento
 
-- [ ] Il gioco accetta il JSON `miociv-native-slots/2.0` dell’Atlante.
-- [ ] Una modifica di testo si vede nel **campo corretto** al verificarsi dell’evento.
-- [ ] Importare un testo non modifica gli effetti della scelta.
-- [ ] Le vecchie importazioni `miociv-native-texts/1.0` non sono state interrotte accidentalmente.
-- [ ] Se è stato modificato «L’Uno e i Molti», è stata risolta/documentata la divergenza della terza scelta.
+- [ ] Changelog completo e test eseguiti/mancanti documentati.
+- [ ] Branch e PR verificati da GitHub Actions; rischi residui dichiarati.
+- [ ] Nessuna scrittura automatica sui vecchi HTML a due file.
+- [ ] Utente ha approvato la promozione; merge su main e verifica post-merge.
+- [ ] `MANIFEST.json`, `STATO_PROGETTO.md`, `REGISTRO_MODIFICHE.md` aggiornati se cambiano versione o fonte tecnica.
+- [ ] Nuovo kit Copilot esportato dal `main` aggiornato e vecchio kit contrassegnato come storico.
 
-## Promozione
-
-- [ ] Ho ricevuto HTML completo e rapporto di consegna.
-- [ ] Ho aggiornato `STATO_PROGETTO.md` e `REGISTRO_MODIFICHE.md`.
-- [ ] La versione precedente resta recuperabile.
-- [ ] Le copie ufficiali consultabili da ChatGPT e Copilot sono allineate.
-- [ ] Ho conservato i backup JSON del browser e dell’Atlante quando necessario.
-
-**Attenzione:** l’apertura del file in un browser è un controllo, non una prova che tutte le meccaniche siano corrette. Serve verificare i casi pertinenti all’intervento.
+**Nota:** la certificazione browser di una fixture tecnologica non equivale a certificare progressione naturale, economica o tutte le migrazioni.
