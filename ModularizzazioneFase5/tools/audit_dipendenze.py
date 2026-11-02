@@ -88,7 +88,7 @@ def main():
     examples=[]
     for idx,p,declared,src in modules:
         # Un passaggio lessicale per file, non una ricerca regex per ogni simbolo.
-        identifiers=set(re.findall(r'(?<![.\\w$])([A-Za-z_$][\\w$]*)(?![\\w$])',src))
+        identifiers=set(re.findall(r'(?<![.\w$])([A-Za-z_$][\w$]*)(?![\w$])',src))
         for symbol in identifiers.intersection(unique.keys()):
             origin=unique[symbol]
             if origin==p or symbol in declared:continue
