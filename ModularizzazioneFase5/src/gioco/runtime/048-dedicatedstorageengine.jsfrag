@@ -1,0 +1,19 @@
+const DedicatedStorageEngine={
+ // Piccolo stoccaggio domestico, dimensionato sulla popolazione reale.
+ // I depositi costruiti sostituiscono (non sommano) questa capacità.
+ basicCapacity(c){const population=Array.isArray(c?.ageMonths)?c.ageMonths.reduce((n,v)=>n+Math.max(0,Number(v)||0),0):Math.max(0,(Number(c?.young)||0)+(Number(c?.adults)||0));return population>0?Math.max(2,population*.25):0;},
+ unlocked(){return TechnologyEngine.known('depositi-dedicati');},
+ capacity(c){const domestic=this.basicCapacity(c),built=Math.max(0,Number(c?.infrastructure?.stoccaggio)||0);return domestic<=0?0:(this.unlocked()?Math.max(domestic,built):domestic);},
+ allocate(r,c){const cap=this.capacity(c),lots=FoodLotEngine.ensure(r),entries=[...lots].sort((a,b)=>{
+   // Prima i semi effettivamente riservati: la capienza limitata
+   // li protegge dal deperimento senza introdurre nuova capienza.
+   const priority=x=>(x.category==='seedsGrains'&&x.speciesId&&(x.reserved||0)>1e-9)?0:(x.method==='fresh'?2:1);
+   return priority(a)-priority(b)||a.createdDay-b.createdDay;
+  });
+  let free=cap;const allocation=new Map();
+  for(const lot of entries){if(!(lot.category==='seedsGrains'&&lot.speciesId))continue;const taken=Math.min(Math.max(0,lot.reserved||0),free);allocation.set(lot,taken);free=Math.max(0,free-taken); }
+  for(const lot of entries){const taken=Math.min(Math.max(0,lot.quantity-(allocation.get(lot)||0)),free);allocation.set(lot,(allocation.get(lot)||0)+taken);free=Math.max(0,free-taken);}
+  const forage=Math.min(Math.max(0,Number(r.forage)||0),free);
+  return {capacity:cap,food:cap-free,forage,protectedTotal:cap-free+forage,unprotectedFood:Math.max(0,lots.reduce((n,l)=>n+l.quantity,0)-(cap-free)),unprotectedForage:Math.max(0,(Number(r.forage)||0)-forage),lots:allocation};
+ }
+};

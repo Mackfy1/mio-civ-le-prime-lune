@@ -1,0 +1,122 @@
+const SeasonalPlanning={
+ next(){
+  const left=90-daySeason(),index=(season()+1)%4;
+  return {left,index,name:seasonNames[index],start:S.day+left+1};
+ },
+ observations(start,end,minDays=18){
+  const rows=(S.metrics?.history||[]).filter(x=>x.day>=start&&x.day<=end&&Number.isFinite(x.accessible));
+  if(rows.length<minDays||rows.at(-1).day-rows[0].day<minDays-1)return null;
+  // Confronta le scorte realmente prelevabili, non tutto il cibo posseduto.
+  const first=rows[0],last=rows.at(-1),delta=last.accessible-first.accessible;
+  const tolerance=Math.max(2,Math.max(first.accessible,last.accessible)*.06);
+  const trend=delta>tolerance?'cresciute':delta< -tolerance?'diminuite':'rimaste simili';
+  return {first,last,delta,trend,days:rows.length};
+ },
+ precedent(){
+  const n=this.next(),start=n.start-360;
+  if(start<1)return null;
+  return this.observations(start,start+89,30);
+ },
+ recent(){return this.observations(Math.max(1,S.day-14),S.day,6);},
+ headline(){
+  const n=this.next();
+  return NativeSlots.apply('il-cambio-di-stagione/intro',n.left===0?`La prossima alba aprirà la ${n.name.toLowerCase()}.`:
+   `Fra ${n.left} ${n.left===1?'alba':'albe'} inizierà la ${n.name.toLowerCase()}.`);
+ },
+ recollection(){
+  const n=this.next(),old=this.precedent();
+  if(old)return `Nell’ultima ${n.name.toLowerCase()} documentata, le scorte alimentari prelevabili nei campi sono ${old.trend}. È il ricordo di ciò che è accaduto, non una previsione di ciò che accadrà.`;
+  return n.start<=360?
+   `Il popolo non ha ancora vissuto la ${n.name.toLowerCase()} in queste terre: non possiede esperienze locali con cui confrontarla.`:
+   `La memoria delle scorte non conserva osservazioni sufficienti della precedente ${n.name.toLowerCase()}. Non possiamo ricostruirle.`;
+ },
+ panel(){
+  const recent=this.recent(),n=this.next(),overview=foodAvailabilitySummary();
+  const recentNote=recent?`Nelle ultime albe osservate, le scorte prelevabili nei campi sono ${recent.trend}.`:
+   'Non ci sono ancora abbastanza albe registrate per descrivere l’andamento recente delle scorte.';
+  const warning='Le scorte protette, le provviste custodite lontano dai campi e i futuri raccolti non sono inclusi nell’autonomia. Una stagione passata non garantisce che la prossima sarà uguale.';
+  const technical=S.settings.technical&&this.precedent()?`<p class="option-desc">Vista tecnica · osservazioni precedenti: ${this.precedent().days} albe, scorte prelevabili ${fmt(this.precedent().first.accessible,2)} → ${fmt(this.precedent().last.accessible,2)} unità. Confronto fra stati registrati, non attribuzione causale alla stagione.</p>`:'';
+  return `<div class="region-block mc-seasonal-planning"><h3>Il cammino delle stagioni</h3><p><strong>${esc(this.headline())}</strong></p><p class="option-desc">${esc(this.recollection())}</p><p class="option-desc">${esc(recentNote)}</p>${overview.need>0?`<p class="option-desc">Al fabbisogno attuale, le provviste utilizzabili nei campi coprono circa ${fmt(overview.autonomy,1)} albe senza procurarne altre. Ogni campo deve comunque nutrire i propri abitanti.</p>`:''}<p class="option-desc">${esc(warning)}</p>${technical}</div>`;
+ },
+ signal(){
+  // Un avviso preventivo solo se la stagione fredda è imminente e qualche
+  // campo è concretamente fragile; non supponiamo nuove carestie o tempeste.
+  const n=this.next();
+  if(n.index!==3||n.left>(S.unifiedCatalog?.events?.find(e=>e.id==='avvicinarsi-dell-inverno-v1-42')?.nativeThreshold??21)||n.left===0)return null;
+  const fragile=[];
+  for(const r of Object.values(S.regions))if(r.pop>0){
+   const need=CivEngine.ration(CivEngine.ensure(r));
+   if(need<=0)continue;
+   const available=StockEngine.free(r);
+   if(available/need<Math.min(12,n.left))fragile.push(displayName(r.id));
+  }
+  if(!fragile.length)return null;
+  return {kind:'food',severity:'attention',title:'I lunghi freddi si avvicinano',text:`Fra ${n.left} ${n.left===1?'alba':'albe'} cambierà la stagione. Le provviste oggi prelevabili a ${fragile.slice(0,2).join(' e ')}${fragile.length>2?' e in altri campi':''} non coprirebbero tutte le albe mancanti senza nuova produzione. È un confronto con i bisogni presenti, non una previsione della stagione futura.`};
+ }
+};
+function observedText(id){const r=reg(id);if(r.lastObserved<0)return 'Mai osservata';const dt=S.day-r.lastObserved;if(dt<=1)return 'Oggi';if(dt<30)return S.settings.technical?`${dt} giorni fa`:`${dt} ${dt===1?'alba':'albe'} fa`;if(dt<=90)return 'Una luna fa';return `${Math.floor(dt/90)} stagioni fa`}
+function infoFreshness(id){const r=reg(id);if(r.lastObserved<0)return 'Non osservate';const age=S.day-r.lastObserved;return age<=30?'Recenti':age<=90?'Da verificare':'Datate'}
+function narrativeRegionStory(d){
+ const raw=String(d?.story||'');
+ const size=regionNarrativeSizeFromArea(EXCEL_REGION_MODEL.regions[d?.id]?.areaKm2);
+ const cleaned=raw.replace(/Un territorio di\s+[\d.]+(?:,[\d]+)?\s*km²/iu,`Un territorio ${size}`);
+ if(cleaned!==raw)return cleaned;
+ return raw.replace(/Un territorio di\s+[\d.]+(?:,[\d]+)?\s*km2/iu,`Un territorio ${size}`);
+}
+function environmentNarrative(d,r){const p=observedVegetationProfile(r),v=p.index;let foliage;if(v>=.82)foliage='La vegetazione è molto ricca e diffusa.';else if(v>=.62)foliage='La vegetazione è abbondante, con ampi spazi coperti.';else if(v>=.42)foliage='La copertura vegetale è discontinua, alternando aree produttive e terreno aperto.';else if(v>=.22)foliage='La vegetazione è rada e offre risorse limitate.';else foliage='La vegetazione è scarsa e il terreno appare in gran parte spoglio.';const detail=p.wood>=.65?' Sono presenti estese aree alberate.':p.wood>=.3?' Sono presenti gruppi di alberi e macchie boscose.':' La copertura arborea è molto scarsa.';const water=d.water>=85?' Sono presenti grandi masse d’acqua.':d.water>=60?' I corsi d’acqua attraversano parte del territorio.':'';return foliage+detail+water;}
+function quality(x){return x>=80?'Rigogliosa':x>=65?'Abbondante':x>=48?'Ordinaria':x>=27?'Rada':'Impoverita'}
+function moraleText(){return S.morale>=75?'Animata da speranza':S.morale>=60?'Fiduciosa':S.morale>=43?'Stabile':S.morale>=30?'Preoccupata':'Scoraggiata'}
+function foodMood(){const blocked=Object.values(S.regions).filter(r=>r.pop>0&&r.civ?.last?.stockRestricted&&r.civ.last.lastAlba===S.day&&StockEngine.held(r)>0).length;if(blocked)return `${blocked} campo${blocked===1?'':'i'} affamato${blocked===1?'':'i'} · riserve protette`;let danger=Object.values(S.regions).filter(r=>r.pop>0&&r.food<r.pop*0.8).length;if(danger)return `${danger} regione${danger>1?'i':''} in crisi`;let days=foodTotal()/Math.max(1,populations()*.2);return days<10?'Riserve fragili':days<24?'Riserve sufficienti':'Riserve abbondanti'}
+function techText(value,qual){return S.settings.technical?`${fmt(value,1)} ${qual||''}`:qual}
+// Lo stato alimentare è sempre descrittivo nella vista narrativa.
+function localFoodStatus(r){if(r.civ?.last?.stockRestricted&&r.civ?.last?.lastAlba===S.day&&StockEngine.held(r)>0)return 'Fame con riserva protetta';const days=r.food/Math.max(.01,r.pop*.2);return days<3?'Scorte critiche':days<10?'Riserve fragili':days<24?'Riserve sufficienti':'Riserve abbondanti'}
+function localFoodAutonomy(r){const days=r.food/Math.max(.01,r.pop*.2);return days<3?'Quasi esaurita':days<10?'Breve':days<24?'Moderata':'Elevata'}
+function foodTransferLabel(q){return q<=10?'Poche provviste':q<=20?'Una scorta moderata':q<=40?'Molte provviste':'Una grande riserva'}
+
+function elapsedAlbe(n){n=Math.max(0,Math.floor(Number(n)||0));return S.settings.technical?`${n} ${n===1?'giorno':'giorni'}`:`${n} ${n===1?'alba':'albe'}`;}
+function dayLabel(day){const d=Math.max(1,Math.floor(Number(day)||1));return S.settings.technical?`Giorno ${d}`:`${((d-1)%30)+1}ª alba della ${Math.floor((d-1)/30)+1}ª luna`;}
+function dateText(day){if(S.settings.technical)return `Anno ${Math.floor((day-1)/360)+1} · ${seasons[Math.floor(((day-1)%360)/90)]} · ${((day-1)%90)+1}° giorno`;return `${((day-1)%30)+1}ª alba · ${Math.floor((day-1)/30)+1}ª luna · ${seasonNames[Math.floor(((day-1)%360)/90)]}`;}
+function note(type,title,text,region=null,action=null){const stable=NativeSlots.chronicle(type,title,text),changed=UnifiedEvents.chronicle(type,stable.title,stable.text,region,title);S.feed.unshift({id:`f${S.day}-${++S.iteration}`,type,title:changed.title,text:changed.text,region,action,day:S.day});if(S.feed.length>180)S.feed.length=180}
+function announce(msg){const el=$('toast');el.textContent=msg;el.classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('visible'),3500)}
+/* L'opzione vuota significa «eredita», mentre 0 è un divieto esplicito. */
+function localOverrides(id){return reg(id)?.local||null;}
+function effectiveMap(id,kind,global){const overrides=localOverrides(id)?.[kind]||{};return {...global,...overrides};}
+function effectivePriorities(id){return effectiveMap(id,'priorities',S.priorities)}
+function effectiveHarvest(id){return effectiveMap(id,'harvest',S.harvest)}
+function effectiveHunt(id){return effectiveMap(id,'hunt',S.hunt)}
+function effectiveExtraction(id){return effectiveMap(id,'extraction',S.extraction)}
+function effectivePolicy(id){return localOverrides(id)?.policy??S.policy}
+function setLocalDirective(id,kind,key,value){const r=reg(id);if(!r?.local)return;
+ if(kind==='policy'){if(value==='inherit'||StockEngine.known(value))r.local.policy=value==='inherit'?null:value;return;}
+ const map=r.local[kind]||(r.local[kind]={});
+ if(value==='inherit')delete map[key];else map[key]=kind==='hunt'?huntPriority(value):Number(value);
+}
+function localOptions(current,base){return `<option value="inherit" ${current===undefined?'selected':''}>↳ Generale (${esc(base===0?'—':base)})</option>`+[0,1,2,3,4].map(n=>`<option value="${n}" ${Number(current)===n&&current!==undefined?'selected':''}>${n||'—'}</option>`).join('');}
+function localGroupHtml(id,kind,title,items,base){const values=localOverrides(id)?.[kind]||{};return `<div class="local-group">${esc(title)}</div><div class="directive-grid">`+items.map(([k,label])=>`<label>${esc(label)}${kind==='hunt'?`<small class="hunt-evidence">${esc(huntHistoricalEvidence(reg(id),k))}</small>`:''}</label><select class="modal-select" data-local-kind="${kind}" data-local-key="${esc(k)}" data-local-region="${esc(id)}">${localOptions(values[k],base[k]??0)}</select>`).join('')+'</div>';}
+function localDirectivesHtml(id){const r=reg(id);if(!r?.local)return '';
+ const acts=allowedActions().map(k=>[k,ACTIVITIES[k]?.[0]||k]);
+ const known=[...new Set(faunaVisibile(def(id),r).filter(n=>EXCEL_FAUNA_MODEL.species[n]))].sort((a,b)=>a.localeCompare(b,'it'));
+ const pol=localOverrides(id)?.policy;
+ return `<div class="local-regional-controls"><p class="local-desc">Modifica soltanto le eccezioni di questa regione. Le voci «Generale» seguiranno sempre le direttive della civiltà.</p>`+
+ localGroupHtml(id,'priorities','ATTIVITÀ',acts,S.priorities)+
+ localGroupHtml(id,'harvest','RACCOLTA PER RISORSA',Object.entries(GOODS),S.harvest)+
+ localGroupHtml(id,'extraction','ESTRAZIONE MATERIALI', [['materiali','Materiali comuni'],...(reg(id)?.ecology?.deposits?.sale?.scoperto?[['sale','Sale naturale']]:[])],S.extraction)+
+ (known.length?localGroupHtml(id,'hunt','CACCIA PER SPECIE · CONOSCENZE STORICHE',known.map(n=>[n,n]),S.hunt):'<p class="local-desc">Non sono ancora state identificate specie cacciabili in questa regione.</p>')+
+ `<div class="local-group">POLITICA DELLE SCORTE</div><select class="modal-select" data-local-kind="policy" data-local-region="${esc(id)}"><option value="inherit" ${pol==null?'selected':''}>↳ Generale (${esc(POLICY.find(x=>x[0]===S.policy)?.[1]||S.policy)})</option>${POLICY.filter(([p])=>StockEngine.known(p)).map(([p,label])=>`<option value="${p}" ${pol===p?'selected':''}>${esc(label)}</option>`).join('')}</select></div>`;
+}
+function agricultureWorkAvailable(){
+ // La semina territoriale e la cura dei campi possono precedere lo sblocco
+ // della tecnologia agricola formale: i lavoratori devono poter essere assegnati.
+ return !!(S.unlocked?.coltivazione||Object.values(S.regions||{}).some(r=>rPopHasFields(r)));
+}
+function allowedActions(){return Object.keys(ACTIVITIES).filter(k=>(k==='coltivazione'?agricultureWorkAvailable():S.unlocked?.[k])&&(k in S.priorities))}
+function weightPriority(p){return p>0?1/p:0}
+function allocate(pop,p){const entries=Object.keys(p).filter(k=>p[k]>0);const total=entries.reduce((a,k)=>a+weightPriority(+p[k]),0);return Object.fromEntries(entries.map(k=>[k,pop*(weightPriority(+p[k])/total)]))}
+
+/* v1.41 · SEGNALI CONTESTUALI DELLA COMUNITÀ
+ * Lettura dello stato già simulato, senza inventare eventi, ricostruire storie
+ * o modificare scorte, direttive, politica sociale e salvataggi.
+ * Le segnalazioni correnti non diventano cronaca storica automaticamente. */
+/* v1.56 — Caccia senza prede: indizio basato sulle battute realmente svolte,
+ * non sulla lettura onnisciente delle popolazioni del Laboratorio tecnico.
+ * I dati si mantengono fra salvataggi e non cambiano mai le direttive. */

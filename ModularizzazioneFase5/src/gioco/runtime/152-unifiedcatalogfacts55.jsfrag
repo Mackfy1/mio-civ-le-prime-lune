@@ -1,0 +1,7 @@
+const UnifiedCatalogFacts55={
+ stocks(){
+  const names=['food','wood','material','medicinal'],regions=Object.values(S.regions||{});
+  return Object.fromEntries(names.map(name=>[name,regions.reduce((sum,r)=>sum+(Number.isFinite(Number(r?.[name]))?Math.max(0,Number(r[name])):0),0)]));
+ }
+};
+// v1.62.21 — Scorte reali, conservazione del cibo protetto, transazione unica.

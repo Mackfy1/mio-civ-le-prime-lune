@@ -1,0 +1,83 @@
+const EventSchedule59={
+ defaults(){return {mode:'once',chance:100,cooldownDays:0,maxOccurrences:1,cooldownFrom:'resolved'};},
+ valid(x){return !!x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===5&&
+  ['mode','chance','cooldownDays','maxOccurrences','cooldownFrom'].every(k=>Object.hasOwn(x,k))&&
+  ['once','repeat'].includes(x.mode)&&['resolved','triggered'].includes(x.cooldownFrom)&&
+  Number.isInteger(x.chance)&&x.chance>=0&&x.chance<=100&&
+  Number.isInteger(x.cooldownDays)&&x.cooldownDays>=0&&x.cooldownDays<=7200&&
+  ((x.maxOccurrences===null&&x.mode==='repeat')||(Number.isInteger(x.maxOccurrences)&&x.maxOccurrences>=1&&x.maxOccurrences<=1000))&&
+  (x.mode==='repeat'||x.maxOccurrences===1);},
+ // Il feedback tecnologico e' un obbligo di revisione, non un evento periodico.
+ mandatoryFeedback(e){
+  const technologies={'cucitura-pelli-esito':'cucitura-pelli',
+   'conservazione-alimenti-esito':'conservazione-alimenti',
+   'depositi-dedicati-secondo-tentativo':'depositi-dedicati'};
+  const technology=technologies[e?.id];
+  if(!technology)return false;
+  const region=TechnologyAttemptEngine.focus(S,technology);
+  if(!region)return false;
+  const track=region.technologyAttempts?.[technology];
+  return !!track&&!track.active&&Array.isArray(track.attempts)&&track.attempts.length>0&&track.lastAttemptReviewed===false;
+ },
+ count(r){return Number.isInteger(r?.count)&&r.count>=1?r.count:r?.status==='done'||r?.status==='pending'?1:0;},
+ lastDay(r,pol){let v=pol?.cooldownFrom==='triggered'?(r?.lastTriggeredDay??r?.day):(r?.lastResolvedDay??r?.resolvedDay??r?.day);return Number.isInteger(v)?v:null;},
+ roll(seed,id,day){
+  const str='eventlab-v510|'+String(seed??'')+'|'+id+'|'+day;
+  if(typeof WorldGen!=='undefined')return Math.floor(WorldGen.rng(str)()*100);
+  let a=2166136261>>>0;for(const c of str)a=Math.imul(a^c.charCodeAt(0),16777619)>>>0;
+  a=(a||1);a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);
+  t^=t+Math.imul(t^(t>>>7),t|61);return Math.floor(((t^(t>>>14))>>>0)/4294967296*100);
+ },
+ assess(e,r,day,seed){
+  const pol=e.activation||this.defaults();
+  if(!this.valid(pol)||!Number.isInteger(day)||day<1)return {eligible:false,reason:'Pianificazione o alba non valida.'};
+  if(r?.status==='pending')return {eligible:false,reason:'Decisione ancora in sospeso.'};
+  const count=this.count(r),max=pol.mode==='once'?1:pol.maxOccurrences;
+  if(max!==null&&count>=max)return {eligible:false,reason:'Limite di '+max+' occorrenze raggiunto.',count,max};
+  const last=this.lastDay(r,pol),earliest=last===null?1:last+Math.max(1,this.mandatoryFeedback(e)?0:pol.cooldownDays);
+  if(day<earliest)return {eligible:false,reason:'Ripetizione ammessa dall’alba '+earliest+'.',count,max,earliest};
+  const roll=this.roll(seed,e.id,day);
+  return roll>=pol.chance?{eligible:false,reason:'Probabilità non superata (estrazione '+roll+'/99, chance '+pol.chance+'%).',count,max,roll}:{eligible:true,reason:'Attivabile',count,max,earliest,roll};
+ },
+ history(r){
+  if(Array.isArray(r?.history))return r.history.slice();
+  if(r?.status==='done')return [{key:r.key,day:r.day,resolvedDay:r.resolvedDay??r.day,choiceId:r.choiceId??null,delivery:r.delivery??'decision',resourceChanges:r.resourceChanges??[],demographicChanges:r.demographicChanges??[]}];
+  return [];
+ },
+ pending(r,key,day){return {...(r||{}),key,day,status:'pending',lastTriggeredDay:day,count:this.count(r)+1,lastResolvedDay:r?.lastResolvedDay??r?.resolvedDay??null,resolvedDay:null,history:this.history(r)};},
+ done(r,day,choiceId=null,delivery='decision',resourceChanges=[],demographicChanges=[]){
+  return {...r,status:'done',resolvedDay:day,lastResolvedDay:day,choiceId,delivery,resourceChanges,demographicChanges,
+    history:[...this.history(r),{key:r.key,day:r.day,resolvedDay:day,choiceId,delivery,resourceChanges,demographicChanges}]};
+ },
+ migrateLedger(source){
+  if(!source||typeof source!=='object'||Array.isArray(source))return {};
+  const ledger={},groups=new Map();
+  for(const [k,v] of Object.entries(source)){
+   if(!v||typeof v!=='object'||Array.isArray(v)){ledger[k]=v;continue;}
+   const match=/^registry:([-a-z0-9]{3,60}):([1-9][0-9]*)$/.exec(v.key||'');
+   if(!match||(k!==match[1]&&k!==v.key)){ledger[k]=v;continue;}
+   const id=match[1],all=groups.get(id)||[];
+   all.push({v,key:v.key,ordinal:Number(match[2])});groups.set(id,all);
+  }
+  for(const [id,items] of groups){
+   const previous=items.find(x=>Array.isArray(x.v.history));
+   const unique=new Map();
+   if(previous)for(const item of previous.v.history)if(item?.key&&item?.resolvedDay!=null)unique.set(item.key,item);
+   for(const {v,key} of items)if(v.status==='done'&&v.resolvedDay!=null&&!unique.has(key))
+     unique.set(key,{key,day:v.day,resolvedDay:v.resolvedDay,choiceId:v.choiceId??null,delivery:v.delivery??'decision',resourceChanges:v.resourceChanges??[],demographicChanges:v.demographicChanges??[]});
+   const history=[...unique.values()].sort((x,y)=>Number(x.key.split(':').at(-1))-Number(y.key.split(':').at(-1)));
+   const pending=items.find(x=>x.v.status==='pending'),latest=pending||items.reduce((q,x)=>!q||x.ordinal>q.ordinal?x:q,null);
+   const final={...latest.v};
+   final.count=Math.max(history.length,...items.map(x=>Math.max(x.ordinal,Number.isInteger(x.v.count)?x.v.count:0)));
+   final.history=history;
+   final.lastTriggeredDay=Math.max(...items.map(x=>Number(x.v.lastTriggeredDay??x.v.day)||0));
+   const resolved=history.map(x=>Number(x.resolvedDay)).filter(Number.isFinite);
+   final.lastResolvedDay=resolved.length?Math.max(...resolved):null;
+   ledger[id]=final;
+  }
+  return ledger;
+ }
+};
+
+
+/* v5.12: contratto condiviso; solo gli handler storici già realmente supportati. */

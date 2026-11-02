@@ -1,0 +1,59 @@
+<script id="mc-event-map-zoom-script">
+/* Restored interaction for Atlas EVENT map; independent from technology map. */
+(function(){
+ 'use strict';
+ const initialized=new WeakSet();
+ function setup(board){
+  if(initialized.has(board))return;
+  const svg=board.querySelector('svg[viewBox]');if(!svg)return;
+  initialized.add(board);
+  const base=svg.viewBox.baseVal;
+  const width=base.width,height=base.height;
+  if(!(width>0&&height>0))return;
+  let zoom=1,drag=null,dragged=false;
+  const bar=document.createElement('div');bar.className='mc-event-zoom-bar';
+  bar.innerHTML='<button type="button" data-map-zoom="in" aria-label="Ingrandisci la mappa">+</button><button type="button" data-map-zoom="out" aria-label="Riduci la mappa">−</button><button type="button" data-map-zoom="fit">Adatta</button><button type="button" data-map-zoom="100">100%</button><output aria-live="polite">100%</output><span>Rotella: zoom senza Ctrl · trascina lo sfondo per spostarti · clicca una casella per aprirla</span>';
+  board.parentNode.insertBefore(bar,board);
+  const out=bar.querySelector('output');
+  const apply=(next,cx=board.clientWidth/2,cy=board.clientHeight/2)=>{
+   const old=zoom;zoom=Math.max(.12,Math.min(4,Number(next)||1));
+   const bx=(board.scrollLeft+cx)/old,by=(board.scrollTop+cy)/old;
+   svg.style.setProperty('width',(width*zoom)+'px','important');
+   svg.style.setProperty('height',(height*zoom)+'px','important');
+   board.scrollLeft=bx*zoom-cx;board.scrollTop=by*zoom-cy;
+   out.textContent=Math.round(zoom*100)+'%';
+  };
+  const fit=()=>Math.max(.12,Math.min(1,(board.clientWidth-20)/width,(board.clientHeight-20)/height));
+  bar.addEventListener('click',e=>{
+   const b=e.target.closest('[data-map-zoom]');if(!b)return;
+   const z=b.dataset.mapZoom;
+   if(z==='fit'){apply(fit());board.scrollLeft=0;board.scrollTop=0;}
+   else if(z==='100')apply(1);
+   else apply(zoom*(z==='in'?1.3:1/1.3));
+  });
+  board.addEventListener('wheel',e=>{
+   e.preventDefault();e.stopPropagation();
+   const r=board.getBoundingClientRect();
+   apply(zoom*(e.deltaY<0?1.18:1/1.18),e.clientX-r.left,e.clientY-r.top);
+  },{passive:false});
+  board.addEventListener('pointerdown',e=>{
+   if(e.button!==0||e.target.closest('.st-map-card'))return;
+   drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:board.scrollLeft,top:board.scrollTop};dragged=false;
+   board.setPointerCapture(e.pointerId);board.classList.add('mc-map-dragging');
+  });
+  board.addEventListener('pointermove',e=>{
+   if(!drag||e.pointerId!==drag.id)return;
+   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+   if(Math.abs(dx)+Math.abs(dy)>4)dragged=true;
+   board.scrollLeft=drag.left-dx;board.scrollTop=drag.top-dy;
+  });
+  function end(){drag=null;board.classList.remove('mc-map-dragging');}
+  board.addEventListener('pointerup',end);board.addEventListener('pointercancel',end);
+  board.addEventListener('click',e=>{if(dragged){e.preventDefault();e.stopPropagation();dragged=false;}},true);
+  apply(fit());board.scrollLeft=0;board.scrollTop=0;
+ }
+ function discover(){document.querySelectorAll('#atlasStudioApp .st-map-board').forEach(setup);}
+ const observer=new MutationObserver(discover);
+ function start(){observer.observe(document.body,{subtree:true,childList:true});discover();}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();

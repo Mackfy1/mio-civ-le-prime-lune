@@ -1,0 +1,57 @@
+const DomesticationProgressA={
+ thresholds:[['selvatica',0],['gestita',10],['contenuta',30],['allevata',50],['domestica',80]],
+ stage(value){const n=Number(value)||0;return [...this.thresholds].reverse().find(([,min])=>n>=min)?.[0]||'selvatica';},
+ initial(){return {version:1,species:Object.fromEntries(Object.keys(EXCEL_FAUNA_MODEL.species).map(name=>[name,{unlocked:false,progress:0,route:null,completedRoutes:[],controlledGenerations:0,controlledBirths:0,generationCredit:0}]))};},
+ normalize(state){
+  const src=state.domestication&&typeof state.domestication==='object'&&!Array.isArray(state.domestication)?state.domestication:{};
+  const old=src.species&&typeof src.species==='object'&&!Array.isArray(src.species)?src.species:{},species={};
+  for(const name of Object.keys(EXCEL_FAUNA_MODEL.species)){
+   const item=old[name]&&typeof old[name]==='object'&&!Array.isArray(old[name])?old[name]:{};
+   const legacy=Object.values(state.regions||{}).some(r=>{const h=r?.civ?.herds?.[name];return (typeof h==='number'?h:Number(h?.count)||0)>0||(Number(h?.historicMax)||0)>0;});
+   const value=x=>typeof x==='number'&&Number.isFinite(x)?x:0;
+   species[name]={
+    unlocked:item.unlocked===true||legacy,
+    progress:clamp(value(item.progress),0,100),
+    route:['preda','commensale','diretta'].includes(item.route)?item.route:null,
+    completedRoutes:Array.isArray(item.completedRoutes)?[...new Set(item.completedRoutes.filter(x=>['preda','commensale','diretta'].includes(x)))]:[],
+    controlledGenerations:Math.max(0,Math.floor(value(item.controlledGenerations))),
+    controlledBirths:Math.max(0,value(item.controlledBirths)),
+    generationCredit:clamp(value(item.generationCredit),0,0.999999999)
+   };
+  }
+  state.domestication={version:1,species};
+  return state.domestication;
+ },
+ get(state,name){if(!Object.hasOwn(EXCEL_FAUNA_MODEL.species,name))return null;return this.normalize(state).species[name];},
+ // Un solo registro di ricambio per specie per alba: due mandrie non valgono due generazioni.
+ beginDay(){this._daily=Object.create(null);},
+ observeBirths(name,births,baseline,care){
+  if(!Number.isFinite(births)||births<0||!Number.isFinite(baseline)||baseline<=0||!Object.hasOwn(EXCEL_FAUNA_MODEL.species,name))return;
+  if(!this._daily)this.beginDay();
+  const d=this._daily[name]||(this._daily[name]={births:0,baseline:0,careWeighted:0});
+  d.births+=births;d.baseline+=baseline;d.careWeighted+=births*clamp(care,0,1);
+ },
+ finishDay(){
+  const daily=this._daily||Object.create(null);
+  for(const [name,record] of Object.entries(S.domestication?.species||{})){
+   if(!record?.unlocked)continue;
+   // Una linea interrotta non puo' trasferire ricambio genetico a una futura mandria.
+   const exists=Object.values(S.regions||{}).some(r=>(Number(r.civ?.herds?.[name]?.count)||0)>=1);
+   if(!exists){record.generationCredit=0;continue;}
+   const d=daily[name];if(!d||!(d.baseline>0))continue;
+   const share=clamp(d.births/d.baseline,0,1);
+   const credit=clamp(Number(record.generationCredit)||0,0,0.999999999)+share;
+   const completed=Math.floor(credit+1e-12);
+   record.generationCredit=Math.max(0,credit-completed);
+   if(completed>0){
+    record.controlledGenerations=Math.max(0,Math.floor(Number(record.controlledGenerations)||0))+completed;
+    // D5: meccanica provvisoria per generazioni equivalenti, NON formula VBA.
+    const aptitude=clamp(Number(EXCEL_FAUNA_MODEL.species[name].addomesticabilita)||0,0,1);
+    const competence=clamp(SpeciesExperience.breeding(name)/100,0,1);
+    const care=clamp(d.careWeighted/d.births,0,1);
+    if((Number(record.progress)||0)>=30&&aptitude>0&&competence>0&&care>0)     record.progress=clamp((Number(record.progress)||0)+completed*aptitude*competence*care,0,100);
+   }
+  }
+  this._daily=null;
+ }
+};

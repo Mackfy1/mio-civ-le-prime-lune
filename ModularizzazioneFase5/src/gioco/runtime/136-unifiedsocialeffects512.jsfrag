@@ -1,0 +1,122 @@
+const UnifiedSocialEffects512={
+ apply(next,a){
+  if(!UnifiedSocialContract512.valid(a))return {ok:false,message:'Conseguenza sociale non valida.'};
+  if(a.op==='stock.policy.apply'&&a.policy!=='libero'&&!(next.stockTradition?.known||[]).includes(a.policy))
+   return {ok:false,message:'Politica delle scorte non ancora sbloccata.'};
+  if(a.op==='learning.modify'){
+   const social=next.social=SocialEngine.normalize(next.social),factor=1+Number(a.percent)/100;
+   if(!Number.isFinite(factor)||factor<=0)return {ok:false,message:'Moltiplicatore di apprendimento non valido'};
+   const start=Number(next.day)||0,expires=a.durationType==='days'?start+a.durationDays:null;
+   social.learningModifiers.push({id:'learning-'+start+'-'+social.learningModifiers.length,percent:a.percent,factor,startDay:start,expiresDay:expires,durationType:a.durationType,conditionMode:a.conditionMode,activeWhile:JSON.parse(JSON.stringify(a.activeWhile||[])),endedDay:null,endedReason:null});
+   return {ok:true};
+  }
+  if(a.op==='institution.found'||a.op==='institution.leadership.select'){
+   const social=SocialEngine.normalize(next.social);
+   if(a.op==='institution.found'&&(social.formative.institution||social.institution))return {ok:false,message:'Istituzione già fondata'};
+   if(a.op==='institution.leadership.select'&&(!social.formative.institution||social.formative.institutionSelection||social.institution?.id!==a.government))return {ok:false,message:'Governo non idoneo alla scelta'};
+   const live=S;try{
+    S=next;
+    if(a.op==='institution.found'){const current=Number(S.social?.philosophyScores?.authority)||0;SocialEngine.adoptInstitution(a.government,current);}
+    else SocialEngine.adoptInstitutionSelection(a.criterion);
+    if(a.op==='institution.found'&&(!S.social.formative.institution||S.social.institution?.id!==a.government))return {ok:false,message:'Fondazione non avvenuta'};
+    if(a.op==='institution.leadership.select'&&!S.social.formative.institutionSelection)return {ok:false,message:'Criterio non applicato'};
+    return {ok:true};
+   }catch(err){return {ok:false,message:String(err?.message||err)};}finally{S=live;}
+  }
+  if(a.op==='social.rite.adopt'){
+   const social=next.social=SocialEngine.normalize(next.social);
+   const belief=(social.beliefs||[]).find(b=>b.id==='prima-interpretazione');
+   if(!social.formative.religion||!belief||!social.religiousOrigin)return {ok:false,message:'Il primo rapporto con il sacro deve essere già avvenuto.'};
+   if(social.firstRite)return {ok:false,message:'Il Primo Rito è già stato deciso.'};
+   const record={choice:a.choice,day:Number(next.day)||0,originId:social.religiousOrigin.id||null,beliefType:belief.type};
+   social.firstRite=record;
+   belief.practices=belief.practices||[];
+   if(a.choice!=='nessuno')belief.practices.push({id:'primo-rito',type:a.choice,day:record.day,originId:record.originId});
+   const descriptions={comune:'Il popolo ha scelto una cerimonia comune.',libero:'Il popolo lascia libere le pratiche personali.',custodi:'Alcuni custodi trasmetteranno i gesti e i racconti.',nessuno:'Il popolo conserva la propria credenza senza istituire un rito.'};
+   social.memory.push({day:record.day,kind:'rito',text:descriptions[a.choice]});
+   if(social.memory.length>100)social.memory.shift();
+   return {ok:true};
+  }
+  if(a.op==='social.belief.adopt'){
+   const social=SocialEngine.normalize(next.social);
+   if(social.formative.religion)return {ok:false,message:'Una prima interpretazione è già stata registrata.'};
+   const settlements=Object.values(next.regions||{}).filter(r=>Number.isInteger(r?.pop)&&r.pop>0);
+   if(!settlements.length)return {ok:false,message:'Nessuna comunità abitata disponibile.'};
+   const main=settlements.sort((x,y)=>y.pop-x.pop||String(x.id).localeCompare(String(y.id)))[0];
+   const live=S;
+   try{S=next;
+    const context=next.pending?.sacredContext||SocialEngine.religiousContext()||{kind:'seasons',theme:'seasons',subject:'il ritorno delle stagioni',regionId:main.id};
+    SocialEngine.adoptBelief(a.choice,context);
+    if(!S.social?.formative?.religion||!S.social?.beliefs?.some(b=>b.id==='prima-interpretazione'&&b.type===a.choice))return {ok:false,message:'Interpretazione non registrata.'};
+    return {ok:true};
+   }catch(err){return {ok:false,message:String(err?.message||err)};}finally{S=live;}
+  }
+  if(a.op==='social.tradition.adopt'){
+   const social=SocialEngine.normalize(next.social);
+   if(social.formative.tradition||social.traditionChoice)return {ok:false,message:'La questione delle tradizioni è già stata affrontata.'};
+   const live=S;
+   try{S=next;
+    const context=SocialEngine.traditionContext();
+    if(!context)return {ok:false,message:'Contesto delle consuetudini non disponibile.'};
+    SocialEngine.adoptTradition(a.choice,{...context,declarativePhilosophy:true});
+    if(!S.social?.formative?.tradition||S.social.traditionChoice?.choice!==a.choice)return {ok:false,message:'Scelta sulle tradizioni non registrata.'};
+    return {ok:true};
+   }catch(err){return {ok:false,message:String(err?.message||err)};}finally{S=live;}
+  }
+  if(a.op==='social.force.adopt'){
+   const social=SocialEngine.normalize(next.social);
+   if(social.formative.force||social.forceChoice)return {ok:false,message:'La Via della Forza è già stata affrontata.'};
+   // L’orientamento verso la forza è indipendente da quello verso gli esterni.
+   const live=S;
+   try{S=next;
+    const context=SocialEngine.forceContext();
+    if(!context)return {ok:false,message:'Nessun insediamento abitato.'};
+    SocialEngine.adoptForce(a.choice,{...context,declarativePhilosophy:true});
+    if(!S.social?.formative?.force||S.social.forceChoice?.choice!==a.choice)return {ok:false,message:'Orientamento sulla forza non registrato.'};
+    return {ok:true};
+   }catch(err){return {ok:false,message:String(err?.message||err)};}finally{S=live;}
+  }
+  if(a.op==='social.foreign.adopt'){
+   const social=SocialEngine.normalize(next.social);
+   if(social.formative.foreign||social.foreignChoice)return {ok:false,message:'L’orientamento verso gli esterni è già stato scelto.'};
+   if(!social.formative.collective)return {ok:false,message:'L’Uno e i Molti deve essere completato.'};
+   const live=S;
+   try{S=next;
+    const context=SocialEngine.foreignContext();
+    if(!context)return {ok:false,message:'Nessun insediamento abitato.'};
+    SocialEngine.adoptForeign(a.choice,{...context,declarativePhilosophy:true});
+    if(!S.social?.formative?.foreign||S.social.foreignChoice?.choice!==a.choice)return {ok:false,message:'Orientamento non registrato.'};
+    return {ok:true};
+   }catch(err){return {ok:false,message:String(err?.message||err)};}finally{S=live;}
+  }
+  if(a.op==='social.collective.adopt'){
+   const social=SocialEngine.normalize(next.social);
+   if(social.formative.collective||social.collectiveChoice)return {ok:false,message:'L’Uno e i Molti è già stato affrontato.'};
+   if(!social.formative.customs||!next.foodCustom?.decided)return {ok:false,message:'Il Primo Patto deve essere stato completato.'};
+   const live=S;
+   try{S=next;
+    const context=SocialEngine.collectiveContext();
+    if(!context)return {ok:false,message:'Nessun insediamento abitato per l’accordo.'};
+    SocialEngine.adoptCollective(a.choice,{...context,declarativePhilosophy:true});
+    if(!S.social?.formative?.collective||S.social.collectiveChoice?.choice!==a.choice)return {ok:false,message:'Accordo non applicato.'};
+    return {ok:true};
+   }catch(err){return {ok:false,message:String(err?.message||err)};}finally{S=live;}
+  }
+  if(a.op==='social.precedent.record'){
+   const social=next.social=SocialEngine.normalize(next.social),pact={id:'first-pact',name:a.name,kind:'diritto alimentare',chosenDay:Number(next.day)||0,choice:null,origin:{kind:'atlante'},consequence:a.text,effect:{type:'ripartizione_alimentare',rule:next.food?.distributionRule||'pari'},status:'precedente',established:false};
+   if(social.formative.customs||social.firstPact)return {ok:false,message:'Primo Patto già registrato: nessun precedente duplicato.'};social.firstPact=pact;if(!Array.isArray(social.customs))social.customs=[];social.customs.push(pact);social.formative.customs=true;return {ok:true};
+  }
+  const legacy=UnifiedSocialContract512.legacy(a),error=EventAdapter.validateAction(legacy);
+  if(error)return {ok:false,message:error};
+  const live=S;
+  try{
+   S=next;
+   EventAdapter.apply(legacy,{regionId:null});
+   return {ok:true};
+  }catch(err){return {ok:false,message:'Conseguenza non applicata: '+String(err?.message||err)};}
+  finally{S=live;}
+ }
+};
+
+
+/* v5.13. Contratto sanitario dichiarativo identico in Gioco e Atlante. */

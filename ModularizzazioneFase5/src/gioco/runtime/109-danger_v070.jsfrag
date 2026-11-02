@@ -1,0 +1,11 @@
+const DANGER_V070={
+ climateRisk:{Temperato:.14,Freddo:.38,Tropicale:.37,Arido:.52,Artico:.77},
+ terrainRisk:{Prateria:.12,Pianura:.08,Collina:.32,Montagna:.75,Deserto:.68,Tundra:.61,Palude:.72,Costa:.22,Mare:.72,Oceano:.87},
+ seasonByClimate:{
+  Temperato:{Primavera:.8,Estate:.7,Autunno:1,Inverno:1.5},
+  Freddo:{Primavera:1,Estate:.65,Autunno:1.25,Inverno:1.9},
+  Tropicale:{Primavera:1.25,Estate:1.5,Autunno:1.15,Inverno:.8},
+  Arido:{Primavera:.8,Estate:1.75,Autunno:1,Inverno:.7},
+  Artico:{Primavera:1.35,Estate:.8,Autunno:1.55,Inverno:2.2}},
+ weights:{terreno:.15,clima:.13,stagione:.17,acqua:.11,orientamento:.14,fauna:.21,isolamento:.09}
+};

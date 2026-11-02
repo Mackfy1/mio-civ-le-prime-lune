@@ -1,0 +1,56 @@
+const SkillsEngine={
+ keys:['raccolta','coltivazione','caccia','pesca','materiali','animali','piante','manualita','esplorazione'],
+ config:{learning:.01,loss:.002,maintenance:.05,plantsGather:.5,plantsFarm:.5,animalsHunt:.5,animalsHerd:.5,manualRoutine:.1,manualFirst:.15,artisanEpsilon:1e-6},
+ moraleFactor(morale){return clamp(.9+clamp(Number(morale)||0,0,100)/500,.9,1.1);},
+ ensure(c){if(!c.skills)c.skills={};for(const k of this.keys){let v=Number(c.skills[k]);c.skills[k]=clamp(Number.isFinite(v)?v:Number(EXCEL_CIV_MODEL.initialSkills[k])||0,0,100);}if(!c.lastSkills||typeof c.lastSkills!=='object')c.lastSkills={};},
+ // Formula VBA: decrescita da esposizione insufficiente; Manualità fa eccezione.
+ evolve(value,exposure,use,{manual=false,firstProjects=0,moraleFactor=1}={}){
+   const a=this.config,x=clamp(Number(value)||0,0,100),e=clamp(Number(exposure)||0,0,1),u=clamp(Number(use)||0,0,1);
+   const neglect=manual?(e>a.artisanEpsilon?0:1):Math.max(0,1-e/a.maintenance);
+   const positive=manual?(a.learning*a.manualRoutine*u+a.manualFirst*Math.max(0,firstProjects))*(1-x/100):a.learning*u*(1-x/100);
+   const negative=a.loss*neglect*(x/100);
+   // modMorale: solo l'incremento positivo NETTO viene moltiplicato per il morale.
+   const base=clamp(x+positive-negative,0,100),delta=base-x;
+   const after=delta>0?clamp(x+delta*moraleFactor,0,100):base;
+   return {after,change:after-x,exposure:e,use:u,neglect,positive,negative};
+ },
+ update(c,inputs){
+   this.ensure(c);
+   const work=Math.max(0,Number(inputs.work)||0),share=k=>work>0?clamp((Number(inputs.workers?.[k])||0)/work,0,1):0;
+   const g=this.config,source=c.skills;
+   const gather=share('raccolta'),farm=share('coltivazione'),hunt=share('caccia'),fish=share('pesca');
+   const grow=clamp(Number(inputs.growthActive)||0,0,1);
+   const gatherEfficiency=(Number(inputs.gatherPotential)||0)>0?clamp((Number(inputs.gatherActual)||0)/inputs.gatherPotential,0,1):0;
+   const preyAvailable=(Number(inputs.huntPotential)||0)>0?clamp((Number(inputs.huntTheoretical)||0)/inputs.huntPotential,0,1):0;
+   const extract=share('estrazione'),extractEfficiency=(Number(inputs.extractPotential)||0)>0?clamp((Number(inputs.extractActual)||0)/inputs.extractPotential,0,1):0;
+   const artisan=share('artigianato'),careTotal=Number(inputs.herdCaretakers)||0;
+   const herd=work>0?clamp(careTotal/work,0,1):0;
+   const herdPractice=work>0?clamp((Number(inputs.herdPracticed)||0)/work,0,1):0;
+   // Gli esploratori sono già assenti dal campo: non rientrano in `work`.
+   // Le quote delle altre abilità restano basate soltanto sui lavoratori presenti.
+   // Per Esplorazione, invece, normalizziamo sul lavoro complessivo
+   // (campo + spedizioni), senza aggiungere gli esploratori al lavoro economico.
+   const explorers=Math.max(0,Number(inputs.explorers)||0);
+   const researching=Math.min(explorers,Math.max(0,Number(inputs.explorationResearchWorkers)||0));
+   const expeditionWork=work+explorers;
+   const exploration=expeditionWork>0?clamp(explorers/expeditionWork,0,1):0;
+   const explorationPractice=expeditionWork>0?clamp(researching/expeditionWork,0,1):0;
+   const practices={
+    raccolta:[gather,gather],
+    coltivazione:[farm,farm*grow],
+    caccia:[hunt,hunt*preyAvailable],
+    pesca:[fish,(Number(inputs.fishActual)||0)>0?fish:0],
+    materiali:[extract,extract*extractEfficiency],
+    piante:[clamp(gather+farm*grow,0,1),clamp(gather*gatherEfficiency*g.plantsGather+farm*grow*g.plantsFarm,0,1)],
+    animali:[clamp(hunt+herd,0,1),clamp(g.animalsHunt*hunt*preyAvailable+g.animalsHerd*herdPractice,0,1)],
+    manualita:[artisan,artisan],
+    esplorazione:[exploration,explorationPractice]
+   };
+   const morale=this.moraleFactor(inputs.morale);
+   const leadershipLearningFactor=SocialEngine.leadershipLearningMultiplier();
+   const deltas={};for(const k of this.keys){const [exposure,use]=practices[k];const res=this.evolve(source[k],exposure,use,{manual:k==='manualita',firstProjects:k==='manualita'?(Number(inputs.firstProjects)||0):0,moraleFactor:morale*leadershipLearningFactor});source[k]=res.after;deltas[k]=res;}
+   c.lastSkills={deltas,moraleFactor:morale,leadershipLearningFactor,firstProjects:Math.max(0,Number(inputs.firstProjects)||0),day:inputs.day??0};
+   return c.lastSkills;
+ }
+};
+

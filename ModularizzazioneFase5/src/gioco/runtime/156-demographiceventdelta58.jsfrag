@@ -1,0 +1,55 @@
+const DemographicEventDelta58={
+ bands:{'0-5':[0,6],'6-11':[6,12],'12-15':[12,16],'16-49':[16,50],'50-59':[50,60],'60+':[60,101]},
+ valid(a){return !!a&&typeof a==='object'&&!Array.isArray(a)&&Object.keys(a).length===5&&
+  ['op','value','target','sex','band'].every(k=>Object.hasOwn(a,k))&&a.op==='population.delta'&&
+  Number.isInteger(a.value)&&a.value!==0&&Math.abs(a.value)<=100&&
+  (a.sex==='m'||a.sex==='f')&&Object.hasOwn(this.bands,a.band)&&
+  (a.target==='main'||/^r(?:[1-9]|10)$/.test(a.target));},
+ apply(state,a){
+  if(!this.valid(a))return {ok:false,message:'Operazione demografica non valida.'};
+  const settlements=Object.values(state.regions||{}).filter(r=>Number.isInteger(r?.pop)&&r.pop>0)
+   .sort((x,y)=>y.pop-x.pop||String(x.id).localeCompare(String(y.id)));
+  const r=a.target==='main'?settlements[0]:settlements.find(x=>x.id===a.target);
+  if(!r)return {ok:false,message:'Insediamento non abitato o inesistente.'};
+  const c=r.civ;
+  if(!c||!DemographySex.valid(c)||!Array.isArray(c.ageMonths)||c.ageMonths.length!==DemographyV119.months)
+   return {ok:false,message:'Coorti mancanti: nessuna variazione.'};
+  if(DemographySex.total(c)!==r.pop||DemographyV119.total(c)!==r.pop)
+   return {ok:false,message:'Popolazione e coorti incoerenti.'};
+  const sexes=c.sexMonths,band=this.bands[a.band],from=band[0]*12,to=band[1]*12;
+  const available=sexes[a.sex].slice(from,to).reduce((s,x)=>s+x,0),before=r.pop;
+  if(a.value<0&&available< -a.value)return {ok:false,message:'Partenza impossibile: '+available+' disponibili nella fascia richiesta; '+(-a.value)+' richiesti.'};
+  if(a.value>0){
+   const months=Array(DemographyV119.months).fill(0);
+   DemographyV119.distribute(months,band[0],band[1],a.value);
+   const manifest=[];
+   for(let i=from;i<to;i++)if(months[i])manifest.push([i,months[i],a.sex,0]);
+   DemographyV119.add(c,a.value,manifest);
+  }else{
+   const rng=DemographyDiscrete.random('atlante-v58-uscita',state.world?.seed||'',state.day||0,state.iteration||0,r.id,a.sex,a.band,-a.value);
+   const selected=DemographyDiscrete.choose(sexes[a.sex].slice(from,to),-a.value,rng);
+   let total=0;
+   selected.forEach((n,k)=>{
+    if(!n)return;const month=from+k;
+    if(n>sexes[a.sex][month])throw Error('Campione demografico maggiore dei presenti.');
+    sexes[a.sex][month]-=n;total+=n;
+    if(sexes[a.sex][month]===0&&c.nutritionMonths?.[a.sex]?.[month]!==undefined)c.nutritionMonths[a.sex][month]=0;
+   });
+   if(total!==-a.value)throw Error('Estrazione delle coorti incompleta.');
+   DemographySex.sync(c);
+  }
+  DemographySex.sync(c);r.pop=DemographyV119.total(c);
+  if(r.pop!==before+a.value||DemographySex.total(c)!==r.pop)throw Error('Conteggi demografici discordanti.');
+  if(c.nutritionMonths&&['m','f'].every(k=>Array.isArray(c.nutritionMonths[k])&&c.nutritionMonths[k].length===1212)){
+   const debt=Array(6).fill(0),people=Array(6).fill(0);
+   for(const sex of ['m','f'])for(let i=0;i<1212;i++){const n=c.sexMonths[sex][i],b=FoodDistributionEngine.bandAtMonth(i);debt[b]+=n*(Number(c.nutritionMonths[sex][i])||0);people[b]+=n;}
+   c.hungerDebt=debt.map((n,i)=>people[i]?n/people[i]:0);
+  }
+  HealthEngine.normalize(c,r.pop);
+  return {ok:true,change:{regionId:r.id,sex:a.sex,band:a.band,delta:a.value,before,after:r.pop,availableBefore:available}};
+ }
+};
+/* Registro universale candid. v0.1.
+ * Catalogo interrogabile dei lettori e dei contratti operativi già presenti.
+ * Nessun motore parallelo, nessun effetto automatico, nessun evento nativo attivato.
+ * I controlli di validità delegano ai validatori esistenti, senza reinterpretarli. */

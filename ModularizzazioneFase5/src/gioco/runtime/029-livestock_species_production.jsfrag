@@ -1,0 +1,6 @@
+const LIVESTOCK_SPECIES_PRODUCTION={"Bisonte":{"food":0.005,"materials":0.0},"Cammello":{"food":0.03,"materials":0.0},"Capra":{"food":0.025,"materials":0.0},"Cavallo":{"food":0.01,"materials":0.0},"Cervo":{"food":0.003,"materials":0.0},"Cinghiale":{"food":0.0,"materials":0.0},"Coniglio":{"food":0.0,"materials":0.0},"Elefante":{"food":0.0,"materials":0.0},"Gatto selvatico":{"food":0.0,"materials":0.0},"Gazzella":{"food":0.002,"materials":0.0},"Ghepardo":{"food":0.0,"materials":0.0},"Leone":{"food":0.0,"materials":0.0},"Leopardo":{"food":0.0,"materials":0.0},"Lepre Artica":{"food":0.0,"materials":0.0},"Lupo":{"food":0.0,"materials":0.0},"Mammut":{"food":0.005,"materials":0.0},"Mucca":{"food":0.05,"materials":0.0},"Orso":{"food":0.0,"materials":0.0},"Tigre":{"food":0.0,"materials":0.0},"Tigre dai Denti a Sciabola":{"food":0.0,"materials":0.0},"Topo":{"food":0.0,"materials":0.0},"Renna":{"food":0.015,"materials":0.0},"Volpe":{"food":0.0,"materials":0.0}};
+/* Mio Civ v0.35 — Porting dei nuclei di modAllevamento.bas e
+ * CalcolaObiettivoScortaForaggioRegione (modEconomia.bas).
+ * Campi civ.herds: conteggi reali indipendenti dalle popolazioni selvatiche.
+ * L'acquisizione/cattura iniziale NON è ancora collegata al motore VBA.
+ */

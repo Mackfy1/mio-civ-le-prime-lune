@@ -1,0 +1,21 @@
+const RaccoltaEngine={
+  collect(region,c,working,toolFactor,seasonName){
+    const eco=RegionEngine.ensure(region,region.id);
+    const avail={commestibile:eco.resources.commestibile.stock,foraggio:eco.resources.foraggio.stock,
+      legname:eco.resources.legname.stock,medicinali:eco.resources.medicinale.stock};
+    const seasonal=WORK_V033.seasonGather[seasonName]??1;
+    const skill=clamp(c.skills?.raccolta||0,0,100);
+    const capacity=Math.max(0,working)*WORK_V033.baseGatherEfficiency*(.5+skill/100)*seasonal*Math.max(0,toolFactor);
+    const result=EconomicVBA.harvest(capacity,effectiveHarvest(region.id),avail);
+    for(const [key,value] of Object.entries(result.production))if(value>0){
+      const stockKey=key==='medicinali'?'medicinale':key;
+      result.production[key]=RegionEngine.consume(region,stockKey,value);
+    }
+    return result;
+  }
+};
+
+/* v0.36 — porting di modEconomia: PreparaAttrezzaturaGiorno,
+   ProduciArtigianatoRegione e CalcolaLavoroNecessarioInfrastruttura.
+   I valori iniziali corrispondono a modConfig e Civ Attrezzatura; i dati
+   per-regione sono modificabili nel laboratorio tecnico. */

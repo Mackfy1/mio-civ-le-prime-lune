@@ -1,0 +1,6 @@
+const WORK_NAMES=['raccolta','coltivazione','caccia','pesca','allevamento','artigianato','estrazione'];
+/* Mio Civ v0.33 — Porting verificabile di modEconomia.bas (file Excel 20261010-205332).
+ * CalcolaQuoteLavoroDaPriorita e RisolviRaccoltaDinamica.
+ * La riallocazione automatica verso il cibo è stata eliminata in v1.36.
+ * Porting del lavoro da modEconomia; agricoltura da modAgricoltura v18.2.
+ */

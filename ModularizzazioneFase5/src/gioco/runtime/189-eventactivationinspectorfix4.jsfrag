@@ -1,0 +1,500 @@
+const EventActivationInspectorFix4={
+ show(){
+  const originalState=S;S=JSON.parse(JSON.stringify(originalState));
+  try{
+  const state=EventLab.state(),items=state.pack.drafts;
+  const actualPending=S.pending?.kind==='registry-lab'?S.pending:null;
+  const frozen=actualPending&&items.find(e=>e.id===actualPending.eventId);
+  const entries=items.map(e=>{
+   const facts={day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()};
+   const evaluation=EventLabRules.preview(e,facts),schedule=EventSchedule59.assess(e,state.ledger[e.id],S.day,S.world?.seed||'');
+   const d={conditions:evaluation.checks,eligible:evaluation.eligible&&schedule.eligible,schedule};
+   const validVariants=(e.textVariants||[]).map(v=>({variant:v,conditions:v.conditions.map(c=>{
+    const x=UnifiedConditionBridge511.observe(c,y=>UnifiedConditionBridge511.readGame(y));
+    return {op:c.op,pass:x.pass===true,actual:x.actual??null,target:x.target??null};
+   })}));
+   const sorted=validVariants.filter(v=>v.conditions.every(c=>c.pass)).sort((a,b)=>b.variant.priority-a.variant.priority||a.variant.id.localeCompare(b.variant.id,'it'));
+   const selected=sorted[0]?.variant||null;
+   const pending=actualPending?.eventId===e.id?actualPending:null;
+   const sac=SacredSpeciesSelector.find({...S,social:{...S.social,experiences:S.social?.experiences||{species:{}}}});
+   const visibleChoices=e.choices.map(ch=>({id:ch.id,label:ch.label,checks:(ch.when||[]).map(c=>{
+    const x=UnifiedConditionBridge511.observe(c,y=>UnifiedConditionBridge511.readGame(y));
+    return {op:c.op,pass:x.pass===true,actual:x.actual??null,target:x.target??null};
+   })}));
+   const can=ch=>ch.checks.every(x=>x.pass);
+   const renderedChecks=(d?.conditions||[]).map(c=>'<li>'+esc(c.op)+' · '+(c.pass?'✓ soddisfatta':'✕ non soddisfatta')+' · attuale '+esc(JSON.stringify(c.actual))+' / richiesto '+esc(JSON.stringify(c.target))+'</li>').join('');
+   const variants=validVariants.map(v=>'<li>'+esc(v.variant.id)+' · priorità '+v.variant.priority+' · '+(v.conditions.every(c=>c.pass)?'✓ valida':'✕ non valida')+(selected?.id===v.variant.id?' · <b>vincente ora</b>':'')+'<ul>'+v.conditions.map(c=>'<li>'+esc(c.op)+': '+(c.pass?'OK':'NO')+' · '+esc(JSON.stringify(c.actual))+' / '+esc(JSON.stringify(c.target))+'</li>').join('')+'</ul></li>').join('');
+   const choices=visibleChoices.map(ch=>'<li>'+esc(ch.label)+' · '+(can(ch)?'✓ disponibile ora':'✕ non disponibile ora')+(ch.checks.length?'<ul>'+ch.checks.map(c=>'<li>'+esc(c.op)+' · '+(c.pass?'OK':'NO')+'</li>').join('')+'</ul>':'')+'</li>').join('');
+   const sacred=e.id==='primo-patto'?'<p><b>Specie venerata candidata:</b> '+(sac?esc(sac.species)+' · regione '+esc(sac.regionId):'nessuna specie/regione idonea nello stato attuale')+'</p><p>La quinta scelta richiede la condizione <code>civ.specie_venerata_disponibile</code>. I valori congelati nel pending prevalgono su quelli correnti.</p>':'';
+   return '<details class="report-disclosure"'+(pending?' open':'')+'><summary>'+esc(e.title)+' · '+esc(e.id)+' · '+(d?.eligible?'✓ attivabile secondo condizioni e calendario':'non attivabile ora')+'</summary><div class="report-disclosure-body">'+
+    '<p><b>Calendario:</b> '+esc(d?.schedule?.reason||'nessuna indicazione')+' · probabilità '+e.activation.chance+'% · '+(state.enabled?'catalogo attivo':'catalogo sospeso')+'</p>'+
+    '<p><b>Condizioni:</b></p><ul>'+renderedChecks+'</ul>'+
+    '<p><b>Varianti narrative:</b> '+(selected?'ora vincerebbe '+esc(selected.id):'testo principale (nessuna variante valida)')+'</p>'+(variants?'<ul>'+variants+'</ul>':'<p>Nessuna variante definita.</p>')+
+    (pending?'<p><b>PENDING CONGELATO:</b> variante '+esc(pending.variantId||'testo principale')+' · specie '+esc(pending.sacredSpecies||'non presente')+' · regione '+esc(pending.sacredRegionId||'non presente')+' · occorrenza '+esc(pending.occurrenceKey||'')+'</p>':'')+
+    sacred+'<p><b>Scelte e condizioni:</b></p><ul>'+choices+'</ul>'+
+    '<p class="option-desc">La diagnosi fotografa lo stato attuale. Non effettua una scelta, non sorteggia l’attivazione e non modifica il pending.</p></div></details>';
+  }).join('');
+  const body='<p class="notice">Controllo di sola lettura. Le condizioni mostrate sono valutate sullo stato corrente: probabilità, priorità fra eventi, blocchi e segnali possono influire sull’attivazione effettiva. Per le decisioni già aperte fa fede il pending congelato.</p>'+
+   '<p><b>Alba '+S.day+'</b> · '+esc(EventLab.status())+' · '+(S.pending?'decisione pendente':'nessuna decisione pendente')+'</p>'+
+   '<div class="modal-actions"><button class="btn-outline" id="exportEventDiagnostic">Esporta diagnosi JSON</button><button class="btn-outline" id="manageEventLab">Anteprima tecnica preesistente</button><button class="btn-main" id="backFromEventDiagnostics">Torna al menu eventi</button></div>'+(entries||'<p>Nessun evento caricato: importa il catalogo esportato dall’Atlante.</p>');
+  openModal(modalShell('STRUMENTI · SOLA LETTURA','Diagnostica eventi',body));
+  }finally{S=originalState;}
+ }
+};
+function showEventToolsMenu(){
+ pause();
+ openModal(modalShell('MENU PRINCIPALE · EVENTI','Catalogo e diagnostica eventi',
+ `<p>Consulta il catalogo unificato e controlla l’attivazione degli eventi. Gli strumenti di diagnostica non avanzano le albe.</p>
+ <button class="btn-main" id="manageUnifiedCatalog44" style="width:100%;margin:9px 0">Catalogo degli eventi</button>
+ <button class="btn-outline" id="showEventDiagnostics" style="width:100%;margin:9px 0">Diagnostica eventi</button>
+ <button class="btn-outline" id="backEventToolsMenu" style="width:100%;margin:9px 0">Torna al menu principale</button>`));
+}
+function showSettings(){const locked=!!S.pending;openModal(modalShell('PREFERENZE · PROTOTIPO','Impostazioni e salvataggi',`<div class="check-row"><span>Vista tecnica (grafici, formule e dettagli)</span><button class="toggle-switch ${S.settings.technical?'on':''}" data-setting="technical"><i></i></button></div><button class="btn-outline" id="openDeveloperSettings" style="width:100%;margin:9px 0">Modalità sviluppatore</button><button class="btn-outline" id="goMainMenu" style="width:100%;margin:9px 0">Menu principale</button><div class="region-data"><span>Mondo attuale</span><strong>${S.world?.mode==='procedurale'?'Procedurale · '+REGION_DEFS.length+' regioni':'Scenario Excel · 10 regioni'}</strong></div><div class="region-data"><span>Seed</span><strong>${esc(S.world?.seed||'EXCEL-10')}</strong></div><div class="region-data"><span>Origini</span><strong>${esc(OriginEngine.title(S.origin))}</strong></div><button class="btn-outline" id="readOrigin" style="width:100%">Rileggi il prologo</button><div class="check-row"><span>Tutorial automatico nelle nuove partite</span><button id="toggleTutorialPermanent" class="toggle-switch ${TutorialPreference40.enabled()?'on':''}" aria-label="Attiva o disattiva permanentemente il tutorial"><i></i></button></div><button class="btn-outline" id="replayTutorial" style="width:100%;margin-top:9px" ${TutorialPreference40.enabled()?'':'disabled'}>Guide e tutorial</button><div class="modal-rule"></div><div class="region-data"><span>Atlante v4.6 · catalogo unificato</span><strong>${esc(UnifiedCatalog44.status())}</strong></div><div class="modal-actions"><button class="btn-outline" id="exportBtn" ${locked?'disabled':''}>Esporta partita (.json)</button><button class="btn-outline" id="importBtn" ${locked?'disabled':''}>Importa partita</button></div><div class="modal-actions"><button class="btn-danger" id="resetBtn" ${locked?'disabled':''}>Nuova partita / Genera mondo</button><button class="btn-main" data-close="1">Chiudi</button></div><div class="footer-credits">Mio Civ · v1.63.0 CAUSE DEMOGRAFICHE ESPLICITE · Catalogo unico v4.6 · motore v1.61</div>`));}
+function animateAuto(){clearInterval(ticker);ticker=null;if(!S.speed)return;const speed=S.speed;const interval=1100/speed;ticker=setInterval(()=>{if(S.expeditionReports.length){showExpeditionReport();return;}if(S.pending){modalEvent();return;}advance(1,true)},interval)}
+function pause(remember=true){if(remember&&S.speed>0)ui.lastManualSpeed=S.speed;S.speed=0;clearInterval(ticker);ticker=null;renderSpeed()}
+function setSpeed(n){if(S.expeditionReports.length){showExpeditionReport();return;}if(S.pending){modalEvent();return;}n=Number(n)||1;ui.lastManualSpeed=n;S.speed=n;renderSpeed();animateAuto();}
+function renderSpeed(){document.querySelectorAll('[data-speed]').forEach(b=>b.classList.toggle('active',Number(b.dataset.speed)===S.speed));$('pauseBtn').classList.toggle('active',!S.speed);$('autoLabel').textContent=S.speed?`Scorre a velocità ×${S.speed}`:'In pausa · la storia aspetta'}
+function settleLegacyPending(){
+ const p=S.legacyPendingToResolve;
+ if(p){
+  if(p.kind==='predator-incident'){
+   const ch=p.location==='campo'?['Riunire tutti al riparo','','riparo']:['Ritirarsi con prudenza','','ritirata'];
+   PredatorIncidentEngine.resolve(p,0,ch);
+  }else if(p.kind==='expedition'){
+   const e=S.expeditions.find(x=>x.id===p.expeditionId);
+   if(e)applyExpeditionEventChoice(e,p,0);
+  }else if(p.kind==='abandoned-return'){
+   resolveAbandonedReturn(0,p);
+  }
+  // Una scelta sociale mai effettuata non applica arbitrariamente alcuna norma.
+  S.legacyPendingToResolve=null;
+ }
+ if(S.returnDecisions?.length)activateNextReturnDecision();
+}
+function tick(){if(S.pending)return false;HarvestEventPriority.tick(S);settleLegacyPending();DemographySeasonEngine.rolloverIfNeeded();CivEngine.syncGlobalMorale();S.day++;EnvironmentEngine.step(S.environment,S.world,S.day);const mcDiagStart=DemographySeasonEngine.snapshot();const mcDiagEventStart=(S.demographySeason?.events||[]).length;SpeciesExperience.beginBreedingDay();DomesticationProgressA.beginDay();const s=season();let severe=false;
+ const faunaBefore={};
+ for(const [id,r] of Object.entries(S.regions)){
+   // Unobserved places continue to change, but information remains at the last observation.
+   const d=def(id);
+   const resourceBefore=r.pop>0?ResourceMetricsEngine.before(r,id,seasons[s]):null;
+   if(r.pop>0)faunaBefore[id]=FaunaMetricsEngine.before(r);
+   RegionEngine.tickRegion(r,id,seasons[s]);
+   FaunaEngine.tickRegion(r,id);
+   if(r.pop<=0){TerritorialCrops.step(r,EXCEL_REGION_MODEL.regions[id]||d,seasons[s]);continue;}
+   r.lastObserved=S.day;r.observedFlora=r.flora;
+   const outcomes=CivEngine.workRegion(r,id,seasons[s]);
+   // Dopo il lavoro effettivo, non prima: la mietitura attinge alla stessa quota.
+   const botanicalHarvests=TerritorialCrops.step(r,EXCEL_REGION_MODEL.regions[id]||d,seasons[s]);
+   if(r.civ?.last?.lastAlba===S.day)r.civ.last.farming={...r.civ.last.farming,harvest:botanicalHarvests.reduce((n,h)=>n+h.amount,0)};
+   for(const h of botanicalHarvests)note('cronaca','Raccolto botanico',`${BotanicalSpeciesCatalog[h.speciesId].name}: ${fmt(h.amount,2)} unità mietute con ${fmt(h.harvestWork,2)} lavoro.`,id);
+   if(outcomes?.foodFactor<.5)severe=true;
+   HuntingWatch.step(r,outcomes);
+   PredatorIncidentEngine.tick(r,id);
+   FaunaKnowledgeV138.observeWork(r,id);
+   FaunaKnowledgeV138.observeCamp(r,id);
+   ResourceMetricsEngine.captureRegion(r,id,resourceBefore);
+ }
+ // Usura territoriale: le infrastrutture non si trasferiscono con gli abitanti.
+ // I campi abbandonati perdono capacità più rapidamente e continuano a invecchiare.
+ for(const region of Object.values(S.regions)){
+   const civ=CivEngine.ensure(region),inhabited=Number(region.pop)>0;
+   if(!inhabited)EquipmentEngine.wearHousing(civ,true);
+   InfrastructureTerritorialWear.step(civ,inhabited);
+ }
+ // Probabilita' valutata sul totale delle prove realmente pagate nell'alba.
+ for(const technologyId of TechnologyEngine.finishDay()){
+  const technology=TechnologyEngine.definitions[technologyId];
+  // La scoperta viene presentata dall'evento discovery dell'Atlante.
+  for(const region of Object.values(S.regions)){
+   const attempts=region.civ?.last?.experimentation?.results||[];
+   const attempt=attempts.find(x=>x.id===technologyId);
+   if(attempt)attempt.success=true;
+  }
+ }
+ DomesticationProgressA.finishDay();
+ SpeciesExperience.finishBreedingDay();
+ ExperienceEngine.captureDay();
+ const faunaMoves=FaunaEngine.migrateAll(S.regions);
+ // v1.62.55: convivenza reale = alba con abitanti e popolazione animale nella stessa regione.
+ // Nessun conteggio retroattivo per salvataggi precedenti; un solo incremento per alba.
+ if(!S.speciesCoexistDays||typeof S.speciesCoexistDays!=='object')S.speciesCoexistDays={};
+ if(S.speciesCoexistDays._lastDay!==S.day){
+  for(const r of Object.values(S.regions||{}))if(Number(r.pop)>0){
+   const row=S.speciesCoexistDays[r.id]||(S.speciesCoexistDays[r.id]={});
+   for(const [name,p] of Object.entries(r.faunaState?.populations||{}))if(EXCEL_FAUNA_MODEL.species[name]&&Number(p?.value)>=1)row[name]=Math.min(7200,(Number(row[name])||0)+1);
+  }
+  S.speciesCoexistDays._lastDay=S.day;
+ }
+ // La popolazione registrata include i trasferimenti conclusi in questa stessa alba.
+ for(const [id,before] of Object.entries(faunaBefore))FaunaMetricsEngine.captureRegion(S.regions[id],id,before);
+ for(const move of faunaMoves){const target=reg(move.to),d=def(move.to);if(target&&d&&!['avvistamento','conosciuta'].includes(target.faunaKnowledge?.[move.name]||'ignoto')){refreshDynamicKnowledgeState(d,target);target.known=derivedKnownLevel(target);}}
+ // Gli spostamenti simulati della fauna non diventano automaticamente avvistamenti nella Cronaca.
+ S.morale=CivEngine.worldMorale();
+ for(const r of Object.values(S.regions))if(r.pop>0&&r.civ?.last?.stockRestricted){
+   if(!S.stockAlerts)S.stockAlerts={};
+   const previous=Number(S.stockAlerts[r.id])||0;
+   if(S.day-previous>=12||previous===0){S.stockAlerts[r.id]=S.day;
+    note('avvisi','FAME: CIBO DISPONIBILE MA PROTETTO',`Gli abitanti di ${displayName(r.id)} non ricevono razioni sufficienti, benché esistano provviste riservate dalla consuetudine «${StockEngine.label(r.civ.last.stockPolicy)}». La popolazione riceve meno della razione stabilita. Apri «Scorte di cibo» per liberare una parte della riserva senza cambiare politica.`,r.id);}
+  }
+ if(severe&&S.day%12===0)note('avvisi','La fame si avvicina','In un campo mancano le provviste necessarie. Le attività vietate non vengono riattivate automaticamente.',null);
+ const mcDiagBeforeJourneys=DemographySeasonEngine.snapshot();
+ for(const e of [...S.expeditions]){const finished=processExpeditionDay(e);if(finished){resolveExpedition(e);S.expeditions=S.expeditions.filter(x=>x!==e);}}
+ for(const m of [...S.migrations])if(m.end<=S.day){deliverMigration(m);S.migrations=S.migrations.filter(x=>x!==m);}
+ for(const t of S.transfers){if(!t.delivered&&t.end<=S.day)deliverTransfer(t);if(t.delivered&&t.returnEnd<=S.day&&!t.returned){const h=reg(t.from),n=Math.max(0,Number(t.carriers)||0);if(h?.pop<=0&&h.abandonedTo)queueAbandonedReturn({type:'transfer',from:t.from,target:h.abandonedTo,people:n,ageManifest:t.ageManifest,started:t.started,tools:{}});else if(h)CivEngine.receivePeople(h,n,t.ageManifest,Math.max(0,S.day-(t.started||S.day)));t.returned=true;if(!movementNotice('carriers-return',{origin:t.to,destination:t.from,region:t.from,detail:`${n} portatori sono tornati in ${displayName(t.from)}.`}))note('cronaca','I portatori sono rientrati',`${n} persone sono tornate in ${displayName(t.from)}.`,t.from);}}S.transfers=S.transfers.filter(t=>!t.returned);
+ const mcDiagAfterJourneys=DemographySeasonEngine.snapshot();
+ const mcDiagEvents=(S.demographySeason?.events||[]).slice(mcDiagEventStart).map(e=>({type:e.type,count:e.count,regionId:e.regionId,context:e.context}));
+ const mcDiagExpected=mcDiagEvents.reduce((n,e)=>n+(e.type==='birth'||e.type==='arrival'?e.count:e.type==='departure'||(e.type!=='transfer'&&Object.hasOwn(S.demographySeason.deaths||{},e.type))?-e.count:0),0);
+ const mcDiagActual=mcDiagAfterJourneys.total-mcDiagStart.total;
+ if(mcDiagActual!==mcDiagExpected){
+   if(!Array.isArray(S.demographyAuditTrace))S.demographyAuditTrace=[];
+   S.demographyAuditTrace.push({day:S.day,start:mcDiagStart,beforeJourneys:mcDiagBeforeJourneys,afterJourneys:mcDiagAfterJourneys,events:mcDiagEvents,expectedDelta:mcDiagExpected,actualDelta:mcDiagActual,workDelta:mcDiagBeforeJourneys.total-mcDiagStart.total,journeyDelta:mcDiagAfterJourneys.total-mcDiagBeforeJourneys.total});
+   if(S.demographyAuditTrace.length>120)S.demographyAuditTrace.shift();
+   console.error('[MioCiv:demography:trace]',S.demographyAuditTrace.at(-1));
+ }
+ DemographySeasonEngine.recordDay();
+ SeasonalNoticeEmitter.winterWarning();
+ if(daySeason()===1){SeasonalNoticeEmitter.changed();S.lastGlobalPop=populations();}
+ 
+ SocialEngine.tick();
+ EventLab.processDeferred();
+ EventAdapter.evaluateNow();
+ EventLab.evaluateNow();
+ MetricsEngine.capture();
+ return !S.expeditionReports.length&&!S.pending;
+}
+function advance(days,auto=false){
+ if(S.expeditionReports.length){showExpeditionReport();return;}
+ if(S.pending){modalEvent();return;}
+ if(!auto)pause();
+ const maximum=Math.min(days,720);
+ for(let i=0;i<maximum;i++)if(!tick())break;
+ save(true);renderAll();
+ if(S.expeditionReports.length)showExpeditionReport();
+ else if(S.pending){modalEvent();}
+}
+function updateMapSubtitle(){let known=Object.values(S.regions).filter(r=>r.known>0).length,inh=Object.values(S.regions).filter(r=>r.pop>0).length;$('mapHeadline').textContent=inh>1?'I fuochi si moltiplicano':known>4?'Le terre prendono forma':'Dove comincia il cammino';$('mapSubline').textContent=`${known} regioni conosciute · ${inh} ${inh===1?'campo abitato':'campi abitati'} · molte storie ancora da scoprire.`}
+function renderAll(){renderHeader();renderPriorities();renderRight();updateMapSubtitle();renderMap();if(!$('regionDrawer').hidden)renderDrawer();renderSpeed();renderRegionLab()}
+function handleAction(action){closeMenu();switch(action){case'observe':renderDrawer();break;case'explore':showExplore();break;case'rename':showRename();break;case'settle':showSettle();break;case'migrate':showMigrate();break;case'relocate':showRelocateCamp();break;case'transfer':showTransfer();break;case'set-local':{let r=reg(ui.selected);r.local={priorities:{},harvest:{},hunt:{},extraction:{},policy:null};renderDrawer();save();break;}case'reset-local':reg(ui.selected).local=null;renderDrawer();save();break;}}
+function mapPanBounds(){const worldW=1710,worldH=740,viewW=1100,viewH=740,margin=70;return {minX:Math.min(margin,viewW-worldW*ui.zoom-margin),maxX:margin,minY:Math.min(margin,viewH-worldH*ui.zoom-margin),maxY:margin};}
+function constrainMapPan(){const b=mapPanBounds();ui.panX=clamp(ui.panX,b.minX,b.maxX);ui.panY=clamp(ui.panY,b.minY,b.maxY);}
+function panZoom(n){const oldZoom=ui.zoom,newZoom=clamp(oldZoom+n,.8,2.2),cx=550,cy=370;ui.panX=cx-(cx-ui.panX)*(newZoom/oldZoom);ui.panY=cy-(cy-ui.panY)*(newZoom/oldZoom);ui.zoom=newZoom;constrainMapPan();$('mapWorld').setAttribute('transform',`translate(${ui.panX} ${ui.panY}) scale(${ui.zoom})`)}
+function exportGame(){if(!canSave()){announce('Completa la decisione prima di esportare.');return;}const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`MioCiv_demo_giorno_${S.day}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),500);announce('Partita esportata in formato JSON.');}
+function bind(){
+ $('workTutorialBtn').onclick=()=>WorkTutorial.start();
+ $('brand').onclick=()=>showInfo('population');$('populationBtn').onclick=()=>showInfo('population');$('foodBtn').onclick=()=>showInfo('food');$('materialsPanel').onclick=()=>showInfo('materials');$('workBtn').onclick=()=>WorkDashboard.show();$('moraleBtn').onclick=()=>showInfo('morale');$('settingsBtn').onclick=showSettings;$('societyBtn').onclick=showSociety;$('projectsBtn').onclick=()=>ProjectCenter.show();$('policiesBtn').onclick=showPolicies;$('expeditionsBtn').onclick=showExpeditions;
+ $('toggleLeft').onclick=()=>{const w=$('app').querySelector('.workspace');w.classList.toggle('left-collapsed');if(innerWidth<=1050)w.classList.add('right-collapsed')};
+ $('toggleRight').onclick=()=>{const w=$('app').querySelector('.workspace');w.classList.toggle('right-collapsed');if(innerWidth<=1050)w.classList.add('left-collapsed')};
+ $('regionClose').onclick=()=>{$('regionDrawer').hidden=true;ui.selected=null;renderMap()};$('closeModal').onclick=()=>{if(S.pending&&ui.modal==='event'){announce('La storia non può proseguire finché non scegli.');return;}closeModal();};$('overlay').addEventListener('click',e=>{if(e.target===$('overlay')&&(!S.pending||ui.modal!=='event'))closeModal()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();if(!S.pending||ui.modal!=='event')closeModal();}if(e.key===' '&&ui.modal!=='tutorial'&&e.target.tagName!=='INPUT'&&e.target.tagName!=='SELECT'){e.preventDefault();S.speed?pause(true):setSpeed(ui.lastManualSpeed||1)}});
+ document.addEventListener('click',e=>{const t=e.target.closest('[data-trial-jump],[data-trial-defer],[data-trial-select],[data-trial-resume],[data-trial-abandon],#openSuspendedTrials,[data-resume-shelters],#cancelRelocatePreparation,[data-action],[data-open],[data-policy],[data-ration],[data-stock-release],[data-stock-open],[data-tab],[data-close],[data-feed],[data-event],[data-choice],[data-ack-discovery],[data-hunt],[data-setting],[data-view-region],[data-exp-region],[data-exp-log],[data-work-tutorial],[data-attention],#ackExpedition,#continueExpedition,#startExpedition,#releaseExpeditionFood,#confirmRename,#confirmSettle,#confirmRelocate,#confirmTransfer,#exportBtn,#importBtn,#resetBtn,#confirmNewWorld,#originContinue,#readOrigin,#replayTutorial,#toggleTutorialPermanent,#tutorialNext,#tutorialPrevious,#tutorialSkip,#manageUniversalRegistry,#exportUniversalRegistry,#manageEventPacks,#installEventPack,#removeEventPack,#manageNativeTexts,#importNativeTexts,#exportNativeTextsBackup,#clearNativeTexts,#manageStableTexts,#importStableTexts,#exportStableTexts,#clearStableTexts,#manageUnifiedCatalog44,#showEventDiagnostics,#backEventToolsMenu,#backFromEventDiagnostics,#backFromUnifiedCatalog44,#importUnifiedCatalog44,#manageUnifiedEvents,#manageEventLab,#importEventLab,#toggleEventLab,#exportEventDiagnostic,#importUnifiedEvents,#toggleUnifiedEvents,#resetUnifiedEvents,#policyGuideReplay,#policyGuideOpen,#policyGuideClose,#policyGuideCareJump,[data-open-equipment],#backToCraftDirective,#openPeopleNeeds,#goMainMenu,#openDeveloperSettings,#devResetMenu,#devAddSeeds,#devAuthorizeSowing,#devSow,#devSaveSkills,[data-dev-botany],[data-dev-tech]');if(!t){if(!e.target.closest('#contextMenu'))closeMenu();return;}
+   if(t.id==='policyGuideReplay'){showPolicies(true);return;}
+   if(t.id==='policyGuideOpen'){showPolicyGuide();return;}
+   if(t.id==='policyGuideClose'){showPolicies(ui.policiesGuided);return;}
+   if(t.id==='policyGuideCareJump'){$('policyCareSection')?.scrollIntoView({block:'start',behavior:'smooth'});return;}
+   if(t.id==='manageUniversalRegistry'){UniversalEventRegistry.show();return;}
+   if(t.id==='exportUniversalRegistry'){UniversalEventRegistry.exportManifest();return;}
+   if(t.id==='manageEventPacks'){EventAdapter.showManager();return;}
+   if(t.id==='manageStableTexts'){NativeSlots.manager();return;}
+   if(t.id==='manageUnifiedCatalog44'){UnifiedCatalog44.manager();return;}
+   if(t.id==='showEventDiagnostics'){EventActivationInspectorFix4.show();return;}
+   if(t.id==='backFromEventDiagnostics'){showEventToolsMenu();return;}
+   if(t.id==='backFromUnifiedCatalog44'){showEventToolsMenu();return;}
+   if(t.id==='importUnifiedCatalog44'){if(!S.pending)$('unifiedCatalogFile44').click();return;}
+   if(t.id==='manageUnifiedEvents'){UnifiedCatalog44.manager();return;}
+   if(t.id==='manageEventLab'){EventLab.manager();return;}
+   if(t.id==='exportEventDiagnostic'){EventLab.exportDiagnostic();return;}
+   if(t.id==='importEventLab'){if(!S.pending)$('eventLabFile').click();return;}
+   if(t.id==='toggleEventLab'){try{const active=EventLab.enable();EventLab.manager();announce(active?'Eventi laboratorio attivi dalla prossima alba.':'Nuove attivazioni sospese.');}catch(err){announce(err.message)}return;}
+   if(t.id==='importUnifiedEvents'){if(!S.pending)$('unifiedEventsFile').click();return;}
+   if(t.id==='toggleUnifiedEvents'){UnifiedEvents.toggle();UnifiedEvents.manager();return;}
+   if(t.id==='resetUnifiedEvents'){if(confirm('Ripristinare i cinque eventi v4 predefiniti?')){UnifiedEvents.reset();UnifiedEvents.manager();}return;}
+   if(t.id==='importStableTexts'){if(!S.pending)$('stableTextFile').click();return;}
+   if(t.id==='exportStableTexts'){NativeSlots.export();return;}
+   if(t.id==='clearStableTexts'){if(S.pending)return;if(confirm('Ripristinare i testi originali collegati con ID stabile?')){NativeSlots.clear();NativeSlots.manager();}return;}
+   if(t.id==='manageNativeTexts'){NativeNarratives.manager();return;}
+   if(t.id==='importNativeTexts'){if(!S.pending)$('nativeTextFile').click();return;}
+   if(t.id==='exportNativeTextsBackup'){NativeNarratives.export();return;}
+   if(t.id==='clearNativeTexts'){if(S.pending)return;if(confirm('Ripristinare tutti i testi originali del gioco? L’Atlante e le sue schede non verranno modificati.')){NativeNarratives.clear();NativeNarratives.manager();}return;}
+   if(t.id==='installEventPack'){if(!S.pending)$('eventPackFile').click();return;}
+   if(t.id==='removeEventPack'){if(S.pending)return;if(!confirm('Disattivare gli eventi importati? Le loro attivazioni verranno cancellate.'))return;S.eventPack={schema:EventAdapter.schema,name:'',events:[],ledger:{},skipped:[],importDay:null};save();EventAdapter.showManager();return;}
+   if(t.dataset.trialJump||t.id==='openSuspendedTrials'){SuspendedTrials.show();return;}
+   if(t.dataset.trialDefer){SuspendedTrials.offer(null,'Seleziona la prova che vuoi rinviare.');return;}
+   if(t.dataset.trialSelect!==undefined){SuspendedTrials.suspend(Number(t.dataset.trialSelect));return;}
+   if(t.dataset.trialResume!==undefined){SuspendedTrials.resume(Number(t.dataset.trialResume));return;}
+   if(t.dataset.trialAbandon!==undefined){SuspendedTrials.abandon(Number(t.dataset.trialAbandon));return;}
+   if(t.dataset.attention){const kind=t.dataset.attention;if(kind==='expeditions')showExpeditions();else if(kind==='hunting')showDirective('caccia');else if(['population','food','morale'].includes(kind))showInfo(kind);return;}
+    if(t.dataset.workTutorial){const task=t.dataset.workTutorial;if(task==='observe')WorkTutorial.observe();else if(task==='finish')WorkTutorial.finish();else if(task==='exit')WorkTutorial.exit();else WorkTutorial.show(Number(task));return}
+   if(t.dataset.action){handleAction(t.dataset.action);return}if(t.dataset.open){showDirective(t.dataset.open);return}if(t.dataset.policy){if(!StockEngine.known(t.dataset.policy))return;S.policy=t.dataset.policy;save();renderAll();const previousScroll=$('overlay').querySelector('.modal')?.scrollTop||0;showPolicies(ui.policiesGuided);$('overlay').querySelector('.modal').scrollTop=previousScroll;announce('Politica delle scorte aggiornata: la nuova regola verrà applicata dalla prossima alba.');return}
+   if(t.dataset.stockRelease){const [id,days]=t.dataset.stockRelease.split('|'),r=reg(id);if(!r)return;
+     const released=StockEngine.release(r,days);save();renderAll();showPolicies(ui.policiesGuided);
+     announce(released>0?`Hai reso prelevabile una parte delle scorte di ${displayName(id)} senza cambiare politica.`:'Non ci sono riserve protette da aprire.');return}
+   if(t.dataset.ration){if(!RationPolicy.valid(t.dataset.ration))return;S.rationPolicy=t.dataset.ration;save();renderAll();showPolicies(ui.policiesGuided);announce('Razioni del popolo aggiornate: la decisione sarà applicata dalla prossima alba.');return}
+   if(t.dataset.stockOpen){const r=reg(t.dataset.stockOpen);if(!r)return;const released=StockEngine.release(r,'tutto');save();renderAll();showInfo('food');announce(released>0?'Hai liberato le scorte protette: la politica resta in vigore.':'Nessuna scorta protetta da liberare.');return}if(t.dataset.tab){ui.tab=t.dataset.tab;$('feed').scrollTop=0;renderRight();return}if(t.dataset.ackDiscovery){acknowledgeDiscovery();return}if(t.dataset.close){closeModal();return}if(t.dataset.expLog){showExpeditionLog(t.dataset.expLog);return}if(t.dataset.expRegion){showExpeditionDetails(t.dataset.expRegion);return}if(t.dataset.viewRegion){openRegionFromEvent(t.dataset.viewRegion);return}if(t.dataset.feed){showFeedEvent(t.dataset.feed);return}if(t.dataset.event){modalEvent();return}if(t.dataset.choice!==undefined){resolveEvent(Number(t.dataset.choice));return}if(t.dataset.setting){let k=t.dataset.setting;S.settings[k]=!S.settings[k];t.classList.toggle('on',S.settings[k]);save();renderHeader();renderRight();renderDrawer();renderRegionLab();return}
+if(t.id==='continueExpedition'){continueExploringRegion();return}if(t.id==='ackExpedition'){acknowledgeExpeditionReport();return}if(t.id==='releaseExpeditionFood'){releaseExpeditionFood();return}if(t.id==='startExpedition'){startExpedition();return}if(t.id==='confirmRename'){let name=$('newRegionName')?.value.trim()||'';if(!name){announce('Inserisci un nome valido.');return;}reg(ui.selected).customName=name.slice(0,35);reg(ui.selected).nameKnown=true;note('cronaca','Un luogo riceve un nome',`La comunità chiama questa terra ${name.slice(0,35)}.`,ui.selected);closeModal();save();renderAll();return}if(t.id==='confirmSettle'){confirmSettle();return}if(t.dataset.resumeShelters){const r=reg(t.dataset.resumeShelters);if(!r||r.pop<=0)return;const c=CivEngine.ensure(r);if(c.shelterRelocation){announce('Annulla prima la preparazione della migrazione.');return;}c.shelterDismantleTarget=0;c.shelterConstructionSuspended=false;save();showDismantleShelters();announce('La costruzione automatica dei ripari è nuovamente disponibile.');return;}if(t.id==='cancelRelocatePreparation'){cancelRelocatePreparation();return}if(t.id==='confirmRelocate'){confirmRelocateCamp();return}if(t.id==='confirmTransfer'){confirmTransfer();return}if(t.hasAttribute('data-open-equipment')){showEquipmentPriorities();return}if(t.id==='backToCraftDirective'){showCraftDirective();return}if(t.id==='openPeopleNeeds'){showPeopleNeeds();return}if(t.id==='exportBtn'){exportGame();return}if(t.id==='importBtn'){if(!canSave()){announce('Completa la decisione prima di importare.');return;}$('importFile').click();return}if(t.id==='readOrigin'){closeModal();S.origin.seen=false;OriginEngine.show();return}if(t.id==='toggleTutorialPermanent'){TutorialPreference40.set(!TutorialPreference40.enabled());TutorialPreference40.apply();save(true);showSettings();return;}if(t.id==='replayTutorial'){closeModal();TutorialEngine.start(true);return;}if(t.id==='tutorialNext'){TutorialEngine.next();return;}if(t.id==='tutorialPrevious'){TutorialEngine.previous();return;}if(t.id==='tutorialSkip'){TutorialEngine.skip();return;}if(t.id==='originContinue'){closeModal();TutorialEngine.start();return}if(t.id==='devResetMenu'){closeModal();mainMenuShow();return}
+if(S.devMode&&t.dataset.devBotany){
+ const r=devRegion(),c=CivEngine.ensure(r),id=t.dataset.devBotany;
+ for(const k of ['recognized','foodUse','reproduction','seasonality'])BotanicalKnowledge.learn(c,id,k);
+ devCommit();return;
+}
+if(S.devMode&&t.id==='devAddSeeds'){
+ const r=devRegion(),id=$('devSpecies')?.value,amount=Number($('devSeedAmount')?.value);
+ if(!TerritorialCrops.species[id]||!Number.isFinite(amount)||amount<=0){announce('Quantità di sementi non valida.');return;}
+ FoodLotEngine.add(r,'developer','seedsGrains',amount,'fresh',id);FoodLotEngine.sync(r);
+ devCommit();return;
+}
+if(S.devMode&&t.id==='devAuthorizeSowing'){
+ const tech=TechnologyEngine.ensure('semina-intenzionale');
+ if(!tech){announce('Tecnologia non disponibile nel motore.');return;}
+ tech.experimentAvailable=true;devCommit();return;
+}
+if(S.devMode&&t.id==='devSow'){
+ const r=devRegion(),id=$('devSpecies')?.value,amount=Number($('devSowAmount')?.value);
+ const result=TerritorialCrops.sow(r,id,amount);
+ if(!result.ok){announce(result.reason);return;}
+ devCommit();return;
+}
+if(t.dataset.devTech){if(!S.devMode)return;TechnologyEngine.discover(t.dataset.devTech);save(true);renderAll();devControls();return}
+if(t.id==='devSaveSkills'){if(!S.devMode)return;const r=reg(ui.selected)||Object.values(S.regions).find(x=>x.pop>0),c=CivEngine.ensure(r);document.querySelectorAll('[data-dev-skill]').forEach(x=>{c.skills[x.dataset.devSkill]=clamp(Number(x.value)||0,0,100)});save(true);renderAll();devControls();return}
+if(t.id==='backEventToolsMenu'){closeModal();mainMenuShow();return}if(t.id==='openDeveloperSettings'){showDeveloperSetup(false);return}if(t.id==='goMainMenu'){closeModal();mainMenuShow();return}if(t.id==='resetBtn'){showNewWorldDialog();return}if(t.id==='confirmNewWorld'){if(!canSave())return;const mode=$('worldMode')?.value==='excel'?'excel':'procedurale',seed=($('worldSeed')?.value||'').trim()||WorldGen.defaultSeed();if(!confirm('Creare un nuovo mondo? La partita attuale sarà sostituita.'))return;pause();ui.reportOpen=false;ui.modal=null;$('overlay').hidden=true;document.getElementById('newGameScreen').hidden=true;S=baseState(mode,seed,$('originType')?.value||'auto',launchAsDeveloper&&applyDevDraftOnLaunch&&devDraft?devDraft.population:40);S.devMode=launchAsDeveloper;document.getElementById('devBanner').hidden=!S.devMode;S.demographySeason=DemographySeasonEngine.initial();TutorialPreference40.apply();const atlasRestored=AtlasPersistentLibrary.applyTo(S);OriginEngine.activate();if(S.devMode&&applyDevDraftOnLaunch&&devDraft){applyDeveloperSetup(true);}devDraft=null;launchAsDeveloper=false;applyDevDraftOnLaunch=false;MetricsEngine.capture();ui.selected='r1';ui.zoom=1;ui.panX=0;ui.panY=0;ui.previousSpeed=null;ui.resumeOnClose=false;ui.reportOpen=false;save();refreshRegionLabSelect();ui.zoom=1;ui.panX=0;ui.panY=0;ui.selected='r1';focusRegion('r1',1);renderDrawer();renderAll();if(S.devMode){S.origin.seen=true;save(true);}else{OriginEngine.show();TutorialEngine.start();}announce((mode==='excel'?'Scenario Excel ripristinato.':'Mondo procedurale creato · seed '+S.world.seed)+(atlasRestored?' · eventi e istituzioni Atlante mantenuti':''));return}
+ });
+ document.addEventListener('change',e=>{const t=e.target;if(t.dataset.herdField){const y=$('regionDrawer').scrollTop;const ok=setHerdDirectiveC(t.dataset.herdRegion,t.dataset.herdName,t.dataset.herdField,t.value);renderDrawer();$('regionDrawer').scrollTop=y;announce(ok?'Direttiva della mandria registrata.':'Direttiva non applicata.');return;}if(t.dataset.tutorialKind){WorkTutorial.select(t.dataset.tutorialKind,t.dataset.tutorialKey,t.value,t.dataset.tutorialRegion||null);return;}
+ if(t.dataset.shelterDismantle){const r=reg(t.dataset.shelterDismantle);if(!r||r.pop<=0)return;const c=CivEngine.ensure(r);const amount=Number(t.value);if(!Number.isFinite(amount)||amount<0||amount>c.infrastructure.ripari+.001)return;if(c.shelterRelocation){announce('La preparazione alla migrazione è in corso: annullala prima di modificare lo smontaggio.');return;}c.shelterDismantleTarget=amount;c.shelterConstructionSuspended=amount>0;save();showDismantleShelters();announce(amount>0?'Smontaggio collettivo programmato: lavoro sottratto alle mansioni ordinarie.':'Smontaggio annullato e costruzione automatica ripristinata.');return;}
+ if(t.dataset.experimentTechnology){const id=t.dataset.experimentTechnology;if(!TechnologyEngine.authorize(id,t.value==='1')){announce('Sperimentazione non disponibile.');return;}save();const panel=$('craftSettings');const region=$('craftRegionSelect')?.value||ui.selected;if(panel&&region)panel.innerHTML=craftRegionSettings(region);announce(t.value==='1'?'Sperimentazione autorizzata.':'Sperimentazione sospesa.');return;}if(t.id==='craftRegionSelect'){const panel=$('craftSettings');if(panel)panel.innerHTML=craftRegionSettings(t.value);return;}if(t.dataset.craftPriority){const [kind,key]=t.dataset.craftPriority.split(':');if(!setCraftPriority(t.dataset.craftRegion,kind,key,Number(t.value))){announce('Produzione non disponibile.');const panel=$('craftSettings');if(panel)panel.innerHTML=craftRegionSettings(t.dataset.craftRegion);return;}const panel=$('craftSettings');if(panel)panel.innerHTML=craftRegionSettings(t.dataset.craftRegion);renderRegionLab();announce('Priorità produttiva salvata.');return;}if(t.id==='moveFrom'){showMovePeople(!!ui.moveFounding,t.value,!!ui.moveTotal);return;}if(t.id==='movePeople'||t.id==='transferPeople'||t.dataset.cargo){if($('movePreview'))updateMovePreview();if($('relocatePreview'))updateRelocatePreview();if($('transferPreview'))updateTransferPreview();return;}if(t.id==='relocateTo'){updateRelocatePreview();return;}if(t.id==='transferTo'){updateTransferPreview();return;}if(t.id==='crewExp'||t.id==='objectiveExp'||t.id==='depthExp'||t.id==='supplyExp'){updateExpeditionPreview();return;}if(t.dataset.workAccess){const key=t.dataset.workAccess,rule=t.value;
+   if(!WorkCustom.change(key,rule)){WorkCustom.show();return;}
+   save();renderAll();WorkCustom.show();announce('Consuetudine registrata: le assegnazioni cambieranno dalla prossima alba.');return;
+  }if(t.dataset.p){S.priorities[t.dataset.p]=Number(t.value);save();renderPriorities();return;}if(t.dataset.harvest){S.harvest[t.dataset.harvest]=Number(t.value);save();return;}if(t.dataset.huntPriority){const sp=t.dataset.huntPriority;S.hunt[sp]=huntPriority(t.value);for(const r of Object.values(S.regions))HuntingWatch.reset(r.id,sp);save();renderRight();return;}if(t.dataset.extractGlobal){const key=t.dataset.extractMaterial;if(!['materiali','argilla','pietra','sale'].includes(key))return;S.extraction[key]=huntPriority(t.value);save();renderRegionLab();return;}if(t.dataset.extractLocal){const key=t.dataset.extractMaterial;if(!['materiali','argilla','pietra','sale'].includes(key))return;const r=reg(t.dataset.extractLocal);if(!r?.local)return;setLocalDirective(r.id,'extraction',key,t.value);save();renderDrawer();return;}if(t.dataset.localKind){const id=t.dataset.localRegion,key=t.dataset.localKey||'';setLocalDirective(id,t.dataset.localKind,key,t.value);if(t.dataset.localKind==='hunt')HuntingWatch.reset(id,key);save();renderRight();const y=$('regionDrawer').scrollTop,localY=$('regionDrawer').querySelector('.local-regional-controls')?.scrollTop||0;renderDrawer();$('regionDrawer').scrollTop=y;const box=$('regionDrawer').querySelector('.local-regional-controls');if(box)box.scrollTop=localY;renderRegionLab();return;}});
+ document.addEventListener('input',e=>{if(e.target.id==='movePeople'||e.target.id==='transferPeople'||e.target.dataset.cargo){if($('movePreview'))updateMovePreview();if($('relocatePreview'))updateRelocatePreview();if($('transferPreview'))updateTransferPreview();}});
+ $('unifiedCatalogFile44').onchange=async e=>{
+  const file=e.target.files?.[0];if(!file)return;
+  try{
+   if(S.pending)throw Error('Completa prima la decisione.');
+   if(file.size>2000000)throw Error('File oltre 2 MB.');
+   const raw=JSON.parse(await file.text());
+   if(raw?.schema==='miociv-atlas-project/1.0'){
+    const pack=MioCivAtlasProject.validate(raw),events=pack.events.events.length,institutions=pack.institutions.institutions.length;
+    if(!confirm(`Importare il progetto Atlante completo con ${events} eventi e ${institutions} istituzioni? Sarà usato anche nelle nuove partite.`))return;
+    MioCivAtlasProject.install(pack);AtlasPersistentLibrary.save(pack);if(S.eventLab)S.eventLab.enabled=true;save(true);renderAll();UnifiedCatalog44.manager();announce(`Progetto Atlante importato: ${events} eventi e ${institutions} istituzioni. Disponibile anche nelle nuove partite.`);return;
+   }
+   const migration=UnifiedCatalog44.importable(raw),checked=migration.checked;
+   if(!confirm(`Importare ${checked.events.length} eventi? Il catalogo configurabile attuale verrà sostituito.`))return;
+   const count=UnifiedCatalog44.install(checked);if(S.eventLab)S.eventLab.enabled=true;save(true);renderAll();UnifiedCatalog44.manager();announce(`Importati ${count} eventi nel catalogo Studio.`);
+  }catch(error){announce('Catalogo Studio rifiutato: '+error.message);}finally{e.target.value='';}
+ };
+ $('eventLabFile').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{if(S.pending)throw Error('Completa prima la decisione.');if(file.size>300000)throw Error('Laboratorio oltre 300 KB.');const raw=JSON.parse(await file.text());const count=EventLab.install(raw);EventLab.manager();announce('Importati '+count+' eventi. Puoi attivarli nel pannello del laboratorio.');}catch(error){announce('Laboratorio rifiutato: '+error.message);}finally{e.target.value='';}};
+ $('unifiedEventsFile').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{if(S.pending)throw Error('Completa prima la decisione obbligatoria.');if(f.size>2000000)throw Error('Il file supera 2 MB.');const raw=JSON.parse(await f.text()),checked=UnifiedEvents.clean(raw);if(!confirm('Importare '+checked.events.length+' eventi v4? Verrà sostituita solo la definizione narrativa v4, non le regole del gioco.'))return;const count=UnifiedEvents.install(checked);renderAll();UnifiedEvents.manager();announce('Importati '+count+' eventi unificati v4.');}catch(error){announce('Pacchetto v4 rifiutato: '+error.message);}finally{e.target.value='';}};
+ $('stableTextFile').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{
+  if(S.pending)throw Error('Completa prima la decisione obbligatoria.');
+  if(f.size>5000000)throw Error('Il JSON supera 5 MB.');
+  const raw=JSON.parse(await f.text()),checked=NativeSlots.clean(raw);
+  if(!checked.patches.length)throw Error('Nessun identificatore narrativo valido trovato.');
+  if(!confirm(`Importare ${checked.patches.length} testi con ID stabile? ${checked.ignored} campi non validi ignorati. Il precedente pacchetto STABILE verrà sostituito.`))return;
+  const result=NativeSlots.install(raw,f.name);renderAll();NativeSlots.manager();announce(`Importati ${result.accepted} testi con ID stabile; ${result.ignored} ignorati.`);
+ }catch(error){announce('Importazione ID stabili non riuscita: '+error.message);}finally{e.target.value='';}};
+ $('nativeTextFile').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{
+  if(S.pending)throw Error('Completa prima la decisione obbligatoria.');
+  if(f.size>5000000)throw Error('Il file dei testi supera il limite di 5 MB.');
+  const raw=JSON.parse(await f.text()),check=NativeNarratives.clean(raw);
+  if(!check.patches.length)throw Error('Non contiene sostituzioni narrative applicabili.');
+  if(!confirm(`Importare ${check.patches.length} modifiche ai testi originali? ${check.ignored} elementi non sicuri o incompatibili verranno scartati. Il precedente pacchetto testi sarà sostituito, senza cambiare le regole di gioco.`))return;
+  const result=NativeNarratives.install(raw,f.name);renderAll();NativeNarratives.manager();announce(`Testi importati: ${result.accepted} modifiche memorizzate, ${result.ignored} scartate. Le corrispondenze saranno applicate quando appariranno gli eventi.`);
+ }catch(error){announce('Importazione testi non riuscita: '+error.message);}finally{e.target.value='';}};
+ $('eventPackFile').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{if(S.pending)throw Error('Completa prima la decisione pendente.');if(f.size>4000000)throw Error('Il pacchetto supera 4 MB.');const raw=JSON.parse(await f.text());const tested=EventAdapter.sanitize(raw);if(!tested.good.length)throw Error('Non ci sono nuovi eventi eseguibili. Le schede originali dell’Atlante sono documentali.');if(tested.good.some(e=>S.unifiedCatalog.events.some(d=>d.id===e.id)||Object.hasOwn(S.eventLab.ledger,e.id)))throw Error('Un ID del pacchetto storico è già usato dal catalogo unico o dal registro decisioni: importazione bloccata.');if(!confirm(`Importare ${tested.good.length} eventi eseguibili? ${tested.skips.length} schede saranno escluse. Le attivazioni del pacchetto precedente saranno sostituite.`))return;const count=EventAdapter.install(raw,f.name);save(true);closeModal();renderAll();announce(`Pacchetto importato: ${count.accepted} eventi pronti, ${count.skipped} esclusi.`);if(EventAdapter.evaluateNow()){save(true);renderAll();modalEvent();}else EventAdapter.showManager();}catch(error){announce('Pacchetto rifiutato: '+error.message);}finally{e.target.value='';}};
+ $('importFile').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{const data=JSON.parse(await f.text());if(data?.schema==='miociv-event-test/1.0')throw Error('Hai selezionato il RAPPORTO di Testa evento, non una partita. In Atlante usa «Esporta partita simulata (.json)».');if(data.version!==1||!data.regions?.r1||!data.priorities)throw Error('Formato non compatibile: serve un salvataggio del Gioco, non un rapporto o un catalogo.');if(data.testScenario?.synthetic&&!confirm('Stai caricando una PARTITA DI PROVA SINTETICA. Prerequisiti e storia sono preparati artificialmente; non certificano la progressione naturale. La partita corrente sarà sostituita: hai esportato un backup?'))return;if(data.world?.defs){if(data.world.defs.length!==30&&data.world.defs.length!==10)throw Error('Geografia incompatibile');WorldGen.install(data.world);}else WorldGen.resetToLegacy();pause();S=normalizeSave(data);const fixtureResult=S.testScenario?.synthetic?window.MioCivEventTestV5?.activateImportedFixture():null;mainMenuHide();document.getElementById('newGameScreen').hidden=true;MetricsEngine.capture();ui.selected='r1';save(!!fixtureResult?.activated);closeModal();renderAll();if(fixtureResult?.activated&&S.pending)modalEvent();announce(fixtureResult?.handled?(fixtureResult.activated?'Scenario guidato caricato: evento selezionato attivato.':'Scenario caricato ma evento selezionato non attivabile: '+fixtureResult.reason):'Partita importata correttamente.');}catch(err){announce('Impossibile importare: '+err.message);}e.target.value='';};
+ document.addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey||/INPUT|SELECT|TEXTAREA/.test(e.target?.tagName||''))return;if(e.key==='1')setSpeed(1);else if(e.key==='2')setSpeed(3);else if(e.key==='3')setSpeed(5);});$('dayBtn').onclick=()=>advance(1);$('weekBtn').onclick=()=>advance(7);$('seasonBtn').onclick=()=>advance(90);$('pauseBtn').onclick=()=>pause(true);document.querySelectorAll('[data-speed]').forEach(b=>b.onclick=()=>setSpeed(Number(b.dataset.speed)));$('zoomIn').onclick=()=>panZoom(.2);$('zoomOut').onclick=()=>panZoom(-.2);$('zoomReset').onclick=()=>focusRegion(ui.selected||Object.values(S.regions).find(r=>r.pop>0)?.id||'r1',1);
+ const svg=$('worldSvg');svg.addEventListener('click',e=>{if(ui.drag?.moved===true)return;const marker=e.target.closest('.exp-map-marker');if(marker){closeMenu();showExpeditionDetails(marker.dataset.expRegion);return;}const g=e.target.closest('.region-group');if(g){closeMenu();showRegion(g.dataset.region)}});svg.addEventListener('contextmenu',e=>{e.preventDefault();const g=e.target.closest('.region-group');if(g)menuRegion(g.dataset.region,e.clientX,e.clientY)});svg.addEventListener('mousemove',e=>{const g=e.target.closest('.region-group'),tip=$('mapTooltip');if(!g||ui.drag?.moved){tip.hidden=true;return;}const r=reg(g.dataset.region);tip.hidden=false;tip.textContent=`${displayName(g.dataset.region)} · ${['Sconosciuta','Avvistata','Esplorata','Studiata'][r.known]}`;tip.style.left=`${clamp(e.clientX+15,10,innerWidth-230)}px`;tip.style.top=`${clamp(e.clientY+15,10,innerHeight-70)}px`});svg.addEventListener('mouseleave',()=>$('mapTooltip').hidden=true);
+ svg.addEventListener('wheel',e=>{e.preventDefault();panZoom(e.deltaY<0?.12:-.12)},{passive:false});svg.addEventListener('pointerdown',e=>{if(e.button!==0)return;ui.drag={x:e.clientX,y:e.clientY,px:ui.panX,py:ui.panY,moved:false}});svg.addEventListener('pointermove',e=>{if(!ui.drag)return;const dx=e.clientX-ui.drag.x,dy=e.clientY-ui.drag.y;if(Math.hypot(dx,dy)>7&&!ui.drag.moved){ui.drag.moved=true;svg.setPointerCapture(e.pointerId)}if(ui.drag.moved){const view=svg.viewBox.baseVal,scaleX=view.width/svg.getBoundingClientRect().width,scaleY=view.height/svg.getBoundingClientRect().height;const b=mapPanBounds();ui.panX=clamp(ui.drag.px+dx*scaleX,b.minX,b.maxX);ui.panY=clamp(ui.drag.py+dy*scaleY,b.minY,b.maxY);$('mapWorld').setAttribute('transform',`translate(${ui.panX} ${ui.panY}) scale(${ui.zoom})`);svg.classList.add('dragging');}});window.addEventListener('pointerup',()=>{svg.classList.remove('dragging');setTimeout(()=>{ui.drag=null},0)});
+ window.addEventListener('beforeunload',()=>{if(canSave())save();});
+}
+
+function refreshRegionLabSelect(){
+ const sel=$('regionLabSelect');if(!sel)return;
+ const prev=sel.value;sel.innerHTML='';
+ Object.entries(EXCEL_REGION_MODEL.regions).forEach(([id,d])=>{const o=document.createElement('option');o.value=id;o.textContent=`Regione ${d.excelId} · ${d.terreno} · ${d.clima}`;sel.appendChild(o)});
+ sel.value=EXCEL_REGION_MODEL.regions[prev]?prev:'r1';renderRegionLab();
+}
+function initRegionLab(){
+ const sel=$('regionLabSelect');if(!sel||sel.dataset.bound)return;
+ sel.dataset.bound='1';refreshRegionLabSelect();
+ sel.addEventListener('change',renderRegionLab);
+ $('regionLabContent').addEventListener('change',e=>{
+   const el=e.target;if(!el.dataset.economyPriority)return;
+   const [kind,key]=el.dataset.economyPriority.split(':'),r=S.regions[sel.value];
+   if(!r||r.pop<=0)return;
+   const c=CivEngine.ensure(r),cfg=kind==='equipment'?c.equipmentConfig[key]:c.infrastructureConfig[key];
+   if(!setCraftPriority(sel.value,kind,key,Number(el.value))){renderRegionLab();announce('Questa produzione non è ancora sbloccata.');return;}
+   renderRegionLab();announce('Priorità artigianato aggiornata.');
+ });
+ $('regionLabContent').addEventListener('click',e=>{
+   if(e.target?.id==='directBreedingAttempt'){
+    const r=S.regions[sel.value],name=$('directBreedingSpecies')?.value;
+    if(!r||!name||!DirectBreedingAttempt557.eligible(S,r,name))return;
+    if(!S.directBreedingPlans||typeof S.directBreedingPlans!=='object')S.directBreedingPlans={};
+    S.directBreedingPlans[r.id]=name;
+    note('cronaca','Avvicinamento diretto pianificato','La comunità tenterà di avvicinare '+name+' nella prossima alba, riservando lavoro alle coorti autorizzate.',r.id);
+    save();renderRegionLab();return;
+   }
+   if(e.target?.id==='captureAnimal'){if(!BreedingDiscovery.known())return;const r=S.regions[sel.value],name=$('captureSpecies')?.value;if(!r||!name)return;const result=CaptureEngine.attempt(r,sel.value,name,2);note(result.ok?'successo':'avviso',result.ok?'Cattura riuscita':'Cattura fallita',result.text,sel.value);save();renderAll();renderRegionLab();return;}
+   if(e.target?.id!=='seedHerdDebug')return;
+   const rid=sel.value||'r1',r=S.regions[rid];
+   if(!r||r.pop<=0){announce('Il test richiede un insediamento.');return;}
+   const wild=FaunaEngine.ensure(r,rid).populations.Mucca;
+   if(!wild||wild.value<10){announce('Non sono disponibili 10 mucche selvatiche.');return;}
+   const c=CivEngine.ensure(r);wild.value-=10;
+   const h=LivestockEngine.normalize(c).Mucca||{count:0,knowledge:30,breedingSkill:10,careShare:0,grazing:true,slaughter:false,historicMax:0};
+   h.count+=10;h.historicMax=Math.max(h.historicMax,h.count);c.herds.Mucca=h;DomesticationProgressA.get(S,'Mucca').unlocked=true;BreedingDiscovery.mark();
+   if(!S.priorities.allevamento)S.priorities.allevamento=2;
+   if(!S.harvest.foraggio)S.harvest.foraggio=2;
+   save();renderAll();announce('TEST: 10 mucche trasferite dalla fauna selvatica alla mandria.');
+ });renderRegionLab();
+}
+function regionFieldCropsHtml(r){
+ // Visualizzazione del solo stato territoriale persistente; non avanza il motore.
+ const fields=r?.fieldCrops&&typeof r.fieldCrops==='object'?r.fieldCrops:{};
+ const rows=Object.entries(fields).filter(([id,c])=>TerritorialCrops.species[id]&&c&&typeof c==='object');
+ const title='<div class="region-lab-section-title">Colture<span class="region-lab-subtitle">Campi seminati, crescita, cura e mietitura nel territorio</span></div>';
+ if(!rows.length)return title+'<div class="region-lab-note">Nessuna coltura attualmente seminata in questa regione.</div>';
+ const pct=n=>fmt(clamp(Number(n)||0,0,1)*100,1)+'%';
+ return title+rows.map(([id,c])=>{
+  const species=TerritorialCrops.species[id],name=BotanicalSpeciesCatalog[id]?.name||id;
+  const age=Math.max(0,Number(c.age)||0),growth=species.growthDays;
+  const mature=age>=growth,waiting=c.harvestRemaining!==undefined;
+  const progress=clamp(age/growth,0,1);
+  const care=c.lastCare&&typeof c.lastCare==='object'?c.lastCare:null;
+  const status=waiting?(Number(c.harvestRemaining)>1e-9?'Mietitura in corso':'Mietitura completata'):(mature?'Matura — in attesa di mietitura':'In crescita');
+  const harvested=Math.max(0,Number(c.harvestWork)||0);
+  const remaining=waiting?fmt(c.harvestRemaining,2):'da determinare alla maturazione';
+  return `<details class="region-lab-note" style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">${esc(name)} · ${esc(status)} · condizione ${pct(c.condition)}</summary>
+    <div style="padding-top:9px;line-height:1.8">
+     <b>Sementi utilizzate:</b> ${fmt(c.seeds,2)} · <b>Avanzamento:</b> ${fmt(age,0)}/${fmt(growth,0)} albe (${pct(progress)})<br>
+     <b>Condizione:</b> ${pct(c.condition)} · <b>Stagione di mietitura:</b> ${esc(species.harvestSeason)}<br>
+     <b>Cura accumulata:</b> ${fmt(c.careDays,0)} albe, ${fmt(c.careWork,2)} unità di lavoro<br>
+     <b>Ultima cura:</b> ${care?`alba ${fmt(care.day,0)} · ${fmt(care.work,2)}/${fmt(care.required,2)} lavoro · copertura ${pct(care.coverage)} · efficacia ${pct(care.efficiency)} · protezione ${pct(care.protection)}`:'nessuna registrazione'}<br>
+     <b>Già mietuto:</b> ${fmt(harvested,2)} · <b>Ancora da mietere:</b> ${remaining}<br>
+     <b>Pressioni naturali (stato del campo):</b><br>
+     ${[['weeds','Erbacce'],['pests','Parassiti'],['animals','Animali selvatici'],['disease','Malattie vegetali']].map(([key,label])=>`${label}: ${pct(c.pressures?.[key])}`).join(' · ')}<br>
+     <small>Valori di simulazione del campo, non diagnosi botaniche della comunità. Le pressioni influenzano già la condizione; il danno non viene conteggiato una seconda volta nella resa.</small>
+    </div></details>`;
+ }).join('');
+}
+
+function renderRegionLab(){
+ const sel=$('regionLabSelect'),box=$('regionLabContent');if(!sel||!box)return;
+ const id=sel.value||'r1',d=EXCEL_REGION_MODEL.regions[id];if(!d)return;
+ const v036WasOpen=Boolean(box.querySelector('details')?.open);
+ const existing=S?.regions?.[id],eco=existing?.ecology||RegionEngine.createState(id),regen=RegionEngine.dailyRegeneration(id,seasons[season()],eco);
+ const knowledge=RegionEngine.knowledge(d.esplorazione);const cv=existing?.civ?CivEngine.ensure(existing):null;
+ const fishingDiagnostic=FishingEngine.ensure(existing,id),expectedWaterLevel=FishingEngine.waterLevel(d),waterIssues=[];
+ if(Number(fishingDiagnostic.waterLevel)!==Number(expectedWaterLevel))waterIssues.push(`livello geografico ${expectedWaterLevel}, motore pesca ${fishingDiagnostic.waterLevel}`);
+ if((expectedWaterLevel>0)!==(Number(fishingDiagnostic.inlandMax)>0))waterIssues.push(`presenza di acque interne e capacità di pesca non concordano`);
+ if(expectedWaterLevel===0&&Number(fishingDiagnostic.inland)>1e-8)waterIssues.push(`biomassa interna presente senza acque interne riconosciute`);
+ if(Number(fishingDiagnostic.inland)>Number(fishingDiagnostic.inlandMax)+1e-8)waterIssues.push(`biomassa interna superiore al massimo regionale`);
+ const waterDiagnosticHtml=S.settings.technical&&waterIssues.length?`<div class="region-lab-note" style="border-left-color:#a34d37;color:#e7b6a5"><b>Incoerenza nelle acque interne</b> · ${waterIssues.map(esc).join(' · ')}</div>`:'';
+ const cards=['commestibile','foraggio','legname','medicinale'].map(k=>{const x=eco.resources[k];return `<div class="region-lab-card"><b>${GOODS[k]||k}</b><strong>${fmt(x.stock,1)}</strong> / ${fmt(x.max,1)}<br>+${fmt(regen[k],3)} al giorno</div>`}).join('');
+ box.innerHTML=`<div><strong>${d.areaKm2} km²</strong> · ${d.terreno} · clima ${d.clima} · ${d.acqueInterne||'Acque non censite'}<br>Piovosità ${d.piovosita} · Fertilità ${d.fertilita} · ${knowledge}</div><div class="region-lab-section-title">Risorse rinnovabili<span class="region-lab-subtitle">Disponibilità attuale, capacità naturale e rigenerazione giornaliera</span></div><div class="region-lab-grid">${cards}</div><div class="region-lab-section-title">Territorio e collegamenti<span class="region-lab-subtitle">Geografia regionale, rete del mondo e accessi conosciuti</span></div><div class="region-lab-note">Mondo ${esc(S.world?.seed||'EXCEL-10')} · ${REGION_DEFS.length} regioni · Superficie totale ${fmt(Object.values(EXCEL_REGION_MODEL.regions).reduce((a,x)=>a+x.areaKm2,0),0)} km²</div><div class="region-lab-section-title">Acque e pesca<span class="region-lab-subtitle">Biomassa interna e marina, capacità e ultimo prelievo</span></div><div class="region-lab-note"><b>Pesca:</b> interno ${fmt(FishingEngine.ensure(existing,id).inland,1)}/${fmt(FishingEngine.ensure(existing,id).inlandMax,1)} cibo · marino ${fmt(FishingEngine.ensure(existing,id).marine,1)}/${fmt(FishingEngine.ensure(existing,id).marineMax,1)} cibo · ultimo prelievo ${fmt(FishingEngine.ensure(existing,id).lastCatch,2)} · fattore abilità ${fmt(FishingEngine.ensure(existing,id).lastSkillFactor,2)}</div><div class="region-lab-note"><b>Collegamenti regionali:</b> ${d.collegamenti.join(', ')||'nessuno'}</div><div class="region-lab-section-title">Giacimenti e materiali<span class="region-lab-subtitle">Potenziale territoriale e scorte locali estratte</span></div><div class="region-lab-deposit-grid"><div class="region-lab-deposit"><b>Argilla</b><strong>${ClayEngine.label(ClayEngine.potential(d))}</strong><small>Potenziale ${fmt(ClayEngine.potential(d)*100,0)}% · accessibilità ${fmt(ClayEngine.accessibility(d)*100,0)}% · scorta ${fmt(existing?.clay||0,2)}</small></div><div class="region-lab-deposit"><b>Rame</b><strong>${fmt(d.deposits.rame.stock)}</strong><small>Deposito territoriale</small></div><div class="region-lab-deposit"><b>Stagno</b><strong>${fmt(d.deposits.stagno.stock)}</strong><small>Deposito territoriale</small></div><div class="region-lab-deposit"><b>Ferro</b><strong>${fmt(d.deposits.ferro.stock)}</strong><small>Deposito territoriale</small></div></div>${regionFieldCropsHtml(existing)}<div class="region-lab-section-title">Comunità e produzione<span class="region-lab-subtitle">Demografia, lavoro, consumi e infrastrutture dell’insediamento</span></div><div class="region-lab-note"><b>Comunità:</b> ${cv?`Età ${DemographyV119.summary(cv).map(b=>`${b.name}: ${fmt(b.persons,2)}`).join(' · ')} · Lavoratori equivalenti ${fmt(CivEngine.workers(cv),2)} · Lavoratori effettivi ${fmt(cv.last?.work||0,2)} · Nascite ${fmt(cv.last?.youngBirths||0,0)} · Morti naturali ${fmt(cv.last?.naturalDeaths||0,0)} · Morti fame ${fmt(cv.last?.hungerDeaths||0,0)} · Morti esposizione ${fmt(cv.last?.exposureDeaths||0,0)} · Raccolta (C/F/L/M) ${['commestibile','foraggio','legname','medicinali'].map(k=>fmt(cv.last?.harvestByType?.[k]||0,2)).join('/')} · Cibo richiesto ${fmt(cv.last?.foodRequired||0,2)} · Consumati ${fmt(cv.last?.foodConsumed||0,2)} · Deperimento ${fmt(cv.last?.foodDecay||0,2)} · Combustibile richiesto/consumato/deficit ${fmt(cv.last?.fuel?.requested||0,2)}/${fmt(cv.last?.fuel?.consumed||0,2)}/${fmt(cv.last?.fuel?.deficit||0,2)} · Calore avanzato disponibile ${fmt(existing?AdvancedThermalEngine.fuelAvailable(existing):0,2)} · Abitazioni ${fmt(cv.infrastructure.abitazioni,0)} · Stoccaggio ${fmt(cv.infrastructure.stoccaggio,0)} · Contenimento ${fmt(cv.infrastructure.contenimento,0)} · Colture territoriali ${Object.keys(existing?.fieldCrops||{}).length} · Lavoro agricolo ${fmt(cv.last?.workByActivity?.coltivazione||0,2)}${BreedingDiscovery.known()?` · Mandrie ${fmt(cv.last?.livestock?.contained||0,2)} · Pascolo ${fmt(cv.last?.livestock?.pasture||0,2)} · Foraggio mandrie ${fmt(cv.last?.livestock?.fromStock||0,2)} · Cibo allevato ${fmt(cv.last?.livestock?.foodProduced||0,2)} · Fughe ${fmt(cv.last?.livestock?.escaped||0,4)}`:''}`:'Nessun insediamento'} </div>${waterDiagnosticHtml}
+<div class="region-lab-section-title">Tecniche infrastrutturali<span class="region-lab-subtitle">Capacità aggregata per tecnica dominante e stoccaggio protettivo</span></div>${cv?(()=>{const infra=InfrastructureTechniqueEngine.ensure(cv),label={elementary:'Elementare',rawEarth:'Terra cruda',standardizedEarthBrick:'Mattoni crudi',stone:'Pietra'},row=x=>Object.entries(x).map(([k,v])=>`${label[k]||k} ${fmt(v,1)}`).join(' · ');return `<div class="region-lab-note"><b>Abitazioni:</b> ${row(infra.housing)}</div><div class="region-lab-note"><b>Stoccaggio:</b> ${row(infra.storage)} · capacità domestica ${fmt(DedicatedStorageEngine.basicCapacity(cv),1)} · capacità protettiva ${fmt(DedicatedStorageEngine.capacity(cv),1)} (${DedicatedStorageEngine.unlocked()?'depositi dedicati':'domestica'}) · cibo protetto ${fmt(cv.lastStorage?.foodProtected||0,1)} · foraggio protetto ${fmt(cv.lastStorage?.forageProtected||0,1)} · specializzato per granaglie ${fmt(cv.storageSpecialization.grain,1)}</div><div class="region-lab-note"><b>Contenimento:</b> ${row(infra.containment)}</div><div class="region-lab-note"><b>Aree produttive:</b> ${row(infra.productive)}</div><div class="region-lab-note"><b>Conversioni ultima alba:</b> abitazioni ${fmt(Object.entries(cv.last?.equipment?.conversions||{}).filter(([k])=>k.startsWith('housing:')).reduce((n,[,v])=>n+v,0),2)} · stoccaggio ${fmt(Object.entries(cv.last?.equipment?.conversions||{}).filter(([k])=>k.startsWith('storage:')).reduce((n,[,v])=>n+v,0),2)} · lavoro ${fmt(cv.last?.equipment?.conversionWork||0,2)}</div><div class="region-lab-note"><b>Progettazione edilizia:</b> ${TechnologyEngine.known('progettazione-edilizia')?'attiva · lavoro ×0,90 · materiali/legname/fibre/pietra ×0,95 · argilla ×0,92':'non attiva'}${cv.last?.equipment?.planningSavings?` · risparmi ultima alba: lavoro ${fmt(cv.last.equipment.planningSavings.work,2)}, materiali ${fmt(cv.last.equipment.planningSavings.material,2)}, legname ${fmt(cv.last.equipment.planningSavings.wood,2)}, fibre ${fmt(cv.last.equipment.planningSavings.fibers,2)}, argilla ${fmt(cv.last.equipment.planningSavings.clay,2)}, pietra ${fmt(cv.last.equipment.planningSavings.stone,2)}`:''}</div>`;})():'<div class="region-lab-note">Nessun insediamento.</div>'}<div class="region-lab-section-title">Competenze e sviluppo<span class="region-lab-subtitle">Abilità della comunità, esperienza e primi progetti</span></div><div class="region-lab-note"><b>Abilità v0.37:</b> ${cv?SkillsEngine.keys.filter(k=>k!=='allevamento'||BreedingDiscovery.known()).map(k=>`${k} ${fmt(cv.skills[k]||0,3)} (${(cv.lastSkills?.deltas?.[k]?.change||0)>=0?'+':''}${fmt(cv.lastSkills?.deltas?.[k]?.change||0,5)})`).join(' · '):'Nessun insediamento'} ${cv?`· Morale ×${fmt(cv.lastSkills?.moraleFactor||1,3)} · Primi progetti ${fmt(cv.lastSkills?.firstProjects||0,0)}`:''}</div>${BreedingDiscovery.known()?`<div class="region-lab-section-title">Allevamento e domesticazione<span class="region-lab-subtitle">Mandrie, catture e tentativi di avvicinamento</span></div><div class="region-lab-note"><b>Mandrie registrate:</b> ${cv?Object.entries(cv.herds||{}).filter(([,h])=>(Number(typeof h==='number'?h:h?.count)||0)>0).map(([n,h])=>`${esc(n)} ${fmt(typeof h==='number'?h:h.count,2)}`).join(' · ')||'nessuna':'nessuna'}</div>`:''}${existing?.pop>0&&DirectBreedingAttempt557.available(S,existing).length?`<div style="display:flex;gap:6px;margin-top:8px"><select id="directBreedingSpecies" style="flex:1;background:#272116;color:#f5e8c7;border:1px solid #846d42">${DirectBreedingAttempt557.available(S,existing).map(n=>`<option value="${esc(n)}">${esc(n)} · conoscenza ${fmt(S.speciesExperience.knowledge[n],0)}</option>`).join('')}</select><button type="button" id="directBreedingAttempt" style="background:#53442b;color:#ffe8ab;border:1px solid #a68a51;padding:7px;border-radius:4px;cursor:pointer">PIANIFICA AVVICINAMENTO DIRETTO</button></div>`:''}${BreedingDiscovery.known()&&existing?.pop>0&&CaptureEngine.available(existing).length?`<div style="display:flex;gap:6px;margin-top:8px"><select id="captureSpecies" style="flex:1;background:#272116;color:#f5e8c7;border:1px solid #846d42">${CaptureEngine.available(existing).map(([n,p])=>`<option value="${esc(n)}">${esc(n)} · ${fmt(p.value,1)}</option>`).join('')}</select><button type="button" id="captureAnimal" style="background:#53442b;color:#ffe8ab;border:1px solid #a68a51;padding:7px;border-radius:4px;cursor:pointer">TENTA CATTURA</button></div>`:''}<div class="region-lab-section-title">Ecologia del Commestibile<span class="region-lab-subtitle">Profilo strutturale e disponibilità stagionale</span></div>${existing?.pop>0?(()=>{const x=FoodEcologyEngine.describe(existing),lab=FoodCompositionEngine.categoryLabels,row=p=>FoodEcologyEngine.keys.map(k=>`${lab[k]} ${fmt((p[k]||0)*100,1)}%`).join(' · '),m=EXCEL_REGION_MODEL.regions[id]||{};return `<div class="region-lab-note"><b>Territorio:</b> ${esc(m.terreno||'—')} · ${esc(m.clima||'—')} · piovosità ${fmt(m.piovosita||0,0)} · fertilità ${fmt(m.fertilita||0,0)}</div><div class="region-lab-note"><b>Profilo strutturale:</b> ${row(x.structural)}</div><div class="region-lab-note"><b>${esc(x.season)}:</b> ${row(x.seasonal)}</div>`;})():''}<div class="region-lab-section-title">Fauna e caccia<span class="region-lab-subtitle">Abbattimenti, popolazioni animali e pressione venatoria</span></div><div class="region-lab-note"><b>Ultima alba — Caccia per specie:</b> ${Object.entries(cv?.last?.huntBySpecies||{}).filter(([,v])=>v>0).map(([n,v])=>`${esc(n)} ${fmt(v,3)}`).join(' · ')||'nessun abbattimento'} · Priorità effettiva Cervo: ${huntPriority(effectiveHunt(id).Cervo)||'—'}</div><div class="region-lab-note"><b>Fauna viva:</b> ${Object.entries((existing?.faunaState||FaunaEngine.createState(id)).populations).map(([n,p])=>`${n} ${fmt(p.value,1)} (FA ${fmt(p.foodFactor,2)})`).join(' · ')||'nessuna specie attiva'}</div>`;
+ if(S.settings.technical){const p=DangerEngine.assess(id,{from:Object.values(S.regions).find(x=>x.pop>0)?.id||'r1',crew:3,duration:20,remainingDays:20,travelDays:5,food:12,depth:'ordinaria'});box.innerHTML+=`<div class="region-lab-section-title">Rischi territoriali<span class="region-lab-subtitle">Indice tecnico stagionale e fonti di pericolo</span></div><div class="region-lab-note"><b>Pericolosità v0.71 · ${esc(seasons[season()])}:</b> ${p?`indice regionale ${fmt(p.baseIndex,2)}/100 · profilo missione standard ${fmt(p.index,2)}/100 · ${Object.entries(p.components).map(([k,v])=>`${k} ${fmt(v,1)}`).join(' · ')} · fauna aggressiva reale: ${p.animalSources.map(x=>esc(x.name)+' '+fmt(x.count,1)).join(', ')||'assente'}`:'dati non disponibili'}. Indici tecnici non probabilistici; pressione giornaliera senza eventi attivi.</div>`;}
+
+}
+
+S=load();TutorialPreference40.apply();if(!S.demographySeason)S.demographySeason=DemographySeasonEngine.initial();S.speed=0;OriginEngine.activate();MetricsEngine.capture();save();if(innerWidth<=1050){document.querySelector('.workspace').classList.add('left-collapsed','right-collapsed')}bind();initRegionLab();ui.selected=Object.values(S.regions).find(r=>r.pop>0)?.id||'r1';const startDef=def(ui.selected);ui.zoom=1;ui.panX=550-startDef.cx;ui.panY=370-startDef.cy;renderAll();if(S.expeditionReports.length)showExpeditionReport();else if(S.pending)modalEvent();else if(TutorialEngine.resume()){}else if(S.day===1&&!S.origin?.seen){OriginEngine.show();TutorialEngine.start();}
+/* Interfaccia indipendente per il catalogo delle istituzioni.
+   Atlante conserva un progetto locale; il Gioco conserva la versione nella partita. */
+(function(){
+'use strict';
+const studio=!!window.AtlasCatalogAPI;
+const key='miociv-studio-istituzioni-v1';
+let studioData;
+function current(){
+ if(studio){
+  if(!studioData){try{studioData=InstitutionCatalog.validate(JSON.parse(localStorage.getItem(key)));}catch{studioData=InstitutionCatalog.empty();}}
+  return studioData;
+ }
+ return typeof S!=='undefined'?(S.institutionCatalog||InstitutionCatalog.empty()):InstitutionCatalog.empty();
+}
+function install(c){
+ const checked=InstitutionCatalog.validate(c);
+ if(studio){studioData=checked;localStorage.setItem(key,JSON.stringify(checked));}
+ else{
+  if(typeof S==='undefined'||!S)throw Error('Nessuna partita attiva');
+  if(S.pending)throw Error('Concludere prima la decisione in corso');
+  S.institutionCatalog=checked;
+  if(typeof save==='function')save(true);
+ }
+ return checked;
+}
+function download(blob,name){
+ const url=URL.createObjectURL(new Blob([JSON.stringify(blob,null,2)],{type:'application/json'}));
+ const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function ui(){
+ if(document.getElementById('institutionCatalogButton'))return;
+ const button=document.createElement('button');
+ button.id='institutionCatalogButton';button.textContent='Istituzioni';
+ Object.assign(button.style,{position:'fixed',right:'18px',bottom:'18px',zIndex:'9000',padding:'10px 15px',borderRadius:'8px',background:'#243a48',color:'white',border:'1px solid #bcbcbc',cursor:'pointer'});
+ const panel=document.createElement('dialog');panel.id='institutionCatalogDialog';panel.style.cssText='max-width:760px;width:92vw;max-height:90vh;overflow:auto;padding:18px;color:#242424;background:#fff;border:1px solid #777;border-radius:10px;z-index:9001';
+ const h=document.createElement('h2');h.textContent='Catalogo delle Istituzioni';
+ const info=document.createElement('p');info.textContent=studio?'Definisci istituzioni ed esporta il JSON.':'Importa un catalogo validato nella partita. I testi non applicano effetti meccanici.';
+ const textarea=document.createElement('textarea');textarea.style.cssText='width:100%;height:340px;font-family:monospace;font-size:12px;box-sizing:border-box';
+ const status=document.createElement('p');status.setAttribute('role','status');
+ const controls=document.createElement('div');controls.style.cssText='display:flex;flex-wrap:wrap;gap:8px';
+ const make=(title,fn)=>{const b=document.createElement('button');b.textContent=title;b.type='button';b.style.cssText='padding:8px;cursor:pointer';b.onclick=fn;controls.append(b);return b};
+ function load(){textarea.value=JSON.stringify(current(),null,2);status.textContent='';}
+ make('Valida e salva',()=>{try{install(JSON.parse(textarea.value));status.textContent='Catalogo validato e salvato.';}catch(e){status.textContent='Errore: '+e.message;}});
+ if(studio)make('Aggiungi istituzione',()=>{try{const c=InstitutionCatalog.validate(JSON.parse(textarea.value));let i=1,id;do{id='istituzione-'+i++;}while(InstitutionCatalog.find(c,id));c.institutions.push(InstitutionCatalog.newInstitution(id));textarea.value=JSON.stringify(c,null,2);status.textContent='Nuova definizione aggiunta. Modifica i campi e salva.';}catch(e){status.textContent='Errore: '+e.message;}});
+ make('Esporta JSON',()=>{try{const c=InstitutionCatalog.validate(JSON.parse(textarea.value));download(c,'MioCiv_Istituzioni.json');status.textContent='Catalogo esportato.';}catch(e){status.textContent=e.message;}});
+ const file=document.createElement('input');file.type='file';file.accept='.json,application/json';file.onchange=async()=>{try{const f=file.files[0];if(!f)return;if(f.size>200000)throw Error('File troppo grande');let c=InstitutionCatalog.validate(JSON.parse(await f.text()));textarea.value=JSON.stringify(c,null,2);status.textContent='JSON caricato nell’editor. Premi Valida e salva per applicarlo.';}catch(e){status.textContent='Importazione rifiutata: '+e.message;}finally{file.value='';}};
+ controls.append(file);
+
+ if(studio){
+  const editor=document.createElement('div');editor.style.cssText='border:1px solid #bbb;padding:12px;margin:12px 0;display:grid;gap:8px';
+  const heading=document.createElement('h3');heading.textContent='Editor visuale istituzioni';editor.append(heading);
+  const chooser=document.createElement('select'),fields=document.createElement('div');fields.style.cssText='display:grid;gap:8px';
+  function field(label,value,change,multi=false){
+   const wrap=document.createElement('label');wrap.style.cssText='display:grid;gap:3px';wrap.append(document.createTextNode(label));
+   const el=document.createElement(multi?'textarea':'input');el.value=value;el.style.cssText='width:100%;box-sizing:border-box;padding:5px';
+   el.addEventListener('change',()=>change(el.value));wrap.append(el);fields.append(wrap);
+  }
+  function read(){return InstitutionCatalog.validate(JSON.parse(textarea.value));}
+  function refresh(){
+   let cat;try{cat=read();}catch(e){status.textContent='Controlla il JSON prima di usare l’editor: '+e.message;return;}
+   const prev=chooser.value;chooser.replaceChildren();
+   for(const inst of cat.institutions){const opt=document.createElement('option');opt.value=inst.id;opt.textContent=inst.name+' ('+inst.id+')';chooser.append(opt);}
+   if(cat.institutions.some(x=>x.id===prev))chooser.value=prev;
+   fields.replaceChildren();
+   const item=cat.institutions.find(x=>x.id===chooser.value);if(!item)return;
+   function edit(fn){return v=>{fn(v);textarea.value=JSON.stringify(cat,null,2);status.textContent='Modifica pronta. Premi Valida e salva per conservarla.';};}
+   field('ID stabile',item.id,edit(v=>item.id=v));
+   field('Nome',item.name,edit(v=>item.name=v));
+   field('Descrizione',item.description,edit(v=>item.description=v),true);
+   const titles={authority:'Distribuzione autorità',legitimacy:'Legittimazione',duration:'Durata',reaction:'Gestione contestazioni',orientation:'Orientamento'};
+   for(const [key,title] of Object.entries(titles)){
+    const wrap=document.createElement('label');wrap.textContent=title+' (categoria)';
+    const select=document.createElement('select');select.style.cssText='display:block;width:100%;padding:5px';
+    for(const code of InstitutionCatalog.categories[key]){const opt=document.createElement('option');opt.value=code;opt.textContent=code;select.append(opt);}
+    select.value=item[key].code;select.onchange=()=>{item[key].code=select.value;textarea.value=JSON.stringify(cat,null,2);};
+    wrap.append(select);fields.append(wrap);
+    field(title+' — descrizione',item[key].text,edit(v=>item[key].text=v),true);
+   }
+   for(const code of InstitutionCatalog.categories.scope){
+    const wrap=document.createElement('label'),tick=document.createElement('input');
+    tick.type='checkbox';tick.checked=item.scope.some(x=>x.code===code);
+    tick.onchange=()=>{if(tick.checked&&!item.scope.some(x=>x.code===code))item.scope.push({code,text:code});else if(!tick.checked&&item.scope.length>1)item.scope=item.scope.filter(x=>x.code!==code);else if(!tick.checked)tick.checked=true;textarea.value=JSON.stringify(cat,null,2);refresh();};
+    wrap.append(tick,document.createTextNode(' Competenza: '+code));fields.append(wrap);
+    if(tick.checked){const scope=item.scope.find(x=>x.code===code);field('Descrizione — '+code,scope.text,edit(v=>scope.text=v),true);}
+   }
+  }
+  chooser.onchange=refresh;editor.append(chooser,fields);
+  const refreshButton=document.createElement('button');refreshButton.type='button';refreshButton.textContent='Aggiorna campi dal JSON';refreshButton.onclick=refresh;editor.append(refreshButton);
+  const remove=document.createElement('button');remove.type='button';remove.textContent='Elimina istituzione selezionata';remove.onclick=()=>{try{const cat=read();cat.institutions=cat.institutions.filter(x=>x.id!==chooser.value);textarea.value=JSON.stringify(cat,null,2);refresh();}catch(e){status.textContent=e.message;}};editor.append(remove);
+  panel.append(editor);button.addEventListener('click',()=>setTimeout(refresh,0));
+  make('Esporta progetto completo',()=>{try{download(MioCivAtlasProject.exportProject(),'MioCiv_Progetto_Atlante.json');status.textContent='Esportati istituzioni ed eventi.';}catch(e){status.textContent=e.message;}});
+ }
+ make('Importa progetto completo JSON',()=>{const pick=document.createElement('input');pick.type='file';pick.accept='.json,application/json';pick.onchange=async()=>{try{const f=pick.files[0];if(!f)return;if(f.size>800000)throw Error('File troppo grande');MioCivAtlasProject.install(JSON.parse(await f.text()));load();status.textContent='Progetto validato e importato.';}catch(e){status.textContent='Importazione rifiutata: '+e.message;}};pick.click();});
+ make('Chiudi',()=>panel.close());
+ panel.append(h,info,textarea,status,controls);document.body.append(button,panel);
+ button.onclick=()=>{load();panel.showModal();};
+}
+// Il vecchio pannello flottante non viene più montato: importazione tramite progetto Atlante.
+window.MioCivInstitutions={current,install,validate:x=>InstitutionCatalog.validate(x)};
+})();

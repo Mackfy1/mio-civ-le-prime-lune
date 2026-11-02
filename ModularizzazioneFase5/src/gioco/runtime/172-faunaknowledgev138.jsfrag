@@ -1,0 +1,145 @@
+const FaunaKnowledgeV138={
+ maxReports:480,maxEffort:360,
+ normalize(r,day){
+  if(!r.faunaSightings||typeof r.faunaSightings!=='object')r.faunaSightings={};
+  const state=r.faunaSightings;
+  if(!Array.isArray(state.reports))state.reports=[];
+  if(!Array.isArray(state.effort))state.effort=[];
+  if(!state.last||typeof state.last!=='object')state.last={};
+  state.reports=state.reports.filter(x=>x&&EXCEL_FAUNA_MODEL.species[x.name]&&Number.isInteger(x.day)&&x.day>=1&&x.day<=day&&['tracce','avvistamento'].includes(x.kind)&&['caccia','raccolta','campo','spedizione'].includes(x.source)).slice(-this.maxReports);
+  state.effort=state.effort.filter(x=>x&&Number.isInteger(x.day)&&x.day>=1&&x.day<=day&&Number.isFinite(Number(x.work))).slice(-this.maxEffort);
+  for(const [name,x] of Object.entries(state.last))if(!EXCEL_FAUNA_MODEL.species[name]||!x||!Number.isInteger(x.day)||x.day>day||x.day<1)delete state.last[name];
+  return state;
+ },
+ state(r){if(!r.faunaSightings)return this.normalize(r,S.day);return r.faunaSightings;},
+ record(r,id,name,kind='avvistamento',source='raccolta'){
+  if(!EXCEL_FAUNA_MODEL.species[name])return;
+  const state=this.state(r),day=S.day;
+  const rank={ignoto:0,tracce:1,avvistamento:2,conosciuta:3,studiata:4};
+  if(!r.faunaKnowledge)r.faunaKnowledge={};
+  const newLevel=kind==='tracce'?'tracce':'avvistamento';
+  if((rank[r.faunaKnowledge[name]]||0)<rank[newLevel])r.faunaKnowledge[name]=newLevel;
+  if(!state.reports.some(x=>x.day===day&&x.name===name&&x.source===source&&x.kind===kind)){
+   SpeciesExperience.testimony(name,kind,source);
+   state.reports.push({day,name,kind,source});
+   if(state.reports.length>this.maxReports)state.reports.splice(0,state.reports.length-this.maxReports);
+  }
+  state.last[name]={day,kind,source};
+ },
+ /* v1.51 — Osservazione passiva presso gli insediamenti. La sola presenza
+  * degli abitanti offre rare occasioni di trovare tracce o vedere fauna comune.
+  * Non equivale a ricognizione sistematica dei 1.000 km²: nessuna garanzia
+  * di conoscere ogni specie, nessuna nuova fauna creata, nessuna nuova risorsa.
+  * Un primo indizio tende a precedere il riconoscimento della specie. */
+ observeCamp(r,id){
+  const inhabitants=Math.max(0,Math.floor(Number(r.pop)||0));if(inhabitants<=0)return;
+  const populations=Object.entries(r.faunaState?.populations||{}).filter(([name,p])=>
+   EXCEL_FAUNA_MODEL.species[name]&&Number(p?.value)>0);
+  if(!populations.length)return;
+  const area=Math.max(1,Number(EXCEL_REGION_MODEL.regions[id]?.areaKm2)||1000);
+  const skills=r.civ?.skills||{};
+  const experience=clamp(((Number(skills.animali)||0)*.7+(Number(skills.esplorazione)||0)*.3)/100,0,1);
+  const candidates=populations.map(([name,p])=>{
+   const density=Math.max(0,Number(p.value))/area;
+   const species=EXCEL_FAUNA_MODEL.species[name];
+   // Popolazioni diffuse vicino ai campi si notano più spesso, anche se
+   // possono vivere altre specie lontano dagli insediamenti.
+   const visibility=clamp(1-.38*(Number(species.aggressivita)||0)/100,.56,1);
+   return {name,density,weight:(1-Math.exp(-density*.14))*visibility};
+  }).filter(x=>x.weight>.00001);
+  const total=candidates.reduce((a,x)=>a+x.weight,0);if(total<=0)return;
+  const regionNumber=Number(id.slice(1))||1,seed=S.day*91.217+regionNumber*83.41;
+  const chance=clamp((.012+.008*Math.sqrt(inhabitants/40))*(.75+.25*experience)*Math.min(1,total/1.5),0,.028);
+  if(rand(seed) >=chance)return;
+  let selection=rand(seed+11.77)*total,chosen=candidates[candidates.length-1];
+  for(const candidate of candidates){selection-=candidate.weight;if(selection<=0){chosen=candidate;break;}}
+  const stage=r.faunaKnowledge?.[chosen.name]||'ignoto';
+  // La densità favorisce i contatti verificabili; le specie rare possono
+  // lasciare solo tracce e restare non identificate per anni.
+  const clear=clamp((.12+.50*(1-Math.exp(-chosen.density*.11))+.18*experience),.08,.75);
+  const kind=stage==='tracce'&&rand(seed+29.37)<.55+clear*.35?'avvistamento':rand(seed+19.83)<clear?'avvistamento':'tracce';
+  this.record(r,id,chosen.name,kind,'campo');
+ },
+ // Le occasioni di ricerca sono registrate; non equivalgono ad avvistamenti.
+ observeWork(r,id){
+  if(r.pop<=0)return;
+  const last=r.civ?.last?.lastAlba===S.day?r.civ.last:null;if(!last)return;
+  const hunt=Math.max(0,Number(last.workByActivity?.caccia)||0),gather=Math.max(0,Number(last.workByActivity?.raccolta)||0);
+  const state=this.state(r);
+  if(hunt+gather>0){state.effort.push({day:S.day,work:hunt+gather});if(state.effort.length>this.maxEffort)state.effort.shift();}
+  // Gli abbattimenti sono stime CONTINUE del motore; 0,02 esemplari non
+  // equivale ad aver catturato un animale reale. Il resoconto di un contatto
+  // concreto è quindi campionato dalla pressione venatoria, non inventato
+  // quotidianamente ogni volta che il modello contabilizza una frazione.
+  for(const [name,value] of Object.entries(last.huntBySpecies||{})){
+   const amount=Math.max(0,Number(value)||0);if(amount<=1e-6)continue;
+   const salt=[...name].reduce((v,ch)=>v*17+ch.charCodeAt(0),0)%10009;
+   const actualContact=1-Math.exp(-amount*1.25);
+   if(rand(S.day*49.119+Number(id.slice(1))*67.11+salt)<actualContact)this.record(r,id,name,'avvistamento','caccia');
+  }
+  if(hunt<=1e-4&&gather<=1e-4)return;
+  const regionModel=EXCEL_REGION_MODEL.regions[id],area=Math.max(1,regionModel?.areaKm2||1000);
+  const skill=clamp(((Number(r.civ?.skills?.animali)||0)*.55+(Number(r.civ?.skills?.caccia)||0)*.25+(Number(r.civ?.skills?.esplorazione)||0)*.20)/100,.1,1);
+  const populations=Object.entries(r.faunaState?.populations||{}).filter(([name,p])=>EXCEL_FAUNA_MODEL.species[name]&&Number(p?.value)>1);
+  if(!populations.length)return;
+  const encounters=(activity,workers,salt)=>{
+   if(workers<=1e-4)return;
+   const candidates=populations.map(([name,p])=>{
+    const density=Math.max(0,Number(p.value))/area;
+    const aggressiveness=EXCEL_FAUNA_MODEL.species[name].aggressivita||0;
+    const accessibility=activity==='raccolta'?(1-.55*clamp(aggressiveness/100,0,1)):1;
+    return {name,weight:Math.pow(density,.56)*accessibility};
+   }).filter(x=>x.weight>0);
+   const total=candidates.reduce((a,x)=>a+x.weight,0);if(total<=0)return;
+   // La superficie è vasta: anche molti lavoratori campionano solo una parte
+   // del territorio, non tutti gli animali presenti.
+   const opportunity=clamp(total/(total+5),0,1);
+   const chance=clamp((activity==='caccia'?.105:.073)*Math.sqrt(workers)*(.55+.45*skill)*opportunity,0,.37);
+   const seed=S.day*37.137+Number(id.slice(1))*53.77+salt;
+   if(rand(seed)>=chance)return;
+   let draw=rand(seed+19.7)*total;
+   for(const candidate of candidates){draw-=candidate.weight;if(draw<=0){
+    const clear=rand(seed+47.93)<clamp(.25+.65*skill,0,1);
+    this.record(r,id,candidate.name,clear?'avvistamento':'tracce',activity);
+    break;
+   }}
+  };
+  encounters('raccolta',gather,2);encounters('caccia',hunt,7);
+ },
+ reports(r,name,earliest=0){return (this.state(r).reports||[]).filter(x=>x.name===name&&x.day>=earliest);},
+ mapRecent(r,name){const last=this.state(r).last?.[name];return !!last&&S.day-last.day<=100;},
+ impression(r,name){
+  const state=this.state(r),last=state.last?.[name];
+  if(!last)return {label:'Specie già riconosciuta',detail:'La comunità conosce questa specie, ma non dispone di nuove testimonianze registrate. La sua presenza attuale resta da verificare.'};
+  const age=Math.max(0,S.day-last.day);
+  if(age>180)return {label:'Notizie molto lontane',detail:`L’ultima testimonianza risale a ${age} albe fa. Non sappiamo se la specie frequenti ancora questi luoghi.`};
+  if(age>90)return {label:'Notizie non recenti',detail:'Da diverse lune non arrivano nuovi racconti. Il silenzio non dimostra che gli animali siano scomparsi.'};
+  const recent=this.reports(r,name,S.day-90).filter(x=>x.kind==='avvistamento');
+  const distinct=new Set(recent.map(x=>x.day)).size;
+  const label=last.kind==='tracce'&&distinct===0?'Tracce recenti':distinct>=9?'Avvistamenti ripetuti nei luoghi battuti':distinct>=3?'Più avvistamenti nei luoghi battuti':distinct>=1?'Avvistamento nei luoghi battuti':'Segni della sua presenza';
+  const channels=[...new Set(this.reports(r,name,S.day-90).map(x=>x.source))];
+  const source=channels.includes('spedizione')?'Gli esploratori':channels.includes('caccia')?'I cacciatori':channels.includes('raccolta')?'I raccoglitori':'Gli abitanti vicino al campo';
+  const detail=`${source} ${last.kind==='tracce'?'hanno trovato segni della sua presenza':'ne hanno riportato notizia'} ${age===0?'in questa alba':age<=30?'nelle ultime lune':'negli ultimi mesi'}. Queste testimonianze riguardano solo le aree percorse, non l’intera regione.`;
+  return {label,detail};
+ },
+ // Confronto solo delle segnalazioni raccolte mentre si lavora, con sforzo
+ // documentato in entrambi i periodi. Mai interpretarlo come censimento faunistico.
+ localChange(r,name){
+  const state=this.state(r),day=S.day;
+  const old=state.effort.filter(x=>x.day>day-180&&x.day<=day-90),recent=state.effort.filter(x=>x.day>day-90);
+  if(old.length<30||recent.length<30)return '';
+  const n0=this.reports(r,name,day-180).filter(x=>x.day<=day-90&&x.kind==='avvistamento'&&x.source!=='spedizione').length;
+  const n1=this.reports(r,name,day-90).filter(x=>x.kind==='avvistamento'&&x.source!=='spedizione').length;
+  if(n0+n1<12||n0<3||n1<3)return '';
+  const w0=old.reduce((a,x)=>a+x.work,0),w1=recent.reduce((a,x)=>a+x.work,0);
+  if(w0<=0||w1<=0)return '';
+  const ratio=(n1/w1)/(n0/w0);
+  if(ratio<.47)return 'Gli incontri sono diventati meno frequenti nei luoghi percorsi. Potrebbero essere cambiati gli spostamenti degli animali.';
+  if(ratio>2.2)return 'Gli incontri sono diventati più frequenti nei luoghi percorsi. Non sappiamo se i branchi siano aumentati o si siano spostati.';
+  return '';
+ }
+};
+
+/* v1.38 — Serie storiche interne del motore registrate nei campi abitati. Le popolazioni sono
+ * stime ecologiche interne (possono essere frazionarie), NON persone.
+ * Gli spostamenti sono misurati sul saldo finale, dopo la migrazione regionale. */

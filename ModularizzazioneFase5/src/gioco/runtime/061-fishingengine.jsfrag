@@ -1,0 +1,23 @@
+const FishingEngine={
+  waterLevel(d){const x=d?.acqueInterne;if(Number.isFinite(Number(x)))return clamp(Math.round(Number(x)),0,3);const t=String(x||'').trim().toLowerCase();if(!t||t==='nessuna'||t==='assente')return 0;if(t.includes('grandi')||t.includes('zona umida')||t.includes('estuario'))return 3;if(t.includes('fiume')||t.includes('fiumi')||t.includes('lago')||t.includes('laghi'))return 2;if(t.includes('ruscell')||t.includes('stagno')||t.includes('stagni')||t.includes('corso stagionale')||t.includes('corso'))return 1;return 0;},
+  inlandTable(level){return [{stockKg:0,factor:0},{stockKg:1500,factor:.15},{stockKg:45000,factor:.5},{stockKg:225000,factor:1}][clamp(level,0,3)];},
+  proceduralData(id,d){const p=EXCEL_FISHING_MODEL.params,level=this.waterLevel(d),tab=this.inlandTable(level),area=Math.max(0,Number(d?.areaKm2)||0);
+    const inlandMax=tab.stockKg*area/(1000*p.kgPerFood),coastKm=d?.terreno==='Costa'?Math.max(1,Math.round(Math.sqrt(area)/4)):0;
+    const marineHabitat=coastKm*p.coastBandKm,marineMax=marineHabitat*100*p.coastBiomassKgHa/p.kgPerFood;
+    return {waterLevel:level,factorInland:Math.max(Number(d?.risorseTerritoriali?.pesca)||0,tab.factor),inlandMax,inland:inlandMax*p.initialFraction,coastKm,marineHabitat,marineMax,marine:marineMax*p.initialFraction,marineGrowth:coastKm?p.coastGrowth:0};
+  },
+  createState(id){const d=EXCEL_REGION_MODEL.regions[id],raw=(Object.keys(EXCEL_REGION_MODEL.regions).length===10&&EXCEL_FISHING_MODEL.regions[id])?EXCEL_FISHING_MODEL.regions[id]:null,x=raw||this.proceduralData(id,d),p=EXCEL_FISHING_MODEL.params;
+    return {...x,inlandGrowth:p.inlandGrowth,lastCatch:0,lastPotential:0,lastSkillFactor:0};},
+  ensure(r,id){if(!r.fishing)r.fishing=this.createState(id);return r.fishing;},
+  regenerate(r,id){const f=this.ensure(r,id),grow=(stock,max,annual)=>max<=0?0:Math.min(max,stock+Math.max(0,stock*(annual/365)*(1-stock/max)));
+    f.inland=grow(f.inland,f.inlandMax,f.inlandGrowth);f.marine=grow(f.marine,f.marineMax,f.marineGrowth);return f;},
+  harvest(r,id,fishers,tool,skill,seasonAccess=1){const f=this.regenerate(r,id),p=EXCEL_FISHING_MODEL.params,sf=.2+1.3*clamp(Number(skill)||0,0,100)/100;
+    const wi=f.inlandMax>0?f.factorInland*f.inland/f.inlandMax:0,wm=f.marineMax>0?p.coastFactor*f.marine/f.marineMax:0,total=wi+wm;
+    if(fishers<=0||total<=0){f.lastCatch=0;f.lastPotential=0;f.lastSkillFactor=sf;return 0;}
+    const yieldPerFisher=(p.kgPerFisher/p.kgPerFood)*sf*Math.max(0,seasonAccess)*Math.max(0,tool||1);
+    const potential=Math.max(0,fishers)*yieldPerFisher,pI=potential*(wi/total)*wi,pM=potential*(wm/total)*wm;
+    const takeI=Math.min(f.inland,pI),takeM=Math.min(f.marine,pM);f.inland-=takeI;f.marine-=takeM;
+    f.lastPotential=potential;f.lastCatch=takeI+takeM;f.lastSkillFactor=sf;return f.lastCatch;
+  }
+};
+

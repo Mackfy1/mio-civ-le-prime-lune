@@ -1,0 +1,81 @@
+const SuspendedTrials={
+ rows(){return Array.isArray(S.suspendedTrials)?S.suspendedTrials:(S.suspendedTrials=[]);},
+ definition(p){return p?.kind==='registry-lab'?S.unifiedCatalog?.events?.find(x=>x.id===p.eventId&&x.mode==='registry'&&x.delivery==='decision'):null;},
+ enabled(p){return this.definition(p)?.deferrable===true;},
+ offer(selected,why){
+  const p=S.pending,e=this.definition(p);if(!e||!this.enabled(p)){announce('Questo evento non consente il rinvio.');return;}
+  const display=EventLab.event(p);if(!display){announce('La decisione non è più valida.');return;}
+  const valid=display.choices.map((c,i)=>({id:c[2],title:c[0],i}));
+  const selectedId=selected===null?null:valid[selected]?.id;
+  const body=`<p>${esc(why||'Puoi conservare un’ipotesi senza eseguirla adesso.')}</p><p>Seleziona UNA prova da rinviare. Non vengono spese risorse né applicate conseguenze.</p>`+
+   valid.map(c=>`<button type="button" class="modal-choice" data-trial-select="${c.i}"><strong>${esc(c.title)}</strong>${c.id===selectedId?' <span class="choice-tech">Scelta tentata</span>':''}</button>`).join('')+
+   `<div class="modal-actions"><button type="button" class="btn-outline" data-event="1">Torna alle scelte</button></div>`;
+  openModal(modalShell('PROVE IN SOSPESO',e.title,body),'event');
+ },
+ suspend(index){
+  const p=S.pending,e=this.definition(p),display=EventLab.event(p),c=display?.choices?.[index];
+  if(!e||!this.enabled(p)||!c||!p.occurrenceKey||!p.ledgerId){announce('Impossibile sospendere questa scelta.');return false;}
+  const ledger=S.eventLab?.ledger?.[p.ledgerId];
+  if(!ledger||ledger.status!=='pending'||ledger.key!==p.occurrenceKey){announce('Registro evento non più valido.');return false;}
+  if(this.rows().length>=50){announce('Il registro contiene già 50 prove.');return false;}
+  if(this.rows().some(x=>x.occurrenceKey===p.occurrenceKey)){announce('Questa decisione è già in sospeso.');return false;}
+  const next=JSON.parse(JSON.stringify(S));
+  if(p.projectActive===true)next.activeProjects=(next.activeProjects||[]).filter(x=>x.occurrenceKey!==p.occurrenceKey);
+  next.suspendedTrials.push({kind:'registry-lab',eventId:p.eventId,choiceId:c[2],label:c[0],occurrenceKey:p.occurrenceKey,ledgerId:p.ledgerId,suspendedDay:S.day,pending:JSON.parse(JSON.stringify(p))});
+  next.pending=null;
+  try{localStorage.setItem('miociv-v162-unified-pilot-local',JSON.stringify(next));}catch(_){announce('Impossibile salvare la prova: la decisione non è stata modificata.');return false;}
+  S=next;ui.previousSpeed=null;ui.modal=null;$('closeModal').hidden=false;$('overlay').hidden=true;renderAll();
+  announce('Prova «'+c[0]+'» rinviata. È disponibile in Progetti → Prove in sospeso.');return true;
+ },
+ show(){
+  const rows=this.rows();let h='<p>Solo la prova scelta viene conservata; le risorse e gli effetti vengono verificati nuovamente al momento dell’esecuzione.</p>';
+  h+=rows.map((x,i)=>{
+   const e=S.unifiedCatalog?.events?.find(v=>v.id===x.eventId&&v.mode==='registry');
+   const valid=e?.choices?.some(c=>c.id===x.choiceId);
+   return `<div class="notice"><strong>${esc(e?.title||x.eventId)}</strong><p>${esc(x.label||x.choiceId)} · sospesa all’alba ${x.suspendedDay}</p>`+
+    `<div class="modal-actions"><button class="btn-main" data-trial-resume="${i}" ${valid&&!S.pending?'':'disabled'}>Riprendi la prova</button><button class="btn-outline" data-trial-abandon="${i}" ${S.pending?'disabled':''}>Abbandona</button></div>`+
+    (!valid?'<p>Evento o scelta assenti dal catalogo attuale: la prova può solo essere abbandonata.</p>':'')+'</div>';
+  }).join('')||'<p>Nessuna prova in sospeso.</p>';
+  h+='<div class="modal-actions"><button class="btn-outline" data-close="1">Chiudi</button></div>';
+  openModal(modalShell('PROGETTI DELLA COMUNITÀ',`Prove in sospeso (${rows.length})`,h));
+ },
+ resume(i){
+  if(S.pending){announce('Completa prima la decisione aperta.');return false;}
+  const x=this.rows()[i],e=x&&this.definition(x.pending),ledger=x&&S.eventLab?.ledger?.[x.ledgerId];
+  if(!x||!e||!ledger||ledger.status!=='pending'||ledger.key!==x.occurrenceKey){announce('La prova non è più valida. Non è stata eseguita.');return false;}
+  const choices=EventLab.availableChoices(e),index=choices.findIndex(c=>c.id===x.choiceId);
+  if(index<0){announce('La scelta non è più disponibile. Nessun effetto applicato.');return false;}
+  // EventLab.commit verifica lo stato pendente contro il ledger e committa su una copia.
+  // Se fallisce, ripristiniamo la situazione precedente senza spendere nulla.
+  S.pending={...JSON.parse(JSON.stringify(x.pending)),resumingSuspended:true};
+  const preview=EventLab.event(S.pending)?.choices?.find(c=>c[2]===x.choiceId);
+  if(!preview){S.pending=null;announce('Il contesto originale non è più idoneo.');return false;}
+  const result=EventLab.commit(S.pending,index,preview);
+  if(!result.ok){S.pending=null;announce('Prova ancora sospesa: '+(result.message||'requisiti non soddisfatti'));this.show();return false;}
+  // Commit atomico gia completato: il promemoria e stato rimosso nella stessa scrittura.
+  ui.modal=null;$('overlay').hidden=true;renderAll();
+  announce('Decisione eseguita: '+x.label+'. Eventuali risultati restano soggetti al motore.');return true;
+ },
+ abandon(i){
+  if(S.pending)return false;
+  const x=this.rows()[i];if(!x)return false;
+  if(!confirm('Abbandonare «'+x.label+'»? Non verranno applicati gli effetti della scelta.'))return false;
+  const next=JSON.parse(JSON.stringify(S));
+  next.suspendedTrials.splice(i,1);
+  // L'abbandono della singola ipotesi viene registrato come tale, non come successo.
+  if(next.unifiedCatalog?.events?.some(e=>e.id===x.eventId&&e.projectCategory==='technology')){
+   if(!Array.isArray(next.projectResults))next.projectResults=[];
+   if(!next.projectResults.some(r=>r.occurrenceKey===x.occurrenceKey))next.projectResults.push({eventId:x.eventId,occurrenceKey:x.occurrenceKey,choiceId:x.choiceId,day:next.day,status:'abandoned',label:x.label});
+   next.projectResults=next.projectResults.slice(-200);
+  }
+  // Segna risolta senza scelta per non lasciare un ledger pending invisibile.
+  const ledger=next.eventLab?.ledger?.[x.ledgerId];
+  if(ledger?.status==='pending'&&ledger.key===x.occurrenceKey)next.eventLab.ledger[x.ledgerId]=EventSchedule59.done(ledger,next.day,null,'abandoned');
+  try{localStorage.setItem('miociv-v162-unified-pilot-local',JSON.stringify(next));}catch(_){announce('Abbandono non salvato.');return false;}
+  S=next;renderAll();this.show();announce('Prova abbandonata.');return true;
+ }
+};
+
+
+/* Fase 5 — ProjectCenter: sola interfaccia / coordinamento, non interpreta azioni.
+   projectCategory in Atlante è l'unico classificatore; il dispatcher resta EventLab.commit. */

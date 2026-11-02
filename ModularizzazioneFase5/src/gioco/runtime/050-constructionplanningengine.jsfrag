@@ -1,0 +1,6 @@
+const ConstructionPlanningEngine={
+ modifiers:{work:.90,material:.95,wood:.95,fibers:.95,clay:.92,stone:.95},
+ active(){return Boolean(TechnologyEngine.known('progettazione-edilizia'));},
+ apply(recipe){const r={...recipe};if(!this.active()||r.__planned)return r;const m=this.modifiers;r.workFactor=m.work;r.material=(r.material||0)*m.material;r.wood=(r.wood||0)*m.wood;r.fibers=(r.fibers||0)*m.fibers;r.clay=(r.clay||0)*m.clay;r.stone=(r.stone||0)*m.stone;r.__planned=true;return r;},
+ savings(base,planned,capacity=1){const f=Math.max(0,Number(capacity)||0);return {work:Math.max(0,(base.work||0)-(planned.work||0))*f,material:Math.max(0,(base.material||0)-(planned.material||0))*f,wood:Math.max(0,(base.wood||0)-(planned.wood||0))*f,fibers:Math.max(0,(base.fibers||0)-(planned.fibers||0))*f,clay:Math.max(0,(base.clay||0)-(planned.clay||0))*f,stone:Math.max(0,(base.stone||0)-(planned.stone||0))*f};}
+};

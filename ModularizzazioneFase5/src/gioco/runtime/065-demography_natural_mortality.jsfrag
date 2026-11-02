@@ -1,0 +1,10 @@
+const DEMOGRAPHY_NATURAL_MORTALITY=[
+ {from:0,to:1,rate:.17}, {from:1,to:5,rate:.050},
+ {from:5,to:12,rate:.022}, {from:12,to:16,rate:.008},
+ {from:16,to:40,rate:.011}, {from:40,to:50,rate:.018},
+ {from:50,to:60,rate:.035}, {from:60,to:70,rate:.070},
+ {from:70,to:80,rate:.140}, {from:80,to:90,rate:.240},
+ {from:90,to:101,rate:.380}
+];
+// Nascite annue per donna nell'intervallo d'età; sommando la curva si
+// ottiene ~4,1 nati per donna sull'intera vita in condizioni ottimali.

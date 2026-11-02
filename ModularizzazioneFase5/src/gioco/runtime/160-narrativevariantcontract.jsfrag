@@ -1,0 +1,6 @@
+const NarrativeVariantContract={
+ valid(e){const list=e.textVariants;if(list===undefined)return true;if(!Array.isArray(list)||list.length>10)return false;const ids=new Set();return list.every(v=>v&&typeof v.id==='string'&&/^[a-z0-9][a-z0-9-]{1,39}$/.test(v.id)&&!ids.has(v.id)&&ids.add(v.id)&&Number.isInteger(v.priority)&&v.priority>=0&&v.priority<=100&&typeof v.title==='string'&&v.title.length<=140&&typeof v.text==='string'&&v.text.length<=4500&&Array.isArray(v.conditions)&&v.conditions.length>=1&&v.conditions.length<=5&&v.conditions.every(c=>UnifiedConditionBridge511.valid(c)));},
+ choose(e){const valid=(e.textVariants||[]).filter(v=>v.conditions.every(c=>UnifiedConditionBridge511.observe(c,x=>UnifiedConditionBridge511.readGame(x)).pass)).sort((a,b)=>b.priority-a.priority||a.id.localeCompare(b.id,'it'));return valid[0]||null;}
+};
+
+/* Contesti del sacro: catalogo editoriale, mai codice importato dal JSON. */

@@ -1,0 +1,36 @@
+const EconomicVBA={
+  priority(p){p=Number(p);return Number.isFinite(p)&&p>0?Math.min(99,Math.floor(p+.5)):0},
+  weight(p){p=this.priority(p);return p>0?1/p:0},
+  // CalcolaQuoteLavoroDaPriorita: esclusa sempre l'esplorazione automatica v20.6.
+  shares(priorities,active){const w={},sum=WORK_NAMES.reduce((a,k)=>(w[k]=active[k]?this.weight(priorities[k]):0,a+w[k]),0);
+    return Object.fromEntries(WORK_NAMES.map(k=>[k,sum?w[k]/sum:0]));},
+  // v1.18 — Le priorità impostate dal giocatore vengono PRIMA dei fabbisogni.
+  // La fame non può dirottare di nascosto una quota destinata al legname.
+  // Pesi: priorità 1 => 1, 2 => 1/2, 3 => 1/3, 4 => 1/4; 0 esclusa.
+  // Le quote non realizzabili (risorsa esaurita) vengono redistribuite a
+  // TUTTE le altre risorse abilitate, secondo i medesimi pesi.
+  harvest(capacity,priority,available){
+    const keys=['commestibile','foraggio','legname','medicinali'];
+    const weights=Object.fromEntries(keys.map(k=>[k,this.weight(priority[k])]));
+    const avail=Object.fromEntries(keys.map(k=>[k,Math.max(0,Number(available[k])||0)]));
+    const production=Object.fromEntries(keys.map(k=>[k,0]));
+    const totalCapacity=Math.max(0,Number(capacity)||0);
+    let remainder=totalCapacity;
+    for(let pass=0;pass<keys.length+1&&remainder>1e-9;pass++){
+      const eligible=keys.filter(k=>weights[k]>0&&avail[k]-production[k]>1e-9);
+      const totalWeight=eligible.reduce((s,k)=>s+weights[k],0);
+      if(totalWeight<=0)break;
+      let allocated=0;
+      for(const k of eligible){
+        const capacityForKey=Math.min(avail[k]-production[k],remainder*weights[k]/totalWeight);
+        production[k]+=capacityForKey;
+        allocated+=capacityForKey;
+      }
+      if(allocated<=1e-9)break;
+      remainder=Math.max(0,remainder-allocated);
+    }
+    const spent=totalCapacity-remainder;
+    const allocation=Object.fromEntries(keys.map(k=>[k,totalCapacity>0?production[k]/totalCapacity:0]));
+    return {production,capacity:totalCapacity,spent,unused:remainder,allocation};
+  }
+};

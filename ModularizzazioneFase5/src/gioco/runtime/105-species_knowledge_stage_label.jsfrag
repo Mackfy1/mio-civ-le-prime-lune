@@ -1,0 +1,1 @@
+const SPECIES_KNOWLEDGE_STAGE_LABEL={ignoto:'Ignota',tracce:'Tracce',avvistamento:'Avvistata',conosciuta:'Conosciuta',studiata:'Studiata'};

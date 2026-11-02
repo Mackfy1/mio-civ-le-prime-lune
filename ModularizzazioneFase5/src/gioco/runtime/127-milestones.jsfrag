@@ -1,0 +1,7 @@
+const MILESTONES={}; // gli eventi sociali usano lo stato persistente, non le date fisse
+
+
+/* v1.43 — Adattatore esplicito per pacchetti JSON dell'Atlante v2.
+ * Nessuna valutazione di JavaScript da JSON, nessun accesso a path arbitrari.
+ * Gli eventi legacy continuano a essere gestiti dal motore originale.
+ */

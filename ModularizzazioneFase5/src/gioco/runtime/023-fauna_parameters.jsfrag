@@ -1,0 +1,6 @@
+const FAUNA_PARAMETERS={
+ herbivoreDensity:10, carnivoreDensity:.005, ecosystemThreshold:.4,
+ predationSuccess:.25, preyHorizon:90, hungerResistance:10,
+ humanPreyHorizon:90,
+ terrainMultiplier:{Prateria:1.25,Pianura:1,Collina:.85,Montagna:.55,Deserto:.3,Tundra:.45,Palude:.8,Costa:.7,Mare:0,Oceano:0}
+};

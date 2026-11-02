@@ -1,0 +1,61 @@
+const WorkDashboard={
+  name(k){return ACTIVITIES[k]?.[0]||k;},
+  formatProduction(k,last){
+    if(k==='raccolta')return {main:fmt(Object.values(last.harvestByType||{}).reduce((v,n)=>v+(Number(n)||0),0),2)+' risorse',details:Object.entries(last.harvestByType||{}).filter(([,v])=>v>.0001).map(([r,v])=>`${GOODS[r]||r} ${fmt(v,2)}`).join(' · ')||'Nessuna risorsa raccolta'};
+    if(k==='caccia')return {main:fmt(last.huntFood||0,2)+' Cibo',details:`${fmt(last.hunted||0,2)} animali abbattuti; il cibo ricavato è distinto dal numero di prede`};
+    if(k==='pesca')return {main:fmt(last.fish||0,2)+' Cibo',details:'Cibo ottenuto dalla pesca'};
+    if(k==='allevamento')return {main:fmt(last.livestock?.foodProduced||0,2)+' Cibo',details:`Cura delle mandrie e altre produzioni zootecniche non sempre misurabili in Cibo`};
+    if(k==='artigianato')return {main:fmt(last.toolProduction||0,2)+' attrezzature',details:`Progressi infrastrutturali: ${fmt(last.construction||0,2)}; la produzione può richiedere più albe`};
+    if(k==='estrazione')return {main:fmt(last.extracted||0,2)+' materiali',details:'Materiali comuni estratti nella regione'};
+    if(k==='coltivazione')return {main:fmt(last.farming?.harvest||0,2)+' Cibo',details:'Il lavoro può accumulare potenziale di coltura prima del raccolto'};
+    return {main:'—',details:''};
+  },
+  show(){
+    const active=Object.values(S.regions).filter(r=>r.pop>0),recent=active.map(r=>({r,last:r.civ?.last?.lastAlba===S.day?r.civ.last:null})),valid=recent.filter(x=>x.last),sum=(fn)=>valid.reduce((n,x)=>n+(Number(fn(x.last,x.r))||0),0);
+    const theory=active.reduce((n,r)=>n+CivEngine.theoreticalWorkers(CivEngine.ensure(r)),0),effective=active.reduce((n,r)=>n+CivEngine.workers(CivEngine.ensure(r)),0);
+    const actualCapacity=sum(x=>x.work),planned=sum(x=>Object.values(x.workPlan?.planned||x.workByActivity||{}).reduce((n,v)=>n+(Number(v)||0),0));
+    const assigned=sum(x=>Object.values(x.workByActivity||{}).reduce((n,v)=>n+(Number(v)||0),0)),lost=sum(x=>x.predatorWorkLost),unused=sum(x=>x.unusedWork);
+    const workHealth=theory<=.0001?'Nessuno può lavorare':effective/theory<.35?'La fame e le ferite pesano molto':effective/theory<.75?'La comunità è affaticata':'La comunità può lavorare';
+    const activitiesDone=WorkMetricsEngine.keys.filter(k=>(k!=='allevamento'||BreedingDiscovery.known())&&sum(x=>x.workByActivity?.[k])>.0001);
+    const ordinaryHead=`<p class="mc-work-note">Ogni alba gli abitanti dividono il lavoro fra i compiti che hai indicato. Qui trovi ciò che hanno fatto e ciò che sono riusciti a procurare. Fame, ferite e pericoli possono rallentare le attività.</p><div class="mc-metrics">${MetricsEngine.indicator('Persone nei campi',populationInt(active.reduce((n,r)=>n+r.pop,0)),'Abitanti presenti')}${MetricsEngine.indicator('Condizioni del lavoro',workHealth,'Salute e forze della comunità')}${MetricsEngine.indicator('Attività svolte',valid.length?activitiesDone.length:'—','Nell’ultima alba')}${MetricsEngine.indicator('Imprevisti',valid.length?(lost>.001?'Hanno rallentato il lavoro':'Nessuna interruzione'):'—','Nell’ultima alba',lost>.001)}</div>`;
+    const technicalHead=`<p class="mc-work-note">Questi valori esprimono <strong>lavoratori equivalenti</strong>, non persone distinte. Il contributo varia con l’età, la salute e le condizioni del campo.</p><div class="mc-metrics">${MetricsEngine.indicator('Lavoratori teorici ora',fmt(theory,2),'Prima di fame e ferite')}${MetricsEngine.indicator('Capacità fisica ora',fmt(effective,2),'Dopo fame e ferite')}${MetricsEngine.indicator('Capacità ultima alba',valid.length?fmt(actualCapacity,2):'—','Include l’effetto del Morale')}${MetricsEngine.indicator('Lavoro programmato',valid.length?fmt(planned,2):'—','Prima delle interruzioni')}${MetricsEngine.indicator('Lavoro effettivamente svolto',valid.length?fmt(assigned,2):'—','Dopo gli incidenti')}${MetricsEngine.indicator('Lavoro interrotto',valid.length?fmt(lost,2):'—','Pericolo animale e sospensioni',lost>.001)}</div>`;
+    const head=S.settings.technical?technicalHead:ordinaryHead;
+    let table='';
+    if(valid.length){
+      const lines=WorkMetricsEngine.keys.filter(k=>(k!=='allevamento'||BreedingDiscovery.known())&&(S.settings.technical||valid.some(({last})=>Number(last.workPlan?.priorities?.[k]||0)>0||(Number(last.workByActivity?.[k])||0)>0))).map(k=>{
+        const intended=sum(x=>x.workPlan?.planned?.[k]??x.workByActivity?.[k]),done=sum(x=>x.workByActivity?.[k]),parts=valid.map(({last})=>this.formatProduction(k,last));
+        const activeJob=valid.some(({r,last})=>Number(last.workPlan?.priorities?.[k]??effectivePriorities(r.id)?.[k]??0)>0);
+        // Il totale della produzione usa un’unità specifica per ciascuna attività.
+        let output='—';
+        if(k==='raccolta')output=fmt(sum(x=>Object.values(x.harvestByType||{}).reduce((v,n)=>v+(Number(n)||0),0)),2)+' unità';
+        else if(k==='caccia')output=fmt(sum(x=>x.huntFood),2)+' Cibo';
+        else if(k==='pesca')output=fmt(sum(x=>x.fish),2)+' Cibo';
+        else if(k==='allevamento')output=fmt(sum(x=>x.livestock?.foodProduced),2)+' Cibo';
+        else if(k==='artigianato')output=fmt(sum(x=>x.toolProduction),2)+' attrezz.';
+        else if(k==='estrazione')output=fmt(sum(x=>x.extracted),2)+' materiali';
+        else if(k==='coltivazione')output=fmt(sum(x=>x.farming?.harvest),2)+' Cibo';
+        const why=!activeJob?'Attività non attiva':intended<=.0001?'Nessuna capacità prevista':done<=.0001&&intended>.0001?'Lavoro sospeso o interrotto':done>0.0001&&output.startsWith('0,00')?'Attività svolta: produzione nulla o non ancora maturata':'';
+        const detail=k==='raccolta'?['commestibile','legname','foraggio','medicinali'].map(g=>{const value=sum(x=>x.harvestByType?.[g]);return value>.005?`${GOODS[g]||g} ${fmt(value,2)}`:''}).filter(Boolean).join(' · '):k==='caccia'?`${fmt(sum(x=>x.hunted),2)} prede`:k==='artigianato'&&sum(x=>x.construction)>.001?`Lavoro per costruzioni ${fmt(sum(x=>x.construction),2)}`:'';
+        if(S.settings.technical)return `<tr><td><strong>${esc(this.name(k))}</strong>${why?`<small>${esc(why)}</small>`:''}</td><td>${fmt(intended,2)}</td><td class="${done<.0001&&intended>.0001?'mc-zero':''}">${fmt(done,2)}</td><td>${esc(output)}${detail?`<small>${esc(detail)}</small>`:''}</td></tr>`;
+        const portion=assigned>.0001?done/assigned:0;
+        const commitment=done<=.0001?'Non svolta':portion>=.30?'Fra i lavori principali':portion>=.12?'Svolta regolarmente':'Impegno limitato';
+        return `<tr><td><strong>${esc(this.name(k))}</strong>${why?`<small>${esc(why)}</small>`:''}</td><td>${esc(commitment)}</td><td>${esc(output)}${detail?`<small>${esc(detail)}</small>`:''}</td></tr>`;
+      }).join('');
+      const cols=S.settings.technical?'<th>Previsti</th><th>Svolti</th><th>Risultato</th>':'<th>Impegno</th><th>Risultato</th>';
+      table=`<h3 class="craft-heading">Ultima alba · attività</h3><p class="mc-work-note">${S.settings.technical?'Le produzioni hanno unità differenti: Cibo, materiali e attrezzature non sono confrontabili direttamente.':'Ogni attività contribuisce a modo suo alla vita del campo. Le quantità indicano ciò che è stato davvero ottenuto.'}</p><div class="mc-work-table-wrap"><table class="mc-work-table ${S.settings.technical?'':'mc-work-table-simple'}"><thead><tr><th>Attività</th>${cols}</tr></thead><tbody>${lines}</tbody></table></div>`;
+    }else table='<div class="notice">Non è stata ancora simulata un’alba di lavoro con dati disponibili. Fai avanzare il tempo per vedere le prime assegnazioni reali.</div>';
+    let detail='';
+    if(S.settings.technical){
+      detail=recent.map(({r,last})=>{
+        if(!last)return `<div class="mc-work-region"><h4>${esc(displayName(r.id))}</h4>Ultima alba non registrata per questo campo.</div>`;
+        const weights=last.workPlan?.priorities||effectivePriorities(r.id);
+        const rows=WorkMetricsEngine.keys.filter(k=>k!=='allevamento'||BreedingDiscovery.known()).map(k=>{const p=Number(weights[k]||0),eligible=last.workPlan?.eligible?.[k],pwork=Number((last.workPlan?.planned?.[k]??last.workByActivity?.[k])||0),done=Number(last.workByActivity?.[k]||0),mult=last.equipment?.multiplier?.[k];return `<tr><td>${esc(this.name(k))}<small>${p>0?'Priorità '+p:'Esclusa'}${eligible===false?' · non disponibile':''}</small></td><td>${fmt(pwork,2)}</td><td>${fmt(done,2)}</td><td>${Number.isFinite(Number(mult))?fmt(mult,3)+'×':'—'}</td></tr>`;}).join('');
+        const gathering=last.gatheringCapacity||0;
+        return `<div class="mc-work-region"><h4>${esc(displayName(r.id))}</h4><p class="mc-work-note">Manodopera teorica all’alba ${fmt(last.theoreticalWork,2)} · capacità assegnabile ${fmt(last.work,2)} · non impiegata ${fmt(last.unusedWork,2)} · lavoro perso per interruzioni ${fmt(last.predatorWorkLost,2)}.</p><div class="mc-work-table-wrap"><table class="mc-work-table"><thead><tr><th>Attività</th><th>Previsti</th><th>Svolti</th><th>Attrezzature</th></tr></thead><tbody>${rows}</tbody></table></div><p class="mc-work-note">Raccolta: capacità produttiva ${fmt(gathering,2)}; quota non utilizzata ${fmt(last.gatheringUnused,2)}; produzione ${Object.entries(last.harvestByType||{}).map(([k,n])=>`${esc(GOODS[k]||k)} ${fmt(n,2)}`).join(' · ')||'nessuna'}. Lavoratori non impiegati e capacità produttiva inutilizzata sono grandezze diverse. Inverno, abilità, attrezzature, risorse locali e direttive regionali possono modificare la resa.</p></div>`;
+      }).join('');
+    }
+    const charts=S.settings.technical?`<h3 class="craft-heading">Confronto nel tempo</h3>${WorkMetricsEngine.charts()}`:'';
+    openModal(modalShell('DIRETTIVE · LAVORO','Il lavoro del campo',head+table+charts+detail+'<div class="modal-actions"><button class="btn-main" data-close="1">Chiudi</button></div>'));
+  }
+};
+

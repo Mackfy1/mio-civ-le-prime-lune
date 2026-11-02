@@ -1,0 +1,7 @@
+const SalineGeologyCatalog={
+ r3:{kind:'rock',quantity:260,accessibility:.35,geology:'affioramento evaporitico'},
+ r6:{kind:'brine',quantity:750,accessibility:0,geology:'acqua marina, non sale cristallino'},
+ r7:{kind:'surface',quantity:430,accessibility:.78,geology:'croste evaporitiche superficiali'},
+ r8:{kind:'surface',quantity:140,accessibility:.45,geology:'deposito salino stagionale'},
+ r10:{kind:'rock',quantity:380,accessibility:.18,geology:'strato evaporitico affiorante'}
+};

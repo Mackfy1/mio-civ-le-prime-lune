@@ -1,0 +1,9 @@
+const EXP_OBJECTIVES={
+ generale:{label:'Ricognizione generale',desc:'Costruisce un quadro equilibrato della regione.',weights:{territorio:1.30,percorsi:1.15,acqua:1.10,flora:.75,fauna:.75,materiali:.55,pericoli:1}},
+ percorsi:{label:'Tracciare percorsi',desc:'Privilegia attraversamento, collegamenti e difficoltà di movimento.',weights:{territorio:.65,percorsi:1.80,acqua:.45,flora:.20,fauna:.25,materiali:.20,pericoli:1.15}},
+ acqua:{label:'Cercare acqua',desc:'Valuta la disponibilità idrica già presente nel modello regionale.',weights:{territorio:.45,percorsi:.55,acqua:1.90,flora:.45,fauna:.25,materiali:.15,pericoli:.85}},
+ flora:{label:'Studiare la flora',desc:'Osserva cibo naturale, foraggio, legname e risorse medicinali.',weights:{territorio:.40,percorsi:.35,acqua:.50,flora:1.90,fauna:.25,materiali:.15,pericoli:.65}},
+ fauna:{label:'Osservare la fauna',desc:'Cerca tracce, avvistamenti e segnali di specie aggressive.',weights:{territorio:.35,percorsi:.40,acqua:.40,flora:.25,fauna:1.90,materiali:.10,pericoli:.90}},
+ materiali:{label:'Cercare materiali',desc:'Valuta materiali superficiali e, se comprensibili, depositi già esistenti.',weights:{territorio:.45,percorsi:.50,acqua:.20,flora:.15,fauna:.15,materiali:1.90,pericoli:.85}},
+ pericoli:{label:'Studiare i pericoli',desc:'Approfondisce terreno, clima, stagione, fauna aggressiva e isolamento.',weights:{territorio:.50,percorsi:.85,acqua:.55,flora:.15,fauna:.60,materiali:.10,pericoli:1.90}}
+};

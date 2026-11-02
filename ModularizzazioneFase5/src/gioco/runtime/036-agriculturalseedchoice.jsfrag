@@ -1,0 +1,11 @@
+const AgriculturalSeedChoice={
+ apply(state,mode){
+  if(!['reserve','free'].includes(mode))return {ok:false,message:'Politica sementi non valida'};
+  if(!state.settings)state.settings={};
+  state.settings.seedReserve=mode==='reserve'?{percent:25,emergency:'protected'}:{percent:0,emergency:'free'};
+  // Only the Atlante event decision exposes the editable seed policy.
+  state.seedPolicyUnlocked=true;
+  // La riserva viene applicata dal motore esistente ai lotti, non crea semi.
+  return {ok:true};
+ }
+};

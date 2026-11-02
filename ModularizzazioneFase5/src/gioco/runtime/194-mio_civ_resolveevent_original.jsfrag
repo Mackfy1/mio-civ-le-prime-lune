@@ -1,0 +1,4 @@
+const MIO_CIV_resolveEvent_original=resolveEvent;
+resolveEvent=function(...args){const result=MIO_CIV_resolveEvent_original(...args);
+ try{window.parent.MioCivShell?.gameDecisionResolved?.();}catch(_){}
+ return result;};

@@ -1,0 +1,6 @@
+const TutorialPreference40={
+ key:'miociv:tutorial-enabled',
+ enabled(){try{return localStorage.getItem(this.key)!=='false';}catch(_){return true;}},
+ set(value){try{localStorage.setItem(this.key,value?'true':'false');}catch(_){}},
+ apply(){if(!this.enabled()&&S?.tutorials?.engine){const t=S.tutorials.engine;t.skipped=true;t.completed=false;t.activeModule=null;t.currentStep=0;}}
+};

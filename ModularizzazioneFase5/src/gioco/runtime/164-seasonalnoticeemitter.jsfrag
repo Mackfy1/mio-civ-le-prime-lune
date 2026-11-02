@@ -1,0 +1,14 @@
+const SeasonalNoticeEmitter={
+ event(source){return S.unifiedCatalog?.events?.find(e=>e.mode==='registry'&&e.triggerSource===source);},
+ render(event,context){return String(event?.text||context.fallback||'').replaceAll('{{giornate}}',String(context.days??'')).replaceAll('{{dettaglio}}',context.detail||'');},
+ changed(){if(S.day<=1||daySeason()!==1)return false;const event=this.event('season.notice.changed'),idx=season(),details=['I primi segni di crescita tornano nei territori conosciuti.','Le giornate si fanno lunghe e il calore accompagna il lavoro della comunità.','Il paesaggio assume colori più maturi e il popolo osserva ciò che può ancora essere raccolto.','Il freddo entra nella vita quotidiana e modifica attività, viaggi e disponibilità delle risorse.'];note('cronaca',event?.title||seasonNames[idx],this.render(event,{detail:details[idx],fallback:'Il tempo cambia: è cominciata una nuova stagione.'}),'r1');return true;},
+ winterWarning(){if(seasons[season()]!=='Autunno')return false;const event=this.event('season.warning.winter-approaching');if(!event)return false;const threshold=Number.isInteger(event.winterWarningDays)?event.winterWarningDays:12,days=91-daySeason(),critical=days===3;if(days!==threshold&&!critical)return false;const camps=Object.values(S.regions).filter(r=>r.pop>0),food=camps.reduce((n,r)=>n+Math.max(0,(r.food||0)-StockEngine.held(r)),0),need=camps.reduce((n,r)=>n+CivEngine.ration(r.civ),0),autonomy=need>0?food/need:99,wood=camps.reduce((n,r)=>n+(r.wood||0),0),wounds=camps.reduce((n,r)=>n+HealthEngine.totals(r.civ).count,0),details=[];if(autonomy<10)details.push('Le provviste accessibili offrono poco margine');if(wood<populations()*0.5)details.push('Il legname raccolto appare limitato');if(wounds>0)details.push('Alcune persone affrontano ancora la convalescenza');if(S.expeditions.length||S.migrations.length||S.transfers.some(t=>!t.returned))details.push('Alcuni gruppi sono ancora lontani dai campi');const detail=details.slice(0,2).join('. ')+(details.length?'.':'La comunità dispone ancora di tempo per preparare ripari, legna e provviste.');note('avvisi',event.title,this.render(event,{days,detail}),null);return true;}
+};
+function season(){return Math.floor(((S.day-1)%360)/90)}
+function year(){return Math.floor((S.day-1)/360)+1}
+function daySeason(){return ((S.day-1)%90)+1}
+/* v1.42 — PIANIFICAZIONE STAGIONALE.
+ * Sono osservazioni delle scorte REALMENTE registrate nel diario statistico
+ * delle ultime 361 albe, non stime della produzione futura né informazioni
+ * ecologiche nascoste. Nessun cambiamento a produzione, priorità o politiche.
+ * Salvataggi vecchi senza osservazioni: nessuna storia viene ricostruita. */

@@ -1,0 +1,473 @@
+const MIO_CIV_save_before_restore=save;
+save=function(...args){if(window.__miocivSuppressUnloadSave)return false;
+ return MIO_CIV_save_before_restore(...args);};
+window.MioCivUnifiedGame = Object.freeze({
+  status(){return {day:S.day,pending:!!S.pending,gameEvents:S.unifiedCatalog?.events?.length||0,
+   labEnabled:!!S.eventLab?.enabled,speed:S.speed,technologies:S.technologyCatalog?.technologies?.length||0};},
+  currentProject(){return JSON.parse(JSON.stringify({schema:'miociv-atlas-project/1.0',
+   events:S.unifiedCatalog,institutions:S.institutionCatalog,
+   religions:S.sacredContextCatalog,technologies:S.technologyCatalog}));},
+  apply(pack){const installed=MioCivAtlasProject.install(pack);
+   AtlasPersistentLibrary.save(installed);renderAll();return this.status();},
+  snapshot(){return JSON.parse(JSON.stringify(S));},
+  flushSnapshot(){return save(true);},
+  prepareRestore(){window.__miocivSuppressUnloadSave=true;return true;},
+  cancelRestore(){window.__miocivSuppressUnloadSave=false;return true;},
+  pause(){pause();return true;},
+  tick(){return tick();},
+  contract(pack){return MioCivGameContractV2.inspect(pack);},
+  decideFirst(){
+   if(!S.pending)return false;
+   const p=S.pending;
+   const candidates=Array.isArray(p.choices)?p.choices:[];
+   return {pending:p,choices:candidates.length};
+  }
+});
+
+// Salvare anche l'evento pendente: save() ordinario lo vieta per le azioni utente.
+// pagehide/visibilita' nascosta NON risolvono decisioni e NON avanzano il tempo.
+window.addEventListener('pagehide',()=>{try{save(true);}catch(_){}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')try{save(true);}catch(_){}});
+
+/* Fasi 1-2 — lettore formale del contratto del Gioco.
+ * Nessun opcode eseguito e nessun effetto calcolato qui.
+ * L'accettazione di un catalogo resta di proprietà dei validatori nativi.
+ */
+(function(){
+ 'use strict';
+ const cp=x=>JSON.parse(JSON.stringify(x));
+ function inspect(input){
+  // L'unico interprete delle operazioni resta quello già incluso nel Gioco.
+  // La validazione è effettuata sul catalogo INTEGRALE, non per singole azioni isolate.
+  const project=MioCivAtlasProject.validate(cp(input));
+  const events=project.events.events;
+  const eventIds=new Set(events.map(e=>e.id));
+  const tech=project.technologies?.technologies||[];
+  const techIds=new Set(tech.map(t=>t.id));
+  const conditions=new Map(),operations=new Map(),issues=[];
+  const rows=[];
+  function condition(c,origin){
+   if(!c||typeof c.op!=='string'){issues.push(origin+': condizione non definita');return;}
+   conditions.set(c.op,(conditions.get(c.op)||0)+1);
+   if(c.op==='state.check'){
+    if(!UnifiedConditionBridge511.spec(c.param)||!UnifiedConditionBridge511.valid(c))
+     issues.push(origin+': parametro non interpretabile: '+c.param);
+    if(c.param==='civ.evento_completato'&&c.context&&!eventIds.has(c.context))
+     issues.push(origin+': evento richiamato assente '+c.context);
+   }
+  }
+  for(const e of events){
+   const used=[];
+   for(const c of e.conditions||[])condition(c,e.id);
+   for(const v of e.textVariants||[])for(const c of v.conditions||[])condition(c,e.id+' / variante '+v.id);
+   for(const ch of e.choices||[]){
+    for(const c of ch.when||[])condition(c,e.id+' / scelta '+ch.id);
+    for(const action of ch.actions||[]){
+     operations.set(action.op,(operations.get(action.op)||0)+1);used.push(action.op);
+     if(typeof action.technology==='string'&&!techIds.has(action.technology))
+      issues.push(e.id+': tecnologia non presente nel catalogo '+action.technology);
+    }
+   }
+   rows.push({id:e.id,delivery:e.delivery,triggerSource:e.triggerSource||null,
+    conditionCount:(e.conditions||[]).length,choiceCount:(e.choices||[]).length,
+    operations:[...new Set(used)].sort(),validation:'accettato dal validatore nativo; esito in gioco non certificato singolarmente',
+    signalRequiresRuntime:e.triggerSource?true:false});
+  }
+  // Il catalogo tecnologico è un archivio editoriale, NON un elenco di bonus attivi.
+  const states={};
+  for(const row of tech){const state=row.engineStatus||'non classificato';states[state]=(states[state]||0)+1;}
+  if(issues.length)throw Error('Contratto semantico non valido: '+issues.slice(0,5).join(' | '));
+  return {schema:'miociv-game-atlas-contract/2.0',schemaProgetto:project.schema,
+   schemaEventi:project.events.schema,accepted:true,
+   engine:'UnifiedCatalogRules44 + MioCivAtlasProject + UnifiedEventDispatcher',
+   events:rows.length,eventDetail:rows,
+   operationInventory:[...operations].map(([id,uses])=>({id,uses,status:'sintassi riconosciuta dal Gioco, effetti non invocati nel controllo'})).sort((a,b)=>a.id.localeCompare(b.id)),
+   conditionInventory:[...conditions].map(([id,uses])=>({id,uses,status:'validato dal Gioco'})).sort((a,b)=>a.id.localeCompare(b.id)),
+   technologyCount:tech.length,technologyStatuses:states,
+   technologies:tech.map(t=>({id:t.id,engineStatus:t.engineStatus||'non classificato',
+    implementation:t.implementation||'',effectCount:(t.effects||[]).length,
+    note:'Scheda catalogata: la validazione NON applica effetti o prova l\'implementazione'})),
+   notes:['Un\'operazione validata non costituisce prova del suo effetto in ogni partita.',
+    'Un triggerSource richiede un segnale reale del motore; la presenza della scheda non ne garantisce l\'emissione.',
+    'La classificazione tecnologica è tratta dalle schede Atlante; non è una certificazione degli effetti.']};
+ }
+ window.MioCivGameContractV2=Object.freeze({inspect});
+})();
+
+/* Mio Civ — Diagnostica eventi accessibile esclusivamente da Modalità sviluppatore.
+ * Osservatore di sola lettura: riutilizza EventLabRules, EventSchedule59,
+ * UnifiedConditionBridge511 e il ledger del motore del Gioco.
+ * NON registra nuove operazioni e non applica effetti.
+ */
+(function(){
+ 'use strict';
+ const ROOT='mcDevEventDiagnostics';
+ const state={selected:'',query:'',last:null};
+ const $id=id=>document.getElementById(id);
+ const safe=x=>String(x==null?'non disponibile':typeof x==='string'?x:JSON.stringify(x));
+ const html=x=>esc(safe(x));
+ function list(){
+   return Array.isArray(S?.unifiedCatalog?.events)?S.unifiedCatalog.events:[];
+ }
+ function snapshot(id){
+   const actual=S;
+   S=JSON.parse(JSON.stringify(actual));
+   try{
+     const st=EventLab.state(),e=st.pack.drafts.find(x=>x.id===id);
+     if(!e)return {missing:true,id};
+     const facts={day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()};
+     const conditions=EventLabRules.preview(e,facts);
+     const rule=e.conditions.find(c=>c.op==='species.match');
+     const species=rule?EventSpeciesContract529.matchAll(S,rule).filter(n=>EventSpeciesContract529.compatible(e,n)):[];
+     const ledgerKey=rule&&species.length?e.id+'@'+species[0]:e.id;
+     const log=st.ledger[ledgerKey];
+     const scheduling=EventSchedule59.assess(e,log,S.day,S.world?.seed||'');
+     const choices=(e.choices||[]).map(ch=>({id:ch.id,label:ch.label,
+       checks:(ch.when||[]).length?EventLabRules.preview({...e,conditions:ch.when},facts).checks:[],
+       eligible:!ch.when?.length||EventLabRules.preview({...e,conditions:ch.when},facts).eligible
+     }));
+     const variants=(e.textVariants||[]).map(v=>({id:v.id,priority:v.priority,
+       ...(()=>{const result=EventLabRules.preview({...e,conditions:v.conditions||[]},facts);return {checks:result.checks,eligible:result.eligible};})()
+     }));
+     const wins=variants.filter(v=>v.eligible).sort((a,b)=>b.priority-a.priority||a.id.localeCompare(b.id,'it'));
+     const pending=S.pending?.kind==='registry-lab'&&S.pending.eventId===e.id?{
+       eventId:S.pending.eventId,variantId:S.pending.variantId||null,occurrenceKey:S.pending.occurrenceKey||null
+     }:null;
+     const history=(Array.isArray(S.eventLab?.signalHistory)?S.eventLab.signalHistory:[])
+       .filter(v=>v.eventId===e.id||(v.eventId==null&&v.signalId===e.triggerSource))
+       .slice(-10).reverse();
+     const choicesEligible=e.delivery!=='decision'||choices.some(ch=>ch.eligible);
+     return {schema:'miociv-dev-event-diagnostic/1.0',id:e.id,title:e.title,day:S.day,
+       catalogSize:st.pack.drafts.length,active:st.enabled,delivery:e.delivery,
+       source:e.triggerSource||null,conditions:conditions.checks,conditionsEligible:conditions.eligible,
+       schedule:{eligible:scheduling.eligible,reason:scheduling.reason||'',chance:e.activation?.chance},
+       speciesNeeded:!!rule,species,choices,choicesEligible,
+       variants,winner:wins[0]?.id||null,pending,signalHistory:history,
+       overall:conditions.eligible&&scheduling.eligible&&(!rule||species.length)&&choicesEligible,
+       pendingElsewhere:!!S.pending&&!pending};
+   }finally{S=actual;}
+ }
+ function conditionRows(checks){
+   if(!checks?.length)return '<p class="mc-dev-event-muted">Nessuna condizione definita.</p>';
+   return '<div class="mc-dev-event-conditions">'+checks.map((c,i)=>
+     '<div class="mc-dev-event-condition"><span class="mc-dev-event-result '+(c.pass?'yes':'no')+'">'+(c.pass?'✓':'✕')+'</span><div><strong>'+html(c.op||'Condizione '+(i+1))+'</strong><small>Attuale: '+html(c.actual)+' · richiesto: '+html(c.target)+'</small></div></div>'
+   ).join('')+'</div>';
+ }
+ function render(){
+   const view=$id('mcDevEventReadout');if(!view)return;
+   const id=$id('mcDevEventSelect')?.value||state.selected;
+   if(!id){view.innerHTML='<p>Non ci sono eventi nel catalogo della partita.</p>';return;}
+   let report;
+   try{report=snapshot(id);state.last=report;}
+   catch(error){view.innerHTML='<p role="alert">Impossibile valutare l’evento: '+html(error.message)+'</p>';state.last=null;return;}
+   if(report.missing){view.innerHTML='<p>Evento non presente nel catalogo effettivamente caricato.</p>';return;}
+   const status=!report.active?'Catalogo non attivo':report.pending?'Decisione attualmente aperta':
+     !report.conditionsEligible?'Prerequisiti non soddisfatti':!report.schedule.eligible?'Calendario/probabilità non favorevole':
+     report.speciesNeeded&&!report.species.length?'Nessuna specie idonea':!report.choicesEligible?'Nessuna scelta disponibile':
+     report.source?'In attesa del segnale del motore':'Condizioni attualmente soddisfatte';
+   view.innerHTML='<div class="mc-dev-event-head"><strong>'+html(report.title)+'</strong><small>'+html(report.id)+' · alba '+report.day+'</small></div>'+
+    '<p class="mc-dev-event-status">'+html(status)+'</p>'+
+    '<p class="mc-dev-event-muted">'+(report.source?'Evento attivato da un segnale del motore: <code>'+html(report.source)+'</code>. Le condizioni soddisfatte non garantiscono la ricezione del segnale.':'Evento a valutazione periodica. Il calendario e le probabilità sono indipendenti dai prerequisiti.')+'</p>'+
+    (report.pendingElsewhere?'<p class="mc-dev-event-muted">Un’altra decisione è aperta e può sospendere l’avanzamento.</p>':'')+
+    '<h4>Condizioni e prerequisiti</h4>'+conditionRows(report.conditions)+
+    '<h4>Calendario e attivazione</h4><p class="mc-dev-event-muted">'+(report.schedule.eligible?'✓':'✕')+' '+html(report.schedule.reason)+' · probabilità: '+html(report.schedule.chance)+'% · catalogo '+(report.active?'attivo':'sospeso')+'</p>'+
+    (report.speciesNeeded?'<p class="mc-dev-event-muted">Specie idonee: '+html(report.species.join(', ')||'nessuna')+'</p>':'')+
+    (report.pending?'<p class="mc-dev-event-muted">Decisione congelata: '+html(report.pending.occurrenceKey||'identificativo non disponibile')+'</p>':'')+
+    (report.choices.length?'<details class="mc-dev-event-sub"><summary>Scelte e requisiti ('+report.choices.length+')</summary>'+report.choices.map(c=>
+      '<div class="mc-dev-event-choice"><strong>'+(c.eligible?'✓ ':'✕ ')+html(c.label)+'</strong>'+conditionRows(c.checks)+'</div>'
+    ).join('')+'</details>':'')+
+    (report.variants.length?'<details class="mc-dev-event-sub"><summary>Varianti narrative ('+report.variants.length+')</summary>'+report.variants.map(v=>
+      '<div class="mc-dev-event-choice"><strong>'+(v.eligible?'✓ ':'✕ ')+html(v.id)+' · priorità '+html(v.priority)+(report.winner===v.id?' · prevale ora':'')+'</strong>'+conditionRows(v.checks)+'</div>'
+    ).join('')+'</details>':'')+
+    (report.signalHistory.length?'<details class="mc-dev-event-sub"><summary>Ultimi segnali ('+report.signalHistory.length+')</summary>'+report.signalHistory.map(v=>
+       '<p class="mc-dev-event-muted">Alba '+html(v.day)+' · '+html(v.outcome)+' · '+html(v.reason||v.signalId)+'</p>').join('')+'</details>':'')+
+    '<p class="mc-dev-event-note">Lettura dello stato corrente mediante gli stessi valutatori utilizzati dal Gioco. Non esegue eventi, non sorteggia nuove probabilità e non modifica lo stato della partita.</p>';
+ }
+ function updateSelector(){
+   const select=$id('mcDevEventSelect'),search=$id('mcDevEventSearch');if(!select)return;
+   const q=String(search?.value||'').toLocaleLowerCase('it').trim();
+   const rows=list().filter(e=>!q||(e.title||'').toLocaleLowerCase('it').includes(q)||e.id.toLocaleLowerCase('it').includes(q));
+   const preferred=state.selected||S.pending?.eventId||select.value||rows[0]?.id;
+   select.innerHTML=rows.map(e=>'<option value="'+html(e.id)+'">'+html(e.title)+' · '+html(e.id)+'</option>').join('');
+   if(rows.some(e=>e.id===preferred))select.value=preferred;
+   else if(rows.length)select.value=rows[0].id;
+   state.selected=select.value||'';
+   $id('mcDevEventCount').textContent=rows.length+' di '+list().length+' eventi';
+   render();
+ }
+ function exportSelected(){
+   if(!state.last)return;
+   const raw=JSON.stringify(state.last,null,2);
+   const url=URL.createObjectURL(new Blob([raw],{type:'application/json'}));
+   const a=document.createElement('a');a.href=url;a.download='MioCiv_Diagnostica_'+state.last.id+'_Alba_'+state.last.day+'.json';
+   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),700);
+ }
+ const original=showDeveloperSetup;
+ showDeveloperSetup=function(...args){original(...args);updateSelector();};
+ $id('mcDevEventSearch').addEventListener('input',updateSelector);
+ $id('mcDevEventSelect').addEventListener('change',e=>{state.selected=e.target.value;render();});
+ $id('mcDevEventRefresh').addEventListener('click',updateSelector);
+ $id('mcDevEventExport').addEventListener('click',exportSelected);
+ window.MioCivDevEventDiagnostics=Object.freeze({refresh:updateSelector,snapshot});
+})();
+
+/* Fase 5 — prova guidata in memoria, con dispatcher REALE di EventLab.
+ * Non sostituisce i collaudi naturali o i segnali dei motori proprietari.
+ * La mutazione dello storage, anche quella interna a evaluateNow, è intercettata.
+ */
+(function(){
+ 'use strict';
+ const original=window.MioCivUnifiedGame;
+ const copy=x=>JSON.parse(JSON.stringify(x));
+
+ /* Dati di una PARTITA FITTIZIA: esistono soltanto nella copia S e
+  * servono a verificare il contratto dell'evento; NON attestano che la
+  * comunita' possa produrli naturalmente. Ogni impostazione e' registrata. */
+ function seedScenario(e,adjustments){
+   const region=Object.values(S.regions||{}).filter(r=>Number(r.pop)>0).sort((a,b)=>b.pop-a.pop)[0];
+   if(!region)return;
+   const requireValue=c=>{
+     const n=Number(c.value);
+     return Number.isFinite(n)?n+(c.compare==='gt'?0.0001:0):null;
+   };
+   const record=(field,from,to)=>{
+     if(JSON.stringify(from)!==JSON.stringify(to))adjustments.push({field,from,to,synthetic:true});
+   };
+   const maxPracticeDays=(e.conditions||[]).filter(c=>c.op==='state.check'&&c.param==='regione.albe_pratica_lavoro')
+     .reduce((n,c)=>Math.max(n,Number(c.value)||0),0);
+   if(maxPracticeDays&&S.day<=maxPracticeDays){const before=S.day;S.day=Math.min(7200,maxPracticeDays+1);record('tempo.alba / coerenza pratica',before,S.day);}
+   // Catene: la modalita guidata puo disporre antecedenti SINTETICI.
+   // Ogni antecedente resta esplicitamente distinguibile da una prova naturale.
+   for(const c of (e.conditions||[])){
+     if(c.op!=='state.check'||c.compare!=='eq'||c.value!==true)continue;
+     if(c.param==='civ.evento_completato'&&c.context){
+       const [predecessor,choiceId]=c.context.split('#');
+       if(!predecessor||!S.unifiedCatalog.events.some(x=>x.id===predecessor))continue;
+       const old=S.eventLab.ledger[predecessor];
+       if(old&&EventSchedule59.history(old).some(x=>choiceId?x.choiceId===choiceId:true))continue;
+       const base=EventSchedule59.pending(null,'synthetic:'+predecessor+':1',Math.max(1,S.day-1));
+       S.eventLab.ledger[predecessor]=EventSchedule59.done(base,Math.max(1,S.day-1),choiceId||null,'decision');
+       record('antecedente.'+c.context,'assente','completato nella storia sintetica');
+     }
+     if(c.param==='civ.sale_source_known'){
+       const existing=SaltEvaporationEngine.main(S);
+       if(!existing){
+         region.ecology=region.ecology||{};region.ecology.deposits=region.ecology.deposits||{};
+         const before=region.ecology.deposits.sale||null;
+         region.ecology.deposits.sale={kind:'brine',stock:100,scoperto:true};
+         record('deposito.sale',before,{kind:'brine',stock:100,scoperto:true});
+       }
+     }
+     if(c.param==='civ.sale_trial_done'){
+       const r=SaltEvaporationEngine.main(S)||region,track=SaltEvaporationEngine.ensure(r);
+       if(!track.trials.length){track.trials.push({method:'sole',day:Math.max(1,S.day-1),residue:.4,work:3,wood:0,clay:0});
+         record('prova.sale',0,1);}
+     }
+     if(c.param==='civ.sale_technique_known'){
+       const r=SaltEvaporationEngine.main(S)||region,track=SaltEvaporationEngine.ensure(r);
+       const before=track.known;track.known=true;
+       record('sale.tecnica_evaporazione',before,true);
+     }
+     if(c.param==='civ.sale_repeated'){
+       const r=SaltEvaporationEngine.main(S)||region,track=SaltEvaporationEngine.ensure(r);
+       const have=track.trials.filter(x=>x.residue>.1&&['sole','fuoco'].includes(x.method)).length;
+       while(track.trials.filter(x=>x.residue>.1&&['sole','fuoco'].includes(x.method)).length<2)
+         track.trials.push({method:'sole',day:Math.max(1,S.day-1),residue:.4,work:3,wood:0,clay:0});
+       record('prove.sale.ripetibili',have,2);
+     }
+   }
+   // Fatti tecnico-storici per i capitoli SUCCESSIVI delle catene di prova.
+   // Un tentativo passato non e' ricreato dalla logica produttiva: e' una fixture
+   // dichiarata, utile solo a collaudare la reazione del dispatcher al requisito.
+   for(const c of (e.conditions||[])){
+     if(c.op!=='state.check'||c.target!=='main'||!c.context||
+        !(c.param.startsWith('regione.tentativo_')||c.param==='regione.tentativi_tecnologici_numero'||c.param==='regione.evidenza_tecnologica'))continue;
+     const [tech,detail='']=c.context.split('|');
+     if(!TechnologyAttemptEngine.recipes[tech])continue;
+     const track=TechnologyAttemptEngine.ensure(region,tech);
+     if(c.param==='regione.tentativo_tecnologico_da_raccontare'&&c.compare==='eq'&&c.value===true){
+       if(!track.attempts.length)track.attempts.push({status:'done',method:Object.keys(TechnologyAttemptEngine.recipes[tech])[0],outcome:'useful',day:Math.max(1,S.day-1)});
+       const before=track.lastAttemptReviewed;track.lastAttemptReviewed=false;
+       record('tentativo.'+tech+'.unreviewed',before,true);
+     }
+     if(c.param==='regione.tentativi_tecnologici_numero'&&['gte','gt','eq'].includes(c.compare)){
+       const n=Math.min(8,Math.max(0,Math.ceil(Number(c.value)+(c.compare==='gt'?1:0))));
+       const before=track.attempts.length;
+       while(track.attempts.length<n)track.attempts.push({status:'done',method:Object.keys(TechnologyAttemptEngine.recipes[tech])[0],outcome:'failure',day:Math.max(1,S.day-1)});
+       record('tentativo.'+tech+'.count',before,track.attempts.length);
+     }
+     if(c.param==='regione.evidenza_tecnologica'&&['gte','gt','eq'].includes(c.compare)&&Number(c.value)>0){
+       const n=Number(c.value);
+       if(detail.endsWith('-confirmed')){
+         const branch=detail.slice(0,-10),before=track.attempts.length;
+         const preferred=tech==='depositi-dedicati'?'dedicated-raised-covered-space':Object.keys(TechnologyAttemptEngine.recipes[tech])[0];
+         while(track.attempts.filter(a=>a.status==='done'&&a.outcome==='useful'&&
+               (tech!=='conservazione-alimenti'||a.branch===branch)).length<2)
+           track.attempts.push({status:'done',method:preferred,branch,outcome:'useful',day:Math.max(1,S.day-1)});
+         TechnologyAttemptEngine.ensure(region,tech);
+         record('tentativo.'+tech+'.confirmed:'+branch,before,track.attempts.length);
+       }else{
+         const before=track.observations[detail]||0;
+         track.observations[detail]=Math.max(before,n);
+         record('tentativo.'+tech+'.observation:'+detail,before,track.observations[detail]);
+       }
+     }
+   }
+   for(const c of (e.conditions||[])){
+     if(c.op!=='state.check'||c.target!=='main'||!['gte','gt','eq'].includes(c.compare))continue;
+     if(['regione.esperienza_lavoro_storica','regione.esperienza_lavoro_recente','regione.albe_pratica_lavoro'].includes(c.param)){
+       if(typeof c.context!=='string'||!c.context)return;
+       const n=requireValue(c);if(n===null||n<0||n>7200)continue;
+       const practice=NormalizedPracticeEngine.ensure(region),key=c.context;
+       if(c.param==='regione.esperienza_lavoro_storica'){
+         const before=practice.historical[key]||0;practice.historical[key]=Math.max(before,n);
+         record('pratica.'+key+'.historical',before,practice.historical[key]);
+       } else if(c.param==='regione.albe_pratica_lavoro'){
+         const before=practice.days[key]||0;practice.days[key]=Math.max(before,Math.ceil(n));
+         record('pratica.'+key+'.days',before,practice.days[key]);
+       } else {
+         const before=NormalizedPracticeEngine.value(region,key,'recent');
+         if(before>=n)continue;
+         practice.recent.push({day:S.day,key,ratio:n-before});
+         record('pratica.'+key+'.recent',before,n);
+       }
+     } else if(c.param==='regione.attrezzature_artigiano_disponibili'&&c.value===true){
+       const civ=CivEngine.ensure(region),before=civ.tools.artigianato||0;
+       civ.tools.artigianato=Math.max(before,Math.ceil(Math.max(1,region.pop)*.1));
+       record('attrezzature.artigianato',before,civ.tools.artigianato);
+     } else if(c.param==='regione.autonomia_alimentare_albe'){
+       const n=requireValue(c);if(n===null||n<0||n>7200)continue;
+       const h=StoragePressureHistory.ensure(region),before=h.at(-1)?.stockDays??0;
+       if(before<n){h.push({day:S.day,stockDays:n,foodProtected:0,foodUnprotected:Math.max(1,Number(region.food)||1),dailyNeed:1});
+         record('storicoScorte.stockDays',before,n);}
+     }
+   }
+ }
+ function run(id,mode='guided'){
+  if(mode!=='guided'&&mode!=='natural')throw Error('Modalità non riconosciuta');
+  if(typeof id!=='string'||!id||id.length>90)throw Error('ID evento non valido');
+  const live=S;
+  const e=live.unifiedCatalog?.events?.find(x=>x.id===id);
+  if(!e)throw Error('Evento assente dal catalogo della partita');
+  if(e.mode!=='registry')return {schema:'miociv-event-test/1.0',id,mode,supported:false,reason:'Evento nativo: per questo contratto è richiesto un adattatore di test del motore proprietario. Nessuna falsa attivazione.'};
+  const guard=Storage.prototype.setItem;
+  const stubbed=!(localStorage instanceof Storage);
+  const store=localStorage,stubSet=stubbed?store.setItem:null;
+  let intercepted=0;
+  let outcome;
+  try{
+   S=copy(live);
+   S.speed=0;
+   S.pending=null;
+   if(!S.eventLab)S.eventLab={enabled:true,ledger:{}};
+   S.eventLab.enabled=true;
+   // Non usare ledger e blocchi di una partita precedente: questa è una prova isolata.
+   S.eventLab.ledger={};S.eventLab.deferred=[];delete S.eventLab.lastActivationDay;
+   const syntheticAdjustments=[];
+   if(mode==='guided'){
+    // Solo prerequisiti di tempo sono costruibili senza falsificare esperienza,
+    // conoscenza, geologia, lavoro effettivo o storia di costruzione.
+    const thresholds=(e.conditions||[]).filter(c=>c.op==='day.gte'||(c.op==='state.check'&&c.param==='tempo.alba'&&['gte','gt','eq'].includes(c.compare)));
+    let day=S.day;
+    for(const c of thresholds){const n=Number(c.value);if(Number.isFinite(n))day=Math.max(day,n+(c.compare==='gt'?1:0));}
+    const upper=(e.conditions||[]).filter(c=>c.op==='day.lte'||c.op==='day.eq');
+    S.day=Math.min(7200,Math.ceil(day));
+    if(upper.some(c=>c.op==='day.lte'&&S.day>Number(c.value)))
+     return {schema:'miociv-event-test/1.0',id,mode,supported:true,activated:false,reason:'Finestra temporale non compatibile con la partita usata come base',day:S.day};
+   }
+   if(mode==='guided')seedScenario(e,syntheticAdjustments);
+   // Salvataggio autonomo dello scenario PRIMA dell'attivazione e PRIMA
+   // della restrizione del catalogo ad un singolo evento. Mai salvato nello storage.
+   const preparedGame=mode==='guided'?copy(S):null;
+   if(preparedGame){
+     preparedGame.speed=0;
+     preparedGame.pending=null;
+     preparedGame.testScenario={schema:'miociv-guided-game-fixture/1.0',eventId:id,
+       generatedBy:'Testa evento Fase 5',synthetic:true,sourceDay:live.day,
+       warning:'SCENARIO SINTETICO: non dimostra la raggiungibilita naturale. Importare sostituisce la partita attiva.'};
+   }
+   const originalPack=S.unifiedCatalog;
+   // Catalogo del test circoscritto all'evento: il Gioco continua ad usare
+   // EventLabRules, EventSchedule59 ed EventLab, non un simulatore riscritto.
+   S.unifiedCatalog={...originalPack,events:e.id==='governo-fondazione'?[copy(e),...originalPack.events.filter(x=>x.id==='governo-riconoscimento').map(copy)]:[copy(e)]};
+   const before=copy(S);
+   const facts={day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()};
+   const evaluation=EventLabRules.preview(e,facts);
+   const schedule=EventSchedule59.assess(e,null,S.day,S.world?.seed||'');
+   const report={schema:'miociv-event-test/1.0',id,title:e.title,mode,supported:true,
+     isolation:'copia dello stato con scritture al salvataggio intercettate',day:S.day,
+     originalDay:live.day,initialConditions:evaluation.checks.map(c=>({op:c.op,param:c.param||null,actual:c.actual??null,target:c.target??null,pass:!!c.pass})),
+     conditionsSatisfied:evaluation.eligible,schedule:{eligible:!!schedule.eligible,reason:schedule.reason||''},
+     syntheticAdjustments:mode==='guided'?[...(S.day!==live.day&&!syntheticAdjustments.some(x=>x.field.startsWith('tempo.alba'))?[{field:'tempo.alba',from:live.day,to:S.day,synthetic:true}]:[]),...syntheticAdjustments]:[],
+     note:'SCENARIO SINTETICO: la prova guidata prepara data, storia di lavoro, autonomia delle scorte e attrezzature se richieste; registra ogni modifica. NON certifica la raggiungibilita naturale. Geologia, esperimenti precedenti e conoscenze non vengono inventati. Gli effetti sono verificati tramite il dispatcher originale.',
+     choices:[],activated:false};
+   // Proprietà non enumerabile: il JSON del rapporto resta piccolo e non diventa
+   // accidentalmente un salvataggio. Il pulsante dedicato esporta il gioco completo.
+   if(preparedGame)Object.defineProperty(report,'scenarioSave',{value:preparedGame,enumerable:false});
+   if(e.triggerSource){report.reason='Evento vincolato a un segnale reale del motore: impossibile generarlo soltanto alzando la data.';outcome=report;return outcome;}
+   if(!evaluation.eligible){report.reason='Prerequisiti non soddisfatti: mancano condizioni che richiedono azioni o scoperte reali.';outcome=report;return outcome;}
+   if(!schedule.eligible){report.reason='La programmazione del motore non ammette questa occorrenza.';outcome=report;return outcome;}
+   // Proteggere anche la scrittura diretta effettuata dal dispatcher ufficiale.
+   Storage.prototype.setItem=function(key,value){if(key==='miociv-v162-unified-pilot-local'){intercepted++;return;}return guard.call(this,key,value);};
+   if(stubbed)store.setItem=function(key,value){if(key==='miociv-v162-unified-pilot-local'){intercepted++;return;}return stubSet.call(this,key,value);};
+   report.activated=!!EventLab.evaluateNow();
+   report.pending=S.pending?{kind:S.pending.kind,eventId:S.pending.eventId}:null;
+   report.chronicle=S.feed?.[0]?.registryEventId===id?{title:S.feed[0].title,text:S.feed[0].text}:null;
+   const pendingState=copy(S);
+   report.choices=(e.choices||[]).map(ch=>{
+     const preview=EventLab.sandboxChoice(e,ch,null);
+     const row={id:ch.id,label:ch.label,sandbox:preview};
+     if(!report.activated||S.pending?.kind!=='registry-lab')return row;
+     try{
+       S=copy(pendingState);
+       const pending=S.pending,listed=EventLab.event(pending)?.choices||[];
+       const index=listed.findIndex(x=>x[2]===ch.id);
+       if(index<0){row.execution={ok:false,reason:'Scelta non disponibile nel test'};return row;}
+       const outcome=EventLab.commit(pending,index,listed[index]);
+       row.execution={ok:!!outcome.ok,message:outcome.message||'',committed:!!outcome.committed,
+         before:outcome.before??null,after:outcome.after??null,
+         ledger:S.eventLab?.ledger?.[e.id]||null,
+         stocks:{wood:S.regions?.[Object.keys(S.regions).find(id=>S.regions[id].pop>0)]?.wood??null,
+           food:S.regions?.[Object.keys(S.regions).find(id=>S.regions[id].pop>0)]?.food??null}};
+     }catch(error){row.execution={ok:false,reason:error.message};}
+     finally{S=pendingState;}
+     return row;
+   });
+   report.interceptedWrites=intercepted;
+   if(!report.activated)report.reason='Il dispatcher ha rifiutato la prova; controllare gli ulteriori prerequisiti proprietari e di calendario.';
+   outcome=report;
+   return outcome;
+  }finally{Storage.prototype.setItem=guard;if(stubbed)store.setItem=stubSet;S=live;}
+ }
+ /* Soltanto all'importazione esplicita di una fixture sintetica, attiva
+  * il suo evento prioritario con il VERO dispatcher EventLab. Non altera
+  * permanentemente il catalogo, i prerequisiti, né alcuna partita naturale. */
+ function activateImportedFixture(){
+   const fixture=S.testScenario;
+   if(fixture?.schema!=='miociv-guided-game-fixture/1.0'||fixture.synthetic!==true)return {handled:false};
+   const id=fixture.eventId;
+   const event=S.unifiedCatalog?.events?.find(e=>e.id===id);
+   if(!event||event.mode!=='registry'||event.triggerSource)
+     return {handled:true,activated:false,reason:'Evento non presente o non attivabile con il test guidato.'};
+   if(S.pending)return {handled:true,activated:false,reason:'Lo scenario contiene gia una decisione pendente.'};
+   const savedCatalog=S.unifiedCatalog.events;
+   let activated=false;
+   try{
+     S.unifiedCatalog.events=[event];
+     // Non alterare il motore: usa la medesima valutazione del test in Atlante.
+     activated=!!EventLab.evaluateNow();
+   }finally{
+     // EventLab.evaluateNow puo riassegnare S: ripristinare sullo stato ATTUALE.
+     S.unifiedCatalog.events=savedCatalog;
+   }
+   fixture.status=activated?'target-activated':'target-not-eligible';
+   S.testScenario=fixture;
+   return {handled:true,activated,eventId:id,reason:activated?'':'Evento non idoneo secondo il motore; controllare il rapporto diagnostico.'};
+ }
+ window.MioCivEventTestV5=Object.freeze({run,activateImportedFixture});
+ // Separazione per componente: non modificare la API congelata della Fase 4.
+})();
+
+/* Fase 5: rinvio opzionale e persistente di una singola scelta del catalogo dichiarativo.
+ * Nessun effetto si applica durante la sospensione. Il commit usa EventLab.commit.
+ */

@@ -1,0 +1,92 @@
+const WorkEngine={
+  plan(region,c,workers,seasonName,reservation=null){
+    const raw=effectivePriorities(region.id)||{},p={},active={};
+    const eco=RegionEngine.ensure(region,region.id),fauna=FaunaEngine.ensure(region,region.id);
+    const terrain=EXCEL_CIV_MODEL.terrain[EXCEL_REGION_MODEL.regions[region.id].terreno];
+    for(const k of WORK_NAMES){
+      p[k]=EconomicVBA.priority(raw[k]);
+      if(k==='raccolta')active[k]=Object.values(effectiveHarvest(region.id)).some(v=>EconomicVBA.priority(v)>0);
+      else if(k==='estrazione'){const pref=effectiveExtraction(region.id),salt=RegionEngine.ensure(region,region.id).deposits?.sale;active[k]=EconomicVBA.priority(pref.materiali)>0||!!(salt?.scoperto&&salt.stock>0&&salt.accessibilita>0&&salt.kind!=='brine'&&EconomicVBA.priority(pref.sale)>0);}
+      else if(k==='coltivazione')active[k]=(rPopHasFields(region)&&['Primavera','Estate','Autunno'].includes(seasonName)&&(!S.experimentalCarePolicy||S.experimentalCarePolicy.mode==='regular'||TechnologyEngine.known('coltivazione-semplice')));
+      else if(k==='pesca')active[k]=(terrain?.pesca||0)>0;
+      else active[k]=true;
+    }
+    // v1.18: un'attività indisponibile non trattiene una quota di lavoro.
+    // Il surplus di cura delle mandrie è ripartito fra le attività abilitate,
+    // senza favorire in automatico la produzione alimentare.
+    if(!LivestockEngine.active(c))active.allevamento=false;
+     // Le proibizioni culturali sono più forti delle priorità numeriche.
+     for(const k of WORK_NAMES)if(WorkCustom.rule(k)==='nessuno')active[k]=false;
+     const base=EconomicVBA.shares(p,active);
+     const groups=WorkCohorts.groups(c,workers);
+     // Capacità riservata PRIMA di qualsiasi ripartizione produttiva.
+     // Usa le stesse coorti e le consuetudini dell'allevamento; nessun lavoratore duplicato.
+     let directReserved=0;
+     if(reservation?.species){
+       for(const g of groups){
+         if(!WorkCustom.allows('allevamento',g.sex))continue;
+         const take=Math.min(g.capacity,Math.max(0,DirectBreedingAttempt557.workCost-directReserved));
+         if(take>0){g.capacity-=take;g.jobs.avvicinamentoDiretto=take;directReserved+=take;}
+         if(directReserved>=DirectBreedingAttempt557.workCost-1e-9)break;
+       }
+       // Nessuna riserva parziale: in tal caso il tentativo resta non eseguito.
+       if(directReserved<DirectBreedingAttempt557.workCost-1e-9){
+         for(const g of groups){g.capacity+=g.jobs.avvicinamentoDiretto||0;delete g.jobs.avvicinamentoDiretto;}
+         directReserved=0;
+       }
+       workers=Math.max(0,workers-directReserved);
+     }
+     const restricted=directReserved>0||WORK_NAMES.some(k=>active[k]&&p[k]>0&&WorkCustom.rule(k)!=='tutti');
+     if(restricted){
+       WorkCohorts.assign(groups,active,p);
+       let totals=WorkCohorts.totals(groups);
+       if(totals.allevamento>0){
+         const care=LivestockEngine.allocateCare(c,workers,totals.allevamento,1);
+         WorkCohorts.rebalanceHerd(groups,active,p,Math.min(totals.allevamento,Math.max(0,care.used)));
+         totals=WorkCohorts.totals(groups);
+       }
+       if(rPopHasFields(region)&&!S.unlocked?.coltivazione){
+         TerritorialCropLabor.rebalanceGroups(groups,active,p,TerritorialCropLabor.demand(region,seasonName));
+         totals=WorkCohorts.totals(groups);
+       }
+       const used=Object.values(totals).reduce((a,v)=>a+v,0);
+       return {assignments:totals,first:Object.fromEntries(WORK_NAMES.map(k=>[k,workers*(base[k]||0)])),
+         eligible:Object.fromEntries(WORK_NAMES.map(k=>[k,active[k]&&p[k]>0])),priorities:p,
+         available:workers,unused:Math.max(0,workers-used),directReserved,cohorts:WorkCohorts.snapshot(groups)};
+     }
+    const qs={...base};
+    if(qs.allevamento>0&&workers>0){
+      const care=LivestockEngine.allocateCare(c,workers,workers*qs.allevamento,1);
+      const realShare=Math.min(qs.allevamento,Math.max(0,care.used/workers));
+      const excess=Math.max(0,qs.allevamento-realShare);
+      qs.allevamento=realShare;
+      if(excess>0){
+        const recipients=WORK_NAMES.filter(k=>k!=='allevamento'&&active[k]&&p[k]>0);
+        const totalWeight=recipients.reduce((sum,k)=>sum+EconomicVBA.weight(p[k]),0);
+        if(totalWeight>0)for(const k of recipients)qs[k]+=excess*EconomicVBA.weight(p[k])/totalWeight;
+      }
+    }
+    // Limita la Coltivazione al fabbisogno dei campi effettivamente seminati.
+    // Redistribuisci prima della simulazione, evitando lavoro fantasma.
+    if(rPopHasFields(region)&&!S.unlocked?.coltivazione&&workers>0){
+      const demand=TerritorialCropLabor.demand(region,seasonName);
+      const wanted=workers*(qs.coltivazione||0),excess=Math.max(0,wanted-demand);
+      if(excess>1e-9){
+        qs.coltivazione=Math.min(wanted,demand)/workers;
+        const recipients=WORK_NAMES.filter(k=>k!=='coltivazione'&&active[k]&&p[k]>0);
+        const totalWeight=recipients.reduce((n,k)=>n+EconomicVBA.weight(p[k]),0);
+        if(totalWeight>0)for(const k of recipients)qs[k]+=(excess/workers)*EconomicVBA.weight(p[k])/totalWeight;
+      }
+    }
+    const assignments=Object.fromEntries(WORK_NAMES.map(k=>[k,Math.max(0,workers*(qs[k]||0))]));
+    const used=Object.values(assignments).reduce((a,b)=>a+b,0);
+    const unused=Math.max(0,workers-used);
+     // Nessuna limitazione: disaggregazione puramente informativa, senza
+     // alterare le formule del lavoro già verificate dalla v1.59.
+     if(workers>0)for(const g of groups)for(const k of WORK_NAMES)
+       if(assignments[k]>0)g.jobs[k]=assignments[k]*g.capacity/workers;
+     return {assignments,cohorts:WorkCohorts.snapshot(groups),first:Object.fromEntries(WORK_NAMES.map(k=>[k,workers*(base[k]||0)])),
+      eligible:Object.fromEntries(WORK_NAMES.map(k=>[k,active[k]&&p[k]>0])),priorities:p,
+      available:workers,unused,directReserved};
+  }
+};

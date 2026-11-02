@@ -1,0 +1,30 @@
+const FoodSafetyEngine={
+ step(r,fuel){
+  const meal=r.lastFoodMeal;
+  if(!meal||meal.day!==S.day||r.lastFoodSafetyDay===S.day||meal.quantity<=0)return {risk:0,cases:0,bySeverity:{lieve:0,seria:0,grave:0}};
+  r.lastFoodSafetyDay=S.day;
+  const cooked=clamp(Number(fuel?.cookingFactor)||0,0,1);
+  const treatment=typeof TechnologyEngine!=='undefined'&&TechnologyEngine.known('forni')?.70:.50;
+  const risk=clamp(meal.riskMass/meal.quantity*(1-cooked*treatment),0,.25);
+  const c=CivEngine.ensure(r),bands=DemographyV119.summary(c),sum={lieve:0,seria:0,grave:0};
+  if(risk<=0)return {risk,cases:0,bySeverity:sum,ill:false};
+  const seed=S.world?.seed??'EXCEL-10';
+  let cases=0;
+  const vulnerability=[1.6,1.35,1.15,1,1.15,1.5];
+  const sample=(band,person)=>typeof EnvironmentEngine!=='undefined'?EnvironmentEngine.random(seed,r.id,S.day,'food-safety-'+band+'-'+person):Math.random();
+  for(let b=0;b<bands.length;b++){
+   const available=Math.max(0,Math.floor(bands[b].persons));
+   const probability=clamp(risk*vulnerability[b],0,.50);
+   for(let n=0;n<available;n++){
+    const x=sample(b,n);
+    if(x>=probability)continue;
+    // Malesseri seri e gravi poco comuni; più probabili nelle età vulnerabili.
+    const severe=sample(b,'severity-'+n),grave=severe<.015*vulnerability[b];
+    const seria=!grave&&severe<.12*vulnerability[b];
+    const kind=grave?'grave':seria?'seria':'lieve';
+    if(typeof HealthEngine!=='undefined'&&HealthEngine.addFood(r,kind,b)){sum[kind]++;cases++;}
+   }
+  }
+  return {risk,cases,bySeverity:sum,ill:cases>0};
+ }
+};

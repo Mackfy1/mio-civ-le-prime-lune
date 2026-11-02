@@ -1,0 +1,3 @@
+const EXP_EVENT_RULES={minPressure:12,maxDecisionEvents:3,postEventResidual:RISK_V071.eventResidual};
+
+// Stessa razione quotidiana della comunità: 0,20 Cibo per persona.

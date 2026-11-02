@@ -1,0 +1,54 @@
+const DirectBreedingAttempt557={
+ threshold:80,
+ materialCost:1,
+ workCost:1,
+ priorHerd(state,name){
+  return Object.values(state.regions||{}).some(r=>Object.entries(r.civ?.herds||{}).some(([other,h])=>
+   other!==name&&Math.max(Number(typeof h==='number'?h:h?.historicMax)||0,Number(typeof h==='number'?h:h?.count)||0)>0));
+ },
+ eligible(state,r,name){
+  const species=EXCEL_FAUNA_MODEL.species[name],p=r?.faunaState?.populations?.[name];
+  return !!(species&&r&&Number(r.pop)>0&&Number(r.material)>=this.materialCost&&Number(p?.value)>=2&&Number(species.addomesticabilita)>0&&
+   Number(state.speciesExperience?.knowledge?.[name])>=this.threshold&&
+   r.faunaKnowledge?.[name]&&['conosciuta','studiata'].includes(r.faunaKnowledge[name])&&
+   this.priorHerd(state,name)&&state.domestication?.species?.[name]?.unlocked!==true&&
+   state.directBreedingAttempts?.[r.id+'@'+name]!==state.day);
+ },
+ available(state,r){return Object.keys(EXCEL_FAUNA_MODEL.species).filter(name=>this.eligible(state,r,name));},
+ attempt(state,r,name){
+  if(!this.eligible(state,r,name))return {ok:false,invalid:true,text:'Requisiti del tentativo diretto non soddisfatti.'};
+  const species=EXCEL_FAUNA_MODEL.species[name];
+  // Stessi pesi epistemici e zootecnici di CaptureEngine: la via diretta resta
+  // un tentativo separato dalla cattura, ma non usa una seconda curva arbitraria.
+  const localStage={ignoto:0,tracce:.15,avvistamento:.5,conosciuta:.8,studiata:1}[r.faunaKnowledge?.[name]]||0;
+  const shared=clamp((Number(state.speciesExperience.knowledge[name])||0)/100,0,1);
+  const knowledge=clamp(.55*localStage+.45*shared,0,1);
+  const skill=clamp((Number(r.civ?.skills?.animali)||0)/100,0,1);
+  const hunt=clamp((Number(r.civ?.skills?.caccia)||0)/100,0,1);
+  const chance=clamp(species.addomesticabilita*(.15+.45*knowledge+.25*skill+.15*hunt),.02,.85);
+  const roll=rand(r.id+':direct-breeding:'+name+':'+state.day);
+  if(!state.directBreedingAttempts||typeof state.directBreedingAttempts!=='object')state.directBreedingAttempts={};
+  state.directBreedingAttempts[r.id+'@'+name]=state.day;
+  r.material-=this.materialCost;
+
+  if(roll<chance){
+   state.domestication.species[name].unlocked=true;
+   state.domestication.species[name].route='diretta';
+   return {ok:true,chance,text:'L’avvicinamento intenzionale a '+name+' riesce: ora è possibile tentare la cattura. Nessun animale è stato acquisito. Impiegati 1 materiale e 1 unità di lavoro disponibile.'};
+  }
+  return {ok:false,chance,text:'Il tentativo di avvicinamento a '+name+' fallisce. Nessun animale è stato catturato e nessuna abilità è stata aggiunta. Impiegati 1 materiale e 1 unità di lavoro disponibile.'};
+ }
+};
+
+/* Mio Civ v1.19.1 — Il ciclo della vita.
+ * Le sei fasce e i coefficienti di lavoro/consumo derivano dal foglio Demografia.
+ * Le coorti mensili (30 albe = un mese; 360 albe = un anno) permettono
+ * di calcolare nascita, crescita e mortalità per età senza NPC individuali.
+ * Mortalità e fertilità naturali: curve MODELLISTICHE ispirate alla
+ * demografia di popolazioni di sussistenza, NON misure dirette di una
+ * specifica popolazione preistorica. Non simuliamo ancora il sesso:
+ * la fertilità usa una quota femminile stimata del 50% per coorte.
+ * Riferimenti: Gurven & Kaplan 2007 (doi:10.1111/j.1728-4457.2007.00171.x);
+ * Gurven, Biodemography of Ageing and Longevity, 2024;
+ * Demographic uniformitarianism, 2020 (PMCID: PMC7741105).
+ */

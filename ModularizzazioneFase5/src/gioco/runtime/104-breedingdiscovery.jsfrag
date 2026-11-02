@@ -1,0 +1,30 @@
+const BreedingDiscovery={
+ known(state=S){
+  if(!state)return false;
+  if(state.unlocked?.allevamento===true||state.discoveries?.allevamento===true)return true;
+  if(Object.values(state.speciesExperience?.breeding||{}).some(x=>Number(x)>0))return true;
+  return Object.values(state.regions||{}).some(r=>Object.values(r.civ?.herds||{}).some(h=>{
+   const count=typeof h==='number'?Number(h):Number(h?.count)||0;
+   const historical=typeof h==='number'?0:Number(h?.historicMax)||0;
+   return count>0||historical>0;
+  }));
+ },
+ normalize(state){
+  if(!state.discoveries||typeof state.discoveries!=='object')state.discoveries={};
+  if(this.known(state)){
+   state.discoveries.allevamento=true;
+   if(!state.unlocked||typeof state.unlocked!=='object')state.unlocked={};
+   state.unlocked.allevamento=true;
+  }
+ },
+ mark(){
+  if(!S.discoveries||typeof S.discoveries!=='object')S.discoveries={};
+  if(!S.unlocked||typeof S.unlocked!=='object')S.unlocked={};
+  S.discoveries.allevamento=true;
+  S.unlocked.allevamento=true;
+ }
+};
+/* v1.53 — Tre domini distinti: rilevamento regionale (faunaKnowledge),
+ * sapere condiviso (speciesExperience.knowledge, 0–100) e pratica zootecnica
+ * condivisa (speciesExperience.breeding, 0–100). Animali/Caccia/Pesca rimangono
+ * abilità generali della singola comunità e NON sono rinominate o duplicate. */

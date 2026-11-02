@@ -1,0 +1,11 @@
+const FiberEngine={
+ decayRate:.0075,
+ yields:{commestibile:.02,foraggio:.10,legname:.05,medicinali:.02},
+ ensure(r){if(!Number.isFinite(Number(r.fibers)))r.fibers=0;r.fibers=Math.max(0,Number(r.fibers)||0);if(!r.fiberHistory||typeof r.fiberHistory!=='object')r.fiberHistory={obtained:0,used:0,decayed:0,usedBy:{clothing:0,equipment:0,infrastructure:0}};if(!r.fiberHistory.usedBy)r.fiberHistory.usedBy={clothing:0,equipment:0,infrastructure:0};return r.fiberHistory;},
+ gather(r,production){const h=this.ensure(r),amount=Math.max(0,(Number(production.commestibile)||0)*this.yields.commestibile+(Number(production.foraggio)||0)*this.yields.foraggio+(Number(production.legname)||0)*this.yields.legname+(Number(production.medicinali)||0)*this.yields.medicinali);r.fibers+=amount;h.obtained+=amount;return amount;},
+ decay(r){const h=this.ensure(r),lost=Math.min(r.fibers,r.fibers*this.decayRate);r.fibers=Math.max(0,r.fibers-lost);h.decayed+=lost;return lost;},
+ canUse(r,amount){this.ensure(r);return r.fibers+1e-8>=Math.max(0,Number(amount)||0);},
+ use(r,amount,category='equipment'){const h=this.ensure(r),qty=Math.max(0,Number(amount)||0);if(!this.canUse(r,qty))return false;r.fibers=Math.max(0,r.fibers-qty);h.used+=qty;if(!Object.hasOwn(h.usedBy,category))h.usedBy[category]=0;h.usedBy[category]+=qty;return true;},
+ recipes:{clothing:{rudimentary:{fibers:1,work:6},sewn:{fibers:.75,work:5},repair:{fibers:.25,work:2}},equipment:{simple:{fibers:.25,work:2},composite:{fibers:.5,work:4},hunting:{fibers:.5,work:5},fishing:{fibers:1,work:5},transport:{fibers:1.5,work:4}},infrastructure:{shelter:{fibers:1,work:8},dwelling:{fibers:2,work:16},durable:{fibers:3,work:24},storage:{fibers:2,work:12}}}
+};
+/* Candidata sale: costo e progresso degli esperimenti nel motore del Gioco. */

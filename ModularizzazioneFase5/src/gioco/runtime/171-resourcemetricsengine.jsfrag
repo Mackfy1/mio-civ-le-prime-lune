@@ -1,0 +1,120 @@
+const ResourceMetricsEngine={
+ keys:['commestibile','foraggio','legname','medicinale'],limit:360,
+ names:{commestibile:'Commestibile',foraggio:'Foraggio',legname:'Legname',medicinale:'Piante medicinali'},
+ storage(r,k){return Math.max(0,Number(k==='commestibile'?r.food:k==='foraggio'?r.forage:k==='legname'?r.wood:r.medicinal)||0);},
+ normalize(o){
+  const source=o.resourceMetrics&&typeof o.resourceMetrics==='object'?o.resourceMetrics.byRegion:{};
+  const byRegion={};
+  for(const [id,list] of Object.entries(source||{})){
+   if(!o.regions[id]||!Array.isArray(list))continue;
+   const cleaned=[];
+   for(const x of list){
+    const day=Number(x?.day);
+    if(!Number.isInteger(day)||day<1||day>Number(o.day)||(cleaned.length&&day<=cleaned.at(-1).day))continue;
+    if(!x.resources||typeof x.resources!=='object')continue;
+    const resources={};
+    for(const k of this.keys){
+     const val=x.resources[k]||{};
+     resources[k]={};
+     for(const key of ['natural','max','regen','gathered','stored'])resources[k][key]=Math.max(0,Number(val[key])||0);
+    }
+    cleaned.push({day,resources});
+   }
+   if(cleaned.length)byRegion[id]=cleaned.slice(-this.limit);
+  }
+  o.resourceMetrics={byRegion};
+ },
+ before(r,id,seasonName){
+  const eco=RegionEngine.ensure(r,id),regen=RegionEngine.dailyRegeneration(id,seasonName,eco);
+  return Object.fromEntries(this.keys.map(k=>{
+   const x=eco.resources[k];const before=Math.max(0,Number(x?.stock)||0),max=Math.max(0,Number(x?.max)||0);
+   return [k,{regen:Math.min(Math.max(0,max-before),Math.max(0,Number(regen[k])||0))}];
+  }));
+ },
+ captureRegion(r,id,before){
+  if(!before)return;
+  if(!S.resourceMetrics)S.resourceMetrics={byRegion:{}};
+  const entries=S.resourceMetrics.byRegion||(S.resourceMetrics.byRegion={});
+  const records=entries[id]||(entries[id]=[]);
+  if(records.length&&records.at(-1).day===S.day)return;
+  const last=r.civ?.last?.lastAlba===S.day?r.civ.last:null;
+  const eco=r.ecology;
+  const resources={};
+  for(const k of this.keys){
+   const x=eco?.resources?.[k]||{};
+   const harvested=last?.harvestByType?.[k==='medicinale'?'medicinali':k]||0;
+   resources[k]={natural:Math.max(0,Number(x.stock)||0),max:Math.max(0,Number(x.max)||0),regen:Math.max(0,Number(before[k]?.regen)||0),gathered:Math.max(0,Number(harvested)||0),stored:this.storage(r,k)};
+  }
+  records.push({day:S.day,resources});
+  if(records.length>this.limit)records.splice(0,records.length-this.limit);
+ },
+ history(id){return S.resourceMetrics?.byRegion?.[id]||[];},
+ latest(id){return this.history(id).at(-1)||null;},
+ status(ratio){return ratio<=.01?'Quasi esaurita':ratio<.20?'Molto scarsa':ratio<.40?'Scarsa':ratio<.65?'Disponibile':ratio<.85?'Abbondante':'Molto abbondante';},
+ statusClass(ratio){return ratio<.20?'mc-res-low':ratio<.45?'mc-res-med':'mc-res-high';},
+ reason(r,id,k,amount,ratio){
+  if(amount>1e-5)return '';
+  const prio=Number(effectiveHarvest(id)?.[k==='medicinale'?'medicinali':k])||0;
+  if(prio<=0)return 'La direttiva non ne prevede la raccolta.';
+  const last=r.civ?.last?.lastAlba===S.day?r.civ.last:null;
+  if(!last)return 'La comunità non ha ancora svolto una nuova alba.';
+  if(!(Number(last.workByActivity?.raccolta)>1e-5))return 'Non è stata svolta la Raccolta.';
+  if(ratio<=1e-5)return 'La risorsa è esaurita nei luoghi accessibili.';
+  return 'Questa risorsa non è stata raccolta nell’ultima alba.';
+ },
+ trend(id,k,cap){
+  const arr=this.history(id).filter(x=>x.day>=S.day-14);
+  if(arr.length<5||!(cap>0))return '';
+  const diff=arr.at(-1).resources[k].natural-arr[0].resources[k].natural;
+  if(diff<-cap*.02)return 'In diminuzione nelle ultime albe.';
+  if(diff>cap*.02)return 'In recupero nelle ultime albe.';
+  return '';
+ },
+ chart(id,k,days=90){
+  const source=this.history(id).map(x=>({day:x.day,...x.resources[k]}));
+  const title=this.names[k];
+  return MetricsEngine.chart(`${title} · disponibilità naturale`,[{key:'natural',label:'Presente in natura'},{key:'max',label:'Capacità del territorio'}],days,'unità naturali',source)+
+   MetricsEngine.chart(`${title} · raccolta e ricrescita`,[{key:'gathered',label:'Raccolto'},{key:'regen',label:'Ricrescita effettiva'}],days,'unità / alba',source);
+ },
+ panel(id){
+  const r=reg(id);
+  if(!r||r.known<2)return '';
+  if(r.pop<=0){
+   const last=this.latest(id),flora=ensureKnowledge(r).flora.level;
+   return `<div class="region-block mc-res-panel"><h3>LE RISORSE DELLA TERRA</h3><p class="mc-res-note">${flora>=2?'Gli esploratori hanno osservato la vegetazione di questa terra, ma non vi abita nessuno che possa controllarne oggi le quantità.':'Le risorse vegetali non sono state ancora studiate a sufficienza.'}${last?` Ultime misurazioni risalenti all’alba ${last.day}; la terra potrebbe essere cambiata nel frattempo.`:''}</p></div>`;
+  }
+  const latest=r.civ?.last?.lastAlba===S.day?r.civ.last:null;
+  const tech=!!S.settings.technical,eco=r.ecology;
+  let rows='';
+  for(const k of this.keys){
+   const x=eco?.resources?.[k];if(!x)continue;
+   const ratio=x.max>0?clamp(x.stock/x.max,0,1):0;
+   const gathered=latest?.harvestByType?.[k==='medicinale'?'medicinali':k];
+   const got=Number(gathered)||0;
+   const reason=this.reason(r,id,k,got,ratio),trend=this.trend(id,k,Number(x.max)||0);
+   const note=k==='commestibile'?'Le scorte di Cibo comprendono anche Caccia, Pesca e altre fonti.':k==='foraggio'?'Anche gli erbivori selvatici consumano il foraggio presente in natura.':'';
+   if(tech){
+    const observed=this.latest(id)?.resources?.[k];
+    const theoretical=RegionEngine.dailyRegeneration(id,seasons[season()],eco)[k];
+    rows+=`<tr><td><strong>${esc(this.names[k])}</strong></td><td class="mc-res-facts"><div><span>Nella terra / limite</span><strong>${fmt(x.stock,2)} / ${fmt(x.max,2)}</strong></div><div><span>Raccolto nell’alba</span><strong>${latest?fmt(got,2):'—'}</strong></div><div><span>Ricrescita nell’alba</span><strong>${observed?.regen!=null&&this.latest(id).day===S.day?fmt(observed.regen,3):'—'}</strong></div><div><span>In magazzino</span><strong>${fmt(this.storage(r,k),2)}</strong></div></td></tr>`;
+   }else{
+    rows+=`<tr><td><strong>${esc(this.names[k])}</strong><small>Conservati: ${fmt(this.storage(r,k),1)}</small>${reason?`<small>${esc(reason)}</small>`:''}${trend?`<small>${esc(trend)}</small>`:''}</td><td>${latest?fmt(got,2):'—'}</td><td><span class="${this.statusClass(ratio)}">${esc(this.status(ratio))}</span></td></tr>`;
+   }
+  }
+  const headers=tech?'<th>Risorsa</th><th>Quantità e flussi</th>':'<th>Risorsa</th><th>Raccolto</th><th>Nella terra</th>';
+  const note='<p class="mc-res-note">Le scorte sono ciò che il campo conserva; la disponibilità naturale indica quanto ne rimane nell’ambiente. Il Cibo immagazzinato comprende anche le prede e le altre fonti alimentari.</p>';
+  let extra='';
+  if(tech){
+   extra='<p class="mc-res-note">Le quantità naturali sono lette dall’ecosistema. La ricrescita effettiva è quella entrata nel territorio prima della Raccolta e del consumo animale; può essere inferiore alla crescita potenziale quando l’ambiente è già pieno. Il foraggio viene consumato anche dalla fauna.</p>'+
+    this.keys.map(k=>`<details class="mc-res-charts"><summary>Grafici · ${esc(this.names[k])}</summary>${this.chart(id,k,90)}<details class="mc-chart-details"><summary>Confronta 360 albe</summary>${this.chart(id,k,360)}</details></details>`).join('');
+  }
+  return `<div class="region-block mc-res-panel"><h3>LE RISORSE DELLA TERRA</h3>${note}<div class="mc-res-scroll"><table class="mc-res-table ${tech?'mc-res-table-tech':'mc-res-table-simple'}"><thead><tr>${headers}</tr></thead><tbody>${rows}</tbody></table></div>${extra}</div>`;
+ }
+};
+
+/* v1.38 — CONOSCENZA FAUNISTICA: il mondo ecologico e le informazioni
+ * realmente riportate dagli abitanti sono due livelli distinti. Questo registro
+ * contiene SOLTANTO contatti legati a caccia, raccolta, predatori o spedizioni.
+ * Nessuna serie numerica interna viene convertita retroattivamente in osservazioni.
+ * Le opportunità di contatto dipendono da lavoro, densità locale e abilità, senza
+ * simulare una sorveglianza dell'intera regione. Le assenze NON sono estinzioni. */

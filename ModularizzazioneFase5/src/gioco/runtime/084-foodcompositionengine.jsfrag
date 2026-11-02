@@ -1,0 +1,30 @@
+const FoodCompositionEngine={
+ sourceKeys:['gathering','hunting','fishing','livestock','agriculture'],
+ categoryKeys:['freshPlants','rootsTubers','nutsOilseeds','seedsGrains','meat','fish','milkDairy'],
+ sourceLabels:{gathering:'Raccolta',hunting:'Caccia',fishing:'Pesca',livestock:'Allevamento',agriculture:'Agricoltura'},
+ categoryLabels:{freshPlants:'Vegetali freschi',rootsTubers:'Radici e tuberi',nutsOilseeds:'Frutta secca e semi oleosi',seedsGrains:'Semi e granaglie',meat:'Carne',fish:'Pesce',milkDairy:'Latte e derivati'},
+ empty(keys){return Object.fromEntries(keys.map(k=>[k,0]));},
+ ensure(r){if(!r.foodBySource)r.foodBySource=this.empty(this.sourceKeys);if(!r.foodByCategory)r.foodByCategory=this.empty(this.categoryKeys);if(Number(r.foodByCategory.vegetal)>0){r.foodByCategory.freshPlants=(Number(r.foodByCategory.freshPlants)||0)+Number(r.foodByCategory.vegetal);delete r.foodByCategory.vegetal;}for(const k of this.sourceKeys)r.foodBySource[k]=Math.max(0,Number(r.foodBySource[k])||0);for(const k of this.categoryKeys)r.foodByCategory[k]=Math.max(0,Number(r.foodByCategory[k])||0);return r;},
+ total(row){return Object.values(row||{}).reduce((n,v)=>n+Math.max(0,Number(v)||0),0);},
+ add(r,source,category,amount){this.ensure(r);amount=Math.max(0,Number(amount)||0);if(!amount)return;if(Object.hasOwn(r.foodBySource,source))r.foodBySource[source]+=amount;if(Object.hasOwn(r.foodByCategory,category))r.foodByCategory[category]+=amount;},
+ scaleTo(r,total){this.ensure(r);total=Math.max(0,Number(total)||0);for(const row of [r.foodBySource,r.foodByCategory]){const old=this.total(row);if(old>0){const f=total/old;for(const k of Object.keys(row))row[k]=Math.max(0,row[k]*f);}else if(total>0){row[Object.keys(row)[0]]=total;}}},
+ gatheringProfile(r){return FoodEcologyEngine.seasonal(r);},
+ recordDaily(r,p){
+  const profile=this.gatheringProfile(r),g=Math.max(0,Number(p.gathering)||0);
+  for(const [category,share] of Object.entries(profile)){const amount=g*share;this.add(r,'gathering',category,amount);FoodLotEngine.add(r,'gathering',category,amount,'fresh');}
+  for(const [source,category,amount] of [['hunting','meat',p.hunting],['fishing','fish',p.fishing],['livestock','meat',p.livestockMeat],['agriculture','seedsGrains',p.agriculture]]){this.add(r,source,category,amount);FoodLotEngine.add(r,source,category,amount,'fresh');}
+ },
+ visibleCategory(key,amount){
+  if(amount>1e-8)return true;
+  if(key==='seedsGrains')return Boolean(S.unlocked?.coltivazione||Object.values(S.regions||{}).some(r=>Number(r.civ?.agriculture?.harvestedTotal||r.civ?.agriculture?.potential||0)>0));
+  if(key==='milkDairy')return Object.values(S.regions||{}).some(r=>Number(r.civ?.livestock?.milkProduced||0)>0);
+  return false;
+ },
+ visibleSource(key,amount){
+  if(amount>1e-8)return true;
+  if(key==='agriculture')return Boolean(S.unlocked?.coltivazione||Object.values(S.regions||{}).some(r=>Number(r.civ?.agriculture?.harvestedTotal||r.civ?.agriculture?.potential||0)>0));
+  if(key==='livestock')return Boolean(S.discoveries?.allevamento||S.unlocked?.allevamento||Object.values(S.regions||{}).some(r=>Object.values(r.civ?.livestock?.herds||{}).some(n=>Number(n)>0)));
+  return false;
+ },
+ table(row,labels,kind){return Object.entries(labels).filter(([k])=>kind==='category'?this.visibleCategory(k,Number(row?.[k])||0):this.visibleSource(k,Number(row?.[k])||0)).map(([k,label])=>`<div class="region-data"><span>${label}</span><strong>${fmt(Number(row?.[k])||0,2)} Cibo</strong></div>`).join('');}
+};

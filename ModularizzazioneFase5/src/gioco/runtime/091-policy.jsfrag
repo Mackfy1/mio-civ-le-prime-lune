@@ -1,0 +1,5 @@
+const POLICY=[['libero','Consumare liberamente'],['stagionale','Mantenere una riserva stagionale'],['inverno','Conservare per l’inverno'],['emergenza','Proteggere una riserva d’emergenza']];
+/* v1.20 — le scorte protette SONO le scorte esistenti, non inventari duplicati.
+ * Solo il giocatore modifica/sblocca le direttive. Il deterioramento resta invariato. */
+/* v1.51 — La scelta narrativa determina l'obiettivo di razione; la fame reale
+ * continua a usare le sei fasce e il debito fisiologico già esistente. */

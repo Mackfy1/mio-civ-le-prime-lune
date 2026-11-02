@@ -1,0 +1,130 @@
+const HealthEngine={
+ config:{routinePerPerson:.0005,need:{lieve:.045,seria:.12,grave:.28},days:{lieve:7,seria:20,grave:42},
+   workLoss:{lieve:.25,seria:.65,grave:1},careSpeed:.40,
+   complication:{lieve:0,seria:.00035,grave:.004},treatedComplicationFactor:.40},
+ kinds:['lieve','seria','grave'],
+ policy(){return S?.carePolicy==='tutti'?'tutti':'tutti';},
+ normalize(c,pop=null){
+  if(!Array.isArray(c.wounds))c.wounds=[];
+  // Migrazione v1.38: preserva il tempo residuo delle ferite realmente esistenti.
+  if(Array.isArray(c.predatorWounds)){
+   for(const old of c.predatorWounds){const remaining=Math.max(0,Math.ceil((Number(old.until)||S.day)-S.day+1));
+    if(remaining>0)c.wounds.push({severity:'lieve',remaining,origin:'predatore',species:old.species||'',created:Number(old.day)||S.day,ageBand:null});}
+   delete c.predatorWounds;
+  }
+  c.wounds=c.wounds.filter(x=>x&&typeof x==='object').map(x=>({
+   severity:this.kinds.includes(x.severity)?x.severity:'lieve',
+   remaining:clamp(Number(x.remaining)||0,0,360),origin:String(x.origin||'incidente'),
+   species:String(x.species||''),created:Number(x.created)||S.day,ageBand:Number.isInteger(x.ageBand)&&x.ageBand>=0&&x.ageBand<6?x.ageBand:null
+  })).filter(x=>x.remaining>0);
+  if(pop!==null){const adultTotal=DemographyV119.summary(c).slice(3).reduce((n,b)=>n+b.persons,0);
+   const limit=Math.max(0,Math.floor(Number(pop)||0));
+   if(c.wounds.length>limit)c.wounds=c.wounds.slice(0,limit);
+  }
+  if(!c.lastHealth||typeof c.lastHealth!=='object')c.lastHealth={routine:0,treatment:0,treated:0,healed:0,complications:0,day:0};
+  return c.wounds;
+ },
+ add(r,severity,origin='incidente',species=''){
+  const c=CivEngine.ensure(r),w=this.normalize(c,r.pop),adultTotal=DemographyV119.summary(c).slice(3).reduce((n,b)=>n+b.persons,0);
+  if(w.filter(x=>x.ageBand===null||x.ageBand>=3).length>=adultTotal||!adultTotal)return false;
+  const kind=this.kinds.includes(severity)?severity:'lieve';
+  w.push({severity:kind,remaining:this.config.days[kind],origin,species,created:S.day,ageBand:null});
+  return true;
+ },
+ addFood(r,severity,ageBand){
+  const c=CivEngine.ensure(r),w=this.normalize(c,r.pop),bands=DemographyV119.summary(c);
+  const idx=Math.floor(Number(ageBand));
+  if(!Number.isInteger(idx)||idx<0||idx>=bands.length)return false;
+  const occupied=w.filter(x=>x.ageBand===idx||(x.ageBand===null&&idx===3)).length;
+  if(occupied>=Math.floor(bands[idx].persons)||w.length>=r.pop)return false;
+  w.push({severity:this.kinds.includes(severity)?severity:'lieve',remaining:this.config.days[severity]||7,origin:'alimentazione',species:'',created:S.day,ageBand:idx});
+  return true;
+ },
+ workersLost(c){const arr=this.normalize(c);return arr.reduce((n,w)=>n+(w.ageBand===null||w.ageBand>=3?this.config.workLoss[w.severity]:0),0);},
+ totals(c){const wounds=this.normalize(c),bySeverity={lieve:0,seria:0,grave:0};for(const w of wounds)bySeverity[w.severity]++;
+  return {count:wounds.length,...bySeverity};},
+ // Il personale che si trasferisce porta con sé le proprie ferite;
+ // i migranti non ricevono persone «nuove» dal sistema sanitario.
+ depart(c,people,before,all=false){
+  const wounds=this.normalize(c),count=Math.max(0,Math.floor(Number(people)||0));
+  if(!count||!wounds.length)return [];
+  if(all||count>=before){const moving=wounds.map(w=>({...w}));c.wounds=[];return moving;}
+  const rng=DemographyDiscrete.random('feriti-in-trasferimento',S.day,count,before,wounds.length);
+  const remaining=[],moving=[];const chance=clamp(count/Math.max(1,before),0,1);
+  for(const w of wounds)(rng()<chance?moving:remaining).push(w);
+  c.wounds=remaining;return moving;
+ },
+ arrive(c,manifest,arrived,departed){
+  if(!Array.isArray(manifest)||!manifest.length)return;
+  this.normalize(c);
+  const available=Math.max(0,Math.floor(Number(arrived)||0));
+  const survivors=Math.min(manifest.length,Math.floor(manifest.length*available/Math.max(1,Number(departed)||1)));
+  for(const w of manifest.slice(0,survivors))if(this.kinds.includes(w.severity))c.wounds.push({...w});
+  this.normalize(c,DemographyV119.total(c));
+ },
+ step(r){
+  const c=CivEngine.ensure(r),wounds=this.normalize(c,r.pop),q=this.config;
+  const stock=Math.max(0,Number(r.medicinal)||0);
+  // «Cure per tutti»: quando le scorte non bastano la stessa frazione
+  // di trattamento è disponibile ad ogni ferito, senza triage nascosto.
+  // Le necessità delle persone ferite PRECEDONO l'uso quotidiano ordinario.
+  const required=wounds.reduce((n,w)=>n+q.need[w.severity],0),treatment=Math.min(stock,required);
+  const coverage=required>0?clamp(treatment/required,0,1):0;
+  // Uso minutissimo per piccoli disturbi e preparazioni domestiche,
+  // soltanto con le piante che restano dopo l'assistenza ai feriti.
+  const routine=Math.min(Math.max(0,stock-treatment),Math.max(0,r.pop)*q.routinePerPerson);
+  r.medicinal=Math.max(0,stock-treatment-routine);
+  const skill=clamp(Number(c.skills?.piante)||0,0,100);
+  const extra=q.careSpeed*(.75+.5*skill/100)*coverage;
+  let healed=0,complications=0;const fatalOrigins={};const fatalCandidates=[];const keep=[];
+  const rng=DemographyDiscrete.random('salute',S?.world?.seed||0,S.day,r.id,wounds.length);
+  for(const w of wounds){
+   // Un rischio di complicazioni, non un nuovo motore di malattie.
+   const risk=q.complication[w.severity]*(1-coverage*(1-q.treatedComplicationFactor));
+   if(rng()<risk){complications++;fatalCandidates.push({origin:w.origin,species:w.species,created:w.created,ageBand:w.ageBand});continue;}
+   w.remaining=Math.max(0,w.remaining-(1+extra));
+   if(w.remaining<=0)healed++;else keep.push(w);
+  }
+  c.wounds=keep;
+  if(complications>0){
+   // Fallire prima di modificare le coorti se la provenienza delle ferite non e tracciabile.
+   for(const [index,w] of fatalCandidates.entries())if(typeof w.origin!=='string'||!w.origin.trim()||w.origin==='unknown')throw new Error(`Salute: origine mancante per possibile decesso ${index+1} a ${r.id}, alba ${S.day}.`);
+   let deaths=0;const actualFatal=[];
+   for(const candidate of fatalCandidates){
+    // Le complicazioni alimentari non possono uccidere adulti al posto di bambini:
+    // usa la fascia d'eta' originaria, quando disponibile.
+    const b=candidate.ageBand;
+    if(b!==null&&b!==undefined){
+     const before=DemographyV119.summary(c)[b]?.persons||0;
+     if(before<=0)continue;
+     const sexes=DemographySex.ensure(c),band=AGE_BANDS_V119[b];
+     const first=band.from*12,last=Math.min(DemographyV119.months,band.to*12);
+     let found=-1;for(let age=first;age<last;age++)if((sexes.m[age]||0)+(sexes.f[age]||0)>0){found=age;break;}
+     if(found<0)continue;
+     if(sexes.m[found]>0)sexes.m[found]--;else sexes.f[found]--;
+     DemographySex.sync(c);deaths++;actualFatal.push(candidate);
+    }else{
+     const removed=DemographyV119.extract(c,1,'adult');
+     if(removed.length){deaths++;actualFatal.push(candidate);}
+    }
+   }
+   r.pop=DemographyV119.total(c);complications=deaths;
+   if(complications){
+    // FIX33: una perdita effettiva delle coorti e la sua origine sono registrate insieme.
+    // Gli esiti di ferite che non hanno causato la rimozione di persone non sono decessi.
+    if(fatalCandidates.length<complications)throw new Error('Salute: decessi effettivi superiori alle ferite fatali tracciate.');
+    for(const [index,w] of actualFatal.entries()){     if(typeof w.origin!=='string'||!w.origin.trim()||w.origin==='unknown')throw new Error(`Salute: origine mancante per decesso ${index+1} a ${r.id}, alba ${S.day}.`);
+     fatalOrigins[w.origin]=(fatalOrigins[w.origin]||0)+1;
+     DemographySeasonEngine.recordDeath('wounds',1,r.id,{origin:w.origin,species:w.species||'',woundCreatedDay:w.created,deathDay:S.day,source:'HealthEngine.step'});
+    }
+    c.morale=clamp(c.morale-complications*1.2,0,100);
+    note('avvisi','Una ferita ha avuto conseguenze fatali',`${complications} ${complications===1?'persona non è sopravvissuta':'persone non sono sopravvissute'} alle ferite a ${displayName(r.id)}.`,r.id);}
+  }
+  if(healed>0)note('cronaca','Le ferite si rimarginano',`${healed} ${healed===1?'persona ha recuperato':'persone hanno recuperato'} le forze a ${displayName(r.id)}.`,r.id);
+  c.lastHealth={day:S.day,routine,treatment,treated:wounds.length?coverage:0,healed,complications,fatalities:complications,fatalOrigins};
+  return c.lastHealth;
+ }
+};
+/* Ripari improvvisati: conoscenza iniziale, non nuova infrastruttura
+   artigiana. Il costo in lavoro viene riservato prima delle attivita ordinarie;
+   il prelievo di legname locale utilizza RegionEngine.consume. */

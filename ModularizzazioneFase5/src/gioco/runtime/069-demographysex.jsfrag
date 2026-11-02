@@ -1,0 +1,37 @@
+const DemographySex={
+  sexes:['m','f'],
+  valid(c){return c?.sexMonths&&this.sexes.every(k=>Array.isArray(c.sexMonths[k])&&c.sexMonths[k].length===DemographyV119.months&&c.sexMonths[k].every(v=>Number.isInteger(v)&&v>=0));},
+  total(c,sex=null){if(!this.valid(c))return 0;const a=sex?[c.sexMonths[sex]]:this.sexes.map(k=>c.sexMonths[k]);return a.reduce((n,arr)=>n+arr.reduce((s,v)=>s+v,0),0);},
+  ensure(c){
+    if(!this.valid(c)){
+      const rng=DemographyDiscrete.random('sesso-coorti',S?.world?.seed||'legacy',S?.day||0,c.ageShiftedDay||0,DemographyV119.sum(c.ageMonths));
+      const values=(c.ageMonths||[]).map(v=>Math.max(0,Math.floor(Number(v)||0)));
+      const total=values.reduce((a,v)=>a+v,0);
+      // I salvataggi precedenti non devono essere convertiti in
+      // popolazioni iniziali con un rapporto tra i sessi estremo.
+      const drawn=DemographyDiscrete.binomial(total,.512,rng);
+      const males=total===40&&c.ageShiftedDay===1?20:
+        total>=20?Math.max(Math.floor(total*.4),Math.min(Math.ceil(total*.6),drawn)):drawn;
+      const m=DemographyDiscrete.choose(values,males,rng);
+      const f=values.map((v,i)=>v-m[i]);
+      c.sexMonths={m,f};
+    }
+    this.sync(c);return c.sexMonths;
+  },
+  sync(c){if(!this.valid(c))return;
+    c.ageMonths=c.sexMonths.m.map((v,i)=>v+c.sexMonths.f[i]);
+    DemographyV119.updateLegacy(c);
+  },
+  reproductive(c){const sexes=this.ensure(c),sum=(key,from,to)=>sexes[key].slice(from*12,to*12).reduce((a,b)=>a+b,0);
+    return {women:sum('f',16,50),men:sum('m',16,60)};
+  },
+  summary(c){const sexes=this.ensure(c);return AGE_BANDS_V119.map(b=>{
+    const range=(key)=>sexes[key].slice(b.from*12,Math.min(DemographyV119.months,b.to*12)).reduce((a,v)=>a+v,0);
+    return {name:b.name,men:range('m'),women:range('f')};
+  });},
+  // Nuovi arrivi non documentati: età adulte distribuite, sesso assegnato a persone intere.
+  addAdults(c,n){if(n<=0)return;const sexes=this.ensure(c),rng=DemographyDiscrete.random('aggiunti',S?.world?.seed||0,S?.day||0,n,this.total(c));
+    const arr=Array(DemographyV119.months).fill(0);DemographyV119.distribute(arr,16,50,n);
+    arr.forEach((v,i)=>{if(!v)return;const m=DemographyDiscrete.binomial(v,.512,rng);sexes.m[i]+=m;sexes.f[i]+=v-m;});this.sync(c);
+  }
+};

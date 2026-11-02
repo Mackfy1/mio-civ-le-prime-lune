@@ -1,0 +1,35 @@
+const UnifiedWorkContract514={
+ activities:[['raccolta','Raccolta'],['coltivazione','Coltivazione'],['caccia','Caccia'],['pesca','Pesca'],['allevamento','Allevamento'],['artigianato','Artigianato'],['estrazione','Estrazione']],
+ accesses:[['tutti','Tutti possono partecipare'],['maschi','Riservata ai maschi'],['femmine','Riservata alle femmine'],['nessuno','Attività vietata']],
+ metrics:[['planned','Lavoro pianificato'],['performed','Lavoro effettivamente svolto'],['unused','Capacità di lavoro inutilizzata']],
+ targets:[['main','Insediamento più popoloso'],...Array.from({length:10},(_,i)=>['r'+(i+1),'Regione '+(i+1)+' (abitata)'])],
+ activityOk(k){return this.activities.some(x=>x[0]===k);},
+ targetOk(k){return k==='main'||/^r(?:[1-9]|10)$/.test(k);},
+ exact(o,keys){return !!o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k));},
+ supports(op){return op==='work.access.set'||op==='work.priority.set';},
+ validAction(a){if(!this.supports(a?.op)||!this.activityOk(a.activity))return false;
+  if(a.op==='work.access.set')return this.exact(a,['op','activity','access'])&&this.accesses.some(x=>x[0]===a.access);
+  return this.exact(a,['op','activity','priority'])&&Number.isInteger(a.priority)&&a.priority>=0&&a.priority<=4;
+ },
+ defaultAction(op){return op==='work.access.set'?{op,activity:'raccolta',access:'nessuno'}:
+   op==='work.priority.set'?{op,activity:'raccolta',priority:2}:null;},
+ validCondition(c){return this.exact(c,['op','target','metric','activity','compare','value'])&&c.op==='work.observed'&&
+  this.targetOk(c.target)&&this.metrics.some(x=>x[0]===c.metric)&&['gte','lte'].includes(c.compare)&&
+  Number.isFinite(c.value)&&c.value>=0&&c.value<=100000&&
+  (c.metric==='unused'?c.activity==='all':this.activityOk(c.activity));},
+ defaultCondition(){return {op:'work.observed',target:'main',metric:'performed',activity:'raccolta',compare:'gte',value:1};},
+ settlement(s,t){const entries=Object.values(s?.regions||{}).filter(r=>Number.isInteger(r?.pop)&&r.pop>0).sort((x,y)=>y.pop-x.pop||String(x.id).localeCompare(String(y.id)));return t==='main'?entries[0]||null:entries.find(r=>r.id===t)||null;},
+ read(s,c){
+  if(!this.validCondition(c)||!Number.isInteger(s?.day))return null;
+  const r=this.settlement(s,c.target),last=r?.civ?.last;
+  if(!last||last.lastAlba!==s.day)return null;
+  const value=c.metric==='unused'?last.unusedWork:
+   c.metric==='planned'?last.workPlan?.planned?.[c.activity]:last.workByActivity?.[c.activity];
+  return typeof value==='number'&&Number.isFinite(value)&&value>=0?value:null;
+ },
+ observe(s,c){const actual=this.read(s,c);return {op:c.op,target:c.value,actual,pass:actual!==null&&(c.compare==='gte'?actual>=c.value:actual<=c.value)};}
+};
+
+
+/* v5.15. Il catalogo delle specie NON e' un censimento dei territori.
+ * Ogni condizione richiede testimonianze o azioni registrate dal Gioco. */

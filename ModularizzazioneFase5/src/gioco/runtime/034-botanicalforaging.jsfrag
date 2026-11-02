@@ -1,0 +1,50 @@
+const BotanicalForaging={
+ regionSpecies(r,terrain){
+  const climate=String(terrain?.clima||'');
+  // Prima distribuzione ecologica sperimentale in base a parametri della
+  // regione già esistenti: terreno, clima e precipitazioni.
+  // Nessuna pianta viene aggiunta alle scorte per effetto di questo registro.
+  if(!r.botanicalHabitat||typeof r.botanicalHabitat!=='object'||Array.isArray(r.botanicalHabitat)){
+   const land=String(terrain?.terreno||''),rain=Number(terrain?.piovosita)||0;
+   const openLand=['Prateria','Pianura','Collina'].includes(land);
+   const climateOk=['Temperato','Arido'].includes(climate);
+   r.botanicalHabitat={
+    'orzo-selvatico':openLand&&climateOk&&rain>=15,
+    'lenticchia-selvatica':openLand&&climateOk&&rain>=20,
+    'frumento-monococco-selvatico':openLand&&climateOk&&rain>=15
+   };
+  }
+  return r.botanicalHabitat;
+ },
+ gather(r,c,terrain,foodAmount,work){
+  const amount=Math.max(0,Number(foodAmount)||0),result=[];
+  if(amount<=0||!(Number(work)>0))return {ordinary:amount,identified:result};
+  const available=this.regionSpecies(r,terrain),ids=Object.keys(BotanicalSpeciesCatalog).filter(id=>available[id]);
+  if(!ids.length)return {ordinary:amount,identified:result};
+  const p=BotanicalKnowledge.ensure(c);
+  if(!c.botanicalObservation||typeof c.botanicalObservation!=='object')c.botanicalObservation={};
+  if(!c.botanicalObservationDays||typeof c.botanicalObservationDays!=='object')c.botanicalObservationDays={};
+  if(!c.botanicalObservationLastDay||typeof c.botanicalObservationLastDay!=='object')c.botanicalObservationLastDay={};
+  let remaining=amount;
+  const observationShare=Math.max(0,Number(work)||0)/Math.max(1,ids.length);
+  for(const id of ids){
+   const seedShare=FoodEcologyEngine.seasonal(r).seedsGrains||0;
+   const seedEvidence=Math.min(observationShare,Math.max(0,Number(amount)||0)*seedShare*(id==='orzo-selvatico'?.36:id==='frumento-monococco-selvatico'?.32:.32));
+   const observed=Math.max(0,Number(c.botanicalObservation[id])||0)+seedEvidence;
+   c.botanicalObservation[id]=observed;
+   if(seedEvidence>1e-8&&c.botanicalObservationLastDay[id]!==S.day){c.botanicalObservationLastDay[id]=S.day;c.botanicalObservationDays[id]=Math.max(0,Number(c.botanicalObservationDays[id])||0)+1;}
+   if(observed>=1&&BotanicalKnowledge.learn(c,id,'recognized'))note('cronaca','Pianta riconosciuta',`La comunità ha riconosciuto ${BotanicalSpeciesCatalog[id].name} durante la raccolta.`,r.id);
+   if(observed>=5&&BotanicalKnowledge.learn(c,id,'foodUse'))note('cronaca','Utilizzo botanico',`La comunità ha imparato a utilizzare i semi di ${BotanicalSpeciesCatalog[id].name}.`,r.id);
+   // L'evidenza cresce, ma la riproduzione viene appresa solo tramite l'evento.
+   // Sono identificabili come sementi soltanto i semi di cui sia noto l'uso.
+   if(!BotanicalKnowledge.knows(c,id,'foodUse'))continue;
+   const portion=Math.min(remaining,amount*(id==='orzo-selvatico'?.06:id==='frumento-monococco-selvatico'?.035:.04));
+   if(portion>1e-8){remaining-=portion;result.push({speciesId:id,amount:portion});}
+  }
+  return {ordinary:Math.max(0,remaining),identified:result};
+ }
+};
+
+/* Contratto Atlante: interventi agronomici non automatici. Un ordine usa
+   la manodopera realmente assegnata alla Raccolta e colpisce un solo campo.
+   Pressioni e danni restano responsabilità di TerritorialCrops. */

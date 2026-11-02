@@ -1,0 +1,2 @@
+const LIVESTOCK_V034={days:360,stockHorizon:90,fillHorizon:90,hungerResistance:10,
+ escapeBase:.0005,managementThreshold:.9,managementRate:.05,reserveMin:4,reserveRatio:.25};

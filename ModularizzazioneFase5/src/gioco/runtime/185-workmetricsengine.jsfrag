@@ -1,0 +1,48 @@
+const WorkMetricsEngine={
+  keys:['raccolta','caccia','artigianato','estrazione','coltivazione','pesca','allevamento'],
+  limit:360,
+  normalize(o){
+    if(!o.metrics||typeof o.metrics!=='object')o.metrics={history:[]};
+    const rows=Array.isArray(o.metrics.workHistory)?o.metrics.workHistory:[];
+    const cleaned=[];
+    for(const src of rows){
+      const day=Number(src?.day);
+      if(!Number.isInteger(day)||day<1||day>Number(o.day)||(cleaned.length&&day<=cleaned.at(-1).day))continue;
+      const row={day};
+      for(const k of ['available','planned','assigned','lost','unused',...this.keys.map(k=>'act_'+k)])row[k]=Math.max(0,Number(src[k])||0);
+      cleaned.push(row);
+    }
+    o.metrics.workHistory=cleaned.slice(-this.limit);
+  },
+  capture(){
+    if(!S.metrics||!Array.isArray(S.metrics.workHistory))this.normalize(S);
+    const rows=S.metrics.workHistory;
+    if(rows.length&&rows.at(-1).day===S.day)return;
+    const regions=Object.values(S.regions).filter(r=>r.pop>0&&r.civ?.last?.lastAlba===S.day);
+    if(!regions.length)return; // I vecchi salvataggi non contengono lavoro storico recuperabile.
+    const last=regions.map(r=>r.civ.last);
+    const sum=f=>last.reduce((v,x)=>v+(Number(f(x))||0),0);
+    const row={day:S.day,available:sum(x=>x.work),planned:sum(x=>Object.values(x.workPlan?.planned||x.predatorWorkLostByActivity||x.workByActivity||{}).reduce((v,n)=>v+(Number(n)||0),0)),assigned:sum(x=>Object.values(x.workByActivity||{}).reduce((v,n)=>v+(Number(n)||0),0)),lost:sum(x=>x.predatorWorkLost),unused:sum(x=>x.unusedWork)};
+    for(const k of this.keys)row['act_'+k]=sum(x=>x.workByActivity?.[k]);
+    rows.push(row);
+    if(rows.length>this.limit)rows.splice(0,rows.length-this.limit);
+  },
+  chart(title,lines,days=90){
+    if(!S.settings.technical)return '';
+    const source=(S.metrics?.workHistory||[]).filter(x=>x.day>=S.day-days+1);
+    const base=`<div class="mc-chart-panel"><h3>${esc(title)}</h3><p>Albe registrate: ${source.length?source[0].day+'–'+source.at(-1).day:'nessuna'}. Lavoratori equivalenti per alba, non persone distinte.</p>`;
+    if(source.length<2)return base+'<div class="mc-chart-empty">Servono almeno due albe di lavoro registrate. Non vengono inventati dati per salvataggi precedenti.</div></div>';
+    const colors=['#4b765d','#b07842','#9b5346','#547b85'];const ww=560,hh=215,x0=52,x1=548,y0=16,y1=184;
+    const high=Math.max(1,...source.flatMap(v=>lines.map(l=>Math.max(0,Number(v[l.key])||0))));
+    const px=d=>x0+(d-source[0].day)/(source.at(-1).day-source[0].day)*(x1-x0);
+    const py=v=>y1-Math.max(0,v)/high*(y1-y0);const f=n=>Number(n).toFixed(2);
+    let svg=`<svg viewBox="0 0 ${ww} ${hh}" role="img" aria-label="${esc(title)}">`;
+    for(let i=0;i<=4;i++){const v=high*i/4,y=py(v);svg+=`<line x1="${x0}" x2="${x1}" y1="${f(y)}" y2="${f(y)}" stroke="#cbbca1" stroke-dasharray="3 4"/><text x="${x0-7}" y="${f(y+4)}" text-anchor="end" fill="#655e53" font-size="10">${esc(fmt(v,1))}</text>`;}
+    for(let i=0;i<=4;i++){const day=source[0].day+Math.round((source.at(-1).day-source[0].day)*i/4);svg+=`<text x="${f(px(day))}" y="${hh-7}" text-anchor="middle" fill="#655e53" font-size="10">${day}</text>`;}
+    for(let i=0;i<lines.length;i++){const l=lines[i],col=colors[i%colors.length];svg+=`<polyline points="${source.map(v=>`${f(px(v.day))},${f(py(v[l.key]||0))}`).join(' ')}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`;}
+    svg+='</svg>';
+    return base+svg+`<div class="mc-chart-legend">${lines.map((l,i)=>`<span><i style="background:${colors[i%colors.length]}"></i>${esc(l.label)}: ${fmt(source.at(-1)[l.key]||0,2)}</span>`).join('')}</div></div>`;
+  },
+  charts(){return this.chart('Capacità e lavoro svolto',[{key:'available',label:'Capacità assegnabile'},{key:'assigned',label:'Lavoro svolto'},{key:'lost',label:'Perso per incidenti'}],90)+this.chart('Principali attività',[{key:'act_raccolta',label:'Raccolta'},{key:'act_caccia',label:'Caccia'},{key:'act_artigianato',label:'Artigianato'},{key:'act_estrazione',label:'Estrazione'}],90)+`<details class="mc-chart-details"><summary>Confronta l’intero anno (360 albe)</summary>${this.chart('Capacità · ultime 360 albe',[{key:'available',label:'Capacità'},{key:'assigned',label:'Svolto'},{key:'lost',label:'Interrotto'}],360)}${this.chart('Lavoro per attività · ultime 360 albe',[{key:'act_raccolta',label:'Raccolta'},{key:'act_caccia',label:'Caccia'},{key:'act_artigianato',label:'Artigianato'},{key:'act_estrazione',label:'Estrazione'}],360)}</details>`;}
+};
+

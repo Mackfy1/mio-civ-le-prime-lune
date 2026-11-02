@@ -1,0 +1,33 @@
+const LEADERSHIP_AXES_STUDIO=['authority','force','individualism','openness','tradition'];
+// Ponte editoriale bidirezionale: nessun dato e' inviato al Gioco.
+function eventTechnologies(e){
+ const found=new Set();
+ for(const c of e?.choices||[])for(const a of c.actions||[]){
+  if(a.op==='technology.cucitura.experience')found.add('cucitura-pelli');
+  else if(a.op==='technology.progress.gain'||a.op==='technology.experiment.unlock'||a.op==='technology.attempt.start')if(a.technology)found.add(a.technology);
+ }
+ return [...found];
+}
+function technologyAssociations(e){
+ const ids=eventTechnologies(e);if(!ids.length)return '';
+ const catalog=window.MioCivTecnologieStudio?.snapshot?.();
+ return '<section class="st-block"><h3>Tecnologie collegate</h3>'+ids.map(id=>{
+  const t=catalog?.technologies?.find(x=>x.id===id);
+  return '<div>'+esc(t?.title||id)+' · '+esc(id)+(t?'':' · Scheda tecnologica mancante')+' '+button('Apri tecnologia','open-related-technology',id)+'</div>';
+ }).join('')+'</section>';
+}
+window.AtlasStudioTechnologyBridge={
+ events:()=>data().events.map(e=>clone(e)),
+ openEvent:id=>{if(!data().events.some(e=>e.id===id&&allowed(e)))return false;state.selected=id;state.view='edit';state.section='identity';render();return true;},
+ openTechnology:id=>{state.view='technologies';render();window.MioCivTecnologieStudio?.select?.(id);return true;}
+};
+function editor(e){
+ if(!e)return panel('Nessun evento','Premi Nuovo evento per iniziare','');
+ if(e.mode==='native-presentation')return nativeEditorSections(e);
+ if(state.section==='identity')return identity(e)+technologyAssociations(e);
+ if(state.section==='activation')return activation(e);
+ if(state.section==='targets')return targets(e);
+ if(state.section==='choices')return choices(e);
+ if(state.section==='links')return links(e);
+ return test(e);
+}

@@ -1,0 +1,92 @@
+const OriginEngine={
+  chooseHomeland(w){
+    const r=WorldGen.rng(w.seed+'|patria|2');
+    const choices=w.defs.map(d=>{
+      const m=w.model[d.id],comm=m.resources.commestibile,land=m.resources.legname;
+      const renewal=EXCEL_REGION_MODEL.terrain[m.terreno].commestibile*(m.areaKm2/1000)*(EXCEL_REGION_MODEL.climateMultiplier[m.clima]||.1);
+      const water=(d.waterType&&d.waterType!=='Nessuna')?1:0;
+      const score=Math.log1p(comm.stock)/9+Math.min(1,renewal/70)*.48+Math.min(1,land.stock/100)*.16+water*.31+
+        Math.min(1,(m.collegamenti||[]).length/4)*.15-(m.clima==='Artico'?.32:0)-(m.terreno==='Deserto'?.22:0);
+      // Non bastano scorte ereditate: il territorio deve poter offrire sostentamento.
+      const viable=comm.stock>=45&&renewal>=4&&land.stock>=1&&((water>0)||(d.rainfall>=24));
+      return {id:d.id,score,viable,climate:m.clima};
+    }).filter(x=>x.viable).sort((a,b)=>b.score-a.score);
+    const climatic=choices.filter(x=>x.climate===w.climateTheme);
+    const available=climatic.length?climatic:choices.length?choices:w.defs.map(d=>({id:d.id,score:w.model[d.id].resources.commestibile.stock,viable:false})).sort((a,b)=>b.score-a.score);
+    const best=available[0].score;
+    const pool=available.filter(x=>x.score>=best-.52).slice(0,Math.max(1,Math.ceil(available.length*.4)));
+    return pool[Math.floor(r()*pool.length)].id;
+  },
+  prepareWorld(w){
+    const chosen=this.chooseHomeland(w),swap={r1:chosen,[chosen]:'r1'};
+    const translate=id=>swap[id]||id;
+    const defs=w.defs.map(d=>({...d,id:translate(d.id),neighbors:d.neighbors.map(translate),known:d.id===chosen?3:0,pop:d.id===chosen?40:0}));
+    for(const d of defs){
+      const n=Number(d.id.slice(1));
+      if(d.id==='r1'){
+        d.name='Terra dei Primi Fuochi '+n;
+        d.namingTheme='cultural';d.namingReason='La patria storica di questa comunità';
+      }else{d.name=d.name.replace(/\s+\d+$/, ' '+n);}
+      d.unknown=`Regione ${n} sconosciuta`;
+    }
+    defs.sort((a,b)=>Number(a.id.slice(1))-Number(b.id.slice(1)));
+    const model={};for(const [id,m] of Object.entries(w.model))model[translate(id)]={...m,excelId:Number(translate(id).slice(1)),collegamenti:m.collegamenti.map(translate)};
+    const fauna={};for(const [id,animals] of Object.entries(w.faunaInitial))fauna[String(Number(translate('r'+id).slice(1)))]=animals;
+    const hazard={};for(const [id,value] of Object.entries(w.hazard))hazard[translate(id)]=value;
+    w.defs=defs;w.model=model;w.faunaInitial=fauna;w.hazard=hazard;
+    w.rivers=(w.rivers||[]).map(path=>path.map(translate));
+    w.homelandSource=chosen;
+    return w;
+  },
+  eligible(w){
+    const home=w.defs[0],neighbors=home.neighbors||[],packs=w.faunaInitial;
+    const dangerous=neighbors.filter(id=>Number(w.hazard[id])>=.25);
+    const source=packs['1']||{},eligibleHerds=[];
+    for(const [name,count] of Object.entries(source)){
+      const species=EXCEL_FAUNA_MODEL.species[name];
+      if(!species||species.dieta==='Carnivoro'||species.quotaAnimale>0||count<50||species.resaCibo<.9)continue;
+      for(const target of neighbors){const dest=w.model[target];if(EXCEL_FAUNA_MODEL.climateCompatibility[name]?.[dest.clima])eligibleHerds.push({name,target,count});}
+    }
+    return {dangerous,herds:eligibleHerds,curiosity:neighbors.length>0};
+  },
+  assign(w,requested='auto'){
+    if(w.mode!=='procedurale')return {id:'nuove-terre',name:'La ricerca di nuove terre',target:null};
+    const eligible=this.eligible(w),r=WorldGen.rng(w.seed+'|origini|2');
+    const options=['nuove-terre','oltre-orizzonte'];
+    if(eligible.dangerous.length)options.push('esploratori');
+    if(eligible.herds.length)options.push('mandrie');
+    const id=options.includes(requested)?requested:options[Math.floor(r()*options.length)];
+    const origin={id,target:null,species:null,transfer:0,seen:false};
+    if(id==='esploratori')origin.target=eligible.dangerous[Math.floor(r()*eligible.dangerous.length)];
+    if(id==='mandrie'){
+      const herd=eligible.herds[Math.floor(r()*eligible.herds.length)],count=Math.max(1,Math.floor(herd.count*(.25+r()*.15)));
+      const from=w.faunaInitial['1'],toKey=String(Number(herd.target.slice(1))),to=w.faunaInitial[toKey];
+      const moved=Math.min(from[herd.name]-1,count);
+      if(moved>0){from[herd.name]-=moved;to[herd.name]=(to[herd.name]||0)+moved;
+       const dest=w.defs.find(d=>d.id===herd.target);if(!dest.fauna.includes(herd.name))dest.fauna.push(herd.name);
+       origin.species=herd.name;origin.transfer=moved;origin.target=herd.target;
+       const home=w.defs[0];home.fauna=[herd.name,...home.fauna.filter(n=>n!==herd.name)];
+      }
+    }
+    return origin;
+  },
+  title(o){return ({esploratori:'Gli esploratori che non tornano',mandrie:'Le mandrie oltre le colline','nuove-terre':'La ricerca di nuove terre','oltre-orizzonte':'Oltre l’orizzonte'})[o?.id]||'La terra dei primi fuochi';},
+  description(o){if(!o)return '';
+    const start=def('r1'),biome=start?.type?.toLowerCase()||'territorio',climate=start?.climate?.toLowerCase()||'mutevole';
+    const opening=`Da molte stagioni il popolo vive in queste terre di ${biome}, sotto un clima ${climate}. Conosce i luoghi attorno ai suoi fuochi e ha imparato a trarne sostentamento.`;
+    if(o.id==='esploratori')return `${opening} Due esploratori sono partiti verso le terre confinanti e non sono ancora tornati. La comunità non sa se siano in difficoltà o semplicemente in ritardo. Non esiste alcuna certezza sul loro destino; un'altra spedizione sarebbe una scelta rischiosa, non un obbligo.`;
+    if(o.id==='mandrie')return `${opening} Nelle ultime stagioni una parte delle mandrie di ${o.species} si è allontanata lungo un percorso che si perde oltre i confini conosciuti. Gli animali rimasti sono meno numerosi. Dove siano arrivati davvero non è ancora noto agli abitanti.`;
+    if(o.id==='oltre-orizzonte')return `${opening} Talvolta qualcuno osserva il limite delle terre familiari e si domanda cosa si trovi oltre. La curiosità non nasce dalla fame, ma dal desiderio di conoscere.`;
+    return `${opening} La vita qui è possibile, ma la comunità sa che oltre i confini conosciuti possono esistere altre terre. Alcuni vorrebbero comprenderne le possibilità, senza essere costretti ad abbandonare i propri fuochi.`;
+  },
+  activate(){
+    const o=S.origin;if(!o||o.activated)return;
+    o.activated=true;
+    // FIX40: il prologo degli esploratori è solo narrativo. Nessuna coorte, scorta o spedizione viene alterata.
+    S.social=SocialEngine.normalize(S.social);
+    SocialEngine.remember('origine',this.title(o)+'. '+this.description(o));
+  },
+  show(){if(S.origin)S.origin.seen=true;return false;
+  }
+};
+

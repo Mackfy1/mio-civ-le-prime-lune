@@ -1,0 +1,28 @@
+const ExperimentalCarePolicy={
+ modes:Object.freeze(['regular','paused','declined']),
+ apply(state,mode){
+  if(!this.modes.includes(mode))return {ok:false,message:'Politica agricola non valida.'};
+  if(!state.priorities)state.priorities={};
+  if(!state.experimentalCarePolicy||typeof state.experimentalCarePolicy!=='object')
+   state.experimentalCarePolicy={mode:'paused',previousPriority:0};
+  const policy=state.experimentalCarePolicy;
+  if(!Number.isFinite(policy.previousPriority))policy.previousPriority=0;
+  if(mode==='regular'){
+   const t=TechnologyEngine.ensure('coltivazione-semplice',state);
+   if(!t||!t.discovered){TechnologyEngine.unlockExperiment('coltivazione-semplice',state);TechnologyEngine.authorize('coltivazione-semplice',true,state);}
+   // L'assegnazione usa WorkCohorts e la priorita' preesistente;
+   // non viene generata alcuna capacita' produttiva aggiuntiva.
+   if(policy.mode!=='regular')policy.previousPriority=Number(state.priorities.coltivazione)||0;
+   if(!(Number(state.priorities.coltivazione)>0))state.priorities.coltivazione=3;
+  }else{
+   if(policy.mode==='regular'){
+    state.priorities.coltivazione=policy.previousPriority;
+   }
+   const t=TechnologyEngine.ensure('coltivazione-semplice',state);
+   if(t&&!t.discovered)TechnologyEngine.authorize('coltivazione-semplice',false,state);
+  }
+  policy.mode=mode;
+  policy.changedDay=state.day;
+  return {ok:true};
+ }
+};

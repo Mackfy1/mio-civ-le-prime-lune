@@ -1,0 +1,47 @@
+const SaltEvaporationEngine={
+ methods:Object.freeze({
+  sole:{work:3,days:3,wood:0,clay:0,rate:.40},
+  terra:{work:2,days:2,wood:0,clay:1,rate:0},
+  ombra:{work:3,days:5,wood:0,clay:0,rate:.04},
+  fuoco:{work:4,days:3,wood:2,clay:0,rate:.55}
+ }),
+ source(r){const d=r?.ecology?.deposits?.sale;return !!(r?.pop>0&&d?.scoperto&&d?.kind==='brine'&&d?.stock>0);},
+ main(state){return Object.values(state.regions||{}).filter(r=>this.source(r)).sort((a,b)=>b.pop-a.pop)[0]||null;},
+ ensure(r){if(!r.saltResearch||typeof r.saltResearch!=='object')r.saltResearch={observed:false,trials:[],active:null,known:false};return r.saltResearch;},
+ start(state,method){
+  const r=this.main(state),m=this.methods[method];
+  if(!r||!m)return {ok:false,message:'Non è disponibile una fonte salmastra osservata.'};
+  const research=this.ensure(r);
+  if(research.active)return {ok:false,message:'Un esperimento sull’acqua salmastra è già in corso.'};
+  if((Number(r.wood)||0)<m.wood||(Number(r.clay)||0)<m.clay)return {ok:false,message:'Materiali insufficienti per la prova.'};
+  research.observed=true;
+  research.active={method,done:0,started:state.day,lastDay:state.day-1};
+  return {ok:true};
+ },
+ reserve(r,day,work){
+  const research=this.ensure(r),t=research.active,m=t&&this.methods[t.method];
+  if(!m||t.lastDay>=day)return 0;
+  const quota=Math.min(Math.max(0,work),Math.max(0,m.work-t.done),m.work/m.days);
+  const materialCap=Math.min(1,m.wood?Math.max(0,Number(r.wood)||0)/(m.wood*quota/m.work||1):1,m.clay?Math.max(0,Number(r.clay)||0)/(m.clay*quota/m.work||1):1);
+  const used=quota*materialCap;
+  if(used<=0)return 0;
+  r.wood=Math.max(0,(Number(r.wood)||0)-m.wood*used/m.work);
+  r.clay=Math.max(0,(Number(r.clay)||0)-m.clay*used/m.work);
+  t.done+=used;t.lastDay=day;
+  if(t.done+1e-7>=m.work){
+   const env=r.ecology?.environment||r.environment||{};
+   const rain=Number(env.precipitationMm??env.precipitazioni??env.rain)||0;
+   const weatherFactor=(t.method==='sole'||t.method==='ombra')?(rain>5?0.15:rain>0?0.55:1):1;
+   const residue=Math.max(0,m.rate*weatherFactor);
+   const result={method:t.method,day,residue,work:m.work,wood:m.wood,clay:m.clay};
+   research.trials.push(result);research.active=null;
+   // Senza la tecnica consolidata, il residuo e' solo un indizio, non una scorta.
+   if(research.known&&residue>0)r.salt=(Number(r.salt)||0)+residue;
+   note('cronaca','Prova sull’acqua salmastra',residue>0?'Dopo il lavoro sono rimaste tracce solide da esaminare.':'La prova non ha lasciato residui chiaramente utilizzabili.',r.id);
+  }
+  return used;
+ },
+ repeated(state){return Object.values(state.regions||{}).some(r=>this.ensure(r).trials.filter(t=>t.residue>.1&&['sole','fuoco'].includes(t.method)).length>=2);},
+ adopt(state){const r=this.main(state);if(!r||!this.repeated(state))return {ok:false,message:'Non ci sono ancora prove ripetibili.'};this.ensure(r).known=true;return {ok:true};}
+};
+

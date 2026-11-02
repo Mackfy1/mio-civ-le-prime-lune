@@ -1,0 +1,1 @@
+const KNOWLEDGE_LABELS={territorio:'Territorio',percorsi:'Percorsi',acqua:'Acqua disponibile',flora:'Flora',fauna:'Fauna',materiali:'Materiali',pericoli:'Pericoli'};

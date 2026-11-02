@@ -1,0 +1,33 @@
+const WoodAllocationEngine={
+ settings(){
+  const v=S.settings?.woodAllocation||{};
+  return {general:['domestic','balanced','production'].includes(v.general)?v.general:'balanced',
+          domestic:['cooking','balanced','heating'].includes(v.domestic)?v.domestic:'balanced'};
+ },
+ // La quota prenotata non e' nel saldo spendibile da edilizia, attrezzature,
+ // esperimenti e altri consumatori produttivi. Nessuna copia di risorse.
+ reserve(r,expectedFood,cold,pop){
+  const policy=this.settings(),existing=Math.max(0,Number(r.wood)||0);
+  const cooking=Math.max(0,expectedFood)*(TechnologyEngine.known('forni')?.0100:FuelEngine.cookingPerFood);
+  const heating=Math.max(0,pop)*clamp(Number(cold?.residual)||0,0,1)*clamp(Number(cold?.baseRate||0)/.00055,0,2)*FuelEngine.heatingPerExposure;
+  const expected=cooking+heating;
+  const target=expected*(policy.general==='domestic'?1:policy.general==='balanced'?.5:0);
+  const amount=Math.min(existing,target);
+  r.wood=existing-amount;
+  return {day:S.day,amount,expected,target,policy,released:false};
+ },
+ // Il legname raccolto durante l'alba entra nel medesimo bilancio.
+ // Completa la prenotazione senza superare il target ne' spendere due volte.
+ topUp(r,allocation){
+  if(!allocation||allocation.day!==S.day||allocation.released)return 0;
+  const available=Math.max(0,Number(r.wood)||0);
+  const added=Math.min(available,Math.max(0,allocation.target-allocation.amount));
+  r.wood=available-added;allocation.amount+=added;
+  return added;
+ },
+ release(r,allocation){
+  if(!allocation||allocation.day!==S.day||allocation.released)return 0;
+  r.wood=Math.max(0,Number(r.wood)||0)+allocation.amount;
+  allocation.released=true;return allocation.amount;
+ }
+};

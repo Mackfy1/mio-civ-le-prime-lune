@@ -1,0 +1,15 @@
+const EventBreedingUnlockSandbox={
+ apply(next,event,action,speciesName){
+  const rule=event.conditions.find(c=>c.op==='species.match');
+  if(!speciesName||!rule||!EventSpeciesContract529.matchAll(next,rule).includes(speciesName)||!EventSpeciesContract529.compatible(event,speciesName))
+   return {ok:false,message:'Specie non più idonea, nessun effetto applicato.'};
+  const row=next.domestication?.species?.[speciesName];
+  if(!row)return {ok:false,message:'Stato della specie non disponibile.'};
+  const before={speciesUnlocked:!!row.unlocked,route:row.route??null,generalUnlocked:!!next.unlocked?.allevamento,discovered:!!next.discoveries?.allevamento,progress:row.progress||0,controlledGenerations:row.controlledGenerations||0};
+  row.unlocked=true;row.route=action.route;
+  if(!next.unlocked||typeof next.unlocked!=='object')next.unlocked={};
+  if(!next.discoveries||typeof next.discoveries!=='object')next.discoveries={};
+  next.unlocked.allevamento=true;next.discoveries.allevamento=true;
+  return {ok:true,before,after:{speciesUnlocked:!!row.unlocked,route:row.route,generalUnlocked:!!next.unlocked.allevamento,discovered:!!next.discoveries.allevamento,progress:row.progress||0,controlledGenerations:row.controlledGenerations||0}};
+ }
+};

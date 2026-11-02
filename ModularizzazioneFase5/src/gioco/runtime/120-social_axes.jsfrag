@@ -1,0 +1,7 @@
+const SOCIAL_AXES={
+ authority:{negative:'Potere condiviso',positive:'Potere accentrato'},
+ force:{negative:'Pacifista',positive:'Militarista'},
+ individualism:{negative:'Collettivista',positive:'Individualista'},
+ openness:{negative:'Apertura',positive:'Chiusura'},
+ tradition:{negative:'Riformatrice',positive:'Conservatrice'}
+};

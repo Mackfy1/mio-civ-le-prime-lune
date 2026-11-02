@@ -1,0 +1,4 @@
+const CRAFT_NAMES={raccolta:'Raccolta',caccia:'Caccia',artigianato:'Artigianato',estrazione:'Estrazione',esplorazione:'Esplorazione',coltivazione:'Coltivazione',pesca:'Pesca',allevamento:'Allevamento',ripari:'Ripari elementari',abitazioni:'Abitazioni rudimentali',consolidate:'Abitazioni consolidate',specializzate:'Abitazioni specializzate',stoccaggio:'Stoccaggio',contenimento:'Contenimento'};
+function availableCraftCategories(){return EquipmentEngine.keys.filter(k=>S.unlocked?.[k]);}
+function craftingStockDescription(n){return n<.01?'Assenti':n<2?'Pochissime':n<6?'Limitate':n<15?'Disponibili':'Ben fornite';}
+/* v1.11: grafici costruiti solo dai dati delle produzioni effettivamente registrate. */

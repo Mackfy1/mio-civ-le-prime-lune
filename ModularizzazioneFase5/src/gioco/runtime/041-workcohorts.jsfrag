@@ -1,0 +1,31 @@
+const WorkCohorts={
+ groups(c,work){const sexes=DemographySex.ensure(c),debt=HungerEngine.ensure(c),groups=[];
+  for(let i=0;i<AGE_BANDS_V119.length;i++){const b=AGE_BANDS_V119[i],start=b.from*12,end=Math.min(DemographyV119.months,b.to*12);
+   for(const sex of ['m','f']){let people=0;for(let a=start;a<end;a++)people+=sexes[sex][a];
+    if(people>0)groups.push({band:b.name,ageBand:i,sex,people,baseCapacity:people*b.work*(NutritionCohorts.active()?NutritionCohorts.capacity(c,sex,i):HungerEngine.capacityForBand(debt[i],i)),capacity:0,jobs:{}});
+   }
+  }
+  const base=groups.reduce((a,g)=>a+g.baseCapacity,0),factor=base>0?Math.max(0,work)/base:0;
+  for(const g of groups)g.capacity=g.baseCapacity*factor;
+  return groups;
+ },
+ assign(groups,active,priorities,previous=null){const totals=Object.fromEntries(WORK_NAMES.map(k=>[k,0]));
+  for(const g of groups){const weights=WORK_NAMES.map(k=>({k,w:active[k]&&WorkCustom.allows(k,g.sex)?EconomicVBA.weight(priorities[k]):0}));
+   const sum=weights.reduce((a,x)=>a+x.w,0);const reserved=Math.max(0,Number(g.jobs?.avvicinamentoDiretto)||0);g.jobs=reserved>0?{avvicinamentoDiretto:reserved}:{};
+   if(sum>0)for(const {k,w} of weights)if(w>0){const q=g.capacity*w/sum;g.jobs[k]=q;totals[k]+=q;}
+  }return totals;
+ },
+ rebalanceHerd(groups,active,p,limit){const total=groups.reduce((v,g)=>v+(g.jobs.allevamento||0),0);if(total<=limit+1e-9)return;
+  const factor=clamp(limit/total,0,1);
+  for(const g of groups){const old=g.jobs.allevamento||0;if(!old)continue;
+   const excess=old*(1-factor);g.jobs.allevamento=old*factor;
+   const allowed=WORK_NAMES.filter(k=>k!=='allevamento'&&active[k]&&WorkCustom.allows(k,g.sex));
+   const weight=allowed.reduce((sum,k)=>sum+EconomicVBA.weight(p[k]),0);
+   if(weight>0)for(const k of allowed)g.jobs[k]=(g.jobs[k]||0)+excess*EconomicVBA.weight(p[k])/weight;
+  }
+ },
+ totals(groups){return Object.fromEntries(WORK_NAMES.map(k=>[k,groups.reduce((sum,g)=>sum+(g.jobs[k]||0),0)]));},
+ snapshot(groups){return groups.map(g=>({band:g.band,sex:g.sex,people:g.people,capacity:g.capacity+Math.max(0,Number(g.jobs?.avvicinamentoDiretto)||0),jobs:{...g.jobs}}));}
+};
+
+function rPopHasFields(region){return Number(region?.pop)>0&&Object.keys(region.fieldCrops||{}).length>0;}

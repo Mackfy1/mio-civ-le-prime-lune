@@ -1,0 +1,42 @@
+const EmergencyShelterEngine={
+ capacity:4,protection:.15,workCost:2,localWoodCost:1,days:4,
+ ensure(c){if(!Array.isArray(c.emergencyShelters))c.emergencyShelters=[];
+  c.emergencyShelters=c.emergencyShelters.filter(x=>Number.isFinite(x?.capacity)&&x.capacity>0&&Number.isFinite(x?.expires)&&x.expires>S.day);
+  return c.emergencyShelters;
+ },
+ step(r,c,terrain,seasonName,work){
+  const lots=this.ensure(c),pop=Math.max(0,r.pop);
+  const existing=['ripari','abitazioni','consolidate','specializzate'].reduce((n,k)=>n+Math.max(0,Number(c.infrastructure[k])||0),0);
+  let provisional=lots.reduce((n,x)=>n+x.capacity,0);
+  // Nessuna emergenza se il rischio termico senza vestiti e' trascurabile.
+  const risk=ColdExposureEngine.dailyRisk(terrain,seasonName);
+  const uncovered=Math.max(0,pop-existing-provisional);
+  const urgency=risk>=.00010?.15:risk>=.00002?.05:0;
+  const budget=Math.max(0,work)*urgency;
+  const eco=RegionEngine.ensure(r,r.id);
+  const natural=eco?.resources?.legname?.stock||0;
+  let availableLocal=Math.max(0,natural),availableStored=Math.max(0,Number(r.wood)||0)*.20;
+  let workUsed=0,localUsed=0,storedUsed=0,built=0,remaining=uncovered;
+  // I lotti frazionari permettono di spendere solo lavoro effettivo
+  // e coprire una parte della popolazione senza creare lavoro extra.
+  while(remaining>1e-9&&budget-workUsed>1e-9){
+   const naturalShare=Math.min(1,availableLocal/this.localWoodCost);
+   const useLocal=naturalShare>1e-9;
+   const costWork=useLocal?this.workCost:1.5,unitWood=useLocal?this.localWoodCost:2;
+   const stockLimit=useLocal?availableLocal/unitWood:availableStored/unitWood;
+   const portion=Math.min(1,remaining/this.capacity,(budget-workUsed)/costWork,stockLimit);
+   if(portion<=1e-9)break;
+   const consumed=useLocal?RegionEngine.consume(r,'legname',portion*unitWood):portion*unitWood;
+   const actual=consumed/unitWood;
+   if(!useLocal){r.wood=Math.max(0,r.wood-consumed);availableStored-=consumed;storedUsed+=consumed;}
+   else{availableLocal-=consumed;localUsed+=consumed;}
+   const served=this.capacity*actual;
+   lots.push({capacity:served,expires:S.day+(useLocal?this.days:6)});
+   workUsed+=actual*costWork;remaining-=served;built+=served;
+  }
+  provisional=lots.reduce((n,x)=>n+x.capacity,0);
+  return {built,capacity:Math.min(provisional,Math.max(0,pop-existing)),workUsed,localUsed,storedUsed,uncovered:Math.max(0,pop-existing-provisional),urgency};
+ }
+};
+/* Esposizione termica: indipendente dalla pericolosita ambientale; unica
+   applicazione dei decessi tramite DemographyV119.applyVitalCycle. */

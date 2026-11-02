@@ -1,0 +1,10 @@
+const LEGACY_WORLD_V038={
+ mode:'excel',seed:'EXCEL-10',generatorVersion:0,
+ defs:JSON.parse(JSON.stringify(REGION_DEFS)),
+ model:JSON.parse(JSON.stringify(EXCEL_REGION_MODEL.regions)),
+ faunaInitial:JSON.parse(JSON.stringify(EXCEL_FAUNA_MODEL.initialPopulations)),
+ hazard:{...REGION_HAZARD},rivers:[]
+};
+
+/* v1.48 — Il seed genera la geografia; la patria viene selezionata fra le regioni
+   realmente sostenibili e viene rinumerata r1 per compatibilità con i motori esistenti. */
