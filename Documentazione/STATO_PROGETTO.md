@@ -90,7 +90,7 @@ Il nuovo catalogo editoriale `miociv-technology-catalog/1.0` include 14 competen
 
 Il controllo con impronte congelate in `build-modularizzazione.yml` resta dedicato alla branch storica: sulle PR e su main operano le verifiche della pipeline permanente.
 
-## Pipeline permanente di integrazione e pubblicazione
+## Pipeline storica di integrazione e pubblicazione (ottobre 2026; non usarla come procedura Fase 5)
 
 Il workflow `.github/workflows/verifica-rilascio-fix42.yml` mantiene il percorso storico per non interrompere gli eventuali controlli richiesti, ma contiene ora la pipeline permanente **Mio Civ - Pipeline permanente**.
 
@@ -101,14 +101,14 @@ Il workflow `.github/workflows/verifica-rilascio-fix42.yml` mantiene il percorso
 - La suite riguarda il progetto editoriale attualmente incorporato (37 eventi), quindi quando si modifica intenzionalmente il contenuto del progetto bisogna aggiornare insieme i relativi contratti/test, non indebolire o saltare le verifiche.
 - Il vecchio workflow dello Studio vuoto continua a servire le sole branch storiche; la sincronizzazione FIX42 specifica è archiviata.
 
-### Procedura ordinaria
+### Procedura corrente (Fase 5) — sostituisce quella storica
 
-1. Creare una branch da `main`, modificare solo `Modularizzazione/src/` (e, se necessario, i test).
-2. Aprire una PR su `main`; attendere `verifica-build` e `prova-browser` entrambi verdi.
-3. Unire la PR dopo la revisione; controllare anche il job `pubblica-main` sull'evento push verso `main`.
-4. Prima di dichiarare la release ufficiale, aggiornare `STATO_PROGETTO.md` e accertarsi che le build nel dist corrispondano ai sorgenti approvati.
+1. Partire dal commit corrente di `main` e modificare i sorgenti `ModularizzazioneFase5/src/` in una branch candidata; con Copilot offline, partire da un kit completo con `KIT_BASE.json` che identifichi il commit di partenza.
+2. Ricompilare **un unico HTML** e controllare differenze, sintassi, test di integrazione e browser pertinenti. La `strict-baseline` si applica soltanto alla Fase 5 immutata.
+3. Aprire PR; attendere le verifiche della Fase 5 e la pipeline regressiva ereditata. Dopo approvazione, fare merge e controllare i job post-merge.
+4. `pubblica-main` della pipeline storica è **intenzionalmente disattivato**, perché pubblicava i due vecchi HTML: non è più un criterio di rilascio. Aggiornare il manifest e gli artefatti di nuova versione con un processo di release esplicito e verificato.
 
-**Nota:** l'obbligatorietà del controllo verde nelle regole di protezione della branch deve essere configurata su GitHub (Rulesets/Branch protection). Il solo workflow non può impedire a un amministratore di forzare un merge.
+La descrizione pre-Fase 5 sopra è conservata per storico (inclusi alcuni file di ottobre), non va interpretata come autorizzazione a sovrascrivere gli HTML precedenti.
 
 ## Eventi ordinari: Atlante proprietario della presentazione (24 ottobre 2026)
 
