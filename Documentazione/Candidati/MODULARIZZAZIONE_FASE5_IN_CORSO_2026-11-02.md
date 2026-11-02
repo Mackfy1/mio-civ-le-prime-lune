@@ -49,3 +49,14 @@ Rapporto e script prodotti nell'archivio ChatGPT `MioCiv_Fase5_COLLAUDO_TRE_CONT
 3. **NON CERTIFICATO:** attivazione naturale della cucitura. All'alba iniziale gli strumenti risultano presenti, ma l'esperienza di artigianato/pelli/fibre e le giornate di pratica sono a zero; il motore segnala correttamente prerequisiti non soddisfatti. Non è stata forzata esperienza, spesa di materiali o attivazione.
 
 Nessuna modifica al codice del gioco o a `main`. I test sono in ZIP conversazionale e non ancora disponibili come sorgenti GitHub. Non autorizza merge.
+
+## Verifiche integrative del 2 novembre 2026 — test automatizzati eseguiti
+
+Archivi e risultati nella conversazione: `MioCiv_Fase5_Verifiche_Integrative_2026-11-02.zip` (rapporti, scripts, JSON). Baseline SHA256 confermata `c02e340d3ea946af86a7eba1469ac559b8d417f656458b4339811fb9d86e07ee`.
+
+- PASS build `--strict-baseline --check` identica byte per byte alla Fase 5 ufficiale.
+- PASS **limitato** serializzazione/importazione JSON fra due distinti browser context Chromium, il primo chiuso prima di aprire il secondo. Campi confrontati: alba 1, popolazione 40, 30 regioni, 91 eventi, progressi tecnologici. JSON ~474 KB, zero JS pageerror. Shim in-memory di localStorage necessaria per il bootstrap, **non** prova di persistenza nativa.
+- PASS **parziale** partita naturale fino all'alba 386 via pulsante UI +7 albe, zero JS pageerror, progresso Cucitura delle pelli da 0 a ~39.66; sperimentazione non sbloccata, popolazione da 40 a 6. Nessun evento obbligatorio incontrato. Non introdotti dati artificiali né chiamate a `advance`.
+- BLOCCATO test persistenza browser nativa: accesso via `file://` e via HTTPS Playwright intercettato respinto dall'amministratore del browser.
+- NON CERTIFICATA sperimentazione naturale con requisiti, materiali, lavoratori e scoperta.
+- Sorgenti della candidata **non pubblicati su GitHub**; questo ramo resta documentale, main invariato. Necessari caricamento sorgenti + CI + collaudi mancanti prima di qualunque merge.
