@@ -65,9 +65,14 @@ try:
       e.projectCategory='technology';e.deferrable=true;
       e.choices=[{id:'qa-trial',label:'Una prova senza costi',description:'Conferma',actions:[]}];
       e.activation={mode:'once',chance:100,cooldownDays:0,maxOccurrences:1,cooldownFrom:'resolved'};
-      S.unifiedCatalog.events=S.unifiedCatalog.events.map(x=>x.id===e.id?e:x);
+      const originals=S.unifiedCatalog.events;
+      // Isolare SOLO il contesto della fixture al momento dell'attivazione.
+      // Il motore e il catalogo ufficiale tornano immediatamente invariati.
+      S.unifiedCatalog.events=[e];
       S.eventLab.enabled=true;S.pending=null;S.eventLab.lastActivationDay=0;
       const fired=EventLab.evaluateNow();
+      S.unifiedCatalog.events=originals.map(x=>x.id===e.id?e:x);
+      save(true);
       return {fired,active:S.activeProjects?.length||0,event:S.activeProjects?.[0]?.eventId};
     }""")
     check('attivazione_projectcenter_reale',setup['active']==1 and setup['event']=='cucitura-pelli-primo-tentativo',setup)
