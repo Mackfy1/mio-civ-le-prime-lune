@@ -77,7 +77,7 @@ def main():
     for index,path in enumerate(parts):
         if not path.endswith('.jsfrag'): continue
         txt=(ROOT/path).read_text(encoding='utf-8')
-        declares=set(re.findall(r'\\b(?:class|function|const|let|var)\\s+([A-Za-z_$][\\w$]*)',txt))
+        declares=set(re.findall(r'\b(?:class|function|const|let|var)\s+([A-Za-z_$][\w$]*)',txt))
         if not declares:continue
         modules.append((index,path,declares,txt))
     defs=collections.defaultdict(list)
@@ -89,7 +89,7 @@ def main():
     for idx,p,declared,src in modules:
         for symbol,origin in unique.items():
             if origin==p or symbol in declared:continue
-            if re.search(r'(?<![.\\w$])'+re.escape(symbol)+r'(?![\\w$])',src):
+            if re.search(r'(?<![.\w$])'+re.escape(symbol)+r'(?![\w$])',src):
                 deps[(p,origin)]+=1
                 if len(examples)<30:examples.append({'consumer':p,'provider':origin,'symbol':symbol})
     report={'official_sha256':sha,'html_bytes':len(data),'ordered_parts':len(parts),
