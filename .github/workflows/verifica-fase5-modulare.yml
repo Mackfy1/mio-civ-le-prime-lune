@@ -37,6 +37,9 @@ jobs:
       - name: Audit dipendenze e sintassi degli script
         working-directory: ModularizzazioneFase5
         run: python3 tools/audit_dipendenze.py
+      - name: Contratti tecnologici e alimentari reali
+        working-directory: ModularizzazioneFase5
+        run: node tools/test_contratti_motori.cjs
       - name: Pubblica rapporto audit come artifact
         if: always()
         uses: actions/upload-artifact@v4
