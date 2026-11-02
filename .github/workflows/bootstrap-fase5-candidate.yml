@@ -1,0 +1,37 @@
+name: Bootstrap sorgenti modulari Fase 5 (solo candidata)
+on:
+  push:
+    branches: [candidate/modularizzazione-fase5-20261102]
+    paths:
+      - 'Strumenti/bootstrap_fase5_modulare.py'
+      - '.github/workflows/bootstrap-fase5-candidate.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout ramo candidato
+        uses: actions/checkout@v4
+        with:
+          ref: candidate/modularizzazione-fase5-20261102
+          persist-credentials: true
+      - name: Configura Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verifica origine ufficiale e genera sorgenti
+        run: |
+          python3 Strumenti/bootstrap_fase5_modulare.py
+          python3 ModularizzazioneFase5/tools/build.py --strict-baseline --check
+          python3 ModularizzazioneFase5/tools/test_integrita.py
+          python3 ModularizzazioneFase5/tools/test_build_pipeline.py
+      - name: Pubblica solo sul ramo candidato
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ModularizzazioneFase5/
+          git diff --cached --check
+          git commit -m "Aggiunge sorgenti modulari Fase5 riproducibili da HTML ufficiale"
+          git push origin HEAD:candidate/modularizzazione-fase5-20261102
