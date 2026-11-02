@@ -1,5 +1,16 @@
 # Registro delle modifiche — Mio Civ
 
+## 2026-11-02 — Revisione delle istruzioni tecniche e protocollo completo Copilot offline
+
+- **Tipo:** solo documentazione e metadati, senza cambi al gioco, sorgenti modulari, build, salvataggi, catalogo o HTML.
+- **Guida operativa unica:** `COPILOT_TEAMS_GUIDA.md` e `PASSAGGIO_TRA_IA.md` sostituiscono le istruzioni che richiedevano di modificare direttamente un HTML o ricostruire due HTML.
+- **Capacità richiesta a Copilot:** potere lavorare su qualsiasi parte del progetto in un kit offline completo; nessuna preselezione vincolante dei moduli. Imporre commit base esatto e consegna di file sorgenti modificati, changelog e test realmente eseguiti. Rientro su GitHub tramite confronto a tre vie e PR.
+- **File aggiornati:** `README_PRIMA_DI_INIZIARE.md`, `README.md`, `ISTRUZIONI_IA.md`, `ARCHITETTURA.md`, `STATO_PROGETTO.md`, `COPILOT_TEAMS_GUIDA.md`, `ISTRUZIONI_COPILOT_OFFLINE_20261022.md` (marcato storico), `PASSAGGIO_TRA_IA.md`, `CHECKLIST_RILASCIO.md`, `ISTRUZIONI_PROGETTO_CHATGPT.txt`, `MANIFEST.json` e presente registro.
+- **Evidenza preesistente:** Fase 5 su `main` da PR #79 (merge `3ba6e6544f097996b05773d64efeca8d2946793c`), HTML di riferimento SHA-256 `c02e340d3ea946af86a7eba1469ac559b8d417f656458b4339811fb9d86e07ee`. Certificazione Chromium del caso prova sospesa `41520037772` (18/18), con limiti espliciti.
+- **Non svolto:** generazione di un ZIP Copilot reale, importazione in Teams e test di lettura allegati. Il protocollo documentale **non costituisce** attestazione del kit già esistente.
+- **Documenti storici:** rimangono archiviati senza rimozione della cronologia; i loro percorsi e consigli di sviluppo non prevalgono sulla Fase 5 corrente.
+
+
 ## 2026-11-02 — Adozione dei sorgenti Fase 5 unificata come base tecnica
 
 - **Tipo:** cambiamento del processo tecnico, non nuova versione di gioco né nuova meccanica.
