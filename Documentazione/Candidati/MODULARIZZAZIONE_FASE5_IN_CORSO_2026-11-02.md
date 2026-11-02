@@ -1,13 +1,23 @@
-# Modularizzazione della Fase 5 — terza iterazione, candidata
+# Mio Civ — modularizzazione Fase 5, candidata v4 (2 novembre 2026)
 
-**Base:** file ufficiale `Gioco/MioCiv_Le_Prime_Lune_Fase5_DEFINITIVO_2026-11-02.html`; 3.072.645 byte, SHA-256 `c02e340d3ea946af86a7eba1469ac559b8d417f656458b4339811fb9d86e07ee`.
+La baseline ufficiale di `main` non cambia: `Gioco/MioCiv_Le_Prime_Lune_Fase5_DEFINITIVO_2026-11-02.html`, 3.072.645 byte, SHA-256 `c02e340d3ea946af86a7eba1469ac559b8d417f656458b4339811fb9d86e07ee`.
 
-La conversazione ChatGPT del 2 novembre 2026 ha prodotto l'archivio `MioCiv_Fase5_MODULARIZZAZIONE_MOTORI_CANDIDATA_2026-11-02.zip` con una scomposizione **lossless** in 276 parti ordinate; tra queste 176 sezioni nominali del runtime principale del Gioco e 33 dell'Atlante, più UI/CSS/JSON. Il builder Python ricrea esattamente il singolo HTML ufficiale. Nessuna modifica di gameplay.
+## Sviluppo eseguito
 
-**Test eseguiti:** verifica SHA-256 e build byte-identica; `node --check` sugli script applicativi ricostruiti (stessa build del precedente collaudo); smoke browser Chromium con entrambi gli iframe avviati e zero errori all'avvio; menu nuova partita e generazione partita aperti.
+Nella conversazione ChatGPT è disponibile l'archivio `MioCiv_Fase5_SORGENTI_EDITABILI_CANDIDATA_2026-11-02.zip`. Rispetto alla v3, **261 frammenti JSON serializzati** sono stati trasformati in file `.jsfrag` e `.htmlfrag` **in chiaro**, organizzati nel manifest ordinato da 276 parti. Il compilatore `tools/build.py` codifica i frammenti secondo il formato preesistente del Gioco e dell'Atlante, e genera il singolo HTML standalone. Non vengono modificati codice/runtime/dati dell'HTML originario.
 
-**Test incompleti:** 100 albe di gioco naturale bloccate da una decisione narrativa non ancora risolta dal test automatizzato. Mancano prove scelte, import/export, salvataggio/ricaricamento, sincronizzazione dei progetti tecnologici. L'assenza del completamento dei test NON certifica la regressione di gameplay.
+Un nuovo `DIPENDENZE.md` documenta aree di responsabilità e vincoli, ma **non certifica API isolate**: gli script classici condividono scope, non usano `import/export` e dipendono dall'ordine di compilazione. Questa iterazione migliora la manutenibilità dei sorgenti e non completa la migrazione a moduli autonomi.
 
-**Importante:** i frammenti sono parti serializzate `.jsonpart` di script classici, **non** moduli JavaScript con API isolate. Dipendono dall'ordine originale. Questo passaggio non completa ancora la separazione delle dipendenze fra motori.
+## Verifiche effettuate
 
-**Stato di pubblicazione:** il report è nel ramo candidato. I sorgenti sono nell'archivio della conversazione e **non sono stati ancora caricati su GitHub**. Non è stata eseguita alcuna modifica a `main`. Non effettuare merge senza importare prima i sorgenti e i test, verificarli e ottenere approvazione.
+- Build `--strict-baseline --check`: PASS.
+- `test_integrita.py` adattato al nuovo builder: PASS.
+- Dimensione e SHA-256 del file compilato: identici a `main`.
+- Chromium: Gioco e Atlante si aprono, nessun `pageerror` all'avvio.
+- Nuova partita: menu e generazione disponibili.
+- Test 100 albe: NON COMPLETATO. Il pulsante di avanzamento è intercettato dalla guida/overlay iniziale nell'automazione.
+- Non eseguiti: eventi/decisioni, save/load, import/export, sincronizzazione progetti tecnologici sospesi.
+
+## Pubblicazione
+
+L'archivio completo è stato generato nel container della conversazione ChatGPT e **non è stato caricato nel repository GitHub**: il collegamento attualmente usato non dispone di un'azione per caricare direttamente l'archivio locale. Questo ramo conserva soltanto la documentazione. Prima di una PR/merge bisogna trasferire i sorgenti e rieseguire i collaudi. **Non promuovere a `main`**.
