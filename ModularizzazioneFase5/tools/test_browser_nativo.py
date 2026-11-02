@@ -61,7 +61,9 @@ try:
       if(!base)return {error:'evento originale assente'};
       const e=JSON.parse(JSON.stringify(base));
       e.mode='registry';e.id='cucitura-pelli-primo-tentativo';e.title='Prova CI protetta';
-      e.text='Prova CI';e.conditions=[];e.triggerSource=null;
+      e.text='Prova CI';
+      // Condizione sempre vera, ma formalmente valida secondo UnifiedCatalog44.clean.
+      e.conditions=[{op:'state.check',param:'tempo.alba',compare:'gte',target:'global',value:1,context:''}];
       e.projectCategory='technology';e.deferrable=true;
       // Manteniamo tutte le cinque scelte originali, compresa "rinviare",
       // gia' validata e senza costi. Non creare scelte artificiali.
@@ -73,6 +75,7 @@ try:
       S.eventLab.enabled=true;S.pending=null;S.eventLab.lastActivationDay=0;
       const fired=EventLab.evaluateNow();
       S.unifiedCatalog.events=originals.map(x=>x.id===e.id?e:x);
+      UnifiedCatalog44.clean(S.unifiedCatalog); // Nessun ripristino con fixture invalida.
       save(true);
       return {fired,active:S.activeProjects?.length||0,event:S.activeProjects?.[0]?.eventId};
     }""")
