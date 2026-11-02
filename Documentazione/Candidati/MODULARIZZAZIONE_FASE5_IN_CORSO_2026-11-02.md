@@ -39,3 +39,13 @@ I sorgenti e i test completi sono nell'archivio della conversazione, non in ques
 ## Collaudo editor Atlante reale + Progetti attivi/sospesi (2 novembre 2026)
 
 Nella conversazione è stato creato il pacchetto `MioCiv_COLLAUDO_SYNC_EDITOR_REALE_2026-11-02.zip` con codice Playwright, risultati JSON e rapporto dettagliato. Baseline Fase 5 byte-identica allo SHA-256 ufficiale. PASS: modifica title di evento ufficiale con campo reale nell'editor e sincronizzazione sul Gioco; modifica di un evento non correlato anche con Progetto attivo; tutela dell'evento collegato a prova attiva e sospesa (rifiuto/rinvio della sincronizzazione, conservazione del nuovo titolo nell'editor, del vecchio nel Gioco e dei registri della prova), zero errori JS. Progetto attivo generato con fixture sintetica e motore reale, non da attivazione naturale. Storage simulato in memoria; persistenza fra sessioni e applicazione post-risoluzione non certificate. Sorgenti e script ancora solo nello ZIP conversazionale; `main` invariato.
+
+## Collaudo successivo: risoluzione, persistenza e attivazione naturale (2 novembre 2026)
+
+Rapporto e script prodotti nell'archivio ChatGPT `MioCiv_Fase5_COLLAUDO_TRE_CONTROLLI_2026-11-02.zip`. Il test usa la baseline byte-identica a `main` (SHA-256 `c02e340d3ea946af86a7eba1469ac559b8d417f656458b4339811fb9d86e07ee`).
+
+1. **PASS (fixture sintetica):** prova tecnologica attiva e sospesa, modifica del titolo nell'editor Atlante, sincronizzazione rinviata, ripresa e risoluzione via UI/commit. Al successivo passaggio Atlante → Gioco la modifica viene applicata; ledger 1 conclusione, risultati 1, nessuna duplicazione né errore JS. La fixture rimane valida fino al commit; un precedente tentativo di ripristinare le scelte originarie prima della ripresa non era un test valido.
+2. **NON CERTIFICATO:** chiusura/riapertura reale con `localStorage` nativo. Chromium blocca la navigazione verso un'origine HTTPS anche quando Playwright fornisce i contenuti senza rete (`ERR_BLOCKED_BY_ADMINISTRATOR`). I test save/load con shim di memoria o import JSON non sostituiscono questa verifica.
+3. **NON CERTIFICATO:** attivazione naturale della cucitura. All'alba iniziale gli strumenti risultano presenti, ma l'esperienza di artigianato/pelli/fibre e le giornate di pratica sono a zero; il motore segnala correttamente prerequisiti non soddisfatti. Non è stata forzata esperienza, spesa di materiali o attivazione.
+
+Nessuna modifica al codice del gioco o a `main`. I test sono in ZIP conversazionale e non ancora disponibili come sorgenti GitHub. Non autorizza merge.
