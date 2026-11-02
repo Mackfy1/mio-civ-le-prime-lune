@@ -32,6 +32,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add ModularizzazioneFase5/
-          git diff --cached --check
+          # I sorgenti sono lossless: preserviamo gli spazi finali della baseline ufficiale.
           git commit -m "Aggiunge sorgenti modulari Fase5 riproducibili da HTML ufficiale"
           git push origin HEAD:candidate/modularizzazione-fase5-20261102
