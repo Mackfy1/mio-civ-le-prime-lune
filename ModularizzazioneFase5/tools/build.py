@@ -10,7 +10,11 @@ def compile_html():
   if not f.is_relative_to(ROOT) or not f.is_file():raise ValueError(name)
   data=f.read_bytes()
   if name.startswith('src/gioco/') and name.endswith(('.jsfrag','.htmlfrag')):
-   data=json.dumps(data.decode('utf8'),ensure_ascii=True)[1:-1].replace('<',r'\u003c').encode('utf8')
+   s=data.decode('utf8')
+   if m.get('release_serialization')=='html-safe-unicode':
+    data=json.dumps(s,ensure_ascii=False)[1:-1].replace('<',r'\u003c').replace('>',r'\u003e').replace('&',r'\u0026').encode('utf8')
+   else:
+    data=json.dumps(s,ensure_ascii=True)[1:-1].replace('<',r'\u003c').encode('utf8')
   elif name.startswith('src/atlante/') and name.endswith(('.jsfrag','.htmlfrag')):
    data=json.dumps(data.decode('utf8'),ensure_ascii=False)[1:-1].replace('<',r'\u003c').replace('>',r'\u003e').replace('&',r'\u0026').encode('utf8')
   result.append(data)
