@@ -156,6 +156,15 @@ function showPolicies(guided=false){
  <p>Le regole valgono in tutti i campi, salvo una scelta locale. Si accantona soltanto il cibo risparmiato nel corso delle albe: il magazzino non viene bloccato per intero. La riserva stagionale (fino a 15 albe) si usa se il cibo ordinario non basta; quella invernale (fino a 45) soltanto durante l’inverno; quella d’emergenza (fino a 30) si apre su tua autorizzazione. Ogni riserva deperisce realmente.</p>
  <div class="policy-list">${choices}</div><p class="option-desc">${esc(stockNote)}</p>
  ${stockRows?`<details class="report-disclosure"><summary>Politiche applicate nei campi</summary><div class="report-disclosure-body">${stockRows}</div></details>`:''}
+ ${['essiccazione','affumicatura','salatura','fermentazione'].some(id=>TechnologyEngine.known(id))?`<div class="policy-section" id="policyFoodPreservation"><h3>Trattamenti delle eccedenze</h3>
+ <p>Scegli la tecnica abituale per ciascun alimento. Solo le pratiche conosciute sono disponibili; la comunità le applica alle eccedenze, senza sottrarre lavoratori.</p>
+ ${[['freshPlants','Frutti e vegetali'],['rootsTubers','Radici e tuberi'],['nutsOilseeds','Frutti secchi'],['seedsGrains','Semi e cereali'],['meat','Carne'],['fish','Pesce'],['milkDairy','Latte e derivati']].map(([cat,label])=>{
+ const methods=['fresh',...Object.keys(FoodLotEngine.methods).filter(m=>m!=='fresh'&&FoodLotEngine.methodKnown(m))];
+ return `<label for="preserve-${cat}">${label}</label><select class="modal-select" id="preserve-${cat}">
+ ${methods.map(m=>`<option value="${m}" ${(S.settings?.foodPreservation?.[cat]||(cat==='freshPlants'?S.settings?.foodPreservation?.vegetal:null)||'fresh')===m?'selected':''}>${m==='fresh'?'Nessun trattamento':FoodLotEngine.methods[m].label}</option>`).join('')}</select>`;
+ }).join('')}
+ <button class="btn-main" id="saveFoodPreservation" type="button">Applica direttive di conservazione</button>
+ </div>`:''}
  </section>
  <section class="policy-section" id="policyWoodAllocation"><h3>Destinazione della legna</h3>
  <p>Le direttive sono persistenti. Le attività produttive rispettano le priorità lavorative.</p>
@@ -168,15 +177,6 @@ function showPolicies(guided=false){
  ${[['cooking','Cottura'],['balanced','Equilibrio'],['heating','Riscaldamento']].map(([v,l])=>'<option value="'+v+'" '+(WoodAllocationEngine.settings().domestic===v?'selected':'')+'>'+l+'</option>').join('')}
  </select>
  <button class="btn-main" id="saveWoodAllocation" type="button">Applica direttive sulla legna</button>
- </section>
- ${['essiccazione','affumicatura','fermentazione'].some(id=>TechnologyEngine.known(id))?`<section class="policy-section" id="policyFoodPreservation"><h3>Conservazione delle eccedenze</h3>
- <p>Scegli la tecnica abituale per ciascun alimento. Solo le pratiche conosciute sono disponibili; la comunità le applica alle eccedenze, senza sottrarre lavoratori.</p>
- ${[['vegetal','Vegetali'],['meat','Carne'],['fish','Pesce'],['milkDairy','Latte e derivati'],['seedsGrains','Semi e cereali']].map(([cat,label])=>{
- const methods=['fresh',...(FoodLotEngine.methodAllowed[cat]||[]).filter(m=>FoodLotEngine.methodKnown(m))];
- return `<label for="preserve-${cat}">${label}</label><select class="modal-select" id="preserve-${cat}">
- ${methods.map(m=>`<option value="${m}" ${(S.settings?.foodPreservation?.[cat]||'fresh')===m?'selected':''}>${m==='fresh'?'Nessun trattamento':FoodLotEngine.methods[m].label}</option>`).join('')}</select>`;
- }).join('')}
- <button class="btn-main" id="saveFoodPreservation" type="button">Applica direttive di conservazione</button>
  </section>
  ${S.seedPolicyUnlocked?` <section class="policy-section" id="policySeedReserveSection"><h3>Conservazione delle sementi</h3>
  <p>Stabilisci quale percentuale dei semi freschi identificati viene protetta dall'alimentazione ordinaria, in ogni regione e separatamente per specie. Le sementi continuano a deperire e possono essere consumate dalla semina.</p>
@@ -201,7 +201,7 @@ function showPolicies(guided=false){
  </section>
  <section class="policy-section" id="policyReserveStatus"><h3>Riserve nei campi</h3>
  ${Object.values(S.regions).filter(r=>r.pop>0).map(r=>{const need=CivEngine.ration(CivEngine.ensure(r)),held=StockEngine.held(r),target=need*StockEngine.days(effectivePolicy(r.id));return `<div class="region-block"><h4>${esc(displayName(r.id))}</h4><div class="region-data"><span>Provviste ordinarie</span><strong>${S.settings.technical?fmt(StockEngine.free(r),2)+' unità':StockEngine.free(r)>need*7?'Per diversi giorni':StockEngine.free(r)>need*2?'Limitate':'Molto limitate'}</strong></div><div class="region-data"><span>Riserva protetta</span><strong>${S.settings.technical?fmt(held,2)+' / '+fmt(target,2)+' unità':held>need*10?'Consistente':held>need*2?'In formazione':held>0?'Modesta':'Non costituita'}</strong></div>${held>0?`<p class="option-desc">Puoi rendere prelevabile una parte della riserva senza modificare la politica che hai scelto. Non si tratta di creare altro cibo.</p><button class="btn-outline" data-stock-release="${esc(r.id)}|1">Libera provviste per un’alba</button><button class="btn-outline" data-stock-release="${esc(r.id)}|3">Libera provviste per tre albe</button><button class="btn-outline" data-stock-release="${esc(r.id)}|tutto">Libera tutta la riserva</button>`:''}</div>`;}).join('')}
- </section>`:''}
+ </section>
  <section class="policy-section" id="policyCareSection"><h3>Politica delle cure</h3>
  <div class="social-identity"><strong>Politica iniziale · Cure per tutti</strong><p>Ogni ferito riceve la stessa possibilità di assistenza. Se le risorse scarseggiano, le cure si riducono proporzionalmente per tutti. I feriti hanno precedenza sull'uso ordinario.</p></div>
  ${careRows||'<p>Nessun campo abitato al momento.</p>'}
@@ -222,11 +222,11 @@ document.addEventListener('click',e=>{
  if(e.target?.id!=='saveFoodPreservation')return;
  if(!S.settings)S.settings={};
  const p={};
- for(const cat of ['vegetal','meat','fish','milkDairy','seedsGrains']){
+ for(const cat of ['freshPlants','rootsTubers','nutsOilseeds','seedsGrains','meat','fish','milkDairy']){
   const method=document.getElementById('preserve-'+cat)?.value||'fresh';
-  p[cat]=method==='fresh'||(FoodLotEngine.methodAllowed[cat]?.includes(method)&&FoodLotEngine.methodKnown(method))?method:'fresh';
+  p[cat]=method==='fresh'||FoodLotEngine.methodKnown(method)?method:'fresh';
  }
- S.settings.foodPreservation=p;save();showPolicies();
+ S.settings.foodPreservation={...(S.settings.foodPreservation||{}),...p};delete S.settings.foodPreservation.vegetal;save();showPolicies();
 });
 document.addEventListener('click',e=>{
  if(e.target?.id!=='saveSeedPolicy')return;

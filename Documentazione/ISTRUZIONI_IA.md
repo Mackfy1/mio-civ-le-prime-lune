@@ -1,5 +1,8 @@
 # Istruzioni di lavoro per ChatGPT e Copilot — Mio Civ
 
+**Release conservazione alimentare (3 novembre 2026, dopo merge PR #81):** nuovo HTML unificato `Gioco/MioCiv_Le_Prime_Lune_Conservazione_Alimentare_DEFINITIVO_2026-11-03.html`, SHA-256 `b5a963968114d80fff487d00ad3fd702078cd9063ba3a41469169d3741b4c49b`. Sorgenti `ModularizzazioneFase5/src/` (282 frammenti); compilazione verificabile con `python3 ModularizzazioneFase5/tools/build.py --strict-release --check`. La baseline storica Fase 5 del 2 novembre resta invariata e il relativo hash non è stato alterato. CI completa Fase 5 run `41552475911`, pipeline permanente run `41552476215`, entrambe superate. Collaudo naturale essiccazione 241 albe e 395 lotti: superato su storage simulato; altri rami e riapertura salvataggio da progressione naturale non certificati. Report `Documentazione/Candidati/RICONCILIAZIONE_CONSERVAZIONE_2026-11-03.md`.
+
+
 > **Regola operativa corrente — 2 novembre 2026.** Il repository `Mackfy1/mio-civ-le-prime-lune`, ramo `main`, è la fonte ufficiale. `MANIFEST.json` distingue la fonte di **sviluppo**, `ModularizzazioneFase5/src/` con `ModularizzazioneFase5/manifest.json`, dall'**HTML ufficiale per giocare**, `Gioco/MioCiv_Le_Prime_Lune_Fase5_DEFINITIVO_2026-11-02.html`. Non modificare direttamente l'HTML compilato; compilare dai sorgenti e usare una branch candidata. Il vecchio percorso `Modularizzazione/src/` e i due HTML separati sono storici. I frammenti non sono moduli ESM indipendenti. Copilot Teams, senza accesso a GitHub, riceve un kit completo identificato da un commit e restituisce sorgenti e changelog (vedi `COPILOT_TEAMS_GUIDA.md`).
 
 

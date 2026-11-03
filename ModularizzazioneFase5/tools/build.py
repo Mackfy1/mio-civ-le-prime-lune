@@ -10,17 +10,22 @@ def compile_html():
   if not f.is_relative_to(ROOT) or not f.is_file():raise ValueError(name)
   data=f.read_bytes()
   if name.startswith('src/gioco/') and name.endswith(('.jsfrag','.htmlfrag')):
-   data=json.dumps(data.decode('utf8'),ensure_ascii=True)[1:-1].replace('<',r'\u003c').encode('utf8')
+   s=data.decode('utf8')
+   if m.get('release_serialization')=='html-safe-unicode':
+    data=json.dumps(s,ensure_ascii=False)[1:-1].replace('<',r'\u003c').replace('>',r'\u003e').replace('&',r'\u0026').encode('utf8')
+   else:
+    data=json.dumps(s,ensure_ascii=True)[1:-1].replace('<',r'\u003c').encode('utf8')
   elif name.startswith('src/atlante/') and name.endswith(('.jsfrag','.htmlfrag')):
    data=json.dumps(data.decode('utf8'),ensure_ascii=False)[1:-1].replace('<',r'\u003c').replace('>',r'\u003e').replace('&',r'\u0026').encode('utf8')
   result.append(data)
  return m,b''.join(result)
 if __name__=='__main__':
  p=argparse.ArgumentParser()
- p.add_argument('--check',action='store_true');p.add_argument('--strict-baseline',action='store_true')
+ p.add_argument('--check',action='store_true');p.add_argument('--strict-baseline',action='store_true');p.add_argument('--strict-release',action='store_true')
  a=p.parse_args()
  m,data=compile_html();sha=hashlib.sha256(data).hexdigest()
  if a.strict_baseline and (sha!=m['official_sha256'] or len(data)!=m['bytes']):raise SystemExit('FAIL: sha baseline')
+ if a.strict_release and (sha!=m.get('release_sha256',m['official_sha256']) or len(data)!=m.get('release_bytes',m['bytes'])):raise SystemExit('FAIL: sha release')
  out=ROOT/m['output']
  if a.check:
   if not out.is_file() or out.read_bytes()!=data:raise SystemExit('FAIL: dist incoerente')

@@ -1,5 +1,8 @@
 # Stato ufficiale — Mio Civ — Le Prime Lune
 
+**Release conservazione alimentare (3 novembre 2026, dopo merge PR #81):** nuovo HTML unificato `Gioco/MioCiv_Le_Prime_Lune_Conservazione_Alimentare_DEFINITIVO_2026-11-03.html`, SHA-256 `b5a963968114d80fff487d00ad3fd702078cd9063ba3a41469169d3741b4c49b`. Sorgenti `ModularizzazioneFase5/src/` (282 frammenti); compilazione verificabile con `python3 ModularizzazioneFase5/tools/build.py --strict-release --check`. La baseline storica Fase 5 del 2 novembre resta invariata e il relativo hash non è stato alterato. CI completa Fase 5 run `41552475911`, pipeline permanente run `41552476215`, entrambe superate. Collaudo naturale essiccazione 241 albe e 395 lotti: superato su storage simulato; altri rami e riapertura salvataggio da progressione naturale non certificati. Report `Documentazione/Candidati/RICONCILIAZIONE_CONSERVAZIONE_2026-11-03.md`.
+
+
 ## Collaborazione offline con Copilot — protocollo corrente (2 novembre 2026)
 
 Il metodo precedente di allegare un HTML e chiedere a Copilot di modificarlo è **superato**. Copilot Teams non può accedere al repository in questa configurazione: deve ricevere un kit di sviluppo **completo** con tutti i sorgenti Fase 5, documentazione, strumenti e `KIT_BASE.json` contenente il commit `main` da cui è stato estratto. Durante la sessione può lavorare su **qualsiasi sistema**, senza selezione preventiva dei moduli; la disponibilità pratica dei file nel client Teams va verificata.

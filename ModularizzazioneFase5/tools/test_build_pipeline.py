@@ -1,7 +1,7 @@
 from pathlib import Path
 import subprocess,tempfile,shutil
 root=Path(__file__).resolve().parents[1]
-subprocess.run(['python3',str(root/'tools/build.py'),'--strict-baseline','--check'],check=True)
+subprocess.run(['python3',str(root/'tools/build.py'),'--strict-release','--check'],check=True)
 with tempfile.TemporaryDirectory() as td:
  tmp=Path(td)/'mod';shutil.copytree(root,tmp)
  source=tmp/'src/gioco/runtime/055-technologyengine.jsfrag'
@@ -13,8 +13,8 @@ with tempfile.TemporaryDirectory() as td:
  output=(tmp/'dist/MioCiv_Fase5_MODULARE_CANDIDATO.html').read_bytes()
  assert output!= (root/'dist/MioCiv_Fase5_MODULARE_CANDIDATO.html').read_bytes(), 'Mutazione non propagata'
  assert b'test modifica solo sorgente tecnologico' in output, 'Mutazione del motore non propagata'
- done=subprocess.run(['python3',str(tmp/'tools/build.py'),'--strict-baseline','--check'],capture_output=True)
- assert done.returncode!=0,'Baseline strict deve rifiutare la candidata modificata'
+ done=subprocess.run(['python3',str(tmp/'tools/build.py'),'--strict-release','--check'],capture_output=True)
+ assert done.returncode!=0,'Release strict deve rifiutare la candidata modificata'
  assert source.read_bytes()!=original
  assert (root/'src/gioco/runtime/055-technologyengine.jsfrag').read_bytes()==original
 subprocess.run(['node',str(root/'tools/test_contratti_motori.cjs')],check=True)

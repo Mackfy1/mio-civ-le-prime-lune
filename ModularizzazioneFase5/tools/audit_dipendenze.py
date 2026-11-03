@@ -36,8 +36,8 @@ class Scripts(HTMLParser):
 def main():
     manifest, data = compile_html()
     sha = hashlib.sha256(data).hexdigest()
-    assert len(data) == manifest['bytes']
-    assert sha == manifest['official_sha256']
+    assert len(data) == manifest.get('release_bytes',manifest['bytes'])
+    assert sha == manifest.get('release_sha256',manifest['official_sha256'])
     parts = manifest['parts']
     assert len(set(parts)) == len(parts), 'File duplicati nel manifest'
     assert all((ROOT/p).is_file() for p in parts), 'File di sorgente mancante'

@@ -94,7 +94,7 @@ const ProjectCenter={
    if(data.attempts.length){h+='<h3>Prove materiali in svolgimento</h3>';
     h+=data.attempts.map(({region,technology,attempt})=>{
      const w=Math.max(0,Number(attempt.workDone)||0),req=Math.max(0,Number(attempt.workRequired)||0);
-     return `<div class="notice"><strong>${esc(this.technologyLabel(technology))}</strong><p>${esc(this.regionLabel(region))} · iniziata all’alba ${esc(String(attempt.startedDay??'?'))}</p><p>Lavoro svolto: ${esc(w.toFixed(1))} / ${esc(req.toFixed(1))} · albe trascorse: ${esc(String(attempt.elapsed??0))}${Number.isFinite(Number(attempt.duration))?' / '+esc(String(attempt.duration)):''}.</p><p>I materiali previsti sono stati impiegati all’avvio. Il risultato non è ancora disponibile.</p></div>`;
+     return `<div class="notice"><strong>${esc(this.technologyLabel(technology))}</strong><p>${esc(this.regionLabel(region))} · iniziata all’alba ${esc(String(attempt.startedDay??'?'))}</p><p>${technology==='conservazione-alimenti'?'Attesa del campione':'Lavoro svolto: '+esc(w.toFixed(1))+' / '+esc(req.toFixed(1))} · albe trascorse: ${esc(String(attempt.elapsed??0))}${Number.isFinite(Number(attempt.duration))?' / '+esc(String(attempt.duration)):''}.</p><p>I materiali previsti sono stati impiegati all’avvio. Il risultato non è ancora disponibile.</p></div>`;
     }).join('');
    }
    if(active.length)h+='<h3>Decisioni tecnologiche disponibili</h3>';
