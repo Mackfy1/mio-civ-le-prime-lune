@@ -9,7 +9,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 BASE=Path(__file__).resolve().parents[1]
-HTML=BASE/'dist/MioCiv_Fase5_MODULARE_CANDIDATO.html'
+HTML=BASE/json.loads((BASE/'manifest.json').read_text())['output']
 manifest=json.loads((BASE/'manifest.json').read_text())
 SHA=manifest.get('release_sha256',manifest['official_sha256'])
 assert hashlib.sha256(HTML.read_bytes()).hexdigest()==SHA

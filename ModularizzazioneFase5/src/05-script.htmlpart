@@ -133,14 +133,13 @@ window.MioCivPortableV4=Object.freeze((()=>{
  'use strict';
  const $=id=>document.getElementById(id);
  const KEY='miociv.unificato.canonical/2.0';
- const LEGACY_KEY='miociv.unificato.progetto/1.0';
  const GAME_LIBRARY_KEY='miociv.atlas-project.library/1.0';
  const GAME_SAVE_KEY='miociv-v162-unified-pilot-local';
  const projectSeed=JSON.parse($('canonicalInitialProject').textContent);
  const gameTemplate=JSON.parse($('gameHtmlTemplate').textContent);
  const atlasTemplate=JSON.parse($('atlasHtmlTemplate').textContent);
  let project=null,revision=0,draftSignature='',appliedSignature='',editorReady=false,gameReady=false;
- let lastContract=null,editorInvalid=false,legacyAtlasBackup=null;
+ let lastContract=null,editorInvalid=false;
  let syncTimer=null,busy=false,lastMessage='',conflict=false,hadSavedGameAtBoot=false;
  let invalidCanonicalRaw=null;
  const storageAvailable=(()=>{try{
@@ -188,8 +187,7 @@ window.MioCivPortableV4=Object.freeze((()=>{
        throw Error('Intestazione del catalogo condiviso non valida');
      project=strictShape(envelope.project);revision=envelope.revision;invalidCanonicalRaw=null;
    }else{
-     const legacy=localStorage.getItem(LEGACY_KEY);
-     project=strictShape(legacy?JSON.parse(legacy):fallbackFromSeed());
+     project=strictShape(fallbackFromSeed());
    }
  }catch(e){
    project=strictShape(fallbackFromSeed());
@@ -202,39 +200,6 @@ window.MioCivPortableV4=Object.freeze((()=>{
      if(localStorage.getItem(backupKey)===null)localStorage.setItem(backupKey,invalidCanonicalRaw);}catch(_){}
  }
  draftSignature=signature(project);
- // La prima installazione nell'iframe potrebbe sovrascrivere il localStorage
- // di un Atlante standalone usato in precedenza. Cattura i byte PRIMA.
- function protectLegacyAtlas(){
-   const id=projectSeed.id, keys=[
-     'miociv-atlante-progetto-'+id,
-     'miociv-studio-istituzioni-'+id,
-     'miociv_atlante_tecnologie_v1',
-     'miociv-atlas-narrative-categories:'+id
-   ];
-   const originals={};
-   for(const k of keys){try{const v=localStorage.getItem(k);if(v!==null)originals[k]=v;}catch(_){}}
-   if(!Object.keys(originals).length)return;
-   // Le copie perfettamente coincidenti non richiedono una seconda esportazione.
-   const expected={
-     [keys[0]]:project.events,[keys[1]]:project.institutions,[keys[2]]:project.technologies
-   };
-   const divergent=Object.entries(originals).some(([k,v])=>{
-     if(!(k in expected))return true;
-     try{return signature(JSON.parse(v))!==signature(expected[k]);}catch(_){return true;}
-   });
-   if(!divergent)return;
-   const backup={schema:'miociv-atlante-local-backup/1.0',projectId:id,
-     note:'Valori originali locali acquisiti prima dell’apertura della candidata unificata',originalStorageRecords:originals};
-   const raw=JSON.stringify(backup);
-   // Chiave per contenuto; non sovrascrive mai backup precedenti.
-   let hash=2166136261;for(let i=0;i<raw.length;i++){hash^=raw.charCodeAt(i);hash=Math.imul(hash,16777619);}
-   const key='miociv.unificato.backup.atlante/1.0/'+(hash>>>0).toString(16);
-   try{if(localStorage.getItem(key)===null)localStorage.setItem(key,raw);
-       legacyAtlasBackup={key,raw};}
-   catch(_){legacyAtlasBackup={key:null,raw};}
-   const b=$('backupLegacyAtlas');if(b)b.hidden=false;
- }
- protectLegacyAtlas();
  function textForJson(obj){return JSON.stringify(obj).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');}
  function projectForFrames(pack){
    return {schema:projectSeed.schema,id:projectSeed.id,catalog:pack.events,
@@ -469,13 +434,6 @@ window.MioCivPortableV4=Object.freeze((()=>{
    if(invalidCanonicalRaw)MioCivPortableV4.download('MioCiv_CATALOGO_ILLEGGIBILE_ORIGINALE.json',invalidCanonicalRaw);
  });
  $('saveProject').addEventListener('click',exportProject);
- $('backupLegacyAtlas').addEventListener('click',()=>{
-   if(!legacyAtlasBackup)return;
-   const u=URL.createObjectURL(new Blob([legacyAtlasBackup.raw],{type:'application/json'}));
-   const a=document.createElement('a');a.href=u;a.download='MioCiv_ATLANTE_LOCALE_PRE_UNIFICAZIONE_BACKUP.json';
-   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
-   status('Copia integrale dello storage Atlante precedente esportata');
- });
  $('gameFrame').addEventListener('load',()=>{
    gameReady=!!$('gameFrame').contentWindow?.MioCivUnifiedGame;
    if(!gameReady){status('Errore inizializzazione Gioco','error');return;}

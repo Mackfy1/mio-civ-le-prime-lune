@@ -159,6 +159,10 @@ const EventLab={
    if(e.id==='governo-fondazione'&&S.social?.formative?.institution)continue;
    if(e.id==='governo-riconoscimento'&&(S.social?.formative?.institutionSelection||!S.social?.formative?.institution))continue;
    if(!EventLabRules.preview(e,facts).eligible)continue;
+   if(e.id==='cucitura-pelli-primo-tentativo'){
+    const region=TechnologyAttemptEngine.main(S);
+    if(!region||!SewingProbabilityEngine.ready(region))continue;
+   }
    if(e.delivery==='decision'&&!this.availableChoices(e).length)continue;
    if(allChoiceActions.some(a=>a.op==='agriculture.intervention.plan')&&!AgriculturalIntervention.selectTarget(S,e.conditions.some(c=>c.param==='civ.agri_water_soil_observed')))continue;
    const speciesRule=e.conditions.find(c=>c.op==='species.match');
@@ -192,6 +196,10 @@ const EventLab={
   const preservationText=text=>{if(e.id!=='conservazione-alimenti-esito')return String(text);const r=TechnologyAttemptEngine.focus(S,'conservazione-alimenti');const x=r?TechnologyAttemptEngine.preservationNarrative(r):{food:'un alimento',conditions:'le condizioni del luogo'};return String(text).replaceAll('{{alimento_prova}}',x.food).replaceAll('{{condizioni_prova}}',x.conditions);};
   const rendered=text=>preservationText(text).replaceAll('{{specie}}',speciesName||'').replaceAll('{{campo_regione}}',fieldTarget?displayName(fieldTarget.regionId):'').replaceAll('{{campo_specie}}',fieldTarget?fieldTarget.speciesId.replaceAll('-',' '):'');
   next.eventLab.lastActivationDay=S.day;
+  if(e.id==='cucitura-pelli-primo-tentativo'){
+   const region=TechnologyAttemptEngine.main(next);
+   if(region?.sewingProbability)region.sewingProbability.readyDay=null;
+  }
   if(e.delivery==='chronicle'){
    next.eventLab.ledger[ledgerId]=EventSchedule59.done(pending,S.day,null,'chronicle');
    next.feed.unshift({id:'f'+next.day+'-'+(++next.iteration),type:'cronaca',title:rendered(e.title),
@@ -225,8 +233,8 @@ const EventLab={
   return {id:e.id,title:rendered(variant?.title||e.title),text:e.id==='primo-rito'?ReligiousEventText.apply(this.narrative(e,fieldText(rendered(variant?.text||e.text)))):SacredContext20.compose(p.sacredContext,this.narrative(e,fieldText(rendered(variant?.text||e.text)))),variantId:variant?.id||null,choices:e.delivery==='discovery'?[]:this.availableChoices(e).map(c=>{const kind=({spiriti:'spiriti',divinita:'divinita',sacro:'sacro',simbolico:'simbolico'})[c.id];const variant=kind&&p.sacredContext&&SacredContext20.catalog().find(x=>x.id===p.sacredContext.id)?.choiceTexts?.[kind];return [e.id==='primo-rito'?ReligiousEventText.apply(rendered(c.label)):rendered(variant?.label||c.label),e.id==='primo-rito'?ReligiousEventText.apply(rendered(c.description)):rendered(variant?.description||c.description),c.id,null];})};
  },
  commit(p,index,ch){
-  const st=this.state(),e=st.pack.drafts.find(x=>x.id===p.eventId),r=st.ledger[p.ledgerId||p.eventId],choice=e?this.availableChoices(e)[index]:null;
-  if(!st.enabled||!e||e.delivery!=='decision'||!r||r.status!=='pending'||r.key!==p.occurrenceKey||!choice||choice.id!==ch[2]||S.pending?.occurrenceKey!==p.occurrenceKey)return {ok:false,message:'Scelta già completata o non valida.'};
+  const st=this.state(),e=st.pack.drafts.find(x=>x.id===p.eventId),r=st.ledger[p.ledgerId||p.eventId],choiceId=Array.isArray(ch)?ch[2]:null,choice=e?this.availableChoices(e).find(candidate=>candidate.id===choiceId):null;
+  if(!st.enabled||!e||e.delivery!=='decision'||!r||r.status!=='pending'||r.key!==p.occurrenceKey||!choice||!choiceId||S.pending?.occurrenceKey!==p.occurrenceKey)return {ok:false,message:'Scelta già completata o non valida.'};
   // I dati sono controllati all'import, e la mutazione avviene su una copia dello stato.
   const next=JSON.parse(JSON.stringify(S)),before=next.morale,resourceChanges=[],demographicChanges=[],renderDynamic=v=>String(v).replaceAll('{{specie_venerata}}',p.sacredSpecies||'').replaceAll('{{regione_venerata}}',p.sacredRegionId?displayName(p.sacredRegionId):'');
   for(const [actionIndex,a] of choice.actions.entries()){
@@ -266,7 +274,7 @@ const EventLab={
     }
     if(!TechnologyEngine.discover(a.technology,next))return {ok:false,message:'Tecnologia già conosciuta o non valida.'};
    }else if(a.op==='technology.attempt.review'){
-    const r=TechnologyAttemptEngine.focus(next,a.technology),track=r?TechnologyAttemptEngine.ensure(r,a.technology):null;if(!track||track.active||!track.attempts.length)return {ok:false,message:'Nessun risultato concluso da esaminare.'};track.lastAttemptReviewed=true;
+    const r=TechnologyAttemptEngine.focus(next,a.technology),track=r?TechnologyAttemptEngine.ensure(r,a.technology):null;if(!track||track.active||!track.attempts.length||track.lastAttemptReviewed===true)return {ok:false,message:'Nessun risultato concluso da esaminare.'};const reviewed=track.attempts.at(-1);reviewed.reviewed=true;reviewed.reviewedDay=next.day;reviewed.resultReady=false;track.lastAttemptReviewed=true;track.lastReviewedAttemptId=reviewed.id;
    }else if(a.op==='technology.attempt.start'){
     const result=TechnologyAttemptEngine.start(next,a.technology,a.method);if(!result.ok)return result;
    }else if(a.op==='technology.experiment.unlock'){

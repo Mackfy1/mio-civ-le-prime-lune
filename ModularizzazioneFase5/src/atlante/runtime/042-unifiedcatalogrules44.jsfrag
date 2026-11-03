@@ -275,7 +275,7 @@ const UnifiedCatalogRules44={
  const embeddedProject=embeddedNode?JSON.parse(embeddedNode.textContent):null;
  const base=embeddedProject?embeddedProject.catalog:JSON.parse($('unifiedCatalogData').textContent);
  const baseline=[];
- const key=embeddedProject?'miociv-atlante-progetto-'+embeddedProject.id:'miociv-atlante-studio-v2-pulito',previousKey='miociv-atlante-catalogo-v528';
+ const key=embeddedProject?'miociv-atlante-progetto-'+embeddedProject.id:'miociv-atlante-studio-v2-pulito';
  const reserved=Object.fromEntries((JSON.parse(document.getElementById('atlasData').textContent).events||[]).map(event=>event.id).filter(Boolean).map(id=>[id,true]));
  const validate=p=>UnifiedCatalogRules44.clean(Array.isArray(p?.events)?{...p,events:p.events.filter(e=>e.mode!=='native-presentation')}:p,[],{},[]);
  let catalog=validate(base),chosen=catalog.events[0]?.id??null,phase='travel';
@@ -789,7 +789,7 @@ const UnifiedCatalogRules44={
   reset(){return this.apply(copy(base));}
  };
 
-window.MioCivAtlanteDrafts={clear(){try{localStorage.removeItem(key);localStorage.removeItem(previousKey);localStorage.removeItem('miociv_atlante_tecnologie_v1');if(embeddedProject?.id){localStorage.removeItem('miociv-atlas-narrative-categories:'+embeddedProject.id);localStorage.removeItem('miociv-studio-istituzioni-'+embeddedProject.id);}return true;}catch(_){return false;}}};
+window.MioCivAtlanteDrafts={clear(){try{localStorage.removeItem(key);localStorage.removeItem('miociv_atlante_tecnologie_v1');if(embeddedProject?.id){localStorage.removeItem('miociv-atlas-narrative-categories:'+embeddedProject.id);localStorage.removeItem('miociv-studio-istituzioni-'+embeddedProject.id);}return true;}catch(_){return false;}}};
  window.AtlasStudioReserved=copy(reserved);
  // Accesso esplicito ai contratti dentro la closure originale (non duplicati).
  window.AtlasStudioContracts={
