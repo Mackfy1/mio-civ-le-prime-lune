@@ -174,13 +174,13 @@ const UnifiedCatalogRules44={
       }
       if(a?.op==='technology.experiment.unlock'){
        if(raw.schema!==this.schema||!this.exact(a,['op','technology'])||
-          !['cucitura-pelli','prime-abitazioni','ripari-durevoli','depositi-dedicati','semina-intenzionale'].includes(a.technology))
+          !['cucitura-pelli','prime-abitazioni','ripari-durevoli','depositi-dedicati','semina-intenzionale','essiccazione','affumicatura','salatura','fermentazione'].includes(a.technology))
         throw Error('Sblocco sperimentazione non valido: '+e.id);
        continue;
       }
       if(a?.op==='technology.progress.gain'){
        if(raw.schema!==this.schema||!this.exact(a,['op','technology','value'])||
-          !['cucitura-pelli','prime-abitazioni','ripari-durevoli','depositi-dedicati','semina-intenzionale'].includes(a.technology)||
+          !['cucitura-pelli','prime-abitazioni','ripari-durevoli','depositi-dedicati','semina-intenzionale','essiccazione','affumicatura','salatura','fermentazione'].includes(a.technology)||
           !Number.isInteger(a.value)||a.value<1||a.value>2)
         throw Error('Progresso tecnologico non valido: '+e.id);
        continue;

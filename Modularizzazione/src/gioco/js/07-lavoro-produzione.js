@@ -484,6 +484,10 @@ const EXCEL_FISHING_MODEL={"params":{"inlandGrowth":0.8,"kgPerFisher":7.0,"kgPer
    solo il Gioco applica lavoro, costi e scoperta. */
 const TechnologyEngine={
  definitions:{
+  'essiccazione':{name:'Essiccazione alimentare',workShare:.10,materialAnimal:0,wood:0,material:0},
+  'affumicatura':{name:'Conservazione mediante fumo',workShare:.10,materialAnimal:0,wood:.10,material:0},
+  'salatura':{name:'Conservazione mediante sale',workShare:.10,materialAnimal:0,wood:0,material:0},
+  'fermentazione':{name:'Fermentazione alimentare',workShare:.10,materialAnimal:0,wood:0,material:0},
   'semina-intenzionale':{name:'Semina intenzionale',workShare:0,materialAnimal:0,wood:0,material:0,botanical:true},
   'coltivazione-semplice':{name:'Coltivazione semplice',workShare:0,materialAnimal:0,wood:0,material:0,botanical:true},
   'cucitura-pelli':{name:'Cucitura delle pelli',workShare:.10,materialAnimal:.35,wood:0,material:0},
