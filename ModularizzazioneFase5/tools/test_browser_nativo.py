@@ -9,7 +9,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 BASE=Path(__file__).resolve().parents[1]
-HTML=BASE/'dist/MioCiv_Fase5_MODULARE_CANDIDATO.html'
+HTML=BASE/json.loads((BASE/'manifest.json').read_text())['output']
 manifest=json.loads((BASE/'manifest.json').read_text())
 SHA=manifest.get('release_sha256',manifest['official_sha256'])
 assert hashlib.sha256(HTML.read_bytes()).hexdigest()==SHA
@@ -74,7 +74,16 @@ try:
       // Il motore e il catalogo ufficiale tornano immediatamente invariati.
       S.unifiedCatalog.events=[e];
       S.eventLab.enabled=true;S.pending=null;S.eventLab.lastActivationDay=0;
+      // Fixture sintetica: prepara esclusivamente la disponibilità del tiro e
+      // i campioni necessari al gate STEP12, senza sostituire EventLab.
+      const region=TechnologyAttemptEngine.main(S);
+      const before={animalMaterial:region.animalMaterial,fibers:region.fibers};
+      const recipe=TechnologyAttemptEngine.recipe('cucitura-pelli','holes-strip');
+      region.animalMaterial=Math.max(region.animalMaterial||0,recipe.animal);
+      region.fibers=Math.max(region.fibers||0,recipe.fiber);
+      SewingProbabilityEngine.ensure(region).readyDay=S.day;
       const fired=EventLab.evaluateNow();
+      Object.assign(S.regions[region.id],before);
       S.unifiedCatalog.events=originals.map(x=>x.id===e.id?e:x);
       UnifiedCatalog44.clean(S.unifiedCatalog); // Nessun ripristino con fixture invalida.
       save(true);
