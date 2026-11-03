@@ -5,6 +5,40 @@
  * Variabilità persistente AR(1) e PRNG locale deterministico per regione/alba.
  * Non modifica le condizioni all'interno di case, ripari, depositi, lotti o suoli.
  */
+
+// Fase B1: esposizione astratta delle scorte. Non simula il clima interno e
+// NON modifica lotti, quantità, qualità, danno o vitalità.
+// Protezioni 0..1; non costituiscono nuovi livelli tecnologici.
+const StorageExposureEngine={
+ version:1,
+ clamp(v,a,b){return Math.max(a,Math.min(b,v));},
+ thermalFactor(t){
+  if(!Number.isFinite(t))throw Error('StorageExposureEngine: temperatura non valida');
+  return t<0?.45:t<10?.65:t<20?1:t<30?1.5:2.2;
+ },
+ humidityFactor(h){
+  if(!Number.isFinite(h)||h<0||h>100)throw Error('StorageExposureEngine: umidita non valida');
+  return h<40?.75:h<60?1:h<80?1.25:1.65;
+ },
+ // E' una stima del rischio esterno residuo, non una temperatura interna.
+ // Le protezioni attenuano SOLO la quota di rischio sopra il riferimento 1.
+ // Nessuna protezione puo' rendere l'esposizione negativa.
+ evaluate(outdoor,{thermalProtection=0,humidityProtection=0}={}){
+  if(!outdoor||!Number.isFinite(outdoor.temperatureC)||!Number.isFinite(outdoor.relativeHumidityPct))
+   throw Error('StorageExposureEngine: osservazione esterna non valida');
+  const tp=this.clamp(Number(thermalProtection)||0,0,1),hp=this.clamp(Number(humidityProtection)||0,0,1);
+  const temp=this.thermalFactor(outdoor.temperatureC),humidity=this.humidityFactor(outdoor.relativeHumidityPct);
+  const attenuate=(factor,protection)=>factor>1?1+(factor-1)*(1-protection):factor;
+  const thermal=attenuate(temp,tp),moisture=attenuate(humidity,hp);
+  return Object.freeze({thermal,humidity:moisture,combined:thermal*moisture});
+ },
+ // Capienza protetta assegnata dall'esistente DedicatedStorageEngine:
+ // il calcolo non distribuisce scorte e non crea nuova capacita.
+ partition(quantity,coveredCapacity){
+  const q=Math.max(0,Number(quantity)||0),covered=Math.min(q,Math.max(0,Number(coveredCapacity)||0));
+  return {covered,uncovered:q-covered};
+ }
+};
 const EnvironmentEngine={
  version:1,
  climates:Object.freeze({
