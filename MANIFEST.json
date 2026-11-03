@@ -1,15 +1,16 @@
 {
   "project": "Mio Civ — Le Prime Lune",
-  "kit_version": "conservazione-alimentare-2026-11-03",
+  "kit_version": "step12-consolidato-2026-11-03",
   "snapshot_date": "2026-11-03",
-  "note": "Fase 5 unificata Gioco + Atlante, HTML ufficiale conservato intatto. La fonte tecnica per interventi è ModularizzazioneFase5/src, ricompilata in HTML standalone; la cartella Modularizzazione/src rimane storica.",
+  "note": "Fase 5 unificata Gioco + Atlante. La distribuzione ufficiale STEP12 consolidata deriva dai 282 frammenti in ModularizzazioneFase5/src.",
   "official_files": {
     "unified": {
-      "path": "Gioco/MioCiv_Le_Prime_Lune_Conservazione_Alimentare_DEFINITIVO_2026-11-03.html",
-      "git_blob_sha": "c11dcd2d325968374484673464fdf496a75c2fe6",
-      "sha256": "b5a963968114d80fff487d00ad3fd702078cd9063ba3a41469169d3741b4c49b",
-      "size_bytes": 3153671,
-      "functional_status": "Riconciliazione 282 sorgenti verificata; suite CI e browser superate. Essiccazione collaudata naturalmente 241 albe, altri metodi ancora non certificati end-to-end."
+      "path": "Gioco/MioCiv_Le_Prime_Lune_STEP12_Consolidato_DEFINITIVO_2026-11-03.html",
+      "git_blob_sha": "b39c58e85dcf9a9356f21001e2cdabacb0784248",
+      "sha256": "bcf88e274eaa13a86a6e21b7da377c7bc04d242c9f6bb7b9961c407cc2982923",
+      "size_bytes": 3099403,
+      "source_commit": "be6bfc85c9e754f189f98b451e9d0e457eff5c93",
+      "functional_status": "STEP12 e pulizia conservativa integrati. Attivazione e tentativi di cucitura osservati in partita naturale; consolidamento e produzione naturale di capi cuciti non certificati."
     }
   },
   "core_documents": [
@@ -33,6 +34,13 @@
       "path": "Atlante/MioCiv_Atlante_degli_Eventi_v3_1_Uno_e_Molti.html",
       "sha256": "b5390fe528f22b480cc63b520a09d8f165565a13b88f2734268617a8592ff045",
       "size_bytes": 768347
+    },
+    "unified": {
+      "path": "Gioco/MioCiv_Le_Prime_Lune_Conservazione_Alimentare_DEFINITIVO_2026-11-03.html",
+      "git_blob_sha": "c11dcd2d325968374484673464fdf496a75c2fe6",
+      "sha256": "b5a963968114d80fff487d00ad3fd702078cd9063ba3a41469169d3741b4c49b",
+      "size_bytes": 3153671,
+      "functional_status": "Riconciliazione 282 sorgenti verificata; suite CI e browser superate. Essiccazione collaudata naturalmente 241 albe, altri metodi ancora non certificati end-to-end."
     }
   },
   "source_architecture": {
@@ -63,10 +71,10 @@
     "root": "ModularizzazioneFase5/src",
     "manifest": "ModularizzazioneFase5/manifest.json",
     "build_tool": "ModularizzazioneFase5/tools/build.py",
-    "output": "ModularizzazioneFase5/dist/MioCiv_Fase5_MODULARE_CANDIDATO.html",
+    "output": "ModularizzazioneFase5/dist/MioCiv_Fase5_STEP12_CANDIDATO.html",
     "ci": ".github/workflows/verifica-fase5-modulare.yml",
     "shape": "frammenti HTML/JS classici ordinati (non ES modules isolati)",
-    "status": "fonte tecnica corrente release conservazione alimentare 2026-11-03, baseline Fase 5 2026-11-02 preservata",
+    "status": "Fonte della release STEP12 consolidata del 3 novembre 2026",
     "source_order_parts": 282,
     "baseline_sha256": "c02e340d3ea946af86a7eba1469ac559b8d417f656458b4339811fb9d86e07ee",
     "certification_run": "41520037772",
@@ -80,8 +88,8 @@
       "kit_generated": false,
       "notes": "Copilot Teams senza accesso GitHub: kit completo non ancora generato, file sorgente e changelog da riconciliare con main corrente"
     },
-    "release_sha256": "b5a963968114d80fff487d00ad3fd702078cd9063ba3a41469169d3741b4c49b",
-    "release_validation": "GitHub Actions 41552475911 (sorgenti, integrità, browser persistente), 41552476215 (pipeline permanente)"
+    "release_sha256": "bcf88e274eaa13a86a6e21b7da377c7bc04d242c9f6bb7b9961c407cc2982923",
+    "release_validation": "GitHub Actions 41732542082 (Fase 5) e 41732542061 (build e browser; pubblicazione automatica saltata)"
   },
   "previous_fase5_official": {
     "path": "Gioco/MioCiv_Le_Prime_Lune_Fase5_DEFINITIVO_2026-11-02.html",

@@ -1,5 +1,13 @@
 # Architettura — Mio Civ — Le Prime Lune
 
+## Release STEP12 consolidata — 3 novembre 2026
+
+La distribuzione è `Gioco/MioCiv_Le_Prime_Lune_STEP12_Consolidato_DEFINITIVO_2026-11-03.html`, SHA-256 `bcf88e274eaa13a86a6e21b7da377c7bc04d242c9f6bb7b9961c407cc2982923`, 3.099.403 byte. Origine `be6bfc85c9e754f189f98b451e9d0e457eff5c93`. Build dai 282 frammenti Fase 5 identica alla candidata collaudata. Il manifest alla radice identifica il prodotto distribuito. Il manifest Fase 5 identifica anche l'output di verifica in dist e la baseline storica.
+
+La release incorpora cucitura STEP12, costi ed esiti dei Progetti, allineamento dei controlli delle risorse e rimozione dei due renderer storici dell'Atlante. Il progetto canonico conserva i 91 eventi. La release di conservazione alimentare e la baseline del 2 novembre sono archiviate come riferimenti storici.
+
+GitHub Actions ha superato i controlli Fase 5 nel run 41732542082 e build e browser della pipeline permanente nel run 41732542061. In partita naturale sono stati osservati attivazione, avvio e completamento di tentativi. Consolidamento, acquisizione e produzione naturale dei capi cuciti restano fuori dalla certificazione. La sincronizzazione è verificata nei percorsi di editor, sospensione e ripresa collaudati.
+
 > **Architettura di sviluppo Fase 5 — 2 novembre 2026.** La distribuzione ufficiale resta **un unico HTML standalone Gioco + Atlante**. I sorgenti riproducibili sono `ModularizzazioneFase5/src/` (282 frammenti ordinati), ricomposti da `ModularizzazioneFase5/tools/build.py`; `ModularizzazioneFase5/manifest.json` definisce l'ordine. La build baseline è **identica byte-per-byte** a `Gioco/MioCiv_Le_Prime_Lune_Fase5_DEFINITIVO_2026-11-02.html`, SHA-256 `c02e340d3ea946af86a7eba1469ac559b8d417f656458b4339811fb9d86e07ee`. La cartella storica `Modularizzazione/` (due HTML) non è la fonte di sviluppo della Fase 5. I frammenti JS **non sono ESM isolati**: mantengono scope condiviso, dipendenze implicite e ordine d'esecuzione. Riferimento delle responsabilità e dei test: `Documentazione/Candidati/CONTRATTI_SEI_MOTORI_FASE5_2026-11-02.md` e `CERTIFICAZIONE_BROWSER_NATIVO_EVENTLAB_2026-11-02.md`. I capitoli sottostanti non aggiornati descrivono anche architetture storiche: questa nota ne chiarisce il contesto, senza cancellarli.
 
 
