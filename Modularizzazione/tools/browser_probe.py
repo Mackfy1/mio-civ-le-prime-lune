@@ -20,10 +20,10 @@ GAME = r'''
   typeof FoodDistributionEngine === "object" && typeof UnifiedCatalogRules44 === "object");
  check("social_state", () => !!SocialEngine.normalize(S.social).philosophy);
  check("native_slots_import_empty", () => NativeSlots.clean(NativeSlots.empty()).patches.length === 0);
- check("no_legacy_event_registry", () => Object.keys(NativeSlotRegistry).length === 0 && S.unifiedCatalog.events.length === 61 && S.eventLab.enabled===true);
- check("catalogo_ufficiale_61_eventi", () => {
+ check("no_legacy_event_registry", () => Object.keys(NativeSlotRegistry).length === 0 && S.unifiedCatalog.events.length === 64 && S.eventLab.enabled===true);
+ check("catalogo_ufficiale_64_eventi", () => {
   const raw=JSON.parse(document.getElementById('officialAtlasProjectData').textContent);
-  return raw.catalog.events.length===61&&S.eventLab.enabled===true&&S.unifiedCatalog.events.length===61;
+  return raw.catalog.events.length===64&&S.eventLab.enabled===true&&S.unifiedCatalog.events.length===64;
  });
  check("100_albe_catalogo_eventi_e_decisioni", () => {
   const original=S,random=Math.random;
@@ -54,8 +54,56 @@ GAME = r'''
     tick();
     if(S.day!==start+1)throw Error("Alba ferma: "+S.day+" giorno "+n);
    }
-   if(!(S.day===111&&decisions>0&&stops>0&&seen.size>0&&S.unifiedCatalog.events.length===61))throw Error("Stato conclusivo "+JSON.stringify({day:S.day,decisions,stops,seen:[...seen],events:S.unifiedCatalog.events.length}));return true;
+   if(!(S.day===111&&decisions>0&&stops>0&&seen.size>0&&S.unifiedCatalog.events.length===64))throw Error("Stato conclusivo "+JSON.stringify({day:S.day,decisions,stops,seen:[...seen],events:S.unifiedCatalog.events.length}));return true;
   } finally {Math.random=random;S=original;WorldGen.install(original.world);closeModal();}
+ });
+ check("legna_integrata_nove_direttive_108_albe", () => {
+  const original=S,rand=Math.random;
+  const savedReserve=WoodAllocationEngine.reserve,savedTopUp=WoodAllocationEngine.topUp,savedRelease=WoodAllocationEngine.release;
+  let reservations=0,returns=0;
+  try{
+   Math.random=()=>.11;
+   WoodAllocationEngine.reserve=function(...args){const a=savedReserve.apply(this,args);reservations++;return a;};
+   WoodAllocationEngine.topUp=function(...args){const before=args[0].wood,amount=args[1].amount;const paid=savedTopUp.apply(this,args);if(Math.abs(before-args[0].wood-paid)>1e-7||args[1].amount<amount)throw Error("Prenotazione nuova legna incoerente");return paid;};
+   WoodAllocationEngine.release=function(...args){const a=args[1],old=args[0].wood,refund=savedRelease.apply(this,args);if(Math.abs(args[0].wood-old-refund)>1e-7)throw Error("Rimborso legna incoerente");if(refund)returns++;return refund;};
+   for(const general of ['domestic','balanced','production'])for(const domestic of ['cooking','balanced','heating']){
+    S=baseState('excel');S.pending=null;
+    if(!S.settings)S.settings={};S.settings.woodAllocation={general,domestic};
+    S.expeditionReports=[];S.returnDecisions=[];
+    for(let n=0;n<12;n++){
+     let chain=0;
+     while(S.pending){
+      if(++chain>16)throw Error("Eventi pendenti "+general+"/"+domestic);
+      const p=S.pending;
+      if(p.kind==='registry-discovery'){if(!acknowledgeDiscovery())throw Error("Scoperta non risolta");}
+      else {const ev=pendingEventData();if(!ev?.choices?.length)throw Error("Evento senza scelta");resolveEvent(0);}
+     }
+     S.expeditionReports=[];
+     const before=S.day;tick();
+     if(S.day!==before+1)throw Error("Alba bloccata");
+     for(const [id,r] of Object.entries(S.regions)){
+      if(!Number.isFinite(Number(r.wood))||Number(r.wood)<-1e-8)throw Error("Legna negativa o NaN "+id);
+      const wood=r.civ?.lastWoodLedger;
+      if(r.pop>0){
+       if(!wood||!Array.isArray(wood.entries)||!Number.isFinite(wood.closing))throw Error("Registro legna assente "+id);
+       if(Math.abs(wood.unattributed)>1e-5)throw Error("Legna non attribuita "+id+": "+wood.unattributed);
+       const spent=wood.entries.reduce((n,e)=>n+e.spent,0);
+       const gained=wood.entries.reduce((n,e)=>n+e.gained,0);
+       if(Math.abs(wood.opening+wood.gathered+gained-spent-wood.closing)>1e-5)throw Error("Bilancio legna incoerente "+id);
+       if(Math.abs(wood.closing-r.wood)>1e-5)throw Error("Saldo scorte differente "+id);
+       if(wood.entries.some(e=>e.spent<0||e.work<0||e.output<0))throw Error("Lavoro o produzione negativa "+id);
+      }
+      const ledger=r.fuelHistory?.last;
+      if(ledger?.day===S.day&&ledger.consumed>ledger.requested+1e-8)throw Error("Doppia spesa combustibile "+id);
+     }
+    }
+   }
+   if(reservations<100||returns<1)throw Error("Prenotazioni non attraversate "+reservations+"/"+returns);
+   return true;
+  }finally{
+   WoodAllocationEngine.reserve=savedReserve;WoodAllocationEngine.topUp=savedTopUp;WoodAllocationEngine.release=savedRelease;
+   Math.random=rand;S=original;WorldGen.install(original.world);closeModal();
+  }
  });
  check("import_progetto_atlante_tecnologie", () => {
   const original=S,stored=localStorage.getItem("miociv-v162-unified-pilot-local");
@@ -66,7 +114,7 @@ GAME = r'''
    const validated=MioCivAtlasProject.validate(project);
    if(!validated.technologies||!validated.technologies.technologies.some(t=>t.id==='ripari-durevoli'&&t.effects.some(e=>e.status==='implementato')))return false;
    MioCivAtlasProject.install(project);
-   return S.unifiedCatalog.events.length===61&&S.eventLab.enabled===true;
+   return S.unifiedCatalog.events.length===64&&S.eventLab.enabled===true;
   } finally {
    if(stored===null)localStorage.removeItem("miociv-v162-unified-pilot-local");else localStorage.setItem("miociv-v162-unified-pilot-local",stored);
    S=original;WorldGen.install(original.world);
@@ -101,6 +149,8 @@ GAME = r'''
    S.day=Math.max(20,S.day);
    S.technologyProgress={'cucitura-pelli':{knowledge:'unknown',evidence:0,craftPractice:0,attempts:0,use:0}};
    const region=S.regions.r1,c=CivEngine.ensure(region);
+    // Fixture esplicita: l'evento richiede esperienza reale, non basta il lavoro dell'alba.
+    c.technologyExperience={...(c.technologyExperience||{}),animalRecovered:10,roughProduced:5,roughDays:30};
    c.last={...c.last,lastAlba:S.day,workByActivity:{caccia:2,artigianato:2}};
    const before={material:region.material,animalMaterial:region.animalMaterial,pop:region.pop};
    if(!EventLab.evaluateNow()||S.pending?.eventId!=='cucitura-pelli-caccia')return false;
@@ -108,6 +158,7 @@ GAME = r'''
    if(!selected.ok||S.technologyProgress['cucitura-pelli'].evidence!==1||S.technologyProgress['cucitura-pelli'].experimentAvailable||S.pending)return false;
    if(EventLab.commit(first,1,[null,null,'osservare']).ok)return false;
    S.day++;S.eventLab.lastActivationDay=-1;
+   S.regions.r1.civ.technologyExperience.roughProduced=8;
    S.regions.r1.civ.last.lastAlba=S.day;
    if(!EventLab.evaluateNow()||S.pending?.eventId!=='cucitura-pelli-artigianato')return false;
    const second=EventLab.commit(S.pending,1,[null,null,'prova']);
@@ -318,9 +369,9 @@ ATLAS = r'''
  function check(id,fn){try{result[id]=!!fn();}catch(e){result[id]="ERROR: "+e.message;}}
  check("studio_visible",()=>document.body.classList.contains("atlas-studio-mode") && !!document.getElementById("atlasStudioApp"));
  check("catalog_api",()=>typeof AtlasCatalogAPI==="object" && typeof AtlasCatalogAPI.snapshot==="function" && typeof AtlasCatalogAPI.validate==="function");
- check("embedded_events",()=>{const x=JSON.parse(document.getElementById("atlasEmbeddedProjectData").textContent);return x.catalog.events.length===61 && x.institutions.institutions.length===4 && x.religions.contexts.length===20;});
+ check("embedded_events",()=>{const x=JSON.parse(document.getElementById("atlasEmbeddedProjectData").textContent);return x.catalog.events.length===64 && x.institutions.institutions.length===4 && x.religions.contexts.length===20;});
  check("project_contract",()=>typeof MioCivAtlasProject==="object" && typeof MioCivAtlasProject.exportProject==="function" && typeof MioCivAtlasProject.validate==="function");
- check("project_export",()=>{const x=MioCivAtlasProject.exportProject();return !!x && x.events.events.length===61 && x.institutions.institutions.length===4 && x.religions.contexts.length===20;});
+ check("project_export",()=>{const x=MioCivAtlasProject.exportProject();return !!x && x.events.events.length===64 && x.institutions.institutions.length===4 && x.religions.contexts.length===20;});
  check("universal_registry",()=>AtlasUniversalRegistry.valid() && AtlasUniversalRegistry.data.parameters.length===128 && AtlasUniversalRegistry.data.operations.length===32);
  check("local_storage",()=>{const k="__miociv_smoke",old=localStorage.getItem(k);try{localStorage.setItem(k,"ok");return localStorage.getItem(k)==="ok";}finally{if(old===null)localStorage.removeItem(k);else localStorage.setItem(k,old);}});
  const probe=document.createElement("pre");probe.id="miociv-runtime-probe";probe.textContent=JSON.stringify(result);document.body.appendChild(probe);

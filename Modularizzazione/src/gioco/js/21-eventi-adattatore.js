@@ -10,12 +10,13 @@ const EventAdapter={
 
   if(key.startsWith('civ.tecnologia_')){
     const id=key.slice('civ.tecnologia_'.length).replaceAll('_','-');
-    if(!['cucitura-pelli','prime-abitazioni','ripari-durevoli'].includes(id))return undefined;
+    if(!['cucitura-pelli','prime-abitazioni','ripari-durevoli','essiccazione','affumicatura','salatura','fermentazione'].includes(id))return undefined;
     return TechnologyEngine.known(id);
   }
   if(key.startsWith('regione.esperienza_')||key==='regione.ripari_capacita'){
     const rr=reg(ctx.regionId);if(!rr||!(rr.pop>0))return undefined;
     if(key==='regione.ripari_capacita')return Math.max(0,Number(rr.civ?.infrastructure?.ripari)||0);
+    if(key==='regione.esperienza_conservazione_albe')return Math.max(0,Number(rr.foodPreservationExperience?.observedDays)||0);
     const code=key.slice('regione.esperienza_'.length);
     const mapping={pelli_recuperate:'animalRecovered',pelli_manufatti:'roughProduced',pelli_albe:'roughDays',ripari_costruiti:'shelterBuilt',ripari_lavoro:'shelterWork',ripari_smontati:'shelterDismantled',ripari_albe_smontaggio:'dismantleDays',ripari_materiali_recuperati:'recoveredMaterials',ripari_albe_recupero:'recoveryDays',ripari_albe_occupazione:'shelterOccupiedDays'};
     if(!Object.hasOwn(mapping,code))return undefined;

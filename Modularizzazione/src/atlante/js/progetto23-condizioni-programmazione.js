@@ -62,6 +62,27 @@ Object.assign(UnifiedConditionBridge511.specs,{
  'civ.evento_completato':{type:'boolean',scope:'global',label:'Evento precedente completato',group:'Collegamenti',contextKey:true},
  'regione.fauna_conosciuta':{type:'string',scope:'regional',label:'Conoscenza della specie',group:'Fauna',contextKey:true}
 });
+Object.assign(UnifiedConditionBridge511.specs,{
+ 'regione.esperienza_conservazione_albe':{type:'number',scope:'regional',label:'Albe di esperienza sulla conservazione',group:'Esperienza tecnologica'},
+ 'civ.tecnologia_essiccazione':{type:'boolean',scope:'global',label:'Essiccazione conosciuta',group:'Esperienza tecnologica'},
+ 'civ.tecnologia_affumicatura':{type:'boolean',scope:'global',label:'Affumicatura conosciuta',group:'Esperienza tecnologica'},
+ 'civ.tecnologia_salatura':{type:'boolean',scope:'global',label:'Salatura conosciuta',group:'Esperienza tecnologica'},
+ 'civ.tecnologia_fermentazione':{type:'boolean',scope:'global',label:'Fermentazione conosciuta',group:'Esperienza tecnologica'},
+ 'regione.esperienza_pelli_recuperate':{type:'number',scope:'regional',label:'regione.esperienza_pelli_recuperate',group:'Esperienza tecnologica'},
+ 'regione.esperienza_pelli_manufatti':{type:'number',scope:'regional',label:'regione.esperienza_pelli_manufatti',group:'Esperienza tecnologica'},
+ 'regione.esperienza_pelli_albe':{type:'number',scope:'regional',label:'regione.esperienza_pelli_albe',group:'Esperienza tecnologica'},
+ 'regione.esperienza_ripari_costruiti':{type:'number',scope:'regional',label:'regione.esperienza_ripari_costruiti',group:'Esperienza tecnologica'},
+ 'regione.esperienza_ripari_lavoro':{type:'number',scope:'regional',label:'regione.esperienza_ripari_lavoro',group:'Esperienza tecnologica'},
+ 'regione.esperienza_ripari_smontati':{type:'number',scope:'regional',label:'regione.esperienza_ripari_smontati',group:'Esperienza tecnologica'},
+ 'regione.esperienza_ripari_albe_smontaggio':{type:'number',scope:'regional',label:'regione.esperienza_ripari_albe_smontaggio',group:'Esperienza tecnologica'},
+ 'regione.esperienza_ripari_materiali_recuperati':{type:'number',scope:'regional',label:'regione.esperienza_ripari_materiali_recuperati',group:'Esperienza tecnologica'},
+ 'regione.esperienza_ripari_albe_recupero':{type:'number',scope:'regional',label:'regione.esperienza_ripari_albe_recupero',group:'Esperienza tecnologica'},
+ 'regione.esperienza_ripari_albe_occupazione':{type:'number',scope:'regional',label:'regione.esperienza_ripari_albe_occupazione',group:'Esperienza tecnologica'},
+ 'regione.ripari_capacita':{type:'number',scope:'regional',label:'regione.ripari_capacita',group:'Esperienza tecnologica'},
+ 'civ.tecnologia_cucitura_pelli':{type:'boolean',scope:'global',label:'civ.tecnologia_cucitura_pelli',group:'Esperienza tecnologica'},
+ 'civ.tecnologia_prime_abitazioni':{type:'boolean',scope:'global',label:'civ.tecnologia_prime_abitazioni',group:'Esperienza tecnologica'},
+ 'civ.tecnologia_ripari_durevoli':{type:'boolean',scope:'global',label:'civ.tecnologia_ripari_durevoli',group:'Esperienza tecnologica'}
+});
 const EventSchedule59={
  defaults(){return {mode:'once',chance:100,cooldownDays:0,maxOccurrences:1,cooldownFrom:'resolved'};},
  valid(x){return !!x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===5&&
