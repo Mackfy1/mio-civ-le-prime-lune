@@ -346,9 +346,9 @@ const TerritorialCrops={
   amount=Number(amount);if(!Number.isFinite(amount)||amount<=0)return {ok:false,reason:'Quantità non valida.'};
   if(this.availableSeeds(r,id)+1e-8<amount)return {ok:false,reason:'Non ci sono abbastanza semi identificati e freschi.'};
   const lots=FoodLotEngine.reservable(r,id).sort((a,b)=>(b.reserved||0)-(a.reserved||0)||a.createdDay-b.createdDay);
-  let left=amount;for(const lot of lots){const taken=Math.min(left,lot.quantity);lot.quantity-=taken;lot.reserved=Math.max(0,(lot.reserved||0)-taken);left-=taken;if(left<1e-9)break;}
+  let left=amount,viable=0;for(const lot of lots){const taken=Math.min(left,lot.quantity);viable+=taken*clamp(Number(lot.viability??100)/100,0,1);lot.quantity-=taken;lot.reserved=Math.max(0,(lot.reserved||0)-taken);left-=taken;if(left<1e-9)break;}
   FoodLotEngine.sync(r);
-  fields[id]={speciesId:id,seeds:amount,age:0,condition:1,pressures:{weeds:0,pests:0,animals:0,disease:0},biologicalDamage:0,startedDay:S.day,lastAdvanced:S.day,careDays:0,careWork:0,experimental:!TechnologyEngine.known('semina-intenzionale')};
+  fields[id]={speciesId:id,seeds:amount,viableSeeds:viable,age:0,condition:1,pressures:{weeds:0,pests:0,animals:0,disease:0},biologicalDamage:0,startedDay:S.day,lastAdvanced:S.day,careDays:0,careWork:0,experimental:!TechnologyEngine.known('semina-intenzionale')};
   const knowledge=TechnologyEngine.ensure('semina-intenzionale');
   if(knowledge&&!knowledge.discovered)knowledge.progress+=1;
   return {ok:true,seeds:amount,speciesId:id};
@@ -386,7 +386,7 @@ const TerritorialCrops={
     // per prova e alba; l'evento narrativo si limita a leggere questo fatto.
     if(r.pop>0 && !c.germinationObservedDay && c.age>=5 && c.seeds>0 && c.condition>.15
        && water>=.15 && soil>=.15){
-      const viability=clamp(.2+.45*water+.25*soil,0,.95);
+      const viability=clamp(.2+.45*water+.25*soil,0,.95)*clamp(Number(c.viableSeeds??c.seeds)/Math.max(1e-9,c.seeds),0,1);
       if(this.fluctuation(r.id||'',id,'germination',S.day)<viability){
         c.germinationObservedDay=S.day;
         if(!r.agricultureExperience||typeof r.agricultureExperience!=='object')r.agricultureExperience={};
