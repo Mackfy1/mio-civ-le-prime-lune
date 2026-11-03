@@ -2776,16 +2776,28 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
         "text": "I cacciatori tornano all'accampamento portando alcune pelli malridotte. Molte sono lacerate, altre presentano piccoli tagli lungo i bordi.\n\nMentre vengono separate le parti utilizzabili, un cacciatore nota che alcune fibre sembrano aggrapparsi le une alle altre, mentre altre si dividono con estrema facilità.\n\nMostra la cosa ai compagni, ma non tutti condividono il suo interesse. Il lavoro è stato lungo e gli scarti sono numerosi.",
         "conditions": [
           {
-            "op": "day.gte",
-            "value": 2
+            "op": "state.check",
+            "param": "civ.tecnologia_cucitura_pelli",
+            "compare": "eq",
+            "target": "global",
+            "value": false,
+            "context": ""
           },
           {
-            "op": "work.observed",
-            "target": "main",
-            "metric": "performed",
-            "activity": "caccia",
+            "op": "state.check",
+            "param": "regione.esperienza_pelli_recuperate",
             "compare": "gte",
-            "value": 0.01
+            "target": "main",
+            "value": 10,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.esperienza_pelli_manufatti",
+            "compare": "gte",
+            "target": "main",
+            "value": 5,
+            "context": ""
           }
         ],
         "choices": [
@@ -2811,7 +2823,7 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
         "delivery": "decision",
         "activation": {
           "mode": "once",
-          "chance": 45,
+          "chance": 8,
           "cooldownDays": 0,
           "maxOccurrences": 1,
           "cooldownFrom": "resolved"
@@ -2824,16 +2836,28 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
         "text": "Durante la lavorazione di una pelle, un punteruolo scivola e lascia un piccolo foro vicino al bordo.\n\nUn giovane artigiano vi infila distrattamente una sottile striscia di cuoio e la tira. Il lembo si piega, ma non si spezza.\n\nAlcuni osservano incuriositi. Altri scuotono la testa: ci sono ancora molte pelli da preparare e il tempo non va sprecato.",
         "conditions": [
           {
-            "op": "day.gte",
-            "value": 3
+            "op": "state.check",
+            "param": "civ.tecnologia_cucitura_pelli",
+            "compare": "eq",
+            "target": "global",
+            "value": false,
+            "context": ""
           },
           {
-            "op": "work.observed",
-            "target": "main",
-            "metric": "performed",
-            "activity": "artigianato",
+            "op": "state.check",
+            "param": "regione.esperienza_pelli_albe",
             "compare": "gte",
-            "value": 0.01
+            "target": "main",
+            "value": 30,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.esperienza_pelli_manufatti",
+            "compare": "gte",
+            "target": "main",
+            "value": 8,
+            "context": ""
           }
         ],
         "choices": [
@@ -2863,7 +2887,7 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
         "delivery": "decision",
         "activation": {
           "mode": "once",
-          "chance": 45,
+          "chance": 8,
           "cooldownDays": 0,
           "maxOccurrences": 1,
           "cooldownFrom": "resolved"
@@ -2876,16 +2900,36 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
         "text": "Con il passare delle lune, alcuni ripari devono essere sistemati sempre negli stessi punti.\n\nUn palo si allenta, una copertura scivola, un sostegno si piega sotto il peso dei rami. Ogni volta gli abitanti intervengono e la vita riprende.\n\nUn anziano osserva i lavori e domanda perché certe parti cedano continuamente, mentre altre sembrano resistere stagione dopo stagione.\n\nLa domanda attira l'attenzione degli artigiani. Ognuno ha una spiegazione diversa.",
         "conditions": [
           {
-            "op": "day.gte",
-            "value": 10
+            "op": "state.check",
+            "param": "civ.tecnologia_prime_abitazioni",
+            "compare": "eq",
+            "target": "global",
+            "value": false,
+            "context": ""
           },
           {
-            "op": "work.observed",
-            "target": "main",
-            "metric": "performed",
-            "activity": "artigianato",
+            "op": "state.check",
+            "param": "regione.esperienza_ripari_costruiti",
             "compare": "gte",
-            "value": 0.01
+            "target": "main",
+            "value": 30,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.esperienza_ripari_albe_occupazione",
+            "compare": "gte",
+            "target": "main",
+            "value": 120,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.ripari_capacita",
+            "compare": "gte",
+            "target": "main",
+            "value": 1,
+            "context": ""
           }
         ],
         "choices": [
@@ -2915,7 +2959,7 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
         "delivery": "decision",
         "activation": {
           "mode": "once",
-          "chance": 15,
+          "chance": 8,
           "cooldownDays": 0,
           "maxOccurrences": 1,
           "cooldownFrom": "resolved"
@@ -2928,16 +2972,28 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
         "text": "Mentre ripulisce gli scarti di una lavorazione, una donna tira una striscia di pelle rimasta impigliata tra le dita.\n\nLa striscia è sottile, eppure non si spezza facilmente. La donna prova ad assottigliarla ancora, poi la tende tra le mani.\n\nUn compagno le mostra un'altra striscia, più larga, che si rompe quasi subito. Ne nasce una piccola discussione: forse non tutte le parti della pelle si comportano allo stesso modo.",
         "conditions": [
           {
-            "op": "day.gte",
-            "value": 6
+            "op": "state.check",
+            "param": "civ.tecnologia_cucitura_pelli",
+            "compare": "eq",
+            "target": "global",
+            "value": false,
+            "context": ""
           },
           {
-            "op": "work.observed",
-            "target": "main",
-            "metric": "performed",
-            "activity": "artigianato",
+            "op": "state.check",
+            "param": "regione.esperienza_pelli_albe",
             "compare": "gte",
-            "value": 0.01
+            "target": "main",
+            "value": 50,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.esperienza_pelli_manufatti",
+            "compare": "gte",
+            "target": "main",
+            "value": 15,
+            "context": ""
           }
         ],
         "choices": [
@@ -2963,7 +3019,7 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
         "delivery": "decision",
         "activation": {
           "mode": "once",
-          "chance": 30,
+          "chance": 8,
           "cooldownDays": 0,
           "maxOccurrences": 1,
           "cooldownFrom": "resolved"
@@ -2976,16 +3032,28 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
         "text": "Una vecchia copertura di pelle lascia passare l'aria attraverso una lunga lacerazione.\n\nUn artigiano prova ad accostarne i bordi, mentre un altro suggerisce di sovrapporre un ritaglio alla parte danneggiata. Per qualche istante il vento sembra trovare meno spazio, ma basta un movimento brusco perché i pezzi tornino a separarsi.\n\nGli abitanti discutono. Qualcuno pensa che sia meglio sostituire la copertura; altri non vogliono arrendersi così facilmente.",
         "conditions": [
           {
-            "op": "day.gte",
-            "value": 9
+            "op": "state.check",
+            "param": "civ.tecnologia_cucitura_pelli",
+            "compare": "eq",
+            "target": "global",
+            "value": false,
+            "context": ""
           },
           {
-            "op": "work.observed",
-            "target": "main",
-            "metric": "performed",
-            "activity": "artigianato",
+            "op": "state.check",
+            "param": "regione.esperienza_pelli_albe",
             "compare": "gte",
-            "value": 0.01
+            "target": "main",
+            "value": 80,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.esperienza_pelli_manufatti",
+            "compare": "gte",
+            "target": "main",
+            "value": 25,
+            "context": ""
           }
         ],
         "choices": [
@@ -3010,7 +3078,7 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
         "delivery": "decision",
         "activation": {
           "mode": "once",
-          "chance": 25,
+          "chance": 8,
           "cooldownDays": 0,
           "maxOccurrences": 1,
           "cooldownFrom": "resolved"
@@ -3023,16 +3091,36 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
         "text": "Durante una notte ventosa, uno dei ripari comincia a inclinarsi.\n\nAl mattino, gli abitanti trovano alcuni sostegni piegati e altri quasi completamente sfilati dal terreno. Per fortuna la struttura non è crollata, ma occorrerà rimetterla in ordine.\n\nMentre gli artigiani esaminano i danni, qualcuno nota che un sostegno è rimasto sorprendentemente saldo, nonostante fosse esposto al vento quanto gli altri.",
         "conditions": [
           {
-            "op": "day.gte",
-            "value": 4
+            "op": "state.check",
+            "param": "civ.tecnologia_prime_abitazioni",
+            "compare": "eq",
+            "target": "global",
+            "value": false,
+            "context": ""
           },
           {
-            "op": "work.observed",
-            "target": "main",
-            "metric": "performed",
-            "activity": "artigianato",
+            "op": "state.check",
+            "param": "regione.esperienza_ripari_costruiti",
             "compare": "gte",
-            "value": 0.01
+            "target": "main",
+            "value": 20,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.esperienza_ripari_albe_occupazione",
+            "compare": "gte",
+            "target": "main",
+            "value": 60,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.ripari_capacita",
+            "compare": "gte",
+            "target": "main",
+            "value": 1,
+            "context": ""
           }
         ],
         "choices": [
@@ -3058,7 +3146,7 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
         "delivery": "decision",
         "activation": {
           "mode": "once",
-          "chance": 35,
+          "chance": 8,
           "cooldownDays": 0,
           "maxOccurrences": 1,
           "cooldownFrom": "resolved"
@@ -3071,16 +3159,36 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
         "text": "Durante la preparazione di un nuovo riparo, due artigiani discutono su dove collocare un lungo ramo.\n\nIl primo vuole piantarlo diritto, come si è sempre fatto. Il secondo lo appoggia di traverso, contro un altro sostegno, per mostrare ciò che intende.\n\nLa disposizione è insolita. Quando uno dei due preme sulla struttura, il ramo si sposta appena, ma gli altri sostegni sembrano muoversi insieme a lui.\n\nNessuno è sicuro che sia una buona idea.",
         "conditions": [
           {
-            "op": "day.gte",
-            "value": 7
+            "op": "state.check",
+            "param": "civ.tecnologia_prime_abitazioni",
+            "compare": "eq",
+            "target": "global",
+            "value": false,
+            "context": ""
           },
           {
-            "op": "work.observed",
-            "target": "main",
-            "metric": "performed",
-            "activity": "artigianato",
+            "op": "state.check",
+            "param": "regione.esperienza_ripari_costruiti",
             "compare": "gte",
-            "value": 0.01
+            "target": "main",
+            "value": 40,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.esperienza_ripari_lavoro",
+            "compare": "gte",
+            "target": "main",
+            "value": 6,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.ripari_capacita",
+            "compare": "gte",
+            "target": "main",
+            "value": 1,
+            "context": ""
           }
         ],
         "choices": [
@@ -3106,7 +3214,7 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
         "delivery": "decision",
         "activation": {
           "mode": "once",
-          "chance": 30,
+          "chance": 8,
           "cooldownDays": 0,
           "maxOccurrences": 1,
           "cooldownFrom": "resolved"
@@ -3119,16 +3227,36 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
         "text": "Un gruppo di abitanti sta sostituendo i rami ormai secchi di un vecchio riparo.\n\nUno degli artigiani si ferma a osservare la struttura. Ricorda di averla sistemata molte volte, spesso negli stessi punti.\n\n«Ogni volta rimettiamo ciò che cade», commenta. «E ogni volta sappiamo già dove cadrà.»\n\nQualcuno ride, ma altri rimangono in silenzio. Un giovane prende alcuni rami da terra e comincia a disporli in modo diverso, cercando di spiegare un'idea che non riesce ancora a esprimere.",
         "conditions": [
           {
-            "op": "day.gte",
-            "value": 14
+            "op": "state.check",
+            "param": "civ.tecnologia_prime_abitazioni",
+            "compare": "eq",
+            "target": "global",
+            "value": false,
+            "context": ""
           },
           {
-            "op": "work.observed",
-            "target": "main",
-            "metric": "performed",
-            "activity": "artigianato",
+            "op": "state.check",
+            "param": "regione.esperienza_ripari_costruiti",
             "compare": "gte",
-            "value": 0.01
+            "target": "main",
+            "value": 35,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.esperienza_ripari_albe_occupazione",
+            "compare": "gte",
+            "target": "main",
+            "value": 180,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.ripari_capacita",
+            "compare": "gte",
+            "target": "main",
+            "value": 1,
+            "context": ""
           }
         ],
         "choices": [
@@ -3153,7 +3281,7 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
         "delivery": "decision",
         "activation": {
           "mode": "once",
-          "chance": 25,
+          "chance": 8,
           "cooldownDays": 0,
           "maxOccurrences": 1,
           "cooldownFrom": "resolved"
@@ -3166,16 +3294,36 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
         "text": "Al mattino, gli abitanti trovano un riparo ancora in piedi accanto ad altri piegati dal vento. Alcuni sostegni sono disposti diversamente e nessuno ricorda esattamente chi li abbia piantati.",
         "conditions": [
           {
-            "op": "day.gte",
-            "value": 4
+            "op": "state.check",
+            "param": "civ.tecnologia_ripari_durevoli",
+            "compare": "eq",
+            "target": "global",
+            "value": false,
+            "context": ""
           },
           {
-            "op": "work.observed",
-            "target": "main",
-            "metric": "performed",
-            "activity": "artigianato",
+            "op": "state.check",
+            "param": "regione.esperienza_ripari_costruiti",
             "compare": "gte",
-            "value": 0.01
+            "target": "main",
+            "value": 20,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.esperienza_ripari_albe_occupazione",
+            "compare": "gte",
+            "target": "main",
+            "value": 45,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.ripari_capacita",
+            "compare": "gte",
+            "target": "main",
+            "value": 1,
+            "context": ""
           }
         ],
         "choices": [
@@ -3201,7 +3349,7 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
         "delivery": "decision",
         "activation": {
           "mode": "once",
-          "chance": 25,
+          "chance": 8,
           "cooldownDays": 0,
           "maxOccurrences": 1,
           "cooldownFrom": "resolved"
@@ -3214,16 +3362,28 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
         "text": "Alla partenza, due abitanti discutono su quali rami lasciare. Uno di loro sostiene che quelli ancora solidi potranno servire altrove; gli altri temono di rallentare il cammino.",
         "conditions": [
           {
-            "op": "day.gte",
-            "value": 4
+            "op": "state.check",
+            "param": "civ.tecnologia_ripari_durevoli",
+            "compare": "eq",
+            "target": "global",
+            "value": false,
+            "context": ""
           },
           {
-            "op": "work.observed",
-            "target": "main",
-            "metric": "performed",
-            "activity": "artigianato",
+            "op": "state.check",
+            "param": "regione.esperienza_ripari_smontati",
             "compare": "gte",
-            "value": 0.01
+            "target": "main",
+            "value": 10,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.esperienza_ripari_albe_smontaggio",
+            "compare": "gte",
+            "target": "main",
+            "value": 2,
+            "context": ""
           }
         ],
         "choices": [
@@ -3249,7 +3409,7 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
         "delivery": "decision",
         "activation": {
           "mode": "once",
-          "chance": 25,
+          "chance": 8,
           "cooldownDays": 0,
           "maxOccurrences": 1,
           "cooldownFrom": "resolved"
@@ -3262,16 +3422,36 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
         "text": "La pioggia è penetrata in molti ripari, ma uno è rimasto quasi asciutto. La differenza incuriosisce alcuni artigiani, mentre altri preferiscono asciugare le pelli e riprendere il lavoro.",
         "conditions": [
           {
-            "op": "day.gte",
-            "value": 4
+            "op": "state.check",
+            "param": "civ.tecnologia_ripari_durevoli",
+            "compare": "eq",
+            "target": "global",
+            "value": false,
+            "context": ""
           },
           {
-            "op": "work.observed",
-            "target": "main",
-            "metric": "performed",
-            "activity": "artigianato",
+            "op": "state.check",
+            "param": "regione.esperienza_ripari_costruiti",
             "compare": "gte",
-            "value": 0.01
+            "target": "main",
+            "value": 25,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.esperienza_ripari_albe_occupazione",
+            "compare": "gte",
+            "target": "main",
+            "value": 90,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.ripari_capacita",
+            "compare": "gte",
+            "target": "main",
+            "value": 1,
+            "context": ""
           }
         ],
         "choices": [
@@ -3297,7 +3477,7 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
         "delivery": "decision",
         "activation": {
           "mode": "once",
-          "chance": 25,
+          "chance": 8,
           "cooldownDays": 0,
           "maxOccurrences": 1,
           "cooldownFrom": "resolved"
@@ -3310,16 +3490,28 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
         "text": "Un anziano ritrova un ramo già utilizzato in un vecchio accampamento. Lo dispone accanto a un sostegno nuovo e racconta che ha resistito a molti spostamenti.",
         "conditions": [
           {
-            "op": "day.gte",
-            "value": 4
+            "op": "state.check",
+            "param": "civ.tecnologia_ripari_durevoli",
+            "compare": "eq",
+            "target": "global",
+            "value": false,
+            "context": ""
           },
           {
-            "op": "work.observed",
-            "target": "main",
-            "metric": "performed",
-            "activity": "artigianato",
+            "op": "state.check",
+            "param": "regione.esperienza_ripari_materiali_recuperati",
             "compare": "gte",
-            "value": 0.01
+            "target": "main",
+            "value": 1,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.esperienza_ripari_albe_recupero",
+            "compare": "gte",
+            "target": "main",
+            "value": 3,
+            "context": ""
           }
         ],
         "choices": [
@@ -3344,7 +3536,7 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
         "delivery": "decision",
         "activation": {
           "mode": "once",
-          "chance": 25,
+          "chance": 8,
           "cooldownDays": 0,
           "maxOccurrences": 1,
           "cooldownFrom": "resolved"
@@ -3914,6 +4106,174 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
         "activation": {
           "mode": "once",
           "chance": 100,
+          "cooldownDays": 0,
+          "maxOccurrences": 1,
+          "cooldownFrom": "resolved"
+        }
+      },
+      {
+        "mode": "registry",
+        "id": "conservazione-essiccazione",
+        "title": "Alimenti esposti all'aria",
+        "text": "Alcuni alimenti rimasti al sole sembrano aver perso umidità. Altri, conservati all'ombra, cambiano più in fretta. La comunità non sa ancora se sia il calore, l'aria o il tempo a fare la differenza.",
+        "conditions": [
+          {
+            "op": "state.check",
+            "param": "civ.tecnologia_essiccazione",
+            "compare": "eq",
+            "target": "global",
+            "value": false,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.esperienza_conservazione_albe",
+            "compare": "gte",
+            "target": "main",
+            "value": 5,
+            "context": ""
+          }
+        ],
+        "choices": [
+          {
+            "id": "continuare",
+            "label": "Lasciare che ciascuno faccia come sa",
+            "description": "Il fenomeno resterà una semplice osservazione.",
+            "actions": []
+          },
+          {
+            "id": "provare",
+            "label": "Confrontare i pezzi esposti in luoghi diversi",
+            "description": "La comunità può cominciare a sperimentare questa osservazione, senza garanzia di scoperta.",
+            "actions": [
+              {
+                "op": "technology.progress.gain",
+                "technology": "essiccazione",
+                "value": 1
+              },
+              {
+                "op": "technology.experiment.unlock",
+                "technology": "essiccazione"
+              }
+            ]
+          }
+        ],
+        "delivery": "decision",
+        "activation": {
+          "mode": "once",
+          "chance": 8,
+          "cooldownDays": 0,
+          "maxOccurrences": 1,
+          "cooldownFrom": "resolved"
+        }
+      },
+      {
+        "mode": "registry",
+        "id": "conservazione-affumicatura",
+        "title": "Le provviste presso il focolare",
+        "text": "Un pezzo di carne rimasto vicino al fumo ha cambiato odore e consistenza. Alcuni pensano che sia stato il calore, altri osservano il fumo che lo avvolge.",
+        "conditions": [
+          {
+            "op": "state.check",
+            "param": "civ.tecnologia_affumicatura",
+            "compare": "eq",
+            "target": "global",
+            "value": false,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.esperienza_conservazione_albe",
+            "compare": "gte",
+            "target": "main",
+            "value": 10,
+            "context": ""
+          }
+        ],
+        "choices": [
+          {
+            "id": "continuare",
+            "label": "Non insistere",
+            "description": "Il fenomeno resterà una semplice osservazione.",
+            "actions": []
+          },
+          {
+            "id": "provare",
+            "label": "Provare su una piccola parte delle scorte",
+            "description": "La comunità può cominciare a sperimentare questa osservazione, senza garanzia di scoperta.",
+            "actions": [
+              {
+                "op": "technology.progress.gain",
+                "technology": "affumicatura",
+                "value": 1
+              },
+              {
+                "op": "technology.experiment.unlock",
+                "technology": "affumicatura"
+              }
+            ]
+          }
+        ],
+        "delivery": "decision",
+        "activation": {
+          "mode": "once",
+          "chance": 8,
+          "cooldownDays": 0,
+          "maxOccurrences": 1,
+          "cooldownFrom": "resolved"
+        }
+      },
+      {
+        "mode": "registry",
+        "id": "conservazione-fermentazione",
+        "title": "Una trasformazione inattesa",
+        "text": "Alcuni alimenti conservati in un recipiente hanno cambiato odore e sapore, senza mostrare gli stessi segni di altri ormai guasti. Nessuno sa ancora se il cambiamento sia vantaggioso.",
+        "conditions": [
+          {
+            "op": "state.check",
+            "param": "civ.tecnologia_fermentazione",
+            "compare": "eq",
+            "target": "global",
+            "value": false,
+            "context": ""
+          },
+          {
+            "op": "state.check",
+            "param": "regione.esperienza_conservazione_albe",
+            "compare": "gte",
+            "target": "main",
+            "value": 16,
+            "context": ""
+          }
+        ],
+        "choices": [
+          {
+            "id": "continuare",
+            "label": "Non rischiare altri alimenti",
+            "description": "Il fenomeno resterà una semplice osservazione.",
+            "actions": []
+          },
+          {
+            "id": "provare",
+            "label": "Osservare con prudenza piccoli campioni",
+            "description": "La comunità può cominciare a sperimentare questa osservazione, senza garanzia di scoperta.",
+            "actions": [
+              {
+                "op": "technology.progress.gain",
+                "technology": "fermentazione",
+                "value": 1
+              },
+              {
+                "op": "technology.experiment.unlock",
+                "technology": "fermentazione"
+              }
+            ]
+          }
+        ],
+        "delivery": "decision",
+        "activation": {
+          "mode": "once",
+          "chance": 8,
           "cooldownDays": 0,
           "maxOccurrences": 1,
           "cooldownFrom": "resolved"
@@ -6836,6 +7196,78 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
         "implementation": "proposta",
         "historicalNotes": "Non richiede scrittura completa. Solo archivio progettuale: non crea risorse, non sblocca funzionalità nel Gioco e non prescrive un percorso stanziale.",
         "enabled": true
+      },
+      {
+        "id": "essiccazione",
+        "title": "Essiccazione naturale",
+        "group": "Alimentazione",
+        "description": "Tecnica di conservazione delle eccedenze adatta a categorie alimentari specifiche.",
+        "kind": "trasformativa",
+        "prerequisites": [],
+        "domains": [
+          "scorte",
+          "alimentazione"
+        ],
+        "effects": [
+          {
+            "description": "Permette la tecnica nelle direttive per categoria dopo sperimentazione e scoperta.",
+            "status": "implementato",
+            "parameter": null
+          }
+        ],
+        "discovery": "Osservazione delle alterazioni alimentari, eventi e sperimentazione autorizzata.",
+        "diffusion": "pratica",
+        "implementation": "implementata",
+        "historicalNotes": "Non garantisce sicurezza assoluta, non recupera qualità perduta e resta soggetta a clima e risorse.",
+        "enabled": true
+      },
+      {
+        "id": "affumicatura",
+        "title": "Affumicatura",
+        "group": "Alimentazione",
+        "description": "Tecnica di conservazione delle eccedenze adatta a categorie alimentari specifiche.",
+        "kind": "trasformativa",
+        "prerequisites": [],
+        "domains": [
+          "scorte",
+          "alimentazione"
+        ],
+        "effects": [
+          {
+            "description": "Permette la tecnica nelle direttive per categoria dopo sperimentazione e scoperta.",
+            "status": "implementato",
+            "parameter": null
+          }
+        ],
+        "discovery": "Osservazione delle alterazioni alimentari, eventi e sperimentazione autorizzata.",
+        "diffusion": "pratica",
+        "implementation": "implementata",
+        "historicalNotes": "Non garantisce sicurezza assoluta, non recupera qualità perduta e resta soggetta a clima e risorse.",
+        "enabled": true
+      },
+      {
+        "id": "fermentazione",
+        "title": "Fermentazione alimentare",
+        "group": "Alimentazione",
+        "description": "Tecnica di conservazione delle eccedenze adatta a categorie alimentari specifiche.",
+        "kind": "trasformativa",
+        "prerequisites": [],
+        "domains": [
+          "scorte",
+          "alimentazione"
+        ],
+        "effects": [
+          {
+            "description": "Permette la tecnica nelle direttive per categoria dopo sperimentazione e scoperta.",
+            "status": "implementato",
+            "parameter": null
+          }
+        ],
+        "discovery": "Osservazione delle alterazioni alimentari, eventi e sperimentazione autorizzata.",
+        "diffusion": "pratica",
+        "implementation": "implementata",
+        "historicalNotes": "Non garantisce sicurezza assoluta, non recupera qualità perduta e resta soggetta a clima e risorse.",
+        "enabled": true
       }
     ]
   }
@@ -6859,8 +7291,32 @@ const seasonNames=['Stagione dei germogli','Stagione del sole alto','Stagione de
 const seasons=['Primavera','Estate','Autunno','Inverno'];
 /* Motore regionale trasferito dal foglio Regioni di Simulatore Mio Civ.xlsm. */
 const EXCEL_REGION_MODEL = {"source":"Simulatore Mio Civ.xlsm","version":"regioni-1","regions":{"r1":{"excelId":1,"areaKm2":1000.0,"terreno":"Prateria","clima":"Temperato","piovosita":50.0,"fertilita":50.0,"stagioneIniziale":"Primavera","collegamenti":["r2","r3"],"esplorazione":0.0,"statoConoscenza":"Sconosciuta","resources":{"commestibile":{"max":5400.0,"stock":4320.0},"foraggio":{"max":8100000.0,"stock":6480000.0},"legname":{"max":225.0,"stock":180.0},"medicinale":{"max":180.0,"stock":144.0}},"deposits":{"rame":{"stock":5000.0,"accessibilita":0.45,"scoperto":false},"stagno":{"stock":2000.0,"accessibilita":0.3,"scoperto":false},"ferro":{"stock":12000.0,"accessibilita":0.2,"scoperto":false}}},"r2":{"excelId":2,"areaKm2":500.0,"terreno":"Prateria","clima":"Temperato","piovosita":40.0,"fertilita":75.0,"stagioneIniziale":"Primavera","collegamenti":["r1","r3","r6","r7"],"esplorazione":0.0,"statoConoscenza":"Sconosciuta","resources":{"commestibile":{"max":5400.0,"stock":4320.0},"foraggio":{"max":8100000.0,"stock":6480000.0},"legname":{"max":225.0,"stock":180.0},"medicinale":{"max":180.0,"stock":144.0}},"deposits":{"rame":{"stock":0.0,"accessibilita":0.0,"scoperto":false},"stagno":{"stock":0.0,"accessibilita":0.0,"scoperto":false},"ferro":{"stock":0.0,"accessibilita":0.0,"scoperto":false}}},"r3":{"excelId":3,"areaKm2":850.0,"terreno":"Collina","clima":"Temperato","piovosita":60.0,"fertilita":80.0,"stagioneIniziale":"Primavera","collegamenti":["r1","r2","r4","r7"],"esplorazione":0.0,"statoConoscenza":"Sconosciuta","resources":{"commestibile":{"max":7344.0,"stock":5875.200000000001},"foraggio":{"max":7344000.0,"stock":5875200.0},"legname":{"max":1912.5,"stock":1530.0},"medicinale":{"max":459.0,"stock":367.20000000000005}},"deposits":{"rame":{"stock":0.0,"accessibilita":0.0,"scoperto":false},"stagno":{"stock":0.0,"accessibilita":0.0,"scoperto":false},"ferro":{"stock":0.0,"accessibilita":0.0,"scoperto":false}}},"r4":{"excelId":4,"areaKm2":2000.0,"terreno":"Montagna","clima":"Temperato","piovosita":80.0,"fertilita":60.0,"stagioneIniziale":"Primavera","collegamenti":["r3","r5","r7","r8"],"esplorazione":0.0,"statoConoscenza":"Sconosciuta","resources":{"commestibile":{"max":7560.0,"stock":6048.0},"foraggio":{"max":7560000.0,"stock":6048000.0},"legname":{"max":3600.0,"stock":2880.0},"medicinale":{"max":720.0,"stock":576.0}},"deposits":{"rame":{"stock":0.0,"accessibilita":0.0,"scoperto":false},"stagno":{"stock":0.0,"accessibilita":0.0,"scoperto":false},"ferro":{"stock":0.0,"accessibilita":0.0,"scoperto":false}}},"r5":{"excelId":5,"areaKm2":1500.0,"terreno":"Palude","clima":"Temperato","piovosita":100.0,"fertilita":100.0,"stagioneIniziale":"Primavera","collegamenti":["r4","r8"],"esplorazione":0.0,"statoConoscenza":"Sconosciuta","resources":{"commestibile":{"max":14580.0,"stock":11664.0},"foraggio":{"max":14580000.0,"stock":11664000.0},"legname":{"max":1620.0,"stock":1296.0},"medicinale":{"max":810.0,"stock":648.0}},"deposits":{"rame":{"stock":0.0,"accessibilita":0.0,"scoperto":false},"stagno":{"stock":0.0,"accessibilita":0.0,"scoperto":false},"ferro":{"stock":0.0,"accessibilita":0.0,"scoperto":false}}},"r6":{"excelId":6,"areaKm2":1700.0,"terreno":"Costa","clima":"Tropicale","piovosita":90.0,"fertilita":70.0,"stagioneIniziale":"Primavera","collegamenti":["r2","r7","r9"],"esplorazione":0.0,"statoConoscenza":"Sconosciuta","resources":{"commestibile":{"max":11016.0,"stock":8812.800000000001},"foraggio":{"max":11016000.0,"stock":8812800.0},"legname":{"max":1224.0,"stock":979.2},"medicinale":{"max":306.0,"stock":244.8}},"deposits":{"rame":{"stock":0.0,"accessibilita":0.0,"scoperto":false},"stagno":{"stock":0.0,"accessibilita":0.0,"scoperto":false},"ferro":{"stock":0.0,"accessibilita":0.0,"scoperto":false}}},"r7":{"excelId":7,"areaKm2":3000.0,"terreno":"Deserto","clima":"Arido","piovosita":5.0,"fertilita":10.0,"stagioneIniziale":"Primavera","collegamenti":["r2","r3","r4","r6","r8","r9","r10"],"esplorazione":0.0,"statoConoscenza":"Sconosciuta","resources":{"commestibile":{"max":4860.0,"stock":3888.0},"foraggio":{"max":4860000.0,"stock":3888000.0},"legname":{"max":270.0,"stock":216.0},"medicinale":{"max":270.0,"stock":216.0}},"deposits":{"rame":{"stock":0.0,"accessibilita":0.0,"scoperto":false},"stagno":{"stock":0.0,"accessibilita":0.0,"scoperto":false},"ferro":{"stock":0.0,"accessibilita":0.0,"scoperto":false}}},"r8":{"excelId":8,"areaKm2":1200.0,"terreno":"Prateria","clima":"Arido","piovosita":25.0,"fertilita":30.0,"stagioneIniziale":"Primavera","collegamenti":["r4","r5","r7","r10"],"esplorazione":0.0,"statoConoscenza":"Sconosciuta","resources":{"commestibile":{"max":12960.0,"stock":10368.0},"foraggio":{"max":19440000.0,"stock":15552000.0},"legname":{"max":540.0,"stock":432.0},"medicinale":{"max":432.0,"stock":345.6}},"deposits":{"rame":{"stock":0.0,"accessibilita":0.0,"scoperto":false},"stagno":{"stock":0.0,"accessibilita":0.0,"scoperto":false},"ferro":{"stock":0.0,"accessibilita":0.0,"scoperto":false}}},"r9":{"excelId":9,"areaKm2":800.0,"terreno":"Pianura","clima":"Freddo","piovosita":35.0,"fertilita":60.0,"stagioneIniziale":"Primavera","collegamenti":["r6","r7","r10"],"esplorazione":0.0,"statoConoscenza":"Sconosciuta","resources":{"commestibile":{"max":12960.0,"stock":10368.0},"foraggio":{"max":8640000.0,"stock":6912000.0},"legname":{"max":864.0,"stock":691.2},"medicinale":{"max":360.0,"stock":288.0}},"deposits":{"rame":{"stock":0.0,"accessibilita":0.0,"scoperto":false},"stagno":{"stock":0.0,"accessibilita":0.0,"scoperto":false},"ferro":{"stock":0.0,"accessibilita":0.0,"scoperto":false}}},"r10":{"excelId":10,"areaKm2":1300.0,"terreno":"Montagna","clima":"Artico","piovosita":10.0,"fertilita":10.0,"stagioneIniziale":"Primavera","collegamenti":["r7","r8","r9"],"esplorazione":0.0,"statoConoscenza":"Sconosciuta","resources":{"commestibile":{"max":4914.0,"stock":3931.2000000000003},"foraggio":{"max":4914000.0,"stock":3931200.0},"legname":{"max":2340.0,"stock":1872.0},"medicinale":{"max":468.0,"stock":374.40000000000003}},"deposits":{"rame":{"stock":0.0,"accessibilita":0.0,"scoperto":false},"stagno":{"stock":0.0,"accessibilita":0.0,"scoperto":false},"ferro":{"stock":0.0,"accessibilita":0.0,"scoperto":false}}}},"terrain":{"Prateria":{"commestibile":120,"foraggio":180000,"legname":5,"medicinale":4},"Pianura":{"commestibile":180,"foraggio":120000,"legname":12,"medicinale":5},"Collina":{"commestibile":96,"foraggio":96000,"legname":25,"medicinale":6},"Montagna":{"commestibile":42,"foraggio":42000,"legname":20,"medicinale":4},"Deserto":{"commestibile":18,"foraggio":18000,"legname":1,"medicinale":1},"Tundra":{"commestibile":24,"foraggio":24000,"legname":3,"medicinale":10},"Palude":{"commestibile":108,"foraggio":108000,"legname":12,"medicinale":6},"Costa":{"commestibile":72,"foraggio":72000,"legname":8,"medicinale":2}},"climateMultiplier":{"Freddo":0.5,"Temperato":1,"Tropicale":1.2,"Arido":0.2,"Artico":0.1},"seasonMultiplier":{"Primavera":1,"Estate":1.2,"Autunno":0.9,"Inverno":0.25}};
+/* Fase C: catalogo geologico regionale candidato. Non deduciamo la presenza
+ * di sale dal solo bioma o dalla vicinanza al mare: la sorgente deve essere
+ * specificata nel catalogo, e restare ignota fino all'osservazione via Atlante.
+ * Quantita astratte di risorsa, da calibrare nella fase di Estrazione. */
+const SalineGeologyCatalog={
+ r3:{kind:'rock',quantity:260,accessibility:.35,geology:'affioramento evaporitico'},
+ r6:{kind:'brine',quantity:750,accessibility:0,geology:'acqua marina, non sale cristallino'},
+ r7:{kind:'surface',quantity:430,accessibility:.78,geology:'croste evaporitiche superficiali'},
+ r8:{kind:'surface',quantity:140,accessibility:.45,geology:'deposito salino stagionale'},
+ r10:{kind:'rock',quantity:380,accessibility:.18,geology:'strato evaporitico affiorante'}
+};
+const SalineDepositEngine={
+ descriptor(id){const candidate=SalineGeologyCatalog[id];return candidate?{...candidate}:null;},
+ seed(id){
+  const d=EXCEL_REGION_MODEL.regions[id],src=this.descriptor(id);
+  if(!d||!src)return {stock:0,accessibilita:0,scoperto:false,kind:null,geology:null};
+  // Pioggia intensa puo' rendere meno accessibili le croste saline;
+  // non crea depositi ne' converte salamoia in sale solido.
+  const rain=Number(d.piovosita)||0;
+  const wetPenalty=src.kind==='surface'?Math.max(.35,1-rain/160):1;
+  return {stock:src.quantity,accessibilita:src.kind==='brine'?0:Math.round(src.accessibility*wetPenalty*1000)/1000,
+   scoperto:false,kind:src.kind,geology:src.geology};
+ }
+};
 const RegionEngine={
-  createState(id){const d=EXCEL_REGION_MODEL.regions[id];if(!d)return null;return {resources:Object.fromEntries(Object.entries(d.resources).map(([k,v])=>[k,{max:v.max,stock:v.stock}])),deposits:structuredClone?structuredClone(d.deposits):JSON.parse(JSON.stringify(d.deposits)),lastSeason:'Primavera'};},
+  createState(id){const d=EXCEL_REGION_MODEL.regions[id];if(!d)return null;return {resources:Object.fromEntries(Object.entries(d.resources).map(([k,v])=>[k,{max:v.max,stock:v.stock}])),deposits:{...(structuredClone?structuredClone(d.deposits):JSON.parse(JSON.stringify(d.deposits))),sale:SalineDepositEngine.seed(id)},lastSeason:'Primavera'};},
   ensure(region,id){if(!region.ecology)region.ecology=this.createState(id);return region.ecology;},
   knowledge(progress){return progress>=60?'Studiata':progress>=25?'Esplorata':progress>0?'Avvistata':'Sconosciuta';},
   dailyRegeneration(id,seasonName,state){
@@ -6894,6 +7350,40 @@ const RegionEngine={
  * Variabilità persistente AR(1) e PRNG locale deterministico per regione/alba.
  * Non modifica le condizioni all'interno di case, ripari, depositi, lotti o suoli.
  */
+
+// Fase B1: esposizione astratta delle scorte. Non simula il clima interno e
+// NON modifica lotti, quantità, qualità, danno o vitalità.
+// Protezioni 0..1; non costituiscono nuovi livelli tecnologici.
+const StorageExposureEngine={
+ version:1,
+ clamp(v,a,b){return Math.max(a,Math.min(b,v));},
+ thermalFactor(t){
+  if(!Number.isFinite(t))throw Error('StorageExposureEngine: temperatura non valida');
+  return t<0?.45:t<10?.65:t<20?1:t<30?1.5:2.2;
+ },
+ humidityFactor(h){
+  if(!Number.isFinite(h)||h<0||h>100)throw Error('StorageExposureEngine: umidita non valida');
+  return h<40?.75:h<60?1:h<80?1.25:1.65;
+ },
+ // E' una stima del rischio esterno residuo, non una temperatura interna.
+ // Le protezioni attenuano SOLO la quota di rischio sopra il riferimento 1.
+ // Nessuna protezione puo' rendere l'esposizione negativa.
+ evaluate(outdoor,{thermalProtection=0,humidityProtection=0}={}){
+  if(!outdoor||!Number.isFinite(outdoor.temperatureC)||!Number.isFinite(outdoor.relativeHumidityPct))
+   throw Error('StorageExposureEngine: osservazione esterna non valida');
+  const tp=this.clamp(Number(thermalProtection)||0,0,1),hp=this.clamp(Number(humidityProtection)||0,0,1);
+  const temp=this.thermalFactor(outdoor.temperatureC),humidity=this.humidityFactor(outdoor.relativeHumidityPct);
+  const attenuate=(factor,protection)=>factor>1?1+(factor-1)*(1-protection):factor;
+  const thermal=attenuate(temp,tp),moisture=attenuate(humidity,hp);
+  return Object.freeze({thermal,humidity:moisture,combined:thermal*moisture});
+ },
+ // Capienza protetta assegnata dall'esistente DedicatedStorageEngine:
+ // il calcolo non distribuisce scorte e non crea nuova capacita.
+ partition(quantity,coveredCapacity){
+  const q=Math.max(0,Number(quantity)||0),covered=Math.min(q,Math.max(0,Number(coveredCapacity)||0));
+  return {covered,uncovered:q-covered};
+ }
+};
 const EnvironmentEngine={
  version:1,
  climates:Object.freeze({
@@ -7826,9 +8316,9 @@ const TerritorialCrops={
   amount=Number(amount);if(!Number.isFinite(amount)||amount<=0)return {ok:false,reason:'Quantità non valida.'};
   if(this.availableSeeds(r,id)+1e-8<amount)return {ok:false,reason:'Non ci sono abbastanza semi identificati e freschi.'};
   const lots=FoodLotEngine.reservable(r,id).sort((a,b)=>(b.reserved||0)-(a.reserved||0)||a.createdDay-b.createdDay);
-  let left=amount;for(const lot of lots){const taken=Math.min(left,lot.quantity);lot.quantity-=taken;lot.reserved=Math.max(0,(lot.reserved||0)-taken);left-=taken;if(left<1e-9)break;}
+  let left=amount,viable=0;for(const lot of lots){const taken=Math.min(left,lot.quantity);viable+=taken*clamp(Number(lot.viability??100)/100,0,1);lot.quantity-=taken;lot.reserved=Math.max(0,(lot.reserved||0)-taken);left-=taken;if(left<1e-9)break;}
   FoodLotEngine.sync(r);
-  fields[id]={speciesId:id,seeds:amount,age:0,condition:1,pressures:{weeds:0,pests:0,animals:0,disease:0},biologicalDamage:0,startedDay:S.day,lastAdvanced:S.day,careDays:0,careWork:0,experimental:!TechnologyEngine.known('semina-intenzionale')};
+  fields[id]={speciesId:id,seeds:amount,viableSeeds:viable,age:0,condition:1,pressures:{weeds:0,pests:0,animals:0,disease:0},biologicalDamage:0,startedDay:S.day,lastAdvanced:S.day,careDays:0,careWork:0,experimental:!TechnologyEngine.known('semina-intenzionale')};
   const knowledge=TechnologyEngine.ensure('semina-intenzionale');
   if(knowledge&&!knowledge.discovered)knowledge.progress+=1;
   return {ok:true,seeds:amount,speciesId:id};
@@ -7866,7 +8356,7 @@ const TerritorialCrops={
     // per prova e alba; l'evento narrativo si limita a leggere questo fatto.
     if(r.pop>0 && !c.germinationObservedDay && c.age>=5 && c.seeds>0 && c.condition>.15
        && water>=.15 && soil>=.15){
-      const viability=clamp(.2+.45*water+.25*soil,0,.95);
+      const viability=clamp(.2+.45*water+.25*soil,0,.95)*clamp(Number(c.viableSeeds??c.seeds)/Math.max(1e-9,c.seeds),0,1);
       if(this.fluctuation(r.id||'',id,'germination',S.day)<viability){
         c.germinationObservedDay=S.day;
         if(!r.agricultureExperience||typeof r.agricultureExperience!=='object')r.agricultureExperience={};
@@ -8098,7 +8588,7 @@ const WorkEngine={
     for(const k of WORK_NAMES){
       p[k]=EconomicVBA.priority(raw[k]);
       if(k==='raccolta')active[k]=Object.values(effectiveHarvest(region.id)).some(v=>EconomicVBA.priority(v)>0);
-      else if(k==='estrazione')active[k]=EconomicVBA.priority(effectiveExtraction(region.id).materiali)>0;
+      else if(k==='estrazione'){const pref=effectiveExtraction(region.id),salt=RegionEngine.ensure(region,region.id).deposits?.sale;active[k]=EconomicVBA.priority(pref.materiali)>0||!!(salt?.scoperto&&salt.stock>0&&salt.accessibilita>0&&salt.kind!=='brine'&&EconomicVBA.priority(pref.sale)>0);}
       else if(k==='coltivazione')active[k]=(rPopHasFields(region)&&['Primavera','Estate','Autunno'].includes(seasonName)&&(!S.experimentalCarePolicy||S.experimentalCarePolicy.mode==='regular'||TechnologyEngine.known('coltivazione-semplice')));
       else if(k==='pesca')active[k]=(terrain?.pesca||0)>0;
       else active[k]=true;
@@ -8576,6 +9066,10 @@ const EXCEL_FISHING_MODEL={"params":{"inlandGrowth":0.8,"kgPerFisher":7.0,"kgPer
    solo il Gioco applica lavoro, costi e scoperta. */
 const TechnologyEngine={
  definitions:{
+  'essiccazione':{name:'Essiccazione alimentare',workShare:.10,materialAnimal:0,wood:0,material:0},
+  'affumicatura':{name:'Conservazione mediante fumo',workShare:.10,materialAnimal:0,wood:.10,material:0},
+  'salatura':{name:'Conservazione mediante sale',workShare:.10,materialAnimal:0,wood:0,material:0},
+  'fermentazione':{name:'Fermentazione alimentare',workShare:.10,materialAnimal:0,wood:0,material:0},
   'semina-intenzionale':{name:'Semina intenzionale',workShare:0,materialAnimal:0,wood:0,material:0,botanical:true},
   'coltivazione-semplice':{name:'Coltivazione semplice',workShare:0,materialAnimal:0,wood:0,material:0,botanical:true},
   'cucitura-pelli':{name:'Cucitura delle pelli',workShare:.10,materialAnimal:.35,wood:0,material:0},
@@ -9374,16 +9868,16 @@ const HealthEngine={
   // Migrazione v1.38: preserva il tempo residuo delle ferite realmente esistenti.
   if(Array.isArray(c.predatorWounds)){
    for(const old of c.predatorWounds){const remaining=Math.max(0,Math.ceil((Number(old.until)||S.day)-S.day+1));
-    if(remaining>0)c.wounds.push({severity:'lieve',remaining,origin:'predatore',species:old.species||'',created:Number(old.day)||S.day});}
+    if(remaining>0)c.wounds.push({severity:'lieve',remaining,origin:'predatore',species:old.species||'',created:Number(old.day)||S.day,ageBand:null});}
    delete c.predatorWounds;
   }
   c.wounds=c.wounds.filter(x=>x&&typeof x==='object').map(x=>({
    severity:this.kinds.includes(x.severity)?x.severity:'lieve',
    remaining:clamp(Number(x.remaining)||0,0,360),origin:String(x.origin||'incidente'),
-   species:String(x.species||''),created:Number(x.created)||S.day
+   species:String(x.species||''),created:Number(x.created)||S.day,ageBand:Number.isInteger(x.ageBand)&&x.ageBand>=0&&x.ageBand<6?x.ageBand:null
   })).filter(x=>x.remaining>0);
   if(pop!==null){const adultTotal=DemographyV119.summary(c).slice(3).reduce((n,b)=>n+b.persons,0);
-   const limit=Math.max(0,Math.min(Math.floor(Number(pop)||0),adultTotal));
+   const limit=Math.max(0,Math.floor(Number(pop)||0));
    if(c.wounds.length>limit)c.wounds=c.wounds.slice(0,limit);
   }
   if(!c.lastHealth||typeof c.lastHealth!=='object')c.lastHealth={routine:0,treatment:0,treated:0,healed:0,complications:0,day:0};
@@ -9391,12 +9885,21 @@ const HealthEngine={
  },
  add(r,severity,origin='incidente',species=''){
   const c=CivEngine.ensure(r),w=this.normalize(c,r.pop),adultTotal=DemographyV119.summary(c).slice(3).reduce((n,b)=>n+b.persons,0);
-  if(w.length>=adultTotal||!adultTotal)return false;
+  if(w.filter(x=>x.ageBand===null||x.ageBand>=3).length>=adultTotal||!adultTotal)return false;
   const kind=this.kinds.includes(severity)?severity:'lieve';
-  w.push({severity:kind,remaining:this.config.days[kind],origin,species,created:S.day});
+  w.push({severity:kind,remaining:this.config.days[kind],origin,species,created:S.day,ageBand:null});
   return true;
  },
- workersLost(c){const arr=this.normalize(c);return arr.reduce((n,w)=>n+this.config.workLoss[w.severity],0);},
+ addFood(r,severity,ageBand){
+  const c=CivEngine.ensure(r),w=this.normalize(c,r.pop),bands=DemographyV119.summary(c);
+  const idx=Math.floor(Number(ageBand));
+  if(!Number.isInteger(idx)||idx<0||idx>=bands.length)return false;
+  const occupied=w.filter(x=>x.ageBand===idx||(x.ageBand===null&&idx===3)).length;
+  if(occupied>=Math.floor(bands[idx].persons)||w.length>=r.pop)return false;
+  w.push({severity:this.kinds.includes(severity)?severity:'lieve',remaining:this.config.days[severity]||7,origin:'alimentazione',species:'',created:S.day,ageBand:idx});
+  return true;
+ },
+ workersLost(c){const arr=this.normalize(c);return arr.reduce((n,w)=>n+(w.ageBand===null||w.ageBand>=3?this.config.workLoss[w.severity]:0),0);},
  totals(c){const wounds=this.normalize(c),bySeverity={lieve:0,seria:0,grave:0};for(const w of wounds)bySeverity[w.severity]++;
   return {count:wounds.length,...bySeverity};},
  // Il personale che si trasferisce porta con sé le proprie ferite;
@@ -9437,7 +9940,7 @@ const HealthEngine={
   for(const w of wounds){
    // Un rischio di complicazioni, non un nuovo motore di malattie.
    const risk=q.complication[w.severity]*(1-coverage*(1-q.treatedComplicationFactor));
-   if(rng()<risk){complications++;fatalCandidates.push({origin:w.origin,species:w.species,created:w.created});continue;}
+   if(rng()<risk){complications++;fatalCandidates.push({origin:w.origin,species:w.species,created:w.created,ageBand:w.ageBand});continue;}
    w.remaining=Math.max(0,w.remaining-(1+extra));
    if(w.remaining<=0)healed++;else keep.push(w);
   }
@@ -9445,14 +9948,31 @@ const HealthEngine={
   if(complications>0){
    // Fallire prima di modificare le coorti se la provenienza delle ferite non e tracciabile.
    for(const [index,w] of fatalCandidates.entries())if(typeof w.origin!=='string'||!w.origin.trim()||w.origin==='unknown')throw new Error(`Salute: origine mancante per possibile decesso ${index+1} a ${r.id}, alba ${S.day}.`);
-   const removed=DemographyV119.extract(c,Math.min(complications,r.pop),'adult');
-   r.pop=DemographyV119.total(c);
-   complications=removed.length;
+   let deaths=0;const actualFatal=[];
+   for(const candidate of fatalCandidates){
+    // Le complicazioni alimentari non possono uccidere adulti al posto di bambini:
+    // usa la fascia d'eta' originaria, quando disponibile.
+    const b=candidate.ageBand;
+    if(b!==null&&b!==undefined){
+     const before=DemographyV119.summary(c)[b]?.persons||0;
+     if(before<=0)continue;
+     const sexes=DemographySex.ensure(c),band=AGE_BANDS_V119[b];
+     const first=band.from*12,last=Math.min(DemographyV119.months,band.to*12);
+     let found=-1;for(let age=first;age<last;age++)if((sexes.m[age]||0)+(sexes.f[age]||0)>0){found=age;break;}
+     if(found<0)continue;
+     if(sexes.m[found]>0)sexes.m[found]--;else sexes.f[found]--;
+     DemographySex.sync(c);deaths++;actualFatal.push(candidate);
+    }else{
+     const removed=DemographyV119.extract(c,1,'adult');
+     if(removed.length){deaths++;actualFatal.push(candidate);}
+    }
+   }
+   r.pop=DemographyV119.total(c);complications=deaths;
    if(complications){
     // FIX33: una perdita effettiva delle coorti e la sua origine sono registrate insieme.
     // Gli esiti di ferite che non hanno causato la rimozione di persone non sono decessi.
     if(fatalCandidates.length<complications)throw new Error('Salute: decessi effettivi superiori alle ferite fatali tracciate.');
-    for(const [index,w] of fatalCandidates.slice(0,complications).entries()){     if(typeof w.origin!=='string'||!w.origin.trim()||w.origin==='unknown')throw new Error(`Salute: origine mancante per decesso ${index+1} a ${r.id}, alba ${S.day}.`);
+    for(const [index,w] of actualFatal.entries()){     if(typeof w.origin!=='string'||!w.origin.trim()||w.origin==='unknown')throw new Error(`Salute: origine mancante per decesso ${index+1} a ${r.id}, alba ${S.day}.`);
      fatalOrigins[w.origin]=(fatalOrigins[w.origin]||0)+1;
      DemographySeasonEngine.recordDeath('wounds',1,r.id,{origin:w.origin,species:w.species||'',woundCreatedDay:w.created,deathDay:S.day,source:'HealthEngine.step'});
     }
@@ -9559,10 +10079,43 @@ const AdvancedThermalEngine={
  process(r,id,multiplier=1){const spec=this.processes[id];if(!spec)return {ok:false,reason:'Processo termico sconosciuto.'};if(!this.has(spec.technology))return {ok:false,reason:'Tecnologia non conosciuta: '+spec.label};multiplier=Math.max(0,Number(multiplier)||0);if(multiplier<=0)return {ok:false,reason:'Quantita non valida.'};const a=this.ensure(r),before={wood:r.wood,advanced:{...a},material:r.material,clay:r.clay},inputs={};for(const [k,v] of Object.entries(spec.input)){const need=v*multiplier,available=k==='wood'?Number(r.wood)||0:k==='material'?Number(r.material)||0:k==='clay'?Number(r.clay)||0:Number(a[k])||0;if(available+1e-8<need)return {ok:false,reason:'Risorsa insufficiente: '+k};inputs[k]=need;}const thermal=this.drawHeat(r,spec.heat*multiplier,{requireCharcoal:id==='copper'});if(!thermal.ok){r.wood=before.wood;Object.assign(a,before.advanced);r.material=before.material;r.clay=before.clay;return {ok:false,reason:'Calore insufficiente.',thermal};}for(const [k,v] of Object.entries(inputs)){if(k==='wood')r.wood-=v;else if(k==='material')r.material-=v;else if(k==='clay'){r.clay-=v;const ch=ClayEngine.ensure(r);ch.used+=v;const useKey=id==='pottery'?'pottery':id==='copper'?'metallurgy':'furnaces';ch.usedBy[useKey]=(Number(ch.usedBy[useKey])||0)+v;}else a[k]-=v;}for(const [k,v] of Object.entries(spec.output))a[k]=(Number(a[k])||0)+v*multiplier;const h=r.thermalHistory;h.requestedHeat+=thermal.requested;h.suppliedHeat+=thermal.supplied;h.deficitHeat+=thermal.deficit;h.byProcess[id]=(h.byProcess[id]||0)+multiplier;h.last={day:S.day,id,label:spec.label,multiplier,thermal,inputs,output:Object.fromEntries(Object.entries(spec.output).map(([k,v])=>[k,v*multiplier]))};return {ok:true,...h.last};},
  status(r){const a=this.ensure(r);return {stocks:a,heatAvailable:this.fuelAvailable(r),history:r.thermalHistory};}
 };
+const WoodAllocationEngine={
+ settings(){
+  const v=S.settings?.woodAllocation||{};
+  return {general:['domestic','balanced','production'].includes(v.general)?v.general:'balanced',
+          domestic:['cooking','balanced','heating'].includes(v.domestic)?v.domestic:'balanced'};
+ },
+ // La quota prenotata non e' nel saldo spendibile da edilizia, attrezzature,
+ // esperimenti e altri consumatori produttivi. Nessuna copia di risorse.
+ reserve(r,expectedFood,cold,pop){
+  const policy=this.settings(),existing=Math.max(0,Number(r.wood)||0);
+  const cooking=Math.max(0,expectedFood)*(TechnologyEngine.known('forni')?.0100:FuelEngine.cookingPerFood);
+  const heating=Math.max(0,pop)*clamp(Number(cold?.residual)||0,0,1)*clamp(Number(cold?.baseRate||0)/.00055,0,2)*FuelEngine.heatingPerExposure;
+  const expected=cooking+heating;
+  const target=expected*(policy.general==='domestic'?1:policy.general==='balanced'?.5:0);
+  const amount=Math.min(existing,target);
+  r.wood=existing-amount;
+  return {day:S.day,amount,expected,target,policy,released:false};
+ },
+ // Il legname raccolto durante l'alba entra nel medesimo bilancio.
+ // Completa la prenotazione senza superare il target ne' spendere due volte.
+ topUp(r,allocation){
+  if(!allocation||allocation.day!==S.day||allocation.released)return 0;
+  const available=Math.max(0,Number(r.wood)||0);
+  const added=Math.min(available,Math.max(0,allocation.target-allocation.amount));
+  r.wood=available-added;allocation.amount+=added;
+  return added;
+ },
+ release(r,allocation){
+  if(!allocation||allocation.day!==S.day||allocation.released)return 0;
+  r.wood=Math.max(0,Number(r.wood)||0)+allocation.amount;
+  allocation.released=true;return allocation.amount;
+ }
+};
 const FuelEngine={
  cookingPerFood:.0125,heatingPerExposure:.025,
  ensure(r){if(!r.fuelHistory||typeof r.fuelHistory!=='object')r.fuelHistory={requested:0,consumed:0,deficit:0,byPurpose:{cooking:0,heating:0},last:null};if(!r.fuelHistory.byPurpose)r.fuelHistory.byPurpose={cooking:0,heating:0};return r.fuelHistory;},
- step(r,{foodConsumed=0,cold=null,pop=0}={}){const h=this.ensure(r),cooking=Math.max(0,Number(foodConsumed)||0)*this.cookingPerFood,exposure=Math.max(0,Number(pop)||0)*clamp(Number(cold?.residual)||0,0,1)*clamp(Number(cold?.baseRate||0)/.00055,0,2),heating=exposure*this.heatingPerExposure,total=cooking+heating,used=Math.min(Math.max(0,Number(r.wood)||0),total),cookingUsed=Math.min(cooking,used),heatingUsed=Math.max(0,used-cookingUsed),cookingDeficit=Math.max(0,cooking-cookingUsed),heatingDeficit=Math.max(0,heating-heatingUsed),deficit=cookingDeficit+heatingDeficit;r.wood=Math.max(0,r.wood-used);h.requested+=total;h.consumed+=used;h.deficit+=deficit;h.byPurpose.cooking+=cookingUsed;h.byPurpose.heating+=heatingUsed;h.last={day:S.day,requested:total,consumed:used,deficit,cookingRequested:cooking,cookingConsumed:cookingUsed,cookingDeficit,heatingRequested:heating,heatingConsumed:heatingUsed,heatingDeficit};return {...h.last,cookingFactor:cooking>0?clamp(cookingUsed/cooking,0,1):1,heatingFactor:heating>0?clamp(heatingUsed/heating,0,1):1};}
+ step(r,{foodConsumed=0,cold=null,pop=0}={}){const h=this.ensure(r),cooking=Math.max(0,Number(foodConsumed)||0)*(typeof TechnologyEngine!=='undefined'&&TechnologyEngine.known('forni')?.0100:this.cookingPerFood),exposure=Math.max(0,Number(pop)||0)*clamp(Number(cold?.residual)||0,0,1)*clamp(Number(cold?.baseRate||0)/.00055,0,2),heating=exposure*this.heatingPerExposure,total=cooking+heating,used=Math.min(Math.max(0,Number(r.wood)||0),total),cookingUsed=(typeof WoodAllocationEngine==='undefined'?'cooking':WoodAllocationEngine.settings().domestic)==='heating'?Math.max(0,used-Math.min(heating,used)):(typeof WoodAllocationEngine==='undefined'?'cooking':WoodAllocationEngine.settings().domestic)==='balanced'&&total>0?used*cooking/total:Math.min(cooking,used),heatingUsed=Math.max(0,used-cookingUsed),cookingDeficit=Math.max(0,cooking-cookingUsed),heatingDeficit=Math.max(0,heating-heatingUsed),deficit=cookingDeficit+heatingDeficit;r.wood=Math.max(0,r.wood-used);h.requested+=total;h.consumed+=used;h.deficit+=deficit;h.byPurpose.cooking+=cookingUsed;h.byPurpose.heating+=heatingUsed;h.last={day:S.day,requested:total,consumed:used,deficit,cookingRequested:cooking,cookingConsumed:cookingUsed,cookingDeficit,heatingRequested:heating,heatingConsumed:heatingUsed,heatingDeficit};return {...h.last,cookingFactor:cooking>0?clamp(cookingUsed/cooking,0,1):1,heatingFactor:heating>0?clamp(heatingUsed/heating,0,1):1};}
 };
 const SeedReservePolicy={
  settings(){
@@ -9609,31 +10162,178 @@ const SeedReservePolicy={
  },
  available(r){return FoodLotEngine.ensure(r).reduce((n,lot)=>n+Math.max(0,lot.quantity-(lot.reserved||0)),0);}
 };
+/* Fase B: proprieta persistenti per lotto e deterioramento unico. Le unita di cibo
+ * restano equivalenti nutrizionali: l'essiccazione NON distrugge calorie per
+ * evaporazione. Nessuna simulazione di un clima interno. */
 const FoodLotEngine={
- methods:{fresh:{label:'Fresco',factor:1},naturalDried:{label:'Essiccato naturalmente',factor:.30},firePreserved:{label:'Conservato al fuoco',factor:.22},salted:{label:'Salato',factor:.16},fermented:{label:'Fermentato',factor:.28}},
- categoryDecay:{vegetal:.012,seedsGrains:.005,meat:.020,fish:.024,milkDairy:.030},
- climateFactor(climate,seasonName){const c=String(climate||'Temperato'),s=String(seasonName||'');let f=c==='Arido'?.72:c==='Artico'?.62:c==='Freddo'?.78:c==='Tropicale'?1.35:c==='Umido'?1.25:1;if(s==='Estate')f*=1.12;else if(s==='Inverno')f*=.82;return f;},
- ensure(r){if(!Array.isArray(r.foodLots))r.foodLots=[];r.foodLots=r.foodLots.filter(x=>x&&Number(x.quantity)>1e-8).map(x=>({source:x.source,category:x.category,method:this.methods[x.method]?x.method:'fresh',quantity:Math.max(0,Number(x.quantity)||0),createdDay:Number.isInteger(x.createdDay)?x.createdDay:S.day,...(BotanicalSpeciesCatalog[x.speciesId]?{speciesId:x.speciesId}:{}) ,reserved:clamp(Number(x.reserved)||0,0,Math.max(0,Number(x.quantity)||0))}));return r.foodLots;},
- add(r,source,category,quantity,method='fresh',speciesId=null){quantity=Math.max(0,Number(quantity)||0);if(!quantity)return;const lots=this.ensure(r),day=S.day,tag=BotanicalSpeciesCatalog[speciesId]?speciesId:null,existing=lots.find(x=>x.source===source&&x.category===category&&x.method===method&&x.createdDay===day&&(x.speciesId||null)===tag);if(existing)existing.quantity+=quantity;else lots.push({source,category,method,quantity,createdDay:day,...(tag?{speciesId:tag}:{})});},
+ methods:{fresh:{label:'Fresco',factor:1},naturalDried:{label:'Essiccato naturalmente',factor:.20},firePreserved:{label:'Conservato al fuoco',factor:.16},salted:{label:'Salato',factor:.12},fermented:{label:'Fermentato',factor:.22}},
+ categoryDecay:{vegetal:7,seedsGrains:.12,meat:32,fish:40,milkDairy:35},
+ methodAllowed:{vegetal:['naturalDried','fermented'],seedsGrains:['naturalDried'],meat:['naturalDried','firePreserved','salted'],fish:['naturalDried','firePreserved','salted'],milkDairy:['fermented']},
+ ensure(r){
+  if(!Array.isArray(r.foodLots))r.foodLots=[];
+  r.foodLots=r.foodLots.filter(x=>x&&Number(x.quantity)>1e-8).map(x=>{
+   const quantity=Math.max(0,Number(x.quantity)||0);
+   return {source:x.source,category:x.category,method:this.methods[x.method]?x.method:'fresh',quantity,
+    createdDay:Number.isInteger(x.createdDay)?x.createdDay:S.day,
+    ...(BotanicalSpeciesCatalog[x.speciesId]?{speciesId:x.speciesId}:{}),
+    reserved:clamp(Number(x.reserved)||0,0,quantity),
+    quality:clamp(Number.isFinite(Number(x.quality))?Number(x.quality):100,0,100),
+    damage:clamp(Number.isFinite(Number(x.damage))?Number(x.damage):0,0,100),
+    viability:x.category==='seedsGrains'?clamp(Number.isFinite(Number(x.viability))?Number(x.viability):100,0,100):null};
+  });return r.foodLots;
+ },
+ add(r,source,category,quantity,method='fresh',speciesId=null,condition=null){
+  quantity=Math.max(0,Number(quantity)||0);if(!quantity)return;
+  const lots=this.ensure(r),day=S.day,tag=BotanicalSpeciesCatalog[speciesId]?speciesId:null;
+  const quality=condition?.quality??100,damage=condition?.damage??0,viability=condition?.viability??100;
+  const existing=lots.find(x=>x.source===source&&x.category===category&&x.method===method&&x.createdDay===day&&(x.speciesId||null)===tag&&Math.abs(x.quality-quality)<.001&&Math.abs(x.damage-damage)<.001&&Math.abs((x.viability??100)-viability)<.001);
+  if(existing)existing.quantity+=quantity;
+  else lots.push({source,category,method,quantity,createdDay:day,...(tag?{speciesId:tag}:{}),reserved:0,quality,damage,viability:category==='seedsGrains'?viability:null});
+ },
  reservable(r,id){return this.ensure(r).filter(x=>x.category==='seedsGrains'&&x.speciesId===id&&x.method==='fresh');},
  reserved(r,id){return this.reservable(r,id).reduce((n,x)=>n+(x.reserved||0),0);},
  reserve(r,id,amount){
   if(!BotanicalSpeciesCatalog[id])return {ok:false,reason:'Specie sconosciuta.'};
   amount=Number(amount);if(!Number.isFinite(amount)||amount<0)return {ok:false,reason:'Quantità non valida.'};
   const lots=this.reservable(r,id).sort((a,b)=>a.createdDay-b.createdDay);
-  const total=lots.reduce((n,x)=>n+x.quantity,0);
-  if(amount>total+1e-8)return {ok:false,reason:'Semi insufficienti nelle scorte.'};
-  // Imposta la quantità riservata assoluta, senza duplicare alcun lotto.
-  for(const lot of lots)lot.reserved=0;
-  let remaining=amount;
-  for(const lot of lots){const take=Math.min(lot.quantity,remaining);lot.reserved=take;remaining-=take;}
-  return {ok:true,reserved:amount};
+  if(amount>lots.reduce((n,x)=>n+x.quantity,0)+1e-8)return {ok:false,reason:'Semi insufficienti nelle scorte.'};
+  for(const l of lots)l.reserved=0;
+  for(const l of lots){const take=Math.min(l.quantity,amount);l.reserved=take;amount-=take;}
+  return {ok:true,reserved:lots.reduce((n,x)=>n+(x.reserved||0),0)};
  },
- consume(r,amount){amount=Math.max(0,Number(amount)||0);const lots=this.ensure(r).sort((a,b)=>a.createdDay-b.createdDay||a.method.localeCompare(b.method));let remaining=amount,used=0;for(const lot of lots){if(remaining<=1e-9)break;const take=Math.min(Math.max(0,lot.quantity-(lot.reserved||0)),remaining);lot.quantity-=take;remaining-=take;used+=take;}r.foodLots=lots.filter(x=>x.quantity>1e-8);this.sync(r);return used;},
- decay(r,climate,seasonName,protectionFactor=1){const lots=this.ensure(r),cf=this.climateFactor(climate,seasonName),losses={total:0,byCategory:{},byMethod:{}};const policy=typeof protectionFactor==='object'&&protectionFactor!==null?protectionFactor:null;let free=policy?Math.max(0,Number(policy.capacity)||0):0;const prioritized=policy?[...lots].sort((a,b)=>{const p=x=>(x.category==='seedsGrains'&&x.speciesId&&(x.reserved||0)>1e-9)?0:(x.method==='fresh'?2:1);return p(a)-p(b)||a.createdDay-b.createdDay;}):[];const protectedAmounts=new Map();for(const lot of prioritized){if(!(lot.category==='seedsGrains'&&lot.speciesId))continue;const amount=Math.min(lot.reserved||0,free);protectedAmounts.set(lot,amount);free=Math.max(0,free-amount);}for(const lot of prioritized){const amount=Math.min(lot.quantity-(protectedAmounts.get(lot)||0),free);protectedAmounts.set(lot,(protectedAmounts.get(lot)||0)+amount);free=Math.max(0,free-amount);}for(const lot of lots){const base=this.categoryDecay[lot.category]??.012,mf=this.methods[lot.method]?.factor??1,age=Math.max(0,S.day-lot.createdDay),ageFactor=1+Math.min(.30,age/200),baseRate=base*cf*mf*ageFactor,covered=policy?(protectedAmounts.get(lot)||0):0,uncovered=Math.max(0,lot.quantity-covered),lost=policy?Math.min(lot.quantity,covered*clamp(baseRate,0,.25)+uncovered*clamp(baseRate*Math.max(1,Number(policy.uncoveredFactor)||1),0,.25)):Math.min(lot.quantity,lot.quantity*clamp(baseRate*protectionFactor,0,.25));const ratio=lot.quantity>0?lost/lot.quantity:0;lot.reserved=Math.max(0,(lot.reserved||0)*(1-ratio));lot.quantity-=lost;losses.total+=lost;losses.byCategory[lot.category]=(losses.byCategory[lot.category]||0)+lost;losses.byMethod[lot.method]=(losses.byMethod[lot.method]||0)+lost;}r.foodLots=lots.filter(x=>x.quantity>1e-8);this.sync(r);return losses;},
- transform(r,{category,method,amount,yieldFactor=1,fuel=0,work=0}={}){if(!this.methods[method]||method==='fresh')return {ok:false,reason:'Metodo di conservazione non valido.'};amount=Math.max(0,Number(amount)||0);yieldFactor=clamp(Number(yieldFactor)||0,0,1);fuel=Math.max(0,Number(fuel)||0);work=Math.max(0,Number(work)||0);const lots=this.ensure(r).filter(x=>x.category===category&&x.method==='fresh').sort((a,b)=>a.createdDay-b.createdDay),available=lots.reduce((n,x)=>n+Math.max(0,x.quantity-(x.reserved||0)),0);if(amount<=0||available+1e-8<amount)return {ok:false,reason:'Alimento fresco insufficiente.'};if((Number(r.wood)||0)+1e-8<fuel)return {ok:false,reason:'Combustibile insufficiente.'};let rem=amount;for(const lot of lots){const take=Math.min(Math.max(0,lot.quantity-(lot.reserved||0)),rem);lot.quantity-=take;rem-=take;if(take>0)this.add(r,lot.source,category,take*yieldFactor,method,lot.speciesId||null);}r.wood=Math.max(0,(Number(r.wood)||0)-fuel);r.foodLots=this.ensure(r).filter(x=>x.quantity>1e-8);this.sync(r);return {ok:true,input:amount,output:amount*yieldFactor,fuel,work,method,category};},
- sync(r){const lots=this.ensure(r),sources=FoodCompositionEngine?FoodCompositionEngine.empty(FoodCompositionEngine.sourceKeys):{},cats=FoodCompositionEngine?FoodCompositionEngine.empty(FoodCompositionEngine.categoryKeys):{};let total=0;for(const lot of lots){total+=lot.quantity;if(Object.hasOwn(sources,lot.source))sources[lot.source]+=lot.quantity;if(Object.hasOwn(cats,lot.category))cats[lot.category]+=lot.quantity;}r.food=Math.max(0,total);r.foodBySource=sources;r.foodByCategory=cats;},
- summary(r){const out={fresh:0,preserved:0,byMethod:{}};for(const lot of this.ensure(r)){out.byMethod[lot.method]=(out.byMethod[lot.method]||0)+lot.quantity;if(lot.method==='fresh')out.fresh+=lot.quantity;else out.preserved+=lot.quantity;}return out;}
+ available(r){return this.ensure(r).reduce((n,l)=>n+Math.max(0,l.quantity-(l.reserved||0)),0);},
+ consume(r,amount){
+  amount=Math.max(0,Number(amount)||0);
+  // Prima i lotti commestibili prossimi al deterioramento, non i piu freschi.
+  const lots=this.ensure(r).sort((a,b)=>{
+   // Normale: prima alimenti ragionevolmente sicuri prossimi al deterioramento.
+   // Le scorte molto deteriorate (25-44) soltanto dopo quelle piu sicure.
+   const tier=x=>(x.quality??100)<45?1:0;
+   return tier(a)-tier(b)||(a.quality??100)-(b.quality??100)||a.createdDay-b.createdDay;
+  });
+  let remaining=amount,used=0,riskMass=0;
+  for(const lot of lots){if(remaining<=1e-9)break;const take=Math.min(Math.max(0,lot.quantity-(lot.reserved||0)),remaining);lot.quantity-=take;remaining-=take;used+=take;
+   const perishable=['meat','fish','milkDairy'].includes(lot.category),q=lot.quality??100;
+   const risk=q<45?(perishable?.10:.03):q<70?(perishable?.015:.003):0;
+   riskMass+=take*Math.min(.25,risk+(lot.damage>=60?.015:0));
+  }
+  r.lastFoodMeal={day:S.day,quantity:used,riskMass};
+  r.foodLots=lots.filter(x=>x.quantity>1e-8);this.sync(r);return used;
+ },
+ qualityFactor(env,method,category,covered){
+  const outside=env&&typeof StorageExposureEngine!=='undefined'?StorageExposureEngine.evaluate(env):null;
+  const protective=env&&covered&&typeof StorageExposureEngine!=='undefined'
+   ?StorageExposureEngine.evaluate(env,{thermalProtection:.35,humidityProtection:.35}):null;
+  const v=(protective||outside)?.combined??1;
+  return v;
+ },
+ decay(r,climate,seasonName,policy=1){
+  const lots=this.ensure(r),losses={total:0,byCategory:{},byMethod:{},qualityLoss:0};
+  let free=typeof policy==='object'?Math.max(0,Number(policy.capacity)||0):0;
+  const order=[...lots].sort((a,b)=>(b.reserved||0)-(a.reserved||0)||a.createdDay-b.createdDay);
+  const allocations=new Map();
+  for(const l of order){const n=Math.min(l.quantity,free);allocations.set(l,n);free-=n;}
+  for(const l of lots){
+   const covered=allocations.get(l)||0,proportion=l.quantity>0?covered/l.quantity:0;
+   const weather=policy?.environment||null;
+   const exposed=this.qualityFactor(weather,l.method,l.category,false);
+   const sheltered=this.qualityFactor(weather,l.method,l.category,true);
+   const ambient=weather?(1-proportion)*exposed+proportion*sheltered:1;
+   const points=this.categoryDecay[l.category]??7;
+   const delta=points*ambient*(this.methods[l.method]?.factor??1);
+   l.damage=clamp(l.damage+Math.min(100,delta*.8),0,100);
+   const loss=Math.min(l.quality,delta*(l.damage>=50?1.10:1));
+   l.quality=clamp(l.quality-loss,0,100);losses.qualityLoss+=loss*l.quantity;
+   if(l.category==='seedsGrains'){
+    const yearly=weather?(ambient>=2?.25:ambient>=1.3?.10:ambient>=.8?.07:.02):.07;
+    l.viability=clamp(l.viability*Math.pow(1-yearly,1/360),0,100);
+   }
+   if(l.quality<25||((l.category==='meat'||l.category==='fish'||l.category==='milkDairy')&&l.damage>=80)){
+    const lost=l.quantity;losses.total+=lost;
+    losses.byCategory[l.category]=(losses.byCategory[l.category]||0)+lost;
+    losses.byMethod[l.method]=(losses.byMethod[l.method]||0)+lost;
+    l.quantity=0;l.reserved=0;
+   }
+  }
+  r.foodLots=lots.filter(x=>x.quantity>1e-8);this.sync(r);return losses;
+ },
+ transform(r,{category,method,amount,yieldFactor=1,fuel=0,work=0}={}){
+  if(!this.methods[method]||method==='fresh'||!this.methodAllowed[category]?.includes(method))return {ok:false,reason:'Metodo non compatibile.'};
+  amount=Math.max(0,Number(amount)||0);fuel=Math.max(0,Number(fuel)||0);
+  const lots=this.ensure(r).filter(x=>x.category===category&&x.method==='fresh'&&x.quality>=45).sort((a,b)=>a.quality-b.quality);
+  const available=lots.reduce((n,x)=>n+Math.max(0,x.quantity-(x.reserved||0)),0);
+  if(amount<=0||available+1e-8<amount)return {ok:false,reason:'Eccedenza idonea insufficiente.'};
+  if((Number(r.wood)||0)+1e-8<fuel)return {ok:false,reason:'Combustibile insufficiente.'};
+  const saltNeed=method==='salted'?amount*.1:0;
+  if(saltNeed>0&&(Number(r.salt)||0)+1e-8<saltNeed)return {ok:false,reason:'Sale insufficiente.'};
+  let left=amount;const outputs=[];
+  for(const lot of lots){const take=Math.min(Math.max(0,lot.quantity-(lot.reserved||0)),left);lot.quantity-=take;left-=take;if(take>0)outputs.push({source:lot.source,amount:take,speciesId:lot.speciesId||null,quality:lot.quality,damage:lot.damage,viability:method==='naturalDried'?lot.viability:0});}
+  r.foodLots=this.ensure(r).filter(x=>x.quantity>1e-8);
+  for(const o of outputs)this.add(r,o.source,category,o.amount,method,o.speciesId,{quality:o.quality,damage:o.damage,viability:o.viability});
+  r.wood=Math.max(0,(Number(r.wood)||0)-fuel);
+  if(saltNeed>0)r.salt=Math.max(0,(Number(r.salt)||0)-saltNeed);
+  r.foodLots=this.ensure(r).filter(x=>x.quantity>1e-8);this.sync(r);
+  return {ok:true,input:amount,output:amount,fuel,work,method,category};
+ },
+ methodKnown(method){
+  // Non anticipare tecniche. Mappature esplicite estendibili attraverso TechnologyEngine.
+  const tech={naturalDried:'essiccazione',firePreserved:'affumicatura',salted:'salatura',fermented:'fermentazione'};
+  return !!(tech[method]&&typeof TechnologyEngine!=='undefined'&&TechnologyEngine.known(tech[method]));
+ },
+ preserveSurplus(r,pop,settings,weather){
+  const pref=settings?.foodPreservation||{},capacity=Math.max(0,Number(pop)||0)*.5;
+  let remaining=capacity,processed=0;
+  for(const cat of ['fish','meat','milkDairy','vegetal','seedsGrains']){
+   const method=pref[cat]||'fresh';if(method==='fresh'||!this.methodAllowed[cat]?.includes(method)||!this.methodKnown(method))continue;
+   const suitable=!weather||method!=='naturalDried'||weather.relativeHumidityPct<80;
+   if(!suitable)continue;
+   const eligible=this.ensure(r).filter(l=>l.category===cat&&l.method==='fresh'&&l.quality>=45).reduce((n,l)=>n+Math.max(0,l.quantity-(l.reserved||0)),0);
+   const amount=Math.min(remaining,eligible);
+   const fuel=method==='firePreserved'?amount*.0125:0;
+   const feasible=Math.min(fuel?Math.min(amount,(Number(r.wood)||0)/.0125):amount,method==='salted'?(Number(r.salt)||0)/.1:amount);
+   if(feasible<=1e-8)continue;
+   const result=this.transform(r,{category:cat,method,amount:feasible,fuel:method==='firePreserved'?feasible*.0125:0});
+   if(result.ok){remaining-=feasible;processed+=feasible;}
+  }
+  return {capacity,processed};
+ },
+ sync(r){const lots=this.ensure(r),sources=FoodCompositionEngine?FoodCompositionEngine.empty(FoodCompositionEngine.sourceKeys):{},cats=FoodCompositionEngine?FoodCompositionEngine.empty(FoodCompositionEngine.categoryKeys):{};let total=0;for(const l of lots){total+=l.quantity;if(Object.hasOwn(sources,l.source))sources[l.source]+=l.quantity;if(Object.hasOwn(cats,l.category))cats[l.category]+=l.quantity;}r.food=Math.max(0,total);r.foodBySource=sources;r.foodByCategory=cats;},
+ summary(r){const out={fresh:0,preserved:0,byMethod:{}};for(const l of this.ensure(r)){out.byMethod[l.method]=(out.byMethod[l.method]||0)+l.quantity;if(l.method==='fresh')out.fresh+=l.quantity;else out.preserved+=l.quantity;}return out;}
+};
+/* Rischio alimentare quotidiano aggregato: solo ferite lievi nel motore sanitario
+ * esistente, nessun decesso immediato, nessuna ferita duplicata nella stessa alba.
+ * La cottura attenua solo il rischio trattabile, non rende edibile uno scarto. */
+/* Esposizione alimentare per coorti: usa esclusivamente HealthEngine per
+ * le conseguenze e la cura. Estrae un numero di casi, non un solo dado regionale. */
+const FoodSafetyEngine={
+ step(r,fuel){
+  const meal=r.lastFoodMeal;
+  if(!meal||meal.day!==S.day||r.lastFoodSafetyDay===S.day||meal.quantity<=0)return {risk:0,cases:0,bySeverity:{lieve:0,seria:0,grave:0}};
+  r.lastFoodSafetyDay=S.day;
+  const cooked=clamp(Number(fuel?.cookingFactor)||0,0,1);
+  const treatment=typeof TechnologyEngine!=='undefined'&&TechnologyEngine.known('forni')?.70:.50;
+  const risk=clamp(meal.riskMass/meal.quantity*(1-cooked*treatment),0,.25);
+  const c=CivEngine.ensure(r),bands=DemographyV119.summary(c),sum={lieve:0,seria:0,grave:0};
+  if(risk<=0)return {risk,cases:0,bySeverity:sum,ill:false};
+  const seed=S.world?.seed??'EXCEL-10';
+  let cases=0;
+  const vulnerability=[1.6,1.35,1.15,1,1.15,1.5];
+  const sample=(band,person)=>typeof EnvironmentEngine!=='undefined'?EnvironmentEngine.random(seed,r.id,S.day,'food-safety-'+band+'-'+person):Math.random();
+  for(let b=0;b<bands.length;b++){
+   const available=Math.max(0,Math.floor(bands[b].persons));
+   const probability=clamp(risk*vulnerability[b],0,.50);
+   for(let n=0;n<available;n++){
+    const x=sample(b,n);
+    if(x>=probability)continue;
+    // Malesseri seri e gravi poco comuni; più probabili nelle età vulnerabili.
+    const severe=sample(b,'severity-'+n),grave=severe<.015*vulnerability[b];
+    const seria=!grave&&severe<.12*vulnerability[b];
+    const kind=grave?'grave':seria?'seria':'lieve';
+    if(typeof HealthEngine!=='undefined'&&HealthEngine.addFood(r,kind,b)){sum[kind]++;cases++;}
+   }
+  }
+  return {risk,cases,bySeverity:sum,ill:cases>0};
+ }
 };
 const FoodCompositionEngine={
  sourceKeys:['gathering','hunting','fishing','livestock','agriculture'],
@@ -9711,6 +10411,9 @@ const CivEngine={
     DemographyV119.advance(c,S.day);
     if(NutritionCohorts.active())NutritionCohorts.advance(c,S.day);
     const popStart=r.pop,foodStart=r.food,moraleBeforeDay=c.morale;
+    const woodLedger={day:S.day,opening:Math.max(0,Number(r.wood)||0),gathered:0,entries:[],closing:null};
+    const recordWood=(activity,before,after,work=0,output=0)=>{const delta=before-after;if(!Number.isFinite(delta)||!Number.isFinite(work)||!Number.isFinite(output))throw Error('Legna: valore non finito '+activity);woodLedger.entries.push({activity,spent:Math.max(0,delta),gained:Math.max(0,-delta),work:Math.max(0,work),output:Math.max(0,output)});};
+    const woodAllocation=WoodAllocationEngine.reserve(r,this.ration(c),{baseRate:ColdExposureEngine.dailyRisk(terrain,seasonName),residual:1},popStart);
     const stockPlan=StockEngine.plan(id,this.ration(c),foodStart,seasonName);
     // V20.6: gli esploratori sono assenti come PERSONE. Il prototipo li ha già
     // rimossi da r.pop al momento della partenza; non vanno sottratti due volte.
@@ -9724,6 +10427,8 @@ const CivEngine={
     // Prenotazione effettiva PRIMA del piano lavorativo: nessuna doppia
      // assegnazione ai ripari e alle normali mansioni.
      const emergency=EmergencyShelterEngine.step(r,c,terrain,seasonName,work);
+     recordWood('ripari-emergenza',woodLedger.opening-woodAllocation.amount,r.wood,emergency.workUsed,emergency.built);
+     if(Math.abs((woodLedger.entries.at(-1)?.spent||0)-(emergency.storedUsed||0))>1e-5)throw Error('Ripari: legna depositata non riconciliata');
      // La preparazione e lo smontaggio impegnano gli abitanti idonei prima della distribuzione dei mestieri.
      EquipmentEngine.ensure(c);
      const dismantleTarget=Math.min(c.shelterDismantleTarget||0,c.infrastructure.ripari||0);
@@ -9740,7 +10445,9 @@ const CivEngine={
       }else note('avviso','Avvicinamento rinviato','Lavoro disponibile nelle coorti autorizzate insufficiente: nessun materiale consumato.',id);
     }
     // I materiali vengono recuperati con lavoro collettivo riservato, non con la quota Artigianato.
+    const woodBeforeDismantle=r.wood;
     const dismantling=EquipmentEngine.dismantleShelters(r,c,commonWork);
+    recordWood('smontaggio-ripari',woodBeforeDismantle,r.wood,dismantling.workUsed,dismantling.removed);
     const predatorWork=PredatorIncidentEngine.applyWork(c,shares);
     const used=Object.values(shares).reduce((a,b)=>a+b,0)+(plan.directReserved||0)+emergency.workUsed+dismantling.workUsed;
     const equipment=EquipmentEngine.prepare(c,shares);
@@ -9778,10 +10485,20 @@ const CivEngine={
     const woodGather=gathering.production.legname;
     const medicineGather=gathering.production.medicinali;
     FiberEngine.gather(r,gathering.production);
-    const extractionPrefs=effectiveExtraction(id),commonWeight=EconomicVBA.weight(extractionPrefs.materiali),clayKnown=ClayEngine.known(r,terrain),clayWeight=clayKnown?EconomicVBA.weight(extractionPrefs.argilla):0,stoneKnown=StoneEngine.known(r,terrain),stoneWeight=stoneKnown?EconomicVBA.weight(extractionPrefs.pietra):0,extractionWeight=commonWeight+clayWeight+stoneWeight,extractionCommonWork=extractionWeight>0?(shares.estrazione||0)*commonWeight/extractionWeight:0,clayWork=extractionWeight>0?(shares.estrazione||0)*clayWeight/extractionWeight:0,stoneWork=extractionWeight>0?(shares.estrazione||0)*stoneWeight/extractionWeight:0;
+    const extractionPrefs=effectiveExtraction(id),commonWeight=EconomicVBA.weight(extractionPrefs.materiali),clayKnown=ClayEngine.known(r,terrain),clayWeight=clayKnown?EconomicVBA.weight(extractionPrefs.argilla):0,stoneKnown=StoneEngine.known(r,terrain),stoneWeight=stoneKnown?EconomicVBA.weight(extractionPrefs.pietra):0;
+    const saline=RegionEngine.ensure(r,id).deposits?.sale;
+    const salineKnown=!!(saline?.scoperto&&saline.stock>0&&saline.accessibilita>0&&saline.kind!=='brine');
+    const saltWeight=salineKnown?EconomicVBA.weight(extractionPrefs.sale):0;
+    const extractionWeight=commonWeight+clayWeight+stoneWeight+saltWeight;
+    const extractionCommonWork=extractionWeight>0?(shares.estrazione||0)*commonWeight/extractionWeight:0;
+    const clayWork=extractionWeight>0?(shares.estrazione||0)*clayWeight/extractionWeight:0;
+    const stoneWork=extractionWeight>0?(shares.estrazione||0)*stoneWeight/extractionWeight:0;
+    const saltWork=extractionWeight>0?(shares.estrazione||0)*saltWeight/extractionWeight:0;
     const extracted=extractionCommonWork*tool('estrazione')*tt.materiali*tt.accessibilita*.18;
     const clayExtracted=clayKnown?ClayEngine.extract(r,terrain,clayWork,tool('estrazione')):0;
     const stoneExtracted=stoneKnown?StoneEngine.extract(r,terrain,stoneWork,tool('estrazione')):0;
+    const saltExtracted=salineKnown?Math.min(saline.stock,Math.max(0,saltWork)*tool('estrazione')*saline.accessibilita*.18):0;
+    if(saltExtracted>0){saline.stock-=saltExtracted;r.salt=Math.max(0,Number(r.salt)||0)+saltExtracted;}
     // I campi territoriali sono l'unica fonte agricola; la mietitura è
     // conteggiata da TerritorialCrops.step dopo il lavoro dell'alba.
     const harvest=0;
@@ -9793,6 +10510,8 @@ const CivEngine={
     r.material=Math.max(0,r.material+newMaterials);
      r.animalMaterial=Math.min(r.material,Math.max(0,r.animalMaterial||0)+Math.max(0,hunt.materials)+Math.max(0,livestockEarly.materials));
     r.wood+=woodGather;r.medicinal+=medicineGather;
+    woodLedger.gathered+=woodGather;
+    WoodAllocationEngine.topUp(r,woodAllocation);
     const health=HealthEngine.step(r);
     // modEconomia: usura/bonus attrezzature e produzione simultanea di 8 categorie
     // e 3 infrastrutture, rispettando priorità, lotti e disponibilità materiali.
@@ -9802,9 +10521,15 @@ const CivEngine={
     const shelterAfterWear=Math.max(0,Number(c.infrastructure?.ripari)||0);
     const shelterWearToday=Math.max(0,(Number(infrastructureBefore.ripari)||0)-shelterAfterWear);
     const rudimentaryBeforeCraft=Math.max(0,Number(c.clothing?.rudimentary)||0);
+    const woodBeforeExperiments=r.wood;
     const experiments=TechnologyEngine.experiment(r,c,shares);
+    recordWood('sperimentazioni',woodBeforeExperiments,r.wood,experiments.workUsed,experiments.results?.length||0);
+    if(Math.abs((woodLedger.entries.at(-1)?.spent||0)-(experiments.woodUsed||0))>1e-5)throw Error('Sperimentazioni: legna non riconciliata');
     equipment.target.artigianato=Math.max(0,(equipment.target.artigianato||0)-experiments.workUsed);
+    const woodBeforeCraft=r.wood;
     const craft=EquipmentEngine.craft(r,c,shares,equipment,herdPlan.containmentLoad);
+    recordWood('attrezzature-abitazioni',woodBeforeCraft,r.wood,craft.artisansUsed,craft.production+craft.construction);
+    if(Math.abs((woodLedger.entries.at(-1)?.spent||0)-(craft.woodUsed||0))>1e-5)throw Error('Edilizia e attrezzature: legna non riconciliata');
     craft.dismantling=dismantling;
     const clothing={...craft.clothing,distribution:null};
     const discovery=ClothingDiscovery.step({animalGained:Math.max(0,hunt.materials)+Math.max(0,livestockEarly.materials),
@@ -9869,7 +10594,12 @@ const CivEngine={
       *(NutritionCohorts.active()?NutritionCohorts.fertilityFactor(c):HungerEngine.fertilityFactor(c))*clamp(.95+c.morale/1000,.95,1.05);
     const housingCoverage=popStart?clamp(c.infrastructure.abitazioni/popStart,0,1):1;
     const cold=ColdExposureEngine.step(c,terrain,seasonName,popStart);
+    WoodAllocationEngine.release(r,woodAllocation);
+    const woodBeforeFuel=r.wood;
     const fuel=FuelEngine.step(r,{foodConsumed:consumed,cold,pop:popStart});
+    recordWood('cottura-riscaldamento',woodBeforeFuel,r.wood,0,0);
+    if(Math.abs((woodLedger.entries.at(-1)?.spent||0)-(fuel.consumed||0))>1e-5)throw Error('Combustibile domestico: legna non riconciliata');
+    const foodSafety=FoodSafetyEngine.step(r,fuel);c.lastFoodSafety=foodSafety;
     // La scarsita di combustibile aggrava soltanto l'esposizione residua gia calcolata.
     if(fuel.heatingDeficit>0){const heatShortfall=1-fuel.heatingFactor;c.coldExposureDebt=clamp((Number(c.coldExposureDebt)||0)+heatShortfall*Math.max(.03,cold.residual*.10),0,30);cold.rate=clamp(cold.rate*(1+heatShortfall*.35),0,1);cold.fuelHeatingFactor=fuel.heatingFactor;}
     // Il deficit della singola alba aggiorna uno stato persistente:
@@ -9897,7 +10627,25 @@ const CivEngine={
       Math.max(0,foodBeforeDecay-protectedAfterMeals),surplusProduced):0;
     const reserveBeforeDecay=Math.min(foodBeforeDecay,protectedAfterMeals+reserveAdded);
     const storageAllocation=DedicatedStorageEngine.allocate(r,c);
-    const lotDecay=FoodLotEngine.decay(r,terrain.clima,seasonName,{capacity:storageAllocation.capacity,uncoveredFactor:x.uncoveredDecayFactor}),foodDecay=lotDecay.total;
+    const weather=typeof EnvironmentEngine!=='undefined'?EnvironmentEngine.read(S.environment,r.id):null;
+    const woodBeforePreservation=r.wood;
+    const preservation=FoodLotEngine.preserveSurplus(r,need,S.settings,weather);
+    recordWood('conservazione-alimenti',woodBeforePreservation,r.wood,0,preservation.processed);
+    if(woodLedger.entries.at(-1).spent>1e-8&&!(preservation.processed>1e-8))throw Error('Conservazione: legna spesa senza trattamento');
+    woodLedger.closing=Math.max(0,Number(r.wood)||0);
+    const spentWood=woodLedger.entries.reduce((n,e)=>n+e.spent,0),gainedWood=woodLedger.entries.reduce((n,e)=>n+e.gained,0);
+    const untracked=woodLedger.opening+woodLedger.gathered+gainedWood-spentWood-woodLedger.closing;
+    woodLedger.unattributed=untracked;
+    if(!Number.isFinite(untracked)||Math.abs(untracked)>1e-5)throw Error('Registro legna incoerente a '+r.id+' alba '+S.day+': '+untracked);
+    c.lastWoodLedger=woodLedger;
+    const lotDecay=FoodLotEngine.decay(r,terrain.clima,seasonName,{capacity:storageAllocation.capacity,environment:weather}),foodDecay=lotDecay.total;
+    c.lastPreservation=preservation;
+    // Esperienza reale, non conoscenza automatica: i lotti esposti sono osservabili.
+    if(r.pop>0&&lotDecay.qualityLoss>1e-8){
+     if(!r.foodPreservationExperience)r.foodPreservationExperience={observedDays:0,lossObserved:0,lastDay:0};
+     const h=r.foodPreservationExperience;
+     if(h.lastDay!==S.day){h.observedDays++;h.lossObserved+=lotDecay.qualityLoss;h.lastDay=S.day;}
+    }
     const forageProtected=storageAllocation.forage;
     const forageDecay=x.forageDecay*(Math.min(r.forage,forageProtected)+Math.max(0,r.forage-forageProtected)*x.uncoveredDecayFactor);
     c.lastStorage={capacity:storageAllocation.capacity,foodProtected:storageAllocation.food,forageProtected:Math.min(r.forage,forageProtected),foodUnprotected:storageAllocation.unprotectedFood,forageUnprotected:Math.max(0,r.forage-forageProtected)};
@@ -10671,6 +11419,19 @@ function knowledgeNarrative(d,r,key,level){
  const aggressive=Object.entries(r.faunaState?.populations||{}).filter(([n,p])=>(p.value||0)>=1&&(EXCEL_FAUNA_MODEL.species[n]?.aggressivita||0)>=30).length,t=EXCEL_CIV_MODEL.terrain[terrain]||{},issues=[];if((t.accessibilita||1)<.55)issues.push(terrain==='Palude'?'terreno cedevole e passaggi difficili':terrain==='Montagna'?'pendii ripidi e passaggi impervi':'terreno difficile da attraversare');if(climate==='Artico'||climate==='Freddo')issues.push('temperature rigide');if(climate==='Arido')issues.push('scarsità d’acqua e forte esposizione');if(aggressive)issues.push('indizi di fauna potenzialmente pericolosa');return level===1?(issues.length?`Sono emerse alcune difficoltà: ${issues.join(', ')}. Il quadro complessivo dei rischi resta incompleto.`:'Non sono emersi pericoli evidenti, ma il quadro dei rischi resta incompleto.'):`L’attraversamento ${terrain==='Montagna'?'richiede di affrontare pendii e passaggi impervi':terrain==='Palude'?'è rallentato dal terreno cedevole e dai passaggi incerti':terrain==='Deserto'?'espone il gruppo alla scarsità d’acqua e alla mancanza di riparo':terrain==='Tundra'?'è reso difficile dal freddo e dalla scarsa protezione':terrain==='Costa'?'permette di avanzare seguendo i tratti più aperti tra la vegetazione costiera':'non presenta ostacoli naturali rilevanti oltre alle normali difficoltà del viaggio'}${aggressive?`; restano inoltre indizi di fauna potenzialmente pericolosa`:''}.`;
 }
 function normalizeReportText(t){return String(t||'').replace(/\s+/g,' ').trim().toLowerCase().replace(/[.;:,]+$/,'');}
+/* Il riconoscimento di una fonte salina e' una conseguenza della ricognizione
+ * dei materiali, non una scoperta tecnologica ne' un evento obbligatorio.
+ * I depositi rocciosi richiedono indagini piu' approfondite delle croste
+ * superficiali. La salamoia puo' essere riconosciuta ma non estratta. */
+function recognizeSaltFromExploration(r){
+ const deposit=r?.ecology?.deposits?.sale;
+ if(!deposit||deposit.stock<=0||deposit.scoperto)return false;
+ const level=Number(r.knowledge?.materiali?.level)||0;
+ const minimum=deposit.kind==='rock'?2:1;
+ if(level<minimum)return false;
+ deposit.scoperto=true;
+ return true;
+}
 function advanceKnowledgeFromExpedition(e,r,d){
  const k=ensureKnowledge(r),thresholds=[0,12,30,62],rows=[],objective=e.objective||'generale',weights=(EXP_OBJECTIVES[objective]||EXP_OBJECTIVES.generale).weights;
  for(const key of KNOWLEDGE_KEYS){const before=k[key].level,beforeProgress=k[key].progress,gain=expeditionKnowledgeGain(e,d,r,key),candidate=before<3&&beforeProgress+gain>=thresholds[before+1];rows.push({key,before,beforeProgress,gain,candidate,weight:weights[key]||0});}
@@ -10682,6 +11443,7 @@ function advanceKnowledgeFromExpedition(e,r,d){
  if(objective==='pericoli')eligible.sort((a,b)=>({pericoli:0,territorio:1,percorsi:2}[a.key]??3)-({pericoli:0,territorio:1,percorsi:2}[b.key]??3));
  const allowed=new Set((objective==='pericoli'?eligible:eligible.sort((a,b)=>b.weight*b.gain-a.weight*a.gain)).slice(0,maxAdvances).map(x=>x.key)),changes=[];
  for(const row of rows){const x=k[row.key],next=thresholds[Math.min(3,row.before+1)];x.progress+=row.gain;if(row.candidate&&!allowed.has(row.key))x.progress=Math.min(x.progress,next-.01);while(x.level<3&&x.progress>=thresholds[x.level+1])x.level++;if(x.level>row.before){const beforeText=knowledgeNarrative(d,r,row.key,row.before),afterText=knowledgeNarrative(d,r,row.key,x.level);changes.push({key:row.key,from:row.before,to:x.level,beforeProgress:row.beforeProgress,afterProgress:x.progress,beforeText,afterText,text:afterText,narrativeChanged:normalizeReportText(beforeText)!==normalizeReportText(afterText)});}x.lastObserved=S.day;x.reliability=clamp(.45+.15*x.level,0,1);}
+ recognizeSaltFromExploration(r);
  r.known=derivedKnownLevel(r);r.lastObserved=S.day;r.observedFlora=r.flora;return changes;
 }
 
@@ -12140,12 +12902,13 @@ const EventAdapter={
 
   if(key.startsWith('civ.tecnologia_')){
     const id=key.slice('civ.tecnologia_'.length).replaceAll('_','-');
-    if(!['cucitura-pelli','prime-abitazioni','ripari-durevoli'].includes(id))return undefined;
+    if(!['cucitura-pelli','prime-abitazioni','ripari-durevoli','essiccazione','affumicatura','salatura','fermentazione'].includes(id))return undefined;
     return TechnologyEngine.known(id);
   }
   if(key.startsWith('regione.esperienza_')||key==='regione.ripari_capacita'){
     const rr=reg(ctx.regionId);if(!rr||!(rr.pop>0))return undefined;
     if(key==='regione.ripari_capacita')return Math.max(0,Number(rr.civ?.infrastructure?.ripari)||0);
+    if(key==='regione.esperienza_conservazione_albe')return Math.max(0,Number(rr.foodPreservationExperience?.observedDays)||0);
     const code=key.slice('regione.esperienza_'.length);
     const mapping={pelli_recuperate:'animalRecovered',pelli_manufatti:'roughProduced',pelli_albe:'roughDays',ripari_costruiti:'shelterBuilt',ripari_lavoro:'shelterWork',ripari_smontati:'shelterDismantled',ripari_albe_smontaggio:'dismantleDays',ripari_materiali_recuperati:'recoveredMaterials',ripari_albe_recupero:'recoveryDays',ripari_albe_occupazione:'shelterOccupiedDays'};
     if(!Object.hasOwn(mapping,code))return undefined;
@@ -12585,6 +13348,11 @@ Object.assign(UnifiedConditionBridge511.specs,{
 });
 
 Object.assign(UnifiedConditionBridge511.specs,{
+ 'regione.esperienza_conservazione_albe':{type:'number',scope:'regional',label:'Albe di esperienza sulla conservazione',group:'Esperienza tecnologica'},
+ 'civ.tecnologia_essiccazione':{type:'boolean',scope:'global',label:'Essiccazione conosciuta',group:'Esperienza tecnologica'},
+ 'civ.tecnologia_affumicatura':{type:'boolean',scope:'global',label:'Affumicatura conosciuta',group:'Esperienza tecnologica'},
+ 'civ.tecnologia_salatura':{type:'boolean',scope:'global',label:'Salatura conosciuta',group:'Esperienza tecnologica'},
+ 'civ.tecnologia_fermentazione':{type:'boolean',scope:'global',label:'Fermentazione conosciuta',group:'Esperienza tecnologica'},
  'regione.esperienza_pelli_recuperate':{type:'number',scope:'regional',label:'regione.esperienza_pelli_recuperate',group:'Esperienza tecnologica'},
  'regione.esperienza_pelli_manufatti':{type:'number',scope:'regional',label:'regione.esperienza_pelli_manufatti',group:'Esperienza tecnologica'},
  'regione.esperienza_pelli_albe':{type:'number',scope:'regional',label:'regione.esperienza_pelli_albe',group:'Esperienza tecnologica'},
@@ -13425,13 +14193,13 @@ const UnifiedCatalogRules44={
       }
       if(a?.op==='technology.experiment.unlock'){
        if(raw.schema!==this.schema||!this.exact(a,['op','technology'])||
-          !['cucitura-pelli','prime-abitazioni','ripari-durevoli','depositi-dedicati','semina-intenzionale'].includes(a.technology))
+          !['cucitura-pelli','prime-abitazioni','ripari-durevoli','depositi-dedicati','semina-intenzionale','essiccazione','affumicatura','salatura','fermentazione'].includes(a.technology))
         throw Error('Sblocco sperimentazione non valido: '+e.id);
        continue;
       }
       if(a?.op==='technology.progress.gain'){
        if(raw.schema!==this.schema||!this.exact(a,['op','technology','value'])||
-          !['cucitura-pelli','prime-abitazioni','ripari-durevoli','depositi-dedicati','semina-intenzionale'].includes(a.technology)||
+          !['cucitura-pelli','prime-abitazioni','ripari-durevoli','depositi-dedicati','semina-intenzionale','essiccazione','affumicatura','salatura','fermentazione'].includes(a.technology)||
           !Number.isInteger(a.value)||a.value<1||a.value>2)
         throw Error('Progresso tecnologico non valido: '+e.id);
        continue;
@@ -14734,7 +15502,7 @@ function localDirectivesHtml(id){const r=reg(id);if(!r?.local)return '';
  return `<div class="local-regional-controls"><p class="local-desc">Modifica soltanto le eccezioni di questa regione. Le voci «Generale» seguiranno sempre le direttive della civiltà.</p>`+
  localGroupHtml(id,'priorities','ATTIVITÀ',acts,S.priorities)+
  localGroupHtml(id,'harvest','RACCOLTA PER RISORSA',Object.entries(GOODS),S.harvest)+
- localGroupHtml(id,'extraction','ESTRAZIONE MATERIALI', [['materiali','Materiali comuni']],S.extraction)+
+ localGroupHtml(id,'extraction','ESTRAZIONE MATERIALI', [['materiali','Materiali comuni'],...(reg(id)?.ecology?.deposits?.sale?.scoperto?[['sale','Sale naturale']]:[])],S.extraction)+
  (known.length?localGroupHtml(id,'hunt','CACCIA PER SPECIE · CONOSCENZE STORICHE',known.map(n=>[n,n]),S.hunt):'<p class="local-desc">Non sono ancora state identificate specie cacciabili in questa regione.</p>')+
  `<div class="local-group">POLITICA DELLE SCORTE</div><select class="modal-select" data-local-kind="policy" data-local-region="${esc(id)}"><option value="inherit" ${pol==null?'selected':''}>↳ Generale (${esc(POLICY.find(x=>x[0]===S.policy)?.[1]||S.policy)})</option>${POLICY.filter(([p])=>StockEngine.known(p)).map(([p,label])=>`<option value="${p}" ${pol===p?'selected':''}>${esc(label)}</option>`).join('')}</select></div>`;
 }
@@ -15011,8 +15779,9 @@ const WorkTutorial={
    if(!this.knownHuntable().includes(key))return;
    S.hunt[key]=huntPriority(n);
   }else if(kind==='extraction'){
-   if(!S.unlocked?.estrazione||key!=='materiali')return;
-   S.extraction.materiali=huntPriority(n);
+   if(!S.unlocked?.estrazione||!['materiali','sale'].includes(key))return;
+   if(key==='sale'&&!Object.values(S.regions).some(r=>r.pop>0&&r.ecology?.deposits?.sale?.scoperto))return;
+   S.extraction[key]=huntPriority(n);
   }else if(kind==='equipment'){
    // Le priorità delle attrezzature sono proprie di ciascun campo.
    if(!regionId||!setCraftPriority(regionId,'equipment',key,n))return;
@@ -15030,7 +15799,7 @@ const WorkTutorial={
   if(kind==='activity')data=allowedActions().map(k=>[k,ACTIVITIES[k]?.[0]||k,Number(S.priorities[k])||0]);
   if(kind==='harvest')data=['commestibile','foraggio','legname','medicinali'].map(k=>[k,GOODS[k]||k,Number(S.harvest[k])||0]);
   if(kind==='hunt')data=this.knownHuntable().map(k=>[k,k,huntPriority(S.hunt[k])]);
-  if(kind==='extraction'&&S.unlocked?.estrazione)data=[['materiali','Materiali comuni',huntPriority(S.extraction.materiali)]];
+  if(kind==='extraction'&&S.unlocked?.estrazione){data=[['materiali','Materiali comuni',huntPriority(S.extraction.materiali)]];if(Object.values(S.regions).some(r=>r.pop>0&&r.ecology?.deposits?.sale?.scoperto))data.push(['sale','Sale naturale',huntPriority(S.extraction.sale)]);}
   if(!data.length){
    const empty=kind==='hunt'?'Non sono ancora state identificate specie cacciabili. La comunità potrà stabilire le preferenze quando avrà riconosciuto degli animali nel territorio.':'Questa attività non è disponibile alla comunità.';
    return `<div class="work-guide-grid"><p class="option-desc">${empty}</p></div>`;
@@ -15128,6 +15897,27 @@ function showPolicies(guided=false){
  <div class="policy-list">${choices}</div><p class="option-desc">${esc(stockNote)}</p>
  ${stockRows?`<details class="report-disclosure"><summary>Politiche applicate nei campi</summary><div class="report-disclosure-body">${stockRows}</div></details>`:''}
  </section>
+ <section class="policy-section" id="policyWoodAllocation"><h3>Destinazione della legna</h3>
+ <p>Le direttive sono persistenti. Le attività produttive rispettano le priorità lavorative.</p>
+ <label for="woodGeneral">Priorità generale</label>
+ <select class="modal-select" id="woodGeneral">
+ ${[['domestic','Necessità domestiche'],['balanced','Distribuzione equilibrata'],['production','Attività produttive']].map(([v,l])=>'<option value="'+v+'" '+(WoodAllocationEngine.settings().general===v?'selected':'')+'>'+l+'</option>').join('')}
+ </select>
+ <label for="woodDomestic">Priorità domestica</label>
+ <select class="modal-select" id="woodDomestic">
+ ${[['cooking','Cottura'],['balanced','Equilibrio'],['heating','Riscaldamento']].map(([v,l])=>'<option value="'+v+'" '+(WoodAllocationEngine.settings().domestic===v?'selected':'')+'>'+l+'</option>').join('')}
+ </select>
+ <button class="btn-main" id="saveWoodAllocation" type="button">Applica direttive sulla legna</button>
+ </section>
+ <section class="policy-section" id="policyFoodPreservation"><h3>Conservazione delle eccedenze</h3>
+ <p>Scegli la tecnica abituale per ciascun alimento. Solo le pratiche conosciute sono disponibili; la comunità le applica alle eccedenze, senza sottrarre lavoratori.</p>
+ ${[['vegetal','Vegetali'],['meat','Carne'],['fish','Pesce'],['milkDairy','Latte e derivati'],['seedsGrains','Semi e cereali']].map(([cat,label])=>{
+ const methods=['fresh',...(FoodLotEngine.methodAllowed[cat]||[]).filter(m=>FoodLotEngine.methodKnown(m))];
+ return `<label for="preserve-${cat}">${label}</label><select class="modal-select" id="preserve-${cat}">
+ ${methods.map(m=>`<option value="${m}" ${(S.settings?.foodPreservation?.[cat]||'fresh')===m?'selected':''}>${m==='fresh'?'Nessun trattamento':FoodLotEngine.methods[m].label}</option>`).join('')}</select>`;
+ }).join('')}
+ <button class="btn-main" id="saveFoodPreservation" type="button">Applica direttive di conservazione</button>
+ </section>
  ${S.seedPolicyUnlocked?` <section class="policy-section" id="policySeedReserveSection"><h3>Conservazione delle sementi</h3>
  <p>Stabilisci quale percentuale dei semi freschi identificati viene protetta dall'alimentazione ordinaria, in ogni regione e separatamente per specie. Le sementi continuano a deperire e possono essere consumate dalla semina.</p>
  <label for="policySeedPercent">Quota riservata alla semina</label>
@@ -15161,6 +15951,25 @@ function showPolicies(guided=false){
  </div><div class="modal-actions"><button class="btn-main" data-close="1">Torna al mondo</button></div>`;
  openModal(modalShell('LE REGOLE DEL POPOLO','Politiche della civiltà',body));
 }
+document.addEventListener('click',e=>{
+ if(e.target?.id!=='saveWoodAllocation')return;
+ const general=document.getElementById('woodGeneral')?.value;
+ const domestic=document.getElementById('woodDomestic')?.value;
+ if(!['domestic','balanced','production'].includes(general)||!['cooking','balanced','heating'].includes(domestic))return;
+ if(!S.settings||typeof S.settings!=='object')S.settings={};
+ S.settings.woodAllocation={general,domestic};
+ save();showPolicies();
+});
+document.addEventListener('click',e=>{
+ if(e.target?.id!=='saveFoodPreservation')return;
+ if(!S.settings)S.settings={};
+ const p={};
+ for(const cat of ['vegetal','meat','fish','milkDairy','seedsGrains']){
+  const method=document.getElementById('preserve-'+cat)?.value||'fresh';
+  p[cat]=method==='fresh'||(FoodLotEngine.methodAllowed[cat]?.includes(method)&&FoodLotEngine.methodKnown(method))?method:'fresh';
+ }
+ S.settings.foodPreservation=p;save();showPolicies();
+});
 document.addEventListener('click',e=>{
  if(e.target?.id!=='saveSeedPolicy')return;
  if(!S?.seedPolicyUnlocked)return;
@@ -16184,6 +16993,10 @@ function extractionPriorityHtml(regionId=null){
  let html=`<div class="craft-line"><div><strong>Materiali comuni</strong><small>Risorse di uso generale ricavate dal territorio e impiegate nelle attività della comunità.</small></div><select class="modal-select" ${source} data-extract-material="materiali">${[0,1,2,3,4].map(n=>`<option value="${n}" ${n===generic?'selected':''}>${n||'—'}</option>`).join('')}</select></div>`;
  const clayRegions=Object.values(S.regions).filter(r=>r.pop>0&&ClayEngine.known(r,EXCEL_REGION_MODEL.regions[r.id])),clayVisible=regionId?clayRegions.some(r=>r.id===regionId):clayRegions.length>0,clayPriority=Number(curr.argilla??0);if(clayVisible){const target=regionId?reg(regionId):clayRegions[0],def=EXCEL_REGION_MODEL.regions[target.id],pot=ClayEngine.potential(def),values=clayRegions.map(x=>ClayEngine.potential(EXCEL_REGION_MODEL.regions[x.id])),potText=regionId?ClayEngine.label(pot).toLowerCase():values.length>1?`${ClayEngine.label(Math.min(...values)).toLowerCase()}–${ClayEngine.label(Math.max(...values)).toLowerCase()}`:ClayEngine.label(pot).toLowerCase(),accessText=regionId?` · accessibilità ${fmt(ClayEngine.accessibility(def)*100,0)}%`:'';html+=`<div class="craft-line"><div><strong>Argilla</strong><small>Risorsa naturale lavorabile, utilizzata nelle produzioni e nelle costruzioni che la richiedono.</small></div><select class="modal-select" ${source} data-extract-material="argilla">${[0,1,2,3,4].map(n=>`<option value="${n}" ${n===clayPriority?'selected':''}>${n||'—'}</option>`).join('')}</select></div>`;}
  const stoneRegions=Object.values(S.regions).filter(r=>r.pop>0&&StoneEngine.known(r,EXCEL_REGION_MODEL.regions[r.id])),stoneVisible=regionId?stoneRegions.some(r=>r.id===regionId):stoneRegions.length>0,stonePriority=Number(curr.pietra??0);if(stoneVisible){const target=regionId?reg(regionId):stoneRegions[0],def=EXCEL_REGION_MODEL.regions[target.id],pot=StoneEngine.potential(def),values=stoneRegions.map(x=>StoneEngine.potential(EXCEL_REGION_MODEL.regions[x.id])),potText=regionId?StoneEngine.label(pot).toLowerCase():values.length>1?`${StoneEngine.label(Math.min(...values)).toLowerCase()}–${StoneEngine.label(Math.max(...values)).toLowerCase()}`:StoneEngine.label(pot).toLowerCase(),accessText=regionId?` · accessibilità ${fmt(StoneEngine.accessibility(def)*100,0)}%`:'';html+=`<div class="craft-line"><div><strong>Pietra</strong><small>Risorsa minerale destinata alle costruzioni e alle lavorazioni che ne richiedono l’impiego.</small></div><select class="modal-select" ${source} data-extract-material="pietra">${[0,1,2,3,4].map(n=>`<option value="${n}" ${n===stonePriority?'selected':''}>${n||'—'}</option>`).join('')}</select></div>`;}
+ const saltRegions=Object.values(S.regions).filter(r=>r.pop>0&&r.ecology?.deposits?.sale?.scoperto&&r.ecology.deposits.sale.stock>0&&r.ecology.deposits.sale.accessibilita>0&&r.ecology.deposits.sale.kind!=='brine');
+ const saltVisible=regionId?saltRegions.some(r=>r.id===regionId):saltRegions.length>0;
+ if(saltVisible){const saltPriority=Number(curr.sale??0);html+=`<div class="craft-line"><div><strong>Sale naturale</strong><small>Deposito salino riconosciuto: raccolta con lavoratori dell'Estrazione e scorte territoriali finite.</small></div><select class="modal-select" ${source} data-extract-material="sale">${[0,1,2,3,4].map(n=>`<option value="${n}" ${n===saltPriority?'selected':''}>${n||'—'}</option>`).join('')}</select></div>`;}
+ else {html+=`<div class="craft-line extract-row-disabled"><div><strong>Sale naturale · Da individuare</strong><small>Si rende disponibile dopo il riconoscimento di un deposito salino accessibile durante l'esplorazione.</small></div><select class="modal-select" aria-label="Sale non ancora accessibile" disabled><option>—</option></select></div>`;}
  for(const [k,label] of Object.entries(metalNames)){
   html+=`<div class="craft-line extract-row-disabled"><div><strong>${label} · Da scoprire</strong><small>Deposito previsto nell'ecosistema; estrazione non ancora implementata e disattivata.</small></div><select class="modal-select" aria-label="Priorità ${label} bloccata" disabled><option>—</option></select></div>`;
  }
@@ -17970,7 +18783,7 @@ if(t.id==='backEventToolsMenu'){closeModal();mainMenuShow();return}if(t.id==='op
  if(t.dataset.experimentTechnology){const id=t.dataset.experimentTechnology;if(!TechnologyEngine.authorize(id,t.value==='1')){announce('Sperimentazione non disponibile.');return;}save();const panel=$('craftSettings');const region=$('craftRegionSelect')?.value||ui.selected;if(panel&&region)panel.innerHTML=craftRegionSettings(region);announce(t.value==='1'?'Sperimentazione autorizzata.':'Sperimentazione sospesa.');return;}if(t.id==='craftRegionSelect'){const panel=$('craftSettings');if(panel)panel.innerHTML=craftRegionSettings(t.value);return;}if(t.dataset.craftPriority){const [kind,key]=t.dataset.craftPriority.split(':');if(!setCraftPriority(t.dataset.craftRegion,kind,key,Number(t.value))){announce('Produzione non disponibile.');const panel=$('craftSettings');if(panel)panel.innerHTML=craftRegionSettings(t.dataset.craftRegion);return;}const panel=$('craftSettings');if(panel)panel.innerHTML=craftRegionSettings(t.dataset.craftRegion);renderRegionLab();announce('Priorità produttiva salvata.');return;}if(t.id==='moveFrom'){showMovePeople(!!ui.moveFounding,t.value,!!ui.moveTotal);return;}if(t.id==='movePeople'||t.id==='transferPeople'||t.dataset.cargo){if($('movePreview'))updateMovePreview();if($('relocatePreview'))updateRelocatePreview();if($('transferPreview'))updateTransferPreview();return;}if(t.id==='relocateTo'){updateRelocatePreview();return;}if(t.id==='transferTo'){updateTransferPreview();return;}if(t.id==='crewExp'||t.id==='objectiveExp'||t.id==='depthExp'||t.id==='supplyExp'){updateExpeditionPreview();return;}if(t.dataset.workAccess){const key=t.dataset.workAccess,rule=t.value;
    if(!WorkCustom.change(key,rule)){WorkCustom.show();return;}
    save();renderAll();WorkCustom.show();announce('Consuetudine registrata: le assegnazioni cambieranno dalla prossima alba.');return;
-  }if(t.dataset.p){S.priorities[t.dataset.p]=Number(t.value);save();renderPriorities();return;}if(t.dataset.harvest){S.harvest[t.dataset.harvest]=Number(t.value);save();return;}if(t.dataset.huntPriority){const sp=t.dataset.huntPriority;S.hunt[sp]=huntPriority(t.value);for(const r of Object.values(S.regions))HuntingWatch.reset(r.id,sp);save();renderRight();return;}if(t.dataset.extractGlobal){const key=t.dataset.extractMaterial;if(!['materiali','argilla','pietra'].includes(key))return;S.extraction[key]=huntPriority(t.value);save();renderRegionLab();return;}if(t.dataset.extractLocal){const key=t.dataset.extractMaterial;if(!['materiali','argilla','pietra'].includes(key))return;const r=reg(t.dataset.extractLocal);if(!r?.local)return;setLocalDirective(r.id,'extraction',key,t.value);save();renderDrawer();return;}if(t.dataset.localKind){const id=t.dataset.localRegion,key=t.dataset.localKey||'';setLocalDirective(id,t.dataset.localKind,key,t.value);if(t.dataset.localKind==='hunt')HuntingWatch.reset(id,key);save();renderRight();const y=$('regionDrawer').scrollTop,localY=$('regionDrawer').querySelector('.local-regional-controls')?.scrollTop||0;renderDrawer();$('regionDrawer').scrollTop=y;const box=$('regionDrawer').querySelector('.local-regional-controls');if(box)box.scrollTop=localY;renderRegionLab();return;}});
+  }if(t.dataset.p){S.priorities[t.dataset.p]=Number(t.value);save();renderPriorities();return;}if(t.dataset.harvest){S.harvest[t.dataset.harvest]=Number(t.value);save();return;}if(t.dataset.huntPriority){const sp=t.dataset.huntPriority;S.hunt[sp]=huntPriority(t.value);for(const r of Object.values(S.regions))HuntingWatch.reset(r.id,sp);save();renderRight();return;}if(t.dataset.extractGlobal){const key=t.dataset.extractMaterial;if(!['materiali','argilla','pietra','sale'].includes(key))return;S.extraction[key]=huntPriority(t.value);save();renderRegionLab();return;}if(t.dataset.extractLocal){const key=t.dataset.extractMaterial;if(!['materiali','argilla','pietra','sale'].includes(key))return;const r=reg(t.dataset.extractLocal);if(!r?.local)return;setLocalDirective(r.id,'extraction',key,t.value);save();renderDrawer();return;}if(t.dataset.localKind){const id=t.dataset.localRegion,key=t.dataset.localKey||'';setLocalDirective(id,t.dataset.localKind,key,t.value);if(t.dataset.localKind==='hunt')HuntingWatch.reset(id,key);save();renderRight();const y=$('regionDrawer').scrollTop,localY=$('regionDrawer').querySelector('.local-regional-controls')?.scrollTop||0;renderDrawer();$('regionDrawer').scrollTop=y;const box=$('regionDrawer').querySelector('.local-regional-controls');if(box)box.scrollTop=localY;renderRegionLab();return;}});
  document.addEventListener('input',e=>{if(e.target.id==='movePeople'||e.target.id==='transferPeople'||e.target.dataset.cargo){if($('movePreview'))updateMovePreview();if($('relocatePreview'))updateRelocatePreview();if($('transferPreview'))updateTransferPreview();}});
  $('unifiedCatalogFile44').onchange=async e=>{
   const file=e.target.files?.[0];if(!file)return;

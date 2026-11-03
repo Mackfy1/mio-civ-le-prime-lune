@@ -6,7 +6,7 @@ const WorkEngine={
     for(const k of WORK_NAMES){
       p[k]=EconomicVBA.priority(raw[k]);
       if(k==='raccolta')active[k]=Object.values(effectiveHarvest(region.id)).some(v=>EconomicVBA.priority(v)>0);
-      else if(k==='estrazione')active[k]=EconomicVBA.priority(effectiveExtraction(region.id).materiali)>0;
+      else if(k==='estrazione'){const pref=effectiveExtraction(region.id),salt=RegionEngine.ensure(region,region.id).deposits?.sale;active[k]=EconomicVBA.priority(pref.materiali)>0||!!(salt?.scoperto&&salt.stock>0&&salt.accessibilita>0&&salt.kind!=='brine'&&EconomicVBA.priority(pref.sale)>0);}
       else if(k==='coltivazione')active[k]=(rPopHasFields(region)&&['Primavera','Estate','Autunno'].includes(seasonName)&&(!S.experimentalCarePolicy||S.experimentalCarePolicy.mode==='regular'||TechnologyEngine.known('coltivazione-semplice')));
       else if(k==='pesca')active[k]=(terrain?.pesca||0)>0;
       else active[k]=true;
@@ -484,6 +484,10 @@ const EXCEL_FISHING_MODEL={"params":{"inlandGrowth":0.8,"kgPerFisher":7.0,"kgPer
    solo il Gioco applica lavoro, costi e scoperta. */
 const TechnologyEngine={
  definitions:{
+  'essiccazione':{name:'Essiccazione alimentare',workShare:.10,materialAnimal:0,wood:0,material:0},
+  'affumicatura':{name:'Conservazione mediante fumo',workShare:.10,materialAnimal:0,wood:.10,material:0},
+  'salatura':{name:'Conservazione mediante sale',workShare:.10,materialAnimal:0,wood:0,material:0},
+  'fermentazione':{name:'Fermentazione alimentare',workShare:.10,materialAnimal:0,wood:0,material:0},
   'semina-intenzionale':{name:'Semina intenzionale',workShare:0,materialAnimal:0,wood:0,material:0,botanical:true},
   'coltivazione-semplice':{name:'Coltivazione semplice',workShare:0,materialAnimal:0,wood:0,material:0,botanical:true},
   'cucitura-pelli':{name:'Cucitura delle pelli',workShare:.10,materialAnimal:.35,wood:0,material:0},

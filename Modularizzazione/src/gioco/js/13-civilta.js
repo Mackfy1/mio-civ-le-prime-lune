@@ -93,10 +93,43 @@ const AdvancedThermalEngine={
  process(r,id,multiplier=1){const spec=this.processes[id];if(!spec)return {ok:false,reason:'Processo termico sconosciuto.'};if(!this.has(spec.technology))return {ok:false,reason:'Tecnologia non conosciuta: '+spec.label};multiplier=Math.max(0,Number(multiplier)||0);if(multiplier<=0)return {ok:false,reason:'Quantita non valida.'};const a=this.ensure(r),before={wood:r.wood,advanced:{...a},material:r.material,clay:r.clay},inputs={};for(const [k,v] of Object.entries(spec.input)){const need=v*multiplier,available=k==='wood'?Number(r.wood)||0:k==='material'?Number(r.material)||0:k==='clay'?Number(r.clay)||0:Number(a[k])||0;if(available+1e-8<need)return {ok:false,reason:'Risorsa insufficiente: '+k};inputs[k]=need;}const thermal=this.drawHeat(r,spec.heat*multiplier,{requireCharcoal:id==='copper'});if(!thermal.ok){r.wood=before.wood;Object.assign(a,before.advanced);r.material=before.material;r.clay=before.clay;return {ok:false,reason:'Calore insufficiente.',thermal};}for(const [k,v] of Object.entries(inputs)){if(k==='wood')r.wood-=v;else if(k==='material')r.material-=v;else if(k==='clay'){r.clay-=v;const ch=ClayEngine.ensure(r);ch.used+=v;const useKey=id==='pottery'?'pottery':id==='copper'?'metallurgy':'furnaces';ch.usedBy[useKey]=(Number(ch.usedBy[useKey])||0)+v;}else a[k]-=v;}for(const [k,v] of Object.entries(spec.output))a[k]=(Number(a[k])||0)+v*multiplier;const h=r.thermalHistory;h.requestedHeat+=thermal.requested;h.suppliedHeat+=thermal.supplied;h.deficitHeat+=thermal.deficit;h.byProcess[id]=(h.byProcess[id]||0)+multiplier;h.last={day:S.day,id,label:spec.label,multiplier,thermal,inputs,output:Object.fromEntries(Object.entries(spec.output).map(([k,v])=>[k,v*multiplier]))};return {ok:true,...h.last};},
  status(r){const a=this.ensure(r);return {stocks:a,heatAvailable:this.fuelAvailable(r),history:r.thermalHistory};}
 };
+const WoodAllocationEngine={
+ settings(){
+  const v=S.settings?.woodAllocation||{};
+  return {general:['domestic','balanced','production'].includes(v.general)?v.general:'balanced',
+          domestic:['cooking','balanced','heating'].includes(v.domestic)?v.domestic:'balanced'};
+ },
+ // La quota prenotata non e' nel saldo spendibile da edilizia, attrezzature,
+ // esperimenti e altri consumatori produttivi. Nessuna copia di risorse.
+ reserve(r,expectedFood,cold,pop){
+  const policy=this.settings(),existing=Math.max(0,Number(r.wood)||0);
+  const cooking=Math.max(0,expectedFood)*(TechnologyEngine.known('forni')?.0100:FuelEngine.cookingPerFood);
+  const heating=Math.max(0,pop)*clamp(Number(cold?.residual)||0,0,1)*clamp(Number(cold?.baseRate||0)/.00055,0,2)*FuelEngine.heatingPerExposure;
+  const expected=cooking+heating;
+  const target=expected*(policy.general==='domestic'?1:policy.general==='balanced'?.5:0);
+  const amount=Math.min(existing,target);
+  r.wood=existing-amount;
+  return {day:S.day,amount,expected,target,policy,released:false};
+ },
+ // Il legname raccolto durante l'alba entra nel medesimo bilancio.
+ // Completa la prenotazione senza superare il target ne' spendere due volte.
+ topUp(r,allocation){
+  if(!allocation||allocation.day!==S.day||allocation.released)return 0;
+  const available=Math.max(0,Number(r.wood)||0);
+  const added=Math.min(available,Math.max(0,allocation.target-allocation.amount));
+  r.wood=available-added;allocation.amount+=added;
+  return added;
+ },
+ release(r,allocation){
+  if(!allocation||allocation.day!==S.day||allocation.released)return 0;
+  r.wood=Math.max(0,Number(r.wood)||0)+allocation.amount;
+  allocation.released=true;return allocation.amount;
+ }
+};
 const FuelEngine={
  cookingPerFood:.0125,heatingPerExposure:.025,
  ensure(r){if(!r.fuelHistory||typeof r.fuelHistory!=='object')r.fuelHistory={requested:0,consumed:0,deficit:0,byPurpose:{cooking:0,heating:0},last:null};if(!r.fuelHistory.byPurpose)r.fuelHistory.byPurpose={cooking:0,heating:0};return r.fuelHistory;},
- step(r,{foodConsumed=0,cold=null,pop=0}={}){const h=this.ensure(r),cooking=Math.max(0,Number(foodConsumed)||0)*this.cookingPerFood,exposure=Math.max(0,Number(pop)||0)*clamp(Number(cold?.residual)||0,0,1)*clamp(Number(cold?.baseRate||0)/.00055,0,2),heating=exposure*this.heatingPerExposure,total=cooking+heating,used=Math.min(Math.max(0,Number(r.wood)||0),total),cookingUsed=Math.min(cooking,used),heatingUsed=Math.max(0,used-cookingUsed),cookingDeficit=Math.max(0,cooking-cookingUsed),heatingDeficit=Math.max(0,heating-heatingUsed),deficit=cookingDeficit+heatingDeficit;r.wood=Math.max(0,r.wood-used);h.requested+=total;h.consumed+=used;h.deficit+=deficit;h.byPurpose.cooking+=cookingUsed;h.byPurpose.heating+=heatingUsed;h.last={day:S.day,requested:total,consumed:used,deficit,cookingRequested:cooking,cookingConsumed:cookingUsed,cookingDeficit,heatingRequested:heating,heatingConsumed:heatingUsed,heatingDeficit};return {...h.last,cookingFactor:cooking>0?clamp(cookingUsed/cooking,0,1):1,heatingFactor:heating>0?clamp(heatingUsed/heating,0,1):1};}
+ step(r,{foodConsumed=0,cold=null,pop=0}={}){const h=this.ensure(r),cooking=Math.max(0,Number(foodConsumed)||0)*(typeof TechnologyEngine!=='undefined'&&TechnologyEngine.known('forni')?.0100:this.cookingPerFood),exposure=Math.max(0,Number(pop)||0)*clamp(Number(cold?.residual)||0,0,1)*clamp(Number(cold?.baseRate||0)/.00055,0,2),heating=exposure*this.heatingPerExposure,total=cooking+heating,used=Math.min(Math.max(0,Number(r.wood)||0),total),cookingUsed=(typeof WoodAllocationEngine==='undefined'?'cooking':WoodAllocationEngine.settings().domestic)==='heating'?Math.max(0,used-Math.min(heating,used)):(typeof WoodAllocationEngine==='undefined'?'cooking':WoodAllocationEngine.settings().domestic)==='balanced'&&total>0?used*cooking/total:Math.min(cooking,used),heatingUsed=Math.max(0,used-cookingUsed),cookingDeficit=Math.max(0,cooking-cookingUsed),heatingDeficit=Math.max(0,heating-heatingUsed),deficit=cookingDeficit+heatingDeficit;r.wood=Math.max(0,r.wood-used);h.requested+=total;h.consumed+=used;h.deficit+=deficit;h.byPurpose.cooking+=cookingUsed;h.byPurpose.heating+=heatingUsed;h.last={day:S.day,requested:total,consumed:used,deficit,cookingRequested:cooking,cookingConsumed:cookingUsed,cookingDeficit,heatingRequested:heating,heatingConsumed:heatingUsed,heatingDeficit};return {...h.last,cookingFactor:cooking>0?clamp(cookingUsed/cooking,0,1):1,heatingFactor:heating>0?clamp(heatingUsed/heating,0,1):1};}
 };
 const SeedReservePolicy={
  settings(){
@@ -143,31 +176,178 @@ const SeedReservePolicy={
  },
  available(r){return FoodLotEngine.ensure(r).reduce((n,lot)=>n+Math.max(0,lot.quantity-(lot.reserved||0)),0);}
 };
+/* Fase B: proprieta persistenti per lotto e deterioramento unico. Le unita di cibo
+ * restano equivalenti nutrizionali: l'essiccazione NON distrugge calorie per
+ * evaporazione. Nessuna simulazione di un clima interno. */
 const FoodLotEngine={
- methods:{fresh:{label:'Fresco',factor:1},naturalDried:{label:'Essiccato naturalmente',factor:.30},firePreserved:{label:'Conservato al fuoco',factor:.22},salted:{label:'Salato',factor:.16},fermented:{label:'Fermentato',factor:.28}},
- categoryDecay:{vegetal:.012,seedsGrains:.005,meat:.020,fish:.024,milkDairy:.030},
- climateFactor(climate,seasonName){const c=String(climate||'Temperato'),s=String(seasonName||'');let f=c==='Arido'?.72:c==='Artico'?.62:c==='Freddo'?.78:c==='Tropicale'?1.35:c==='Umido'?1.25:1;if(s==='Estate')f*=1.12;else if(s==='Inverno')f*=.82;return f;},
- ensure(r){if(!Array.isArray(r.foodLots))r.foodLots=[];r.foodLots=r.foodLots.filter(x=>x&&Number(x.quantity)>1e-8).map(x=>({source:x.source,category:x.category,method:this.methods[x.method]?x.method:'fresh',quantity:Math.max(0,Number(x.quantity)||0),createdDay:Number.isInteger(x.createdDay)?x.createdDay:S.day,...(BotanicalSpeciesCatalog[x.speciesId]?{speciesId:x.speciesId}:{}) ,reserved:clamp(Number(x.reserved)||0,0,Math.max(0,Number(x.quantity)||0))}));return r.foodLots;},
- add(r,source,category,quantity,method='fresh',speciesId=null){quantity=Math.max(0,Number(quantity)||0);if(!quantity)return;const lots=this.ensure(r),day=S.day,tag=BotanicalSpeciesCatalog[speciesId]?speciesId:null,existing=lots.find(x=>x.source===source&&x.category===category&&x.method===method&&x.createdDay===day&&(x.speciesId||null)===tag);if(existing)existing.quantity+=quantity;else lots.push({source,category,method,quantity,createdDay:day,...(tag?{speciesId:tag}:{})});},
+ methods:{fresh:{label:'Fresco',factor:1},naturalDried:{label:'Essiccato naturalmente',factor:.20},firePreserved:{label:'Conservato al fuoco',factor:.16},salted:{label:'Salato',factor:.12},fermented:{label:'Fermentato',factor:.22}},
+ categoryDecay:{vegetal:7,seedsGrains:.12,meat:32,fish:40,milkDairy:35},
+ methodAllowed:{vegetal:['naturalDried','fermented'],seedsGrains:['naturalDried'],meat:['naturalDried','firePreserved','salted'],fish:['naturalDried','firePreserved','salted'],milkDairy:['fermented']},
+ ensure(r){
+  if(!Array.isArray(r.foodLots))r.foodLots=[];
+  r.foodLots=r.foodLots.filter(x=>x&&Number(x.quantity)>1e-8).map(x=>{
+   const quantity=Math.max(0,Number(x.quantity)||0);
+   return {source:x.source,category:x.category,method:this.methods[x.method]?x.method:'fresh',quantity,
+    createdDay:Number.isInteger(x.createdDay)?x.createdDay:S.day,
+    ...(BotanicalSpeciesCatalog[x.speciesId]?{speciesId:x.speciesId}:{}),
+    reserved:clamp(Number(x.reserved)||0,0,quantity),
+    quality:clamp(Number.isFinite(Number(x.quality))?Number(x.quality):100,0,100),
+    damage:clamp(Number.isFinite(Number(x.damage))?Number(x.damage):0,0,100),
+    viability:x.category==='seedsGrains'?clamp(Number.isFinite(Number(x.viability))?Number(x.viability):100,0,100):null};
+  });return r.foodLots;
+ },
+ add(r,source,category,quantity,method='fresh',speciesId=null,condition=null){
+  quantity=Math.max(0,Number(quantity)||0);if(!quantity)return;
+  const lots=this.ensure(r),day=S.day,tag=BotanicalSpeciesCatalog[speciesId]?speciesId:null;
+  const quality=condition?.quality??100,damage=condition?.damage??0,viability=condition?.viability??100;
+  const existing=lots.find(x=>x.source===source&&x.category===category&&x.method===method&&x.createdDay===day&&(x.speciesId||null)===tag&&Math.abs(x.quality-quality)<.001&&Math.abs(x.damage-damage)<.001&&Math.abs((x.viability??100)-viability)<.001);
+  if(existing)existing.quantity+=quantity;
+  else lots.push({source,category,method,quantity,createdDay:day,...(tag?{speciesId:tag}:{}),reserved:0,quality,damage,viability:category==='seedsGrains'?viability:null});
+ },
  reservable(r,id){return this.ensure(r).filter(x=>x.category==='seedsGrains'&&x.speciesId===id&&x.method==='fresh');},
  reserved(r,id){return this.reservable(r,id).reduce((n,x)=>n+(x.reserved||0),0);},
  reserve(r,id,amount){
   if(!BotanicalSpeciesCatalog[id])return {ok:false,reason:'Specie sconosciuta.'};
   amount=Number(amount);if(!Number.isFinite(amount)||amount<0)return {ok:false,reason:'Quantità non valida.'};
   const lots=this.reservable(r,id).sort((a,b)=>a.createdDay-b.createdDay);
-  const total=lots.reduce((n,x)=>n+x.quantity,0);
-  if(amount>total+1e-8)return {ok:false,reason:'Semi insufficienti nelle scorte.'};
-  // Imposta la quantità riservata assoluta, senza duplicare alcun lotto.
-  for(const lot of lots)lot.reserved=0;
-  let remaining=amount;
-  for(const lot of lots){const take=Math.min(lot.quantity,remaining);lot.reserved=take;remaining-=take;}
-  return {ok:true,reserved:amount};
+  if(amount>lots.reduce((n,x)=>n+x.quantity,0)+1e-8)return {ok:false,reason:'Semi insufficienti nelle scorte.'};
+  for(const l of lots)l.reserved=0;
+  for(const l of lots){const take=Math.min(l.quantity,amount);l.reserved=take;amount-=take;}
+  return {ok:true,reserved:lots.reduce((n,x)=>n+(x.reserved||0),0)};
  },
- consume(r,amount){amount=Math.max(0,Number(amount)||0);const lots=this.ensure(r).sort((a,b)=>a.createdDay-b.createdDay||a.method.localeCompare(b.method));let remaining=amount,used=0;for(const lot of lots){if(remaining<=1e-9)break;const take=Math.min(Math.max(0,lot.quantity-(lot.reserved||0)),remaining);lot.quantity-=take;remaining-=take;used+=take;}r.foodLots=lots.filter(x=>x.quantity>1e-8);this.sync(r);return used;},
- decay(r,climate,seasonName,protectionFactor=1){const lots=this.ensure(r),cf=this.climateFactor(climate,seasonName),losses={total:0,byCategory:{},byMethod:{}};const policy=typeof protectionFactor==='object'&&protectionFactor!==null?protectionFactor:null;let free=policy?Math.max(0,Number(policy.capacity)||0):0;const prioritized=policy?[...lots].sort((a,b)=>{const p=x=>(x.category==='seedsGrains'&&x.speciesId&&(x.reserved||0)>1e-9)?0:(x.method==='fresh'?2:1);return p(a)-p(b)||a.createdDay-b.createdDay;}):[];const protectedAmounts=new Map();for(const lot of prioritized){if(!(lot.category==='seedsGrains'&&lot.speciesId))continue;const amount=Math.min(lot.reserved||0,free);protectedAmounts.set(lot,amount);free=Math.max(0,free-amount);}for(const lot of prioritized){const amount=Math.min(lot.quantity-(protectedAmounts.get(lot)||0),free);protectedAmounts.set(lot,(protectedAmounts.get(lot)||0)+amount);free=Math.max(0,free-amount);}for(const lot of lots){const base=this.categoryDecay[lot.category]??.012,mf=this.methods[lot.method]?.factor??1,age=Math.max(0,S.day-lot.createdDay),ageFactor=1+Math.min(.30,age/200),baseRate=base*cf*mf*ageFactor,covered=policy?(protectedAmounts.get(lot)||0):0,uncovered=Math.max(0,lot.quantity-covered),lost=policy?Math.min(lot.quantity,covered*clamp(baseRate,0,.25)+uncovered*clamp(baseRate*Math.max(1,Number(policy.uncoveredFactor)||1),0,.25)):Math.min(lot.quantity,lot.quantity*clamp(baseRate*protectionFactor,0,.25));const ratio=lot.quantity>0?lost/lot.quantity:0;lot.reserved=Math.max(0,(lot.reserved||0)*(1-ratio));lot.quantity-=lost;losses.total+=lost;losses.byCategory[lot.category]=(losses.byCategory[lot.category]||0)+lost;losses.byMethod[lot.method]=(losses.byMethod[lot.method]||0)+lost;}r.foodLots=lots.filter(x=>x.quantity>1e-8);this.sync(r);return losses;},
- transform(r,{category,method,amount,yieldFactor=1,fuel=0,work=0}={}){if(!this.methods[method]||method==='fresh')return {ok:false,reason:'Metodo di conservazione non valido.'};amount=Math.max(0,Number(amount)||0);yieldFactor=clamp(Number(yieldFactor)||0,0,1);fuel=Math.max(0,Number(fuel)||0);work=Math.max(0,Number(work)||0);const lots=this.ensure(r).filter(x=>x.category===category&&x.method==='fresh').sort((a,b)=>a.createdDay-b.createdDay),available=lots.reduce((n,x)=>n+Math.max(0,x.quantity-(x.reserved||0)),0);if(amount<=0||available+1e-8<amount)return {ok:false,reason:'Alimento fresco insufficiente.'};if((Number(r.wood)||0)+1e-8<fuel)return {ok:false,reason:'Combustibile insufficiente.'};let rem=amount;for(const lot of lots){const take=Math.min(Math.max(0,lot.quantity-(lot.reserved||0)),rem);lot.quantity-=take;rem-=take;if(take>0)this.add(r,lot.source,category,take*yieldFactor,method,lot.speciesId||null);}r.wood=Math.max(0,(Number(r.wood)||0)-fuel);r.foodLots=this.ensure(r).filter(x=>x.quantity>1e-8);this.sync(r);return {ok:true,input:amount,output:amount*yieldFactor,fuel,work,method,category};},
- sync(r){const lots=this.ensure(r),sources=FoodCompositionEngine?FoodCompositionEngine.empty(FoodCompositionEngine.sourceKeys):{},cats=FoodCompositionEngine?FoodCompositionEngine.empty(FoodCompositionEngine.categoryKeys):{};let total=0;for(const lot of lots){total+=lot.quantity;if(Object.hasOwn(sources,lot.source))sources[lot.source]+=lot.quantity;if(Object.hasOwn(cats,lot.category))cats[lot.category]+=lot.quantity;}r.food=Math.max(0,total);r.foodBySource=sources;r.foodByCategory=cats;},
- summary(r){const out={fresh:0,preserved:0,byMethod:{}};for(const lot of this.ensure(r)){out.byMethod[lot.method]=(out.byMethod[lot.method]||0)+lot.quantity;if(lot.method==='fresh')out.fresh+=lot.quantity;else out.preserved+=lot.quantity;}return out;}
+ available(r){return this.ensure(r).reduce((n,l)=>n+Math.max(0,l.quantity-(l.reserved||0)),0);},
+ consume(r,amount){
+  amount=Math.max(0,Number(amount)||0);
+  // Prima i lotti commestibili prossimi al deterioramento, non i piu freschi.
+  const lots=this.ensure(r).sort((a,b)=>{
+   // Normale: prima alimenti ragionevolmente sicuri prossimi al deterioramento.
+   // Le scorte molto deteriorate (25-44) soltanto dopo quelle piu sicure.
+   const tier=x=>(x.quality??100)<45?1:0;
+   return tier(a)-tier(b)||(a.quality??100)-(b.quality??100)||a.createdDay-b.createdDay;
+  });
+  let remaining=amount,used=0,riskMass=0;
+  for(const lot of lots){if(remaining<=1e-9)break;const take=Math.min(Math.max(0,lot.quantity-(lot.reserved||0)),remaining);lot.quantity-=take;remaining-=take;used+=take;
+   const perishable=['meat','fish','milkDairy'].includes(lot.category),q=lot.quality??100;
+   const risk=q<45?(perishable?.10:.03):q<70?(perishable?.015:.003):0;
+   riskMass+=take*Math.min(.25,risk+(lot.damage>=60?.015:0));
+  }
+  r.lastFoodMeal={day:S.day,quantity:used,riskMass};
+  r.foodLots=lots.filter(x=>x.quantity>1e-8);this.sync(r);return used;
+ },
+ qualityFactor(env,method,category,covered){
+  const outside=env&&typeof StorageExposureEngine!=='undefined'?StorageExposureEngine.evaluate(env):null;
+  const protective=env&&covered&&typeof StorageExposureEngine!=='undefined'
+   ?StorageExposureEngine.evaluate(env,{thermalProtection:.35,humidityProtection:.35}):null;
+  const v=(protective||outside)?.combined??1;
+  return v;
+ },
+ decay(r,climate,seasonName,policy=1){
+  const lots=this.ensure(r),losses={total:0,byCategory:{},byMethod:{},qualityLoss:0};
+  let free=typeof policy==='object'?Math.max(0,Number(policy.capacity)||0):0;
+  const order=[...lots].sort((a,b)=>(b.reserved||0)-(a.reserved||0)||a.createdDay-b.createdDay);
+  const allocations=new Map();
+  for(const l of order){const n=Math.min(l.quantity,free);allocations.set(l,n);free-=n;}
+  for(const l of lots){
+   const covered=allocations.get(l)||0,proportion=l.quantity>0?covered/l.quantity:0;
+   const weather=policy?.environment||null;
+   const exposed=this.qualityFactor(weather,l.method,l.category,false);
+   const sheltered=this.qualityFactor(weather,l.method,l.category,true);
+   const ambient=weather?(1-proportion)*exposed+proportion*sheltered:1;
+   const points=this.categoryDecay[l.category]??7;
+   const delta=points*ambient*(this.methods[l.method]?.factor??1);
+   l.damage=clamp(l.damage+Math.min(100,delta*.8),0,100);
+   const loss=Math.min(l.quality,delta*(l.damage>=50?1.10:1));
+   l.quality=clamp(l.quality-loss,0,100);losses.qualityLoss+=loss*l.quantity;
+   if(l.category==='seedsGrains'){
+    const yearly=weather?(ambient>=2?.25:ambient>=1.3?.10:ambient>=.8?.07:.02):.07;
+    l.viability=clamp(l.viability*Math.pow(1-yearly,1/360),0,100);
+   }
+   if(l.quality<25||((l.category==='meat'||l.category==='fish'||l.category==='milkDairy')&&l.damage>=80)){
+    const lost=l.quantity;losses.total+=lost;
+    losses.byCategory[l.category]=(losses.byCategory[l.category]||0)+lost;
+    losses.byMethod[l.method]=(losses.byMethod[l.method]||0)+lost;
+    l.quantity=0;l.reserved=0;
+   }
+  }
+  r.foodLots=lots.filter(x=>x.quantity>1e-8);this.sync(r);return losses;
+ },
+ transform(r,{category,method,amount,yieldFactor=1,fuel=0,work=0}={}){
+  if(!this.methods[method]||method==='fresh'||!this.methodAllowed[category]?.includes(method))return {ok:false,reason:'Metodo non compatibile.'};
+  amount=Math.max(0,Number(amount)||0);fuel=Math.max(0,Number(fuel)||0);
+  const lots=this.ensure(r).filter(x=>x.category===category&&x.method==='fresh'&&x.quality>=45).sort((a,b)=>a.quality-b.quality);
+  const available=lots.reduce((n,x)=>n+Math.max(0,x.quantity-(x.reserved||0)),0);
+  if(amount<=0||available+1e-8<amount)return {ok:false,reason:'Eccedenza idonea insufficiente.'};
+  if((Number(r.wood)||0)+1e-8<fuel)return {ok:false,reason:'Combustibile insufficiente.'};
+  const saltNeed=method==='salted'?amount*.1:0;
+  if(saltNeed>0&&(Number(r.salt)||0)+1e-8<saltNeed)return {ok:false,reason:'Sale insufficiente.'};
+  let left=amount;const outputs=[];
+  for(const lot of lots){const take=Math.min(Math.max(0,lot.quantity-(lot.reserved||0)),left);lot.quantity-=take;left-=take;if(take>0)outputs.push({source:lot.source,amount:take,speciesId:lot.speciesId||null,quality:lot.quality,damage:lot.damage,viability:method==='naturalDried'?lot.viability:0});}
+  r.foodLots=this.ensure(r).filter(x=>x.quantity>1e-8);
+  for(const o of outputs)this.add(r,o.source,category,o.amount,method,o.speciesId,{quality:o.quality,damage:o.damage,viability:o.viability});
+  r.wood=Math.max(0,(Number(r.wood)||0)-fuel);
+  if(saltNeed>0)r.salt=Math.max(0,(Number(r.salt)||0)-saltNeed);
+  r.foodLots=this.ensure(r).filter(x=>x.quantity>1e-8);this.sync(r);
+  return {ok:true,input:amount,output:amount,fuel,work,method,category};
+ },
+ methodKnown(method){
+  // Non anticipare tecniche. Mappature esplicite estendibili attraverso TechnologyEngine.
+  const tech={naturalDried:'essiccazione',firePreserved:'affumicatura',salted:'salatura',fermented:'fermentazione'};
+  return !!(tech[method]&&typeof TechnologyEngine!=='undefined'&&TechnologyEngine.known(tech[method]));
+ },
+ preserveSurplus(r,pop,settings,weather){
+  const pref=settings?.foodPreservation||{},capacity=Math.max(0,Number(pop)||0)*.5;
+  let remaining=capacity,processed=0;
+  for(const cat of ['fish','meat','milkDairy','vegetal','seedsGrains']){
+   const method=pref[cat]||'fresh';if(method==='fresh'||!this.methodAllowed[cat]?.includes(method)||!this.methodKnown(method))continue;
+   const suitable=!weather||method!=='naturalDried'||weather.relativeHumidityPct<80;
+   if(!suitable)continue;
+   const eligible=this.ensure(r).filter(l=>l.category===cat&&l.method==='fresh'&&l.quality>=45).reduce((n,l)=>n+Math.max(0,l.quantity-(l.reserved||0)),0);
+   const amount=Math.min(remaining,eligible);
+   const fuel=method==='firePreserved'?amount*.0125:0;
+   const feasible=Math.min(fuel?Math.min(amount,(Number(r.wood)||0)/.0125):amount,method==='salted'?(Number(r.salt)||0)/.1:amount);
+   if(feasible<=1e-8)continue;
+   const result=this.transform(r,{category:cat,method,amount:feasible,fuel:method==='firePreserved'?feasible*.0125:0});
+   if(result.ok){remaining-=feasible;processed+=feasible;}
+  }
+  return {capacity,processed};
+ },
+ sync(r){const lots=this.ensure(r),sources=FoodCompositionEngine?FoodCompositionEngine.empty(FoodCompositionEngine.sourceKeys):{},cats=FoodCompositionEngine?FoodCompositionEngine.empty(FoodCompositionEngine.categoryKeys):{};let total=0;for(const l of lots){total+=l.quantity;if(Object.hasOwn(sources,l.source))sources[l.source]+=l.quantity;if(Object.hasOwn(cats,l.category))cats[l.category]+=l.quantity;}r.food=Math.max(0,total);r.foodBySource=sources;r.foodByCategory=cats;},
+ summary(r){const out={fresh:0,preserved:0,byMethod:{}};for(const l of this.ensure(r)){out.byMethod[l.method]=(out.byMethod[l.method]||0)+l.quantity;if(l.method==='fresh')out.fresh+=l.quantity;else out.preserved+=l.quantity;}return out;}
+};
+/* Rischio alimentare quotidiano aggregato: solo ferite lievi nel motore sanitario
+ * esistente, nessun decesso immediato, nessuna ferita duplicata nella stessa alba.
+ * La cottura attenua solo il rischio trattabile, non rende edibile uno scarto. */
+/* Esposizione alimentare per coorti: usa esclusivamente HealthEngine per
+ * le conseguenze e la cura. Estrae un numero di casi, non un solo dado regionale. */
+const FoodSafetyEngine={
+ step(r,fuel){
+  const meal=r.lastFoodMeal;
+  if(!meal||meal.day!==S.day||r.lastFoodSafetyDay===S.day||meal.quantity<=0)return {risk:0,cases:0,bySeverity:{lieve:0,seria:0,grave:0}};
+  r.lastFoodSafetyDay=S.day;
+  const cooked=clamp(Number(fuel?.cookingFactor)||0,0,1);
+  const treatment=typeof TechnologyEngine!=='undefined'&&TechnologyEngine.known('forni')?.70:.50;
+  const risk=clamp(meal.riskMass/meal.quantity*(1-cooked*treatment),0,.25);
+  const c=CivEngine.ensure(r),bands=DemographyV119.summary(c),sum={lieve:0,seria:0,grave:0};
+  if(risk<=0)return {risk,cases:0,bySeverity:sum,ill:false};
+  const seed=S.world?.seed??'EXCEL-10';
+  let cases=0;
+  const vulnerability=[1.6,1.35,1.15,1,1.15,1.5];
+  const sample=(band,person)=>typeof EnvironmentEngine!=='undefined'?EnvironmentEngine.random(seed,r.id,S.day,'food-safety-'+band+'-'+person):Math.random();
+  for(let b=0;b<bands.length;b++){
+   const available=Math.max(0,Math.floor(bands[b].persons));
+   const probability=clamp(risk*vulnerability[b],0,.50);
+   for(let n=0;n<available;n++){
+    const x=sample(b,n);
+    if(x>=probability)continue;
+    // Malesseri seri e gravi poco comuni; più probabili nelle età vulnerabili.
+    const severe=sample(b,'severity-'+n),grave=severe<.015*vulnerability[b];
+    const seria=!grave&&severe<.12*vulnerability[b];
+    const kind=grave?'grave':seria?'seria':'lieve';
+    if(typeof HealthEngine!=='undefined'&&HealthEngine.addFood(r,kind,b)){sum[kind]++;cases++;}
+   }
+  }
+  return {risk,cases,bySeverity:sum,ill:cases>0};
+ }
 };
 const FoodCompositionEngine={
  sourceKeys:['gathering','hunting','fishing','livestock','agriculture'],
@@ -245,6 +425,9 @@ const CivEngine={
     DemographyV119.advance(c,S.day);
     if(NutritionCohorts.active())NutritionCohorts.advance(c,S.day);
     const popStart=r.pop,foodStart=r.food,moraleBeforeDay=c.morale;
+    const woodLedger={day:S.day,opening:Math.max(0,Number(r.wood)||0),gathered:0,entries:[],closing:null};
+    const recordWood=(activity,before,after,work=0,output=0)=>{const delta=before-after;if(!Number.isFinite(delta)||!Number.isFinite(work)||!Number.isFinite(output))throw Error('Legna: valore non finito '+activity);woodLedger.entries.push({activity,spent:Math.max(0,delta),gained:Math.max(0,-delta),work:Math.max(0,work),output:Math.max(0,output)});};
+    const woodAllocation=WoodAllocationEngine.reserve(r,this.ration(c),{baseRate:ColdExposureEngine.dailyRisk(terrain,seasonName),residual:1},popStart);
     const stockPlan=StockEngine.plan(id,this.ration(c),foodStart,seasonName);
     // V20.6: gli esploratori sono assenti come PERSONE. Il prototipo li ha già
     // rimossi da r.pop al momento della partenza; non vanno sottratti due volte.
@@ -258,6 +441,8 @@ const CivEngine={
     // Prenotazione effettiva PRIMA del piano lavorativo: nessuna doppia
      // assegnazione ai ripari e alle normali mansioni.
      const emergency=EmergencyShelterEngine.step(r,c,terrain,seasonName,work);
+     recordWood('ripari-emergenza',woodLedger.opening-woodAllocation.amount,r.wood,emergency.workUsed,emergency.built);
+     if(Math.abs((woodLedger.entries.at(-1)?.spent||0)-(emergency.storedUsed||0))>1e-5)throw Error('Ripari: legna depositata non riconciliata');
      // La preparazione e lo smontaggio impegnano gli abitanti idonei prima della distribuzione dei mestieri.
      EquipmentEngine.ensure(c);
      const dismantleTarget=Math.min(c.shelterDismantleTarget||0,c.infrastructure.ripari||0);
@@ -274,7 +459,9 @@ const CivEngine={
       }else note('avviso','Avvicinamento rinviato','Lavoro disponibile nelle coorti autorizzate insufficiente: nessun materiale consumato.',id);
     }
     // I materiali vengono recuperati con lavoro collettivo riservato, non con la quota Artigianato.
+    const woodBeforeDismantle=r.wood;
     const dismantling=EquipmentEngine.dismantleShelters(r,c,commonWork);
+    recordWood('smontaggio-ripari',woodBeforeDismantle,r.wood,dismantling.workUsed,dismantling.removed);
     const predatorWork=PredatorIncidentEngine.applyWork(c,shares);
     const used=Object.values(shares).reduce((a,b)=>a+b,0)+(plan.directReserved||0)+emergency.workUsed+dismantling.workUsed;
     const equipment=EquipmentEngine.prepare(c,shares);
@@ -312,10 +499,20 @@ const CivEngine={
     const woodGather=gathering.production.legname;
     const medicineGather=gathering.production.medicinali;
     FiberEngine.gather(r,gathering.production);
-    const extractionPrefs=effectiveExtraction(id),commonWeight=EconomicVBA.weight(extractionPrefs.materiali),clayKnown=ClayEngine.known(r,terrain),clayWeight=clayKnown?EconomicVBA.weight(extractionPrefs.argilla):0,stoneKnown=StoneEngine.known(r,terrain),stoneWeight=stoneKnown?EconomicVBA.weight(extractionPrefs.pietra):0,extractionWeight=commonWeight+clayWeight+stoneWeight,extractionCommonWork=extractionWeight>0?(shares.estrazione||0)*commonWeight/extractionWeight:0,clayWork=extractionWeight>0?(shares.estrazione||0)*clayWeight/extractionWeight:0,stoneWork=extractionWeight>0?(shares.estrazione||0)*stoneWeight/extractionWeight:0;
+    const extractionPrefs=effectiveExtraction(id),commonWeight=EconomicVBA.weight(extractionPrefs.materiali),clayKnown=ClayEngine.known(r,terrain),clayWeight=clayKnown?EconomicVBA.weight(extractionPrefs.argilla):0,stoneKnown=StoneEngine.known(r,terrain),stoneWeight=stoneKnown?EconomicVBA.weight(extractionPrefs.pietra):0;
+    const saline=RegionEngine.ensure(r,id).deposits?.sale;
+    const salineKnown=!!(saline?.scoperto&&saline.stock>0&&saline.accessibilita>0&&saline.kind!=='brine');
+    const saltWeight=salineKnown?EconomicVBA.weight(extractionPrefs.sale):0;
+    const extractionWeight=commonWeight+clayWeight+stoneWeight+saltWeight;
+    const extractionCommonWork=extractionWeight>0?(shares.estrazione||0)*commonWeight/extractionWeight:0;
+    const clayWork=extractionWeight>0?(shares.estrazione||0)*clayWeight/extractionWeight:0;
+    const stoneWork=extractionWeight>0?(shares.estrazione||0)*stoneWeight/extractionWeight:0;
+    const saltWork=extractionWeight>0?(shares.estrazione||0)*saltWeight/extractionWeight:0;
     const extracted=extractionCommonWork*tool('estrazione')*tt.materiali*tt.accessibilita*.18;
     const clayExtracted=clayKnown?ClayEngine.extract(r,terrain,clayWork,tool('estrazione')):0;
     const stoneExtracted=stoneKnown?StoneEngine.extract(r,terrain,stoneWork,tool('estrazione')):0;
+    const saltExtracted=salineKnown?Math.min(saline.stock,Math.max(0,saltWork)*tool('estrazione')*saline.accessibilita*.18):0;
+    if(saltExtracted>0){saline.stock-=saltExtracted;r.salt=Math.max(0,Number(r.salt)||0)+saltExtracted;}
     // I campi territoriali sono l'unica fonte agricola; la mietitura è
     // conteggiata da TerritorialCrops.step dopo il lavoro dell'alba.
     const harvest=0;
@@ -327,6 +524,8 @@ const CivEngine={
     r.material=Math.max(0,r.material+newMaterials);
      r.animalMaterial=Math.min(r.material,Math.max(0,r.animalMaterial||0)+Math.max(0,hunt.materials)+Math.max(0,livestockEarly.materials));
     r.wood+=woodGather;r.medicinal+=medicineGather;
+    woodLedger.gathered+=woodGather;
+    WoodAllocationEngine.topUp(r,woodAllocation);
     const health=HealthEngine.step(r);
     // modEconomia: usura/bonus attrezzature e produzione simultanea di 8 categorie
     // e 3 infrastrutture, rispettando priorità, lotti e disponibilità materiali.
@@ -336,9 +535,15 @@ const CivEngine={
     const shelterAfterWear=Math.max(0,Number(c.infrastructure?.ripari)||0);
     const shelterWearToday=Math.max(0,(Number(infrastructureBefore.ripari)||0)-shelterAfterWear);
     const rudimentaryBeforeCraft=Math.max(0,Number(c.clothing?.rudimentary)||0);
+    const woodBeforeExperiments=r.wood;
     const experiments=TechnologyEngine.experiment(r,c,shares);
+    recordWood('sperimentazioni',woodBeforeExperiments,r.wood,experiments.workUsed,experiments.results?.length||0);
+    if(Math.abs((woodLedger.entries.at(-1)?.spent||0)-(experiments.woodUsed||0))>1e-5)throw Error('Sperimentazioni: legna non riconciliata');
     equipment.target.artigianato=Math.max(0,(equipment.target.artigianato||0)-experiments.workUsed);
+    const woodBeforeCraft=r.wood;
     const craft=EquipmentEngine.craft(r,c,shares,equipment,herdPlan.containmentLoad);
+    recordWood('attrezzature-abitazioni',woodBeforeCraft,r.wood,craft.artisansUsed,craft.production+craft.construction);
+    if(Math.abs((woodLedger.entries.at(-1)?.spent||0)-(craft.woodUsed||0))>1e-5)throw Error('Edilizia e attrezzature: legna non riconciliata');
     craft.dismantling=dismantling;
     const clothing={...craft.clothing,distribution:null};
     const discovery=ClothingDiscovery.step({animalGained:Math.max(0,hunt.materials)+Math.max(0,livestockEarly.materials),
@@ -403,7 +608,12 @@ const CivEngine={
       *(NutritionCohorts.active()?NutritionCohorts.fertilityFactor(c):HungerEngine.fertilityFactor(c))*clamp(.95+c.morale/1000,.95,1.05);
     const housingCoverage=popStart?clamp(c.infrastructure.abitazioni/popStart,0,1):1;
     const cold=ColdExposureEngine.step(c,terrain,seasonName,popStart);
+    WoodAllocationEngine.release(r,woodAllocation);
+    const woodBeforeFuel=r.wood;
     const fuel=FuelEngine.step(r,{foodConsumed:consumed,cold,pop:popStart});
+    recordWood('cottura-riscaldamento',woodBeforeFuel,r.wood,0,0);
+    if(Math.abs((woodLedger.entries.at(-1)?.spent||0)-(fuel.consumed||0))>1e-5)throw Error('Combustibile domestico: legna non riconciliata');
+    const foodSafety=FoodSafetyEngine.step(r,fuel);c.lastFoodSafety=foodSafety;
     // La scarsita di combustibile aggrava soltanto l'esposizione residua gia calcolata.
     if(fuel.heatingDeficit>0){const heatShortfall=1-fuel.heatingFactor;c.coldExposureDebt=clamp((Number(c.coldExposureDebt)||0)+heatShortfall*Math.max(.03,cold.residual*.10),0,30);cold.rate=clamp(cold.rate*(1+heatShortfall*.35),0,1);cold.fuelHeatingFactor=fuel.heatingFactor;}
     // Il deficit della singola alba aggiorna uno stato persistente:
@@ -431,7 +641,25 @@ const CivEngine={
       Math.max(0,foodBeforeDecay-protectedAfterMeals),surplusProduced):0;
     const reserveBeforeDecay=Math.min(foodBeforeDecay,protectedAfterMeals+reserveAdded);
     const storageAllocation=DedicatedStorageEngine.allocate(r,c);
-    const lotDecay=FoodLotEngine.decay(r,terrain.clima,seasonName,{capacity:storageAllocation.capacity,uncoveredFactor:x.uncoveredDecayFactor}),foodDecay=lotDecay.total;
+    const weather=typeof EnvironmentEngine!=='undefined'?EnvironmentEngine.read(S.environment,r.id):null;
+    const woodBeforePreservation=r.wood;
+    const preservation=FoodLotEngine.preserveSurplus(r,need,S.settings,weather);
+    recordWood('conservazione-alimenti',woodBeforePreservation,r.wood,0,preservation.processed);
+    if(woodLedger.entries.at(-1).spent>1e-8&&!(preservation.processed>1e-8))throw Error('Conservazione: legna spesa senza trattamento');
+    woodLedger.closing=Math.max(0,Number(r.wood)||0);
+    const spentWood=woodLedger.entries.reduce((n,e)=>n+e.spent,0),gainedWood=woodLedger.entries.reduce((n,e)=>n+e.gained,0);
+    const untracked=woodLedger.opening+woodLedger.gathered+gainedWood-spentWood-woodLedger.closing;
+    woodLedger.unattributed=untracked;
+    if(!Number.isFinite(untracked)||Math.abs(untracked)>1e-5)throw Error('Registro legna incoerente a '+r.id+' alba '+S.day+': '+untracked);
+    c.lastWoodLedger=woodLedger;
+    const lotDecay=FoodLotEngine.decay(r,terrain.clima,seasonName,{capacity:storageAllocation.capacity,environment:weather}),foodDecay=lotDecay.total;
+    c.lastPreservation=preservation;
+    // Esperienza reale, non conoscenza automatica: i lotti esposti sono osservabili.
+    if(r.pop>0&&lotDecay.qualityLoss>1e-8){
+     if(!r.foodPreservationExperience)r.foodPreservationExperience={observedDays:0,lossObserved:0,lastDay:0};
+     const h=r.foodPreservationExperience;
+     if(h.lastDay!==S.day){h.observedDays++;h.lossObserved+=lotDecay.qualityLoss;h.lastDay=S.day;}
+    }
     const forageProtected=storageAllocation.forage;
     const forageDecay=x.forageDecay*(Math.min(r.forage,forageProtected)+Math.max(0,r.forage-forageProtected)*x.uncoveredDecayFactor);
     c.lastStorage={capacity:storageAllocation.capacity,foodProtected:storageAllocation.food,forageProtected:Math.min(r.forage,forageProtected),foodUnprotected:storageAllocation.unprotectedFood,forageUnprotected:Math.max(0,r.forage-forageProtected)};

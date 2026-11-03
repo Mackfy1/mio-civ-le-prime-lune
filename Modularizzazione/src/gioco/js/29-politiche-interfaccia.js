@@ -100,7 +100,7 @@ function localDirectivesHtml(id){const r=reg(id);if(!r?.local)return '';
  return `<div class="local-regional-controls"><p class="local-desc">Modifica soltanto le eccezioni di questa regione. Le voci «Generale» seguiranno sempre le direttive della civiltà.</p>`+
  localGroupHtml(id,'priorities','ATTIVITÀ',acts,S.priorities)+
  localGroupHtml(id,'harvest','RACCOLTA PER RISORSA',Object.entries(GOODS),S.harvest)+
- localGroupHtml(id,'extraction','ESTRAZIONE MATERIALI', [['materiali','Materiali comuni']],S.extraction)+
+ localGroupHtml(id,'extraction','ESTRAZIONE MATERIALI', [['materiali','Materiali comuni'],...(reg(id)?.ecology?.deposits?.sale?.scoperto?[['sale','Sale naturale']]:[])],S.extraction)+
  (known.length?localGroupHtml(id,'hunt','CACCIA PER SPECIE · CONOSCENZE STORICHE',known.map(n=>[n,n]),S.hunt):'<p class="local-desc">Non sono ancora state identificate specie cacciabili in questa regione.</p>')+
  `<div class="local-group">POLITICA DELLE SCORTE</div><select class="modal-select" data-local-kind="policy" data-local-region="${esc(id)}"><option value="inherit" ${pol==null?'selected':''}>↳ Generale (${esc(POLICY.find(x=>x[0]===S.policy)?.[1]||S.policy)})</option>${POLICY.filter(([p])=>StockEngine.known(p)).map(([p,label])=>`<option value="${p}" ${pol===p?'selected':''}>${esc(label)}</option>`).join('')}</select></div>`;
 }
@@ -377,8 +377,9 @@ const WorkTutorial={
    if(!this.knownHuntable().includes(key))return;
    S.hunt[key]=huntPriority(n);
   }else if(kind==='extraction'){
-   if(!S.unlocked?.estrazione||key!=='materiali')return;
-   S.extraction.materiali=huntPriority(n);
+   if(!S.unlocked?.estrazione||!['materiali','sale'].includes(key))return;
+   if(key==='sale'&&!Object.values(S.regions).some(r=>r.pop>0&&r.ecology?.deposits?.sale?.scoperto))return;
+   S.extraction[key]=huntPriority(n);
   }else if(kind==='equipment'){
    // Le priorità delle attrezzature sono proprie di ciascun campo.
    if(!regionId||!setCraftPriority(regionId,'equipment',key,n))return;
@@ -396,7 +397,7 @@ const WorkTutorial={
   if(kind==='activity')data=allowedActions().map(k=>[k,ACTIVITIES[k]?.[0]||k,Number(S.priorities[k])||0]);
   if(kind==='harvest')data=['commestibile','foraggio','legname','medicinali'].map(k=>[k,GOODS[k]||k,Number(S.harvest[k])||0]);
   if(kind==='hunt')data=this.knownHuntable().map(k=>[k,k,huntPriority(S.hunt[k])]);
-  if(kind==='extraction'&&S.unlocked?.estrazione)data=[['materiali','Materiali comuni',huntPriority(S.extraction.materiali)]];
+  if(kind==='extraction'&&S.unlocked?.estrazione){data=[['materiali','Materiali comuni',huntPriority(S.extraction.materiali)]];if(Object.values(S.regions).some(r=>r.pop>0&&r.ecology?.deposits?.sale?.scoperto))data.push(['sale','Sale naturale',huntPriority(S.extraction.sale)]);}
   if(!data.length){
    const empty=kind==='hunt'?'Non sono ancora state identificate specie cacciabili. La comunità potrà stabilire le preferenze quando avrà riconosciuto degli animali nel territorio.':'Questa attività non è disponibile alla comunità.';
    return `<div class="work-guide-grid"><p class="option-desc">${empty}</p></div>`;
@@ -494,6 +495,27 @@ function showPolicies(guided=false){
  <div class="policy-list">${choices}</div><p class="option-desc">${esc(stockNote)}</p>
  ${stockRows?`<details class="report-disclosure"><summary>Politiche applicate nei campi</summary><div class="report-disclosure-body">${stockRows}</div></details>`:''}
  </section>
+ <section class="policy-section" id="policyWoodAllocation"><h3>Destinazione della legna</h3>
+ <p>Le direttive sono persistenti. Le attività produttive rispettano le priorità lavorative.</p>
+ <label for="woodGeneral">Priorità generale</label>
+ <select class="modal-select" id="woodGeneral">
+ ${[['domestic','Necessità domestiche'],['balanced','Distribuzione equilibrata'],['production','Attività produttive']].map(([v,l])=>'<option value="'+v+'" '+(WoodAllocationEngine.settings().general===v?'selected':'')+'>'+l+'</option>').join('')}
+ </select>
+ <label for="woodDomestic">Priorità domestica</label>
+ <select class="modal-select" id="woodDomestic">
+ ${[['cooking','Cottura'],['balanced','Equilibrio'],['heating','Riscaldamento']].map(([v,l])=>'<option value="'+v+'" '+(WoodAllocationEngine.settings().domestic===v?'selected':'')+'>'+l+'</option>').join('')}
+ </select>
+ <button class="btn-main" id="saveWoodAllocation" type="button">Applica direttive sulla legna</button>
+ </section>
+ <section class="policy-section" id="policyFoodPreservation"><h3>Conservazione delle eccedenze</h3>
+ <p>Scegli la tecnica abituale per ciascun alimento. Solo le pratiche conosciute sono disponibili; la comunità le applica alle eccedenze, senza sottrarre lavoratori.</p>
+ ${[['vegetal','Vegetali'],['meat','Carne'],['fish','Pesce'],['milkDairy','Latte e derivati'],['seedsGrains','Semi e cereali']].map(([cat,label])=>{
+ const methods=['fresh',...(FoodLotEngine.methodAllowed[cat]||[]).filter(m=>FoodLotEngine.methodKnown(m))];
+ return `<label for="preserve-${cat}">${label}</label><select class="modal-select" id="preserve-${cat}">
+ ${methods.map(m=>`<option value="${m}" ${(S.settings?.foodPreservation?.[cat]||'fresh')===m?'selected':''}>${m==='fresh'?'Nessun trattamento':FoodLotEngine.methods[m].label}</option>`).join('')}</select>`;
+ }).join('')}
+ <button class="btn-main" id="saveFoodPreservation" type="button">Applica direttive di conservazione</button>
+ </section>
  ${S.seedPolicyUnlocked?` <section class="policy-section" id="policySeedReserveSection"><h3>Conservazione delle sementi</h3>
  <p>Stabilisci quale percentuale dei semi freschi identificati viene protetta dall'alimentazione ordinaria, in ogni regione e separatamente per specie. Le sementi continuano a deperire e possono essere consumate dalla semina.</p>
  <label for="policySeedPercent">Quota riservata alla semina</label>
@@ -527,6 +549,25 @@ function showPolicies(guided=false){
  </div><div class="modal-actions"><button class="btn-main" data-close="1">Torna al mondo</button></div>`;
  openModal(modalShell('LE REGOLE DEL POPOLO','Politiche della civiltà',body));
 }
+document.addEventListener('click',e=>{
+ if(e.target?.id!=='saveWoodAllocation')return;
+ const general=document.getElementById('woodGeneral')?.value;
+ const domestic=document.getElementById('woodDomestic')?.value;
+ if(!['domestic','balanced','production'].includes(general)||!['cooking','balanced','heating'].includes(domestic))return;
+ if(!S.settings||typeof S.settings!=='object')S.settings={};
+ S.settings.woodAllocation={general,domestic};
+ save();showPolicies();
+});
+document.addEventListener('click',e=>{
+ if(e.target?.id!=='saveFoodPreservation')return;
+ if(!S.settings)S.settings={};
+ const p={};
+ for(const cat of ['vegetal','meat','fish','milkDairy','seedsGrains']){
+  const method=document.getElementById('preserve-'+cat)?.value||'fresh';
+  p[cat]=method==='fresh'||(FoodLotEngine.methodAllowed[cat]?.includes(method)&&FoodLotEngine.methodKnown(method))?method:'fresh';
+ }
+ S.settings.foodPreservation=p;save();showPolicies();
+});
 document.addEventListener('click',e=>{
  if(e.target?.id!=='saveSeedPolicy')return;
  if(!S?.seedPolicyUnlocked)return;

@@ -300,6 +300,19 @@ function knowledgeNarrative(d,r,key,level){
  const aggressive=Object.entries(r.faunaState?.populations||{}).filter(([n,p])=>(p.value||0)>=1&&(EXCEL_FAUNA_MODEL.species[n]?.aggressivita||0)>=30).length,t=EXCEL_CIV_MODEL.terrain[terrain]||{},issues=[];if((t.accessibilita||1)<.55)issues.push(terrain==='Palude'?'terreno cedevole e passaggi difficili':terrain==='Montagna'?'pendii ripidi e passaggi impervi':'terreno difficile da attraversare');if(climate==='Artico'||climate==='Freddo')issues.push('temperature rigide');if(climate==='Arido')issues.push('scarsità d’acqua e forte esposizione');if(aggressive)issues.push('indizi di fauna potenzialmente pericolosa');return level===1?(issues.length?`Sono emerse alcune difficoltà: ${issues.join(', ')}. Il quadro complessivo dei rischi resta incompleto.`:'Non sono emersi pericoli evidenti, ma il quadro dei rischi resta incompleto.'):`L’attraversamento ${terrain==='Montagna'?'richiede di affrontare pendii e passaggi impervi':terrain==='Palude'?'è rallentato dal terreno cedevole e dai passaggi incerti':terrain==='Deserto'?'espone il gruppo alla scarsità d’acqua e alla mancanza di riparo':terrain==='Tundra'?'è reso difficile dal freddo e dalla scarsa protezione':terrain==='Costa'?'permette di avanzare seguendo i tratti più aperti tra la vegetazione costiera':'non presenta ostacoli naturali rilevanti oltre alle normali difficoltà del viaggio'}${aggressive?`; restano inoltre indizi di fauna potenzialmente pericolosa`:''}.`;
 }
 function normalizeReportText(t){return String(t||'').replace(/\s+/g,' ').trim().toLowerCase().replace(/[.;:,]+$/,'');}
+/* Il riconoscimento di una fonte salina e' una conseguenza della ricognizione
+ * dei materiali, non una scoperta tecnologica ne' un evento obbligatorio.
+ * I depositi rocciosi richiedono indagini piu' approfondite delle croste
+ * superficiali. La salamoia puo' essere riconosciuta ma non estratta. */
+function recognizeSaltFromExploration(r){
+ const deposit=r?.ecology?.deposits?.sale;
+ if(!deposit||deposit.stock<=0||deposit.scoperto)return false;
+ const level=Number(r.knowledge?.materiali?.level)||0;
+ const minimum=deposit.kind==='rock'?2:1;
+ if(level<minimum)return false;
+ deposit.scoperto=true;
+ return true;
+}
 function advanceKnowledgeFromExpedition(e,r,d){
  const k=ensureKnowledge(r),thresholds=[0,12,30,62],rows=[],objective=e.objective||'generale',weights=(EXP_OBJECTIVES[objective]||EXP_OBJECTIVES.generale).weights;
  for(const key of KNOWLEDGE_KEYS){const before=k[key].level,beforeProgress=k[key].progress,gain=expeditionKnowledgeGain(e,d,r,key),candidate=before<3&&beforeProgress+gain>=thresholds[before+1];rows.push({key,before,beforeProgress,gain,candidate,weight:weights[key]||0});}
@@ -311,6 +324,7 @@ function advanceKnowledgeFromExpedition(e,r,d){
  if(objective==='pericoli')eligible.sort((a,b)=>({pericoli:0,territorio:1,percorsi:2}[a.key]??3)-({pericoli:0,territorio:1,percorsi:2}[b.key]??3));
  const allowed=new Set((objective==='pericoli'?eligible:eligible.sort((a,b)=>b.weight*b.gain-a.weight*a.gain)).slice(0,maxAdvances).map(x=>x.key)),changes=[];
  for(const row of rows){const x=k[row.key],next=thresholds[Math.min(3,row.before+1)];x.progress+=row.gain;if(row.candidate&&!allowed.has(row.key))x.progress=Math.min(x.progress,next-.01);while(x.level<3&&x.progress>=thresholds[x.level+1])x.level++;if(x.level>row.before){const beforeText=knowledgeNarrative(d,r,row.key,row.before),afterText=knowledgeNarrative(d,r,row.key,x.level);changes.push({key:row.key,from:row.before,to:x.level,beforeProgress:row.beforeProgress,afterProgress:x.progress,beforeText,afterText,text:afterText,narrativeChanged:normalizeReportText(beforeText)!==normalizeReportText(afterText)});}x.lastObserved=S.day;x.reliability=clamp(.45+.15*x.level,0,1);}
+ recognizeSaltFromExploration(r);
  r.known=derivedKnownLevel(r);r.lastObserved=S.day;r.observedFlora=r.flora;return changes;
 }
 
