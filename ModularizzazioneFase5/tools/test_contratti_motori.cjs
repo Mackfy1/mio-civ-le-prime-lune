@@ -75,7 +75,7 @@ console.log('PASS contratti TechnologyEngine e FoodDistributionEngine su sorgent
   const id='cucitura-pelli';
   const region={id:'r',pop:10,material:20,animalMaterial:12,fibers:6};
   const state={day:1,regions:{r:region}};
-  const {engine:attempt}=load('058-technologyattemptengine.jsfrag',{
+  const {engine:attempt,context:attemptContext}=load('058-technologyattemptengine.jsfrag',{
     S:state, CivEngine:{ensure:()=>({tools:{artigianato:2}})}
   });
   const {engine:probability}=load('133-unifiedconditionbridge511.jsfrag',{
@@ -89,6 +89,16 @@ console.log('PASS contratti TechnologyEngine e FoodDistributionEngine su sorgent
   assert(probability.ready(region));
   state.day++;
   assert(probability.ready(region));
+  const withoutCommon={...region,material:12};
+  const commonRecipe=attempt.recipe('depositi-dedicati','cover-scattered');
+  withoutCommon.wood=10;
+  assert(attempt.resourceError(withoutCommon,commonRecipe),'i materiali animali non coprono il costo comune');
+  const legacyStock={pop:10,material:0};
+  assert.equal(attempt.resourceError(legacyStock,{work:1}),null,'i campi omessi valgono zero');
+  const oldEnsure=attemptContext.CivEngine.ensure;
+  attemptContext.CivEngine.ensure=()=>({tools:{artigianato:0}});
+  assert.match(attempt.resourceError(region,attempt.recipe(id,'holes-strip')),/Attrezzature/);
+  attemptContext.CivEngine.ensure=oldEnsure;
   const track=attempt.ensure(region,id);
   for(const method of ['holes-strip','spaced-holes','regular-holes']){
     const start=attempt.start(state,id,method);

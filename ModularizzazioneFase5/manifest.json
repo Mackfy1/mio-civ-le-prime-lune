@@ -288,8 +288,8 @@
     "src/05-script.htmlpart",
     "src/99-shell.htmlpart"
   ],
-  "release_sha256": "5f64fbef6b6eb9ef3825a74e3a366b2d0ad5e99f41fbd411f284a5b37398ebc1",
-  "release_bytes": 3160814,
+  "release_sha256": "24b65d11777d6cfcdfcb2633740b54e2c040a60540400fd9be1ccda4d5b40269",
+  "release_bytes": 3160422,
   "release_status": "Candidata STEP12; release ufficiale invariata",
   "release_note": "Candidata conservazione alimentare; baseline Fase 5 ufficiale immutata",
   "release_serialization": "html-safe-unicode",

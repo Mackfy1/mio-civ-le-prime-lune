@@ -74,7 +74,16 @@ try:
       // Il motore e il catalogo ufficiale tornano immediatamente invariati.
       S.unifiedCatalog.events=[e];
       S.eventLab.enabled=true;S.pending=null;S.eventLab.lastActivationDay=0;
+      // Fixture sintetica: prepara esclusivamente la disponibilità del tiro e
+      // i campioni necessari al gate STEP12, senza sostituire EventLab.
+      const region=TechnologyAttemptEngine.main(S);
+      const before={animalMaterial:region.animalMaterial,fibers:region.fibers};
+      const recipe=TechnologyAttemptEngine.recipe('cucitura-pelli','holes-strip');
+      region.animalMaterial=Math.max(region.animalMaterial||0,recipe.animal);
+      region.fibers=Math.max(region.fibers||0,recipe.fiber);
+      SewingProbabilityEngine.ensure(region).readyDay=S.day;
       const fired=EventLab.evaluateNow();
+      Object.assign(S.regions[region.id],before);
       S.unifiedCatalog.events=originals.map(x=>x.id===e.id?e:x);
       UnifiedCatalog44.clean(S.unifiedCatalog); // Nessun ripristino con fixture invalida.
       save(true);
