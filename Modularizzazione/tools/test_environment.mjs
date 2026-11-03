@@ -42,3 +42,14 @@ assert.ok(average(a.history.r4,'temperatureC')>average(a.history.r3,'temperature
 assert.ok(average(a.history.r4,'precipitationMm')>average(a.history.r2,'precipitationMm')*2,'wet versus arid precipitation');
 assert.equal(E.observation({temperatureC:-5,relativeHumidityPct:88,precipitationMm:3,windKmh:42}).temperature,'Freddo intenso');
 console.log('EnvironmentEngine: 720 albe, 4 regioni, determinismo, idempotenza, persistenza, stagione e clima OK');
+
+const X=vm.runInNewContext(src+'\nStorageExposureEngine;');
+const outdoors={temperatureC:35,relativeHumidityPct:90};
+const bare=X.evaluate(outdoors),shelter=X.evaluate(outdoors,{thermalProtection:.15,humidityProtection:.15}),covered=X.evaluate(outdoors,{thermalProtection:.35,humidityProtection:.35});
+assert.ok(bare.combined>shelter.combined&&shelter.combined>covered.combined,'protection reduces adverse exposure');
+assert.equal(X.evaluate(outdoors,{thermalProtection:0,humidityProtection:0}).combined,bare.combined);
+assert.equal(X.evaluate({temperatureC:5,relativeHumidityPct:30},{thermalProtection:.5,humidityProtection:.5}).combined,X.evaluate({temperatureC:5,relativeHumidityPct:30}).combined,'protection must not warm a cool dry environment');
+assert.deepEqual(JSON.parse(JSON.stringify(X.partition(100,35))),{covered:35,uncovered:65},'capacity boundary');
+assert.deepEqual(JSON.parse(JSON.stringify(X.partition(10,50))),{covered:10,uncovered:0},'no extra protected food');
+assert.throws(()=>X.evaluate({temperatureC:NaN,relativeHumidityPct:50}),/non valida/);
+console.log('StorageExposureEngine B1: protections, capacity, no internal climate OK');
