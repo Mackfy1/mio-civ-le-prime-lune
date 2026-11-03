@@ -25,3 +25,17 @@ La rimozione riduce il sorgente di **492 righe nette e 55.368 byte**. L'HTML can
 - Compatibilità verificata per il salvataggio unificato nella riapertura del profilo e nel round-trip portatile. Restano fuori copertura tutti i formati storici, ogni variante del flusso Gioco → Atlante e i percorsi di errore dei comandi condizionali. Nessuna simulazione naturale lunga.
 
 Il manifest Fase 5 registra l'impronta della build candidata. Il manifest ufficiale e la release ufficiale sono invariati. La PR è una bozza dipendente dalla #82.
+
+## Gruppo 2 — Dialogo storico del registro universale
+
+Il controllo GitHub Actions della base `ec9f048` è riuscito nel [run 41730385784](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/41730385784).
+
+| Candidato | Evidenza | Decisione |
+|---|---|---|
+| `043-atlasuniversalregistry.jsfrag`, metodi del dialogo e `bind` | I listener opzionali puntavano a ID assenti nei 282 frammenti e nello Studio avviato. I callback erano gli ingressi del renderer. | Rimossi schema duplicato, stato del dialogo, renderer, apertura, validazione del dialogo e listener. |
+| `AtlasUniversalRegistry.data` | `052-narrativecategories.jsfrag` legge la proprietà durante l'avvio. La prima prova senza l'oggetto ha impedito l'avvio dello Studio. | Conservati il binding, il parsing e l'ordine di inizializzazione. |
+| `msg`, `studioBoot`, `asNative` | Possibili percorsi di inizializzazione o compatibilità. | Conservati. |
+
+La riduzione del gruppo è di 50 righe nette e 3.707 byte nell'HTML. Complessivamente i due gruppi rimuovono **542 righe nette** e **61.019 byte** dalla build. Nuovo HTML di 3.099.403 byte, SHA-256 `bcf88e274eaa13a86a6e21b7da377c7bc04d242c9f6bb7b9961c407cc2982923`.
+
+Build dai 282 frammenti, integrità, pipeline, contratti, integrazione con 27 asserzioni e **18/18 controlli Chromium** passati sulla versione finale. Verificati apertura dello Studio, assenza dei controlli storici, sincronizzazione, avanzamento e ricaricamento all'alba 6. Backup completo esportato dalla release ufficiale, ripristinato nella candidata e fatto avanzare all'alba 7. Il template Gioco e il progetto canonico dei 91 eventi sono identici alla base del gruppo. Resta aperta la copertura esaustiva del flusso Gioco → Atlante.
