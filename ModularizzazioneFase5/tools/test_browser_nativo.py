@@ -10,9 +10,10 @@ from playwright.sync_api import sync_playwright
 
 BASE=Path(__file__).resolve().parents[1]
 HTML=BASE/'dist/MioCiv_Fase5_MODULARE_CANDIDATO.html'
-SHA='c02e340d3ea946af86a7eba1469ac559b8d417f656458b4339811fb9d86e07ee'
+manifest=json.loads((BASE/'manifest.json').read_text())
+SHA=manifest.get('release_sha256',manifest['official_sha256'])
 assert hashlib.sha256(HTML.read_bytes()).hexdigest()==SHA
-report={'baseline':SHA,'checks':{},'errors':[],'notes':[]}
+report={'release':SHA,'checks':{},'errors':[],'notes':[]}
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self,*a,**kw):super().__init__(*a,directory=str(BASE/'dist'),**kw)
     def log_message(self,*args):pass

@@ -26,10 +26,12 @@ jobs:
           test -f ModularizzazioneFase5/tools/build.py
           test -f ModularizzazioneFase5/tools/test_integrita.py
           test -f ModularizzazioneFase5/tools/test_build_pipeline.py
-      - name: Verifica baseline ufficiale e integrita
+      - name: Verifica baseline storica immutata
+        run: echo 'c02e340d3ea946af86a7eba1469ac559b8d417f656458b4339811fb9d86e07ee  Gioco/MioCiv_Le_Prime_Lune_Fase5_DEFINITIVO_2026-11-02.html' | sha256sum --check
+      - name: Verifica candidata riproducibile e integrita
         working-directory: ModularizzazioneFase5
         run: |
-          python3 tools/build.py --strict-baseline --check
+          python3 tools/build.py --strict-release --check
           python3 tools/test_integrita.py
       - name: Prova modifica mirata su copia temporanea
         working-directory: ModularizzazioneFase5
