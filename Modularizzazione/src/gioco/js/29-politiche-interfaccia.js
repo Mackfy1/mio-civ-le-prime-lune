@@ -494,6 +494,15 @@ function showPolicies(guided=false){
  <div class="policy-list">${choices}</div><p class="option-desc">${esc(stockNote)}</p>
  ${stockRows?`<details class="report-disclosure"><summary>Politiche applicate nei campi</summary><div class="report-disclosure-body">${stockRows}</div></details>`:''}
  </section>
+ <section class="policy-section" id="policyFoodPreservation"><h3>Conservazione delle eccedenze</h3>
+ <p>Scegli la tecnica abituale per ciascun alimento. Solo le pratiche conosciute sono disponibili; la comunità le applica alle eccedenze, senza sottrarre lavoratori.</p>
+ ${[['vegetal','Vegetali'],['meat','Carne'],['fish','Pesce'],['milkDairy','Latte e derivati'],['seedsGrains','Semi e cereali']].map(([cat,label])=>{
+ const methods=['fresh',...(FoodLotEngine.methodAllowed[cat]||[]).filter(m=>FoodLotEngine.methodKnown(m))];
+ return `<label for="preserve-${cat}">${label}</label><select class="modal-select" id="preserve-${cat}">
+ ${methods.map(m=>`<option value="${m}" ${(S.settings?.foodPreservation?.[cat]||'fresh')===m?'selected':''}>${m==='fresh'?'Nessun trattamento':FoodLotEngine.methods[m].label}</option>`).join('')}</select>`;
+ }).join('')}
+ <button class="btn-main" id="saveFoodPreservation" type="button">Applica direttive di conservazione</button>
+ </section>
  ${S.seedPolicyUnlocked?` <section class="policy-section" id="policySeedReserveSection"><h3>Conservazione delle sementi</h3>
  <p>Stabilisci quale percentuale dei semi freschi identificati viene protetta dall'alimentazione ordinaria, in ogni regione e separatamente per specie. Le sementi continuano a deperire e possono essere consumate dalla semina.</p>
  <label for="policySeedPercent">Quota riservata alla semina</label>
@@ -527,6 +536,16 @@ function showPolicies(guided=false){
  </div><div class="modal-actions"><button class="btn-main" data-close="1">Torna al mondo</button></div>`;
  openModal(modalShell('LE REGOLE DEL POPOLO','Politiche della civiltà',body));
 }
+document.addEventListener('click',e=>{
+ if(e.target?.id!=='saveFoodPreservation')return;
+ if(!S.settings)S.settings={};
+ const p={};
+ for(const cat of ['vegetal','meat','fish','milkDairy','seedsGrains']){
+  const method=document.getElementById('preserve-'+cat)?.value||'fresh';
+  p[cat]=method==='fresh'||(FoodLotEngine.methodAllowed[cat]?.includes(method)&&FoodLotEngine.methodKnown(method))?method:'fresh';
+ }
+ S.settings.foodPreservation=p;save();showPolicies();
+});
 document.addEventListener('click',e=>{
  if(e.target?.id!=='saveSeedPolicy')return;
  if(!S?.seedPolicyUnlocked)return;
