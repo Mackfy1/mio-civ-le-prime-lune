@@ -1,5 +1,13 @@
 # Registro delle modifiche — Mio Civ
 
+## Release STEP12 consolidata — 3 novembre 2026
+
+La distribuzione è `Gioco/MioCiv_Le_Prime_Lune_STEP12_Consolidato_DEFINITIVO_2026-11-03.html`, SHA-256 `bcf88e274eaa13a86a6e21b7da377c7bc04d242c9f6bb7b9961c407cc2982923`, 3.099.403 byte. Origine `be6bfc85c9e754f189f98b451e9d0e457eff5c93`. Build dai 282 frammenti Fase 5 identica alla candidata collaudata. Il manifest alla radice identifica il prodotto distribuito. Il manifest Fase 5 identifica anche l'output di verifica in dist e la baseline storica.
+
+La release incorpora cucitura STEP12, costi ed esiti dei Progetti, allineamento dei controlli delle risorse e rimozione dei due renderer storici dell'Atlante. Il progetto canonico conserva i 91 eventi. La release di conservazione alimentare e la baseline del 2 novembre sono archiviate come riferimenti storici.
+
+GitHub Actions ha superato i controlli Fase 5 nel run 41732542082 e build e browser della pipeline permanente nel run 41732542061. In partita naturale sono stati osservati attivazione, avvio e completamento di tentativi. Consolidamento, acquisizione e produzione naturale dei capi cuciti restano fuori dalla certificazione. La sincronizzazione è verificata nei percorsi di editor, sospensione e ripresa collaudati.
+
 ## 2026-11-03 — Integrazione conservazione alimentare
 
 **Release conservazione alimentare (3 novembre 2026, dopo merge PR #81):** nuovo HTML unificato `Gioco/MioCiv_Le_Prime_Lune_Conservazione_Alimentare_DEFINITIVO_2026-11-03.html`, SHA-256 `b5a963968114d80fff487d00ad3fd702078cd9063ba3a41469169d3741b4c49b`. Sorgenti `ModularizzazioneFase5/src/` (282 frammenti); compilazione verificabile con `python3 ModularizzazioneFase5/tools/build.py --strict-release --check`. La baseline storica Fase 5 del 2 novembre resta invariata e il relativo hash non è stato alterato. CI completa Fase 5 run `41552475911`, pipeline permanente run `41552476215`, entrambe superate. Collaudo naturale essiccazione 241 albe e 395 lotti: superato su storage simulato; altri rami e riapertura salvataggio da progressione naturale non certificati. Report `Documentazione/Candidati/RICONCILIAZIONE_CONSERVAZIONE_2026-11-03.md`.
