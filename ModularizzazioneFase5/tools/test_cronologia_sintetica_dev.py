@@ -28,6 +28,17 @@ def coverage_matrix(events):
         r'^\| \d+ \| (.*?) \| `([^`]+)`', audit.read_text(encoding='utf8'), re.M))
     assert set(families) == {e['id'] for e in events} and len(events) == 91
     assert sum(len(e['requirements']) for e in events) == 176
+    activation_tests = {
+        'governo-fondazione':'Popup in predisposto, escluso in naturale all’alba 1',
+        'depositi-dedicati-osservazione':'Popup con pratica e scorte, rifiuti indipendenti',
+        'cucitura-pelli-primo-tentativo':'Guardia iniziale negativa, popup e ledger con tiro controllato',
+        'conservazione-alimenti-primo-tentativo':'Popup, scelta e ricarica con catalogo completo; anche popup naturale',
+        'agri-germinazione-osservata':'Popup con semina autorizzata e semi identificati',
+        'sale-tracce-acqua':'Popup con fixture di un campo presso la fonte canonica',
+        'predatore-presso-campo':'Esclusione dal dispatcher mirato verificata',
+        'prime-abitazioni-osservazione-ripari':'Solo schedulazione 8%, senza popup',
+    }
+    runtime = {p.name: p.read_text(encoding='utf8') for p in SOURCE.parent.glob('*.jsfrag')}
     rows = []
     counts = Counter()
     for event in events:
@@ -42,7 +53,15 @@ def coverage_matrix(events):
         missing = [label(r) for r in requirements if not (r['pass'] or r['adapter'] or r['manual'])]
         dependencies = [r['condition']['context'] for r in requirements
                         if r['condition'].get('param') == 'civ.evento_completato']
-        guards = event['guards']
+        guards = event['guards'][:]
+        if any(r['adapter']=='dev-crop-replay' for r in requirements):
+            guards.append('semi, botanica, autorizzazione e ambiente adatti')
+        if any(r['adapter']=='dev-saline-observation' for r in requirements):
+            guards.append('campo abitato presso una salamoia già prevista e ricognizione sufficiente')
+        signal = event['signal']
+        producers = ', '.join(name.split('-',1)[-1].split('.')[0] for name, code in runtime.items()
+                              if signal and re.search(r"['\"]"+re.escape(signal)+r"['\"]", code))
+        signal_label = (signal+' · riferimenti: '+(producers or 'registro nativo')) if signal else None
         if event['signal']:
             status = 'Dipendente da segnale nativo'
         elif not event['supported']:
@@ -56,7 +75,7 @@ def coverage_matrix(events):
         counts[status] += 1
         cells = [f"`{event['id']}` — {event['title']}", event['type'], families[event['id']], str(len(requirements)),
                  '; '.join(ready), '; '.join(preparable), '; '.join(missing),
-                 '; '.join(guards), ', '.join(dependencies), event['signal'], status]
+                 '; '.join(guards), ', '.join(dependencies), signal_label, activation_tests.get(event['id']), status]
         rows.append('| '+' | '.join(str(value or '—').replace('|', '\\|') for value in cells)+' |')
     assert counts['Dipendente da segnale nativo'] == 27 and sum(counts.values()) == 91
     if args.matrix:
@@ -64,12 +83,12 @@ def coverage_matrix(events):
             '# PR #91 — Copertura del preparatore DEV',
             '',
             'Verifica automatica sul catalogo canonico all’alba 1, con le scorte iniziali del seed MC-MW186KXB-1WDD5.',
-            'La colonna «Predisponibili» indica l’esistenza di un adattatore o suggerimento verificabile. Il successo dipende dai parametri scelti e dalle guardie. Per i segnali nativi le condizioni sono inventariate e demandate al motore sorgente.',
+            'La colonna «Predisponibili» indica l’esistenza di un adattatore o suggerimento verificabile. I riferimenti dei segnali sono una ricognizione statica, non una certificazione del produttore. Il successo dipende dai parametri e dalle guardie. Una cella di collaudo vuota indica che il popup non è stato verificato.',
             '',
             *[f'- {status} — {count}' for status, count in sorted(counts.items())],
             '',
-            '| Evento | Tipo | Famiglia | N. | Già soddisfatti | Predisponibili | Senza adattatore | Guardie | Eventi precedenti | Segnale | Stato |',
-            '|'+(' --- |'*11),
+            '| Evento | Tipo | Famiglia | N. | Già soddisfatti | Predisponibili | Senza adattatore | Guardie | Eventi precedenti | Segnale | Collaudo di attivazione | Stato |',
+            '|'+(' --- |'*12),
         ]
         args.matrix.write_bytes(('\n'.join(header+rows)+'\n').encode('utf8'))
     print('PASS matrice 91 eventi, 176 condizioni', dict(counts))
@@ -110,7 +129,6 @@ with serve_candidate() as server, sync_playwright() as playwright:
         }finally{S=live;WorldGen.install(live.world);}
     }""")
     assert snapshot['unchanged']
-    coverage_matrix(snapshot['events'])
     ui = game.evaluate("""id => {
         MioCivEventTestV5.prepare(id,'prepare');
         document.getElementById('devSetupConfirmAgain').click();
@@ -118,35 +136,61 @@ with serve_candidate() as server, sync_playwright() as playwright:
         document.getElementById('confirmNewWorld').click();
         return {day:S.day,report:S.devConfiguration.scenarioPreparation};
     }""", EVENT)
-    assert ui['day'] == 1 and not ui['report']['historicalFixture']
-    assert any('Scorte insufficienti' in row['reason'] for row in ui['report']['skipped'])
-    print('PASS ingresso configuratore e diagnosi delle scorte iniziali')
+    assert ui['day'] == 30 and ui['report']['historicalFixture'], ui
+    assert [row['id'] for row in ui['report']['applied']] == ['dev-opening-stocks','dev-work-history']
+    assert ui['report']['attempt']['status'] == 'not-eligible'
+    print('PASS configuratore standard, dotazione e storia; tiro iniziale non pronto')
+
+    manual_ui = game.evaluate("""id => {
+        MioCivEventTestV5.prepare(id,'prepare');
+        document.querySelector('[data-dev-stock="material"]').value='0';
+        document.getElementById('devSetupConfirmAgain').click();
+        document.getElementById('devStartNew').click();
+        document.getElementById('confirmNewWorld').click();
+        const report=S.devConfiguration.scenarioPreparation;
+        return [S.day,S.regions.r1.material,report.applied.length,report.skipped[0].reason];
+    }""", EVENT)
+    assert manual_ui[:3] == [1,0,0] and 'manuali prioritari' in manual_ui[3], manual_ui
 
     helper = """id => {
         window.makeHistoryTest = (mode, options={}) => {
             const catalog = S.unifiedCatalog;
-            S = baseState('procedurale','MC-MW186KXB-1WDD5','auto',options.population??40);
+            S = baseState(options.brine?'excel':'procedurale','MC-MW186KXB-1WDD5','auto',options.population??40);
             S.unifiedCatalog = structuredClone(catalog);
             S.devMode = true;
             S.demographySeason = DemographySeasonEngine.initial();
             S.devConfiguration = {synthetic:true,appliedTo:'new',eventTarget:{
                 schema:'miociv-dev-event-target/1.0',id:options.id??id,origin:'atlas',
-                mode:'initial-dispatch',status:'pending',preparationMode:mode}};
+                mode:'initial-dispatch',status:'pending',preparationMode:mode,manualResources:options.manual||[]}};
             const region = S.regions.r1;
-            if (!options.id) Object.assign(region,{animalMaterial:10,fibers:10});
+            if (!options.id && !options.empty) Object.assign(region,{animalMaterial:10,fibers:10});
             else if (options.food!==undefined) {
                 FoodLotEngine.add(region,'gathering','freshPlants',options.food);
                 FoodLotEngine.sync(region);
+            }
+            if(options.crop){
+                const species=Object.keys(TerritorialCrops.species)[0];
+                BotanicalKnowledge.learn(region.civ,species,'reproduction');
+                TechnologyEngine.unlockExperiment('semina-intenzionale');
+                FoodLotEngine.add(region,'developer','seedsGrains',2,'fresh',species);
+                FoodLotEngine.sync(region);
+            }
+            if(options.brine){
+                const coastal=S.regions.r6;
+                if(coastal.ecology.deposits.sale?.kind!=='brine')throw Error('Salamoia canonica mancante');
+                [region.pop,coastal.pop]=[coastal.pop,region.pop];
+                [region.civ,coastal.civ]=[coastal.civ,region.civ];
+                coastal.knowledge.materiali={level:1,progress:12,lastObserved:1,reliability:.5};
             }
             if (options.maxDay) S.unifiedCatalog.events.find(e=>e.id===id).conditions.push(
                 {op:'state.check',param:'tempo.alba',target:'global',compare:'lte',value:options.maxDay,context:''});
             if (options.noWood) region.wood=0;
             S.day = options.day??1;
             const before = {food:region.food,wood:region.wood,material:region.material,
-                animalMaterial:region.animalMaterial,fibers:region.fibers,pop:region.pop};
+                animalMaterial:region.animalMaterial??0,fibers:region.fibers,pop:region.pop};
             const target = MioCivEventTestV5.attemptNewScenario();
             const r = S.regions.r1;
-            const after = Object.fromEntries(Object.keys(before).map(key=>[key,r[key]]));
+            const after = Object.fromEntries(Object.keys(before).map(key=>[key,r[key]??0]));
             return {target,report:S.devConfiguration.scenarioPreparation,day:S.day,before,after,
                 population:populations(),ledger:S.eventLab.ledger,practice:r.normalizedPractice,
                 ready:r.sewingProbability?.readyDay??null,pending:S.pending,
@@ -193,7 +237,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
 
     # Invoca il validatore privato senza esportarlo nel prodotto.
     code = SOURCE.read_text(encoding='utf8').split(' function replaySyntheticPractice', 1)[1].split(
-        '\n function setScenarioDay', 1)[0]
+        '\n function needsOpeningStocks', 1)[0]
     duplicate = game.evaluate("""({code,id}) => {
         const practiceRatios={crafting:.81};
         const replay=eval('(function replaySyntheticPractice'+code+')');
@@ -318,6 +362,46 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert 'Probabilità non superata' in schedule['denied']['reason']
     print('PASS schedulazione canonica 8%, estrazione distinta dalle condizioni')
 
+    manual = game.evaluate("makeHistoryTest('prepared',{empty:true,manual:['material']})")
+    assert manual['day'] == 1 and manual['before'] == manual['after'], manual
+    assert any('manuali prioritari' in row['reason'] for row in manual['report']['skipped'])
+    for locked in (False, True):
+        aged = game.evaluate("""locked => makeHistoryTest('prepared',{
+            id:'conservazione-alimenti-primo-tentativo',manual:locked?['food']:[]})""", locked)
+        assert aged['day'] == (1 if locked else 6), aged
+        assert aged['target']['status'] == ('not-eligible' if locked else 'activated'), aged
+        if locked:
+            assert aged['before']==aged['after']
+        else:
+            assert aged['report']['applied'][0]['days'] == 5
+    # Risolve un popup canonico mantenendo tutti i 91 eventi.
+    game.evaluate("makeHistoryTest('prepared',{id:'conservazione-alimenti-primo-tentativo'})")
+    game.evaluate("""() => {
+        modalEvent();
+        [...document.querySelectorAll('[data-choice]')].find(b=>b.textContent.includes('Chiudere il campione')).click();
+        save(true);
+    }""")
+    page.reload()
+    game = page.frame(name='gameFrame')
+    assert game
+    assert game.evaluate("""S.unifiedCatalog.events.length===91 &&
+        S.eventLab.ledger['conservazione-alimenti-primo-tentativo'].count===1 &&
+        S.regions.r1.technologyAttempts['conservazione-alimenti'].active?.method==='sealed'""")
+    game.evaluate(helper, EVENT)
+
+    crop_id = 'agri-germinazione-osservata'
+    no_crop = game.evaluate("id => makeHistoryTest('prepared',{id})", crop_id)
+    crop = game.evaluate("id => makeHistoryTest('prepared',{id,crop:true})", crop_id)
+    assert not no_crop['report']['applied']
+    assert crop['target']['status'] == 'activated', crop
+    assert crop['after']['food'] < crop['before']['food']
+    assert game.evaluate("S.technologyProgress['semina-intenzionale'].progress===1")
+    for brine in (False, True):
+        salt = game.evaluate("brine => makeHistoryTest('prepared',{id:'sale-tracce-acqua',brine})", brine)
+        assert salt['day'] == 2 and salt['target']['status'] == ('activated' if brine else 'not-eligible'), salt
+        assert any(a['id']=='dev-saline-observation' for a in salt['report']['applied']) == brine
+    print('PASS scorte manuali, deterioramento con ledger e reload, germinazione e salamoia esistente')
+
     # Partita ordinaria via interfaccia, nessuna fixture alimentare.
     ordinary_context = browser.new_context()
     ordinary_context.route("**/*", lambda route: route.continue_() if route.request.url.startswith(("http://127.0.0.1:", "file:")) else route.abort())
@@ -345,4 +429,5 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert standalone.frame(name='gameFrame').evaluate('S.unifiedCatalog.events.length') == 91
     assert not errors, errors
     print(f"PASS conservazione naturale all'alba {conservation['day']} e nessun errore JavaScript")
+    coverage_matrix(snapshot['events'])
     browser.close()

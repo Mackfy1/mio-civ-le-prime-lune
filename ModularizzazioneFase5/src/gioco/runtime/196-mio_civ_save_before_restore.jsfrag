@@ -491,9 +491,19 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    return !!event&&event.mode==='registry'&&!event.triggerSource&&!Object.hasOwn(NativeSlotRegistry,event.id)&&
      ['decision','discovery'].includes(event.delivery);
  }
+ const trueRequirement=(c,param)=>c.op==='state.check'&&c.target==='global'&&c.param===param&&c.compare==='eq'&&c.value===true;
+ const cropReplayParams=['civ.agri_field_active','civ.agri_germination_observed','civ.agri_water_soil_observed','civ.agri_field_mature'];
+ function decayRequirement(c){
+   return c.op==='state.check'&&c.target==='main'&&c.param==='regione.esperienza_conservazione_albe'&&
+     c.compare==='gte'&&Number.isInteger(c.value)&&c.value>=1&&c.value<=15;
+ }
  const scenarioAdapters=[
    {id:'dev-clock',supports:calendarRequirement,apply:prepareCalendar},
+   {id:'dev-opening-stocks',supports:()=>false,needed:needsOpeningStocks,apply:prepareOpeningStocks},
    {id:'dev-work-history',supports:practiceRequirement,apply:prepareWorkHistory},
+   {id:'dev-food-decay',supports:decayRequirement,apply:prepareFoodDecay},
+   {id:'dev-crop-replay',supports:c=>cropReplayParams.some(param=>trueRequirement(c,param)),apply:prepareCrop},
+   {id:'dev-saline-observation',supports:c=>trueRequirement(c,'civ.sale_source_known'),apply:prepareSalineObservation},
    {id:'storage-at-start',supports:storageRequirement,apply:prepareStorage}
  ];
  function unsupportedScenarioReason(event){
@@ -534,7 +544,29 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
      return true;
    }finally{S.day=endDay;}
  }
- function setScenarioDay(day){
+ function needsOpeningStocks(event){
+   const r=TechnologyAttemptEngine.main(S);
+   return event.conditionMode!=='or'&&event.id==='cucitura-pelli-primo-tentativo'&&r&&!SewingProbabilityEngine.materialsReady(r);
+ }
+ function prepareOpeningStocks(_event,conditions,initial,_startDay,target){
+   const r=TechnologyAttemptEngine.main(S);
+   if(target.manualResources?.includes('material')||!(r.material>0))return {reason:'Materiali manuali prioritari. Nessuna scorta iniziale aggiunta.'};
+   if(!initial.checks.some((check,i)=>check.pass&&conditions[i].param==='regione.attrezzature_artigiano_disponibili'))
+     return {reason:'Attrezzature da artigiano insufficienti per la dotazione iniziale.'};
+   const recipe=TechnologyAttemptEngine.recipe('cucitura-pelli','holes-strip');
+   const animal=Math.max(0,2*recipe.animal-(Number(r.animalMaterial)||0));
+   const fibers=Math.max(0,2*recipe.fiber-(Number(r.fibers)||0));
+   // L'inventario totale include la componente animale. Il legname e i materiali comuni restano invariati.
+   r.material+=animal;
+   r.animalMaterial=(Number(r.animalMaterial)||0)+animal;
+   const history=FiberEngine.ensure(r);
+   r.fibers+=fibers;
+   history.obtained+=fibers;
+   if(!SewingProbabilityEngine.materialsReady(r)||r.animalMaterial>r.material)
+     return {reason:'La ricetta originale non conferma la dotazione di apertura.'};
+   return {regionId:r.id,day:S.day,source:'dotazione iniziale sintetica',animal,fibers};
+ }
+ function setScenarioDay(day,redateLots=true){
    if(S.iteration!==0||!Number.isSafeInteger(day)||day<S.day||day>maxScenarioDay)return false;
    for(let next=S.day+1;next<=day;next++)EnvironmentEngine.step(S.environment,S.world,next);
    S.day=day;
@@ -542,7 +574,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    for(const r of Object.values(S.regions)){
      r.civ.ageShiftedDay=day;
      if(r.lastObserved>=1)r.lastObserved=day;
-     for(const lot of r.foodLots||[])lot.createdDay=day;
+     if(redateLots)for(const lot of r.foodLots||[])lot.createdDay=day;
    }
    return true;
  }
@@ -579,6 +611,60 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
      startDay:firstDay,endDay,rows,reason:'Pratica pregressa sintetica; nessun raccolto, edificio o consumo simulato.'};
    if(!replaySyntheticPractice(region,fixture))return {reason:'Righe storiche incompatibili con data o lavoro disponibile.'};
    return {fixture,regionId:region.id,day:S.day};
+ }
+ function prepareFoodDecay(_event,conditions,_initial,_startDay,target){
+   const r=TechnologyAttemptEngine.main(S);
+   if(!r||!(r.food>0)||target.manualFood||target.manualResources?.includes('food'))
+     return {reason:'Servono lotti disponibili e scorte alimentari non fissate manualmente.'};
+   const days=Math.max(...conditions.filter(decayRequirement).map(c=>c.value));
+   if(S.day+days>maxScenarioDay||r.foodPreservationExperience?.observedDays)
+     return {reason:'Cronologia dei lotti incompatibile con il replay.'};
+   const opening=r.food;
+   for(let i=0;i<days;i++){
+     if(!setScenarioDay(S.day+1,false))return {reason:'Calendario del deterioramento incompatibile.'};
+     const civ=CivEngine.ensure(r),allocation=DedicatedStorageEngine.allocate(r,civ);
+     const loss=FoodLotEngine.decay(r,def(r.id).climate,seasons[season()],{
+       capacity:allocation.capacity,environment:EnvironmentEngine.read(S.environment,r.id)});
+     if(loss.qualityLoss<=1e-8)return {reason:'Il motore non ha prodotto deterioramento osservabile.'};
+     const history=r.foodPreservationExperience??={observedDays:0,lossObserved:0,lastDay:0};
+     history.observedDays++;
+     history.lossObserved+=loss.qualityLoss;
+     history.lastDay=S.day;
+   }
+   const openingSample=TechnologyAttemptEngine.sampleLots(r).length?0:Math.max(.75,r.pop*.025);
+   if(openingSample){
+     FoodLotEngine.add(r,'developer','freshPlants',openingSample);
+     FoodLotEngine.sync(r);
+   }
+   return {regionId:r.id,day:S.day,days,opening,closing:r.food,openingSample,source:'replay del deterioramento dei lotti'};
+ }
+ function prepareCrop(_event,conditions,_initial,_startDay,_target,observe){
+   const r=TechnologyAttemptEngine.main(S),model=r&&(EXCEL_REGION_MODEL.regions[r.id]||def(r.id));
+   if(!r||!model||!['Primavera','Estate'].includes(seasons[season()]))
+     return {reason:'Serve un campo abitato con stagione adatta.'};
+   const eligible=Object.keys(TerritorialCrops.species).filter(id=>BotanicalKnowledge.knows(r.civ,id,'reproduction')&&
+     TerritorialCrops.availableSeeds(r,id)>.009);
+   if(!eligible.length)return {reason:'Servono semi identificati e conoscenza botanica configurati.'};
+   const species=eligible[0],crop=TerritorialCrops.species[species];
+   if(Number(model.piovosita)/crop.waterIdeal<.15||Number(model.fertilita)/crop.fertilityIdeal<.15)
+     return {reason:'Acqua o fertilità insufficienti per la specie disponibile.'};
+   const planted=TerritorialCrops.sow(r,species,Math.min(1,TerritorialCrops.availableSeeds(r,species)));
+   if(!planted.ok)return {reason:planted.reason};
+   const desired=conditions.map((c,i)=>cropReplayParams.some(param=>trueRequirement(c,param))?i:-1).filter(i=>i>=0);
+   const limit=Math.min(S.day+crop.growthDays,maxScenarioDay);
+   let measured=observe();
+   while(!desired.every(i=>measured.checks[i]?.pass)&&S.day<limit){
+     if(!setScenarioDay(S.day+1,false)||!['Primavera','Estate'].includes(seasons[season()]))break;
+     TerritorialCrops.step(r,model,seasons[season()]);
+     measured=observe();
+   }
+   return {regionId:r.id,day:S.day,species,seeds:planted.seeds,source:'replay del campo senza lavoro agricolo aggiunto'};
+ }
+ function prepareSalineObservation(){
+   const candidates=Object.values(S.regions).filter(r=>r.pop>0&&r.ecology?.deposits?.sale?.kind==='brine');
+   const region=candidates.find(r=>recognizeSaltFromExploration(r));
+   return region?{regionId:region.id,day:S.day,source:'ricognizione di una fonte salmastra esistente'}:
+     {reason:'Nessuna fonte salmastra abitata con ricognizione dei materiali sufficiente.'};
  }
  function prepareStorage(){
    const region=TechnologyAttemptEngine.main(S);
@@ -670,11 +756,11 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
      if(S.pending)report.skipped.push({reason:'Decisione già pendente: nessun adattatore applicato.'});
      else if(mode==='natural')report.skipped.push({reason:'Scenario naturale: nessun adattatore applicato.'});
      else for(const adapter of scenarioAdapters){
-       if(!plan.some((x,i)=>x.adapter===adapter.id&&!current.checks[i]?.pass))continue;
+       if(!adapter.needed?.(event)&&!plan.some((x,i)=>x.adapter===adapter.id&&!current.checks[i]?.pass))continue;
        const checkpoint=S;
        S=structuredClone(checkpoint);
        try{
-         const applied=adapter.apply(event,conditions,current,live.day);
+         const applied=adapter.apply(event,conditions,current,live.day,target,observe);
          if(applied.reason)throw Error(applied.reason);
          const measured=observe();
          if(!plan.every((x,i)=>x.adapter!==adapter.id||measured.checks[i]?.pass))
@@ -694,7 +780,6 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
        }
      }
      const result=observe();
-     if(event.id==='conservazione-alimenti-primo-tentativo')report.skipped.push({reason:'Le albe di osservazione della conservazione richiedono deterioramento osservato nel gioco.'});
      report.validation.eligible=result.eligible;
      report.validation.requirements=plan.map((x,i)=>({...x,actual:result.checks[i]?.actual??null,
        pass:result.checks[i]?.pass??null,status:requirementStatus(result.checks[i],x.adapter,
@@ -708,7 +793,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
           'Mancano materiali idonei o un campo abitato. Nessun tiro viene generato dal preparatore.'});
      }
      if(report.applied.length){
-       for(const key of ['day','environment','demographySeason','regions'])live[key]=S[key];
+       for(const key of ['day','environment','demographySeason','regions','technologyProgress'])live[key]=S[key];
      }
      return report;
    }finally{S=live;}
