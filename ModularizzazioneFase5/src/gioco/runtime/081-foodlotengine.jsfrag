@@ -18,11 +18,11 @@ const FoodLotEngine={
     viability:category==='seedsGrains'?clamp(Number.isFinite(Number(x.viability))?Number(x.viability):100,0,100):null};
   });return r.foodLots;
  },
- add(r,source,category,quantity,method='fresh',speciesId=null,condition=null){
+ add(r,source,category,quantity,method='fresh',speciesId=null,condition=null,distinct=false){
   quantity=Math.max(0,Number(quantity)||0);if(!quantity)return;
   const lots=this.ensure(r),day=S.day,tag=BotanicalSpeciesCatalog[speciesId]?speciesId:null;
   const quality=condition?.quality??100,damage=condition?.damage??0,viability=condition?.viability??100;
-  const existing=lots.find(x=>x.source===source&&x.category===category&&x.method===method&&x.createdDay===day&&(x.speciesId||null)===tag&&Math.abs(x.quality-quality)<.001&&Math.abs(x.damage-damage)<.001&&Math.abs((x.viability??100)-viability)<.001);
+  const existing=!distinct&&lots.find(x=>x.source===source&&x.category===category&&x.method===method&&x.createdDay===day&&(x.speciesId||null)===tag&&Math.abs(x.quality-quality)<.001&&Math.abs(x.damage-damage)<.001&&Math.abs((x.viability??100)-viability)<.001);
   if(existing)existing.quantity+=quantity;
   else lots.push({source,category,method,quantity,createdDay:day,...(tag?{speciesId:tag}:{}),reserved:0,quality,damage,viability:category==='seedsGrains'?viability:null});
  },

@@ -179,7 +179,89 @@ function developerChainPanel(){
    '<button class="btn-outline" id="devAdvanceChain">Avanza un’alba di prova</button>':
    (chain.instruction||['awaiting-start','done-unreviewed','done-reviewed','confirmed','discovered'].includes(chain.phase))?'<button class="btn-outline" id="devOpenChainDecision">Cerca decisione canonica</button>':'')+'</section>';
 }
-function devControls(){
+const devStockLabels={wood:'Legname',material:'Materiali comuni',animalMaterial:'Materiali animali',
+ fibers:'Fibre',medicinal:'Medicinali',forage:'Foraggio',clay:'Argilla',stone:'Pietra',salt:'Sale',
+ charcoal:'Carbone vegetale',ceramics:'Ceramica',copperOre:'Minerale di rame',copper:'Rame',
+ tinOre:'Minerale di stagno',tin:'Stagno',ironOre:'Minerale di ferro'};
+const devAdvancedStocks=['charcoal','ceramics','copperOre','copper','tinOre','tin','ironOre'];
+function devStockValue(r,key){
+ if(key==='material')return Math.max(0,(r.material||0)-(r.animalMaterial||0));
+ return Number(devAdvancedStocks.includes(key)?r.advancedStocks?.[key]:r[key])||0;
+}
+function devResourcePanel(regionId){
+ const regions=Object.values(S.regions).filter(r=>r.pop>0);
+ const r=regions.find(r=>r.id===regionId)||devRegion();
+ const options=(values,render)=>values.map(render).join('');
+ const stocks=options(Object.entries(devStockLabels),([key,label])=>'<option value="'+key+'">'+esc(label)+' · '+fmt(devStockValue(r,key),2)+'</option>');
+ const lots=FoodLotEngine.ensure(structuredClone(r));
+ const methodOptions=Object.entries(FoodLotEngine.methods).filter(([id])=>id==='fresh'||FoodLotEngine.methodKnown(id));
+ return '<details id="devResources"><summary>Gestione risorse</summary>'+
+  '<label>Campo <select class="modal-select" id="devResourceRegion">'+options(regions,x=>'<option value="'+esc(x.id)+'"'+(x.id===r.id?' selected':'')+'>'+esc(displayName(x.id))+'</option>')+'</select></label>'+
+  '<p>Alimenti totali: '+fmt(r.food,2)+'. I lotti nuovi restano separati. Ridurre il totale usa prima le quantità non riservate; aumentarlo crea un lotto fresco della categoria selezionata.</p>'+
+  '<label>Operazione <select id="devResourceOperation" class="modal-select"><option value="add">Aggiungi scorta</option><option value="remove">Rimuovi scorta</option><option value="set">Imposta scorta</option><option value="food-add">Aggiungi nuovo lotto</option><option value="food-edit">Modifica lotto esistente</option><option value="food-total">Imposta totale alimenti</option></select></label>'+
+  '<label>Scorta <select id="devResourceStock" class="modal-select">'+stocks+'</select></label>'+
+  '<label>Categoria per nuovi lotti <select id="devResourceCategory" class="modal-select">'+options(Object.keys(FoodLotEngine.categoryDecay),key=>'<option value="'+key+'">'+esc(ProjectCenter.foodLabel(key))+'</option>')+'</select></label>'+
+  '<label>Trattamento del nuovo lotto <select id="devResourceMethod" class="modal-select">'+options(methodOptions,([key,method])=>'<option value="'+key+'">'+esc(method.label)+'</option>')+'</select></label>'+
+  '<label>Lotto esistente <select id="devResourceLot" class="modal-select">'+options(lots,(lot,i)=>'<option value="'+i+'">'+esc(ProjectCenter.foodLabel(lot.category)+' · lotto '+(i+1)+' · '+fmt(lot.quantity,2)+' · qualità '+fmt(lot.quality,2)+' · riservato '+fmt(lot.reserved,2))+'</option>')+'</select></label>'+
+  '<label>Quantità <input id="devResourceAmount" class="modal-input" type="number" min="0" max="100000" step="any"></label>'+
+  '<label>Qualità esplicita del lotto, facoltativa <input id="devResourceQuality" class="modal-input" type="number" min="0" max="100" step="any"></label>'+
+  '<button class="btn-outline" id="devApplyResource">Verifica e conferma</button></details>';
+}
+function applyDevResource(){
+ if(!S.devMode||!canSave())return 'Completa prima la decisione pendente.';
+ const regionId=$('devResourceRegion').value,operation=$('devResourceOperation').value;
+ const raw=$('devResourceAmount').value,amount=Number(raw),qualityRaw=$('devResourceQuality').value,quality=Number(qualityRaw);
+ if(raw===''||!Number.isFinite(amount)||amount<0||amount>100000||
+    (qualityRaw!==''&&(!Number.isFinite(quality)||quality<0||quality>100)))return 'Quantità o qualità non valida.';
+ const next=structuredClone(S),r=next.regions[regionId];
+ if(!r||r.pop<=0)return 'Campo non disponibile.';
+ let before,after,label;
+ if(operation.startsWith('food-')){
+  const lots=FoodLotEngine.ensure(r),category=$('devResourceCategory').value,method=$('devResourceMethod').value;
+  before=r.food;
+  label='Alimenti totali';
+  if(operation==='food-edit'){
+   const lot=lots[Number($('devResourceLot').value)];
+   if(!lot||amount<lot.reserved)return 'Lotto non disponibile o quantità inferiore alla riserva.';
+   before=lot.quantity;label=ProjectCenter.foodLabel(lot.category);
+   lot.quantity=amount;
+   if(qualityRaw!=='')lot.quality=quality;
+   after=amount;
+  }else if(operation==='food-total'&&amount<before){
+   if(lots.reduce((sum,lot)=>sum+lot.reserved,0)>amount)return 'Il totale richiesto è inferiore alle riserve.';
+   let remaining=before-amount;
+   for(const lot of lots){const removed=Math.min(remaining,lot.quantity-lot.reserved);lot.quantity-=removed;remaining-=removed;}
+  }else{
+   if(!Object.hasOwn(FoodLotEngine.categoryDecay,category))return 'Categoria alimentare non valida.';
+   if(operation==='food-add'&&method!=='fresh'&&(!FoodLotEngine.methodKnown(method)||
+      !FoodLotEngine.methodAllowed[category]?.includes(method)))return 'Trattamento non compatibile con il lotto.';
+   FoodLotEngine.add(r,'developer',category,operation==='food-total'?amount-before:amount,
+    operation==='food-total'?'fresh':method,null,{quality:operation==='food-total'||qualityRaw===''?100:quality},true);
+  }
+  FoodLotEngine.sync(r);
+  r.protectedFood=Math.min(r.food,Math.max(0,Number(r.protectedFood)||0));
+  after??=r.food;
+ }else{
+  const key=$('devResourceStock').value;
+  if(!Object.hasOwn(devStockLabels,key)||!['add','remove','set'].includes(operation))return 'Scorta non valida.';
+  before=devStockValue(r,key);label=devStockLabels[key];
+  after=operation==='add'?before+amount:operation==='remove'?before-amount:amount;
+  if(after<0||after>100000)return 'Quantità non disponibile o fuori limite.';
+  if(key==='material')r.material=after+(r.animalMaterial||0);
+  else if(key==='animalMaterial'){r.material=devStockValue(r,'material')+after;r.animalMaterial=after;}
+  else if(devAdvancedStocks.includes(key))(r.advancedStocks??={})[key]=after;
+  else r[key]=after;
+ }
+ if(!confirm(displayName(regionId)+' · '+label+' · '+fmt(before,2)+' → '+fmt(after,2)+
+   (operation==='food-edit'&&qualityRaw!==''?' · qualità '+fmt(quality,2)+'/100':'')))return 'Operazione annullata.';
+ const log=next.devResourceLog??=[];
+ log.push({day:next.day,regionId,operation,label,before,after,quality:qualityRaw===''?null:quality});
+ next.devResourceLog=log.slice(-100);
+ if(!ProjectCenter.persist(next))return 'Salvataggio non riuscito. Nessuna scorta modificata.';
+ renderAll();devControls(regionId);$('devResources').open=true;
+ return label+' · '+fmt(before,2)+' → '+fmt(after,2);
+}
+function devControls(resourceRegion){
  if(!S.devMode)return;
  const r=devRegion(),c=r?CivEngine.ensure(r):null;
  if(!c)return;
@@ -197,7 +279,7 @@ function devControls(){
  }).join('');
  openModal(modalShell('PARTITA DI COLLAUDO','Strumenti sviluppatore',
  `<p>Regione abitata: <b>${esc(displayName(r.id))}</b>. Le modifiche usano i registri reali della partita e vengono salvate.</p>
- ${developerTargetReport()}${developerChainPanel()}<h3>Botanica · conoscenze</h3>${botanical}
+ ${developerTargetReport()}${developerChainPanel()}${devResourcePanel(resourceRegion)}<h3>Botanica · conoscenze</h3>${botanical}
  <h3>Risorse per il test</h3><label>Specie</label><select class="modal-select" id="devSpecies">${speciesOptions}</select>
  <label>Semi identificati freschi da aggiungere alle scorte reali</label><input class="modal-input" id="devSeedAmount" type="number" min="0.1" step="1" value="100"/><button class="btn-outline" id="devAddSeeds">Aggiungi semi (DEV)</button>
  <h3>Campi sperimentali</h3>${fieldRows}<label>Semi da seminare</label><input class="modal-input" type="number" id="devSowAmount" min="0.1" step="1" value="50"/>

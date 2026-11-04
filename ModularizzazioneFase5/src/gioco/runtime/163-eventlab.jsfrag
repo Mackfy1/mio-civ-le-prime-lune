@@ -108,6 +108,7 @@ const EventLab={
 
  fmt(n){return Number(n).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});},
  showValue(x){return x==null?'non disponibile':typeof x==='number'?this.fmt(x):Array.isArray(x)?x.join(', '):String(x);},
+ preservationPauseDays:20,
  consolidationBlock(state,technology){
   const family=({essiccazione:'conservazione-alimenti',affumicatura:'conservazione-alimenti',
     fermentazione:'conservazione-alimenti','cucitura-pelli':'cucitura-pelli','depositi-dedicati':'depositi-dedicati'})[technology];
@@ -207,6 +208,9 @@ const EventLab={
    if(e.id==='cucitura-pelli-primo-tentativo'){
     const region=TechnologyAttemptEngine.main(S);
     if(!region||!SewingProbabilityEngine.ready(region)){rejected('Mancano un tiro di cucitura riuscito o le scorte richieste dal motore.');continue;}
+   }
+   if(e.id==='conservazione-alimenti-primo-tentativo'&&S.day<(S.eventLab.preservationResumeDay||0)){
+    rejected('La ricerca riprende dall’alba '+S.eventLab.preservationResumeDay+'.');continue;
    }
    const consolidationBlock=this.blockedConsolidation(e);
    if(consolidationBlock){rejected(consolidationBlock);continue;}
@@ -321,7 +325,7 @@ const EventLab={
    }else if(a.op==='technology.attempt.review'){
     const r=TechnologyAttemptEngine.focus(next,a.technology),track=r?TechnologyAttemptEngine.ensure(r,a.technology):null;if(!track||track.active||!track.attempts.length||track.lastAttemptReviewed===true)return {ok:false,message:'Nessun risultato concluso da esaminare.'};const reviewed=track.attempts.at(-1);reviewed.reviewed=true;reviewed.reviewedDay=next.day;reviewed.resultReady=false;track.lastAttemptReviewed=true;track.lastReviewedAttemptId=reviewed.id;
    }else if(a.op==='technology.attempt.start'){
-    const result=TechnologyAttemptEngine.start(next,a.technology,a.method);if(!result.ok)return result;
+    const result=TechnologyAttemptEngine.start(next,a.technology,a.method,ch[4]);if(!result.ok)return result;
    }else if(a.op==='technology.experiment.unlock'){
     const technology=TechnologyEngine.ensure(a.technology,next);
     if(!technology)return {ok:false,message:'Tecnologia non valida'};
@@ -394,6 +398,8 @@ const EventLab={
    next.feed.unshift({id:'f'+next.day+'-'+(++next.iteration),type:'decisioni',title:e.title,text:'Scelta del giocatore: '+choice.label+'.',region:null,action:choice.description,day:next.day,choice:choice.label,resolvedDay:next.day,registryEventId:e.id,occurrenceKey:p.occurrenceKey});
    if(next.feed.length>180)next.feed.length=180;
   }
+  if(['conservazione-alimenti-primo-tentativo','conservazione-alimenti-esito'].includes(e.id)&&choice.id==='rinviare')
+   next.eventLab.preservationResumeDay=next.day+this.preservationPauseDays;
   next.eventLab.ledger[p.ledgerId||e.id]=EventSchedule59.done(r,next.day,choice.id,'decision',resourceChanges,demographicChanges);
   next.pending=null;
   try{localStorage.setItem('miociv-v162-unified-pilot-local',JSON.stringify(next));}
