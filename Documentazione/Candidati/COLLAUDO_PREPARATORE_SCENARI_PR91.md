@@ -33,3 +33,28 @@ Chromium mirato: modalità predisposta e naturale, prova positiva e rifiuto dell
 Build strict dai 282 frammenti, integrità, pipeline locale, contratti, 27 asserzioni di integrazione e Chromium persistente 18/18 superati. Il catalogo canonico dei 91 eventi è identico. Nessun errore JS nelle prove mirate. Non eseguita una simulazione naturale lunga della cucitura.
 
 SHA-256 aggiornato: e771fa3eff21a51782b1e788a9d04074f802154fc414b5fe11cf14238733dbbc.
+
+## Cronologia sintetica della pratica
+
+Incremento basato su `08fb2e2`. Il preparatore opera dopo la configurazione, su una copia di una nuova partita DEV predisposta per «Le pelli che non bastano». Usa `CivEngine.workers` e lo stesso fattore morale del lavoro ordinario. Le tre chiavi registrano lo stesso lavoro artigianale, con le due specializzazioni come classificazioni sovrapposte. Ogni coppia alba/chiave è unica, il lavoro è limitato alla capacità disponibile e le righe passano per `NormalizedPracticeEngine.add`. Il lettore di `UnifiedConditionBridge511`, raggiunto tramite `EventLabRules.preview`, verifica tutte le soglie prima di pubblicare la copia.
+
+La cronologia copre le albe 1–30. Lo scenario apre all’alba 30 con meteo allineato tramite il motore originale e ancoraggi iniziali di demografia, osservazioni e lotti allineati. La fixture rappresenta pratica pregressa sintetica. Coorti, scorte, qualità dei lotti e tecnologie non vengono prodotti o consumati da tick retroattivi. Il report `miociv-scenario-preparation/2.0` conserva le righe e le guardie sotto `historicalFixture` e `validation`. L’interfaccia legge anche i report 1.0. Il tentativo iniziale usa ancora EventLab una sola volta. Il calendario ordinario, EventLab e il motore probabilistico della cucitura conservano le proprie regole.
+
+| Prova | Risultato |
+| --- | --- |
+| Cucitura canonica, fixture esplicita con 10 materiali animali, 10 fibre e le attrezzature ordinarie di 40 abitanti | 30 albe distinte per ciascuna chiave. Storico generale, animale e fibre pari a circa 24,3 ciascuno. Esperienza recente generale circa 24,3. Sei requisiti verificati dal bridge. Popolazione e quantità invariate. |
+| Configuratore con scorte standard, attrezzature assenti, alba iniziale diversa da 1, requisito temporale incompatibile | Rifiuti verificati. La cronologia viene scartata e lo scenario conserva la sua data precedente. |
+| 30 righe duplicate nella stessa alba | Rifiutate prima della scrittura. Il registro precedente resta identico. |
+| Scenario naturale gemello | Avvio all’alba 1 senza cronologia sintetica. |
+| Salvataggio e ricarica in Chromium | Cronologia identica, nessun replay. Il tick reale successivo allinea gioco, meteo e controllo della cucitura all’alba 31. |
+| Guardia iniziale di cucitura | Materiali presenti nella fixture, tiro non pronto all’avvio. Nessun popup e nessuna occorrenza nel ledger. |
+| Depositi | Misura applicata solo nello scenario predisposto con scorte sufficienti. Controlli naturale e scorte insufficienti superati. |
+| «Alimenti che cambiano» | Nuova partita ordinaria, seed mondo `MC-MW186KXB-1WDD5`. Popup all’alba 6 dopo cinque avanzamenti reali. |
+| Regressioni | Build strict da 282 frammenti, integrità, pipeline locale, contratti, 27 asserzioni d’integrazione, 18 controlli Chromium nativi e suite mirata superati. Apertura standalone di Gioco e Atlante, 91 eventi canonici invariati, nessun errore JavaScript. |
+
+**Limiti verificati.** La partenza standard dal configuratore non offre materiali animali e fibre iniziali. Il preparatore segnala la mancanza e il percorso positivo delle sei soglie è dimostrato con una fixture esplicita. Guardia favorevole reale, popup di cucitura dopo un tiro riuscito e confronto del ledger in quel percorso sono `non_eseguito`. Il preparatore non ricostruisce esperienza di costruzione o storia del deterioramento.
+
+Prova mirata riproducibile con `python -B ModularizzazioneFase5/tools/test_cronologia_sintetica_dev.py` in un ambiente con Playwright e Chromium.
+
+HTML candidato di 3.138.599 byte. SHA-256 `6c5f36f11cc1482d95e9b609b1d2d8eb068efa14e1c46798d2f964e5cec65645`.
+

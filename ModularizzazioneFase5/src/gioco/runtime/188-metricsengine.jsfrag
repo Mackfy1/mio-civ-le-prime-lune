@@ -137,9 +137,11 @@ function developerTargetReport(){
  const event=S.unifiedCatalog?.events?.find(e=>e.id===target.id);
  const missing=Array.isArray(target.missing)?target.missing:[];
  const prep=S.devConfiguration.scenarioPreparation;
- const preparation=prep?.schema==='miociv-scenario-preparation/1.0'?
+ const preparation=['miociv-scenario-preparation/1.0','miociv-scenario-preparation/2.0'].includes(prep?.schema)?
   '<p><strong>'+(prep.mode==='prepared'?'Scenario predisposto':'Scenario naturale')+'</strong> · '+prep.applied.length+
-  ' adattatori applicati</p><p>'+esc(developerRequirementCounts(prep.validation?.requirements||[]))+'</p><details><summary>Verifica della preparazione</summary><ul>'+
+  ' adattatori applicati</p>'+
+  (prep.historicalFixture?'<p>Pratica pregressa sintetica · albe '+esc(prep.historicalFixture.startDay)+'–'+esc(prep.historicalFixture.endDay)+
+   '. Il tiro della cucitura avviene soltanto durante il gioco.</p>':'')+'<p>'+esc(developerRequirementCounts(prep.validation?.requirements||[]))+'</p><details><summary>Verifica della preparazione</summary><ul>'+
   (prep.validation?.requirements||[]).map(x=>'<li>'+esc(x.id)+' · '+esc(developerRequirementLabel(x.status))+' · '+esc(JSON.stringify(x.actual))+' / '+esc(JSON.stringify(x.required))+'</li>').join('')+
   (prep.validation?.guards||[]).map(x=>'<li>'+esc(developerRequirementLabel(x.status))+' · '+esc(x.reason)+'</li>').join('')+
   prep.skipped.map(x=>'<li>'+esc(x.reason)+'</li>').join('')+'</ul></details>':'';
