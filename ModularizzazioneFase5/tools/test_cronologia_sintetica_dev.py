@@ -715,6 +715,59 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert game.evaluate("id => S.technologyProgress[id].discoveredDay===S.day",branch)
     assert [discovered['ledger'][key]['count'] for key in ('conservazione-alimenti-primo-tentativo','conservazione-alimenti-esito',consolidation)]==[2,2,1]
     print('PASS consolidamento',branch,repetition,discovered['day'])
+    # L'annuncio non è un'altra scoperta: richiede una conoscenza acquisita dal motore.
+    # Controller generico riutilizzabile per gli altri 17 eventi discovery.
+    discovery_id='scoperta-'+branch
+    discovery_check = game.evaluate("""id => {
+      const event=S.unifiedCatalog.events.find(e=>e.id===id);
+      const trace={id};
+      const seen=()=>{
+        const ledger=S.eventLab.ledger[id];
+        return {pending:S.pending?.eventId===id,kind:S.pending?.kind,ledger:ledger??null,
+          progress:structuredClone(S.technologyProgress[id.replace('scoperta-','')])};
+      };
+      let opened=false,interruptions=[];
+      for(let i=0;i<15;i++){
+        if(S.pending?.eventId===id){opened=true;break;}
+        if(S.pending){
+          if(S.pending.kind==='registry-discovery')acknowledgeDiscovery();
+          else {
+            ui.decisionChainActive=false;closeModal();modalEvent();
+            const button=document.querySelector('[data-choice]');
+            if(!button)break;
+            interruptions.push(S.pending.eventId);
+            button.click();
+          }
+        }else{
+          if(S.eventLab.lastActivationDay!==S.day){
+            const eligible=EventLabRules.preview(event,{day:S.day,population:populations(),
+              morale:S.morale,stock:UnifiedCatalogFacts55.stocks()}).eligible;
+            if(eligible && EventLab.evaluateNow(null,trace)){opened=S.pending?.eventId===id;break;}
+          }
+          tick();
+        }
+      }
+      return {...seen(),opened,interruptions};
+    }""",discovery_id)
+    assert discovery_check['opened'] and discovery_check['kind']=='registry-discovery',discovery_check
+    assert discovery_check['ledger']['status']=='pending',discovery_check
+    acknowledged=game.evaluate("""id => {
+      const before=structuredClone(S.technologyProgress[id.replace('scoperta-','')]);
+      ui.decisionChainActive=false;closeModal();modalEvent();
+      const button=document.querySelector('[data-ack-discovery]');
+      if(!button)return {ackControl:false};
+      button.click();
+      return {ackControl:true,stillPending:S.pending?.eventId===id,
+        ledger:S.eventLab.ledger[id],unchanged:JSON.stringify(before)===
+          JSON.stringify(S.technologyProgress[id.replace('scoperta-','')]),saved:save(true)};
+    }""",discovery_id)
+    assert acknowledged['ackControl'] and not acknowledged['stillPending'],acknowledged
+    assert acknowledged['ledger']['status']=='done' and acknowledged['ledger']['count']==1,acknowledged
+    assert acknowledged['unchanged'] and acknowledged['saved'],acknowledged
+    announcement_reload=reload_chain()
+    assert announcement_reload['ledger'][discovery_id]==acknowledged['ledger']
+    assert not game.evaluate("id => EventLab.evaluateNow(null,{id})",discovery_id)
+    print('PASS annuncio scoperta canonico',discovery_id)
     game.evaluate(helper, EVENT)
     game.evaluate("makeHistoryTest('natural',{id:'conservazione-alimenti-primo-tentativo'})")
     assert game.evaluate("""MioCivEventTestV5.chainStatus()===null &&
