@@ -82,22 +82,22 @@ const FoodLotEngine={
  edible(l){return l.quality>=25&&(!['meat','fish','milkDairy'].includes(l.category)||l.damage<80);},
  treatable(l,category){return l.category===category&&l.method==='fresh'&&l.treated!==true&&l.quality>=45&&this.edible(l);},
  decay(r,climate,seasonName,policy=1){
-  const lots=this.ensure(r),losses={total:0,byCategory:{},byMethod:{},qualityLoss:0};
-  let free=typeof policy==='object'?Math.max(0,Number(policy.capacity)||0):0;
-  const weather=policy?.environment||null;
-  const order=[...lots].sort((a,b)=>{
-   const reserved=(b.reserved||0)-(a.reserved||0);if(reserved)return reserved;
-   const risk=this.riskScore(b,weather,false)-this.riskScore(a,weather,false);if(Math.abs(risk)>1e-9)return risk;
-   const damage=(Number(b.damage)||0)-(Number(a.damage)||0);if(damage)return damage;
-   return a.createdDay-b.createdDay;
-  });
-  const allocations=new Map();
-  for(const l of order){const n=Math.min(l.quantity,free);allocations.set(l,n);free-=n;}
-  for(const l of lots){
-   const covered=allocations.get(l)||0,proportion=l.quantity>0?covered/l.quantity:0;
-   const exposed=this.qualityFactor(weather,l.method,l.category,false);
-   const sheltered=this.qualityFactor(weather,l.method,l.category,true);
-   const ambient=weather?(1-proportion)*exposed+proportion*sheltered:1;
+  const allocation=policy?.allocation;
+  // The allocation owns these exact lot objects; normalizing again would replace them.
+  const lots=allocation?r.foodLots:this.ensure(r),losses={total:0,byCategory:{},byMethod:{},qualityLoss:0};
+  const weather=policy?.environment||null,portions=[];
+  for(const lot of lots){
+   const share=allocation?.lots.get(lot),covered=share?.covered??0;
+   const exposed=this.qualityFactor(weather,lot.method,lot.category,false);
+   const sheltered=this.qualityFactor(weather,lot.method,lot.category,true);
+   if(covered>0&&covered<lot.quantity&&exposed!==sheltered){
+    const reserved=share.reserved;
+    portions.push([{...lot,quantity:covered,reserved},sheltered],
+     [{...lot,quantity:lot.quantity-covered,reserved:lot.reserved-reserved},exposed]);
+   }else portions.push([lot,covered>0?sheltered:exposed]);
+  }
+  const kept=[];
+  for(const [l,ambient] of portions){
    const points=this.categoryDecay[l.category]??7;
    const delta=points*ambient*(this.methods[l.method]?.factor??1);
    l.damage=clamp(l.damage+Math.min(100,delta*.8),0,100);
@@ -111,10 +111,9 @@ const FoodLotEngine={
     const lost=l.quantity;losses.total+=lost;
     losses.byCategory[l.category]=(losses.byCategory[l.category]||0)+lost;
     losses.byMethod[l.method]=(losses.byMethod[l.method]||0)+lost;
-    l.quantity=0;l.reserved=0;
-   }
+   }else kept.push(l);
   }
-  r.foodLots=lots.filter(x=>x.quantity>1e-8);this.sync(r);return losses;
+  r.foodLots=kept;this.sync(r);return losses;
  },
  transform(r,{category,method,amount,yieldFactor=1,fuel=0,work=0,weather=null}={}){
   if(!this.methodKnown(method)||!Object.hasOwn(this.categoryDecay,category))return {ok:false,reason:'Tecnica sconosciuta o alimento non valido.'};

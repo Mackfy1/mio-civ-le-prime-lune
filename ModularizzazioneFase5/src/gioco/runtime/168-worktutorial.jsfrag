@@ -163,6 +163,29 @@ function foodPreservationPanel(){
   <p>Le direttive valgono per questo campo. Lo stato indica ciò che è possibile con le scorte attuali. Il trattamento avviene dopo i consumi.</p>
   ${rows}<button class="btn-main" id="saveFoodPreservation" type="button">Applica direttive di conservazione</button></div>`;
 }
+function storagePriorityPanel(){
+ const regions=Object.values(S.regions).filter(r=>r.pop>0);
+ const r=regions.find(r=>r.id===(ui.storagePriorityRegion||ui.selected))||regions[0];
+ if(!r)return '';
+ const c=CivEngine.ensure(r),order=DedicatedStorageEngine.priorityOrder(r.storagePriorities);
+ const allocation=DedicatedStorageEngine.allocate({...r,foodLots:structuredClone(r.foodLots)},c,EnvironmentEngine.read(S.environment,r.id));
+ const last=c.lastStorage;
+ const quantity=amount=>fmt(amount,S.settings.technical?2:1);
+ const lines=order.map((category,index)=>{
+  const row=allocation.byCategory[category]||{protected:0,exposed:0};
+  const observed=last?.byCategory?.[category];
+  const label=ProjectCenter.foodLabel(category);
+  return `<li><strong>${esc(label)}</strong> · ${quantity(row.protected)} protette · ${quantity(row.exposed)} esposte
+   <button type="button" class="btn-outline" data-storage-priority="${index}" data-step="-1" aria-label="Alza la priorità di ${esc(label)}" ${index===0?'disabled':''}>↑</button>
+   <button type="button" class="btn-outline" data-storage-priority="${index}" data-step="1" aria-label="Abbassa la priorità di ${esc(label)}" ${index===order.length-1?'disabled':''}>↓</button>
+   ${observed&&S.settings.technical?`<small>Prima del deterioramento dell’ultima alba: ${quantity(observed.protected)} protette, ${quantity(observed.exposed)} esposte</small>`:''}</li>`;
+ }).join('');
+ return `<div id="storagePriorityPanel" class="policy-section"><h3>Priorità dei depositi</h3>
+  <label for="storagePriorityRegion">Campo</label><select id="storagePriorityRegion" class="modal-select">${regions.map(field=>
+   `<option value="${esc(field.id)}" ${field.id===r.id?'selected':''}>${esc(displayName(field.id))}</option>`).join('')}</select>
+  <p>Assegnazione sulle scorte attuali · ${quantity(allocation.protectedTotal)} / ${quantity(allocation.capacity)} occupate, di cui ${quantity(allocation.forage)} di foraggio.</p>
+  <p>Le sementi riservate hanno precedenza. Le altre scorte seguono l’ordine qui sotto.</p><ol>${lines}</ol></div>`;
+}
 function showPolicies(guided=false){
  ui.policiesGuided=!!guided;
  const choices=POLICY.filter(([id])=>StockEngine.known(id)).map(([id,label])=>
@@ -193,6 +216,7 @@ function showPolicies(guided=false){
  <div class="policy-list">${choices}</div><p class="option-desc">${esc(stockNote)}</p>
  ${stockRows?`<details class="report-disclosure"><summary>Politiche applicate nei campi</summary><div class="report-disclosure-body">${stockRows}</div></details>`:''}
  ${foodPreservationPanel()}
+ ${storagePriorityPanel()}
  </section>
  <section class="policy-section" id="policyWoodAllocation"><h3>Destinazione della legna</h3>
  <p>Le direttive sono persistenti. Le attività produttive rispettano le priorità lavorative.</p>
@@ -245,6 +269,26 @@ document.addEventListener('click',e=>{
  if(!S.settings||typeof S.settings!=='object')S.settings={};
  S.settings.woodAllocation={general,domestic};
  save();showPolicies();
+});
+document.addEventListener('change',e=>{
+ if(e.target?.id!=='storagePriorityRegion')return;
+ ui.storagePriorityRegion=e.target.value;
+ document.getElementById('storagePriorityPanel').outerHTML=storagePriorityPanel();
+});
+document.addEventListener('click',e=>{
+ const button=e.target.closest?.('[data-storage-priority]');
+ if(!button)return;
+ const r=reg(document.getElementById('storagePriorityRegion')?.value);
+ if(!r||r.pop<=0)return;
+ const order=DedicatedStorageEngine.priorityOrder(r.storagePriorities);
+ const index=Number(button.dataset.storagePriority),next=index+Number(button.dataset.step);
+ if(!Number.isInteger(index)||!order[index]||!order[next])return;
+ [order[index],order[next]]=[order[next],order[index]];
+ r.storagePriorities=order;
+ ui.storagePriorityRegion=r.id;
+ save();
+ document.getElementById('storagePriorityPanel').outerHTML=storagePriorityPanel();
+ document.querySelector('[data-storage-priority="'+next+'"][data-step="'+button.dataset.step+'"]:not(:disabled)')?.focus();
 });
 document.addEventListener('change',e=>{
  if(e.target?.id!=='foodPreservationRegion')return;

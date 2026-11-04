@@ -243,7 +243,6 @@ const CivEngine={
     const reserveAdded=stockPlan.canAccumulate?Math.min(Math.max(0,stockPlan.target-protectedAfterMeals),
       Math.max(0,foodBeforeDecay-protectedAfterMeals),surplusProduced):0;
     const reserveBeforeDecay=Math.min(foodBeforeDecay,protectedAfterMeals+reserveAdded);
-    const storageAllocation=DedicatedStorageEngine.allocate(r,c);
     const weather=typeof EnvironmentEngine!=='undefined'?EnvironmentEngine.read(S.environment,r.id):null;
     const woodBeforePreservation=r.wood;
     const preservation=FoodLotEngine.preserveSurplus(r,need,S.settings,weather,S);
@@ -255,7 +254,8 @@ const CivEngine={
     woodLedger.unattributed=untracked;
     if(!Number.isFinite(untracked)||Math.abs(untracked)>1e-5)throw Error('Registro legna incoerente a '+r.id+' alba '+S.day+': '+untracked);
     c.lastWoodLedger=woodLedger;
-    const lotDecay=FoodLotEngine.decay(r,terrain.clima,seasonName,{capacity:storageAllocation.capacity,environment:weather}),foodDecay=lotDecay.total;
+    const storageAllocation=DedicatedStorageEngine.allocate(r,c,weather);
+    const lotDecay=FoodLotEngine.decay(r,terrain.clima,seasonName,{allocation:storageAllocation,environment:weather}),foodDecay=lotDecay.total;
     c.lastPreservation=preservation;
     // Esperienza reale, non conoscenza automatica: i lotti esposti sono osservabili.
     if(r.pop>0&&lotDecay.qualityLoss>1e-8){

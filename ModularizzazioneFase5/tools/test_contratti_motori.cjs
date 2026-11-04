@@ -239,5 +239,72 @@ console.log('PASS contratti TechnologyEngine e FoodDistributionEngine su sorgent
   assert.equal(observed.environment.relativeHumidityPct,85);
   assert.equal(observed.causes.length,1);
   assert.equal(damp.foodPreservation.meat,'naturalDried');
+  const {engine:storage}=load('048-dedicatedstorageengine.jsfrag',{
+    FoodLotEngine:e,TechnologyEngine:{known:id=>id==='depositi-dedicati'}
+  });
+  context.StorageExposureEngine=load('020-storageexposureengine.jsfrag',{}).engine;
+  const civ={adults:40,infrastructure:{stoccaggio:30}};
+  const supplies=stock('meat',20);
+  e.add(supplies,'gathering','fish',20);
+  e.add(supplies,'gathering','rootsTubers',20);
+  supplies.storagePriorities=storage.priorityOrder(['meat','fish','rootsTubers','fish','unknown']);
+  assert.equal(supplies.storagePriorities.length,7);
+  const choice=storage.allocate(supplies,civ);
+  close(choice.capacity,30);close(choice.food,30);close(choice.unprotectedFood,30);
+  close(choice.byCategory.meat.protected,20);close(choice.byCategory.fish.protected,10);
+  close(choice.byCategory.rootsTubers.protected,0);
+  const secondRegion=structuredClone(supplies);
+  secondRegion.storagePriorities=storage.priorityOrder(['rootsTubers','fish']);
+  close(storage.allocate(secondRegion,civ).byCategory.rootsTubers.protected,20);
+  assert.equal(supplies.storagePriorities[0],'meat');
+
+  const reservedStock=stock('seedsGrains',20,0,{viability:82,treated:true},'seed');
+  assert(e.reserve(reservedStock,'seed',8).ok);
+  e.add(reservedStock,'hunting','meat',20);
+  reservedStock.storagePriorities=storage.priorityOrder(['meat','seedsGrains']);
+  const hot={temperatureC:32,relativeHumidityPct:86};
+  const domestic={adults:40};
+  const reservation=storage.allocate(reservedStock,domestic,hot);
+  close(reservation.byCategory.seedsGrains.protected,8);
+  close(reservation.byCategory.meat.protected,2);
+  e.decay(reservedStock,'Tropicale','Estate',{allocation:reservation,environment:hot});
+  const seedParts=reservedStock.foodLots.filter(l=>l.category==='seedsGrains');
+  assert.equal(seedParts.length,2);
+  close(seedParts.reduce((n,l)=>n+l.quantity,0),20);
+  close(e.reserved(reservedStock,'seed'),8);
+  assert(seedParts.every(l=>l.treated&&l.createdDay===state.day&&l.speciesId==='seed'));
+  assert(seedParts.find(l=>l.reserved).quality>seedParts.find(l=>!l.reserved).quality);
+
+  const forage=stock('meat',3);
+  forage.forage=15;
+  const forageAllocation=storage.allocate(forage,domestic);
+  close(forageAllocation.food,3);close(forageAllocation.forage,7);
+  close(forageAllocation.protectedTotal,10);
+
+  const balance=stock('rootsTubers',22,.1,{quality:85,damage:9});
+  close(e.consume(balance,2),2);
+  const change=apply(balance,'rootsTubers','firePreserved');
+  close(change.loss,3.04);
+  const afterTreatment=storage.allocate(balance,domestic,hot);
+  close(afterTreatment.food+afterTreatment.unprotectedFood,22-2-change.loss);
+  const decay=e.decay(balance,'Tropicale','Estate',{allocation:afterTreatment,environment:hot});
+  close(balance.food,22-2-change.loss-decay.total);
+  close(balance.food,balance.foodByCategory.rootsTubers);
+
+  // Deliberately protect the lower-priority lot first: decay must honor the supplied map.
+  const split=stock('rootsTubers',20,0,{quality:32,damage:0});
+  e.add(split,'hunting','meat',4);
+  split.storagePriorities=storage.priorityOrder(['rootsTubers','meat']);
+  const selected=storage.allocate(split,domestic,hot);
+  const tubers=split.foodLots.find(l=>l.category==='rootsTubers');
+  const protectedQuality=32-e.categoryDecay.rootsTubers*e.qualityFactor(hot,'fresh','rootsTubers',true);
+  const exposedQuality=32-e.categoryDecay.rootsTubers*e.qualityFactor(hot,'fresh','rootsTubers',false);
+  assert(protectedQuality>=25&&exposedQuality<25);
+  const decaySplit=e.decay(split,'Tropicale','Estate',{allocation:selected,environment:hot});
+  close(decaySplit.byCategory.rootsTubers,10);
+  close(split.foodByCategory.rootsTubers,10);
+  close(split.foodLots.find(l=>l.category==='rootsTubers').quality,protectedQuality);
+  assert(tubers.quantity===20,'la separazione non deve riscrivere il lotto originale');
+  console.log('PASS RICERCA-01: priorità dei depositi, sementi, foraggio, esposizione separata e bilancio');
   console.log('PASS RICERCA-01: trattamento parziale, fallimenti, fusione, semi, persistenza, risorse, direttive e memoria regionale/globale');
 }

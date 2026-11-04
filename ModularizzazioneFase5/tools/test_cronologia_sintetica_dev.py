@@ -1531,21 +1531,33 @@ with serve_candidate() as server, sync_playwright() as playwright:
       FoodLotEngine.add(r,'gathering','rootsTubers',20,'fresh',null,{quality:85,damage:9});
       FoodLotEngine.sync(r);
       r.foodPreservation.rootsTubers='firePreserved';
+      r.storagePriorities=DedicatedStorageEngine.priorityOrder(['rootsTubers']);
       const other=Object.values(S.regions).find(x=>x.id!==r.id&&x.pop===0);
       const send=()=>deliverMigration({from:r.id,to:other.id,people:2,founding:true,started:S.day,
         ageManifest:CivEngine.takePeople(r,2,'adult'),cargo:{},travelDays:1});
       send();
       if(other.pop!==2||other.foodPreservation.rootsTubers!=='firePreserved'||other.foodPreservation===r.foodPreservation)
         throw Error('Eredità del campo assente');
+      if(other.storagePriorities[0]!=='rootsTubers'||other.storagePriorities===r.storagePriorities)
+        throw Error('Priorità della colonia non ereditata');
       other.foodPreservation.rootsTubers='fresh';
+      other.storagePriorities=DedicatedStorageEngine.priorityOrder(['meat']);
       send();
-      if(other.pop!==4||other.foodPreservation.rootsTubers!=='fresh')throw Error('Direttiva sovrascritta dai rinforzi');
+      if(other.pop!==4||other.foodPreservation.rootsTubers!=='fresh'||other.storagePriorities[0]!=='meat')throw Error('Direttiva sovrascritta dai rinforzi');
       const result=FoodLotEngine.preserveSurplus(r,100,S.settings,EnvironmentEngine.read(S.environment,r.id),S);
       showPolicies();
       return {region:r.id,other:other.id,result,lots:r.foodLots,
         applications:r.foodPreservationExperience.applications,observations:S.foodPreservationObservations};
     }""")
     assert treatment['result']['failed']==8
+    game.locator('#storagePriorityRegion').select_option(treatment['region'])
+    assert 'protette' in game.locator('#storagePriorityPanel li').first.inner_text()
+    game.get_by_role('button',name='Abbassa la priorità di Radici e tuberi').click()
+    assert game.evaluate("ids => S.regions[ids[0]].storagePriorities[0]==='fish' && S.regions[ids[1]].storagePriorities[0]==='meat'",
+                         [treatment['region'],treatment['other']])
+    game.locator('#storagePriorityRegion').select_option(treatment['other'])
+    assert 'Carne' in game.locator('#storagePriorityPanel li').first.inner_text()
+
     game.locator('#foodPreservationRegion').select_option(treatment['other'])
     game.locator('#preserve-rootsTubers').select_option('firePreserved')
     game.locator('#saveFoodPreservation').click()
@@ -1573,6 +1585,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     backup_path=downloaded_backup.value.path()
     game.evaluate("ids => S.regions[ids[1]].foodPreservation.rootsTubers='firePreserved'",
                   [treatment['region'],treatment['other']])
+    game.evaluate("id => S.regions[id].storagePriorities=DedicatedStorageEngine.priorityOrder(['seedsGrains'])",treatment['other'])
     assert game.evaluate("save(true)")
     with page.expect_event('framenavigated',predicate=lambda frame: frame==page.main_frame):
         page.locator('#portableFile').set_input_files(str(backup_path))
@@ -1582,6 +1595,10 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert game.evaluate("ids => S.regions[ids[0]].foodPreservation.rootsTubers==='firePreserved' && S.regions[ids[1]].foodPreservation.rootsTubers==='fresh'",
                          [treatment['region'],treatment['other']])
     assert game.evaluate("() => S.foodPreservationObservations")==treatment['observations']
+    assert game.evaluate("ids => S.regions[ids[0]].storagePriorities[0]==='fish' && S.regions[ids[1]].storagePriorities[0]==='meat'",
+                         [treatment['region'],treatment['other']])
+    print('PASS RICERCA-01 depositi, modifica UI, colonie e ripristino delle priorità')
+
     assert game.evaluate("""id => {
       const r=S.regions[id], result=FoodLotEngine.preserveSurplus(r,100,S.settings,null,S);
       return result.failed===12 && r.foodLots.every(lot=>lot.treated===true);

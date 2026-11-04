@@ -628,9 +628,10 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    const opening=r.food;
    for(let i=0;i<days;i++){
      if(!setScenarioDay(S.day+1,false))return {reason:'Calendario del deterioramento incompatibile.'};
-     const civ=CivEngine.ensure(r),allocation=DedicatedStorageEngine.allocate(r,civ);
+     const civ=CivEngine.ensure(r),environment=EnvironmentEngine.read(S.environment,r.id);
+     const allocation=DedicatedStorageEngine.allocate(r,civ,environment);
      const loss=FoodLotEngine.decay(r,def(r.id).climate,seasons[season()],{
-       capacity:allocation.capacity,environment:EnvironmentEngine.read(S.environment,r.id)});
+       allocation,environment});
      if(loss.qualityLoss<=1e-8)return {reason:'Il motore non ha prodotto deterioramento osservabile.'};
      const history=r.foodPreservationExperience??={observedDays:0,lossObserved:0,lastDay:0};
      history.observedDays++;
@@ -740,7 +741,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
  function prepareStorage(){
    const region=TechnologyAttemptEngine.main(S);
    if(!region)return {reason:'Nessun campo abitato da misurare.'};
-   const civ=CivEngine.ensure(region),allocation=DedicatedStorageEngine.allocate(region,civ);
+   const civ=CivEngine.ensure(region),allocation=DedicatedStorageEngine.allocate(region,civ,EnvironmentEngine.read(S.environment,region.id));
    StoragePressureHistory.record(region,{foodTotal:region.food,dailyNeed:CivEngine.ration(civ),storage:{
      capacity:allocation.capacity,foodProtected:allocation.food,foodUnprotected:allocation.unprotectedFood}});
    return {regionId:region.id,day:S.day};
