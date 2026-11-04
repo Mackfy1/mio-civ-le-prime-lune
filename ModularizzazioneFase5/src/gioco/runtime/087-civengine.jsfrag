@@ -246,7 +246,7 @@ const CivEngine={
     const storageAllocation=DedicatedStorageEngine.allocate(r,c);
     const weather=typeof EnvironmentEngine!=='undefined'?EnvironmentEngine.read(S.environment,r.id):null;
     const woodBeforePreservation=r.wood;
-    const preservation=FoodLotEngine.preserveSurplus(r,need,S.settings,weather);
+    const preservation=FoodLotEngine.preserveSurplus(r,need,S.settings,weather,S);
     recordWood('conservazione-alimenti',woodBeforePreservation,r.wood,0,preservation.processed);
     if(woodLedger.entries.at(-1).spent>1e-8&&!(preservation.processed>1e-8))throw Error('Conservazione: legna spesa senza trattamento');
     woodLedger.closing=Math.max(0,Number(r.wood)||0);

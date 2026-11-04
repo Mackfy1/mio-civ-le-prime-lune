@@ -288,8 +288,8 @@
     "src/05-script.htmlpart",
     "src/99-shell.htmlpart"
   ],
-  "release_sha256": "216d47db86924f6d3b475f82bdfd7d91a759a2126b909281d89da48b58ed184d",
-  "release_bytes": 3201053,
+  "release_sha256": "4659aac7d522aa9a03f8aa3e48d7fa484d9a7b0efb9e42bb4c92121b77eb458b",
+  "release_bytes": 3205563,
   "release_status": "Candidata preparatore scenari DEV, fase 1",
   "release_note": "Output di verifica identico alla distribuzione ufficiale; i campi official_sha256, bytes e source_of_truth descrivono la baseline storica strict-baseline.",
   "release_serialization": "html-safe-unicode",

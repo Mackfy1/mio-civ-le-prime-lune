@@ -1524,17 +1524,37 @@ with serve_candidate() as server, sync_playwright() as playwright:
     print('PASS DIARIO-01, esiti distinti e salvataggio, tabella a 1280 e 390 px')
     # Controlled stocks, real policy engine, real export/import and native storage.
     treatment = game.evaluate("""() => {
-      closeModal();
+      mainMenuHide();closeModal();
       const r=devRegion();
       r.foodLots=[];r.wood=1;
       TechnologyEngine.discover('affumicatura');
       FoodLotEngine.add(r,'gathering','rootsTubers',20,'fresh',null,{quality:85,damage:9});
       FoodLotEngine.sync(r);
-      S.settings.foodPreservation={rootsTubers:'firePreserved'};
-      const result=FoodLotEngine.preserveSurplus(r,100,S.settings,null);
-      return {region:r.id,result,lots:r.foodLots,applications:r.foodPreservationExperience.applications};
+      r.foodPreservation.rootsTubers='firePreserved';
+      const other=Object.values(S.regions).find(x=>x.id!==r.id&&x.pop===0);
+      const send=()=>deliverMigration({from:r.id,to:other.id,people:2,founding:true,started:S.day,
+        ageManifest:CivEngine.takePeople(r,2,'adult'),cargo:{},travelDays:1});
+      send();
+      if(other.pop!==2||other.foodPreservation.rootsTubers!=='firePreserved'||other.foodPreservation===r.foodPreservation)
+        throw Error('Eredità del campo assente');
+      other.foodPreservation.rootsTubers='fresh';
+      send();
+      if(other.pop!==4||other.foodPreservation.rootsTubers!=='fresh')throw Error('Direttiva sovrascritta dai rinforzi');
+      const result=FoodLotEngine.preserveSurplus(r,100,S.settings,EnvironmentEngine.read(S.environment,r.id),S);
+      showPolicies();
+      return {region:r.id,other:other.id,result,lots:r.foodLots,
+        applications:r.foodPreservationExperience.applications,observations:S.foodPreservationObservations};
     }""")
     assert treatment['result']['failed']==8
+    game.locator('#foodPreservationRegion').select_option(treatment['other'])
+    game.locator('#preserve-rootsTubers').select_option('firePreserved')
+    game.locator('#saveFoodPreservation').click()
+    assert 'In attesa di alimenti' in game.locator('#preserve-rootsTubers').locator('..').inner_text()
+    assert 'Trattamento fallito' in game.locator('#preserve-rootsTubers').locator('..').inner_text()
+    game.locator('#preserve-rootsTubers').select_option('fresh')
+    game.locator('#saveFoodPreservation').click()
+    assert game.evaluate("ids => S.regions[ids[0]].foodPreservation.rootsTubers==='firePreserved' && S.regions[ids[1]].foodPreservation.rootsTubers==='fresh'",
+                         [treatment['region'],treatment['other']])
     assert any(lot.get('treated') and lot['method']=='fresh' for lot in treatment['lots'])
     assert game.evaluate("save(true)")
     with page.expect_download() as downloaded:
@@ -1546,10 +1566,24 @@ with serve_candidate() as server, sync_playwright() as playwright:
     game=page.frame(name='gameFrame')
     assert game
     persisted=game.evaluate("""id => ({lots:S.regions[id].foodLots,
-      applications:S.regions[id].foodPreservationExperience.applications})""",treatment['region'])
-    assert persisted=={key:treatment[key] for key in ('lots','applications')}
+      applications:S.regions[id].foodPreservationExperience.applications,observations:S.foodPreservationObservations})""",treatment['region'])
+    assert persisted=={key:treatment[key] for key in ('lots','applications','observations')}
+    with page.expect_download() as downloaded_backup:
+        page.locator('#exportPortable').click()
+    backup_path=downloaded_backup.value.path()
+    game.evaluate("ids => S.regions[ids[1]].foodPreservation.rootsTubers='firePreserved'",
+                  [treatment['region'],treatment['other']])
+    assert game.evaluate("save(true)")
+    with page.expect_event('framenavigated',predicate=lambda frame: frame==page.main_frame):
+        page.locator('#portableFile').set_input_files(str(backup_path))
+    page.wait_for_function("() => window.MioCivShell?.status().gameReady && window.MioCivShell?.status().editorReady")
+    game=page.frame(name='gameFrame')
+    assert game
+    assert game.evaluate("ids => S.regions[ids[0]].foodPreservation.rootsTubers==='firePreserved' && S.regions[ids[1]].foodPreservation.rootsTubers==='fresh'",
+                         [treatment['region'],treatment['other']])
+    assert game.evaluate("() => S.foodPreservationObservations")==treatment['observations']
     assert game.evaluate("""id => {
-      const r=S.regions[id], result=FoodLotEngine.preserveSurplus(r,100,S.settings,null);
+      const r=S.regions[id], result=FoodLotEngine.preserveSurplus(r,100,S.settings,null,S);
       return result.failed===12 && r.foodLots.every(lot=>lot.treated===true);
     }""",treatment['region'])
     print('PASS RICERCA-01, esportazione/importazione, ricarica e prosecuzione del trattamento')
