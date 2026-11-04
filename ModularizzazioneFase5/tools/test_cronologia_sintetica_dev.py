@@ -35,6 +35,7 @@ def coverage_matrix(events):
         'conservazione-alimenti-primo-tentativo':'Popup, scelta e ricarica con catalogo completo; anche popup naturale',
         'conservazione-alimenti-esito':'Due popup di esame con scelte e ricarica; catalogo completo',
         'conservazione-consolidamento-fermentazione':'Respinto con una prova; popup, scelta e scoperta con due prove esaminate',
+        'scoperta-fermentazione':'Annuncio e presa visione dopo scoperta reale; ledger, persistenza, niente effetti duplicati',
         'agri-germinazione-osservata':'Popup con semina autorizzata e semi identificati',
         'sale-tracce-acqua':'Popup con fixture di un campo presso la fonte canonica',
         'predatore-presso-campo':'Esclusione dal dispatcher mirato verificata',
@@ -99,6 +100,7 @@ def coverage_matrix(events):
             full = family in ('Prime abitazioni','Ripari durevoli') or event['id'] in {
                 'conservazione-alimenti-primo-tentativo','conservazione-alimenti-esito',
                 'conservazione-consolidamento-fermentazione',
+                'scoperta-fermentazione',
             }
             proof = 'Sì' if full else '—'
             technology_cells = [event['id'], paths[family], status, tested or '—',
