@@ -924,7 +924,11 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    const ctx=chainContext();
    if(!ctx)return null;
    const {region,track}=ctx;
+   const branches=TechnologyAttemptEngine.preservationBranches;
+   const known=id=>S.technologyProgress?.[id]?.discovered;
    const phase=track?.active?'active':track?.lastAttemptReviewed===false?'done-unreviewed':
+     branches.some(id=>track?.confirmed?.[id]&&!known(id))?'confirmed':
+     branches.some(id=>track?.confirmed?.[id]&&known(id))?'discovered':
      track?.attempts?.length?'done-reviewed':'awaiting-start';
    return {family:pilotTechnology,regionId:region.id,phase};
  }
@@ -959,17 +963,25 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
  function openChainDecision(){
    const live=S;
    if(!canSave())return {ok:false,reason:'Completa prima la decisione pendente.'};
+   let eventId;
    try{
      S=structuredClone(live);
-     const event=S.unifiedCatalog?.events?.find(e=>e.id===pilotReview);
-     if(chainStatus()?.phase!=='done-unreviewed'||!scenarioSupported(event)||
-        S.suspendedTrials?.some(p=>(p.eventId??p.pending?.eventId)===pilotReview))
-       return {ok:false,reason:'Nessun esito da aprire. Controlla anche le decisioni rinviate.'};
+     const ctx=chainContext(),phase=chainStatus()?.phase;
      const facts={day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()};
-     if(!EventLabRules.preview(event,facts).eligible)
-       return {ok:false,reason:'I requisiti canonici dell’esame non sono soddisfatti.'};
+     const candidates=(S.unifiedCatalog?.events||[]).filter(event=>{
+       if(!scenarioSupported(event)||S.suspendedTrials?.some(p=>(p.eventId??p.pending?.eventId)===event.id))return false;
+       const matches=phase==='done-unreviewed'?event.id===pilotReview:
+         phase==='done-reviewed'?event.id===pilotStart:
+         phase==='confirmed'&&(event.choices||[]).some(choice=>(choice.actions||[]).some(a=>
+           a.op==='technology.discover'&&TechnologyAttemptEngine.preservationBranches.includes(a.technology)&&
+           ctx.track.confirmed?.[a.technology]));
+       return matches&&EventLabRules.preview(event,facts).eligible;
+     });
+     if(candidates.length!==1)
+       return {ok:false,reason:'Nessuna decisione canonica univoca. Controlla requisiti e decisioni rinviate.'};
+     eventId=candidates[0].id;
    }finally{S=live;}
-   const trace={id:pilotReview};
+   const trace={id:eventId};
    const fired=EventLab.evaluateNow(null,trace);
    return {ok:!!fired,eventId:trace.id,reason:fired?'Decisione canonica aperta.':trace.reason||'Decisione non disponibile.'};
  }

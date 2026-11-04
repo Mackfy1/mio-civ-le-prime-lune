@@ -156,11 +156,11 @@ function developerChainPanel(){
  const chain=window.MioCivEventTestV5?.chainStatus();
  if(!chain)return '';
  const labels={'awaiting-start':'In attesa della scelta iniziale',active:'Tentativo attivo',
-  'done-unreviewed':'Esito da esaminare','done-reviewed':'Esito esaminato'};
+  'done-unreviewed':'Esito da esaminare','done-reviewed':'Esito esaminato',confirmed:'Metodo confermato',discovered:'Tecnologia acquisita'};
  return '<section class="notice"><h3>Catena tecnologica DEV</h3><p>'+esc(labels[chain.phase])+'</p>'+
   (chain.phase==='active'?'<p>Avanza soltanto il tentativo, il calendario e il meteo. Le altre attività non vengono simulate.</p>'+
    '<button class="btn-outline" id="devAdvanceChain">Avanza un’alba di prova</button>':
-   chain.phase==='done-unreviewed'?'<button class="btn-outline" id="devOpenChainDecision">Cerca decisione canonica</button>':'')+'</section>';
+   ['done-unreviewed','done-reviewed','confirmed'].includes(chain.phase)?'<button class="btn-outline" id="devOpenChainDecision">Cerca decisione canonica</button>':'')+'</section>';
 }
 function devControls(){
  if(!S.devMode)return;

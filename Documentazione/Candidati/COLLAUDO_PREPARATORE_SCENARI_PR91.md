@@ -140,3 +140,11 @@ Chromium con tutti i 91 eventi ha verificato popup iniziale, scelta del contenit
 Passati build strict da 282 frammenti, integrità, pipeline locale, contratti, 27 asserzioni d’integrazione e suite Chromium mirata. Matrice aggiornata con il collaudo di esame. I totali di predisposizione iniziale restano invariati perché l’esame richiede prima una scelta e una prova reale. Conferma, consolidamento e altre famiglie restano fuori da questo MVP.
 
 HTML candidato 3.158.926 byte. SHA-256 `c319ba4b93709cb7934a499cc515c846019ea1d44ef888ef087ccfceac1d7efa`.
+
+## Conferma e consolidamento della conservazione
+
+Base 6077862. Il pannello DEV distingue prova attiva, esito da esaminare, esito esaminato, conferma e scoperta. La ricerca apre soltanto una decisione canonica univoca e idonea tramite EventLab. Restano applicati calendario, decisioni pendenti e rinvii. Il motore originale conserva la responsabilità di conferma e scoperta.
+
+Chromium, con tutti i 91 eventi, ha respinto il consolidamento dopo una sola prova utile esaminata, senza nuove voci nel ledger. Rispettato il cooldown di 15 albe tramite avanzamento ordinario, con risoluzione delle decisioni sociali concorrenti. La seconda scelta del contenitore all’alba 21 ha avviato una prova di sette albe. Il motore ha registrato due prove utili per fermentazione e la conferma. Dopo il secondo popup di esame e la scelta, il consolidamento canonico ha acquisito la fermentazione all’alba 29. Progetti, giorno della scoperta, ricarica e ledger verificati (2 avvii, 2 esami, 1 consolidamento). Essiccazione e affumicatura non sono state collaudate fino alla scoperta.
+
+Superati build strict dai 282 frammenti, integrità, pipeline locale, contratti, 27 asserzioni d’integrazione e suite Chromium. Matrice aggiornata per gli eventi collaudati. HTML di 3.159.810 byte, SHA-256 7545d7468cba8fb477e6aa00297264e2023d98b577f375cb23c6fb85de1dee36.

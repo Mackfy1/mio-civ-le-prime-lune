@@ -33,7 +33,8 @@ def coverage_matrix(events):
         'depositi-dedicati-osservazione':'Popup con pratica e scorte, rifiuti indipendenti',
         'cucitura-pelli-primo-tentativo':'Guardia iniziale negativa, popup e ledger con tiro controllato',
         'conservazione-alimenti-primo-tentativo':'Popup, scelta e ricarica con catalogo completo; anche popup naturale',
-        'conservazione-alimenti-esito':'Popup ed esame effettivi con ricarica e catalogo completo',
+        'conservazione-alimenti-esito':'Due popup di esame con scelte e ricarica; catalogo completo',
+        'conservazione-consolidamento-fermentazione':'Respinto con una prova; popup, scelta e scoperta con due prove esaminate',
         'agri-germinazione-osservata':'Popup con semina autorizzata e semi identificati',
         'sale-tracce-acqua':'Popup con fixture di un campo presso la fonte canonica',
         'predatore-presso-campo':'Esclusione dal dispatcher mirato verificata',
@@ -588,6 +589,82 @@ with serve_candidate() as server, sync_playwright() as playwright:
       return {previous,day:S.day,count:S.eventLab.ledger['conservazione-alimenti-esito'].count};
     }""")
     assert resumed['day']==resumed['previous']+1 and resumed['count']==1
+    branch=result['branch']
+    assert result['outcome']=='useful' and branch=='fermentazione'
+    consolidation='conservazione-consolidamento-'+branch
+    assert not reviewed['tracks']['confirmed'][branch]
+    denied = game.evaluate("""id => {
+      const event=S.unifiedCatalog.events.find(e=>e.id===id),trace={id};
+      const before=JSON.stringify(S.eventLab.ledger);
+      const preview=EventLabRules.preview(event,{day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()});
+      return {eligible:preview.eligible,activated:EventLab.evaluateNow(null,trace),
+        unchanged:before===JSON.stringify(S.eventLab.ledger)};
+    }""", consolidation)
+    assert denied=={'eligible':False,'activated':False,'unchanged':True}
+    repetition = game.evaluate("""() => {
+      const id='conservazione-alimenti-primo-tentativo', interruptions=[];
+      for(let i=0;i<30;i++){
+        if(S.pending?.eventId===id)break;
+        if(S.pending){
+          const event=S.pending.eventId;
+          ui.decisionChainActive=false;closeModal();modalEvent();
+          const choice=document.querySelector('[data-choice]');
+          if(!choice)break;
+          choice.click();
+          interruptions.push(event);
+        }else{
+          const opened=MioCivEventTestV5.openChainDecision();
+          if(opened.ok)break;
+          tick();
+        }
+      }
+      return {day:S.day,pending:S.pending?.eventId,interruptions,food:S.regions.r1.food,
+        profile:TechnologyAttemptEngine.environmentProfile(S.regions.r1)};
+    }""")
+    assert repetition.get('pending')=='conservazione-alimenti-primo-tentativo',repetition
+    game.evaluate("chooseTechnology('Chiudere il campione')")
+    second=reload_chain()
+    assert second['chain']['phase']=='active', (repetition,second['chain'])
+    assert second['tracks']['active']['plannedOutcome']=='useful' and second['tracks']['active']['plannedBranch']==branch,(repetition,second['tracks']['active'])
+    for i in range(second['tracks']['active']['duration']):
+        step=game.evaluate("MioCivEventTestV5.advanceChain()")
+        assert step['ok'],step
+    unreviewed=reload_chain()
+    assert unreviewed['chain']['phase']=='done-unreviewed'
+    assert [a['outcome'] for a in unreviewed['tracks']['attempts']]==['useful','useful']
+    assert [a['branch'] for a in unreviewed['tracks']['attempts']]==[branch,branch]
+    assert unreviewed['tracks']['confirmed'][branch] and branch not in unreviewed['acquired']
+    assert game.evaluate("MioCivEventTestV5.openChainDecision().eventId")=='conservazione-alimenti-esito'
+    game.evaluate("chooseTechnology('Non rischiare altre provviste')")
+    confirmed=reload_chain()
+    assert confirmed['chain']['phase']=='confirmed' and all(a['reviewed'] for a in confirmed['tracks']['attempts'])
+    assert not game.evaluate("MioCivEventTestV5.openChainDecision().ok")  # stessa alba
+    next_event=game.evaluate("""id => {
+      for(let i=0;i<8;i++){
+        if(S.pending?.eventId===id)return id;
+        if(S.pending){
+          ui.decisionChainActive=false;closeModal();modalEvent();
+          const choice=document.querySelector('[data-choice]');
+          if(!choice)break;
+          choice.click();
+        }else{
+          const opened=MioCivEventTestV5.openChainDecision();
+          if(opened.ok)return opened.eventId;
+          tick();
+        }
+      }
+      return S.pending?.eventId;
+    }""",consolidation)
+    assert next_event==consolidation,next_event
+    game.evaluate("""() => {
+      const e=S.unifiedCatalog.events.find(e=>e.id===S.pending.eventId);
+      chooseTechnology(e.choices.find(c=>c.actions.some(a=>a.op==='technology.discover')).label);
+    }""")
+    discovered=reload_chain()
+    assert discovered['chain']['phase']=='discovered' and branch in discovered['acquired']
+    assert game.evaluate("id => S.technologyProgress[id].discoveredDay===S.day",branch)
+    assert [discovered['ledger'][key]['count'] for key in ('conservazione-alimenti-primo-tentativo','conservazione-alimenti-esito',consolidation)]==[2,2,1]
+    print('PASS consolidamento',branch,repetition,discovered['day'])
     game.evaluate(helper, EVENT)
     game.evaluate("makeHistoryTest('natural',{id:'conservazione-alimenti-primo-tentativo'})")
     assert game.evaluate("""MioCivEventTestV5.chainStatus()===null &&
