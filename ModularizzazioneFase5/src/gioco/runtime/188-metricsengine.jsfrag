@@ -120,6 +120,17 @@ function devRegion(){
  const chosen=reg(ui.selected);
  return chosen?.pop>0?chosen:Object.values(S.regions).find(x=>x.pop>0)||null;
 }
+function developerTargetReport(){
+ const target=S.devConfiguration?.eventTarget;
+ if(target?.schema!=='miociv-dev-event-target/1.0')return '';
+ const statuses={pending:'In attesa',attempted:'Tentativo registrato',activated:'Attivato', 'not-eligible':'Non attivato',unsupported:'Non supportato',error:'Errore'};
+ const event=S.unifiedCatalog?.events?.find(e=>e.id===target.id);
+ const missing=Array.isArray(target.missing)?target.missing:[];
+ return '<section class="notice" id="devTargetReport"><h3>Test evento sintetico</h3><p><strong>'+
+  esc(event?.title||target.id)+'</strong> · '+esc(statuses[target.status]||'Stato sconosciuto')+' · alba '+esc(target.day??'—')+
+  '</p><p>'+esc(target.reason||'')+'</p>'+(missing.length?'<ul>'+missing.map(x=>'<li>'+esc(x.label||x.id)+' ('+esc(x.id)+') · attuale '+esc(JSON.stringify(x.actual))+' · richiesto '+esc(JSON.stringify(x.required))+'</li>').join('')+'</ul>':'')+
+  (target.status==='activated'?'':'<p>Puoi correggere la configurazione in un nuovo scenario o proseguire naturalmente.</p>')+'</section>';
+}
 function devControls(){
  if(!S.devMode)return;
  const r=devRegion(),c=r?CivEngine.ensure(r):null;
@@ -138,7 +149,7 @@ function devControls(){
  }).join('');
  openModal(modalShell('PARTITA DI COLLAUDO','Strumenti sviluppatore',
  `<p>Regione abitata: <b>${esc(displayName(r.id))}</b>. Le modifiche usano i registri reali della partita e vengono salvate.</p>
- <h3>Botanica · conoscenze</h3>${botanical}
+ ${developerTargetReport()}<h3>Botanica · conoscenze</h3>${botanical}
  <h3>Risorse per il test</h3><label>Specie</label><select class="modal-select" id="devSpecies">${speciesOptions}</select>
  <label>Semi identificati freschi da aggiungere alle scorte reali</label><input class="modal-input" id="devSeedAmount" type="number" min="0.1" step="1" value="100"/><button class="btn-outline" id="devAddSeeds">Aggiungi semi (DEV)</button>
  <h3>Campi sperimentali</h3>${fieldRows}<label>Semi da seminare</label><input class="modal-input" type="number" id="devSowAmount" min="0.1" step="1" value="50"/>
@@ -301,7 +312,7 @@ function applyDeveloperSetup(initializing=false){
  if(Object.values(d.seeds).some(n=>n>0))FoodLotEngine.sync(r);
  if(d.authorize){const tech=TechnologyEngine.ensure('semina-intenzionale');if(tech)tech.experimentAvailable=true;}
  document.getElementById('devBanner').hidden=false;
- if(initializing&&devEventSuggestion)S.devConfiguration.eventTarget={id:devEventSuggestion.eventId,origin:'atlas'};
+ if(initializing&&devEventSuggestion)S.devConfiguration.eventTarget={schema:'miociv-dev-event-target/1.0',id:devEventSuggestion.eventId,origin:'atlas',mode:'initial-dispatch',status:'pending'};
  if(!initializing){renderAll();save(true);}return true;
 }
 function developerSuggestionSummary(){
@@ -314,7 +325,7 @@ function developerSuggestionSummary(){
   return '<li><strong>'+esc(c.id)+'</strong> · '+esc(c.compare||'')+' '+esc(JSON.stringify(c.required))+' ('+esc(c.target)+')'+
    ' · partita corrente: '+esc(JSON.stringify(c.actual))+' · '+esc(status)+' — '+esc(c.reason)+'</li>';
  }).join('');
- return '<section class="mc-dev-section mc-dev-body" id="devEventSuggestion"><h3>Evento bersaglio: '+esc(p.title)+'</h3><p>Suggerimenti sintetici da Atlante. Nessuna attivazione automatica. Il calendario e il dispatcher vanno verificati in partita.</p>'+
+ return '<section class="mc-dev-section mc-dev-body" id="devEventSuggestion"><h3>Evento bersaglio: '+esc(p.title)+'</h3><p>Suggerimenti sintetici da Atlante. All’avvio il dispatcher tenterà una volta, rispettando prerequisiti, calendario e probabilità.</p>'+
   (p.unsupported.length?'<p>'+esc(p.unsupported.join(' '))+'</p>':'')+'<ul>'+rows+'</ul></section>';
 }
 function refreshDeveloperSuggestion(){
