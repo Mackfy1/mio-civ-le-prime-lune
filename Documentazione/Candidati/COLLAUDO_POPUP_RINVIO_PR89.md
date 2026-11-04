@@ -14,3 +14,13 @@ Il rinvio tecnologico salva l'intera decisione senza choiceId, non consuma risor
 
 HTML candidato: ModularizzazioneFase5/dist/MioCiv_Fase5_POPUP_RINVIO_EVENTI_CANDIDATO.html.
 SHA-256: 718f7dd11a07b468e67d1b12d6cb523926e63ced521b5864cec764b1458d0074.
+
+## Rifinitura grafica del popup e dei Progetti
+
+Il popup tecnologico raggruppa titolo, testo Atlante, costo e disponibilità nella stessa scheda cliccabile. Le etichette distinguono risorse sufficienti, mancanti e disponibilità da verificare. Una nota unica rimanda alla verifica definitiva di EventLab. Le quantità mostrate provengono dalla ricetta e dalle scorte correnti.
+
+Progetti usa In corso, In attesa e Conclusi. Le schede distinguono materiali impiegati, lavoro necessario, osservazione, decisione eseguita, risultato ed eventuale acquisizione. Gli esiti da esaminare non vengono anticipati. I nomi vengono risolti con officialRegionName al momento del rendering. Per le decisioni storiche o globali prive di regione registrata si usa una denominazione neutra. Nessun campo è stato aggiunto al salvataggio.
+
+Collaudo Chromium: Alimenti che cambiano all'alba 6, cinque opzioni, rifiuto con fibre insufficienti senza mutazione dello stato, rinvio e ripresa dopo ricaricamento, scelta dell'aria e tre viste dei Progetti. Rinomina mediante comando del gioco e verifica del nome dopo ricaricamento. Nel confronto sulla stessa partita con la build precedente, lotti, consumi, tentativo, ledger e risultati del commit dell'aria sono identici. Verifica geometrica a 1440, 768 e 390 px su popup e schede senza overflow orizzontale. Build, integrità, pipeline, contratti, 27 asserzioni d'integrazione e 18/18 Chromium superati. Catalogo canonico identico. Nessun errore JS osservato.
+
+SHA-256 della build grafica: 9cad56a0311c00d65e3423fa6f4d3e6b14db0b6dcd83c8931f931490a43805cb.

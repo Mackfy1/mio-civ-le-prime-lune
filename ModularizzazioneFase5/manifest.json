@@ -288,8 +288,8 @@
     "src/05-script.htmlpart",
     "src/99-shell.htmlpart"
   ],
-  "release_sha256": "718f7dd11a07b468e67d1b12d6cb523926e63ced521b5864cec764b1458d0074",
-  "release_bytes": 3125425,
+  "release_sha256": "9cad56a0311c00d65e3423fa6f4d3e6b14db0b6dcd83c8931f931490a43805cb",
+  "release_bytes": 3126564,
   "release_status": "Candidata popup e rinvio eventi tecnologici, PR 89",
   "release_note": "Output di verifica identico alla distribuzione ufficiale; i campi official_sha256, bytes e source_of_truth descrivono la baseline storica strict-baseline.",
   "release_serialization": "html-safe-unicode",
