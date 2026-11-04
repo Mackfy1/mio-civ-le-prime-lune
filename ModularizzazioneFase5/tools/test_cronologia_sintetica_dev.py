@@ -544,6 +544,122 @@ with serve_candidate() as server, sync_playwright() as playwright:
         assert continuation['day']==continuation['previous']+1==continuation['recorded'] and continuation['count']==1
         print('PASS ripari E2E',shelter_id,scheduled,committed['choiceId'])
 
+    # Motore probabilistico originale: riutilizza gli sblocchi ottenuti
+    # tramite una scelta reale dei ripari, NON assegna progress/discovered.
+    # Controlla poi l'annuncio canonico della conoscenza.
+    probability = game.evaluate("""ids => {
+      const candidates=ids.flatMap(id => {
+        const e=S.unifiedCatalog.events.find(e=>e.id===id);
+        return (e?.choices||[]).filter(c=>(c.actions||[]).some(a=>
+          a.op==='technology.experiment.unlock' &&
+          ['prime-abitazioni','ripari-durevoli'].includes(a.technology))).map(choice=>({id,choice}));
+      });
+      const discovered=[];
+      for(const technology of ['prime-abitazioni','ripari-durevoli']){
+        const candidate=candidates.find(x=>x.choice.actions.some(a=>
+          a.op==='technology.experiment.unlock'&&a.technology===technology));
+        if(!candidate)throw Error('Nessuna scelta di sblocco canonica: '+technology);
+        let ready=false;
+        for(let k=0;k<300;k++){
+          const seed='PR91-PROB-'+technology+'-'+k;
+          makeHistoryTest('prepared',{id:candidate.id,stock:200,seed});
+          if(S.pending?.eventId===candidate.id){ready=true;break;}
+        }
+        if(!ready)throw Error('Scheduler non apre lo sblocco: '+technology);
+        const e=S.unifiedCatalog.events.find(e=>e.id===candidate.id);
+        ui.decisionChainActive=false;closeModal();modalEvent();
+        const button=[...document.querySelectorAll('[data-choice]')]
+          .find(b=>b.textContent.includes(candidate.choice.label));
+        if(!button)throw Error('Scelta canonica non disponibile: '+technology);
+        button.click();
+        if(S.pending||!TechnologyEngine.available(technology))
+          throw Error('La scelta non ha sbloccato la sperimentazione: '+technology);
+        if(!TechnologyEngine.authorize(technology,true))
+          throw Error('Autorizzazione non disponibile: '+technology);
+        const region=S.regions.r1;
+        const originalRandom=Math.random;
+        const initial={wood:region.wood,material:region.material};
+        let failedRoll=false,positive=false,lastChanceDay=0;
+        try{
+          for(let d=0;d<50;d++){
+            S.day++;
+            const shares={artigianato:15};
+            const before=TechnologyEngine.ensure(technology).progress;
+            const worked=TechnologyEngine.experiment(region,CivEngine.ensure(region),shares);
+            if(worked.workUsed<=0)throw Error('Prova senza lavoro: '+technology);
+            const t=TechnologyEngine.ensure(technology);
+            if(t.progress<=before)throw Error('Progresso non prodotto dal lavoro: '+technology);
+            const eligible=t.progress>=8&&t.trialWork>0;
+            Math.random=()=>eligible&&failedRoll?0:0.999999;
+            const outcome=TechnologyEngine.finishDay();
+            if(eligible&&!failedRoll){
+              failedRoll=!outcome.includes(technology)&&!t.discovered;
+              lastChanceDay=S.day;
+            }else if(outcome.includes(technology)){
+              positive=t.discovered&&t.discoveredDay===S.day&&S.day>lastChanceDay;
+              break;
+            }
+          }
+        }finally{Math.random=originalRandom;}
+        if(!failedRoll||!positive)throw Error('Esiti probabilistici non verificati: '+technology);
+        if(region.wood>=initial.wood||region.material>=initial.material)
+          throw Error('Mancano i consumi della sperimentazione: '+technology);
+        const id='scoperta-'+technology,announcement=S.unifiedCatalog.events.find(e=>e.id===id);
+        if(!announcement)throw Error('Annuncio non presente: '+id);
+        const snapshot=structuredClone(S.technologyProgress[technology]);
+        let opened=false;
+        for(let day=0;day<20;day++){
+          if(S.pending){
+            if(S.pending.kind==='registry-discovery')acknowledgeDiscovery();
+            else{ui.decisionChainActive=false;closeModal();modalEvent();
+              const button=document.querySelector('[data-choice]');
+              if(!button)throw Error('Decisione concorrente non risolvibile');
+              button.click();
+            }
+          }
+          const trace={id};
+          if(EventLab.evaluateNow(null,trace)){
+            if(S.pending?.eventId===id){opened=true;break;}
+            if(S.pending?.kind==='registry-discovery')acknowledgeDiscovery();
+            else if(S.pending){ui.decisionChainActive=false;closeModal();modalEvent();
+              const b=document.querySelector('[data-choice]');if(b)b.click();}
+          }
+          S.day++;
+        }
+        if(!opened)throw Error('Annuncio non raggiunto: '+id);
+        if(S.pending?.kind!=='registry-discovery'||S.eventLab.ledger[id]?.status!=='pending')
+          throw Error('Stato annuncio non canonico: '+id);
+        ui.decisionChainActive=false;closeModal();modalEvent();
+        const ack=document.querySelector('[data-ack-discovery]');
+        if(!ack)throw Error('Presa visione non presente: '+id);
+        ack.click();
+        if(S.pending||S.eventLab.ledger[id]?.status!=='done'||
+           S.eventLab.ledger[id]?.count!==1||
+           JSON.stringify(S.technologyProgress[technology])!==JSON.stringify(snapshot))
+          throw Error('Annuncio altera conoscenza o ledger: '+id);
+        if(!save(true))throw Error('Salvataggio annuncio fallito: '+id);
+        discovered.push({id,technology,day:S.day,progress:snapshot.progress,
+          ledger:structuredClone(S.eventLab.ledger[id]),knowledge:snapshot});
+      }
+      return discovered;
+    }""", shelter_ids)
+    assert len(probability)==2 and {x['technology'] for x in probability}=={'prime-abitazioni','ripari-durevoli'}
+    last_probability=probability[-1]
+    page.reload()
+    game=page.frame(name='gameFrame')
+    assert game
+    restored_probability=game.evaluate("""id => ({
+      ledger:S.eventLab.ledger['scoperta-'+id],
+      knowledge:S.technologyProgress[id],
+      count:S.unifiedCatalog.events.length
+    })""",last_probability['technology'])
+    assert restored_probability=={
+        'ledger':last_probability['ledger'],
+        'knowledge':last_probability['knowledge'],
+        'count':91
+    }, (restored_probability,last_probability)
+    print('PASS scoperte probabilistiche con lavoro e costi originali',probability)
+
     game.evaluate(helper, EVENT)
     game.evaluate("""() => {
       window.chooseTechnology = text => {
