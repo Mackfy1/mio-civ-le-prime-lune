@@ -3,7 +3,7 @@
   "source_of_truth": "Gioco/MioCiv_Le_Prime_Lune_Fase5_DEFINITIVO_2026-11-02.html",
   "official_sha256": "c02e340d3ea946af86a7eba1469ac559b8d417f656458b4339811fb9d86e07ee",
   "bytes": 3072645,
-  "output": "dist/MioCiv_Fase5_STEP12_CANDIDATO.html",
+  "output": "dist/MioCiv_Fase5_CONFIGURATORE_DEV_A_CANDIDATO.html",
   "parts": [
     "src/00-shell.htmlpart",
     "src/00-style.htmlpart",
@@ -288,9 +288,9 @@
     "src/05-script.htmlpart",
     "src/99-shell.htmlpart"
   ],
-  "release_sha256": "bcf88e274eaa13a86a6e21b7da377c7bc04d242c9f6bb7b9961c407cc2982923",
-  "release_bytes": 3099403,
-  "release_status": "Release STEP12 consolidata del 3 novembre 2026",
+  "release_sha256": "dc2ccaed9ad50ed1123f2d7315ad1c12a8f5f3605d5a6e21a8b5fd1cdaf19969",
+  "release_bytes": 3107845,
+  "release_status": "Candidata configuratore sviluppatore, PR A",
   "release_note": "Output di verifica identico alla distribuzione ufficiale; i campi official_sha256, bytes e source_of_truth descrivono la baseline storica strict-baseline.",
   "release_serialization": "html-safe-unicode",
   "base_release_sha256": "b5a963968114d80fff487d00ad3fd702078cd9063ba3a41469169d3741b4c49b",
