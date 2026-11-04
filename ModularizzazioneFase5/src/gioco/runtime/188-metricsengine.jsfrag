@@ -152,7 +152,7 @@ function devControls(){
 function devCommit(){save(true);renderAll();devControls();}
 
 
-let devDraft=null,devSetupFromMenu=false;
+let devDraft=null,devSetupFromMenu=false,devDraftBaseline=null,devResourceProfileSelected=false;
 function devDraftFromState(){
  const r=devRegion(),c=r?CivEngine.ensure(r):null;
  return {population:40,techs:Object.fromEntries(Object.keys(TechnologyEngine.definitions).map(k=>[k,!!TechnologyEngine.ensure(k)?.discovered])),skills:Object.fromEntries(SkillsEngine.keys.map(k=>[k,c?.skills?.[k]||0])),botany:Object.fromEntries(Object.keys(TerritorialCrops.species).map(k=>[k,false])),seeds:Object.fromEntries(Object.keys(TerritorialCrops.species).map(k=>[k,0])),authorize:false};
@@ -187,6 +187,8 @@ function validDeveloperDraft(d){
 function showDeveloperSetup(fromMenu=false,initialDraft=null){
  pause();closeModal();devSetupFromMenu=fromMenu;
  devDraft=initialDraft&&validDeveloperDraft(initialDraft)?structuredClone(initialDraft):newDeveloperDraft();
+ devDraftBaseline=initialDraft&&validDeveloperDraft(initialDraft)?null:structuredClone(devDraft);
+ devResourceProfileSelected=false;
  document.getElementById('devSetupScreen').hidden=false;
  document.getElementById('mainMenu').hidden=true;
  renderDeveloperSetup();
@@ -232,7 +234,7 @@ function developerFoodPlan(r,d){
  const sum=items=>items.reduce((n,l)=>n+l.quantity,0);
  const resize=(items,amount)=>{const total=sum(items);if(total)for(const l of items)l.quantity*=amount/total;};
  const additions=[];
- if(lots.length)resize(lots,d.resources.food);
+ if(lots.length&&Object.hasOwn(d.resources,'food'))resize(lots,d.resources.food);
  else if(d.resources.food>0)additions.push({category:'freshPlants',quantity:d.resources.food});
  for(const [category,n] of Object.entries(d.foodCategories)){
   if(n===null)continue;
@@ -244,34 +246,54 @@ function developerFoodPlan(r,d){
  return {lots,additions,total:sum(lots)+sum(additions)};
 }
 function applyDeveloperResources(r,d){
- const plan=developerFoodPlan(r,d);
- r.foodLots=plan.lots;
- for(const l of plan.additions)FoodLotEngine.add(r,'gathering',l.category,l.quantity);
- FoodLotEngine.sync(r);
- r.protectedFood=Math.min(Math.max(0,Number(r.protectedFood)||0),r.food);
- r.wood=d.resources.wood;
- r.material=d.resources.material+(Number(r.animalMaterial)||0);
+ if(Object.hasOwn(d.resources,'food')||Object.values(d.foodCategories).some(n=>n!==null)){
+  const plan=developerFoodPlan(r,d);
+  r.foodLots=plan.lots;
+  for(const l of plan.additions)FoodLotEngine.add(r,'gathering',l.category,l.quantity);
+  FoodLotEngine.sync(r);
+  r.protectedFood=Math.min(Math.max(0,Number(r.protectedFood)||0),r.food);
+ }
+ if(Object.hasOwn(d.resources,'wood'))r.wood=d.resources.wood;
+ if(Object.hasOwn(d.resources,'material'))r.material=d.resources.material+(Number(r.animalMaterial)||0);
 }
 function developerFoodSummary(){
  const r=devRegion();
  const overrides=Object.entries(devDraft.foodCategories).filter(([,n])=>n!==null).map(([k,n])=>k+' = '+n);
- const current=r?developerFoodPlan(r,devDraft).total:null;
+ const current=r?developerFoodPlan(r,developerCurrentChanges()).total:null;
  return 'Base alimentare: '+devDraft.resources.food+'. Override: '+(overrides.join(', ')||'nessuno')+
   '. Totale risultante nel campo attuale: '+(current===null?'non disponibile':fmt(current,2))+
   '. Per un nuovo mondo, le categorie non sostituite seguono la composizione generata. Le sementi aggiuntive si sommano separatamente.';
 }
+function developerCurrentChanges(){
+ const changed=key=>Object.fromEntries(Object.entries(devDraft[key]).filter(([id,value])=>value!==devDraftBaseline?.[key]?.[id]));
+ return {
+  resources:devResourceProfileSelected?{...devDraft.resources}:changed('resources'),
+  foodCategories:Object.fromEntries(Object.entries(changed('foodCategories')).filter(([,n])=>n!==null)),
+  skills:changed('skills'),
+  techs:Object.fromEntries(Object.entries(changed('techs')).filter(([,active])=>active)),
+  botany:Object.fromEntries(Object.entries(changed('botany')).filter(([,active])=>active)),
+  seeds:Object.fromEntries(Object.entries(changed('seeds')).filter(([,n])=>n>0)),
+  authorize:devDraft.authorize&&devDraft.authorize!==devDraftBaseline?.authorize
+ };
+}
 function applyDeveloperSetup(initializing=false){
- const r=devRegion(),c=r?CivEngine.ensure(r):null;if(!c){announce('Nessuna regione abitata.');return false;}
- S.devMode=true;SkillsEngine.ensure(c);
- applyDeveloperResources(r,devDraft);
- S.devConfiguration={schema:'miociv-dev-profile/1.0',synthetic:true,parameters:structuredClone(devDraft),appliedTo:initializing?'new':'current'};
- if(!initializing)for(const key of ['population','mode','seed'])delete S.devConfiguration.parameters[key];
- for(const [id,active] of Object.entries(devDraft.techs)){if(active&&!TechnologyEngine.ensure(id)?.discovered)TechnologyEngine.discover(id);}
- for(const [k,n] of Object.entries(devDraft.skills))c.skills[k]=clamp(n,0,100);
- for(const [id,active] of Object.entries(devDraft.botany)){if(active)for(const k of ['recognized','foodUse','reproduction','seasonality'])BotanicalKnowledge.learn(c,id,k);}
- for(const [id,n] of Object.entries(devDraft.seeds)){if(n>0)FoodLotEngine.add(r,'developer','seedsGrains',n,'fresh',id);}
- FoodLotEngine.sync(r);
- if(devDraft.authorize){const tech=TechnologyEngine.ensure('semina-intenzionale');if(tech)tech.experimentAvailable=true;}
+ const d=initializing?devDraft:developerCurrentChanges();
+ if(!initializing&&!d.authorize&&!Object.values(d).some(x=>x&&typeof x==='object'&&Object.keys(x).length)){
+  announce('Nessuna modifica da applicare alla partita corrente.');return false;
+ }
+ const r=devRegion();if(!r){announce('Nessuna regione abitata.');return false;}
+ S.devMode=true;
+ applyDeveloperResources(r,d);
+ S.devConfiguration={schema:'miociv-dev-profile/1.0',synthetic:true,parameters:structuredClone(d),appliedTo:initializing?'new':'current'};
+ for(const [id,active] of Object.entries(d.techs)){if(active&&!TechnologyEngine.known(id))TechnologyEngine.discover(id);}
+ if(Object.keys(d.skills).length||Object.values(d.botany).some(Boolean)){
+  const c=CivEngine.ensure(r);
+  for(const [k,n] of Object.entries(d.skills))c.skills[k]=n;
+  for(const [id,active] of Object.entries(d.botany)){if(active)for(const k of ['recognized','foodUse','reproduction','seasonality'])BotanicalKnowledge.learn(c,id,k);}
+ }
+ for(const [id,n] of Object.entries(d.seeds)){if(n>0)FoodLotEngine.add(r,'developer','seedsGrains',n,'fresh',id);}
+ if(Object.values(d.seeds).some(n=>n>0))FoodLotEngine.sync(r);
+ if(d.authorize){const tech=TechnologyEngine.ensure('semina-intenzionale');if(tech)tech.experimentAvailable=true;}
  document.getElementById('devBanner').hidden=false;
  if(!initializing){renderAll();save(true);}return true;
 }
@@ -283,7 +305,7 @@ document.getElementById('devSetupCancel').addEventListener('click',()=>{closeDev
 document.getElementById('devSetupScreen').addEventListener('click',e=>{
  const id=e.target?.id;
  if(id==='devVerify'){if(collectDeveloperSetup())document.getElementById('devConfigStatus').textContent='Parametri validi. '+developerFoodSummary();return;}
- if(id==='devResetProfile'){devDraft=newDeveloperDraft();renderDeveloperSetup();return;}
+ if(id==='devResetProfile'){devDraft=newDeveloperDraft();devDraftBaseline=structuredClone(devDraft);devResourceProfileSelected=false;renderDeveloperSetup();return;}
  if(id==='devSaveProfile'){
   if(!collectDeveloperSetup())return;
   const url=URL.createObjectURL(new Blob([JSON.stringify({schema:'miociv-dev-profile/1.0',parameters:devDraft},null,2)],{type:'application/json'}));
@@ -292,7 +314,7 @@ document.getElementById('devSetupScreen').addEventListener('click',e=>{
  if(id==='devEditSetup'){document.querySelectorAll('#devSetupContent input,#devSetupContent select,#devSetupContent button').forEach(x=>x.disabled=false);document.querySelector('#devSetupScreen .mc-dev-actions').innerHTML='<button id="devSetupConfirmAgain">Conferma configurazione</button><button class="secondary" id="devSetupCancelAgain">Annulla</button>';return;}
  if(id==='devSetupConfirmAgain'){developerNextStep();return;}
  if(id==='devSetupCancelAgain'){closeDeveloperSetup();if(devSetupFromMenu)mainMenuShow();else showSettings();return;}
- if(id==='devApplyCurrent'){if(!canSave()){announce('Completa prima la decisione pendente.');return;}if(!confirm('Applicare al campo attuale? Mondo, seme e popolazione restano invariati. '+developerFoodSummary())||!applyDeveloperSetup())return;closeDeveloperSetup();mainMenuHide();return;}
+ if(id==='devApplyCurrent'){if(!canSave()){announce('Completa prima la decisione pendente.');return;}if(!confirm('Applicare al campo attuale? Solo le modifiche al draft e i valori espliciti di un profilo caricato saranno applicati. Tecnologie e conoscenze possono essere aggiunte, non rimosse. Mondo, seme e popolazione restano invariati.')||!applyDeveloperSetup())return;closeDeveloperSetup();mainMenuHide();return;}
  if(id==='devStartNormal'){if(!canSave()){announce('Completa prima la decisione pendente.');return;}launchAsDeveloper=true;applyDevDraftOnLaunch=false;devDraft=null;document.getElementById('devSetupScreen').hidden=true;showNewWorldDialog();return;}
  if(id==='devStartNew'){if(!canSave()){announce('Completa prima la decisione pendente.');return;}launchAsDeveloper=true;applyDevDraftOnLaunch=true;document.getElementById('devSetupScreen').hidden=true;showNewWorldDialog();return;}
 });
@@ -300,6 +322,7 @@ document.getElementById('devSetupScreen').addEventListener('click',e=>{
 document.getElementById('devSetupScreen').addEventListener('change',async e=>{
  const el=e.target;
  if(el.id==='devResourceProfile'&&Object.hasOwn(DevResourceProfilesV1,el.value)){
+  devResourceProfileSelected=true;
   for(const [k,n] of Object.entries(DevResourceProfilesV1[el.value]))document.querySelector('[data-dev-stock="'+k+'"]').value=n;
   document.querySelectorAll('[data-dev-category]').forEach(input=>input.value='');
  }
@@ -310,7 +333,7 @@ document.getElementById('devSetupScreen').addEventListener('change',async e=>{
    const file=el.files[0];if(file.size>100000)throw Error('Profilo troppo grande.');
    const p=JSON.parse(await file.text());
    if(p?.schema!=='miociv-dev-profile/1.0'||Object.keys(p).length!==2||!validDeveloperDraft(p.parameters))throw Error('Profilo non valido o incompatibile.');
-   if(devDraft===draft){devDraft=p.parameters;renderDeveloperSetup();}
+   if(devDraft===draft){devDraft=p.parameters;devDraftBaseline=null;devResourceProfileSelected=false;renderDeveloperSetup();}
   }catch(error){alert(error.message);}finally{el.value='';}
  }
 });
