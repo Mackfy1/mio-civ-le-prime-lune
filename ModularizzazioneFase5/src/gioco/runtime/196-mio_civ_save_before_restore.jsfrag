@@ -877,7 +877,10 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    target.day=S.day;
    const selected=S.unifiedCatalog?.events?.find(e=>e.id===target.id);
    const family=target.preparationMode==='prepared'&&scenarioSupported(selected)&&chainFamily(selected);
-   const entry=family&&chainFamilies[family].start;
+   const domain=target.preparationMode==='prepared'&&scenarioSupported(selected)&&domainFamily(selected);
+   const readyToSow=domain==='agriculture'&&Object.values(S.regions).some(r=>r.pop>0&&Object.keys(TerritorialCrops.species)
+     .some(id=>r.civ?.plantKnowledge?.[id]?.reproduction&&TerritorialCrops.availableSeeds(r,id)>.009));
+   const entry=(family&&chainFamilies[family].start)||(domain&&!readyToSow&&domainChains[domain].entry);
    const event=S.unifiedCatalog?.events?.find(e=>e.id===(entry||target.id))||selected;
    const dispatchId=event?.id??target.id;
    const supported=scenarioSupported(event);
@@ -920,6 +923,44 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    'depositi-dedicati':{start:'depositi-dedicati-osservazione',branches:['depositi-dedicati']}
  };
  function chainActions(event){return (event?.choices||[]).flatMap(c=>c.actions||[]);}
+ const domainChains={
+   agriculture:{entry:'agri-germogli',matches:c=>c.param==='civ.botanica_pronta'||c.param?.startsWith('civ.agri_')},
+   saline:{entry:'sale-tracce-acqua',matches:c=>c.param?.startsWith('civ.sale_')}
+ };
+ function domainFamily(event){
+   return Object.keys(domainChains).find(key=>(event?.conditions||[]).some(domainChains[key].matches));
+ }
+ function isSalineTarget(id){
+   return domainFamily(S.unifiedCatalog?.events?.find(e=>e.id===id))==='saline';
+ }
+ function domainContext(){
+   const cfg=S.devConfiguration,target=cfg?.eventTarget;
+   if(!S.devMode||!cfg?.synthetic||cfg.appliedTo!=='new'||target?.origin!=='atlas'||target.preparationMode!=='prepared')return null;
+   const event=S.unifiedCatalog?.events?.find(e=>e.id===target.id),domain=domainFamily(event);
+   const region=domain==='saline'?SaltEvaporationEngine.main(S):domain==='agriculture'?TechnologyAttemptEngine.main(S):null;
+   return domain?{domain,event,region}:null;
+ }
+ function domainStatus(ctx){
+   const {domain,region}=ctx;
+   if(domain==='saline'){
+     const research=region?.saltResearch;
+     return {family:domain,entry:domainChains[domain].entry,regionId:region?.id,
+       phase:research?.active?'active':research?.known?'discovered':research?.trials?.length?'done-reviewed':'awaiting-start',
+       lastMethod:research?.active?.method??research?.trials?.at(-1)?.method,
+       lastOutcome:research?.trials?.length?'Residuo: '+fmt(research.trials.at(-1).residue,2):null,
+       instruction:region?'Le prove usano la fonte salmastra del campo. Le scelte e le ripetizioni passano dal catalogo.':
+         'Serve un campo abitato con salamoia canonica riconosciuta.'};
+   }
+   const fields=Object.values(region?.fieldCrops||{});
+   const history=region?.agricultureExperience;
+   const observed=Object.values(region?.civ?.botanicalObservationDays||{});
+   return {family:domain,entry:domainChains[domain].entry,regionId:region?.id,
+     phase:fields.length?'active':history?.cycles?'done-reviewed':'awaiting-start',
+     ordinary:true,detail:'Albe di osservazione: '+Math.max(0,...observed)+
+       ' · Campi: '+fields.length+' · Cicli conclusi: '+(history?.cycles||0),
+     instruction:fields.length?'Usa le albe ordinarie per cure, raccolta e ripetizione dei cicli.':
+       'Usa le albe ordinarie per osservare le piante; dopo la scelta di semina usa il comando di semina già disponibile.'};
+ }
  function chainFamily(event){
    const actions=chainActions(event);
    return Object.keys(chainFamilies).find(id=>actions.some(a=>
@@ -935,6 +976,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    return region?.pop>0?{family,region,track:region.technologyAttempts?.[family]}:null;
  }
  function chainStatus(){
+   const domain=domainContext();
+   if(domain)return domainStatus(domain);
    const ctx=chainContext();
    if(!ctx)return null;
    const {family,region,track}=ctx;
@@ -955,15 +998,32 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    if(daySeason()===90)return {ok:false,reason:'Il cambio di stagione richiede un’alba ordinaria.'};
    try{
      S=structuredClone(live);
-     const ctx=chainContext(),attempt=ctx?.track?.active;
+     const domain=domainContext();
+     if(domain&&domain.domain!=='saline')return {ok:false,reason:'Il lavoro agricolo richiede un’alba ordinaria.'};
+     const ctx=chainContext(),attempt=domain?.region?.saltResearch?.active??ctx?.track?.active;
+     if(domain?.domain==='saline'&&(!domain.region||Object.values(S.regions).some(r=>r.id!==domain.region.id&&r.saltResearch?.active)))
+       return {ok:false,reason:'Fonte non disponibile o altra prova salina in corso.'};
      if(!attempt)return {ok:false,reason:'Nessun tentativo attivo nello scenario DEV predisposto.'};
-     const {region,family}=ctx;
+     const region=domain?.region??ctx.region,family=ctx?.family;
      if(Object.values(S.regions).some(r=>Object.entries(r.technologyAttempts||{}).some(([id,t])=>
        t.active&&(r.id!==region.id||id!==family)))||['expeditions','transfers','migrations'].some(key=>S[key]?.length))
        return {ok:false,reason:'Altre attività dipendono dal calendario. Usa l’avanzamento ordinario.'};
      S.day++;
      EnvironmentEngine.step(S.environment,S.world,S.day);
      const civ=CivEngine.ensure(region);
+     if(domain){
+       const available=CivEngine.workers(civ)*clamp(.9+civ.morale/500,.9,1.1);
+       if(civ.shelterDismantleTarget>0||civ.predatorInterruptions?.some(x=>x.until>=S.day))
+         return {ok:false,reason:'Il lavoro comune richiede un’alba ordinaria.'};
+       const used=SaltEvaporationEngine.reserve(region,S.day,available*.12);
+       if(!(used>0))return {ok:false,reason:'Lavoro o materiali insufficienti per la prova salina.'};
+       const next=S;
+       S=live;
+       if(!ProjectCenter.persist(next))return {ok:false,reason:'Salvataggio non riuscito. Nessuna alba applicata.'};
+       published=true;
+       return {ok:true,day:next.day,workUsed:used,phase:region.saltResearch.active?'active':'done-reviewed',
+         reason:'Alba di prova salina registrata.'};
+     }
      const remaining=attempt.workRequired-attempt.workDone;
      let work=0;
      if(remaining>1e-9){
@@ -991,6 +1051,16 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    let eventId;
    try{
      S=structuredClone(live);
+     const domain=domainContext();
+     if(domain){
+       const facts={day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()};
+       const eligible=S.unifiedCatalog.events.filter(e=>scenarioSupported(e)&&domainFamily(e)===domain.domain&&
+         !S.suspendedTrials?.some(p=>(p.eventId??p.pending?.eventId)===e.id)&&
+         EventLabRules.preview(e,facts).eligible&&EventSchedule59.assess(e,S.eventLab.ledger[e.id],S.day,S.world.seed).eligible);
+       const milestone=domain.domain==='saline'&&eligible.find(e=>chainActions(e).some(a=>a.op==='salt.technique.adopt'));
+       eventId=eligible.find(e=>e.id===domain.event.id)?.id||(milestone&&milestone.id)||eligible[0]?.id;
+       if(!eventId)return {ok:false,reason:domainStatus(domain).instruction};
+     }else{
      const ctx=chainContext(),phase=chainStatus()?.phase;
      if(!ctx||!['awaiting-start','done-unreviewed','done-reviewed','confirmed'].includes(phase))
        return {ok:false,reason:'Nessuna decisione da aprire in questa fase.'};
@@ -1011,6 +1081,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
      if(candidates.length!==1)
        return {ok:false,reason:'Nessuna decisione canonica univoca. Controlla requisiti e decisioni rinviate.'};
      eventId=candidates[0].id;
+     }
    }finally{S=live;}
    const trace={id:eventId};
    const fired=EventLab.evaluateNow(null,trace);
@@ -1042,7 +1113,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
      });
    }finally{S=live;}
  }
- window.MioCivEventTestV5=Object.freeze({run,activateImportedFixture,prepare,attemptNewScenario,inspectScenarioCoverage,chainStatus,advanceChain,openChainDecision});
+ window.MioCivEventTestV5=Object.freeze({run,activateImportedFixture,prepare,attemptNewScenario,inspectScenarioCoverage,chainStatus,advanceChain,openChainDecision,isSalineTarget});
  // Separazione per componente: non modificare la API congelata della Fase 4.
 })();
 

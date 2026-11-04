@@ -159,10 +159,15 @@ function developerChainPanel(){
  const labels={'awaiting-start':'In attesa della scelta iniziale',active:'Tentativo attivo',
   'done-unreviewed':'Esito da esaminare','done-reviewed':'Esito esaminato',confirmed:'Metodo confermato',discovered:'Tecnologia acquisita'};
  return '<section class="notice"><h3>Catena tecnologica DEV</h3><p>'+esc(labels[chain.phase])+'</p><p>Ingresso: '+esc(chain.entry)+
+  (chain.regionId?' · Campo: '+esc(displayName(chain.regionId)):'')+
   (chain.lastMethod?' · Metodo: '+esc(chain.lastMethod):'')+(chain.lastOutcome?' · Esito: '+esc(chain.lastOutcome):'')+'</p>'+
-  (chain.phase==='active'?'<p>Avanza il tentativo, il lavoro artigiano assegnato alla prova, il calendario e il meteo. Le altre attività non vengono simulate.</p>'+
+  (chain.instruction?'<p>'+esc(chain.instruction)+'</p>':'')+
+  (chain.detail?'<p>'+esc(chain.detail)+'</p>':'')+
+  (chain.ordinary?'<button class="btn-outline" id="devAdvanceOrdinary">Avanza un’alba ordinaria</button> '+
+   '<button class="btn-outline" id="devOpenChainDecision">Cerca decisione canonica</button>':
+   chain.phase==='active'?'<p>Avanza il tentativo, il lavoro artigiano assegnato alla prova, il calendario e il meteo. Le altre attività non vengono simulate.</p>'+
    '<button class="btn-outline" id="devAdvanceChain">Avanza un’alba di prova</button>':
-   ['awaiting-start','done-unreviewed','done-reviewed','confirmed'].includes(chain.phase)?'<button class="btn-outline" id="devOpenChainDecision">Cerca decisione canonica</button>':'')+'</section>';
+   (chain.instruction||['awaiting-start','done-unreviewed','done-reviewed','confirmed'].includes(chain.phase))?'<button class="btn-outline" id="devOpenChainDecision">Cerca decisione canonica</button>':'')+'</section>';
 }
 function devControls(){
  if(!S.devMode)return;
@@ -255,7 +260,7 @@ function renderDeveloperSetup(){
  document.getElementById('devSetupContent').innerHTML=
   (devEventSuggestion?'<label class="mc-dev-field">Modalità di prova <select id="devScenarioMode"><option value="prepared" '+(devScenarioMode==='prepared'?'selected':'')+'>Scenario predisposto</option><option value="natural" '+(devScenarioMode==='natural'?'selected':'')+'>Scenario naturale</option></select></label>':'')+
   developerSuggestionSummary()+
-  box('Mondo e ambiente',`<div class="mc-dev-grid mc-dev-grid-2"><label class="mc-dev-field">Generatore <select id="devWorldMode"><option value="procedurale" ${devDraft.mode==='procedurale'?'selected':''}>Procedurale</option><option value="excel" ${devDraft.mode==='excel'?'selected':''}>Excel</option></select></label><label class="mc-dev-field">Seme del mondo <input id="devWorldSeed" maxlength="128" value="${esc(devDraft.seed)}"></label></div><p>Solo nuova partita. Regione iniziale r1. Territorio, depositi e fauna derivano dal generatore; modifiche dirette non supportate.</p>`)+
+  box('Mondo e ambiente',`<div class="mc-dev-grid mc-dev-grid-2"><label class="mc-dev-field">Generatore <select id="devWorldMode"><option value="procedurale" ${devDraft.mode==='procedurale'?'selected':''}>Procedurale</option><option value="excel" ${devDraft.mode==='excel'?'selected':''}>Excel</option></select></label><label class="mc-dev-field">Seme del mondo <input id="devWorldSeed" maxlength="128" value="${esc(devDraft.seed)}"></label></div><p>Solo nuova partita. Territorio, depositi e fauna derivano dal generatore. Lo scenario salino predisposto parte presso una salamoia canonica, se presente.</p>`)+
   box('Tempo e popolazione',`<label class="mc-dev-check mc-dev-population">Abitanti iniziali <input id="devInitialPopulation" type="number" min="1" max="2000" step="1" value="${devDraft.population}"></label><p>Solo nuova partita. Alba iniziale 1. Il motore genera le coorti; data e composizione demografica avanzate non sono configurabili.</p>`,true)+
   box('Risorse e scorte',`<p>Applicabili anche al campo abitato della partita corrente. Le alternative sono profili sintetici proposti per la revisione.</p><label class="mc-dev-field mc-dev-profile">Profilo iniziale <select id="devResourceProfile"><option value="">Personalizzate</option><option value="normale">Normali</option><option value="scarso">Scarse</option><option value="abbondante">Abbondanti</option></select></label><h3>Scorte generali</h3>${grid(stock('food','Alimenti totali di base')+stock('wood','Legname')+stock('material','Materiali comuni'),3)}<h3>Categorie alimentari</h3><p><strong>Vuoto:</strong> mantiene la quantità derivata dal profilo e dalla composizione iniziale. <strong>Zero:</strong> azzera la categoria. <strong>Valore positivo:</strong> sostituisce la quantità.</p>${grid(categories)}<p>Altre scorte e ledger specializzati richiedono un adattatore.</p>`,!!devEventSuggestion?.suggested.resources)+
   box('Lavoro e attrezzature',grid(skills,3)+'<p>Direttive, attrezzature e pratica storica non sono ancora configurabili qui.</p>')+

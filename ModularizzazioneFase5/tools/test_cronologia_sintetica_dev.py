@@ -45,6 +45,12 @@ def coverage_matrix(events):
     for event_id,family in families.items():
         if family in batch_families:
             activation_tests[event_id]='Catena canonica con 91 eventi: popup, scelta, effetti e ricarica'
+    agriculture_e2e={'agri-germogli','semi-dimenticati','agri-germinazione-osservata'}
+    for event_id,family in families.items():
+        if family=='Sale':
+            activation_tests[event_id]='Catena salina canonica con due prove, decisioni e ricarica'
+        elif event_id in agriculture_e2e:
+            activation_tests[event_id]='Osservazione, semina e germinazione canoniche con ricarica'
     runtime = {p.name: p.read_text(encoding='utf8') for p in SOURCE.parent.glob('*.jsfrag')}
     rows = []
     technology_rows = []
@@ -101,7 +107,7 @@ def coverage_matrix(events):
         family = families[event['id']]
         if family in paths:
             tested = activation_tests.get(event['id'])
-            full = family in (*batch_families,'Prime abitazioni','Ripari durevoli') or event['id'] in {
+            full = family in (*batch_families,'Prime abitazioni','Ripari durevoli','Sale') or event['id'] in agriculture_e2e or event['id'] in {
                 'conservazione-alimenti-primo-tentativo','conservazione-alimenti-esito',
                 'conservazione-consolidamento-fermentazione',
                 'scoperta-fermentazione',
@@ -1046,6 +1052,111 @@ with serve_candidate() as server, sync_playwright() as playwright:
         assert state['ledger']['conservazione-alimenti-esito']['count']==2
         assert state['ledger']['conservazione-consolidamento-'+branch]['count']==1
         print('PASS variante conservazione E2E',branch,conditions,state['day'])
+
+    saline = game.evaluate("""() => {
+      ui.decisionChainActive=false;closeModal();
+      MioCivEventTestV5.prepare('sale-nuova-pratica','prepare');
+      document.getElementById('devSetupConfirmAgain').click();
+      document.getElementById('devStartNew').click();
+      document.getElementById('worldMode').value='excel';
+      document.getElementById('confirmNewWorld').click();
+      const r=SaltEvaporationEngine.main(S);
+      return {region:r?.id,pop:populations(),pending:S.pending?.eventId,events:S.unifiedCatalog.events.length,
+        deposit:r?.ecology.deposits.sale,goal:S.devConfiguration?.eventTarget?.id};
+    }""")
+    assert saline['region']=='r6' and saline['events']==91 and saline['deposit']['kind']=='brine',saline
+    assert saline['goal']=='sale-nuova-pratica' and saline['pending']=='sale-tracce-acqua',saline
+    choose_id('guardare')
+    next_chain_event('sale-prove-acqua')
+    choose_id('fuoco')
+    for i in range(2):
+        status=game.evaluate("""() => {
+          const r=SaltEvaporationEngine.main(S), before=r.wood, steps=[];
+          for(let d=0;d<10&&SaltEvaporationEngine.main(S).saltResearch.active;d++){
+            const step=MioCivEventTestV5.advanceChain();
+            if(!step.ok)throw Error(step.reason);
+            steps.push(step);
+          }
+          const after=SaltEvaporationEngine.main(S);
+          return {steps,wood:before-after.wood,trial:after.saltResearch.trials.at(-1),
+            count:after.saltResearch.trials.length,repeated:SaltEvaporationEngine.repeated(S)};
+        }""")
+        assert status['count']==i+1 and status['repeated']==(i==1),status
+        assert len(status['steps'])>=3 and abs(status['wood']-2)<1e-8 and status['trial']['residue']>.1
+        if i==0:
+            next_chain_event('sale-residuo-prove')
+            choose_id('ripetere-fuoco')
+    next_chain_event('sale-procedimento')
+    choose_id('adottare')
+    next_chain_event('sale-nuova-pratica')
+    choose_id('custodire')
+    salt_before = game.evaluate("""() => ({research:SaltEvaporationEngine.main(S).saltResearch,
+      ledger:Object.fromEntries(Object.entries(S.eventLab.ledger).filter(([id])=>id.startsWith('sale-'))),
+      day:S.day,events:S.unifiedCatalog.events.length,saved:save(true)})""")
+    assert salt_before['research']['known'] and salt_before['saved'] and len(salt_before['ledger'])==5
+    assert all(row['count']==1 and row['status']=='done' for row in salt_before['ledger'].values())
+    page.reload()
+    game = page.frame(name='gameFrame')
+    assert game.evaluate("""() => ({research:SaltEvaporationEngine.main(S).saltResearch,
+      ledger:Object.fromEntries(Object.entries(S.eventLab.ledger).filter(([id])=>id.startsWith('sale-'))),
+      day:S.day,events:S.unifiedCatalog.events.length,saved:true})""")==salt_before
+    print('PASS catena salina 5 eventi con ricarica',salt_before['day'])
+    game.evaluate("""helpers => {
+      [window.chooseTechnology,window.techSnapshot]=helpers.map(src=>eval('('+src+')'));
+    }""", helper_chain)
+
+    game.evaluate(helper, EVENT)
+    game.evaluate("""() => {
+      for(let i=0;i<25;i++){
+        makeHistoryTest('prepared',{id:'semi-dimenticati',seed:'PR91-AGRI-'+i,food:1000});
+        const r=S.regions.r1,model=EXCEL_REGION_MODEL.regions.r1;
+        if(Object.values(BotanicalForaging.regionSpecies(r,model)).some(Boolean)){
+          S.priorities={raccolta:1,caccia:0,artigianato:0,estrazione:0};
+          S.harvest={commestibile:1,foraggio:0,legname:0,medicinali:0};
+          S.origin.seen=true;
+          return;
+        }
+      }
+      throw Error('Habitat botanico non trovato');
+    }""")
+    botanical = game.evaluate("""() => {
+      for(let i=0;i<85;i++){
+        if(S.pending?.eventId==='agri-germogli')break;
+        if(S.pending){
+          if(S.pending.kind==='registry-discovery'){acknowledgeDiscovery();continue;}
+          ui.decisionChainActive=false;closeModal();modalEvent();
+          const choice=document.querySelector('[data-choice]');
+          if(!choice)break;
+          choice.click();
+        }else if(!MioCivEventTestV5.openChainDecision().ok)tick();
+      }
+      return {day:S.day,pending:S.pending?.eventId,events:S.unifiedCatalog.events.length,
+        observed:S.regions.r1.civ.botanicalObservationDays};
+    }""")
+    assert botanical.get('pending')=='agri-germogli' and botanical['events']==91,botanical
+    choose_id('riconoscere-legame')
+    next_chain_event('semi-dimenticati')
+    choose_id('sperimentare')
+    planted=game.evaluate("""() => {
+      const r=S.regions.r1;
+      const species=Object.keys(TerritorialCrops.species).find(id=>BotanicalKnowledge.knows(r.civ,id,'reproduction')&&
+        TerritorialCrops.availableSeeds(r,id)>=.1);
+      return species?TerritorialCrops.sow(r,species,.1):null;
+    }""")
+    assert planted and planted['ok'],planted
+    next_chain_event('agri-germinazione-osservata')
+    assert game.evaluate("acknowledgeDiscovery()")
+    agri_before=game.evaluate("""() => ({history:S.regions.r1.agricultureExperience,
+      ledger:Object.fromEntries(Object.entries(S.eventLab.ledger).filter(([id])=>['agri-germogli','semi-dimenticati','agri-germinazione-osservata'].includes(id))),
+      events:S.unifiedCatalog.events.length,saved:save(true)})""")
+    assert agri_before['saved'] and len(agri_before['ledger'])==3 and agri_before['history']['germinations']
+    assert all(row['count']==1 and row['status']=='done' for row in agri_before['ledger'].values())
+    page.reload()
+    game = page.frame(name='gameFrame')
+    assert game.evaluate("""() => ({history:S.regions.r1.agricultureExperience,
+      ledger:Object.fromEntries(Object.entries(S.eventLab.ledger).filter(([id])=>['agri-germogli','semi-dimenticati','agri-germinazione-osservata'].includes(id))),
+      events:S.unifiedCatalog.events.length,saved:true})""")==agri_before
+    print('PASS catena agricola fino alla germinazione',botanical['day'])
 
     # Partita ordinaria via interfaccia, nessuna fixture alimentare.
     ordinary_context = browser.new_context()

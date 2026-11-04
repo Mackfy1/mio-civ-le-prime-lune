@@ -180,3 +180,13 @@ Progetti, effetti e ledger controllati con ricariche lungo le catene. I percorsi
 Il Blocco A passa da 3 a 12 eventi certificati con catalogo completo. La matrice documenta separatamente le evidenze dei 54 eventi; i conteggi della predisposizione iniziale restano invariati. Nessun lavoro sui produttori dei Blocchi B e C.
 
 Verificati build strict dai 282 frammenti, integrità, pipeline locale, contratti, 27 asserzioni di integrazione e suite Chromium con matrice 91/176. HTML candidato 3.162.625 byte, SHA-256 c4355120fc7df3100c308c9887f4253c9b0b2fe63790f4e56904781db8e4054f.
+
+## Blocco B — checkpoint agricolo e catena salina
+
+Base 13d86b4, Actions del Blocco A verde. Il controller DEV riconosce le due famiglie dalle condizioni canoniche. Se il bersaglio è avanzato, conserva il suo ID e seleziona l’ingresso botanico o salino. Le decisioni idonee passano da preview, scheduler e dispatcher. Il pannello mostra campo, progressione e motivo di blocco. L’avanzamento agricolo usa tick ordinari quando servono osservazione, lavoro, cure e raccolta. L’esperimento salino può avanzare una singola alba su clone tramite SaltEvaporationEngine.reserve con la quota canonica del 12%. Se manca il lavoro o il materiale, il clone viene scartato.
+
+Scenario salino predisposto: il generatore può collocare il campo iniziale presso una salamoia già prevista. Il motore usa la ricognizione ordinaria sulla geologia esistente. Con mondo Excel è stato selezionato il campo r6. Chromium ha certificato i cinque eventi fino a sale-nuova-pratica, con due prove canoniche al fuoco, residuo sufficiente in entrambe, due unità di legname spese per prova, acquisizione della tecnica, ledger unico per evento e reload all’alba 11.
+
+Agricoltura: certificati agri-germogli, semi-dimenticati e agri-germinazione-osservata con tutti i 91 eventi. Il test ha osservato le piante attraverso raccolta ordinaria fino all’alba 14, ha selezionato il riconoscimento e l’autorizzazione, ha seminato con semi identificati prodotti dalla raccolta e ha verificato la germinazione e il reload. Gli otto passaggi rimanenti (competizione, acqua e terra, evidenza e politiche di cura, sapere coltivare, mietitura, uso del raccolto e cicli ripetuti) hanno diagnostica e accesso ai tick ordinari. Non sono certificati end-to-end in questo checkpoint. Nessuna evidenza agricola o conoscenza viene inventata per prepararli.
+
+Superati build strict da 282 frammenti, integrità, pipeline locale, contratti, 27 asserzioni d’integrazione e suite Chromium cumulativa. HTML candidato 3.168.951 byte, SHA-256 4fc25bf848501de38024186e38a3b06cc492bf0c6c7e77baa43253d1f58b2511.
