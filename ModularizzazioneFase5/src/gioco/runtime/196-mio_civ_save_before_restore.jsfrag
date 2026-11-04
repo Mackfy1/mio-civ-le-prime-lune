@@ -529,6 +529,61 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    showDeveloperSetup(true,draft,suggestion);
    return suggestion;
  }
+ function prepareScenarioRequirements(event,target,supported){
+   const mode=target.preparationMode==='natural'?'natural':'prepared';
+   const conditions=event?.conditions||[];
+   const storageKeys=['regione.autonomia_alimentare_albe','regione.quota_scorte_protetta'];
+   const mapsStorage=c=>event?.id==='depositi-dedicati-osservazione'&&event.conditionMode!=='or'&&
+     c.op==='state.check'&&c.target==='main'&&storageKeys.includes(c.param);
+   const plan=conditions.map(c=>({id:c.param||c.op,op:c.op,compare:c.compare??null,target:c.target??null,
+     required:c.value??null,context:c.context??null,adapter:mapsStorage(c)?'storage-at-start':null}));
+   const report={schema:'miociv-scenario-preparation/1.0',eventId:target.id,mode,origin:'atlas',plan,applied:[],skipped:[],
+     validation:{eligible:null,requirements:[],guards:[]},attempt:null};
+   const observe=()=>EventLabRules.preview(event,{day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()});
+   const live=S;
+   try{
+     if(!supported){report.skipped.push({reason:'Evento assente, nativo, con segnale proprietario o senza finestra di decisione.'});return report;}
+     S=structuredClone(live);
+     const adapterConditions=conditions.filter(mapsStorage);
+     const initial=observe();
+     if(S.pending)report.skipped.push({reason:'Decisione già pendente: nessun adattatore applicato.'});
+     else if(mode==='natural')report.skipped.push({reason:'Scenario naturale: nessun adattatore applicato.'});
+     else if(adapterConditions.length&&conditions.some((c,i)=>mapsStorage(c)&&!initial.checks[i]?.pass)){
+       const region=TechnologyAttemptEngine.main(S);
+       if(region){
+         const civ=CivEngine.ensure(region),allocation=DedicatedStorageEngine.allocate(region,civ);
+         // One real measurement at the initial day, without simulated past days or loss.
+         StoragePressureHistory.record(region,{foodTotal:region.food,dailyNeed:CivEngine.ration(civ),storage:{
+           capacity:allocation.capacity,foodProtected:allocation.food,foodUnprotected:allocation.unprotectedFood}});
+         const measured=observe();
+         if(conditions.every((c,i)=>!mapsStorage(c)||measured.checks[i]?.pass)){
+           report.applied.push({id:'storage-at-start',regionId:region.id,day:S.day,
+             source:'DedicatedStorageEngine.allocate + CivEngine.ration + StoragePressureHistory.record',
+             invariants:'Una misura all’alba corrente, nessun alimento, edificio, giorno di pratica o perdita aggiunti.'});
+         }else{
+           S=structuredClone(live);
+           report.skipped.push({id:'storage-at-start',reason:'Scorte o capienza scelte non soddisfano le soglie. Nessuna quantità è stata aumentata.'});
+         }
+       }else report.skipped.push({id:'storage-at-start',reason:'Nessun campo abitato da misurare.'});
+     }
+     const result=observe();
+     if(event.id==='conservazione-alimenti-primo-tentativo')report.skipped.push({reason:'Le albe di osservazione della conservazione richiedono deterioramento osservato nel gioco.'});
+     if(event.id==='depositi-dedicati-osservazione')report.skipped.push({reason:'Esperienza e albe di pratica non vengono ricostruite.'});
+     report.validation.eligible=result.eligible;
+     report.validation.requirements=plan.map((x,i)=>({...x,actual:result.checks[i]?.actual??null,status:
+       !result.checks[i]?'incerto':result.checks[i].pass?'soddisfatto':x.adapter?'mancante':'non_supportato'}));
+     if(event.id==='cucitura-pelli-primo-tentativo'){
+       const region=TechnologyAttemptEngine.main(S),ready=!!region&&SewingProbabilityEngine.ready(region);
+       report.validation.guards.push({id:'sewing-ready',status:ready?'soddisfatto':'non_supportato',
+         reason:'Tiro e materiali verificati dal motore. Il preparatore non genera un tiro riuscito.'});
+     }
+     if(report.applied.length){
+       const id=report.applied[0].regionId;
+       live.regions[id].storagePressureHistory=structuredClone(S.regions[id].storagePressureHistory);
+     }
+     return report;
+   }finally{S=live;}
+ }
  function attemptNewScenario(){
    const config=S.devConfiguration,target=config?.eventTarget;
    if(!S.devMode||!config?.synthetic||config.appliedTo!=='new'||target?.schema!=='miociv-dev-event-target/1.0'||
@@ -536,14 +591,25 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    target.status='attempted';
    target.day=S.day;
    const event=S.unifiedCatalog?.events?.find(e=>e.id===target.id);
-   if(!event||event.mode!=='registry'||event.triggerSource||Object.hasOwn(NativeSlotRegistry,target.id)||
-      !['decision','discovery'].includes(event.delivery)){
+   const supported=!!event&&event.mode==='registry'&&!event.triggerSource&&!Object.hasOwn(NativeSlotRegistry,target.id)&&
+      ['decision','discovery'].includes(event.delivery);
+   try{config.scenarioPreparation=prepareScenarioRequirements(event,target,supported);}
+   catch(error){
+     target.status='error';target.reason='Preparazione interrotta: '+String(error.message||error);return target;
+   }
+   const finish=result=>{
+     S.devConfiguration.scenarioPreparation.attempt={status:result.status,day:result.day,
+       reason:result.reason,ledgerId:S.pending?.eventId===result.id?S.pending.ledgerId:null,
+       occurrenceKey:S.pending?.eventId===result.id?S.pending.occurrenceKey:null};
+     return result;
+   };
+   if(!supported){
      target.status='unsupported';
      target.reason=!event?'Evento assente dal catalogo installato.':'Evento nativo, con segnale proprietario o senza finestra di decisione.';
-     return target;
+     return finish(target);
    }
    if(S.pending){
-     target.status='not-eligible';target.reason='Una decisione è già pendente e viene conservata.';return target;
+     target.status='not-eligible';target.reason='Una decisione è già pendente e viene conservata.';return finish(target);
    }
    const trace={id:target.id};
    try{
@@ -553,10 +619,10 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
      result.status=fired&&S.pending?.eventId===target.id?'activated':trace.error?'error':'not-eligible';
      result.reason=result.status==='activated'?'Decisione registrata dal dispatcher.':trace.reason||'Evento escluso dai controlli del dispatcher.';
      result.missing=trace.missing||[];
-     return result;
+     return finish(result);
    }catch(error){
      const result=S.devConfiguration.eventTarget;
-     result.status='error';result.reason=String(error.message||error);return result;
+     result.status='error';result.reason=String(error.message||error);return finish(result);
    }
  }
  window.MioCivEventTestV5=Object.freeze({run,activateImportedFixture,prepare,attemptNewScenario});

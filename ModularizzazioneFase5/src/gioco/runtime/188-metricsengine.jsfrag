@@ -126,9 +126,16 @@ function developerTargetReport(){
  const statuses={pending:'In attesa',attempted:'Tentativo registrato',activated:'Attivato', 'not-eligible':'Non attivato',unsupported:'Non supportato',error:'Errore'};
  const event=S.unifiedCatalog?.events?.find(e=>e.id===target.id);
  const missing=Array.isArray(target.missing)?target.missing:[];
+ const prep=S.devConfiguration.scenarioPreparation;
+ const preparation=prep?.schema==='miociv-scenario-preparation/1.0'?
+  '<p><strong>'+(prep.mode==='prepared'?'Scenario predisposto':'Scenario naturale')+'</strong> · '+prep.applied.length+
+  ' adattatori applicati</p><details><summary>Verifica della preparazione</summary><ul>'+
+  (prep.validation?.requirements||[]).map(x=>'<li>'+esc(x.id)+' · '+esc(x.status)+' · '+esc(JSON.stringify(x.actual))+' / '+esc(JSON.stringify(x.required))+'</li>').join('')+
+  (prep.validation?.guards||[]).map(x=>'<li>'+esc(x.status)+' · '+esc(x.reason)+'</li>').join('')+
+  prep.skipped.map(x=>'<li>'+esc(x.reason)+'</li>').join('')+'</ul></details>':'';
  return '<section class="notice" id="devTargetReport"><h3>Test evento sintetico</h3><p><strong>'+
   esc(event?.title||target.id)+'</strong> · '+esc(statuses[target.status]||'Stato sconosciuto')+' · alba '+esc(target.day??'—')+
-  '</p><p>'+esc(target.reason||'')+'</p>'+(missing.length?'<ul>'+missing.map(x=>'<li>'+esc(x.label||x.id)+' ('+esc(x.id)+') · attuale '+esc(JSON.stringify(x.actual))+' · richiesto '+esc(JSON.stringify(x.required))+'</li>').join('')+'</ul>':'')+
+  '</p>'+preparation+'<p>'+esc(target.reason||'')+'</p>'+(missing.length?'<ul>'+missing.map(x=>'<li>'+esc(x.label||x.id)+' ('+esc(x.id)+') · attuale '+esc(JSON.stringify(x.actual))+' · richiesto '+esc(JSON.stringify(x.required))+'</li>').join('')+'</ul>':'')+
   (target.status==='activated'?'':'<p>Puoi correggere la configurazione in un nuovo scenario o proseguire naturalmente.</p>')+'</section>';
 }
 function devControls(){
@@ -195,10 +202,11 @@ function validDeveloperDraft(d){
   &&flags(d.techs,Object.keys(TechnologyEngine.definitions))&&numeric(d.skills,SkillsEngine.keys,0,100)
   &&flags(d.botany,species)&&numeric(d.seeds,species,0,100000)&&typeof d.authorize==='boolean';
 }
-let devEventSuggestion=null;
+let devEventSuggestion=null,devScenarioMode='prepared';
 function showDeveloperSetup(fromMenu=false,initialDraft=null,suggestion=null){
  if(initialDraft&&!validDeveloperDraft(initialDraft))throw Error('Configurazione suggerita non valida.');
  devEventSuggestion=suggestion;
+ devScenarioMode='prepared';
  pause();closeModal();devSetupFromMenu=fromMenu;
  devDraft=initialDraft&&validDeveloperDraft(initialDraft)?structuredClone(initialDraft):newDeveloperDraft();
  devDraftBaseline=initialDraft&&validDeveloperDraft(initialDraft)?null:structuredClone(devDraft);
@@ -219,6 +227,7 @@ function renderDeveloperSetup(){
  const stock=(k,label)=>`<label class="mc-dev-check">${label}<input type="number" min="0" max="100000" step="any" data-dev-stock="${k}" value="${devDraft.resources[k]}"></label>`;
  const categories=Object.entries(devDraft.foodCategories).map(([k,n])=>`<label class="mc-dev-check">${esc(foodLabels[k])}<input type="number" min="0" max="100000" step="any" data-dev-category="${esc(k)}" value="${n??''}"></label>`).join('');
  document.getElementById('devSetupContent').innerHTML=
+  (devEventSuggestion?'<label class="mc-dev-field">Modalità di prova <select id="devScenarioMode"><option value="prepared" '+(devScenarioMode==='prepared'?'selected':'')+'>Scenario predisposto</option><option value="natural" '+(devScenarioMode==='natural'?'selected':'')+'>Scenario naturale</option></select></label>':'')+
   developerSuggestionSummary()+
   box('Mondo e ambiente',`<div class="mc-dev-grid mc-dev-grid-2"><label class="mc-dev-field">Generatore <select id="devWorldMode"><option value="procedurale" ${devDraft.mode==='procedurale'?'selected':''}>Procedurale</option><option value="excel" ${devDraft.mode==='excel'?'selected':''}>Excel</option></select></label><label class="mc-dev-field">Seme del mondo <input id="devWorldSeed" maxlength="128" value="${esc(devDraft.seed)}"></label></div><p>Solo nuova partita. Regione iniziale r1. Territorio, depositi e fauna derivano dal generatore; modifiche dirette non supportate.</p>`)+
   box('Tempo e popolazione',`<label class="mc-dev-check mc-dev-population">Abitanti iniziali <input id="devInitialPopulation" type="number" min="1" max="2000" step="1" value="${devDraft.population}"></label><p>Solo nuova partita. Alba iniziale 1. Il motore genera le coorti; data e composizione demografica avanzate non sono configurabili.</p>`,true)+
@@ -231,6 +240,7 @@ function renderDeveloperSetup(){
   '<p id="devConfigStatus" role="status"></p><div class="mc-dev-tools" role="group" aria-label="Strumenti di configurazione"><button type="button" id="devVerify">Verifica configurazione</button><button type="button" id="devSaveProfile">Salva configurazione</button><label class="mc-dev-file"><input type="file" id="devLoadProfile" accept=".json,application/json"><span>Carica configurazione</span></label><button type="button" id="devResetProfile">Ripristina valori ordinari</button></div>';
 }
 function collectDeveloperSetup(){
+ devScenarioMode=document.getElementById('devScenarioMode')?.value==='natural'?'natural':'prepared';
  const population=Number(document.getElementById('devInitialPopulation').value);
  if(!Number.isInteger(population)||population<1||population>2000){alert('Popolazione iniziale: scegli un numero intero fra 1 e 2000.');return false;}
  devDraft.seed=document.getElementById('devWorldSeed').value.trim();
@@ -312,7 +322,7 @@ function applyDeveloperSetup(initializing=false){
  if(Object.values(d.seeds).some(n=>n>0))FoodLotEngine.sync(r);
  if(d.authorize){const tech=TechnologyEngine.ensure('semina-intenzionale');if(tech)tech.experimentAvailable=true;}
  document.getElementById('devBanner').hidden=false;
- if(initializing&&devEventSuggestion)S.devConfiguration.eventTarget={schema:'miociv-dev-event-target/1.0',id:devEventSuggestion.eventId,origin:'atlas',mode:'initial-dispatch',status:'pending'};
+ if(initializing&&devEventSuggestion)S.devConfiguration.eventTarget={schema:'miociv-dev-event-target/1.0',id:devEventSuggestion.eventId,origin:'atlas',mode:'initial-dispatch',status:'pending',preparationMode:devScenarioMode};
  if(!initializing){renderAll();save(true);}return true;
 }
 function developerSuggestionSummary(){
@@ -325,8 +335,8 @@ function developerSuggestionSummary(){
   return '<li><strong>'+esc(c.id)+'</strong> · '+esc(c.compare||'')+' '+esc(JSON.stringify(c.required))+' ('+esc(c.target)+')'+
    ' · partita corrente: '+esc(JSON.stringify(c.actual))+' · '+esc(status)+' — '+esc(c.reason)+'</li>';
  }).join('');
- return '<section class="mc-dev-section mc-dev-body" id="devEventSuggestion"><h3>Evento bersaglio: '+esc(p.title)+'</h3><p>Suggerimenti sintetici da Atlante. All’avvio il dispatcher tenterà una volta, rispettando prerequisiti, calendario e probabilità.</p>'+
-  (p.unsupported.length?'<p>'+esc(p.unsupported.join(' '))+'</p>':'')+'<ul>'+rows+'</ul></section>';
+ return '<section class="mc-dev-section mc-dev-body" id="devEventSuggestion"><h3>Evento bersaglio: '+esc(p.title)+'</h3><p>Nel predisposto si applicano soltanto gli adattatori verificati, dopo la configurazione. Nel naturale il motore riceve solo i parametri scelti. Entrambi rispettano calendario e probabilità.</p>'+
+  (p.unsupported.length?'<p>'+esc(p.unsupported.join(' '))+'</p>':'')+'<details><summary>Requisiti e suggerimenti</summary><ul>'+rows+'</ul></details></section>';
 }
 function refreshDeveloperSuggestion(){
  const panel=document.getElementById('devEventSuggestion');
@@ -356,6 +366,7 @@ document.getElementById('devSetupScreen').addEventListener('click',e=>{
 
 document.getElementById('devSetupScreen').addEventListener('change',async e=>{
  const el=e.target;
+ if(el.id==='devScenarioMode')devScenarioMode=el.value==='natural'?'natural':'prepared';
  if(el.id==='devResourceProfile'&&Object.hasOwn(DevResourceProfilesV1,el.value)){
   devResourceProfileSelected=true;
   for(const [k,n] of Object.entries(DevResourceProfilesV1[el.value]))document.querySelector('[data-dev-stock="'+k+'"]').value=n;
