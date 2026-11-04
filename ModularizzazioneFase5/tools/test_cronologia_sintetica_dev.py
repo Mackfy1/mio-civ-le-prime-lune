@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Chromium su HTML candidato. Le scorte della prova positiva sono una fixture esplicita."""
+import argparse
+from collections import Counter
 from contextlib import contextmanager
 import functools
 import json
+import re
 import threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -13,6 +16,64 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / json.loads((ROOT / 'manifest.json').read_text())['output']
 SOURCE = ROOT / 'src/gioco/runtime/196-mio_civ_save_before_restore.jsfrag'
 EVENT = 'cucitura-pelli-primo-tentativo'
+
+parser = argparse.ArgumentParser()
+parser.add_argument('--matrix', type=Path, help='Scrive la matrice Markdown verificata')
+args = parser.parse_args()
+
+
+def coverage_matrix(events):
+    audit = ROOT.parent / 'Documentazione/Candidati/AUDIT_REQUISITI_91_EVENTI_2026-11-04.md'
+    families = dict((event_id, family) for family, event_id in re.findall(
+        r'^\| \d+ \| (.*?) \| `([^`]+)`', audit.read_text(encoding='utf8'), re.M))
+    assert set(families) == {e['id'] for e in events} and len(events) == 91
+    assert sum(len(e['requirements']) for e in events) == 176
+    rows = []
+    counts = Counter()
+    for event in events:
+        requirements = event['requirements']
+        def label(r):
+            c = r['condition']
+            context = f" [{c['context']}]" if c.get('context') else ''
+            return f"{c.get('param', c['op'])}{context} {c.get('compare', '')} {json.dumps(c.get('value'), ensure_ascii=False)}"
+        ready = [label(r) for r in requirements if r['pass']]
+        preparable = [label(r)+f" ({r['adapter'] or 'configuratore'})" for r in requirements
+                      if not r['pass'] and (r['adapter'] or r['manual'])]
+        missing = [label(r) for r in requirements if not (r['pass'] or r['adapter'] or r['manual'])]
+        dependencies = [r['condition']['context'] for r in requirements
+                        if r['condition'].get('param') == 'civ.evento_completato']
+        guards = event['guards']
+        if event['signal']:
+            status = 'Dipendente da segnale nativo'
+        elif not event['supported']:
+            status = 'Non supportato'
+        elif not missing and not [g for g in guards if g != 'contratto istituzionale canonico']:
+            status = 'Preparabile completamente'
+        elif preparable:
+            status = 'Preparabile parzialmente'
+        else:
+            status = 'Dipendente da progressione naturale'
+        counts[status] += 1
+        cells = [f"`{event['id']}` — {event['title']}", event['type'], families[event['id']], str(len(requirements)),
+                 '; '.join(ready), '; '.join(preparable), '; '.join(missing),
+                 '; '.join(guards), ', '.join(dependencies), event['signal'], status]
+        rows.append('| '+' | '.join(str(value or '—').replace('|', '\\|') for value in cells)+' |')
+    assert counts['Dipendente da segnale nativo'] == 27 and sum(counts.values()) == 91
+    if args.matrix:
+        header = [
+            '# PR #91 — Copertura del preparatore DEV',
+            '',
+            'Verifica automatica sul catalogo canonico all’alba 1, con le scorte iniziali del seed MC-MW186KXB-1WDD5.',
+            'La colonna «Predisponibili» indica l’esistenza di un adattatore o suggerimento verificabile. Il successo dipende dai parametri scelti e dalle guardie. Per i segnali nativi le condizioni sono inventariate e demandate al motore sorgente.',
+            '',
+            *[f'- {status} — {count}' for status, count in sorted(counts.items())],
+            '',
+            '| Evento | Tipo | Famiglia | N. | Già soddisfatti | Predisponibili | Senza adattatore | Guardie | Eventi precedenti | Segnale | Stato |',
+            '|'+(' --- |'*11),
+        ]
+        args.matrix.write_bytes(('\n'.join(header+rows)+'\n').encode('utf8'))
+    print('PASS matrice 91 eventi, 176 condizioni', dict(counts))
+
 
 @contextmanager
 def serve_candidate():
@@ -29,13 +90,27 @@ def serve_candidate():
 
 with serve_candidate() as server, sync_playwright() as playwright:
     browser = playwright.chromium.launch()
-    page = browser.new_page()
+    context = browser.new_context()
+    context.route("**/*", lambda route: route.continue_() if route.request.url.startswith(("http://127.0.0.1:", "file:")) else route.abort())
+    page = context.new_page()
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.on('dialog', lambda dialog: dialog.accept())
     page.goto(f'http://127.0.0.1:{server.server_port}/{OUTPUT.name}')
     game = page.frame(name='gameFrame')
     assert game
+    snapshot = game.evaluate("""() => {
+        const live=S,catalog=S.unifiedCatalog;
+        try{
+            S=baseState('procedurale','MC-MW186KXB-1WDD5','auto',40);
+            S.unifiedCatalog=catalog;
+            const before=JSON.stringify(S);
+            const events=MioCivEventTestV5.inspectScenarioCoverage();
+            return {events,unchanged:JSON.stringify(S)===before};
+        }finally{S=live;WorldGen.install(live.world);}
+    }""")
+    assert snapshot['unchanged']
+    coverage_matrix(snapshot['events'])
     ui = game.evaluate("""id => {
         MioCivEventTestV5.prepare(id,'prepare');
         document.getElementById('devSetupConfirmAgain').click();
@@ -63,7 +138,9 @@ with serve_candidate() as server, sync_playwright() as playwright:
                 FoodLotEngine.add(region,'gathering','freshPlants',options.food);
                 FoodLotEngine.sync(region);
             }
-            if (options.minDay) S.unifiedCatalog.events.find(e=>e.id===id).conditions.push({op:'day.gte',value:options.minDay});
+            if (options.maxDay) S.unifiedCatalog.events.find(e=>e.id===id).conditions.push(
+                {op:'state.check',param:'tempo.alba',target:'global',compare:'lte',value:options.maxDay,context:''});
+            if (options.noWood) region.wood=0;
             S.day = options.day??1;
             const before = {food:region.food,wood:region.wood,material:region.material,
                 animalMaterial:region.animalMaterial,fibers:region.fibers,pop:region.pop};
@@ -83,7 +160,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert natural['day'] == 1 and not natural['report']['historicalFixture']
     assert not (natural.get('practice') or {}).get('recent')
     for options, reason in (({'population': 41}, 'Attrezzature'), ({'day': 2}, 'alba 1'),
-                            ({'minDay': 31}, 'requisiti temporali')):
+                            ({'maxDay': 29}, 'requisito già soddisfatto')):
         rejected = game.evaluate("options => makeHistoryTest('prepared',options)", options)
         assert rejected['day'] == options.get('day', 1)
         assert not rejected['report']['historicalFixture']
@@ -116,9 +193,9 @@ with serve_candidate() as server, sync_playwright() as playwright:
 
     # Invoca il validatore privato senza esportarlo nel prodotto.
     code = SOURCE.read_text(encoding='utf8').split(' function replaySyntheticPractice', 1)[1].split(
-        '\n function prepareSewingHistory', 1)[0]
+        '\n function setScenarioDay', 1)[0]
     duplicate = game.evaluate("""({code,id}) => {
-        const sewingPracticeKeys=['crafting','crafting.animalMaterials','crafting.fibers'];
+        const practiceRatios={crafting:.81};
         const replay=eval('(function replaySyntheticPractice'+code+')');
         const r=S.regions.r1,before=JSON.stringify(r.normalizedPractice);
         const rows=Array.from({length:30},()=>({day:30,key:'crafting',work:1,availableWork:2}));
@@ -142,16 +219,109 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert tick == {'day': 31, 'weather': 31, 'sewing': 31}, tick
     print('PASS righe duplicate, scenario naturale, rollback, salvataggio, ricarica e tick reale 31')
 
-    # Regressioni degli adattatori già presenti; nessuna storia viene aggiunta.
     game.evaluate(helper, EVENT)
-    for mode, food, expected in [('prepared', 1000, 1), ('natural', 1000, 0), ('prepared', 0, 0)]:
-        result = game.evaluate("""([mode,food]) => makeHistoryTest(mode,
-            {id:'depositi-dedicati-osservazione',food})""", [mode, food])
-        assert result['day'] == 1 and not result['report']['historicalFixture']
-        assert len(result['report']['applied']) == expected, result
-    print('PASS depositi (scorte sufficienti, naturale, scorte insufficienti)')
+    sewing = game.evaluate("""id => {
+        makeHistoryTest('prepared');
+        // Isola la decisione canonica, senza cambiare le sue condizioni o azioni.
+        S.unifiedCatalog.events=S.unifiedCatalog.events.filter(e=>e.id===id);
+        S.origin.seen=true;
+        S.priorities.artigianato=1;
+        const start=structuredClone(S),random=Math.random,chance=SewingProbabilityEngine.chance,ready=SewingProbabilityEngine.ready;
+        function run(seed){
+            S=structuredClone(start);
+            let calls=0,rollIndex=null,threshold=null,roll=null,lastDraw=null,observedReady=false;
+            Math.random=()=>{
+                seed=seed*16807%2147483647;
+                const value=(seed-1)/2147483646;
+                calls++;lastDraw=value;
+                return value;
+            };
+            SewingProbabilityEngine.chance=function(r){
+                const value=chance.call(this,r);
+                if(rollIndex===null){threshold=value;rollIndex=calls;roll=lastDraw;}
+                return value;
+            };
+            SewingProbabilityEngine.ready=function(r){const result=ready.call(this,r);observedReady ||= result;return result;};
+            try{tick();}finally{Math.random=random;SewingProbabilityEngine.chance=chance;SewingProbabilityEngine.ready=ready;}
+            return {rollIndex,threshold,roll,ready:observedReady,
+                event:S.pending?.eventId??null,day:S.day,state:S.regions.r1.sewingProbability};
+        }
+        const negative=run(123456);
+        if(!negative.rollIndex||negative.ready)return {negative};
+        const positive=run(1);
+        return {negative,positive};
+    }""", EVENT)
+    assert sewing['negative']['roll'] is not None, sewing
+    assert sewing['negative']['roll'] >= sewing['negative']['threshold'] and not sewing['negative']['event'], sewing
+    assert sewing['positive']['roll'] < sewing['positive']['threshold'] and sewing['positive']['ready'], sewing
+    assert sewing['positive']['event'] == EVENT, sewing
+    print('PASS tiro originale sfavorevole e favorevole, con PRNG controllato nel test', sewing)
+    game.evaluate('modalEvent()')
+    prior = game.evaluate("""() => {
+        const r=S.regions.r1;
+        const button=[...document.querySelectorAll('[data-choice]')].find(b=>b.textContent.includes('Forare i bordi'));
+        const prior=[r.animalMaterial,r.fibers];
+        if(!button)throw Error('Scelta canonica assente dal popup');
+        button.click();
+        return prior;
+    }""")
+    resolved = game.evaluate("""id => {
+        const r=S.regions.r1,a=r.technologyAttempts['cucitura-pelli'].active;
+        return {pending:!!S.pending,count:S.eventLab.ledger[id]?.count,method:a?.method,
+            stock:[r.animalMaterial,r.fibers],day:S.day,saved:save(true)};
+    }""", EVENT)
+    assert not resolved['pending'] and resolved['count'] == 1 and resolved['method'] == 'holes-strip' and resolved['saved'], resolved
+    assert all(abs(before-after-cost)<1e-8 for before,after,cost in zip(prior,resolved['stock'],[1.5,.5])), resolved
+    page.reload()
+    game = page.frame(name='gameFrame')
+    assert game
+    assert game.evaluate("""id => S.eventLab.ledger[id]?.count===1 &&
+        S.regions.r1.technologyAttempts['cucitura-pelli'].active?.method==='holes-strip' &&
+        !MioCivEventTestV5.attemptNewScenario()""", EVENT)
+    print('PASS scelta canonica, ledger unico e prova di cucitura attiva dopo ricarica')
+
+    # Gli adattatori indipendenti procedono anche dopo un rollback.
+    game.evaluate(helper, EVENT)
+    for mode, food, no_wood, expected, day in [
+        ('prepared', 1000, False, ['dev-work-history','storage-at-start'], 101),
+        ('natural', 1000, False, [], 1),
+        ('prepared', 0, False, ['dev-work-history'], 101),
+        ('prepared', 1000, True, ['storage-at-start'], 1),
+    ]:
+        result = game.evaluate("""([mode,food,noWood]) => makeHistoryTest(mode,
+            {id:'depositi-dedicati-osservazione',food,noWood})""", [mode, food, no_wood])
+        assert result['day'] == day, result
+        assert [a['id'] for a in result['report']['applied']] == expected, result
+        if result['report']['historicalFixture']:
+            assert all(row['day'] > day-90 for row in result['practice']['recent'])
+            assert result['practice']['days']['construction'] == 101
+        if len(expected) == 2:
+            assert result['target']['status'] == 'activated', result['target']
+    print('PASS depositi e costruzione, finestra 90 albe e rollback indipendenti')
+
+    government = game.evaluate("""() => makeHistoryTest('prepared',{id:'governo-fondazione'})""")
+    assert government['day'] == 12 and government['target']['status'] == 'activated', government['target']
+    assert government['environment'] == government['demographyDay'] == 12
+    government = game.evaluate("""() => makeHistoryTest('natural',{id:'governo-fondazione'})""")
+    assert government['day'] == 1 and government['target']['status'] == 'not-eligible'
+    signal = game.evaluate("""() => makeHistoryTest('prepared',{id:'predatore-presso-campo'})""")
+    assert signal['target']['status'] == 'unsupported' and 'motore di origine' in signal['target']['reason']
+    assert not signal['report']['applied']
+    print('PASS calendario sociale in due modalità e isolamento segnali nativi')
+
+    schedule = game.evaluate("""() => {
+        const event=S.unifiedCatalog.events.find(e=>e.id==='prime-abitazioni-osservazione-ripari');
+        const rolls=Array.from({length:100},(_,i)=>EventSchedule59.assess(event,null,12,'PR91-'+i));
+        return {allowed:rolls.find(r=>r.eligible),denied:rolls.find(r=>!r.eligible)};
+    }""")
+    assert schedule['allowed']['roll'] < 8 <= schedule['denied']['roll']
+    assert 'Probabilità non superata' in schedule['denied']['reason']
+    print('PASS schedulazione canonica 8%, estrazione distinta dalle condizioni')
+
     # Partita ordinaria via interfaccia, nessuna fixture alimentare.
-    ordinary_page = browser.new_page()
+    ordinary_context = browser.new_context()
+    ordinary_context.route("**/*", lambda route: route.continue_() if route.request.url.startswith(("http://127.0.0.1:", "file:")) else route.abort())
+    ordinary_page = ordinary_context.new_page()
     ordinary_page.on('pageerror', lambda error: errors.append(str(error)))
     ordinary_page.on('dialog', lambda dialog: dialog.accept())
     ordinary_page.goto(f'http://127.0.0.1:{server.server_port}/{OUTPUT.name}')
@@ -168,7 +338,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
         preparation:S.devConfiguration?.scenarioPreparation??null})""")
     assert conservation['event'] == 'conservazione-alimenti-primo-tentativo', conservation
     assert conservation['day'] > 1 and conservation['preparation'] is None
-    standalone = browser.new_page()
+    standalone = context.new_page()
     standalone.on('pageerror', lambda error: errors.append(str(error)))
     standalone.goto(OUTPUT.as_uri())
     assert standalone.frame(name='gameFrame') and standalone.frame(name='atlasFrame')
@@ -176,4 +346,3 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert not errors, errors
     print(f"PASS conservazione naturale all'alba {conservation['day']} e nessun errore JavaScript")
     browser.close()
-

@@ -58,3 +58,30 @@ Prova mirata riproducibile con `python -B ModularizzazioneFase5/tools/test_crono
 
 HTML candidato di 3.138.599 byte. SHA-256 `6c5f36f11cc1482d95e9b609b1d2d8eb068efa14e1c46798d2f964e5cec65645`.
 
+## Registro generale e copertura del catalogo
+
+Base `a111e455112adce0fd6f2365b5f13339953c62bd`. Il catalogo, UnifiedConditionBridge511 ed EventLab corrispondono allo snapshot dell’audit. Il manifest Fase 5 identifica la candidata, mentre il manifest ufficiale resta quello della distribuzione STEP12 consolidata.
+
+| Adattatore | Ingresso e verifica |
+| --- | --- |
+| Configuratore esistente | Suggerimenti di popolazione e scorte, modificabili e applicati prima degli adattatori. |
+| Orologio DEV | Soglie dichiarative di alba fino a 360. Allinea meteo, data dei lotti, osservazioni e ancoraggio demografico della nuova partita. Le altre soglie già vere devono restare vere. |
+| Pratica DEV | Soglie storiche, recenti e giorni per artigianato, materiali animali, fibre e costruzione. Quantità normalizzate entro la capacità di lavoro, albe distinte e finestra di 90. La pratica di costruzione rappresenta esperienza, senza aggiungere ripari, occupazione o recuperi. |
+| Scorte | Autonomia e quota protetta misurate al giorno risultante attraverso i motori originali, senza modificare le quantità. |
+
+Ogni adattatore lavora su una copia, passa per il lettore originale e può essere scartato senza perdere i cambiamenti validati dagli altri. Uno scenario naturale parte con i soli parametri manuali. Il report e il tentativo già registrato si conservano al caricamento. La matrice viene generata da Chromium con `--matrix` e confronta i 91 ID con l’audit e le 176 condizioni con il catalogo. I segnali vengono classificati dal loro `triggerSource`, separatamente dal tentativo EventLab.
+
+### Verifiche
+
+- Calendario con governo all’alba 12 e controllo naturale all’alba 1. Depositi con apertura all’alba 101, storia di costruzione e quota protetta. Verifiche incrociate con scorte insufficienti e legname zero confermano rollback indipendenti.
+- Cucitura su fixture dichiarata con 10 materiali animali compresi nei 12 materiali totali, 10 fibre e attrezzi iniziali per 40 abitanti. All’alba 31 il tick originale ha confrontato 0,966212 e 0,000007826 con la soglia originale 0,00165 in due prove separate. Il test usa semi PRNG 123456 e 1 e isola la sola decisione canonica nel catalogo della fixture. Nel caso favorevole la guardia è diventata vera, il dispatcher ha aperto il popup e «Forare i bordi e passarvi una striscia» ha consumato 1,5 materiali animali e 0,5 fibre. Dopo ricarica, tentativo attivo e una sola occorrenza. Questa è una verifica controllata del percorso, distinta da una scoperta naturale.
+- Conservazione con partita ordinaria e popup all’alba 6. La cronologia DEV non genera perdite di qualità. Isolamento dei segnali verificato con il predatore presso il campo.
+- Build da 282 frammenti, integrità, pipeline locale con mutazione in copia, audit di 10 script, contratti, 27 asserzioni d’integrazione e 18 controlli Chromium nativi. Il runner locale ha escluso le richieste esterne dopo un timeout di navigazione. Verificata la schedulazione originale di un evento edilizio all’8%, con estrazione favorevole e sfavorevole.
+
+### Limiti
+
+Le scorte di cucitura del caso positivo sono esplicite nella fixture di collaudo. Il configuratore standard continua a segnalare l’assenza di materiali animali e fibre. Non è stato aggiunto un adattatore che simuli la loro origine o fabbrichi attrezzature. La pratica di costruzione non costituisce evidenza di strutture realmente costruite. Campi, raccolti, occupazione e smontaggio, osservazioni da deterioramento, salamoia osservata, esiti ed evidenze tecnologiche e catene di decisioni richiedono lo stato prodotto dai rispettivi motori. I 27 segnali richiedono il motore sorgente. Le scoperte esigono conoscenza acquisita o selezionata esplicitamente nel configuratore. Questi casi non sono certificati come attivabili dal solo preparatore.
+
+Il perimetro conserva le scelte narrative e la separazione fra osservazione, esito e conoscenza. Il preparatore non scrive il ledger delle decisioni e non interviene su probabilità o progressione ordinaria. Restano aperti il collaudo manuale e la copertura esaustiva dei salvataggi storici.
+
+HTML candidato di 3.141.742 byte, SHA-256 `c61d258fd425898b244aaa02be449cb53e054a11625940876bf287d7d4f073f8`. Matrice riproducibile con `python -B ModularizzazioneFase5/tools/test_cronologia_sintetica_dev.py --matrix Documentazione/Candidati/MATRICE_COPERTURA_PR91.md` in un ambiente con Playwright e Chromium.
