@@ -406,7 +406,11 @@ function resolveEvent(i){
  const ev=pendingEventData();if(!ev)return;const ch=ev.choices[i];if(!ch)return;
  const sample=document.querySelector('[data-sample-choice="'+i+'"]');
  const outcome=UnifiedEventDispatcher.resolve(S.pending,ev,i,sample?[...ch,sample.value]:ch);
- if(!outcome.ok){if(sample&&outcome.message?.includes('lotto selezionato')){(S.pending.sampleChoices??={})[ch[2]]='';modalEvent();}if(outcome.message)announce(outcome.message);if(SuspendedTrials.enabled(S.pending)&&!SuspendedTrials.whole(S.pending))SuspendedTrials.offer(i,outcome.message||'Requisiti insufficienti');return;}
+ if(!outcome.ok){if(sample&&outcome.message?.includes('lotto selezionato')){(S.pending.sampleChoices??={})[ch[2]]='';modalEvent();}if(outcome.message){
+  const cost=sample&&!sample.value&&!S.devMode?ProjectCenter.plannedCost(S.pending,ch[2]):null;
+  announce(cost?.recipe.sample&&outcome.message===TechnologyAttemptEngine.sampleDiagnostic(structuredClone(cost.region),cost.method)?
+   ProjectCenter.sampleNotice(cost.region,cost.method):outcome.message);
+ }if(SuspendedTrials.enabled(S.pending)&&!SuspendedTrials.whole(S.pending))SuspendedTrials.offer(i,outcome.message||'Requisiti insufficienti');return;}
  if(outcome.committed){
   // La fondazione dichiarativa apre subito il riconoscimento, senza avanzare l'alba.
   if(ev.id==='governo-fondazione'&&EventLab.evaluateNow('governo-riconoscimento')){

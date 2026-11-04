@@ -241,3 +241,16 @@ Build strict, integrità, pipeline locale, audit sintattico, contratti e 27 asse
 La matrice di copertura rimane valida perché gli ID e i requisiti dichiarativi dei 91 eventi sono invariati. I collaudi non estendono la certificazione ai nove eventi tecnologici già aperti.
 
 I test mirati hanno verificato il rifiuto di un lotto esaurito senza sostituzione implicita, il consumo del lotto scelto fra due lotti della stessa categoria, il confronto di due prove esaminate e la pausa dalla 13ª alla 33ª alba. Le due prove di fermentazione della fixture hanno consolidato il metodo attraverso le scelte canoniche. La suite ha verificato anche essiccazione e affumicatura. Il test DEV ha aggiunto due lotti distinti, preservato la qualità del lotto deteriorato durante la modifica della quantità, verificato aggiunta e rimozione di legname e ricaricato l'inventario con il log.
+
+## DIARIO-01 e rifinitura delle interfacce
+
+Base verificata `5266fa2`, HTML `MioCiv_Fase5_PREPARATORE_SCENARI_DEV_CANDIDATO.html`. Candidata di 3.200.872 byte, SHA-256 `563f886a3c2ee1eceafe73a07a5704ee263da7a03b8297f02880fff90467c4dc`.
+
+- `198-projectcenter.jsfrag` legge il record `attempt` in entrambe le viste e condivide i campi del diario con la tabella. Ogni colonna mostra una prova. Le intestazioni rendono riconoscibili metodo, campione e alba. L'esito compare dopo la revisione. I campi storici mancanti rimangono espliciti.
+- `198-projectcenter.jsfrag` e `176-tech_pie_colors.jsfrag` semplificano le etichette e gli avvisi ordinari dei campioni. La distinzione usa stato, provenienza, età relativa e dimensione della porzione quando disponibili. Le lettere distinguono porzioni altrimenti omonime. Il valore selezionato resta il riferimento esatto al lotto esistente. La diagnostica DEV mantiene quantità e qualità.
+- `188-metricsengine.jsfrag`, `189-eventactivationinspectorfix4.jsfrag` e `001-part.htmlfrag` mostrano i campi pertinenti alla singola operazione DEV. La modalità di prova usa i controlli esistenti. La diagnostica distingue requisiti soddisfatti, mancanti e non verificabili e mantiene consultabili i dettagli tecnici.
+- La modifica riguarda la presentazione. Le osservazioni e gli esiti esposti provengono dai record già esaminati. Catalogo, condizioni, motori, consumo dei campioni e schema dei salvataggi mantengono la stessa implementazione.
+
+Build strict da 282 frammenti, integrità, pipeline locale, audit JavaScript, contratti, 27 asserzioni di integrazione e 18 controlli Chromium nativi superati. Superato anche il ripristino del backup reale dell'alba 147 con consolidamento e persistenza dell'affumicatura. Il test visivo delle albe 23 e 30 usa due record ricostruiti come fixture a partire dalla segnalazione, con un terzo record incompleto per verificare il comportamento dei dati storici. Tabella e intestazioni controllate a 1280 e 390 px dopo ricaricamento.
+
+La suite cumulativa ha verificato scelta fra lotti della stessa categoria, campione deteriorato, rifiuto del lotto esaurito, ricarica della decisione sospesa e consumo esatto alla ripresa. Sono passati i consolidamenti di fermentazione, essiccazione e affumicatura e la regressione BUG-02. La prova mirata Chromium ha verificato il cambio fra tutte le operazioni del pannello scorte, le modifiche effettive ai lotti e al legname e la persistenza del log.

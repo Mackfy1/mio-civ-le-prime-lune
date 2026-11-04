@@ -273,6 +273,7 @@ if(t.id==='backEventToolsMenu'){closeModal();mainMenuShow();return}if(t.id==='op
  });
  document.addEventListener('change',e=>{
  const control=e.target;
+ if(control.id==='devResourceOperation'&&S.devMode){updateDevResourceFields();return;}
  if(control.id==='devResourceRegion'&&S.devMode){devControls(control.value);$('devResources').open=true;return;}
  if(!control.dataset.sampleId||!S.pending)return;
  (S.pending.sampleChoices??={})[control.dataset.sampleId]=control.value;

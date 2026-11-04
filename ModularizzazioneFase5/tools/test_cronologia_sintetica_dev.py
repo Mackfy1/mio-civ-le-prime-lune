@@ -181,6 +181,20 @@ with serve_candidate() as server, sync_playwright() as playwright:
         }finally{S=live;WorldGen.install(live.world);}
     }""")
     assert snapshot['unchanged']
+    game.evaluate('MioCivEventTestV5.prepare('+json.dumps(EVENT)+",'prepare')")
+    page.set_viewport_size({'width': 390, 'height': 780})
+    mode=game.locator('#devScenarioMode')
+    assert mode.is_visible() and mode.evaluate("e => e.getBoundingClientRect().right<=innerWidth")
+    assert mode.evaluate("e => e.classList.contains('mc-dev-select')")
+    mode.select_option('natural')
+    assert game.evaluate("devScenarioMode==='natural'")
+    mode.select_option('prepared')
+    game.locator('#mcDevEventDiagnostics > summary').click()
+    assert game.locator('#mcDevEventDiagnostics').evaluate('e => e.open')
+    game.locator('#devEventSuggestion details').first.evaluate('e => e.open=true')
+    assert game.locator('#devEventSuggestion [data-tone]').count()>0
+    page.set_viewport_size({'width': 1280, 'height': 720})
+
     ui = game.evaluate("""id => {
         MioCivEventTestV5.prepare(id,'prepare');
         document.getElementById('devSetupConfirmAgain').click();
@@ -829,6 +843,10 @@ with serve_candidate() as server, sync_playwright() as playwright:
       modalEvent();
       const choice=[...document.querySelectorAll('[data-choice]')].find(b=>b.textContent.includes('Chiudere il campione'));
       const select=document.querySelector('[data-sample-choice="'+choice.dataset.choice+'"]');
+      const labels=[...select.options].filter(o=>o.textContent.startsWith('Radici e tuberi'));
+      if(!labels.some(o=>o.disabled&&o.textContent.includes('deteriorato'))||
+         new Set(labels.map(o=>o.textContent)).size!==labels.length||
+         labels.some(o=>/\d|qualità|lotto/.test(o.textContent)))throw Error('Etichette dei campioni non distinguibili o tecniche');
       const sample=TechnologyAttemptEngine.sampleOptions(r,'sealed').filter(x=>x.lot.category==='rootsTubers'&&!x.reason).at(-1);
       select.value=sample.token;
       select.dispatchEvent(new Event('change',{bubbles:true}));
@@ -843,8 +861,23 @@ with serve_candidate() as server, sync_playwright() as playwright:
       const current=document.querySelector('[data-sample-choice="'+choice.dataset.choice+'"]');
       current.value=TechnologyAttemptEngine.sampleOptions(r,'sealed').find(x=>x.lot.quality===96).token;
       current.dispatchEvent(new Event('change',{bubbles:true}));
-      document.querySelector('[data-choice="'+choice.dataset.choice+'"]').click();
+      document.querySelector('[data-trial-defer]').click();
     }""")
+    saved_sample=game.evaluate("""() => {
+      const i=S.suspendedTrials.findIndex(x=>x.eventId==='conservazione-alimenti-primo-tentativo');
+      return [i,S.suspendedTrials[i]?.pending.sampleChoices];
+    }""")
+    assert saved_sample[0]>=0 and any(saved_sample[1].values())
+    page.reload()
+    game=page.frame(name='gameFrame')
+    assert game
+    game.evaluate("""helpers => {
+      [window.chooseTechnology,window.techSnapshot]=helpers.map(src=>eval('('+src+')'));
+    }""",helper_chain)
+    assert game.evaluate('i => SuspendedTrials.resume(i)',saved_sample[0])
+    assert game.evaluate("""choices => [...document.querySelectorAll('[data-sample-choice]')]
+      .some(x=>choices[x.dataset.sampleId]&&choices[x.dataset.sampleId]===x.value)""",saved_sample[1])
+    game.evaluate("chooseTechnology('Chiudere il campione')")
     assert game.evaluate("Boolean(S.regions.r1.technologyAttempts['conservazione-alimenti'].active)"), repetition
     second=reload_chain()
     assert second['chain']['phase']=='active', (repetition,second['chain'])
@@ -1392,12 +1425,23 @@ with serve_candidate() as server, sync_playwright() as playwright:
       window.confirm=()=>true;
       const run=(operation,amount,quality='')=>{
         $('devResourceOperation').value=operation;
+        $('devResourceOperation').dispatchEvent(new Event('change',{bubbles:true}));
         $('devResourceCategory').value='meat';
         $('devResourceAmount').value=amount;
         $('devResourceQuality').value=quality;
         $('devApplyResource').click();
       };
       try{
+        const fields={add:['Stock'],remove:['Stock'],set:['Stock'],'food-add':['Category','Method','Quality'],
+          'food-edit':['Lot','Quality'],'food-total':['Category']};
+        for(const [operation,visible] of Object.entries(fields)){
+          $('devResourceOperation').value=operation;
+          $('devResourceOperation').dispatchEvent(new Event('change',{bubbles:true}));
+          for(const key of ['Stock','Category','Method','Quality','Lot']){
+            const input=$('devResource'+key);
+            if(input.disabled===visible.includes(key)||input.closest('label').hidden===visible.includes(key))return false;
+          }
+        }
         run('food-add',10,41.17);
         run('food-add',7);
         const r=devRegion(), id=r.id;
@@ -1419,5 +1463,48 @@ with serve_candidate() as server, sync_playwright() as playwright:
     game=page.frame(name='gameFrame')
     assert game and game.evaluate("JSON.stringify([devRegion().foodLots,S.devResourceLog])")==resources_before
     print('PASS Gestione risorse DEV, lotti distinti, qualità preservata e ricarica')
+    # Reconstruct the reported two attempts as a presentation fixture, then use the real Projects UI.
+    game.evaluate("""() => {
+      const t='conservazione-alimenti',r=devRegion(),track=TechnologyAttemptEngine.ensure(r,t);
+      const base={status:'done',technology:t,actualDuration:7,workCompleted:0,workRequired:0,
+        cost:{wood:.8,fiber:.2,material:0,animal:0,food:.9},
+        environmentSnapshot:{temperatureC:19,relativeHumidityPct:72,precipitationMm:2},
+        observations:['smoke-change-observed'],reviewed:true};
+      track.attempts=[
+        {...base,id:'test-23',startedDay:16,completedDay:23,method:'sun-thin',outcome:'partial',sample:{category:'rootsTubers',quality:70}},
+        {...base,id:'test-30',startedDay:23,completedDay:30,method:'air',outcome:'useful',sample:{category:'freshPlants',quality:94}},
+        {id:'test-legacy',status:'done',technology:t,completedDay:17,reviewed:true},
+        {...base,id:'test-31',completedDay:31,method:'hearth-distant',sample:{category:'meat',quality:80},outcome:'poor',reviewed:false}
+      ];
+      track.lastAttemptReviewed=false;
+      S.devMode=false;
+      save(true);
+    }""")
+    for width in (1280, 390):
+        page.set_viewport_size({'width': width, 'height': 780})
+        page.reload()
+        game=page.frame(name='gameFrame')
+        assert game
+        game.evaluate("mainMenuHide(); ProjectCenter.show('completed')")
+        game.get_by_text('Confronta due prove della stessa ricerca',exact=True).click()
+        first=game.locator('[data-project-compare="first"]')
+        second=game.locator('[data-project-compare="second"]')
+        first.select_option(label=next(x for x in first.locator('option').all_text_contents() if 'Alba 23' in x))
+        second.select_option(label=next(x for x in second.locator('option').all_text_contents() if 'Alba 30' in x))
+        comparison=game.locator('[data-project-comparison]')
+        table=comparison.locator('table')
+        assert table.locator('thead th').count()==3
+        for value in ['Sole, pezzi sottili','All’aria','Risultato parziale','Risultato utile',
+                      'Radici e tuberi','Frutti e vegetali','7 albe','72% umidità','Fibre','0 / 0']:
+            assert value in table.inner_text(),value
+        assert 'Informazione non registrata' not in table.inner_text()
+        assert game.get_by_text('Risultato da esaminare',exact=True).count()==1
+        assert 'Tentativo inefficace' not in game.locator('#overlay').inner_text()
+        second.select_option(label=next(x for x in second.locator('option').all_text_contents() if 'Alba 17' in x))
+        assert 'Informazione non registrata' in table.inner_text()
+        if width==390:
+            assert comparison.locator('.mc-project-comparison').evaluate('e => e.clientWidth<e.scrollWidth && e.clientWidth<=innerWidth')
+    assert not errors,errors
+    print('PASS DIARIO-01, esiti distinti e salvataggio, tabella a 1280 e 390 px')
     coverage_matrix(snapshot['events'])
     browser.close()

@@ -82,13 +82,29 @@ const ProjectCenter={
   const sampleMissing=!error&&r.sample&&!TechnologyAttemptEngine.sampleLots(region,x.action?.method||x.method).length;
   const missing=error&&region?amounts.filter(([,need,have])=>(Number(have)||0)<need)
    .map(([label,need,have])=>label+': '+fmt(Number(have)||0,2)+' / '+fmt(need,2)):[];
-  const reason=sampleMissing?TechnologyAttemptEngine.sampleDiagnostic(region,x.action?.method||x.method):missing.length?missing.join(' · '):error;
+  const reason=sampleMissing?this.sampleNotice(region,x.action?.method||x.method):missing.length?missing.join(' · '):error;
   return '<span class="mc-tech-cost">Costo · '+esc(costs.join(' · '))+'</span>'+
    (reason?'<span class="mc-tech-availability">'+esc(reason)+'</span>':'');
  },
  foodLabel(category){
   return ({freshPlants:'Frutti e vegetali',rootsTubers:'Radici e tuberi',nutsOilseeds:'Frutti secchi',
    seedsGrains:'Semi e cereali',meat:'Carne',fish:'Pesce',milkDairy:'Latte e derivati'})[category]||'Alimento';
+ },
+ sampleDescription(sample){
+  if(!sample?.category)return 'Informazione non registrata';
+  const quality=sample.quality;
+  const condition=!Number.isFinite(quality)?'':quality>=85?'in ottimo stato':quality>=60?'in buono stato':quality>=45?'ancora utilizzabile':'deteriorato';
+  return [this.foodLabel(sample.category),condition].filter(Boolean).join(' — ');
+ },
+ attemptHeading(attempt){
+  return [Number.isInteger(attempt.completedDay)?'Alba '+attempt.completedDay:null,
+   [attempt.sample?.category?this.foodLabel(attempt.sample.category):null,this.methodLabel(attempt.method)].filter(Boolean).join(' · ')].filter(Boolean).join(' — ');
+ },
+ sampleNotice(region,method){
+  if(S.devMode)return TechnologyAttemptEngine.sampleDiagnostic(region,method);
+  const options=TechnologyAttemptEngine.sampleOptions(structuredClone(region),method);
+  if(!options.length)return 'Nessun alimento disponibile nel campo.';
+  return options.some(x=>!x.reason)?'Scegli un campione disponibile.':'Nessun campione adatto. Controlla le provviste qui sotto.';
  },
  sampleControl(p,choiceId,index){
   const x=this.plannedCost(p,choiceId);
@@ -97,13 +113,34 @@ const ProjectCenter={
   const options=TechnologyAttemptEngine.sampleOptions(structuredClone(x.region),method);
   const valid=options.filter(row=>!row.reason);
   const preferred=p.sampleChoices?.[choiceId]??TechnologyAttemptEngine.defaultSample(valid,S,structuredClone(x.region),'conservazione-alimenti')?.token;
-  return '<label class="option-desc">Lotto per questa prova <select class="modal-select" data-sample-choice="'+index+
-   '" data-sample-id="'+esc(choiceId)+'"><option value="">Scegli un lotto</option>'+
-   options.map(({lot,index,token,reason})=>'<option value="'+esc(token)+'"'+(reason?' disabled':'')+
-    (token===preferred&&!reason?' selected':'')+'>'+esc(this.foodLabel(lot.category)+' · lotto '+(index+1)+' · alba '+lot.createdDay+
-     ' · '+fmt(lot.quantity-(lot.reserved||0),2)+' disponibili · qualità '+fmt(lot.quality,2)+' · '+
-     FoodLotEngine.methods[lot.method].label+(lot.reserved?' · riservato '+fmt(lot.reserved,2):'')+(reason?' · '+reason:''))+'</option>').join('')+
-   '</select></label>';
+  const captions=options.map(({lot,reason})=>{
+   const status=!reason?null:!TechnologyAttemptEngine.candidateCategories(method).includes(lot.category)?'inadatto al metodo':
+    lot.method!=='fresh'?'già trattato':lot.quality<45?'deteriorato':lot.reserved&&lot.quantity>.5?'scorta riservata':'quantità insufficiente';
+   return status?this.foodLabel(lot.category)+' — '+status:this.sampleDescription(lot);
+  });
+  const descriptions=options.map(({lot},i)=>{
+   const caption=captions[i],peers=options.filter((_,j)=>captions[j]===caption);
+   if(peers.length===1)return caption;
+   const source=({gathering:'raccolta',hunting:'caccia',fishing:'pesca',livestock:'allevamento',agriculture:'coltivazione'})[lot.source];
+   const days=peers.map(x=>x.lot.createdDay);
+   const age=days.some(day=>day!==lot.createdDay)?
+    (lot.createdDay===Math.max(...days)?'porzione più recente':lot.createdDay===Math.min(...days)?'porzione meno recente':'porzione conservata da qualche tempo'):'';
+   const amount=lot.quantity-lot.reserved;
+   const amounts=peers.map(x=>x.lot.quantity-x.lot.reserved);
+   const size=amounts.some(n=>n!==amount)?
+    (amount===Math.max(...amounts)?'porzione più abbondante':amount===Math.min(...amounts)?'porzione più piccola':'porzione di media entità'):'';
+   return [caption,source,age,size].filter(Boolean).join(' · ');
+  });
+  return '<label class="option-desc">Campione per questa prova <select class="modal-select" data-sample-choice="'+index+
+   '" data-sample-id="'+esc(choiceId)+'"><option value="">Scegli un campione</option>'+
+   options.map(({lot,token,reason},i)=>{
+    const caption=descriptions[i];
+    const peers=descriptions.map((value,j)=>value===caption?j:-1).filter(j=>j>=0);
+    const position=peers.length>1?' · '+'porzione '+String.fromCodePoint(0x41+peers.indexOf(i)%26).repeat(1+Math.floor(peers.indexOf(i)/26)):'';
+    const detail=S.devMode?' title="'+esc(fmt(lot.quantity-lot.reserved,2)+' disponibili · qualità '+fmt(lot.quality,2)+(reason?' · '+reason:''))+'"':'';
+    return '<option value="'+esc(token)+'"'+detail+(reason?' disabled':'')+(token===preferred&&!reason?' selected':'')+'>'+
+     esc(caption+position)+'</option>';
+   }).join('')+'</select></label>';
  },
  durationDetails(attempt){
   const elapsed=attempt.actualDuration??attempt.elapsed;
@@ -131,41 +168,53 @@ const ProjectCenter={
    'central-cover':'Copertura comune','cover-platforms':'Piattaforme coperte','expand-housing':'Alloggi ampliati',
    'line-pit':'Fossa rivestita','dedicated-raised-covered-space':'Spazio dedicato rialzato e coperto'})[method]||'Informazione non registrata';
  },
- diaryDetails(attempt){
+ diaryFields(attempt){
   const unknown='Informazione non registrata';
   const sample=attempt.sample,weather=attempt.environmentSnapshot;
   const work=[attempt.workCompleted??attempt.workDone,attempt.workRequired];
-  const fields=[
+  const cost=attempt.cost;
+  return [
    ['Metodo',this.methodLabel(attempt.method)],
    ['Inizio',Number.isInteger(attempt.startedDay)?'Alba '+attempt.startedDay:unknown],
-   ['Campione',sample?this.foodLabel(sample.category)+' · '+fmt(sample.quantity,2)+' unità · qualità '+fmt(sample.quality,2):attempt.technology==='conservazione-alimenti'?unknown:'Materiali della prova'],
+   ['Campione',sample?this.sampleDescription(sample)+(S.devMode&&Number.isFinite(sample.quality)?' · qualità '+fmt(sample.quality,2):''):attempt.technology==='conservazione-alimenti'?unknown:'Materiali della prova'],
+   ['Durata',Number.isFinite(attempt.actualDuration??attempt.elapsed)?(attempt.actualDuration??attempt.elapsed)+' albe':unknown],
    ['Lavoro svolto / richiesto',work.every(Number.isFinite)?work.map(n=>fmt(n,2)).join(' / '):unknown],
    ['Condizioni osservate',weather?[Number.isFinite(weather.temperatureC)?fmt(weather.temperatureC,1)+' °C':null,
      Number.isFinite(weather.relativeHumidityPct)?fmt(weather.relativeHumidityPct,0)+'% umidità':null,
-     Number.isFinite(weather.precipitationMm)?fmt(weather.precipitationMm,1)+' mm di pioggia':null].filter(Boolean).join(' · ')||unknown:unknown]
+     Number.isFinite(weather.precipitationMm)?fmt(weather.precipitationMm,1)+' mm di pioggia':null].filter(Boolean).join(' · ')||unknown:unknown],
+   ['Materiali consumati',cost&&['animal','fiber','material','wood','food'].some(key=>Number.isFinite(cost[key]))?
+    ([['Materiali animali','animal'],['Fibre','fiber'],['Materiali comuni','material'],['Legname','wood'],['Campione alimentare','food']]
+     .filter(([,key])=>cost[key]>0).map(([label,key])=>label+(key==='food'&&!S.devMode?'':' '+fmt(cost[key],2))).join(' · ')||'Nessuno'):unknown]
   ];
-  return fields.map(([label,value])=>'<p><strong>'+esc(label)+'</strong> '+esc(value)+'</p>').join('')+
-    (this.durationDetails(attempt)||'<p>'+unknown+'</p>')+(this.costDetails(attempt)||'<p>Consumi: '+unknown+'</p>');
+ },
+ diaryDetails(attempt){
+  return this.diaryFields(attempt).map(([label,value])=>'<p><strong>'+esc(label)+'</strong> '+esc(value)+'</p>').join('');
  },
  comparisonControls(completed){
   const entries=completed.filter(x=>!x.unreviewed);
   if(!entries.some((x,i)=>entries.slice(i+1).some(y=>y.technology===x.technology)))return '';
   const options='<option value="">Scegli una prova</option>'+entries.map((x,i)=>'<option value="'+i+'">'+
-   esc(this.technologyLabel(x.technology)+' · '+this.methodLabel(x.attempt.method)+' · '+this.regionLabel(x.region)+' · alba '+(x.attempt.completedDay??'—'))+'</option>').join('');
+   esc(this.attemptHeading(x.attempt)+' · '+this.regionLabel(x.region))+'</option>').join('');
   return '<details class="notice"><summary>Confronta due prove della stessa ricerca</summary>'+
-   '<label>Prima prova <select data-project-compare="first">'+options+'</select></label>'+
-   '<label>Seconda prova <select data-project-compare="second">'+options+'</select></label>'+
+   '<label>Prima prova <select class="modal-select" data-project-compare="first">'+options+'</select></label>'+
+   '<label>Seconda prova <select class="modal-select" data-project-compare="second">'+options+'</select></label>'+
    '<div data-project-comparison></div></details>';
  },
  compare(first,second){
   const rows=this.snapshot().completed.filter(x=>!x.unreviewed),a=rows[first],b=rows[second];
   if(!a||!b||a===b||a.technology!==b.technology)return '<p>Seleziona due prove diverse della stessa ricerca.</p>';
-  const observations=x=>new Set((x.attempt.observations||[]).map(code=>this.observationLabel(code)).filter(Boolean));
-  const left=observations(a),right=observations(b);
-  const exclusive=(own,other)=>[...own].filter(o=>!other.has(o));
-  return [a,b].map((x,i)=>'<section><h4>'+esc(this.regionLabel(x.region))+'</h4>'+this.diaryDetails(x)+
-    '<p>'+esc(this.outcomeLabel(x.attempt.outcome))+'</p><p>Osservazioni presenti solo in questa prova</p><ul>'+
-    (i?exclusive(right,left):exclusive(left,right)).map(o=>'<li>'+esc(o)+'</li>').join('')+'</ul></section>').join('');
+  const observations=({attempt})=>[...new Set((attempt.observations||[]).map(code=>this.observationLabel(code)).filter(Boolean))];
+  const fields=[a,b].map(x=>this.diaryFields(x.attempt));
+  const observationRows=[a,b].map(observations);
+  const row=(label,left,right)=>'<tr><th scope="row">'+esc(label)+'</th><td>'+left+'</td><td>'+right+'</td></tr>';
+  const list=items=>items.length?'<ul>'+items.map(item=>'<li>'+esc(item)+'</li>').join('')+'</ul>':'—';
+  return '<div class="mc-project-comparison" tabindex="0" role="region" aria-label="Confronto delle prove"><table><thead><tr><th scope="col">Dettaglio</th>'+
+   [a,b].map(x=>'<th scope="col">'+esc(this.attemptHeading(x.attempt))+'<br>'+esc(this.regionLabel(x.region))+'</th>').join('')+
+   '</tr></thead><tbody>'+fields[0].map(([label,value],i)=>row(label,esc(value),esc(fields[1][i][1]))).join('')+
+   row('Risultato',esc(this.outcomeLabel(a.attempt.outcome)),esc(this.outcomeLabel(b.attempt.outcome)))+
+   row('Osservazioni',...observationRows.map(list))+
+   row('Osservazioni presenti solo in questa prova',...observationRows.map((items,i)=>list(items.filter(item=>!observationRows[1-i].includes(item)))))+
+   '</tbody></table></div>';
  },
  attemptDetails({attempt,unreviewed}){
   if(unreviewed)return '<p>La prova è conclusa. La comunità deve ancora esaminarne il risultato.</p>';
@@ -205,7 +254,7 @@ const ProjectCenter={
   }else{
    h+='<p>Qui la comunità ricorda le decisioni prese, i risultati osservati e le conoscenze acquisite.</p>';
    if(data.completed.length){h+='<h3>Risultati delle prove materiali</h3>'+this.comparisonControls(data.completed);
-    h+=data.completed.map(entry=>{const {region,technology,attempt}=entry;return `<div class="notice"><strong>${esc(this.technologyLabel(technology))}</strong><p>${esc(this.regionLabel(region))}${Number.isInteger(attempt.completedDay)?' · concluso all’alba '+esc(String(attempt.completedDay)):''}</p>${this.attemptDetails(entry)}</div>`;}).join('');
+    h+=data.completed.map(entry=>{const {region,technology,attempt,unreviewed}=entry;return `<div class="notice"><strong>${esc(this.attemptHeading(attempt))}</strong><p>${esc(unreviewed?'Risultato da esaminare':this.outcomeLabel(attempt.outcome))}</p><p>${esc(this.technologyLabel(technology))} · ${esc(this.regionLabel(region))}</p>${this.attemptDetails(entry)}</div>`;}).join('');
    }
    if(data.acquired.length){h+='<h3>Conoscenze tecnologiche effettivamente acquisite</h3>';
     h+=data.acquired.map(x=>`<div class="notice"><strong>${esc(this.technologyLabel(x.technology))}</strong><p>Acquisizione attestata dal motore${x.day===null?'':', alba '+esc(String(x.day))}.</p></div>`).join('');

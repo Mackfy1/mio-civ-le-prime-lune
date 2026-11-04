@@ -124,6 +124,11 @@ function developerRequirementLabel(status){
  return ({gia_soddisfatto:'Già soddisfatto',predisposto:'Predisposto',da_predisporre:'Da predisporre',
   non_soddisfatto:'Non soddisfatto',non_supportato:'Non supportato',non_verificabile:'Non verificabile'})[status]||status;
 }
+function developerRequirementBadge(status){
+ const tone=['gia_soddisfatto','predisposto'].includes(status)?'ready':
+  ['non_verificabile','non_supportato'].includes(status)?'unknown':'missing';
+ return '<strong class="mc-dev-requirement" data-tone="'+tone+'">'+esc(developerRequirementLabel(status))+'</strong>';
+}
 function developerRequirementCounts(rows){
  const satisfied=rows.filter(r=>r.status==='gia_soddisfatto').length;
  const prepared=rows.filter(r=>r.status==='predisposto').length;
@@ -143,8 +148,8 @@ function developerTargetReport(){
   ' adattatori applicati</p>'+
   (prep.historicalFixture?'<p>Pratica pregressa sintetica · albe '+esc(prep.historicalFixture.startDay)+'–'+esc(prep.historicalFixture.endDay)+
    '. Il tiro della cucitura avviene soltanto durante il gioco.</p>':'')+'<p>'+esc(developerRequirementCounts(prep.validation?.requirements||[]))+'</p><details><summary>Verifica della preparazione</summary><ul>'+
-  (prep.validation?.requirements||[]).map(x=>'<li>'+esc(x.id)+' · '+esc(developerRequirementLabel(x.status))+' · '+esc(JSON.stringify(x.actual))+' / '+esc(JSON.stringify(x.required))+'</li>').join('')+
-  (prep.validation?.guards||[]).map(x=>'<li>'+esc(developerRequirementLabel(x.status))+' · '+esc(x.reason)+'</li>').join('')+
+  (prep.validation?.requirements||[]).map(x=>'<li>'+developerRequirementBadge(x.status)+' '+esc(x.id)+' · '+esc(JSON.stringify(x.actual))+' / '+esc(JSON.stringify(x.required))+'</li>').join('')+
+  (prep.validation?.guards||[]).map(x=>'<li>'+developerRequirementBadge(x.status)+' '+esc(x.reason)+'</li>').join('')+
   prep.applied.filter(x=>x.source).map(x=>'<li>'+esc(x.source)+
    (x.id==='dev-opening-stocks'?' · Materiali animali: +'+fmt(x.animal,2)+' · Fibre: +'+fmt(x.fibers,2):'')+'</li>').join('')+
   prep.skipped.map(x=>'<li>'+esc(x.reason)+'</li>').join('')+'</ul></details>':'';
@@ -199,18 +204,27 @@ function devResourcePanel(regionId){
   '<label>Campo <select class="modal-select" id="devResourceRegion">'+options(regions,x=>'<option value="'+esc(x.id)+'"'+(x.id===r.id?' selected':'')+'>'+esc(displayName(x.id))+'</option>')+'</select></label>'+
   '<p>Alimenti totali: '+fmt(r.food,2)+'. I lotti nuovi restano separati. Ridurre il totale usa prima le quantità non riservate; aumentarlo crea un lotto fresco della categoria selezionata.</p>'+
   '<label>Operazione <select id="devResourceOperation" class="modal-select"><option value="add">Aggiungi scorta</option><option value="remove">Rimuovi scorta</option><option value="set">Imposta scorta</option><option value="food-add">Aggiungi nuovo lotto</option><option value="food-edit">Modifica lotto esistente</option><option value="food-total">Imposta totale alimenti</option></select></label>'+
-  '<label>Scorta <select id="devResourceStock" class="modal-select">'+stocks+'</select></label>'+
-  '<label>Categoria per nuovi lotti <select id="devResourceCategory" class="modal-select">'+options(Object.keys(FoodLotEngine.categoryDecay),key=>'<option value="'+key+'">'+esc(ProjectCenter.foodLabel(key))+'</option>')+'</select></label>'+
-  '<label>Trattamento del nuovo lotto <select id="devResourceMethod" class="modal-select">'+options(methodOptions,([key,method])=>'<option value="'+key+'">'+esc(method.label)+'</option>')+'</select></label>'+
-  '<label>Lotto esistente <select id="devResourceLot" class="modal-select">'+options(lots,(lot,i)=>'<option value="'+i+'">'+esc(ProjectCenter.foodLabel(lot.category)+' · lotto '+(i+1)+' · '+fmt(lot.quantity,2)+' · qualità '+fmt(lot.quality,2)+' · riservato '+fmt(lot.reserved,2))+'</option>')+'</select></label>'+
+  '<label data-dev-resource-for="add remove set" hidden>Scorta <select id="devResourceStock" class="modal-select">'+stocks+'</select></label>'+
+  '<label data-dev-resource-for="food-add food-total" hidden>Categoria per nuovi lotti <select id="devResourceCategory" class="modal-select">'+options(Object.keys(FoodLotEngine.categoryDecay),key=>'<option value="'+key+'">'+esc(ProjectCenter.foodLabel(key))+'</option>')+'</select></label>'+
+  '<label data-dev-resource-for="food-add" hidden>Trattamento del nuovo lotto <select id="devResourceMethod" class="modal-select">'+options(methodOptions,([key,method])=>'<option value="'+key+'">'+esc(method.label)+'</option>')+'</select></label>'+
+  '<label data-dev-resource-for="food-edit" hidden>Lotto esistente <select id="devResourceLot" class="modal-select">'+options(lots,(lot,i)=>'<option value="'+i+'">'+esc(ProjectCenter.foodLabel(lot.category)+' · lotto '+(i+1)+' · '+fmt(lot.quantity,2)+' · qualità '+fmt(lot.quality,2)+' · riservato '+fmt(lot.reserved,2))+'</option>')+'</select></label>'+
   '<label>Quantità <input id="devResourceAmount" class="modal-input" type="number" min="0" max="100000" step="any"></label>'+
-  '<label>Qualità esplicita del lotto, facoltativa <input id="devResourceQuality" class="modal-input" type="number" min="0" max="100" step="any"></label>'+
+  '<label data-dev-resource-for="food-add food-edit" hidden>Qualità esplicita del lotto, facoltativa <input id="devResourceQuality" class="modal-input" type="number" min="0" max="100" step="any"></label>'+
   '<button class="btn-outline" id="devApplyResource">Verifica e conferma</button></details>';
+}
+function updateDevResourceFields(){
+ const operation=$('devResourceOperation')?.value;
+ if(!operation)return;
+ $('devResources').querySelectorAll('[data-dev-resource-for]').forEach(label=>{
+  label.hidden=!label.dataset.devResourceFor.split(' ').includes(operation);
+  label.querySelector('input,select').disabled=label.hidden;
+ });
 }
 function applyDevResource(){
  if(!S.devMode||!canSave())return 'Completa prima la decisione pendente.';
  const regionId=$('devResourceRegion').value,operation=$('devResourceOperation').value;
- const raw=$('devResourceAmount').value,amount=Number(raw),qualityRaw=$('devResourceQuality').value,quality=Number(qualityRaw);
+ const raw=$('devResourceAmount').value,amount=Number(raw);
+ const qualityInput=$('devResourceQuality'),qualityRaw=qualityInput.disabled?'':qualityInput.value,quality=Number(qualityRaw);
  if(raw===''||!Number.isFinite(amount)||amount<0||amount>100000||
     (qualityRaw!==''&&(!Number.isFinite(quality)||quality<0||quality>100)))return 'Quantità o qualità non valida.';
  const next=structuredClone(S),r=next.regions[regionId];
@@ -289,6 +303,7 @@ function devControls(resourceRegion){
  <div class="modal-rule"></div><h3>Abilità della comunità</h3>${abilities}<button class="btn-main" id="devSaveSkills">Applica abilità</button>
  <div class="modal-rule"></div><h3>Tecnologie</h3>${technologyRows}
  <p class="option-desc">Sblocco forzato per test: i prerequisiti non vengono inventati. Le tecnologie non implementate non acquistano effetti nuovi.</p><button class="btn-outline" id="devResetMenu">Torna al menu principale</button>`));
+ updateDevResourceFields();
 }
 function devCommit(){save(true);renderAll();devControls();}
 
@@ -350,7 +365,7 @@ function renderDeveloperSetup(){
  const stock=(k,label)=>`<label class="mc-dev-check">${label}<input type="number" min="0" max="100000" step="any" data-dev-stock="${k}" value="${devDraft.resources[k]}"></label>`;
  const categories=Object.entries(devDraft.foodCategories).map(([k,n])=>`<label class="mc-dev-check">${esc(foodLabels[k])}<input type="number" min="0" max="100000" step="any" data-dev-category="${esc(k)}" value="${n??''}"></label>`).join('');
  document.getElementById('devSetupContent').innerHTML=
-  (devEventSuggestion?'<label class="mc-dev-field">Modalità di prova <select id="devScenarioMode"><option value="prepared" '+(devScenarioMode==='prepared'?'selected':'')+'>Scenario predisposto</option><option value="natural" '+(devScenarioMode==='natural'?'selected':'')+'>Scenario naturale</option></select></label>':'')+
+  (devEventSuggestion?'<label class="mc-dev-field">Modalità di prova <select id="devScenarioMode" class="mc-dev-select"><option value="prepared" '+(devScenarioMode==='prepared'?'selected':'')+'>Scenario predisposto</option><option value="natural" '+(devScenarioMode==='natural'?'selected':'')+'>Scenario naturale</option></select></label>':'')+
   developerSuggestionSummary()+
   box('Mondo e ambiente',`<div class="mc-dev-grid mc-dev-grid-2"><label class="mc-dev-field">Generatore <select id="devWorldMode"><option value="procedurale" ${devDraft.mode==='procedurale'?'selected':''}>Procedurale</option><option value="excel" ${devDraft.mode==='excel'?'selected':''}>Excel</option></select></label><label class="mc-dev-field">Seme del mondo <input id="devWorldSeed" maxlength="128" value="${esc(devDraft.seed)}"></label></div><p>Solo nuova partita. Territorio, depositi e fauna derivano dal generatore. Lo scenario salino predisposto parte presso una salamoia canonica, se presente.</p>`)+
   box('Tempo e popolazione',`<label class="mc-dev-check mc-dev-population">Abitanti iniziali <input id="devInitialPopulation" type="number" min="1" max="2000" step="1" value="${devDraft.population}"></label><p>Solo nuova partita. Alba iniziale 1. Il motore genera le coorti; data e composizione demografica avanzate non sono configurabili.</p>`,true)+
@@ -456,9 +471,9 @@ function developerSuggestionSummary(){
  const rows=p.prerequisites.map(c=>{
   const field=c.field?.split('.');
   const value=field?.length===1?devDraft[field[0]]:field?devDraft[field[0]]?.[field[1]]:null;
-  const status=developerRequirementLabel(c.status)+(field?' · draft '+JSON.stringify(value):'');
-  return '<li><strong>'+esc(c.id)+'</strong> · '+esc(c.compare||'')+' '+esc(JSON.stringify(c.required))+' ('+esc(c.target)+')'+
-   ' · partita corrente: '+esc(JSON.stringify(c.actual))+' · '+esc(status)+' — '+esc(c.reason)+'</li>';
+  return '<li>'+developerRequirementBadge(c.status)+' <span>'+esc(c.reason)+'</span>'+
+   '<details><summary>Dati del requisito</summary><p>'+esc(c.id)+' · '+esc(c.compare||'')+' '+esc(JSON.stringify(c.required))+' ('+esc(c.target)+')'+
+   ' · partita corrente: '+esc(JSON.stringify(c.actual))+(field?' · configurazione: '+esc(JSON.stringify(value)):'')+'</p></details></li>';
  }).join('');
  return '<section class="mc-dev-section mc-dev-body" id="devEventSuggestion"><h3>Evento bersaglio: '+esc(p.title)+'</h3><p>'+esc(developerRequirementCounts(p.prerequisites))+' · Guardie da verificare all’avvio.</p><p>Riepilogo della partita corrente. Nel predisposto gli adattatori possono aggiungere scorte iniziali di prova o far maturare lotti. La semina autorizzata usa i semi configurati. Le quantità personalizzate incompatibili hanno la precedenza. Nel naturale il motore riceve solo i parametri scelti. Entrambi rispettano calendario e probabilità.</p>'+
   (p.prerequisites.some(x=>x.adapter==='dev-shelter-replay')?'<p>Il replay dei ripari usa il legname e i materiali iniziali scelti. Le scorte al termine includono costi e recuperi effettivi.</p>':'')+

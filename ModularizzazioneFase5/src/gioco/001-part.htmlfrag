@@ -404,6 +404,20 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
 .mc-dev-event-sub{margin-top:11px;border:1px solid #617161;border-radius:4px}.mc-dev-event-sub>summary{padding:9px 11px;cursor:pointer;color:#ead6ac;font-weight:700}
 .mc-dev-event-choice{padding:10px;border-top:1px solid #617161}.mc-dev-event-choice strong{font-size:12px}.mc-dev-event-note{margin-top:18px;color:#c4c7b5;font-size:11px;line-height:1.55;border-top:1px solid #75806b;padding-top:11px}
 /* Griglie locali del configuratore DEV. */
+#devResources [hidden]{display:none}
+.mc-project-comparison{max-width:100%;overflow-x:auto;margin-top:12px}
+.mc-project-comparison table{width:100%;min-width:34rem;border-collapse:collapse;table-layout:fixed}
+.mc-project-comparison :is(th,td){border:1px solid #536657;padding:8px;vertical-align:top;text-align:left;overflow-wrap:anywhere}
+.mc-project-comparison th:first-child{width:25%}
+.mc-project-comparison ul{margin:0;padding-left:1.25em}
+#devScenarioMode{display:block;width:min(100%,24rem);margin-top:6px}
+#devEventSuggestion ul,#devTargetReport ul{padding-inline-start:1.25em}
+#devEventSuggestion li,#devTargetReport li{margin-block:8px;overflow-wrap:anywhere}
+#devEventSuggestion li summary{padding:4px 0;font:inherit}
+.mc-dev-requirement{display:inline-block;border:1px solid currentColor;border-radius:4px;padding:2px 6px;color:#e9d7b5}
+.mc-dev-requirement[data-tone=ready]{color:#acd6b8}
+.mc-dev-requirement[data-tone=missing]{color:#f3c78a}
+.mc-dev-requirement[data-tone=unknown]{color:#c8d2dc}
 #devSetupScreen .mc-dev-section{margin:8px 0}
 #devSetupScreen .mc-dev-section summary{padding:12px 16px}
 #devSetupContent .mc-dev-body{padding:12px 16px;gap:8px}
