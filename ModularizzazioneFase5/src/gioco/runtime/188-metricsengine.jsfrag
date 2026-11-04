@@ -158,14 +158,17 @@ function devDraftFromState(){
  return {population:40,techs:Object.fromEntries(Object.keys(TechnologyEngine.definitions).map(k=>[k,!!TechnologyEngine.ensure(k)?.discovered])),skills:Object.fromEntries(SkillsEngine.keys.map(k=>[k,c?.skills?.[k]||0])),botany:Object.fromEntries(Object.keys(TerritorialCrops.species).map(k=>[k,false])),seeds:Object.fromEntries(Object.keys(TerritorialCrops.species).map(k=>[k,0])),authorize:false};
 }
 // Quantità esplicite derivate dalla partenza ordinaria (160 / 18 / 12).
-// Le alternative sono profili sintetici proposti per la revisione, non tarature di gioco.
+// Applicabili anche al campo abitato della partita corrente. Le alternative sono profili sintetici proposti per la revisione, non tarature di gioco.
 const DevResourceProfilesV1={
  normale:{food:160,wood:18,material:12},
  scarso:{food:80,wood:9,material:6},
  abbondante:{food:240,wood:27,material:18}
 };
 function newDeveloperDraft(){
- return {...devDraftFromState(),seed:'',mode:'procedurale',resources:{...DevResourceProfilesV1.normale},
+ const draft=devDraftFromState();
+ draft.techs=Object.fromEntries(Object.keys(draft.techs).map(k=>[k,false]));
+ draft.skills=Object.fromEntries(SkillsEngine.keys.map(k=>[k,EXCEL_CIV_MODEL.initialSkills[k]||0]));
+ return {...draft,seed:'',mode:'procedurale',resources:{...DevResourceProfilesV1.normale},
   foodCategories:Object.fromEntries(Object.keys(FoodLotEngine.categoryDecay).map(k=>[k,null]))};
 }
 function validDeveloperDraft(d){
@@ -198,9 +201,9 @@ function renderDeveloperSetup(){
  const stock=(k,label)=>`<label class="mc-dev-check">${label}<input type="number" min="0" max="100000" step="any" data-dev-stock="${k}" value="${devDraft.resources[k]}"></label>`;
  const categories=Object.entries(devDraft.foodCategories).map(([k,n])=>`<label class="mc-dev-check">${esc(k)}<input type="number" min="0" max="100000" step="any" data-dev-category="${esc(k)}" value="${n??''}"></label>`).join('');
  document.getElementById('devSetupContent').innerHTML=
-  box('Mondo e ambiente',`<label>Generatore <select id="devWorldMode"><option value="procedurale" ${devDraft.mode==='procedurale'?'selected':''}>Procedurale</option><option value="excel" ${devDraft.mode==='excel'?'selected':''}>Excel</option></select></label><label>Seme <input id="devWorldSeed" maxlength="128" value="${esc(devDraft.seed)}"></label><p>Regione iniziale r1. Territorio, depositi e fauna derivano dal generatore; modifiche dirette non supportate.</p>`)+
-  box('Tempo e popolazione',`<label>Abitanti iniziali <input id="devInitialPopulation" type="number" min="1" max="2000" step="1" value="${devDraft.population}"></label><p>Alba iniziale 1. Il motore genera le coorti; data e composizione demografica avanzate non sono configurabili.</p>`,true)+
-  box('Risorse e scorte',`<p>Le alternative sono profili sintetici proposti per la revisione. Per categoria, lascia vuoto per mantenere la composizione del mondo. Una quantità esplicita sostituisce quella categoria.</p><select id="devResourceProfile"><option value="">Personalizzate</option><option value="normale">Normali</option><option value="scarso">Scarse</option><option value="abbondante">Abbondanti</option></select>${stock('food','Totale alimenti prima delle modifiche per categoria')}${stock('wood','Legname')}${stock('material','Materiali comuni')}${categories}<p>Altre scorte e ledger specializzati richiedono un adattatore.</p>`)+
+  box('Mondo e ambiente',`<label>Generatore <select id="devWorldMode"><option value="procedurale" ${devDraft.mode==='procedurale'?'selected':''}>Procedurale</option><option value="excel" ${devDraft.mode==='excel'?'selected':''}>Excel</option></select></label><label>Seme <input id="devWorldSeed" maxlength="128" value="${esc(devDraft.seed)}"></label><p>Solo nuova partita. Regione iniziale r1. Territorio, depositi e fauna derivano dal generatore; modifiche dirette non supportate.</p>`)+
+  box('Tempo e popolazione',`<label>Abitanti iniziali <input id="devInitialPopulation" type="number" min="1" max="2000" step="1" value="${devDraft.population}"></label><p>Solo nuova partita. Alba iniziale 1. Il motore genera le coorti; data e composizione demografica avanzate non sono configurabili.</p>`,true)+
+  box('Risorse e scorte',`<p>Applicabili anche al campo abitato della partita corrente. Le alternative sono profili sintetici proposti per la revisione. Per categoria, lascia vuoto per mantenere la composizione del mondo. Una quantità esplicita sostituisce quella categoria.</p><select id="devResourceProfile"><option value="">Personalizzate</option><option value="normale">Normali</option><option value="scarso">Scarse</option><option value="abbondante">Abbondanti</option></select>${stock('food','Totale alimenti prima delle modifiche per categoria')}${stock('wood','Legname')}${stock('material','Materiali comuni')}${categories}<p>Altre scorte e ledger specializzati richiedono un adattatore.</p>`)+
   box('Lavoro e attrezzature',skills+'<p>Direttive, attrezzature e pratica storica non sono ancora configurabili qui.</p>')+
   box('Costruzioni e infrastrutture','<p>Inizializzazione personalizzata non supportata.</p>')+
   box('Conoscenze e tecnologie',`<p>Seleziona esplicitamente le tecnologie da acquisire.</p>${tech}${plants}<label>Autorizza esperimento Semina intenzionale <input type="checkbox" id="devConfigAuthorize" ${devDraft.authorize?'checked':''}></label>`)+
@@ -224,25 +227,45 @@ function collectDeveloperSetup(){
  if(!validDeveloperDraft(devDraft)){alert('Configurazione non valida: controlla i limiti dei campi.');return false;}
  return true;
 }
+function developerFoodPlan(r,d){
+ const lots=FoodLotEngine.ensure(structuredClone(r));
+ const sum=items=>items.reduce((n,l)=>n+l.quantity,0);
+ const resize=(items,amount)=>{const total=sum(items);if(total)for(const l of items)l.quantity*=amount/total;};
+ const additions=[];
+ if(lots.length)resize(lots,d.resources.food);
+ else if(d.resources.food>0)additions.push({category:'freshPlants',quantity:d.resources.food});
+ for(const [category,n] of Object.entries(d.foodCategories)){
+  if(n===null)continue;
+  const existing=lots.filter(l=>l.category===category),addition=additions.find(l=>l.category===category);
+  if(existing.length)resize(existing,n);
+  else if(addition)addition.quantity=n;
+  else if(n>0)additions.push({category,quantity:n});
+ }
+ return {lots,additions,total:sum(lots)+sum(additions)};
+}
+function applyDeveloperResources(r,d){
+ const plan=developerFoodPlan(r,d);
+ r.foodLots=plan.lots;
+ for(const l of plan.additions)FoodLotEngine.add(r,'gathering',l.category,l.quantity);
+ FoodLotEngine.sync(r);
+ r.protectedFood=Math.min(Math.max(0,Number(r.protectedFood)||0),r.food);
+ r.wood=d.resources.wood;
+ r.material=d.resources.material+(Number(r.animalMaterial)||0);
+}
+function developerFoodSummary(){
+ const r=devRegion();
+ const overrides=Object.entries(devDraft.foodCategories).filter(([,n])=>n!==null).map(([k,n])=>k+' = '+n);
+ const current=r?developerFoodPlan(r,devDraft).total:null;
+ return 'Base alimentare: '+devDraft.resources.food+'. Override: '+(overrides.join(', ')||'nessuno')+
+  '. Totale risultante nel campo attuale: '+(current===null?'non disponibile':fmt(current,2))+
+  '. Per un nuovo mondo, le categorie non sostituite seguono la composizione generata. Le sementi aggiuntive si sommano separatamente.';
+}
 function applyDeveloperSetup(initializing=false){
  const r=devRegion(),c=r?CivEngine.ensure(r):null;if(!c){announce('Nessuna regione abitata.');return false;}
  S.devMode=true;SkillsEngine.ensure(c);
- if(initializing){
-  const lots=FoodLotEngine.ensure(r),ordinary=lots.reduce((n,l)=>n+l.quantity,0);
-  for(const l of lots)l.quantity*=ordinary?devDraft.resources.food/ordinary:0;
-  const added=[];
-  for(const [category,n] of Object.entries(devDraft.foodCategories)){
-   if(n===null)continue;
-   const existing=lots.filter(l=>l.category===category),total=existing.reduce((sum,l)=>sum+l.quantity,0);
-   if(total>0)for(const l of existing)l.quantity*=n/total;
-   else if(n>0)added.push([category,n]);
-  }
-  for(const [category,n] of added)FoodLotEngine.add(r,'gathering',category,n);
-  r.wood=devDraft.resources.wood;
-  r.material=devDraft.resources.material+(Number(r.animalMaterial)||0);
-  S.devConfiguration={schema:'miociv-dev-profile/1.0',synthetic:true,parameters:structuredClone(devDraft)};
- }
-
+ applyDeveloperResources(r,devDraft);
+ S.devConfiguration={schema:'miociv-dev-profile/1.0',synthetic:true,parameters:structuredClone(devDraft),appliedTo:initializing?'new':'current'};
+ if(!initializing)for(const key of ['population','mode','seed'])delete S.devConfiguration.parameters[key];
  for(const [id,active] of Object.entries(devDraft.techs)){if(active&&!TechnologyEngine.ensure(id)?.discovered)TechnologyEngine.discover(id);}
  for(const [k,n] of Object.entries(devDraft.skills))c.skills[k]=clamp(n,0,100);
  for(const [id,active] of Object.entries(devDraft.botany)){if(active)for(const k of ['recognized','foodUse','reproduction','seasonality'])BotanicalKnowledge.learn(c,id,k);}
@@ -253,14 +276,14 @@ function applyDeveloperSetup(initializing=false){
  if(!initializing){renderAll();save(true);}return true;
 }
 function closeDeveloperSetup(){document.getElementById('devSetupScreen').hidden=true;devDraft=null;}
-function developerNextStep(){if(!collectDeveloperSetup())return;document.querySelectorAll('#devSetupContent input,#devSetupContent select,#devSetupContent button').forEach(x=>x.disabled=true);const buttons=document.querySelector('#devSetupScreen .mc-dev-actions');buttons.innerHTML='<button id="devStartNormal">Nuova partita sviluppatore · partenza normale</button><button class="secondary" id="devStartNew">Nuovo scenario di test · usa configurazione</button><button class="secondary" id="devApplyCurrent">Applica alla partita attuale</button><button class="secondary" id="devEditSetup">Modifica configurazione</button>';}
+function developerNextStep(){if(!collectDeveloperSetup())return;document.getElementById('devConfigStatus').textContent=developerFoodSummary();document.querySelectorAll('#devSetupContent input,#devSetupContent select,#devSetupContent button').forEach(x=>x.disabled=true);const buttons=document.querySelector('#devSetupScreen .mc-dev-actions');buttons.innerHTML='<button id="devStartNormal">Nuova partita sviluppatore · partenza normale</button><button class="secondary" id="devStartNew">Nuovo scenario di test · usa configurazione</button><button class="secondary" id="devApplyCurrent">Applica scorte e impostazioni supportate al campo attuale</button><button class="secondary" id="devEditSetup">Modifica configurazione</button>';}
 document.getElementById('devSetupConfirm').addEventListener('click',developerNextStep);
 document.getElementById('devSetupBack').addEventListener('click',()=>{closeDeveloperSetup();if(devSetupFromMenu)mainMenuShow();else showSettings()});
 document.getElementById('devSetupCancel').addEventListener('click',()=>{closeDeveloperSetup();if(devSetupFromMenu)mainMenuShow();else showSettings()});
 document.getElementById('devSetupScreen').addEventListener('click',e=>{
  const id=e.target?.id;
- if(id==='devVerify'){if(collectDeveloperSetup())document.getElementById('devConfigStatus').textContent='Parametri validi. Le coorti e il mondo saranno generati dal motore.';return;}
- if(id==='devResetProfile'){devDraft=newDeveloperDraft();devDraft.techs=Object.fromEntries(Object.keys(devDraft.techs).map(k=>[k,false]));devDraft.skills=Object.fromEntries(SkillsEngine.keys.map(k=>[k,EXCEL_CIV_MODEL.initialSkills[k]||0]));renderDeveloperSetup();return;}
+ if(id==='devVerify'){if(collectDeveloperSetup())document.getElementById('devConfigStatus').textContent='Parametri validi. '+developerFoodSummary();return;}
+ if(id==='devResetProfile'){devDraft=newDeveloperDraft();renderDeveloperSetup();return;}
  if(id==='devSaveProfile'){
   if(!collectDeveloperSetup())return;
   const url=URL.createObjectURL(new Blob([JSON.stringify({schema:'miociv-dev-profile/1.0',parameters:devDraft},null,2)],{type:'application/json'}));
@@ -269,7 +292,7 @@ document.getElementById('devSetupScreen').addEventListener('click',e=>{
  if(id==='devEditSetup'){document.querySelectorAll('#devSetupContent input,#devSetupContent select,#devSetupContent button').forEach(x=>x.disabled=false);document.querySelector('#devSetupScreen .mc-dev-actions').innerHTML='<button id="devSetupConfirmAgain">Conferma configurazione</button><button class="secondary" id="devSetupCancelAgain">Annulla</button>';return;}
  if(id==='devSetupConfirmAgain'){developerNextStep();return;}
  if(id==='devSetupCancelAgain'){closeDeveloperSetup();if(devSetupFromMenu)mainMenuShow();else showSettings();return;}
- if(id==='devApplyCurrent'){if(!canSave()){announce('Completa prima la decisione pendente.');return;}if(!applyDeveloperSetup())return;closeDeveloperSetup();mainMenuHide();return;}
+ if(id==='devApplyCurrent'){if(!canSave()){announce('Completa prima la decisione pendente.');return;}if(!confirm('Applicare al campo attuale? Mondo, seme e popolazione restano invariati. '+developerFoodSummary())||!applyDeveloperSetup())return;closeDeveloperSetup();mainMenuHide();return;}
  if(id==='devStartNormal'){if(!canSave()){announce('Completa prima la decisione pendente.');return;}launchAsDeveloper=true;applyDevDraftOnLaunch=false;devDraft=null;document.getElementById('devSetupScreen').hidden=true;showNewWorldDialog();return;}
  if(id==='devStartNew'){if(!canSave()){announce('Completa prima la decisione pendente.');return;}launchAsDeveloper=true;applyDevDraftOnLaunch=true;document.getElementById('devSetupScreen').hidden=true;showNewWorldDialog();return;}
 });
