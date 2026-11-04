@@ -497,6 +497,11 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    return c.op==='state.check'&&c.target==='main'&&c.param==='regione.esperienza_conservazione_albe'&&
      c.compare==='gte'&&Number.isInteger(c.value)&&c.value>=1&&c.value<=15;
  }
+ const shelterParams=['costruiti','lavoro','albe_occupazione','smontati','albe_smontaggio','materiali_recuperati','albe_recupero'];
+ function shelterRequirement(c){
+   return c.op==='state.check'&&c.target==='main'&&c.compare==='gte'&&Number.isFinite(c.value)&&c.value>=0&&
+     (c.param==='regione.ripari_capacita'||shelterParams.some(key=>c.param==='regione.esperienza_ripari_'+key));
+ }
  const scenarioAdapters=[
    {id:'dev-clock',supports:calendarRequirement,apply:prepareCalendar},
    {id:'dev-opening-stocks',supports:()=>false,needed:needsOpeningStocks,apply:prepareOpeningStocks},
@@ -504,6 +509,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    {id:'dev-food-decay',supports:decayRequirement,apply:prepareFoodDecay},
    {id:'dev-crop-replay',supports:c=>cropReplayParams.some(param=>trueRequirement(c,param)),apply:prepareCrop},
    {id:'dev-saline-observation',supports:c=>trueRequirement(c,'civ.sale_source_known'),apply:prepareSalineObservation},
+   {id:'dev-shelter-replay',supports:shelterRequirement,apply:prepareShelters},
    {id:'storage-at-start',supports:storageRequirement,apply:prepareStorage}
  ];
  function unsupportedScenarioReason(event){
@@ -665,6 +671,71 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    const region=candidates.find(r=>recognizeSaltFromExploration(r));
    return region?{regionId:region.id,day:S.day,source:'ricognizione di una fonte salmastra esistente'}:
      {reason:'Nessuna fonte salmastra abitata con ricognizione dei materiali sufficiente.'};
+ }
+ function prepareShelters(_event,conditions,_initial,startDay,_target,observe){
+   const r=TechnologyAttemptEngine.main(S);
+   if(!r||startDay!==1||S.iteration!==0)return {reason:'Serve un nuovo campo abitato.'};
+   const c=CivEngine.ensure(r);
+   EquipmentEngine.ensure(c);
+   const target=key=>Math.max(0,...conditions.filter(x=>shelterRequirement(x)&&
+     x.param==='regione.esperienza_ripari_'+key).map(x=>x.value));
+   const capTarget=Math.max(0,...conditions.filter(x=>shelterRequirement(x)&&x.param==='regione.ripari_capacita').map(x=>x.value));
+   const removalDays=Math.max(target('albe_smontaggio'),target('albe_recupero'));
+   const removal=target('smontati'),recovery=target('materiali_recuperati');
+   const dismantling=removal>0||removalDays>0||recovery>0;
+   const lot=c.infrastructureConfig.ripari.capacityLot;
+   const capacityForRemoval=Math.max(removal+lot,(removalDays+1)*lot);
+   const watched=conditions.flatMap((x,i)=>shelterRequirement(x)?[i]:[]);
+   const done=measured=>watched.every(i=>measured.checks[i]?.pass);
+   const savedPriorities=c.craftGroupPriorities,savedDismantleTarget=c.shelterDismantleTarget;
+   c.craftGroupPriorities={...savedPriorities,equipment:0,clothing:0,abitazioni:0};
+   const opening={wood:r.wood,material:r.material};
+   const days=[];
+   const builtTarget=target('costruiti'),workTarget=target('lavoro'),occupiedTarget=target('albe_occupazione');
+   let measured=observe(),removing=false;
+   try{
+     while(!done(measured)&&S.day<maxScenarioDay){
+       const capacity=c.infrastructure.ripari;
+       const hx=c.technologyExperience||{};
+       const needsConstruction=(hx.shelterBuilt||0)<builtTarget||(hx.shelterWork||0)<workTarget;
+       removing||=dismantling&&capacity>=capacityForRemoval&&!needsConstruction&&
+         (hx.shelterOccupiedDays||0)>=occupiedTarget;
+       const constructing=!removing&&(needsConstruction||capacity<capTarget||
+         (dismantling&&capacity<capacityForRemoval)||capacity<=0);
+       if(!setScenarioDay(S.day+1))break;
+       const available=CivEngine.workers(c)*clamp(.9+c.morale/500,.9,1.1);
+       c.shelterDismantleTarget=removing?Math.min(lot,capacity):0;
+       // La quota comune è riservata prima del piano dei mestieri.
+       const common=Math.min(available,c.shelterDismantleTarget*(TechnologyEngine.known('ripari-durevoli')?.14:.28));
+       const dismantled=EquipmentEngine.dismantleShelters(r,c,common);
+       const beforeWear=c.infrastructure.ripari;
+       EquipmentEngine.wearHousing(c);
+       const shelterAfterWear=c.infrastructure.ripari;
+       let craft={};
+       if(constructing){
+         const planned=WorkEngine.plan(r,c,Math.max(0,available-common),seasons[season()]);
+         const shares={artigianato:planned.assignments.artigianato};
+         craft=EquipmentEngine.craft(r,c,shares,EquipmentEngine.prepare(c,shares));
+         if(craft.infrastructureWork.ripari>0)
+           TechnologyEngine.progress('prime-abitazioni',Math.min(.5,craft.infrastructureWork.ripari*.04));
+         else return {reason:'Scorte o lavoro artigiano insufficienti per completare i lotti di ripari.'};
+       }
+       EquipmentEngine.recordExperience(r,c,{craft,dismantling:dismantled,shelterAfterWear,
+         shelterWearToday:Math.max(0,beforeWear-shelterAfterWear)});
+       days.push({day:S.day,capacity:c.infrastructure.ripari,built:Math.max(0,c.infrastructure.ripari-shelterAfterWear),
+         work:craft.infrastructureWork?.ripari||0,woodUsed:craft.woodUsed||0,materialUsed:craft.materialUsed||0,
+         removed:dismantled.removed,commonWork:dismantled.workUsed,woodRecovered:dismantled.wood,materialRecovered:dismantled.material});
+       measured=observe();
+       if(removing&&c.infrastructure.ripari<=0&&!done(measured))
+         return {reason:'Ripari esauriti prima di raggiungere le soglie di smontaggio o recupero.'};
+     }
+   }finally{
+     c.craftGroupPriorities=savedPriorities;
+     c.shelterDismantleTarget=savedDismantleTarget;
+   }
+   if(!done(measured))return {reason:'Soglie dei ripari irraggiungibili entro la cronologia DEV.'};
+   return {regionId:r.id,day:S.day,source:'replay di costruzione, usura e recupero dei ripari',
+     opening,closing:{wood:r.wood,material:r.material},days};
  }
  function prepareStorage(){
    const region=TechnologyAttemptEngine.main(S);

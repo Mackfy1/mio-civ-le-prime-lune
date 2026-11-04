@@ -36,7 +36,7 @@ def coverage_matrix(events):
         'agri-germinazione-osservata':'Popup con semina autorizzata e semi identificati',
         'sale-tracce-acqua':'Popup con fixture di un campo presso la fonte canonica',
         'predatore-presso-campo':'Esclusione dal dispatcher mirato verificata',
-        'prime-abitazioni-osservazione-ripari':'Solo schedulazione 8%, senza popup',
+        'prime-abitazioni-giunture':'Dispatcher 8% favorevole e sfavorevole, scelta e reload con 91 eventi',
     }
     runtime = {p.name: p.read_text(encoding='utf8') for p in SOURCE.parent.glob('*.jsfrag')}
     rows = []
@@ -54,6 +54,9 @@ def coverage_matrix(events):
         dependencies = [r['condition']['context'] for r in requirements
                         if r['condition'].get('param') == 'civ.evento_completato']
         guards = event['guards'][:]
+        if any(r['adapter']=='dev-shelter-replay' for r in requirements):
+            guards.append('scorte e capacità lavorativa per il replay')
+            activation_tests.setdefault(event['id'],'Soglie verificate tramite preview; nessun popup nel test con seed base')
         if any(r['adapter']=='dev-crop-replay' for r in requirements):
             guards.append('semi, botanica, autorizzazione e ambiente adatti')
         if any(r['adapter']=='dev-saline-observation' for r in requirements):
@@ -155,7 +158,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     helper = """id => {
         window.makeHistoryTest = (mode, options={}) => {
             const catalog = S.unifiedCatalog;
-            S = baseState(options.brine?'excel':'procedurale','MC-MW186KXB-1WDD5','auto',options.population??40);
+            S = baseState(options.brine?'excel':'procedurale',options.seed??'MC-MW186KXB-1WDD5','auto',options.population??40);
             S.unifiedCatalog = structuredClone(catalog);
             S.devMode = true;
             S.demographySeason = DemographySeasonEngine.initial();
@@ -184,6 +187,8 @@ with serve_candidate() as server, sync_playwright() as playwright:
             }
             if (options.maxDay) S.unifiedCatalog.events.find(e=>e.id===id).conditions.push(
                 {op:'state.check',param:'tempo.alba',target:'global',compare:'lte',value:options.maxDay,context:''});
+            if (options.stock!==undefined) region.wood=region.material=options.stock;
+            if (options.noCraft) S.priorities.artigianato=0;
             if (options.noWood) region.wood=0;
             S.day = options.day??1;
             const before = {food:region.food,wood:region.wood,material:region.material,
@@ -401,6 +406,89 @@ with serve_candidate() as server, sync_playwright() as playwright:
         assert salt['day'] == 2 and salt['target']['status'] == ('activated' if brine else 'not-eligible'), salt
         assert any(a['id']=='dev-saline-observation' for a in salt['report']['applied']) == brine
     print('PASS scorte manuali, deterioramento con ledger e reload, germinazione e salamoia esistente')
+
+    shelter_ids = game.evaluate("""S.unifiedCatalog.events.filter(e=>
+      e.id.startsWith('prime-abitazioni-')||e.id.startsWith('ripari-durevoli-')).map(e=>e.id)""")
+    assert len(shelter_ids)==8
+    for shelter_id in shelter_ids:
+        replay = game.evaluate("""id => {
+          const result=makeHistoryTest('prepared',{id,stock:100});
+          const r=S.regions.r1,c=r.civ;
+          const history=structuredClone(c.technologyExperience);
+          EquipmentEngine.recordExperience(r,c,{craft:{infrastructureWork:{ripari:100}},dismantling:{removed:10},
+             shelterAfterWear:0,shelterWearToday:1});
+          return {result,history,unchanged:JSON.stringify(history)===JSON.stringify(c.technologyExperience),
+             shelter:c.infrastructure.ripari,recovery:c.shelterRecovery,
+             known:TechnologyEngine.known('ripari-durevoli'),events:S.unifiedCatalog.events.length};
+        }""", shelter_id)
+        result = replay['result']
+        assert result['report']['validation']['eligible'], (shelter_id,result['report']['skipped'],result['target']['reason'])
+        assert replay['events']==91 and not replay['known'] and replay['unchanged']
+        action = next(a for a in result['report']['applied'] if a['id']=='dev-shelter-replay')
+        days = action['days']
+        assert [row['day'] for row in days]==list(range(2,result['day']+1))
+        history = replay['history']
+        assert history['shelterOccupiedDays']==sum(row['capacity']>0 for row in days)
+        for key, history_key in [('built','shelterBuilt'),('work','shelterWork'),('removed','shelterDismantled')]:
+            assert abs(sum(row[key] for row in days)-history[history_key])<1e-8
+        assert history['dismantleDays']==sum(row['removed']>0 for row in days)
+        assert history['recoveryDays']==sum(row['woodRecovered']+row['materialRecovered']>0 for row in days)
+        assert all(abs(row['commonWork']-row['removed']*.28)<1e-8 for row in days)
+        for key in ('wood','material'):
+            spent=sum(row[key+'Used'] for row in days)
+            recovered=sum(row[key+'Recovered'] for row in days)
+            assert abs(action['opening'][key]-spent+recovered-action['closing'][key])<1e-8
+            assert recovered<=spent*.30+1e-8
+        print('PASS shelter', shelter_id, result['day'], history, result['target']['status'])
+
+    rejected = game.evaluate("""id => makeHistoryTest('prepared',{id,stock:0})""", shelter_ids[0])
+    assert rejected['day']==1 and rejected['before']==rejected['after'] and not rejected['report']['applied']
+    no_work = game.evaluate("""id => makeHistoryTest('prepared',{id,stock:100,noCraft:true})""", shelter_ids[0])
+    assert no_work['day']==1 and no_work['before']==no_work['after'] and not no_work['report']['applied']
+    natural = game.evaluate("""id => makeHistoryTest('natural',{id,stock:100})""", shelter_ids[0])
+    assert natural['day']==1 and not natural['report']['applied']
+
+    scheduled = game.evaluate("""id => {
+      const original=makeHistoryTest('prepared',{id,stock:100}), day=original.day;
+      const outcomes={};
+      for(let i=0;i<300&&(!outcomes.pass||!outcomes.fail);i++){
+        const seed='PR91-SHELTER-'+i;
+        const key=EventSchedule59.roll(seed,id,day)<8?'pass':'fail';
+        if(outcomes[key])continue;
+        const run=makeHistoryTest('prepared',{id,stock:100,seed});
+        if(run.day===day)outcomes[key]={status:run.target.status,reason:run.target.reason,seed};
+      }
+      if(outcomes.pass)makeHistoryTest('prepared',{id,stock:100,seed:outcomes.pass.seed});
+      return outcomes;
+    }""", 'prime-abitazioni-giunture')
+    assert scheduled['pass']['status']=='activated' and scheduled['fail']['status']=='not-eligible', scheduled
+    assert 'Probabilità non superata' in scheduled['fail']['reason']
+    committed = game.evaluate("""() => {
+      ui.decisionChainActive=false;closeModal();modalEvent();
+      const progress=()=>TechnologyEngine.ensure('prime-abitazioni').progress;
+      const before=progress();
+      [...document.querySelectorAll('[data-choice]')].find(b=>b.textContent.includes('Osservare quella disposizione'))?.click();
+      const ledger=S.eventLab.ledger['prime-abitazioni-giunture'];
+      return {pending:!!S.pending,ledger,history:S.regions.r1.civ.technologyExperience,delta:progress()-before,saved:save(true)};
+    }""")
+    assert not committed['pending'] and committed['saved'] and committed['ledger']['status']=='done', committed
+    assert committed['ledger']['count']==1 and committed['ledger']['choiceId']=='studiare' and abs(committed['delta']-1)<1e-8, committed
+    page.reload()
+    game = page.frame(name='gameFrame')
+    assert game
+    restored = game.evaluate("""() => ({ledger:S.eventLab.ledger['prime-abitazioni-giunture'],
+      history:S.regions.r1.civ.technologyExperience,events:S.unifiedCatalog.events.length,
+      repeated:MioCivEventTestV5.attemptNewScenario()})""")
+    assert restored=={'ledger':committed['ledger'],'history':committed['history'],'events':91,'repeated':None}
+    continuation = game.evaluate("""() => {
+      const day=S.day,r=S.regions.r1;
+      tick();
+      return {day:S.day,previous:day,recorded:S.regions.r1.civ.technologyExperience.lastDayRecorded,
+        shelter:S.regions.r1.civ.infrastructure.ripari,previousShelter:r.civ.infrastructure.ripari};
+    }""")
+    assert continuation['day']==continuation['previous']+1==continuation['recorded']
+    assert continuation['shelter']>0
+    print('PASS shelter scheduler and canonical commit/reload',scheduled)
 
     # Partita ordinaria via interfaccia, nessuna fixture alimentare.
     ordinary_context = browser.new_context()

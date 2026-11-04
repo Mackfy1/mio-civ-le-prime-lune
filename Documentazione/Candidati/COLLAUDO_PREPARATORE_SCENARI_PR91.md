@@ -105,3 +105,28 @@ Dal riferimento 5/6/52/27/1 si passa a **6 completamente predisponibili, 11 parz
 Chromium ha verificato la dotazione standard e il rifiuto con scorte manuali, lo scenario naturale, rollback indipendenti, germinazione e assenza di semi, salamoia presente e assente, e il flusso di «Alimenti che cambiano» con tutti i 91 eventi, scelta del contenitore, tentativo attivo e ledger unico dopo reload. Il confronto ordinario ha aperto lo stesso evento all’alba 6 attraverso cinque tick completi. Il precedente collaudo della cucitura con PRNG controllato resta riproducibile e distinto dalla partenza standard, che verifica preparazione e guardia iniziale.
 
 Verifiche eseguite: build strict, integrità, audit sintassi, pipeline locale, contratti, 27 asserzioni d’integrazione, 18 controlli Chromium nativi e suite mirata. I browser locali hanno escluso le richieste esterne. La matrice è riproducibile con `python -B ModularizzazioneFase5/tools/test_cronologia_sintetica_dev.py --matrix Documentazione/Candidati/MATRICE_COPERTURA_PR91.md`. Il catalogo e i motori ordinari, inclusi probabilità, scheduler e dispatcher, restano quelli della base. Questo incremento non conclude l’automazione delle famiglie che richiedono progressione, decisioni o segnali.
+
+## Replay DEV di costruzione, occupazione, smontaggio e recupero
+
+Base `ec00e2f`, audit `AUDIT_COSTRUZIONI_RIPARI_PR91_2026-11-04.md`. `UnifiedConditionBridge511` delega a `EventAdapter` la lettura della capacità permanente `civ.infrastructure.ripari` e dei sette campi corrispondenti di `civ.technologyExperience`. `EventLabRules.preview` valida i risultati. Il registratore del tick è stato spostato in `EquipmentEngine.recordExperience` mantenendo gli stessi incrementi e il controllo sull’alba, così il replay e il gioco ordinario usano lo stesso registro.
+
+Un solo adattatore seleziona le condizioni regionali di riparo e lavora su clone DEV. Il replay usa capacità effettiva e piano del lavoro, i lotti e i costi di `EquipmentEngine.craft`, l’usura di `wearHousing` e lo smontaggio di `dismantleShelters`. Durante la costruzione concentra l’attività artigiana sui ripari e poi ripristina le priorità. Lo smontaggio usa lavoro comune riservato e capacità esistente. Recupera solo la quota ammessa dalla provenienza registrata, aggiorna entrambi gli inventari e riconcilia nel rapporto giornaliero le entrate e le uscite. I ripari d’emergenza sono estranei al replay.
+
+I valori manuali sono le scorte di apertura. Il replay può consumarle e recuperarle secondo il motore. Senza legname/materiali o senza lavoro artigiano la transazione viene scartata. Il replay è limitato all’alba 360 e rappresenta la storia dei ripari, senza simulare nutrizione, invecchiamento, raccolti o altri eventi. Non sblocca tecnologie. In modalità naturale il preparatore non avanza il calendario.
+
+| Evento | Alba | Evidenza della fixture con 40 abitanti e 100 legname / 100 materiali iniziali |
+| --- | ---: | --- |
+| Prime abitazioni · osservazione | 123 | 32 capacità costruita e 120 albe occupate |
+| Prime abitazioni · riparo instabile | 63 | 20 costruita e 60 albe occupate |
+| Prime abitazioni · giunture | 26 | 40 costruita, 20,73 lavoro e capacità residua positiva |
+| Prime abitazioni · prove | 183 | 36 costruita e 180 albe occupate |
+| Ripari durevoli · vento | 48 | 20 costruita e 45 albe occupate |
+| Ripari durevoli · pioggia | 93 | 28 costruita e 90 albe occupate |
+| Ripari durevoli · trasporto | 14 | 12 capacità smontata in 3 albe, 3,72 materiali complessivi recuperati |
+| Ripari durevoli · riuso | 17 | 12 capacità smontata, 3,87 materiali complessivi recuperati in 3 albe |
+
+Le soglie degli otto eventi sono state verificate in Chromium con il catalogo completo. Con il seed base nessuno degli otto tentativi ha aperto il popup. Per «Giunture» il dispatcher originale ha respinto `PR91-SHELTER-0` con estrazione 65 e ha accettato `PR91-SHELTER-13`, senza modificare l’8%. La scelta «Osservare quella disposizione» ha aggiunto esattamente un punto di progresso. Dopo ricarica, unica risoluzione nel ledger e storia identica, senza nuovo tentativo. Il primo tick ordinario ha registrato l’alba successiva. I popup degli altri sette eventi non sono stati certificati.
+
+Build strict da 282 frammenti, integrità, audit sintassi, pipeline locale, contratti, 27 asserzioni d’integrazione, 18 controlli Chromium nativi e suite mirata superati. Matrice 91 eventi / 176 condizioni aggiornata. Otto eventi passano da progressione naturale a predisponibilità parziale, perché conservano la guardia probabilistica.
+
+HTML candidato di 3.153.927 byte, SHA-256 `9796adf6c3115ffd8b31350dcab5c7c25127ffb805f4238b9a3e24c9f202534b`.

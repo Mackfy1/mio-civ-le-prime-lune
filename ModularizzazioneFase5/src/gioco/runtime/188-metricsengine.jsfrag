@@ -352,6 +352,7 @@ function developerSuggestionSummary(){
    ' · partita corrente: '+esc(JSON.stringify(c.actual))+' · '+esc(status)+' — '+esc(c.reason)+'</li>';
  }).join('');
  return '<section class="mc-dev-section mc-dev-body" id="devEventSuggestion"><h3>Evento bersaglio: '+esc(p.title)+'</h3><p>'+esc(developerRequirementCounts(p.prerequisites))+' · Guardie da verificare all’avvio.</p><p>Riepilogo della partita corrente. Nel predisposto gli adattatori possono aggiungere scorte iniziali di prova o far maturare lotti. La semina autorizzata usa i semi configurati. Le quantità personalizzate incompatibili hanno la precedenza. Nel naturale il motore riceve solo i parametri scelti. Entrambi rispettano calendario e probabilità.</p>'+
+  (p.prerequisites.some(x=>x.adapter==='dev-shelter-replay')?'<p>Il replay dei ripari usa il legname e i materiali iniziali scelti. Le scorte al termine includono costi e recuperi effettivi.</p>':'')+
   (p.unsupported.length?'<p>'+esc(p.unsupported.join(' '))+'</p>':'')+'<details><summary>Requisiti e suggerimenti</summary><ul>'+rows+'</ul></details></section>';
 }
 function refreshDeveloperSuggestion(){
