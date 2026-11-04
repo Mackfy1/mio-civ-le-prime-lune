@@ -464,6 +464,15 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    S.testScenario=fixture;
    return {handled:true,activated,eventId:id,reason:activated?'':'Evento non idoneo secondo il motore; controllare il rapporto diagnostico.'};
  }
+ function storageRequirement(event,c){
+   return event?.id==='depositi-dedicati-osservazione'&&event.conditionMode!=='or'&&c.op==='state.check'&&
+     c.target==='main'&&['regione.autonomia_alimentare_albe','regione.quota_scorte_protetta'].includes(c.param);
+ }
+ function requirementStatus(check,adapter,phase){
+   if(!check||check.actual===null||check.actual===undefined)return 'non_verificabile';
+   if(check.pass)return phase==='applied'?'predisposto':'gia_soddisfatto';
+   return adapter?(phase==='plan'?'da_predisporre':'non_soddisfatto'):'non_supportato';
+ }
  function prepare(id,mode){
    if(typeof id!=='string'||mode!=='prepare')throw Error('Richiesta di preparazione non valida.');
    const event=S.unifiedCatalog?.events?.find(e=>e.id===id);
@@ -495,7 +504,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
      const named=c.op==='state.check';
      const compare=named?c.compare:c.op?.split('.').at(-1);
      const row={id:c.param||c.op,op:c.op,compare,target:c.target||'global',required:c.value,
-       actual:checks[i]?.actual??null,status:'non_supportato',reason:'Nessun adattatore verificato per questo requisito.'};
+       actual:checks[i]?.actual??null,pass:checks[i]?.pass??null,adapter:storageRequirement(event,c)?'storage-at-start':null,
+       status:requirementStatus(checks[i],storageRequirement(event,c),'plan'),reason:'Valutazione della partita corrente; sarà ripetuta nel nuovo scenario.'};
      suggestion.prerequisites.push(row);
      if(c.op==='day.gte'||c.param?.startsWith('tempo.')){
        row.reason='La data iniziale avanzata non è configurabile in questa fase.';continue;
@@ -523,7 +533,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
        draft[key][part]=value;
        (suggestion.suggested[key]??={})[part]=value;
      }else draft[key]=suggestion.suggested[key]=value;
-     for(const row of g.rows)Object.assign(row,{field,status:'preparato',reason:'Valore iniziale sintetico, modificabile prima di avviare.'});
+     for(const row of g.rows)Object.assign(row,{field,adapter:'draft',status:row.pass?'gia_soddisfatto':'da_predisporre',reason:'Valore suggerito, modificabile prima di avviare.'});
    }
    if(!validDeveloperDraft(draft))throw Error('I suggerimenti non formano una configurazione valida.');
    showDeveloperSetup(true,draft,suggestion);
@@ -532,9 +542,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
  function prepareScenarioRequirements(event,target,supported){
    const mode=target.preparationMode==='natural'?'natural':'prepared';
    const conditions=event?.conditions||[];
-   const storageKeys=['regione.autonomia_alimentare_albe','regione.quota_scorte_protetta'];
-   const mapsStorage=c=>event?.id==='depositi-dedicati-osservazione'&&event.conditionMode!=='or'&&
-     c.op==='state.check'&&c.target==='main'&&storageKeys.includes(c.param);
+   const mapsStorage=c=>storageRequirement(event,c);
    const plan=conditions.map(c=>({id:c.param||c.op,op:c.op,compare:c.compare??null,target:c.target??null,
      required:c.value??null,context:c.context??null,adapter:mapsStorage(c)?'storage-at-start':null}));
    const report={schema:'miociv-scenario-preparation/1.0',eventId:target.id,mode,origin:'atlas',plan,applied:[],skipped:[],
@@ -570,12 +578,17 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
      if(event.id==='conservazione-alimenti-primo-tentativo')report.skipped.push({reason:'Le albe di osservazione della conservazione richiedono deterioramento osservato nel gioco.'});
      if(event.id==='depositi-dedicati-osservazione')report.skipped.push({reason:'Esperienza e albe di pratica non vengono ricostruite.'});
      report.validation.eligible=result.eligible;
-     report.validation.requirements=plan.map((x,i)=>({...x,actual:result.checks[i]?.actual??null,status:
-       !result.checks[i]?'incerto':result.checks[i].pass?'soddisfatto':x.adapter?'mancante':'non_supportato'}));
+     report.validation.requirements=plan.map((x,i)=>({...x,actual:result.checks[i]?.actual??null,
+       pass:result.checks[i]?.pass??null,status:requirementStatus(result.checks[i],x.adapter,
+        x.adapter&&report.applied.length&&!initial.checks[i]?.pass?'applied':'final')}));
      if(event.id==='cucitura-pelli-primo-tentativo'){
        const region=TechnologyAttemptEngine.main(S),ready=!!region&&SewingProbabilityEngine.ready(region);
-       report.validation.guards.push({id:'sewing-ready',status:ready?'soddisfatto':'non_supportato',
-         reason:'Tiro e materiali verificati dal motore. Il preparatore non genera un tiro riuscito.'});
+       const materials=!!region&&SewingProbabilityEngine.materialsReady(region);
+       report.validation.guards.push({id:'sewing-ready',status:ready?'gia_soddisfatto':region?'non_soddisfatto':'non_verificabile',
+         reason:ready?'Tiro e materiali confermati dal motore.':materials?
+          'Materiali presenti. Manca la disponibilità ottenuta dal tiro durante un’alba di pratica pertinente.':
+          'Mancano materiali idonei o un campo abitato. Nessun tiro viene generato dal preparatore.'});
+       report.skipped.push({reason:'Le albe di pratica e il tiro della cucitura richiedono avanzamento reale. Il calendario iniziale resta invariato.'});
      }
      if(report.applied.length){
        const id=report.applied[0].regionId;

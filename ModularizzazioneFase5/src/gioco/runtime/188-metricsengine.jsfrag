@@ -120,6 +120,16 @@ function devRegion(){
  const chosen=reg(ui.selected);
  return chosen?.pop>0?chosen:Object.values(S.regions).find(x=>x.pop>0)||null;
 }
+function developerRequirementLabel(status){
+ return ({gia_soddisfatto:'Già soddisfatto',predisposto:'Predisposto',da_predisporre:'Da predisporre',
+  non_soddisfatto:'Non soddisfatto',non_supportato:'Non supportato',non_verificabile:'Non verificabile'})[status]||status;
+}
+function developerRequirementCounts(rows){
+ const satisfied=rows.filter(r=>r.status==='gia_soddisfatto').length;
+ const prepared=rows.filter(r=>r.status==='predisposto').length;
+ const unknown=rows.filter(r=>r.status==='non_verificabile').length;
+ return 'Già soddisfatti: '+satisfied+' · Predisposti: '+prepared+' · Mancanti: '+(rows.length-satisfied-prepared-unknown)+' · Non verificabili: '+unknown;
+}
 function developerTargetReport(){
  const target=S.devConfiguration?.eventTarget;
  if(target?.schema!=='miociv-dev-event-target/1.0')return '';
@@ -129,9 +139,9 @@ function developerTargetReport(){
  const prep=S.devConfiguration.scenarioPreparation;
  const preparation=prep?.schema==='miociv-scenario-preparation/1.0'?
   '<p><strong>'+(prep.mode==='prepared'?'Scenario predisposto':'Scenario naturale')+'</strong> · '+prep.applied.length+
-  ' adattatori applicati</p><details><summary>Verifica della preparazione</summary><ul>'+
-  (prep.validation?.requirements||[]).map(x=>'<li>'+esc(x.id)+' · '+esc(x.status)+' · '+esc(JSON.stringify(x.actual))+' / '+esc(JSON.stringify(x.required))+'</li>').join('')+
-  (prep.validation?.guards||[]).map(x=>'<li>'+esc(x.status)+' · '+esc(x.reason)+'</li>').join('')+
+  ' adattatori applicati</p><p>'+esc(developerRequirementCounts(prep.validation?.requirements||[]))+'</p><details><summary>Verifica della preparazione</summary><ul>'+
+  (prep.validation?.requirements||[]).map(x=>'<li>'+esc(x.id)+' · '+esc(developerRequirementLabel(x.status))+' · '+esc(JSON.stringify(x.actual))+' / '+esc(JSON.stringify(x.required))+'</li>').join('')+
+  (prep.validation?.guards||[]).map(x=>'<li>'+esc(developerRequirementLabel(x.status))+' · '+esc(x.reason)+'</li>').join('')+
   prep.skipped.map(x=>'<li>'+esc(x.reason)+'</li>').join('')+'</ul></details>':'';
  return '<section class="notice" id="devTargetReport"><h3>Test evento sintetico</h3><p><strong>'+
   esc(event?.title||target.id)+'</strong> · '+esc(statuses[target.status]||'Stato sconosciuto')+' · alba '+esc(target.day??'—')+
@@ -331,11 +341,11 @@ function developerSuggestionSummary(){
  const rows=p.prerequisites.map(c=>{
   const field=c.field?.split('.');
   const value=field?.length===1?devDraft[field[0]]:field?devDraft[field[0]]?.[field[1]]:null;
-  const status=field?'modificabile · draft '+JSON.stringify(value):c.status;
+  const status=developerRequirementLabel(c.status)+(field?' · draft '+JSON.stringify(value):'');
   return '<li><strong>'+esc(c.id)+'</strong> · '+esc(c.compare||'')+' '+esc(JSON.stringify(c.required))+' ('+esc(c.target)+')'+
    ' · partita corrente: '+esc(JSON.stringify(c.actual))+' · '+esc(status)+' — '+esc(c.reason)+'</li>';
  }).join('');
- return '<section class="mc-dev-section mc-dev-body" id="devEventSuggestion"><h3>Evento bersaglio: '+esc(p.title)+'</h3><p>Nel predisposto si applicano soltanto gli adattatori verificati, dopo la configurazione. Nel naturale il motore riceve solo i parametri scelti. Entrambi rispettano calendario e probabilità.</p>'+
+ return '<section class="mc-dev-section mc-dev-body" id="devEventSuggestion"><h3>Evento bersaglio: '+esc(p.title)+'</h3><p>'+esc(developerRequirementCounts(p.prerequisites))+' · Guardie da verificare all’avvio.</p><p>Riepilogo della partita corrente. Nel predisposto si applicano soltanto gli adattatori verificati, dopo la configurazione. Nel naturale il motore riceve solo i parametri scelti. Entrambi rispettano calendario e probabilità.</p>'+
   (p.unsupported.length?'<p>'+esc(p.unsupported.join(' '))+'</p>':'')+'<details><summary>Requisiti e suggerimenti</summary><ul>'+rows+'</ul></details></section>';
 }
 function refreshDeveloperSuggestion(){

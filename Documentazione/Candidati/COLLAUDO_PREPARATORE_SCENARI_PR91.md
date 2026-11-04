@@ -19,3 +19,17 @@ La misura dei depositi soddisfa solo i requisiti di scorta. L'evento canonico pu
 
 HTML candidato: ModularizzazioneFase5/dist/MioCiv_Fase5_PREPARATORE_SCENARI_DEV_CANDIDATO.html.
 SHA-256: 4c46f4583537007876315eb2d8f3b7fada7b4b4f45ecdc93f9f50b2ed47285a7.
+
+## Verifica dei requisiti e limiti dell’esperienza sintetica
+
+Il riepilogo distingue requisiti già soddisfatti, predisposti e mancanti, con dettagli espandibili. Prima dell’avvio descrive la partita corrente, non il futuro scenario. Dopo l’avvio, uno stato è «Predisposto» solo se l’adattatore ha scritto una misura verificata e il lettore originale ora conferma la condizione. L’assenza di un adattatore non rende «Non supportato» un requisito già soddisfatto. Le guardie della cucitura distinguono materiali mancanti e disponibilità da ottenere col tiro.
+
+Adattatore operativo e ricollaudato: misura iniziale delle scorte per autonomia e quota protetta dei depositi. A 1.000 alimenti applicata solo in predisposto, a zero scartata. Nessun cambiamento a popolazione o calendario, nessun nuovo tentativo dopo ricaricamento.
+
+Analizzati e non implementati: pratica storica, recente e albe per artigianato, materiali animali, fibre e costruzione. NormalizedPracticeEngine.add registra quantità di lavoro rispetto al lavoro disponibile e lega la pratica recente al giorno. All’alba 1 non può rappresentare 20–40 albe senza inventare una storia o introdurre un nuovo percorso di calendario e simulazione. L’attrezzatura resta quella prodotta o fornita dall’inizializzazione ordinaria; nessuna creazione artificiale di strumenti o di prove tecnologiche. La guardia della cucitura richiede materiali e il risultato di un tiro del motore durante una pratica pertinente. L’esperienza alimentare deriva invece da perdite di qualità osservate durante il tick. Questi registri non vengono simulati dal preparatore.
+
+Chromium mirato: modalità predisposta e naturale, prova positiva e rifiuto dell’adattatore depositi, requisito booleano falso riconosciuto come soddisfatto, mancanze storiche e guardia cucitura, salvataggio/ricaricamento senza duplicati. Uno scenario predisposto di conservazione è risultato non idoneo all’alba 1. Con cinque avanzamenti ordinari ha prodotto Alimenti che cambiano all’alba 6, popup con cinque opzioni, scelta dell’aria e una sola occorrenza nel ledger dopo ricaricamento. Questo è un successo di progressione reale, non un’attivazione iniziale ottenuta dal preparatore. La cucitura completa in scenario predisposto non è stata ottenuta e il criterio di attivazione iniziale di un evento tecnologico complesso resta aperto.
+
+Build strict dai 282 frammenti, integrità, pipeline locale, contratti, 27 asserzioni di integrazione e Chromium persistente 18/18 superati. Il catalogo canonico dei 91 eventi è identico. Nessun errore JS nelle prove mirate. Non eseguita una simulazione naturale lunga della cucitura.
+
+SHA-256 aggiornato: e771fa3eff21a51782b1e788a9d04074f802154fc414b5fe11cf14238733dbbc.
