@@ -770,6 +770,11 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    const suggestion={schema:'miociv-atlas-developer-suggestion/1.0',eventId:id,title:event.title,mode,origin:'atlas',
      suggested:{},prerequisites:[],unsupported:[]};
    if(!supported)suggestion.unsupported.push('Evento nativo o vincolato a un segnale proprietario: preparazione automatica non supportata.');
+   const technology=announcementTechnology(event),unlock=technology&&announcementUnlockEvent(technology);
+   if(technology&&!chainFamily(event)&&!domainFamily(event)){
+     suggestion.unsupported.push(unlock?'La conoscenza parte dalla scelta canonica in «'+unlock.title+'», poi richiede autorizzazione e lavoro ordinario.':
+       'Il catalogo corrente non offre una scelta per avviare la tecnologia «'+technology+'». L’annuncio richiede che il motore la conosca già.');
+   }
    if(event.conditionMode==='or')suggestion.unsupported.push('Condizioni alternative: nessun ramo viene scelto automaticamente.');
    const groups=new Map();
    for(const [i,c] of conditions.entries()){
@@ -880,7 +885,9 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    const domain=target.preparationMode==='prepared'&&scenarioSupported(selected)&&domainFamily(selected);
    const readyToSow=domain==='agriculture'&&Object.values(S.regions).some(r=>r.pop>0&&Object.keys(TerritorialCrops.species)
      .some(id=>r.civ?.plantKnowledge?.[id]?.reproduction&&TerritorialCrops.availableSeeds(r,id)>.009));
-   const entry=(family&&chainFamilies[family].start)||(domain&&!readyToSow&&domainChains[domain].entry);
+   const technology=target.preparationMode==='prepared'&&announcementTechnology(selected);
+   const unlock=technology&&announcementUnlockEvent(technology);
+   const entry=(family&&chainFamilies[family].start)||(domain&&!readyToSow&&domainChains[domain].entry)||unlock?.id;
    const event=S.unifiedCatalog?.events?.find(e=>e.id===(entry||target.id))||selected;
    const dispatchId=event?.id??target.id;
    const supported=scenarioSupported(event);
@@ -927,7 +934,18 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    agriculture:{entry:'agri-germogli',matches:c=>c.param==='civ.botanica_pronta'||c.param?.startsWith('civ.agri_')},
    saline:{entry:'sale-tracce-acqua',matches:c=>c.param?.startsWith('civ.sale_')}
  };
+ function announcementTechnology(event){
+   if(event?.delivery!=='discovery')return null;
+   return (event.conditions||[]).find(c=>c.op==='state.check'&&c.target==='global'&&
+     c.param==='civ.tecnologia_conosciuta'&&c.compare==='eq'&&c.value===true)?.context??null;
+ }
+ function announcementUnlockEvent(technology){
+   return S.unifiedCatalog?.events?.find(e=>scenarioSupported(e)&&chainActions(e)
+     .some(a=>a.op==='technology.experiment.unlock'&&a.technology===technology));
+ }
  function domainFamily(event){
+   const technology=announcementTechnology(event);
+   if(['semina-intenzionale','coltivazione-semplice'].includes(technology))return 'agriculture';
    return Object.keys(domainChains).find(key=>(event?.conditions||[]).some(domainChains[key].matches));
  }
  function isSalineTarget(id){
@@ -1012,7 +1030,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
  }
  function chainFamily(event){
    const actions=chainActions(event);
-   return Object.keys(chainFamilies).find(id=>actions.some(a=>
+   const technology=announcementTechnology(event);
+   return Object.keys(chainFamilies).find(id=>chainFamilies[id].branches.includes(technology)||actions.some(a=>
      (['technology.attempt.start','technology.attempt.review'].includes(a.op)&&a.technology===id)||
      (a.op==='technology.discover'&&chainFamilies[id].branches.includes(a.technology))));
  }
@@ -1111,7 +1130,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
        if(!eventId)return {ok:false,reason:domainStatus(domain).instruction};
      }else{
      const ctx=chainContext(),phase=chainStatus()?.phase;
-     if(!ctx||!['awaiting-start','done-unreviewed','done-reviewed','confirmed'].includes(phase))
+     if(!ctx||!['awaiting-start','done-unreviewed','done-reviewed','confirmed','discovered'].includes(phase))
        return {ok:false,reason:'Nessuna decisione da aprire in questa fase.'};
      const family=chainFamilies[ctx.family];
      const facts={day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()};
@@ -1119,13 +1138,18 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
        if(!scenarioSupported(event)||chainFamily(event)!==ctx.family||
           S.suspendedTrials?.some(p=>(p.eventId??p.pending?.eventId)===event.id))return false;
        const actions=chainActions(event);
-       const matches=phase==='done-unreviewed'?actions.some(a=>a.op==='technology.attempt.review'&&a.technology===ctx.family):
+       const matches=phase==='discovered'?family.branches.includes(announcementTechnology(event)):
+         phase==='done-unreviewed'?actions.some(a=>a.op==='technology.attempt.review'&&a.technology===ctx.family):
          phase==='confirmed'?actions.some(a=>a.op==='technology.discover'&&family.branches.includes(a.technology)&&
            ctx.track.confirmed?.[a.technology]):
          actions.some(a=>a.op==='technology.attempt.start'&&a.technology===ctx.family)&&
            !actions.some(a=>a.op==='technology.attempt.review');
        return matches&&EventLabRules.preview(event,facts).eligible;
      });
+     if(phase==='discovered'){
+       const goal=S.devConfiguration.eventTarget.id;
+       candidates=candidates.filter(e=>e.id===goal&&!EventSchedule59.count(S.eventLab.ledger[e.id]));
+     }
      if(candidates.length>1&&phase==='done-reviewed')candidates=candidates.filter(e=>e.id!==family.start);
      if(candidates.length!==1)
        return {ok:false,reason:'Nessuna decisione canonica univoca. Controlla requisiti e decisioni rinviate.'};

@@ -51,6 +51,11 @@ def coverage_matrix(events):
             activation_tests[event_id]='Catena salina canonica con due prove, decisioni e ricarica'
         elif event_id in agriculture_e2e:
             activation_tests[event_id]='Catena agricola canonica: scelte o prese visione, tre cicli, ledger e ricarica'
+    discovery_e2e={'scoperta-'+technology for technology in (
+        'fermentazione','essiccazione','affumicatura','cucitura-pelli','depositi-dedicati',
+        'prime-abitazioni','ripari-durevoli','semina-intenzionale','coltivazione-semplice')}
+    for event_id in discovery_e2e:
+        activation_tests[event_id]='Conoscenza acquisita dal motore, popup, presa visione, ledger e ricarica'
     runtime = {p.name: p.read_text(encoding='utf8') for p in SOURCE.parent.glob('*.jsfrag')}
     rows = []
     technology_rows = []
@@ -107,17 +112,18 @@ def coverage_matrix(events):
         family = families[event['id']]
         if family in paths:
             tested = activation_tests.get(event['id'])
-            full = family in (*batch_families,'Prime abitazioni','Ripari durevoli','Sale') or event['id'] in agriculture_e2e or event['id'] in {
-                'conservazione-alimenti-primo-tentativo','conservazione-alimenti-esito',
-                'conservazione-consolidamento-fermentazione',
-                'scoperta-fermentazione',
-            }
+            full = family in (*batch_families,'Prime abitazioni','Ripari durevoli','Sale') or event['id'] in agriculture_e2e|discovery_e2e
             proof = 'Sì' if full else '—'
+            if family=='Scoperte tecnologiche' and not full:
+                missing.append('Nessuno sblocco o acquisizione canonica individuata')
+                if event['id']=='scoperta-salatura':
+                    missing.append('La tecnica di evaporazione non acquisisce la conservazione mediante sale')
             technology_cells = [event['id'], paths[family], status, tested or '—',
                                 proof, proof, proof, proof,
                                 '; '.join(missing+guards) or '—']
             technology_rows.append('| '+' | '.join(value.replace('|','\\|') for value in technology_cells)+' |')
     assert len(technology_rows)==54
+    assert sum('| Sì | Sì | Sì | Sì |' in row for row in technology_rows)==45
     assert counts['Dipendente da segnale nativo'] == 27 and sum(counts.values()) == 91
     if args.matrix:
         header = [
@@ -594,7 +600,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
         let failedRoll=false,positive=false,lastChanceDay=0;
         try{
           for(let d=0;d<50;d++){
-            S.day++;
+            S.day++;EnvironmentEngine.step(S.environment,S.world,S.day);
             const shares={artigianato:15};
             const before=TechnologyEngine.ensure(technology).progress;
             const worked=TechnologyEngine.experiment(region,CivEngine.ensure(region),shares);
@@ -636,7 +642,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
             else if(S.pending){ui.decisionChainActive=false;closeModal();modalEvent();
               const b=document.querySelector('[data-choice]');if(b)b.click();}
           }
-          S.day++;
+          S.day++;EnvironmentEngine.step(S.environment,S.world,S.day);
         }
         if(!opened)throw Error('Annuncio non raggiunto: '+id);
         if(S.pending?.kind!=='registry-discovery'||S.eventLab.ledger[id]?.status!=='pending')
@@ -650,7 +656,15 @@ with serve_candidate() as server, sync_playwright() as playwright:
            JSON.stringify(S.technologyProgress[technology])!==JSON.stringify(snapshot))
           throw Error('Annuncio altera conoscenza o ledger: '+id);
         if(!save(true))throw Error('Salvataggio annuncio fallito: '+id);
-        discovered.push({id,technology,day:S.day,progress:snapshot.progress,
+        const restored=load();
+        if(restored.unifiedCatalog.events.length!==91||
+           JSON.stringify(restored.eventLab.ledger[id])!==JSON.stringify(S.eventLab.ledger[id])||
+           JSON.stringify(restored.technologyProgress[technology])!==JSON.stringify(snapshot))
+          throw Error('Persistenza non verificata: '+id);
+        const savedDay=S.day;
+        tick();
+        if(S.day!==savedDay+1||S.eventLab.ledger[id].count!==1)throw Error('Prosecuzione non valida: '+id);
+        discovered.push({id,technology,day:savedDay,progress:snapshot.progress,
           ledger:structuredClone(S.eventLab.ledger[id]),knowledge:snapshot});
       }
       return discovered;
@@ -904,6 +918,48 @@ with serve_candidate() as server, sync_playwright() as playwright:
       !MioCivEventTestV5.advanceChain().ok && !MioCivEventTestV5.openChainDecision().ok""")
     print('PASS MVP conservazione',result['outcome'], result['branch'])
 
+    def verify_announcement(technology):
+        global game
+        event_id='scoperta-'+technology
+        check=game.evaluate("""([id,technology]) => {
+          for(let i=0;i<24;i++){
+            if(S.pending?.eventId===id)break;
+            if(S.pending){
+              if(S.pending.kind==='registry-discovery'){acknowledgeDiscovery();continue;}
+              const e=S.unifiedCatalog.events.find(x=>x.id===S.pending.eventId);
+              const noop=e?.choices.find(c=>!c.actions?.length);
+              ui.decisionChainActive=false;closeModal();modalEvent();
+              const buttons=[...document.querySelectorAll('[data-choice]')];
+              const button=noop?buttons.find(b=>b.textContent.includes(noop.label)):buttons[0];
+              if(!button)break;
+              button.click();
+            }else if(!EventLab.evaluateNow(null,{id}))tick();
+          }
+          const known=structuredClone(S.technologyProgress[technology]);
+          if(S.pending?.eventId!==id||S.pending.kind!=='registry-discovery')return {known,pending:S.pending?.eventId};
+          ui.decisionChainActive=false;closeModal();modalEvent();
+          const button=document.querySelector('[data-ack-discovery]');
+          if(!button)return {known,popup:false};
+          button.click();
+          return {known,popup:true,same:JSON.stringify(known)===JSON.stringify(S.technologyProgress[technology]),
+            ledger:S.eventLab.ledger[id],events:S.unifiedCatalog.events.length};
+        }""",[event_id,technology])
+        assert check.get('popup') and check['same'] and check['known']['discovered'] and check['events']==91,check
+        assert check['ledger']['status']=='done' and check['ledger']['count']==1
+        assert game.evaluate("save(true)")
+        page.reload()
+        game=page.frame(name='gameFrame')
+        game.evaluate("""helpers => {
+          [window.chooseTechnology,window.techSnapshot]=helpers.map(src=>eval('('+src+')'));
+        }""", helper_chain)
+        restored=game.evaluate("""([id,technology])=>({ledger:S.eventLab.ledger[id],
+          known:S.technologyProgress[technology],events:S.unifiedCatalog.events.length})""",[event_id,technology])
+        assert restored=={k:check[k] for k in ('ledger','known','events')}
+        continued=game.evaluate("""id=>{const day=S.day;tick();return S.day===day+1&&S.eventLab.ledger[id].count===1;}""",event_id)
+        assert continued
+        print('PASS annuncio E2E', event_id,check['known']['discoveredDay'])
+        return check
+
     start_deposit=game.evaluate("""() => makeHistoryTest('prepared',{
       id:'depositi-dedicati-consolidamento',food:1000,fibers:8})""")
     assert start_deposit['pending']['eventId']=='depositi-dedicati-osservazione',start_deposit
@@ -966,6 +1022,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert [storage['ledger'][key]['count'] for key in ('depositi-dedicati-osservazione',
         'depositi-dedicati-secondo-tentativo','depositi-dedicati-terzo-tentativo','depositi-dedicati-consolidamento')]==[1,3,1,1]
     print('PASS depositi E2E con catalogo completo',storage['day'])
+    verify_announcement('depositi-dedicati')
 
     game.evaluate(helper, EVENT)
     game.evaluate("""() => {
@@ -1006,6 +1063,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert sewing_state['chain']['phase']=='discovered' and 'cucitura-pelli' in sewing_state['acquired']
     assert [sewing_state['ledger'][key]['count'] for key in (EVENT,'cucitura-pelli-esito','cucitura-pelli-consolidamento')]==[1,3,1]
     print('PASS cucitura E2E con catalogo completo',sewing_state['day'])
+    verify_announcement('cucitura-pelli')
 
     for branch, first_choice, repeat_choice in (
         ('essiccazione','aria','sollevare'),('affumicatura','focolare','distanza')):
@@ -1052,7 +1110,10 @@ with serve_candidate() as server, sync_playwright() as playwright:
         assert state['ledger']['conservazione-alimenti-esito']['count']==2
         assert state['ledger']['conservazione-consolidamento-'+branch]['count']==1
         print('PASS variante conservazione E2E',branch,conditions,state['day'])
+        verify_announcement(branch)
 
+    game.evaluate(helper, EVENT)
+    game.evaluate("makeHistoryTest('natural',{id:'conservazione-alimenti-primo-tentativo'})")
     saline = game.evaluate("""() => {
       ui.decisionChainActive=false;closeModal();
       MioCivEventTestV5.prepare('sale-nuova-pratica','prepare');
@@ -1162,7 +1223,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
       const choices={'agri-acqua-terra':'bagnare','agri-piante-contese':'strappare-erbe',
         'agri-lavoro-ripetere':'organizzare','agri-tempo-mietitura':'organizzare',
         'agri-mangiare-conservare':'riservare','agri-pratica-consolidata':'ripetere'};
-      const discovery=['agri-scoperta-cure','agri-sapere-coltivare'];
+      const discovery=['agri-scoperta-cure','agri-sapere-coltivare','scoperta-semina-intenzionale','scoperta-coltivazione-semplice'];
       const expected=[...Object.keys(choices),...discovery], seen={}, sown=[];
       const state=()=>({day:S.day,pop:populations(),seen,sown,history:S.regions.r1.agricultureExperience,
         tech:S.technologyProgress['coltivazione-semplice'],pending:S.pending?.eventId,
@@ -1208,7 +1269,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
       return {...state(),saved:save(true),ledger:Object.fromEntries(expected.map(id=>[id,S.eventLab.ledger[id]??null]))};
     }""")
     print('AGRI continuazione', {k:agricultural_run.get(k) for k in ('day','pop','seen','sown','tech','pending')})
-    assert len(agricultural_run['seen'])==8, {k:agricultural_run.get(k) for k in ('day','pop','seen','tech','pending')}
+    assert len(agricultural_run['seen'])==10, {k:agricultural_run.get(k) for k in ('day','pop','seen','tech','pending')}
     assert agricultural_run['events']==91 and agricultural_run['saved']
     assert agricultural_run['history']['cycles']>=3 and agricultural_run['history']['harvestedTotal']>0
     assert agricultural_run['tech']['discovered']

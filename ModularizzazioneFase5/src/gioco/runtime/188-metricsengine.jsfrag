@@ -177,7 +177,7 @@ function developerChainPanel(){
    '<button class="btn-outline" id="devOpenChainDecision">Cerca decisione canonica</button>':
    chain.phase==='active'?'<p>Avanza il tentativo, il lavoro artigiano assegnato alla prova, il calendario e il meteo. Le altre attività non vengono simulate.</p>'+
    '<button class="btn-outline" id="devAdvanceChain">Avanza un’alba di prova</button>':
-   (chain.instruction||['awaiting-start','done-unreviewed','done-reviewed','confirmed'].includes(chain.phase))?'<button class="btn-outline" id="devOpenChainDecision">Cerca decisione canonica</button>':'')+'</section>';
+   (chain.instruction||['awaiting-start','done-unreviewed','done-reviewed','confirmed','discovered'].includes(chain.phase))?'<button class="btn-outline" id="devOpenChainDecision">Cerca decisione canonica</button>':'')+'</section>';
 }
 function devControls(){
  if(!S.devMode)return;

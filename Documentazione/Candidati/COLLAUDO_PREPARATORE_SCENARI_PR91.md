@@ -202,3 +202,15 @@ La suite Chromium segue una sola partita DEV con tutti i 91 eventi, dall’osser
 HTML candidato 3.173.620 byte, SHA-256 6806c4ce63a3cd58fd2f234df31dc297d69daa914faafec5bba604c48bd7a4c4.
 
 Risultato finale: 11/11 agricoli e 5/5 salini collaudati. Mietitura all’alba 105, scelta delle sementi alla 106, coltivazione acquisita dal motore alla 814 e pratica consolidata alla 815. Passati build strict, integrità, pipeline locale, contratti, 27 asserzioni d’integrazione, 18 controlli Chromium nativi e suite Chromium cumulativa con matrice 91/176.
+
+## Certificazione degli annunci di scoperta
+
+Base 0f32c3d. Il preparatore legge la condizione canonica di conoscenza dell’annuncio e riconduce il bersaglio al produttore esistente. Per i tentativi materiali e l’agricoltura usa la catena già disponibile. Per le sperimentazioni dei ripari individua la scelta di sblocco nel catalogo. Segnala l’assenza di un percorso quando non trova un produttore. La presa visione resta una decisione distinta dall’acquisizione, verificata senza modifica dello stato della conoscenza.
+
+La matrice conta gli ID univoci. Al checkpoint 37/54, l’unico annuncio già certificato era scoperta-fermentazione. Le verifiche aggiunte riguardano scoperta-essiccazione, scoperta-affumicatura, scoperta-cucitura-pelli, scoperta-depositi-dedicati, scoperta-prime-abitazioni, scoperta-ripari-durevoli, scoperta-semina-intenzionale e scoperta-coltivazione-semplice. Le prove riusano le catene canoniche, conservano il catalogo intero e controllano popup, presa visione, ledger e ricarica. Le prove di cucitura e ripari impiegano casualità controllata solo nel banco prova, con guardie e soglie originali.
+
+Restano aperti nove annunci. Per scoperta-salatura la tecnica di evaporazione acquisita da SaltEvaporationEngine non sblocca la conoscenza TechnologyEngine richiesta da FoodLotEngine e dall’annuncio. Per scoperta-costruzione-terra-cruda, scoperta-mattoni-crudi-standardizzati, scoperta-muratura-pietra, scoperta-progettazione-edilizia, scoperta-forni, scoperta-carbone-vegetale, scoperta-ceramica e scoperta-metallurgia-rame non è stato individuato uno sblocco raggiungibile nel catalogo o nei produttori ordinari. TechnologyEngine.experiment richiede comunque disponibilità e autorizzazione. Impostarle nella fixture certificherebbe solo l’annuncio a valle di uno sblocco artificiale, perciò questi nove casi rimangono fuori dalla certificazione.
+
+HTML candidato 3.175.475 byte, SHA-256 469f25895c45ab0772b577e594360f982fcf145a1f1313ed99190fce5b9ebf2c.
+
+Risultato: 45/54 ID univoci certificati, 9 aperti. Superati build strict da 282 frammenti, integrità, audit sintattico, pipeline locale, contratti, 27 asserzioni di integrazione, 18 controlli Chromium nativi e suite Chromium cumulativa. Catalogo sorgente invariato e matrice verificata su 91 eventi e 176 condizioni.
