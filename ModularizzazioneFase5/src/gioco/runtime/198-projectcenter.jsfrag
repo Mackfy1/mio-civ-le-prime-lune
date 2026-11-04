@@ -70,7 +70,7 @@ const ProjectCenter={
  plannedCost(p,choiceId){const e=this.record(p),choice=e?.choices?.find(c=>c.id===choiceId),action=choice?.actions?.find(a=>a.op==='technology.attempt.start'),recipe=action?TechnologyAttemptEngine.recipe(action.technology,action.method):null;if(!action||!recipe)return null;const region=TechnologyAttemptEngine.focus(S,action.technology);return {technology:action.technology,method:action.method,region,recipe};},
  plannedCostDetails(p,choiceId){
   const x=this.plannedCost(p,choiceId);
-  if(!x)return '<span class="mc-tech-availability"><strong>Disponibilità da verificare</strong></span>';
+  if(!x)return '';
   const r=x.recipe,region=x.region?structuredClone(x.region):null;
   const amounts=[['Materiali animali',r.animal,region?.animalMaterial],['Fibre',r.fiber,region?.fibers],
    ['Materiali comuni',r.material,Math.max(0,(Number(region?.material)||0)-(Number(region?.animalMaterial)||0))],
@@ -81,11 +81,10 @@ const ProjectCenter={
   const error=TechnologyAttemptEngine.resourceError(region,r);
   const sampleMissing=!error&&r.sample&&!TechnologyAttemptEngine.sampleLots(region).length;
   const missing=error&&region?amounts.filter(([,need,have])=>(Number(have)||0)<need)
-   .map(([label,need,have])=>label+': disponibili '+fmt(Number(have)||0,2)+', necessarie '+fmt(need,2)):[];
-  const status=region?(error||sampleMissing?'Mancano risorse':'Fattibile per le risorse'):'Disponibilità da verificare';
-  const reason=sampleMissing?'Serve un campione alimentare compatibile.':missing.length?missing.join(' · '):error;
-  return '<span class="mc-tech-cost"><strong>Costo</strong> '+esc(costs.join(' · '))+'</span>'+
-   '<span class="mc-tech-availability"><strong>'+status+'</strong>'+(reason?' · '+esc(reason):'')+'</span>';
+   .map(([label,need,have])=>label+': '+fmt(Number(have)||0,2)+' / '+fmt(need,2)):[];
+  const reason=sampleMissing?'Campione alimentare mancante':missing.length?missing.join(' · '):error;
+  return '<span class="mc-tech-cost">Costo · '+esc(costs.join(' · '))+'</span>'+
+   (reason?'<span class="mc-tech-availability">'+esc(reason)+'</span>':'');
  },
  durationDetails(attempt){
   const elapsed=attempt.actualDuration??attempt.elapsed;
@@ -104,24 +103,15 @@ const ProjectCenter={
    (c.syntheticCost===true?' · dati sintetici di test':'')+'</p>'+
    (Number(c.work)>0?'<p><strong>Lavoro necessario</strong> '+esc(fmt(Number(c.work),2))+'</p>':'');
  },
- outcomeDetails(attempt){const labels={useful:'utile',partial:'parziale',poor:'fallito',success:'utile'},out=labels[attempt?.outcome]||String(attempt?.outcome||'non disponibile'),actual=Number(attempt?.actualDuration),work=Number(attempt?.workCompleted);let html='<p><strong>Esito finale:</strong> '+esc(out)+'.</p>';if(Number.isFinite(actual))html+='<p><strong>Durata effettiva:</strong> '+esc(String(actual))+' albe.</p>';if(Number.isFinite(work))html+='<p><strong>Lavoro completato:</strong> '+esc(String(work))+' / '+esc(String(Number(attempt?.workRequired)||0))+'.</p>';if(attempt?.narrative)html+='<p><strong>Lettura dell’esito:</strong> '+esc(attempt.narrative)+'</p>';html+='<p><strong>Esaminato:</strong> '+(attempt?.reviewed===true?'all’alba '+esc(String(attempt.reviewedDay??'?')):'data non registrata')+'.</p>';return html;},
- attemptDetails({technology,attempt,unreviewed}){
-  if(unreviewed)return '<p>La prova è conclusa, ma la comunità deve ancora esaminarne il risultato. Osservazioni e interpretazioni saranno disponibili dopo l’esame.</p>';
+ attemptDetails({attempt,unreviewed}){
+  if(unreviewed)return '<p>La prova è conclusa. La comunità deve ancora esaminarne il risultato.</p>';
   const obs=Array.isArray(attempt.observations)?[...new Set(attempt.observations.map(x=>this.observationLabel(x)).filter(Boolean))]:[];
-  let html='<p><strong>Esito:</strong> '+esc(this.outcomeLabel(attempt.outcome))+'</p>';
-  if(obs.length)html+='<p><strong>Osservazioni ricavate:</strong></p><ul>'+obs.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
-  else html+='<p>Nessuna osservazione descrittiva attestata per questa prova.</p>';
-  if((attempt.observations||[]).some(x=>typeof x==='string'&&x.endsWith('-confirmed'))){
-   html+='<p><strong>Ipotesi confermata:</strong> il motore ha registrato la conferma sperimentale; ciò non equivale alla scoperta di una tecnologia.</p>';
-  }else html+='<p>Non è registrata una nuova conferma di ipotesi in questa prova.</p>';
-  // Il progresso tecnologico aggregato e l’esperienza di lavoro non sono collegati in modo
-  // causale al singolo tentativo nel registro: nessuna cifra individuale viene inventata.
-  html+='<p><strong>Esperienza acquisita:</strong> il registro della prova non conserva un valore individuale verificabile.</p>';
-  const costs=attempt.cost&&typeof attempt.cost==='object'?attempt.cost:null;
-  if(costs){const entries=[['Legname','wood'],['Fibre','fiber'],['Materiali animali','animal'],['Materiali','material'],['Campione alimentare','food']].filter(([,key])=>Number.isFinite(Number(costs[key]))&&Number(costs[key])>0).map(([label,key])=>label+': '+Number(costs[key]));
-   if(entries.length)html+='<p><strong>Materiali impiegati all’avvio:</strong> '+esc(entries.join(' · '))+'</p>';
-  }
-  return html;
+  const outcome={useful:'La prova ha dato un risultato utile.',success:'La prova ha dato un risultato utile.',partial:'La prova ha prodotto un risultato parziale.',poor:'La prova non ha dato il risultato sperato.',failed:'La prova non ha dato il risultato sperato.'}[attempt.outcome];
+  const confirmed=(attempt.observations||[]).some(x=>typeof x==='string'&&x.endsWith('-confirmed'));
+  return (outcome?'<p><strong>'+esc(outcome)+'</strong></p>':'')+
+   (attempt.narrative?'<p>'+esc(attempt.narrative)+'</p>':'')+
+   (obs.length?'<p>La comunità ha osservato</p><ul>'+obs.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+
+   (confirmed?'<p>Le prove ripetute hanno confermato un metodo.</p>':'<p>La comunità non ha ancora ottenuto una nuova conferma da questo tentativo.</p>');
  },
  // Testi descrittivi prudenti: gli identificativi tecnici delle osservazioni non sono racconti conosciuti dalla comunita'.
  show(tab='active'){
@@ -149,9 +139,9 @@ const ProjectCenter={
    h+='<p>Riprendere riapre la decisione con tutte le opzioni. La sospensione non consuma materiali.</p>';
    h+=suspended.map(x=>{const idx=(S.suspendedTrials||[]).indexOf(x),e=this.record(x);return `<div class="notice"><strong>${esc(e?.title||x.eventId)}</strong><p>${esc(this.contextRegion(x))} · rimandato all’alba ${esc(String(x.suspendedDay??'?'))}</p><p>La comunità attende prima di scegliere una prova.</p><p><strong>Stato</strong> In attesa di una decisione</p><div class="modal-actions"><button class="btn-main" data-project-resume="${idx}" ${S.pending?'disabled':''}>Riprendi</button><button class="btn-outline" data-project-abandon="${idx}" ${S.pending?'disabled':''}>Abbandona</button></div></div>`;}).join('')||'<p>Nessuna prova sospesa.</p>';
   }else{
-   h+='<p>I risultati provengono dai registri del motore. Prove concluse ma non esaminate non mostrano anticipazioni; l’esperienza non attribuibile alla singola prova non viene inventata.</p>';
+   h+='<p>Qui la comunità ricorda le decisioni prese, i risultati osservati e le conoscenze acquisite.</p>';
    if(data.completed.length){h+='<h3>Risultati delle prove materiali</h3>';
-    h+=data.completed.map(entry=>{const {region,technology,attempt,unreviewed}=entry;return `<div class="notice"><strong>${esc(this.technologyLabel(technology))}</strong><p>${esc(this.regionLabel(region))} · alba ${esc(String(attempt.completedDay??'?'))}</p>${this.costDetails(attempt)}${this.durationDetails(attempt)}${unreviewed?'':this.outcomeDetails(attempt)}${this.attemptDetails(entry)}</div>`;}).join('');
+    h+=data.completed.map(entry=>{const {region,technology,attempt}=entry;return `<div class="notice"><strong>${esc(this.technologyLabel(technology))}</strong><p>${esc(this.regionLabel(region))}${Number.isInteger(attempt.completedDay)?' · concluso all’alba '+esc(String(attempt.completedDay)):''}</p>${this.attemptDetails(entry)}</div>`;}).join('');
    }
    if(data.acquired.length){h+='<h3>Conoscenze tecnologiche effettivamente acquisite</h3>';
     h+=data.acquired.map(x=>`<div class="notice"><strong>${esc(this.technologyLabel(x.technology))}</strong><p>Acquisizione attestata dal motore${x.day===null?'':', alba '+esc(String(x.day))}.</p></div>`).join('');

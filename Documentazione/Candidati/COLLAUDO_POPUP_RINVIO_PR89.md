@@ -24,3 +24,13 @@ Progetti usa In corso, In attesa e Conclusi. Le schede distinguono materiali imp
 Collaudo Chromium: Alimenti che cambiano all'alba 6, cinque opzioni, rifiuto con fibre insufficienti senza mutazione dello stato, rinvio e ripresa dopo ricaricamento, scelta dell'aria e tre viste dei Progetti. Rinomina mediante comando del gioco e verifica del nome dopo ricaricamento. Nel confronto sulla stessa partita con la build precedente, lotti, consumi, tentativo, ledger e risultati del commit dell'aria sono identici. Verifica geometrica a 1440, 768 e 390 px su popup e schede senza overflow orizzontale. Build, integrità, pipeline, contratti, 27 asserzioni d'integrazione e 18/18 Chromium superati. Catalogo canonico identico. Nessun errore JS osservato.
 
 SHA-256 della build grafica: 9cad56a0311c00d65e3423fa6f4d3e6b14db0b6dcd83c8931f931490a43805cb.
+
+## Rifinitura narrativa dopo il collaudo manuale
+
+Il popup mostra le scelte che EventLab rende disponibili per prerequisiti dichiarativi. Le possibilità escluse hanno una nota unica e nessun pulsante disabilitato. Il rendering conserva gli indici originali per il commit. Descrizione e titolo precedono i costi, tipograficamente più discreti. Le carenze note si esprimono come disponibile / richiesto o come requisito mancante, senza un'etichetta positiva. Una ricetta con risorse insufficienti può ancora essere confermata e rifiutata dal motore senza consumi.
+
+In corso e In attesa conservano le informazioni operative. Conclusi mostra luogo, alba, esito e osservazioni, senza ripetere materiali o lavoro. Il nome si risolve al rendering e gli esiti da esaminare restano protetti.
+
+Verifiche Chromium: evento naturale all’alba 6, rinvio, salvataggio, ripresa e scelta. Fixture separata con prima scelta esclusa e fibre insufficienti: nessun pulsante disabilitato, deficit visibile e scelta successiva indirizzata al commit corretto. Verificate le tre viste, la rinomina con ricaricamento e la scheda conclusa tramite fixture di presentazione. Controlli geometrici a 1440 e 768 px, con controllo informativo a 390 px. Build dai 282 frammenti, integrità, pipeline locale, contratti, 27 asserzioni d’integrazione e Chromium 18/18 superati. Catalogo canonico identico e nessun errore JS osservato.
+
+SHA-256: 8e43160c4a8fc6ae60ddf3e2f886467b15b208e24a325170eb27645bf5fe669f.
