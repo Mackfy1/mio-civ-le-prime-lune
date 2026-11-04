@@ -294,10 +294,10 @@ window.MioCivPortableV4=Object.freeze((()=>{
    clearTimeout(syncTimer);
    syncTimer=setTimeout(()=>{if(takeCurrentEditor())syncFromEditor();},145);
  }
- function switchTo(target){
+ function switchTo(target,verified=false){
    if(target==='atlante'){
       try{game()?.MioCivUnifiedGame?.pause();}catch(_){}
-   }else{
+   }else if(!verified){
       clearTimeout(syncTimer);if(editorReady&&gameReady&&takeCurrentEditor())syncFromEditor();
    }
    $('gameHost').hidden=target!=='gioco';$('atlasHost').hidden=target!=='atlante';
@@ -330,6 +330,18 @@ window.MioCivPortableV4=Object.freeze((()=>{
       editorEvents:project?.events?.events?.length,game:gameReady?game().MioCivUnifiedGame.status():null}),
    exportProject:()=>copy(project),
    testEvent(id,mode){if(!gameReady||!editorReady)throw Error('Gioco e Atlante devono essere pronti');return game().MioCivEventTestV5.run(id,mode);},
+   prepareEventScenario(id,mode){
+     if(typeof id!=='string'||!id.length||id.length>120||mode!=='prepare')throw Error('Richiesta di preparazione non valida.');
+     if(!editorReady||!gameReady||busy)throw Error('Gioco e Atlante devono essere pronti.');
+     const g=game(),editor=ensureValidated(atlas().MioCivAtlasProject.exportProject());
+     if(conflict||signature(editor)!==signature(g.MioCivUnifiedGame.currentProject()))
+       throw Error('Cataloghi non sincronizzati. Risolvi eventuali decisioni o progetti aperti e sincronizza prima di preparare la partita.');
+     if(!editor.events.events.some(e=>e.id===id))throw Error('Evento assente dal catalogo condiviso.');
+     const suggestion=g.MioCivEventTestV5.prepare(id,mode);
+     clearTimeout(syncTimer);
+     switchTo('gioco',true);
+     return suggestion;
+   },
    portablePreview:()=>makePortableArchive(),
    exportPortable,
    importPortableFile,

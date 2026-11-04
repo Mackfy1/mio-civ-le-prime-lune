@@ -464,7 +464,72 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    S.testScenario=fixture;
    return {handled:true,activated,eventId:id,reason:activated?'':'Evento non idoneo secondo il motore; controllare il rapporto diagnostico.'};
  }
- window.MioCivEventTestV5=Object.freeze({run,activateImportedFixture});
+ function prepare(id,mode){
+   if(typeof id!=='string'||mode!=='prepare')throw Error('Richiesta di preparazione non valida.');
+   const event=S.unifiedCatalog?.events?.find(e=>e.id===id);
+   if(!event)throw Error('Evento assente dal catalogo installato nel Gioco.');
+   const actual=S;
+   let draft;
+   try{S=structuredClone(actual);draft=newDeveloperDraft();}finally{S=actual;}
+   const supported=event.mode==='registry'&&!event.triggerSource&&!Object.hasOwn(NativeSlotRegistry,id);
+   const conditions=event.conditions||[];
+   let checks=[];
+   if(supported){
+     try{
+       S=structuredClone(actual);
+       checks=EventLabRules.preview(event,{day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()}).checks;
+     }catch(_){/* A requirement may depend on a live engine context. */}
+     finally{S=actual;}
+   }
+   const suggestion={schema:'miociv-atlas-developer-suggestion/1.0',eventId:id,title:event.title,mode,origin:'atlas',
+     suggested:{},prerequisites:[],unsupported:[]};
+   if(!supported)suggestion.unsupported.push('Evento nativo o vincolato a un segnale proprietario: preparazione automatica non supportata.');
+   if(event.conditionMode==='or')suggestion.unsupported.push('Condizioni alternative: nessun ramo viene scelto automaticamente.');
+   const fields={
+     'civ.popolazione':'population','regione.abitanti':'population',
+     'civ.cibo_totale':'resources.food','regione.cibo':'resources.food',
+     'regione.legname':'resources.wood','regione.materiali':'resources.material'
+   };
+   const groups=new Map();
+   for(const [i,c] of conditions.entries()){
+     const named=c.op==='state.check';
+     const compare=named?c.compare:c.op?.split('.').at(-1);
+     const row={id:c.param||c.op,op:c.op,compare,target:c.target||'global',required:c.value,
+       actual:checks[i]?.actual??null,status:'non_supportato',reason:'Nessun adattatore verificato per questo requisito.'};
+     suggestion.prerequisites.push(row);
+     if(c.op==='day.gte'||c.param?.startsWith('tempo.')){
+       row.reason='La data iniziale avanzata non è configurabile in questa fase.';continue;
+     }
+     if(!supported||event.conditionMode==='or')continue;
+     const field=named?fields[c.param]:({'population.gte':'population','stock.food.gte':'resources.food',
+       'stock.wood.gte':'resources.wood','stock.material.gte':'resources.material'})[c.op];
+     if(!field||!Number.isFinite(c.value)||!['gte','lte','eq'].includes(compare))continue;
+     if(named&&row.target!==(c.param.startsWith('regione.')?'main':'global'))continue;
+     if(field==='resources.food'&&compare==='eq'&&c.value!==0){
+       row.reason='L’uguaglianza esatta del totale alimentare dipende dalla rappresentazione dei lotti.';continue;
+     }
+     const group=groups.get(field)||{lo:field==='population'?1:0,hi:field==='population'?2000:100000,rows:[]};
+     if(compare!=='lte')group.lo=Math.max(group.lo,c.value);
+     if(compare!=='gte')group.hi=Math.min(group.hi,c.value);
+     group.rows.push(row);groups.set(field,group);
+   }
+   for(const [field,g] of groups){
+     const [key,part]=field.split('.');
+     const integer=field==='population';
+     const lo=integer?Math.ceil(g.lo):g.lo,hi=integer?Math.floor(g.hi):g.hi;
+     if(lo>hi){for(const row of g.rows)row.reason='Limiti incompatibili con il configuratore o tra prerequisiti.';continue;}
+     const value=Math.min(hi,Math.max(lo,part?draft[key][part]:draft[key]));
+     if(part){
+       draft[key][part]=value;
+       (suggestion.suggested[key]??={})[part]=value;
+     }else draft[key]=suggestion.suggested[key]=value;
+     for(const row of g.rows)Object.assign(row,{field,status:'preparato',reason:'Valore iniziale sintetico, modificabile prima di avviare.'});
+   }
+   if(!validDeveloperDraft(draft))throw Error('I suggerimenti non formano una configurazione valida.');
+   showDeveloperSetup(true,draft,suggestion);
+   return suggestion;
+ }
+ window.MioCivEventTestV5=Object.freeze({run,activateImportedFixture,prepare});
  // Separazione per componente: non modificare la API congelata della Fase 4.
 })();
 

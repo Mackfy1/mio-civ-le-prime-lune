@@ -29,12 +29,17 @@
    const active=document.querySelector('.st-event.active');const id=active?.dataset?.info;
    if(!id)return;
    const block=document.createElement('div');block.id='mcTestEventV5';block.className='st-subcard';
-   block.innerHTML='<h4>Testa evento · motore reale</h4><p class="st-hint">Prova isolata: nel test guidato viene preparata la data minima, senza inventare conoscenze, materiali o esperienze. Il test naturale non modifica neppure la data. La partita salvata resta invariata.</p><div class="st-row"><button type="button" class="st-btn st-btn-primary" data-mctest="guided">Testa evento · guidato</button><button type="button" class="st-btn" data-mctest="natural">Verifica stato naturale</button></div><div class="st-block" id="mcTestV5Report" aria-live="polite">Nessun test eseguito.</div>';
+   block.innerHTML='<h4>Testa evento · motore reale</h4><p class="st-hint">Prova isolata: nel test guidato viene preparata la data minima, senza inventare conoscenze, materiali o esperienze. Il test naturale non modifica neppure la data. La partita salvata resta invariata.</p><div class="st-row"><button type="button" class="st-btn st-btn-primary" data-mctest="prepare">Prepara partita di test</button><button type="button" class="st-btn" data-mctest="guided">Testa evento · guidato</button><button type="button" class="st-btn" data-mctest="natural">Verifica stato naturale</button></div><div class="st-block" id="mcTestV5Report" aria-live="polite">Nessun test eseguito.</div>';
    panel.append(block);
    block.addEventListener('click',ev=>{
      const mode=ev.target.closest('[data-mctest]')?.dataset.mctest;if(!mode)return;
      const out=block.querySelector('#mcTestV5Report');
      try{
+       if(mode==='prepare'){
+         if(!window.parent.MioCivShell?.prepareEventScenario)throw Error('Configuratore non disponibile.');
+         window.parent.MioCivShell.prepareEventScenario(id,mode);
+         return;
+       }
        const result=window.parent.MioCivShell?.testEvent?.(id,mode);
        if(!result)throw Error('Gioco non pronto o test non disponibile');
        const failed=(result.initialConditions||[]).filter(x=>!x.pass);
