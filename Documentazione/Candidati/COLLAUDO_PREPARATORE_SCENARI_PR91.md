@@ -214,3 +214,13 @@ Restano aperti nove annunci. Per scoperta-salatura la tecnica di evaporazione ac
 HTML candidato 3.175.475 byte, SHA-256 469f25895c45ab0772b577e594360f982fcf145a1f1313ed99190fce5b9ebf2c.
 
 Risultato: 45/54 ID univoci certificati, 9 aperti. Superati build strict da 282 frammenti, integrità, audit sintattico, pipeline locale, contratti, 27 asserzioni di integrazione, 18 controlli Chromium nativi e suite Chromium cumulativa. Catalogo sorgente invariato e matrice verificata su 91 eventi e 176 condizioni.
+
+## BUG-02 — consolidamento con una prova ancora attiva
+
+Il catalogo poteva rendere eleggibile il consolidamento dopo conferma e ultimo esito esaminato, mentre technology.discover rifiutava anche qualsiasi tentativo attivo della stessa famiglia. EventLab ora usa il medesimo controllo sia prima di aprire le decisioni dedicate al consolidamento sia al commit della scelta. La modifica vale per essiccazione, affumicatura, fermentazione, cucitura e depositi. Catalogo, probabilità e costi invariati.
+
+Durante la normalizzazione del salvataggio, se un popup dedicato al consolidamento risulta bloccato e il suo ledger coincide, viene ritirata soltanto l’occorrenza mai risolta. La storia delle scelte precedenti e il relativo cooldown vengono mantenuti. Nessuna scelta automatica e nessuna modifica al tentativo attivo.
+
+Chromium, backup reale MioCiv_BACKUP_COMPLETO_alba_147.json importato dal comando di ripristino completo. A 147 il tentativo iniziato a 145 era identico, comprese durata, campione, costi e scorte. Concluso ed esaminato a 152. Consolidamento effettivo a 153, annuncio canonico preso in visione a 154. Selezionata e salvata l’affumicatura per la carne nelle politiche alimentari. Conoscenza, data di acquisizione e politica verificate dopo reload. Il backup reale è rimasto fuori dal repository.
+
+Superati anche fixture legacy riproducibile, suite Chromium cumulativa con regressioni sui cinque consolidamenti, build strict da 282 frammenti, integrità, pipeline locale, contratti e 27 asserzioni d’integrazione. HTML candidato 3.177.286 byte, SHA-256 2e005c45073e6e880d69e4c6ece3a4ae3174e0e9994e568b0a96cb2fc37d1022.

@@ -108,6 +108,41 @@ const EventLab={
 
  fmt(n){return Number(n).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});},
  showValue(x){return x==null?'non disponibile':typeof x==='number'?this.fmt(x):Array.isArray(x)?x.join(', '):String(x);},
+ consolidationBlock(state,technology){
+  const family=({essiccazione:'conservazione-alimenti',affumicatura:'conservazione-alimenti',
+    fermentazione:'conservazione-alimenti','cucitura-pelli':'cucitura-pelli','depositi-dedicati':'depositi-dedicati'})[technology];
+  if(!family)return null;
+  const region=TechnologyAttemptEngine.focus(state,family);
+  const track=region&&TechnologyAttemptEngine.ensure(region,family);
+  if(track?.active)return 'La prova in corso deve concludersi prima del consolidamento.';
+  if(track?.lastAttemptReviewed===false)return 'L’ultimo risultato deve essere esaminato prima del consolidamento.';
+  if(track?.confirmed?.[technology]!==true)return 'Il metodo non è ancora confermato dalle prove.';
+  return null;
+ },
+ blockedConsolidation(event,state=S){
+  const actions=(event?.choices||[]).flatMap(c=>c.actions||[]);
+  // Solo decisioni dedicate al consolidamento, con eventuale scelta di attesa.
+  if(!actions.length||actions.some(a=>a.op!=='technology.discover'))return null;
+  const blockers=actions.map(a=>this.consolidationBlock(state,a.technology));
+  return blockers.every(Boolean)?blockers[0]:null;
+ },
+ recoverBlockedConsolidation(state){
+  const pending=state.pending;
+  if(pending?.kind!=='registry-lab')return;
+  const event=state.unifiedCatalog?.events?.find(e=>e.id===pending.eventId);
+  if(!this.blockedConsolidation(event,state))return;
+  const key=pending.ledgerId||pending.eventId,ledger=state.eventLab?.ledger,row=ledger?.[key];
+  if(row?.status!=='pending'||row.key!==pending.occurrenceKey)return;
+  const history=EventSchedule59.history(row),count=EventSchedule59.count(row),previous=history.at(-1);
+  // Rimuovi solo l'occorrenza mai risolta. Le decisioni concluse mantengono il cooldown.
+  if(count!==history.length+1)return;
+  if(previous)ledger[key]={...row,...previous,history,count:count-1,status:'done',
+    lastTriggeredDay:previous.day,lastResolvedDay:previous.resolvedDay};
+  else delete ledger[key];
+  state.pending=null;
+  for(const list of ['activeProjects','suspendedTrials'])
+    state[list]=(state[list]||[]).filter(entry=>entry.occurrenceKey!==pending.occurrenceKey);
+ },
  availableChoices(e){
   // Le condizioni delle scelte sono lette in tempo reale: un'opzione bloccata
   // non e' mostrata, ne' eseguibile tramite ID manipolati.
@@ -173,6 +208,8 @@ const EventLab={
     const region=TechnologyAttemptEngine.main(S);
     if(!region||!SewingProbabilityEngine.ready(region)){rejected('Mancano un tiro di cucitura riuscito o le scorte richieste dal motore.');continue;}
    }
+   const consolidationBlock=this.blockedConsolidation(e);
+   if(consolidationBlock){rejected(consolidationBlock);continue;}
    if(e.delivery==='decision'&&!this.availableChoices(e).length){rejected('Nessuna scelta disponibile.');continue;}
    if(allChoiceActions.some(a=>a.op==='agriculture.intervention.plan')&&!AgriculturalIntervention.selectTarget(S,e.conditions.some(c=>c.param==='civ.agri_water_soil_observed'))){rejected('Nessun campo agricolo idoneo.');continue;}
    const speciesRule=e.conditions.find(c=>c.op==='species.match');
@@ -278,14 +315,8 @@ const EventLab={
     const result=SaltEvaporationEngine.adopt(next);if(!result.ok)return result;
    }else if(a.op==='technology.discover'){
     // Il Gioco applica anche il vincolo di consolidamento, non soltanto l'Atlante.
-    const sourceByTechnology={'cucitura-pelli':'cucitura-pelli','depositi-dedicati':'depositi-dedicati',essiccazione:'conservazione-alimenti',affumicatura:'conservazione-alimenti',fermentazione:'conservazione-alimenti'};
-    const source=sourceByTechnology[a.technology];
-    if(source){
-     const region=TechnologyAttemptEngine.focus(next,source);
-     const track=region?TechnologyAttemptEngine.ensure(region,source):null;
-     if(!track||track.active||track.lastAttemptReviewed===false||track.confirmed?.[a.technology]!==true)
-      return {ok:false,message:'La tecnica richiede due prove utili confermate, nessun tentativo attivo e l’ultimo risultato esaminato.'};
-    }
+    const blocked=this.consolidationBlock(next,a.technology);
+    if(blocked)return {ok:false,message:blocked};
     if(!TechnologyEngine.discover(a.technology,next))return {ok:false,message:'Tecnologia già conosciuta o non valida.'};
    }else if(a.op==='technology.attempt.review'){
     const r=TechnologyAttemptEngine.focus(next,a.technology),track=r?TechnologyAttemptEngine.ensure(r,a.technology):null;if(!track||track.active||!track.attempts.length||track.lastAttemptReviewed===true)return {ok:false,message:'Nessun risultato concluso da esaminare.'};const reviewed=track.attempts.at(-1);reviewed.reviewed=true;reviewed.reviewedDay=next.day;reviewed.resultReady=false;track.lastAttemptReviewed=true;track.lastReviewedAttemptId=reviewed.id;
@@ -616,6 +647,7 @@ function normalizeSave(o){if(!o.extraction)o.extraction={materiali:1,argilla:0,p
  DomesticationProgressA.normalize(o);
  BreedingDiscovery.normalize(o);
  for(const e of (o.expeditions||[])){if(!Array.isArray(e.eventObservations))e.eventObservations=[];if(!Array.isArray(e.triggered))e.triggered=[];if(!Number.isFinite(Number(e.eventDecisionCount)))e.eventDecisionCount=0;if(!Number.isFinite(Number(e.eventDeaths)))e.eventDeaths=0;if(!Array.isArray(e.log))e.log=[];if(!Array.isArray(e.foragingSessions))e.foragingSessions=[];e.foragingDays=Math.max(0,Math.floor(Number(e.foragingDays)||0));if(!e.foragingSession||typeof e.foragingSession!=='object')e.foragingSession=null;if(Number(e.foragingBoost)>0&&!e.foragingSession&&Number(e.delay)>0){e.foragingDays=Math.min(2,Math.floor(e.delay));e.foragingSession={started:o.day,days:0,found:0,consumed:0,region:e.phase==='search'?e.region:e.from,planned:e.foragingDays};}e.foragingBoost=0;if(!e.phase){e.phase='outbound';e.phaseProgress=0;e.searchProgress=0;e.searchTarget=(EXP_MODES[e.mode]||EXP_MODES.ordinaria).searchDays;e.delay=0;e.injured=0;e.discoveries=[];e.log=[];e.hungerRisk=0;e.riskBonus=0;e.knowledgeBonus=0;e.samples=0;e.triggered=[];e.food=Number(e.food||0);}RiskPressureEngine.normalize(e);if(e.route&&(!Array.isArray(e.route.path)||!Array.isArray(e.route.outbound)||!Array.isArray(e.route.return)))delete e.route;if(!Number.isFinite(Number(e.departureSkill)))e.departureSkill=clamp(Number(o.regions?.[e.from]?.civ?.skills?.esplorazione)||0,0,100);if(!Number.isFinite(Number(e.departureEquipment)))e.departureEquipment=clamp((Number(o.regions?.[e.from]?.civ?.tools?.esplorazione)||0)/Math.max(1,Number(e.crew)||1),0,1);}
+ EventLab.recoverBlockedConsolidation(o);
  return o;
 }
 function load(){

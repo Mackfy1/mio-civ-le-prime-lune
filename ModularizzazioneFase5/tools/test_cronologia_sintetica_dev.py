@@ -1104,13 +1104,57 @@ with serve_candidate() as server, sync_playwright() as playwright:
             assert game.evaluate("MioCivEventTestV5.openChainDecision().eventId")=='conservazione-alimenti-esito'
         choose_id('rinviare')
         next_chain_event('conservazione-consolidamento-'+branch)
+        if branch=='affumicatura':
+            # Ricostruzione dichiarata dello stato legacy: popup aperto e nuova prova
+            # avviata dal motore. Non rappresenta il backup reale dell’alba 147.
+            blocked = game.evaluate("""() => {
+              const result=TechnologyAttemptEngine.start(S,'conservazione-alimenti','hearth');
+              if(!result.ok)throw Error(result.message);
+              const r=S.regions.r1, p=S.pending, before=JSON.stringify(S);
+              const rejected=EventLab.commit(p,0,['Stabilire','','adottare']);
+              if(rejected.ok||!rejected.message.includes('prova in corso')||JSON.stringify(S)!==before)
+                throw Error('La scelta bloccata ha modificato la partita');
+              return {attempt:structuredClone(result.attempt),day:S.day,saved:save(true),
+                wood:r.wood,fibers:r.fibers,food:r.food};
+            }""")
+            assert blocked['saved']
+            page.reload()
+            game=page.frame(name='gameFrame')
+            game.evaluate("""helpers => {
+              [window.chooseTechnology,window.techSnapshot]=helpers.map(src=>eval('('+src+')'));
+            }""", helper_chain)
+            restored=game.evaluate("""() => {
+              const r=S.regions.r1,id='conservazione-consolidamento-affumicatura',trace={id};
+              return {attempt:r.technologyAttempts['conservazione-alimenti'].active,
+                day:S.day,pending:S.pending,ledger:S.eventLab.ledger[id],
+                dispatched:EventLab.evaluateNow(null,trace),reason:trace.reason,
+                wood:r.wood,fibers:r.fibers,food:r.food};
+            }""")
+            assert restored['attempt']==blocked['attempt'] and restored['day']==blocked['day']
+            assert all(restored[k]==blocked[k] for k in ('wood','fibers','food'))
+            assert not restored['pending'] and not restored.get('ledger') and not restored['dispatched']
+            # L’alba della vecchia attivazione resta occupata. Alla prima alba
+            # successiva il dispatcher deve rifiutare per la prova ancora attiva.
+            assert game.evaluate("MioCivEventTestV5.advanceChain().ok")
+            assert game.evaluate("""() => {
+              const trace={id:'conservazione-consolidamento-affumicatura'};
+              return !EventLab.evaluateNow(null,trace)&&trace.reason.includes('prova in corso');
+            }""")
+            for _ in range(blocked['attempt']['duration']-1):
+                assert game.evaluate("MioCivEventTestV5.advanceChain().ok")
+            assert game.evaluate("MioCivEventTestV5.openChainDecision().eventId")=='conservazione-alimenti-esito'
+            choose_id('rinviare')
+            next_chain_event('conservazione-consolidamento-affumicatura')
+            print('PASS BUG-02 fixture legacy: recupero, completamento, esame e nuovo consolidamento')
         choose_id('adottare')
         state=reload_chain()
         assert branch in state['acquired'] and state['events']==91
-        assert state['ledger']['conservazione-alimenti-esito']['count']==2
+        assert state['ledger']['conservazione-alimenti-esito']['count']==(3 if branch=='affumicatura' else 2)
         assert state['ledger']['conservazione-consolidamento-'+branch]['count']==1
         print('PASS variante conservazione E2E',branch,conditions,state['day'])
         verify_announcement(branch)
+        if branch=='affumicatura':
+            assert game.evaluate("FoodLotEngine.methodKnown('firePreserved')")
 
     game.evaluate(helper, EVENT)
     game.evaluate("makeHistoryTest('natural',{id:'conservazione-alimenti-primo-tentativo'})")
