@@ -156,3 +156,11 @@ Base 1736902. Il replay infrastrutturale condiviso già in uso è stato riutiliz
 La matrice separa i 54 eventi per motore e distingue il collaudo con popup, scelta, effetto, ledger e reload. Con questo criterio e catalogo completo, il perimetro certificato sale da 4 a 11 eventi. Ai tre eventi della catena di fermentazione si aggiungono tutti gli otto dei ripari, dei quali solo Giunture era già certificato. Gli altri 43 mantengono le evidenze parziali o i blocchi indicati in matrice. Restano da verificare in particolare gli annunci di scoperta dopo acquisizione autentica, le catene di cucitura e depositi, le fasi agricole e saline e i rami essiccazione e affumicatura.
 
 Superata la suite Chromium, inclusa la generazione della matrice 91/176 e il riepilogo dei 54 eventi. Incremento di test e documentazione. Nessuna modifica applicativa e nessuna nuova build.
+
+## Annunci di scoperta — primo collaudo con producer autentico
+
+Riferimento: checkpoint `f597061` (11/54). La suite mirata del preparatore è ora eseguita dal workflow CI Fase 5 dopo i controlli nativi. Il primo collegamento al CI non era valido per un percorso errato; corretto nel commit `9c488cf`. Il run `41859205838` ha terminato con **success** e comprende il nuovo test.
+
+La suite estende il percorso reale di fermentazione già esistente: dopo due tentativi utili, due esami e consolidamento canonico, verifica la comparsa dell'evento `scoperta-fermentazione`, il popup di sola presa visione (`registry-discovery`), l'acknowledgement tramite controllo UI, il ledger `done` con una sola occorrenza, salvataggio/ricaricamento e assenza di nuova mutazione dello stato `technologyProgress`. La conoscenza iniziale non è inserita da una fixture né assegnata come flag: proviene da `TechnologyEngine.discover` chiamato nella scelta di consolidamento. Non sono stati modificati motori, eventi o probabilità. **Il totale E2E sale da 11 a 12 / 54**; gli altri 17 annunci non sono certificati per analogia.
+
+La matrice 91/176 mantiene invariati i conteggi di predisponibilità (6 completi / 19 parziali): l'annuncio di una scoperta richiede conoscenza vera e non costituisce un nuovo adattatore di predisposizione iniziale. I due commit di codice test/CI e gli aggiornamenti documentali non richiedono nuova build dell'HTML candidato.
