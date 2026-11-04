@@ -142,33 +142,47 @@ const EventLab={
   if(!save(true)){st.enabled=!st.enabled;throw Error('Salvataggio attivazione fallito.');}
   return st.enabled;
  },
- evaluateNow(forceEventId=null){
+ evaluateNow(forceEventId=null,target=null){
+  const rejected=reason=>{if(target)target.reason=reason;};
   if(forceEventId!==null&&forceEventId!=='governo-riconoscimento')return false;
   const st=this.state(),pack=st.pack;
-  if(!st.enabled||pack.schema!==EventLabRules.schema||S.pending||S.expeditionReports?.length||(forceEventId===null&&S.eventLab.lastActivationDay===S.day))return false;
+  if(!st.enabled||pack.schema!==EventLabRules.schema||S.pending||S.expeditionReports?.length||(forceEventId===null&&S.eventLab.lastActivationDay===S.day)){
+   rejected('EventLab non disponibile, decisione o rapporto pendente, oppure attivazione già registrata in questa alba.');return false;
+  }
   const facts={day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()},seed=S.world?.seed||'';
   const candidates=[],institutionalPilotReady=this.institutionPilotReady();
-  for(const e of pack.drafts.filter(e=>NarrativeVariantContract.valid(e)&&(forceEventId===null||e.id===forceEventId)&&!e.triggerSource&&!Object.hasOwn(NativeSlotRegistry,e.id)&&!S.eventPack?.events?.some(x=>x.id===e.id))){
-   if((e.id==='governo-fondazione'||e.id==='governo-riconoscimento')&&!institutionalPilotReady)continue;
+  for(const e of pack.drafts.filter(e=>NarrativeVariantContract.valid(e)&&(forceEventId===null||e.id===forceEventId)&&(!target||e.id===target.id)&&!e.triggerSource&&!Object.hasOwn(NativeSlotRegistry,e.id)&&!S.eventPack?.events?.some(x=>x.id===e.id))){
+   if((e.id==='governo-fondazione'||e.id==='governo-riconoscimento')&&!institutionalPilotReady){rejected('Prerequisiti istituzionali del Gioco mancanti.');continue;}
    // Le operazioni sociali sono validate anche al momento della decisione:
    // impediamo che un catalogo privo del prerequisito crei scelte irrisolvibili.
    const socialFormative=SocialEngine.normalize(S.social).formative;
    const allChoiceActions=(e.choices||[]).flatMap(choice=>choice.actions||[]);
-   if(allChoiceActions.some(a=>a.op==='social.foreign.adopt')&&!socialFormative.collective)continue;
-   if(allChoiceActions.some(a=>a.op==='social.collective.adopt')&&(!socialFormative.customs||!S.foodCustom?.decided))continue;
-   if(e.id==='governo-fondazione'&&S.social?.formative?.institution)continue;
-   if(e.id==='governo-riconoscimento'&&(S.social?.formative?.institutionSelection||!S.social?.formative?.institution))continue;
-   if(!EventLabRules.preview(e,facts).eligible)continue;
+   if(allChoiceActions.some(a=>a.op==='social.foreign.adopt')&&!socialFormative.collective){rejected('Organizzazione collettiva mancante.');continue;}
+   if(allChoiceActions.some(a=>a.op==='social.collective.adopt')&&(!socialFormative.customs||!S.foodCustom?.decided)){rejected('Consuetudini o diritto alimentare mancanti.');continue;}
+   if(e.id==='governo-fondazione'&&S.social?.formative?.institution){rejected('Istituzione già stabilita.');continue;}
+   if(e.id==='governo-riconoscimento'&&(S.social?.formative?.institutionSelection||!S.social?.formative?.institution)){rejected('Scelta istituzionale già compiuta o istituzione mancante.');continue;}
+   const evaluation=EventLabRules.preview(e,facts);
+   if(!evaluation.eligible){
+    rejected('Prerequisiti dichiarativi non soddisfatti.');
+    if(target)target.missing=evaluation.checks.flatMap((check,i)=>check.pass?[]:[{
+      id:e.conditions[i].param||e.conditions[i].op,label:check.op,actual:check.actual??null,required:check.target??null
+    }]);
+    continue;
+   }
    if(e.id==='cucitura-pelli-primo-tentativo'){
     const region=TechnologyAttemptEngine.main(S);
-    if(!region||!SewingProbabilityEngine.ready(region))continue;
+    if(!region||!SewingProbabilityEngine.ready(region)){rejected('Mancano un tiro di cucitura riuscito o le scorte richieste dal motore.');continue;}
    }
-   if(e.delivery==='decision'&&!this.availableChoices(e).length)continue;
-   if(allChoiceActions.some(a=>a.op==='agriculture.intervention.plan')&&!AgriculturalIntervention.selectTarget(S,e.conditions.some(c=>c.param==='civ.agri_water_soil_observed')))continue;
+   if(e.delivery==='decision'&&!this.availableChoices(e).length){rejected('Nessuna scelta disponibile.');continue;}
+   if(allChoiceActions.some(a=>a.op==='agriculture.intervention.plan')&&!AgriculturalIntervention.selectTarget(S,e.conditions.some(c=>c.param==='civ.agri_water_soil_observed'))){rejected('Nessun campo agricolo idoneo.');continue;}
    const speciesRule=e.conditions.find(c=>c.op==='species.match');
    const choices=speciesRule?EventSpeciesContract529.matchAll(S,speciesRule).filter(name=>EventSpeciesContract529.compatible(e,name)).map(name=>({speciesName:name,ledgerId:e.id+'@'+name})):[{speciesName:null,ledgerId:e.id}];
-   for(const candidate of choices)if(EventSchedule59.assess(e,st.ledger[candidate.ledgerId],S.day,seed).eligible)
-    candidates.push({e,...candidate});
+   if(!choices.length)rejected('Nessuna specie compatibile disponibile.');
+   for(const candidate of choices){
+    const schedule=EventSchedule59.assess(e,st.ledger[candidate.ledgerId],S.day,seed);
+    if(schedule.eligible)candidates.push({e,...candidate});
+    else rejected(schedule.reason);
+   }
   }
   candidates.sort((a,b)=>{
    const la=st.ledger[a.ledgerId]?.lastTriggeredDay??st.ledger[a.ledgerId]?.day??-1;
@@ -192,7 +206,7 @@ const EventLab={
   const selectedTitle=variant?.title||e.title,selectedText=variant?.text||e.text;
   const sacredContext=e.id==='origine-sacro'?SacredContext20.choose():null;
   const fieldTarget=(e.choices||[]).some(c=>(c.actions||[]).some(a=>a.op==='agriculture.intervention.plan'))?AgriculturalIntervention.selectTarget(S,e.conditions.some(c=>c.param==='civ.agri_water_soil_observed')):null;
-  if((e.choices||[]).some(c=>(c.actions||[]).some(a=>a.op==='agriculture.intervention.plan'))&&!fieldTarget)return false;
+  if((e.choices||[]).some(c=>(c.actions||[]).some(a=>a.op==='agriculture.intervention.plan'))&&!fieldTarget){rejected('Nessun campo agricolo idoneo.');return false;}
   const preservationText=text=>{if(e.id!=='conservazione-alimenti-esito')return String(text);const r=TechnologyAttemptEngine.focus(S,'conservazione-alimenti');const x=r?TechnologyAttemptEngine.preservationNarrative(r):{food:'un alimento',conditions:'le condizioni del luogo'};return String(text).replaceAll('{{alimento_prova}}',x.food).replaceAll('{{condizioni_prova}}',x.conditions);};
   const rendered=text=>preservationText(text).replaceAll('{{specie}}',speciesName||'').replaceAll('{{campo_regione}}',fieldTarget?displayName(fieldTarget.regionId):'').replaceAll('{{campo_specie}}',fieldTarget?fieldTarget.speciesId.replaceAll('-',' '):'');
   next.eventLab.lastActivationDay=S.day;
@@ -220,7 +234,7 @@ const EventLab={
    if(next.feed.length>180)next.feed.length=180;
   }else return false;
   try{localStorage.setItem('miociv-v162-unified-pilot-local',JSON.stringify(next));}
-  catch(_){announce('Evento non registrato: salvataggio fallito.');return false;}
+  catch(_){rejected('Salvataggio della decisione fallito.');if(target)target.error=true;announce('Evento non registrato: salvataggio fallito.');return false;}
   S=next;return true;
  },
  event(p){

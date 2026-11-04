@@ -529,7 +529,37 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    showDeveloperSetup(true,draft,suggestion);
    return suggestion;
  }
- window.MioCivEventTestV5=Object.freeze({run,activateImportedFixture,prepare});
+ function attemptNewScenario(){
+   const config=S.devConfiguration,target=config?.eventTarget;
+   if(!S.devMode||!config?.synthetic||config.appliedTo!=='new'||target?.schema!=='miociv-dev-event-target/1.0'||
+      target.origin!=='atlas'||target.status!=='pending')return null;
+   target.status='attempted';
+   target.day=S.day;
+   const event=S.unifiedCatalog?.events?.find(e=>e.id===target.id);
+   if(!event||event.mode!=='registry'||event.triggerSource||Object.hasOwn(NativeSlotRegistry,target.id)||
+      !['decision','discovery'].includes(event.delivery)){
+     target.status='unsupported';
+     target.reason=!event?'Evento assente dal catalogo installato.':'Evento nativo, con segnale proprietario o senza finestra di decisione.';
+     return target;
+   }
+   if(S.pending){
+     target.status='not-eligible';target.reason='Una decisione è già pendente e viene conservata.';return target;
+   }
+   const trace={id:target.id};
+   try{
+     const fired=EventLab.evaluateNow(null,trace);
+     // EventLab può sostituire S e salvare la decisione prima di restituire.
+     const result=S.devConfiguration.eventTarget;
+     result.status=fired&&S.pending?.eventId===target.id?'activated':trace.error?'error':'not-eligible';
+     result.reason=result.status==='activated'?'Decisione registrata dal dispatcher.':trace.reason||'Evento escluso dai controlli del dispatcher.';
+     result.missing=trace.missing||[];
+     return result;
+   }catch(error){
+     const result=S.devConfiguration.eventTarget;
+     result.status='error';result.reason=String(error.message||error);return result;
+   }
+ }
+ window.MioCivEventTestV5=Object.freeze({run,activateImportedFixture,prepare,attemptNewScenario});
  // Separazione per componente: non modificare la API congelata della Fase 4.
 })();
 
