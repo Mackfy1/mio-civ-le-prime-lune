@@ -163,7 +163,17 @@ function developerChainPanel(){
   (chain.lastMethod?' · Metodo: '+esc(chain.lastMethod):'')+(chain.lastOutcome?' · Esito: '+esc(chain.lastOutcome):'')+'</p>'+
   (chain.instruction?'<p>'+esc(chain.instruction)+'</p>':'')+
   (chain.detail?'<p>'+esc(chain.detail)+'</p>':'')+
-  (chain.ordinary?'<button class="btn-outline" id="devAdvanceOrdinary">Avanza un’alba ordinaria</button> '+
+  (chain.ordinary?'<p>'+esc((chain.seeds||[]).filter(s=>s.amount>0||s.reproduction).map(s=>
+    (BotanicalSpeciesCatalog[s.id]?.name||s.id)+': '+fmt(s.amount,2)+' semi'+(s.reproduction?' · riproduzione nota':'')).join(' · '))+'</p>'+
+   (chain.weather?'<p>'+esc(chain.weather.temperatureC)+' °C · umidità '+esc(chain.weather.relativeHumidityPct)+'%</p>':'')+
+   (chain.fields||[]).map(f=>'<p>'+esc(f.name)+' · '+esc(f.age)+'/'+esc(f.growth)+' albe · '+esc(f.harvestSeason)+
+    ' · Pressione '+fmt(f.pressure*100,0)+'% · Cura '+fmt(f.careWork||0,2)+' / '+fmt(f.careRequired||0,2)+'</p>').join('')+
+   (chain.jobs||[]).map(j=>'<p>Intervento '+esc(j.mode)+' · lavoro '+fmt(j.work,2)+' / '+fmt(j.required,2)+'</p>').join('')+
+   (chain.missing?.length?'<details><summary>Requisiti ancora mancanti per il bersaglio</summary><ul>'+
+    chain.missing.map(x=>'<li>'+esc(x.label)+' · '+esc(JSON.stringify(x.actual??null))+' / '+
+      esc(JSON.stringify(x.required??null))+'</li>').join('')+'</ul></details>':'')+
+   '<button class="btn-outline" id="devAdvanceOrdinary">Avanza fino a sette albe ordinarie</button> '+
+   (chain.canWaitForHarvest?'<button class="btn-outline" id="devWaitForHarvest">Lascia maturare senza mietere per un’alba</button> ':'')+
    '<button class="btn-outline" id="devOpenChainDecision">Cerca decisione canonica</button>':
    chain.phase==='active'?'<p>Avanza il tentativo, il lavoro artigiano assegnato alla prova, il calendario e il meteo. Le altre attività non vengono simulate.</p>'+
    '<button class="btn-outline" id="devAdvanceChain">Avanza un’alba di prova</button>':

@@ -45,12 +45,12 @@ def coverage_matrix(events):
     for event_id,family in families.items():
         if family in batch_families:
             activation_tests[event_id]='Catena canonica con 91 eventi: popup, scelta, effetti e ricarica'
-    agriculture_e2e={'agri-germogli','semi-dimenticati','agri-germinazione-osservata'}
+    agriculture_e2e={event_id for event_id,family in families.items() if family=='Agricoltura'}
     for event_id,family in families.items():
         if family=='Sale':
             activation_tests[event_id]='Catena salina canonica con due prove, decisioni e ricarica'
         elif event_id in agriculture_e2e:
-            activation_tests[event_id]='Osservazione, semina e germinazione canoniche con ricarica'
+            activation_tests[event_id]='Catena agricola canonica: scelte o prese visione, tre cicli, ledger e ricarica'
     runtime = {p.name: p.read_text(encoding='utf8') for p in SOURCE.parent.glob('*.jsfrag')}
     rows = []
     technology_rows = []
@@ -1157,6 +1157,69 @@ with serve_candidate() as server, sync_playwright() as playwright:
       ledger:Object.fromEntries(Object.entries(S.eventLab.ledger).filter(([id])=>['agri-germogli','semi-dimenticati','agri-germinazione-osservata'].includes(id))),
       events:S.unifiedCatalog.events.length,saved:true})""")==agri_before
     print('PASS catena agricola fino alla germinazione',botanical['day'])
+
+    agricultural_run = game.evaluate("""() => {
+      const choices={'agri-acqua-terra':'bagnare','agri-piante-contese':'strappare-erbe',
+        'agri-lavoro-ripetere':'organizzare','agri-tempo-mietitura':'organizzare',
+        'agri-mangiare-conservare':'riservare','agri-pratica-consolidata':'ripetere'};
+      const discovery=['agri-scoperta-cure','agri-sapere-coltivare'];
+      const expected=[...Object.keys(choices),...discovery], seen={}, sown=[];
+      const state=()=>({day:S.day,pop:populations(),seen,sown,history:S.regions.r1.agricultureExperience,
+        tech:S.technologyProgress['coltivazione-semplice'],pending:S.pending?.eventId,
+        fields:S.regions.r1.fieldCrops,events:S.unifiedCatalog.events.length});
+      for(let i=0;i<500&&S.day<1250&&populations()>0;i++){
+        if(expected.every(id=>seen[id])&&(S.regions.r1.agricultureExperience?.cycles||0)>=3)break;
+        if(S.pending){
+          const id=S.pending.eventId, event=S.unifiedCatalog.events.find(e=>e.id===id);
+          ui.decisionChainActive=false;closeModal();modalEvent();
+          if(S.pending.kind==='registry-discovery'){
+            const ack=document.querySelector('[data-ack-discovery]');
+            if(!ack)break;
+            ack.click();
+          }else{
+            const option=event?.choices.find(c=>c.id===choices[id])??event?.choices.find(c=>!c.actions?.length);
+            const buttons=[...document.querySelectorAll('[data-choice]')];
+            const button=option?buttons.find(b=>b.textContent.includes(option.label)):buttons[0];
+            if(!button)break;
+            button.click();
+          }
+          if(expected.includes(id)&&S.eventLab.ledger[id]?.status==='done'){
+            seen[id]={day:S.day,choice:S.eventLab.ledger[id].choiceId??null};
+          }
+          if(S.pending?.eventId===id)break;
+          continue;
+        }
+        const r=S.regions.r1;
+        if(season()===0&&!Object.keys(r.fieldCrops||{}).length&&
+          TechnologyEngine.available('semina-intenzionale')){
+          const id=Object.keys(TerritorialCrops.species).find(k=>BotanicalKnowledge.knows(r.civ,k,'reproduction')&&
+            TerritorialCrops.availableSeeds(r,k)>=.1);
+          if(id){
+            const result=TerritorialCrops.sow(r,id,.1);
+            if(result.ok)sown.push([S.day,id]);
+          }
+        }
+        const due=Object.values(r.fieldCrops||{}).some(f=>
+          f.age===TerritorialCrops.species[f.speciesId].growthDays-1);
+        if(due&&!seen['agri-tempo-mietitura']){
+          if(!MioCivEventTestV5.waitForAgriculturalHarvest())break;
+        }else if(!MioCivEventTestV5.advanceAgriculture())break;
+      }
+      return {...state(),saved:save(true),ledger:Object.fromEntries(expected.map(id=>[id,S.eventLab.ledger[id]??null]))};
+    }""")
+    print('AGRI continuazione', {k:agricultural_run.get(k) for k in ('day','pop','seen','sown','tech','pending')})
+    assert len(agricultural_run['seen'])==8, {k:agricultural_run.get(k) for k in ('day','pop','seen','tech','pending')}
+    assert agricultural_run['events']==91 and agricultural_run['saved']
+    assert agricultural_run['history']['cycles']>=3 and agricultural_run['history']['harvestedTotal']>0
+    assert agricultural_run['tech']['discovered']
+    assert all(row['count']==1 and row['status']=='done' for row in agricultural_run['ledger'].values())
+    page.reload()
+    game = page.frame(name='gameFrame')
+    persisted=game.evaluate("""ids=>({history:S.regions.r1.agricultureExperience,
+      ledger:Object.fromEntries(ids.map(id=>[id,S.eventLab.ledger[id]])),events:S.unifiedCatalog.events.length})""",
+      list(agricultural_run['ledger']))
+    assert persisted=={k:agricultural_run[k] for k in ('history','ledger','events')}
+    print('PASS catena agricola 11 eventi, raccolti, conoscenza e ricarica')
 
     # Partita ordinaria via interfaccia, nessuna fixture alimentare.
     ordinary_context = browser.new_context()

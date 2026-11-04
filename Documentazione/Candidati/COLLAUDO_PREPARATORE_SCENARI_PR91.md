@@ -190,3 +190,15 @@ Scenario salino predisposto: il generatore può collocare il campo iniziale pres
 Agricoltura: certificati agri-germogli, semi-dimenticati e agri-germinazione-osservata con tutti i 91 eventi. Il test ha osservato le piante attraverso raccolta ordinaria fino all’alba 14, ha selezionato il riconoscimento e l’autorizzazione, ha seminato con semi identificati prodotti dalla raccolta e ha verificato la germinazione e il reload. Gli otto passaggi rimanenti (competizione, acqua e terra, evidenza e politiche di cura, sapere coltivare, mietitura, uso del raccolto e cicli ripetuti) hanno diagnostica e accesso ai tick ordinari. Non sono certificati end-to-end in questo checkpoint. Nessuna evidenza agricola o conoscenza viene inventata per prepararli.
 
 Superati build strict da 282 frammenti, integrità, pipeline locale, contratti, 27 asserzioni d’integrazione e suite Chromium cumulativa. HTML candidato 3.168.951 byte, SHA-256 4fc25bf848501de38024186e38a3b06cc492bf0c6c7e77baa43253d1f58b2511.
+
+## Blocco B — progressione agricola completa
+
+Base 1900812. Il produttore agricolo mostra semi e conoscenza di riproduzione, meteo, crescita, pressione, lavoro di cura, interventi in attesa, raccolto e cicli. Rilegge sul clone i requisiti correnti dell’evento bersaglio con EventLabRules.preview. Il comando comune esegue fino a sette tick ordinari e si ferma su decisioni, rapporti, vigilia della maturazione o conclusione di un campo. La semina resta una scelta con i semi reali del campo.
+
+La prima prova ha mostrato che un campo piccolo può maturare ed essere mietuto nello stesso tick, prima che EventLab legga la maturità. Il comando contestuale «Lascia maturare senza mietere per un’alba» esegue un tick ordinario con priorità locale di coltivazione zero, poi ripristina la direttiva. Così la scelta di mietitura può comparire nel dispatcher senza anticipare raccolto o maturazione. Le altre attività continuano normalmente. Nessuna modifica a motori, soglie o durate.
+
+La suite Chromium segue una sola partita DEV con tutti i 91 eventi, dall’osservazione botanica ai cicli ripetuti. Registra irrigazione e diserbo realmente lavorati, presa visione delle cure, politica regolare, scelta di mietitura, riserva delle sementi, raccolti e conoscenza della coltivazione. Dopo il terzo ciclo, verifica l’annuncio e il consolidamento, l’occorrenza unica degli otto eventi aggiuntivi e la persistenza di storia e ledger. I semi dei cicli successivi provengono dalle scorte della partita. Il percorso richiede stagioni adatte e sopravvivenza della comunità, quindi una configurazione o un seed diverso possono allungarlo.
+
+HTML candidato 3.173.620 byte, SHA-256 6806c4ce63a3cd58fd2f234df31dc297d69daa914faafec5bba604c48bd7a4c4.
+
+Risultato finale: 11/11 agricoli e 5/5 salini collaudati. Mietitura all’alba 105, scelta delle sementi alla 106, coltivazione acquisita dal motore alla 814 e pratica consolidata alla 815. Passati build strict, integrità, pipeline locale, contratti, 27 asserzioni d’integrazione, 18 controlli Chromium nativi e suite Chromium cumulativa con matrice 91/176.

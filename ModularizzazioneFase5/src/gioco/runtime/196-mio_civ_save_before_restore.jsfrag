@@ -954,12 +954,61 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    const fields=Object.values(region?.fieldCrops||{});
    const history=region?.agricultureExperience;
    const observed=Object.values(region?.civ?.botanicalObservationDays||{});
+   const weather=region&&EnvironmentEngine.read(S.environment,region.id);
+   const seeds=region?Object.keys(TerritorialCrops.species).map(id=>({
+     id,amount:(region.foodLots||[]).filter(l=>l.speciesId===id&&l.category==='seedsGrains'&&l.method==='fresh')
+       .reduce((n,l)=>n+l.quantity,0),
+     reproduction:region.civ?.plantKnowledge?.[id]?.reproduction===true
+   })):[];
+   const fieldDetails=fields.map(f=>{
+     const species=TerritorialCrops.species[f.speciesId];
+     return {name:BotanicalSpeciesCatalog[f.speciesId]?.name??f.speciesId,age:f.age,
+       growth:species?.growthDays,harvestSeason:species?.harvestSeason,careDays:f.careDays,
+       careWork:f.lastCare?.work,careRequired:f.lastCare?.required,
+       pressure:Math.max(0,...Object.values(f.pressures||{}))};
+   });
    return {family:domain,entry:domainChains[domain].entry,regionId:region?.id,
      phase:fields.length?'active':history?.cycles?'done-reviewed':'awaiting-start',
      ordinary:true,detail:'Albe di osservazione: '+Math.max(0,...observed)+
-       ' · Campi: '+fields.length+' · Cicli conclusi: '+(history?.cycles||0),
-     instruction:fields.length?'Usa le albe ordinarie per cure, raccolta e ripetizione dei cicli.':
-       'Usa le albe ordinarie per osservare le piante; dopo la scelta di semina usa il comando di semina già disponibile.'};
+       ' · Campi: '+fields.length+' · Cicli conclusi: '+(history?.cycles||0)+
+       ' · Raccolto registrato: '+fmt(history?.harvestedTotal||0,2),
+     fields:fieldDetails,seeds,weather,canWaitForHarvest:fields.some(f=>f.age===TerritorialCrops.species[f.speciesId]?.growthDays-1),missing:agriculturalGoalChecks(ctx.event),
+     jobs:(S.agriculturalInterventions||[]).filter(j=>j.regionId===region?.id&&j.status==='pending')
+       .map(j=>({mode:j.mode,work:j.workDone,required:j.workRequired})),
+     instruction:fields.length?'Avanza con tick ordinari: i campi usano lavoro, meteo e direttive. Una decisione, la vigilia della maturazione o la fine di un campo fermano il gruppo di albe.':
+       'Usa le albe ordinarie per osservare le piante. Dopo l’autorizzazione, semina semi identificati in una finestra adatta.'};
+ }
+ function agriculturalGoalChecks(event){
+   const live=S;
+   try{
+     S=structuredClone(live);
+     return EventLabRules.preview(event,{day:S.day,population:populations(),morale:S.morale,
+       stock:UnifiedCatalogFacts55.stocks()}).checks.filter(check=>!check.pass)
+       .map(check=>({label:check.op,actual:check.actual,required:check.target}));
+   }finally{S=live;}
+ }
+ function advanceAgriculture(){
+   const ctx=domainContext();
+   if(ctx?.domain!=='agriculture'||!ctx.region||!canSave()||S.expeditionReports?.length)return false;
+   const id=ctx.region.id;
+   const fields=Object.keys(ctx.region.fieldCrops||{});
+   for(let i=0;i<7;i++){
+     if(!tick()||!S.regions[id]?.pop)break;
+     const current=S.regions[id].fieldCrops||{};
+     if(fields.some(key=>!current[key]||current[key].age===TerritorialCrops.species[key]?.growthDays-1))break;
+   }
+   return save(true);
+ }
+ function waitForAgriculturalHarvest(){
+   const ctx=domainContext();
+   if(ctx?.domain!=='agriculture'||!ctx.region||!canSave()||S.expeditionReports?.length)return false;
+   const r=ctx.region;
+   if(!Object.values(r.fieldCrops||{}).some(f=>f.age===TerritorialCrops.species[f.speciesId]?.growthDays-1))return false;
+   const local=r.local;
+   // Scelta esplicita di direttiva locale per un solo tick, prima della mietitura.
+   r.local={...local,priorities:{...local?.priorities,coltivazione:0}};
+   try{tick();}finally{S.regions[r.id].local=local;}
+   return save(true);
  }
  function chainFamily(event){
    const actions=chainActions(event);
@@ -1113,7 +1162,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
      });
    }finally{S=live;}
  }
- window.MioCivEventTestV5=Object.freeze({run,activateImportedFixture,prepare,attemptNewScenario,inspectScenarioCoverage,chainStatus,advanceChain,openChainDecision,isSalineTarget});
+ window.MioCivEventTestV5=Object.freeze({run,activateImportedFixture,prepare,attemptNewScenario,inspectScenarioCoverage,chainStatus,advanceChain,openChainDecision,isSalineTarget,advanceAgriculture,waitForAgriculturalHarvest});
  // Separazione per componente: non modificare la API congelata della Fase 4.
 })();
 
