@@ -95,17 +95,16 @@ function verify(ok,message){assert(ok,message);assertions++;}
     localStorage:storage,announce:(m)=>info.notices.push(m),
     renderAll:()=>{info.renders++},
     '$':(id)=>({hidden:false}),document:{addEventListener(){}},
-    openModal:()=>{},modalShell:()=>'',esc:(s)=>String(s)});
+    openModal:()=>{},modalShell:()=>'',esc:(s)=>String(s),structuredClone,closeModal:()=>{},modalEvent:()=>{}});
   const suspended=load(ctx,'197-suspendedtrials.jsfrag','SuspendedTrials');
   const project=load(ctx,'198-projectcenter.jsfrag','ProjectCenter');
-  verify(project.onActivate()===true,'registrazione progetto');
-  verify(stateOf(ctx).activeProjects.length===1&&stateOf(ctx).pending===null,'conversione atomica da pending');
-  verify(project.onActivate()===false,'nessuna doppia attivazione');
-  // Durante l'interazione, la UI restituisce temporaneamente la pending del progetto.
-  ctx.S.pending={...pending,projectActive:true};
+  ctx.S.activeProjects=[{...pending}];ctx.S.pending=null;
+  verify(project.open(0)===true,'apertura di un progetto storico');
+  verify(stateOf(ctx).activeProjects.length===1&&stateOf(ctx).pending.projectActive,'ripresa senza conversione anticipata');
+  verify(project.open(0)===false,'nessuna doppia apertura');
   const wood=stateOf(ctx).regions.r1.wood, material=stateOf(ctx).regions.r1.material;
   verify(suspended.suspend(0)===true,'sospensione reale attraverso metodo');
-  verify(stateOf(ctx).suspendedTrials.length===1,'un solo promemoria');
+  verify(stateOf(ctx).suspendedTrials.length===1&&!Object.hasOwn(stateOf(ctx).suspendedTrials[0],'choiceId'),'promemoria senza scelta vincolata');
   verify(stateOf(ctx).activeProjects.length===0,'nessun progetto attivo duplicato');
   verify(stateOf(ctx).regions.r1.wood===wood&&stateOf(ctx).regions.r1.material===material,'nessun consumo alla sospensione');
   const snapshot=JSON.parse(storage.value);
@@ -117,7 +116,8 @@ function verify(ok,message){assert(ok,message);assertions++;}
   verify(stateOf(ctx).suspendedTrials.length===1,'promemoria preservato dopo errore');
   verify(info.commits===0,'nessun commit dopo errore');
   storage.fail=false;
-  verify(suspended.resume(0)===true,'ripresa e conclusione');
+  verify(suspended.resume(0)===true&&info.commits===0,'ripresa senza applicazione di effetti');
+  eventLab.commit(ctx.S.pending,0,['Provare le pelli','','prova']);
   verify(info.commits===1,'un solo commit accettato');
   verify(stateOf(ctx).suspendedTrials.length===0&&stateOf(ctx).projectResults.length===1,'stato concluso e promemoria rimosso');
   verify(suspended.resume(0)===false,'nessuna ripresa duplicata');

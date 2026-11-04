@@ -1,9 +1,11 @@
 const SuspendedTrials={
  rows(){return Array.isArray(S.suspendedTrials)?S.suspendedTrials:(S.suspendedTrials=[]);},
  definition(p){return p?.kind==='registry-lab'?S.unifiedCatalog?.events?.find(x=>x.id===p.eventId&&x.mode==='registry'&&x.delivery==='decision'):null;},
+ whole(p){return this.definition(p)?.projectCategory==='technology';},
  enabled(p){return this.definition(p)?.deferrable===true;},
  offer(selected,why){
   const p=S.pending,e=this.definition(p);if(!e||!this.enabled(p)){announce('Questo evento non consente il rinvio.');return;}
+  if(this.whole(p)){this.suspend();return;}
   const display=EventLab.event(p);if(!display){announce('La decisione non è più valida.');return;}
   const valid=display.choices.map((c,i)=>({id:c[2],title:c[0],i}));
   const selectedId=selected===null?null:valid[selected]?.id;
@@ -14,24 +16,29 @@ const SuspendedTrials={
  },
  suspend(index){
   const p=S.pending,e=this.definition(p),display=EventLab.event(p),c=display?.choices?.[index];
-  if(!e||!this.enabled(p)||!c||!p.occurrenceKey||!p.ledgerId){announce('Impossibile sospendere questa scelta.');return false;}
+  const whole=this.whole(p);
+  if(!e||!this.enabled(p)||(!whole&&!c)||!p.occurrenceKey||!p.ledgerId){announce('Impossibile sospendere questa scelta.');return false;}
   const ledger=S.eventLab?.ledger?.[p.ledgerId];
   if(!ledger||ledger.status!=='pending'||ledger.key!==p.occurrenceKey){announce('Registro evento non più valido.');return false;}
-  if(this.rows().length>=50){announce('Il registro contiene già 50 prove.');return false;}
-  if(this.rows().some(x=>x.occurrenceKey===p.occurrenceKey)){announce('Questa decisione è già in sospeso.');return false;}
+  const existing=this.rows().findIndex(x=>x.occurrenceKey===p.occurrenceKey);
+  if(existing<0&&this.rows().length>=50){announce('Il registro contiene già 50 decisioni.');return false;}
+  if(existing>=0&&(!whole||!p.resumingSuspended)){announce('Questa decisione è già in sospeso.');return false;}
   const next=JSON.parse(JSON.stringify(S));
   if(p.projectActive===true)next.activeProjects=(next.activeProjects||[]).filter(x=>x.occurrenceKey!==p.occurrenceKey);
-  next.suspendedTrials.push({kind:'registry-lab',eventId:p.eventId,choiceId:c[2],label:c[0],occurrenceKey:p.occurrenceKey,ledgerId:p.ledgerId,suspendedDay:S.day,pending:JSON.parse(JSON.stringify(p))});
+  const row={kind:'registry-lab',eventId:p.eventId,label:whole?e.title:c[0],occurrenceKey:p.occurrenceKey,ledgerId:p.ledgerId,suspendedDay:S.day,pending:structuredClone(p)};
+  if(!whole)row.choiceId=c[2];
+  if(existing>=0)next.suspendedTrials[existing]=row;
+  else next.suspendedTrials.push(row);
   next.pending=null;
   try{localStorage.setItem('miociv-v162-unified-pilot-local',JSON.stringify(next));}catch(_){announce('Impossibile salvare la prova: la decisione non è stata modificata.');return false;}
   S=next;ui.previousSpeed=null;ui.modal=null;$('closeModal').hidden=false;$('overlay').hidden=true;renderAll();
-  announce('Prova «'+c[0]+'» rinviata. È disponibile in Progetti → Prove in sospeso.');return true;
+  announce('Decisione «'+row.label+'» rinviata. È disponibile in Progetti → Prove in sospeso.');return true;
  },
  show(){
-  const rows=this.rows();let h='<p>Solo la prova scelta viene conservata; le risorse e gli effetti vengono verificati nuovamente al momento dell’esecuzione.</p>';
+  const rows=this.rows();let h='<p>Le decisioni tecnologiche riaprono tutte le opzioni. Le risorse e gli effetti vengono verificati nuovamente al momento dell’esecuzione.</p>';
   h+=rows.map((x,i)=>{
    const e=S.unifiedCatalog?.events?.find(v=>v.id===x.eventId&&v.mode==='registry');
-   const valid=e?.choices?.some(c=>c.id===x.choiceId);
+   const valid=e?.projectCategory==='technology'||e?.choices?.some(c=>c.id===x.choiceId);
    return `<div class="notice"><strong>${esc(e?.title||x.eventId)}</strong><p>${esc(x.label||x.choiceId)} · sospesa all’alba ${x.suspendedDay}</p>`+
     `<div class="modal-actions"><button class="btn-main" data-trial-resume="${i}" ${valid&&!S.pending?'':'disabled'}>Riprendi la prova</button><button class="btn-outline" data-trial-abandon="${i}" ${S.pending?'disabled':''}>Abbandona</button></div>`+
     (!valid?'<p>Evento o scelta assenti dal catalogo attuale: la prova può solo essere abbandonata.</p>':'')+'</div>';
@@ -43,6 +50,12 @@ const SuspendedTrials={
   if(S.pending){announce('Completa prima la decisione aperta.');return false;}
   const x=this.rows()[i],e=x&&this.definition(x.pending),ledger=x&&S.eventLab?.ledger?.[x.ledgerId];
   if(!x||!e||!ledger||ledger.status!=='pending'||ledger.key!==x.occurrenceKey){announce('La prova non è più valida. Non è stata eseguita.');return false;}
+  if(this.whole(x.pending)){
+   const next=structuredClone(S);
+   next.pending={...structuredClone(x.pending),resumingSuspended:true};
+   if(!ProjectCenter.persist(next)){announce('Impossibile salvare la ripresa.');return false;}
+   closeModal();modalEvent();return true;
+  }
   const choices=EventLab.availableChoices(e),index=choices.findIndex(c=>c.id===x.choiceId);
   if(index<0){announce('La scelta non è più disponibile. Nessun effetto applicato.');return false;}
   // EventLab.commit verifica lo stato pendente contro il ledger e committa su una copia.
@@ -59,13 +72,13 @@ const SuspendedTrials={
  abandon(i){
   if(S.pending)return false;
   const x=this.rows()[i];if(!x)return false;
-  if(!confirm('Abbandonare «'+x.label+'»? Non verranno applicati gli effetti della scelta.'))return false;
+  if(!confirm('Abbandonare «'+(this.whole(x.pending)?this.definition(x.pending).title:x.label)+'»? Non verranno applicati gli effetti della scelta.'))return false;
   const next=JSON.parse(JSON.stringify(S));
   next.suspendedTrials.splice(i,1);
   // L'abbandono della singola ipotesi viene registrato come tale, non come successo.
   if(next.unifiedCatalog?.events?.some(e=>e.id===x.eventId&&e.projectCategory==='technology')){
    if(!Array.isArray(next.projectResults))next.projectResults=[];
-   if(!next.projectResults.some(r=>r.occurrenceKey===x.occurrenceKey))next.projectResults.push({eventId:x.eventId,occurrenceKey:x.occurrenceKey,choiceId:x.choiceId,day:next.day,status:'abandoned',label:x.label});
+   if(!next.projectResults.some(r=>r.occurrenceKey===x.occurrenceKey))next.projectResults.push({eventId:x.eventId,occurrenceKey:x.occurrenceKey,choiceId:null,day:next.day,status:'abandoned',label:next.unifiedCatalog.events.find(e=>e.id===x.eventId)?.title||x.eventId});
    next.projectResults=next.projectResults.slice(-200);
   }
   // Segna risolta senza scelta per non lasciare un ledger pending invisibile.

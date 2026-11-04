@@ -87,12 +87,12 @@ try:
       S.unifiedCatalog.events=originals.map(x=>x.id===e.id?e:x);
       UnifiedCatalog44.clean(S.unifiedCatalog); // Nessun ripristino con fixture invalida.
       save(true);
-      return {fired,active:S.activeProjects?.length||0,event:S.activeProjects?.[0]?.eventId};
+      return {fired,active:S.activeProjects?.length||0,event:S.pending?.eventId};
     }""")
-    check('attivazione_projectcenter_reale',setup['active']==1 and setup['event']=='cucitura-pelli-primo-tentativo',setup)
-    g.evaluate("ProjectCenter.show('active')")
-    check('pulsante_sospensione',g.locator('[data-project-suspend$="|rinviare"]').count()==1)
-    g.evaluate("""document.querySelector('[data-project-suspend$="|rinviare"]').click()""")
+    check('attivazione_projectcenter_reale',setup['active']==0 and setup['fired'] and setup['event']=='cucitura-pelli-primo-tentativo',setup)
+    g.evaluate('modalEvent()')
+    check('pulsante_sospensione',g.locator('[data-trial-defer]').count()==1)
+    g.evaluate("""document.querySelector('[data-trial-defer]').click()""")
     check('sospensione_reale',g.evaluate("S.suspendedTrials?.length===1 && (S.activeProjects?.length||0)===0 && !S.pending"))
     # Modifica protetta nell'Atlante, senza perdere il nuovo testo editoriale.
     p.locator('#showAtlas').click()
@@ -145,6 +145,9 @@ try:
     g2.evaluate("ProjectCenter.show('suspended')")
     check('pulsante_ripresa',g2.locator('[data-project-resume]').count()==1)
     g2.evaluate("document.querySelector('[data-project-resume]').click()")
+    assert g2.evaluate("S.pending?.resumingSuspended && S.suspendedTrials.length===1")
+    assert g2.locator('[data-choice]').count()==5
+    g2.get_by_role('button',name='Continuare a usare pelli intere',exact=False).click()
     resolved=g2.evaluate("""() => ({
       suspended:S.suspendedTrials?.length||0,
       done:S.eventLab.ledger['cucitura-pelli-primo-tentativo']?.count||0,
