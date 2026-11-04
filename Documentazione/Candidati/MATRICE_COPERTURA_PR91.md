@@ -87,7 +87,7 @@ La colonna «Predisponibili» indica l’esistenza di un adattatore o suggerimen
 | `scoperta-essiccazione` — L’aria e il tempo | discovery | Scoperte tecnologiche | 1 | — | — | civ.tecnologia_conosciuta [essiccazione] eq true | — | — | — | — | Dipendente da progressione naturale |
 | `scoperta-affumicatura` — Il fumo che conserva | discovery | Scoperte tecnologiche | 1 | — | — | civ.tecnologia_conosciuta [affumicatura] eq true | — | — | — | — | Dipendente da progressione naturale |
 | `scoperta-salatura` — Il sale sulle provviste | discovery | Scoperte tecnologiche | 1 | — | — | civ.tecnologia_conosciuta [salatura] eq true | — | — | — | — | Dipendente da progressione naturale |
-| `scoperta-fermentazione` — Una trasformazione compresa | discovery | Scoperte tecnologiche | 1 | — | — | civ.tecnologia_conosciuta [fermentazione] eq true | — | — | — | — | Dipendente da progressione naturale |
+| `scoperta-fermentazione` — Una trasformazione compresa | discovery | Scoperte tecnologiche | 1 | — | — | civ.tecnologia_conosciuta [fermentazione] eq true | — | — | — | Annuncio e presa visione dopo scoperta reale; ledger, persistenza, niente effetti duplicati | Dipendente da progressione naturale |
 | `scoperta-semina-intenzionale` — Semi deposti con intenzione | discovery | Scoperte tecnologiche | 1 | — | — | civ.tecnologia_conosciuta [semina-intenzionale] eq true | — | — | — | — | Dipendente da progressione naturale |
 | `scoperta-coltivazione-semplice` — La terra curata | discovery | Scoperte tecnologiche | 1 | — | — | civ.tecnologia_conosciuta [coltivazione-semplice] eq true | — | — | — | — | Dipendente da progressione naturale |
 | `scoperta-cucitura-pelli` — Due lembi uniti | discovery | Scoperte tecnologiche | 1 | — | — | civ.tecnologia_conosciuta [cucitura-pelli] eq true | — | — | — | — | Dipendente da progressione naturale |
@@ -148,7 +148,7 @@ La colonna «Predisponibili» indica l’esistenza di un adattatore o suggerimen
 | scoperta-essiccazione | TechnologyEngine e presa visione EventLab | Dipendente da progressione naturale | — | — | — | — | — | civ.tecnologia_conosciuta [essiccazione] eq true |
 | scoperta-affumicatura | TechnologyEngine e presa visione EventLab | Dipendente da progressione naturale | — | — | — | — | — | civ.tecnologia_conosciuta [affumicatura] eq true |
 | scoperta-salatura | TechnologyEngine e presa visione EventLab | Dipendente da progressione naturale | — | — | — | — | — | civ.tecnologia_conosciuta [salatura] eq true |
-| scoperta-fermentazione | TechnologyEngine e presa visione EventLab | Dipendente da progressione naturale | — | — | — | — | — | civ.tecnologia_conosciuta [fermentazione] eq true |
+| scoperta-fermentazione | TechnologyEngine e presa visione EventLab | Dipendente da progressione naturale | Annuncio e presa visione dopo scoperta realmente acquisita | Sì | Sì | Sì | Sì | civ.tecnologia_conosciuta [fermentazione] eq true |
 | scoperta-semina-intenzionale | TechnologyEngine e presa visione EventLab | Dipendente da progressione naturale | — | — | — | — | — | civ.tecnologia_conosciuta [semina-intenzionale] eq true |
 | scoperta-coltivazione-semplice | TechnologyEngine e presa visione EventLab | Dipendente da progressione naturale | — | — | — | — | — | civ.tecnologia_conosciuta [coltivazione-semplice] eq true |
 | scoperta-cucitura-pelli | TechnologyEngine e presa visione EventLab | Dipendente da progressione naturale | — | — | — | — | — | civ.tecnologia_conosciuta [cucitura-pelli] eq true |
