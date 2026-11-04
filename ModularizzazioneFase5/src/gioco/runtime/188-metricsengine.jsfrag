@@ -137,6 +137,7 @@ function developerTargetReport(){
  const event=S.unifiedCatalog?.events?.find(e=>e.id===target.id);
  const missing=Array.isArray(target.missing)?target.missing:[];
  const prep=S.devConfiguration.scenarioPreparation;
+ const entry=prep?.eventId&&prep.eventId!==target.id?S.unifiedCatalog?.events?.find(e=>e.id===prep.eventId):null;
  const preparation=['miociv-scenario-preparation/1.0','miociv-scenario-preparation/2.0'].includes(prep?.schema)?
   '<p><strong>'+(prep.mode==='prepared'?'Scenario predisposto':'Scenario naturale')+'</strong> · '+prep.applied.length+
   ' adattatori applicati</p>'+
@@ -148,7 +149,7 @@ function developerTargetReport(){
    (x.id==='dev-opening-stocks'?' · Materiali animali: +'+fmt(x.animal,2)+' · Fibre: +'+fmt(x.fibers,2):'')+'</li>').join('')+
   prep.skipped.map(x=>'<li>'+esc(x.reason)+'</li>').join('')+'</ul></details>':'';
  return '<section class="notice" id="devTargetReport"><h3>Test evento sintetico</h3><p><strong>'+
-  esc(event?.title||target.id)+'</strong> · '+esc(statuses[target.status]||'Stato sconosciuto')+' · alba '+esc(target.day??'—')+
+  esc(event?.title||target.id)+'</strong>'+ (entry?'</p><p>Prima decisione della catena: '+esc(entry.title):'')+' · '+esc(statuses[target.status]||'Stato sconosciuto')+' · alba '+esc(target.day??'—')+
   '</p>'+preparation+'<p>'+esc(target.reason||'')+'</p>'+(missing.length?'<ul>'+missing.map(x=>'<li>'+esc(x.label||x.id)+' ('+esc(x.id)+') · attuale '+esc(JSON.stringify(x.actual))+' · richiesto '+esc(JSON.stringify(x.required))+'</li>').join('')+'</ul>':'')+
   (target.status==='activated'?'':'<p>Puoi correggere la configurazione in un nuovo scenario o proseguire naturalmente.</p>')+'</section>';
 }
@@ -157,10 +158,11 @@ function developerChainPanel(){
  if(!chain)return '';
  const labels={'awaiting-start':'In attesa della scelta iniziale',active:'Tentativo attivo',
   'done-unreviewed':'Esito da esaminare','done-reviewed':'Esito esaminato',confirmed:'Metodo confermato',discovered:'Tecnologia acquisita'};
- return '<section class="notice"><h3>Catena tecnologica DEV</h3><p>'+esc(labels[chain.phase])+'</p>'+
-  (chain.phase==='active'?'<p>Avanza soltanto il tentativo, il calendario e il meteo. Le altre attività non vengono simulate.</p>'+
+ return '<section class="notice"><h3>Catena tecnologica DEV</h3><p>'+esc(labels[chain.phase])+'</p><p>Ingresso: '+esc(chain.entry)+
+  (chain.lastMethod?' · Metodo: '+esc(chain.lastMethod):'')+(chain.lastOutcome?' · Esito: '+esc(chain.lastOutcome):'')+'</p>'+
+  (chain.phase==='active'?'<p>Avanza il tentativo, il lavoro artigiano assegnato alla prova, il calendario e il meteo. Le altre attività non vengono simulate.</p>'+
    '<button class="btn-outline" id="devAdvanceChain">Avanza un’alba di prova</button>':
-   ['done-unreviewed','done-reviewed','confirmed'].includes(chain.phase)?'<button class="btn-outline" id="devOpenChainDecision">Cerca decisione canonica</button>':'')+'</section>';
+   ['awaiting-start','done-unreviewed','done-reviewed','confirmed'].includes(chain.phase)?'<button class="btn-outline" id="devOpenChainDecision">Cerca decisione canonica</button>':'')+'</section>';
 }
 function devControls(){
  if(!S.devMode)return;

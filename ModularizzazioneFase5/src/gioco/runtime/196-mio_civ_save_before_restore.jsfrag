@@ -875,17 +875,21 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
       target.origin!=='atlas'||target.status!=='pending')return null;
    target.status='attempted';
    target.day=S.day;
-   const event=S.unifiedCatalog?.events?.find(e=>e.id===target.id);
+   const selected=S.unifiedCatalog?.events?.find(e=>e.id===target.id);
+   const family=target.preparationMode==='prepared'&&scenarioSupported(selected)&&chainFamily(selected);
+   const entry=family&&chainFamilies[family].start;
+   const event=S.unifiedCatalog?.events?.find(e=>e.id===(entry||target.id))||selected;
+   const dispatchId=event?.id??target.id;
    const supported=scenarioSupported(event);
-   try{config.scenarioPreparation=prepareScenarioRequirements(event,target,supported);}
+   try{config.scenarioPreparation=prepareScenarioRequirements(event,{...target,id:dispatchId},supported);}
    catch(error){
      target.status='error';target.reason='Preparazione interrotta: '+String(error.message||error);return target;
    }
    target.day=S.day;
    const finish=result=>{
      S.devConfiguration.scenarioPreparation.attempt={status:result.status,day:result.day,
-       reason:result.reason,ledgerId:S.pending?.eventId===result.id?S.pending.ledgerId:null,
-       occurrenceKey:S.pending?.eventId===result.id?S.pending.occurrenceKey:null};
+       reason:result.reason,ledgerId:S.pending?.eventId===dispatchId?S.pending.ledgerId:null,
+       occurrenceKey:S.pending?.eventId===dispatchId?S.pending.occurrenceKey:null};
      return result;
    };
    if(!supported){
@@ -896,12 +900,12 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    if(S.pending){
      target.status='not-eligible';target.reason='Una decisione è già pendente e viene conservata.';return finish(target);
    }
-   const trace={id:target.id};
+   const trace={id:dispatchId};
    try{
      const fired=EventLab.evaluateNow(null,trace);
      // EventLab può sostituire S e salvare la decisione prima di restituire.
      const result=S.devConfiguration.eventTarget;
-     result.status=fired&&S.pending?.eventId===target.id?'activated':trace.error?'error':'not-eligible';
+     result.status=fired&&S.pending?.eventId===dispatchId?'activated':trace.error?'error':'not-eligible';
      result.reason=result.status==='activated'?'Decisione registrata dal dispatcher.':trace.reason||'Evento escluso dai controlli del dispatcher.';
      result.missing=trace.missing||[];
      return finish(result);
@@ -910,27 +914,39 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
      result.status='error';result.reason=String(error.message||error);return finish(result);
    }
  }
- const pilotTechnology='conservazione-alimenti';
- const pilotStart='conservazione-alimenti-primo-tentativo';
- const pilotReview='conservazione-alimenti-esito';
+ const chainFamilies={
+   'conservazione-alimenti':{start:'conservazione-alimenti-primo-tentativo',branches:TechnologyAttemptEngine.preservationBranches},
+   'cucitura-pelli':{start:'cucitura-pelli-primo-tentativo',branches:['cucitura-pelli']},
+   'depositi-dedicati':{start:'depositi-dedicati-osservazione',branches:['depositi-dedicati']}
+ };
+ function chainActions(event){return (event?.choices||[]).flatMap(c=>c.actions||[]);}
+ function chainFamily(event){
+   const actions=chainActions(event);
+   return Object.keys(chainFamilies).find(id=>actions.some(a=>
+     (['technology.attempt.start','technology.attempt.review'].includes(a.op)&&a.technology===id)||
+     (a.op==='technology.discover'&&chainFamilies[id].branches.includes(a.technology))));
+ }
  function chainContext(){
    const config=S.devConfiguration,target=config?.eventTarget;
    if(!S.devMode||!config?.synthetic||config.appliedTo!=='new'||target?.origin!=='atlas'||
-      target.preparationMode!=='prepared'||target.id!==pilotStart)return null;
-   const region=TechnologyAttemptEngine.focus(S,pilotTechnology);
-   return region?.pop>0?{region,track:region.technologyAttempts?.[pilotTechnology]}:null;
+      target.preparationMode!=='prepared')return null;
+   const family=chainFamily(S.unifiedCatalog?.events?.find(e=>e.id===target.id));
+   const region=family&&TechnologyAttemptEngine.focus(S,family);
+   return region?.pop>0?{family,region,track:region.technologyAttempts?.[family]}:null;
  }
  function chainStatus(){
    const ctx=chainContext();
    if(!ctx)return null;
-   const {region,track}=ctx;
-   const branches=TechnologyAttemptEngine.preservationBranches;
+   const {family,region,track}=ctx;
+   const branches=chainFamilies[family].branches;
    const known=id=>S.technologyProgress?.[id]?.discovered;
    const phase=track?.active?'active':track?.lastAttemptReviewed===false?'done-unreviewed':
      branches.some(id=>track?.confirmed?.[id]&&!known(id))?'confirmed':
      branches.some(id=>track?.confirmed?.[id]&&known(id))?'discovered':
      track?.attempts?.length?'done-reviewed':'awaiting-start';
-   return {family:pilotTechnology,regionId:region.id,phase};
+   return {family,regionId:region.id,phase,entry:chainFamilies[family].start,
+     lastMethod:track?.active?.method??track?.attempts?.at(-1)?.method??null,
+     lastOutcome:track?.lastAttemptReviewed===true?track.attempts?.at(-1)?.outcome??null:null};
  }
  function advanceChain(){
    const live=S;
@@ -941,14 +957,23 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
      S=structuredClone(live);
      const ctx=chainContext(),attempt=ctx?.track?.active;
      if(!attempt)return {ok:false,reason:'Nessun tentativo attivo nello scenario DEV predisposto.'};
-     const {region}=ctx;
-     if(attempt.workRequired!==0)return {ok:false,reason:"Il tentativo richiede lavoro. Usa l’avanzamento ordinario."};
+     const {region,family}=ctx;
      if(Object.values(S.regions).some(r=>Object.entries(r.technologyAttempts||{}).some(([id,t])=>
-       t.active&&(r.id!==region.id||id!==pilotTechnology)))||['expeditions','transfers','migrations'].some(key=>S[key]?.length))
+       t.active&&(r.id!==region.id||id!==family)))||['expeditions','transfers','migrations'].some(key=>S[key]?.length))
        return {ok:false,reason:'Altre attività dipendono dal calendario. Usa l’avanzamento ordinario.'};
      S.day++;
      EnvironmentEngine.step(S.environment,S.world,S.day);
-     const {workUsed}=TechnologyAttemptEngine.stepRegion(region,{artigianato:0});
+     const civ=CivEngine.ensure(region);
+     const remaining=attempt.workRequired-attempt.workDone;
+     let work=0;
+     if(remaining>1e-9){
+       if(civ.shelterDismantleTarget>0||civ.predatorInterruptions?.some(x=>x.until>=S.day)||region.saltResearch?.active)
+         return {ok:false,reason:'Altre attività o interruzioni incidono sul lavoro. Usa un’alba ordinaria.'};
+       const available=CivEngine.workers(civ)*clamp(.9+civ.morale/500,.9,1.1);
+       work=WorkEngine.plan(region,civ,available,seasons[season()]).assignments.artigianato||0;
+       if(work<=0)return {ok:false,reason:'Nessun lavoro artigiano disponibile secondo le direttive correnti.'};
+     }
+     const {workUsed}=TechnologyAttemptEngine.stepRegion(region,{artigianato:work});
      const phase=chainStatus()?.phase;
      if(!['active','done-unreviewed'].includes(phase))
        return {ok:false,reason:'Il motore non ha restituito una fase valida.'};
@@ -967,16 +992,22 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    try{
      S=structuredClone(live);
      const ctx=chainContext(),phase=chainStatus()?.phase;
+     if(!ctx||!['awaiting-start','done-unreviewed','done-reviewed','confirmed'].includes(phase))
+       return {ok:false,reason:'Nessuna decisione da aprire in questa fase.'};
+     const family=chainFamilies[ctx.family];
      const facts={day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()};
-     const candidates=(S.unifiedCatalog?.events||[]).filter(event=>{
-       if(!scenarioSupported(event)||S.suspendedTrials?.some(p=>(p.eventId??p.pending?.eventId)===event.id))return false;
-       const matches=phase==='done-unreviewed'?event.id===pilotReview:
-         phase==='done-reviewed'?event.id===pilotStart:
-         phase==='confirmed'&&(event.choices||[]).some(choice=>(choice.actions||[]).some(a=>
-           a.op==='technology.discover'&&TechnologyAttemptEngine.preservationBranches.includes(a.technology)&&
-           ctx.track.confirmed?.[a.technology]));
+     let candidates=(S.unifiedCatalog?.events||[]).filter(event=>{
+       if(!scenarioSupported(event)||chainFamily(event)!==ctx.family||
+          S.suspendedTrials?.some(p=>(p.eventId??p.pending?.eventId)===event.id))return false;
+       const actions=chainActions(event);
+       const matches=phase==='done-unreviewed'?actions.some(a=>a.op==='technology.attempt.review'&&a.technology===ctx.family):
+         phase==='confirmed'?actions.some(a=>a.op==='technology.discover'&&family.branches.includes(a.technology)&&
+           ctx.track.confirmed?.[a.technology]):
+         actions.some(a=>a.op==='technology.attempt.start'&&a.technology===ctx.family)&&
+           !actions.some(a=>a.op==='technology.attempt.review');
        return matches&&EventLabRules.preview(event,facts).eligible;
      });
+     if(candidates.length>1&&phase==='done-reviewed')candidates=candidates.filter(e=>e.id!==family.start);
      if(candidates.length!==1)
        return {ok:false,reason:'Nessuna decisione canonica univoca. Controlla requisiti e decisioni rinviate.'};
      eventId=candidates[0].id;

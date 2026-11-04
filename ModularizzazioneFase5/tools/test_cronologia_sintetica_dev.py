@@ -41,6 +41,10 @@ def coverage_matrix(events):
         'predatore-presso-campo':'Esclusione dal dispatcher mirato verificata',
         'prime-abitazioni-giunture':'Dispatcher 8% favorevole e sfavorevole, scelta e reload con 91 eventi',
     }
+    batch_families=('Conservazione degli alimenti','Cucitura delle pelli','Depositi')
+    for event_id,family in families.items():
+        if family in batch_families:
+            activation_tests[event_id]='Catena canonica con 91 eventi: popup, scelta, effetti e ricarica'
     runtime = {p.name: p.read_text(encoding='utf8') for p in SOURCE.parent.glob('*.jsfrag')}
     rows = []
     technology_rows = []
@@ -97,7 +101,7 @@ def coverage_matrix(events):
         family = families[event['id']]
         if family in paths:
             tested = activation_tests.get(event['id'])
-            full = family in ('Prime abitazioni','Ripari durevoli') or event['id'] in {
+            full = family in (*batch_families,'Prime abitazioni','Ripari durevoli') or event['id'] in {
                 'conservazione-alimenti-primo-tentativo','conservazione-alimenti-esito',
                 'conservazione-consolidamento-fermentazione',
                 'scoperta-fermentazione',
@@ -220,6 +224,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
             }
             if (options.maxDay) S.unifiedCatalog.events.find(e=>e.id===id).conditions.push(
                 {op:'state.check',param:'tempo.alba',target:'global',compare:'lte',value:options.maxDay,context:''});
+            if (options.fibers!==undefined) region.fibers=options.fibers;
             if (options.stock!==undefined) region.wood=region.material=options.stock;
             if (options.noCraft) S.priorities.artigianato=0;
             if (options.noWood) region.wood=0;
@@ -547,6 +552,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     # Motore probabilistico originale: riutilizza gli sblocchi ottenuti
     # tramite una scelta reale dei ripari, NON assegna progress/discovered.
     # Controlla poi l'annuncio canonico della conoscenza.
+    game.evaluate(helper, EVENT)
     probability = game.evaluate("""ids => {
       const candidates=ids.flatMap(id => {
         const e=S.unifiedCatalog.events.find(e=>e.id===id);
@@ -891,6 +897,155 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert game.evaluate("""MioCivEventTestV5.chainStatus()===null &&
       !MioCivEventTestV5.advanceChain().ok && !MioCivEventTestV5.openChainDecision().ok""")
     print('PASS MVP conservazione',result['outcome'], result['branch'])
+
+    start_deposit=game.evaluate("""() => makeHistoryTest('prepared',{
+      id:'depositi-dedicati-consolidamento',food:1000,fibers:8})""")
+    assert start_deposit['pending']['eventId']=='depositi-dedicati-osservazione',start_deposit
+    assert start_deposit['report']['eventId']=='depositi-dedicati-osservazione'
+    assert start_deposit['target']['id']=='depositi-dedicati-consolidamento'
+    def choose_id(choice_id):
+        game.evaluate("""id => {
+          const event=S.unifiedCatalog.events.find(e=>e.id===S.pending?.eventId);
+          chooseTechnology(event.choices.find(c=>c.id===id).label);
+        }""",choice_id)
+
+    def finish_deposit():
+        for _ in range(15):
+            step=game.evaluate("MioCivEventTestV5.advanceChain()")
+            assert step['ok'],step
+            if step['phase']=='done-unreviewed':
+                break
+        assert step['phase']=='done-unreviewed'
+        state=reload_chain()
+        assert state['unreviewed']==1 and state['events']==91
+        assert game.evaluate("MioCivEventTestV5.openChainDecision().eventId")=='depositi-dedicati-secondo-tentativo'
+        return state
+
+    choose_id('coprire')
+    first=finish_deposit()
+    assert first['tracks']['attempts'][0]['outcome']=='useful'
+    choose_id('riunire')
+    second=finish_deposit()
+    assert second['tracks']['usefulResults']['depositi-dedicati']==2
+    assert not second['tracks']['confirmed']['depositi-dedicati']
+    choose_id('fermarsi')
+    def next_chain_event(event_id):
+        opened=game.evaluate("""id => {
+          for(let i=0;i<30;i++){
+            if(S.pending?.eventId===id)return id;
+            if(S.pending){
+              if(S.pending.kind==='registry-discovery'){acknowledgeDiscovery();continue;}
+              ui.decisionChainActive=false;closeModal();modalEvent();
+              const choice=document.querySelector('[data-choice]');
+              if(!choice)break;
+              choice.click();
+            }else{
+              if(MioCivEventTestV5.openChainDecision().ok&&S.pending?.eventId===id)return id;
+              if(!S.pending)tick();
+            }
+          }
+          return S.pending?.eventId;
+        }""",event_id)
+        assert opened==event_id,(opened,game.evaluate("""id=>({state:techSnapshot(),preview:EventLabRules.preview(S.unifiedCatalog.events.find(e=>e.id===id),{day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()})})""",event_id))
+    next_chain_event('depositi-dedicati-terzo-tentativo')
+    choose_id('spazio-dedicato')
+    third=finish_deposit()
+    assert third['tracks']['attempts'][-1]['method']=='dedicated-raised-covered-space'
+    assert third['tracks']['confirmed']['depositi-dedicati']
+    choose_id('fermarsi')
+    next_chain_event('depositi-dedicati-consolidamento')
+    choose_id('adottare')
+    storage=reload_chain()
+    assert storage['chain']['phase']=='discovered' and 'depositi-dedicati' in storage['acquired']
+    assert [storage['ledger'][key]['count'] for key in ('depositi-dedicati-osservazione',
+        'depositi-dedicati-secondo-tentativo','depositi-dedicati-terzo-tentativo','depositi-dedicati-consolidamento')]==[1,3,1,1]
+    print('PASS depositi E2E con catalogo completo',storage['day'])
+
+    game.evaluate(helper, EVENT)
+    game.evaluate("""() => {
+      makeHistoryTest('prepared');
+      S.origin.seen=true;
+      S.priorities.artigianato=1;
+      const original=Math.random;
+      let seed=1;
+      Math.random=()=>{seed=seed*16807%2147483647;return (seed-1)/2147483646;};
+      try{tick();}finally{Math.random=original;}
+    }""")
+    next_chain_event(EVENT)
+    choose_id('forare')
+    def finish_sewing():
+        for _ in range(10):
+            step=game.evaluate("MioCivEventTestV5.advanceChain()")
+            assert step['ok'],step
+            if step['phase']=='done-unreviewed':
+                break
+        assert step['phase']=='done-unreviewed'
+        state=reload_chain()
+        assert state['unreviewed']==1 and state['events']==91
+        assert game.evaluate("MioCivEventTestV5.openChainDecision().eventId")=='cucitura-pelli-esito'
+        return state
+    first_sewing=finish_sewing()
+    assert first_sewing['tracks']['attempts'][0]['outcome']=='partial'
+    choose_id('distanti')
+    second_sewing=finish_sewing()
+    assert second_sewing['tracks']['usefulResults']['cucitura-pelli']==1
+    assert not second_sewing['tracks']['confirmed']['cucitura-pelli']
+    choose_id('regolari')
+    third_sewing=finish_sewing()
+    assert third_sewing['tracks']['confirmed']['cucitura-pelli']
+    choose_id('fermare')
+    next_chain_event('cucitura-pelli-consolidamento')
+    choose_id('adottare')
+    sewing_state=reload_chain()
+    assert sewing_state['chain']['phase']=='discovered' and 'cucitura-pelli' in sewing_state['acquired']
+    assert [sewing_state['ledger'][key]['count'] for key in (EVENT,'cucitura-pelli-esito','cucitura-pelli-consolidamento')]==[1,3,1]
+    print('PASS cucitura E2E con catalogo completo',sewing_state['day'])
+
+    for branch, first_choice, repeat_choice in (
+        ('essiccazione','aria','sollevare'),('affumicatura','focolare','distanza')):
+        game.evaluate(helper, EVENT)
+        conditions = game.evaluate("""branch => {
+          for(let i=0;i<80;i++){
+            makeHistoryTest('prepared',{id:'conservazione-consolidamento-'+branch,
+              seed:'PR91-BATCH-'+i,fibers:5});
+            const region=S.regions.r1;
+            if(branch==='affumicatura'){
+              // Scorta di apertura del banco prova, esplicita e inserita tramite FoodLotEngine.
+              region.foodLots=[];
+              FoodLotEngine.add(region,'developer','meat',20);
+              FoodLotEngine.sync(region);
+              return {seed:S.world.seed,profile:TechnologyAttemptEngine.environmentProfile(region)};
+            }
+            const weather=structuredClone(S.environment);
+            for(let d=S.day+1;d<=S.day+7;d++)EnvironmentEngine.step(weather,S.world,d);
+            const first=TechnologyAttemptEngine.environmentProfile(region);
+            const second=TechnologyAttemptEngine.environmentProfile(region,{environment:weather});
+            if(['dry','mild'].includes(first)&&['dry','mild'].includes(second))return {seed:S.world.seed,first,second};
+          }
+          throw Error('Ambiente della prova non raggiunto.');
+        }""",branch)
+        assert game.evaluate("S.pending?.eventId")=='conservazione-alimenti-primo-tentativo'
+        for number,choice in enumerate((first_choice,repeat_choice),1):
+            choose_id(choice)
+            active_branch=reload_chain()
+            attempt=active_branch['tracks']['active']
+            assert attempt['plannedBranch']==branch and attempt['plannedOutcome']=='useful',attempt
+            if branch=='affumicatura':
+                assert attempt['sample']['category']=='meat'
+            for _ in range(attempt['duration']):
+                assert game.evaluate("MioCivEventTestV5.advanceChain().ok")
+            completed=reload_chain()
+            assert completed['tracks']['usefulResults'][branch]==number
+            assert completed['tracks']['confirmed'][branch]==(number==2)
+            assert game.evaluate("MioCivEventTestV5.openChainDecision().eventId")=='conservazione-alimenti-esito'
+        choose_id('rinviare')
+        next_chain_event('conservazione-consolidamento-'+branch)
+        choose_id('adottare')
+        state=reload_chain()
+        assert branch in state['acquired'] and state['events']==91
+        assert state['ledger']['conservazione-alimenti-esito']['count']==2
+        assert state['ledger']['conservazione-consolidamento-'+branch]['count']==1
+        print('PASS variante conservazione E2E',branch,conditions,state['day'])
 
     # Partita ordinaria via interfaccia, nessuna fixture alimentare.
     ordinary_context = browser.new_context()

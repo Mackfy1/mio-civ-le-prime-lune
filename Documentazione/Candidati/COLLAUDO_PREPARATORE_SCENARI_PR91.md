@@ -164,3 +164,19 @@ Riferimento: checkpoint `f597061` (11/54). La suite mirata del preparatore è or
 La suite estende il percorso reale di fermentazione già esistente: dopo due tentativi utili, due esami e consolidamento canonico, verifica la comparsa dell'evento `scoperta-fermentazione`, il popup di sola presa visione (`registry-discovery`), l'acknowledgement tramite controllo UI, il ledger `done` con una sola occorrenza, salvataggio/ricaricamento e assenza di nuova mutazione dello stato `technologyProgress`. La conoscenza iniziale non è inserita da una fixture né assegnata come flag: proviene da `TechnologyEngine.discover` chiamato nella scelta di consolidamento. Non sono stati modificati motori, eventi o probabilità. **Il totale E2E sale da 11 a 12 / 54**; gli altri 17 annunci non sono certificati per analogia.
 
 La matrice 91/176 mantiene invariati i conteggi di predisponibilità (6 completi / 19 parziali): l'annuncio di una scoperta richiede conoscenza vera e non costituisce un nuovo adattatore di predisposizione iniziale. I due commit di codice test/CI e gli aggiornamenti documentali non richiedono nuova build dell'HTML candidato.
+
+## Blocco A — esperimenti materiali
+
+Base b38ecdc. Il controller DEV riconosce la famiglia dalle azioni canoniche del bersaglio, prepara l’ingresso della catena anche se dall’Atlante si sceglie un evento successivo e mantiene distinto il bersaglio richiesto dal popup iniziale. Da lì ricerca soltanto decisioni compatibili con la fase e confermate da preview e dispatcher. Il replay di una singola alba, su copia, usa la quota artigiana ottenuta da WorkEngine e consegna il lavoro a TechnologyAttemptEngine. Con lavoro assente, movimenti, interruzioni, altri tentativi o cambio di stagione viene richiesto l’avanzamento ordinario. Le scelte restano manuali. Nessun nuovo stato artificiale di successo, conferma, scoperta o ledger.
+
+| Catena | Evidenza con catalogo completo |
+| --- | --- |
+| Conservazione | Fermentazione ricollaudata. Essiccazione con aria e ripetizione rialzata in ambiente idoneo. Affumicatura con focolare e prova a distanza, usando un lotto esplicito di 20 carne inserito nel banco prova via FoodLotEngine prima della prima scelta. Due esami e consolidamento verificati per ramo. |
+| Cucitura | Tiro originale con PRNG controllato esclusivamente nel test. Scelte di foratura, distanza e regolarità. Una prova parziale, poi due utili con osservazioni canoniche. Tre esami e scoperta all’alba 52. |
+| Depositi | Selezione del consolidamento dall’Atlante simulata passando l’ID al preparatore, che ha aperto l’osservazione iniziale. Scorte alimentari e 8 fibre dichiarate nel banco prova. Due risultati utili generici senza conferma. Terza prova nello spazio dedicato, esame e scoperta all’alba 136. |
+
+Progetti, effetti e ledger controllati con ricariche lungo le catene. I percorsi di prova usano dotazioni esplicite. Nel configuratore standard, eventuali fibre mancanti per depositi o conservazione vanno ottenute giocando; il replay non le crea. Il tiro della cucitura resta affidato al gioco e i cooldown richiedono albe ordinarie. I risultati non implicano attivazione immediata di ogni evento a partire da qualsiasi configurazione.
+
+Il Blocco A passa da 3 a 12 eventi certificati con catalogo completo. La matrice documenta separatamente le evidenze dei 54 eventi; i conteggi della predisposizione iniziale restano invariati. Nessun lavoro sui produttori dei Blocchi B e C.
+
+Verificati build strict dai 282 frammenti, integrità, pipeline locale, contratti, 27 asserzioni di integrazione e suite Chromium con matrice 91/176. HTML candidato 3.162.625 byte, SHA-256 c4355120fc7df3100c308c9887f4253c9b0b2fe63790f4e56904781db8e4054f.
