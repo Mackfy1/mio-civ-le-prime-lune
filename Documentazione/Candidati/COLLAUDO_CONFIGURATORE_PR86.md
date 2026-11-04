@@ -19,3 +19,9 @@ La partita corrente riceve soltanto i valori diversi dal draft iniziale. La sele
 Tre prove Chromium indipendenti hanno modificato soltanto legname, una competenza o una tecnologia. In ogni prova, confronto prima e dopo l'applicazione e dopo il ricaricamento di competenze, tecnologie verificate, scorte, lotti con sementi e riserva, popolazione, seme e modalità mondo. Tutte superate. Nuova partita dal configuratore senza modifiche: valori ordinari e nessuna eredità delle tecnologie del test. Build, integrità, pipeline locale, contratti, 27 asserzioni d'integrazione e 18/18 controlli browser superati.
 
 HTML candidato aggiornato: SHA-256 73f8afb04a9452e58212aae5cc4a0d88a66b79e37df920f24e17bd05e9d4f313.
+
+## Rifinitura grafica
+
+Griglie responsive per scorte, categorie, abilità e tecnologie. Le specie botaniche raggruppano conoscenze e sementi. Tutte le sezioni restano espandibili. Etichette italiane per le categorie, istruzioni per vuoto/zero/valore positivo e strumenti JSON raggruppati. CSS limitato al configuratore, diagnostica invariata.
+
+Chromium a 1440, 768 e 390 px: griglie rispettivamente a 2–3, 2 e 1 colonna. Righe interattive di almeno 44 px, zero controlli tagliati al bordo e nessuno scroll orizzontale del configuratore. Ricerca, lettura ed esportazione JSON della diagnostica verificate alle tre larghezze. Passano build, integrità, pipeline, contratti, 27 asserzioni di integrazione, 18/18 controlli Chromium e la prova mirata con profilo JSON, conferma/modifica, applicazione alla partita corrente e nuova partita personalizzata.
