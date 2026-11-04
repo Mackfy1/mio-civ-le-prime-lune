@@ -726,7 +726,8 @@ with serve_candidate() as server, sync_playwright() as playwright:
         game.evaluate("""helpers => {
           [window.chooseTechnology,window.techSnapshot]=helpers.map(src=>eval('('+src+')'));
         }""", helper_chain)
-        assert game.evaluate("techSnapshot()")==before
+        restored=game.evaluate("techSnapshot()")
+        assert restored==before, {k:(before.get(k),restored.get(k)) for k in before if before.get(k)!=restored.get(k)}
         return before
 
     active = reload_chain()
@@ -816,10 +817,40 @@ with serve_candidate() as server, sync_playwright() as playwright:
         profile:TechnologyAttemptEngine.environmentProfile(S.regions.r1)};
     }""")
     assert repetition.get('pending')=='conservazione-alimenti-primo-tentativo',repetition
-    game.evaluate("chooseTechnology('Chiudere il campione')")
+    assert repetition['day']>=reviewed['ledger']['conservazione-alimenti-esito']['resolvedDay']+20
+    game.evaluate("""() => {
+      const r=S.regions.r1;
+      // The extra ordinary days can exhaust the controlled fixture's stock.
+      FoodLotEngine.add(r,'developer','rootsTubers',7,'fresh',null,{quality:41.17},true);
+      FoodLotEngine.add(r,'developer','rootsTubers',8,'fresh',null,{quality:94},true);
+      FoodLotEngine.add(r,'developer','rootsTubers',9,'fresh',null,{quality:96},true);
+      FoodLotEngine.sync(r);
+      r.material=Math.max(r.material,r.animalMaterial+.8);
+      modalEvent();
+      const choice=[...document.querySelectorAll('[data-choice]')].find(b=>b.textContent.includes('Chiudere il campione'));
+      const select=document.querySelector('[data-sample-choice="'+choice.dataset.choice+'"]');
+      const sample=TechnologyAttemptEngine.sampleOptions(r,'sealed').filter(x=>x.lot.category==='rootsTubers'&&!x.reason).at(-1);
+      select.value=sample.token;
+      select.dispatchEvent(new Event('change',{bubbles:true}));
+      r.foodLots.find(lot=>lot.quality===96).quantity=0;
+      FoodLotEngine.sync(r);
+      choice.click();
+      if(!S.pending||r.technologyAttempts['conservazione-alimenti'].active)throw Error('Lotto obsoleto accettato');
+      if(document.querySelector('[data-sample-choice="'+choice.dataset.choice+'"]').value!=='')throw Error('Sostituzione implicita del campione');
+      FoodLotEngine.add(r,'developer','rootsTubers',9,'fresh',null,{quality:96},true);
+      FoodLotEngine.sync(r);
+      modalEvent();
+      const current=document.querySelector('[data-sample-choice="'+choice.dataset.choice+'"]');
+      current.value=TechnologyAttemptEngine.sampleOptions(r,'sealed').find(x=>x.lot.quality===96).token;
+      current.dispatchEvent(new Event('change',{bubbles:true}));
+      document.querySelector('[data-choice="'+choice.dataset.choice+'"]').click();
+    }""")
+    assert game.evaluate("Boolean(S.regions.r1.technologyAttempts['conservazione-alimenti'].active)"), repetition
     second=reload_chain()
     assert second['chain']['phase']=='active', (repetition,second['chain'])
     assert second['tracks']['active']['plannedOutcome']=='useful' and second['tracks']['active']['plannedBranch']==branch,(repetition,second['tracks']['active'])
+    assert second['tracks']['active']['sample']['quality']==96
+    assert game.evaluate("S.regions.r1.foodLots.find(l=>l.quality===94)?.quantity")==8
     for i in range(second['tracks']['active']['duration']):
         step=game.evaluate("MioCivEventTestV5.advanceChain()")
         assert step['ok'],step
@@ -832,6 +863,8 @@ with serve_candidate() as server, sync_playwright() as playwright:
     game.evaluate("chooseTechnology('Non rischiare altre provviste')")
     confirmed=reload_chain()
     assert confirmed['chain']['phase']=='confirmed' and all(a['reviewed'] for a in confirmed['tracks']['attempts'])
+    assert game.evaluate("S.eventLab.preservationResumeDay===S.day+20")
+    assert game.evaluate("ProjectCenter.compare('0','1').includes('Osservazioni presenti solo in questa prova')")
     assert not game.evaluate("MioCivEventTestV5.openChainDecision().ok")  # stessa alba
     next_event=game.evaluate("""id => {
       for(let i=0;i<8;i++){
@@ -1353,5 +1386,38 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert standalone.frame(name='gameFrame').evaluate('S.unifiedCatalog.events.length') == 91
     assert not errors, errors
     print(f"PASS conservazione naturale all'alba {conservation['day']} e nessun errore JavaScript")
+    assert game.evaluate("""() => {
+      S.pending=null; S.devMode=true; closeModal(); devControls();
+      const original=window.confirm;
+      window.confirm=()=>true;
+      const run=(operation,amount,quality='')=>{
+        $('devResourceOperation').value=operation;
+        $('devResourceCategory').value='meat';
+        $('devResourceAmount').value=amount;
+        $('devResourceQuality').value=quality;
+        $('devApplyResource').click();
+      };
+      try{
+        run('food-add',10,41.17);
+        run('food-add',7);
+        const r=devRegion(), id=r.id;
+        const low=r.foodLots.findIndex(l=>l.quality===41.17);
+        $('devResourceLot').value=low;
+        run('food-edit',9);
+        const wood=devStockValue(S.regions[id],'wood');
+        run('add',3);
+        run('remove',1);
+        const saved=S.regions[id], log=S.devResourceLog;
+        return Math.abs(saved.wood-wood-2)<1e-8&&saved.foodLots[low].quality===41.17&&saved.foodLots[low].quantity===9&&
+          saved.foodLots.some(l=>l.category==='meat'&&l.quality===100&&l.quantity===7)&&
+          log.slice(-5).map(x=>x.operation).join(',')==='food-add,food-add,food-edit,add,remove';
+      } finally {window.confirm=original;}
+    }""")
+    resources_before = game.evaluate("JSON.stringify([devRegion().foodLots,S.devResourceLog])")
+    assert game.evaluate("save(true)")
+    page.reload()
+    game=page.frame(name='gameFrame')
+    assert game and game.evaluate("JSON.stringify([devRegion().foodLots,S.devResourceLog])")==resources_before
+    print('PASS Gestione risorse DEV, lotti distinti, qualità preservata e ricarica')
     coverage_matrix(snapshot['events'])
     browser.close()

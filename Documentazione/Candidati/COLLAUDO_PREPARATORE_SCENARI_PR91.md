@@ -224,3 +224,20 @@ Durante la normalizzazione del salvataggio, se un popup dedicato al consolidamen
 Chromium, backup reale MioCiv_BACKUP_COMPLETO_alba_147.json importato dal comando di ripristino completo. A 147 il tentativo iniziato a 145 era identico, comprese durata, campione, costi e scorte. Concluso ed esaminato a 152. Consolidamento effettivo a 153, annuncio canonico preso in visione a 154. Selezionata e salvata l’affumicatura per la carne nelle politiche alimentari. Conoscenza, data di acquisizione e politica verificate dopo reload. Il backup reale è rimasto fuori dal repository.
 
 Superati anche fixture legacy riproducibile, suite Chromium cumulativa con regressioni sui cinque consolidamenti, build strict da 282 frammenti, integrità, pipeline locale, contratti e 27 asserzioni d’integrazione. HTML candidato 3.177.286 byte, SHA-256 2e005c45073e6e880d69e4c6ece3a4ae3174e0e9994e568b0a96cb2fc37d1022.
+
+## Scelta dei campioni, diario e strumenti DEV
+
+Ripresa dal commit a38eae2 e dalle modifiche locali già avviate. La candidata contiene 282 frammenti, misura 3.194.313 byte e ha SHA-256 `c97aebf090365e12170b8a2e41994433d7ab9bb5d7b191d625d254e04995f0c8`.
+
+| Area | Modifica | File di riferimento |
+| --- | --- | --- |
+| Campione e diagnosi | Le scelte alimentari propongono i lotti reali della regione. Il commit ricontrolla il lotto specifico, anche fra lotti della stessa categoria. Un lotto esaurito o cambiato richiede una nuova selezione. L'interfaccia distingue quantità, qualità, riserva, trattamento, compatibilità e disponibilità nel campo. | TechnologyAttemptEngine, ProjectCenter, EventLab e risoluzione popup |
+| Diario | Le prove esaminate espongono campione, metodo, tempi, lavoro, consumi, condizioni registrate ed esito. Il confronto evidenzia le osservazioni esclusive di ciascuna prova. I dati storici mancanti restano espliciti. | ProjectCenter |
+| Scorte DEV | Il pannello gestisce le scorte regionali e consente di creare lotti indipendenti, modificare un lotto senza cambiarne la qualità se omessa e impostare il totale preservando le riserve. Conferma e log delle operazioni sono separati dalla cronologia di gioco. | FoodLotEngine, MetricsEngine e collegamenti UI |
+| Rinuncia | La scelta canonica «Non rischiare altre provviste» registra un'attesa di 20 albe per l'evento iniziale della conservazione. Il calendario canonico continua ad applicarsi. Prove attive e consolidamenti restano operativi. | EventLab |
+
+Build strict, integrità, pipeline locale, audit sintattico, contratti e 27 asserzioni d'integrazione superati. Chromium nativo ha superato 18 controlli, compresi rinvio, ripresa, persistenza, sincronizzazione e commit unico. Il backup reale dell'alba 147 è stato importato e rigiocato. La prova preesistente si è conclusa ed è stata esaminata all'alba 152, l'affumicatura è stata acquisita alla 153 e l'annuncio è stato preso in visione alla 154. Dopo il ricaricamento sono rimaste disponibili conoscenza e politica alimentare. Il backup è rimasto fuori dal repository.
+
+La matrice di copertura rimane valida perché gli ID e i requisiti dichiarativi dei 91 eventi sono invariati. I collaudi non estendono la certificazione ai nove eventi tecnologici già aperti.
+
+I test mirati hanno verificato il rifiuto di un lotto esaurito senza sostituzione implicita, il consumo del lotto scelto fra due lotti della stessa categoria, il confronto di due prove esaminate e la pausa dalla 13ª alla 33ª alba. Le due prove di fermentazione della fixture hanno consolidato il metodo attraverso le scelte canoniche. La suite ha verificato anche essiccazione e affumicatura. Il test DEV ha aggiunto due lotti distinti, preservato la qualità del lotto deteriorato durante la modifica della quantità, verificato aggiunta e rimozione di legname e ricaricato l'inventario con il log.
