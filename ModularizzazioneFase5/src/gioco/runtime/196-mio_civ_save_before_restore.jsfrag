@@ -910,6 +910,69 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
      result.status='error';result.reason=String(error.message||error);return finish(result);
    }
  }
+ const pilotTechnology='conservazione-alimenti';
+ const pilotStart='conservazione-alimenti-primo-tentativo';
+ const pilotReview='conservazione-alimenti-esito';
+ function chainContext(){
+   const config=S.devConfiguration,target=config?.eventTarget;
+   if(!S.devMode||!config?.synthetic||config.appliedTo!=='new'||target?.origin!=='atlas'||
+      target.preparationMode!=='prepared'||target.id!==pilotStart)return null;
+   const region=TechnologyAttemptEngine.focus(S,pilotTechnology);
+   return region?.pop>0?{region,track:region.technologyAttempts?.[pilotTechnology]}:null;
+ }
+ function chainStatus(){
+   const ctx=chainContext();
+   if(!ctx)return null;
+   const {region,track}=ctx;
+   const phase=track?.active?'active':track?.lastAttemptReviewed===false?'done-unreviewed':
+     track?.attempts?.length?'done-reviewed':'awaiting-start';
+   return {family:pilotTechnology,regionId:region.id,phase};
+ }
+ function advanceChain(){
+   const live=S;
+   let published=false;
+   if(!canSave()||S.expeditionReports?.length)return {ok:false,reason:'Risolvi la decisione o il rapporto pendente.'};
+   if(daySeason()===90)return {ok:false,reason:'Il cambio di stagione richiede un’alba ordinaria.'};
+   try{
+     S=structuredClone(live);
+     const ctx=chainContext(),attempt=ctx?.track?.active;
+     if(!attempt)return {ok:false,reason:'Nessun tentativo attivo nello scenario DEV predisposto.'};
+     const {region}=ctx;
+     if(attempt.workRequired!==0)return {ok:false,reason:"Il tentativo richiede lavoro. Usa l’avanzamento ordinario."};
+     if(Object.values(S.regions).some(r=>Object.entries(r.technologyAttempts||{}).some(([id,t])=>
+       t.active&&(r.id!==region.id||id!==pilotTechnology)))||['expeditions','transfers','migrations'].some(key=>S[key]?.length))
+       return {ok:false,reason:'Altre attività dipendono dal calendario. Usa l’avanzamento ordinario.'};
+     S.day++;
+     EnvironmentEngine.step(S.environment,S.world,S.day);
+     const {workUsed}=TechnologyAttemptEngine.stepRegion(region,{artigianato:0});
+     const phase=chainStatus()?.phase;
+     if(!['active','done-unreviewed'].includes(phase))
+       return {ok:false,reason:'Il motore non ha restituito una fase valida.'};
+     const next=S;
+     S=live;
+     if(!ProjectCenter.persist(next))return {ok:false,reason:'Salvataggio non riuscito. Nessuna alba applicata.'};
+     published=true;
+     return {ok:true,day:next.day,workUsed,phase,reason:phase==='active'?'Alba di prova registrata.':'Esito da esaminare con la decisione canonica.'};
+   }catch(error){return {ok:false,reason:String(error.message||error)};}
+   finally{if(!published)S=live;}
+ }
+ function openChainDecision(){
+   const live=S;
+   if(!canSave())return {ok:false,reason:'Completa prima la decisione pendente.'};
+   try{
+     S=structuredClone(live);
+     const event=S.unifiedCatalog?.events?.find(e=>e.id===pilotReview);
+     if(chainStatus()?.phase!=='done-unreviewed'||!scenarioSupported(event)||
+        S.suspendedTrials?.some(p=>(p.eventId??p.pending?.eventId)===pilotReview))
+       return {ok:false,reason:'Nessun esito da aprire. Controlla anche le decisioni rinviate.'};
+     const facts={day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()};
+     if(!EventLabRules.preview(event,facts).eligible)
+       return {ok:false,reason:'I requisiti canonici dell’esame non sono soddisfatti.'};
+   }finally{S=live;}
+   const trace={id:pilotReview};
+   const fired=EventLab.evaluateNow(null,trace);
+   return {ok:!!fired,eventId:trace.id,reason:fired?'Decisione canonica aperta.':trace.reason||'Decisione non disponibile.'};
+ }
  function inspectScenarioCoverage(){
    const live=S;
    try{
@@ -936,7 +999,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
      });
    }finally{S=live;}
  }
- window.MioCivEventTestV5=Object.freeze({run,activateImportedFixture,prepare,attemptNewScenario,inspectScenarioCoverage});
+ window.MioCivEventTestV5=Object.freeze({run,activateImportedFixture,prepare,attemptNewScenario,inspectScenarioCoverage,chainStatus,advanceChain,openChainDecision});
  // Separazione per componente: non modificare la API congelata della Fase 4.
 })();
 

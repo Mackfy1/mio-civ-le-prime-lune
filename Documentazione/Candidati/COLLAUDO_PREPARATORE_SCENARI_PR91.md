@@ -130,3 +130,13 @@ Le soglie degli otto eventi sono state verificate in Chromium con il catalogo co
 Build strict da 282 frammenti, integrità, audit sintassi, pipeline locale, contratti, 27 asserzioni d’integrazione, 18 controlli Chromium nativi e suite mirata superati. Matrice 91 eventi / 176 condizioni aggiornata. Otto eventi passano da progressione naturale a predisponibilità parziale, perché conservano la guardia probabilistica.
 
 HTML candidato di 3.153.927 byte, SHA-256 `9796adf6c3115ffd8b31350dcab5c7c25127ffb805f4238b9a3e24c9f202534b`.
+
+## MVP catena di conservazione — base 0a5a0b2
+
+Negli strumenti DEV dello scenario predisposto «Alimenti che cambiano», il comando esplicito di avanzamento applica un’alba di prova su clone con TechnologyAttemptEngine.stepRegion. Il replay aggiorna calendario e meteo, conserva il campione e l’esito previsto all’avvio e pubblica il clone solo dopo salvataggio riuscito. L’avanzamento si ferma quando il risultato è pronto. Un secondo comando apre la decisione canonica tramite preview ed EventLab. Il giocatore sceglie l’esame. Il replay è limitato a questa famiglia e richiede un’alba ordinaria se cambierebbe la stagione, se ci sono attività concorrenti o se il tentativo richiede lavoro.
+
+Chromium con tutti i 91 eventi ha verificato popup iniziale, scelta del contenitore, pagamento unico di 0,8 materiali comuni e prelievo del campione, durata canonica di 7 albe, esito utile per fermentazione con osservazioni originali, popup di esame, scelta e occorrenza unica. Verificati Progetti e ricarica nei tre stati attivo, concluso da esaminare e concluso esaminato. Prima alba ordinaria dopo l’esame verificata. I casi con fibre insufficienti, campione mancante, tentativo concorrente, risultato non esaminato, regione non più abitata e durata incompleta hanno bloccato le rispettive operazioni. Verificata l’assenza di replay in Scenario naturale.
+
+Passati build strict da 282 frammenti, integrità, pipeline locale, contratti, 27 asserzioni d’integrazione e suite Chromium mirata. Matrice aggiornata con il collaudo di esame. I totali di predisposizione iniziale restano invariati perché l’esame richiede prima una scelta e una prova reale. Conferma, consolidamento e altre famiglie restano fuori da questo MVP.
+
+HTML candidato 3.158.926 byte. SHA-256 `c319ba4b93709cb7934a499cc515c846019ea1d44ef888ef087ccfceac1d7efa`.
