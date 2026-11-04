@@ -1522,5 +1522,36 @@ with serve_candidate() as server, sync_playwright() as playwright:
             assert comparison.locator('.mc-project-comparison').evaluate('e => e.clientWidth<e.scrollWidth && e.clientWidth<=innerWidth')
     assert not errors,errors
     print('PASS DIARIO-01, esiti distinti e salvataggio, tabella a 1280 e 390 px')
+    # Controlled stocks, real policy engine, real export/import and native storage.
+    treatment = game.evaluate("""() => {
+      closeModal();
+      const r=devRegion();
+      r.foodLots=[];r.wood=1;
+      TechnologyEngine.discover('affumicatura');
+      FoodLotEngine.add(r,'gathering','rootsTubers',20,'fresh',null,{quality:85,damage:9});
+      FoodLotEngine.sync(r);
+      S.settings.foodPreservation={rootsTubers:'firePreserved'};
+      const result=FoodLotEngine.preserveSurplus(r,100,S.settings,null);
+      return {region:r.id,result,lots:r.foodLots,applications:r.foodPreservationExperience.applications};
+    }""")
+    assert treatment['result']['failed']==8
+    assert any(lot.get('treated') and lot['method']=='fresh' for lot in treatment['lots'])
+    assert game.evaluate("save(true)")
+    with page.expect_download() as downloaded:
+        game.evaluate("exportGame()")
+    exported = downloaded.value.path()
+    game.locator('#importFile').set_input_files(str(exported))
+    game.wait_for_function("document.getElementById('toast').textContent==='Partita importata correttamente.'")
+    page.reload()
+    game=page.frame(name='gameFrame')
+    assert game
+    persisted=game.evaluate("""id => ({lots:S.regions[id].foodLots,
+      applications:S.regions[id].foodPreservationExperience.applications})""",treatment['region'])
+    assert persisted=={key:treatment[key] for key in ('lots','applications')}
+    assert game.evaluate("""id => {
+      const r=S.regions[id], result=FoodLotEngine.preserveSurplus(r,100,S.settings,null);
+      return result.failed===12 && r.foodLots.every(lot=>lot.treated===true);
+    }""",treatment['region'])
+    print('PASS RICERCA-01, esportazione/importazione, ricarica e prosecuzione del trattamento')
     coverage_matrix(snapshot['events'])
     browser.close()

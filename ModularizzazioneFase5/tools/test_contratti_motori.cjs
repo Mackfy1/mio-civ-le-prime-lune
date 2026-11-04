@@ -121,3 +121,86 @@ console.log('PASS contratti TechnologyEngine e FoodDistributionEngine su sorgent
   assert.equal(track.attempts.length,3);
   console.log('PASS fixture STEP12: tiro, durata, costi, osservazioni e completamento unico');
 }
+
+// RICERCA-01: the real lot engine, with controlled technology knowledge and stocks.
+{
+  const state={day:12};
+  const known=new Set(['affumicatura','essiccazione','fermentazione']);
+  const {engine:e,context}=load('081-foodlotengine.jsfrag',{
+    S:state,clamp,BotanicalSpeciesCatalog:{seed:{}},
+    FoodCompositionEngine:load('084-foodcompositionengine.jsfrag',{}).engine,
+    TechnologyEngine:{known:id=>known.has(id)}
+  });
+  const {engine:seedPolicy}=load('080-seedreservepolicy.jsfrag',{S:state,FoodLotEngine:e});
+  const close=(actual,expected)=>assert(Math.abs(actual-expected)<1e-8,`${actual} != ${expected}`);
+  const stock=(category,quantity,wood=0,condition=null,species=null)=>{
+    const r={foodLots:[],wood};
+    e.add(r,'gathering',category,quantity,'fresh',species,condition);e.sync(r);
+    return r;
+  };
+  const apply=(r,category,method,weather)=>e.preserveSurplus(r,100,{foodPreservation:{[category]:method}},weather);
+
+  const meat=stock('meat',20,.1,{quality:83,damage:11});
+  const first=apply(meat,'meat','firePreserved');
+  close(first.processed,8);close(first.loss,0);close(meat.wood,0);
+  const raw=meat.foodLots.find(x=>x.method==='fresh');
+  close(raw.quantity,12);assert.equal(raw.treated,undefined);
+  const smoked=meat.foodLots.find(x=>x.method==='firePreserved');
+  close(smoked.quantity,8);assert.equal(smoked.treated,true);
+  assert.equal(smoked.quality,83);assert.equal(smoked.damage,11);
+  close(meat.food,20);close(meat.foodByCategory.meat,20);
+
+  const restored=JSON.parse(JSON.stringify(meat));
+  restored.wood=1;
+  close(apply(restored,'meat','firePreserved').processed,12);
+  close(apply(restored,'meat','naturalDried').processed,0);
+  const beforeDecay=restored.food;
+  const losses=e.decay(restored,'Temperato','Primavera');
+  assert(losses.qualityLoss>0);close(restored.food,beforeDecay-losses.total);
+  close(e.consume(restored,3),3);close(restored.food,beforeDecay-losses.total-3);
+  assert(restored.foodLots.every(l=>l.treated));
+
+  const wrong=stock('rootsTubers',20,.1,{quality:85,damage:9});
+  const failure=apply(wrong,'rootsTubers','firePreserved');
+  close(failure.failed,8);close(failure.loss,3.04);close(wrong.food,16.96);
+  const damaged=wrong.foodLots.find(l=>l.treated);
+  assert.equal(damaged.method,'fresh');assert.equal(damaged.quality,50);assert.equal(damaged.damage,54);
+  close(damaged.quantity,4.96);
+  close(apply(wrong,'rootsTubers','fermented').processed,8);
+  close(apply(wrong,'rootsTubers','fermented').processed,4);
+  close(apply(wrong,'rootsTubers','naturalDried').processed,0);
+  close(wrong.food,16.96);
+
+  const wet=stock('meat',8,0,{quality:55,damage:40});
+  const ruined=apply(wet,'meat','naturalDried',{relativeHumidityPct:85});
+  close(ruined.loss,8);close(wet.food,0);
+  close(e.decay(wet).total,0);
+  const stale=stock('meat',8,10,{quality:50,damage:85});
+  close(apply(stale,'meat','firePreserved').processed,0);close(stale.wood,10);
+
+  const blend=stock('rootsTubers',2,0,{quality:80,damage:10});
+  e.add(blend,'gathering','rootsTubers',3,'fresh',null,{quality:80,damage:10});
+  e.add(blend,'gathering','rootsTubers',1,'fresh',null,{quality:80,damage:10,treated:true});
+  e.add(blend,'gathering','rootsTubers',1,'fresh',null,{quality:80.0001,damage:10});
+  e.sync(blend);
+  assert.equal(blend.foodLots.length,3);close(blend.foodLots[0].quantity,5);
+
+  const seeds=stock('seedsGrains',20,0,{viability:82},'seed');
+  assert(e.reserve(seeds,'seed',12).ok);
+  close(apply(seeds,'seedsGrains','naturalDried').processed,8);
+  close(e.reserved(seeds,'seed'),12);
+  assert.equal(seeds.foodLots.find(l=>l.treated).speciesId,'seed');
+  assert.equal(seeds.foodLots.find(l=>l.treated).viability,82);
+  close(seedPolicy.available(seeds),8);
+  close(e.consume(seeds,10),8);close(e.reserved(seeds,'seed'),12);close(seeds.food,12);
+
+  const cautious=stock('meat',20,0);
+  close(apply(cautious,'meat','firePreserved').processed,0);
+  assert.equal(cautious.foodPreservationExperience,undefined);
+  cautious.wood=1;
+  close(apply(cautious,'meat','firePreserved').processed,8);
+  close(apply(cautious,'meat','firePreserved').processed,12);
+  close(apply(cautious,'meat','salted').processed,0);
+  assert.equal(e.transform(cautious,{category:'meat',method:'salted',amount:1}).ok,false);
+  console.log('PASS RICERCA-01: trattamento parziale, fallimenti, fusione, semi, persistenza e risorse');
+}
