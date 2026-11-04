@@ -42,6 +42,17 @@ def coverage_matrix(events):
     }
     runtime = {p.name: p.read_text(encoding='utf8') for p in SOURCE.parent.glob('*.jsfrag')}
     rows = []
+    technology_rows = []
+    paths = {
+        'Cucitura delle pelli':'SewingProbabilityEngine e TechnologyAttemptEngine',
+        'Prime abitazioni':'EquipmentEngine ed EventSchedule59',
+        'Ripari durevoli':'EquipmentEngine ed EventSchedule59',
+        'Depositi':'StoragePressureHistory e TechnologyAttemptEngine',
+        'Agricoltura':'BotanicalKnowledge, TerritorialCrops e AgriculturalIntervention',
+        'Conservazione degli alimenti':'FoodLotEngine e TechnologyAttemptEngine',
+        'Sale':'SalineDepositEngine e SaltEvaporationEngine',
+        'Scoperte tecnologiche':'TechnologyEngine e presa visione EventLab',
+    }
     counts = Counter()
     for event in events:
         requirements = event['requirements']
@@ -58,7 +69,7 @@ def coverage_matrix(events):
         guards = event['guards'][:]
         if any(r['adapter']=='dev-shelter-replay' for r in requirements):
             guards.append('scorte e capacità lavorativa per il replay')
-            activation_tests.setdefault(event['id'],'Soglie verificate tramite preview; nessun popup nel test con seed base')
+            activation_tests[event['id']]='Due esiti scheduler; popup, scelta, effetti, ledger, reload e tick verificati'
         if any(r['adapter']=='dev-crop-replay' for r in requirements):
             guards.append('semi, botanica, autorizzazione e ambiente adatti')
         if any(r['adapter']=='dev-saline-observation' for r in requirements):
@@ -82,6 +93,19 @@ def coverage_matrix(events):
                  '; '.join(ready), '; '.join(preparable), '; '.join(missing),
                  '; '.join(guards), ', '.join(dependencies), signal_label, activation_tests.get(event['id']), status]
         rows.append('| '+' | '.join(str(value or '—').replace('|', '\\|') for value in cells)+' |')
+        family = families[event['id']]
+        if family in paths:
+            tested = activation_tests.get(event['id'])
+            full = family in ('Prime abitazioni','Ripari durevoli') or event['id'] in {
+                'conservazione-alimenti-primo-tentativo','conservazione-alimenti-esito',
+                'conservazione-consolidamento-fermentazione',
+            }
+            proof = 'Sì' if full else '—'
+            technology_cells = [event['id'], paths[family], status, tested or '—',
+                                proof, proof, proof, proof,
+                                '; '.join(missing+guards) or '—']
+            technology_rows.append('| '+' | '.join(value.replace('|','\\|') for value in technology_cells)+' |')
+    assert len(technology_rows)==54
     assert counts['Dipendente da segnale nativo'] == 27 and sum(counts.values()) == 91
     if args.matrix:
         header = [
@@ -95,7 +119,12 @@ def coverage_matrix(events):
             '| Evento | Tipo | Famiglia | N. | Già soddisfatti | Predisponibili | Senza adattatore | Guardie | Eventi precedenti | Segnale | Collaudo di attivazione | Stato |',
             '|'+(' --- |'*12),
         ]
-        args.matrix.write_bytes(('\n'.join(header+rows)+'\n').encode('utf8'))
+        detailed = ['', '## Verifica dei 54 eventi tecnologici', '',
+            '«Sì» indica un controllo eseguito per il singolo evento. «—» indica una verifica non certificata in questa matrice. La predisposizione iniziale è distinta dal collaudo su una catena autentica.',
+            '',
+            '| ID | Motori del percorso | Predisposizione | Catena e attivazione osservata | Popup | Scelta | Effetti | Ledger e ricarica | Requisiti residui o guardie |',
+            '|'+(' --- |'*9)]
+        args.matrix.write_bytes(('\n'.join(header+rows+detailed+technology_rows)+'\n').encode('utf8'))
     print('PASS matrice 91 eventi, 176 condizioni', dict(counts))
 
 
@@ -450,47 +479,68 @@ with serve_candidate() as server, sync_playwright() as playwright:
     natural = game.evaluate("""id => makeHistoryTest('natural',{id,stock:100})""", shelter_ids[0])
     assert natural['day']==1 and not natural['report']['applied']
 
-    scheduled = game.evaluate("""id => {
-      const original=makeHistoryTest('prepared',{id,stock:100}), day=original.day;
-      const outcomes={};
-      for(let i=0;i<300&&(!outcomes.pass||!outcomes.fail);i++){
-        const seed='PR91-SHELTER-'+i;
-        const key=EventSchedule59.roll(seed,id,day)<8?'pass':'fail';
-        if(outcomes[key])continue;
-        const run=makeHistoryTest('prepared',{id,stock:100,seed});
-        if(run.day===day)outcomes[key]={status:run.target.status,reason:run.target.reason,seed};
-      }
-      if(outcomes.pass)makeHistoryTest('prepared',{id,stock:100,seed:outcomes.pass.seed});
-      return outcomes;
-    }""", 'prime-abitazioni-giunture')
-    assert scheduled['pass']['status']=='activated' and scheduled['fail']['status']=='not-eligible', scheduled
-    assert 'Probabilità non superata' in scheduled['fail']['reason']
-    committed = game.evaluate("""() => {
-      ui.decisionChainActive=false;closeModal();modalEvent();
-      const progress=()=>TechnologyEngine.ensure('prime-abitazioni').progress;
-      const before=progress();
-      [...document.querySelectorAll('[data-choice]')].find(b=>b.textContent.includes('Osservare quella disposizione'))?.click();
-      const ledger=S.eventLab.ledger['prime-abitazioni-giunture'];
-      return {pending:!!S.pending,ledger,history:S.regions.r1.civ.technologyExperience,delta:progress()-before,saved:save(true)};
-    }""")
-    assert not committed['pending'] and committed['saved'] and committed['ledger']['status']=='done', committed
-    assert committed['ledger']['count']==1 and committed['ledger']['choiceId']=='studiare' and abs(committed['delta']-1)<1e-8, committed
-    page.reload()
-    game = page.frame(name='gameFrame')
-    assert game
-    restored = game.evaluate("""() => ({ledger:S.eventLab.ledger['prime-abitazioni-giunture'],
-      history:S.regions.r1.civ.technologyExperience,events:S.unifiedCatalog.events.length,
-      repeated:MioCivEventTestV5.attemptNewScenario()})""")
-    assert restored=={'ledger':committed['ledger'],'history':committed['history'],'events':91,'repeated':None}
-    continuation = game.evaluate("""() => {
-      const day=S.day,r=S.regions.r1;
-      tick();
-      return {day:S.day,previous:day,recorded:S.regions.r1.civ.technologyExperience.lastDayRecorded,
-        shelter:S.regions.r1.civ.infrastructure.ripari,previousShelter:r.civ.infrastructure.ripari};
-    }""")
-    assert continuation['day']==continuation['previous']+1==continuation['recorded']
-    assert continuation['shelter']>0
-    print('PASS shelter scheduler and canonical commit/reload',scheduled)
+    for shelter_id in shelter_ids:
+        game.evaluate(helper, EVENT)
+        scheduled = game.evaluate("""id => {
+          const original=makeHistoryTest('prepared',{id,stock:100}), day=original.day;
+          const outcomes={};
+          for(let i=0;i<300&&(!outcomes.pass||!outcomes.fail);i++){
+            const seed='PR91-SHELTER-'+i;
+            const roll=EventSchedule59.roll(seed,id,day);
+            const key=roll<8?'pass':'fail';
+            if(outcomes[key])continue;
+            const run=makeHistoryTest('prepared',{id,stock:100,seed});
+            if(run.day===day)outcomes[key]={status:run.target.status,reason:run.target.reason,
+              seed,roll,hasLedger:Object.hasOwn(run.ledger,id)};
+          }
+          if(outcomes.pass)makeHistoryTest('prepared',{id,stock:100,seed:outcomes.pass.seed});
+          return outcomes;
+        }""", shelter_id)
+        assert scheduled['pass']['status']=='activated' and scheduled['pass']['hasLedger'],(shelter_id,scheduled)
+        assert scheduled['fail']['status']=='not-eligible' and not scheduled['fail']['hasLedger'],(shelter_id,scheduled)
+        assert 'Probabilità non superata' in scheduled['fail']['reason']
+        committed = game.evaluate("""id => {
+          const event=S.unifiedCatalog.events.find(e=>e.id===id);
+          const option=event.choices.find(c=>c.actions.length);
+          const technology=option.actions[0].technology;
+          const read=()=>structuredClone(TechnologyEngine.ensure(technology));
+          const before=read();
+          ui.decisionChainActive=false;closeModal();modalEvent();
+          const buttons=[...document.querySelectorAll('[data-choice]')];
+          const button=buttons.find(b=>b.textContent.includes(option.label));
+          const popup=!!button&&!document.getElementById('overlay').hidden&&S.pending?.eventId===id;
+          if(popup)button.click();
+          const after=read();
+          return {popup,pending:!!S.pending,ledger:S.eventLab.ledger[id],before,after,technology,
+            history:S.regions.r1.civ.technologyExperience,choiceId:option.id,actions:option.actions,saved:save(true)};
+        }""", shelter_id)
+        assert committed['popup'] and not committed['pending'] and committed['saved'],committed
+        assert committed['ledger']['status']=='done' and committed['ledger']['count']==1
+        assert committed['ledger']['choiceId']==committed['choiceId']
+        actions=committed['actions']
+        assert all(a['op'] in ('technology.progress.gain','technology.experiment.unlock') for a in actions)
+        expected=sum(a['value'] for a in actions if a['op']=='technology.progress.gain')
+        assert abs(committed['after']['progress']-committed['before']['progress']-expected)<1e-8
+        if any(a['op']=='technology.experiment.unlock' for a in actions):
+            assert committed['after']['experimentAvailable']
+        assert not committed['after']['discovered']
+        page.reload()
+        game = page.frame(name='gameFrame')
+        assert game
+        restored = game.evaluate("""([id,technology]) => ({ledger:S.eventLab.ledger[id],
+          history:S.regions.r1.civ.technologyExperience,events:S.unifiedCatalog.events.length,
+          tech:S.technologyProgress[technology],repeated:MioCivEventTestV5.attemptNewScenario()})""",
+          [shelter_id,committed['technology']])
+        assert restored=={'ledger':committed['ledger'],'history':committed['history'],'events':91,
+                          'tech':committed['after'],'repeated':None}
+        continuation = game.evaluate("""id => {
+          const previous=S.day;
+          tick();
+          return {day:S.day,previous,recorded:S.regions.r1.civ.technologyExperience.lastDayRecorded,
+            count:S.eventLab.ledger[id]?.count};
+        }""",shelter_id)
+        assert continuation['day']==continuation['previous']+1==continuation['recorded'] and continuation['count']==1
+        print('PASS ripari E2E',shelter_id,scheduled,committed['choiceId'])
 
     game.evaluate(helper, EVENT)
     game.evaluate("""() => {
