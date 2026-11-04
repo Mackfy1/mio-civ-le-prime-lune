@@ -184,7 +184,10 @@ function validDeveloperDraft(d){
   &&flags(d.techs,Object.keys(TechnologyEngine.definitions))&&numeric(d.skills,SkillsEngine.keys,0,100)
   &&flags(d.botany,species)&&numeric(d.seeds,species,0,100000)&&typeof d.authorize==='boolean';
 }
-function showDeveloperSetup(fromMenu=false,initialDraft=null){
+let devEventSuggestion=null;
+function showDeveloperSetup(fromMenu=false,initialDraft=null,suggestion=null){
+ if(initialDraft&&!validDeveloperDraft(initialDraft))throw Error('Configurazione suggerita non valida.');
+ devEventSuggestion=suggestion;
  pause();closeModal();devSetupFromMenu=fromMenu;
  devDraft=initialDraft&&validDeveloperDraft(initialDraft)?structuredClone(initialDraft):newDeveloperDraft();
  devDraftBaseline=initialDraft&&validDeveloperDraft(initialDraft)?null:structuredClone(devDraft);
@@ -205,9 +208,10 @@ function renderDeveloperSetup(){
  const stock=(k,label)=>`<label class="mc-dev-check">${label}<input type="number" min="0" max="100000" step="any" data-dev-stock="${k}" value="${devDraft.resources[k]}"></label>`;
  const categories=Object.entries(devDraft.foodCategories).map(([k,n])=>`<label class="mc-dev-check">${esc(foodLabels[k])}<input type="number" min="0" max="100000" step="any" data-dev-category="${esc(k)}" value="${n??''}"></label>`).join('');
  document.getElementById('devSetupContent').innerHTML=
+  developerSuggestionSummary()+
   box('Mondo e ambiente',`<div class="mc-dev-grid mc-dev-grid-2"><label class="mc-dev-field">Generatore <select id="devWorldMode"><option value="procedurale" ${devDraft.mode==='procedurale'?'selected':''}>Procedurale</option><option value="excel" ${devDraft.mode==='excel'?'selected':''}>Excel</option></select></label><label class="mc-dev-field">Seme del mondo <input id="devWorldSeed" maxlength="128" value="${esc(devDraft.seed)}"></label></div><p>Solo nuova partita. Regione iniziale r1. Territorio, depositi e fauna derivano dal generatore; modifiche dirette non supportate.</p>`)+
   box('Tempo e popolazione',`<label class="mc-dev-check mc-dev-population">Abitanti iniziali <input id="devInitialPopulation" type="number" min="1" max="2000" step="1" value="${devDraft.population}"></label><p>Solo nuova partita. Alba iniziale 1. Il motore genera le coorti; data e composizione demografica avanzate non sono configurabili.</p>`,true)+
-  box('Risorse e scorte',`<p>Applicabili anche al campo abitato della partita corrente. Le alternative sono profili sintetici proposti per la revisione.</p><label class="mc-dev-field mc-dev-profile">Profilo iniziale <select id="devResourceProfile"><option value="">Personalizzate</option><option value="normale">Normali</option><option value="scarso">Scarse</option><option value="abbondante">Abbondanti</option></select></label><h3>Scorte generali</h3>${grid(stock('food','Alimenti totali di base')+stock('wood','Legname')+stock('material','Materiali comuni'),3)}<h3>Categorie alimentari</h3><p><strong>Vuoto:</strong> mantiene la quantità derivata dal profilo e dalla composizione iniziale. <strong>Zero:</strong> azzera la categoria. <strong>Valore positivo:</strong> sostituisce la quantità.</p>${grid(categories)}<p>Altre scorte e ledger specializzati richiedono un adattatore.</p>`)+
+  box('Risorse e scorte',`<p>Applicabili anche al campo abitato della partita corrente. Le alternative sono profili sintetici proposti per la revisione.</p><label class="mc-dev-field mc-dev-profile">Profilo iniziale <select id="devResourceProfile"><option value="">Personalizzate</option><option value="normale">Normali</option><option value="scarso">Scarse</option><option value="abbondante">Abbondanti</option></select></label><h3>Scorte generali</h3>${grid(stock('food','Alimenti totali di base')+stock('wood','Legname')+stock('material','Materiali comuni'),3)}<h3>Categorie alimentari</h3><p><strong>Vuoto:</strong> mantiene la quantità derivata dal profilo e dalla composizione iniziale. <strong>Zero:</strong> azzera la categoria. <strong>Valore positivo:</strong> sostituisce la quantità.</p>${grid(categories)}<p>Altre scorte e ledger specializzati richiedono un adattatore.</p>`,!!devEventSuggestion?.suggested.resources)+
   box('Lavoro e attrezzature',grid(skills,3)+'<p>Direttive, attrezzature e pratica storica non sono ancora configurabili qui.</p>')+
   box('Costruzioni e infrastrutture','<p>Inizializzazione personalizzata non supportata.</p>')+
   box('Conoscenze e tecnologie',`<p>Seleziona esplicitamente le tecnologie da acquisire.</p><h3>Tecnologie acquisite</h3>${grid(tech)}<h3>Conoscenze botaniche e sementi</h3>${plants}<label class="mc-dev-check">Autorizza esperimento Semina intenzionale <input type="checkbox" id="devConfigAuthorize" ${devDraft.authorize?'checked':''}></label>`)+
@@ -297,16 +301,34 @@ function applyDeveloperSetup(initializing=false){
  if(Object.values(d.seeds).some(n=>n>0))FoodLotEngine.sync(r);
  if(d.authorize){const tech=TechnologyEngine.ensure('semina-intenzionale');if(tech)tech.experimentAvailable=true;}
  document.getElementById('devBanner').hidden=false;
+ if(initializing&&devEventSuggestion)S.devConfiguration.eventTarget={id:devEventSuggestion.eventId,origin:'atlas'};
  if(!initializing){renderAll();save(true);}return true;
 }
-function closeDeveloperSetup(){document.getElementById('devSetupScreen').hidden=true;devDraft=null;}
-function developerNextStep(){if(!collectDeveloperSetup())return;document.getElementById('devConfigStatus').textContent=developerFoodSummary();document.querySelectorAll('#devSetupContent input,#devSetupContent select,#devSetupContent button').forEach(x=>x.disabled=true);const buttons=document.querySelector('#devSetupScreen .mc-dev-actions');buttons.innerHTML='<button id="devStartNormal">Nuova partita sviluppatore · partenza normale</button><button class="secondary" id="devStartNew">Nuovo scenario di test · usa configurazione</button><button class="secondary" id="devApplyCurrent">Applica scorte e impostazioni supportate al campo attuale</button><button class="secondary" id="devEditSetup">Modifica configurazione</button>';}
+function developerSuggestionSummary(){
+ const p=devEventSuggestion;
+ if(!p)return '';
+ const rows=p.prerequisites.map(c=>{
+  const field=c.field?.split('.');
+  const value=field?.length===1?devDraft[field[0]]:field?devDraft[field[0]]?.[field[1]]:null;
+  const status=field?'modificabile · draft '+JSON.stringify(value):c.status;
+  return '<li><strong>'+esc(c.id)+'</strong> · '+esc(c.compare||'')+' '+esc(JSON.stringify(c.required))+' ('+esc(c.target)+')'+
+   ' · partita corrente: '+esc(JSON.stringify(c.actual))+' · '+esc(status)+' — '+esc(c.reason)+'</li>';
+ }).join('');
+ return '<section class="mc-dev-section mc-dev-body" id="devEventSuggestion"><h3>Evento bersaglio: '+esc(p.title)+'</h3><p>Suggerimenti sintetici da Atlante. Nessuna attivazione automatica. Il calendario e il dispatcher vanno verificati in partita.</p>'+
+  (p.unsupported.length?'<p>'+esc(p.unsupported.join(' '))+'</p>':'')+'<ul>'+rows+'</ul></section>';
+}
+function refreshDeveloperSuggestion(){
+ const panel=document.getElementById('devEventSuggestion');
+ if(panel)panel.outerHTML=developerSuggestionSummary();
+}
+function closeDeveloperSetup(){devEventSuggestion=null;document.getElementById('devSetupScreen').hidden=true;devDraft=null;}
+function developerNextStep(){if(!collectDeveloperSetup())return;refreshDeveloperSuggestion();document.getElementById('devConfigStatus').textContent=developerFoodSummary();document.querySelectorAll('#devSetupContent input,#devSetupContent select,#devSetupContent button').forEach(x=>x.disabled=true);const buttons=document.querySelector('#devSetupScreen .mc-dev-actions');buttons.innerHTML='<button id="devStartNormal">Nuova partita sviluppatore · partenza normale</button><button class="secondary" id="devStartNew">Nuovo scenario di test · usa configurazione</button><button class="secondary" id="devApplyCurrent">Applica scorte e impostazioni supportate al campo attuale</button><button class="secondary" id="devEditSetup">Modifica configurazione</button>';}
 document.getElementById('devSetupConfirm').addEventListener('click',developerNextStep);
 document.getElementById('devSetupBack').addEventListener('click',()=>{closeDeveloperSetup();if(devSetupFromMenu)mainMenuShow();else showSettings()});
 document.getElementById('devSetupCancel').addEventListener('click',()=>{closeDeveloperSetup();if(devSetupFromMenu)mainMenuShow();else showSettings()});
 document.getElementById('devSetupScreen').addEventListener('click',e=>{
  const id=e.target?.id;
- if(id==='devVerify'){if(collectDeveloperSetup())document.getElementById('devConfigStatus').textContent='Parametri validi. '+developerFoodSummary();return;}
+ if(id==='devVerify'){if(collectDeveloperSetup()){refreshDeveloperSuggestion();document.getElementById('devConfigStatus').textContent='Parametri validi. '+developerFoodSummary();}return;}
  if(id==='devResetProfile'){devDraft=newDeveloperDraft();devDraftBaseline=structuredClone(devDraft);devResourceProfileSelected=false;renderDeveloperSetup();return;}
  if(id==='devSaveProfile'){
   if(!collectDeveloperSetup())return;
