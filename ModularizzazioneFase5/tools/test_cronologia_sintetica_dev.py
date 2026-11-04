@@ -163,11 +163,17 @@ with serve_candidate() as server, sync_playwright() as playwright:
     browser = playwright.chromium.launch()
     context = browser.new_context()
     context.route("**/*", lambda route: route.continue_() if route.request.url.startswith(("http://127.0.0.1:", "file:")) else route.abort())
-    page = context.new_page()
     errors = []
-    page.on('pageerror', lambda error: errors.append(str(error)))
-    page.on('dialog', lambda dialog: dialog.accept())
-    page.goto(f'http://127.0.0.1:{server.server_port}/{OUTPUT.name}')
+    candidate_url = f'http://127.0.0.1:{server.server_port}/{OUTPUT.name}'
+
+    def open_candidate():
+        candidate = context.new_page()
+        candidate.on('pageerror', lambda error: errors.append(str(error)))
+        candidate.on('dialog', lambda dialog: dialog.accept())
+        return candidate
+
+    page = open_candidate()
+    page.goto(candidate_url)
     game = page.frame(name='gameFrame')
     assert game
     snapshot = game.evaluate("""() => {
@@ -1384,8 +1390,18 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert agricultural_run['history']['cycles']>=3 and agricultural_run['history']['harvestedTotal']>0
     assert agricultural_run['tech']['discovered']
     assert all(row['count']==1 and row['status']=='done' for row in agricultural_run['ledger'].values())
-    page.reload()
+    # Reopen on a fresh page in the same browser context. The long simulation's
+    # document can be discarded while native localStorage remains available.
+    print('AGRI riapertura dal salvataggio nel contesto Chromium esistente', flush=True)
+    page.close()
+    page = open_candidate()
+    page.goto(candidate_url, wait_until='commit')
+    page.wait_for_function("""() => {
+      const status=window.MioCivShell?.status();
+      return status?.gameReady && status?.editorReady;
+    }""")
     game = page.frame(name='gameFrame')
+    assert game
     persisted=game.evaluate("""ids=>({history:S.regions.r1.agricultureExperience,
       ledger:Object.fromEntries(ids.map(id=>[id,S.eventLab.ledger[id]])),events:S.unifiedCatalog.events.length})""",
       list(agricultural_run['ledger']))
