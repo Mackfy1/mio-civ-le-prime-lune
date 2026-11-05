@@ -79,12 +79,51 @@ const ProjectCenter={
   if(r.sample)costs.push('Campione alimentare');
   costs.push('Lavoro '+fmt(r.work,2),'Durata '+r.duration+' albe');
   const error=TechnologyAttemptEngine.resourceError(region,r);
-  const sampleMissing=!error&&r.sample&&!TechnologyAttemptEngine.sampleLots(region).length;
+  const sampleMissing=!error&&r.sample&&!TechnologyAttemptEngine.sampleLots(region,x.action?.method||x.method).length;
   const missing=error&&region?amounts.filter(([,need,have])=>(Number(have)||0)<need)
    .map(([label,need,have])=>label+': '+fmt(Number(have)||0,2)+' / '+fmt(need,2)):[];
-  const reason=sampleMissing?'Campione alimentare mancante':missing.length?missing.join(' · '):error;
+  const reason=sampleMissing?this.sampleNotice(region,x.action?.method||x.method):missing.length?missing.join(' · '):error;
   return '<span class="mc-tech-cost">Costo · '+esc(costs.join(' · '))+'</span>'+
    (reason?'<span class="mc-tech-availability">'+esc(reason)+'</span>':'');
+ },
+ foodLabel(category){
+  return ({freshPlants:'Frutti e vegetali',rootsTubers:'Radici e tuberi',nutsOilseeds:'Frutti secchi',
+   seedsGrains:'Semi e cereali',meat:'Carne',fish:'Pesce',milkDairy:'Latte e derivati'})[category]||'Alimento';
+ },
+ sampleDescription(sample){
+  if(!sample?.category)return 'Informazione non registrata';
+  const quality=sample.quality;
+  const condition=!Number.isFinite(quality)?'':quality>=85?'in ottimo stato':quality>=60?'in buono stato':quality>=45?'ancora utilizzabile':'deteriorato';
+  return [this.foodLabel(sample.category),condition].filter(Boolean).join(' — ');
+ },
+ attemptHeading(attempt){
+  return [Number.isInteger(attempt.completedDay)?'Alba '+attempt.completedDay:null,
+   [attempt.sample?.category?this.foodLabel(attempt.sample.category):null,this.methodLabel(attempt.method)].filter(Boolean).join(' · ')].filter(Boolean).join(' — ');
+ },
+ sampleNotice(region,method){
+  if(S.devMode)return TechnologyAttemptEngine.sampleDiagnostic(region,method);
+  const options=TechnologyAttemptEngine.sampleOptions(structuredClone(region),method);
+  if(!options.length)return 'Nessun alimento disponibile nel campo.';
+  return options.some(x=>!x.reason)?'Scegli un campione disponibile.':'Nessun campione adatto. Controlla le provviste qui sotto.';
+ },
+ sampleControl(p,choiceId,index){
+  const x=this.plannedCost(p,choiceId);
+  if(!x?.recipe.sample||!x.region)return '';
+  const options=TechnologyAttemptEngine.sampleOptions(structuredClone(x.region),x.action?.method||x.method);
+  const categories=new Map();
+  for(const row of options.filter(row=>!row.reason)){
+   if(!categories.has(row.lot.category))categories.set(row.lot.category,[]);
+   categories.get(row.lot.category).push(row);
+  }
+  const best=rows=>rows.slice().sort((a,b)=>Number(b.lot.quality)-Number(a.lot.quality)||
+   (Number(b.lot.quantity)-Number(b.lot.reserved||0))-(Number(a.lot.quantity)-Number(a.lot.reserved||0))||
+   Number(b.lot.createdDay||0)-Number(a.lot.createdDay||0))[0];
+  const chosen=[...categories.values()].map(best),stored=p.sampleChoices?.[choiceId];
+  const previous=TechnologyAttemptEngine.ensure(x.region,'conservazione-alimenti').attempts.at(-1)?.sample?.category;
+  const preferred=stored!==undefined?stored:(chosen.find(row=>row.lot.category===previous)||chosen[0])?.token;
+  return '<label class="option-desc">Genere alimentare per questa prova <select class="modal-select" data-sample-choice="'+index+
+   '" data-sample-id="'+esc(choiceId)+'"><option value="">Scegli un genere alimentare</option>'+
+   chosen.map(({lot,token})=>'<option value="'+esc(token)+'"'+(token===preferred?' selected':'')+'>'+esc(this.foodLabel(lot.category))+'</option>').join('')+'</select></label>';
  },
  durationDetails(attempt){
   const elapsed=attempt.actualDuration??attempt.elapsed;
@@ -103,12 +142,69 @@ const ProjectCenter={
    (c.syntheticCost===true?' · dati sintetici di test':'')+'</p>'+
    (Number(c.work)>0?'<p><strong>Lavoro necessario</strong> '+esc(fmt(Number(c.work),2))+'</p>':'');
  },
+ methodLabel(method){
+  return ({sun:'Esposizione al sole','sun-thin':'Sole, pezzi sottili',air:'All’aria','air-raised':'All’aria, su un rialzo',
+   hearth:'Al focolare','hearth-distant':'A distanza dal focolare',sealed:'In un contenitore','sealed-short':'In contenitore, per meno tempo',
+   'bind-edges':'Bordi legati','holes-strip':'Fori e striscia','rigid-fasteners':'Fissaggi rigidi','compress-edges':'Bordi compressi',
+   'spaced-holes':'Fori lontani dal margine','regular-holes':'Fori regolari','thin-strip':'Striscia sottile','different-thickness':'Spessori diversi',
+   'cover-scattered':'Coperture sparse','raise-platforms':'Piattaforme rialzate','move-indoors':'Riparo interno','dig-pit':'Fossa',
+   'central-cover':'Copertura comune','cover-platforms':'Piattaforme coperte','expand-housing':'Alloggi ampliati',
+   'line-pit':'Fossa rivestita','dedicated-raised-covered-space':'Spazio dedicato rialzato e coperto'})[method]||'Informazione non registrata';
+ },
+ diaryFields(attempt){
+  const unknown='Informazione non registrata';
+  const sample=attempt.sample,weather=attempt.environmentSnapshot;
+  const work=[attempt.workCompleted??attempt.workDone,attempt.workRequired];
+  const cost=attempt.cost;
+  return [
+   ['Metodo',this.methodLabel(attempt.method)],
+   ['Inizio',Number.isInteger(attempt.startedDay)?'Alba '+attempt.startedDay:unknown],
+   ['Campione',sample?this.sampleDescription(sample)+(S.devMode&&Number.isFinite(sample.quality)?' · qualità '+fmt(sample.quality,2):''):attempt.technology==='conservazione-alimenti'?unknown:'Materiali della prova'],
+   ['Durata',Number.isFinite(attempt.actualDuration??attempt.elapsed)?(attempt.actualDuration??attempt.elapsed)+' albe':unknown],
+   ['Lavoro svolto / richiesto',work.every(Number.isFinite)?work.map(n=>fmt(n,2)).join(' / '):unknown],
+   ['Condizioni osservate',weather?[Number.isFinite(weather.temperatureC)?fmt(weather.temperatureC,1)+' °C':null,
+     Number.isFinite(weather.relativeHumidityPct)?fmt(weather.relativeHumidityPct,0)+'% umidità':null,
+     Number.isFinite(weather.precipitationMm)?fmt(weather.precipitationMm,1)+' mm di pioggia':null].filter(Boolean).join(' · ')||unknown:unknown],
+   ['Materiali consumati',cost&&['animal','fiber','material','wood','food'].some(key=>Number.isFinite(cost[key]))?
+    ([['Materiali animali','animal'],['Fibre','fiber'],['Materiali comuni','material'],['Legname','wood'],['Campione alimentare','food']]
+     .filter(([,key])=>cost[key]>0).map(([label,key])=>label+(key==='food'&&!S.devMode?'':' '+fmt(cost[key],2))).join(' · ')||'Nessuno'):unknown]
+  ];
+ },
+ diaryDetails(attempt){
+  return this.diaryFields(attempt).map(([label,value])=>'<p><strong>'+esc(label)+'</strong> '+esc(value)+'</p>').join('');
+ },
+ comparisonControls(completed){
+  const entries=completed.filter(x=>!x.unreviewed);
+  if(!entries.some((x,i)=>entries.slice(i+1).some(y=>y.technology===x.technology)))return '';
+  const options='<option value="">Scegli una prova</option>'+entries.map((x,i)=>'<option value="'+i+'">'+
+   esc(this.attemptHeading(x.attempt)+' · '+this.regionLabel(x.region))+'</option>').join('');
+  return '<details class="notice"><summary>Confronta due prove della stessa ricerca</summary>'+
+   '<label>Prima prova <select class="modal-select" data-project-compare="first">'+options+'</select></label>'+
+   '<label>Seconda prova <select class="modal-select" data-project-compare="second">'+options+'</select></label>'+
+   '<div data-project-comparison></div></details>';
+ },
+ compare(first,second){
+  const rows=this.snapshot().completed.filter(x=>!x.unreviewed),a=rows[first],b=rows[second];
+  if(!a||!b||a===b||a.technology!==b.technology)return '<p>Seleziona due prove diverse della stessa ricerca.</p>';
+  const observations=({attempt})=>[...new Set((attempt.observations||[]).map(code=>this.observationLabel(code)).filter(Boolean))];
+  const fields=[a,b].map(x=>this.diaryFields(x.attempt));
+  const observationRows=[a,b].map(observations);
+  const row=(label,left,right)=>'<tr><th scope="row">'+esc(label)+'</th><td>'+left+'</td><td>'+right+'</td></tr>';
+  const list=items=>items.length?'<ul>'+items.map(item=>'<li>'+esc(item)+'</li>').join('')+'</ul>':'—';
+  return '<div class="mc-project-comparison" tabindex="0" role="region" aria-label="Confronto delle prove"><table><thead><tr><th scope="col">Dettaglio</th>'+
+   [a,b].map(x=>'<th scope="col">'+esc(this.attemptHeading(x.attempt))+'<br>'+esc(this.regionLabel(x.region))+'</th>').join('')+
+   '</tr></thead><tbody>'+fields[0].map(([label,value],i)=>row(label,esc(value),esc(fields[1][i][1]))).join('')+
+   row('Risultato',esc(this.outcomeLabel(a.attempt.outcome)),esc(this.outcomeLabel(b.attempt.outcome)))+
+   row('Osservazioni',...observationRows.map(list))+
+   row('Osservazioni presenti solo in questa prova',...observationRows.map((items,i)=>list(items.filter(item=>!observationRows[1-i].includes(item)))))+
+   '</tbody></table></div>';
+ },
  attemptDetails({attempt,unreviewed}){
   if(unreviewed)return '<p>La prova è conclusa. La comunità deve ancora esaminarne il risultato.</p>';
   const obs=Array.isArray(attempt.observations)?[...new Set(attempt.observations.map(x=>this.observationLabel(x)).filter(Boolean))]:[];
   const outcome={useful:'La prova ha dato un risultato utile.',success:'La prova ha dato un risultato utile.',partial:'La prova ha prodotto un risultato parziale.',poor:'La prova non ha dato il risultato sperato.',failed:'La prova non ha dato il risultato sperato.'}[attempt.outcome];
   const confirmed=(attempt.observations||[]).some(x=>typeof x==='string'&&x.endsWith('-confirmed'));
-  return (outcome?'<p><strong>'+esc(outcome)+'</strong></p>':'')+
+  return '<details><summary>Diario della prova</summary>'+this.diaryDetails(attempt)+'</details>'+(outcome?'<p><strong>'+esc(outcome)+'</strong></p>':'')+
    (attempt.narrative?'<p>'+esc(attempt.narrative)+'</p>':'')+
    (obs.length?'<p>La comunità ha osservato</p><ul>'+obs.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+
    (confirmed?'<p>Le prove ripetute hanno confermato un metodo.</p>':'<p>La comunità non ha ancora ottenuto una nuova conferma da questo tentativo.</p>');
@@ -140,8 +236,8 @@ const ProjectCenter={
    h+=suspended.map(x=>{const idx=(S.suspendedTrials||[]).indexOf(x),e=this.record(x);return `<div class="notice"><strong>${esc(e?.title||x.eventId)}</strong><p>${esc(this.contextRegion(x))} · rimandato all’alba ${esc(String(x.suspendedDay??'?'))}</p><p>La comunità attende prima di scegliere una prova.</p><p><strong>Stato</strong> In attesa di una decisione</p><div class="modal-actions"><button class="btn-main" data-project-resume="${idx}" ${S.pending?'disabled':''}>Riprendi</button><button class="btn-outline" data-project-abandon="${idx}" ${S.pending?'disabled':''}>Abbandona</button></div></div>`;}).join('')||'<p>Nessuna prova sospesa.</p>';
   }else{
    h+='<p>Qui la comunità ricorda le decisioni prese, i risultati osservati e le conoscenze acquisite.</p>';
-   if(data.completed.length){h+='<h3>Risultati delle prove materiali</h3>';
-    h+=data.completed.map(entry=>{const {region,technology,attempt}=entry;return `<div class="notice"><strong>${esc(this.technologyLabel(technology))}</strong><p>${esc(this.regionLabel(region))}${Number.isInteger(attempt.completedDay)?' · concluso all’alba '+esc(String(attempt.completedDay)):''}</p>${this.attemptDetails(entry)}</div>`;}).join('');
+   if(data.completed.length){h+='<h3>Risultati delle prove materiali</h3>'+this.comparisonControls(data.completed);
+    h+=data.completed.map(entry=>{const {region,technology,attempt,unreviewed}=entry;return `<div class="notice"><strong>${esc(this.attemptHeading(attempt))}</strong><p>${esc(unreviewed?'Risultato da esaminare':this.outcomeLabel(attempt.outcome))}</p><p>${esc(this.technologyLabel(technology))} · ${esc(this.regionLabel(region))}</p>${this.attemptDetails(entry)}</div>`;}).join('');
    }
    if(data.acquired.length){h+='<h3>Conoscenze tecnologiche effettivamente acquisite</h3>';
     h+=data.acquired.map(x=>`<div class="notice"><strong>${esc(this.technologyLabel(x.technology))}</strong><p>Acquisizione attestata dal motore${x.day===null?'':', alba '+esc(String(x.day))}.</p></div>`).join('');
@@ -173,3 +269,11 @@ document.addEventListener('click',function(event){
  if(t.dataset.projectAbandon!==undefined){SuspendedTrials.abandon(Number(t.dataset.projectAbandon));if(!S.pending)ProjectCenter.show('suspended');}
 },true);
 
+
+document.addEventListener('change',event=>{
+ if(!event.target.dataset.projectCompare)return;
+ const container=event.target.closest('details');
+ const first=container.querySelector('[data-project-compare="first"]').value;
+ const second=container.querySelector('[data-project-compare="second"]').value;
+ container.querySelector('[data-project-comparison]').innerHTML=ProjectCenter.compare(first,second);
+});

@@ -464,6 +464,293 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    S.testScenario=fixture;
    return {handled:true,activated,eventId:id,reason:activated?'':'Evento non idoneo secondo il motore; controllare il rapporto diagnostico.'};
  }
+ const maxScenarioDay=360;
+ const practiceRatios=Object.freeze({crafting:.81,'crafting.animalMaterials':.81,'crafting.fibers':.81,construction:.1});
+ const practiceParameters=['regione.esperienza_lavoro_storica','regione.esperienza_lavoro_recente','regione.albe_pratica_lavoro'];
+ function storageRequirement(c){
+   return c.op==='state.check'&&c.target==='main'&&
+     ['regione.autonomia_alimentare_albe','regione.quota_scorte_protetta'].includes(c.param);
+ }
+ function practiceRequirement(c){
+   return c.op==='state.check'&&c.target==='main'&&c.compare==='gte'&&Object.hasOwn(practiceRatios,c.context)&&
+     practiceParameters.includes(c.param)&&Number.isFinite(c.value)&&c.value>=0;
+ }
+ function calendarRequirement(c){
+   return Number.isSafeInteger(c.value)&&c.value>=1&&c.value<=maxScenarioDay&&
+     (c.op==='day.gte'||(c.op==='state.check'&&c.target==='global'&&c.param==='tempo.alba'&&['gte','eq'].includes(c.compare)));
+ }
+ function draftField(c){
+   const fields={'civ.popolazione':'population','regione.abitanti':'population','civ.cibo_totale':'resources.food',
+     'regione.cibo':'resources.food','regione.legname':'resources.wood','regione.materiali':'resources.material'};
+   if(c.op!=='state.check')return ({'population.gte':'population','stock.food.gte':'resources.food',
+     'stock.wood.gte':'resources.wood','stock.material.gte':'resources.material'})[c.op];
+   if(c.target!==(c.param?.startsWith('regione.')?'main':'global'))return;
+   return fields[c.param];
+ }
+ function scenarioSupported(event){
+   return !!event&&event.mode==='registry'&&!event.triggerSource&&!Object.hasOwn(NativeSlotRegistry,event.id)&&
+     ['decision','discovery'].includes(event.delivery);
+ }
+ const trueRequirement=(c,param)=>c.op==='state.check'&&c.target==='global'&&c.param===param&&c.compare==='eq'&&c.value===true;
+ const cropReplayParams=['civ.agri_field_active','civ.agri_germination_observed','civ.agri_water_soil_observed','civ.agri_field_mature'];
+ function decayRequirement(c){
+   return c.op==='state.check'&&c.target==='main'&&c.param==='regione.esperienza_conservazione_albe'&&
+     c.compare==='gte'&&Number.isInteger(c.value)&&c.value>=1&&c.value<=15;
+ }
+ const shelterParams=['costruiti','lavoro','albe_occupazione','smontati','albe_smontaggio','materiali_recuperati','albe_recupero'];
+ function shelterRequirement(c){
+   return c.op==='state.check'&&c.target==='main'&&c.compare==='gte'&&Number.isFinite(c.value)&&c.value>=0&&
+     (c.param==='regione.ripari_capacita'||shelterParams.some(key=>c.param==='regione.esperienza_ripari_'+key));
+ }
+ const scenarioAdapters=[
+   {id:'dev-clock',supports:calendarRequirement,apply:prepareCalendar},
+   {id:'dev-opening-stocks',supports:()=>false,needed:needsOpeningStocks,apply:prepareOpeningStocks},
+   {id:'dev-work-history',supports:practiceRequirement,apply:prepareWorkHistory},
+   {id:'dev-food-decay',supports:decayRequirement,apply:prepareFoodDecay},
+   {id:'dev-crop-replay',supports:c=>cropReplayParams.some(param=>trueRequirement(c,param)),apply:prepareCrop},
+   {id:'dev-saline-observation',supports:c=>trueRequirement(c,'civ.sale_source_known'),apply:prepareSalineObservation},
+   {id:'dev-shelter-replay',supports:shelterRequirement,apply:prepareShelters},
+   {id:'storage-at-start',supports:storageRequirement,apply:prepareStorage}
+ ];
+ function unsupportedScenarioReason(event){
+   if(!event)return 'Evento assente dal catalogo installato.';
+   if(event.triggerSource)return 'Il segnale '+event.triggerSource+' deve essere prodotto dal motore di origine.';
+   if(Object.hasOwn(NativeSlotRegistry,event.id))return 'Slot nativo gestito dal motore di origine.';
+   return 'Evento senza una finestra di decisione o scoperta del dispatcher.';
+ }
+ function scenarioAdapter(event,c){
+   if(!scenarioSupported(event)||event.conditionMode==='or')return null;
+   return scenarioAdapters.find(a=>a.supports(c))?.id??null;
+ }
+ function replaySyntheticPractice(region,{eventId,regionId,startDay,endDay,rows}){
+   if(typeof eventId!=='string'||!eventId||region.id!==regionId||
+      !Number.isSafeInteger(startDay)||!Number.isSafeInteger(endDay)||startDay<1||
+      endDay<startDay||endDay!==S.day||!rows.length)return false;
+   const days=new Map();
+   for(const {day,key,work,availableWork} of rows){
+     if(!Number.isSafeInteger(day)||day<startDay||day>endDay||!Object.hasOwn(practiceRatios,key)||
+        !Number.isFinite(work)||!Number.isFinite(availableWork)||work<0||availableWork<=0||work>availableWork)return false;
+     const entries=days.get(day)||new Map();
+     if(entries.has(key))return false;
+     entries.set(key,{work,availableWork});
+     days.set(day,entries);
+   }
+   for(const entries of days.values()){
+     const general=entries.get('crafting');
+     if(!general||[...entries.values()].some(row=>row.availableWork!==general.availableWork||row.work>general.work))return false;
+     // La costruzione e le due specializzazioni sono sottoinsiemi della pratica artigiana.
+     }
+   try{
+     for(const day of [...days.keys()].sort((a,b)=>a-b)){
+       S.day=day;
+       for(const [key,{work,availableWork}] of days.get(day))NormalizedPracticeEngine.add(region,key,work,availableWork);
+     }
+     const practice=NormalizedPracticeEngine.ensure(region);
+     practice.recent=practice.recent.filter(row=>row.day>endDay-90);
+     return true;
+   }finally{S.day=endDay;}
+ }
+ function needsOpeningStocks(event){
+   const r=TechnologyAttemptEngine.main(S);
+   return event.conditionMode!=='or'&&event.id==='cucitura-pelli-primo-tentativo'&&r&&!SewingProbabilityEngine.materialsReady(r);
+ }
+ function prepareOpeningStocks(_event,conditions,initial,_startDay,target){
+   const r=TechnologyAttemptEngine.main(S);
+   if(target.manualResources?.includes('material')||!(r.material>0))return {reason:'Materiali manuali prioritari. Nessuna scorta iniziale aggiunta.'};
+   if(!initial.checks.some((check,i)=>check.pass&&conditions[i].param==='regione.attrezzature_artigiano_disponibili'))
+     return {reason:'Attrezzature da artigiano insufficienti per la dotazione iniziale.'};
+   const recipe=TechnologyAttemptEngine.recipe('cucitura-pelli','holes-strip');
+   const animal=Math.max(0,2*recipe.animal-(Number(r.animalMaterial)||0));
+   const fibers=Math.max(0,2*recipe.fiber-(Number(r.fibers)||0));
+   // L'inventario totale include la componente animale. Il legname e i materiali comuni restano invariati.
+   r.material+=animal;
+   r.animalMaterial=(Number(r.animalMaterial)||0)+animal;
+   const history=FiberEngine.ensure(r);
+   r.fibers+=fibers;
+   history.obtained+=fibers;
+   if(!SewingProbabilityEngine.materialsReady(r)||r.animalMaterial>r.material)
+     return {reason:'La ricetta originale non conferma la dotazione di apertura.'};
+   return {regionId:r.id,day:S.day,source:'dotazione iniziale sintetica',animal,fibers};
+ }
+ function setScenarioDay(day,redateLots=true){
+   if(S.iteration!==0||!Number.isSafeInteger(day)||day<S.day||day>maxScenarioDay)return false;
+   for(let next=S.day+1;next<=day;next++)EnvironmentEngine.step(S.environment,S.world,next);
+   S.day=day;
+   S.demographySeason=DemographySeasonEngine.initial();
+   for(const r of Object.values(S.regions)){
+     r.civ.ageShiftedDay=day;
+     if(r.lastObserved>=1)r.lastObserved=day;
+     if(redateLots)for(const lot of r.foodLots||[])lot.createdDay=day;
+   }
+   return true;
+ }
+ function prepareCalendar(_event,conditions){
+   const day=Math.max(S.day,...conditions.filter(calendarRequirement).map(c=>c.value));
+   return setScenarioDay(day)?{day}: {reason:'Data iniziale incompatibile con il nuovo scenario.'};
+ }
+ function prepareWorkHistory(event,conditions,initial,startDay){
+   const region=TechnologyAttemptEngine.main(S);
+   if(startDay!==1||S.iteration!==0)return {reason:'La cronologia richiede un nuovo scenario all’alba 1.'};
+   if(!region)return {reason:'Nessuna comunità per la cronologia.'};
+   const requirements=conditions.filter(practiceRequirement);
+   const keys=new Set(['crafting',...requirements.map(c=>c.context)]);
+   if((keys.has('crafting.animalMaterials')&&!(region.animalMaterial>0))||(keys.has('crafting.fibers')&&!(region.fibers>0))||
+      (event.id==='cucitura-pelli-primo-tentativo'&&!SewingProbabilityEngine.materialsReady(region)))
+     return {reason:'Scorte insufficienti: servono materiali animali e fibre già presenti. Il preparatore non li genera.'};
+   const tools=conditions.findIndex(c=>c.param==='regione.attrezzature_artigiano_disponibili');
+   if(tools>=0&&!initial.checks[tools]?.pass)return {reason:'Attrezzature da artigiano insufficienti. Nessuna attrezzatura viene aggiunta.'};
+   if(keys.has('construction')&&!(region.wood>0&&region.material>0))
+     return {reason:'Legname o materiali insufficienti per rappresentare pratica di costruzione.'};
+   const civ=CivEngine.ensure(region);
+   const availableWork=CivEngine.workers(civ)*clamp(.9+civ.morale/500,.9,1.1);
+   if(!Number.isFinite(availableWork)||availableWork<=0||region.normalizedPractice?.recent?.length||
+      Object.values(region.normalizedPractice?.historical||{}).some(n=>n>0)||
+      Object.values(region.normalizedPractice?.days||{}).some(n=>n>0))
+     return {reason:'Lavoro non disponibile o cronologia già presente.'};
+   const days=Math.max(1,...requirements.map(c=>c.param===practiceParameters[2]?Math.ceil(c.value):
+     Math.floor(c.value/practiceRatios[c.context])+1));
+   const endDay=Math.max(S.day,days),firstDay=endDay-days+1;
+   if(!setScenarioDay(endDay))return {reason:'La durata richiesta supera il calendario sintetico supportato.'};
+   const rows=Array.from({length:days},(_,i)=>[...keys].map(key=>
+     ({day:firstDay+i,key,work:availableWork*practiceRatios[key],availableWork}))).flat();
+   const fixture={schema:'miociv-dev-work-history/1.0',source:'synthetic',eventId:event.id,regionId:region.id,
+     startDay:firstDay,endDay,rows,reason:'Pratica pregressa sintetica; nessun raccolto, edificio o consumo simulato.'};
+   if(!replaySyntheticPractice(region,fixture))return {reason:'Righe storiche incompatibili con data o lavoro disponibile.'};
+   return {fixture,regionId:region.id,day:S.day};
+ }
+ function prepareFoodDecay(_event,conditions,_initial,_startDay,target){
+   const r=TechnologyAttemptEngine.main(S);
+   if(!r||!(r.food>0)||target.manualFood||target.manualResources?.includes('food'))
+     return {reason:'Servono lotti disponibili e scorte alimentari non fissate manualmente.'};
+   const days=Math.max(...conditions.filter(decayRequirement).map(c=>c.value));
+   if(S.day+days>maxScenarioDay||r.foodPreservationExperience?.observedDays)
+     return {reason:'Cronologia dei lotti incompatibile con il replay.'};
+   const opening=r.food;
+   for(let i=0;i<days;i++){
+     if(!setScenarioDay(S.day+1,false))return {reason:'Calendario del deterioramento incompatibile.'};
+     const civ=CivEngine.ensure(r),environment=EnvironmentEngine.read(S.environment,r.id);
+     const allocation=DedicatedStorageEngine.allocate(r,civ,environment);
+     const loss=FoodLotEngine.decay(r,def(r.id).climate,seasons[season()],{
+       allocation,environment});
+     if(loss.qualityLoss<=1e-8)return {reason:'Il motore non ha prodotto deterioramento osservabile.'};
+     const history=r.foodPreservationExperience??={observedDays:0,lossObserved:0,lastDay:0};
+     history.observedDays++;
+     history.lossObserved+=loss.qualityLoss;
+     history.lastDay=S.day;
+   }
+   const openingSample=TechnologyAttemptEngine.sampleLots(r).length?0:Math.max(.75,r.pop*.025);
+   if(openingSample){
+     FoodLotEngine.add(r,'developer','freshPlants',openingSample);
+     FoodLotEngine.sync(r);
+   }
+   return {regionId:r.id,day:S.day,days,opening,closing:r.food,openingSample,source:'replay del deterioramento dei lotti'};
+ }
+ function prepareCrop(_event,conditions,_initial,_startDay,_target,observe){
+   const r=TechnologyAttemptEngine.main(S),model=r&&(EXCEL_REGION_MODEL.regions[r.id]||def(r.id));
+   if(!r||!model||!['Primavera','Estate'].includes(seasons[season()]))
+     return {reason:'Serve un campo abitato con stagione adatta.'};
+   const eligible=Object.keys(TerritorialCrops.species).filter(id=>BotanicalKnowledge.knows(r.civ,id,'reproduction')&&
+     TerritorialCrops.availableSeeds(r,id)>.009);
+   if(!eligible.length)return {reason:'Servono semi identificati e conoscenza botanica configurati.'};
+   const species=eligible[0],crop=TerritorialCrops.species[species];
+   if(Number(model.piovosita)/crop.waterIdeal<.15||Number(model.fertilita)/crop.fertilityIdeal<.15)
+     return {reason:'Acqua o fertilità insufficienti per la specie disponibile.'};
+   const planted=TerritorialCrops.sow(r,species,Math.min(1,TerritorialCrops.availableSeeds(r,species)));
+   if(!planted.ok)return {reason:planted.reason};
+   const desired=conditions.map((c,i)=>cropReplayParams.some(param=>trueRequirement(c,param))?i:-1).filter(i=>i>=0);
+   const limit=Math.min(S.day+crop.growthDays,maxScenarioDay);
+   let measured=observe();
+   while(!desired.every(i=>measured.checks[i]?.pass)&&S.day<limit){
+     if(!setScenarioDay(S.day+1,false)||!['Primavera','Estate'].includes(seasons[season()]))break;
+     TerritorialCrops.step(r,model,seasons[season()]);
+     measured=observe();
+   }
+   return {regionId:r.id,day:S.day,species,seeds:planted.seeds,source:'replay del campo senza lavoro agricolo aggiunto'};
+ }
+ function prepareSalineObservation(){
+   const candidates=Object.values(S.regions).filter(r=>r.pop>0&&r.ecology?.deposits?.sale?.kind==='brine');
+   const region=candidates.find(r=>recognizeSaltFromExploration(r));
+   return region?{regionId:region.id,day:S.day,source:'ricognizione di una fonte salmastra esistente'}:
+     {reason:'Nessuna fonte salmastra abitata con ricognizione dei materiali sufficiente.'};
+ }
+ function prepareShelters(_event,conditions,_initial,startDay,_target,observe){
+   const r=TechnologyAttemptEngine.main(S);
+   if(!r||startDay!==1||S.iteration!==0)return {reason:'Serve un nuovo campo abitato.'};
+   const c=CivEngine.ensure(r);
+   EquipmentEngine.ensure(c);
+   const target=key=>Math.max(0,...conditions.filter(x=>shelterRequirement(x)&&
+     x.param==='regione.esperienza_ripari_'+key).map(x=>x.value));
+   const capTarget=Math.max(0,...conditions.filter(x=>shelterRequirement(x)&&x.param==='regione.ripari_capacita').map(x=>x.value));
+   const removalDays=Math.max(target('albe_smontaggio'),target('albe_recupero'));
+   const removal=target('smontati'),recovery=target('materiali_recuperati');
+   const dismantling=removal>0||removalDays>0||recovery>0;
+   const lot=c.infrastructureConfig.ripari.capacityLot;
+   const capacityForRemoval=Math.max(removal+lot,(removalDays+1)*lot);
+   const watched=conditions.flatMap((x,i)=>shelterRequirement(x)?[i]:[]);
+   const done=measured=>watched.every(i=>measured.checks[i]?.pass);
+   const savedPriorities=c.craftGroupPriorities,savedDismantleTarget=c.shelterDismantleTarget;
+   c.craftGroupPriorities={...savedPriorities,equipment:0,clothing:0,abitazioni:0};
+   const opening={wood:r.wood,material:r.material};
+   const days=[];
+   const builtTarget=target('costruiti'),workTarget=target('lavoro'),occupiedTarget=target('albe_occupazione');
+   let measured=observe(),removing=false;
+   try{
+     while(!done(measured)&&S.day<maxScenarioDay){
+       const capacity=c.infrastructure.ripari;
+       const hx=c.technologyExperience||{};
+       const needsConstruction=(hx.shelterBuilt||0)<builtTarget||(hx.shelterWork||0)<workTarget;
+       removing||=dismantling&&capacity>=capacityForRemoval&&!needsConstruction&&
+         (hx.shelterOccupiedDays||0)>=occupiedTarget;
+       const constructing=!removing&&(needsConstruction||capacity<capTarget||
+         (dismantling&&capacity<capacityForRemoval)||capacity<=0);
+       if(!setScenarioDay(S.day+1))break;
+       const available=CivEngine.workers(c)*clamp(.9+c.morale/500,.9,1.1);
+       c.shelterDismantleTarget=removing?Math.min(lot,capacity):0;
+       // La quota comune è riservata prima del piano dei mestieri.
+       const common=Math.min(available,c.shelterDismantleTarget*(TechnologyEngine.known('ripari-durevoli')?.14:.28));
+       const dismantled=EquipmentEngine.dismantleShelters(r,c,common);
+       const beforeWear=c.infrastructure.ripari;
+       EquipmentEngine.wearHousing(c);
+       const shelterAfterWear=c.infrastructure.ripari;
+       let craft={};
+       if(constructing){
+         const planned=WorkEngine.plan(r,c,Math.max(0,available-common),seasons[season()]);
+         const shares={artigianato:planned.assignments.artigianato};
+         craft=EquipmentEngine.craft(r,c,shares,EquipmentEngine.prepare(c,shares));
+         if(craft.infrastructureWork.ripari>0)
+           TechnologyEngine.progress('prime-abitazioni',Math.min(.5,craft.infrastructureWork.ripari*.04));
+         else return {reason:'Scorte o lavoro artigiano insufficienti per completare i lotti di ripari.'};
+       }
+       EquipmentEngine.recordExperience(r,c,{craft,dismantling:dismantled,shelterAfterWear,
+         shelterWearToday:Math.max(0,beforeWear-shelterAfterWear)});
+       days.push({day:S.day,capacity:c.infrastructure.ripari,built:Math.max(0,c.infrastructure.ripari-shelterAfterWear),
+         work:craft.infrastructureWork?.ripari||0,woodUsed:craft.woodUsed||0,materialUsed:craft.materialUsed||0,
+         removed:dismantled.removed,commonWork:dismantled.workUsed,woodRecovered:dismantled.wood,materialRecovered:dismantled.material});
+       measured=observe();
+       if(removing&&c.infrastructure.ripari<=0&&!done(measured))
+         return {reason:'Ripari esauriti prima di raggiungere le soglie di smontaggio o recupero.'};
+     }
+   }finally{
+     c.craftGroupPriorities=savedPriorities;
+     c.shelterDismantleTarget=savedDismantleTarget;
+   }
+   if(!done(measured))return {reason:'Soglie dei ripari irraggiungibili entro la cronologia DEV.'};
+   return {regionId:r.id,day:S.day,source:'replay di costruzione, usura e recupero dei ripari',
+     opening,closing:{wood:r.wood,material:r.material},days};
+ }
+ function prepareStorage(){
+   const region=TechnologyAttemptEngine.main(S);
+   if(!region)return {reason:'Nessun campo abitato da misurare.'};
+   const civ=CivEngine.ensure(region),allocation=DedicatedStorageEngine.allocate(region,civ,EnvironmentEngine.read(S.environment,region.id));
+   StoragePressureHistory.record(region,{foodTotal:region.food,dailyNeed:CivEngine.ration(civ),storage:{
+     capacity:allocation.capacity,foodProtected:allocation.food,foodUnprotected:allocation.unprotectedFood}});
+   return {regionId:region.id,day:S.day};
+ }
+ function requirementStatus(check,adapter,phase){
+   if(!check||check.actual===null||check.actual===undefined)return 'non_verificabile';
+   if(check.pass)return phase==='applied'?'predisposto':'gia_soddisfatto';
+   return adapter?(phase==='plan'?'da_predisporre':'non_soddisfatto'):'non_supportato';
+ }
  function prepare(id,mode){
    if(typeof id!=='string'||mode!=='prepare')throw Error('Richiesta di preparazione non valida.');
    const event=S.unifiedCatalog?.events?.find(e=>e.id===id);
@@ -471,7 +758,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    const actual=S;
    let draft;
    try{S=structuredClone(actual);draft=newDeveloperDraft();}finally{S=actual;}
-   const supported=event.mode==='registry'&&!event.triggerSource&&!Object.hasOwn(NativeSlotRegistry,id);
+   const supported=scenarioSupported(event);
    const conditions=event.conditions||[];
    let checks=[];
    if(supported){
@@ -484,25 +771,25 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    const suggestion={schema:'miociv-atlas-developer-suggestion/1.0',eventId:id,title:event.title,mode,origin:'atlas',
      suggested:{},prerequisites:[],unsupported:[]};
    if(!supported)suggestion.unsupported.push('Evento nativo o vincolato a un segnale proprietario: preparazione automatica non supportata.');
+   const technology=announcementTechnology(event),unlock=technology&&announcementUnlockEvent(technology);
+   if(technology&&!chainFamily(event)&&!domainFamily(event)){
+     suggestion.unsupported.push(unlock?'La conoscenza parte dalla scelta canonica in «'+unlock.title+'», poi richiede autorizzazione e lavoro ordinario.':
+       'Il catalogo corrente non offre una scelta per avviare la tecnologia «'+technology+'». L’annuncio richiede che il motore la conosca già.');
+   }
    if(event.conditionMode==='or')suggestion.unsupported.push('Condizioni alternative: nessun ramo viene scelto automaticamente.');
-   const fields={
-     'civ.popolazione':'population','regione.abitanti':'population',
-     'civ.cibo_totale':'resources.food','regione.cibo':'resources.food',
-     'regione.legname':'resources.wood','regione.materiali':'resources.material'
-   };
    const groups=new Map();
    for(const [i,c] of conditions.entries()){
      const named=c.op==='state.check';
      const compare=named?c.compare:c.op?.split('.').at(-1);
      const row={id:c.param||c.op,op:c.op,compare,target:c.target||'global',required:c.value,
-       actual:checks[i]?.actual??null,status:'non_supportato',reason:'Nessun adattatore verificato per questo requisito.'};
+       actual:checks[i]?.actual??null,pass:checks[i]?.pass??null,adapter:scenarioAdapter(event,c),
+       status:requirementStatus(checks[i],scenarioAdapter(event,c),'plan'),reason:'Valutazione della partita corrente; sarà ripetuta nel nuovo scenario.'};
      suggestion.prerequisites.push(row);
      if(c.op==='day.gte'||c.param?.startsWith('tempo.')){
-       row.reason='La data iniziale avanzata non è configurabile in questa fase.';continue;
+       row.reason='La data può essere predisposta negli scenari compatibili.';continue;
      }
      if(!supported||event.conditionMode==='or')continue;
-     const field=named?fields[c.param]:({'population.gte':'population','stock.food.gte':'resources.food',
-       'stock.wood.gte':'resources.wood','stock.material.gte':'resources.material'})[c.op];
+     const field=draftField(c);
      if(!field||!Number.isFinite(c.value)||!['gte','lte','eq'].includes(compare))continue;
      if(named&&row.target!==(c.param.startsWith('regione.')?'main':'global'))continue;
      if(field==='resources.food'&&compare==='eq'&&c.value!==0){
@@ -523,11 +810,70 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
        draft[key][part]=value;
        (suggestion.suggested[key]??={})[part]=value;
      }else draft[key]=suggestion.suggested[key]=value;
-     for(const row of g.rows)Object.assign(row,{field,status:'preparato',reason:'Valore iniziale sintetico, modificabile prima di avviare.'});
+     for(const row of g.rows)Object.assign(row,{field,adapter:'draft',status:row.pass?'gia_soddisfatto':'da_predisporre',reason:'Valore suggerito, modificabile prima di avviare.'});
    }
    if(!validDeveloperDraft(draft))throw Error('I suggerimenti non formano una configurazione valida.');
    showDeveloperSetup(true,draft,suggestion);
    return suggestion;
+ }
+ function prepareScenarioRequirements(event,target,supported){
+   const mode=target.preparationMode==='natural'?'natural':'prepared';
+   const conditions=event?.conditions||[];
+   const plan=conditions.map(c=>({id:c.param||c.op,op:c.op,compare:c.compare??null,target:c.target??null,
+     required:c.value??null,context:c.context??null,adapter:scenarioAdapter(event,c)}));
+   const report={schema:'miociv-scenario-preparation/2.0',eventId:target.id,mode,origin:'atlas',plan,applied:[],skipped:[],historicalFixture:null,
+     validation:{eligible:null,requirements:[],guards:[]},attempt:null};
+   const observe=()=>EventLabRules.preview(event,{day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()});
+   const live=S;
+   try{
+     if(!supported){report.skipped.push({reason:unsupportedScenarioReason(event)});return report;}
+     S=structuredClone(live);
+     const initial=observe();
+     let current=initial;
+     if(S.pending)report.skipped.push({reason:'Decisione già pendente: nessun adattatore applicato.'});
+     else if(mode==='natural')report.skipped.push({reason:'Scenario naturale: nessun adattatore applicato.'});
+     else for(const adapter of scenarioAdapters){
+       if(!adapter.needed?.(event)&&!plan.some((x,i)=>x.adapter===adapter.id&&!current.checks[i]?.pass))continue;
+       const checkpoint=S;
+       S=structuredClone(checkpoint);
+       try{
+         const applied=adapter.apply(event,conditions,current,live.day,target,observe);
+         if(applied.reason)throw Error(applied.reason);
+         const measured=observe();
+         if(!plan.every((x,i)=>x.adapter!==adapter.id||measured.checks[i]?.pass))
+           throw Error('Il lettore originale non conferma tutte le soglie dell’adattatore.');
+         if(!plan.every((x,i)=>!current.checks[i]?.pass||measured.checks[i]?.pass))
+           throw Error('La modifica renderebbe incompatibile un requisito già soddisfatto.');
+         if(adapter.id==='dev-work-history'&&!conditions.every((c,i)=>
+             !(c.op.startsWith('day.')||c.param?.startsWith('tempo.'))||measured.checks[i]?.pass))
+           throw Error('La data della cronologia non soddisfa i requisiti temporali dell’evento.');
+         const {fixture,...summary}=applied;
+         if(fixture)report.historicalFixture=fixture;
+         report.applied.push({id:adapter.id,...summary});
+         current=measured;
+       }catch(error){
+         S=checkpoint;
+         report.skipped.push({id:adapter.id,reason:String(error.message||error)});
+       }
+     }
+     const result=observe();
+     report.validation.eligible=result.eligible;
+     report.validation.requirements=plan.map((x,i)=>({...x,actual:result.checks[i]?.actual??null,
+       pass:result.checks[i]?.pass??null,status:requirementStatus(result.checks[i],x.adapter,
+        report.applied.some(a=>a.id===x.adapter)&&!initial.checks[i]?.pass?'applied':'final')}));
+     if(event.id==='cucitura-pelli-primo-tentativo'){
+       const region=TechnologyAttemptEngine.main(S),ready=!!region&&SewingProbabilityEngine.ready(region);
+       const materials=!!region&&SewingProbabilityEngine.materialsReady(region);
+       report.validation.guards.push({id:'sewing-ready',status:ready?'gia_soddisfatto':region?'non_soddisfatto':'non_verificabile',
+         reason:ready?'Tiro e materiali confermati dal motore.':materials?
+          'Materiali presenti. Manca la disponibilità ottenuta dal tiro durante un’alba di pratica pertinente.':
+          'Mancano materiali idonei o un campo abitato. Nessun tiro viene generato dal preparatore.'});
+     }
+     if(report.applied.length){
+       for(const key of ['day','environment','demographySeason','regions','technologyProgress'])live[key]=S[key];
+     }
+     return report;
+   }finally{S=live;}
  }
  function attemptNewScenario(){
    const config=S.devConfiguration,target=config?.eventTarget;
@@ -535,31 +881,320 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
       target.origin!=='atlas'||target.status!=='pending')return null;
    target.status='attempted';
    target.day=S.day;
-   const event=S.unifiedCatalog?.events?.find(e=>e.id===target.id);
-   if(!event||event.mode!=='registry'||event.triggerSource||Object.hasOwn(NativeSlotRegistry,target.id)||
-      !['decision','discovery'].includes(event.delivery)){
+   const selected=S.unifiedCatalog?.events?.find(e=>e.id===target.id);
+   const family=target.preparationMode==='prepared'&&scenarioSupported(selected)&&chainFamily(selected);
+   const domain=target.preparationMode==='prepared'&&scenarioSupported(selected)&&domainFamily(selected);
+   const readyToSow=domain==='agriculture'&&Object.values(S.regions).some(r=>r.pop>0&&Object.keys(TerritorialCrops.species)
+     .some(id=>r.civ?.plantKnowledge?.[id]?.reproduction&&TerritorialCrops.availableSeeds(r,id)>.009));
+   const technology=target.preparationMode==='prepared'&&announcementTechnology(selected);
+   const unlock=technology&&announcementUnlockEvent(technology);
+   const entry=(family&&chainFamilies[family].start)||(domain&&!readyToSow&&domainChains[domain].entry)||unlock?.id;
+   const event=S.unifiedCatalog?.events?.find(e=>e.id===(entry||target.id))||selected;
+   const dispatchId=event?.id??target.id;
+   const supported=scenarioSupported(event);
+   try{config.scenarioPreparation=prepareScenarioRequirements(event,{...target,id:dispatchId},supported);}
+   catch(error){
+     target.status='error';target.reason='Preparazione interrotta: '+String(error.message||error);return target;
+   }
+   target.day=S.day;
+   const finish=result=>{
+     S.devConfiguration.scenarioPreparation.attempt={status:result.status,day:result.day,
+       reason:result.reason,ledgerId:S.pending?.eventId===dispatchId?S.pending.ledgerId:null,
+       occurrenceKey:S.pending?.eventId===dispatchId?S.pending.occurrenceKey:null};
+     return result;
+   };
+   if(!supported){
      target.status='unsupported';
-     target.reason=!event?'Evento assente dal catalogo installato.':'Evento nativo, con segnale proprietario o senza finestra di decisione.';
-     return target;
+     target.reason=unsupportedScenarioReason(event);
+     return finish(target);
    }
    if(S.pending){
-     target.status='not-eligible';target.reason='Una decisione è già pendente e viene conservata.';return target;
+     target.status='not-eligible';target.reason='Una decisione è già pendente e viene conservata.';return finish(target);
    }
-   const trace={id:target.id};
+   const trace={id:dispatchId};
    try{
      const fired=EventLab.evaluateNow(null,trace);
      // EventLab può sostituire S e salvare la decisione prima di restituire.
      const result=S.devConfiguration.eventTarget;
-     result.status=fired&&S.pending?.eventId===target.id?'activated':trace.error?'error':'not-eligible';
+     result.status=fired&&S.pending?.eventId===dispatchId?'activated':trace.error?'error':'not-eligible';
      result.reason=result.status==='activated'?'Decisione registrata dal dispatcher.':trace.reason||'Evento escluso dai controlli del dispatcher.';
      result.missing=trace.missing||[];
-     return result;
+     return finish(result);
    }catch(error){
      const result=S.devConfiguration.eventTarget;
-     result.status='error';result.reason=String(error.message||error);return result;
+     result.status='error';result.reason=String(error.message||error);return finish(result);
    }
  }
- window.MioCivEventTestV5=Object.freeze({run,activateImportedFixture,prepare,attemptNewScenario});
+ const chainFamilies={
+   'conservazione-alimenti':{start:'conservazione-alimenti-primo-tentativo',branches:TechnologyAttemptEngine.preservationBranches},
+   'cucitura-pelli':{start:'cucitura-pelli-primo-tentativo',branches:['cucitura-pelli']},
+   'depositi-dedicati':{start:'depositi-dedicati-osservazione',branches:['depositi-dedicati']}
+ };
+ function chainActions(event){return (event?.choices||[]).flatMap(c=>c.actions||[]);}
+ const domainChains={
+   agriculture:{entry:'agri-germogli',matches:c=>c.param==='civ.botanica_pronta'||c.param?.startsWith('civ.agri_')},
+   saline:{entry:'sale-tracce-acqua',matches:c=>c.param?.startsWith('civ.sale_')}
+ };
+ function announcementTechnology(event){
+   if(event?.delivery!=='discovery')return null;
+   return (event.conditions||[]).find(c=>c.op==='state.check'&&c.target==='global'&&
+     c.param==='civ.tecnologia_conosciuta'&&c.compare==='eq'&&c.value===true)?.context??null;
+ }
+ function announcementUnlockEvent(technology){
+   return S.unifiedCatalog?.events?.find(e=>scenarioSupported(e)&&chainActions(e)
+     .some(a=>a.op==='technology.experiment.unlock'&&a.technology===technology));
+ }
+ function domainFamily(event){
+   const technology=announcementTechnology(event);
+   if(['semina-intenzionale','coltivazione-semplice'].includes(technology))return 'agriculture';
+   return Object.keys(domainChains).find(key=>(event?.conditions||[]).some(domainChains[key].matches));
+ }
+ function isSalineTarget(id){
+   return domainFamily(S.unifiedCatalog?.events?.find(e=>e.id===id))==='saline';
+ }
+ function domainContext(){
+   const cfg=S.devConfiguration,target=cfg?.eventTarget;
+   if(!S.devMode||!cfg?.synthetic||cfg.appliedTo!=='new'||target?.origin!=='atlas'||target.preparationMode!=='prepared')return null;
+   const event=S.unifiedCatalog?.events?.find(e=>e.id===target.id),domain=domainFamily(event);
+   const region=domain==='saline'?SaltEvaporationEngine.main(S):domain==='agriculture'?TechnologyAttemptEngine.main(S):null;
+   return domain?{domain,event,region}:null;
+ }
+ function domainStatus(ctx){
+   const {domain,region}=ctx;
+   if(domain==='saline'){
+     const research=region?.saltResearch;
+     return {family:domain,entry:domainChains[domain].entry,regionId:region?.id,
+       phase:research?.active?'active':research?.known?'discovered':research?.trials?.length?'done-reviewed':'awaiting-start',
+       lastMethod:research?.active?.method??research?.trials?.at(-1)?.method,
+       lastOutcome:research?.trials?.length?'Residuo: '+fmt(research.trials.at(-1).residue,2):null,
+       instruction:region?'Le prove usano la fonte salmastra del campo. Le scelte e le ripetizioni passano dal catalogo.':
+         'Serve un campo abitato con salamoia canonica riconosciuta.'};
+   }
+   const fields=Object.values(region?.fieldCrops||{});
+   const history=region?.agricultureExperience;
+   const observed=Object.values(region?.civ?.botanicalObservationDays||{});
+   const weather=region&&EnvironmentEngine.read(S.environment,region.id);
+   const seeds=region?Object.keys(TerritorialCrops.species).map(id=>({
+     id,amount:(region.foodLots||[]).filter(l=>l.speciesId===id&&l.category==='seedsGrains'&&l.method==='fresh')
+       .reduce((n,l)=>n+l.quantity,0),
+     reproduction:region.civ?.plantKnowledge?.[id]?.reproduction===true
+   })):[];
+   const fieldDetails=fields.map(f=>{
+     const species=TerritorialCrops.species[f.speciesId];
+     return {name:BotanicalSpeciesCatalog[f.speciesId]?.name??f.speciesId,age:f.age,
+       growth:species?.growthDays,harvestSeason:species?.harvestSeason,careDays:f.careDays,
+       careWork:f.lastCare?.work,careRequired:f.lastCare?.required,
+       pressure:Math.max(0,...Object.values(f.pressures||{}))};
+   });
+   return {family:domain,entry:domainChains[domain].entry,regionId:region?.id,
+     phase:fields.length?'active':history?.cycles?'done-reviewed':'awaiting-start',
+     ordinary:true,detail:'Albe di osservazione: '+Math.max(0,...observed)+
+       ' · Campi: '+fields.length+' · Cicli conclusi: '+(history?.cycles||0)+
+       ' · Raccolto registrato: '+fmt(history?.harvestedTotal||0,2),
+     fields:fieldDetails,seeds,weather,canWaitForHarvest:fields.some(f=>f.age===TerritorialCrops.species[f.speciesId]?.growthDays-1),missing:agriculturalGoalChecks(ctx.event),
+     jobs:(S.agriculturalInterventions||[]).filter(j=>j.regionId===region?.id&&j.status==='pending')
+       .map(j=>({mode:j.mode,work:j.workDone,required:j.workRequired})),
+     instruction:fields.length?'Avanza con tick ordinari: i campi usano lavoro, meteo e direttive. Una decisione, la vigilia della maturazione o la fine di un campo fermano il gruppo di albe.':
+       'Usa le albe ordinarie per osservare le piante. Dopo l’autorizzazione, semina semi identificati in una finestra adatta.'};
+ }
+ function agriculturalGoalChecks(event){
+   const live=S;
+   try{
+     S=structuredClone(live);
+     return EventLabRules.preview(event,{day:S.day,population:populations(),morale:S.morale,
+       stock:UnifiedCatalogFacts55.stocks()}).checks.filter(check=>!check.pass)
+       .map(check=>({label:check.op,actual:check.actual,required:check.target}));
+   }finally{S=live;}
+ }
+ function advanceAgriculture(){
+   const ctx=domainContext();
+   if(ctx?.domain!=='agriculture'||!ctx.region||!canSave()||S.expeditionReports?.length)return false;
+   const id=ctx.region.id;
+   const fields=Object.keys(ctx.region.fieldCrops||{});
+   for(let i=0;i<7;i++){
+     if(!tick()||!S.regions[id]?.pop)break;
+     const current=S.regions[id].fieldCrops||{};
+     if(fields.some(key=>!current[key]||current[key].age===TerritorialCrops.species[key]?.growthDays-1))break;
+   }
+   return save(true);
+ }
+ function waitForAgriculturalHarvest(){
+   const ctx=domainContext();
+   if(ctx?.domain!=='agriculture'||!ctx.region||!canSave()||S.expeditionReports?.length)return false;
+   const r=ctx.region;
+   if(!Object.values(r.fieldCrops||{}).some(f=>f.age===TerritorialCrops.species[f.speciesId]?.growthDays-1))return false;
+   const local=r.local;
+   // Scelta esplicita di direttiva locale per un solo tick, prima della mietitura.
+   r.local={...local,priorities:{...local?.priorities,coltivazione:0}};
+   try{tick();}finally{S.regions[r.id].local=local;}
+   return save(true);
+ }
+ function chainFamily(event){
+   const actions=chainActions(event);
+   const technology=announcementTechnology(event);
+   return Object.keys(chainFamilies).find(id=>chainFamilies[id].branches.includes(technology)||actions.some(a=>
+     (['technology.attempt.start','technology.attempt.review'].includes(a.op)&&a.technology===id)||
+     (a.op==='technology.discover'&&chainFamilies[id].branches.includes(a.technology))));
+ }
+ function chainContext(){
+   const config=S.devConfiguration,target=config?.eventTarget;
+   if(!S.devMode||!config?.synthetic||config.appliedTo!=='new'||target?.origin!=='atlas'||
+      target.preparationMode!=='prepared')return null;
+   const family=chainFamily(S.unifiedCatalog?.events?.find(e=>e.id===target.id));
+   const region=family&&TechnologyAttemptEngine.focus(S,family);
+   return region?.pop>0?{family,region,track:region.technologyAttempts?.[family]}:null;
+ }
+ function chainStatus(){
+   const domain=domainContext();
+   if(domain)return domainStatus(domain);
+   const ctx=chainContext();
+   if(!ctx)return null;
+   const {family,region,track}=ctx;
+   const branches=chainFamilies[family].branches;
+   const known=id=>S.technologyProgress?.[id]?.discovered;
+   const phase=track?.active?'active':track?.lastAttemptReviewed===false?'done-unreviewed':
+     branches.some(id=>track?.confirmed?.[id]&&!known(id))?'confirmed':
+     branches.some(id=>track?.confirmed?.[id]&&known(id))?'discovered':
+     track?.attempts?.length?'done-reviewed':'awaiting-start';
+   return {family,regionId:region.id,phase,entry:chainFamilies[family].start,
+     lastMethod:track?.active?.method??track?.attempts?.at(-1)?.method??null,
+     lastOutcome:track?.lastAttemptReviewed===true?track.attempts?.at(-1)?.outcome??null:null};
+ }
+ function advanceChain(){
+   const live=S;
+   let published=false;
+   if(!canSave()||S.expeditionReports?.length)return {ok:false,reason:'Risolvi la decisione o il rapporto pendente.'};
+   if(daySeason()===90)return {ok:false,reason:'Il cambio di stagione richiede un’alba ordinaria.'};
+   try{
+     S=structuredClone(live);
+     const domain=domainContext();
+     if(domain&&domain.domain!=='saline')return {ok:false,reason:'Il lavoro agricolo richiede un’alba ordinaria.'};
+     const ctx=chainContext(),attempt=domain?.region?.saltResearch?.active??ctx?.track?.active;
+     if(domain?.domain==='saline'&&(!domain.region||Object.values(S.regions).some(r=>r.id!==domain.region.id&&r.saltResearch?.active)))
+       return {ok:false,reason:'Fonte non disponibile o altra prova salina in corso.'};
+     if(!attempt)return {ok:false,reason:'Nessun tentativo attivo nello scenario DEV predisposto.'};
+     const region=domain?.region??ctx.region,family=ctx?.family;
+     if(Object.values(S.regions).some(r=>Object.entries(r.technologyAttempts||{}).some(([id,t])=>
+       t.active&&(r.id!==region.id||id!==family)))||['expeditions','transfers','migrations'].some(key=>S[key]?.length))
+       return {ok:false,reason:'Altre attività dipendono dal calendario. Usa l’avanzamento ordinario.'};
+     S.day++;
+     EnvironmentEngine.step(S.environment,S.world,S.day);
+     const civ=CivEngine.ensure(region);
+     if(domain){
+       const available=CivEngine.workers(civ)*clamp(.9+civ.morale/500,.9,1.1);
+       if(civ.shelterDismantleTarget>0||civ.predatorInterruptions?.some(x=>x.until>=S.day))
+         return {ok:false,reason:'Il lavoro comune richiede un’alba ordinaria.'};
+       const used=SaltEvaporationEngine.reserve(region,S.day,available*.12);
+       if(!(used>0))return {ok:false,reason:'Lavoro o materiali insufficienti per la prova salina.'};
+       const next=S;
+       S=live;
+       if(!ProjectCenter.persist(next))return {ok:false,reason:'Salvataggio non riuscito. Nessuna alba applicata.'};
+       published=true;
+       return {ok:true,day:next.day,workUsed:used,phase:region.saltResearch.active?'active':'done-reviewed',
+         reason:'Alba di prova salina registrata.'};
+     }
+     const remaining=attempt.workRequired-attempt.workDone;
+     let work=0;
+     if(remaining>1e-9){
+       if(civ.shelterDismantleTarget>0||civ.predatorInterruptions?.some(x=>x.until>=S.day)||region.saltResearch?.active)
+         return {ok:false,reason:'Altre attività o interruzioni incidono sul lavoro. Usa un’alba ordinaria.'};
+       const available=CivEngine.workers(civ)*clamp(.9+civ.morale/500,.9,1.1);
+       work=WorkEngine.plan(region,civ,available,seasons[season()]).assignments.artigianato||0;
+       if(work<=0)return {ok:false,reason:'Nessun lavoro artigiano disponibile secondo le direttive correnti.'};
+     }
+     const {workUsed}=TechnologyAttemptEngine.stepRegion(region,{artigianato:work});
+     const phase=chainStatus()?.phase;
+     if(!['active','done-unreviewed'].includes(phase))
+       return {ok:false,reason:'Il motore non ha restituito una fase valida.'};
+     const next=S;
+     S=live;
+     if(!ProjectCenter.persist(next))return {ok:false,reason:'Salvataggio non riuscito. Nessuna alba applicata.'};
+     published=true;
+     return {ok:true,day:next.day,workUsed,phase,reason:phase==='active'?'Alba di prova registrata.':'Esito da esaminare con la decisione canonica.'};
+   }catch(error){return {ok:false,reason:String(error.message||error)};}
+   finally{if(!published)S=live;}
+ }
+ function openChainDecision(){
+   const live=S;
+   if(!canSave())return {ok:false,reason:'Completa prima la decisione pendente.'};
+   let eventId;
+   try{
+     S=structuredClone(live);
+     const domain=domainContext();
+     if(domain){
+       const facts={day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()};
+       const eligible=S.unifiedCatalog.events.filter(e=>scenarioSupported(e)&&domainFamily(e)===domain.domain&&
+         !S.suspendedTrials?.some(p=>(p.eventId??p.pending?.eventId)===e.id)&&
+         EventLabRules.preview(e,facts).eligible&&EventSchedule59.assess(e,S.eventLab.ledger[e.id],S.day,S.world.seed).eligible);
+       const milestone=domain.domain==='saline'&&eligible.find(e=>chainActions(e).some(a=>a.op==='salt.technique.adopt'));
+       eventId=eligible.find(e=>e.id===domain.event.id)?.id||(milestone&&milestone.id)||eligible[0]?.id;
+       if(!eventId)return {ok:false,reason:domainStatus(domain).instruction};
+     }else{
+     const ctx=chainContext(),phase=chainStatus()?.phase;
+     if(!ctx||!['awaiting-start','done-unreviewed','done-reviewed','confirmed','discovered'].includes(phase))
+       return {ok:false,reason:'Nessuna decisione da aprire in questa fase.'};
+     const family=chainFamilies[ctx.family];
+     const facts={day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()};
+     let candidates=(S.unifiedCatalog?.events||[]).filter(event=>{
+       if(!scenarioSupported(event)||chainFamily(event)!==ctx.family||
+          S.suspendedTrials?.some(p=>(p.eventId??p.pending?.eventId)===event.id))return false;
+       const actions=chainActions(event);
+       const matches=phase==='discovered'?family.branches.includes(announcementTechnology(event)):
+         phase==='done-unreviewed'?
+           (ctx.family==='conservazione-alimenti'&&
+            ctx.track.confirmed?.[ctx.track.attempts.at(-1)?.branch]&&
+            !TechnologyEngine.known(ctx.track.attempts.at(-1)?.branch,S)
+             ?event.id==='conservazione-consolidamento-'+ctx.track.attempts.at(-1).branch
+             :actions.some(a=>a.op==='technology.attempt.review'&&a.technology===ctx.family)):
+         phase==='confirmed'?
+           (ctx.family==='conservazione-alimenti'
+             ?family.branches.some(id=>ctx.track.confirmed?.[id]&&!TechnologyEngine.known(id,S)&&event.id==='conservazione-consolidamento-'+id)
+             :actions.some(a=>a.op==='technology.discover'&&family.branches.includes(a.technology)&&ctx.track.confirmed?.[a.technology])):
+         actions.some(a=>a.op==='technology.attempt.start'&&a.technology===ctx.family)&&
+           !actions.some(a=>a.op==='technology.attempt.review');
+       return matches&&EventLabRules.preview(event,facts).eligible;
+     });
+     if(phase==='discovered'){
+       const goal=S.devConfiguration.eventTarget.id;
+       candidates=candidates.filter(e=>e.id===goal&&!EventSchedule59.count(S.eventLab.ledger[e.id]));
+     }
+     if(candidates.length>1&&phase==='done-reviewed')candidates=candidates.filter(e=>e.id!==family.start);
+     if(candidates.length!==1)
+       return {ok:false,reason:'Nessuna decisione canonica univoca. Controlla requisiti e decisioni rinviate.'};
+     eventId=candidates[0].id;
+     }
+   }finally{S=live;}
+   const trace={id:eventId};
+   const fired=EventLab.evaluateNow(null,trace);
+   return {ok:!!fired,eventId:trace.id,reason:fired?'Decisione canonica aperta.':trace.reason||'Decisione non disponibile.'};
+ }
+ function inspectScenarioCoverage(){
+   const live=S;
+   try{
+     return (live.unifiedCatalog?.events||[]).map(event=>{
+       S=structuredClone(live);
+       const supported=scenarioSupported(event);
+       const checks=supported?EventLabRules.preview(event,{
+         day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()
+       }).checks:[];
+       const requirements=(event.conditions||[]).map((c,i)=>({
+         condition:c,pass:checks[i]?.pass??null,adapter:scenarioAdapter(event,c),
+         manual:supported&&event.conditionMode!=='or'?draftField(c)??null:null
+       }));
+       const actions=(event.choices||[]).flatMap(c=>c.actions||[]);
+       const guards=[];
+       if(event.id==='cucitura-pelli-primo-tentativo')guards.push('attrezzature, materiali e tiro originale della cucitura');
+       if(['governo-fondazione','governo-riconoscimento'].includes(event.id))guards.push('contratto istituzionale canonico');
+       if(actions.some(a=>a.op==='social.foreign.adopt'))guards.push('organizzazione collettiva');
+       if(actions.some(a=>a.op==='social.collective.adopt'))guards.push('consuetudini e diritto alimentare');
+       if(actions.some(a=>a.op==='agriculture.intervention.plan'))guards.push('campo agricolo idoneo');
+       if(requirements.some(r=>r.condition.op==='species.match'))guards.push('specie compatibile');
+       if(event.activation?.chance<100)guards.push('probabilità '+event.activation.chance+'%');
+       return {id:event.id,title:event.title,type:event.delivery,supported,signal:event.triggerSource??null,requirements,guards};
+     });
+   }finally{S=live;}
+ }
+ window.MioCivEventTestV5=Object.freeze({run,activateImportedFixture,prepare,attemptNewScenario,inspectScenarioCoverage,chainStatus,advanceChain,openChainDecision,isSalineTarget,advanceAgriculture,waitForAgriculturalHarvest});
  // Separazione per componente: non modificare la API congelata della Fase 4.
 })();
 

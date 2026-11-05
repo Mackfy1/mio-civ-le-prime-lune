@@ -127,6 +127,65 @@ function showPolicyGuide(){
  </ol></div><div class="modal-actions"><button class="btn-main" id="policyGuideClose" type="button">Torna alle politiche</button></div>`;
  openModal(modalShell('GUIDA','Politiche della comunità',body));
 }
+function foodPreservationPanel(){
+ const regions=Object.values(S.regions).filter(r=>r.pop>0);
+ const r=regions.find(r=>r.id===(ui.foodPreservationRegion||ui.selected))||regions[0];
+ if(!r)return '';
+ const pref=FoodLotEngine.policy(r,S.settings);
+ const preview={...r,foodLots:structuredClone(r.foodLots)};
+ const plan=new Map([...FoodLotEngine.treatmentPlan(preview,CivEngine.ration(CivEngine.ensure(r))*.5,S.settings)]
+  .map(row=>[row.category,row]));
+ const status={active:'Attiva',limited:'Limitata',suspended:'Sospesa',waiting:'In attesa di alimenti'};
+ const methods=Object.keys(FoodLotEngine.methods);
+ const rows=FoodLotEngine.treatmentOrder.map(cat=>{
+  const chosen=pref[cat],row=plan.get(cat),last=S.foodPreservationObservations?.[cat+'|'+chosen];
+  const options=methods.filter(m=>m==='fresh'||m===chosen||FoodLotEngine.methodKnown(m));
+  const climate=def(r.id)?.climate;
+  const context=last?.climate?(last.climate!==climate&&climate?' · osservata in un clima differente ('+last.climate+')':' · clima '+last.climate):'';
+  const experience=last?'Alba '+last.day+' · '+displayName(last.regionId)+' · '+
+   (last.successful?'Conservazione riuscita':'Trattamento fallito')+context+
+   (last.causes?.length?' · '+last.causes.join(' · '):''):'Nessuna applicazione ancora osservata';
+  const technical=last&&S.settings.technical?
+   'Trattato '+fmt(last.input,2)+' · ottenuto '+fmt(last.output,2)+' · perso '+fmt(last.loss,2)+
+   ' · legna '+fmt(last.fuel,2)+' · sale '+fmt(last.salt,2)+
+   (Number.isFinite(last.environment?.temperatureC)?' · '+fmt(last.environment.temperatureC,1)+' °C':'')+
+   (Number.isFinite(last.environment?.relativeHumidityPct)?' · '+fmt(last.environment.relativeHumidityPct,0)+'% umidità':'')+
+   (last.conditions?.length?' · '+last.conditions.map(x=>fmt(x.quantity,2)+' unità, qualità '+fmt(x.quality,1)+', danno '+fmt(x.damage,1)).join(' / '):''):'';
+  return `<div class="region-block"><label for="preserve-${cat}">${esc(ProjectCenter.foodLabel(cat))}</label>
+   <select class="modal-select" id="preserve-${cat}">${options.map(m=>
+    `<option value="${m}" ${m===chosen?'selected':''}>${m==='fresh'?'Nessun trattamento':esc(FoodLotEngine.methods[m].label)}</option>`).join('')}</select>
+   ${row?`<p class="option-desc"><strong>${status[row.state]}</strong>${row.reasons.length?' · '+esc(row.reasons.join(' · ')):''}</p>
+    <p class="option-desc">${esc(experience)}</p>${technical?`<p class="option-desc">${esc(technical)}</p>`:''}`:''}</div>`;
+ }).join('');
+ return `<div class="policy-section" id="policyFoodPreservation"><h3>Trattamenti delle eccedenze</h3>
+  <label for="foodPreservationRegion">Campo</label><select id="foodPreservationRegion" class="modal-select">${regions.map(field=>
+   `<option value="${esc(field.id)}" ${field.id===r.id?'selected':''}>${esc(displayName(field.id))}</option>`).join('')}</select>
+  <p>Le direttive valgono per questo campo. Lo stato indica ciò che è possibile con le scorte attuali. Il trattamento avviene dopo i consumi.</p>
+  ${rows}<button class="btn-main" id="saveFoodPreservation" type="button">Applica direttive di conservazione</button></div>`;
+}
+function storagePriorityPanel(){
+ const regions=Object.values(S.regions).filter(r=>r.pop>0);
+ const r=regions.find(r=>r.id===(ui.storagePriorityRegion||ui.selected))||regions[0];
+ if(!r)return '';
+ const c=CivEngine.ensure(r),order=DedicatedStorageEngine.priorityOrder(r.storagePriorities);
+ const allocation=DedicatedStorageEngine.allocate({...r,foodLots:structuredClone(r.foodLots)},c,EnvironmentEngine.read(S.environment,r.id));
+ const last=c.lastStorage;
+ const quantity=amount=>fmt(amount,S.settings.technical?2:1);
+ const lines=order.map((category,index)=>{
+  const row=allocation.byCategory[category]||{protected:0,exposed:0};
+  const observed=last?.byCategory?.[category];
+  const label=ProjectCenter.foodLabel(category);
+  return `<li><strong>${esc(label)}</strong> · ${quantity(row.protected)} protette · ${quantity(row.exposed)} esposte
+   <button type="button" class="btn-outline" data-storage-priority="${index}" data-step="-1" aria-label="Alza la priorità di ${esc(label)}" ${index===0?'disabled':''}>↑</button>
+   <button type="button" class="btn-outline" data-storage-priority="${index}" data-step="1" aria-label="Abbassa la priorità di ${esc(label)}" ${index===order.length-1?'disabled':''}>↓</button>
+   ${observed&&S.settings.technical?`<small>Prima del deterioramento dell’ultima alba: ${quantity(observed.protected)} protette, ${quantity(observed.exposed)} esposte</small>`:''}</li>`;
+ }).join('');
+ return `<div id="storagePriorityPanel" class="policy-section"><h3>Priorità dei depositi</h3>
+  <label for="storagePriorityRegion">Campo</label><select id="storagePriorityRegion" class="modal-select">${regions.map(field=>
+   `<option value="${esc(field.id)}" ${field.id===r.id?'selected':''}>${esc(displayName(field.id))}</option>`).join('')}</select>
+  <p>Assegnazione sulle scorte attuali · ${quantity(allocation.protectedTotal)} / ${quantity(allocation.capacity)} occupate, di cui ${quantity(allocation.forage)} di foraggio.</p>
+  <p>Le sementi riservate hanno precedenza. Le altre scorte seguono l’ordine qui sotto.</p><ol>${lines}</ol></div>`;
+}
 function showPolicies(guided=false){
  ui.policiesGuided=!!guided;
  const choices=POLICY.filter(([id])=>StockEngine.known(id)).map(([id,label])=>
@@ -156,15 +215,8 @@ function showPolicies(guided=false){
  <p>Le regole valgono in tutti i campi, salvo una scelta locale. Si accantona soltanto il cibo risparmiato nel corso delle albe: il magazzino non viene bloccato per intero. La riserva stagionale (fino a 15 albe) si usa se il cibo ordinario non basta; quella invernale (fino a 45) soltanto durante l’inverno; quella d’emergenza (fino a 30) si apre su tua autorizzazione. Ogni riserva deperisce realmente.</p>
  <div class="policy-list">${choices}</div><p class="option-desc">${esc(stockNote)}</p>
  ${stockRows?`<details class="report-disclosure"><summary>Politiche applicate nei campi</summary><div class="report-disclosure-body">${stockRows}</div></details>`:''}
- ${['essiccazione','affumicatura','salatura','fermentazione'].some(id=>TechnologyEngine.known(id))?`<div class="policy-section" id="policyFoodPreservation"><h3>Trattamenti delle eccedenze</h3>
- <p>Scegli la tecnica abituale per ciascun alimento. Solo le pratiche conosciute sono disponibili; la comunità le applica alle eccedenze, senza sottrarre lavoratori.</p>
- ${[['freshPlants','Frutti e vegetali'],['rootsTubers','Radici e tuberi'],['nutsOilseeds','Frutti secchi'],['seedsGrains','Semi e cereali'],['meat','Carne'],['fish','Pesce'],['milkDairy','Latte e derivati']].map(([cat,label])=>{
- const methods=['fresh',...Object.keys(FoodLotEngine.methods).filter(m=>m!=='fresh'&&FoodLotEngine.methodKnown(m))];
- return `<label for="preserve-${cat}">${label}</label><select class="modal-select" id="preserve-${cat}">
- ${methods.map(m=>`<option value="${m}" ${(S.settings?.foodPreservation?.[cat]||(cat==='freshPlants'?S.settings?.foodPreservation?.vegetal:null)||'fresh')===m?'selected':''}>${m==='fresh'?'Nessun trattamento':FoodLotEngine.methods[m].label}</option>`).join('')}</select>`;
- }).join('')}
- <button class="btn-main" id="saveFoodPreservation" type="button">Applica direttive di conservazione</button>
- </div>`:''}
+ ${foodPreservationPanel()}
+ ${storagePriorityPanel()}
  </section>
  <section class="policy-section" id="policyWoodAllocation"><h3>Destinazione della legna</h3>
  <p>Le direttive sono persistenti. Le attività produttive rispettano le priorità lavorative.</p>
@@ -218,15 +270,42 @@ document.addEventListener('click',e=>{
  S.settings.woodAllocation={general,domestic};
  save();showPolicies();
 });
+document.addEventListener('change',e=>{
+ if(e.target?.id!=='storagePriorityRegion')return;
+ ui.storagePriorityRegion=e.target.value;
+ document.getElementById('storagePriorityPanel').outerHTML=storagePriorityPanel();
+});
+document.addEventListener('click',e=>{
+ const button=e.target.closest?.('[data-storage-priority]');
+ if(!button)return;
+ const r=reg(document.getElementById('storagePriorityRegion')?.value);
+ if(!r||r.pop<=0)return;
+ const order=DedicatedStorageEngine.priorityOrder(r.storagePriorities);
+ const index=Number(button.dataset.storagePriority),next=index+Number(button.dataset.step);
+ if(!Number.isInteger(index)||!order[index]||!order[next])return;
+ [order[index],order[next]]=[order[next],order[index]];
+ r.storagePriorities=order;
+ ui.storagePriorityRegion=r.id;
+ save();
+ document.getElementById('storagePriorityPanel').outerHTML=storagePriorityPanel();
+ document.querySelector('[data-storage-priority="'+next+'"][data-step="'+button.dataset.step+'"]:not(:disabled)')?.focus();
+});
+document.addEventListener('change',e=>{
+ if(e.target?.id!=='foodPreservationRegion')return;
+ ui.foodPreservationRegion=e.target.value;
+ showPolicies(ui.policiesGuided);
+});
 document.addEventListener('click',e=>{
  if(e.target?.id!=='saveFoodPreservation')return;
- if(!S.settings)S.settings={};
- const p={};
- for(const cat of ['freshPlants','rootsTubers','nutsOilseeds','seedsGrains','meat','fish','milkDairy']){
-  const method=document.getElementById('preserve-'+cat)?.value||'fresh';
-  p[cat]=method==='fresh'||FoodLotEngine.methodKnown(method)?method:'fresh';
+ const r=reg(document.getElementById('foodPreservationRegion')?.value);
+ if(!r||r.pop<=0)return;
+ const pref=FoodLotEngine.policy(r,S.settings);
+ for(const cat of FoodLotEngine.treatmentOrder){
+  const method=document.getElementById('preserve-'+cat)?.value;
+  if(method==='fresh'||FoodLotEngine.methodKnown(method))pref[cat]=method;
  }
- S.settings.foodPreservation={...(S.settings.foodPreservation||{}),...p};delete S.settings.foodPreservation.vegetal;save();showPolicies();
+ r.foodPreservation=pref;
+ ui.foodPreservationRegion=r.id;save();showPolicies(ui.policiesGuided);
 });
 document.addEventListener('click',e=>{
  if(e.target?.id!=='saveSeedPolicy')return;

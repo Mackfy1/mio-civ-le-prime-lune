@@ -83,6 +83,23 @@ const EquipmentEngine={
     if(c.shelterDismantleTarget>c.infrastructure.ripari)c.shelterDismantleTarget=c.infrastructure.ripari;
     return result;
   },
+  recordExperience(r,c,{craft,dismantling,shelterAfterWear,shelterWearToday,animalRecovered=0,rough=0}){
+    if(!c.technologyExperience||typeof c.technologyExperience!=='object')c.technologyExperience={};
+    const hx=c.technologyExperience;
+    if(hx.lastDayRecorded===S.day)return;
+    const add=(key,value)=>{hx[key]=Math.max(0,Number(hx[key])||0)+Math.max(0,Number(value)||0);};
+    const built=Math.max(0,(Number(c.infrastructure?.ripari)||0)-shelterAfterWear);
+    const dismantled=Math.max(0,Number(dismantling.removed)||0);
+    const recovered=Math.max(0,Number(dismantling.wood)||0)+Math.max(0,Number(dismantling.material)||0);
+    add('animalRecovered',animalRecovered);
+    add('roughProduced',rough);add('roughDays',rough>1e-9?1:0);
+    add('shelterBuilt',built);add('shelterWork',Math.max(0,Number(craft.infrastructureWork?.ripari)||0));
+    add('shelterDismantled',dismantled);add('dismantleDays',dismantled>1e-9?1:0);
+    add('recoveredMaterials',recovered);add('recoveryDays',recovered>1e-9?1:0);
+    add('shelterWear',shelterWearToday);
+    add('shelterOccupiedDays',r.pop>0&&(Number(c.infrastructure?.ripari)||0)>0?1:0);
+    hx.lastDayRecorded=S.day;
+  },
   infrastructureWork(cap,need,lotCapacity,lotWork,progress){
     const deficit=Math.max(0,need-cap);
     if(deficit<=0||lotCapacity<=0||lotWork<=0)return 0;
