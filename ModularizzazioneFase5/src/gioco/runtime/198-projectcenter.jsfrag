@@ -23,7 +23,21 @@ const ProjectCenter={
   const acquired=Object.entries(state.technologyProgress||{}).filter(([,t])=>t?.discovered===true).map(([technology,t])=>({technology,day:t.discoveredDay??null}));
   return {active,suspended,decisions,attempts,completed,acquired};
  },
- technologyLabel(key){return ({'cucitura-pelli':'Unione delle pelli','depositi-dedicati':'Conservazione nei depositi','conservazione-alimenti':'Conservazione degli alimenti','prime-abitazioni':'Prime abitazioni','ripari-durevoli':'Ripari durevoli'})[key]||'Sperimentazione tecnologica';},
+ technologyLabel(key){return ({'cucitura-pelli':'Unione delle pelli','depositi-dedicati':'Conservazione nei depositi','conservazione-alimenti':'Conservazione degli alimenti','prime-abitazioni':'Prime abitazioni','ripari-durevoli':'Ripari durevoli'})[key]||TechnologyEngine.definitions[key]?.name||'Conoscenza acquisita';},
+ discoveryCard(entry){
+  const event=(S.unifiedCatalog?.events||[]).find(e=>e.delivery==='discovery'&&
+   (EventLab.preservationDiscoveryTechnology(e.id)===entry.technology||
+    (e.actions||[]).some(a=>a.op==='technology.discover'&&a.technology===entry.technology)));
+  const stories={
+   essiccazione:'Dopo prove ripetute, la comunità ha imparato a conservare alcuni alimenti lasciandoli asciugare. La conoscenza viene ora tramandata.',
+   affumicatura:'Dopo prove ripetute presso il focolare, la comunità ha imparato a conservare alcuni alimenti con il fumo. La conoscenza viene ora tramandata.',
+   fermentazione:'Dopo aver osservato e confrontato le trasformazioni dei campioni, la comunità ha imparato a conservare alcuni alimenti nei contenitori. La conoscenza viene ora tramandata.'
+  };
+  const title=event?.title||this.technologyLabel(entry.technology);
+  const story=stories[entry.technology]||'Le esperienze della comunità hanno dato forma a un nuovo sapere, che può ora essere messo in pratica e tramandato.';
+  return '<div class="notice"><strong>'+esc(title)+'</strong><p>'+
+   (entry.day===null?'':'Alba '+esc(String(entry.day))+' — ')+esc(story)+'</p></div>';
+ },
  regionLabel(region){return (region?.id&&officialRegionName(region.id))||'Regione non identificata';},
  contextRegion(p){const id=p?.regionId||p?.fieldTarget?.regionId||p?.pending?.regionId||p?.pending?.fieldTarget?.regionId;return this.regionLabel(id?S.regions?.[id]:null);},
  outcomeLabel(outcome){return ({useful:'Risultato utile',success:'Risultato utile',partial:'Risultato parziale',poor:'Tentativo inefficace',failed:'Tentativo fallito'})[outcome]||'Risultato registrato';},
@@ -110,36 +124,17 @@ const ProjectCenter={
   const x=this.plannedCost(p,choiceId);
   if(!x?.recipe.sample||!x.region)return '';
   const method=x.action?.method||x.method;
-  const options=TechnologyAttemptEngine.sampleOptions(structuredClone(x.region),method);
-  const valid=options.filter(row=>!row.reason);
-  const preferred=p.sampleChoices?.[choiceId]??TechnologyAttemptEngine.defaultSample(valid,S,structuredClone(x.region),'conservazione-alimenti')?.token;
-  const captions=options.map(({lot,reason})=>{
-   const status=!reason?null:!TechnologyAttemptEngine.candidateCategories(method).includes(lot.category)?'inadatto al metodo':
-    lot.method!=='fresh'?'già trattato':lot.quality<45?'deteriorato':lot.reserved&&lot.quantity>.5?'scorta riservata':'quantità insufficiente';
-   return status?this.foodLabel(lot.category)+' — '+status:this.sampleDescription(lot);
-  });
-  const descriptions=options.map(({lot},i)=>{
-   const caption=captions[i],peers=options.filter((_,j)=>captions[j]===caption);
-   if(peers.length===1)return caption;
-   const source=({gathering:'raccolta',hunting:'caccia',fishing:'pesca',livestock:'allevamento',agriculture:'coltivazione'})[lot.source];
-   const days=peers.map(x=>x.lot.createdDay);
-   const age=days.some(day=>day!==lot.createdDay)?
-    (lot.createdDay===Math.max(...days)?'porzione più recente':lot.createdDay===Math.min(...days)?'porzione meno recente':'porzione conservata da qualche tempo'):'';
-   const amount=lot.quantity-lot.reserved;
-   const amounts=peers.map(x=>x.lot.quantity-x.lot.reserved);
-   const size=amounts.some(n=>n!==amount)?
-    (amount===Math.max(...amounts)?'porzione più abbondante':amount===Math.min(...amounts)?'porzione più piccola':'porzione di media entità'):'';
-   return [caption,source,age,size].filter(Boolean).join(' · ');
-  });
-  return '<label class="option-desc">Campione per questa prova <select class="modal-select" data-sample-choice="'+index+
-   '" data-sample-id="'+esc(choiceId)+'"><option value="">Scegli un campione</option>'+
-   options.map(({lot,token,reason},i)=>{
-    const caption=descriptions[i];
-    const peers=descriptions.map((value,j)=>value===caption?j:-1).filter(j=>j>=0);
-    const position=peers.length>1?' · '+'porzione '+String.fromCodePoint(0x41+peers.indexOf(i)%26).repeat(1+Math.floor(peers.indexOf(i)/26)):'';
-    const detail=S.devMode?' title="'+esc(fmt(lot.quantity-lot.reserved,2)+' disponibili · qualità '+fmt(lot.quality,2)+(reason?' · '+reason:''))+'"':'';
-    return '<option value="'+esc(token)+'"'+detail+(reason?' disabled':'')+(token===preferred&&!reason?' selected':'')+'>'+
-     esc(caption+position)+'</option>';
+  const region=structuredClone(x.region);
+  const options=TechnologyAttemptEngine.sampleCategories(region,method);
+  const saved=p.sampleChoices?.[choiceId];
+  const old=TechnologyAttemptEngine.sampleOptions(structuredClone(x.region),method).find(row=>row.token===saved);
+  const preferred=saved===undefined?'category:'+(options[0]?.lot.category||''):
+   saved.startsWith('category:')?saved:old?'category:'+old.lot.category:'';
+  return '<label class="option-desc">Alimento per questa prova <select class="modal-select" data-sample-choice="'+index+
+   '" data-sample-id="'+esc(choiceId)+'"><option value="">Scegli un alimento</option>'+
+   options.map(({lot})=>{
+    const value='category:'+lot.category;
+    return '<option value="'+esc(value)+'"'+(value===preferred?' selected':'')+'>'+esc(this.foodLabel(lot.category))+'</option>';
    }).join('')+'</select></label>';
  },
  durationDetails(attempt){
@@ -256,8 +251,8 @@ const ProjectCenter={
    if(data.completed.length){h+='<h3>Risultati delle prove materiali</h3>'+this.comparisonControls(data.completed);
     h+=data.completed.map(entry=>{const {region,technology,attempt,unreviewed}=entry;return `<div class="notice"><strong>${esc(this.attemptHeading(attempt))}</strong><p>${esc(unreviewed?'Risultato da esaminare':this.outcomeLabel(attempt.outcome))}</p><p>${esc(this.technologyLabel(technology))} · ${esc(this.regionLabel(region))}</p>${this.attemptDetails(entry)}</div>`;}).join('');
    }
-   if(data.acquired.length){h+='<h3>Conoscenze tecnologiche effettivamente acquisite</h3>';
-    h+=data.acquired.map(x=>`<div class="notice"><strong>${esc(this.technologyLabel(x.technology))}</strong><p>Acquisizione attestata dal motore${x.day===null?'':', alba '+esc(String(x.day))}.</p></div>`).join('');
+   if(data.acquired.length){h+='<h3>Conoscenze acquisite</h3>';
+    h+=data.acquired.map(x=>this.discoveryCard(x)).join('');
    }
    if(done.length){h+='<h3>Storico delle decisioni</h3>';
     h+=done.slice().reverse().map(x=>`<div class="notice"><strong>${esc(this.record(x)?.title||x.eventId)}</strong><p>${esc(x.label||x.choiceId||'Prova')} · ${esc(this.contextRegion(x))} · alba ${esc(String(x.day??'?'))} · ${x.status==='abandoned'?'Prova abbandonata':'Decisione eseguita (non equivale a un successo)'}</p></div>`).join('');

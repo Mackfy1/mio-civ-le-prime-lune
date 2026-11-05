@@ -3,7 +3,7 @@
   "source_of_truth": "Gioco/MioCiv_Le_Prime_Lune_Fase5_DEFINITIVO_2026-11-02.html",
   "official_sha256": "c02e340d3ea946af86a7eba1469ac559b8d417f656458b4339811fb9d86e07ee",
   "bytes": 3072645,
-  "output": "dist/MioCiv_RICERCA01_FEEDBACK_CONSERVAZIONE_CANDIDATO_2026-11-05.html",
+  "output": "dist/MioCiv_RICERCA01_INTERFACCIA_POLITICHE_CANDIDATO_2026-11-05.html",
   "parts": [
     "src/00-shell.htmlpart",
     "src/00-style.htmlpart",
@@ -288,9 +288,9 @@
     "src/05-script.htmlpart",
     "src/99-shell.htmlpart"
   ],
-  "release_sha256": "66b74fc35750b1a6474146a2db158a4385fa85d7e9462dcba7337e7b32bf066b",
-  "release_bytes": 3214031,
-  "release_status": "Candidata RICERCA-01, feedback e scoperta della conservazione",
+  "release_sha256": "302bc18b763995d1eda5296a5245bcb705296c5338e4e01532f0e2513e3fc4dd",
+  "release_bytes": 3216481,
+  "release_status": "Candidata RICERCA-01, rifinitura interfaccia e Politiche",
   "release_note": "Candidata compilata dai 282 frammenti. La baseline storica e la release distribuita rimangono descritte dai rispettivi campi ufficiali.",
   "release_serialization": "html-safe-unicode",
   "base_release_sha256": "b5a963968114d80fff487d00ad3fd702078cd9063ba3a41469169d3741b4c49b",

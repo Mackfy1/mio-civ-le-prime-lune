@@ -274,6 +274,15 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
 .policy-hub .policy-section h4{font:600 15px Georgia,serif;color:#4a634c;margin:12px 0 6px}
 .policy-hub .policy-section .policy-list{margin:12px 0}
 .policy-hub .policy-section .option-desc{margin-top:9px}
+.policy-hub details.policy-group{margin:8px 0;padding:0;border:1px solid #c7b793;border-radius:6px;background:#faf5e9}
+.policy-hub .policy-group>summary{padding:12px 14px;cursor:pointer;font:600 18px Georgia,serif;color:#2f4c3e}
+.policy-hub .policy-group-body{padding:0 14px 12px}
+.policy-hub .policy-group-body>p{margin:6px 0 10px;line-height:1.5}
+.policy-hub .policy-group .region-block{margin:8px 0;padding:8px}
+.policy-hub .policy-control-row{display:grid;grid-template-columns:minmax(130px,1fr) minmax(180px,1.3fr);gap:8px 14px;align-items:center;margin:8px 0}
+.policy-hub .policy-control-row label{margin:0;line-height:1.4}
+.policy-hub .policy-control-row select,.policy-hub .policy-control-row input{width:100%;min-width:0;margin:0}
+@media(max-width:560px){.policy-hub .policy-control-row{grid-template-columns:1fr;gap:4px}.policy-hub .policy-group>summary{font-size:17px}.policy-hub .policy-group-body{padding:0 10px 10px}}
 @media (min-width:691px) and (max-width:1059px){.top-stat:first-of-type{display:none}#foodBtn{min-width:168px}}
 @media(max-width:690px){.top-food-autonomy{font-size:9px}.policies-nav{padding:6px 8px}.top-stat:first-of-type{display:none}#foodBtn{display:flex;flex:1;min-width:0;padding:4px}#foodBtn .stat-icon,#foodBtn #foodTrend{display:none}#foodBtn strong{font-size:10px}#foodBtn small{font-size:7px}}
 @media(max-width:520px){.brand{min-width:81px}.brand-mark{display:none}.brand-text strong{font-size:14px;letter-spacing:1px}.brand-text small{font-size:6px;letter-spacing:.3px}.topbar{gap:3px;padding:0 6px}#foodBtn small{letter-spacing:.2px}#foodBtn .top-food-autonomy{font-size:9px}}

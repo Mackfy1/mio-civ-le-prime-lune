@@ -190,7 +190,7 @@ function bind(){
    if(t.id==='policyGuideReplay'){showPolicies(true);return;}
    if(t.id==='policyGuideOpen'){showPolicyGuide();return;}
    if(t.id==='policyGuideClose'){showPolicies(ui.policiesGuided);return;}
-   if(t.id==='policyGuideCareJump'){$('policyCareSection')?.scrollIntoView({block:'start',behavior:'smooth'});return;}
+   if(t.id==='policyGuideCareJump'){const group=$('policyCareSection');if(group){group.open=true;group.scrollIntoView({block:'start',behavior:'smooth'});}return;}
    if(t.id==='manageUniversalRegistry'){UniversalEventRegistry.show();return;}
    if(t.id==='exportUniversalRegistry'){UniversalEventRegistry.exportManifest();return;}
    if(t.id==='manageEventPacks'){EventAdapter.showManager();return;}

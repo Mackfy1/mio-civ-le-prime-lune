@@ -171,7 +171,7 @@ with sync_playwright() as pw:
                 available.filter(x=>['freshPlants','seedsGrains','milkDairy','rootsTubers'].includes(x.lot.category));
               const sample=(group.length?group:fallback).sort((a,b)=>b.lot.quality-a.lot.quality)[0];
               if(!sample)throw Error('Campione mancante '+category);
-              select.value=sample.token;select.dispatchEvent(new Event('change',{bubbles:true}));
+              select.value='category:'+sample.lot.category;select.dispatchEvent(new Event('change',{bubbles:true}));
             }
             button.click();
             if(S.pending?.eventId===id)throw Error('Scelta rifiutata '+document.getElementById('toast').textContent);

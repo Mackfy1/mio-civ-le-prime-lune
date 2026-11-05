@@ -879,22 +879,23 @@ with serve_candidate() as server, sync_playwright() as playwright:
       const choice=[...document.querySelectorAll('[data-choice]')].find(b=>b.textContent.includes('Chiudere il campione'));
       const select=document.querySelector('[data-sample-choice="'+choice.dataset.choice+'"]');
       const labels=[...select.options].filter(o=>o.textContent.startsWith('Radici e tuberi'));
-      if(!labels.some(o=>!o.disabled&&o.textContent.includes('deteriorato'))||
+      if(labels.length!==1||labels[0].disabled||
          new Set(labels.map(o=>o.textContent)).size!==labels.length||
          labels.some(o=>/\d|qualità|lotto/.test(o.textContent)))throw Error('Etichette dei campioni non distinguibili o tecniche');
       const sample=TechnologyAttemptEngine.sampleOptions(r,'sealed').filter(x=>x.lot.category==='rootsTubers'&&!x.reason).at(-1);
-      select.value=sample.token;
+      select.value='category:'+sample.lot.category;
       select.dispatchEvent(new Event('change',{bubbles:true}));
-      r.foodLots.find(lot=>lot.quality===96).quantity=0;
+      const removed=structuredClone(r.foodLots.filter(lot=>lot.category==='rootsTubers'));
+      for(const lot of r.foodLots)if(lot.category==='rootsTubers')lot.quantity=0;
       FoodLotEngine.sync(r);
       choice.click();
       if(!S.pending||r.technologyAttempts['conservazione-alimenti'].active)throw Error('Lotto obsoleto accettato');
       if(document.querySelector('[data-sample-choice="'+choice.dataset.choice+'"]').value!=='')throw Error('Sostituzione implicita del campione');
-      FoodLotEngine.add(r,'developer','rootsTubers',9,'fresh',null,{quality:96},true);
+      r.foodLots.push(...removed);
       FoodLotEngine.sync(r);
       modalEvent();
       const current=document.querySelector('[data-sample-choice="'+choice.dataset.choice+'"]');
-      current.value=TechnologyAttemptEngine.sampleOptions(r,'sealed').find(x=>x.lot.quality===96).token;
+      current.value='category:rootsTubers';
       current.dispatchEvent(new Event('change',{bubbles:true}));
       document.querySelector('[data-trial-defer]').click();
     }""")
@@ -1503,6 +1504,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
         applications:r.foodPreservationExperience.applications,observations:S.foodPreservationObservations};
     }""")
     assert treatment['result']['failed']==8
+    game.evaluate("() => {TechnologyEngine.discover('depositi-dedicati');showPolicies();document.getElementById('storagePriorityPanel').open=true;}")
     game.locator('#storagePriorityRegion').select_option(treatment['region'])
     assert 'protette' in game.locator('#storagePriorityPanel li').first.inner_text()
     game.get_by_role('button',name='Abbassa la priorità di Radici e tuberi').click()
@@ -1511,6 +1513,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     game.locator('#storagePriorityRegion').select_option(treatment['other'])
     assert 'Carne' in game.locator('#storagePriorityPanel li').first.inner_text()
 
+    game.evaluate("document.getElementById('policyFoodPreservation').open=true")
     game.locator('#foodPreservationRegion').select_option(treatment['other'])
     game.locator('#preserve-rootsTubers').select_option('firePreserved')
     game.locator('#saveFoodPreservation').click()
