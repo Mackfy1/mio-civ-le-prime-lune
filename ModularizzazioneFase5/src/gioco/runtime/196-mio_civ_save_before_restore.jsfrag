@@ -1140,9 +1140,16 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
           S.suspendedTrials?.some(p=>(p.eventId??p.pending?.eventId)===event.id))return false;
        const actions=chainActions(event);
        const matches=phase==='discovered'?family.branches.includes(announcementTechnology(event)):
-         phase==='done-unreviewed'?actions.some(a=>a.op==='technology.attempt.review'&&a.technology===ctx.family):
-         phase==='confirmed'?actions.some(a=>a.op==='technology.discover'&&family.branches.includes(a.technology)&&
-           ctx.track.confirmed?.[a.technology]):
+         phase==='done-unreviewed'?
+           (ctx.family==='conservazione-alimenti'&&
+            ctx.track.confirmed?.[ctx.track.attempts.at(-1)?.branch]&&
+            !TechnologyEngine.known(ctx.track.attempts.at(-1)?.branch,S)
+             ?event.id==='conservazione-consolidamento-'+ctx.track.attempts.at(-1).branch
+             :actions.some(a=>a.op==='technology.attempt.review'&&a.technology===ctx.family)):
+         phase==='confirmed'?
+           (ctx.family==='conservazione-alimenti'
+             ?family.branches.some(id=>ctx.track.confirmed?.[id]&&!TechnologyEngine.known(id,S)&&event.id==='conservazione-consolidamento-'+id)
+             :actions.some(a=>a.op==='technology.discover'&&family.branches.includes(a.technology)&&ctx.track.confirmed?.[a.technology])):
          actions.some(a=>a.op==='technology.attempt.start'&&a.technology===ctx.family)&&
            !actions.some(a=>a.op==='technology.attempt.review');
        return matches&&EventLabRules.preview(event,facts).eligible;
