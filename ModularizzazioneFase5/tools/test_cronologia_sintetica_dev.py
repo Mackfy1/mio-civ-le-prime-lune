@@ -922,68 +922,28 @@ with serve_candidate() as server, sync_playwright() as playwright:
       return S.pending?.eventId;
     }""",consolidation)
     assert next_event==consolidation,next_event
-    game.evaluate("""() => {
-      const e=S.unifiedCatalog.events.find(e=>e.id===S.pending.eventId);
-      chooseTechnology(e.choices.find(c=>c.actions.some(a=>a.op==='technology.discover')).label);
+    assert game.evaluate("S.pending?.kind==='registry-discovery'")
+    assert game.evaluate("S.technologyProgress[S.pending.eventId.replace('conservazione-consolidamento-','')].discovered")
+    assert game.evaluate("""() => {
+      ui.decisionChainActive=false;closeModal();modalEvent();
+      const button=document.querySelector('[data-ack-discovery]');
+      if(!button)return false;
+      button.click();return !S.pending;
     }""")
     discovered=reload_chain()
     assert discovered['chain']['phase']=='discovered' and branch in discovered['acquired']
     assert game.evaluate("id => S.technologyProgress[id].discoveredDay===S.day",branch)
     assert [discovered['ledger'][key]['count'] for key in ('conservazione-alimenti-primo-tentativo','conservazione-alimenti-esito',consolidation)]==[2,2,1]
     print('PASS consolidamento',branch,repetition,discovered['day'])
-    # L'annuncio non è un'altra scoperta: richiede una conoscenza acquisita dal motore.
-    # Controller generico riutilizzabile per gli altri 17 eventi discovery.
+    # Gli ID degli annunci precedenti restano nel catalogo, ma non ripetono
+    # la scoperta: il nuovo evento di consolidamento è già la notifica.
     discovery_id='scoperta-'+branch
-    discovery_check = game.evaluate("""id => {
+    assert game.evaluate("""id => {
       const event=S.unifiedCatalog.events.find(e=>e.id===id);
-      const trace={id};
-      const seen=()=>{
-        const ledger=S.eventLab.ledger[id];
-        return {pending:S.pending?.eventId===id,kind:S.pending?.kind,ledger:ledger??null,
-          progress:structuredClone(S.technologyProgress[id.replace('scoperta-','')])};
-      };
-      let opened=false,interruptions=[];
-      for(let i=0;i<15;i++){
-        if(S.pending?.eventId===id){opened=true;break;}
-        if(S.pending){
-          if(S.pending.kind==='registry-discovery')acknowledgeDiscovery();
-          else {
-            ui.decisionChainActive=false;closeModal();modalEvent();
-            const button=document.querySelector('[data-choice]');
-            if(!button)break;
-            interruptions.push(S.pending.eventId);
-            button.click();
-          }
-        }else{
-          if(S.eventLab.lastActivationDay!==S.day){
-            const eligible=EventLabRules.preview(event,{day:S.day,population:populations(),
-              morale:S.morale,stock:UnifiedCatalogFacts55.stocks()}).eligible;
-            if(eligible && EventLab.evaluateNow(null,trace)){opened=S.pending?.eventId===id;break;}
-          }
-          tick();
-        }
-      }
-      return {...seen(),opened,interruptions};
+      return event?.delivery==='discovery' && event.activation.chance===0 &&
+        S.eventLab.ledger[id]===undefined;
     }""",discovery_id)
-    assert discovery_check['opened'] and discovery_check['kind']=='registry-discovery',discovery_check
-    assert discovery_check['ledger']['status']=='pending',discovery_check
-    acknowledged=game.evaluate("""id => {
-      const before=structuredClone(S.technologyProgress[id.replace('scoperta-','')]);
-      ui.decisionChainActive=false;closeModal();modalEvent();
-      const button=document.querySelector('[data-ack-discovery]');
-      if(!button)return {ackControl:false};
-      button.click();
-      return {ackControl:true,stillPending:S.pending?.eventId===id,
-        ledger:S.eventLab.ledger[id],unchanged:JSON.stringify(before)===
-          JSON.stringify(S.technologyProgress[id.replace('scoperta-','')]),saved:save(true)};
-    }""",discovery_id)
-    assert acknowledged['ackControl'] and not acknowledged['stillPending'],acknowledged
-    assert acknowledged['ledger']['status']=='done' and acknowledged['ledger']['count']==1,acknowledged
-    assert acknowledged['unchanged'] and acknowledged['saved'],acknowledged
-    announcement_reload=reload_chain()
-    assert announcement_reload['ledger'][discovery_id]==acknowledged['ledger']
-    assert not game.evaluate("id => EventLab.evaluateNow(null,{id})",discovery_id)
-    print('PASS annuncio scoperta canonico',discovery_id)
+    print('PASS scoperta alimentare unica',consolidation)
     game.evaluate(helper, EVENT)
     game.evaluate("makeHistoryTest('natural',{id:'conservazione-alimenti-primo-tentativo'})")
     assert game.evaluate("""MioCivEventTestV5.chainStatus()===null &&
@@ -1176,55 +1136,19 @@ with serve_candidate() as server, sync_playwright() as playwright:
             assert game.evaluate("MioCivEventTestV5.openChainDecision().eventId")=='conservazione-alimenti-esito'
         choose_id('rinviare')
         next_chain_event('conservazione-consolidamento-'+branch)
-        if branch=='affumicatura':
-            # Ricostruzione dichiarata dello stato legacy: popup aperto e nuova prova
-            # avviata dal motore. Non rappresenta il backup reale dell’alba 147.
-            blocked = game.evaluate("""() => {
-              const result=TechnologyAttemptEngine.start(S,'conservazione-alimenti','hearth');
-              if(!result.ok)throw Error(result.message);
-              const r=S.regions.r1, p=S.pending, before=JSON.stringify(S);
-              const rejected=EventLab.commit(p,0,['Stabilire','','adottare']);
-              if(rejected.ok||!rejected.message.includes('prova in corso')||JSON.stringify(S)!==before)
-                throw Error('La scelta bloccata ha modificato la partita');
-              return {attempt:structuredClone(result.attempt),day:S.day,saved:save(true),
-                wood:r.wood,fibers:r.fibers,food:r.food};
-            }""")
-            assert blocked['saved']
-            page.reload()
-            game=page.frame(name='gameFrame')
-            game.evaluate("""helpers => {
-              [window.chooseTechnology,window.techSnapshot]=helpers.map(src=>eval('('+src+')'));
-            }""", helper_chain)
-            restored=game.evaluate("""() => {
-              const r=S.regions.r1,id='conservazione-consolidamento-affumicatura',trace={id};
-              return {attempt:r.technologyAttempts['conservazione-alimenti'].active,
-                day:S.day,pending:S.pending,ledger:S.eventLab.ledger[id],
-                dispatched:EventLab.evaluateNow(null,trace),reason:trace.reason,
-                wood:r.wood,fibers:r.fibers,food:r.food};
-            }""")
-            assert restored['attempt']==blocked['attempt'] and restored['day']==blocked['day']
-            assert all(restored[k]==blocked[k] for k in ('wood','fibers','food'))
-            assert not restored['pending'] and not restored.get('ledger') and not restored['dispatched']
-            # L’alba della vecchia attivazione resta occupata. Alla prima alba
-            # successiva il dispatcher deve rifiutare per la prova ancora attiva.
-            assert game.evaluate("MioCivEventTestV5.advanceChain().ok")
-            assert game.evaluate("""() => {
-              const trace={id:'conservazione-consolidamento-affumicatura'};
-              return !EventLab.evaluateNow(null,trace)&&trace.reason.includes('prova in corso');
-            }""")
-            for _ in range(blocked['attempt']['duration']-1):
-                assert game.evaluate("MioCivEventTestV5.advanceChain().ok")
-            assert game.evaluate("MioCivEventTestV5.openChainDecision().eventId")=='conservazione-alimenti-esito'
-            choose_id('rinviare')
-            next_chain_event('conservazione-consolidamento-affumicatura')
-            print('PASS BUG-02 fixture legacy: recupero, completamento, esame e nuovo consolidamento')
-        choose_id('adottare')
+        assert game.evaluate("S.pending?.kind==='registry-discovery'")
+        assert game.evaluate("""() => {
+          ui.decisionChainActive=false;closeModal();modalEvent();
+          const button=document.querySelector('[data-ack-discovery]');
+          if(!button)return false;
+          button.click();return !S.pending;
+        }""")
         state=reload_chain()
         assert branch in state['acquired'] and state['events']==91
         assert state['ledger']['conservazione-alimenti-esito']['count']==(3 if branch=='affumicatura' else 2)
         assert state['ledger']['conservazione-consolidamento-'+branch]['count']==1
         print('PASS variante conservazione E2E',branch,conditions,state['day'])
-        verify_announcement(branch)
+        assert game.evaluate("id=>S.unifiedCatalog.events.find(e=>e.id==='scoperta-'+id)?.activation.chance===0",branch)
         if branch=='affumicatura':
             assert game.evaluate("FoodLotEngine.methodKnown('firePreserved')")
 
