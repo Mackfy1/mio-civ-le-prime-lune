@@ -109,38 +109,21 @@ const ProjectCenter={
  sampleControl(p,choiceId,index){
   const x=this.plannedCost(p,choiceId);
   if(!x?.recipe.sample||!x.region)return '';
-  const method=x.action?.method||x.method;
-  const options=TechnologyAttemptEngine.sampleOptions(structuredClone(x.region),method);
-  const valid=options.filter(row=>!row.reason);
-  const preferred=p.sampleChoices?.[choiceId]??TechnologyAttemptEngine.defaultSample(valid,S,structuredClone(x.region),'conservazione-alimenti')?.token;
-  const captions=options.map(({lot,reason})=>{
-   const status=!reason?null:!TechnologyAttemptEngine.candidateCategories(method).includes(lot.category)?'inadatto al metodo':
-    lot.method!=='fresh'?'già trattato':lot.quality<45?'deteriorato':lot.reserved&&lot.quantity>.5?'scorta riservata':'quantità insufficiente';
-   return status?this.foodLabel(lot.category)+' — '+status:this.sampleDescription(lot);
-  });
-  const descriptions=options.map(({lot},i)=>{
-   const caption=captions[i],peers=options.filter((_,j)=>captions[j]===caption);
-   if(peers.length===1)return caption;
-   const source=({gathering:'raccolta',hunting:'caccia',fishing:'pesca',livestock:'allevamento',agriculture:'coltivazione'})[lot.source];
-   const days=peers.map(x=>x.lot.createdDay);
-   const age=days.some(day=>day!==lot.createdDay)?
-    (lot.createdDay===Math.max(...days)?'porzione più recente':lot.createdDay===Math.min(...days)?'porzione meno recente':'porzione conservata da qualche tempo'):'';
-   const amount=lot.quantity-lot.reserved;
-   const amounts=peers.map(x=>x.lot.quantity-x.lot.reserved);
-   const size=amounts.some(n=>n!==amount)?
-    (amount===Math.max(...amounts)?'porzione più abbondante':amount===Math.min(...amounts)?'porzione più piccola':'porzione di media entità'):'';
-   return [caption,source,age,size].filter(Boolean).join(' · ');
-  });
-  return '<label class="option-desc">Campione per questa prova <select class="modal-select" data-sample-choice="'+index+
-   '" data-sample-id="'+esc(choiceId)+'"><option value="">Scegli un campione</option>'+
-   options.map(({lot,token,reason},i)=>{
-    const caption=descriptions[i];
-    const peers=descriptions.map((value,j)=>value===caption?j:-1).filter(j=>j>=0);
-    const position=peers.length>1?' · '+'porzione '+String.fromCodePoint(0x41+peers.indexOf(i)%26).repeat(1+Math.floor(peers.indexOf(i)/26)):'';
-    const detail=S.devMode?' title="'+esc(fmt(lot.quantity-lot.reserved,2)+' disponibili · qualità '+fmt(lot.quality,2)+(reason?' · '+reason:''))+'"':'';
-    return '<option value="'+esc(token)+'"'+detail+(reason?' disabled':'')+(token===preferred&&!reason?' selected':'')+'>'+
-     esc(caption+position)+'</option>';
-   }).join('')+'</select></label>';
+  const options=TechnologyAttemptEngine.sampleOptions(structuredClone(x.region),x.action?.method||x.method);
+  const categories=new Map();
+  for(const row of options.filter(row=>!row.reason)){
+   if(!categories.has(row.lot.category))categories.set(row.lot.category,[]);
+   categories.get(row.lot.category).push(row);
+  }
+  const best=rows=>rows.slice().sort((a,b)=>Number(b.lot.quality)-Number(a.lot.quality)||
+   (Number(b.lot.quantity)-Number(b.lot.reserved||0))-(Number(a.lot.quantity)-Number(a.lot.reserved||0))||
+   Number(b.lot.createdDay||0)-Number(a.lot.createdDay||0))[0];
+  const chosen=[...categories.values()].map(best),stored=p.sampleChoices?.[choiceId];
+  const previous=TechnologyAttemptEngine.ensure(x.region,'conservazione-alimenti').attempts.at(-1)?.sample?.category;
+  const preferred=stored!==undefined?stored:(chosen.find(row=>row.lot.category===previous)||chosen[0])?.token;
+  return '<label class="option-desc">Genere alimentare per questa prova <select class="modal-select" data-sample-choice="'+index+
+   '" data-sample-id="'+esc(choiceId)+'"><option value="">Scegli un genere alimentare</option>'+
+   chosen.map(({lot,token})=>'<option value="'+esc(token)+'"'+(token===preferred?' selected':'')+'>'+esc(this.foodLabel(lot.category))+'</option>').join('')+'</select></label>';
  },
  durationDetails(attempt){
   const elapsed=attempt.actualDuration??attempt.elapsed;

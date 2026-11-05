@@ -205,6 +205,16 @@ const EventLab={
    if(allChoiceActions.some(a=>a.op==='social.collective.adopt')&&(!socialFormative.customs||!S.foodCustom?.decided)){rejected('Consuetudini o diritto alimentare mancanti.');continue;}
    if(e.id==='governo-fondazione'&&S.social?.formative?.institution){rejected('Istituzione già stabilita.');continue;}
    if(e.id==='governo-riconoscimento'&&(S.social?.formative?.institutionSelection||!S.social?.formative?.institution)){rejected('Scelta istituzionale già compiuta o istituzione mancante.');continue;}
+   // La scoperta della seconda prova utile prende il posto della scelta successiva.
+   if(e.id==='conservazione-alimenti-esito'){
+    const r=TechnologyAttemptEngine.focus(S,'conservazione-alimenti'),tr=r&&TechnologyAttemptEngine.ensure(r,'conservazione-alimenti'),last=tr?.attempts.at(-1);
+    if(last?.status==='done'&&tr.lastAttemptReviewed===false&&last.branch&&tr.confirmed?.[last.branch]&&!TechnologyEngine.known(last.branch,S))continue;
+   }
+   const discoveryBranch=this.preservationDiscoveryTechnology(e.id);
+   if(discoveryBranch){
+    const r=TechnologyAttemptEngine.focus(S,'conservazione-alimenti'),tr=r&&TechnologyAttemptEngine.ensure(r,'conservazione-alimenti');
+    if(tr?.lastAttemptReviewed===false&&tr.attempts.at(-1)?.branch!==discoveryBranch)continue;
+   }
    const evaluation=EventLabRules.preview(e,facts);
    if(!evaluation.eligible){
     rejected('Prerequisiti dichiarativi non soddisfatti.');
@@ -256,7 +266,7 @@ const EventLab={
   const sacredContext=e.id==='origine-sacro'?SacredContext20.choose():null;
   const fieldTarget=(e.choices||[]).some(c=>(c.actions||[]).some(a=>a.op==='agriculture.intervention.plan'))?AgriculturalIntervention.selectTarget(S,e.conditions.some(c=>c.param==='civ.agri_water_soil_observed')):null;
   if((e.choices||[]).some(c=>(c.actions||[]).some(a=>a.op==='agriculture.intervention.plan'))&&!fieldTarget){rejected('Nessun campo agricolo idoneo.');return false;}
-  const preservationText=text=>{if(e.id!=='conservazione-alimenti-esito')return String(text);const r=TechnologyAttemptEngine.focus(S,'conservazione-alimenti');const x=r?TechnologyAttemptEngine.preservationNarrative(r):{food:'un alimento',conditions:'le condizioni del luogo'};return String(text).replaceAll('{{alimento_prova}}',x.food).replaceAll('{{condizioni_prova}}',x.conditions);};
+  const preservationText=text=>{if(e.id!=='conservazione-alimenti-esito'&&!this.preservationDiscoveryTechnology(e.id))return String(text);const r=TechnologyAttemptEngine.focus(S,'conservazione-alimenti');const x=r?TechnologyAttemptEngine.preservationNarrative(r):{food:'un alimento',conditions:'le condizioni del luogo'};return String(text).replaceAll('{{alimento_prova}}',x.food).replaceAll('{{condizioni_prova}}',x.conditions)+(String(text).includes('{{alimento_prova}}')&&x.hint?' '+x.hint:'');};
   const rendered=text=>preservationText(text).replaceAll('{{specie}}',speciesName||'').replaceAll('{{campo_regione}}',fieldTarget?displayName(fieldTarget.regionId):'').replaceAll('{{campo_specie}}',fieldTarget?fieldTarget.speciesId.replaceAll('-',' '):'');
   next.eventLab.lastActivationDay=S.day;
   if(e.id==='cucitura-pelli-primo-tentativo'){
@@ -275,10 +285,16 @@ const EventLab={
    if(discoveredMethod){
     const region=TechnologyAttemptEngine.focus(next,'conservazione-alimenti');
     const track=region&&TechnologyAttemptEngine.ensure(region,'conservazione-alimenti');
-    if(!track?.confirmed?.[discoveredMethod]||track.lastAttemptReviewed===false||
-       TechnologyEngine.known(discoveredMethod,next)||!TechnologyEngine.discover(discoveredMethod,next)){
+    if(!track?.confirmed?.[discoveredMethod]||track.active||
+       (track.lastAttemptReviewed===false&&track.attempts.at(-1)?.branch!==discoveredMethod)||TechnologyEngine.known(discoveredMethod,next)){
      rejected('Scoperta non confermata o già acquisita.');return false;
     }
+    if(track.lastAttemptReviewed===false){
+     const last=track.attempts.at(-1);last.reviewed=true;last.reviewedDay=next.day;last.resultReady=false;
+     track.lastAttemptReviewed=true;track.lastReviewedAttemptId=last.id;
+    }
+    if(!TechnologyEngine.discover(discoveredMethod,next)){rejected('Tecnologia già acquisita.');return false;}
+    next.eventLab.preservationResumeDay=Math.max(Number(next.eventLab.preservationResumeDay)||0,next.day+15);
    }
    next.eventLab.ledger[ledgerId]=pending;
    next.pending={kind:'registry-discovery',eventId:e.id,occurrenceKey:key,ledgerId,speciesName,variantId:variant?.id||null};
@@ -301,7 +317,7 @@ const EventLab={
   if(!e||!r||r.key!==p.occurrenceKey||r.status!=='pending')return null;
   if(!['decision','discovery'].includes(e.delivery))return null;
   const fieldText=v=>String(v).replaceAll('{{campo_regione}}',p.fieldTarget?displayName(p.fieldTarget.regionId):'').replaceAll('{{campo_specie}}',p.fieldTarget?(BotanicalKnowledge?.species?.[p.fieldTarget.speciesId]?.name||p.fieldTarget.speciesId.replaceAll('-',' ')):'');
-  const preservationText=v=>{if(e.id!=='conservazione-alimenti-esito')return String(v);const r=TechnologyAttemptEngine.focus(S,'conservazione-alimenti');const x=r?TechnologyAttemptEngine.preservationNarrative(r):{food:'un alimento',conditions:'le condizioni del luogo'};return String(v).replaceAll('{{alimento_prova}}',x.food).replaceAll('{{condizioni_prova}}',x.conditions);};
+  const preservationText=v=>{if(e.id!=='conservazione-alimenti-esito'&&!this.preservationDiscoveryTechnology(e.id))return String(v);const r=TechnologyAttemptEngine.focus(S,'conservazione-alimenti');const x=r?TechnologyAttemptEngine.preservationNarrative(r):{food:'un alimento',conditions:'le condizioni del luogo'};return String(v).replaceAll('{{alimento_prova}}',x.food).replaceAll('{{condizioni_prova}}',x.conditions)+(String(v).includes('{{alimento_prova}}')&&x.hint?' '+x.hint:'');};
   const rendered=v=>preservationText(v).replaceAll('{{specie}}',p.speciesName||'').replaceAll('{{specie_venerata}}',p.sacredSpecies||'').replaceAll('{{regione_venerata}}',p.sacredRegionId?displayName(p.sacredRegionId):''),variant=(e.textVariants||[]).find(v=>v.id===p.variantId);
   return {id:e.id,title:rendered(variant?.title||e.title),text:e.id==='primo-rito'?ReligiousEventText.apply(this.narrative(e,fieldText(rendered(variant?.text||e.text)))):SacredContext20.compose(p.sacredContext,this.narrative(e,fieldText(rendered(variant?.text||e.text)))),variantId:variant?.id||null,choices:e.delivery==='discovery'?[]:(e.projectCategory==='technology'&&e.id!=='conservazione-alimenti-esito'?e.choices:this.availableChoices(e)).map(c=>{const kind=({spiriti:'spiriti',divinita:'divinita',sacro:'sacro',simbolico:'simbolico'})[c.id];const variant=kind&&p.sacredContext&&SacredContext20.catalog().find(x=>x.id===p.sacredContext.id)?.choiceTexts?.[kind];return [e.id==='primo-rito'?ReligiousEventText.apply(rendered(c.label)):rendered(variant?.label||c.label),e.id==='primo-rito'?ReligiousEventText.apply(rendered(c.description)):rendered(variant?.description||c.description),c.id,null];})};
  },

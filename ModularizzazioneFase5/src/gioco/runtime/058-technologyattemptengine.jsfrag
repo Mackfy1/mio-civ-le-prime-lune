@@ -70,7 +70,20 @@ const TechnologyAttemptEngine={
  recipe(t,m){return this.recipes[t]?.[m]||null;},
  environmentProfile(r,state=S){const w=EnvironmentEngine.read(state?.environment,r.id)||r.liveWeather||r.weather||{},temp=Number(w.temperatureC??w.temperature??15),hum=Number(w.relativeHumidityPct??w.humidity??60),rain=Number(w.precipitationMm??w.precipitation??w.rain??0);return temp<8?'cold':(hum>=75||rain>.1)?'wet':(hum<50&&rain<=.05)?'dry':'mild';},
  environmentSnapshot(r,state=S){const w=EnvironmentEngine.read(state?.environment,r.id)||r.liveWeather||r.weather||{};return {temperatureC:Number(w.temperatureC??w.temperature??15),relativeHumidityPct:Number(w.relativeHumidityPct??w.humidity??60),precipitationMm:Number(w.precipitationMm??w.precipitation??w.rain??0),windKmh:Number(w.windKmh??w.wind??9)};},
- preservationNarrative(r){const last=this.ensure(r,'conservazione-alimenti').attempts.at(-1);if(!last)return {food:'un alimento',conditions:'le condizioni del luogo'};const names={fish:'pesce',meat:'carne',freshPlants:'frutti e piante',rootsTubers:'radici e tuberi',nutsOilseeds:'frutti secchi',seedsGrains:'semi e cereali',milkDairy:'latte e derivati'};const w=last.environmentSnapshot||{},hum=Number(w.relativeHumidityPct);const description=Number.isFinite(hum)?hum>=75?'l’aria umida del campo':hum<50?'l’aria asciutta del campo':'l’aria del campo':({wet:'l’aria umida del campo',dry:'l’aria asciutta del campo',cold:'il freddo del campo',mild:'l’aria del campo'}[last.environmentProfile]||'le condizioni del campo');return {food:names[last.sample?.category]||'il campione',conditions:description};},
+ preservationNarrative(r){
+  const track=this.ensure(r,'conservazione-alimenti'),last=track.attempts.at(-1);
+  if(!last)return {food:'un alimento',conditions:'le condizioni del luogo',hint:''};
+  const names={fish:'pesce',meat:'carne',freshPlants:'frutti e piante',rootsTubers:'radici e tuberi',nutsOilseeds:'frutti secchi',seedsGrains:'semi e cereali',milkDairy:'latte e derivati'};
+  const w=last.environmentSnapshot||{},hum=Number(w.relativeHumidityPct),p=last.environmentProfile,m=last.method;
+  const conditions=Number.isFinite(hum)?hum>=75?'l’aria umida del campo':hum<50?'l’aria asciutta del campo':'l’aria del campo':({wet:'l’aria umida del campo',dry:'l’aria asciutta del campo',cold:'il freddo del campo',mild:'l’aria del campo'}[p]||'le condizioni del campo');
+  const open=['sun','air','sun-thin','air-raised'].includes(m);
+  let hint='';
+  if(last.outcome==='partial')hint=open&&p==='cold'?'Nelle notti fredde l’interno dei pezzi rimane umido, anche se la superficie cambia.':open&&p==='wet'?'La nebbia e l’aria bagnata sembrano restituire umidità al campione.':open?'Le parti più esposte cambiano prima di quelle riparate.':m.startsWith('sealed')?'Nel recipiente alcuni pezzi cambiano, altri restano incerti e molli.':'Il calore non ha raggiunto tutte le parti allo stesso modo.';
+  else if(last.outcome==='poor')hint=open&&p==='wet'?'L’acqua dell’aria e la pioggia hanno mantenuto bagnato il campione.':open&&p==='cold'?'Il gelo ha rallentato il cambiamento mentre le parti interne rimanevano umide.':m.startsWith('sealed')?'Sotto il coperchio si sono accumulati odori pungenti e segni di guasto.':m.startsWith('hearth')?'Calore e fumo hanno alterato il campione senza impedirne il deterioramento.':'La superficie è cambiata, ma il campione si è guastato.';
+  else if(last.outcome==='useful')hint=m.startsWith('sealed')?'La trasformazione osservata non presenta i consueti segni del guasto.':m.startsWith('hearth')?'Il calore e il fumo hanno prodotto un cambiamento che sembra durare.':'Anche l’interno del campione appare più asciutto e privo di odori sgradevoli.';
+  if(track.attempts.length>1&&track.attempts.at(-2)?.method===m)hint+=' Il gruppo riconosce il procedimento già tentato e confronta i risultati.';
+  return {food:names[last.sample?.category]||'il campione',conditions,hint};
+ },
  // Umidita' relativa esterna (0..1) letta dal motore ambientale ufficiale.
  // Il valore e' congelato all'avvio del tentativo: il risultato non dipende
  // da come cambia il meteo durante le albe di lavorazione.
@@ -87,9 +100,8 @@ const TechnologyAttemptEngine={
   const adjustment=Number(terrain?.humidity)||0;
   return clamp((Number.isFinite(base)?base:60)+adjustment,0,100)/100;
  },
- candidateCategories(method){if(['hearth','hearth-distant'].includes(method))return ['fish','meat','freshPlants','rootsTubers','seedsGrains','nutsOilseeds'];if(['sealed','sealed-short'].includes(method))return ['milkDairy','freshPlants','rootsTubers','seedsGrains'];return ['freshPlants','rootsTubers','nutsOilseeds','seedsGrains','meat','fish'];},
+ candidateCategories(method){return ['fish','meat','freshPlants','rootsTubers','nutsOilseeds','seedsGrains','milkDairy'];},
  sampleReason(l,method){
-  if(method&&!this.candidateCategories(method).includes(l.category))return 'Alimento incompatibile con il metodo.';
   if(l.method!=='fresh')return 'Il lotto è già trattato: serve un alimento fresco.';
   if(l.quality<45)return 'Qualità '+fmt(l.quality,2)+'/100, minimo 45/100.';
   if(l.quantity-(l.reserved||0)<=.5)return l.reserved>0&&l.quantity>.5?
