@@ -23,7 +23,7 @@ with sync_playwright() as pw:
     assert game
     game.evaluate("""() => {
       const catalog=S.unifiedCatalog;
-      if(catalog.events.length!==93)throw Error('Catalogo non installato');
+      if(catalog.events.length!==94)throw Error('Catalogo non installato');
       S=baseState('excel',null,'auto',40);S.unifiedCatalog=catalog;S.origin.seen=true;
       S.eventLab.enabled=true;mainMenuHide();closeModal();
       const r=S.regions.r1;r.salt=2;r.foodLots=[];r.material=10;r.wood=10;r.fibers=10;
@@ -44,16 +44,16 @@ with sync_playwright() as pw:
       S.day=2;saltOpen('salatura-primo-tentativo');saltChoose('salt-rub');
       if(Math.abs(S.regions.r1.salt-1.9)>1e-9)throw Error('Sale iniziale errato');
       const saved=JSON.stringify(S);S=normalizeSave(JSON.parse(saved));
-      if(S.regions.r1.technologyAttempts['conservazione-alimenti'].active.cost.salt!==.1)throw Error('Costo perso al caricamento');
+      if(S.regions.r1.technologyAttempts['salatura-alimenti'].active.cost.salt!==.1)throw Error('Costo perso al caricamento');
       S.day=9;TechnologyAttemptEngine.stepRegion(S.regions.r1,{artigianato:0});
-      saltOpen('conservazione-alimenti-esito');
+      saltOpen('salatura-alimenti-esito');
       if(!document.getElementById('overlay').textContent.includes('sale'))throw Error('Indizio assente');
       saltChoose('rinviare');
       if(TechnologyEngine.known('salatura'))throw Error('Scoperta anticipata');
       S.day=18;saltOpen('salatura-primo-tentativo');saltChoose('salt-rub');
       S.day=25;TechnologyAttemptEngine.stepRegion(S.regions.r1,{artigianato:0});
-      saltOpen('conservazione-alimenti-esito');saltChoose('rinviare');
-      const track=S.regions.r1.technologyAttempts['conservazione-alimenti'];
+      saltOpen('salatura-alimenti-esito');saltChoose('rinviare');
+      const track=S.regions.r1.technologyAttempts['salatura-alimenti'];
       if(track.usefulResults.salatura!==2||!track.lastAttemptReviewed)throw Error('Prove incoerenti');
       S.day=26;saltOpen('scoperta-salatura');
       if(!TechnologyEngine.known('salatura')||S.technologyProgress.salatura.discoveredDay!==26)throw Error('Acquisizione assente');
@@ -78,4 +78,4 @@ with sync_playwright() as pw:
     }""")
     assert not errors, errors
     browser.close()
-print('PASS banco mirato: osservazione, due prove, esami canonici, scoperta, presa visione, Progetti e persistenza; catalogo completo 93 installato, nessuna alba economica simulata')
+print('PASS banco mirato: osservazione, due prove, esami canonici, scoperta, presa visione, Progetti e persistenza; catalogo completo 94 installato, nessuna alba economica simulata')

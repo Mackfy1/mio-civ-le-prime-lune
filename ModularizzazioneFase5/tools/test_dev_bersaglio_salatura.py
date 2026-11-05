@@ -47,7 +47,26 @@ with sync_playwright() as pw:
       if(S.devConfiguration.scenarioPreparation.eventId!=='conservazione-alimenti-primo-tentativo'||
          (S.pending&&S.pending.eventId!=='conservazione-alimenti-primo-tentativo'))throw Error('Bersaglio precedente perso '+JSON.stringify(ordinary));
       if(api.chainStatus().entry!=='conservazione-alimenti-primo-tentativo')throw Error('Stato precedente alterato');
-      return {salatura:'osservazione → salatura-primo-tentativo',missing:'sale e campione non creati',other:'conservazione precedente conservata',natural:'nessun adattamento'};
+      setup('salatura-primo-tentativo',2,20);
+      const r=S.regions.r1;r.wood=10;r.material=10;r.fibers=10;
+      const e=TechnologyAttemptEngine;
+      if(Object.keys(e.recipes['conservazione-alimenti']).length!==8||Object.keys(e.recipes['salatura-alimenti']).length!==6)
+        throw Error('Ricette mescolate');
+      const original=e.start(S,'conservazione-alimenti','sun','category:meat');
+      const salted=e.start(S,'salatura-alimenti','salt-rub','category:meat');
+      if(!original.ok||!salted.ok)throw Error('Avvii indipendenti bloccati');
+      const a=r.technologyAttempts['conservazione-alimenti'],b=r.technologyAttempts['salatura-alimenti'];
+      if(a===b||a.active===b.active||a.active.method!=='sun'||b.active.method!=='salt-rub'||
+         a.attempts===b.attempts||a.usefulResults===b.usefulResults)throw Error('Registri condivisi');
+      if('salatura' in a.usefulResults||'essiccazione' in b.usefulResults)throw Error('Progressioni mescolate');
+      for(const [id,family] of [['conservazione-alimenti-esito','conservazione-alimenti'],['salatura-alimenti-esito','salatura-alimenti']]){
+        const event=S.unifiedCatalog.events.find(e=>e.id===id);
+        const starts=event.choices.flatMap(c=>c.actions).filter(a=>a.op==='technology.attempt.start');
+        if(!starts.length||starts.some(a=>a.technology!==family||!e.recipe(family,a.method)))throw Error('Scelte mescolate '+id);
+      }
+      if(S.unifiedCatalog.events.length!==94)throw Error('Conteggio catalogo');
+      if(api.chainStatus().family!=='salatura-alimenti')throw Error('Famiglia DEV errata');
+      return {separation:'registri, ricette e scelte separati',salatura:'osservazione → salatura-primo-tentativo',missing:'sale e campione non creati',other:'conservazione precedente conservata',natural:'nessun adattamento'};
     }""")
     print('PASS selezione mirata DEV', result)
     browser.close()

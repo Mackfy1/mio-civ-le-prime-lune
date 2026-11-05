@@ -11,6 +11,7 @@ const EventSchedule59={
  mandatoryFeedback(e){
   const technologies={'cucitura-pelli-esito':'cucitura-pelli',
    'conservazione-alimenti-esito':'conservazione-alimenti',
+   'salatura-alimenti-esito':'salatura-alimenti',
    'depositi-dedicati-secondo-tentativo':'depositi-dedicati'};
   const technology=technologies[e?.id];
   if(!technology)return false;

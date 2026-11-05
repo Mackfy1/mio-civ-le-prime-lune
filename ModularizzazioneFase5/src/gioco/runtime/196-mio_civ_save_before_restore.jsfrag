@@ -933,6 +933,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    }
  }
  const chainFamilies={
+   'salatura-alimenti':{start:'salatura-primo-tentativo',branches:['salatura']},
    'conservazione-alimenti':{start:'conservazione-alimenti-primo-tentativo',branches:TechnologyAttemptEngine.preservationBranches.filter(id=>id!=='salatura')},
    'cucitura-pelli':{start:'cucitura-pelli-primo-tentativo',branches:['cucitura-pelli']},
    'depositi-dedicati':{start:'depositi-dedicati-osservazione',branches:['depositi-dedicati']}
@@ -1036,7 +1037,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    try{tick();}finally{S.regions[r.id].local=local;}
    return save(true);
  }
- const salaturaEvents=['salatura-osservazione','salatura-primo-tentativo','scoperta-salatura'];
+ const salaturaEvents=['salatura-osservazione','salatura-primo-tentativo','salatura-alimenti-esito','scoperta-salatura'];
  function chainSpec(event){
    const family=chainFamily(event);
    if(!family)return null;
@@ -1050,7 +1051,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    return observed?chain.start:chain.observation;
  }
  function chainFamily(event){
-   if(salaturaEvents.includes(event?.id))return 'conservazione-alimenti';
+   if(salaturaEvents.includes(event?.id))return 'salatura-alimenti';
    const actions=chainActions(event);
    const technology=announcementTechnology(event);
    return Object.keys(chainFamilies).find(id=>chainFamilies[id].branches.includes(technology)||actions.some(a=>
@@ -1159,7 +1160,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
      let candidates=(S.unifiedCatalog?.events||[]).filter(event=>{
        if(!scenarioSupported(event)||chainFamily(event)!==ctx.family||
           S.suspendedTrials?.some(p=>(p.eventId??p.pending?.eventId)===event.id))return false;
-       if(family.id==='salatura'&&!salaturaEvents.includes(event.id)&&event.id!=='conservazione-alimenti-esito')return false;
+       if(family.id==='salatura'&&!salaturaEvents.includes(event.id))return false;
        if(family.id!=='salatura'&&salaturaEvents.includes(event.id))return false;
        const actions=chainActions(event);
        const discovery=EventLab.preservationDiscoveryTechnology(event.id)||announcementTechnology(event);

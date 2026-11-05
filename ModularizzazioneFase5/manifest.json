@@ -288,8 +288,8 @@
     "src/05-script.htmlpart",
     "src/99-shell.htmlpart"
   ],
-  "release_sha256": "1fdb499861441104a18f7e9aeca81ce1dd9bf698bed9b54a7eee723ecb4f64f0",
-  "release_bytes": 3239901,
+  "release_sha256": "f8b506c21b51f6ef5c75d5d8256dd8d7082cde356b8d33c9ecd7212668e69589",
+  "release_bytes": 3243332,
   "release_status": "Candidata RICERCA-02, scoperta della salatura alimentare",
   "release_note": "Candidata compilata dai 282 frammenti. La baseline storica e la release distribuita rimangono descritte dai rispettivi campi ufficiali.",
   "release_serialization": "html-safe-unicode",
@@ -297,5 +297,5 @@
   "release_official_path": "Gioco/MioCiv_Le_Prime_Lune_STEP12_Consolidato_DEFINITIVO_2026-11-03.html",
   "release_source_commit": "be6bfc85c9e754f189f98b451e9d0e457eff5c93",
   "candidate_base_commit": "2f8b9507b8f8b60d3189d29d0e82478efcc0b57e",
-  "candidate_event_count": 93
+  "candidate_event_count": 94
 }

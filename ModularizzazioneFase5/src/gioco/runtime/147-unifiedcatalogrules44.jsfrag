@@ -187,7 +187,7 @@ const UnifiedCatalogRules44={
        if(raw.schema!==this.schema||!this.exact(a,['op','technology','method'])||typeof a.technology!=='string'||typeof a.method!=='string'||!TechnologyAttemptEngine.recipe(a.technology,a.method))throw Error('Tentativo tecnologico non valido: '+e.id);
        continue;
       }
-      if(a?.op==='technology.attempt.review'){if(!this.exact(a,['op','technology'])||!['conservazione-alimenti','cucitura-pelli','depositi-dedicati'].includes(a.technology))throw Error('Revisione tentativo non valida: '+e.id);continue;}
+      if(a?.op==='technology.attempt.review'){if(!this.exact(a,['op','technology'])||!['conservazione-alimenti','salatura-alimenti','cucitura-pelli','depositi-dedicati'].includes(a.technology))throw Error('Revisione tentativo non valida: '+e.id);continue;}
       if(a?.op==='technology.experiment.unlock'){
        if(raw.schema!==this.schema||!this.exact(a,['op','technology'])||
           !['cucitura-pelli','prime-abitazioni','ripari-durevoli','depositi-dedicati','semina-intenzionale','essiccazione','affumicatura','salatura','fermentazione'].includes(a.technology))

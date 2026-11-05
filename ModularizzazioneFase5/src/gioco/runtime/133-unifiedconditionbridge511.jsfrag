@@ -34,7 +34,7 @@ const UnifiedConditionBridge511={
  readGame(c){
   const s=this.spec(c.param);if(!s)return undefined;
   if(c.param==='civ.salatura_sperimentabile'){
-   const r=TechnologyAttemptEngine.focus(S,'conservazione-alimenti');
+   const r=TechnologyAttemptEngine.focus(S,'salatura-alimenti');
    return !TechnologyEngine.known('salatura')&&!!r&&Number(r.salt)>0&&TechnologyAttemptEngine.sampleLots(structuredClone(r),'salt-rub').length>0;
   }
   if(c.param==='civ.conservazione_sperimentabile')return ['essiccazione','affumicatura','fermentazione'].some(id=>!TechnologyEngine.known(id));
