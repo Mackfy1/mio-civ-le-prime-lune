@@ -49,3 +49,9 @@ I comandi Chromium richiedono Playwright e il relativo browser. La suite di feed
 ## Esiti disponibili alla consegna della build
 
 Superati build strict, integrità, pipeline locale, audit JavaScript, contratti dei motori e 27 asserzioni di integrazione. Chromium nativo ha superato 18 controlli. Il nuovo banco ha completato le tre scoperte nello stesso mondo, 112 avvii in copia, indizi effettivamente renderizzati e persistenza dopo ogni acquisizione.
+
+## Verifica conclusiva
+
+Anche la suite cumulativa Chromium `test_cronologia_sintetica_dev.py` è terminata con successo in locale, con il catalogo completo dei 91 eventi. Sono quindi superati tutti i comandi elencati sopra; le prove controllate non costituiscono una certificazione di progressione naturale senza dotazione iniziale predisposta.
+
+Il commit di codice, build e test verificato è `8afc58838b6fcdd0ce5d065ee15b5c5a0bccd8c0`. Il workflow GitHub `verifica-fase5-modulare.yml`, esecuzione [42018330308](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/42018330308), è concluso con esito **success**: superati anche il banco cumulativo e il nuovo collaudo delle tre scoperte consecutive. Questo aggiornamento conclusivo modifica soltanto il rapporto, senza variazioni ai sorgenti o all'HTML verificato.
