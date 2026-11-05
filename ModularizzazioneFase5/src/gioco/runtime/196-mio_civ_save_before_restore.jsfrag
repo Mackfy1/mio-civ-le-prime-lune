@@ -64,7 +64,13 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
     for(const c of ch.when||[])condition(c,e.id+' / scelta '+ch.id);
     for(const action of ch.actions||[]){
      operations.set(action.op,(operations.get(action.op)||0)+1);used.push(action.op);
-     if(typeof action.technology==='string'&&!techIds.has(action.technology))
+     // Le operazioni sui tentativi nominano famiglie sperimentali, non conoscenze.
+     // Il registro eseguibile equivale ad ATTEMPT_TECHNOLOGY_REGISTRY dell'Atlante.
+     const attempt=action.op==='technology.attempt.start'||action.op==='technology.attempt.review';
+     const attemptValid=action.op==='technology.attempt.start'?
+       !!TechnologyAttemptEngine.recipe(action.technology,action.method):
+       Object.hasOwn(TechnologyAttemptEngine.recipes,action.technology);
+     if(typeof action.technology==='string'&&!(attempt?attemptValid:techIds.has(action.technology)))
       issues.push(e.id+': tecnologia non presente nel catalogo '+action.technology);
     }
    }
