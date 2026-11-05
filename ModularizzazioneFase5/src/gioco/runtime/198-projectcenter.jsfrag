@@ -122,6 +122,26 @@ const ProjectCenter={
   if(!options.length)return 'Nessun alimento disponibile nel campo.';
   return options.some(x=>!x.reason)?'Scegli un campione disponibile.':'Nessun campione adatto. Controlla le provviste qui sotto.';
  },
+ sharedSampleEvent(id){
+  return ['conservazione-alimenti-primo-tentativo','conservazione-alimenti-esito',
+   'salatura-primo-tentativo','salatura-alimenti-esito'].includes(id);
+ },
+ sharedSampleControl(p){
+  const event=this.record(p);
+  if(!this.sharedSampleEvent(event?.id))return '';
+  const start=event.choices.flatMap(c=>c.actions||[]).find(a=>a.op==='technology.attempt.start');
+  const r=start&&TechnologyAttemptEngine.focus(S,start.technology);
+  if(!r)return '';
+  const options=TechnologyAttemptEngine.sampleCategories(structuredClone(r),start.method);
+  const saved=p.sampleChoices?.__shared_food__,values=options.map(x=>'category:'+x.lot.category);
+  const selected=values.includes(saved)?saved:values[0]||'';
+  return '<label class="option-desc">Genere alimentare da sperimentare <select class="modal-select" data-sample-family="1" data-sample-id="__shared_food__">'+
+   (options.length?options.map(({lot})=>{
+    const value='category:'+lot.category;
+    return '<option value="'+esc(value)+'"'+(value===selected?' selected':'')+'>'+esc(this.foodLabel(lot.category))+'</option>';
+   }).join(''):'<option value="">Nessun campione disponibile</option>')+
+   '</select></label>';
+ },
  sampleControl(p,choiceId,index){
   const x=this.plannedCost(p,choiceId);
   if(!x?.recipe.sample||!x.region)return '';

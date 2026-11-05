@@ -199,6 +199,11 @@ window.MioCivPortableV4=Object.freeze((()=>{
    try{const backupKey='miociv.unificato.backup.catalogo-corrotto/1.0';
      if(localStorage.getItem(backupKey)===null)localStorage.setItem(backupKey,invalidCanonicalRaw);}catch(_){}
  }
+ // Integra la sola scheda canonica assente negli Atlanti locali gia' salvati.
+ // Non sostituisce o cancella le tecnologie modificate dal giocatore.
+ const canonicalSalatura=projectSeed.technologies.technologies.find(t=>t.id==='salatura');
+ if(canonicalSalatura&&!project.technologies.technologies.some(t=>t.id==='salatura'))
+   project.technologies.technologies.push(copy(canonicalSalatura));
  draftSignature=signature(project);
  function textForJson(obj){return JSON.stringify(obj).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');}
  function projectForFrames(pack){

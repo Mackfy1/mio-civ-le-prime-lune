@@ -288,8 +288,8 @@
     "src/05-script.htmlpart",
     "src/99-shell.htmlpart"
   ],
-  "release_sha256": "82790695d45a09278b65dc2f653d4f9b43cc8847761a63366acf2af30a969a54",
-  "release_bytes": 3243859,
+  "release_sha256": "72742e1824e5fc2830e29319c7a52bc30f743f15447574e5cf6ff5378a0fc7a9",
+  "release_bytes": 3247481,
   "release_status": "Candidata RICERCA-02, scoperta della salatura alimentare",
   "release_note": "Candidata compilata dai 282 frammenti. La baseline storica e la release distribuita rimangono descritte dai rispettivi campi ufficiali.",
   "release_serialization": "html-safe-unicode",
