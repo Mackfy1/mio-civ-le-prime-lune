@@ -850,9 +850,11 @@ with serve_candidate() as server, sync_playwright() as playwright:
       const choice=[...document.querySelectorAll('[data-choice]')].find(b=>b.textContent.includes('Chiudere il campione'));
       const select=document.querySelector('[data-sample-choice="'+choice.dataset.choice+'"]');
       const labels=[...select.options].filter(o=>o.textContent.startsWith('Radici e tuberi'));
-      if(!labels.some(o=>o.disabled&&o.textContent.includes('deteriorato'))||
-         new Set(labels.map(o=>o.textContent)).size!==labels.length||
-         labels.some(o=>/\d|qualità|lotto/.test(o.textContent)))throw Error('Etichette dei campioni non distinguibili o tecniche');
+      if(labels.length!==1||labels[0].disabled||
+         labels.some(o=>/\d|qualità|lotto/.test(o.textContent)))
+        throw Error('Il menu deve mostrare un solo genere Radici e tuberi senza dati dei lotti');
+      if(TechnologyAttemptEngine.sampleOptions(r,'sealed').filter(x=>x.lot.category==='rootsTubers'&&x.reason).length!==1)
+        throw Error('Un lotto deteriorato deve restare escluso dalla selezione automatica');
       const sample=TechnologyAttemptEngine.sampleOptions(r,'sealed').filter(x=>x.lot.category==='rootsTubers'&&!x.reason).at(-1);
       select.value=sample.token;
       select.dispatchEvent(new Event('change',{bubbles:true}));
@@ -898,30 +900,12 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert [a['outcome'] for a in unreviewed['tracks']['attempts']]==['useful','useful']
     assert [a['branch'] for a in unreviewed['tracks']['attempts']]==[branch,branch]
     assert unreviewed['tracks']['confirmed'][branch] and branch not in unreviewed['acquired']
-    assert game.evaluate("MioCivEventTestV5.openChainDecision().eventId")=='conservazione-alimenti-esito'
-    game.evaluate("chooseTechnology('Non rischiare altre provviste')")
-    confirmed=reload_chain()
-    assert confirmed['chain']['phase']=='confirmed' and all(a['reviewed'] for a in confirmed['tracks']['attempts'])
-    assert game.evaluate("S.eventLab.preservationResumeDay===S.day+20")
-    assert game.evaluate("ProjectCenter.compare('0','1').includes('Osservazioni presenti solo in questa prova')")
-    assert not game.evaluate("MioCivEventTestV5.openChainDecision().ok")  # stessa alba
-    next_event=game.evaluate("""id => {
-      for(let i=0;i<8;i++){
-        if(S.pending?.eventId===id)return id;
-        if(S.pending){
-          ui.decisionChainActive=false;closeModal();modalEvent();
-          const choice=document.querySelector('[data-choice]');
-          if(!choice)break;
-          choice.click();
-        }else{
-          const opened=MioCivEventTestV5.openChainDecision();
-          if(opened.ok)return opened.eventId;
-          tick();
-        }
-      }
-      return S.pending?.eventId;
-    }""",consolidation)
+    # La seconda prova utile avvia direttamente la scoperta senza un esito
+    # che costringa a scegliere "Non rischiare altre provviste".
+    next_event=game.evaluate("MioCivEventTestV5.openChainDecision().eventId")
     assert next_event==consolidation,next_event
+    assert game.evaluate("S.eventLab.preservationResumeDay===S.day+15")
+    assert game.evaluate("ProjectCenter.compare('0','1').includes('Osservazioni presenti solo in questa prova')")
     assert game.evaluate("S.pending?.kind==='registry-discovery'")
     assert game.evaluate("S.technologyProgress[S.pending.eventId.replace('conservazione-consolidamento-','')].discovered")
     assert game.evaluate("""() => {
@@ -933,7 +917,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     discovered=reload_chain()
     assert discovered['chain']['phase']=='discovered' and branch in discovered['acquired']
     assert game.evaluate("id => S.technologyProgress[id].discoveredDay===S.day",branch)
-    assert [discovered['ledger'][key]['count'] for key in ('conservazione-alimenti-primo-tentativo','conservazione-alimenti-esito',consolidation)]==[2,2,1]
+    assert [discovered['ledger'][key]['count'] for key in ('conservazione-alimenti-primo-tentativo','conservazione-alimenti-esito',consolidation)]==[2,1,1]
     print('PASS consolidamento',branch,repetition,discovered['day'])
     # Gli ID degli annunci precedenti restano nel catalogo, ma non ripetono
     # la scoperta: il nuovo evento di consolidamento è già la notifica.
