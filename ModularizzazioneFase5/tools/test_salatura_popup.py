@@ -35,13 +35,20 @@ with sync_playwright() as pw:
       window.saltChoose=id=>{
         const event=pendingEventData(),index=event.choices.findIndex(c=>c[2]===id);
         if(index<0)throw Error('Scelta assente '+id);
-        const select=document.querySelector('[data-sample-choice="'+index+'"]');
+        const selects=[...document.querySelectorAll('[data-sample-family]')];
+        if(['salatura-primo-tentativo','salatura-alimenti-esito'].includes(S.pending.eventId)) {
+          if(selects.length!==1)throw Error('Il menu del genere alimentare deve essere unico');
+          if(document.querySelector('[data-sample-choice]'))throw Error('Selettore alimentare duplicato');
+          if(![...selects[0].options].some(o=>o.value==='category:meat'))throw Error('Carne assente dalla scelta alimentare');
+        }
+        const select=selects[0]||document.querySelector('[data-sample-choice="'+index+'"]');
         if(select)select.value='category:meat';
         resolveEvent(index);
         if(S.pending)throw Error('Decisione non risolta '+document.getElementById('toast').textContent);
       };
       saltOpen('salatura-osservazione');saltChoose('osservare');
       S.day=2;saltOpen('salatura-primo-tentativo');saltChoose('salt-rub');
+      if(S.regions.r1.technologyAttempts['salatura-alimenti'].active.sample.category!=='meat')throw Error('La scelta condivisa non raggiunge il motore');
       if(Math.abs(S.regions.r1.salt-1.9)>1e-9)throw Error('Sale iniziale errato');
       const saved=JSON.stringify(S);S=normalizeSave(JSON.parse(saved));
       if(S.regions.r1.technologyAttempts['salatura-alimenti'].active.cost.salt!==.1)throw Error('Costo perso al caricamento');
