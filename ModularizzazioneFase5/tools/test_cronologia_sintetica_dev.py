@@ -22,6 +22,26 @@ parser.add_argument('--matrix', type=Path, help='Scrive la matrice Markdown veri
 args = parser.parse_args()
 
 
+def reload_candidate(page):
+    url=page.url
+    viewport=page.viewport_size
+    context=page.context
+    page.close()
+    restored=context.new_page()
+    if viewport:
+        restored.set_viewport_size(viewport)
+    restored.on('pageerror',lambda error:errors.append(str(error)))
+    restored.on('dialog',lambda dialog:dialog.accept())
+    restored.bring_to_front()
+    restored.goto(url,wait_until='commit')
+    try:
+        restored.wait_for_function("() => window.MioCivShell?.status().gameReady && window.MioCivShell?.status().editorReady",polling=100)
+    except Exception:
+        print('RIAPERTURA FALLITA',errors,restored.evaluate("() => ({url:location.href,ready:document.readyState,bytes:document.documentElement.outerHTML.length,shell:window.MioCivShell?.status()})"),flush=True)
+        raise
+    return restored
+
+
 def coverage_matrix(events):
     audit = ROOT.parent / 'Documentazione/Candidati/AUDIT_REQUISITI_91_EVENTI_2026-11-04.md'
     families = dict((event_id, family) for family, event_id in re.findall(
@@ -162,7 +182,16 @@ def serve_candidate():
 with serve_candidate() as server, sync_playwright() as playwright:
     browser = playwright.chromium.launch()
     context = browser.new_context()
-    context.route("**/*", lambda route: route.continue_() if route.request.url.startswith(("http://127.0.0.1:", "file:")) else route.abort())
+    candidate_bytes=OUTPUT.read_bytes()
+    def route_candidate(route):
+        url=route.request.url
+        if url.startswith('http://127.0.0.1:') and url.split('?',1)[0].endswith('/'+OUTPUT.name):
+            route.fulfill(status=200,content_type='text/html; charset=utf-8',body=candidate_bytes)
+        elif url.startswith(('http://127.0.0.1:','file:')):
+            route.continue_()
+        else:
+            route.abort()
+    context.route("**/*", route_candidate)
     errors = []
     candidate_url = f'http://127.0.0.1:{server.server_port}/{OUTPUT.name}'
 
@@ -286,7 +315,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
         assert any(reason in row['reason'] for row in rejected['report']['skipped']), rejected
         assert not (rejected.get('practice') or {}).get('recent')
     # Ripristina il catalogo dopo la variante di calendario prima della prova canonica.
-    page.reload()
+    page=reload_candidate(page)
     game = page.frame(name='gameFrame')
     assert game
     # Reinstallazione del solo helper JS dopo il reload.
@@ -323,7 +352,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     }""", {'code': code, 'id': EVENT})
     assert duplicate
     assert game.evaluate('save(true)')
-    page.reload()
+    page=reload_candidate(page)
     game = page.frame(name='gameFrame')
     assert game
     restored = game.evaluate("""() => ({practice:S.regions.r1.normalizedPractice,
@@ -391,7 +420,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     }""", EVENT)
     assert not resolved['pending'] and resolved['count'] == 1 and resolved['method'] == 'holes-strip' and resolved['saved'], resolved
     assert all(abs(before-after-cost)<1e-8 for before,after,cost in zip(prior,resolved['stock'],[1.5,.5])), resolved
-    page.reload()
+    page=reload_candidate(page)
     game = page.frame(name='gameFrame')
     assert game
     assert game.evaluate("""id => S.eventLab.ledger[id]?.count===1 &&
@@ -456,7 +485,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
         [...document.querySelectorAll('[data-choice]')].find(b=>b.textContent.includes('Chiudere il campione')).click();
         save(true);
     }""")
-    page.reload()
+    page=reload_candidate(page)
     game = page.frame(name='gameFrame')
     assert game
     assert game.evaluate("""S.unifiedCatalog.events.length===91 &&
@@ -563,7 +592,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
         if any(a['op']=='technology.experiment.unlock' for a in actions):
             assert committed['after']['experimentAvailable']
         assert not committed['after']['discovered']
-        page.reload()
+        page=reload_candidate(page)
         game = page.frame(name='gameFrame')
         assert game
         restored = game.evaluate("""([id,technology]) => ({ledger:S.eventLab.ledger[id],
@@ -691,7 +720,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     }""", shelter_ids)
     assert len(probability)==2 and {x['technology'] for x in probability}=={'prime-abitazioni','ripari-durevoli'}
     last_probability=probability[-1]
-    page.reload()
+    page=reload_candidate(page)
     game=page.frame(name='gameFrame')
     assert game
     restored_probability=game.evaluate("""id => ({
@@ -737,10 +766,10 @@ with serve_candidate() as server, sync_playwright() as playwright:
     game.evaluate("chooseTechnology('Chiudere il campione')")
     helper_chain = game.evaluate("() => [chooseTechnology.toString(),techSnapshot.toString()]")
     def reload_chain():
-        global game
+        global game,page
         before = game.evaluate("techSnapshot()")
         assert game.evaluate("save(true)")
-        page.reload()
+        page=reload_candidate(page)
         game = page.frame(name='gameFrame')
         assert game
         game.evaluate("""helpers => {
@@ -850,7 +879,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
       const choice=[...document.querySelectorAll('[data-choice]')].find(b=>b.textContent.includes('Chiudere il campione'));
       const select=document.querySelector('[data-sample-choice="'+choice.dataset.choice+'"]');
       const labels=[...select.options].filter(o=>o.textContent.startsWith('Radici e tuberi'));
-      if(!labels.some(o=>o.disabled&&o.textContent.includes('deteriorato'))||
+      if(!labels.some(o=>!o.disabled&&o.textContent.includes('deteriorato'))||
          new Set(labels.map(o=>o.textContent)).size!==labels.length||
          labels.some(o=>/\d|qualità|lotto/.test(o.textContent)))throw Error('Etichette dei campioni non distinguibili o tecniche');
       const sample=TechnologyAttemptEngine.sampleOptions(r,'sealed').filter(x=>x.lot.category==='rootsTubers'&&!x.reason).at(-1);
@@ -874,7 +903,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
       return [i,S.suspendedTrials[i]?.pending.sampleChoices];
     }""")
     assert saved_sample[0]>=0 and any(saved_sample[1].values())
-    page.reload()
+    page=reload_candidate(page)
     game=page.frame(name='gameFrame')
     assert game
     game.evaluate("""helpers => {
@@ -951,7 +980,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     print('PASS MVP conservazione',result['outcome'], result['branch'])
 
     def verify_announcement(technology):
-        global game
+        global game,page
         event_id='scoperta-'+technology
         check=game.evaluate("""([id,technology]) => {
           for(let i=0;i<24;i++){
@@ -979,7 +1008,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
         assert check.get('popup') and check['same'] and check['known']['discovered'] and check['events']==91,check
         assert check['ledger']['status']=='done' and check['ledger']['count']==1
         assert game.evaluate("save(true)")
-        page.reload()
+        page=reload_candidate(page)
         game=page.frame(name='gameFrame')
         game.evaluate("""helpers => {
           [window.chooseTechnology,window.techSnapshot]=helpers.map(src=>eval('('+src+')'));
@@ -1196,7 +1225,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
       day:S.day,events:S.unifiedCatalog.events.length,saved:save(true)})""")
     assert salt_before['research']['known'] and salt_before['saved'] and len(salt_before['ledger'])==5
     assert all(row['count']==1 and row['status']=='done' for row in salt_before['ledger'].values())
-    page.reload()
+    page=reload_candidate(page)
     game = page.frame(name='gameFrame')
     assert game.evaluate("""() => ({research:SaltEvaporationEngine.main(S).saltResearch,
       ledger:Object.fromEntries(Object.entries(S.eventLab.ledger).filter(([id])=>id.startsWith('sale-'))),
@@ -1252,7 +1281,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
       events:S.unifiedCatalog.events.length,saved:save(true)})""")
     assert agri_before['saved'] and len(agri_before['ledger'])==3 and agri_before['history']['germinations']
     assert all(row['count']==1 and row['status']=='done' for row in agri_before['ledger'].values())
-    page.reload()
+    page=reload_candidate(page)
     game = page.frame(name='gameFrame')
     assert game.evaluate("""() => ({history:S.regions.r1.agricultureExperience,
       ledger:Object.fromEntries(Object.entries(S.eventLab.ledger).filter(([id])=>['agri-germogli','semi-dimenticati','agri-germinazione-osservata'].includes(id))),
@@ -1334,7 +1363,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
 
     # Partita ordinaria via interfaccia, nessuna fixture alimentare.
     ordinary_context = browser.new_context()
-    ordinary_context.route("**/*", lambda route: route.continue_() if route.request.url.startswith(("http://127.0.0.1:", "file:")) else route.abort())
+    ordinary_context.route("**/*", route_candidate)
     ordinary_page = ordinary_context.new_page()
     ordinary_page.on('pageerror', lambda error: errors.append(str(error)))
     ordinary_page.on('dialog', lambda dialog: dialog.accept())
@@ -1399,7 +1428,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     }""")
     resources_before = game.evaluate("JSON.stringify([devRegion().foodLots,S.devResourceLog])")
     assert game.evaluate("save(true)")
-    page.reload()
+    page=reload_candidate(page)
     game=page.frame(name='gameFrame')
     assert game and game.evaluate("JSON.stringify([devRegion().foodLots,S.devResourceLog])")==resources_before
     print('PASS Gestione risorse DEV, lotti distinti, qualità preservata e ricarica')
@@ -1422,7 +1451,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     }""")
     for width in (1280, 390):
         page.set_viewport_size({'width': width, 'height': 780})
-        page.reload()
+        page=reload_candidate(page)
         game=page.frame(name='gameFrame')
         assert game
         game.evaluate("mainMenuHide(); ProjectCenter.show('completed')")
@@ -1498,7 +1527,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     exported = downloaded.value.path()
     game.locator('#importFile').set_input_files(str(exported))
     game.wait_for_function("document.getElementById('toast').textContent==='Partita importata correttamente.'")
-    page.reload()
+    page=reload_candidate(page)
     game=page.frame(name='gameFrame')
     assert game
     persisted=game.evaluate("""id => ({lots:S.regions[id].foodLots,
@@ -1513,7 +1542,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert game.evaluate("save(true)")
     with page.expect_event('framenavigated',predicate=lambda frame: frame==page.main_frame):
         page.locator('#portableFile').set_input_files(str(backup_path))
-    page.wait_for_function("() => window.MioCivShell?.status().gameReady && window.MioCivShell?.status().editorReady")
+    page.wait_for_function("() => window.MioCivShell?.status().gameReady && window.MioCivShell?.status().editorReady",polling=100)
     game=page.frame(name='gameFrame')
     assert game
     assert game.evaluate("ids => S.regions[ids[0]].foodPreservation.rootsTubers==='firePreserved' && S.regions[ids[1]].foodPreservation.rootsTubers==='fresh'",
@@ -1555,7 +1584,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     game.evaluate("S.migrations=[];save(true)")
     with page.expect_event('framenavigated',predicate=lambda frame: frame==page.main_frame):
         page.locator('#portableFile').set_input_files(str(travel_backup.value.path()))
-    page.wait_for_function("() => window.MioCivShell?.status().gameReady && window.MioCivShell?.status().editorReady")
+    page.wait_for_function("() => window.MioCivShell?.status().gameReady && window.MioCivShell?.status().editorReady",polling=100)
     game=page.frame(name='gameFrame')
     assert game and game.evaluate("S.migrations.at(-1)?.foodManifest?.quantity===30")
 
@@ -1563,7 +1592,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
         game.evaluate("exportGame()")
     game.locator('#importFile').set_input_files(str(travel_export.value.path()))
     game.wait_for_function("document.getElementById('toast').textContent==='Partita importata correttamente.'")
-    page.reload()
+    page=reload_candidate(page)
     game=page.frame(name='gameFrame')
     assert game
     arrival=game.evaluate("""() => {

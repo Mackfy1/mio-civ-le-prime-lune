@@ -54,6 +54,8 @@ jobs:
         run: python3 tools/test_browser_nativo.py
       - name: Collaudo preparatore scenari DEV con 91 eventi
         run: python3 ModularizzazioneFase5/tools/test_cronologia_sintetica_dev.py
+      - name: Collaudo feedback alimentare e tre scoperte consecutive
+        run: python3 ModularizzazioneFase5/tools/test_feedback_conservazione.py
       - name: Pubblica rapporto browser come artifact
         if: always()
         uses: actions/upload-artifact@v4

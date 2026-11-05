@@ -26,3 +26,8 @@ Ramo: `candidate/ricerca01-feedback-conservazione-20261105`. Non incorporata in 
 3. Testare riattivazione dei tentativi dopo prima e seconda scoperta, senza esaurimento prematuro dell'evento iniziale.
 4. Provare ogni categoria/metodo in clima freddo, mite, umido e asciutto; verificare riserve di campioni, costi e qualità del feedback.
 5. Non è richiesto il recupero dei vecchi salvataggi per questo intervento.
+
+
+## Completamento locale
+
+Build e collaudo successivi sono registrati in [COLLAUDO_RICERCA_01_FEEDBACK_2026-11-05.md](COLLAUDO_RICERCA_01_FEEDBACK_2026-11-05.md). Il manifest Fase 5 identifica ora un nuovo HTML candidato compilato dai 282 frammenti.

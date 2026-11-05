@@ -25,7 +25,8 @@ def check(name,condition,details=None):
     if details is not None:report[name]=details
     if not condition:raise AssertionError(name+': '+str(details))
 def frames(page):
-    page.goto(url,wait_until='load',timeout=60000)
+    page.goto(url,wait_until='commit')
+    page.wait_for_function("() => window.MioCivShell?.status().gameReady && window.MioCivShell?.status().editorReady",polling=100)
     game=page.frame(name='gameFrame')
     atlas=page.frame(name='atlasFrame')
     assert game and atlas,'Frame mancanti'
@@ -34,6 +35,7 @@ def frames(page):
 try:
   with tempfile.TemporaryDirectory(prefix='miociv-browser-profile-') as folder, sync_playwright() as pw:
     ctx=pw.chromium.launch_persistent_context(folder,headless=True,args=['--no-sandbox'])
+    ctx.route("**/*",lambda route:route.continue_() if route.request.url.startswith("http://127.0.0.1:") else route.abort())
     p=ctx.pages[0] if ctx.pages else ctx.new_page()
     p.on('pageerror',lambda e:report['errors'].append(str(e)))
     p.on('dialog',lambda d:d.accept())

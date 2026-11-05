@@ -334,3 +334,35 @@ console.log('PASS contratti TechnologyEngine e FoodDistributionEngine su sorgent
   console.log('PASS RICERCA-01: priorità dei depositi, sementi, foraggio, esposizione separata e bilancio');
   console.log('PASS RICERCA-01: trattamento parziale, fallimenti, fusione, semi, persistenza, risorse, direttive e memoria regionale/globale');
 }
+
+// Feedback RICERCA-01: every sample category remains selectable for each method.
+{
+ const {engine:e}=load('058-technologyattemptengine.jsfrag',{});
+ const methods=['sun','sun-thin','air','air-raised','hearth','hearth-distant','sealed','sealed-short'];
+ const categories=['freshPlants','rootsTubers','nutsOilseeds','seedsGrains','meat','fish','milkDairy'];
+ const environments=['cold','mild','wet','dry'];
+ const counts={useful:0,partial:0,poor:0};
+ for(const method of methods){
+  assert.deepEqual(Array.from(e.candidateCategories(method)),categories);
+  for(const category of categories){
+   assert.equal(e.sampleReason({category,method:'fresh',quality:20,quantity:2,reserved:0},method),'');
+   assert.notEqual(e.sampleReason({category,method:'fresh',quality:100,quantity:2,reserved:2},method),'');
+   assert.notEqual(e.sampleReason({category,method:'naturalDried',quality:100,quantity:2,reserved:0},method),'');
+   for(const environment of environments){
+    const result=e.outcomeFor(method,environment,category);
+    assert(Object.hasOwn(counts,result));
+    counts[result]++;
+    const r={};
+    const track=e.ensure(r,'conservazione-alimenti');
+    track.attempts.push({status:'done',method,environmentProfile:environment,sample:{category,quality:100},outcome:result});
+    const clue=e.preservationClue(r);
+    assert.equal(typeof clue,'string');
+    assert(clue.length>15&&!/[{}%]|probabilit|formula/i.test(clue));
+    if(environment==='cold'&&['sun','sun-thin','air','air-raised'].includes(method))assert.notEqual(result,'useful');
+   }
+  }
+ }
+ assert.equal(e.outcomeFor('hearth','cold','meat'),'useful');
+ assert.equal(e.outcomeFor('hearth','mild','rootsTubers'),'partial');
+ console.log('PASS feedback: 224 esiti, 56 selezioni senza esclusioni per categoria, riserve e trattamenti',counts);
+}
