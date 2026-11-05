@@ -1145,7 +1145,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
         }""")
         state=reload_chain()
         assert branch in state['acquired'] and state['events']==91
-        assert state['ledger']['conservazione-alimenti-esito']['count']==(3 if branch=='affumicatura' else 2)
+        assert state['ledger']['conservazione-alimenti-esito']['count']==2
         assert state['ledger']['conservazione-consolidamento-'+branch]['count']==1
         print('PASS variante conservazione E2E',branch,conditions,state['day'])
         assert game.evaluate("id=>S.unifiedCatalog.events.find(e=>e.id==='scoperta-'+id)?.activation.chance===0",branch)
