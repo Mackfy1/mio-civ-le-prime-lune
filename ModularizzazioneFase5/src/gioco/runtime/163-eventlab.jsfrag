@@ -109,6 +109,11 @@ const EventLab={
  fmt(n){return Number(n).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});},
  showValue(x){return x==null?'non disponibile':typeof x==='number'?this.fmt(x):Array.isArray(x)?x.join(', '):String(x);},
  preservationPauseDays:20,
+ preservationDiscoveryTechnology(id){
+  return ({'conservazione-consolidamento-essiccazione':'essiccazione',
+   'conservazione-consolidamento-affumicatura':'affumicatura',
+   'conservazione-consolidamento-fermentazione':'fermentazione'})[id]||null;
+ },
  consolidationBlock(state,technology){
   const family=({essiccazione:'conservazione-alimenti',affumicatura:'conservazione-alimenti',
     fermentazione:'conservazione-alimenti','cucitura-pelli':'cucitura-pelli','depositi-dedicati':'depositi-dedicati'})[technology];
@@ -147,8 +152,11 @@ const EventLab={
  availableChoices(e){
   // Le condizioni delle scelte sono lette in tempo reale: un'opzione bloccata
   // non e' mostrata, ne' eseguibile tramite ID manipolati.
-  return e.choices.filter(choice=>!choice.when||choice.when.every(condition=>
-   UnifiedConditionBridge511.observe(condition,c=>UnifiedConditionBridge511.readGame(c)).pass));
+  const fullyKnown=e.id==='conservazione-alimenti-esito'&&
+   TechnologyAttemptEngine.preservationBranches.every(id=>TechnologyEngine.known(id));
+  return e.choices.filter(choice=>(!fullyKnown||choice.id==='rinviare')&&
+   (!choice.when||choice.when.every(condition=>
+    UnifiedConditionBridge511.observe(condition,c=>UnifiedConditionBridge511.readGame(c)).pass)));
  },
   processDeferred(){
    const queue=S.eventLab?.deferred;
@@ -261,7 +269,17 @@ const EventLab={
     text:this.narrative(e,rendered(e.text)),region:null,action:null,day:next.day,registryEventId:e.id,registrySpecies:speciesName,occurrenceKey:key});
    if(next.feed.length>180)next.feed.length=180;
   }else if(e.delivery==='discovery'){
-   // Scoperta: presa visione esplicita, senza scelte o effetti impliciti.
+   // Solo i tre consolidamenti alimentari acquisiscono una tecnologia.
+   // L'effetto e la notifica sono scritti insieme, prima della presa visione.
+   const discoveredMethod=this.preservationDiscoveryTechnology(e.id);
+   if(discoveredMethod){
+    const region=TechnologyAttemptEngine.focus(next,'conservazione-alimenti');
+    const track=region&&TechnologyAttemptEngine.ensure(region,'conservazione-alimenti');
+    if(!track?.confirmed?.[discoveredMethod]||track.lastAttemptReviewed===false||
+       TechnologyEngine.known(discoveredMethod,next)||!TechnologyEngine.discover(discoveredMethod,next)){
+     rejected('Scoperta non confermata o già acquisita.');return false;
+    }
+   }
    next.eventLab.ledger[ledgerId]=pending;
    next.pending={kind:'registry-discovery',eventId:e.id,occurrenceKey:key,ledgerId,speciesName,variantId:variant?.id||null};
    next.feed.unshift({id:'f'+next.day+'-'+(++next.iteration),type:'cronaca',title:rendered(selectedTitle),
@@ -569,7 +587,15 @@ function normalizeSave(o){if(!o.extraction)o.extraction={materiali:1,argilla:0,p
  if(!Array.isArray(o.eventLab.deferred))o.eventLab.deferred=[];
  // Salvataggi v1.62 precedenti: nessuna coda esistente. Preservare le righe concluse per idempotenza.
  o.eventLab.deferred=o.eventLab.deferred.filter(x=>x&&typeof x.id==='string'&&Number.isInteger(x.dueDay)&&x.dueDay>=1&&x.dueDay<=100000&&['pending','done','failed'].includes(x.status)&&x.action&&typeof x.action==='object').slice(0,1000);
- try{o.unifiedCatalog=UnifiedCatalog44.clean(o.unifiedCatalog);}catch(_){o.unifiedCatalog=UnifiedCatalog44.default();o.eventLab.enabled=false;}
+ try{
+  o.unifiedCatalog=UnifiedCatalog44.clean(o.unifiedCatalog);
+  // Aggiorna solo gli eventi ufficiali di scoperta alimentare: il resto resta intatto.
+  const canonical=UnifiedCatalog44.default();
+  const altered=new Set(['essiccazione','affumicatura','fermentazione'].flatMap(id=>
+   ['conservazione-consolidamento-'+id,'scoperta-'+id]));
+  const byId=new Map(canonical.events.filter(e=>altered.has(e.id)).map(e=>[e.id,e]));
+  o.unifiedCatalog.events=o.unifiedCatalog.events.map(e=>byId.has(e.id)?structuredClone(byId.get(e.id)):e);
+ }catch(_){o.unifiedCatalog=UnifiedCatalog44.default();o.eventLab.enabled=false;}
  // Compatibilità: salvataggi creati prima dell'editor del rinvio.
  // Solo eventi sperimentali con inizio tentativo e nessuna scelta esplicita precedente.
  for(const event of o.unifiedCatalog.events||[])if(event.mode==='registry'&&event.delivery==='decision'&&!Object.hasOwn(event,'deferrable')&&event.choices?.some(c=>c.actions?.some(a=>a.op==='technology.attempt.start')))event.deferrable=true;
@@ -588,6 +614,21 @@ function normalizeSave(o){if(!o.extraction)o.extraction={materiali:1,argilla:0,p
  }
  delete o.eventLab.pack; // eliminate duplicate copy: catalog canonical on S
  o.eventLab.enabled=o.eventLab.enabled===true;
+ // Conversione idempotente di una decisione alimentare pendente in un vecchio salvataggio.
+ if(o.pending?.kind==='registry-lab'){
+  const method=EventLab.preservationDiscoveryTechnology(o.pending.eventId);
+  if(method){
+   const region=TechnologyAttemptEngine.focus(o,'conservazione-alimenti');
+   const track=region&&TechnologyAttemptEngine.ensure(region,'conservazione-alimenti');
+   const row=o.eventLab.ledger[o.pending.ledgerId||o.pending.eventId];
+   if(row?.status==='pending'&&row.key===o.pending.occurrenceKey&&track?.confirmed?.[method]&&track.lastAttemptReviewed===true){
+    if(!TechnologyEngine.known(method,o))TechnologyEngine.discover(method,o);
+    o.pending.kind='registry-discovery';
+    const notification=o.feed?.find(f=>f.occurrenceKey===o.pending.occurrenceKey);
+    if(notification){notification.type='cronaca';notification.action=null;}
+   }
+  }
+ }
  if(o.pending?.kind==='registry-lab'){
   const record=o.eventLab.ledger[o.pending.ledgerId||o.pending.eventId];
   if(!record||record.status!=='pending'||record.key!==o.pending.occurrenceKey||!o.unifiedCatalog.events.some(d=>d.mode==='registry'&&d.id===o.pending.eventId))o.pending=null;
