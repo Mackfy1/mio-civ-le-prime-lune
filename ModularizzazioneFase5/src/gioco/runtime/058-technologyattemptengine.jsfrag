@@ -71,7 +71,31 @@ const TechnologyAttemptEngine={
  environmentProfile(r,state=S){const w=EnvironmentEngine.read(state?.environment,r.id)||r.liveWeather||r.weather||{},temp=Number(w.temperatureC??w.temperature??15),hum=Number(w.relativeHumidityPct??w.humidity??60),rain=Number(w.precipitationMm??w.precipitation??w.rain??0);return temp<8?'cold':(hum>=75||rain>.1)?'wet':(hum<50&&rain<=.05)?'dry':'mild';},
  environmentSnapshot(r,state=S){const w=EnvironmentEngine.read(state?.environment,r.id)||r.liveWeather||r.weather||{};return {temperatureC:Number(w.temperatureC??w.temperature??15),relativeHumidityPct:Number(w.relativeHumidityPct??w.humidity??60),precipitationMm:Number(w.precipitationMm??w.precipitation??w.rain??0),windKmh:Number(w.windKmh??w.wind??9)};},
  preservationNarrative(r){const last=this.ensure(r,'conservazione-alimenti').attempts.at(-1);if(!last)return {food:'un alimento',conditions:'le condizioni del luogo'};const names={fish:'pesce',meat:'carne',freshPlants:'frutti e piante',rootsTubers:'radici e tuberi',nutsOilseeds:'frutti secchi',seedsGrains:'semi e cereali',milkDairy:'latte e derivati'};const w=last.environmentSnapshot||{},hum=Number(w.relativeHumidityPct);const description=Number.isFinite(hum)?hum>=75?'l’aria umida del campo':hum<50?'l’aria asciutta del campo':'l’aria del campo':({wet:'l’aria umida del campo',dry:'l’aria asciutta del campo',cold:'il freddo del campo',mild:'l’aria del campo'}[last.environmentProfile]||'le condizioni del campo');return {food:names[last.sample?.category]||'il campione',conditions:description};},
- // Umidita' relativa esterna (0..1) letta dal motore ambientale ufficiale.
+ preservationClue(r){
+   const last=this.ensure(r,'conservazione-alimenti').attempts.at(-1);
+   if(!last)return 'Il cambiamento non è ancora chiaro.';
+   const m=last.method,c=last.sample?.category,e=last.environmentProfile;
+   if(last.outcome==='useful')return 'Il cambiamento si è ripetuto senza guastare il campione.';
+   if(['sun','sun-thin','air','air-raised'].includes(m)){
+    if(c==='milkDairy')return 'Il liquido resta umido e cambia odore senza asciugarsi.';
+    if(e==='cold')return 'Il gelo indurisce l’esterno, ma al riparo l’interno resta bagnato.';
+    if(e==='wet')return 'L’aria carica d’acqua lascia la superficie molle, anche dopo diversi giorni.';
+    return 'La superficie si contrae, ma il centro resta umido e cambia odore.';
+   }
+   if(['hearth','hearth-distant'].includes(m)){
+    if(c==='milkDairy')return 'Il liquido si altera vicino al fuoco senza diventare conservabile.';
+    if(e==='cold')return 'La superficie scaldata dal focolare cambia, ma l’interno resta umido.';
+    return 'La superficie si scurisce o cuoce, mentre il resto non cambia allo stesso modo.';
+   }
+   if(['sealed','sealed-short'].includes(m)){
+    if(!['milkDairy','freshPlants','rootsTubers','seedsGrains'].includes(c))return 'Nel recipiente chiuso il campione sviluppa odori sgradevoli e si guasta.';
+    if(e==='cold')return 'Nel recipiente freddo il cambiamento è lento e quasi impercettibile.';
+    if(e==='dry')return 'Alcune parti restano quasi inalterate, altre cambiano in modo irregolare.';
+    return 'Alcune parti del contenuto cambiano, mentre altre si guastano.';
+   }
+   return 'Il campione si altera senza un vantaggio riconoscibile.';
+  },
+  // Umidita' relativa esterna (0..1) letta dal motore ambientale ufficiale.
  // Il valore e' congelato all'avvio del tentativo: il risultato non dipende
  // da come cambia il meteo durante le albe di lavorazione.
  storageHumidity(state,r){
@@ -87,7 +111,7 @@ const TechnologyAttemptEngine={
   const adjustment=Number(terrain?.humidity)||0;
   return clamp((Number.isFinite(base)?base:60)+adjustment,0,100)/100;
  },
- candidateCategories(method){if(['hearth','hearth-distant'].includes(method))return ['fish','meat','freshPlants','rootsTubers','seedsGrains','nutsOilseeds'];if(['sealed','sealed-short'].includes(method))return ['milkDairy','freshPlants','rootsTubers','seedsGrains'];return ['freshPlants','rootsTubers','nutsOilseeds','seedsGrains','meat','fish'];},
+ candidateCategories(method){return ['freshPlants','rootsTubers','nutsOilseeds','seedsGrains','meat','fish','milkDairy'];},
  sampleReason(l,method){
   if(method&&!this.candidateCategories(method).includes(l.category))return 'Alimento incompatibile con il metodo.';
   if(l.method!=='fresh')return 'Il lotto è già trattato: serve un alimento fresco.';
@@ -123,7 +147,26 @@ const TechnologyAttemptEngine={
   l.quantity-=q;FoodLotEngine.sync(r);return sample;
  },
  branchFor(method,category){if(['hearth','hearth-distant'].includes(method))return ['meat','fish'].includes(category)?'affumicatura':'essiccazione';if(['sealed','sealed-short'].includes(method))return ['milkDairy','freshPlants','rootsTubers','seedsGrains'].includes(category)?'fermentazione':null;return 'essiccazione';},
- outcomeFor(method,environment,category){if(method==='sun-thin')return environment==='wet'?'partial':environment==='cold'?'partial':'useful';if(method==='air-raised')return environment==='wet'?'partial':environment==='cold'?'partial':'useful';if(method==='hearth-distant')return ['fish','meat'].includes(category)?'useful':'partial';if(method==='sealed-short')return ['milkDairy','freshPlants','rootsTubers','seedsGrains'].includes(category)&&environment==='mild'?'partial':'poor';if(method==='sun')return environment==='dry'?'useful':environment==='mild'||environment==='cold'?'partial':'poor';if(method==='air')return environment==='dry'||environment==='mild'?'useful':environment==='wet'?'partial':'poor';if(method==='hearth')return category==='milkDairy'?'poor':'useful';if(method==='sealed'){if(!['milkDairy','freshPlants','rootsTubers','seedsGrains'].includes(category))return 'poor';if(environment==='mild')return 'useful';if(environment==='wet'&&category!=='seedsGrains')return 'useful';return environment==='dry'?'partial':'poor';}return 'poor';},
+ outcomeFor(method,environment,category){
+   if(['sun','sun-thin','air','air-raised'].includes(method)){
+    if(category==='milkDairy')return 'poor';
+    if(environment==='cold'||environment==='wet')return 'partial';
+    if(['sun','sun-thin'].includes(method))return environment==='dry'?'useful':'partial';
+    return ['dry','mild'].includes(environment)?'useful':'partial';
+   }
+   if(['hearth','hearth-distant'].includes(method)){
+    if(category==='milkDairy')return 'poor';
+    if(['meat','fish'].includes(category))return 'useful';
+    return environment==='cold'?'poor':'partial';
+   }
+   if(['sealed','sealed-short'].includes(method)){
+    if(!['milkDairy','freshPlants','rootsTubers','seedsGrains'].includes(category))return 'poor';
+    if(method==='sealed-short')return environment==='mild'?'partial':'poor';
+    if(environment==='mild'||(environment==='wet'&&category!=='seedsGrains'))return 'useful';
+    return environment==='dry'?'partial':'poor';
+   }
+   return 'poor';
+  },
  resourceError(r,recipe){if(!r||!recipe)return 'Tentativo tecnologico non valido.';const common=Math.max(0,(Number(r.material)||0)-(Number(r.animalMaterial)||0)),civ=CivEngine.ensure(r),toolCoverage=(Number(civ.tools?.artigianato)||0)/Math.max(1,Number(r.pop)||1);if((r.wood||0)<(recipe.wood||0)||(r.fibers||0)<(recipe.fiber||0)||common<(recipe.material||0)||(r.animalMaterial||0)<(recipe.animal||0)||(recipe.tools&&toolCoverage<.10))return recipe.tools&&toolCoverage<.10?'Servono Attrezzature da artigiano disponibili.':'Le risorse reali del campo non bastano.';return null;},
  start(state,t,m,sampleToken){if(t==='conservazione-alimenti'&&this.preservationBranches.every(id=>TechnologyEngine.known(id,state)))return {ok:false,message:'La comunità conosce già tutti e tre i metodi di conservazione.'};const r=this.focus(state,t),recipe=this.recipe(t,m);if(!r||!recipe)return {ok:false,message:'Tentativo tecnologico non valido.'};const track=this.ensure(r,t);if(Object.values(state.regions||{}).some(other=>Number(other?.pop)>0&&other.technologyAttempts?.[t]?.active))return {ok:false,message:'Esiste già un tentativo tecnologico in corso in un altro campo.'};if(track.active)return {ok:false,message:'Esiste già un tentativo tecnologico in corso.'};if(['conservazione-alimenti','cucitura-pelli','depositi-dedicati'].includes(t)&&track.lastAttemptReviewed===false)return {ok:false,message:'Prima di una nuova prova, la comunità deve esaminare il risultato dell’ultima.'};const resourceError=this.resourceError(r,recipe);if(resourceError)return {ok:false,message:resourceError};const sample=recipe.sample?this.takeSample(r,m,state,sampleToken):null;if(recipe.sample&&!sample)return {ok:false,message:!sampleToken?this.sampleDiagnostic(r,m):'Il lotto selezionato non è più idoneo o disponibile nel campo. Scegli un altro campione.'};const beforeCost={wood:Number(r.wood)||0,fiber:Number(r.fibers)||0,material:Number(r.material)||0,animal:Number(r.animalMaterial)||0};r.wood=beforeCost.wood-(recipe.wood||0);r.fibers=beforeCost.fiber-(recipe.fiber||0);r.material=beforeCost.material-(recipe.material||0);if(recipe.animal){r.animalMaterial=beforeCost.animal-recipe.animal;r.material=Math.max(r.animalMaterial,r.material-recipe.animal);}track.active={id:t+'-'+state.day+'-'+(track.attempts.length+1),technology:t,method:m,startedDay:state.day,workRequired:t==='conservazione-alimenti'?0:recipe.work,workDone:0,duration:Math.max(1,Number(recipe.duration)||1),elapsed:0,earliestCompletionDay:state.day+Math.max(1,Number(recipe.duration)||1),cost:{wood:recipe.wood||0,fiber:recipe.fiber||0,material:recipe.material||0,animal:recipe.animal||0,work:recipe.work||0,food:sample?.quantity||0,consumedAtStart:true},sample,environmentProfile:t==='conservazione-alimenti'?this.environmentProfile(r,state):null,environmentSnapshot:t==='conservazione-alimenti'?this.environmentSnapshot(r,state):null,environment:t==='depositi-dedicati'?{humidity:this.storageHumidity(state,r)}:null,status:'active'};if(t==='conservazione-alimenti'){track.active.plannedBranch=this.branchFor(m,sample.category);track.active.plannedOutcome=this.outcomeFor(m,track.active.environmentProfile,sample.category);}track.lastMethod=m;if(t==='cucitura-pelli'&&r.sewingProbability){r.sewingProbability.readyDay=null;r.sewingProbability.lastStartedDay=state.day;}return {ok:true,regionId:r.id,attempt:track.active};},
  complete(r,t,track,a){if(!a||a.status!=='active'||track.active!==a)return false;let outcome='partial',obs=[],branch=null;if(t==='cucitura-pelli'){track.confirmed=track.confirmed||{};track.usefulResults=track.usefulResults||{};const seen=track.observations||{};
