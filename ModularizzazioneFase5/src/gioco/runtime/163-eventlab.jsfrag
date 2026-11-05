@@ -110,13 +110,13 @@ const EventLab={
  showValue(x){return x==null?'non disponibile':typeof x==='number'?this.fmt(x):Array.isArray(x)?x.join(', '):String(x);},
  preservationPauseDays:20,
  preservationDiscoveryTechnology(id){
-  return ({'conservazione-consolidamento-essiccazione':'essiccazione',
+  return ({'scoperta-salatura':'salatura','conservazione-consolidamento-essiccazione':'essiccazione',
    'conservazione-consolidamento-affumicatura':'affumicatura',
    'conservazione-consolidamento-fermentazione':'fermentazione'})[id]||null;
  },
  consolidationBlock(state,technology){
   const family=({essiccazione:'conservazione-alimenti',affumicatura:'conservazione-alimenti',
-    fermentazione:'conservazione-alimenti','cucitura-pelli':'cucitura-pelli','depositi-dedicati':'depositi-dedicati'})[technology];
+    fermentazione:'conservazione-alimenti',salatura:'conservazione-alimenti','cucitura-pelli':'cucitura-pelli','depositi-dedicati':'depositi-dedicati'})[technology];
   if(!family)return null;
   const region=TechnologyAttemptEngine.focus(state,family);
   const track=region&&TechnologyAttemptEngine.ensure(region,family);
@@ -269,7 +269,7 @@ const EventLab={
     text:this.narrative(e,rendered(e.text)),region:null,action:null,day:next.day,registryEventId:e.id,registrySpecies:speciesName,occurrenceKey:key});
    if(next.feed.length>180)next.feed.length=180;
   }else if(e.delivery==='discovery'){
-   // Solo i tre consolidamenti alimentari acquisiscono una tecnologia.
+   // Le quattro scoperte alimentari acquisiscono una tecnologia.
    // L'effetto e la notifica sono scritti insieme, prima della presa visione.
    const discoveredMethod=this.preservationDiscoveryTechnology(e.id);
    if(discoveredMethod){

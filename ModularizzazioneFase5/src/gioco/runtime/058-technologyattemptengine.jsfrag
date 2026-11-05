@@ -1,10 +1,10 @@
 const TechnologyAttemptEngine={
  recipes:{
   'depositi-dedicati':{'cover-scattered':{work:4,wood:1.2,fiber:.8,material:.5,duration:6},'raise-platforms':{work:5,wood:1.8,fiber:.4,material:.8,duration:7},'move-indoors':{work:3,wood:0,fiber:.3,material:.4,duration:4},'dig-pit':{work:6,wood:0,fiber:.4,material:1.2,duration:8},'central-cover':{work:7,wood:2.2,fiber:1.1,material:1.4,duration:9},'cover-platforms':{work:6,wood:1.5,fiber:1,material:.8,duration:7},'expand-housing':{work:8,wood:2.5,fiber:1,material:1.5,duration:10},'line-pit':{work:5,wood:.8,fiber:1,material:1.5,duration:7},'dedicated-raised-covered-space':{work:10,wood:3,fiber:1.5,material:2,duration:12}},
-  'conservazione-alimenti':{'sun':{work:2,wood:0,fiber:.2,material:0,duration:7,sample:true},'air':{work:3,wood:.4,fiber:.5,material:0,duration:7,sample:true},'hearth':{work:2,wood:.8,fiber:.2,material:0,duration:7,sample:true},'sealed':{work:2,wood:0,fiber:0,material:.8,duration:7,sample:true},'sun-thin':{work:3,wood:0,fiber:.2,material:0,duration:7,sample:true},'air-raised':{work:3,wood:.4,fiber:.5,material:0,duration:7,sample:true},'hearth-distant':{work:3,wood:.8,fiber:.2,material:0,duration:7,sample:true},'sealed-short':{work:2,wood:0,fiber:0,material:.8,duration:5,sample:true}},
+  'conservazione-alimenti':{"salt-sprinkle":{"work":2,"wood":0,"fiber":0,"material":0,"duration":7,"sample":true,"saltRatio":0.05},"salt-rub":{"work":2,"wood":0,"fiber":0,"material":0,"duration":7,"sample":true,"saltRatio":0.1},"salt-cover":{"work":2,"wood":0,"fiber":0,"material":0,"duration":7,"sample":true,"saltRatio":0.2},"salt-brine":{"work":2,"wood":0,"fiber":0,"material":0,"duration":7,"sample":true,"saltRatio":0.15},"salt-mix":{"work":2,"wood":0,"fiber":0,"material":0,"duration":7,"sample":true,"saltRatio":0.1},"salt-air":{"work":2,"wood":0,"fiber":0,"material":0,"duration":7,"sample":true,"saltRatio":0.1},'sun':{work:2,wood:0,fiber:.2,material:0,duration:7,sample:true},'air':{work:3,wood:.4,fiber:.5,material:0,duration:7,sample:true},'hearth':{work:2,wood:.8,fiber:.2,material:0,duration:7,sample:true},'sealed':{work:2,wood:0,fiber:0,material:.8,duration:7,sample:true},'sun-thin':{work:3,wood:0,fiber:.2,material:0,duration:7,sample:true},'air-raised':{work:3,wood:.4,fiber:.5,material:0,duration:7,sample:true},'hearth-distant':{work:3,wood:.8,fiber:.2,material:0,duration:7,sample:true},'sealed-short':{work:2,wood:0,fiber:0,material:.8,duration:5,sample:true}},
   'cucitura-pelli':{'bind-edges':{work:3,fiber:.5,animal:1.5,duration:3},'holes-strip':{work:3,fiber:.5,animal:1.5,duration:6,tools:true},'rigid-fasteners':{work:3,fiber:.5,animal:1.5,duration:4,tools:true},'compress-edges':{work:3,fiber:.5,animal:1.5,duration:3},'spaced-holes':{work:3,fiber:.5,animal:1.5,duration:5,tools:true},'regular-holes':{work:3,fiber:.5,animal:1.5,duration:6,tools:true},'thin-strip':{work:3,fiber:.5,animal:1.5,duration:6,tools:true},'different-thickness':{work:3,fiber:.5,animal:1.5,duration:6,tools:true}}
  },
- preservationBranches:['essiccazione','affumicatura','fermentazione'],
+ preservationBranches:['essiccazione','affumicatura','fermentazione','salatura'],
  ensure(r,t){
   if(!r.technologyAttempts||typeof r.technologyAttempts!=='object')r.technologyAttempts={};
   const existing=r.technologyAttempts[t];
@@ -76,6 +76,17 @@ const TechnologyAttemptEngine={
    if(!last)return 'Il cambiamento non è ancora chiaro.';
    const m=last.method,c=last.sample?.category,e=last.environmentProfile;
    if(Number(last.sample?.quality)<45)return 'Il campione era già molto alterato: odore e consistenza peggiorano durante la prova.';
+   if(m.startsWith('salt-')){
+    if(last.outcome==='useful')return 'Il campione conserva il proprio aspetto: il cambiamento si è ripetuto dopo il contatto con il sale.';
+    if(e==='wet'&&['salt-sprinkle','salt-mix','salt-air'].includes(m))return 'L’umidità mantiene bagnato il campione e il contatto con il sale non è uniforme.';
+    if(e==='cold'&&m==='salt-brine')return 'Nel recipiente freddo il cambiamento è lento e non raggiunge tutte le parti.';
+    if(e==='cold'&&m==='salt-air')return 'All’aria fredda la superficie cambia, mentre l’interno resta bagnato.';
+    if(m==='salt-brine')return 'L’acqua preparata con il sale cambia il campione, ma non ne impedisce il deterioramento.';
+    if(c==='milkDairy')return 'Il sale cambia odore e consistenza del contenuto senza renderlo durevole.';
+    if(['nutsOilseeds','seedsGrains'].includes(c))return 'Il sale resta soprattutto sulla superficie; il campione non mostra un vantaggio riconoscibile.';
+    if(m==='salt-sprinkle')return 'I pochi granelli cambiano soltanto alcune parti della superficie.';
+    return 'Alcune parti a contatto con il sale cambiano, ma il resto continua ad alterarsi.';
+   }
    if(last.outcome==='useful')return 'Il cambiamento si è ripetuto senza guastare il campione.';
    if(['sun','sun-thin','air','air-raised'].includes(m)){
     if(c==='milkDairy')return 'Il liquido resta umido e cambia odore senza asciugarsi.';
@@ -145,19 +156,41 @@ const TechnologyAttemptEngine={
   return options.length?options[EnvironmentEngine.hash(String(state.world?.seed||'MioCiv')+'|'+r.id+'|'+state.day+'|'+
    (this.ensure(r,technology).attempts.length+1))%options.length]:null;
  },
- takeSample(r,method,state=S,token){
+ selectedSample(r,method,state=S,token){
   const options=this.sampleOptions(r,method).filter(x=>!x.reason);
-  const match=typeof token==='string'&&token.startsWith('category:')?
+  return typeof token==='string'&&token.startsWith('category:')?
    this.sampleCategories(r,method).find(x=>x.lot.category===token.slice(9)):
    token===undefined?this.defaultSample(options,state,r,'conservazione-alimenti'):options.find(x=>x.token===token);
+ },
+ sampleQuantity(r,lot){return Math.min(lot.quantity-(lot.reserved||0),Math.max(.75,(Number(r.pop)||1)*.025));},
+ takeSample(r,method,state=S,token){
+  const match=this.selectedSample(r,method,state,token);
   if(!match)return null;
-  const l=match.lot,q=Math.min(l.quantity-(l.reserved||0),Math.max(.75,(Number(r.pop)||1)*.025));
+  const l=match.lot,q=this.sampleQuantity(r,l);
   const sample={category:l.category,quantity:q,quality:l.quality,damage:l.damage,viability:l.viability??null,
    source:l.source,speciesId:l.speciesId||null,createdDay:l.createdDay};
   l.quantity-=q;FoodLotEngine.sync(r);return sample;
  },
- branchFor(method,category){if(['hearth','hearth-distant'].includes(method))return ['meat','fish'].includes(category)?'affumicatura':'essiccazione';if(['sealed','sealed-short'].includes(method))return ['milkDairy','freshPlants','rootsTubers','seedsGrains'].includes(category)?'fermentazione':null;return 'essiccazione';},
+ branchFor(method,category){if(method.startsWith('salt-'))return 'salatura';if(['hearth','hearth-distant'].includes(method))return ['meat','fish'].includes(category)?'affumicatura':'essiccazione';if(['sealed','sealed-short'].includes(method))return ['milkDairy','freshPlants','rootsTubers','seedsGrains'].includes(category)?'fermentazione':null;return 'essiccazione';},
+ saltMatrix:{
+  meat:['partial','useful','useful','useful','partial','useful'],
+  fish:['partial','useful','useful','useful','partial','useful'],
+  freshPlants:['poor','partial','partial','useful','partial','partial'],
+  rootsTubers:['poor','partial','partial','partial','partial','partial'],
+  nutsOilseeds:['poor','poor','partial','poor','poor','partial'],
+  seedsGrains:['poor','poor','partial','poor','poor','partial'],
+  milkDairy:['partial','poor','poor','partial','partial','poor']
+ },
+ saltMethods:['salt-sprinkle','salt-rub','salt-cover','salt-brine','salt-mix','salt-air'],
+ saltOutcome(method,environment,category){
+  const base=this.saltMatrix[category]?.[this.saltMethods.indexOf(method)];
+  const levels=['poor','partial','useful'];
+  const penalty=(environment==='wet'&&['salt-sprinkle','salt-mix','salt-air'].includes(method))||
+   (environment==='cold'&&['salt-brine','salt-air'].includes(method));
+  return levels[Math.max(0,levels.indexOf(base)-(penalty?1:0))];
+ },
  outcomeFor(method,environment,category){
+   if(method.startsWith('salt-'))return this.saltOutcome(method,environment,category);
    if(['sun','sun-thin','air','air-raised'].includes(method)){
     if(category==='milkDairy')return 'poor';
     if(environment==='cold'||environment==='wet')return 'partial';
@@ -178,7 +211,7 @@ const TechnologyAttemptEngine={
    return 'poor';
   },
  resourceError(r,recipe){if(!r||!recipe)return 'Tentativo tecnologico non valido.';const common=Math.max(0,(Number(r.material)||0)-(Number(r.animalMaterial)||0)),civ=CivEngine.ensure(r),toolCoverage=(Number(civ.tools?.artigianato)||0)/Math.max(1,Number(r.pop)||1);if((r.wood||0)<(recipe.wood||0)||(r.fibers||0)<(recipe.fiber||0)||common<(recipe.material||0)||(r.animalMaterial||0)<(recipe.animal||0)||(recipe.tools&&toolCoverage<.10))return recipe.tools&&toolCoverage<.10?'Servono Attrezzature da artigiano disponibili.':'Le risorse reali del campo non bastano.';return null;},
- start(state,t,m,sampleToken){if(t==='conservazione-alimenti'&&this.preservationBranches.every(id=>TechnologyEngine.known(id,state)))return {ok:false,message:'La comunità conosce già tutti e tre i metodi di conservazione.'};const r=this.focus(state,t),recipe=this.recipe(t,m);if(!r||!recipe)return {ok:false,message:'Tentativo tecnologico non valido.'};const track=this.ensure(r,t);if(Object.values(state.regions||{}).some(other=>Number(other?.pop)>0&&other.technologyAttempts?.[t]?.active))return {ok:false,message:'Esiste già un tentativo tecnologico in corso in un altro campo.'};if(track.active)return {ok:false,message:'Esiste già un tentativo tecnologico in corso.'};if(['conservazione-alimenti','cucitura-pelli','depositi-dedicati'].includes(t)&&track.lastAttemptReviewed===false)return {ok:false,message:'Prima di una nuova prova, la comunità deve esaminare il risultato dell’ultima.'};const resourceError=this.resourceError(r,recipe);if(resourceError)return {ok:false,message:resourceError};const sample=recipe.sample?this.takeSample(r,m,state,sampleToken):null;if(recipe.sample&&!sample)return {ok:false,message:!sampleToken?this.sampleDiagnostic(r,m):'Il lotto selezionato non è più idoneo o disponibile nel campo. Scegli un altro campione.'};const beforeCost={wood:Number(r.wood)||0,fiber:Number(r.fibers)||0,material:Number(r.material)||0,animal:Number(r.animalMaterial)||0};r.wood=beforeCost.wood-(recipe.wood||0);r.fibers=beforeCost.fiber-(recipe.fiber||0);r.material=beforeCost.material-(recipe.material||0);if(recipe.animal){r.animalMaterial=beforeCost.animal-recipe.animal;r.material=Math.max(r.animalMaterial,r.material-recipe.animal);}track.active={id:t+'-'+state.day+'-'+(track.attempts.length+1),technology:t,method:m,startedDay:state.day,workRequired:t==='conservazione-alimenti'?0:recipe.work,workDone:0,duration:Math.max(1,Number(recipe.duration)||1),elapsed:0,earliestCompletionDay:state.day+Math.max(1,Number(recipe.duration)||1),cost:{wood:recipe.wood||0,fiber:recipe.fiber||0,material:recipe.material||0,animal:recipe.animal||0,work:recipe.work||0,food:sample?.quantity||0,consumedAtStart:true},sample,environmentProfile:t==='conservazione-alimenti'?this.environmentProfile(r,state):null,environmentSnapshot:t==='conservazione-alimenti'?this.environmentSnapshot(r,state):null,environment:t==='depositi-dedicati'?{humidity:this.storageHumidity(state,r)}:null,status:'active'};if(t==='conservazione-alimenti'){track.active.plannedBranch=this.branchFor(m,sample.category);track.active.plannedOutcome=(Number(sample.quality)<45?'poor':this.outcomeFor(m,track.active.environmentProfile,sample.category));}track.lastMethod=m;if(t==='cucitura-pelli'&&r.sewingProbability){r.sewingProbability.readyDay=null;r.sewingProbability.lastStartedDay=state.day;}return {ok:true,regionId:r.id,attempt:track.active};},
+ start(state,t,m,sampleToken){if(t==='conservazione-alimenti'&&this.preservationBranches.every(id=>TechnologyEngine.known(id,state)))return {ok:false,message:'La comunità conosce già tutti i metodi di conservazione.'};const r=this.focus(state,t),recipe=this.recipe(t,m);if(!r||!recipe)return {ok:false,message:'Tentativo tecnologico non valido.'};const track=this.ensure(r,t);if(Object.values(state.regions||{}).some(other=>Number(other?.pop)>0&&other.technologyAttempts?.[t]?.active))return {ok:false,message:'Esiste già un tentativo tecnologico in corso in un altro campo.'};if(track.active)return {ok:false,message:'Esiste già un tentativo tecnologico in corso.'};if(['conservazione-alimenti','cucitura-pelli','depositi-dedicati'].includes(t)&&track.lastAttemptReviewed===false)return {ok:false,message:'Prima di una nuova prova, la comunità deve esaminare il risultato dell’ultima.'};const resourceError=this.resourceError(r,recipe);if(resourceError)return {ok:false,message:resourceError};let saltCost=0;if(recipe.saltRatio){const selected=this.selectedSample(r,m,state,sampleToken);if(!selected)return {ok:false,message:'Il lotto selezionato non è più idoneo o disponibile nel campo. Scegli un altro campione.'};saltCost=this.sampleQuantity(r,selected.lot)*recipe.saltRatio;if(!Number.isFinite(Number(r.salt))||Number(r.salt)<saltCost)return {ok:false,message:'Il sale solido nelle scorte non basta per questo campione.'};}const sample=recipe.sample?this.takeSample(r,m,state,sampleToken):null;if(recipe.sample&&!sample)return {ok:false,message:!sampleToken?this.sampleDiagnostic(r,m):'Il lotto selezionato non è più idoneo o disponibile nel campo. Scegli un altro campione.'};if(saltCost>0)r.salt-=saltCost;const beforeCost={wood:Number(r.wood)||0,fiber:Number(r.fibers)||0,material:Number(r.material)||0,animal:Number(r.animalMaterial)||0};r.wood=beforeCost.wood-(recipe.wood||0);r.fibers=beforeCost.fiber-(recipe.fiber||0);r.material=beforeCost.material-(recipe.material||0);if(recipe.animal){r.animalMaterial=beforeCost.animal-recipe.animal;r.material=Math.max(r.animalMaterial,r.material-recipe.animal);}track.active={id:t+'-'+state.day+'-'+(track.attempts.length+1),technology:t,method:m,startedDay:state.day,workRequired:t==='conservazione-alimenti'?0:recipe.work,workDone:0,duration:Math.max(1,Number(recipe.duration)||1),elapsed:0,earliestCompletionDay:state.day+Math.max(1,Number(recipe.duration)||1),cost:{...(recipe.saltRatio?{salt:saltCost}:{}),wood:recipe.wood||0,fiber:recipe.fiber||0,material:recipe.material||0,animal:recipe.animal||0,work:recipe.work||0,food:sample?.quantity||0,consumedAtStart:true},sample,environmentProfile:t==='conservazione-alimenti'?this.environmentProfile(r,state):null,environmentSnapshot:t==='conservazione-alimenti'?this.environmentSnapshot(r,state):null,environment:t==='depositi-dedicati'?{humidity:this.storageHumidity(state,r)}:null,status:'active'};if(t==='conservazione-alimenti'){track.active.plannedBranch=this.branchFor(m,sample.category);track.active.plannedOutcome=(Number(sample.quality)<45?'poor':this.outcomeFor(m,track.active.environmentProfile,sample.category));}track.lastMethod=m;if(t==='cucitura-pelli'&&r.sewingProbability){r.sewingProbability.readyDay=null;r.sewingProbability.lastStartedDay=state.day;}return {ok:true,regionId:r.id,attempt:track.active};},
  complete(r,t,track,a){if(!a||a.status!=='active'||track.active!==a)return false;let outcome='partial',obs=[],branch=null;if(t==='cucitura-pelli'){track.confirmed=track.confirmed||{};track.usefulResults=track.usefulResults||{};const seen=track.observations||{};
  if(a.method==='compress-edges'){outcome='poor';obs=['movement-separates-edges'];}
  else if(a.method==='bind-edges'){outcome='partial';obs=['edge-binding-holds-temporarily','knots-loosen-with-use'];}

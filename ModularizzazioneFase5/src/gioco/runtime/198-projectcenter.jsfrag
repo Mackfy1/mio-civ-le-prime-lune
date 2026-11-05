@@ -31,6 +31,7 @@ const ProjectCenter={
   const stories={
    essiccazione:'Dopo prove ripetute, la comunità ha imparato a conservare alcuni alimenti lasciandoli asciugare. La conoscenza viene ora tramandata.',
    affumicatura:'Dopo prove ripetute presso il focolare, la comunità ha imparato a conservare alcuni alimenti con il fumo. La conoscenza viene ora tramandata.',
+   salatura:'Dopo prove ripetute, la comunità ha imparato a usare il sale per custodire alcune provviste. La conoscenza viene ora tramandata.',
    fermentazione:'Dopo aver osservato e confrontato le trasformazioni dei campioni, la comunità ha imparato a conservare alcuni alimenti nei contenitori. La conoscenza viene ora tramandata.'
   };
   const title=event?.title||this.technologyLabel(entry.technology);
@@ -91,6 +92,7 @@ const ProjectCenter={
    ['Legname',r.wood,region?.wood]].filter(([,need])=>Number(need)>0);
   const costs=amounts.map(([label,need])=>label+' '+fmt(need,2));
   if(r.sample)costs.push('Campione alimentare');
+  if(r.saltRatio)costs.push('Sale solido, commisurato al campione');
   costs.push('Lavoro '+fmt(r.work,2),'Durata '+r.duration+' albe');
   const error=TechnologyAttemptEngine.resourceError(region,r);
   const sampleMissing=!error&&r.sample&&!TechnologyAttemptEngine.sampleLots(region,x.action?.method||x.method).length;
@@ -148,14 +150,14 @@ const ProjectCenter={
  },
  costDetails(attempt){
   const c=attempt?.cost;if(!c||typeof c!=='object')return '';
-  const rows=[['Materiali animali','animal'],['Fibre','fiber'],['Materiali comuni','material'],['Legname','wood'],['Alimento','food']]
+  const rows=[['Materiali animali','animal'],['Fibre','fiber'],['Materiali comuni','material'],['Legname','wood'],['Sale','salt'],['Alimento','food']]
    .filter(([,key])=>Number(c[key])>0).map(([label,key])=>label+' '+fmt(Number(c[key]),2));
   return '<p><strong>Materiali impiegati</strong> '+(rows.length?esc(rows.join(' · ')):'nessuno registrato')+
    (c.syntheticCost===true?' · dati sintetici di test':'')+'</p>'+
    (Number(c.work)>0?'<p><strong>Lavoro necessario</strong> '+esc(fmt(Number(c.work),2))+'</p>':'');
  },
  methodLabel(method){
-  return ({sun:'Esposizione al sole','sun-thin':'Sole, pezzi sottili',air:'All’aria','air-raised':'All’aria, su un rialzo',
+  return ({'salt-sprinkle':'Cospargere con sale','salt-rub':'Strofinare con sale','salt-cover':'Ricoprire con sale','salt-brine':'Immergere in acqua salata preparata','salt-mix':'Mescolare il sale agli alimenti','salt-air':'Salare ed esporre all’aria',sun:'Esposizione al sole','sun-thin':'Sole, pezzi sottili',air:'All’aria','air-raised':'All’aria, su un rialzo',
    hearth:'Al focolare','hearth-distant':'A distanza dal focolare',sealed:'In un contenitore','sealed-short':'In contenitore, per meno tempo',
    'bind-edges':'Bordi legati','holes-strip':'Fori e striscia','rigid-fasteners':'Fissaggi rigidi','compress-edges':'Bordi compressi',
    'spaced-holes':'Fori lontani dal margine','regular-holes':'Fori regolari','thin-strip':'Striscia sottile','different-thickness':'Spessori diversi',
@@ -177,8 +179,8 @@ const ProjectCenter={
    ['Condizioni osservate',weather?[Number.isFinite(weather.temperatureC)?fmt(weather.temperatureC,1)+' °C':null,
      Number.isFinite(weather.relativeHumidityPct)?fmt(weather.relativeHumidityPct,0)+'% umidità':null,
      Number.isFinite(weather.precipitationMm)?fmt(weather.precipitationMm,1)+' mm di pioggia':null].filter(Boolean).join(' · ')||unknown:unknown],
-   ['Materiali consumati',cost&&['animal','fiber','material','wood','food'].some(key=>Number.isFinite(cost[key]))?
-    ([['Materiali animali','animal'],['Fibre','fiber'],['Materiali comuni','material'],['Legname','wood'],['Campione alimentare','food']]
+   ['Materiali consumati',cost&&['animal','fiber','material','wood','salt','food'].some(key=>Number.isFinite(cost[key]))?
+    ([['Materiali animali','animal'],['Fibre','fiber'],['Materiali comuni','material'],['Legname','wood'],['Sale','salt'],['Campione alimentare','food']]
      .filter(([,key])=>cost[key]>0).map(([label,key])=>label+(key==='food'&&!S.devMode?'':' '+fmt(cost[key],2))).join(' · ')||'Nessuno'):unknown]
   ];
  },
