@@ -888,7 +888,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
      .some(id=>r.civ?.plantKnowledge?.[id]?.reproduction&&TerritorialCrops.availableSeeds(r,id)>.009));
    const technology=target.preparationMode==='prepared'&&announcementTechnology(selected);
    const unlock=technology&&announcementUnlockEvent(technology);
-   const entry=(family&&chainFamilies[family].start)||(domain&&!readyToSow&&domainChains[domain].entry)||unlock?.id;
+   const chain=family&&chainSpec(selected);
+   const entry=(chain&&chainEntry(chain))||(domain&&!readyToSow&&domainChains[domain].entry)||unlock?.id;
    const event=S.unifiedCatalog?.events?.find(e=>e.id===(entry||target.id))||selected;
    const dispatchId=event?.id??target.id;
    const supported=scenarioSupported(event);
@@ -918,6 +919,12 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
      const result=S.devConfiguration.eventTarget;
      result.status=fired&&S.pending?.eventId===dispatchId?'activated':trace.error?'error':'not-eligible';
      result.reason=result.status==='activated'?'Decisione registrata dal dispatcher.':trace.reason||'Evento escluso dai controlli del dispatcher.';
+     if(result.status!=='activated'&&chain?.id==='salatura'){
+       const r=TechnologyAttemptEngine.focus(S,chain.family),missing=[];
+       if(!(Number(r?.salt)>0))missing.push('Manca sale solido nelle scorte: impostalo esplicitamente nella configurazione DEV.');
+       if(!r||!TechnologyAttemptEngine.sampleLots(structuredClone(r),'salt-rub').length)missing.push('Manca un alimento fresco utilizzabile e non riservato nella configurazione DEV.');
+       if(missing.length)result.reason+=' '+missing.join(' ');
+     }
      result.missing=trace.missing||[];
      return finish(result);
    }catch(error){
@@ -926,7 +933,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    }
  }
  const chainFamilies={
-   'conservazione-alimenti':{start:'conservazione-alimenti-primo-tentativo',branches:TechnologyAttemptEngine.preservationBranches},
+   'conservazione-alimenti':{start:'conservazione-alimenti-primo-tentativo',branches:TechnologyAttemptEngine.preservationBranches.filter(id=>id!=='salatura')},
    'cucitura-pelli':{start:'cucitura-pelli-primo-tentativo',branches:['cucitura-pelli']},
    'depositi-dedicati':{start:'depositi-dedicati-osservazione',branches:['depositi-dedicati']}
  };
@@ -1029,7 +1036,21 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    try{tick();}finally{S.regions[r.id].local=local;}
    return save(true);
  }
+ const salaturaEvents=['salatura-osservazione','salatura-primo-tentativo','scoperta-salatura'];
+ function chainSpec(event){
+   const family=chainFamily(event);
+   if(!family)return null;
+   return salaturaEvents.includes(event?.id)?
+     {id:'salatura',family,start:'salatura-primo-tentativo',observation:'salatura-osservazione',branches:['salatura']}:
+     {id:family,family,...chainFamilies[family]};
+ }
+ function chainEntry(chain){
+   const observed=!chain.observation||UnifiedConditionBridge511.readGame({op:'state.check',
+     param:'civ.evento_completato',compare:'eq',target:'global',value:true,context:chain.observation});
+   return observed?chain.start:chain.observation;
+ }
  function chainFamily(event){
+   if(salaturaEvents.includes(event?.id))return 'conservazione-alimenti';
    const actions=chainActions(event);
    const technology=announcementTechnology(event);
    return Object.keys(chainFamilies).find(id=>chainFamilies[id].branches.includes(technology)||actions.some(a=>
@@ -1040,9 +1061,9 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    const config=S.devConfiguration,target=config?.eventTarget;
    if(!S.devMode||!config?.synthetic||config.appliedTo!=='new'||target?.origin!=='atlas'||
       target.preparationMode!=='prepared')return null;
-   const family=chainFamily(S.unifiedCatalog?.events?.find(e=>e.id===target.id));
+   const chain=chainSpec(S.unifiedCatalog?.events?.find(e=>e.id===target.id)),family=chain?.family;
    const region=family&&TechnologyAttemptEngine.focus(S,family);
-   return region?.pop>0?{family,region,track:region.technologyAttempts?.[family]}:null;
+   return region?.pop>0?{family,chain,region,track:region.technologyAttempts?.[family]}:null;
  }
  function chainStatus(){
    const domain=domainContext();
@@ -1050,13 +1071,13 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    const ctx=chainContext();
    if(!ctx)return null;
    const {family,region,track}=ctx;
-   const branches=chainFamilies[family].branches;
+   const branches=ctx.chain.branches;
    const known=id=>S.technologyProgress?.[id]?.discovered;
    const phase=track?.active?'active':track?.lastAttemptReviewed===false?'done-unreviewed':
      branches.some(id=>track?.confirmed?.[id]&&!known(id))?'confirmed':
      branches.some(id=>track?.confirmed?.[id]&&known(id))?'discovered':
      track?.attempts?.length?'done-reviewed':'awaiting-start';
-   return {family,regionId:region.id,phase,entry:chainFamilies[family].start,
+   return {family,chain:ctx.chain.id,regionId:region.id,phase,entry:chainEntry(ctx.chain),
      lastMethod:track?.active?.method??track?.attempts?.at(-1)?.method??null,
      lastOutcome:track?.lastAttemptReviewed===true?track.attempts?.at(-1)?.outcome??null:null};
  }
@@ -1133,17 +1154,20 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
      const ctx=chainContext(),phase=chainStatus()?.phase;
      if(!ctx||!['awaiting-start','done-unreviewed','done-reviewed','confirmed','discovered'].includes(phase))
        return {ok:false,reason:'Nessuna decisione da aprire in questa fase.'};
-     const family=chainFamilies[ctx.family];
+     const family=ctx.chain;
      const facts={day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()};
      let candidates=(S.unifiedCatalog?.events||[]).filter(event=>{
        if(!scenarioSupported(event)||chainFamily(event)!==ctx.family||
           S.suspendedTrials?.some(p=>(p.eventId??p.pending?.eventId)===event.id))return false;
+       if(family.id==='salatura'&&!salaturaEvents.includes(event.id)&&event.id!=='conservazione-alimenti-esito')return false;
+       if(family.id!=='salatura'&&salaturaEvents.includes(event.id))return false;
        const actions=chainActions(event);
-       const matches=phase==='discovered'?family.branches.includes(announcementTechnology(event)):
+       const discovery=EventLab.preservationDiscoveryTechnology(event.id)||announcementTechnology(event);
+       const matches=phase==='discovered'?family.branches.includes(discovery):
          phase==='done-unreviewed'?actions.some(a=>a.op==='technology.attempt.review'&&a.technology===ctx.family):
-         phase==='confirmed'?actions.some(a=>a.op==='technology.discover'&&family.branches.includes(a.technology)&&
-           ctx.track.confirmed?.[a.technology]):
-         actions.some(a=>a.op==='technology.attempt.start'&&a.technology===ctx.family)&&
+         phase==='confirmed'?(family.branches.includes(discovery)&&ctx.track.confirmed?.[discovery]||actions.some(a=>a.op==='technology.discover'&&family.branches.includes(a.technology)&&
+           ctx.track.confirmed?.[a.technology])):
+         family.id==='salatura'?event.id===chainEntry(family):actions.some(a=>a.op==='technology.attempt.start'&&a.technology===ctx.family)&&
            !actions.some(a=>a.op==='technology.attempt.review');
        return matches&&EventLabRules.preview(event,facts).eligible;
      });
