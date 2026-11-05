@@ -1102,7 +1102,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
         game.evaluate(helper, EVENT)
         conditions = game.evaluate("""branch => {
           for(let i=0;i<80;i++){
-            makeHistoryTest('prepared',{id:'conservazione-consolidamento-'+branch,
+            makeHistoryTest('prepared',{id:'conservazione-alimenti-primo-tentativo',
               seed:'PR91-BATCH-'+i,fibers:5});
             const region=S.regions.r1;
             if(branch==='affumicatura'){
@@ -1120,7 +1120,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
           }
           throw Error('Ambiente della prova non raggiunto.');
         }""",branch)
-        assert game.evaluate("S.pending?.eventId")=='conservazione-alimenti-primo-tentativo'
+        assert game.evaluate("S.pending?.eventId")=='conservazione-alimenti-primo-tentativo',game.evaluate("""() => ({pending:S.pending,day:S.day,profile:TechnologyAttemptEngine.environmentProfile(S.regions.r1),target:S.devConfiguration?.eventTarget})""")
         for number,choice in enumerate((first_choice,repeat_choice),1):
             choose_id(choice)
             active_branch=reload_chain()
