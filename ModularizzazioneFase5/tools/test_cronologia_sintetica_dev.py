@@ -1604,5 +1604,108 @@ with serve_candidate() as server, sync_playwright() as playwright:
       return result.failed===12 && r.foodLots.every(lot=>lot.treated===true);
     }""",treatment['region'])
     print('PASS RICERCA-01, esportazione/importazione, ricarica e prosecuzione del trattamento')
+    journey=game.evaluate("""() => {
+      mainMenuHide();closeModal();
+      const catalog=S.unifiedCatalog;
+      S=baseState('excel',null,'auto',40);S.unifiedCatalog=catalog;S.settings.technical=true;
+      const src=reg('r1'),dst=reg('r2');
+      dst.known=2;ensureKnowledge(dst).territorio.level=2;
+      src.foodLots=[];
+      FoodLotEngine.add(src,'hunting','meat',100,'firePreserved',null,{quality:75,damage:12});
+      FoodLotEngine.sync(src);
+      src.protectedFood=20;src.storagePriorities=DedicatedStorageEngine.priorityOrder(['meat']);
+      src.foodPreservation.meat='firePreserved';
+      ui.selected=dst.id;
+      showMovePeople(true,src.id);
+      document.querySelector('[data-cargo="food"]').value=30;
+      confirmSettle();
+      const travel=S.migrations.at(-1);
+      if(!travel||src.food!==70||travel.cargo.food!==30||src.protectedFood!==20)
+        throw Error('Partenza non riconciliata: '+$('toast').textContent);
+      return {src:src.id,dst:dst.id,food:travel.cargo.food,need:moveFoodNeed(travel.people,travel.travelDays)};
+    }""")
+    assert journey['food']==30 and journey['need']<30
+    assert game.evaluate("save(true)")
+    with page.expect_download() as travel_backup:
+        page.locator('#exportPortable').click()
+    game.evaluate("S.migrations=[];save(true)")
+    with page.expect_event('framenavigated',predicate=lambda frame: frame==page.main_frame):
+        page.locator('#portableFile').set_input_files(str(travel_backup.value.path()))
+    page.wait_for_function("() => window.MioCivShell?.status().gameReady && window.MioCivShell?.status().editorReady")
+    game=page.frame(name='gameFrame')
+    assert game and game.evaluate("S.migrations.at(-1)?.foodManifest?.quantity===30")
+
+    with page.expect_download() as travel_export:
+        game.evaluate("exportGame()")
+    game.locator('#importFile').set_input_files(str(travel_export.value.path()))
+    game.wait_for_function("document.getElementById('toast').textContent==='Partita importata correttamente.'")
+    page.reload()
+    game=page.frame(name='gameFrame')
+    assert game
+    arrival=game.evaluate("""() => {
+      mainMenuHide();
+      const m=S.migrations.at(-1),src=reg(m.from),dst=reg(m.to);
+      const before=dst.food;
+      deliverMigration(m);
+      const amount=dst.food-before;
+      deliverMigration(m);
+      if(dst.food!==before+amount)throw Error('Doppia consegna');
+      S.migrations=S.migrations.filter(x=>!x.delivered);
+      return {amount,src:src.food,dst:dst.food,lots:dst.foodLots,bySource:dst.foodBySource,
+        byCategory:dst.foodByCategory,priority:dst.storagePriorities[0],policy:dst.foodPreservation.meat};
+    }""")
+    assert abs(arrival['amount']-(30-journey['need']))<1e-8 and arrival['src']==70
+    assert arrival['priority']=='meat' and arrival['policy']=='firePreserved'
+    assert all(l['treated'] and l['method']=='firePreserved' and l['quality']==75 and l['damage']==12 for l in arrival['lots'])
+    assert abs(arrival['bySource']['hunting']-arrival['dst'])<1e-8
+    assert abs(arrival['byCategory']['meat']-arrival['dst'])<1e-8
+    assert game.evaluate("""() => {
+      const src=reg('r1'),dst=reg('r2'),opening=src.food,destOpening=dst.food;
+      ui.selected=src.id;showTransfer();
+      $('transferTo').value=dst.id;
+      document.querySelector('[data-cargo="food"]').value=10;
+      confirmTransfer();
+      const t=S.transfers.at(-1);
+      if(!t||src.food!==opening-10)throw Error('Partenza del carico non riconciliata: '+$('toast').textContent);
+      const expected=Math.max(0,10-moveFoodNeed(t.carriers,transferTravelDays(t),2));
+      deliverTransfer(t);deliverTransfer(t);
+      return Math.abs(dst.food-destOpening-expected)<1e-8;
+    }""")
+    assert game.evaluate("""() => {
+      const catalog=S.unifiedCatalog;
+      S=baseState('excel',null,'auto',40);S.unifiedCatalog=catalog;S.settings.technical=true;
+      const src=reg('r1'),target=Object.values(S.regions).find(r=>r.id!==src.id&&canExplore(r.id));
+      if(!target)throw Error('Nessuna rotta esplorativa nella fixture');
+      ui.selected=target.id;showExplore();
+      const opening=src.food;
+      src.protectedFood=opening;
+      startExpedition();
+      if(S.expeditions.length||src.food!==opening||src.pop!==40)throw Error('Spedizione senza autorizzazione');
+      releaseExpeditionFood();
+      startExpedition();
+      const e=S.expeditions.at(-1);
+      if(!e||!(e.food>0)||Math.abs(src.food+e.food-opening)>1e-8)throw Error('Prelievo spedizione');
+      const carried=e.food;
+      processExpeditionDay(e);
+      if(!(e.food<carried+(e.foraged||0)))throw Error('Consumo spedizione assente');
+      const beforeReturn=src.food;
+      resolveExpedition(e);
+      return src.food===beforeReturn&&Math.abs(src.food-src.foodLots.reduce((sum,l)=>sum+l.quantity,0))<1e-8;
+    }""")
+    assert game.evaluate("""() => {
+      S=baseState('excel',null,'auto',40);S.settings.technical=true;
+      const src=reg('r1'),dst=reg('r2'),opening=src.food;
+      src.protectedFood=20;
+      ui.selected=src.id;showRelocateCamp();
+      $('relocateTo').value=dst.id;
+      document.querySelector('[data-cargo="food"]').value=30;
+      confirmRelocateCamp();
+      const m=S.migrations.at(-1);
+      if(!m||!m.total||src.pop!==0||src.food!==opening-30||src.protectedFood!==20)
+        throw Error('Migrazione totale non riconciliata: '+$('toast').textContent);
+      return m.cargo.food===30&&Math.abs(src.food-src.foodLots.reduce((sum,l)=>sum+l.quantity,0))<1e-8;
+    }""")
+    assert not errors,errors
+    print('PASS RICERCA-01 viaggi: partenza, esportazione/importazione, ricarica, colonia, consegna unica, spedizione e migrazione totale')
     coverage_matrix(snapshot['events'])
     browser.close()

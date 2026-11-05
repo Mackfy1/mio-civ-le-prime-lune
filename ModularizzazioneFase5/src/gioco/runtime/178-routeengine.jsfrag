@@ -135,9 +135,9 @@ function updateExpeditionPreview(){
  const plan=expeditionPlan(id,from,crew,objective,depth,supplyKey);
  if(!plan.route){box.innerHTML=expeditionPlanSummary(plan,objective,depth,crew,supplyKey);const b=$('startExpedition');if(b)b.disabled=true;return;}
  // La partenza deve basarsi sulle scorte PRELEVABILI, non sul totale di cui una parte è custodita.
- const free=StockEngine.free(src),protectedNow=StockEngine.held(src),needed=Math.max(0,plan.food-free),eps=1e-7;
+ const free=FoodLotEngine.travelAvailable(src),protectedNow=StockEngine.held(src),needed=Math.max(0,plan.food-free),eps=1e-7;
  const ready=needed<=eps;
- const enoughTotal=src.food+eps>=plan.food;
+ const enoughTotal=SeedReservePolicy.available({...src})+eps>=plan.food;
  const canRelease=!ready&&enoughTotal&&protectedNow+eps>=needed;
  const ability=ready?'Le scorte prelevabili del campo coprono tutte le provviste che hai scelto di affidare. Questo non garantisce che il gruppo trovi abbastanza cibo durante la spedizione.':
    canRelease?'Le scorte prelevabili non coprono le provviste affidate: puoi autorizzare un prelievo dalla riserva del campo.':
@@ -159,9 +159,9 @@ function releaseExpeditionFood(){
  if(!Number.isInteger(crew)||crew<EXP_MIN||crew>max){announce('Il gruppo supera il limite disponibile.');updateExpeditionPreview();return;}
  const plan=expeditionPlan(region,from,crew,$('objectiveExp')?.value||'generale',$('depthExp')?.value||'ordinaria',$('supplyExp')?.value||'moderate');
  if(!plan.route){updateExpeditionPreview();return;}
- const deficit=Math.max(0,plan.food-StockEngine.free(r));
+ const deficit=Math.max(0,plan.food-FoodLotEngine.travelAvailable(r));
  if(deficit<=1e-7){updateExpeditionPreview();return;}
- if(StockEngine.held(r)+1e-7<deficit||r.food+1e-7<plan.food){
+ if(StockEngine.held(r)+1e-7<deficit||SeedReservePolicy.available({...r})+1e-7<plan.food){
   announce('La riserva non basta per preparare questa spedizione.');updateExpeditionPreview();return;
  }
  const released=StockEngine.releaseExact(r,deficit);
@@ -177,9 +177,11 @@ function startExpedition(){
  if(!canExplore(region)){announce('Non puoi avviare questa spedizione.');return;}
  if(!Number.isInteger(crew)||crew<EXP_MIN||crew>max){announce('Il gruppo supera il limite di esploratori disponibili.');return;}
  if(!plan.route){announce('Non esiste un percorso terrestre accessibile per questa spedizione.');return;}
- if(StockEngine.free(r)<plan.food){announce('Le provviste ordinarie non bastano. Se la riserva può coprire la differenza, autorizza il prelievo qui nella preparazione della spedizione.');updateExpeditionPreview();return;}
- r.food-=plan.food;const ageManifest=CivEngine.takePeople(r,crew,'adult');const homeCiv=CivEngine.ensure(r),carriedEquipment=Math.min(Math.max(0,Number(plan.equipped)||0),Math.max(0,Number(homeCiv.tools?.esplorazione)||0));homeCiv.tools.esplorazione=Math.max(0,homeCiv.tools.esplorazione-carriedEquipment);const id=`e${S.day}-${++S.iteration}`;
- const expedition={id,region,from,ageManifest,mode,objective,depth,supply:supplyKey,knowledgeBefore:Object.fromEntries(KNOWLEDGE_KEYS.map(k=>[k,{...ensureKnowledge(reg(region))[k]}])),narrativesBefore:Object.fromEntries(KNOWLEDGE_KEYS.map(k=>[k,knowledgeNarrative(def(region),reg(region),k,ensureKnowledge(reg(region))[k].level)])),faunaBefore:{...(reg(region).faunaKnowledge||{})},crew,survivors:crew,food:plan.food,initialFood:plan.food,travelDays:plan.travelDays,route:plan.route,expectedDays:plan.totalDays,phase:'outbound',phaseProgress:0,searchProgress:0,searchTarget:plan.searchDays,trainingGain:0,trainingDays:0,delay:0,injured:0,departureSkill:plan.exploration,departureEquipment:plan.equipmentCoverage,departureToolStock:plan.toolStock,departureEquipped:plan.equipped,carriedEquipment,returnedEquipment:0,lostEquipment:0,departureEquipmentPriority:plan.equipmentPriority,riskPressure:0,riskDays:0,riskLastDaily:0,riskLastIndex:0,riskPeakDaily:0,riskMaxIndex:0,riskByPhase:{outbound:0,search:0,return:0},discoveries:[],log:[],eventObservations:[],eventDecisionCount:0,eventDeaths:0,hungerRisk:0,riskBonus:0,knowledgeBonus:0,samples:0,triggered:[],foragingBoost:0,foragingDays:0,foragingSession:null,foragingSessions:[],started:S.day};
+ if(FoodLotEngine.travelAvailable(r)<plan.food){announce('Le provviste ordinarie non bastano. Se la riserva può coprire la differenza, autorizza il prelievo qui nella preparazione della spedizione.');updateExpeditionPreview();return;}
+ const provisions=FoodLotEngine.takeTravelFood(r,plan.food);
+ if(!provisions){announce('Le provviste trasportabili non bastano.');updateExpeditionPreview();return;}
+ const ageManifest=CivEngine.takePeople(r,crew,'adult');const homeCiv=CivEngine.ensure(r),carriedEquipment=Math.min(Math.max(0,Number(plan.equipped)||0),Math.max(0,Number(homeCiv.tools?.esplorazione)||0));homeCiv.tools.esplorazione=Math.max(0,homeCiv.tools.esplorazione-carriedEquipment);const id=`e${S.day}-${++S.iteration}`;
+ const expedition={id,region,from,ageManifest,mode,objective,depth,supply:supplyKey,knowledgeBefore:Object.fromEntries(KNOWLEDGE_KEYS.map(k=>[k,{...ensureKnowledge(reg(region))[k]}])),narrativesBefore:Object.fromEntries(KNOWLEDGE_KEYS.map(k=>[k,knowledgeNarrative(def(region),reg(region),k,ensureKnowledge(reg(region))[k].level)])),faunaBefore:{...(reg(region).faunaKnowledge||{})},crew,survivors:crew,food:provisions.quantity,initialFood:provisions.quantity,travelDays:plan.travelDays,route:plan.route,expectedDays:plan.totalDays,phase:'outbound',phaseProgress:0,searchProgress:0,searchTarget:plan.searchDays,trainingGain:0,trainingDays:0,delay:0,injured:0,departureSkill:plan.exploration,departureEquipment:plan.equipmentCoverage,departureToolStock:plan.toolStock,departureEquipped:plan.equipped,carriedEquipment,returnedEquipment:0,lostEquipment:0,departureEquipmentPriority:plan.equipmentPriority,riskPressure:0,riskDays:0,riskLastDaily:0,riskLastIndex:0,riskPeakDaily:0,riskMaxIndex:0,riskByPhase:{outbound:0,search:0,return:0},discoveries:[],log:[],eventObservations:[],eventDecisionCount:0,eventDeaths:0,hungerRisk:0,riskBonus:0,knowledgeBonus:0,samples:0,triggered:[],foragingBoost:0,foragingDays:0,foragingSession:null,foragingSessions:[],started:S.day};
  expLog(expedition,'partenza',`${crew} esploratori sono partiti da ${displayName(from)} per ${String((EXP_OBJECTIVES[objective]||EXP_OBJECTIVES.generale).label).toLowerCase()}, con profondità ${String((EXP_DEPTH[depth]||EXP_DEPTH.ordinaria).label).toLowerCase()} e provviste ${supplyKey==='nessuna'?'assenti':(EXP_SUPPLIES[supplyKey]||EXP_SUPPLIES.moderate).label.toLowerCase()} (${fmt(plan.food,1)} Cibo). ${expeditionEquipmentNarrative(plan,crew)} Durata stimata: ${elapsedAlbe(plan.totalDays)}.`,S.day,'outbound');S.expeditions.push(expedition);
  note('cronaca','Spedizione partita',`${crew} esploratori partono verso ${displayName(region)}. Obiettivo: ${(EXP_OBJECTIVES[objective]||EXP_OBJECTIVES.generale).label.toLowerCase()}; profondità ${(EXP_DEPTH[depth]||EXP_DEPTH.ordinaria).label.toLowerCase()}; durata stimata ${elapsedAlbe(plan.totalDays)}.`,region);
  closeModal();save();renderAll();announce('La spedizione è partita. Gli esploratori porteranno notizie solo al ritorno.');

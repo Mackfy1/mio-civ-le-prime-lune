@@ -52,15 +52,57 @@ const FoodLotEngine={
   return {ok:true,reserved:lots.reduce((n,x)=>n+(x.reserved||0),0)};
  },
  available(r){return this.ensure(r).reduce((n,l)=>n+Math.max(0,l.quantity-(l.reserved||0)),0);},
- consume(r,amount){
-  amount=Math.max(0,Number(amount)||0);
-  // Prima i lotti commestibili prossimi al deterioramento, non i piu freschi.
-  const lots=this.ensure(r).sort((a,b)=>{
+ consumptionOrder(lots){
+  return lots.sort((a,b)=>{
    // Normale: prima alimenti ragionevolmente sicuri prossimi al deterioramento.
    // Le scorte molto deteriorate (25-44) soltanto dopo quelle piu sicure.
    const tier=x=>(x.quality??100)<45?1:0;
    return tier(a)-tier(b)||(a.quality??100)-(b.quality??100)||a.createdDay-b.createdDay;
   });
+ },
+ travelAvailable(r){
+  if(!r)return 0;
+  const lots=this.ensure({...r});
+  const total=lots.reduce((n,l)=>n+l.quantity,0);
+  const free=lots.reduce((n,l)=>n+Math.max(0,l.quantity-l.reserved),0);
+  return Math.max(0,Math.min(free,StockEngine.free({...r,food:total})));
+ },
+ takeTravelFood(r,amount){
+  if(!Number.isFinite(amount)||amount<0||amount>this.travelAvailable(r)+1e-8)return null;
+  if(!amount)return {quantity:0,groups:[]};
+  const lots=this.consumptionOrder(this.ensure({...r})),groups=new Map();
+  let left=amount;
+  for(const lot of lots){
+   if(left<=0)break;
+   const quantity=Math.min(left,lot.quantity-lot.reserved);
+   if(quantity<=0)continue;
+   lot.quantity-=quantity;left-=quantity;
+   const {quantity:remaining,reserved,...condition}=lot;
+   const key=JSON.stringify(condition),group=groups.get(key);
+   if(group)group.quantity+=quantity;
+   else groups.set(key,{...condition,quantity});
+  }
+  if(left>1e-8)return null;
+  r.foodLots=lots;
+  this.sync(r);
+  return {quantity:amount-left,groups:[...groups.values()]};
+ },
+ receiveTravelFood(r,manifest,remaining){
+  if(!Array.isArray(manifest?.groups)||!(manifest.quantity>0)||!(remaining>0))return 0;
+  const ratio=Math.min(1,remaining/manifest.quantity);
+  let delivered=0;
+  for(const group of manifest.groups){
+   const quantity=group.quantity*ratio;
+   if(!Number.isFinite(quantity)||quantity<=0||!Object.hasOwn(this.categoryDecay,group.category))continue;
+   this.add(r,group.source,group.category,quantity,group.method,group.speciesId,group);
+   delivered+=quantity;
+  }
+  this.sync(r);
+  return delivered;
+ },
+ consume(r,amount){
+  amount=Math.max(0,Number(amount)||0);
+  const lots=this.consumptionOrder(this.ensure(r));
   let remaining=amount,used=0,riskMass=0;
   for(const lot of lots){if(remaining<=1e-9)break;const take=Math.min(Math.max(0,lot.quantity-(lot.reserved||0)),remaining);lot.quantity-=take;remaining-=take;used+=take;
    const perishable=['meat','fish','milkDairy'].includes(lot.category),q=lot.quality??100;
