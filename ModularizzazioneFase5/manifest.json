@@ -288,8 +288,8 @@
     "src/05-script.htmlpart",
     "src/99-shell.htmlpart"
   ],
-  "release_sha256": "302bc18b763995d1eda5296a5245bcb705296c5338e4e01532f0e2513e3fc4dd",
-  "release_bytes": 3216481,
+  "release_sha256": "2c6259de79c1ef174d31aafb5a0ec4836b0e40bd8fc26564350b1170a8769f99",
+  "release_bytes": 3216480,
   "release_status": "Candidata RICERCA-01, rifinitura interfaccia e Politiche",
   "release_note": "Candidata compilata dai 282 frammenti. La baseline storica e la release distribuita rimangono descritte dai rispettivi campi ufficiali.",
   "release_serialization": "html-safe-unicode",

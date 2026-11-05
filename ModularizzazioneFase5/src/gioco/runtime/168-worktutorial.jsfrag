@@ -280,7 +280,7 @@ function showPolicies(guided=false){
    label.before(row);row.append(label,control);
   }
   group.append(summary,content);
-  group.open=Object.hasOwn(ui.policyGroupsOpen,group.id)?ui.policyGroupsOpen[group.id]:guided;
+  group.open=Object.hasOwn(ui.policyGroupsOpen,group.id)?ui.policyGroupsOpen[group.id]:false;
   section.replaceWith(group);
   group.addEventListener('toggle',()=>{if(group.isConnected)ui.policyGroupsOpen[group.id]=group.open;});
  }
