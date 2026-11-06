@@ -288,8 +288,8 @@
     "src/05-script.htmlpart",
     "src/99-shell.htmlpart"
   ],
-  "release_sha256": "7a6c422523fc67d9560f903f602839b33239653a8d21605abf8fbd5141079a07",
-  "release_bytes": 3252892,
+  "release_sha256": "9845815571457d372553a43f352ac432f9f38a7abd2652445d805358b2769c37",
+  "release_bytes": 3252886,
   "release_status": "Candidata RICERCA-02: scorte visibili e resoconti corretti",
   "release_note": "Ricompilata dai 282 frammenti: visibilità progressiva delle risorse, sale nelle scorte e titolo esito non duplicato.",
   "release_serialization": "html-safe-unicode",
