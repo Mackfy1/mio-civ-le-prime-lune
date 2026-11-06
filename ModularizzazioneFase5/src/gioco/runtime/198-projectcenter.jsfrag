@@ -159,6 +159,15 @@ const ProjectCenter={
     return '<option value="'+esc(value)+'"'+(value===preferred?' selected':'')+'>'+esc(this.foodLabel(lot.category))+'</option>';
    }).join('')+'</select></label>';
  },
+ saltResultNarrative(r){
+  const a=r?.technologyAttempts?.['salatura-alimenti']?.attempts?.at(-1);
+  if(!a)return 'Nessuna prova conclusa da raccontare.';
+  const parts=[this.foodLabel(a.sample?.category)+'. '+this.methodLabel(a.method)+'.',this.outcomeLabel(a.outcome)+'.',TechnologyAttemptEngine.preservationClue(r,'salatura-alimenti')];
+  if(a.environmentProfile==='cold')parts.push('La prova è trascorsa nel freddo.');
+  else if(a.environmentProfile==='wet')parts.push('La prova è trascorsa con aria umida o pioggia.');
+  else if(a.environmentProfile==='dry')parts.push('La prova è trascorsa con aria asciutta.');
+  return parts.join(' ');
+ },
  durationDetails(attempt){
   const elapsed=attempt.actualDuration??attempt.elapsed;
   const duration=attempt.duration;

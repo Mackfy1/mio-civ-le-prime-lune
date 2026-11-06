@@ -151,6 +151,8 @@ function linkedEvents(technologyId){
  const family=families[technologyId];
  for(const e of events){
   const eventRoles=new Set(),choices=[];
+  if(technologyId==='salatura'&&e.id==='sale-sapore-nuovo')eventRoles.add('Uso alimentare del sale e apertura della politica');
+  if(technologyId==='salatura'&&e.id==='salatura-alimenti-esito')eventRoles.add('Resoconto della prova; esame alla presa visione');
   if(observationIds[technologyId]===e.id)eventRoles.add('Osservazione che apre il percorso di ricerca');
   if(discoveryIds[technologyId]===e.id)eventRoles.add('Scoperta e acquisizione automatica nel Gioco');
   for(const c of e.choices||[]){

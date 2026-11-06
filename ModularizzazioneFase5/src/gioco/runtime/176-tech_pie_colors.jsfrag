@@ -349,7 +349,7 @@ function modalEvent(){
   if(ui.previousSpeed===null)ui.previousSpeed=S.speed;
   ui.resumeOnClose=false;pause();$('closeModal').hidden=true;
   const narrative=String(ev.text).split(/\n\s*\n/).map(t=>`<p>${esc(t)}</p>`).join('');
-  const h=modalShell('UNA SCOPERTA DEL POPOLO',ev.title,`<div class="belief-narrative">${narrative}</div><div class="modal-rule"></div><div class="modal-actions"><button type="button" class="btn-main" data-ack-discovery="1">Continua</button></div>`);
+  const h=modalShell(S.pending.eventId==='salatura-alimenti-esito'?'IL RISULTATO DELLA PROVA':'UNA SCOPERTA DEL POPOLO',ev.title,`<div class="belief-narrative">${narrative}</div><div class="modal-rule"></div><div class="modal-actions"><button type="button" class="btn-main" data-ack-discovery="1">Continua</button></div>`);
   openModal(h,'event');return;
  }
 
@@ -396,6 +396,7 @@ function acknowledgeDiscovery(){
  const r=S.eventLab?.ledger?.[p.ledgerId];
  if(!e||e.delivery!=='discovery'||!r||r.status!=='pending'||r.key!==p.occurrenceKey)return false;
  const next=JSON.parse(JSON.stringify(S));
+ if(e.id==='salatura-alimenti-esito'){const reviewed=TechnologyAttemptEngine.review(next,'salatura-alimenti');if(!reviewed.ok){announce(reviewed.message);return false;}}
  next.eventLab.ledger[p.ledgerId]=EventSchedule59.done(r,S.day,null,'discovery');
  next.pending=null;
  try{localStorage.setItem('miociv-v162-unified-pilot-local',JSON.stringify(next));}catch(error){announce('Scoperta non confermata: impossibile salvare.');return false;}

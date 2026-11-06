@@ -3,7 +3,7 @@
   "source_of_truth": "Gioco/MioCiv_Le_Prime_Lune_Fase5_DEFINITIVO_2026-11-02.html",
   "official_sha256": "c02e340d3ea946af86a7eba1469ac559b8d417f656458b4339811fb9d86e07ee",
   "bytes": 3072645,
-  "output": "dist/MioCiv_RICERCA02_SALATURA_CANDIDATO_2026-11-05.html",
+  "output": "dist/MioCiv_RICERCA02_SALE_PASTI_CANDIDATO_2026-11-06.html",
   "parts": [
     "src/00-shell.htmlpart",
     "src/00-style.htmlpart",
@@ -288,14 +288,15 @@
     "src/05-script.htmlpart",
     "src/99-shell.htmlpart"
   ],
-  "release_sha256": "30675c27b4fa1f49f2adfb4de3811c99941581880ccb0e1c8eb1bbbbc121c4ee",
-  "release_bytes": 3249197,
-  "release_status": "Candidata RICERCA-02, scoperta della salatura alimentare",
+  "release_sha256": "d535c1d5cc02160169387051c3ac11078f54c45ae8237aab942a27d7719dca28",
+  "release_bytes": 3250468,
+  "release_status": "Candidata RICERCA-02: uso alimentare del sale e resoconti della salatura",
   "release_note": "Candidata compilata dai 282 frammenti. La baseline storica e la release distribuita rimangono descritte dai rispettivi campi ufficiali.",
   "release_serialization": "html-safe-unicode",
   "base_release_sha256": "b5a963968114d80fff487d00ad3fd702078cd9063ba3a41469169d3741b4c49b",
   "release_official_path": "Gioco/MioCiv_Le_Prime_Lune_STEP12_Consolidato_DEFINITIVO_2026-11-03.html",
   "release_source_commit": "be6bfc85c9e754f189f98b451e9d0e457eff5c93",
-  "candidate_base_commit": "2f8b9507b8f8b60d3189d29d0e82478efcc0b57e",
-  "candidate_event_count": 94
+  "candidate_base_commit": "0184558cab4da436a028e4fc91cfa8d879ebbe8a",
+  "candidate_event_count": 95,
+  "candidate_technology_count": 70
 }

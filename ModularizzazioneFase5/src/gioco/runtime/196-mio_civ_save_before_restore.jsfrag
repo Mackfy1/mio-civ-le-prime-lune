@@ -495,7 +495,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
  }
  function scenarioSupported(event){
    return !!event&&event.mode==='registry'&&!event.triggerSource&&!Object.hasOwn(NativeSlotRegistry,event.id)&&
-     ['decision','discovery'].includes(event.delivery);
+     (['decision','discovery'].includes(event.delivery)||event.delivery==='chronicle'&&['sale-sapore-nuovo','salatura-osservazione'].includes(event.id));
  }
  const trueRequirement=(c,param)=>c.op==='state.check'&&c.target==='global'&&c.param===param&&c.compare==='eq'&&c.value===true;
  const cropReplayParams=['civ.agri_field_active','civ.agri_germination_observed','civ.agri_water_soil_observed','civ.agri_field_mature'];
@@ -923,8 +923,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
      const fired=EventLab.evaluateNow(null,trace);
      // EventLab può sostituire S e salvare la decisione prima di restituire.
      const result=S.devConfiguration.eventTarget;
-     result.status=fired&&S.pending?.eventId===dispatchId?'activated':trace.error?'error':'not-eligible';
-     result.reason=result.status==='activated'?'Decisione registrata dal dispatcher.':trace.reason||'Evento escluso dai controlli del dispatcher.';
+     result.status=fired&&(S.pending?.eventId===dispatchId||S.eventLab.ledger[dispatchId]?.status==='done')?'activated':trace.error?'error':'not-eligible';
+     result.reason=result.status==='activated'?'Evento registrato dal dispatcher.':trace.reason||'Evento escluso dai controlli del dispatcher.';
      if(result.status!=='activated'&&chain?.id==='salatura'){
        const r=TechnologyAttemptEngine.focus(S,chain.family),missing=[];
        if(!(Number(r?.salt)>0))missing.push('Manca sale solido nelle scorte: impostalo esplicitamente nella configurazione DEV.');
@@ -1043,15 +1043,16 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    try{tick();}finally{S.regions[r.id].local=local;}
    return save(true);
  }
- const salaturaEvents=['salatura-osservazione','salatura-primo-tentativo','salatura-alimenti-esito','scoperta-salatura'];
+ const salaturaEvents=['sale-sapore-nuovo','salatura-osservazione','salatura-primo-tentativo','salatura-alimenti-esito','scoperta-salatura'];
  function chainSpec(event){
    const family=chainFamily(event);
    if(!family)return null;
    return salaturaEvents.includes(event?.id)?
-     {id:'salatura',family,start:'salatura-primo-tentativo',observation:'salatura-osservazione',branches:['salatura']}:
+     {id:'salatura',family,start:'salatura-primo-tentativo',prelude:'sale-sapore-nuovo',observation:'salatura-osservazione',branches:['salatura']}:
      {id:family,family,...chainFamilies[family]};
  }
  function chainEntry(chain){
+   if(chain.prelude&&!UnifiedConditionBridge511.readGame({op:'state.check',param:'civ.evento_completato',compare:'eq',target:'global',value:true,context:chain.prelude}))return chain.prelude;
    const observed=!chain.observation||UnifiedConditionBridge511.readGame({op:'state.check',
      param:'civ.evento_completato',compare:'eq',target:'global',value:true,context:chain.observation});
    return observed?chain.start:chain.observation;
@@ -1171,7 +1172,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
        const actions=chainActions(event);
        const discovery=EventLab.preservationDiscoveryTechnology(event.id)||announcementTechnology(event);
        const matches=phase==='discovered'?family.branches.includes(discovery):
-         phase==='done-unreviewed'?actions.some(a=>a.op==='technology.attempt.review'&&a.technology===ctx.family):
+         phase==='done-unreviewed'?(ctx.family==='salatura-alimenti'?event.id==='salatura-alimenti-esito':actions.some(a=>a.op==='technology.attempt.review'&&a.technology===ctx.family)):
          phase==='confirmed'?(family.branches.includes(discovery)&&ctx.track.confirmed?.[discovery]||actions.some(a=>a.op==='technology.discover'&&family.branches.includes(a.technology)&&
            ctx.track.confirmed?.[a.technology])):
          family.id==='salatura'?event.id===chainEntry(family):actions.some(a=>a.op==='technology.attempt.start'&&a.technology===ctx.family)&&

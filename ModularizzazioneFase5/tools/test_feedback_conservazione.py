@@ -155,13 +155,14 @@ with sync_playwright() as pw:
             }
             const preferred=target==='essiccazione'?['air','air-raised','sun-thin','sun']:
               target==='affumicatura'?['hearth','hearth-distant']:['sealed','sealed-short'];
-            const visibleChoices=event.choices.filter(c=>options.some(b=>b.querySelector('strong')?.textContent===c.label));
+            const displayed=pendingEventData();
+            const visibleChoices=event.choices.filter(c=>options.some(b=>displayed.choices[Number(b.dataset.choice)]?.[2]===c.id));
             const pick=ready?visibleChoices.find(c=>c.id==='rinviare'):
               preferred.map(method=>visibleChoices.find(c=>c.actions?.some(a=>a.op==='technology.attempt.start'&&a.method===method))).find(Boolean);
             const method=pick?.actions?.find(a=>a.op==='technology.attempt.start')?.method;
-            const button=pick&&options.find(b=>b.querySelector('strong')?.textContent===pick.label);
+            const button=pick&&options.find(b=>displayed.choices[Number(b.dataset.choice)]?.[2]===pick.id);
             if(!button)throw Error('Scelta di prova assente '+id+' '+target+' '+JSON.stringify({ready,confirmed:track?.confirmed,buttons:options.map(b=>b.querySelector('strong')?.textContent),choices:event.choices.map(c=>[c.label,c.actions])}));
-            const select=document.querySelector('[data-sample-choice="'+button.dataset.choice+'"]');
+            const select=document.querySelector('[data-sample-family]')||document.querySelector('[data-sample-choice="'+button.dataset.choice+'"]');
             if(select){
               const rows=TechnologyAttemptEngine.sampleOptions(structuredClone(r),method);
               const category=target==='affumicatura'?'meat':'rootsTubers';
@@ -204,7 +205,7 @@ with sync_playwright() as pw:
         assert discovery['count']==1 and discovery['status']=='done' and discovery['choiceId'] is None
         assert final['technologies'][branch]['discoveredDay']==discovery['day']
         assert 'scoperta-'+branch not in final['ledger']
-    assert final['catalog']==91 and not errors,errors
+    assert final['catalog']==MANIFEST.get('candidate_event_count',91) and not errors,errors
     # The next ordinary dawn cannot restart a fully known preservation chain.
     assert not final['active']
     roundtrip('tre tecniche')

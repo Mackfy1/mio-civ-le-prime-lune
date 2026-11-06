@@ -25,14 +25,12 @@ with sync_playwright() as pw:
       const api=MioCivEventTestV5;
       setup('salatura-primo-tentativo',2,10);
       api.attemptNewScenario();
-      if(S.pending?.eventId!=='salatura-osservazione')throw Error('Ingresso nella catena sbagliata');
+      if(S.pending||S.eventLab.ledger['sale-sapore-nuovo']?.status!=='done')throw Error('Informazione iniziale assente '+JSON.stringify(S.devConfiguration));
       if(api.chainStatus().chain!=='salatura'||api.chainStatus().entry!=='salatura-osservazione')throw Error('Stato catena sbagliato');
-      modalEvent();resolveEvent(0);
-      if(S.pending||S.regions.r1.salt!==2||S.regions.r1.food!==10)throw Error('Osservazione non neutrale');
-      S.day++; // Solo calendario controllato per consentire la successiva decisione.
-      if(api.chainStatus().entry!=='salatura-primo-tentativo')throw Error('Ingresso non aggiornato');
+      if(S.regions.r1.salt!==2||S.regions.r1.food!==10)throw Error('Informazione non neutrale');
+      S.day++;
       const next=api.openChainDecision();
-      if(!next.ok||S.pending?.eventId!=='salatura-primo-tentativo')throw Error('Ritorno alla conservazione generica '+JSON.stringify(next));
+      if(next.ok||S.pending||S.regions.r1.mealSaltExperience?.usedDays>0)throw Error('Esperienza creata dal preparatore');
       for(const [salt,food,word] of [[0,10,'sale solido'],[2,0,'alimento fresco']]){
         setup('salatura-primo-tentativo',salt,food);
         const blocked=api.attemptNewScenario();
@@ -62,9 +60,9 @@ with sync_playwright() as pw:
       for(const [id,family] of [['conservazione-alimenti-esito','conservazione-alimenti'],['salatura-alimenti-esito','salatura-alimenti']]){
         const event=S.unifiedCatalog.events.find(e=>e.id===id);
         const starts=event.choices.flatMap(c=>c.actions).filter(a=>a.op==='technology.attempt.start');
-        if(!starts.length||starts.some(a=>a.technology!==family||!e.recipe(family,a.method)))throw Error('Scelte mescolate '+id);
+        if((family==='conservazione-alimenti'&&!starts.length)||starts.some(a=>a.technology!==family||!e.recipe(family,a.method)))throw Error('Scelte mescolate '+id);
       }
-      if(S.unifiedCatalog.events.length!==94)throw Error('Conteggio catalogo');
+      if(S.unifiedCatalog.events.length!==95)throw Error('Conteggio catalogo');
       if(api.chainStatus().family!=='salatura-alimenti')throw Error('Famiglia DEV errata');
       return {separation:'registri, ricette e scelte separati',salatura:'osservazione → salatura-primo-tentativo',missing:'sale e campione non creati',other:'conservazione precedente conservata',natural:'nessun adattamento'};
     }""")
