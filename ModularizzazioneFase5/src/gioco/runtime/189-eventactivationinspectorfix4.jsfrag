@@ -1,19 +1,19 @@
 const RegionalLabResourceCards={
+ // Il laboratorio regionale è una vista DEV: mostra anche depositi non scoperti.
+ // La visibilità progressiva riguarda esclusivamente le schermate del giocatore.
  render(r,d){
   const cards=[];
   const add=(label,value,detail)=>cards.push('<div class="region-lab-deposit"><b>'+esc(label)+'</b><strong>'+esc(String(value))+'</strong><small>'+esc(detail)+'</small></div>');
-  if(ClayEngine.known(r,d)||Number(r?.clay)>0)add('Argilla',ClayEngine.label(ClayEngine.potential(d)),'Potenziale '+fmt(ClayEngine.potential(d)*100,0)+'% · accessibilità '+fmt(ClayEngine.accessibility(d)*100,0)+'% · scorta '+fmt(r?.clay||0,2));
-  if(StoneEngine.known(r,d)||Number(r?.stone)>0)add('Pietra',StoneEngine.label(StoneEngine.potential(d)),'Potenziale '+fmt(StoneEngine.potential(d)*100,0)+'% · accessibilità '+fmt(StoneEngine.accessibility(d)*100,0)+'% · scorta '+fmt(r?.stone||0,2));
+  add('Argilla',ClayEngine.label(ClayEngine.potential(d)),'Potenziale '+fmt(ClayEngine.potential(d)*100,0)+'% · accessibilità '+fmt(ClayEngine.accessibility(d)*100,0)+'% · scorta '+fmt(r?.clay||0,2)+' · '+(ClayEngine.known(r,d)?'conosciuta':'non ancora conosciuta'));
+  add('Pietra',StoneEngine.label(StoneEngine.potential(d)),'Potenziale '+fmt(StoneEngine.potential(d)*100,0)+'% · accessibilità '+fmt(StoneEngine.accessibility(d)*100,0)+'% · scorta '+fmt(r?.stone||0,2)+' · '+(StoneEngine.known(r,d)?'conosciuta':'non ancora conosciuta'));
   const saline=r?.ecology?.deposits?.sale||d?.deposits?.sale;
-  if(saline?.scoperto||Number(r?.salt)>0){
-   const source=saline?.kind==='brine'?'Fonte di acqua salata':'Deposito naturale di sale';
-   add('Sale',fmt(Math.max(0,Number(r?.salt)||0),3),'Scorta solida estratta · '+(saline?.scoperto?source+' · giacimento '+fmt(saline.stock||0,2):'fonte non identificata'));
-  }
-  for(const [key,label,tech] of [['rame','Rame',['metallurgia-rame']],['stagno','Stagno',['metallurgia-stagno','metallurgia-bronzo','bronzo']],['ferro','Ferro',['metallurgia-ferro','ferro']]]){
+  const source=saline?.kind==='brine'?'Fonte di acqua salata':saline?.kind?'Deposito naturale di sale':'Nessuna fonte registrata';
+  add('Sale',fmt(Math.max(0,Number(r?.salt)||0),3),'Scorta solida estratta · '+source+' · giacimento '+fmt(saline?.stock||0,2)+' · '+(saline?.scoperto?'scoperto':'non scoperto'));
+  for(const [key,label] of [['rame','Rame'],['stagno','Stagno'],['ferro','Ferro']]){
    const deposit=r?.ecology?.deposits?.[key]||d?.deposits?.[key];
-   if(deposit?.scoperto&&technologyKnownForExtraction(tech))add(label,fmt(deposit.stock||0,2),'Giacimento riconosciuto · deposito territoriale');
+   add(label,fmt(deposit?.stock||0,2),'Deposito territoriale · '+(deposit?.scoperto?'scoperto':'non scoperto')+' · accessibilità '+fmt((Number(deposit?.accessibilita)||0)*100,0)+'%');
   }
-  return cards.join('')||'<div class="region-lab-note">Nessun giacimento conosciuto o sfruttabile in questo territorio.</div>';
+  return cards.join('');
  }
 };
 const EventActivationInspectorFix4={
