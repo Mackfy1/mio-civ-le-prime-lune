@@ -313,14 +313,10 @@ with serve_candidate() as server, sync_playwright() as playwright:
             S.day = options.day??1;
             const before = {food:region.food,wood:region.wood,material:region.material,
                 animalMaterial:region.animalMaterial??0,fibers:region.fibers,pop:region.pop};
-            const brineBefore = options.brine ? {source:SaltEvaporationEngine.source(S.regions.r6),
-                pop:S.regions.r6.pop,deposit:structuredClone(S.regions.r6.ecology.deposits.sale)} : null;
             const target = MioCivEventTestV5.attemptNewScenario();
-            const brineAfter = options.brine ? {source:SaltEvaporationEngine.source(S.regions.r6),
-                pop:S.regions.r6.pop,deposit:structuredClone(S.regions.r6.ecology.deposits.sale)} : null;
             const r = S.regions.r1;
             const after = Object.fromEntries(Object.keys(before).map(key=>[key,r[key]??0]));
-            return {target,report:S.devConfiguration.scenarioPreparation,day:S.day,before,after,brineBefore,brineAfter,
+            return {target,report:S.devConfiguration.scenarioPreparation,day:S.day,before,after,
                 population:populations(),ledger:S.eventLab.ledger,practice:r.normalizedPractice,
                 ready:r.sewingProbability?.readyDay??null,pending:S.pending,
                 environment:EnvironmentEngine.read(S.environment,'r1')?.day,
@@ -527,8 +523,15 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert game.evaluate("S.technologyProgress['semina-intenzionale'].progress===1")
     for brine in (False, True):
         salt = game.evaluate("brine => makeHistoryTest('prepared',{id:'sale-tracce-acqua',brine})", brine)
-        assert salt['day'] == 2 and salt['target']['status'] == ('activated' if brine else 'not-eligible'), salt
-        assert any(a['id']=='dev-saline-observation' for a in salt['report']['applied']) == brine
+        # Senza fonte nota lo scenario resta all'alba 1; con fonte canonica
+        # il motore deve contare cinque albe distinte, fino all'alba 5.
+        assert salt['day'] == (5 if brine else 1), salt
+        assert salt['target']['status'] == ('activated' if brine else 'not-eligible'), salt
+        applied = [a for a in salt['report']['applied'] if a['id']=='dev-saline-observation']
+        assert bool(applied) == brine, salt
+        if brine:
+            assert applied[0]['regionId'] == 'r6', salt
+            assert applied[0]['processedDays'] == [1,2,3,4,5], salt
     print('PASS scorte manuali, deterioramento con ledger e reload, germinazione e salamoia esistente')
 
     shelter_ids = game.evaluate("""S.unifiedCatalog.events.filter(e=>
