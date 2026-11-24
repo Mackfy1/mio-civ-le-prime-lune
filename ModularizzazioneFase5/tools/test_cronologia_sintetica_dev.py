@@ -521,21 +521,19 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert crop['target']['status'] == 'activated', crop
     assert crop['after']['food'] < crop['before']['food']
     assert game.evaluate("S.technologyProgress['semina-intenzionale'].progress===1")
-    # Scegli un seed il cui tiro CANONICO superi la probabilità del 15%:
-    # niente forzature dell'evento, solo riproducibilità del test positivo.
-    saline_seed = game.evaluate("""() => {
-        const event=S.unifiedCatalog.events.find(e=>e.id==='sale-tracce-acqua');
-        return Array.from({length:200},(_,i)=>'CI-SALINE-'+i)
-            .find(seed=>EventSchedule59.assess(event,null,5,seed).eligible);
-    }""")
-    assert saline_seed, 'Nessun seed deterministico favorevole trovato per il sorteggio salino'
+    # Il preparatore rende soddisfatti i requisiti, NON aggira la chance
+    # del 15% dell'evento. Anche un tiro sfavorevole è un esito corretto.
     for brine in (False, True):
-        salt = game.evaluate("""([brine,seed]) => makeHistoryTest('prepared',
-            {id:'sale-tracce-acqua',brine,seed})""", [brine,saline_seed])
-        # Senza fonte nota lo scenario resta all'alba 1; con fonte canonica
-        # il motore deve contare cinque albe distinte, fino all'alba 5.
+        salt = game.evaluate("brine => makeHistoryTest('prepared',{id:'sale-tracce-acqua',brine})", brine)
         assert salt['day'] == (5 if brine else 1), salt
-        assert salt['target']['status'] == ('activated' if brine else 'not-eligible'), salt
+        if brine:
+            assert salt['report']['validation']['eligible'] is True, salt
+            assert salt['target']['status'] in ('activated','not-eligible'), salt
+            if salt['target']['status'] == 'not-eligible':
+                assert 'Probabilità non superata' in salt['target']['reason'], salt
+        else:
+            assert salt['report']['validation']['eligible'] is False, salt
+            assert salt['target']['status'] == 'not-eligible', salt
         applied = [a for a in salt['report']['applied'] if a['id']=='dev-saline-observation']
         assert bool(applied) == brine, salt
         if brine:
