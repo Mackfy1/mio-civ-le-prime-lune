@@ -948,8 +948,10 @@ with serve_candidate() as server, sync_playwright() as playwright:
       [window.chooseTechnology,window.techSnapshot]=helpers.map(src=>eval('('+src+')'));
     }""",helper_chain)
     assert game.evaluate('i => SuspendedTrials.resume(i)',saved_sample[0])
-    assert game.evaluate("""choices => [...document.querySelectorAll('[data-sample-choice]')]
-      .some(x=>choices[x.dataset.sampleId]&&choices[x.dataset.sampleId]===x.value)""",saved_sample[1])
+    assert game.evaluate("""choices => {
+      const select=document.querySelector('[data-sample-family]');
+      return !!select&&choices.__shared_food__===select.value;
+    }""",saved_sample[1])
     game.evaluate("chooseTechnology('Chiudere il campione')")
     assert game.evaluate("Boolean(S.regions.r1.technologyAttempts['conservazione-alimenti'].active)"), repetition
     second=reload_chain()
