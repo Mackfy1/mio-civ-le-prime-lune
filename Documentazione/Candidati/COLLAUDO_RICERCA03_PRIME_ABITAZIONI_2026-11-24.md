@@ -71,10 +71,15 @@ GitHub Actions del checkpoint LAB-08: run 45479150558 e 45479150418, entrambi su
 
 `ModularizzazioneFase5/dist/MioCiv_RICERCA03_PRIME_ABITAZIONI_CANDIDATO_2026-11-24.html`
 
-**3,326,703 byte**, SHA-256 `cee3991768cd8727a0942c0bec9e65c852d2609b747ec34a5266376e23a6ae5b`.
+**3,326,996 byte**, SHA-256 `4961f7539719203fa3c8b7b547bb8e9be73bce407adb2f688a227ea5c03fab76`.
 
 1. Aprire l'HTML; in Atlante cercare Prime abitazioni e verificare quattro inneschi, quattro cronache e annuncio finale.
 2. In Testa evento selezionare un innesco o un'informazione: lo scenario predisposto parte da condizioni iniziali reali, non dalla tecnologia acquisita; l'attivazione iniziale resta probabilistica.
 3. Dopo la scelta favorevole, aprire Costruzione e autorizzare «Studio di strutture più resistenti»; assegnare lavoro alla professione e mantenere legname e materiali comuni.
 4. Sospendere/riprendere e salvare/caricare: il progresso si conserva. Le altre costruzioni e riparazioni usano il lavoro residuo.
 5. Lasciare avanzare le albe; verificare le cronache eventualmente raggiunte, l'annuncio automatico e la comparsa delle abitazioni nella direttiva. La diagnostica DEV espone i numeri, la UI ordinaria no.
+
+
+## Correzione associazioni Atlante dopo il collaudo manuale
+
+Dopo `da023992`, gli annunci `discovery` con condizione canonica di tecnologia già conosciuta sono associati automaticamente alla scheda tecnologica. Prime abitazioni: 9 eventi. PASS su 71 tecnologie, 53 collegamenti aperti, 13 annunci, casi negativi e assenza di duplicazioni. Catalogo e Gioco invariati. [Dettagli della correzione](CORREZIONE_ASSOCIAZIONI_SCOPERTA_PR95_2026-11-24.md). L’identità HTML qui sopra è aggiornata; i collaudi naturali precedenti non sono stati ripetuti per questa correzione esclusivamente editoriale.

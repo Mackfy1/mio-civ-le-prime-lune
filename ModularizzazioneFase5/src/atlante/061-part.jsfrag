@@ -153,6 +153,7 @@ function linkedEvents(technologyId){
  const family=families[technologyId];
  for(const e of events){
   const eventRoles=new Set(),choices=[];
+  if(e.delivery==='discovery'&&(e.conditions||[]).some(c=>c.op==='state.check'&&c.param==='civ.tecnologia_conosciuta'&&c.compare==='eq'&&c.value===true&&c.context===technologyId))eventRoles.add('Annuncio della scoperta già acquisita');
   if(technologyId==='prime-abitazioni'&&e.conditions.some(c=>c.param==='civ.ricerca_informazione'))eventRoles.add('Osservazione intermedia della ricerca pagata');
   if(technologyId==='evaporazione-sale'&&e.id==='sale-prove-acqua')eventRoles.add('Avvio delle quattro prove con lavoro e materiali reali');
   if(technologyId==='evaporazione-sale'&&e.id==='sale-residuo-prove')eventRoles.add('Resoconto della prova e registrazione delle evidenze alla presa visione');

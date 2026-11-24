@@ -49,6 +49,8 @@ jobs:
         run: |
           python3 -m pip install playwright==1.56.0
           python3 -m playwright install --with-deps chromium
+      - name: Associazioni annunci e navigazione Atlante
+        run: python3 ModularizzazioneFase5/tools/test_associazioni_annunci_atlante.py
       - name: Contratti ricerca progressiva e parità LAB-08
         run: python3 ModularizzazioneFase5/tools/test_ricerca03_progressiva.py
       - name: Collaudo naturale Prime abitazioni
