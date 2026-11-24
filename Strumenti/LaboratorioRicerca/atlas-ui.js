@@ -21,7 +21,7 @@ const tech=el('select'),mode=el('select'),info=el('p'),grid=el('div');grid.class
 function label(parent,title,input){const l=el('label',title);l.append(input);parent.append(l);}
 label(panel,'Tecnologia dal catalogo (solo famiglie configurate)',tech);for(const [id,name] of [['experimental','Sperimentale · Costruzione'],['current','Riferimento attuale · Artigianato']]){const o=el('option',name);o.value=id;mode.append(o);}
 label(panel,'Modello',mode);panel.append(info,grid);
-const inputs={};for(const [k,title,min,max,step] of fields){const input=el('input');input.type='number';Object.assign(input,{min,max,step,value:L.defaults[k]});inputs[k]=input;label(grid,title,input);}
+const inputs={};for(const [k,title,min,max,step] of fields){const input=el('input');input.type='number';Object.assign(input,{min,max,step:step===1?1:'any',value:L.defaults[k]});inputs[k]=input;label(grid,title,input);}
 const events=el('input');events.value=L.defaults.events.join(',');label(panel,'Soglie informative (progresso pagato, separate da virgola)',events);
 const runs=el('input');Object.assign(runs,{type:'number',min:1,max:100000,step:1,value:10000});label(grid,'Numero prove',runs);
 const seed=el('input');Object.assign(seed,{type:'number',min:0,max:4294967295,step:1,value:12345});label(grid,'Seed',seed);

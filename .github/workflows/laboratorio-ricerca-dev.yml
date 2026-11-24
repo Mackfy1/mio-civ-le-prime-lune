@@ -1,0 +1,52 @@
+name: Mio Civ - Laboratorio ricerca DEV
+on:
+  push:
+    branches:
+      - feature/lab-ricerca-progressiva
+    paths:
+      - 'Strumenti/LaboratorioRicerca/**'
+      - 'ModularizzazioneFase5/**'
+      - '.github/workflows/laboratorio-ricerca-dev.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'Strumenti/LaboratorioRicerca/**'
+      - '.github/workflows/laboratorio-ricerca-dev.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verifica release ufficiale intatta
+        run: python ModularizzazioneFase5/tools/build.py --strict-release --check
+      - name: Test matematici e sintassi interfaccia
+        run: |
+          node Strumenti/LaboratorioRicerca/test.mjs
+          node --check Strumenti/LaboratorioRicerca/atlas-ui.js
+      - name: Compila HTML DEV
+        run: |
+          python Strumenti/LaboratorioRicerca/build-atlas-dev.py --output "$RUNNER_TEMP/lab/MioCiv_Atlante_LAB_DEV.html"
+          node Strumenti/LaboratorioRicerca/simulate.mjs --runs 10000 --seed 12345 > "$RUNNER_TEMP/lab/rapporto-riferimento.json"
+      - name: Installa Chromium
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Collaudo mirato Atlante
+        run: python Strumenti/LaboratorioRicerca/test-atlas-browser.py "$RUNNER_TEMP/lab/MioCiv_Atlante_LAB_DEV.html"
+      - name: Pubblica HTML collaudato
+        uses: actions/upload-artifact@v4
+        with:
+          name: MioCiv-Atlante-LAB-DEV
+          path: ${{ runner.temp }}/lab/
+          if-no-files-found: error
+          retention-days: 30
