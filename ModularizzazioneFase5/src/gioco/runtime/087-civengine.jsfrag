@@ -36,6 +36,7 @@ const CivEngine={
   workRegion(r,id,seasonName){
     const c=this.ensure(r),x=EXCEL_CIV_MODEL,terrain=EXCEL_REGION_MODEL.regions[id],tt=x.terrain[terrain.terreno];
     if(r.pop<=0)return;
+    SaltEvaporationEngine.step(r,S.day,S);
     DemographyV119.advance(c,S.day);
     if(NutritionCohorts.active())NutritionCohorts.advance(c,S.day);
     const popStart=r.pop,foodStart=r.food,moraleBeforeDay=c.morale;
@@ -64,9 +65,13 @@ const CivEngine={
      const eligibleCommonWork=Math.max(0,work-emergency.workUsed);
      const commonWork=Math.min(eligibleCommonWork,dismantleTarget*dismantlePerPlace);
      const woodBeforeSaltTrial=r.wood;
-     const saltTrialWork=SaltEvaporationEngine.reserve(r,S.day,Math.max(0,eligibleCommonWork-commonWork)*.12);
+     const remainingCommon=Math.max(0,eligibleCommonWork-commonWork);
+     const saltRequest=SaltEvaporationEngine.trialRequest(r,S);
+     let plan=WorkEngine.plan(r,c,remainingCommon,seasonName,{...directReservation,saltTrial:saltRequest});
+     const saltTrialWork=plan.saltReserved?SaltEvaporationEngine.commitTrial(r,S.day,plan.saltReserved,S):0;
+     if(plan.saltReserved&&!saltTrialWork)plan=WorkEngine.plan(r,c,remainingCommon,seasonName,directReservation);
+     const shares={...plan.assignments};
      recordWood('esperimento-sale',woodBeforeSaltTrial,r.wood,saltTrialWork,0);
-     const plan=WorkEngine.plan(r,c,Math.max(0,eligibleCommonWork-commonWork-saltTrialWork),seasonName,directReservation),shares={...plan.assignments};
     if(queuedDirect){
       if(!S.directBreedingPlans||typeof S.directBreedingPlans!=='object')S.directBreedingPlans={};
       delete S.directBreedingPlans[id];
@@ -80,7 +85,7 @@ const CivEngine={
     const dismantling=EquipmentEngine.dismantleShelters(r,c,commonWork);
     recordWood('smontaggio-ripari',woodBeforeDismantle,r.wood,dismantling.workUsed,dismantling.removed);
     const predatorWork=PredatorIncidentEngine.applyWork(c,shares);
-    const used=Object.values(shares).reduce((a,b)=>a+b,0)+(plan.directReserved||0)+emergency.workUsed+dismantling.workUsed+saltTrialWork;
+    let used=Object.values(shares).reduce((a,b)=>a+b,0)+(plan.directReserved||0)+emergency.workUsed+dismantling.workUsed+saltTrialWork;
     const equipment=EquipmentEngine.prepare(c,shares);
     const tool=k=>equipment.mult[k]??1;
     const hunt=FaunaEngine.hunt(r,effectiveHunt(id),(shares.caccia||0)*tool('caccia'));
@@ -121,6 +126,14 @@ const CivEngine={
     const salineKnown=!!(saline?.scoperto&&saline.stock>0&&saline.accessibilita>0&&saline.kind!=='brine');
     const saltWeight=salineKnown?EconomicVBA.weight(extractionPrefs.sale):0;
     const extractionWeight=commonWeight+clayWeight+stoneWeight+saltWeight;
+    const evaporationWeight=SaltEvaporationEngine.productionWeight(r,S.day,S);
+    const evaporationBudget=extractionWeight+evaporationWeight>0?(shares.estrazione||0)*evaporationWeight/(extractionWeight+evaporationWeight):0;
+    const woodBeforeEvaporation=r.wood;
+    const saltProduction=SaltEvaporationEngine.produce(r,S.day,evaporationBudget,S);
+    WorkEngine.bookSaltProduction(plan,shares,saltProduction.workUsed);
+    if(!extractionWeight){const idle=shares.estrazione||0;shares.estrazione=0;used=Math.max(0,used-idle);
+      for(const g of plan.cohorts||[])g.jobs.estrazione=0;}
+    recordWood('evaporazione-sale',woodBeforeEvaporation,r.wood,saltProduction.workUsed,saltProduction.output);
     const extractionCommonWork=extractionWeight>0?(shares.estrazione||0)*commonWeight/extractionWeight:0;
     const clayWork=extractionWeight>0?(shares.estrazione||0)*clayWeight/extractionWeight:0;
     const stoneWork=extractionWeight>0?(shares.estrazione||0)*stoneWeight/extractionWeight:0;
@@ -246,6 +259,7 @@ const CivEngine={
     const reserveBeforeDecay=Math.min(foodBeforeDecay,protectedAfterMeals+reserveAdded);
     const weather=typeof EnvironmentEngine!=='undefined'?EnvironmentEngine.read(S.environment,r.id):null;
     const woodBeforePreservation=r.wood;
+    const saltBeforePreservation=Math.max(0,Number(r.salt)||0);
     const preservation=FoodLotEngine.preserveSurplus(r,need,S.settings,weather,S);
     recordWood('conservazione-alimenti',woodBeforePreservation,r.wood,0,preservation.processed);
     if(woodLedger.entries.at(-1).spent>1e-8&&!(preservation.processed>1e-8))throw Error('Conservazione: legna spesa senza trattamento');
@@ -315,8 +329,8 @@ const CivEngine={
       stockShortageBecauseReserve:shortageBecauseReserve,stockProtectedEnd:r.protectedFood,
       stockHumanWithdrawal:Math.max(0,consumed-freshlyProduced),
       youngBirths:cycle.births,naturalDeaths:cycle.natural,hungerDeaths:hunger,exposureDeaths:exposure,ageBands:DemographyV119.summary(c),
-      foodDecay,forageDecay,clothing,health,injured:HealthEngine.totals(c),medicalStock:r.medicinal,hunted:hunt.kills,harvested:foodGather,huntFood:hunt.food,workByActivity:{...shares,smontaggio:dismantling.workUsed,sperimentazione:(experiments.workUsed+attemptWork.workUsed),avvicinamentoDiretto:plan.directReserved||0},predatorWorkLost:predatorWork.loss,unusedWork:Math.max(0,work-used),
-      coldExposure:{...cold},fuel:{...fuel},emergencyShelters:emergency,experimentation:experiments,fish,extracted:extracted+clayExtracted+stoneExtracted,extractionByType:{materiali:extracted,argilla:clayExtracted,pietra:stoneExtracted},huntBySpecies:hunt.bySpecies||{},lastAlba:S.day,toolProduction:madeTools,construction,housingCoverage,skills:skillsResult,equipment:{...craft,coverage:equipment.coverage,multiplier:equipment.mult},
+      foodDecay,forageDecay,clothing,health,injured:HealthEngine.totals(c),medicalStock:r.medicinal,hunted:hunt.kills,harvested:foodGather,huntFood:hunt.food,workByActivity:{...shares,evaporazioneSale:saltProduction.workUsed,provaEvaporazione:saltTrialWork,smontaggio:dismantling.workUsed,sperimentazione:(experiments.workUsed+attemptWork.workUsed),avvicinamentoDiretto:plan.directReserved||0},predatorWorkLost:predatorWork.loss,unusedWork:Math.max(0,work-used),
+      coldExposure:{...cold},fuel:{...fuel},emergencyShelters:emergency,experimentation:experiments,fish,extracted:extracted+clayExtracted+stoneExtracted,saltEvaporation:{consumed:(r.mealSaltExperience?.lastProcessedDay===S.day?r.mealSaltExperience.lastSalt||0:0)+Math.max(0,saltBeforePreservation-(Number(r.salt)||0)),workUsed:saltProduction.workUsed,produced:SaltEvaporationEngine.ensure(r).production.lastOutputDay===S.day?SaltEvaporationEngine.ensure(r).production.lastOutput:0,totalProduced:SaltEvaporationEngine.ensure(r).production.totalProduced},extractionByType:{materiali:extracted,argilla:clayExtracted,pietra:stoneExtracted,sale:saltExtracted},huntBySpecies:hunt.bySpecies||{},lastAlba:S.day,toolProduction:madeTools,construction,housingCoverage,skills:skillsResult,equipment:{...craft,coverage:equipment.coverage,multiplier:equipment.mult},
       farming:{workers:shares.coltivazione||0,harvest:0,active:Object.keys(r.fieldCrops||{}).length>0},
       workPlan:{initial:plan.first,planned:{...plan.assignments},priorities:{...plan.priorities},eligible:{...plan.eligible},unassigned:plan.unused,cohorts:plan.cohorts||[]},
       harvestByType:{...gathering.production},gatheringCapacity:gathering.capacity,

@@ -140,17 +140,21 @@ function linkedEvents(technologyId){
   fermentazione:'conservazione-alimenti'
  };
  const discoveryIds={
+  'evaporazione-sale':'sale-procedimento',
   salatura:'scoperta-salatura',
   essiccazione:'conservazione-consolidamento-essiccazione',
   affumicatura:'conservazione-consolidamento-affumicatura',
   fermentazione:'conservazione-consolidamento-fermentazione'
  };
  const observationIds={
+  'evaporazione-sale':'sale-tracce-acqua',
   salatura:'salatura-osservazione'
  };
  const family=families[technologyId];
  for(const e of events){
   const eventRoles=new Set(),choices=[];
+  if(technologyId==='evaporazione-sale'&&e.id==='sale-prove-acqua')eventRoles.add('Avvio delle quattro prove con lavoro e materiali reali');
+  if(technologyId==='evaporazione-sale'&&e.id==='sale-residuo-prove')eventRoles.add('Resoconto della prova e registrazione delle evidenze alla presa visione');
   if(technologyId==='salatura'&&e.id==='sale-sapore-nuovo')eventRoles.add('Uso alimentare del sale e apertura della politica');
   if(technologyId==='salatura'&&e.id==='salatura-alimenti-esito')eventRoles.add('Resoconto della prova; esame alla presa visione');
   if(observationIds[technologyId]===e.id)eventRoles.add('Osservazione che apre il percorso di ricerca');

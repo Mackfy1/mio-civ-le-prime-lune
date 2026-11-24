@@ -12,6 +12,14 @@ const ProjectCenter={
   const decisions=(state.projectResults||[]).filter(p=>technological.some(e=>e.id===p.eventId));
   const attempts=[],completed=[];
   for(const region of Object.values(state.regions||{})){
+   const salt=region?.saltResearch;
+   if(salt){
+    const view=a=>({...a,technology:'evaporazione-sale',confirmed:a.reviewed===true&&['sole','fuoco'].includes(a.method)&&new Set(salt.trials.filter(t=>t.reviewed===true&&t.outcome==='useful'&&t.method===a.method&&t.startedDay<=a.startedDay).map(t=>t.startedDay)).size>=2,duration:SaltEvaporationEngine.methods[a.method]?.days,
+      workDone:a.cost?.paid?a.cost.work:0,workRequired:SaltEvaporationEngine.methods[a.method]?.work,
+      startedDay:a.startedDay??a.requestedDay,earliestCompletionDay:a.finishDay,observations:[],narrative:SaltEvaporationEngine.narrative(region,a.id)});
+    if(salt.queued||salt.active)attempts.push({region,technology:'evaporazione-sale',attempt:view(salt.active||salt.queued)});
+    for(const a of salt.trials||[])if(a.status==='done')completed.push({region,technology:'evaporazione-sale',attempt:view(a),unreviewed:a.reviewed!==true});
+   }
    if(!region?.technologyAttempts)continue;
    for(const [technology,track] of Object.entries(region.technologyAttempts)){
     if(!track||typeof track!=='object')continue;
@@ -23,10 +31,10 @@ const ProjectCenter={
   const acquired=Object.entries(state.technologyProgress||{}).filter(([,t])=>t?.discovered===true).map(([technology,t])=>({technology,day:t.discoveredDay??null}));
   return {active,suspended,decisions,attempts,completed,acquired};
  },
- technologyLabel(key){return ({'salatura-alimenti':'Prove con il sale','cucitura-pelli':'Unione delle pelli','depositi-dedicati':'Conservazione nei depositi','conservazione-alimenti':'Conservazione degli alimenti','prime-abitazioni':'Prime abitazioni','ripari-durevoli':'Ripari durevoli'})[key]||TechnologyEngine.definitions[key]?.name||'Conoscenza acquisita';},
+ technologyLabel(key){if(key==='evaporazione-sale'&&!SaltEvaporationEngine.known())return 'Prove sull’acqua salmastra';return ({'salatura-alimenti':'Prove con il sale','cucitura-pelli':'Unione delle pelli','depositi-dedicati':'Conservazione nei depositi','conservazione-alimenti':'Conservazione degli alimenti','prime-abitazioni':'Prime abitazioni','ripari-durevoli':'Ripari durevoli'})[key]||TechnologyEngine.definitions[key]?.name||'Conoscenza acquisita';},
  discoveryCard(entry){
   const event=(S.unifiedCatalog?.events||[]).find(e=>e.delivery==='discovery'&&
-   (EventLab.preservationDiscoveryTechnology(e.id)===entry.technology||
+   ((entry.technology==='evaporazione-sale'&&e.id==='sale-procedimento')||EventLab.preservationDiscoveryTechnology(e.id)===entry.technology||
     (e.actions||[]).some(a=>a.op==='technology.discover'&&a.technology===entry.technology)));
   const stories={
    essiccazione:'Dopo prove ripetute, la comunità ha imparato a conservare alcuni alimenti lasciandoli asciugare. La conoscenza viene ora tramandata.',
@@ -41,7 +49,7 @@ const ProjectCenter={
  },
  regionLabel(region){return (region?.id&&officialRegionName(region.id))||'Regione non identificata';},
  contextRegion(p){const id=p?.regionId||p?.fieldTarget?.regionId||p?.pending?.regionId||p?.pending?.fieldTarget?.regionId;return this.regionLabel(id?S.regions?.[id]:null);},
- outcomeLabel(outcome){return ({useful:'Risultato utile',success:'Risultato utile',partial:'Risultato parziale',poor:'Tentativo inefficace',failed:'Tentativo fallito'})[outcome]||'Risultato registrato';},
+ outcomeLabel(outcome){return ({useful:'Risultato utile',success:'Risultato utile',partial:'Risultato parziale',null:'Nessun residuo utile',poor:'Tentativo inefficace',failed:'Tentativo fallito'})[outcome]||'Risultato registrato';},
  // I codici di osservazione sono emessi dal motore nella complete(), non dedotti dall'interfaccia.
  // Etichette solo per osservazioni esplicitamente prodotte dalla versione attuale.
  observationLabels:{
@@ -84,6 +92,10 @@ const ProjectCenter={
  },
  plannedCost(p,choiceId){const e=this.record(p),choice=e?.choices?.find(c=>c.id===choiceId),action=choice?.actions?.find(a=>a.op==='technology.attempt.start'),recipe=action?TechnologyAttemptEngine.recipe(action.technology,action.method):null;if(!action||!recipe)return null;const region=TechnologyAttemptEngine.focus(S,action.technology);return {technology:action.technology,method:action.method,region,recipe};},
  plannedCostDetails(p,choiceId){
+  if(p.eventId==='sale-prove-acqua'){
+   const action=this.record(p)?.choices.find(c=>c.id===choiceId)?.actions?.find(a=>a.op==='salt.experiment.start'),m=action&&SaltEvaporationEngine.methods[action.method];
+   if(m)return '<span class="mc-tech-cost">Prenotazione · lavoro '+fmt(m.work,1)+(m.wood?' · legna '+fmt(m.wood,1):'')+(m.clay?' · argilla '+fmt(m.clay,1):'')+' · '+m.days+' albe dall’avvio effettivo</span>';
+  }
   const x=this.plannedCost(p,choiceId);
   if(!x)return '';
   const r=x.recipe,region=x.region?structuredClone(x.region):null;
@@ -179,14 +191,14 @@ const ProjectCenter={
  },
  costDetails(attempt){
   const c=attempt?.cost;if(!c||typeof c!=='object')return '';
-  const rows=[['Materiali animali','animal'],['Fibre','fiber'],['Materiali comuni','material'],['Legname','wood'],['Sale','salt'],['Alimento','food']]
+  const rows=[['Argilla','clay'],['Materiali animali','animal'],['Fibre','fiber'],['Materiali comuni','material'],['Legname','wood'],['Sale','salt'],['Alimento','food']]
    .filter(([,key])=>Number(c[key])>0).map(([label,key])=>label+' '+fmt(Number(c[key]),2));
   return '<p><strong>Materiali impiegati</strong> '+(rows.length?esc(rows.join(' · ')):'nessuno registrato')+
    (c.syntheticCost===true?' · dati sintetici di test':'')+'</p>'+
    (Number(c.work)>0?'<p><strong>Lavoro necessario</strong> '+esc(fmt(Number(c.work),2))+'</p>':'');
  },
  methodLabel(method){
-  return ({'salt-sprinkle':'Cospargere con sale','salt-rub':'Strofinare con sale','salt-cover':'Ricoprire con sale','salt-brine':'Immergere in acqua salata preparata','salt-mix':'Mescolare il sale agli alimenti','salt-air':'Salare ed esporre all’aria',sun:'Esposizione al sole','sun-thin':'Sole, pezzi sottili',air:'All’aria','air-raised':'All’aria, su un rialzo',
+  return ({sole:'Al sole',fuoco:'Con il fuoco',ombra:'All’ombra',terra:'Nella terra','salt-sprinkle':'Cospargere con sale','salt-rub':'Strofinare con sale','salt-cover':'Ricoprire con sale','salt-brine':'Immergere in acqua salata preparata','salt-mix':'Mescolare il sale agli alimenti','salt-air':'Salare ed esporre all’aria',sun:'Esposizione al sole','sun-thin':'Sole, pezzi sottili',air:'All’aria','air-raised':'All’aria, su un rialzo',
    hearth:'Al focolare','hearth-distant':'A distanza dal focolare',sealed:'In un contenitore','sealed-short':'In contenitore, per meno tempo',
    'bind-edges':'Bordi legati','holes-strip':'Fori e striscia','rigid-fasteners':'Fissaggi rigidi','compress-edges':'Bordi compressi',
    'spaced-holes':'Fori lontani dal margine','regular-holes':'Fori regolari','thin-strip':'Striscia sottile','different-thickness':'Spessori diversi',
@@ -245,8 +257,8 @@ const ProjectCenter={
  attemptDetails({attempt,unreviewed}){
   if(unreviewed)return '<p>La prova è conclusa. La comunità deve ancora esaminarne il risultato.</p>';
   const obs=Array.isArray(attempt.observations)?[...new Set(attempt.observations.map(x=>this.observationLabel(x)).filter(Boolean))]:[];
-  const outcome={useful:'La prova ha dato un risultato utile.',success:'La prova ha dato un risultato utile.',partial:'La prova ha prodotto un risultato parziale.',poor:'La prova non ha dato il risultato sperato.',failed:'La prova non ha dato il risultato sperato.'}[attempt.outcome];
-  const confirmed=(attempt.observations||[]).some(x=>typeof x==='string'&&x.endsWith('-confirmed'));
+  const outcome={useful:'La prova ha dato un risultato utile.',success:'La prova ha dato un risultato utile.',partial:'La prova ha prodotto un risultato parziale.',null:'L’acqua non ha lasciato un residuo utilizzabile.',poor:'La prova non ha dato il risultato sperato.',failed:'La prova non ha dato il risultato sperato.'}[attempt.outcome];
+  const confirmed=(attempt.technology==='evaporazione-sale'&&attempt.confirmed===true)||(attempt.observations||[]).some(x=>typeof x==='string'&&x.endsWith('-confirmed'));
   return '<details><summary>Diario della prova</summary>'+this.diaryDetails(attempt)+'</details>'+(outcome?'<p><strong>'+esc(outcome)+'</strong></p>':'')+
    (attempt.narrative?'<p>'+esc(attempt.narrative)+'</p>':'')+
    (obs.length?'<p>La comunità ha osservato</p><ul>'+obs.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+
@@ -262,7 +274,7 @@ const ProjectCenter={
    if(data.attempts.length){h+='<h3>Esperimenti in corso</h3>';
     h+=data.attempts.map(({region,technology,attempt})=>{
      const w=Math.max(0,Number(attempt.workDone)||0),req=Math.max(0,Number(attempt.workRequired)||0);
-     return `<div class="notice"><strong>${esc(this.technologyLabel(technology))}</strong><p>${esc(this.regionLabel(region))} · iniziata all’alba ${esc(String(attempt.startedDay??'?'))}</p><p>${TechnologyAttemptEngine.foodFamily(technology)?'Il campione è ancora in osservazione':'Lavoro svolto: '+esc(w.toFixed(1))+' / '+esc(req.toFixed(1))}</p>${this.costDetails(attempt)}${this.durationDetails(attempt)}<p>La comunità attende di osservare il risultato.</p></div>`;
+     return `<div class="notice"><strong>${esc(this.technologyLabel(technology))}</strong><p>${esc(this.regionLabel(region))} · iniziata all’alba ${esc(String(attempt.startedDay??'?'))}</p><p>${technology==='evaporazione-sale'?(attempt.status==='queued'?'In attesa di lavoro e materiali per iniziare':'Lavoro iniziale già impegnato; attesa del risultato'):TechnologyAttemptEngine.foodFamily(technology)?'Il campione è ancora in osservazione':'Lavoro svolto: '+esc(w.toFixed(1))+' / '+esc(req.toFixed(1))}</p>${this.costDetails(attempt)}${this.durationDetails(attempt)}<p>La comunità attende di osservare il risultato.</p></div>`;
     }).join('');
    }
    if(active.length)h+='<h3>Decisioni tecnologiche disponibili</h3>';

@@ -176,6 +176,7 @@ const UnifiedCatalogRules44={
        if(raw.schema!==this.schema||!this.exact(a,['op','method'])||!['sole','terra','ombra','fuoco'].includes(a.method))throw Error('Prova salina non valida: '+e.id);
        continue;
       }
+      if(a?.op==='salt.experiment.review'){if(!this.exact(a,['op']))throw Error('Revisione salina non valida: '+e.id);continue;}
       if(a?.op==='salt.technique.adopt'){
        if(raw.schema!==this.schema||!this.exact(a,['op']))throw Error('Adozione della tecnica salina non valida: '+e.id);
        continue;

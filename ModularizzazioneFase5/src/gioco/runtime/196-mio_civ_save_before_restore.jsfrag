@@ -264,22 +264,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
          record('deposito.sale',before,{kind:'brine',stock:100,scoperto:true});
        }
      }
-     if(c.param==='civ.sale_trial_done'){
-       const r=SaltEvaporationEngine.main(S)||region,track=SaltEvaporationEngine.ensure(r);
-       if(!track.trials.length){track.trials.push({method:'sole',day:Math.max(1,S.day-1),residue:.4,work:3,wood:0,clay:0});
-         record('prova.sale',0,1);}
-     }
-     if(c.param==='civ.sale_technique_known'){
-       const r=SaltEvaporationEngine.main(S)||region,track=SaltEvaporationEngine.ensure(r);
-       const before=track.known;track.known=true;
-       record('sale.tecnica_evaporazione',before,true);
-     }
-     if(c.param==='civ.sale_repeated'){
-       const r=SaltEvaporationEngine.main(S)||region,track=SaltEvaporationEngine.ensure(r);
-       const have=track.trials.filter(x=>x.residue>.1&&['sole','fuoco'].includes(x.method)).length;
-       while(track.trials.filter(x=>x.residue>.1&&['sole','fuoco'].includes(x.method)).length<2)
-         track.trials.push({method:'sole',day:Math.max(1,S.day-1),residue:.4,work:3,wood:0,clay:0});
-       record('prove.sale.ripetibili',have,2);
+     if(['civ.sale_trial_done','civ.sale_technique_known','civ.sale_repeated','civ.sale_review_pending','civ.sale_familiarity_ready'].includes(c.param)){
+       record(c.param,'non predisposto','Richiede albe e prove reali della catena salina; nessuna evidenza sintetica creata.');
      }
    }
    // Fatti tecnico-storici per i capitoli SUCCESSIVI delle catene di prova.
@@ -978,9 +964,9 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    if(domain==='saline'){
      const research=region?.saltResearch;
      return {family:domain,entry:domainChains[domain].entry,regionId:region?.id,
-       phase:research?.active?'active':research?.known?'discovered':research?.trials?.length?'done-reviewed':'awaiting-start',
+       phase:research?.queued||research?.active?'active':SaltEvaporationEngine.known()?'discovered':region&&SaltEvaporationEngine.unreviewed(region)?'done-unreviewed':research?.trials?.length?'done-reviewed':'awaiting-start',
        lastMethod:research?.active?.method??research?.trials?.at(-1)?.method,
-       lastOutcome:research?.trials?.length?'Residuo: '+fmt(research.trials.at(-1).residue,2):null,
+       lastOutcome:research?.trials?.length?({useful:'Residuo utile',partial:'Residuo parziale',null:'Nessun residuo utile'})[research.trials.at(-1).outcome]:null,
        instruction:region?'Le prove usano la fonte salmastra del campo. Le scelte e le ripetizioni passano dal catalogo.':
          'Serve un campo abitato con salamoia canonica riconosciuta.'};
    }
@@ -1101,6 +1087,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
      const ctx=chainContext(),attempt=domain?.region?.saltResearch?.active??ctx?.track?.active;
      if(domain?.domain==='saline'&&(!domain.region||Object.values(S.regions).some(r=>r.id!==domain.region.id&&r.saltResearch?.active)))
        return {ok:false,reason:'Fonte non disponibile o altra prova salina in corso.'};
+     if(domain?.domain==='saline'&&domain.region?.saltResearch?.queued)return {ok:false,reason:'Usa un’alba ordinaria per prenotare il lavoro reale nelle coorti.'};
      if(!attempt)return {ok:false,reason:'Nessun tentativo attivo nello scenario DEV predisposto.'};
      const region=domain?.region??ctx.region,family=ctx?.family;
      if(Object.values(S.regions).some(r=>Object.entries(r.technologyAttempts||{}).some(([id,t])=>
@@ -1110,16 +1097,13 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
      EnvironmentEngine.step(S.environment,S.world,S.day);
      const civ=CivEngine.ensure(region);
      if(domain){
-       const available=CivEngine.workers(civ)*clamp(.9+civ.morale/500,.9,1.1);
-       if(civ.shelterDismantleTarget>0||civ.predatorInterruptions?.some(x=>x.until>=S.day))
-         return {ok:false,reason:'Il lavoro comune richiede un’alba ordinaria.'};
-       const used=SaltEvaporationEngine.reserve(region,S.day,available*.12);
-       if(!(used>0))return {ok:false,reason:'Lavoro o materiali insufficienti per la prova salina.'};
+       SaltEvaporationEngine.step(region,S.day,S);
+       const used=0; // Il lavoro della prova è stato già pagato all’avvio ordinario.
        const next=S;
        S=live;
        if(!ProjectCenter.persist(next))return {ok:false,reason:'Salvataggio non riuscito. Nessuna alba applicata.'};
        published=true;
-       return {ok:true,day:next.day,workUsed:used,phase:region.saltResearch.active?'active':'done-reviewed',
+       return {ok:true,day:next.day,workUsed:used,phase:region.saltResearch.active?'active':'done-unreviewed',
          reason:'Alba di prova salina registrata.'};
      }
      const remaining=attempt.workRequired-attempt.workDone;

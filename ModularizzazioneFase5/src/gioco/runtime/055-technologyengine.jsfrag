@@ -1,5 +1,6 @@
 const TechnologyEngine={
  definitions:{
+  'evaporazione-sale':{name:'Produzione del sale per evaporazione',workShare:0,materialAnimal:0,wood:0,material:0},
   'essiccazione':{name:'Essiccazione alimentare',workShare:.10,materialAnimal:0,wood:0,material:0},
   'affumicatura':{name:'Conservazione mediante fumo',workShare:.10,materialAnimal:0,wood:.10,material:0},
   'salatura':{name:'Conservazione mediante sale',workShare:.10,materialAnimal:0,wood:0,material:0},
@@ -50,7 +51,7 @@ const TechnologyEngine={
  // Prenota un budget unico pari al 10% degli artigiani assegnati;
  // se piu' sperimentazioni sono accese, lo divide in parti uguali.
  experiment(r,c,shares){
-  const enabled=Object.keys(this.definitions).filter(id=>{const t=this.ensure(id);return !this.definitions[id].botanical&&!['essiccazione','affumicatura','fermentazione','salatura','cucitura-pelli'].includes(id)&&t.experimentAvailable&&t.experimentEnabled&&!t.discovered;});
+  const enabled=Object.keys(this.definitions).filter(id=>{const t=this.ensure(id);return !this.definitions[id].botanical&&!['evaporazione-sale','essiccazione','affumicatura','fermentazione','salatura','cucitura-pelli'].includes(id)&&t.experimentAvailable&&t.experimentEnabled&&!t.discovered;});
   const capacity=Math.max(0,Number(shares.artigianato)||0)*.10;
   if(!enabled.length||capacity<=0)return {workUsed:0,materialUsed:0,woodUsed:0,animalUsed:0,results:[]};
   const result={workUsed:0,materialUsed:0,woodUsed:0,animalUsed:0,results:[]},slot=capacity/enabled.length;
@@ -83,7 +84,7 @@ const TechnologyEngine={
   const discovered=[];
   for(const id of Object.keys(this.definitions)){
    const t=this.ensure(id);
-   if(this.definitions[id].botanical||['essiccazione','affumicatura','fermentazione','salatura','cucitura-pelli'].includes(id)||t.discovered||t.trialDay!==S.day||!(t.trialWork>1e-9)||t.lastTrialDay===S.day)continue;
+   if(this.definitions[id].botanical||['evaporazione-sale','essiccazione','affumicatura','fermentazione','salatura','cucitura-pelli'].includes(id)||t.discovered||t.trialDay!==S.day||!(t.trialWork>1e-9)||t.lastTrialDay===S.day)continue;
    t.lastTrialDay=S.day;
    const chance=t.progress>=8?clamp(.01+(t.progress-8)*.005,.01,.35)*Math.min(1,t.trialWork/.5):0;
    if(chance>0&&Math.random()<chance&&this.discover(id))discovered.push(id);

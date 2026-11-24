@@ -67,10 +67,31 @@ function showPeopleNeeds(){
  const row=(name,have,need,note)=>`<div class="craft-line"><div><strong>${name}</strong><small>${note}</small></div><b>${fmt(have,1)} / ${fmt(need,1)}</b></div>`;
  openModal(modalShell('COMUNITÀ','Bisogni del popolo',`<p>Quadro riassuntivo dei bisogni materiali correnti della comunità.</p><div class="craft-list">${row('Cibo',food,ration,'Scorta disponibile / fabbisogno di un’alba')}${row('Indumenti',clothes,pop,'Copertura equivalente / popolazione')}${row('Abitazioni',housing,pop,'Capacità complessiva / popolazione')}</div><div class="modal-actions"><button class="btn-main" data-close="1">Chiudi</button></div>`));
 }
+function saltProductionPanel(){
+ if(!SaltEvaporationEngine.known())return '';
+ return Object.values(S.regions).filter(r=>SaltEvaporationEngine.source(r)).map(r=>{
+  const pref=SaltEvaporationEngine.settings(r),x=SaltEvaporationEngine.ensure(r),b=x.production.active;
+  const consumed=r.civ?.last?.saltEvaporation?.consumed||0;
+  return `<section class="region-block"><h3>${esc(displayName(r.id))} · Produzione del sale</h3>
+  <label>Metodo <select class="modal-select" data-evap-method="${esc(r.id)}">${[['sole','Al sole'],['fuoco','Con il fuoco']].map(([id,label])=>`<option value="${id}" ${pref.method===id?'selected':''}>${label}</option>`).join('')}</select></label>
+  <label>Priorità produttiva <select class="modal-select" data-evap-priority="${esc(r.id)}">${[0,1,2,3,4].map(v=>`<option value="${v}" ${pref.priority===v?'selected':''}>${v||'Inattiva'}</option>`).join('')}</select></label>
+  <p class="option-desc">Usa la quota di Estrazione: 1 indica precedenza maggiore. Le albe di attesa non trattengono lavoratori. Il fuoco non passa automaticamente al sole se manca legna.</p>
+  <p>${b?b.status==='ready'?'Evaporazione conclusa; la raccolta attende lavoro disponibile.':'Lotto in attesa fino all’alba '+b.finishDay:'Nessun lotto impegnato.'}</p>
+  <p class="option-desc">Ultima alba: sale solido estratto ${fmt(r.civ?.last?.extractionByType?.sale||0,3)} · sale da evaporazione ${fmt(r.civ?.last?.saltEvaporation?.produced||0,3)} · usato per pasti e trattamenti ${fmt(consumed,3)}. Scorta reale: ${fmt(r.salt||0,3)}.</p></section>`;
+ }).join('');
+}
+document.addEventListener('change',e=>{
+ const id=e.target?.dataset?.evapMethod||e.target?.dataset?.evapPriority;if(!id)return;
+ const r=S.regions[id];if(!SaltEvaporationEngine.known()||!SaltEvaporationEngine.source(r))return;
+ const p=SaltEvaporationEngine.settings(r);
+ if(e.target.dataset.evapMethod){if(!['sole','fuoco'].includes(e.target.value))return;p.method=e.target.value;}
+ else{const n=Number(e.target.value);if(![0,1,2,3,4].includes(n))return;p.priority=n;}
+ r.saltProduction=p;save();
+});
 function showExtractionDirective(){
  const inhabitants=Object.values(S.regions).filter(r=>r.pop>0);
  const scopeText=inhabitants.length>1?'Tutti gli insediamenti':'Insediamento attivo';
- const h=modalShell('DIRETTIVA · ESTRAZIONE','Materiali da estrarre',`<p>Imposta la priorità dei materiali che la comunità sa riconoscere e può realmente cercare. <strong>—</strong> disattiva una risorsa. </p><div class="craft-list">${extractionPriorityHtml()}</div>${techPiePanel('Proporzione dei materiali estratti',techProductionRows('extraction'),'materiali',scopeText)}<div class="modal-actions"><button class="btn-main" data-close="1">Conferma</button></div>`);
+ const h=modalShell('DIRETTIVA · ESTRAZIONE','Materiali da estrarre',`<p>Imposta la priorità dei materiali che la comunità sa riconoscere e può realmente cercare. <strong>—</strong> disattiva una risorsa. </p><div class="craft-list">${extractionPriorityHtml()}</div>${saltProductionPanel()}${techPiePanel('Proporzione dei materiali estratti',techProductionRows('extraction'),'materiali',scopeText)}<div class="modal-actions"><button class="btn-main" data-close="1">Conferma</button></div>`);
  openModal(h);
 }
 function technicalHuntingRegion(id){
@@ -349,7 +370,7 @@ function modalEvent(){
   if(ui.previousSpeed===null)ui.previousSpeed=S.speed;
   ui.resumeOnClose=false;pause();$('closeModal').hidden=true;
   const narrative=String(ev.text).split(/\n\s*\n/).map(t=>`<p>${esc(t)}</p>`).join('');
-  const h=modalShell(S.pending.eventId==='salatura-alimenti-esito'?'IL RISULTATO DELLA PROVA':'UNA SCOPERTA DEL POPOLO',ev.title,`<div class="belief-narrative">${narrative}</div><div class="modal-rule"></div><div class="modal-actions"><button type="button" class="btn-main" data-ack-discovery="1">Continua</button></div>`);
+  const h=modalShell(['salatura-alimenti-esito','sale-residuo-prove'].includes(S.pending.eventId)?'IL RISULTATO DELLA PROVA':'UNA SCOPERTA DEL POPOLO',ev.title,`<div class="belief-narrative">${narrative}</div><div class="modal-rule"></div><div class="modal-actions"><button type="button" class="btn-main" data-ack-discovery="1">Continua</button></div>`);
   openModal(h,'event');return;
  }
 
@@ -396,6 +417,7 @@ function acknowledgeDiscovery(){
  const r=S.eventLab?.ledger?.[p.ledgerId];
  if(!e||e.delivery!=='discovery'||!r||r.status!=='pending'||r.key!==p.occurrenceKey)return false;
  const next=JSON.parse(JSON.stringify(S));
+ if(e.id==='sale-residuo-prove'){const reviewed=SaltEvaporationEngine.review(next,p.saltRegionId,p.saltTrialId);if(!reviewed.ok){announce(reviewed.message);return false;}}
  if(e.id==='salatura-alimenti-esito'){const reviewed=TechnologyAttemptEngine.review(next,'salatura-alimenti');if(!reviewed.ok){announce(reviewed.message);return false;}}
  next.eventLab.ledger[p.ledgerId]=EventSchedule59.done(r,S.day,null,'discovery');
  next.pending=null;

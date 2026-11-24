@@ -1,47 +1,127 @@
 const SaltEvaporationEngine={
+ technology:'evaporazione-sale',
  methods:Object.freeze({
-  sole:{work:3,days:3,wood:0,clay:0,rate:.40},
-  terra:{work:2,days:2,wood:0,clay:1,rate:0},
-  ombra:{work:3,days:5,wood:0,clay:0,rate:.04},
-  fuoco:{work:4,days:3,wood:2,clay:0,rate:.55}
+  sole:{work:1,days:5,wood:0,clay:0},
+  fuoco:{work:2,days:2,wood:1,clay:0},
+  ombra:{work:.8,days:8,wood:0,clay:0},
+  terra:{work:1,days:3,wood:0,clay:1}
  }),
- source(r){const d=r?.ecology?.deposits?.sale;return !!(r?.pop>0&&d?.scoperto&&d?.kind==='brine'&&d?.stock>0);},
- main(state){return Object.values(state.regions||{}).filter(r=>this.source(r)).sort((a,b)=>b.pop-a.pop)[0]||null;},
- ensure(r){if(!r.saltResearch||typeof r.saltResearch!=='object')r.saltResearch={observed:false,trials:[],active:null,known:false};return r.saltResearch;},
+ productionMethods:Object.freeze({sole:{days:10,work:1,collection:.2,wood:0},fuoco:{days:2,work:3,collection:0,wood:.8}}),
+ known(state=S){return TechnologyEngine.known(this.technology,state);},
+ source(r){const d=r?.ecology?.deposits?.sale;return !!(r?.pop>0&&d?.scoperto&&d.kind==='brine');},
+ ensure(r){
+  if(!r.saltResearch||typeof r.saltResearch!=='object')r.saltResearch={trials:[],active:null,queued:null,familiarityDays:0,lastFamiliarDay:null};
+  const x=r.saltResearch;
+  if(!Array.isArray(x.trials))x.trials=[];
+  if(!x.production)x.production={active:null,batches:[],totalProduced:0};
+  return x;
+ },
+ main(state=S){
+  const fields=Object.values(state.regions||{}).filter(r=>this.source(r));
+  return fields.find(r=>this.unreviewed(r))||fields.find(r=>this.ensure(r).active||this.ensure(r).queued)||fields.sort((a,b)=>b.pop-a.pop||a.id.localeCompare(b.id))[0]||null;
+ },
+ unreviewed(r){return this.ensure(r).trials.find(t=>t.status==='done'&&t.reviewed===false)||null;},
+ busy(state=S){return Object.values(state.regions||{}).some(r=>r.pop>0&&(this.ensure(r).active||this.ensure(r).queued));},
+ pendingReview(state=S){return Object.values(state.regions||{}).some(r=>r.pop>0&&this.unreviewed(r));},
+ familiar(state=S){return Object.values(state.regions||{}).some(r=>this.source(r)&&(this.ensure(r).familiarityDays||0)>=5);},
+ weather(r,state=S){return {...(EnvironmentEngine.read(state.environment,r.id)||{})};},
+ factor(method,w){
+  const rain=Number(w.precipitationMm)||0,humidity=Number(w.relativeHumidityPct??60),cold=Number(w.temperatureC??15)<8;
+  if(method==='terra')return 0;
+  if(method==='ombra')return rain>.1||cold?0:.1;
+  if(method==='fuoco')return rain>5?.75:cold?.9:1;
+  return rain>5?.15:rain>.1||humidity>=75?.55:cold?.4:1;
+ },
+ outcome(method,w){if(method==='terra')return 'null';if(method==='ombra')return this.factor(method,w)>0?'partial':'null';return method==='sole'&&this.factor(method,w)<.75?'partial':method==='fuoco'&&Number(w.precipitationMm)>5?'partial':'useful';},
  start(state,method){
   const r=this.main(state),m=this.methods[method];
-  if(!r||!m)return {ok:false,message:'Non è disponibile una fonte salmastra osservata.'};
-  const research=this.ensure(r);
-  if(research.active)return {ok:false,message:'Un esperimento sull’acqua salmastra è già in corso.'};
-  if((Number(r.wood)||0)<m.wood||(Number(r.clay)||0)<m.clay)return {ok:false,message:'Materiali insufficienti per la prova.'};
-  research.observed=true;
-  research.active={method,done:0,started:state.day,lastDay:state.day-1};
+  if(!r||!m)return {ok:false,message:'Serve una fonte salmastra osservata in un campo abitato.'};
+  if(this.known(state)||this.busy(state)||this.pendingReview(state))return {ok:false,message:'Concludi ed esamina la prova precedente; la ricerca si chiude dopo la scoperta.'};
+  if((Number(r.wood)||0)<m.wood||(Number(r.clay)||0)<m.clay)return {ok:false,message:'Materiali insufficienti: nessun costo applicato.'};
+  // Prenotazione operativa: nessun tempo di evaporazione o costo prima del lavoro reale.
+  this.ensure(r).queued={method,requestedDay:state.day,status:'queued'};
+  return {ok:true,regionId:r.id,queued:true};
+ },
+ trialRequest(r,state=S){
+  const q=this.ensure(r).queued,m=q&&this.methods[q.method];
+  return m&&!this.known(state)&&this.source(r)&&(r.wood||0)>=m.wood&&(r.clay||0)>=m.clay?{work:m.work,method:q.method}:null;
+ },
+ commitTrial(r,day,work,state=S){
+  const request=this.trialRequest(r,state),x=this.ensure(r),m=request&&this.methods[request.method];
+  if(!m||work+1e-9<m.work)return 0;
+  const weather=this.weather(r,state);
+  r.wood=Math.max(0,(Number(r.wood)||0)-m.wood);r.clay=Math.max(0,(Number(r.clay)||0)-m.clay);
+  if(m.clay&&r.clayHistory){r.clayHistory.used=(r.clayHistory.used||0)+m.clay;(r.clayHistory.usedBy??={}).evaporazione=(r.clayHistory.usedBy.evaporazione||0)+m.clay;}
+  x.active={id:r.id+'-evaporazione-'+day+'-'+(x.trials.length+1),method:request.method,status:'active',
+   startedDay:day,finishDay:day+m.days,weather,plannedOutcome:this.outcome(request.method,weather),
+   cost:{work:m.work,wood:m.wood,clay:m.clay,paid:true},reviewed:false};
+  x.queued=null;return m.work;
+ },
+ step(r,day,state=S){
+  const x=this.ensure(r);
+  if(this.source(r)&&x.lastFamiliarDay!==day){x.familiarityDays=(Number(x.familiarityDays)||0)+1;x.lastFamiliarDay=day;}
+  const a=x.active;
+  // Nessuna conversione delle vecchie prove senza scadenza: fuori dal perimetro di compatibilità.
+  if(a&&Number.isInteger(a.finishDay)&&day>=a.finishDay&&this.source(r)){
+   a.status='done';a.completedDay=a.finishDay;a.outcome=a.plannedOutcome;a.reviewed=false;
+   x.trials.push(a);x.active=null;
+  }
+  const b=x.production.active;
+  if(b&&day>=b.finishDay&&this.source(r)&&b.status==='active'){
+   b.status='ready';
+   if(b.method==='fuoco')this.collect(r,b,day);
+  }
+ },
+ review(state,regionId=null,trialId=null){
+  const r=regionId?state.regions?.[regionId]:this.main(state),a=r&&this.unreviewed(r);
+  if(!a||(trialId&&a.id!==trialId))return {ok:false,message:'Nessun risultato corrispondente da esaminare.'};
+  a.reviewed=true;a.reviewedDay=state.day;return {ok:true};
+ },
+ confirmedRegion(state=S){
+  return Object.values(state.regions||{}).find(r=>r.pop>0&&['sole','fuoco'].some(method=>{
+   const trials=this.ensure(r).trials.filter(t=>t.status==='done'&&t.reviewed===true&&t.outcome==='useful'&&t.method===method);
+   return new Set(trials.map(t=>t.startedDay)).size>=2;
+  }))||null;
+ },
+ repeated(state=S){return !!this.confirmedRegion(state);},
+ discover(state=S){
+  if(this.known(state)||this.busy(state)||this.pendingReview(state)||!this.confirmedRegion(state))return {ok:false,message:'Servono due prove utili dello stesso metodo, in occasioni distinte, entrambe esaminate.'};
+  if(!TechnologyEngine.discover(this.technology,state))return {ok:false,message:'Acquisizione non valida.'};
   return {ok:true};
  },
- reserve(r,day,work){
-  const research=this.ensure(r),t=research.active,m=t&&this.methods[t.method];
-  if(!m||t.lastDay>=day)return 0;
-  const quota=Math.min(Math.max(0,work),Math.max(0,m.work-t.done),m.work/m.days);
-  const materialCap=Math.min(1,m.wood?Math.max(0,Number(r.wood)||0)/(m.wood*quota/m.work||1):1,m.clay?Math.max(0,Number(r.clay)||0)/(m.clay*quota/m.work||1):1);
-  const used=quota*materialCap;
-  if(used<=0)return 0;
-  r.wood=Math.max(0,(Number(r.wood)||0)-m.wood*used/m.work);
-  r.clay=Math.max(0,(Number(r.clay)||0)-m.clay*used/m.work);
-  t.done+=used;t.lastDay=day;
-  if(t.done+1e-7>=m.work){
-   const env=r.ecology?.environment||r.environment||{};
-   const rain=Number(env.precipitationMm??env.precipitazioni??env.rain)||0;
-   const weatherFactor=(t.method==='sole'||t.method==='ombra')?(rain>5?0.15:rain>0?0.55:1):1;
-   const residue=Math.max(0,m.rate*weatherFactor);
-   const result={method:t.method,day,residue,work:m.work,wood:m.wood,clay:m.clay};
-   research.trials.push(result);research.active=null;
-   // Senza la tecnica consolidata, il residuo e' solo un indizio, non una scorta.
-   if(research.known&&residue>0)r.salt=(Number(r.salt)||0)+residue;
-   note('cronaca','Prova sull’acqua salmastra',residue>0?'Dopo il lavoro sono rimaste tracce solide da esaminare.':'La prova non ha lasciato residui chiaramente utilizzabili.',r.id);
-  }
-  return used;
+ adopt(state){return this.discover(state);},
+ settings(r){const p=r.saltProduction||{};return {method:p.method==='fuoco'?'fuoco':'sole',priority:[0,1,2,3,4].includes(p.priority)?p.priority:0};},
+ productionDemand(r,day,state=S){
+  if(!this.known(state)||!this.source(r)||!this.settings(r).priority)return 0;
+  const b=this.ensure(r).production.active;
+  if(b)return b.method==='sole'&&b.status==='ready'?.2:0;
+  const m=this.productionMethods[this.settings(r).method];
+  return (Number(r.wood)||0)>=m.wood?m.work:0;
  },
- repeated(state){return Object.values(state.regions||{}).some(r=>this.ensure(r).trials.filter(t=>t.residue>.1&&['sole','fuoco'].includes(t.method)).length>=2);},
- adopt(state){const r=this.main(state);if(!r||!this.repeated(state))return {ok:false,message:'Non ci sono ancora prove ripetibili.'};this.ensure(r).known=true;return {ok:true};}
+ productionWeight(r,day,state=S){return this.productionDemand(r,day,state)>0?EconomicVBA.weight(this.settings(r).priority):0;},
+ collect(r,b,day){
+  const x=this.ensure(r).production;if(x.active!==b||b.status!=='ready')return 0;
+  const output=.6*b.yieldFactor;
+  r.salt=Math.max(0,Number(r.salt)||0)+output;b.status='done';b.collectedDay=day;b.output=output;
+  x.totalProduced+=output;x.lastOutputDay=day;x.lastOutput=output;x.batches.push(b);x.active=null;return output;
+ },
+ produce(r,day,budget,state=S){
+  const demand=this.productionDemand(r,day,state),x=this.ensure(r).production;
+  if(x.lastWorkDay===day||!demand||budget+1e-9<demand)return {workUsed:0,output:0};
+  x.lastWorkDay=day;
+  if(x.active){x.active.cost.collection=.2;return {workUsed:.2,output:this.collect(r,x.active,day)};}
+  const method=this.settings(r).method,m=this.productionMethods[method];
+  const weather=this.weather(r,state);
+  r.wood=Math.max(0,(Number(r.wood)||0)-m.wood);
+  x.active={id:r.id+'-sale-lotto-'+day+'-'+(x.batches.length+1),status:'active',method,startedDay:day,finishDay:day+m.days,
+   cost:{work:m.work,collection:0,wood:m.wood},weather,yieldFactor:this.factor(method,weather)};
+  return {workUsed:m.work,output:0};
+ },
+ narrative(r,trialId=null){
+  const a=this.ensure(r).trials.find(t=>t.id===trialId)||this.unreviewed(r);if(!a)return 'La prova non ha ancora un risultato da raccontare.';
+  const method={sole:'al sole',fuoco:'presso il fuoco',ombra:'all’ombra',terra:'nella terra'}[a.method];
+  const outcome={useful:'Restano granelli solidi che la comunità riesce a ritrovare ripetendo il gesto.',partial:'Restano poche tracce, ma il cambiamento non è ancora affidabile.',null:'L’acqua non lascia un residuo utilizzabile.'}[a.outcome];
+  const clue=a.method==='terra'?'L’acqua scompare nel terreno, senza lasciare granelli da raccogliere.':a.method==='ombra'?'Nel luogo riparato l’umidità resta a lungo.':Number(a.weather?.precipitationMm)>5?'La pioggia ha disturbato la prova.':Number(a.weather?.temperatureC)<8?'Il freddo accompagna la prova.':'La comunità confronta ciò che rimane nel recipiente.';
+  return 'Dopo la prova '+method+', conclusa all’alba '+a.finishDay+', '+outcome+' '+clue;
+ }
 };
-

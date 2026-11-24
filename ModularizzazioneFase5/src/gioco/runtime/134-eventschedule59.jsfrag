@@ -9,6 +9,7 @@ const EventSchedule59={
   (x.mode==='repeat'||x.maxOccurrences===1);},
  // Il feedback tecnologico e' un obbligo di revisione, non un evento periodico.
  mandatoryFeedback(e){
+  if(e?.id==='sale-residuo-prove')return SaltEvaporationEngine.pendingReview(S);
   const technologies={'cucitura-pelli-esito':'cucitura-pelli',
    'conservazione-alimenti-esito':'conservazione-alimenti',
    'salatura-alimenti-esito':'salatura-alimenti',

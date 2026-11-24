@@ -55,12 +55,14 @@ const restored=JSON.parse(JSON.stringify(S));
 assert.equal(restored.regions.r1.technologyAttempts['salatura-alimenti'].usefulResults.salatura,2);
 const poor={...S,regions:{r1:region(1)}};poor.regions.r1.foodLots[0].quality=20;
 assert.equal(e.start(poor,'salatura-alimenti','salt-rub','category:meat').attempt.plannedOutcome,'poor');
-// Evaporazione autentica dopo apprendimento: sale reale, conoscenze indipendenti.
+// La produzione di sale non acquisisce la salatura alimentare.
 const evaporation=vm.runInContext('SaltEvaporationEngine',context);
-const coastal={id:'r6',pop:4,salt:0,wood:10,clay:0,ecology:{deposits:{sale:{scoperto:true,kind:'brine',stock:10}}},saltResearch:{known:true,trials:[],active:null}};
-assert.equal(evaporation.start({day:1,regions:{r6:coastal}},'fuoco').ok,true);
-for(let day=1;day<=3;day++)evaporation.reserve(coastal,day,4);
-assert.equal(coastal.salt,.55);assert.equal(tech.known('salatura'),false);
+const coastal={id:'r6',pop:4,salt:0,wood:10,clay:0,ecology:{deposits:{sale:{scoperto:true,kind:'brine',stock:0}}}};
+const productionState={day:1,regions:{r6:coastal},technologyProgress:{}};
+assert.equal(evaporation.start(productionState,'fuoco').ok,true);
+assert.equal(evaporation.commitTrial(coastal,1,2,productionState),2);
+evaporation.step(coastal,3,productionState);
+assert.equal(coastal.salt,0);assert.equal(tech.known('salatura'),false);
 for(const id of ['essiccazione','affumicatura','fermentazione'])tech.discover(id);
 const fourth={...S,regions:{r1:region(1)}};
 assert.equal(e.start(fourth,'salatura-alimenti','salt-cover','category:meat').ok,true);
