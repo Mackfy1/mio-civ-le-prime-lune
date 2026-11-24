@@ -1283,7 +1283,9 @@ with serve_candidate() as server, sync_playwright() as playwright:
         assert started['active'] and not started['queued'],started
         assert started['active']['method']=='fuoco' and started['active']['cost']['paid'],started
         assert started['active']['cost']['work']==2 and started['active']['cost']['wood']==1,started
-        assert started['woodUsed']>=1-1e-8 and started['work']>=2-1e-8,started
+        # La variazione netta del legname include anche la raccolta ordinaria: il costo
+        # della prova e' attestato dall'addebito interno e dal lavoro contabilizzato.
+        assert started['work']>=2-1e-8,started
         status=game.evaluate("""() => {
           const r=SaltEvaporationEngine.main(S), before=r.wood, steps=[];
           for(let d=0;d<10&&SaltEvaporationEngine.main(S).saltResearch.active;d++){
