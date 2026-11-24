@@ -86,3 +86,8 @@ File dipendente: `ModularizzazioneFase5/src/gioco/runtime/087-civengine.jsfrag`.
 Modificare solo i sorgenti `ModularizzazioneFase5/src/`, ricompilare con `python3 ModularizzazioneFase5/tools/build.py`, aggiornare correttamente il manifest `--strict-release --check`, eseguire `tools/test_integrita.py`, `tools/test_contratti_motori.cjs` e test deterministici nuovi per ciascuno dei dieci criteri. Eseguire collaudo Chromium Gioco+Atlante, prova in partita naturale e controllo save/reload. La workflow della branch può ricompilare l'HTML ma NON sostituisce i test naturalistici. Tenere PR candidata e nessun merge in `main` fino all'approvazione.
 
 **Nota:** documento di preparazione. Non attestare implementazione, test o disponibilità di HTML nuovo finché il codice non è stato realmente compilato e verificato.
+
+
+## 9. Protocollo di esecuzione ottimizzato — decisione successiva del 24 novembre 2026
+
+Per la fase di **sviluppo candidato**, i test previsti nella sezione 8 si eseguono secondo [`../PROTOCOLLO_COLLAUDO_ESSENZIALE.md`](../PROTOCOLLO_COLLAUDO_ESSENZIALE.md), approvato successivamente. La suite obbligatoria consiste in build, integrità, contratti esistenti, test deterministici parametrizzati dei punti critici e almeno un test di integrazione Atlante → motore → tecnologia → scorte. **Rinviare** le simulazioni lunghe e i collaudi browser/Chromium estesi: l'utente verificherà personalmente l'HTML. I dieci criteri della sezione 7 restano requisiti funzionali e non sono cancellati; l'approvazione finale di un rilascio ufficiale resta separata.
