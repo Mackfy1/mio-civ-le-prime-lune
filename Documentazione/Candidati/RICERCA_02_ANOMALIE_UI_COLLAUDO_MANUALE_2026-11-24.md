@@ -99,6 +99,25 @@ Per metodi ed esiti diversi, mantenere formulazioni specifiche e coerenti. Evita
 
 **Stato:** da correggere dopo il collaudo manuale in corso; non modificare ora l'HTML della candidata.
 
+## UI-08 — Produzione del sale in riquadro espandibile nella direttiva Estrazione
+
+**Richiesta dell'utente:** nella direttiva «Materiali da estrarre», spostare il blocco «Produzione del sale» in un **riquadro espandibile** collocato subito dopo la voce «Sale naturale», invece di mostrarlo come sezione aperta in fondo all'elenco. Obiettivo: migliore riconoscibilità, ordine e chiarezza della distinta lavorazione.
+
+**Proposta UX da implementare:**
+- Riga/riquadro con titolo **«Produzione del sale per evaporazione»**, icona discreta ▸/▾ e stato sintetico («Inattiva», «Lotto in lavorazione», «Pronta per la raccolta», oppure «Prodotte X unità» se attestabile).
+- Di norma **chiuso all'apertura** della direttiva, senza perdere le impostazioni già memorizzate; quando espanso, contiene **Metodo (Al sole/Con il fuoco)**, **Priorità produttiva 0–4**, stato del lotto, motivazione di mancato avvio e dati sintetici di sale/legna/lavoro.
+- Collocarlo immediatamente dopo **Sale naturale**. Importante: la voce «Sale naturale» può essere nascosta se non è conosciuta o accessibile: in quel caso il riquadro per evaporazione deve comunque essere collocato nel gruppo sale, **senza dipendere dalla visibilità di Sale naturale**. I due processi restano completamente indipendenti.
+- Il riquadro di evaporazione **compare soltanto dopo la scoperta della relativa tecnologia** e soltanto per campi con fonte salmastra idonea; non anticipare conoscenze.
+- Evidenziare brevemente che la sua priorità **ripartisce la quota generale di Estrazione**, senza sostituirla. Mostrare un messaggio concreto se non parte per mancanza di quota lavoro, legna o professione generale inattiva; non automatizzare o cambiare priorità generali senza autorizzazione.
+- Mantenere l'aspetto coerente con gli altri riquadri espandibili del Gioco e accessibilità da tastiera; non creare doppioni di produzione o cambiare logica di gestione.
+- Evitare il riferimento «priorità 1 = precedenza maggiore» se può confondersi con la priorità generale: specificare esplicitamente **«priorità all'interno di Estrazione»**.
+
+**Ambito:** solo interfaccia e lettura degli stati diagnostici del motore; durata, resa, risorse, regole di scoperta e attribuzione lavoro **non devono cambiare**.
+
+**Test mirati:** fonte conosciuta con e senza deposito solido visibile; tecnologia sconosciuta; espandi/richiudi; impostazioni persistenti; casi inattivo/lavoro insufficiente/in produzione/prodotto; nessuna regressione dell'estrazione del sale naturale.
+
+**Stato:** miglioramento richiesto, ancora non implementato; da accorpare agli altri interventi UX dopo il collaudo.
+
 ## Verifiche dopo la correzione (solo mirate)
 
 1. Nuova partita con fonte `brine` sconosciuta: niente rivelazioni premature nel pannello ordinario.
