@@ -239,3 +239,21 @@ Base effettiva dell’intervento: `e90d1c0`, contenente l’incarico e questo re
 | UI-13 | Implementata / test mirato PASS / visivo in attesa | Sei KPI conservati, dettagli dei residenti in riquadri indipendenti con nome e abitanti. |
 
 Dettagli, comandi, perimetro e identità dell’HTML: [rapporto tecnico UI](RICERCA_02_UI_COLLAUDO_2026-11-24.md). Nessuna voce dichiarata approvata visivamente in assenza del collaudo manuale dell’utente.
+
+## UI-14 — Assenza di «Sale naturale» nel pannello Estrazione (chiarimento, non regressione accertata)
+
+**Segnalazione visiva dopo commit `d8b0ac4`:** nella direttiva Estrazione della partita di collaudo in «Il Passo Silenzioso» non compare più «Sale naturale», ma compare «Produzione del sale per evaporazione».
+
+**Verifica statica:** `176-tech_pie_colors.jsfrag`, `extractionPriorityHtml`, rende «Sale naturale» solo in presenza di almeno una regione abitata con deposito **solido** `kind !== 'brine'`, `scoperto`, `stock>0` e `accessibilita>0`. Il Passo Silenzioso ha soltanto fonte `brine`, quindi l'assenza dell'estrazione di sale solido è **coerente**. Prima del fix il bypass `S.devMode` mostrava impropriamente la voce anche senza deposito solido.
+
+**Decisione provvisoria:** nessun ripristino del bypass DEV e nessuna estrazione da `brine`; verificare che «Sale naturale» compaia in una partita con giacimento solido effettivamente scoperto e accessibile. Il riquadro evaporazione deve apparire autonomamente. Valutare una descrizione contestuale discreta nel gruppo sale se il giocatore confonde le due vie, senza mostrare una direttiva inutilizzabile.
+
+## NAR-15 — Diario delle prove troppo tecnico per conoscenze preistoriche
+
+**Segnalazione visiva dopo commit `d8b0ac4`:** diario di «Produzione del sale per evaporazione» con Metodo, Inizio alba 25, Campione «Materiali della prova», Durata «2 albe», Lavoro svolto/richiesto «2,00 / 2,00», Condizioni osservate «21,2 °C · 10% umidità · 0,0 mm di pioggia», Materiali consumati «Legname 1,00». Il diario appare come una scheda contabile strumentale, incompatibile con ciò che i membri di una comunità preistorica possono misurare e sapere.
+
+**Correzione richiesta:** separare rigorosamente **diario narrativo leggibile dal giocatore** da **diagnostica tecnica disponibile nel Laboratorio/Strumenti sviluppatore**, mantenendo i dati reali nel motore. Per il giocatore usare descrizioni ricavate da fatti osservabili e già conosciuti: metodo (es. «L'acqua è stata scaldata vicino al fuoco»), campione comprensibile (acqua salmastra, non «Materiali della prova»), durata raccontata in modo naturale («Dopo alcuni giorni» se rilevante), condizioni qualitative («aria calda e asciutta», «pioggia», «freddo»), consumo materiali descritto senza precisioni inventate («è stata usata legna»), esito e osservazioni coerenti con prova effettiva. Mai mostrare misurazioni moderne `°C`, `% umidità`, `mm pioggia`, «lavoro 2,00 / 2,00» nel diario del giocatore. Consentire al DEV di consultare quantità, snapshot e contabilità in uno spazio separato chiaramente tecnico, senza mescolarlo alla narrazione.
+
+**Perimetro:** analizzare anche il diario delle altre sperimentazioni tecnologiche che usano `ProjectCenter.diaryFields`, per evitare che il solo trattamento di evaporazione lasci un'incoerenza. Non rimuovere lo storico o i valori tecnici e non modificare metodi/esiti/durate reali. Evitare testi generici che falsino le condizioni: produrre descrizioni qualitative dal vero snapshot ambientale. Non anticipare la ripetibilità prima della seconda prova confermante.
+
+**Test mirati:** render del diario giocatore non contiene misurazioni tecniche; snapshot meteorologico è preservato; DEV conserva una vista tecnica esplicita; descrizioni coerenti per fuoco/sole e diversi climi/esiti; nessuna regressione salatura/conservazione alimentare. Da implementare dopo approvazione del design.
