@@ -118,6 +118,31 @@ Per metodi ed esiti diversi, mantenere formulazioni specifiche e coerenti. Evita
 
 **Stato:** miglioramento richiesto, ancora non implementato; da accorpare agli altri interventi UX dopo il collaudo.
 
+## UI-09 — Rimuovere frase anticipatrice nella descrizione «Sale naturale»
+
+**Richiesta utente:** nella direttiva «Materiali da estrarre» la descrizione attuale recita «Incrostazioni e cristalli lasciati dall'acqua o affiorati nel terreno, utili quando la comunità ne riconosce il valore.» Eliminare soltanto la parte **«utili quando la comunità ne riconosce il valore.»**
+
+**Testo atteso:** «Incrostazioni e cristalli lasciati dall'acqua o affiorati nel terreno.»
+
+**Punto individuato:** `ModularizzazioneFase5/src/gioco/runtime/176-tech_pie_colors.jsfrag`, funzione `extractionPriorityHtml()`. Nessuna variazione delle condizioni di visibilità né della meccanica produttiva. Da correggere con UI-08.
+
+## UI-10 — Aggiungere «Legname» nelle «Scorte di materiali» come risorsa distinta
+
+**Richiesta utente:** il legname è un materiale a tutti gli effetti, anche se raccolto e non estratto; deve comparire anche nella sezione **Scorte di materiali**.
+
+**Punto individuato:** `ModularizzazioneFase5/src/gioco/runtime/188-metricsengine.jsfrag`, ramo `kind==='materials'` del pannello «Scorte di materiali»: attualmente totalizza `r.material` (materiali comuni e quota animale) e separatamente `r.salt`, `r.clay`, `r.stone`, ma non include `r.wood`. Il legname è già riportato come combustibile nella sezione relativa ai processi termici.
+
+**Comportamento richiesto:**
+- Aggiungere riga/indicatore **«Legname»** con scorta reale `r.wood`, sia nel riepilogo complessivo dei territori sia nel dettaglio della singola regione.
+- Mantenere il legname visibile anche nella pagina del combustibile: è **una sola scorta**, presentata in due viste per funzioni differenti, **non una nuova risorsa** e non una duplicazione contabile.
+- Il legname **non è compreso** nell'attuale `r.material`: non sommarlo al totale preesistente «Materiali complessivi» senza prima cambiare esplicitamente la definizione e tutte le etichette che descrivono la composizione. Nel primo intervento preferire indicatore **separato** e lasciare invariata la semantica del totale storico.
+- La regione dev'essere inclusa nell'elenco anche qualora l'unica scorta positiva sia `r.wood`, evitando che un deposito di legname in campo momentaneamente disabitato scompaia dal riepilogo.
+- Non spostare il legname nelle estrazioni, non modificarne la raccolta né i consumi per fuoco, cucinare o riscaldamento.
+
+**Test mirati:** (1) somma di `r.wood` da più regioni corretta; (2) valori regionali e aggregati coerenti con il pannello Combustibile; (3) nessuna doppia somma nei «Materiali complessivi»; (4) aggiornamento della scorta in entrambe le viste dopo consumo/raccolta; (5) nessun cambiamento ai motori.
+
+**Stato:** miglioramento UI da implementare dopo il collaudo in corso.
+
 ## Verifiche dopo la correzione (solo mirate)
 
 1. Nuova partita con fonte `brine` sconosciuta: niente rivelazioni premature nel pannello ordinario.
