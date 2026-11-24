@@ -1,0 +1,45 @@
+'use strict';
+// Sei gruppi deterministici sui motori reali; fixture controllate, nessuna partita naturale.
+const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),a=require('node:assert/strict');
+const root=path.resolve(__dirname,'../src/gioco/runtime');
+const ctx=vm.createContext({console,Math,clamp:(v,min,max)=>Math.max(min,Math.min(max,v))});
+function load(file,name){const s=fs.readFileSync(path.join(root,file),'utf8');return vm.runInContext(s.slice(0,s.indexOf('\n};')+3)+'\n'+name,ctx);}
+const tech=ctx.TechnologyEngine=load('055-technologyengine.jsfrag','TechnologyEngine');
+ctx.EnvironmentEngine={read:s=>s};ctx.EconomicVBA=load('028-economicvba.jsfrag','EconomicVBA');
+const e=ctx.SaltEvaporationEngine=load('086-saltevaporationengine.jsfrag','SaltEvaporationEngine');
+function fresh(){const r={id:'r1',pop:20,wood:100,clay:100,salt:0,ecology:{deposits:{sale:{kind:'brine',stock:0,scoperto:true}}}};ctx.S={day:1,regions:{r1:r},technologyProgress:{},environment:{temperatureC:25,relativeHumidityPct:40,precipitationMm:0}};return [ctx.S,r];}
+function trial(s,r,m){a(e.start(s,m).ok);const wood=r.wood,clay=r.clay; a.equal(e.commitTrial(r,s.day,0,s),0);a.equal(r.wood,wood);a.equal(r.clay,clay);a.equal(e.commitTrial(r,s.day,e.methods[m].work,s),e.methods[m].work);a.equal(e.commitTrial(r,s.day,99,s),0);const finish=s.day+e.methods[m].days;for(let d=s.day;d<finish;d++){e.step(r,d,s);a(e.ensure(r).active);}s.day=finish;e.step(r,finish,s);a.equal(e.ensure(r).active,null);const t=e.unreviewed(r);a.equal(t.completedDay,finish);a.equal(wood-r.wood,e.methods[m].wood);a.equal(clay-r.clay,e.methods[m].clay);return t;}
+// 1. Durate fisse, risorse una volta sola, risultati e presa visione per 3 climi.
+for(const weather of [{temperatureC:25,relativeHumidityPct:40,precipitationMm:0},{temperatureC:2,relativeHumidityPct:90,precipitationMm:0},{temperatureC:15,relativeHumidityPct:95,precipitationMm:9}])for(const m of Object.keys(e.methods)){const [s,r]=fresh();s.environment=weather;const t=trial(s,r,m);a.equal(t.outcome,m==='terra'?'null':m==='ombra'?(weather.temperatureC<8||weather.precipitationMm>0?'null':'partial'):m==='sole'&&(weather.temperatureC<8||weather.precipitationMm>5)||m==='fuoco'&&weather.precipitationMm>5?'partial':'useful');a(!e.start(s,m).ok);a(e.review(s,r.id,t.id).ok);a(!e.review(s,r.id,t.id).ok);a.equal(r.ecology.deposits.sale.stock,0);a.equal(r.salt,0);}
+console.log('PASS 1: quattro metodi, tre climi, tempi fissi e costi/revisione unici');
+// 2. Errori atomici e familiarità per albe realmente distinte, non per giorno globale.
+{const [s,r]=fresh();r.wood=0;r.clay=0;a(!e.start(s,'fuoco').ok);a(!e.start(s,'terra').ok);a(!e.ensure(r).queued);for(let d=100;d<105;d++){e.step(r,d,s);e.step(r,d,s);}a.equal(e.ensure(r).familiarityDays,5);a(e.familiar(s));r.ecology.deposits.sale.scoperto=false;a(!e.start(s,'sole').ok);a(!e.source(r));}
+console.log('PASS 2: risorse/fonte insufficienti e familiarità persistente senza duplicazioni');
+// 3. Conferme solo con stesso metodo, occasioni distinte ed entrambe esaminate.
+for(const methods of [['sole','fuoco'],['sole','sole'],['fuoco','fuoco']]){let [s,r]=fresh();for(const m of methods){const t=trial(s,r,m);a(!e.discover(s).ok);a(e.review(s,r.id,t.id).ok);s.day++;}a.equal(e.repeated(s),methods[0]===methods[1]);if(methods[0]===methods[1]){a(e.discover(s).ok);a(tech.known('evaporazione-sale',s));a(!tech.known('salatura',s));a(!e.discover(s).ok);s=JSON.parse(JSON.stringify(s));a(tech.known('evaporazione-sale',s));a.equal(s.regions.r1.salt,0);}}
+console.log('PASS 3: scoperta automatica unica, rami distinti, serializzazione');
+// 4. Produzione ordinaria per fasi: 100 lotti per metodo, stessi costi complessivi.
+for(const method of ['sole','fuoco']){const [s,r]=fresh();tech.discover('evaporazione-sale',s);r.saltProduction={method,priority:1};let work=0;const wood=r.wood;
+ for(let i=0;i<100;i++){const start=s.day;work+=e.produce(r,start,.4,s).workUsed;a.equal(e.produce(r,start,100,s).workUsed,0);s.day++;work+=e.produce(r,s.day,.6,s).workUsed;
+  if(method==='sole'){const finish=s.day+10;e.step(r,finish-1,s);a.equal(e.ensure(r).production.batches.length,i);s.day=finish;e.step(r,s.day,s);a.equal(e.produce(r,s.day,0,s).output,0);work+=e.produce(r,s.day,.2,s).workUsed;}
+  else{s.day++;work+=e.produce(r,s.day,2,s).workUsed;}
+  s.day++;
+ }a(Math.abs(r.salt-60)<1e-8);a(Math.abs(work-(method==='sole'?120:300))<1e-8);a(Math.abs(wood-r.wood-(method==='sole'?0:80))<1e-8);a.equal(r.ecology.deposits.sale.stock,0);
+}
+{const [s,r]=fresh();tech.discover('evaporazione-sale',s);r.saltProduction={method:'fuoco',priority:1};r.wood=0;a.equal(e.produce(r,1,100,s).workUsed,0);a.equal(e.ensure(r).production.active,null);r.saltProduction.priority=0;a.equal(e.productionDemand(r,1,s),0);}
+for(const [weather,solar,fire] of [[{temperatureC:25,relativeHumidityPct:40,precipitationMm:0},1,1],[{temperatureC:2,relativeHumidityPct:60,precipitationMm:0},.4,.9],[{temperatureC:15,relativeHumidityPct:95,precipitationMm:9},.15,.75]])for(const method of ['sole','fuoco']){const [s,r]=fresh();s.environment=weather;tech.discover('evaporazione-sale',s);r.saltProduction={method,priority:1};e.produce(r,1,1,s);const finish=method==='sole'?11:2;e.step(r,finish,s);e.produce(r,finish,method==='sole'?.2:2,s);a(Math.abs(r.salt-.6*(method==='sole'?solar:fire))<1e-8);}
+console.log('PASS 4: 200 lotti per fasi, costi e rese climatiche invariati');
+// 5. Coorti reali: nessuna duplicazione e rispetto del divieto culturale.
+ctx.WORK_NAMES=['raccolta','caccia','artigianato','estrazione','allevamento','coltivazione','pesca'];
+ctx.AGE_BANDS_V119=[{name:'adulti',from:0,to:1,work:1}];ctx.DemographyV119={months:1};ctx.DemographySex={ensure:()=>({m:[6],f:[4]})};ctx.HungerEngine={ensure:()=>[0],capacityForBand:()=>1};ctx.NutritionCohorts={active:()=>false};
+ctx.WorkCohorts=load('041-workcohorts.jsfrag','WorkCohorts');ctx.WorkCustom={rule:()=> 'tutti',allows:(activity,sex)=>activity!=='artigianato'||sex==='m'};ctx.effectivePriorities=()=>({artigianato:1,estrazione:1});ctx.RegionEngine={ensure:r=>r.ecology};ctx.FaunaEngine={ensure:()=>({})};ctx.EXCEL_CIV_MODEL={terrain:{p:{pesca:0}}};ctx.EXCEL_REGION_MODEL={regions:{r1:{terreno:'p'}}};ctx.effectiveHarvest=()=>({});ctx.effectiveExtraction=()=>({materiali:1});ctx.LivestockEngine={active:()=>false};ctx.rPopHasFields=()=>false;
+ctx.EquipmentEngine={constructionDemand:()=>false};const work=load('043-workengine.jsfrag','WorkEngine');
+{const [s,r]=fresh();let p=work.plan(r,{},10,'Estate',{saltTrial:{work:2}});a.equal(p.saltReserved,2);a(Math.abs(p.cohorts.reduce((n,g)=>n+Object.values(g.jobs).reduce((x,y)=>x+y,0),0)-10)<1e-8);a(p.cohorts.every(g=>Object.values(g.jobs).reduce((x,y)=>x+y,0)<=g.capacity+1e-8));let shares={...p.assignments};const before=shares.estrazione;work.actualize(p,shares,'estrazione',1);a.equal(shares.estrazione,1);a.equal(p.cohorts.reduce((n,g)=>n+(g.jobs.estrazione||0),0),1);p=work.plan(r,{},1,'Estate',{saltTrial:{work:2}});a.equal(p.saltReserved,0);ctx.WorkCustom.allows=()=>false;p=work.plan(r,{},10,'Estate',{saltTrial:{work:1}});a.equal(p.saltReserved,0);}
+console.log('PASS 5: WorkEngine/WorkCohorts reali, rollback insufficienza, divieti culturali');
+// 6. Catalogo: le altre 90 schede restano byte-equivalenti come oggetti JSON.
+const cp=require('node:child_process');const file='ModularizzazioneFase5/src/02-script.htmlpart';
+const read=s=>JSON.parse(s.match(/>([\s\S]*)<\/script>/)[1]);const old=read(cp.execFileSync('git',['show','a6fc468:'+file],{encoding:'utf8',maxBuffer:10e6}));const now=read(fs.readFileSync(path.resolve(__dirname,'../src/02-script.htmlpart'),'utf8'));
+const saltIDs=new Set(['sale-tracce-acqua','sale-prove-acqua','sale-residuo-prove','sale-procedimento','sale-nuova-pratica']);a.equal(now.catalog.events.length,95);a.deepEqual(now.catalog.events.filter(x=>!saltIDs.has(x.id)),old.catalog.events.filter(x=>!saltIDs.has(x.id)));a.equal(now.technologies.technologies.filter(t=>t.id==='evaporazione-sale').length,1);
+console.log('PASS 6: 95 eventi preservati, 90 invariati, unica nuova conoscenza');
+
+const lab='ModularizzazioneFase5/src/gioco/runtime/188-metricsengine.jsfrag';a.equal(fs.readFileSync(path.resolve(__dirname,'../../',lab),'utf8').split('function expeditionPhaseText')[1],cp.execFileSync('git',['show','a6fc468:'+lab],{encoding:'utf8',maxBuffer:10e6}).split('function expeditionPhaseText')[1]);console.log('PASS logica DEV invariata; viste delle scorte escluse dal confronto');

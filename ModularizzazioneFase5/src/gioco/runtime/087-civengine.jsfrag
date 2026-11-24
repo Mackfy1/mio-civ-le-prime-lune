@@ -1,5 +1,5 @@
 const CivEngine={
-  createState(pop){const starting=pop===40;const tools=Object.fromEntries([...WORK_NAMES,'esplorazione'].map(k=>[k,0]));if(starting)Object.assign(tools,{raccolta:8,caccia:6,artigianato:4,estrazione:4,esplorazione:4});return {young:starting?16:Math.max(0,pop*.40),adults:starting?24:Math.max(0,pop*.60),ageMonths:null,sexMonths:null,ageShiftedDay:S?.day??1,morale:50,
+  createState(pop){const starting=pop===40;const tools=Object.fromEntries([...WORK_NAMES,'esplorazione'].map(k=>[k,0]));if(starting)Object.assign(tools,{raccolta:8,caccia:6,artigianato:4,estrazione:4,esplorazione:4});return {directiveInheritance:1,directiveOverrides:{},young:starting?16:Math.max(0,pop*.40),adults:starting?24:Math.max(0,pop*.60),ageMonths:null,sexMonths:null,ageShiftedDay:S?.day??1,morale:50,
     skills:{...EXCEL_CIV_MODEL.initialSkills},infrastructure:{ripari:0,abitazioni:0,consolidate:0,specializzate:0,stoccaggio:0,contenimento:0},infrastructureByTechnique:{housing:{elementary:0,rawEarth:0,standardizedEarthBrick:0,stone:0},storage:{elementary:0,rawEarth:0,standardizedEarthBrick:0,stone:0},containment:{elementary:0,stone:0},productive:{elementary:0,rawEarth:0,standardizedEarthBrick:0,stone:0}},storageSpecialization:{grain:0},constructionTechniqueProgress:{abitazioni:{elementary:0,rawEarth:0,standardizedEarthBrick:0},stoccaggio:{elementary:0,rawEarth:0,standardizedEarthBrick:0},contenimento:{elementary:0,stone:0}},
     buildProgress:{ripari:0,abitazioni:0,consolidate:0,specializzate:0,stoccaggio:0,contenimento:0},
     tools,
@@ -36,6 +36,7 @@ const CivEngine={
   workRegion(r,id,seasonName){
     const c=this.ensure(r),x=EXCEL_CIV_MODEL,terrain=EXCEL_REGION_MODEL.regions[id],tt=x.terrain[terrain.terreno];
     if(r.pop<=0)return;
+    SaltEvaporationEngine.step(r,S.day,S);
     DemographyV119.advance(c,S.day);
     if(NutritionCohorts.active())NutritionCohorts.advance(c,S.day);
     const popStart=r.pop,foodStart=r.food,moraleBeforeDay=c.morale;
@@ -62,11 +63,15 @@ const CivEngine={
      const dismantleTarget=Math.min(c.shelterDismantleTarget||0,c.infrastructure.ripari||0);
      const dismantlePerPlace=TechnologyEngine.known('ripari-durevoli')?.14:.28;
      const eligibleCommonWork=Math.max(0,work-emergency.workUsed);
-     const commonWork=Math.min(eligibleCommonWork,dismantleTarget*dismantlePerPlace);
+     const commonWork=0; // Smontaggio finanziato dalla quota autonoma Costruzione.
      const woodBeforeSaltTrial=r.wood;
-     const saltTrialWork=SaltEvaporationEngine.reserve(r,S.day,Math.max(0,eligibleCommonWork-commonWork)*.12);
+     const remainingCommon=Math.max(0,eligibleCommonWork-commonWork);
+     const saltRequest=SaltEvaporationEngine.trialRequest(r,S);
+     let plan=WorkEngine.plan(r,c,remainingCommon,seasonName,{...directReservation,saltTrial:saltRequest});
+     const saltTrialWork=plan.saltReserved?SaltEvaporationEngine.commitTrial(r,S.day,plan.saltReserved,S):0;
+     if(plan.saltReserved&&!saltTrialWork)plan=WorkEngine.plan(r,c,remainingCommon,seasonName,directReservation);
+     const shares={...plan.assignments};
      recordWood('esperimento-sale',woodBeforeSaltTrial,r.wood,saltTrialWork,0);
-     const plan=WorkEngine.plan(r,c,Math.max(0,eligibleCommonWork-commonWork-saltTrialWork),seasonName,directReservation),shares={...plan.assignments};
     if(queuedDirect){
       if(!S.directBreedingPlans||typeof S.directBreedingPlans!=='object')S.directBreedingPlans={};
       delete S.directBreedingPlans[id];
@@ -77,10 +82,11 @@ const CivEngine={
     }
     // I materiali vengono recuperati con lavoro collettivo riservato, non con la quota Artigianato.
     const woodBeforeDismantle=r.wood;
-    const dismantling=EquipmentEngine.dismantleShelters(r,c,commonWork);
+    const dismantling=EquipmentEngine.dismantleShelters(r,c,shares.costruzione||0);
+    shares.costruzione=Math.max(0,(shares.costruzione||0)-dismantling.workUsed);
     recordWood('smontaggio-ripari',woodBeforeDismantle,r.wood,dismantling.workUsed,dismantling.removed);
     const predatorWork=PredatorIncidentEngine.applyWork(c,shares);
-    const used=Object.values(shares).reduce((a,b)=>a+b,0)+(plan.directReserved||0)+emergency.workUsed+dismantling.workUsed+saltTrialWork;
+    let used=Object.values(shares).reduce((a,b)=>a+b,0)+(plan.directReserved||0)+emergency.workUsed+dismantling.workUsed+saltTrialWork;
     const equipment=EquipmentEngine.prepare(c,shares);
     const tool=k=>equipment.mult[k]??1;
     const hunt=FaunaEngine.hunt(r,effectiveHunt(id),(shares.caccia||0)*tool('caccia'));
@@ -121,6 +127,10 @@ const CivEngine={
     const salineKnown=!!(saline?.scoperto&&saline.stock>0&&saline.accessibilita>0&&saline.kind!=='brine');
     const saltWeight=salineKnown?EconomicVBA.weight(extractionPrefs.sale):0;
     const extractionWeight=commonWeight+clayWeight+stoneWeight+saltWeight;
+    const woodBeforeEvaporation=r.wood;
+    const saltProduction=SaltEvaporationEngine.produce(r,S.day,shares.produzione||0,S);
+    used-=WorkEngine.actualize(plan,shares,'produzione',saltProduction.workUsed);
+    recordWood('evaporazione-sale',woodBeforeEvaporation,r.wood,saltProduction.workUsed,saltProduction.output);
     const extractionCommonWork=extractionWeight>0?(shares.estrazione||0)*commonWeight/extractionWeight:0;
     const clayWork=extractionWeight>0?(shares.estrazione||0)*clayWeight/extractionWeight:0;
     const stoneWork=extractionWeight>0?(shares.estrazione||0)*stoneWeight/extractionWeight:0;
@@ -153,16 +163,30 @@ const CivEngine={
     const shelterWearToday=Math.max(0,(Number(infrastructureBefore.ripari)||0)-shelterAfterWear);
     const rudimentaryBeforeCraft=Math.max(0,Number(c.clothing?.rudimentary)||0);
     const woodBeforeExperiments=r.wood;
+    const artisanBudget=shares.artigianato||0;
     const attemptWork=TechnologyAttemptEngine.stepRegion(r,shares);
     const experiments=TechnologyEngine.experiment(r,c,shares);experiments.attemptWorkUsed=attemptWork.workUsed;
     recordWood('sperimentazioni',woodBeforeExperiments,r.wood,experiments.workUsed,experiments.results?.length||0);
     if(Math.abs((woodLedger.entries.at(-1)?.spent||0)-(experiments.woodUsed||0))>1e-5)throw Error('Sperimentazioni: legna non riconciliata');
-    equipment.target.artigianato=Math.max(0,(equipment.target.artigianato||0)-experiments.workUsed);
+    equipment.target.artigianato=Math.max(0,(shares.artigianato||0)-experiments.workUsed);
     const woodBeforeCraft=r.wood;
     const craft=EquipmentEngine.craft(r,c,shares,equipment,herdPlan.containmentLoad);
     recordWood('attrezzature-abitazioni',woodBeforeCraft,r.wood,craft.artisansUsed,craft.production+craft.construction);
     if(Math.abs((woodLedger.entries.at(-1)?.spent||0)-(craft.woodUsed||0))>1e-5)throw Error('Edilizia e attrezzature: legna non riconciliata');
-    craft.dismantling=dismantling;
+    const woodBeforeBuilding=r.wood;
+    const building=EquipmentEngine.construct(r,c,shares,equipment,herdPlan.containmentLoad);
+    recordWood('costruzione-manutenzione',woodBeforeBuilding,r.wood,building.buildersUsed,building.construction+building.maintenance.capacity);
+    if(Math.abs((woodLedger.entries.at(-1)?.spent||0)-building.woodUsed)>1e-5)throw Error('Costruzione: legna non riconciliata');
+    // Esperimenti e manufatti usano Artigianato; la macroquota è esposta una volta sola.
+    const craftUsed=craft.artisansUsed+(experiments.workUsed||0)+(attemptWork.workUsed||0);
+    shares.artigianato=artisanBudget;
+    used-=WorkEngine.actualize(plan,shares,'artigianato',craftUsed);
+    // La quota prima dello smontaggio è ancora nelle coorti: ripristino solo per il consuntivo.
+    shares.costruzione=(shares.costruzione||0)+dismantling.workUsed;
+    used-=WorkEngine.actualize(plan,shares,'costruzione',building.buildersUsed+dismantling.workUsed);
+    craft.construction=building.construction;craft.constructionWork=building.constructionWork;
+    craft.infrastructureWork=building.infrastructureWork;craft.infrastructureCapacity=building.infrastructureCapacity;
+    craft.maintenance=building.maintenance;craft.dismantling=dismantling;
     const clothing={...craft.clothing,distribution:null};
     const discovery=ClothingDiscovery.step({animalGained:Math.max(0,hunt.materials)+Math.max(0,livestockEarly.materials),
       roughProduced:craft.clothing.kind==='rudimentary'?craft.clothing.produced:0,
@@ -170,24 +194,9 @@ const CivEngine={
     // La scoperta e' applicata una sola volta da TechnologyEngine.experiment.
     if(craft.infrastructureWork?.ripari>0)TechnologyEngine.progress('prime-abitazioni',Math.min(.5,craft.infrastructureWork.ripari*.04));
 
-    // Esperienze reali registrate una volta per alba, senza creare risorse.
-    if(!c.technologyExperience||typeof c.technologyExperience!=='object')c.technologyExperience={};
-    const hx=c.technologyExperience;
-    if(hx.lastDayRecorded!==S.day){
-      const add=(key,value)=>{hx[key]=Math.max(0,Number(hx[key])||0)+Math.max(0,Number(value)||0);};
-      const rough=Math.max(0,(Number(c.clothing?.rudimentary)||0)-rudimentaryBeforeCraft);
-      const built=Math.max(0,(Number(c.infrastructure?.ripari)||0)-shelterAfterWear);
-      const dismantled=Math.max(0,Number(dismantling.removed)||0);
-      const recovered=Math.max(0,Number(dismantling.wood)||0)+Math.max(0,Number(dismantling.material)||0);
-      add('animalRecovered',Math.max(0,Number(hunt.materials)||0)+Math.max(0,Number(livestockEarly.materials)||0));
-      add('roughProduced',rough);add('roughDays',rough>1e-9?1:0);
-      add('shelterBuilt',built);add('shelterWork',Math.max(0,Number(craft.infrastructureWork?.ripari)||0));
-      add('shelterDismantled',dismantled);add('dismantleDays',dismantled>1e-9?1:0);
-      add('recoveredMaterials',recovered);add('recoveryDays',recovered>1e-9?1:0);
-      add('shelterWear',shelterWearToday);
-      add('shelterOccupiedDays',r.pop>0&&(Number(c.infrastructure?.ripari)||0)>0?1:0);
-      hx.lastDayRecorded=S.day;
-    }
+    EquipmentEngine.recordExperience(r,c,{craft,dismantling,shelterAfterWear,shelterWearToday,
+      animalRecovered:Math.max(0,Number(hunt.materials)||0)+Math.max(0,Number(livestockEarly.materials)||0),
+      rough:Math.max(0,(Number(c.clothing?.rudimentary)||0)-rudimentaryBeforeCraft)});
     const madeTools=craft.production,construction=craft.construction;
     FoodCompositionEngine.recordDaily(r,{gathering:botanicalGather.ordinary,hunting:hunt.food,fishing:fish,livestockMeat:livestockEarly.food,agriculture:harvest});
     for(const found of botanicalGather.identified){
@@ -211,6 +220,7 @@ const CivEngine={
     const consumed=Math.min(edibleNow,desired,nonSeedEdible+seedReleased),distribution=FoodDistributionEngine.plan(c,consumed,plan.cohorts?{cohorts:plan.cohorts.map(g=>({...g,jobs:{...g.jobs,caccia:(g.jobs.caccia||0)*(plan.assignments.caccia>0?clamp((shares.caccia||0)/plan.assignments.caccia,0,1):0)}}))}:plan),
       foodFactor=need?clamp(distribution.consumed/need,0,1):1;
     FoodLotEngine.consume(r,consumed);
+    const mealSalt=RationPolicy.seasonMeals(r,distribution.consumed,S);
     const reserveUsed=Math.max(0,consumed-ordinaryAvailable);
     const protectedAfterMeals=Math.max(0,stockPlan.protectedStart-reserveUsed);
     const reserveBlocked=desired>consumed+1e-6&&protectedAfterMeals>1e-6;
@@ -258,10 +268,10 @@ const CivEngine={
     const reserveAdded=stockPlan.canAccumulate?Math.min(Math.max(0,stockPlan.target-protectedAfterMeals),
       Math.max(0,foodBeforeDecay-protectedAfterMeals),surplusProduced):0;
     const reserveBeforeDecay=Math.min(foodBeforeDecay,protectedAfterMeals+reserveAdded);
-    const storageAllocation=DedicatedStorageEngine.allocate(r,c);
     const weather=typeof EnvironmentEngine!=='undefined'?EnvironmentEngine.read(S.environment,r.id):null;
     const woodBeforePreservation=r.wood;
-    const preservation=FoodLotEngine.preserveSurplus(r,need,S.settings,weather);
+    const saltBeforePreservation=Math.max(0,Number(r.salt)||0);
+    const preservation=FoodLotEngine.preserveSurplus(r,need,S.settings,weather,S);
     recordWood('conservazione-alimenti',woodBeforePreservation,r.wood,0,preservation.processed);
     if(woodLedger.entries.at(-1).spent>1e-8&&!(preservation.processed>1e-8))throw Error('Conservazione: legna spesa senza trattamento');
     woodLedger.closing=Math.max(0,Number(r.wood)||0);
@@ -270,7 +280,8 @@ const CivEngine={
     woodLedger.unattributed=untracked;
     if(!Number.isFinite(untracked)||Math.abs(untracked)>1e-5)throw Error('Registro legna incoerente a '+r.id+' alba '+S.day+': '+untracked);
     c.lastWoodLedger=woodLedger;
-    const lotDecay=FoodLotEngine.decay(r,terrain.clima,seasonName,{capacity:storageAllocation.capacity,environment:weather}),foodDecay=lotDecay.total;
+    const storageAllocation=DedicatedStorageEngine.allocate(r,c,weather);
+    const lotDecay=FoodLotEngine.decay(r,terrain.clima,seasonName,{allocation:storageAllocation,environment:weather}),foodDecay=lotDecay.total;
     c.lastPreservation=preservation;
     // Esperienza reale, non conoscenza automatica: i lotti esposti sono osservabili.
     if(r.pop>0&&lotDecay.qualityLoss>1e-8){
@@ -294,7 +305,7 @@ const CivEngine={
     const idleRatio=work?Math.max(0,work-used)/work:0;
     const idleImpact=critical&&idleRatio>=.15?-2:critical&&idleRatio>=.05?-1:0;
     const deathImpact=clamp(-(hunger*.5+exposure*.25),-3,0);
-    const equilibrium=clamp(50+foodImpact+stockImpact+housingImpact+idleImpact,0,100);
+    const equilibrium=clamp(50+foodImpact+stockImpact+housingImpact+idleImpact+SocialEngine.mealSaltEquilibrium(r,S.day),0,100);
     c.morale=clamp(c.morale+(equilibrium-c.morale)*.005+deathImpact,0,100);
     const firstProjects=EquipmentEngine.infra.reduce((n,k)=>n+(infrastructureBefore[k]<=0&&(Number(c.infrastructure[k])||0)>0?1:0),0);
     const herdCaretakers=Math.max(0,Number(herdPlan.care?.used)||0);
@@ -316,9 +327,9 @@ const CivEngine={
       huntPotential:hunt.potential,huntTheoretical:hunt.theoretical,fishActual:fish,
       extractPotential:(shares.estrazione||0)*tool('estrazione')*tt.materiali*tt.accessibilita*.18,
       extractActual:extracted,herdCaretakers,herdPracticed,firstProjects});
-    const normalizedCraft=Math.max(0,Number(shares.artigianato)||0)+Math.max(0,Number(experiments.workUsed)||0)+Math.max(0,Number(attemptWork.workUsed)||0);NormalizedPracticeEngine.add(r,'crafting',normalizedCraft,Math.max(1e-9,work));NormalizedPracticeEngine.add(r,'construction',Math.max(0,Number(construction)||0),Math.max(1e-9,work));if((r.animalMaterial||0)>0||clothing.roughProduced>0||clothing.sewnProduced>0)NormalizedPracticeEngine.add(r,'crafting.animalMaterials',normalizedCraft,Math.max(1e-9,work));if((r.fibers||0)>0||clothing.roughProduced>0||clothing.sewnProduced>0)NormalizedPracticeEngine.add(r,'crafting.fibers',normalizedCraft,Math.max(1e-9,work));
+    const normalizedCraft=Math.max(0,Number(shares.artigianato)||0);NormalizedPracticeEngine.add(r,'crafting',normalizedCraft,Math.max(1e-9,work));NormalizedPracticeEngine.add(r,'construction',Math.max(0,Number(construction)||0),Math.max(1e-9,work));if((r.animalMaterial||0)>0||clothing.roughProduced>0||clothing.sewnProduced>0)NormalizedPracticeEngine.add(r,'crafting.animalMaterials',normalizedCraft,Math.max(1e-9,work));if((r.fibers||0)>0||clothing.roughProduced>0||clothing.sewnProduced>0)NormalizedPracticeEngine.add(r,'crafting.fibers',normalizedCraft,Math.max(1e-9,work));
     c.last={work,theoreticalWork,hungerWorkFactor:theoreticalWork>0?clamp(work/theoreticalWork,0,1):1,
-      availableAdults:c.adults,availableYoung:c.young,foodRequired:need,foodConsumed:consumed,foodFactor,
+      availableAdults:c.adults,availableYoung:c.young,foodRequired:need,foodConsumed:consumed,foodFactor,mealSalt:{salt:mealSalt.lastSalt,usedDays:mealSalt.usedDays},
       rationPolicy:RationPolicy.current(),rationTarget:desired,rationShortfall,rationVoluntary:RationPolicy.factor()<1,
       foodDistribution:{rule:distribution.rule,sharedFloor:distribution.sharedFloor,needs:distribution.needs,received:distribution.received,ratios:distribution.ratios,ratiosBySex:distribution.ratiosBySex||null,hunterNeed:distribution.hunterNeed||0,hunterReceived:distribution.hunterReceived||0,hunterPeople:distribution.hunterPeople||0},
       hungerDebt:[...hungerState.debt],hungerRisks:[...hungerState.risks],hungerStages:[...hungerState.stages],
@@ -329,8 +340,8 @@ const CivEngine={
       stockShortageBecauseReserve:shortageBecauseReserve,stockProtectedEnd:r.protectedFood,
       stockHumanWithdrawal:Math.max(0,consumed-freshlyProduced),
       youngBirths:cycle.births,naturalDeaths:cycle.natural,hungerDeaths:hunger,exposureDeaths:exposure,ageBands:DemographyV119.summary(c),
-      foodDecay,forageDecay,clothing,health,injured:HealthEngine.totals(c),medicalStock:r.medicinal,hunted:hunt.kills,harvested:foodGather,huntFood:hunt.food,workByActivity:{...shares,smontaggio:dismantling.workUsed,sperimentazione:(experiments.workUsed+attemptWork.workUsed),avvicinamentoDiretto:plan.directReserved||0},predatorWorkLost:predatorWork.loss,unusedWork:Math.max(0,work-used),
-      coldExposure:{...cold},fuel:{...fuel},emergencyShelters:emergency,experimentation:experiments,fish,extracted:extracted+clayExtracted+stoneExtracted,extractionByType:{materiali:extracted,argilla:clayExtracted,pietra:stoneExtracted},huntBySpecies:hunt.bySpecies||{},lastAlba:S.day,toolProduction:madeTools,construction,housingCoverage,skills:skillsResult,equipment:{...craft,coverage:equipment.coverage,multiplier:equipment.mult},
+      foodDecay,forageDecay,clothing,health,injured:HealthEngine.totals(c),medicalStock:r.medicinal,hunted:hunt.kills,harvested:foodGather,huntFood:hunt.food,workByActivity:{...shares,emergenza:emergency.workUsed,provaEvaporazione:saltTrialWork,avvicinamentoDiretto:plan.directReserved||0},predatorWorkLost:predatorWork.loss,unusedWork:Math.max(0,work-used),
+      coldExposure:{...cold},fuel:{...fuel},emergencyShelters:emergency,experimentation:experiments,fish,extracted:extracted+clayExtracted+stoneExtracted,saltEvaporation:{consumed:(r.mealSaltExperience?.lastProcessedDay===S.day?r.mealSaltExperience.lastSalt||0:0)+Math.max(0,saltBeforePreservation-(Number(r.salt)||0)),workUsed:saltProduction.workUsed,produced:SaltEvaporationEngine.ensure(r).production.lastOutputDay===S.day?SaltEvaporationEngine.ensure(r).production.lastOutput:0,totalProduced:SaltEvaporationEngine.ensure(r).production.totalProduced},extractionByType:{materiali:extracted,argilla:clayExtracted,pietra:stoneExtracted,sale:saltExtracted},huntBySpecies:hunt.bySpecies||{},lastAlba:S.day,toolProduction:madeTools,construction,housingCoverage,skills:skillsResult,constructionDetails:{workUsed:building.buildersUsed,newWork:building.constructionWork,woodUsed:building.woodUsed,materialUsed:building.materialUsed,clayUsed:building.clayUsed,stoneUsed:building.stoneUsed,planningSavings:building.planningSavings,dismantling:dismantling.workUsed,maintenance:building.maintenance},equipment:{...craft,coverage:equipment.coverage,multiplier:equipment.mult},
       farming:{workers:shares.coltivazione||0,harvest:0,active:Object.keys(r.fieldCrops||{}).length>0},
       workPlan:{initial:plan.first,planned:{...plan.assignments},priorities:{...plan.priorities},eligible:{...plan.eligible},unassigned:plan.unused,cohorts:plan.cohorts||[]},
       harvestByType:{...gathering.production},gatheringCapacity:gathering.capacity,

@@ -131,21 +131,58 @@ function setupMapNavigation(viewport,svg,controls,width,height){
 function linkedEvents(technologyId){
  const events=window.AtlasStudioTechnologyBridge?.events?.()||[];
  const out=[];
+ // Le famiglie sperimentali non sono ID di tecnologie: il collegamento
+ // serve per la navigazione, NON aggiunge effetti al dispatcher.
+ const families={
+  salatura:'salatura-alimenti',
+  essiccazione:'conservazione-alimenti',
+  affumicatura:'conservazione-alimenti',
+  fermentazione:'conservazione-alimenti'
+ };
+ const discoveryIds={
+  'evaporazione-sale':'sale-procedimento',
+  salatura:'scoperta-salatura',
+  essiccazione:'conservazione-consolidamento-essiccazione',
+  affumicatura:'conservazione-consolidamento-affumicatura',
+  fermentazione:'conservazione-consolidamento-fermentazione'
+ };
+ const observationIds={
+  'evaporazione-sale':'sale-tracce-acqua',
+  salatura:'salatura-osservazione'
+ };
+ const family=families[technologyId];
  for(const e of events){
-  const choices=[];
+  const eventRoles=new Set(),choices=[];
+  if(technologyId==='evaporazione-sale'&&e.id==='sale-prove-acqua')eventRoles.add('Avvio delle quattro prove con lavoro e materiali reali');
+  if(technologyId==='evaporazione-sale'&&e.id==='sale-residuo-prove')eventRoles.add('Resoconto della prova e registrazione delle evidenze alla presa visione');
+  if(technologyId==='salatura'&&e.id==='sale-sapore-nuovo')eventRoles.add('Uso alimentare del sale e apertura della politica');
+  if(technologyId==='salatura'&&e.id==='salatura-alimenti-esito')eventRoles.add('Resoconto della prova; esame alla presa visione');
+  if(observationIds[technologyId]===e.id)eventRoles.add('Osservazione che apre il percorso di ricerca');
+  if(discoveryIds[technologyId]===e.id)eventRoles.add('Scoperta e acquisizione automatica nel Gioco');
   for(const c of e.choices||[]){
    const roles=new Set();
    for(const a of c.actions||[]){
     const tech=a.op==='technology.cucitura.experience'?'cucitura-pelli':a.technology;
-    if(tech!==technologyId)continue;
-    if(a.op==='technology.attempt.start')roles.add('Avvia un tentativo tecnologico con costi reali');
-    else if(a.op==='technology.experiment.unlock')roles.add('Apre la possibilità di sperimentare');
-    else if(a.op==='technology.progress.gain'||a.op==='technology.cucitura.experience')roles.add('Contribuisce al progresso');
-    else roles.add(a.op);
+    if(tech===technologyId){
+     if(a.op==='technology.attempt.start')roles.add('Avvia un tentativo tecnologico con costi reali');
+     else if(a.op==='technology.experiment.unlock')roles.add('Apre la possibilità di sperimentare');
+     else if(a.op==='technology.progress.gain'||a.op==='technology.cucitura.experience')roles.add('Contribuisce al progresso');
+     else roles.add(a.op);
+    }else if(family&&tech===family&&
+      (a.op==='technology.attempt.start'||a.op==='technology.attempt.review')){
+     // La conservazione alimentare ha tre possibili risultati: non attribuire
+     // la singola prova a un metodo specifico prima dell'esito.
+     const valid=technologyId==='salatura'?
+      ['salatura-primo-tentativo','salatura-alimenti-esito'].includes(e.id):
+      ['conservazione-alimenti-primo-tentativo','conservazione-alimenti-esito'].includes(e.id);
+     if(valid)roles.add(a.op==='technology.attempt.start'?
+      'Sperimentazione della famiglia '+family+' (esito da verificare)':
+      'Esame di un risultato della famiglia '+family);
+    }
    }
    if(roles.size)choices.push({id:c.id,label:c.label,roles:[...roles]});
   }
-  if(choices.length)out.push({id:e.id,title:e.title,choices});
+  if(eventRoles.size||choices.length)out.push({id:e.id,title:e.title,roles:[...eventRoles],choices});
  }
  return out;
 }
@@ -156,13 +193,14 @@ function renderDetails(){
  const associated=make('section');associated.className='tech-associated-events';
  associated.append(make('h4','Eventi associati'));
  const linked=linkedEvents(t.id);
- associated.append(make('p',linked.length+' eventi collegati tramite effetti dichiarativi. Elenco aggiornato automaticamente.'));
+ associated.append(make('p',linked.length+' eventi collegati tramite azioni e percorso di scoperta. Elenco aggiornato automaticamente.'));
  if(!linked.length)associated.append(make('p','Nessun evento associato: verifica il percorso di scoperta.'));
  for(const event of linked){
   const item=make('div');item.className='tech-event-reference';
   const jump=make('button','Apri evento: '+event.title);jump.type='button';
   jump.onclick=()=>window.AtlasStudioTechnologyBridge?.openEvent?.(event.id);
   item.append(jump);
+  for(const role of event.roles||[])item.append(make('p',role));
   for(const choice of event.choices)item.append(make('p','Scelta «'+choice.label+'»: '+choice.roles.join('; ')));
   associated.append(item);
  }

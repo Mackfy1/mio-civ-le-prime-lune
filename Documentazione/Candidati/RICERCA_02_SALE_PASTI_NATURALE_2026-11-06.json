@@ -1,0 +1,123 @@
+{
+  "worldSeed": "RICERCA02-PASTI-NATURALE-20261106",
+  "rngSeed": 20261106,
+  "policy": "priorità ordinarie; prima scelta disponibile, rinviare le prove opzionali; nessuna direttiva automatica di emergenza",
+  "final": {
+    "day": 121,
+    "population": 40,
+    "dev": false,
+    "seed": "RICERCA02-PASTI-NATURALE-20261106",
+    "regions": [
+      {
+        "id": "r1",
+        "pop": 40,
+        "food": 331.21369645356754,
+        "salt": 0,
+        "uses": 0
+      }
+    ],
+    "pending": null,
+    "information": null,
+    "known": false,
+    "catalog": 95
+  },
+  "decisions": [
+    {
+      "action": "choice",
+      "id": "conservazione-alimenti-primo-tentativo",
+      "day": 6,
+      "label": "Non rischiare altre provviste"
+    },
+    {
+      "action": "choice",
+      "id": "governo-fondazione",
+      "day": 12,
+      "label": "Riconoscere un capo tribù"
+    },
+    {
+      "action": "choice",
+      "id": "governo-riconoscimento",
+      "day": 12,
+      "label": "Il più forte fra noi"
+    },
+    {
+      "action": "choice",
+      "id": "primo-patto",
+      "day": 20,
+      "label": "Le provviste appartengono a tutti"
+    },
+    {
+      "action": "choice",
+      "id": "conservazione-alimenti-primo-tentativo",
+      "day": 26,
+      "label": "Non rischiare altre provviste"
+    },
+    {
+      "action": "choice",
+      "id": "conservazione-alimenti-primo-tentativo",
+      "day": 46,
+      "label": "Non rischiare altre provviste"
+    },
+    {
+      "action": "choice",
+      "id": "prime-abitazioni-giunture",
+      "day": 54,
+      "label": "Seguire l'abitudine"
+    },
+    {
+      "action": "choice",
+      "id": "uno-molti",
+      "day": 60,
+      "label": "Nessuno sia lasciato indietro"
+    },
+    {
+      "action": "choice",
+      "id": "ripari-durevoli-vento",
+      "day": 61,
+      "label": "Riprendere le attività"
+    },
+    {
+      "action": "choice",
+      "id": "conservazione-alimenti-primo-tentativo",
+      "day": 66,
+      "label": "Non rischiare altre provviste"
+    },
+    {
+      "action": "choice",
+      "id": "conservazione-alimenti-primo-tentativo",
+      "day": 86,
+      "label": "Non rischiare altre provviste"
+    },
+    {
+      "action": "choice",
+      "id": "confini-gruppo",
+      "day": 90,
+      "label": "Ascoltare chi viene da lontano"
+    },
+    {
+      "action": "choice",
+      "id": "prime-abitazioni-riparo-instabile",
+      "day": 101,
+      "label": "Rimettere tutto al suo posto"
+    },
+    {
+      "action": "choice",
+      "id": "conservazione-alimenti-primo-tentativo",
+      "day": 106,
+      "label": "Non rischiare altre provviste"
+    },
+    {
+      "action": "choice",
+      "id": "ripari-durevoli-pioggia",
+      "day": 111,
+      "label": "Riprendere le attività"
+    },
+    {
+      "action": "choice",
+      "id": "via-forza",
+      "day": 120,
+      "label": "Mostrare fermezza davanti al pericolo"
+    }
+  ],
+  "errors": []
+}

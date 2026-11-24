@@ -7,6 +7,8 @@ const WorkEngine={
       p[k]=EconomicVBA.priority(raw[k]);
       if(k==='raccolta')active[k]=Object.values(effectiveHarvest(region.id)).some(v=>EconomicVBA.priority(v)>0);
       else if(k==='estrazione'){const pref=effectiveExtraction(region.id),salt=RegionEngine.ensure(region,region.id).deposits?.sale;active[k]=EconomicVBA.priority(pref.materiali)>0||!!(salt?.scoperto&&salt.stock>0&&salt.accessibilita>0&&salt.kind!=='brine'&&EconomicVBA.priority(pref.sale)>0);}
+      else if(k==='produzione')active[k]=SaltEvaporationEngine.productionDemand(region,S.day)>0;
+      else if(k==='costruzione')active[k]=EquipmentEngine.constructionDemand(region,c);
       else if(k==='coltivazione')active[k]=(rPopHasFields(region)&&['Primavera','Estate','Autunno'].includes(seasonName)&&(!S.experimentalCarePolicy||S.experimentalCarePolicy.mode==='regular'||TechnologyEngine.known('coltivazione-semplice')));
       else if(k==='pesca')active[k]=(terrain?.pesca||0)>0;
       else active[k]=true;
@@ -21,7 +23,17 @@ const WorkEngine={
      const groups=WorkCohorts.groups(c,workers);
      // Capacità riservata PRIMA di qualsiasi ripartizione produttiva.
      // Usa le stesse coorti e le consuetudini dell'allevamento; nessun lavoratore duplicato.
-     let directReserved=0;
+     let directReserved=0,saltReserved=0;
+     const saltNeed=reservation?.saltTrial?.work||0;
+     if(saltNeed>0&&p.artigianato>0){
+       for(const g of groups){if(!WorkCustom.allows('artigianato',g.sex))continue;
+         const take=Math.min(g.capacity,Math.max(0,saltNeed-saltReserved));g.capacity-=take;g.saltReserved=take;saltReserved+=take;
+       }
+       if(saltReserved+1e-9<saltNeed){for(const g of groups){g.capacity+=g.saltReserved||0;g.saltReserved=0;}saltReserved=0;}
+       workers=Math.max(0,workers-saltReserved);
+     }
+     const snapshot=()=>WorkCohorts.snapshot(groups).map((g,i)=>({...g,capacity:g.capacity+(groups[i].saltReserved||0),
+       jobs:{...g.jobs,...(groups[i].saltReserved?{provaEvaporazione:groups[i].saltReserved}:{})}}));
      if(reservation?.species){
        for(const g of groups){
          if(!WorkCustom.allows('allevamento',g.sex))continue;
@@ -36,7 +48,7 @@ const WorkEngine={
        }
        workers=Math.max(0,workers-directReserved);
      }
-     const restricted=directReserved>0||WORK_NAMES.some(k=>active[k]&&p[k]>0&&WorkCustom.rule(k)!=='tutti');
+     const restricted=saltReserved>0||directReserved>0||WORK_NAMES.some(k=>active[k]&&p[k]>0&&WorkCustom.rule(k)!=='tutti');
      if(restricted){
        WorkCohorts.assign(groups,active,p);
        let totals=WorkCohorts.totals(groups);
@@ -52,7 +64,7 @@ const WorkEngine={
        const used=Object.values(totals).reduce((a,v)=>a+v,0);
        return {assignments:totals,first:Object.fromEntries(WORK_NAMES.map(k=>[k,workers*(base[k]||0)])),
          eligible:Object.fromEntries(WORK_NAMES.map(k=>[k,active[k]&&p[k]>0])),priorities:p,
-         available:workers,unused:Math.max(0,workers-used),directReserved,cohorts:WorkCohorts.snapshot(groups)};
+         available:workers,unused:Math.max(0,workers-used),directReserved,saltReserved,cohorts:snapshot()};
      }
     const qs={...base};
     if(qs.allevamento>0&&workers>0){
@@ -85,8 +97,14 @@ const WorkEngine={
      // alterare le formule del lavoro già verificate dalla v1.59.
      if(workers>0)for(const g of groups)for(const k of WORK_NAMES)
        if(assignments[k]>0)g.jobs[k]=assignments[k]*g.capacity/workers;
-     return {assignments,cohorts:WorkCohorts.snapshot(groups),first:Object.fromEntries(WORK_NAMES.map(k=>[k,workers*(base[k]||0)])),
+     return {assignments,cohorts:snapshot(),first:Object.fromEntries(WORK_NAMES.map(k=>[k,workers*(base[k]||0)])),
       eligible:Object.fromEntries(WORK_NAMES.map(k=>[k,active[k]&&p[k]>0])),priorities:p,
-      available:workers,unused,directReserved};
+      available:workers,unused,directReserved,saltReserved};
   }
+ ,actualize(plan,shares,key,actual){
+   const planned=Math.max(0,Number(shares[key])||0);actual=Math.max(0,Math.min(planned,Number(actual)||0));
+   const ratio=planned>0?actual/planned:0;
+   for(const g of plan.cohorts||[])if(g.jobs[key])g.jobs[key]*=ratio;
+   shares[key]=actual;return planned-actual;
+ }
 };

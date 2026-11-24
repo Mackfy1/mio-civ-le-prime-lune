@@ -4,12 +4,24 @@ const FoodLotEngine={
  categorySensitivity:{freshPlants:{thermal:1.15,humidity:.85},rootsTubers:{thermal:.55,humidity:1.35},nutsOilseeds:{thermal:.65,humidity:1.25},seedsGrains:{thermal:.45,humidity:1.55},meat:{thermal:1.35,humidity:.65},fish:{thermal:1.45,humidity:.65},milkDairy:{thermal:1.40,humidity:.70}},
  climateCalibration:Object.freeze({Temperato:{temperatureC:12,relativeHumidityPct:68},Tropicale:{temperatureC:26,relativeHumidityPct:78},Arido:{temperatureC:23,relativeHumidityPct:35},Freddo:{temperatureC:3,relativeHumidityPct:67},Artico:{temperatureC:-10,relativeHumidityPct:72}}),
  methodAllowed:{freshPlants:['naturalDried','fermented'],rootsTubers:['naturalDried','fermented'],nutsOilseeds:['naturalDried'],seedsGrains:['naturalDried','fermented'],meat:['naturalDried','firePreserved','salted'],fish:['naturalDried','firePreserved','salted'],milkDairy:['fermented']},
+ firstTreatmentLimit:8,
+ treatmentOrder:['fish','meat','milkDairy','freshPlants','rootsTubers','nutsOilseeds','seedsGrains'],
+ fuelRate:.0125,
+ saltRate:.1,
+ policy(r,settings){
+  const pref=r?.foodPreservation??settings?.foodPreservation??{};
+  return Object.fromEntries(this.treatmentOrder.map(category=>{
+   const method=pref[category]??(category==='freshPlants'?pref.vegetal:null);
+   return [category,Object.hasOwn(this.methods,method)?method:'fresh'];
+  }));
+ },
  ensure(r){
   if(!Array.isArray(r.foodLots))r.foodLots=[];
   r.foodLots=r.foodLots.filter(x=>x&&Number(x.quantity)>1e-8).map(x=>{
    const quantity=Math.max(0,Number(x.quantity)||0);
    const category=x.category==='vegetal'?'freshPlants':x.category;
-   return {source:x.source,category,method:this.methods[x.method]?x.method:'fresh',quantity,
+   const method=Object.hasOwn(this.methods,x.method)?x.method:'fresh';
+   return {source:x.source,category,method,quantity,...(method!=='fresh'||x.treated===true?{treated:true}:{}),
     createdDay:Number.isInteger(x.createdDay)?x.createdDay:S.day,
     ...(BotanicalSpeciesCatalog[x.speciesId]?{speciesId:x.speciesId}:{}),
     reserved:clamp(Number(x.reserved)||0,0,quantity),
@@ -18,13 +30,15 @@ const FoodLotEngine={
     viability:category==='seedsGrains'?clamp(Number.isFinite(Number(x.viability))?Number(x.viability):100,0,100):null};
   });return r.foodLots;
  },
- add(r,source,category,quantity,method='fresh',speciesId=null,condition=null){
+ add(r,source,category,quantity,method='fresh',speciesId=null,condition=null,distinct=false){
   quantity=Math.max(0,Number(quantity)||0);if(!quantity)return;
-  const lots=this.ensure(r),day=S.day,tag=BotanicalSpeciesCatalog[speciesId]?speciesId:null;
-  const quality=condition?.quality??100,damage=condition?.damage??0,viability=condition?.viability??100;
-  const existing=lots.find(x=>x.source===source&&x.category===category&&x.method===method&&x.createdDay===day&&(x.speciesId||null)===tag&&Math.abs(x.quality-quality)<.001&&Math.abs(x.damage-damage)<.001&&Math.abs((x.viability??100)-viability)<.001);
+  const lots=this.ensure(r),day=condition?.createdDay??S.day,tag=BotanicalSpeciesCatalog[speciesId]?speciesId:null;
+  const quality=condition?.quality??100,damage=condition?.damage??0,viability=category==='seedsGrains'?(condition?.viability??100):null;
+  const treated=method!=='fresh'||condition?.treated===true;
+  const existing=!distinct&&lots.find(x=>x.source===source&&x.category===category&&x.method===method&&x.createdDay===day&&
+   (x.speciesId||null)===tag&&x.reserved===0&&(x.treated===true)===treated&&x.quality===quality&&x.damage===damage&&x.viability===viability);
   if(existing)existing.quantity+=quantity;
-  else lots.push({source,category,method,quantity,createdDay:day,...(tag?{speciesId:tag}:{}),reserved:0,quality,damage,viability:category==='seedsGrains'?viability:null});
+  else lots.push({source,category,method,quantity,createdDay:day,...(tag?{speciesId:tag}:{}),...(treated?{treated:true}:{}),reserved:0,quality,damage,viability});
  },
  reservable(r,id){return this.ensure(r).filter(x=>x.category==='seedsGrains'&&x.speciesId===id&&x.method==='fresh');},
  reserved(r,id){return this.reservable(r,id).reduce((n,x)=>n+(x.reserved||0),0);},
@@ -38,15 +52,57 @@ const FoodLotEngine={
   return {ok:true,reserved:lots.reduce((n,x)=>n+(x.reserved||0),0)};
  },
  available(r){return this.ensure(r).reduce((n,l)=>n+Math.max(0,l.quantity-(l.reserved||0)),0);},
- consume(r,amount){
-  amount=Math.max(0,Number(amount)||0);
-  // Prima i lotti commestibili prossimi al deterioramento, non i piu freschi.
-  const lots=this.ensure(r).sort((a,b)=>{
+ consumptionOrder(lots){
+  return lots.sort((a,b)=>{
    // Normale: prima alimenti ragionevolmente sicuri prossimi al deterioramento.
    // Le scorte molto deteriorate (25-44) soltanto dopo quelle piu sicure.
    const tier=x=>(x.quality??100)<45?1:0;
    return tier(a)-tier(b)||(a.quality??100)-(b.quality??100)||a.createdDay-b.createdDay;
   });
+ },
+ travelAvailable(r){
+  if(!r)return 0;
+  const lots=this.ensure({...r});
+  const total=lots.reduce((n,l)=>n+l.quantity,0);
+  const free=lots.reduce((n,l)=>n+Math.max(0,l.quantity-l.reserved),0);
+  return Math.max(0,Math.min(free,StockEngine.free({...r,food:total})));
+ },
+ takeTravelFood(r,amount){
+  if(!Number.isFinite(amount)||amount<0||amount>this.travelAvailable(r)+1e-8)return null;
+  if(!amount)return {quantity:0,groups:[]};
+  const lots=this.consumptionOrder(this.ensure({...r})),groups=new Map();
+  let left=amount;
+  for(const lot of lots){
+   if(left<=0)break;
+   const quantity=Math.min(left,lot.quantity-lot.reserved);
+   if(quantity<=0)continue;
+   lot.quantity-=quantity;left-=quantity;
+   const {quantity:remaining,reserved,...condition}=lot;
+   const key=JSON.stringify(condition),group=groups.get(key);
+   if(group)group.quantity+=quantity;
+   else groups.set(key,{...condition,quantity});
+  }
+  if(left>1e-8)return null;
+  r.foodLots=lots;
+  this.sync(r);
+  return {quantity:amount-left,groups:[...groups.values()]};
+ },
+ receiveTravelFood(r,manifest,remaining){
+  if(!Array.isArray(manifest?.groups)||!(manifest.quantity>0)||!(remaining>0))return 0;
+  const ratio=Math.min(1,remaining/manifest.quantity);
+  let delivered=0;
+  for(const group of manifest.groups){
+   const quantity=group.quantity*ratio;
+   if(!Number.isFinite(quantity)||quantity<=0||!Object.hasOwn(this.categoryDecay,group.category))continue;
+   this.add(r,group.source,group.category,quantity,group.method,group.speciesId,group);
+   delivered+=quantity;
+  }
+  this.sync(r);
+  return delivered;
+ },
+ consume(r,amount){
+  amount=Math.max(0,Number(amount)||0);
+  const lots=this.consumptionOrder(this.ensure(r));
   let remaining=amount,used=0,riskMass=0;
   for(const lot of lots){if(remaining<=1e-9)break;const take=Math.min(Math.max(0,lot.quantity-(lot.reserved||0)),remaining);lot.quantity-=take;remaining-=take;used+=take;
    const perishable=['meat','fish','milkDairy'].includes(lot.category),q=lot.quality??100;
@@ -65,23 +121,25 @@ const FoodLotEngine={
   return Math.pow(exposure.thermal,sensitivity.thermal)*Math.pow(exposure.humidity,sensitivity.humidity);
  },
  riskScore(l,weather,covered=false){const ambient=this.qualityFactor(weather,l.method,l.category,covered),points=this.categoryDecay[l.category]??7,method=this.methods[l.method]?.factor??1,damage=1+(Math.max(0,Number(l.damage)||0)/100)*.25,quality=1+(100-clamp(Number(l.quality)||100,0,100))/250;return points*ambient*method*damage*quality;},
+ edible(l){return l.quality>=25&&(!['meat','fish','milkDairy'].includes(l.category)||l.damage<80);},
+ treatable(l,category){return l.category===category&&l.method==='fresh'&&l.treated!==true&&l.quality>=45&&this.edible(l);},
  decay(r,climate,seasonName,policy=1){
-  const lots=this.ensure(r),losses={total:0,byCategory:{},byMethod:{},qualityLoss:0};
-  let free=typeof policy==='object'?Math.max(0,Number(policy.capacity)||0):0;
-  const weather=policy?.environment||null;
-  const order=[...lots].sort((a,b)=>{
-   const reserved=(b.reserved||0)-(a.reserved||0);if(reserved)return reserved;
-   const risk=this.riskScore(b,weather,false)-this.riskScore(a,weather,false);if(Math.abs(risk)>1e-9)return risk;
-   const damage=(Number(b.damage)||0)-(Number(a.damage)||0);if(damage)return damage;
-   return a.createdDay-b.createdDay;
-  });
-  const allocations=new Map();
-  for(const l of order){const n=Math.min(l.quantity,free);allocations.set(l,n);free-=n;}
-  for(const l of lots){
-   const covered=allocations.get(l)||0,proportion=l.quantity>0?covered/l.quantity:0;
-   const exposed=this.qualityFactor(weather,l.method,l.category,false);
-   const sheltered=this.qualityFactor(weather,l.method,l.category,true);
-   const ambient=weather?(1-proportion)*exposed+proportion*sheltered:1;
+  const allocation=policy?.allocation;
+  // The allocation owns these exact lot objects; normalizing again would replace them.
+  const lots=allocation?r.foodLots:this.ensure(r),losses={total:0,byCategory:{},byMethod:{},qualityLoss:0};
+  const weather=policy?.environment||null,portions=[];
+  for(const lot of lots){
+   const share=allocation?.lots.get(lot),covered=share?.covered??0;
+   const exposed=this.qualityFactor(weather,lot.method,lot.category,false);
+   const sheltered=this.qualityFactor(weather,lot.method,lot.category,true);
+   if(covered>0&&covered<lot.quantity&&exposed!==sheltered){
+    const reserved=share.reserved;
+    portions.push([{...lot,quantity:covered,reserved},sheltered],
+     [{...lot,quantity:lot.quantity-covered,reserved:lot.reserved-reserved},exposed]);
+   }else portions.push([lot,covered>0?sheltered:exposed]);
+  }
+  const kept=[];
+  for(const [l,ambient] of portions){
    const points=this.categoryDecay[l.category]??7;
    const delta=points*ambient*(this.methods[l.method]?.factor??1);
    l.damage=clamp(l.damage+Math.min(100,delta*.8),0,100);
@@ -91,55 +149,100 @@ const FoodLotEngine={
     const yearly=weather?(ambient>=2?.25:ambient>=1.3?.10:ambient>=.8?.07:.02):.07;
     l.viability=clamp(l.viability*Math.pow(1-yearly,1/360),0,100);
    }
-   if(l.quality<25||((l.category==='meat'||l.category==='fish'||l.category==='milkDairy')&&l.damage>=80)){
+   if(!this.edible(l)){
     const lost=l.quantity;losses.total+=lost;
     losses.byCategory[l.category]=(losses.byCategory[l.category]||0)+lost;
     losses.byMethod[l.method]=(losses.byMethod[l.method]||0)+lost;
-    l.quantity=0;l.reserved=0;
-   }
+   }else kept.push(l);
   }
-  r.foodLots=lots.filter(x=>x.quantity>1e-8);this.sync(r);return losses;
+  r.foodLots=kept;this.sync(r);return losses;
  },
  transform(r,{category,method,amount,yieldFactor=1,fuel=0,work=0,weather=null}={}){
-  if(!this.methods[method]||method==='fresh'||!Object.hasOwn(this.categoryDecay,category))return {ok:false,reason:'Metodo o alimento non valido.'};
+  if(!this.methodKnown(method)||!Object.hasOwn(this.categoryDecay,category))return {ok:false,reason:'Tecnica sconosciuta o alimento non valido.'};
   amount=Math.max(0,Number(amount)||0);fuel=Math.max(0,Number(fuel)||0);
-  const lots=this.ensure(r).filter(x=>x.category===category&&x.method==='fresh'&&x.quality>=45).sort((a,b)=>a.quality-b.quality);
+  const lots=this.ensure(r).filter(x=>this.treatable(x,category)).sort((a,b)=>a.quality-b.quality);
   const available=lots.reduce((n,x)=>n+Math.max(0,x.quantity-(x.reserved||0)),0);
   if(amount<=0||available+1e-8<amount)return {ok:false,reason:'Eccedenza idonea insufficiente.'};
   if((Number(r.wood)||0)+1e-8<fuel)return {ok:false,reason:'Combustibile insufficiente.'};
-  const saltNeed=method==='salted'?amount*.1:0;
+  const saltNeed=method==='salted'?amount*this.saltRate:0;
   if(saltNeed>0&&(Number(r.salt)||0)+1e-8<saltNeed)return {ok:false,reason:'Sale insufficiente.'};
-  const natural=this.methodAllowed[category]?.includes(method)===true;const matching=method==='naturalDried'&&['freshPlants','rootsTubers','nutsOilseeds','seedsGrains','meat','fish'].includes(category)||method==='firePreserved'&&['meat','fish'].includes(category)||method==='fermented'&&['milkDairy','freshPlants','rootsTubers','seedsGrains'].includes(category)||method==='salted'&&['meat','fish'].includes(category);const suitable=natural&&matching&&!(method==='naturalDried'&&Number(weather?.relativeHumidityPct)>=80);
-  const spoilFactor=suitable?1:.62;let left=amount;const outputs=[];
-  for(const lot of lots){const take=Math.min(Math.max(0,lot.quantity-(lot.reserved||0)),left);lot.quantity-=take;left-=take;if(take>0)outputs.push({source:lot.source,amount:take,speciesId:lot.speciesId||null,quality:lot.quality,damage:lot.damage,viability:method==='naturalDried'?lot.viability:0});}
-  r.foodLots=this.ensure(r).filter(x=>x.quantity>1e-8);
-  for(const o of outputs)this.add(r,o.source,category,o.amount*spoilFactor,suitable?method:'fresh',o.speciesId,{quality:suitable?o.quality:Math.max(0,o.quality-35),damage:suitable?o.damage:Math.min(100,o.damage+45),viability:o.viability});
+  const causes=[];
+  if(!this.methodAllowed[category]?.includes(method))causes.push('Tecnica inadatta a questo alimento');
+  if(method==='naturalDried'&&Number(weather?.relativeHumidityPct)>=80)causes.push('Umidità troppo alta per l’essiccazione');
+  const suitable=causes.length===0;
+  const spoilFactor=suitable?1:.62;
+  let left=amount,output=0;
+  const outputs=[];
+  for(const lot of lots){
+   const take=Math.min(Math.max(0,lot.quantity-lot.reserved),left);
+   if(take<=0)continue;
+   lot.quantity-=take;left-=take;
+   const condition={category,createdDay:lot.createdDay,treated:true,
+    quality:suitable?lot.quality:Math.max(0,lot.quality-35),
+    damage:suitable?lot.damage:Math.min(100,lot.damage+45),
+    viability:method==='naturalDried'?lot.viability:0};
+   if(this.edible(condition)){
+    const quantity=take*spoilFactor;
+    output+=quantity;
+    outputs.push({source:lot.source,speciesId:lot.speciesId,quantity,condition});
+   }
+  }
+  for(const o of outputs)this.add(r,o.source,category,o.quantity,suitable?method:'fresh',o.speciesId,o.condition);
   r.wood=Math.max(0,(Number(r.wood)||0)-fuel);
   if(saltNeed>0)r.salt=Math.max(0,(Number(r.salt)||0)-saltNeed);
-  r.foodLots=this.ensure(r).filter(x=>x.quantity>1e-8);this.sync(r);
-  return {ok:true,input:amount,output:amount*spoilFactor,loss:amount*(1-spoilFactor),fuel,work,method,category,successful:suitable};
+  ((r.foodPreservationExperience??={observedDays:0,lossObserved:0,lastDay:0}).applications??={})[category+'|'+method]=true;
+  this.sync(r);
+  const conditions=outputs.map(({quantity,condition})=>({quantity,quality:condition.quality,damage:condition.damage}));
+  return {ok:true,input:amount,output,loss:Math.max(0,amount-output),fuel,salt:saltNeed,work,method,category,
+   successful:suitable,causes,conditions};
  },
  methodKnown(method){
   // Non anticipare tecniche. Mappature esplicite estendibili attraverso TechnologyEngine.
   const tech={naturalDried:'essiccazione',firePreserved:'affumicatura',salted:'salatura',fermented:'fermentazione'};
   return !!(tech[method]&&typeof TechnologyEngine!=='undefined'&&TechnologyEngine.known(tech[method]));
  },
- preserveSurplus(r,pop,settings,weather){
-  const pref=settings?.foodPreservation||{},capacity=Math.max(0,Number(pop)||0)*.5;
-  // processed misura il cibo sottoposto a trattamento (inclusi gli errori):
-  // serve anche alla contabilita' del lavoro/combustibile. Non equivale al cibo conservato.
-  let remaining=capacity,processed=0,successful=0,failed=0,preservedOutput=0,failedOutput=0,loss=0;
+ *treatmentPlan(r,capacity,settings){
+  const pref=this.policy(r,settings),lots=this.ensure(r);
+  let remaining=capacity,wood=Math.max(0,Number(r.wood)||0),salt=Math.max(0,Number(r.salt)||0);
+  for(const category of this.treatmentOrder){
+   const method=pref[category];
+   if(method==='fresh')continue;
+   if(!this.methodKnown(method)){
+    yield {category,method,state:'suspended',reasons:['Tecnica non conosciuta'],amount:0,fuel:0};
+    continue;
+   }
+   const eligible=lots.filter(l=>this.treatable(l,category)).reduce((n,l)=>n+Math.max(0,l.quantity-l.reserved),0);
+   const first=r.foodPreservationExperience?.applications?.[category+'|'+method]!==true;
+   const limits=[
+    ['Capacità di trattamento disponibile',remaining],
+    ['Prima applicazione nel campo',first?this.firstTreatmentLimit:Infinity],
+    ['Legname disponibile',method==='firePreserved'?wood/this.fuelRate:Infinity],
+    ['Sale disponibile',method==='salted'?salt/this.saltRate:Infinity]
+   ];
+   const amount=Math.min(eligible,...limits.map(([,n])=>n)),fuel=method==='firePreserved'?amount*this.fuelRate:0;
+   const state=eligible<=1e-8?'waiting':amount<=1e-8?'suspended':amount+1e-8<eligible?'limited':'active';
+   const reasons=limits.filter(([,n])=>n+1e-8<eligible).map(([label])=>label);
+   remaining=Math.max(0,remaining-amount);wood=Math.max(0,wood-fuel);
+   if(method==='salted')salt=Math.max(0,salt-amount*this.saltRate);
+   yield {category,method,state,reasons,amount,fuel};
+  }
+ },
+ preserveSurplus(r,pop,settings,weather,state=null){
+  const capacity=Math.max(0,Number(pop)||0)*.5;
+  // Processed includes failed treatments and remains the basis for fuel accounting.
+  let processed=0,successful=0,failed=0,preservedOutput=0,failedOutput=0,loss=0;
   const byCategory={};
-  for(const cat of ['fish','meat','milkDairy','freshPlants','rootsTubers','nutsOilseeds','seedsGrains']){
-   const method=pref[cat]||(cat==='freshPlants'?pref.vegetal:null)||'fresh';if(method==='fresh'||!this.methodKnown(method))continue;
-   const eligible=this.ensure(r).filter(l=>l.category===cat&&l.method==='fresh'&&l.quality>=45).reduce((n,l)=>n+Math.max(0,l.quantity-(l.reserved||0)),0);
-   const amount=Math.min(remaining,eligible);
-   const fuel=method==='firePreserved'?amount*.0125:0;
-   const feasible=Math.min(fuel?Math.min(amount,(Number(r.wood)||0)/.0125):amount,method==='salted'?(Number(r.salt)||0)/.1:amount);
-   if(feasible<=1e-8)continue;
-   const result=this.transform(r,{category:cat,method,amount:feasible,fuel:method==='firePreserved'?feasible*.0125:0,weather});
+  for(const {category:cat,method,amount,fuel} of this.treatmentPlan(r,capacity,settings)){
+   if(amount<=1e-8)continue;
+   const result=this.transform(r,{category:cat,method,amount,fuel,weather});
    if(result.ok){
-    remaining-=result.input;processed+=result.input;
+    processed+=result.input;
+    if(state){
+     const environment=Object.fromEntries(['temperatureC','relativeHumidityPct','precipitationMm','windKmh']
+      .filter(key=>Number.isFinite(weather?.[key])).map(key=>[key,weather[key]]));
+     (state.foodPreservationObservations??={})[cat+'|'+method]={...result,day:state.day,regionId:r.id,
+      climate:weather&&typeof def==='function'?(def(r.id)?.climate??null):null,environment};
+    }
     loss+=result.loss;
     if(result.successful){successful+=result.input;preservedOutput+=result.output;}
     else{failed+=result.input;failedOutput+=result.output;}

@@ -12,6 +12,15 @@ const ProjectCenter={
   const decisions=(state.projectResults||[]).filter(p=>technological.some(e=>e.id===p.eventId));
   const attempts=[],completed=[];
   for(const region of Object.values(state.regions||{})){
+   const salt=region?.saltResearch;
+   if(salt){
+    const view=a=>({...a,technology:'evaporazione-sale',confirmed:a.reviewed===true&&['sole','fuoco'].includes(a.method)&&new Set(salt.trials.filter(t=>t.reviewed===true&&t.outcome==='useful'&&t.method===a.method&&t.startedDay<=a.startedDay).map(t=>t.startedDay)).size>=2,duration:SaltEvaporationEngine.methods[a.method]?.days,
+      actualDuration:Number.isInteger(a.completedDay)&&Number.isInteger(a.startedDay)?a.completedDay-a.startedDay:undefined,environmentSnapshot:a.weather?{...a.weather}:undefined,
+      workDone:a.cost?.paid?a.cost.work:0,workRequired:SaltEvaporationEngine.methods[a.method]?.work,
+      startedDay:a.startedDay??a.requestedDay,earliestCompletionDay:a.finishDay,observations:[],narrative:SaltEvaporationEngine.narrative(region,a.id)});
+    if(salt.queued||salt.active)attempts.push({region,technology:'evaporazione-sale',attempt:view(salt.active||salt.queued)});
+    for(const a of salt.trials||[])if(a.status==='done')completed.push({region,technology:'evaporazione-sale',attempt:view(a),unreviewed:a.reviewed!==true});
+   }
    if(!region?.technologyAttempts)continue;
    for(const [technology,track] of Object.entries(region.technologyAttempts)){
     if(!track||typeof track!=='object')continue;
@@ -23,9 +32,25 @@ const ProjectCenter={
   const acquired=Object.entries(state.technologyProgress||{}).filter(([,t])=>t?.discovered===true).map(([technology,t])=>({technology,day:t.discoveredDay??null}));
   return {active,suspended,decisions,attempts,completed,acquired};
  },
- technologyLabel(key){return ({'cucitura-pelli':'Unione delle pelli','depositi-dedicati':'Conservazione nei depositi','conservazione-alimenti':'Conservazione degli alimenti','prime-abitazioni':'Prime abitazioni','ripari-durevoli':'Ripari durevoli'})[key]||'Sperimentazione tecnologica';},
- regionLabel(region){return region?.name||region?.nome||'Regione '+(region?.id||'non identificata');},
- outcomeLabel(outcome){return ({useful:'Risultato utile',success:'Risultato utile',partial:'Risultato parziale',poor:'Tentativo inefficace',failed:'Tentativo fallito'})[outcome]||'Risultato registrato';},
+ technologyLabel(key){if(key==='evaporazione-sale'&&!SaltEvaporationEngine.known())return 'Prove sull’acqua salmastra';return ({'salatura-alimenti':'Prove con il sale','cucitura-pelli':'Unione delle pelli','depositi-dedicati':'Conservazione nei depositi','conservazione-alimenti':'Conservazione degli alimenti','prime-abitazioni':'Prime abitazioni','ripari-durevoli':'Ripari durevoli'})[key]||TechnologyEngine.definitions[key]?.name||'Conoscenza acquisita';},
+ discoveryCard(entry){
+  const event=(S.unifiedCatalog?.events||[]).find(e=>e.delivery==='discovery'&&
+   ((entry.technology==='evaporazione-sale'&&e.id==='sale-procedimento')||EventLab.preservationDiscoveryTechnology(e.id)===entry.technology||
+    (e.actions||[]).some(a=>a.op==='technology.discover'&&a.technology===entry.technology)));
+  const stories={
+   essiccazione:'Dopo prove ripetute, la comunità ha imparato a conservare alcuni alimenti lasciandoli asciugare. La conoscenza viene ora tramandata.',
+   affumicatura:'Dopo prove ripetute presso il focolare, la comunità ha imparato a conservare alcuni alimenti con il fumo. La conoscenza viene ora tramandata.',
+   salatura:'Dopo prove ripetute, la comunità ha imparato a usare il sale per custodire alcune provviste. La conoscenza viene ora tramandata.',
+   fermentazione:'Dopo aver osservato e confrontato le trasformazioni dei campioni, la comunità ha imparato a conservare alcuni alimenti nei contenitori. La conoscenza viene ora tramandata.'
+  };
+  const title=event?.title||this.technologyLabel(entry.technology);
+  const story=stories[entry.technology]||'Le esperienze della comunità hanno dato forma a un nuovo sapere, che può ora essere messo in pratica e tramandato.';
+  return '<div class="notice"><strong>'+esc(title)+'</strong><p>'+
+   (entry.day===null?'':'Alba '+esc(String(entry.day))+' — ')+esc(story)+'</p></div>';
+ },
+ regionLabel(region){return (region?.id&&officialRegionName(region.id))||'Regione non identificata';},
+ contextRegion(p){const id=p?.regionId||p?.fieldTarget?.regionId||p?.pending?.regionId||p?.pending?.fieldTarget?.regionId;return this.regionLabel(id?S.regions?.[id]:null);},
+ outcomeLabel(outcome){return ({useful:'Risultato utile',success:'Risultato utile',partial:'Risultato parziale',null:'Nessun residuo utile',poor:'Tentativo inefficace',failed:'Tentativo fallito'})[outcome]||'Risultato registrato';},
  // I codici di osservazione sono emessi dal motore nella complete(), non dedotti dall'interfaccia.
  // Etichette solo per osservazioni esplicitamente prodotte dalla versione attuale.
  observationLabels:{
@@ -67,39 +92,201 @@ const ProjectCenter={
   return null;
  },
  plannedCost(p,choiceId){const e=this.record(p),choice=e?.choices?.find(c=>c.id===choiceId),action=choice?.actions?.find(a=>a.op==='technology.attempt.start'),recipe=action?TechnologyAttemptEngine.recipe(action.technology,action.method):null;if(!action||!recipe)return null;const region=TechnologyAttemptEngine.focus(S,action.technology);return {technology:action.technology,method:action.method,region,recipe};},
- plannedCostDetails(p,choiceId){const x=this.plannedCost(p,choiceId);if(!x)return '<p><strong>Costi previsti:</strong> nessun consumo materiale.</p>';const r=x.recipe,rows=[['Materiali animali','animal'],['Fibre','fiber'],['Materiali comuni','material'],['Legname','wood']].filter(([,k])=>Number(r[k])>0).map(([label,k])=>label+': '+Number(r[k]).toFixed(Number(r[k])%1?1:0));const reason=TechnologyAttemptEngine.resourceError(x.region?structuredClone(x.region):null,r)||(r.sample&&!TechnologyAttemptEngine.sampleLots(structuredClone(x.region)).length?'Non esiste un campione alimentare compatibile.':null);return '<p><strong>Costi previsti dalla ricetta corrente:</strong> '+esc(rows.join(' · '))+' · lavoro: '+esc(String(Number(r.work)||0))+' · durata minima: '+esc(String(Number(r.duration)||0))+' albe.</p><p><strong>Disponibilità attuale:</strong> '+(reason?esc(reason):'sufficiente per la ricetta')+'.</p>';},
- durationDetails(attempt){const duration=Math.max(1,Number(attempt?.duration)||1),started=Number(attempt?.startedDay),earliest=Number(attempt?.earliestCompletionDay??(started+duration)),completed=attempt?.status==='done'||Number.isFinite(Number(attempt?.completedDay)),elapsed=completed?Math.max(0,Number(attempt?.actualDuration??attempt?.elapsed??duration)||0):Number.isFinite(started)?Math.max(0,S.day-started):Math.max(0,Number(attempt?.elapsed)||0),remaining=completed?0:Number.isFinite(earliest)?Math.max(0,earliest-S.day):Math.max(0,duration-elapsed),completedDay=Number(attempt?.completedDay);return '<p><strong>Durata:</strong> '+esc(String(duration))+' albe · trascorse: '+esc(String(elapsed))+' · restanti: '+esc(String(remaining))+(completed&&Number.isFinite(completedDay)?' · conclusa all’alba '+esc(String(completedDay)):Number.isFinite(earliest)?' · prima conclusione possibile: alba '+esc(String(earliest)):'')+'.</p>';},
- costDetails(attempt){const c=attempt?.cost;if(!c||typeof c!=='object')return '<p><strong>Costi registrati:</strong> nessun costo dettagliato disponibile.</p>';const rows=[['Materiali animali','animal'],['Fibre','fiber'],['Materiali comuni','material'],['Legname','wood'],['Campione alimentare','food']].filter(([,k])=>Number(c[k])>0).map(([label,k])=>label+': '+Number(c[k]).toFixed(Number(c[k])%1?1:0));const work=Number(c.work)||0;let html='<p><strong>Costi registrati:</strong> '+(rows.length?esc(rows.join(' · ')):'nessun materiale')+'</p>';html+='<p><strong>Lavoro previsto:</strong> '+esc(work.toFixed(work%1?1:0))+' · <strong>stato dei materiali:</strong> '+(c.syntheticCost===true?'costi sintetici registrati per il test':c.consumedAtStart===true?'consumati all’avvio':'registrazione precedente allo Step 6')+'.</p>';return html;},
- outcomeDetails(attempt){const labels={useful:'utile',partial:'parziale',poor:'fallito',success:'utile'},out=labels[attempt?.outcome]||String(attempt?.outcome||'non disponibile'),actual=Number(attempt?.actualDuration),work=Number(attempt?.workCompleted);let html='<p><strong>Esito finale:</strong> '+esc(out)+'.</p>';if(Number.isFinite(actual))html+='<p><strong>Durata effettiva:</strong> '+esc(String(actual))+' albe.</p>';if(Number.isFinite(work))html+='<p><strong>Lavoro completato:</strong> '+esc(String(work))+' / '+esc(String(Number(attempt?.workRequired)||0))+'.</p>';if(attempt?.narrative)html+='<p><strong>Lettura dell’esito:</strong> '+esc(attempt.narrative)+'</p>';html+='<p><strong>Revisione narrativa:</strong> '+(attempt?.reviewed===true?'completata all’alba '+esc(String(attempt.reviewedDay??'?')):'da esaminare tramite l’evento di esito')+'.</p>';return html;},
- attemptDetails({technology,attempt,unreviewed}){
-  if(unreviewed)return '<p>La prova è conclusa, ma la comunità deve ancora esaminarne il risultato. Osservazioni e interpretazioni saranno disponibili dopo l’esame.</p>';
-  const obs=Array.isArray(attempt.observations)?[...new Set(attempt.observations.map(x=>this.observationLabel(x)).filter(Boolean))]:[];
-  let html='<p><strong>Esito:</strong> '+esc(this.outcomeLabel(attempt.outcome))+'</p>';
-  if(obs.length)html+='<p><strong>Osservazioni ricavate:</strong></p><ul>'+obs.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
-  else html+='<p>Nessuna osservazione descrittiva attestata per questa prova.</p>';
-  if((attempt.observations||[]).some(x=>typeof x==='string'&&x.endsWith('-confirmed'))){
-   html+='<p><strong>Ipotesi confermata:</strong> il motore ha registrato la conferma sperimentale; ciò non equivale alla scoperta di una tecnologia.</p>';
-  }else html+='<p>Non è registrata una nuova conferma di ipotesi in questa prova.</p>';
-  // Il progresso tecnologico aggregato e l’esperienza di lavoro non sono collegati in modo
-  // causale al singolo tentativo nel registro: nessuna cifra individuale viene inventata.
-  html+='<p><strong>Esperienza acquisita:</strong> il registro della prova non conserva un valore individuale verificabile.</p>';
-  const costs=attempt.cost&&typeof attempt.cost==='object'?attempt.cost:null;
-  if(costs){const entries=[['Legname','wood'],['Fibre','fiber'],['Materiali animali','animal'],['Materiali','material'],['Campione alimentare','food']].filter(([,key])=>Number.isFinite(Number(costs[key]))&&Number(costs[key])>0).map(([label,key])=>label+': '+Number(costs[key]));
-   if(entries.length)html+='<p><strong>Materiali impiegati all’avvio:</strong> '+esc(entries.join(' · '))+'</p>';
+ plannedCostDetails(p,choiceId){
+  if(p.eventId==='sale-prove-acqua'){
+   const action=this.record(p)?.choices.find(c=>c.id===choiceId)?.actions?.find(a=>a.op==='salt.experiment.start'),m=action&&SaltEvaporationEngine.methods[action.method];
+   if(m)return '<span class="mc-tech-cost">Prenotazione · lavoro '+fmt(m.work,1)+(m.wood?' · legna '+fmt(m.wood,1):'')+(m.clay?' · argilla '+fmt(m.clay,1):'')+' · '+m.days+' albe dall’avvio effettivo</span>';
   }
-  return html;
+  const x=this.plannedCost(p,choiceId);
+  if(!x)return '';
+  const r=x.recipe,region=x.region?structuredClone(x.region):null;
+  const amounts=[['Materiali animali',r.animal,region?.animalMaterial],['Fibre',r.fiber,region?.fibers],
+   ['Materiali comuni',r.material,Math.max(0,(Number(region?.material)||0)-(Number(region?.animalMaterial)||0))],
+   ['Legname',r.wood,region?.wood]].filter(([,need])=>Number(need)>0);
+  const costs=amounts.map(([label,need])=>label+' '+fmt(need,2));
+  if(r.sample)costs.push('Campione alimentare');
+  if(r.saltRatio)costs.push('Sale solido, commisurato al campione');
+  costs.push('Lavoro '+fmt(r.work,2),'Durata '+r.duration+' albe');
+  const error=TechnologyAttemptEngine.resourceError(region,r);
+  const sampleMissing=!error&&r.sample&&!TechnologyAttemptEngine.sampleLots(region,x.action?.method||x.method).length;
+  const missing=error&&region?amounts.filter(([,need,have])=>(Number(have)||0)<need)
+   .map(([label,need,have])=>label+': '+fmt(Number(have)||0,2)+' / '+fmt(need,2)):[];
+  const reason=sampleMissing?this.sampleNotice(region,x.action?.method||x.method):missing.length?missing.join(' · '):error;
+  return '<span class="mc-tech-cost">Costo · '+esc(costs.join(' · '))+'</span>'+
+   (reason?'<span class="mc-tech-availability">'+esc(reason)+'</span>':'');
+ },
+ foodLabel(category){
+  return ({freshPlants:'Frutti e vegetali',rootsTubers:'Radici e tuberi',nutsOilseeds:'Frutti secchi',
+   seedsGrains:'Semi e cereali',meat:'Carne',fish:'Pesce',milkDairy:'Latte e derivati'})[category]||'Alimento';
+ },
+ sampleDescription(sample){
+  if(!sample?.category)return 'Informazione non registrata';
+  const quality=sample.quality;
+  const condition=!Number.isFinite(quality)?'':quality>=85?'in ottimo stato':quality>=60?'in buono stato':quality>=45?'ancora utilizzabile':'deteriorato';
+  return [this.foodLabel(sample.category),condition].filter(Boolean).join(' — ');
+ },
+ attemptHeading(attempt){
+  return [Number.isInteger(attempt.completedDay)?'Alba '+attempt.completedDay:null,
+   [attempt.sample?.category?this.foodLabel(attempt.sample.category):null,this.methodLabel(attempt.method)].filter(Boolean).join(' · ')].filter(Boolean).join(' — ');
+ },
+ sampleNotice(region,method){
+  if(S.devMode)return TechnologyAttemptEngine.sampleDiagnostic(region,method);
+  const options=TechnologyAttemptEngine.sampleOptions(structuredClone(region),method);
+  if(!options.length)return 'Nessun alimento disponibile nel campo.';
+  return options.some(x=>!x.reason)?'Scegli un campione disponibile.':'Nessun campione adatto. Controlla le provviste qui sotto.';
+ },
+ sharedSampleEvent(id){
+  return ['conservazione-alimenti-primo-tentativo','conservazione-alimenti-esito',
+   'salatura-primo-tentativo','salatura-alimenti-esito'].includes(id);
+ },
+ sharedSampleControl(p){
+  const event=this.record(p);
+  if(!this.sharedSampleEvent(event?.id))return '';
+  const start=event.choices.flatMap(c=>c.actions||[]).find(a=>a.op==='technology.attempt.start');
+  const r=start&&TechnologyAttemptEngine.focus(S,start.technology);
+  if(!r)return '';
+  const options=TechnologyAttemptEngine.sampleCategories(structuredClone(r),start.method);
+  const saved=p.sampleChoices?.__shared_food__,values=options.map(x=>'category:'+x.lot.category);
+  const selected=values.includes(saved)?saved:values[0]||'';
+  return '<label class="option-desc">Genere alimentare da sperimentare <select class="modal-select" data-sample-family="1" data-sample-id="__shared_food__">'+
+   (options.length?options.map(({lot})=>{
+    const value='category:'+lot.category;
+    return '<option value="'+esc(value)+'"'+(value===selected?' selected':'')+'>'+esc(this.foodLabel(lot.category))+'</option>';
+   }).join(''):'<option value="">Nessun campione disponibile</option>')+
+   '</select></label>';
+ },
+ sampleControl(p,choiceId,index){
+  const x=this.plannedCost(p,choiceId);
+  if(!x?.recipe.sample||!x.region)return '';
+  const method=x.action?.method||x.method;
+  const region=structuredClone(x.region);
+  const options=TechnologyAttemptEngine.sampleCategories(region,method);
+  const saved=p.sampleChoices?.[choiceId];
+  const old=TechnologyAttemptEngine.sampleOptions(structuredClone(x.region),method).find(row=>row.token===saved);
+  const preferred=saved===undefined?'category:'+(options[0]?.lot.category||''):
+   saved.startsWith('category:')?saved:old?'category:'+old.lot.category:'';
+  return '<label class="option-desc">Alimento per questa prova <select class="modal-select" data-sample-choice="'+index+
+   '" data-sample-id="'+esc(choiceId)+'"><option value="">Scegli un alimento</option>'+
+   options.map(({lot})=>{
+    const value='category:'+lot.category;
+    return '<option value="'+esc(value)+'"'+(value===preferred?' selected':'')+'>'+esc(this.foodLabel(lot.category))+'</option>';
+   }).join('')+'</select></label>';
+ },
+ saltResultNarrative(r){
+  const a=r?.technologyAttempts?.['salatura-alimenti']?.attempts?.at(-1);
+  if(!a)return 'Nessuna prova conclusa da raccontare.';
+  const parts=[this.foodLabel(a.sample?.category)+'. '+this.methodLabel(a.method)+'.',this.outcomeLabel(a.outcome)+'.',TechnologyAttemptEngine.preservationClue(r,'salatura-alimenti')];
+  if(a.environmentProfile==='cold')parts.push('La prova è trascorsa nel freddo.');
+  else if(a.environmentProfile==='wet')parts.push('La prova è trascorsa con aria umida o pioggia.');
+  else if(a.environmentProfile==='dry')parts.push('La prova è trascorsa con aria asciutta.');
+  return parts.join(' ');
+ },
+ durationDetails(attempt){
+  const elapsed=attempt.actualDuration??attempt.elapsed;
+  const duration=attempt.duration;
+  const end=attempt.completedDay??attempt.earliestCompletionDay;
+  if(!Number.isFinite(elapsed)&&!Number.isFinite(end))return '';
+  return '<p><strong>'+(attempt.status==='done'?'Tempo trascorso':'Tempo di osservazione')+'</strong> '+
+   (Number.isFinite(elapsed)?esc(String(elapsed))+(Number.isFinite(duration)&&attempt.status!=='done'?' / '+esc(String(duration)):'')+' albe':'')+
+   (Number.isFinite(end)?' · '+(attempt.status==='done'?'Concluso all’alba ':'Fine prevista dall’alba ')+esc(String(end)):'')+'</p>';
+ },
+ costDetails(attempt){
+  const c=attempt?.cost;if(!c||typeof c!=='object')return '';
+  const rows=[['Argilla','clay'],['Materiali animali','animal'],['Fibre','fiber'],['Materiali comuni','material'],['Legname','wood'],['Sale','salt'],['Alimento','food']]
+   .filter(([,key])=>Number(c[key])>0).map(([label,key])=>label+' '+fmt(Number(c[key]),2));
+  return '<p><strong>Materiali impiegati</strong> '+(rows.length?esc(rows.join(' · ')):'nessuno registrato')+
+   (c.syntheticCost===true?' · dati sintetici di test':'')+'</p>'+
+   (Number(c.work)>0?'<p><strong>Lavoro necessario</strong> '+esc(fmt(Number(c.work),2))+'</p>':'');
+ },
+ methodLabel(method){
+  return ({sole:'Al sole',fuoco:'Con il fuoco',ombra:'All’ombra',terra:'Nella terra','salt-sprinkle':'Cospargere con sale','salt-rub':'Strofinare con sale','salt-cover':'Ricoprire con sale','salt-brine':'Immergere in acqua salata preparata','salt-mix':'Mescolare il sale agli alimenti','salt-air':'Salare ed esporre all’aria',sun:'Esposizione al sole','sun-thin':'Sole, pezzi sottili',air:'All’aria','air-raised':'All’aria, su un rialzo',
+   hearth:'Al focolare','hearth-distant':'A distanza dal focolare',sealed:'In un contenitore','sealed-short':'In contenitore, per meno tempo',
+   'bind-edges':'Bordi legati','holes-strip':'Fori e striscia','rigid-fasteners':'Fissaggi rigidi','compress-edges':'Bordi compressi',
+   'spaced-holes':'Fori lontani dal margine','regular-holes':'Fori regolari','thin-strip':'Striscia sottile','different-thickness':'Spessori diversi',
+   'cover-scattered':'Coperture sparse','raise-platforms':'Piattaforme rialzate','move-indoors':'Riparo interno','dig-pit':'Fossa',
+   'central-cover':'Copertura comune','cover-platforms':'Piattaforme coperte','expand-housing':'Alloggi ampliati',
+   'line-pit':'Fossa rivestita','dedicated-raised-covered-space':'Spazio dedicato rialzato e coperto'})[method]||'Informazione non registrata';
+ },
+ diaryFields(attempt){
+  const unknown='Informazione non registrata';
+  const sample=attempt.sample,weather=attempt.environmentSnapshot;
+  const work=[attempt.workCompleted??attempt.workDone,attempt.workRequired];
+  const cost=attempt.cost;
+  return [
+   ['Metodo',this.methodLabel(attempt.method)],
+   ['Inizio',Number.isInteger(attempt.startedDay)?'Alba '+attempt.startedDay:unknown],
+   ['Campione',sample?this.sampleDescription(sample)+(S.devMode&&Number.isFinite(sample.quality)?' · qualità '+fmt(sample.quality,2):''):attempt.technology==='conservazione-alimenti'?unknown:'Materiali della prova'],
+   ['Durata',Number.isFinite(attempt.actualDuration??attempt.elapsed)?(attempt.actualDuration??attempt.elapsed)+' albe':unknown],
+   ['Lavoro svolto / richiesto',work.every(Number.isFinite)?work.map(n=>fmt(n,2)).join(' / '):unknown],
+   ['Condizioni osservate',weather?[Number.isFinite(weather.temperatureC)?fmt(weather.temperatureC,1)+' °C':null,
+     Number.isFinite(weather.relativeHumidityPct)?fmt(weather.relativeHumidityPct,0)+'% umidità':null,
+     Number.isFinite(weather.precipitationMm)?fmt(weather.precipitationMm,1)+' mm di pioggia':null].filter(Boolean).join(' · ')||unknown:unknown],
+   ['Materiali consumati',cost&&['clay','animal','fiber','material','wood','salt','food'].some(key=>Number.isFinite(cost[key]))?
+    ([['Argilla','clay'],['Materiali animali','animal'],['Fibre','fiber'],['Materiali comuni','material'],['Legname','wood'],['Sale','salt'],['Campione alimentare','food']]
+     .filter(([,key])=>cost[key]>0).map(([label,key])=>label+(key==='food'&&!S.devMode?'':' '+fmt(cost[key],2))).join(' · ')||'Nessuno'):unknown]
+  ];
+ },
+ playerDiaryFields(attempt){
+  const weather=attempt.environmentSnapshot||attempt.weather;
+  const conditions=weather?[Number.isFinite(weather.temperatureC)?weather.temperatureC<8?'aria fredda':weather.temperatureC>=24?'aria calda':'aria mite':null,
+   Number.isFinite(weather.relativeHumidityPct)?weather.relativeHumidityPct>=75?'umidità persistente':weather.relativeHumidityPct<45?'aria asciutta':null:null,
+   Number.isFinite(weather.precipitationMm)?weather.precipitationMm>.1?'pioggia':'assenza di pioggia':null].filter(Boolean).join(', '):'Le condizioni non sono state annotate.';
+  const materials=attempt.cost?[attempt.cost.wood>0?'è stata usata legna':null,attempt.cost.clay>0?'è stata usata argilla':null,attempt.cost.salt>0?'è stato usato sale':null,attempt.cost.fiber>0?'sono state usate fibre':null].filter(Boolean).join('; '):'';
+  return [['Metodo',this.methodLabel(attempt.method)],['Campione',attempt.technology==='evaporazione-sale'?'Acqua salmastra':attempt.sample?.category?this.foodLabel(attempt.sample.category):'Materiali raccolti dalla comunità'],['Condizioni osservate',conditions],['Risorse',materials||'Non sono annotate altre risorse impiegate.']];
+ },
+ diaryDetails(attempt){
+  const narrative=this.playerDiaryFields(attempt).map(([label,value])=>'<p><strong>'+esc(label)+'</strong> '+esc(value)+'</p>').join('');
+  const diagnostic=S.devMode?'<details class="notice"><summary>Diagnostica DEV · registrazioni tecniche</summary>'+this.diaryFields(attempt).map(([label,value])=>'<p><strong>'+esc(label)+'</strong> '+esc(value)+'</p>').join('')+'</details>':'';
+  return narrative+diagnostic;
+
+ },
+ comparisonControls(completed){
+  const entries=completed.filter(x=>!x.unreviewed);
+  if(!entries.some((x,i)=>entries.slice(i+1).some(y=>y.technology===x.technology)))return '';
+  const options='<option value="">Scegli una prova</option>'+entries.map((x,i)=>'<option value="'+i+'">'+
+   esc(this.attemptHeading(x.attempt)+' · '+this.regionLabel(x.region))+'</option>').join('');
+  return '<details class="notice"><summary>Confronta due prove della stessa ricerca</summary>'+
+   '<label>Prima prova <select class="modal-select" data-project-compare="first">'+options+'</select></label>'+
+   '<label>Seconda prova <select class="modal-select" data-project-compare="second">'+options+'</select></label>'+
+   '<div data-project-comparison></div></details>';
+ },
+ compare(first,second){
+  const rows=this.snapshot().completed.filter(x=>!x.unreviewed),a=rows[first],b=rows[second];
+  if(!a||!b||a===b||a.technology!==b.technology)return '<p>Seleziona due prove diverse della stessa ricerca.</p>';
+  const observations=({attempt})=>[...new Set((attempt.observations||[]).map(code=>this.observationLabel(code)).filter(Boolean))];
+  const fields=[a,b].map(x=>this.playerDiaryFields(x.attempt));
+  const observationRows=[a,b].map(observations);
+  const row=(label,left,right)=>'<tr><th scope="row">'+esc(label)+'</th><td>'+left+'</td><td>'+right+'</td></tr>';
+  const list=items=>items.length?'<ul>'+items.map(item=>'<li>'+esc(item)+'</li>').join('')+'</ul>':'—';
+  return '<div class="mc-project-comparison" tabindex="0" role="region" aria-label="Confronto delle prove"><table><thead><tr><th scope="col">Dettaglio</th>'+
+   [a,b].map(x=>'<th scope="col">'+esc(this.attemptHeading(x.attempt))+'<br>'+esc(this.regionLabel(x.region))+'</th>').join('')+
+   '</tr></thead><tbody>'+fields[0].map(([label,value],i)=>row(label,esc(value),esc(fields[1][i][1]))).join('')+
+   row('Risultato',esc(this.outcomeLabel(a.attempt.outcome)),esc(this.outcomeLabel(b.attempt.outcome)))+
+   row('Osservazioni',...observationRows.map(list))+
+   row('Osservazioni presenti solo in questa prova',...observationRows.map((items,i)=>list(items.filter(item=>!observationRows[1-i].includes(item)))))+
+   '</tbody></table></div>';
+ },
+ attemptDetails({attempt,unreviewed}){
+  if(unreviewed)return '<p>La prova è conclusa. La comunità deve ancora esaminarne il risultato.</p>';
+  const obs=Array.isArray(attempt.observations)?[...new Set(attempt.observations.map(x=>this.observationLabel(x)).filter(Boolean))]:[];
+  const outcome={useful:'La prova ha dato un risultato utile.',success:'La prova ha dato un risultato utile.',partial:'La prova ha prodotto un risultato parziale.',null:'L’acqua non ha lasciato un residuo utilizzabile.',poor:'La prova non ha dato il risultato sperato.',failed:'La prova non ha dato il risultato sperato.'}[attempt.outcome];
+  const confirmed=(attempt.technology==='evaporazione-sale'&&attempt.confirmed===true)||(attempt.observations||[]).some(x=>typeof x==='string'&&x.endsWith('-confirmed'));
+  return '<details><summary>Diario della prova</summary>'+this.diaryDetails(attempt)+'</details>'+(outcome?'<p><strong>'+esc(outcome)+'</strong></p>':'')+
+   (attempt.narrative?'<p>'+esc(attempt.narrative)+'</p>':'')+
+   (obs.length?'<p>La comunità ha osservato</p><ul>'+obs.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+
+   (confirmed?'<p>Le prove ripetute hanno confermato un metodo.</p>':'<p>La comunità non ha ancora ottenuto una nuova conferma da questo tentativo.</p>');
  },
  // Testi descrittivi prudenti: gli identificativi tecnici delle osservazioni non sono racconti conosciuti dalla comunita'.
  show(tab='active'){
   const data=this.snapshot(),active=data.active,suspended=data.suspended,done=data.decisions;
-  const tabs=[['active','In corso',active.length+data.attempts.length],['suspended','In sospeso',suspended.length],['completed','Completati',data.completed.length+done.length+data.acquired.length]];
+  const tabs=[['active','In corso',active.length+data.attempts.length],['suspended','In attesa',suspended.length],['completed','Conclusi',data.completed.length+done.length+data.acquired.length]];
   let h='<div class="modal-actions">'+tabs.map(([id,label,n])=>`<button class="${tab===id?'btn-main':'btn-outline'}" data-project-tab="${id}">${esc(label)} (${n})</button>`).join('')+'</div>';
   if(tab==='active'){
    h+='<p>Le decisioni ancora aperte e gli esperimenti realmente avviati sono distinti. Il tempo e il lavoro sono gestiti dal motore.</p>';
-   if(data.attempts.length){h+='<h3>Prove materiali in svolgimento</h3>';
+   if(data.attempts.length){h+='<h3>Esperimenti in corso</h3>';
     h+=data.attempts.map(({region,technology,attempt})=>{
      const w=Math.max(0,Number(attempt.workDone)||0),req=Math.max(0,Number(attempt.workRequired)||0);
-     return `<div class="notice"><strong>${esc(this.technologyLabel(technology))}</strong><p>${esc(this.regionLabel(region))} · iniziata all’alba ${esc(String(attempt.startedDay??'?'))}</p><p>${technology==='conservazione-alimenti'?'Attesa del campione':'Lavoro svolto: '+esc(w.toFixed(1))+' / '+esc(req.toFixed(1))} · albe trascorse: ${esc(String(attempt.elapsed??0))}${Number.isFinite(Number(attempt.duration))?' / '+esc(String(attempt.duration)):''}.</p>${this.costDetails(attempt)}${this.durationDetails(attempt)}<p>Il risultato non è ancora disponibile.</p></div>`;
+     return `<div class="notice"><strong>${esc(this.technologyLabel(technology))}</strong><p>${esc(this.regionLabel(region))} · iniziata all’alba ${esc(String(attempt.startedDay??'?'))}</p><p>${technology==='evaporazione-sale'?(attempt.status==='queued'?'In attesa di lavoro e materiali per iniziare':'Lavoro iniziale già impegnato; attesa del risultato'):TechnologyAttemptEngine.foodFamily(technology)?'Il campione è ancora in osservazione':'Lavoro svolto: '+esc(w.toFixed(1))+' / '+esc(req.toFixed(1))}</p>${this.costDetails(attempt)}${this.durationDetails(attempt)}<p>La comunità attende di osservare il risultato.</p></div>`;
     }).join('');
    }
    if(active.length)h+='<h3>Decisioni tecnologiche disponibili</h3>';
@@ -107,71 +294,53 @@ const ProjectCenter={
     const i=this.rows().findIndex(x=>x.occurrenceKey===p.occurrenceKey);
     const ev=this.valid(p)?EventLab.event(p):null;
     if(!ev)return '<div class="notice"><strong>Progetto da verificare</strong><p>Il riferimento nel catalogo o nel registro non è più valido. Nessuna scelta viene eseguita.</p></div>';
-    return `<div class="notice"><strong>${esc(ev.title)}</strong><p>${esc(ev.text)}</p><p>Ipotesi aperta all'alba ${esc(String(p.startedDay??'?'))}.</p>`+
-     ev.choices.map(c=>`<div class="modal-actions"><button class="btn-main" data-project-execute="${i}|${esc(c[2])}">${esc(c[0])}</button>${this.record(p)?.deferrable===true?`<button class="btn-outline" data-project-suspend="${i}|${esc(c[2])}">Rimanda questa prova</button>`:''}</div><p>${esc(c[1]||'')}</p>${this.plannedCostDetails(p,c[2])}`).join('')+'</div>';
+    return `<div class="notice"><strong>${esc(ev.title)}</strong><p>${esc(ev.text)}</p><p>${esc(this.contextRegion(p))} · Ipotesi aperta all'alba ${esc(String(p.startedDay??'?'))}.</p>`+
+     '<button class="btn-main" data-project-open="'+i+'">Apri la decisione</button></div>';
    }).join('');
    if(!active.length&&!data.attempts.length)h+='<p>Nessuna sperimentazione in corso.</p>';
   }else if(tab==='suspended'){
-   h+='<p>Riprendere una prova significa verificare nuovamente i requisiti effettivi. La sospensione non consuma materiali.</p>';
-   h+=suspended.map(x=>{const idx=(S.suspendedTrials||[]).indexOf(x),e=this.record(x);return `<div class="notice"><strong>${esc(e?.title||x.eventId)}</strong><p>${esc(x.label||x.choiceId)} · rinviata all’alba ${esc(String(x.suspendedDay??'?'))}</p><div class="modal-actions"><button class="btn-main" data-project-resume="${idx}" ${S.pending?'disabled':''}>Riprendi</button><button class="btn-outline" data-project-abandon="${idx}" ${S.pending?'disabled':''}>Abbandona</button></div></div>`;}).join('')||'<p>Nessuna prova sospesa.</p>';
+   h+='<p>Riprendere riapre la decisione con tutte le opzioni. La sospensione non consuma materiali.</p>';
+   h+=suspended.map(x=>{const idx=(S.suspendedTrials||[]).indexOf(x),e=this.record(x);return `<div class="notice"><strong>${esc(e?.title||x.eventId)}</strong><p>${esc(this.contextRegion(x))} · rimandato all’alba ${esc(String(x.suspendedDay??'?'))}</p><p>La comunità attende prima di scegliere una prova.</p><p><strong>Stato</strong> In attesa di una decisione</p><div class="modal-actions"><button class="btn-main" data-project-resume="${idx}" ${S.pending?'disabled':''}>Riprendi</button><button class="btn-outline" data-project-abandon="${idx}" ${S.pending?'disabled':''}>Abbandona</button></div></div>`;}).join('')||'<p>Nessuna prova sospesa.</p>';
   }else{
-   h+='<p>I risultati provengono dai registri del motore. Prove concluse ma non esaminate non mostrano anticipazioni; l’esperienza non attribuibile alla singola prova non viene inventata.</p>';
-   if(data.completed.length){h+='<h3>Risultati delle prove materiali</h3>';
-    h+=data.completed.map(entry=>{const {region,technology,attempt,unreviewed}=entry;return `<div class="notice"><strong>${esc(this.technologyLabel(technology))}</strong><p>${esc(this.regionLabel(region))} · alba ${esc(String(attempt.completedDay??'?'))}</p>${this.costDetails(attempt)}${this.durationDetails(attempt)}${this.outcomeDetails(attempt)}${this.attemptDetails(entry)}</div>`;}).join('');
+   h+='<p>Qui la comunità ricorda le decisioni prese, i risultati osservati e le conoscenze acquisite.</p>';
+   if(data.completed.length){h+='<h3>Risultati delle prove materiali</h3>'+this.comparisonControls(data.completed);
+    h+=data.completed.map(entry=>{const {region,technology,attempt,unreviewed}=entry;return `<div class="notice"><strong>${esc(this.attemptHeading(attempt))}</strong><p>${esc(unreviewed?'Risultato da esaminare':this.outcomeLabel(attempt.outcome))}</p><p>${esc(this.technologyLabel(technology))} · ${esc(this.regionLabel(region))}</p>${this.attemptDetails(entry)}</div>`;}).join('');
    }
-   if(data.acquired.length){h+='<h3>Conoscenze tecnologiche effettivamente acquisite</h3>';
-    h+=data.acquired.map(x=>`<div class="notice"><strong>${esc(this.technologyLabel(x.technology))}</strong><p>Acquisizione attestata dal motore${x.day===null?'':', alba '+esc(String(x.day))}.</p></div>`).join('');
+   if(data.acquired.length){h+='<h3>Conoscenze acquisite</h3>';
+    h+=data.acquired.map(x=>this.discoveryCard(x)).join('');
    }
    if(done.length){h+='<h3>Storico delle decisioni</h3>';
-    h+=done.slice().reverse().map(x=>`<div class="notice"><strong>${esc(this.record(x)?.title||x.eventId)}</strong><p>${esc(x.label||x.choiceId||'Prova')} · alba ${esc(String(x.day??'?'))} · ${x.status==='abandoned'?'Prova abbandonata':'Decisione eseguita (non equivale a un successo)'}</p></div>`).join('');
+    h+=done.slice().reverse().map(x=>`<div class="notice"><strong>${esc(this.record(x)?.title||x.eventId)}</strong><p>${esc(x.label||x.choiceId||'Prova')} · ${esc(this.contextRegion(x))} · alba ${esc(String(x.day??'?'))} · ${x.status==='abandoned'?'Prova abbandonata':'Decisione eseguita (non equivale a un successo)'}</p></div>`).join('');
    }
    if(!data.completed.length&&!data.acquired.length&&!done.length)h+='<p>Nessun risultato ancora registrato.</p>';
   }
   h+='<div class="modal-actions"><button class="btn-outline" data-close="1">Chiudi</button></div>';
-  openModal(modalShell('SVILUPPO TECNOLOGICO','Progetti',h));
+  openModal(modalShell('SVILUPPO TECNOLOGICO','Progetti','<div class="mc-project-panel">'+h+'</div>'));
  },
- act(i,choiceId,suspend){
-  if(S.pending){announce('Risolvi prima la decisione obbligatoria.');return;}
-  const p=this.rows()[i];if(!this.valid(p)){announce('Progetto non più valido.');return;}
-  const e=this.record(p),choices=EventLab.availableChoices(e),index=choices.findIndex(x=>x.id===choiceId);
-  const preview=EventLab.event(p)?.choices?.find(c=>c[2]===choiceId);
-  if(index<0||!preview){announce('Questa scelta non è disponibile.');return;}
-  S.pending={...JSON.parse(JSON.stringify(p)),projectActive:true};
-  if(suspend){if(e.deferrable!==true){S.pending=null;return;}const ok=SuspendedTrials.suspend(EventLab.event(S.pending).choices.findIndex(c=>c[2]===choiceId));if(!ok)S.pending=null;return;}
-  const result=EventLab.commit(S.pending,index,preview);
-  if(!result.ok){S.pending=null;announce(result.message||'Requisiti insufficienti: nessun effetto applicato.');this.show('active');return;}
-  renderAll();this.show('completed');announce('La decisione è stata eseguita. Gli esiti verranno verificati dal motore.');
- },
- onActivate(){
-  const p=S.pending;if(p?.kind!=='registry-lab'||!this.record(p))return false;
-  const ledger=S.eventLab?.ledger?.[p.ledgerId];if(ledger?.status!=='pending'||ledger.key!==p.occurrenceKey)return false;
-  const next=JSON.parse(JSON.stringify(S));
-  if(!Array.isArray(next.activeProjects))next.activeProjects=[];
-  if(!next.activeProjects.some(x=>x.occurrenceKey===p.occurrenceKey))next.activeProjects.push({...p,startedDay:S.day});
-  next.pending=null;
-  if(!this.persist(next))return false;
-  announce('Una nuova ipotesi tecnologica è disponibile in Progetti.');
-  return true;
+ open(i){
+  if(S.pending){announce('Risolvi prima la decisione obbligatoria.');return false;}
+  const p=this.rows()[i];if(!this.valid(p)){announce('Progetto non più valido.');return false;}
+  const next=structuredClone(S);
+  next.pending={...structuredClone(p),projectActive:true};
+  if(!this.persist(next)){announce('Impossibile riaprire e salvare la decisione.');return false;}
+  closeModal();modalEvent();return true;
  }
-};
-// EventLab mantiene il controllo di attivazione e crea il ledger; rimuoviamo solo il blocco UI per il progetto pianificabile.
-const _projectEvaluate=EventLab.evaluateNow;
-EventLab.evaluateNow=function(...args){
- const fired=_projectEvaluate.apply(this,args);
- if(fired&&S.pending?.kind==='registry-lab'&&ProjectCenter.record(S.pending)){
-  const converted=ProjectCenter.onActivate();
-  if(!converted){console.error('[MioCiv] Progetto attivato ma non trasferito in Progetti: decisione mantenuta obbligatoria.');}
- }
- return fired;
 };
 // Cattura solo i comandi dell'interfaccia Progetti, senza alterare il dispatcher generale.
 document.addEventListener('click',function(event){
- const t=event.target.closest('[data-project-tab],[data-project-execute],[data-project-suspend],[data-project-resume],[data-project-abandon]');if(!t)return;
+ const t=event.target.closest('[data-project-tab],[data-project-open],[data-project-resume],[data-project-abandon]');if(!t)return;
  event.preventDefault();event.stopImmediatePropagation();
  if(t.dataset.projectTab){ProjectCenter.show(t.dataset.projectTab);return;}
- if(t.dataset.projectExecute){const [i,id]=t.dataset.projectExecute.split('|');ProjectCenter.act(Number(i),id,false);return;}
- if(t.dataset.projectSuspend){const [i,id]=t.dataset.projectSuspend.split('|');ProjectCenter.act(Number(i),id,true);return;}
+ if(t.dataset.projectOpen!==undefined){ProjectCenter.open(Number(t.dataset.projectOpen));return;}
  if(t.dataset.projectResume!==undefined){SuspendedTrials.resume(Number(t.dataset.projectResume));if(!S.pending)ProjectCenter.show('suspended');return;}
  if(t.dataset.projectAbandon!==undefined){SuspendedTrials.abandon(Number(t.dataset.projectAbandon));if(!S.pending)ProjectCenter.show('suspended');}
 },true);
 
+
+document.addEventListener('change',event=>{
+ if(!event.target.dataset.projectCompare)return;
+ const container=event.target.closest('details');
+ const first=container.querySelector('[data-project-compare="first"]').value;
+ const second=container.querySelector('[data-project-compare="second"]').value;
+ container.querySelector('[data-project-comparison]').innerHTML=ProjectCenter.compare(first,second);
+});

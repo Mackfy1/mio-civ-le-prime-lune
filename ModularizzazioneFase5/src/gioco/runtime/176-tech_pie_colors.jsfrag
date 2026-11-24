@@ -32,31 +32,149 @@ function techPiePanel(title,rows,unit='unità',scope='Tutti gli insediamenti'){
 function technologyKnownForExtraction(ids){
  return ids.some(id=>{const t=S.technologyProgress?.[id];return t?.discovered===true||t?.knowledge==='known'||(TechnologyEngine.definitions[id]&&TechnologyEngine.known(id));});
 }
-function extractionPriorityHtml(regionId=null){
+function extractionPriorityHtml(regionId=null,supportedOnly=false){
  const curr=regionId?effectiveExtraction(regionId):S.extraction;
  const generic=Number(curr.materiali??1),source=regionId?`data-extract-local="${esc(regionId)}"`:'data-extract-global="1"';
- const select=(key,value)=>`<select class="modal-select" ${source} data-extract-material="${key}">${[0,1,2,3,4].map(n=>`<option value="${n}" ${n===value?'selected':''}>${n||'—'}</option>`).join('')}</select>`;
+ const select=(key,value)=>regionId?`<select class="modal-select mc-priority-select" data-local-kind="extraction" data-local-key="${key}" data-local-region="${esc(regionId)}">${localOptions(localOverrides(regionId)?.extraction?.[key],S.extraction[key]??0)}</select>`:`<select class="modal-select" ${source} data-extract-material="${key}">${[0,1,2,3,4].map(n=>`<option value="${n}" ${n===value?'selected':''}>${n===0?'-':n}</option>`).join('')}</select>`;
  let html=`<div class="craft-line"><div><strong>Materiali comuni</strong><small>Pietre sciolte, rami duri, fibre grezze e frammenti utili raccolti dal suolo per ripari, utensili e lavori quotidiani.</small></div>${select('materiali',generic)}</div>`;
  const clayRegions=Object.values(S.regions).filter(r=>r.pop>0&&ClayEngine.known(r,EXCEL_REGION_MODEL.regions[r.id]));
- const clayVisible=S.devMode||(regionId?clayRegions.some(r=>r.id===regionId):clayRegions.length>0);
+ const clayVisible=(regionId?clayRegions.some(r=>r.id===regionId):clayRegions.length>0);
  if(clayVisible)html+=`<div class="craft-line"><div><strong>Argilla</strong><small>Terra fine e plastica riconosciuta presso acque e suoli umidi, modellabile per contenitori e costruzioni.</small></div>${select('argilla',Number(curr.argilla??0))}</div>`;
  const stoneRegions=Object.values(S.regions).filter(r=>r.pop>0&&StoneEngine.known(r,EXCEL_REGION_MODEL.regions[r.id]));
- const stoneVisible=S.devMode||(regionId?stoneRegions.some(r=>r.id===regionId):stoneRegions.length>0);
+ const stoneVisible=(regionId?stoneRegions.some(r=>r.id===regionId):stoneRegions.length>0);
  if(stoneVisible)html+=`<div class="craft-line"><div><strong>Pietra</strong><small>Roccia accessibile che può essere staccata, scelta e trasportata per opere più solide e lavorazioni durevoli.</small></div>${select('pietra',Number(curr.pietra??0))}</div>`;
  const saltRegions=Object.values(S.regions).filter(r=>r.pop>0&&r.ecology?.deposits?.sale?.scoperto&&r.ecology.deposits.sale.stock>0&&r.ecology.deposits.sale.accessibilita>0&&r.ecology.deposits.sale.kind!=='brine');
- const saltVisible=S.devMode||(regionId?saltRegions.some(r=>r.id===regionId):saltRegions.length>0);
- if(saltVisible)html+=`<div class="craft-line"><div><strong>Sale naturale</strong><small>Incrostazioni e cristalli lasciati dall'acqua o affiorati nel terreno, utili quando la comunità ne riconosce il valore.</small></div>${select('sale',Number(curr.sale??0))}</div>`;
+ const saltVisible=(regionId?saltRegions.some(r=>r.id===regionId):saltRegions.length>0);
+ if(saltVisible)html+=`<div class="craft-line"><div><strong>Sale naturale</strong><small>Incrostazioni e cristalli lasciati dall'acqua o affiorati nel terreno.</small></div>${select('sale',Number(curr.sale??0))}</div>`;
+
  const metals={
   rame:{label:'Rame',tech:['metallurgia-rame'],text:'Pietra venata dai riflessi rossastri, cercata e separata solo dopo aver appreso come ricavarne metallo.'},
   stagno:{label:'Stagno',tech:['metallurgia-stagno','metallurgia-bronzo','bronzo'],text:'Minerale chiaro e raro, riconoscibile soltanto quando la lavorazione dei metalli insegna a distinguerlo dalle rocce comuni.'},
   ferro:{label:'Ferro',tech:['metallurgia-ferro','ferro'],text:'Minerale pesante dai toni scuri e rossastri, accessibile quando la comunità possiede conoscenze metallurgiche adeguate.'}
  };
- for(const [key,m] of Object.entries(metals))if(S.devMode||technologyKnownForExtraction(m.tech))html+=`<div class="craft-line"><div><strong>${m.label}</strong><small>${m.text}</small></div>${select(key,Number(curr[key]??0))}</div>`;
+ for(const [key,m] of Object.entries(metals))if(!supportedOnly&&technologyKnownForExtraction(m.tech))html+=`<div class="craft-line"><div><strong>${m.label}</strong><small>${m.text}</small></div>${select(key,Number(curr[key]??0))}</div>`;
  return html;
 }
+function internalDirectiveSelect(section,key,label,r=null){
+ const c=r?CivEngine.ensure(r):null,g=EquipmentEngine.globalSetting(section,key),raw=c?.directiveOverrides?.[section]?.[key];
+ const value=r?(raw===undefined?'inherit':String(raw)):String(g);
+ const choices=(r?[['inherit','↳']]:[]).concat([0,1,2,3,4].map(n=>[String(n),n===0?'-':String(n)]));
+ return '<label class="check-row"><span>'+esc(label)+'</span><select class="modal-select mc-priority-select" data-internal-section="'+section+'" data-internal-key="'+key+'" '+(r?'data-internal-region="'+r.id+'"':'')+'>'+choices.map(([v,t])=>'<option value="'+v+'" '+(v===value?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select></label>';
+}
+function productionDirectiveControls(r=null){
+ if(!TechnologyEngine.known('evaporazione-sale'))return '<p>Nessuna lavorazione produttiva conosciuta.</p>';
+ const global=S.workDirectives?.production||{},raw=r?.saltProduction||{},effective=r?SaltEvaporationEngine.settings(r):{priority:global.priority??0,method:global.method??'sole'};
+ const select=(key,label,choices)=>{
+  const base=global[key]??(key==='method'?'sole':0),value=r?(raw[key]??'inherit'):base;
+  const rows=(r?[['inherit',key==='priority'?'↳':'↳ Generale ('+(base==='fuoco'?'Con il fuoco':'Al sole')+')']]:[]).concat(choices);
+  return '<label class="check-row"><span>'+label+'</span><select class="modal-select '+(key==='priority'?'mc-priority-select':'mc-method-select')+'" data-production-setting="'+key+'" '+(r?'data-production-region="'+r.id+'"':'')+'>'+rows.map(([v,t])=>'<option value="'+v+'" '+(String(v)===String(value)?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select></label>';
+ };
+ const controls='<h4 class="mc-directive-heading">Sale per evaporazione</h4>'+select('priority','Priorità della lavorazione', [0,1,2,3,4].map(n=>[n,n===0?'-':String(n)]))+select('method','Metodo del prossimo lotto',[['sole','Al sole'],['fuoco','Con il fuoco']]);
+ if(!r)return controls;
+ if(!SaltEvaporationEngine.source(r))return '<h4 class="mc-directive-heading">Sale per evaporazione</h4><p>Nessuna fonte salmastra riconosciuta utilizzabile in questo campo.</p>';
+ const x=saltProductionStatus(r),b=x.b,recipes=SaltEvaporationEngine.productionMethods;
+ const remaining=!b?recipes.sole.work:b.phase==='preparation'?Math.max(0,recipes.sole.work-(b.preparationWork||0)):b.phase==='heating'?Math.max(0,recipes.fuoco.work-recipes.sole.work-(b.heatingWork||0)):b.phase==='collection'?Math.max(0,recipes.sole.collection-(b.collectionWork||0)):b.phase==='waiting'?0:null;
+ return controls+'<p><strong>'+esc(x.status)+'</strong> · '+esc(x.reason)+'</p>'+(b?'<p>Fase: '+esc(({preparation:'preparazione',heating:'riscaldamento',waiting:'attesa del sole',collection:'raccolta'})[b.phase]||'lotto impegnato')+'. Il lotto in corso mantiene il metodo '+(b.method==='fuoco'?'con il fuoco':'al sole')+' e i progressi già compiuti.</p>':'')+'<p>Scorta di sale: '+fmt(r.salt||0,3)+' · prodotto nell’ultima alba: '+fmt(x.last.saltEvaporation?.produced||0,3)+'.</p>'+(S.settings.technical||S.devMode?'<p class="option-desc">Lavoro residuo della fase: '+(remaining===null?'non registrato':fmt(remaining,2))+' · quota produttiva ultima alba: '+(x.quota===null?'non registrata':fmt(x.quota,2))+'.</p>':'<p class="option-desc">Ogni fase richiede lavoro effettivo; l’attesa al sole non trattiene lavoratori.</p>');
+}
+function knownDirectiveSpecies(r=null){
+ const regions=r?[r]:Object.values(S.regions);
+ return [...new Set(regions.flatMap(x=>faunaVisibile(def(x.id),x).filter(name=>['avvistamento','conosciuta','studiata'].includes(x.faunaKnowledge?.[name]))))].sort((a,b)=>a.localeCompare(b,'it'));
+}
+function directiveResearchControls(){
+ const rows=Object.entries(TechnologyEngine.definitions).map(([id,d])=>{const t=TechnologyEngine.ensure(id);if(!t.experimentAvailable||t.discovered)return '';
+  return '<label class="check-row"><span>'+esc(d.name)+'</span><select class="modal-select" data-experiment-technology="'+id+'"><option value="0" '+(!t.experimentEnabled?'selected':'')+'>Sospesa</option><option value="1" '+(t.experimentEnabled?'selected':'')+'>Autorizzata</option></select></label>';
+ }).join('');return rows?'<h3>Sperimentazioni già disponibili</h3>'+rows:'';
+}
+function constructionRepairStatus(r,key){
+ const c=CivEngine.ensure(r),damage=Object.values(c.infrastructureDamage?.[key]||{}).reduce((n,v)=>n+Math.max(0,Number(v)||0),0);
+ if(!(damage>1e-10))return 'Nessun danno registrato.';
+ const prefix='Danni registrati: '+fmt(damage,2)+'. ';
+ if(!EquipmentEngine.setting(c,'repairBuildings',key))return prefix+'Riparazione di questo tipo disattivata.';
+ if(!EquipmentEngine.constructionPolicy(c).maintenance)return prefix+'Lavoro di manutenzione disattivato.';
+ if(!effectivePriorities(r.id).costruzione)return prefix+'Professione Costruzione inattiva.';
+ if(WorkCustom.rule('costruzione')==='nessuno')return prefix+'Costruzione vietata dalla consuetudine.';
+ if(key==='ripari'&&(c.shelterDismantleTarget>0||c.shelterConstructionSuspended))return prefix+'Intervento sospeso per smontaggio o trasferimento.';
+ const copy=structuredClone(r),civil=copy.civ;
+ civil.directiveOverrides.repairBuildings=Object.fromEntries(EquipmentEngine.infra.map(k=>[k,k===key?EquipmentEngine.setting(c,'repairBuildings',key):0]));
+ return prefix+(EquipmentEngine.repair(copy,civil,1,true).workUsed>0?'Risorse disponibili per intervenire; l’avanzamento dipende dal lavoro assegnato.':'Materiali necessari non disponibili per intervenire.');
+}
+function constructionDirectiveControls(r=null){
+ const c=r?CivEngine.ensure(r):null;
+ const names={ripari:'Ripari elementari',abitazioni:'Abitazioni ordinarie',consolidate:'Abitazioni consolidate',specializzate:'Abitazioni specializzate',stoccaggio:'Depositi',contenimento:'Strutture di contenimento'};
+ const known=EquipmentEngine.infra.filter(k=>k==='ripari'||k==='abitazioni'&&TechnologyEngine.known('prime-abitazioni')||k==='stoccaggio'&&DedicatedStorageEngine.unlocked()||k==='contenimento'&&S.unlocked.infrastrutture||k==='consolidate'&&S.unlocked.abitazioniConsolidate||k==='specializzate'&&S.unlocked.abitazioniSpecializzate);
+ const groups=[['ripari','Ripari',['ripari']],['abitazioni','Abitazioni',['abitazioni','consolidate','specializzate']],['depositi','Depositi e contenimento',['stoccaggio','contenimento']]];
+ const buildings=groups.map(([key,label,types])=>{
+  const keys=types.filter(k=>known.includes(k));if(!keys.length)return '';
+  return '<details class="craft-detail mc-construction-group"><summary>'+esc(label)+'</summary>'+internalDirectiveSelect('constructionGroups',key,'Priorità del gruppo '+label,r)+'<div class="mc-construction-buildings">'+keys.map(k=>internalDirectiveSelect('infrastructure',k,names[k],r)).join('')+'</div></details>';
+ }).join('');
+ const repairRow=key=>internalDirectiveSelect('repairBuildings',key,names[key],r)+(r?'<p class="option-desc" data-repair-status="'+key+'">'+esc(constructionRepairStatus(r,key))+'</p>':'');
+ const present=r?known.filter(key=>(c.infrastructure[key]||0)>0||Object.values(c.infrastructureDamage?.[key]||{}).some(n=>n>0)):known;
+ const others=r?known.filter(key=>!present.includes(key)):[];
+ return '<section class="mc-directive-section"><h4 class="mc-directive-heading">Come utilizzare il lavoro</h4>'+(r?'':'<p>Ripartisci il lavoro dei Costruttori tra nuove opere e riparazioni.</p>')+
+ internalDirectiveSelect('constructionPolicy','new','Costruire e ampliare',r)+internalDirectiveSelect('constructionPolicy','maintenance','Riparare e mantenere',r)+
+ '</section><section class="mc-directive-section"><h4 class="mc-directive-heading">Nuove costruzioni</h4>'+(r?'':'<p>Scegli quali strutture costruire. Prima conta la priorità del gruppo, poi quella del singolo edificio.</p>')+buildings+
+ '</section><section class="mc-directive-section"><h4 class="mc-directive-heading">Manutenzione degli edifici</h4>'+(r?'':'<p>Scegli quali edifici riparare quando sono danneggiati. Queste priorità non avviano nuove costruzioni.</p>')+
+ present.map(repairRow).join('')+(r&&!present.length?'<p>Nessun edificio presente o danno registrato per i tipi conosciuti.</p>':'')+
+ (others.length?'<details class="craft-detail"><summary>Tutti i tipi conosciuti · altre preferenze</summary>'+others.map(repairRow).join('')+'</details>':'')+'</section>';
+}
+function professionInternalControls(kind,r=null){
+ const c=r?CivEngine.ensure(r):null;
+ if(kind==='estrazione')return extractionPriorityHtml(r?.id,true);
+ if(kind==='raccolta')return r?localGroupHtml(r.id,'harvest','Risorse da raccogliere',Object.entries(GOODS),S.harvest):'<div class="directive-grid">'+Object.entries(GOODS).map(([k,label])=>'<label>'+esc(label)+'</label><select class="modal-select mc-priority-select" data-harvest="'+k+'">'+[0,1,2,3,4].map(n=>'<option value="'+n+'" '+(Number(S.harvest[k])===n?'selected':'')+'>'+(n===0?'-':n)+'</option>').join('')+'</select>').join('')+'</div>';
+ if(kind==='caccia'){
+  const species=knownDirectiveSpecies(r);if(!species.length)return '<p>Nessuna specie riconosciuta.</p>';
+  return r?localGroupHtml(r.id,'hunt','Specie riconosciute',species.map(n=>[n,n]),S.hunt):'<div class="directive-grid">'+species.map(name=>'<label>'+esc(name)+'</label><select class="modal-select mc-priority-select" data-hunt-priority="'+esc(name)+'">'+[0,1,2,3,4].map(n=>'<option value="'+n+'" '+(huntPriority(S.hunt[name])===n?'selected':'')+'>'+(n===0?'-':n)+'</option>').join('')+'</select>').join('')+'</div>';
+ }
+ if(kind==='produzione')return productionDirectiveControls(r);
+ if(kind==='artigianato')return [['equipment','Attrezzature'],['clothing','Indumenti']].map(([k,label])=>internalDirectiveSelect('craftGroups',k,label,r)).join('')+'<details class="craft-detail"><summary>Priorità delle attrezzature</summary>'+availableCraftCategories().map(k=>internalDirectiveSelect('equipment',k,CRAFT_NAMES[k]||k,r)).join('')+'</details>'+(r?'<p>Oggetti realizzati nell’ultima alba: '+fmt(c.last?.toolProduction||0,2)+'. Indumenti rudimentali: '+fmt(c.clothing?.rudimentary||0,2)+(ClothingEngine.sewingKnown()?' · Indumenti cuciti: '+fmt(c.clothing?.sewn||0,2):'')+'.</p>':directiveResearchControls());
+ if(kind==='costruzione')return constructionDirectiveControls(r);
+ if(kind==='coltivazione')return r?(regionCropsDrawerHtml(r)||'<p>Nessun campo seminato.</p>')+'<button class="btn-outline" data-manage-crops="'+r.id+'">Gestisci semina e cura</button>':'<p>La quota professionale sostiene semina e cura secondo i sistemi già disponibili. Non esistono priorità interne fra colture.</p><button class="btn-outline" data-manage-crops="">Semina e cura · controlli esistenti</button>';
+ if(kind==='allevamento')return r?(renderHerdOverviewB(r)||'<p>Nessuna mandria conosciuta in questo campo.</p>'):'<p>La cura usa la quota professionale e le impostazioni effettive delle mandrie regionali. Non esistono priorità generali per specie.</p>';
+ if(kind==='pesca')return r?'<p>'+((r.knowledge?.acqua?.level||0)>=2?'Disponibilità acquatica: '+(['assente','limitata o stagionale','presente','abbondante'][FishingEngine.waterLevel(EXCEL_REGION_MODEL.regions[r.id])]||'da verificare')+'.':'Disponibilità acquatica non ancora accertata.')+' Cibo dalla pesca nell’ultima alba: '+fmt(c.last?.fish||0,2)+'.</p>':'<p>La pesca usa il lavoro della professione. Non sono previste priorità per specie o metodi di pesca.</p>';
+ return '';
+}
+function showUnifiedDirective(kind,opened=[]){
+ if(!allowedActions().includes(kind)){announce('Professione non ancora conosciuta.');return;}
+ const title=ACTIVITIES[kind]?.[0]||kind;
+ const global='<section><h3>Direttive generali</h3><p>Priorità generale della professione: '+(S.priorities[kind]||'-')+'. Si modifica nel pannello Lavori; questi controlli regolano il lavoro già assegnato.</p>'+professionInternalControls(kind)+'</section>';
+ const regions=Object.values(S.regions).filter(r=>r.pop>0).map(r=>'<details class="region-block mc-region-details '+(kind==='produzione'?'mc-salt-production':'')+'" data-directive-region="'+r.id+'" '+(opened.includes(r.id)?'open':'')+'><summary>'+esc(displayName(r.id))+'</summary><p>Priorità effettiva della professione: '+(effectivePriorities(r.id)[kind]||'-')+'. Le eccezioni lavorative si modificano nelle direttive territoriali. Ogni voce Generale segue dinamicamente la direttiva superiore.</p>'+professionInternalControls(kind,r)+'</details>').join('');
+ openModal(modalShell('DIRETTIVA · '+title.toUpperCase(),title,'<div data-unified-directive="'+kind+'">'+global+'<h3>Direttive regionali</h3><p class="mc-directive-legend"><strong>↳</strong> segue la direttiva generale · <strong>–</strong> disattiva · <strong>1–4</strong> priorità locali.</p>'+regions+'</div><button class="btn-main" data-close="1">Conferma</button>'));
+}
+function refreshUnifiedDirective(kind){
+ const panel=document.querySelector('[data-unified-directive]');if(!panel||panel.dataset.unifiedDirective!==kind)return;
+ const opened=[...panel.querySelectorAll('details[data-directive-region][open]')].map(x=>x.dataset.directiveRegion);
+ showUnifiedDirective(kind,opened);
+}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-manage-crops]');if(!t)return;if(t.dataset.manageCrops)ui.selected=t.dataset.manageCrops;showLegacyDirective('coltivazione');});
+document.addEventListener('change',e=>{
+ const t=e.target,panel=t.closest('[data-unified-directive]');if(!panel)return;const kind=panel.dataset.unifiedDirective;
+ if(t.dataset.internalSection){
+  const r=t.dataset.internalRegion?S.regions[t.dataset.internalRegion]:null;
+  if(!EquipmentEngine.setDirective(r?CivEngine.ensure(r):null,t.dataset.internalSection,t.dataset.internalKey,t.value))return;
+  save();refreshUnifiedDirective(kind);return;
+ }
+ if(t.dataset.productionSetting){
+  const key=t.dataset.productionSetting,r=t.dataset.productionRegion?S.regions[t.dataset.productionRegion]:null,value=t.value;
+  if(!['priority','method'].includes(key)||!(value==='inherit'&&r||key==='method'&&['sole','fuoco'].includes(value)||key==='priority'&&[0,1,2,3,4].includes(Number(value))))return;
+  const row=r?(r.saltProduction??={}):((S.workDirectives??={}).production??={});
+  if(value==='inherit')delete row[key];else row[key]=key==='priority'?Number(value):value;
+  save();refreshUnifiedDirective(kind);return;
+ }
+ if(t.matches('[data-harvest],[data-hunt-priority],[data-extract-global],[data-local-kind],[data-experiment-technology],[data-herd-field]'))queueMicrotask(()=>refreshUnifiedDirective(kind));
+});
+function showProductionDirective(){showUnifiedDirective('produzione');}
+function showConstructionDirective(){showUnifiedDirective('costruzione');}
+document.addEventListener('change',e=>{
+ const id=e.target.dataset?.constructionRegion;if(!id)return;const r=S.regions[id];if(!r||r.pop<=0)return;
+ const c=CivEngine.ensure(r),value=Number(e.target.value);if(![0,1,2,3,4].includes(value))return;
+ const policy=e.target.dataset.constructionPolicy,group=e.target.dataset.constructionGroup;
+ if(['new','maintenance'].includes(policy))EquipmentEngine.setDirective(c,'constructionPolicy',policy,value);
+ else if(['ripari','abitazioni','depositi'].includes(group))EquipmentEngine.setDirective(c,'constructionGroups',group,value);else return;
+ save();
+});
 function showEquipmentPriorities(){
  const inhabited=Object.values(S.regions).filter(region=>region.pop>0);const r=inhabited.find(region=>region.id===ui.selected)||inhabited[0]||null,c=r?CivEngine.ensure(r):null;if(!c){announce('Nessun insediamento abitato disponibile.');return;}
- const select=(kind,k)=>`<select class="modal-select" data-craft-priority="${kind}:${k}">${[0,1,2,3,4].map(n=>`<option value="${n}" ${Number((kind==='equipment'?c.equipmentConfig[k]:c.infrastructureConfig[k]).priority)===n?'selected':''}>${n||'—'}</option>`).join('')}</select>`;
+ const select=(kind,k)=>`<select class="modal-select" data-craft-priority="${kind}:${k}">${[0,1,2,3,4].map(n=>`<option value="${n}" ${EquipmentEngine.setting(c,kind==='equipment'?'equipment':'infrastructure',k)===n?'selected':''}>${n===0?'-':n}</option>`).join('')}</select>`;
  const rows=availableCraftCategories().map(k=>`<div class="craft-line"><div><strong>${CRAFT_NAMES[k]||k}</strong><small>Disponibili ${fmt(c.tools[k]||0,2)} · Obiettivo ${fmt(c.equipmentConfig[k]?.target||0,2)}</small></div>${select('equipment',k)}</div>`).join('');
  openModal(modalShell('ARTIGIANATO · ATTREZZATURE','Priorità delle attrezzature',`<p>Definisci la priorità secondaria delle singole attrezzature. La priorità generale resta nel pannello Lavori degli artigiani.</p><div class="craft-list">${rows||'<p>Nessuna attrezzatura disponibile.</p>'}</div><div class="modal-actions"><button class="btn-outline" id="backToCraftDirective">← Lavori degli artigiani</button><button class="btn-main" data-close="1">Conferma</button></div>`));
 }
@@ -67,12 +185,54 @@ function showPeopleNeeds(){
  const row=(name,have,need,note)=>`<div class="craft-line"><div><strong>${name}</strong><small>${note}</small></div><b>${fmt(have,1)} / ${fmt(need,1)}</b></div>`;
  openModal(modalShell('COMUNITÀ','Bisogni del popolo',`<p>Quadro riassuntivo dei bisogni materiali correnti della comunità.</p><div class="craft-list">${row('Cibo',food,ration,'Scorta disponibile / fabbisogno di un’alba')}${row('Indumenti',clothes,pop,'Copertura equivalente / popolazione')}${row('Abitazioni',housing,pop,'Capacità complessiva / popolazione')}</div><div class="modal-actions"><button class="btn-main" data-close="1">Chiudi</button></div>`));
 }
-function showExtractionDirective(){
- const inhabitants=Object.values(S.regions).filter(r=>r.pop>0);
- const scopeText=inhabitants.length>1?'Tutti gli insediamenti':'Insediamento attivo';
- const h=modalShell('DIRETTIVA · ESTRAZIONE','Materiali da estrarre',`<p>Imposta la priorità dei materiali che la comunità sa riconoscere e può realmente cercare. <strong>—</strong> disattiva una risorsa. </p><div class="craft-list">${extractionPriorityHtml()}</div>${techPiePanel('Proporzione dei materiali estratti',techProductionRows('extraction'),'materiali',scopeText)}<div class="modal-actions"><button class="btn-main" data-close="1">Conferma</button></div>`);
- openModal(h);
+function saltProductionStatus(r){
+ const pref=SaltEvaporationEngine.settings(r),b=r.saltResearch?.production?.active,last=r.civ?.last||{};
+ const general=EconomicVBA.priority(effectivePriorities(r.id).produzione),quota=Number.isFinite(last.workPlan?.planned?.produzione)?last.workPlan.planned.produzione:null;
+ const labels={preparation:'Preparazione',waiting:'Attesa del sole',heating:'Riscaldamento',collection:'Pronta per la raccolta'};
+ const blocked=!pref.priority?'Lavorazione inattiva':!general?'Professione inattiva':WorkCustom.rule('produzione')==='nessuno'?'Professione vietata':(b?.method||pref.method)==='fuoco'&&(r.wood||0)<=0?'In attesa di legna':null;
+ const status=b?.phase==='waiting'?'Attesa del sole':b?(blocked?'Sospesa · '+blocked:(b.suspended?'Sospesa · ':'')+(labels[b.phase]||'Lotto già impegnato')):blocked||'In attesa di lavoro';
+ const required=SaltEvaporationEngine.productionDemand(r,S.day);
+ let reason='';
+ if(b?.phase==='waiting')reason='L’acqua evapora senza trattenere lavoratori. La raccolta richiederà lavoro dopo l’attesa.';
+ else if(!pref.priority)reason='Lavorazione sospesa: priorità interna inattiva; i progressi restano conservati.';
+ else if(!general)reason='La professione Produzione è inattiva: assegna una priorità nei lavori della comunità.';
+ else if(WorkCustom.rule('produzione')==='nessuno')reason='La professione è vietata dalla consuetudine: nessun lavoro viene assegnato.';
+ else if((b?.method||pref.method)==='fuoco'&&(r.wood||0)<=0)reason='Manca legna: il riscaldamento resta sospeso, senza passaggio automatico al sole.';
+ else if(quota===null)reason='Nessuna quota produttiva ancora registrata: attendi un’alba con le nuove direttive.';
+ else if(quota<=0)reason='Nessun lavoro assegnato a Produzione nell’ultima alba: verifica consuetudini e altre priorità.';
+ else reason='Il lavoro disponibile fa avanzare la fase anche parzialmente; nessuna soglia di tre lavoratori all’avvio.';
+ return {pref,b,last,general,quota,required,status,reason};
 }
+function saltProductionPanel(regionId=null){
+ if(!SaltEvaporationEngine.known())return '';
+ return Object.values(S.regions).filter(r=>(!regionId||r.id===regionId)&&SaltEvaporationEngine.source(r)).map(r=>{
+  const {pref,b,last,general,quota,required,status,reason}=saltProductionStatus(r);
+  const produced=last.saltEvaporation?.produced||0;
+  return `<details class="region-block mc-region-details mc-salt-production"><summary><strong>Produzione del sale per evaporazione</strong> · ${esc(displayName(r.id))} · ${esc(status)}${produced>0?' · Prodotte '+fmt(produced,3)+' unità nell’ultima alba':''}</summary><div class="mc-region-body">
+  ${b?'<p>Il lotto avviato continua '+(b.method==='fuoco'?'con il fuoco':'al sole')+'. Un cambio di metodo vale solo per il prossimo lotto.</p>':''}
+  <label>Metodo <select class="modal-select" data-evap-method="${esc(r.id)}">${[['sole','Al sole'],['fuoco','Con il fuoco']].map(([id,label])=>`<option value="${id}" ${pref.method===id?'selected':''}>${label}</option>`).join('')}</select></label>
+  <label>Priorità all’interno di Produzione <select class="modal-select" data-evap-priority="${esc(r.id)}">${[0,1,2,3,4].map(v=>`<option value="${v}" ${pref.priority===v?'selected':''}>${v||'Inattiva'}</option>`).join('')}</select></label>
+  <p class="option-desc">Priorità della professione Produzione: ${general||'Inattiva'}. La priorità interna ripartisce il lavoro già assegnato alla professione; non lo aumenta. Al suo interno, 1 ha precedenza maggiore.</p>
+  <p data-salt-production-reason>${esc(reason||('Lotto già impegnato; conclusione dell’evaporazione all’alba '+b.finishDay+'.'))}</p>
+  <p class="option-desc" data-salt-production-figures>Stima con le priorità attuali sul lavoro dell’ultima alba: ${quota===null?'non registrata':fmt(quota,2)} · lavoro residuo della fase: ${fmt(required,2)}. ${pref.method==='fuoco'?'Il riscaldamento consuma legna in proporzione al lavoro eseguito.':'La raccolta segue dieci albe di attesa dalla preparazione completata.'}</p>
+  <p class="option-desc">Ultima alba: sale solido estratto ${fmt(last.extractionByType?.sale||0,3)} · sale da evaporazione ${fmt(produced,3)} · usato per pasti e trattamenti ${fmt(last.saltEvaporation?.consumed||0,3)}. Scorta reale: ${fmt(r.salt||0,3)}.</p></div></details>`;
+ }).join('');
+}
+document.addEventListener('change',e=>{
+ const id=e.target?.dataset?.evapMethod||e.target?.dataset?.evapPriority;if(!id)return;
+ const r=S.regions[id];if(!SaltEvaporationEngine.known()||!SaltEvaporationEngine.source(r))return;
+ const p={...r.saltProduction};
+ if(e.target.dataset.evapMethod){if(!['sole','fuoco'].includes(e.target.value))return;p.method=e.target.value;}
+ else{const n=Number(e.target.value);if(![0,1,2,3,4].includes(n))return;p.priority=n;}
+ r.saltProduction=p;save();
+ const panel=e.target.closest('.mc-salt-production');if(panel){
+  const template=document.createElement('template');template.innerHTML=saltProductionPanel(r.id);
+  for(const selector of ['summary','[data-salt-production-reason]','[data-salt-production-figures]']){
+   const current=panel.querySelector(selector),fresh=template.content.querySelector(selector);if(current&&fresh)current.innerHTML=fresh.innerHTML;
+  }
+ }
+});
+function showExtractionDirective(){showUnifiedDirective('estrazione');}
 function technicalHuntingRegion(id){
  if(!S.settings.technical||reg(id)?.pop<=0)return '';
  const r=reg(id),values=r.civ?.last?.huntBySpecies||{},allowed=effectiveHunt(id);
@@ -88,9 +248,9 @@ function craftRegionSettings(regionId){
  const r=reg(regionId);if(!r||r.pop<=0)return '<div class="notice">Non è presente una comunità in questo territorio.</div>';
  const c=CivEngine.ensure(r),last=c.last?.equipment;
  const cats=availableCraftCategories();
- const groupSelect=key=>`<select class="modal-select" data-craft-priority="group:${key}" data-craft-region="${regionId}">${[0,1,2,3,4].map(p=>`<option value="${p}" ${c.craftGroupPriorities[key]===p?'selected':''}>${p||'—'}</option>`).join('')}</select>`;
- const header=`<p>Definisci le priorità dei quattro lavori artigiani. I dettagli delle attrezzature restano subordinati alla loro priorità principale.</p><h3 class="craft-heading">Priorità principali</h3>`;
- const select=(kind,k)=>`<select class="modal-select" data-craft-priority="${kind}:${k}" data-craft-region="${regionId}" aria-label="Priorità produzione ${CRAFT_NAMES[k]||k}">${[0,1,2,3,4].map(p=>`<option value="${p}" ${Number((kind==='equipment'?c.equipmentConfig[k]:kind==='clothing'?c.clothingConfig:c.infrastructureConfig[k]).priority)===p?'selected':''}>${p||'—'}</option>`).join('')}</select>`;
+ const groupSelect=key=>`<select class="modal-select" data-craft-priority="group:${key}" data-craft-region="${regionId}">${[0,1,2,3,4].map(p=>`<option value="${p}" ${EquipmentEngine.setting(c,'craftGroups',key)===p?'selected':''}>${p===0?'-':p}</option>`).join('')}</select>`;
+ const header=`<p>Definisci le priorità di oggetti e indumenti. I dettagli delle attrezzature restano subordinati alla loro priorità principale.</p><h3 class="craft-heading">Priorità principali</h3>`;
+ const select=(kind,k)=>`<select class="modal-select" data-craft-priority="${kind}:${k}" data-craft-region="${regionId}" aria-label="Priorità produzione ${CRAFT_NAMES[k]||k}">${[0,1,2,3,4].map(p=>`<option value="${p}" ${EquipmentEngine.setting(c,kind==='equipment'?'equipment':kind==='clothing'?'craftGroups':'infrastructure',kind==='clothing'?'clothing':k)===p?'selected':''}>${p===0?'-':p}</option>`).join('')}</select>`;
  const rows=cats.map(k=>{
   const stock=Number(c.tools[k])||0,produced=Number(last?.equipmentProduction?.[k])||0;
   const extra=S.settings.technical?` · Prodotte nell'ultimo giorno ${fmt(produced,3)}`:'';
@@ -118,15 +278,9 @@ function craftRegionSettings(regionId){
  const emergency=c.last?.emergencyShelters;
  const coldStatus=`<div class="notice"><strong>Protezione dal freddo</strong><div>Fabbisogno stagionale: ${fmt(needed,1)} unità equivalenti · disponibili ${fmt(available,1)}.</div><div>Protezione dagli indumenti: ${fmt((thermal?.clothingProtection||0)*100,0)}% · Protezione abitativa: ${fmt((thermal?.housingProtection||0)*100,0)}%.</div><div>Esposizione accumulata: ${thermal?.debt>5?'Alta':thermal?.debt>1?'Moderata':'Bassa'}.</div><div>Ripari improvvisati: ${fmt(emergency?.capacity||0,1)} persone protette · lavoro sottratto ${fmt(emergency?.workUsed||0,2)}.</div></div>`;
  const clothes=`<div class="modal-rule"></div><h3 class="craft-heading">Indumenti</h3><p>La produzione segue la priorità principale.</p><div class="craft-line"><div><strong>Materiali animali</strong><small>${S.settings.technical?`${fmt(r.animalMaterial||0,2)} su ${fmt(r.material||0,2)} Materiali totali`:craftingStockDescription(r.animalMaterial||0)}</small></div></div><div class="craft-line"><div><strong>Indumenti rudimentali</strong><small>${S.settings.technical?`${fmt(c.clothing?.rudimentary||0,2)} · Protezione di base`:`In stock: ${fmt(c.clothing?.rudimentary||0,2)}`}</small></div></div>${ClothingEngine.sewingKnown()?`<div class="craft-line"><div><strong>Indumenti cuciti</strong><small>${S.settings.technical?fmt(c.clothing?.sewn||0,2):`In stock: ${fmt(c.clothing?.sewn||0,2)}`}</small></div></div>`:""}${S.settings.technical?`<div class="craft-line"><div><strong>Copertura della comunità</strong><small>${fmt(distribution.covered,1)} protetti · ${fmt(distribution.uncovered,1)} senza indumenti · ${fmt(lastClothes?.produced||0,2)} prodotti nell'ultima alba</small></div></div>`:""}`;
- return header+`<div class="craft-line"><strong data-open-equipment="1" role="button" tabindex="0" style="text-decoration:underline;cursor:pointer">Attrezzature</strong>${groupSelect('equipment')}</div>`+equipmentDetails+`<div class="craft-line"><strong>Indumenti</strong>${groupSelect('clothing')}</div>`+shelterDetails+housingDetails+housingExpanded+researchSection+coldStatus+clothes+recent+techPiePanel('Proporzione delle attrezzature prodotte',techProductionRows('craft',regionId),'attrezzature',displayName(regionId));
+ return header+`<div class="craft-line"><strong data-open-equipment="1" role="button" tabindex="0" style="text-decoration:underline;cursor:pointer">Attrezzature</strong>${groupSelect('equipment')}</div>`+equipmentDetails+`<div class="craft-line"><strong>Indumenti</strong>${groupSelect('clothing')}</div>`+researchSection+coldStatus+clothes+recent+techPiePanel('Proporzione delle attrezzature prodotte',techProductionRows('craft',regionId),'attrezzature',displayName(regionId));
 }
-function showCraftDirective(preferred=null){
- const inhabited=Object.values(S.regions).filter(r=>r.pop>0);
- const chosen=inhabited.some(r=>r.id===preferred)?preferred:inhabited.some(r=>r.id===ui.selected)?ui.selected:inhabited[0]?.id;
- const chooser=inhabited.length>1?`<label for="craftRegionSelect">Insediamento</label><select id="craftRegionSelect" class="modal-select">${inhabited.map(r=>`<option value="${r.id}" ${r.id===chosen?'selected':''}>${esc(displayName(r.id))}</option>`).join('')}</select>`:`<div class="region-data"><span>Insediamento</span><strong>${chosen?esc(displayName(chosen)):'Nessuno'}</strong></div>`;
- const body=chooser+`<div id="craftSettings">${chosen?craftRegionSettings(chosen):'<div class="notice">Nessun insediamento abitato.</div>'}</div><div class="modal-actions"><button class="btn-main" data-close="1">Conferma</button></div>`;
- openModal(modalShell('DIRETTIVA · ARTIGIANATO','Lavori degli artigiani',body));
-}
+function showCraftDirective(preferred=null){showUnifiedDirective('artigianato');}
 function setCraftPriority(regionId,kind,key,priority){
  const r=reg(regionId),isEquipment=kind==='equipment',isInfra=kind==='infra',isClothing=kind==='clothing',isGroup=kind==='group';
  if(!r||r.pop<=0||!Number.isInteger(priority)||priority<0||priority>4)return false;
@@ -135,7 +289,9 @@ function setCraftPriority(regionId,kind,key,priority){
  if(!isEquipment&&!isInfra&&!isClothing&&!isGroup)return false;
  const c=CivEngine.ensure(r),cfg=isGroup&&['equipment','clothing','ripari','abitazioni'].includes(key)?c.craftGroupPriorities:isEquipment?c.equipmentConfig[key]:isClothing&&key==='indumenti'?c.clothingConfig:isInfra?c.infrastructureConfig[key]:null;
  if(!cfg)return false;
- if(isGroup)cfg[key]=priority;else cfg.priority=priority;save();return true;
+ const section=isGroup?(['ripari','abitazioni'].includes(key)?'constructionGroups':'craftGroups'):isEquipment?'equipment':isInfra?'infrastructure':'craftGroups';
+ const field=isClothing?'clothing':key;
+ if(!EquipmentEngine.setDirective(c,section,field,priority))return false;save();return true;
 }
 
 function socialExperiencePanel(){
@@ -163,7 +319,7 @@ function socialExperiencePanel(){
   <p><strong>Scarsità:</strong> ${x.scarcityDays} albe · <strong>Morti naturali:</strong> ${fmtNum(x.deaths.natural)} · <strong>Fame:</strong> ${fmtNum(x.deaths.hunger)} · <strong>Esposizione:</strong> ${fmtNum(x.deaths.exposure)}</p>
   <p><strong>Incontri con fauna pericolosa presso campi e attività esterne:</strong> ${x.predatorIncidents?.encounters||0} · <strong>Feriti:</strong> ${x.predatorIncidents?.injured||0} · <strong>Morti:</strong> ${x.predatorIncidents?.dead||0} · <strong>Incontri in spedizione:</strong> ${x.predatorIncidents?.expeditionEncounters||0}</p>${S.settings.technical?`<p><strong>Luoghi:</strong> campo ${x.predatorIncidents?.locations?.campo?.encounters||0}, Raccolta ${x.predatorIncidents?.locations?.raccolta?.encounters||0}, Caccia ${x.predatorIncidents?.locations?.caccia?.encounters||0}</p>`:''}
   <p><strong>Spedizioni concluse:</strong> ${x.expeditions.completed} · <strong>Partecipanti non rientrati:</strong> ${fmtNum(x.expeditions.lost)} · <strong>Migrazioni concluse:</strong> ${x.migrations.completed}</p>
-  ${x.latestContext?`<p><strong>Ultimo contesto culturale scelto:</strong> ${esc(x.latestContext.description||'—')}. ${esc(x.latestContext.justification||'')}</p>`:''}
+  ${x.latestContext?`<p><strong>Ultimo contesto culturale scelto:</strong> ${esc(x.latestContext.description===0?'-':n)}. ${esc(x.latestContext.justification||'')}</p>`:''}
   </details>`;
  }
  return `<h3 class="craft-heading">Memoria delle esperienze</h3><div class="social-identity experience-panel"><small>${esc(period)}</small>${stories}${tech}</div>`;
@@ -193,7 +349,7 @@ function showSociety(){const so=S.social=SocialEngine.normalize(S.social),inst=s
   const stockCustom=S.stockTradition?.originDone&&S.stockTradition.originChoice!=='partita-precedente'?`<h3 class="craft-heading">La memoria delle provviste</h3><div class="social-identity"><small>Consuetudine alimentare · ${esc(dateText(S.stockTradition.originDay||1))}</small><h3>${esc(StockEngine.label(S.stockTradition.originChoice))}</h3><p>Il desiderio di prepararsi a una futura scarsità ha guidato la prima decisione su come conservare il cibo. La regola è stata riconosciuta dalla comunità e può essere modificata nelle Direttive.</p><p class="belief-status">Le quattro politiche delle scorte sono state spiegate alla comunità e possono essere cambiate nelle Politiche. Il cibo protetto è una parte registrata del magazzino, accantonata progressivamente e soggetta a deterioramento.</p></div>`:'';
  const foodLaw=S.foodCustom?.decided?`<h3 class="craft-heading">Il diritto alle razioni</h3><div class="social-identity"><small>Consuetudine di distribuzione · ${esc(dateText(S.foodCustom.day||1))}</small><h3>${esc(FoodDistributionEngine.label(S.foodCustom.rule))}</h3><p>${esc(FoodDistributionEngine.RULES[S.foodCustom.rule].description)}</p><p class="belief-status">La regola entra in vigore quando le provviste non bastano; la quantità di Cibo non aumenta e le scorte protette restano soggette alla politica scelta nelle Politiche.${so.collectiveChoice?.effect?.type==='garanzia_razione'?` La consuetudine «L’Uno e i Molti» prevede inoltre una prima quota comune fino al ${fmt(100*so.collectiveChoice.effect.floor,0)}% del fabbisogno, prima di applicare la precedenza alimentare.`:so.collectiveChoice?.effect?.type==='priorita_cacciatori'?' La consuetudine «L’Uno e i Molti» dà precedenza ai cacciatori assegnati nell’alba, poi segue il diritto alimentare generale.':''}</p></div>`:'';
  const philosophyPanel=`<h3 class="craft-heading">Orientamenti culturali</h3><div class="social-identity"><p class="social-axis-legend">I due estremi rappresentano orientamenti differenti, non un valore positivo o negativo. L’indicatore mostra la posizione attuale della civiltà.</p>${philosophyRows}</div>`;
- const workPriorityWords={raccolta:'alla raccolta',caccia:'alla caccia',artigianato:'all’artigianato',estrazione:'all’estrazione'};
+ const workPriorityWords={raccolta:'alla raccolta',caccia:'alla caccia',artigianato:'all’artigianato',estrazione:'all’estrazione',produzione:'alla produzione',costruzione:'alla costruzione'};
  const trial=so.workTrial?`<div class="social-identity"><small>Prima questione comune · ${esc(dateText(so.workTrial.day))}</small><h3>La ripartizione del lavoro</h3><p>${so.workTrial.changed?`La comunità ha affrontato una delle prime scelte sulla divisione degli incarichi, decidendo di dare precedenza ${esc(workPriorityWords[so.workTrial.choice]||'a una delle attività quotidiane')}.`: 'Di fronte alle diverse esigenze del campo, la comunità ha scelto di conservare la distribuzione del lavoro già in uso.'}</p><p class="belief-status">La scelta diventa parte della storia del gruppo; i risultati continueranno a dipendere dalle persone effettivamente impegnate e dalle risorse disponibili.</p></div>`:'';
  const active=so.questions.filter(q=>['attesa','negoziazione','contestata'].includes(q.status));
  const issues=active.length?`<h3 class="craft-heading">Questioni sociali</h3>${active.map(q=>`<div class="social-identity"><strong>Ripartizione degli incarichi</strong><p>${q.status==='attesa'?'Una scelta lavorativa può essere oggetto di osservazioni.':q.status==='negoziazione'?'Una proposta di compromesso attende risposta.':'La direttiva è stata mantenuta nonostante il dissenso.'}</p><small>Origine: ${esc(dateText(q.originDay))}${Number.isFinite(q.moraleImpact)?` · Morale: ${Number(q.moraleImpact).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})} punti`:''}</small></div>`).join('')}`:'';
@@ -214,10 +370,13 @@ function showDismantleShelters(){
  const body=description+extra+'<label for="shelterDismantleSelect">Posti riparo da smontare progressivamente</label><select class="modal-select" id="shelterDismantleSelect" data-shelter-dismantle="'+esc(r.id)+'">'+options.map(n=>'<option value="'+n+'" '+(Math.abs(reserved-n)<.001?'selected':'')+'>'+ (n===0?'Nessuno':fmt(n,0)+' posti')+'</option>').join('')+'</select><div class="notice">Smontare i ripari ridurrà la protezione abitativa prima di un eventuale trasferimento. Il lavoro verrà svolto nelle albe successive nei limiti delle persone disponibili.</div><div class="modal-actions"><button class="btn-main" data-close="1">Conferma</button></div>';
  openModal(modalShell('AZIONE · INSEDIAMENTO','Smontaggio dei ripari',body));
 }
-function showDirective(kind){if(kind==='smontaggio'){showDismantleShelters();return;}if(kind==='consuetudini-lavoro'){WorkCustom.show();return;}if(kind==='societa'){showSociety();return;}if(kind==='cure'||kind==='politiche'){showPolicies();return;}let h='';if(kind==='raccolta'){const camps=Object.values(S.regions).filter(r=>r.pop>0),gatherRows=Object.entries(GOODS).map(([id,label])=>{const collected=camps.reduce((n,r)=>n+(Number(r.civ?.last?.harvestByType?.[id])||0),0),stock=camps.reduce((n,r)=>n+(id==='commestibile'?Number(r.food)||0:id==='foraggio'?Number(r.forage)||0:id==='legname'?Number(r.wood)||0:Number(r.medicinal)||0),0);return `<tr><td>${label}</td><td style="text-align:right">${fmt(collected,2)}</td><td style="text-align:right">${fmt(stock,2)}</td></tr>`;}).join('');h=modalShell('DIRETTIVA · RACCOLTA','Cosa raccogliere',`<p>Stabilisci l’ordine delle risorse. Il valore — esclude completamente la risorsa dalla raccolta.</p><div class="directive-grid">${Object.entries(GOODS).map(([id,l])=>`<label>${l}</label><select class="modal-select" data-harvest="${id}">${[0,1,2,3,4].map(v=>`<option value="${v}" ${S.harvest[id]==v?'selected':''}>${v||'—'}</option>`).join('')}</select>`).join('')}</div><table class="mc-table" style="width:100%;margin-top:12px"><thead><tr><th>Risorsa</th><th>Raccolto ultima alba</th><th>Stock</th></tr></thead><tbody>${gatherRows}</tbody></table><div class="notice">Le risorse disponibili ricevono una quota proporzionale alla priorità scelta: 1 ha il doppio del peso di 2. Anche durante una scarsità il cibo non prevale automaticamente sul Legname. Se mancano lavoratori o risorse, la produzione può comunque essere nulla.</div>${techPiePanel('Proporzione delle risorse raccolte',techProductionRows('harvest'),'unità di risorsa')}<div class="modal-actions"><button class="btn-main" data-close="1">Conferma</button></div>`);
+function showDirective(kind){if(WORK_NAMES.includes(kind)){showUnifiedDirective(kind);return;}showLegacyDirective(kind);}
+function showLegacyDirective(kind){if(kind==='smontaggio'){showDismantleShelters();return;}if(kind==='consuetudini-lavoro'){WorkCustom.show();return;}if(kind==='societa'){showSociety();return;}if(kind==='cure'||kind==='politiche'){showPolicies();return;}let h='';if(kind==='raccolta'){const camps=Object.values(S.regions).filter(r=>r.pop>0),gatherRows=Object.entries(GOODS).map(([id,label])=>{const collected=camps.reduce((n,r)=>n+(Number(r.civ?.last?.harvestByType?.[id])||0),0),stock=camps.reduce((n,r)=>n+(id==='commestibile'?Number(r.food)||0:id==='foraggio'?Number(r.forage)||0:id==='legname'?Number(r.wood)||0:Number(r.medicinal)||0),0);return `<tr><td>${label}</td><td style="text-align:right">${fmt(collected,2)}</td><td style="text-align:right">${fmt(stock,2)}</td></tr>`;}).join('');h=modalShell('DIRETTIVA · RACCOLTA','Cosa raccogliere',`<p>Stabilisci l’ordine delle risorse. Il valore — esclude completamente la risorsa dalla raccolta.</p><div class="directive-grid">${Object.entries(GOODS).map(([id,l])=>`<label>${l}</label><select class="modal-select mc-priority-select" data-harvest="${id}">${[0,1,2,3,4].map(v=>`<option value="${v}" ${S.harvest[id]==v?'selected':''}>${v||'—'}</option>`).join('')}</select>`).join('')}</div><table class="mc-table" style="width:100%;margin-top:12px"><thead><tr><th>Risorsa</th><th>Raccolto ultima alba</th><th>Stock</th></tr></thead><tbody>${gatherRows}</tbody></table><div class="notice">Le risorse disponibili ricevono una quota proporzionale alla priorità scelta: 1 ha il doppio del peso di 2. Anche durante una scarsità il cibo non prevale automaticamente sul Legname. Se mancano lavoratori o risorse, la produzione può comunque essere nulla.</div>${techPiePanel('Proporzione delle risorse raccolte',techProductionRows('harvest'),'unità di risorsa')}<div class="modal-actions"><button class="btn-main" data-close="1">Conferma</button></div>`);
+ }else if(kind==='produzione'){showProductionDirective();return;
+ }else if(kind==='costruzione'){showConstructionDirective();return;
  }else if(kind==='artigianato'){showCraftDirective();return;
   }else if(kind==='estrazione'){showExtractionDirective();return;
-  }else if(kind==='caccia'){let species=new Set();for(const d of REGION_DEFS)if(reg(d.id).known>=2)faunaVisibile(d,reg(d.id)).forEach(x=>species.add(x));h=modalShell('DIRETTIVA · CACCIA','Priorità delle specie',`<p>Assegna una priorità alle specie <strong>riconosciute in passato</strong>: <strong>1 = alta</strong>, <strong>4 = bassa</strong>, <strong>— = esclusa</strong>. Sono preferenze <strong>generali della civiltà</strong>, valide dove la specie viene realmente trovata. Non sono un elenco degli animali oggi presenti.</p><div class="directive-grid">${[...species].sort((a,b)=>a.localeCompare(b,'it')).map(sp=>`<label>${esc(sp)}<small class="hunt-evidence">${esc(huntSharedEvidence(sp))}</small></label><select class="modal-select" data-hunt-priority="${esc(sp)}" aria-label="Priorità caccia ${esc(sp)}">${[0,1,2,3,4].map(v=>`<option value="${v}" ${huntPriority(S.hunt[sp])===v?'selected':''}>${v||'—'}</option>`).join('')}</select>`).join('')}</div>${CommunitySignals.byCategory('hunting')}<div class="notice">Un avvistamento resta nella memoria anche se gli animali si sono spostati o sono scomparsi: nessuna preda viene abbattuta se non vive più nella regione. La comunità non conosce automaticamente le popolazioni attuali. Per una singola regione usa le direttive locali.</div>${techPiePanel('Proporzione delle specie cacciate',techProductionRows('hunt'),'esemplari')}<div class="modal-actions"><button class="btn-main" data-close="1">Conferma</button></div>`);
+  }else if(kind==='caccia'){let species=new Set();for(const d of REGION_DEFS)if(reg(d.id).known>=2)faunaVisibile(d,reg(d.id)).forEach(x=>species.add(x));h=modalShell('DIRETTIVA · CACCIA','Priorità delle specie',`<p>Assegna una priorità alle specie <strong>riconosciute in passato</strong>: <strong>1 = alta</strong>, <strong>4 = bassa</strong>, <strong>— = esclusa</strong>. Sono preferenze <strong>generali della civiltà</strong>, valide dove la specie viene realmente trovata. Non sono un elenco degli animali oggi presenti.</p><div class="directive-grid">${[...species].sort((a,b)=>a.localeCompare(b,'it')).map(sp=>`<label>${esc(sp)}<small class="hunt-evidence">${esc(huntSharedEvidence(sp))}</small></label><select class="modal-select mc-priority-select" data-hunt-priority="${esc(sp)}" aria-label="Priorità caccia ${esc(sp)}">${[0,1,2,3,4].map(v=>`<option value="${v}" ${huntPriority(S.hunt[sp])===v?'selected':''}>${v||'—'}</option>`).join('')}</select>`).join('')}</div>${CommunitySignals.byCategory('hunting')}<div class="notice">Un avvistamento resta nella memoria anche se gli animali si sono spostati o sono scomparsi: nessuna preda viene abbattuta se non vive più nella regione. La comunità non conosce automaticamente le popolazioni attuali. Per una singola regione usa le direttive locali.</div>${techPiePanel('Proporzione delle specie cacciate',techProductionRows('hunt'),'esemplari')}<div class="modal-actions"><button class="btn-main" data-close="1">Conferma</button></div>`);
   }else if(kind==='coltivazione'){
    const inhabited=REGION_DEFS.filter(d=>reg(d.id).pop>0);
    const regionId=inhabited.some(d=>d.id===ui.selected)?ui.selected:inhabited[0]?.id;
@@ -311,7 +470,9 @@ function abandonedReturnEvent(p){
  return {title:declared?.title||'Il campo abbandonato',text:declared?.text||`Il gruppo è tornato in ${displayName(g.from)}, ma la comunità non è più qui. Può ristabilire il campo oppure affrontare un nuovo viaggio verso ${displayName(g.target)}.`,choices:selected};
 }
 function resolveAbandonedReturn(choice,p){const g=p.group,old=reg(g.from);if(!old)return;const tools=g.tools||{};if(choice===0){CivEngine.receivePeople(old,g.people,g.ageManifest,Math.max(0,S.day-(g.started||S.day)));addToolCargo(CivEngine.ensure(old),tools);if(g.eventObservations)commitExpeditionEventObservations({eventObservations:g.eventObservations});old.abandonedTo=null;if(!movementNotice('camp-restored',{origin:g.from,destination:g.from,region:g.from,detail:`${g.people} persone scelgono di rimanere e ristabiliscono il vecchio campo.`}))note('cronaca','Il vecchio campo viene ristabilito',`${g.people} persone scelgono di rimanere in ${displayName(g.from)}.`,g.from);}else{const target=reg(g.target),route=target?moveRoute(g.from,g.target,g.people,true):null,days=route?.days||0;if(!route)return;
- const food=Math.min(Math.max(0,Number(old.food)||0),g.people*CARGO_LIMIT_PER_PERSON),need=Math.ceil(g.people*days*MOVE_RATION),ratio=need>0?clamp(food/need,0,1):1,survivors=Math.max(0,Math.floor(g.people*(((S.unifiedCatalog?.events?.find(x=>x.id==='campo-abbandonato')?.returnSurvival?.minimumPercent??35)/100)*(1-ratio)+ratio)));old.food=Math.max(0,old.food-food);S.migrations.push({from:g.from,to:g.target,people:g.people,ageManifest:g.ageManifest,started:g.started||S.day,survivors,hungerLoss:g.people-survivors,cargo:{food,wood:0,forage:0,material:0,medicinal:0},tools,founding:target?.pop<=0,total:false,forced:true,reunion:true,eventObservations:g.eventObservations||[],route,travelDays:days,end:S.day+days});note('cronaca','Il gruppo riparte',`${g.people} persone lasciano il campo vuoto per raggiungere ${displayName(g.target)}.`,g.from);}}
+ const foodManifest=FoodLotEngine.takeTravelFood(old,Math.min(FoodLotEngine.travelAvailable(old),g.people*CARGO_LIMIT_PER_PERSON));
+ if(!foodManifest)return;
+ const food=foodManifest.quantity,need=Math.ceil(g.people*days*MOVE_RATION),ratio=need>0?clamp(food/need,0,1):1,survivors=Math.max(0,Math.floor(g.people*(((S.unifiedCatalog?.events?.find(x=>x.id==='campo-abbandonato')?.returnSurvival?.minimumPercent??35)/100)*(1-ratio)+ratio)));S.migrations.push({from:g.from,to:g.target,people:g.people,ageManifest:g.ageManifest,started:g.started||S.day,survivors,hungerLoss:g.people-survivors,cargo:{food,wood:0,forage:0,material:0,medicinal:0},foodManifest,tools,founding:target?.pop<=0,total:false,forced:true,reunion:true,eventObservations:g.eventObservations||[],route,travelDays:days,end:S.day+days});note('cronaca','Il gruppo riparte',`${g.people} persone lasciano il campo vuoto per raggiungere ${displayName(g.target)}.`,g.from);}}
 function pendingEventData(){ if(!S.pending)return null;
  let e;
  if(S.pending.kind==='atlas')e=EventAdapter.event(S.pending);
@@ -347,7 +508,7 @@ function modalEvent(){
   if(ui.previousSpeed===null)ui.previousSpeed=S.speed;
   ui.resumeOnClose=false;pause();$('closeModal').hidden=true;
   const narrative=String(ev.text).split(/\n\s*\n/).map(t=>`<p>${esc(t)}</p>`).join('');
-  const h=modalShell('UNA SCOPERTA DEL POPOLO',ev.title,`<div class="belief-narrative">${narrative}</div><div class="modal-rule"></div><div class="modal-actions"><button type="button" class="btn-main" data-ack-discovery="1">Continua</button></div>`);
+  const h=modalShell(['salatura-alimenti-esito','sale-residuo-prove'].includes(S.pending.eventId)?'IL RISULTATO DELLA PROVA':'UNA SCOPERTA DEL POPOLO',ev.title,`<div class="belief-narrative">${narrative}</div><div class="modal-rule"></div><div class="modal-actions"><button type="button" class="btn-main" data-ack-discovery="1">Continua</button></div>`);
   openModal(h,'event');return;
  }
 
@@ -382,7 +543,10 @@ function modalEvent(){
  const closing=S.pending.kind==='predator-incident'?'Le persone agiranno secondo la tua scelta. Ritirarsi o trovare riparo ridurrà il pericolo, ma potrà rallentare il lavoro nei prossimi giorni. Affrontare l’animale lascerà proseguire le attività, esponendo chi interviene a maggiori rischi.':S.pending.kind==='social'&&S.pending.eventId==='institution-selection'?'La scelta stabilirà come si riconoscono le guide, lasciando intatte le direttive del giocatore. Influenzerà l’orientamento della civiltà; l’eventuale piccolo vantaggio all’apprendimento riguarda soltanto attività realmente svolte.':S.pending.kind==='social'&&S.pending.eventId==='tradition-focus'?'La scelta indica quale accordo il popolo discuterà. Non modifica ancora le regole: subito dopo deciderai se conservarlo o riformarlo.':S.pending.kind==='social'&&S.pending.eventId==='food-rights'?'Il cibo disponibile sarà ripartito per età secondo questa consuetudine. Non cambieranno né le scorte totali né le priorità del lavoro; la fame e le nascite dipenderanno dalle razioni ricevute da ciascuna fascia.':S.pending.kind==='social'&&S.pending.eventId==='stock-first-memory'?'Questa è una guida alle Politiche. Tutte le forme di conservazione saranno disponibili, ma solo quella scelta verrà applicata; potrai cambiarla manualmente. Le cure restano regolate da «Cure per tutti». Le scorte protette continuano a deteriorarsi e non vengono aperte automaticamente in caso di fame.':S.pending.kind==='social'&&['the-way-of-force','beyond-our-borders','weight-of-traditions'].includes(S.pending.eventId)?'Le parole scelte oggi potranno essere ricordate, discusse e riconsiderate dalle generazioni future.':S.pending.kind==='social'&&S.pending.eventId==='one-and-many'?'La scelta può introdurre una prima quota comune oppure una precedenza ai cacciatori effettivamente assegnati. Il resto segue il Primo Patto. Nessun cibo viene creato e nessuna direttiva viene modificata.':S.pending.kind==='social'&&S.pending.eventId==='first-pact'?'La scelta stabilirà un diritto alla distribuzione del cibo fra le fasce d’età. Le politiche delle scorte e il razionamento volontario rimangono invariati.':spiritual?'La decisione darà forma a una prima interpretazione. Le pratiche religiose, se nasceranno, saranno scelte in seguito.':'La storia non può proseguire finché non scegli. Le opzioni rischiose restano disponibili.';
  const foodChoices=['pari','giovani','adulti','fragili'];
  const foodOverrides=S.pending.kind==='social'&&S.pending.eventId==='food-rights'?(S.unifiedCatalog?.events?.find(e=>e.id==='primo-boccone')?.foodChoiceRules||{}):null;
- const h=modalShell(kicker,ev.title,`${location}${narrative}<div class="modal-rule"></div>${ev.choices.map(([title,desc,,detail],i)=>{const originalRule=foodOverrides?foodChoices[i]:null;const actualRule=originalRule?(foodOverrides[originalRule]??originalRule):null;const actualNotice=actualRule?`<span class="choice-tech">Regola alimentare effettiva: ${esc(FoodDistributionEngine.label(actualRule))}. ${esc(FoodDistributionEngine.RULES[actualRule].description)}</span>`:'';return `<button class="modal-choice" data-choice="${i}"><strong>${esc(title)}</strong><span>${esc(desc)}</span>${actualNotice}${S.settings.technical&&detail?`<span class="choice-tech">${esc(detail)}</span>`:''}</button>`;}).join('')}<p class="option-desc">${closing}</p>${SuspendedTrials.enabled(S.pending)?'<div class="modal-actions"><button type="button" class="btn-outline" data-trial-defer="1">Rimanda una prova di questo evento</button></div>':''}`);
+ const technology=ProjectCenter.record(S.pending);
+ const sharedFood=technology&&ProjectCenter.sharedSampleEvent(ev.id);
+ const available=technology?new Set(EventLab.availableChoices(technology).map(c=>c.id)):null;
+ const h=modalShell(kicker,ev.title,`${location}${narrative}<div class="modal-rule"></div>${sharedFood?ProjectCenter.sharedSampleControl(S.pending):''}${ev.choices.map(([title,desc,choiceId,detail],i)=>{if(available&&!available.has(choiceId))return '';const costs=technology?ProjectCenter.plannedCostDetails(S.pending,choiceId):'';const originalRule=foodOverrides?foodChoices[i]:null;const actualRule=originalRule?(foodOverrides[originalRule]??originalRule):null;const actualNotice=actualRule?`<span class="choice-tech">Regola alimentare effettiva: ${esc(FoodDistributionEngine.label(actualRule))}. ${esc(FoodDistributionEngine.RULES[actualRule].description)}</span>`:'';return `<button class="modal-choice${technology?' mc-tech-choice':''}" data-choice="${i}"><strong>${esc(title)}</strong><span>${esc(desc)}</span>${actualNotice}${S.settings.technical&&detail?`<span class="choice-tech">${esc(detail)}</span>`:'' }${costs}</button>`+(technology&&!sharedFood?ProjectCenter.sampleControl(S.pending,choiceId,i):'');}).join('')}${available&&available.size<ev.choices.length?'<p class="option-desc">Altre possibilità non sono attualmente praticabili.</p>':''}<p class="option-desc">${technology?'La disponibilità definitiva viene verificata quando confermi una scelta.':closing}</p>${SuspendedTrials.enabled(S.pending)?'<div class="modal-actions"><button type="button" class="btn-outline" data-trial-defer="1">'+(technology?'Rimanda evento':'Rimanda una prova di questo evento')+'</button></div>':''}`);
  openModal(h,'event');
 }
 function acknowledgeDiscovery(){
@@ -391,6 +555,8 @@ function acknowledgeDiscovery(){
  const r=S.eventLab?.ledger?.[p.ledgerId];
  if(!e||e.delivery!=='discovery'||!r||r.status!=='pending'||r.key!==p.occurrenceKey)return false;
  const next=JSON.parse(JSON.stringify(S));
+ if(e.id==='sale-residuo-prove'){const reviewed=SaltEvaporationEngine.review(next,p.saltRegionId,p.saltTrialId);if(!reviewed.ok){announce(reviewed.message);return false;}}
+ if(e.id==='salatura-alimenti-esito'){const reviewed=TechnologyAttemptEngine.review(next,'salatura-alimenti');if(!reviewed.ok){announce(reviewed.message);return false;}}
  next.eventLab.ledger[p.ledgerId]=EventSchedule59.done(r,S.day,null,'discovery');
  next.pending=null;
  try{localStorage.setItem('miociv-v162-unified-pilot-local',JSON.stringify(next));}catch(error){announce('Scoperta non confermata: impossibile salvare.');return false;}
@@ -402,8 +568,13 @@ function acknowledgeDiscovery(){
 }
 function resolveEvent(i){
  const ev=pendingEventData();if(!ev)return;const ch=ev.choices[i];if(!ch)return;
- const outcome=UnifiedEventDispatcher.resolve(S.pending,ev,i,ch);
- if(!outcome.ok){if(outcome.message)announce(outcome.message);if(SuspendedTrials.enabled(S.pending))SuspendedTrials.offer(i,outcome.message||'Requisiti insufficienti');return;}
+ const sample=document.querySelector('[data-sample-family]')||document.querySelector('[data-sample-choice="'+i+'"]');
+ const outcome=UnifiedEventDispatcher.resolve(S.pending,ev,i,sample?[...ch,sample.value]:ch);
+ if(!outcome.ok){if(sample&&outcome.message?.includes('lotto selezionato')){(S.pending.sampleChoices??={})[sample.dataset.sampleId||ch[2]]='';modalEvent();}if(outcome.message){
+  const cost=sample&&!sample.value&&!S.devMode?ProjectCenter.plannedCost(S.pending,ch[2]):null;
+  announce(cost?.recipe.sample&&outcome.message===TechnologyAttemptEngine.sampleDiagnostic(structuredClone(cost.region),cost.method)?
+   ProjectCenter.sampleNotice(cost.region,cost.method):outcome.message);
+ }if(SuspendedTrials.enabled(S.pending)&&!SuspendedTrials.whole(S.pending))SuspendedTrials.offer(i,outcome.message||'Requisiti insufficienti');return;}
  if(outcome.committed){
   // La fondazione dichiarativa apre subito il riconoscimento, senza avanzare l'alba.
   if(ev.id==='governo-fondazione'&&EventLab.evaluateNow('governo-riconoscimento')){

@@ -1,0 +1,48 @@
+name: RICERCA-02 - ricompila candidata scorte
+on:
+  push:
+    branches:
+      - candidate/ricerca02-scorte-visibili
+    paths:
+      - 'ModularizzazioneFase5/src/**'
+      - '.github/workflows/ricerca02-ricompila-scorte.yml'
+permissions:
+  contents: write
+jobs:
+  rebuild:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Ricompila dai sorgenti e aggiorna manifest
+        working-directory: ModularizzazioneFase5
+        run: |
+          python3 tools/build.py
+          python3 - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          p=Path('manifest.json')
+          m=json.loads(p.read_text(encoding='utf-8'))
+          data=Path(m['output']).read_bytes()
+          m['release_sha256']=hashlib.sha256(data).hexdigest()
+          m['release_bytes']=len(data)
+          m['release_status']='Candidata RICERCA-02: scorte visibili e resoconti corretti'
+          m['release_note']='Ricompilata dai 282 frammenti: visibilità progressiva delle risorse, sale nelle scorte e titolo esito non duplicato.'
+          p.write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+          PY
+          python3 tools/build.py --strict-release --check
+          python3 tools/test_integrita.py
+      - name: Verifica contratti
+        working-directory: ModularizzazioneFase5
+        run: node tools/test_contratti_motori.cjs
+      - name: Pubblica HTML e manifest sul branch candidato
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add ModularizzazioneFase5/manifest.json ModularizzazioneFase5/dist/MioCiv_RICERCA02_SALE_PASTI_CANDIDATO_2026-11-06.html
+          if ! git diff --cached --quiet; then
+            git commit -m 'build(ricerca02): ricompila HTML dopo correzioni scorte'
+            git push
+          fi

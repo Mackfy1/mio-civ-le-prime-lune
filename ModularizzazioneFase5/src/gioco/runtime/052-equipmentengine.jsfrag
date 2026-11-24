@@ -1,6 +1,33 @@
 const EquipmentEngine={
   keys:['raccolta','coltivazione','caccia','pesca','allevamento','artigianato','esplorazione','estrazione'],
   infra:['ripari','abitazioni','consolidate','specializzate','stoccaggio','contenimento'],
+  directiveDefaults(){return {
+    craftGroups:{equipment:1,clothing:0},equipment:Object.fromEntries(this.keys.map(k=>[k,1])),
+    constructionPolicy:{new:1,maintenance:0},constructionGroups:{ripari:1,abitazioni:1,depositi:1},
+    infrastructure:Object.fromEntries(this.infra.map(k=>[k,EXCEL_CIV_MODEL.infrastructure[k].priority])),repairBuildings:Object.fromEntries(this.infra.map(k=>[k,EXCEL_CIV_MODEL.infrastructure[k].priority]))};},
+  globalSetting(section,key){const fallback=this.directiveDefaults()[section]?.[key]??0;
+    return clamp(Number(S.workDirectives?.[section]?.[key]??fallback),0,4);},
+  setting(c,section,key){return clamp(Number(c?.directiveOverrides?.[section]?.[key]??this.globalSetting(section,key)),0,4);},
+  setDirective(c,section,key,value){
+    if(!Object.hasOwn(this.directiveDefaults()[section]||{},key))return false;
+    if(value!=='inherit'&&(!Number.isInteger(Number(value))||Number(value)<0||Number(value)>4))return false;
+    if(c){this.ensure(c);const row=(c.directiveOverrides[section]??={});if(value==='inherit')delete row[key];else row[key]=Number(value);}
+    else{if(value==='inherit')return false;((S.workDirectives??={})[section]??={})[key]=Number(value);}
+    return true;
+  },
+  migrateRepairDirectives(state){
+    if(state.constructionRepairVersion===1)return;
+    state.workDirectives??={};const general=state.workDirectives.infrastructure||{};
+    const repairs=state.workDirectives.repairBuildings??={};
+    for(const key of this.infra)if(!Object.hasOwn(repairs,key))repairs[key]=general[key]??this.directiveDefaults().infrastructure[key];
+    for(const r of Object.values(state.regions||{})){
+      if(!r.civ)continue;this.ensure(r.civ);const old=r.civ.directiveOverrides.infrastructure||{};
+      for(const key of this.infra)if(Object.hasOwn(old,key)){
+        const row=r.civ.directiveOverrides.repairBuildings??={};if(!Object.hasOwn(row,key))row[key]=old[key];
+      }
+    }
+    state.constructionRepairVersion=1;
+  },
   ensure(c){
     if(!c.tools)c.tools={};
     for(const k of this.keys)c.tools[k]=Math.max(0,Number(c.tools[k])||0);
@@ -16,6 +43,8 @@ const EquipmentEngine={
       c.equipmentConfig[k]={priority:Math.max(0,Number(x.priority??1)||0),wear:Math.max(0,Number(x.wear??.001)||0),
         materialCost:Math.max(0,Number(x.materialCost??1)||0),woodCost:Math.max(0,Number(x.woodCost??1)||0),bonus:Math.max(0,Number(x.bonus??.1)||0)};
     }
+    if(!c.constructionGroups||typeof c.constructionGroups!=='object')c.constructionGroups={ripari:c.craftGroupPriorities.ripari,abitazioni:c.craftGroupPriorities.abitazioni,depositi:c.craftGroupPriorities.equipment};
+    for(const k of ['ripari','abitazioni','depositi'])c.constructionGroups[k]=clamp(Math.round(Number(c.constructionGroups[k])||0),0,4);
     if(!c.infrastructure)c.infrastructure={};if(!c.buildProgress)c.buildProgress={};
     if(!c.shelterRecovery||typeof c.shelterRecovery!=='object')c.shelterRecovery={wood:0,material:0};
     for(const key of ['wood','material'])c.shelterRecovery[key]=Math.max(0,Number(c.shelterRecovery[key])||0);
@@ -31,7 +60,80 @@ const EquipmentEngine={
       const progress=Math.max(0,Number(c.buildProgress[k])||0);
       c.buildProgress[k]=progress%c.infrastructureConfig[k].workLot;
     }
+    if(c.directiveInheritance!==1){
+      c.directiveOverrides={craftGroups:{equipment:c.craftGroupPriorities.equipment,clothing:c.craftGroupPriorities.clothing},
+        equipment:Object.fromEntries(this.keys.map(k=>[k,c.equipmentConfig[k].priority])),
+        constructionPolicy:{new:c.constructionPolicy?.new??1,maintenance:c.constructionPolicy?.maintenance??0},
+        constructionGroups:{...c.constructionGroups},infrastructure:Object.fromEntries(this.infra.map(k=>[k,c.infrastructureConfig[k].priority]))};
+      // Nei salvataggi precedenti non esiste la provenienza della scelta:
+      // conserva le differenze dai vecchi default, lascia ereditare i valori ordinari.
+      const defaults=this.directiveDefaults();
+      for(const [section,row] of Object.entries(c.directiveOverrides)){
+        for(const key of Object.keys(row))if(Number(row[key])===Number(defaults[section]?.[key]))delete row[key];
+        if(!Object.keys(row).length)delete c.directiveOverrides[section];
+      }
+      c.directiveInheritance=1;
+    }
+    c.directiveOverrides??={};
     return c;
+  },
+  constructionPolicy(c){return {new:this.setting(c,'constructionPolicy','new'),maintenance:this.setting(c,'constructionPolicy','maintenance')};},
+  damageSnapshot(c){return {infra:{...c.infrastructure},tech:JSON.parse(JSON.stringify(c.infrastructureByTechnique||{}))};},
+  recordDamage(c,before){
+    c.infrastructureDamage??={};
+    for(const key of this.infra){const type=ConstructionTechniqueEngine.typeForKey(key);
+      const old=type?before.tech[type]||{}:{elementary:before.infra[key]||0};
+      const now=type?c.infrastructureByTechnique?.[type]||{}:{elementary:c.infrastructure[key]||0};
+      const damage=c.infrastructureDamage[key]??={};
+      for(const technique of Object.keys(old))damage[technique]=(Number(damage[technique])||0)+Math.max(0,(old[technique]||0)-(now[technique]||0));
+    }
+  },
+  repair(r,c,budget,preview=false){
+    this.ensure(c);const result={workUsed:0,capacity:0,capacityByKey:{},woodUsed:0,materialUsed:0};
+    const factor=.25*(.5+clamp(Number(c.skills?.manualita)||0,0,100)/100);
+    let available=Math.max(0,budget)*factor;
+    for(const key of [...this.infra].sort((a,b)=>(this.setting(c,'repairBuildings',a)||99)-(this.setting(c,'repairBuildings',b)||99))){
+      if(!(this.setting(c,'repairBuildings',key)>0)||key==='ripari'&&(c.shelterDismantleTarget>0||c.shelterConstructionSuspended))continue;
+      for(const [technique,damage] of Object.entries(c.infrastructureDamage?.[key]||{})){
+        if(!(damage>0)||available<=0)continue;
+        const type=ConstructionTechniqueEngine.typeForKey(key),cfg=c.infrastructureConfig[key],recipe=ConstructionTechniqueEngine.cost(technique,type,cfg);
+        let work=Math.min(available,damage*recipe.realWorkLot/recipe.capacityLot);
+        for(const [stock,cost] of [['material',recipe.costM],['wood',recipe.costW],['fibers',recipe.costF],['clay',recipe.costC],['stone',recipe.costS]])if(cost>0)work=Math.min(work,Math.max(0,Number(r[stock])||0)/cost);
+        if(!(work>1e-10))continue;if(preview)return {workUsed:work/factor};
+        const capacity=Math.min(damage,work*recipe.capacityLot/recipe.realWorkLot);
+        for(const [stock,cost] of [['material',recipe.costM],['wood',recipe.costW],['fibers',recipe.costF],['clay',recipe.costC],['stone',recipe.costS]]){
+          const used=work*(cost||0);r[stock]=Math.max(0,(Number(r[stock])||0)-used);
+          if(stock==='material'){const animal=Math.min(Number(r.animalMaterial)||0,r.material+used);r.animalMaterial=Math.min(animal,r.material);result.materialUsed+=used;}
+          if(stock==='wood')result.woodUsed+=used;
+          if(used>0&&['clay','stone','fibers'].includes(stock)){const history=stock==='clay'?ClayEngine.ensure(r):stock==='stone'?StoneEngine.ensure(r):FiberEngine.ensure(r);history.used+=used;const target=stock==='fibers'?'infrastructure':stock==='stone'?(type||'housing'):'construction';history.usedBy[target]=(history.usedBy[target]||0)+used;}
+        }
+        if(type)InfrastructureTechniqueEngine.add(c,{type,technique,capacity});else c.infrastructure[key]+=capacity;
+        if(key==='ripari'){c.shelterRecovery.wood+=work*recipe.costW;c.shelterRecovery.material+=work*recipe.costM;}
+        c.infrastructureDamage[key][technique]=Math.max(0,damage-capacity);available-=work;result.workUsed+=work/factor;result.capacity+=capacity;result.capacityByKey[key]=(result.capacityByKey[key]||0)+capacity;
+      }
+    }
+    return result;
+  },
+  constructionDemand(r,c){
+    if(c.shelterDismantleTarget>0&&c.infrastructure?.ripari>0)return true;
+    const p=this.constructionPolicy(c),copy=structuredClone(r),civil=structuredClone(c);copy.civ=civil;
+    if(p.maintenance>0&&this.repair(copy,civil,1,true).workUsed>0)return true;
+    if(!p.new)return false;
+    const result=this.craft(copy,civil,{costruzione:1},this.prepare(civil,{}),0,'construction',true);
+    return result.artisansUsed>1e-10;
+  },
+  construct(r,c,shares,prepared,forageNeed=0){
+    const p=this.constructionPolicy(c),budget=Math.max(0,shares.costruzione||0),hasRepair=p.maintenance>0&&this.repair(structuredClone(r),structuredClone(c),1,true).workUsed>0;
+    const copy=structuredClone(r),civil=structuredClone(c);copy.civ=civil;
+    const newPossible=p.new>0&&this.craft(copy,civil,{costruzione:1},this.prepare(civil,{}),forageNeed,'construction',true).artisansUsed>1e-10;
+    const weight=(newPossible?EconomicVBA.weight(p.new):0)+(hasRepair?EconomicVBA.weight(p.maintenance):0);
+    const repairBudget=weight>0&&hasRepair?budget*EconomicVBA.weight(p.maintenance)/weight:0;
+    const maintenance=this.repair(r,c,repairBudget);
+    const newBudget=newPossible?budget-maintenance.workUsed:0;
+    const result=this.craft(r,c,{...shares,costruzione:newBudget},prepared,forageNeed,'construction');
+    result.buildersUsed=result.artisansUsed+maintenance.workUsed;result.maintenance=maintenance;
+    result.woodUsed+=maintenance.woodUsed;result.materialUsed+=maintenance.materialUsed;
+    return result;
   },
   prepare(c,shares){
     this.ensure(c);const manual=clamp(Number(c.skills?.manualita)||0,0,100);
@@ -48,6 +150,7 @@ const EquipmentEngine={
   },
   wearHousing(c,abandoned=false){
     if(!c.infrastructure)return;
+    const damageBefore=this.damageSnapshot(c);
     // Usura della capacita abitativa: ripari economici ma poco durevoli.
     const wear={ripari:TechnologyEngine.known('ripari-durevoli')?.002:.004,abitazioni:.001,consolidate:.0005,specializzate:.0003};
     for(const [kind,baseRate] of Object.entries(wear)){
@@ -55,6 +158,7 @@ const EquipmentEngine={
       c.infrastructure[kind]=Math.max(0,(Number(c.infrastructure[kind])||0)*(1-rate));if(kind==='abitazioni'&&c.infrastructureByTechnique?.housing){for(const t of Object.keys(c.infrastructureByTechnique.housing))c.infrastructureByTechnique.housing[t]=Math.max(0,(Number(c.infrastructureByTechnique.housing[t])||0)*(1-rate));InfrastructureTechniqueEngine.sync(c);}
       if(kind==='ripari'&&c.shelterRecovery){c.shelterRecovery.wood*=1-rate;c.shelterRecovery.material*=1-rate;}
     }
+    this.recordDamage(c,damageBefore);
   },
   dismantleShelters(r,c,commonWork){
     this.ensure(c);
@@ -68,6 +172,7 @@ const EquipmentEngine={
       const capacityWork=efficient?.14:.28;
       const removed=Math.min(target,commonWork/capacityWork);
       const fraction=(c.infrastructure.ripari||0)>0?removed/c.infrastructure.ripari:0;
+      for(const t of Object.keys(c.infrastructureDamage?.ripari||{}))c.infrastructureDamage.ripari[t]*=1-fraction;
       const rate=efficient?.65:.30;
       const backWood=Math.min(c.shelterRecovery.wood,c.shelterRecovery.wood*fraction)*rate;
       const backMaterial=Math.min(c.shelterRecovery.material,c.shelterRecovery.material*fraction)*rate;
@@ -83,20 +188,37 @@ const EquipmentEngine={
     if(c.shelterDismantleTarget>c.infrastructure.ripari)c.shelterDismantleTarget=c.infrastructure.ripari;
     return result;
   },
+  recordExperience(r,c,{craft,dismantling,shelterAfterWear,shelterWearToday,animalRecovered=0,rough=0}){
+    if(!c.technologyExperience||typeof c.technologyExperience!=='object')c.technologyExperience={};
+    const hx=c.technologyExperience;
+    if(hx.lastDayRecorded===S.day)return;
+    const add=(key,value)=>{hx[key]=Math.max(0,Number(hx[key])||0)+Math.max(0,Number(value)||0);};
+    const built=Math.max(0,(Number(c.infrastructure?.ripari)||0)-shelterAfterWear-(craft.maintenance?.capacityByKey?.ripari||0));
+    const dismantled=Math.max(0,Number(dismantling.removed)||0);
+    const recovered=Math.max(0,Number(dismantling.wood)||0)+Math.max(0,Number(dismantling.material)||0);
+    add('animalRecovered',animalRecovered);
+    add('roughProduced',rough);add('roughDays',rough>1e-9?1:0);
+    add('shelterBuilt',built);add('shelterWork',Math.max(0,Number(craft.infrastructureWork?.ripari)||0));
+    add('shelterDismantled',dismantled);add('dismantleDays',dismantled>1e-9?1:0);
+    add('recoveredMaterials',recovered);add('recoveryDays',recovered>1e-9?1:0);
+    add('shelterWear',shelterWearToday);
+    add('shelterOccupiedDays',r.pop>0&&(Number(c.infrastructure?.ripari)||0)>0?1:0);
+    hx.lastDayRecorded=S.day;
+  },
   infrastructureWork(cap,need,lotCapacity,lotWork,progress){
     const deficit=Math.max(0,need-cap);
     if(deficit<=0||lotCapacity<=0||lotWork<=0)return 0;
     const lots=Math.ceil(Math.max(0,deficit-1e-7)/lotCapacity);
     return Math.max(0,lots*lotWork-progress);
   },
-  craft(r,c,shares,prepared,forageNeed=0){
+  craft(r,c,shares,prepared,forageNeed=0,scope='equipment',preview=false){
     this.ensure(c);
     const priorityTasks=[],result={equipmentProduction:{},infrastructureWork:{},equipmentStock:{},infrastructureCapacity:{},
       materialUsed:0,woodUsed:0,clayUsed:0,stoneUsed:0,planningSavings:{work:0,material:0,wood:0,fibers:0,clay:0,stone:0},production:0,construction:0,constructionWork:0,artisansUsed:0,
       artisanCapacity:0,conversions:{},conversionWork:0,needInfrastructure:{},workNeededInfrastructure:{},wearLoss:{...prepared.wearLoss}};
     const manual=clamp(Number(c.skills?.manualita)||0,0,100);
-    const artisans=prepared.target.artigianato||0;
-    const perWorker=.25*(.5+manual/100)*(prepared.mult.artigianato||1);
+    const artisans=scope==='construction'?Math.max(0,shares.costruzione||0):prepared.target.artigianato||0;
+    const perWorker=.25*(.5+manual/100)*(scope==='construction'?1:(prepared.mult.artigianato||1));
     let availableWork=artisans*perWorker;result.artisanCapacity=availableWork;
     const dismantlingRequested=c.shelterConstructionSuspended===true||Boolean(c.shelterDismantleTarget>0)||Boolean(c.shelterRelocation);
     let maxP=0;
@@ -104,8 +226,8 @@ const EquipmentEngine={
       result.equipmentProduction[k]=0;
       result.equipmentStock[k]=prepared.afterWear[k];
       const need=Math.max(0,prepared.target[k]-prepared.afterWear[k]);
-      const cfg=c.equipmentConfig[k];maxP=Math.max(maxP,Math.round(cfg.priority));
-      if(S.unlocked?.[k])priorityTasks.push({kind:'equipment',key:k,need,priority:c.craftGroupPriorities.equipment,secondary:Math.round(cfg.priority),costM:cfg.materialCost,costW:cfg.woodCost});
+      const cfg=c.equipmentConfig[k],priority=this.setting(c,'equipment',k);maxP=Math.max(maxP,priority);
+      if(S.unlocked?.[k])priorityTasks.push({kind:'equipment',key:k,need,priority:this.setting(c,'craftGroups','equipment'),secondary:priority,costM:cfg.materialCost,costW:cfg.woodCost});
     }
     const higher=Math.max(0,c.infrastructure.specializzate||0)+Math.max(0,c.infrastructure.consolidate||0);
     const ordinary=Math.max(0,c.infrastructure.abitazioni||0);
@@ -124,10 +246,10 @@ const EquipmentEngine={
        k==='consolidate'?S.unlocked?.abitazioniConsolidate:
        k==='specializzate'?S.unlocked?.abitazioniSpecializzate:k==='stoccaggio'?DedicatedStorageEngine.unlocked():Boolean(S.unlocked?.infrastrutture));
       if(!permitted){result.infrastructureWork[k]=0;result.infrastructureCapacity[k]=c.infrastructure[k];result.needInfrastructure[k]=0;result.workNeededInfrastructure[k]=0;continue;}
-      const cfg=c.infrastructureConfig[k];maxP=Math.max(maxP,Math.round(cfg.priority));
+      const cfg=c.infrastructureConfig[k],priority=this.setting(c,'infrastructure',k);maxP=Math.max(maxP,priority);
       const need=k==='ripari'&&dismantlingRequested?0:this.infrastructureWork(c.infrastructure[k],needs[k],cfg.capacityLot,cfg.workLot,c.buildProgress[k]);
       const mainGroup=k==='ripari'?'ripari':['abitazioni','consolidate','specializzate'].includes(k)?'abitazioni':'equipment';
-      const tec=ConstructionTechniqueEngine.choose(r,k,cfg);priorityTasks.push({kind:'infra',key:k,need:need*(tec.workFactor||1),priority:c.craftGroupPriorities[mainGroup],secondary:Math.round(cfg.priority),costM:tec.costM,costW:tec.costW,costF:tec.costF,costC:tec.costC,costS:tec.costS,technique:tec.technique,workLot:tec.workLot,realWorkLot:tec.realWorkLot,workFactor:tec.workFactor,planned:tec.planned,baseRecipe:tec.baseRecipe,plannedRecipe:tec.plannedRecipe,capacityLot:tec.capacityLot});
+      const tec=ConstructionTechniqueEngine.choose(r,k,cfg);priorityTasks.push({kind:'infra',key:k,need:need*(tec.workFactor||1),priority:this.setting(c,'constructionGroups',mainGroup==='equipment'?'depositi':mainGroup),secondary:priority,costM:tec.costM,costW:tec.costW,costF:tec.costF,costC:tec.costC,costS:tec.costS,technique:tec.technique,workLot:tec.workLot,realWorkLot:tec.realWorkLot,workFactor:tec.workFactor,planned:tec.planned,baseRecipe:tec.baseRecipe,plannedRecipe:tec.plannedRecipe,capacityLot:tec.capacityLot});
       result.infrastructureWork[k]=0;result.infrastructureCapacity[k]=c.infrastructure[k];
       result.needInfrastructure[k]=needs[k];result.workNeededInfrastructure[k]=need;
     }
@@ -138,13 +260,13 @@ const EquipmentEngine={
     const clothingRecipe=FiberEngine.recipes.clothing[kind];
     const seasonalNeed=ClothingEngine.seasonalNeed(typeof EXCEL_REGION_MODEL!=='undefined'?EXCEL_REGION_MODEL.regions[r.id]?.clima:'Temperato',typeof seasons!=='undefined'&&typeof season==='function'?seasons[season()]:'Primavera');
     const desiredClothes=Math.max(0,r.pop*seasonalNeed-c.clothing.rudimentary-c.clothing.sewn*1.6);
-    if(c.craftGroupPriorities.clothing>0)priorityTasks.push({kind:'clothing',key:kind,need:desiredClothes,
-      priority:c.craftGroupPriorities.clothing,secondary:1,costM:cost,costW:0,costF:clothingRecipe.fibers});
-    maxP=Math.max(maxP,...Object.values(c.craftGroupPriorities));
+    if(this.setting(c,'craftGroups','clothing')>0)priorityTasks.push({kind:'clothing',key:kind,need:desiredClothes,
+      priority:this.setting(c,'craftGroups','clothing'),secondary:1,costM:cost,costW:0,costF:clothingRecipe.fibers});
+    maxP=Math.max(maxP,...['equipment','clothing'].map(k=>this.setting(c,'craftGroups',k)),...['ripari','abitazioni','depositi'].map(k=>this.setting(c,'constructionGroups',k)));
     result.clothing={kind,produced:0,usedMaterials:0,usedFibers:0,stocks:null};
     let material=Math.max(0,r.material),wood=Math.max(0,r.wood),animal=Math.min(material,r.animalMaterial),fibers=Math.max(0,Number(r.fibers)||0),clay=Math.max(0,Number(r.clay)||0),stone=Math.max(0,Number(r.stone)||0);
     for(let p=1;p<=Math.min(maxP,4)&&availableWork>0;p++)for(let secondary=1;secondary<=4&&availableWork>0;secondary++){
-      const group=priorityTasks.filter(x=>x.priority===p&&x.secondary===secondary&&x.need>0);
+      const group=priorityTasks.filter(x=>(scope==='construction'?x.kind==='infra':x.kind!=='infra')&&x.priority===p&&x.secondary===secondary&&x.need>0);
       const totalNeed=group.reduce((v,x)=>v+x.need,0);
       if(totalNeed<=0)continue;
       const groupCapacity=Math.min(availableWork,totalNeed);
@@ -172,7 +294,7 @@ const EquipmentEngine={
           const previous=progressRow?Math.max(0,Number(progressRow[technique])||0):Math.max(0,Number(c.buildProgress[x.key])||0),sum=previous+effectiveReal,lots=Math.floor(sum/workLot+1e-12);
           const increase=lots*capacityLot;
           if(lots>0){c.infrastructure[x.key]+=increase;result.construction+=increase;const type=ConstructionTechniqueEngine.typeForKey(x.key);if(type)InfrastructureTechniqueEngine.add(c,{type,technique:x.technique||'elementary',capacity:increase});}
-          if(x.key==='ripari'){c.shelterRecovery.wood+=real*x.costW;c.shelterRecovery.material+=real*x.costM;if(lots>0&&!TechnologyEngine.known('ripari-durevoli'))TechnologyEngine.progress('ripari-durevoli',Math.min(.25,increase*.025));}
+          if(x.key==='ripari'){c.shelterRecovery.wood+=real*x.costW;c.shelterRecovery.material+=real*x.costM;if(!preview&&lots>0&&!TechnologyEngine.known('ripari-durevoli'))TechnologyEngine.progress('ripari-durevoli',Math.min(.25,increase*.025));}
           const remainingProgress=Math.max(0,sum-lots*workLot);if(progressRow){progressRow[technique]=remainingProgress;c.buildProgress[x.key]=Object.values(progressRow).reduce((n,v)=>n+Math.max(0,Number(v)||0),0);}else c.buildProgress[x.key]=remainingProgress;
           result.infrastructureCapacity[x.key]=c.infrastructure[x.key];
         }
@@ -187,13 +309,13 @@ const EquipmentEngine={
       availableWork=Math.max(0,availableWork-groupWork);
     }
     // Conversioni aggregate: nuova capacità prima; poi mattoni e infine terra cruda.
-    if(availableWork>1e-9){
+    if(scope==='construction'&&availableWork>1e-9){
       InfrastructureTechniqueEngine.ensure(c);
       const techStone=TechnologyEngine.known('muratura-pietra'),techBrick=TechnologyEngine.known('mattoni-crudi-standardizzati'),techEarth=TechnologyEngine.known('costruzione-terra-cruda');
       const plans=[];
       for(const [key,type,group] of [['abitazioni','housing','abitazioni'],['stoccaggio','storage','equipment']]){
         if(key==='stoccaggio'&&!DedicatedStorageEngine.unlocked())continue;
-        const current=Math.max(0,Number(c.infrastructure[key])||0),required=Math.max(0,Number(needs[key])||0),secondary=Math.round(Number(c.infrastructureConfig?.[key]?.priority)||0),primary=Math.round(Number(c.craftGroupPriorities?.[group])||0);if(current+1e-8<required||secondary<=0||primary<=0)continue;
+        const current=Math.max(0,Number(c.infrastructure[key])||0),required=Math.max(0,Number(needs[key])||0),secondary=this.setting(c,'infrastructure',key),primary=this.setting(c,'constructionGroups',group==='equipment'?'depositi':group);if(current+1e-8<required||secondary<=0||primary<=0)continue;
         const weight=EconomicVBA.weight(primary)*EconomicVBA.weight(secondary);if(weight<=0)continue;
         const row=c.infrastructureByTechnique[type]||{};
         if(techStone&&StoneEngine.known(r,EXCEL_REGION_MODEL.regions[r.id])){for(const from of ['standardizedEarthBrick','rawEarth','elementary']){const cap=Math.max(0,Number(row[from])||0),unit=ConstructionTechniqueEngine.conversion(type,from,'stone',1);if(cap>1e-9&&unit)plans.push({type,from,to:'stone',capacity:cap,unit,weight,rank:from==='standardizedEarthBrick'?1:from==='rawEarth'?2:3});}}else if(techBrick){const raw=Math.max(0,Number(row.rawEarth)||0),elementary=Math.max(0,Number(row.elementary)||0);if(raw>1e-9)plans.push({type,from:'rawEarth',to:'standardizedEarthBrick',capacity:raw,unit:ConstructionTechniqueEngine.conversion(type,'rawEarth','standardizedEarthBrick',1),weight,rank:1});if(elementary>1e-9)plans.push({type,from:'elementary',to:'standardizedEarthBrick',capacity:elementary,unit:ConstructionTechniqueEngine.conversion(type,'elementary','standardizedEarthBrick',1),weight,rank:2});}
@@ -209,7 +331,7 @@ const EquipmentEngine={
     }
     r.material=material;r.animalMaterial=animal;r.wood=wood;r.fibers=fibers;r.clay=clay;r.stone=stone;
     result.clothing.stocks={...c.clothing};
-    for(const k of this.keys)c.tools[k]=Math.max(0,result.equipmentStock[k]);
+    if(scope!=='construction')for(const k of this.keys)c.tools[k]=Math.max(0,result.equipmentStock[k]);
     result.artisansUsed=perWorker>0?Math.min(artisans,(result.production+result.constructionWork+result.clothing.produced)/perWorker):0;
     return result;
   }

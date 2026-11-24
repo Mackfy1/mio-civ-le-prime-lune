@@ -38,7 +38,7 @@ const WorkTutorial={
   }else return;
   save();
  },
- options(current){return [0,1,2,3,4].map(n=>`<option value="${n}" ${Number(current)===n?'selected':''}>${n||'—'}</option>`).join('');},
+ options(current){return [0,1,2,3,4].map(n=>`<option value="${n}" ${Number(current)===n?'selected':''}>${n===0?'-':n}</option>`).join('');},
  row(kind,key,name,current,regionId=null){
   const region=regionId?` data-tutorial-region="${esc(regionId)}"`:'';
   const uid=`work-guide-${kind}-${regionId||'global'}-${key}`;
@@ -64,12 +64,12 @@ const WorkTutorial={
   return camps.map(r=>{
    const c=CivEngine.ensure(r);
    const title=`<div class="work-guide-camp"><strong>Campo: ${esc(displayName(r.id))}</strong></div>`;
-   return `<div class="work-guide-grid">${title}${keys.map(k=>this.row('equipment',k,CRAFT_NAMES[k]||k,Number(c.equipmentConfig[k]?.priority)||0,r.id)).join('')}</div>`;
+   return `<div class="work-guide-grid">${title}${keys.map(k=>this.row('equipment',k,CRAFT_NAMES[k]||k,EquipmentEngine.setting(c,'equipment',k),r.id)).join('')}</div>`;
   }).join('');
  },
  results(){
   const inhabited=Object.values(S.regions).filter(r=>r.pop>0&&r.civ?.last?.lastAlba===S.day);
-  const activities=['raccolta','caccia','artigianato','estrazione','pesca','coltivazione','allevamento'];
+  const activities=WORK_NAMES;
   const worked=activities.filter(k=>inhabited.some(r=>(Number(r.civ.last.workByActivity?.[k])||0)>.001)).map(k=>ACTIVITIES[k]?.[0]||k);
   const gather=Object.fromEntries(['commestibile','foraggio','legname','medicinali'].map(k=>[k,inhabited.reduce((sum,r)=>sum+(Number(r.civ.last.harvestByType?.[k])||0),0)]));
   const hunt=inhabited.reduce((sum,r)=>sum+(Number(r.civ.last.huntFood)||0),0);
@@ -127,7 +127,69 @@ function showPolicyGuide(){
  </ol></div><div class="modal-actions"><button class="btn-main" id="policyGuideClose" type="button">Torna alle politiche</button></div>`;
  openModal(modalShell('GUIDA','Politiche della comunità',body));
 }
+function foodPreservationPanel(){
+ if(!Object.keys(FoodLotEngine.methods).some(m=>m!=='fresh'&&FoodLotEngine.methodKnown(m)))return '';
+ const regions=Object.values(S.regions).filter(r=>r.pop>0);
+ const r=regions.find(r=>r.id===(ui.foodPreservationRegion||ui.selected))||regions[0];
+ if(!r)return '';
+ const pref=FoodLotEngine.policy(r,S.settings);
+ const preview={...r,foodLots:structuredClone(r.foodLots)};
+ const plan=new Map([...FoodLotEngine.treatmentPlan(preview,CivEngine.ration(CivEngine.ensure(r))*.5,S.settings)]
+  .map(row=>[row.category,row]));
+ const status={active:'Attiva',limited:'Limitata',suspended:'Sospesa',waiting:'In attesa di alimenti'};
+ const methods=Object.keys(FoodLotEngine.methods);
+ const rows=FoodLotEngine.treatmentOrder.map(cat=>{
+  const chosen=pref[cat],row=plan.get(cat),last=S.foodPreservationObservations?.[cat+'|'+chosen];
+  const options=methods.filter(m=>m==='fresh'||FoodLotEngine.methodKnown(m));
+  const climate=def(r.id)?.climate;
+  const context=last?.climate?(last.climate!==climate&&climate?' · osservata in un clima differente ('+last.climate+')':' · clima '+last.climate):'';
+  const experience=last?'Alba '+last.day+' · '+displayName(last.regionId)+' · '+
+   (last.successful?'Conservazione riuscita':'Trattamento fallito')+context+
+   (last.causes?.length?' · '+last.causes.join(' · '):''):'Nessuna applicazione ancora osservata';
+  const technical=last&&S.settings.technical?
+   'Trattato '+fmt(last.input,2)+' · ottenuto '+fmt(last.output,2)+' · perso '+fmt(last.loss,2)+
+   ' · legna '+fmt(last.fuel,2)+' · sale '+fmt(last.salt,2)+
+   (Number.isFinite(last.environment?.temperatureC)?' · '+fmt(last.environment.temperatureC,1)+' °C':'')+
+   (Number.isFinite(last.environment?.relativeHumidityPct)?' · '+fmt(last.environment.relativeHumidityPct,0)+'% umidità':'')+
+   (last.conditions?.length?' · '+last.conditions.map(x=>fmt(x.quantity,2)+' unità, qualità '+fmt(x.quality,1)+', danno '+fmt(x.damage,1)).join(' / '):''):'';
+  return `<div class="region-block"><label for="preserve-${cat}">${esc(ProjectCenter.foodLabel(cat))}</label>
+   <select class="modal-select" id="preserve-${cat}">${options.map(m=>
+    `<option value="${m}" ${m===chosen?'selected':''}>${m==='fresh'?'Nessun trattamento':esc(FoodLotEngine.methods[m].label)}</option>`).join('')}</select>
+   ${row?`<p class="option-desc"><strong>${status[row.state]}</strong>${row.reasons.length?' · '+esc(row.reasons.join(' · ')):''}</p>
+    <p class="option-desc">${esc(experience)}</p>${technical?`<p class="option-desc">${esc(technical)}</p>`:''}`:''}</div>`;
+ }).join('');
+ return `<div class="policy-section" id="policyFoodPreservation"><h3>Trattamenti delle eccedenze</h3>
+  <label for="foodPreservationRegion">Campo</label><select id="foodPreservationRegion" class="modal-select">${regions.map(field=>
+   `<option value="${esc(field.id)}" ${field.id===r.id?'selected':''}>${esc(displayName(field.id))}</option>`).join('')}</select>
+  <p>Le direttive valgono per questo campo. Lo stato indica ciò che è possibile con le scorte attuali. Il trattamento avviene dopo i consumi.</p>
+  ${rows}<button class="btn-main" id="saveFoodPreservation" type="button">Applica direttive di conservazione</button></div>`;
+}
+function storagePriorityPanel(){
+ const regions=Object.values(S.regions).filter(r=>r.pop>0);
+ const r=regions.find(r=>r.id===(ui.storagePriorityRegion||ui.selected))||regions[0];
+ if(!r||!TechnologyEngine.known('depositi-dedicati'))return '';
+ const c=CivEngine.ensure(r),order=DedicatedStorageEngine.priorityOrder(r.storagePriorities);
+ const allocation=DedicatedStorageEngine.allocate({...r,foodLots:structuredClone(r.foodLots)},c,EnvironmentEngine.read(S.environment,r.id));
+ const last=c.lastStorage;
+ const quantity=amount=>fmt(amount,S.settings.technical?2:1);
+ const lines=order.map((category,index)=>{
+  const row=allocation.byCategory[category]||{protected:0,exposed:0};
+  const observed=last?.byCategory?.[category];
+  const label=ProjectCenter.foodLabel(category);
+  return `<li><strong>${esc(label)}</strong> · ${quantity(row.protected)} protette · ${quantity(row.exposed)} esposte
+   <button type="button" class="btn-outline" data-storage-priority="${index}" data-step="-1" aria-label="Alza la priorità di ${esc(label)}" ${index===0?'disabled':''}>↑</button>
+   <button type="button" class="btn-outline" data-storage-priority="${index}" data-step="1" aria-label="Abbassa la priorità di ${esc(label)}" ${index===order.length-1?'disabled':''}>↓</button>
+   ${observed&&S.settings.technical?`<small>Prima del deterioramento dell’ultima alba: ${quantity(observed.protected)} protette, ${quantity(observed.exposed)} esposte</small>`:''}</li>`;
+ }).join('');
+ return `<div id="storagePriorityPanel" class="policy-section"><h3>Priorità dei depositi</h3>
+  <label for="storagePriorityRegion">Campo</label><select id="storagePriorityRegion" class="modal-select">${regions.map(field=>
+   `<option value="${esc(field.id)}" ${field.id===r.id?'selected':''}>${esc(displayName(field.id))}</option>`).join('')}</select>
+  <p>Assegnazione sulle scorte attuali · ${quantity(allocation.protectedTotal)} / ${quantity(allocation.capacity)} occupate, di cui ${quantity(allocation.forage)} di foraggio.</p>
+  <p>Le sementi riservate hanno precedenza. Le altre scorte seguono l’ordine qui sotto.</p><ol>${lines}</ol></div>`;
+}
 function showPolicies(guided=false){
+ ui.policyGroupsOpen??={};
+ for(const group of document.querySelectorAll('.policy-hub > details.policy-group'))ui.policyGroupsOpen[group.id]=group.open;
  ui.policiesGuided=!!guided;
  const choices=POLICY.filter(([id])=>StockEngine.known(id)).map(([id,label])=>
   `<button class="policy ${S.policy===id?'on':''}" data-policy="${esc(id)}" aria-pressed="${S.policy===id}"><span class="radio-mark"></span><span><strong>${esc(label)}</strong><small style="display:block;font-size:11px;line-height:1.5;margin-top:4px">${esc(StockEngine.ruleText(id))}</small></span></button>`).join('');
@@ -156,16 +218,9 @@ function showPolicies(guided=false){
  <p>Le regole valgono in tutti i campi, salvo una scelta locale. Si accantona soltanto il cibo risparmiato nel corso delle albe: il magazzino non viene bloccato per intero. La riserva stagionale (fino a 15 albe) si usa se il cibo ordinario non basta; quella invernale (fino a 45) soltanto durante l’inverno; quella d’emergenza (fino a 30) si apre su tua autorizzazione. Ogni riserva deperisce realmente.</p>
  <div class="policy-list">${choices}</div><p class="option-desc">${esc(stockNote)}</p>
  ${stockRows?`<details class="report-disclosure"><summary>Politiche applicate nei campi</summary><div class="report-disclosure-body">${stockRows}</div></details>`:''}
- ${['essiccazione','affumicatura','salatura','fermentazione'].some(id=>TechnologyEngine.known(id))?`<div class="policy-section" id="policyFoodPreservation"><h3>Trattamenti delle eccedenze</h3>
- <p>Scegli la tecnica abituale per ciascun alimento. Solo le pratiche conosciute sono disponibili; la comunità le applica alle eccedenze, senza sottrarre lavoratori.</p>
- ${[['freshPlants','Frutti e vegetali'],['rootsTubers','Radici e tuberi'],['nutsOilseeds','Frutti secchi'],['seedsGrains','Semi e cereali'],['meat','Carne'],['fish','Pesce'],['milkDairy','Latte e derivati']].map(([cat,label])=>{
- const methods=['fresh',...Object.keys(FoodLotEngine.methods).filter(m=>m!=='fresh'&&FoodLotEngine.methodKnown(m))];
- return `<label for="preserve-${cat}">${label}</label><select class="modal-select" id="preserve-${cat}">
- ${methods.map(m=>`<option value="${m}" ${(S.settings?.foodPreservation?.[cat]||(cat==='freshPlants'?S.settings?.foodPreservation?.vegetal:null)||'fresh')===m?'selected':''}>${m==='fresh'?'Nessun trattamento':FoodLotEngine.methods[m].label}</option>`).join('')}</select>`;
- }).join('')}
- <button class="btn-main" id="saveFoodPreservation" type="button">Applica direttive di conservazione</button>
- </div>`:''}
  </section>
+ ${foodPreservationPanel()}
+ ${storagePriorityPanel()}
  <section class="policy-section" id="policyWoodAllocation"><h3>Destinazione della legna</h3>
  <p>Le direttive sono persistenti. Le attività produttive rispettano le priorità lavorative.</p>
  <label for="woodGeneral">Priorità generale</label>
@@ -198,6 +253,7 @@ function showPolicies(guided=false){
  <section class="policy-section" id="policyRationsSection"><h3>Razioni del popolo</h3>
  <p>Decidi quanto il popolo tenterà di mangiare ogni alba. Il cibo effettivamente ricevuto può essere inferiore quando le scorte accessibili non bastano. Le privazioni si accumulano e incidono già su lavoro, fertilità e sopravvivenza; la consuetudine del diritto alimentare determina a chi viene dato il cibo disponibile.</p>
  <div class="policy-list">${rationChoices}</div>
+ ${RationPolicy.saltUnlocked()?`<label for="policySaltMeals">Insaporire i pasti</label><select class="modal-select" id="policySaltMeals"><option value="off" ${!S.settings?.saltMeals?'selected':''}>Disattivata</option><option value="on" ${S.settings?.saltMeals?'selected':''}>Attivata</option></select><p class="option-desc">Si usa soltanto il sale disponibile, nei pasti effettivamente distribuiti.</p>${S.devMode?Object.values(S.regions).filter(r=>r.pop>0).map(r=>'<p class="option-desc">'+esc(displayName(r.id))+': '+(Number(r.mealSaltExperience?.usedDays)||0)+' albe di uso alimentare del sale.</p>').join(''):''}`:''}
  </section>
  <section class="policy-section" id="policyReserveStatus"><h3>Riserve nei campi</h3>
  ${Object.values(S.regions).filter(r=>r.pop>0).map(r=>{const need=CivEngine.ration(CivEngine.ensure(r)),held=StockEngine.held(r),target=need*StockEngine.days(effectivePolicy(r.id));return `<div class="region-block"><h4>${esc(displayName(r.id))}</h4><div class="region-data"><span>Provviste ordinarie</span><strong>${S.settings.technical?fmt(StockEngine.free(r),2)+' unità':StockEngine.free(r)>need*7?'Per diversi giorni':StockEngine.free(r)>need*2?'Limitate':'Molto limitate'}</strong></div><div class="region-data"><span>Riserva protetta</span><strong>${S.settings.technical?fmt(held,2)+' / '+fmt(target,2)+' unità':held>need*10?'Consistente':held>need*2?'In formazione':held>0?'Modesta':'Non costituita'}</strong></div>${held>0?`<p class="option-desc">Puoi rendere prelevabile una parte della riserva senza modificare la politica che hai scelto. Non si tratta di creare altro cibo.</p><button class="btn-outline" data-stock-release="${esc(r.id)}|1">Libera provviste per un’alba</button><button class="btn-outline" data-stock-release="${esc(r.id)}|3">Libera provviste per tre albe</button><button class="btn-outline" data-stock-release="${esc(r.id)}|tutto">Libera tutta la riserva</button>`:''}</div>`;}).join('')}
@@ -208,6 +264,28 @@ function showPolicies(guided=false){
  </section>
  </div><div class="modal-actions"><button class="btn-main" data-close="1">Torna al mondo</button></div>`;
  openModal(modalShell('LE REGOLE DEL POPOLO','Politiche della civiltà',body));
+ // Aperture solo della sessione UI: nessuna nuova proprietà del salvataggio.
+ ui.policyGroupsOpen??={};
+ for(const section of document.querySelectorAll('.policy-hub > .policy-section')){
+  const group=document.createElement('details'),summary=document.createElement('summary');
+  group.id=section.id;group.className='policy-section policy-group';
+  summary.textContent=section.querySelector('h3')?.textContent||'Politiche';
+  section.querySelector('h3')?.remove();
+  const content=document.createElement('div');content.className='policy-group-body';
+  while(section.firstChild)content.append(section.firstChild);
+  // Etichette e controlli affiancati senza cambiare ID o gestori esistenti.
+  for(const label of [...content.querySelectorAll('label[for]')]){
+   const control=label.nextElementSibling;
+   if(control?.id!==label.htmlFor)continue;
+   const row=document.createElement('div');row.className='policy-control-row';
+   label.before(row);row.append(label,control);
+  }
+  group.append(summary,content);
+  group.open=Object.hasOwn(ui.policyGroupsOpen,group.id)?ui.policyGroupsOpen[group.id]:false;
+  section.replaceWith(group);
+  group.addEventListener('toggle',()=>{if(group.isConnected)ui.policyGroupsOpen[group.id]=group.open;});
+ }
+
 }
 document.addEventListener('click',e=>{
  if(e.target?.id!=='saveWoodAllocation')return;
@@ -218,15 +296,42 @@ document.addEventListener('click',e=>{
  S.settings.woodAllocation={general,domestic};
  save();showPolicies();
 });
+document.addEventListener('change',e=>{
+ if(e.target?.id!=='storagePriorityRegion')return;
+ ui.storagePriorityRegion=e.target.value;
+ showPolicies(ui.policiesGuided);
+});
+document.addEventListener('click',e=>{
+ const button=e.target.closest?.('[data-storage-priority]');
+ if(!button)return;
+ const r=reg(document.getElementById('storagePriorityRegion')?.value);
+ if(!r||r.pop<=0)return;
+ const order=DedicatedStorageEngine.priorityOrder(r.storagePriorities);
+ const index=Number(button.dataset.storagePriority),next=index+Number(button.dataset.step);
+ if(!Number.isInteger(index)||!order[index]||!order[next])return;
+ [order[index],order[next]]=[order[next],order[index]];
+ r.storagePriorities=order;
+ ui.storagePriorityRegion=r.id;
+ save();
+ showPolicies(ui.policiesGuided);
+ document.querySelector('[data-storage-priority="'+next+'"][data-step="'+button.dataset.step+'"]:not(:disabled)')?.focus();
+});
+document.addEventListener('change',e=>{
+ if(e.target?.id!=='foodPreservationRegion')return;
+ ui.foodPreservationRegion=e.target.value;
+ showPolicies(ui.policiesGuided);
+});
 document.addEventListener('click',e=>{
  if(e.target?.id!=='saveFoodPreservation')return;
- if(!S.settings)S.settings={};
- const p={};
- for(const cat of ['freshPlants','rootsTubers','nutsOilseeds','seedsGrains','meat','fish','milkDairy']){
-  const method=document.getElementById('preserve-'+cat)?.value||'fresh';
-  p[cat]=method==='fresh'||FoodLotEngine.methodKnown(method)?method:'fresh';
+ const r=reg(document.getElementById('foodPreservationRegion')?.value);
+ if(!r||r.pop<=0)return;
+ const pref=FoodLotEngine.policy(r,S.settings);
+ for(const cat of FoodLotEngine.treatmentOrder){
+  const method=document.getElementById('preserve-'+cat)?.value;
+  if(method==='fresh'||FoodLotEngine.methodKnown(method))pref[cat]=method;
  }
- S.settings.foodPreservation={...(S.settings.foodPreservation||{}),...p};delete S.settings.foodPreservation.vegetal;save();showPolicies();
+ r.foodPreservation=pref;
+ ui.foodPreservationRegion=r.id;save();showPolicies(ui.policiesGuided);
 });
 document.addEventListener('click',e=>{
  if(e.target?.id!=='saveSeedPolicy')return;
@@ -243,7 +348,7 @@ document.addEventListener('click',e=>{
 // Compatibilità con eventuali rimandi preesistenti alla scheda delle cure.
 function showCarePolicy(){showPolicies();}
 
-function renderPriorities(){let html='';for(const k of allowedActions()){const [name,ic]=ACTIVITIES[k],p=S.priorities[k],ban=WorkCustom.rule(k)==='nessuno';html+=`<div class="priority-item"><div class="priority-main"><span class="priority-icon">${ic}</span><div><div class="priority-name">${name}</div><div class="priority-status">${ban?'Vietata dalla consuetudine':p===0?'Attività disattivata':p===1?'Priorità massima':`${p}ª priorità`}</div></div></div><div class="priority-right"><select class="number-select" data-p="${k}" aria-label="Priorità ${name}">${[0,1,2,3,4].map(v=>`<option value="${v}" ${v===p?'selected':''}>${v||'—'}</option>`).join('')}</select><button class="priority-open" data-open="${k}" title="Opzioni ${name}">›</button></div></div>`} $('globalPriorities').innerHTML=html;let links=[['raccolta','Risorse da raccogliere'],['caccia','Specie cacciabili']];if(S.unlocked?.estrazione)links.push(['estrazione','Materiali da estrarre']);if(S.unlocked?.artigianato)links.push(['artigianato','Produzione attrezzature']);if(agricultureWorkAvailable()||TechnologyEngine.available('semina-intenzionale')||TechnologyEngine.known('semina-intenzionale'))links.push(['coltivazione','Colture territoriali']);links.push(['consuetudini-lavoro','Consuetudini sul lavoro']);$('directiveOptions').innerHTML=links.map(([k,l])=>`<button class="option-link" data-open="${k}"><span>${l}</span><span>↗</span></button>`).join('');}
+function renderPriorities(){let html='';for(const k of allowedActions()){const [name,ic]=ACTIVITIES[k],p=S.priorities[k],ban=WorkCustom.rule(k)==='nessuno';html+=`<div class="priority-item"><div class="priority-main"><span class="priority-icon">${ic}</span><div><div class="priority-name">${name}</div><div class="priority-status">${ban?'Vietata dalla consuetudine':p===0?'Attività disattivata':p===1?'Priorità massima':`${p}ª priorità`}</div></div></div><div class="priority-right"><select class="number-select" data-p="${k}" aria-label="Priorità ${name}">${[0,1,2,3,4].map(v=>`<option value="${v}" ${v===p?'selected':''}>${v===0?'-':v}</option>`).join('')}</select><button class="priority-open" data-open="${k}" title="Opzioni ${name}">›</button></div></div>`} $('globalPriorities').innerHTML=html;let links=[['raccolta','Risorse da raccogliere'],['caccia','Specie cacciabili']];if(S.unlocked?.estrazione)links.push(['estrazione','Materiali da estrarre']);if(S.unlocked?.produzione)links.push(['produzione','Lavorazioni produttive']);if(S.unlocked?.costruzione)links.push(['costruzione','Opere e manutenzione']);if(S.unlocked?.artigianato)links.push(['artigianato','Produzione attrezzature']);if(agricultureWorkAvailable()||TechnologyEngine.available('semina-intenzionale')||TechnologyEngine.known('semina-intenzionale'))links.push(['coltivazione','Colture territoriali']);links.push(['consuetudini-lavoro','Consuetudini sul lavoro']);$('directiveOptions').innerHTML=links.map(([k,l])=>`<button class="option-link" data-open="${k}"><span>${l}</span><span>↗</span></button>`).join('');}
 
 // Rende leggibili anche le cronache create dalle versioni precedenti,
 // quando una descrizione veniva salvata accidentalmente come {title,text}.
@@ -292,3 +397,8 @@ function shadeRegion(d,r){
 }
 function rand(seed){let x=Math.sin(seed*78.233+3.1)*43758.5453;return x-Math.floor(x)}
 // Piccola sagoma naturalistica, non un'icona sospesa: fauna ammessa solo per conoscenza acquisita.
+
+document.addEventListener('change',e=>{
+ if(e.target?.id!=='policySaltMeals'||!RationPolicy.saltUnlocked())return;
+ (S.settings??={}).saltMeals=e.target.value==='on';save();
+});

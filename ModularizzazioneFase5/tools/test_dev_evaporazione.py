@@ -1,0 +1,77 @@
+"""Preparatore DEV: cinque albe di familiarità nel motore, scheduler e passaggio alla scelta."""
+from playwright.sync_api import sync_playwright
+from build import compile_html
+
+_, html = compile_html()
+with sync_playwright() as pw:
+    browser = pw.chromium.launch()
+    page = browser.new_page()
+    page.route('**/*', lambda route: route.fulfill(status=200, content_type='text/html; charset=utf-8', body=html)
+               if route.request.url.startswith('http://127.0.0.1:') else route.abort())
+    page.goto('http://127.0.0.1:8765/dev-salt.html', wait_until='commit')
+    page.wait_for_function('() => {try{const s=window.MioCivShell?.status();return s?.gameReady&&s?.editorReady;}catch(e){return false;}}', polling=100)
+    game = page.frame(name='gameFrame')
+    assert game
+    result = game.evaluate("""() => {
+      const check=(v,m)=>{if(!v)throw Error(m);};
+      const catalog=S.unifiedCatalog,techs=S.technologyCatalog,api=MioCivEventTestV5;
+      const setup=(id,mode='prepared')=>{
+        const suggestion=api.prepare(id,'prepare');check(!suggestion.unsupported.some(x=>x.includes('nativo')),'Evento non riconosciuto');
+        devScenarioMode=mode;devDraft.mode='excel';
+        S=baseState('excel',null,'auto',40,mode==='prepared'&&api.isSalineTarget(id));
+        S.unifiedCatalog=catalog;S.technologyCatalog=techs;S.origin.seen=true;
+        check(applyDeveloperSetup(true)!==false,'Configuratore non applicato');
+        S.eventLab.enabled=true;mainMenuHide();closeModal();return api.attemptNewScenario();
+      };
+      for(const id of ['sale-tracce-acqua','sale-prove-acqua','sale-residuo-prove','sale-procedimento']){
+        const target=setup(id);const report=S.devConfiguration.scenarioPreparation;
+        check(target.status!=='unsupported','Evento escluso '+id);
+        check(report.eventId==='sale-tracce-acqua','Ingresso catena errato '+id);
+        check(report.applied.some(x=>x.id==='dev-saline-observation'),'Adattatore non applicato '+JSON.stringify(report));
+        const r=SaltEvaporationEngine.main(S);check(r&&r.saltResearch.familiarityDays===5&&S.day===5,'Familiarità non elaborata');
+        check(!r.saltResearch.trials.length&&!r.saltResearch.active&&!TechnologyEngine.known('evaporazione-sale'),'Storia falsificata');
+        check(report.applied.find(x=>x.id==='dev-saline-observation').processedDays.join(',')==='1,2,3,4,5','Albe non distinte');
+        check(report.applied.find(x=>x.id==='dev-saline-observation').missingTrialMaterials.some(x=>x.includes('argilla')),'Materiali mancanti non dichiarati');
+      }
+      let adverse=0,favorable=0;
+      // Condizioni identiche, seed diversi: il preparatore non garantisce il tiro.
+      for(let seed=1;seed<=20;seed++){
+        api.prepare('sale-tracce-acqua','prepare');devScenarioMode='prepared';
+        S=baseState('procedurale','evap-dev-'+seed,'auto',40,true);S.unifiedCatalog=catalog;S.technologyCatalog=techs;S.origin.seen=true;
+        applyDeveloperSetup(true);S.eventLab.enabled=true;
+        const target=api.attemptNewScenario();
+        const report=S.devConfiguration.scenarioPreparation;
+        if(!report.validation.eligible)continue;
+        if(target.status==='activated'){favorable++;check(S.eventLab.ledger['sale-tracce-acqua']?.status==='done','Osservazione assente');}
+        else {adverse++;check(!S.eventLab.ledger['sale-tracce-acqua'],'Probabilità aggirata');check(target.reason.includes('Probabilità'),'Diagnosi tiro mancante '+target.reason);}
+        if(adverse&&favorable)break;
+      }
+      check(adverse&&favorable,'Mancano esiti opposti del tiro');
+      setup('sale-tracce-acqua');
+      let existing=SaltEvaporationEngine.main(S);existing.ecology.deposits.sale.stock=0;S.devConfiguration.eventTarget.status='pending';api.attemptNewScenario();
+      check(SaltEvaporationEngine.main(S).ecology.deposits.sale.stock===0,'Fonte inesauribile alterata');
+      const event=catalog.events.find(e=>e.id==='sale-tracce-acqua');
+      let steps=0;
+      while(!S.eventLab.ledger[event.id]){
+        const opened=api.openChainDecision();
+        if(opened.ok)break;
+        check(opened.reason.includes('Probabilità'),'Diagnosi generica '+opened.reason);
+        S.day++;EnvironmentEngine.step(S.environment,S.world,S.day);SaltEvaporationEngine.step(SaltEvaporationEngine.main(S),S.day,S);
+        check(++steps<40,'Nessuna opportunità nel limite');
+      }
+      S.day++;EnvironmentEngine.step(S.environment,S.world,S.day);
+      const next=api.openChainDecision();check(next.ok&&S.pending?.eventId==='sale-prove-acqua','Passaggio alla scelta fallito '+JSON.stringify(next));
+      modalEvent();check(EventLab.event(S.pending).choices.length===4,'Scelte perse');
+      const r=SaltEvaporationEngine.main(S);check(!r.saltResearch.trials.length,'Prove create dalla ricerca');
+      const live=structuredClone(S);setup('sale-tracce-acqua','natural');
+      check(!S.devConfiguration.scenarioPreparation.applied.length,'Adattatore nello scenario naturale');
+      check(!Object.values(S.regions).some(r=>r.saltResearch?.familiarityDays>0),'Familiarità creata nel naturale');
+      // Fonte assente: fallimento esplicito e nessuna modifica parziale.
+      S=live;S.pending=null;S.iteration=0;
+      for(const r of Object.values(S.regions))if(r.pop>0)r.ecology.deposits.sale=null;
+      S.devConfiguration.eventTarget.status='pending';delete S.eventLab.ledger['sale-tracce-acqua'];
+      api.attemptNewScenario();check(S.devConfiguration.scenarioPreparation.skipped.some(x=>x.reason.includes('fonte salmastra')),'Diagnosi fonte assente');
+      return {supported:4,familiarity:'cinque albe reali',favorable,adverse,next:next.eventId,natural:'invariato',missing:'fonte e argilla esplicite'};
+    }""")
+    print('PASS preparatore DEV evaporazione', result)
+    browser.close()

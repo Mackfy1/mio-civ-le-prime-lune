@@ -8,5 +8,23 @@ const RationPolicy={
  valid(id){return this.modes.some(m=>m[0]===id);},
  current(){return this.valid(S?.rationPolicy)?S.rationPolicy:'normale';},
  factor(){return this.modes.find(m=>m[0]===this.current())[2];},
- label(){return this.modes.find(m=>m[0]===this.current())[1];}
+ label(){return this.modes.find(m=>m[0]===this.current())[1];},
+ saltUnlocked(state=S){return state.eventLab?.ledger?.['sale-sapore-nuovo']?.status==='done'||state.eventDone?.includes('sale-sapore-nuovo')===true;},
+ saltEnabled(state=S){return this.saltUnlocked(state)&&state.settings?.saltMeals===true;},
+ saltExperience(r){
+  if(!r.mealSaltExperience||typeof r.mealSaltExperience!=='object')r.mealSaltExperience={usedDays:0,lastProcessedDay:null,lastUseDay:null,lastSalt:0,lastFood:0};
+  return r.mealSaltExperience;
+ },
+ seasonMeals(r,food,state=S){
+  const x=this.saltExperience(r);
+  if(x.lastProcessedDay===state.day)return x;
+  x.lastProcessedDay=state.day;x.lastSalt=0;x.lastFood=0;
+  if(!this.saltEnabled(state)||!(Number(food)>0))return x;
+  const available=Math.max(0,Number(r.salt)||0),used=Math.min(available,Number(food)*.005);
+  if(!(used>0))return x;
+  r.salt=Math.max(0,available-used);x.lastSalt=used;x.lastFood=Number(food);
+  x.usedDays=Math.max(0,Math.floor(Number(x.usedDays)||0))+1;x.lastUseDay=state.day;
+  return x;
+ }
+
 };
