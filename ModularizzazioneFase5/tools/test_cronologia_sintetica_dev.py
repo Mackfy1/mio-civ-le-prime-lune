@@ -478,7 +478,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
             assert aged['before']==aged['after']
         else:
             assert aged['report']['applied'][0]['days'] == 5
-    # Risolve un popup canonico mantenendo tutti i 91 eventi.
+    # Risolve un popup canonico mantenendo tutti i 95 eventi.
     game.evaluate("makeHistoryTest('prepared',{id:'conservazione-alimenti-primo-tentativo'})")
     game.evaluate("""() => {
         modalEvent();
@@ -488,7 +488,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     page=reload_candidate(page)
     game = page.frame(name='gameFrame')
     assert game
-    assert game.evaluate("""S.unifiedCatalog.events.length===91 &&
+    assert game.evaluate("""S.unifiedCatalog.events.length===95 &&
         S.eventLab.ledger['conservazione-alimenti-primo-tentativo'].count===1 &&
         S.regions.r1.technologyAttempts['conservazione-alimenti'].active?.method==='sealed'""")
     game.evaluate(helper, EVENT)
@@ -522,7 +522,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
         }""", shelter_id)
         result = replay['result']
         assert result['report']['validation']['eligible'], (shelter_id,result['report']['skipped'],result['target']['reason'])
-        assert replay['events']==91 and not replay['known'] and replay['unchanged']
+        assert replay['events']==95 and not replay['known'] and replay['unchanged']
         action = next(a for a in result['report']['applied'] if a['id']=='dev-shelter-replay')
         days = action['days']
         assert [row['day'] for row in days]==list(range(2,result['day']+1))
@@ -599,7 +599,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
           history:S.regions.r1.civ.technologyExperience,events:S.unifiedCatalog.events.length,
           tech:S.technologyProgress[technology],repeated:MioCivEventTestV5.attemptNewScenario()})""",
           [shelter_id,committed['technology']])
-        assert restored=={'ledger':committed['ledger'],'history':committed['history'],'events':91,
+        assert restored=={'ledger':committed['ledger'],'history':committed['history'],'events':95,
                           'tech':committed['after'],'repeated':None}
         continuation = game.evaluate("""id => {
           const previous=S.day;
@@ -706,7 +706,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
           throw Error('Annuncio altera conoscenza o ledger: '+id);
         if(!save(true))throw Error('Salvataggio annuncio fallito: '+id);
         const restored=load();
-        if(restored.unifiedCatalog.events.length!==91||
+        if(restored.unifiedCatalog.events.length!==95||
            JSON.stringify(restored.eventLab.ledger[id])!==JSON.stringify(S.eventLab.ledger[id])||
            JSON.stringify(restored.technologyProgress[technology])!==JSON.stringify(snapshot))
           throw Error('Persistenza non verificata: '+id);
@@ -731,7 +731,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert restored_probability=={
         'ledger':last_probability['ledger'],
         'knowledge':last_probability['knowledge'],
-        'count':91
+        'count':95
     }, (restored_probability,last_probability)
     print('PASS scoperte probabilistiche con lavoro e costi originali',probability)
 
@@ -823,7 +823,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
       chooseTechnology(event.choices.find(c=>c.id==='rinviare').label);
     }""")
     reviewed = reload_chain()
-    assert reviewed['chain']['phase']=='done-reviewed' and reviewed['unreviewed']==0 and reviewed['events']==91
+    assert reviewed['chain']['phase']=='done-reviewed' and reviewed['unreviewed']==0 and reviewed['events']==95
     assert reviewed['ledger']['conservazione-alimenti-esito']['count']==1
     assert reviewed['tracks']['attempts'][0]['reviewed'] and not reviewed['acquired']
     assert game.evaluate("""!MioCivEventTestV5.advanceChain().ok && !MioCivEventTestV5.openChainDecision().ok""")
@@ -1006,7 +1006,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
           return {known,popup:true,same:JSON.stringify(known)===JSON.stringify(S.technologyProgress[technology]),
             ledger:S.eventLab.ledger[id],events:S.unifiedCatalog.events.length};
         }""",[event_id,technology])
-        assert check.get('popup') and check['same'] and check['known']['discovered'] and check['events']==91,check
+        assert check.get('popup') and check['same'] and check['known']['discovered'] and check['events']==95,check
         assert check['ledger']['status']=='done' and check['ledger']['count']==1
         assert game.evaluate("save(true)")
         page=reload_candidate(page)
@@ -1041,7 +1041,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
                 break
         assert step['phase']=='done-unreviewed'
         state=reload_chain()
-        assert state['unreviewed']==1 and state['events']==91
+        assert state['unreviewed']==1 and state['events']==95
         assert game.evaluate("MioCivEventTestV5.openChainDecision().eventId")=='depositi-dedicati-secondo-tentativo'
         return state
 
@@ -1106,7 +1106,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
                 break
         assert step['phase']=='done-unreviewed'
         state=reload_chain()
-        assert state['unreviewed']==1 and state['events']==91
+        assert state['unreviewed']==1 and state['events']==95
         assert game.evaluate("MioCivEventTestV5.openChainDecision().eventId")=='cucitura-pelli-esito'
         return state
     first_sewing=finish_sewing()
@@ -1174,7 +1174,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
           button.click();return !S.pending;
         }""")
         state=reload_chain()
-        assert branch in state['acquired'] and state['events']==91
+        assert branch in state['acquired'] and state['events']==95
         assert state['ledger']['conservazione-alimenti-esito']['count']==2
         assert state['ledger']['conservazione-consolidamento-'+branch]['count']==1
         print('PASS variante conservazione E2E',branch,conditions,state['day'])
@@ -1195,7 +1195,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
       return {region:r?.id,pop:populations(),pending:S.pending?.eventId,events:S.unifiedCatalog.events.length,
         deposit:r?.ecology.deposits.sale,goal:S.devConfiguration?.eventTarget?.id};
     }""")
-    assert saline['region']=='r6' and saline['events']==91 and saline['deposit']['kind']=='brine',saline
+    assert saline['region']=='r6' and saline['events']==95 and saline['deposit']['kind']=='brine',saline
     assert saline['goal']=='sale-nuova-pratica' and saline['pending']=='sale-tracce-acqua',saline
     choose_id('guardare')
     next_chain_event('sale-prove-acqua')
@@ -1264,7 +1264,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
       return {day:S.day,pending:S.pending?.eventId,events:S.unifiedCatalog.events.length,
         observed:S.regions.r1.civ.botanicalObservationDays};
     }""")
-    assert botanical.get('pending')=='agri-germogli' and botanical['events']==91,botanical
+    assert botanical.get('pending')=='agri-germogli' and botanical['events']==95,botanical
     choose_id('riconoscere-legame')
     next_chain_event('semi-dimenticati')
     choose_id('sperimentare')
@@ -1340,7 +1340,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     }""")
     print('AGRI continuazione', {k:agricultural_run.get(k) for k in ('day','pop','seen','sown','tech','pending')})
     assert len(agricultural_run['seen'])==10, {k:agricultural_run.get(k) for k in ('day','pop','seen','tech','pending')}
-    assert agricultural_run['events']==91 and agricultural_run['saved']
+    assert agricultural_run['events']==95 and agricultural_run['saved']
     assert agricultural_run['history']['cycles']>=3 and agricultural_run['history']['harvestedTotal']>0
     assert agricultural_run['tech']['discovered']
     assert all(row['count']==1 and row['status']=='done' for row in agricultural_run['ledger'].values())
@@ -1386,7 +1386,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     standalone.on('pageerror', lambda error: errors.append(str(error)))
     standalone.goto(OUTPUT.as_uri())
     assert standalone.frame(name='gameFrame') and standalone.frame(name='atlasFrame')
-    assert standalone.frame(name='gameFrame').evaluate('S.unifiedCatalog.events.length') == 91
+    assert standalone.frame(name='gameFrame').evaluate('S.unifiedCatalog.events.length') == 95
     assert not errors, errors
     print(f"PASS conservazione naturale all'alba {conservation['day']} e nessun errore JavaScript")
     assert game.evaluate("""() => {
