@@ -16,3 +16,11 @@ Dalla radice del repository:
 
 ## Integrazione successiva
 LAB-03: interfaccia Atlante, lettura catalogo canonico e build. Poi scenari dinamici, più regioni, catene e adozione nel Gioco solo dopo approvazione. Il modulo puro è importabile in Node e browser; la modalità current è un riferimento duplicato temporaneo, non ancora una formula condivisa con il runtime. Non certifica l'economia o la demografia reale.
+
+## LAB-03 — Atlante DEV
+
+Dalla radice del repository:
+
+    python Strumenti/LaboratorioRicerca/build-atlas-dev.py --output /tmp/MioCiv_Atlante_LAB_DEV.html
+
+Su Windows usare ad esempio `--output MioCiv_Atlante_LAB_DEV.html`. Aprire il nuovo HTML e passare all'Atlante; pulsante Laboratorio di bilanciamento. La build opzionale incorpora lo stesso modulo JS della CLI, non richiede rete e non aggiorna dist o manifest ufficiali. Le tecnologie sono lette dal progetto della shell; solo sei schede con costi di riferimento sono selezionabili, non i depositi (motore specifico). I valori sono modificabili localmente e il rapporto è esportabile. Il modello current riproduce le formule di riferimento e ignora i coefficienti sostituiti dal modello; la ricerca non esegue prerequisiti o dispatcher. La build DEV usa le normali funzioni di salvataggio del gioco: usare un profilo browser separato per evitare interazioni con una partita reale. Collaudo browser e build completa ancora da effettuare.
