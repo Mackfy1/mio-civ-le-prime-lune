@@ -313,10 +313,14 @@ with serve_candidate() as server, sync_playwright() as playwright:
             S.day = options.day??1;
             const before = {food:region.food,wood:region.wood,material:region.material,
                 animalMaterial:region.animalMaterial??0,fibers:region.fibers,pop:region.pop};
+            const brineBefore = options.brine ? {source:SaltEvaporationEngine.source(S.regions.r6),
+                pop:S.regions.r6.pop,deposit:structuredClone(S.regions.r6.ecology.deposits.sale)} : null;
             const target = MioCivEventTestV5.attemptNewScenario();
+            const brineAfter = options.brine ? {source:SaltEvaporationEngine.source(S.regions.r6),
+                pop:S.regions.r6.pop,deposit:structuredClone(S.regions.r6.ecology.deposits.sale)} : null;
             const r = S.regions.r1;
             const after = Object.fromEntries(Object.keys(before).map(key=>[key,r[key]??0]));
-            return {target,report:S.devConfiguration.scenarioPreparation,day:S.day,before,after,
+            return {target,report:S.devConfiguration.scenarioPreparation,day:S.day,before,after,brineBefore,brineAfter,
                 population:populations(),ledger:S.eventLab.ledger,practice:r.normalizedPractice,
                 ready:r.sewingProbability?.readyDay??null,pending:S.pending,
                 environment:EnvironmentEngine.read(S.environment,'r1')?.day,
