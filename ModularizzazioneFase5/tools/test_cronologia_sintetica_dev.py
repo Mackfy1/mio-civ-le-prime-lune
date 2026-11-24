@@ -1572,14 +1572,17 @@ with serve_candidate() as server, sync_playwright() as playwright:
         comparison=game.locator('[data-project-comparison]')
         table=comparison.locator('table')
         assert table.locator('thead th').count()==3
+        # Il confronto per il giocatore mostra indizi narrativi, non la diagnostica
+        # numerica (durata, percentuali ambientali e quantità di risorse DEV).
         for value in ['Sole, pezzi sottili','All’aria','Risultato parziale','Risultato utile',
-                      'Radici e tuberi','Frutti e vegetali','7 albe','72% umidità','Fibre','0 / 0']:
+                      'Radici e tuberi','Frutti e vegetali','aria mite','pioggia',
+                      'è stata usata legna','sono state usate fibre']:
             assert value in table.inner_text(),value
-        assert 'Informazione non registrata' not in table.inner_text()
+        assert all(v not in table.inner_text() for v in ['7 albe','72% umidità','0 / 0'])
         assert game.get_by_text('Risultato da esaminare',exact=True).count()==1
         assert 'Tentativo inefficace' not in game.locator('#overlay').inner_text()
         second.select_option(label=next(x for x in second.locator('option').all_text_contents() if 'Alba 17' in x))
-        assert 'Informazione non registrata' in table.inner_text()
+        assert 'Le condizioni non sono state annotate.' in table.inner_text()
         if width==390:
             assert comparison.locator('.mc-project-comparison').evaluate('e => e.clientWidth<e.scrollWidth && e.clientWidth<=innerWidth')
     assert not errors,errors
