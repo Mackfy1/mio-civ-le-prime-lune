@@ -1267,6 +1267,23 @@ with serve_candidate() as server, sync_playwright() as playwright:
     }""")
     assert queued['queued'] and queued['queued']['method']=='fuoco' and not queued['active'],queued
     for i in range(2):
+        started=game.evaluate("""() => {
+          const before=SaltEvaporationEngine.main(S),wood=before.wood,
+            queued=before.saltResearch.queued;
+          if(!queued||queued.method!=='fuoco')throw Error('Prova al fuoco non prenotata');
+          // Il turno ordinario impegna coorti di Artigianato per il costo reale.
+          S.priorities.artigianato=Math.max(1,S.priorities.artigianato||0);
+          tick();
+          const r=SaltEvaporationEngine.main(S),active=r?.saltResearch.active;
+          return {active,queued:r?.saltResearch.queued,woodUsed:wood-r.wood,
+            work:r?.civ?.last?.workByActivity?.provaEvaporazione??null,
+            priority:effectivePriorities(r.id).artigianato,
+            day:S.day,pending:S.pending?.eventId};
+        }""")
+        assert started['active'] and not started['queued'],started
+        assert started['active']['method']=='fuoco' and started['active']['cost']['paid'],started
+        assert started['active']['cost']['work']==3 and started['active']['cost']['wood']==.8,started
+        assert started['woodUsed']>=.8-1e-8 and started['work']>=3-1e-8,started
         status=game.evaluate("""() => {
           const r=SaltEvaporationEngine.main(S), before=r.wood, steps=[];
           for(let d=0;d<10&&SaltEvaporationEngine.main(S).saltResearch.active;d++){
@@ -1279,7 +1296,9 @@ with serve_candidate() as server, sync_playwright() as playwright:
             count:after.saltResearch.trials.length,repeated:SaltEvaporationEngine.repeated(S)};
         }""")
         assert status['count']==i+1 and status['repeated']==(i==1),status
-        assert len(status['steps'])>=3 and abs(status['wood']-2)<1e-8 and status['trial']['residue']>.1
+        assert len(status['steps'])>=2 and abs(status['wood'])<1e-8,status
+        assert status['trial']['cost']['paid'] and status['trial']['cost']['wood']==.8,status
+        assert status['trial']['method']=='fuoco' and status['trial']['outcome']=='useful',status
         if i==0:
             next_chain_event('sale-residuo-prove')
             choose_id('ripetere-fuoco')
