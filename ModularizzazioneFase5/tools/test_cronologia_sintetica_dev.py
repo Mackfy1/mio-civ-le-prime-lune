@@ -1282,8 +1282,8 @@ with serve_candidate() as server, sync_playwright() as playwright:
         }""")
         assert started['active'] and not started['queued'],started
         assert started['active']['method']=='fuoco' and started['active']['cost']['paid'],started
-        assert started['active']['cost']['work']==3 and started['active']['cost']['wood']==.8,started
-        assert started['woodUsed']>=.8-1e-8 and started['work']>=3-1e-8,started
+        assert started['active']['cost']['work']==2 and started['active']['cost']['wood']==1,started
+        assert started['woodUsed']>=1-1e-8 and started['work']>=2-1e-8,started
         status=game.evaluate("""() => {
           const r=SaltEvaporationEngine.main(S), before=r.wood, steps=[];
           for(let d=0;d<10&&SaltEvaporationEngine.main(S).saltResearch.active;d++){
@@ -1297,7 +1297,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
         }""")
         assert status['count']==i+1 and status['repeated']==(i==1),status
         assert len(status['steps'])>=2 and abs(status['wood'])<1e-8,status
-        assert status['trial']['cost']['paid'] and status['trial']['cost']['wood']==.8,status
+        assert status['trial']['cost']['paid'] and status['trial']['cost']['wood']==1,status
         assert status['trial']['method']=='fuoco' and status['trial']['outcome']=='useful',status
         if i==0:
             next_chain_event('sale-residuo-prove')
