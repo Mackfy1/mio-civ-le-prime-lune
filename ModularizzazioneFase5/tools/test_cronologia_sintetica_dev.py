@@ -1071,7 +1071,10 @@ with serve_candidate() as server, sync_playwright() as playwright:
     def choose_id(choice_id):
         game.evaluate("""id => {
           const event=S.unifiedCatalog.events.find(e=>e.id===S.pending?.eventId);
-          chooseTechnology(event.choices.find(c=>c.id===id).label);
+          const choice=event?.choices.find(c=>c.id===id);
+          if(!choice)throw Error('ID scelta canonica assente: '+id);
+          const label=id==='rinviare'&&EventLab.foodDiscoveryReady(event)?'Continua':choice.label;
+          chooseTechnology(label);
         }""",choice_id)
 
     def finish_deposit():
