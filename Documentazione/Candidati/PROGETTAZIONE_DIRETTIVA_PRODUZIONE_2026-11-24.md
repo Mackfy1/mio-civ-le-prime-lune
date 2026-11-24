@@ -68,3 +68,17 @@ Trasferire **Produzione del sale per evaporazione** dalla direttiva Estrazione a
 **Da verificare nell'audit/implementazione:** percorso esatto del degrado, dell'usura, delle riparazioni automatiche e dei lotti strutturali in `EquipmentEngine`, `InfrastructureTerritorialWear`, `EmergencyShelterEngine`, `ConstructionPlanningEngine`, `CivEngine`. Separare i costi passivi di deterioramento dal lavoro attivo, evitare sottrazione duplicata e identificare le conseguenze quando Costruzione ha priorità 0 o lavoratori insufficienti. Non introdurre per ora una nuova formula di manutenzione senza ricostruire quella esistente.
 
 **Stato:** scelta architetturale approvata, **non implementata**; aggiornare l'audit e il piano Codex prima di modificare il gioco. Le professioni previste diventano 9.
+
+## Decisione successiva — Lavoro per fasi nella produzione del sale
+
+**Approvazione dell'utente (24 novembre 2026):** la quantità totale di lavoro per la produzione di sale per evaporazione **deve essere distribuita tra le fasi del procedimento** anziché richiesta integralmente nell'alba di avvio. La progettazione deve privilegiare la plausibilità delle operazioni effettivamente compiute dagli abitanti.
+
+**Distinguere sempre:** (a) lavoro umano effettivamente prestato in ogni fase, (b) durata fisica/calendario dell'evaporazione, (c) consumo di legna/materiali e (d) eventuali pause/interruzioni. Una quota di lavoro insufficiente in una singola alba non deve essere automaticamente interpretata come impossibilità definitiva di effettuare una produzione.
+
+**Esempio da valutare, NON ancora valore definitivo:** per il fuoco, costo lavorativo totale di 3 unità ripartite in 1 all'avvio e 2 durante il riscaldamento/la raccolta, nell'arco di 2 albe; per il sole 1 all'avvio e 0,2 alla raccolta come oggi. La divisione precisa, il trattamento dell'insufficienza giornaliera, la continuità del fuoco, la sorte di un lotto interrotto, la distribuzione temporale della legna e l'eventuale effetto del clima devono essere definiti prima di alterare il motore. Non presumere che il fuoco possa restare acceso senza cura nei giorni intermedi.
+
+**Vincolo per la nuova professione autonoma Produzione:** non aggiungere al sistema quote una soglia atomica di 3 unità lavorative tutta nella stessa alba; implementare una macchina a stati delle fasi compatibile con la ripartizione lavorativa per coorte, con un ledger non duplicato e diagnosi leggibile al giocatore. Non utilizzare tempo del calendario come sinonimo di lavoro svolto. Conservare la separazione tra prove sperimentali della scoperta e produzione ordinaria.
+
+**Test futuri:** budget giornaliero sufficiente/insufficiente nelle varie fasi; assenza lavoro durante attesa passiva quando pertinente; lotti in corso; manutenzione/rifornimento del fuoco; spesa di legna e lavoro una sola volta; salvataggio/ricaricamento a metà lotto; due regioni e priorità 0/1-4; verifica che le attività non rimangano bloccate per la sola mancanza del lavoro totale in un'unica alba.
+
+**Stato:** scelta concettuale confermata, dettagli numerici e implementazione in attesa; non cambiare l'HTML candidato in collaudo.
