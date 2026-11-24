@@ -81,6 +81,24 @@ Per metodi ed esiti diversi, mantenere formulazioni specifiche e coerenti. Evita
 
 **Miglioramento proposto:** nel pannello «Produzione del sale» indicare chiaramente che la priorità locale usa il lavoro della professione **Estrazione** e, se possibile, mostrare priorità generale corrente, quota lavorativa dell'ultima alba, lavoro necessario per il metodo scelto e motivo del mancato avvio (professione inattiva, quota insufficiente, legna insufficiente o fonte/tecnologia mancanti). Non cambiare automaticamente le priorità generali senza una decisione progettuale esplicita. Verificare i casi senza lavoro e con lavoro insufficiente, oltre al caso produttivo positivo. **Non ritoccare i parametri 3 lavoro/0,8 legna/2 albe.**
 
+## UI-07 — Metalli visibili prematuramente nella direttiva Estrazione in modalità collaudo DEV
+
+**Segnalazione dell'utente:** nella direttiva «Materiali da estrarre» della partita preparata dall'Atlante compaiono **Rame, Stagno e Ferro**, nonostante la comunità non abbia ancora scoperto le tecnologie o un uso equivalente che ne giustifichi riconoscimento e selezione.
+
+**Causa individuata nel codice:** `ModularizzazioneFase5/src/gioco/runtime/176-tech_pie_colors.jsfrag`, funzione `extractionPriorityHtml()`, contiene la condizione `if(S.devMode||technologyKnownForExtraction(m.tech))`. In pratica la modalità DEV mostra sempre i metalli **nella normale direttiva del giocatore**, anche se la conoscenza manca. Il loro testo descrittivo anticipa inoltre lavorazioni/metallurgia.
+
+**Correzione richiesta:**
+- Nascondere Rame, Stagno e Ferro dalla **direttiva Estrazione del giocatore**, inclusa la partita DEV/sintetica, finché la comunità non dispone di una conoscenza valida che ne autorizzi la disponibilità (tecnologia pertinente oppure conoscenza/uso equivalente già effettivamente registrato dal gioco).
+- Non equiparare la modalità sviluppatore alla conoscenza della comunità: `S.devMode` non deve bypassare il filtro nella UI ordinaria.
+- Lasciare invece inalterato il **Laboratorio regionale DEV**, che per requisito progettuale mostra tutti i materiali e giacimenti, anche sconosciuti.
+- Verificare il contratto esatto di riconoscimento e utilizzo prima di modificare i criteri: non basta trovare fisicamente un minerale per renderlo estraibile e selezionabile; preservare tecnologie distinte rame/stagno/ferro e compatibilità con i metodi già implementati.
+- Controllare che non siano presenti bypass analoghi per altri materiali ancora sconosciuti nella stessa direttiva, senza allargare la modifica a sistemi non pertinenti.
+- **Ambito:** correzione di filtro/visibilità UI; non sbloccare tecnologie, non concedere risorse, non modificare il motore estrattivo se non si trova un errore funzionale autonomo.
+
+**Test mirati:** (1) modalità DEV, nessuna conoscenza metalli: tre voci assenti dalla direttiva Estrazione ma visibili nel Laboratorio regionale; (2) partita ordinaria senza conoscenze: assenti; (3) conoscenza pertinente acquisita: compare solo il metallo autorizzato; (4) nessuna regressione di estrazione dei materiali già noti.
+
+**Stato:** da correggere dopo il collaudo manuale in corso; non modificare ora l'HTML della candidata.
+
 ## Verifiche dopo la correzione (solo mirate)
 
 1. Nuova partita con fonte `brine` sconosciuta: niente rivelazioni premature nel pannello ordinario.
