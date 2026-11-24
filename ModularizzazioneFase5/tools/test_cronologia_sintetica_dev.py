@@ -968,7 +968,9 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert [a['branch'] for a in unreviewed['tracks']['attempts']]==[branch,branch]
     assert unreviewed['tracks']['confirmed'][branch] and branch not in unreviewed['acquired']
     assert game.evaluate("MioCivEventTestV5.openChainDecision().eventId")=='conservazione-alimenti-esito'
-    game.evaluate("chooseTechnology('Non rischiare altre provviste')")
+    # Dopo due prove utili, il motore presenta il metodo confermato:
+    # la scelta rinviare e' mostrata come «Continua» (non un nuovo tentativo).
+    game.evaluate("chooseTechnology('Continua')")
     confirmed=reload_chain()
     assert confirmed['chain']['phase']=='confirmed' and all(a['reviewed'] for a in confirmed['tracks']['attempts'])
     assert game.evaluate("S.eventLab.preservationResumeDay===S.day+20")
