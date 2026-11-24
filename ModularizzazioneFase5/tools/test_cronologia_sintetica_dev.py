@@ -1235,6 +1235,16 @@ with serve_candidate() as server, sync_playwright() as playwright:
       document.getElementById('devStartNew').click();
       document.getElementById('worldMode').value='excel';
       document.getElementById('confirmNewWorld').click();
+      if(!S.pending){
+        // Fixture deterministica: il riconoscimento della salamoia e' reale;
+        // soltanto il seed del sorteggio e' scelto favorevole in questo test.
+        const event=S.unifiedCatalog.events.find(e=>e.id==='sale-tracce-acqua');
+        const seed=Array.from({length:500},(_,i)=>'CI-SALE-EVENTO-'+i).find(seed=>
+          EventSchedule59.assess(event,S.eventLab.ledger[event.id],S.day,seed).eligible);
+        if(!seed)throw Error('Nessun seed favorevole per evento salino');
+        S.world.seed=seed;
+        if(!EventLab.evaluateNow(null,{id:event.id}))throw Error('Dispatcher salino non attivato');
+      }
       const r=SaltEvaporationEngine.main(S);
       return {region:r?.id,pop:populations(),pending:S.pending?.eventId,events:S.unifiedCatalog.events.length,
         deposit:r?.ecology.deposits.sale,goal:S.devConfiguration?.eventTarget?.id};
