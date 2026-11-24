@@ -97,5 +97,42 @@ export const ResearchLab = (function engine(){
   if(effort>50000000||runs*scenarios.length*policies.length>1000000)throw Error("Riduci prove, scenari o politiche: limite di elaborazione DEV");
   return {version:VERSION,runs,seed,policies:jobs.map(p=>({name:p.name,events:p.events,gap:p.gap,scenarios:p.rows.map(s=>({name:s.name,...simulate(s.c,runs,seed,false,{gap:p.gap})}))}))};
  }
- return {VERSION,YEAR,MAX_DAYS,defaults,config,paidWork,increment,chance,simulate,compare,assessEvents};
+ // LAB-06: serial research, one paid research budget, one shared calendar horizon.
+ function simulateChain(base={},nodes=[],known=[],runs=10000,seed=12345){
+  const c=config(base);
+  if(!Array.isArray(nodes)||!nodes.length||nodes.length>24)throw Error("Servono da 1 a 24 tecnologie");
+  if(!Array.isArray(known)||known.some(x=>typeof x!=="string"||!x)||new Set(known).size!==known.length)throw Error("Conoscenze iniziali non valide");
+  if(!Number.isInteger(runs)||runs<1||runs>100000||!Number.isInteger(seed)||seed<0||seed>4294967295)throw Error("Runs/seed non validi");
+  const ids=new Set(known),allowed=["complexity","threshold","learning","baseChance","chanceGrowth","maxChance","fullWork","initialProgress","wood","material","events"];
+  const stages=nodes.map((n,i)=>{
+   if(typeof n.id!=="string"||!n.id||ids.has(n.id))throw Error("Tecnologia duplicata o già nota: "+n.id);
+   if(!Array.isArray(n.prerequisites)||n.prerequisites.some(p=>typeof p!=="string"||!ids.has(p)))throw Error("Prerequisiti mancanti o ordine non valido: "+n.id);
+   for(const k of Object.keys(n.overrides||{}))if(!allowed.includes(k))throw Error("Parametro tecnologia non valido: "+k);
+   ids.add(n.id);const cfg=config({...c,...n.overrides});const w=paidWork(cfg),gain=increment(cfg,w);
+   let cdf=null;
+   if(cfg.availability===1&&w>1e-9){cdf=[];let survival=1;for(let d=1;d<=c.horizon;d++){survival*=1-chance(cfg,cfg.initialProgress+d*gain,w);cdf.push(1-survival);if(survival===0)break;}}
+   return {id:n.id,title:n.title||n.id,prerequisites:n.prerequisites,cfg,w,gain,cdf,index:i,started:0,completed:0,blocked:0,unfinished:0,startDays:[],finishDays:[],durations:[],work:0,wood:0,material:0};
+  });
+  if(c.availability>0&&c.availability<1&&runs*c.horizon>50000000)throw Error("Riduci prove o orizzonte: limite di 50 milioni di albe intermittenti");
+  if(runs*stages.length>1000000)throw Error("Riduci prove o tecnologie: limite DEV");
+  let completed=0,totalWork=0,totalWood=0,totalMaterial=0,totalDays=0;const finish=[];
+  for(let i=0;i<runs;i++){
+   let elapsed=0,all=true;
+   for(const stage of stages){
+    if(!all||elapsed>=c.horizon){stage.blocked++;all=false;continue;}
+    stage.started++;stage.startDays.push(elapsed+1);
+    const remaining=c.horizon-elapsed,random=rng((seed+Math.imul(i,2654435761)+Math.imul(stage.index,2246822519))>>>0);
+    let d=remaining,active=0,found=false;
+    if(stage.cdf){const u=random();let lo=0,hi=Math.min(remaining,stage.cdf.length);while(lo<hi){const mid=(lo+hi)>>>1;if(stage.cdf[mid]>u)hi=mid;else lo=mid+1;}found=lo<Math.min(remaining,stage.cdf.length);d=found?lo+1:remaining;active=d;}
+    else if(stage.w>1e-9&&stage.cfg.availability>0){let p=stage.cfg.initialProgress;for(let a=1;a<=remaining;a++){if(random()>=stage.cfg.availability)continue;active++;p+=stage.gain;if(random()<chance(stage.cfg,p,stage.w)){found=true;d=a;break;}}}
+    const work=active*stage.w,wood=work*stage.cfg.wood,material=work*stage.cfg.material;
+    stage.work+=work;stage.wood+=wood;stage.material+=material;totalWork+=work;totalWood+=wood;totalMaterial+=material;elapsed+=d;
+    if(found){stage.completed++;stage.finishDays.push(elapsed);stage.durations.push(d);}else{stage.unfinished++;all=false;}
+   }
+   totalDays+=elapsed;if(all){completed++;finish.push(elapsed);}
+  }
+  function quantiles(a,denominator){a.sort((a,b)=>a-b);const q=p=>a[Math.ceil(p*denominator)-1]??null;return {p10:q(.1),p50:q(.5),p90:q(.9),p99:q(.99)};}
+  return {version:VERSION,mode:"serial",config:c,known:[...known],runs,seed,completed,censored:runs-completed,completionRate:completed/runs,percentiles:quantiles(finish,runs),meanObservedDays:totalDays/runs,meanWork:totalWork/runs,meanWood:totalWood/runs,meanMaterial:totalMaterial/runs,stages:stages.map(s=>({id:s.id,title:s.title,prerequisites:s.prerequisites,config:s.cfg,started:s.started,completed:s.completed,unfinished:s.unfinished,blocked:s.blocked,completionRate:s.completed/runs,startDays:quantiles(s.startDays,runs),finishDays:quantiles(s.finishDays,runs),durationAmongCompleted:s.completed?quantiles(s.durations,s.completed):null,meanWork:s.work/runs,meanWood:s.wood/runs,meanMaterial:s.material/runs}))};
+ }
+ return {VERSION,YEAR,MAX_DAYS,defaults,config,paidWork,increment,chance,simulate,compare,assessEvents,simulateChain};
 })();

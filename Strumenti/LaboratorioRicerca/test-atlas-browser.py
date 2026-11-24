@@ -23,8 +23,8 @@ with sync_playwright() as pw:
     panel=atlas.locator("#mcResearchLab")
     assert panel.is_visible()
     assert panel.evaluate("(e) => getComputedStyle(e).backgroundColor") == "rgb(23, 38, 37)"
-    assert panel.locator(".lab-body > .lab-section").count() == 9
-    assert panel.locator("input[type=number]").count() == 49
+    assert panel.locator(".lab-body > .lab-section").count() == 10
+    assert panel.locator("input[type=number]").count() == 74
     panel.locator("select").first.select_option("prime-abitazioni")
     panel.get_by_role("button",name="Simula",exact=True).click()
     from playwright.sync_api import expect
@@ -64,6 +64,16 @@ with sync_playwright() as pw:
     event_report=json.loads(Path(dl.value.path()).read_text(encoding="utf-8"))
     assert len(event_report["policies"])==3
     assert all([s["percentiles"]["p50"] for s in p["scenarios"]]==[192,55,32] for p in event_report["policies"])
+    assert page.evaluate("JSON.stringify(MioCivShell.exportProject())")==before
+    chainlab=panel.locator("#mcLabChain")
+    chainlab.get_by_role("button",name="Simula catena").click()
+    expect(chainlab.get_by_role("status")).to_contain_text("Catene simulate")
+    with page.expect_download() as dl:
+        chainlab.get_by_role("button",name="Esporta catena JSON").click()
+    chain_report=json.loads(Path(dl.value.path()).read_text(encoding="utf-8"))
+    assert all(len(s["stages"])==5 for s in chain_report["scenarios"])
+    assert all(s["stages"][-1]["id"]=="muratura-pietra" for s in chain_report["scenarios"])
+    assert all(s["completed"]==10000 for s in chain_report["scenarios"])
     assert page.evaluate("JSON.stringify(MioCivShell.exportProject())")==before
     assert not errors, errors
     print("PASS apertura offline, simulazione, esportazione, parita CLI, catalogo invariato")

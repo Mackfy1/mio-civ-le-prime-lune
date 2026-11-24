@@ -23,3 +23,9 @@ const eventStudy=L.assessEvents({},[{name:'A',overrides:{population:40}},{name:'
 for(let i=0;i<2;i++){const a=eventStudy.policies[0].scenarios[i],b=eventStudy.policies[1].scenarios[i];assert.deepEqual(a.percentiles,b.percentiles);assert.equal(a.meanWork,b.meanWork);assert.equal(a.eventDiagnostics.noNoticeRate,1);assert.equal(b.eventDiagnostics.countDistribution.reduce((n,x)=>n+x.count,0),1000);assert.ok(b.eventDiagnostics.betweenNotices.p10===null||b.eventDiagnostics.betweenNotices.p10>=7);assert.ok(b.eventDiagnostics.suppressed>0);}
 const noWork=L.simulate({availability:0,horizon:20},10,7,false,{gap:7});assert.equal(noWork.eventDiagnostics.noNoticeRate,1);assert.equal(noWork.eventDiagnostics.firstNotice.p50,null);
 console.log('LAB-05 PASS');
+
+const chainNodes=[{id:'a',prerequisites:['base']},{id:'b',prerequisites:['a']}];
+const chain=L.simulateChain({},chainNodes,['base'],1000,12345);assert.equal(chain.completed,1000);assert.ok(chain.stages[1].finishDays.p50>chain.stages[0].finishDays.p50);assert.equal(chain.stages[0].finishDays.p50,L.simulate({},1000,12345).percentiles.p50);assert.ok(Math.abs(chain.meanWork-chain.stages.reduce((n,s)=>n+s.meanWork,0))<1e-8);
+const blocked=L.simulateChain({availability:0,horizon:30},chainNodes,['base'],10);assert.equal(blocked.stages[0].unfinished,10);assert.equal(blocked.stages[1].blocked,10);assert.equal(blocked.meanWork,0);assert.equal(blocked.percentiles.p50,null);
+const short=L.simulateChain({horizon:1},chainNodes,['base'],10);assert.equal(short.meanObservedDays,1);assert.equal(short.stages[1].started,0);assert.throws(()=>L.simulateChain({},chainNodes,[],10));assert.throws(()=>L.simulateChain({},[chainNodes[1],chainNodes[0]],['base'],10));
+console.log('LAB-06 PASS');

@@ -32,3 +32,7 @@ Su Windows usare ad esempio `--output MioCiv_Atlante_LAB_DEV.html`. Aprire il nu
 ## LAB-05 — Eventi informativi
 
 `node Strumenti/LaboratorioRicerca/assess-events.mjs Strumenti/LaboratorioRicerca/eventi-esempio.json`. Confronta soglie di progresso pagato e intervallo minimo in albe di calendario. Eventi coincidenti o troppo vicini sono saltati definitivamente, scoperta prevale; nessuna modifica alla probabilità di scoperta. Prima/ultima notifica e intervalli sono condizionati alle osservazioni disponibili; attesa finale su prove scoperte, dalla partenza se nessuna notifica. Frequenze su tutte le prove. Tre politiche provvisorie nell'Atlante, non eventi canonici; nessuna integrazione nel Gioco.
+
+## LAB-06 — Catene tecnologiche seriali
+
+`node Strumenti/LaboratorioRicerca/simulate-chain.mjs Strumenti/LaboratorioRicerca/catena-esempio.json`. Il percorso UI deriva dai prerequisiti effettivi del catalogo e dal patrimonio iniziale. La CLI riceve esplicitamente nodi ordinati e conoscenze iniziali. Un solo orizzonte globale e una ricerca alla volta; nessun lavoro per nodi bloccati, costi inclusivi dei tentativi censurati. Le albe di scoperta sono percentili sull'intero campione, le durate locali sono condizionate alle scoperte. Parametri per tecnologia provvisori; niente attesa per inneschi, ricerca parallela, eventi narrativi, demografia o scorte dinamiche. Il riferimento current mantiene i suoi override originali. Ripari durevoli è un ramo indipendente e non un prerequisito della muratura.
