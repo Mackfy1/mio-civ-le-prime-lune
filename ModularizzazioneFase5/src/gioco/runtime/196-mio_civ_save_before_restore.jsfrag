@@ -481,7 +481,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
  }
  function scenarioSupported(event){
    return !!event&&event.mode==='registry'&&!event.triggerSource&&!Object.hasOwn(NativeSlotRegistry,event.id)&&
-     (['decision','discovery'].includes(event.delivery)||event.delivery==='chronicle'&&['sale-sapore-nuovo','salatura-osservazione','sale-tracce-acqua'].includes(event.id));
+     (['decision','discovery'].includes(event.delivery)||event.delivery==='chronicle'&&['sale-sapore-nuovo','salatura-osservazione','sale-tracce-acqua',...TechnologyEngine.progressive.noticeIds].includes(event.id));
  }
  const trueRequirement=(c,param)=>c.op==='state.check'&&c.target==='global'&&c.param===param&&c.compare==='eq'&&c.value===true;
  const cropReplayParams=['civ.agri_field_active','civ.agri_germination_observed','civ.agri_water_soil_observed','civ.agri_field_mature'];
@@ -727,9 +727,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
          const planned=WorkEngine.plan(r,c,Math.max(0,available-common),seasons[season()]);
          const shares={costruzione:planned.assignments.costruzione};
          craft=EquipmentEngine.craft(r,c,shares,EquipmentEngine.prepare(c,shares),0,'construction');
-         if(craft.infrastructureWork.ripari>0)
-           TechnologyEngine.progress('prime-abitazioni',Math.min(.5,craft.infrastructureWork.ripari*.04));
-         else return {reason:'Scorte o lavoro dei costruttori insufficienti per completare i lotti di ripari.'};
+         if(!(craft.infrastructureWork.ripari>0)) return {reason:'Scorte o lavoro dei costruttori insufficienti per completare i lotti di ripari.'};
        }
        EquipmentEngine.recordExperience(r,c,{craft,dismantling:dismantled,shelterAfterWear,
          shelterWearToday:Math.max(0,beforeWear-shelterAfterWear)});
@@ -908,7 +906,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    const technology=target.preparationMode==='prepared'&&announcementTechnology(selected);
    const unlock=technology&&announcementUnlockEvent(technology);
    const chain=family&&chainSpec(selected);
-   const entry=(chain&&chainEntry(chain))||(domain&&!readyToSow&&domainChains[domain].entry)||unlock?.id;
+   const entry=(chain&&chainEntry(chain))||(domain==='progressive'&&TechnologyEngine.progressive.openingIds.includes(selected?.id)?selected.id:domain&&!readyToSow&&domainChains[domain].entry)||unlock?.id;
    const event=S.unifiedCatalog?.events?.find(e=>e.id===(entry||target.id))||selected;
    const dispatchId=event?.id??target.id;
    const supported=scenarioSupported(event);
@@ -959,6 +957,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
  };
  function chainActions(event){return (event?.choices||[]).flatMap(c=>c.actions||[]);}
  const domainChains={
+   progressive:{entry:'prime-abitazioni-osservazione-ripari',matches:c=>['civ.ricerca_apribile','civ.ricerca_informazione'].includes(c.param)},
    agriculture:{entry:'agri-germogli',matches:c=>c.param==='civ.botanica_pronta'||c.param?.startsWith('civ.agri_')},
    saline:{entry:'sale-tracce-acqua',matches:c=>c.param?.startsWith('civ.sale_')}
  };
@@ -973,6 +972,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
  }
  function domainFamily(event){
    const technology=announcementTechnology(event);
+   if(technology==='prime-abitazioni')return 'progressive';
    if(['semina-intenzionale','coltivazione-semplice'].includes(technology))return 'agriculture';
    return Object.keys(domainChains).find(key=>(event?.conditions||[]).some(domainChains[key].matches));
  }
@@ -983,11 +983,12 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    const cfg=S.devConfiguration,target=cfg?.eventTarget;
    if(!S.devMode||!cfg?.synthetic||cfg.appliedTo!=='new'||target?.origin!=='atlas'||target.preparationMode!=='prepared')return null;
    const event=S.unifiedCatalog?.events?.find(e=>e.id===target.id),domain=domainFamily(event);
-   const region=domain==='saline'?SaltEvaporationEngine.main(S):domain==='agriculture'?TechnologyAttemptEngine.main(S):null;
+   const region=domain==='saline'?SaltEvaporationEngine.main(S):['agriculture','progressive'].includes(domain)?TechnologyAttemptEngine.main(S):null;
    return domain?{domain,event,region}:null;
  }
  function domainStatus(ctx){
    const {domain,region}=ctx;
+   if(domain==='progressive'){const t=TechnologyEngine.ensure('prime-abitazioni'),x=TechnologyEngine.progressive.ensure('prime-abitazioni');return {family:domain,entry:domainChains.progressive.entry,regionId:region?.id,phase:t.discovered?'discovered':t.experimentEnabled?'research-active':t.experimentAvailable?'research-paused':'awaiting-start',ordinary:true,detail:'Progresso pagato: '+fmt(x.paidProgress,3)+' · lavoro: '+fmt(x.totalWork,3),instruction:'Innesco, informazioni e annuncio sono distinti. Apri e autorizza lo studio nei controlli Costruzione; avanzano soltanto le albe ordinarie con lavoro e risorse reali. Nessuna tecnologia, soglia o probabilità viene forzata.',missing:agriculturalGoalChecks(ctx.event)};}
    if(domain==='saline'){
      const research=region?.saltResearch;
      return {family:domain,entry:domainChains[domain].entry,regionId:region?.id,
@@ -1035,7 +1036,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
  }
  function advanceAgriculture(){
    const ctx=domainContext();
-   if(ctx?.domain!=='agriculture'||!ctx.region||!canSave()||S.expeditionReports?.length)return false;
+   if(!['agriculture','progressive'].includes(ctx?.domain)||!ctx.region||!canSave()||S.expeditionReports?.length)return false;
    const id=ctx.region.id;
    const fields=Object.keys(ctx.region.fieldCrops||{});
    for(let i=0;i<7;i++){

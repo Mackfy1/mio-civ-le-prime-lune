@@ -51,9 +51,10 @@ def coverage_matrix(events):
     added = {
         'salatura-osservazione', 'salatura-primo-tentativo',
         'salatura-alimenti-esito', 'sale-sapore-nuovo',
+        'prime-abitazioni-rami','prime-abitazioni-copertura','prime-abitazioni-sostegni','prime-abitazioni-imitare',
     }
     ids = [e['id'] for e in events]
-    assert len(ids) == len(set(ids)) == 95, 'Catalogo canonico: attesi 95 ID univoci'
+    assert len(ids) == len(set(ids)) == 99, 'Catalogo canonico: attesi 99 ID univoci'
     assert set(ids) == set(families) | added and not set(families) & added, (
         'Catalogo canonico: evento storico rimosso o nuovo evento non censito',
         sorted(set(ids) - set(families) - added), sorted(set(families) - set(ids)))
@@ -102,10 +103,10 @@ def coverage_matrix(events):
         "cucitura-pelli-primo-tentativo": 10,
         "cucitura-pelli-esito": 2,
         "cucitura-pelli-consolidamento": 3,
-        "prime-abitazioni-osservazione-ripari": 4,
-        "prime-abitazioni-riparo-instabile": 4,
-        "prime-abitazioni-giunture": 4,
-        "prime-abitazioni-prove": 4,
+        "prime-abitazioni-osservazione-ripari": 5,
+        "prime-abitazioni-riparo-instabile": 6,
+        "prime-abitazioni-giunture": 5,
+        "prime-abitazioni-prove": 5,
         "ripari-durevoli-vento": 4,
         "ripari-durevoli-trasporto": 3,
         "ripari-durevoli-pioggia": 4,
@@ -179,12 +180,12 @@ def coverage_matrix(events):
         assert len(actual) == len(expected) and projected == expected, (
             'Condizioni RICERCA-02 divergenti', event_id, expected, actual)
     additional = [e for e in events if e['id'] in added]
-    for group, expected, label in ((historical, 182, 'storici aggiornati'),
-                                   (additional, 15, 'nuovi'),
-                                   (events, 197, 'totali')):
+    for group, expected, label in ((historical, 187, 'storici aggiornati'),
+                                   (additional, 19, 'nuovi'),
+                                   (events, 206, 'totali')):
         actual = sum(len(e['requirements']) for e in group)
         assert actual == expected, ('Condizioni '+label, expected, actual)
-    families.update({key: 'Salatura degli alimenti' for key in added})
+    families.update({key: ('Prime abitazioni' if key.startswith('prime-abitazioni-') else 'Salatura degli alimenti') for key in added})
     activation_tests = {
         'governo-fondazione':'Popup in predisposto, escluso in naturale all’alba 1',
         'depositi-dedicati-osservazione':'Popup con pratica e scorte, rifiuti indipendenti',
@@ -196,12 +197,12 @@ def coverage_matrix(events):
         'agri-germinazione-osservata':'Popup con semina autorizzata e semi identificati',
         'sale-tracce-acqua':'Popup con fixture di un campo presso la fonte canonica',
         'predatore-presso-campo':'Esclusione dal dispatcher mirato verificata',
-        'prime-abitazioni-giunture':'Dispatcher 8% favorevole e sfavorevole, scelta e reload con 95 eventi',
+        'prime-abitazioni-giunture':'Dispatcher 8% favorevole e sfavorevole, scelta e reload con 99 eventi',
     }
     batch_families=('Conservazione degli alimenti','Cucitura delle pelli','Depositi')
     for event_id,family in families.items():
         if family in batch_families:
-            activation_tests[event_id]='Catena canonica con 95 eventi: popup, scelta, effetti e ricarica'
+            activation_tests[event_id]='Catena canonica con 99 eventi: popup, scelta, effetti e ricarica'
     agriculture_e2e={event_id for event_id,family in families.items() if family=='Agricoltura'}
     for event_id,family in families.items():
         if family=='Sale':
@@ -218,7 +219,7 @@ def coverage_matrix(events):
     technology_rows = []
     paths = {
         'Cucitura delle pelli':'SewingProbabilityEngine e TechnologyAttemptEngine',
-        'Prime abitazioni':'EquipmentEngine ed EventSchedule59',
+        'Prime abitazioni':'TechnologyEngine.progressive, EquipmentEngine ed EventSchedule59',
         'Ripari durevoli':'EquipmentEngine ed EventSchedule59',
         'Depositi':'StoragePressureHistory e TechnologyAttemptEngine',
         'Agricoltura':'BotanicalKnowledge, TerritorialCrops e AgriculturalIntervention',
@@ -270,7 +271,7 @@ def coverage_matrix(events):
         family = families[event['id']]
         if family in paths:
             tested = activation_tests.get(event['id'])
-            full = family in (*batch_families,'Prime abitazioni','Ripari durevoli','Sale') or event['id'] in agriculture_e2e|discovery_e2e
+            full = (family in (*batch_families,'Prime abitazioni','Ripari durevoli','Sale') or event['id'] in agriculture_e2e|discovery_e2e) and not any(r['condition'].get('param')=='civ.ricerca_informazione' for r in requirements)
             proof = 'Sì' if full else '—'
             if family=='Scoperte tecnologiche' and not full:
                 if event['id']=='scoperta-salatura':
@@ -281,16 +282,16 @@ def coverage_matrix(events):
                                 proof, proof, proof, proof,
                                 '; '.join(missing+guards) or '—']
             technology_rows.append('| '+' | '.join(value.replace('|','\\|') for value in technology_cells)+' |')
-    assert len(technology_rows)==58, ('Eventi tecnologici', 58, len(technology_rows))
+    assert len(technology_rows)==62, ('Eventi tecnologici', 62, len(technology_rows))
     certified = sum('| Sì | Sì | Sì | Sì |' in row for row in technology_rows)
     assert certified==45, ('Eventi certificati', 45, certified)
     assert counts['Dipendente da segnale nativo'] == 27, ('Segnali nativi', 27, counts)
-    assert sum(counts.values()) == 95, ('Eventi classificati', 95, counts)
+    assert sum(counts.values()) == 99, ('Eventi classificati', 99, counts)
     if args.matrix:
         header = [
-            '# Copertura preparatore DEV — Catalogo canonico da 95 eventi',
+            '# Copertura preparatore DEV — Catalogo canonico da 99 eventi',
             '',
-            'Verifica automatica sul catalogo canonico da 95 eventi all’alba 1, con le scorte iniziali del seed MC-MW186KXB-1WDD5. I 91 ID storici sono confrontati con l’audit del 4 novembre; cinque condizioni evento sono state revisionate da RICERCA-02 (+6 condizioni nette), e quattro nuovi eventi aggiungono 15 condizioni: 197 complessive.',
+            'Verifica automatica sul catalogo canonico da 99 eventi all’alba 1, con le scorte iniziali del seed MC-MW186KXB-1WDD5. I 91 ID storici sono confrontati con l’audit del 4 novembre; RICERCA-02 e RICERCA-03 conservano i 95 eventi precedenti e aggiungono quattro cronache: 206 condizioni complessive.',
             'La colonna «Predisponibili» indica l’esistenza di un adattatore o suggerimento verificabile. I riferimenti dei segnali sono una ricognizione statica, non una certificazione del produttore. Il successo dipende dai parametri e dalle guardie. Una cella di collaudo vuota indica che il popup non è stato verificato.',
             '',
             *[f'- {status} — {count}' for status, count in sorted(counts.items())],
@@ -298,13 +299,13 @@ def coverage_matrix(events):
             '| Evento | Tipo | Famiglia | N. | Già soddisfatti | Predisponibili | Senza adattatore | Guardie | Eventi precedenti | Segnale | Collaudo di attivazione | Stato |',
             '|'+(' --- |'*12),
         ]
-        detailed = ['', '## Verifica dei 58 eventi tecnologici', '',
+        detailed = ['', '## Verifica dei 62 eventi tecnologici', '',
             '«Sì» indica un controllo eseguito per il singolo evento. «—» indica una verifica non certificata in questa matrice. La predisposizione iniziale è distinta dal collaudo su una catena autentica.',
             '',
             '| ID | Motori del percorso | Predisposizione | Catena e attivazione osservata | Popup | Scelta | Effetti | Ledger e ricarica | Requisiti residui o guardie |',
             '|'+(' --- |'*9)]
         args.matrix.write_bytes(('\n'.join(header+rows+detailed+technology_rows)+'\n').encode('utf8'))
-    print('PASS matrice 95 eventi (91 storici + 4 salatura), 197 condizioni', dict(counts))
+    print('PASS matrice 99 eventi (91 storici + 4 salatura + 4 ricerca progressiva), 206 condizioni', dict(counts))
 
 
 @contextmanager
@@ -624,7 +625,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
             assert aged['before']==aged['after']
         else:
             assert aged['report']['applied'][0]['days'] == 5
-    # Risolve un popup canonico mantenendo tutti i 95 eventi.
+    # Risolve un popup canonico mantenendo tutti i 99 eventi.
     game.evaluate("makeHistoryTest('prepared',{id:'conservazione-alimenti-primo-tentativo'})")
     game.evaluate("""() => {
         modalEvent();
@@ -634,7 +635,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     page=reload_candidate(page)
     game = page.frame(name='gameFrame')
     assert game
-    assert game.evaluate("""S.unifiedCatalog.events.length===95 &&
+    assert game.evaluate("""S.unifiedCatalog.events.length===99 &&
         S.eventLab.ledger['conservazione-alimenti-primo-tentativo'].count===1 &&
         S.regions.r1.technologyAttempts['conservazione-alimenti'].active?.method==='sealed'""")
     game.evaluate(helper, EVENT)
@@ -667,7 +668,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     print('PASS scorte manuali, deterioramento con ledger e reload, germinazione e salamoia esistente')
 
     shelter_ids = game.evaluate("""S.unifiedCatalog.events.filter(e=>
-      e.id.startsWith('prime-abitazioni-')||e.id.startsWith('ripari-durevoli-')).map(e=>e.id)""")
+      (e.id.startsWith('prime-abitazioni-')||e.id.startsWith('ripari-durevoli-'))&&!e.conditions.some(c=>c.param==='civ.ricerca_informazione')).map(e=>e.id)""")
     assert len(shelter_ids)==8
     for shelter_id in shelter_ids:
         replay = game.evaluate("""id => {
@@ -682,7 +683,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
         }""", shelter_id)
         result = replay['result']
         assert result['report']['validation']['eligible'], (shelter_id,result['report']['skipped'],result['target']['reason'])
-        assert replay['events']==95 and not replay['known'] and replay['unchanged']
+        assert replay['events']==99 and not replay['known'] and replay['unchanged']
         action = next(a for a in result['report']['applied'] if a['id']=='dev-shelter-replay')
         days = action['days']
         assert [row['day'] for row in days]==list(range(2,result['day']+1))
@@ -747,7 +748,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
         assert committed['ledger']['choiceId']==committed['choiceId']
         actions=committed['actions']
         assert all(a['op'] in ('technology.progress.gain','technology.experiment.unlock') for a in actions)
-        expected=sum(a['value'] for a in actions if a['op']=='technology.progress.gain')
+        expected=(1-committed['before']['progress'] if committed['technology']=='prime-abitazioni' else sum(a['value'] for a in actions if a['op']=='technology.progress.gain'))
         assert abs(committed['after']['progress']-committed['before']['progress']-expected)<1e-8
         if any(a['op']=='technology.experiment.unlock' for a in actions):
             assert committed['after']['experimentAvailable']
@@ -759,7 +760,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
           history:S.regions.r1.civ.technologyExperience,events:S.unifiedCatalog.events.length,
           tech:S.technologyProgress[technology],repeated:MioCivEventTestV5.attemptNewScenario()})""",
           [shelter_id,committed['technology']])
-        assert restored=={'ledger':committed['ledger'],'history':committed['history'],'events':95,
+        assert restored=={'ledger':committed['ledger'],'history':committed['history'],'events':99,
                           'tech':committed['after'],'repeated':None}
         continuation = game.evaluate("""id => {
           const previous=S.day;
@@ -810,15 +811,17 @@ with serve_candidate() as server, sync_playwright() as playwright:
         try{
           for(let d=0;d<50;d++){
             S.day++;EnvironmentEngine.step(S.environment,S.world,S.day);
-            const shares={artigianato:15};
+            const shares={artigianato:15,costruzione:15};
             const before=TechnologyEngine.ensure(technology).progress;
-            const worked=TechnologyEngine.experiment(region,CivEngine.ensure(region),shares);
+            const worked=technology==='prime-abitazioni'?TechnologyEngine.progressive.contribute(region,CivEngine.ensure(region),shares):TechnologyEngine.experiment(region,CivEngine.ensure(region),shares);
+
             if(worked.workUsed<=0)throw Error('Prova senza lavoro: '+technology);
             const t=TechnologyEngine.ensure(technology);
-            if(t.progress<=before)throw Error('Progresso non prodotto dal lavoro: '+technology);
-            const eligible=t.progress>=8&&t.trialWork>0;
+            if(technology!=='prime-abitazioni'&&t.progress<=before)throw Error('Progresso non prodotto dal lavoro: '+technology);
+            const eligible=technology==='prime-abitazioni'?t.progress+TechnologyEngine.progressive.increment(TechnologyEngine.progressive.configs[technology],worked.workUsed,region.civ.skills.manualita)>=8:t.progress>=8&&t.trialWork>0;
             Math.random=()=>eligible&&failedRoll?0:0.999999;
             const outcome=TechnologyEngine.finishDay();
+            if(technology==='prime-abitazioni'&&t.progress<=before)throw Error('Progresso edilizio non prodotto dal lavoro');
             if(eligible&&!failedRoll){
               failedRoll=!outcome.includes(technology)&&!t.discovered;
               lastChanceDay=S.day;
@@ -866,7 +869,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
           throw Error('Annuncio altera conoscenza o ledger: '+id);
         if(!save(true))throw Error('Salvataggio annuncio fallito: '+id);
         const restored=load();
-        if(restored.unifiedCatalog.events.length!==95||
+        if(restored.unifiedCatalog.events.length!==99||
            JSON.stringify(restored.eventLab.ledger[id])!==JSON.stringify(S.eventLab.ledger[id])||
            JSON.stringify(restored.technologyProgress[technology])!==JSON.stringify(snapshot))
           throw Error('Persistenza non verificata: '+id);
@@ -891,7 +894,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert restored_probability=={
         'ledger':last_probability['ledger'],
         'knowledge':last_probability['knowledge'],
-        'count':95
+        'count':99
     }, (restored_probability,last_probability)
     print('PASS scoperte probabilistiche con lavoro e costi originali',probability)
 
@@ -984,7 +987,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
       chooseTechnology(event.choices.find(c=>c.id==='rinviare').label);
     }""")
     reviewed = reload_chain()
-    assert reviewed['chain']['phase']=='done-reviewed' and reviewed['unreviewed']==0 and reviewed['events']==95
+    assert reviewed['chain']['phase']=='done-reviewed' and reviewed['unreviewed']==0 and reviewed['events']==99
     assert reviewed['ledger']['conservazione-alimenti-esito']['count']==1
     assert reviewed['tracks']['attempts'][0]['reviewed'] and not reviewed['acquired']
     assert game.evaluate("""!MioCivEventTestV5.advanceChain().ok && !MioCivEventTestV5.openChainDecision().ok""")
@@ -1172,7 +1175,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
           return {known,popup:true,same:JSON.stringify(known)===JSON.stringify(S.technologyProgress[technology]),
             ledger:S.eventLab.ledger[id],events:S.unifiedCatalog.events.length};
         }""",[event_id,technology])
-        assert check.get('popup') and check['same'] and check['known']['discovered'] and check['events']==95,check
+        assert check.get('popup') and check['same'] and check['known']['discovered'] and check['events']==99,check
         assert check['ledger']['status']=='done' and check['ledger']['count']==1
         assert game.evaluate("save(true)")
         page=reload_candidate(page)
@@ -1210,7 +1213,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
                 break
         assert step['phase']=='done-unreviewed'
         state=reload_chain()
-        assert state['unreviewed']==1 and state['events']==95
+        assert state['unreviewed']==1 and state['events']==99
         assert game.evaluate("MioCivEventTestV5.openChainDecision().eventId")=='depositi-dedicati-secondo-tentativo'
         return state
 
@@ -1275,7 +1278,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
                 break
         assert step['phase']=='done-unreviewed'
         state=reload_chain()
-        assert state['unreviewed']==1 and state['events']==95
+        assert state['unreviewed']==1 and state['events']==99
         assert game.evaluate("MioCivEventTestV5.openChainDecision().eventId")=='cucitura-pelli-esito'
         return state
     first_sewing=finish_sewing()
@@ -1343,7 +1346,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
           button.click();return !S.pending;
         }""")
         state=reload_chain()
-        assert branch in state['acquired'] and state['events']==95
+        assert branch in state['acquired'] and state['events']==99
         assert state['ledger']['conservazione-alimenti-esito']['count']==2
         assert state['ledger']['conservazione-consolidamento-'+branch]['count']==1
         print('PASS variante conservazione E2E',branch,conditions,state['day'])
@@ -1376,7 +1379,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
          observation:S.eventLab.ledger['sale-tracce-acqua'],
          observationInFeed:S.feed.some(f=>f.registryEventId==='sale-tracce-acqua')};
     }""")
-    assert saline['region']=='r6' and saline['events']==95 and saline['deposit']['kind']=='brine',saline
+    assert saline['region']=='r6' and saline['events']==99 and saline['deposit']['kind']=='brine',saline
     # «Tracce nell'acqua» e' una cronaca registrata nel ledger, non una scelta.
     assert saline['goal']=='sale-nuova-pratica' and saline['pending'] is None,saline
     assert saline['observation']['status']=='done' and saline['observation']['count']==1,saline
@@ -1497,7 +1500,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
       return {day:S.day,pending:S.pending?.eventId,events:S.unifiedCatalog.events.length,
         observed:S.regions.r1.civ.botanicalObservationDays};
     }""")
-    assert botanical.get('pending')=='agri-germogli' and botanical['events']==95,botanical
+    assert botanical.get('pending')=='agri-germogli' and botanical['events']==99,botanical
     choose_id('riconoscere-legame')
     next_chain_event('semi-dimenticati')
     choose_id('sperimentare')
@@ -1573,7 +1576,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     }""")
     print('AGRI continuazione', {k:agricultural_run.get(k) for k in ('day','pop','seen','sown','tech','pending')})
     assert len(agricultural_run['seen'])==10, {k:agricultural_run.get(k) for k in ('day','pop','seen','tech','pending')}
-    assert agricultural_run['events']==95 and agricultural_run['saved']
+    assert agricultural_run['events']==99 and agricultural_run['saved']
     assert agricultural_run['history']['cycles']>=3 and agricultural_run['history']['harvestedTotal']>0
     assert agricultural_run['tech']['discovered']
     assert all(row['count']==1 and row['status']=='done' for row in agricultural_run['ledger'].values())
@@ -1619,7 +1622,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     standalone.on('pageerror', lambda error: errors.append(str(error)))
     standalone.goto(OUTPUT.as_uri())
     assert standalone.frame(name='gameFrame') and standalone.frame(name='atlasFrame')
-    assert standalone.frame(name='gameFrame').evaluate('S.unifiedCatalog.events.length') == 95
+    assert standalone.frame(name='gameFrame').evaluate('S.unifiedCatalog.events.length') == 99
     assert not errors, errors
     print(f"PASS conservazione naturale all'alba {conservation['day']} e nessun errore JavaScript")
     assert game.evaluate("""() => {

@@ -190,7 +190,7 @@ function developerTargetReport(){
 function developerChainPanel(){
  const chain=window.MioCivEventTestV5?.chainStatus();
  if(!chain)return '';
- const labels={'awaiting-start':'In attesa della scelta iniziale',active:'Tentativo attivo',
+ const labels={'research-active':'Ricerca progressiva autorizzata','research-paused':'Ricerca disponibile, non autorizzata o sospesa','awaiting-start':'In attesa della scelta iniziale',active:'Tentativo attivo',
   'done-unreviewed':'Esito da esaminare','done-reviewed':'Esito esaminato',confirmed:'Metodo confermato',discovered:'Tecnologia acquisita'};
  return '<section class="notice"><h3>Catena tecnologica DEV</h3><p>'+esc(labels[chain.phase])+'</p><p>Ingresso: '+esc(chain.entry)+
   (chain.regionId?' · Campo: '+esc(displayName(chain.regionId)):'')+
@@ -322,7 +322,7 @@ function devControls(resourceRegion){
  }).join('');
  openModal(modalShell('PARTITA DI COLLAUDO','Strumenti sviluppatore',
  `<p>Regione abitata: <b>${esc(displayName(r.id))}</b>. Le modifiche usano i registri reali della partita e vengono salvate.</p>
- ${developerTargetReport()}${developerChainPanel()}${devResourcePanel(resourceRegion)}<h3>Botanica · conoscenze</h3>${botanical}
+ ${developerTargetReport()}${developerChainPanel()}<details><summary>Ricerca progressiva · diagnostica DEV</summary><pre>${esc(JSON.stringify({configuration:TechnologyEngine.progressive.configs,progress:TechnologyEngine.ensure("prime-abitazioni"),paid:TechnologyEngine.progressive.ensure("prime-abitazioni")},null,2))}</pre></details>${devResourcePanel(resourceRegion)}<h3>Botanica · conoscenze</h3>${botanical}
  <h3>Risorse per il test</h3><label>Specie</label><select class="modal-select" id="devSpecies">${speciesOptions}</select>
  <label>Semi identificati freschi da aggiungere alle scorte reali</label><input class="modal-input" id="devSeedAmount" type="number" min="0.1" step="1" value="100"/><button class="btn-outline" id="devAddSeeds">Aggiungi semi (DEV)</button>
  <h3>Campi sperimentali</h3>${fieldRows}<label>Semi da seminare</label><input class="modal-input" type="number" id="devSowAmount" min="0.1" step="1" value="50"/>

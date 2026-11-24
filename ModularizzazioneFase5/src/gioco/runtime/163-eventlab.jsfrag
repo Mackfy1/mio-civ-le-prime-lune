@@ -252,6 +252,9 @@ const EventLab={
    // I feedback sperimentali obbligatori mantengono la precedenza originaria.
    const mandatory=Number(EventSchedule59.mandatoryFeedback(b.e))-Number(EventSchedule59.mandatoryFeedback(a.e));
    if(mandatory)return mandatory;
+   const researchNotice=e=>e.conditions.some(c=>c.param==='civ.ricerca_informazione');
+   const discovery=Number(b.e.delivery==='discovery')-Number(a.e.delivery==='discovery');if((researchNotice(a.e)||researchNotice(b.e))&&discovery)return discovery;
+   const informative=Number(researchNotice(b.e))-Number(researchNotice(a.e));if(informative)return informative;
    const schedulable=e=>e.delivery==='decision'&&e.projectCategory==='technology';
    const obligation=e=>e.delivery==='decision'||e.delivery==='discovery';
    if(schedulable(a.e)!==schedulable(b.e)){
@@ -275,6 +278,7 @@ const EventLab={
    if(region?.sewingProbability)region.sewingProbability.readyDay=null;
   }
   if(e.delivery==='chronicle'){
+   if(TechnologyEngine.progressive.noticeIds.includes(e.id))TechnologyEngine.progressive.ensure('prime-abitazioni',next).milestones[e.id].status='shown';
    next.eventLab.ledger[ledgerId]=EventSchedule59.done(pending,S.day,null,'chronicle');
    next.feed.unshift({id:'f'+next.day+'-'+(++next.iteration),type:'cronaca',title:rendered(e.title),
     text:this.narrative(e,rendered(e.text)),region:null,action:null,day:next.day,registryEventId:e.id,registrySpecies:speciesName,occurrenceKey:key});
@@ -362,11 +366,11 @@ const EventLab={
    }else if(a.op==='technology.experiment.unlock'){
     const technology=TechnologyEngine.ensure(a.technology,next);
     if(!technology)return {ok:false,message:'Tecnologia non valida'};
-    if(!technology.discovered)technology.experimentAvailable=true;
+    TechnologyEngine.unlockExperiment(a.technology,next);
    }else if(a.op==='technology.progress.gain'){
     const technology=TechnologyEngine.ensure(a.technology,next);
     if(!technology)return {ok:false,message:'Tecnologia non valida'};
-    if(!technology.discovered)technology.progress+=a.value;
+    TechnologyEngine.progress(a.technology,a.value,next);
    }else if(a.op==='technology.cucitura.experience'){
      if(!next.technologyProgress||typeof next.technologyProgress!=='object')next.technologyProgress={};
      if(!next.technologyProgress['cucitura-pelli'])next.technologyProgress['cucitura-pelli']={knowledge:'unknown',evidence:0,craftPractice:0,attempts:0,use:0};

@@ -62,7 +62,7 @@ with sync_playwright() as pw:
         const starts=event.choices.flatMap(c=>c.actions).filter(a=>a.op==='technology.attempt.start');
         if((family==='conservazione-alimenti'&&!starts.length)||starts.some(a=>a.technology!==family||!e.recipe(family,a.method)))throw Error('Scelte mescolate '+id);
       }
-      if(S.unifiedCatalog.events.length!==95)throw Error('Conteggio catalogo');
+      if(S.unifiedCatalog.events.length!==99)throw Error('Conteggio catalogo');
       if(api.chainStatus().family!=='salatura-alimenti')throw Error('Famiglia DEV errata');
       return {separation:'registri, ricette e scelte separati',salatura:'osservazione → salatura-primo-tentativo',missing:'sale e campione non creati',other:'conservazione precedente conservata',natural:'nessun adattamento'};
     }""")

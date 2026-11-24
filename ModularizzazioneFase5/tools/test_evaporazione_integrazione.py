@@ -19,7 +19,7 @@ with sync_playwright() as pw:
       const check=(v,m)=>{if(!v)throw Error(m);};
       const catalog=S.unifiedCatalog,technologies=S.technologyCatalog;
       S=baseState('excel',null,'auto',40);S.unifiedCatalog=catalog;S.technologyCatalog=technologies;S.origin.seen=true;
-      check(catalog.events.length===95,'Catalogo incompleto');mainMenuHide();closeModal();
+      check(catalog.events.length===99,'Catalogo incompleto');mainMenuHide();closeModal();
       let r=S.regions.r1;
       // Fixture controllata: fonte scoperta esaurita quantitativamente, materiali
       // e alimenti reali negli inventari; nessuna conferma o conoscenza preimpostata.

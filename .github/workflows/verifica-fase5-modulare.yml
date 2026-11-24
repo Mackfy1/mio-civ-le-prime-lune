@@ -49,10 +49,14 @@ jobs:
         run: |
           python3 -m pip install playwright==1.56.0
           python3 -m playwright install --with-deps chromium
+      - name: Contratti ricerca progressiva e parità LAB-08
+        run: python3 ModularizzazioneFase5/tools/test_ricerca03_progressiva.py
+      - name: Collaudo naturale Prime abitazioni
+        run: python3 ModularizzazioneFase5/tools/test_ricerca03_naturale.py
       - name: Collaudo browser persistente e commit EventLab reale
         working-directory: ModularizzazioneFase5
         run: python3 tools/test_browser_nativo.py
-      - name: Collaudo preparatore scenari DEV con 95 eventi
+      - name: Collaudo preparatore scenari DEV con 99 eventi
         run: python3 ModularizzazioneFase5/tools/test_cronologia_sintetica_dev.py
       - name: Collaudo feedback alimentare e tre scoperte consecutive
         run: python3 ModularizzazioneFase5/tools/test_feedback_conservazione.py
