@@ -788,7 +788,8 @@ with serve_candidate() as server, sync_playwright() as playwright:
       };
     }""")
     game.evaluate("makeHistoryTest('prepared',{id:'conservazione-alimenti-primo-tentativo'})")
-    game.evaluate("chooseTechnology('Lasciare passare')")
+    # Prima di scegliere una prova non deve esistere alcun esperimento attivo.
+    # «Lasciare passare l’aria» ora AVVIA il metodo air: non usarlo come rinvio.
     assert game.evaluate("S.pending?.eventId==='conservazione-alimenti-primo-tentativo' && !S.regions.r1.technologyAttempts['conservazione-alimenti'].active")
     game.evaluate("""() => {
       const r=S.regions.r1, before=JSON.stringify(S);
