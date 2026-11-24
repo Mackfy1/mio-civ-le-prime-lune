@@ -143,6 +143,35 @@ Per metodi ed esiti diversi, mantenere formulazioni specifiche e coerenti. Evita
 
 **Stato:** miglioramento UI da implementare dopo il collaudo in corso.
 
+## UI-11 — Scorte di materiali: gerarchia visiva e totale non ambiguo
+
+**Segnalazione manuale:** nel pannello «Scorte di materiali» del Passo Silenzioso appaiono come righe allo stesso livello «Materiali complessivi 0,26», «Materiali animali 0,00», «Materiali comuni 0,26», «Sale 0,600», «Pietra 0,00». L'utente nota giustamente che «Materiali complessivi» è in realtà **il totale di soli materiali animali e comuni**, non la somma di tutte le voci elencate. La resa grafica attuale lo fa sembrare una risorsa separata o il totale dell'intero pannello.
+
+**Conferma da codice:** `ModularizzazioneFase5/src/gioco/runtime/188-metricsengine.jsfrag`, ramo `kind==='materials'`: `total = r.material`, `animal = Math.min(total,r.animalMaterial)`, `ordinary=total-animal`. `r.salt`, `r.clay` e `r.stone` sono scorte distinte, non comprese in `r.material`.
+
+**Proposta UX coerente con l'aggiunta UI-10 (legname):**
+- Presentare **«Materiali di base»** (o altra etichetta esplicita, approvata dall'utente) come **totale evidenziato**, immediatamente seguito da due **sottovoci visivamente rientrate** «di origine animale» e «comuni», la cui somma costituisce quel totale. Evitare la ripetizione di una voce «Materiali complessivi» sullo stesso piano delle sottocategorie.
+- Separare con un piccolo stacco o sottotitolo le **«Altre scorte»**: **Legname**, Sale, Pietra, Argilla, e future risorse note. Ogni valore è indipendente dal subtotale dei materiali di base.
+- Applicare la medesima gerarchia sia al riepilogo di tutte le regioni sia ai dettagli regionali. Le scorte regionali non devono essere sommate due volte.
+- Se in futuro si vuole un unico **totale di tutti i materiali**, definirlo come nuova metrica con unità/comparabilità esplicite e copertura completa; non rinominare semplicemente `r.material` «totale di tutto». Per questa correzione **nessun cambiamento alla contabilità**.
+- Conservare la distinzione fra scorte effettive e depositi geologici, evitando l'esposizione di materiali sconosciuti al giocatore.
+
+**Bozza del layout in una regione:**
+```
+MATERIALI DI BASE                         0,26
+  ├─ Materiali comuni                    0,26
+  └─ Materiali di origine animale         0,00
+
+ALTRE SCORTE
+  Legname                                [scorta r.wood]
+  Sale                                    0,600
+  Pietra                                  0,00
+```
+
+**Test mirati:** verificare `r.material = animal + ordinary` nel riepilogo e nel dettaglio, legname e sale mostrati senza doppio conteggio, valori e denominazioni corretti e leggibili. Nessuna modifica ai calcoli o ai motori.
+
+**Stato:** miglioramento UI da correggere con UI-10 al termine del collaudo.
+
 ## Verifiche dopo la correzione (solo mirate)
 
 1. Nuova partita con fonte `brine` sconosciuta: niente rivelazioni premature nel pannello ordinario.
