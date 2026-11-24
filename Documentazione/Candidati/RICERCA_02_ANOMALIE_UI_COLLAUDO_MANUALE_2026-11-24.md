@@ -72,6 +72,15 @@ Per metodi ed esiti diversi, mantenere formulazioni specifiche e coerenti. Evita
 
 **Stato:** problema di produzione **bloccante nel collaudo corrente**, diagnosi da completare; non forzare `sale naturale` (deposito solido separato) né modificare i parametri approvati senza analisi.
 
+
+### Aggiornamento FUN-06 — 24 novembre 2026: BLOCCO RISOLTO TRAMITE PRIORITÀ GENERALE
+
+**Risultato del collaudo manuale:** la priorità della professione generale **Estrazione** era impostata a **4**. Dopo averla portata a **1**, lasciando «Produzione del sale» su **Con il fuoco**, priorità **1**, e «Materiali comuni» disattivata, il processo è partito e ha prodotto **0,600 unità di sale**, ora presenti nella scorta reale. La schermata mostra contemporaneamente «Lotto in attesa fino all'alba 41», segno che il processo ha avviato un lotto successivo. Il messaggio «Ultima alba: sale da evaporazione 0,600» è relativo all'ultima alba, mentre il lotto in attesa riguarda il successivo: è plausibile, non segnala di per sé un'assegnazione doppia.
+
+**Conclusione:** il blocco funzionale nel caso testato è **risolto tramite configurazione**; non emerge un difetto di produzione dall'osservazione. Rimane una criticità UI/UX: due priorità gerarchiche indipendenti possono essere interpretate come un unico comando e, con lavoro insufficiente, «Nessun lotto impegnato» non spiega la causa.
+
+**Miglioramento proposto:** nel pannello «Produzione del sale» indicare chiaramente che la priorità locale usa il lavoro della professione **Estrazione** e, se possibile, mostrare priorità generale corrente, quota lavorativa dell'ultima alba, lavoro necessario per il metodo scelto e motivo del mancato avvio (professione inattiva, quota insufficiente, legna insufficiente o fonte/tecnologia mancanti). Non cambiare automaticamente le priorità generali senza una decisione progettuale esplicita. Verificare i casi senza lavoro e con lavoro insufficiente, oltre al caso produttivo positivo. **Non ritoccare i parametri 3 lavoro/0,8 legna/2 albe.**
+
 ## Verifiche dopo la correzione (solo mirate)
 
 1. Nuova partita con fonte `brine` sconosciuta: niente rivelazioni premature nel pannello ordinario.
