@@ -46,8 +46,23 @@ def coverage_matrix(events):
     audit = ROOT.parent / 'Documentazione/Candidati/AUDIT_REQUISITI_91_EVENTI_2026-11-04.md'
     families = dict((event_id, family) for family, event_id in re.findall(
         r'^\| \d+ \| (.*?) \| `([^`]+)`', audit.read_text(encoding='utf8'), re.M))
-    assert set(families) == {e['id'] for e in events} and len(events) == 91
-    assert sum(len(e['requirements']) for e in events) == 176
+    # Il documento storico certifica i primi 91 eventi: preservarlo come baseline
+    # e richiedere esplicitamente i quattro eventi canonici introdotti da RICERCA-02.
+    added = {
+        'salatura-osservazione', 'salatura-primo-tentativo',
+        'salatura-alimenti-esito', 'sale-sapore-nuovo',
+    }
+    ids = [e['id'] for e in events]
+    assert len(ids) == len(set(ids)) == 95, 'Catalogo canonico: attesi 95 ID univoci'
+    assert set(ids) == set(families) | added and not set(families) & added, (
+        'Catalogo canonico: evento storico rimosso o nuovo evento non censito',
+        sorted(set(ids) - set(families) - added), sorted(set(families) - set(ids)))
+    assert len(families) == 91, 'Inventario storico modificato: aggiornare la baseline separatamente'
+    historical = [e for e in events if e['id'] in families]
+    assert sum(len(e['requirements']) for e in historical) == 176
+    additional = [e for e in events if e['id'] in added]
+    assert sum(len(e['requirements']) for e in additional) == 15
+    families.update({key: 'Salatura degli alimenti' for key in added})
     activation_tests = {
         'governo-fondazione':'Popup in predisposto, escluso in naturale all’alba 1',
         'depositi-dedicati-osservazione':'Popup con pratica e scorte, rifiuti indipendenti',
@@ -59,12 +74,12 @@ def coverage_matrix(events):
         'agri-germinazione-osservata':'Popup con semina autorizzata e semi identificati',
         'sale-tracce-acqua':'Popup con fixture di un campo presso la fonte canonica',
         'predatore-presso-campo':'Esclusione dal dispatcher mirato verificata',
-        'prime-abitazioni-giunture':'Dispatcher 8% favorevole e sfavorevole, scelta e reload con 91 eventi',
+        'prime-abitazioni-giunture':'Dispatcher 8% favorevole e sfavorevole, scelta e reload con 95 eventi',
     }
     batch_families=('Conservazione degli alimenti','Cucitura delle pelli','Depositi')
     for event_id,family in families.items():
         if family in batch_families:
-            activation_tests[event_id]='Catena canonica con 91 eventi: popup, scelta, effetti e ricarica'
+            activation_tests[event_id]='Catena canonica con 95 eventi: popup, scelta, effetti e ricarica'
     agriculture_e2e={event_id for event_id,family in families.items() if family=='Agricoltura'}
     for event_id,family in families.items():
         if family=='Sale':
@@ -87,6 +102,7 @@ def coverage_matrix(events):
         'Agricoltura':'BotanicalKnowledge, TerritorialCrops e AgriculturalIntervention',
         'Conservazione degli alimenti':'FoodLotEngine e TechnologyAttemptEngine',
         'Sale':'SalineDepositEngine e SaltEvaporationEngine',
+        'Salatura degli alimenti':'TechnologyAttemptEngine e FoodPreservationEngine',
         'Scoperte tecnologiche':'TechnologyEngine e presa visione EventLab',
     }
     counts = Counter()
@@ -142,14 +158,14 @@ def coverage_matrix(events):
                                 proof, proof, proof, proof,
                                 '; '.join(missing+guards) or '—']
             technology_rows.append('| '+' | '.join(value.replace('|','\\|') for value in technology_cells)+' |')
-    assert len(technology_rows)==54
+    assert len(technology_rows)==58
     assert sum('| Sì | Sì | Sì | Sì |' in row for row in technology_rows)==45
-    assert counts['Dipendente da segnale nativo'] == 27 and sum(counts.values()) == 91
+    assert counts['Dipendente da segnale nativo'] == 27 and sum(counts.values()) == 95
     if args.matrix:
         header = [
-            '# PR #91 — Copertura del preparatore DEV',
+            '# Copertura preparatore DEV — Catalogo canonico da 95 eventi',
             '',
-            'Verifica automatica sul catalogo canonico all’alba 1, con le scorte iniziali del seed MC-MW186KXB-1WDD5.',
+            'Verifica automatica sul catalogo canonico da 95 eventi all’alba 1, con le scorte iniziali del seed MC-MW186KXB-1WDD5. I primi 91 eventi rimangono confrontati con l’audit storico; i quattro nuovi sono censiti esplicitamente.',
             'La colonna «Predisponibili» indica l’esistenza di un adattatore o suggerimento verificabile. I riferimenti dei segnali sono una ricognizione statica, non una certificazione del produttore. Il successo dipende dai parametri e dalle guardie. Una cella di collaudo vuota indica che il popup non è stato verificato.',
             '',
             *[f'- {status} — {count}' for status, count in sorted(counts.items())],
@@ -157,13 +173,13 @@ def coverage_matrix(events):
             '| Evento | Tipo | Famiglia | N. | Già soddisfatti | Predisponibili | Senza adattatore | Guardie | Eventi precedenti | Segnale | Collaudo di attivazione | Stato |',
             '|'+(' --- |'*12),
         ]
-        detailed = ['', '## Verifica dei 54 eventi tecnologici', '',
+        detailed = ['', '## Verifica dei 58 eventi tecnologici', '',
             '«Sì» indica un controllo eseguito per il singolo evento. «—» indica una verifica non certificata in questa matrice. La predisposizione iniziale è distinta dal collaudo su una catena autentica.',
             '',
             '| ID | Motori del percorso | Predisposizione | Catena e attivazione osservata | Popup | Scelta | Effetti | Ledger e ricarica | Requisiti residui o guardie |',
             '|'+(' --- |'*9)]
         args.matrix.write_bytes(('\n'.join(header+rows+detailed+technology_rows)+'\n').encode('utf8'))
-    print('PASS matrice 91 eventi, 176 condizioni', dict(counts))
+    print('PASS matrice 95 eventi (91 storici + 4 salatura), 191 condizioni', dict(counts))
 
 
 @contextmanager
@@ -282,6 +298,11 @@ with serve_candidate() as server, sync_playwright() as playwright:
                 [region.pop,coastal.pop]=[coastal.pop,region.pop];
                 [region.civ,coastal.civ]=[coastal.civ,region.civ];
                 coastal.knowledge.materiali={level:1,progress:12,lastObserved:1,reliability:.5};
+                // Fixture positiva: fonte r6 geografica reale gia' osservata.
+                // Non inventa sale, non concede la tecnologia e non anticipa
+                // le cinque albe, che spettano al motore di evaporazione.
+                coastal.ecology.deposits.sale.scoperto=true;
+                if(!SaltEvaporationEngine.source(coastal))throw Error('Fonte salmastra canonica non disponibile');
             }
             if (options.maxDay) S.unifiedCatalog.events.find(e=>e.id===id).conditions.push(
                 {op:'state.check',param:'tempo.alba',target:'global',compare:'lte',value:options.maxDay,context:''});
