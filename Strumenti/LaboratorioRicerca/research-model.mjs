@@ -31,7 +31,7 @@ export const ResearchLab = (function engine(){
   return Math.min(c.maxChance,base*(c.skillDiscoveryMin+(c.skillDiscoveryMax-c.skillDiscoveryMin)*c.skill/100)*f);
  }
  function rng(seed){let a=seed>>>0;return ()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
- function simulate(input={},runs=10000,seed=12345){
+ function simulate(input={},runs=10000,seed=12345,includeCurve=false){
   const c=config(input);
   if(!Number.isInteger(runs)||runs<1||runs>100000||!Number.isInteger(seed)||seed<0||seed>4294967295)throw Error("Runs/seed non validi");
   const w=paidWork(c),gain=increment(c,w),days=[],eventStats=c.events.map(p=>({threshold:p,count:0,sumDay:0}));let totalWork=0,totalDays=0,discovered=0;
@@ -50,7 +50,22 @@ export const ResearchLab = (function engine(){
   }
   days.sort((a,b)=>a-b);
   const percentile=q=>{const i=Math.ceil(q*runs)-1;return i<days.length?days[i]:null;};
-  return {version:VERSION,config:c,runs,seed,discovered,censored:runs-discovered,discoveryRate:discovered/runs,percentiles:{p10:percentile(.1),p50:percentile(.5),p90:percentile(.9),p99:percentile(.99)},meanObservedDays:totalDays/runs,meanWork:totalWork/runs,meanWood:totalWork*c.wood/runs,meanMaterial:totalWork*c.material/runs,workPerActiveDay:w,progressPerActiveDay:gain,events:eventStats.map(e=>({threshold:e.threshold,rate:e.count/runs,meanDay:e.count?e.sumDay/e.count:null}))};
+  const curve=[];if(includeCurve){let i=0;for(let d=1;d<=c.horizon;d++){while(i<days.length&&days[i]<=d)i++;if(d<=400||d===c.horizon||d%Math.max(1,Math.ceil(d/100))===0||[.1,.5,.9,.99].some(q=>d===percentile(q))||i===days.length&&curve.at(-1)?.rate!==i/runs)curve.push({day:d,rate:i/runs});}}
+  return {...(includeCurve?{curve}:{}),version:VERSION,config:c,runs,seed,discovered,censored:runs-discovered,discoveryRate:discovered/runs,percentiles:{p10:percentile(.1),p50:percentile(.5),p90:percentile(.9),p99:percentile(.99)},meanObservedDays:totalDays/runs,meanWork:totalWork/runs,meanWood:totalWork*c.wood/runs,meanMaterial:totalWork*c.material/runs,workPerActiveDay:w,progressPerActiveDay:gain,events:eventStats.map(e=>({threshold:e.threshold,rate:e.count/runs,meanDay:e.count?e.sumDay/e.count:null}))};
  }
- return {VERSION,YEAR,MAX_DAYS,defaults,config,paidWork,increment,chance,simulate};
+ function compare(base={},scenarios=[],runs=10000,seed=12345){
+  if(!Array.isArray(scenarios)||scenarios.length<2||scenarios.length>12)throw Error("Servono da 2 a 12 scenari");
+  const allowed=["population","workforce","professionShare","skill","quota","availability","concurrent"];
+  const names=new Set();let effort=0;
+  const rows=scenarios.map(s=>{
+   if(typeof s.name!=="string"||!s.name.trim()||s.name.length>80||names.has(s.name.trim()))throw Error("Nome scenario assente o duplicato");
+   names.add(s.name.trim());const overrides=s.overrides||{};
+   for(const k of Object.keys(overrides))if(!allowed.includes(k))throw Error("Parametro scenario non valido: "+k);
+   const c=config({...base,...overrides});if(c.availability>0&&c.availability<1&&paidWork(c)>1e-9)effort+=runs*c.horizon;
+   return {name:s.name.trim(),config:c};
+  });
+  if(effort>50000000)throw Error("Riduci prove o orizzonte: limite complessivo di 50 milioni di albe intermittenti");
+  return {version:VERSION,runs,seed,scenarios:rows.map(s=>({name:s.name,...simulate(s.config,runs,seed,true)}))};
+ }
+ return {VERSION,YEAR,MAX_DAYS,defaults,config,paidWork,increment,chance,simulate,compare};
 })();

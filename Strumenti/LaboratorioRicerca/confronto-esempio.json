@@ -1,0 +1,26 @@
+{
+  "technology": "prime-abitazioni",
+  "base": {},
+  "runs": 10000,
+  "seed": 12345,
+  "scenarios": [
+    {
+      "name": "40 abitanti",
+      "overrides": {
+        "population": 40
+      }
+    },
+    {
+      "name": "200 abitanti",
+      "overrides": {
+        "population": 200
+      }
+    },
+    {
+      "name": "1000 abitanti",
+      "overrides": {
+        "population": 1000
+      }
+    }
+  ]
+}

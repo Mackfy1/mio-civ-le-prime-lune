@@ -23,12 +23,12 @@ with sync_playwright() as pw:
     panel=atlas.locator("#mcResearchLab")
     assert panel.is_visible()
     assert panel.evaluate("(e) => getComputedStyle(e).backgroundColor") == "rgb(23, 38, 37)"
-    assert panel.locator(".lab-section").count() == 7
-    assert panel.locator("input[type=number]").count() == 25
+    assert panel.locator(".lab-body > .lab-section").count() == 8
+    assert panel.locator("input[type=number]").count() == 46
     panel.locator("select").first.select_option("prime-abitazioni")
     panel.get_by_role("button",name="Simula",exact=True).click()
     from playwright.sync_api import expect
-    expect(panel.get_by_role("status")).to_contain_text("Simulazione completata",timeout=30000)
+    expect(panel.locator(".lab-body > .lab-section").filter(has=panel.get_by_role("heading",name="Risultati della simulazione",exact=True)).get_by_role("status")).to_contain_text("Simulazione completata",timeout=30000)
     with page.expect_download() as download:
         panel.get_by_role("button",name="Esporta rapporto JSON").click()
     report=json.loads(Path(download.value.path()).read_text(encoding="utf-8"))
@@ -45,6 +45,17 @@ with sync_playwright() as pw:
     assert panel.is_visible()
     assert panel.get_by_role("status").inner_text().startswith("Simulazione completata")
     assert panel.locator("select").first.input_value()=="prime-abitazioni"
+    comparison=panel.locator("#mcLabComparison")
+    comparison.get_by_role("button",name="Confronta comunità").click()
+    expect(comparison.get_by_role("status")).to_contain_text("Confronto completato")
+    with page.expect_download() as dl:
+        comparison.get_by_role("button",name="Esporta confronto JSON").click()
+    compared=json.loads(Path(dl.value.path()).read_text(encoding="utf-8"))
+    assert [s["percentiles"]["p50"] for s in compared["scenarios"]]==[192,55,32]
+    comparison.get_by_role("button",name="Aggiungi scenario").click()
+    assert comparison.get_by_role("button",name="Rimuovi scenario").count()==4
+    comparison.get_by_role("button",name="Rimuovi scenario").last.click()
+    assert comparison.get_by_role("button",name="Rimuovi scenario").count()==3
     assert not errors, errors
     print("PASS apertura offline, simulazione, esportazione, parita CLI, catalogo invariato")
     browser.close()
