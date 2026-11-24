@@ -299,3 +299,12 @@ Rapporto: [collaudo Produzione/Costruzione](COLLAUDO_PRODUZIONE_COSTRUZIONE_2026
 - PASS: sei gruppi di ereditarietà, persistenza e verifica DOM, regressioni mirate delle professioni/UI e integrazione salina. Report: [direttive unificate](COLLAUDO_DIRETTIVE_UNIFICATE_2026-11-24.md).
 
 Approvazione visiva ancora in attesa dell’utente. PR #92 in bozza, nessuna promozione o merge.
+
+
+## Aggiornamento — Rifiniture UI delle direttive unificate
+
+Implementate le quattro correzioni richieste dopo `069c23a`: menu compatti con `-` per 0 e `↳` per inherit, legenda e larghezze adeguate anche nei controlli territoriali; intestazione «Sale per evaporazione»; tre sezioni edilizie con spiegazioni aderenti ai diversi ordinamenti realmente usati dal motore. Metodi e politiche restano distinguibili dalle priorità.
+
+**PASS tecnico:** quattro gruppi UI mirati, nove finestre, dimensioni DOM 1024/480, persistenza, non duplicazione, ereditarietà, build/integrità e contratti. **Visivo in attesa:** l’utente deve verificare la resa finale. La differenza fra ordine delle nuove opere, ordine delle riparazioni e conversioni tecniche è documentata, senza modificare il comportamento.
+
+Rapporto e identità corrente: [rifiniture direttive](COLLAUDO_UI_DIRETTIVE_RIFINITURE_2026-11-24.md). Cronologia precedente conservata; PR #92 sempre candidata in bozza, nessun merge.

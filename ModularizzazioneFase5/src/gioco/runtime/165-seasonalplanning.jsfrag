@@ -91,13 +91,13 @@ function setLocalDirective(id,kind,key,value){const r=reg(id);if(!r)return;if(!r
  const map=r.local[kind]||(r.local[kind]={});
  if(value==='inherit')delete map[key];else map[key]=kind==='hunt'?huntPriority(value):Number(value);
 }
-function localOptions(current,base){return `<option value="inherit" ${current===undefined?'selected':''}>↳ Generale (${esc(base===0?'0 — Inattiva':base)})</option>`+[0,1,2,3,4].map(n=>`<option value="${n}" ${Number(current)===n&&current!==undefined?'selected':''}>${n===0?'0 — Inattiva':n}</option>`).join('');}
-function localGroupHtml(id,kind,title,items,base){const values=localOverrides(id)?.[kind]||{};return `<div class="local-group">${esc(title)}</div><div class="directive-grid">`+items.map(([k,label])=>`<label>${esc(label)}${kind==='hunt'?`<small class="hunt-evidence">${esc(huntHistoricalEvidence(reg(id),k))}</small>`:''}</label><select class="modal-select" data-local-kind="${kind}" data-local-key="${esc(k)}" data-local-region="${esc(id)}">${localOptions(values[k],base[k]??0)}</select>`).join('')+'</div>';}
+function localOptions(current,base){return `<option value="inherit" title="Segue la direttiva generale (${esc(base===0?'-':base)})" ${current===undefined?'selected':''}>↳</option>`+[0,1,2,3,4].map(n=>`<option value="${n}" ${Number(current)===n&&current!==undefined?'selected':''}>${n===0?'-':n}</option>`).join('');}
+function localGroupHtml(id,kind,title,items,base){const values=localOverrides(id)?.[kind]||{};return `<div class="local-group">${esc(title)}</div><div class="directive-grid">`+items.map(([k,label])=>`<label>${esc(label)}${kind==='hunt'?`<small class="hunt-evidence">${esc(huntHistoricalEvidence(reg(id),k))}</small>`:''}</label><select class="modal-select mc-priority-select" data-local-kind="${kind}" data-local-key="${esc(k)}" data-local-region="${esc(id)}">${localOptions(values[k],base[k]??0)}</select>`).join('')+'</div>';}
 function localDirectivesHtml(id){const r=reg(id);if(!r?.local)return '';
  const acts=allowedActions().map(k=>[k,ACTIVITIES[k]?.[0]||k]);
  const known=[...new Set(faunaVisibile(def(id),r).filter(n=>EXCEL_FAUNA_MODEL.species[n]))].sort((a,b)=>a.localeCompare(b,'it'));
  const pol=localOverrides(id)?.policy;
- return `<div class="local-regional-controls"><p class="local-desc">Modifica soltanto le eccezioni di questa regione. Le voci «Generale» seguiranno sempre le direttive della civiltà.</p>`+
+ return `<div class="local-regional-controls"><p class="mc-directive-legend"><strong>↳</strong> segue la direttiva generale · <strong>–</strong> disattiva · <strong>1–4</strong> priorità locali.</p><p class="local-desc">Modifica soltanto le eccezioni di questa regione. Le voci «Generale» seguiranno sempre le direttive della civiltà.</p>`+
  localGroupHtml(id,'priorities','ATTIVITÀ',acts,S.priorities)+
  localGroupHtml(id,'harvest','RACCOLTA PER RISORSA',Object.entries(GOODS),S.harvest)+
  localGroupHtml(id,'extraction','ESTRAZIONE MATERIALI', [['materiali','Materiali comuni'],...(reg(id)?.ecology?.deposits?.sale?.scoperto&&reg(id).ecology.deposits.sale.kind!=='brine'&&reg(id).ecology.deposits.sale.stock>0&&reg(id).ecology.deposits.sale.accessibilita>0?[['sale','Sale naturale']]:[])],S.extraction)+
