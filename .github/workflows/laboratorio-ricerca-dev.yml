@@ -50,3 +50,11 @@ jobs:
           path: ${{ runner.temp }}/lab/
           if-no-files-found: error
           retention-days: 30
+      - name: Pubblica HTML diagnostico se il collaudo fallisce
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: MioCiv-Atlante-LAB-DEV-NON-COLLAUDATO
+          path: ${{ runner.temp }}/lab/
+          if-no-files-found: ignore
+          retention-days: 7

@@ -11,7 +11,7 @@ with sync_playwright() as pw:
     errors=[]
     page.on("pageerror",lambda e:errors.append(str(e)))
     page.goto(html.as_uri(),wait_until="load")
-    page.wait_for_function("() => window.MioCivShell?.status().editorReady",timeout=60000)
+    page.wait_for_function("() => window.MioCivShell?.status().editorReady && window.MioCivShell?.status().gameReady",timeout=60000)
     page.locator("#showAtlas").click()
     atlas=page.frame(name="atlasFrame")
     assert atlas is not None
@@ -21,7 +21,8 @@ with sync_playwright() as pw:
     assert panel.is_visible()
     panel.locator("select").first.select_option("prime-abitazioni")
     panel.get_by_role("button",name="Simula",exact=True).click()
-    panel.get_by_role("status").get_by_text("Simulazione completata",exact=False).wait_for(timeout=30000)
+    from playwright.sync_api import expect
+    expect(panel.get_by_role("status")).to_contain_text("Simulazione completata",timeout=30000)
     with page.expect_download() as download:
         panel.get_by_role("button",name="Esporta rapporto JSON").click()
     report=json.loads(Path(download.value.path()).read_text(encoding="utf-8"))
