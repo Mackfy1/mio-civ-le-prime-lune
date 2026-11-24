@@ -43,6 +43,20 @@ Per metodi ed esiti diversi, mantenere formulazioni specifiche e coerenti. Evita
 
 **Ambito:** correzione di narrativa UI; nessuna modifica a durata, condizioni, esiti, acquisizione o bilancio. Da affrontare dopo il collaudo in corso.
 
+## UI-04 — Diario sperimentazione: durata e condizioni dichiarate non registrate
+
+**Riproduzione confermata visivamente:** due prove utili al fuoco, conclusioni albe 22 e 27; nell'archivio Progetti → Diario della prova la seconda presenta «Durata: Informazione non registrata» e «Condizioni osservate: Informazione non registrata» pur registrando inizio alba 25, lavoro 2,00 / 2,00 e legna 1,00. Il motore conosce `startedDay`, `finishDay` e `weather`.
+
+**Diagnosi statica:** `198-projectcenter.jsfrag` usa il renderer generale `diaryFields()`, che cerca `attempt.actualDuration ?? attempt.elapsed` e `attempt.environmentSnapshot`. La proiezione delle prove saline `view(a)` popola invece `duration` e non traduce `weather` in `environmentSnapshot`. Di conseguenza alcuni dati già presenti rimangono invisibili.
+
+**Esito atteso:** nella proiezione/nel diario della famiglia `evaporazione-sale` mostrare durata effettiva `completedDay-startedDay` (2 albe al fuoco) e condizioni climatiche realmente registrate per la prova. Non inventare valori non disponibili, non cambiare la durata del motore né trattare la durata come numero di alba narrativa. Conservare le date esplicite nei dettagli tecnici del diario; la richiesta di rimuovere «conclusa all’alba...» riguarda il **testo narrativo**, non il registro tecnico.
+
+**Ambito:** visualizzazione e mappatura dei campi nel progetto; possibile correzione in `198-projectcenter.jsfrag` senza alterare `086-saltevaporationengine.jsfrag`.
+
+## TEST-05 — Acquisizione tecnologia e comparsa direttiva produzione (esito positivo, non anomalia)
+
+**Confermato con screenshot:** due prove utili fuoco (albe 22 e 27), evento «L'acqua diventa sale» all'alba 28, voce nelle «Conoscenze acquisite», pannello regionale nella direttiva Estrazione con metodo Sole/Fuoco, priorità Inattiva/1–4, scorta iniziale sale 0,000. La produzione effettiva non è ancora verificata manualmente. Nessuna modifica richiesta per questa parte.
+
 ## Verifiche dopo la correzione (solo mirate)
 
 1. Nuova partita con fonte `brine` sconosciuta: niente rivelazioni premature nel pannello ordinario.
