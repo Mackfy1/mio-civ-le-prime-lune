@@ -1628,8 +1628,8 @@ with serve_candidate() as server, sync_playwright() as playwright:
     game.locator('#foodPreservationRegion').select_option(treatment['other'])
     game.locator('#preserve-rootsTubers').select_option('firePreserved')
     game.locator('#saveFoodPreservation').click()
-    assert 'In attesa di alimenti' in game.locator('#preserve-rootsTubers').locator('..').inner_text()
-    assert 'Trattamento fallito' in game.locator('#preserve-rootsTubers').locator('..').inner_text()
+    assert 'In attesa di alimenti' in game.locator('.region-block').filter(has=game.locator('#preserve-rootsTubers')).inner_text()
+    assert 'Trattamento fallito' in game.locator('.region-block').filter(has=game.locator('#preserve-rootsTubers')).inner_text()
     game.locator('#preserve-rootsTubers').select_option('fresh')
     game.locator('#saveFoodPreservation').click()
     assert game.evaluate("ids => S.regions[ids[0]].foodPreservation.rootsTubers==='firePreserved' && S.regions[ids[1]].foodPreservation.rootsTubers==='fresh'",
