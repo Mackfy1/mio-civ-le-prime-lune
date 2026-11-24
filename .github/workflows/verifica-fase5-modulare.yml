@@ -49,6 +49,8 @@ jobs:
         run: |
           python3 -m pip install playwright==1.56.0
           python3 -m playwright install --with-deps chromium
+      - name: Preparatore ripari dal percorso UI Atlante e Gioco
+        run: python3 ModularizzazioneFase5/tools/test_dev_ripari_interfaccia.py
       - name: Associazioni annunci e navigazione Atlante
         run: python3 ModularizzazioneFase5/tools/test_associazioni_annunci_atlante.py
       - name: Contratti ricerca progressiva e parità LAB-08

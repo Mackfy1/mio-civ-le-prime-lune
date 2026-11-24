@@ -501,6 +501,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    {id:'dev-food-decay',supports:decayRequirement,apply:prepareFoodDecay},
    {id:'dev-crop-replay',supports:c=>cropReplayParams.some(param=>trueRequirement(c,param)),apply:prepareCrop},
    {id:'dev-saline-observation',supports:c=>['civ.sale_source_known','civ.sale_familiarity_ready'].some(p=>trueRequirement(c,p)),apply:prepareSalineObservation},
+   {id:'dev-shelter-stocks',supports:()=>false,needed:event=>TechnologyEngine.progressive.openingIds.includes(event.id)&&shelterOpeningBudget(event.conditions).missing.length>0,apply:prepareShelterStocks},
    {id:'dev-shelter-replay',supports:shelterRequirement,apply:prepareShelters},
    {id:'storage-at-start',supports:storageRequirement,apply:prepareStorage}
  ];
@@ -678,6 +679,38 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
      missingTrialMaterials:missing};
  }
 
+ // DEV only: derive the starting stock from the native shelter recipe; the replay still pays every lot.
+ function shelterOpeningBudget(conditions){
+   const r=TechnologyAttemptEngine.main(S);if(!r)return {missing:[],required:{},region:null};
+   const c=CivEngine.ensure(r),cfg=c.infrastructureConfig.ripari,recipe=ConstructionTechniqueEngine.cost('elementary',null,cfg);
+   const target=param=>Math.max(0,...conditions.filter(x=>shelterRequirement(x)&&x.param===param).map(x=>x.value));
+   const hx=c.technologyExperience||{};
+   const capacity=Math.max(target('regione.ripari_capacita'),Math.max(0,target('regione.esperienza_ripari_costruiti')-(hx.shelterBuilt||0)),
+     Math.max(0,target('regione.esperienza_ripari_lavoro')-(hx.shelterWork||0))*recipe.capacityLot/recipe.realWorkLot);
+   const work=Math.ceil(capacity/recipe.capacityLot)*recipe.realWorkLot;
+   // Leave only the configured cost of one full-work research contribution; no research is performed here.
+   const research=TechnologyEngine.progressive.configs['prime-abitazioni'];
+   const shadow=structuredClone(r),civil=shadow.civ,availableWork=CivEngine.workers(c)*clamp(.9+c.morale/500,.9,1.1);
+   civil.directiveOverrides={...civil.directiveOverrides,constructionGroups:{ripari:1,abitazioni:0,depositi:0},infrastructure:{...civil.directiveOverrides?.infrastructure,ripari:1}};
+   shadow.material=(shadow.animalMaterial||0)+(work+availableWork)*recipe.costM;
+   shadow.wood=(work+availableWork)*recipe.costW;
+   // Native group allocation requires the whole daily request to be affordable. Allow one extra daily allocation,
+   // measured by craft on an isolated copy, so the final lot is not stranded by fractional daily work.
+   const preview=EquipmentEngine.craft(shadow,civil,{costruzione:availableWork},EquipmentEngine.prepare(civil,{}),0,'construction',true);
+   const required={wood:work*recipe.costW+preview.woodUsed+research.fullWork*research.wood,
+     material:work*recipe.costM+preview.materialUsed+research.fullWork*research.material};
+   const available={wood:Math.max(0,Number(r.wood)||0),material:Math.max(0,(Number(r.material)||0)-(Number(r.animalMaterial)||0))};
+   return {region:r,required,available,missing:Object.keys(required).filter(key=>available[key]+1e-9<required[key]),work,capacityLot:recipe.capacityLot};
+ }
+ function prepareShelterStocks(_event,conditions,_initial,startDay,target){
+   if(startDay!==1||S.iteration!==0)return {reason:'La dotazione edilizia richiede un nuovo scenario all’alba 1.'};
+   const budget=shelterOpeningBudget(conditions);if(!budget.region)return {reason:'Nessun campo abitato per i ripari.'};
+   const locked=budget.missing.filter(key=>!(budget.available[key]>0));
+   if(locked.length)return {reason:'Scorte edilizie personalizzate insufficienti: '+locked.map(key=>(key==='wood'?'legname':'materiali comuni')+' '+budget.available[key]+' / '+budget.required[key]).join(', ')+'. Quantità conservate; modifica esplicitamente le risorse DEV per predisporre i ripari.'};
+   const added={};for(const key of budget.missing.filter(key=>!target.manualResources?.includes(key))){added[key]=budget.required[key]-budget.available[key];budget.region[key]+=added[key];}
+   return {regionId:budget.region.id,day:S.day,source:'dotazione iniziale DEV calcolata dalla ricetta dei ripari e dai costi originali dello studio',
+     required:budget.required,opening:budget.available,added,manualPreserved:target.manualResources?.filter(key=>Object.hasOwn(budget.required,key))||[]};
+ }
  function prepareShelters(_event,conditions,_initial,startDay,_target,observe){
    const r=TechnologyAttemptEngine.main(S);
    if(!r||startDay!==1||S.iteration!==0)return {reason:'Serve un nuovo campo abitato.'};
@@ -727,7 +760,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
          const planned=WorkEngine.plan(r,c,Math.max(0,available-common),seasons[season()]);
          const shares={costruzione:planned.assignments.costruzione};
          craft=EquipmentEngine.craft(r,c,shares,EquipmentEngine.prepare(c,shares),0,'construction');
-         if(!(craft.infrastructureWork.ripari>0)) return {reason:'Scorte o lavoro dei costruttori insufficienti per completare i lotti di ripari.'};
+         if(!(craft.infrastructureWork.ripari>0)) return {reason:'Replay dei ripari interrotto all’alba '+S.day+': lavoro edilizio '+(planned.assignments.costruzione||0)+', legname '+r.wood+', materiali disponibili '+r.material+'. Soglie non raggiunte; ripristinato lo stato precedente.'};
        }
        EquipmentEngine.recordExperience(r,c,{craft,dismantling:dismantled,shelterAfterWear,
          shelterWearToday:Math.max(0,beforeWear-shelterAfterWear)});
