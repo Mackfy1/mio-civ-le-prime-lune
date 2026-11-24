@@ -95,7 +95,7 @@ function expeditionPlan(region,from,crew,objective,depth,supplyKey){
  const searchDays=Math.max(2,Math.ceil(searchBase*objectiveFactor/(clamp(.72+exploration/130,.72,1.5)*Math.sqrt(Math.max(1,crew)/3)*terrainFactor*seasonFactor*equipmentEffect)));
  const totalDays=route?travelDays*2+searchDays:searchDays,food=route?Math.max(0,Math.ceil(crew*totalDays*DAILY_RATION*supply.factor)):0;
  const estimatedNeed=crew*totalDays*DAILY_RATION; // indipendente dalle provviste selezionate
- const priority=Math.max(0,Number(source.equipmentConfig?.esplorazione?.priority)||0);
+ const priority=EquipmentEngine.setting(source,'equipment','esplorazione');
  return {route,depth,travelDays,searchDays,totalDays,food,estimatedNeed,terrainFactor,seasonFactor,equipment:equipmentCoverage,equipmentCoverage,equipmentEffect,naturalCapability,toolStock,equipped,equipmentPriority:priority,exploration,depthData,supply,danger:route?DangerEngine.assess(region,{from,crew,depth,duration:totalDays,remainingDays:totalDays,travelDays,food,equipment:equipmentCoverage,skill:exploration}):null};
 }
 function expeditionEquipmentNarrative(plan,crew){

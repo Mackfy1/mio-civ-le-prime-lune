@@ -45,13 +45,13 @@ with sync_playwright() as pw:
       check(saltProductionStatus(r).reason.includes('professione Produzione è inattiva'),'Motivo priorità assente');
       S.priorities.produzione=1;r.civ.last.workPlan={planned:{produzione:2},eligible:{produzione:true}};S.extraction={materiali:0,argilla:0,pietra:0,sale:0};
       check(saltProductionStatus(r).reason.includes('parzialmente'),'Quota <3 non spiegata');r.wood=0;check(saltProductionStatus(r).reason.includes('Manca legna'),'Deficit legna assente');r.wood=20;
-      r.saltProduction.priority=0;check(saltProductionStatus(r).status==='Inattiva','Stato inattivo errato');r.saltProduction.priority=1;
+      r.saltProduction.priority=0;check(saltProductionStatus(r).status==='Lavorazione inattiva','Stato inattivo errato');r.saltProduction.priority=1;
       r.saltResearch.production.active={method:'fuoco',status:'active',phase:'heating',preparedDay:S.day-1,heatingWork:0,finishDay:S.day+2};check(saltProductionStatus(r).status==='Riscaldamento','Stato lotto errato');r.saltResearch.production.active=null;
       r.civ.last.saltEvaporation={produced:.6,consumed:.02};check(saltProductionPanel().includes('Prodotte 0,600'),'Produzione registrata non visibile');
       const solid=S.regions.r2;solid.pop=1;solid.ecology.deposits.sale={kind:'surface',scoperto:true,stock:10,accessibilita:1};
       html=extractionPriorityHtml();check(!html.includes('mc-salt-production')&&html.includes("Incrostazioni e cristalli lasciati dall'acqua o affiorati nel terreno."),'Ordine o descrizione gruppo sale');solid.pop=0;
       showProductionDirective();let panel=document.querySelector('.mc-salt-production');check(panel&&!panel.open,'Produzione non richiudibile');
-      panel.open=true;const select=panel.querySelector('[data-evap-priority]');select.value='2';select.dispatchEvent(new Event('change',{bubbles:true}));panel.open=false;panel.open=true;
+      panel.open=true;const select=panel.querySelector('[data-production-setting=priority]');select.value='2';select.dispatchEvent(new Event('change',{bubbles:true}));panel=document.querySelector('.mc-salt-production');panel.open=false;panel.open=true;
       check(r.saltProduction.priority===2&&select.value==='2','Preferenze perse');check(JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local')).regions.r1.saltProduction.priority===2,'Preferenze non salvate');
       const second=S.regions.r2;second.wood=7;second.material=0;second.animalMaterial=0;second.pop=0;r.material=10;r.animalMaterial=3;r.wood=20;r.salt=.6;
       const stock=JSON.stringify(Object.values(S.regions).map(x=>[x.id,x.wood,x.material,x.animalMaterial,x.salt]));

@@ -285,3 +285,17 @@ Rapporto: [collaudo Produzione/Costruzione](COLLAUDO_PRODUZIONE_COSTRUZIONE_2026
 **Nota d'audit del codice in `d5ece00`:** `176-tech_pie_colors.jsfrag` `showConstructionDirective()` attualmente crea solo `<details>` per regione e scrive in `c.constructionPolicy` / `c.constructionGroups` e nella priorità di `c.infrastructureConfig[k]`. `052-equipmentengine.jsfrag` legge i valori da `c` per ogni regione. `165-seasonalplanning.jsfrag` ha già il modello generale + override regionale con scelta `inherit` per le priorità lavorative; estendere lo stesso principio alle direttive edilizie, senza usare il semplice copia-incolla dei valori generali sulle regioni.
 
 **Test mirati:** nuova partita, due regioni entrambe in eredità; cambia solo generale e verifica effetto in entrambe; override un campo di una regione e modifica il generale lasciando stabile l'override; reset eredità; esplicito 0 regionale prevale su 1 generale; lavoro per manutenzione ed edifici, persistenza, nessuna regressione per Artigianato/Produzione. No collaudi naturali lunghi.
+
+
+## Aggiornamento — Direttive generali e regionali unificate
+
+**Richiesta generale/Costruzione implementata e verificata tecnicamente.** Le segnalazioni precedenti sono conservate; questa nota ne aggiorna lo stato corrente.
+
+- Tutte le nove professioni hanno una sezione generale superiore e insediamenti in riquadri inizialmente chiusi.
+- Produzione: metodo e priorità generale ereditabili; una regione può imporre 0 o un altro metodo. Un lotto già avviato conserva metodo e progresso. «Professione inattiva», «Lavorazione inattiva», attesa di lavoro e assenza di legna sono stati distinti.
+- Artigianato/Costruzione: impostazioni generali lette dai motori con override sparsi, senza copiare i default nelle regioni. Nuove opere, manutenzione, gruppi e singoli edifici rispondono ai valori effettivi.
+- Raccolta/Caccia/Estrazione: stesse mappe e gestori territoriali; nessuna seconda fonte delle priorità lavorative. Selezione Generale elimina una sola eccezione, 0 resta esplicito.
+- Coltivazione/Pesca/Allevamento: informazioni e comandi operativi esistenti; nessuna nuova competizione fittizia fra colture, specie o mandrie.
+- PASS: sei gruppi di ereditarietà, persistenza e verifica DOM, regressioni mirate delle professioni/UI e integrazione salina. Report: [direttive unificate](COLLAUDO_DIRETTIVE_UNIFICATE_2026-11-24.md).
+
+Approvazione visiva ancora in attesa dell’utente. PR #92 in bozza, nessuna promozione o merge.

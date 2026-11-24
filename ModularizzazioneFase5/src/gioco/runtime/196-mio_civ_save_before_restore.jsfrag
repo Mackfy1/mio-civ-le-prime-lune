@@ -693,10 +693,11 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    const capacityForRemoval=Math.max(removal+lot,(removalDays+1)*lot);
    const watched=conditions.flatMap((x,i)=>shelterRequirement(x)?[i]:[]);
    const done=measured=>watched.every(i=>measured.checks[i]?.pass);
-   const savedPriorities=c.craftGroupPriorities,savedDismantleTarget=c.shelterDismantleTarget,savedLocal=r.local,savedGroups=c.constructionGroups;
+   const savedPriorities=c.craftGroupPriorities,savedDismantleTarget=c.shelterDismantleTarget,savedLocal=r.local,savedGroups=c.constructionGroups,savedDirectives=structuredClone(c.directiveOverrides);
    // Replay DEV dichiarato: il lavoro edilizio storico usa Costruzione; le direttive attuali sono ripristinate.
    r.local={...r.local,priorities:{...r.local?.priorities,costruzione:effectivePriorities(r.id).artigianato||0,artigianato:0}};
    c.constructionGroups={ripari:savedPriorities.ripari,abitazioni:0,depositi:0};
+   for(const [key,value] of Object.entries(c.constructionGroups))EquipmentEngine.setDirective(c,'constructionGroups',key,value);
    c.craftGroupPriorities={...savedPriorities,equipment:0,clothing:0,abitazioni:0};
    const opening={wood:r.wood,material:r.material};
    const days=[];
@@ -740,7 +741,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
          return {reason:'Ripari esauriti prima di raggiungere le soglie di smontaggio o recupero.'};
      }
    }finally{
-     c.craftGroupPriorities=savedPriorities;r.local=savedLocal;c.constructionGroups=savedGroups;
+     c.craftGroupPriorities=savedPriorities;r.local=savedLocal;c.constructionGroups=savedGroups;c.directiveOverrides=savedDirectives;
      c.shelterDismantleTarget=savedDismantleTarget;
    }
    if(!done(measured))return {reason:'Soglie dei ripari irraggiungibili entro la cronologia DEV.'};

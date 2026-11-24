@@ -64,7 +64,7 @@ const WorkTutorial={
   return camps.map(r=>{
    const c=CivEngine.ensure(r);
    const title=`<div class="work-guide-camp"><strong>Campo: ${esc(displayName(r.id))}</strong></div>`;
-   return `<div class="work-guide-grid">${title}${keys.map(k=>this.row('equipment',k,CRAFT_NAMES[k]||k,Number(c.equipmentConfig[k]?.priority)||0,r.id)).join('')}</div>`;
+   return `<div class="work-guide-grid">${title}${keys.map(k=>this.row('equipment',k,CRAFT_NAMES[k]||k,EquipmentEngine.setting(c,'equipment',k),r.id)).join('')}</div>`;
   }).join('');
  },
  results(){

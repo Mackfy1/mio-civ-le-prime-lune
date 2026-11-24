@@ -90,10 +90,11 @@ const SaltEvaporationEngine={
   return {ok:true};
  },
  adopt(state){return this.discover(state);},
- settings(r){const p=r.saltProduction||{};return {method:p.method==='fuoco'?'fuoco':'sole',priority:[0,1,2,3,4].includes(p.priority)?p.priority:0};},
+ settings(r,state=S){const p=r.saltProduction||{},g=state.workDirectives?.production||{},method=p.method??g.method??'sole',priority=Number(p.priority??g.priority??0);
+  return {method:method==='fuoco'?'fuoco':'sole',priority:[0,1,2,3,4].includes(priority)?priority:0};},
  productionDemand(r,day,state=S){
-  if(!this.known(state)||!this.source(r)||!this.settings(r).priority)return 0;
-  const b=this.ensure(r).production.active,method=b?.method||this.settings(r).method;
+  if(!this.known(state)||!this.source(r)||!this.settings(r,state).priority)return 0;
+  const b=this.ensure(r).production.active,method=b?.method||this.settings(r,state).method;
   if(!b)return method==='fuoco'&&(r.wood||0)<=0?0:1;
   if(!b.phase)return b.method==='sole'&&b.status==='ready'?.2:0;
   if(b.phase==='preparation')return Math.max(0,1-(b.preparationWork||0));
@@ -102,7 +103,7 @@ const SaltEvaporationEngine={
   if(b.phase==='heating')return day>b.preparedDay?Math.min(Math.max(0,2-(b.heatingWork||0)),Math.max(0,r.wood||0)/.4):0;
   return 0;
  },
- productionWeight(r,day,state=S){return this.productionDemand(r,day,state)>0?EconomicVBA.weight(this.settings(r).priority):0;},
+ productionWeight(r,day,state=S){return this.productionDemand(r,day,state)>0?EconomicVBA.weight(this.settings(r,state).priority):0;},
  collect(r,b,day){
   const x=this.ensure(r).production;if(x.active!==b||b.status!=='ready')return 0;
   const output=.6*b.yieldFactor;r.salt=Math.max(0,Number(r.salt)||0)+output;
@@ -114,7 +115,7 @@ const SaltEvaporationEngine={
   if(x.lastWorkDay===day)return {workUsed:0,output:0};
   if(!(budget>0)||!(demand>0)){if(x.active?.phase){x.active.suspended=x.active.phase!=='waiting';}return {workUsed:0,output:0};}
   let b=x.active;
-  if(!b){const method=this.settings(r).method,weather=this.weather(r,state);
+  if(!b){const method=this.settings(r,state).method,weather=this.weather(r,state);
    b=x.active={id:r.id+'-sale-lotto-'+day+'-'+(x.batches.length+1),status:'active',phase:'preparation',method,startedDay:day,
     preparationWork:0,heatingWork:0,collectionWork:0,activeDays:0,lastActiveDay:null,cost:{work:0,wood:0,collection:0},weather,yieldFactor:this.factor(method,weather)};
   }

@@ -1,5 +1,7 @@
 # Audit mirato — Direttive generali e regionali per nove professioni
 
+**Aggiornamento implementazione:** completata la Fase 1 sul ramo della PR #92. La seguente analisi è conservata come riferimento storico; risultati e limiti in `COLLAUDO_DIRETTIVE_UNIFICATE_2026-11-24.md`.
+
 **Data:** 24 novembre 2026. **Base esaminata:** candidato `d5ece006bf8e2b02c7e60721b7672b61d3862d9f`, PR #92 in bozza. **Stato:** audit documentale/sorgenti; nessuna modifica al codice.  
 **Obiettivo:** capire dove basta un'interfaccia coerente (generale + regioni espandibili), dove serve vera ereditarietà dei parametri, dove servono nuove meccaniche di gioco. Non inventare sottopriorità inesistenti.
 
@@ -76,3 +78,8 @@ Eccezioni:
 **FASE 2 eventuale, da progettare separatamente:** priorità per colture, per mandrie o per tecniche/specie di pesca, se emergono esigenze di gameplay concrete.
 
 **Nessuna implementazione in questo commit documentale.** PR #92 resta in bozza.
+
+
+## Esito dell’intervento successivo
+
+Implementati livelli A e B della matrice: nove finestre coordinate, mappe native riusate, namespace generale interno e override sparsi per Produzione/Artigianato/Costruzione. Verificati cambi generali, override 0, reset singolo, persistenza, lettura nei motori, metodi dei lotti invariati e regioni inizialmente chiuse. Nessuna priorità nuova per colture, pesci o mandrie. Stato: PASS tecnico; collaudo visivo manuale in attesa. Nessun merge.
