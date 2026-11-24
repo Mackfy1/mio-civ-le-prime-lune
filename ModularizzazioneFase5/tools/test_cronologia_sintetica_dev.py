@@ -521,8 +521,17 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert crop['target']['status'] == 'activated', crop
     assert crop['after']['food'] < crop['before']['food']
     assert game.evaluate("S.technologyProgress['semina-intenzionale'].progress===1")
+    # Scegli un seed il cui tiro CANONICO superi la probabilità del 15%:
+    # niente forzature dell'evento, solo riproducibilità del test positivo.
+    saline_seed = game.evaluate("""() => {
+        const event=S.unifiedCatalog.events.find(e=>e.id==='sale-tracce-acqua');
+        return Array.from({length:200},(_,i)=>'CI-SALINE-'+i)
+            .find(seed=>EventSchedule59.assess(event,null,5,seed).eligible);
+    }""")
+    assert saline_seed, 'Nessun seed deterministico favorevole trovato per il sorteggio salino'
     for brine in (False, True):
-        salt = game.evaluate("brine => makeHistoryTest('prepared',{id:'sale-tracce-acqua',brine})", brine)
+        salt = game.evaluate("""([brine,seed]) => makeHistoryTest('prepared',
+            {id:'sale-tracce-acqua',brine,seed})""", [brine,saline_seed])
         # Senza fonte nota lo scenario resta all'alba 1; con fonte canonica
         # il motore deve contare cinque albe distinte, fino all'alba 5.
         assert salt['day'] == (5 if brine else 1), salt
