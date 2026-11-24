@@ -1247,11 +1247,15 @@ with serve_candidate() as server, sync_playwright() as playwright:
       }
       const r=SaltEvaporationEngine.main(S);
       return {region:r?.id,pop:populations(),pending:S.pending?.eventId,events:S.unifiedCatalog.events.length,
-        deposit:r?.ecology.deposits.sale,goal:S.devConfiguration?.eventTarget?.id};
+        deposit:r?.ecology.deposits.sale,goal:S.devConfiguration?.eventTarget?.id,
+         observation:S.eventLab.ledger['sale-tracce-acqua'],
+         observationInFeed:S.feed.some(f=>f.registryEventId==='sale-tracce-acqua')};
     }""")
     assert saline['region']=='r6' and saline['events']==95 and saline['deposit']['kind']=='brine',saline
-    assert saline['goal']=='sale-nuova-pratica' and saline['pending']=='sale-tracce-acqua',saline
-    choose_id('guardare')
+    # «Tracce nell'acqua» e' una cronaca registrata nel ledger, non una scelta.
+    assert saline['goal']=='sale-nuova-pratica' and saline['pending'] is None,saline
+    assert saline['observation']['status']=='done' and saline['observation']['count']==1,saline
+    assert saline['observationInFeed'],saline
     next_chain_event('sale-prove-acqua')
     choose_id('fuoco')
     for i in range(2):
