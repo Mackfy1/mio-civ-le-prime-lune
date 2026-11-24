@@ -308,3 +308,10 @@ Implementate le quattro correzioni richieste dopo `069c23a`: menu compatti con `
 **PASS tecnico:** quattro gruppi UI mirati, nove finestre, dimensioni DOM 1024/480, persistenza, non duplicazione, ereditarietà, build/integrità e contratti. **Visivo in attesa:** l’utente deve verificare la resa finale. La differenza fra ordine delle nuove opere, ordine delle riparazioni e conversioni tecniche è documentata, senza modificare il comportamento.
 
 Rapporto e identità corrente: [rifiniture direttive](COLLAUDO_UI_DIRETTIVE_RIFINITURE_2026-11-24.md). Cronologia precedente conservata; PR #92 sempre candidata in bozza, nessun merge.
+
+
+## Aggiornamento — Costruzione e manutenzione indipendenti
+
+Implementata la progettazione successiva a `4abbfbc`: `repairBuildings` separa le priorità di riparazione da quelle delle nuove opere. Migrazione una tantum delle preferenze precedenti, inclusi gli override 0; tre sezioni con gruppi annidati e danni regionali reali. Conversioni, smontaggio, ricette, usura e budget conservati.
+
+PASS: sei gruppi nuovi, regressioni mirate di professioni/ereditarietà/UI (6+6+4 gruppi), misure DOM 1024/480, contratti, sintassi, build e integrità. Collaudo visivo all'utente, PR #92 in bozza. Identità dell'HTML e limiti: [rapporto](COLLAUDO_COSTRUZIONE_DUE_PERCORSI_2026-11-24.md).

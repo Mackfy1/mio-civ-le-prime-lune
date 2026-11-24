@@ -4,7 +4,7 @@ const EquipmentEngine={
   directiveDefaults(){return {
     craftGroups:{equipment:1,clothing:0},equipment:Object.fromEntries(this.keys.map(k=>[k,1])),
     constructionPolicy:{new:1,maintenance:0},constructionGroups:{ripari:1,abitazioni:1,depositi:1},
-    infrastructure:Object.fromEntries(this.infra.map(k=>[k,EXCEL_CIV_MODEL.infrastructure[k].priority]))};},
+    infrastructure:Object.fromEntries(this.infra.map(k=>[k,EXCEL_CIV_MODEL.infrastructure[k].priority])),repairBuildings:Object.fromEntries(this.infra.map(k=>[k,EXCEL_CIV_MODEL.infrastructure[k].priority]))};},
   globalSetting(section,key){const fallback=this.directiveDefaults()[section]?.[key]??0;
     return clamp(Number(S.workDirectives?.[section]?.[key]??fallback),0,4);},
   setting(c,section,key){return clamp(Number(c?.directiveOverrides?.[section]?.[key]??this.globalSetting(section,key)),0,4);},
@@ -14,6 +14,19 @@ const EquipmentEngine={
     if(c){this.ensure(c);const row=(c.directiveOverrides[section]??={});if(value==='inherit')delete row[key];else row[key]=Number(value);}
     else{if(value==='inherit')return false;((S.workDirectives??={})[section]??={})[key]=Number(value);}
     return true;
+  },
+  migrateRepairDirectives(state){
+    if(state.constructionRepairVersion===1)return;
+    state.workDirectives??={};const general=state.workDirectives.infrastructure||{};
+    const repairs=state.workDirectives.repairBuildings??={};
+    for(const key of this.infra)if(!Object.hasOwn(repairs,key))repairs[key]=general[key]??this.directiveDefaults().infrastructure[key];
+    for(const r of Object.values(state.regions||{})){
+      if(!r.civ)continue;this.ensure(r.civ);const old=r.civ.directiveOverrides.infrastructure||{};
+      for(const key of this.infra)if(Object.hasOwn(old,key)){
+        const row=r.civ.directiveOverrides.repairBuildings??={};if(!Object.hasOwn(row,key))row[key]=old[key];
+      }
+    }
+    state.constructionRepairVersion=1;
   },
   ensure(c){
     if(!c.tools)c.tools={};
@@ -79,8 +92,8 @@ const EquipmentEngine={
     this.ensure(c);const result={workUsed:0,capacity:0,capacityByKey:{},woodUsed:0,materialUsed:0};
     const factor=.25*(.5+clamp(Number(c.skills?.manualita)||0,0,100)/100);
     let available=Math.max(0,budget)*factor;
-    for(const key of [...this.infra].sort((a,b)=>(this.setting(c,'infrastructure',a)||99)-(this.setting(c,'infrastructure',b)||99))){
-      if(!(this.setting(c,'infrastructure',key)>0)||key==='ripari'&&(c.shelterDismantleTarget>0||c.shelterConstructionSuspended))continue;
+    for(const key of [...this.infra].sort((a,b)=>(this.setting(c,'repairBuildings',a)||99)-(this.setting(c,'repairBuildings',b)||99))){
+      if(!(this.setting(c,'repairBuildings',key)>0)||key==='ripari'&&(c.shelterDismantleTarget>0||c.shelterConstructionSuspended))continue;
       for(const [technique,damage] of Object.entries(c.infrastructureDamage?.[key]||{})){
         if(!(damage>0)||available<=0)continue;
         const type=ConstructionTechniqueEngine.typeForKey(key),cfg=c.infrastructureConfig[key],recipe=ConstructionTechniqueEngine.cost(technique,type,cfg);

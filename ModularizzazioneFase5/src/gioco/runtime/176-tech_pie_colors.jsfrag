@@ -85,6 +85,38 @@ function directiveResearchControls(){
   return '<label class="check-row"><span>'+esc(d.name)+'</span><select class="modal-select" data-experiment-technology="'+id+'"><option value="0" '+(!t.experimentEnabled?'selected':'')+'>Sospesa</option><option value="1" '+(t.experimentEnabled?'selected':'')+'>Autorizzata</option></select></label>';
  }).join('');return rows?'<h3>Sperimentazioni già disponibili</h3>'+rows:'';
 }
+function constructionRepairStatus(r,key){
+ const c=CivEngine.ensure(r),damage=Object.values(c.infrastructureDamage?.[key]||{}).reduce((n,v)=>n+Math.max(0,Number(v)||0),0);
+ if(!(damage>1e-10))return 'Nessun danno registrato.';
+ const prefix='Danni registrati: '+fmt(damage,2)+'. ';
+ if(!EquipmentEngine.setting(c,'repairBuildings',key))return prefix+'Riparazione di questo tipo disattivata.';
+ if(!EquipmentEngine.constructionPolicy(c).maintenance)return prefix+'Lavoro di manutenzione disattivato.';
+ if(!effectivePriorities(r.id).costruzione)return prefix+'Professione Costruzione inattiva.';
+ if(WorkCustom.rule('costruzione')==='nessuno')return prefix+'Costruzione vietata dalla consuetudine.';
+ if(key==='ripari'&&(c.shelterDismantleTarget>0||c.shelterConstructionSuspended))return prefix+'Intervento sospeso per smontaggio o trasferimento.';
+ const copy=structuredClone(r),civil=copy.civ;
+ civil.directiveOverrides.repairBuildings=Object.fromEntries(EquipmentEngine.infra.map(k=>[k,k===key?EquipmentEngine.setting(c,'repairBuildings',key):0]));
+ return prefix+(EquipmentEngine.repair(copy,civil,1,true).workUsed>0?'Risorse disponibili per intervenire; l’avanzamento dipende dal lavoro assegnato.':'Materiali necessari non disponibili per intervenire.');
+}
+function constructionDirectiveControls(r=null){
+ const c=r?CivEngine.ensure(r):null;
+ const names={ripari:'Ripari elementari',abitazioni:'Abitazioni ordinarie',consolidate:'Abitazioni consolidate',specializzate:'Abitazioni specializzate',stoccaggio:'Depositi',contenimento:'Strutture di contenimento'};
+ const known=EquipmentEngine.infra.filter(k=>k==='ripari'||k==='abitazioni'&&TechnologyEngine.known('prime-abitazioni')||k==='stoccaggio'&&DedicatedStorageEngine.unlocked()||k==='contenimento'&&S.unlocked.infrastrutture||k==='consolidate'&&S.unlocked.abitazioniConsolidate||k==='specializzate'&&S.unlocked.abitazioniSpecializzate);
+ const groups=[['ripari','Ripari',['ripari']],['abitazioni','Abitazioni',['abitazioni','consolidate','specializzate']],['depositi','Depositi e contenimento',['stoccaggio','contenimento']]];
+ const buildings=groups.map(([key,label,types])=>{
+  const keys=types.filter(k=>known.includes(k));if(!keys.length)return '';
+  return '<details class="craft-detail mc-construction-group"><summary>'+esc(label)+'</summary>'+internalDirectiveSelect('constructionGroups',key,'Priorità del gruppo '+label,r)+'<div class="mc-construction-buildings">'+keys.map(k=>internalDirectiveSelect('infrastructure',k,names[k],r)).join('')+'</div></details>';
+ }).join('');
+ const repairRow=key=>internalDirectiveSelect('repairBuildings',key,names[key],r)+(r?'<p class="option-desc" data-repair-status="'+key+'">'+esc(constructionRepairStatus(r,key))+'</p>':'');
+ const present=r?known.filter(key=>(c.infrastructure[key]||0)>0||Object.values(c.infrastructureDamage?.[key]||{}).some(n=>n>0)):known;
+ const others=r?known.filter(key=>!present.includes(key)):[];
+ return '<section class="mc-directive-section"><h4 class="mc-directive-heading">Come utilizzare il lavoro</h4>'+(r?'':'<p>Ripartisci il lavoro dei Costruttori tra nuove opere e riparazioni.</p>')+
+ internalDirectiveSelect('constructionPolicy','new','Costruire e ampliare',r)+internalDirectiveSelect('constructionPolicy','maintenance','Riparare e mantenere',r)+
+ '</section><section class="mc-directive-section"><h4 class="mc-directive-heading">Nuove costruzioni</h4>'+(r?'':'<p>Scegli quali strutture costruire. Prima conta la priorità del gruppo, poi quella del singolo edificio.</p>')+buildings+
+ '</section><section class="mc-directive-section"><h4 class="mc-directive-heading">Manutenzione degli edifici</h4>'+(r?'':'<p>Scegli quali edifici riparare quando sono danneggiati. Queste priorità non avviano nuove costruzioni.</p>')+
+ present.map(repairRow).join('')+(r&&!present.length?'<p>Nessun edificio presente o danno registrato per i tipi conosciuti.</p>':'')+
+ (others.length?'<details class="craft-detail"><summary>Tutti i tipi conosciuti · altre preferenze</summary>'+others.map(repairRow).join('')+'</details>':'')+'</section>';
+}
 function professionInternalControls(kind,r=null){
  const c=r?CivEngine.ensure(r):null;
  if(kind==='estrazione')return extractionPriorityHtml(r?.id,true);
@@ -95,11 +127,7 @@ function professionInternalControls(kind,r=null){
  }
  if(kind==='produzione')return productionDirectiveControls(r);
  if(kind==='artigianato')return [['equipment','Attrezzature'],['clothing','Indumenti']].map(([k,label])=>internalDirectiveSelect('craftGroups',k,label,r)).join('')+'<details class="craft-detail"><summary>Priorità delle attrezzature</summary>'+availableCraftCategories().map(k=>internalDirectiveSelect('equipment',k,CRAFT_NAMES[k]||k,r)).join('')+'</details>'+(r?'<p>Oggetti realizzati nell’ultima alba: '+fmt(c.last?.toolProduction||0,2)+'. Indumenti rudimentali: '+fmt(c.clothing?.rudimentary||0,2)+(ClothingEngine.sewingKnown()?' · Indumenti cuciti: '+fmt(c.clothing?.sewn||0,2):'')+'.</p>':directiveResearchControls());
- if(kind==='costruzione'){
-  const groups=[['ripari','Ripari'],...(TechnologyEngine.known('prime-abitazioni')?[['abitazioni','Abitazioni']]:[]),...(DedicatedStorageEngine.unlocked()||S.unlocked.infrastrutture?[['depositi','Depositi e contenimento']]:[])];
-  const keys=EquipmentEngine.infra.filter(k=>k==='ripari'||k==='abitazioni'&&TechnologyEngine.known('prime-abitazioni')||k==='stoccaggio'&&DedicatedStorageEngine.unlocked()||k==='contenimento'&&S.unlocked.infrastrutture||k==='consolidate'&&S.unlocked.abitazioniConsolidate||k==='specializzate'&&S.unlocked.abitazioniSpecializzate);
-  return '<section class="mc-directive-section"><h4 class="mc-directive-heading">Ripartizione del lavoro dei costruttori</h4><p>Queste priorità distribuiscono il lavoro disponibile tra nuove opere e manutenzione, secondo i pesi delle attività eseguibili. Un avanzo della manutenzione può passare alle nuove opere abilitate.</p>'+internalDirectiveSelect('constructionPolicy','new','Nuove opere e ampliamenti',r)+internalDirectiveSelect('constructionPolicy','maintenance','Manutenzione e riparazioni',r)+'</section><section class="mc-directive-section"><h4 class="mc-directive-heading">Priorità delle nuove opere</h4><p>Nei lavori nuovi si procede prima per priorità del gruppo, poi per quella del singolo edificio: 1 precede 2, 3 e 4. A parità, le opere condividono il lavoro secondo il fabbisogno, nei limiti dei materiali.</p>'+groups.map(([k,t])=>internalDirectiveSelect('constructionGroups',k,t,r)).join('')+'</section><section class="mc-directive-section"><h4 class="mc-directive-heading">Priorità dei singoli edifici</h4><p>Per le nuove opere distinguono gli edifici dopo la priorità del gruppo. Per le riparazioni regolano direttamente i tipi danneggiati: i gruppi non ordinano la manutenzione. Le trasformazioni delle strutture già presenti usano l’eventuale lavoro residuo, per fasi tecniche e con pesi combinati di gruppo ed edificio.</p><details class="craft-detail"><summary>Edifici disponibili</summary>'+keys.map(k=>internalDirectiveSelect('infrastructure',k,CRAFT_NAMES[k]||k,r)).join('')+'</details></section>'+(r?'<p>Danni registrati: '+fmt(Object.values(c.infrastructureDamage||{}).reduce((n,row)=>n+Object.values(row).reduce((a,v)=>a+v,0),0),2)+'. Progressi e capacità rimangono propri del campo.</p>':'<p>La manutenzione usa soltanto il lavoro dei costruttori e ripara danni registrati con i materiali originali.</p>');
- }
+ if(kind==='costruzione')return constructionDirectiveControls(r);
  if(kind==='coltivazione')return r?(regionCropsDrawerHtml(r)||'<p>Nessun campo seminato.</p>')+'<button class="btn-outline" data-manage-crops="'+r.id+'">Gestisci semina e cura</button>':'<p>La quota professionale sostiene semina e cura secondo i sistemi già disponibili. Non esistono priorità interne fra colture.</p><button class="btn-outline" data-manage-crops="">Semina e cura · controlli esistenti</button>';
  if(kind==='allevamento')return r?(renderHerdOverviewB(r)||'<p>Nessuna mandria conosciuta in questo campo.</p>'):'<p>La cura usa la quota professionale e le impostazioni effettive delle mandrie regionali. Non esistono priorità generali per specie.</p>';
  if(kind==='pesca')return r?'<p>'+((r.knowledge?.acqua?.level||0)>=2?'Disponibilità acquatica: '+(['assente','limitata o stagionale','presente','abbondante'][FishingEngine.waterLevel(EXCEL_REGION_MODEL.regions[r.id])]||'da verificare')+'.':'Disponibilità acquatica non ancora accertata.')+' Cibo dalla pesca nell’ultima alba: '+fmt(c.last?.fish||0,2)+'.</p>':'<p>La pesca usa il lavoro della professione. Non sono previste priorità per specie o metodi di pesca.</p>';

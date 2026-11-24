@@ -479,3 +479,5 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
 .mc-directive-heading{font-size:15px;color:#345045;margin:16px 0 8px}
 .mc-directive-section{margin:18px 0;padding:4px 0 12px;border-bottom:1px solid #c9bca0}
 @media(max-width:600px){[data-unified-directive] label.check-row{gap:8px}[data-unified-directive] label.check-row .mc-method-select{grid-column:1/-1;min-width:0;width:100%}}
+
+.mc-construction-group{margin:12px 0;padding:8px 10px;border-left:3px solid #a4ac91}.mc-construction-buildings{padding-left:12px}.mc-construction-group>summary{cursor:pointer;font-weight:600;padding:6px 0}

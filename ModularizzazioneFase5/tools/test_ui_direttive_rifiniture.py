@@ -37,8 +37,8 @@ with sync_playwright() as pw:
       save();S=normalizeSave(JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local')));check(S.regions.r1.saltProduction.priority===0&&S.regions.r2.saltProduction?.priority===undefined,'Persistenza errata');
       showDirective('costruzione');panel=document.querySelector('[data-unified-directive]');for(const scope of [panel.querySelector('section'),...panel.querySelectorAll('details[data-directive-region]')]){
         const headings=[...scope.querySelectorAll('.mc-directive-section > h4')].map(x=>x.textContent);
-        check(headings.join('|')==='Ripartizione del lavoro dei costruttori|Priorità delle nuove opere|Priorità dei singoli edifici','Livelli confusi '+headings);
-        check(scope.textContent.includes('gruppi non ordinano la manutenzione'),'Gerarchia riparazioni nascosta');
+        check(headings.join('|')==='Come utilizzare il lavoro|Nuove costruzioni|Manutenzione degli edifici','Livelli confusi '+headings);
+        check(scope.querySelector('[data-internal-section=repairBuildings]'),'Priorità riparazioni assente');
         const controls=[...scope.querySelectorAll('select[data-internal-section]')].map(x=>x.dataset.internalSection+'|'+x.dataset.internalKey);check(new Set(controls).size===controls.length,'Controlli edilizi duplicati');
       }
       const r=S.regions.r1;setLocalDirective(r.id,'priorities','costruzione','inherit');const template=document.createElement('template');template.innerHTML=localDirectivesHtml(r.id);

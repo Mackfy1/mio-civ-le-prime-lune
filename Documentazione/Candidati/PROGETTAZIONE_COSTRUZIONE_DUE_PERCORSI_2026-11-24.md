@@ -1,7 +1,9 @@
 # Mio Civ — Riprogettazione della direttiva Costruzione: costruire e riparare senza ambiguità
 
-**Data:** 24 novembre 2026. **Stato:** proposta progettuale derivata dal confronto con l'utente; **non implementata**.  
+**Data:** 24 novembre 2026. **Stato:** proposta progettuale derivata dal confronto con l'utente; **implementata nella candidata**.
 **Base ispezionata:** candidata `c3e9251003a34c3ab2df292d39efb9ae2a38865d`, PR #92 in bozza. Non effettuare merge.
+
+Implementazione e verifiche: [rapporto dei due percorsi](COLLAUDO_COSTRUZIONE_DUE_PERCORSI_2026-11-24.md). I riscontri seguenti descrivono la base precedente e motivano la modifica.
 
 ## Problema osservato
 
