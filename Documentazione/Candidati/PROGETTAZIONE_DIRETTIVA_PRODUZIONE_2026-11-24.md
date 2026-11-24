@@ -54,3 +54,17 @@ Trasferire **Produzione del sale per evaporazione** dalla direttiva Estrazione a
 8. I test seguono `Documentazione/PROTOCOLLO_COLLAUDO_ESSENZIALE.md`; l'utente esegue i test visuali.
 
 **Attenzione:** questa è la decisione di design confermata, non una implementazione. Prima delle modifiche al motore verificare dipendenze e pianificare l'integrazione per evitare regressioni nei sistemi di lavoro esistenti.
+
+## Decisione successiva — nona professione: Costruzione
+
+**Approvazione utente (24 novembre 2026):** introdurre anche **Costruzione** come professione autonoma con propria priorità generale e quota lavorativa, separata da Artigianato e Produzione.
+
+**Responsabilità confermata:** i **Costruttori si occupano sia della realizzazione sia della manutenzione degli edifici**. Non mantenere la manutenzione ordinaria come lavoro «gratuito» o automatico se il motore la esegue oggi senza impiegare lavoro; invece attribuire la manutenzione/riparazione alla quota di lavoro Costruzione secondo regole da verificare e bilanciare. Conservare l'eventuale degrado naturale/passivo delle strutture come processo distinto, senza consumare lavoro.
+
+- Costruzione: ripari, abitazioni, depositi, infrastrutture, ampliamenti, riparazioni e manutenzione ordinaria/straordinaria delle strutture.
+- Artigianato: utensili, attrezzature, recipienti e manufatti (incluse eventuali attrezzature utilizzate dai costruttori).
+- Produzione: materiali e semilavorati ottenuti trasformando risorse.
+
+**Da verificare nell'audit/implementazione:** percorso esatto del degrado, dell'usura, delle riparazioni automatiche e dei lotti strutturali in `EquipmentEngine`, `InfrastructureTerritorialWear`, `EmergencyShelterEngine`, `ConstructionPlanningEngine`, `CivEngine`. Separare i costi passivi di deterioramento dal lavoro attivo, evitare sottrazione duplicata e identificare le conseguenze quando Costruzione ha priorità 0 o lavoratori insufficienti. Non introdurre per ora una nuova formula di manutenzione senza ricostruire quella esistente.
+
+**Stato:** scelta architetturale approvata, **non implementata**; aggiornare l'audit e il piano Codex prima di modificare il gioco. Le professioni previste diventano 9.
