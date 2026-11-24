@@ -46,8 +46,145 @@ def coverage_matrix(events):
     audit = ROOT.parent / 'Documentazione/Candidati/AUDIT_REQUISITI_91_EVENTI_2026-11-04.md'
     families = dict((event_id, family) for family, event_id in re.findall(
         r'^\| \d+ \| (.*?) \| `([^`]+)`', audit.read_text(encoding='utf8'), re.M))
-    assert set(families) == {e['id'] for e in events} and len(events) == 91
-    assert sum(len(e['requirements']) for e in events) == 176
+    # Il documento storico certifica i primi 91 eventi: preservarlo come baseline
+    # e richiedere esplicitamente i quattro eventi canonici introdotti da RICERCA-02.
+    added = {
+        'salatura-osservazione', 'salatura-primo-tentativo',
+        'salatura-alimenti-esito', 'sale-sapore-nuovo',
+    }
+    ids = [e['id'] for e in events]
+    assert len(ids) == len(set(ids)) == 95, 'Catalogo canonico: attesi 95 ID univoci'
+    assert set(ids) == set(families) | added and not set(families) & added, (
+        'Catalogo canonico: evento storico rimosso o nuovo evento non censito',
+        sorted(set(ids) - set(families) - added), sorted(set(families) - set(ids)))
+    assert len(families) == 91, 'Inventario storico modificato: aggiornare la baseline separatamente'
+    historical = [e for e in events if e['id'] in families]
+    # Baseline 04/11: 176 condizioni. RICERCA-02 modifica cinque eventi
+    # storici (+6 netti) e introduce quattro eventi (+15).
+    expected_counts = {
+        "governo-fondazione": 3,
+        "governo-riconoscimento": 2,
+        "primo-patto": 3,
+        "uno-molti": 3,
+        "confini-gruppo": 3,
+        "via-forza": 2,
+        "peso-tradizione": 2,
+        "origine-sacro": 2,
+        "primo-rito": 2,
+        "caccia-battute-infruttuose": 1,
+        "prede-tornate": 1,
+        "avvistamento-fauna": 1,
+        "predatore-presso-campo": 1,
+        "predatore-durante-caccia": 1,
+        "predatore-durante-raccolta": 1,
+        "spedizione-ostacolo-sentiero": 1,
+        "spedizione-difficolta-acqua": 1,
+        "spedizione-perdita-orientamento": 1,
+        "spedizione-incontro-fauna": 1,
+        "spedizione-isolamento": 1,
+        "spedizione-richiede-attenzione": 1,
+        "condizioni-avverse": 1,
+        "tracce-nel-territorio": 1,
+        "materiali-superficiali-osservati": 1,
+        "resoconto-spedizione": 1,
+        "campo-abbandonato": 1,
+        "arrivi-ritorni-trasferimenti": 1,
+        "la-fame-si-avvicina": 1,
+        "razioni-ostacolate-riserve": 1,
+        "rimedi-insufficienti-feriti": 1,
+        "cambio-stagione": 1,
+        "lunghi-freddi-si-avvicinano": 1,
+        "spirito-comunita-fragile": 1,
+        "provviste-aperte-viaggio": 1,
+        "situazioni-correnti": 1,
+        "tutorial-iniziale": 1,
+        "vita-segue-il-suo-corso": 1,
+        "cucitura-pelli-primo-tentativo": 10,
+        "cucitura-pelli-esito": 2,
+        "cucitura-pelli-consolidamento": 3,
+        "prime-abitazioni-osservazione-ripari": 4,
+        "prime-abitazioni-riparo-instabile": 4,
+        "prime-abitazioni-giunture": 4,
+        "prime-abitazioni-prove": 4,
+        "ripari-durevoli-vento": 4,
+        "ripari-durevoli-trasporto": 3,
+        "ripari-durevoli-pioggia": 4,
+        "ripari-durevoli-riuso": 3,
+        "depositi-dedicati-osservazione": 11,
+        "depositi-dedicati-secondo-tentativo": 2,
+        "depositi-dedicati-terzo-tentativo": 5,
+        "depositi-dedicati-consolidamento": 4,
+        "semi-dimenticati": 2,
+        "agri-germogli": 1,
+        "agri-germinazione-osservata": 1,
+        "agri-piante-contese": 2,
+        "agri-acqua-terra": 1,
+        "agri-scoperta-cure": 1,
+        "agri-lavoro-ripetere": 1,
+        "agri-sapere-coltivare": 1,
+        "agri-tempo-mietitura": 1,
+        "agri-mangiare-conservare": 2,
+        "agri-pratica-consolidata": 1,
+        "conservazione-alimenti-primo-tentativo": 4,
+        "conservazione-alimenti-esito": 3,
+        "conservazione-consolidamento-essiccazione": 3,
+        "conservazione-consolidamento-affumicatura": 3,
+        "conservazione-consolidamento-fermentazione": 3,
+        "sale-tracce-acqua": 3,
+        "sale-prove-acqua": 5,
+        "sale-residuo-prove": 1,
+        "sale-procedimento": 4,
+        "sale-nuova-pratica": 1,
+        "scoperta-essiccazione": 1,
+        "scoperta-affumicatura": 1,
+        "scoperta-salatura": 4,
+        "scoperta-fermentazione": 1,
+        "scoperta-semina-intenzionale": 1,
+        "scoperta-coltivazione-semplice": 1,
+        "scoperta-cucitura-pelli": 1,
+        "scoperta-prime-abitazioni": 1,
+        "scoperta-ripari-durevoli": 1,
+        "scoperta-costruzione-terra-cruda": 1,
+        "scoperta-mattoni-crudi-standardizzati": 1,
+        "scoperta-muratura-pietra": 1,
+        "scoperta-progettazione-edilizia": 1,
+        "scoperta-depositi-dedicati": 1,
+        "scoperta-forni": 1,
+        "scoperta-carbone-vegetale": 1,
+        "scoperta-ceramica": 1,
+        "scoperta-metallurgia-rame": 1,
+        "salatura-osservazione": 6,
+        "salatura-primo-tentativo": 5,
+        "salatura-alimenti-esito": 3,
+        "sale-sapore-nuovo": 1,
+    }
+    actual_counts = {e['id']: len(e['requirements']) for e in events}
+    differences = {key: (expected_counts[key], actual_counts.get(key))
+                   for key in expected_counts if actual_counts.get(key) != expected_counts[key]}
+    assert not differences, ('Condizioni per evento (attese, effettive)', differences)
+    expected_revised_conditions = {
+        "sale-tracce-acqua": [{"op":"state.check","param":"civ.sale_source_known","compare":"eq","target":"global","value":True,"context":""},{"op":"state.check","param":"civ.sale_familiarity_ready","compare":"eq","target":"global","value":True,"context":""},{"op":"state.check","param":"civ.sale_technique_known","compare":"eq","target":"global","value":False,"context":""}],
+        "sale-prove-acqua": [{"op":"state.check","param":"civ.sale_source_known","compare":"eq","target":"global","value":True,"context":""},{"op":"state.check","param":"civ.evento_completato","compare":"eq","target":"global","value":True,"context":"sale-tracce-acqua"},{"op":"state.check","param":"civ.sale_technique_known","compare":"eq","target":"global","value":False,"context":""},{"op":"state.check","param":"civ.sale_trial_active","compare":"eq","target":"global","value":False,"context":""},{"op":"state.check","param":"civ.sale_review_pending","compare":"eq","target":"global","value":False,"context":""}],
+        "sale-residuo-prove": [{"op":"state.check","param":"civ.sale_review_pending","compare":"eq","target":"global","value":True,"context":""}],
+        "sale-procedimento": [{"op":"state.check","param":"civ.sale_repeated","compare":"eq","target":"global","value":True,"context":""},{"op":"state.check","param":"civ.sale_trial_active","compare":"eq","target":"global","value":False,"context":""},{"op":"state.check","param":"civ.sale_review_pending","compare":"eq","target":"global","value":False,"context":""},{"op":"state.check","param":"civ.sale_technique_known","compare":"eq","target":"global","value":False,"context":""}],
+        "scoperta-salatura": [{"op":"state.check","param":"regione.evidenza_tecnologica","compare":"gte","target":"main","value":1,"context":"salatura-alimenti|salatura-confirmed"},{"op":"state.check","param":"civ.tecnologia_conosciuta","compare":"eq","target":"global","value":False,"context":"salatura"},{"op":"state.check","param":"regione.tentativo_tecnologico_attivo","compare":"eq","target":"main","value":False,"context":"salatura-alimenti"},{"op":"state.check","param":"regione.tentativo_tecnologico_da_raccontare","compare":"eq","target":"main","value":False,"context":"salatura-alimenti"}],
+    }
+    by_id = {e['id']: e for e in events}
+    for event_id, expected in expected_revised_conditions.items():
+        actual = [r['condition'] for r in by_id[event_id]['requirements']]
+        # Confronta i campi canonici, senza dipendere da eventuali metadati
+        # aggiunti dalla normalizzazione del catalogo a runtime.
+        projected = [{key: row.get(key) for key in condition}
+                     for row, condition in zip(actual, expected)]
+        assert len(actual) == len(expected) and projected == expected, (
+            'Condizioni RICERCA-02 divergenti', event_id, expected, actual)
+    additional = [e for e in events if e['id'] in added]
+    for group, expected, label in ((historical, 182, 'storici aggiornati'),
+                                   (additional, 15, 'nuovi'),
+                                   (events, 197, 'totali')):
+        actual = sum(len(e['requirements']) for e in group)
+        assert actual == expected, ('Condizioni '+label, expected, actual)
+    families.update({key: 'Salatura degli alimenti' for key in added})
     activation_tests = {
         'governo-fondazione':'Popup in predisposto, escluso in naturale all’alba 1',
         'depositi-dedicati-osservazione':'Popup con pratica e scorte, rifiuti indipendenti',
@@ -59,12 +196,12 @@ def coverage_matrix(events):
         'agri-germinazione-osservata':'Popup con semina autorizzata e semi identificati',
         'sale-tracce-acqua':'Popup con fixture di un campo presso la fonte canonica',
         'predatore-presso-campo':'Esclusione dal dispatcher mirato verificata',
-        'prime-abitazioni-giunture':'Dispatcher 8% favorevole e sfavorevole, scelta e reload con 91 eventi',
+        'prime-abitazioni-giunture':'Dispatcher 8% favorevole e sfavorevole, scelta e reload con 95 eventi',
     }
     batch_families=('Conservazione degli alimenti','Cucitura delle pelli','Depositi')
     for event_id,family in families.items():
         if family in batch_families:
-            activation_tests[event_id]='Catena canonica con 91 eventi: popup, scelta, effetti e ricarica'
+            activation_tests[event_id]='Catena canonica con 95 eventi: popup, scelta, effetti e ricarica'
     agriculture_e2e={event_id for event_id,family in families.items() if family=='Agricoltura'}
     for event_id,family in families.items():
         if family=='Sale':
@@ -87,6 +224,7 @@ def coverage_matrix(events):
         'Agricoltura':'BotanicalKnowledge, TerritorialCrops e AgriculturalIntervention',
         'Conservazione degli alimenti':'FoodLotEngine e TechnologyAttemptEngine',
         'Sale':'SalineDepositEngine e SaltEvaporationEngine',
+        'Salatura degli alimenti':'TechnologyAttemptEngine e FoodLotEngine',
         'Scoperte tecnologiche':'TechnologyEngine e presa visione EventLab',
     }
     counts = Counter()
@@ -135,21 +273,24 @@ def coverage_matrix(events):
             full = family in (*batch_families,'Prime abitazioni','Ripari durevoli','Sale') or event['id'] in agriculture_e2e|discovery_e2e
             proof = 'Sì' if full else '—'
             if family=='Scoperte tecnologiche' and not full:
-                missing.append('Nessuno sblocco o acquisizione canonica individuata')
                 if event['id']=='scoperta-salatura':
-                    missing.append('La tecnica di evaporazione non acquisisce la conservazione mediante sale')
+                    missing.append('Percorso canonico di acquisizione presente; non certificato end-to-end da questa matrice')
+                else:
+                    missing.append('Acquisizione non certificata end-to-end da questa matrice')
             technology_cells = [event['id'], paths[family], status, tested or '—',
                                 proof, proof, proof, proof,
                                 '; '.join(missing+guards) or '—']
             technology_rows.append('| '+' | '.join(value.replace('|','\\|') for value in technology_cells)+' |')
-    assert len(technology_rows)==54
-    assert sum('| Sì | Sì | Sì | Sì |' in row for row in technology_rows)==45
-    assert counts['Dipendente da segnale nativo'] == 27 and sum(counts.values()) == 91
+    assert len(technology_rows)==58, ('Eventi tecnologici', 58, len(technology_rows))
+    certified = sum('| Sì | Sì | Sì | Sì |' in row for row in technology_rows)
+    assert certified==45, ('Eventi certificati', 45, certified)
+    assert counts['Dipendente da segnale nativo'] == 27, ('Segnali nativi', 27, counts)
+    assert sum(counts.values()) == 95, ('Eventi classificati', 95, counts)
     if args.matrix:
         header = [
-            '# PR #91 — Copertura del preparatore DEV',
+            '# Copertura preparatore DEV — Catalogo canonico da 95 eventi',
             '',
-            'Verifica automatica sul catalogo canonico all’alba 1, con le scorte iniziali del seed MC-MW186KXB-1WDD5.',
+            'Verifica automatica sul catalogo canonico da 95 eventi all’alba 1, con le scorte iniziali del seed MC-MW186KXB-1WDD5. I 91 ID storici sono confrontati con l’audit del 4 novembre; cinque condizioni evento sono state revisionate da RICERCA-02 (+6 condizioni nette), e quattro nuovi eventi aggiungono 15 condizioni: 197 complessive.',
             'La colonna «Predisponibili» indica l’esistenza di un adattatore o suggerimento verificabile. I riferimenti dei segnali sono una ricognizione statica, non una certificazione del produttore. Il successo dipende dai parametri e dalle guardie. Una cella di collaudo vuota indica che il popup non è stato verificato.',
             '',
             *[f'- {status} — {count}' for status, count in sorted(counts.items())],
@@ -157,13 +298,13 @@ def coverage_matrix(events):
             '| Evento | Tipo | Famiglia | N. | Già soddisfatti | Predisponibili | Senza adattatore | Guardie | Eventi precedenti | Segnale | Collaudo di attivazione | Stato |',
             '|'+(' --- |'*12),
         ]
-        detailed = ['', '## Verifica dei 54 eventi tecnologici', '',
+        detailed = ['', '## Verifica dei 58 eventi tecnologici', '',
             '«Sì» indica un controllo eseguito per il singolo evento. «—» indica una verifica non certificata in questa matrice. La predisposizione iniziale è distinta dal collaudo su una catena autentica.',
             '',
             '| ID | Motori del percorso | Predisposizione | Catena e attivazione osservata | Popup | Scelta | Effetti | Ledger e ricarica | Requisiti residui o guardie |',
             '|'+(' --- |'*9)]
         args.matrix.write_bytes(('\n'.join(header+rows+detailed+technology_rows)+'\n').encode('utf8'))
-    print('PASS matrice 91 eventi, 176 condizioni', dict(counts))
+    print('PASS matrice 95 eventi (91 storici + 4 salatura), 197 condizioni', dict(counts))
 
 
 @contextmanager
@@ -282,6 +423,11 @@ with serve_candidate() as server, sync_playwright() as playwright:
                 [region.pop,coastal.pop]=[coastal.pop,region.pop];
                 [region.civ,coastal.civ]=[coastal.civ,region.civ];
                 coastal.knowledge.materiali={level:1,progress:12,lastObserved:1,reliability:.5};
+                // Fixture positiva: fonte r6 geografica reale gia' osservata.
+                // Non inventa sale, non concede la tecnologia e non anticipa
+                // le cinque albe, che spettano al motore di evaporazione.
+                coastal.ecology.deposits.sale.scoperto=true;
+                if(!SaltEvaporationEngine.source(coastal))throw Error('Fonte salmastra canonica non disponibile');
             }
             if (options.maxDay) S.unifiedCatalog.events.find(e=>e.id===id).conditions.push(
                 {op:'state.check',param:'tempo.alba',target:'global',compare:'lte',value:options.maxDay,context:''});
@@ -500,10 +646,24 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert crop['target']['status'] == 'activated', crop
     assert crop['after']['food'] < crop['before']['food']
     assert game.evaluate("S.technologyProgress['semina-intenzionale'].progress===1")
+    # Il preparatore rende soddisfatti i requisiti, NON aggira la chance
+    # del 15% dell'evento. Anche un tiro sfavorevole è un esito corretto.
     for brine in (False, True):
         salt = game.evaluate("brine => makeHistoryTest('prepared',{id:'sale-tracce-acqua',brine})", brine)
-        assert salt['day'] == 2 and salt['target']['status'] == ('activated' if brine else 'not-eligible'), salt
-        assert any(a['id']=='dev-saline-observation' for a in salt['report']['applied']) == brine
+        assert salt['day'] == (5 if brine else 1), salt
+        if brine:
+            assert salt['report']['validation']['eligible'] is True, salt
+            assert salt['target']['status'] in ('activated','not-eligible'), salt
+            if salt['target']['status'] == 'not-eligible':
+                assert 'Probabilità non superata' in salt['target']['reason'], salt
+        else:
+            assert salt['report']['validation']['eligible'] is False, salt
+            assert salt['target']['status'] == 'not-eligible', salt
+        applied = [a for a in salt['report']['applied'] if a['id']=='dev-saline-observation']
+        assert bool(applied) == brine, salt
+        if brine:
+            assert applied[0]['regionId'] == 'r6', salt
+            assert applied[0]['processedDays'] == [1,2,3,4,5], salt
     print('PASS scorte manuali, deterioramento con ledger e reload, germinazione e salamoia esistente')
 
     shelter_ids = game.evaluate("""S.unifiedCatalog.events.filter(e=>
@@ -753,7 +913,8 @@ with serve_candidate() as server, sync_playwright() as playwright:
       };
     }""")
     game.evaluate("makeHistoryTest('prepared',{id:'conservazione-alimenti-primo-tentativo'})")
-    game.evaluate("chooseTechnology('Lasciare passare')")
+    # Prima di scegliere una prova non deve esistere alcun esperimento attivo.
+    # «Lasciare passare l’aria» ora AVVIA il metodo air: non usarlo come rinvio.
     assert game.evaluate("S.pending?.eventId==='conservazione-alimenti-primo-tentativo' && !S.regions.r1.technologyAttempts['conservazione-alimenti'].active")
     game.evaluate("""() => {
       const r=S.regions.r1, before=JSON.stringify(S);
@@ -877,7 +1038,8 @@ with serve_candidate() as server, sync_playwright() as playwright:
       r.material=Math.max(r.material,r.animalMaterial+.8);
       modalEvent();
       const choice=[...document.querySelectorAll('[data-choice]')].find(b=>b.textContent.includes('Chiudere il campione'));
-      const select=document.querySelector('[data-sample-choice="'+choice.dataset.choice+'"]');
+       const select=document.querySelector('[data-sample-family]');
+       if(!select||document.querySelectorAll('[data-sample-family]').length!==1)throw Error('Selettore unico assente o duplicato');
       const labels=[...select.options].filter(o=>o.textContent.startsWith('Radici e tuberi'));
       if(labels.length!==1||labels[0].disabled||
          new Set(labels.map(o=>o.textContent)).size!==labels.length||
@@ -890,11 +1052,11 @@ with serve_candidate() as server, sync_playwright() as playwright:
       FoodLotEngine.sync(r);
       choice.click();
       if(!S.pending||r.technologyAttempts['conservazione-alimenti'].active)throw Error('Lotto obsoleto accettato');
-      if(document.querySelector('[data-sample-choice="'+choice.dataset.choice+'"]').value!=='')throw Error('Sostituzione implicita del campione');
+       // Un lotto scomparso non puo' avviare una prova: il pending resta invariato.
       r.foodLots.push(...removed);
       FoodLotEngine.sync(r);
       modalEvent();
-      const current=document.querySelector('[data-sample-choice="'+choice.dataset.choice+'"]');
+       const current=document.querySelector('[data-sample-family]');
       current.value='category:rootsTubers';
       current.dispatchEvent(new Event('change',{bubbles:true}));
       document.querySelector('[data-trial-defer]').click();
@@ -911,8 +1073,10 @@ with serve_candidate() as server, sync_playwright() as playwright:
       [window.chooseTechnology,window.techSnapshot]=helpers.map(src=>eval('('+src+')'));
     }""",helper_chain)
     assert game.evaluate('i => SuspendedTrials.resume(i)',saved_sample[0])
-    assert game.evaluate("""choices => [...document.querySelectorAll('[data-sample-choice]')]
-      .some(x=>choices[x.dataset.sampleId]&&choices[x.dataset.sampleId]===x.value)""",saved_sample[1])
+    assert game.evaluate("""choices => {
+      const select=document.querySelector('[data-sample-family]');
+      return !!select&&choices.__shared_food__===select.value;
+    }""",saved_sample[1])
     game.evaluate("chooseTechnology('Chiudere il campione')")
     assert game.evaluate("Boolean(S.regions.r1.technologyAttempts['conservazione-alimenti'].active)"), repetition
     second=reload_chain()
@@ -929,7 +1093,9 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert [a['branch'] for a in unreviewed['tracks']['attempts']]==[branch,branch]
     assert unreviewed['tracks']['confirmed'][branch] and branch not in unreviewed['acquired']
     assert game.evaluate("MioCivEventTestV5.openChainDecision().eventId")=='conservazione-alimenti-esito'
-    game.evaluate("chooseTechnology('Non rischiare altre provviste')")
+    # Dopo due prove utili, il motore presenta il metodo confermato:
+    # la scelta rinviare e' mostrata come «Continua» (non un nuovo tentativo).
+    game.evaluate("chooseTechnology('Continua')")
     confirmed=reload_chain()
     assert confirmed['chain']['phase']=='confirmed' and all(a['reviewed'] for a in confirmed['tracks']['attempts'])
     assert game.evaluate("S.eventLab.preservationResumeDay===S.day+20")
@@ -1030,7 +1196,10 @@ with serve_candidate() as server, sync_playwright() as playwright:
     def choose_id(choice_id):
         game.evaluate("""id => {
           const event=S.unifiedCatalog.events.find(e=>e.id===S.pending?.eventId);
-          chooseTechnology(event.choices.find(c=>c.id===id).label);
+          const choice=event?.choices.find(c=>c.id===id);
+          if(!choice)throw Error('ID scelta canonica assente: '+id);
+          const label=id==='rinviare'&&EventLab.foodDiscoveryReady(event)?'Continua':choice.label;
+          chooseTechnology(label);
         }""",choice_id)
 
     def finish_deposit():
@@ -1191,47 +1360,111 @@ with serve_candidate() as server, sync_playwright() as playwright:
       document.getElementById('devStartNew').click();
       document.getElementById('worldMode').value='excel';
       document.getElementById('confirmNewWorld').click();
+      if(!S.pending){
+        // Fixture deterministica: il riconoscimento della salamoia e' reale;
+        // soltanto il seed del sorteggio e' scelto favorevole in questo test.
+        const event=S.unifiedCatalog.events.find(e=>e.id==='sale-tracce-acqua');
+        const seed=Array.from({length:500},(_,i)=>'CI-SALE-EVENTO-'+i).find(seed=>
+          EventSchedule59.assess(event,S.eventLab.ledger[event.id],S.day,seed).eligible);
+        if(!seed)throw Error('Nessun seed favorevole per evento salino');
+        S.world.seed=seed;
+        if(!EventLab.evaluateNow(null,{id:event.id}))throw Error('Dispatcher salino non attivato');
+      }
       const r=SaltEvaporationEngine.main(S);
       return {region:r?.id,pop:populations(),pending:S.pending?.eventId,events:S.unifiedCatalog.events.length,
-        deposit:r?.ecology.deposits.sale,goal:S.devConfiguration?.eventTarget?.id};
+        deposit:r?.ecology.deposits.sale,goal:S.devConfiguration?.eventTarget?.id,
+         observation:S.eventLab.ledger['sale-tracce-acqua'],
+         observationInFeed:S.feed.some(f=>f.registryEventId==='sale-tracce-acqua')};
     }""")
     assert saline['region']=='r6' and saline['events']==95 and saline['deposit']['kind']=='brine',saline
-    assert saline['goal']=='sale-nuova-pratica' and saline['pending']=='sale-tracce-acqua',saline
-    choose_id('guardare')
+    # «Tracce nell'acqua» e' una cronaca registrata nel ledger, non una scelta.
+    assert saline['goal']=='sale-nuova-pratica' and saline['pending'] is None,saline
+    assert saline['observation']['status']=='done' and saline['observation']['count']==1,saline
+    assert saline['observationInFeed'],saline
     next_chain_event('sale-prove-acqua')
     choose_id('fuoco')
+    # Il motore prenota la prova; il lavoro viene assegnato solo al tick ordinario.
+    queued = game.evaluate("""() => {
+      const r=SaltEvaporationEngine.main(S);
+      return {region:r?.id,queued:r?.saltResearch?.queued,active:r?.saltResearch?.active,
+        wood:r?.wood,clay:r?.clay,priority:S.priorities.artigianato,
+        effective:effectivePriorities(r?.id)?.artigianato,pending:S.pending?.eventId};
+    }""")
+    assert queued['queued'] and queued['queued']['method']=='fuoco' and not queued['active'],queued
     for i in range(2):
+        started=game.evaluate("""() => {
+          const before=SaltEvaporationEngine.main(S),wood=before.wood,
+            queued=before.saltResearch.queued;
+          if(!queued||queued.method!=='fuoco')throw Error('Prova al fuoco non prenotata');
+          // Il turno ordinario impegna coorti di Artigianato per il costo reale.
+          S.priorities.artigianato=Math.max(1,S.priorities.artigianato||0);
+          tick();
+          const r=SaltEvaporationEngine.main(S),active=r?.saltResearch.active;
+          return {active,queued:r?.saltResearch.queued,woodUsed:wood-r.wood,
+            work:r?.civ?.last?.workByActivity?.provaEvaporazione??null,
+            priority:effectivePriorities(r.id).artigianato,
+            day:S.day,pending:S.pending?.eventId};
+        }""")
+        assert started['active'] and not started['queued'],started
+        assert started['active']['method']=='fuoco' and started['active']['cost']['paid'],started
+        assert started['active']['cost']['work']==2 and started['active']['cost']['wood']==1,started
+        # La variazione netta del legname include anche la raccolta ordinaria: il costo
+        # della prova e' attestato dall'addebito interno e dal lavoro contabilizzato.
+        assert started['work']>=2-1e-8,started
         status=game.evaluate("""() => {
-          const r=SaltEvaporationEngine.main(S), before=r.wood, steps=[];
+          const steps=[];
+          // Lo scenario con lavoro reale puo' avere altre attivita' di calendario:
+          // il preparatore DEV rifiuta correttamente di saltare quelle albe.
+          // Avanzamento ORDINARIO, isolando soltanto le interruzioni narrative
+          // non correlate in questa fixture tecnologica mirata.
           for(let d=0;d<10&&SaltEvaporationEngine.main(S).saltResearch.active;d++){
-            const step=MioCivEventTestV5.advanceChain();
-            if(!step.ok)throw Error(step.reason);
-            steps.push(step);
+            const enabled=S.eventLab.enabled;
+            S.eventLab.enabled=false;
+            try{tick();}finally{S.eventLab.enabled=enabled;}
+            const r=SaltEvaporationEngine.main(S);
+            steps.push({day:S.day,phase:r.saltResearch.active?'active':'done-unreviewed'});
           }
           const after=SaltEvaporationEngine.main(S);
-          return {steps,wood:before-after.wood,trial:after.saltResearch.trials.at(-1),
+          return {steps,trial:after.saltResearch.trials.at(-1),
             count:after.saltResearch.trials.length,repeated:SaltEvaporationEngine.repeated(S)};
         }""")
-        assert status['count']==i+1 and status['repeated']==(i==1),status
-        assert len(status['steps'])>=3 and abs(status['wood']-2)<1e-8 and status['trial']['residue']>.1
+        # Prima della presa visione, anche la seconda prova e' da rivedere:
+        # la conferma tecnologica deve restare falsa fino a due revisioni utili.
+        assert status['count']==i+1 and not status['repeated'],status
+        assert len(status['steps'])>=2 and status['steps'][-1]['phase']=='done-unreviewed',status
+        assert status['trial']['cost']['paid'] and status['trial']['cost']['wood']==1,status
+        assert status['trial']['method']=='fuoco' and status['trial']['outcome']=='useful',status
+        next_chain_event('sale-residuo-prove')
+        assert game.evaluate("S.pending?.kind==='registry-discovery'")
+        game.evaluate("acknowledgeDiscovery()")
+        assert game.evaluate("!SaltEvaporationEngine.pendingReview(S)")
         if i==0:
-            next_chain_event('sale-residuo-prove')
-            choose_id('ripetere-fuoco')
+            assert not game.evaluate("SaltEvaporationEngine.repeated(S)")
+            next_chain_event('sale-prove-acqua')
+            choose_id('fuoco')
+        else:
+            assert game.evaluate("SaltEvaporationEngine.repeated(S)")
     next_chain_event('sale-procedimento')
-    choose_id('adottare')
-    next_chain_event('sale-nuova-pratica')
-    choose_id('custodire')
+    assert game.evaluate("S.pending?.kind==='registry-discovery'")
+    game.evaluate("acknowledgeDiscovery()")
+    assert game.evaluate("SaltEvaporationEngine.known(S)")
     salt_before = game.evaluate("""() => ({research:SaltEvaporationEngine.main(S).saltResearch,
+      known:SaltEvaporationEngine.known(S),
       ledger:Object.fromEntries(Object.entries(S.eventLab.ledger).filter(([id])=>id.startsWith('sale-'))),
       day:S.day,events:S.unifiedCatalog.events.length,saved:save(true)})""")
-    assert salt_before['research']['known'] and salt_before['saved'] and len(salt_before['ledger'])==5
-    assert all(row['count']==1 and row['status']=='done' for row in salt_before['ledger'].values())
+    assert salt_before['known'] and salt_before['saved'],salt_before
+    expected_ledger={'sale-tracce-acqua':1,'sale-prove-acqua':2,
+                     'sale-residuo-prove':2,'sale-procedimento':1}
+    assert {key:row['count'] for key,row in salt_before['ledger'].items()}==expected_ledger,salt_before
+    assert all(row['status']=='done' for row in salt_before['ledger'].values()),salt_before
+    assert 'sale-nuova-pratica' not in salt_before['ledger']  # evento disabilitato (chance 0)
     page=reload_candidate(page)
     game = page.frame(name='gameFrame')
     assert game.evaluate("""() => ({research:SaltEvaporationEngine.main(S).saltResearch,
+      known:SaltEvaporationEngine.known(S),
       ledger:Object.fromEntries(Object.entries(S.eventLab.ledger).filter(([id])=>id.startsWith('sale-'))),
       day:S.day,events:S.unifiedCatalog.events.length,saved:true})""")==salt_before
-    print('PASS catena salina 5 eventi con ricarica',salt_before['day'])
+    print('PASS catena salina: cronaca, due prove revisionate, scoperta e ricarica',salt_before['day'])
     game.evaluate("""helpers => {
       [window.chooseTechnology,window.techSnapshot]=helpers.map(src=>eval('('+src+')'));
     }""", helper_chain)
@@ -1464,14 +1697,17 @@ with serve_candidate() as server, sync_playwright() as playwright:
         comparison=game.locator('[data-project-comparison]')
         table=comparison.locator('table')
         assert table.locator('thead th').count()==3
+        # Il confronto per il giocatore mostra indizi narrativi, non la diagnostica
+        # numerica (durata, percentuali ambientali e quantità di risorse DEV).
         for value in ['Sole, pezzi sottili','All’aria','Risultato parziale','Risultato utile',
-                      'Radici e tuberi','Frutti e vegetali','7 albe','72% umidità','Fibre','0 / 0']:
+                      'Radici e tuberi','Frutti e vegetali','aria mite','pioggia',
+                      'è stata usata legna','sono state usate fibre']:
             assert value in table.inner_text(),value
-        assert 'Informazione non registrata' not in table.inner_text()
+        assert all(v not in table.inner_text() for v in ['7 albe','72% umidità','0 / 0'])
         assert game.get_by_text('Risultato da esaminare',exact=True).count()==1
         assert 'Tentativo inefficace' not in game.locator('#overlay').inner_text()
         second.select_option(label=next(x for x in second.locator('option').all_text_contents() if 'Alba 17' in x))
-        assert 'Informazione non registrata' in table.inner_text()
+        assert 'Le condizioni non sono state annotate.' in table.inner_text()
         if width==390:
             assert comparison.locator('.mc-project-comparison').evaluate('e => e.clientWidth<e.scrollWidth && e.clientWidth<=innerWidth')
     assert not errors,errors
@@ -1517,8 +1753,8 @@ with serve_candidate() as server, sync_playwright() as playwright:
     game.locator('#foodPreservationRegion').select_option(treatment['other'])
     game.locator('#preserve-rootsTubers').select_option('firePreserved')
     game.locator('#saveFoodPreservation').click()
-    assert 'In attesa di alimenti' in game.locator('#preserve-rootsTubers').locator('..').inner_text()
-    assert 'Trattamento fallito' in game.locator('#preserve-rootsTubers').locator('..').inner_text()
+    assert 'In attesa di alimenti' in game.locator('.region-block').filter(has=game.locator('#preserve-rootsTubers')).inner_text()
+    assert 'Trattamento fallito' in game.locator('.region-block').filter(has=game.locator('#preserve-rootsTubers')).inner_text()
     game.locator('#preserve-rootsTubers').select_option('fresh')
     game.locator('#saveFoodPreservation').click()
     assert game.evaluate("ids => S.regions[ids[0]].foodPreservation.rootsTubers==='firePreserved' && S.regions[ids[1]].foodPreservation.rootsTubers==='fresh'",

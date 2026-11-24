@@ -52,7 +52,7 @@ jobs:
       - name: Collaudo browser persistente e commit EventLab reale
         working-directory: ModularizzazioneFase5
         run: python3 tools/test_browser_nativo.py
-      - name: Collaudo preparatore scenari DEV con 91 eventi
+      - name: Collaudo preparatore scenari DEV con 95 eventi
         run: python3 ModularizzazioneFase5/tools/test_cronologia_sintetica_dev.py
       - name: Collaudo feedback alimentare e tre scoperte consecutive
         run: python3 ModularizzazioneFase5/tools/test_feedback_conservazione.py
