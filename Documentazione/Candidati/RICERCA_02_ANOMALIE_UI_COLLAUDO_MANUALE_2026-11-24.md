@@ -27,6 +27,22 @@
 
 **Ambito:** presentazione DEV; non cancellare o modificare `deposits.sale.stock` e non modificare il motore di evaporazione.
 
+
+## NAR-03 — Resoconto della prima prova al fuoco anticipa ripetibilità e mostra numero di alba
+
+**Riproduzione confermata visivamente:** al termine della **prima prova al fuoco** appare «Ciò che rimane» con il testo «Dopo la prova presso il fuoco, conclusa all’alba 22. Restano granelli solidi che la comunità riesce a ritrovare ripetendo il gesto. La comunità confronta ciò che rimane nel recipiente.»
+
+**Problemi:**
+- «conclusa all'alba 22» è un metadato cronologico superfluo all'interno del racconto; **eliminarlo dal testo narrativo**, senza modificare alcuna registrazione temporale del motore o dello stato DEV.
+- «riesce a ritrovare ripetendo il gesto» suggerisce una ripetibilità già verificata alla prima prova; non deve anticipare l'esito di prove future.
+
+**Testo narrativo proposto, da adattare dinamicamente al metodo e al risultato:**
+> Dopo la prova presso il fuoco, sul fondo del recipiente sono rimasti piccoli granelli solidi. Alcuni li osservano da vicino, confrontandoli con le tracce viste presso l’acqua salmastra.
+
+Per metodi ed esiti diversi, mantenere formulazioni specifiche e coerenti. Evitare la ripetibilità certa prima di due prove utili dello stesso metodo e numeri di alba all'interno della narrazione. Le date possono rimanere nei registri tecnici/DEV, se previste.
+
+**Ambito:** correzione di narrativa UI; nessuna modifica a durata, condizioni, esiti, acquisizione o bilancio. Da affrontare dopo il collaudo in corso.
+
 ## Verifiche dopo la correzione (solo mirate)
 
 1. Nuova partita con fonte `brine` sconosciuta: niente rivelazioni premature nel pannello ordinario.
