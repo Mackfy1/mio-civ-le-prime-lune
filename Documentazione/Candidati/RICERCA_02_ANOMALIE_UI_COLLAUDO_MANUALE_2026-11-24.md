@@ -1,0 +1,38 @@
+# RICERCA-02 — Registro anomalie UI (collaudo manuale)
+
+**Stato:** aperto / correzioni non implementate.
+**Riferimento:** PR #92, ramo `sviluppo/ricerca02-evaporazione-sale`; HTML candidato 2026-11-24.
+**Procedura:** annotare le segnalazioni mentre l'utente prosegue il test, senza ricompilare o modificare la candidata funzionante. Accorpare le correzioni quando il collaudo è terminato, usando `Documentazione/PROTOCOLLO_COLLAUDO_ESSENZIALE.md`.
+
+## UI-01 — Fonte salmastra conosciuta assente dal pannello regione
+
+**Riproduzione confermata visivamente:** Scenario DEV predisposto dall'Atlante per `sale-tracce-acqua`; campo abitato **Il Passo Silenzioso** (regione r6, desertica e arida). Nel Laboratorio regionale DEV: deposito Sale, «Fonte di acqua salata», deposito `750,00`, «scoperto», scorta solida `0,000`. Nel pannello giocatore «Quello che sappiamo» la voce «ACQUA DISPONIBILE» riporta «Assente», senza indicare la fonte salmastra già conosciuta.
+
+**Esito atteso:**
+- Separare la disponibilità di **acqua dolce** (per il consumo) dalla presenza di **acque salmastre** conosciute, senza far credere che l'acqua salata sia potabile.
+- Visualizzare la fonte salmastra **solo dopo** la sua effettiva scoperta/riconoscimento. Non rivelare fonti non ancora conosciute, né anticipare usi tecnologici.
+- Testo narrativo iniziale concordato, da confermare rispetto alle caratteristiche effettive della regione:
+  > In questo territorio sono presenti acque dal sapore marcatamente salato. Nei punti in cui affiorano, il terreno circostante appare diverso da quello delle altre zone.
+- Conoscenza: «Fonte riconosciuta».
+- Dopo l'evento `sale-tracce-acqua`, aggiungere eventualmente una descrizione distinta dei residui **effettivamente osservati**, senza presentarli prima dell'evento.
+- Non usare frasi anticipatrici come «potrebbe suscitare curiosità e nuove osservazioni», né anticipare tecniche, esperimenti o produzione.
+
+**Ambito:** solo UI / proiezione dei fatti conosciuti; non alterare motori, regole di scoperta, geologia o consumo di risorse. Attenzione: il testo «Acqua disponibile — Assente» potrebbe essere corretto per l'acqua dolce, ma necessita una distinzione visibile.
+
+## UI-02 — Deposito DEV salmastro presentato come stock esauribile
+
+**Riproduzione confermata visivamente:** Laboratorio regionale DEV, scheda «Giacimenti e materiali», voce «Sale»: scorta solida `0,000`, «Fonte di acqua salata · giacimento 750,00 · scoperto».
+
+**Esito atteso:** per `kind='brine'` mostrare una dicitura tipo «Fonte di acqua salata · scoperta · inesauribile» senza il valore numerico `750,00` che potrebbe sembrare una riserva consumabile. Mantenere scorta solida `r.salt` separata. Per i depositi `rock` e `surface` continuare a mostrare stock geologico finito.
+
+**Ambito:** presentazione DEV; non cancellare o modificare `deposits.sale.stock` e non modificare il motore di evaporazione.
+
+## Verifiche dopo la correzione (solo mirate)
+
+1. Nuova partita con fonte `brine` sconosciuta: niente rivelazioni premature nel pannello ordinario.
+2. Fonte `brine` riconosciuta e `sale-tracce-acqua` non ancora concluso: appare l'acqua salmastra, non il residuo; acqua dolce resta distinta.
+3. Dopo `sale-tracce-acqua`: eventuale conoscenza dei residui appare solo dopo l'osservazione.
+4. Laboratorio DEV: `brine` mostra inesauribile e sale solido nelle scorte; `rock`/`surface` mantengono stock numerici.
+5. Nessuna regressione di visualizzazione nelle altre regioni. Collaudo grafico finale dell'utente.
+
+**Non ancora implementato:** queste sono segnalazioni da correggere *dopo* il collaudo manuale in corso; la PR #92 resta candidata, senza merge in main.
