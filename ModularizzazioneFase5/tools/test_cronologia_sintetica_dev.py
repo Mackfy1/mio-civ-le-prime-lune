@@ -1258,6 +1258,14 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert saline['observationInFeed'],saline
     next_chain_event('sale-prove-acqua')
     choose_id('fuoco')
+    # Il motore prenota la prova; il lavoro viene assegnato solo al tick ordinario.
+    queued = game.evaluate("""() => {
+      const r=SaltEvaporationEngine.main(S);
+      return {region:r?.id,queued:r?.saltResearch?.queued,active:r?.saltResearch?.active,
+        wood:r?.wood,clay:r?.clay,priority:S.priorities.artigianato,
+        effective:effectivePriorities(r?.id)?.artigianato,pending:S.pending?.eventId};
+    }""")
+    assert queued['queued'] and queued['queued']['method']=='fuoco' and not queued['active'],queued
     for i in range(2):
         status=game.evaluate("""() => {
           const r=SaltEvaporationEngine.main(S), before=r.wood, steps=[];
