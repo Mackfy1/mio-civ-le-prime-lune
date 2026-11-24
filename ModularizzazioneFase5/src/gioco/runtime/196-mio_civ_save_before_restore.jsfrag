@@ -481,7 +481,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
  }
  function scenarioSupported(event){
    return !!event&&event.mode==='registry'&&!event.triggerSource&&!Object.hasOwn(NativeSlotRegistry,event.id)&&
-     (['decision','discovery'].includes(event.delivery)||event.delivery==='chronicle'&&['sale-sapore-nuovo','salatura-osservazione'].includes(event.id));
+     (['decision','discovery'].includes(event.delivery)||event.delivery==='chronicle'&&['sale-sapore-nuovo','salatura-osservazione','sale-tracce-acqua'].includes(event.id));
  }
  const trueRequirement=(c,param)=>c.op==='state.check'&&c.target==='global'&&c.param===param&&c.compare==='eq'&&c.value===true;
  const cropReplayParams=['civ.agri_field_active','civ.agri_germination_observed','civ.agri_water_soil_observed','civ.agri_field_mature'];
@@ -500,7 +500,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    {id:'dev-work-history',supports:practiceRequirement,apply:prepareWorkHistory},
    {id:'dev-food-decay',supports:decayRequirement,apply:prepareFoodDecay},
    {id:'dev-crop-replay',supports:c=>cropReplayParams.some(param=>trueRequirement(c,param)),apply:prepareCrop},
-   {id:'dev-saline-observation',supports:c=>trueRequirement(c,'civ.sale_source_known'),apply:prepareSalineObservation},
+   {id:'dev-saline-observation',supports:c=>['civ.sale_source_known','civ.sale_familiarity_ready'].some(p=>trueRequirement(c,p)),apply:prepareSalineObservation},
    {id:'dev-shelter-replay',supports:shelterRequirement,apply:prepareShelters},
    {id:'storage-at-start',supports:storageRequirement,apply:prepareStorage}
  ];
@@ -661,10 +661,23 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
  }
  function prepareSalineObservation(){
    const candidates=Object.values(S.regions).filter(r=>r.pop>0&&r.ecology?.deposits?.sale?.kind==='brine');
-   const region=candidates.find(r=>recognizeSaltFromExploration(r));
-   return region?{regionId:region.id,day:S.day,source:'ricognizione di una fonte salmastra esistente'}:
-     {reason:'Nessuna fonte salmastra abitata con ricognizione dei materiali sufficiente.'};
+   const region=candidates.find(r=>SaltEvaporationEngine.source(r)||recognizeSaltFromExploration(r));
+   if(!region)return {reason:'Serve un campo abitato presso una fonte salmastra esistente e una ricognizione dei materiali di livello almeno 1.'};
+   if(S.iteration!==0||SaltEvaporationEngine.busy(S)||SaltEvaporationEngine.pendingReview(S))
+     return {reason:'La familiarità si predispone soltanto in un nuovo scenario senza prove attive o risultati pendenti.'};
+   const days=[];
+   while(!SaltEvaporationEngine.familiar(S)){
+     SaltEvaporationEngine.step(region,S.day,S);days.push(S.day);
+     if(SaltEvaporationEngine.familiar(S))break;
+     if(!setScenarioDay(S.day+1,false))return {reason:'Impossibile elaborare un’altra alba di familiarità nel nuovo scenario.'};
+   }
+   const missing=Object.entries(SaltEvaporationEngine.methods).flatMap(([method,m])=>
+     [(region.wood||0)<m.wood?method+': legna '+(region.wood||0)+' / '+m.wood:null,
+      (region.clay||0)<m.clay?method+': argilla '+(region.clay||0)+' / '+m.clay:null].filter(Boolean));
+   return {regionId:region.id,day:S.day,processedDays:days,source:'ricognizione della fonte e albe distinte elaborate da SaltEvaporationEngine',
+     missingTrialMaterials:missing};
  }
+
  function prepareShelters(_event,conditions,_initial,startDay,_target,observe){
    const r=TechnologyAttemptEngine.main(S);
    if(!r||startDay!==1||S.iteration!==0)return {reason:'Serve un nuovo campo abitato.'};
@@ -853,6 +866,15 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
      report.validation.requirements=plan.map((x,i)=>({...x,actual:result.checks[i]?.actual??null,
        pass:result.checks[i]?.pass??null,status:requirementStatus(result.checks[i],x.adapter,
         report.applied.some(a=>a.id===x.adapter)&&!initial.checks[i]?.pass?'applied':'final')}));
+     if(domainFamily(event)==='saline'){
+       const region=SaltEvaporationEngine.main(S);
+       for(const [method,m] of Object.entries(SaltEvaporationEngine.methods)){
+         const missing=region?[(region.wood||0)<m.wood?'legna '+(region.wood||0)+' / '+m.wood:null,
+           (region.clay||0)<m.clay?'argilla '+(region.clay||0)+' / '+m.clay:null].filter(Boolean):['campo abitato presso una fonte salmastra riconosciuta'];
+         if(missing.length)report.validation.guards.push({id:'salt-trial-'+method,status:'non_soddisfatto',
+           reason:'Prova '+method+': manca '+missing.join(', ')+'. Usa le risorse DEV disponibili o scegli un altro metodo; nessuna scorta viene creata automaticamente.'});
+       }
+     }
      if(event.id==='cucitura-pelli-primo-tentativo'){
        const region=TechnologyAttemptEngine.main(S),ready=!!region&&SewingProbabilityEngine.ready(region);
        const materials=!!region&&SewingProbabilityEngine.materialsReady(region);
@@ -1139,9 +1161,15 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
        const eligible=S.unifiedCatalog.events.filter(e=>scenarioSupported(e)&&domainFamily(e)===domain.domain&&
          !S.suspendedTrials?.some(p=>(p.eventId??p.pending?.eventId)===e.id)&&
          EventLabRules.preview(e,facts).eligible&&EventSchedule59.assess(e,S.eventLab.ledger[e.id],S.day,S.world.seed).eligible);
-       const milestone=domain.domain==='saline'&&eligible.find(e=>chainActions(e).some(a=>a.op==='salt.technique.adopt'));
+       const milestone=domain.domain==='saline'&&eligible.find(e=>e.id==='sale-procedimento');
        eventId=eligible.find(e=>e.id===domain.event.id)?.id||(milestone&&milestone.id)||eligible[0]?.id;
-       if(!eventId)return {ok:false,reason:domainStatus(domain).instruction};
+       if(!eventId){
+         const reasons=S.unifiedCatalog.events.filter(e=>scenarioSupported(e)&&domainFamily(e)===domain.domain).map(e=>{
+           const preview=EventLabRules.preview(e,facts),schedule=EventSchedule59.assess(e,S.eventLab.ledger[e.id],S.day,S.world.seed);
+           return e.title+': '+(preview.eligible?schedule.reason:preview.checks.filter(c=>!c.pass).map(c=>c.reason||c.param||c.op||'requisito non soddisfatto').join(', '));
+         });
+         return {ok:false,reason:domainStatus(domain).instruction+' '+reasons.join(' · ')};
+       }
      }else{
      const ctx=chainContext(),phase=chainStatus()?.phase;
      if(!ctx||!['awaiting-start','done-unreviewed','done-reviewed','confirmed','discovered'].includes(phase))
