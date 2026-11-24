@@ -43,7 +43,7 @@ with sync_playwright() as pw:
     assert atlas.locator("#technologyColumns").is_visible()
     tabs.get_by_role("button",name="Laboratorio di bilanciamento",exact=True).click()
     assert panel.is_visible()
-    assert panel.get_by_role("status").inner_text().startswith("Simulazione completata")
+    assert panel.locator("#mcLabSingleStatus").inner_text().startswith("Simulazione completata")
     assert panel.locator("select").first.input_value()=="prime-abitazioni"
     comparison=panel.locator("#mcLabComparison")
     comparison.get_by_role("button",name="Confronta comunità").click()
