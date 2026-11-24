@@ -15,6 +15,20 @@ def inject(data, model, ui):
             raise ValueError('Chiusura Atlante non univoca')
         if model.count('export const ResearchLab =') != 1:
             raise ValueError('Export modulo non riconosciuto')
+        # Extend the native technology tabs only in the DEV template.
+        anchors = [
+            ("['map','Mappa delle tecnologie']])", "['map','Mappa delle tecnologie'],['research-lab','Laboratorio di bilanciamento']])"),
+            ("bar.append(tabs);\n if(section==='map')", """bar.append(tabs);
+ const labColumns=overlay.querySelector('#technologyColumns');
+ labColumns.hidden=section==='research-lab';
+ if(section==='research-lab'){window.MioCivResearchLab.mount(overlay.querySelector('#technologyPanel'));return;}
+ window.MioCivResearchLab?.hide();
+ if(section==='map')"""),
+        ]
+        for before, after in anchors:
+            if atlas.count(before) != 1:
+                raise ValueError('Ancora navigazione Tecnologie non univoca: '+before)
+            atlas=atlas.replace(before,after,1)
         script=model.replace('export const ResearchLab =','const ResearchLab =',1)+'\n'+ui
         if re.search(r'</script',script,re.I):
             raise ValueError('Script non serializzabile')

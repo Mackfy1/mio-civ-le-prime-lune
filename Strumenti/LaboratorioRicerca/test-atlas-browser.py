@@ -16,9 +16,10 @@ with sync_playwright() as pw:
     atlas=page.frame(name="atlasFrame")
     assert atlas is not None
     before=page.evaluate("JSON.stringify(MioCivShell.exportProject())")
-    assert not atlas.locator("#mcResearchLabOpen").is_visible()
-    atlas.locator('#atlasStudioApp [data-act="view"][data-info="technologies"]').click()
-    atlas.locator("#technologyToolbar .tech-tabs #mcResearchLabOpen").click()
+    assert not atlas.locator("#mcResearchLab").is_visible()
+    atlas.locator("#atlasStudioApp .st-rail button").filter(has_text="Tecnologie").click()
+    tabs=atlas.locator("#technologyToolbar .tech-tabs")
+    tabs.get_by_role("button",name="Laboratorio di bilanciamento",exact=True).click()
     panel=atlas.locator("#mcResearchLab")
     assert panel.is_visible()
     assert panel.evaluate("(e) => getComputedStyle(e).backgroundColor") == "rgb(23, 38, 37)"
@@ -36,8 +37,14 @@ with sync_playwright() as pw:
     assert report==expected, "CLI e Atlante non coincidono"
     assert report["percentiles"]["p50"]==192
     assert page.evaluate("JSON.stringify(MioCivShell.exportProject())")==before
-    panel.get_by_role("button",name="Chiudi",exact=True).click()
+    assert panel.evaluate("(e) => e.tagName") == "SECTION"
+    tabs.get_by_role("button",name="Tecnologie sviluppabili",exact=True).click()
     assert not panel.is_visible()
+    assert atlas.locator("#technologyColumns").is_visible()
+    tabs.get_by_role("button",name="Laboratorio di bilanciamento",exact=True).click()
+    assert panel.is_visible()
+    assert panel.get_by_role("status").inner_text().startswith("Simulazione completata")
+    assert panel.locator("select").first.input_value()=="prime-abitazioni"
     assert not errors, errors
     print("PASS apertura offline, simulazione, esportazione, parita CLI, catalogo invariato")
     browser.close()
