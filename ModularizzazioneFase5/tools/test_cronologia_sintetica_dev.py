@@ -1287,20 +1287,26 @@ with serve_candidate() as server, sync_playwright() as playwright:
         # della prova e' attestato dall'addebito interno e dal lavoro contabilizzato.
         assert started['work']>=2-1e-8,started
         status=game.evaluate("""() => {
-          const r=SaltEvaporationEngine.main(S), before=r.wood, steps=[];
+          const steps=[];
+          // Lo scenario con lavoro reale puo' avere altre attivita' di calendario:
+          // il preparatore DEV rifiuta correttamente di saltare quelle albe.
+          // Avanzamento ORDINARIO, isolando soltanto le interruzioni narrative
+          // non correlate in questa fixture tecnologica mirata.
           for(let d=0;d<10&&SaltEvaporationEngine.main(S).saltResearch.active;d++){
-            const step=MioCivEventTestV5.advanceChain();
-            if(!step.ok)throw Error(step.reason);
-            steps.push(step);
+            const enabled=S.eventLab.enabled;
+            S.eventLab.enabled=false;
+            try{tick();}finally{S.eventLab.enabled=enabled;}
+            const r=SaltEvaporationEngine.main(S);
+            steps.push({day:S.day,phase:r.saltResearch.active?'active':'done-unreviewed'});
           }
           const after=SaltEvaporationEngine.main(S);
-          return {steps,wood:before-after.wood,trial:after.saltResearch.trials.at(-1),
+          return {steps,trial:after.saltResearch.trials.at(-1),
             count:after.saltResearch.trials.length,repeated:SaltEvaporationEngine.repeated(S)};
         }""")
         # Prima della presa visione, anche la seconda prova e' da rivedere:
         # la conferma tecnologica deve restare falsa fino a due revisioni utili.
         assert status['count']==i+1 and not status['repeated'],status
-        assert len(status['steps'])>=2 and abs(status['wood'])<1e-8,status
+        assert len(status['steps'])>=2 and status['steps'][-1]['phase']=='done-unreviewed',status
         assert status['trial']['cost']['paid'] and status['trial']['cost']['wood']==1,status
         assert status['trial']['method']=='fuoco' and status['trial']['outcome']=='useful',status
         next_chain_event('sale-residuo-prove')
