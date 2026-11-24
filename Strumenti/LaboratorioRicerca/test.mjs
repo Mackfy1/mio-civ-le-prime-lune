@@ -18,3 +18,8 @@ assert.deepEqual(compared.scenarios.map(s=>s.percentiles.p50),[192,55,32]);
 for(const s of compared.scenarios){assert.equal(s.curve.at(-1).rate,s.discoveryRate);assert.ok(s.curve.every((p,i)=>!i||p.rate>=s.curve[i-1].rate));}
 assert.throws(()=>L.compare({},[{name:'a'},{name:'a'}],10));
 console.log('LAB-04 PASS');
+
+const eventStudy=L.assessEvents({},[{name:'A',overrides:{population:40}},{name:'B',overrides:{population:1000}}],[{name:'none',events:[],gap:0},{name:'dense',events:[.01,.02,.03,2,4],gap:7}],1000,12345);
+for(let i=0;i<2;i++){const a=eventStudy.policies[0].scenarios[i],b=eventStudy.policies[1].scenarios[i];assert.deepEqual(a.percentiles,b.percentiles);assert.equal(a.meanWork,b.meanWork);assert.equal(a.eventDiagnostics.noNoticeRate,1);assert.equal(b.eventDiagnostics.countDistribution.reduce((n,x)=>n+x.count,0),1000);assert.ok(b.eventDiagnostics.betweenNotices.p10===null||b.eventDiagnostics.betweenNotices.p10>=7);assert.ok(b.eventDiagnostics.suppressed>0);}
+const noWork=L.simulate({availability:0,horizon:20},10,7,false,{gap:7});assert.equal(noWork.eventDiagnostics.noNoticeRate,1);assert.equal(noWork.eventDiagnostics.firstNotice.p50,null);
+console.log('LAB-05 PASS');

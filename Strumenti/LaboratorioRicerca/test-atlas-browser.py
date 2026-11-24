@@ -23,8 +23,8 @@ with sync_playwright() as pw:
     panel=atlas.locator("#mcResearchLab")
     assert panel.is_visible()
     assert panel.evaluate("(e) => getComputedStyle(e).backgroundColor") == "rgb(23, 38, 37)"
-    assert panel.locator(".lab-body > .lab-section").count() == 8
-    assert panel.locator("input[type=number]").count() == 46
+    assert panel.locator(".lab-body > .lab-section").count() == 9
+    assert panel.locator("input[type=number]").count() == 49
     panel.locator("select").first.select_option("prime-abitazioni")
     panel.get_by_role("button",name="Simula",exact=True).click()
     from playwright.sync_api import expect
@@ -56,6 +56,15 @@ with sync_playwright() as pw:
     assert comparison.get_by_role("button",name="Rimuovi scenario").count()==4
     comparison.get_by_role("button",name="Rimuovi scenario").last.click()
     assert comparison.get_by_role("button",name="Rimuovi scenario").count()==3
+    eventlab=panel.locator("#mcLabEvents")
+    eventlab.get_by_role("button",name="Valuta eventi informativi").click()
+    expect(eventlab.get_by_role("status")).to_contain_text("Analisi eventi completata")
+    with page.expect_download() as dl:
+        eventlab.get_by_role("button",name="Esporta analisi eventi JSON").click()
+    event_report=json.loads(Path(dl.value.path()).read_text(encoding="utf-8"))
+    assert len(event_report["policies"])==3
+    assert all([s["percentiles"]["p50"] for s in p["scenarios"]]==[192,55,32] for p in event_report["policies"])
+    assert page.evaluate("JSON.stringify(MioCivShell.exportProject())")==before
     assert not errors, errors
     print("PASS apertura offline, simulazione, esportazione, parita CLI, catalogo invariato")
     browser.close()

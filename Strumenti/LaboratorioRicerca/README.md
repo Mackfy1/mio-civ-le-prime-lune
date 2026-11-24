@@ -28,3 +28,7 @@ Su Windows usare ad esempio `--output MioCiv_Atlante_LAB_DEV.html`. Aprire il nu
 ## LAB-04 — Confronto controllato
 
 `node Strumenti/LaboratorioRicerca/compare.mjs Strumenti/LaboratorioRicerca/confronto-esempio.json` produce JSON con percentili, costi e curve cumulative. Da 2 a 12 scenari, parametri tecnologici comuni, seed comune, quote e popolazione indipendenti. Limite cumulativo di 50 milioni di albe intermittenti. Il confronto non è una simulazione demografica dinamica. Il seed è identico per scenario ma i flussi casuali possono divergere con disponibilità intermittente.
+
+## LAB-05 — Eventi informativi
+
+`node Strumenti/LaboratorioRicerca/assess-events.mjs Strumenti/LaboratorioRicerca/eventi-esempio.json`. Confronta soglie di progresso pagato e intervallo minimo in albe di calendario. Eventi coincidenti o troppo vicini sono saltati definitivamente, scoperta prevale; nessuna modifica alla probabilità di scoperta. Prima/ultima notifica e intervalli sono condizionati alle osservazioni disponibili; attesa finale su prove scoperte, dalla partenza se nessuna notifica. Frequenze su tutte le prove. Tre politiche provvisorie nell'Atlante, non eventi canonici; nessuna integrazione nel Gioco.

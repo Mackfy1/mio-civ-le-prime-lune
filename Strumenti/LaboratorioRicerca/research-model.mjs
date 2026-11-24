@@ -31,9 +31,13 @@ export const ResearchLab = (function engine(){
   return Math.min(c.maxChance,base*(c.skillDiscoveryMin+(c.skillDiscoveryMax-c.skillDiscoveryMin)*c.skill/100)*f);
  }
  function rng(seed){let a=seed>>>0;return ()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
- function simulate(input={},runs=10000,seed=12345,includeCurve=false){
+ function simulate(input={},runs=10000,seed=12345,includeCurve=false,eventPolicy=null){
   const c=config(input);
   if(!Number.isInteger(runs)||runs<1||runs>100000||!Number.isInteger(seed)||seed<0||seed>4294967295)throw Error("Runs/seed non validi");
+  const policy=eventPolicy===null?null:{gap:eventPolicy.gap??0};
+  if(policy&&(!Number.isInteger(policy.gap)||policy.gap<0||policy.gap>MAX_DAYS))throw Error("Intervallo eventi non valido");
+  if(policy&&c.events.length>12)throw Error("Massimo 12 soglie informative");
+  const diagnostic=policy?{counts:Array(c.events.length+1).fill(0),first:[],last:[],gaps:[],silences:[],suppressed:0,reached:0,discoveryWithoutNotice:0}:null;
   const w=paidWork(c),gain=increment(c,w),days=[],eventStats=c.events.map(p=>({threshold:p,count:0,sumDay:0}));let totalWork=0,totalDays=0,discovered=0;
   // Controlled scenario: availability is a Bernoulli draw; no progress or cost on inactive days.
   // With uninterrupted supply, precompute survival CDF once, then inverse sample.
@@ -44,6 +48,17 @@ export const ResearchLab = (function engine(){
    let end=c.horizon,active=0,found=false,hit=Array(c.events.length).fill(null);
    if(cdf){const u=random();let lo=0,hi=cdf.length;while(lo<hi){const mid=(lo+hi)>>>1;if(cdf[mid]>=u)hi=mid;else lo=mid+1;}found=lo<cdf.length;end=found?lo+1:c.horizon;active=end;for(let j=0;j<hit.length;j++){const d=gain>0?Math.ceil(c.events[j]/gain):Infinity;if(d<=end)hit[j]=d;}}
    else if(w>1e-9&&c.availability>0){let p=c.initialProgress,experimental=0;for(let d=1;d<=c.horizon;d++){if(random()>=c.availability)continue;active++;experimental+=gain;p+=gain;for(let j=0;j<hit.length;j++)if(hit[j]===null&&experimental>=c.events[j])hit[j]=d;if(random()<chance(c,p,w)){found=true;end=d;break;}}}
+   if(policy){
+    let last=0,count=0;
+    for(let j=0;j<hit.length;j++){const d=hit[j];if(d===null||found&&d>=end)continue;diagnostic.reached++;
+     // A milestone is an observation, not a queue. If too close, skip it permanently.
+     if(last&&(d===last||d-last<policy.gap)){hit[j]=null;diagnostic.suppressed++;continue;}
+     if(last)diagnostic.gaps.push(d-last);else diagnostic.first.push(d);
+     last=d;count++;
+    }
+    diagnostic.counts[count]++;if(last)diagnostic.last.push(last);
+    if(found){if(!count)diagnostic.discoveryWithoutNotice++;diagnostic.silences.push(end-last);}
+   }
    // Discovery takes precedence over an informative event on the same dawn.
    for(let j=0;j<hit.length;j++)if(hit[j]!==null&&(!found||hit[j]<end)){eventStats[j].count++;eventStats[j].sumDay+=hit[j];}
    if(found){discovered++;days.push(end);}totalDays+=end;totalWork+=active*w;
@@ -51,7 +66,9 @@ export const ResearchLab = (function engine(){
   days.sort((a,b)=>a-b);
   const percentile=q=>{const i=Math.ceil(q*runs)-1;return i<days.length?days[i]:null;};
   const curve=[];if(includeCurve){let i=0;for(let d=1;d<=c.horizon;d++){while(i<days.length&&days[i]<=d)i++;if(d<=400||d===c.horizon||d%Math.max(1,Math.ceil(d/100))===0||[.1,.5,.9,.99].some(q=>d===percentile(q))||i===days.length&&curve.at(-1)?.rate!==i/runs)curve.push({day:d,rate:i/runs});}}
-  return {...(includeCurve?{curve}:{}),version:VERSION,config:c,runs,seed,discovered,censored:runs-discovered,discoveryRate:discovered/runs,percentiles:{p10:percentile(.1),p50:percentile(.5),p90:percentile(.9),p99:percentile(.99)},meanObservedDays:totalDays/runs,meanWork:totalWork/runs,meanWood:totalWork*c.wood/runs,meanMaterial:totalWork*c.material/runs,workPerActiveDay:w,progressPerActiveDay:gain,events:eventStats.map(e=>({threshold:e.threshold,rate:e.count/runs,meanDay:e.count?e.sumDay/e.count:null}))};
+  function stats(a){a.sort((a,b)=>a-b);const q=p=>a.length?a[Math.ceil(p*a.length)-1]:null;return {samples:a.length,p10:q(.1),p50:q(.5),p90:q(.9)};}
+  const eventDiagnostics=policy?{gap:policy.gap,countDistribution:diagnostic.counts.map((count,events)=>({events,count,rate:count/runs})),meanEvents:diagnostic.counts.reduce((s,n,i)=>s+n*i,0)/runs,noNoticeRate:diagnostic.counts[0]/runs,discoveredWithoutNoticeRate:discovered?diagnostic.discoveryWithoutNotice/discovered:null,firstNotice:stats(diagnostic.first),lastNotice:stats(diagnostic.last),betweenNotices:stats(diagnostic.gaps),lastNoticeToDiscovery:stats(diagnostic.silences),suppressed:diagnostic.suppressed,reached:diagnostic.reached}:null;
+  return {...(policy?{eventDiagnostics}:{}),...(includeCurve?{curve}:{}),version:VERSION,config:c,runs,seed,discovered,censored:runs-discovered,discoveryRate:discovered/runs,percentiles:{p10:percentile(.1),p50:percentile(.5),p90:percentile(.9),p99:percentile(.99)},meanObservedDays:totalDays/runs,meanWork:totalWork/runs,meanWood:totalWork*c.wood/runs,meanMaterial:totalWork*c.material/runs,workPerActiveDay:w,progressPerActiveDay:gain,events:eventStats.map(e=>({threshold:e.threshold,rate:e.count/runs,meanDay:e.count?e.sumDay/e.count:null}))};
  }
  function compare(base={},scenarios=[],runs=10000,seed=12345){
   if(!Array.isArray(scenarios)||scenarios.length<2||scenarios.length>12)throw Error("Servono da 2 a 12 scenari");
@@ -67,5 +84,18 @@ export const ResearchLab = (function engine(){
   if(effort>50000000)throw Error("Riduci prove o orizzonte: limite complessivo di 50 milioni di albe intermittenti");
   return {version:VERSION,runs,seed,scenarios:rows.map(s=>({name:s.name,...simulate(s.config,runs,seed,true)}))};
  }
- return {VERSION,YEAR,MAX_DAYS,defaults,config,paidWork,increment,chance,simulate,compare};
+ function assessEvents(base={},scenarios=[],policies=[],runs=1000,seed=12345){
+  if(!Array.isArray(policies)||!policies.length||policies.length>8)throw Error("Servono da 1 a 8 politiche informative");
+  if(!Array.isArray(scenarios)||!scenarios.length||scenarios.length>12)throw Error("Servono da 1 a 12 comunità");
+  if(!Number.isInteger(runs)||runs<1||runs>100000)throw Error("Numero prove non valido");
+  const names=new Set(),allowed=["population","workforce","professionShare","skill","quota","availability","concurrent"];
+  for(const s of scenarios){if(typeof s.name!=="string"||!s.name.trim()||names.has(s.name.trim()))throw Error("Nome comunità assente o duplicato");names.add(s.name.trim());for(const k of Object.keys(s.overrides||{}))if(!allowed.includes(k))throw Error("Parametro comunità non valido: "+k);}
+  names.clear();let effort=0;
+  const jobs=policies.map(p=>{if(typeof p.name!=="string"||!p.name.trim()||names.has(p.name.trim()))throw Error("Nome politica assente o duplicato");names.add(p.name.trim());if(!Array.isArray(p.events)||p.events.length>12)throw Error("Soglie politica non valide");if(!Number.isInteger(p.gap)||p.gap<0||p.gap>MAX_DAYS)throw Error("Intervallo eventi non valido");
+   return {name:p.name,events:p.events,gap:p.gap,rows:scenarios.map(s=>{const c=config({...base,...s.overrides,events:p.events});if(c.availability>0&&c.availability<1&&paidWork(c)>1e-9)effort+=runs*c.horizon;return {name:s.name,c};})};
+  });
+  if(effort>50000000||runs*scenarios.length*policies.length>1000000)throw Error("Riduci prove, scenari o politiche: limite di elaborazione DEV");
+  return {version:VERSION,runs,seed,policies:jobs.map(p=>({name:p.name,events:p.events,gap:p.gap,scenarios:p.rows.map(s=>({name:s.name,...simulate(s.c,runs,seed,false,{gap:p.gap})}))}))};
+ }
+ return {VERSION,YEAR,MAX_DAYS,defaults,config,paidWork,increment,chance,simulate,compare,assessEvents};
 })();
