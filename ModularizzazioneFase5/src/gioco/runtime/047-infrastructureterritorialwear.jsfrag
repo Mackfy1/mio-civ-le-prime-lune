@@ -1,13 +1,13 @@
 const InfrastructureTerritorialWear={
  step(c,inhabited){
   if(!c?.infrastructure)return;
-  InfrastructureTechniqueEngine.ensure(c);
+  InfrastructureTechniqueEngine.ensure(c);const before=EquipmentEngine.damageSnapshot(c);
   const rate=inhabited?.0005:.002;
   for(const [type,key] of [['storage','stoccaggio'],['containment','contenimento'],['productive',null]]){
    const row=c.infrastructureByTechnique?.[type];
    if(!row)continue;
    for(const technique of Object.keys(row))row[technique]=Math.max(0,(Number(row[technique])||0)*(1-rate));
   }
-  InfrastructureTechniqueEngine.sync(c);
+  InfrastructureTechniqueEngine.sync(c);EquipmentEngine.recordDamage(c,before);
  }
 };

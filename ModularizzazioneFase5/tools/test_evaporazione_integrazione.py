@@ -63,20 +63,21 @@ with sync_playwright() as pw:
       check(acknowledgeDiscovery(),'Scoperta non confermata');r=S.regions.r1;
       check(!attempt('sale-procedimento').ok,'Scoperta ripetuta');
       // Quota reale assegnata dall'economia: solo estrazione, nessun altro consumo di sale.
-      for(const k of WORK_NAMES)S.priorities[k]=0;S.priorities.estrazione=1;
+      for(const k of WORK_NAMES)S.priorities[k]=0;S.priorities.estrazione=0;S.priorities.produzione=1;
       r.local=r.local||{};r.local.priorities={...S.priorities};r.local.extraction={materiali:0,argilla:0,pietra:0,sale:0};
       r.saltProduction={method:'fuoco',priority:1};S.day++;runDay();
-      check(r.saltResearch.production.active?.cost.work===3,'Lotto non finanziato dalla quota');
-      check(Math.abs(r.civ.lastWoodLedger.entries.find(x=>x.activity==='evaporazione-sale').spent-.8)<1e-8,'Addebito legna lotto');
-      const finish=r.saltResearch.production.active.finishDay;check(r.saltResearch.production.active.cost.wood===.8,'Costo legna lotto errato');
-      r.saltProduction.priority=0;
-      while(S.day<finish){S.day++;runDay();}
+      check(r.saltResearch.production.active?.preparationWork===1,'Preparazione non finanziata');
+      check(r.saltResearch.production.active.cost.wood===0,'Legna bruciata prima del riscaldamento');
+      const batch=r.saltResearch.production.active;
+      S.day++;runDay();
+      check(Math.abs(batch.cost.work-3)<1e-8&&Math.abs(batch.cost.wood-.8)<1e-8,'Costi per fasi errati');
+      check(batch.activeDays>=2,'Meno di due albe attive');r.saltProduction.priority=0;
       check(Math.abs(r.salt-stock-.6)<1e-8,'Sale non consegnato alle scorte '+JSON.stringify({stock,salt:r.salt,production:r.saltResearch.production,last:r.civ.last.saltEvaporation,meal:r.mealSaltExperience}));check(r.ecology.deposits.sale.stock===0,'Fonte consumata');
       const expected=JSON.stringify(r.saltResearch);save();S=normalizeSave(JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local')));r=S.regions.r1;
       check(JSON.stringify(r.saltResearch)===expected&&TechnologyEngine.known('evaporazione-sale'),'Persistenza non coerente');
       S.day++;runDay();check(Math.abs(r.salt-stock-.6)<1e-8,'Consegna duplicata');
       const ledger=S.eventLab.ledger['sale-residuo-prove'];check(ledger?.count===2&&ledger.history.length===2,'Occorrenze resoconti errate '+JSON.stringify(ledger));
-      const evaporationSalt=r.salt;
+      const evaporationSalt=r.salt;r.local.priorities.estrazione=1;r.local.priorities.produzione=0;
       r.ecology.deposits.sale={kind:'surface',stock:10,accessibilita:1,scoperto:true};r.local.extraction={materiali:0,argilla:0,pietra:0,sale:1};
       S.day++;runDay();check(r.ecology.deposits.sale.stock<10&&r.salt>evaporationSalt,'Estrazione solida non conservata');
       check(Math.abs((10-r.ecology.deposits.sale.stock)-(r.salt-evaporationSalt))<1e-8,'Estrazione solida duplicata');

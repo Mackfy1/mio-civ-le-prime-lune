@@ -1,5 +1,5 @@
 const UnifiedWorkContract514={
- activities:[['raccolta','Raccolta'],['coltivazione','Coltivazione'],['caccia','Caccia'],['pesca','Pesca'],['allevamento','Allevamento'],['artigianato','Artigianato'],['estrazione','Estrazione']],
+ activities:[['raccolta','Raccolta'],['coltivazione','Coltivazione'],['caccia','Caccia'],['pesca','Pesca'],['allevamento','Allevamento'],['artigianato','Artigianato'],['estrazione','Estrazione'],['produzione','Produzione'],['costruzione','Costruzione']],
  accesses:[['tutti','Tutti possono partecipare'],['maschi','Riservata ai maschi'],['femmine','Riservata alle femmine'],['nessuno','Attività vietata']],
  metrics:[['planned','Lavoro pianificato'],['performed','Lavoro effettivamente svolto'],['unused','Capacità di lavoro inutilizzata']],
  targets:[['main','Insediamento più popoloso'],...Array.from({length:10},(_,i)=>['r'+(i+1),'Regione '+(i+1)+' (abitata)'])],

@@ -100,7 +100,7 @@ function localDirectivesHtml(id){const r=reg(id);if(!r?.local)return '';
  return `<div class="local-regional-controls"><p class="local-desc">Modifica soltanto le eccezioni di questa regione. Le voci «Generale» seguiranno sempre le direttive della civiltà.</p>`+
  localGroupHtml(id,'priorities','ATTIVITÀ',acts,S.priorities)+
  localGroupHtml(id,'harvest','RACCOLTA PER RISORSA',Object.entries(GOODS),S.harvest)+
- localGroupHtml(id,'extraction','ESTRAZIONE MATERIALI', [['materiali','Materiali comuni'],...(reg(id)?.ecology?.deposits?.sale?.scoperto?[['sale','Sale naturale']]:[])],S.extraction)+
+ localGroupHtml(id,'extraction','ESTRAZIONE MATERIALI', [['materiali','Materiali comuni'],...(reg(id)?.ecology?.deposits?.sale?.scoperto&&reg(id).ecology.deposits.sale.kind!=='brine'&&reg(id).ecology.deposits.sale.stock>0&&reg(id).ecology.deposits.sale.accessibilita>0?[['sale','Sale naturale']]:[])],S.extraction)+
  (known.length?localGroupHtml(id,'hunt','CACCIA PER SPECIE · CONOSCENZE STORICHE',known.map(n=>[n,n]),S.hunt):'<p class="local-desc">Non sono ancora state identificate specie cacciabili in questa regione.</p>')+
  `<div class="local-group">POLITICA DELLE SCORTE</div><select class="modal-select" data-local-kind="policy" data-local-region="${esc(id)}"><option value="inherit" ${pol==null?'selected':''}>↳ Generale (${esc(POLICY.find(x=>x[0]===S.policy)?.[1]||S.policy)})</option>${POLICY.filter(([p])=>StockEngine.known(p)).map(([p,label])=>`<option value="${p}" ${pol===p?'selected':''}>${esc(label)}</option>`).join('')}</select></div>`;
 }
@@ -109,7 +109,7 @@ function agricultureWorkAvailable(){
  // della tecnologia agricola formale: i lavoratori devono poter essere assegnati.
  return !!(S.unlocked?.coltivazione||Object.values(S.regions||{}).some(r=>rPopHasFields(r)));
 }
-function allowedActions(){return Object.keys(ACTIVITIES).filter(k=>(k==='coltivazione'?agricultureWorkAvailable():S.unlocked?.[k])&&(k in S.priorities))}
+function allowedActions(){S.unlocked.costruzione=true;S.unlocked.produzione=TechnologyEngine.known('evaporazione-sale');S.priorities.produzione??=0;S.priorities.costruzione??=0;return Object.keys(ACTIVITIES).filter(k=>(k==='coltivazione'?agricultureWorkAvailable():S.unlocked?.[k])&&(k in S.priorities))}
 function weightPriority(p){return p>0?1/p:0}
 function allocate(pop,p){const entries=Object.keys(p).filter(k=>p[k]>0);const total=entries.reduce((a,k)=>a+weightPriority(+p[k]),0);return Object.fromEntries(entries.map(k=>[k,pop*(weightPriority(+p[k])/total)]))}
 

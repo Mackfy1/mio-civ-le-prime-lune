@@ -23,7 +23,7 @@ const SkillsEngine={
    const gatherEfficiency=(Number(inputs.gatherPotential)||0)>0?clamp((Number(inputs.gatherActual)||0)/inputs.gatherPotential,0,1):0;
    const preyAvailable=(Number(inputs.huntPotential)||0)>0?clamp((Number(inputs.huntTheoretical)||0)/inputs.huntPotential,0,1):0;
    const extract=share('estrazione'),extractEfficiency=(Number(inputs.extractPotential)||0)>0?clamp((Number(inputs.extractActual)||0)/inputs.extractPotential,0,1):0;
-   const artisan=share('artigianato'),careTotal=Number(inputs.herdCaretakers)||0;
+   const artisan=clamp(share('artigianato')+share('costruzione'),0,1),careTotal=Number(inputs.herdCaretakers)||0;
    const herd=work>0?clamp(careTotal/work,0,1):0;
    const herdPractice=work>0?clamp((Number(inputs.herdPracticed)||0)/work,0,1):0;
    // Gli esploratori sono già assenti dal campo: non rientrano in `work`.

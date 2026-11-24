@@ -6,7 +6,9 @@ const WorkEngine={
     for(const k of WORK_NAMES){
       p[k]=EconomicVBA.priority(raw[k]);
       if(k==='raccolta')active[k]=Object.values(effectiveHarvest(region.id)).some(v=>EconomicVBA.priority(v)>0);
-      else if(k==='estrazione'){const pref=effectiveExtraction(region.id),salt=RegionEngine.ensure(region,region.id).deposits?.sale;active[k]=EconomicVBA.priority(pref.materiali)>0||!!(salt?.scoperto&&salt.stock>0&&salt.accessibilita>0&&salt.kind!=='brine'&&EconomicVBA.priority(pref.sale)>0)||SaltEvaporationEngine.productionDemand(region,S.day)>0;}
+      else if(k==='estrazione'){const pref=effectiveExtraction(region.id),salt=RegionEngine.ensure(region,region.id).deposits?.sale;active[k]=EconomicVBA.priority(pref.materiali)>0||!!(salt?.scoperto&&salt.stock>0&&salt.accessibilita>0&&salt.kind!=='brine'&&EconomicVBA.priority(pref.sale)>0);}
+      else if(k==='produzione')active[k]=SaltEvaporationEngine.productionDemand(region,S.day)>0;
+      else if(k==='costruzione')active[k]=EquipmentEngine.constructionDemand(region,c);
       else if(k==='coltivazione')active[k]=(rPopHasFields(region)&&['Primavera','Estate','Autunno'].includes(seasonName)&&(!S.experimentalCarePolicy||S.experimentalCarePolicy.mode==='regular'||TechnologyEngine.known('coltivazione-semplice')));
       else if(k==='pesca')active[k]=(terrain?.pesca||0)>0;
       else active[k]=true;
@@ -99,13 +101,10 @@ const WorkEngine={
       eligible:Object.fromEntries(WORK_NAMES.map(k=>[k,active[k]&&p[k]>0])),priorities:p,
       available:workers,unused,directReserved,saltReserved};
   }
- ,bookSaltProduction(plan,shares,amount){
-   if(!(amount>0))return;
-   if(amount>(shares.estrazione||0)+1e-9)throw Error('Lavoro sale oltre la quota di Estrazione.');
-   const jobs=(plan.cohorts||[]).reduce((n,g)=>n+(g.jobs.estrazione||0),0);
-   if(jobs+1e-9<amount)throw Error('Coorti di Estrazione insufficienti per il sale.');
-   for(const g of plan.cohorts||[]){const take=amount*(g.jobs.estrazione||0)/jobs;
-     g.jobs.estrazione=Math.max(0,(g.jobs.estrazione||0)-take);g.jobs.evaporazioneSale=(g.jobs.evaporazioneSale||0)+take;}
-   shares.estrazione=Math.max(0,(shares.estrazione||0)-amount);
+ ,actualize(plan,shares,key,actual){
+   const planned=Math.max(0,Number(shares[key])||0);actual=Math.max(0,Math.min(planned,Number(actual)||0));
+   const ratio=planned>0?actual/planned:0;
+   for(const g of plan.cohorts||[])if(g.jobs[key])g.jobs[key]*=ratio;
+   shares[key]=actual;return planned-actual;
  }
 };

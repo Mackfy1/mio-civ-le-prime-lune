@@ -32,21 +32,25 @@ with sync_playwright() as pw:
       check(!n.includes('alba')&&!n.includes('ripetendo')&&n.includes('granelli'),'Prosa anticipatrice');
       const entry=ProjectCenter.snapshot().completed.find(x=>x.technology==='evaporazione-sale'),fields=Object.fromEntries(ProjectCenter.diaryFields(entry.attempt));
       check(fields.Durata==='2 albe'&&fields['Condizioni osservate'].includes('25,0')&&fields.Inizio==='Alba 1','Diario incompleto '+JSON.stringify(fields));
+      const recorded=JSON.stringify(entry.attempt.environmentSnapshot);S.devMode=false;
+      const plain=ProjectCenter.diaryDetails(entry.attempt);check(!/°C|% umidità|mm di pioggia|Lavoro svolto/.test(plain)&&plain.includes('Acqua salmastra'),'Diario giocatore troppo tecnico');
+      S.devMode=true;check(ProjectCenter.diaryDetails(entry.attempt).includes('Diagnostica DEV')&&ProjectCenter.diaryDetails(entry.attempt).includes('°C'),'Diagnostica DEV persa');
+      check(JSON.stringify(entry.attempt.environmentSnapshot)===recorded,'Snapshot alterato dalla narrativa');
       // Le conoscenze di fixture servono esclusivamente a collaudare la visibilità.
       for(const dev of [false,true]){S.devMode=dev;const h=extractionPriorityHtml();for(const key of ['rame','stagno','ferro'])check(!h.includes('data-extract-material="'+key+'"'),'Metallo anticipato '+key);check(!h.includes('Sale naturale'),'Sale solido anticipato');}
       check(lab.includes('Rame')&&lab.includes('Stagno')&&lab.includes('Ferro'),'Laboratorio incompleto');
       TechnologyEngine.discover('metallurgia-rame');let html=extractionPriorityHtml();check(html.includes('data-extract-material="rame"')&&!html.includes('data-extract-material="ferro"'),'Conoscenza metalli confusa');
       check(!html.includes('mc-salt-production'),'Produzione anticipata');TechnologyEngine.discover('evaporazione-sale');
-      S.priorities.estrazione=0;r.saltProduction={method:'fuoco',priority:1};
-      check(saltProductionStatus(r).reason.includes('professione Estrazione è inattiva'),'Motivo priorità assente');
-      S.priorities.estrazione=1;r.civ.last.workPlan={planned:{estrazione:2},eligible:{estrazione:true}};S.extraction={materiali:0,argilla:0,pietra:0,sale:0};
-      check(saltProductionStatus(r).reason.includes('insufficiente'),'Quota <3 non spiegata');r.wood=.7;check(saltProductionStatus(r).reason.includes('Legna insufficiente'),'Deficit legna assente');r.wood=20;
+      S.priorities.produzione=0;r.saltProduction={method:'fuoco',priority:1};
+      check(saltProductionStatus(r).reason.includes('professione Produzione è inattiva'),'Motivo priorità assente');
+      S.priorities.produzione=1;r.civ.last.workPlan={planned:{produzione:2},eligible:{produzione:true}};S.extraction={materiali:0,argilla:0,pietra:0,sale:0};
+      check(saltProductionStatus(r).reason.includes('parzialmente'),'Quota <3 non spiegata');r.wood=0;check(saltProductionStatus(r).reason.includes('Manca legna'),'Deficit legna assente');r.wood=20;
       r.saltProduction.priority=0;check(saltProductionStatus(r).status==='Inattiva','Stato inattivo errato');r.saltProduction.priority=1;
-      r.saltResearch.production.active={method:'fuoco',status:'active',finishDay:S.day+2};check(saltProductionStatus(r).status==='Lotto in lavorazione','Stato lotto errato');r.saltResearch.production.active=null;
+      r.saltResearch.production.active={method:'fuoco',status:'active',phase:'heating',preparedDay:S.day-1,heatingWork:0,finishDay:S.day+2};check(saltProductionStatus(r).status==='Riscaldamento','Stato lotto errato');r.saltResearch.production.active=null;
       r.civ.last.saltEvaporation={produced:.6,consumed:.02};check(saltProductionPanel().includes('Prodotte 0,600'),'Produzione registrata non visibile');
       const solid=S.regions.r2;solid.pop=1;solid.ecology.deposits.sale={kind:'surface',scoperto:true,stock:10,accessibilita:1};
-      html=extractionPriorityHtml();check(html.indexOf('Sale naturale')<html.indexOf('Produzione del sale per evaporazione')&&html.includes("Incrostazioni e cristalli lasciati dall'acqua o affiorati nel terreno."),'Ordine o descrizione gruppo sale');solid.pop=0;
-      showExtractionDirective();let panel=document.querySelector('.mc-salt-production');check(panel&&!panel.open,'Produzione non richiudibile');
+      html=extractionPriorityHtml();check(!html.includes('mc-salt-production')&&html.includes("Incrostazioni e cristalli lasciati dall'acqua o affiorati nel terreno."),'Ordine o descrizione gruppo sale');solid.pop=0;
+      showProductionDirective();let panel=document.querySelector('.mc-salt-production');check(panel&&!panel.open,'Produzione non richiudibile');
       panel.open=true;const select=panel.querySelector('[data-evap-priority]');select.value='2';select.dispatchEvent(new Event('change',{bubbles:true}));panel.open=false;panel.open=true;
       check(r.saltProduction.priority===2&&select.value==='2','Preferenze perse');check(JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local')).regions.r1.saltProduction.priority===2,'Preferenze non salvate');
       const second=S.regions.r2;second.wood=7;second.material=0;second.animalMaterial=0;second.pop=0;r.material=10;r.animalMaterial=3;r.wood=20;r.salt=.6;

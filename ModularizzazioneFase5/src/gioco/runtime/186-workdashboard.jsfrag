@@ -5,7 +5,9 @@ const WorkDashboard={
     if(k==='caccia')return {main:fmt(last.huntFood||0,2)+' Cibo',details:`${fmt(last.hunted||0,2)} animali abbattuti; il cibo ricavato è distinto dal numero di prede`};
     if(k==='pesca')return {main:fmt(last.fish||0,2)+' Cibo',details:'Cibo ottenuto dalla pesca'};
     if(k==='allevamento')return {main:fmt(last.livestock?.foodProduced||0,2)+' Cibo',details:`Cura delle mandrie e altre produzioni zootecniche non sempre misurabili in Cibo`};
-    if(k==='artigianato')return {main:fmt(last.toolProduction||0,2)+' attrezzature',details:`Progressi infrastrutturali: ${fmt(last.construction||0,2)}; la produzione può richiedere più albe`};
+    if(k==='artigianato')return {main:fmt(last.toolProduction||0,2)+' attrezzature',details:`Oggetti e attrezzature; le strutture usano Costruzione`};
+    if(k==='produzione')return {main:fmt(last.saltEvaporation?.produced||0,3)+' sale',details:'Lavorazione per fasi, distinta dall’estrazione'};
+    if(k==='costruzione')return {main:fmt(last.construction||0,2)+' capacità',details:'Nuove opere, smontaggio e manutenzione'};
     if(k==='estrazione')return {main:fmt(last.extracted||0,2)+' materiali',details:'Materiali comuni estratti nella regione'};
     if(k==='coltivazione')return {main:fmt(last.farming?.harvest||0,2)+' Cibo',details:'Il lavoro può accumulare potenziale di coltura prima del raccolto'};
     return {main:'—',details:''};
@@ -32,10 +34,12 @@ const WorkDashboard={
         else if(k==='pesca')output=fmt(sum(x=>x.fish),2)+' Cibo';
         else if(k==='allevamento')output=fmt(sum(x=>x.livestock?.foodProduced),2)+' Cibo';
         else if(k==='artigianato')output=fmt(sum(x=>x.toolProduction),2)+' attrezz.';
+        else if(k==='produzione')output=fmt(sum(x=>x.saltEvaporation?.produced),3)+' sale';
+        else if(k==='costruzione')output=fmt(sum(x=>x.construction),2)+' capacità';
         else if(k==='estrazione')output=fmt(sum(x=>x.extracted),2)+' materiali';
         else if(k==='coltivazione')output=fmt(sum(x=>x.farming?.harvest),2)+' Cibo';
         const why=!activeJob?'Attività non attiva':intended<=.0001?'Nessuna capacità prevista':done<=.0001&&intended>.0001?'Lavoro sospeso o interrotto':done>0.0001&&output.startsWith('0,00')?'Attività svolta: produzione nulla o non ancora maturata':'';
-        const detail=k==='raccolta'?['commestibile','legname','foraggio','medicinali'].map(g=>{const value=sum(x=>x.harvestByType?.[g]);return value>.005?`${GOODS[g]||g} ${fmt(value,2)}`:''}).filter(Boolean).join(' · '):k==='caccia'?`${fmt(sum(x=>x.hunted),2)} prede`:k==='artigianato'&&sum(x=>x.construction)>.001?`Lavoro per costruzioni ${fmt(sum(x=>x.construction),2)}`:'';
+        const detail=k==='raccolta'?['commestibile','legname','foraggio','medicinali'].map(g=>{const value=sum(x=>x.harvestByType?.[g]);return value>.005?`${GOODS[g]||g} ${fmt(value,2)}`:''}).filter(Boolean).join(' · '):k==='caccia'?`${fmt(sum(x=>x.hunted),2)} prede`:k==='costruzione'&&sum(x=>x.construction)>.001?`Lavoro per costruzioni ${fmt(sum(x=>x.construction),2)}`:'';
         if(S.settings.technical)return `<tr><td><strong>${esc(this.name(k))}</strong>${why?`<small>${esc(why)}</small>`:''}</td><td>${fmt(intended,2)}</td><td class="${done<.0001&&intended>.0001?'mc-zero':''}">${fmt(done,2)}</td><td>${esc(output)}${detail?`<small>${esc(detail)}</small>`:''}</td></tr>`;
         const portion=assigned>.0001?done/assigned:0;
         const commitment=done<=.0001?'Non svolta':portion>=.30?'Fra i lavori principali':portion>=.12?'Svolta regolarmente':'Impegno limitato';

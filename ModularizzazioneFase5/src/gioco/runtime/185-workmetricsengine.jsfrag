@@ -1,5 +1,5 @@
 const WorkMetricsEngine={
-  keys:['raccolta','caccia','artigianato','estrazione','coltivazione','pesca','allevamento'],
+  keys:['raccolta','caccia','artigianato','estrazione','coltivazione','pesca','allevamento','produzione','costruzione'],
   limit:360,
   normalize(o){
     if(!o.metrics||typeof o.metrics!=='object')o.metrics={history:[]};
@@ -43,6 +43,6 @@ const WorkMetricsEngine={
     svg+='</svg>';
     return base+svg+`<div class="mc-chart-legend">${lines.map((l,i)=>`<span><i style="background:${colors[i%colors.length]}"></i>${esc(l.label)}: ${fmt(source.at(-1)[l.key]||0,2)}</span>`).join('')}</div></div>`;
   },
-  charts(){return this.chart('Capacità e lavoro svolto',[{key:'available',label:'Capacità assegnabile'},{key:'assigned',label:'Lavoro svolto'},{key:'lost',label:'Perso per incidenti'}],90)+this.chart('Principali attività',[{key:'act_raccolta',label:'Raccolta'},{key:'act_caccia',label:'Caccia'},{key:'act_artigianato',label:'Artigianato'},{key:'act_estrazione',label:'Estrazione'}],90)+`<details class="mc-chart-details"><summary>Confronta l’intero anno (360 albe)</summary>${this.chart('Capacità · ultime 360 albe',[{key:'available',label:'Capacità'},{key:'assigned',label:'Svolto'},{key:'lost',label:'Interrotto'}],360)}${this.chart('Lavoro per attività · ultime 360 albe',[{key:'act_raccolta',label:'Raccolta'},{key:'act_caccia',label:'Caccia'},{key:'act_artigianato',label:'Artigianato'},{key:'act_estrazione',label:'Estrazione'}],360)}</details>`;}
+  charts(){return this.chart('Capacità e lavoro svolto',[{key:'available',label:'Capacità assegnabile'},{key:'assigned',label:'Lavoro svolto'},{key:'lost',label:'Perso per incidenti'}],90)+this.chart('Principali attività',[{key:'act_raccolta',label:'Raccolta'},{key:'act_caccia',label:'Caccia'},{key:'act_artigianato',label:'Artigianato'},{key:'act_estrazione',label:'Estrazione'},{key:'act_produzione',label:'Produzione'},{key:'act_costruzione',label:'Costruzione'}],90)+`<details class="mc-chart-details"><summary>Confronta l’intero anno (360 albe)</summary>${this.chart('Capacità · ultime 360 albe',[{key:'available',label:'Capacità'},{key:'assigned',label:'Svolto'},{key:'lost',label:'Interrotto'}],360)}${this.chart('Lavoro per attività · ultime 360 albe',[{key:'act_raccolta',label:'Raccolta'},{key:'act_caccia',label:'Caccia'},{key:'act_artigianato',label:'Artigianato'},{key:'act_estrazione',label:'Estrazione'},{key:'act_produzione',label:'Produzione'},{key:'act_costruzione',label:'Costruzione'}],360)}</details>`;}
 };
 

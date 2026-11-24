@@ -226,8 +226,19 @@ const ProjectCenter={
      .filter(([,key])=>cost[key]>0).map(([label,key])=>label+(key==='food'&&!S.devMode?'':' '+fmt(cost[key],2))).join(' · ')||'Nessuno'):unknown]
   ];
  },
+ playerDiaryFields(attempt){
+  const weather=attempt.environmentSnapshot||attempt.weather;
+  const conditions=weather?[Number.isFinite(weather.temperatureC)?weather.temperatureC<8?'aria fredda':weather.temperatureC>=24?'aria calda':'aria mite':null,
+   Number.isFinite(weather.relativeHumidityPct)?weather.relativeHumidityPct>=75?'umidità persistente':weather.relativeHumidityPct<45?'aria asciutta':null:null,
+   Number.isFinite(weather.precipitationMm)?weather.precipitationMm>.1?'pioggia':'assenza di pioggia':null].filter(Boolean).join(', '):'Le condizioni non sono state annotate.';
+  const materials=attempt.cost?[attempt.cost.wood>0?'è stata usata legna':null,attempt.cost.clay>0?'è stata usata argilla':null,attempt.cost.salt>0?'è stato usato sale':null,attempt.cost.fiber>0?'sono state usate fibre':null].filter(Boolean).join('; '):'';
+  return [['Metodo',this.methodLabel(attempt.method)],['Campione',attempt.technology==='evaporazione-sale'?'Acqua salmastra':attempt.sample?.category?this.foodLabel(attempt.sample.category):'Materiali raccolti dalla comunità'],['Condizioni osservate',conditions],['Risorse',materials||'Non sono annotate altre risorse impiegate.']];
+ },
  diaryDetails(attempt){
-  return this.diaryFields(attempt).map(([label,value])=>'<p><strong>'+esc(label)+'</strong> '+esc(value)+'</p>').join('');
+  const narrative=this.playerDiaryFields(attempt).map(([label,value])=>'<p><strong>'+esc(label)+'</strong> '+esc(value)+'</p>').join('');
+  const diagnostic=S.devMode?'<details class="notice"><summary>Diagnostica DEV · registrazioni tecniche</summary>'+this.diaryFields(attempt).map(([label,value])=>'<p><strong>'+esc(label)+'</strong> '+esc(value)+'</p>').join('')+'</details>':'';
+  return narrative+diagnostic;
+
  },
  comparisonControls(completed){
   const entries=completed.filter(x=>!x.unreviewed);
@@ -243,7 +254,7 @@ const ProjectCenter={
   const rows=this.snapshot().completed.filter(x=>!x.unreviewed),a=rows[first],b=rows[second];
   if(!a||!b||a===b||a.technology!==b.technology)return '<p>Seleziona due prove diverse della stessa ricerca.</p>';
   const observations=({attempt})=>[...new Set((attempt.observations||[]).map(code=>this.observationLabel(code)).filter(Boolean))];
-  const fields=[a,b].map(x=>this.diaryFields(x.attempt));
+  const fields=[a,b].map(x=>this.playerDiaryFields(x.attempt));
   const observationRows=[a,b].map(observations);
   const row=(label,left,right)=>'<tr><th scope="row">'+esc(label)+'</th><td>'+left+'</td><td>'+right+'</td></tr>';
   const list=items=>items.length?'<ul>'+items.map(item=>'<li>'+esc(item)+'</li>').join('')+'</ul>':'—';

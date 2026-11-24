@@ -257,3 +257,15 @@ Dettagli, comandi, perimetro e identità dell’HTML: [rapporto tecnico UI](RICE
 **Perimetro:** analizzare anche il diario delle altre sperimentazioni tecnologiche che usano `ProjectCenter.diaryFields`, per evitare che il solo trattamento di evaporazione lasci un'incoerenza. Non rimuovere lo storico o i valori tecnici e non modificare metodi/esiti/durate reali. Evitare testi generici che falsino le condizioni: produrre descrizioni qualitative dal vero snapshot ambientale. Non anticipare la ripetibilità prima della seconda prova confermante.
 
 **Test mirati:** render del diario giocatore non contiene misurazioni tecniche; snapshot meteorologico è preservato; DEV conserva una vista tecnica esplicita; descrizioni coerenti per fuoco/sole e diversi climi/esiti; nessuna regressione salatura/conservazione alimentare. Da implementare dopo approvazione del design.
+
+
+## Aggiornamento — Produzione e Costruzione autonome
+
+Intervento successivo a UI-01–UI-13, come da incarico dedicato del 24 novembre. La cronologia precedente resta conservata.
+
+- **UI-08 aggiornata / PASS tecnico:** evaporazione trasferita nella nuova direttiva Produzione, con quota autonoma e progressi per fasi. Il riquadro non è più collocato in Estrazione; questa è una modifica progettuale approvata, non una regressione della correzione precedente.
+- **UI-14 / PASS non-regressione:** sale solido resta in Estrazione e non compare per una semplice fonte salmastra; il percorso indipendente è verificato dall’integrazione ridotta.
+- **NAR-15 implementata / PASS tecnico:** diario qualitativo per il giocatore e confronto narrativo; quantità e misure climatiche restano negli snapshot e nella sezione esplicita «Diagnostica DEV · registrazioni tecniche», inizialmente chiusa. Nessun dato del motore rimosso. Il test verifica assenza di °C, percentuali di umidità, mm di pioggia e rapporti di lavoro nella vista ordinaria.
+- **FUN-06 superata dalla nuova progettazione:** non esiste più la soglia atomica di tre unità lavorative all’avvio. Il fuoco accumula lavoro effettivo in preparazione e riscaldamento, con consumo proporzionale di legna. Le prove di scoperta restano distinte e invariate.
+
+Rapporto: [collaudo Produzione/Costruzione](COLLAUDO_PRODUZIONE_COSTRUZIONE_2026-11-24.md). Tutte le viste nuove e NAR-15 attendono il collaudo manuale dell’utente. Nessun merge o promozione.

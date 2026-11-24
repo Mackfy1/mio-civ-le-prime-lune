@@ -44,6 +44,7 @@ const TechnologyEngine={
  discover(id,state=S){
   const t=this.ensure(id,state);if(!t||t.discovered)return false;
   t.discovered=true;t.knowledge='known';t.experimentEnabled=false;t.discoveredDay=state.day;
+   if(id==='evaporazione-sale'){state.unlocked??={};state.unlocked.produzione=true;state.priorities??={};state.priorities.produzione??=0;}
   if(id==='prime-abitazioni'){if(!state.unlocked)state.unlocked={};state.unlocked.abitazioniRudimentali=true;}
    if(id==='coltivazione-semplice'){if(!state.unlocked)state.unlocked={};state.unlocked.coltivazione=true;}
   return true;

@@ -1,5 +1,7 @@
 # Incarico Codex — Integrare Produzione e Costruzione come professioni autonome
 
+**Aggiornamento:** implementato e verificato con collaudo essenziale. Vedere `COLLAUDO_PRODUZIONE_COSTRUZIONE_2026-11-24.md`; approvazione visiva e promozione ancora in attesa.
+
 **Ramo:** `sviluppo/ricerca02-evaporazione-sale`; PR #92 deve restare in bozza. Nessun merge in `main` e nessuna promozione della candidata senza test manuale dell'utente.
 
 ## Fonti da leggere PRIMA del codice

@@ -693,7 +693,10 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    const capacityForRemoval=Math.max(removal+lot,(removalDays+1)*lot);
    const watched=conditions.flatMap((x,i)=>shelterRequirement(x)?[i]:[]);
    const done=measured=>watched.every(i=>measured.checks[i]?.pass);
-   const savedPriorities=c.craftGroupPriorities,savedDismantleTarget=c.shelterDismantleTarget;
+   const savedPriorities=c.craftGroupPriorities,savedDismantleTarget=c.shelterDismantleTarget,savedLocal=r.local,savedGroups=c.constructionGroups;
+   // Replay DEV dichiarato: il lavoro edilizio storico usa Costruzione; le direttive attuali sono ripristinate.
+   r.local={...r.local,priorities:{...r.local?.priorities,costruzione:effectivePriorities(r.id).artigianato||0,artigianato:0}};
+   c.constructionGroups={ripari:savedPriorities.ripari,abitazioni:0,depositi:0};
    c.craftGroupPriorities={...savedPriorities,equipment:0,clothing:0,abitazioni:0};
    const opening={wood:r.wood,material:r.material};
    const days=[];
@@ -712,7 +715,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
        const available=CivEngine.workers(c)*clamp(.9+c.morale/500,.9,1.1);
        c.shelterDismantleTarget=removing?Math.min(lot,capacity):0;
        // La quota comune è riservata prima del piano dei mestieri.
-       const common=Math.min(available,c.shelterDismantleTarget*(TechnologyEngine.known('ripari-durevoli')?.14:.28));
+       const historyPlan=WorkEngine.plan(r,c,available,seasons[season()]);
+       const common=Math.min(historyPlan.assignments.costruzione||0,c.shelterDismantleTarget*(TechnologyEngine.known('ripari-durevoli')?.14:.28));
        const dismantled=EquipmentEngine.dismantleShelters(r,c,common);
        const beforeWear=c.infrastructure.ripari;
        EquipmentEngine.wearHousing(c);
@@ -720,11 +724,11 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
        let craft={};
        if(constructing){
          const planned=WorkEngine.plan(r,c,Math.max(0,available-common),seasons[season()]);
-         const shares={artigianato:planned.assignments.artigianato};
-         craft=EquipmentEngine.craft(r,c,shares,EquipmentEngine.prepare(c,shares));
+         const shares={costruzione:planned.assignments.costruzione};
+         craft=EquipmentEngine.craft(r,c,shares,EquipmentEngine.prepare(c,shares),0,'construction');
          if(craft.infrastructureWork.ripari>0)
            TechnologyEngine.progress('prime-abitazioni',Math.min(.5,craft.infrastructureWork.ripari*.04));
-         else return {reason:'Scorte o lavoro artigiano insufficienti per completare i lotti di ripari.'};
+         else return {reason:'Scorte o lavoro dei costruttori insufficienti per completare i lotti di ripari.'};
        }
        EquipmentEngine.recordExperience(r,c,{craft,dismantling:dismantled,shelterAfterWear,
          shelterWearToday:Math.max(0,beforeWear-shelterAfterWear)});
@@ -736,7 +740,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
          return {reason:'Ripari esauriti prima di raggiungere le soglie di smontaggio o recupero.'};
      }
    }finally{
-     c.craftGroupPriorities=savedPriorities;
+     c.craftGroupPriorities=savedPriorities;r.local=savedLocal;c.constructionGroups=savedGroups;
      c.shelterDismantleTarget=savedDismantleTarget;
    }
    if(!done(measured))return {reason:'Soglie dei ripari irraggiungibili entro la cronologia DEV.'};
