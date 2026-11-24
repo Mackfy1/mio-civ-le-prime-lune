@@ -59,9 +59,131 @@ def coverage_matrix(events):
         sorted(set(ids) - set(families) - added), sorted(set(families) - set(ids)))
     assert len(families) == 91, 'Inventario storico modificato: aggiornare la baseline separatamente'
     historical = [e for e in events if e['id'] in families]
-    assert sum(len(e['requirements']) for e in historical) == 176
+    # Baseline 04/11: 176 condizioni. RICERCA-02 modifica cinque eventi
+    # storici (+6 netti) e introduce quattro eventi (+15).
+    expected_counts = {
+        "governo-fondazione": 3,
+        "governo-riconoscimento": 2,
+        "primo-patto": 3,
+        "uno-molti": 3,
+        "confini-gruppo": 3,
+        "via-forza": 2,
+        "peso-tradizione": 2,
+        "origine-sacro": 2,
+        "primo-rito": 2,
+        "caccia-battute-infruttuose": 1,
+        "prede-tornate": 1,
+        "avvistamento-fauna": 1,
+        "predatore-presso-campo": 1,
+        "predatore-durante-caccia": 1,
+        "predatore-durante-raccolta": 1,
+        "spedizione-ostacolo-sentiero": 1,
+        "spedizione-difficolta-acqua": 1,
+        "spedizione-perdita-orientamento": 1,
+        "spedizione-incontro-fauna": 1,
+        "spedizione-isolamento": 1,
+        "spedizione-richiede-attenzione": 1,
+        "condizioni-avverse": 1,
+        "tracce-nel-territorio": 1,
+        "materiali-superficiali-osservati": 1,
+        "resoconto-spedizione": 1,
+        "campo-abbandonato": 1,
+        "arrivi-ritorni-trasferimenti": 1,
+        "la-fame-si-avvicina": 1,
+        "razioni-ostacolate-riserve": 1,
+        "rimedi-insufficienti-feriti": 1,
+        "cambio-stagione": 1,
+        "lunghi-freddi-si-avvicinano": 1,
+        "spirito-comunita-fragile": 1,
+        "provviste-aperte-viaggio": 1,
+        "situazioni-correnti": 1,
+        "tutorial-iniziale": 1,
+        "vita-segue-il-suo-corso": 1,
+        "cucitura-pelli-primo-tentativo": 10,
+        "cucitura-pelli-esito": 2,
+        "cucitura-pelli-consolidamento": 3,
+        "prime-abitazioni-osservazione-ripari": 4,
+        "prime-abitazioni-riparo-instabile": 4,
+        "prime-abitazioni-giunture": 4,
+        "prime-abitazioni-prove": 4,
+        "ripari-durevoli-vento": 4,
+        "ripari-durevoli-trasporto": 3,
+        "ripari-durevoli-pioggia": 4,
+        "ripari-durevoli-riuso": 3,
+        "depositi-dedicati-osservazione": 11,
+        "depositi-dedicati-secondo-tentativo": 2,
+        "depositi-dedicati-terzo-tentativo": 5,
+        "depositi-dedicati-consolidamento": 4,
+        "semi-dimenticati": 2,
+        "agri-germogli": 1,
+        "agri-germinazione-osservata": 1,
+        "agri-piante-contese": 2,
+        "agri-acqua-terra": 1,
+        "agri-scoperta-cure": 1,
+        "agri-lavoro-ripetere": 1,
+        "agri-sapere-coltivare": 1,
+        "agri-tempo-mietitura": 1,
+        "agri-mangiare-conservare": 2,
+        "agri-pratica-consolidata": 1,
+        "conservazione-alimenti-primo-tentativo": 4,
+        "conservazione-alimenti-esito": 3,
+        "conservazione-consolidamento-essiccazione": 3,
+        "conservazione-consolidamento-affumicatura": 3,
+        "conservazione-consolidamento-fermentazione": 3,
+        "sale-tracce-acqua": 3,
+        "sale-prove-acqua": 5,
+        "sale-residuo-prove": 1,
+        "sale-procedimento": 4,
+        "sale-nuova-pratica": 1,
+        "scoperta-essiccazione": 1,
+        "scoperta-affumicatura": 1,
+        "scoperta-salatura": 4,
+        "scoperta-fermentazione": 1,
+        "scoperta-semina-intenzionale": 1,
+        "scoperta-coltivazione-semplice": 1,
+        "scoperta-cucitura-pelli": 1,
+        "scoperta-prime-abitazioni": 1,
+        "scoperta-ripari-durevoli": 1,
+        "scoperta-costruzione-terra-cruda": 1,
+        "scoperta-mattoni-crudi-standardizzati": 1,
+        "scoperta-muratura-pietra": 1,
+        "scoperta-progettazione-edilizia": 1,
+        "scoperta-depositi-dedicati": 1,
+        "scoperta-forni": 1,
+        "scoperta-carbone-vegetale": 1,
+        "scoperta-ceramica": 1,
+        "scoperta-metallurgia-rame": 1,
+        "salatura-osservazione": 6,
+        "salatura-primo-tentativo": 5,
+        "salatura-alimenti-esito": 3,
+        "sale-sapore-nuovo": 1,
+    }
+    actual_counts = {e['id']: len(e['requirements']) for e in events}
+    differences = {key: (expected_counts[key], actual_counts.get(key))
+                   for key in expected_counts if actual_counts.get(key) != expected_counts[key]}
+    assert not differences, ('Condizioni per evento (attese, effettive)', differences)
+    expected_revised_conditions = {
+        "sale-tracce-acqua": [{"op":"state.check","param":"civ.sale_source_known","compare":"eq","target":"global","value":True,"context":""},{"op":"state.check","param":"civ.sale_familiarity_ready","compare":"eq","target":"global","value":True,"context":""},{"op":"state.check","param":"civ.sale_technique_known","compare":"eq","target":"global","value":False,"context":""}],
+        "sale-prove-acqua": [{"op":"state.check","param":"civ.sale_source_known","compare":"eq","target":"global","value":True,"context":""},{"op":"state.check","param":"civ.evento_completato","compare":"eq","target":"global","value":True,"context":"sale-tracce-acqua"},{"op":"state.check","param":"civ.sale_technique_known","compare":"eq","target":"global","value":False,"context":""},{"op":"state.check","param":"civ.sale_trial_active","compare":"eq","target":"global","value":False,"context":""},{"op":"state.check","param":"civ.sale_review_pending","compare":"eq","target":"global","value":False,"context":""}],
+        "sale-residuo-prove": [{"op":"state.check","param":"civ.sale_review_pending","compare":"eq","target":"global","value":True,"context":""}],
+        "sale-procedimento": [{"op":"state.check","param":"civ.sale_repeated","compare":"eq","target":"global","value":True,"context":""},{"op":"state.check","param":"civ.sale_trial_active","compare":"eq","target":"global","value":False,"context":""},{"op":"state.check","param":"civ.sale_review_pending","compare":"eq","target":"global","value":False,"context":""},{"op":"state.check","param":"civ.sale_technique_known","compare":"eq","target":"global","value":False,"context":""}],
+        "scoperta-salatura": [{"op":"state.check","param":"regione.evidenza_tecnologica","compare":"gte","target":"main","value":1,"context":"salatura-alimenti|salatura-confirmed"},{"op":"state.check","param":"civ.tecnologia_conosciuta","compare":"eq","target":"global","value":False,"context":"salatura"},{"op":"state.check","param":"regione.tentativo_tecnologico_attivo","compare":"eq","target":"main","value":False,"context":"salatura-alimenti"},{"op":"state.check","param":"regione.tentativo_tecnologico_da_raccontare","compare":"eq","target":"main","value":False,"context":"salatura-alimenti"}],
+    }
+    by_id = {e['id']: e for e in events}
+    for event_id, expected in expected_revised_conditions.items():
+        actual = [r['condition'] for r in by_id[event_id]['requirements']]
+        # Confronta i campi canonici, senza dipendere da eventuali metadati
+        # aggiunti dalla normalizzazione del catalogo a runtime.
+        projected = [{key: row.get(key) for key in condition}
+                     for row, condition in zip(actual, expected)]
+        assert len(actual) == len(expected) and projected == expected, (
+            'Condizioni RICERCA-02 divergenti', event_id, expected, actual)
     additional = [e for e in events if e['id'] in added]
-    assert sum(len(e['requirements']) for e in additional) == 15
+    for group, expected, label in ((historical, 182, 'storici aggiornati'),
+                                   (additional, 15, 'nuovi'),
+                                   (events, 197, 'totali')):
+        actual = sum(len(e['requirements']) for e in group)
+        assert actual == expected, ('Condizioni '+label, expected, actual)
     families.update({key: 'Salatura degli alimenti' for key in added})
     activation_tests = {
         'governo-fondazione':'Popup in predisposto, escluso in naturale all’alba 1',
@@ -102,7 +224,7 @@ def coverage_matrix(events):
         'Agricoltura':'BotanicalKnowledge, TerritorialCrops e AgriculturalIntervention',
         'Conservazione degli alimenti':'FoodLotEngine e TechnologyAttemptEngine',
         'Sale':'SalineDepositEngine e SaltEvaporationEngine',
-        'Salatura degli alimenti':'TechnologyAttemptEngine e FoodPreservationEngine',
+        'Salatura degli alimenti':'TechnologyAttemptEngine e FoodLotEngine',
         'Scoperte tecnologiche':'TechnologyEngine e presa visione EventLab',
     }
     counts = Counter()
@@ -151,21 +273,24 @@ def coverage_matrix(events):
             full = family in (*batch_families,'Prime abitazioni','Ripari durevoli','Sale') or event['id'] in agriculture_e2e|discovery_e2e
             proof = 'Sì' if full else '—'
             if family=='Scoperte tecnologiche' and not full:
-                missing.append('Nessuno sblocco o acquisizione canonica individuata')
                 if event['id']=='scoperta-salatura':
-                    missing.append('La tecnica di evaporazione non acquisisce la conservazione mediante sale')
+                    missing.append('Percorso canonico di acquisizione presente; non certificato end-to-end da questa matrice')
+                else:
+                    missing.append('Acquisizione non certificata end-to-end da questa matrice')
             technology_cells = [event['id'], paths[family], status, tested or '—',
                                 proof, proof, proof, proof,
                                 '; '.join(missing+guards) or '—']
             technology_rows.append('| '+' | '.join(value.replace('|','\\|') for value in technology_cells)+' |')
-    assert len(technology_rows)==58
-    assert sum('| Sì | Sì | Sì | Sì |' in row for row in technology_rows)==45
-    assert counts['Dipendente da segnale nativo'] == 27 and sum(counts.values()) == 95
+    assert len(technology_rows)==58, ('Eventi tecnologici', 58, len(technology_rows))
+    certified = sum('| Sì | Sì | Sì | Sì |' in row for row in technology_rows)
+    assert certified==45, ('Eventi certificati', 45, certified)
+    assert counts['Dipendente da segnale nativo'] == 27, ('Segnali nativi', 27, counts)
+    assert sum(counts.values()) == 95, ('Eventi classificati', 95, counts)
     if args.matrix:
         header = [
             '# Copertura preparatore DEV — Catalogo canonico da 95 eventi',
             '',
-            'Verifica automatica sul catalogo canonico da 95 eventi all’alba 1, con le scorte iniziali del seed MC-MW186KXB-1WDD5. I primi 91 eventi rimangono confrontati con l’audit storico; i quattro nuovi sono censiti esplicitamente.',
+            'Verifica automatica sul catalogo canonico da 95 eventi all’alba 1, con le scorte iniziali del seed MC-MW186KXB-1WDD5. I 91 ID storici sono confrontati con l’audit del 4 novembre; cinque condizioni evento sono state revisionate da RICERCA-02 (+6 condizioni nette), e quattro nuovi eventi aggiungono 15 condizioni: 197 complessive.',
             'La colonna «Predisponibili» indica l’esistenza di un adattatore o suggerimento verificabile. I riferimenti dei segnali sono una ricognizione statica, non una certificazione del produttore. Il successo dipende dai parametri e dalle guardie. Una cella di collaudo vuota indica che il popup non è stato verificato.',
             '',
             *[f'- {status} — {count}' for status, count in sorted(counts.items())],
@@ -179,7 +304,7 @@ def coverage_matrix(events):
             '| ID | Motori del percorso | Predisposizione | Catena e attivazione osservata | Popup | Scelta | Effetti | Ledger e ricarica | Requisiti residui o guardie |',
             '|'+(' --- |'*9)]
         args.matrix.write_bytes(('\n'.join(header+rows+detailed+technology_rows)+'\n').encode('utf8'))
-    print('PASS matrice 95 eventi (91 storici + 4 salatura), 191 condizioni', dict(counts))
+    print('PASS matrice 95 eventi (91 storici + 4 salatura), 197 condizioni', dict(counts))
 
 
 @contextmanager
