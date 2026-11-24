@@ -55,6 +55,8 @@ Direttive iniziali: Raccolta 1, Caccia 2, Artigianato 4, Estrazione 3, Costruzio
 | Prima capacità abitativa costruita con lavoro ordinario | 1 persona, alba 257 |
 | Conoscenza dopo salvataggio/ricaricamento | Persistente, alba 257 |
 
+Ledger dell’annuncio naturale verificato: `done`, attivato e preso in visione all’alba 247, una sola occorrenza.
+
 Dati grezzi, scelte, contributi, milestone e popolazione: `ModularizzazioneFase5/reports/ricerca03_naturale.json`. 210 albe hanno registrato lavoro pagato; le albe 36 e 58 non hanno prodotto contributi, entrambe con materiali comuni iniziali nulli; scorte e quote sono documentate nel JSON. Il periodo 1–34 precede l'apertura e non viene conteggiato come ricerca attiva. Il test non garantisce un tempo di scoperta per altri seed o direttive.
 
 ## Inventario, compatibilità e limiti

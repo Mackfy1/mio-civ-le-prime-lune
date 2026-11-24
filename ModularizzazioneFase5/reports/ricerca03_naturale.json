@@ -2110,6 +2110,30 @@
       "food": 117.58214344896722
     }
   ],
+  "discoveryLedger": {
+    "key": "registry:scoperta-prime-abitazioni:1",
+    "day": 247,
+    "status": "done",
+    "lastTriggeredDay": 247,
+    "count": 1,
+    "lastResolvedDay": 247,
+    "resolvedDay": 247,
+    "history": [
+      {
+        "key": "registry:scoperta-prime-abitazioni:1",
+        "day": 247,
+        "resolvedDay": 247,
+        "choiceId": null,
+        "delivery": "discovery",
+        "resourceChanges": [],
+        "demographicChanges": []
+      }
+    ],
+    "choiceId": null,
+    "delivery": "discovery",
+    "resourceChanges": [],
+    "demographicChanges": []
+  },
   "notices": [
     {
       "id": "prime-abitazioni-rami",

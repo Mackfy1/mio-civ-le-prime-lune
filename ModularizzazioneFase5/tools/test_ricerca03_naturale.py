@@ -50,10 +50,13 @@ with sync_playwright() as pw:
  }
  const x=P.ensure(id);let r=Object.values(S.regions).find(r=>r.pop>0);
  if(discovered&&r){showDirective('costruzione');log.push({day:S.day,availableHousing:!!document.querySelector('[data-internal-key=abitazioni]')});EquipmentEngine.setDirective(null,'infrastructure','abitazioni',1);EquipmentEngine.setDirective(null,'constructionGroups','abitazioni',1);for(let next=0;next<30&&S.regions[r.id].civ.infrastructure.abitazioni<=0;next++){tick();decide();}log.push({day:S.day,housingCapacity:S.regions[r.id].civ.infrastructure.abitazioni});save();S=normalizeSave(JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local')));r=S.regions[r.id];log.push({day:S.day,reloadedKnown:TechnologyEngine.known(id)});}
- return {seed,horizon:1200,endDay:S.day,firstObservation,opened,authorized,discovered,population:populations(),research:structuredClone(x),log,pop,notices:P.noticeIds.map(id=>({id,ledger:S.eventLab.ledger[id]||null})),experience:r?.civ?.technologyExperience,stock:r?{wood:r.wood,material:r.material,animal:r.animalMaterial}:null};
+ return {seed,horizon:1200,endDay:S.day,firstObservation,opened,authorized,discovered,population:populations(),research:structuredClone(x),log,pop,discoveryLedger:structuredClone(S.eventLab.ledger['scoperta-prime-abitazioni']||null),notices:P.noticeIds.map(id=>({id,ledger:S.eventLab.ledger[id]||null})),experience:r?.civ?.technologyExperience,stock:r?{wood:r.wood,material:r.material,animal:r.animalMaterial}:null};
  }finally{Math.random=originalRandom;}
 }""")
     assert not errors,errors
+    assert not result.get('stop'),result
+    if result.get('discovered'):
+        assert result['discoveryLedger']['status']=='done' and result['discoveryLedger']['count']==1,result['discoveryLedger']
     report=Path(__file__).resolve().parents[1]/"reports/ricerca03_naturale.json"
     report.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print("NATURALE",{k:result.get(k) for k in ["seed","endDay","firstObservation","opened","authorized","discovered","population","stop"]})
