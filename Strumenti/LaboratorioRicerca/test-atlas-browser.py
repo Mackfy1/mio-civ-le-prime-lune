@@ -21,6 +21,9 @@ with sync_playwright() as pw:
     atlas.locator("#technologyToolbar .tech-tabs #mcResearchLabOpen").click()
     panel=atlas.locator("#mcResearchLab")
     assert panel.is_visible()
+    assert panel.evaluate("(e) => getComputedStyle(e).backgroundColor") == "rgb(23, 38, 37)"
+    assert panel.locator(".lab-section").count() == 7
+    assert panel.locator("input[type=number]").count() == 25
     panel.locator("select").first.select_option("prime-abitazioni")
     panel.get_by_role("button",name="Simula",exact=True).click()
     from playwright.sync_api import expect
