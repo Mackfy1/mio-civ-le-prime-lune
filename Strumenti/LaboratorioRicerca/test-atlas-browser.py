@@ -17,7 +17,7 @@ with sync_playwright() as pw:
     assert atlas is not None
     before=page.evaluate("JSON.stringify(MioCivShell.exportProject())")
     assert not atlas.locator("#mcResearchLabOpen").is_visible()
-    atlas.get_by_role("button",name="Tecnologie",exact=True).filter(visible=True).click()
+    atlas.locator('#atlasStudioApp [data-act="view"][data-info="technologies"]').click()
     atlas.locator("#technologyToolbar .tech-tabs #mcResearchLabOpen").click()
     panel=atlas.locator("#mcResearchLab")
     assert panel.is_visible()
