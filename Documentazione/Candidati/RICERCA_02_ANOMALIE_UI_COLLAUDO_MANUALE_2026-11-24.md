@@ -189,6 +189,24 @@ ALTRE SCORTE
 
 **Stato:** proposta UX registrata, non implementata; correggere insieme a UI-10/UI-11 dopo completamento collaudo manuale.
 
+## UI-13 — «La comunità»: dettagli di ogni insediamento espandibili
+
+**Richiesta dell'utente:** applicare la stessa gerarchia prevista per i pannelli delle scorte anche alla sezione **«La comunità»**. Nello screenshot del collaudo i sei indicatori superiori mostrano popolazione complessiva, donne, uomini, forze della comunità, nati e morti; sotto seguono sezioni dettagliate dei singoli insediamenti («Silenzio Bianco», «Il Passo Silenzioso») aperte e lunghe.
+
+**Comportamento atteso:**
+- Lasciare **sempre visibili e invariati i sei riquadri riepilogativi superiori**, con i valori aggregati già previsti e senza mutare la contabilità demografica o le definizioni dei KPI.
+- Trasformare il **dettaglio di ogni insediamento** in un riquadro espandibile indipendente, **inizialmente chiuso**.
+- Nell'intestazione chiusa mostrare **nome dell'insediamento e numero abitanti** (es. «Silenzio Bianco · 10 abitanti»), con icona discreta ▸/▾; l'apertura rivela gli attuali dettagli della regione: composizione donne/uomini, direttiva o stato di distribuzione del cibo, giovani, adulti, anziani e gli altri eventuali dati regionali già presenti.
+- Utilizzare stile comune con UI-12 (scorte regionali), possibilmente elementi `details/summary` accessibili da tastiera, senza duplicare contenuto o aggiungere pulsanti fittizi.
+- Preservare i dati e la visualizzazione di campi con popolazione zero o temporaneamente assente secondo i filtri **già presenti**, senza inventare visibilità aggiuntiva.
+- Non trasformare i sei riquadri aggregati in sezioni richiudibili e non convertire indiscriminatamente altre sottosezioni tecniche se non riguardano il dettaglio regionale.
+
+**Ambito:** sola presentazione della sezione «La comunità»; niente modifiche a popolazione, coorti, distribuzione alimentare, natalità/mortalità, viaggi o simulazione. Coordinare con UI-12 perché lo stile dell'espansione rimanga coerente.
+
+**Test mirati:** indicatori superiori identici a prima; elenco delle regioni inizialmente chiuso; apertura/chiusura indipendente e accessibile; dati regionali integri e coerenti; nessuna regressione degli altri pannelli.
+
+**Stato:** miglioramento UI da implementare insieme alle altre correzioni dopo il collaudo manuale in corso.
+
 ## Verifiche dopo la correzione (solo mirate)
 
 1. Nuova partita con fonte `brine` sconosciuta: niente rivelazioni premature nel pannello ordinario.
