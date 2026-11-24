@@ -57,6 +57,21 @@ Per metodi ed esiti diversi, mantenere formulazioni specifiche e coerenti. Evita
 
 **Confermato con screenshot:** due prove utili fuoco (albe 22 e 27), evento «L'acqua diventa sale» all'alba 28, voce nelle «Conoscenze acquisite», pannello regionale nella direttiva Estrazione con metodo Sole/Fuoco, priorità Inattiva/1–4, scorta iniziale sale 0,000. La produzione effettiva non è ancora verificata manualmente. Nessuna modifica richiesta per questa parte.
 
+## FUN-06 — Produzione del sale al fuoco non si avvia con scorte e priorità locali disponibili (da diagnosticare)
+
+**Riproduzione manuale:** dopo acquisizione `evaporazione-sale` in regione Il Passo Silenzioso, impostare direttiva Estrazione → «Produzione del sale»: «Con il fuoco», priorità 1; «Materiali comuni» prima priorità 1 e successivamente disattivati; «Sale naturale» disattivato. Il giocatore ha lasciato passare almeno cinque albe senza produzione, e poi riprovato senza concorrenza dei materiali comuni. Legname disponibile **16,37**, richiesta combustibile ordinario ultima alba **0,09**, consumo **0,09**. La UI continua a mostrare «Nessun lotto impegnato», «Sale da evaporazione 0,000», scorta 0,000.
+
+**Diagnosi tecnica parziale:** `SaltEvaporationEngine.productionDemand()` richiede tecnologia, fonte, priorità locale e legna >=0,8; `produce()` richiede **3,0 lavoro nello stesso giorno**, altrimenti non avvia nulla. `CivEngine` ricava un budget da `shares.estrazione` ed `EconomicVBA.weight()`; `WorkEngine.plan()` assegna lavoro ad Estrazione secondo priorità generale `effectivePriorities(region.id).estrazione`, che è distinta dalle priorità dei materiali e da `saltProduction.priority`. Il valore di questa priorità generale e il lavoro disponibile **non sono ancora stati verificati nel salvataggio reale**, quindi non attribuire il problema con certezza al motore.
+
+**Da verificare (senza modifiche casuali):**
+1. Priorità generale Estrazione nell'allocazione delle professioni, `workPlan.priorities.estrazione`, `workPlan.eligible.estrazione` e `workPlan.planned.estrazione` dell'ultima alba.
+2. `SaltEvaporationEngine.productionDemand`, `productionWeight`, budget calcolato, quota consumata, numero di coorti ammissibili e reale disponibilità di legna al momento di `produce`.
+3. Se la priorità generale è 0, decidere se la nuova direttiva debba abilitarla automaticamente o mostrare chiaramente il prerequisito, evitando doppie impostazioni fuorvianti. Non concedere lavoro gratuito né aggirare le consuetudini.
+4. Se la quota è positiva ma <3,0, aggiungere una spiegazione nella UI «lavoro insufficiente a iniziare il lotto» e valutare consapevolmente l'ergonomia dell'avvio atomico.
+5. Appurare perché i test deterministici di Codex sono passati e la partita manuale non avvia il lotto.
+
+**Stato:** problema di produzione **bloccante nel collaudo corrente**, diagnosi da completare; non forzare `sale naturale` (deposito solido separato) né modificare i parametri approvati senza analisi.
+
 ## Verifiche dopo la correzione (solo mirate)
 
 1. Nuova partita con fonte `brine` sconosciuta: niente rivelazioni premature nel pannello ordinario.
