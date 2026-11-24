@@ -16,7 +16,9 @@ with sync_playwright() as pw:
     atlas=page.frame(name="atlasFrame")
     assert atlas is not None
     before=page.evaluate("JSON.stringify(MioCivShell.exportProject())")
-    atlas.locator("#mcResearchLabOpen").click()
+    assert not atlas.locator("#mcResearchLabOpen").is_visible()
+    atlas.get_by_role("button",name="Tecnologie",exact=True).filter(visible=True).click()
+    atlas.locator("#technologyToolbar .tech-tabs #mcResearchLabOpen").click()
     panel=atlas.locator("#mcResearchLab")
     assert panel.is_visible()
     panel.locator("select").first.select_option("prime-abitazioni")
