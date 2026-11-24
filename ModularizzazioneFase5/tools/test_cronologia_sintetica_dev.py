@@ -1307,13 +1307,15 @@ with serve_candidate() as server, sync_playwright() as playwright:
     next_chain_event('sale-nuova-pratica')
     choose_id('custodire')
     salt_before = game.evaluate("""() => ({research:SaltEvaporationEngine.main(S).saltResearch,
+      known:SaltEvaporationEngine.known(S),
       ledger:Object.fromEntries(Object.entries(S.eventLab.ledger).filter(([id])=>id.startsWith('sale-'))),
       day:S.day,events:S.unifiedCatalog.events.length,saved:save(true)})""")
-    assert salt_before['research']['known'] and salt_before['saved'] and len(salt_before['ledger'])==5
+    assert salt_before['known'] and salt_before['saved'] and len(salt_before['ledger'])==5
     assert all(row['count']==1 and row['status']=='done' for row in salt_before['ledger'].values())
     page=reload_candidate(page)
     game = page.frame(name='gameFrame')
     assert game.evaluate("""() => ({research:SaltEvaporationEngine.main(S).saltResearch,
+      known:SaltEvaporationEngine.known(S),
       ledger:Object.fromEntries(Object.entries(S.eventLab.ledger).filter(([id])=>id.startsWith('sale-'))),
       day:S.day,events:S.unifiedCatalog.events.length,saved:true})""")==salt_before
     print('PASS catena salina 5 eventi con ricarica',salt_before['day'])
