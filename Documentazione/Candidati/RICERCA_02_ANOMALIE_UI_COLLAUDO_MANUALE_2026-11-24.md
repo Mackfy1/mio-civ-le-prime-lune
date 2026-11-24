@@ -172,6 +172,23 @@ ALTRE SCORTE
 
 **Stato:** miglioramento UI da correggere con UI-10 al termine del collaudo.
 
+## UI-12 — Riquadri regionali espandibili nelle sezioni delle risorse
+
+**Richiesta utente:** nel pannello **Scorte di materiali**, i riquadri superiori devono continuare a rappresentare **i totali aggregati di tutte le regioni**, come oggi; la lista sottostante deve presentare **ogni regione come un riquadro espandibile**, inizialmente chiuso, che quando aperto mostri tutte le scorte e la gerarchia prevista da UI-10 e UI-11. Questa regola è estesa alle **altre sezioni che visualizzano risorse suddivise per regione**, non solo ai materiali.
+
+**Schema comportamentale:**
+- **Indicatori superiori:** sempre visibili, con totali di tutta la civiltà, senza spostare o confondere le quantità. Materiali di base = comune + animale; legname/sale/pietra/argilla sono scorte distinte.
+- **Riquadri regionali:** intestazione con nome della regione, piccola icona ▸/▾, stato chiuso all'apertura della schermata; apertura indipendente per ciascuna regione, elenco dettagli leggibile e organizzato. Conservare navigazione da tastiera e attributi di accessibilità (preferibilmente `details/summary` HTML), senza clic inattivi.
+- **Altre sezioni da ricognire e adeguare coerentemente**: altre scorte e risorse per regione, incluse le riserve di combustibile/legna e eventuali sezioni territoriali di provviste o materiali lavorati. Non convertire indiscriminatamente pannelli narrativi, demografici o di monitoraggio tecnico che non rappresentano scorte regionali; delimitare il perimetro dopo verifica.
+- **Visibilità:** la chiusura dei dettagli non deve nascondere i totali; la modalità DEV non deve rivelare risorse non conosciute nella UI ordinaria. Il Laboratorio regionale DEV conserva i propri strumenti completi.
+- **Integrità:** sola presentazione; valori di `r.material`, `r.animalMaterial`, `r.wood`, `r.salt`, `r.clay`, `r.stone`, alimenti e registri rimangono invariati. Mantenere una sola scorta reale per risorsa anche se appare in più pannelli.
+
+**Verifica codice preliminare:** `ModularizzazioneFase5/src/gioco/runtime/188-metricsengine.jsfrag` ramo `kind==='materials'` presenta già `mc-metrics` aggregato in alto e successivi `div.region-block` piatti; ramo dei processi termici include `Combustibile ordinario` con `div.region-block` per regione; la sezione cibo presenta indicatori e informazioni regionali da valutare. Riutilizzare stile e componenti comuni ove possibile, evitando implementazioni duplicate per ogni sezione.
+
+**Test mirati:** (1) numeri dei totali superiori invariati e corretti; (2) regioni inizialmente chiuse, espandibili singolarmente e azionabili anche da tastiera; (3) contenuto corretto in ciascuna regione; (4) nessuna regressione in sezioni di scorte analoghe; (5) nessuna modifica ai motori/consumi e nessuna rivelazione anticipata.
+
+**Stato:** proposta UX registrata, non implementata; correggere insieme a UI-10/UI-11 dopo completamento collaudo manuale.
+
 ## Verifiche dopo la correzione (solo mirate)
 
 1. Nuova partita con fonte `brine` sconosciuta: niente rivelazioni premature nel pannello ordinario.
