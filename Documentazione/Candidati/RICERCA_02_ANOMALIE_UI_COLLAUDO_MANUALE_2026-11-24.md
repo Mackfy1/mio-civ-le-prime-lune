@@ -269,3 +269,19 @@ Intervento successivo a UI-01–UI-13, come da incarico dedicato del 24 novembre
 - **FUN-06 superata dalla nuova progettazione:** non esiste più la soglia atomica di tre unità lavorative all’avvio. Il fuoco accumula lavoro effettivo in preparazione e riscaldamento, con consumo proporzionale di legna. Le prove di scoperta restano distinte e invariate.
 
 Rapporto: [collaudo Produzione/Costruzione](COLLAUDO_PRODUZIONE_COSTRUZIONE_2026-11-24.md). Tutte le viste nuove e NAR-15 attendono il collaudo manuale dell’utente. Nessun merge o promozione.
+
+## UI — Direttive generali di Costruzione ed eredità regionale (richiesta utente del 24 novembre 2026)
+
+**Stato: modifica approvata, non ancora implementata.** Nel collaudo della candidata `d5ece00` la finestra **Direttiva · Costruzione → Opere e manutenzione** espone soltanto sezioni per regione. L'utente chiede anche le **direttive generali** nella stessa finestra, con i controlli regionali subordinati.
+
+**Comportamento desiderato:**
+- Prima sezione generale per tutta la civiltà: priorità di **Nuove opere e ampliamenti** e **Manutenzione e riparazioni** (0–4), gruppi **Ripari / Abitazioni / Depositi e contenimento**, priorità dei singoli edifici/ricette già disponibili. Non mostrare tecnologie/edifici non conosciuti.
+- Sotto sezioni regionali espandibili, inizialmente chiuse. Ogni singolo controllo può indicare **«↳ Generale (N)»** o un override regionale indipendente 0–4; *eredita* non equivale a *0, inattiva*.
+- Valori generali modificati aggiornano automaticamente **solo** le regioni in eredità; gli override regionali rimangono invariati. Deve essere possibile ripristinare ogni eccezione su «Generale».
+- La priorità macro della professione `costruzione` resta nel pannello di distribuzione lavoro generale/locale (non duplicare due fonti di verità). Nella direttiva Costruzione si possono mostrare lo stato e un riferimento esplicativo.
+- Persistenza dopo salvataggio/ricarica, lavoro effettivo, manutenzione e progetti devono usare il **valore effettivo** (eredità/override). Il lavoro non deve duplicarsi. Salvaguardare i progressi edilizi, registri d'usura e ricette.
+- Interfaccia Produzione: uniformare la presentazione per regione come già rilevato nel precedente collaudo; distinguere «Professione inattiva» da «In attesa di lavoro», evitare duplicazione del messaggio.
+
+**Nota d'audit del codice in `d5ece00`:** `176-tech_pie_colors.jsfrag` `showConstructionDirective()` attualmente crea solo `<details>` per regione e scrive in `c.constructionPolicy` / `c.constructionGroups` e nella priorità di `c.infrastructureConfig[k]`. `052-equipmentengine.jsfrag` legge i valori da `c` per ogni regione. `165-seasonalplanning.jsfrag` ha già il modello generale + override regionale con scelta `inherit` per le priorità lavorative; estendere lo stesso principio alle direttive edilizie, senza usare il semplice copia-incolla dei valori generali sulle regioni.
+
+**Test mirati:** nuova partita, due regioni entrambe in eredità; cambia solo generale e verifica effetto in entrambe; override un campo di una regione e modifica il generale lasciando stabile l'override; reset eredità; esplicito 0 regionale prevale su 1 generale; lavoro per manutenzione ed edifici, persistenza, nessuna regressione per Artigianato/Produzione. No collaudi naturali lunghi.
