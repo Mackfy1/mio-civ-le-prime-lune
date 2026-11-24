@@ -28,7 +28,7 @@ with sync_playwright() as pw:
     panel.locator("select").first.select_option("prime-abitazioni")
     panel.get_by_role("button",name="Simula",exact=True).click()
     from playwright.sync_api import expect
-    expect(panel.locator(".lab-body > .lab-section").filter(has=panel.get_by_role("heading",name="Risultati della simulazione",exact=True)).get_by_role("status")).to_contain_text("Simulazione completata",timeout=30000)
+    expect(panel.locator("#mcLabSingleStatus")).to_contain_text("Simulazione completata",timeout=30000)
     with page.expect_download() as download:
         panel.get_by_role("button",name="Esporta rapporto JSON").click()
     report=json.loads(Path(download.value.path()).read_text(encoding="utf-8"))

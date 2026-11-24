@@ -40,7 +40,7 @@ const runs=el('input');Object.assign(runs,{type:'number',min:1,max:100000,step:1
 const seed=el('input');Object.assign(seed,{type:'number',min:0,max:4294967295,step:1,value:12345});label(lastGrid,'Seed',seed);
 const run=el('button','Simula'),download=el('button','Esporta rapporto JSON'),reset=el('button','Ripristina parametri');run.className='lab-primary';download.disabled=true;
 const actions=el('div');actions.className='lab-actions';actions.append(run,reset,download);body.append(actions);
-const results=section('Risultati della simulazione'),status=el('p');status.className='lab-hint';status.setAttribute('role','status');const result=el('div');results.append(status,result);
+const results=section('Risultati della simulazione'),status=el('p');status.className='lab-hint';status.id='mcLabSingleStatus';status.setAttribute('role','status');const result=el('div');results.append(status,result);
 let report=null,project=null;
 function clear(){report=null;download.disabled=true;result.replaceChildren();status.textContent='Nessuna simulazione eseguita.';}
 function refresh(){
