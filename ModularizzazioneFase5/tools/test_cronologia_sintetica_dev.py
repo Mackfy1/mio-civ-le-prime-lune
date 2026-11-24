@@ -1295,30 +1295,43 @@ with serve_candidate() as server, sync_playwright() as playwright:
           return {steps,wood:before-after.wood,trial:after.saltResearch.trials.at(-1),
             count:after.saltResearch.trials.length,repeated:SaltEvaporationEngine.repeated(S)};
         }""")
-        assert status['count']==i+1 and status['repeated']==(i==1),status
+        # Prima della presa visione, anche la seconda prova e' da rivedere:
+        # la conferma tecnologica deve restare falsa fino a due revisioni utili.
+        assert status['count']==i+1 and not status['repeated'],status
         assert len(status['steps'])>=2 and abs(status['wood'])<1e-8,status
         assert status['trial']['cost']['paid'] and status['trial']['cost']['wood']==1,status
         assert status['trial']['method']=='fuoco' and status['trial']['outcome']=='useful',status
+        next_chain_event('sale-residuo-prove')
+        assert game.evaluate("S.pending?.kind==='registry-discovery'")
+        game.evaluate("acknowledgeDiscovery()")
+        assert game.evaluate("!SaltEvaporationEngine.pendingReview(S)")
         if i==0:
-            next_chain_event('sale-residuo-prove')
-            choose_id('ripetere-fuoco')
+            assert not game.evaluate("SaltEvaporationEngine.repeated(S)")
+            next_chain_event('sale-prove-acqua')
+            choose_id('fuoco')
+        else:
+            assert game.evaluate("SaltEvaporationEngine.repeated(S)")
     next_chain_event('sale-procedimento')
-    choose_id('adottare')
-    next_chain_event('sale-nuova-pratica')
-    choose_id('custodire')
+    assert game.evaluate("S.pending?.kind==='registry-discovery'")
+    game.evaluate("acknowledgeDiscovery()")
+    assert game.evaluate("SaltEvaporationEngine.known(S)")
     salt_before = game.evaluate("""() => ({research:SaltEvaporationEngine.main(S).saltResearch,
       known:SaltEvaporationEngine.known(S),
       ledger:Object.fromEntries(Object.entries(S.eventLab.ledger).filter(([id])=>id.startsWith('sale-'))),
       day:S.day,events:S.unifiedCatalog.events.length,saved:save(true)})""")
-    assert salt_before['known'] and salt_before['saved'] and len(salt_before['ledger'])==5
-    assert all(row['count']==1 and row['status']=='done' for row in salt_before['ledger'].values())
+    assert salt_before['known'] and salt_before['saved'],salt_before
+    expected_ledger={'sale-tracce-acqua':1,'sale-prove-acqua':2,
+                     'sale-residuo-prove':2,'sale-procedimento':1}
+    assert {key:row['count'] for key,row in salt_before['ledger'].items()}==expected_ledger,salt_before
+    assert all(row['status']=='done' for row in salt_before['ledger'].values()),salt_before
+    assert 'sale-nuova-pratica' not in salt_before['ledger']  # evento disabilitato (chance 0)
     page=reload_candidate(page)
     game = page.frame(name='gameFrame')
     assert game.evaluate("""() => ({research:SaltEvaporationEngine.main(S).saltResearch,
       known:SaltEvaporationEngine.known(S),
       ledger:Object.fromEntries(Object.entries(S.eventLab.ledger).filter(([id])=>id.startsWith('sale-'))),
       day:S.day,events:S.unifiedCatalog.events.length,saved:true})""")==salt_before
-    print('PASS catena salina 5 eventi con ricarica',salt_before['day'])
+    print('PASS catena salina: cronaca, due prove revisionate, scoperta e ricarica',salt_before['day'])
     game.evaluate("""helpers => {
       [window.chooseTechnology,window.techSnapshot]=helpers.map(src=>eval('('+src+')'));
     }""", helper_chain)
