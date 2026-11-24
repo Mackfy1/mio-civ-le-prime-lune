@@ -29,3 +29,7 @@ const chain=L.simulateChain({},chainNodes,['base'],1000,12345);assert.equal(chai
 const blocked=L.simulateChain({availability:0,horizon:30},chainNodes,['base'],10);assert.equal(blocked.stages[0].unfinished,10);assert.equal(blocked.stages[1].blocked,10);assert.equal(blocked.meanWork,0);assert.equal(blocked.percentiles.p50,null);
 const short=L.simulateChain({horizon:1},chainNodes,['base'],10);assert.equal(short.meanObservedDays,1);assert.equal(short.stages[1].started,0);assert.throws(()=>L.simulateChain({},chainNodes,[],10));assert.throws(()=>L.simulateChain({},[chainNodes[1],chainNodes[0]],['base'],10));
 console.log('LAB-06 PASS');
+
+const dyn=L.simulateDynamic({horizon:60},chainNodes,['base'],{woodStock:0,materialStock:0,woodNet:0,materialNet:0},10);assert.equal(dyn.meanWork,0);assert.equal(dyn.meanNoWorkDays,60);assert.equal(dyn.stages[1].blocked,10);assert.ok(dyn.profile.at(-1).population>0);assert.ok(Math.abs(dyn.profile[0].population-40)<1e-8);
+const dynamicConfig={horizon:360};const dynamicOptions={woodStock:0,materialStock:0,woodNet:0,materialNet:0,changes:[{day:31,set:{woodNet:1,materialNet:1}}]};const resumed=L.simulateDynamic(dynamicConfig,[chainNodes[0]],['base'],dynamicOptions,50,7);assert.ok(resumed.meanWork>0);assert.ok(resumed.meanNoWorkDays>=30);assert.ok(resumed.meanEndWood>=0);assert.deepEqual(resumed,L.simulateDynamic(dynamicConfig,[chainNodes[0]],['base'],dynamicOptions,50,7));assert.throws(()=>L.simulateDynamic(dynamicConfig,chainNodes,[],{},10));
+console.log('LAB-07 PASS');

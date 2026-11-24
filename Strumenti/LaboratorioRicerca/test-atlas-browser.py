@@ -23,8 +23,8 @@ with sync_playwright() as pw:
     panel=atlas.locator("#mcResearchLab")
     assert panel.is_visible()
     assert panel.evaluate("(e) => getComputedStyle(e).backgroundColor") == "rgb(23, 38, 37)"
-    assert panel.locator(".lab-body > .lab-section").count() == 10
-    assert panel.locator("input[type=number]").count() == 74
+    assert panel.locator(".lab-body > .lab-section").count() == 11
+    assert panel.locator("input[type=number]").count() == 85
     panel.locator("select").first.select_option("prime-abitazioni")
     panel.get_by_role("button",name="Simula",exact=True).click()
     from playwright.sync_api import expect
@@ -74,6 +74,16 @@ with sync_playwright() as pw:
     assert all(len(s["stages"])==5 for s in chain_report["scenarios"])
     assert all(s["stages"][-1]["id"]=="muratura-pietra" for s in chain_report["scenarios"])
     assert all(s["completed"]==10000 for s in chain_report["scenarios"])
+    assert page.evaluate("JSON.stringify(MioCivShell.exportProject())")==before
+    dynlab=panel.locator("#mcLabDynamic")
+    dynlab.get_by_role("button",name="Simula comunità dinamiche").click()
+    expect(dynlab.get_by_role("status")).to_contain_text("Simulazione dinamica completata",timeout=30000)
+    with page.expect_download() as dl:
+        dynlab.get_by_role("button",name="Esporta dinamica JSON").click()
+    dyn_report=json.loads(Path(dl.value.path()).read_text(encoding="utf-8"))
+    assert len(dyn_report["scenarios"])==3
+    assert all(s["mode"]=="dynamic-expected-cohorts" and len(s["stages"])==5 for s in dyn_report["scenarios"])
+    assert all(s["meanEndWood"]>=0 and s["meanEndMaterial"]>=0 for s in dyn_report["scenarios"])
     assert page.evaluate("JSON.stringify(MioCivShell.exportProject())")==before
     assert not errors, errors
     print("PASS apertura offline, simulazione, esportazione, parita CLI, catalogo invariato")

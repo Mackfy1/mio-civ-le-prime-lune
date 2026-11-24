@@ -134,5 +134,55 @@ export const ResearchLab = (function engine(){
   function quantiles(a,denominator){a.sort((a,b)=>a-b);const q=p=>a[Math.ceil(p*denominator)-1]??null;return {p10:q(.1),p50:q(.5),p90:q(.9),p99:q(.99)};}
   return {version:VERSION,mode:"serial",config:c,known:[...known],runs,seed,completed,censored:runs-completed,completionRate:completed/runs,percentiles:quantiles(finish,runs),meanObservedDays:totalDays/runs,meanWork:totalWork/runs,meanWood:totalWood/runs,meanMaterial:totalMaterial/runs,stages:stages.map(s=>({id:s.id,title:s.title,prerequisites:s.prerequisites,config:s.cfg,started:s.started,completed:s.completed,unfinished:s.unfinished,blocked:s.blocked,completionRate:s.completed/runs,startDays:quantiles(s.startDays,runs),finishDays:quantiles(s.finishDays,runs),durationAmongCompleted:s.completed?quantiles(s.durations,s.completed):null,meanWork:s.work/runs,meanWood:s.wood/runs,meanMaterial:s.material/runs}))};
  }
- return {VERSION,YEAR,MAX_DAYS,defaults,config,paidWork,increment,chance,simulate,compare,assessEvents,simulateChain};
+
+// LAB-07: deterministic expected cohorts; stochastic discovery/availability per trial.
+ function simulateDynamic(base={},nodes=[],known=[],options={},runs=100,seed=12345){
+  const c=config(base),o={morale:50,nutritionWork:1,fertilityFactor:1,craftShare:0,woodStock:20,materialStock:20,woodNet:.1,materialNet:.1,seasonalAmplitude:0,changes:[],...options};
+  const bounded={morale:100,nutritionWork:1,fertilityFactor:1,craftShare:1,seasonalAmplitude:1};
+  for(const k of Object.keys(o))if(!["morale","nutritionWork","fertilityFactor","craftShare","woodStock","materialStock","woodNet","materialNet","seasonalAmplitude","changes"].includes(k))throw Error("Parametro dinamico sconosciuto: "+k);
+  for(const k of Object.keys(bounded))if(!Number.isFinite(o[k])||o[k]<0||o[k]>bounded[k])throw Error("Parametro dinamico non valido: "+k);
+  for(const k of ["woodStock","materialStock","woodNet","materialNet"])if(!Number.isFinite(o[k])||o[k]<0)throw Error("Scorte o apporti non validi: "+k);
+  if(!Number.isInteger(runs)||runs<1||runs>100000||!Number.isInteger(seed)||seed<0||seed>4294967295||runs*c.horizon>50000000)throw Error("Limite DEV: 50 milioni di albe per studio; riduci prove o orizzonte");
+  if(!Array.isArray(nodes)||!nodes.length||nodes.length>24||!Array.isArray(known)||known.some(x=>typeof x!=="string"||!x)||new Set(known).size!==known.length)throw Error("Catena non valida");
+  const seen=new Set(known),allowed=["complexity","threshold","learning","baseChance","chanceGrowth","maxChance","fullWork","initialProgress","wood","material","events"];
+  const stages=nodes.map(n=>{if(typeof n.id!=="string"||!n.id||seen.has(n.id)||!Array.isArray(n.prerequisites)||n.prerequisites.some(p=>!seen.has(p)))throw Error("Prerequisiti o ordine non validi: "+n.id);for(const k of Object.keys(n.overrides||{}))if(!allowed.includes(k))throw Error("Parametro tecnologia non valido: "+k);seen.add(n.id);return {id:n.id,title:n.title||n.id,cfg:config({...c,...n.overrides}),started:0,completed:0,days:[],work:0,wood:0,material:0};});
+  if(!Array.isArray(o.changes)||o.changes.length>100)throw Error("Variazioni non valide");
+  const changeKeys=["morale","nutritionWork","fertilityFactor","craftShare","seasonalAmplitude","woodNet","materialNet","professionShare","availability","quota"];
+  const changes=new Map();let previous=0;for(const row of o.changes){if(!Number.isInteger(row.day)||row.day<=previous||row.day>c.horizon||!row.set||typeof row.set!=="object")throw Error("Variazioni: albe crescenti nell'orizzonte");for(const [k,v] of Object.entries(row.set)){if(!changeKeys.includes(k)||!Number.isFinite(v)||v<0||v>(bounded[k]??(["professionShare","availability","quota"].includes(k)?1:Infinity)))throw Error("Variazione non valida: "+k);}changes.set(row.day,row.set);previous=row.day;}
+  const months=1212,arr=new Float64Array(months),mort=new Float64Array(months),fert=new Float64Array(months),workers=new Float64Array(months);
+  const ratios=[[0,6,18],[6,12,13],[12,16,9],[16,40,40],[40,50,10],[50,60,7],[60,70,2.1],[70,80,.75],[80,90,.15]];
+  const mortality=[[0,1,.17],[1,5,.05],[5,12,.022],[12,16,.008],[16,40,.011],[40,50,.018],[50,60,.035],[60,70,.07],[70,80,.14],[80,90,.24],[90,101,.38]];
+  const fertility=[[16,20,.05],[20,25,.18],[25,30,.225],[30,35,.205],[35,40,.13],[40,45,.04],[45,50,.004]];
+  const bands=[[0,6,0],[6,12,.25],[12,16,.6],[16,50,1],[50,60,.8],[60,101,.5]];
+  for(const [a,b,w] of ratios)for(let i=a*12;i<b*12;i++)arr[i]=c.population*w/100/((b-a)*12);
+  for(let i=0;i<months;i++){const age=i/12;mort[i]=Math.pow(1-mortality.find(([a,b])=>age>=a&&age<b)[2],1/12);fert[i]=(fertility.find(([a,b])=>age>=a&&age<b)?.[2]??0)*.488/12;workers[i]=bands.find(([a,b])=>age>=a&&age<b)[2];}
+  let population=0,theoretical=0;function summarize(){population=0;theoretical=0;for(let i=0;i<months;i++){population+=arr[i];theoretical+=arr[i]*workers[i];}}summarize();
+  let env={...o,professionShare:c.professionShare,availability:c.availability,quota:c.quota},skill=c.skill;const trajectory=[],profile=[];
+  function snapshot(day){profile.push({day,population,workforce:theoretical,skill,morale:env.morale});}snapshot(0);
+  for(let day=1;day<=c.horizon;day++){
+   Object.assign(env,changes.get(day)||{});
+   if(day%30===0){let births=0;for(let i=0;i<months;i++){births+=arr[i]*fert[i];arr[i]*=mort[i];}births*=env.fertilityFactor*(.95+env.morale/1000);arr[months-1]+=arr[months-2];for(let i=months-2;i>=1;i--)arr[i]=arr[i-1];arr[0]=births;summarize();}
+   const moraleFactor=.9+env.morale/500,work=theoretical*env.nutritionWork*moraleFactor,practice=work>0?Math.min(1,env.professionShare+env.craftShare):0;
+   const seasonal=1+env.seasonalAmplitude*Math.cos(2*Math.PI*(day-135)/360);
+   trajectory.push({population,skill,work,professionShare:env.professionShare,quota:env.quota,availability:env.availability,woodNet:env.woodNet*seasonal,materialNet:env.materialNet*seasonal});
+   skill=Math.max(0,Math.min(100,skill+(practice>1e-6?.001*practice*(1-skill/100)*moraleFactor:-.002*skill/100)));
+   if(day%360===0||day===c.horizon)snapshot(day);
+  }
+  let completed=0,totalWork=0,totalWood=0,totalMaterial=0,totalDays=0,totalNoWork=0,totalStockLimited=0,totalPop=0,totalSkill=0,totalWoodEnd=0,totalMaterialEnd=0;const endDays=[];
+  for(let i=0;i<runs;i++){
+   const random=rng((seed+Math.imul(i,2654435761))>>>0);let index=0,p=stages[0].cfg.initialProgress,wood=o.woodStock,material=o.materialStock,elapsed=0;stages[0].started++;
+   for(let day=1;day<=c.horizon;day++){const t=trajectory[day-1],s=stages[index],cfg=s.cfg;wood+=t.woodNet;material+=t.materialNet;
+    const current={...cfg,population:t.population,workforce:t.population?t.work/t.population:0,skill:t.skill,professionShare:t.professionShare,quota:cfg.mode==="current"?.1:t.quota};
+    const budget=paidWork(current),available=paidWork(current,{wood,material}),active=t.availability===1||t.availability>0&&random()<t.availability,w=active?available:0;
+    if(w<=1e-9)totalNoWork++;if(active&&available+1e-9<budget)totalStockLimited++;
+    const wc=w*cfg.wood,mc=w*cfg.material;wood=Math.max(0,wood-wc);material=Math.max(0,material-mc);s.work+=w;s.wood+=wc;s.material+=mc;totalWork+=w;totalWood+=wc;totalMaterial+=mc;elapsed=day;
+    p+=increment(current,w);
+    if(w>1e-9&&random()<chance(current,p,w)){s.completed++;s.days.push(day);index++;if(index===stages.length){completed++;endDays.push(day);break;}if(day<c.horizon){stages[index].started++;p=stages[index].cfg.initialProgress;}}
+   }
+   const end=trajectory[elapsed-1];totalDays+=elapsed;totalPop+=end.population;totalSkill+=end.skill;totalWoodEnd+=wood;totalMaterialEnd+=material;
+  }
+  function quantiles(a){a.sort((x,y)=>x-y);const q=p=>a[Math.ceil(p*runs)-1]??null;return {p10:q(.1),p50:q(.5),p90:q(.9),p99:q(.99)};}
+  return {version:VERSION,mode:"dynamic-expected-cohorts",config:c,options:o,known:[...known],runs,seed,completed,censored:runs-completed,completionRate:completed/runs,percentiles:quantiles(endDays),meanObservedDays:totalDays/runs,meanWork:totalWork/runs,meanWood:totalWood/runs,meanMaterial:totalMaterial/runs,meanNoWorkDays:totalNoWork/runs,meanStockLimitedDays:totalStockLimited/runs,meanEndPopulation:totalPop/runs,meanEndSkill:totalSkill/runs,meanEndWood:totalWoodEnd/runs,meanEndMaterial:totalMaterialEnd/runs,profile,stages:stages.map(s=>({id:s.id,title:s.title,started:s.started,completed:s.completed,blocked:runs-s.started,unfinished:s.started-s.completed,finishDays:quantiles(s.days),meanWork:s.work/runs,meanWood:s.wood/runs,meanMaterial:s.material/runs}))};
+ }
+ return {VERSION,YEAR,MAX_DAYS,defaults,config,paidWork,increment,chance,simulate,compare,assessEvents,simulateChain,simulateDynamic};
 })();
