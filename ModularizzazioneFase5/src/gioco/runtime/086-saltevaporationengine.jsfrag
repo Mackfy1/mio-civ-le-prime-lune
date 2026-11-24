@@ -120,8 +120,8 @@ const SaltEvaporationEngine={
  narrative(r,trialId=null){
   const a=this.ensure(r).trials.find(t=>t.id===trialId)||this.unreviewed(r);if(!a)return 'La prova non ha ancora un risultato da raccontare.';
   const method={sole:'al sole',fuoco:'presso il fuoco',ombra:'all’ombra',terra:'nella terra'}[a.method];
-  const outcome={useful:'Restano granelli solidi che la comunità riesce a ritrovare ripetendo il gesto.',partial:'Restano poche tracce, ma il cambiamento non è ancora affidabile.',null:'L’acqua non lascia un residuo utilizzabile.'}[a.outcome];
+  const outcome={useful:'Sul fondo del recipiente sono rimasti piccoli granelli solidi.',partial:'Restano poche tracce, ma il cambiamento non è ancora affidabile.',null:'L’acqua non lascia un residuo utilizzabile.'}[a.outcome];
   const clue=a.method==='terra'?'L’acqua scompare nel terreno, senza lasciare granelli da raccogliere.':a.method==='ombra'?'Nel luogo riparato l’umidità resta a lungo.':Number(a.weather?.precipitationMm)>5?'La pioggia ha disturbato la prova.':Number(a.weather?.temperatureC)<8?'Il freddo accompagna la prova.':'La comunità confronta ciò che rimane nel recipiente.';
-  return 'Dopo la prova '+method+', conclusa all’alba '+a.finishDay+', '+outcome+' '+clue;
+  return 'Dopo la prova '+method+', '+outcome.charAt(0).toLowerCase()+outcome.slice(1)+' '+clue;
  }
 };

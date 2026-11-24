@@ -1,6 +1,6 @@
 # Incarico Codex — RICERCA-02: consolidamento correzioni UI-01–UI-13
 
-**Stato:** incarico preparato; **non ancora implementato**.  
+**Stato:** implementato e collaudato tecnicamente sul ramo indicato; collaudo visivo manuale in attesa. Vedere il registro aggiornato e `RICERCA_02_UI_COLLAUDO_2026-11-24.md`.
 **Repository:** `Mackfy1/mio-civ-le-prime-lune`  
 **Ramo da modificare:** `sviluppo/ricerca02-evaporazione-sale`  
 **PR da aggiornare:** [#92](https://github.com/Mackfy1/mio-civ-le-prime-lune/pull/92), mantenere **in bozza** e senza merge.  

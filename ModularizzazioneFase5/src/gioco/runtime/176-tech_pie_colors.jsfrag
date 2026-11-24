@@ -38,20 +38,21 @@ function extractionPriorityHtml(regionId=null){
  const select=(key,value)=>`<select class="modal-select" ${source} data-extract-material="${key}">${[0,1,2,3,4].map(n=>`<option value="${n}" ${n===value?'selected':''}>${n||'—'}</option>`).join('')}</select>`;
  let html=`<div class="craft-line"><div><strong>Materiali comuni</strong><small>Pietre sciolte, rami duri, fibre grezze e frammenti utili raccolti dal suolo per ripari, utensili e lavori quotidiani.</small></div>${select('materiali',generic)}</div>`;
  const clayRegions=Object.values(S.regions).filter(r=>r.pop>0&&ClayEngine.known(r,EXCEL_REGION_MODEL.regions[r.id]));
- const clayVisible=S.devMode||(regionId?clayRegions.some(r=>r.id===regionId):clayRegions.length>0);
+ const clayVisible=(regionId?clayRegions.some(r=>r.id===regionId):clayRegions.length>0);
  if(clayVisible)html+=`<div class="craft-line"><div><strong>Argilla</strong><small>Terra fine e plastica riconosciuta presso acque e suoli umidi, modellabile per contenitori e costruzioni.</small></div>${select('argilla',Number(curr.argilla??0))}</div>`;
  const stoneRegions=Object.values(S.regions).filter(r=>r.pop>0&&StoneEngine.known(r,EXCEL_REGION_MODEL.regions[r.id]));
- const stoneVisible=S.devMode||(regionId?stoneRegions.some(r=>r.id===regionId):stoneRegions.length>0);
+ const stoneVisible=(regionId?stoneRegions.some(r=>r.id===regionId):stoneRegions.length>0);
  if(stoneVisible)html+=`<div class="craft-line"><div><strong>Pietra</strong><small>Roccia accessibile che può essere staccata, scelta e trasportata per opere più solide e lavorazioni durevoli.</small></div>${select('pietra',Number(curr.pietra??0))}</div>`;
  const saltRegions=Object.values(S.regions).filter(r=>r.pop>0&&r.ecology?.deposits?.sale?.scoperto&&r.ecology.deposits.sale.stock>0&&r.ecology.deposits.sale.accessibilita>0&&r.ecology.deposits.sale.kind!=='brine');
- const saltVisible=S.devMode||(regionId?saltRegions.some(r=>r.id===regionId):saltRegions.length>0);
- if(saltVisible)html+=`<div class="craft-line"><div><strong>Sale naturale</strong><small>Incrostazioni e cristalli lasciati dall'acqua o affiorati nel terreno, utili quando la comunità ne riconosce il valore.</small></div>${select('sale',Number(curr.sale??0))}</div>`;
+ const saltVisible=(regionId?saltRegions.some(r=>r.id===regionId):saltRegions.length>0);
+ if(saltVisible)html+=`<div class="craft-line"><div><strong>Sale naturale</strong><small>Incrostazioni e cristalli lasciati dall'acqua o affiorati nel terreno.</small></div>${select('sale',Number(curr.sale??0))}</div>`;
+ html+=saltProductionPanel(regionId);
  const metals={
   rame:{label:'Rame',tech:['metallurgia-rame'],text:'Pietra venata dai riflessi rossastri, cercata e separata solo dopo aver appreso come ricavarne metallo.'},
   stagno:{label:'Stagno',tech:['metallurgia-stagno','metallurgia-bronzo','bronzo'],text:'Minerale chiaro e raro, riconoscibile soltanto quando la lavorazione dei metalli insegna a distinguerlo dalle rocce comuni.'},
   ferro:{label:'Ferro',tech:['metallurgia-ferro','ferro'],text:'Minerale pesante dai toni scuri e rossastri, accessibile quando la comunità possiede conoscenze metallurgiche adeguate.'}
  };
- for(const [key,m] of Object.entries(metals))if(S.devMode||technologyKnownForExtraction(m.tech))html+=`<div class="craft-line"><div><strong>${m.label}</strong><small>${m.text}</small></div>${select(key,Number(curr[key]??0))}</div>`;
+ for(const [key,m] of Object.entries(metals))if(technologyKnownForExtraction(m.tech))html+=`<div class="craft-line"><div><strong>${m.label}</strong><small>${m.text}</small></div>${select(key,Number(curr[key]??0))}</div>`;
  return html;
 }
 function showEquipmentPriorities(){
@@ -67,17 +68,41 @@ function showPeopleNeeds(){
  const row=(name,have,need,note)=>`<div class="craft-line"><div><strong>${name}</strong><small>${note}</small></div><b>${fmt(have,1)} / ${fmt(need,1)}</b></div>`;
  openModal(modalShell('COMUNITÀ','Bisogni del popolo',`<p>Quadro riassuntivo dei bisogni materiali correnti della comunità.</p><div class="craft-list">${row('Cibo',food,ration,'Scorta disponibile / fabbisogno di un’alba')}${row('Indumenti',clothes,pop,'Copertura equivalente / popolazione')}${row('Abitazioni',housing,pop,'Capacità complessiva / popolazione')}</div><div class="modal-actions"><button class="btn-main" data-close="1">Chiudi</button></div>`));
 }
-function saltProductionPanel(){
+function saltProductionStatus(r){
+ const pref=SaltEvaporationEngine.settings(r),b=r.saltResearch?.production?.active,last=r.civ?.last||{};
+ const general=EconomicVBA.priority(effectivePriorities(r.id).estrazione);
+ const plan=last.workPlan,planned=Number(plan?.planned?.estrazione),w=value=>EconomicVBA.weight(value);
+ const eco=r.ecology?.deposits||{},model=EXCEL_REGION_MODEL.regions[r.id],p=effectiveExtraction(r.id);
+ const solid=eco.sale;
+ const other=w(p.materiali)+(ClayEngine.known(r,model)?w(p.argilla):0)+(StoneEngine.known(r,model)?w(p.pietra):0)+
+  (solid?.scoperto&&solid.stock>0&&solid.accessibilita>0&&solid.kind!=='brine'?w(p.sale):0);
+ const weight=w(pref.priority),quota=Number.isFinite(planned)&&weight>0?planned*weight/(other+weight):null;
+ const required=b?.status==='ready'?.2:SaltEvaporationEngine.productionMethods[pref.method].work;
+ let status=b?(b.status==='ready'?'Pronta per la raccolta':'Lotto in lavorazione'):pref.priority?'Nessun lotto impegnato':'Inattiva';
+ let reason='';
+ if(!b||b.status==='ready'){
+  if(!pref.priority)reason='Priorità all’interno di Estrazione inattiva.';
+  else if(!general)reason='La professione Estrazione è inattiva: assegna una priorità nei lavori della comunità.';
+  else if(!b&&pref.method==='fuoco'&&(r.wood||0)<.8)reason='Legna insufficiente: '+fmt(r.wood||0,2)+' / 0,80. Il metodo non cambia automaticamente.';
+  else if(plan?.eligible?.estrazione===false)reason='Estrazione non assegnata nell’ultima alba: verifica priorità e consuetudini del lavoro.';
+  else if(quota===null)reason='Nessuna quota lavorativa registrata: attendi un’alba con queste direttive.';
+  else if(quota+1e-9<required)reason='Lavoro stimato insufficiente: '+fmt(quota,2)+' / '+fmt(required,2)+'. La priorità interna non aumenta la quota della professione.';
+  else reason='La quota dell’ultima ripartizione è compatibile; l’avvio dipende dalle risorse e dal lavoro effettivi della prossima alba.';
+ }
+ return {pref,b,last,general,quota,required,status,reason};
+}
+function saltProductionPanel(regionId=null){
  if(!SaltEvaporationEngine.known())return '';
- return Object.values(S.regions).filter(r=>SaltEvaporationEngine.source(r)).map(r=>{
-  const pref=SaltEvaporationEngine.settings(r),x=SaltEvaporationEngine.ensure(r),b=x.production.active;
-  const consumed=r.civ?.last?.saltEvaporation?.consumed||0;
-  return `<section class="region-block"><h3>${esc(displayName(r.id))} · Produzione del sale</h3>
+ return Object.values(S.regions).filter(r=>(!regionId||r.id===regionId)&&SaltEvaporationEngine.source(r)).map(r=>{
+  const {pref,b,last,general,quota,required,status,reason}=saltProductionStatus(r);
+  const produced=last.saltEvaporation?.produced||0;
+  return `<details class="region-block mc-region-details mc-salt-production"><summary><strong>Produzione del sale per evaporazione</strong> · ${esc(displayName(r.id))} · ${esc(status)}${produced>0?' · Prodotte '+fmt(produced,3)+' unità nell’ultima alba':''}</summary><div class="mc-region-body">
   <label>Metodo <select class="modal-select" data-evap-method="${esc(r.id)}">${[['sole','Al sole'],['fuoco','Con il fuoco']].map(([id,label])=>`<option value="${id}" ${pref.method===id?'selected':''}>${label}</option>`).join('')}</select></label>
-  <label>Priorità produttiva <select class="modal-select" data-evap-priority="${esc(r.id)}">${[0,1,2,3,4].map(v=>`<option value="${v}" ${pref.priority===v?'selected':''}>${v||'Inattiva'}</option>`).join('')}</select></label>
-  <p class="option-desc">Usa la quota di Estrazione: 1 indica precedenza maggiore. Le albe di attesa non trattengono lavoratori. Il fuoco non passa automaticamente al sole se manca legna.</p>
-  <p>${b?b.status==='ready'?'Evaporazione conclusa; la raccolta attende lavoro disponibile.':'Lotto in attesa fino all’alba '+b.finishDay:'Nessun lotto impegnato.'}</p>
-  <p class="option-desc">Ultima alba: sale solido estratto ${fmt(r.civ?.last?.extractionByType?.sale||0,3)} · sale da evaporazione ${fmt(r.civ?.last?.saltEvaporation?.produced||0,3)} · usato per pasti e trattamenti ${fmt(consumed,3)}. Scorta reale: ${fmt(r.salt||0,3)}.</p></section>`;
+  <label>Priorità all’interno di Estrazione <select class="modal-select" data-evap-priority="${esc(r.id)}">${[0,1,2,3,4].map(v=>`<option value="${v}" ${pref.priority===v?'selected':''}>${v||'Inattiva'}</option>`).join('')}</select></label>
+  <p class="option-desc">Priorità della professione Estrazione: ${general||'Inattiva'}. La priorità interna ripartisce il lavoro già assegnato alla professione; non lo aumenta. Al suo interno, 1 ha precedenza maggiore.</p>
+  <p data-salt-production-reason>${esc(reason||('Lotto già impegnato; conclusione dell’evaporazione all’alba '+b.finishDay+'.'))}</p>
+  <p class="option-desc" data-salt-production-figures>Stima con le priorità attuali sul lavoro dell’ultima alba: ${quota===null?'non registrata':fmt(quota,2)} · lavoro per ${b?.status==='ready'?'raccogliere':'iniziare'}: ${fmt(required,2)}. ${pref.method==='fuoco'?'Legna per iniziare: 0,80.':'La raccolta richiede 0,20 lavoro dopo le dieci albe di evaporazione.'}</p>
+  <p class="option-desc">Ultima alba: sale solido estratto ${fmt(last.extractionByType?.sale||0,3)} · sale da evaporazione ${fmt(produced,3)} · usato per pasti e trattamenti ${fmt(last.saltEvaporation?.consumed||0,3)}. Scorta reale: ${fmt(r.salt||0,3)}.</p></div></details>`;
  }).join('');
 }
 document.addEventListener('change',e=>{
@@ -87,11 +112,17 @@ document.addEventListener('change',e=>{
  if(e.target.dataset.evapMethod){if(!['sole','fuoco'].includes(e.target.value))return;p.method=e.target.value;}
  else{const n=Number(e.target.value);if(![0,1,2,3,4].includes(n))return;p.priority=n;}
  r.saltProduction=p;save();
+ const panel=e.target.closest('.mc-salt-production');if(panel){
+  const template=document.createElement('template');template.innerHTML=saltProductionPanel(r.id);
+  for(const selector of ['summary','[data-salt-production-reason]','[data-salt-production-figures]']){
+   const current=panel.querySelector(selector),fresh=template.content.querySelector(selector);if(current&&fresh)current.innerHTML=fresh.innerHTML;
+  }
+ }
 });
 function showExtractionDirective(){
  const inhabitants=Object.values(S.regions).filter(r=>r.pop>0);
  const scopeText=inhabitants.length>1?'Tutti gli insediamenti':'Insediamento attivo';
- const h=modalShell('DIRETTIVA · ESTRAZIONE','Materiali da estrarre',`<p>Imposta la priorità dei materiali che la comunità sa riconoscere e può realmente cercare. <strong>—</strong> disattiva una risorsa. </p><div class="craft-list">${extractionPriorityHtml()}</div>${saltProductionPanel()}${techPiePanel('Proporzione dei materiali estratti',techProductionRows('extraction'),'materiali',scopeText)}<div class="modal-actions"><button class="btn-main" data-close="1">Conferma</button></div>`);
+ const h=modalShell('DIRETTIVA · ESTRAZIONE','Materiali da estrarre',`<p>Imposta la priorità dei materiali che la comunità sa riconoscere e può realmente cercare. <strong>—</strong> disattiva una risorsa. </p><div class="craft-list">${extractionPriorityHtml()}</div>${techPiePanel('Proporzione dei materiali estratti',techProductionRows('extraction'),'materiali',scopeText)}<div class="modal-actions"><button class="btn-main" data-close="1">Conferma</button></div>`);
  openModal(h);
 }
 function technicalHuntingRegion(id){

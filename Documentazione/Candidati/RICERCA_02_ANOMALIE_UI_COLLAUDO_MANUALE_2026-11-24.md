@@ -1,6 +1,6 @@
 # RICERCA-02 — Registro anomalie UI (collaudo manuale)
 
-**Stato:** aperto / correzioni non implementate.
+**Stato attuale:** correzioni UI implementate e verificate tecnicamente; collaudo visivo dell’utente in attesa. Le segnalazioni e gli stati riportati nelle sezioni storiche sottostanti sono conservati; la tabella finale li aggiorna.
 **Riferimento:** PR #92, ramo `sviluppo/ricerca02-evaporazione-sale`; HTML candidato 2026-11-24.
 **Procedura:** annotare le segnalazioni mentre l'utente prosegue il test, senza ricompilare o modificare la candidata funzionante. Accorpare le correzioni quando il collaudo è terminato, usando `Documentazione/PROTOCOLLO_COLLAUDO_ESSENZIALE.md`.
 
@@ -216,3 +216,26 @@ ALTRE SCORTE
 5. Nessuna regressione di visualizzazione nelle altre regioni. Collaudo grafico finale dell'utente.
 
 **Non ancora implementato:** queste sono segnalazioni da correggere *dopo* il collaudo manuale in corso; la PR #92 resta candidata, senza merge in main.
+
+
+## Aggiornamento implementazione — 24 novembre 2026
+
+Base effettiva dell’intervento: `e90d1c0`, contenente l’incarico e questo registro. Nessuna modifica alle meccaniche; PR #92 ancora candidata in bozza.
+
+| Voce | Stato attuale | Implementazione e verifica |
+| --- | --- | --- |
+| UI-01 | Implementata / test mirato PASS / visivo in attesa | Acqua dolce distinta; fonte salmastra soltanto se riconosciuta. Residui subordinati all’osservazione registrata e alla familiarità locale. |
+| UI-02 | Implementata / test mirato PASS / visivo in attesa | Fonte DEV inesauribile, senza quantità geologica; quantità mantenute per sale solido. Scorta reale separata. |
+| NAR-03 | Implementata / test mirato PASS / visivo in attesa | Nessun numero di alba nella prosa e nessuna ripetibilità anticipata; esiti, metodo e indizi climatici conservati. |
+| UI-04 | Implementata / test mirato PASS / visivo in attesa | Proiezione dei dati reali in durata effettiva e snapshot ambientale; diario con date, clima e costi registrati. |
+| TEST-05 | Esito positivo conservato | Confermato nel percorso integrato ridotto; nessuna modifica alla scoperta. |
+| FUN-06 | Risolto tramite configurazione, come già registrato | Nessun intervento sull’allocazione. Aggiunta diagnosi UI delle priorità distinte, della legna e della quota stimata insufficiente. |
+| UI-07 | Implementata / test mirato PASS / visivo in attesa | Rimossi i bypass DEV dai materiali della direttiva ordinaria; laboratorio completo, tecnologie metallurgiche distinte. |
+| UI-08 | Implementata / test mirato PASS / visivo in attesa | Riquadro nativo chiuso nel gruppo sale, anche senza sale solido visibile; controlli conservati all’espansione, diagnosi e stati. Tastiera Enter/Spazio verificata. |
+| UI-09 | Implementata / test mirato PASS / visivo in attesa | Descrizione di Sale naturale sostituita esattamente con il testo approvato. |
+| UI-10 | Implementata / test mirato PASS / visivo in attesa | Legname aggregato e regionale, inclusi campi disabitati con solo legname; stessa scorta presente in Combustibile. |
+| UI-11 | Implementata / test mirato PASS / visivo in attesa | Materiali di base con sottovoci comuni/animali; altre scorte distinte, senza nuove somme contabili. |
+| UI-12 | Implementata / test mirato PASS / visivo in attesa | Schede regionali native inizialmente chiuse per materiali, provviste, conservazione, processi e combustibile. Aggregati visibili; esclusi pannelli narrativi e modello demografico tecnico. |
+| UI-13 | Implementata / test mirato PASS / visivo in attesa | Sei KPI conservati, dettagli dei residenti in riquadri indipendenti con nome e abitanti. |
+
+Dettagli, comandi, perimetro e identità dell’HTML: [rapporto tecnico UI](RICERCA_02_UI_COLLAUDO_2026-11-24.md). Nessuna voce dichiarata approvata visivamente in assenza del collaudo manuale dell’utente.

@@ -15,6 +15,7 @@ const ProjectCenter={
    const salt=region?.saltResearch;
    if(salt){
     const view=a=>({...a,technology:'evaporazione-sale',confirmed:a.reviewed===true&&['sole','fuoco'].includes(a.method)&&new Set(salt.trials.filter(t=>t.reviewed===true&&t.outcome==='useful'&&t.method===a.method&&t.startedDay<=a.startedDay).map(t=>t.startedDay)).size>=2,duration:SaltEvaporationEngine.methods[a.method]?.days,
+      actualDuration:Number.isInteger(a.completedDay)&&Number.isInteger(a.startedDay)?a.completedDay-a.startedDay:undefined,environmentSnapshot:a.weather?{...a.weather}:undefined,
       workDone:a.cost?.paid?a.cost.work:0,workRequired:SaltEvaporationEngine.methods[a.method]?.work,
       startedDay:a.startedDay??a.requestedDay,earliestCompletionDay:a.finishDay,observations:[],narrative:SaltEvaporationEngine.narrative(region,a.id)});
     if(salt.queued||salt.active)attempts.push({region,technology:'evaporazione-sale',attempt:view(salt.active||salt.queued)});
@@ -220,8 +221,8 @@ const ProjectCenter={
    ['Condizioni osservate',weather?[Number.isFinite(weather.temperatureC)?fmt(weather.temperatureC,1)+' °C':null,
      Number.isFinite(weather.relativeHumidityPct)?fmt(weather.relativeHumidityPct,0)+'% umidità':null,
      Number.isFinite(weather.precipitationMm)?fmt(weather.precipitationMm,1)+' mm di pioggia':null].filter(Boolean).join(' · ')||unknown:unknown],
-   ['Materiali consumati',cost&&['animal','fiber','material','wood','salt','food'].some(key=>Number.isFinite(cost[key]))?
-    ([['Materiali animali','animal'],['Fibre','fiber'],['Materiali comuni','material'],['Legname','wood'],['Sale','salt'],['Campione alimentare','food']]
+   ['Materiali consumati',cost&&['clay','animal','fiber','material','wood','salt','food'].some(key=>Number.isFinite(cost[key]))?
+    ([['Argilla','clay'],['Materiali animali','animal'],['Fibre','fiber'],['Materiali comuni','material'],['Legname','wood'],['Sale','salt'],['Campione alimentare','food']]
      .filter(([,key])=>cost[key]>0).map(([label,key])=>label+(key==='food'&&!S.devMode?'':' '+fmt(cost[key],2))).join(' · ')||'Nessuno'):unknown]
   ];
  },
