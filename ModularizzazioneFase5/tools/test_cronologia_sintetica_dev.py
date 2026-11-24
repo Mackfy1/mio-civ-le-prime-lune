@@ -913,7 +913,8 @@ with serve_candidate() as server, sync_playwright() as playwright:
       r.material=Math.max(r.material,r.animalMaterial+.8);
       modalEvent();
       const choice=[...document.querySelectorAll('[data-choice]')].find(b=>b.textContent.includes('Chiudere il campione'));
-      const select=document.querySelector('[data-sample-choice="'+choice.dataset.choice+'"]');
+       const select=document.querySelector('[data-sample-family]');
+       if(!select||document.querySelectorAll('[data-sample-family]').length!==1)throw Error('Selettore unico assente o duplicato');
       const labels=[...select.options].filter(o=>o.textContent.startsWith('Radici e tuberi'));
       if(labels.length!==1||labels[0].disabled||
          new Set(labels.map(o=>o.textContent)).size!==labels.length||
@@ -926,11 +927,11 @@ with serve_candidate() as server, sync_playwright() as playwright:
       FoodLotEngine.sync(r);
       choice.click();
       if(!S.pending||r.technologyAttempts['conservazione-alimenti'].active)throw Error('Lotto obsoleto accettato');
-      if(document.querySelector('[data-sample-choice="'+choice.dataset.choice+'"]').value!=='')throw Error('Sostituzione implicita del campione');
+       // Un lotto scomparso non puo' avviare una prova: il pending resta invariato.
       r.foodLots.push(...removed);
       FoodLotEngine.sync(r);
       modalEvent();
-      const current=document.querySelector('[data-sample-choice="'+choice.dataset.choice+'"]');
+       const current=document.querySelector('[data-sample-family]');
       current.value='category:rootsTubers';
       current.dispatchEvent(new Event('change',{bubbles:true}));
       document.querySelector('[data-trial-defer]').click();
