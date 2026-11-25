@@ -68,6 +68,7 @@ L'API di stato del Gioco espone lo stato RAM del coordinatore.
 | `python ModularizzazioneFase5/tools/test_operation_gate_browser.py` | PASS, 43 controlli nella build reale |
 | `python ModularizzazioneFase5/tools/test_save01b_persistenza.py` | PASS, tutti i 40 controlli |
 | `node ModularizzazioneFase5/tools/test_integrazione_quattro_motori.cjs` | PASS, 29 asserzioni; harness usa il coordinatore reale |
+| `python ModularizzazioneFase5/tools/test_dev_avanzamento_ordinario_ui.py` | PASS, 6 guardie e percorso UI prima/durante la ricerca, albe 123→139 |
 | Build canonica, `--strict-release --check`, `test_integrita.py` | PASS |
 | `node --check` dei 10 script incorporati | PASS |
 | Smoke aggiuntivo `file://`, offline, Chromium completo Windows | PASS, lease interno, un'alba, 99 eventi, nessun errore JS |
@@ -87,6 +88,16 @@ originale. Fixture sintetiche minime, anche per materiali e decisioni: **non**
 certificano una nuova scoperta naturale. Nessuna campagna aggiuntiva o suite
 cumulativa locale. La pipeline mantiene tutti i controlli esistenti e aggiunge
 coordinatore e integrazione browser; il suo esito va distinto dai PASS locali.
+
+La prima CI dell'integrazione (`45605270737`, commit `93acd7c`) ha segnalato
+un'estrazione fragile nel vecchio harness VM del test DEV: cercava la firma
+esatta `advanceAgriculture()` e non trovava più il confine dopo l'aggiunta del
+lease opzionale. L'harness ora individua il nome della funzione senza dipendere
+dai parametri e verifica esplicitamente entrambi i confini prima dell'estrazione.
+Nessuna asserzione rimossa. Il test interessato è stato rieseguito integralmente:
+sei impedimenti con motivo, clic prima e durante lo studio, arresto sulle decisioni,
+probabilità canonica 8% e lavoro/progresso originali, tutti PASS. La correzione
+riguarda soltanto il test e non cambia l'HTML o l'identità dell'artefatto.
 
 ## Artefatto e limiti
 
