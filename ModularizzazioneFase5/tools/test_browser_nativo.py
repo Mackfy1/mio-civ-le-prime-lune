@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Collaudo browser reale: HTTP localhost, localStorage nativo, profilo persistente.
+"""Collaudo browser reale: HTTP localhost, IndexedDB nativo autorevole, profilo persistente.
 Nessuna riscrittura di S o sostituzione di EventLab.commit. Fixture solo dell'evento.
 Eseguire con Playwright e Chromium installati. Non modifica i sorgenti del gioco.
 """
@@ -118,11 +118,11 @@ try:
     check('guard_sincronizzazione_attivo',before['suspended']==1 and before['gameTitle']=='Prova CI protetta',before)
     check('editor_modifica_protetta_conservata',a.evaluate("""title => MioCivAtlasProject.exportProject().events.events.find(e=>e.id==='cucitura-pelli-primo-tentativo').title===title""",techTitle))
     g.evaluate("""(async()=>{return (await saveAsync(true));})()""")
-    check('salvataggio_nativo_presente',g.evaluate("""() => !!localStorage.getItem('miociv-v162-unified-pilot-local')"""))
+    check('salvataggio_nativo_presente',g.evaluate("async()=>!!(await parent.MioCivSaveManager.exportPersistedAsync())"))
     report['prima_chiusura']=before
-    report['storage_prima_chiusura']=g.evaluate("""() => ({
-      savedTitle:JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local')).unifiedCatalog.events.find(e=>e.id==='cucitura-pelli-primo-tentativo')?.title,
-      savedSuspended:JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local')).suspendedTrials?.length||0
+    report['storage_prima_chiusura']=g.evaluate("""async () => ({
+      savedTitle:JSON.parse(await parent.MioCivSaveManager.exportPersistedAsync()).unifiedCatalog.events.find(e=>e.id==='cucitura-pelli-primo-tentativo')?.title,
+      savedSuspended:JSON.parse(await parent.MioCivSaveManager.exportPersistedAsync()).suspendedTrials?.length||0
     })""")
     ctx.close()
     # Nuovo processo Chrome, medesimo profilo del browser. Nessuno shim storage.
@@ -132,7 +132,7 @@ try:
     p2.on('dialog',lambda d:d.accept())
     g2,a2=frames(p2)
     check('localstorage_dopo_riapertura',p2.evaluate("localStorage.getItem('miociv-native-probe')==='prima-sessione'"))
-    check('salvataggio_presente_dopo_riapertura',g2.evaluate("!!localStorage.getItem('miociv-v162-unified-pilot-local')"))
+    check('salvataggio_presente_dopo_riapertura',g2.evaluate("async()=>!!(await parent.MioCivSaveManager.exportPersistedAsync())"))
     # Riaprire la partita dal menu, se necessario.
     menu=g2.locator('#menuContinue')
     if menu.is_visible():
@@ -145,9 +145,9 @@ try:
     })""")
     check('partita_e_progetto_ripristinati',restored['regions']==30 and restored['suspended']==1,restored)
     report['protezione_catalogo_dopo_riapertura']=(restored['gameTitle']=='Prova CI protetta')
-    report['storage_dopo_riapertura']=g2.evaluate("""() => ({
-      savedTitle:JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local')).unifiedCatalog.events.find(e=>e.id==='cucitura-pelli-primo-tentativo')?.title,
-      savedSuspended:JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local')).suspendedTrials?.length||0
+    report['storage_dopo_riapertura']=g2.evaluate("""async () => ({
+      savedTitle:JSON.parse(await parent.MioCivSaveManager.exportPersistedAsync()).unifiedCatalog.events.find(e=>e.id==='cucitura-pelli-primo-tentativo')?.title,
+      savedSuspended:JSON.parse(await parent.MioCivSaveManager.exportPersistedAsync()).suspendedTrials?.length||0
     })""")
     report['stato_shell_dopo_riapertura']=p2.evaluate("MioCivShell.status()")
     check('editor_persistito_dopo_riapertura',a2.evaluate("""title=>MioCivAtlasProject.exportProject().events.events.find(e=>e.id==='cucitura-pelli-primo-tentativo').title===title""",techTitle))
