@@ -15,16 +15,17 @@ def check(name, value):
 with sync_playwright() as pw:
     browser = pw.chromium.launch(headless=True)
     def open_game(raw=None, mode='', reverse=False, legacy=None):
-        injection = '''
+        injection = """(async()=>{
 window.fixtureRaw=RAW;window.fixtureMode=MODE;window.writes=[];window.reads=[];
 const base=MioCivSaveManager.backend();window.localBootBackend=base;
-MioCivSaveManager.useBackend({read:k=>{if(k===MioCivSaveManager.key)throw Error('Lettura sincrona nascosta');return base.read(k);},write:()=>{throw Error('Scrittura sincrona nascosta');},remove:k=>base.remove(k)});
-MioCivSaveManager.useAsyncAdapter({async read(k){reads.push(k);if(k!==MioCivSaveManager.key)return LEGACY;
+MioCivSaveManager.useAsyncAdapter({read:async k=>{if(k===MioCivSaveManager.key)throw Error('Lettura sincrona nascosta');return await base.read(k);},write:()=>{throw Error('Scrittura sincrona nascosta');},remove:k=>base.remove(k)});
+return MioCivSaveManager.useAsyncAdapter({async read(k){reads.push(k);if(k!==MioCivSaveManager.key)return LEGACY;
  if(fixtureMode==='delay')await new Promise(r=>window.releaseRead=r);
  if(fixtureMode==='denied')throw new DOMException('Accesso negato','SecurityError');return fixtureRaw;},
  async write(k,v){writes.push(v);if(fixtureMode==='fail-write')throw new DOMException('Quota fixture','QuotaExceededError');fixtureRaw=v;}});
-'''.replace('RAW', json.dumps(raw)).replace('MODE', json.dumps(mode)).replace('LEGACY', json.dumps(legacy))
-        text = HTML.decode().replace("const html=template.replaceAll", "const html=template.replace('const GameInitialization=', 'window.bootBindCount=0;window.bootLabCount=0;window.bootTutorialCount=0;const realBootTutorial=TutorialEngine.show;TutorialEngine.show=function(){bootTutorialCount++;return realBootTutorial.call(this)};const realBootBind=bind,realBootLab=initRegionLab;bind=function(){bootBindCount++;return realBootBind()};initRegionLab=function(){bootLabCount++;return realBootLab()};const GameInitialization=').replaceAll").replace(" displayFrame($('gameFrame'),gameTemplate,project);", injection+" displayFrame($('gameFrame'),gameTemplate,project);")
+
+})()""".replace('RAW', json.dumps(raw)).replace('MODE', json.dumps(mode)).replace('LEGACY', json.dumps(legacy))
+        text = HTML.decode().replace("const html=template.replaceAll", "const html=template.replace('const GameInitialization=', 'window.bootBindCount=0;window.bootLabCount=0;window.bootTutorialCount=0;const realBootTutorial=TutorialEngine.show;TutorialEngine.show=function(){bootTutorialCount++;return realBootTutorial.call(this)};const realBootBind=bind,realBootLab=initRegionLab;bind=function(){bootBindCount++;return realBootBind()};initRegionLab=function(){bootLabCount++;return realBootLab()};const GameInitialization=').replaceAll").replace(" displayFrame($('gameFrame'),gameTemplate,project);", injection+";\n displayFrame($('gameFrame'),gameTemplate,project);")
         if reverse:
             text = text.replace(" displayFrame($('gameFrame'),gameTemplate,project);\n displayFrame($('atlasFrame'),atlasTemplate,project);", " displayFrame($('atlasFrame'),atlasTemplate,project);\n setTimeout(()=>displayFrame($('gameFrame'),gameTemplate,project),50);")
         ctx=browser.new_context()
@@ -48,7 +49,7 @@ MioCivSaveManager.useAsyncAdapter({async read(k){reads.push(k);if(k!==MioCivSave
     page2.wait_for_function('typeof window.releaseRead==="function" && window.MioCivShell.status().gameInterfaceReady')
     g2=page2.frame(name='gameFrame')
     check('API prima del dato; iframe Atlante prima del Gioco',page2.evaluate('!MioCivShell.status().gameReady && MioCivShell.status().editorReady'))
-    check('attesa protetta senza timer, scritture o mutazioni',g2.evaluate('S===null && ticker===null && advance(1)===false') and page2.evaluate('writes.length===0'))
+    check('attesa protetta senza timer, scritture o mutazioni',g2.evaluate("""(async()=>{return (S===null && ticker===null && await advanceAsync(1)===false);})()""") and page2.evaluate('writes.length===0'))
     check('backup e test respinti prima della disponibilità',page2.evaluate('()=>{let n=0;try{MioCivShell.makePortableArchive()}catch(e){n++}try{MioCivShell.testEventSync("governo-fondazione","natural")}catch(e){n++}return n===2;}'))
     page2.evaluate('()=>{fixtureMode="";releaseRead();}');g2=ready(page2)
     check('caricamento valido e parità normalizzazione',g2.evaluate('(raw)=>{const live=S;const w=JSON.stringify(S.world);const n=normalizeSave(JSON.parse(raw));return JSON.stringify(n)===JSON.stringify(live) && JSON.stringify(S.world)===w;}',baseline))

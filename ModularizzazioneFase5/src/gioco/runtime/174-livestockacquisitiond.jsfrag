@@ -182,7 +182,7 @@ function closeModal(lease=null){
  // Una decisione o un resoconto comparsi mentre era aperta un'azione restano in attesa.
  // La finestra corrente viene chiusa solo dall'utente, poi si apre la notifica rimandata.
  if(ui.modal==='event'||ui.reportOpen)return;
- if(ui.modal==='origin'){S.origin.seen=true;ui.modal=null;$('overlay').hidden=true;$('closeModal').hidden=false;save();if(S.day===1&&!WorkTutorial.state().seen)WorkTutorial.start();return;}
+ if(ui.modal==='origin')return OrdinaryCommands.run('chiudi-prologo',()=> (function*(){S.origin.seen=true;if(!(yield* ordinarySaveFlow(true)))return false;ui.modal=null;$('overlay').hidden=true;$('closeModal').hidden=false;if(S.day===1&&!WorkTutorial.state().seen){yield {stage:structuredClone(S)};yield* WorkTutorial.startFlow();}return true;})(),null,lease);
  ui.modal=null;$('overlay').hidden=true;
  if(S.expeditionReports?.length){showExpeditionReport();return;}
  if(S.pending){modalEvent();return;}

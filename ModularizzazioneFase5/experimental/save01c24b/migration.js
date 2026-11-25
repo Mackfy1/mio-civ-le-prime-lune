@@ -1,4 +1,4 @@
-/* SAVE-01C.2.4b — isolated migration/adapter. Never installed by the game. */
+/* Adattatore revisionato SAVE-01C.2.4b, integrato nella shell da SAVE-01C.2.6. */
 (function(root){
  'use strict';
  const key='miociv-v162-unified-pilot-local',legacyKey='miociv-v110-social-local';

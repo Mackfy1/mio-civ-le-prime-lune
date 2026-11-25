@@ -33,16 +33,16 @@ with sync_playwright() as pw:
     page.goto('http://127.0.0.1/restore-sync', wait_until='commit')
     idle(page)
     game = page.frame(name='gameFrame')
-    check('journal checked before real boot; game remains localStorage', page.evaluate(
-        "MioCivShell.status().restore.phase==='idle' && !!localStorage.getItem(MioCivSaveManager.key) && !MioCivSaveManager.status().restoreFenced"))
+    check('journal checked before real boot; game is authoritative IndexedDB', page.evaluate(
+        "MioCivShell.status().restore.phase==='idle' && MioCivSaveManager.status().backend==='indexedDB' && localStorage.getItem(MioCivSaveManager.key)===null && !MioCivSaveManager.status().restoreFenced"))
 
     page.evaluate("""()=>{
       window.sync25bBase=MioCivSaveManager.backend();window.sync25bWrites=[];window.sync25bMode='delay';
-      MioCivSaveManager.useAsyncAdapter({read:k=>sync25bBase.read(k),async write(k,v){
+      MioCivSaveManager.useAsyncAdapter({read:async k=>await sync25bBase.read(k),async write(k,v){
        sync25bWrites.push(v);
        if(sync25bMode==='delay'){sync25bMode='normal';await new Promise(r=>window.sync25bRelease=r);}
        if(sync25bMode==='fail')throw new DOMException('Quota controlled','QuotaExceededError');
-       sync25bBase.write(k,v);
+       await sync25bBase.write(k,v);
       }});
     }""")
     game.evaluate("""()=>{
@@ -58,7 +58,7 @@ with sync_playwright() as pw:
     idle(page)
     game.evaluate('import25bPromise')
     check('direct import publishes only after verified async commit', game.evaluate('S.day===11 && S.morale===63') and page.evaluate(
-        'sync25bWrites.length===1 && JSON.parse(sync25bBase.read(MioCivSaveManager.key)).day===11'))
+        """(async()=>{return (sync25bWrites.length===1 && JSON.parse(await sync25bBase.read(MioCivSaveManager.key)).day===11);})()"""))
 
     page.evaluate("sync25bMode='fail'")
     game.evaluate("""()=>{
@@ -114,20 +114,14 @@ with sync_playwright() as pw:
       archive.game.unifiedCatalog.events[0].title=archive.project.events.events[0].title;
       return archive;
     }""")
-    page.evaluate("""()=>{
-      const m=MioCivSaveManager,base=m.backend();
-      m.useBackend({...base,write(k,v){
-       if(k==='miociv.atlas-project.library/1.0')throw new DOMException('Interrupt after game and canonical','QuotaExceededError');
-       base.write(k,v);
-      }});
-    }""")
+    page.evaluate("""()=>{window.editorialSet=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='miociv.atlas-project.library/1.0')throw new DOMException('Interrupt after game and canonical','QuotaExceededError');return editorialSet.call(this,k,v);};}""")
     outcome = page.evaluate("""archive=>MioCivShell.importPortableFile(new File([JSON.stringify(archive)],'complete.json',{type:'application/json'}))""", restored)
     check('real portable restore interruption leaves journal and outgoing fence', outcome is False and page.evaluate(
-        "MioCivShell.status().restore.phase==='recovery' && MioCivSaveManager.status().restoreFenced && JSON.parse(localStorage.getItem(MioCivSaveManager.key)).day===23"))
+        "async()=>MioCivShell.status().restore.phase==='recovery' && MioCivSaveManager.status().restoreFenced && JSON.parse(await MioCivSaveManager.exportPersistedAsync()).day===23"))
     check('pending native journal export contains original and incoming game', page.evaluate("""async()=>{
       const raw=await MioCivOperations.async('export-test',owner=>MioCivRestoreRuntime.exportJournal(
        JSON.parse(document.getElementById('canonicalInitialProject').textContent).id,owner));
-      const j=JSON.parse(raw);return j.phase==='pending'&&j.game.mode==='raw'&&JSON.parse(j.game.before.raw).day===12&&JSON.parse(j.game.after).day===23;
+      const j=JSON.parse(raw);return j.phase==='pending'&&j.game.mode===undefined&&Number.isSafeInteger(j.game.before.revision)&&JSON.parse(j.game.before.raw).day===12&&JSON.parse(j.game.after).day===23;
     }"""))
     other.wait_for_function('MioCivSaveManager.status().restoreFenced')
     check('other session cannot write after restore epoch changed', other.evaluate("""async()=>{

@@ -63,7 +63,7 @@ try:
     g.wait_for_function("t=>S.unifiedCatalog.events.find(e=>e.id==='governo-fondazione')?.title===t && !Operations.status().busy", arg=t1)
     check('modifica_editor_applicata',g.evaluate("""t => S.unifiedCatalog.events.find(e=>e.id==='governo-fondazione')?.title===t""",t1))
     # Per i prerequisiti del test si usa una fixture dichiarativa; tutta la gestione e' reale.
-    setup=g.evaluate("""() => {
+    setup=g.evaluate("""async () => {
       const base=EventLab.current().drafts.find(e=>e.id==='cucitura-pelli-primo-tentativo');
       if(!base)return {error:'evento originale assente'};
       const e=JSON.parse(JSON.stringify(base));
@@ -88,11 +88,11 @@ try:
       region.animalMaterial=Math.max(region.animalMaterial||0,recipe.animal);
       region.fibers=Math.max(region.fibers||0,recipe.fiber);
       SewingProbabilityEngine.ensure(region).readyDay=S.day;
-      const fired=EventLab.evaluateNow();
+      const fired=await EventLab.evaluateNowAsync();
       Object.assign(S.regions[region.id],before);
       S.unifiedCatalog.events=originals.map(x=>x.id===e.id?e:x);
       UnifiedCatalog44.clean(S.unifiedCatalog); // Nessun ripristino con fixture invalida.
-      save(true);
+      await saveAsync(true);
       return {fired,active:S.activeProjects?.length||0,event:S.pending?.eventId};
     }""")
     check('attivazione_projectcenter_reale',setup['active']==0 and setup['fired'] and setup['event']=='cucitura-pelli-primo-tentativo',setup)
@@ -117,7 +117,7 @@ try:
     })""")
     check('guard_sincronizzazione_attivo',before['suspended']==1 and before['gameTitle']=='Prova CI protetta',before)
     check('editor_modifica_protetta_conservata',a.evaluate("""title => MioCivAtlasProject.exportProject().events.events.find(e=>e.id==='cucitura-pelli-primo-tentativo').title===title""",techTitle))
-    g.evaluate('save(true)')
+    g.evaluate("""(async()=>{return (await saveAsync(true));})()""")
     check('salvataggio_nativo_presente',g.evaluate("""() => !!localStorage.getItem('miociv-v162-unified-pilot-local')"""))
     report['prima_chiusura']=before
     report['storage_prima_chiusura']=g.evaluate("""() => ({

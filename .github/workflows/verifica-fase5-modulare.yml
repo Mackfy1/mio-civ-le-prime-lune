@@ -53,6 +53,12 @@ jobs:
         run: |
           python3 -m pip install playwright==1.56.0
           python3 -m playwright install --with-deps chromium
+      - name: Percorsi residui asincroni SAVE-01C.2.6a
+        run: python3 ModularizzazioneFase5/tools/test_save01c26_paths.py
+      - name: Backend autorevole IndexedDB HTTP e file SAVE-01C.2.6
+        run: python3 ModularizzazioneFase5/tools/test_save01c26_indexeddb.py
+      - name: Recupero e concorrenza nativa SAVE-01C.2.6c
+        run: python3 ModularizzazioneFase5/tools/test_save01c26_recovery.py
       - name: Contratti migrazione SAVE-01C.2.4b
         run: node ModularizzazioneFase5/tools/test_save01c24b_contract.cjs
       - name: Migrazione isolata IndexedDB nativo e SaveManager SAVE-01C.2.4b

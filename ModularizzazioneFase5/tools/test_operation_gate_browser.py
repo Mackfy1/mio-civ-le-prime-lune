@@ -32,11 +32,11 @@ with sync_playwright() as pw:
     game.evaluate("window.gateCatalog={events:structuredClone(S.unifiedCatalog),technologies:structuredClone(S.technologyCatalog)}")
 
     def fresh():
-        game.evaluate("""() => {
+        game.evaluate("""async () => {
           pause();S=baseState('excel');S.speed=0;S.unifiedCatalog=structuredClone(gateCatalog.events);
           S.technologyCatalog=structuredClone(gateCatalog.technologies);S.origin.seen=true;
           ui.decisionChainActive=false;ui.previousSpeed=null;ui.resumeOnClose=false;ui.reportOpen=false;
-          mainMenuHide();closeModal();MetricsEngine.capture();save(true);renderAll();
+          mainMenuHide();closeModal();MetricsEngine.capture();await saveAsync(true);renderAll();
         }""")
 
     def hold():
@@ -54,7 +54,8 @@ with sync_playwright() as pw:
     fresh()
     check('istanza unica condivisa dalla shell e dal Gioco', game.evaluate('Operations===parent.MioCivOperations && !window.MioCivOperations'))
     game.locator('#dayBtn').click()
-    check('avanzamento manuale effettivo e salvataggio sincrono', game.evaluate('S.day===2 && JSON.parse(SaveManager.readRaw()).day===2 && !Operations.status().busy'))
+    page.wait_for_function('!MioCivOperations.status().busy')
+    check('avanzamento manuale effettivo e commit autorevole asincrono', game.evaluate('S.day===2 && JSON.parse(SaveManager.readRaw()).day===2 && !Operations.status().busy'))
     fresh()
     game.evaluate('setSpeed(5)')
     hold()
@@ -63,11 +64,11 @@ with sync_playwright() as pw:
     check('timer senza sovrapposizioni durante operazione pendente', game.evaluate('S.day') == before)
     game.locator('#dayBtn').click()
     check('clic manuale bloccato durante transazione', game.evaluate('S.day') == before)
-    check('ingressi API manuale e alba bloccati', game.evaluate('advance(7)===false && tick()===false'))
+    check('ingressi API manuale e alba bloccati', game.evaluate("""(async()=>{return (await advanceAsync(7)===false && await tickAsync()===false);})()"""))
     check('ripresa non accodata durante transazione', game.evaluate('setSpeed(3)===false && S.speed===5'))
     game.locator('#pauseBtn').click()
     check('pausa effettiva senza rilascio anticipato', game.evaluate('S.speed===0 && ticker===null && Operations.status().busy && Operations.status().stopRequested'))
-    check('il lease autorizzato rispetta la richiesta di stop', game.evaluate('setSpeed(3,parent.gateLease)===false && tick(parent.gateLease)===false'))
+    check('il lease autorizzato rispetta la richiesta di stop', game.evaluate("""(async()=>{return (setSpeed(3,parent.gateLease)===false && await tickAsync(parent.gateLease)===false);})()"""))
     release()
     page.wait_for_timeout(260)
     check('nessun comando respinto accodato né ripresa automatica', game.evaluate('S.day') == before and game.evaluate('S.speed===0'))
@@ -86,26 +87,26 @@ with sync_playwright() as pw:
     game.evaluate('gateLegacyImport')
     check('importazione Gioco ricontrolla la barriera dopo la lettura asincrona', game.evaluate('JSON.stringify(S)===gateImportBefore && SaveManager.readRaw()===gateImportRaw'))
     release()
-    check('sandbox DEV legittimo resta isolato e sincrono', game.evaluate("""() => {
-      const live=S,raw=SaveManager.readRaw(),result=MioCivEventTestV5.run('governo-fondazione','natural');
+    check('sandbox DEV legittimo resta isolato nel percorso asincrono', game.evaluate("""async () => {
+      const live=S,raw=SaveManager.readRaw(),result=await MioCivEventTestV5.runAsync('governo-fondazione','natural');
       return result.schema==='miociv-event-test/1.0'&&S===live&&SaveManager.readRaw()===raw&&
         !Operations.status().busy&&!SaveManager.status().blocked;
     }"""))
 
 
     fresh()
-    owned = page.evaluate("""() => MioCivOperations.runSync('chiamata-interna',lease=>{
+    owned = page.evaluate("""() => MioCivOperations.runAsync('chiamata-interna',async lease=>{
       const g=document.getElementById('gameFrame').contentWindow;
       const before=g.MioCivUnifiedGame.status().day;
       const external=g.MioCivUnifiedGame.tick();
-      g.MioCivUnifiedGame.tick(lease);
-      return {external,delta:g.MioCivUnifiedGame.status().day-before,save:g.MioCivUnifiedGame.flushSnapshot(lease)};
+      await g.MioCivUnifiedGame.tickAsync(lease);
+      return {external,delta:g.MioCivUnifiedGame.status().day-before,save:await g.MioCivUnifiedGame.flushSnapshotAsync(lease)};
     })""")
     check('lease interno autorizzato e ingresso esterno rifiutato', owned['accepted'] and owned['value']['external'] is False and owned['value']['delta'] == 1 and owned['value']['save'] is True)
-    check('lease contraffatto e scaduto respinti', game.evaluate("""() => {
+    check('lease contraffatto e scaduto respinti', game.evaluate("""async () => {
       const before=S.day;let fake=false,old=false;
-      try{tick({});}catch(e){fake=true;}
-      try{tick(parent.gateLease);}catch(e){old=true;}
+      try{await tickAsync({});}catch(e){fake=true;}
+      try{await tickAsync(parent.gateLease);}catch(e){old=true;}
       return fake&&old&&S.day===before;
     }"""))
 
@@ -120,14 +121,14 @@ with sync_playwright() as pw:
     hold()
     game.locator('[data-ration="'+ration+'"]').click()
     check('direttiva non modificata durante transazione', game.evaluate('S.rationPolicy') == old_ration)
-    check('parametri e risorse DEV bloccati prima degli effetti', game.evaluate("applyDeveloperSetup()===false && typeof applyDevResource()==='string'"))
-    check('configurazione, tentativi e albe DEV concorrenti respinti', game.evaluate("MioCivEventTestV5.advanceAgriculture()===false && MioCivEventTestV5.advanceChain().busy && MioCivEventTestV5.openChainDecision().busy"))
-    check('sandbox DEV non attivato durante transazione', game.evaluate("MioCivEventTestV5.run('governo-fondazione','natural').busy && !SaveManager.status().blocked"))
-    check('storage e cambio backend concorrenti respinti', game.evaluate("""() => {
+    check('parametri e risorse DEV bloccati prima degli effetti', game.evaluate("""(async()=>{return (await applyDeveloperSetupAsync()===false && await applyDevResourceAsync()===false);})()"""))
+    check('configurazione, tentativi e albe DEV concorrenti respinti', game.evaluate("""(async()=>{return (await MioCivEventTestV5.advanceAgricultureAsync()===false && (await MioCivEventTestV5.advanceChainAsync()).busy && (await MioCivEventTestV5.openChainDecisionAsync()).busy);})()"""))
+    check('sandbox DEV non attivato durante transazione', game.evaluate("""(async()=>{return ((await MioCivEventTestV5.runAsync('governo-fondazione','natural')).busy && !SaveManager.status().blocked);})()"""))
+    check('storage e cambio backend concorrenti respinti', game.evaluate("""async () => {
       const raw=SaveManager.readRaw();let isolate=false,restore=false;
       try{SaveManager.isolate();}catch(e){isolate=true;}
-      try{SaveManager.transact([[SaveManager.key,raw]]);}catch(e){restore=true;}
-      return isolate&&restore&&!save(true)&&SaveManager.readRaw()===raw;
+      try{await SaveManager.transactAsync([[SaveManager.key,raw]]);}catch(e){restore=true;}
+      return isolate&&restore&&!await saveAsync(true)&&SaveManager.readRaw()===raw;
     }"""))
     check('bridge e applicazione catalogo respinti', page.evaluate("""() => {
       const g=document.getElementById('gameFrame').contentWindow,pack=MioCivShell.exportProject();let blocked=false;
@@ -142,7 +143,7 @@ with sync_playwright() as pw:
 
     # Commit canonico reale sotto risolutore asincrono controllato: un solo consumo.
     fresh()
-    game.evaluate("""() => {
+    game.evaluate("""async () => {
       const e=structuredClone(S.unifiedCatalog.events.find(e=>e.id==='cucitura-pelli-primo-tentativo'));
       e.id='gate-test-event';e.title='Fixture coordinatore';e.delivery='decision';
       e.conditions=[{op:'state.check',param:'tempo.alba',compare:'gte',target:'global',value:1,context:''}];
@@ -150,7 +151,7 @@ with sync_playwright() as pw:
       e.choices=[{id:'consumare',label:'Consumare una unità',description:'Fixture sintetica',actions:[{op:'stock.wood.delta',target:'main',value:-1}]}];
       S.unifiedCatalog.events=[e];UnifiedCatalog44.clean(S.unifiedCatalog);
       S.eventLab.enabled=true;S.eventLab.lastActivationDay=0;S.eventLab.ledger={};S.regions.r1.wood=20;
-      if(!EventLab.evaluateNow())throw Error('Fixture decisione non attivata');
+      if(!await EventLab.evaluateNowAsync())throw Error('Fixture decisione non attivata');
       modalEvent();window.gateRaw=S.pending;window.gateCommitOriginal=EventLab.commitAsync;
       window.gateDecision=Operations.runAsync('decisione-controllata',lease=>{
         EventLab.commitAsync=(p,i,c)=>new Promise(resolve=>{window.gateFinishDecision=async()=>{
@@ -172,45 +173,45 @@ with sync_playwright() as pw:
     check('claim concluso e barriera rilasciata', game.evaluate("UnifiedEventDispatcher.claims.get(gateRaw)==='done' && !Operations.status().busy"))
 
     fresh()
-    game.evaluate("""() => {
+    game.evaluate("""async () => {
       const id='scoperta-prime-abitazioni',key='gate-discovery';
       S.eventLab.ledger[id]=EventSchedule59.pending(null,key,S.day);
-      S.pending={kind:'registry-discovery',eventId:id,ledgerId:id,occurrenceKey:key};save(true);
+      S.pending={kind:'registry-discovery',eventId:id,ledgerId:id,occurrenceKey:key};await saveAsync(true);
     }""")
     hold()
-    check('conferma scoperta bloccata durante transazione', game.evaluate('acknowledgeDiscovery()===false && !!S.pending'))
+    check('conferma scoperta bloccata durante transazione', game.evaluate("""(async()=>{return (await acknowledgeDiscoveryAsync()===false && !!S.pending);})()"""))
     release()
-    check('conferma scoperta sincrona e ledger persistente', game.evaluate("acknowledgeDiscovery()===true && !S.pending && JSON.parse(SaveManager.readRaw()).eventLab.ledger['scoperta-prime-abitazioni'].status==='done'"))
+    check('conferma scoperta sincrona e ledger persistente', game.evaluate("""(async()=>{return (await acknowledgeDiscoveryAsync()===true && !S.pending && JSON.parse(SaveManager.readRaw()).eventLab.ledger['scoperta-prime-abitazioni'].status==='done');})()"""))
 
     fresh()
     game.evaluate("""() => {
       S.devMode=true;S.devConfiguration={synthetic:true,appliedTo:'new',eventTarget:{id:TechnologyEngine.progressive.openingIds[0],origin:'atlas',preparationMode:'prepared'}};
     }""")
     before = game.evaluate('S.day')
-    check('avanzamento ordinario DEV usa albe reali con lease interno', game.evaluate('MioCivEventTestV5.advanceAgriculture()===true') and 1 <= game.evaluate('S.day')-before <= 7)
+    check('avanzamento ordinario DEV usa albe reali con lease interno', game.evaluate("""(async()=>{return (await MioCivEventTestV5.advanceAgricultureAsync()===true);})()""") and 1 <= game.evaluate('S.day')-before <= 7)
 
     fresh()
-    experimental = game.evaluate("""() => {
+    experimental = game.evaluate("""async () => {
       S.devMode=true;S.devConfiguration={synthetic:true,appliedTo:'new',eventTarget:{id:'conservazione-alimenti-primo-tentativo',origin:'atlas',preparationMode:'prepared'}};
       const e=S.unifiedCatalog.events.find(e=>e.id==='conservazione-alimenti-primo-tentativo');
       const action=e.choices.flatMap(c=>c.actions).find(a=>a.op==='technology.attempt.start');
       const r=TechnologyAttemptEngine.main(S);r.material=100;r.wood=100;S.priorities.artigianato=3;
       const start=TechnologyAttemptEngine.start(S,action.technology,action.method);
       if(!start.ok)return {start};
-      const day=S.day,result=MioCivEventTestV5.advanceChain();return {start,result,delta:S.day-day,persisted:JSON.parse(SaveManager.readRaw()).day===S.day};
+      const day=S.day,result=await MioCivEventTestV5.advanceChainAsync();return {start,result,delta:S.day-day,persisted:JSON.parse(SaveManager.readRaw()).day===S.day};
     }""")
     check('avanzamento sperimentale DEV con motore e salvataggio originali', experimental['start']['ok'] and experimental['result']['ok'] and experimental['delta'] == 1 and experimental['persisted'])
 
     fresh()
-    bridge = page.evaluate("""() => MioCivOperations.runSync('bridge-interno',lease=>{
+    bridge = page.evaluate("""() => MioCivOperations.runAsync('bridge-interno',async lease=>{
       const pack=MioCivShell.exportProject();pack.events.events[0].title+=' · fixture gate';
-      const applied=MioCivShell.ingest(pack,lease);
+      const applied=await MioCivShell.ingestAsync(pack,lease);
       return {applied,title:document.getElementById('gameFrame').contentWindow.MioCivUnifiedGame.currentProject().events.events[0].title};
     })""")
     check('bridge con lease applica realmente il catalogo', bridge['accepted'] and bridge['value']['applied'] and bridge['value']['title'].endswith('fixture gate'))
     page.evaluate("""() => {window.gateRestore=MioCivShell.importPortableFile({size:2,text:()=>new Promise(resolve=>{window.gateReadRelease=resolve;})});}""")
     check('ripristino mantiene la barriera durante la lettura asincrona', page.evaluate("MioCivOperations.status().busy && MioCivOperations.status().operation==='ripristino-completo'"))
-    check('albe bloccate durante preparazione del ripristino', game.evaluate('tick()===false'))
+    check('albe bloccate durante preparazione del ripristino', game.evaluate("""(async()=>{return (await tickAsync()===false);})()"""))
     page.evaluate("gateReadRelease('JSON non valido')")
     check('rilascio dopo errore di validazione del ripristino', page.evaluate('gateRestore') is False and page.evaluate('!MioCivOperations.status().busy'))
     check('catalogo ancora di 99 eventi', game.evaluate('S.unifiedCatalog.events.length===99'))

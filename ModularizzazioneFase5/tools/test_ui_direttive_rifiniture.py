@@ -14,7 +14,7 @@ with sync_playwright() as pw:
     assert game
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
-    result=game.evaluate("""() => {
+    result=game.evaluate("""async () => {
       const check=(v,m)=>{if(!v)throw Error(m);};const catalog=S.unifiedCatalog,techs=S.technologyCatalog;
       S=baseState('excel',null,'auto',40);S.unifiedCatalog=catalog;S.technologyCatalog=techs;S.origin.seen=true;mainMenuHide();closeModal();
       const a=S.regions.r1,b=S.regions.r2;b.pop=20;b.civ=CivEngine.createState(20);for(const r of [a,b]){r.ecology.deposits.sale={kind:'brine',stock:0,scoperto:true};CivEngine.ensure(r);}
@@ -34,7 +34,7 @@ with sync_playwright() as pw:
       check(panel.textContent.includes('Scorta di sale')&&panel.textContent.includes('Lavoro residuo'),'Stato produttivo perso');
       let el=panel.querySelector('[data-production-region=r1][data-production-setting=priority]');el.value='0';el.dispatchEvent(new Event('change',{bubbles:true}));check(a.saltProduction.priority===0,'Zero non salvato');
       el=document.querySelector('[data-production-region=r2][data-production-setting=priority]');check(el.value==='inherit','Seconda regione non eredita');
-      save();S=normalizeSave(JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local')));check(S.regions.r1.saltProduction.priority===0&&S.regions.r2.saltProduction?.priority===undefined,'Persistenza errata');
+      await saveAsync();S=normalizeSave(JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local')));check(S.regions.r1.saltProduction.priority===0&&S.regions.r2.saltProduction?.priority===undefined,'Persistenza errata');
       showDirective('costruzione');panel=document.querySelector('[data-unified-directive]');for(const scope of [panel.querySelector('section'),...panel.querySelectorAll('details[data-directive-region]')]){
         const headings=[...scope.querySelectorAll('.mc-directive-section > h4')].map(x=>x.textContent);
         check(headings.join('|')==='Come utilizzare il lavoro|Nuove costruzioni|Manutenzione degli edifici','Livelli confusi '+headings);

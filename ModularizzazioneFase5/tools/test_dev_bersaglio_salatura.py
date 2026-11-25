@@ -12,7 +12,7 @@ with sync_playwright() as pw:
     page.wait_for_function('() => {try{const s=window.MioCivShell?.status();return s?.gameReady&&s?.editorReady;}catch(e){return false;}}', polling=100)
     game = page.frame(name='gameFrame')
     assert game
-    result = game.evaluate("""() => {
+    result = game.evaluate("""async () => {
       const catalog=S.unifiedCatalog;
       const setup=(id,salt,food,mode='prepared')=>{
         S=baseState('excel',null,'auto',40);S.unifiedCatalog=catalog;S.devMode=true;S.origin.seen=true;
@@ -23,7 +23,7 @@ with sync_playwright() as pw:
         FoodLotEngine.sync(r);S.eventLab.enabled=true;mainMenuHide();closeModal();
       };
       const api=MioCivEventTestV5;
-      setup('salatura-primo-tentativo',2,10);
+      await setup('salatura-primo-tentativo',2,10);
       api.attemptNewScenario();
       if(S.pending||S.eventLab.ledger['sale-sapore-nuovo']?.status!=='done')throw Error('Informazione iniziale assente '+JSON.stringify(S.devConfiguration));
       if(api.chainStatus().chain!=='salatura'||api.chainStatus().entry!=='salatura-osservazione')throw Error('Stato catena sbagliato');
@@ -32,20 +32,20 @@ with sync_playwright() as pw:
       const next=api.openChainDecision();
       if(next.ok||S.pending||S.regions.r1.mealSaltExperience?.usedDays>0)throw Error('Esperienza creata dal preparatore');
       for(const [salt,food,word] of [[0,10,'sale solido'],[2,0,'alimento fresco']]){
-        setup('salatura-primo-tentativo',salt,food);
+        await setup('salatura-primo-tentativo',salt,food);
         const blocked=api.attemptNewScenario();
         if(S.pending||!blocked.reason.includes(word)||S.regions.r1.salt!==salt||S.regions.r1.food!==food)
           throw Error('Requisito creato o diagnosi assente '+JSON.stringify(blocked));
       }
-      setup('salatura-primo-tentativo',2,10,'natural');
+      await setup('salatura-primo-tentativo',2,10,'natural');
       api.attemptNewScenario();
       if(S.pending||api.chainStatus())throw Error('Preparazione nella modalità naturale');
-      setup('conservazione-alimenti-primo-tentativo',0,10);
+      await setup('conservazione-alimenti-primo-tentativo',0,10);
       const ordinary=api.attemptNewScenario();
       if(S.devConfiguration.scenarioPreparation.eventId!=='conservazione-alimenti-primo-tentativo'||
          (S.pending&&S.pending.eventId!=='conservazione-alimenti-primo-tentativo'))throw Error('Bersaglio precedente perso '+JSON.stringify(ordinary));
       if(api.chainStatus().entry!=='conservazione-alimenti-primo-tentativo')throw Error('Stato precedente alterato');
-      setup('salatura-primo-tentativo',2,20);
+      await setup('salatura-primo-tentativo',2,20);
       const r=S.regions.r1;r.wood=10;r.material=10;r.fibers=10;
       const e=TechnologyAttemptEngine;
       if(Object.keys(e.recipes['conservazione-alimenti']).length!==8||Object.keys(e.recipes['salatura-alimenti']).length!==6)

@@ -10,6 +10,7 @@ const UnifiedCatalog44={
  },
  current(){return S.unifiedCatalog;},
  install(input){
+  SaveManager.assertSynchronousContext();
   if(S.pending)throw Error('Completa la decisione obbligatoria prima di importare.');
   const checked=this.clean(input);
   if(checked.events.some(e=>e.mode==='registry'&&S.eventPack?.events?.some(x=>x.id===e.id)))throw Error('Conflitto con ID di eventi esterni.');

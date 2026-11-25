@@ -30,10 +30,10 @@ check('shell: nessuna lettura/scrittura diretta della chiave partita',
 
 FAULT = """() => {
  const manager=MioCivSaveManager;window.save01bBackend=manager.backend();
- manager.useBackend({read:k=>save01bBackend.read(k),remove:k=>save01bBackend.remove(k),
+ manager.useAsyncAdapter({read:async k=>await save01bBackend.read(k),remove:k=>save01bBackend.remove(k),
    write(){throw new DOMException('Quota sintetica SAVE-01B','QuotaExceededError');}});
 }"""
-RESTORE = 'MioCivSaveManager.useBackend(save01bBackend)'
+RESTORE = """MioCivSaveManager.useAsyncAdapter(null)"""
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(headless=True)
@@ -65,26 +65,29 @@ with sync_playwright() as pw:
     game = ready()
     baseline = game.evaluate('MioCivUnifiedGame.snapshot()')
     check('avvio catalogo canonico invariato', len(baseline['unifiedCatalog']['events']) == 99)
-    check('salvataggio ordinario', game.evaluate('S.morale=73;save(true)'))
+    check('salvataggio ordinario', game.evaluate("""(async()=>{S.morale=73;return await saveAsync(true)
+})()"""))
     game = reload()
     check('caricamento ordinario', game.evaluate('S.morale===73 && !SaveManager.status().blocked'))
 
     # Effetto differito durante la prima alba: il blocco di sette si arresta subito.
     initial_day=game.evaluate('S.day')
-    game.evaluate("""() => {
+    game.evaluate("""async () => {
       S.pending=null;S.expeditionReports=[];S.eventLab.enabled=false;
       S.eventLab.deferred=[{status:'pending',dueDay:S.day+1,eventId:'save01b',choiceId:'test',action:{op:'morale.delta',value:1}}];
-      ui.decisionChainActive=false;S.origin.seen=true;save(true);
+      ui.decisionChainActive=false;S.origin.seen=true;await saveAsync(true);
     }""")
     page.evaluate(FAULT)
-    game.evaluate('setSpeed(3);advance(7,true)')
+    game.evaluate("""(async()=>{setSpeed(3);return await advanceAsync(7,true)
+})()""")
     info = page.evaluate('MioCivSaveManager.status()')
-    check('blocco immediato delle albe', game.evaluate('S.day===%d && S.speed===0 && ticker===null' % (initial_day+1)))
-    game.evaluate('advance(7);setSpeed(3);tick()')
-    check('nessun ulteriore avanzamento durante errore', game.evaluate('S.day===%d && S.speed===0' % (initial_day+1)))
+    check('blocco immediato delle albe', game.evaluate('S.day===%d && S.speed===0 && ticker===null' % initial_day))
+    game.evaluate("""(async()=>{await advanceAsync(7);setSpeed(3);return await tickAsync()
+})()""")
+    check('nessun ulteriore avanzamento durante errore', game.evaluate('S.day===%d && S.speed===0' % initial_day))
     check('diagnostica originale e ultimo salvataggio', info['blocked'] and info['lastPersistedDay'] == initial_day and
           info['diagnostics'][-1]['name'] == 'QuotaExceededError' and
-          info['diagnostics'][-1]['operation'] == 'deferred' and info['diagnostics'][-1]['payloadBytes'] > 0)
+          info['diagnostics'][-1]['operation'] == 'alba' and info['diagnostics'][-1]['payloadBytes'] > 0)
     check('avviso persistente visibile', game.locator('#saveRecovery').is_visible())
     with page.expect_download() as downloaded:
         game.get_by_role('button', name='Esporta partita di emergenza', exact=True).click()
@@ -96,26 +99,28 @@ with sync_playwright() as pw:
     check('retry pubblica la copia senza rieseguire effetto', game.evaluate(
         'S.morale===JSON.parse(SaveManager.readRaw()).morale && S.eventLab.deferred[0].status==="done" && S.speed===0'))
     morale = game.evaluate('S.morale')
-    game.evaluate('EventLab.processDeferred()')
+    game.evaluate("""(async()=>{return (await EventLab.processDeferredAsync());})()""")
     check('nessuna duplicazione differita', game.evaluate('S.morale') == morale)
     check('rilevazione alba recuperata senza perdita o duplicazioni', game.evaluate(
         'S.metrics.history.filter(x=>x.day===S.day).length===1 && JSON.parse(SaveManager.readRaw()).metrics.history.at(-1).day===S.day'))
 
     page.evaluate(FAULT)
-    game.evaluate('S.regions.r1.wood=25;save(true)')
+    game.evaluate("""(async()=>{S.regions.r1.wood=25;return await saveAsync(true)
+})()""")
     check('modifiche dirette distinte dalle transazioni', page.evaluate('MioCivSaveManager.status().recoveryKind') == 'current')
     page.evaluate(RESTORE)
     retry_save()
     check('recupero dello stato RAM senza rollback parziale', game.evaluate('S.regions.r1.wood===25 && JSON.parse(SaveManager.readRaw()).regions.r1.wood===25'))
 
-    game.evaluate('S.save01bCircular=S;save(true)')
+    game.evaluate("""(async()=>{S.save01bCircular=S;return await saveAsync(true)
+})()""")
     check('errore di serializzazione distinto', page.evaluate('MioCivSaveManager.status().diagnostics.at(-1).category') == 'serialization')
     game.evaluate('delete S.save01bCircular')
     retry_save()
     check('recupero dopo errore di serializzazione', not page.evaluate('MioCivSaveManager.status().blocked'))
 
     # Fixture dichiarativa minima: dispatcher, commit e risorse sono quelli reali.
-    game.evaluate("""() => {
+    game.evaluate("""async () => {
       const e=structuredClone(S.unifiedCatalog.events.find(e=>e.id==='cucitura-pelli-primo-tentativo'));
       e.id='save01b-test';e.title='Fixture persistenza';e.delivery='decision';
       e.conditions=[{op:'state.check',param:'tempo.alba',compare:'gte',target:'global',value:1,context:''}];
@@ -124,24 +129,25 @@ with sync_playwright() as pw:
         actions:[{op:'stock.wood.delta',target:'main',value:-1}]}];delete e.effects;
       S.unifiedCatalog.events=[e];S.eventLab.ledger={};S.eventLab.enabled=true;
       S.eventLab.lastActivationDay=0;S.pending=null;S.expeditionReports=[];S.regions.r1.wood=20;
-      UnifiedCatalog44.clean(S.unifiedCatalog);save(true);
+      UnifiedCatalog44.clean(S.unifiedCatalog);await saveAsync(true);
     }""")
     page.evaluate(FAULT)
     check('registrazione fallita distinta da evento assente', game.evaluate(
-        "window.save01bTarget={id:'save01b-test'};!EventLab.evaluateNow(null,save01bTarget) && save01bTarget.persistenceError"))
+        """(async()=>{window.save01bTarget={id:'save01b-test'};return !await EventLab.evaluateNowAsync(null,save01bTarget) && save01bTarget.persistenceError
+})()"""))
     check('pending non pubblicato prima della scrittura', game.evaluate('!S.pending'))
     pending = page.evaluate('JSON.parse(MioCivSaveManager.emergency().raw).pending')
     check('evento recuperabile senza un secondo tiro', pending and pending['eventId'] == 'save01b-test')
     page.evaluate(RESTORE)
     retry_save()
     check('pending ripristinato dal payload', game.evaluate("S.pending?.eventId==='save01b-test'"))
-    check('rinvio dell’intero evento persistito', game.evaluate('SuspendedTrials.suspend()'))
+    check('rinvio dell’intero evento persistito', game.evaluate("""(async()=>{return (await SuspendedTrials.suspendAsync());})()"""))
     check('backup accetta decisioni rinviate senza choiceId', game.evaluate(
         '!!window.parent.MioCivPortableV4.checkGame(MioCivUnifiedGame.snapshot()) && S.suspendedTrials[0].choiceId===undefined'))
     game = reload()
     check('caricamento conserva rinvio e ledger', game.evaluate('!SaveManager.status().blocked && S.suspendedTrials.length===1 && !S.pending'))
     game.locator('#menuContinue').click()
-    resumed=game.evaluate('SuspendedTrials.resume(0)')
+    resumed=game.evaluate("""(async()=>{return (await SuspendedTrials.resumeAsync(0));})()""")
     check('ripresa del rinvio', resumed)
     page.evaluate(FAULT)
     game.locator('[data-choice="0"]').click()
@@ -160,13 +166,13 @@ with sync_playwright() as pw:
     # Il ripristino usa la shell reale; la guardia viene provata anche prima del reload.
     baseline['day'] = 21
     baseline['morale'] = 66
-    check('protezione iframe uscente', game.evaluate("""state => {
+    check('protezione iframe uscente', game.evaluate("""async state => {
       MioCivUnifiedGame.prepareRestore();
-      SaveManager.transact([[SaveManager.key,JSON.stringify(state)]]);
+      await SaveManager.transactAsync([[SaveManager.key,JSON.stringify(state)]]);
       const raw=SaveManager.readRaw();
       window.dispatchEvent(new Event('pagehide'));window.dispatchEvent(new Event('beforeunload'));
       document.dispatchEvent(new Event('visibilitychange'));
-      return !save(true)&&SaveManager.readRaw()===raw;
+      return !await saveAsync(true)&&SaveManager.readRaw()===raw;
     }""", baseline))
     game = reload()
     check('ripristino dello snapshot con catalogo completo', game.evaluate('S.day===21 && S.morale===66 && S.unifiedCatalog.events.length===99'))
@@ -179,7 +185,7 @@ with sync_playwright() as pw:
     check('ripristino completo dalla shell', game.evaluate('S.day===23 && S.morale===64'))
 
     # Nessuna nuova partita automatica sopra dati esistenti illeggibili.
-    game.evaluate("MioCivUnifiedGame.prepareRestore();SaveManager.transact([[SaveManager.key,'{corrotto']]);")
+    page.evaluate("""async()=>{await new Promise((yes,no)=>{const req=indexedDB.open('MioCiv-Game-State');req.onsuccess=()=>{const db=req.result,tx=db.transaction('snapshots','readwrite'),st=tx.objectStore('snapshots'),r=st.get('current');r.onsuccess=()=>st.put({...r.result,raw:'{corrotto'},'current');tx.oncomplete=()=>{db.close();yes()};tx.onabort=()=>no(tx.error);};});}""")
     game = reload(True)
     check('caricamento non valido in recupero senza sovrascrittura', game.evaluate(
         "S===null && SaveManager.status().loadState==='invalid' && SaveManager.readRaw()==='{corrotto'"))
@@ -194,35 +200,29 @@ with sync_playwright() as pw:
     page.wait_for_function('window.MioCivShell?.status().game?.day===23')
     check('ripristino da salvataggio illeggibile', page.evaluate('!MioCivSaveManager.status().blocked'))
 
-    check('ripristino fallito: rollback e diagnostica originali', page.evaluate("""() => {
-      const manager=MioCivSaveManager,backend=manager.backend(),before=manager.readRaw();let calls=0;
-      manager.useBackend({...backend,write(k,v){if(++calls===2)throw new DOMException('Ripristino negato','SecurityError');backend.write(k,v);}});
-      try{MioCivPortableV4.transact([[manager.key,before.replace('"morale":64','"morale":63')],['miociv-save01b-test','test']]);}
-      catch(error){if(error.name!=='SecurityError')throw error;}
-      const info=manager.status(),rolledBack=manager.readRaw()===before;
-      manager.useBackend(backend);
-      return rolledBack&&info.blocked&&info.diagnostics.at(-1).operation==='restore'&&
-        info.diagnostics.at(-1).name==='SecurityError'&&manager.retry();
-    }"""))
+    # Il nuovo journal è roll-forward: il backup conserva l'originale,
+    # una scrittura editoriale fallita resta recuperabile, non fa rollback cieco.
+    before=page.evaluate('MioCivShell.portablePreview()')
+    incoming=json.loads(json.dumps(before));incoming['game']['morale']=63
+    incoming['project']['events']['events'][0]['title']+=' · fixture journal'
+    incoming['game']['unifiedCatalog']['events'][0]['title']=incoming['project']['events']['events'][0]['title']
+    page.evaluate("""()=>{window.beforeSet=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='miociv.atlas-project.library/1.0')throw new DOMException('Ripristino negato','SecurityError');return beforeSet.call(this,k,v);};}""")
+    failed=page.evaluate("async archive=>MioCivShell.importPortableFile(new File([JSON.stringify(archive)],'backup.json',{type:'application/json'}))",incoming)
+    check('ripristino fallito: journal e originale recuperabili',not failed and page.evaluate("""async()=>{const raw=await MioCivOperations.async('export-test',owner=>MioCivRestoreRuntime.exportJournal(JSON.parse(document.getElementById('canonicalInitialProject').textContent).id,owner));const j=JSON.parse(raw);return MioCivSaveManager.status().restoreFenced&&j.phase==='pending'&&JSON.parse(j.game.before.raw).morale===64&&JSON.parse(j.game.after).morale===63;}"""))
+    page.evaluate('()=>{Storage.prototype.setItem=beforeSet;}');game=reload()
+    assert game.evaluate('S.morale===63 && !SaveManager.status().blocked')
     check('nessun errore JavaScript', not errors)
 
     denied_context = browser.new_context()
-    denied_html = HTML.replace(b'window.MioCivPortableV4=Object.freeze', b"""
-      window.save01bGood=MioCivSaveManager.backend();window.save01bWriteCount=0;
-      MioCivSaveManager.useBackend({read(){throw new DOMException('Accesso sintetico negato','SecurityError');},
-        write(){window.save01bWriteCount++;},remove(){}});
-      window.MioCivPortableV4=Object.freeze""", 1)
+    denied_context.add_init_script("Object.defineProperty(window,'indexedDB',{get(){throw new DOMException('Accesso sintetico negato','SecurityError')}})")
+    denied_html=HTML
     denied_context.route('**/*', lambda r: r.fulfill(body=denied_html, content_type='text/html')
                          if r.request.url == 'http://127.0.0.1/denied' else r.abort())
     denied = denied_context.new_page()
     denied.on('pageerror', lambda e: errors.append(str(e)))
     denied.goto('http://127.0.0.1/denied', wait_until='commit')
-    denied.wait_for_function('window.MioCivShell?.status().gameRecovery && window.MioCivShell.status().editorReady && !MioCivOperations.status().busy')
-    check('accesso negato al caricamento distinto e nessuna scrittura', denied.evaluate("""() => {
-      const info=MioCivSaveManager.status();return info.blocked&&info.loadState==='inaccessible'&&
-        info.diagnostics.at(-1).name==='SecurityError'&&save01bWriteCount===0&&
-        document.getElementById('gameFrame').contentWindow.MioCivUnifiedGame.snapshot()===null;
-    }"""))
+    denied.wait_for_function('!!document.getElementById("restoreRecoveryControls")')
+    check('accesso negato al caricamento distinto e nessuna scrittura',denied.evaluate("localStorage.getItem('miociv-v162-unified-pilot-local')===null && !document.getElementById('gameFrame').contentWindow.MioCivUnifiedGame") and 'Accesso sintetico negato' in denied.locator('#syncInfo').inner_text())
     check('nessun errore JavaScript in recupero senza partita', not errors)
     browser.close()
 

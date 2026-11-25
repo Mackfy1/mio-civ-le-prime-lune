@@ -376,7 +376,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     page.set_viewport_size({'width': 1280, 'height': 720})
 
     ui = game.evaluate("""async id => {
-        MioCivEventTestV5.prepare(id,'prepare');
+        await MioCivEventTestV5.prepareAsync(id,'prepare');
         document.getElementById('devSetupConfirmAgain').click();
         document.getElementById('devStartNew').click();
         document.getElementById('confirmNewWorld').click();await waitForMioCivOperation();
@@ -388,7 +388,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     print('PASS configuratore standard, dotazione e storia; tiro iniziale non pronto')
 
     manual_ui = game.evaluate("""async id => {
-        MioCivEventTestV5.prepare(id,'prepare');
+        await MioCivEventTestV5.prepareAsync(id,'prepare');
         document.querySelector('[data-dev-stock="material"]').value='0';
         document.getElementById('devSetupConfirmAgain').click();
         document.getElementById('devStartNew').click();
@@ -399,7 +399,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert manual_ui[:3] == [1,0,0] and 'manuali prioritari' in manual_ui[3], manual_ui
 
     helper = """id => {
-        window.makeHistoryTest = (mode, options={}) => {
+        window.makeHistoryTest = async (mode, options={}) => {
             const catalog = S.unifiedCatalog;
             S = baseState(options.brine?'excel':'procedurale',options.seed??'MC-MW186KXB-1WDD5','auto',options.population??40);
             S.unifiedCatalog = structuredClone(catalog);
@@ -442,13 +442,13 @@ with serve_candidate() as server, sync_playwright() as playwright:
             S.day = options.day??1;
             const before = {food:region.food,wood:region.wood,material:region.material,
                 animalMaterial:region.animalMaterial??0,fibers:region.fibers,pop:region.pop};
-            const target = MioCivEventTestV5.attemptNewScenario();
+            const target = await MioCivEventTestV5.attemptNewScenarioAsync();
             const r = S.regions.r1;
             const after = Object.fromEntries(Object.keys(before).map(key=>[key,r[key]??0]));
             return {target,report:S.devConfiguration.scenarioPreparation,day:S.day,before,after,
                 population:populations(),ledger:S.eventLab.ledger,practice:r.normalizedPractice,
                 ready:r.sewingProbability?.readyDay??null,pending:S.pending,
-                environment:EnvironmentEngine.read(S.environment,'r1')?.day,
+                environment:await await (await EnvironmentEngine.read(S.environment,'r1'))?.day,
                 lotDays:r.foodLots.map(lot=>lot.createdDay),demographyDay:S.demographySeason.startDay};
         };
     }"""
@@ -459,7 +459,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert not (natural.get('practice') or {}).get('recent')
     for options, reason in (({'population': 41}, 'Attrezzature'), ({'day': 2}, 'alba 1'),
                             ({'maxDay': 29}, 'requisito già soddisfatto')):
-        rejected = game.evaluate("options => makeHistoryTest('prepared',options)", options)
+        rejected = game.evaluate("""async options => await makeHistoryTest('prepared',options)""", options)
         assert rejected['day'] == options.get('day', 1)
         assert not rejected['report']['historicalFixture']
         assert any(reason in row['reason'] for row in rejected['report']['skipped']), rejected
@@ -485,7 +485,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert prepared['target']['status'] == 'not-eligible' and not prepared['pending'] and prepared['ready'] is None
     assert EVENT not in prepared['ledger']
     assert report['validation']['guards'][0]['status'] == 'non_soddisfatto'
-    assert game.evaluate('MioCivEventTestV5.attemptNewScenario()') is None
+    assert game.evaluate("""(async()=>{return (await MioCivEventTestV5.attemptNewScenarioAsync());})()""") is None
     print('PASS cronologia canonica, soglie del bridge, guardia non pronta e nessuna seconda attivazione')
     print([(r['id'],r['context'],r['actual']) for r in checks])
 
@@ -501,31 +501,31 @@ with serve_candidate() as server, sync_playwright() as playwright:
             before===JSON.stringify(r.normalizedPractice);
     }""", {'code': code, 'id': EVENT})
     assert duplicate
-    assert game.evaluate('save(true)')
+    assert game.evaluate("""(async()=>{return (await saveAsync(true));})()""")
     page=reload_candidate(page)
     game = page.frame(name='gameFrame')
     assert game
-    restored = game.evaluate("""() => ({practice:S.regions.r1.normalizedPractice,
+    restored = game.evaluate("""async () => ({practice:S.regions.r1.normalizedPractice,
         fixture:S.devConfiguration.scenarioPreparation.historicalFixture,day:S.day,
-        repeated:MioCivEventTestV5.attemptNewScenario()})""")
+        repeated:await MioCivEventTestV5.attemptNewScenarioAsync()})""")
     assert restored == {'practice': prepared['practice'], 'fixture': fixture, 'day': 30, 'repeated': None}
-    tick = game.evaluate("""() => {
-        tick();
-        return {day:S.day,weather:EnvironmentEngine.read(S.environment,'r1').day,
+    tick = game.evaluate("""async () => {
+        await tickAsync();
+        return {day:S.day,weather:await await (await EnvironmentEngine.read(S.environment,'r1')).day,
             sewing:S.regions.r1.sewingProbability?.lastProcessedDay};
     }""")
     assert tick == {'day': 31, 'weather': 31, 'sewing': 31}, tick
     print('PASS righe duplicate, scenario naturale, rollback, salvataggio, ricarica e tick reale 31')
 
     game.evaluate(helper, EVENT)
-    sewing = game.evaluate("""id => {
-        makeHistoryTest('prepared');
+    sewing = game.evaluate("""async id => {
+        await makeHistoryTest('prepared');
         // Isola la decisione canonica, senza cambiare le sue condizioni o azioni.
         S.unifiedCatalog.events=S.unifiedCatalog.events.filter(e=>e.id===id);
         S.origin.seen=true;
         S.priorities.artigianato=1;
         const start=structuredClone(S),random=Math.random,chance=SewingProbabilityEngine.chance,ready=SewingProbabilityEngine.ready;
-        function run(seed){
+        async function run(seed){
             S=structuredClone(start);
             let calls=0,rollIndex=null,threshold=null,roll=null,lastDraw=null,observedReady=false;
             Math.random=()=>{
@@ -540,13 +540,13 @@ with serve_candidate() as server, sync_playwright() as playwright:
                 return value;
             };
             SewingProbabilityEngine.ready=function(r){const result=ready.call(this,r);observedReady ||= result;return result;};
-            try{tick();}finally{Math.random=random;SewingProbabilityEngine.chance=chance;SewingProbabilityEngine.ready=ready;}
+            try{await tickAsync();}finally{Math.random=random;SewingProbabilityEngine.chance=chance;SewingProbabilityEngine.ready=ready;}
             return {rollIndex,threshold,roll,ready:observedReady,
                 event:S.pending?.eventId??null,day:S.day,state:S.regions.r1.sewingProbability};
         }
-        const negative=run(123456);
+        const negative=await run(123456);
         if(!negative.rollIndex||negative.ready)return {negative};
-        const positive=run(1);
+        const positive=await run(1);
         return {negative,positive};
     }""", EVENT)
     assert sewing['negative']['roll'] is not None, sewing
@@ -563,19 +563,19 @@ with serve_candidate() as server, sync_playwright() as playwright:
         button.click();await waitForMioCivOperation();
         return prior;
     }""")
-    resolved = game.evaluate("""id => {
+    resolved = game.evaluate("""async id => {
         const r=S.regions.r1,a=r.technologyAttempts['cucitura-pelli'].active;
         return {pending:!!S.pending,count:S.eventLab.ledger[id]?.count,method:a?.method,
-            stock:[r.animalMaterial,r.fibers],day:S.day,saved:save(true)};
+            stock:[r.animalMaterial,r.fibers],day:S.day,saved:await saveAsync(true)};
     }""", EVENT)
     assert not resolved['pending'] and resolved['count'] == 1 and resolved['method'] == 'holes-strip' and resolved['saved'], resolved
     assert all(abs(before-after-cost)<1e-8 for before,after,cost in zip(prior,resolved['stock'],[1.5,.5])), resolved
     page=reload_candidate(page)
     game = page.frame(name='gameFrame')
     assert game
-    assert game.evaluate("""id => S.eventLab.ledger[id]?.count===1 &&
+    assert game.evaluate("""async id => S.eventLab.ledger[id]?.count===1 &&
         S.regions.r1.technologyAttempts['cucitura-pelli'].active?.method==='holes-strip' &&
-        !MioCivEventTestV5.attemptNewScenario()""", EVENT)
+        !await MioCivEventTestV5.attemptNewScenarioAsync()""", EVENT)
     print('PASS scelta canonica, ledger unico e prova di cucitura attiva dopo ricarica')
 
     # Gli adattatori indipendenti procedono anche dopo un rollback.
@@ -586,7 +586,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
         ('prepared', 0, False, ['dev-work-history'], 101),
         ('prepared', 1000, True, ['storage-at-start'], 1),
     ]:
-        result = game.evaluate("""([mode,food,noWood]) => makeHistoryTest(mode,
+        result = game.evaluate("""async ([mode,food,noWood]) => await makeHistoryTest(mode,
             {id:'depositi-dedicati-osservazione',food,noWood})""", [mode, food, no_wood])
         assert result['day'] == day, result
         assert [a['id'] for a in result['report']['applied']] == expected, result
@@ -597,12 +597,12 @@ with serve_candidate() as server, sync_playwright() as playwright:
             assert result['target']['status'] == 'activated', result['target']
     print('PASS depositi e costruzione, finestra 90 albe e rollback indipendenti')
 
-    government = game.evaluate("""() => makeHistoryTest('prepared',{id:'governo-fondazione'})""")
+    government = game.evaluate("""async () => await makeHistoryTest('prepared',{id:'governo-fondazione'})""")
     assert government['day'] == 12 and government['target']['status'] == 'activated', government['target']
     assert government['environment'] == government['demographyDay'] == 12
-    government = game.evaluate("""() => makeHistoryTest('natural',{id:'governo-fondazione'})""")
+    government = game.evaluate("""async () => await makeHistoryTest('natural',{id:'governo-fondazione'})""")
     assert government['day'] == 1 and government['target']['status'] == 'not-eligible'
-    signal = game.evaluate("""() => makeHistoryTest('prepared',{id:'predatore-presso-campo'})""")
+    signal = game.evaluate("""async () => await makeHistoryTest('prepared',{id:'predatore-presso-campo'})""")
     assert signal['target']['status'] == 'unsupported' and 'motore di origine' in signal['target']['reason']
     assert not signal['report']['applied']
     print('PASS calendario sociale in due modalità e isolamento segnali nativi')
@@ -616,11 +616,11 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert 'Probabilità non superata' in schedule['denied']['reason']
     print('PASS schedulazione canonica 8%, estrazione distinta dalle condizioni')
 
-    manual = game.evaluate("makeHistoryTest('prepared',{empty:true,manual:['material']})")
+    manual = game.evaluate("""(async()=>{return (await makeHistoryTest('prepared',{empty:true,manual:['material']}));})()""")
     assert manual['day'] == 1 and manual['before'] == manual['after'], manual
     assert any('manuali prioritari' in row['reason'] for row in manual['report']['skipped'])
     for locked in (False, True):
-        aged = game.evaluate("""locked => makeHistoryTest('prepared',{
+        aged = game.evaluate("""async locked => await makeHistoryTest('prepared',{
             id:'conservazione-alimenti-primo-tentativo',manual:locked?['food']:[]})""", locked)
         assert aged['day'] == (1 if locked else 6), aged
         assert aged['target']['status'] == ('not-eligible' if locked else 'activated'), aged
@@ -629,11 +629,11 @@ with serve_candidate() as server, sync_playwright() as playwright:
         else:
             assert aged['report']['applied'][0]['days'] == 5
     # Risolve un popup canonico mantenendo tutti i 99 eventi.
-    game.evaluate("makeHistoryTest('prepared',{id:'conservazione-alimenti-primo-tentativo'})")
+    game.evaluate("""(async()=>{return (await makeHistoryTest('prepared',{id:'conservazione-alimenti-primo-tentativo'}));})()""")
     game.evaluate("""async () => {
         modalEvent();
         [...document.querySelectorAll('[data-choice]')].find(b=>b.textContent.includes('Chiudere il campione')).click();await waitForMioCivOperation();
-        save(true);
+        await saveAsync(true);
     }""")
     page=reload_candidate(page)
     game = page.frame(name='gameFrame')
@@ -644,8 +644,8 @@ with serve_candidate() as server, sync_playwright() as playwright:
     game.evaluate(helper, EVENT)
 
     crop_id = 'agri-germinazione-osservata'
-    no_crop = game.evaluate("id => makeHistoryTest('prepared',{id})", crop_id)
-    crop = game.evaluate("id => makeHistoryTest('prepared',{id,crop:true})", crop_id)
+    no_crop = game.evaluate("""async id => await makeHistoryTest('prepared',{id})""", crop_id)
+    crop = game.evaluate("""async id => await makeHistoryTest('prepared',{id,crop:true})""", crop_id)
     assert not no_crop['report']['applied']
     assert crop['target']['status'] == 'activated', crop
     assert crop['after']['food'] < crop['before']['food']
@@ -653,7 +653,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     # Il preparatore rende soddisfatti i requisiti, NON aggira la chance
     # del 15% dell'evento. Anche un tiro sfavorevole è un esito corretto.
     for brine in (False, True):
-        salt = game.evaluate("brine => makeHistoryTest('prepared',{id:'sale-tracce-acqua',brine})", brine)
+        salt = game.evaluate("""async brine => await makeHistoryTest('prepared',{id:'sale-tracce-acqua',brine})""", brine)
         assert salt['day'] == (5 if brine else 1), salt
         if brine:
             assert salt['report']['validation']['eligible'] is True, salt
@@ -674,8 +674,8 @@ with serve_candidate() as server, sync_playwright() as playwright:
       (e.id.startsWith('prime-abitazioni-')||e.id.startsWith('ripari-durevoli-'))&&!e.conditions.some(c=>c.param==='civ.ricerca_informazione')).map(e=>e.id)""")
     assert len(shelter_ids)==8
     for shelter_id in shelter_ids:
-        replay = game.evaluate("""id => {
-          const result=makeHistoryTest('prepared',{id,stock:100});
+        replay = game.evaluate("""async id => {
+          const result=await makeHistoryTest('prepared',{id,stock:100});
           const r=S.regions.r1,c=r.civ;
           const history=structuredClone(c.technologyExperience);
           EquipmentEngine.recordExperience(r,c,{craft:{infrastructureWork:{ripari:100}},dismantling:{removed:10},
@@ -704,28 +704,28 @@ with serve_candidate() as server, sync_playwright() as playwright:
             assert recovered<=spent*.30+1e-8
         print('PASS shelter', shelter_id, result['day'], history, result['target']['status'])
 
-    rejected = game.evaluate("""id => makeHistoryTest('prepared',{id,stock:0})""", shelter_ids[0])
+    rejected = game.evaluate("""async id => await makeHistoryTest('prepared',{id,stock:0})""", shelter_ids[0])
     assert rejected['day']==1 and rejected['before']==rejected['after'] and not rejected['report']['applied']
-    no_work = game.evaluate("""id => makeHistoryTest('prepared',{id,stock:100,noCraft:true})""", shelter_ids[0])
+    no_work = game.evaluate("""async id => await makeHistoryTest('prepared',{id,stock:100,noCraft:true})""", shelter_ids[0])
     assert no_work['day']==1 and no_work['before']==no_work['after'] and not no_work['report']['applied']
-    natural = game.evaluate("""id => makeHistoryTest('natural',{id,stock:100})""", shelter_ids[0])
+    natural = game.evaluate("""async id => await makeHistoryTest('natural',{id,stock:100})""", shelter_ids[0])
     assert natural['day']==1 and not natural['report']['applied']
 
     for shelter_id in shelter_ids:
         game.evaluate(helper, EVENT)
-        scheduled = game.evaluate("""id => {
-          const original=makeHistoryTest('prepared',{id,stock:100}), day=original.day;
+        scheduled = game.evaluate("""async id => {
+          const original=await makeHistoryTest('prepared',{id,stock:100}), day=original.day;
           const outcomes={};
           for(let i=0;i<300&&(!outcomes.pass||!outcomes.fail);i++){
             const seed='PR91-SHELTER-'+i;
             const roll=EventSchedule59.roll(seed,id,day);
             const key=roll<8?'pass':'fail';
             if(outcomes[key])continue;
-            const run=makeHistoryTest('prepared',{id,stock:100,seed});
+            const run=await makeHistoryTest('prepared',{id,stock:100,seed});
             if(run.day===day)outcomes[key]={status:run.target.status,reason:run.target.reason,
               seed,roll,hasLedger:Object.hasOwn(run.ledger,id)};
           }
-          if(outcomes.pass)makeHistoryTest('prepared',{id,stock:100,seed:outcomes.pass.seed});
+          if(outcomes.pass)await makeHistoryTest('prepared',{id,stock:100,seed:outcomes.pass.seed});
           return outcomes;
         }""", shelter_id)
         assert scheduled['pass']['status']=='activated' and scheduled['pass']['hasLedger'],(shelter_id,scheduled)
@@ -744,7 +744,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
           if(popup)button.click();await waitForMioCivOperation();
           const after=read();
           return {popup,pending:!!S.pending,ledger:S.eventLab.ledger[id],before,after,technology,
-            history:S.regions.r1.civ.technologyExperience,choiceId:option.id,actions:option.actions,saved:save(true)};
+            history:S.regions.r1.civ.technologyExperience,choiceId:option.id,actions:option.actions,saved:await saveAsync(true)};
         }""", shelter_id)
         assert committed['popup'] and not committed['pending'] and committed['saved'],committed
         assert committed['ledger']['status']=='done' and committed['ledger']['count']==1
@@ -759,15 +759,15 @@ with serve_candidate() as server, sync_playwright() as playwright:
         page=reload_candidate(page)
         game = page.frame(name='gameFrame')
         assert game
-        restored = game.evaluate("""([id,technology]) => ({ledger:S.eventLab.ledger[id],
+        restored = game.evaluate("""async ([id,technology]) => ({ledger:S.eventLab.ledger[id],
           history:S.regions.r1.civ.technologyExperience,events:S.unifiedCatalog.events.length,
-          tech:S.technologyProgress[technology],repeated:MioCivEventTestV5.attemptNewScenario()})""",
+          tech:S.technologyProgress[technology],repeated:await MioCivEventTestV5.attemptNewScenarioAsync()})""",
           [shelter_id,committed['technology']])
         assert restored=={'ledger':committed['ledger'],'history':committed['history'],'events':99,
                           'tech':committed['after'],'repeated':None}
-        continuation = game.evaluate("""id => {
+        continuation = game.evaluate("""async id => {
           const previous=S.day;
-          tick();
+          await tickAsync();
           return {day:S.day,previous,recorded:S.regions.r1.civ.technologyExperience.lastDayRecorded,
             count:S.eventLab.ledger[id]?.count};
         }""",shelter_id)
@@ -793,7 +793,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
         let ready=false;
         for(let k=0;k<300;k++){
           const seed='PR91-PROB-'+technology+'-'+k;
-          makeHistoryTest('prepared',{id:candidate.id,stock:200,seed});
+          await makeHistoryTest('prepared',{id:candidate.id,stock:200,seed});
           if(S.pending?.eventId===candidate.id){ready=true;break;}
         }
         if(!ready)throw Error('Scheduler non apre lo sblocco: '+technology);
@@ -843,7 +843,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
         let opened=false;
         for(let day=0;day<20;day++){
           if(S.pending){
-            if(S.pending.kind==='registry-discovery')acknowledgeDiscovery();
+            if(S.pending.kind==='registry-discovery')await acknowledgeDiscoveryAsync();
             else{ui.decisionChainActive=false;closeModal();modalEvent();
               const button=document.querySelector('[data-choice]');
               if(!button)throw Error('Decisione concorrente non risolvibile');
@@ -851,9 +851,9 @@ with serve_candidate() as server, sync_playwright() as playwright:
             }
           }
           const trace={id};
-          if(EventLab.evaluateNow(null,trace)){
+          if(await EventLab.evaluateNowAsync(null,trace)){
             if(S.pending?.eventId===id){opened=true;break;}
-            if(S.pending?.kind==='registry-discovery')acknowledgeDiscovery();
+            if(S.pending?.kind==='registry-discovery')await acknowledgeDiscoveryAsync();
             else if(S.pending){ui.decisionChainActive=false;closeModal();modalEvent();
               const b=document.querySelector('[data-choice]');if(b)b.click();await waitForMioCivOperation();}
           }
@@ -870,14 +870,14 @@ with serve_candidate() as server, sync_playwright() as playwright:
            S.eventLab.ledger[id]?.count!==1||
            JSON.stringify(S.technologyProgress[technology])!==JSON.stringify(snapshot))
           throw Error('Annuncio altera conoscenza o ledger: '+id);
-        if(!save(true))throw Error('Salvataggio annuncio fallito: '+id);
+        if(!await saveAsync(true))throw Error('Salvataggio annuncio fallito: '+id);
         const restored=load();
         if(restored.unifiedCatalog.events.length!==99||
            JSON.stringify(restored.eventLab.ledger[id])!==JSON.stringify(S.eventLab.ledger[id])||
            JSON.stringify(restored.technologyProgress[technology])!==JSON.stringify(snapshot))
           throw Error('Persistenza non verificata: '+id);
         const savedDay=S.day;
-        tick();
+        await tickAsync();
         if(S.day!==savedDay+1||S.eventLab.ledger[id].count!==1)throw Error('Prosecuzione non valida: '+id);
         discovered.push({id,technology,day:savedDay,progress:snapshot.progress,
           ledger:structuredClone(S.eventLab.ledger[id]),knowledge:snapshot});
@@ -918,7 +918,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
           acquired:projects.acquired.map(r=>r.technology),fibers:S.regions.r1.fibers};
       };
     }""")
-    game.evaluate("makeHistoryTest('prepared',{id:'conservazione-alimenti-primo-tentativo'})")
+    game.evaluate("""(async()=>{return (await makeHistoryTest('prepared',{id:'conservazione-alimenti-primo-tentativo'}));})()""")
     # Prima di scegliere una prova non deve esistere alcun esperimento attivo.
     # «Lasciare passare l’aria» ora AVVIA il metodo air: non usarlo come rinvio.
     assert game.evaluate("S.pending?.eventId==='conservazione-alimenti-primo-tentativo' && !S.regions.r1.technologyAttempts['conservazione-alimenti'].active")
@@ -930,12 +930,12 @@ with serve_candidate() as server, sync_playwright() as playwright:
         before===JSON.stringify(S);
     }""")
     opening = game.evaluate("[S.regions.r1.material,S.regions.r1.food]")
-    game.evaluate("chooseTechnology('Chiudere il campione')")
+    game.evaluate("""(async()=>{return (await chooseTechnology('Chiudere il campione'));})()""")
     helper_chain = game.evaluate("() => [chooseTechnology.toString(),techSnapshot.toString()]")
     def reload_chain():
         global game,page
         before = game.evaluate("techSnapshot()")
-        assert game.evaluate("save(true)")
+        assert game.evaluate("""(async()=>{return (await saveAsync(true));})()""")
         page=reload_candidate(page)
         game = page.frame(name='gameFrame')
         assert game
@@ -958,18 +958,18 @@ with serve_candidate() as server, sync_playwright() as playwright:
       const result=TechnologyAttemptEngine.start(S,'conservazione-alimenti','sealed');
       return !result.ok&&JSON.stringify(S)===before;
     }""")
-    assert game.evaluate("""() => {
+    assert game.evaluate("""async () => {
       const r=S.regions.r1,pop=r.pop;
       r.pop=0;
-      const before=JSON.stringify(S),result=MioCivEventTestV5.advanceChain();
+      const before=JSON.stringify(S),result=await MioCivEventTestV5.advanceChainAsync();
       const unchanged=before===JSON.stringify(S);
       r.pop=pop;
       return !result.ok&&unchanged;
     }""")
     stock = game.evaluate("JSON.stringify([S.regions.r1.foodLots,S.regions.r1.material,S.regions.r1.wood])")
     for i in range(attempt['duration']):
-        assert not game.evaluate("MioCivEventTestV5.openChainDecision().ok")
-        advanced = game.evaluate("MioCivEventTestV5.advanceChain()")
+        assert not game.evaluate("""(async()=>{return ((await MioCivEventTestV5.openChainDecisionAsync()).ok);})()""")
+        advanced = game.evaluate("""(async()=>{return (await MioCivEventTestV5.advanceChainAsync());})()""")
         assert advanced['ok'] and advanced['workUsed']==0
         assert advanced['phase']==('active' if i<attempt['duration']-1 else 'done-unreviewed')
     assert game.evaluate("JSON.stringify([S.regions.r1.foodLots,S.regions.r1.material,S.regions.r1.wood])")==stock
@@ -983,20 +983,20 @@ with serve_candidate() as server, sync_playwright() as playwright:
       const before=JSON.stringify(S),r=TechnologyAttemptEngine.start(S,'conservazione-alimenti','sealed');
       return !r.ok&&JSON.stringify(S)===before;
     }""")
-    opened = game.evaluate("MioCivEventTestV5.openChainDecision()")
+    opened = game.evaluate("""(async()=>{return (await MioCivEventTestV5.openChainDecisionAsync());})()""")
     assert opened['ok'] and opened['eventId']=='conservazione-alimenti-esito', opened
-    game.evaluate("""() => {
+    game.evaluate("""async () => {
       const event=S.unifiedCatalog.events.find(e=>e.id===S.pending.eventId);
-      return chooseTechnology(event.choices.find(c=>c.id==='rinviare').label);
+      return await chooseTechnology(event.choices.find(c=>c.id==='rinviare').label);
     }""")
     reviewed = reload_chain()
     assert reviewed['chain']['phase']=='done-reviewed' and reviewed['unreviewed']==0 and reviewed['events']==99
     assert reviewed['ledger']['conservazione-alimenti-esito']['count']==1
     assert reviewed['tracks']['attempts'][0]['reviewed'] and not reviewed['acquired']
-    assert game.evaluate("""!MioCivEventTestV5.advanceChain().ok && !MioCivEventTestV5.openChainDecision().ok""")
-    resumed = game.evaluate("""() => {
+    assert game.evaluate("""(async()=>{return (!(await MioCivEventTestV5.advanceChainAsync()).ok && !(await MioCivEventTestV5.openChainDecisionAsync()).ok);})()""")
+    resumed = game.evaluate("""async () => {
       const previous=S.day;
-      tick();
+      await tickAsync();
       return {previous,day:S.day,count:S.eventLab.ledger['conservazione-alimenti-esito'].count};
     }""")
     assert resumed['day']==resumed['previous']+1 and resumed['count']==1
@@ -1004,11 +1004,11 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert result['outcome']=='useful' and branch=='fermentazione'
     consolidation='conservazione-consolidamento-'+branch
     assert not reviewed['tracks']['confirmed'][branch]
-    denied = game.evaluate("""id => {
+    denied = game.evaluate("""async id => {
       const event=S.unifiedCatalog.events.find(e=>e.id===id),trace={id};
       const before=JSON.stringify(S.eventLab.ledger);
       const preview=EventLabRules.preview(event,{day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()});
-      return {eligible:preview.eligible,activated:EventLab.evaluateNow(null,trace),
+      return {eligible:preview.eligible,activated:await EventLab.evaluateNowAsync(null,trace),
         unchanged:before===JSON.stringify(S.eventLab.ledger)};
     }""", consolidation)
     assert denied=={'eligible':False,'activated':False,'unchanged':True}
@@ -1024,9 +1024,9 @@ with serve_candidate() as server, sync_playwright() as playwright:
           choice.click();await waitForMioCivOperation();
           interruptions.push(event);
         }else{
-          const opened=MioCivEventTestV5.openChainDecision();
+          const opened=await MioCivEventTestV5.openChainDecisionAsync();
           if(opened.ok)break;
-          tick();
+          await tickAsync();
         }
       }
       return {day:S.day,pending:S.pending?.eventId,interruptions,food:S.regions.r1.food,
@@ -1079,12 +1079,12 @@ with serve_candidate() as server, sync_playwright() as playwright:
     game.evaluate("""helpers => {
       [window.chooseTechnology,window.techSnapshot]=helpers.map(src=>eval('('+src+')'));
     }""",helper_chain)
-    assert game.evaluate('i => SuspendedTrials.resume(i)',saved_sample[0])
+    assert game.evaluate("""async i => await SuspendedTrials.resumeAsync(i)""",saved_sample[0])
     assert game.evaluate("""choices => {
       const select=document.querySelector('[data-sample-family]');
       return !!select&&choices.__shared_food__===select.value;
     }""",saved_sample[1])
-    game.evaluate("chooseTechnology('Chiudere il campione')")
+    game.evaluate("""(async()=>{return (await chooseTechnology('Chiudere il campione'));})()""")
     assert game.evaluate("Boolean(S.regions.r1.technologyAttempts['conservazione-alimenti'].active)"), repetition
     second=reload_chain()
     assert second['chain']['phase']=='active', (repetition,second['chain'])
@@ -1092,14 +1092,14 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert second['tracks']['active']['sample']['quality']==96
     assert game.evaluate("S.regions.r1.foodLots.find(l=>l.quality===94)?.quantity")==8
     for i in range(second['tracks']['active']['duration']):
-        step=game.evaluate("MioCivEventTestV5.advanceChain()")
+        step=game.evaluate("""(async()=>{return (await MioCivEventTestV5.advanceChainAsync());})()""")
         assert step['ok'],step
     unreviewed=reload_chain()
     assert unreviewed['chain']['phase']=='done-unreviewed'
     assert [a['outcome'] for a in unreviewed['tracks']['attempts']]==['useful','useful']
     assert [a['branch'] for a in unreviewed['tracks']['attempts']]==[branch,branch]
     assert unreviewed['tracks']['confirmed'][branch] and branch not in unreviewed['acquired']
-    assert game.evaluate("MioCivEventTestV5.openChainDecision().eventId")=='conservazione-alimenti-esito'
+    assert game.evaluate("""(async()=>{return ((await MioCivEventTestV5.openChainDecisionAsync()).eventId);})()""")=='conservazione-alimenti-esito'
     # Dopo due prove utili, il motore presenta il metodo confermato:
     # la scelta rinviare e' mostrata come «Continua» (non un nuovo tentativo).
     game.evaluate("chooseTechnology('Continua')")
@@ -1107,7 +1107,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert confirmed['chain']['phase']=='confirmed' and all(a['reviewed'] for a in confirmed['tracks']['attempts'])
     assert game.evaluate("S.eventLab.preservationResumeDay===S.day+20")
     assert game.evaluate("ProjectCenter.compare('0','1').includes('Osservazioni presenti solo in questa prova')")
-    assert not game.evaluate("MioCivEventTestV5.openChainDecision().ok")  # stessa alba
+    assert not game.evaluate("""(async()=>{return ((await MioCivEventTestV5.openChainDecisionAsync()).ok);})()""")  # stessa alba
     next_event=game.evaluate("""async id => {
       for(let i=0;i<8;i++){
         if(S.pending?.eventId===id)return id;
@@ -1117,9 +1117,9 @@ with serve_candidate() as server, sync_playwright() as playwright:
           if(!choice)break;
           choice.click();await waitForMioCivOperation();
         }else{
-          const opened=MioCivEventTestV5.openChainDecision();
+          const opened=await MioCivEventTestV5.openChainDecisionAsync();
           if(opened.ok)return opened.eventId;
-          tick();
+          await tickAsync();
         }
       }
       return S.pending?.eventId;
@@ -1148,9 +1148,9 @@ with serve_candidate() as server, sync_playwright() as playwright:
     }""",discovery_id)
     print('PASS scoperta alimentare unica',consolidation)
     game.evaluate(helper, EVENT)
-    game.evaluate("makeHistoryTest('natural',{id:'conservazione-alimenti-primo-tentativo'})")
-    assert game.evaluate("""MioCivEventTestV5.chainStatus()===null &&
-      !MioCivEventTestV5.advanceChain().ok && !MioCivEventTestV5.openChainDecision().ok""")
+    game.evaluate("""(async()=>{return (await makeHistoryTest('natural',{id:'conservazione-alimenti-primo-tentativo'}));})()""")
+    assert game.evaluate("""(async()=>{return (MioCivEventTestV5.chainStatus()===null &&
+      !(await MioCivEventTestV5.advanceChainAsync()).ok && !(await MioCivEventTestV5.openChainDecisionAsync()).ok);})()""")
     print('PASS MVP conservazione',result['outcome'], result['branch'])
 
     def verify_announcement(technology):
@@ -1160,7 +1160,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
           for(let i=0;i<24;i++){
             if(S.pending?.eventId===id)break;
             if(S.pending){
-              if(S.pending.kind==='registry-discovery'){acknowledgeDiscovery();continue;}
+              if(S.pending.kind==='registry-discovery'){await acknowledgeDiscoveryAsync();continue;}
               const e=S.unifiedCatalog.events.find(x=>x.id===S.pending.eventId);
               const noop=e?.choices.find(c=>!c.actions?.length);
               ui.decisionChainActive=false;closeModal();modalEvent();
@@ -1168,7 +1168,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
               const button=noop?buttons.find(b=>b.textContent.includes(noop.label)):buttons[0];
               if(!button)break;
               button.click();await waitForMioCivOperation();
-            }else if(!EventLab.evaluateNow(null,{id}))tick();
+            }else if(!await EventLab.evaluateNowAsync(null,{id}))await tickAsync();
           }
           const known=structuredClone(S.technologyProgress[technology]);
           if(S.pending?.eventId!==id||S.pending.kind!=='registry-discovery')return {known,pending:S.pending?.eventId};
@@ -1181,7 +1181,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
         }""",[event_id,technology])
         assert check.get('popup') and check['same'] and check['known']['discovered'] and check['events']==99,check
         assert check['ledger']['status']=='done' and check['ledger']['count']==1
-        assert game.evaluate("save(true)")
+        assert game.evaluate("""(async()=>{return (await saveAsync(true));})()""")
         page=reload_candidate(page)
         game=page.frame(name='gameFrame')
         game.evaluate("""helpers => {
@@ -1190,35 +1190,35 @@ with serve_candidate() as server, sync_playwright() as playwright:
         restored=game.evaluate("""([id,technology])=>({ledger:S.eventLab.ledger[id],
           known:S.technologyProgress[technology],events:S.unifiedCatalog.events.length})""",[event_id,technology])
         assert restored=={k:check[k] for k in ('ledger','known','events')}
-        continued=game.evaluate("""id=>{const day=S.day;tick();return S.day===day+1&&S.eventLab.ledger[id].count===1;}""",event_id)
+        continued=game.evaluate("""async id=>{const day=S.day;await tickAsync();return S.day===day+1&&S.eventLab.ledger[id].count===1;}""",event_id)
         assert continued
         print('PASS annuncio E2E', event_id,check['known']['discoveredDay'])
         return check
 
-    start_deposit=game.evaluate("""() => makeHistoryTest('prepared',{
+    start_deposit=game.evaluate("""async () => await makeHistoryTest('prepared',{
       id:'depositi-dedicati-consolidamento',food:1000,fibers:8})""")
     assert start_deposit['pending']['eventId']=='depositi-dedicati-osservazione',start_deposit
     assert start_deposit['report']['eventId']=='depositi-dedicati-osservazione'
     assert start_deposit['target']['id']=='depositi-dedicati-consolidamento'
     def choose_id(choice_id):
-        game.evaluate("""id => {
+        game.evaluate("""async id => {
           const event=S.unifiedCatalog.events.find(e=>e.id===S.pending?.eventId);
           const choice=event?.choices.find(c=>c.id===id);
           if(!choice)throw Error('ID scelta canonica assente: '+id);
           const label=id==='rinviare'&&EventLab.foodDiscoveryReady(event)?'Continua':choice.label;
-          return chooseTechnology(label);
+          return await chooseTechnology(label);
         }""",choice_id)
 
     def finish_deposit():
         for _ in range(15):
-            step=game.evaluate("MioCivEventTestV5.advanceChain()")
+            step=game.evaluate("""(async()=>{return (await MioCivEventTestV5.advanceChainAsync());})()""")
             assert step['ok'],step
             if step['phase']=='done-unreviewed':
                 break
         assert step['phase']=='done-unreviewed'
         state=reload_chain()
         assert state['unreviewed']==1 and state['events']==99
-        assert game.evaluate("MioCivEventTestV5.openChainDecision().eventId")=='depositi-dedicati-secondo-tentativo'
+        assert game.evaluate("""(async()=>{return ((await MioCivEventTestV5.openChainDecisionAsync()).eventId);})()""")=='depositi-dedicati-secondo-tentativo'
         return state
 
     choose_id('coprire')
@@ -1234,14 +1234,14 @@ with serve_candidate() as server, sync_playwright() as playwright:
           for(let i=0;i<30;i++){
             if(S.pending?.eventId===id)return id;
             if(S.pending){
-              if(S.pending.kind==='registry-discovery'){acknowledgeDiscovery();continue;}
+              if(S.pending.kind==='registry-discovery'){await acknowledgeDiscoveryAsync();continue;}
               ui.decisionChainActive=false;closeModal();modalEvent();
               const choice=document.querySelector('[data-choice]');
               if(!choice)break;
               choice.click();await waitForMioCivOperation();
             }else{
-              if(MioCivEventTestV5.openChainDecision().ok&&S.pending?.eventId===id)return id;
-              if(!S.pending)tick();
+              if((await MioCivEventTestV5.openChainDecisionAsync()).ok&&S.pending?.eventId===id)return id;
+              if(!S.pending)await tickAsync();
             }
           }
           return S.pending?.eventId;
@@ -1263,27 +1263,27 @@ with serve_candidate() as server, sync_playwright() as playwright:
     verify_announcement('depositi-dedicati')
 
     game.evaluate(helper, EVENT)
-    game.evaluate("""() => {
-      makeHistoryTest('prepared');
+    game.evaluate("""async () => {
+      await makeHistoryTest('prepared');
       S.origin.seen=true;
       S.priorities.artigianato=1;
       const original=Math.random;
       let seed=1;
       Math.random=()=>{seed=seed*16807%2147483647;return (seed-1)/2147483646;};
-      try{tick();}finally{Math.random=original;}
+      try{await tickAsync();}finally{Math.random=original;}
     }""")
     next_chain_event(EVENT)
     choose_id('forare')
     def finish_sewing():
         for _ in range(10):
-            step=game.evaluate("MioCivEventTestV5.advanceChain()")
+            step=game.evaluate("""(async()=>{return (await MioCivEventTestV5.advanceChainAsync());})()""")
             assert step['ok'],step
             if step['phase']=='done-unreviewed':
                 break
         assert step['phase']=='done-unreviewed'
         state=reload_chain()
         assert state['unreviewed']==1 and state['events']==99
-        assert game.evaluate("MioCivEventTestV5.openChainDecision().eventId")=='cucitura-pelli-esito'
+        assert game.evaluate("""(async()=>{return ((await MioCivEventTestV5.openChainDecisionAsync()).eventId);})()""")=='cucitura-pelli-esito'
         return state
     first_sewing=finish_sewing()
     assert first_sewing['tracks']['attempts'][0]['outcome']=='partial'
@@ -1306,9 +1306,9 @@ with serve_candidate() as server, sync_playwright() as playwright:
     for branch, first_choice, repeat_choice in (
         ('essiccazione','aria','sollevare'),('affumicatura','focolare','distanza')):
         game.evaluate(helper, EVENT)
-        conditions = game.evaluate("""branch => {
+        conditions = game.evaluate("""async branch => {
           for(let i=0;i<80;i++){
-            makeHistoryTest('prepared',{id:'conservazione-alimenti-primo-tentativo',
+            await makeHistoryTest('prepared',{id:'conservazione-alimenti-primo-tentativo',
               seed:'PR91-BATCH-'+i,fibers:5});
             const region=S.regions.r1;
             if(branch==='affumicatura'){
@@ -1335,11 +1335,11 @@ with serve_candidate() as server, sync_playwright() as playwright:
             if branch=='affumicatura':
                 assert attempt['sample']['category']=='meat'
             for _ in range(attempt['duration']):
-                assert game.evaluate("MioCivEventTestV5.advanceChain().ok")
+                assert game.evaluate("""(async()=>{return ((await MioCivEventTestV5.advanceChainAsync()).ok);})()""")
             completed=reload_chain()
             assert completed['tracks']['usefulResults'][branch]==number
             assert completed['tracks']['confirmed'][branch]==(number==2)
-            assert game.evaluate("MioCivEventTestV5.openChainDecision().eventId")=='conservazione-alimenti-esito'
+            assert game.evaluate("""(async()=>{return ((await MioCivEventTestV5.openChainDecisionAsync()).eventId);})()""")=='conservazione-alimenti-esito'
         choose_id('rinviare')
         next_chain_event('conservazione-consolidamento-'+branch)
         assert game.evaluate("S.pending?.kind==='registry-discovery'")
@@ -1359,10 +1359,10 @@ with serve_candidate() as server, sync_playwright() as playwright:
             assert game.evaluate("FoodLotEngine.methodKnown('firePreserved')")
 
     game.evaluate(helper, EVENT)
-    game.evaluate("makeHistoryTest('natural',{id:'conservazione-alimenti-primo-tentativo'})")
+    game.evaluate("""(async()=>{return (await makeHistoryTest('natural',{id:'conservazione-alimenti-primo-tentativo'}));})()""")
     saline = game.evaluate("""async () => {
       ui.decisionChainActive=false;closeModal();
-      MioCivEventTestV5.prepare('sale-nuova-pratica','prepare');
+      await MioCivEventTestV5.prepareAsync('sale-nuova-pratica','prepare');
       document.getElementById('devSetupConfirmAgain').click();
       document.getElementById('devStartNew').click();
       document.getElementById('worldMode').value='excel';
@@ -1375,7 +1375,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
           EventSchedule59.assess(event,S.eventLab.ledger[event.id],S.day,seed).eligible);
         if(!seed)throw Error('Nessun seed favorevole per evento salino');
         S.world.seed=seed;
-        if(!EventLab.evaluateNow(null,{id:event.id}))throw Error('Dispatcher salino non attivato');
+        if(!await EventLab.evaluateNowAsync(null,{id:event.id}))throw Error('Dispatcher salino non attivato');
       }
       const r=SaltEvaporationEngine.main(S);
       return {region:r?.id,pop:populations(),pending:S.pending?.eventId,events:S.unifiedCatalog.events.length,
@@ -1399,13 +1399,13 @@ with serve_candidate() as server, sync_playwright() as playwright:
     }""")
     assert queued['queued'] and queued['queued']['method']=='fuoco' and not queued['active'],queued
     for i in range(2):
-        started=game.evaluate("""() => {
+        started=game.evaluate("""async () => {
           const before=SaltEvaporationEngine.main(S),wood=before.wood,
             queued=before.saltResearch.queued;
           if(!queued||queued.method!=='fuoco')throw Error('Prova al fuoco non prenotata');
           // Il turno ordinario impegna coorti di Artigianato per il costo reale.
           S.priorities.artigianato=Math.max(1,S.priorities.artigianato||0);
-          tick();
+          await tickAsync();
           const r=SaltEvaporationEngine.main(S),active=r?.saltResearch.active;
           return {active,queued:r?.saltResearch.queued,woodUsed:wood-r.wood,
             work:r?.civ?.last?.workByActivity?.provaEvaporazione??null,
@@ -1418,7 +1418,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
         # La variazione netta del legname include anche la raccolta ordinaria: il costo
         # della prova e' attestato dall'addebito interno e dal lavoro contabilizzato.
         assert started['work']>=2-1e-8,started
-        status=game.evaluate("""() => {
+        status=game.evaluate("""async () => {
           const steps=[];
           // Lo scenario con lavoro reale puo' avere altre attivita' di calendario:
           // il preparatore DEV rifiuta correttamente di saltare quelle albe.
@@ -1427,7 +1427,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
           for(let d=0;d<10&&SaltEvaporationEngine.main(S).saltResearch.active;d++){
             const enabled=S.eventLab.enabled;
             S.eventLab.enabled=false;
-            try{tick();}finally{S.eventLab.enabled=enabled;}
+            try{await tickAsync();}finally{S.eventLab.enabled=enabled;}
             const r=SaltEvaporationEngine.main(S);
             steps.push({day:S.day,phase:r.saltResearch.active?'active':'done-unreviewed'});
           }
@@ -1455,10 +1455,10 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert game.evaluate("S.pending?.kind==='registry-discovery'")
     game.evaluate("acknowledgeDiscovery()")
     assert game.evaluate("SaltEvaporationEngine.known(S)")
-    salt_before = game.evaluate("""() => ({research:SaltEvaporationEngine.main(S).saltResearch,
+    salt_before = game.evaluate("""async () => ({research:SaltEvaporationEngine.main(S).saltResearch,
       known:SaltEvaporationEngine.known(S),
       ledger:Object.fromEntries(Object.entries(S.eventLab.ledger).filter(([id])=>id.startsWith('sale-'))),
-      day:S.day,events:S.unifiedCatalog.events.length,saved:save(true)})""")
+      day:S.day,events:S.unifiedCatalog.events.length,saved:await saveAsync(true)})""")
     assert salt_before['known'] and salt_before['saved'],salt_before
     expected_ledger={'sale-tracce-acqua':1,'sale-prove-acqua':2,
                      'sale-residuo-prove':2,'sale-procedimento':1}
@@ -1477,9 +1477,9 @@ with serve_candidate() as server, sync_playwright() as playwright:
     }""", helper_chain)
 
     game.evaluate(helper, EVENT)
-    game.evaluate("""() => {
+    game.evaluate("""async () => {
       for(let i=0;i<25;i++){
-        makeHistoryTest('prepared',{id:'semi-dimenticati',seed:'PR91-AGRI-'+i,food:1000});
+        await makeHistoryTest('prepared',{id:'semi-dimenticati',seed:'PR91-AGRI-'+i,food:1000});
         const r=S.regions.r1,model=EXCEL_REGION_MODEL.regions.r1;
         if(Object.values(BotanicalForaging.regionSpecies(r,model)).some(Boolean)){
           S.priorities={raccolta:1,caccia:0,artigianato:0,estrazione:0};
@@ -1494,12 +1494,12 @@ with serve_candidate() as server, sync_playwright() as playwright:
       for(let i=0;i<85;i++){
         if(S.pending?.eventId==='agri-germogli')break;
         if(S.pending){
-          if(S.pending.kind==='registry-discovery'){acknowledgeDiscovery();continue;}
+          if(S.pending.kind==='registry-discovery'){await acknowledgeDiscoveryAsync();continue;}
           ui.decisionChainActive=false;closeModal();modalEvent();
           const choice=document.querySelector('[data-choice]');
           if(!choice)break;
           choice.click();await waitForMioCivOperation();
-        }else if(!MioCivEventTestV5.openChainDecision().ok)tick();
+        }else if(!(await MioCivEventTestV5.openChainDecisionAsync()).ok)await tickAsync();
       }
       return {day:S.day,pending:S.pending?.eventId,events:S.unifiedCatalog.events.length,
         observed:S.regions.r1.civ.botanicalObservationDays};
@@ -1517,9 +1517,9 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert planted and planted['ok'],planted
     next_chain_event('agri-germinazione-osservata')
     assert game.evaluate("acknowledgeDiscovery()")
-    agri_before=game.evaluate("""() => ({history:S.regions.r1.agricultureExperience,
+    agri_before=game.evaluate("""async () => ({history:S.regions.r1.agricultureExperience,
       ledger:Object.fromEntries(Object.entries(S.eventLab.ledger).filter(([id])=>['agri-germogli','semi-dimenticati','agri-germinazione-osservata'].includes(id))),
-      events:S.unifiedCatalog.events.length,saved:save(true)})""")
+      events:S.unifiedCatalog.events.length,saved:await saveAsync(true)})""")
     assert agri_before['saved'] and len(agri_before['ledger'])==3 and agri_before['history']['germinations']
     assert all(row['count']==1 and row['status']=='done' for row in agri_before['ledger'].values())
     page=reload_candidate(page)
@@ -1573,10 +1573,10 @@ with serve_candidate() as server, sync_playwright() as playwright:
         const due=Object.values(r.fieldCrops||{}).some(f=>
           f.age===TerritorialCrops.species[f.speciesId].growthDays-1);
         if(due&&!seen['agri-tempo-mietitura']){
-          if(!MioCivEventTestV5.waitForAgriculturalHarvest())break;
-        }else if(!MioCivEventTestV5.advanceAgriculture())break;
+          if(!await MioCivEventTestV5.waitForAgriculturalHarvestAsync())break;
+        }else if(!await MioCivEventTestV5.advanceAgricultureAsync())break;
       }
-      return {...state(),saved:save(true),ledger:Object.fromEntries(expected.map(id=>[id,S.eventLab.ledger[id]??null]))};
+      return {...state(),saved:await saveAsync(true),ledger:Object.fromEntries(expected.map(id=>[id,S.eventLab.ledger[id]??null]))};
     }""")
     print('AGRI continuazione', {k:agricultural_run.get(k) for k in ('day','pop','seen','sown','tech','pending')})
     assert len(agricultural_run['seen'])==10, {k:agricultural_run.get(k) for k in ('day','pop','seen','tech','pending')}
@@ -1620,7 +1620,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
         ordinary.locator('#tutorialSkip').click()
         ordinary.wait_for_function('!parent.MioCivOperations.status().busy')
     while ordinary.evaluate('S.day<30 && !S.pending'):
-        ordinary.evaluate('advance(1)')
+        ordinary.evaluate("""(async()=>{return (await advanceAsync(1));})()""")
     conservation = ordinary.evaluate("""() => ({day:S.day,event:S.pending?.eventId,
         preparation:S.devConfiguration?.scenarioPreparation??null})""")
     assert conservation['event'] == 'conservazione-alimenti-primo-tentativo', conservation
@@ -1672,13 +1672,13 @@ with serve_candidate() as server, sync_playwright() as playwright:
       } finally {window.confirm=original;}
     }""")
     resources_before = game.evaluate("JSON.stringify([devRegion().foodLots,S.devResourceLog])")
-    assert game.evaluate("save(true)")
+    assert game.evaluate("""(async()=>{return (await saveAsync(true));})()""")
     page=reload_candidate(page)
     game=page.frame(name='gameFrame')
     assert game and game.evaluate("JSON.stringify([devRegion().foodLots,S.devResourceLog])")==resources_before
     print('PASS Gestione risorse DEV, lotti distinti, qualità preservata e ricarica')
     # Reconstruct the reported two attempts as a presentation fixture, then use the real Projects UI.
-    game.evaluate("""() => {
+    game.evaluate("""async () => {
       const t='conservazione-alimenti',r=devRegion(),track=TechnologyAttemptEngine.ensure(r,t);
       const base={status:'done',technology:t,actualDuration:7,workCompleted:0,workRequired:0,
         cost:{wood:.8,fiber:.2,material:0,animal:0,food:.9},
@@ -1692,7 +1692,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
       ];
       track.lastAttemptReviewed=false;
       S.devMode=false;
-      save(true);
+      await saveAsync(true);
     }""")
     for width in (1280, 390):
         page.set_viewport_size({'width': width, 'height': 780})
@@ -1724,7 +1724,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert not errors,errors
     print('PASS DIARIO-01, esiti distinti e salvataggio, tabella a 1280 e 390 px')
     # Controlled stocks, real policy engine, real export/import and native storage.
-    treatment = game.evaluate("""() => {
+    treatment = game.evaluate("""async () => {
       mainMenuHide();closeModal();
       const r=devRegion();
       r.foodLots=[];r.wood=1;
@@ -1745,7 +1745,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
       other.storagePriorities=DedicatedStorageEngine.priorityOrder(['meat']);
       send();
       if(other.pop!==4||other.foodPreservation.rootsTubers!=='fresh'||other.storagePriorities[0]!=='meat')throw Error('Direttiva sovrascritta dai rinforzi');
-      const result=FoodLotEngine.preserveSurplus(r,100,S.settings,EnvironmentEngine.read(S.environment,r.id),S);
+      const result=FoodLotEngine.preserveSurplus(r,100,S.settings,await EnvironmentEngine.read(S.environment,r.id),S);
       showPolicies();
       return {region:r.id,other:other.id,result,lots:r.foodLots,
         applications:r.foodPreservationExperience.applications,observations:S.foodPreservationObservations};
@@ -1774,7 +1774,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert game.evaluate("ids => S.regions[ids[0]].foodPreservation.rootsTubers==='firePreserved' && S.regions[ids[1]].foodPreservation.rootsTubers==='fresh'",
                          [treatment['region'],treatment['other']])
     assert any(lot.get('treated') and lot['method']=='fresh' for lot in treatment['lots'])
-    assert game.evaluate("save(true)")
+    assert game.evaluate("""(async()=>{return (await saveAsync(true));})()""")
     with page.expect_download() as downloaded:
         game.evaluate("exportGame()")
     exported = downloaded.value.path()
@@ -1792,7 +1792,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     game.evaluate("ids => S.regions[ids[1]].foodPreservation.rootsTubers='firePreserved'",
                   [treatment['region'],treatment['other']])
     game.evaluate("id => S.regions[id].storagePriorities=DedicatedStorageEngine.priorityOrder(['seedsGrains'])",treatment['other'])
-    assert game.evaluate("save(true)")
+    assert game.evaluate("""(async()=>{return (await saveAsync(true));})()""")
     with page.expect_event('framenavigated',predicate=lambda frame: frame==page.main_frame):
         page.locator('#portableFile').set_input_files(str(backup_path))
     page.wait_for_function("() => window.MioCivShell?.status().gameReady && window.MioCivShell?.status().editorReady && !window.MioCivOperations.status().busy",polling=100)
@@ -1831,10 +1831,11 @@ with serve_candidate() as server, sync_playwright() as playwright:
       return {src:src.id,dst:dst.id,food:travel.cargo.food,need:moveFoodNeed(travel.people,travel.travelDays)};
     }""")
     assert journey['food']==30 and journey['need']<30
-    assert game.evaluate("save(true)")
+    assert game.evaluate("""(async()=>{return (await saveAsync(true));})()""")
     with page.expect_download() as travel_backup:
         page.locator('#exportPortable').click()
-    game.evaluate("S.migrations=[];save(true)")
+    game.evaluate("""(async()=>{S.migrations=[];return await saveAsync(true)
+})()""")
     with page.expect_event('framenavigated',predicate=lambda frame: frame==page.main_frame):
         page.locator('#portableFile').set_input_files(str(travel_backup.value.path()))
     page.wait_for_function("() => window.MioCivShell?.status().gameReady && window.MioCivShell?.status().editorReady && !window.MioCivOperations.status().busy",polling=100)

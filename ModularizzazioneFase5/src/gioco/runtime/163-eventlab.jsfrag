@@ -1,6 +1,6 @@
 // SAVE-01C.2.3a: gli yield sono confini di persistenza, non nuovi effetti.
 const PersistenceFlow={
- sync(iterator){let step=iterator.next();while(!step.done){const q=step.value;
+ sync(iterator){SaveManager.assertSynchronousContext?.();let step=iterator.next();while(!step.done){const q=step.value;
    if(q.stage){S=q.stage;step=iterator.next(true);continue;}
    let value;
    try{value=q.call?q.call():SaveManager.commit(q.state,q.operation,q.onRetry);}
@@ -222,11 +222,13 @@ const EventLab={
   },
   status(){const st=this.state(),n=Object.values(st.ledger).reduce((s,r)=>s+(Array.isArray(r?.history)?r.history.length:r?.status==='done'?1:0),0);return st.pack.drafts.length+' eventi · '+n+' occorrenze concluse · '+(st.enabled?'attivi':st.pack.schema===EventLabRules.schema?'non ancora attivati':'solo anteprima v0.1');},
  install(){throw Error('Usa Importa catalogo unificato v5.9: il JSON laboratorio separato non è più modificabile.');},
- enable(){
+ enable(){return PersistenceFlow.sync(this.enableFlow());},
+ enableAsync(lease=null){return OrdinaryCommands.run('eventlab-enable',()=>this.enableFlow(),null,lease);},
+ *enableFlow(){
   if(S.pending)throw Error('Completa prima la scelta obbligatoria.');
   const st=this.state();if(st.pack.schema!==EventLabRules.schema)throw Error('JSON 0.1 compatibile solo in anteprima. Esporta 0.2 dall’Atlante v4.3.');
   st.enabled=!st.enabled;
-  if(!save(true)){st.enabled=!st.enabled;throw Error('Salvataggio attivazione fallito.');}
+  if(!(yield* ordinarySaveFlow(true))){st.enabled=!st.enabled;throw Error('Salvataggio attivazione fallito.');}
   return st.enabled;
  },
  evaluateNow(forceEventId=null,target=null){return PersistenceFlow.sync(this.evaluateNowFlow(forceEventId,target));},
@@ -624,7 +626,13 @@ const OrdinaryCommands=(()=>{
  }
  function listen(type,selector,flow){document.addEventListener(type,async function(e){
    if(e.target.closest?.(selector)){e.stopImmediatePropagation();await run('comando-'+type,()=>flow.call(this,e),e.target);}
-   else PersistenceFlow.sync(flow.call(this,e));
+   else if(SaveManager.status().backend!=='indexedDB')PersistenceFlow.sync(flow.call(this,e));
+   else {
+    // Un listener non corrispondente può soltanto leggere/renderizzare.
+    const live=S;try{S=structuredClone(live);const step=flow.call(this,e).next();
+     if(!step.done||JSON.stringify(S)!==JSON.stringify(live))throw Error('Listener sincrono mutante non autorizzato: '+type);
+    }finally{S=live;}
+   }
   });}
  document.addEventListener('focusin',e=>remember(e.target),true);
  return Object.freeze({run,listen,reconcile});
@@ -796,6 +804,7 @@ function normalizeSave(o){if(!o.extraction)o.extraction={materiali:1,argilla:0,p
  return o;
 }
 function load(){
+ SaveManager.assertSynchronousContext();
  const validate=o=>window.parent.MioCivPortableV4.checkGame(o);
  const loaded=SaveManager.read(validate);
  if(!['missing','valid'].includes(loaded.kind))return null;
@@ -819,7 +828,7 @@ async function loadAsync(lease){
   let state=loaded.state;
   if(loaded.kind==='missing'){raw=await SaveManager.readRawAsync('miociv-v110-social-local',lease);if(raw!==null){state=JSON.parse(raw);validate(state);}}
   GameInitialization.phase('normalizing');
-  if(!state)return GameInitialization.withWorld(()=>baseState());
+  if(!state)return GameInitialization.withWorld(()=>{const candidate=baseState();return GameInitialization.withCandidate(candidate,()=>normalizeSave(candidate));});
   const candidate=structuredClone(state);
   return GameInitialization.withWorld(()=>{const result=normalizeSave(candidate);validate(result);return result;});
  }catch(error){SaveManager.loadFailure(error,raw);return null;}

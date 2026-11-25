@@ -21,20 +21,21 @@ with sync_playwright() as pw:
     game.evaluate('window.timeCatalog=structuredClone(S.unifiedCatalog);window.timeTech=structuredClone(S.technologyCatalog);window.trueRandom=Math.random')
     page.evaluate('window.localTimeBackend=MioCivSaveManager.backend()')
     def fresh():
-        page.evaluate('MioCivSaveManager.useAsyncAdapter(null);MioCivSaveManager.useBackend(localTimeBackend)')
-        game.evaluate('''() => {pause();Math.random=trueRandom;S=baseState('excel');S.speed=0;S.origin.seen=true;
+        page.evaluate("""(async()=>{MioCivSaveManager.useAsyncAdapter(null);return MioCivSaveManager.useAsyncAdapter(localTimeBackend)
+})()""")
+        game.evaluate("""async () => {pause();Math.random=trueRandom;S=baseState('excel');S.speed=0;S.origin.seen=true;
           S.unifiedCatalog=structuredClone(timeCatalog);S.technologyCatalog=structuredClone(timeTech);S.eventLab.enabled=false;
           ui.previousSpeed=null;ui.resumeOnClose=false;ui.reportOpen=false;ui.decisionChainActive=false;
-          mainMenuHide();closeModal();MetricsEngine.capture();save(true);renderAll();
+          mainMenuHide();closeModal();MetricsEngine.capture();await saveAsync(true);renderAll();
           window.rngCount=0;let seed=13579;Math.random=()=>{rngCount++;seed=(seed*16807)%2147483647;return seed/2147483647;};
-        }''')
+        }""")
     def track(fail_at=0, delayed=False):
-        page.evaluate('''({failAt,delayed}) => {
+        page.evaluate("""({failAt,delayed}) => {
           window.writes=[];window.releases=[];
           const b=localTimeBackend;
-          const write=(k,v)=>{const n=writes.length+1;writes.push(v);if(n===failAt)throw new DOMException('Guasto temporale controllato','QuotaExceededError');b.write(k,v);};
-          MioCivSaveManager.useAsyncAdapter({read:k=>b.read(k),write:(k,v)=>delayed?new Promise((yes,no)=>releases.push(()=>{try{write(k,v);yes();}catch(e){no(e);}})):write(k,v)});
-        }''',{'failAt':fail_at,'delayed':delayed})
+          const write=async (k,v)=>{const n=writes.length+1;writes.push(v);if(n===failAt)throw new DOMException('Guasto temporale controllato','QuotaExceededError');await b.write(k,v);};
+          MioCivSaveManager.useAsyncAdapter({read:async k=>await b.read(k),write:async (k,v)=>delayed?new Promise((yes,no)=>releases.push(async ()=>{try{await write(k,v);yes();}catch(e){no(e);}})):await write(k,v)});
+        }""",{'failAt':fail_at,'delayed':delayed})
     def release_one():page.evaluate('releases.shift()()')
     def settled():page.wait_for_function('!MioCivOperations.status().busy')
     def retry():
@@ -47,22 +48,23 @@ with sync_playwright() as pw:
     check('clic singola alba effettiva con salvataggio finale',game.evaluate('S.day===2 && JSON.parse(SaveManager.readRaw()).day===2'))
     fresh()
     # Stessi motori, stessi valori casuali, cadenza e payload delle scritture.
-    parity=game.evaluate('''async()=>{
-      const base=structuredClone(S),backend=SaveManager.backend();let syncWrites=[],seed=241;
-      const random=()=>{rngCount++;seed=seed*16807%2147483647;return seed/2147483647;};Math.random=random;rngCount=0;
-      SaveManager.useBackend({read:k=>backend.read(k),write(k,v){syncWrites.push(v);backend.write(k,v);}});
-      advance(3);const sync=JSON.stringify(S),syncRolls=rngCount;
-      S=structuredClone(base);seed=241;rngCount=0;let asyncWrites=[];
-      SaveManager.useBackend(backend);SaveManager.useAsyncAdapter({read:k=>backend.read(k),write(k,v){asyncWrites.push(v);backend.write(k,v);}});
+    parity=game.evaluate("""async()=>{
+      const base=structuredClone(S),backend=SaveManager.backend(),random=Math.random;
+      let seed=241;const seeded=()=>{rngCount++;seed=seed*16807%2147483647;return seed/2147483647;};Math.random=seeded;rngCount=0;
+      const ram=SaveManager.isolate();let sync,syncRolls,syncWrites;
+      try{S=structuredClone(base);advance(3);sync=JSON.stringify(S);syncRolls=rngCount;syncWrites=ram.writes();}finally{ram.close();S=structuredClone(base);}
+      seed=241;rngCount=0;const revision=backend.status().session.revision;let asyncWrites=[];
+      SaveManager.useAsyncAdapter({read:k=>backend.read(k),async write(k,v){asyncWrites.push(v);await backend.write(k,v);}});
       await advanceAsync(3);
-      const result={same:JSON.stringify(S)===sync,rolls:rngCount===syncRolls,writes:JSON.stringify(syncWrites)===JSON.stringify(asyncWrites),count:asyncWrites.length,day:S.day};
-      SaveManager.useAsyncAdapter(null);return result;
-    }''')
-    check('parita integrale sync/async su tre albe',parity['same'] and parity['rolls'] and parity['writes'])
-    check('cadenza originale: un solo salvataggio finale senza eventi',parity['count']==1 and parity['day']==4)
+      const result={same:JSON.stringify(S)===sync,rolls:rngCount===syncRolls,writes:asyncWrites.at(-1)===sync,count:asyncWrites.length,revisionDelta:backend.status().session.revision-revision,syncWrites,day:S.day};
+      SaveManager.useAsyncAdapter(null);Math.random=random;return result;
+    }""")
+    check('parita integrale RAM sync/IDB async su tre albe',parity['same'] and parity['rolls'] and parity['writes'])
+    check('tre commit per alba, nessun salvataggio finale duplicato',parity['count']==3 and parity['revisionDelta']==3 and parity['syncWrites']==1 and parity['day']==4)
     fresh();track(delayed=True)
     game.locator('#weekBtn').click()
-    check('blocco multialba realmente elaborato prima del save finale',game.evaluate('S.day===8 && Operations.status().busy'))
+    page.wait_for_function('releases.length===1')
+    check('alba candidata non pubblicata prima del commit',game.evaluate('S.day===1 && Operations.status().busy'))
     before=game.evaluate('S.day')
     game.locator('#weekBtn').click()
     check('doppio clic respinto senza altre albe',game.evaluate('S.day')==before and page.evaluate('releases.length===1'))
@@ -73,13 +75,13 @@ with sync_playwright() as pw:
     game.locator('#pauseBtn').click()
     check('pausa disponibile con lease ancora attivo',game.evaluate('S.speed===0 && Operations.status().busy && Operations.status().stopRequested && ui.previousSpeed===null && !ui.resumeOnClose'))
     release_one();settled()
-    check('completamento del solo blocco gia elaborato',game.evaluate('S.day===8 && S.speed===0 && ticker===null') and page.evaluate('writes.length===1'))
+    check('completamento del solo blocco gia elaborato',game.evaluate('S.day===2 && S.speed===0 && ticker===null') and page.evaluate('writes.length===1'))
     fresh();track(delayed=True)
     game.evaluate('setSpeed(5)')
     page.wait_for_function('releases.length===1')
     day=game.evaluate('S.day');page.wait_for_timeout(520)
     check('due intervalli reali durante save senza sovrapposizione',game.evaluate('S.day')==day and page.evaluate('releases.length===1'))
-    release_one();settled();page.evaluate('MioCivSaveManager.useAsyncAdapter(null)')
+    release_one();settled();day=game.evaluate('S.day');page.evaluate('MioCivSaveManager.useAsyncAdapter(null)')
     page.wait_for_timeout(60)
     check('nessun recupero degli intervalli perduti',game.evaluate('S.day')==day)
     game.evaluate('pause()');page.wait_for_timeout(280)
@@ -97,11 +99,11 @@ with sync_playwright() as pw:
     }''')
     track(delayed=True)
     game.evaluate('() => {window.eventAdvance=advanceAsync(7);}')
-    check('commit evento intermedio mantiene il lease',game.evaluate('S.day===2 && !S.pending && Operations.status().busy'))
-    game.evaluate('pause()');release_one();page.wait_for_function('releases.length===1')
+    page.wait_for_function('releases.length===1')
+    check('commit evento mantiene alba e decisione sulla candidata',game.evaluate('S.day===1 && !S.pending && Operations.status().busy'))
+    game.evaluate('pause()');release_one();settled()
     check('arresto su evento senza alba successiva',game.evaluate("S.day===2 && S.pending?.eventId==='time-fixture' && S.speed===0"))
-    release_one();settled()
-    check('ledger unico e cadenza intermedia piu finale',game.evaluate("S.eventLab.ledger['time-fixture'].count===1 && S.pending.eventId==='time-fixture'") and page.evaluate('writes.length===2'))
+    check('ledger unico e singolo commit atomico dell’alba',game.evaluate("S.eventLab.ledger['time-fixture'].count===1 && S.pending.eventId==='time-fixture'") and page.evaluate('writes.length===1'))
     page.evaluate('MioCivSaveManager.useAsyncAdapter(null)')
     game.locator('[data-choice="0"]').click();settled()
     check('risoluzione narrativa dopo pausa non riavvia il tempo',game.evaluate('!S.pending && S.speed===0 && ticker===null'))
@@ -129,25 +131,25 @@ with sync_playwright() as pw:
     track(fail_at=1)
     game.evaluate('() => {window.failedAdvance=advanceAsync(7);}')
     page.wait_for_function('MioCivSaveManager.status().blocked && !MioCivOperations.status().busy')
-    failed=game.evaluate('({day:S.day,rolls:rngCount,food:S.regions.r1.food})')
-    check('errore intermedio ferma il blocco senza save finale',failed['day']==2 and page.evaluate('writes.length===1'))
+    failed=game.evaluate('({day:S.day,rolls:rngCount,food:JSON.parse(SaveManager.emergency().raw).regions.r1.food})')
+    check('errore intermedio ferma il blocco senza save finale',failed['day']==1 and page.evaluate('writes.length===1'))
     check('emergenza conserva la conseguenza elaborata',game.evaluate("JSON.parse(SaveManager.emergency().raw).eventLab.deferred[0].status==='done'"))
     retry()
     check('retry intermedio senza nuova alba o nuovi tiri',game.evaluate('S.day===2 && rngCount')==failed['rolls'] and game.evaluate("S.eventLab.deferred[0].status==='done' && S.regions.r1.food") == failed['food'])
     fresh();track(fail_at=1)
     game.locator('#weekBtn').click();page.wait_for_function('MioCivSaveManager.status().blocked && !MioCivOperations.status().busy')
-    final=game.evaluate('({day:S.day,rolls:rngCount,food:S.regions.r1.food})')
-    check('errore finale conserva le sette albe gia elaborate',final['day']==8 and page.evaluate('writes.length===1'))
+    final=game.evaluate('({day:S.day,rolls:rngCount,food:JSON.parse(SaveManager.emergency().raw).regions.r1.food})')
+    check('errore sulla prima alba ferma il blocco senza pubblicazione',final['day']==1 and page.evaluate('writes.length===1'))
     retry()
-    check('retry finale non riesegue motori',game.evaluate('S.day===8 && rngCount')==final['rolls'] and game.evaluate('S.regions.r1.food')==final['food'])
+    check('retry finale non riesegue motori',game.evaluate('S.day===2 && rngCount')==final['rolls'] and game.evaluate('S.regions.r1.food')==final['food'])
     fresh()
     game.evaluate("S.eventLab.deferred=[{id:'prior',eventId:'fixture',choiceId:'a',dueDay:2,status:'pending',action:{op:'morale.delta',value:1}}]")
-    track(fail_at=2);game.evaluate('() => {window.afterPrior=advanceAsync(1);}')
+    track(fail_at=2);game.evaluate('() => {window.afterPrior=advanceAsync(2);}')
     page.wait_for_function('MioCivSaveManager.status().blocked && !MioCivOperations.status().busy')
     snapshot=game.evaluate('JSON.stringify(S)');rolls=game.evaluate('rngCount')
     check('commit precedente confermato non annullato',game.evaluate("S.day===2 && S.eventLab.deferred[0].status==='done' && JSON.parse(SaveManager.readRaw()).eventLab.deferred[0].status==='done'"))
     retry()
-    check('recupero dopo commit precedente senza effetti doppi',game.evaluate('rngCount')==rolls and game.evaluate("S.eventLab.deferred.filter(x=>x.status==='done').length===1 && S.day===2"))
+    check('recupero dopo commit precedente senza effetti doppi',game.evaluate('rngCount')==rolls and game.evaluate("S.eventLab.deferred.filter(x=>x.status==='done').length===1 && S.day===3"))
     fresh();track(delayed=True)
     old=game.evaluate('S.priorities.caccia');game.locator('[data-p="caccia"]').select_option('4')
     check('direttiva reale prepara copia non pubblicata',game.evaluate('S.priorities.caccia')==old and game.evaluate('Operations.status().busy'))
@@ -168,8 +170,8 @@ with sync_playwright() as pw:
     chosen='2' if control.input_value()!='2' else '1'
     game.evaluate('window.beforeDirective=JSON.stringify(S)')
     page.evaluate("""() => {window.syncWrites=0;window.asyncWrites=0;const b=localTimeBackend;
-      MioCivSaveManager.useBackend({read:k=>b.read(k),write(k,v){syncWrites++;b.write(k,v);}});
-      MioCivSaveManager.useAsyncAdapter({read:k=>b.read(k),write(k,v){asyncWrites++;b.write(k,v);}});
+      MioCivSaveManager.useAsyncAdapter({read:async k=>await b.read(k),async write(k,v){syncWrites++;await b.write(k,v);}});
+      MioCivSaveManager.useAsyncAdapter({read:async k=>await b.read(k),async write(k,v){asyncWrites++;await b.write(k,v);}});
     }""")
     control.select_option(chosen);settled()
     check('costruzione usa soltanto il backend asincrono senza scritture indirette',page.evaluate('syncWrites===0 && asyncWrites===1') and game.evaluate('JSON.stringify(S)!==beforeDirective'))
@@ -182,7 +184,8 @@ with sync_playwright() as pw:
     fresh();track(delayed=True)
     game.evaluate('WorkTutorial.show(6)')
     game.locator('[data-work-tutorial="observe"]').click()
-    check('alba della guida usa il percorso temporale asincrono reale',game.evaluate('S.day===2 && Operations.status().busy') and page.evaluate('releases.length===1'))
+    page.wait_for_function('releases.length===1')
+    check('alba della guida usa il percorso temporale asincrono reale senza pubblicazione anticipata',game.evaluate('S.day===1 && Operations.status().busy') and page.evaluate('releases.length===1'))
     release_one();settled()
     check('resoconto della guida appare soltanto dopo il salvataggio',game.evaluate('ui.workTutorialStep===7 && JSON.parse(SaveManager.readRaw()).day===2'))
     fresh()
@@ -192,7 +195,7 @@ with sync_playwright() as pw:
     }""")
     check('resoconto apparso durante alba interrompe il blocco',report=={'day':2,'calls':1,'reports':1})
     fresh()
-    check('facciate sincrone residue DEV e save restano sincrone',game.evaluate("typeof tick()==='boolean' && typeof save(true)==='boolean' && !Operations.status().busy"))
+    check('facciate sincrone residue DEV e save restano sincrone',game.evaluate("()=>{const live=S,ram=SaveManager.isolate();try{S=structuredClone(live);return typeof tick()==='boolean' && typeof save(true)==='boolean' && !Operations.status().busy;}finally{S=live;ram.close();}}"))
     check('nessun errore JavaScript',not errors)
     browser.close()
 print('PASS SAVE-01C.2.3b:',len(checks),'controlli browser; motori reali, fixture controllate, nessuna campagna')

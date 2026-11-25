@@ -1,4 +1,5 @@
 """Riproduzione isolata SAVE-01B: evidenza del clic, pubblicazione e retry.
+C.2.6: lettura autorevole finale verificata; snapshot temporanei della cache verificata.
 Nessun motore sostituito; JSON diagnostico minimo, nessuna partita personale.
 """
 import argparse
@@ -34,7 +35,7 @@ with sync_playwright() as pw:
         page.goto('http://127.0.0.1/retry',wait_until='commit')
         page.wait_for_function('window.MioCivShell?.status().gameReady && window.MioCivShell.status().editorReady && !MioCivOperations.status().busy')
         game=page.frame(name='gameFrame')
-        game.evaluate("""()=>{
+        game.evaluate("""async()=>{
           mainMenuHide();closeModal();S.pending=null;S.expeditionReports=[];ui.decisionChainActive=false;
           const e=structuredClone(S.unifiedCatalog.events.find(e=>e.id==='cucitura-pelli-primo-tentativo'));
           e.id='save01b-test';e.title='Fixture persistenza';e.delivery='decision';
@@ -42,23 +43,23 @@ with sync_playwright() as pw:
           e.activation={mode:'once',chance:100,cooldownDays:0,maxOccurrences:1,cooldownFrom:'resolved'};
           e.choices=[{id:'consumare',label:'Consumare una unità',description:'Solo fixture del test',actions:[{op:'stock.wood.delta',target:'main',value:-1}]}];delete e.effects;
           S.unifiedCatalog.events=[e];S.eventLab.ledger={};S.eventLab.enabled=true;S.eventLab.lastActivationDay=0;S.regions.r1.wood=20;
-          UnifiedCatalog44.clean(S.unifiedCatalog);save(true);EventLab.evaluateNow(null,{id:e.id});
-          if(!SuspendedTrials.suspend()||!SuspendedTrials.resume(0))throw Error('Rinvio/ripresa fixture non riusciti');
+          UnifiedCatalog44.clean(S.unifiedCatalog);await saveAsync(true);await EventLab.evaluateNowAsync(null,{id:e.id});
+          if(!(await SuspendedTrials.suspendAsync())||!(await SuspendedTrials.resumeAsync(0)))throw Error('Rinvio/ripresa fixture non riusciti');
         }""")
-        page.evaluate("""()=>{const m=MioCivSaveManager;window.retryBackend=m.backend();m.useBackend({read:k=>retryBackend.read(k),remove:k=>retryBackend.remove(k),write(){throw new DOMException('Quota sintetica SAVE-01B','QuotaExceededError')}});}""")
+        page.evaluate("""()=>{const m=MioCivSaveManager;window.retryBackend=m.backend();m.useAsyncAdapter({read:k=>retryBackend.read(k),remove:k=>retryBackend.remove(k),write(){throw new DOMException('Quota sintetica SAVE-01B','QuotaExceededError')}});}""")
         game.locator('[data-choice="0"]').click()
         page.wait_for_function('MioCivSaveManager.status().blocked && !MioCivOperations.status().busy')
         assert game.evaluate('S.pending!==null && S.regions.r1.wood===20')
         assert page.evaluate('JSON.parse(MioCivSaveManager.emergency().raw).regions.r1.wood===19')
         page.evaluate("""()=>{
-          MioCivSaveManager.useBackend(retryBackend);window.retryEvidence=[];
+          MioCivSaveManager.useAsyncAdapter(null);window.retryEvidence=[];
           window.retrySnapshot=()=>{const g=document.getElementById('gameFrame').contentWindow;
             const live=g.MioCivUnifiedGame.snapshot(),raw=MioCivSaveManager.readRaw(),saved=raw===null?null:JSON.parse(raw);
             const pick=s=>s?{pending:s.pending,wood:s.regions.r1.wood,speed:s.speed,day:s.day,ledger:s.eventLab.ledger['save01b-test']}:null;
             return {live:pick(live),persisted:pick(saved),coordinator:MioCivOperations.status(),manager:MioCivSaveManager.status()};};
         }""")
         if args.hold_write:
-            page.evaluate("""()=>MioCivSaveManager.useAsyncAdapter({read:k=>retryBackend.read(k),write:(k,v)=>new Promise(resolve=>{window.releaseRetryWrite=()=>{retryBackend.write(k,v);resolve();}})})""")
+            page.evaluate("""()=>MioCivSaveManager.useAsyncAdapter({read:k=>retryBackend.read(k),write:(k,v)=>new Promise((resolve,reject)=>{window.releaseRetryWrite=()=>retryBackend.write(k,v).then(resolve,reject);})})""")
         game.get_by_role('button',name='Riprova salvataggio',exact=True).click()
         immediate=page.evaluate('({time:performance.now(),snapshot:retrySnapshot(),completed:retryEvidence.some(e=>e.event==="retry-completed")})')
         if args.hold_write:
@@ -72,11 +73,14 @@ with sync_playwright() as pw:
         completed=page.evaluate('async()=>{const result=await retryObserved;return {result,time:performance.now(),snapshot:retrySnapshot()};}')
         page.wait_for_function('!MioCivOperations.status().busy')
         events=page.evaluate('retryEvidence')
+        authoritative=page.evaluate('MioCivSaveManager.exportPersistedAsync().then(JSON.parse)')
+        assert authoritative['pending'] is None and authoritative['regions']['r1']['wood']==19
+        assert len(authoritative['eventLab']['ledger']['save01b-test']['history'])==1
         def ok(snapshot):
             s=snapshot['live']
             return s['pending'] is None and s['wood']==19 and s['speed']==0
         selected=corrected if args.corrected else immediate
-        rows.append({'repetition':repetition+1,'immediate':immediate,'completed':completed,'selected':selected,'events':events,'originalAssertionPassed':ok(immediate['snapshot']),'selectedAssertionPassed':ok(selected['snapshot'])})
+        rows.append({'repetition':repetition+1,'immediate':immediate,'completed':completed,'selected':selected,'events':events,'authoritativeAfter':{'pending':authoritative['pending'],'wood':authoritative['regions']['r1']['wood'],'ledger':authoritative['eventLab']['ledger']['save01b-test']},'originalAssertionPassed':ok(immediate['snapshot']),'selectedAssertionPassed':ok(selected['snapshot'])})
         assert completed['result'] is True and ok(completed['snapshot']),rows[-1]
         assert completed['snapshot']['persisted']['pending'] is None and completed['snapshot']['persisted']['wood']==19
         assert len([e for e in events if e['event']=='publish-end'])==1

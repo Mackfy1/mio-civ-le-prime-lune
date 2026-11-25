@@ -1,5 +1,5 @@
-/* SAVE-01C.2.5b: runtime of the durable restore journal in localStorage mode.
- * IndexedDB stores ONLY the restore journal, not the operational game.
+/* SAVE-01C.2.5b: runtime del journal durevole: raw pre-transizione / IDB revisioned autorevole.
+ * Il journal e la partita autorevole usano database IndexedDB separati.
  * The journal's exclusive Web Lock is shared with ordinary async game commits.
  */
 (function(root){
@@ -41,8 +41,8 @@
     // fence changes and inspection. Never acquire the same lock recursively.
     const journal=root.MioCivRestoreJournal.create({
      journal:db,game:adapters.game,editor:adapters.editor,
-     gameMode:'raw',allowLegacyImport:true,exclusive:fn=>fn(),
-     allowedKeys:[canonical,library,legacy,'miociv-atlas-narrative-categories:'+projectId],
+     gameMode:manager.status().backend==='indexedDB'?'revisioned':'raw',allowLegacyImport:manager.status().backend!=='indexedDB',exclusive:fn=>fn(),
+     allowedKeys:[canonical,library,...(manager.status().backend==='indexedDB'?[]:[legacy]),'miociv-atlas-narrative-categories:'+projectId],
      validateGame:root.MioCivPortableV4.checkGame,
      validateEditor:(key,raw)=>validateEditorial(key,raw,projectId)
     });
@@ -74,7 +74,7 @@
    if(seen.has(key)||typeof raw!=='string')throw named('DataError','Chiave di ripristino duplicata o non valida');
    seen.add(key);
    if(key===gameKey){root.MioCivPortableV4.checkGame(JSON.parse(raw));gameRaw=raw;}
-   else{validateEditorial(key,raw,projectId);editorEntries.push({key,raw});}
+   else{if(key===legacy&&root.MioCivSaveManager.status().backend==='indexedDB')continue;validateEditorial(key,raw,projectId);editorEntries.push({key,raw});}
   }
   const id=root.crypto?.randomUUID?.()||('restore-'+Date.now()+'-'+Math.random().toString(36).slice(2));
   try{
@@ -84,6 +84,7 @@
      activeId=info.id;phase='recovery';manager.holdRestoreFence(lease);
      throw named('PendingRestoreError','Ripristino precedente da completare');
     }
+    await manager.assertAuthorityRevisionAsync?.(lease);
     activeId=id;phase='preparing';detail=null;
     // Invalidate other cooperative sessions before preparing the durable plan.
     manager.beginRestoreFence(id,lease);

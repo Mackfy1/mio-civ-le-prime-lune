@@ -1,4 +1,4 @@
-/* SAVE-01C.1 — backend asincrono isolato. NON collegato al SaveManager attivo.
+/* Backend nativo SAVE-01C.1, riutilizzato dalla shell autorevole SAVE-01C.2.6.
  * Il JSON resta una stringa integra; revisioni e copia precedente sono sidecar IDB.
  * Tutti i proprietari del database vivono nella shell, mai nelle iframe.
  */
@@ -89,7 +89,7 @@
     throw named('DataError','Snapshot non valido.');
    JSON.parse(snapshot.raw);
   }
-  async function read(){
+  async function read(validate=true){
    let connection;
    try{connection=await open();}catch(error){throw record(error,'read');}
    return new Promise((resolve,reject)=>{
@@ -104,6 +104,7 @@
      tx.oncomplete=()=>{
       active.delete(tx);
       try{
+       if(!validate){resolve({current:rows.current||null,previous:rows.previous||null,metadata:rows.metadata||null});return;}
        const revision=revisionOf(rows.metadata,rows.current);
        if(rows.current)validateSnapshot(rows.current);
        if(rows.previous){validateSnapshot(rows.previous);if(rows.previous.revision>=revision)throw named('DataError','Copia precedente non coerente.');}
@@ -117,7 +118,7 @@
     }catch(error){if(tx){active.delete(tx);try{tx.abort();}catch(_){}}reject(record(error,'read'));}
    });
   }
-  async function mutate(operation,raw,{expectedRevision,signal}={}){
+  async function mutate(operation,raw,{expectedRevision,signal,repairCurrent=false}={}){
    let parsed=null;
    try{
     if(!Number.isSafeInteger(expectedRevision)||expectedRevision<0)throw new TypeError('expectedRevision obbligatoria e non negativa');
@@ -160,15 +161,15 @@
          if(rows.previous.revision>=revision)throw named('DataError','Revisione della copia precedente non valida.');
          raw=rows.previous.raw;parsed=JSON.parse(raw);
          day=parsed&&Number.isFinite(parsed.day)?parsed.day:null;
-        }else if(rows.current)validateSnapshot(rows.current);
+        }else if(rows.current&&!repairCurrent)validateSnapshot(rows.current);
         const nextDay=parsed&&Number.isFinite(parsed.day)?parsed.day:null;
         const current={raw,revision:revision+1,day:nextDay,payloadBytes:bytes(raw),savedAt:new Date().toISOString()};
         const metadata={revision:current.revision,lastPersistedDay:nextDay,payloadBytes:current.payloadBytes,
          updatedAt:current.savedAt,writerId,...(operation==='recover'?{recoveredFromRevision:rows.previous.revision}:{})};
         // In recupero preserva la vecchia copia valida se il corrente è corrotto.
         let previous=rows.current;
-        if(operation==='recover')try{validateSnapshot(previous);}catch(_){previous=rows.previous;}
-        if(previous){const p=store.put(previous,'previous');p.onerror=()=>{originalError=originalError||p.error;};}
+        if(operation==='recover'||repairCurrent)try{validateSnapshot(previous);}catch(_){previous=rows.previous;try{if(previous)validateSnapshot(previous);}catch(_){previous=null;}}
+        if(previous){const p=store.put(previous,'previous');p.onerror=()=>{originalError=originalError||p.error;};}else if(repairCurrent){const p=store.delete('previous');p.onerror=()=>{originalError=originalError||p.error;};}
         for(const [key,value] of [['current',current],['metadata',metadata]]){
          const p=store.put(value,key);p.onerror=()=>{originalError=originalError||p.error;};
         }
@@ -184,7 +185,7 @@
    for(const tx of active)try{tx.abort();}catch(_){}
    if(db)db.close();db=null;openState='closed';
   }
-  return Object.freeze({open,read,write:(raw,options)=>mutate('write',raw,options),
+  return Object.freeze({open,read,inspect:()=>read(false),write:(raw,options)=>mutate('write',raw,options),
    recover:options=>mutate('recover',null,options),close,status});
  }
  root.MioCivIndexedDBBackend=Object.freeze({create,labDatabase,category});

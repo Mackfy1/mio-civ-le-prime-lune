@@ -21,20 +21,21 @@ with sync_playwright() as pw:
     game.evaluate('window.timeCatalog=structuredClone(S.unifiedCatalog);window.timeTech=structuredClone(S.technologyCatalog);window.trueRandom=Math.random')
     page.evaluate('window.localTimeBackend=MioCivSaveManager.backend()')
     def fresh():
-        page.evaluate('MioCivSaveManager.useAsyncAdapter(null);MioCivSaveManager.useBackend(localTimeBackend)')
-        game.evaluate('''() => {pause();Math.random=trueRandom;S=baseState('excel');S.speed=0;S.origin.seen=true;
+        page.evaluate("""(async()=>{MioCivSaveManager.useAsyncAdapter(null);return MioCivSaveManager.useAsyncAdapter(localTimeBackend)
+})()""")
+        game.evaluate("""async () => {pause();Math.random=trueRandom;S=baseState('excel');S.speed=0;S.origin.seen=true;
           S.unifiedCatalog=structuredClone(timeCatalog);S.technologyCatalog=structuredClone(timeTech);S.eventLab.enabled=false;
           ui.previousSpeed=null;ui.resumeOnClose=false;ui.reportOpen=false;ui.decisionChainActive=false;
-          mainMenuHide();closeModal();MetricsEngine.capture();save(true);renderAll();
+          mainMenuHide();closeModal();MetricsEngine.capture();await saveAsync(true);renderAll();
           window.rngCount=0;let seed=13579;Math.random=()=>{rngCount++;seed=(seed*16807)%2147483647;return seed/2147483647;};
-        }''')
+        }""")
     def track(fail_at=0, delayed=False):
-        page.evaluate('''({failAt,delayed}) => {
+        page.evaluate("""({failAt,delayed}) => {
           window.writes=[];window.releases=[];
           const b=localTimeBackend;
-          const write=(k,v)=>{const n=writes.length+1;writes.push(v);if(n===failAt)throw new DOMException('Guasto temporale controllato','QuotaExceededError');b.write(k,v);};
-          MioCivSaveManager.useAsyncAdapter({read:k=>b.read(k),write:(k,v)=>delayed?new Promise((yes,no)=>releases.push(()=>{try{write(k,v);yes();}catch(e){no(e);}})):write(k,v)});
-        }''',{'failAt':fail_at,'delayed':delayed})
+          const write=async (k,v)=>{const n=writes.length+1;writes.push(v);if(n===failAt)throw new DOMException('Guasto temporale controllato','QuotaExceededError');await b.write(k,v);};
+          MioCivSaveManager.useAsyncAdapter({read:async k=>await b.read(k),write:async (k,v)=>delayed?new Promise((yes,no)=>releases.push(async ()=>{try{await write(k,v);yes();}catch(e){no(e);}})):await write(k,v)});
+        }""",{'failAt':fail_at,'delayed':delayed})
     def release_one():page.evaluate('releases.shift()()')
     def settled():page.wait_for_function('!MioCivOperations.status().busy')
     def retry():
@@ -42,13 +43,13 @@ with sync_playwright() as pw:
         game.locator('[data-save-retry]').click()
         page.wait_for_function('!MioCivOperations.status().busy && !MioCivSaveManager.status().blocked')
     fresh()
-    game.evaluate("""()=>{
+    game.evaluate("""async ()=>{
       const e=structuredClone(S.unifiedCatalog.events.find(e=>e.id==='cucitura-pelli-primo-tentativo'));
       e.id='context-fixture';e.conditions=[];e.activation={mode:'once',chance:100,cooldownDays:0,maxOccurrences:1,cooldownFrom:'resolved'};
       e.choices=[1,2].map(n=>({id:'c'+n,label:'Costo '+n,description:'Fixture',actions:[{op:'stock.wood.delta',target:'main',value:-n}]}));
-      S.unifiedCatalog.events[0]=e;S.regions.r1.wood=20;save(true);window.realBefore=JSON.stringify(S);window.realRaw=SaveManager.readRaw();
+      S.unifiedCatalog.events[0]=e;S.regions.r1.wood=20;await saveAsync(true);window.realBefore=JSON.stringify(S);window.realRaw=SaveManager.readRaw();
     }""")
-    page.evaluate("""()=>{window.realWrites=0;const b=MioCivSaveManager.backend();MioCivSaveManager.useAsyncAdapter({read:k=>b.read(k),write(k,v){realWrites++;b.write(k,v);}});window.realStatus=JSON.stringify(MioCivSaveManager.status());}""")
+    page.evaluate("""()=>{window.realWrites=0;const b=MioCivSaveManager.backend();MioCivSaveManager.useAsyncAdapter({read:async k=>await b.read(k),async write(k,v){realWrites++;await b.write(k,v);}});window.realStatus=JSON.stringify(MioCivSaveManager.status());}""")
     result=game.evaluate("MioCivEventTestV5.runAsync('context-fixture','natural')")
     assert result['activated'],result
     assert [x['execution']['stocks']['wood'] for x in result['choices']]==[19,18],result
@@ -71,9 +72,10 @@ with sync_playwright() as pw:
     game.evaluate('releaseSandbox()');game.evaluate('pendingSandbox');game.evaluate('()=>{EventLab.commitAsync=commitBeforeSandbox;}')
     check('ripristino dopo attesa senza scritture reali',game.evaluate('JSON.stringify(S)===realBefore && SaveManager.readRaw()===realRaw') and page.evaluate('realWrites===0'))
     # Errore di una scelta, seguito da una terza scelta indipendente.
-    game.evaluate("""()=>{const e=S.unifiedCatalog.events[0];e.choices.push({...structuredClone(e.choices[0]),id:'c3',actions:[{op:'stock.wood.delta',target:'main',value:-3}]});save(true);
+    game.evaluate("""async ()=>{const e=S.unifiedCatalog.events[0];e.choices.push({...structuredClone(e.choices[0]),id:'c3',actions:[{op:'stock.wood.delta',target:'main',value:-3}]});await saveAsync(true);
       window.originalCommit=EventLab.commitAsync;EventLab.commitAsync=(p,i,...rest)=>{if(i===1)throw Error('Errore controllato di scelta');return originalCommit.call(EventLab,p,i,...rest);};}
     """)
+    page.evaluate('realWrites=0')  # esclude il commit esplicito della fixture dal contatore della sandbox
     failed=game.evaluate("MioCivEventTestV5.runAsync('context-fixture','natural').finally(()=>{EventLab.commitAsync=originalCommit;})")
     check('errore scelta isolato e terza scelta indipendente',not failed['choices'][1]['execution']['ok'] and failed['choices'][2]['execution']['stocks']['wood']==17)
     before=page.evaluate('JSON.stringify(MioCivSaveManager.status())')
@@ -85,10 +87,10 @@ with sync_playwright() as pw:
     before=page.evaluate('JSON.stringify(MioCivSaveManager.status())')
     legacy=page.evaluate("""()=>MioCivOperations.runAsync('sandbox-legacy',async lease=>{const isolated=MioCivSaveManager.isolate(lease);try{await MioCivSaveManager.commitAsync({day:777},'non-consentito',undefined,lease);return false;}catch(e){return true;}finally{isolated.close();}})""")
     check('sandbox sync non puo usare un adattatore async reale',legacy['value'] and page.evaluate('realWrites===0') and page.evaluate('JSON.stringify(MioCivSaveManager.status())')==before)
-    game.evaluate("()=>{window.syncCommitForFault=EventLab.commit;EventLab.commit=(p,i,...args)=>{if(i===0)throw Error('Guasto sync controllato');return syncCommitForFault.call(EventLab,p,i,...args);};}")
-    legacy_fault=game.evaluate("MioCivEventTestV5.run('context-fixture','natural')")
-    game.evaluate('()=>{EventLab.commit=syncCommitForFault;}')
-    check('finally preservato anche nella sandbox sincrona residua',not legacy_fault['choices'][0]['execution']['ok'] and legacy_fault['choices'][1]['execution']['stocks']['wood']==18 and page.evaluate('realWrites===0 && !MioCivSaveManager.status().blocked'))
+    game.evaluate("""()=>{window.syncCommitForFault=EventLab.commitAsync;EventLab.commitAsync=(p,i,...args)=>{if(i===0)throw Error('Guasto sync controllato');return syncCommitForFault.call(EventLab,p,i,...args);};}""")
+    legacy_fault=game.evaluate("""(async()=>{return (await MioCivEventTestV5.runAsync('context-fixture','natural'));})()""")
+    game.evaluate("""()=>{EventLab.commitAsync=syncCommitForFault;}""")
+    check('finally preservato nella sandbox asincrona con autorità IDB',not legacy_fault['choices'][0]['execution']['ok'] and legacy_fault['choices'][1]['execution']['stocks']['wood']==18 and page.evaluate('realWrites===0 && !MioCivSaveManager.status().blocked'))
     # Avanzamento ordinario DEV reale e arresto su evento.
     fresh()
     game.evaluate("S.devMode=true;S.devConfiguration={synthetic:true,appliedTo:'new',eventTarget:{id:'prime-abitazioni-osservazione-ripari',origin:'atlas',preparationMode:'prepared'}}")
@@ -105,9 +107,9 @@ with sync_playwright() as pw:
     # Tentativo reale, costo gia impegnato, avanzamento su copia e retry.
     def experiment():
         fresh()
-        return game.evaluate("""()=>{S.devMode=true;S.devConfiguration={synthetic:true,appliedTo:'new',eventTarget:{id:'conservazione-alimenti-primo-tentativo',origin:'atlas',preparationMode:'prepared'}};
+        return game.evaluate("""async ()=>{S.devMode=true;S.devConfiguration={synthetic:true,appliedTo:'new',eventTarget:{id:'conservazione-alimenti-primo-tentativo',origin:'atlas',preparationMode:'prepared'}};
           const a=S.unifiedCatalog.events.find(e=>e.id==='conservazione-alimenti-primo-tentativo').choices.flatMap(c=>c.actions).find(a=>a.op==='technology.attempt.start');
-          const r=TechnologyAttemptEngine.main(S);r.material=100;r.wood=100;const start=TechnologyAttemptEngine.start(S,a.technology,a.method);save(true);return start;}
+          const r=TechnologyAttemptEngine.main(S);r.material=100;r.wood=100;const start=TechnologyAttemptEngine.start(S,a.technology,a.method);await saveAsync(true);return start;}
         """)
     check('avvio sperimentale con costi originali',experiment()['ok'])
     before=game.evaluate('({day:S.day,wood:S.regions.r1.wood,food:S.regions.r1.food})');track(delayed=True)
@@ -149,11 +151,11 @@ with sync_playwright() as pw:
     # Campo maturo come fixture iniziale: semina reale, eta iniziale controllata.
     def crop():
         fresh()
-        return game.evaluate("""()=>{S.devMode=true;S.devConfiguration={synthetic:true,appliedTo:'new',eventTarget:{id:'agri-germogli',origin:'atlas',preparationMode:'prepared'}};
+        return game.evaluate("""async ()=>{S.devMode=true;S.devConfiguration={synthetic:true,appliedTo:'new',eventTarget:{id:'agri-germogli',origin:'atlas',preparationMode:'prepared'}};
           const r=S.regions.r1,id='orzo-selvatico',c=CivEngine.ensure(r);for(const k of ['recognized','foodUse','reproduction','seasonality'])BotanicalKnowledge.learn(c,id,k);
           TechnologyEngine.ensure('semina-intenzionale').experimentAvailable=true;FoodLotEngine.add(r,'developer','seedsGrains',10,'fresh',id);
           const planted=TerritorialCrops.sow(r,id,1);if(!planted.ok)return planted;r.fieldCrops[id].age=TerritorialCrops.species[id].growthDays-1;
-          r.local={priorities:{coltivazione:2,raccolta:1},harvest:{legname:3}};window.originalLocal=JSON.stringify(r.local);save(true);return planted;}
+          r.local={priorities:{coltivazione:2,raccolta:1},harvest:{legname:3}};window.originalLocal=JSON.stringify(r.local);await saveAsync(true);return planted;}
         """)
     check('fixture agricola seminata dal motore',crop()['ok'])
     track(delayed=True);game.evaluate('()=>{window.harvest=MioCivEventTestV5.waitForAgriculturalHarvestAsync();}')
@@ -164,16 +166,16 @@ with sync_playwright() as pw:
     track(fail_at=1);game.evaluate('()=>{window.cropFault=MioCivEventTestV5.waitForAgriculturalHarvestAsync();}')
     page.wait_for_function('MioCivSaveManager.status().blocked && !MioCivOperations.status().busy')
     check('commit agricolo intermedio fallito con direttiva pulita nel recupero',game.evaluate('JSON.stringify(S.regions.r1.local)===originalLocal && JSON.stringify(JSON.parse(SaveManager.emergency().raw).regions.r1.local)===originalLocal'))
-    day=game.evaluate('S.day');retry();check('retry agricolo non ripete alba e non rende permanente la direttiva',game.evaluate('S.day')==day and game.evaluate('JSON.stringify(S.regions.r1.local)===originalLocal'))
+    day=game.evaluate('JSON.parse(SaveManager.emergency().raw).day');assert game.evaluate('S.day')+1==day;retry();check('retry agricolo non ripete alba e non rende permanente la direttiva',game.evaluate('S.day')==day and game.evaluate('JSON.stringify(S.regions.r1.local)===originalLocal'))
     crop();game.evaluate("()=>{window.realTickForFault=SocialEngine.tick;SocialEngine.tick=()=>{throw Error('Interruzione agricola controllata')};}")
     thrown=game.evaluate("MioCivEventTestV5.waitForAgriculturalHarvestAsync().then(()=>false,()=>true).finally(()=>{SocialEngine.tick=realTickForFault;})")
     check('eccezione agricola ripristina la direttiva',thrown and game.evaluate('JSON.stringify(S.regions.r1.local)===originalLocal && !Operations.status().busy'))
     # Operazione del laboratorio regionale: cattura originale, esito non forzato.
     fresh()
-    lab=game.evaluate("""()=>{S.devMode=true;BreedingDiscovery.mark();const r=S.regions.r1;
+    lab=game.evaluate("""async ()=>{S.devMode=true;BreedingDiscovery.mark();const r=S.regions.r1;
       const name=Object.entries(r.faunaState.populations).find(([n,p])=>p.value>=2&&(EXCEL_FAUNA_MODEL.species[n]?.addomesticabilita||0)>0)?.[0];
       if(!name)throw Error('Nessuna fauna fixture');(S.domestication.species[name]??={}).unlocked=true;r.faunaKnowledge[name]='studiata';
-      document.getElementById('regionLabSelect').value=r.id;renderRegionLab();save(true);return !!document.getElementById('captureAnimal');}
+      document.getElementById('regionLabSelect').value=r.id;renderRegionLab();await saveAsync(true);return !!document.getElementById('captureAnimal');}
     """)
     check('comando cattura regionale realmente presente',lab)
     track(delayed=True);game.evaluate("document.getElementById('captureAnimal').click()")
@@ -184,7 +186,7 @@ with sync_playwright() as pw:
     game.evaluate("S.devMode=true;S.devConfiguration={schema:'miociv-dev-profile/1.0',synthetic:true,appliedTo:'new',eventTarget:{schema:'miociv-dev-event-target/1.0',id:'prime-abitazioni-osservazione-ripari',origin:'atlas',status:'pending',preparationMode:'natural'}}")
     prepared=game.evaluate('MioCivEventTestV5.attemptNewScenarioAsync()')
     check('scenario naturale non riceve adattamenti sintetici',game.evaluate('S.devConfiguration.scenarioPreparation.applied.length===0 && S.day===1') and prepared['status']!='activated')
-    check('API sync residue restano sync',game.evaluate("typeof MioCivEventTestV5.advanceChain().then==='undefined' && typeof save(true)==='boolean'"))
+    check('API sync residue restano sync',game.evaluate("()=>{const live=S,ram=SaveManager.isolate();try{S=structuredClone(live);return typeof MioCivEventTestV5.advanceChain().then==='undefined' && typeof save(true)==='boolean';}finally{S=live;ram.close();}}"))
     game.evaluate('closeDeveloperSetup()')
     fresh()
     fresh()
