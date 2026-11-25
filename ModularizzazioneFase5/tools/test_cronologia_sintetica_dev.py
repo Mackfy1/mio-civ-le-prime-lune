@@ -36,7 +36,7 @@ def reload_candidate(page):
     restored.bring_to_front()
     restored.goto(url,wait_until='commit')
     try:
-        restored.wait_for_function("() => window.MioCivShell?.status().gameReady && window.MioCivShell?.status().editorReady",polling=100)
+        restored.wait_for_function("() => window.MioCivShell?.status().gameReady && window.MioCivShell?.status().editorReady && !window.MioCivOperations.status().busy",polling=100)
     except Exception:
         print('RIAPERTURA FALLITA',errors,restored.evaluate("() => ({url:location.href,ready:document.readyState,bytes:document.documentElement.outerHTML.length,shell:window.MioCivShell?.status()})"),flush=True)
         raise
@@ -347,6 +347,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
 
     page = open_candidate()
     page.goto(candidate_url)
+    page.wait_for_function("() => window.MioCivShell?.status().gameReady && window.MioCivShell?.status().editorReady && !window.MioCivOperations.status().busy")
     game = page.frame(name='gameFrame')
     assert game
     snapshot = game.evaluate("""() => {
@@ -1591,7 +1592,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     page.goto(candidate_url, wait_until='commit')
     page.wait_for_function("""() => {
       const status=window.MioCivShell?.status();
-      return status?.gameReady && status?.editorReady;
+      return status?.gameReady && status?.editorReady && !window.MioCivOperations.status().busy;
     }""")
     game = page.frame(name='gameFrame')
     assert game
@@ -1608,6 +1609,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     ordinary_page.on('pageerror', lambda error: errors.append(str(error)))
     ordinary_page.on('dialog', lambda dialog: dialog.accept())
     ordinary_page.goto(f'http://127.0.0.1:{server.server_port}/{OUTPUT.name}')
+    ordinary_page.wait_for_function("() => window.MioCivShell?.status().gameReady && window.MioCivShell?.status().editorReady && !window.MioCivOperations.status().busy")
     ordinary = ordinary_page.frame(name='gameFrame')
     assert ordinary
     ordinary.locator('#menuNew').click()
@@ -1616,6 +1618,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     ordinary.wait_for_function('!parent.MioCivOperations.status().busy && window.MioCivInitialization.status().operational')
     if ordinary.locator('#tutorialSkip').is_visible():
         ordinary.locator('#tutorialSkip').click()
+        ordinary.wait_for_function('!parent.MioCivOperations.status().busy')
     while ordinary.evaluate('S.day<30 && !S.pending'):
         ordinary.evaluate('advance(1)')
     conservation = ordinary.evaluate("""() => ({day:S.day,event:S.pending?.eventId,
@@ -1625,6 +1628,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     standalone = context.new_page()
     standalone.on('pageerror', lambda error: errors.append(str(error)))
     standalone.goto(OUTPUT.as_uri())
+    standalone.wait_for_function("() => window.MioCivShell?.status().gameReady && window.MioCivShell?.status().editorReady && !window.MioCivOperations.status().busy")
     assert standalone.frame(name='gameFrame') and standalone.frame(name='atlasFrame')
     assert standalone.frame(name='gameFrame').evaluate('S.unifiedCatalog.events.length') == 99
     assert not errors, errors
@@ -1751,6 +1755,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     game.locator('#storagePriorityRegion').select_option(treatment['region'])
     assert 'protette' in game.locator('#storagePriorityPanel li').first.inner_text()
     game.get_by_role('button',name='Abbassa la priorità di Radici e tuberi').click()
+    game.wait_for_function('!parent.MioCivOperations.status().busy')
     assert game.evaluate("ids => S.regions[ids[0]].storagePriorities[0]==='fish' && S.regions[ids[1]].storagePriorities[0]==='meat'",
                          [treatment['region'],treatment['other']])
     game.locator('#storagePriorityRegion').select_option(treatment['other'])
@@ -1760,10 +1765,12 @@ with serve_candidate() as server, sync_playwright() as playwright:
     game.locator('#foodPreservationRegion').select_option(treatment['other'])
     game.locator('#preserve-rootsTubers').select_option('firePreserved')
     game.locator('#saveFoodPreservation').click()
+    game.wait_for_function('!parent.MioCivOperations.status().busy')
     assert 'In attesa di alimenti' in game.locator('.region-block').filter(has=game.locator('#preserve-rootsTubers')).inner_text()
     assert 'Trattamento fallito' in game.locator('.region-block').filter(has=game.locator('#preserve-rootsTubers')).inner_text()
     game.locator('#preserve-rootsTubers').select_option('fresh')
     game.locator('#saveFoodPreservation').click()
+    game.wait_for_function('!parent.MioCivOperations.status().busy')
     assert game.evaluate("ids => S.regions[ids[0]].foodPreservation.rootsTubers==='firePreserved' && S.regions[ids[1]].foodPreservation.rootsTubers==='fresh'",
                          [treatment['region'],treatment['other']])
     assert any(lot.get('treated') and lot['method']=='fresh' for lot in treatment['lots'])
@@ -1772,7 +1779,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
         game.evaluate("exportGame()")
     exported = downloaded.value.path()
     game.locator('#importFile').set_input_files(str(exported))
-    game.wait_for_function("document.getElementById('toast').textContent==='Partita importata correttamente.'")
+    game.wait_for_function("document.getElementById('toast').textContent==='Partita importata correttamente.' && !Operations.status().busy")
     page=reload_candidate(page)
     game=page.frame(name='gameFrame')
     assert game
@@ -1788,7 +1795,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert game.evaluate("save(true)")
     with page.expect_event('framenavigated',predicate=lambda frame: frame==page.main_frame):
         page.locator('#portableFile').set_input_files(str(backup_path))
-    page.wait_for_function("() => window.MioCivShell?.status().gameReady && window.MioCivShell?.status().editorReady",polling=100)
+    page.wait_for_function("() => window.MioCivShell?.status().gameReady && window.MioCivShell?.status().editorReady && !window.MioCivOperations.status().busy",polling=100)
     game=page.frame(name='gameFrame')
     assert game
     assert game.evaluate("ids => S.regions[ids[0]].foodPreservation.rootsTubers==='firePreserved' && S.regions[ids[1]].foodPreservation.rootsTubers==='fresh'",
@@ -1830,14 +1837,14 @@ with serve_candidate() as server, sync_playwright() as playwright:
     game.evaluate("S.migrations=[];save(true)")
     with page.expect_event('framenavigated',predicate=lambda frame: frame==page.main_frame):
         page.locator('#portableFile').set_input_files(str(travel_backup.value.path()))
-    page.wait_for_function("() => window.MioCivShell?.status().gameReady && window.MioCivShell?.status().editorReady",polling=100)
+    page.wait_for_function("() => window.MioCivShell?.status().gameReady && window.MioCivShell?.status().editorReady && !window.MioCivOperations.status().busy",polling=100)
     game=page.frame(name='gameFrame')
     assert game and game.evaluate("S.migrations.at(-1)?.foodManifest?.quantity===30")
 
     with page.expect_download() as travel_export:
         game.evaluate("exportGame()")
     game.locator('#importFile').set_input_files(str(travel_export.value.path()))
-    game.wait_for_function("document.getElementById('toast').textContent==='Partita importata correttamente.'")
+    game.wait_for_function("document.getElementById('toast').textContent==='Partita importata correttamente.' && !Operations.status().busy")
     page=reload_candidate(page)
     game=page.frame(name='gameFrame')
     assert game

@@ -26,7 +26,7 @@ def check(name,condition,details=None):
     if not condition:raise AssertionError(name+': '+str(details))
 def frames(page):
     page.goto(url,wait_until='commit')
-    page.wait_for_function("() => window.MioCivShell?.status().gameReady && window.MioCivShell?.status().editorReady",polling=100)
+    page.wait_for_function("() => window.MioCivShell?.status().gameReady && window.MioCivShell?.status().editorReady && !window.MioCivOperations.status().busy",polling=100)
     game=page.frame(name='gameFrame')
     atlas=page.frame(name='atlasFrame')
     assert game and atlas,'Frame mancanti'
@@ -48,7 +48,9 @@ try:
     g.get_by_role('button',name='Nuova partita',exact=True).click()
     g.get_by_role('button',name='Genera nuova partita',exact=True).click()
     p.wait_for_function('MioCivShell.status().gameReady && !MioCivOperations.status().busy')
-    if g.locator('#tutorialSkip').is_visible():g.locator('#tutorialSkip').click()
+    if g.locator('#tutorialSkip').is_visible():
+        g.locator('#tutorialSkip').click()
+        g.wait_for_function('!parent.MioCivOperations.status().busy')
     check('partita_nuova',g.evaluate('S.day===1&&Object.keys(S.regions).length===30'))
     # Modifica un vero titolo Atlante attraverso editor UI
     p.locator('#showAtlas').click()
@@ -133,7 +135,9 @@ try:
     check('salvataggio_presente_dopo_riapertura',g2.evaluate("!!localStorage.getItem('miociv-v162-unified-pilot-local')"))
     # Riaprire la partita dal menu, se necessario.
     menu=g2.locator('#menuContinue')
-    if menu.is_visible():menu.click()
+    if menu.is_visible():
+        menu.click()
+        g2.wait_for_function('!parent.MioCivOperations.status().busy')
     restored=g2.evaluate("""() => ({
       day:S?.day, regions:Object.keys(S?.regions||{}).length,
       suspended:S?.suspendedTrials?.length||0,active:S?.activeProjects?.length||0,
@@ -151,9 +155,12 @@ try:
     g2.evaluate("ProjectCenter.show('suspended')")
     check('pulsante_ripresa',g2.locator('[data-project-resume]').count()==1)
     g2.evaluate("document.querySelector('[data-project-resume]').click()")
+    g2.wait_for_function('!parent.MioCivOperations.status().busy')
+    g2.locator('[data-choice]').first.wait_for(state='visible')
     assert g2.evaluate("S.pending?.resumingSuspended && S.suspendedTrials.length===1")
     assert g2.locator('[data-choice]').count()==5
     g2.get_by_role('button',name='Continuare a usare pelli intere',exact=False).click()
+    g2.wait_for_function('!parent.MioCivOperations.status().busy')
     resolved=g2.evaluate("""() => ({
       suspended:S.suspendedTrials?.length||0,
       done:S.eventLab.ledger['cucitura-pelli-primo-tentativo']?.count||0,
@@ -161,6 +168,7 @@ try:
     })""")
     check('commit_reale_unica_conseguenza',resolved['suspended']==0 and resolved['done']==1 and resolved['results']==1,resolved)
     p2.locator('#showAtlas').click();p2.locator('#showGame').click()
+    g2.wait_for_function("title => S.unifiedCatalog.events.find(e=>e.id==='cucitura-pelli-primo-tentativo')?.title===title && !Operations.status().busy",arg=techTitle)
     applied=g2.evaluate("""() => ({
       title:S.unifiedCatalog.events.find(e=>e.id==='cucitura-pelli-primo-tentativo')?.title,
       done:S.eventLab.ledger['cucitura-pelli-primo-tentativo']?.count||0,

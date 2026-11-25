@@ -31,6 +31,7 @@ with sync_playwright() as pw:
     page.on('pageerror',lambda error:errors.append(str(error)))
     page.on('dialog',lambda dialog:dialog.accept())
     page.goto(f'http://127.0.0.1:{server.server_port}/{HTML.name}')
+    page.wait_for_function("() => window.MioCivShell?.status().gameReady && window.MioCivShell?.status().editorReady && !window.MioCivOperations.status().busy")
     game=page.frame(name='gameFrame')
     assert game
     # Opening stock fixture only. Every subsequent mutation uses the ordinary UI.
@@ -110,12 +111,13 @@ with sync_playwright() as pw:
         page.on('pageerror',lambda error:errors.append(str(error)))
         page.on('dialog',lambda dialog:dialog.accept())
         page.goto(url,wait_until='commit')
-        page.wait_for_function("() => window.MioCivShell?.status().gameReady && window.MioCivShell?.status().editorReady",polling=100)
+        page.wait_for_function("() => window.MioCivShell?.status().gameReady && window.MioCivShell?.status().editorReady && !window.MioCivOperations.status().busy",polling=100)
         game=page.frame(name='gameFrame')
         assert game
         assert game.evaluate(read)==before,label
         if game.locator('#menuContinue').is_visible():
             game.locator('#menuContinue').click()
+            game.wait_for_function('!parent.MioCivOperations.status().busy')
         print('PASS persistente',label,before['day'],flush=True)
     for iteration in range(700):
         before=game.evaluate(read)
@@ -128,12 +130,12 @@ with sync_playwright() as pw:
         outcome=game.evaluate("""async () => {
           const visible=e=>e&&e.getClientRects().length;
           const tutorial=document.getElementById('tutorialSkip');
-          if(visible(tutorial)){tutorial.click();return {type:'tutorial'};}
+          if(visible(tutorial)){tutorial.click();await waitForMioCivOperation();return {type:'tutorial'};}
           const close=document.getElementById('closeModal');
-          if(visible(close)&&ui.modal!=='event'){close.click();return {type:'close'};}
+          if(visible(close)&&ui.modal!=='event'){close.click();await waitForMioCivOperation();return {type:'close'};}
           if(S.expeditionReports?.length){
             const b=document.querySelector('#ackExpedition,#continueExpedition');
-            if(b){b.click();return {type:'report'};}
+            if(b){b.click();await waitForMioCivOperation();return {type:'report'};}
           }
           if(!S.pending){document.getElementById('dayBtn').click();await waitForMioCivOperation();return {type:'dawn'};}
           const id=S.pending.eventId,kind=S.pending.kind;
