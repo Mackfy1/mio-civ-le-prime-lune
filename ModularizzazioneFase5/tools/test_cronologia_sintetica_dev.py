@@ -374,11 +374,11 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert game.locator('#devEventSuggestion [data-tone]').count()>0
     page.set_viewport_size({'width': 1280, 'height': 720})
 
-    ui = game.evaluate("""id => {
+    ui = game.evaluate("""async id => {
         MioCivEventTestV5.prepare(id,'prepare');
         document.getElementById('devSetupConfirmAgain').click();
         document.getElementById('devStartNew').click();
-        document.getElementById('confirmNewWorld').click();
+        document.getElementById('confirmNewWorld').click();await waitForMioCivOperation();
         return {day:S.day,report:S.devConfiguration.scenarioPreparation};
     }""", EVENT)
     assert ui['day'] == 30 and ui['report']['historicalFixture'], ui
@@ -386,12 +386,12 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert ui['report']['attempt']['status'] == 'not-eligible'
     print('PASS configuratore standard, dotazione e storia; tiro iniziale non pronto')
 
-    manual_ui = game.evaluate("""id => {
+    manual_ui = game.evaluate("""async id => {
         MioCivEventTestV5.prepare(id,'prepare');
         document.querySelector('[data-dev-stock="material"]').value='0';
         document.getElementById('devSetupConfirmAgain').click();
         document.getElementById('devStartNew').click();
-        document.getElementById('confirmNewWorld').click();
+        document.getElementById('confirmNewWorld').click();await waitForMioCivOperation();
         const report=S.devConfiguration.scenarioPreparation;
         return [S.day,S.regions.r1.material,report.applied.length,report.skipped[0].reason];
     }""", EVENT)
@@ -1359,13 +1359,13 @@ with serve_candidate() as server, sync_playwright() as playwright:
 
     game.evaluate(helper, EVENT)
     game.evaluate("makeHistoryTest('natural',{id:'conservazione-alimenti-primo-tentativo'})")
-    saline = game.evaluate("""() => {
+    saline = game.evaluate("""async () => {
       ui.decisionChainActive=false;closeModal();
       MioCivEventTestV5.prepare('sale-nuova-pratica','prepare');
       document.getElementById('devSetupConfirmAgain').click();
       document.getElementById('devStartNew').click();
       document.getElementById('worldMode').value='excel';
-      document.getElementById('confirmNewWorld').click();
+      document.getElementById('confirmNewWorld').click();await waitForMioCivOperation();
       if(!S.pending){
         // Fixture deterministica: il riconoscimento della salamoia e' reale;
         // soltanto il seed del sorteggio e' scelto favorevole in questo test.
@@ -1613,6 +1613,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     ordinary.locator('#menuNew').click()
     ordinary.locator('#worldSeed').fill('MC-MW186KXB-1WDD5')
     ordinary.locator('#confirmNewWorld').click()
+    ordinary.wait_for_function('!parent.MioCivOperations.status().busy && window.MioCivInitialization.status().operational')
     if ordinary.locator('#tutorialSkip').is_visible():
         ordinary.locator('#tutorialSkip').click()
     while ordinary.evaluate('S.day<30 && !S.pending'):
