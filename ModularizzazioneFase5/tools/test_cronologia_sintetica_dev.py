@@ -1034,7 +1034,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert repetition.get('pending')=='conservazione-alimenti-primo-tentativo',repetition
     assert repetition['day']>=reviewed['ledger']['conservazione-alimenti-esito']['resolvedDay']+20
     game.evaluate("""async () => {
-      const r=S.regions.r1;
+      let r=S.regions.r1;
       // The extra ordinary days can exhaust the controlled fixture's stock.
       FoodLotEngine.add(r,'developer','rootsTubers',7,'fresh',null,{quality:41.17},true);
       FoodLotEngine.add(r,'developer','rootsTubers',8,'fresh',null,{quality:94},true);
@@ -1051,7 +1051,8 @@ with serve_candidate() as server, sync_playwright() as playwright:
          labels.some(o=>/\d|qualità|lotto/.test(o.textContent)))throw Error('Etichette dei campioni non distinguibili o tecniche');
       const sample=TechnologyAttemptEngine.sampleOptions(r,'sealed').filter(x=>x.lot.category==='rootsTubers'&&!x.reason).at(-1);
       select.value='category:'+sample.lot.category;
-      select.dispatchEvent(new Event('change',{bubbles:true}));
+      select.dispatchEvent(new Event('change',{bubbles:true}));await waitForMioCivOperation();
+      r=S.regions.r1;
       const removed=structuredClone(r.foodLots.filter(lot=>lot.category==='rootsTubers'));
       for(const lot of r.foodLots)if(lot.category==='rootsTubers')lot.quantity=0;
       FoodLotEngine.sync(r);
@@ -1063,7 +1064,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
       modalEvent();
        const current=document.querySelector('[data-sample-family]');
       current.value='category:rootsTubers';
-      current.dispatchEvent(new Event('change',{bubbles:true}));
+      current.dispatchEvent(new Event('change',{bubbles:true}));await waitForMioCivOperation();
       document.querySelector('[data-trial-defer]').click();await waitForMioCivOperation();
     }""")
     saved_sample=game.evaluate("""() => {

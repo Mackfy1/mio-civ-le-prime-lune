@@ -91,6 +91,12 @@ Nessuna API sincrona è collegata a un adattatore async. Il seam async dei test 
 
 Le condizioni iniziali, il PRNG della prova di parità, l'evento decisionale controllato e i guasti sono fixture sintetiche dichiarate. I motori dell'alba non vengono sostituiti. Il segnale di resoconto aggiunto dopo il vero SocialEngine.tick è una fixture di arresto, non la certificazione di una spedizione naturale completa. I clic e le selezioni sono eseguiti nel browser reale; i salvataggi passano dal gestore e da localStorage reale, con seam ritardato solo dove esplicitato.
 
+## Adeguamento circoscritto dopo il primo run CI
+
+Il run `45650046801` ha superato i nuovi test, SAVE-01B e i controlli precedenti, poi ha rilevato un'assunzione sincrona nel test dei campioni (`test_cronologia_sintetica_dev.py`, controllo del rinvio). Il test inviava change del campione e cliccava subito la scelta/rinvio mentre la persistenza era ancora pendente; inoltre conservava un riferimento regionale antecedente alla pubblicazione della copia.
+
+Adeguati solo i test: attesa del coordinatore dopo change, riacquisizione della regione corrente prima di rimuovere i lotti della fixture, medesima attesa nella suite feedback alimentare. Le asserzioni preesistenti sono conservate (303 e 20). Un controllo locale isolato ha verificato campione persistito, rifiuto del lotto scomparso e rinvio con campione salvato: **3 verifiche PASS**, nessuna suite cumulativa o campagna ripetuta. Codice del prodotto, HTML e manifest non cambiano per questa correzione.
+
 ## Artefatto
 
 `ModularizzazioneFase5/dist/MioCiv_SAVE01C2_3b_CICLO_ORDINARIO_CANDIDATO_2026-11-25.html`
