@@ -288,15 +288,15 @@
     "src/05-script.htmlpart",
     "src/99-shell.htmlpart"
   ],
-  "release_sha256": "7fc783b551dcfbe1fe2180b006b84df1d123761d698cc70ad48f86be109f4486",
-  "release_bytes": 3342031,
-  "release_status": "Candidata RICERCA-03 + SAVE-01B: persistenza centralizzata e recupero errori",
-  "release_note": "Configurazione LAB-08: ricerca autorizzata dalla quota Costruzione, contributi locali reali aggregati una volta per alba, osservazioni iniziali limitate, quattro cronache da progresso pagato e scoperta automatica. Altre famiglie preservate. Correzione UI Atlante: associazione generalizzata degli annunci di tecnologie già acquisite; Prime abitazioni mostra nove eventi. Nessuna modifica alle meccaniche. Correzione preparatore RICERCA-03: dotazione DEV edilizia calcolata dalla ricetta e dal budget nativo per il replay dei ripari; percorso UI collaudato su nove eventi, quantità manuali e Scenario naturale preservati. Correzione avanzamento ordinario DEV: collegamento dei pulsanti al gestore, condizioni condivise di abilitazione e motivi espliciti dei blocchi; clic verificati prima e durante la ricerca. SAVE-01B: gestore condiviso della persistenza, verifica delle scritture, arresto protettivo e recupero senza riesecuzione degli effetti, esportazione di emergenza, caricamento in recupero per dati illeggibili e ripristino unificato protetto. Formato JSON e chiave invariati.",
+  "release_sha256": "cbda9f4ef983cf55b50d60f7033c166d46463db1f4674dd876456d44188b4081",
+  "release_bytes": 3344107,
+  "release_status": "Candidata RICERCA-03 + SAVE-01B; dispatcher predisposto SAVE-01C.2.1",
+  "release_note": "Configurazione LAB-08: ricerca autorizzata dalla quota Costruzione, contributi locali reali aggregati una volta per alba, osservazioni iniziali limitate, quattro cronache da progresso pagato e scoperta automatica. Altre famiglie preservate. Correzione UI Atlante: associazione generalizzata degli annunci di tecnologie già acquisite; Prime abitazioni mostra nove eventi. Nessuna modifica alle meccaniche. Correzione preparatore RICERCA-03: dotazione DEV edilizia calcolata dalla ricetta e dal budget nativo per il replay dei ripari; percorso UI collaudato su nove eventi, quantità manuali e Scenario naturale preservati. Correzione avanzamento ordinario DEV: collegamento dei pulsanti al gestore, condizioni condivise di abilitazione e motivi espliciti dei blocchi; clic verificati prima e durante la ricerca. SAVE-01B: gestore condiviso della persistenza, verifica delle scritture, arresto protettivo e recupero senza riesecuzione degli effetti, esportazione di emergenza, caricamento in recupero per dati illeggibili e ripristino unificato protetto. Formato JSON e chiave invariati. SAVE-01C.2.1: resolve sincrono preservato; resolveAsync esplicito con validazione, claim e ledger condivisi. Nessuna attivazione IndexedDB o conversione della persistenza.",
   "release_serialization": "html-safe-unicode",
   "base_release_sha256": "b5a963968114d80fff487d00ad3fd702078cd9063ba3a41469169d3741b4c49b",
   "release_official_path": "Gioco/MioCiv_Le_Prime_Lune_STEP12_Consolidato_DEFINITIVO_2026-11-03.html",
   "release_source_commit": "be6bfc85c9e754f189f98b451e9d0e457eff5c93",
-  "candidate_base_commit": "0a69d92b92581bca4f20dd6d8b5c4601b1975206",
+  "candidate_base_commit": "25568c742ce5cf9d4830da5d96e1181b9de76680",
   "candidate_event_count": 99,
   "candidate_technology_count": 71
 }

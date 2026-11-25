@@ -45,6 +45,8 @@ jobs:
       - name: Test integrazione quattro motori e sospensioni
         working-directory: ModularizzazioneFase5
         run: node tools/test_integrazione_quattro_motori.cjs
+      - name: Contratti dispatcher sincrono e percorso asincrono esplicito
+        run: node ModularizzazioneFase5/tools/test_dispatcher_async.cjs
       - name: Installa browser Playwright per collaudo reale
         run: |
           python3 -m pip install playwright==1.56.0
