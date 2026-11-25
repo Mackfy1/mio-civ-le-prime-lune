@@ -102,9 +102,10 @@ window.MioCivSaveManager=(()=>{
    let state,pending;
    try{({state,pending}=prepareRecovery());}
    catch(error){return fail(error,'retry',null,null,null,'serialization');}
-   blocked=false;recovery=null;
+   // La copia resta esportabile anche mentre la nuova scrittura e' pendente.
+   blocked=false;
    if(!await commitAsync(state,'retry',pending?.onRetry||publish,lease))return false;
-   window.MioCivOperations.assertOwner(lease);return publishRecovery(state,pending);
+   window.MioCivOperations.assertOwner(lease);recovery=null;return publishRecovery(state,pending);
  }
  function retry(){
    if(!blocked)return true;

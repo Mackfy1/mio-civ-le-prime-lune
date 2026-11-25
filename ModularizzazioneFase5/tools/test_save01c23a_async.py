@@ -113,7 +113,9 @@ with sync_playwright() as pw:
     game.locator('[data-choice="0"]').click();blocked()
     check('decisione fallita mantiene popup, stato e claim protettivo', game.evaluate("S.pending===rawDecision && S.regions.r1.wood===20 && UnifiedEventDispatcher.claims.get(rawDecision)==='uncertain' && !document.getElementById('overlay').hidden"))
     check('emergenza contiene costo unico e ledger concluso', game.evaluate("JSON.parse(SaveManager.emergency().raw).regions.r1.wood===19 && JSON.parse(SaveManager.emergency().raw).eventLab.ledger['async-fixture'].status==='done'"))
-    retry()
+    delay();game.locator('[data-save-retry]').click()
+    check('candidata resta esportabile durante un retry ritardato', page.evaluate("MioCivSaveManager.status().recoverable && JSON.parse(MioCivSaveManager.emergency().raw).regions.r1.wood===19"))
+    release()
     check('retry della decisione senza rieseguire il motore', game.evaluate("!S.pending && S.regions.r1.wood===19 && S.eventLab.ledger['async-fixture'].history.length===1 && S.speed===0"))
     fresh()
     game.evaluate("S.eventLab.ledger['scoperta-prime-abitazioni']=EventSchedule59.pending(null,'ack1',S.day);S.pending={kind:'registry-discovery',eventId:'scoperta-prime-abitazioni',ledgerId:'scoperta-prime-abitazioni',occurrenceKey:'ack1'};save(true);modalEvent()")
@@ -187,6 +189,3 @@ with sync_playwright() as pw:
     check('nessun errore JavaScript', not errors)
     browser.close()
 print('PASS SAVE-01C.2.3a browser:', len(checks), 'controlli; fixture controllate, storage locale reale; nessuna campagna naturale')
-
-
-

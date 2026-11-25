@@ -15,7 +15,7 @@ Backend attivo **localStorage**. Nessuna attivazione di IndexedDB, migrazione, c
 - `UnifiedEventDispatcher.resolveAsync` usa `EventLab.commitAsync` per registry-lab; claim `running` durante l'attesa, `done` al successo e protezione `uncertain` su errore di persistenza. `committed` conserva il significato originale. I risolutori nativi restano quelli originali: nel controllore asincrono vengono eseguiti su una copia isolata, con ledger incluso nel successivo commit.
 - `resolveEventAsync` e `acknowledgeDiscoveryAsync` alimentano i listener effettivi. Il corpo applicativo è condiviso con le varianti sincrone. Conservati eventi consecutivi, riconoscimento delle guide, semina, tutorial Politiche, resoconti e ripresa del tempo. La richiesta di pausa prevale attraverso il coordinatore. Nessun messaggio di successo dopo scrittura fallita.
 - `ProjectCenter.persistAsync/openAsync` e `SuspendedTrials.suspendAsync/resumeAsync/abandonAsync` sono usati dai listener interessati. La singola scelta ripresa utilizza un pending candidato: il pending reale e il promemoria non sono rimossi prima della conferma. Rimozione, costo, risultato e ledger della scelta ripresa sono salvati insieme.
-- Il pannello SAVE-01B attende `retryAsync`; emergenza, diagnostica, blocco protettivo e arresto del tempo sono preservati. Un commit precedente riuscito non viene rieseguito se fallisce una fase successiva: il recupero riguarda soltanto la candidata di quest'ultima fase.
+- Correzione dimostrata prima della consegna: durante un retry ritardato la candidata di recupero resta ora esportabile fino alla verifica della scrittura; un test prima falliva e ora passa. Il pannello SAVE-01B attende `retryAsync`; emergenza, diagnostica, blocco protettivo e arresto del tempo sono preservati. Un commit precedente riuscito non viene rieseguito se fallisce una fase successiva: il recupero riguarda soltanto la candidata di quest'ultima fase.
 
 Il contesto implicito del coordinatore resta limitato alla pila sincrona; non attraversa `await`. Dopo ciascuna attesa i percorsi convertiti verificano il lease. Nessuna coda di comandi concorrenti.
 
@@ -52,7 +52,7 @@ I percorsi abbreviati dei frammenti nella tabella appartengono a `Modularizzazio
 
 | Controllo | Risultato |
 | --- | --- |
-| `test_save01c23a_async.py`, Chromium reale sulla build canonica | **39 PASS** |
+| `test_save01c23a_async.py`, Chromium reale sulla build canonica | **40 PASS** |
 | `test_save01b_persistenza.py` | **40 PASS** |
 | `test_operation_gate_browser.py` | **43 PASS**, incluse precedenti protezioni e lease |
 | `test_dispatcher_async.cjs` | **9 gruppi / 210 asserzioni PASS**, quattro risolutori nativi e registry-lab |
@@ -63,7 +63,7 @@ I percorsi abbreviati dei frammenti nella tabella appartengono a `Modularizzazio
 | Sintassi degli script compilati | PASS, **10 script** |
 | Diff e confronto file fuori perimetro | Catalogo, motori e HTML precedente certificato invariati |
 
-### Cosa dimostrano i 39 controlli browser
+### Cosa dimostrano i 40 controlli browser
 
 Scrittura ritardata e verifica ritardata senza successo anticipato; registrazione unica di un evento; conseguenze differite e retry senza doppio effetto; decisione con costo reale di legna e ledger unico; doppio clic; claim e barriera durante l'attesa; pausa e mancata ripresa; fallimento, emergenza e retry della decisione; conferma di un annuncio di scoperta; rinvio/ripresa/abbandono tramite pulsanti reali; ripresa della singola scelta con scrittura fallita e recupero coerente; apertura Progetti; risolutore sociale reale e riconoscimento consecutivo senza avanzare l'alba; fallimento/recupero della prima decisione sociale; prima fase già salvata e seconda fase fallita nel percorso di apertura della semina, senza ripetere il costo; tutorial scorte/Politiche; tick e save residui sincroni. Nessun errore JavaScript osservato.
 
@@ -73,8 +73,8 @@ Le condizioni iniziali e alcuni eventi/costi sono **fixture sintetiche controlla
 
 `ModularizzazioneFase5/dist/MioCiv_SAVE01C2_3a_EVENTI_PROGETTI_CANDIDATO_2026-11-25.html`
 
-- Dimensione: **3.365.217 byte**.
-- SHA-256: `790f55524b437e8f0043d56a5d758425869f5e5b9e1d515b79ed6dce033bc427`.
+- Dimensione: **3.365.295 byte**.
+- SHA-256: `dc046eaee2202e4b6891152e87cc5d3f1422c7cfb39935a1f20ee1f762ceab73`.
 - Precedente HTML SAVE-01C.2.2 conservato integralmente.
 - Manifest ufficiale e release in `Gioco` invariati; catalogo canonico ancora **99 eventi**.
 
