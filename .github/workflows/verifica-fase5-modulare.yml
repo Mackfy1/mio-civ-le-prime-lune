@@ -57,6 +57,10 @@ jobs:
         run: node ModularizzazioneFase5/tools/test_save01c24b_contract.cjs
       - name: Migrazione isolata IndexedDB nativo e SaveManager SAVE-01C.2.4b
         run: python3 ModularizzazioneFase5/tools/test_save01c24b_migration.py
+      - name: Contratti journal ripristino SAVE-01C.2.5a
+        run: node ModularizzazioneFase5/tools/test_save01c25a_contract.cjs
+      - name: Journal nativo e riapertura profilo SAVE-01C.2.5a
+        run: python3 ModularizzazioneFase5/tools/test_save01c25a_restore.py
       - name: Avanzamento ordinario DEV dal clic UI
         run: python3 ModularizzazioneFase5/tools/test_dev_avanzamento_ordinario_ui.py
       - name: Persistenza SAVE-01B e recupero da errori di storage
