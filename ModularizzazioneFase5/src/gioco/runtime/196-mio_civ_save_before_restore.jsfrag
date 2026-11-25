@@ -29,24 +29,32 @@ save=function(...args){if(window.__miocivSuppressUnloadSave)return false;
  applyDevResource=function(lease=null){return Operations.storage('dev-risorse',devResource,lease,()=>busy().reason);};
  devCommit=function(lease=null){return Operations.storage('dev-salvataggio',devSave,lease);};
 })();
-window.MioCivUnifiedGame = Object.freeze({
+let bridgeLibraryError=null;
+ function refreshBridgeLibrary(pack){
+   try{AtlasPersistentLibrary.save(pack);bridgeLibraryError=null;return true;}
+   catch(error){bridgeLibraryError=String(error.message||error);return false;}
+ }
+ window.MioCivUnifiedGame = Object.freeze({
   status(){if(window.MioCivInitialization?.status().state!=='ready')return {initialization:window.MioCivInitialization?.status(),operation:Operations.status(),recovery:window.MioCivInitialization?.status().state==='recovery',pending:false,speed:0,persistence:SaveManager.status()};if(!S)return {operation:Operations.status(),recovery:true,pending:false,speed:0,persistence:SaveManager.status()};return {initialization:window.MioCivInitialization?.status(),operation:Operations.status(),persistence:SaveManager.status(),day:S.day,pending:!!S.pending,gameEvents:S.unifiedCatalog?.events?.length||0,
-   labEnabled:!!S.eventLab?.enabled,speed:S.speed,technologies:S.technologyCatalog?.technologies?.length||0};},
+   labEnabled:!!S.eventLab?.enabled,speed:S.speed,technologies:S.technologyCatalog?.technologies?.length||0,libraryError:bridgeLibraryError};},
   currentProject(){if(!S)return null;return JSON.parse(JSON.stringify({schema:'miociv-atlas-project/1.0',
    events:S.unifiedCatalog,institutions:S.institutionCatalog,
    religions:S.sacredContextCatalog,technologies:S.technologyCatalog}));},
   apply(pack,lease=null){return Operations.sync('catalogo-gioco',owner=>{if(!S||SaveManager.status().blocked)throw Error('Persistenza non disponibile: ripristina prima la partita');const installed=MioCivAtlasProject.install(pack,owner);
-   AtlasPersistentLibrary.save(installed);renderAll();return this.status();},lease,Operations.busyError);},
+   refreshBridgeLibrary(installed);renderAll();return this.status();},lease,Operations.busyError);},
   applyAsync(pack,lease=null){return Operations.async('catalogo-iniziale',owner=>PersistenceFlow.run((function*(){
    if(!S||SaveManager.status().blocked)throw Error('Persistenza non disponibile');
-   const installed=yield* MioCivAtlasProject.installFlow(pack);AtlasPersistentLibrary.save(installed);renderAll();return true;
+   const installed=yield* MioCivAtlasProject.installFlow(pack);refreshBridgeLibrary(installed);renderAll();return true;
   })(),owner,structuredClone(S)),lease);},
+  refreshLibrary(pack,lease=null){return Operations.storage('libreria-atlante',()=>refreshBridgeLibrary(MioCivAtlasProject.validate(pack)),lease);},
   snapshot(){return JSON.parse(JSON.stringify(S));},
   flushSnapshot(lease=null){return Operations.storage('snapshot',()=>save(true),lease);},
+  flushSnapshotAsync(lease=null){return saveAsync(true,lease);},
   prepareRestore(lease=null){return Operations.storage('prepara-ripristino',()=>{window.__miocivSuppressUnloadSave=true;return true;},lease);},
   cancelRestore(lease=null){return Operations.storage('annulla-ripristino',()=>{window.__miocivSuppressUnloadSave=false;return true;},lease);},
   pause(lease=null){if(S)pause(true,lease);return true;},
   tick(lease=null){return tick(lease);},
+  tickAsync(lease=null){return tickAsync(lease);},
   contract(pack){return MioCivGameContractV2.inspect(pack);},
   decideFirst(){
    if(!S?.pending)return false;
@@ -58,8 +66,8 @@ window.MioCivUnifiedGame = Object.freeze({
 
 // Salvare anche l'evento pendente: save() ordinario lo vieta per le azioni utente.
 // pagehide/visibilita' nascosta NON risolvono decisioni e NON avanzano il tempo.
-window.addEventListener('pagehide',()=>{try{save(true);}catch(_){}});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')try{save(true);}catch(_){}});
+ // SAVE-01C.2.5b: no storage writes at page lifecycle boundaries.
+ // SAVE-01C.2.5b: no storage writes at page lifecycle boundaries.
 
 /* Fasi 1-2 — lettore formale del contratto del Gioco.
  * Nessun opcode eseguito e nessun effetto calcolato qui.
@@ -467,7 +475,9 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
  /* Soltanto all'importazione esplicita di una fixture sintetica, attiva
   * il suo evento prioritario con il VERO dispatcher EventLab. Non altera
   * permanentemente il catalogo, i prerequisiti, né alcuna partita naturale. */
- function activateImportedFixture(){
+ function activateImportedFixture(){return PersistenceFlow.sync(activateImportedFixtureFlow());}
+ function activateImportedFixtureAsync(lease,context){return Operations.async('dev-fixture-importata',owner=>PersistenceFlow.run(activateImportedFixtureFlow(context),owner,null,context),lease);}
+ function* activateImportedFixtureFlow(context=null){
    const fixture=S.testScenario;
    if(fixture?.schema!=='miociv-guided-game-fixture/1.0'||fixture.synthetic!==true)return {handled:false};
    const id=fixture.eventId;
@@ -480,7 +490,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    try{
      S.unifiedCatalog.events=[event];
      // Non alterare il motore: usa la medesima valutazione del test in Atlante.
-     activated=!!EventLab.evaluateNow();
+     activated=!!(yield* EventLab.evaluateNowFlow(null,null,context?.manager||SaveManager));
    }finally{
      // EventLab.evaluateNow puo riassegnare S: ripristinare sullo stato ATTUALE.
      S.unifiedCatalog.events=savedCatalog;
@@ -1328,7 +1338,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
  }
  const busy=()=>({ok:false,busy:true,reason:'Operazione «'+Operations.status().operation+'» in corso.'});
  window.MioCivEventTestV5=Object.freeze({
-  runAsync,advanceChainAsync,openChainDecisionAsync,advanceAgricultureAsync,waitForAgriculturalHarvestAsync,attemptNewScenarioAsync,
+  runAsync,advanceChainAsync,openChainDecisionAsync,advanceAgricultureAsync,waitForAgriculturalHarvestAsync,attemptNewScenarioAsync,activateImportedFixtureAsync,
   prepareAsync:(id,mode,lease=null)=>Operations.async('dev-configurazione-asincrona',()=>prepare(id,mode),lease,Operations.busyError),
   run:(id,mode='guided',lease=null)=>Operations.sync('dev-test-evento',owner=>run(id,mode,owner),lease,()=>({schema:'miociv-event-test/1.0',id,mode,supported:false,...busy()})),
   activateImportedFixture:(lease=null)=>Operations.storage('dev-importazione',activateImportedFixture,lease,()=>({handled:false,activated:false,...busy()})),

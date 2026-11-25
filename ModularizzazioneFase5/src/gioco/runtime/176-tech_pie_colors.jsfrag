@@ -554,7 +554,7 @@ function modalEvent(){
  openModal(h,'event');
 }
 function acknowledgeDiscovery(lease=null){return PersistenceFlow.sync(acknowledgeDiscoveryFlow(lease));}
-function acknowledgeDiscoveryAsync(lease=null){return Operations.async('conferma-scoperta-asincrona',owner=>PersistenceFlow.run(acknowledgeDiscoveryFlow(owner),owner),lease);}
+async function acknowledgeDiscoveryAsync(lease=null){const result=await Operations.async('conferma-scoperta-asincrona',owner=>PersistenceFlow.run(acknowledgeDiscoveryFlow(owner),owner),lease);if(result!==false)window.parent.MioCivShell?.gameDecisionResolved?.();return result;}
 function* acknowledgeDiscoveryFlow(lease=null){if(SaveManager.status().blocked)return false;
  const p=S.pending;if(p?.kind!=='registry-discovery')return false;
  const e=S.unifiedCatalog?.events?.find(x=>x.id===p.eventId);
@@ -573,7 +573,7 @@ function* acknowledgeDiscoveryFlow(lease=null){if(SaveManager.status().blocked)r
  return true;
 }
 function resolveEvent(i,lease=null){return PersistenceFlow.sync(resolveEventFlow(i,lease));}
-function resolveEventAsync(i,lease=null){return Operations.async('decisione-asincrona',owner=>PersistenceFlow.run(resolveEventFlow(i,owner),owner),lease);}
+async function resolveEventAsync(i,lease=null){const result=await Operations.async('decisione-asincrona',owner=>PersistenceFlow.run(resolveEventFlow(i,owner),owner),lease);if(result!==false)window.parent.MioCivShell?.gameDecisionResolved?.();return result;}
 function* resolveEventFlow(i,lease=null){if(SaveManager.status().blocked)return false;
  const ev=pendingEventData();if(!ev)return;const ch=ev.choices[i];if(!ch)return;
  const sample=document.querySelector('[data-sample-family]')||document.querySelector('[data-sample-choice="'+i+'"]');

@@ -15,8 +15,11 @@
    return work();
   });
  }
- function create({journal,game,editor,exclusive,allowedKeys,validateGame,validateEditor}={}){
-  for(const b of [journal,game])requireThat(b&&typeof b.read==='function'&&typeof b.write==='function','Revisioned backend required');
+ function create({journal,game,editor,exclusive,allowedKeys,validateGame,validateEditor,gameMode='revisioned',allowLegacyImport=false}={}){
+  requireThat(['revisioned','raw'].includes(gameMode),'Unknown game backend mode');
+  requireThat(journal&&typeof journal.read==='function'&&typeof journal.write==='function','Revisioned journal backend required');
+  requireThat(game&&typeof game.read==='function'&&typeof (gameMode==='raw'?game.compareAndWrite:game.write)==='function','Game backend required');
+  requireThat(!allowLegacyImport||gameMode==='raw','Historical key import is restricted to local transitional mode');
   requireThat(journal!==game,'Journal and game require independent namespaces');
   const journalName=journal.status?.()?.databaseName,gameName=game.status?.()?.databaseName;
   requireThat(!journalName||!gameName||journalName!==gameName,'Journal and game cannot share a database');
@@ -24,7 +27,8 @@
   requireThat(typeof exclusive==='function'&&typeof validateGame==='function'&&typeof validateEditor==='function','Lock and validators required');
   requireThat(Array.isArray(allowedKeys)&&allowedKeys.every(idOK)&&new Set(allowedKeys).size===allowedKeys.length,'Explicit unique editorial keys required');
   const allowed=new Set(allowedKeys);
-  requireThat(!allowed.has('miociv-v162-unified-pilot-local')&&!allowed.has('miociv-v110-social-local'),'Migration source keys cannot be editorial targets');
+  const historicalKey='miociv-v110-social-local';
+  requireThat(!allowed.has('miociv-v162-unified-pilot-local')&&(!allowed.has(historicalKey)||allowLegacyImport),'Migration source keys cannot be editorial targets');
   let busy=false;
   function validateSync(fn,...args){let result;try{result=fn(...args);}catch(cause){throw Object.assign(named('DataError',String(cause.message||cause)),{cause});}requireThat(result!==false&&!(result&&typeof result.then==='function'),'Synchronous validation required');}
   function snapshot(s){
@@ -34,9 +38,10 @@
    return {revision:s.revision,raw:s.current.raw};
   }
   const read=async b=>snapshot(await b.read());
+  async function readGame(){if(gameMode==='revisioned')return read(game);const raw=await game.read();requireThat(textOrNull(raw),'Invalid raw game read');return {revision:null,raw};}
   function equal(a,b){return a.revision===b.revision&&a.raw===b.raw;}
   function same(a,b,label){if(!equal(a,b))throw named('ConflictError',label+' differs from recorded revision/payload');}
-  function validBefore(x){return x&&revisionOK(x.revision)&&((x.revision===0&&x.raw===null)||(x.revision>0&&typeof x.raw==='string'));}
+  function validBefore(x){return x&&(gameMode==='raw'?x.revision===null&&textOrNull(x.raw):revisionOK(x.revision)&&((x.revision===0&&x.raw===null)||(x.revision>0&&typeof x.raw==='string')));}
   function validGameRaw(raw){requireThat(typeof raw==='string','Game payload required');validateSync(validateGame,JSON.parse(raw));}
   function validEditorial(key,raw){requireThat(allowed.has(key)&&textOrNull(raw),'Invalid editorial key or payload');validateSync(validateEditor,key,raw);}
   function plan(record){
@@ -47,14 +52,14 @@
    }
    requireThat(own(record,'game')&&Array.isArray(record.editor)&&Object.keys(record).length===5,'Invalid pending journal shape');
    if(record.game!==null){
-    requireThat(record.game&&validBefore(record.game.before)&&typeof record.game.after==='string','Invalid game journal entry');
+    requireThat(record.game&&validBefore(record.game.before)&&typeof record.game.after==='string'&&(gameMode==='raw'?record.game.mode==='raw':record.game.mode===undefined),'Invalid game journal entry or backend mode');
     validGameRaw(record.game.after);
-    if(record.game.before.raw!==record.game.after)requireThat(record.game.before.revision<Number.MAX_SAFE_INTEGER,'Revision limit reached');
+    if(gameMode==='revisioned'&&record.game.before.raw!==record.game.after)requireThat(record.game.before.revision<Number.MAX_SAFE_INTEGER,'Revision limit reached');
    }
    const seen=new Set();
    for(const entry of record.editor){
     requireThat(entry&&typeof entry.key==='string'&&textOrNull(entry.before)&&!seen.has(entry.key),'Invalid or duplicate editorial entry');
-    validEditorial(entry.key,entry.after);seen.add(entry.key);
+    validEditorial(entry.key,entry.after);if(entry.key===historicalKey)requireThat(entry.before===null&&typeof entry.after==='string','Historical original cannot be replaced or removed');seen.add(entry.key);
    }
    requireThat(record.game!==null||record.editor.length>0,'Empty restore plan');
    return record;
@@ -69,7 +74,7 @@
    same(await read(b),expected,'Write verification');return expected;
   }
   function gameTarget(entry){
-   return {revision:entry.before.revision+(entry.before.raw===entry.after?0:1),raw:entry.after};
+   return {revision:gameMode==='raw'?null:entry.before.revision+(entry.before.raw===entry.after?0:1),raw:entry.after};
   }
   function classifyGame(s,entry){
    if(equal(s,gameTarget(entry)))return 'after';
@@ -85,7 +90,7 @@
    throw named('ConflictError','Editorial key changed outside restore: '+entry.key);
   }
   async function preflight(record){
-   if(record.game)classifyGame(await read(game),record.game);
+   if(record.game)classifyGame(await readGame(),record.game);
    for(const entry of record.editor)classifyEditorial(await editorialRaw(entry.key),entry);
   }
   async function finish(j){
@@ -95,8 +100,11 @@
    await preflight(record);
    same((await readJournal()).snapshot,j.snapshot,'Journal');
    if(record.game){
-    const current=await read(game);
-    if(classifyGame(current,record.game)==='before')await commit(game,current,record.game.after);
+    const current=await readGame();
+    if(classifyGame(current,record.game)==='before'){
+     if(gameMode==='raw'){await game.compareAndWrite(current.raw,record.game.after);same(await readGame(),gameTarget(record.game),'Raw game verification');}
+     else await commit(game,current,record.game.after);
+    }
    }
    for(const entry of record.editor){
     const current=await editorialRaw(entry.key);
@@ -105,7 +113,7 @@
      if(await editorialRaw(entry.key)!==entry.after)throw named('VerificationError','Editorial write verification failed: '+entry.key);
     }
    }
-   if(record.game)same(await read(game),gameTarget(record.game),'Final game');
+   if(record.game)same(await readGame(),gameTarget(record.game),'Final game');
    for(const entry of record.editor)if(await editorialRaw(entry.key)!==entry.after)throw named('ConflictError','Final editorial mismatch: '+entry.key);
    // Completion is recorded only after all targets are verified. No rollback of a committed game.
    const marker={schema,id:record.id,phase:'complete'};
@@ -131,7 +139,7 @@
     if(existing.record?.phase==='pending')throw named('PendingRestoreError','Resume the pending restore before starting another');
     if(existing.record?.id===id)throw named('DuplicateRestoreError','Restore identifier already completed');
     requireThat(existing.snapshot.revision<=Number.MAX_SAFE_INTEGER-2,'Journal revision limit reached');
-    const record={schema,id,phase:'pending',game:gameRaw===null?null:{before:await read(game),after:gameRaw},editor:[]};
+    const record={schema,id,phase:'pending',game:gameRaw===null?null:{before:await readGame(),after:gameRaw,...(gameMode==='raw'?{mode:'raw'}:{})},editor:[]};
     for(const entry of entries)record.editor.push({key:entry.key,before:await editorialRaw(entry.key),after:entry.raw});
     plan(record);
     const raw=JSON.stringify(record);

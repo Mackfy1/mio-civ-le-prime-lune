@@ -341,15 +341,15 @@ if(t.id==='backEventToolsMenu'){closeModal();mainMenuShow();return}if(t.id==='op
   try{
    if(S.pending)throw Error('Completa prima la decisione.');
    if(file.size>2000000)throw Error('File oltre 2 MB.');
-   const raw=JSON.parse(await file.text());
+   const raw=JSON.parse(Operations.requireIdle(await file.text()));
    if(raw?.schema==='miociv-atlas-project/1.0'){
     const pack=MioCivAtlasProject.validate(raw),events=pack.events.events.length,institutions=pack.institutions.institutions.length;
     if(!confirm(`Importare il progetto Atlante completo con ${events} eventi e ${institutions} istituzioni? Sarà usato anche nelle nuove partite.`))return;
-    MioCivAtlasProject.install(pack);AtlasPersistentLibrary.save(pack);if(S.eventLab)S.eventLab.enabled=true;save(true);renderAll();UnifiedCatalog44.manager();announce(`Progetto Atlante importato: ${events} eventi e ${institutions} istituzioni. Disponibile anche nelle nuove partite.`);return;
+    if(!(await window.parent.MioCivShell.ingestAsync(pack)))throw Error('Progetto conservato nell’Atlante ma non applicato alla partita');renderAll();UnifiedCatalog44.manager();announce(`Progetto Atlante importato: ${events} eventi e ${institutions} istituzioni. Disponibile anche nelle nuove partite.`);return;
    }
    const migration=UnifiedCatalog44.importable(raw),checked=migration.checked;
    if(!confirm(`Importare ${checked.events.length} eventi? Il catalogo configurabile attuale verrà sostituito.`))return;
-   const count=UnifiedCatalog44.install(checked);if(S.eventLab)S.eventLab.enabled=true;save(true);renderAll();UnifiedCatalog44.manager();announce(`Importati ${count} eventi nel catalogo Studio.`);
+   const pack=window.parent.MioCivShell.exportProject();pack.events=checked;if(!(await window.parent.MioCivShell.ingestAsync(pack)))throw Error('Catalogo conservato nell’Atlante ma non applicato alla partita');renderAll();UnifiedCatalog44.manager();announce(`Importati ${checked.events.length} eventi nel catalogo Studio.`);
   }catch(error){announce('Catalogo Studio rifiutato: '+error.message);}finally{e.target.value='';}
  };
  $('eventLabFile').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{if(S.pending)throw Error('Completa prima la decisione.');if(file.size>300000)throw Error('Laboratorio oltre 300 KB.');const raw=JSON.parse(await file.text());const count=EventLab.install(raw);EventLab.manager();announce('Importati '+count+' eventi. Puoi attivarli nel pannello del laboratorio.');}catch(error){announce('Laboratorio rifiutato: '+error.message);}finally{e.target.value='';}};
@@ -371,11 +371,15 @@ if(t.id==='backEventToolsMenu'){closeModal();mainMenuShow();return}if(t.id==='op
   const result=NativeNarratives.install(raw,f.name);renderAll();NativeNarratives.manager();announce(`Testi importati: ${result.accepted} modifiche memorizzate, ${result.ignored} scartate. Le corrispondenze saranno applicate quando appariranno gli eventi.`);
  }catch(error){announce('Importazione testi non riuscita: '+error.message);}finally{e.target.value='';}};
  $('eventPackFile').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{if(S.pending)throw Error('Completa prima la decisione pendente.');if(f.size>4000000)throw Error('Il pacchetto supera 4 MB.');const raw=JSON.parse(Operations.requireIdle(await f.text()));const tested=EventAdapter.sanitize(raw);if(!tested.good.length)throw Error('Non ci sono nuovi eventi eseguibili. Le schede originali dell’Atlante sono documentali.');if(tested.good.some(e=>S.unifiedCatalog.events.some(d=>d.id===e.id)||Object.hasOwn(S.eventLab.ledger,e.id)))throw Error('Un ID del pacchetto storico è già usato dal catalogo unico o dal registro decisioni: importazione bloccata.');if(!confirm(`Importare ${tested.good.length} eventi eseguibili? ${tested.skips.length} schede saranno escluse. Le attivazioni del pacchetto precedente saranno sostituite.`))return;const count=EventAdapter.install(raw,f.name);save(true);closeModal();renderAll();announce(`Pacchetto importato: ${count.accepted} eventi pronti, ${count.skipped} esclusi.`);if(EventAdapter.evaluateNow()){save(true);renderAll();modalEvent();}else EventAdapter.showManager();}catch(error){announce('Pacchetto rifiutato: '+error.message);}finally{e.target.value='';}};
- $('importFile').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{const data=JSON.parse(Operations.requireIdle(await f.text()));if(data?.schema==='miociv-event-test/1.0')throw Error('Hai selezionato il RAPPORTO di Testa evento, non una partita. In Atlante usa «Esporta partita simulata (.json)».');if(data.version!==1||!data.regions?.r1||!data.priorities)throw Error('Formato non compatibile: serve un salvataggio del Gioco, non un rapporto o un catalogo.');if(data.testScenario?.synthetic&&!confirm('Stai caricando una PARTITA DI PROVA SINTETICA. Prerequisiti e storia sono preparati artificialmente; non certificano la progressione naturale. La partita corrente sarà sostituita: hai esportato un backup?'))return;if(data.world?.defs){if(data.world.defs.length!==30&&data.world.defs.length!==10)throw Error('Geografia incompatibile');WorldGen.install(data.world);}else WorldGen.resetToLegacy();pause();S=normalizeSave(data);const fixtureResult=S.testScenario?.synthetic?window.MioCivEventTestV5?.activateImportedFixture():null;mainMenuHide();document.getElementById('newGameScreen').hidden=true;MetricsEngine.capture();ui.selected='r1';save(!!fixtureResult?.activated);closeModal();renderAll();if(fixtureResult?.activated&&S.pending)modalEvent();announce(fixtureResult?.handled?(fixtureResult.activated?'Scenario guidato caricato: evento selezionato attivato.':'Scenario caricato ma evento selezionato non attivabile: '+fixtureResult.reason):'Partita importata correttamente.');}catch(err){announce('Impossibile importare: '+err.message);}e.target.value='';};
+ $('importFile').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{
+   const data=JSON.parse(Operations.requireIdle(await f.text()));
+   if(data?.schema==='miociv-event-test/1.0')throw Error('Hai selezionato il RAPPORTO di Testa evento, non una partita. In Atlante usa «Esporta partita simulata (.json)».');
+   await GameInitialization.importGame(data);
+  }catch(err){announce('Impossibile importare: '+err.message);}finally{e.target.value='';}};
  document.addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey||/INPUT|SELECT|TEXTAREA/.test(e.target?.tagName||''))return;if(e.key==='1')setSpeed(1);else if(e.key==='2')setSpeed(3);else if(e.key==='3')setSpeed(5);});$('dayBtn').onclick=async()=>{await advanceAsync(1);};$('weekBtn').onclick=async()=>{await advanceAsync(7);};$('seasonBtn').onclick=async()=>{await advanceAsync(90);};$('pauseBtn').onclick=()=>pause(true);document.querySelectorAll('[data-speed]').forEach(b=>b.onclick=()=>setSpeed(Number(b.dataset.speed)));$('zoomIn').onclick=()=>panZoom(.2);$('zoomOut').onclick=()=>panZoom(-.2);$('zoomReset').onclick=()=>focusRegion(ui.selected||Object.values(S.regions).find(r=>r.pop>0)?.id||'r1',1);
  const svg=$('worldSvg');svg.addEventListener('click',e=>{if(ui.drag?.moved===true)return;const marker=e.target.closest('.exp-map-marker');if(marker){closeMenu();showExpeditionDetails(marker.dataset.expRegion);return;}const g=e.target.closest('.region-group');if(g){closeMenu();showRegion(g.dataset.region)}});svg.addEventListener('contextmenu',e=>{e.preventDefault();const g=e.target.closest('.region-group');if(g)menuRegion(g.dataset.region,e.clientX,e.clientY)});svg.addEventListener('mousemove',e=>{const g=e.target.closest('.region-group'),tip=$('mapTooltip');if(!g||ui.drag?.moved){tip.hidden=true;return;}const r=reg(g.dataset.region);tip.hidden=false;tip.textContent=`${displayName(g.dataset.region)} · ${['Sconosciuta','Avvistata','Esplorata','Studiata'][r.known]}`;tip.style.left=`${clamp(e.clientX+15,10,innerWidth-230)}px`;tip.style.top=`${clamp(e.clientY+15,10,innerHeight-70)}px`});svg.addEventListener('mouseleave',()=>$('mapTooltip').hidden=true);
  svg.addEventListener('wheel',e=>{e.preventDefault();panZoom(e.deltaY<0?.12:-.12)},{passive:false});svg.addEventListener('pointerdown',e=>{if(e.button!==0)return;ui.drag={x:e.clientX,y:e.clientY,px:ui.panX,py:ui.panY,moved:false}});svg.addEventListener('pointermove',e=>{if(!ui.drag)return;const dx=e.clientX-ui.drag.x,dy=e.clientY-ui.drag.y;if(Math.hypot(dx,dy)>7&&!ui.drag.moved){ui.drag.moved=true;svg.setPointerCapture(e.pointerId)}if(ui.drag.moved){const view=svg.viewBox.baseVal,scaleX=view.width/svg.getBoundingClientRect().width,scaleY=view.height/svg.getBoundingClientRect().height;const b=mapPanBounds();ui.panX=clamp(ui.drag.px+dx*scaleX,b.minX,b.maxX);ui.panY=clamp(ui.drag.py+dy*scaleY,b.minY,b.maxY);$('mapWorld').setAttribute('transform',`translate(${ui.panX} ${ui.panY}) scale(${ui.zoom})`);svg.classList.add('dragging');}});window.addEventListener('pointerup',()=>{svg.classList.remove('dragging');setTimeout(()=>{ui.drag=null},0)});
- window.addEventListener('beforeunload',()=>{if(canSave())save();});
+ // SAVE-01C.2.5b: commit at operation boundaries, not beforeunload.
 }
 
 function refreshRegionLabSelect(){
@@ -541,8 +545,36 @@ const GameInitialization=(()=>{
    finally{if(context)await context.closeAsync();}
   });
  }
+ async function importGame(data){
+  window.parent.MioCivPortableV4.checkGame(data);
+  if(data.testScenario?.synthetic&&!confirm('Stai caricando una PARTITA DI PROVA SINTETICA. Prerequisiti e storia sono preparati artificialmente; non certificano la progressione naturale. La partita corrente sarà sostituita: hai esportato un backup?'))return false;
+  if(state!=='ready'||SaveManager.status().blocked)return false;
+  return Operations.async('importazione-partita',async lease=>{
+   pause(false,lease);phase('normalizing');let candidate,context,fixtureResult=null;
+   try{
+    candidate=withWorld(()=>normalizeSave(structuredClone(data)));
+    window.parent.MioCivPortableV4.checkGame(candidate);candidate.speed=0;
+    if(candidate.testScenario?.synthetic){
+     context=SaveManager.createIsolated(lease,JSON.stringify(candidate));context.state=candidate;context.enter=enter;
+     fixtureResult=await window.MioCivEventTestV5.activateImportedFixtureAsync(lease,context);
+     if(context.manager.status().blocked)throw Error('Attivazione scenario non salvata nel contesto isolato');
+     candidate=context.state;
+    }
+    withCandidate(candidate,()=>MetricsEngine.capture());
+    window.parent.MioCivPortableV4.checkGame(candidate);
+   }catch(error){phase('ready');announce('Impossibile importare: '+error.message);return false;}
+   finally{if(context)await context.closeAsync();}
+   opened=false;
+   const complete=()=>{
+    ui.reportOpen=false;ui.modal=null;ui.decisionChainActive=false;$('overlay').hidden=true;mainMenuHide();document.getElementById('newGameScreen').hidden=true;
+    present();
+    announce(fixtureResult?.handled?(fixtureResult.activated?'Scenario guidato caricato: evento selezionato attivato.':'Scenario caricato ma evento selezionato non attivabile: '+fixtureResult.reason):'Partita importata correttamente.');
+   };
+   return persist(candidate,lease,complete);
+  });
+ }
  SaveManager.connectLoadRetry(loadOwned);
- return Object.freeze({status,phase,withWorld,withCandidate,start,confirmNewWorld});
+ return Object.freeze({status,phase,withWorld,withCandidate,start,confirmNewWorld,importGame});
 })();
 window.MioCivInitialization=GameInitialization;
 function installSaveRecovery(){
@@ -564,7 +596,7 @@ function installSaveRecovery(){
    // nessun lavoro, consumo, evento o tiro viene ricalcolato dal recupero.
    return GameInitialization.withCandidate(state,()=>{MetricsEngine.capture();return state;});
  });
- panel.querySelector('[data-save-retry]').onclick=async()=>{await SaveManager.retryAsync();};
+ panel.querySelector('[data-save-retry]').onclick=async()=>{if(await SaveManager.retryAsync())window.parent.MioCivShell?.gameDecisionResolved?.();};
  panel.querySelector('[data-save-export]').onclick=()=>{try{const file=SaveManager.emergency();window.parent.MioCivPortableV4.download(file.name,file.raw);}catch(error){panel.querySelector('[data-save-status]').textContent=error.message;}};
  for(const type of ['click','input','change','keydown','pointerdown','contextmenu','submit'])document.addEventListener(type,event=>{
   if((SaveManager.status().blocked||GameInitialization.status().state!=='ready')&&!panel.contains(event.target)){event.preventDefault();event.stopImmediatePropagation();}

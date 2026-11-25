@@ -61,6 +61,10 @@ jobs:
         run: node ModularizzazioneFase5/tools/test_save01c25a_contract.cjs
       - name: Journal nativo e riapertura profilo SAVE-01C.2.5a
         run: python3 ModularizzazioneFase5/tools/test_save01c25a_restore.py
+      - name: Contratti raccordo ripristino SAVE-01C.2.5b
+        run: node ModularizzazioneFase5/tools/test_save01c25b_contract.cjs
+      - name: Ripristino reale e sincronizzazione SAVE-01C.2.5b
+        run: python3 ModularizzazioneFase5/tools/test_save01c25b_browser.py
       - name: Avanzamento ordinario DEV dal clic UI
         run: python3 ModularizzazioneFase5/tools/test_dev_avanzamento_ordinario_ui.py
       - name: Persistenza SAVE-01B e recupero da errori di storage

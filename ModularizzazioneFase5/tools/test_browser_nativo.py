@@ -47,6 +47,7 @@ try:
     }"""))
     g.get_by_role('button',name='Nuova partita',exact=True).click()
     g.get_by_role('button',name='Genera nuova partita',exact=True).click()
+    p.wait_for_function('MioCivShell.status().gameReady && !MioCivOperations.status().busy')
     if g.locator('#tutorialSkip').is_visible():g.locator('#tutorialSkip').click()
     check('partita_nuova',g.evaluate('S.day===1&&Object.keys(S.regions).length===30'))
     # Modifica un vero titolo Atlante attraverso editor UI
@@ -57,6 +58,7 @@ try:
     t1=title.input_value()+' - Persistenza CI'
     title.fill(t1);title.dispatch_event('change')
     p.locator('#showGame').click()
+    g.wait_for_function("t=>S.unifiedCatalog.events.find(e=>e.id==='governo-fondazione')?.title===t && !Operations.status().busy", arg=t1)
     check('modifica_editor_applicata',g.evaluate("""t => S.unifiedCatalog.events.find(e=>e.id==='governo-fondazione')?.title===t""",t1))
     # Per i prerequisiti del test si usa una fixture dichiarativa; tutta la gestione e' reale.
     setup=g.evaluate("""() => {
@@ -95,6 +97,7 @@ try:
     g.evaluate('modalEvent()')
     check('pulsante_sospensione',g.locator('[data-trial-defer]').count()==1)
     g.evaluate("""document.querySelector('[data-trial-defer]').click()""")
+    g.wait_for_function('S.suspendedTrials?.length===1 && !S.pending && !Operations.status().busy')
     check('sospensione_reale',g.evaluate("S.suspendedTrials?.length===1 && (S.activeProjects?.length||0)===0 && !S.pending"))
     # Modifica protetta nell'Atlante, senza perdere il nuovo testo editoriale.
     p.locator('#showAtlas').click()
@@ -104,6 +107,7 @@ try:
     techTitle=x.input_value()+' - Aggiornato CI'
     x.fill(techTitle);x.dispatch_event('change')
     p.locator('#showGame').click()
+    p.wait_for_function("MioCivShell.status().message.includes('Sincronizzazione rinviata') && !MioCivOperations.status().busy")
     before=g.evaluate("""() => ({
       day:S.day, suspended:S.suspendedTrials?.length||0,
       gameTitle:S.unifiedCatalog.events.find(e=>e.id==='cucitura-pelli-primo-tentativo')?.title,

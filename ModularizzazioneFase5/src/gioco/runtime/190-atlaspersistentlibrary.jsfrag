@@ -1,8 +1,8 @@
 const AtlasPersistentLibrary={
  key:'miociv.atlas-project.library/1.0',
- save(pack){try{localStorage.setItem(this.key,JSON.stringify(pack));return true;}catch(e){throw Error('Pacchetto importato nella partita, ma non memorizzabile per le nuove partite: '+e.message);}},
+ save(pack){try{SaveManager.assertRestoreFence();const raw=JSON.stringify(pack);if(localStorage.getItem(this.key)!==raw)localStorage.setItem(this.key,raw);if(localStorage.getItem(this.key)!==raw)throw Error('Verifica della libreria non riuscita');return true;}catch(e){throw Error('Pacchetto importato nella partita, ma non memorizzabile per le nuove partite: '+e.message);}},
  load(){try{const raw=localStorage.getItem(this.key);return raw?JSON.parse(raw):null;}catch(_){return null;}},
- applyTo(state){const raw=this.load();if(!raw)return false;try{const pack=MioCivAtlasProject.validate(raw);state.institutionCatalog=pack.institutions;state.unifiedCatalog=pack.events;state.sacredContextCatalog=pack.religions;if(state.eventLab)state.eventLab.enabled=true;return true;}catch(_){return false;}}
+ applyTo(state){const raw=window.parent.MioCivShell?.canonicalForNewGame?.()||this.load();if(!raw)return false;try{const pack=MioCivAtlasProject.validate(raw);state.institutionCatalog=pack.institutions;state.unifiedCatalog=pack.events;state.sacredContextCatalog=pack.religions;state.technologyCatalog=pack.technologies;if(state.eventLab)state.eventLab.enabled=true;return true;}catch(_){return false;}}
 };
 /* Pacchetto dichiarativo: nessun codice, validazione preventiva, commit unico nel Gioco. */
 (function(){
