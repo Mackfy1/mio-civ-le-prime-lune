@@ -88,7 +88,7 @@ with sync_playwright() as pw:
     check('async editorial application succeeds even when derived library fails', result and game.evaluate(
         'S.unifiedCatalog.events[0].title===parent.expected25bTitle && !!MioCivUnifiedGame.status().libraryError'))
     check('catalog commit exactly once before derived repair', page.evaluate('sync25bWrites.length===count25bBefore+1'))
-    game.evaluate('AtlasPersistentLibrary.save=library25bSave')
+    game.evaluate('()=>{AtlasPersistentLibrary.save=library25bSave;}')
     idle(page)
     check('same catalog reconciliation repairs derived library', page.evaluate('MioCivShell.syncAsync()'))
     check('derived repair does not rewrite game', page.evaluate('sync25bWrites.length===count25bBefore+1') and game.evaluate(
