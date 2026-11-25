@@ -1443,7 +1443,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
         assert status['trial']['method']=='fuoco' and status['trial']['outcome']=='useful',status
         next_chain_event('sale-residuo-prove')
         assert game.evaluate("S.pending?.kind==='registry-discovery'")
-        game.evaluate("acknowledgeDiscovery()")
+        game.evaluate("async () => await acknowledgeDiscoveryAsync()")
         assert game.evaluate("!SaltEvaporationEngine.pendingReview(S)")
         if i==0:
             assert not game.evaluate("SaltEvaporationEngine.repeated(S)")
@@ -1453,7 +1453,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
             assert game.evaluate("SaltEvaporationEngine.repeated(S)")
     next_chain_event('sale-procedimento')
     assert game.evaluate("S.pending?.kind==='registry-discovery'")
-    game.evaluate("acknowledgeDiscovery()")
+    game.evaluate("async () => await acknowledgeDiscoveryAsync()")
     assert game.evaluate("SaltEvaporationEngine.known(S)")
     salt_before = game.evaluate("""async () => ({research:SaltEvaporationEngine.main(S).saltResearch,
       known:SaltEvaporationEngine.known(S),
@@ -1516,7 +1516,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     }""")
     assert planted and planted['ok'],planted
     next_chain_event('agri-germinazione-osservata')
-    assert game.evaluate("acknowledgeDiscovery()")
+    assert game.evaluate("async () => await acknowledgeDiscoveryAsync()")
     agri_before=game.evaluate("""async () => ({history:S.regions.r1.agricultureExperience,
       ledger:Object.fromEntries(Object.entries(S.eventLab.ledger).filter(([id])=>['agri-germogli','semi-dimenticati','agri-germinazione-osservata'].includes(id))),
       events:S.unifiedCatalog.events.length,saved:await saveAsync(true)})""")
@@ -1810,7 +1810,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
       return result.failed===12 && r.foodLots.every(lot=>lot.treated===true);
     }""",treatment['region'])
     print('PASS RICERCA-01, esportazione/importazione, ricarica e prosecuzione del trattamento')
-    journey=game.evaluate("""() => {
+    journey=game.evaluate("""async () => {
       mainMenuHide();closeModal();
       const catalog=S.unifiedCatalog;
       S=baseState('excel',null,'auto',40);S.unifiedCatalog=catalog;S.settings.technical=true;
@@ -1824,9 +1824,10 @@ with serve_candidate() as server, sync_playwright() as playwright:
       ui.selected=dst.id;
       showMovePeople(true,src.id);
       document.querySelector('[data-cargo="food"]').value=30;
-      confirmSettle();
+      await confirmSettleAsync();
+      const savedSrc=reg(src.id);
       const travel=S.migrations.at(-1);
-      if(!travel||src.food!==70||travel.cargo.food!==30||src.protectedFood!==20)
+      if(!travel||savedSrc.food!==70||travel.cargo.food!==30||savedSrc.protectedFood!==20)
         throw Error('Partenza non riconciliata: '+$('toast').textContent);
       return {src:src.id,dst:dst.id,food:travel.cargo.food,need:moveFoodNeed(travel.people,travel.travelDays)};
     }""")
@@ -1866,19 +1867,20 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert all(l['treated'] and l['method']=='firePreserved' and l['quality']==75 and l['damage']==12 for l in arrival['lots'])
     assert abs(arrival['bySource']['hunting']-arrival['dst'])<1e-8
     assert abs(arrival['byCategory']['meat']-arrival['dst'])<1e-8
-    assert game.evaluate("""() => {
+    assert game.evaluate("""async () => {
       const src=reg('r1'),dst=reg('r2'),opening=src.food,destOpening=dst.food;
       ui.selected=src.id;showTransfer();
       $('transferTo').value=dst.id;
       document.querySelector('[data-cargo="food"]').value=10;
-      confirmTransfer();
+      await confirmTransferAsync();
+      const savedSrc=reg(src.id),savedDst=reg(dst.id);
       const t=S.transfers.at(-1);
-      if(!t||src.food!==opening-10)throw Error('Partenza del carico non riconciliata: '+$('toast').textContent);
+      if(!t||savedSrc.food!==opening-10)throw Error('Partenza del carico non riconciliata: '+$('toast').textContent);
       const expected=Math.max(0,10-moveFoodNeed(t.carriers,transferTravelDays(t),2));
       deliverTransfer(t);deliverTransfer(t);
-      return Math.abs(dst.food-destOpening-expected)<1e-8;
+      return Math.abs(savedDst.food-destOpening-expected)<1e-8;
     }""")
-    assert game.evaluate("""() => {
+    assert game.evaluate("""async () => {
       const catalog=S.unifiedCatalog;
       S=baseState('excel',null,'auto',40);S.unifiedCatalog=catalog;S.settings.technical=true;
       const src=reg('r1'),target=Object.values(S.regions).find(r=>r.id!==src.id&&canExplore(r.id));
@@ -1886,31 +1888,34 @@ with serve_candidate() as server, sync_playwright() as playwright:
       ui.selected=target.id;showExplore();
       const opening=src.food;
       src.protectedFood=opening;
-      startExpedition();
-      if(S.expeditions.length||src.food!==opening||src.pop!==40)throw Error('Spedizione senza autorizzazione');
-      releaseExpeditionFood();
-      startExpedition();
+      await startExpeditionAsync();
+      if(S.expeditions.length||reg(src.id).food!==opening||reg(src.id).pop!==40)throw Error('Spedizione senza autorizzazione');
+      await releaseExpeditionFoodAsync();
+      await startExpeditionAsync();
+      const savedSrc=reg(src.id);
       const e=S.expeditions.at(-1);
-      if(!e||!(e.food>0)||Math.abs(src.food+e.food-opening)>1e-8)throw Error('Prelievo spedizione');
+      if(!e||!(e.food>0)||Math.abs(savedSrc.food+e.food-opening)>1e-8)throw Error('Prelievo spedizione');
       const carried=e.food;
       processExpeditionDay(e);
       if(!(e.food<carried+(e.foraged||0)))throw Error('Consumo spedizione assente');
-      const beforeReturn=src.food;
+      const beforeReturn=savedSrc.food;
       resolveExpedition(e);
-      return src.food===beforeReturn&&Math.abs(src.food-src.foodLots.reduce((sum,l)=>sum+l.quantity,0))<1e-8;
+      return savedSrc.food===beforeReturn&&Math.abs(savedSrc.food-savedSrc.foodLots.reduce((sum,l)=>sum+l.quantity,0))<1e-8;
     }""")
-    assert game.evaluate("""() => {
-      S=baseState('excel',null,'auto',40);S.settings.technical=true;
+    assert game.evaluate("""async () => {
+      const catalog=S.unifiedCatalog;
+      S=baseState('excel',null,'auto',40);S.unifiedCatalog=catalog;S.settings.technical=true;
       const src=reg('r1'),dst=reg('r2'),opening=src.food;
       src.protectedFood=20;
       ui.selected=src.id;showRelocateCamp();
       $('relocateTo').value=dst.id;
       document.querySelector('[data-cargo="food"]').value=30;
-      confirmRelocateCamp();
+      await confirmRelocateCampAsync();
+      const savedSrc=reg(src.id);
       const m=S.migrations.at(-1);
-      if(!m||!m.total||src.pop!==0||src.food!==opening-30||src.protectedFood!==20)
+      if(!m||!m.total||savedSrc.pop!==0||savedSrc.food!==opening-30||savedSrc.protectedFood!==20)
         throw Error('Migrazione totale non riconciliata: '+$('toast').textContent);
-      return m.cargo.food===30&&Math.abs(src.food-src.foodLots.reduce((sum,l)=>sum+l.quantity,0))<1e-8;
+      return m.cargo.food===30&&Math.abs(savedSrc.food-savedSrc.foodLots.reduce((sum,l)=>sum+l.quantity,0))<1e-8;
     }""")
     assert not errors,errors
     print('PASS RICERCA-01 viaggi: partenza, esportazione/importazione, ricarica, colonia, consegna unica, spedizione e migrazione totale')
