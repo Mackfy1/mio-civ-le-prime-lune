@@ -53,6 +53,10 @@ jobs:
         run: |
           python3 -m pip install playwright==1.56.0
           python3 -m playwright install --with-deps chromium
+      - name: Contratti migrazione SAVE-01C.2.4b
+        run: node ModularizzazioneFase5/tools/test_save01c24b_contract.cjs
+      - name: Migrazione isolata IndexedDB nativo e SaveManager SAVE-01C.2.4b
+        run: python3 ModularizzazioneFase5/tools/test_save01c24b_migration.py
       - name: Avanzamento ordinario DEV dal clic UI
         run: python3 ModularizzazioneFase5/tools/test_dev_avanzamento_ordinario_ui.py
       - name: Persistenza SAVE-01B e recupero da errori di storage
