@@ -70,7 +70,7 @@ function showEventToolsMenu(){
 function showSettings(){const locked=!!S.pending;openModal(modalShell('PREFERENZE · PROTOTIPO','Impostazioni e salvataggi',`<div class="check-row"><span>Vista tecnica (grafici, formule e dettagli)</span><button class="toggle-switch ${S.settings.technical?'on':''}" data-setting="technical"><i></i></button></div><button class="btn-outline" id="openDeveloperSettings" style="width:100%;margin:9px 0">Modalità sviluppatore</button><button class="btn-outline" id="goMainMenu" style="width:100%;margin:9px 0">Menu principale</button><div class="region-data"><span>Mondo attuale</span><strong>${S.world?.mode==='procedurale'?'Procedurale · '+REGION_DEFS.length+' regioni':'Scenario Excel · 10 regioni'}</strong></div><div class="region-data"><span>Seed</span><strong>${esc(S.world?.seed||'EXCEL-10')}</strong></div><div class="region-data"><span>Origini</span><strong>${esc(OriginEngine.title(S.origin))}</strong></div><button class="btn-outline" id="readOrigin" style="width:100%">Rileggi il prologo</button><div class="check-row"><span>Tutorial automatico nelle nuove partite</span><button id="toggleTutorialPermanent" class="toggle-switch ${TutorialPreference40.enabled()?'on':''}" aria-label="Attiva o disattiva permanentemente il tutorial"><i></i></button></div><button class="btn-outline" id="replayTutorial" style="width:100%;margin-top:9px" ${TutorialPreference40.enabled()?'':'disabled'}>Guide e tutorial</button><div class="modal-rule"></div><div class="region-data"><span>Atlante v4.6 · catalogo unificato</span><strong>${esc(UnifiedCatalog44.status())}</strong></div><div class="modal-actions"><button class="btn-outline" id="exportBtn" ${locked?'disabled':''}>Esporta partita (.json)</button><button class="btn-outline" id="importBtn" ${locked?'disabled':''}>Importa partita</button></div><div class="modal-actions"><button class="btn-danger" id="resetBtn" ${locked?'disabled':''}>Nuova partita / Genera mondo</button><button class="btn-main" data-close="1">Chiudi</button></div><div class="footer-credits">Mio Civ · v1.63.0 CAUSE DEMOGRAFICHE ESPLICITE · Catalogo unico v4.6 · motore v1.61</div>`));}
 function animateAuto(){clearInterval(ticker);ticker=null;if(!S.speed)return;const speed=S.speed;const interval=1100/speed;ticker=setInterval(()=>{if(S.expeditionReports.length){showExpeditionReport();return;}if(S.pending){modalEvent();return;}advance(1,true)},interval)}
 function pause(remember=true){if(remember&&S.speed>0)ui.lastManualSpeed=S.speed;S.speed=0;clearInterval(ticker);ticker=null;renderSpeed()}
-function setSpeed(n){if(S.expeditionReports.length){showExpeditionReport();return;}if(S.pending){modalEvent();return;}n=Number(n)||1;ui.lastManualSpeed=n;S.speed=n;renderSpeed();animateAuto();}
+function setSpeed(n){if(SaveManager.status().blocked)return;if(S.expeditionReports.length){showExpeditionReport();return;}if(S.pending){modalEvent();return;}n=Number(n)||1;ui.lastManualSpeed=n;S.speed=n;renderSpeed();animateAuto();}
 function renderSpeed(){document.querySelectorAll('[data-speed]').forEach(b=>b.classList.toggle('active',Number(b.dataset.speed)===S.speed));$('pauseBtn').classList.toggle('active',!S.speed);$('autoLabel').textContent=S.speed?`Scorre a velocità ×${S.speed}`:'In pausa · la storia aspetta'}
 function settleLegacyPending(){
  const p=S.legacyPendingToResolve;
@@ -89,7 +89,7 @@ function settleLegacyPending(){
  }
  if(S.returnDecisions?.length)activateNextReturnDecision();
 }
-function tick(){if(S.pending)return false;HarvestEventPriority.tick(S);settleLegacyPending();DemographySeasonEngine.rolloverIfNeeded();CivEngine.syncGlobalMorale();S.day++;EnvironmentEngine.step(S.environment,S.world,S.day);const mcDiagStart=DemographySeasonEngine.snapshot();const mcDiagEventStart=(S.demographySeason?.events||[]).length;SpeciesExperience.beginBreedingDay();DomesticationProgressA.beginDay();const s=season();let severe=false;
+function tick(){if(!S||SaveManager.status().blocked||S.pending)return false;HarvestEventPriority.tick(S);settleLegacyPending();DemographySeasonEngine.rolloverIfNeeded();CivEngine.syncGlobalMorale();S.day++;EnvironmentEngine.step(S.environment,S.world,S.day);const mcDiagStart=DemographySeasonEngine.snapshot();const mcDiagEventStart=(S.demographySeason?.events||[]).length;SpeciesExperience.beginBreedingDay();DomesticationProgressA.beginDay();const s=season();let severe=false;
  const faunaBefore={};
  for(const [id,r] of Object.entries(S.regions)){
    // Unobserved places continue to change, but information remains at the last observation.
@@ -175,12 +175,16 @@ function tick(){if(S.pending)return false;HarvestEventPriority.tick(S);settleLeg
  
  SocialEngine.tick();
  EventLab.processDeferred();
+ if(SaveManager.status().blocked)return false;
  EventAdapter.evaluateNow();
+ if(SaveManager.status().blocked)return false;
  EventLab.evaluateNow();
+ if(SaveManager.status().blocked)return false;
  MetricsEngine.capture();
  return !S.expeditionReports.length&&!S.pending;
 }
 function advance(days,auto=false){
+ if(!S||SaveManager.status().blocked)return false;
  if(S.expeditionReports.length){showExpeditionReport();return;}
  if(S.pending){modalEvent();return;}
  if(!auto)pause();
@@ -438,7 +442,34 @@ function renderRegionLab(){
 
 }
 
-S=load();TutorialPreference40.apply();if(!S.demographySeason)S.demographySeason=DemographySeasonEngine.initial();S.speed=0;OriginEngine.activate();MetricsEngine.capture();save();if(innerWidth<=1050){document.querySelector('.workspace').classList.add('left-collapsed','right-collapsed')}bind();initRegionLab();ui.selected=Object.values(S.regions).find(r=>r.pop>0)?.id||'r1';const startDef=def(ui.selected);ui.zoom=1;ui.panX=550-startDef.cx;ui.panY=370-startDef.cy;renderAll();if(S.expeditionReports.length)showExpeditionReport();else if(S.pending)document.addEventListener('DOMContentLoaded',()=>{if(S.pending)modalEvent();},{once:true});else if(TutorialEngine.resume()){}else if(S.day===1&&!S.origin?.seen){OriginEngine.show();TutorialEngine.start();}
+function installSaveRecovery(){
+ const panel=document.createElement('section');panel.id='saveRecovery';panel.hidden=true;
+ panel.setAttribute('role','alert');
+ panel.style.cssText='position:fixed;z-index:2147483647;inset:16px 16px auto;max-height:85vh;overflow:auto;background:#272116;color:#f5e8c7;border:2px solid #b98954;border-radius:8px;padding:20px;box-shadow:0 8px 40px #000b';
+ panel.innerHTML='<h2>Impossibile salvare la partita</h2><p>Il Gioco non è riuscito a registrare le ultime modifiche. Il tempo è stato sospeso per proteggere i progressi della comunità.</p><p data-save-status></p><button type="button" data-save-retry>Riprova salvataggio</button> <button type="button" data-save-export>Esporta partita di emergenza</button><details><summary>Dettagli tecnici</summary><pre style="white-space:pre-wrap" data-save-diagnostics></pre></details>';
+ document.body.appendChild(panel);
+ function update(info){
+  panel.hidden=!info.blocked;
+  if(info.blocked){if(S)pause(false);else{clearInterval(ticker);ticker=null;}ui.previousSpeed=null;ui.resumeOnClose=false;}
+  panel.querySelector('[data-save-status]').textContent='Ultima alba salvata: '+(info.lastPersistedDay??'non disponibile')+' · '+
+   (['invalid','inaccessible'].includes(info.loadState)?'Caricamento non riuscito. Ripristina un backup completo dalla barra superiore; i dati originali non sono stati sovrascritti.':info.recoveryKind==='transaction'?'Operazione non pubblicata: copia pronta per il recupero.':'Stato corrente in memoria non salvato.');
+  panel.querySelector('[data-save-diagnostics]').textContent=JSON.stringify(info,null,2);
+ }
+ SaveManager.connect(()=>S,state=>{S=state;S.speed=0;ui.previousSpeed=null;ui.resumeOnClose=false;clearInterval(ticker);ticker=null;
+   ui.modal=null;ui.decisionChainActive=false;$('overlay').hidden=true;renderAll();if(S.pending){mainMenuHide();modalEvent();}},update,state=>{
+   // Completa soltanto la rilevazione idempotente eventualmente interrotta:
+   // nessun lavoro, consumo, evento o tiro viene ricalcolato dal recupero.
+   const live=S;try{S=state;MetricsEngine.capture();return state;}finally{S=live;}
+ });
+ panel.querySelector('[data-save-retry]').onclick=()=>SaveManager.retry();
+ panel.querySelector('[data-save-export]').onclick=()=>{try{const file=SaveManager.emergency();window.parent.MioCivPortableV4.download(file.name,file.raw);}catch(error){panel.querySelector('[data-save-status]').textContent=error.message;}};
+ for(const type of ['click','input','change','keydown','pointerdown','contextmenu','submit'])document.addEventListener(type,event=>{
+  if(SaveManager.status().blocked&&!panel.contains(event.target)){event.preventDefault();event.stopImmediatePropagation();}
+ },true);
+}
+installSaveRecovery();
+S=load();if(S){TutorialPreference40.apply();if(!S.demographySeason)S.demographySeason=DemographySeasonEngine.initial();S.speed=0;OriginEngine.activate();MetricsEngine.capture();save();if(innerWidth<=1050){document.querySelector('.workspace').classList.add('left-collapsed','right-collapsed')}bind();initRegionLab();ui.selected=Object.values(S.regions).find(r=>r.pop>0)?.id||'r1';const startDef=def(ui.selected);ui.zoom=1;ui.panX=550-startDef.cx;ui.panY=370-startDef.cy;renderAll();if(S.expeditionReports.length)showExpeditionReport();else if(S.pending)document.addEventListener('DOMContentLoaded',()=>{if(S.pending)modalEvent();},{once:true});else if(TutorialEngine.resume()){}else if(S.day===1&&!S.origin?.seen){OriginEngine.show();TutorialEngine.start();}}
+
 /* Interfaccia indipendente per il catalogo delle istituzioni.
    Atlante conserva un progetto locale; il Gioco conserva la versione nella partita. */
 (function(){

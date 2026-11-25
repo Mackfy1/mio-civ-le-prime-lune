@@ -2,7 +2,7 @@ const ProjectCenter={
  rows(){return Array.isArray(S.activeProjects)?S.activeProjects:(S.activeProjects=[]);},
  record(p){return S.unifiedCatalog?.events?.find(e=>e.id===p.eventId&&e.mode==='registry'&&e.delivery==='decision'&&e.projectCategory==='technology');},
  valid(p){const e=this.record(p),ledger=S.eventLab?.ledger?.[p.ledgerId];return !!(e&&ledger?.status==='pending'&&ledger.key===p.occurrenceKey);},
- persist(next){try{localStorage.setItem('miociv-v162-unified-pilot-local',JSON.stringify(next));S=next;return true;}catch(_){return false;}},
+ persist(next){if(!SaveManager.commit(next,'project'))return false;S=next;return true;},
  // La fotografia e' derivata dai registri originali: nessun nuovo stato tecnologico persistente.
  snapshot(state=S){
   const catalog=state.unifiedCatalog?.events||[];

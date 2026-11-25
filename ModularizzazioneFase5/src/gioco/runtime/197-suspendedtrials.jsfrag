@@ -30,7 +30,7 @@ const SuspendedTrials={
   if(existing>=0)next.suspendedTrials[existing]=row;
   else next.suspendedTrials.push(row);
   next.pending=null;
-  try{localStorage.setItem('miociv-v162-unified-pilot-local',JSON.stringify(next));}catch(_){announce('Impossibile salvare la prova: la decisione non è stata modificata.');return false;}
+  if(!SaveManager.commit(next,'trial'))return false;
   S=next;ui.previousSpeed=null;ui.modal=null;$('closeModal').hidden=false;$('overlay').hidden=true;renderAll();
   announce('Decisione «'+row.label+'» rinviata. È disponibile in Progetti → Prove in sospeso.');return true;
  },
@@ -84,7 +84,7 @@ const SuspendedTrials={
   // Segna risolta senza scelta per non lasciare un ledger pending invisibile.
   const ledger=next.eventLab?.ledger?.[x.ledgerId];
   if(ledger?.status==='pending'&&ledger.key===x.occurrenceKey)next.eventLab.ledger[x.ledgerId]=EventSchedule59.done(ledger,next.day,null,'abandoned');
-  try{localStorage.setItem('miociv-v162-unified-pilot-local',JSON.stringify(next));}catch(_){announce('Abbandono non salvato.');return false;}
+  if(!SaveManager.commit(next,'trial'))return false;
   S=next;renderAll();this.show();announce('Prova abbandonata.');return true;
  }
 };

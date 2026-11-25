@@ -551,7 +551,7 @@ function modalEvent(){
  const h=modalShell(kicker,ev.title,`${location}${narrative}<div class="modal-rule"></div>${sharedFood?ProjectCenter.sharedSampleControl(S.pending):''}${ev.choices.map(([title,desc,choiceId,detail],i)=>{if(available&&!available.has(choiceId))return '';const costs=technology?ProjectCenter.plannedCostDetails(S.pending,choiceId):'';const originalRule=foodOverrides?foodChoices[i]:null;const actualRule=originalRule?(foodOverrides[originalRule]??originalRule):null;const actualNotice=actualRule?`<span class="choice-tech">Regola alimentare effettiva: ${esc(FoodDistributionEngine.label(actualRule))}. ${esc(FoodDistributionEngine.RULES[actualRule].description)}</span>`:'';return `<button class="modal-choice${technology?' mc-tech-choice':''}" data-choice="${i}"><strong>${esc(title)}</strong><span>${esc(desc)}</span>${actualNotice}${S.settings.technical&&detail?`<span class="choice-tech">${esc(detail)}</span>`:'' }${costs}</button>`+(technology&&!sharedFood?ProjectCenter.sampleControl(S.pending,choiceId,i):'');}).join('')}${available&&available.size<ev.choices.length?'<p class="option-desc">Altre possibilità non sono attualmente praticabili.</p>':''}<p class="option-desc">${technology?'La disponibilità definitiva viene verificata quando confermi una scelta.':closing}</p>${SuspendedTrials.enabled(S.pending)?'<div class="modal-actions"><button type="button" class="btn-outline" data-trial-defer="1">'+(technology?'Rimanda evento':'Rimanda una prova di questo evento')+'</button></div>':''}`);
  openModal(h,'event');
 }
-function acknowledgeDiscovery(){
+function acknowledgeDiscovery(){if(SaveManager.status().blocked)return false;
  const p=S.pending;if(p?.kind!=='registry-discovery')return false;
  const e=S.unifiedCatalog?.events?.find(x=>x.id===p.eventId);
  const r=S.eventLab?.ledger?.[p.ledgerId];
@@ -561,14 +561,14 @@ function acknowledgeDiscovery(){
  if(e.id==='salatura-alimenti-esito'){const reviewed=TechnologyAttemptEngine.review(next,'salatura-alimenti');if(!reviewed.ok){announce(reviewed.message);return false;}}
  next.eventLab.ledger[p.ledgerId]=EventSchedule59.done(r,S.day,null,'discovery');
  next.pending=null;
- try{localStorage.setItem('miociv-v162-unified-pilot-local',JSON.stringify(next));}catch(error){announce('Scoperta non confermata: impossibile salvare.');return false;}
+ if(!SaveManager.commit(next,'discovery-acknowledgement'))return false;
  S=next;
  const speed=ui.previousSpeed??0;ui.previousSpeed=null;
  ui.modal=null;$('overlay').hidden=true;$('closeModal').hidden=false;renderAll();
  if(speed>0)setSpeed(speed);
  return true;
 }
-function resolveEvent(i){
+function resolveEvent(i){if(SaveManager.status().blocked)return false;
  const ev=pendingEventData();if(!ev)return;const ch=ev.choices[i];if(!ch)return;
  const sample=document.querySelector('[data-sample-family]')||document.querySelector('[data-sample-choice="'+i+'"]');
  const outcome=UnifiedEventDispatcher.resolve(S.pending,ev,i,sample?[...ch,sample.value]:ch);

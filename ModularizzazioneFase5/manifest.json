@@ -3,7 +3,7 @@
   "source_of_truth": "Gioco/MioCiv_Le_Prime_Lune_Fase5_DEFINITIVO_2026-11-02.html",
   "official_sha256": "c02e340d3ea946af86a7eba1469ac559b8d417f656458b4339811fb9d86e07ee",
   "bytes": 3072645,
-  "output": "dist/MioCiv_RICERCA03_PRIME_ABITAZIONI_CANDIDATO_2026-11-24.html",
+  "output": "dist/MioCiv_SAVE01B_PERSISTENZA_CANDIDATO_2026-11-25.html",
   "parts": [
     "src/00-shell.htmlpart",
     "src/00-style.htmlpart",
@@ -288,15 +288,15 @@
     "src/05-script.htmlpart",
     "src/99-shell.htmlpart"
   ],
-  "release_sha256": "a8912a216fd2943100304e33e06f725a81b89e93693c21b8ff05baa7450d5514",
-  "release_bytes": 3332306,
-  "release_status": "Candidata RICERCA-03: ricerca progressiva Prime abitazioni",
-  "release_note": "Configurazione LAB-08: ricerca autorizzata dalla quota Costruzione, contributi locali reali aggregati una volta per alba, osservazioni iniziali limitate, quattro cronache da progresso pagato e scoperta automatica. Altre famiglie preservate. Correzione UI Atlante: associazione generalizzata degli annunci di tecnologie già acquisite; Prime abitazioni mostra nove eventi. Nessuna modifica alle meccaniche. Correzione preparatore RICERCA-03: dotazione DEV edilizia calcolata dalla ricetta e dal budget nativo per il replay dei ripari; percorso UI collaudato su nove eventi, quantità manuali e Scenario naturale preservati. Correzione avanzamento ordinario DEV: collegamento dei pulsanti al gestore, condizioni condivise di abilitazione e motivi espliciti dei blocchi; clic verificati prima e durante la ricerca.",
+  "release_sha256": "7fc783b551dcfbe1fe2180b006b84df1d123761d698cc70ad48f86be109f4486",
+  "release_bytes": 3342031,
+  "release_status": "Candidata RICERCA-03 + SAVE-01B: persistenza centralizzata e recupero errori",
+  "release_note": "Configurazione LAB-08: ricerca autorizzata dalla quota Costruzione, contributi locali reali aggregati una volta per alba, osservazioni iniziali limitate, quattro cronache da progresso pagato e scoperta automatica. Altre famiglie preservate. Correzione UI Atlante: associazione generalizzata degli annunci di tecnologie già acquisite; Prime abitazioni mostra nove eventi. Nessuna modifica alle meccaniche. Correzione preparatore RICERCA-03: dotazione DEV edilizia calcolata dalla ricetta e dal budget nativo per il replay dei ripari; percorso UI collaudato su nove eventi, quantità manuali e Scenario naturale preservati. Correzione avanzamento ordinario DEV: collegamento dei pulsanti al gestore, condizioni condivise di abilitazione e motivi espliciti dei blocchi; clic verificati prima e durante la ricerca. SAVE-01B: gestore condiviso della persistenza, verifica delle scritture, arresto protettivo e recupero senza riesecuzione degli effetti, esportazione di emergenza, caricamento in recupero per dati illeggibili e ripristino unificato protetto. Formato JSON e chiave invariati.",
   "release_serialization": "html-safe-unicode",
   "base_release_sha256": "b5a963968114d80fff487d00ad3fd702078cd9063ba3a41469169d3741b4c49b",
   "release_official_path": "Gioco/MioCiv_Le_Prime_Lune_STEP12_Consolidato_DEFINITIVO_2026-11-03.html",
   "release_source_commit": "be6bfc85c9e754f189f98b451e9d0e457eff5c93",
-  "candidate_base_commit": "c49163cdd9381077fa1a017c3ff4b458f19c8e4e",
+  "candidate_base_commit": "0a69d92b92581bca4f20dd6d8b5c4601b1975206",
   "candidate_event_count": 99,
   "candidate_technology_count": 71
 }

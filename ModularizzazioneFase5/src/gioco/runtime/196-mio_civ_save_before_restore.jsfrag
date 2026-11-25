@@ -2,22 +2,22 @@ const MIO_CIV_save_before_restore=save;
 save=function(...args){if(window.__miocivSuppressUnloadSave)return false;
  return MIO_CIV_save_before_restore(...args);};
 window.MioCivUnifiedGame = Object.freeze({
-  status(){return {day:S.day,pending:!!S.pending,gameEvents:S.unifiedCatalog?.events?.length||0,
+  status(){if(!S)return {recovery:true,pending:false,speed:0,persistence:SaveManager.status()};return {persistence:SaveManager.status(),day:S.day,pending:!!S.pending,gameEvents:S.unifiedCatalog?.events?.length||0,
    labEnabled:!!S.eventLab?.enabled,speed:S.speed,technologies:S.technologyCatalog?.technologies?.length||0};},
-  currentProject(){return JSON.parse(JSON.stringify({schema:'miociv-atlas-project/1.0',
+  currentProject(){if(!S)return null;return JSON.parse(JSON.stringify({schema:'miociv-atlas-project/1.0',
    events:S.unifiedCatalog,institutions:S.institutionCatalog,
    religions:S.sacredContextCatalog,technologies:S.technologyCatalog}));},
-  apply(pack){const installed=MioCivAtlasProject.install(pack);
+  apply(pack){if(!S||SaveManager.status().blocked)throw Error('Persistenza non disponibile: ripristina prima la partita');const installed=MioCivAtlasProject.install(pack);
    AtlasPersistentLibrary.save(installed);renderAll();return this.status();},
   snapshot(){return JSON.parse(JSON.stringify(S));},
   flushSnapshot(){return save(true);},
   prepareRestore(){window.__miocivSuppressUnloadSave=true;return true;},
   cancelRestore(){window.__miocivSuppressUnloadSave=false;return true;},
-  pause(){pause();return true;},
+  pause(){if(S)pause();return true;},
   tick(){return tick();},
   contract(pack){return MioCivGameContractV2.inspect(pack);},
   decideFirst(){
-   if(!S.pending)return false;
+   if(!S?.pending)return false;
    const p=S.pending;
    const candidates=Array.isArray(p.choices)?p.choices:[];
    return {pending:p,choices:candidates.length};
@@ -342,10 +342,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
   const e=live.unifiedCatalog?.events?.find(x=>x.id===id);
   if(!e)throw Error('Evento assente dal catalogo della partita');
   if(e.mode!=='registry')return {schema:'miociv-event-test/1.0',id,mode,supported:false,reason:'Evento nativo: per questo contratto è richiesto un adattatore di test del motore proprietario. Nessuna falsa attivazione.'};
-  const guard=Storage.prototype.setItem;
-  const stubbed=!(localStorage instanceof Storage);
-  const store=localStorage,stubSet=stubbed?store.setItem:null;
-  let intercepted=0;
+  const persistenceSandbox=SaveManager.isolate();
   let outcome;
   try{
    S=copy(live);
@@ -399,9 +396,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    if(e.triggerSource){report.reason='Evento vincolato a un segnale reale del motore: impossibile generarlo soltanto alzando la data.';outcome=report;return outcome;}
    if(!evaluation.eligible){report.reason='Prerequisiti non soddisfatti: mancano condizioni che richiedono azioni o scoperte reali.';outcome=report;return outcome;}
    if(!schedule.eligible){report.reason='La programmazione del motore non ammette questa occorrenza.';outcome=report;return outcome;}
-   // Proteggere anche la scrittura diretta effettuata dal dispatcher ufficiale.
-   Storage.prototype.setItem=function(key,value){if(key==='miociv-v162-unified-pilot-local'){intercepted++;return;}return guard.call(this,key,value);};
-   if(stubbed)store.setItem=function(key,value){if(key==='miociv-v162-unified-pilot-local'){intercepted++;return;}return stubSet.call(this,key,value);};
+   // Backend RAM limitato a questo test; nessuna sostituzione globale di Storage.
    report.activated=!!EventLab.evaluateNow();
    report.pending=S.pending?{kind:S.pending.kind,eventId:S.pending.eventId}:null;
    report.chronicle=S.feed?.[0]?.registryEventId===id?{title:S.feed[0].title,text:S.feed[0].text}:null;
@@ -425,11 +420,11 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
      finally{S=pendingState;}
      return row;
    });
-   report.interceptedWrites=intercepted;
+   report.interceptedWrites=persistenceSandbox.writes();
    if(!report.activated)report.reason='Il dispatcher ha rifiutato la prova; controllare gli ulteriori prerequisiti proprietari e di calendario.';
    outcome=report;
    return outcome;
-  }finally{Storage.prototype.setItem=guard;if(stubbed)store.setItem=stubSet;S=live;}
+  }finally{persistenceSandbox.close();S=live;}
  }
  /* Soltanto all'importazione esplicita di una fixture sintetica, attiva
   * il suo evento prioritario con il VERO dispatcher EventLab. Non altera

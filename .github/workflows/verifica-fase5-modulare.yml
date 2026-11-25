@@ -51,6 +51,8 @@ jobs:
           python3 -m playwright install --with-deps chromium
       - name: Avanzamento ordinario DEV dal clic UI
         run: python3 ModularizzazioneFase5/tools/test_dev_avanzamento_ordinario_ui.py
+      - name: Persistenza SAVE-01B e recupero da errori di storage
+        run: python3 ModularizzazioneFase5/tools/test_save01b_persistenza.py
       - name: Preparatore ripari dal percorso UI Atlante e Gioco
         run: python3 ModularizzazioneFase5/tools/test_dev_ripari_interfaccia.py
       - name: Associazioni annunci e navigazione Atlante
