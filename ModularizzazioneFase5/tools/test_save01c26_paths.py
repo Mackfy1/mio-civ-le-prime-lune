@@ -27,11 +27,11 @@ with sync_playwright() as pw:
     check('toggle UI non pubblicato durante scrittura',game.evaluate('S.eventLab.enabled')==initial)
     release();check('toggle UI persistito una volta',game.evaluate('S.eventLab.enabled')!=initial and page.evaluate('pathWrites===1'))
     for name,field in [('NativeNarratives','nativeNarratives'),('NativeSlots','nativeSlots')]:
-        game.evaluate(f'S.{field}.fixture="conservata"')
+        game.evaluate(f'async()=>{{S.{field}.fixture="conservata";await saveAsync(true);}}')
         hold();game.evaluate(f'()=>{{window.pathResult={name}.clearAsync();}}')
         check(name+' stato precedente durante await',game.evaluate(f'S.{field}.fixture==="conservata"'))
         release();check(name+' archivio azzerato dopo commit',game.evaluate(f'S.{field}.fixture===undefined') and page.evaluate('pathWrites===1'))
-    game.evaluate("S.eventPack.name='fixture da rimuovere'");hold()
+    game.evaluate("async()=>{S.eventPack.name='fixture da rimuovere';await saveAsync(true);}");hold()
     game.evaluate("()=>{const b=document.createElement('button');b.id='removeEventPack';document.body.append(b);b.click();}")
     check('reset storico non anticipato',game.evaluate('S.eventPack.name==="fixture da rimuovere"'))
     release();check('reset storico persistito',game.evaluate('S.eventPack.name===""') and page.evaluate('pathWrites===1'))
