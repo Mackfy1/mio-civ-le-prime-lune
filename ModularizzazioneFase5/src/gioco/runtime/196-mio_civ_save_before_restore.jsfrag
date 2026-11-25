@@ -1,20 +1,47 @@
 const MIO_CIV_save_before_restore=save;
 save=function(...args){if(window.__miocivSuppressUnloadSave)return false;
  return MIO_CIV_save_before_restore(...args);};
+(function(){
+ const busy=()=>({ok:false,busy:true,reason:'Operazione «'+Operations.status().operation+'» in corso.',message:'Operazione concorrente non applicata.'});
+ const originalTick=tick,originalAdvance=advance,originalPause=pause,originalSpeed=setSpeed,originalAuto=animateAuto;
+ tick=function(lease=null){return Operations.sync('alba',owner=>Operations.shouldStop(owner)?false:originalTick(),lease);};
+ advance=function(days,auto=false,lease=null){return Operations.sync(auto?'avanzamento-automatico':'avanzamento-manuale',owner=>Operations.shouldStop(owner)?false:originalAdvance(days,auto,owner),lease);};
+ pause=function(remember=true,lease=null){if(lease!==null&&lease!==undefined)Operations.assertOwner(lease);else Operations.requestStop();return originalPause(remember);};
+ setSpeed=function(speed,lease=null){return Operations.storage('ripresa-tempo',owner=>Operations.shouldStop(owner)?false:originalSpeed(speed,owner),lease);};
+ animateAuto=function(lease=null){return Operations.storage('timer',()=>originalAuto(),lease);};
+ const resolve=resolveEvent,acknowledge=acknowledgeDiscovery;
+ resolveEvent=function(index,lease=null){return Operations.sync('decisione',owner=>resolve(index,owner),lease);};
+ acknowledgeDiscovery=function(lease=null){return Operations.sync('conferma-scoperta',owner=>acknowledge(owner),lease);};
+ const dispatch=UnifiedEventDispatcher.resolve,dispatchAsync=UnifiedEventDispatcher.resolveAsync;
+ UnifiedEventDispatcher.resolve=function(raw,event,index,choice,lease=null){return Operations.storage('risoluzione',()=>dispatch.call(this,raw,event,index,choice),lease,busy);};
+ UnifiedEventDispatcher.resolveAsync=function(raw,event,index,choice,lease=null){return Operations.async('risoluzione-asincrona',()=>dispatchAsync.call(this,raw,event,index,choice),lease,busy);};
+ for(const method of ['evaluateNow','processDeferred','commit']){
+  const original=EventLab[method];
+  if(method==='evaluateNow')EventLab[method]=function(force=null,target=null,lease=null){return Operations.storage('attivazione-evento',()=>original.call(this,force,target),lease,()=>{if(target){target.busy=true;target.reason=busy().reason;}return false;});};
+  else if(method==='commit')EventLab[method]=function(p,index,choice,lease=null){return Operations.storage('commit-decisione',()=>original.call(this,p,index,choice),lease,busy);};
+  else EventLab[method]=function(lease=null){return Operations.storage('effetti-differiti',()=>original.call(this),lease,()=>({done:0,failed:0,saved:false,busy:true}));};
+ }
+ const install=MioCivAtlasProject.install;
+ MioCivAtlasProject.install=function(pack,lease=null){return Operations.storage('installazione-catalogo',()=>install.call(this,pack),lease,Operations.busyError);};
+ const devSetup=applyDeveloperSetup,devResource=applyDevResource,devSave=devCommit;
+ applyDeveloperSetup=function(initializing=false,lease=null){return Operations.storage('dev-parametri',()=>devSetup(initializing),lease);};
+ applyDevResource=function(lease=null){return Operations.storage('dev-risorse',devResource,lease,()=>busy().reason);};
+ devCommit=function(lease=null){return Operations.storage('dev-salvataggio',devSave,lease);};
+})();
 window.MioCivUnifiedGame = Object.freeze({
-  status(){if(!S)return {recovery:true,pending:false,speed:0,persistence:SaveManager.status()};return {persistence:SaveManager.status(),day:S.day,pending:!!S.pending,gameEvents:S.unifiedCatalog?.events?.length||0,
+  status(){if(!S)return {operation:Operations.status(),recovery:true,pending:false,speed:0,persistence:SaveManager.status()};return {operation:Operations.status(),persistence:SaveManager.status(),day:S.day,pending:!!S.pending,gameEvents:S.unifiedCatalog?.events?.length||0,
    labEnabled:!!S.eventLab?.enabled,speed:S.speed,technologies:S.technologyCatalog?.technologies?.length||0};},
   currentProject(){if(!S)return null;return JSON.parse(JSON.stringify({schema:'miociv-atlas-project/1.0',
    events:S.unifiedCatalog,institutions:S.institutionCatalog,
    religions:S.sacredContextCatalog,technologies:S.technologyCatalog}));},
-  apply(pack){if(!S||SaveManager.status().blocked)throw Error('Persistenza non disponibile: ripristina prima la partita');const installed=MioCivAtlasProject.install(pack);
-   AtlasPersistentLibrary.save(installed);renderAll();return this.status();},
+  apply(pack,lease=null){return Operations.sync('catalogo-gioco',owner=>{if(!S||SaveManager.status().blocked)throw Error('Persistenza non disponibile: ripristina prima la partita');const installed=MioCivAtlasProject.install(pack,owner);
+   AtlasPersistentLibrary.save(installed);renderAll();return this.status();},lease,Operations.busyError);},
   snapshot(){return JSON.parse(JSON.stringify(S));},
-  flushSnapshot(){return save(true);},
-  prepareRestore(){window.__miocivSuppressUnloadSave=true;return true;},
-  cancelRestore(){window.__miocivSuppressUnloadSave=false;return true;},
-  pause(){if(S)pause();return true;},
-  tick(){return tick();},
+  flushSnapshot(lease=null){return Operations.storage('snapshot',()=>save(true),lease);},
+  prepareRestore(lease=null){return Operations.storage('prepara-ripristino',()=>{window.__miocivSuppressUnloadSave=true;return true;},lease);},
+  cancelRestore(lease=null){return Operations.storage('annulla-ripristino',()=>{window.__miocivSuppressUnloadSave=false;return true;},lease);},
+  pause(lease=null){if(S)pause(true,lease);return true;},
+  tick(lease=null){return tick(lease);},
   contract(pack){return MioCivGameContractV2.inspect(pack);},
   decideFirst(){
    if(!S?.pending)return false;
@@ -1072,19 +1099,19 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    if(!ctx.region||!(S.regions[ctx.region.id]?.pop>0))return 'Nessuna comunità abitata disponibile per proseguire questa catena.';
    return null;
  }
- function advanceAgriculture(){
+ function advanceAgriculture(lease=null){
    const ctx=domainContext();
    if(ordinaryAdvanceBlock())return false;
    const id=ctx.region.id;
    const fields=Object.keys(ctx.region.fieldCrops||{});
    for(let i=0;i<7;i++){
-     if(!tick()||!S.regions[id]?.pop)break;
+     if(Operations.shouldStop(lease)||!tick(lease)||!S.regions[id]?.pop)break;
      const current=S.regions[id].fieldCrops||{};
      if(ctx.domain==='agriculture'&&fields.some(key=>!current[key]||current[key].age===TerritorialCrops.species[key]?.growthDays-1))break;
    }
    return save(true);
  }
- function waitForAgriculturalHarvest(){
+ function waitForAgriculturalHarvest(lease=null){
    const ctx=domainContext();
    if(ctx?.domain!=='agriculture'||!ctx.region||!canSave()||S.expeditionReports?.length)return false;
    const r=ctx.region;
@@ -1092,7 +1119,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    const local=r.local;
    // Scelta esplicita di direttiva locale per un solo tick, prima della mietitura.
    r.local={...local,priorities:{...local?.priorities,coltivazione:0}};
-   try{tick();}finally{S.regions[r.id].local=local;}
+   try{tick(lease);}finally{S.regions[r.id].local=local;}
    return save(true);
  }
  const salaturaEvents=['sale-sapore-nuovo','salatura-osservazione','salatura-primo-tentativo','salatura-alimenti-esito','scoperta-salatura'];
@@ -1275,7 +1302,19 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
      });
    }finally{S=live;}
  }
- window.MioCivEventTestV5=Object.freeze({run,activateImportedFixture,prepare,attemptNewScenario,inspectScenarioCoverage,chainStatus,advanceChain,openChainDecision,isSalineTarget,ordinaryAdvanceBlock,advanceAgriculture,waitForAgriculturalHarvest});
+ const busy=()=>({ok:false,busy:true,reason:'Operazione «'+Operations.status().operation+'» in corso.'});
+ window.MioCivEventTestV5=Object.freeze({
+  run:(id,mode='guided',lease=null)=>Operations.sync('dev-test-evento',()=>run(id,mode),lease,()=>({schema:'miociv-event-test/1.0',id,mode,supported:false,...busy()})),
+  activateImportedFixture:(lease=null)=>Operations.storage('dev-importazione',activateImportedFixture,lease,()=>({handled:false,activated:false,...busy()})),
+  prepare:(id,mode,lease=null)=>Operations.sync('dev-configurazione',()=>prepare(id,mode),lease,Operations.busyError),
+  attemptNewScenario:(lease=null)=>Operations.storage('dev-nuovo-scenario',attemptNewScenario,lease,busy),
+  inspectScenarioCoverage:(lease=null)=>Operations.sync('dev-copertura',inspectScenarioCoverage,lease,Operations.busyError),
+  chainStatus,isSalineTarget,ordinaryAdvanceBlock,
+  advanceChain:(lease=null)=>Operations.sync('dev-esperimento',owner=>Operations.shouldStop(owner)?{ok:false,reason:'Tempo sospeso.'}:advanceChain(),lease,busy),
+  openChainDecision:(lease=null)=>Operations.sync('dev-decisione',openChainDecision,lease,busy),
+  advanceAgriculture:(lease=null)=>Operations.sync('dev-albe-ordinarie',owner=>!Operations.shouldStop(owner)&&advanceAgriculture(owner),lease),
+  waitForAgriculturalHarvest:(lease=null)=>Operations.sync('dev-attesa-raccolto',owner=>!Operations.shouldStop(owner)&&waitForAgriculturalHarvest(owner),lease)
+ });
  // Separazione per componente: non modificare la API congelata della Fase 4.
 })();
 

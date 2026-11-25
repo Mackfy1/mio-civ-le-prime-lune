@@ -100,6 +100,9 @@ function verify(ok,message){assert(ok,message);assertions++;}
   const shellSource=fs.readFileSync(path.join(root,'src/05-script.htmlpart'),'utf8');
   ctx.window={};ctx.TextEncoder=TextEncoder;
   ctx.localStorage.getItem=()=>storage.value;
+  vm.runInContext(fs.readFileSync(path.join(root,'experimental/save01c2_2/operation-gate.js'),'utf8'),ctx);
+  const operationSource=shellSource.slice(shellSource.indexOf('window.MioCivOperations='),shellSource.indexOf('window.MioCivSaveManager='));
+  vm.runInContext(operationSource,ctx);
   const managerSource=shellSource.slice(shellSource.indexOf('window.MioCivSaveManager='),shellSource.indexOf('window.MioCivPortableV4='));
   vm.runInContext(managerSource+'\nconst SaveManager=window.MioCivSaveManager;',ctx);
   const saves=ctx.window.MioCivSaveManager;

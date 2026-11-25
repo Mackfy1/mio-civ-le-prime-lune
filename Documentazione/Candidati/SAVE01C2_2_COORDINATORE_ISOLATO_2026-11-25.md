@@ -1,5 +1,8 @@
 # SAVE-01C.2.2 — Checkpoint parziale: coordinatore isolato
 
+> Checkpoint storico del commit f337321. L'integrazione successiva nella build
+> è documentata in [SAVE01C2_2_COORDINATORE_INTEGRATO_2026-11-25.md](SAVE01C2_2_COORDINATORE_INTEGRATO_2026-11-25.md).
+
 Base `aaaf31149b1b6c8d2e7dcb6b4dacaf693ec77a87`, PR #95.
 
 **Non è una candidata integrata.** Il prototipo è fuori dalla build canonica. Il backend attivo, il dispatcher e tutti i sorgenti applicativi restano invariati. Nessuna migrazione, nessun nuovo HTML e nessun merge.

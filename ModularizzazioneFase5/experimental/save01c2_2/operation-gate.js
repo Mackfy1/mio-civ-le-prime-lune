@@ -1,5 +1,5 @@
 'use strict';
-// SAVE-01C.2.2: prototipo isolato, non incluso nella build attiva.
+// SAVE-01C.2.2: componente condiviso; il manifest ne definisce l'inclusione nella build.
 function createOperationGate(){
   let current=null,sequence=0;
   function status(){

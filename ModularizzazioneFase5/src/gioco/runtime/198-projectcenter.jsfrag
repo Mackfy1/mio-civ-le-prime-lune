@@ -344,3 +344,12 @@ document.addEventListener('change',event=>{
  const second=container.querySelector('[data-project-compare="second"]').value;
  container.querySelector('[data-project-comparison]').innerHTML=ProjectCenter.compare(first,second);
 });
+
+// Ingressi dei Progetti: stesso lease del dispatcher/controllore chiamante.
+(function(){
+ for(const [object,names] of [[ProjectCenter,['persist','open']],[SuspendedTrials,['suspend','resume','abandon']]]){
+  for(const name of names){const original=object[name];
+   object[name]=function(value,lease=null){return Operations.storage('progetto-'+name,()=>original.call(this,value),lease);};
+  }
+ }
+})();

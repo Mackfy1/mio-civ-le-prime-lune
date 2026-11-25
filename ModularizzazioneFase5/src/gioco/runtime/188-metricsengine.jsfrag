@@ -549,7 +549,7 @@ document.getElementById('devSetupScreen').addEventListener('change',async e=>{
   const draft=devDraft;
   try{
    const file=el.files[0];if(file.size>100000)throw Error('Profilo troppo grande.');
-   const p=JSON.parse(await file.text());
+   const p=JSON.parse(Operations.requireIdle(await file.text()));
    if(p?.schema!=='miociv-dev-profile/1.0'||Object.keys(p).length!==2||!validDeveloperDraft(p.parameters))throw Error('Profilo non valido o incompatibile.');
    if(devDraft===draft){devDraft=p.parameters;devDraftBaseline=null;devResourceProfileSelected=false;renderDeveloperSetup();}
   }catch(error){alert(error.message);}finally{el.value='';}

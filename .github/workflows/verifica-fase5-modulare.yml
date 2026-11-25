@@ -47,6 +47,8 @@ jobs:
         run: node tools/test_integrazione_quattro_motori.cjs
       - name: Contratti dispatcher sincrono e percorso asincrono esplicito
         run: node ModularizzazioneFase5/tools/test_dispatcher_async.cjs
+      - name: Contratti del coordinatore delle operazioni
+        run: node ModularizzazioneFase5/tools/test_operation_gate.cjs
       - name: Installa browser Playwright per collaudo reale
         run: |
           python3 -m pip install playwright==1.56.0
@@ -55,6 +57,8 @@ jobs:
         run: python3 ModularizzazioneFase5/tools/test_dev_avanzamento_ordinario_ui.py
       - name: Persistenza SAVE-01B e recupero da errori di storage
         run: python3 ModularizzazioneFase5/tools/test_save01b_persistenza.py
+      - name: Coordinatore integrato nel Gioco, DEV e bridge
+        run: python3 ModularizzazioneFase5/tools/test_operation_gate_browser.py
       - name: Preparatore ripari dal percorso UI Atlante e Gioco
         run: python3 ModularizzazioneFase5/tools/test_dev_ripari_interfaccia.py
       - name: Associazioni annunci e navigazione Atlante

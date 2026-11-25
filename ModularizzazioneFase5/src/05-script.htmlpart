@@ -3,6 +3,34 @@
  */
 // SAVE-01B: unico proprietario dello storage della partita, condiviso dalle iframe.
 // Il backend sincrono è sostituibile; formato JSON e chiave restano invariati.
+__MIOCIV_OPERATION_GATE_SOURCE__
+// Un solo coordinatore nella shell. Il lease implicito vale soltanto per la
+// pila sincrona autorizzata: non viene ereditato da timer o callback dopo await.
+window.MioCivOperations=(()=>{
+ const gate=createOperationGate();let scope=null;
+ function owned(lease,work){gate.assertOwner(lease);const old=scope;scope=lease;try{return work(lease);}finally{scope=old;}}
+ function refused(value,active){return typeof value==='function'?value(active):value;}
+ function runSync(label,work){return gate.runSync(label,typeof work==='function'?lease=>owned(lease,work):work);}
+ function runAsync(label,work){return gate.runAsync(label,typeof work==='function'?lease=>owned(lease,work):work);}
+ function sync(label,work,lease=null,busyValue=false){
+  if(lease!==null&&lease!==undefined)return owned(lease,work);
+  const result=runSync(label,work);return result.accepted?result.value:refused(busyValue,result.active);
+ }
+ async function asyncCall(label,work,lease=null,busyValue=false){
+  if(lease!==null&&lease!==undefined)return await owned(lease,work);
+  const result=await runAsync(label,work);return result.accepted?result.value:refused(busyValue,result.active);
+ }
+ return Object.freeze({status:gate.status,assertOwner:gate.assertOwner,shouldStop:gate.shouldStop,requestStop:gate.requestStop,
+  runSync,runAsync,sync,async:asyncCall,
+  storage(label,work,lease=null,busyValue=false){return sync(label,work,lease??scope,busyValue);},
+  requireIdle(value){
+   if(gate.status().busy)throw Error('Operazione «'+gate.status().operation+'» in corso: importazione non applicata.');
+   if(window.MioCivSaveManager?.status().blocked)throw Error('Persistenza sospesa: importazione non applicata. Usa il ripristino completo.');
+   return value;
+  },
+  busyError(){throw Error('Operazione «'+gate.status().operation+'» in corso: nessun comando concorrente applicato.');}
+ });
+})();
 window.MioCivSaveManager=(()=>{
  'use strict';
  const key='miociv-v162-unified-pilot-local';
@@ -95,11 +123,15 @@ window.MioCivSaveManager=(()=>{
    return {writes:()=>writes,close(){backend=saved.backend;lastGood=saved.lastGood;lastWrite=saved.lastWrite;loadState=saved.loadState;
      recovery=saved.recovery;log=saved.log;notify=saved.notify;originalRaw=saved.originalRaw;blocked=false;isolated=false;}};
  }
- return Object.freeze({key,status,read,readRaw,commit,retry,emergency,transact,isolate,
+ return Object.freeze({key,status,read,readRaw,emergency,
+   commit(state,operation='save',onRetry=publish,lease=null){return window.MioCivOperations.storage(operation,()=>commit(state,operation,onRetry),lease);},
+   retry(lease=null){return window.MioCivOperations.storage('recupero-salvataggio',retry,lease);},
+   transact(entries,lease=null){return window.MioCivOperations.storage('ripristino-storage',()=>transact(entries),lease,window.MioCivOperations.busyError);},
+   isolate(lease=null){return window.MioCivOperations.storage('sandbox-storage',isolate,lease,window.MioCivOperations.busyError);},
    loadFailure(error,raw){loadState=raw===null?'inaccessible':'invalid';originalRaw=raw;return fail(error,'normalize',raw,null,null,'load');},
    connect(getState,setState,onChange,prepare=x=>x){provider=getState;publish=setState;notify=onChange;prepareRetry=prepare;if(blocked)notify(status());},
    // Seam del backend, anche per iniezione di guasti nei test: nessun patch globale.
-   backend:()=>backend,useBackend(adapter){if(isolated)throw new Error('Test isolato attivo');backend=adapter;}
+   backend:()=>backend,useBackend(adapter,lease=null){return window.MioCivOperations.storage('configurazione-storage',()=>{if(isolated)throw new Error('Test isolato attivo');backend=adapter;},lease,window.MioCivOperations.busyError);}
  });
 })();
 window.MioCivPortableV4=Object.freeze((()=>{
@@ -207,8 +239,8 @@ window.MioCivPortableV4=Object.freeze((()=>{
    try{a.click();}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),8000);}
    return true;
  }
- function transact(entries){
-   return window.MioCivSaveManager.transact(entries);
+ function transact(entries,lease=null){
+   return window.MioCivSaveManager.transact(entries,lease);
  }
  return {schema,gameKey,canonicalKey,legacyGameKey,make,decode,download,transact,checkGame,checkProject};
 })());
@@ -223,6 +255,7 @@ window.MioCivPortableV4=Object.freeze((()=>{
  const $=id=>document.getElementById(id);
  const KEY='miociv.unificato.canonical/2.0';
  const GAME_LIBRARY_KEY='miociv.atlas-project.library/1.0';
+ const Operations=window.MioCivOperations;
  const GAME_SAVE_KEY='miociv-v162-unified-pilot-local';
  const projectSeed=JSON.parse($('canonicalInitialProject').textContent);
  const gameTemplate=JSON.parse($('gameHtmlTemplate').textContent);
@@ -324,7 +357,10 @@ window.MioCivPortableV4=Object.freeze((()=>{
    lastContract=game().MioCivUnifiedGame.contract(fromGame);
    return fromGame;
  }
- function syncFromEditor(force=false){
+ function syncFromEditor(force=false,lease=null){
+   return Operations.sync('sincronizzazione-atlante',owner=>syncFromEditorOwned(force,owner),lease,()=>{status('Operazione «'+Operations.status().operation+'» in corso: sincronizzazione non applicata','pending');return false;});
+ }
+ function syncFromEditorOwned(force=false,lease=null){
    if(!editorReady||!gameReady||busy)return false;
    busy=true;
    try{
@@ -363,7 +399,7 @@ window.MioCivPortableV4=Object.freeze((()=>{
        appliedSignature=nextSign;conflict=false;
        status('Catalogo allineato all’Atlante · '+next.events.events.length+' eventi');return true;
      }
-     g.MioCivUnifiedGame.apply(next);
+     g.MioCivUnifiedGame.apply(next,lease);
      conflict=false;
      appliedSignature=nextSign;
      status('Atlante → Gioco · '+next.events.events.length+' eventi e '+next.technologies.technologies.length+' tecnologie');
@@ -371,7 +407,10 @@ window.MioCivPortableV4=Object.freeze((()=>{
    }catch(e){status('Sincronizzazione rifiutata: '+e.message,'error');return false;}
    finally{busy=false;}
  }
- function takeCurrentEditor(){
+ function takeCurrentEditor(lease=null){
+   return Operations.storage('revisione-atlante',takeCurrentEditorOwned,lease);
+ }
+ function takeCurrentEditorOwned(){
    if(!editorReady||!gameReady||busy)return false;
    try{
      const next=ensureValidated(atlas().MioCivAtlasProject.exportProject());
@@ -411,6 +450,23 @@ window.MioCivPortableV4=Object.freeze((()=>{
    }catch(e){status('Esportazione rifiutata: '+e.message,'error');}
  }
  // API di diagnostica e test: nessun accesso a motori o operazioni concorrenti.
+ function prepareEventScenarioOwned(id,mode,lease){
+     if(typeof id!=='string'||!id.length||id.length>120||mode!=='prepare')throw Error('Richiesta di preparazione non valida.');
+     if(!editorReady||!gameReady||busy)throw Error('Gioco e Atlante devono essere pronti.');
+     const g=game(),editor=ensureValidated(atlas().MioCivAtlasProject.exportProject());
+     if(conflict||signature(editor)!==signature(g.MioCivUnifiedGame.currentProject()))
+       throw Error('Cataloghi non sincronizzati. Risolvi eventuali decisioni o progetti aperti e sincronizza prima di preparare la partita.');
+     if(!editor.events.events.some(e=>e.id===id))throw Error('Evento assente dal catalogo condiviso.');
+     const suggestion=g.MioCivEventTestV5.prepare(id,mode,lease);
+     clearTimeout(syncTimer);
+     switchTo('gioco',true);
+     return suggestion;
+ }
+ function ingestOwned(pack,lease){
+     const checked=ensureValidated(pack);busy=true;
+     try{atlas().MioCivAtlasProject.install(checked);store(checked);}finally{busy=false;}
+     return syncFromEditor(false,lease);
+ }
  window.MioCivShell=Object.freeze({
    editorChanged,
    canonicalForNewGame:()=>copy(project),
@@ -424,27 +480,13 @@ window.MioCivPortableV4=Object.freeze((()=>{
    status:()=>({gameReady,editorReady,revision,editorInvalid,applied:!conflict&&appliedSignature===draftSignature,conflict,message:lastMessage,
       editorEvents:project?.events?.events?.length,game:gameReady?game().MioCivUnifiedGame.status():null}),
    exportProject:()=>copy(project),
-   testEvent(id,mode){if(!gameReady||!editorReady)throw Error('Gioco e Atlante devono essere pronti');return game().MioCivEventTestV5.run(id,mode);},
-   prepareEventScenario(id,mode){
-     if(typeof id!=='string'||!id.length||id.length>120||mode!=='prepare')throw Error('Richiesta di preparazione non valida.');
-     if(!editorReady||!gameReady||busy)throw Error('Gioco e Atlante devono essere pronti.');
-     const g=game(),editor=ensureValidated(atlas().MioCivAtlasProject.exportProject());
-     if(conflict||signature(editor)!==signature(g.MioCivUnifiedGame.currentProject()))
-       throw Error('Cataloghi non sincronizzati. Risolvi eventuali decisioni o progetti aperti e sincronizza prima di preparare la partita.');
-     if(!editor.events.events.some(e=>e.id===id))throw Error('Evento assente dal catalogo condiviso.');
-     const suggestion=g.MioCivEventTestV5.prepare(id,mode);
-     clearTimeout(syncTimer);
-     switchTo('gioco',true);
-     return suggestion;
-   },
+   testEvent(id,mode,lease=null){if(!gameReady||!editorReady)throw Error('Gioco e Atlante devono essere pronti');return game().MioCivEventTestV5.run(id,mode,lease);},
+   prepareEventScenario(id,mode,lease=null){return Operations.sync('preparazione-atlante',owner=>prepareEventScenarioOwned(id,mode,owner),lease,Operations.busyError);},
    portablePreview:()=>makePortableArchive(),
    exportPortable,
    importPortableFile,
-   ingest(pack){
-     const checked=ensureValidated(pack);busy=true;
-     try{atlas().MioCivAtlasProject.install(checked);store(checked);}finally{busy=false;}
-     return syncFromEditor();
-   }
+   ingest(pack,lease=null){return Operations.sync('importazione-atlante',owner=>ingestOwned(pack,owner),lease,Operations.busyError);},
+
  });
  $('showGame').addEventListener('click',()=>switchTo('gioco'));
  $('showAtlas').addEventListener('click',()=>switchTo('atlante'));
@@ -465,7 +507,10 @@ window.MioCivPortableV4=Object.freeze((()=>{
  }
  $('contractReport').addEventListener('click',exportContract);
  // Archivio completo Fase 4: usa SEMPRE i dati live, compresa una decisione pendente.
- function makePortableArchive(){
+ function makePortableArchive(lease=null){
+   return Operations.storage('backup-completo',makePortableArchiveOwned,lease,Operations.busyError);
+ }
+ function makePortableArchiveOwned(){
    if(!editorReady||!gameReady)throw Error('Gioco o Atlante non ancora pronti');
    if(editorInvalid)throw Error('L’Atlante contiene modifiche non valide: correggile prima del backup');
    if(!takeCurrentEditor())throw Error('Il progetto non ha superato il contratto');
@@ -483,7 +528,10 @@ window.MioCivPortableV4=Object.freeze((()=>{
      return true;
    }catch(e){status('Backup completo non riuscito: '+e.message,'error');return false;}
  }
- async function importPortableFile(file){
+ async function importPortableFile(file,lease=null){
+   return Operations.async('ripristino-completo',owner=>importPortableFileOwned(file,owner),lease,()=>{status('Operazione «'+Operations.status().operation+'» in corso: ripristino non applicato','pending');return false;});
+ }
+ async function importPortableFileOwned(file,lease){
    if(!file)return false;
    let restorePrepared=false;
    try{
@@ -523,14 +571,14 @@ window.MioCivPortableV4=Object.freeze((()=>{
      if(!entries.length)throw Error('Archivio privo di dati ripristinabili');
      // Prepara il riavvio PRIMA di scrivere: l'iframe uscente non deve autosalvare
      // sopra lo snapshot appena importato. In caso di fallimento, ripristina la guardia.
-     game().MioCivUnifiedGame.pause();
-     game().MioCivUnifiedGame.prepareRestore();restorePrepared=true;
-     MioCivPortableV4.transact(entries);
+     game().MioCivUnifiedGame.pause(lease);
+     game().MioCivUnifiedGame.prepareRestore(lease);restorePrepared=true;
+     MioCivPortableV4.transact(entries,lease);
      status('Ripristino scritto. Riapertura necessaria per attivare la partita importata','pending');
      // Durante i test about:blank/set_content non esiste un URL da ricaricare.
      if(location.protocol==='file:'||location.protocol==='http:'||location.protocol==='https:')location.reload();
      return true;
-   }catch(e){if(restorePrepared)try{game().MioCivUnifiedGame.cancelRestore();}catch(_){}
+   }catch(e){if(restorePrepared)try{game().MioCivUnifiedGame.cancelRestore(lease);}catch(_){}
      status('Ripristino rifiutato: '+e.message,'error');return false;}
  }
  $('exportPortable').addEventListener('click',exportPortable);
