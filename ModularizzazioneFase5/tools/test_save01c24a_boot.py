@@ -24,7 +24,7 @@ MioCivSaveManager.useAsyncAdapter({async read(k){reads.push(k);if(k!==MioCivSave
  if(fixtureMode==='denied')throw new DOMException('Accesso negato','SecurityError');return fixtureRaw;},
  async write(k,v){writes.push(v);if(fixtureMode==='fail-write')throw new DOMException('Quota fixture','QuotaExceededError');fixtureRaw=v;}});
 '''.replace('RAW', json.dumps(raw)).replace('MODE', json.dumps(mode)).replace('LEGACY', json.dumps(legacy))
-        text = HTML.decode().replace("const html=template.replaceAll", "const html=template.replace('const GameInitialization=', 'window.bootBindCount=0;window.bootLabCount=0;const realBootBind=bind,realBootLab=initRegionLab;bind=function(){bootBindCount++;return realBootBind()};initRegionLab=function(){bootLabCount++;return realBootLab()};const GameInitialization=').replaceAll").replace(" displayFrame($('gameFrame'),gameTemplate,project);", injection+" displayFrame($('gameFrame'),gameTemplate,project);")
+        text = HTML.decode().replace("const html=template.replaceAll", "const html=template.replace('const GameInitialization=', 'window.bootBindCount=0;window.bootLabCount=0;window.bootTutorialCount=0;const realBootTutorial=TutorialEngine.show;TutorialEngine.show=function(){bootTutorialCount++;return realBootTutorial.call(this)};const realBootBind=bind,realBootLab=initRegionLab;bind=function(){bootBindCount++;return realBootBind()};initRegionLab=function(){bootLabCount++;return realBootLab()};const GameInitialization=').replaceAll").replace(" displayFrame($('gameFrame'),gameTemplate,project);", injection+" displayFrame($('gameFrame'),gameTemplate,project);")
         if reverse:
             text = text.replace(" displayFrame($('gameFrame'),gameTemplate,project);\n displayFrame($('atlasFrame'),atlasTemplate,project);", " displayFrame($('atlasFrame'),atlasTemplate,project);\n setTimeout(()=>displayFrame($('gameFrame'),gameTemplate,project),50);")
         ctx=browser.new_context()
@@ -123,7 +123,12 @@ MioCivSaveManager.useAsyncAdapter({async read(k){reads.push(k);if(k!==MioCivSave
     np.evaluate("async raw=>{await MioCivShell.importPortableFile(new File([raw],'backup.json',{type:'application/json'}));}",baseline)
     ng=ready(np)
     check('ripristino autorizzato disponibile prima della ready',ng.evaluate('S.day===1 && !SaveManager.status().blocked'))
+    check('tutorial iniziale presentato una sola volta',game.evaluate('bootTutorialCount===1'))
+    natural=open_game(baseline);gnat=ready(natural)
+    gnat.evaluate("""()=>{mainMenuHide();closeModal();showDeveloperSetup(false);devEventSuggestion={eventId:'prime-abitazioni-osservazione-ripari'};
+      devScenarioMode='natural';launchAsDeveloper=true;applyDevDraftOnLaunch=true;devDraft.resources.wood=77;showNewWorldDialog();}""")
+    gnat.locator('#worldMode').select_option('excel');gnat.locator('#confirmNewWorld').click();gnat=ready(natural)
+    check('nuovo DEV naturale conserva risorse manuali senza replay',gnat.evaluate('S.devMode && S.day===1 && S.regions.r1.wood===77 && S.devConfiguration.scenarioPreparation.applied.length===0'))
     check('nessun errore JavaScript',not errors)
     browser.close()
 print('PASS SAVE-01C.2.4a:',len(checks),'controlli mirati')
-

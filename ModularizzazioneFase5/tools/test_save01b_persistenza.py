@@ -45,13 +45,14 @@ with sync_playwright() as pw:
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.on('dialog', lambda d: d.accept())
 
-    def ready():
-        page.wait_for_function('window.MioCivShell?.status().gameReady && window.MioCivShell.status().editorReady')
+    def ready(recovering=False):
+        flag='gameRecovery' if recovering else 'gameReady'
+        page.wait_for_function('window.MioCivShell?.status().'+flag+' && window.MioCivShell.status().editorReady && !MioCivOperations.status().busy')
         return page.frame(name='gameFrame')
 
-    def reload():
+    def reload(recovering=False):
         page.reload(wait_until='commit')
-        return ready()
+        return ready(recovering)
 
     page.goto('http://127.0.0.1/save01b', wait_until='commit')
     game = ready()
@@ -172,7 +173,7 @@ with sync_playwright() as pw:
 
     # Nessuna nuova partita automatica sopra dati esistenti illeggibili.
     game.evaluate("MioCivUnifiedGame.prepareRestore();SaveManager.transact([[SaveManager.key,'{corrotto']]);")
-    game = reload()
+    game = reload(True)
     check('caricamento non valido in recupero senza sovrascrittura', game.evaluate(
         "S===null && SaveManager.status().loadState==='invalid' && SaveManager.readRaw()==='{corrotto'"))
     with page.expect_download() as downloaded:
@@ -209,7 +210,7 @@ with sync_playwright() as pw:
     denied = denied_context.new_page()
     denied.on('pageerror', lambda e: errors.append(str(e)))
     denied.goto('http://127.0.0.1/denied', wait_until='commit')
-    denied.wait_for_function('window.MioCivShell?.status().gameReady && window.MioCivShell.status().editorReady')
+    denied.wait_for_function('window.MioCivShell?.status().gameRecovery && window.MioCivShell.status().editorReady && !MioCivOperations.status().busy')
     check('accesso negato al caricamento distinto e nessuna scrittura', denied.evaluate("""() => {
       const info=MioCivSaveManager.status();return info.blocked&&info.loadState==='inaccessible'&&
         info.diagnostics.at(-1).name==='SecurityError'&&save01bWriteCount===0&&

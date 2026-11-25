@@ -14,7 +14,7 @@ Base verificata: `a957d0d2ced41f22d7fea026a5e0352631263ac3`, PR #95 in bozza, ra
 
 ## Collaudo effettivo
 
-`python ModularizzazioneFase5/tools/test_save01c24a_boot.py`: **25 controlli mirati PASS** su Chromium reale e build canonica.
+`python ModularizzazioneFase5/tools/test_save01c24a_boot.py`: **27 controlli mirati PASS** su Chromium reale e build canonica.
 
 Comprendono prima apertura, lettura ritardata, API disponibile prima dei dati, ordine iframe inverso e ordinario, blocco di mutazioni/backup/test prematuri, assenza di timer, parità con normalizeSave, precedenza chiavi, riapertura di una decisione prodotta dal dispatcher dopo DOMContentLoaded, dati corrotti e accesso negato senza nuova partita, originale esportabile, retry asincrono, scomparsa inattesa, errore di normalizzazione, nuovo mondo fallito con geografia precedente, retry senza rigenerazione, nuovo mondo procedurale riuscito, resoconto spedizione, Progetti attivi/sospesi, fallback storico, nuovo DEV con replay edilizio originale e una scrittura finale, coerenza territoriale dopo await, bind/initRegionLab una sola volta e assenza di errori JavaScript. Verificato inoltre ripristino autorizzato dalla shell durante recovery con localStorage nativo.
 
@@ -39,3 +39,9 @@ La normalizzazione applicativa rimane quella precedente: default dei campi manca
 **3.398.083 byte**, SHA-256 `edb2305370b26aa02e6b8088e28023a7ddff26ee360f06a30ab223e475e4e60f`.
 
 HTML certificato C.2.3c e manifest ufficiale preservati. C.2.4b, C.2.5 e C.2.6 non avviati. Esito CI e commit conclusivo nella PR e nella consegna.
+
+## Verifica successiva al checkpoint
+
+Checkpoint coerente `8bd1400` pubblicato prima degli adeguamenti storici. La CI 45676446360 si è fermata nell’attesa di gameReady del test SAVE-01B su caricamento corrotto: il nuovo contratto segnala correttamente gameRecovery. Adeguate soltanto le attese specifiche dei casi di recupero, senza eliminare asserzioni. **40 controlli SAVE-01B PASS** localmente, compreso ripristino da salvataggio corrotto.
+
+Aggiunte verifiche mirate dell’unicità del tutorial e della nuova partita DEV naturale con risorsa manuale: **27 controlli C.2.4a PASS** conclusivi. Prodotto, HTML e manifest invariati dopo il checkpoint. Nuova CI riportata nella PR e nella consegna.
