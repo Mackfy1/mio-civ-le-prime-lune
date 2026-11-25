@@ -1067,15 +1067,25 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
        .map(check=>({label:check.op,actual:check.actual,required:check.target}));
    }finally{S=live;}
  }
+ function ordinaryAdvanceBlock(){
+   const ctx=domainContext();
+   if(!['agriculture','progressive'].includes(ctx?.domain))return 'Avanzamento ordinario non disponibile per questa catena DEV.';
+   if(S.pending){const title=S.unifiedCatalog?.events?.find(e=>e.id===S.pending.eventId)?.title;return 'Completa prima la decisione pendente'+(title?' «'+title+'»':'')+'.';}
+   if(ui.decisionChainActive)return 'Completa prima la sequenza di decisioni in corso.';
+   if(!canSave())return 'La partita non è disponibile per il salvataggio: completa le operazioni in corso.';
+   if(S.expeditionReports?.length)return 'Leggi prima il rapporto di spedizione in attesa.';
+   if(!ctx.region||!(S.regions[ctx.region.id]?.pop>0))return 'Nessuna comunità abitata disponibile per proseguire questa catena.';
+   return null;
+ }
  function advanceAgriculture(){
    const ctx=domainContext();
-   if(!['agriculture','progressive'].includes(ctx?.domain)||!ctx.region||!canSave()||S.expeditionReports?.length)return false;
+   if(ordinaryAdvanceBlock())return false;
    const id=ctx.region.id;
    const fields=Object.keys(ctx.region.fieldCrops||{});
    for(let i=0;i<7;i++){
      if(!tick()||!S.regions[id]?.pop)break;
      const current=S.regions[id].fieldCrops||{};
-     if(fields.some(key=>!current[key]||current[key].age===TerritorialCrops.species[key]?.growthDays-1))break;
+     if(ctx.domain==='agriculture'&&fields.some(key=>!current[key]||current[key].age===TerritorialCrops.species[key]?.growthDays-1))break;
    }
    return save(true);
  }
@@ -1270,7 +1280,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
      });
    }finally{S=live;}
  }
- window.MioCivEventTestV5=Object.freeze({run,activateImportedFixture,prepare,attemptNewScenario,inspectScenarioCoverage,chainStatus,advanceChain,openChainDecision,isSalineTarget,advanceAgriculture,waitForAgriculturalHarvest});
+ window.MioCivEventTestV5=Object.freeze({run,activateImportedFixture,prepare,attemptNewScenario,inspectScenarioCoverage,chainStatus,advanceChain,openChainDecision,isSalineTarget,ordinaryAdvanceBlock,advanceAgriculture,waitForAgriculturalHarvest});
  // Separazione per componente: non modificare la API congelata della Fase 4.
 })();
 

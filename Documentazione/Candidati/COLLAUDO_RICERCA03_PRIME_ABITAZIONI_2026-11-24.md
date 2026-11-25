@@ -71,7 +71,7 @@ GitHub Actions del checkpoint LAB-08: run 45479150558 e 45479150418, entrambi su
 
 `ModularizzazioneFase5/dist/MioCiv_RICERCA03_PRIME_ABITAZIONI_CANDIDATO_2026-11-24.html`
 
-**3,330,957 byte**, SHA-256 `bbcecbe869877fc6f4553a77f206540695820d6992a7d92632229d6e48453628`.
+**3,332,306 byte**, SHA-256 `a8912a216fd2943100304e33e06f725a81b89e93693c21b8ff05baa7450d5514`.
 
 1. Aprire l'HTML; in Atlante cercare Prime abitazioni e verificare quattro inneschi, quattro cronache e annuncio finale.
 2. In Testa evento selezionare un innesco o un'informazione: lo scenario predisposto parte da condizioni iniziali reali, non dalla tecnologia acquisita; l'attivazione iniziale resta probabilistica.
@@ -88,3 +88,8 @@ Dopo `da023992`, gli annunci `discovery` con condizione canonica di tecnologia g
 ## Correzione del preparatore dopo il secondo collaudo manuale
 
 Risolto il rollback del replay dei ripari con dotazione standard 18/12: preventivo DEV derivato da ricetta e allocazione native, senza falsificare l’esperienza. Verificati i nove ingressi attraverso UI reale e tre casi negativi/manuali/naturale (12 scenari). Catalogo 99, meccaniche e ricerca invariati. [Audit e risultati](CORREZIONE_PREPARATORE_RIPARI_UI_PR95_2026-11-24.md). La precedente prova con scorte 200 non certificava questo percorso standard.
+
+
+## 25 novembre — Avanzamento ordinario dal pannello DEV
+
+Corretto il selettore del gestore clic che ignorava i pulsanti della catena. Avanzamento verificato mediante UI reale prima e durante la ricerca, arresto sulle decisioni e blocco completo di sette albe; impedimenti esplicitati da una guardia condivisa. [Diagnosi, test e istruzioni](CORREZIONE_AVANZAMENTO_DEV_PR95_2026-11-25.md). Nessuna modifica delle probabilità o del motore di ricerca.

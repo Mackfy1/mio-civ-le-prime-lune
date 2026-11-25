@@ -190,6 +190,7 @@ function developerTargetReport(){
 function developerChainPanel(){
  const chain=window.MioCivEventTestV5?.chainStatus();
  if(!chain)return '';
+ const advanceBlock=chain.ordinary?window.MioCivEventTestV5.ordinaryAdvanceBlock():null;
  const labels={'research-active':'Ricerca progressiva autorizzata','research-paused':'Ricerca disponibile, non autorizzata o sospesa','awaiting-start':'In attesa della scelta iniziale',active:'Tentativo attivo',
   'done-unreviewed':'Esito da esaminare','done-reviewed':'Esito esaminato',confirmed:'Metodo confermato',discovered:'Tecnologia acquisita'};
  return '<section class="notice"><h3>Catena tecnologica DEV</h3><p>'+esc(labels[chain.phase])+'</p><p>Ingresso: '+esc(chain.entry)+
@@ -206,7 +207,8 @@ function developerChainPanel(){
    (chain.missing?.length?'<details><summary>Requisiti ancora mancanti per il bersaglio</summary><ul>'+
     chain.missing.map(x=>'<li>'+esc(x.label)+' · '+esc(JSON.stringify(x.actual??null))+' / '+
       esc(JSON.stringify(x.required??null))+'</li>').join('')+'</ul></details>':'')+
-   '<button class="btn-outline" id="devAdvanceOrdinary">Avanza fino a sette albe ordinarie</button> '+
+   '<button class="btn-outline" id="devAdvanceOrdinary" '+(advanceBlock?'disabled aria-describedby="devOrdinaryAdvanceReason"':'')+'>Avanza fino a sette albe ordinarie</button> '+
+   (advanceBlock?'<p id="devOrdinaryAdvanceReason" role="status">'+esc(advanceBlock)+'</p>':'')+
    (chain.canWaitForHarvest?'<button class="btn-outline" id="devWaitForHarvest">Lascia maturare senza mietere per un’alba</button> ':'')+
    '<button class="btn-outline" id="devOpenChainDecision">Cerca decisione canonica</button>':
    chain.phase==='active'?'<p>Avanza il tentativo, il lavoro artigiano assegnato alla prova, il calendario e il meteo. Le altre attività non vengono simulate.</p>'+
