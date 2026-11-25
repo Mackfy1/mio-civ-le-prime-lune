@@ -52,7 +52,7 @@ I percorsi abbreviati dei frammenti nella tabella appartengono a `Modularizzazio
 
 | Controllo | Risultato |
 | --- | --- |
-| `test_save01c23a_async.py`, Chromium reale sulla build canonica | **40 PASS** |
+| `test_save01c23a_async.py`, Chromium reale sulla build canonica | **41 PASS** |
 | `test_save01b_persistenza.py` | **40 PASS** |
 | `test_operation_gate_browser.py` | **43 PASS**, incluse precedenti protezioni e lease |
 | `test_dispatcher_async.cjs` | **9 gruppi / 210 asserzioni PASS**, quattro risolutori nativi e registry-lab |
@@ -63,7 +63,7 @@ I percorsi abbreviati dei frammenti nella tabella appartengono a `Modularizzazio
 | Sintassi degli script compilati | PASS, **10 script** |
 | Diff e confronto file fuori perimetro | Catalogo, motori e HTML precedente certificato invariati |
 
-### Cosa dimostrano i 40 controlli browser
+### Cosa dimostrano i 41 controlli browser
 
 Scrittura ritardata e verifica ritardata senza successo anticipato; registrazione unica di un evento; conseguenze differite e retry senza doppio effetto; decisione con costo reale di legna e ledger unico; doppio clic; claim e barriera durante l'attesa; pausa e mancata ripresa; fallimento, emergenza e retry della decisione; conferma di un annuncio di scoperta; rinvio/ripresa/abbandono tramite pulsanti reali; ripresa della singola scelta con scrittura fallita e recupero coerente; apertura Progetti; risolutore sociale reale e riconoscimento consecutivo senza avanzare l'alba; fallimento/recupero della prima decisione sociale; prima fase già salvata e seconda fase fallita nel percorso di apertura della semina, senza ripetere il costo; tutorial scorte/Politiche; tick e save residui sincroni. Nessun errore JavaScript osservato.
 
@@ -77,6 +77,10 @@ Le condizioni iniziali e alcuni eventi/costi sono **fixture sintetiche controlla
 - SHA-256: `dc046eaee2202e4b6891152e87cc5d3f1422c7cfb39935a1f20ee1f762ceab73`.
 - Precedente HTML SAVE-01C.2.2 conservato integralmente.
 - Manifest ufficiale e release in `Gioco` invariati; catalogo canonico ancora **99 eventi**.
+
+## Adeguamento del collaudo CI
+
+Il primo run completo sul checkpoint ha superato build, contratti, SAVE-01B e i nuovi test, poi ha rilevato un'assunzione sincrona in `test_cronologia_sintetica_dev.py`: lettura di S immediatamente dopo `button.click()` nella stessa chiamata JS, prima del commit asincrono. Il test ora attende il rilascio osservabile di MioCivOperations mediante un helper limitato ai test (`browser_operation_wait.py`), con errore esplicito se l'operazione resta pendente. Aggiornati i callback e il ritorno delle Promise negli helper di scelta, senza rimuovere asserzioni, tiri, condizioni o verifiche del ledger. Il nuovo controllo mirato del click seguito dalle asserzioni passa nel browser reale. Nessuna modifica del prodotto o dell'HTML per questo adeguamento; la suite cumulativa resta affidata a GitHub Actions.
 
 ## Limiti e prossimi passi
 

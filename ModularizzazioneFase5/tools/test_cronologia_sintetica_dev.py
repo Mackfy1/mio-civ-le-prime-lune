@@ -11,6 +11,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+from browser_operation_wait import OPERATION_WAIT_JS
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / json.loads((ROOT / 'manifest.json').read_text())['output']
@@ -324,6 +325,7 @@ def serve_candidate():
 with serve_candidate() as server, sync_playwright() as playwright:
     browser = playwright.chromium.launch()
     context = browser.new_context()
+    context.add_init_script(OPERATION_WAIT_JS)
     candidate_bytes=OUTPUT.read_bytes()
     def route_candidate(route):
         url=route.request.url
@@ -552,12 +554,12 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert sewing['positive']['event'] == EVENT, sewing
     print('PASS tiro originale sfavorevole e favorevole, con PRNG controllato nel test', sewing)
     game.evaluate('modalEvent()')
-    prior = game.evaluate("""() => {
+    prior = game.evaluate("""async () => {
         const r=S.regions.r1;
         const button=[...document.querySelectorAll('[data-choice]')].find(b=>b.textContent.includes('Forare i bordi'));
         const prior=[r.animalMaterial,r.fibers];
         if(!button)throw Error('Scelta canonica assente dal popup');
-        button.click();
+        button.click();await waitForMioCivOperation();
         return prior;
     }""")
     resolved = game.evaluate("""id => {
@@ -627,9 +629,9 @@ with serve_candidate() as server, sync_playwright() as playwright:
             assert aged['report']['applied'][0]['days'] == 5
     # Risolve un popup canonico mantenendo tutti i 99 eventi.
     game.evaluate("makeHistoryTest('prepared',{id:'conservazione-alimenti-primo-tentativo'})")
-    game.evaluate("""() => {
+    game.evaluate("""async () => {
         modalEvent();
-        [...document.querySelectorAll('[data-choice]')].find(b=>b.textContent.includes('Chiudere il campione')).click();
+        [...document.querySelectorAll('[data-choice]')].find(b=>b.textContent.includes('Chiudere il campione')).click();await waitForMioCivOperation();
         save(true);
     }""")
     page=reload_candidate(page)
@@ -728,7 +730,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
         assert scheduled['pass']['status']=='activated' and scheduled['pass']['hasLedger'],(shelter_id,scheduled)
         assert scheduled['fail']['status']=='not-eligible' and not scheduled['fail']['hasLedger'],(shelter_id,scheduled)
         assert 'Probabilità non superata' in scheduled['fail']['reason']
-        committed = game.evaluate("""id => {
+        committed = game.evaluate("""async id => {
           const event=S.unifiedCatalog.events.find(e=>e.id===id);
           const option=event.choices.find(c=>c.actions.length);
           const technology=option.actions[0].technology;
@@ -738,7 +740,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
           const buttons=[...document.querySelectorAll('[data-choice]')];
           const button=buttons.find(b=>b.textContent.includes(option.label));
           const popup=!!button&&!document.getElementById('overlay').hidden&&S.pending?.eventId===id;
-          if(popup)button.click();
+          if(popup)button.click();await waitForMioCivOperation();
           const after=read();
           return {popup,pending:!!S.pending,ledger:S.eventLab.ledger[id],before,after,technology,
             history:S.regions.r1.civ.technologyExperience,choiceId:option.id,actions:option.actions,saved:save(true)};
@@ -775,7 +777,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     # tramite una scelta reale dei ripari, NON assegna progress/discovered.
     # Controlla poi l'annuncio canonico della conoscenza.
     game.evaluate(helper, EVENT)
-    probability = game.evaluate("""ids => {
+    probability = game.evaluate("""async ids => {
       const candidates=ids.flatMap(id => {
         const e=S.unifiedCatalog.events.find(e=>e.id===id);
         return (e?.choices||[]).filter(c=>(c.actions||[]).some(a=>
@@ -799,7 +801,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
         const button=[...document.querySelectorAll('[data-choice]')]
           .find(b=>b.textContent.includes(candidate.choice.label));
         if(!button)throw Error('Scelta canonica non disponibile: '+technology);
-        button.click();
+        button.click();await waitForMioCivOperation();
         if(S.pending||!TechnologyEngine.available(technology))
           throw Error('La scelta non ha sbloccato la sperimentazione: '+technology);
         if(!TechnologyEngine.authorize(technology,true))
@@ -844,7 +846,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
             else{ui.decisionChainActive=false;closeModal();modalEvent();
               const button=document.querySelector('[data-choice]');
               if(!button)throw Error('Decisione concorrente non risolvibile');
-              button.click();
+              button.click();await waitForMioCivOperation();
             }
           }
           const trace={id};
@@ -852,7 +854,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
             if(S.pending?.eventId===id){opened=true;break;}
             if(S.pending?.kind==='registry-discovery')acknowledgeDiscovery();
             else if(S.pending){ui.decisionChainActive=false;closeModal();modalEvent();
-              const b=document.querySelector('[data-choice]');if(b)b.click();}
+              const b=document.querySelector('[data-choice]');if(b)b.click();await waitForMioCivOperation();}
           }
           S.day++;EnvironmentEngine.step(S.environment,S.world,S.day);
         }
@@ -862,7 +864,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
         ui.decisionChainActive=false;closeModal();modalEvent();
         const ack=document.querySelector('[data-ack-discovery]');
         if(!ack)throw Error('Presa visione non presente: '+id);
-        ack.click();
+        ack.click();await waitForMioCivOperation();
         if(S.pending||S.eventLab.ledger[id]?.status!=='done'||
            S.eventLab.ledger[id]?.count!==1||
            JSON.stringify(S.technologyProgress[technology])!==JSON.stringify(snapshot))
@@ -899,12 +901,12 @@ with serve_candidate() as server, sync_playwright() as playwright:
     print('PASS scoperte probabilistiche con lavoro e costi originali',probability)
 
     game.evaluate(helper, EVENT)
-    game.evaluate("""() => {
-      window.chooseTechnology = text => {
+    game.evaluate("""async () => {
+      window.chooseTechnology = async text => {
         ui.decisionChainActive=false;closeModal();modalEvent();
         const b=[...document.querySelectorAll('[data-choice]')].find(x=>x.textContent.includes(text));
         if(!b)throw Error('Scelta assente: '+text);
-        b.click();
+        b.click();await waitForMioCivOperation();
       };
       window.techSnapshot = () => {
         const chain=MioCivEventTestV5.chainStatus(),projects=ProjectCenter.snapshot();
@@ -984,7 +986,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert opened['ok'] and opened['eventId']=='conservazione-alimenti-esito', opened
     game.evaluate("""() => {
       const event=S.unifiedCatalog.events.find(e=>e.id===S.pending.eventId);
-      chooseTechnology(event.choices.find(c=>c.id==='rinviare').label);
+      return chooseTechnology(event.choices.find(c=>c.id==='rinviare').label);
     }""")
     reviewed = reload_chain()
     assert reviewed['chain']['phase']=='done-reviewed' and reviewed['unreviewed']==0 and reviewed['events']==99
@@ -1009,7 +1011,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
         unchanged:before===JSON.stringify(S.eventLab.ledger)};
     }""", consolidation)
     assert denied=={'eligible':False,'activated':False,'unchanged':True}
-    repetition = game.evaluate("""() => {
+    repetition = game.evaluate("""async () => {
       const id='conservazione-alimenti-primo-tentativo', interruptions=[];
       for(let i=0;i<30;i++){
         if(S.pending?.eventId===id)break;
@@ -1018,7 +1020,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
           ui.decisionChainActive=false;closeModal();modalEvent();
           const choice=document.querySelector('[data-choice]');
           if(!choice)break;
-          choice.click();
+          choice.click();await waitForMioCivOperation();
           interruptions.push(event);
         }else{
           const opened=MioCivEventTestV5.openChainDecision();
@@ -1031,7 +1033,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     }""")
     assert repetition.get('pending')=='conservazione-alimenti-primo-tentativo',repetition
     assert repetition['day']>=reviewed['ledger']['conservazione-alimenti-esito']['resolvedDay']+20
-    game.evaluate("""() => {
+    game.evaluate("""async () => {
       const r=S.regions.r1;
       // The extra ordinary days can exhaust the controlled fixture's stock.
       FoodLotEngine.add(r,'developer','rootsTubers',7,'fresh',null,{quality:41.17},true);
@@ -1053,7 +1055,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
       const removed=structuredClone(r.foodLots.filter(lot=>lot.category==='rootsTubers'));
       for(const lot of r.foodLots)if(lot.category==='rootsTubers')lot.quantity=0;
       FoodLotEngine.sync(r);
-      choice.click();
+      choice.click();await waitForMioCivOperation();
       if(!S.pending||r.technologyAttempts['conservazione-alimenti'].active)throw Error('Lotto obsoleto accettato');
        // Un lotto scomparso non puo' avviare una prova: il pending resta invariato.
       r.foodLots.push(...removed);
@@ -1062,7 +1064,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
        const current=document.querySelector('[data-sample-family]');
       current.value='category:rootsTubers';
       current.dispatchEvent(new Event('change',{bubbles:true}));
-      document.querySelector('[data-trial-defer]').click();
+      document.querySelector('[data-trial-defer]').click();await waitForMioCivOperation();
     }""")
     saved_sample=game.evaluate("""() => {
       const i=S.suspendedTrials.findIndex(x=>x.eventId==='conservazione-alimenti-primo-tentativo');
@@ -1104,14 +1106,14 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert game.evaluate("S.eventLab.preservationResumeDay===S.day+20")
     assert game.evaluate("ProjectCenter.compare('0','1').includes('Osservazioni presenti solo in questa prova')")
     assert not game.evaluate("MioCivEventTestV5.openChainDecision().ok")  # stessa alba
-    next_event=game.evaluate("""id => {
+    next_event=game.evaluate("""async id => {
       for(let i=0;i<8;i++){
         if(S.pending?.eventId===id)return id;
         if(S.pending){
           ui.decisionChainActive=false;closeModal();modalEvent();
           const choice=document.querySelector('[data-choice]');
           if(!choice)break;
-          choice.click();
+          choice.click();await waitForMioCivOperation();
         }else{
           const opened=MioCivEventTestV5.openChainDecision();
           if(opened.ok)return opened.eventId;
@@ -1123,11 +1125,11 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert next_event==consolidation,next_event
     assert game.evaluate("S.pending?.kind==='registry-discovery'")
     assert game.evaluate("S.technologyProgress[S.pending.eventId.replace('conservazione-consolidamento-','')].discovered")
-    assert game.evaluate("""() => {
+    assert game.evaluate("""async () => {
       ui.decisionChainActive=false;closeModal();modalEvent();
       const button=document.querySelector('[data-ack-discovery]');
       if(!button)return false;
-      button.click();return !S.pending;
+      button.click();await waitForMioCivOperation();return !S.pending;
     }""")
     discovered=reload_chain()
     assert discovered['chain']['phase']=='discovered' and branch in discovered['acquired']
@@ -1152,7 +1154,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     def verify_announcement(technology):
         global game,page
         event_id='scoperta-'+technology
-        check=game.evaluate("""([id,technology]) => {
+        check=game.evaluate("""async ([id,technology]) => {
           for(let i=0;i<24;i++){
             if(S.pending?.eventId===id)break;
             if(S.pending){
@@ -1163,7 +1165,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
               const buttons=[...document.querySelectorAll('[data-choice]')];
               const button=noop?buttons.find(b=>b.textContent.includes(noop.label)):buttons[0];
               if(!button)break;
-              button.click();
+              button.click();await waitForMioCivOperation();
             }else if(!EventLab.evaluateNow(null,{id}))tick();
           }
           const known=structuredClone(S.technologyProgress[technology]);
@@ -1171,7 +1173,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
           ui.decisionChainActive=false;closeModal();modalEvent();
           const button=document.querySelector('[data-ack-discovery]');
           if(!button)return {known,popup:false};
-          button.click();
+          button.click();await waitForMioCivOperation();
           return {known,popup:true,same:JSON.stringify(known)===JSON.stringify(S.technologyProgress[technology]),
             ledger:S.eventLab.ledger[id],events:S.unifiedCatalog.events.length};
         }""",[event_id,technology])
@@ -1202,7 +1204,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
           const choice=event?.choices.find(c=>c.id===id);
           if(!choice)throw Error('ID scelta canonica assente: '+id);
           const label=id==='rinviare'&&EventLab.foodDiscoveryReady(event)?'Continua':choice.label;
-          chooseTechnology(label);
+          return chooseTechnology(label);
         }""",choice_id)
 
     def finish_deposit():
@@ -1226,7 +1228,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert not second['tracks']['confirmed']['depositi-dedicati']
     choose_id('fermarsi')
     def next_chain_event(event_id):
-        opened=game.evaluate("""id => {
+        opened=game.evaluate("""async id => {
           for(let i=0;i<30;i++){
             if(S.pending?.eventId===id)return id;
             if(S.pending){
@@ -1234,7 +1236,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
               ui.decisionChainActive=false;closeModal();modalEvent();
               const choice=document.querySelector('[data-choice]');
               if(!choice)break;
-              choice.click();
+              choice.click();await waitForMioCivOperation();
             }else{
               if(MioCivEventTestV5.openChainDecision().ok&&S.pending?.eventId===id)return id;
               if(!S.pending)tick();
@@ -1339,11 +1341,11 @@ with serve_candidate() as server, sync_playwright() as playwright:
         choose_id('rinviare')
         next_chain_event('conservazione-consolidamento-'+branch)
         assert game.evaluate("S.pending?.kind==='registry-discovery'")
-        assert game.evaluate("""() => {
+        assert game.evaluate("""async () => {
           ui.decisionChainActive=false;closeModal();modalEvent();
           const button=document.querySelector('[data-ack-discovery]');
           if(!button)return false;
-          button.click();return !S.pending;
+          button.click();await waitForMioCivOperation();return !S.pending;
         }""")
         state=reload_chain()
         assert branch in state['acquired'] and state['events']==99
@@ -1486,7 +1488,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
       }
       throw Error('Habitat botanico non trovato');
     }""")
-    botanical = game.evaluate("""() => {
+    botanical = game.evaluate("""async () => {
       for(let i=0;i<85;i++){
         if(S.pending?.eventId==='agri-germogli')break;
         if(S.pending){
@@ -1494,7 +1496,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
           ui.decisionChainActive=false;closeModal();modalEvent();
           const choice=document.querySelector('[data-choice]');
           if(!choice)break;
-          choice.click();
+          choice.click();await waitForMioCivOperation();
         }else if(!MioCivEventTestV5.openChainDecision().ok)tick();
       }
       return {day:S.day,pending:S.pending?.eventId,events:S.unifiedCatalog.events.length,
@@ -1525,7 +1527,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
       events:S.unifiedCatalog.events.length,saved:true})""")==agri_before
     print('PASS catena agricola fino alla germinazione',botanical['day'])
 
-    agricultural_run = game.evaluate("""() => {
+    agricultural_run = game.evaluate("""async () => {
       const choices={'agri-acqua-terra':'bagnare','agri-piante-contese':'strappare-erbe',
         'agri-lavoro-ripetere':'organizzare','agri-tempo-mietitura':'organizzare',
         'agri-mangiare-conservare':'riservare','agri-pratica-consolidata':'ripetere'};
@@ -1542,13 +1544,13 @@ with serve_candidate() as server, sync_playwright() as playwright:
           if(S.pending.kind==='registry-discovery'){
             const ack=document.querySelector('[data-ack-discovery]');
             if(!ack)break;
-            ack.click();
+            ack.click();await waitForMioCivOperation();
           }else{
             const option=event?.choices.find(c=>c.id===choices[id])??event?.choices.find(c=>!c.actions?.length);
             const buttons=[...document.querySelectorAll('[data-choice]')];
             const button=option?buttons.find(b=>b.textContent.includes(option.label)):buttons[0];
             if(!button)break;
-            button.click();
+            button.click();await waitForMioCivOperation();
           }
           if(expected.includes(id)&&S.eventLab.ledger[id]?.status==='done'){
             seen[id]={day:S.day,choice:S.eventLab.ledger[id].choiceId??null};

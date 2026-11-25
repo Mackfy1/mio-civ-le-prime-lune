@@ -4,6 +4,7 @@ Il seam async ritarda/fallisce soltanto le scritture SaveManager, mai Storage gl
 """
 from playwright.sync_api import sync_playwright
 from build import compile_html
+from browser_operation_wait import OPERATION_WAIT_JS
 
 _, HTML = compile_html()
 checks, errors = [], []
@@ -14,6 +15,7 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch(headless=True)
     page = browser.new_page()
     page.set_default_timeout(10000)
+    page.context.add_init_script(OPERATION_WAIT_JS)
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.on('dialog', lambda d: d.accept())
     page.route('**/*', lambda r: r.fulfill(body=HTML, content_type='text/html') if r.request.url=='http://127.0.0.1/async' else r.abort())
@@ -184,6 +186,8 @@ with sync_playwright() as pw:
     game.evaluate("S.pending={kind:'social',eventId:'stock-first-memory'};save(true);modalEvent()")
     game.locator('[data-choice="0"]').click();page.wait_for_function('!MioCivOperations.status().busy')
     check('tutorial scorte apre Politiche dopo il commit', game.evaluate("!S.pending && ui.policiesGuided && JSON.parse(SaveManager.readRaw()).stockTradition.originDone"))
+    fresh();fixture()
+    check('callback JS attende il commit del click prima delle asserzioni storiche', game.evaluate("async()=>{document.querySelector('[data-choice]').click();await waitForMioCivOperation();return !S.pending && S.regions.r1.wood===19 && save(true);}"))
     fresh()
     check('tick e save residui restano sincroni', game.evaluate("typeof tick().then==='undefined' && typeof save(true)==='boolean' && S.day===2"))
     check('nessun errore JavaScript', not errors)
