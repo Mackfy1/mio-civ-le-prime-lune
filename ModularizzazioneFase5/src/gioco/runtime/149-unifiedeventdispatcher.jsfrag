@@ -73,8 +73,8 @@ const UnifiedEventDispatcher={
    if(!outcome?.ok){
     // Una scelta rifiutata dall'adattatore non esegue azioni native.
     // Se un altro handler fallisce dopo una modifica parziale, deve lanciare errore.
-    this.claims.delete(raw);
-    return {ok:false,message:outcome?.message||'Scelta non applicata.'};
+    if(outcome?.persistenceError)this.claims.set(raw,'uncertain');else this.claims.delete(raw);
+    return {...outcome,ok:false,message:outcome?.message||'Scelta non applicata.'};
    }
    // Solo il risolutore nativo ha gia' applicato gli effetti. Si registra il FATTO
    // storico nel ledger condiviso, senza eseguire una seconda azione o secondo trigger.
@@ -114,12 +114,29 @@ const UnifiedEventDispatcher={
    return this.failResolution(raw,error);
   }
  },
- async resolveAsync(raw,ev,index,choice){
+ async resolveAsync(raw,ev,index,choice,lease=null,stageNative=false){
   const context=this.prepareResolution(raw,ev,index,choice);
   if(context.error)return context.error;
   try{
    const {handler,pending}=context;
+   if(lease)Operations.assertOwner(lease);
+   if(raw.kind==='registry-lab'){
+    const outcome=await EventLab.commitAsync(pending,index,choice,lease);
+    if(lease)Operations.assertOwner(lease);
+    return this.finishResolution(context,outcome);
+   }
+   // I quattro risolutori nativi restano sincroni. Nel controllore async
+   // lavorano su una copia, senza esporla mentre la scrittura e' in attesa.
+   if(stageNative){
+    const live=S;let candidate=structuredClone(S),outcome,result;
+    try{S=candidate;context.pending=structuredClone(pending);outcome=handler(context.pending,index,choice,ev);
+     if(this.isThenable(outcome)){Promise.resolve(outcome).catch(()=>{});throw Error('Risolutore nativo asincrono non ancora convertito');}
+     result=this.finishResolution(context,outcome);candidate=S;
+    }finally{S=live;}
+    return {...result,candidate};
+   }
    const outcome=await handler(pending,index,choice,ev);
+   if(lease)Operations.assertOwner(lease);
    return this.finishResolution(context,outcome);
   }catch(error){
    return this.failResolution(raw,error);

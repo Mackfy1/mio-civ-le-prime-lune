@@ -151,15 +151,15 @@ with sync_playwright() as pw:
       S.unifiedCatalog.events=[e];UnifiedCatalog44.clean(S.unifiedCatalog);
       S.eventLab.enabled=true;S.eventLab.lastActivationDay=0;S.eventLab.ledger={};S.regions.r1.wood=20;
       if(!EventLab.evaluateNow())throw Error('Fixture decisione non attivata');
-      modalEvent();window.gateRaw=S.pending;window.gateCommitOriginal=EventLab.commit;
+      modalEvent();window.gateRaw=S.pending;window.gateCommitOriginal=EventLab.commitAsync;
       window.gateDecision=Operations.runAsync('decisione-controllata',lease=>{
-        EventLab.commit=(p,i,c)=>new Promise(resolve=>{window.gateFinishDecision=()=>{
-          window.gateMissingLeaseRejected=gateCommitOriginal.call(EventLab,p,i,c).busy===true;
+        EventLab.commitAsync=(p,i,c)=>new Promise(resolve=>{window.gateFinishDecision=async()=>{
+          window.gateMissingLeaseRejected=(await gateCommitOriginal.call(EventLab,p,i,c)).busy===true;
           resolve(gateCommitOriginal.call(EventLab,p,i,c,lease));
         };});
         const ev=EventLab.event(S.pending);
         return UnifiedEventDispatcher.resolveAsync(S.pending,ev,0,ev.choices[0],lease)
-          .finally(()=>{EventLab.commit=gateCommitOriginal;});
+          .finally(()=>{EventLab.commitAsync=gateCommitOriginal;});
       });
     }""")
     game.locator('[data-choice="0"]').click()

@@ -18,7 +18,7 @@ function fixture(){
  const invoke=(kind,...args)=>{calls.push({kind,args});return controls[kind](...args);};
  const ctx=vm.createContext({S:state,console:{error:(...args)=>errors.push(args)},
   clamp:(n,a,b)=>Math.min(b,Math.max(a,n)),
-  EventLab:{commit:(...args)=>invoke('registry',...args)},
+  EventLab:{commit:(...args)=>invoke('registry',...args),commitAsync:(...args)=>invoke('registry',...args)},
   EventAdapter:{resolve:(...args)=>invoke('atlas',...args)},
   SocialEngine:{resolve:(...args)=>invoke('social',...args)},
   PredatorIncidentEngine:{resolve:(...args)=>invoke('predator-incident',...args)},

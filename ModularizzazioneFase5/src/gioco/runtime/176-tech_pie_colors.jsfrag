@@ -551,7 +551,9 @@ function modalEvent(){
  const h=modalShell(kicker,ev.title,`${location}${narrative}<div class="modal-rule"></div>${sharedFood?ProjectCenter.sharedSampleControl(S.pending):''}${ev.choices.map(([title,desc,choiceId,detail],i)=>{if(available&&!available.has(choiceId))return '';const costs=technology?ProjectCenter.plannedCostDetails(S.pending,choiceId):'';const originalRule=foodOverrides?foodChoices[i]:null;const actualRule=originalRule?(foodOverrides[originalRule]??originalRule):null;const actualNotice=actualRule?`<span class="choice-tech">Regola alimentare effettiva: ${esc(FoodDistributionEngine.label(actualRule))}. ${esc(FoodDistributionEngine.RULES[actualRule].description)}</span>`:'';return `<button class="modal-choice${technology?' mc-tech-choice':''}" data-choice="${i}"><strong>${esc(title)}</strong><span>${esc(desc)}</span>${actualNotice}${S.settings.technical&&detail?`<span class="choice-tech">${esc(detail)}</span>`:'' }${costs}</button>`+(technology&&!sharedFood?ProjectCenter.sampleControl(S.pending,choiceId,i):'');}).join('')}${available&&available.size<ev.choices.length?'<p class="option-desc">Altre possibilità non sono attualmente praticabili.</p>':''}<p class="option-desc">${technology?'La disponibilità definitiva viene verificata quando confermi una scelta.':closing}</p>${SuspendedTrials.enabled(S.pending)?'<div class="modal-actions"><button type="button" class="btn-outline" data-trial-defer="1">'+(technology?'Rimanda evento':'Rimanda una prova di questo evento')+'</button></div>':''}`);
  openModal(h,'event');
 }
-function acknowledgeDiscovery(lease=null){if(SaveManager.status().blocked)return false;
+function acknowledgeDiscovery(lease=null){return PersistenceFlow.sync(acknowledgeDiscoveryFlow(lease));}
+function acknowledgeDiscoveryAsync(lease=null){return Operations.async('conferma-scoperta-asincrona',owner=>PersistenceFlow.run(acknowledgeDiscoveryFlow(owner),owner),lease);}
+function* acknowledgeDiscoveryFlow(lease=null){if(SaveManager.status().blocked)return false;
  const p=S.pending;if(p?.kind!=='registry-discovery')return false;
  const e=S.unifiedCatalog?.events?.find(x=>x.id===p.eventId);
  const r=S.eventLab?.ledger?.[p.ledgerId];
@@ -561,17 +563,23 @@ function acknowledgeDiscovery(lease=null){if(SaveManager.status().blocked)return
  if(e.id==='salatura-alimenti-esito'){const reviewed=TechnologyAttemptEngine.review(next,'salatura-alimenti');if(!reviewed.ok){announce(reviewed.message);return false;}}
  next.eventLab.ledger[p.ledgerId]=EventSchedule59.done(r,S.day,null,'discovery');
  next.pending=null;
- if(!SaveManager.commit(next,'discovery-acknowledgement'))return false;
+ if(!(yield {state:next,operation:'discovery-acknowledgement'}))return false;
  S=next;
  const speed=ui.previousSpeed??0;ui.previousSpeed=null;
  ui.modal=null;$('overlay').hidden=true;$('closeModal').hidden=false;renderAll();
  if(speed>0)setSpeed(speed,lease);
  return true;
 }
-function resolveEvent(i,lease=null){if(SaveManager.status().blocked)return false;
+function resolveEvent(i,lease=null){return PersistenceFlow.sync(resolveEventFlow(i,lease));}
+function resolveEventAsync(i,lease=null){return Operations.async('decisione-asincrona',owner=>PersistenceFlow.run(resolveEventFlow(i,owner),owner),lease);}
+function* resolveEventFlow(i,lease=null){if(SaveManager.status().blocked)return false;
  const ev=pendingEventData();if(!ev)return;const ch=ev.choices[i];if(!ch)return;
  const sample=document.querySelector('[data-sample-family]')||document.querySelector('[data-sample-choice="'+i+'"]');
- const outcome=UnifiedEventDispatcher.resolve(S.pending,ev,i,sample?[...ch,sample.value]:ch,lease);
+ const raw=S.pending,selected=sample?[...ch,sample.value]:ch;
+ const outcome=yield {call:()=>UnifiedEventDispatcher.resolve(raw,ev,i,selected,lease),
+   async:owner=>UnifiedEventDispatcher.resolveAsync(raw,ev,i,selected,owner,true)};
+ if(outcome.persistenceError||SaveManager.status().blocked)return false;
+ if(outcome.candidate&&outcome.ok)yield {stage:outcome.candidate};
  if(!outcome.ok){if(sample&&outcome.message?.includes('lotto selezionato')){(S.pending.sampleChoices??={})[sample.dataset.sampleId||ch[2]]='';modalEvent();}if(outcome.message){
   const cost=sample&&!sample.value&&!S.devMode?ProjectCenter.plannedCost(S.pending,ch[2]):null;
   announce(cost?.recipe.sample&&outcome.message===TechnologyAttemptEngine.sampleDiagnostic(structuredClone(cost.region),cost.method)?
@@ -579,17 +587,18 @@ function resolveEvent(i,lease=null){if(SaveManager.status().blocked)return false
  }if(SuspendedTrials.enabled(S.pending)&&!SuspendedTrials.whole(S.pending))SuspendedTrials.offer(i,outcome.message||'Requisiti insufficienti');return;}
  if(outcome.committed){
   // La fondazione dichiarativa apre subito il riconoscimento, senza avanzare l'alba.
-  if(ev.id==='governo-fondazione'&&EventLab.evaluateNow('governo-riconoscimento')){
+  if(ev.id==='governo-fondazione'&&(yield {call:()=>EventLab.evaluateNow('governo-riconoscimento'),async:owner=>EventLab.evaluateNowAsync('governo-riconoscimento',null,owner)})){
    renderAll();modalEvent();announce('Scegli come riconoscere le guide.');return;
   }
+  if(SaveManager.status().blocked)return false;
   // Già completati in unica scrittura: effetto, cronaca, ledger e S.pending=null.
   const speed=ui.previousSpeed??0;ui.previousSpeed=null;
   $('closeModal').hidden=false;ui.modal=null;$('overlay').hidden=true;renderAll();
   if(ev.id==='semi-dimenticati'&&ch[2]==='sperimentare'){
     // Lo sblocco dell'esperimento e' gia' stato salvato dall'Atlante.
     // Apriamo il pannello originale senza creare una seconda interfaccia.
-    S.sowingEventPrompt={day:S.day,amount:2};
-    save(true);showDirective('coltivazione');
+    const prompt=structuredClone(S);prompt.sowingEventPrompt={day:S.day,amount:2};
+    if(!(yield {state:prompt,operation:'sowing-prompt'}))return false;showDirective('coltivazione');
     announce('Scegli dove seminare e quale specie utilizzare: la prova richiede lavoro reale.');
     return;
   }
@@ -600,21 +609,21 @@ function resolveEvent(i,lease=null){if(SaveManager.status().blocked)return false
  const decisionEntry=S.feed.find(f=>f.type==='decisioni'&&f.title===ev.title&&!f.choice);
  if(pending.kind!=='expedition'){if(decisionEntry){decisionEntry.choice=ch[0];decisionEntry.text=`Scelta del giocatore: ${ch[0]}.`;decisionEntry.action=pending.socialResult||ch[1]||null;decisionEntry.resolvedDay=S.day;}
  else note('decisioni',ev.title,`Scelta del giocatore: ${ch[0]}.`,null,pending.socialResult||ch[1]||null);}
- const resumeSpeed=ui.previousSpeed??0;ui.previousSpeed=null; S.pending=null;$('closeModal').hidden=false;ui.modal=null;$('overlay').hidden=true;
+ const resumeSpeed=ui.previousSpeed??0; S.pending=null;
  if(pending.kind==='social'&&pending.eventId==='first-voice'&&S.social?.institution?.id&&!S.social?.formative?.institutionSelection){
   S.pending={kind:'social',eventId:'institution-selection',institutionId:S.social.institution.id};
   note('decisioni','Il riconoscimento delle guide','La comunità deve scegliere come riconoscere una guida.');
   // La seconda decisione è consecutiva: al termine deve poter riprendere la velocità precedente.
   if(resumeSpeed>0)ui.previousSpeed=resumeSpeed;
-  save(true);renderAll();modalEvent();announce('L’istituzione è stata scelta. Ora stabilisci come riconoscerne le guide.');return;
+  if(!(yield {state:S,operation:'native-consecutive'}))return false;ui.previousSpeed=resumeSpeed>0?resumeSpeed:null;renderAll();modalEvent();announce('L’istituzione è stata scelta. Ora stabilisci come riconoscerne le guide.');return;
  }
  if(pending.kind==='social'&&pending.eventId==='stock-first-memory'){
   // Il secondo passaggio del tutorial è il pannello effettivo delle Politiche.
   // La partita resta in pausa finché il giocatore non ha letto la schermata.
-  save(true);renderAll();showPolicies(true);
+  if(!(yield {state:S,operation:'native-policy-tutorial'}))return false;ui.previousSpeed=null;renderAll();showPolicies(true);
   announce('Tutte le politiche delle scorte sono disponibili. Esamina anche «Cure per tutti».');return;
  }
-  const afterExp=pending.kind==='expedition'?S.expeditions.find(e=>e.id===pending.expeditionId):null;if(afterExp&&afterExp.survivors<=0){resolveExpedition(afterExp);S.expeditions=S.expeditions.filter(x=>x.id!==afterExp.id);}save(true);renderAll();activateNextReturnDecision();if(S.expeditionReports.length)showExpeditionReport();else if(!S.pending&&resumeSpeed>0)setSpeed(resumeSpeed,lease);announce(resumeSpeed>0?'La decisione è stata presa. Il tempo riprende alla velocità precedente.':'La decisione è stata presa. La partita resta in pausa.');
+  const afterExp=pending.kind==='expedition'?S.expeditions.find(e=>e.id===pending.expeditionId):null;if(afterExp&&afterExp.survivors<=0){resolveExpedition(afterExp);S.expeditions=S.expeditions.filter(x=>x.id!==afterExp.id);}activateNextReturnDecision();if(!(yield {state:S,operation:'native-decision'}))return false;ui.previousSpeed=null;$('closeModal').hidden=false;ui.modal=null;$('overlay').hidden=true;renderAll();if(S.expeditionReports.length)showExpeditionReport();else if(!S.pending&&resumeSpeed>0)setSpeed(resumeSpeed,lease);announce(S.speed>0?'La decisione è stata presa. Il tempo riprende alla velocità precedente.':'La decisione è stata presa. La partita resta in pausa.');
 }
 
 function expeditionMax(from){

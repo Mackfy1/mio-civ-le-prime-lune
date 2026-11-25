@@ -107,6 +107,8 @@ function verify(ok,message){assert(ok,message);assertions++;}
   vm.runInContext(managerSource+'\nconst SaveManager=window.MioCivSaveManager;',ctx);
   const saves=ctx.window.MioCivSaveManager;
   saves.connect(()=>ctx.S,next=>{ctx.S=next;},()=>{});
+  const flowSource=fs.readFileSync(path.join(root,'src/gioco/runtime/163-eventlab.jsfrag'),'utf8').split('const EventLab=')[0];
+  vm.runInContext(flowSource,ctx);
   const suspended=load(ctx,'197-suspendedtrials.jsfrag','SuspendedTrials');
   const project=load(ctx,'198-projectcenter.jsfrag','ProjectCenter');
   ctx.S.activeProjects=[{...pending}];ctx.S.pending=null;

@@ -62,30 +62,65 @@ window.MioCivSaveManager=(()=>{
      lastGood={raw,day:state.day};loadState='valid';return {kind:'valid',state,raw};
    }catch(error){loadState=raw===null?'inaccessible':'invalid';fail(error,'load',raw,null,null,'load');return {kind:loadState,state:null};}
  }
+ // La serializzazione e la conferma sono condivise dai due percorsi.
+ function serialize(state){const raw=JSON.stringify(state);if(typeof raw!=='string')throw new TypeError('Partita non serializzabile');return raw;}
+ function verified(raw,state){lastGood={raw,day:state.day};lastWrite='verified';return true;}
+ function serializationFailure(error,state,operation,onRetry,async=false){
+   recovery={state,onRetry,kind:state===provider()?'current':'transaction',async};
+   return fail(error,operation,null,state,onRetry,'serialization');
+ }
  function commit(state,operation='save',onRetry=publish){
-   if(blocked)return false;
-   let raw;
-   try{raw=JSON.stringify(state);if(typeof raw!=='string')throw new TypeError('Partita non serializzabile');}
-   catch(error){recovery={state,onRetry,kind:state===provider()?'current':'transaction'};return fail(error,operation,null,state,onRetry,'serialization');}
+   if(blocked)return false;let raw;
+   try{raw=serialize(state);}catch(error){return serializationFailure(error,state,operation,onRetry);}
    try{backend.write(key,raw);if(backend.read(key)!==raw)throw new Error('Verifica della scrittura non riuscita');}
    catch(error){return fail(error,operation,raw,state,onRetry);}
-   lastGood={raw,day:state.day};lastWrite='verified';return true;
+   return verified(raw,state);
+ }
+ // Seam asincrono isolato: il backend sincrono del Gioco non viene sostituito.
+ let asyncAdapter=null;
+ async function commitAsync(state,operation='save',onRetry=publish,lease){
+   window.MioCivOperations.assertOwner(lease);
+   if(blocked)return false;let raw;
+   try{raw=serialize(state);}catch(error){return serializationFailure(error,state,operation,onRetry,true);}
+   const adapter=asyncAdapter||backend;
+   try{
+     await adapter.write(key,raw);window.MioCivOperations.assertOwner(lease);
+     if(await adapter.read(key)!==raw)throw new Error('Verifica della scrittura non riuscita');
+     window.MioCivOperations.assertOwner(lease);
+   }catch(error){const result=fail(error,operation,raw,state,onRetry);if(recovery)recovery.async=true;return result;}
+   return verified(raw,state);
+ }
+ function prepareRecovery(){
+   const pending=recovery;let state=pending?.raw!==undefined?JSON.parse(pending.raw):pending?.state||provider();
+   if(!state)throw new Error('Nessuno stato recuperabile');state.speed=0;state=prepareRetry(state);return {state,pending};
+ }
+ function publishRecovery(state,pending){(pending?.onRetry||publish)(state);notify(status());return true;}
+ async function retryAsync(lease){
+   window.MioCivOperations.assertOwner(lease);
+   if(!blocked)return true;
+   if(loadState==='invalid'||loadState==='inaccessible')return retry();
+   let state,pending;
+   try{({state,pending}=prepareRecovery());}
+   catch(error){return fail(error,'retry',null,null,null,'serialization');}
+   blocked=false;recovery=null;
+   if(!await commitAsync(state,'retry',pending?.onRetry||publish,lease))return false;
+   window.MioCivOperations.assertOwner(lease);return publishRecovery(state,pending);
  }
  function retry(){
    if(!blocked)return true;
+   if(recovery?.async)return false; // Il recupero asincrono richiede retryAsync().
    // Un caricamento corrotto richiede un ripristino esplicito, mai una nuova partita.
    if(loadState==='invalid'||loadState==='inaccessible'){
      const result=read(s=>window.MioCivPortableV4.checkGame(s));
      if(!['valid','missing'].includes(result.kind)){notify(status());return false;}
      location.reload();return true;
    }
-   const pending=recovery;let state;
-   try{state=pending?.raw!==undefined?JSON.parse(pending.raw):pending?.state||provider();
-     if(!state)throw new Error('Nessuno stato recuperabile');state.speed=0;state=prepareRetry(state);}
+   let state,pending;
+   try{({state,pending}=prepareRecovery());}
    catch(error){return fail(error,'retry',null,null,null,'serialization');}
    blocked=false;recovery=null;
    if(!commit(state,'retry',pending?.onRetry||publish))return false;
-   (pending?.onRetry||publish)(state);notify(status());return true;
+   return publishRecovery(state,pending);
  }
  function emergency(){
    // Nessuna scrittura, nessuna normalizzazione, compresi eventi ancora pendenti.
@@ -125,6 +160,9 @@ window.MioCivSaveManager=(()=>{
  }
  return Object.freeze({key,status,read,readRaw,emergency,
    commit(state,operation='save',onRetry=publish,lease=null){return window.MioCivOperations.storage(operation,()=>commit(state,operation,onRetry),lease);},
+   commitAsync(state,operation='save',onRetry=publish,lease=null){return window.MioCivOperations.async(operation,owner=>commitAsync(state,operation,onRetry,owner),lease);},
+   retryAsync(lease=null){return window.MioCivOperations.async('recupero-asincrono',retryAsync,lease);},
+   useAsyncAdapter(adapter,lease=null){return window.MioCivOperations.storage('adattatore-asincrono',()=>{if(adapter!==null&&(!adapter||typeof adapter.write!=='function'||typeof adapter.read!=='function'))throw new TypeError('Adattatore asincrono non valido');asyncAdapter=adapter;},lease,window.MioCivOperations.busyError);},
    retry(lease=null){return window.MioCivOperations.storage('recupero-salvataggio',retry,lease);},
    transact(entries,lease=null){return window.MioCivOperations.storage('ripristino-storage',()=>transact(entries),lease,window.MioCivOperations.busyError);},
    isolate(lease=null){return window.MioCivOperations.storage('sandbox-storage',isolate,lease,window.MioCivOperations.busyError);},

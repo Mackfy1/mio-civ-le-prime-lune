@@ -2,7 +2,9 @@ const ProjectCenter={
  rows(){return Array.isArray(S.activeProjects)?S.activeProjects:(S.activeProjects=[]);},
  record(p){return S.unifiedCatalog?.events?.find(e=>e.id===p.eventId&&e.mode==='registry'&&e.delivery==='decision'&&e.projectCategory==='technology');},
  valid(p){const e=this.record(p),ledger=S.eventLab?.ledger?.[p.ledgerId];return !!(e&&ledger?.status==='pending'&&ledger.key===p.occurrenceKey);},
- persist(next){if(!SaveManager.commit(next,'project'))return false;S=next;return true;},
+ persist(next){return PersistenceFlow.sync(this.persistFlow(next));},
+ persistAsync(next,lease=null){return Operations.async('progetto-persistenza',owner=>PersistenceFlow.run(this.persistFlow(next),owner),lease);},
+ *persistFlow(next){if(!(yield {state:next,operation:'project'}))return false;return true;},
  // La fotografia e' derivata dai registri originali: nessun nuovo stato tecnologico persistente.
  snapshot(state=S){
   const catalog=state.unifiedCatalog?.events||[];
@@ -317,23 +319,25 @@ const ProjectCenter={
   h+='<div class="modal-actions"><button class="btn-outline" data-close="1">Chiudi</button></div>';
   openModal(modalShell('SVILUPPO TECNOLOGICO','Progetti','<div class="mc-project-panel">'+h+'</div>'));
  },
- open(i){
+ open(i){return PersistenceFlow.sync(this.openFlow(i));},
+ openAsync(i,lease=null){return Operations.async('progetto-apertura',owner=>PersistenceFlow.run(this.openFlow(i),owner),lease);},
+ *openFlow(i){
   if(S.pending){announce('Risolvi prima la decisione obbligatoria.');return false;}
   const p=this.rows()[i];if(!this.valid(p)){announce('Progetto non più valido.');return false;}
   const next=structuredClone(S);
   next.pending={...structuredClone(p),projectActive:true};
-  if(!this.persist(next)){announce('Impossibile riaprire e salvare la decisione.');return false;}
+  if(!(yield {state:next,operation:'project-open'})){announce('Impossibile riaprire e salvare la decisione.');return false;}
   closeModal();modalEvent();return true;
  }
 };
 // Cattura solo i comandi dell'interfaccia Progetti, senza alterare il dispatcher generale.
-document.addEventListener('click',function(event){
+document.addEventListener('click',async function(event){
  const t=event.target.closest('[data-project-tab],[data-project-open],[data-project-resume],[data-project-abandon]');if(!t)return;
  event.preventDefault();event.stopImmediatePropagation();
  if(t.dataset.projectTab){ProjectCenter.show(t.dataset.projectTab);return;}
- if(t.dataset.projectOpen!==undefined){ProjectCenter.open(Number(t.dataset.projectOpen));return;}
- if(t.dataset.projectResume!==undefined){SuspendedTrials.resume(Number(t.dataset.projectResume));if(!S.pending)ProjectCenter.show('suspended');return;}
- if(t.dataset.projectAbandon!==undefined){SuspendedTrials.abandon(Number(t.dataset.projectAbandon));if(!S.pending)ProjectCenter.show('suspended');}
+ if(t.dataset.projectOpen!==undefined){await ProjectCenter.openAsync(Number(t.dataset.projectOpen));return;}
+ if(t.dataset.projectResume!==undefined){await SuspendedTrials.resumeAsync(Number(t.dataset.projectResume));if(!S.pending)ProjectCenter.show('suspended');return;}
+ if(t.dataset.projectAbandon!==undefined){await SuspendedTrials.abandonAsync(Number(t.dataset.projectAbandon));if(!S.pending)ProjectCenter.show('suspended');}
 },true);
 
 

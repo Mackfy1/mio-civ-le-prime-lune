@@ -3,9 +3,9 @@ const SuspendedTrials={
  definition(p){return p?.kind==='registry-lab'?S.unifiedCatalog?.events?.find(x=>x.id===p.eventId&&x.mode==='registry'&&x.delivery==='decision'):null;},
  whole(p){return this.definition(p)?.projectCategory==='technology';},
  enabled(p){return this.definition(p)?.deferrable===true;},
- offer(selected,why){
+ async offer(selected,why){
   const p=S.pending,e=this.definition(p);if(!e||!this.enabled(p)){announce('Questo evento non consente il rinvio.');return;}
-  if(this.whole(p)){this.suspend();return;}
+  if(this.whole(p)){await this.suspendAsync();return;}
   const display=EventLab.event(p);if(!display){announce('La decisione non è più valida.');return;}
   const valid=display.choices.map((c,i)=>({id:c[2],title:c[0],i}));
   const selectedId=selected===null?null:valid[selected]?.id;
@@ -14,7 +14,9 @@ const SuspendedTrials={
    `<div class="modal-actions"><button type="button" class="btn-outline" data-event="1">Torna alle scelte</button></div>`;
   openModal(modalShell('PROVE IN SOSPESO',e.title,body),'event');
  },
- suspend(index){
+ suspend(index){return PersistenceFlow.sync(this.suspendFlow(index));},
+ suspendAsync(index,lease=null){return Operations.async('prova-suspend',owner=>PersistenceFlow.run(this.suspendFlow(index),owner),lease);},
+ *suspendFlow(index){
   const p=S.pending,e=this.definition(p),display=EventLab.event(p),c=display?.choices?.[index];
   const whole=this.whole(p);
   if(!e||!this.enabled(p)||(!whole&&!c)||!p.occurrenceKey||!p.ledgerId){announce('Impossibile sospendere questa scelta.');return false;}
@@ -30,7 +32,7 @@ const SuspendedTrials={
   if(existing>=0)next.suspendedTrials[existing]=row;
   else next.suspendedTrials.push(row);
   next.pending=null;
-  if(!SaveManager.commit(next,'trial'))return false;
+  if(!(yield {state:next,operation:'trial'}))return false;
   S=next;ui.previousSpeed=null;ui.modal=null;$('closeModal').hidden=false;$('overlay').hidden=true;renderAll();
   announce('Decisione «'+row.label+'» rinviata. È disponibile in Progetti → Prove in sospeso.');return true;
  },
@@ -46,30 +48,36 @@ const SuspendedTrials={
   h+='<div class="modal-actions"><button class="btn-outline" data-close="1">Chiudi</button></div>';
   openModal(modalShell('PROGETTI DELLA COMUNITÀ',`Prove in sospeso (${rows.length})`,h));
  },
- resume(i){
+ resume(i){return PersistenceFlow.sync(this.resumeFlow(i));},
+ resumeAsync(i,lease=null){return Operations.async('prova-resume',owner=>PersistenceFlow.run(this.resumeFlow(i),owner),lease);},
+ *resumeFlow(i){
   if(S.pending){announce('Completa prima la decisione aperta.');return false;}
   const x=this.rows()[i],e=x&&this.definition(x.pending),ledger=x&&S.eventLab?.ledger?.[x.ledgerId];
   if(!x||!e||!ledger||ledger.status!=='pending'||ledger.key!==x.occurrenceKey){announce('La prova non è più valida. Non è stata eseguita.');return false;}
   if(this.whole(x.pending)){
    const next=structuredClone(S);
    next.pending={...structuredClone(x.pending),resumingSuspended:true};
-   if(!ProjectCenter.persist(next)){announce('Impossibile salvare la ripresa.');return false;}
+   if(!(yield {state:next,operation:'trial-resume'})){announce('Impossibile salvare la ripresa.');return false;}
    closeModal();modalEvent();return true;
   }
   const choices=EventLab.availableChoices(e),index=choices.findIndex(c=>c.id===x.choiceId);
   if(index<0){announce('La scelta non è più disponibile. Nessun effetto applicato.');return false;}
   // EventLab.commit verifica lo stato pendente contro il ledger e committa su una copia.
   // Se fallisce, ripristiniamo la situazione precedente senza spendere nulla.
-  S.pending={...JSON.parse(JSON.stringify(x.pending)),resumingSuspended:true};
+  const resumed=structuredClone(S);resumed.pending={...structuredClone(x.pending),resumingSuspended:true};
+  yield {stage:resumed};
   const preview=EventLab.event(S.pending)?.choices?.find(c=>c[2]===x.choiceId);
   if(!preview){S.pending=null;announce('Il contesto originale non è più idoneo.');return false;}
-  const result=EventLab.commit(S.pending,index,preview);
+  const pending=structuredClone(S.pending);
+  const result=yield {call:()=>EventLab.commit(pending,index,preview),async:owner=>EventLab.commitAsync(pending,index,preview,owner,resumed)};
   if(!result.ok){S.pending=null;announce('Prova ancora sospesa: '+(result.message||'requisiti non soddisfatti'));this.show();return false;}
   // Commit atomico gia completato: il promemoria e stato rimosso nella stessa scrittura.
   ui.modal=null;$('overlay').hidden=true;renderAll();
   announce('Decisione eseguita: '+x.label+'. Eventuali risultati restano soggetti al motore.');return true;
  },
- abandon(i){
+ abandon(i){return PersistenceFlow.sync(this.abandonFlow(i));},
+ abandonAsync(i,lease=null){return Operations.async('prova-abandon',owner=>PersistenceFlow.run(this.abandonFlow(i),owner),lease);},
+ *abandonFlow(i){
   if(S.pending)return false;
   const x=this.rows()[i];if(!x)return false;
   if(!confirm('Abbandonare «'+(this.whole(x.pending)?this.definition(x.pending).title:x.label)+'»? Non verranno applicati gli effetti della scelta.'))return false;
@@ -84,7 +92,7 @@ const SuspendedTrials={
   // Segna risolta senza scelta per non lasciare un ledger pending invisibile.
   const ledger=next.eventLab?.ledger?.[x.ledgerId];
   if(ledger?.status==='pending'&&ledger.key===x.occurrenceKey)next.eventLab.ledger[x.ledgerId]=EventSchedule59.done(ledger,next.day,null,'abandoned');
-  if(!SaveManager.commit(next,'trial'))return false;
+  if(!(yield {state:next,operation:'trial'}))return false;
   S=next;renderAll();this.show();announce('Prova abbandonata.');return true;
  }
 };

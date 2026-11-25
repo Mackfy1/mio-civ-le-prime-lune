@@ -1,3 +1,28 @@
+// SAVE-01C.2.3a: gli yield sono confini di persistenza, non nuovi effetti.
+const PersistenceFlow={
+ sync(iterator){let step=iterator.next();while(!step.done){const q=step.value;
+   if(q.stage){S=q.stage;step=iterator.next(true);continue;}
+   const value=q.call?q.call():SaveManager.commit(q.state,q.operation,q.onRetry);
+   if(!q.call&&value)S=q.state;
+   step=iterator.next(value);
+  }return step.value;},
+ async run(iterator,lease,initialState=null){
+  let staged=initialState,value;
+  for(;;){
+   Operations.assertOwner(lease);
+   const live=S;let step;
+   try{if(staged)S=staged;step=iterator.next(value);if(staged)staged=S;}
+   finally{if(staged)S=live;}
+   if(step.done)return step.value;
+   const q=step.value;
+   if(q.stage){staged=q.stage;value=true;continue;}
+   if(q.call){value=await(q.async?q.async(lease):q.call());if(value?.committed)staged=null;continue;}
+   value=await SaveManager.commitAsync(q.state,q.operation,q.onRetry,lease);
+   Operations.assertOwner(lease);
+   if(value){S=q.state;staged=null;}
+  }
+ }
+};
 const EventLab={
  baseline:EventLabRules.clean(JSON.parse(document.getElementById('eventLabData').textContent)),
  state(){
@@ -169,7 +194,9 @@ const EventLab={
    (!choice.when||choice.when.every(condition=>
     UnifiedConditionBridge511.observe(condition,c=>UnifiedConditionBridge511.readGame(c)).pass)));
  },
-  processDeferred(){
+  processDeferred(){return PersistenceFlow.sync(this.processDeferredFlow());},
+ processDeferredAsync(lease=null){return Operations.async('processDeferred-asincrono',owner=>PersistenceFlow.run(this.processDeferredFlow(),owner),lease,false);},
+ *processDeferredFlow(){
    if(SaveManager.status().blocked)return {done:0,failed:0,saved:false,persistenceError:true};
    const queue=S.eventLab?.deferred;
    if(!Array.isArray(queue)||!queue.some(x=>x.status==='pending'&&x.dueDay<=S.day))return {done:0,failed:0};
@@ -185,7 +212,7 @@ const EventLab={
     next.feed.unshift({id:'f'+next.day+'-'+(++next.iteration),type:'cronaca',title:result.ok?'Conseguenza differita':'Conseguenza non applicata',text:entry.eventId+' / '+entry.choiceId+' · '+(result.ok?a.op:entry.error),region:null,action:null,day:next.day});
     if(next.feed.length>180)next.feed.length=180;
    }
-   if(!SaveManager.commit(next,'deferred'))return {done:0,failed:0,saved:false,persistenceError:true};
+   if(!(yield {state:next,operation:'deferred'}))return {done:0,failed:0,saved:false,persistenceError:true};
    S=next;return {done,failed,saved:true};
   },
   status(){const st=this.state(),n=Object.values(st.ledger).reduce((s,r)=>s+(Array.isArray(r?.history)?r.history.length:r?.status==='done'?1:0),0);return st.pack.drafts.length+' eventi · '+n+' occorrenze concluse · '+(st.enabled?'attivi':st.pack.schema===EventLabRules.schema?'non ancora attivati':'solo anteprima v0.1');},
@@ -197,7 +224,9 @@ const EventLab={
   if(!save(true)){st.enabled=!st.enabled;throw Error('Salvataggio attivazione fallito.');}
   return st.enabled;
  },
- evaluateNow(forceEventId=null,target=null){
+ evaluateNow(forceEventId=null,target=null){return PersistenceFlow.sync(this.evaluateNowFlow(forceEventId,target));},
+ evaluateNowAsync(forceEventId=null,target=null,lease=null){return Operations.async('evaluateNow-asincrono',owner=>PersistenceFlow.run(this.evaluateNowFlow(forceEventId,target),owner),lease,false);},
+ *evaluateNowFlow(forceEventId=null,target=null){
   if(SaveManager.status().blocked){if(target){target.error=true;target.persistenceError=true;target.reason='Persistenza sospesa: recuperare prima il salvataggio.';}return false;}
   const rejected=reason=>{if(target)target.reason=reason;};
   if(forceEventId!==null&&forceEventId!=='governo-riconoscimento')return false;
@@ -310,7 +339,7 @@ const EventLab={
     text:e.id==='primo-rito'?ReligiousEventText.apply(rendered(selectedText)):SacredContext20.compose(sacredContext,rendered(selectedText)),region:null,action:null,day:next.day,registryEventId:e.id,registrySpecies:speciesName,occurrenceKey:key});
    if(next.feed.length>180)next.feed.length=180;
   }else return false;
-  if(!SaveManager.commit(next,'event-registration')){rejected('Errore di persistenza: evento conservato per il recupero.');if(target){target.error=true;target.persistenceError=true;}return false;}
+  if(!(yield {state:next,operation:'event-registration'})){rejected('Errore di persistenza: evento conservato per il recupero.');if(target){target.error=true;target.persistenceError=true;}return false;}
   S=next;return true;
  },
  event(p){
@@ -322,7 +351,9 @@ const EventLab={
   const rendered=v=>preservationText(v).replaceAll('{{specie}}',p.speciesName||'').replaceAll('{{specie_venerata}}',p.sacredSpecies||'').replaceAll('{{regione_venerata}}',p.sacredRegionId?displayName(p.sacredRegionId):''),variant=(e.textVariants||[]).find(v=>v.id===p.variantId);
   return {id:e.id,title:rendered(variant?.title||e.title),text:e.id==='primo-rito'?ReligiousEventText.apply(this.narrative(e,fieldText(rendered(variant?.text||e.text)))):SacredContext20.compose(p.sacredContext,this.narrative(e,fieldText(rendered(variant?.text||e.text)))),variantId:variant?.id||null,choices:e.delivery==='discovery'?[]:(e.projectCategory==='technology'&&!['conservazione-alimenti-esito','salatura-alimenti-esito'].includes(e.id)?e.choices:this.availableChoices(e)).map(c=>{const kind=({spiriti:'spiriti',divinita:'divinita',sacro:'sacro',simbolico:'simbolico'})[c.id];const variant=kind&&p.sacredContext&&SacredContext20.catalog().find(x=>x.id===p.sacredContext.id)?.choiceTexts?.[kind];return [this.foodDiscoveryReady(e)&&c.id==='rinviare'?'Continua':e.id==='primo-rito'?ReligiousEventText.apply(rendered(c.label)):rendered(variant?.label||c.label),this.foodDiscoveryReady(e)&&c.id==='rinviare'?'La comunità ha confermato un metodo con prove ripetute.':e.id==='primo-rito'?ReligiousEventText.apply(rendered(c.description)):rendered(variant?.description||c.description),c.id,null];})};
  },
- commit(p,index,ch){
+ commit(p,index,ch){return PersistenceFlow.sync(this.commitFlow(p,index,ch));},
+ commitAsync(p,index,ch,lease=null,initialState=null){return Operations.async('commit-asincrono',owner=>PersistenceFlow.run(this.commitFlow(p,index,ch),owner,initialState),lease,{ok:false,busy:true});},
+ *commitFlow(p,index,ch){
   if(SaveManager.status().blocked)return {ok:false,persistenceError:true,message:'Persistenza sospesa: riprova il salvataggio senza ripetere la scelta.'};
   const st=this.state(),e=st.pack.drafts.find(x=>x.id===p.eventId),r=st.ledger[p.ledgerId||p.eventId],choiceId=Array.isArray(ch)?ch[2]:null,choice=e?this.availableChoices(e).find(candidate=>candidate.id===choiceId):null;
   if(!st.enabled||!e||e.delivery!=='decision'||!r||r.status!=='pending'||r.key!==p.occurrenceKey||!choice||!choiceId||S.pending?.occurrenceKey!==p.occurrenceKey)return {ok:false,message:'Scelta già completata o non valida.'};
@@ -440,7 +471,7 @@ const EventLab={
    next.eventLab.preservationResumeDay=next.day+this.preservationPauseDays;
   next.eventLab.ledger[p.ledgerId||e.id]=EventSchedule59.done(r,next.day,choice.id,'decision',resourceChanges,demographicChanges);
   next.pending=null;
-  if(!SaveManager.commit(next,'decision-commit'))return {ok:false,persistenceError:true,message:'Salvataggio fallito: scelta conservata per il recupero, tempo sospeso.'};
+  if(!(yield {state:next,operation:'decision-commit'}))return {ok:false,persistenceError:true,message:'Salvataggio fallito: scelta conservata per il recupero, tempo sospeso.'};
   S=next;return {ok:true,committed:true,before,after:next.morale};
  },
  sandboxChoice(e,ch,speciesName){
