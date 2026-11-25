@@ -54,6 +54,13 @@ with sync_playwright() as pw:
         page.reload(wait_until='commit')
         return ready(recovering)
 
+    def retry_save():
+        game.get_by_role('button', name='Riprova salvataggio', exact=True).click()
+        # Il clic avvia retryAsync: blocked viene azzerato prima della scrittura.
+        # Il lease resta invece attivo fino a verifica, pubblicazione e ritorno.
+        page.wait_for_function('!window.MioCivOperations.status().busy')
+        assert not page.evaluate('MioCivSaveManager.status().blocked'), page.evaluate('MioCivSaveManager.status()')
+
     page.goto('http://127.0.0.1/save01b', wait_until='commit')
     game = ready()
     baseline = game.evaluate('MioCivUnifiedGame.snapshot()')
@@ -85,7 +92,7 @@ with sync_playwright() as pw:
     check('esportazione di emergenza indipendente dallo storage', exported['day'] == initial_day+1 and
           exported['eventLab']['deferred'][0]['status'] == 'done')
     page.evaluate(RESTORE)
-    game.get_by_role('button', name='Riprova salvataggio', exact=True).click()
+    retry_save()
     check('retry pubblica la copia senza rieseguire effetto', game.evaluate(
         'S.morale===JSON.parse(SaveManager.readRaw()).morale && S.eventLab.deferred[0].status==="done" && S.speed===0'))
     morale = game.evaluate('S.morale')
@@ -98,13 +105,13 @@ with sync_playwright() as pw:
     game.evaluate('S.regions.r1.wood=25;save(true)')
     check('modifiche dirette distinte dalle transazioni', page.evaluate('MioCivSaveManager.status().recoveryKind') == 'current')
     page.evaluate(RESTORE)
-    game.get_by_role('button', name='Riprova salvataggio', exact=True).click()
+    retry_save()
     check('recupero dello stato RAM senza rollback parziale', game.evaluate('S.regions.r1.wood===25 && JSON.parse(SaveManager.readRaw()).regions.r1.wood===25'))
 
     game.evaluate('S.save01bCircular=S;save(true)')
     check('errore di serializzazione distinto', page.evaluate('MioCivSaveManager.status().diagnostics.at(-1).category') == 'serialization')
     game.evaluate('delete S.save01bCircular')
-    game.get_by_role('button', name='Riprova salvataggio', exact=True).click()
+    retry_save()
     check('recupero dopo errore di serializzazione', not page.evaluate('MioCivSaveManager.status().blocked'))
 
     # Fixture dichiarativa minima: dispatcher, commit e risorse sono quelli reali.
@@ -126,7 +133,7 @@ with sync_playwright() as pw:
     pending = page.evaluate('JSON.parse(MioCivSaveManager.emergency().raw).pending')
     check('evento recuperabile senza un secondo tiro', pending and pending['eventId'] == 'save01b-test')
     page.evaluate(RESTORE)
-    game.get_by_role('button', name='Riprova salvataggio', exact=True).click()
+    retry_save()
     check('pending ripristinato dal payload', game.evaluate("S.pending?.eventId==='save01b-test'"))
     check('rinvio dell’intero evento persistito', game.evaluate('SuspendedTrials.suspend()'))
     check('backup accetta decisioni rinviate senza choiceId', game.evaluate(
@@ -145,7 +152,7 @@ with sync_playwright() as pw:
     committed = json.loads(Path(downloaded.value.path()).read_text(encoding='utf-8'))
     check('copia transazionale esportabile con consumo unico', committed['regions']['r1']['wood'] == 19 and committed['pending'] is None)
     page.evaluate(RESTORE)
-    game.get_by_role('button', name='Riprova salvataggio', exact=True).click()
+    retry_save()
     check('retry commit una sola volta', game.evaluate('!S.pending && S.regions.r1.wood===19 && S.speed===0'))
     game = reload()
     check('decisione risolta persistente dopo ricarica', game.evaluate('!S.pending && S.regions.r1.wood===19'))
