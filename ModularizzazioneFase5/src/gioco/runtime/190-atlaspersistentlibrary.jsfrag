@@ -41,7 +41,8 @@ function exportProject(){
  if(!window.AtlasCatalogAPI)throw Error('Esportazione consentita solo in Atlante');
  return validate({schema,institutions:MioCivInstitutions.current(),events:AtlasCatalogAPI.snapshot()});
 }
-function install(raw){
+function install(raw){return PersistenceFlow.sync(installFlow(raw));}
+function* installFlow(raw){
  const pack=validate(raw);
  if(window.AtlasCatalogAPI){
   const oldI=copy(MioCivInstitutions.current()),oldE=AtlasCatalogAPI.snapshot();
@@ -53,10 +54,10 @@ function install(raw){
  if(pack.events.events.some(e=>S.eventPack?.events?.some(x=>x.id===e.id)))throw Error('ID evento esterno già utilizzato');
  const old={institutions:S.institutionCatalog,events:S.unifiedCatalog,religions:S.sacredContextCatalog,technologies:S.technologyCatalog,enabled:S.eventLab.enabled};
  S.institutionCatalog=pack.institutions;S.unifiedCatalog=pack.events;S.sacredContextCatalog=pack.religions;S.technologyCatalog=pack.technologies;S.eventLab.enabled=true;
- if(!save(true)){S.institutionCatalog=old.institutions;S.unifiedCatalog=old.events;S.sacredContextCatalog=old.religions;S.technologyCatalog=old.technologies;S.eventLab.enabled=old.enabled;throw Error('Salvataggio non riuscito; progetto precedente ripristinato');}
+ if(!(yield* ordinarySaveFlow(true))){S.institutionCatalog=old.institutions;S.unifiedCatalog=old.events;S.sacredContextCatalog=old.religions;S.technologyCatalog=old.technologies;S.eventLab.enabled=old.enabled;throw Error('Salvataggio non riuscito; progetto precedente ripristinato');}
  return pack;
 }
-window.MioCivAtlasProject={schema,validate,exportProject,install};
+window.MioCivAtlasProject={schema,validate,exportProject,install,installFlow};
 })();
 // Diagnostica accessibile anche quando un evento obbligatorio non puo' essere rappresentato.
 document.addEventListener('click',e=>{

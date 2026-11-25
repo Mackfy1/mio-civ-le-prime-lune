@@ -30,13 +30,17 @@ save=function(...args){if(window.__miocivSuppressUnloadSave)return false;
  devCommit=function(lease=null){return Operations.storage('dev-salvataggio',devSave,lease);};
 })();
 window.MioCivUnifiedGame = Object.freeze({
-  status(){if(!S)return {operation:Operations.status(),recovery:true,pending:false,speed:0,persistence:SaveManager.status()};return {operation:Operations.status(),persistence:SaveManager.status(),day:S.day,pending:!!S.pending,gameEvents:S.unifiedCatalog?.events?.length||0,
+  status(){if(window.MioCivInitialization?.status().state!=='ready')return {initialization:window.MioCivInitialization?.status(),operation:Operations.status(),recovery:window.MioCivInitialization?.status().state==='recovery',pending:false,speed:0,persistence:SaveManager.status()};if(!S)return {operation:Operations.status(),recovery:true,pending:false,speed:0,persistence:SaveManager.status()};return {initialization:window.MioCivInitialization?.status(),operation:Operations.status(),persistence:SaveManager.status(),day:S.day,pending:!!S.pending,gameEvents:S.unifiedCatalog?.events?.length||0,
    labEnabled:!!S.eventLab?.enabled,speed:S.speed,technologies:S.technologyCatalog?.technologies?.length||0};},
   currentProject(){if(!S)return null;return JSON.parse(JSON.stringify({schema:'miociv-atlas-project/1.0',
    events:S.unifiedCatalog,institutions:S.institutionCatalog,
    religions:S.sacredContextCatalog,technologies:S.technologyCatalog}));},
   apply(pack,lease=null){return Operations.sync('catalogo-gioco',owner=>{if(!S||SaveManager.status().blocked)throw Error('Persistenza non disponibile: ripristina prima la partita');const installed=MioCivAtlasProject.install(pack,owner);
    AtlasPersistentLibrary.save(installed);renderAll();return this.status();},lease,Operations.busyError);},
+  applyAsync(pack,lease=null){return Operations.async('catalogo-iniziale',owner=>PersistenceFlow.run((function*(){
+   if(!S||SaveManager.status().blocked)throw Error('Persistenza non disponibile');
+   const installed=yield* MioCivAtlasProject.installFlow(pack);AtlasPersistentLibrary.save(installed);renderAll();return true;
+  })(),owner,structuredClone(S)),lease);},
   snapshot(){return JSON.parse(JSON.stringify(S));},
   flushSnapshot(lease=null){return Operations.storage('snapshot',()=>save(true),lease);},
   prepareRestore(lease=null){return Operations.storage('prepara-ripristino',()=>{window.__miocivSuppressUnloadSave=true;return true;},lease);},
@@ -955,8 +959,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    }finally{S=live;}
  }
  function attemptNewScenario(){return PersistenceFlow.sync(attemptNewScenarioFlow());}
- function attemptNewScenarioAsync(lease=null){return Operations.async('dev-scenario',owner=>PersistenceFlow.run((function*(){const result=yield* attemptNewScenarioFlow();if(result&&!(yield {state:S,operation:'dev-scenario-status'}))return {ok:false,persistenceError:true,reason:'Salvataggio scenario fallito'};return result;})(),owner,structuredClone(S)),lease);}
- function* attemptNewScenarioFlow(){
+ function attemptNewScenarioAsync(lease=null,context=null){return Operations.async('dev-scenario',owner=>PersistenceFlow.run((function*(){const result=yield* attemptNewScenarioFlow(context);if(result&&!(yield {state:S,operation:'dev-scenario-status'}))return {ok:false,persistenceError:true,reason:'Salvataggio scenario fallito'};return result;})(),owner,context?.state||structuredClone(S),context),lease);}
+ function* attemptNewScenarioFlow(context=null){
    const config=S.devConfiguration,target=config?.eventTarget;
    if(!S.devMode||!config?.synthetic||config.appliedTo!=='new'||target?.schema!=='miociv-dev-event-target/1.0'||
       target.origin!=='atlas'||target.status!=='pending')return null;
@@ -996,7 +1000,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    const trace={id:dispatchId};
    try{
      const prepared=S;
-     const fired=yield {publishes:true,call:()=>EventLab.evaluateNow(null,trace),async:owner=>EventLab.evaluateNowAsync(null,trace,owner,{initialState:prepared})};
+     const fired=yield {publishes:true,call:()=>EventLab.evaluateNow(null,trace),async:owner=>EventLab.evaluateNowAsync(null,trace,owner,context?Object.assign(context,{initialState:prepared}):{initialState:prepared})};
      // EventLab può sostituire S e salvare la decisione prima di restituire.
      const result=S.devConfiguration.eventTarget;
      result.status=fired&&(S.pending?.eventId===dispatchId||S.eventLab.ledger[dispatchId]?.status==='done')?'activated':trace.error?'error':'not-eligible';

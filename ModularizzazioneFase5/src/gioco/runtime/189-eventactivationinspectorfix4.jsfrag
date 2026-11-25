@@ -319,7 +319,7 @@ if(S.devMode&&t.id==='devSow'){await OrdinaryCommands.run('laboratorio-dev',()=>
 })(),t);return;}
 if(t.dataset.devTech){await OrdinaryCommands.run('laboratorio-dev',()=> (function*(){if(!S.devMode)return;TechnologyEngine.discover(t.dataset.devTech);if(!(yield* ordinarySaveFlow(true)))return false;renderAll();devControls();return})(),t);return;}
 if(t.id==='devSaveSkills'){await OrdinaryCommands.run('laboratorio-dev',()=> (function*(){if(!S.devMode)return;const r=reg(ui.selected)||Object.values(S.regions).find(x=>x.pop>0),c=CivEngine.ensure(r);document.querySelectorAll('[data-dev-skill]').forEach(x=>{c.skills[x.dataset.devSkill]=clamp(Number(x.value)||0,0,100)});if(!(yield* ordinarySaveFlow(true)))return false;renderAll();devControls();return})(),t);return;}
-if(t.id==='backEventToolsMenu'){closeModal();mainMenuShow();return}if(t.id==='openDeveloperSettings'){showDeveloperSetup(false);return}if(t.id==='goMainMenu'){closeModal();mainMenuShow();return}if(t.id==='resetBtn'){showNewWorldDialog();return}if(t.id==='confirmNewWorld'){if(!canSave())return;const mode=$('worldMode')?.value==='excel'?'excel':'procedurale',seed=($('worldSeed')?.value||'').trim()||WorldGen.defaultSeed();if(!confirm('Creare un nuovo mondo? La partita attuale sarà sostituita.'))return;pause();ui.reportOpen=false;ui.modal=null;$('overlay').hidden=true;document.getElementById('newGameScreen').hidden=true;S=baseState(mode,seed,$('originType')?.value||'auto',launchAsDeveloper&&applyDevDraftOnLaunch&&devDraft?devDraft.population:40,launchAsDeveloper&&applyDevDraftOnLaunch&&devScenarioMode==='prepared'&&window.MioCivEventTestV5?.isSalineTarget(devEventSuggestion?.eventId));S.devMode=launchAsDeveloper;document.getElementById('devBanner').hidden=!S.devMode;S.demographySeason=DemographySeasonEngine.initial();TutorialPreference40.apply();const atlasRestored=AtlasPersistentLibrary.applyTo(S);OriginEngine.activate();if(S.devMode&&applyDevDraftOnLaunch&&devDraft){applyDeveloperSetup(true);}devDraft=null;launchAsDeveloper=false;applyDevDraftOnLaunch=false;let targetResult=null;if(S.devMode){S.origin.seen=true;targetResult=window.MioCivEventTestV5?.attemptNewScenario();}MetricsEngine.capture();ui.selected='r1';ui.zoom=1;ui.panX=0;ui.panY=0;ui.previousSpeed=null;ui.resumeOnClose=false;ui.reportOpen=false;save();refreshRegionLabSelect();ui.zoom=1;ui.panX=0;ui.panY=0;ui.selected=devRegion()?.id||'r1';focusRegion(ui.selected,1);renderDrawer();renderAll();if(S.devMode){save(true);if(targetResult){if(S.pending)modalEvent();else devControls();announce(targetResult.reason);return;}}else{OriginEngine.show();TutorialEngine.start();}announce((mode==='excel'?'Scenario Excel ripristinato.':'Mondo procedurale creato · seed '+S.world.seed)+(atlasRestored?' · eventi e istituzioni Atlante mantenuti':''));return}
+if(t.id==='backEventToolsMenu'){closeModal();mainMenuShow();return}if(t.id==='openDeveloperSettings'){showDeveloperSetup(false);return}if(t.id==='goMainMenu'){closeModal();mainMenuShow();return}if(t.id==='resetBtn'){showNewWorldDialog();return}if(t.id==='confirmNewWorld'){await GameInitialization.confirmNewWorld();return}
  });
  OrdinaryCommands.listen('change',"[data-sample-id]",function*(e){
  const control=e.target;
@@ -468,6 +468,83 @@ function renderRegionLab(){
 
 }
 
+// SAVE-01C.2.4a: coordinamento locale dell'avvio, non un nuovo motore.
+const GameInitialization=(()=>{
+ let state='booting',bound=false,opened=false;
+ const status=()=>({state,operational:state==='ready',recovery:state==='recovery'});
+ function phase(next){state=next;window.parent.MioCivShell?.gameInitializationChanged?.();}
+ function worldSnapshot(){return {defs:REGION_DEFS,model:EXCEL_REGION_MODEL.regions,fauna:EXCEL_FAUNA_MODEL.initialPopulations,hazard:REGION_HAZARD};}
+ function restoreWorld(w){REGION_DEFS=w.defs;EXCEL_REGION_MODEL.regions=w.model;EXCEL_FAUNA_MODEL.initialPopulations=w.fauna;REGION_HAZARD=w.hazard;}
+ function withWorld(work){const world=worldSnapshot();try{return work();}finally{restoreWorld(world);}}
+ function withCandidate(candidate,work){const live=S;try{S=candidate;return withWorld(()=>{WorldGen.install(candidate.world?.defs?candidate.world:LEGACY_WORLD_V038);return work();});}finally{S=live;}}
+ function enter(candidate){const world=worldSnapshot();if(candidate)WorldGen.install(candidate.world?.defs?candidate.world:LEGACY_WORLD_V038);return ()=>restoreWorld(world);}
+ function initializeCandidate(candidate,isNew=false){return withCandidate(candidate,()=>{
+  TutorialPreference40.apply();if(!S.demographySeason)S.demographySeason=DemographySeasonEngine.initial();S.speed=0;OriginEngine.activate();
+  if(isNew){AtlasPersistentLibrary.applyTo(S);if(launchAsDeveloper&&applyDevDraftOnLaunch&&devDraft)PersistenceFlow.sync(applyDeveloperSetupFlow(true));S.devMode=launchAsDeveloper;if(S.devMode)S.origin.seen=true;}
+  MetricsEngine.capture();
+  // Stessa precedenza di prima; prepara solo lo stato, mostra dopo il commit.
+  if(!S.expeditionReports.length&&!S.pending&&!S.devMode&&S.day===1&&!S.origin?.seen&&!(S.tutorials.engine.activeModule==='interface')){
+   OriginEngine.show();if(TutorialPreference40.enabled()&&!S.tutorials.engine.completed&&!S.tutorials.engine.skipped){S.tutorials.engine.activeModule='interface';S.tutorials.engine.currentStep=Math.max(0,S.tutorials.engine.currentStep||0);}
+  }
+  return S;
+ });}
+ function present(){
+  if(!S||state!=='ready')return;
+  if(!bound){bind();initRegionLab();bound=true;}
+  if(innerWidth<=1050)document.querySelector('.workspace').classList.add('left-collapsed','right-collapsed');
+  ui.previousSpeed=null;ui.resumeOnClose=false;ui.selected=Object.values(S.regions).find(r=>r.pop>0)?.id||'r1';
+  const d=def(ui.selected);ui.zoom=1;ui.panX=550-d.cx;ui.panY=370-d.cy;
+  document.getElementById('devBanner').hidden=!S.devMode;renderAll();refreshRegionLabSelect();
+  if(opened)return;opened=true;
+  if(S.expeditionReports.length)showExpeditionReport();else if(S.pending){mainMenuHide();modalEvent();}else TutorialEngine.resume();
+ }
+ function publish(candidate,display=true){WorldGen.install(candidate.world?.defs?candidate.world:LEGACY_WORLD_V038);S=candidate;S.speed=0;phase('ready');if(display)present();}
+ async function persist(candidate,lease,complete=()=>present()){
+  phase('persisting');
+  if(!await SaveManager.commitAsync(candidate,'inizializzazione',next=>{opened=false;publish(next,false);complete();},lease)){phase('recovery');return false;}
+  publish(candidate,false);complete();return true;
+ }
+ async function loadOwned(lease){
+  phase('loading');const candidate=await loadAsync(lease);
+  if(!candidate){phase('recovery');return false;}
+  let original;try{original=JSON.stringify(candidate);initializeCandidate(candidate);window.parent.MioCivPortableV4.checkGame(candidate);}
+  catch(error){SaveManager.loadFailure(error,SaveManager.original());phase('recovery');return false;}
+  // Un solo commit di avvio, solo se l'inizializzazione cambia dati o manca il salvataggio corrente.
+  if(SaveManager.status().loadState==='missing'||JSON.stringify(candidate)!==original)return persist(candidate,lease);
+  publish(candidate);return true;
+ }
+ async function start(){return Operations.async('inizializzazione',loadOwned);}
+ async function confirmNewWorld(){
+  if(!canSave()||state!=='ready')return false;
+  const mode=$('worldMode')?.value==='excel'?'excel':'procedurale',seed=($('worldSeed')?.value||'').trim()||WorldGen.defaultSeed(),origin=$('originType')?.value||'auto';
+  if(!confirm('Creare un nuovo mondo? La partita attuale sarà sostituita.'))return false;
+  return Operations.async('nuovo-mondo',async lease=>{
+   pause(false,lease);phase('normalizing');let candidate,context,targetResult=null;
+   try{
+    candidate=withWorld(()=>baseState(mode,seed,origin,launchAsDeveloper&&applyDevDraftOnLaunch&&devDraft?devDraft.population:40,launchAsDeveloper&&applyDevDraftOnLaunch&&devScenarioMode==='prepared'&&window.MioCivEventTestV5?.isSalineTarget(devEventSuggestion?.eventId)));
+    initializeCandidate(candidate,true);
+    if(candidate.devMode){
+     context=SaveManager.createIsolated(lease,JSON.stringify(candidate));context.state=candidate;context.enter=enter;
+     targetResult=await window.MioCivEventTestV5.attemptNewScenarioAsync(lease,context);
+     if(context.manager.status().blocked||targetResult?.persistenceError)throw Error('Preparazione DEV non salvata nel contesto isolato');
+     candidate=context.state;
+    }
+    window.parent.MioCivPortableV4.checkGame(candidate);opened=false;
+    const complete=()=>{
+    devDraft=null;launchAsDeveloper=false;applyDevDraftOnLaunch=false;
+    ui.reportOpen=false;ui.modal=null;$('overlay').hidden=true;document.getElementById('newGameScreen').hidden=true;
+    present();if(S.devMode&&!S.pending&&targetResult)devControls();
+    announce(targetResult?.reason||(mode==='excel'?'Scenario Excel ripristinato.':'Mondo procedurale creato · seed '+S.world.seed));
+    };
+    return await persist(candidate,lease,complete);
+   }catch(error){phase('recovery');SaveManager.loadFailure(error,JSON.stringify(candidate||S));return false;}
+   finally{if(context)await context.closeAsync();}
+  });
+ }
+ SaveManager.connectLoadRetry(loadOwned);
+ return Object.freeze({status,phase,withWorld,withCandidate,start,confirmNewWorld});
+})();
+window.MioCivInitialization=GameInitialization;
 function installSaveRecovery(){
  const panel=document.createElement('section');panel.id='saveRecovery';panel.hidden=true;
  panel.setAttribute('role','alert');
@@ -485,16 +562,19 @@ function installSaveRecovery(){
    ui.modal=null;ui.decisionChainActive=false;$('overlay').hidden=true;renderAll();if(S.pending){mainMenuHide();modalEvent();}},update,state=>{
    // Completa soltanto la rilevazione idempotente eventualmente interrotta:
    // nessun lavoro, consumo, evento o tiro viene ricalcolato dal recupero.
-   const live=S;try{S=state;MetricsEngine.capture();return state;}finally{S=live;}
+   return GameInitialization.withCandidate(state,()=>{MetricsEngine.capture();return state;});
  });
  panel.querySelector('[data-save-retry]').onclick=async()=>{await SaveManager.retryAsync();};
  panel.querySelector('[data-save-export]').onclick=()=>{try{const file=SaveManager.emergency();window.parent.MioCivPortableV4.download(file.name,file.raw);}catch(error){panel.querySelector('[data-save-status]').textContent=error.message;}};
  for(const type of ['click','input','change','keydown','pointerdown','contextmenu','submit'])document.addEventListener(type,event=>{
-  if(SaveManager.status().blocked&&!panel.contains(event.target)){event.preventDefault();event.stopImmediatePropagation();}
+  if((SaveManager.status().blocked||GameInitialization.status().state!=='ready')&&!panel.contains(event.target)){event.preventDefault();event.stopImmediatePropagation();}
  },true);
 }
 installSaveRecovery();
-S=load();if(S){TutorialPreference40.apply();if(!S.demographySeason)S.demographySeason=DemographySeasonEngine.initial();S.speed=0;OriginEngine.activate();MetricsEngine.capture();save();if(innerWidth<=1050){document.querySelector('.workspace').classList.add('left-collapsed','right-collapsed')}bind();initRegionLab();ui.selected=Object.values(S.regions).find(r=>r.pop>0)?.id||'r1';const startDef=def(ui.selected);ui.zoom=1;ui.panX=550-startDef.cx;ui.panY=370-startDef.cy;renderAll();if(S.expeditionReports.length)showExpeditionReport();else if(S.pending)document.addEventListener('DOMContentLoaded',()=>{if(S.pending)modalEvent();},{once:true});else if(TutorialEngine.resume()){}else if(S.day===1&&!S.origin?.seen){OriginEngine.show();TutorialEngine.start();}}
+// Avvio dopo il parsing: tutte le API esistono prima della lettura asincrona.
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>GameInitialization.start(),{once:true});
+else queueMicrotask(()=>GameInitialization.start());
+
 
 /* Interfaccia indipendente per il catalogo delle istituzioni.
    Atlante conserva un progetto locale; il Gioco conserva la versione nella partita. */
