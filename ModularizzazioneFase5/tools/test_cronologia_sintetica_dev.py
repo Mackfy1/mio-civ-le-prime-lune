@@ -1628,17 +1628,17 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert standalone.frame(name='gameFrame').evaluate('S.unifiedCatalog.events.length') == 99
     assert not errors, errors
     print(f"PASS conservazione naturale all'alba {conservation['day']} e nessun errore JavaScript")
-    assert game.evaluate("""() => {
+    assert game.evaluate("""async () => {
       S.pending=null; S.devMode=true; closeModal(); devControls();
       const original=window.confirm;
       window.confirm=()=>true;
-      const run=(operation,amount,quality='')=>{
+      const run=async(operation,amount,quality='')=>{
         $('devResourceOperation').value=operation;
         $('devResourceOperation').dispatchEvent(new Event('change',{bubbles:true}));
         $('devResourceCategory').value='meat';
         $('devResourceAmount').value=amount;
         $('devResourceQuality').value=quality;
-        $('devApplyResource').click();
+        $('devApplyResource').click();await waitForMioCivOperation();
       };
       try{
         const fields={add:['Stock'],remove:['Stock'],set:['Stock'],'food-add':['Category','Method','Quality'],
@@ -1651,15 +1651,15 @@ with serve_candidate() as server, sync_playwright() as playwright:
             if(input.disabled===visible.includes(key)||input.closest('label').hidden===visible.includes(key))return false;
           }
         }
-        run('food-add',10,41.17);
-        run('food-add',7);
+        await run('food-add',10,41.17);
+        await run('food-add',7);
         const r=devRegion(), id=r.id;
         const low=r.foodLots.findIndex(l=>l.quality===41.17);
         $('devResourceLot').value=low;
-        run('food-edit',9);
+        await run('food-edit',9);
         const wood=devStockValue(S.regions[id],'wood');
-        run('add',3);
-        run('remove',1);
+        await run('add',3);
+        await run('remove',1);
         const saved=S.regions[id], log=S.devResourceLog;
         return Math.abs(saved.wood-wood-2)<1e-8&&saved.foodLots[low].quality===41.17&&saved.foodLots[low].quantity===9&&
           saved.foodLots.some(l=>l.category==='meat'&&l.quality===100&&l.quantity===7)&&

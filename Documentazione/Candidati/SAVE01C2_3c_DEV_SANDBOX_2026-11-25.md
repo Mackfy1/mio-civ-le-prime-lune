@@ -91,3 +91,7 @@ Nessun backend asincrono installato su un'API sincrona. Nessuna attivazione Inde
 Non eseguite nuove campagne naturali locali, nuova certificazione IndexedDB/file:// o tutte le famiglie tecnologiche fino alla scoperta. I percorsi sandbox con azioni diverse dalle fixture non sono dichiarati esaustivamente collaudati. Le regressioni cumulative sono lasciate a GitHub Actions: collegamento ed esito vengono aggiornati nella PR e nella consegna. Il checkpoint sorgenti/build/manifest viene pubblicato prima degli eventuali adeguamenti storici richiesti dalla CI.
 
 **C.2.4 non avviato**, nessun merge in main e nessuna promozione della candidata.
+
+## Adeguamento mirato della CI
+
+Il checkpoint a69cbd2 ha superato i test mirati SAVE-01B e SAVE-01C.2.3a/b/c nella pipeline 45664081844. Il controllo storico delle risorse DEV leggeva lo stato immediatamente dopo cinque clic ora asincroni. Il solo callback interessato attende ogni operazione: rimangono tutte le asserzioni su visibilità, quantità, qualità, lotti e registro. Riprodotto e superato isolatamente il callback esatto con il Chromium della suite; nessun errore JavaScript. Nessuna modifica ulteriore a prodotto, HTML o manifest. Esito conclusivo della pipeline indicato nella PR.
