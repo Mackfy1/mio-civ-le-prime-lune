@@ -39,6 +39,8 @@ with sync_playwright() as pw:
         game.locator('#devStartNew').click()
         game.locator('#worldSeed').fill(seed)
         game.locator('#confirmNewWorld').click()
+        game.wait_for_function('S.devConfiguration?.scenarioPreparation && !parent.MioCivOperations.status().busy')
+        assert game.evaluate('async()=>{const stored=JSON.parse(await parent.MioCivSaveManager.exportPersistedAsync());return stored.day===S.day && JSON.stringify(stored.devConfiguration)===JSON.stringify(S.devConfiguration);}')
         state=game.evaluate("""() => ({day:S.day,events:S.unifiedCatalog.events.length,
           report:S.devConfiguration.scenarioPreparation,pending:S.pending?.eventId,
           research:structuredClone(S.technologyProgress?.['prime-abitazioni']||{}),
@@ -49,12 +51,14 @@ with sync_playwright() as pw:
         if state.get('pending'):
             assert state['pending'] in EVENTS[:4],state
             game.locator('[data-choice="1"]').click()
+            game.wait_for_function('!parent.MioCivOperations.status().busy')
         if not game.get_by_role('heading',name='Strumenti sviluppatore',exact=True).is_visible():
             game.locator('#devBanner').click()
         assert game.get_by_role('heading',name='Strumenti sviluppatore',exact=True).is_visible()
         if mode=='prepared':
             assert game.locator('#devOpenChainDecision').is_visible()
             game.locator('#devOpenChainDecision').click()
+            game.wait_for_function('!parent.MioCivOperations.status().busy')
         else:
             assert not game.locator('#devOpenChainDecision').count()
         after=game.evaluate("""() => ({known:S.technologyProgress?.['prime-abitazioni']?.discovered===true,
