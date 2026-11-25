@@ -8,6 +8,7 @@ import json
 import tempfile
 import threading
 from playwright.sync_api import sync_playwright
+from browser_operation_wait import OPERATION_WAIT_JS
 
 ROOT=Path(__file__).resolve().parents[1]
 MANIFEST=json.loads((ROOT/'manifest.json').read_text())
@@ -17,6 +18,7 @@ threading.Thread(target=server.serve_forever,daemon=True).start()
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
     context=browser.new_context(accept_downloads=True)
+    context.add_init_script(OPERATION_WAIT_JS)
     candidate_bytes=HTML.read_bytes()
     def route_candidate(route):
         if route.request.url.startswith('http://127.0.0.1:'):
@@ -123,7 +125,7 @@ with sync_playwright() as pw:
         if before['active'] and 'active' not in saved:
             roundtrip('prova attiva')
             saved.add('active')
-        outcome=game.evaluate("""() => {
+        outcome=game.evaluate("""async () => {
           const visible=e=>e&&e.getClientRects().length;
           const tutorial=document.getElementById('tutorialSkip');
           if(visible(tutorial)){tutorial.click();return {type:'tutorial'};}
@@ -138,7 +140,7 @@ with sync_playwright() as pw:
           const ack=document.querySelector('[data-ack-discovery]');
           if(kind==='registry-discovery'&&visible(ack)){
             if(document.querySelector('[data-choice]'))throw Error('Scelta manuale in una scoperta');
-            ack.click();return {type:'discovery',id};
+            ack.click();await waitForMioCivOperation();return {type:'discovery',id};
           }
           const options=[...document.querySelectorAll('[data-choice]')].filter(visible);
           const event=S.unifiedCatalog.events.find(e=>e.id===id);
@@ -174,12 +176,12 @@ with sync_playwright() as pw:
               if(!sample)throw Error('Campione mancante '+category);
               select.value='category:'+sample.lot.category;select.dispatchEvent(new Event('change',{bubbles:true}));
             }
-            button.click();
+            button.click();await waitForMioCivOperation();
             if(S.pending?.eventId===id)throw Error('Scelta rifiutata '+document.getElementById('toast').textContent);
             return {type:'choice',id,choice:pick.id,target};
           }
           if(!options.length)throw Error('Decisione senza opzioni '+id+' '+kind);
-          options[0].click();
+          options[0].click();await waitForMioCivOperation();
           if(S.pending?.eventId===id)throw Error('Decisione bloccata '+id);
           return {type:'other',id};
         }""")
