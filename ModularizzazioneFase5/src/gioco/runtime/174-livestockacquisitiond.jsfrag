@@ -11,7 +11,9 @@ const LivestockAcquisitionD={
   return knowledge*hunting*aptitude*accessible;
  },
  // Una prova per specie e regione per alba, applicabile in seguito solo da azioni/eventi autorizzati.
- attempt(regionId,name,roll=Math.random()){
+ attempt(...args){return PersistenceFlow.sync(this.attemptFlow(...args));},
+ attemptAsync(...args){return OrdinaryCommands.run('LivestockAcquisitionD.attempt',()=>this.attemptFlow(...args));},
+ *attemptFlow(regionId,name,roll=Math.random()){
   if(!canSave()||!Object.hasOwn(EXCEL_FAUNA_MODEL.species,name))return {ok:false,reason:'non autorizzato'};
   if(!(typeof roll==='number'&&Number.isFinite(roll)&&roll>=0&&roll<1))return {ok:false,reason:'estrazione non valida'};
   const r=S.regions?.[regionId],d=S.domestication?.species?.[name];
@@ -27,15 +29,17 @@ const LivestockAcquisitionD={
   const prior=S.captureAttempts;
   S.captureAttempts={...history,[key]:day};
   if(roll<chance){
-   const transferred=this.transfer(regionId,name,1);
+   const transferred=(yield* this.transferFlow(regionId,name,1));
    if(transferred.ok)return {...transferred,attempted:true,success:true,chance};
    S.captureAttempts=prior;
    return transferred;
   }
-  if(!save()){S.captureAttempts=prior;return {ok:false,reason:'salvataggio fallito'};}
+  if(!(yield* ordinarySaveFlow())){S.captureAttempts=prior;return {ok:false,reason:'salvataggio fallito'};}
   return {ok:true,attempted:true,success:false,chance};
  },
- transfer(regionId,name,amount){
+ transfer(...args){return PersistenceFlow.sync(this.transferFlow(...args));},
+ transferAsync(...args){return OrdinaryCommands.run('LivestockAcquisitionD.transfer',()=>this.transferFlow(...args));},
+ *transferFlow(regionId,name,amount){
   if(!canSave()||!Object.hasOwn(EXCEL_FAUNA_MODEL.species,name))return {ok:false,reason:'non autorizzato'};
   if(!Number.isInteger(amount)||amount<=0)return {ok:false,reason:'quantità non valida'};
   const r=S.regions?.[regionId],progress=S.domestication?.species?.[name],competence=Number(S.speciesExperience?.breeding?.[name])||0;
@@ -52,7 +56,7 @@ const LivestockAcquisitionD={
   if(previousCount<0||!Number.isFinite(previousCount)||previousCount+amount>Number.MAX_SAFE_INTEGER)return {ok:false,reason:'mandria non valida'};
   herd.count=previousCount+amount;if(old===undefined)herd.domesticationGate=true;herd.historicMax=Math.max(Number(herd.historicMax)||0,herd.count);
   existing.value=oldWild-amount;r.civ.herds[name]=herd;
-  if(!save()){
+  if(!(yield* ordinarySaveFlow())){
    existing.value=oldWild;
    if(old===undefined)delete r.civ.herds[name];else r.civ.herds[name]=old;
    if(!hadHerds)delete r.civ.herds;

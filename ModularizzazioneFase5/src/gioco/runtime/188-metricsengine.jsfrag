@@ -251,7 +251,9 @@ function updateDevResourceFields(){
   label.querySelector('input,select').disabled=label.hidden;
  });
 }
-function applyDevResource(){
+function applyDevResource(...args){return PersistenceFlow.sync(applyDevResourceFlow(...args));}
+function applyDevResourceAsync(...args){return OrdinaryCommands.run('applyDevResource',()=>applyDevResourceFlow(...args));}
+function* applyDevResourceFlow(){
  if(!S.devMode||!canSave())return 'Completa prima la decisione pendente.';
  const regionId=$('devResourceRegion').value,operation=$('devResourceOperation').value;
  const raw=$('devResourceAmount').value,amount=Number(raw);
@@ -302,7 +304,7 @@ function applyDevResource(){
  const log=next.devResourceLog??=[];
  log.push({day:next.day,regionId,operation,label,before,after,quality:qualityRaw===''?null:quality});
  next.devResourceLog=log.slice(-100);
- if(!ProjectCenter.persist(next))return 'Salvataggio non riuscito. Nessuna scorta modificata.';
+ if(!(yield {state:next,operation:'dev-resource'}))return 'Salvataggio non riuscito. Nessuna scorta modificata.';
  renderAll();devControls(regionId);$('devResources').open=true;
  return label+' · '+fmt(before,2)+' → '+fmt(after,2);
 }
@@ -336,7 +338,9 @@ function devControls(resourceRegion){
  <p class="option-desc">Sblocco forzato per test: i prerequisiti non vengono inventati. Le tecnologie non implementate non acquistano effetti nuovi.</p><button class="btn-outline" id="devResetMenu">Torna al menu principale</button>`));
  updateDevResourceFields();
 }
-function devCommit(){save(true);renderAll();devControls();}
+function devCommit(...args){return PersistenceFlow.sync(devCommitFlow(...args));}
+function devCommitAsync(...args){return OrdinaryCommands.run('devCommit',()=>devCommitFlow(...args));}
+function* devCommitFlow(){if(!(yield* ordinarySaveFlow(true)))return false;renderAll();devControls();}
 
 
 let devDraft=null,devSetupFromMenu=false,devDraftBaseline=null,devResourceProfileSelected=false;
@@ -472,7 +476,9 @@ function developerCurrentChanges(){
   authorize:devDraft.authorize&&devDraft.authorize!==devDraftBaseline?.authorize
  };
 }
-function applyDeveloperSetup(initializing=false){
+function applyDeveloperSetup(...args){return PersistenceFlow.sync(applyDeveloperSetupFlow(...args));}
+function applyDeveloperSetupAsync(...args){return OrdinaryCommands.run('applyDeveloperSetup',()=>applyDeveloperSetupFlow(...args));}
+function* applyDeveloperSetupFlow(initializing=false){
  const d=initializing?devDraft:developerCurrentChanges();
  if(!initializing&&!d.authorize&&!Object.values(d).some(x=>x&&typeof x==='object'&&Object.keys(x).length)){
   announce('Nessuna modifica da applicare alla partita corrente.');return false;
@@ -494,7 +500,7 @@ function applyDeveloperSetup(initializing=false){
  if(initializing&&devEventSuggestion)S.devConfiguration.eventTarget={schema:'miociv-dev-event-target/1.0',id:devEventSuggestion.eventId,origin:'atlas',mode:'initial-dispatch',status:'pending',preparationMode:devScenarioMode,
   manualResources:Object.keys(d.resources).filter(key=>devResourceProfileSelected||d.resources[key]!==devDraftBaseline?.resources?.[key]),
   manualFood:Object.values(d.foodCategories).some(n=>n!==null)||Object.values(d.seeds).some(n=>n>0)};
- if(!initializing){renderAll();save(true);}return true;
+ if(!initializing){if(!(yield* ordinarySaveFlow(true)))return false;renderAll();}return true;
 }
 function developerSuggestionSummary(){
  const p=devEventSuggestion;
@@ -519,7 +525,7 @@ function developerNextStep(){if(!collectDeveloperSetup())return;refreshDeveloper
 document.getElementById('devSetupConfirm').addEventListener('click',developerNextStep);
 document.getElementById('devSetupBack').addEventListener('click',()=>{closeDeveloperSetup();if(devSetupFromMenu)mainMenuShow();else showSettings()});
 document.getElementById('devSetupCancel').addEventListener('click',()=>{closeDeveloperSetup();if(devSetupFromMenu)mainMenuShow();else showSettings()});
-document.getElementById('devSetupScreen').addEventListener('click',e=>{
+document.getElementById('devSetupScreen').addEventListener('click',async e=>{
  const id=e.target?.id;
  if(id==='devVerify'){if(collectDeveloperSetup()){refreshDeveloperSuggestion();document.getElementById('devConfigStatus').textContent='Parametri validi. '+developerFoodSummary();}return;}
  if(id==='devResetProfile'){devDraft=newDeveloperDraft();devDraftBaseline=structuredClone(devDraft);devResourceProfileSelected=false;renderDeveloperSetup();return;}
@@ -531,7 +537,7 @@ document.getElementById('devSetupScreen').addEventListener('click',e=>{
  if(id==='devEditSetup'){document.querySelectorAll('#devSetupContent input,#devSetupContent select,#devSetupContent button').forEach(x=>x.disabled=false);document.querySelector('#devSetupScreen .mc-dev-actions').innerHTML='<button id="devSetupConfirmAgain">Conferma configurazione</button><button class="secondary" id="devSetupCancelAgain">Annulla</button>';return;}
  if(id==='devSetupConfirmAgain'){developerNextStep();return;}
  if(id==='devSetupCancelAgain'){closeDeveloperSetup();if(devSetupFromMenu)mainMenuShow();else showSettings();return;}
- if(id==='devApplyCurrent'){if(!canSave()){announce('Completa prima la decisione pendente.');return;}if(!confirm('Applicare al campo attuale? Solo le modifiche al draft e i valori espliciti di un profilo caricato saranno applicati. Tecnologie e conoscenze possono essere aggiunte, non rimosse. Mondo, seme e popolazione restano invariati.')||!applyDeveloperSetup())return;closeDeveloperSetup();mainMenuHide();return;}
+ if(id==='devApplyCurrent'){if(!canSave()){announce('Completa prima la decisione pendente.');return;}if(!confirm('Applicare al campo attuale? Solo le modifiche al draft e i valori espliciti di un profilo caricato saranno applicati. Tecnologie e conoscenze possono essere aggiunte, non rimosse. Mondo, seme e popolazione restano invariati.')||!(await applyDeveloperSetupAsync(false)))return;closeDeveloperSetup();mainMenuHide();return;}
  if(id==='devStartNormal'){if(!canSave()){announce('Completa prima la decisione pendente.');return;}launchAsDeveloper=true;applyDevDraftOnLaunch=false;devDraft=null;document.getElementById('devSetupScreen').hidden=true;showNewWorldDialog();return;}
  if(id==='devStartNew'){if(!canSave()){announce('Completa prima la decisione pendente.');return;}launchAsDeveloper=true;applyDevDraftOnLaunch=true;document.getElementById('devSetupScreen').hidden=true;showNewWorldDialog();return;}
 });

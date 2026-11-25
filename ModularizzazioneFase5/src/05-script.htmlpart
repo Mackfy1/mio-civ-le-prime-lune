@@ -33,10 +33,13 @@ window.MioCivOperations=(()=>{
 })();
 window.MioCivSaveManager=(()=>{
  'use strict';
+ function createManager(initialBackend=null,requiredLease=null){
  const key='miociv-v162-unified-pilot-local';
  const localBackend={read:k=>localStorage.getItem(k),write:(k,v)=>localStorage.setItem(k,v),remove:k=>localStorage.removeItem(k)};
- let backend=localBackend,blocked=false,recovery=null,originalRaw=null,lastGood=null,lastWrite='none',loadState='missing';
+ let backend=initialBackend||localBackend,blocked=false,recovery=null,originalRaw=null,lastGood=null,lastWrite='none',loadState='missing';
  let provider=()=>null,publish=()=>{},notify=()=>{},prepareRetry=x=>x,log=[],isolated=false;
+ let closed=false;const pending=new Set();
+ function authorize(lease){if(requiredLease){window.MioCivOperations.assertOwner(lease);if(lease!==requiredLease||closed)throw Error('Contesto isolato non autorizzato o chiuso');}}
  const bytes=raw=>typeof raw==='string'?new TextEncoder().encode(raw).length:null;
  const dayOf=raw=>{try{return JSON.parse(raw)?.day??null;}catch(_){return null;}};
  function status(){return {blocked,loadState,lastWrite,lastPersistedDay:lastGood?.day??null,
@@ -80,6 +83,7 @@ window.MioCivSaveManager=(()=>{
  let asyncAdapter=null;
  async function commitAsync(state,operation='save',onRetry=publish,lease){
    window.MioCivOperations.assertOwner(lease);
+   if(isolated)throw Error('Sandbox sincrona: usare createIsolated per operazioni async');
    if(blocked)return false;let raw;
    try{raw=serialize(state);}catch(error){return serializationFailure(error,state,operation,onRetry,true);}
    const adapter=asyncAdapter||backend;
@@ -152,26 +156,44 @@ window.MioCivSaveManager=(()=>{
  }
  function isolate(){
    if(isolated||blocked)throw new Error('Persistenza non disponibile per il test isolato');
-   const saved={backend,lastGood,lastWrite,loadState,recovery,log,notify,originalRaw};
+   const saved={backend,asyncAdapter,lastGood,lastWrite,loadState,recovery,log,notify,originalRaw};
    const memory=new Map();let writes=0;isolated=true;
    backend={read:k=>memory.has(k)?memory.get(k):saved.backend.read(k),write:(k,v)=>{memory.set(k,v);writes++;},remove:k=>memory.set(k,null)};
-   notify=()=>{};log=[];
-   return {writes:()=>writes,close(){backend=saved.backend;lastGood=saved.lastGood;lastWrite=saved.lastWrite;loadState=saved.loadState;
+   asyncAdapter=null;notify=()=>{};log=[];
+   return {writes:()=>writes,close(){if(pending.size)throw Error('Scritture asincrone isolate ancora pendenti');backend=saved.backend;asyncAdapter=saved.asyncAdapter;lastGood=saved.lastGood;lastWrite=saved.lastWrite;loadState=saved.loadState;
      recovery=saved.recovery;log=saved.log;notify=saved.notify;originalRaw=saved.originalRaw;blocked=false;isolated=false;}};
  }
+ function createIsolated(lease){
+   window.MioCivOperations.assertOwner(lease);if(blocked||isolated||requiredLease)throw Error('Persistenza non disponibile per isolamento');
+   const memory=new Map([[key,backend.read(key)]]);let writes=0;
+   const ram={read:k=>memory.get(k)??null,write(k,v){memory.set(k,v);writes++;},remove:k=>memory.delete(k)};
+   const manager=createManager(Object.freeze(ram),lease);
+   const context={isolated:true,state:null,manager,writes:()=>writes,
+     close(){authorizeContext();manager.closeContext(lease);context.state=null;},
+     async closeAsync(){authorizeContext();await manager.drain(lease);authorizeContext();manager.closeContext(lease);context.state=null;}};
+   function authorizeContext(){window.MioCivOperations.assertOwner(lease);}
+   manager.connect(()=>context.state,next=>{context.state=next;},()=>{},x=>x,lease);
+   return context;
+ }
  return Object.freeze({key,status,read,readRaw,emergency,
-   commit(state,operation='save',onRetry=publish,lease=null){return window.MioCivOperations.storage(operation,()=>commit(state,operation,onRetry),lease);},
-   commitAsync(state,operation='save',onRetry=publish,lease=null){return window.MioCivOperations.async(operation,owner=>commitAsync(state,operation,onRetry,owner),lease);},
-   retryAsync(lease=null){return window.MioCivOperations.async('recupero-asincrono',retryAsync,lease);},
-   useAsyncAdapter(adapter,lease=null){return window.MioCivOperations.storage('adattatore-asincrono',()=>{if(adapter!==null&&(!adapter||typeof adapter.write!=='function'||typeof adapter.read!=='function'))throw new TypeError('Adattatore asincrono non valido');asyncAdapter=adapter;},lease,window.MioCivOperations.busyError);},
-   retry(lease=null){return window.MioCivOperations.storage('recupero-salvataggio',retry,lease);},
-   transact(entries,lease=null){return window.MioCivOperations.storage('ripristino-storage',()=>transact(entries),lease,window.MioCivOperations.busyError);},
-   isolate(lease=null){return window.MioCivOperations.storage('sandbox-storage',isolate,lease,window.MioCivOperations.busyError);},
+   commit(state,operation='save',onRetry=publish,lease=null){authorize(lease);return window.MioCivOperations.storage(operation,()=>commit(state,operation,onRetry),lease);},
+   commitAsync(state,operation='save',onRetry=publish,lease=null){authorize(lease);const work=window.MioCivOperations.async(operation,owner=>commitAsync(state,operation,onRetry,owner),lease);pending.add(work);work.then(()=>pending.delete(work),()=>pending.delete(work));return work;},
+   retryAsync(lease=null){authorize(lease);return window.MioCivOperations.async('recupero-asincrono',retryAsync,lease);},
+   useAsyncAdapter(adapter,lease=null){return window.MioCivOperations.storage('adattatore-asincrono',()=>{if(requiredLease)throw Error('Backend isolato immutabile');if(adapter!==null&&(!adapter||typeof adapter.write!=='function'||typeof adapter.read!=='function'))throw new TypeError('Adattatore asincrono non valido');asyncAdapter=adapter;},lease,window.MioCivOperations.busyError);},
+   retry(lease=null){authorize(lease);return window.MioCivOperations.storage('recupero-salvataggio',retry,lease);},
+   transact(entries,lease=null){authorize(lease);return window.MioCivOperations.storage('ripristino-storage',()=>transact(entries),lease,window.MioCivOperations.busyError);},
+   createIsolated,
+   async drain(lease){authorize(lease);for(const operation of [...pending])await operation.catch(()=>{});authorize(lease);},
+   resetContext(lease){authorize(lease);if(!requiredLease||pending.size)throw Error('Contesto non pronto');blocked=false;recovery=null;log=[];lastGood=null;lastWrite='none';loadState='missing';},
+   closeContext(lease){authorize(lease);if(!requiredLease||pending.size)throw Error('Contesto ancora attivo');closed=true;},
+   isolate(lease=null){authorize(lease);return window.MioCivOperations.storage('sandbox-storage',isolate,lease,window.MioCivOperations.busyError);},
    loadFailure(error,raw){loadState=raw===null?'inaccessible':'invalid';originalRaw=raw;return fail(error,'normalize',raw,null,null,'load');},
-   connect(getState,setState,onChange,prepare=x=>x){provider=getState;publish=setState;notify=onChange;prepareRetry=prepare;if(blocked)notify(status());},
+   connect(getState,setState,onChange,prepare=x=>x,lease=null){authorize(lease);provider=getState;publish=setState;notify=onChange;prepareRetry=prepare;if(blocked)notify(status());},
    // Seam del backend, anche per iniezione di guasti nei test: nessun patch globale.
-   backend:()=>backend,useBackend(adapter,lease=null){return window.MioCivOperations.storage('configurazione-storage',()=>{if(isolated)throw new Error('Test isolato attivo');backend=adapter;},lease,window.MioCivOperations.busyError);}
+   backend:()=>backend,useBackend(adapter,lease=null){return window.MioCivOperations.storage('configurazione-storage',()=>{if(isolated||requiredLease)throw new Error('Test isolato attivo');backend=adapter;},lease,window.MioCivOperations.busyError);}
  });
+ }
+ return createManager();
 })();
 window.MioCivPortableV4=Object.freeze((()=>{
  'use strict';
@@ -489,14 +511,15 @@ window.MioCivPortableV4=Object.freeze((()=>{
    }catch(e){status('Esportazione rifiutata: '+e.message,'error');}
  }
  // API di diagnostica e test: nessun accesso a motori o operazioni concorrenti.
- function prepareEventScenarioOwned(id,mode,lease){
+ function prepareEventScenarioOwned(id,mode,lease,asynchronous=false){
      if(typeof id!=='string'||!id.length||id.length>120||mode!=='prepare')throw Error('Richiesta di preparazione non valida.');
      if(!editorReady||!gameReady||busy)throw Error('Gioco e Atlante devono essere pronti.');
      const g=game(),editor=ensureValidated(atlas().MioCivAtlasProject.exportProject());
      if(conflict||signature(editor)!==signature(g.MioCivUnifiedGame.currentProject()))
        throw Error('Cataloghi non sincronizzati. Risolvi eventuali decisioni o progetti aperti e sincronizza prima di preparare la partita.');
      if(!editor.events.events.some(e=>e.id===id))throw Error('Evento assente dal catalogo condiviso.');
-     const suggestion=g.MioCivEventTestV5.prepare(id,mode,lease);
+     const suggestion=asynchronous?g.MioCivEventTestV5.prepareAsync(id,mode,lease):g.MioCivEventTestV5.prepare(id,mode,lease);
+     if(asynchronous)return Promise.resolve(suggestion).then(result=>{Operations.assertOwner(lease);clearTimeout(syncTimer);switchTo('gioco',true);return result;});
      clearTimeout(syncTimer);
      switchTo('gioco',true);
      return suggestion;
@@ -519,8 +542,10 @@ window.MioCivPortableV4=Object.freeze((()=>{
    status:()=>({gameReady,editorReady,revision,editorInvalid,applied:!conflict&&appliedSignature===draftSignature,conflict,message:lastMessage,
       editorEvents:project?.events?.events?.length,game:gameReady?game().MioCivUnifiedGame.status():null}),
    exportProject:()=>copy(project),
-   testEvent(id,mode,lease=null){if(!gameReady||!editorReady)throw Error('Gioco e Atlante devono essere pronti');return game().MioCivEventTestV5.run(id,mode,lease);},
-   prepareEventScenario(id,mode,lease=null){return Operations.sync('preparazione-atlante',owner=>prepareEventScenarioOwned(id,mode,owner),lease,Operations.busyError);},
+   testEvent(id,mode,lease=null){if(!gameReady||!editorReady)throw Error('Gioco e Atlante devono essere pronti');return game().MioCivEventTestV5.runAsync(id,mode,lease);},
+   prepareEventScenario(id,mode,lease=null){return Operations.async('preparazione-atlante',owner=>prepareEventScenarioOwned(id,mode,owner,true),lease,Operations.busyError);},
+   prepareEventScenarioSync(id,mode,lease=null){return Operations.sync('preparazione-atlante',owner=>prepareEventScenarioOwned(id,mode,owner),lease,Operations.busyError);},
+   testEventSync(id,mode,lease=null){if(!gameReady||!editorReady)throw Error('Gioco e Atlante devono essere pronti');return game().MioCivEventTestV5.run(id,mode,lease);},
    portablePreview:()=>makePortableArchive(),
    exportPortable,
    importPortableFile,

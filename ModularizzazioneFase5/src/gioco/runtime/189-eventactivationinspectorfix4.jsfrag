@@ -103,8 +103,8 @@ function settleLegacyPending(){
  if(S.returnDecisions?.length)activateNextReturnDecision();
 }
 function tick(){return PersistenceFlow.sync(tickFlow());}
-function tickAsync(lease=null){return Operations.async('alba-asincrona',async owner=>{if(Operations.shouldStop(owner))return false;const result=await PersistenceFlow.run(tickFlow(owner),owner);Operations.assertOwner(owner);if(Operations.shouldStop(owner))pause(false,owner);return result;},lease);}
-function* tickFlow(lease=null){if(!S||SaveManager.status().blocked||S.pending)return false;HarvestEventPriority.tick(S);settleLegacyPending();DemographySeasonEngine.rolloverIfNeeded();CivEngine.syncGlobalMorale();S.day++;EnvironmentEngine.step(S.environment,S.world,S.day);const mcDiagStart=DemographySeasonEngine.snapshot();const mcDiagEventStart=(S.demographySeason?.events||[]).length;SpeciesExperience.beginBreedingDay();DomesticationProgressA.beginDay();const s=season();let severe=false;
+function tickAsync(lease=null,context=null){return Operations.async('alba-asincrona',async owner=>{if(Operations.shouldStop(owner))return false;const result=await PersistenceFlow.run(tickFlow(owner,context),owner,null,context);Operations.assertOwner(owner);if(Operations.shouldStop(owner))pause(false,owner);return result;},lease);}
+function* tickFlow(lease=null,context=null){if(!S||SaveManager.status().blocked||S.pending)return false;HarvestEventPriority.tick(S);settleLegacyPending();DemographySeasonEngine.rolloverIfNeeded();CivEngine.syncGlobalMorale();S.day++;EnvironmentEngine.step(S.environment,S.world,S.day);const mcDiagStart=DemographySeasonEngine.snapshot();const mcDiagEventStart=(S.demographySeason?.events||[]).length;SpeciesExperience.beginBreedingDay();DomesticationProgressA.beginDay();const s=season();let severe=false;
  const faunaBefore={};
  for(const [id,r] of Object.entries(S.regions)){
    // Unobserved places continue to change, but information remains at the last observation.
@@ -189,11 +189,12 @@ function* tickFlow(lease=null){if(!S||SaveManager.status().blocked||S.pending)re
  if(daySeason()===1){SeasonalNoticeEmitter.changed();S.lastGlobalPop=populations();}
  
  SocialEngine.tick();
- yield {call:()=>EventLab.processDeferred(),async:owner=>EventLab.processDeferredAsync(owner)};
+ if(context?.beforePersist)context.beforePersist(S);
+ yield {call:()=>EventLab.processDeferred(),async:owner=>EventLab.processDeferredAsync(owner,context)};
  if(SaveManager.status().blocked)return false;
  EventAdapter.evaluateNow();
  if(SaveManager.status().blocked)return false;
- yield {call:()=>EventLab.evaluateNow(),async:owner=>EventLab.evaluateNowAsync(null,null,owner)};
+ yield {call:()=>EventLab.evaluateNow(),async:owner=>EventLab.evaluateNowAsync(null,null,owner,context)};
  if(SaveManager.status().blocked)return false;
  MetricsEngine.capture();
  return !S.expeditionReports.length&&!S.pending;
@@ -283,41 +284,41 @@ if(S.devMode&&['devAdvanceOrdinary','devWaitForHarvest'].includes(t.id)&&window.
  if(block){devControls();announce(block);return;}
  const startDay=S.day;
  closeModal();pause();
- const progressed=t.id==='devWaitForHarvest'?MioCivEventTestV5.waitForAgriculturalHarvest():MioCivEventTestV5.advanceAgriculture();
+ const progressed=t.id==='devWaitForHarvest'?await MioCivEventTestV5.waitForAgriculturalHarvestAsync():await MioCivEventTestV5.advanceAgricultureAsync();
  if(!progressed)announce(MioCivEventTestV5.ordinaryAdvanceBlock()||(S.day>startDay?'Albe avanzate, ma il salvataggio non è riuscito.':'Nessuna alba è stata avanzata.'));
  renderAll();if(S.expeditionReports.length)showExpeditionReport();else if(S.pending)modalEvent();else devControls();return;
 }
 if(S.devMode&&(t.id==='devAdvanceChain'||t.id==='devOpenChainDecision')){
  const chain=window.MioCivEventTestV5;
- const result=t.id==='devAdvanceChain'?chain.advanceChain():chain.openChainDecision();
+ const result=t.id==='devAdvanceChain'?await chain.advanceChainAsync():await chain.openChainDecisionAsync();
  if(result.ok){renderAll();if(S.pending)modalEvent();else devControls();}
  announce(result.reason);return;
 }
-if(S.devMode&&t.dataset.devBotany){
+if(S.devMode&&t.dataset.devBotany){await OrdinaryCommands.run('laboratorio-dev',()=> (function*(){
  const r=devRegion(),c=CivEngine.ensure(r),id=t.dataset.devBotany;
  for(const k of ['recognized','foodUse','reproduction','seasonality'])BotanicalKnowledge.learn(c,id,k);
- devCommit();return;
-}
-if(t.id==='devApplyResource'){announce(applyDevResource());return;}
-if(S.devMode&&t.id==='devAddSeeds'){
+ (yield* devCommitFlow());return;
+})(),t);return;}
+if(t.id==='devApplyResource'){await OrdinaryCommands.run('laboratorio-dev',()=> (function*(){announce((yield* applyDevResourceFlow()));return;})(),t);return;}
+if(S.devMode&&t.id==='devAddSeeds'){await OrdinaryCommands.run('laboratorio-dev',()=> (function*(){
  const r=devRegion(),id=$('devSpecies')?.value,amount=Number($('devSeedAmount')?.value);
  if(!TerritorialCrops.species[id]||!Number.isFinite(amount)||amount<=0){announce('Quantità di sementi non valida.');return;}
  FoodLotEngine.add(r,'developer','seedsGrains',amount,'fresh',id);FoodLotEngine.sync(r);
- devCommit();return;
-}
-if(S.devMode&&t.id==='devAuthorizeSowing'){
+ (yield* devCommitFlow());return;
+})(),t);return;}
+if(S.devMode&&t.id==='devAuthorizeSowing'){await OrdinaryCommands.run('laboratorio-dev',()=> (function*(){
  const tech=TechnologyEngine.ensure('semina-intenzionale');
  if(!tech){announce('Tecnologia non disponibile nel motore.');return;}
- tech.experimentAvailable=true;devCommit();return;
-}
-if(S.devMode&&t.id==='devSow'){
+ tech.experimentAvailable=true;(yield* devCommitFlow());return;
+})(),t);return;}
+if(S.devMode&&t.id==='devSow'){await OrdinaryCommands.run('laboratorio-dev',()=> (function*(){
  const r=devRegion(),id=$('devSpecies')?.value,amount=Number($('devSowAmount')?.value);
  const result=TerritorialCrops.sow(r,id,amount);
  if(!result.ok){announce(result.reason);return;}
- devCommit();return;
-}
-if(t.dataset.devTech){if(!S.devMode)return;TechnologyEngine.discover(t.dataset.devTech);save(true);renderAll();devControls();return}
-if(t.id==='devSaveSkills'){if(!S.devMode)return;const r=reg(ui.selected)||Object.values(S.regions).find(x=>x.pop>0),c=CivEngine.ensure(r);document.querySelectorAll('[data-dev-skill]').forEach(x=>{c.skills[x.dataset.devSkill]=clamp(Number(x.value)||0,0,100)});save(true);renderAll();devControls();return}
+ (yield* devCommitFlow());return;
+})(),t);return;}
+if(t.dataset.devTech){await OrdinaryCommands.run('laboratorio-dev',()=> (function*(){if(!S.devMode)return;TechnologyEngine.discover(t.dataset.devTech);if(!(yield* ordinarySaveFlow(true)))return false;renderAll();devControls();return})(),t);return;}
+if(t.id==='devSaveSkills'){await OrdinaryCommands.run('laboratorio-dev',()=> (function*(){if(!S.devMode)return;const r=reg(ui.selected)||Object.values(S.regions).find(x=>x.pop>0),c=CivEngine.ensure(r);document.querySelectorAll('[data-dev-skill]').forEach(x=>{c.skills[x.dataset.devSkill]=clamp(Number(x.value)||0,0,100)});if(!(yield* ordinarySaveFlow(true)))return false;renderAll();devControls();return})(),t);return;}
 if(t.id==='backEventToolsMenu'){closeModal();mainMenuShow();return}if(t.id==='openDeveloperSettings'){showDeveloperSetup(false);return}if(t.id==='goMainMenu'){closeModal();mainMenuShow();return}if(t.id==='resetBtn'){showNewWorldDialog();return}if(t.id==='confirmNewWorld'){if(!canSave())return;const mode=$('worldMode')?.value==='excel'?'excel':'procedurale',seed=($('worldSeed')?.value||'').trim()||WorldGen.defaultSeed();if(!confirm('Creare un nuovo mondo? La partita attuale sarà sostituita.'))return;pause();ui.reportOpen=false;ui.modal=null;$('overlay').hidden=true;document.getElementById('newGameScreen').hidden=true;S=baseState(mode,seed,$('originType')?.value||'auto',launchAsDeveloper&&applyDevDraftOnLaunch&&devDraft?devDraft.population:40,launchAsDeveloper&&applyDevDraftOnLaunch&&devScenarioMode==='prepared'&&window.MioCivEventTestV5?.isSalineTarget(devEventSuggestion?.eventId));S.devMode=launchAsDeveloper;document.getElementById('devBanner').hidden=!S.devMode;S.demographySeason=DemographySeasonEngine.initial();TutorialPreference40.apply();const atlasRestored=AtlasPersistentLibrary.applyTo(S);OriginEngine.activate();if(S.devMode&&applyDevDraftOnLaunch&&devDraft){applyDeveloperSetup(true);}devDraft=null;launchAsDeveloper=false;applyDevDraftOnLaunch=false;let targetResult=null;if(S.devMode){S.origin.seen=true;targetResult=window.MioCivEventTestV5?.attemptNewScenario();}MetricsEngine.capture();ui.selected='r1';ui.zoom=1;ui.panX=0;ui.panY=0;ui.previousSpeed=null;ui.resumeOnClose=false;ui.reportOpen=false;save();refreshRegionLabSelect();ui.zoom=1;ui.panX=0;ui.panY=0;ui.selected=devRegion()?.id||'r1';focusRegion(ui.selected,1);renderDrawer();renderAll();if(S.devMode){save(true);if(targetResult){if(S.pending)modalEvent();else devControls();announce(targetResult.reason);return;}}else{OriginEngine.show();TutorialEngine.start();}announce((mode==='excel'?'Scenario Excel ripristinato.':'Mondo procedurale creato · seed '+S.world.seed)+(atlasRestored?' · eventi e istituzioni Atlante mantenuti':''));return}
  });
  OrdinaryCommands.listen('change',"[data-sample-id]",function*(e){
@@ -387,24 +388,24 @@ function initRegionLab(){
  const sel=$('regionLabSelect');if(!sel||sel.dataset.bound)return;
  sel.dataset.bound='1';refreshRegionLabSelect();
  sel.addEventListener('change',renderRegionLab);
- $('regionLabContent').addEventListener('change',e=>{
+ OrdinaryCommands.listen('change',"[data-economy-priority]",function*(e){
    const el=e.target;if(!el.dataset.economyPriority)return;
    const [kind,key]=el.dataset.economyPriority.split(':'),r=S.regions[sel.value];
    if(!r||r.pop<=0)return;
    const c=CivEngine.ensure(r),cfg=kind==='equipment'?c.equipmentConfig[key]:c.infrastructureConfig[key];
-   if(!setCraftPriority(sel.value,kind,key,Number(el.value))){renderRegionLab();announce('Questa produzione non è ancora sbloccata.');return;}
+   if(!(yield* setCraftPriorityFlow(sel.value,kind,key,Number(el.value)))){renderRegionLab();announce('Questa produzione non è ancora sbloccata.');return;}
    renderRegionLab();announce('Priorità artigianato aggiornata.');
  });
- $('regionLabContent').addEventListener('click',e=>{
+ OrdinaryCommands.listen('click',"#directBreedingAttempt,#captureAnimal,#seedHerdDebug",function*(e){
    if(e.target?.id==='directBreedingAttempt'){
     const r=S.regions[sel.value],name=$('directBreedingSpecies')?.value;
     if(!r||!name||!DirectBreedingAttempt557.eligible(S,r,name))return;
     if(!S.directBreedingPlans||typeof S.directBreedingPlans!=='object')S.directBreedingPlans={};
     S.directBreedingPlans[r.id]=name;
     note('cronaca','Avvicinamento diretto pianificato','La comunità tenterà di avvicinare '+name+' nella prossima alba, riservando lavoro alle coorti autorizzate.',r.id);
-    save();renderRegionLab();return;
+    if(!(yield* ordinarySaveFlow()))return false;renderRegionLab();return;
    }
-   if(e.target?.id==='captureAnimal'){if(!BreedingDiscovery.known())return;const r=S.regions[sel.value],name=$('captureSpecies')?.value;if(!r||!name)return;const result=CaptureEngine.attempt(r,sel.value,name,2);note(result.ok?'successo':'avviso',result.ok?'Cattura riuscita':'Cattura fallita',result.text,sel.value);save();renderAll();renderRegionLab();return;}
+   if(e.target?.id==='captureAnimal'){if(!BreedingDiscovery.known())return;const r=S.regions[sel.value],name=$('captureSpecies')?.value;if(!r||!name)return;const result=CaptureEngine.attempt(r,sel.value,name,2);note(result.ok?'successo':'avviso',result.ok?'Cattura riuscita':'Cattura fallita',result.text,sel.value);if(!(yield* ordinarySaveFlow()))return false;renderAll();renderRegionLab();return;}
    if(e.target?.id!=='seedHerdDebug')return;
    const rid=sel.value||'r1',r=S.regions[rid];
    if(!r||r.pop<=0){announce('Il test richiede un insediamento.');return;}
@@ -415,7 +416,7 @@ function initRegionLab(){
    h.count+=10;h.historicMax=Math.max(h.historicMax,h.count);c.herds.Mucca=h;DomesticationProgressA.get(S,'Mucca').unlocked=true;BreedingDiscovery.mark();
    if(!S.priorities.allevamento)S.priorities.allevamento=2;
    if(!S.harvest.foraggio)S.harvest.foraggio=2;
-   save();renderAll();announce('TEST: 10 mucche trasferite dalla fauna selvatica alla mandria.');
+   if(!(yield* ordinarySaveFlow()))return false;renderAll();announce('TEST: 10 mucche trasferite dalla fauna selvatica alla mandria.');
  });renderRegionLab();
 }
 function regionFieldCropsHtml(r){

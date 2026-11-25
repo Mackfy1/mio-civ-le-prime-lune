@@ -2,24 +2,29 @@
 const PersistenceFlow={
  sync(iterator){let step=iterator.next();while(!step.done){const q=step.value;
    if(q.stage){S=q.stage;step=iterator.next(true);continue;}
-   const value=q.call?q.call():SaveManager.commit(q.state,q.operation,q.onRetry);
+   let value;
+   try{value=q.call?q.call():SaveManager.commit(q.state,q.operation,q.onRetry);}
+   catch(error){step=iterator.throw(error);continue;}
    if(!q.call&&value)S=q.state;
    step=iterator.next(value);
   }return step.value;},
- async run(iterator,lease,initialState=null){
-  let staged=initialState,value;
+ async run(iterator,lease,initialState=null,context=null){
+  let staged=context?.isolated?context.state:initialState,value,fault=null;
   for(;;){
    Operations.assertOwner(lease);
    const live=S;let step;
-   try{if(staged)S=staged;step=iterator.next(value);if(staged)staged=S;}
+   try{if(staged)S=staged;const rejected=fault;fault=null;step=rejected?iterator.throw(rejected.error):iterator.next(value);if(staged)staged=S;}
    finally{if(staged)S=live;}
+   if(context?.isolated)context.state=staged;
    if(step.done)return step.value;
    const q=step.value;
    if(q.stage){staged=q.stage;value=true;continue;}
-   if(q.call){value=await(q.async?q.async(lease):q.call());if(value?.committed)staged=null;continue;}
-   value=await SaveManager.commitAsync(q.state,q.operation,q.onRetry,lease);
+   if(q.call){try{value=await(q.async?q.async(lease):q.call());if(context?.isolated)staged=context.state;else if(value?.committed||(q.publishes&&value))staged=null;}catch(error){fault={error};}continue;}
+   if(context?.beforePersist)context.beforePersist(q.state);
+   try{value=await (context?.manager||SaveManager).commitAsync(q.state,q.operation,q.onRetry,lease);}
+   catch(error){fault={error};continue;}
    Operations.assertOwner(lease);
-   if(value){S=q.state;staged=null;}
+   if(value){if(context?.isolated){context.state=q.state;staged=q.state;}else{S=q.state;staged=null;}}
   }
  }
 };
@@ -195,9 +200,9 @@ const EventLab={
     UnifiedConditionBridge511.observe(condition,c=>UnifiedConditionBridge511.readGame(c)).pass)));
  },
   processDeferred(){return PersistenceFlow.sync(this.processDeferredFlow());},
- processDeferredAsync(lease=null){return Operations.async('processDeferred-asincrono',owner=>PersistenceFlow.run(this.processDeferredFlow(),owner),lease,false);},
- *processDeferredFlow(){
-   if(SaveManager.status().blocked)return {done:0,failed:0,saved:false,persistenceError:true};
+ processDeferredAsync(lease=null,context=null){return Operations.async('processDeferred-asincrono',owner=>PersistenceFlow.run(this.processDeferredFlow(context?.manager||SaveManager),owner,context?.initialState||null,context),lease,false);},
+ *processDeferredFlow(persistence=SaveManager){
+   if(persistence.status().blocked)return {done:0,failed:0,saved:false,persistenceError:true};
    const queue=S.eventLab?.deferred;
    if(!Array.isArray(queue)||!queue.some(x=>x.status==='pending'&&x.dueDay<=S.day))return {done:0,failed:0};
    const next=JSON.parse(JSON.stringify(S));let done=0,failed=0;
@@ -225,9 +230,9 @@ const EventLab={
   return st.enabled;
  },
  evaluateNow(forceEventId=null,target=null){return PersistenceFlow.sync(this.evaluateNowFlow(forceEventId,target));},
- evaluateNowAsync(forceEventId=null,target=null,lease=null){return Operations.async('evaluateNow-asincrono',owner=>PersistenceFlow.run(this.evaluateNowFlow(forceEventId,target),owner),lease,false);},
- *evaluateNowFlow(forceEventId=null,target=null){
-  if(SaveManager.status().blocked){if(target){target.error=true;target.persistenceError=true;target.reason='Persistenza sospesa: recuperare prima il salvataggio.';}return false;}
+ evaluateNowAsync(forceEventId=null,target=null,lease=null,context=null){return Operations.async('evaluateNow-asincrono',owner=>PersistenceFlow.run(this.evaluateNowFlow(forceEventId,target,context?.manager||SaveManager),owner,context?.initialState||null,context),lease,false);},
+ *evaluateNowFlow(forceEventId=null,target=null,persistence=SaveManager){
+  if(persistence.status().blocked){if(target){target.error=true;target.persistenceError=true;target.reason='Persistenza sospesa: recuperare prima il salvataggio.';}return false;}
   const rejected=reason=>{if(target)target.reason=reason;};
   if(forceEventId!==null&&forceEventId!=='governo-riconoscimento')return false;
   const st=this.state(),pack=st.pack;
@@ -352,9 +357,9 @@ const EventLab={
   return {id:e.id,title:rendered(variant?.title||e.title),text:e.id==='primo-rito'?ReligiousEventText.apply(this.narrative(e,fieldText(rendered(variant?.text||e.text)))):SacredContext20.compose(p.sacredContext,this.narrative(e,fieldText(rendered(variant?.text||e.text)))),variantId:variant?.id||null,choices:e.delivery==='discovery'?[]:(e.projectCategory==='technology'&&!['conservazione-alimenti-esito','salatura-alimenti-esito'].includes(e.id)?e.choices:this.availableChoices(e)).map(c=>{const kind=({spiriti:'spiriti',divinita:'divinita',sacro:'sacro',simbolico:'simbolico'})[c.id];const variant=kind&&p.sacredContext&&SacredContext20.catalog().find(x=>x.id===p.sacredContext.id)?.choiceTexts?.[kind];return [this.foodDiscoveryReady(e)&&c.id==='rinviare'?'Continua':e.id==='primo-rito'?ReligiousEventText.apply(rendered(c.label)):rendered(variant?.label||c.label),this.foodDiscoveryReady(e)&&c.id==='rinviare'?'La comunità ha confermato un metodo con prove ripetute.':e.id==='primo-rito'?ReligiousEventText.apply(rendered(c.description)):rendered(variant?.description||c.description),c.id,null];})};
  },
  commit(p,index,ch){return PersistenceFlow.sync(this.commitFlow(p,index,ch));},
- commitAsync(p,index,ch,lease=null,initialState=null){return Operations.async('commit-asincrono',owner=>PersistenceFlow.run(this.commitFlow(p,index,ch),owner,initialState),lease,{ok:false,busy:true});},
- *commitFlow(p,index,ch){
-  if(SaveManager.status().blocked)return {ok:false,persistenceError:true,message:'Persistenza sospesa: riprova il salvataggio senza ripetere la scelta.'};
+ commitAsync(p,index,ch,lease=null,initialState=null,context=null){return Operations.async('commit-asincrono',owner=>PersistenceFlow.run(this.commitFlow(p,index,ch,context?.manager||SaveManager),owner,initialState,context),lease,{ok:false,busy:true});},
+ *commitFlow(p,index,ch,persistence=SaveManager){
+  if(persistence.status().blocked)return {ok:false,persistenceError:true,message:'Persistenza sospesa: riprova il salvataggio senza ripetere la scelta.'};
   const st=this.state(),e=st.pack.drafts.find(x=>x.id===p.eventId),r=st.ledger[p.ledgerId||p.eventId],choiceId=Array.isArray(ch)?ch[2]:null,choice=e?this.availableChoices(e).find(candidate=>candidate.id===choiceId):null;
   if(!st.enabled||!e||e.delivery!=='decision'||!r||r.status!=='pending'||r.key!==p.occurrenceKey||!choice||!choiceId||S.pending?.occurrenceKey!==p.occurrenceKey)return {ok:false,message:'Scelta già completata o non valida.'};
   // I dati sono controllati all'import, e la mutazione avviene su una copia dello stato.

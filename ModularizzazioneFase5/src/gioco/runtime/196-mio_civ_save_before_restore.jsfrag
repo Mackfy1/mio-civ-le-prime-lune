@@ -363,14 +363,20 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
      }
    }
  }
- function run(id,mode='guided'){
+ function run(id,mode='guided',lease=null){return PersistenceFlow.sync(runFlow(id,mode,lease));}
+ function runAsync(id,mode='guided',lease=null){return Operations.async('sandbox-evento',async owner=>{
+  const context=SaveManager.createIsolated(owner);context.realState=S;context.state=copy(S);
+  try{return await PersistenceFlow.run(runFlow(id,mode,owner,context),owner,null,context);}
+  finally{await context.closeAsync();}
+ },lease,()=>({schema:'miociv-event-test/1.0',id,mode,supported:false,busy:true,reason:'Operazione concorrente non applicata.'}));}
+ function* runFlow(id,mode='guided',lease=null,context=null){
   if(mode!=='guided'&&mode!=='natural')throw Error('Modalità non riconosciuta');
   if(typeof id!=='string'||!id||id.length>90)throw Error('ID evento non valido');
-  const live=S;
+  const live=context?.realState||S;
   const e=live.unifiedCatalog?.events?.find(x=>x.id===id);
   if(!e)throw Error('Evento assente dal catalogo della partita');
   if(e.mode!=='registry')return {schema:'miociv-event-test/1.0',id,mode,supported:false,reason:'Evento nativo: per questo contratto è richiesto un adattatore di test del motore proprietario. Nessuna falsa attivazione.'};
-  const persistenceSandbox=SaveManager.isolate();
+  const persistenceSandbox=context||SaveManager.isolate(lease);
   let outcome;
   try{
    S=copy(live);
@@ -425,34 +431,34 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    if(!evaluation.eligible){report.reason='Prerequisiti non soddisfatti: mancano condizioni che richiedono azioni o scoperte reali.';outcome=report;return outcome;}
    if(!schedule.eligible){report.reason='La programmazione del motore non ammette questa occorrenza.';outcome=report;return outcome;}
    // Backend RAM limitato a questo test; nessuna sostituzione globale di Storage.
-   report.activated=!!EventLab.evaluateNow();
+   report.activated=!!(yield {call:()=>EventLab.evaluateNow(),async:owner=>EventLab.evaluateNowAsync(null,null,owner,context)});
    report.pending=S.pending?{kind:S.pending.kind,eventId:S.pending.eventId}:null;
    report.chronicle=S.feed?.[0]?.registryEventId===id?{title:S.feed[0].title,text:S.feed[0].text}:null;
    const pendingState=copy(S);
-   report.choices=(e.choices||[]).map(ch=>{
+   report.choices=[];
+   for(const ch of e.choices||[]){
      const preview=EventLab.sandboxChoice(e,ch,null);
-     const row={id:ch.id,label:ch.label,sandbox:preview};
-     if(!report.activated||S.pending?.kind!=='registry-lab')return row;
+     const row={id:ch.id,label:ch.label,sandbox:preview};report.choices.push(row);
+     if(!report.activated||pendingState.pending?.kind!=='registry-lab')continue;
      try{
        S=copy(pendingState);
        const pending=S.pending,listed=EventLab.event(pending)?.choices||[];
        const index=listed.findIndex(x=>x[2]===ch.id);
-       if(index<0){row.execution={ok:false,reason:'Scelta non disponibile nel test'};return row;}
-       const outcome=EventLab.commit(pending,index,listed[index]);
+       if(index<0){row.execution={ok:false,reason:'Scelta non disponibile nel test'};continue;}
+       const outcome=yield {call:()=>EventLab.commit(pending,index,listed[index]),async:owner=>EventLab.commitAsync(pending,index,listed[index],owner,null,context)};
        row.execution={ok:!!outcome.ok,message:outcome.message||'',committed:!!outcome.committed,
          before:outcome.before??null,after:outcome.after??null,
          ledger:S.eventLab?.ledger?.[e.id]||null,
          stocks:{wood:S.regions?.[Object.keys(S.regions).find(id=>S.regions[id].pop>0)]?.wood??null,
            food:S.regions?.[Object.keys(S.regions).find(id=>S.regions[id].pop>0)]?.food??null}};
      }catch(error){row.execution={ok:false,reason:error.message};}
-     finally{S=pendingState;}
-     return row;
-   });
+     finally{S=pendingState;if(context)context.manager.resetContext(lease);}
+   }
    report.interceptedWrites=persistenceSandbox.writes();
    if(!report.activated)report.reason='Il dispatcher ha rifiutato la prova; controllare gli ulteriori prerequisiti proprietari e di calendario.';
    outcome=report;
    return outcome;
-  }finally{persistenceSandbox.close();S=live;}
+  }finally{if(!context){persistenceSandbox.close();S=live;}}
  }
  /* Soltanto all'importazione esplicita di una fixture sintetica, attiva
   * il suo evento prioritario con il VERO dispatcher EventLab. Non altera
@@ -948,7 +954,9 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
      return report;
    }finally{S=live;}
  }
- function attemptNewScenario(){
+ function attemptNewScenario(){return PersistenceFlow.sync(attemptNewScenarioFlow());}
+ function attemptNewScenarioAsync(lease=null){return Operations.async('dev-scenario',owner=>PersistenceFlow.run((function*(){const result=yield* attemptNewScenarioFlow();if(result&&!(yield {state:S,operation:'dev-scenario-status'}))return {ok:false,persistenceError:true,reason:'Salvataggio scenario fallito'};return result;})(),owner,structuredClone(S)),lease);}
+ function* attemptNewScenarioFlow(){
    const config=S.devConfiguration,target=config?.eventTarget;
    if(!S.devMode||!config?.synthetic||config.appliedTo!=='new'||target?.schema!=='miociv-dev-event-target/1.0'||
       target.origin!=='atlas'||target.status!=='pending')return null;
@@ -987,7 +995,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    }
    const trace={id:dispatchId};
    try{
-     const fired=EventLab.evaluateNow(null,trace);
+     const prepared=S;
+     const fired=yield {publishes:true,call:()=>EventLab.evaluateNow(null,trace),async:owner=>EventLab.evaluateNowAsync(null,trace,owner,{initialState:prepared})};
      // EventLab può sostituire S e salvare la decisione prima di restituire.
      const result=S.devConfiguration.eventTarget;
      result.status=fired&&(S.pending?.eventId===dispatchId||S.eventLab.ledger[dispatchId]?.status==='done')?'activated':trace.error?'error':'not-eligible';
@@ -1100,28 +1109,34 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    if(!ctx.region||!(S.regions[ctx.region.id]?.pop>0))return 'Nessuna comunità abitata disponibile per proseguire questa catena.';
    return null;
  }
- function advanceAgriculture(lease=null){
+ function advanceAgriculture(lease=null){return PersistenceFlow.sync(advanceAgricultureFlow(lease));}
+ function advanceAgricultureAsync(lease=null){return Operations.async('dev-advanceAgriculture',owner=>PersistenceFlow.run(advanceAgricultureFlow(owner),owner),lease);}
+ function* advanceAgricultureFlow(lease=null){
    const ctx=domainContext();
    if(ordinaryAdvanceBlock())return false;
    const id=ctx.region.id;
    const fields=Object.keys(ctx.region.fieldCrops||{});
    for(let i=0;i<7;i++){
-     if(Operations.shouldStop(lease)||!tick(lease)||!S.regions[id]?.pop)break;
+     if(Operations.shouldStop(lease)||!(yield {call:()=>tick(lease),async:owner=>tickAsync(owner)})||!S.regions[id]?.pop)break;
      const current=S.regions[id].fieldCrops||{};
      if(ctx.domain==='agriculture'&&fields.some(key=>!current[key]||current[key].age===TerritorialCrops.species[key]?.growthDays-1))break;
    }
-   return save(true);
+   return yield {call:()=>save(true),async:owner=>saveAsync(true,owner)};
  }
- function waitForAgriculturalHarvest(lease=null){
+ function waitForAgriculturalHarvest(lease=null){return PersistenceFlow.sync(waitForAgriculturalHarvestFlow(lease));}
+ function waitForAgriculturalHarvestAsync(lease=null){return Operations.async('dev-waitForAgriculturalHarvest',owner=>PersistenceFlow.run(waitForAgriculturalHarvestFlow(owner),owner),lease);}
+ function* waitForAgriculturalHarvestFlow(lease=null){
    const ctx=domainContext();
    if(ctx?.domain!=='agriculture'||!ctx.region||!canSave()||S.expeditionReports?.length)return false;
    const r=ctx.region;
    if(!Object.values(r.fieldCrops||{}).some(f=>f.age===TerritorialCrops.species[f.speciesId]?.growthDays-1))return false;
-   const local=r.local;
+   const local=structuredClone(r.local),had=Object.hasOwn(r,'local');
+   const restore=state=>{const current=state.regions[r.id];if(had)current.local=structuredClone(local);else delete current.local;};
    // Scelta esplicita di direttiva locale per un solo tick, prima della mietitura.
    r.local={...local,priorities:{...local?.priorities,coltivazione:0}};
-   try{tick(lease);}finally{S.regions[r.id].local=local;}
-   return save(true);
+   try{yield {call:()=>tick(lease),async:owner=>tickAsync(owner,{beforePersist:restore})};}finally{restore(S);}
+   if(SaveManager.status().blocked)return false;
+   return yield {call:()=>save(true),async:owner=>saveAsync(true,owner)};
  }
  const salaturaEvents=['sale-sapore-nuovo','salatura-osservazione','salatura-primo-tentativo','salatura-alimenti-esito','scoperta-salatura'];
  function chainSpec(event){
@@ -1169,7 +1184,9 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
      lastMethod:track?.active?.method??track?.attempts?.at(-1)?.method??null,
      lastOutcome:track?.lastAttemptReviewed===true?track.attempts?.at(-1)?.outcome??null:null};
  }
- function advanceChain(){
+ function advanceChain(){return PersistenceFlow.sync(advanceChainFlow());}
+ function advanceChainAsync(lease=null){return Operations.async('dev-advanceChain',owner=>PersistenceFlow.run(advanceChainFlow(),owner,structuredClone(S)),lease,()=>({ok:false,busy:true,reason:'Operazione concorrente non applicata.'}));}
+ function* advanceChainFlow(){
    const live=S;
    let published=false;
    if(!canSave()||S.expeditionReports?.length)return {ok:false,reason:'Risolvi la decisione o il rapporto pendente.'};
@@ -1195,7 +1212,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
        const used=0; // Il lavoro della prova è stato già pagato all’avvio ordinario.
        const next=S;
        S=live;
-       if(!ProjectCenter.persist(next))return {ok:false,reason:'Salvataggio non riuscito. Nessuna alba applicata.'};
+       if(!(yield {state:next,operation:'dev-experiment'}))return {ok:false,reason:'Salvataggio non riuscito. Nessuna alba applicata.'};
        published=true;
        return {ok:true,day:next.day,workUsed:used,phase:region.saltResearch.active?'active':'done-unreviewed',
          reason:'Alba di prova salina registrata.'};
@@ -1215,13 +1232,15 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
        return {ok:false,reason:'Il motore non ha restituito una fase valida.'};
      const next=S;
      S=live;
-     if(!ProjectCenter.persist(next))return {ok:false,reason:'Salvataggio non riuscito. Nessuna alba applicata.'};
+     if(!(yield {state:next,operation:'dev-experiment'}))return {ok:false,reason:'Salvataggio non riuscito. Nessuna alba applicata.'};
      published=true;
      return {ok:true,day:next.day,workUsed,phase,reason:phase==='active'?'Alba di prova registrata.':'Esito da esaminare con la decisione canonica.'};
    }catch(error){return {ok:false,reason:String(error.message||error)};}
    finally{if(!published)S=live;}
  }
- function openChainDecision(){
+ function openChainDecision(){return PersistenceFlow.sync(openChainDecisionFlow());}
+ function openChainDecisionAsync(lease=null){return Operations.async('dev-openChainDecision',owner=>PersistenceFlow.run(openChainDecisionFlow(),owner),lease,()=>({ok:false,busy:true,reason:'Operazione concorrente non applicata.'}));}
+ function* openChainDecisionFlow(){
    const live=S;
    if(!canSave())return {ok:false,reason:'Completa prima la decisione pendente.'};
    let eventId;
@@ -1274,7 +1293,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
      }
    }finally{S=live;}
    const trace={id:eventId};
-   const fired=EventLab.evaluateNow(null,trace);
+   const fired=yield {call:()=>EventLab.evaluateNow(null,trace),async:owner=>EventLab.evaluateNowAsync(null,trace,owner)};
    return {ok:!!fired,eventId:trace.id,reason:fired?'Decisione canonica aperta.':trace.reason||'Decisione non disponibile.'};
  }
  function inspectScenarioCoverage(){
@@ -1305,7 +1324,9 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
  }
  const busy=()=>({ok:false,busy:true,reason:'Operazione «'+Operations.status().operation+'» in corso.'});
  window.MioCivEventTestV5=Object.freeze({
-  run:(id,mode='guided',lease=null)=>Operations.sync('dev-test-evento',()=>run(id,mode),lease,()=>({schema:'miociv-event-test/1.0',id,mode,supported:false,...busy()})),
+  runAsync,advanceChainAsync,openChainDecisionAsync,advanceAgricultureAsync,waitForAgriculturalHarvestAsync,attemptNewScenarioAsync,
+  prepareAsync:(id,mode,lease=null)=>Operations.async('dev-configurazione-asincrona',()=>prepare(id,mode),lease,Operations.busyError),
+  run:(id,mode='guided',lease=null)=>Operations.sync('dev-test-evento',owner=>run(id,mode,owner),lease,()=>({schema:'miociv-event-test/1.0',id,mode,supported:false,...busy()})),
   activateImportedFixture:(lease=null)=>Operations.storage('dev-importazione',activateImportedFixture,lease,()=>({handled:false,activated:false,...busy()})),
   prepare:(id,mode,lease=null)=>Operations.sync('dev-configurazione',()=>prepare(id,mode),lease,Operations.busyError),
   attemptNewScenario:(lease=null)=>Operations.storage('dev-nuovo-scenario',attemptNewScenario,lease,busy),
