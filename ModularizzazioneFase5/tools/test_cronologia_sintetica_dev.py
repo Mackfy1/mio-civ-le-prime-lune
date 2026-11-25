@@ -871,7 +871,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
            JSON.stringify(S.technologyProgress[technology])!==JSON.stringify(snapshot))
           throw Error('Annuncio altera conoscenza o ledger: '+id);
         if(!await saveAsync(true))throw Error('Salvataggio annuncio fallito: '+id);
-        const restored=load();
+        const restored=normalizeSave(JSON.parse(await SaveManager.readRawAsync()));
         if(restored.unifiedCatalog.events.length!==99||
            JSON.stringify(restored.eventLab.ledger[id])!==JSON.stringify(S.eventLab.ledger[id])||
            JSON.stringify(restored.technologyProgress[technology])!==JSON.stringify(snapshot))
@@ -1585,7 +1585,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert agricultural_run['tech']['discovered']
     assert all(row['count']==1 and row['status']=='done' for row in agricultural_run['ledger'].values())
     # Reopen on a fresh page in the same browser context. The long simulation's
-    # document can be discarded while native localStorage remains available.
+    # document can be discarded while native IndexedDB remains available.
     print('AGRI riapertura dal salvataggio nel contesto Chromium esistente', flush=True)
     page.close()
     page = open_candidate()
