@@ -167,7 +167,7 @@ with sync_playwright() as pw:
     page.evaluate("""async state => {await MioCivShell.importPortableFile(
       new File([JSON.stringify(state)],'ripristino.json',{type:'application/json'}));} """, baseline)
     game = ready()
-    page.wait_for_function("MioCivShell.status().game?.day===23")
+    page.wait_for_function("window.MioCivShell?.status().game?.day===23")
     check('ripristino completo dalla shell', game.evaluate('S.day===23 && S.morale===64'))
 
     # Nessuna nuova partita automatica sopra dati esistenti illeggibili.
@@ -183,7 +183,7 @@ with sync_playwright() as pw:
     page.evaluate("""async state => {await MioCivShell.importPortableFile(
       new File([JSON.stringify(state)],'recupero.json',{type:'application/json'}));}""", baseline)
     ready()
-    page.wait_for_function('MioCivShell.status().game?.day===23')
+    page.wait_for_function('window.MioCivShell?.status().game?.day===23')
     check('ripristino da salvataggio illeggibile', page.evaluate('!MioCivSaveManager.status().blocked'))
 
     check('ripristino fallito: rollback e diagnostica originali', page.evaluate("""() => {
@@ -209,7 +209,7 @@ with sync_playwright() as pw:
     denied = denied_context.new_page()
     denied.on('pageerror', lambda e: errors.append(str(e)))
     denied.goto('http://127.0.0.1/denied', wait_until='commit')
-    denied.wait_for_function('MioCivShell?.status().gameReady && MioCivShell.status().editorReady')
+    denied.wait_for_function('window.MioCivShell?.status().gameReady && window.MioCivShell.status().editorReady')
     check('accesso negato al caricamento distinto e nessuna scrittura', denied.evaluate("""() => {
       const info=MioCivSaveManager.status();return info.blocked&&info.loadState==='inaccessible'&&
         info.diagnostics.at(-1).name==='SecurityError'&&save01bWriteCount===0&&
