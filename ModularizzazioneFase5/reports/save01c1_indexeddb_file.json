@@ -1,0 +1,218 @@
+{
+  "scope": "SAVE-01C.1 — backend isolato",
+  "platform": "Windows",
+  "transport": "file:// exclusively; no HTTP",
+  "checks": [
+    {
+      "name": "nessun flag che disabilita le protezioni",
+      "pass": true,
+      "details": []
+    },
+    {
+      "name": "protocollo file effettivo: prima.html",
+      "pass": true
+    },
+    {
+      "name": "pagina e backend operativi senza rete",
+      "pass": true
+    },
+    {
+      "name": "database nuovo e vuoto",
+      "pass": true
+    },
+    {
+      "name": "scrittura JSON oltre 6 MiB",
+      "pass": true,
+      "details": {
+        "revision": 1,
+        "bytes": 6291637,
+        "previous": null
+      }
+    },
+    {
+      "name": "rilettura esatta di tutti i byte JSON",
+      "pass": true
+    },
+    {
+      "name": "copia precedente e metadati atomici",
+      "pass": true
+    },
+    {
+      "name": "persistenza dopo ricaricamento",
+      "pass": true
+    },
+    {
+      "name": "protocollo file effettivo: prima.html",
+      "pass": true
+    },
+    {
+      "name": "persistenza dopo chiusura e riapertura browser",
+      "pass": true
+    },
+    {
+      "name": "protocollo file effettivo: seconda.html",
+      "pass": true
+    },
+    {
+      "name": "secondo HTML nella stessa cartella accede allo stesso database",
+      "pass": true
+    },
+    {
+      "name": "iframe accede tramite gestore della shell senza backend proprio",
+      "pass": true,
+      "details": {
+        "ok": true,
+        "revision": 2,
+        "bytes": 6291637,
+        "hasOwnBackend": false,
+        "locationOrigin": "null",
+        "effectiveOrigin": "null"
+      }
+    },
+    {
+      "name": "abort reale: nessun successo anticipato e dato precedente integro",
+      "pass": true,
+      "details": {
+        "transactionStarted": true,
+        "stagedWriteObserved": true,
+        "earlySuccess": false,
+        "aborted": true,
+        "unchanged": true,
+        "revision": 2
+      }
+    },
+    {
+      "name": "due connessioni concorrenti: un solo commit",
+      "pass": true,
+      "details": {
+        "successes": 1,
+        "rejected": "StaleRevisionError",
+        "revision": 3
+      }
+    },
+    {
+      "name": "secondo HTML non sovrascrive una revisione più recente",
+      "pass": true
+    },
+    {
+      "name": "recupero precedente come nuova revisione monotona",
+      "pass": true
+    },
+    {
+      "name": "provenienza del recupero e precedente conservato",
+      "pass": true
+    },
+    {
+      "name": "JSON non valido, revisione obbligatoria, abort preventivo e assenza di precedente",
+      "pass": true,
+      "details": {
+        "invalidJSON": "SyntaxError",
+        "missingRevision": "TypeError",
+        "preAborted": "AbortError",
+        "unchanged": true,
+        "noPrevious": "NotFoundError"
+      }
+    },
+    {
+      "name": "apertura bloccata e richiesta tardiva senza upgrade indesiderato",
+      "pass": true,
+      "details": {
+        "error": "BlockedError",
+        "blocked": true,
+        "unchangedVersion": true,
+        "versionChangeClosedOwner": true
+      }
+    },
+    {
+      "name": "quota e accesso: eccezioni originali e scrittura fallita (iniezione)",
+      "pass": true,
+      "details": {
+        "QuotaExceededError": {
+          "name": "QuotaExceededError",
+          "category": "quota",
+          "operation": "write",
+          "lastWrite": "failed"
+        },
+        "SecurityError": {
+          "name": "SecurityError",
+          "category": "access",
+          "operation": "write",
+          "lastWrite": "failed"
+        },
+        "NotAllowedError": {
+          "name": "NotAllowedError",
+          "category": "access",
+          "operation": "write",
+          "lastWrite": "failed"
+        },
+        "timeout": "TimeoutError"
+      }
+    },
+    {
+      "name": "apertura senza risposta termina con diagnosi (iniezione)",
+      "pass": true
+    },
+    {
+      "name": "quota al put: rollback reale e causa conservata dopo errori di abort",
+      "pass": true,
+      "details": {
+        "error": "QuotaExceededError",
+        "originalExceptionPreserved": true,
+        "unchanged": true
+      }
+    },
+    {
+      "name": "diagnostica limitata a 12 errori, solo RAM",
+      "pass": true
+    },
+    {
+      "name": "assenza di modifiche al localStorage della partita",
+      "pass": true
+    },
+    {
+      "name": "nessun errore JavaScript",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "not_executed": [
+    "Saturazione reale della quota disco",
+    "Altri browser/profili utente",
+    "Integrazione del backend nella simulazione (SAVE-01C.2 fuori ambito)"
+  ],
+  "chromium": "156.0.8078.4",
+  "browser_flags": [
+    "--headless=new",
+    "--enable-automation",
+    "--no-first-run",
+    "--no-default-browser-check",
+    "--remote-debugging-pipe",
+    "--noerrdialogs",
+    "--flag-switches-begin",
+    "--flag-switches-end"
+  ],
+  "first_environment": {
+    "protocol": "file:",
+    "locationOrigin": "file://",
+    "effectiveOrigin": "null",
+    "secureContext": true,
+    "file": "prima.html",
+    "database": "MioCiv-SAVE01C1-Collaudo",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+    "activeGameBackend": "non caricato; il Gioco non è incluso in questa pagina"
+  },
+  "second_environment": {
+    "protocol": "file:",
+    "locationOrigin": "file://",
+    "effectiveOrigin": "null",
+    "secureContext": true,
+    "file": "seconda.html",
+    "database": "MioCiv-SAVE01C1-Collaudo",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+    "activeGameBackend": "non caricato; il Gioco non è incluso in questa pagina"
+  },
+  "iframe_environment": {
+    "locationOrigin": "null",
+    "effectiveOrigin": "null"
+  }
+}

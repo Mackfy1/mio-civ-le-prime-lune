@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="it">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mio Civ · SAVE-01C.1 · Diagnostica IndexedDB</title>
+<style>
+body{font:17px/1.5 system-ui,sans-serif;background:#201d18;color:#eee4d0;margin:0;padding:28px}
+main{max-width:1050px;margin:auto}h1{color:#e3bc7c}button{font:inherit;padding:10px 15px;background:#55452e;color:#fff0d3;border:1px solid #b39460;border-radius:5px;cursor:pointer}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#302a21;padding:18px;border-radius:6px}
+iframe{width:100%;height:140px;border:1px solid #b39460;border-radius:6px}output{display:block;padding:12px 0}small{color:#c8bba3}
+</style>
+<main>
+<h1>Persistenza locale · SAVE-01C.1</h1>
+<p>Pagina diagnostica autonoma. Non carica il Gioco e non modifica i suoi salvataggi.
+Usa esclusivamente il database di collaudo <strong>MioCiv-SAVE01C1-Collaudo</strong>.</p>
+<p>Apri questo HTML direttamente dal disco (<code>file://</code>), senza server.
+Per verificare la persistenza, scrivi un documento, ricarica e riapri il browser con lo stesso profilo.
+Puoi copiare questo HTML con un nome diverso nella stessa cartella e verificare se ritrova il documento.</p>
+<small>Il backend del Gioco resta localStorage. Nessuna migrazione, cancellazione o compressione.</small>
+<pre id="environment"></pre>
+<div class="controls">
+ <button data-task="read">Apri e leggi</button>
+ <button data-task="writeFixture">Scrivi JSON di prova (oltre 6 MiB)</button>
+ <button data-task="verify">Verifica lettura esatta</button>
+ <button data-task="abortCheck">Interrompi una transazione</button>
+ <button data-task="conflictCheck">Prova due scritture concorrenti</button>
+ <button data-task="recover">Recupera copia precedente</button>
+ <button data-task="close">Chiudi connessione</button>
+ <button data-task="exportReport">Esporta rapporto</button>
+</div>
+<output id="message" role="status">Database non ancora aperto.</output>
+<h2>Accesso da iframe tramite la shell</h2>
+<p>La finestra sottostante chiama il gestore nella pagina principale: non crea un proprio backend.</p>
+<iframe id="probe" title="Verifica del gestore della shell da iframe"></iframe>
+<details><summary>Stato e diagnostica</summary><pre id="status"></pre></details>
+</main>
+<script>
+__SAVE01C1_BACKEND__
+</script>
+<script>
+(function(){
+ 'use strict';
+ const backend=MioCivIndexedDBBackend.create(),checks=[];
+ const environment={protocol:location.protocol,locationOrigin:location.origin,effectiveOrigin:globalThis.origin,
+  secureContext:isSecureContext,file:decodeURIComponent(location.pathname.split('/').pop()),database:backend.status().databaseName,
+  userAgent:navigator.userAgent,activeGameBackend:'non caricato; il Gioco non è incluso in questa pagina'};
+ const render=()=>{document.getElementById('status').textContent=JSON.stringify(backend.status(),null,2);};
+ function note(name,result){checks.push({name,result});if(checks.length>60)checks.shift();render();return result;}
+ function summary(snapshot){return {revision:snapshot.revision,currentBytes:snapshot.current?.payloadBytes??0,
+  day:snapshot.current?.day??null,previousRevision:snapshot.previous?.revision??null};}
+ function makeDocument(marker='base'){
+  return JSON.stringify({schema:'miociv-save01c1-fixture/1.0',day:629,marker,
+   text:'Documento sintetico: fibre, sale, comunità — nessun dato della partita.',payload:'x'.repeat(6*1024*1024)},null,2);
+ }
+ async function read(){const snapshot=await backend.read();render();return snapshot;}
+ async function writeFixture(){
+  const before=await read(),raw=makeDocument('prova-'+(before.revision+1));
+  const written=await backend.write(raw,{expectedRevision:before.revision});
+  const after=await read();
+  if(after.current.raw!==raw)throw Error('La rilettura non coincide con il documento scritto.');
+  return note('scrittura-e-rilettura',summary(written));
+ }
+ async function verify(){
+  const snapshot=await read();if(!snapshot.current)throw Error('Nessun documento: esegui prima una scrittura di prova.');
+  const marker=JSON.parse(snapshot.current.raw).marker;
+  if(snapshot.current.raw!==makeDocument(marker))throw Error('Documento diverso dalla fixture diagnostica.');
+  return note('confronto-esatto',summary(snapshot));
+ }
+ async function abortCheck(){
+  const before=await read();if(!before.current)throw Error('Scrivi prima un documento di prova.');
+  const controller=new AbortController(),connection=await backend.open();
+  let settled=false,active=false,earlySuccess=false,stagedWriteObserved=false,aborted=false;
+  // Gli eventi IDBRequest attraversano la connessione in cattura. Interrompi
+  // dopo il successo di put(current), quando il commit NON è ancora avvenuto.
+  const afterPut=event=>{if(event.target instanceof IDBRequest&&event.target.source?.name==='snapshots'&&event.target.result==='current'){
+   stagedWriteObserved=true;active=backend.status().activeTransactions>0;earlySuccess=settled;controller.abort();
+  }};
+  connection.addEventListener('success',afterPut,true);
+  const timer=setTimeout(()=>controller.abort(),2000);
+  try{
+   const promise=backend.write(makeDocument('NON-COMMITTATO'),{expectedRevision:before.revision,signal:controller.signal});
+   promise.then(()=>{settled=true;},()=>{settled=true;});
+   try{await promise;}catch(error){if(error.name!=='AbortError')throw error;aborted=true;}
+  }finally{clearTimeout(timer);connection.removeEventListener('success',afterPut,true);}
+  const after=await read();
+  const unchanged=after.revision===before.revision&&after.current.raw===before.current.raw&&
+   JSON.stringify(after.previous)===JSON.stringify(before.previous)&&JSON.stringify(after.metadata)===JSON.stringify(before.metadata);
+  if(!active||!stagedWriteObserved||earlySuccess||!aborted||!unchanged)throw Error('Controllo della transazione interrotta non superato.');
+  return note('abort-atomico',{transactionStarted:active,stagedWriteObserved,earlySuccess,aborted,unchanged,revision:after.revision});
+ }
+ async function conflictCheck(){
+  const before=await read(),peer=MioCivIndexedDBBackend.create();
+  try{
+   await peer.open();
+   const results=await Promise.allSettled([
+    backend.write(makeDocument('concorrente-A'),{expectedRevision:before.revision}),
+    peer.write(makeDocument('concorrente-B'),{expectedRevision:before.revision})]);
+   const successes=results.filter(x=>x.status==='fulfilled').length;
+   const rejected=results.find(x=>x.status==='rejected');
+   const after=await read();
+   if(successes!==1||rejected?.reason.name!=='StaleRevisionError'||after.revision!==before.revision+1)
+    throw Error('Controllo delle revisioni concorrenti non superato.');
+   return note('concorrenza',{successes,rejected:rejected.reason.name,revision:after.revision});
+  }finally{peer.close();}
+ }
+ async function recover(){const before=await read();const result=await backend.recover({expectedRevision:before.revision});return note('recupero',summary(result));}
+ function exportReport(){
+  const data={environment,checks,status:backend.status()},url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download='MioCiv_SAVE01C1_DIAGNOSTICA.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  return {exported:true};
+ }
+ window.MioCivIndexedDBLab=Object.freeze({read,write:backend.write,recover,writeFixture,verify,abortCheck,conflictCheck,
+  close:()=>{backend.close();render();return {closed:true};},status:backend.status,makeDocument,exportReport,
+  report:()=>({environment,checks:[...checks],status:backend.status()})});
+ document.getElementById('environment').textContent=JSON.stringify(environment,null,2);render();
+ document.querySelectorAll('[data-task]').forEach(button=>button.onclick=async()=>{
+  document.querySelectorAll('[data-task]').forEach(b=>b.disabled=true);
+  try{const result=await MioCivIndexedDBLab[button.dataset.task]();document.getElementById('message').textContent=JSON.stringify(button.dataset.task==='read'?summary(result):result);}
+  catch(error){document.getElementById('message').textContent=error.name+': '+error.message;render();}
+  finally{document.querySelectorAll('[data-task]').forEach(b=>b.disabled=false);}
+ });
+ document.getElementById('probe').srcdoc='<!doctype html><html lang="it"><meta charset="utf-8"><body style="font:16px system-ui;background:#302a21;color:#eee4d0"><button id="readParent">Leggi tramite la shell</button><pre id="result">In attesa.</pre><script>document.getElementById("readParent").onclick=async()=>{try{const s=await parent.MioCivIndexedDBLab.read();document.getElementById("result").textContent=JSON.stringify({ok:true,revision:s.revision,bytes:s.current?.payloadBytes||0,hasOwnBackend:!!window.MioCivIndexedDBBackend,locationOrigin:location.origin,effectiveOrigin:globalThis.origin});}catch(e){document.getElementById("result").textContent=JSON.stringify({ok:false,name:e.name,message:e.message});}};<\/script></body></html>';
+})();
+</script>
+</html>
