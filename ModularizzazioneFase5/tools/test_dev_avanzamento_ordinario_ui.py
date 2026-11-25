@@ -30,6 +30,9 @@ with sync_playwright() as pw:
     game.locator('#devSetupConfirmAgain').click();game.locator('#devStartNew').click()
     seed='PR95-UI-prime-abitazioni-osservazione-ripari'
     game.locator('#worldSeed').fill(seed);game.locator('#confirmNewWorld').click()
+    def wait_idle():
+        game.wait_for_function('!parent.MioCivOperations.status().busy')
+    wait_idle()
     def state():
         return game.evaluate("""() => ({day:S.day,pending:S.pending?{id:S.pending.eventId,kind:S.pending.kind}:null,
           canSave:canSave(),decisionChain:!!ui.decisionChainActive,modal:ui.modal,
@@ -45,8 +48,11 @@ with sync_playwright() as pw:
         for _ in range(30):
             current=state();pending=current['pending']
             if not pending:return
-            if pending['kind']=='registry-discovery':game.locator('[data-ack-discovery]').click();continue
-            buttons=game.locator('[data-choice]');assert buttons.count(),pending
+            if pending['kind']=='registry-discovery':
+                game.locator('[data-ack-discovery]').click();wait_idle();continue
+            buttons=game.locator('[data-choice]')
+            buttons.first.wait_for(state='visible')
+            assert buttons.count(),pending
             if pending['id'] in ['prime-abitazioni-osservazione-ripari','prime-abitazioni-riparo-instabile','prime-abitazioni-giunture','prime-abitazioni-prove']:
                 game.locator('[data-choice="1"]').click()
             else:
@@ -55,18 +61,21 @@ with sync_playwright() as pw:
                 button=game.locator('[data-choice="'+str(safe)+'"]') if safe>=0 else buttons.first
                 if not button.count() or not button.is_visible():button=buttons.first
                 button.click()
+            wait_idle()
             trace.append({'choice':pending['id'],'day':current['day']})
         raise AssertionError('Sequenza decisionale non conclusa')
     def advance(label):
         tools();before=state();button=game.locator('#devAdvanceOrdinary')
         assert button.is_enabled(),before
-        button.click();after=state()
+        button.click();wait_idle();after=state()
         assert before['day']<after['day']<=before['day']+7,(before,after)
         assert all(c==8 for c in after['chances']),after
         trace.append({'phase':label,'before':before['day'],'after':after['day'],'pending':after['pending'],
                       'paid':after['research'].get('progressive',{}).get('paidProgress',0)})
         if after['pending']:
             assert after['block'] and 'decisione' in after['block'],after
+            controls=game.locator('[data-ack-discovery]' if after['pending']['kind']=='registry-discovery' else '[data-choice]')
+            controls.first.wait_for(state='visible')
             assert game.locator('[data-choice],[data-ack-discovery]').count()>0
         return before,after
 
