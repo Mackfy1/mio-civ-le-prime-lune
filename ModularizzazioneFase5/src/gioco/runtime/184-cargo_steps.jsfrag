@@ -66,7 +66,9 @@ function updateRelocatePreview(){
  box.innerHTML=`<strong>${plan.route?elapsedAlbe(plan.travelDays):'Percorso terrestre non disponibile'}</strong> di viaggio · ${plan.people} persone.<div style="margin-top:7px">Carico realmente trasportabile: ${esc(readableCargo(plan.carried))}.</div><div style="margin-top:7px"><strong>Capacità:</strong> ${esc(loadText)}.</div>${warning?`<div class="crisis" style="margin-top:7px"><strong>Avviso:</strong> ${esc(warning)}</div>`:'<div class="ok-text" style="margin-top:7px">Il gruppo può compiere il viaggio con le provviste previste.</div>'}`;
  const b=$('confirmRelocate');if(b)b.disabled=!reg(to)||!plan.route||plan.people<1||Boolean(CivEngine.ensure(reg(from)).shelterRelocation&&CivEngine.ensure(reg(from)).shelterDismantleTarget>1e-6);
 }
-function confirmRelocateCamp(){
+function confirmRelocateCamp(...args){return PersistenceFlow.sync(confirmRelocateCampFlow(...args));}
+function confirmRelocateCampAsync(...args){return OrdinaryCommands.run('confirmRelocateCamp',()=>confirmRelocateCampFlow(...args));}
+function* confirmRelocateCampFlow(){
  const from=ui.relocateFrom,to=$('relocateTo')?.value,src=reg(from),dst=reg(to);if(!src||!dst||from===to)return;const plan=relocationPlan(from,to,readCargo()),c=CivEngine.ensure(src);if(plan.people<1||!plan.route)return announce('Non esiste un percorso terrestre praticabile verso questa regione.');
  EquipmentEngine.ensure(c);
  if(!c.shelterRelocation){
@@ -76,7 +78,7 @@ function confirmRelocateCamp(){
    if(target>1e-6){
     c.shelterRelocation={mode,requested:target,startedDay:S.day};
     c.shelterDismantleTarget=Math.min(capacity,target);c.shelterConstructionSuspended=true;
-    save();closeModal();renderAll();
+    if(!(yield* ordinarySaveFlow()))return false;(yield {call:()=>closeModal(),async:owner=>closeModal(owner)});renderAll();
     announce('Preparazione collettiva avviata. La partenza sarà possibile dopo lo smontaggio.');
     return;
    }
@@ -89,13 +91,15 @@ function confirmRelocateCamp(){
  const abandoned=TechnologyAttemptEngine.abandonRegion(src,S.day);if(abandoned.length)note('cronaca','Esperimenti lasciati al campo',`Abbandonando ${displayName(from)}, la comunità interrompe ${abandoned.map(a=>a.technology+' ('+a.method+')').join(', ')}. Il lavoro e i materiali già impiegati restano sul posto; le scoperte precedenti non sono cancellate.`,from);
  const healthManifest=HealthEngine.depart(c,plan.people,src.pop,true);const ageManifest=CivEngine.takePeople(src,plan.people,'all');src.abandonedTo=to;src.abandonedDay=S.day;c.shelterRelocation=null;c.shelterDismantleTarget=0;for(const [k] of CARGO_FIELDS)if(k!=='food')src[k]=plan.left[k];for(const k of EquipmentEngine.keys)c.tools[k]=plan.leftTools[k];
  S.migrations.push({from,to,people:plan.people,ageManifest,healthManifest,started:S.day,survivors:plan.survivors,hungerLoss:plan.hungerLoss,cargo:plan.carried,foodManifest,tools:plan.carriedTools,founding:dst.pop<=0,total:true,forced:true,foodForageVersion:40,route:plan.route,travelDays:plan.travelDays,end:S.day+plan.travelDays});
- note('cronaca','La comunità abbandona il campo',`Tutti gli abitanti lasciano ${displayName(from)} diretti a ${displayName(to)}.${plan.hungerLoss?` Le provviste sono insufficienti e il viaggio sarà segnato dalla fame.`:''} Le risorse che non possono essere trasportate restano indietro.`,from);closeModal();save();renderAll();announce(`${plan.people} persone hanno lasciato il campo.`);
+ note('cronaca','La comunità abbandona il campo',`Tutti gli abitanti lasciano ${displayName(from)} diretti a ${displayName(to)}.${plan.hungerLoss?` Le provviste sono insufficienti e il viaggio sarà segnato dalla fame.`:''} Le risorse che non possono essere trasportate restano indietro.`,from);(yield {call:()=>closeModal(),async:owner=>closeModal(owner)});if(!(yield* ordinarySaveFlow()))return false;renderAll();announce(`${plan.people} persone hanno lasciato il campo.`);
 }
-function cancelRelocatePreparation(){
+function cancelRelocatePreparation(...args){return PersistenceFlow.sync(cancelRelocatePreparationFlow(...args));}
+function cancelRelocatePreparationAsync(...args){return OrdinaryCommands.run('cancelRelocatePreparation',()=>cancelRelocatePreparationFlow(...args));}
+function* cancelRelocatePreparationFlow(){
  const r=reg(ui.relocateFrom);if(!r||r.pop<=0)return;
  const c=CivEngine.ensure(r);if(!c.shelterRelocation)return;
  c.shelterRelocation=null;c.shelterDismantleTarget=0;c.shelterConstructionSuspended=false;
- save();showRelocateCamp();announce('Preparazione annullata. I ripari già smontati non vengono ricostruiti né rimborsati.');
+ if(!(yield* ordinarySaveFlow()))return false;showRelocateCamp();announce('Preparazione annullata. I ripari già smontati non vengono ricostruiti né rimborsati.');
 }
 function showMovePeople(founding,origin,total=false){
  const to=ui.selected,dst=reg(to);if(!dst||founding&&(dst.known<2||dst.pop>0)||!founding&&dst.pop<=0)return;const origins=moveOrigins(to);if(!origins.length)return announce('Non ci sono campi adatti.');
@@ -115,7 +119,9 @@ function updateMovePreview(){
  b.innerHTML=`<strong>${route?elapsedAlbe(days):'Nessuna via terrestre conosciuta'}</strong> · ${people} persone · cibo di viaggio: <strong>${S.settings.technical?need:cargoLabel(need).toLowerCase()}</strong>.<div style="margin-top:7px">Carico: ${esc(readableCargo(cargo))}.</div><div style="margin-top:7px"><strong>Capacità:</strong> ${esc(detail)}.</div>${valid?'':`<div class="crisis" style="margin-top:7px">${route?'Carico o provviste non compatibili con la capacità del gruppo.':'Prima di partire occorre conoscere una via terrestre percorribile.'}</div>`}`;
  $('confirmSettle').disabled=!valid;
 }
-function confirmSettle(){
+function confirmSettle(...args){return PersistenceFlow.sync(confirmSettleFlow(...args));}
+function confirmSettleAsync(...args){return OrdinaryCommands.run('confirmSettle',()=>confirmSettleFlow(...args));}
+function* confirmSettleFlow(){
  const from=$('moveFrom')?.value,to=ui.selected,founding=!!ui.moveFounding,total=!!ui.moveTotal,src=reg(from),dst=reg(to),people=total?moveMaxPeople(from,true):Number($('movePeople')?.value);if(!src||!dst||from===to)return;const cargo=readCargo(),c=CivEngine.ensure(src),tools=total?toolCargo(c):{},load=cargoLoad(cargo)+toolCargoLoad(tools),route=moveRoute(from,to,people);
  if(founding&&(dst.known<2||dst.pop>0)||!founding&&dst.pop<=0||!Number.isInteger(people)||people<2||people>moveMaxPeople(from,total)||!cargoValid(cargo,src)||!route||cargo.food<moveFoodNeed(people,route.days)||load>cargoCapacity(people))return announce('Trasferimento impossibile: controlla persone, scorte e capacita.');
  if(total&&(S.expeditions.some(e=>e.from===from)||S.migrations.some(m=>m.from===from)||S.transfers.some(t=>t.from===from)))return announce('Il campo ha ancora gruppi o carichi in viaggio.');
@@ -123,7 +129,7 @@ function confirmSettle(){
  if(!foodManifest)return announce('Le provviste trasportabili non bastano.');
  cargo.food=foodManifest.quantity;
  if(total){const abandoned=TechnologyAttemptEngine.abandonRegion(src,S.day);if(abandoned.length)note('cronaca','Esperimenti lasciati al campo',`La partenza da ${displayName(from)} interrompe ${abandoned.map(a=>a.technology+' ('+a.method+')').join(', ')}. Il lavoro e i materiali già impiegati restano nel campo.`,from);}
- const healthManifest=HealthEngine.depart(c,people,src.pop,total);const ageManifest=CivEngine.takePeople(src,people,total?'all':'adult');for(const [k] of CARGO_FIELDS)if(k!=='food')src[k]-=cargo[k];if(total)removeToolCargo(c,tools);S.migrations.push({from,to,people,ageManifest,healthManifest,started:S.day,cargo,foodManifest,tools,founding,total,route,travelDays:route.days,end:S.day+route.days});note('cronaca',total?'Un campo viene abbandonato':founding?'I primi coloni partono':'Una comunita in viaggio',`${people} persone lasciano ${displayName(from)} dirette a ${displayName(to)}.`,to);closeModal();save();renderAll();announce(`${people} persone in viaggio.`);
+ const healthManifest=HealthEngine.depart(c,people,src.pop,total);const ageManifest=CivEngine.takePeople(src,people,total?'all':'adult');for(const [k] of CARGO_FIELDS)if(k!=='food')src[k]-=cargo[k];if(total)removeToolCargo(c,tools);S.migrations.push({from,to,people,ageManifest,healthManifest,started:S.day,cargo,foodManifest,tools,founding,total,route,travelDays:route.days,end:S.day+route.days});note('cronaca',total?'Un campo viene abbandonato':founding?'I primi coloni partono':'Una comunita in viaggio',`${people} persone lasciano ${displayName(from)} dirette a ${displayName(to)}.`,to);(yield {call:()=>closeModal(),async:owner=>closeModal(owner)});if(!(yield* ordinarySaveFlow()))return false;renderAll();announce(`${people} persone in viaggio.`);
 }
 function deliverMigration(m){const d=reg(m.to);if(!d||m.delivered)return;m.delivered=true;const departed=Math.max(0,Number(m.people)||0),cargo=m.cargo||{};
  // FIX40: nutrimento ricercato durante la migrazione; nessun decesso imposto in partenza.
@@ -170,7 +176,9 @@ function updateTransferPreview(){
  b.innerHTML=`Assenza: <strong>${route?elapsedAlbe(days*2):'Nessuna via terrestre conosciuta'}</strong>. Carico: ${esc(readableCargo(c))}.<div style="margin-top:7px"><strong>Capacità:</strong> ${S.settings.technical?`${fmt(load,1)} / ${fmt(cap,1)}; cibo per entrambe le tratte ${food}${route?` · via ${route.path.map(displayName).join(' → ')}`:''}`:`carico ${cargoLoadNarrative(load,cap)}`}.</div>${valid?'':`<div class="crisis" style="margin-top:7px">${route?'Aumenta i portatori o riduci il carico; il cibo deve coprire entrambe le tratte.':'Non esiste una via terrestre conosciuta verso questa destinazione.'}</div>`}`;
  $('confirmTransfer').disabled=!valid;
 }
-function confirmTransfer(){
+function confirmTransfer(...args){return PersistenceFlow.sync(confirmTransferFlow(...args));}
+function confirmTransferAsync(...args){return OrdinaryCommands.run('confirmTransfer',()=>confirmTransferFlow(...args));}
+function* confirmTransferFlow(){
  const from=ui.selected,to=$('transferTo')?.value,src=reg(from),dst=reg(to),cargo=readCargo(),n=Number($('transferPeople')?.value);
  const route=moveRoute(from,to,n),days=route?.days||0,food=moveFoodNeed(n,days,2);
  if(!src||!dst||!route||!Number.isInteger(n)||n<1||n>Math.floor(src.pop-1)||!cargoValid(cargo,src)||cargoSum(cargo)<=0||cargoLoad(cargo)>cargoCapacity(n)||cargo.food<food)return announce('Controlla il percorso, i portatori, il carico e le provviste.');
@@ -179,7 +187,7 @@ function confirmTransfer(){
  cargo.food=foodManifest.quantity;
  const ageManifest=CivEngine.takePeople(src,n,'adult');for(const [k] of CARGO_FIELDS)if(k!=='food')src[k]-=cargo[k];
  S.transfers.push({from,to,cargo,foodManifest,carriers:n,ageManifest,started:S.day,route,travelDays:days,end:S.day+days,returnEnd:S.day+days*2});DemographySeasonEngine.recordTransfer(n,from,to,{kind:'carriers',temporary:true});
- note('cronaca','Risorse in viaggio',`${n} portatori partono verso ${displayName(to)}.`,from);closeModal();save();renderAll();
+ note('cronaca','Risorse in viaggio',`${n} portatori partono verso ${displayName(to)}.`,from);(yield {call:()=>closeModal(),async:owner=>closeModal(owner)});if(!(yield* ordinarySaveFlow()))return false;renderAll();
 }
 function deliverCargo(destination,cargo,foodManifest,consumed){
  for(const [k] of CARGO_FIELDS)if(k!=='food')destination[k]=(destination[k]||0)+Math.max(0,Number(cargo?.[k])||0);

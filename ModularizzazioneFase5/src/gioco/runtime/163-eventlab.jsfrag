@@ -597,12 +597,40 @@ const _originTitleV159=OriginEngine.title;
 OriginEngine.title=function(o){return NativeSlots.origin(o?.id,'title',_originTitleV159.call(this,o));};
 const SaveManager=window.parent.MioCivSaveManager;
 const Operations=window.parent.MioCivOperations;
+// Controllori ordinari: preparazione su copia e soli confini di salvataggio
+// originali. Nessun contesto di storage viene mantenuto attraverso await.
+const OrdinaryCommands=(()=>{
+ const values=new WeakMap();
+ const valueOf=t=>t?.type==='checkbox'?t.checked:t?.value;
+ function remember(t){if(t&&'value' in t)values.set(t,valueOf(t));}
+ function reconcile(t){
+  if(!t||!('value' in t))return;
+  const prior=values.has(t)?values.get(t):t.tagName==='SELECT'?[...t.options].find(o=>o.defaultSelected)?.value:t.type==='checkbox'?t.defaultChecked:t.defaultValue;
+  if(prior!==undefined){if(t.type==='checkbox')t.checked=prior;else t.value=prior;}
+ }
+ async function run(label,make,control=null,lease=null){
+  const directive=control?.closest?.('[data-unified-directive]')?.dataset.unifiedDirective;
+  const result=await Operations.async(label,async owner=>{
+   if(SaveManager.status().blocked)return false;
+   const result=await PersistenceFlow.run(make(),owner,structuredClone(S));Operations.assertOwner(owner);if(Operations.shouldStop(owner))pause(false,owner);return result;
+  },lease,false);
+  if(result===false){reconcile(control);renderAll();return false;}
+  remember(control);if(directive)refreshUnifiedDirective(directive);return result;
+ }
+ function listen(type,selector,flow){document.addEventListener(type,async function(e){
+   if(e.target.closest?.(selector)){e.stopImmediatePropagation();await run('comando-'+type,()=>flow.call(this,e),e.target);}
+   else PersistenceFlow.sync(flow.call(this,e));
+  });}
+ document.addEventListener('focusin',e=>remember(e.target),true);
+ return Object.freeze({run,listen,reconcile});
+})();
+window.MioCivOrdinaryCommands=OrdinaryCommands;
 // Registrato prima dei listener dei controlli: un evento respinto non deve
 // raggiungere neppure un gestore DEV installato prima del bind principale.
 for(const type of ['click','input','change','keydown','pointerdown','contextmenu','submit'])document.addEventListener(type,event=>{
  if(!Operations.status().busy||event.target.closest?.('#saveRecovery'))return;
  if(event.type==='click'&&event.target.closest?.('#pauseBtn'))return;
- event.preventDefault();event.stopImmediatePropagation();
+ OrdinaryCommands.reconcile(event.target);event.preventDefault();event.stopImmediatePropagation();
  announce('Operazione «'+Operations.status().operation+'» in corso. Attendi il completamento.');
 },true);
 let S,ui={tab:'cronaca',selected:null,modal:null,reportOpen:false,previousSpeed:null,lastManualSpeed:1,resumeOnClose:false,zoom:1,panX:0,panY:0,drag:null},ticker=null,toastTimer=null;
@@ -778,6 +806,8 @@ function load(){
 }
 function canSave(){return !!S&&!SaveManager.status().blocked&&!S.pending&&!ui.decisionChainActive;}
 function save(internal=false){if(!S||(!internal&&!canSave()))return false;return SaveManager.commit(S,'save');}
+function saveAsync(internal=false,lease=null){return Operations.async('salvataggio-ordinario',owner=>{if(!S||(!internal&&!canSave())||window.__miocivSuppressUnloadSave)return false;return SaveManager.commitAsync(S,'save',undefined,owner);},lease);}
+function* ordinarySaveFlow(internal=false){if(!S||(!internal&&!canSave())||window.__miocivSuppressUnloadSave)return false;return yield {state:S,operation:'save'};}
 function def(id){return REGION_DEFS.find(r=>r.id===id)}
 function reg(id){return S.regions[id]}
 // Il nome entra nella memoria della comunità soltanto dopo un ritorno o una denominazione esplicita.

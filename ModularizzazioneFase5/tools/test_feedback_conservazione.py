@@ -135,7 +135,7 @@ with sync_playwright() as pw:
             const b=document.querySelector('#ackExpedition,#continueExpedition');
             if(b){b.click();return {type:'report'};}
           }
-          if(!S.pending){document.getElementById('dayBtn').click();return {type:'dawn'};}
+          if(!S.pending){document.getElementById('dayBtn').click();await waitForMioCivOperation();return {type:'dawn'};}
           const id=S.pending.eventId,kind=S.pending.kind;
           const ack=document.querySelector('[data-ack-discovery]');
           if(kind==='registry-discovery'&&visible(ack)){
@@ -211,8 +211,8 @@ with sync_playwright() as pw:
     # The next ordinary dawn cannot restart a fully known preservation chain.
     assert not final['active']
     roundtrip('tre tecniche')
-    assert game.evaluate("""() => {
-      document.getElementById('dayBtn').click();
+    assert game.evaluate("""async () => {
+      document.getElementById('dayBtn').click();await waitForMioCivOperation();
       return !S.pending?.eventId?.startsWith('conservazione-alimenti');
     }""")
     report={'fixture':True,'world':'excel','day':final['day'],'events':events,

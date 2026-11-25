@@ -148,31 +148,31 @@ function refreshUnifiedDirective(kind){
  showUnifiedDirective(kind,opened);
 }
 document.addEventListener('click',e=>{const t=e.target.closest('[data-manage-crops]');if(!t)return;if(t.dataset.manageCrops)ui.selected=t.dataset.manageCrops;showLegacyDirective('coltivazione');});
-document.addEventListener('change',e=>{
+OrdinaryCommands.listen('change',"[data-internal-section],[data-production-setting]",function*(e){
  const t=e.target,panel=t.closest('[data-unified-directive]');if(!panel)return;const kind=panel.dataset.unifiedDirective;
  if(t.dataset.internalSection){
   const r=t.dataset.internalRegion?S.regions[t.dataset.internalRegion]:null;
   if(!EquipmentEngine.setDirective(r?CivEngine.ensure(r):null,t.dataset.internalSection,t.dataset.internalKey,t.value))return;
-  save();refreshUnifiedDirective(kind);return;
+  if(!(yield* ordinarySaveFlow()))return false;refreshUnifiedDirective(kind);return;
  }
  if(t.dataset.productionSetting){
   const key=t.dataset.productionSetting,r=t.dataset.productionRegion?S.regions[t.dataset.productionRegion]:null,value=t.value;
   if(!['priority','method'].includes(key)||!(value==='inherit'&&r||key==='method'&&['sole','fuoco'].includes(value)||key==='priority'&&[0,1,2,3,4].includes(Number(value))))return;
   const row=r?(r.saltProduction??={}):((S.workDirectives??={}).production??={});
   if(value==='inherit')delete row[key];else row[key]=key==='priority'?Number(value):value;
-  save();refreshUnifiedDirective(kind);return;
+  if(!(yield* ordinarySaveFlow()))return false;refreshUnifiedDirective(kind);return;
  }
  if(t.matches('[data-harvest],[data-hunt-priority],[data-extract-global],[data-local-kind],[data-experiment-technology],[data-herd-field]'))queueMicrotask(()=>refreshUnifiedDirective(kind));
 });
 function showProductionDirective(){showUnifiedDirective('produzione');}
 function showConstructionDirective(){showUnifiedDirective('costruzione');}
-document.addEventListener('change',e=>{
+OrdinaryCommands.listen('change',"[data-construction-region]",function*(e){
  const id=e.target.dataset?.constructionRegion;if(!id)return;const r=S.regions[id];if(!r||r.pop<=0)return;
  const c=CivEngine.ensure(r),value=Number(e.target.value);if(![0,1,2,3,4].includes(value))return;
  const policy=e.target.dataset.constructionPolicy,group=e.target.dataset.constructionGroup;
  if(['new','maintenance'].includes(policy))EquipmentEngine.setDirective(c,'constructionPolicy',policy,value);
  else if(['ripari','abitazioni','depositi'].includes(group))EquipmentEngine.setDirective(c,'constructionGroups',group,value);else return;
- save();
+ if(!(yield* ordinarySaveFlow()))return false;
 });
 function showEquipmentPriorities(){
  const inhabited=Object.values(S.regions).filter(region=>region.pop>0);const r=inhabited.find(region=>region.id===ui.selected)||inhabited[0]||null,c=r?CivEngine.ensure(r):null;if(!c){announce('Nessun insediamento abitato disponibile.');return;}
@@ -220,13 +220,13 @@ function saltProductionPanel(regionId=null){
   <p class="option-desc">Ultima alba: sale solido estratto ${fmt(last.extractionByType?.sale||0,3)} · sale da evaporazione ${fmt(produced,3)} · usato per pasti e trattamenti ${fmt(last.saltEvaporation?.consumed||0,3)}. Scorta reale: ${fmt(r.salt||0,3)}.</p></div></details>`;
  }).join('');
 }
-document.addEventListener('change',e=>{
+OrdinaryCommands.listen('change',"[data-evap-method],[data-evap-priority]",function*(e){
  const id=e.target?.dataset?.evapMethod||e.target?.dataset?.evapPriority;if(!id)return;
  const r=S.regions[id];if(!SaltEvaporationEngine.known()||!SaltEvaporationEngine.source(r))return;
  const p={...r.saltProduction};
  if(e.target.dataset.evapMethod){if(!['sole','fuoco'].includes(e.target.value))return;p.method=e.target.value;}
  else{const n=Number(e.target.value);if(![0,1,2,3,4].includes(n))return;p.priority=n;}
- r.saltProduction=p;save();
+ r.saltProduction=p;if(!(yield* ordinarySaveFlow()))return false;
  const panel=e.target.closest('.mc-salt-production');if(panel){
   const template=document.createElement('template');template.innerHTML=saltProductionPanel(r.id);
   for(const selector of ['summary','[data-salt-production-reason]','[data-salt-production-figures]']){
@@ -283,7 +283,9 @@ function craftRegionSettings(regionId){
  return header+`<div class="craft-line"><strong data-open-equipment="1" role="button" tabindex="0" style="text-decoration:underline;cursor:pointer">Attrezzature</strong>${groupSelect('equipment')}</div>`+equipmentDetails+`<div class="craft-line"><strong>Indumenti</strong>${groupSelect('clothing')}</div>`+researchSection+coldStatus+clothes+recent+techPiePanel('Proporzione delle attrezzature prodotte',techProductionRows('craft',regionId),'attrezzature',displayName(regionId));
 }
 function showCraftDirective(preferred=null){showUnifiedDirective('artigianato');}
-function setCraftPriority(regionId,kind,key,priority){
+function setCraftPriority(...args){return PersistenceFlow.sync(setCraftPriorityFlow(...args));}
+function setCraftPriorityAsync(...args){return OrdinaryCommands.run('setCraftPriority',()=>setCraftPriorityFlow(...args));}
+function* setCraftPriorityFlow(regionId,kind,key,priority){
  const r=reg(regionId),isEquipment=kind==='equipment',isInfra=kind==='infra',isClothing=kind==='clothing',isGroup=kind==='group';
  if(!r||r.pop<=0||!Number.isInteger(priority)||priority<0||priority>4)return false;
  if(isEquipment&&(!EquipmentEngine.keys.includes(key)||!S.unlocked?.[key]))return false;
@@ -293,7 +295,7 @@ function setCraftPriority(regionId,kind,key,priority){
  if(!cfg)return false;
  const section=isGroup?(['ripari','abitazioni'].includes(key)?'constructionGroups':'craftGroups'):isEquipment?'equipment':isInfra?'infrastructure':'craftGroups';
  const field=isClothing?'clothing':key;
- if(!EquipmentEngine.setDirective(c,section,field,priority))return false;save();return true;
+ if(!EquipmentEngine.setDirective(c,section,field,priority))return false;if(!(yield* ordinarySaveFlow()))return false;return true;
 }
 
 function socialExperiencePanel(){
@@ -424,16 +426,16 @@ document.addEventListener('input',e=>{if(e.target?.id==='botanicalSeedAmount')up
 document.addEventListener('change',e=>{
  if(['cropRegionSelect','botanicalSpeciesSelect','botanicalSeedAmount'].includes(e.target?.id))updateBotanicalSowForecast();
 });
-document.addEventListener('click',e=>{
+OrdinaryCommands.listen('click',"[data-experimental-care]",function*(e){
  const mode=e.target?.dataset?.experimentalCare;
  if(!mode)return;
  if(!S.experimentalCarePolicy)return;
  const before=JSON.parse(JSON.stringify(S));
  const result=ExperimentalCarePolicy.apply(S,mode);
- if(!result.ok||!save()){S=before;announce('Impossibile aggiornare le cure agricole.');return;}
+ if(!result.ok||!(yield* ordinarySaveFlow())){S=before;announce('Impossibile aggiornare le cure agricole.');return;}
  showDirective('coltivazione');render();
 });
-document.addEventListener('click',e=>{if(e.target?.id!=='sowBotanicalField')return;
+OrdinaryCommands.listen('click',"#sowBotanicalField",function*(e){if(e.target?.id!=='sowBotanicalField')return;
  const rid=document.getElementById('cropRegionSelect')?.value||ui.selected;
  const speciesId=document.getElementById('botanicalSpeciesSelect')?.value;
  const quantity=Number(document.getElementById('botanicalSeedAmount')?.value);
@@ -452,7 +454,7 @@ document.addEventListener('click',e=>{if(e.target?.id!=='sowBotanicalField')retu
  // Il piano non consuma semi prima della semina effettiva.
  r.experimentalSowingPlan={speciesId,amount:quantity,requiredWork:1,doneWork:0,requestedDay:S.day};
  S.sowingEventPrompt=null;
- save();closeModal();renderAll();announce('Semina programmata: richiede 1 unità di lavoro sottratta alla Raccolta.');
+ if(!(yield* ordinarySaveFlow()))return false;(yield {call:()=>closeModal(),async:owner=>closeModal(owner)});renderAll();announce('Semina programmata: richiede 1 unità di lavoro sottratta alla Raccolta.');
 });
 
 function queueAbandonedReturn(group){if(!S.returnDecisions)S.returnDecisions=[];S.returnDecisions.push(group);activateNextReturnDecision();}
@@ -506,9 +508,9 @@ function modalEvent(){
  if(!S.pending)return;
  if(S.pending.kind==='registry-discovery'){
   const ev=EventLab.event(S.pending);
-  if(!ev){console.error('[MioCiv] Scoperta pendente non visualizzabile',S.pending);pause();return;}
+  if(!ev){console.error('[MioCiv] Scoperta pendente non visualizzabile',S.pending);pauseForInterface();return;}
   if(ui.previousSpeed===null)ui.previousSpeed=S.speed;
-  ui.resumeOnClose=false;pause();$('closeModal').hidden=true;
+  ui.resumeOnClose=false;pauseForInterface();$('closeModal').hidden=true;
   const narrative=String(ev.text).split(/\n\s*\n/).map(t=>`<p>${esc(t)}</p>`).join('');
   const h=modalShell(['salatura-alimenti-esito','sale-residuo-prove'].includes(S.pending.eventId)?'IL RISULTATO DELLA PROVA':'UNA SCOPERTA DEL POPOLO',ev.title,`<div class="belief-narrative">${narrative}</div><div class="modal-rule"></div><div class="modal-actions"><button type="button" class="btn-main" data-ack-discovery="1">Continua</button></div>`);
   openModal(h,'event');return;
@@ -520,7 +522,7 @@ function modalEvent(){
   // La decisione resta bloccante: mai eliminarla o scegliere arbitrariamente.
   // Mostrare sempre lo stato anomalo, invece di lasciare il gioco fermo in silenzio.
   if(ui.previousSpeed===null)ui.previousSpeed=S.speed;
-  ui.resumeOnClose=false;pause();
+  ui.resumeOnClose=false;pauseForInterface();
   const pendingInfo={kind:S.pending.kind||null,eventId:S.pending.eventId||null,regionId:S.pending.regionId||null,day:S.day};
   const details=esc(JSON.stringify(pendingInfo));
   const errorText=presentationError?`<p class="option-desc">Errore: ${esc(String(presentationError.message||presentationError))}</p>`:'';
@@ -534,10 +536,10 @@ function modalEvent(){
  if(ui.modal&&ui.modal!=='event'&&$('overlay').hidden)ui.modal=null;
  if(ui.modal&&ui.modal!=='event'){
   if(ui.previousSpeed===null)ui.previousSpeed=S.speed;
-  ui.resumeOnClose=false;pause();announce('È richiesta una decisione. Verrà mostrata dopo la finestra corrente.');return;
+  ui.resumeOnClose=false;pauseForInterface();announce('È richiesta una decisione. Verrà mostrata dopo la finestra corrente.');return;
  }
  if(ui.previousSpeed===null)ui.previousSpeed=S.speed;
- ui.resumeOnClose=false;pause();$('closeModal').hidden=true;
+ ui.resumeOnClose=false;pauseForInterface();$('closeModal').hidden=true;
  const kicker=S.pending.kind==='registry-lab'?'DECISIONE · LABORATORIO ATLANTE':S.pending.kind==='atlas'?'DECISIONE · ATLANTE DEGLI EVENTI':S.pending.kind==='social'?(['first-voice','institution-selection','beyond-visible','first-pact','one-and-many','the-way-of-force','beyond-our-borders','weight-of-traditions','tradition-focus','stock-first-memory','food-rights'].includes(S.pending.eventId)?'DECISIONE FORMATIVA · LE PRIME LUNE':'QUESTIONE SOCIALE · LE PRIME LUNE'):S.pending.kind==='predator-incident'?'PERICOLO REALE · LA COMUNITÀ' :S.pending.kind==='expedition'?'DECISIONE OBBLIGATORIA · SPEDIZIONE':S.pending.kind==='abandoned-return'?'DECISIONE OBBLIGATORIA · RITORNO AL CAMPO':'UNA DECISIONE DELLA COMUNITÀ';
  const location=expeditionEventLocationMarkup(S.pending);
  const spiritual=S.pending.kind==='predator-incident'||S.pending.kind==='social'&&['institution-selection','beyond-visible','first-pact','one-and-many','the-way-of-force','beyond-our-borders','weight-of-traditions','tradition-focus','stock-first-memory','food-rights'].includes(S.pending.eventId);

@@ -86,8 +86,10 @@ with sync_playwright() as pw:
     tools();game.locator('#closeModal').click()
     # Normal profession priority and normal study authorization; no technology flag or paid progress writes.
     game.locator('[data-p="costruzione"]').select_option('1')
+    game.wait_for_function('!parent.MioCivOperations.status().busy')
     game.locator('[data-open="costruzione"]').first.click()
     game.locator('[data-experiment-technology="prime-abitazioni"]').select_option('1')
+    game.wait_for_function('!parent.MioCivOperations.status().busy')
     game.locator('[data-close]').last.click()
     assert state()['research'].get('experimentEnabled'),state()
     before,after=advance('research-active')
