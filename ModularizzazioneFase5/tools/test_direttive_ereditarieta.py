@@ -1,5 +1,6 @@
 """Sei gruppi mirati per direttive generali/regionali: ereditarietà e motori reali."""
 from playwright.sync_api import sync_playwright
+from browser_operation_wait import PERSISTENCE_TEST_JS
 from build import compile_html
 
 _, html = compile_html()
@@ -9,9 +10,10 @@ with sync_playwright() as pw:
     page.route('**/*', lambda route: route.fulfill(status=200, content_type='text/html; charset=utf-8', body=html)
                if route.request.url.startswith('http://127.0.0.1:') else route.abort())
     page.goto('http://127.0.0.1:8765/dev-salt.html', wait_until='commit')
-    page.wait_for_function('() => {try{const s=window.MioCivShell?.status();return s?.gameReady&&s?.editorReady;}catch(e){return false;}}', polling=100)
+    page.wait_for_function('() => {try{const s=window.MioCivShell?.status();return s?.gameReady&&s?.editorReady&&!window.MioCivOperations.status().busy;}catch(e){return false;}}', polling=100)
     game = page.frame(name='gameFrame')
     assert game
+    game.evaluate(PERSISTENCE_TEST_JS)
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
     result=game.evaluate("""async () => {
@@ -53,20 +55,20 @@ with sync_playwright() as pw:
       eq(physical,JSON.stringify([a.saltResearch,a.civ.buildProgress,a.civ.infrastructureDamage,b.civ.infrastructure]),'Parametri alterano stato fisico');
       resultA=E.construct(a,a.civ,{costruzione:5},E.prepare(a.civ,{}));resultB=E.construct(b,b.civ,{costruzione:5},E.prepare(b.civ,{}));
       check(resultA.buildersUsed===0&&resultB.constructionWork>0,'Nuove opere non rispettano gruppi regionali');
-      b.saltProduction.priority=0;save();S=normalizeSave(JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local')));
+      b.saltProduction.priority=0;if(!await saveAsync())throw Error('Commit fixture fallito');S=normalizeSave((await window.readMioCivPersisted()));
       check(E.setting(S.regions.r1.civ,'equipment','artigianato')===0&&E.setting(S.regions.r2.civ,'equipment','artigianato')===1,'Persistenza override');
       check(S.regions.r1.saltResearch.production.active.method==='fuoco','Persistenza metodo lotto');S.workDirectives.production={method:'sole',priority:4};check(SaltEvaporationEngine.settings(S.regions.r2).priority===0,'Zero produttivo perso al caricamento');
       // Migrazione conservativa di una candidata precedente: priorità regionali mantenute.
       const legacy=structuredClone(S.regions.r1.civ);delete legacy.directiveInheritance;delete legacy.directiveOverrides;legacy.equipmentConfig.artigianato.priority=3;E.ensure(legacy);check(E.setting(legacy,'equipment','artigianato')===3,'Impostazioni pregresse perse');check(!Object.hasOwn(legacy.directiveOverrides.equipment||{},'raccolta'),'Default pregresso copiato come override');
       S.unlocked.pesca=true;S.unlocked.allevamento=true;S.unlocked.coltivazione=true;
       for(const kind of WORK_NAMES){showDirective(kind);const panel=document.querySelector('[data-unified-directive]');check(panel&&panel.dataset.unifiedDirective===kind,'Finestra non uniforme '+kind);const regions=panel.querySelectorAll('details[data-directive-region]');check(regions.length===2&&[...regions].every(x=>!x.open),'Regioni non chiuse '+kind);}
-      showDirective('artigianato');let el=document.querySelector('[data-internal-section="craftGroups"][data-internal-key="equipment"]:not([data-internal-region])');el.value='3';el.dispatchEvent(new Event('change',{bubbles:true}));check(E.globalSetting('craftGroups','equipment')===3,'Controllo generale non collegato');
-      let row=document.querySelector('[data-directive-region="r1"]');row.open=true;el=row.querySelector('[data-internal-section="craftGroups"][data-internal-key="equipment"]');el.value='0';el.dispatchEvent(new Event('change',{bubbles:true}));check(E.setting(S.regions.r1.civ,'craftGroups','equipment')===0&&E.setting(S.regions.r2.civ,'craftGroups','equipment')===3,'Controllo regionale non collegato');
-      row=document.querySelector('[data-directive-region="r1"]');check(row.open,'Apertura persa al refresh');el=row.querySelector('[data-internal-section="craftGroups"][data-internal-key="equipment"]');el.value='inherit';el.dispatchEvent(new Event('change',{bubbles:true}));check(E.setting(S.regions.r1.civ,'craftGroups','equipment')===3,'Controllo reset non collegato');
-      showDirective('raccolta');let native=document.querySelector('[data-harvest=legname]');native.value='2';native.dispatchEvent(new Event('change',{bubbles:true}));await Promise.resolve();
+      showDirective('artigianato');let el=document.querySelector('[data-internal-section="craftGroups"][data-internal-key="equipment"]:not([data-internal-region])');el.value='3';el.dispatchEvent(new Event('change',{bubbles:true}));await window.waitForMioCivOperation();check(E.globalSetting('craftGroups','equipment')===3,'Controllo generale non collegato');
+      let row=document.querySelector('[data-directive-region="r1"]');row.open=true;el=row.querySelector('[data-internal-section="craftGroups"][data-internal-key="equipment"]');el.value='0';el.dispatchEvent(new Event('change',{bubbles:true}));await window.waitForMioCivOperation();check(E.setting(S.regions.r1.civ,'craftGroups','equipment')===0&&E.setting(S.regions.r2.civ,'craftGroups','equipment')===3,'Controllo regionale non collegato');
+      row=document.querySelector('[data-directive-region="r1"]');check(row.open,'Apertura persa al refresh');el=row.querySelector('[data-internal-section="craftGroups"][data-internal-key="equipment"]');el.value='inherit';el.dispatchEvent(new Event('change',{bubbles:true}));await window.waitForMioCivOperation();check(E.setting(S.regions.r1.civ,'craftGroups','equipment')===3,'Controllo reset non collegato');
+      showDirective('raccolta');let native=document.querySelector('[data-harvest=legname]');native.value='2';native.dispatchEvent(new Event('change',{bubbles:true}));await window.waitForMioCivOperation();
       check(effectiveHarvest('r1').legname===2&&effectiveHarvest('r2').legname===2,'UI raccolta generale scollegata');
-      native=document.querySelector('[data-directive-region=r1] [data-local-kind=harvest][data-local-key=legname]');native.value='0';native.dispatchEvent(new Event('change',{bubbles:true}));await Promise.resolve();check(effectiveHarvest('r1').legname===0&&effectiveHarvest('r2').legname===2,'UI raccolta regionale scollegata');
-      showDirective('produzione');native=document.querySelector('[data-production-setting=method]:not([data-production-region])');native.value='fuoco';native.dispatchEvent(new Event('change',{bubbles:true}));check(SaltEvaporationEngine.settings(S.regions.r2).method==='fuoco','Metodo generale UI scollegato');
+      native=document.querySelector('[data-directive-region=r1] [data-local-kind=harvest][data-local-key=legname]');native.value='0';native.dispatchEvent(new Event('change',{bubbles:true}));await window.waitForMioCivOperation();check(effectiveHarvest('r1').legname===0&&effectiveHarvest('r2').legname===2,'UI raccolta regionale scollegata');
+      showDirective('produzione');native=document.querySelector('[data-production-setting=method]:not([data-production-region])');native.value='fuoco';native.dispatchEvent(new Event('change',{bubbles:true}));await window.waitForMioCivOperation();check(SaltEvaporationEngine.settings(S.regions.r2).method==='fuoco','Metodo generale UI scollegato');
       const r=S.regions.r1;r.saltProduction={priority:1};S.priorities.produzione=0;check(saltProductionStatus(r).status.includes('Professione inattiva'),'Stato professione confuso');S.priorities.produzione=1;r.local.priorities.produzione=1;check(!saltProductionStatus(r).status.includes('Professione inattiva'),'Attesa confusa con inattività');
       return {groups:6,inheritance:'generale, override 0, reset singolo',engines:'produzione, artigianato, manutenzione',physical:'lotti e progressi preservati',persistence:'nuove partite e candidata precedente',ui:'nove direttive e sezioni regionali chiuse'};
     }""")

@@ -45,7 +45,11 @@ overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.hidden=true;}
 function download(){const url=URL.createObjectURL(new Blob([JSON.stringify(catalog,null,2)],{type:'application/json'})),a=make('a');a.href=url;a.download='MioCiv_Tecnologie.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function render(){
  const bar=overlay.querySelector('#technologyToolbar');bar.replaceChildren();
- const tabs=make('div');tabs.className='tech-tabs';for(const [id,label] of [['technologies','Tecnologie sviluppabili'],['basics','Conoscenze iniziali (14)'],['map','Mappa delle tecnologie']]){const t=make('button',label);t.type='button';t.setAttribute('aria-pressed',String(section===id));t.onclick=()=>{section=id;render();};tabs.append(t);}bar.append(tabs);
+ const tabs=make('div');tabs.className='tech-tabs';for(const [id,label] of [['technologies','Tecnologie sviluppabili'],['basics','Conoscenze iniziali (14)'],['map','Mappa delle tecnologie'],['research-lab','Laboratorio di bilanciamento']]){const t=make('button',label);t.type='button';t.setAttribute('aria-pressed',String(section===id));t.onclick=()=>{section=id;render();};tabs.append(t);}bar.append(tabs);
+ const labColumns=overlay.querySelector('#technologyColumns');
+ labColumns.hidden=section==='research-lab';
+ if(section==='research-lab'){window.MioCivResearchLab.mount(overlay.querySelector('#technologyPanel'));return;}
+ window.MioCivResearchLab?.hide();
  if(section==='map'){renderList();return;}
  const search=make('input');search.placeholder=section==='basics'?'Cerca conoscenza iniziale':'Cerca tecnologia';search.value=query;search.oninput=()=>{query=search.value;renderList();};bar.append(search);
  if(section==='technologies'){const sel=make('select');sel.id='technologyFamilyFilter';sel.setAttribute('aria-label','Filtra per famiglia');const opt=make('option','Tutte le famiglie');opt.value='all';sel.append(opt);for(const name of [...new Set(catalog.technologies.map(t=>t.group))].sort((a,b)=>a.localeCompare(b,'it'))){const o=make('option',name);o.value=name;sel.append(o);}if(family!=='all'&&!catalog.technologies.some(t=>t.group===family))family='all';sel.value=family;sel.onchange=()=>{family=sel.value;renderList();};bar.append(sel);}
@@ -153,6 +157,8 @@ function linkedEvents(technologyId){
  const family=families[technologyId];
  for(const e of events){
   const eventRoles=new Set(),choices=[];
+  if(e.delivery==='discovery'&&(e.conditions||[]).some(c=>c.op==='state.check'&&c.param==='civ.tecnologia_conosciuta'&&c.compare==='eq'&&c.value===true&&c.context===technologyId))eventRoles.add('Annuncio della scoperta già acquisita');
+  if(technologyId==='prime-abitazioni'&&e.conditions.some(c=>c.param==='civ.ricerca_informazione'))eventRoles.add('Osservazione intermedia della ricerca pagata');
   if(technologyId==='evaporazione-sale'&&e.id==='sale-prove-acqua')eventRoles.add('Avvio delle quattro prove con lavoro e materiali reali');
   if(technologyId==='evaporazione-sale'&&e.id==='sale-residuo-prove')eventRoles.add('Resoconto della prova e registrazione delle evidenze alla presa visione');
   if(technologyId==='salatura'&&e.id==='sale-sapore-nuovo')eventRoles.add('Uso alimentare del sale e apertura della politica');

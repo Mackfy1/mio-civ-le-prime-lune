@@ -45,14 +45,72 @@ jobs:
       - name: Test integrazione quattro motori e sospensioni
         working-directory: ModularizzazioneFase5
         run: node tools/test_integrazione_quattro_motori.cjs
+      - name: Contratti dispatcher sincrono e percorso asincrono esplicito
+        run: node ModularizzazioneFase5/tools/test_dispatcher_async.cjs
+      - name: Contratti del coordinatore delle operazioni
+        run: node ModularizzazioneFase5/tools/test_operation_gate.cjs
       - name: Installa browser Playwright per collaudo reale
         run: |
           python3 -m pip install playwright==1.56.0
           python3 -m playwright install --with-deps chromium
+      - name: Laboratorio canonico Atlante, matematica e isolamento salvataggio
+        run: |
+          node Strumenti/LaboratorioRicerca/test.mjs
+          node --check ModularizzazioneFase5/src/atlante/laboratorio/atlas-ui.js
+          node Strumenti/LaboratorioRicerca/simulate.mjs --runs 10000 --seed 12345 > "$RUNNER_TEMP/rapporto-riferimento.json"
+          node Strumenti/LaboratorioRicerca/simulate.mjs --config Strumenti/LaboratorioRicerca/prime-abitazioni-lab08.json --runs 10000 --seed 12345 > "$RUNNER_TEMP/rapporto-lab08.json"
+          CANDIDATE="$(python3 -c 'import json; print("ModularizzazioneFase5/"+json.load(open("ModularizzazioneFase5/manifest.json"))["output"])')"
+          python3 Strumenti/LaboratorioRicerca/test-atlas-browser.py "$CANDIDATE" "$RUNNER_TEMP/rapporto-riferimento.json" "$RUNNER_TEMP/rapporto-lab08.json"
+      - name: Contratti mirati blocco C
+        run: node ModularizzazioneFase5/tools/test_ricerca03_blocco_c_contract.cjs
+      - name: Popup tecnologici e persistenza blocco C
+        run: python3 ModularizzazioneFase5/tools/test_ricerca03_blocco_c.py
+      - name: Regressioni territoriali UI e spedizione IndexedDB
+        run: python3 ModularizzazioneFase5/tools/test_territorio_regressioni.py
+      - name: Percorsi residui asincroni SAVE-01C.2.6a
+        run: python3 ModularizzazioneFase5/tools/test_save01c26_paths.py
+      - name: Backend autorevole IndexedDB HTTP e file SAVE-01C.2.6
+        run: python3 ModularizzazioneFase5/tools/test_save01c26_indexeddb.py
+      - name: Recupero e concorrenza nativa SAVE-01C.2.6c
+        run: python3 ModularizzazioneFase5/tools/test_save01c26_recovery.py
+      - name: Contratti migrazione SAVE-01C.2.4b
+        run: node ModularizzazioneFase5/tools/test_save01c24b_contract.cjs
+      - name: Migrazione isolata IndexedDB nativo e SaveManager SAVE-01C.2.4b
+        run: python3 ModularizzazioneFase5/tools/test_save01c24b_migration.py
+      - name: Contratti journal ripristino SAVE-01C.2.5a
+        run: node ModularizzazioneFase5/tools/test_save01c25a_contract.cjs
+      - name: Journal nativo e riapertura profilo SAVE-01C.2.5a
+        run: python3 ModularizzazioneFase5/tools/test_save01c25a_restore.py
+      - name: Contratti raccordo ripristino SAVE-01C.2.5b
+        run: node ModularizzazioneFase5/tools/test_save01c25b_contract.cjs
+      - name: Ripristino reale e sincronizzazione SAVE-01C.2.5b
+        run: python3 ModularizzazioneFase5/tools/test_save01c25b_browser.py
+      - name: Avanzamento ordinario DEV dal clic UI
+        run: python3 ModularizzazioneFase5/tools/test_dev_avanzamento_ordinario_ui.py
+      - name: Persistenza SAVE-01B e recupero da errori di storage
+        run: python3 ModularizzazioneFase5/tools/test_save01b_persistenza.py
+      - name: Inizializzazione e caricamento asincroni SAVE-01C.2.4a
+        run: python3 ModularizzazioneFase5/tools/test_save01c24a_boot.py
+      - name: Strumenti DEV e isolamento sandbox SAVE-01C.2.3c
+        run: python3 ModularizzazioneFase5/tools/test_save01c23c_dev.py
+      - name: Ciclo temporale e controllori ordinari SAVE-01C.2.3b
+        run: python3 ModularizzazioneFase5/tools/test_save01c23b_time.py
+      - name: Persistenza asincrona eventi e Progetti SAVE-01C.2.3a
+        run: python3 ModularizzazioneFase5/tools/test_save01c23a_async.py
+      - name: Coordinatore integrato nel Gioco, DEV e bridge
+        run: python3 ModularizzazioneFase5/tools/test_operation_gate_browser.py
+      - name: Preparatore ripari dal percorso UI Atlante e Gioco
+        run: python3 ModularizzazioneFase5/tools/test_dev_ripari_interfaccia.py
+      - name: Associazioni annunci e navigazione Atlante
+        run: python3 ModularizzazioneFase5/tools/test_associazioni_annunci_atlante.py
+      - name: Contratti ricerca progressiva e parità LAB-08
+        run: python3 ModularizzazioneFase5/tools/test_ricerca03_progressiva.py
+      - name: Collaudo naturale Prime abitazioni
+        run: python3 ModularizzazioneFase5/tools/test_ricerca03_naturale.py
       - name: Collaudo browser persistente e commit EventLab reale
         working-directory: ModularizzazioneFase5
         run: python3 tools/test_browser_nativo.py
-      - name: Collaudo preparatore scenari DEV con 95 eventi
+      - name: Collaudo preparatore scenari DEV con 99 eventi
         run: python3 ModularizzazioneFase5/tools/test_cronologia_sintetica_dev.py
       - name: Collaudo feedback alimentare e tre scoperte consecutive
         run: python3 ModularizzazioneFase5/tools/test_feedback_conservazione.py

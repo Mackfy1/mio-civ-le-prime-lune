@@ -1,0 +1,86 @@
+name: SAVE-02B - inventario eseguibile residuo
+on:
+  push:
+    branches: [candidate/save02-audit-compatibilita]
+    paths:
+      - '.github/workflows/save02-residual.yml'
+      - 'ModularizzazioneFase5/tools/test_*.py'
+      - 'ModularizzazioneFase5/tools/test_*.cjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  residual:
+    if: github.ref_name == 'candidate/save02-audit-compatibilita'
+    runs-on: ${{ matrix.test == 'test_save01c1_indexeddb.py' && 'ubuntu-22.04' || 'ubuntu-24.04' }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - test: test_contratto_famiglie_salatura.py
+          - test: test_dev_bersaglio_salatura.py
+          - test: test_dev_evaporazione.py
+          - test: test_evaporazione_sale.cjs
+          - test: test_naturale_sale_pasti.py
+          - test: test_produzione_costruzione.py
+          - test: test_salatura_mirato.cjs
+          - test: test_sale_pasti.cjs
+          - test: test_save01b_retry_diagnostic.py
+          - test: test_save01c1_indexeddb.py
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        if: endsWith(matrix.test, '.py')
+        with:
+          python-version: '3.11'
+      - if: endsWith(matrix.test, '.py')
+        run: |
+          python3 -m pip install playwright==1.56.0
+          python3 -m playwright install --with-deps chromium
+      - name: Diagnostica sandbox (sola lettura)
+        if: matrix.test == 'test_save01c1_indexeddb.py'
+        run: |
+          uname -a
+          sysctl kernel.unprivileged_userns_clone || true
+          sysctl kernel.apparmor_restrict_unprivileged_userns || true
+          unshare --user --map-root-user true && echo 'User namespace disponibile' || echo 'User namespace non disponibile'
+      - name: Esegui collaudo e conserva log
+        shell: bash
+        env:
+          TEST: ${{ matrix.test }}
+        run: |
+          set -o pipefail
+          mkdir -p audit-results
+          case "$TEST" in
+            test_save01b_retry_diagnostic.py)
+              python3 "ModularizzazioneFase5/tools/$TEST" --repetitions 20 --corrected --hold-write --output audit-results/retry.json 2>&1 | tee "audit-results/$TEST.log"
+              ;;
+            test_save01c1_indexeddb.py)
+              # Solo il processo del collaudo perde l'accesso alla rete.
+              # Il browser resta non-root, con sandbox e flag originali.
+              parent_ns="$(readlink /proc/self/ns/net)"
+              sudo unshare --net -- runuser -u "$(id -un)" -- env \
+                HOME="$HOME" PATH="$PATH" MIOCIV_PARENT_NETNS="$parent_ns" \
+                "$(command -v python3)" "ModularizzazioneFase5/tools/$TEST" 2>&1 | tee "audit-results/$TEST.log"
+              ;;
+            *.py)
+              python3 "ModularizzazioneFase5/tools/$TEST" 2>&1 | tee "audit-results/$TEST.log"
+              ;;
+            *.cjs)
+              node "ModularizzazioneFase5/tools/$TEST" 2>&1 | tee "audit-results/$TEST.log"
+              ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: residual-${{ matrix.test }}
+          path: |
+            audit-results/
+            ModularizzazioneFase5/reports/save01c1_indexeddb_file.json
+          if-no-files-found: warn

@@ -1,0 +1,29 @@
+name: SAVE-02B - collaudi compatibilita
+on:
+  push:
+    branches: [candidate/save02-audit-compatibilita]
+    paths:
+      - 'ModularizzazioneFase5/tools/test_*.py'
+      - 'ModularizzazioneFase5/tools/browser_operation_wait.py'
+      - '.github/workflows/save02-compatibility.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compatibility:
+    if: github.ref_name == 'candidate/save02-audit-compatibilita'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [test_fibre_iniziali.py, test_costruzione_due_percorsi.py, test_direttive_ereditarieta.py, test_ui_direttive_rifiniture.py, test_ui_ricerca02.py, test_interfaccia_politiche.py]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python3 -m pip install playwright==1.56.0
+          python3 -m playwright install --with-deps chromium
+      - run: python3 ModularizzazioneFase5/tools/${{ matrix.test }}

@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="it">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mio Civ · SAVE-01C.1 · Diagnostica IndexedDB</title>
+<style>
+body{font:17px/1.5 system-ui,sans-serif;background:#201d18;color:#eee4d0;margin:0;padding:28px}
+main{max-width:1050px;margin:auto}h1{color:#e3bc7c}button{font:inherit;padding:10px 15px;background:#55452e;color:#fff0d3;border:1px solid #b39460;border-radius:5px;cursor:pointer}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#302a21;padding:18px;border-radius:6px}
+iframe{width:100%;height:140px;border:1px solid #b39460;border-radius:6px}output{display:block;padding:12px 0}small{color:#c8bba3}
+</style>
+<main>
+<h1>Persistenza locale · SAVE-01C.1</h1>
+<p>Pagina diagnostica autonoma. Non carica il Gioco e non modifica i suoi salvataggi.
+Usa esclusivamente il database di collaudo <strong>MioCiv-SAVE01C1-Collaudo</strong>.</p>
+<p>Apri questo HTML direttamente dal disco (<code>file://</code>), senza server.
+Per verificare la persistenza, scrivi un documento, ricarica e riapri il browser con lo stesso profilo.
+Puoi copiare questo HTML con un nome diverso nella stessa cartella e verificare se ritrova il documento.</p>
+<small>Il backend del Gioco resta localStorage. Nessuna migrazione, cancellazione o compressione.</small>
+<pre id="environment"></pre>
+<div class="controls">
+ <button data-task="read">Apri e leggi</button>
+ <button data-task="writeFixture">Scrivi JSON di prova (oltre 6 MiB)</button>
+ <button data-task="verify">Verifica lettura esatta</button>
+ <button data-task="abortCheck">Interrompi una transazione</button>
+ <button data-task="conflictCheck">Prova due scritture concorrenti</button>
+ <button data-task="recover">Recupera copia precedente</button>
+ <button data-task="close">Chiudi connessione</button>
+ <button data-task="exportReport">Esporta rapporto</button>
+</div>
+<output id="message" role="status">Database non ancora aperto.</output>
+<h2>Accesso da iframe tramite la shell</h2>
+<p>La finestra sottostante chiama il gestore nella pagina principale: non crea un proprio backend.</p>
+<iframe id="probe" title="Verifica del gestore della shell da iframe"></iframe>
+<details><summary>Stato e diagnostica</summary><pre id="status"></pre></details>
+</main>
+<script>
+/* SAVE-01C.1 — backend asincrono isolato. NON collegato al SaveManager attivo.
+ * Il JSON resta una stringa integra; revisioni e copia precedente sono sidecar IDB.
+ * Tutti i proprietari del database vivono nella shell, mai nelle iframe.
+ */
+(function(root){
+ 'use strict';
+ const labDatabase='MioCiv-SAVE01C1-Collaudo',storeName='snapshots';
+ let instance=0;
+ const bytes=raw=>typeof raw==='string'?new TextEncoder().encode(raw).length:null;
+ function named(name,message){const error=new Error(message);error.name=name;return error;}
+ function category(error){
+  if(error.name==='QuotaExceededError')return 'quota';
+  if(['SecurityError','NotAllowedError'].includes(error.name))return 'access';
+  if(error.name==='BlockedError')return 'blocked';
+  if(error.name==='StaleRevisionError')return 'revision';
+  if(error.name==='AbortError')return 'abort';
+  if(error.name==='SyntaxError'||error.name==='TypeError')return 'serialization';
+  if(error.name==='DataError')return 'validation';
+  return 'storage';
+ }
+ function create({databaseName=labDatabase,version=1,openTimeoutMs=5000,factory=null}={}){
+  if(root.top!==root)throw named('SecurityError','Il backend deve essere creato dalla shell principale.');
+  if(typeof databaseName!=='string'||!databaseName.startsWith('MioCiv-')||databaseName.length>128)
+   throw new TypeError('Nome database Mio Civ non valido');
+  if(!Number.isSafeInteger(version)||version<1||!Number.isFinite(openTimeoutMs)||openTimeoutMs<1)
+   throw new TypeError('Versione o attesa di apertura non valida');
+  const writerId='shell-'+Date.now()+'-'+(++instance),active=new Set();
+  let db=null,opening=null,cancelOpen=null,generation=0,openState='closed',lastWrite='none',observedRevision=0,lastDay=null,diagnostics=[];
+  function record(error,operation,raw=null,day=null){
+   diagnostics.push({name:error.name||'Error',message:String(error.message||error),category:category(error),
+    operation,day,lastPersistedDay:lastDay,payloadBytes:bytes(raw),lastWrite:operation==='write'||operation==='recover'?'failed':lastWrite});
+   if(diagnostics.length>12)diagnostics.shift();
+   if(operation==='write'||operation==='recover')lastWrite='failed';
+   return error;
+  }
+  function status(){return {backend:'indexedDB',databaseName,version,openState,blocked:openState==='blocked',
+   revision:observedRevision,lastPersistedDay:lastDay,lastWrite,activeTransactions:active.size,
+   diagnostics:diagnostics.map(x=>({...x}))};}
+  function open(){
+   if(db)return Promise.resolve(db);
+   if(opening)return opening;
+   const token=++generation;
+   openState='opening';
+   const promise=new Promise((resolve,reject)=>{
+    let settled=false,request,timer;
+    function rejectOpen(error,state='error'){
+     if(settled)return;settled=true;clearTimeout(timer);
+     if(token===generation){openState=state;cancelOpen=null;}
+     reject(record(error,'open'));
+    }
+    cancelOpen=()=>rejectOpen(named('AbortError','Apertura annullata.'),'closed');
+    try{
+     const api=factory||root.indexedDB;
+     if(!api)throw named('NotSupportedError','IndexedDB non disponibile in questo browser.');
+     request=api.open(databaseName,version);
+     request.onblocked=()=>rejectOpen(named('BlockedError','Apertura bloccata: chiudi le altre pagine che mantengono aperto questo database.'),'blocked');
+     request.onupgradeneeded=()=>{
+      // Una richiesta già rifiutata non deve aggiornare il database in ritardo.
+      if(settled||token!==generation){request.transaction.abort();return;}
+      try{if(!request.result.objectStoreNames.contains(storeName))request.result.createObjectStore(storeName);}
+      catch(error){rejectOpen(error);request.transaction.abort();}
+     };
+     request.onerror=()=>rejectOpen(request.error||named('UnknownError','Apertura IndexedDB fallita.'));
+     request.onsuccess=()=>{
+      const connection=request.result;
+      if(settled||token!==generation){connection.close();return;}
+      if(!connection.objectStoreNames.contains(storeName)){connection.close();rejectOpen(named('DataError','Archivio Mio Civ privo dello store previsto.'));return;}
+      db=connection;openState='open';settled=true;cancelOpen=null;clearTimeout(timer);
+      connection.onversionchange=()=>{connection.close();if(db===connection){db=null;openState='closed';}};
+      connection.onclose=()=>{if(db===connection){db=null;openState='error';record(named('AbortError','Connessione IndexedDB chiusa dal browser.'),'connection');}};
+      resolve(connection);
+     };
+     timer=setTimeout(()=>rejectOpen(named('TimeoutError','Il browser non ha completato l’apertura del database.')),openTimeoutMs);
+    }catch(error){rejectOpen(error);}
+   });
+   opening=promise;
+   const clear=()=>{if(opening===promise)opening=null;};
+   promise.then(clear,clear);
+   return promise;
+  }
+  function revisionOf(meta,current){
+   if(meta===undefined&&current===undefined)return 0;
+   if(!meta||!Number.isSafeInteger(meta.revision)||meta.revision<1||!current||current.revision!==meta.revision)
+    throw named('DataError','Revisioni dello stato e dei metadati non coerenti.');
+   return meta.revision;
+  }
+  function validateSnapshot(snapshot){
+   if(!snapshot||typeof snapshot.raw!=='string'||!Number.isSafeInteger(snapshot.revision)||snapshot.revision<1)
+    throw named('DataError','Snapshot non valido.');
+   JSON.parse(snapshot.raw);
+  }
+  async function read(){
+   let connection;
+   try{connection=await open();}catch(error){throw record(error,'read');}
+   return new Promise((resolve,reject)=>{
+    let tx,originalError=null,rows={};
+    try{
+     tx=connection.transaction(storeName,'readonly');active.add(tx);
+     const store=tx.objectStore(storeName);
+     for(const key of ['current','previous','metadata']){
+      const request=store.get(key);request.onsuccess=()=>{rows[key]=request.result;};
+      request.onerror=()=>{originalError=originalError||request.error;};
+     }
+     tx.oncomplete=()=>{
+      active.delete(tx);
+      try{
+       const revision=revisionOf(rows.metadata,rows.current);
+       if(rows.current)validateSnapshot(rows.current);
+       if(rows.previous){validateSnapshot(rows.previous);if(rows.previous.revision>=revision)throw named('DataError','Copia precedente non coerente.');}
+       if(!revision&&rows.previous)throw named('DataError','Copia precedente senza stato corrente.');
+       observedRevision=revision;lastDay=rows.metadata?.lastPersistedDay??null;
+       resolve({revision,current:rows.current||null,previous:rows.previous||null,metadata:rows.metadata||null});
+      }catch(error){reject(record(error,'read'));}
+     };
+     tx.onerror=()=>{originalError=originalError||tx.error;};
+     tx.onabort=()=>{active.delete(tx);reject(record(originalError||tx.error||named('AbortError','Lettura interrotta.'),'read'));};
+    }catch(error){if(tx){active.delete(tx);try{tx.abort();}catch(_){}}reject(record(error,'read'));}
+   });
+  }
+  async function mutate(operation,raw,{expectedRevision,signal}={}){
+   let parsed=null;
+   try{
+    if(!Number.isSafeInteger(expectedRevision)||expectedRevision<0)throw new TypeError('expectedRevision obbligatoria e non negativa');
+    if(signal?.aborted)throw named('AbortError','Scrittura annullata prima della transazione.');
+    if(operation==='write'){if(typeof raw!=='string')throw new TypeError('Il backend accetta solo JSON già serializzato');parsed=JSON.parse(raw);}
+   }catch(error){throw record(error,operation,raw);}
+   let connection;
+   try{connection=await open();}catch(error){throw record(error,operation,raw,parsed?.day??null);}
+   return new Promise((resolve,reject)=>{
+    let tx,originalError=null,result=null,settled=false;
+    let day=parsed&&Number.isFinite(parsed.day)?parsed.day:null;
+    const cancel=()=>{originalError=originalError||named('AbortError','Scrittura interrotta: transazione annullata.');try{tx.abort();}catch(_){}};
+    function finish(error){
+     if(settled)return;settled=true;active.delete(tx);signal?.removeEventListener('abort',cancel);
+     if(error){reject(record(error,operation,raw,day));return;}
+     observedRevision=result.revision;lastDay=result.metadata.lastPersistedDay;lastWrite='verified';resolve(result);
+    }
+    try{
+     if(signal?.aborted)throw named('AbortError','Scrittura annullata prima della transazione.');
+     tx=connection.transaction(storeName,'readwrite');active.add(tx);lastWrite='pending';
+     signal?.addEventListener('abort',cancel,{once:true});
+     tx.onabort=()=>finish(originalError||tx.error||named('AbortError','Transazione di scrittura annullata.'));
+     tx.onerror=()=>{originalError=originalError||tx.error;};
+     // Solo oncomplete conferma il commit; il successo di put NON basta.
+     tx.oncomplete=()=>finish(null);
+     const store=tx.objectStore(storeName),rows={};let loaded=0;
+     for(const key of ['current','previous','metadata']){
+      const request=store.get(key);
+      request.onerror=()=>{originalError=originalError||request.error;};
+      request.onsuccess=()=>{
+       rows[key]=request.result;if(++loaded!==3)return;
+       try{
+        const revision=revisionOf(rows.metadata,rows.current);
+        if(!revision&&rows.previous)throw named('DataError','Copia precedente senza stato corrente.');
+        if(revision!==expectedRevision)throw named('StaleRevisionError','Revisione obsoleta: attesa '+expectedRevision+', presente '+revision+'. Rileggi lo stato prima di scrivere.');
+        if(revision===Number.MAX_SAFE_INTEGER)throw named('DataError','Limite delle revisioni raggiunto.');
+        if(operation==='recover'){
+         if(!rows.previous)throw named('NotFoundError','Nessuna copia precedente da recuperare.');
+         validateSnapshot(rows.previous);
+         if(rows.previous.revision>=revision)throw named('DataError','Revisione della copia precedente non valida.');
+         raw=rows.previous.raw;parsed=JSON.parse(raw);
+         day=parsed&&Number.isFinite(parsed.day)?parsed.day:null;
+        }else if(rows.current)validateSnapshot(rows.current);
+        const nextDay=parsed&&Number.isFinite(parsed.day)?parsed.day:null;
+        const current={raw,revision:revision+1,day:nextDay,payloadBytes:bytes(raw),savedAt:new Date().toISOString()};
+        const metadata={revision:current.revision,lastPersistedDay:nextDay,payloadBytes:current.payloadBytes,
+         updatedAt:current.savedAt,writerId,...(operation==='recover'?{recoveredFromRevision:rows.previous.revision}:{})};
+        // In recupero preserva la vecchia copia valida se il corrente è corrotto.
+        let previous=rows.current;
+        if(operation==='recover')try{validateSnapshot(previous);}catch(_){previous=rows.previous;}
+        if(previous){const p=store.put(previous,'previous');p.onerror=()=>{originalError=originalError||p.error;};}
+        for(const [key,value] of [['current',current],['metadata',metadata]]){
+         const p=store.put(value,key);p.onerror=()=>{originalError=originalError||p.error;};
+        }
+        result={revision:current.revision,current,previous:previous||null,metadata};
+       }catch(error){originalError=error;tx.abort();}
+      };
+     }
+    }catch(error){originalError=error;if(tx)try{tx.abort();}catch(_){}finish(error);}
+   });
+  }
+  function close(){
+   ++generation;cancelOpen?.();cancelOpen=null;opening=null;
+   for(const tx of active)try{tx.abort();}catch(_){}
+   if(db)db.close();db=null;openState='closed';
+  }
+  return Object.freeze({open,read,write:(raw,options)=>mutate('write',raw,options),
+   recover:options=>mutate('recover',null,options),close,status});
+ }
+ root.MioCivIndexedDBBackend=Object.freeze({create,labDatabase,category});
+})(globalThis);
+
+</script>
+<script>
+(function(){
+ 'use strict';
+ const backend=MioCivIndexedDBBackend.create(),checks=[];
+ const environment={protocol:location.protocol,locationOrigin:location.origin,effectiveOrigin:globalThis.origin,
+  secureContext:isSecureContext,file:decodeURIComponent(location.pathname.split('/').pop()),database:backend.status().databaseName,
+  userAgent:navigator.userAgent,activeGameBackend:'non caricato; il Gioco non è incluso in questa pagina'};
+ const render=()=>{document.getElementById('status').textContent=JSON.stringify(backend.status(),null,2);};
+ function note(name,result){checks.push({name,result});if(checks.length>60)checks.shift();render();return result;}
+ function summary(snapshot){return {revision:snapshot.revision,currentBytes:snapshot.current?.payloadBytes??0,
+  day:snapshot.current?.day??null,previousRevision:snapshot.previous?.revision??null};}
+ function makeDocument(marker='base'){
+  return JSON.stringify({schema:'miociv-save01c1-fixture/1.0',day:629,marker,
+   text:'Documento sintetico: fibre, sale, comunità — nessun dato della partita.',payload:'x'.repeat(6*1024*1024)},null,2);
+ }
+ async function read(){const snapshot=await backend.read();render();return snapshot;}
+ async function writeFixture(){
+  const before=await read(),raw=makeDocument('prova-'+(before.revision+1));
+  const written=await backend.write(raw,{expectedRevision:before.revision});
+  const after=await read();
+  if(after.current.raw!==raw)throw Error('La rilettura non coincide con il documento scritto.');
+  return note('scrittura-e-rilettura',summary(written));
+ }
+ async function verify(){
+  const snapshot=await read();if(!snapshot.current)throw Error('Nessun documento: esegui prima una scrittura di prova.');
+  const marker=JSON.parse(snapshot.current.raw).marker;
+  if(snapshot.current.raw!==makeDocument(marker))throw Error('Documento diverso dalla fixture diagnostica.');
+  return note('confronto-esatto',summary(snapshot));
+ }
+ async function abortCheck(){
+  const before=await read();if(!before.current)throw Error('Scrivi prima un documento di prova.');
+  const controller=new AbortController(),connection=await backend.open();
+  let settled=false,active=false,earlySuccess=false,stagedWriteObserved=false,aborted=false;
+  // Gli eventi IDBRequest attraversano la connessione in cattura. Interrompi
+  // dopo il successo di put(current), quando il commit NON è ancora avvenuto.
+  const afterPut=event=>{if(event.target instanceof IDBRequest&&event.target.source?.name==='snapshots'&&event.target.result==='current'){
+   stagedWriteObserved=true;active=backend.status().activeTransactions>0;earlySuccess=settled;controller.abort();
+  }};
+  connection.addEventListener('success',afterPut,true);
+  const timer=setTimeout(()=>controller.abort(),2000);
+  try{
+   const promise=backend.write(makeDocument('NON-COMMITTATO'),{expectedRevision:before.revision,signal:controller.signal});
+   promise.then(()=>{settled=true;},()=>{settled=true;});
+   try{await promise;}catch(error){if(error.name!=='AbortError')throw error;aborted=true;}
+  }finally{clearTimeout(timer);connection.removeEventListener('success',afterPut,true);}
+  const after=await read();
+  const unchanged=after.revision===before.revision&&after.current.raw===before.current.raw&&
+   JSON.stringify(after.previous)===JSON.stringify(before.previous)&&JSON.stringify(after.metadata)===JSON.stringify(before.metadata);
+  if(!active||!stagedWriteObserved||earlySuccess||!aborted||!unchanged)throw Error('Controllo della transazione interrotta non superato.');
+  return note('abort-atomico',{transactionStarted:active,stagedWriteObserved,earlySuccess,aborted,unchanged,revision:after.revision});
+ }
+ async function conflictCheck(){
+  const before=await read(),peer=MioCivIndexedDBBackend.create();
+  try{
+   await peer.open();
+   const results=await Promise.allSettled([
+    backend.write(makeDocument('concorrente-A'),{expectedRevision:before.revision}),
+    peer.write(makeDocument('concorrente-B'),{expectedRevision:before.revision})]);
+   const successes=results.filter(x=>x.status==='fulfilled').length;
+   const rejected=results.find(x=>x.status==='rejected');
+   const after=await read();
+   if(successes!==1||rejected?.reason.name!=='StaleRevisionError'||after.revision!==before.revision+1)
+    throw Error('Controllo delle revisioni concorrenti non superato.');
+   return note('concorrenza',{successes,rejected:rejected.reason.name,revision:after.revision});
+  }finally{peer.close();}
+ }
+ async function recover(){const before=await read();const result=await backend.recover({expectedRevision:before.revision});return note('recupero',summary(result));}
+ function exportReport(){
+  const data={environment,checks,status:backend.status()},url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download='MioCiv_SAVE01C1_DIAGNOSTICA.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  return {exported:true};
+ }
+ window.MioCivIndexedDBLab=Object.freeze({read,write:backend.write,recover,writeFixture,verify,abortCheck,conflictCheck,
+  close:()=>{backend.close();render();return {closed:true};},status:backend.status,makeDocument,exportReport,
+  report:()=>({environment,checks:[...checks],status:backend.status()})});
+ document.getElementById('environment').textContent=JSON.stringify(environment,null,2);render();
+ document.querySelectorAll('[data-task]').forEach(button=>button.onclick=async()=>{
+  document.querySelectorAll('[data-task]').forEach(b=>b.disabled=true);
+  try{const result=await MioCivIndexedDBLab[button.dataset.task]();document.getElementById('message').textContent=JSON.stringify(button.dataset.task==='read'?summary(result):result);}
+  catch(error){document.getElementById('message').textContent=error.name+': '+error.message;render();}
+  finally{document.querySelectorAll('[data-task]').forEach(b=>b.disabled=false);}
+ });
+ document.getElementById('probe').srcdoc='<!doctype html><html lang="it"><meta charset="utf-8"><body style="font:16px system-ui;background:#302a21;color:#eee4d0"><button id="readParent">Leggi tramite la shell</button><pre id="result">In attesa.</pre><script>document.getElementById("readParent").onclick=async()=>{try{const s=await parent.MioCivIndexedDBLab.read();document.getElementById("result").textContent=JSON.stringify({ok:true,revision:s.revision,bytes:s.current?.payloadBytes||0,hasOwnBackend:!!window.MioCivIndexedDBBackend,locationOrigin:location.origin,effectiveOrigin:globalThis.origin});}catch(e){document.getElementById("result").textContent=JSON.stringify({ok:false,name:e.name,message:e.message});}};<\/script></body></html>';
+})();
+</script>
+</html>

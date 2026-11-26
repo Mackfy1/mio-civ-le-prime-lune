@@ -1,0 +1,12 @@
+{
+  "scope": "SAVE-01C.1 isolated diagnostic; NOT the active game backend",
+  "base_commit": "04806e479b76aaaf81ab14fde244dad846989137",
+  "output": "dist/MioCiv_SAVE01C1_INDEXEDDB_DIAGNOSTICA_2026-11-25.html",
+  "bytes": 20646,
+  "sha256": "9afc8f5f3286f241abfa86a2d3b1f541e09e1bc9241a9e9b88605a8bff7183b2",
+  "database": "MioCiv-SAVE01C1-Collaudo",
+  "sources": {
+    "experimental/save01c1/indexeddb-backend.js": "22ac5158d79e6552cc0b48a476e0913c4705c6f07572a99a81c6cd3d005b822d",
+    "experimental/save01c1/diagnostic.template.html": "7dc0ad7ed8a8c6209ebdc49229d71cd0b0fde688d6985cd672c4bf1128121a41"
+  }
+}

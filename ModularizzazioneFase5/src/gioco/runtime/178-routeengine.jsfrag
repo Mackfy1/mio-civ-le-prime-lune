@@ -149,7 +149,9 @@ function updateExpeditionPreview(){
  const b=$('startExpedition');if(b)b.disabled=!plan.route||!ready||src.pop-crew<1;
 }
 
-function releaseExpeditionFood(){
+function releaseExpeditionFood(...args){return PersistenceFlow.sync(releaseExpeditionFoodFlow(...args));}
+function releaseExpeditionFoodAsync(...args){return OrdinaryCommands.run('releaseExpeditionFood',()=>releaseExpeditionFoodFlow(...args));}
+function* releaseExpeditionFoodFlow(){
  // Ricalcolare al momento della conferma: il giocatore può avere cambiato
  // numero di persone, durata o quantità di provviste dall'ultima anteprima.
  if(!$('expPreview')||!$('crewExp'))return;
@@ -167,11 +169,13 @@ function releaseExpeditionFood(){
  const released=StockEngine.releaseExact(r,deficit);
  if(released+1e-7<deficit){announce('Non è stato possibile aprire le provviste richieste.');updateExpeditionPreview();return;}
  journeyProvisionNotice({region:from,detail:`la comunità autorizza l’apertura di ${fmt(released,1)} unità della riserva per preparare una spedizione verso ${displayName(region)}`});
- save();renderAll();updateExpeditionPreview();
+ if(!(yield* ordinarySaveFlow()))return false;renderAll();updateExpeditionPreview();
  announce('Hai reso prelevabili soltanto le provviste mancanti. Puoi ora confermare la spedizione.');
 }
 
-function startExpedition(){
+function startExpedition(...args){return PersistenceFlow.sync(startExpeditionFlow(...args));}
+function startExpeditionAsync(...args){return OrdinaryCommands.run('startExpedition',()=>startExpeditionFlow(...args));}
+function* startExpeditionFlow(){
  const region=ui.selected,from=exploredFrom(region),r=reg(from),objective=$('objectiveExp')?.value||'generale',depth=$('depthExp')?.value||'ordinaria',crew=Number($('crewExp')?.value),max=expeditionMax(from),supplyKey=$('supplyExp')?.value||'moderate';
  const plan=expeditionPlan(region,from,crew,objective,depth,supplyKey),mode='ordinaria';
  if(!canExplore(region)){announce('Non puoi avviare questa spedizione.');return;}
@@ -184,7 +188,7 @@ function startExpedition(){
  const expedition={id,region,from,ageManifest,mode,objective,depth,supply:supplyKey,knowledgeBefore:Object.fromEntries(KNOWLEDGE_KEYS.map(k=>[k,{...ensureKnowledge(reg(region))[k]}])),narrativesBefore:Object.fromEntries(KNOWLEDGE_KEYS.map(k=>[k,knowledgeNarrative(def(region),reg(region),k,ensureKnowledge(reg(region))[k].level)])),faunaBefore:{...(reg(region).faunaKnowledge||{})},crew,survivors:crew,food:provisions.quantity,initialFood:provisions.quantity,travelDays:plan.travelDays,route:plan.route,expectedDays:plan.totalDays,phase:'outbound',phaseProgress:0,searchProgress:0,searchTarget:plan.searchDays,trainingGain:0,trainingDays:0,delay:0,injured:0,departureSkill:plan.exploration,departureEquipment:plan.equipmentCoverage,departureToolStock:plan.toolStock,departureEquipped:plan.equipped,carriedEquipment,returnedEquipment:0,lostEquipment:0,departureEquipmentPriority:plan.equipmentPriority,riskPressure:0,riskDays:0,riskLastDaily:0,riskLastIndex:0,riskPeakDaily:0,riskMaxIndex:0,riskByPhase:{outbound:0,search:0,return:0},discoveries:[],log:[],eventObservations:[],eventDecisionCount:0,eventDeaths:0,hungerRisk:0,riskBonus:0,knowledgeBonus:0,samples:0,triggered:[],foragingBoost:0,foragingDays:0,foragingSession:null,foragingSessions:[],started:S.day};
  expLog(expedition,'partenza',`${crew} esploratori sono partiti da ${displayName(from)} per ${String((EXP_OBJECTIVES[objective]||EXP_OBJECTIVES.generale).label).toLowerCase()}, con profondità ${String((EXP_DEPTH[depth]||EXP_DEPTH.ordinaria).label).toLowerCase()} e provviste ${supplyKey==='nessuna'?'assenti':(EXP_SUPPLIES[supplyKey]||EXP_SUPPLIES.moderate).label.toLowerCase()} (${fmt(plan.food,1)} Cibo). ${expeditionEquipmentNarrative(plan,crew)} Durata stimata: ${elapsedAlbe(plan.totalDays)}.`,S.day,'outbound');S.expeditions.push(expedition);
  note('cronaca','Spedizione partita',`${crew} esploratori partono verso ${displayName(region)}. Obiettivo: ${(EXP_OBJECTIVES[objective]||EXP_OBJECTIVES.generale).label.toLowerCase()}; profondità ${(EXP_DEPTH[depth]||EXP_DEPTH.ordinaria).label.toLowerCase()}; durata stimata ${elapsedAlbe(plan.totalDays)}.`,region);
- closeModal();save();renderAll();announce('La spedizione è partita. Gli esploratori porteranno notizie solo al ritorno.');
+ (yield {call:()=>closeModal(),async:owner=>closeModal(owner)});if(!(yield* ordinarySaveFlow()))return false;renderAll();announce('La spedizione è partita. Gli esploratori porteranno notizie solo al ritorno.');
 }
 
 function narrativeAmount(value,reference=1){

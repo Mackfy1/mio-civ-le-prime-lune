@@ -10,7 +10,7 @@ const e=ctx.SaltEvaporationEngine=load('086-saltevaporationengine.jsfrag','SaltE
 function fresh(){const r={id:'r1',pop:20,wood:100,clay:100,salt:0,ecology:{deposits:{sale:{kind:'brine',stock:0,scoperto:true}}}};ctx.S={day:1,regions:{r1:r},technologyProgress:{},environment:{temperatureC:25,relativeHumidityPct:40,precipitationMm:0}};return [ctx.S,r];}
 function trial(s,r,m){a(e.start(s,m).ok);const wood=r.wood,clay=r.clay; a.equal(e.commitTrial(r,s.day,0,s),0);a.equal(r.wood,wood);a.equal(r.clay,clay);a.equal(e.commitTrial(r,s.day,e.methods[m].work,s),e.methods[m].work);a.equal(e.commitTrial(r,s.day,99,s),0);const finish=s.day+e.methods[m].days;for(let d=s.day;d<finish;d++){e.step(r,d,s);a(e.ensure(r).active);}s.day=finish;e.step(r,finish,s);a.equal(e.ensure(r).active,null);const t=e.unreviewed(r);a.equal(t.completedDay,finish);a.equal(wood-r.wood,e.methods[m].wood);a.equal(clay-r.clay,e.methods[m].clay);return t;}
 // 1. Durate fisse, risorse una volta sola, risultati e presa visione per 3 climi.
-for(const weather of [{temperatureC:25,relativeHumidityPct:40,precipitationMm:0},{temperatureC:2,relativeHumidityPct:90,precipitationMm:0},{temperatureC:15,relativeHumidityPct:95,precipitationMm:9}])for(const m of Object.keys(e.methods)){const [s,r]=fresh();s.environment=weather;const t=trial(s,r,m);a.equal(t.outcome,m==='terra'?'null':m==='ombra'?(weather.temperatureC<8||weather.precipitationMm>0?'null':'partial'):m==='sole'&&(weather.temperatureC<8||weather.precipitationMm>5)||m==='fuoco'&&weather.precipitationMm>5?'partial':'useful');a(!e.start(s,m).ok);a(e.review(s,r.id,t.id).ok);a(!e.review(s,r.id,t.id).ok);a.equal(r.ecology.deposits.sale.stock,0);a.equal(r.salt,0);}
+for(const weather of [{temperatureC:25,relativeHumidityPct:40,precipitationMm:0},{temperatureC:2,relativeHumidityPct:90,precipitationMm:0},{temperatureC:15,relativeHumidityPct:99,precipitationMm:9}])for(const m of Object.keys(e.methods)){const [s,r]=fresh();s.environment=weather;const t=trial(s,r,m);a.equal(t.outcome,m==='terra'?'null':m==='ombra'?(weather.temperatureC<8||weather.precipitationMm>0?'null':'partial'):m==='sole'&&(weather.temperatureC<8||weather.precipitationMm>5)||m==='fuoco'&&weather.precipitationMm>5?'partial':'useful');a(!e.start(s,m).ok);a(e.review(s,r.id,t.id).ok);a(!e.review(s,r.id,t.id).ok);a.equal(r.ecology.deposits.sale.stock,0);a.equal(r.salt,0);}
 console.log('PASS 1: quattro metodi, tre climi, tempi fissi e costi/revisione unici');
 // 2. Errori atomici e familiarità per albe realmente distinte, non per giorno globale.
 {const [s,r]=fresh();r.wood=0;r.clay=0;a(!e.start(s,'fuoco').ok);a(!e.start(s,'terra').ok);a(!e.ensure(r).queued);for(let d=100;d<105;d++){e.step(r,d,s);e.step(r,d,s);}a.equal(e.ensure(r).familiarityDays,5);a(e.familiar(s));r.ecology.deposits.sale.scoperto=false;a(!e.start(s,'sole').ok);a(!e.source(r));}
@@ -27,7 +27,7 @@ for(const method of ['sole','fuoco']){const [s,r]=fresh();tech.discover('evapora
  }a(Math.abs(r.salt-60)<1e-8);a(Math.abs(work-(method==='sole'?120:300))<1e-8);a(Math.abs(wood-r.wood-(method==='sole'?0:80))<1e-8);a.equal(r.ecology.deposits.sale.stock,0);
 }
 {const [s,r]=fresh();tech.discover('evaporazione-sale',s);r.saltProduction={method:'fuoco',priority:1};r.wood=0;a.equal(e.produce(r,1,100,s).workUsed,0);a.equal(e.ensure(r).production.active,null);r.saltProduction.priority=0;a.equal(e.productionDemand(r,1,s),0);}
-for(const [weather,solar,fire] of [[{temperatureC:25,relativeHumidityPct:40,precipitationMm:0},1,1],[{temperatureC:2,relativeHumidityPct:60,precipitationMm:0},.4,.9],[{temperatureC:15,relativeHumidityPct:95,precipitationMm:9},.15,.75]])for(const method of ['sole','fuoco']){const [s,r]=fresh();s.environment=weather;tech.discover('evaporazione-sale',s);r.saltProduction={method,priority:1};e.produce(r,1,1,s);const finish=method==='sole'?11:2;e.step(r,finish,s);e.produce(r,finish,method==='sole'?.2:2,s);a(Math.abs(r.salt-.6*(method==='sole'?solar:fire))<1e-8);}
+for(const [weather,solar,fire] of [[{temperatureC:25,relativeHumidityPct:40,precipitationMm:0},1,1],[{temperatureC:2,relativeHumidityPct:60,precipitationMm:0},.4,.9],[{temperatureC:15,relativeHumidityPct:99,precipitationMm:9},.15,.75]])for(const method of ['sole','fuoco']){const [s,r]=fresh();s.environment=weather;tech.discover('evaporazione-sale',s);r.saltProduction={method,priority:1};e.produce(r,1,1,s);const finish=method==='sole'?11:2;e.step(r,finish,s);e.produce(r,finish,method==='sole'?.2:2,s);a(Math.abs(r.salt-.6*(method==='sole'?solar:fire))<1e-8);}
 console.log('PASS 4: 200 lotti per fasi, costi e rese climatiche invariati');
 // 5. Coorti reali: nessuna duplicazione e rispetto del divieto culturale.
 ctx.WORK_NAMES=['raccolta','caccia','artigianato','estrazione','allevamento','coltivazione','pesca'];
@@ -39,7 +39,51 @@ console.log('PASS 5: WorkEngine/WorkCohorts reali, rollback insufficienza, divie
 // 6. Catalogo: le altre 90 schede restano byte-equivalenti come oggetti JSON.
 const cp=require('node:child_process');const file='ModularizzazioneFase5/src/02-script.htmlpart';
 const read=s=>JSON.parse(s.match(/>([\s\S]*)<\/script>/)[1]);const old=read(cp.execFileSync('git',['show','a6fc468:'+file],{encoding:'utf8',maxBuffer:10e6}));const now=read(fs.readFileSync(path.resolve(__dirname,'../src/02-script.htmlpart'),'utf8'));
-const saltIDs=new Set(['sale-tracce-acqua','sale-prove-acqua','sale-residuo-prove','sale-procedimento','sale-nuova-pratica']);a.equal(now.catalog.events.length,95);a.deepEqual(now.catalog.events.filter(x=>!saltIDs.has(x.id)),old.catalog.events.filter(x=>!saltIDs.has(x.id)));a.equal(now.technologies.technologies.filter(t=>t.id==='evaporazione-sale').length,1);
-console.log('PASS 6: 95 eventi preservati, 90 invariati, unica nuova conoscenza');
+const saltIDs=new Set(['sale-tracce-acqua','sale-prove-acqua','sale-residuo-prove','sale-procedimento','sale-nuova-pratica']);a.equal(now.catalog.events.length,99);a.deepEqual(now.catalog.events.filter(x=>!saltIDs.has(x.id)&&!x.id.startsWith('prime-abitazioni-')),old.catalog.events.filter(x=>!saltIDs.has(x.id)&&!x.id.startsWith('prime-abitazioni-')));a.equal(now.technologies.technologies.filter(t=>t.id==='evaporazione-sale').length,1);
+console.log('PASS 6: 99 eventi; esclusi dal confronto i 4 inneschi e 4 informative RICERCA-03; altre catene invariate');
 
-const lab='ModularizzazioneFase5/src/gioco/runtime/188-metricsengine.jsfrag';a.equal(fs.readFileSync(path.resolve(__dirname,'../../',lab),'utf8').split('function expeditionPhaseText')[1],cp.execFileSync('git',['show','a6fc468:'+lab],{encoding:'utf8',maxBuffer:10e6}).split('function expeditionPhaseText')[1]);console.log('PASS logica DEV invariata; viste delle scorte escluse dal confronto');
+// Le viste di ricerca e i comandi DEV hanno test dedicati: confrontare qui le funzioni preesistenti non coinvolte.
+// developerChainPanel è ora coperto dai test del clic e delle guardie UI; le altre funzioni restano confrontate integralmente.
+const withoutResearchView=s=>s.replace(/function developerChainPanel\(\)\{[\s\S]*?\n\}\n(?=const devStockLabels)/,'').replace("'research-active':'Ricerca progressiva autorizzata','research-paused':'Ricerca disponibile, non autorizzata o sospesa',",'').replace(/<details><summary>Ricerca progressiva · diagnostica DEV<\/summary>[\s\S]*?<\/details>/,'');
+// SAVE-02B: solo le otto sostituzioni autorizzate della migrazione SAVE-01C.
+const lab='ModularizzazioneFase5/src/gioco/runtime/188-metricsengine.jsfrag';
+let expected=withoutResearchView(cp.execFileSync('git',['show','a6fc468:'+lab],{encoding:'utf8',maxBuffer:10e6})).split('function expeditionPhaseText')[1];
+const persistenceChanges=[
+  [
+    "function applyDevResource(){",
+    "function applyDevResource(...args){return PersistenceFlow.sync(applyDevResourceFlow(...args));}\nfunction applyDevResourceAsync(...args){return OrdinaryCommands.run('applyDevResource',()=>applyDevResourceFlow(...args));}\nfunction* applyDevResourceFlow(){"
+  ],
+  [
+    " if(!ProjectCenter.persist(next))return 'Salvataggio non riuscito. Nessuna scorta modificata.';",
+    " if(!(yield {state:next,operation:'dev-resource'}))return 'Salvataggio non riuscito. Nessuna scorta modificata.';"
+  ],
+  [
+    "function devCommit(){save(true);renderAll();devControls();}",
+    "function devCommit(...args){return PersistenceFlow.sync(devCommitFlow(...args));}\nfunction devCommitAsync(...args){return OrdinaryCommands.run('devCommit',()=>devCommitFlow(...args));}\nfunction* devCommitFlow(){if(!(yield* ordinarySaveFlow(true)))return false;renderAll();devControls();}"
+  ],
+  [
+    "function applyDeveloperSetup(initializing=false){",
+    "function applyDeveloperSetup(...args){return PersistenceFlow.sync(applyDeveloperSetupFlow(...args));}\nfunction applyDeveloperSetupAsync(...args){return OrdinaryCommands.run('applyDeveloperSetup',()=>applyDeveloperSetupFlow(...args));}\nfunction* applyDeveloperSetupFlow(initializing=false){"
+  ],
+  [
+    " if(!initializing){renderAll();save(true);}return true;",
+    " if(!initializing){if(!(yield* ordinarySaveFlow(true)))return false;renderAll();}return true;"
+  ],
+  [
+    "document.getElementById('devSetupScreen').addEventListener('click',e=>{",
+    "document.getElementById('devSetupScreen').addEventListener('click',async e=>{"
+  ],
+  [
+    "||!applyDeveloperSetup())return;closeDeveloperSetup();",
+    "||!(await applyDeveloperSetupAsync(false)))return;closeDeveloperSetup();"
+  ],
+  [
+    "   const p=JSON.parse(await file.text());",
+    "   const p=JSON.parse(Operations.requireIdle(await file.text()));"
+  ]
+];
+// A10: esclusivamente due letture del pannello DEV, senza modifiche operative.
+persistenceChanges.push(['const t=TechnologyEngine.ensure(id);','const t=TechnologyEngine.read(id);'],['!!TechnologyEngine.ensure(k)?.discovered','TechnologyEngine.known(k)']);
+for(const [before,after] of persistenceChanges){a.equal(expected.split(before).length,2,'Sostituzione storica non univoca');expected=expected.replace(before,after);}
+a.equal(withoutResearchView(fs.readFileSync(path.resolve(__dirname,'../../',lab),'utf8')).split('function expeditionPhaseText')[1],expected);
+console.log('PASS confronto storico: otto sostituzioni SAVE-01C e due letture A10; resto del codice invariato');

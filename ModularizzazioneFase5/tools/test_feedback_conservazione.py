@@ -8,6 +8,7 @@ import json
 import tempfile
 import threading
 from playwright.sync_api import sync_playwright
+from browser_operation_wait import OPERATION_WAIT_JS
 
 ROOT=Path(__file__).resolve().parents[1]
 MANIFEST=json.loads((ROOT/'manifest.json').read_text())
@@ -17,6 +18,7 @@ threading.Thread(target=server.serve_forever,daemon=True).start()
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
     context=browser.new_context(accept_downloads=True)
+    context.add_init_script(OPERATION_WAIT_JS)
     candidate_bytes=HTML.read_bytes()
     def route_candidate(route):
         if route.request.url.startswith('http://127.0.0.1:'):
@@ -29,6 +31,7 @@ with sync_playwright() as pw:
     page.on('pageerror',lambda error:errors.append(str(error)))
     page.on('dialog',lambda dialog:dialog.accept())
     page.goto(f'http://127.0.0.1:{server.server_port}/{HTML.name}')
+    page.wait_for_function("() => window.MioCivShell?.status().gameReady && window.MioCivShell?.status().editorReady && !window.MioCivOperations.status().busy")
     game=page.frame(name='gameFrame')
     assert game
     # Opening stock fixture only. Every subsequent mutation uses the ordinary UI.
@@ -108,12 +111,13 @@ with sync_playwright() as pw:
         page.on('pageerror',lambda error:errors.append(str(error)))
         page.on('dialog',lambda dialog:dialog.accept())
         page.goto(url,wait_until='commit')
-        page.wait_for_function("() => window.MioCivShell?.status().gameReady && window.MioCivShell?.status().editorReady",polling=100)
+        page.wait_for_function("() => window.MioCivShell?.status().gameReady && window.MioCivShell?.status().editorReady && !window.MioCivOperations.status().busy",polling=100)
         game=page.frame(name='gameFrame')
         assert game
         assert game.evaluate(read)==before,label
         if game.locator('#menuContinue').is_visible():
             game.locator('#menuContinue').click()
+            game.wait_for_function('!parent.MioCivOperations.status().busy')
         print('PASS persistente',label,before['day'],flush=True)
     for iteration in range(700):
         before=game.evaluate(read)
@@ -123,22 +127,22 @@ with sync_playwright() as pw:
         if before['active'] and 'active' not in saved:
             roundtrip('prova attiva')
             saved.add('active')
-        outcome=game.evaluate("""() => {
+        outcome=game.evaluate("""async () => {
           const visible=e=>e&&e.getClientRects().length;
           const tutorial=document.getElementById('tutorialSkip');
-          if(visible(tutorial)){tutorial.click();return {type:'tutorial'};}
+          if(visible(tutorial)){tutorial.click();await waitForMioCivOperation();return {type:'tutorial'};}
           const close=document.getElementById('closeModal');
-          if(visible(close)&&ui.modal!=='event'){close.click();return {type:'close'};}
+          if(visible(close)&&ui.modal!=='event'){close.click();await waitForMioCivOperation();return {type:'close'};}
           if(S.expeditionReports?.length){
             const b=document.querySelector('#ackExpedition,#continueExpedition');
-            if(b){b.click();return {type:'report'};}
+            if(b){b.click();await waitForMioCivOperation();return {type:'report'};}
           }
-          if(!S.pending){document.getElementById('dayBtn').click();return {type:'dawn'};}
+          if(!S.pending){document.getElementById('dayBtn').click();await waitForMioCivOperation();return {type:'dawn'};}
           const id=S.pending.eventId,kind=S.pending.kind;
           const ack=document.querySelector('[data-ack-discovery]');
           if(kind==='registry-discovery'&&visible(ack)){
             if(document.querySelector('[data-choice]'))throw Error('Scelta manuale in una scoperta');
-            ack.click();return {type:'discovery',id};
+            ack.click();await waitForMioCivOperation();return {type:'discovery',id};
           }
           const options=[...document.querySelectorAll('[data-choice]')].filter(visible);
           const event=S.unifiedCatalog.events.find(e=>e.id===id);
@@ -172,14 +176,14 @@ with sync_playwright() as pw:
                 available.filter(x=>['freshPlants','seedsGrains','milkDairy','rootsTubers'].includes(x.lot.category));
               const sample=(group.length?group:fallback).sort((a,b)=>b.lot.quality-a.lot.quality)[0];
               if(!sample)throw Error('Campione mancante '+category);
-              select.value='category:'+sample.lot.category;select.dispatchEvent(new Event('change',{bubbles:true}));
+              select.value='category:'+sample.lot.category;select.dispatchEvent(new Event('change',{bubbles:true}));await waitForMioCivOperation();
             }
-            button.click();
+            button.click();await waitForMioCivOperation();
             if(S.pending?.eventId===id)throw Error('Scelta rifiutata '+document.getElementById('toast').textContent);
             return {type:'choice',id,choice:pick.id,target};
           }
           if(!options.length)throw Error('Decisione senza opzioni '+id+' '+kind);
-          options[0].click();
+          options[0].click();await waitForMioCivOperation();
           if(S.pending?.eventId===id)throw Error('Decisione bloccata '+id);
           return {type:'other',id};
         }""")
@@ -209,8 +213,8 @@ with sync_playwright() as pw:
     # The next ordinary dawn cannot restart a fully known preservation chain.
     assert not final['active']
     roundtrip('tre tecniche')
-    assert game.evaluate("""() => {
-      document.getElementById('dayBtn').click();
+    assert game.evaluate("""async () => {
+      document.getElementById('dayBtn').click();await waitForMioCivOperation();
       return !S.pending?.eventId?.startsWith('conservazione-alimenti');
     }""")
     report={'fixture':True,'world':'excel','day':final['day'],'events':events,

@@ -1,0 +1,3134 @@
+{
+  "baseline": "94ef7b9e71d72be9d5a18a48ef2b74a636fb051e",
+  "seed": 12345,
+  "staticStudy": [
+    {
+      "complexity": 3,
+      "scenarios": [
+        {
+          "name": "40",
+          "version": "0.1.0",
+          "config": {
+            "mode": "experimental",
+            "quota": 0.1,
+            "learning": 0.75,
+            "exponent": 0.5,
+            "complexity": 3,
+            "threshold": 8,
+            "baseChance": 0.01,
+            "chanceGrowth": 0.005,
+            "maxChance": 0.35,
+            "fullWork": 0.5,
+            "skillLearningMin": 0.5,
+            "skillLearningMax": 1.5,
+            "skillDiscoveryMin": 0.75,
+            "skillDiscoveryMax": 1.25,
+            "wood": 0.3,
+            "material": 0.2,
+            "initialProgress": 1,
+            "availability": 1,
+            "concurrent": 1,
+            "population": 40,
+            "workforce": 0.65,
+            "professionShare": 0.1,
+            "skill": 38,
+            "horizon": 108000,
+            "events": [
+              2,
+              4,
+              6,
+              8
+            ]
+          },
+          "runs": 10000,
+          "seed": 12345,
+          "discovered": 10000,
+          "censored": 0,
+          "discoveryRate": 1,
+          "percentiles": {
+            "p10": 140,
+            "p50": 192,
+            "p90": 271,
+            "p99": 347
+          },
+          "meanObservedDays": 200.3225,
+          "meanWork": 52.08385000000003,
+          "meanWood": 15.625155000000008,
+          "meanMaterial": 10.416770000000005,
+          "workPerActiveDay": 0.26,
+          "progressPerActiveDay": 0.0572,
+          "events": [
+            {
+              "threshold": 2,
+              "rate": 1,
+              "meanDay": 35
+            },
+            {
+              "threshold": 4,
+              "rate": 1,
+              "meanDay": 70
+            },
+            {
+              "threshold": 6,
+              "rate": 1,
+              "meanDay": 105
+            },
+            {
+              "threshold": 8,
+              "rate": 0.897,
+              "meanDay": 140
+            }
+          ]
+        },
+        {
+          "name": "200",
+          "version": "0.1.0",
+          "config": {
+            "mode": "experimental",
+            "quota": 0.1,
+            "learning": 0.75,
+            "exponent": 0.5,
+            "complexity": 3,
+            "threshold": 8,
+            "baseChance": 0.01,
+            "chanceGrowth": 0.005,
+            "maxChance": 0.35,
+            "fullWork": 0.5,
+            "skillLearningMin": 0.5,
+            "skillLearningMax": 1.5,
+            "skillDiscoveryMin": 0.75,
+            "skillDiscoveryMax": 1.25,
+            "wood": 0.3,
+            "material": 0.2,
+            "initialProgress": 1,
+            "availability": 1,
+            "concurrent": 1,
+            "population": 200,
+            "workforce": 0.65,
+            "professionShare": 0.1,
+            "skill": 50,
+            "horizon": 108000,
+            "events": [
+              2,
+              4,
+              6,
+              8
+            ]
+          },
+          "runs": 10000,
+          "seed": 12345,
+          "discovered": 10000,
+          "censored": 0,
+          "discoveryRate": 1,
+          "percentiles": {
+            "p10": 32,
+            "p50": 49,
+            "p90": 74,
+            "p99": 97
+          },
+          "meanObservedDays": 51.3409,
+          "meanWork": 66.74317,
+          "meanWood": 20.022951000000003,
+          "meanMaterial": 13.348634000000002,
+          "workPerActiveDay": 1.3,
+          "progressPerActiveDay": 0.2850438562747845,
+          "events": [
+            {
+              "threshold": 2,
+              "rate": 1,
+              "meanDay": 8
+            },
+            {
+              "threshold": 4,
+              "rate": 1,
+              "meanDay": 15
+            },
+            {
+              "threshold": 6,
+              "rate": 1,
+              "meanDay": 22
+            },
+            {
+              "threshold": 8,
+              "rate": 0.9384,
+              "meanDay": 29
+            }
+          ]
+        },
+        {
+          "name": "1000",
+          "version": "0.1.0",
+          "config": {
+            "mode": "experimental",
+            "quota": 0.1,
+            "learning": 0.75,
+            "exponent": 0.5,
+            "complexity": 3,
+            "threshold": 8,
+            "baseChance": 0.01,
+            "chanceGrowth": 0.005,
+            "maxChance": 0.35,
+            "fullWork": 0.5,
+            "skillLearningMin": 0.5,
+            "skillLearningMax": 1.5,
+            "skillDiscoveryMin": 0.75,
+            "skillDiscoveryMax": 1.25,
+            "wood": 0.3,
+            "material": 0.2,
+            "initialProgress": 1,
+            "availability": 1,
+            "concurrent": 1,
+            "population": 1000,
+            "workforce": 0.65,
+            "professionShare": 0.1,
+            "skill": 65,
+            "horizon": 108000,
+            "events": [
+              2,
+              4,
+              6,
+              8
+            ]
+          },
+          "runs": 10000,
+          "seed": 12345,
+          "discovered": 10000,
+          "censored": 0,
+          "discoveryRate": 1,
+          "percentiles": {
+            "p10": 15,
+            "p50": 25,
+            "p90": 40,
+            "p99": 54
+          },
+          "meanObservedDays": 26.674,
+          "meanWork": 173.381,
+          "meanWood": 52.0143,
+          "meanMaterial": 34.6762,
+          "workPerActiveDay": 6.5,
+          "progressPerActiveDay": 0.7329840550789627,
+          "events": [
+            {
+              "threshold": 2,
+              "rate": 1,
+              "meanDay": 3
+            },
+            {
+              "threshold": 4,
+              "rate": 1,
+              "meanDay": 6
+            },
+            {
+              "threshold": 6,
+              "rate": 1,
+              "meanDay": 9
+            },
+            {
+              "threshold": 8,
+              "rate": 0.9703,
+              "meanDay": 11
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "complexity": 4,
+      "scenarios": [
+        {
+          "name": "40",
+          "version": "0.1.0",
+          "config": {
+            "mode": "experimental",
+            "quota": 0.1,
+            "learning": 0.75,
+            "exponent": 0.5,
+            "complexity": 4,
+            "threshold": 8,
+            "baseChance": 0.01,
+            "chanceGrowth": 0.005,
+            "maxChance": 0.35,
+            "fullWork": 0.5,
+            "skillLearningMin": 0.5,
+            "skillLearningMax": 1.5,
+            "skillDiscoveryMin": 0.75,
+            "skillDiscoveryMax": 1.25,
+            "wood": 0.3,
+            "material": 0.2,
+            "initialProgress": 1,
+            "availability": 1,
+            "concurrent": 1,
+            "population": 40,
+            "workforce": 0.65,
+            "professionShare": 0.1,
+            "skill": 38,
+            "horizon": 108000,
+            "events": [
+              2,
+              4,
+              6,
+              8
+            ]
+          },
+          "runs": 10000,
+          "seed": 12345,
+          "discovered": 10000,
+          "censored": 0,
+          "discoveryRate": 1,
+          "percentiles": {
+            "p10": 182,
+            "p50": 240,
+            "p90": 330,
+            "p99": 418
+          },
+          "meanObservedDays": 249.5892,
+          "meanWork": 64.89319200000014,
+          "meanWood": 19.467957600000044,
+          "meanMaterial": 12.97863840000003,
+          "workPerActiveDay": 0.26,
+          "progressPerActiveDay": 0.0429,
+          "events": [
+            {
+              "threshold": 2,
+              "rate": 1,
+              "meanDay": 47
+            },
+            {
+              "threshold": 4,
+              "rate": 1,
+              "meanDay": 94
+            },
+            {
+              "threshold": 6,
+              "rate": 1,
+              "meanDay": 140
+            },
+            {
+              "threshold": 8,
+              "rate": 0.8612,
+              "meanDay": 187
+            }
+          ]
+        },
+        {
+          "name": "200",
+          "version": "0.1.0",
+          "config": {
+            "mode": "experimental",
+            "quota": 0.1,
+            "learning": 0.75,
+            "exponent": 0.5,
+            "complexity": 4,
+            "threshold": 8,
+            "baseChance": 0.01,
+            "chanceGrowth": 0.005,
+            "maxChance": 0.35,
+            "fullWork": 0.5,
+            "skillLearningMin": 0.5,
+            "skillLearningMax": 1.5,
+            "skillDiscoveryMin": 0.75,
+            "skillDiscoveryMax": 1.25,
+            "wood": 0.3,
+            "material": 0.2,
+            "initialProgress": 1,
+            "availability": 1,
+            "concurrent": 1,
+            "population": 200,
+            "workforce": 0.65,
+            "professionShare": 0.1,
+            "skill": 50,
+            "horizon": 108000,
+            "events": [
+              2,
+              4,
+              6,
+              8
+            ]
+          },
+          "runs": 10000,
+          "seed": 12345,
+          "discovered": 10000,
+          "censored": 0,
+          "discoveryRate": 1,
+          "percentiles": {
+            "p10": 40,
+            "p50": 60,
+            "p90": 89,
+            "p99": 116
+          },
+          "meanObservedDays": 62.7745,
+          "meanWork": 81.60684999999981,
+          "meanWood": 24.482054999999942,
+          "meanMaterial": 16.321369999999963,
+          "workPerActiveDay": 1.3,
+          "progressPerActiveDay": 0.21378289220608837,
+          "events": [
+            {
+              "threshold": 2,
+              "rate": 1,
+              "meanDay": 10
+            },
+            {
+              "threshold": 4,
+              "rate": 1,
+              "meanDay": 19
+            },
+            {
+              "threshold": 6,
+              "rate": 1,
+              "meanDay": 29
+            },
+            {
+              "threshold": 8,
+              "rate": 0.9295,
+              "meanDay": 38
+            }
+          ]
+        },
+        {
+          "name": "1000",
+          "version": "0.1.0",
+          "config": {
+            "mode": "experimental",
+            "quota": 0.1,
+            "learning": 0.75,
+            "exponent": 0.5,
+            "complexity": 4,
+            "threshold": 8,
+            "baseChance": 0.01,
+            "chanceGrowth": 0.005,
+            "maxChance": 0.35,
+            "fullWork": 0.5,
+            "skillLearningMin": 0.5,
+            "skillLearningMax": 1.5,
+            "skillDiscoveryMin": 0.75,
+            "skillDiscoveryMax": 1.25,
+            "wood": 0.3,
+            "material": 0.2,
+            "initialProgress": 1,
+            "availability": 1,
+            "concurrent": 1,
+            "population": 1000,
+            "workforce": 0.65,
+            "professionShare": 0.1,
+            "skill": 65,
+            "horizon": 108000,
+            "events": [
+              2,
+              4,
+              6,
+              8
+            ]
+          },
+          "runs": 10000,
+          "seed": 12345,
+          "discovered": 10000,
+          "censored": 0,
+          "discoveryRate": 1,
+          "percentiles": {
+            "p10": 18,
+            "p50": 31,
+            "p90": 48,
+            "p99": 64
+          },
+          "meanObservedDays": 32.1379,
+          "meanWork": 208.89635,
+          "meanWood": 62.668904999999995,
+          "meanMaterial": 41.779270000000004,
+          "workPerActiveDay": 6.5,
+          "progressPerActiveDay": 0.549738041309222,
+          "events": [
+            {
+              "threshold": 2,
+              "rate": 1,
+              "meanDay": 4
+            },
+            {
+              "threshold": 4,
+              "rate": 1,
+              "meanDay": 8
+            },
+            {
+              "threshold": 6,
+              "rate": 1,
+              "meanDay": 11
+            },
+            {
+              "threshold": 8,
+              "rate": 0.9575,
+              "meanDay": 15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "complexity": 5,
+      "scenarios": [
+        {
+          "name": "40",
+          "version": "0.1.0",
+          "config": {
+            "mode": "experimental",
+            "quota": 0.1,
+            "learning": 0.75,
+            "exponent": 0.5,
+            "complexity": 5,
+            "threshold": 8,
+            "baseChance": 0.01,
+            "chanceGrowth": 0.005,
+            "maxChance": 0.35,
+            "fullWork": 0.5,
+            "skillLearningMin": 0.5,
+            "skillLearningMax": 1.5,
+            "skillDiscoveryMin": 0.75,
+            "skillDiscoveryMax": 1.25,
+            "wood": 0.3,
+            "material": 0.2,
+            "initialProgress": 1,
+            "availability": 1,
+            "concurrent": 1,
+            "population": 40,
+            "workforce": 0.65,
+            "professionShare": 0.1,
+            "skill": 38,
+            "horizon": 108000,
+            "events": [
+              2,
+              4,
+              6,
+              8
+            ]
+          },
+          "runs": 10000,
+          "seed": 12345,
+          "discovered": 10000,
+          "censored": 0,
+          "discoveryRate": 1,
+          "percentiles": {
+            "p10": 223,
+            "p50": 286,
+            "p90": 386,
+            "p99": 484
+          },
+          "meanObservedDays": 296.8261,
+          "meanWork": 77.17478599999964,
+          "meanWood": 23.15243579999989,
+          "meanMaterial": 15.434957199999928,
+          "workPerActiveDay": 0.26,
+          "progressPerActiveDay": 0.03432,
+          "events": [
+            {
+              "threshold": 2,
+              "rate": 1,
+              "meanDay": 59
+            },
+            {
+              "threshold": 4,
+              "rate": 1,
+              "meanDay": 117
+            },
+            {
+              "threshold": 6,
+              "rate": 1,
+              "meanDay": 175
+            },
+            {
+              "threshold": 8,
+              "rate": 0.8209,
+              "meanDay": 234
+            }
+          ]
+        },
+        {
+          "name": "200",
+          "version": "0.1.0",
+          "config": {
+            "mode": "experimental",
+            "quota": 0.1,
+            "learning": 0.75,
+            "exponent": 0.5,
+            "complexity": 5,
+            "threshold": 8,
+            "baseChance": 0.01,
+            "chanceGrowth": 0.005,
+            "maxChance": 0.35,
+            "fullWork": 0.5,
+            "skillLearningMin": 0.5,
+            "skillLearningMax": 1.5,
+            "skillDiscoveryMin": 0.75,
+            "skillDiscoveryMax": 1.25,
+            "wood": 0.3,
+            "material": 0.2,
+            "initialProgress": 1,
+            "availability": 1,
+            "concurrent": 1,
+            "population": 200,
+            "workforce": 0.65,
+            "professionShare": 0.1,
+            "skill": 50,
+            "horizon": 108000,
+            "events": [
+              2,
+              4,
+              6,
+              8
+            ]
+          },
+          "runs": 10000,
+          "seed": 12345,
+          "discovered": 10000,
+          "censored": 0,
+          "discoveryRate": 1,
+          "percentiles": {
+            "p10": 49,
+            "p50": 71,
+            "p90": 103,
+            "p99": 133
+          },
+          "meanObservedDays": 73.6501,
+          "meanWork": 95.74513000000022,
+          "meanWood": 28.723539000000066,
+          "meanMaterial": 19.149026000000045,
+          "workPerActiveDay": 1.3,
+          "progressPerActiveDay": 0.1710263137648707,
+          "events": [
+            {
+              "threshold": 2,
+              "rate": 1,
+              "meanDay": 12
+            },
+            {
+              "threshold": 4,
+              "rate": 1,
+              "meanDay": 24
+            },
+            {
+              "threshold": 6,
+              "rate": 1,
+              "meanDay": 36
+            },
+            {
+              "threshold": 8,
+              "rate": 0.9196,
+              "meanDay": 47
+            }
+          ]
+        },
+        {
+          "name": "1000",
+          "version": "0.1.0",
+          "config": {
+            "mode": "experimental",
+            "quota": 0.1,
+            "learning": 0.75,
+            "exponent": 0.5,
+            "complexity": 5,
+            "threshold": 8,
+            "baseChance": 0.01,
+            "chanceGrowth": 0.005,
+            "maxChance": 0.35,
+            "fullWork": 0.5,
+            "skillLearningMin": 0.5,
+            "skillLearningMax": 1.5,
+            "skillDiscoveryMin": 0.75,
+            "skillDiscoveryMax": 1.25,
+            "wood": 0.3,
+            "material": 0.2,
+            "initialProgress": 1,
+            "availability": 1,
+            "concurrent": 1,
+            "population": 1000,
+            "workforce": 0.65,
+            "professionShare": 0.1,
+            "skill": 65,
+            "horizon": 108000,
+            "events": [
+              2,
+              4,
+              6,
+              8
+            ]
+          },
+          "runs": 10000,
+          "seed": 12345,
+          "discovered": 10000,
+          "censored": 0,
+          "discoveryRate": 1,
+          "percentiles": {
+            "p10": 22,
+            "p50": 36,
+            "p90": 55,
+            "p99": 73
+          },
+          "meanObservedDays": 37.2325,
+          "meanWork": 242.01125,
+          "meanWood": 72.603375,
+          "meanMaterial": 48.40225,
+          "workPerActiveDay": 6.5,
+          "progressPerActiveDay": 0.4397904330473776,
+          "events": [
+            {
+              "threshold": 2,
+              "rate": 1,
+              "meanDay": 5
+            },
+            {
+              "threshold": 4,
+              "rate": 1,
+              "meanDay": 10
+            },
+            {
+              "threshold": 6,
+              "rate": 1,
+              "meanDay": 14
+            },
+            {
+              "threshold": 8,
+              "rate": 0.9466,
+              "meanDay": 19
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "complexity": 6,
+      "scenarios": [
+        {
+          "name": "40",
+          "version": "0.1.0",
+          "config": {
+            "mode": "experimental",
+            "quota": 0.1,
+            "learning": 0.75,
+            "exponent": 0.5,
+            "complexity": 6,
+            "threshold": 8,
+            "baseChance": 0.01,
+            "chanceGrowth": 0.005,
+            "maxChance": 0.35,
+            "fullWork": 0.5,
+            "skillLearningMin": 0.5,
+            "skillLearningMax": 1.5,
+            "skillDiscoveryMin": 0.75,
+            "skillDiscoveryMax": 1.25,
+            "wood": 0.3,
+            "material": 0.2,
+            "initialProgress": 1,
+            "availability": 1,
+            "concurrent": 1,
+            "population": 40,
+            "workforce": 0.65,
+            "professionShare": 0.1,
+            "skill": 38,
+            "horizon": 108000,
+            "events": [
+              2,
+              4,
+              6,
+              8
+            ]
+          },
+          "runs": 10000,
+          "seed": 12345,
+          "discovered": 10000,
+          "censored": 0,
+          "discoveryRate": 1,
+          "percentiles": {
+            "p10": 264,
+            "p50": 331,
+            "p90": 439,
+            "p99": 546
+          },
+          "meanObservedDays": 343.4032,
+          "meanWork": 89.28483200000005,
+          "meanWood": 26.785449600000018,
+          "meanMaterial": 17.85696640000001,
+          "workPerActiveDay": 0.26,
+          "progressPerActiveDay": 0.0286,
+          "events": [
+            {
+              "threshold": 2,
+              "rate": 1,
+              "meanDay": 70
+            },
+            {
+              "threshold": 4,
+              "rate": 1,
+              "meanDay": 140
+            },
+            {
+              "threshold": 6,
+              "rate": 1,
+              "meanDay": 210
+            },
+            {
+              "threshold": 8,
+              "rate": 0.7978,
+              "meanDay": 280
+            }
+          ]
+        },
+        {
+          "name": "200",
+          "version": "0.1.0",
+          "config": {
+            "mode": "experimental",
+            "quota": 0.1,
+            "learning": 0.75,
+            "exponent": 0.5,
+            "complexity": 6,
+            "threshold": 8,
+            "baseChance": 0.01,
+            "chanceGrowth": 0.005,
+            "maxChance": 0.35,
+            "fullWork": 0.5,
+            "skillLearningMin": 0.5,
+            "skillLearningMax": 1.5,
+            "skillDiscoveryMin": 0.75,
+            "skillDiscoveryMax": 1.25,
+            "wood": 0.3,
+            "material": 0.2,
+            "initialProgress": 1,
+            "availability": 1,
+            "concurrent": 1,
+            "population": 200,
+            "workforce": 0.65,
+            "professionShare": 0.1,
+            "skill": 50,
+            "horizon": 108000,
+            "events": [
+              2,
+              4,
+              6,
+              8
+            ]
+          },
+          "runs": 10000,
+          "seed": 12345,
+          "discovered": 10000,
+          "censored": 0,
+          "discoveryRate": 1,
+          "percentiles": {
+            "p10": 58,
+            "p50": 81,
+            "p90": 116,
+            "p99": 149
+          },
+          "meanObservedDays": 84.4825,
+          "meanWork": 109.82725000000059,
+          "meanWood": 32.94817500000018,
+          "meanMaterial": 21.965450000000118,
+          "workPerActiveDay": 1.3,
+          "progressPerActiveDay": 0.14252192813739226,
+          "events": [
+            {
+              "threshold": 2,
+              "rate": 1,
+              "meanDay": 15
+            },
+            {
+              "threshold": 4,
+              "rate": 1,
+              "meanDay": 29
+            },
+            {
+              "threshold": 6,
+              "rate": 1,
+              "meanDay": 43
+            },
+            {
+              "threshold": 8,
+              "rate": 0.9027,
+              "meanDay": 57
+            }
+          ]
+        },
+        {
+          "name": "1000",
+          "version": "0.1.0",
+          "config": {
+            "mode": "experimental",
+            "quota": 0.1,
+            "learning": 0.75,
+            "exponent": 0.5,
+            "complexity": 6,
+            "threshold": 8,
+            "baseChance": 0.01,
+            "chanceGrowth": 0.005,
+            "maxChance": 0.35,
+            "fullWork": 0.5,
+            "skillLearningMin": 0.5,
+            "skillLearningMax": 1.5,
+            "skillDiscoveryMin": 0.75,
+            "skillDiscoveryMax": 1.25,
+            "wood": 0.3,
+            "material": 0.2,
+            "initialProgress": 1,
+            "availability": 1,
+            "concurrent": 1,
+            "population": 1000,
+            "workforce": 0.65,
+            "professionShare": 0.1,
+            "skill": 65,
+            "horizon": 108000,
+            "events": [
+              2,
+              4,
+              6,
+              8
+            ]
+          },
+          "runs": 10000,
+          "seed": 12345,
+          "discovered": 10000,
+          "censored": 0,
+          "discoveryRate": 1,
+          "percentiles": {
+            "p10": 26,
+            "p50": 40,
+            "p90": 61,
+            "p99": 81
+          },
+          "meanObservedDays": 42.334,
+          "meanWork": 275.171,
+          "meanWood": 82.5513,
+          "meanMaterial": 55.0342,
+          "workPerActiveDay": 6.5,
+          "progressPerActiveDay": 0.36649202753948135,
+          "events": [
+            {
+              "threshold": 2,
+              "rate": 1,
+              "meanDay": 6
+            },
+            {
+              "threshold": 4,
+              "rate": 1,
+              "meanDay": 11
+            },
+            {
+              "threshold": 6,
+              "rate": 1,
+              "meanDay": 17
+            },
+            {
+              "threshold": 8,
+              "rate": 0.9575,
+              "meanDay": 22
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "complexity": 8,
+      "scenarios": [
+        {
+          "name": "40",
+          "version": "0.1.0",
+          "config": {
+            "mode": "experimental",
+            "quota": 0.1,
+            "learning": 0.75,
+            "exponent": 0.5,
+            "complexity": 8,
+            "threshold": 8,
+            "baseChance": 0.01,
+            "chanceGrowth": 0.005,
+            "maxChance": 0.35,
+            "fullWork": 0.5,
+            "skillLearningMin": 0.5,
+            "skillLearningMax": 1.5,
+            "skillDiscoveryMin": 0.75,
+            "skillDiscoveryMax": 1.25,
+            "wood": 0.3,
+            "material": 0.2,
+            "initialProgress": 1,
+            "availability": 1,
+            "concurrent": 1,
+            "population": 40,
+            "workforce": 0.65,
+            "professionShare": 0.1,
+            "skill": 38,
+            "horizon": 108000,
+            "events": [
+              2,
+              4,
+              6,
+              8
+            ]
+          },
+          "runs": 10000,
+          "seed": 12345,
+          "discovered": 10000,
+          "censored": 0,
+          "discoveryRate": 1,
+          "percentiles": {
+            "p10": 346,
+            "p50": 420,
+            "p90": 542,
+            "p99": 665
+          },
+          "meanObservedDays": 434.3852,
+          "meanWork": 112.94015199999996,
+          "meanWood": 33.882045599999984,
+          "meanMaterial": 22.58803039999999,
+          "workPerActiveDay": 0.26,
+          "progressPerActiveDay": 0.02145,
+          "events": [
+            {
+              "threshold": 2,
+              "rate": 1,
+              "meanDay": 94
+            },
+            {
+              "threshold": 4,
+              "rate": 1,
+              "meanDay": 187
+            },
+            {
+              "threshold": 6,
+              "rate": 1,
+              "meanDay": 280
+            },
+            {
+              "threshold": 8,
+              "rate": 0.7463,
+              "meanDay": 373
+            }
+          ]
+        },
+        {
+          "name": "200",
+          "version": "0.1.0",
+          "config": {
+            "mode": "experimental",
+            "quota": 0.1,
+            "learning": 0.75,
+            "exponent": 0.5,
+            "complexity": 8,
+            "threshold": 8,
+            "baseChance": 0.01,
+            "chanceGrowth": 0.005,
+            "maxChance": 0.35,
+            "fullWork": 0.5,
+            "skillLearningMin": 0.5,
+            "skillLearningMax": 1.5,
+            "skillDiscoveryMin": 0.75,
+            "skillDiscoveryMax": 1.25,
+            "wood": 0.3,
+            "material": 0.2,
+            "initialProgress": 1,
+            "availability": 1,
+            "concurrent": 1,
+            "population": 200,
+            "workforce": 0.65,
+            "professionShare": 0.1,
+            "skill": 50,
+            "horizon": 108000,
+            "events": [
+              2,
+              4,
+              6,
+              8
+            ]
+          },
+          "runs": 10000,
+          "seed": 12345,
+          "discovered": 10000,
+          "censored": 0,
+          "discoveryRate": 1,
+          "percentiles": {
+            "p10": 74,
+            "p50": 101,
+            "p90": 140,
+            "p99": 179
+          },
+          "meanObservedDays": 104.6542,
+          "meanWork": 136.05046000000047,
+          "meanWood": 40.81513800000014,
+          "meanMaterial": 27.2100920000001,
+          "workPerActiveDay": 1.3,
+          "progressPerActiveDay": 0.10689144610304419,
+          "events": [
+            {
+              "threshold": 2,
+              "rate": 1,
+              "meanDay": 19
+            },
+            {
+              "threshold": 4,
+              "rate": 1,
+              "meanDay": 38
+            },
+            {
+              "threshold": 6,
+              "rate": 1,
+              "meanDay": 57
+            },
+            {
+              "threshold": 8,
+              "rate": 0.8815,
+              "meanDay": 75
+            }
+          ]
+        },
+        {
+          "name": "1000",
+          "version": "0.1.0",
+          "config": {
+            "mode": "experimental",
+            "quota": 0.1,
+            "learning": 0.75,
+            "exponent": 0.5,
+            "complexity": 8,
+            "threshold": 8,
+            "baseChance": 0.01,
+            "chanceGrowth": 0.005,
+            "maxChance": 0.35,
+            "fullWork": 0.5,
+            "skillLearningMin": 0.5,
+            "skillLearningMax": 1.5,
+            "skillDiscoveryMin": 0.75,
+            "skillDiscoveryMax": 1.25,
+            "wood": 0.3,
+            "material": 0.2,
+            "initialProgress": 1,
+            "availability": 1,
+            "concurrent": 1,
+            "population": 1000,
+            "workforce": 0.65,
+            "professionShare": 0.1,
+            "skill": 65,
+            "horizon": 108000,
+            "events": [
+              2,
+              4,
+              6,
+              8
+            ]
+          },
+          "runs": 10000,
+          "seed": 12345,
+          "discovered": 10000,
+          "censored": 0,
+          "discoveryRate": 1,
+          "percentiles": {
+            "p10": 32,
+            "p50": 49,
+            "p90": 74,
+            "p99": 97
+          },
+          "meanObservedDays": 51.5145,
+          "meanWork": 334.84425,
+          "meanWood": 100.453275,
+          "meanMaterial": 66.96885,
+          "workPerActiveDay": 6.5,
+          "progressPerActiveDay": 0.274869020654611,
+          "events": [
+            {
+              "threshold": 2,
+              "rate": 1,
+              "meanDay": 8
+            },
+            {
+              "threshold": 4,
+              "rate": 1,
+              "meanDay": 15
+            },
+            {
+              "threshold": 6,
+              "rate": 1,
+              "meanDay": 22
+            },
+            {
+              "threshold": 8,
+              "rate": 0.934,
+              "meanDay": 30
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "eventStudy": {
+    "version": "0.1.0",
+    "runs": 10000,
+    "seed": 12345,
+    "policies": [
+      {
+        "name": "A",
+        "events": [
+          2,
+          4,
+          6,
+          8
+        ],
+        "gap": 0,
+        "scenarios": [
+          {
+            "name": "40",
+            "eventDiagnostics": {
+              "gap": 0,
+              "countDistribution": [
+                {
+                  "events": 0,
+                  "count": 0,
+                  "rate": 0
+                },
+                {
+                  "events": 1,
+                  "count": 0,
+                  "rate": 0
+                },
+                {
+                  "events": 2,
+                  "count": 0,
+                  "rate": 0
+                },
+                {
+                  "events": 3,
+                  "count": 1791,
+                  "rate": 0.1791
+                },
+                {
+                  "events": 4,
+                  "count": 8209,
+                  "rate": 0.8209
+                }
+              ],
+              "meanEvents": 3.8209,
+              "noNoticeRate": 0,
+              "discoveredWithoutNoticeRate": 0,
+              "firstNotice": {
+                "samples": 10000,
+                "p10": 59,
+                "p50": 59,
+                "p90": 59
+              },
+              "lastNotice": {
+                "samples": 10000,
+                "p10": 175,
+                "p50": 234,
+                "p90": 234
+              },
+              "betweenNotices": {
+                "samples": 28209,
+                "p10": 58,
+                "p50": 58,
+                "p90": 59
+              },
+              "lastNoticeToDiscovery": {
+                "samples": 10000,
+                "p10": 17,
+                "p50": 56,
+                "p90": 152
+              },
+              "suppressed": 0,
+              "reached": 38209
+            },
+            "version": "0.1.0",
+            "config": {
+              "mode": "experimental",
+              "quota": 0.1,
+              "learning": 0.75,
+              "exponent": 0.5,
+              "complexity": 5,
+              "threshold": 8,
+              "baseChance": 0.01,
+              "chanceGrowth": 0.005,
+              "maxChance": 0.35,
+              "fullWork": 0.5,
+              "skillLearningMin": 0.5,
+              "skillLearningMax": 1.5,
+              "skillDiscoveryMin": 0.75,
+              "skillDiscoveryMax": 1.25,
+              "wood": 0.3,
+              "material": 0.2,
+              "initialProgress": 1,
+              "availability": 1,
+              "concurrent": 1,
+              "population": 40,
+              "workforce": 0.65,
+              "professionShare": 0.1,
+              "skill": 38,
+              "horizon": 108000,
+              "events": [
+                2,
+                4,
+                6,
+                8
+              ]
+            },
+            "runs": 10000,
+            "seed": 12345,
+            "discovered": 10000,
+            "censored": 0,
+            "discoveryRate": 1,
+            "percentiles": {
+              "p10": 223,
+              "p50": 286,
+              "p90": 386,
+              "p99": 484
+            },
+            "meanObservedDays": 296.8261,
+            "meanWork": 77.17478599999964,
+            "meanWood": 23.15243579999989,
+            "meanMaterial": 15.434957199999928,
+            "workPerActiveDay": 0.26,
+            "progressPerActiveDay": 0.03432,
+            "events": [
+              {
+                "threshold": 2,
+                "rate": 1,
+                "meanDay": 59
+              },
+              {
+                "threshold": 4,
+                "rate": 1,
+                "meanDay": 117
+              },
+              {
+                "threshold": 6,
+                "rate": 1,
+                "meanDay": 175
+              },
+              {
+                "threshold": 8,
+                "rate": 0.8209,
+                "meanDay": 234
+              }
+            ]
+          },
+          {
+            "name": "200",
+            "eventDiagnostics": {
+              "gap": 0,
+              "countDistribution": [
+                {
+                  "events": 0,
+                  "count": 0,
+                  "rate": 0
+                },
+                {
+                  "events": 1,
+                  "count": 0,
+                  "rate": 0
+                },
+                {
+                  "events": 2,
+                  "count": 0,
+                  "rate": 0
+                },
+                {
+                  "events": 3,
+                  "count": 804,
+                  "rate": 0.0804
+                },
+                {
+                  "events": 4,
+                  "count": 9196,
+                  "rate": 0.9196
+                }
+              ],
+              "meanEvents": 3.9196,
+              "noNoticeRate": 0,
+              "discoveredWithoutNoticeRate": 0,
+              "firstNotice": {
+                "samples": 10000,
+                "p10": 12,
+                "p50": 12,
+                "p90": 12
+              },
+              "lastNotice": {
+                "samples": 10000,
+                "p10": 47,
+                "p50": 47,
+                "p90": 47
+              },
+              "betweenNotices": {
+                "samples": 29196,
+                "p10": 11,
+                "p50": 12,
+                "p90": 12
+              },
+              "lastNoticeToDiscovery": {
+                "samples": 10000,
+                "p10": 6,
+                "p50": 24,
+                "p90": 56
+              },
+              "suppressed": 0,
+              "reached": 39196
+            },
+            "version": "0.1.0",
+            "config": {
+              "mode": "experimental",
+              "quota": 0.1,
+              "learning": 0.75,
+              "exponent": 0.5,
+              "complexity": 5,
+              "threshold": 8,
+              "baseChance": 0.01,
+              "chanceGrowth": 0.005,
+              "maxChance": 0.35,
+              "fullWork": 0.5,
+              "skillLearningMin": 0.5,
+              "skillLearningMax": 1.5,
+              "skillDiscoveryMin": 0.75,
+              "skillDiscoveryMax": 1.25,
+              "wood": 0.3,
+              "material": 0.2,
+              "initialProgress": 1,
+              "availability": 1,
+              "concurrent": 1,
+              "population": 200,
+              "workforce": 0.65,
+              "professionShare": 0.1,
+              "skill": 50,
+              "horizon": 108000,
+              "events": [
+                2,
+                4,
+                6,
+                8
+              ]
+            },
+            "runs": 10000,
+            "seed": 12345,
+            "discovered": 10000,
+            "censored": 0,
+            "discoveryRate": 1,
+            "percentiles": {
+              "p10": 49,
+              "p50": 71,
+              "p90": 103,
+              "p99": 133
+            },
+            "meanObservedDays": 73.6501,
+            "meanWork": 95.74513000000022,
+            "meanWood": 28.723539000000066,
+            "meanMaterial": 19.149026000000045,
+            "workPerActiveDay": 1.3,
+            "progressPerActiveDay": 0.1710263137648707,
+            "events": [
+              {
+                "threshold": 2,
+                "rate": 1,
+                "meanDay": 12
+              },
+              {
+                "threshold": 4,
+                "rate": 1,
+                "meanDay": 24
+              },
+              {
+                "threshold": 6,
+                "rate": 1,
+                "meanDay": 36
+              },
+              {
+                "threshold": 8,
+                "rate": 0.9196,
+                "meanDay": 47
+              }
+            ]
+          },
+          {
+            "name": "1000",
+            "eventDiagnostics": {
+              "gap": 0,
+              "countDistribution": [
+                {
+                  "events": 0,
+                  "count": 0,
+                  "rate": 0
+                },
+                {
+                  "events": 1,
+                  "count": 0,
+                  "rate": 0
+                },
+                {
+                  "events": 2,
+                  "count": 0,
+                  "rate": 0
+                },
+                {
+                  "events": 3,
+                  "count": 534,
+                  "rate": 0.0534
+                },
+                {
+                  "events": 4,
+                  "count": 9466,
+                  "rate": 0.9466
+                }
+              ],
+              "meanEvents": 3.9466,
+              "noNoticeRate": 0,
+              "discoveredWithoutNoticeRate": 0,
+              "firstNotice": {
+                "samples": 10000,
+                "p10": 5,
+                "p50": 5,
+                "p90": 5
+              },
+              "lastNotice": {
+                "samples": 10000,
+                "p10": 19,
+                "p50": 19,
+                "p90": 19
+              },
+              "betweenNotices": {
+                "samples": 29466,
+                "p10": 4,
+                "p50": 5,
+                "p90": 5
+              },
+              "lastNoticeToDiscovery": {
+                "samples": 10000,
+                "p10": 4,
+                "p50": 17,
+                "p90": 36
+              },
+              "suppressed": 0,
+              "reached": 39466
+            },
+            "version": "0.1.0",
+            "config": {
+              "mode": "experimental",
+              "quota": 0.1,
+              "learning": 0.75,
+              "exponent": 0.5,
+              "complexity": 5,
+              "threshold": 8,
+              "baseChance": 0.01,
+              "chanceGrowth": 0.005,
+              "maxChance": 0.35,
+              "fullWork": 0.5,
+              "skillLearningMin": 0.5,
+              "skillLearningMax": 1.5,
+              "skillDiscoveryMin": 0.75,
+              "skillDiscoveryMax": 1.25,
+              "wood": 0.3,
+              "material": 0.2,
+              "initialProgress": 1,
+              "availability": 1,
+              "concurrent": 1,
+              "population": 1000,
+              "workforce": 0.65,
+              "professionShare": 0.1,
+              "skill": 65,
+              "horizon": 108000,
+              "events": [
+                2,
+                4,
+                6,
+                8
+              ]
+            },
+            "runs": 10000,
+            "seed": 12345,
+            "discovered": 10000,
+            "censored": 0,
+            "discoveryRate": 1,
+            "percentiles": {
+              "p10": 22,
+              "p50": 36,
+              "p90": 55,
+              "p99": 73
+            },
+            "meanObservedDays": 37.2325,
+            "meanWork": 242.01125,
+            "meanWood": 72.603375,
+            "meanMaterial": 48.40225,
+            "workPerActiveDay": 6.5,
+            "progressPerActiveDay": 0.4397904330473776,
+            "events": [
+              {
+                "threshold": 2,
+                "rate": 1,
+                "meanDay": 5
+              },
+              {
+                "threshold": 4,
+                "rate": 1,
+                "meanDay": 10
+              },
+              {
+                "threshold": 6,
+                "rate": 1,
+                "meanDay": 14
+              },
+              {
+                "threshold": 8,
+                "rate": 0.9466,
+                "meanDay": 19
+              }
+            ]
+          },
+          {
+            "name": "10000",
+            "eventDiagnostics": {
+              "gap": 0,
+              "countDistribution": [
+                {
+                  "events": 0,
+                  "count": 0,
+                  "rate": 0
+                },
+                {
+                  "events": 1,
+                  "count": 0,
+                  "rate": 0
+                },
+                {
+                  "events": 2,
+                  "count": 0,
+                  "rate": 0
+                },
+                {
+                  "events": 3,
+                  "count": 411,
+                  "rate": 0.0411
+                },
+                {
+                  "events": 4,
+                  "count": 9589,
+                  "rate": 0.9589
+                }
+              ],
+              "meanEvents": 3.9589,
+              "noNoticeRate": 0,
+              "discoveredWithoutNoticeRate": 0,
+              "firstNotice": {
+                "samples": 10000,
+                "p10": 2,
+                "p50": 2,
+                "p90": 2
+              },
+              "lastNotice": {
+                "samples": 10000,
+                "p10": 6,
+                "p50": 6,
+                "p90": 6
+              },
+              "betweenNotices": {
+                "samples": 29589,
+                "p10": 1,
+                "p50": 1,
+                "p90": 2
+              },
+              "lastNoticeToDiscovery": {
+                "samples": 10000,
+                "p10": 2,
+                "p50": 9,
+                "p90": 19
+              },
+              "suppressed": 0,
+              "reached": 39589
+            },
+            "version": "0.1.0",
+            "config": {
+              "mode": "experimental",
+              "quota": 0.1,
+              "learning": 0.75,
+              "exponent": 0.5,
+              "complexity": 5,
+              "threshold": 8,
+              "baseChance": 0.01,
+              "chanceGrowth": 0.005,
+              "maxChance": 0.35,
+              "fullWork": 0.5,
+              "skillLearningMin": 0.5,
+              "skillLearningMax": 1.5,
+              "skillDiscoveryMin": 0.75,
+              "skillDiscoveryMax": 1.25,
+              "wood": 0.3,
+              "material": 0.2,
+              "initialProgress": 1,
+              "availability": 1,
+              "concurrent": 1,
+              "population": 10000,
+              "workforce": 0.65,
+              "professionShare": 0.1,
+              "skill": 80,
+              "horizon": 108000,
+              "events": [
+                2,
+                4,
+                6,
+                8
+              ]
+            },
+            "runs": 10000,
+            "seed": 12345,
+            "discovered": 10000,
+            "censored": 0,
+            "discoveryRate": 1,
+            "percentiles": {
+              "p10": 8,
+              "p50": 15,
+              "p90": 25,
+              "p99": 34
+            },
+            "meanObservedDays": 16.0938,
+            "meanWork": 1046.097,
+            "meanWood": 313.8291,
+            "meanMaterial": 209.2194,
+            "workPerActiveDay": 65,
+            "progressPerActiveDay": 1.5721402609182171,
+            "events": [
+              {
+                "threshold": 2,
+                "rate": 1,
+                "meanDay": 2
+              },
+              {
+                "threshold": 4,
+                "rate": 1,
+                "meanDay": 3
+              },
+              {
+                "threshold": 6,
+                "rate": 1,
+                "meanDay": 4
+              },
+              {
+                "threshold": 8,
+                "rate": 0.9589,
+                "meanDay": 6
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "C",
+        "events": [
+          1.5,
+          3.5,
+          5.5,
+          7.5
+        ],
+        "gap": 7,
+        "scenarios": [
+          {
+            "name": "40",
+            "eventDiagnostics": {
+              "gap": 7,
+              "countDistribution": [
+                {
+                  "events": 0,
+                  "count": 0,
+                  "rate": 0
+                },
+                {
+                  "events": 1,
+                  "count": 0,
+                  "rate": 0
+                },
+                {
+                  "events": 2,
+                  "count": 0,
+                  "rate": 0
+                },
+                {
+                  "events": 3,
+                  "count": 801,
+                  "rate": 0.0801
+                },
+                {
+                  "events": 4,
+                  "count": 9199,
+                  "rate": 0.9199
+                }
+              ],
+              "meanEvents": 3.9199,
+              "noNoticeRate": 0,
+              "discoveredWithoutNoticeRate": 0,
+              "firstNotice": {
+                "samples": 10000,
+                "p10": 44,
+                "p50": 44,
+                "p90": 44
+              },
+              "lastNotice": {
+                "samples": 10000,
+                "p10": 219,
+                "p50": 219,
+                "p90": 219
+              },
+              "betweenNotices": {
+                "samples": 29199,
+                "p10": 58,
+                "p50": 58,
+                "p90": 59
+              },
+              "lastNoticeToDiscovery": {
+                "samples": 10000,
+                "p10": 16,
+                "p50": 67,
+                "p90": 167
+              },
+              "suppressed": 0,
+              "reached": 39199
+            },
+            "version": "0.1.0",
+            "config": {
+              "mode": "experimental",
+              "quota": 0.1,
+              "learning": 0.75,
+              "exponent": 0.5,
+              "complexity": 5,
+              "threshold": 8,
+              "baseChance": 0.01,
+              "chanceGrowth": 0.005,
+              "maxChance": 0.35,
+              "fullWork": 0.5,
+              "skillLearningMin": 0.5,
+              "skillLearningMax": 1.5,
+              "skillDiscoveryMin": 0.75,
+              "skillDiscoveryMax": 1.25,
+              "wood": 0.3,
+              "material": 0.2,
+              "initialProgress": 1,
+              "availability": 1,
+              "concurrent": 1,
+              "population": 40,
+              "workforce": 0.65,
+              "professionShare": 0.1,
+              "skill": 38,
+              "horizon": 108000,
+              "events": [
+                1.5,
+                3.5,
+                5.5,
+                7.5
+              ]
+            },
+            "runs": 10000,
+            "seed": 12345,
+            "discovered": 10000,
+            "censored": 0,
+            "discoveryRate": 1,
+            "percentiles": {
+              "p10": 223,
+              "p50": 286,
+              "p90": 386,
+              "p99": 484
+            },
+            "meanObservedDays": 296.8261,
+            "meanWork": 77.17478599999964,
+            "meanWood": 23.15243579999989,
+            "meanMaterial": 15.434957199999928,
+            "workPerActiveDay": 0.26,
+            "progressPerActiveDay": 0.03432,
+            "events": [
+              {
+                "threshold": 1.5,
+                "rate": 1,
+                "meanDay": 44
+              },
+              {
+                "threshold": 3.5,
+                "rate": 1,
+                "meanDay": 102
+              },
+              {
+                "threshold": 5.5,
+                "rate": 1,
+                "meanDay": 161
+              },
+              {
+                "threshold": 7.5,
+                "rate": 0.9199,
+                "meanDay": 219
+              }
+            ]
+          },
+          {
+            "name": "200",
+            "eventDiagnostics": {
+              "gap": 7,
+              "countDistribution": [
+                {
+                  "events": 0,
+                  "count": 0,
+                  "rate": 0
+                },
+                {
+                  "events": 1,
+                  "count": 0,
+                  "rate": 0
+                },
+                {
+                  "events": 2,
+                  "count": 0,
+                  "rate": 0
+                },
+                {
+                  "events": 3,
+                  "count": 437,
+                  "rate": 0.0437
+                },
+                {
+                  "events": 4,
+                  "count": 9563,
+                  "rate": 0.9563
+                }
+              ],
+              "meanEvents": 3.9563,
+              "noNoticeRate": 0,
+              "discoveredWithoutNoticeRate": 0,
+              "firstNotice": {
+                "samples": 10000,
+                "p10": 9,
+                "p50": 9,
+                "p90": 9
+              },
+              "lastNotice": {
+                "samples": 10000,
+                "p10": 44,
+                "p50": 44,
+                "p90": 44
+              },
+              "betweenNotices": {
+                "samples": 29563,
+                "p10": 11,
+                "p50": 12,
+                "p90": 12
+              },
+              "lastNoticeToDiscovery": {
+                "samples": 10000,
+                "p10": 7,
+                "p50": 27,
+                "p90": 59
+              },
+              "suppressed": 0,
+              "reached": 39563
+            },
+            "version": "0.1.0",
+            "config": {
+              "mode": "experimental",
+              "quota": 0.1,
+              "learning": 0.75,
+              "exponent": 0.5,
+              "complexity": 5,
+              "threshold": 8,
+              "baseChance": 0.01,
+              "chanceGrowth": 0.005,
+              "maxChance": 0.35,
+              "fullWork": 0.5,
+              "skillLearningMin": 0.5,
+              "skillLearningMax": 1.5,
+              "skillDiscoveryMin": 0.75,
+              "skillDiscoveryMax": 1.25,
+              "wood": 0.3,
+              "material": 0.2,
+              "initialProgress": 1,
+              "availability": 1,
+              "concurrent": 1,
+              "population": 200,
+              "workforce": 0.65,
+              "professionShare": 0.1,
+              "skill": 50,
+              "horizon": 108000,
+              "events": [
+                1.5,
+                3.5,
+                5.5,
+                7.5
+              ]
+            },
+            "runs": 10000,
+            "seed": 12345,
+            "discovered": 10000,
+            "censored": 0,
+            "discoveryRate": 1,
+            "percentiles": {
+              "p10": 49,
+              "p50": 71,
+              "p90": 103,
+              "p99": 133
+            },
+            "meanObservedDays": 73.6501,
+            "meanWork": 95.74513000000022,
+            "meanWood": 28.723539000000066,
+            "meanMaterial": 19.149026000000045,
+            "workPerActiveDay": 1.3,
+            "progressPerActiveDay": 0.1710263137648707,
+            "events": [
+              {
+                "threshold": 1.5,
+                "rate": 1,
+                "meanDay": 9
+              },
+              {
+                "threshold": 3.5,
+                "rate": 1,
+                "meanDay": 21
+              },
+              {
+                "threshold": 5.5,
+                "rate": 1,
+                "meanDay": 33
+              },
+              {
+                "threshold": 7.5,
+                "rate": 0.9563,
+                "meanDay": 44
+              }
+            ]
+          },
+          {
+            "name": "1000",
+            "eventDiagnostics": {
+              "gap": 7,
+              "countDistribution": [
+                {
+                  "events": 0,
+                  "count": 0,
+                  "rate": 0
+                },
+                {
+                  "events": 1,
+                  "count": 0,
+                  "rate": 0
+                },
+                {
+                  "events": 2,
+                  "count": 10000,
+                  "rate": 1
+                },
+                {
+                  "events": 3,
+                  "count": 0,
+                  "rate": 0
+                },
+                {
+                  "events": 4,
+                  "count": 0,
+                  "rate": 0
+                }
+              ],
+              "meanEvents": 2,
+              "noNoticeRate": 0,
+              "discoveredWithoutNoticeRate": 0,
+              "firstNotice": {
+                "samples": 10000,
+                "p10": 4,
+                "p50": 4,
+                "p90": 4
+              },
+              "lastNotice": {
+                "samples": 10000,
+                "p10": 13,
+                "p50": 13,
+                "p90": 13
+              },
+              "betweenNotices": {
+                "samples": 10000,
+                "p10": 9,
+                "p50": 9,
+                "p90": 9
+              },
+              "lastNoticeToDiscovery": {
+                "samples": 10000,
+                "p10": 9,
+                "p50": 23,
+                "p90": 42
+              },
+              "suppressed": 19608,
+              "reached": 39608
+            },
+            "version": "0.1.0",
+            "config": {
+              "mode": "experimental",
+              "quota": 0.1,
+              "learning": 0.75,
+              "exponent": 0.5,
+              "complexity": 5,
+              "threshold": 8,
+              "baseChance": 0.01,
+              "chanceGrowth": 0.005,
+              "maxChance": 0.35,
+              "fullWork": 0.5,
+              "skillLearningMin": 0.5,
+              "skillLearningMax": 1.5,
+              "skillDiscoveryMin": 0.75,
+              "skillDiscoveryMax": 1.25,
+              "wood": 0.3,
+              "material": 0.2,
+              "initialProgress": 1,
+              "availability": 1,
+              "concurrent": 1,
+              "population": 1000,
+              "workforce": 0.65,
+              "professionShare": 0.1,
+              "skill": 65,
+              "horizon": 108000,
+              "events": [
+                1.5,
+                3.5,
+                5.5,
+                7.5
+              ]
+            },
+            "runs": 10000,
+            "seed": 12345,
+            "discovered": 10000,
+            "censored": 0,
+            "discoveryRate": 1,
+            "percentiles": {
+              "p10": 22,
+              "p50": 36,
+              "p90": 55,
+              "p99": 73
+            },
+            "meanObservedDays": 37.2325,
+            "meanWork": 242.01125,
+            "meanWood": 72.603375,
+            "meanMaterial": 48.40225,
+            "workPerActiveDay": 6.5,
+            "progressPerActiveDay": 0.4397904330473776,
+            "events": [
+              {
+                "threshold": 1.5,
+                "rate": 1,
+                "meanDay": 4
+              },
+              {
+                "threshold": 3.5,
+                "rate": 0,
+                "meanDay": null
+              },
+              {
+                "threshold": 5.5,
+                "rate": 1,
+                "meanDay": 13
+              },
+              {
+                "threshold": 7.5,
+                "rate": 0,
+                "meanDay": null
+              }
+            ]
+          },
+          {
+            "name": "10000",
+            "eventDiagnostics": {
+              "gap": 7,
+              "countDistribution": [
+                {
+                  "events": 0,
+                  "count": 0,
+                  "rate": 0
+                },
+                {
+                  "events": 1,
+                  "count": 10000,
+                  "rate": 1
+                },
+                {
+                  "events": 2,
+                  "count": 0,
+                  "rate": 0
+                },
+                {
+                  "events": 3,
+                  "count": 0,
+                  "rate": 0
+                },
+                {
+                  "events": 4,
+                  "count": 0,
+                  "rate": 0
+                }
+              ],
+              "meanEvents": 1,
+              "noNoticeRate": 0,
+              "discoveredWithoutNoticeRate": 0,
+              "firstNotice": {
+                "samples": 10000,
+                "p10": 1,
+                "p50": 1,
+                "p90": 1
+              },
+              "lastNotice": {
+                "samples": 10000,
+                "p10": 1,
+                "p50": 1,
+                "p90": 1
+              },
+              "betweenNotices": {
+                "samples": 0,
+                "p10": null,
+                "p50": null,
+                "p90": null
+              },
+              "lastNoticeToDiscovery": {
+                "samples": 10000,
+                "p10": 7,
+                "p50": 14,
+                "p90": 24
+              },
+              "suppressed": 29821,
+              "reached": 39821
+            },
+            "version": "0.1.0",
+            "config": {
+              "mode": "experimental",
+              "quota": 0.1,
+              "learning": 0.75,
+              "exponent": 0.5,
+              "complexity": 5,
+              "threshold": 8,
+              "baseChance": 0.01,
+              "chanceGrowth": 0.005,
+              "maxChance": 0.35,
+              "fullWork": 0.5,
+              "skillLearningMin": 0.5,
+              "skillLearningMax": 1.5,
+              "skillDiscoveryMin": 0.75,
+              "skillDiscoveryMax": 1.25,
+              "wood": 0.3,
+              "material": 0.2,
+              "initialProgress": 1,
+              "availability": 1,
+              "concurrent": 1,
+              "population": 10000,
+              "workforce": 0.65,
+              "professionShare": 0.1,
+              "skill": 80,
+              "horizon": 108000,
+              "events": [
+                1.5,
+                3.5,
+                5.5,
+                7.5
+              ]
+            },
+            "runs": 10000,
+            "seed": 12345,
+            "discovered": 10000,
+            "censored": 0,
+            "discoveryRate": 1,
+            "percentiles": {
+              "p10": 8,
+              "p50": 15,
+              "p90": 25,
+              "p99": 34
+            },
+            "meanObservedDays": 16.0938,
+            "meanWork": 1046.097,
+            "meanWood": 313.8291,
+            "meanMaterial": 209.2194,
+            "workPerActiveDay": 65,
+            "progressPerActiveDay": 1.5721402609182171,
+            "events": [
+              {
+                "threshold": 1.5,
+                "rate": 1,
+                "meanDay": 1
+              },
+              {
+                "threshold": 3.5,
+                "rate": 0,
+                "meanDay": null
+              },
+              {
+                "threshold": 5.5,
+                "rate": 0,
+                "meanDay": null
+              },
+              {
+                "threshold": 7.5,
+                "rate": 0,
+                "meanDay": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "D",
+        "events": [
+          1.5,
+          3.5,
+          5.5,
+          9
+        ],
+        "gap": 7,
+        "scenarios": [
+          {
+            "name": "40",
+            "eventDiagnostics": {
+              "gap": 7,
+              "countDistribution": [
+                {
+                  "events": 0,
+                  "count": 0,
+                  "rate": 0
+                },
+                {
+                  "events": 1,
+                  "count": 0,
+                  "rate": 0
+                },
+                {
+                  "events": 2,
+                  "count": 0,
+                  "rate": 0
+                },
+                {
+                  "events": 3,
+                  "count": 3571,
+                  "rate": 0.3571
+                },
+                {
+                  "events": 4,
+                  "count": 6429,
+                  "rate": 0.6429
+                }
+              ],
+              "meanEvents": 3.6429,
+              "noNoticeRate": 0,
+              "discoveredWithoutNoticeRate": 0,
+              "firstNotice": {
+                "samples": 10000,
+                "p10": 44,
+                "p50": 44,
+                "p90": 44
+              },
+              "lastNotice": {
+                "samples": 10000,
+                "p10": 161,
+                "p50": 263,
+                "p90": 263
+              },
+              "betweenNotices": {
+                "samples": 26429,
+                "p10": 58,
+                "p50": 59,
+                "p90": 102
+              },
+              "lastNoticeToDiscovery": {
+                "samples": 10000,
+                "p10": 16,
+                "p50": 67,
+                "p90": 123
+              },
+              "suppressed": 0,
+              "reached": 36429
+            },
+            "version": "0.1.0",
+            "config": {
+              "mode": "experimental",
+              "quota": 0.1,
+              "learning": 0.75,
+              "exponent": 0.5,
+              "complexity": 5,
+              "threshold": 8,
+              "baseChance": 0.01,
+              "chanceGrowth": 0.005,
+              "maxChance": 0.35,
+              "fullWork": 0.5,
+              "skillLearningMin": 0.5,
+              "skillLearningMax": 1.5,
+              "skillDiscoveryMin": 0.75,
+              "skillDiscoveryMax": 1.25,
+              "wood": 0.3,
+              "material": 0.2,
+              "initialProgress": 1,
+              "availability": 1,
+              "concurrent": 1,
+              "population": 40,
+              "workforce": 0.65,
+              "professionShare": 0.1,
+              "skill": 38,
+              "horizon": 108000,
+              "events": [
+                1.5,
+                3.5,
+                5.5,
+                9
+              ]
+            },
+            "runs": 10000,
+            "seed": 12345,
+            "discovered": 10000,
+            "censored": 0,
+            "discoveryRate": 1,
+            "percentiles": {
+              "p10": 223,
+              "p50": 286,
+              "p90": 386,
+              "p99": 484
+            },
+            "meanObservedDays": 296.8261,
+            "meanWork": 77.17478599999964,
+            "meanWood": 23.15243579999989,
+            "meanMaterial": 15.434957199999928,
+            "workPerActiveDay": 0.26,
+            "progressPerActiveDay": 0.03432,
+            "events": [
+              {
+                "threshold": 1.5,
+                "rate": 1,
+                "meanDay": 44
+              },
+              {
+                "threshold": 3.5,
+                "rate": 1,
+                "meanDay": 102
+              },
+              {
+                "threshold": 5.5,
+                "rate": 1,
+                "meanDay": 161
+              },
+              {
+                "threshold": 9,
+                "rate": 0.6429,
+                "meanDay": 263
+              }
+            ]
+          },
+          {
+            "name": "200",
+            "eventDiagnostics": {
+              "gap": 7,
+              "countDistribution": [
+                {
+                  "events": 0,
+                  "count": 0,
+                  "rate": 0
+                },
+                {
+                  "events": 1,
+                  "count": 0,
+                  "rate": 0
+                },
+                {
+                  "events": 2,
+                  "count": 0,
+                  "rate": 0
+                },
+                {
+                  "events": 3,
+                  "count": 1849,
+                  "rate": 0.1849
+                },
+                {
+                  "events": 4,
+                  "count": 8151,
+                  "rate": 0.8151
+                }
+              ],
+              "meanEvents": 3.8151,
+              "noNoticeRate": 0,
+              "discoveredWithoutNoticeRate": 0,
+              "firstNotice": {
+                "samples": 10000,
+                "p10": 9,
+                "p50": 9,
+                "p90": 9
+              },
+              "lastNotice": {
+                "samples": 10000,
+                "p10": 33,
+                "p50": 53,
+                "p90": 53
+              },
+              "betweenNotices": {
+                "samples": 28151,
+                "p10": 12,
+                "p50": 12,
+                "p90": 20
+              },
+              "lastNoticeToDiscovery": {
+                "samples": 10000,
+                "p10": 6,
+                "p50": 19,
+                "p90": 50
+              },
+              "suppressed": 0,
+              "reached": 38151
+            },
+            "version": "0.1.0",
+            "config": {
+              "mode": "experimental",
+              "quota": 0.1,
+              "learning": 0.75,
+              "exponent": 0.5,
+              "complexity": 5,
+              "threshold": 8,
+              "baseChance": 0.01,
+              "chanceGrowth": 0.005,
+              "maxChance": 0.35,
+              "fullWork": 0.5,
+              "skillLearningMin": 0.5,
+              "skillLearningMax": 1.5,
+              "skillDiscoveryMin": 0.75,
+              "skillDiscoveryMax": 1.25,
+              "wood": 0.3,
+              "material": 0.2,
+              "initialProgress": 1,
+              "availability": 1,
+              "concurrent": 1,
+              "population": 200,
+              "workforce": 0.65,
+              "professionShare": 0.1,
+              "skill": 50,
+              "horizon": 108000,
+              "events": [
+                1.5,
+                3.5,
+                5.5,
+                9
+              ]
+            },
+            "runs": 10000,
+            "seed": 12345,
+            "discovered": 10000,
+            "censored": 0,
+            "discoveryRate": 1,
+            "percentiles": {
+              "p10": 49,
+              "p50": 71,
+              "p90": 103,
+              "p99": 133
+            },
+            "meanObservedDays": 73.6501,
+            "meanWork": 95.74513000000022,
+            "meanWood": 28.723539000000066,
+            "meanMaterial": 19.149026000000045,
+            "workPerActiveDay": 1.3,
+            "progressPerActiveDay": 0.1710263137648707,
+            "events": [
+              {
+                "threshold": 1.5,
+                "rate": 1,
+                "meanDay": 9
+              },
+              {
+                "threshold": 3.5,
+                "rate": 1,
+                "meanDay": 21
+              },
+              {
+                "threshold": 5.5,
+                "rate": 1,
+                "meanDay": 33
+              },
+              {
+                "threshold": 9,
+                "rate": 0.8151,
+                "meanDay": 53
+              }
+            ]
+          },
+          {
+            "name": "1000",
+            "eventDiagnostics": {
+              "gap": 7,
+              "countDistribution": [
+                {
+                  "events": 0,
+                  "count": 0,
+                  "rate": 0
+                },
+                {
+                  "events": 1,
+                  "count": 0,
+                  "rate": 0
+                },
+                {
+                  "events": 2,
+                  "count": 947,
+                  "rate": 0.0947
+                },
+                {
+                  "events": 3,
+                  "count": 9053,
+                  "rate": 0.9053
+                },
+                {
+                  "events": 4,
+                  "count": 0,
+                  "rate": 0
+                }
+              ],
+              "meanEvents": 2.9053,
+              "noNoticeRate": 0,
+              "discoveredWithoutNoticeRate": 0,
+              "firstNotice": {
+                "samples": 10000,
+                "p10": 4,
+                "p50": 4,
+                "p90": 4
+              },
+              "lastNotice": {
+                "samples": 10000,
+                "p10": 21,
+                "p50": 21,
+                "p90": 21
+              },
+              "betweenNotices": {
+                "samples": 19053,
+                "p10": 8,
+                "p50": 9,
+                "p90": 9
+              },
+              "lastNoticeToDiscovery": {
+                "samples": 10000,
+                "p10": 4,
+                "p50": 15,
+                "p90": 34
+              },
+              "suppressed": 10000,
+              "reached": 39053
+            },
+            "version": "0.1.0",
+            "config": {
+              "mode": "experimental",
+              "quota": 0.1,
+              "learning": 0.75,
+              "exponent": 0.5,
+              "complexity": 5,
+              "threshold": 8,
+              "baseChance": 0.01,
+              "chanceGrowth": 0.005,
+              "maxChance": 0.35,
+              "fullWork": 0.5,
+              "skillLearningMin": 0.5,
+              "skillLearningMax": 1.5,
+              "skillDiscoveryMin": 0.75,
+              "skillDiscoveryMax": 1.25,
+              "wood": 0.3,
+              "material": 0.2,
+              "initialProgress": 1,
+              "availability": 1,
+              "concurrent": 1,
+              "population": 1000,
+              "workforce": 0.65,
+              "professionShare": 0.1,
+              "skill": 65,
+              "horizon": 108000,
+              "events": [
+                1.5,
+                3.5,
+                5.5,
+                9
+              ]
+            },
+            "runs": 10000,
+            "seed": 12345,
+            "discovered": 10000,
+            "censored": 0,
+            "discoveryRate": 1,
+            "percentiles": {
+              "p10": 22,
+              "p50": 36,
+              "p90": 55,
+              "p99": 73
+            },
+            "meanObservedDays": 37.2325,
+            "meanWork": 242.01125,
+            "meanWood": 72.603375,
+            "meanMaterial": 48.40225,
+            "workPerActiveDay": 6.5,
+            "progressPerActiveDay": 0.4397904330473776,
+            "events": [
+              {
+                "threshold": 1.5,
+                "rate": 1,
+                "meanDay": 4
+              },
+              {
+                "threshold": 3.5,
+                "rate": 0,
+                "meanDay": null
+              },
+              {
+                "threshold": 5.5,
+                "rate": 1,
+                "meanDay": 13
+              },
+              {
+                "threshold": 9,
+                "rate": 0.9053,
+                "meanDay": 21
+              }
+            ]
+          },
+          {
+            "name": "10000",
+            "eventDiagnostics": {
+              "gap": 7,
+              "countDistribution": [
+                {
+                  "events": 0,
+                  "count": 0,
+                  "rate": 0
+                },
+                {
+                  "events": 1,
+                  "count": 10000,
+                  "rate": 1
+                },
+                {
+                  "events": 2,
+                  "count": 0,
+                  "rate": 0
+                },
+                {
+                  "events": 3,
+                  "count": 0,
+                  "rate": 0
+                },
+                {
+                  "events": 4,
+                  "count": 0,
+                  "rate": 0
+                }
+              ],
+              "meanEvents": 1,
+              "noNoticeRate": 0,
+              "discoveredWithoutNoticeRate": 0,
+              "firstNotice": {
+                "samples": 10000,
+                "p10": 1,
+                "p50": 1,
+                "p90": 1
+              },
+              "lastNotice": {
+                "samples": 10000,
+                "p10": 1,
+                "p50": 1,
+                "p90": 1
+              },
+              "betweenNotices": {
+                "samples": 0,
+                "p10": null,
+                "p50": null,
+                "p90": null
+              },
+              "lastNoticeToDiscovery": {
+                "samples": 10000,
+                "p10": 7,
+                "p50": 14,
+                "p90": 24
+              },
+              "suppressed": 29589,
+              "reached": 39589
+            },
+            "version": "0.1.0",
+            "config": {
+              "mode": "experimental",
+              "quota": 0.1,
+              "learning": 0.75,
+              "exponent": 0.5,
+              "complexity": 5,
+              "threshold": 8,
+              "baseChance": 0.01,
+              "chanceGrowth": 0.005,
+              "maxChance": 0.35,
+              "fullWork": 0.5,
+              "skillLearningMin": 0.5,
+              "skillLearningMax": 1.5,
+              "skillDiscoveryMin": 0.75,
+              "skillDiscoveryMax": 1.25,
+              "wood": 0.3,
+              "material": 0.2,
+              "initialProgress": 1,
+              "availability": 1,
+              "concurrent": 1,
+              "population": 10000,
+              "workforce": 0.65,
+              "professionShare": 0.1,
+              "skill": 80,
+              "horizon": 108000,
+              "events": [
+                1.5,
+                3.5,
+                5.5,
+                9
+              ]
+            },
+            "runs": 10000,
+            "seed": 12345,
+            "discovered": 10000,
+            "censored": 0,
+            "discoveryRate": 1,
+            "percentiles": {
+              "p10": 8,
+              "p50": 15,
+              "p90": 25,
+              "p99": 34
+            },
+            "meanObservedDays": 16.0938,
+            "meanWork": 1046.097,
+            "meanWood": 313.8291,
+            "meanMaterial": 209.2194,
+            "workPerActiveDay": 65,
+            "progressPerActiveDay": 1.5721402609182171,
+            "events": [
+              {
+                "threshold": 1.5,
+                "rate": 1,
+                "meanDay": 1
+              },
+              {
+                "threshold": 3.5,
+                "rate": 0,
+                "meanDay": null
+              },
+              {
+                "threshold": 5.5,
+                "rate": 0,
+                "meanDay": null
+              },
+              {
+                "threshold": 9,
+                "rate": 0,
+                "meanDay": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "stress": [
+    {
+      "population": 40,
+      "name": "risorse proporzionate",
+      "options": {
+        "woodStock": 20,
+        "materialStock": 20,
+        "woodNet": 0.1,
+        "materialNet": 0.1,
+        "seasonalAmplitude": 0.5,
+        "changes": []
+      },
+      "p": {
+        "p10": 218,
+        "p50": 279,
+        "p90": 382,
+        "p99": 491
+      },
+      "completion": 1,
+      "wood": 23.196412313453738,
+      "work": 77.32137437816353,
+      "limited": 0,
+      "zero": 0
+    },
+    {
+      "population": 40,
+      "name": "scorte scarse",
+      "options": {
+        "woodStock": 1,
+        "materialStock": 1,
+        "woodNet": 0.02,
+        "materialNet": 0.02,
+        "seasonalAmplitude": 0.5,
+        "changes": []
+      },
+      "p": {
+        "p10": 813,
+        "p50": 1074,
+        "p90": 1488,
+        "p99": 1808
+      },
+      "completion": 1,
+      "wood": 23.358722260635787,
+      "work": 77.8624075353308,
+      "limited": 1083.094,
+      "zero": 0
+    },
+    {
+      "population": 40,
+      "name": "interruzione 90 albe",
+      "options": {
+        "woodStock": 1,
+        "materialStock": 1,
+        "woodNet": 0.02,
+        "materialNet": 0.02,
+        "seasonalAmplitude": 0.5,
+        "changes": [
+          {
+            "day": 1,
+            "set": {
+              "availability": 0
+            }
+          },
+          {
+            "day": 91,
+            "set": {
+              "availability": 1
+            }
+          }
+        ]
+      },
+      "p": {
+        "p10": 825,
+        "p50": 1052,
+        "p90": 1466,
+        "p99": 1736
+      },
+      "completion": 1,
+      "wood": 23.246837355387864,
+      "work": 77.4894578511698,
+      "limited": 945.677,
+      "zero": 90
+    },
+    {
+      "population": 200,
+      "name": "risorse proporzionate",
+      "options": {
+        "woodStock": 100,
+        "materialStock": 100,
+        "woodNet": 0.5,
+        "materialNet": 0.5,
+        "seasonalAmplitude": 0.5,
+        "changes": []
+      },
+      "p": {
+        "p10": 49,
+        "p50": 72,
+        "p90": 103,
+        "p99": 130
+      },
+      "completion": 1,
+      "wood": 29.50182396207487,
+      "work": 98.33941320709387,
+      "limited": 0,
+      "zero": 0
+    },
+    {
+      "population": 200,
+      "name": "scorte scarse",
+      "options": {
+        "woodStock": 5,
+        "materialStock": 5,
+        "woodNet": 0.1,
+        "materialNet": 0.1,
+        "seasonalAmplitude": 0.5,
+        "changes": []
+      },
+      "p": {
+        "p10": 107,
+        "p50": 135,
+        "p90": 183,
+        "p99": 246
+      },
+      "completion": 1,
+      "wood": 21.37876370291155,
+      "work": 71.26254567639691,
+      "limited": 126.372,
+      "zero": 0
+    },
+    {
+      "population": 200,
+      "name": "interruzione 90 albe",
+      "options": {
+        "woodStock": 5,
+        "materialStock": 5,
+        "woodNet": 0.1,
+        "materialNet": 0.1,
+        "seasonalAmplitude": 0.5,
+        "changes": [
+          {
+            "day": 1,
+            "set": {
+              "availability": 0
+            }
+          },
+          {
+            "day": 91,
+            "set": {
+              "availability": 1
+            }
+          }
+        ]
+      },
+      "p": {
+        "p10": 139,
+        "p50": 165,
+        "p90": 214,
+        "p99": 277
+      },
+      "completion": 1,
+      "wood": 25.360855078703768,
+      "work": 84.5361835956781,
+      "limited": 27.449,
+      "zero": 90
+    },
+    {
+      "population": 1000,
+      "name": "risorse proporzionate",
+      "options": {
+        "woodStock": 500,
+        "materialStock": 500,
+        "woodNet": 2.5,
+        "materialNet": 2.5,
+        "seasonalAmplitude": 0.5,
+        "changes": []
+      },
+      "p": {
+        "p10": 22,
+        "p50": 35,
+        "p90": 53,
+        "p99": 71
+      },
+      "completion": 1,
+      "wood": 72.68730857362526,
+      "work": 242.29102857875375,
+      "limited": 0,
+      "zero": 0
+    },
+    {
+      "population": 1000,
+      "name": "scorte scarse",
+      "options": {
+        "woodStock": 25,
+        "materialStock": 25,
+        "woodNet": 0.5,
+        "materialNet": 0.5,
+        "seasonalAmplitude": 0.5,
+        "changes": []
+      },
+      "p": {
+        "p10": 24,
+        "p50": 43,
+        "p90": 70,
+        "p99": 91
+      },
+      "completion": 1,
+      "wood": 44.28887600739463,
+      "work": 147.62958669127067,
+      "limited": 30.474,
+      "zero": 0
+    },
+    {
+      "population": 1000,
+      "name": "interruzione 90 albe",
+      "options": {
+        "woodStock": 25,
+        "materialStock": 25,
+        "woodNet": 0.5,
+        "materialNet": 0.5,
+        "seasonalAmplitude": 0.5,
+        "changes": [
+          {
+            "day": 1,
+            "set": {
+              "availability": 0
+            }
+          },
+          {
+            "day": 91,
+            "set": {
+              "availability": 1
+            }
+          }
+        ]
+      },
+      "p": {
+        "p10": 112,
+        "p50": 125,
+        "p90": 143,
+        "p99": 162
+      },
+      "completion": 1,
+      "wood": 72.12549316013055,
+      "work": 240.41831053367258,
+      "limited": 0.683,
+      "zero": 90
+    }
+  ],
+  "sensitivity": [
+    {
+      "professionShare": 0.05,
+      "p": {
+        "p10": 446,
+        "p50": 572,
+        "p90": 772,
+        "p99": 969
+      },
+      "work": 77.2494579999996,
+      "wood": 23.17483739999988
+    },
+    {
+      "professionShare": 0.1,
+      "p": {
+        "p10": 223,
+        "p50": 286,
+        "p90": 386,
+        "p99": 484
+      },
+      "work": 77.17478599999964,
+      "wood": 23.15243579999989
+    },
+    {
+      "professionShare": 0.2,
+      "p": {
+        "p10": 111,
+        "p50": 144,
+        "p90": 195,
+        "p99": 244
+      },
+      "work": 77.6675119999999,
+      "wood": 23.30025359999997
+    },
+    {
+      "professionShare": 0.4,
+      "p": {
+        "p10": 61,
+        "p50": 86,
+        "p90": 123,
+        "p99": 158
+      },
+      "work": 93.19023999999973,
+      "wood": 27.957071999999922
+    }
+  ],
+  "candidate": {
+    "mode": "experimental",
+    "quota": 0.1,
+    "learning": 0.75,
+    "exponent": 0.5,
+    "complexity": 5,
+    "threshold": 8,
+    "baseChance": 0.01,
+    "chanceGrowth": 0.005,
+    "maxChance": 0.35,
+    "fullWork": 0.5,
+    "skillLearningMin": 0.5,
+    "skillLearningMax": 1.5,
+    "skillDiscoveryMin": 0.75,
+    "skillDiscoveryMax": 1.25,
+    "wood": 0.3,
+    "material": 0.2,
+    "initialProgress": 1,
+    "availability": 1,
+    "concurrent": 1,
+    "population": 40,
+    "workforce": 0.65,
+    "professionShare": 0.1,
+    "skill": 38,
+    "horizon": 108000,
+    "events": [
+      1.5,
+      3.5,
+      5.5,
+      9
+    ]
+  },
+  "provisionalEventGap": 7
+}

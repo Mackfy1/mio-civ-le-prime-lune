@@ -1,0 +1,57 @@
+{
+  "technology": "prime-abitazioni",
+  "base": {},
+  "scenarios": [
+    {
+      "name": "40 abitanti",
+      "overrides": {
+        "population": 40
+      }
+    },
+    {
+      "name": "200 abitanti",
+      "overrides": {
+        "population": 200
+      }
+    },
+    {
+      "name": "1000 abitanti",
+      "overrides": {
+        "population": 1000
+      }
+    }
+  ],
+  "policies": [
+    {
+      "name": "Riferimento",
+      "events": [
+        2,
+        4,
+        6,
+        8
+      ],
+      "gap": 0
+    },
+    {
+      "name": "Tre osservazioni",
+      "events": [
+        2,
+        4,
+        6
+      ],
+      "gap": 7
+    },
+    {
+      "name": "Quattro osservazioni distanziate",
+      "events": [
+        1.5,
+        3.5,
+        5.5,
+        7.5
+      ],
+      "gap": 7
+    }
+  ],
+  "runs": 10000,
+  "seed": 12345
+}

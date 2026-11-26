@@ -10,7 +10,7 @@ const UnifiedCatalogRules44={
   return !rest.includes('{{')&&!rest.includes('}}')&&tokens.every(t=>['{{originale}}','{{giorno}}','{{regione}}','{{specie}}','{{luogo}}','{{segnale}}','{{giornate}}','{{dettaglio}}'].includes(t));
  },
  clean(raw,reference,restricted,authorized=[]){
-  if(!this.exact(raw,['schema','version','events'])||!['miociv-unified-events/2.0','miociv-unified-events/2.1','miociv-unified-events/2.2','miociv-unified-events/2.3','miociv-unified-events/2.4','miociv-unified-events/2.5','miociv-unified-events/2.6','miociv-unified-events/2.7','miociv-unified-events/2.8','miociv-unified-events/2.9','miociv-unified-events/3.0','miociv-unified-events/3.1','miociv-unified-events/3.2','miociv-unified-events/3.3','miociv-unified-events/3.4',this.schema].includes(raw.schema)||!this.text(raw.version,70)||!Array.isArray(raw.events)||raw.events.length>reference.length+authorized.length+95)throw Error('Schema, versione o numero eventi non valido.');
+  if(!this.exact(raw,['schema','version','events'])||!['miociv-unified-events/2.0','miociv-unified-events/2.1','miociv-unified-events/2.2','miociv-unified-events/2.3','miociv-unified-events/2.4','miociv-unified-events/2.5','miociv-unified-events/2.6','miociv-unified-events/2.7','miociv-unified-events/2.8','miociv-unified-events/2.9','miociv-unified-events/3.0','miociv-unified-events/3.1','miociv-unified-events/3.2','miociv-unified-events/3.3','miociv-unified-events/3.4',this.schema].includes(raw.schema)||!this.text(raw.version,70)||!Array.isArray(raw.events)||raw.events.length>reference.length+authorized.length+99)throw Error('Schema, versione o numero eventi non valido.');
   if(raw.schema==='miociv-unified-events/3.4')raw={...raw,schema:this.schema};
   if(!Array.isArray(reference)||reference.length>43||!Array.isArray(authorized)||authorized.length>43)throw Error('Baseline nativa non disponibile.');
   const eligible=[...reference,...authorized];
@@ -265,7 +265,7 @@ const UnifiedCatalogRules44={
   }
   for(const id of customIds)visitDependency(id);
   // La rimozione editoriale elimina soltanto il binding; l'engine originale rimane invariato.
-  if(custom.length>95)throw Error('Troppi eventi nuovi nel catalogo.');
+  if(custom.length>99)throw Error('Troppi eventi nuovi nel catalogo.');
   return {schema:this.schema,version:raw.version,events:[...reference.flatMap(x=>{const found=natives.find(y=>y.id===x.id);return found?[found]:['origin','tutorial'].includes(x.kind)?[this.clone(x)]:[];}),...authorized.flatMap(x=>{const found=natives.find(y=>y.id===x.id);return found?[found]:[]}),...custom]};
  },
  asNative(c){return {schema:'miociv-unified-events/1.1',version:'4.4',name:'Catalogo unificato',sourceGameVersion:'1.61',events:c.events.filter(e=>e.mode==='native-presentation')};},

@@ -28,7 +28,9 @@ const NativeSlots={
  commonSignal(item){return item;},
  chronicle(type,title,text){return {title,text};},
  install(){throw Error('Gli slot degli eventi nativi sono stati eliminati. Usa il catalogo dichiarativo.');},
- clear(){try{localStorage.removeItem(this.key);}catch(_){}S.nativeSlots=this.empty();save(true);},
+ clear(){return PersistenceFlow.sync(this.clearFlow());},
+ clearAsync(lease=null){return OrdinaryCommands.run('nativeSlots-clear',()=>this.clearFlow(),null,lease);},
+ *clearFlow(){S.nativeSlots=this.empty();if(!(yield* ordinarySaveFlow(true)))return false;try{localStorage.removeItem(this.key);}catch(_){}return true;},
  export(){
   const pack=S.nativeSlots||this.empty();
   const url=URL.createObjectURL(new Blob([JSON.stringify(pack,null,2)],{type:'application/json'}));

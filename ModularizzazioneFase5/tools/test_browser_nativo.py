@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Collaudo browser reale: HTTP localhost, localStorage nativo, profilo persistente.
+"""Collaudo browser reale: HTTP localhost, IndexedDB nativo autorevole, profilo persistente.
 Nessuna riscrittura di S o sostituzione di EventLab.commit. Fixture solo dell'evento.
 Eseguire con Playwright e Chromium installati. Non modifica i sorgenti del gioco.
 """
@@ -26,7 +26,7 @@ def check(name,condition,details=None):
     if not condition:raise AssertionError(name+': '+str(details))
 def frames(page):
     page.goto(url,wait_until='commit')
-    page.wait_for_function("() => window.MioCivShell?.status().gameReady && window.MioCivShell?.status().editorReady",polling=100)
+    page.wait_for_function("() => window.MioCivShell?.status().gameReady && window.MioCivShell?.status().editorReady && !window.MioCivOperations.status().busy",polling=100)
     game=page.frame(name='gameFrame')
     atlas=page.frame(name='atlasFrame')
     assert game and atlas,'Frame mancanti'
@@ -47,7 +47,10 @@ try:
     }"""))
     g.get_by_role('button',name='Nuova partita',exact=True).click()
     g.get_by_role('button',name='Genera nuova partita',exact=True).click()
-    if g.locator('#tutorialSkip').is_visible():g.locator('#tutorialSkip').click()
+    p.wait_for_function('MioCivShell.status().gameReady && !MioCivOperations.status().busy')
+    if g.locator('#tutorialSkip').is_visible():
+        g.locator('#tutorialSkip').click()
+        g.wait_for_function('!parent.MioCivOperations.status().busy')
     check('partita_nuova',g.evaluate('S.day===1&&Object.keys(S.regions).length===30'))
     # Modifica un vero titolo Atlante attraverso editor UI
     p.locator('#showAtlas').click()
@@ -57,9 +60,10 @@ try:
     t1=title.input_value()+' - Persistenza CI'
     title.fill(t1);title.dispatch_event('change')
     p.locator('#showGame').click()
+    g.wait_for_function("t=>S.unifiedCatalog.events.find(e=>e.id==='governo-fondazione')?.title===t && !Operations.status().busy", arg=t1)
     check('modifica_editor_applicata',g.evaluate("""t => S.unifiedCatalog.events.find(e=>e.id==='governo-fondazione')?.title===t""",t1))
     # Per i prerequisiti del test si usa una fixture dichiarativa; tutta la gestione e' reale.
-    setup=g.evaluate("""() => {
+    setup=g.evaluate("""async () => {
       const base=EventLab.current().drafts.find(e=>e.id==='cucitura-pelli-primo-tentativo');
       if(!base)return {error:'evento originale assente'};
       const e=JSON.parse(JSON.stringify(base));
@@ -84,17 +88,18 @@ try:
       region.animalMaterial=Math.max(region.animalMaterial||0,recipe.animal);
       region.fibers=Math.max(region.fibers||0,recipe.fiber);
       SewingProbabilityEngine.ensure(region).readyDay=S.day;
-      const fired=EventLab.evaluateNow();
+      const fired=await EventLab.evaluateNowAsync();
       Object.assign(S.regions[region.id],before);
       S.unifiedCatalog.events=originals.map(x=>x.id===e.id?e:x);
       UnifiedCatalog44.clean(S.unifiedCatalog); // Nessun ripristino con fixture invalida.
-      save(true);
+      await saveAsync(true);
       return {fired,active:S.activeProjects?.length||0,event:S.pending?.eventId};
     }""")
     check('attivazione_projectcenter_reale',setup['active']==0 and setup['fired'] and setup['event']=='cucitura-pelli-primo-tentativo',setup)
     g.evaluate('modalEvent()')
     check('pulsante_sospensione',g.locator('[data-trial-defer]').count()==1)
     g.evaluate("""document.querySelector('[data-trial-defer]').click()""")
+    g.wait_for_function('S.suspendedTrials?.length===1 && !S.pending && !Operations.status().busy')
     check('sospensione_reale',g.evaluate("S.suspendedTrials?.length===1 && (S.activeProjects?.length||0)===0 && !S.pending"))
     # Modifica protetta nell'Atlante, senza perdere il nuovo testo editoriale.
     p.locator('#showAtlas').click()
@@ -104,6 +109,7 @@ try:
     techTitle=x.input_value()+' - Aggiornato CI'
     x.fill(techTitle);x.dispatch_event('change')
     p.locator('#showGame').click()
+    p.wait_for_function("MioCivShell.status().message.includes('Sincronizzazione rinviata') && !MioCivOperations.status().busy")
     before=g.evaluate("""() => ({
       day:S.day, suspended:S.suspendedTrials?.length||0,
       gameTitle:S.unifiedCatalog.events.find(e=>e.id==='cucitura-pelli-primo-tentativo')?.title,
@@ -111,12 +117,12 @@ try:
     })""")
     check('guard_sincronizzazione_attivo',before['suspended']==1 and before['gameTitle']=='Prova CI protetta',before)
     check('editor_modifica_protetta_conservata',a.evaluate("""title => MioCivAtlasProject.exportProject().events.events.find(e=>e.id==='cucitura-pelli-primo-tentativo').title===title""",techTitle))
-    g.evaluate('save(true)')
-    check('salvataggio_nativo_presente',g.evaluate("""() => !!localStorage.getItem('miociv-v162-unified-pilot-local')"""))
+    g.evaluate("""(async()=>{return (await saveAsync(true));})()""")
+    check('salvataggio_nativo_presente',g.evaluate("async()=>!!(await parent.MioCivSaveManager.exportPersistedAsync())"))
     report['prima_chiusura']=before
-    report['storage_prima_chiusura']=g.evaluate("""() => ({
-      savedTitle:JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local')).unifiedCatalog.events.find(e=>e.id==='cucitura-pelli-primo-tentativo')?.title,
-      savedSuspended:JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local')).suspendedTrials?.length||0
+    report['storage_prima_chiusura']=g.evaluate("""async () => ({
+      savedTitle:JSON.parse(await parent.MioCivSaveManager.exportPersistedAsync()).unifiedCatalog.events.find(e=>e.id==='cucitura-pelli-primo-tentativo')?.title,
+      savedSuspended:JSON.parse(await parent.MioCivSaveManager.exportPersistedAsync()).suspendedTrials?.length||0
     })""")
     ctx.close()
     # Nuovo processo Chrome, medesimo profilo del browser. Nessuno shim storage.
@@ -126,10 +132,12 @@ try:
     p2.on('dialog',lambda d:d.accept())
     g2,a2=frames(p2)
     check('localstorage_dopo_riapertura',p2.evaluate("localStorage.getItem('miociv-native-probe')==='prima-sessione'"))
-    check('salvataggio_presente_dopo_riapertura',g2.evaluate("!!localStorage.getItem('miociv-v162-unified-pilot-local')"))
+    check('salvataggio_presente_dopo_riapertura',g2.evaluate("async()=>!!(await parent.MioCivSaveManager.exportPersistedAsync())"))
     # Riaprire la partita dal menu, se necessario.
     menu=g2.locator('#menuContinue')
-    if menu.is_visible():menu.click()
+    if menu.is_visible():
+        menu.click()
+        g2.wait_for_function('!parent.MioCivOperations.status().busy')
     restored=g2.evaluate("""() => ({
       day:S?.day, regions:Object.keys(S?.regions||{}).length,
       suspended:S?.suspendedTrials?.length||0,active:S?.activeProjects?.length||0,
@@ -137,9 +145,9 @@ try:
     })""")
     check('partita_e_progetto_ripristinati',restored['regions']==30 and restored['suspended']==1,restored)
     report['protezione_catalogo_dopo_riapertura']=(restored['gameTitle']=='Prova CI protetta')
-    report['storage_dopo_riapertura']=g2.evaluate("""() => ({
-      savedTitle:JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local')).unifiedCatalog.events.find(e=>e.id==='cucitura-pelli-primo-tentativo')?.title,
-      savedSuspended:JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local')).suspendedTrials?.length||0
+    report['storage_dopo_riapertura']=g2.evaluate("""async () => ({
+      savedTitle:JSON.parse(await parent.MioCivSaveManager.exportPersistedAsync()).unifiedCatalog.events.find(e=>e.id==='cucitura-pelli-primo-tentativo')?.title,
+      savedSuspended:JSON.parse(await parent.MioCivSaveManager.exportPersistedAsync()).suspendedTrials?.length||0
     })""")
     report['stato_shell_dopo_riapertura']=p2.evaluate("MioCivShell.status()")
     check('editor_persistito_dopo_riapertura',a2.evaluate("""title=>MioCivAtlasProject.exportProject().events.events.find(e=>e.id==='cucitura-pelli-primo-tentativo').title===title""",techTitle))
@@ -147,9 +155,12 @@ try:
     g2.evaluate("ProjectCenter.show('suspended')")
     check('pulsante_ripresa',g2.locator('[data-project-resume]').count()==1)
     g2.evaluate("document.querySelector('[data-project-resume]').click()")
+    g2.wait_for_function('!parent.MioCivOperations.status().busy')
+    g2.locator('[data-choice]').first.wait_for(state='visible')
     assert g2.evaluate("S.pending?.resumingSuspended && S.suspendedTrials.length===1")
     assert g2.locator('[data-choice]').count()==5
     g2.get_by_role('button',name='Continuare a usare pelli intere',exact=False).click()
+    g2.wait_for_function('!parent.MioCivOperations.status().busy')
     resolved=g2.evaluate("""() => ({
       suspended:S.suspendedTrials?.length||0,
       done:S.eventLab.ledger['cucitura-pelli-primo-tentativo']?.count||0,
@@ -157,6 +168,7 @@ try:
     })""")
     check('commit_reale_unica_conseguenza',resolved['suspended']==0 and resolved['done']==1 and resolved['results']==1,resolved)
     p2.locator('#showAtlas').click();p2.locator('#showGame').click()
+    g2.wait_for_function("title => S.unifiedCatalog.events.find(e=>e.id==='cucitura-pelli-primo-tentativo')?.title===title && !Operations.status().busy",arg=techTitle)
     applied=g2.evaluate("""() => ({
       title:S.unifiedCatalog.events.find(e=>e.id==='cucitura-pelli-primo-tentativo')?.title,
       done:S.eventLab.ledger['cucitura-pelli-primo-tentativo']?.count||0,

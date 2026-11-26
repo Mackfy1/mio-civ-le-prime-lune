@@ -1,5 +1,6 @@
 """Controlli DOM mirati UI-01–UI-13, fixture sintetiche; nessun collaudo visivo."""
 from playwright.sync_api import sync_playwright
+from browser_operation_wait import PERSISTENCE_TEST_JS
 from build import compile_html
 
 _, html = compile_html()
@@ -9,16 +10,17 @@ with sync_playwright() as pw:
     page.route('**/*', lambda route: route.fulfill(status=200, content_type='text/html; charset=utf-8', body=html)
                if route.request.url.startswith('http://127.0.0.1:') else route.abort())
     page.goto('http://127.0.0.1:8765/dev-salt.html', wait_until='commit')
-    page.wait_for_function('() => {try{const s=window.MioCivShell?.status();return s?.gameReady&&s?.editorReady;}catch(e){return false;}}', polling=100)
+    page.wait_for_function('() => {try{const s=window.MioCivShell?.status();return s?.gameReady&&s?.editorReady&&!window.MioCivOperations.status().busy;}catch(e){return false;}}', polling=100)
     errors=[]
     page.on('pageerror', lambda e: errors.append(str(e)))
     game = page.frame(name='gameFrame')
     assert game
-    result=game.evaluate("""() => {
+    game.evaluate(PERSISTENCE_TEST_JS)
+    result=game.evaluate("""async () => {
       const check=(v,m)=>{if(!v)throw Error(m);};
       const catalog=S.unifiedCatalog,techs=S.technologyCatalog;
       S=baseState('excel',null,'auto',40);S.unifiedCatalog=catalog;S.technologyCatalog=techs;S.origin.seen=true;mainMenuHide();closeModal();
-      const r=S.regions.r1,d=def('r1');
+      let r=S.regions.r1;const d=def('r1');
       r.ecology.deposits.sale={kind:'brine',scoperto:false,stock:750,accessibilita:0};
       let h=regionKnowledgeParameterHtml(d,r,'acqua');check(!h.includes('Acque salmastre')&&h.includes('Acqua dolce disponibile'),'Fonte sconosciuta rivelata');
       r.ecology.deposits.sale.scoperto=true;h=regionKnowledgeParameterHtml(d,r,'acqua');check(h.includes('Fonte riconosciuta')&&!h.includes('tracce chiare'),'Conoscenza anticipata');
@@ -50,9 +52,9 @@ with sync_playwright() as pw:
       r.civ.last.saltEvaporation={produced:.6,consumed:.02};check(saltProductionPanel().includes('Prodotte 0,600'),'Produzione registrata non visibile');
       const solid=S.regions.r2;solid.pop=1;solid.ecology.deposits.sale={kind:'surface',scoperto:true,stock:10,accessibilita:1};
       html=extractionPriorityHtml();check(!html.includes('mc-salt-production')&&html.includes("Incrostazioni e cristalli lasciati dall'acqua o affiorati nel terreno."),'Ordine o descrizione gruppo sale');solid.pop=0;
-      showProductionDirective();let panel=document.querySelector('.mc-salt-production');check(panel&&!panel.open,'Produzione non richiudibile');
-      panel.open=true;const select=panel.querySelector('[data-production-setting=priority]');select.value='2';select.dispatchEvent(new Event('change',{bubbles:true}));panel=document.querySelector('.mc-salt-production');panel.open=false;panel.open=true;
-      check(r.saltProduction.priority===2&&select.value==='2','Preferenze perse');check(JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local')).regions.r1.saltProduction.priority===2,'Preferenze non salvate');
+      showDirective('produzione');let panel=document.querySelector('details[data-directive-region=r1]');check(panel&&!panel.open,'Produzione non richiudibile');
+      panel.open=true;const select=panel.querySelector('[data-production-setting=priority]');select.value='2';select.dispatchEvent(new Event('change',{bubbles:true}));await window.waitForMioCivOperation();panel=document.querySelector('details[data-directive-region=r1]');panel.open=false;panel.open=true;
+      r=S.regions.r1;check(r.saltProduction.priority===2&&document.querySelector('[data-production-region=r1][data-production-setting=priority]').value==='2','Preferenze perse');check((await window.readMioCivPersisted()).regions.r1.saltProduction.priority===2,'Preferenze non salvate');
       const second=S.regions.r2;second.wood=7;second.material=0;second.animalMaterial=0;second.pop=0;r.material=10;r.animalMaterial=3;r.wood=20;r.salt=.6;
       const stock=JSON.stringify(Object.values(S.regions).map(x=>[x.id,x.wood,x.material,x.animalMaterial,x.salt]));
       showInfo('materials');const modal=document.getElementById('overlay');

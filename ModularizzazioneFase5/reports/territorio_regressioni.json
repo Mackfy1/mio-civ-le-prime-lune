@@ -1,0 +1,13 @@
+{
+  "checks": [
+    "menu contestuale",
+    "osserva territorio",
+    "esplorazione dalla scheda",
+    "esplorazione dal menu",
+    "navigazione senza scritture della partita",
+    "partenza e persistenza",
+    "ricaricamento IndexedDB senza duplicazioni",
+    "nessun errore JavaScript"
+  ],
+  "errors": []
+}

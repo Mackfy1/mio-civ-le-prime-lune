@@ -96,6 +96,24 @@ function verify(ok,message){assert(ok,message);assertions++;}
     renderAll:()=>{info.renders++},
     '$':(id)=>({hidden:false}),document:{addEventListener(){}},
     openModal:()=>{},modalShell:()=>'',esc:(s)=>String(s),structuredClone,closeModal:()=>{},modalEvent:()=>{}});
+  // Gestore reale condiviso, con il solo backend Storage simulato.
+  const shellSource=fs.readFileSync(path.join(root,'src/05-script.htmlpart'),'utf8');
+  ctx.window={};ctx.TextEncoder=TextEncoder;
+  ctx.localStorage.getItem=()=>storage.value;
+  vm.runInContext(fs.readFileSync(path.join(root,'experimental/save01c2_2/operation-gate.js'),'utf8'),ctx);
+  const operationSource=shellSource.slice(shellSource.indexOf('window.MioCivOperations='),shellSource.indexOf('window.MioCivSaveManager='));
+  vm.runInContext(operationSource,ctx);
+  const managerSource=shellSource.slice(shellSource.indexOf('window.MioCivSaveManager='),shellSource.indexOf('window.MioCivPortableV4='));
+  vm.runInContext(managerSource+'\nconst SaveManager=window.MioCivSaveManager;',ctx);
+  const saves=ctx.window.MioCivSaveManager;
+  saves.connect(()=>ctx.S,next=>{ctx.S=next;},()=>{});
+  const flowSource=fs.readFileSync(path.join(root,'src/gioco/runtime/163-eventlab.jsfrag'),'utf8').split('const EventLab=')[0];
+  vm.runInContext(flowSource,ctx);
+  // Il double mantiene commit controllato, ma usa la vera promozione della coda informativa.
+  const eventSource=fs.readFileSync(path.join(dirname,'163-eventlab.jsfrag'),'utf8');
+  const first=eventSource.indexOf(' informationValid(state,p){'),last=eventSource.indexOf(' registerPassiveInformation(',first);
+  assert(first>=0&&last>first,'Contratto coda informativa EventLab');
+  Object.assign(eventLab,vm.runInContext('({'+eventSource.slice(first,last)+'})',ctx));
   const suspended=load(ctx,'197-suspendedtrials.jsfrag','SuspendedTrials');
   const project=load(ctx,'198-projectcenter.jsfrag','ProjectCenter');
   ctx.S.activeProjects=[{...pending}];ctx.S.pending=null;
@@ -116,7 +134,9 @@ function verify(ok,message){assert(ok,message);assertions++;}
   verify(stateOf(ctx).suspendedTrials.length===1,'promemoria preservato dopo errore');
   verify(info.commits===0,'nessun commit dopo errore');
   storage.fail=false;
-  verify(suspended.resume(0)===true&&info.commits===0,'ripresa senza applicazione di effetti');
+  verify(saves.retry()===true&&info.commits===0,'recupero della ripresa senza rieseguire effetti');
+  verify(ctx.S.pending?.resumingSuspended&&ctx.S.suspendedTrials.length===1,'ripresa serializzata dal nuovo tentativo');
+  verify(suspended.resume(0)===false,'nessuna seconda ripresa con decisione pendente');
   eventLab.commit(ctx.S.pending,0,['Provare le pelli','','prova']);
   verify(info.commits===1,'un solo commit accettato');
   verify(stateOf(ctx).suspendedTrials.length===0&&stateOf(ctx).projectResults.length===1,'stato concluso e promemoria rimosso');

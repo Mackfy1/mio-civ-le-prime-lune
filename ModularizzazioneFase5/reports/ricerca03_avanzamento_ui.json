@@ -1,0 +1,222 @@
+{
+  "seed": "PR95-UI-prime-abitazioni-osservazione-ripari",
+  "trace": [
+    {
+      "phase": "awaiting-start",
+      "before": 123,
+      "after": 124,
+      "pending": {
+        "id": "governo-fondazione",
+        "kind": "registry-lab"
+      },
+      "paid": 0
+    },
+    {
+      "choice": "governo-fondazione",
+      "day": 124
+    },
+    {
+      "choice": "governo-riconoscimento",
+      "day": 124
+    },
+    {
+      "phase": "awaiting-start",
+      "before": 124,
+      "after": 125,
+      "pending": {
+        "id": "primo-patto",
+        "kind": "registry-lab"
+      },
+      "paid": 0
+    },
+    {
+      "choice": "primo-patto",
+      "day": 125
+    },
+    {
+      "phase": "awaiting-start",
+      "before": 125,
+      "after": 126,
+      "pending": {
+        "id": "uno-molti",
+        "kind": "registry-lab"
+      },
+      "paid": 0
+    },
+    {
+      "choice": "uno-molti",
+      "day": 126
+    },
+    {
+      "phase": "awaiting-start",
+      "before": 126,
+      "after": 127,
+      "pending": {
+        "id": "confini-gruppo",
+        "kind": "registry-lab"
+      },
+      "paid": 0
+    },
+    {
+      "choice": "confini-gruppo",
+      "day": 127
+    },
+    {
+      "phase": "awaiting-start",
+      "before": 127,
+      "after": 128,
+      "pending": {
+        "id": "via-forza",
+        "kind": "registry-lab"
+      },
+      "paid": 0
+    },
+    {
+      "choice": "via-forza",
+      "day": 128
+    },
+    {
+      "phase": "awaiting-start",
+      "before": 128,
+      "after": 130,
+      "pending": {
+        "id": "ripari-durevoli-pioggia",
+        "kind": "registry-lab"
+      },
+      "paid": 0
+    },
+    {
+      "choice": "ripari-durevoli-pioggia",
+      "day": 130
+    },
+    {
+      "phase": "awaiting-start",
+      "before": 130,
+      "after": 131,
+      "pending": {
+        "id": "prime-abitazioni-riparo-instabile",
+        "kind": "registry-lab"
+      },
+      "paid": 0
+    },
+    {
+      "choice": "prime-abitazioni-riparo-instabile",
+      "day": 131
+    },
+    {
+      "phase": "research-active",
+      "before": 131,
+      "after": 132,
+      "pending": {
+        "id": "conservazione-alimenti-primo-tentativo",
+        "kind": "registry-lab"
+      },
+      "paid": 0.09836726106941575
+    },
+    {
+      "choice": "conservazione-alimenti-primo-tentativo",
+      "day": 132
+    },
+    {
+      "phase": "research-active",
+      "before": 132,
+      "after": 139,
+      "pending": null,
+      "paid": 0.09836726106941575
+    }
+  ],
+  "initial": {
+    "day": 123,
+    "pending": null,
+    "canSave": true,
+    "decisionChain": false,
+    "modal": "action",
+    "research": {
+      "progress": 0,
+      "discovered": false,
+      "experimentAvailable": false,
+      "experimentEnabled": false,
+      "knowledge": "unknown",
+      "progressive": {
+        "version": 1,
+        "observations": 0,
+        "paidProgress": 0,
+        "totalWork": 0,
+        "totalWood": 0,
+        "totalMaterial": 0,
+        "contributions": {},
+        "milestones": {},
+        "lastNoticeDay": null
+      }
+    },
+    "work": [
+      {
+        "id": "r1",
+        "work": 0
+      }
+    ],
+    "chances": [
+      8,
+      8,
+      8,
+      8
+    ],
+    "block": null
+  },
+  "final": {
+    "day": 139,
+    "pending": null,
+    "canSave": true,
+    "decisionChain": false,
+    "modal": "action",
+    "research": {
+      "progress": 1.0983672610694157,
+      "discovered": false,
+      "experimentAvailable": true,
+      "experimentEnabled": true,
+      "knowledge": "unknown",
+      "progressive": {
+        "version": 1,
+        "observations": 1,
+        "paidProgress": 0.09836726106941575,
+        "totalWork": 0.7452010716792996,
+        "totalWood": 0.22356032150378988,
+        "totalMaterial": 0.14904021433585993,
+        "contributions": {
+          "r1": {
+            "day": 132,
+            "work": 0.7452010716792996,
+            "skill": 38.00064377054332,
+            "wood": 0.22356032150378988,
+            "material": 0.14904021433585993
+          }
+        },
+        "milestones": {},
+        "lastNoticeDay": null,
+        "finishedDay": 139,
+        "last": {
+          "day": 132,
+          "work": 0.7452010716792996,
+          "skill": 38.00064377054332,
+          "delta": 0.09836726106941575,
+          "chance": 0,
+          "rolled": false
+        }
+      }
+    },
+    "work": [
+      {
+        "id": "r1",
+        "work": 0
+      }
+    ],
+    "chances": [
+      8,
+      8,
+      8,
+      8
+    ],
+    "block": null
+  },
+  "errors": []
+}

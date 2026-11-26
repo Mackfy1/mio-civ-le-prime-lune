@@ -1,0 +1,105 @@
+{
+  "base": {},
+  "nodes": [
+    {
+      "id": "prime-abitazioni",
+      "title": "Costruzione delle prime abitazioni",
+      "prerequisites": [
+        "riparo",
+        "legno"
+      ],
+      "overrides": {
+        "complexity": 3,
+        "wood": 0.3,
+        "material": 0.2
+      }
+    },
+    {
+      "id": "costruzione-terra-cruda",
+      "title": "Costruzione in terra cruda",
+      "prerequisites": [
+        "prime-abitazioni"
+      ],
+      "overrides": {
+        "complexity": 3,
+        "wood": 0.2,
+        "material": 0.15
+      }
+    },
+    {
+      "id": "mattoni-crudi-standardizzati",
+      "title": "Mattoni crudi standardizzati",
+      "prerequisites": [
+        "costruzione-terra-cruda"
+      ],
+      "overrides": {
+        "complexity": 3,
+        "wood": 0.18,
+        "material": 0.12
+      }
+    },
+    {
+      "id": "progettazione-edilizia",
+      "title": "Progettazione edilizia",
+      "prerequisites": [
+        "mattoni-crudi-standardizzati"
+      ],
+      "overrides": {
+        "complexity": 3,
+        "wood": 0.15,
+        "material": 0.12
+      }
+    },
+    {
+      "id": "muratura-pietra",
+      "title": "Muratura in pietra",
+      "prerequisites": [
+        "prime-abitazioni",
+        "progettazione-edilizia"
+      ],
+      "overrides": {
+        "complexity": 3,
+        "wood": 0.2,
+        "material": 0.1
+      }
+    }
+  ],
+  "known": [
+    "raccolta",
+    "caccia",
+    "macellazione",
+    "fuoco",
+    "pietra",
+    "legno",
+    "pelli",
+    "fibre",
+    "riparo",
+    "trasporto",
+    "esplorazione",
+    "fauna",
+    "combattimento",
+    "cooperazione"
+  ],
+  "scenarios": [
+    {
+      "name": "40 abitanti",
+      "overrides": {
+        "population": 40
+      }
+    },
+    {
+      "name": "200 abitanti",
+      "overrides": {
+        "population": 200
+      }
+    },
+    {
+      "name": "1000 abitanti",
+      "overrides": {
+        "population": 1000
+      }
+    }
+  ],
+  "runs": 10000,
+  "seed": 12345
+}

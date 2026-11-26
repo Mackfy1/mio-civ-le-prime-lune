@@ -1,4 +1,71 @@
 const TechnologyEngine={
+ progressive:{
+  configs:{'prime-abitazioni':{label:'Studio di strutture più resistenti',quota:.10,complexity:5,learning:.75,exponent:.5,threshold:8,baseChance:.01,chanceGrowth:.005,maxChance:.35,fullWork:.5,skillLearningMin:.5,skillLearningMax:1.5,skillDiscoveryMin:.75,skillDiscoveryMax:1.25,wood:.30,material:.20,initialProgress:1,gap:7,events:[1.5,3.5,5.5,9],prerequisites:['riparo','legno']}},
+  openingIds:['prime-abitazioni-osservazione-ripari','prime-abitazioni-riparo-instabile','prime-abitazioni-giunture','prime-abitazioni-prove'],
+  noticeIds:['prime-abitazioni-rami','prime-abitazioni-copertura','prime-abitazioni-sostegni','prime-abitazioni-imitare'],
+  ensure(id,state=S){
+   const t=TechnologyEngine.ensure(id,state);if(!t||!this.configs[id])return null;
+   if(!t.progressive){t.progressive={version:1,observations:t.experimentAvailable?1:0,paidProgress:0,totalWork:0,totalWood:0,totalMaterial:0,contributions:{},milestones:{},lastNoticeDay:null};t.progress=t.progressive.observations;}
+   return t.progressive;
+  },
+  // Consultazione: valori iniziali virtuali, senza creare o normalizzare registri in state.
+  read(id,state=S){
+   const t=TechnologyEngine.read(id,state);if(!t||!this.configs[id])return null;
+   return t.progressive?{...t.progressive}:{version:1,observations:t.experimentAvailable?1:0,paidProgress:0,totalWork:0,totalWood:0,totalMaterial:0,contributions:{},milestones:{},lastNoticeDay:null};
+  },
+  increment(cfg,work,skill){if(work<=1e-9)return 0;const yieldWork=work<=1?work:Math.pow(work,cfg.exponent);return cfg.learning*yieldWork*(cfg.skillLearningMin+(cfg.skillLearningMax-cfg.skillLearningMin)*skill/100)/cfg.complexity;},
+  chance(cfg,progress,work,skill){if(work<=1e-9||progress<cfg.threshold)return 0;const base=cfg.baseChance+(progress-cfg.threshold)*cfg.chanceGrowth;return Math.min(cfg.maxChance,base*(cfg.skillDiscoveryMin+(cfg.skillDiscoveryMax-cfg.skillDiscoveryMin)*skill/100)*Math.min(1,work/cfg.fullWork));},
+  prerequisites(id,state=S){
+   const cfg=this.configs[id],catalog=state.technologyCatalog;
+   const row=catalog?.technologies?.find(t=>t.id===id),basics=new Set((catalog?.basics||[]).map(t=>t.id));
+   return !!cfg&&(row?.prerequisites||cfg.prerequisites).every(key=>basics.has(key)||TechnologyEngine.known(key,state));
+  },
+  openingReady(id,state=S){
+   if(!this.configs[id]||TechnologyEngine.available(id,state)||TechnologyEngine.known(id,state))return false;
+   const days=this.openingIds.map(key=>state.eventLab?.ledger?.[key]).filter(Boolean).map(r=>r.lastResolvedDay??r.resolvedDay??r.day??0);
+   return !days.length||state.day-Math.max(...days)>=30;
+  },
+  enabled(id,state=S){return !!this.configs[id]&&TechnologyEngine.available(id,state)&&TechnologyEngine.read(id,state).experimentEnabled&&!TechnologyEngine.known(id,state)&&this.prerequisites(id,state);},
+  demand(r,c,state=S){return Object.keys(this.configs).some(id=>this.enabled(id,state)&&Number(r.wood)>1e-9&&Number(r.material)-Number(r.animalMaterial||0)>1e-9);},
+  contribute(r,c,shares,state=S){
+   const result={workUsed:0,woodUsed:0,materialUsed:0,results:[]},ids=Object.keys(this.configs).filter(id=>this.enabled(id,state));
+   const budget=Math.max(0,Number(shares.costruzione)||0),slot=ids.length?budget/ids.length:0;
+   for(const id of ids){const cfg=this.configs[id],x=this.ensure(id,state);
+    if(x.finishedDay===state.day||x.contributions[r.id]?.day===state.day)continue;
+    const work=Math.max(0,Math.min(slot*cfg.quota,Math.max(0,Number(r.wood)||0)/cfg.wood,Math.max(0,(Number(r.material)||0)-(Number(r.animalMaterial)||0))/cfg.material));
+    if(work<=1e-9)continue;
+    const wood=work*cfg.wood,material=work*cfg.material;r.wood-=wood;r.material-=material;
+    x.contributions[r.id]={day:state.day,work,skill:clamp(Number(c.skills?.manualita)||0,0,100),wood,material};
+    result.workUsed+=work;result.woodUsed+=wood;result.materialUsed+=material;result.results.push({id,work,wood,material});
+   }
+   shares.costruzione=Math.max(0,budget-result.workUsed);return result;
+  },
+  finishDay(state=S){
+   const discoveries=[];
+   for(const id of Object.keys(this.configs)){
+    const t=TechnologyEngine.ensure(id,state),x=this.ensure(id,state),cfg=this.configs[id];
+    if(x.finishedDay===state.day)continue;x.finishedDay=state.day;
+    // Canonical aggregation order prevents region iteration order affecting arithmetic.
+    const rows=Object.keys(x.contributions).sort().map(k=>x.contributions[k]).filter(c=>c.day===state.day),work=rows.reduce((s,c)=>s+c.work,0);
+    for(const key of this.noticeIds)if(x.milestones[key]?.status==='ready'&&x.milestones[key].day<state.day)x.milestones[key].status='suppressed';
+    if(t.discovered||!(work>1e-9))continue;
+    const skill=rows.reduce((s,c)=>s+c.work*c.skill,0)/work,delta=this.increment(cfg,work,skill);
+    x.paidProgress+=delta;x.totalWork+=work;x.totalWood+=rows.reduce((s,c)=>s+c.wood,0);x.totalMaterial+=rows.reduce((s,c)=>s+c.material,0);t.progress=x.observations+x.paidProgress;
+    const chance=this.enabled(id,state)?this.chance(cfg,t.progress,work,skill):0;
+    x.last={day:state.day,work,skill,delta,chance,rolled:chance>0};
+    const discovered=chance>0&&Math.random()<chance&&TechnologyEngine.discover(id,state);
+    if(discovered){discoveries.push(id);for(const key of this.noticeIds)if(!x.milestones[key]||x.milestones[key].status==='ready')x.milestones[key]={status:'suppressed',day:state.day};continue;}
+    for(let i=0;i<cfg.events.length;i++){
+     const key=this.noticeIds[i];if(x.paidProgress<cfg.events[i]||x.milestones[key])continue;
+     const shown=x.lastNoticeDay===null||state.day-x.lastNoticeDay>=cfg.gap;
+     x.milestones[key]={status:shown?'ready':'suppressed',day:state.day};if(shown)x.lastNoticeDay=state.day;
+    }
+   }
+   return discoveries;
+  },
+  noticeReady(key,state=S){const x=this.read('prime-abitazioni',state);return !TechnologyEngine.known('prime-abitazioni',state)&&x.milestones[key]?.status==='ready'&&x.milestones[key].day===state.day;},
+  status(id,state=S){const t=TechnologyEngine.read(id,state);if(!t?.experimentAvailable)return 'La comunità non ha ancora aperto questa ricerca.';if(t.discovered)return 'Ricerca conclusa.';if(!t.experimentEnabled)return 'Ricerca disponibile: autorizzala o riprendila; i risultati acquisiti sono conservati.';const material=Object.values(state.regions||{}).some(r=>r.pop>0&&this.demand(r,r.civ,state));return material?'Ricerca autorizzata: richiede lavoro dei Costruttori e materiali disponibili.':'Ricerca autorizzata, in attesa di legname e materiali non animali.';}
+ },
  definitions:{
   'evaporazione-sale':{name:'Produzione del sale per evaporazione',workShare:0,materialAnimal:0,wood:0,material:0},
   'essiccazione':{name:'Essiccazione alimentare',workShare:.10,materialAnimal:0,wood:0,material:0},
@@ -25,6 +92,15 @@ const TechnologyEngine={
   if(!state.technologyProgress||typeof state.technologyProgress!=='object')state.technologyProgress={};
   let t=state.technologyProgress[id];
   if(!t||typeof t!=='object')t=state.technologyProgress[id]={};
+  return this.normalizeRecord(t);
+ },
+ // Lo stesso contratto di normalizzazione vale per letture e scritture.
+ read(id,state=S){
+  if(!this.definitions[id])return null;
+  const source=state.technologyProgress?.[id];
+  return this.normalizeRecord(source&&typeof source==='object'?{...source}:{});
+ },
+ normalizeRecord(t){
   if(!Number.isFinite(Number(t.progress))){
    // Compatibilita' con l'esperienza gia' raccolta nella Cucitura.
    t.progress=Math.max(0,(Number(t.evidence)||0)+(Number(t.craftPractice)||0));
@@ -36,11 +112,11 @@ const TechnologyEngine={
   t.knowledge=t.discovered?'known':'unknown';
   return t;
  },
- available(id,state=S){return this.ensure(id,state)?.experimentAvailable===true;},
- known(id,state=S){return this.ensure(id,state)?.discovered===true;},
- unlockExperiment(id,state=S){const t=this.ensure(id,state);if(!t||t.discovered)return false;t.experimentAvailable=true;return true;},
+ available(id,state=S){return this.read(id,state)?.experimentAvailable===true;},
+ known(id,state=S){return this.read(id,state)?.discovered===true;},
+ unlockExperiment(id,state=S){const t=this.ensure(id,state);if(!t||t.discovered)return false;t.experimentAvailable=true;if(this.progressive.configs[id]){const x=this.progressive.ensure(id,state);x.observations=1;t.progress=1+x.paidProgress;}return true;},
  authorize(id,enabled,state=S){const t=this.ensure(id,state);if(!t||!t.experimentAvailable||t.discovered)return false;t.experimentEnabled=enabled===true;return true;},
- progress(id,delta,state=S){const t=this.ensure(id,state);if(!t||t.discovered||!Number.isFinite(delta)||delta<=0)return false;t.progress+=delta;return true;},
+ progress(id,delta,state=S){const t=this.ensure(id,state);if(!t||t.discovered||!Number.isFinite(delta)||delta<=0)return false;if(this.progressive.configs[id]){const x=this.progressive.ensure(id,state);x.observations=Math.min(1,x.observations+delta);t.progress=x.observations+x.paidProgress;}else t.progress+=delta;return true;},
  discover(id,state=S){
   const t=this.ensure(id,state);if(!t||t.discovered)return false;
   t.discovered=true;t.knowledge='known';t.experimentEnabled=false;t.discoveredDay=state.day;
@@ -52,7 +128,7 @@ const TechnologyEngine={
  // Prenota un budget unico pari al 10% degli artigiani assegnati;
  // se piu' sperimentazioni sono accese, lo divide in parti uguali.
  experiment(r,c,shares){
-  const enabled=Object.keys(this.definitions).filter(id=>{const t=this.ensure(id);return !this.definitions[id].botanical&&!['evaporazione-sale','essiccazione','affumicatura','fermentazione','salatura','cucitura-pelli'].includes(id)&&t.experimentAvailable&&t.experimentEnabled&&!t.discovered;});
+  const enabled=Object.keys(this.definitions).filter(id=>{const t=this.ensure(id);return !this.progressive.configs[id]&&!this.definitions[id].botanical&&!['evaporazione-sale','essiccazione','affumicatura','fermentazione','salatura','cucitura-pelli'].includes(id)&&t.experimentAvailable&&t.experimentEnabled&&!t.discovered;});
   const capacity=Math.max(0,Number(shares.artigianato)||0)*.10;
   if(!enabled.length||capacity<=0)return {workUsed:0,materialUsed:0,woodUsed:0,animalUsed:0,results:[]};
   const result={workUsed:0,materialUsed:0,woodUsed:0,animalUsed:0,results:[]},slot=capacity/enabled.length;
@@ -82,10 +158,10 @@ const TechnologyEngine={
  // Chiamata una sola volta da tick dopo il lavoro di tutte le regioni.
  finishDay(){
   SewingProbabilityEngine.processDay();
-  const discovered=[];
+  const discovered=this.progressive.finishDay();
   for(const id of Object.keys(this.definitions)){
    const t=this.ensure(id);
-   if(this.definitions[id].botanical||['evaporazione-sale','essiccazione','affumicatura','fermentazione','salatura','cucitura-pelli'].includes(id)||t.discovered||t.trialDay!==S.day||!(t.trialWork>1e-9)||t.lastTrialDay===S.day)continue;
+   if(this.progressive.configs[id]||this.definitions[id].botanical||['evaporazione-sale','essiccazione','affumicatura','fermentazione','salatura','cucitura-pelli'].includes(id)||t.discovered||t.trialDay!==S.day||!(t.trialWork>1e-9)||t.lastTrialDay===S.day)continue;
    t.lastTrialDay=S.day;
    const chance=t.progress>=8?clamp(.01+(t.progress-8)*.005,.01,.35)*Math.min(1,t.trialWork/.5):0;
    if(chance>0&&Math.random()<chance&&this.discover(id))discovered.push(id);
