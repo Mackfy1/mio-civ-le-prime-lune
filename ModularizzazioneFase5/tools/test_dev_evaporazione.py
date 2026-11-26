@@ -34,7 +34,16 @@ with sync_playwright() as pw:
       };
       const snapshot=()=>({day:S.day,mode:devScenarioMode,target:S.devConfiguration?.eventTarget,report:S.devConfiguration?.scenarioPreparation,regions:Object.values(S.regions).filter(r=>r.pop>0||r.saltResearch?.familiarityDays).map(r=>({id:r.id,pop:r.pop,days:r.saltResearch?.familiarityDays??0,source:r.ecology?.deposits?.sale??null}))});
       const setup=async (id,mode='prepared',world='excel',seed=null)=>{
+        // Rispettare la guardia canonica: nessuna cancellazione diretta di S.pending.
+        if(S.pending?.information)check(await acknowledgeDiscoveryAsync(),'Presa visione prima di nuovo mondo fallita');
+        if(S.pending){
+          check(SuspendedTrials.enabled(S.pending)&&SuspendedTrials.whole(S.pending),'Decisione non rinviabile prima di nuovo mondo: '+S.pending.eventId);
+          check(await SuspendedTrials.suspendAsync(),'Rinvio prima di nuovo mondo fallito');
+        }
+        check(!S.pending,'Decisione ancora pendente prima di nuovo mondo');
         ui.decisionChainActive=false;closeModal();
+        check(canSave(),'Guardia nuovo mondo non soddisfatta');
+        const previous=S,revision=window.parent.MioCivSaveManager.status().authority.session.revision;
         const suggestion=await api.prepareAsync(id,'prepare');
         check(!suggestion.unsupported.some(x=>x.includes('nativo')),'Evento non riconosciuto');
         const selector=document.getElementById('devScenarioMode');
@@ -45,10 +54,12 @@ with sync_playwright() as pw:
         document.getElementById('worldMode').value=world;
         if(seed)document.getElementById('worldSeed').value=seed;
         if(mode==='natural')console.log('SAVE02-DIAG '+JSON.stringify({stage:'before-confirm',mode:devScenarioMode,world:document.getElementById('worldMode').value,launchAsDeveloper,applyDevDraftOnLaunch}));
+        check(launchAsDeveloper&&applyDevDraftOnLaunch,'Configuratore DEV non armato');
         document.getElementById('confirmNewWorld').click();
         await window.waitForMioCivOperation();
         if(mode==='natural')console.log('SAVE02-DIAG '+JSON.stringify({stage:'after-commit',state:snapshot(),revision:window.parent.MioCivSaveManager.status().authority.session.revision}));
-        check(S.devMode&&S.devConfiguration?.scenarioPreparation,'Nuovo mondo DEV non pubblicato');
+        check(S!==previous&&window.parent.MioCivSaveManager.status().authority.session.revision>revision,'Nuovo mondo non pubblicato: stato o revisione invariati');
+        check(S.devMode&&S.devConfiguration?.scenarioPreparation&&S.devConfiguration.eventTarget?.id===id&&S.devConfiguration.eventTarget?.preparationMode===mode&&S.devConfiguration.scenarioPreparation.mode===mode,'Nuovo mondo DEV non pubblicato con la modalità richiesta');
         await verifyPersisted('Nuovo mondo '+id);
         return S.devConfiguration.eventTarget;
       };
@@ -92,6 +103,7 @@ with sync_playwright() as pw:
       modalEvent();check(EventLab.event(S.pending).choices.length===4,'Scelte perse');
       const r=SaltEvaporationEngine.main(S);check(!r.saltResearch.trials.length,'Prove create dalla ricerca');
       const live=structuredClone(S);await setup('sale-tracce-acqua','natural');
+      check(S.day===1,'Scenario naturale non riparte da alba 1');
       check(!S.devConfiguration.scenarioPreparation.applied.length,'Adattatore nello scenario naturale');
       check(!Object.values(S.regions).some(r=>r.saltResearch?.familiarityDays>0),'Familiarità creata nel naturale');
       // Fonte assente: fallimento esplicito e nessuna modifica parziale.

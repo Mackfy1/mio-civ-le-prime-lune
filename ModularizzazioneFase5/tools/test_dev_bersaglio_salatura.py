@@ -16,14 +16,14 @@ with sync_playwright() as pw:
     game.evaluate(PERSISTENCE_TEST_JS)
     page.on('console', lambda msg: print(msg.text, flush=True) if msg.text.startswith('SAVE02-DIAG ') else None)
     result = game.evaluate("""async () => {
-      const catalog=S.unifiedCatalog;
-      const setup=(id,salt,food,mode='prepared')=>{
-        S=baseState('excel',null,'auto',40);S.unifiedCatalog=catalog;S.devMode=true;S.origin.seen=true;
+      const catalog=S.unifiedCatalog,techs=S.technologyCatalog;
+      const setup=async (id,salt,food,mode='prepared')=>{
+        S=baseState('excel',null,'auto',40);S.unifiedCatalog=structuredClone(catalog);S.technologyCatalog=structuredClone(techs);S.devMode=true;S.origin.seen=true;
         S.devConfiguration={synthetic:true,appliedTo:'new',eventTarget:{schema:'miociv-dev-event-target/1.0',
           origin:'atlas',id,status:'pending',preparationMode:mode}};
         const r=S.regions.r1;r.salt=salt;r.foodLots=[];
         if(food)FoodLotEngine.add(r,'hunting','meat',food);
-        FoodLotEngine.sync(r);S.eventLab.enabled=true;mainMenuHide();closeModal();
+        FoodLotEngine.sync(r);S.eventLab.enabled=true;S.speed=0;S=normalizeSave(S);MetricsEngine.capture();ui.decisionChainActive=false;mainMenuHide();closeModal();renderAll();if(!await saveAsync(true))throw Error('Fixture DEV non persistita');
       };
       const api=MioCivEventTestV5;
       const diff=(a,b,path='',out=[])=>{
@@ -40,6 +40,7 @@ with sync_playwright() as pw:
         if(rows.length)throw Error(label+': RAM/IDB divergenti '+JSON.stringify(rows.slice(0,30)));
       };
       await setup('salatura-primo-tentativo',2,10);
+      await verifyPersisted('Fixture salatura inizializzata');
       await api.attemptNewScenarioAsync();
       await verifyPersisted('Attivazione salatura');
       if(S.pending?.eventId!=='sale-sapore-nuovo'||!S.pending.information||S.eventLab.ledger['sale-sapore-nuovo']?.status!=='done')throw Error('Informazione iniziale assente '+JSON.stringify(S.devConfiguration));
