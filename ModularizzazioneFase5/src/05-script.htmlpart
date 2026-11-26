@@ -660,6 +660,12 @@ window.MioCivPortableV4=Object.freeze((()=>{
  window.MioCivShell=Object.freeze({
    editorChanged,
    canonicalForNewGame:()=>copy(project),
+   technologyText(id,key){
+     const rows=project?.technologies?.technologies;
+     const original=projectSeed.technologies?.technologies;
+     const value=rows?.find(row=>row.id===id)?.[key]??original?.find(row=>row.id===id)?.[key];
+     return typeof value==='string'?value:'';
+   },
    gameDecisionResolved(){if(editorReady&&gameReady&&(syncRequested||draftSignature!==appliedSignature||game().MioCivUnifiedGame.status().libraryError))scheduleSync(25);},
    sync:syncFromEditor,syncAsync:syncFromEditorAsync,
    contract:()=>lastContract?copy(lastContract):null,

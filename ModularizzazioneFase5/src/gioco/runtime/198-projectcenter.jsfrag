@@ -14,12 +14,12 @@ const ProjectCenter={
   const decisions=(state.projectResults||[]).filter(p=>technological.some(e=>e.id===p.eventId));
   const attempts=[],completed=[];
   for(const region of Object.values(state.regions||{})){
-   const salt=region?.saltResearch;
+   const salt=region?.saltResearch?SaltEvaporationEngine.read(region):null;
    if(salt){
     const view=a=>({...a,technology:'evaporazione-sale',confirmed:a.reviewed===true&&['sole','fuoco'].includes(a.method)&&new Set(salt.trials.filter(t=>t.reviewed===true&&t.outcome==='useful'&&t.method===a.method&&t.startedDay<=a.startedDay).map(t=>t.startedDay)).size>=2,duration:SaltEvaporationEngine.methods[a.method]?.days,
       actualDuration:Number.isInteger(a.completedDay)&&Number.isInteger(a.startedDay)?a.completedDay-a.startedDay:undefined,environmentSnapshot:a.weather?{...a.weather}:undefined,
       workDone:a.cost?.paid?a.cost.work:0,workRequired:SaltEvaporationEngine.methods[a.method]?.work,
-      earliestCompletionDay:a.finishDay,observations:[],narrative:SaltEvaporationEngine.narrative(region,a.id)});
+      earliestCompletionDay:a.finishDay,observations:[],narrative:a.id&&(a.reviewed===true||S.settings.technical)?SaltEvaporationEngine.narrative(region,a.id):undefined});
     if(salt.queued||salt.active)attempts.push({region,technology:'evaporazione-sale',attempt:view(salt.active||salt.queued)});
     for(const a of salt.trials||[])if(a.status==='done')completed.push({region,technology:'evaporazione-sale',attempt:view(a),unreviewed:a.reviewed!==true});
    }
@@ -31,7 +31,7 @@ const ProjectCenter={
    }
   }
   completed.sort((a,b)=>(Number(b.attempt.completedDay)||0)-(Number(a.attempt.completedDay)||0));
-  const acquired=Object.entries(state.technologyProgress||{}).filter(([,t])=>t?.discovered===true).map(([technology,t])=>({technology,day:t.discoveredDay??null}));
+  const acquired=Object.entries(state.technologyProgress||{}).filter(([,t])=>t?.discovered===true).map(([technology,t])=>({technology,day:Number.isInteger(t.discoveredDay)&&t.discoveredDay>0?t.discoveredDay:null})).sort((a,b)=>(a.day??Infinity)-(b.day??Infinity)||a.technology.localeCompare(b.technology));
   const progressive=Object.keys(TechnologyEngine.progressive.configs).flatMap(technology=>{
    const t=state.technologyProgress?.[technology];return t?.experimentAvailable&&!t.discovered?[{technology,authorized:t.experimentEnabled===true,previouslyAuthorized:t.experimentEnabled===true||Number(t.progressive?.totalWork)>0,progress:t.progressive||null}]:[];
   });
@@ -122,14 +122,33 @@ const ProjectCenter={
   if(!(input.workAvailable>1e-9))return {worked:false,text:'Nell’ultima alba nessun costruttore ha potuto dedicare lavoro alle prove.'};
   return {worked:false,text:'Nell’ultima alba non risultano prove svolte, benché fossero disponibili lavoro e materiali.'};
  },
+ technologySheet(id){
+  return S.technologyCatalog?.technologies?.find(row=>row.id===id);
+ },
+ technologyText(id,key){
+  const local=this.technologySheet(id)?.[key];
+  if(typeof local==='string'&&local.trim())return local;
+  return window.parent.MioCivShell?.technologyText?.(id,key)||'';
+ },
+ researchNarrative(technology,progress){
+  const paid=Number(progress?.paidProgress)||0;
+  // Fasce di lettura. Non partecipano alle verifiche del motore.
+  const key=paid>=TechnologyEngine.progressive.configs[technology].threshold/2?'researchMature':paid>0?'researchPractice':'researchIntro';
+  return this.technologyText(technology,key)||this.technologyText(technology,'researchIntro');
+ },
+ technicalRecord(title,record){
+  if(!S.settings.technical)return '';
+  return '<details class="notice"><summary>'+esc(title)+'</summary>'+
+   (record==null?'<p>Informazioni non registrate.</p>':'<pre>'+esc(JSON.stringify(record,null,2))+'</pre>')+'</details>';
+ },
  researchCard(entry){
-  const {technology,authorized,previouslyAuthorized,progress}=entry,cfg=TechnologyEngine.progressive.configs[technology];
+  const {technology,authorized,previouslyAuthorized,progress}=entry,narrative=this.researchNarrative(technology,progress),cfg=TechnologyEngine.progressive.configs[technology];
   const regions=Object.values(S.regions||{}).filter(r=>r.pop>0);
   const conditions=authorized?regions.map(r=>({r,reasons:this.researchCurrentConditions(r,technology)})):[];
   const eligible=conditions.filter(x=>!x.reasons.length).length;
   const status=authorized?(eligible?'Autorizzata · Disponibile':'Autorizzata · Ostacolata'):
    previouslyAuthorized?'Sospesa':'In attesa di decisione';
-  let html='<div class="notice" data-progressive-project="'+esc(technology)+'"><strong>'+esc(cfg.label)+'</strong><p>Ricerca progressiva</p><p>La comunità approfondisce le osservazioni su come rendere le proprie strutture più resistenti. Le prove richiedono il lavoro dei costruttori e materiali disponibili.</p><p><strong>Stato:</strong> '+esc(status)+'.</p>';
+  let html='<div class="notice" data-progressive-project="'+esc(technology)+'"><strong>'+esc(cfg.label)+'</strong><p>Ricerca progressiva</p>'+(narrative?'<p>'+esc(narrative)+'</p>':'')+'<p><strong>Stato:</strong> '+esc(status)+'.</p>';
   if(!authorized)html+='<p>Le osservazioni e i progressi già acquisiti sono conservati. La ricerca non consuma lavoro o risorse finché resta in attesa.</p>';
   if(authorized&&!regions.length)html+='<p>Nessuna comunità risiede attualmente in un campo.</p>';
   if(conditions.length){
@@ -157,20 +176,14 @@ const ProjectCenter={
  },
  technologyLabel(key){if(key==='evaporazione-sale'&&!SaltEvaporationEngine.known())return 'Prove sull’acqua salmastra';return ({'salatura-alimenti':'Prove con il sale','cucitura-pelli':'Unione delle pelli','depositi-dedicati':'Conservazione nei depositi','conservazione-alimenti':'Conservazione degli alimenti','prime-abitazioni':'Prime abitazioni','ripari-durevoli':'Ripari durevoli'})[key]||TechnologyEngine.definitions[key]?.name||'Conoscenza acquisita';},
  discoveryCard(entry){
-  const event=(S.unifiedCatalog?.events||[]).find(e=>e.delivery==='discovery'&&
-   ((entry.technology==='evaporazione-sale'&&e.id==='sale-procedimento')||EventLab.preservationDiscoveryTechnology(e.id)===entry.technology||
-    (e.actions||[]).some(a=>a.op==='technology.discover'&&a.technology===entry.technology)));
-  const stories={
-   essiccazione:'Dopo prove ripetute, la comunità ha imparato a conservare alcuni alimenti lasciandoli asciugare. La conoscenza viene ora tramandata.',
-   affumicatura:'Dopo prove ripetute presso il focolare, la comunità ha imparato a conservare alcuni alimenti con il fumo. La conoscenza viene ora tramandata.',
-   salatura:'Dopo prove ripetute, la comunità ha imparato a usare il sale per custodire alcune provviste. La conoscenza viene ora tramandata.',
-   fermentazione:'Dopo aver osservato e confrontato le trasformazioni dei campioni, la comunità ha imparato a conservare alcuni alimenti nei contenitori. La conoscenza viene ora tramandata.',
-   'prime-abitazioni':'Le prove dei costruttori hanno permesso alla comunità di imparare a costruire le prime abitazioni. Questa conoscenza può ora essere messa in pratica e tramandata.'
-  };
-  const title=event?.title||this.technologyLabel(entry.technology);
-  const story=stories[entry.technology]||'Le esperienze della comunità hanno dato forma a un nuovo sapere, che può ora essere messo in pratica e tramandato.';
-  return '<div class="notice"><strong>'+esc(title)+'</strong><p>'+
-   (entry.day===null?'':'Alba '+esc(String(entry.day))+' — ')+esc(story)+'</p></div>';
+  const {technology,day}=entry,sheet=this.technologySheet(technology);
+  const title=sheet?.title||this.technologyText(technology,'title')||this.technologyLabel(technology);
+  const story=this.technologyText(technology,'chronicle')||sheet?.description||this.technologyText(technology,'description');
+  return '<div class="notice"><strong>'+esc(title)+'</strong>'+
+   (day===null?'':'<p>Alba '+esc(day)+'</p>')+(story?'<p>'+esc(story)+'</p>':'')+
+   this.technicalRecord('Scheda tecnica della conoscenza',sheet?{
+    id:sheet.id,prerequisiti:sheet.prerequisites,effetti:sheet.effects,modello:TechnologyEngine.progressive.configs[technology]
+   }:null)+'</div>';
  },
  regionLabel(region){return (region?.id&&officialRegionName(region.id))||'Regione non identificata';},
  contextRegion(p){const id=p?.regionId||p?.fieldTarget?.regionId||p?.pending?.regionId||p?.pending?.fieldTarget?.regionId;return this.regionLabel(id?S.regions?.[id]:null);},
@@ -359,13 +372,38 @@ const ProjectCenter={
      .filter(([,key])=>cost[key]>0).map(([label,key])=>label+(key==='food'&&!S.settings.technical?'':' '+fmt(cost[key],2))).join(' · ')||'Nessuno'):unknown]
   ];
  },
+ weatherDescription(weather){
+  if(!weather)return 'Condizioni non registrate.';
+  const words=EnvironmentEngine.observation(weather);
+  const recorded=[['temperatureC','temperature'],['relativeHumidityPct','air'],['precipitationMm','precipitation'],['windKmh','wind']];
+  return recorded.filter(([key])=>Number.isFinite(weather[key])).map(([,label])=>words[label]).join(' · ')||'Condizioni non registrate.';
+ },
  playerDiaryFields(attempt){
   const weather=attempt.environmentSnapshot||attempt.weather;
-  const conditions=weather?[Number.isFinite(weather.temperatureC)?weather.temperatureC<8?'aria fredda':weather.temperatureC>=24?'aria calda':'aria mite':null,
-   Number.isFinite(weather.relativeHumidityPct)?weather.relativeHumidityPct>=75?'umidità persistente':weather.relativeHumidityPct<45?'aria asciutta':null:null,
-   Number.isFinite(weather.precipitationMm)?weather.precipitationMm>.1?'pioggia':'assenza di pioggia':null].filter(Boolean).join(', '):'Le condizioni non sono state annotate.';
-  const materials=attempt.cost?[attempt.cost.wood>0?'è stata usata legna':null,attempt.cost.clay>0?'è stata usata argilla':null,attempt.cost.salt>0?'è stato usato sale':null,attempt.cost.fiber>0?'sono state usate fibre':null].filter(Boolean).join('; '):'';
-  return [['Metodo',this.methodLabel(attempt.method)],['Campione',attempt.technology==='evaporazione-sale'?'Acqua salmastra':attempt.sample?.category?this.foodLabel(attempt.sample.category):'Materiali raccolti dalla comunità'],['Condizioni osservate',conditions],['Risorse',materials||'Non sono annotate altre risorse impiegate.']];
+  const cost=attempt.cost;
+  const amounts=[['Legname','wood'],['Argilla','clay'],['Sale','salt'],['Fibre','fiber'],
+   ['Materiali comuni','material'],['Materiali animali','animal'],['Campione alimentare','food']];
+  const consumed=amounts.filter(([,key])=>Number(cost?.[key])>0).map(([label,key])=>label+' '+fmt(cost[key],2));
+  const duration=attempt.actualDuration??attempt.elapsed;
+  return [['Metodo',this.methodLabel(attempt.method)],
+   ['Campione',attempt.technology==='evaporazione-sale'?'Acqua salmastra':attempt.sample?this.sampleDescription(attempt.sample):TechnologyAttemptEngine.foodFamily(attempt.technology)?'Campione non registrato.':'Materiali della prova'],
+   ['Durata',Number.isFinite(duration)?duration+' albe':'Durata non registrata.'],
+   ['Condizioni all’avvio',this.weatherDescription(weather)],
+   ['Risorse impiegate',consumed.join(' · ')||'Nessun consumo annotato.']];
+ },
+ environmentalExperience(entry,completed){
+  const {attempt,technology}=entry;
+  if(!attempt.environmentProfile||!attempt.sample?.category||!attempt.outcome)return '';
+  const comparable=completed.filter(({technology:family,attempt:other,unreviewed})=>
+   family===technology&&!unreviewed&&other.method===attempt.method&&other.sample?.category===attempt.sample.category&&other.environmentProfile&&other.outcome);
+  const here=comparable.filter(({attempt:other})=>other.environmentProfile===attempt.environmentProfile);
+  const different=comparable.filter(({attempt:other})=>other.environmentProfile!==attempt.environmentProfile&&other.outcome!==attempt.outcome);
+  if(!different.length)return '';
+  const independent=rows=>new Set(rows.map(({region,attempt:other})=>region?.id+'|'+other.startedDay)).size;
+  const repeated=independent(here)>=2&&here.every(({attempt:other})=>other.outcome===attempt.outcome)&&
+   different.some(({attempt:other},i)=>different.slice(i+1).some(({attempt:next})=>next.environmentProfile===other.environmentProfile&&next.outcome===other.outcome&&next.startedDay!==other.startedDay));
+  return repeated?'Ripetendo lo stesso metodo su alimenti dello stesso genere, la comunità ha osservato che gli esiti variano in condizioni ambientali diverse.':
+   'Prove con lo stesso metodo e lo stesso genere alimentare hanno dato esiti diversi in altre condizioni. L’ambiente potrebbe avere influito.';
  },
  attemptDiagnostics(attempt){
   if(!S.settings.technical)return '';
@@ -403,15 +441,20 @@ const ProjectCenter={
    row('Osservazioni presenti solo in questa prova',...observationRows.map((items,i)=>list(items.filter(item=>!observationRows[1-i].includes(item)))))+
    '</tbody></table></div>';
  },
- attemptDetails({attempt,unreviewed}){
+ attemptDetails(entry,completed=[]){
+  const {attempt,unreviewed}=entry;
   if(unreviewed)return '<p>La prova è conclusa. La comunità deve ancora esaminarne il risultato.</p>'+this.attemptDiagnostics(attempt);
   const obs=Array.isArray(attempt.observations)?[...new Set(attempt.observations.map(x=>this.observationLabel(x)).filter(Boolean))]:[];
   const outcome={useful:'La prova ha dato un risultato utile.',success:'La prova ha dato un risultato utile.',partial:'La prova ha prodotto un risultato parziale.',null:'L’acqua non ha lasciato un residuo utilizzabile.',poor:'La prova non ha dato il risultato sperato.',failed:'La prova non ha dato il risultato sperato.'}[attempt.outcome];
   const confirmed=(attempt.technology==='evaporazione-sale'&&attempt.confirmed===true)||(attempt.observations||[]).some(x=>typeof x==='string'&&x.endsWith('-confirmed'));
-  return '<details><summary>Diario della prova</summary>'+this.diaryDetails(attempt)+'</details>'+(outcome?'<p><strong>'+esc(outcome)+'</strong></p>':'')+
+  const environmental=this.environmentalExperience(entry,completed);
+  return '<p>'+esc(this.methodLabel(attempt.method))+(attempt.sample?.category?' · '+esc(this.foodLabel(attempt.sample.category)):'')+
+   (outcome?'. '+esc(outcome):'')+'</p>'+
+   '<details><summary>Diario della prova</summary>'+this.diaryDetails(attempt)+'</details>'+
    (attempt.narrative?'<p>'+esc(attempt.narrative)+'</p>':'')+
    (obs.length?'<p>La comunità ha osservato</p><ul>'+obs.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+
-   (confirmed?'<p>Le prove ripetute hanno confermato un metodo.</p>':'<p>La comunità non ha ancora ottenuto una nuova conferma da questo tentativo.</p>');
+   (environmental?'<p>'+esc(environmental)+'</p>':'')+
+   (confirmed?'<p>Le prove ripetute hanno confermato il metodo sperimentato.</p>':'');
  },
  // Testi descrittivi prudenti: gli identificativi tecnici delle osservazioni non sono racconti conosciuti dalla comunita'.
  show(tab='active'){
@@ -427,7 +470,7 @@ const ProjectCenter={
      const {region,technology,attempt}=entry,{status,reasons}=this.attemptCurrentConditions(entry);
      const queued=attempt.status==='queued';
      const day=queued?attempt.requestedDay:attempt.startedDay;
-     return `<div class="notice" data-material-project="${esc(technology)}"><strong>${esc(this.technologyLabel(technology))}</strong><p>${esc(this.regionLabel(region))}${Number.isInteger(day)?' · '+(queued?'prenotata':'iniziata')+' all’alba '+esc(day):''}</p><p><strong>Stato</strong> ${esc(status)}</p>${reasons.length?'<ul>'+reasons.map(reason=>'<li>'+esc(reason)+'</li>').join('')+'</ul>':''}${this.costDetails(attempt)}${this.durationDetails(attempt)}${this.attemptDiagnostics(attempt)}</div>`;
+     return `<div class="notice" data-material-project="${esc(technology)}"><strong>${esc(this.technologyLabel(technology))}</strong><p>${esc(this.regionLabel(region))}${Number.isInteger(day)?' · '+(queued?'prenotata':'iniziata')+' all’alba '+esc(day):''}</p><p><strong>Stato</strong> ${esc(status)}</p>${reasons.length?'<ul>'+reasons.map(reason=>'<li>'+esc(reason)+'</li>').join('')+'</ul>':''}<p>${esc(this.methodLabel(attempt.method))}${attempt.sample?.category?' · '+esc(this.sampleDescription(attempt.sample)):''}</p><p>Condizioni attuali · ${esc(this.weatherDescription(EnvironmentEngine.read(S.environment,region.id)))}</p>${attempt.environmentSnapshot?'<p>Condizioni all’avvio · '+esc(this.weatherDescription(attempt.environmentSnapshot))+'</p>':''}${this.costDetails(attempt)}${this.durationDetails(attempt)}${this.attemptDiagnostics(attempt)}</div>`;
     }).join('');
    }
    if(active.length)h+='<h3>Decisioni tecnologiche disponibili</h3>';
@@ -446,7 +489,7 @@ const ProjectCenter={
   }else{
    h+='<p>Qui la comunità ricorda le decisioni prese, i risultati osservati e le conoscenze acquisite.</p>';
    if(data.completed.length){h+='<h3>Risultati delle prove materiali</h3>'+this.comparisonControls(data.completed);
-    h+=data.completed.map(entry=>{const {region,technology,attempt,unreviewed}=entry;return `<div class="notice"><strong>${esc(this.attemptHeading(attempt))}</strong><p>${esc(unreviewed?'Risultato da esaminare':this.outcomeLabel(attempt.outcome))}</p><p>${esc(this.technologyLabel(technology))} · ${esc(this.regionLabel(region))}</p>${this.attemptDetails(entry)}</div>`;}).join('');
+    h+=data.completed.map(entry=>{const {region,technology,attempt,unreviewed}=entry;return `<div class="notice"><strong>${esc(this.attemptHeading(attempt))}</strong><p>${esc(unreviewed?'Risultato da esaminare':this.outcomeLabel(attempt.outcome))}</p><p>${esc(this.technologyLabel(technology))} · ${esc(this.regionLabel(region))}</p>${this.attemptDetails(entry,data.completed)}</div>`;}).join('');
    }
    if(data.acquired.length){h+='<h3>Conoscenze acquisite</h3>';
     h+=data.acquired.map(x=>this.discoveryCard(x)).join('');

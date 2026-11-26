@@ -149,6 +149,9 @@ function foodPreservationPanel(){
   .map(row=>[row.category,row]));
  const status={active:'Attiva',limited:'Limitata',suspended:'Sospesa',waiting:'In attesa di alimenti'};
  const methods=Object.keys(FoodLotEngine.methods);
+ const fieldLast=r.civ?.last;
+ const degradation=S.settings.technical&&Number.isInteger(fieldLast?.lastAlba)&&Number.isFinite(fieldLast.foodDecay)?
+  '<details><summary>Deterioramento registrato · alba '+esc(fieldLast.lastAlba)+'</summary><p>Cibo perso: '+fmt(fieldLast.foodDecay,2)+'.</p></details>':'';
  const rows=FoodLotEngine.treatmentOrder.map(cat=>{
   const chosen=pref[cat],row=plan.get(cat),last=S.foodPreservationObservations?.[cat+'|'+chosen];
   const options=methods.filter(m=>m==='fresh'||FoodLotEngine.methodKnown(m));
@@ -167,12 +170,12 @@ function foodPreservationPanel(){
    <select class="modal-select" id="preserve-${cat}">${options.map(m=>
     `<option value="${m}" ${m===chosen?'selected':''}>${m==='fresh'?'Nessun trattamento':esc(FoodLotEngine.methods[m].label)}</option>`).join('')}</select>
    ${row?`<p class="option-desc"><strong>${status[row.state]}</strong>${row.reasons.length?' · '+esc(row.reasons.join(' · ')):''}</p>
-    <p class="option-desc">${esc(experience)}</p>${technical?`<p class="option-desc">${esc(technical)}</p>`:''}`:''}</div>`;
+    <p class="option-desc">${esc(experience)}</p>${technical?`<details><summary>Registrazioni tecniche · alba ${esc(last.day)}</summary><p class="option-desc">${esc(technical)}</p></details>`:''}`:''}</div>`;
  }).join('');
  return `<div class="policy-section" id="policyFoodPreservation"><h3>Trattamenti delle eccedenze</h3>
   <label for="foodPreservationRegion">Campo</label><select id="foodPreservationRegion" class="modal-select">${regions.map(field=>
    `<option value="${esc(field.id)}" ${field.id===r.id?'selected':''}>${esc(displayName(field.id))}</option>`).join('')}</select>
-  <p>Le direttive valgono per questo campo. Lo stato indica ciò che è possibile con le scorte attuali. Il trattamento avviene dopo i consumi.</p>
+  <p>Le direttive valgono per questo campo. Lo stato indica ciò che è possibile con le scorte attuali. Il trattamento avviene dopo i consumi.</p>${degradation}
   ${rows}<button class="btn-main" id="saveFoodPreservation" type="button">Applica direttive di conservazione</button></div>`;
 }
 function storagePriorityPanel(){

@@ -6,7 +6,7 @@ function validate(p){
  if(!p||p.schema!==schema||!Array.isArray(p.basics)||p.basics.length!==14||!Array.isArray(p.technologies))throw Error('Catalogo tecnologico non valido');
  const known=new Set(),ids=new Set();
  for(const x of p.basics){if(!x||typeof x.id!=='string'||known.has(x.id)||typeof x.title!=='string'||typeof x.description!=='string')throw Error('Competenza non valida');known.add(x.id);}
- for(const x of p.technologies){if(!x||typeof x.id!=='string'||ids.has(x.id)||!Array.isArray(x.prerequisites)||!Array.isArray(x.domains)||!Array.isArray(x.effects)||typeof x.title!=='string'||typeof x.description!=='string'||typeof x.discovery!=='string'||typeof x.historicalNotes!=='string'||typeof x.diffusion!=='string'||typeof x.group!=='string'||typeof x.kind!=='string'||x.effects.some(e=>!['proposto','implementato'].includes(e.status)||(e.parameter!==null&&typeof e.parameter!=='string')||typeof e.description!=='string'))throw Error('Tecnologia non valida: '+x?.id);ids.add(x.id);}
+ for(const x of p.technologies){if(!x||typeof x.id!=='string'||ids.has(x.id)||!Array.isArray(x.prerequisites)||!Array.isArray(x.domains)||!Array.isArray(x.effects)||typeof x.title!=='string'||typeof x.description!=='string'||typeof x.discovery!=='string'||typeof x.historicalNotes!=='string'||typeof x.diffusion!=='string'||typeof x.group!=='string'||typeof x.kind!=='string'||x.effects.some(e=>!['proposto','implementato'].includes(e.status)||(e.parameter!==null&&typeof e.parameter!=='string')||typeof e.description!=='string'))throw Error('Tecnologia non valida: '+x?.id);if(['researchIntro','researchPractice','researchMature','chronicle'].some(key=>x[key]!==undefined&&typeof x[key]!=='string'))throw Error('Testo narrativo non valido: '+x.id);ids.add(x.id);}
  for(const x of p.technologies)for(const req of x.prerequisites)if(!known.has(req)&&!ids.has(req))throw Error('Prerequisito sconosciuto: '+req);
  return clone(p);
 }
@@ -18,6 +18,7 @@ function reconcile(saved){
  for(const official of seed.technologies){
   const previous=byId.get(official.id);
   if(!previous){merged.technologies.push(clone(official));continue;}
+  for(const key of ['researchIntro','researchPractice','researchMature','chronicle'])if(previous[key]===undefined&&official[key]!==undefined)previous[key]=official[key];
   if(official.implementation==='implementata'){
    // Stato ed effetti operativi non possono tornare a «proposti».
    previous.implementation='implementata';
@@ -195,7 +196,7 @@ function linkedEvents(technologyId){
 function renderDetails(){
  const host=overlay.querySelector('#technologyDetails');host.replaceChildren();const t=catalog.technologies.find(x=>x.id===selected);
  if(!t){host.append(make('p','Seleziona una tecnologia'));return;}host.append(make('h3',t.title),make('p','ID: '+t.id+' · Motore: '+(t.engineStatus||'non classificato')+' · Giocabilità: '+(t.playabilityStatus||'non classificata')+' · Compatibilità: '+t.implementation));
- function field(title,key,large){const label=make('label'),caption=make('span',title),input=make(large?'textarea':'input');input.value=Array.isArray(t[key])?t[key].join(', '):t[key];if(large)input.rows=3;input.onchange=()=>{const next=clone(catalog),item=next.technologies.find(x=>x.id===t.id);item[key]=Array.isArray(t[key])?input.value.split(',').map(x=>x.trim()).filter(Boolean):input.value;try{install(next);selected=t.id;}catch(e){alert(e.message);renderDetails();}};label.append(caption,input);host.append(label);}
+ function field(title,key,large){const label=make('label'),caption=make('span',title),input=make(large?'textarea':'input');input.value=Array.isArray(t[key])?t[key].join(', '):(t[key]??'');if(large)input.rows=3;input.onchange=()=>{const next=clone(catalog),item=next.technologies.find(x=>x.id===t.id);item[key]=Array.isArray(t[key])?input.value.split(',').map(x=>x.trim()).filter(Boolean):input.value;try{install(next);selected=t.id;}catch(e){alert(e.message);renderDetails();}};label.append(caption,input);host.append(label);}
  const associated=make('section');associated.className='tech-associated-events';
  associated.append(make('h4','Eventi associati'));
  const linked=linkedEvents(t.id);
@@ -211,7 +212,13 @@ function renderDetails(){
   associated.append(item);
  }
  host.append(associated);
- field('Nome','title');field('Famiglia','group');field('Descrizione','description',true);field('Tipologia','kind');field('Conoscenze richieste (ID, non risorse di magazzino)','prerequisites');
+ field('Nome','title');
+ field('Testo per la cronologia','chronicle',true);
+ if(t.researchIntro!==undefined){
+  field('Ricerca · osservazioni iniziali','researchIntro',true);
+  field('Ricerca · prime prove','researchPractice',true);
+  field('Ricerca · esperienza accumulata','researchMature',true);
+ }field('Famiglia','group');field('Descrizione','description',true);field('Tipologia','kind');field('Conoscenze richieste (ID, non risorse di magazzino)','prerequisites');
  if(t.id==='utensili-compositi'){const explain=make('p','Materiali per la produzione: legno e materiali aggregati già gestiti dall’Artigianato. La conoscenza «Fibre e legature» non crea né consuma una risorsa «fibre». Nessun costo aggiuntivo implementato.');explain.className='tech-warning';host.append(explain);}field('Ambiti coinvolti','domains');field('Scoperta','discovery',true);field('Diffusione','diffusion');field('Stato motore','engineStatus');field('Giocabilità','playabilityStatus');field('Note storiche','historicalNotes',true);
  const operational=t.implementation==='implementata';const label=make('label'),caption=make('span',operational?'Effetti verificati nel Gioco (sola lettura)':'Effetti proposti (uno per riga)'),input=make('textarea');input.disabled=operational;input.rows=4;input.value=t.effects.map(x=>x.description).join('\n');input.onchange=()=>{const next=clone(catalog);next.technologies.find(x=>x.id===t.id).effects=input.value.split('\n').map(x=>x.trim()).filter(Boolean).map(description=>({description,status:'proposto',parameter:null}));install(next);selected=t.id;};label.append(caption,input);host.append(label);
  const del=make('button','Elimina scheda');del.disabled=t.implementation==='implementata';del.onclick=()=>{if(!confirm('Eliminare questa tecnologia?'))return;const next=clone(catalog);next.technologies=next.technologies.filter(x=>x.id!==t.id);try{selected=next.technologies[0]?.id||'';install(next);}catch(e){alert(e.message);}};host.append(del);
