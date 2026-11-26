@@ -1,0 +1,26 @@
+name: SAVE-02D - traccia commit e pausa
+on:
+  push:
+    branches: [candidate/save02-audit-compatibilita]
+    paths: ['.github/workflows/save02d-speed-trace.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  trace:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python3 -m pip install playwright==1.56.0
+          python3 -m playwright install --with-deps chromium
+      - run: python3 ModularizzazioneFase5/tools/audit_save02d_speed_trace.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: save02d-speed-trace
+          path: ModularizzazioneFase5/reports/save02d-speed-trace.json
