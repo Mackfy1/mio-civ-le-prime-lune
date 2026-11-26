@@ -37,7 +37,7 @@ with sync_playwright() as pw:
       // Solo lo scheduler originale sceglie giornate favorevoli/sfavorevoli.
       let adverse=0;
       while(!EventSchedule59.assess(event,null,S.day,S.world.seed).eligible){check(!await await (await attempt(event.id)).ok,'Chance ignorata');adverse++;S.day++;runDay();check(S.day<60,'Nessuna finestra nel limite del test');}
-      await open(event.id);check(!S.pending,'Osservazione non informativa');S.day++;runDay();
+      await open(event.id);check(S.pending?.eventId===event.id&&await acknowledgeDiscoveryAsync(),'Osservazione non informativa');r=S.regions.r1;S.day++;runDay();
       const timeline=[];
       for(let n=0;n<2;n++){
         const previous=timeline.at(-1);if(previous)while(S.day<previous.choiceDay+5){S.day++;runDay();}

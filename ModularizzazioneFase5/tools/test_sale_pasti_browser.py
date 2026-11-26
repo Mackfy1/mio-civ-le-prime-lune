@@ -26,7 +26,8 @@ with sync_playwright() as pw:
       const open=async id=>{const x=await attempt(id);r=S.regions.r1;if(!x.ok)throw Error(id+': '+x.reason);if(S.pending)modalEvent();};
       showPolicies();if(document.getElementById('policySaltMeals'))throw Error('Politica anticipata');closeModal();
       const before=r.salt;await open('sale-sapore-nuovo');
-      if(S.pending||r.salt!==before||!RationPolicy.saltUnlocked()||TechnologyEngine.known('salatura'))throw Error('Evento informativo non neutrale');
+      if(S.pending?.eventId!=='sale-sapore-nuovo'||r.salt!==before||!RationPolicy.saltUnlocked()||TechnologyEngine.known('salatura'))throw Error('Evento informativo non neutrale');
+      if(!await acknowledgeDiscoveryAsync())throw Error('Presa visione sale');r=S.regions.r1;
       S.day++;if(await await (await attempt('sale-sapore-nuovo')).ok)throw Error('Informazione ripetuta');
       showPolicies();const control=document.getElementById('policySaltMeals');
       control.value='on';control.dispatchEvent(new Event('change',{bubbles:true}));
@@ -75,7 +76,7 @@ with sync_playwright() as pw:
       while(EventSchedule59.assess(observation,null,S.day,S.world.seed).eligible)S.day++;
       if(await await (await attempt('salatura-osservazione')).ok)throw Error('Probabilità aggirata');
       while(!EventSchedule59.assess(observation,null,S.day,S.world.seed).eligible)S.day++;
-      await open('salatura-osservazione');if(S.pending)throw Error('Osservazione decisionale');
+      await open('salatura-osservazione');if(S.pending?.eventId!=='salatura-osservazione'||!await acknowledgeDiscoveryAsync())throw Error('Osservazione non informativa');r=S.regions.r1;
       // Nuovi lotti nella fixture per confrontare due alimenti nei resoconti.
       FoodLotEngine.add(r,'hunting','meat',20);FoodLotEngine.add(r,'fishing','fish',20);FoodLotEngine.sync(r);
       S.day++;let firstDay;

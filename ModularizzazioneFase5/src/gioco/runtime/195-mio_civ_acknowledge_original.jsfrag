@@ -1,6 +1,6 @@
 const MIO_CIV_acknowledge_original=acknowledgeDiscovery;
 acknowledgeDiscovery=function(...args){const result=MIO_CIV_acknowledge_original(...args);
- try{window.parent.MioCivShell?.gameDecisionResolved?.();}catch(_){}
+ try{if(result!==false&&!S.pending)window.parent.MioCivShell?.gameDecisionResolved?.();}catch(_){}
  return result;};
 // Il ripristino scrive nuovi dati in storage, poi riavvia il documento.
 // I vecchi handler beforeunload NON devono sovrascrivere i dati appena importati.
