@@ -12,15 +12,15 @@ with sync_playwright() as pw:
     page.wait_for_function('() => {try{const s=window.MioCivShell?.status();return s?.gameReady&&s?.editorReady;}catch(e){return false;}}', polling=100)
     game = page.frame(name='gameFrame')
     assert game
-    game.evaluate("""() => {
+    game.evaluate("""async () => {
       for(const mode of ['excel','procedurale']){
         S=baseState(mode,'fibre-iniziali');
         const r=Object.values(S.regions).find(r=>r.pop>0);
         if(r.fibers!==2||Object.values(S.regions).some(x=>x!==r&&x.fibers!==0))throw Error('Dotazione iniziale errata');
         mainMenuHide();closeModal();showDeveloperSetup(true);
-        if(!applyDeveloperSetup(true)||r.fibers!==2)throw Error('Default DEV perde le fibre');
+        if(!await applyDeveloperSetupAsync(true)||r.fibers!==2)throw Error('Default DEV perde le fibre');
         for(const quantity of [2,0,7]){
-          r.fibers=quantity;save(true);
+          r.fibers=quantity;await saveAsync(true);
           const loaded=normalizeSave(JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local')));
           if(loaded.regions[r.id].fibers!==quantity||normalizeSave(loaded).regions[r.id].fibers!==quantity)
             throw Error('Fibre aggiunte al caricamento');

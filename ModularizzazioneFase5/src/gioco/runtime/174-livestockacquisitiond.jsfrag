@@ -11,7 +11,9 @@ const LivestockAcquisitionD={
   return knowledge*hunting*aptitude*accessible;
  },
  // Una prova per specie e regione per alba, applicabile in seguito solo da azioni/eventi autorizzati.
- attempt(regionId,name,roll=Math.random()){
+ attempt(...args){return PersistenceFlow.sync(this.attemptFlow(...args));},
+ attemptAsync(...args){return OrdinaryCommands.run('LivestockAcquisitionD.attempt',()=>this.attemptFlow(...args));},
+ *attemptFlow(regionId,name,roll=Math.random()){
   if(!canSave()||!Object.hasOwn(EXCEL_FAUNA_MODEL.species,name))return {ok:false,reason:'non autorizzato'};
   if(!(typeof roll==='number'&&Number.isFinite(roll)&&roll>=0&&roll<1))return {ok:false,reason:'estrazione non valida'};
   const r=S.regions?.[regionId],d=S.domestication?.species?.[name];
@@ -27,15 +29,17 @@ const LivestockAcquisitionD={
   const prior=S.captureAttempts;
   S.captureAttempts={...history,[key]:day};
   if(roll<chance){
-   const transferred=this.transfer(regionId,name,1);
+   const transferred=(yield* this.transferFlow(regionId,name,1));
    if(transferred.ok)return {...transferred,attempted:true,success:true,chance};
    S.captureAttempts=prior;
    return transferred;
   }
-  if(!save()){S.captureAttempts=prior;return {ok:false,reason:'salvataggio fallito'};}
+  if(!(yield* ordinarySaveFlow())){S.captureAttempts=prior;return {ok:false,reason:'salvataggio fallito'};}
   return {ok:true,attempted:true,success:false,chance};
  },
- transfer(regionId,name,amount){
+ transfer(...args){return PersistenceFlow.sync(this.transferFlow(...args));},
+ transferAsync(...args){return OrdinaryCommands.run('LivestockAcquisitionD.transfer',()=>this.transferFlow(...args));},
+ *transferFlow(regionId,name,amount){
   if(!canSave()||!Object.hasOwn(EXCEL_FAUNA_MODEL.species,name))return {ok:false,reason:'non autorizzato'};
   if(!Number.isInteger(amount)||amount<=0)return {ok:false,reason:'quantità non valida'};
   const r=S.regions?.[regionId],progress=S.domestication?.species?.[name],competence=Number(S.speciesExperience?.breeding?.[name])||0;
@@ -52,7 +56,7 @@ const LivestockAcquisitionD={
   if(previousCount<0||!Number.isFinite(previousCount)||previousCount+amount>Number.MAX_SAFE_INTEGER)return {ok:false,reason:'mandria non valida'};
   herd.count=previousCount+amount;if(old===undefined)herd.domesticationGate=true;herd.historicMax=Math.max(Number(herd.historicMax)||0,herd.count);
   existing.value=oldWild-amount;r.civ.herds[name]=herd;
-  if(!save()){
+  if(!(yield* ordinarySaveFlow())){
    existing.value=oldWild;
    if(old===undefined)delete r.civ.herds[name];else r.civ.herds[name]=old;
    if(!hadHerds)delete r.civ.herds;
@@ -61,7 +65,9 @@ const LivestockAcquisitionD={
   return {ok:true,transferred:amount,remainingWild:existing.value,herdCount:herd.count};
  }
 };
-function setHerdDirectiveC(regionId,name,field,raw){
+function setHerdDirectiveC(...args){return PersistenceFlow.sync(setHerdDirectiveCFlow(...args));}
+function setHerdDirectiveCAsync(...args){return OrdinaryCommands.run('setHerdDirectiveC',()=>setHerdDirectiveCFlow(...args));}
+function* setHerdDirectiveCFlow(regionId,name,field,raw){
  if(!canSave()||!BreedingDiscovery.known())return false;
  if(!['grazing','slaughter','careShare'].includes(field)||!Object.hasOwn(EXCEL_FAUNA_MODEL.species,name))return false;
  const r=S.regions?.[regionId],h=r?.civ?.herds?.[name];
@@ -72,7 +78,7 @@ function setHerdDirectiveC(regionId,name,field,raw){
  else {if(raw!=='true'&&raw!=='false')return false;value=raw==='true';}
  const herd=typeof h==='number'?{count:h,knowledge:0,breedingSkill:0,careShare:0,grazing:false,slaughter:false,historicMax:h}:{...h};
  const previous=r.civ.herds[name];herd[field]=value;r.civ.herds[name]=herd;
- if(!save()){r.civ.herds[name]=previous;return false;}
+ if(!(yield* ordinarySaveFlow())){r.civ.herds[name]=previous;return false;}
  return true;
 }
 function renderHerdOverviewB(r){
@@ -164,23 +170,23 @@ function openModal(inner,kind='action'){if(S?.pending&&ui.modal==='event'&&kind!
 function pauseForNarrativeModal(){
  if(ui.previousSpeed===null)ui.previousSpeed=S.speed;
  ui.resumeOnClose=true;
- pause();
+ pauseForInterface();
 }
-function resumeAfterNarrativeModal(){
+function resumeAfterNarrativeModal(lease=null){
  if(!ui.resumeOnClose||S.pending||ui.reportOpen)return;
  const speed=ui.previousSpeed??0;
  ui.previousSpeed=null;ui.lastManualSpeed=1;ui.resumeOnClose=false;
- if(speed>0)setSpeed(speed);
+ if(speed>0)setSpeed(speed,lease);
 }
-function closeModal(){
+function closeModal(lease=null){
  // Una decisione o un resoconto comparsi mentre era aperta un'azione restano in attesa.
  // La finestra corrente viene chiusa solo dall'utente, poi si apre la notifica rimandata.
  if(ui.modal==='event'||ui.reportOpen)return;
- if(ui.modal==='origin'){S.origin.seen=true;ui.modal=null;$('overlay').hidden=true;$('closeModal').hidden=false;save();if(S.day===1&&!WorkTutorial.state().seen)WorkTutorial.start();return;}
+ if(ui.modal==='origin')return OrdinaryCommands.run('chiudi-prologo',()=> (function*(){S.origin.seen=true;if(!(yield* ordinarySaveFlow(true)))return false;ui.modal=null;$('overlay').hidden=true;$('closeModal').hidden=false;if(S.day===1&&!WorkTutorial.state().seen){yield {stage:structuredClone(S)};yield* WorkTutorial.startFlow();}return true;})(),null,lease);
  ui.modal=null;$('overlay').hidden=true;
  if(S.expeditionReports?.length){showExpeditionReport();return;}
  if(S.pending){modalEvent();return;}
- resumeAfterNarrativeModal();
+ resumeAfterNarrativeModal(lease);
 }
 function contextualCatalogEvent(source,context={}){
  const event=S.unifiedCatalog?.events?.find(e=>e.triggerSource===source);if(!event)return null;
@@ -288,14 +294,18 @@ function showExpeditionReport(){
  <div class="notice">${critical?'La spedizione ha avuto conseguenze gravi per la comunità.':'Le notizie sono arrivate al campo e sono entrate nella conoscenza della civiltà.'}</div><div class="modal-actions">${d.survivors>0?'<button class="btn-outline" id="continueExpedition">Continua a esplorare</button>':''}<button class="btn-main" id="ackExpedition">Ho capito</button></div>`;
  openModal(modalShell(critical?'AVVISO · RICOGNIZIONE':'RESOCONTO · RICOGNIZIONE',r.title,body),'report');return true;
 }
-function continueExploringRegion(){if(!ui.reportOpen||!S.expeditionReports?.length)return;const id=S.expeditionReports[0].region;S.expeditionReports.shift();ui.reportOpen=false;$('closeModal').hidden=false;ui.modal=null;$('overlay').hidden=true;ui.selected=id;save();renderAll();showExplore();}
-function acknowledgeExpeditionReport(){
+function continueExploringRegion(...args){return PersistenceFlow.sync(continueExploringRegionFlow(...args));}
+function continueExploringRegionAsync(...args){return OrdinaryCommands.run('continueExploringRegion',()=>continueExploringRegionFlow(...args));}
+function* continueExploringRegionFlow(){if(!ui.reportOpen||!S.expeditionReports?.length)return;const id=S.expeditionReports[0].region;S.expeditionReports.shift();ui.reportOpen=false;$('closeModal').hidden=false;ui.modal=null;$('overlay').hidden=true;ui.selected=id;if(!(yield* ordinarySaveFlow()))return false;renderAll();showExplore();}
+function acknowledgeExpeditionReport(...args){return PersistenceFlow.sync(acknowledgeExpeditionReportFlow(...args));}
+function acknowledgeExpeditionReportAsync(...args){return OrdinaryCommands.run('acknowledgeExpeditionReport',()=>acknowledgeExpeditionReportFlow(...args));}
+function* acknowledgeExpeditionReportFlow(){
  if(!ui.reportOpen)return;
  S.expeditionReports.shift();ui.reportOpen=false;$('closeModal').hidden=false;
- ui.modal=null;$('overlay').hidden=true;save();renderAll();
+ ui.modal=null;$('overlay').hidden=true;if(!(yield* ordinarySaveFlow()))return false;renderAll();
  if(S.expeditionReports.length)showExpeditionReport();
  else if(S.pending){ui.resumeOnClose=false;modalEvent();}
- else resumeAfterNarrativeModal();
+ else (yield {call:()=>resumeAfterNarrativeModal(),async:owner=>resumeAfterNarrativeModal(owner)});
 }
 function modalShell(kicker,title,body){return `<div class="modal-kicker">${esc(kicker)}</div><h2 id="modalTitle">${esc(title)}</h2>${body}`}
 function demographicReportDetails(report){if(!report)return '';

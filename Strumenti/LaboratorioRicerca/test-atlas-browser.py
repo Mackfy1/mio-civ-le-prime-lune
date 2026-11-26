@@ -15,7 +15,16 @@ with sync_playwright() as pw:
     page.locator("#showAtlas").click()
     atlas=page.frame(name="atlasFrame")
     assert atlas is not None
+    page.wait_for_function("() => !window.MioCivOperations?.status().busy")
     before=page.evaluate("JSON.stringify(MioCivShell.exportProject())")
+    game=page.frame(name="gameFrame")
+    assert game is not None
+    state=game.evaluate("JSON.stringify(S)")
+    assert state and state!="null"
+    save=page.evaluate("MioCivSaveManager.exportPersistedAsync()")
+    revision=page.evaluate("MioCivSaveManager.status().authority.session.revision")
+    assert page.evaluate("MioCivSaveManager.status().backend")== "indexedDB"
+    assert revision>=1
     assert not atlas.locator("#mcResearchLab").is_visible()
     atlas.locator("#atlasStudioApp .st-rail button").filter(has_text="Tecnologie").click()
     tabs=atlas.locator("#technologyToolbar .tech-tabs")
@@ -32,7 +41,7 @@ with sync_playwright() as pw:
     with page.expect_download() as download:
         panel.get_by_role("button",name="Esporta rapporto JSON").click()
     report=json.loads(Path(download.value.path()).read_text(encoding="utf-8"))
-    expected=json.loads((html.parent/"rapporto-riferimento.json").read_text(encoding="utf-8"))
+    expected=json.loads((Path(sys.argv[2]) if len(sys.argv)>2 else html.parent/"rapporto-riferimento.json").read_text(encoding="utf-8"))
     assert report.pop("technology")=="prime-abitazioni"
     assert report==expected, "CLI e Atlante non coincidono"
     assert report["percentiles"]["p50"]==192
@@ -84,6 +93,25 @@ with sync_playwright() as pw:
     assert len(dyn_report["scenarios"])==3
     assert all(s["mode"]=="dynamic-expected-cohorts" and len(s["stages"])==5 for s in dyn_report["scenarios"])
     assert all(s["meanEndWood"]>=0 and s["meanEndMaterial"]>=0 for s in dyn_report["scenarios"])
+    assert page.evaluate("JSON.stringify(MioCivShell.exportProject())")==before
+    panel.locator("select").first.select_option("prime-abitazioni")
+    panel.get_by_role("button",name="Carica parametri RICERCA-03",exact=True).click()
+    panel.get_by_role("button",name="Simula",exact=True).click()
+    expect(panel.locator("#mcLabSingleStatus")).to_contain_text("Simulazione completata",timeout=30000)
+    with page.expect_download() as dl:
+        panel.get_by_role("button",name="Esporta rapporto JSON").click()
+    lab08=json.loads(Path(dl.value.path()).read_text(encoding="utf-8"))
+    assert lab08.pop("technology")=="prime-abitazioni"
+    assert lab08["percentiles"]["p50"]==286
+    if len(sys.argv)>3:
+        assert lab08==json.loads(Path(sys.argv[3]).read_text(encoding="utf-8")), "Preset LAB-08 diverso dalla CLI"
+    tabs.get_by_role("button",name="Mappa delle tecnologie",exact=True).click()
+    assert not panel.is_visible()
+    tabs.get_by_role("button",name="Laboratorio di bilanciamento",exact=True).click()
+    assert panel.is_visible() and panel.count()==1
+    assert game.evaluate("JSON.stringify(S)")==state
+    assert page.evaluate("MioCivSaveManager.exportPersistedAsync()")==save
+    assert page.evaluate("MioCivSaveManager.status().authority.session.revision")==revision
     assert page.evaluate("JSON.stringify(MioCivShell.exportProject())")==before
     assert not errors, errors
     print("PASS apertura offline, simulazione, esportazione, parita CLI, catalogo invariato")

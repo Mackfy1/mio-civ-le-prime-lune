@@ -190,7 +190,8 @@ function developerTargetReport(){
 function developerChainPanel(){
  const chain=window.MioCivEventTestV5?.chainStatus();
  if(!chain)return '';
- const labels={'awaiting-start':'In attesa della scelta iniziale',active:'Tentativo attivo',
+ const advanceBlock=chain.ordinary?window.MioCivEventTestV5.ordinaryAdvanceBlock():null;
+ const labels={'research-active':'Ricerca progressiva autorizzata','research-paused':'Ricerca disponibile, non autorizzata o sospesa','awaiting-start':'In attesa della scelta iniziale',active:'Tentativo attivo',
   'done-unreviewed':'Esito da esaminare','done-reviewed':'Esito esaminato',confirmed:'Metodo confermato',discovered:'Tecnologia acquisita'};
  return '<section class="notice"><h3>Catena tecnologica DEV</h3><p>'+esc(labels[chain.phase])+'</p><p>Ingresso: '+esc(chain.entry)+
   (chain.regionId?' · Campo: '+esc(displayName(chain.regionId)):'')+
@@ -206,7 +207,8 @@ function developerChainPanel(){
    (chain.missing?.length?'<details><summary>Requisiti ancora mancanti per il bersaglio</summary><ul>'+
     chain.missing.map(x=>'<li>'+esc(x.label)+' · '+esc(JSON.stringify(x.actual??null))+' / '+
       esc(JSON.stringify(x.required??null))+'</li>').join('')+'</ul></details>':'')+
-   '<button class="btn-outline" id="devAdvanceOrdinary">Avanza fino a sette albe ordinarie</button> '+
+   '<button class="btn-outline" id="devAdvanceOrdinary" '+(advanceBlock?'disabled aria-describedby="devOrdinaryAdvanceReason"':'')+'>Avanza fino a sette albe ordinarie</button> '+
+   (advanceBlock?'<p id="devOrdinaryAdvanceReason" role="status">'+esc(advanceBlock)+'</p>':'')+
    (chain.canWaitForHarvest?'<button class="btn-outline" id="devWaitForHarvest">Lascia maturare senza mietere per un’alba</button> ':'')+
    '<button class="btn-outline" id="devOpenChainDecision">Cerca decisione canonica</button>':
    chain.phase==='active'?'<p>Avanza il tentativo, il lavoro artigiano assegnato alla prova, il calendario e il meteo. Le altre attività non vengono simulate.</p>'+
@@ -249,7 +251,9 @@ function updateDevResourceFields(){
   label.querySelector('input,select').disabled=label.hidden;
  });
 }
-function applyDevResource(){
+function applyDevResource(...args){return PersistenceFlow.sync(applyDevResourceFlow(...args));}
+function applyDevResourceAsync(...args){return OrdinaryCommands.run('applyDevResource',()=>applyDevResourceFlow(...args));}
+function* applyDevResourceFlow(){
  if(!S.devMode||!canSave())return 'Completa prima la decisione pendente.';
  const regionId=$('devResourceRegion').value,operation=$('devResourceOperation').value;
  const raw=$('devResourceAmount').value,amount=Number(raw);
@@ -300,7 +304,7 @@ function applyDevResource(){
  const log=next.devResourceLog??=[];
  log.push({day:next.day,regionId,operation,label,before,after,quality:qualityRaw===''?null:quality});
  next.devResourceLog=log.slice(-100);
- if(!ProjectCenter.persist(next))return 'Salvataggio non riuscito. Nessuna scorta modificata.';
+ if(!(yield {state:next,operation:'dev-resource'}))return 'Salvataggio non riuscito. Nessuna scorta modificata.';
  renderAll();devControls(regionId);$('devResources').open=true;
  return label+' · '+fmt(before,2)+' → '+fmt(after,2);
 }
@@ -322,7 +326,7 @@ function devControls(resourceRegion){
  }).join('');
  openModal(modalShell('PARTITA DI COLLAUDO','Strumenti sviluppatore',
  `<p>Regione abitata: <b>${esc(displayName(r.id))}</b>. Le modifiche usano i registri reali della partita e vengono salvate.</p>
- ${developerTargetReport()}${developerChainPanel()}${devResourcePanel(resourceRegion)}<h3>Botanica · conoscenze</h3>${botanical}
+ ${developerTargetReport()}${developerChainPanel()}<details><summary>Ricerca progressiva · diagnostica DEV</summary><pre>${esc(JSON.stringify({configuration:TechnologyEngine.progressive.configs,progress:TechnologyEngine.ensure("prime-abitazioni"),paid:TechnologyEngine.progressive.ensure("prime-abitazioni")},null,2))}</pre></details>${devResourcePanel(resourceRegion)}<h3>Botanica · conoscenze</h3>${botanical}
  <h3>Risorse per il test</h3><label>Specie</label><select class="modal-select" id="devSpecies">${speciesOptions}</select>
  <label>Semi identificati freschi da aggiungere alle scorte reali</label><input class="modal-input" id="devSeedAmount" type="number" min="0.1" step="1" value="100"/><button class="btn-outline" id="devAddSeeds">Aggiungi semi (DEV)</button>
  <h3>Campi sperimentali</h3>${fieldRows}<label>Semi da seminare</label><input class="modal-input" type="number" id="devSowAmount" min="0.1" step="1" value="50"/>
@@ -334,7 +338,9 @@ function devControls(resourceRegion){
  <p class="option-desc">Sblocco forzato per test: i prerequisiti non vengono inventati. Le tecnologie non implementate non acquistano effetti nuovi.</p><button class="btn-outline" id="devResetMenu">Torna al menu principale</button>`));
  updateDevResourceFields();
 }
-function devCommit(){save(true);renderAll();devControls();}
+function devCommit(...args){return PersistenceFlow.sync(devCommitFlow(...args));}
+function devCommitAsync(...args){return OrdinaryCommands.run('devCommit',()=>devCommitFlow(...args));}
+function* devCommitFlow(){if(!(yield* ordinarySaveFlow(true)))return false;renderAll();devControls();}
 
 
 let devDraft=null,devSetupFromMenu=false,devDraftBaseline=null,devResourceProfileSelected=false;
@@ -470,7 +476,9 @@ function developerCurrentChanges(){
   authorize:devDraft.authorize&&devDraft.authorize!==devDraftBaseline?.authorize
  };
 }
-function applyDeveloperSetup(initializing=false){
+function applyDeveloperSetup(...args){return PersistenceFlow.sync(applyDeveloperSetupFlow(...args));}
+function applyDeveloperSetupAsync(...args){return OrdinaryCommands.run('applyDeveloperSetup',()=>applyDeveloperSetupFlow(...args));}
+function* applyDeveloperSetupFlow(initializing=false){
  const d=initializing?devDraft:developerCurrentChanges();
  if(!initializing&&!d.authorize&&!Object.values(d).some(x=>x&&typeof x==='object'&&Object.keys(x).length)){
   announce('Nessuna modifica da applicare alla partita corrente.');return false;
@@ -492,7 +500,7 @@ function applyDeveloperSetup(initializing=false){
  if(initializing&&devEventSuggestion)S.devConfiguration.eventTarget={schema:'miociv-dev-event-target/1.0',id:devEventSuggestion.eventId,origin:'atlas',mode:'initial-dispatch',status:'pending',preparationMode:devScenarioMode,
   manualResources:Object.keys(d.resources).filter(key=>devResourceProfileSelected||d.resources[key]!==devDraftBaseline?.resources?.[key]),
   manualFood:Object.values(d.foodCategories).some(n=>n!==null)||Object.values(d.seeds).some(n=>n>0)};
- if(!initializing){renderAll();save(true);}return true;
+ if(!initializing){if(!(yield* ordinarySaveFlow(true)))return false;renderAll();}return true;
 }
 function developerSuggestionSummary(){
  const p=devEventSuggestion;
@@ -517,7 +525,7 @@ function developerNextStep(){if(!collectDeveloperSetup())return;refreshDeveloper
 document.getElementById('devSetupConfirm').addEventListener('click',developerNextStep);
 document.getElementById('devSetupBack').addEventListener('click',()=>{closeDeveloperSetup();if(devSetupFromMenu)mainMenuShow();else showSettings()});
 document.getElementById('devSetupCancel').addEventListener('click',()=>{closeDeveloperSetup();if(devSetupFromMenu)mainMenuShow();else showSettings()});
-document.getElementById('devSetupScreen').addEventListener('click',e=>{
+document.getElementById('devSetupScreen').addEventListener('click',async e=>{
  const id=e.target?.id;
  if(id==='devVerify'){if(collectDeveloperSetup()){refreshDeveloperSuggestion();document.getElementById('devConfigStatus').textContent='Parametri validi. '+developerFoodSummary();}return;}
  if(id==='devResetProfile'){devDraft=newDeveloperDraft();devDraftBaseline=structuredClone(devDraft);devResourceProfileSelected=false;renderDeveloperSetup();return;}
@@ -529,7 +537,7 @@ document.getElementById('devSetupScreen').addEventListener('click',e=>{
  if(id==='devEditSetup'){document.querySelectorAll('#devSetupContent input,#devSetupContent select,#devSetupContent button').forEach(x=>x.disabled=false);document.querySelector('#devSetupScreen .mc-dev-actions').innerHTML='<button id="devSetupConfirmAgain">Conferma configurazione</button><button class="secondary" id="devSetupCancelAgain">Annulla</button>';return;}
  if(id==='devSetupConfirmAgain'){developerNextStep();return;}
  if(id==='devSetupCancelAgain'){closeDeveloperSetup();if(devSetupFromMenu)mainMenuShow();else showSettings();return;}
- if(id==='devApplyCurrent'){if(!canSave()){announce('Completa prima la decisione pendente.');return;}if(!confirm('Applicare al campo attuale? Solo le modifiche al draft e i valori espliciti di un profilo caricato saranno applicati. Tecnologie e conoscenze possono essere aggiunte, non rimosse. Mondo, seme e popolazione restano invariati.')||!applyDeveloperSetup())return;closeDeveloperSetup();mainMenuHide();return;}
+ if(id==='devApplyCurrent'){if(!canSave()){announce('Completa prima la decisione pendente.');return;}if(!confirm('Applicare al campo attuale? Solo le modifiche al draft e i valori espliciti di un profilo caricato saranno applicati. Tecnologie e conoscenze possono essere aggiunte, non rimosse. Mondo, seme e popolazione restano invariati.')||!(await applyDeveloperSetupAsync(false)))return;closeDeveloperSetup();mainMenuHide();return;}
  if(id==='devStartNormal'){if(!canSave()){announce('Completa prima la decisione pendente.');return;}launchAsDeveloper=true;applyDevDraftOnLaunch=false;devDraft=null;document.getElementById('devSetupScreen').hidden=true;showNewWorldDialog();return;}
  if(id==='devStartNew'){if(!canSave()){announce('Completa prima la decisione pendente.');return;}launchAsDeveloper=true;applyDevDraftOnLaunch=true;document.getElementById('devSetupScreen').hidden=true;showNewWorldDialog();return;}
 });
@@ -547,7 +555,7 @@ document.getElementById('devSetupScreen').addEventListener('change',async e=>{
   const draft=devDraft;
   try{
    const file=el.files[0];if(file.size>100000)throw Error('Profilo troppo grande.');
-   const p=JSON.parse(await file.text());
+   const p=JSON.parse(Operations.requireIdle(await file.text()));
    if(p?.schema!=='miociv-dev-profile/1.0'||Object.keys(p).length!==2||!validDeveloperDraft(p.parameters))throw Error('Profilo non valido o incompatibile.');
    if(devDraft===draft){devDraft=p.parameters;devDraftBaseline=null;devResourceProfileSelected=false;renderDeveloperSetup();}
   }catch(error){alert(error.message);}finally{el.value='';}

@@ -1,0 +1,3012 @@
+[
+  {
+    "target": "prime-abitazioni-osservazione-ripari",
+    "seed": "PR95-UI-prime-abitazioni-osservazione-ripari",
+    "mode": "prepared",
+    "manualMaterial": null,
+    "manualWood": null,
+    "day": 123,
+    "events": 99,
+    "report": {
+      "schema": "miociv-scenario-preparation/2.0",
+      "eventId": "prime-abitazioni-osservazione-ripari",
+      "mode": "prepared",
+      "origin": "atlas",
+      "plan": [
+        {
+          "id": "civ.tecnologia_prime_abitazioni",
+          "op": "state.check",
+          "compare": "eq",
+          "target": "global",
+          "required": false,
+          "context": "",
+          "adapter": null
+        },
+        {
+          "id": "regione.esperienza_ripari_costruiti",
+          "op": "state.check",
+          "compare": "gte",
+          "target": "main",
+          "required": 30,
+          "context": "",
+          "adapter": "dev-shelter-replay"
+        },
+        {
+          "id": "regione.esperienza_ripari_albe_occupazione",
+          "op": "state.check",
+          "compare": "gte",
+          "target": "main",
+          "required": 120,
+          "context": "",
+          "adapter": "dev-shelter-replay"
+        },
+        {
+          "id": "regione.ripari_capacita",
+          "op": "state.check",
+          "compare": "gte",
+          "target": "main",
+          "required": 1,
+          "context": "",
+          "adapter": "dev-shelter-replay"
+        },
+        {
+          "id": "civ.ricerca_apribile",
+          "op": "state.check",
+          "compare": "eq",
+          "target": "global",
+          "required": true,
+          "context": "prime-abitazioni",
+          "adapter": null
+        }
+      ],
+      "applied": [
+        {
+          "id": "dev-shelter-stocks",
+          "regionId": "r1",
+          "day": 1,
+          "source": "dotazione iniziale DEV calcolata dalla ricetta dei ripari e dai costi originali dello studio",
+          "required": {
+            "wood": 21.991,
+            "material": 21.941000000000003
+          },
+          "opening": {
+            "wood": 18,
+            "material": 12
+          },
+          "added": {
+            "wood": 3.9909999999999997,
+            "material": 9.941000000000003
+          },
+          "manualPreserved": []
+        },
+        {
+          "id": "dev-shelter-replay",
+          "regionId": "r1",
+          "day": 123,
+          "source": "replay di costruzione, usura e recupero dei ripari",
+          "opening": {
+            "wood": 21.991,
+            "material": 21.941000000000003
+          },
+          "closing": {
+            "wood": 5.410096774193564,
+            "material": 5.360096774193567
+          },
+          "processedDays": {
+            "count": 122,
+            "first": 2,
+            "last": 123
+          },
+          "totals": {
+            "built": 32,
+            "work": 16.58090322580645,
+            "woodUsed": 16.58090322580645,
+            "materialUsed": 16.58090322580645
+          }
+        }
+      ],
+      "skipped": [],
+      "historicalFixture": null,
+      "validation": {
+        "eligible": true,
+        "requirements": [
+          {
+            "id": "civ.tecnologia_prime_abitazioni",
+            "op": "state.check",
+            "compare": "eq",
+            "target": "global",
+            "required": false,
+            "context": "",
+            "adapter": null,
+            "actual": false,
+            "pass": true,
+            "status": "gia_soddisfatto"
+          },
+          {
+            "id": "regione.esperienza_ripari_costruiti",
+            "op": "state.check",
+            "compare": "gte",
+            "target": "main",
+            "required": 30,
+            "context": "",
+            "adapter": "dev-shelter-replay",
+            "actual": 32,
+            "pass": true,
+            "status": "predisposto"
+          },
+          {
+            "id": "regione.esperienza_ripari_albe_occupazione",
+            "op": "state.check",
+            "compare": "gte",
+            "target": "main",
+            "required": 120,
+            "context": "",
+            "adapter": "dev-shelter-replay",
+            "actual": 120,
+            "pass": true,
+            "status": "predisposto"
+          },
+          {
+            "id": "regione.ripari_capacita",
+            "op": "state.check",
+            "compare": "gte",
+            "target": "main",
+            "required": 1,
+            "context": "",
+            "adapter": "dev-shelter-replay",
+            "actual": 20.62821322282257,
+            "pass": true,
+            "status": "predisposto"
+          },
+          {
+            "id": "civ.ricerca_apribile",
+            "op": "state.check",
+            "compare": "eq",
+            "target": "global",
+            "required": true,
+            "context": "prime-abitazioni",
+            "adapter": null,
+            "actual": true,
+            "pass": true,
+            "status": "gia_soddisfatto"
+          }
+        ],
+        "guards": []
+      },
+      "attempt": {
+        "status": "not-eligible",
+        "day": 123,
+        "reason": "Probabilità non superata (estrazione 42/99, chance 8%).",
+        "ledgerId": null,
+        "occurrenceKey": null
+      }
+    },
+    "pending": null,
+    "research": {
+      "progress": 0,
+      "discovered": false,
+      "experimentAvailable": false,
+      "experimentEnabled": false,
+      "knowledge": "unknown",
+      "progressive": {
+        "version": 1,
+        "observations": 0,
+        "paidProgress": 0,
+        "totalWork": 0,
+        "totalWood": 0,
+        "totalMaterial": 0,
+        "contributions": {},
+        "milestones": {},
+        "lastNoticeDay": null
+      }
+    },
+    "regions": [
+      {
+        "id": "r1",
+        "pop": 40,
+        "wood": 5.410096774193564,
+        "material": 5.360096774193567,
+        "animal": 0,
+        "history": {
+          "animalRecovered": 0,
+          "roughProduced": 0,
+          "roughDays": 0,
+          "shelterBuilt": 32,
+          "shelterWork": 16.58090322580645,
+          "shelterDismantled": 0,
+          "dismantleDays": 0,
+          "recoveredMaterials": 0,
+          "recoveryDays": 0,
+          "shelterWear": 11.37178677717743,
+          "shelterOccupiedDays": 120,
+          "lastDayRecorded": 123
+        },
+        "capacity": 20.62821322282257,
+        "damage": {
+          "ripari": {
+            "elementary": 11.37178677717743
+          },
+          "abitazioni": {
+            "elementary": 0,
+            "rawEarth": 0,
+            "standardizedEarthBrick": 0,
+            "stone": 0
+          },
+          "consolidate": {
+            "elementary": 0
+          },
+          "specializzate": {
+            "elementary": 0
+          },
+          "stoccaggio": {
+            "elementary": 0,
+            "rawEarth": 0,
+            "standardizedEarthBrick": 0,
+            "stone": 0
+          },
+          "contenimento": {
+            "elementary": 0,
+            "stone": 0
+          }
+        },
+        "progress": {
+          "ripari": 0.5809032258064484,
+          "abitazioni": 0,
+          "consolidate": 0,
+          "specializzate": 0,
+          "stoccaggio": 0,
+          "contenimento": 0
+        },
+        "priorities": {},
+        "directiveOverrides": {}
+      }
+    ]
+  },
+  {
+    "target": "prime-abitazioni-riparo-instabile",
+    "seed": "PR95-UI-prime-abitazioni-riparo-instabile",
+    "mode": "prepared",
+    "manualMaterial": null,
+    "manualWood": null,
+    "day": 63,
+    "events": 99,
+    "report": {
+      "schema": "miociv-scenario-preparation/2.0",
+      "eventId": "prime-abitazioni-riparo-instabile",
+      "mode": "prepared",
+      "origin": "atlas",
+      "plan": [
+        {
+          "id": "civ.tecnologia_prime_abitazioni",
+          "op": "state.check",
+          "compare": "eq",
+          "target": "global",
+          "required": false,
+          "context": "",
+          "adapter": null
+        },
+        {
+          "id": "regione.esperienza_ripari_costruiti",
+          "op": "state.check",
+          "compare": "gte",
+          "target": "main",
+          "required": 20,
+          "context": "",
+          "adapter": "dev-shelter-replay"
+        },
+        {
+          "id": "regione.esperienza_ripari_albe_occupazione",
+          "op": "state.check",
+          "compare": "gte",
+          "target": "main",
+          "required": 60,
+          "context": "",
+          "adapter": "dev-shelter-replay"
+        },
+        {
+          "id": "regione.ripari_capacita",
+          "op": "state.check",
+          "compare": "gte",
+          "target": "main",
+          "required": 1,
+          "context": "",
+          "adapter": "dev-shelter-replay"
+        },
+        {
+          "id": "civ.ricerca_apribile",
+          "op": "state.check",
+          "compare": "eq",
+          "target": "global",
+          "required": true,
+          "context": "prime-abitazioni",
+          "adapter": null
+        },
+        {
+          "id": "regione.ripari_danni",
+          "op": "state.check",
+          "compare": "gt",
+          "target": "main",
+          "required": 0,
+          "context": "",
+          "adapter": null
+        }
+      ],
+      "applied": [
+        {
+          "id": "dev-shelter-stocks",
+          "regionId": "r1",
+          "day": 1,
+          "source": "dotazione iniziale DEV calcolata dalla ricetta dei ripari e dai costi originali dello studio",
+          "required": {
+            "wood": 15.991,
+            "material": 15.940999999999999
+          },
+          "opening": {
+            "wood": 18,
+            "material": 12
+          },
+          "added": {
+            "material": 3.940999999999999
+          },
+          "manualPreserved": []
+        },
+        {
+          "id": "dev-shelter-replay",
+          "regionId": "r1",
+          "day": 63,
+          "source": "replay di costruzione, usura e recupero dei ripari",
+          "opening": {
+            "wood": 18,
+            "material": 15.940999999999999
+          },
+          "closing": {
+            "wood": 7.448516129032264,
+            "material": 5.389516129032259
+          },
+          "processedDays": {
+            "count": 62,
+            "first": 2,
+            "last": 63
+          },
+          "totals": {
+            "built": 20,
+            "work": 10.55148387096774,
+            "woodUsed": 10.55148387096774,
+            "materialUsed": 10.55148387096774
+          }
+        }
+      ],
+      "skipped": [],
+      "historicalFixture": null,
+      "validation": {
+        "eligible": true,
+        "requirements": [
+          {
+            "id": "civ.tecnologia_prime_abitazioni",
+            "op": "state.check",
+            "compare": "eq",
+            "target": "global",
+            "required": false,
+            "context": "",
+            "adapter": null,
+            "actual": false,
+            "pass": true,
+            "status": "gia_soddisfatto"
+          },
+          {
+            "id": "regione.esperienza_ripari_costruiti",
+            "op": "state.check",
+            "compare": "gte",
+            "target": "main",
+            "required": 20,
+            "context": "",
+            "adapter": "dev-shelter-replay",
+            "actual": 20,
+            "pass": true,
+            "status": "predisposto"
+          },
+          {
+            "id": "regione.esperienza_ripari_albe_occupazione",
+            "op": "state.check",
+            "compare": "gte",
+            "target": "main",
+            "required": 60,
+            "context": "",
+            "adapter": "dev-shelter-replay",
+            "actual": 60,
+            "pass": true,
+            "status": "predisposto"
+          },
+          {
+            "id": "regione.ripari_capacita",
+            "op": "state.check",
+            "compare": "gte",
+            "target": "main",
+            "required": 1,
+            "context": "",
+            "adapter": "dev-shelter-replay",
+            "actual": 16.135470106762366,
+            "pass": true,
+            "status": "predisposto"
+          },
+          {
+            "id": "civ.ricerca_apribile",
+            "op": "state.check",
+            "compare": "eq",
+            "target": "global",
+            "required": true,
+            "context": "prime-abitazioni",
+            "adapter": null,
+            "actual": true,
+            "pass": true,
+            "status": "gia_soddisfatto"
+          },
+          {
+            "id": "regione.ripari_danni",
+            "op": "state.check",
+            "compare": "gt",
+            "target": "main",
+            "required": 0,
+            "context": "",
+            "adapter": null,
+            "actual": 3.8645298932376346,
+            "pass": true,
+            "status": "gia_soddisfatto"
+          }
+        ],
+        "guards": []
+      },
+      "attempt": {
+        "status": "not-eligible",
+        "day": 63,
+        "reason": "Probabilità non superata (estrazione 93/99, chance 8%).",
+        "ledgerId": null,
+        "occurrenceKey": null
+      }
+    },
+    "pending": null,
+    "research": {
+      "progress": 0,
+      "discovered": false,
+      "experimentAvailable": false,
+      "experimentEnabled": false,
+      "knowledge": "unknown",
+      "progressive": {
+        "version": 1,
+        "observations": 0,
+        "paidProgress": 0,
+        "totalWork": 0,
+        "totalWood": 0,
+        "totalMaterial": 0,
+        "contributions": {},
+        "milestones": {},
+        "lastNoticeDay": null
+      }
+    },
+    "regions": [
+      {
+        "id": "r1",
+        "pop": 40,
+        "wood": 7.448516129032264,
+        "material": 5.389516129032259,
+        "animal": 0,
+        "history": {
+          "animalRecovered": 0,
+          "roughProduced": 0,
+          "roughDays": 0,
+          "shelterBuilt": 20,
+          "shelterWork": 10.55148387096774,
+          "shelterDismantled": 0,
+          "dismantleDays": 0,
+          "recoveredMaterials": 0,
+          "recoveryDays": 0,
+          "shelterWear": 3.8645298932376346,
+          "shelterOccupiedDays": 60,
+          "lastDayRecorded": 63
+        },
+        "capacity": 16.135470106762366,
+        "damage": {
+          "ripari": {
+            "elementary": 3.8645298932376346
+          },
+          "abitazioni": {
+            "elementary": 0,
+            "rawEarth": 0,
+            "standardizedEarthBrick": 0,
+            "stone": 0
+          },
+          "consolidate": {
+            "elementary": 0
+          },
+          "specializzate": {
+            "elementary": 0
+          },
+          "stoccaggio": {
+            "elementary": 0,
+            "rawEarth": 0,
+            "standardizedEarthBrick": 0,
+            "stone": 0
+          },
+          "contenimento": {
+            "elementary": 0,
+            "stone": 0
+          }
+        },
+        "progress": {
+          "ripari": 0.5514838709677399,
+          "abitazioni": 0,
+          "consolidate": 0,
+          "specializzate": 0,
+          "stoccaggio": 0,
+          "contenimento": 0
+        },
+        "priorities": {},
+        "directiveOverrides": {}
+      }
+    ]
+  },
+  {
+    "target": "prime-abitazioni-giunture",
+    "seed": "PR95-UI-prime-abitazioni-giunture",
+    "mode": "prepared",
+    "manualMaterial": null,
+    "manualWood": null,
+    "day": 28,
+    "events": 99,
+    "report": {
+      "schema": "miociv-scenario-preparation/2.0",
+      "eventId": "prime-abitazioni-giunture",
+      "mode": "prepared",
+      "origin": "atlas",
+      "plan": [
+        {
+          "id": "civ.tecnologia_prime_abitazioni",
+          "op": "state.check",
+          "compare": "eq",
+          "target": "global",
+          "required": false,
+          "context": "",
+          "adapter": null
+        },
+        {
+          "id": "regione.esperienza_ripari_costruiti",
+          "op": "state.check",
+          "compare": "gte",
+          "target": "main",
+          "required": 40,
+          "context": "",
+          "adapter": "dev-shelter-replay"
+        },
+        {
+          "id": "regione.esperienza_ripari_lavoro",
+          "op": "state.check",
+          "compare": "gte",
+          "target": "main",
+          "required": 6,
+          "context": "",
+          "adapter": "dev-shelter-replay"
+        },
+        {
+          "id": "regione.ripari_capacita",
+          "op": "state.check",
+          "compare": "gte",
+          "target": "main",
+          "required": 1,
+          "context": "",
+          "adapter": "dev-shelter-replay"
+        },
+        {
+          "id": "civ.ricerca_apribile",
+          "op": "state.check",
+          "compare": "eq",
+          "target": "global",
+          "required": true,
+          "context": "prime-abitazioni",
+          "adapter": null
+        }
+      ],
+      "applied": [
+        {
+          "id": "dev-shelter-stocks",
+          "regionId": "r1",
+          "day": 1,
+          "source": "dotazione iniziale DEV calcolata dalla ricetta dei ripari e dai costi originali dello studio",
+          "required": {
+            "wood": 25.991,
+            "material": 25.941000000000003
+          },
+          "opening": {
+            "wood": 18,
+            "material": 12
+          },
+          "added": {
+            "wood": 7.991,
+            "material": 13.941000000000003
+          },
+          "manualPreserved": []
+        },
+        {
+          "id": "dev-shelter-replay",
+          "regionId": "r1",
+          "day": 28,
+          "source": "replay di costruzione, usura e recupero dei ripari",
+          "opening": {
+            "wood": 25.991,
+            "material": 25.941000000000003
+          },
+          "closing": {
+            "wood": 5.641709677419382,
+            "material": 5.591709677419384
+          },
+          "processedDays": {
+            "count": 27,
+            "first": 2,
+            "last": 28
+          },
+          "totals": {
+            "built": 40.0,
+            "work": 20.34929032258064,
+            "woodUsed": 20.34929032258064,
+            "materialUsed": 20.34929032258064
+          }
+        }
+      ],
+      "skipped": [],
+      "historicalFixture": null,
+      "validation": {
+        "eligible": true,
+        "requirements": [
+          {
+            "id": "civ.tecnologia_prime_abitazioni",
+            "op": "state.check",
+            "compare": "eq",
+            "target": "global",
+            "required": false,
+            "context": "",
+            "adapter": null,
+            "actual": false,
+            "pass": true,
+            "status": "gia_soddisfatto"
+          },
+          {
+            "id": "regione.esperienza_ripari_costruiti",
+            "op": "state.check",
+            "compare": "gte",
+            "target": "main",
+            "required": 40,
+            "context": "",
+            "adapter": "dev-shelter-replay",
+            "actual": 40,
+            "pass": true,
+            "status": "predisposto"
+          },
+          {
+            "id": "regione.esperienza_ripari_lavoro",
+            "op": "state.check",
+            "compare": "gte",
+            "target": "main",
+            "required": 6,
+            "context": "",
+            "adapter": "dev-shelter-replay",
+            "actual": 20.349290322580636,
+            "pass": true,
+            "status": "predisposto"
+          },
+          {
+            "id": "regione.ripari_capacita",
+            "op": "state.check",
+            "compare": "gte",
+            "target": "main",
+            "required": 1,
+            "context": "",
+            "adapter": "dev-shelter-replay",
+            "actual": 38.13950500655706,
+            "pass": true,
+            "status": "predisposto"
+          },
+          {
+            "id": "civ.ricerca_apribile",
+            "op": "state.check",
+            "compare": "eq",
+            "target": "global",
+            "required": true,
+            "context": "prime-abitazioni",
+            "adapter": null,
+            "actual": true,
+            "pass": true,
+            "status": "gia_soddisfatto"
+          }
+        ],
+        "guards": []
+      },
+      "attempt": {
+        "status": "not-eligible",
+        "day": 28,
+        "reason": "Probabilità non superata (estrazione 93/99, chance 8%).",
+        "ledgerId": null,
+        "occurrenceKey": null
+      }
+    },
+    "pending": null,
+    "research": {
+      "progress": 0,
+      "discovered": false,
+      "experimentAvailable": false,
+      "experimentEnabled": false,
+      "knowledge": "unknown",
+      "progressive": {
+        "version": 1,
+        "observations": 0,
+        "paidProgress": 0,
+        "totalWork": 0,
+        "totalWood": 0,
+        "totalMaterial": 0,
+        "contributions": {},
+        "milestones": {},
+        "lastNoticeDay": null
+      }
+    },
+    "regions": [
+      {
+        "id": "r1",
+        "pop": 40,
+        "wood": 5.641709677419382,
+        "material": 5.591709677419384,
+        "animal": 0,
+        "history": {
+          "animalRecovered": 0,
+          "roughProduced": 0,
+          "roughDays": 0,
+          "shelterBuilt": 40,
+          "shelterWork": 20.349290322580636,
+          "shelterDismantled": 0,
+          "dismantleDays": 0,
+          "recoveredMaterials": 0,
+          "recoveryDays": 0,
+          "shelterWear": 1.8604949934429382,
+          "shelterOccupiedDays": 25,
+          "lastDayRecorded": 28
+        },
+        "capacity": 38.13950500655706,
+        "damage": {
+          "ripari": {
+            "elementary": 1.8604949934429382
+          },
+          "abitazioni": {
+            "elementary": 0,
+            "rawEarth": 0,
+            "standardizedEarthBrick": 0,
+            "stone": 0
+          },
+          "consolidate": {
+            "elementary": 0
+          },
+          "specializzate": {
+            "elementary": 0
+          },
+          "stoccaggio": {
+            "elementary": 0,
+            "rawEarth": 0,
+            "standardizedEarthBrick": 0,
+            "stone": 0
+          },
+          "contenimento": {
+            "elementary": 0,
+            "stone": 0
+          }
+        },
+        "progress": {
+          "ripari": 0.3492903225806412,
+          "abitazioni": 0,
+          "consolidate": 0,
+          "specializzate": 0,
+          "stoccaggio": 0,
+          "contenimento": 0
+        },
+        "priorities": {},
+        "directiveOverrides": {}
+      }
+    ]
+  },
+  {
+    "target": "prime-abitazioni-prove",
+    "seed": "PR95-UI-prime-abitazioni-prove",
+    "mode": "prepared",
+    "manualMaterial": null,
+    "manualWood": null,
+    "day": 183,
+    "events": 99,
+    "report": {
+      "schema": "miociv-scenario-preparation/2.0",
+      "eventId": "prime-abitazioni-prove",
+      "mode": "prepared",
+      "origin": "atlas",
+      "plan": [
+        {
+          "id": "civ.tecnologia_prime_abitazioni",
+          "op": "state.check",
+          "compare": "eq",
+          "target": "global",
+          "required": false,
+          "context": "",
+          "adapter": null
+        },
+        {
+          "id": "regione.esperienza_ripari_costruiti",
+          "op": "state.check",
+          "compare": "gte",
+          "target": "main",
+          "required": 35,
+          "context": "",
+          "adapter": "dev-shelter-replay"
+        },
+        {
+          "id": "regione.esperienza_ripari_albe_occupazione",
+          "op": "state.check",
+          "compare": "gte",
+          "target": "main",
+          "required": 180,
+          "context": "",
+          "adapter": "dev-shelter-replay"
+        },
+        {
+          "id": "regione.ripari_capacita",
+          "op": "state.check",
+          "compare": "gte",
+          "target": "main",
+          "required": 1,
+          "context": "",
+          "adapter": "dev-shelter-replay"
+        },
+        {
+          "id": "civ.ricerca_apribile",
+          "op": "state.check",
+          "compare": "eq",
+          "target": "global",
+          "required": true,
+          "context": "prime-abitazioni",
+          "adapter": null
+        }
+      ],
+      "applied": [
+        {
+          "id": "dev-shelter-stocks",
+          "regionId": "r1",
+          "day": 1,
+          "source": "dotazione iniziale DEV calcolata dalla ricetta dei ripari e dai costi originali dello studio",
+          "required": {
+            "wood": 23.991,
+            "material": 23.941000000000003
+          },
+          "opening": {
+            "wood": 18,
+            "material": 12
+          },
+          "added": {
+            "wood": 5.991,
+            "material": 11.941000000000003
+          },
+          "manualPreserved": []
+        },
+        {
+          "id": "dev-shelter-replay",
+          "regionId": "r1",
+          "day": 183,
+          "source": "replay di costruzione, usura e recupero dei ripari",
+          "opening": {
+            "wood": 23.991,
+            "material": 23.941000000000003
+          },
+          "closing": {
+            "wood": 5.902741935483892,
+            "material": 5.852741935483895
+          },
+          "processedDays": {
+            "count": 182,
+            "first": 2,
+            "last": 183
+          },
+          "totals": {
+            "built": 36.0,
+            "work": 18.088258064516126,
+            "woodUsed": 18.088258064516126,
+            "materialUsed": 18.088258064516126
+          }
+        }
+      ],
+      "skipped": [],
+      "historicalFixture": null,
+      "validation": {
+        "eligible": true,
+        "requirements": [
+          {
+            "id": "civ.tecnologia_prime_abitazioni",
+            "op": "state.check",
+            "compare": "eq",
+            "target": "global",
+            "required": false,
+            "context": "",
+            "adapter": null,
+            "actual": false,
+            "pass": true,
+            "status": "gia_soddisfatto"
+          },
+          {
+            "id": "regione.esperienza_ripari_costruiti",
+            "op": "state.check",
+            "compare": "gte",
+            "target": "main",
+            "required": 35,
+            "context": "",
+            "adapter": "dev-shelter-replay",
+            "actual": 36,
+            "pass": true,
+            "status": "predisposto"
+          },
+          {
+            "id": "regione.esperienza_ripari_albe_occupazione",
+            "op": "state.check",
+            "compare": "gte",
+            "target": "main",
+            "required": 180,
+            "context": "",
+            "adapter": "dev-shelter-replay",
+            "actual": 180,
+            "pass": true,
+            "status": "predisposto"
+          },
+          {
+            "id": "regione.ripari_capacita",
+            "op": "state.check",
+            "compare": "gte",
+            "target": "main",
+            "required": 1,
+            "context": "",
+            "adapter": "dev-shelter-replay",
+            "actual": 18.342337304717482,
+            "pass": true,
+            "status": "predisposto"
+          },
+          {
+            "id": "civ.ricerca_apribile",
+            "op": "state.check",
+            "compare": "eq",
+            "target": "global",
+            "required": true,
+            "context": "prime-abitazioni",
+            "adapter": null,
+            "actual": true,
+            "pass": true,
+            "status": "gia_soddisfatto"
+          }
+        ],
+        "guards": []
+      },
+      "attempt": {
+        "status": "not-eligible",
+        "day": 183,
+        "reason": "Probabilità non superata (estrazione 78/99, chance 8%).",
+        "ledgerId": null,
+        "occurrenceKey": null
+      }
+    },
+    "pending": null,
+    "research": {
+      "progress": 0,
+      "discovered": false,
+      "experimentAvailable": false,
+      "experimentEnabled": false,
+      "knowledge": "unknown",
+      "progressive": {
+        "version": 1,
+        "observations": 0,
+        "paidProgress": 0,
+        "totalWork": 0,
+        "totalWood": 0,
+        "totalMaterial": 0,
+        "contributions": {},
+        "milestones": {},
+        "lastNoticeDay": null
+      }
+    },
+    "regions": [
+      {
+        "id": "r1",
+        "pop": 40,
+        "wood": 5.902741935483892,
+        "material": 5.852741935483895,
+        "animal": 0,
+        "history": {
+          "animalRecovered": 0,
+          "roughProduced": 0,
+          "roughDays": 0,
+          "shelterBuilt": 36,
+          "shelterWork": 18.088258064516126,
+          "shelterDismantled": 0,
+          "dismantleDays": 0,
+          "recoveredMaterials": 0,
+          "recoveryDays": 0,
+          "shelterWear": 17.657662695282514,
+          "shelterOccupiedDays": 180,
+          "lastDayRecorded": 183
+        },
+        "capacity": 18.342337304717482,
+        "damage": {
+          "ripari": {
+            "elementary": 17.657662695282514
+          },
+          "abitazioni": {
+            "elementary": 0,
+            "rawEarth": 0,
+            "standardizedEarthBrick": 0,
+            "stone": 0
+          },
+          "consolidate": {
+            "elementary": 0
+          },
+          "specializzate": {
+            "elementary": 0
+          },
+          "stoccaggio": {
+            "elementary": 0,
+            "rawEarth": 0,
+            "standardizedEarthBrick": 0,
+            "stone": 0
+          },
+          "contenimento": {
+            "elementary": 0,
+            "stone": 0
+          }
+        },
+        "progress": {
+          "ripari": 0.0882580645161255,
+          "abitazioni": 0,
+          "consolidate": 0,
+          "specializzate": 0,
+          "stoccaggio": 0,
+          "contenimento": 0
+        },
+        "priorities": {},
+        "directiveOverrides": {}
+      }
+    ]
+  },
+  {
+    "target": "prime-abitazioni-rami",
+    "seed": "PR95-UI-prime-abitazioni-rami",
+    "mode": "prepared",
+    "manualMaterial": null,
+    "manualWood": null,
+    "day": 123,
+    "events": 99,
+    "report": {
+      "schema": "miociv-scenario-preparation/2.0",
+      "eventId": "prime-abitazioni-osservazione-ripari",
+      "mode": "prepared",
+      "origin": "atlas",
+      "plan": [
+        {
+          "id": "civ.tecnologia_prime_abitazioni",
+          "op": "state.check",
+          "compare": "eq",
+          "target": "global",
+          "required": false,
+          "context": "",
+          "adapter": null
+        },
+        {
+          "id": "regione.esperienza_ripari_costruiti",
+          "op": "state.check",
+          "compare": "gte",
+          "target": "main",
+          "required": 30,
+          "context": "",
+          "adapter": "dev-shelter-replay"
+        },
+        {
+          "id": "regione.esperienza_ripari_albe_occupazione",
+          "op": "state.check",
+          "compare": "gte",
+          "target": "main",
+          "required": 120,
+          "context": "",
+          "adapter": "dev-shelter-replay"
+        },
+        {
+          "id": "regione.ripari_capacita",
+          "op": "state.check",
+          "compare": "gte",
+          "target": "main",
+          "required": 1,
+          "context": "",
+          "adapter": "dev-shelter-replay"
+        },
+        {
+          "id": "civ.ricerca_apribile",
+          "op": "state.check",
+          "compare": "eq",
+          "target": "global",
+          "required": true,
+          "context": "prime-abitazioni",
+          "adapter": null
+        }
+      ],
+      "applied": [
+        {
+          "id": "dev-shelter-stocks",
+          "regionId": "r1",
+          "day": 1,
+          "source": "dotazione iniziale DEV calcolata dalla ricetta dei ripari e dai costi originali dello studio",
+          "required": {
+            "wood": 21.991,
+            "material": 21.941000000000003
+          },
+          "opening": {
+            "wood": 18,
+            "material": 12
+          },
+          "added": {
+            "wood": 3.9909999999999997,
+            "material": 9.941000000000003
+          },
+          "manualPreserved": []
+        },
+        {
+          "id": "dev-shelter-replay",
+          "regionId": "r1",
+          "day": 123,
+          "source": "replay di costruzione, usura e recupero dei ripari",
+          "opening": {
+            "wood": 21.991,
+            "material": 21.941000000000003
+          },
+          "closing": {
+            "wood": 5.410096774193564,
+            "material": 5.360096774193567
+          },
+          "processedDays": {
+            "count": 122,
+            "first": 2,
+            "last": 123
+          },
+          "totals": {
+            "built": 32,
+            "work": 16.58090322580645,
+            "woodUsed": 16.58090322580645,
+            "materialUsed": 16.58090322580645
+          }
+        }
+      ],
+      "skipped": [],
+      "historicalFixture": null,
+      "validation": {
+        "eligible": true,
+        "requirements": [
+          {
+            "id": "civ.tecnologia_prime_abitazioni",
+            "op": "state.check",
+            "compare": "eq",
+            "target": "global",
+            "required": false,
+            "context": "",
+            "adapter": null,
+            "actual": false,
+            "pass": true,
+            "status": "gia_soddisfatto"
+          },
+          {
+            "id": "regione.esperienza_ripari_costruiti",
+            "op": "state.check",
+            "compare": "gte",
+            "target": "main",
+            "required": 30,
+            "context": "",
+            "adapter": "dev-shelter-replay",
+            "actual": 32,
+            "pass": true,
+            "status": "predisposto"
+          },
+          {
+            "id": "regione.esperienza_ripari_albe_occupazione",
+            "op": "state.check",
+            "compare": "gte",
+            "target": "main",
+            "required": 120,
+            "context": "",
+            "adapter": "dev-shelter-replay",
+            "actual": 120,
+            "pass": true,
+            "status": "predisposto"
+          },
+          {
+            "id": "regione.ripari_capacita",
+            "op": "state.check",
+            "compare": "gte",
+            "target": "main",
+            "required": 1,
+            "context": "",
+            "adapter": "dev-shelter-replay",
+            "actual": 20.62821322282257,
+            "pass": true,
+            "status": "predisposto"
+          },
+          {
+            "id": "civ.ricerca_apribile",
+            "op": "state.check",
+            "compare": "eq",
+            "target": "global",
+            "required": true,
+            "context": "prime-abitazioni",
+            "adapter": null,
+            "actual": true,
+            "pass": true,
+            "status": "gia_soddisfatto"
+          }
+        ],
+        "guards": []
+      },
+      "attempt": {
+        "status": "not-eligible",
+        "day": 123,
+        "reason": "Probabilità non superata (estrazione 15/99, chance 8%).",
+        "ledgerId": null,
+        "occurrenceKey": null
+      }
+    },
+    "pending": null,
+    "research": {
+      "progress": 0,
+      "discovered": false,
+      "experimentAvailable": false,
+      "experimentEnabled": false,
+      "knowledge": "unknown",
+      "progressive": {
+        "version": 1,
+        "observations": 0,
+        "paidProgress": 0,
+        "totalWork": 0,
+        "totalWood": 0,
+        "totalMaterial": 0,
+        "contributions": {},
+        "milestones": {},
+        "lastNoticeDay": null
+      }
+    },
+    "regions": [
+      {
+        "id": "r1",
+        "pop": 40,
+        "wood": 5.410096774193564,
+        "material": 5.360096774193567,
+        "animal": 0,
+        "history": {
+          "animalRecovered": 0,
+          "roughProduced": 0,
+          "roughDays": 0,
+          "shelterBuilt": 32,
+          "shelterWork": 16.58090322580645,
+          "shelterDismantled": 0,
+          "dismantleDays": 0,
+          "recoveredMaterials": 0,
+          "recoveryDays": 0,
+          "shelterWear": 11.37178677717743,
+          "shelterOccupiedDays": 120,
+          "lastDayRecorded": 123
+        },
+        "capacity": 20.62821322282257,
+        "damage": {
+          "ripari": {
+            "elementary": 11.37178677717743
+          },
+          "abitazioni": {
+            "elementary": 0,
+            "rawEarth": 0,
+            "standardizedEarthBrick": 0,
+            "stone": 0
+          },
+          "consolidate": {
+            "elementary": 0
+          },
+          "specializzate": {
+            "elementary": 0
+          },
+          "stoccaggio": {
+            "elementary": 0,
+            "rawEarth": 0,
+            "standardizedEarthBrick": 0,
+            "stone": 0
+          },
+          "contenimento": {
+            "elementary": 0,
+            "stone": 0
+          }
+        },
+        "progress": {
+          "ripari": 0.5809032258064484,
+          "abitazioni": 0,
+          "consolidate": 0,
+          "specializzate": 0,
+          "stoccaggio": 0,
+          "contenimento": 0
+        },
+        "priorities": {},
+        "directiveOverrides": {}
+      }
+    ]
+  },
+  {
+    "target": "prime-abitazioni-copertura",
+    "seed": "PR95-UI-prime-abitazioni-copertura",
+    "mode": "prepared",
+    "manualMaterial": null,
+    "manualWood": null,
+    "day": 123,
+    "events": 99,
+    "report": {
+      "schema": "miociv-scenario-preparation/2.0",
+      "eventId": "prime-abitazioni-osservazione-ripari",
+      "mode": "prepared",
+      "origin": "atlas",
+      "plan": [
+        {
+          "id": "civ.tecnologia_prime_abitazioni",
+          "op": "state.check",
+          "compare": "eq",
+          "target": "global",
+          "required": false,
+          "context": "",
+          "adapter": null
+        },
+        {
+          "id": "regione.esperienza_ripari_costruiti",
+          "op": "state.check",
+          "compare": "gte",
+          "target": "main",
+          "required": 30,
+          "context": "",
+          "adapter": "dev-shelter-replay"
+        },
+        {
+          "id": "regione.esperienza_ripari_albe_occupazione",
+          "op": "state.check",
+          "compare": "gte",
+          "target": "main",
+          "required": 120,
+          "context": "",
+          "adapter": "dev-shelter-replay"
+        },
+        {
+          "id": "regione.ripari_capacita",
+          "op": "state.check",
+          "compare": "gte",
+          "target": "main",
+          "required": 1,
+          "context": "",
+          "adapter": "dev-shelter-replay"
+        },
+        {
+          "id": "civ.ricerca_apribile",
+          "op": "state.check",
+          "compare": "eq",
+          "target": "global",
+          "required": true,
+          "context": "prime-abitazioni",
+          "adapter": null
+        }
+      ],
+      "applied": [
+        {
+          "id": "dev-shelter-stocks",
+          "regionId": "r1",
+          "day": 1,
+          "source": "dotazione iniziale DEV calcolata dalla ricetta dei ripari e dai costi originali dello studio",
+          "required": {
+            "wood": 21.991,
+            "material": 21.941000000000003
+          },
+          "opening": {
+            "wood": 18,
+            "material": 12
+          },
+          "added": {
+            "wood": 3.9909999999999997,
+            "material": 9.941000000000003
+          },
+          "manualPreserved": []
+        },
+        {
+          "id": "dev-shelter-replay",
+          "regionId": "r1",
+          "day": 123,
+          "source": "replay di costruzione, usura e recupero dei ripari",
+          "opening": {
+            "wood": 21.991,
+            "material": 21.941000000000003
+          },
+          "closing": {
+            "wood": 5.410096774193564,
+            "material": 5.360096774193567
+          },
+          "processedDays": {
+            "count": 122,
+            "first": 2,
+            "last": 123
+          },
+          "totals": {
+            "built": 32,
+            "work": 16.58090322580645,
+            "woodUsed": 16.58090322580645,
+            "materialUsed": 16.58090322580645
+          }
+        }
+      ],
+      "skipped": [],
+      "historicalFixture": null,
+      "validation": {
+        "eligible": true,
+        "requirements": [
+          {
+            "id": "civ.tecnologia_prime_abitazioni",
+            "op": "state.check",
+            "compare": "eq",
+            "target": "global",
+            "required": false,
+            "context": "",
+            "adapter": null,
+            "actual": false,
+            "pass": true,
+            "status": "gia_soddisfatto"
+          },
+          {
+            "id": "regione.esperienza_ripari_costruiti",
+            "op": "state.check",
+            "compare": "gte",
+            "target": "main",
+            "required": 30,
+            "context": "",
+            "adapter": "dev-shelter-replay",
+            "actual": 32,
+            "pass": true,
+            "status": "predisposto"
+          },
+          {
+            "id": "regione.esperienza_ripari_albe_occupazione",
+            "op": "state.check",
+            "compare": "gte",
+            "target": "main",
+            "required": 120,
+            "context": "",
+            "adapter": "dev-shelter-replay",
+            "actual": 120,
+            "pass": true,
+            "status": "predisposto"
+          },
+          {
+            "id": "regione.ripari_capacita",
+            "op": "state.check",
+            "compare": "gte",
+            "target": "main",
+            "required": 1,
+            "context": "",
+            "adapter": "dev-shelter-replay",
+            "actual": 20.62821322282257,
+            "pass": true,
+            "status": "predisposto"
+          },
+          {
+            "id": "civ.ricerca_apribile",
+            "op": "state.check",
+            "compare": "eq",
+            "target": "global",
+            "required": true,
+            "context": "prime-abitazioni",
+            "adapter": null,
+            "actual": true,
+            "pass": true,
+            "status": "gia_soddisfatto"
+          }
+        ],
+        "guards": []
+      },
+      "attempt": {
+        "status": "not-eligible",
+        "day": 123,
+        "reason": "Probabilità non superata (estrazione 84/99, chance 8%).",
+        "ledgerId": null,
+        "occurrenceKey": null
+      }
+    },
+    "pending": null,
+    "research": {
+      "progress": 0,
+      "discovered": false,
+      "experimentAvailable": false,
+      "experimentEnabled": false,
+      "knowledge": "unknown",
+      "progressive": {
+        "version": 1,
+        "observations": 0,
+        "paidProgress": 0,
+        "totalWork": 0,
+        "totalWood": 0,
+        "totalMaterial": 0,
+        "contributions": {},
+        "milestones": {},
+        "lastNoticeDay": null
+      }
+    },
+    "regions": [
+      {
+        "id": "r1",
+        "pop": 40,
+        "wood": 5.410096774193564,
+        "material": 5.360096774193567,
+        "animal": 0,
+        "history": {
+          "animalRecovered": 0,
+          "roughProduced": 0,
+          "roughDays": 0,
+          "shelterBuilt": 32,
+          "shelterWork": 16.58090322580645,
+          "shelterDismantled": 0,
+          "dismantleDays": 0,
+          "recoveredMaterials": 0,
+          "recoveryDays": 0,
+          "shelterWear": 11.37178677717743,
+          "shelterOccupiedDays": 120,
+          "lastDayRecorded": 123
+        },
+        "capacity": 20.62821322282257,
+        "damage": {
+          "ripari": {
+            "elementary": 11.37178677717743
+          },
+          "abitazioni": {
+            "elementary": 0,
+            "rawEarth": 0,
+            "standardizedEarthBrick": 0,
+            "stone": 0
+          },
+          "consolidate": {
+            "elementary": 0
+          },
+          "specializzate": {
+            "elementary": 0
+          },
+          "stoccaggio": {
+            "elementary": 0,
+            "rawEarth": 0,
+            "standardizedEarthBrick": 0,
+            "stone": 0
+          },
+          "contenimento": {
+            "elementary": 0,
+            "stone": 0
+          }
+        },
+        "progress": {
+          "ripari": 0.5809032258064484,
+          "abitazioni": 0,
+          "consolidate": 0,
+          "specializzate": 0,
+          "stoccaggio": 0,
+          "contenimento": 0
+        },
+        "priorities": {},
+        "directiveOverrides": {}
+      }
+    ]
+  },
+  {
+    "target": "prime-abitazioni-sostegni",
+    "seed": "PR95-UI-prime-abitazioni-sostegni",
+    "mode": "prepared",
+    "manualMaterial": null,
+    "manualWood": null,
+    "day": 123,
+    "events": 99,
+    "report": {
+      "schema": "miociv-scenario-preparation/2.0",
+      "eventId": "prime-abitazioni-osservazione-ripari",
+      "mode": "prepared",
+      "origin": "atlas",
+      "plan": [
+        {
+          "id": "civ.tecnologia_prime_abitazioni",
+          "op": "state.check",
+          "compare": "eq",
+          "target": "global",
+          "required": false,
+          "context": "",
+          "adapter": null
+        },
+        {
+          "id": "regione.esperienza_ripari_costruiti",
+          "op": "state.check",
+          "compare": "gte",
+          "target": "main",
+          "required": 30,
+          "context": "",
+          "adapter": "dev-shelter-replay"
+        },
+        {
+          "id": "regione.esperienza_ripari_albe_occupazione",
+          "op": "state.check",
+          "compare": "gte",
+          "target": "main",
+          "required": 120,
+          "context": "",
+          "adapter": "dev-shelter-replay"
+        },
+        {
+          "id": "regione.ripari_capacita",
+          "op": "state.check",
+          "compare": "gte",
+          "target": "main",
+          "required": 1,
+          "context": "",
+          "adapter": "dev-shelter-replay"
+        },
+        {
+          "id": "civ.ricerca_apribile",
+          "op": "state.check",
+          "compare": "eq",
+          "target": "global",
+          "required": true,
+          "context": "prime-abitazioni",
+          "adapter": null
+        }
+      ],
+      "applied": [
+        {
+          "id": "dev-shelter-stocks",
+          "regionId": "r1",
+          "day": 1,
+          "source": "dotazione iniziale DEV calcolata dalla ricetta dei ripari e dai costi originali dello studio",
+          "required": {
+            "wood": 21.991,
+            "material": 21.941000000000003
+          },
+          "opening": {
+            "wood": 18,
+            "material": 12
+          },
+          "added": {
+            "wood": 3.9909999999999997,
+            "material": 9.941000000000003
+          },
+          "manualPreserved": []
+        },
+        {
+          "id": "dev-shelter-replay",
+          "regionId": "r1",
+          "day": 123,
+          "source": "replay di costruzione, usura e recupero dei ripari",
+          "opening": {
+            "wood": 21.991,
+            "material": 21.941000000000003
+          },
+          "closing": {
+            "wood": 5.410096774193564,
+            "material": 5.360096774193567
+          },
+          "processedDays": {
+            "count": 122,
+            "first": 2,
+            "last": 123
+          },
+          "totals": {
+            "built": 32,
+            "work": 16.58090322580645,
+            "woodUsed": 16.58090322580645,
+            "materialUsed": 16.58090322580645
+          }
+        }
+      ],
+      "skipped": [],
+      "historicalFixture": null,
+      "validation": {
+        "eligible": true,
+        "requirements": [
+          {
+            "id": "civ.tecnologia_prime_abitazioni",
+            "op": "state.check",
+            "compare": "eq",
+            "target": "global",
+            "required": false,
+            "context": "",
+            "adapter": null,
+            "actual": false,
+            "pass": true,
+            "status": "gia_soddisfatto"
+          },
+          {
+            "id": "regione.esperienza_ripari_costruiti",
+            "op": "state.check",
+            "compare": "gte",
+            "target": "main",
+            "required": 30,
+            "context": "",
+            "adapter": "dev-shelter-replay",
+            "actual": 32,
+            "pass": true,
+            "status": "predisposto"
+          },
+          {
+            "id": "regione.esperienza_ripari_albe_occupazione",
+            "op": "state.check",
+            "compare": "gte",
+            "target": "main",
+            "required": 120,
+            "context": "",
+            "adapter": "dev-shelter-replay",
+            "actual": 120,
+            "pass": true,
+            "status": "predisposto"
+          },
+          {
+            "id": "regione.ripari_capacita",
+            "op": "state.check",
+            "compare": "gte",
+            "target": "main",
+            "required": 1,
+            "context": "",
+            "adapter": "dev-shelter-replay",
+            "actual": 20.62821322282257,
+            "pass": true,
+            "status": "predisposto"
+          },
+          {
+            "id": "civ.ricerca_apribile",
+            "op": "state.check",
+            "compare": "eq",
+            "target": "global",
+            "required": true,
+            "context": "prime-abitazioni",
+            "adapter": null,
+            "actual": true,
+            "pass": true,
+            "status": "gia_soddisfatto"
+          }
+        ],
+        "guards": []
+      },
+      "attempt": {
+        "status": "not-eligible",
+        "day": 123,
+        "reason": "Probabilità non superata (estrazione 58/99, chance 8%).",
+        "ledgerId": null,
+        "occurrenceKey": null
+      }
+    },
+    "pending": null,
+    "research": {
+      "progress": 0,
+      "discovered": false,
+      "experimentAvailable": false,
+      "experimentEnabled": false,
+      "knowledge": "unknown",
+      "progressive": {
+        "version": 1,
+        "observations": 0,
+        "paidProgress": 0,
+        "totalWork": 0,
+        "totalWood": 0,
+        "totalMaterial": 0,
+        "contributions": {},
+        "milestones": {},
+        "lastNoticeDay": null
+      }
+    },
+    "regions": [
+      {
+        "id": "r1",
+        "pop": 40,
+        "wood": 5.410096774193564,
+        "material": 5.360096774193567,
+        "animal": 0,
+        "history": {
+          "animalRecovered": 0,
+          "roughProduced": 0,
+          "roughDays": 0,
+          "shelterBuilt": 32,
+          "shelterWork": 16.58090322580645,
+          "shelterDismantled": 0,
+          "dismantleDays": 0,
+          "recoveredMaterials": 0,
+          "recoveryDays": 0,
+          "shelterWear": 11.37178677717743,
+          "shelterOccupiedDays": 120,
+          "lastDayRecorded": 123
+        },
+        "capacity": 20.62821322282257,
+        "damage": {
+          "ripari": {
+            "elementary": 11.37178677717743
+          },
+          "abitazioni": {
+            "elementary": 0,
+            "rawEarth": 0,
+            "standardizedEarthBrick": 0,
+            "stone": 0
+          },
+          "consolidate": {
+            "elementary": 0
+          },
+          "specializzate": {
+            "elementary": 0
+          },
+          "stoccaggio": {
+            "elementary": 0,
+            "rawEarth": 0,
+            "standardizedEarthBrick": 0,
+            "stone": 0
+          },
+          "contenimento": {
+            "elementary": 0,
+            "stone": 0
+          }
+        },
+        "progress": {
+          "ripari": 0.5809032258064484,
+          "abitazioni": 0,
+          "consolidate": 0,
+          "specializzate": 0,
+          "stoccaggio": 0,
+          "contenimento": 0
+        },
+        "priorities": {},
+        "directiveOverrides": {}
+      }
+    ]
+  },
+  {
+    "target": "prime-abitazioni-imitare",
+    "seed": "PR95-UI-prime-abitazioni-imitare",
+    "mode": "prepared",
+    "manualMaterial": null,
+    "manualWood": null,
+    "day": 123,
+    "events": 99,
+    "report": {
+      "schema": "miociv-scenario-preparation/2.0",
+      "eventId": "prime-abitazioni-osservazione-ripari",
+      "mode": "prepared",
+      "origin": "atlas",
+      "plan": [
+        {
+          "id": "civ.tecnologia_prime_abitazioni",
+          "op": "state.check",
+          "compare": "eq",
+          "target": "global",
+          "required": false,
+          "context": "",
+          "adapter": null
+        },
+        {
+          "id": "regione.esperienza_ripari_costruiti",
+          "op": "state.check",
+          "compare": "gte",
+          "target": "main",
+          "required": 30,
+          "context": "",
+          "adapter": "dev-shelter-replay"
+        },
+        {
+          "id": "regione.esperienza_ripari_albe_occupazione",
+          "op": "state.check",
+          "compare": "gte",
+          "target": "main",
+          "required": 120,
+          "context": "",
+          "adapter": "dev-shelter-replay"
+        },
+        {
+          "id": "regione.ripari_capacita",
+          "op": "state.check",
+          "compare": "gte",
+          "target": "main",
+          "required": 1,
+          "context": "",
+          "adapter": "dev-shelter-replay"
+        },
+        {
+          "id": "civ.ricerca_apribile",
+          "op": "state.check",
+          "compare": "eq",
+          "target": "global",
+          "required": true,
+          "context": "prime-abitazioni",
+          "adapter": null
+        }
+      ],
+      "applied": [
+        {
+          "id": "dev-shelter-stocks",
+          "regionId": "r1",
+          "day": 1,
+          "source": "dotazione iniziale DEV calcolata dalla ricetta dei ripari e dai costi originali dello studio",
+          "required": {
+            "wood": 21.991,
+            "material": 21.941000000000003
+          },
+          "opening": {
+            "wood": 18,
+            "material": 12
+          },
+          "added": {
+            "wood": 3.9909999999999997,
+            "material": 9.941000000000003
+          },
+          "manualPreserved": []
+        },
+        {
+          "id": "dev-shelter-replay",
+          "regionId": "r1",
+          "day": 123,
+          "source": "replay di costruzione, usura e recupero dei ripari",
+          "opening": {
+            "wood": 21.991,
+            "material": 21.941000000000003
+          },
+          "closing": {
+            "wood": 5.410096774193564,
+            "material": 5.360096774193567
+          },
+          "processedDays": {
+            "count": 122,
+            "first": 2,
+            "last": 123
+          },
+          "totals": {
+            "built": 32,
+            "work": 16.58090322580645,
+            "woodUsed": 16.58090322580645,
+            "materialUsed": 16.58090322580645
+          }
+        }
+      ],
+      "skipped": [],
+      "historicalFixture": null,
+      "validation": {
+        "eligible": true,
+        "requirements": [
+          {
+            "id": "civ.tecnologia_prime_abitazioni",
+            "op": "state.check",
+            "compare": "eq",
+            "target": "global",
+            "required": false,
+            "context": "",
+            "adapter": null,
+            "actual": false,
+            "pass": true,
+            "status": "gia_soddisfatto"
+          },
+          {
+            "id": "regione.esperienza_ripari_costruiti",
+            "op": "state.check",
+            "compare": "gte",
+            "target": "main",
+            "required": 30,
+            "context": "",
+            "adapter": "dev-shelter-replay",
+            "actual": 32,
+            "pass": true,
+            "status": "predisposto"
+          },
+          {
+            "id": "regione.esperienza_ripari_albe_occupazione",
+            "op": "state.check",
+            "compare": "gte",
+            "target": "main",
+            "required": 120,
+            "context": "",
+            "adapter": "dev-shelter-replay",
+            "actual": 120,
+            "pass": true,
+            "status": "predisposto"
+          },
+          {
+            "id": "regione.ripari_capacita",
+            "op": "state.check",
+            "compare": "gte",
+            "target": "main",
+            "required": 1,
+            "context": "",
+            "adapter": "dev-shelter-replay",
+            "actual": 20.62821322282257,
+            "pass": true,
+            "status": "predisposto"
+          },
+          {
+            "id": "civ.ricerca_apribile",
+            "op": "state.check",
+            "compare": "eq",
+            "target": "global",
+            "required": true,
+            "context": "prime-abitazioni",
+            "adapter": null,
+            "actual": true,
+            "pass": true,
+            "status": "gia_soddisfatto"
+          }
+        ],
+        "guards": []
+      },
+      "attempt": {
+        "status": "activated",
+        "day": 123,
+        "reason": "Evento registrato dal dispatcher.",
+        "ledgerId": "prime-abitazioni-osservazione-ripari",
+        "occurrenceKey": "registry:prime-abitazioni-osservazione-ripari:1"
+      }
+    },
+    "pending": "prime-abitazioni-osservazione-ripari",
+    "research": {
+      "progress": 0,
+      "discovered": false,
+      "experimentAvailable": false,
+      "experimentEnabled": false,
+      "knowledge": "unknown"
+    },
+    "regions": [
+      {
+        "id": "r1",
+        "pop": 40,
+        "wood": 5.410096774193564,
+        "material": 5.360096774193567,
+        "animal": 0,
+        "history": {
+          "animalRecovered": 0,
+          "roughProduced": 0,
+          "roughDays": 0,
+          "shelterBuilt": 32,
+          "shelterWork": 16.58090322580645,
+          "shelterDismantled": 0,
+          "dismantleDays": 0,
+          "recoveredMaterials": 0,
+          "recoveryDays": 0,
+          "shelterWear": 11.37178677717743,
+          "shelterOccupiedDays": 120,
+          "lastDayRecorded": 123
+        },
+        "capacity": 20.62821322282257,
+        "damage": {
+          "ripari": {
+            "elementary": 11.37178677717743
+          },
+          "abitazioni": {
+            "elementary": 0,
+            "rawEarth": 0,
+            "standardizedEarthBrick": 0,
+            "stone": 0
+          },
+          "consolidate": {
+            "elementary": 0
+          },
+          "specializzate": {
+            "elementary": 0
+          },
+          "stoccaggio": {
+            "elementary": 0,
+            "rawEarth": 0,
+            "standardizedEarthBrick": 0,
+            "stone": 0
+          },
+          "contenimento": {
+            "elementary": 0,
+            "stone": 0
+          }
+        },
+        "progress": {
+          "ripari": 0.5809032258064484,
+          "abitazioni": 0,
+          "consolidate": 0,
+          "specializzate": 0,
+          "stoccaggio": 0,
+          "contenimento": 0
+        },
+        "priorities": {},
+        "directiveOverrides": {}
+      }
+    ]
+  },
+  {
+    "target": "scoperta-prime-abitazioni",
+    "seed": "PR95-UI-scoperta-prime-abitazioni",
+    "mode": "prepared",
+    "manualMaterial": null,
+    "manualWood": null,
+    "day": 123,
+    "events": 99,
+    "report": {
+      "schema": "miociv-scenario-preparation/2.0",
+      "eventId": "prime-abitazioni-osservazione-ripari",
+      "mode": "prepared",
+      "origin": "atlas",
+      "plan": [
+        {
+          "id": "civ.tecnologia_prime_abitazioni",
+          "op": "state.check",
+          "compare": "eq",
+          "target": "global",
+          "required": false,
+          "context": "",
+          "adapter": null
+        },
+        {
+          "id": "regione.esperienza_ripari_costruiti",
+          "op": "state.check",
+          "compare": "gte",
+          "target": "main",
+          "required": 30,
+          "context": "",
+          "adapter": "dev-shelter-replay"
+        },
+        {
+          "id": "regione.esperienza_ripari_albe_occupazione",
+          "op": "state.check",
+          "compare": "gte",
+          "target": "main",
+          "required": 120,
+          "context": "",
+          "adapter": "dev-shelter-replay"
+        },
+        {
+          "id": "regione.ripari_capacita",
+          "op": "state.check",
+          "compare": "gte",
+          "target": "main",
+          "required": 1,
+          "context": "",
+          "adapter": "dev-shelter-replay"
+        },
+        {
+          "id": "civ.ricerca_apribile",
+          "op": "state.check",
+          "compare": "eq",
+          "target": "global",
+          "required": true,
+          "context": "prime-abitazioni",
+          "adapter": null
+        }
+      ],
+      "applied": [
+        {
+          "id": "dev-shelter-stocks",
+          "regionId": "r1",
+          "day": 1,
+          "source": "dotazione iniziale DEV calcolata dalla ricetta dei ripari e dai costi originali dello studio",
+          "required": {
+            "wood": 21.991,
+            "material": 21.941000000000003
+          },
+          "opening": {
+            "wood": 18,
+            "material": 12
+          },
+          "added": {
+            "wood": 3.9909999999999997,
+            "material": 9.941000000000003
+          },
+          "manualPreserved": []
+        },
+        {
+          "id": "dev-shelter-replay",
+          "regionId": "r1",
+          "day": 123,
+          "source": "replay di costruzione, usura e recupero dei ripari",
+          "opening": {
+            "wood": 21.991,
+            "material": 21.941000000000003
+          },
+          "closing": {
+            "wood": 5.410096774193564,
+            "material": 5.360096774193567
+          },
+          "processedDays": {
+            "count": 122,
+            "first": 2,
+            "last": 123
+          },
+          "totals": {
+            "built": 32,
+            "work": 16.58090322580645,
+            "woodUsed": 16.58090322580645,
+            "materialUsed": 16.58090322580645
+          }
+        }
+      ],
+      "skipped": [],
+      "historicalFixture": null,
+      "validation": {
+        "eligible": true,
+        "requirements": [
+          {
+            "id": "civ.tecnologia_prime_abitazioni",
+            "op": "state.check",
+            "compare": "eq",
+            "target": "global",
+            "required": false,
+            "context": "",
+            "adapter": null,
+            "actual": false,
+            "pass": true,
+            "status": "gia_soddisfatto"
+          },
+          {
+            "id": "regione.esperienza_ripari_costruiti",
+            "op": "state.check",
+            "compare": "gte",
+            "target": "main",
+            "required": 30,
+            "context": "",
+            "adapter": "dev-shelter-replay",
+            "actual": 32,
+            "pass": true,
+            "status": "predisposto"
+          },
+          {
+            "id": "regione.esperienza_ripari_albe_occupazione",
+            "op": "state.check",
+            "compare": "gte",
+            "target": "main",
+            "required": 120,
+            "context": "",
+            "adapter": "dev-shelter-replay",
+            "actual": 120,
+            "pass": true,
+            "status": "predisposto"
+          },
+          {
+            "id": "regione.ripari_capacita",
+            "op": "state.check",
+            "compare": "gte",
+            "target": "main",
+            "required": 1,
+            "context": "",
+            "adapter": "dev-shelter-replay",
+            "actual": 20.62821322282257,
+            "pass": true,
+            "status": "predisposto"
+          },
+          {
+            "id": "civ.ricerca_apribile",
+            "op": "state.check",
+            "compare": "eq",
+            "target": "global",
+            "required": true,
+            "context": "prime-abitazioni",
+            "adapter": null,
+            "actual": true,
+            "pass": true,
+            "status": "gia_soddisfatto"
+          }
+        ],
+        "guards": []
+      },
+      "attempt": {
+        "status": "not-eligible",
+        "day": 123,
+        "reason": "Probabilità non superata (estrazione 98/99, chance 8%).",
+        "ledgerId": null,
+        "occurrenceKey": null
+      }
+    },
+    "pending": null,
+    "research": {
+      "progress": 0,
+      "discovered": false,
+      "experimentAvailable": false,
+      "experimentEnabled": false,
+      "knowledge": "unknown",
+      "progressive": {
+        "version": 1,
+        "observations": 0,
+        "paidProgress": 0,
+        "totalWork": 0,
+        "totalWood": 0,
+        "totalMaterial": 0,
+        "contributions": {},
+        "milestones": {},
+        "lastNoticeDay": null
+      }
+    },
+    "regions": [
+      {
+        "id": "r1",
+        "pop": 40,
+        "wood": 5.410096774193564,
+        "material": 5.360096774193567,
+        "animal": 0,
+        "history": {
+          "animalRecovered": 0,
+          "roughProduced": 0,
+          "roughDays": 0,
+          "shelterBuilt": 32,
+          "shelterWork": 16.58090322580645,
+          "shelterDismantled": 0,
+          "dismantleDays": 0,
+          "recoveredMaterials": 0,
+          "recoveryDays": 0,
+          "shelterWear": 11.37178677717743,
+          "shelterOccupiedDays": 120,
+          "lastDayRecorded": 123
+        },
+        "capacity": 20.62821322282257,
+        "damage": {
+          "ripari": {
+            "elementary": 11.37178677717743
+          },
+          "abitazioni": {
+            "elementary": 0,
+            "rawEarth": 0,
+            "standardizedEarthBrick": 0,
+            "stone": 0
+          },
+          "consolidate": {
+            "elementary": 0
+          },
+          "specializzate": {
+            "elementary": 0
+          },
+          "stoccaggio": {
+            "elementary": 0,
+            "rawEarth": 0,
+            "standardizedEarthBrick": 0,
+            "stone": 0
+          },
+          "contenimento": {
+            "elementary": 0,
+            "stone": 0
+          }
+        },
+        "progress": {
+          "ripari": 0.5809032258064484,
+          "abitazioni": 0,
+          "consolidate": 0,
+          "specializzate": 0,
+          "stoccaggio": 0,
+          "contenimento": 0
+        },
+        "priorities": {},
+        "directiveOverrides": {}
+      }
+    ]
+  },
+  {
+    "target": "prime-abitazioni-osservazione-ripari",
+    "seed": "PR95-UI-manual-zero",
+    "mode": "prepared",
+    "manualMaterial": 0,
+    "manualWood": null,
+    "day": 1,
+    "events": 99,
+    "report": {
+      "schema": "miociv-scenario-preparation/2.0",
+      "eventId": "prime-abitazioni-osservazione-ripari",
+      "mode": "prepared",
+      "origin": "atlas",
+      "plan": [
+        {
+          "id": "civ.tecnologia_prime_abitazioni",
+          "op": "state.check",
+          "compare": "eq",
+          "target": "global",
+          "required": false,
+          "context": "",
+          "adapter": null
+        },
+        {
+          "id": "regione.esperienza_ripari_costruiti",
+          "op": "state.check",
+          "compare": "gte",
+          "target": "main",
+          "required": 30,
+          "context": "",
+          "adapter": "dev-shelter-replay"
+        },
+        {
+          "id": "regione.esperienza_ripari_albe_occupazione",
+          "op": "state.check",
+          "compare": "gte",
+          "target": "main",
+          "required": 120,
+          "context": "",
+          "adapter": "dev-shelter-replay"
+        },
+        {
+          "id": "regione.ripari_capacita",
+          "op": "state.check",
+          "compare": "gte",
+          "target": "main",
+          "required": 1,
+          "context": "",
+          "adapter": "dev-shelter-replay"
+        },
+        {
+          "id": "civ.ricerca_apribile",
+          "op": "state.check",
+          "compare": "eq",
+          "target": "global",
+          "required": true,
+          "context": "prime-abitazioni",
+          "adapter": null
+        }
+      ],
+      "applied": [],
+      "skipped": [
+        {
+          "id": "dev-shelter-stocks",
+          "reason": "Scorte edilizie personalizzate insufficienti: materiali comuni 0 / 21.941000000000003. Quantità conservate; modifica esplicitamente le risorse DEV per predisporre i ripari."
+        },
+        {
+          "id": "dev-shelter-replay",
+          "reason": "Replay dei ripari interrotto all’alba 2: lavoro edilizio 0, legname 18, materiali disponibili 0. Soglie non raggiunte; ripristinato lo stato precedente."
+        }
+      ],
+      "historicalFixture": null,
+      "validation": {
+        "eligible": false,
+        "requirements": [
+          {
+            "id": "civ.tecnologia_prime_abitazioni",
+            "op": "state.check",
+            "compare": "eq",
+            "target": "global",
+            "required": false,
+            "context": "",
+            "adapter": null,
+            "actual": false,
+            "pass": true,
+            "status": "gia_soddisfatto"
+          },
+          {
+            "id": "regione.esperienza_ripari_costruiti",
+            "op": "state.check",
+            "compare": "gte",
+            "target": "main",
+            "required": 30,
+            "context": "",
+            "adapter": "dev-shelter-replay",
+            "actual": 0,
+            "pass": false,
+            "status": "non_soddisfatto"
+          },
+          {
+            "id": "regione.esperienza_ripari_albe_occupazione",
+            "op": "state.check",
+            "compare": "gte",
+            "target": "main",
+            "required": 120,
+            "context": "",
+            "adapter": "dev-shelter-replay",
+            "actual": 0,
+            "pass": false,
+            "status": "non_soddisfatto"
+          },
+          {
+            "id": "regione.ripari_capacita",
+            "op": "state.check",
+            "compare": "gte",
+            "target": "main",
+            "required": 1,
+            "context": "",
+            "adapter": "dev-shelter-replay",
+            "actual": 0,
+            "pass": false,
+            "status": "non_soddisfatto"
+          },
+          {
+            "id": "civ.ricerca_apribile",
+            "op": "state.check",
+            "compare": "eq",
+            "target": "global",
+            "required": true,
+            "context": "prime-abitazioni",
+            "adapter": null,
+            "actual": true,
+            "pass": true,
+            "status": "gia_soddisfatto"
+          }
+        ],
+        "guards": []
+      },
+      "attempt": {
+        "status": "not-eligible",
+        "day": 1,
+        "reason": "Prerequisiti dichiarativi non soddisfatti.",
+        "ledgerId": null,
+        "occurrenceKey": null
+      }
+    },
+    "pending": null,
+    "research": {
+      "progress": 0,
+      "discovered": false,
+      "experimentAvailable": false,
+      "experimentEnabled": false,
+      "knowledge": "unknown",
+      "progressive": {
+        "version": 1,
+        "observations": 0,
+        "paidProgress": 0,
+        "totalWork": 0,
+        "totalWood": 0,
+        "totalMaterial": 0,
+        "contributions": {},
+        "milestones": {},
+        "lastNoticeDay": null
+      }
+    },
+    "regions": [
+      {
+        "id": "r1",
+        "pop": 40,
+        "wood": 18,
+        "material": 0,
+        "animal": 0,
+        "history": {},
+        "capacity": 0,
+        "damage": {},
+        "progress": {
+          "ripari": 0,
+          "abitazioni": 0,
+          "consolidate": 0,
+          "specializzate": 0,
+          "stoccaggio": 0,
+          "contenimento": 0
+        },
+        "priorities": {},
+        "directiveOverrides": {}
+      }
+    ]
+  },
+  {
+    "target": "prime-abitazioni-osservazione-ripari",
+    "seed": "PR95-UI-manual-sufficient",
+    "mode": "prepared",
+    "manualMaterial": 18,
+    "manualWood": 19,
+    "day": 123,
+    "events": 99,
+    "report": {
+      "schema": "miociv-scenario-preparation/2.0",
+      "eventId": "prime-abitazioni-osservazione-ripari",
+      "mode": "prepared",
+      "origin": "atlas",
+      "plan": [
+        {
+          "id": "civ.tecnologia_prime_abitazioni",
+          "op": "state.check",
+          "compare": "eq",
+          "target": "global",
+          "required": false,
+          "context": "",
+          "adapter": null
+        },
+        {
+          "id": "regione.esperienza_ripari_costruiti",
+          "op": "state.check",
+          "compare": "gte",
+          "target": "main",
+          "required": 30,
+          "context": "",
+          "adapter": "dev-shelter-replay"
+        },
+        {
+          "id": "regione.esperienza_ripari_albe_occupazione",
+          "op": "state.check",
+          "compare": "gte",
+          "target": "main",
+          "required": 120,
+          "context": "",
+          "adapter": "dev-shelter-replay"
+        },
+        {
+          "id": "regione.ripari_capacita",
+          "op": "state.check",
+          "compare": "gte",
+          "target": "main",
+          "required": 1,
+          "context": "",
+          "adapter": "dev-shelter-replay"
+        },
+        {
+          "id": "civ.ricerca_apribile",
+          "op": "state.check",
+          "compare": "eq",
+          "target": "global",
+          "required": true,
+          "context": "prime-abitazioni",
+          "adapter": null
+        }
+      ],
+      "applied": [
+        {
+          "id": "dev-shelter-stocks",
+          "regionId": "r1",
+          "day": 1,
+          "source": "dotazione iniziale DEV calcolata dalla ricetta dei ripari e dai costi originali dello studio",
+          "required": {
+            "wood": 21.991,
+            "material": 21.941000000000003
+          },
+          "opening": {
+            "wood": 19,
+            "material": 18
+          },
+          "added": {},
+          "manualPreserved": [
+            "wood",
+            "material"
+          ]
+        },
+        {
+          "id": "dev-shelter-replay",
+          "regionId": "r1",
+          "day": 123,
+          "source": "replay di costruzione, usura e recupero dei ripari",
+          "opening": {
+            "wood": 19,
+            "material": 18
+          },
+          "closing": {
+            "wood": 2.419096774193557,
+            "material": 1.4190967741935552
+          },
+          "processedDays": {
+            "count": 122,
+            "first": 2,
+            "last": 123
+          },
+          "totals": {
+            "built": 32,
+            "work": 16.58090322580645,
+            "woodUsed": 16.58090322580645,
+            "materialUsed": 16.58090322580645
+          }
+        }
+      ],
+      "skipped": [],
+      "historicalFixture": null,
+      "validation": {
+        "eligible": true,
+        "requirements": [
+          {
+            "id": "civ.tecnologia_prime_abitazioni",
+            "op": "state.check",
+            "compare": "eq",
+            "target": "global",
+            "required": false,
+            "context": "",
+            "adapter": null,
+            "actual": false,
+            "pass": true,
+            "status": "gia_soddisfatto"
+          },
+          {
+            "id": "regione.esperienza_ripari_costruiti",
+            "op": "state.check",
+            "compare": "gte",
+            "target": "main",
+            "required": 30,
+            "context": "",
+            "adapter": "dev-shelter-replay",
+            "actual": 32,
+            "pass": true,
+            "status": "predisposto"
+          },
+          {
+            "id": "regione.esperienza_ripari_albe_occupazione",
+            "op": "state.check",
+            "compare": "gte",
+            "target": "main",
+            "required": 120,
+            "context": "",
+            "adapter": "dev-shelter-replay",
+            "actual": 120,
+            "pass": true,
+            "status": "predisposto"
+          },
+          {
+            "id": "regione.ripari_capacita",
+            "op": "state.check",
+            "compare": "gte",
+            "target": "main",
+            "required": 1,
+            "context": "",
+            "adapter": "dev-shelter-replay",
+            "actual": 20.62821322282257,
+            "pass": true,
+            "status": "predisposto"
+          },
+          {
+            "id": "civ.ricerca_apribile",
+            "op": "state.check",
+            "compare": "eq",
+            "target": "global",
+            "required": true,
+            "context": "prime-abitazioni",
+            "adapter": null,
+            "actual": true,
+            "pass": true,
+            "status": "gia_soddisfatto"
+          }
+        ],
+        "guards": []
+      },
+      "attempt": {
+        "status": "not-eligible",
+        "day": 123,
+        "reason": "Probabilità non superata (estrazione 42/99, chance 8%).",
+        "ledgerId": null,
+        "occurrenceKey": null
+      }
+    },
+    "pending": null,
+    "research": {
+      "progress": 0,
+      "discovered": false,
+      "experimentAvailable": false,
+      "experimentEnabled": false,
+      "knowledge": "unknown",
+      "progressive": {
+        "version": 1,
+        "observations": 0,
+        "paidProgress": 0,
+        "totalWork": 0,
+        "totalWood": 0,
+        "totalMaterial": 0,
+        "contributions": {},
+        "milestones": {},
+        "lastNoticeDay": null
+      }
+    },
+    "regions": [
+      {
+        "id": "r1",
+        "pop": 40,
+        "wood": 2.419096774193557,
+        "material": 1.4190967741935552,
+        "animal": 0,
+        "history": {
+          "animalRecovered": 0,
+          "roughProduced": 0,
+          "roughDays": 0,
+          "shelterBuilt": 32,
+          "shelterWork": 16.58090322580645,
+          "shelterDismantled": 0,
+          "dismantleDays": 0,
+          "recoveredMaterials": 0,
+          "recoveryDays": 0,
+          "shelterWear": 11.37178677717743,
+          "shelterOccupiedDays": 120,
+          "lastDayRecorded": 123
+        },
+        "capacity": 20.62821322282257,
+        "damage": {
+          "ripari": {
+            "elementary": 11.37178677717743
+          },
+          "abitazioni": {
+            "elementary": 0,
+            "rawEarth": 0,
+            "standardizedEarthBrick": 0,
+            "stone": 0
+          },
+          "consolidate": {
+            "elementary": 0
+          },
+          "specializzate": {
+            "elementary": 0
+          },
+          "stoccaggio": {
+            "elementary": 0,
+            "rawEarth": 0,
+            "standardizedEarthBrick": 0,
+            "stone": 0
+          },
+          "contenimento": {
+            "elementary": 0,
+            "stone": 0
+          }
+        },
+        "progress": {
+          "ripari": 0.5809032258064484,
+          "abitazioni": 0,
+          "consolidate": 0,
+          "specializzate": 0,
+          "stoccaggio": 0,
+          "contenimento": 0
+        },
+        "priorities": {},
+        "directiveOverrides": {}
+      }
+    ]
+  },
+  {
+    "target": "prime-abitazioni-osservazione-ripari",
+    "seed": "PR95-UI-natural",
+    "mode": "natural",
+    "manualMaterial": null,
+    "manualWood": null,
+    "day": 1,
+    "events": 99,
+    "report": {
+      "schema": "miociv-scenario-preparation/2.0",
+      "eventId": "prime-abitazioni-osservazione-ripari",
+      "mode": "natural",
+      "origin": "atlas",
+      "plan": [
+        {
+          "id": "civ.tecnologia_prime_abitazioni",
+          "op": "state.check",
+          "compare": "eq",
+          "target": "global",
+          "required": false,
+          "context": "",
+          "adapter": null
+        },
+        {
+          "id": "regione.esperienza_ripari_costruiti",
+          "op": "state.check",
+          "compare": "gte",
+          "target": "main",
+          "required": 30,
+          "context": "",
+          "adapter": "dev-shelter-replay"
+        },
+        {
+          "id": "regione.esperienza_ripari_albe_occupazione",
+          "op": "state.check",
+          "compare": "gte",
+          "target": "main",
+          "required": 120,
+          "context": "",
+          "adapter": "dev-shelter-replay"
+        },
+        {
+          "id": "regione.ripari_capacita",
+          "op": "state.check",
+          "compare": "gte",
+          "target": "main",
+          "required": 1,
+          "context": "",
+          "adapter": "dev-shelter-replay"
+        },
+        {
+          "id": "civ.ricerca_apribile",
+          "op": "state.check",
+          "compare": "eq",
+          "target": "global",
+          "required": true,
+          "context": "prime-abitazioni",
+          "adapter": null
+        }
+      ],
+      "applied": [],
+      "skipped": [
+        {
+          "reason": "Scenario naturale: nessun adattatore applicato."
+        }
+      ],
+      "historicalFixture": null,
+      "validation": {
+        "eligible": false,
+        "requirements": [
+          {
+            "id": "civ.tecnologia_prime_abitazioni",
+            "op": "state.check",
+            "compare": "eq",
+            "target": "global",
+            "required": false,
+            "context": "",
+            "adapter": null,
+            "actual": false,
+            "pass": true,
+            "status": "gia_soddisfatto"
+          },
+          {
+            "id": "regione.esperienza_ripari_costruiti",
+            "op": "state.check",
+            "compare": "gte",
+            "target": "main",
+            "required": 30,
+            "context": "",
+            "adapter": "dev-shelter-replay",
+            "actual": 0,
+            "pass": false,
+            "status": "non_soddisfatto"
+          },
+          {
+            "id": "regione.esperienza_ripari_albe_occupazione",
+            "op": "state.check",
+            "compare": "gte",
+            "target": "main",
+            "required": 120,
+            "context": "",
+            "adapter": "dev-shelter-replay",
+            "actual": 0,
+            "pass": false,
+            "status": "non_soddisfatto"
+          },
+          {
+            "id": "regione.ripari_capacita",
+            "op": "state.check",
+            "compare": "gte",
+            "target": "main",
+            "required": 1,
+            "context": "",
+            "adapter": "dev-shelter-replay",
+            "actual": 0,
+            "pass": false,
+            "status": "non_soddisfatto"
+          },
+          {
+            "id": "civ.ricerca_apribile",
+            "op": "state.check",
+            "compare": "eq",
+            "target": "global",
+            "required": true,
+            "context": "prime-abitazioni",
+            "adapter": null,
+            "actual": true,
+            "pass": true,
+            "status": "gia_soddisfatto"
+          }
+        ],
+        "guards": []
+      },
+      "attempt": {
+        "status": "not-eligible",
+        "day": 1,
+        "reason": "Prerequisiti dichiarativi non soddisfatti.",
+        "ledgerId": null,
+        "occurrenceKey": null
+      }
+    },
+    "pending": null,
+    "research": {
+      "progress": 0,
+      "discovered": false,
+      "experimentAvailable": false,
+      "experimentEnabled": false,
+      "knowledge": "unknown",
+      "progressive": {
+        "version": 1,
+        "observations": 0,
+        "paidProgress": 0,
+        "totalWork": 0,
+        "totalWood": 0,
+        "totalMaterial": 0,
+        "contributions": {},
+        "milestones": {},
+        "lastNoticeDay": null
+      }
+    },
+    "regions": [
+      {
+        "id": "r1",
+        "pop": 40,
+        "wood": 18,
+        "material": 12,
+        "animal": 0,
+        "history": {},
+        "capacity": 0,
+        "damage": {},
+        "progress": {
+          "ripari": 0,
+          "abitazioni": 0,
+          "consolidate": 0,
+          "specializzate": 0,
+          "stoccaggio": 0,
+          "contenimento": 0
+        },
+        "priorities": {},
+        "directiveOverrides": {}
+      }
+    ]
+  }
+]

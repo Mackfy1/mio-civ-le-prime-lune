@@ -9,6 +9,19 @@ def compile_html():
   f=(ROOT/name).resolve()
   if not f.is_relative_to(ROOT) or not f.is_file():raise ValueError(name)
   data=f.read_bytes()
+  for marker,dependency in m.get('embedded_sources',{}).get(name,{}).items():
+   dep=(ROOT/dependency).resolve()
+   if not dep.is_relative_to(ROOT) or not dep.is_file():raise ValueError(dependency)
+   token=marker.encode('utf8')
+   if data.count(token)!=1:raise ValueError('Marker incorporamento non univoco: '+marker)
+   source=dep.read_bytes()
+   classic=m.get('embedded_classic_exports',{}).get(marker)
+   if classic:
+    declaration=('export '+classic).encode('utf8')
+    if source.count(declaration)!=1:raise ValueError('Export classico non univoco: '+marker)
+    source=source.replace(declaration,classic.encode('utf8'),1)
+   if name.startswith('src/atlante/') and b'</script' in source.lower():raise ValueError('Sorgente Atlante non serializzabile: '+dependency)
+   data=data.replace(token,source)
   if name.startswith('src/gioco/') and name.endswith(('.jsfrag','.htmlfrag')):
    s=data.decode('utf8')
    if m.get('release_serialization')=='html-safe-unicode':

@@ -12,19 +12,19 @@ with sync_playwright() as pw:
     page.wait_for_function('() => {try{const s=window.MioCivShell?.status();return s?.gameReady&&s?.editorReady;}catch(e){return false;}}', polling=100)
     game = page.frame(name='gameFrame')
     assert game
-    result = game.evaluate("""() => {
+    result = game.evaluate("""async () => {
       const check=(v,m)=>{if(!v)throw Error(m);};
       const catalog=S.unifiedCatalog,techs=S.technologyCatalog,api=MioCivEventTestV5;
-      const setup=(id,mode='prepared')=>{
+      const setup=async (id,mode='prepared')=>{
         const suggestion=api.prepare(id,'prepare');check(!suggestion.unsupported.some(x=>x.includes('nativo')),'Evento non riconosciuto');
         devScenarioMode=mode;devDraft.mode='excel';
         S=baseState('excel',null,'auto',40,mode==='prepared'&&api.isSalineTarget(id));
         S.unifiedCatalog=catalog;S.technologyCatalog=techs;S.origin.seen=true;
-        check(applyDeveloperSetup(true)!==false,'Configuratore non applicato');
+        check(await applyDeveloperSetupAsync(true)!==false,'Configuratore non applicato');
         S.eventLab.enabled=true;mainMenuHide();closeModal();return api.attemptNewScenario();
       };
       for(const id of ['sale-tracce-acqua','sale-prove-acqua','sale-residuo-prove','sale-procedimento']){
-        const target=setup(id);const report=S.devConfiguration.scenarioPreparation;
+        const target=await setup(id);const report=S.devConfiguration.scenarioPreparation;
         check(target.status!=='unsupported','Evento escluso '+id);
         check(report.eventId==='sale-tracce-acqua','Ingresso catena errato '+id);
         check(report.applied.some(x=>x.id==='dev-saline-observation'),'Adattatore non applicato '+JSON.stringify(report));
@@ -38,7 +38,7 @@ with sync_playwright() as pw:
       for(let seed=1;seed<=20;seed++){
         api.prepare('sale-tracce-acqua','prepare');devScenarioMode='prepared';
         S=baseState('procedurale','evap-dev-'+seed,'auto',40,true);S.unifiedCatalog=catalog;S.technologyCatalog=techs;S.origin.seen=true;
-        applyDeveloperSetup(true);S.eventLab.enabled=true;
+        await applyDeveloperSetupAsync(true);S.eventLab.enabled=true;
         const target=api.attemptNewScenario();
         const report=S.devConfiguration.scenarioPreparation;
         if(!report.validation.eligible)continue;
@@ -47,7 +47,7 @@ with sync_playwright() as pw:
         if(adverse&&favorable)break;
       }
       check(adverse&&favorable,'Mancano esiti opposti del tiro');
-      setup('sale-tracce-acqua');
+      await setup('sale-tracce-acqua');
       let existing=SaltEvaporationEngine.main(S);existing.ecology.deposits.sale.stock=0;S.devConfiguration.eventTarget.status='pending';api.attemptNewScenario();
       check(SaltEvaporationEngine.main(S).ecology.deposits.sale.stock===0,'Fonte inesauribile alterata');
       const event=catalog.events.find(e=>e.id==='sale-tracce-acqua');
@@ -63,7 +63,7 @@ with sync_playwright() as pw:
       const next=api.openChainDecision();check(next.ok&&S.pending?.eventId==='sale-prove-acqua','Passaggio alla scelta fallito '+JSON.stringify(next));
       modalEvent();check(EventLab.event(S.pending).choices.length===4,'Scelte perse');
       const r=SaltEvaporationEngine.main(S);check(!r.saltResearch.trials.length,'Prove create dalla ricerca');
-      const live=structuredClone(S);setup('sale-tracce-acqua','natural');
+      const live=structuredClone(S);await setup('sale-tracce-acqua','natural');
       check(!S.devConfiguration.scenarioPreparation.applied.length,'Adattatore nello scenario naturale');
       check(!Object.values(S.regions).some(r=>r.saltResearch?.familiarityDays>0),'Familiarità creata nel naturale');
       // Fonte assente: fallimento esplicito e nessuna modifica parziale.

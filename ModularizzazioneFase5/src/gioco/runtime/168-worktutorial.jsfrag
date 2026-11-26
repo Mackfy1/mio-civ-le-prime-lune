@@ -4,9 +4,11 @@ const WorkTutorial={
   if(!S.tutorials.work)S.tutorials.work={seen:false,completed:false,lastDay:null};
   return S.tutorials.work;
  },
- start(){
+ start(...args){return PersistenceFlow.sync(this.startFlow(...args));},
+ startAsync(...args){return OrdinaryCommands.run('WorkTutorial.start',()=>this.startFlow(...args));},
+ *startFlow(){
   if(S.pending){modalEvent();return;}
-  this.state().seen=true;save();this.show(1);
+  this.state().seen=true;if(!(yield* ordinarySaveFlow()))return false;this.show(1);
  },
  // La stessa selezione globale disponibile in Direttive > Specie cacciabili.
  knownHuntable(){
@@ -17,7 +19,9 @@ const WorkTutorial={
   }
   return [...species].sort((a,b)=>a.localeCompare(b,'it'));
  },
- select(kind,key,value,regionId=null){
+ select(...args){return PersistenceFlow.sync(this.selectFlow(...args));},
+ selectAsync(...args){return OrdinaryCommands.run('WorkTutorial.select',()=>this.selectFlow(...args));},
+ *selectFlow(kind,key,value,regionId=null){
   const n=Math.max(0,Math.min(4,Math.floor(Number(value)||0)));
   if(kind==='activity'){
    if(!allowedActions().includes(key))return;
@@ -34,9 +38,9 @@ const WorkTutorial={
    S.extraction[key]=huntPriority(n);
   }else if(kind==='equipment'){
    // Le priorità delle attrezzature sono proprie di ciascun campo.
-   if(!regionId||!setCraftPriority(regionId,'equipment',key,n))return;
+   if(!regionId||!(yield* setCraftPriorityFlow(regionId,'equipment',key,n)))return;
   }else return;
-  save();
+  if(!(yield* ordinarySaveFlow()))return false;
  },
  options(current){return [0,1,2,3,4].map(n=>`<option value="${n}" ${Number(current)===n?'selected':''}>${n===0?'-':n}</option>`).join('');},
  row(kind,key,name,current,regionId=null){
@@ -88,7 +92,7 @@ const WorkTutorial={
  },
  show(step){
   if(S.pending){modalEvent();return;}
-  pause();ui.workTutorialStep=step;
+  pauseForInterface();ui.workTutorialStep=step;
   const title='I primi incarichi comuni';
   let body='';
   if(step===1)body=`<div class="work-guide-progress">PASSO 1 DI 6 · GLI INCARICHI</div><p>Le mani sono poche e ogni attività domanda tempo. La comunità segue le direttive che tu stabilisci: nessun lavoro riceverà maggiore precedenza soltanto perché il cibo comincia a scarseggiare.</p><p><strong>1</strong> significa precedenza massima, <strong>4</strong> minima. Due attività possono avere la stessa priorità; il segno <strong>—</strong> esclude del tutto l'incarico.</p>${this.rows('activity')}<div class="work-guide-hint">Le precedenze <strong>distribuiscono</strong> il lavoro: non significano «finire tutta la Raccolta prima di cominciare la Caccia». Per esempio, una priorità 1 pesa il doppio di una priorità 2, quando entrambe le attività sono fattibili.</div><p class="option-desc">Puoi provare a cambiarle oppure lasciarle come sono. Sono le direttive reali della partita, modificabili anche più avanti.</p><div class="modal-actions"><button class="btn-outline" data-work-tutorial="exit">Più tardi</button><button class="btn-main" data-work-tutorial="2">Le risorse della Raccolta →</button></div>`;
@@ -102,19 +106,26 @@ const WorkTutorial={
   openModal(modalShell('LE PRIME LUNE · GUIDA ALLE DIRETTIVE',NativeSlots.apply('tutorial-lavoro/title',title),body),'tutorial');
   $('closeModal').hidden=false;
  },
- observe(){
+ observe(){return PersistenceFlow.sync(this.observeFlow());},
+ observeAsync(lease=null){return Operations.async('alba-guida',owner=>PersistenceFlow.run(this.observeFlow(owner),owner),lease);},
+ *observeFlow(lease=null){
   if(S.pending)return;
   const before=S.day;
   ui.modal=null;$('overlay').hidden=true;
-  advance(1);
+  yield {call:()=>advance(1,false,lease),async:owner=>advanceAsync(1,false,owner)};
+  if(SaveManager.status().blocked)return false;
   if(S.day>before&&!S.pending&&!S.expeditionReports?.length)this.show(7);
   else announce('L’alba è trascorsa. Potrai consultare il lavoro del campo una volta chiuso l’evento in corso.');
  },
- finish(){
+ finish(...args){return PersistenceFlow.sync(this.finishFlow(...args));},
+ finishAsync(...args){return OrdinaryCommands.run('WorkTutorial.finish',()=>this.finishFlow(...args));},
+ *finishFlow(){
   const state=this.state();state.seen=true;state.completed=true;state.lastDay=S.day;
-  save();closeModal();announce('La guida è conclusa. Le direttive restano quelle scelte da te.');
+  if(!(yield* ordinarySaveFlow()))return false;(yield {call:()=>closeModal(),async:owner=>closeModal(owner)});announce('La guida è conclusa. Le direttive restano quelle scelte da te.');
  },
- exit(){this.state().seen=true;save();closeModal();}
+ exit(...args){return PersistenceFlow.sync(this.exitFlow(...args));},
+ exitAsync(...args){return OrdinaryCommands.run('WorkTutorial.exit',()=>this.exitFlow(...args));},
+ *exitFlow(){this.state().seen=true;if(!(yield* ordinarySaveFlow()))return false;(yield {call:()=>closeModal(),async:owner=>closeModal(owner)});}
 };
 function showPolicyGuide(){
  const body=`<div class="modal-body"><div class="notice"><strong>Come funzionano le politiche</strong><p>Le politiche rappresentano regole continuative adottate dalla comunità. La schermata mostra soltanto le possibilità che il popolo ha già maturato nel corso della partita.</p></div>
@@ -287,21 +298,21 @@ function showPolicies(guided=false){
  }
 
 }
-document.addEventListener('click',e=>{
+OrdinaryCommands.listen('click',"#saveWoodAllocation",function*(e){
  if(e.target?.id!=='saveWoodAllocation')return;
  const general=document.getElementById('woodGeneral')?.value;
  const domestic=document.getElementById('woodDomestic')?.value;
  if(!['domestic','balanced','production'].includes(general)||!['cooking','balanced','heating'].includes(domestic))return;
  if(!S.settings||typeof S.settings!=='object')S.settings={};
  S.settings.woodAllocation={general,domestic};
- save();showPolicies();
+ if(!(yield* ordinarySaveFlow()))return false;showPolicies();
 });
 document.addEventListener('change',e=>{
  if(e.target?.id!=='storagePriorityRegion')return;
  ui.storagePriorityRegion=e.target.value;
  showPolicies(ui.policiesGuided);
 });
-document.addEventListener('click',e=>{
+OrdinaryCommands.listen('click',"[data-storage-priority]",function*(e){
  const button=e.target.closest?.('[data-storage-priority]');
  if(!button)return;
  const r=reg(document.getElementById('storagePriorityRegion')?.value);
@@ -312,7 +323,7 @@ document.addEventListener('click',e=>{
  [order[index],order[next]]=[order[next],order[index]];
  r.storagePriorities=order;
  ui.storagePriorityRegion=r.id;
- save();
+ if(!(yield* ordinarySaveFlow()))return false;
  showPolicies(ui.policiesGuided);
  document.querySelector('[data-storage-priority="'+next+'"][data-step="'+button.dataset.step+'"]:not(:disabled)')?.focus();
 });
@@ -321,7 +332,7 @@ document.addEventListener('change',e=>{
  ui.foodPreservationRegion=e.target.value;
  showPolicies(ui.policiesGuided);
 });
-document.addEventListener('click',e=>{
+OrdinaryCommands.listen('click',"#saveFoodPreservation",function*(e){
  if(e.target?.id!=='saveFoodPreservation')return;
  const r=reg(document.getElementById('foodPreservationRegion')?.value);
  if(!r||r.pop<=0)return;
@@ -331,9 +342,9 @@ document.addEventListener('click',e=>{
   if(method==='fresh'||FoodLotEngine.methodKnown(method))pref[cat]=method;
  }
  r.foodPreservation=pref;
- ui.foodPreservationRegion=r.id;save();showPolicies(ui.policiesGuided);
+ ui.foodPreservationRegion=r.id;if(!(yield* ordinarySaveFlow()))return false;showPolicies(ui.policiesGuided);
 });
-document.addEventListener('click',e=>{
+OrdinaryCommands.listen('click',"#saveSeedPolicy",function*(e){
  if(e.target?.id!=='saveSeedPolicy')return;
  if(!S?.seedPolicyUnlocked)return;
  const n=document.getElementById('policySeedCustom')?.value;
@@ -343,7 +354,7 @@ document.addEventListener('click',e=>{
  const emergency=document.getElementById('policySeedEmergency')?.value||'protected';
  S.settings.seedReserve={percent:chosen,emergency};
  for(const r of Object.values(S.regions))SeedReservePolicy.apply(r);
- showPolicies();
+ if(!(yield* ordinarySaveFlow()))return false;showPolicies();
 });
 // Compatibilità con eventuali rimandi preesistenti alla scheda delle cure.
 function showCarePolicy(){showPolicies();}
@@ -398,7 +409,7 @@ function shadeRegion(d,r){
 function rand(seed){let x=Math.sin(seed*78.233+3.1)*43758.5453;return x-Math.floor(x)}
 // Piccola sagoma naturalistica, non un'icona sospesa: fauna ammessa solo per conoscenza acquisita.
 
-document.addEventListener('change',e=>{
+OrdinaryCommands.listen('change',"#policySaltMeals",function*(e){
  if(e.target?.id!=='policySaltMeals'||!RationPolicy.saltUnlocked())return;
- (S.settings??={}).saltMeals=e.target.value==='on';save();
+ (S.settings??={}).saltMeals=e.target.value==='on';if(!(yield* ordinarySaveFlow()))return false;
 });

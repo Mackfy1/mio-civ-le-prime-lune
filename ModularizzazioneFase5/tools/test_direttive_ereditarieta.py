@@ -53,7 +53,7 @@ with sync_playwright() as pw:
       eq(physical,JSON.stringify([a.saltResearch,a.civ.buildProgress,a.civ.infrastructureDamage,b.civ.infrastructure]),'Parametri alterano stato fisico');
       resultA=E.construct(a,a.civ,{costruzione:5},E.prepare(a.civ,{}));resultB=E.construct(b,b.civ,{costruzione:5},E.prepare(b.civ,{}));
       check(resultA.buildersUsed===0&&resultB.constructionWork>0,'Nuove opere non rispettano gruppi regionali');
-      b.saltProduction.priority=0;save();S=normalizeSave(JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local')));
+      b.saltProduction.priority=0;await saveAsync();S=normalizeSave(JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local')));
       check(E.setting(S.regions.r1.civ,'equipment','artigianato')===0&&E.setting(S.regions.r2.civ,'equipment','artigianato')===1,'Persistenza override');
       check(S.regions.r1.saltResearch.production.active.method==='fuoco','Persistenza metodo lotto');S.workDirectives.production={method:'sole',priority:4};check(SaltEvaporationEngine.settings(S.regions.r2).priority===0,'Zero produttivo perso al caricamento');
       // Migrazione conservativa di una candidata precedente: priorità regionali mantenute.

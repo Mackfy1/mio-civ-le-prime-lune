@@ -39,6 +39,8 @@ const UnifiedConditionBridge511={
    return !TechnologyEngine.known('salatura')&&!!r&&Number(r.salt)>0&&TechnologyAttemptEngine.sampleLots(structuredClone(r),'salt-rub').length>0;
   }
   if(c.param==='civ.conservazione_sperimentabile')return ['essiccazione','affumicatura','fermentazione'].some(id=>!TechnologyEngine.known(id));
+  if(c.param==='civ.ricerca_apribile')return TechnologyEngine.progressive.openingReady(c.context);
+  if(c.param==='civ.ricerca_informazione')return TechnologyEngine.progressive.noticeReady(c.context);
   if(c.param==='civ.tecnologia_conosciuta')return !!c.context&&TechnologyEngine.known(c.context);
   if(c.param==='civ.sale_source_known')return !!SaltEvaporationEngine.main(S);
   if(c.param==='civ.sale_familiarity_ready')return SaltEvaporationEngine.familiar(S);
@@ -55,6 +57,7 @@ const UnifiedConditionBridge511={
    const r=c.target==='main'?(attemptTech?TechnologyAttemptEngine.focus(S,attemptTech):occupied[0]):S.regions?.[c.target];
    if(!r||!(r.pop>0))return undefined;regionId=r.id;
   }
+  if(c.param==='regione.ripari_danni')return Object.values(S.regions[regionId].civ?.infrastructureDamage?.ripari||{}).reduce((n,v)=>n+Math.max(0,Number(v)||0),0);
   if(c.param==='regione.sale_pasti_albe')return Math.max(0,Number(S.regions[regionId].mealSaltExperience?.usedDays)||0);
   if(c.param==='regione.sale_scorte')return Math.max(0,Number(S.regions[regionId].salt)||0);
   if(c.param==='regione.campione_salatura_disponibile')return TechnologyAttemptEngine.sampleLots(structuredClone(S.regions[regionId]),'salt-rub').length>0;
@@ -179,3 +182,5 @@ Object.assign(UnifiedConditionBridge511.specs,{'regione.tempo_asciutto':{type:'b
 Object.assign(UnifiedConditionBridge511.specs,{'civ.conservazione_sperimentabile':{type:'boolean',scope:'global',label:'Esistono tecniche di conservazione sconosciute',group:'Conservazione'},'regione.tentativo_tecnologico_da_raccontare':{type:'boolean',scope:'regional',label:'Ultimo tentativo da esaminare',group:'Tentativi tecnologici',contextKey:true}});
 Object.assign(UnifiedConditionBridge511.specs,{'regione.esperienza_lavoro_storica':{type:'number',scope:'regional',label:'Esperienza storica',group:'Esperienza normalizzata',contextKey:true},'regione.esperienza_lavoro_recente':{type:'number',scope:'regional',label:'Esperienza recente',group:'Esperienza normalizzata',contextKey:true},'regione.albe_pratica_lavoro':{type:'number',scope:'regional',label:'Albe di pratica',group:'Esperienza normalizzata',contextKey:true},'regione.attrezzature_artigiano_disponibili':{type:'boolean',scope:'regional',label:'Attrezzature da artigiano disponibili',group:'Artigianato'},'regione.clima_corrente':{type:'string',scope:'regional',label:'Clima corrente',group:'Ambiente'},'regione.stagione_corrente':{type:'string',scope:'regional',label:'Stagione corrente',group:'Ambiente'}});
 Object.assign(UnifiedConditionBridge511.specs,{'regione.autonomia_alimentare_albe':{type:'number',scope:'regional',label:'Autonomia alimentare in albe',group:'Scorte'},'regione.quota_scorte_protetta':{type:'number',scope:'regional',label:'Quota delle scorte protetta',group:'Scorte'}});
+
+Object.assign(UnifiedConditionBridge511.specs,{"civ.ricerca_apribile": {"type": "boolean", "scope": "global", "label": "Nuova occasione di ricerca disponibile", "group": "Ricerca progressiva", "contextKey": true}, "civ.ricerca_informazione": {"type": "boolean", "scope": "global", "label": "Informazione da progresso pagato in questa alba", "group": "Ricerca progressiva", "contextKey": true}, "regione.ripari_danni": {"type": "number", "scope": "regional", "label": "Danni registrati ai ripari", "group": "Edilizia"}});

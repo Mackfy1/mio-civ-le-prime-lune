@@ -1,5 +1,7 @@
 # Laboratorio ricerca progressiva — LAB-01/02
 
+> **Aggiornamento 26 novembre 2026:** il Laboratorio di bilanciamento è ora incluso nella candidata canonica RICERCA-03. Aprire Atlante → Tecnologie → Laboratorio di bilanciamento. Modello e UI risiedono in `ModularizzazioneFase5/src/atlante/laboratorio/`; la CLI importa lo stesso modello. Il vecchio comando `build-atlas-dev.py` genera una copia della build canonica, senza iniezioni aggiuntive. È disponibile il preset RICERCA-03 / Prime abitazioni (LAB-08); le simulazioni restano scenari controllati e non riproduzioni complete della partita. Le sezioni seguenti documentano le fasi storiche di sviluppo.
+
 Strumento DEV indipendente; non modifica il Gioco, l'Atlante o il catalogo canonico. Node.js 18+; nessuna dipendenza esterna.
 
 Dalla radice del repository:

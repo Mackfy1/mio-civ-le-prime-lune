@@ -9,59 +9,72 @@ const UnifiedEventDispatcher={
  handlers:Object.freeze({
   'registry-lab'(p,i,ch){return EventLab.commit(p,i,ch);},
   atlas(p,i,ch){
-   const outcome=EventAdapter.resolve(ch[2],p);
+   return UnifiedEventDispatcher.chainResult(EventAdapter.resolve(ch[2],p),outcome=>{
    if(!outcome.ok)return {ok:false,message:outcome.message||'Scelta non disponibile.'};
    p.socialResult=outcome.message;
    return {ok:true};
+   });
   },
-  'abandoned-return'(p,i){resolveAbandonedReturn(i,p);return {ok:true};},
+  'abandoned-return'(p,i){return UnifiedEventDispatcher.chainResult(resolveAbandonedReturn(i,p),()=>({ok:true}));},
   expedition(p,i,ch,ev){
    const exp=S.expeditions.find(e=>e.id===p.expeditionId);
    if(!exp)return {ok:false,message:'Spedizione non più disponibile.'};
    expLog(exp,'decisione',ev.title+': '+ch[0]+'.');
-   applyExpeditionEventChoice(exp,p,i);
-   return {ok:true};
+   return UnifiedEventDispatcher.chainResult(applyExpeditionEventChoice(exp,p,i),()=>({ok:true}));
   },
   social(p,i,ch){
-   p.socialResult=NativeSlots.result(p,i,NativeNarratives.result(p,SocialEngine.resolve(p,i,ch)),ch);
+   return UnifiedEventDispatcher.chainResult(SocialEngine.resolve(p,i,ch),result=>{
+   p.socialResult=NativeSlots.result(p,i,NativeNarratives.result(p,result),ch);
    return {ok:true};
+   });
   },
   'predator-incident'(p,i,ch){
-   p.socialResult=NativeSlots.result(p,i,NativeNarratives.result(p,PredatorIncidentEngine.resolve(p,i,ch)?.description||null),ch);
+   return UnifiedEventDispatcher.chainResult(PredatorIncidentEngine.resolve(p,i,ch),result=>{
+   p.socialResult=NativeSlots.result(p,i,NativeNarratives.result(p,result?.description||null),ch);
    return {ok:true};
+   });
   },
   milestone(p,i,ch,ev){
    // Questo callback proviene solo da MILESTONES nel codice HTML, mai dal JSON.
    if(typeof ch[2]!=='function')return {ok:false,message:'Scelta nativa senza handler.'};
-   ch[2](S);
+   return UnifiedEventDispatcher.chainResult(ch[2](S),()=>{
    S.morale=clamp(S.morale,0,100);
    S.eventDone.push(ev.id);
    return {ok:true};
+   });
   }
  }),
- resolve(raw,ev,index,choice){
+ isThenable(value){return value!==null&&value!==undefined&&typeof value.then==='function';},
+ chainResult(value,complete){
+  // I motori correnti rimangono sincroni. Attendere solo quando il risolutore
+  // restituisce effettivamente una Promise/thenable, senza rieseguirlo.
+  return this.isThenable(value)?Promise.resolve(value).then(complete):complete(value);
+ },
+ prepareResolution(raw,ev,index,choice){
   if(!raw||typeof raw!=='object'||!ev||!Array.isArray(ev.choices)||!Array.isArray(choice))
-   return {ok:false,message:'Nessuna decisione valida da risolvere.'};
+   return {error:{ok:false,message:'Nessuna decisione valida da risolvere.'}};
   const claimed=this.claims.get(raw);
-  if(claimed)return {ok:false,duplicate:true,message:'Questa decisione è già stata elaborata. Nessuna conseguenza riapplicata.'};
+  if(claimed)return {error:{ok:false,duplicate:true,message:'Questa decisione è già stata elaborata. Nessuna conseguenza riapplicata.'}};
   // Il contratto importato NON sceglie la funzione da eseguire: deve solo coincidere
   // con il proprietario nativo atteso per i quattro eventi pilota decisionali.
   const id=NativeSlots.eventId(raw),definition=id?UnifiedEvents.find(id):null;
   if(definition){
    const owner=this.owners[raw.kind];
    if(!owner||definition.activation.mode!=='native'||definition.resolution.mode!=='native'||definition.resolution.engine!==owner)
-    return {ok:false,message:'Contratto del motore non compatibile con '+id+'.'};
+    return {error:{ok:false,message:'Contratto del motore non compatibile con '+id+'.'}};
   }
   const handler=this.handlers[raw.kind]||this.handlers.milestone;
   const pending={...raw};
   this.claims.set(raw,'running');
-  try{
-   const outcome=handler(pending,index,choice,ev);
+  return {raw,ev,index,choice,id,handler,pending};
+ },
+ finishResolution(context,outcome){
+   const {raw,id,index,choice,pending}=context;
    if(!outcome?.ok){
     // Una scelta rifiutata dall'adattatore non esegue azioni native.
     // Se un altro handler fallisce dopo una modifica parziale, deve lanciare errore.
-    this.claims.delete(raw);
-    return {ok:false,message:outcome?.message||'Scelta non applicata.'};
+    if(outcome?.persistenceError)this.claims.set(raw,'uncertain');else this.claims.delete(raw);
+    return {...outcome,ok:false,message:outcome?.message||'Scelta non applicata.'};
    }
    // Solo il risolutore nativo ha gia' applicato gli effetti. Si registra il FATTO
    // storico nel ledger condiviso, senza eseguire una seconda azione o secondo trigger.
@@ -76,11 +89,57 @@ const UnifiedEventDispatcher={
    }
    this.claims.set(raw,'done');
    return {ok:true,pending,committed:outcome.committed===true};
+ },
+ failResolution(raw,error){
+  // Non riprovare una conseguenza che potrebbe essere stata applicata parzialmente.
+  this.claims.set(raw,'uncertain');
+  console.error('Mio Civ · errore dispatcher (stato incerto)',error);
+  return {ok:false,message:'Errore nella risoluzione: per sicurezza la scelta non verrà ripetuta automaticamente. Controlla la console.'};
+ },
+ resolve(raw,ev,index,choice){
+  const context=this.prepareResolution(raw,ev,index,choice);
+  if(context.error)return context.error;
+  try{
+   const {handler,pending}=context;
+   const outcome=handler(pending,index,choice,ev);
+   if(this.isThenable(outcome)){
+    // Il chiamante sincrono non può dichiarare conclusa una Promise. Mantieni
+    // il claim: il risolutore è già partito e potrebbe aver applicato effetti.
+    this.claims.set(raw,'uncertain');
+    Promise.resolve(outcome).catch(error=>this.failResolution(raw,error));
+    return {ok:false,asyncRequired:true,message:'Risolutore asincrono: usare il percorso resolveAsync. La decisione non verrà ripetuta automaticamente.'};
+   }
+   return this.finishResolution(context,outcome);
   }catch(error){
-   // Non riprovare una conseguenza che potrebbe essere stata applicata parzialmente.
-   this.claims.set(raw,'uncertain');
-   console.error('Mio Civ · errore dispatcher (stato incerto)',error);
-   return {ok:false,message:'Errore nella risoluzione: per sicurezza la scelta non verrà ripetuta automaticamente. Controlla la console.'};
+   return this.failResolution(raw,error);
+  }
+ },
+ async resolveAsync(raw,ev,index,choice,lease=null,stageNative=false){
+  const context=this.prepareResolution(raw,ev,index,choice);
+  if(context.error)return context.error;
+  try{
+   const {handler,pending}=context;
+   if(lease)Operations.assertOwner(lease);
+   if(raw.kind==='registry-lab'){
+    const outcome=await EventLab.commitAsync(pending,index,choice,lease);
+    if(lease)Operations.assertOwner(lease);
+    return this.finishResolution(context,outcome);
+   }
+   // I quattro risolutori nativi restano sincroni. Nel controllore async
+   // lavorano su una copia, senza esporla mentre la scrittura e' in attesa.
+   if(stageNative){
+    const live=S;let candidate=structuredClone(S),outcome,result;
+    try{S=candidate;context.pending=structuredClone(pending);outcome=handler(context.pending,index,choice,ev);
+     if(this.isThenable(outcome)){Promise.resolve(outcome).catch(()=>{});throw Error('Risolutore nativo asincrono non ancora convertito');}
+     result=this.finishResolution(context,outcome);candidate=S;
+    }finally{S=live;}
+    return {...result,candidate};
+   }
+   const outcome=await handler(pending,index,choice,ev);
+   if(lease)Operations.assertOwner(lease);
+   return this.finishResolution(context,outcome);
+  }catch(error){
+   return this.failResolution(raw,error);
   }
  }
 };

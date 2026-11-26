@@ -23,11 +23,11 @@ const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 {
   const state={day:3,technologyProgress:{},unlocked:{}};
   const {engine:e}=load('055-technologyengine.jsfrag',{S:state,clamp});
-  assert.equal(e.available('prime-abitazioni'),false);
-  assert.equal(e.authorize('prime-abitazioni',true),false);
-  assert.equal(e.unlockExperiment('prime-abitazioni'),true);
-  assert.equal(e.authorize('prime-abitazioni',true),true);
-  assert.equal(e.known('prime-abitazioni'),false);
+  assert.equal(e.available('ripari-durevoli'),false);
+  assert.equal(e.authorize('ripari-durevoli',true),false);
+  assert.equal(e.unlockExperiment('ripari-durevoli'),true);
+  assert.equal(e.authorize('ripari-durevoli',true),true);
+  assert.equal(e.known('ripari-durevoli'),false);
   const r={material:10,animalMaterial:5,wood:10}, shares={artigianato:10};
   const before={...r};
   const outcome=e.experiment(r,{},shares);
@@ -35,13 +35,13 @@ const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
   assert(Math.abs(before.material-r.material-outcome.materialUsed)<1e-8,'spesa materiali');
   assert(Math.abs(before.animalMaterial-r.animalMaterial-outcome.animalUsed)<1e-8,'spesa animali');
   assert(Math.abs(before.wood-r.wood-outcome.woodUsed)<1e-8,'spesa legna');
-  assert.equal(state.technologyProgress['prime-abitazioni'].trialDay,3);
+  assert.equal(state.technologyProgress['ripari-durevoli'].trialDay,3);
   const limited={material:0,animalMaterial:0,wood:0};
   const blocked=e.experiment(limited,{}, {artigianato:10});
   assert.equal(blocked.workUsed,0,'nessun esperimento senza materiali');
-  assert.equal(e.discover('prime-abitazioni'),true);
-  assert.equal(e.discover('prime-abitazioni'),false,'nessuna doppia scoperta');
-  assert.equal(e.authorize('prime-abitazioni',true),false,'scoperta chiusa');
+  assert.equal(e.discover('ripari-durevoli'),true);
+  assert.equal(e.discover('ripari-durevoli'),false,'nessuna doppia scoperta');
+  assert.equal(e.authorize('ripari-durevoli',true),false,'scoperta chiusa');
 }
 
 // FoodDistributionEngine: razioni non creano cibo, quote coerenti e scelta di priorita.

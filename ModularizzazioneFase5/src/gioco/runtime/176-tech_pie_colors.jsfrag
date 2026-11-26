@@ -81,7 +81,7 @@ function knownDirectiveSpecies(r=null){
  return [...new Set(regions.flatMap(x=>faunaVisibile(def(x.id),x).filter(name=>['avvistamento','conosciuta','studiata'].includes(x.faunaKnowledge?.[name]))))].sort((a,b)=>a.localeCompare(b,'it'));
 }
 function directiveResearchControls(){
- const rows=Object.entries(TechnologyEngine.definitions).map(([id,d])=>{const t=TechnologyEngine.ensure(id);if(!t.experimentAvailable||t.discovered)return '';
+ const rows=Object.entries(TechnologyEngine.definitions).map(([id,d])=>{const t=TechnologyEngine.ensure(id);if(TechnologyEngine.progressive.configs[id]||!t.experimentAvailable||t.discovered)return '';
   return '<label class="check-row"><span>'+esc(d.name)+'</span><select class="modal-select" data-experiment-technology="'+id+'"><option value="0" '+(!t.experimentEnabled?'selected':'')+'>Sospesa</option><option value="1" '+(t.experimentEnabled?'selected':'')+'>Autorizzata</option></select></label>';
  }).join('');return rows?'<h3>Sperimentazioni già disponibili</h3>'+rows:'';
 }
@@ -146,31 +146,31 @@ function refreshUnifiedDirective(kind){
  showUnifiedDirective(kind,opened);
 }
 document.addEventListener('click',e=>{const t=e.target.closest('[data-manage-crops]');if(!t)return;if(t.dataset.manageCrops)ui.selected=t.dataset.manageCrops;showLegacyDirective('coltivazione');});
-document.addEventListener('change',e=>{
+OrdinaryCommands.listen('change',"[data-internal-section],[data-production-setting]",function*(e){
  const t=e.target,panel=t.closest('[data-unified-directive]');if(!panel)return;const kind=panel.dataset.unifiedDirective;
  if(t.dataset.internalSection){
   const r=t.dataset.internalRegion?S.regions[t.dataset.internalRegion]:null;
   if(!EquipmentEngine.setDirective(r?CivEngine.ensure(r):null,t.dataset.internalSection,t.dataset.internalKey,t.value))return;
-  save();refreshUnifiedDirective(kind);return;
+  if(!(yield* ordinarySaveFlow()))return false;refreshUnifiedDirective(kind);return;
  }
  if(t.dataset.productionSetting){
   const key=t.dataset.productionSetting,r=t.dataset.productionRegion?S.regions[t.dataset.productionRegion]:null,value=t.value;
   if(!['priority','method'].includes(key)||!(value==='inherit'&&r||key==='method'&&['sole','fuoco'].includes(value)||key==='priority'&&[0,1,2,3,4].includes(Number(value))))return;
   const row=r?(r.saltProduction??={}):((S.workDirectives??={}).production??={});
   if(value==='inherit')delete row[key];else row[key]=key==='priority'?Number(value):value;
-  save();refreshUnifiedDirective(kind);return;
+  if(!(yield* ordinarySaveFlow()))return false;refreshUnifiedDirective(kind);return;
  }
  if(t.matches('[data-harvest],[data-hunt-priority],[data-extract-global],[data-local-kind],[data-experiment-technology],[data-herd-field]'))queueMicrotask(()=>refreshUnifiedDirective(kind));
 });
 function showProductionDirective(){showUnifiedDirective('produzione');}
 function showConstructionDirective(){showUnifiedDirective('costruzione');}
-document.addEventListener('change',e=>{
+OrdinaryCommands.listen('change',"[data-construction-region]",function*(e){
  const id=e.target.dataset?.constructionRegion;if(!id)return;const r=S.regions[id];if(!r||r.pop<=0)return;
  const c=CivEngine.ensure(r),value=Number(e.target.value);if(![0,1,2,3,4].includes(value))return;
  const policy=e.target.dataset.constructionPolicy,group=e.target.dataset.constructionGroup;
  if(['new','maintenance'].includes(policy))EquipmentEngine.setDirective(c,'constructionPolicy',policy,value);
  else if(['ripari','abitazioni','depositi'].includes(group))EquipmentEngine.setDirective(c,'constructionGroups',group,value);else return;
- save();
+ if(!(yield* ordinarySaveFlow()))return false;
 });
 function showEquipmentPriorities(){
  const inhabited=Object.values(S.regions).filter(region=>region.pop>0);const r=inhabited.find(region=>region.id===ui.selected)||inhabited[0]||null,c=r?CivEngine.ensure(r):null;if(!c){announce('Nessun insediamento abitato disponibile.');return;}
@@ -218,13 +218,13 @@ function saltProductionPanel(regionId=null){
   <p class="option-desc">Ultima alba: sale solido estratto ${fmt(last.extractionByType?.sale||0,3)} · sale da evaporazione ${fmt(produced,3)} · usato per pasti e trattamenti ${fmt(last.saltEvaporation?.consumed||0,3)}. Scorta reale: ${fmt(r.salt||0,3)}.</p></div></details>`;
  }).join('');
 }
-document.addEventListener('change',e=>{
+OrdinaryCommands.listen('change',"[data-evap-method],[data-evap-priority]",function*(e){
  const id=e.target?.dataset?.evapMethod||e.target?.dataset?.evapPriority;if(!id)return;
  const r=S.regions[id];if(!SaltEvaporationEngine.known()||!SaltEvaporationEngine.source(r))return;
  const p={...r.saltProduction};
  if(e.target.dataset.evapMethod){if(!['sole','fuoco'].includes(e.target.value))return;p.method=e.target.value;}
  else{const n=Number(e.target.value);if(![0,1,2,3,4].includes(n))return;p.priority=n;}
- r.saltProduction=p;save();
+ r.saltProduction=p;if(!(yield* ordinarySaveFlow()))return false;
  const panel=e.target.closest('.mc-salt-production');if(panel){
   const template=document.createElement('template');template.innerHTML=saltProductionPanel(r.id);
   for(const selector of ['summary','[data-salt-production-reason]','[data-salt-production-figures]']){
@@ -265,7 +265,7 @@ function craftRegionSettings(regionId){
  const shelterDetails=`<div class="craft-line"><div><strong>Ripari</strong><small>${infraStatus('ripari')}</small></div>${groupSelect('ripari')}</div>`;
  const housingDetails=buildings.length?`<div class="craft-line"><div><strong>Abitazioni</strong><small>${buildings.length?`Capacità complessiva: ${fmt(buildings.reduce((sum,k)=>sum+(c.infrastructure[k]||0),0),1)} persone`:'Non ancora disponibili'}</small></div>${groupSelect('abitazioni')}</div>`:'';
  const housingExpanded=buildings.length>1?`<details class="craft-detail"><summary>Abitazioni · tipi e priorità secondarie</summary>${buildings.map(k=>`<div class="craft-line"><div><strong>${CRAFT_NAMES[k]}</strong><small>${infraStatus(k)}</small></div>${select('infra',k)}</div>`).join('')}</details>`:'';
- const research=Object.entries(TechnologyEngine.definitions).filter(([id,d])=>!d.botanical||id==='coltivazione-semplice').map(([id,d])=>{const t=TechnologyEngine.ensure(id);if(!t.experimentAvailable||t.discovered)return '';return `<div class="craft-line"><div><strong>${d.name}</strong><small>Progressi acquisiti ${S.settings.technical?fmt(t.progress,2):'in crescita'} · ${d.botanical?'prove con semi, cicli e lavoro agricolo reali':'costi fino al 10% del lavoro artigiano condiviso e materiali consumati realmente'}</small></div><select class="modal-select" data-experiment-technology="${id}" aria-label="Autorizza ${d.name}"><option value="0" ${!t.experimentEnabled?'selected':''}>Sospesa</option><option value="1" ${t.experimentEnabled?'selected':''}>Autorizzata</option></select></div>`;}).filter(Boolean).join('');
+ const research=Object.entries(TechnologyEngine.definitions).filter(([id,d])=>!TechnologyEngine.progressive.configs[id]&&(!d.botanical||id==='coltivazione-semplice')).map(([id,d])=>{const t=TechnologyEngine.ensure(id);if(!t.experimentAvailable||t.discovered)return '';return `<div class="craft-line"><div><strong>${d.name}</strong><small>Progressi acquisiti ${S.settings.technical?fmt(t.progress,2):'in crescita'} · ${d.botanical?'prove con semi, cicli e lavoro agricolo reali':'costi fino al 10% del lavoro artigiano condiviso e materiali consumati realmente'}</small></div><select class="modal-select" data-experiment-technology="${id}" aria-label="Autorizza ${d.name}"><option value="0" ${!t.experimentEnabled?'selected':''}>Sospesa</option><option value="1" ${t.experimentEnabled?'selected':''}>Autorizzata</option></select></div>`;}).filter(Boolean).join('');
  const researchSection=research?`<div class="modal-rule"></div><h3 class="craft-heading">Sperimentazioni</h3><p>Gli esperimenti consumano lavoro e risorse senza garantire la scoperta. Puoi sospenderli conservando i progressi.</p>${research}`:'';
  const recent=S.settings.technical?`<div class="notice">Ultimo giorno simulato: capacità artigiana ${fmt(last?.artisanCapacity||0,3)} · attrezzature ${fmt(last?.production||0,3)} · costruzioni ${fmt(last?.construction||0,3)} · materiali consumati ${fmt(last?.materialUsed||0,3)} · legname consumato ${fmt(last?.woodUsed||0,3)}.</div>`: last?.production>0?'<div class="notice">Nell’ultima giornata gli artigiani hanno realizzato nuove attrezzature.</div>': '<div class="notice">Nell’ultima giornata non risultano nuove attrezzature completate. Le produzioni dipendono da lavoro e risorse disponibili.</div>';
  const distribution=ClothingEngine.distribution(c,0);
@@ -281,7 +281,9 @@ function craftRegionSettings(regionId){
  return header+`<div class="craft-line"><strong data-open-equipment="1" role="button" tabindex="0" style="text-decoration:underline;cursor:pointer">Attrezzature</strong>${groupSelect('equipment')}</div>`+equipmentDetails+`<div class="craft-line"><strong>Indumenti</strong>${groupSelect('clothing')}</div>`+researchSection+coldStatus+clothes+recent+techPiePanel('Proporzione delle attrezzature prodotte',techProductionRows('craft',regionId),'attrezzature',displayName(regionId));
 }
 function showCraftDirective(preferred=null){showUnifiedDirective('artigianato');}
-function setCraftPriority(regionId,kind,key,priority){
+function setCraftPriority(...args){return PersistenceFlow.sync(setCraftPriorityFlow(...args));}
+function setCraftPriorityAsync(...args){return OrdinaryCommands.run('setCraftPriority',()=>setCraftPriorityFlow(...args));}
+function* setCraftPriorityFlow(regionId,kind,key,priority){
  const r=reg(regionId),isEquipment=kind==='equipment',isInfra=kind==='infra',isClothing=kind==='clothing',isGroup=kind==='group';
  if(!r||r.pop<=0||!Number.isInteger(priority)||priority<0||priority>4)return false;
  if(isEquipment&&(!EquipmentEngine.keys.includes(key)||!S.unlocked?.[key]))return false;
@@ -291,7 +293,7 @@ function setCraftPriority(regionId,kind,key,priority){
  if(!cfg)return false;
  const section=isGroup?(['ripari','abitazioni'].includes(key)?'constructionGroups':'craftGroups'):isEquipment?'equipment':isInfra?'infrastructure':'craftGroups';
  const field=isClothing?'clothing':key;
- if(!EquipmentEngine.setDirective(c,section,field,priority))return false;save();return true;
+ if(!EquipmentEngine.setDirective(c,section,field,priority))return false;if(!(yield* ordinarySaveFlow()))return false;return true;
 }
 
 function socialExperiencePanel(){
@@ -422,16 +424,16 @@ document.addEventListener('input',e=>{if(e.target?.id==='botanicalSeedAmount')up
 document.addEventListener('change',e=>{
  if(['cropRegionSelect','botanicalSpeciesSelect','botanicalSeedAmount'].includes(e.target?.id))updateBotanicalSowForecast();
 });
-document.addEventListener('click',e=>{
+OrdinaryCommands.listen('click',"[data-experimental-care]",function*(e){
  const mode=e.target?.dataset?.experimentalCare;
  if(!mode)return;
  if(!S.experimentalCarePolicy)return;
  const before=JSON.parse(JSON.stringify(S));
  const result=ExperimentalCarePolicy.apply(S,mode);
- if(!result.ok||!save()){S=before;announce('Impossibile aggiornare le cure agricole.');return;}
+ if(!result.ok||!(yield* ordinarySaveFlow())){S=before;announce('Impossibile aggiornare le cure agricole.');return;}
  showDirective('coltivazione');render();
 });
-document.addEventListener('click',e=>{if(e.target?.id!=='sowBotanicalField')return;
+OrdinaryCommands.listen('click',"#sowBotanicalField",function*(e){if(e.target?.id!=='sowBotanicalField')return;
  const rid=document.getElementById('cropRegionSelect')?.value||ui.selected;
  const speciesId=document.getElementById('botanicalSpeciesSelect')?.value;
  const quantity=Number(document.getElementById('botanicalSeedAmount')?.value);
@@ -450,7 +452,7 @@ document.addEventListener('click',e=>{if(e.target?.id!=='sowBotanicalField')retu
  // Il piano non consuma semi prima della semina effettiva.
  r.experimentalSowingPlan={speciesId,amount:quantity,requiredWork:1,doneWork:0,requestedDay:S.day};
  S.sowingEventPrompt=null;
- save();closeModal();renderAll();announce('Semina programmata: richiede 1 unità di lavoro sottratta alla Raccolta.');
+ if(!(yield* ordinarySaveFlow()))return false;(yield {call:()=>closeModal(),async:owner=>closeModal(owner)});renderAll();announce('Semina programmata: richiede 1 unità di lavoro sottratta alla Raccolta.');
 });
 
 function queueAbandonedReturn(group){if(!S.returnDecisions)S.returnDecisions=[];S.returnDecisions.push(group);activateNextReturnDecision();}
@@ -504,9 +506,9 @@ function modalEvent(){
  if(!S.pending)return;
  if(S.pending.kind==='registry-discovery'){
   const ev=EventLab.event(S.pending);
-  if(!ev){console.error('[MioCiv] Scoperta pendente non visualizzabile',S.pending);pause();return;}
+  if(!ev){console.error('[MioCiv] Scoperta pendente non visualizzabile',S.pending);pauseForInterface();return;}
   if(ui.previousSpeed===null)ui.previousSpeed=S.speed;
-  ui.resumeOnClose=false;pause();$('closeModal').hidden=true;
+  ui.resumeOnClose=false;pauseForInterface();$('closeModal').hidden=true;
   const narrative=String(ev.text).split(/\n\s*\n/).map(t=>`<p>${esc(t)}</p>`).join('');
   const h=modalShell(['salatura-alimenti-esito','sale-residuo-prove'].includes(S.pending.eventId)?'IL RISULTATO DELLA PROVA':'UNA SCOPERTA DEL POPOLO',ev.title,`<div class="belief-narrative">${narrative}</div><div class="modal-rule"></div><div class="modal-actions"><button type="button" class="btn-main" data-ack-discovery="1">Continua</button></div>`);
   openModal(h,'event');return;
@@ -518,7 +520,7 @@ function modalEvent(){
   // La decisione resta bloccante: mai eliminarla o scegliere arbitrariamente.
   // Mostrare sempre lo stato anomalo, invece di lasciare il gioco fermo in silenzio.
   if(ui.previousSpeed===null)ui.previousSpeed=S.speed;
-  ui.resumeOnClose=false;pause();
+  ui.resumeOnClose=false;pauseForInterface();
   const pendingInfo={kind:S.pending.kind||null,eventId:S.pending.eventId||null,regionId:S.pending.regionId||null,day:S.day};
   const details=esc(JSON.stringify(pendingInfo));
   const errorText=presentationError?`<p class="option-desc">Errore: ${esc(String(presentationError.message||presentationError))}</p>`:'';
@@ -532,24 +534,27 @@ function modalEvent(){
  if(ui.modal&&ui.modal!=='event'&&$('overlay').hidden)ui.modal=null;
  if(ui.modal&&ui.modal!=='event'){
   if(ui.previousSpeed===null)ui.previousSpeed=S.speed;
-  ui.resumeOnClose=false;pause();announce('È richiesta una decisione. Verrà mostrata dopo la finestra corrente.');return;
+  ui.resumeOnClose=false;pauseForInterface();announce('È richiesta una decisione. Verrà mostrata dopo la finestra corrente.');return;
  }
  if(ui.previousSpeed===null)ui.previousSpeed=S.speed;
- ui.resumeOnClose=false;pause();$('closeModal').hidden=true;
+ ui.resumeOnClose=false;pauseForInterface();$('closeModal').hidden=true;
  const kicker=S.pending.kind==='registry-lab'?'DECISIONE · LABORATORIO ATLANTE':S.pending.kind==='atlas'?'DECISIONE · ATLANTE DEGLI EVENTI':S.pending.kind==='social'?(['first-voice','institution-selection','beyond-visible','first-pact','one-and-many','the-way-of-force','beyond-our-borders','weight-of-traditions','tradition-focus','stock-first-memory','food-rights'].includes(S.pending.eventId)?'DECISIONE FORMATIVA · LE PRIME LUNE':'QUESTIONE SOCIALE · LE PRIME LUNE'):S.pending.kind==='predator-incident'?'PERICOLO REALE · LA COMUNITÀ' :S.pending.kind==='expedition'?'DECISIONE OBBLIGATORIA · SPEDIZIONE':S.pending.kind==='abandoned-return'?'DECISIONE OBBLIGATORIA · RITORNO AL CAMPO':'UNA DECISIONE DELLA COMUNITÀ';
  const location=expeditionEventLocationMarkup(S.pending);
  const spiritual=S.pending.kind==='predator-incident'||S.pending.kind==='social'&&['institution-selection','beyond-visible','first-pact','one-and-many','the-way-of-force','beyond-our-borders','weight-of-traditions','tradition-focus','stock-first-memory','food-rights'].includes(S.pending.eventId);
  const narrative=spiritual?`<div class="belief-narrative">${String(ev.text).split(/\n\s*\n/).map(t=>`<p>${esc(t)}</p>`).join('')}</div>`:`<p>${esc(ev.text)}</p>`;
- const closing=S.pending.kind==='predator-incident'?'Le persone agiranno secondo la tua scelta. Ritirarsi o trovare riparo ridurrà il pericolo, ma potrà rallentare il lavoro nei prossimi giorni. Affrontare l’animale lascerà proseguire le attività, esponendo chi interviene a maggiori rischi.':S.pending.kind==='social'&&S.pending.eventId==='institution-selection'?'La scelta stabilirà come si riconoscono le guide, lasciando intatte le direttive del giocatore. Influenzerà l’orientamento della civiltà; l’eventuale piccolo vantaggio all’apprendimento riguarda soltanto attività realmente svolte.':S.pending.kind==='social'&&S.pending.eventId==='tradition-focus'?'La scelta indica quale accordo il popolo discuterà. Non modifica ancora le regole: subito dopo deciderai se conservarlo o riformarlo.':S.pending.kind==='social'&&S.pending.eventId==='food-rights'?'Il cibo disponibile sarà ripartito per età secondo questa consuetudine. Non cambieranno né le scorte totali né le priorità del lavoro; la fame e le nascite dipenderanno dalle razioni ricevute da ciascuna fascia.':S.pending.kind==='social'&&S.pending.eventId==='stock-first-memory'?'Questa è una guida alle Politiche. Tutte le forme di conservazione saranno disponibili, ma solo quella scelta verrà applicata; potrai cambiarla manualmente. Le cure restano regolate da «Cure per tutti». Le scorte protette continuano a deteriorarsi e non vengono aperte automaticamente in caso di fame.':S.pending.kind==='social'&&['the-way-of-force','beyond-our-borders','weight-of-traditions'].includes(S.pending.eventId)?'Le parole scelte oggi potranno essere ricordate, discusse e riconsiderate dalle generazioni future.':S.pending.kind==='social'&&S.pending.eventId==='one-and-many'?'La scelta può introdurre una prima quota comune oppure una precedenza ai cacciatori effettivamente assegnati. Il resto segue il Primo Patto. Nessun cibo viene creato e nessuna direttiva viene modificata.':S.pending.kind==='social'&&S.pending.eventId==='first-pact'?'La scelta stabilirà un diritto alla distribuzione del cibo fra le fasce d’età. Le politiche delle scorte e il razionamento volontario rimangono invariati.':spiritual?'La decisione darà forma a una prima interpretazione. Le pratiche religiose, se nasceranno, saranno scelte in seguito.':'La storia non può proseguire finché non scegli. Le opzioni rischiose restano disponibili.';
+ const closing=S.pending.kind==='predator-incident'?'Le persone agiranno secondo la tua scelta. Ritirarsi o trovare riparo ridurrà il pericolo, ma potrà rallentare il lavoro nei prossimi giorni. Affrontare l’animale lascerà proseguire le attività, esponendo chi interviene a maggiori rischi.':S.pending.kind==='social'&&S.pending.eventId==='institution-selection'?'La scelta stabilirà come si riconoscono le guide, lasciando intatte le direttive del giocatore. Influenzerà l’orientamento della civiltà; l’eventuale piccolo vantaggio all’apprendimento riguarda soltanto attività realmente svolte.':S.pending.kind==='social'&&S.pending.eventId==='tradition-focus'?'La scelta indica quale accordo il popolo discuterà. Non modifica ancora le regole: subito dopo deciderai se conservarlo o riformarlo.':S.pending.kind==='social'&&S.pending.eventId==='food-rights'?'Il cibo disponibile sarà ripartito per età secondo questa consuetudine. Non cambieranno né le scorte totali né le priorità del lavoro; la fame e le nascite dipenderanno dalle razioni ricevute da ciascuna fascia.':S.pending.kind==='social'&&S.pending.eventId==='stock-first-memory'?'Questa è una guida alle Politiche. Tutte le forme di conservazione saranno disponibili, ma solo quella scelta verrà applicata; potrai cambiarla manualmente. Le cure restano regolate da «Cure per tutti». Le scorte protette continuano a deteriorarsi e non vengono aperte automaticamente in caso di fame.':S.pending.kind==='social'&&['the-way-of-force','beyond-our-borders','weight-of-traditions'].includes(S.pending.eventId)?'Le parole scelte oggi potranno essere ricordate, discusse e riconsiderate dalle generazioni future.':S.pending.kind==='social'&&S.pending.eventId==='one-and-many'?'La scelta può introdurre una prima quota comune oppure una precedenza ai cacciatori effettivamente assegnati. Il resto segue il Primo Patto. Nessun cibo viene creato e nessuna direttiva viene modificata.':S.pending.kind==='social'&&S.pending.eventId==='first-pact'?'La scelta stabilirà un diritto alla distribuzione del cibo fra le fasce d’età. Le politiche delle scorte e il razionamento volontario rimangono invariati.':spiritual?'La decisione darà forma a una prima interpretazione. Le pratiche religiose, se nasceranno, saranno scelte in seguito.':'';
  const foodChoices=['pari','giovani','adulti','fragili'];
  const foodOverrides=S.pending.kind==='social'&&S.pending.eventId==='food-rights'?(S.unifiedCatalog?.events?.find(e=>e.id==='primo-boccone')?.foodChoiceRules||{}):null;
  const technology=ProjectCenter.record(S.pending);
  const sharedFood=technology&&ProjectCenter.sharedSampleEvent(ev.id);
  const available=technology?new Set(EventLab.availableChoices(technology).map(c=>c.id)):null;
- const h=modalShell(kicker,ev.title,`${location}${narrative}<div class="modal-rule"></div>${sharedFood?ProjectCenter.sharedSampleControl(S.pending):''}${ev.choices.map(([title,desc,choiceId,detail],i)=>{if(available&&!available.has(choiceId))return '';const costs=technology?ProjectCenter.plannedCostDetails(S.pending,choiceId):'';const originalRule=foodOverrides?foodChoices[i]:null;const actualRule=originalRule?(foodOverrides[originalRule]??originalRule):null;const actualNotice=actualRule?`<span class="choice-tech">Regola alimentare effettiva: ${esc(FoodDistributionEngine.label(actualRule))}. ${esc(FoodDistributionEngine.RULES[actualRule].description)}</span>`:'';return `<button class="modal-choice${technology?' mc-tech-choice':''}" data-choice="${i}"><strong>${esc(title)}</strong><span>${esc(desc)}</span>${actualNotice}${S.settings.technical&&detail?`<span class="choice-tech">${esc(detail)}</span>`:'' }${costs}</button>`+(technology&&!sharedFood?ProjectCenter.sampleControl(S.pending,choiceId,i):'');}).join('')}${available&&available.size<ev.choices.length?'<p class="option-desc">Altre possibilità non sono attualmente praticabili.</p>':''}<p class="option-desc">${technology?'La disponibilità definitiva viene verificata quando confermi una scelta.':closing}</p>${SuspendedTrials.enabled(S.pending)?'<div class="modal-actions"><button type="button" class="btn-outline" data-trial-defer="1">'+(technology?'Rimanda evento':'Rimanda una prova di questo evento')+'</button></div>':''}`);
+ const closingMessage=technology?'La disponibilità definitiva viene verificata quando confermi una scelta.':closing;
+ const h=modalShell(kicker,ev.title,`${location}${narrative}<div class="modal-rule"></div>${sharedFood?ProjectCenter.sharedSampleControl(S.pending):''}${ev.choices.map(([title,desc,choiceId,detail],i)=>{if(available&&!available.has(choiceId))return '';const costs=technology?ProjectCenter.plannedCostDetails(S.pending,choiceId):'';const originalRule=foodOverrides?foodChoices[i]:null;const actualRule=originalRule?(foodOverrides[originalRule]??originalRule):null;const actualNotice=actualRule?`<span class="choice-tech">Regola alimentare effettiva: ${esc(FoodDistributionEngine.label(actualRule))}. ${esc(FoodDistributionEngine.RULES[actualRule].description)}</span>`:'';return `<button class="modal-choice${technology?' mc-tech-choice':''}" data-choice="${i}"><strong>${esc(title)}</strong><span>${esc(desc)}</span>${actualNotice}${S.settings.technical&&detail?`<span class="choice-tech">${esc(detail)}</span>`:'' }${costs}</button>`+(technology&&!sharedFood?ProjectCenter.sampleControl(S.pending,choiceId,i):'');}).join('')}${available&&available.size<ev.choices.length?'<p class="option-desc">Altre possibilità non sono attualmente praticabili.</p>':''}${closingMessage?'<p class="option-desc">'+esc(closingMessage)+'</p>':''}<p class="option-desc">Il tempo rimane sospeso fino alla tua decisione.</p>${SuspendedTrials.enabled(S.pending)?'<div class="modal-actions"><button type="button" class="btn-outline" data-trial-defer="1">'+(technology?'Rimanda evento':'Rimanda una prova di questo evento')+'</button></div>':''}`);
  openModal(h,'event');
 }
-function acknowledgeDiscovery(){
+function acknowledgeDiscovery(lease=null){return PersistenceFlow.sync(acknowledgeDiscoveryFlow(lease));}
+async function acknowledgeDiscoveryAsync(lease=null){const result=await Operations.async('conferma-scoperta-asincrona',owner=>PersistenceFlow.run(acknowledgeDiscoveryFlow(owner),owner),lease);if(result!==false)window.parent.MioCivShell?.gameDecisionResolved?.();return result;}
+function* acknowledgeDiscoveryFlow(lease=null){if(SaveManager.status().blocked)return false;
  const p=S.pending;if(p?.kind!=='registry-discovery')return false;
  const e=S.unifiedCatalog?.events?.find(x=>x.id===p.eventId);
  const r=S.eventLab?.ledger?.[p.ledgerId];
@@ -559,17 +564,23 @@ function acknowledgeDiscovery(){
  if(e.id==='salatura-alimenti-esito'){const reviewed=TechnologyAttemptEngine.review(next,'salatura-alimenti');if(!reviewed.ok){announce(reviewed.message);return false;}}
  next.eventLab.ledger[p.ledgerId]=EventSchedule59.done(r,S.day,null,'discovery');
  next.pending=null;
- try{localStorage.setItem('miociv-v162-unified-pilot-local',JSON.stringify(next));}catch(error){announce('Scoperta non confermata: impossibile salvare.');return false;}
+ if(!(yield {state:next,operation:'discovery-acknowledgement'}))return false;
  S=next;
  const speed=ui.previousSpeed??0;ui.previousSpeed=null;
  ui.modal=null;$('overlay').hidden=true;$('closeModal').hidden=false;renderAll();
- if(speed>0)setSpeed(speed);
+ if(speed>0)setSpeed(speed,lease);
  return true;
 }
-function resolveEvent(i){
+function resolveEvent(i,lease=null){return PersistenceFlow.sync(resolveEventFlow(i,lease));}
+async function resolveEventAsync(i,lease=null){const result=await Operations.async('decisione-asincrona',owner=>PersistenceFlow.run(resolveEventFlow(i,owner),owner),lease);if(result!==false)window.parent.MioCivShell?.gameDecisionResolved?.();return result;}
+function* resolveEventFlow(i,lease=null){if(SaveManager.status().blocked)return false;
  const ev=pendingEventData();if(!ev)return;const ch=ev.choices[i];if(!ch)return;
  const sample=document.querySelector('[data-sample-family]')||document.querySelector('[data-sample-choice="'+i+'"]');
- const outcome=UnifiedEventDispatcher.resolve(S.pending,ev,i,sample?[...ch,sample.value]:ch);
+ const raw=S.pending,selected=sample?[...ch,sample.value]:ch;
+ const outcome=yield {call:()=>UnifiedEventDispatcher.resolve(raw,ev,i,selected,lease),
+   async:owner=>UnifiedEventDispatcher.resolveAsync(raw,ev,i,selected,owner,true)};
+ if(outcome.persistenceError||SaveManager.status().blocked)return false;
+ if(outcome.candidate&&outcome.ok)yield {stage:outcome.candidate};
  if(!outcome.ok){if(sample&&outcome.message?.includes('lotto selezionato')){(S.pending.sampleChoices??={})[sample.dataset.sampleId||ch[2]]='';modalEvent();}if(outcome.message){
   const cost=sample&&!sample.value&&!S.devMode?ProjectCenter.plannedCost(S.pending,ch[2]):null;
   announce(cost?.recipe.sample&&outcome.message===TechnologyAttemptEngine.sampleDiagnostic(structuredClone(cost.region),cost.method)?
@@ -577,42 +588,43 @@ function resolveEvent(i){
  }if(SuspendedTrials.enabled(S.pending)&&!SuspendedTrials.whole(S.pending))SuspendedTrials.offer(i,outcome.message||'Requisiti insufficienti');return;}
  if(outcome.committed){
   // La fondazione dichiarativa apre subito il riconoscimento, senza avanzare l'alba.
-  if(ev.id==='governo-fondazione'&&EventLab.evaluateNow('governo-riconoscimento')){
+  if(ev.id==='governo-fondazione'&&(yield {call:()=>EventLab.evaluateNow('governo-riconoscimento'),async:owner=>EventLab.evaluateNowAsync('governo-riconoscimento',null,owner)})){
    renderAll();modalEvent();announce('Scegli come riconoscere le guide.');return;
   }
+  if(SaveManager.status().blocked)return false;
   // Già completati in unica scrittura: effetto, cronaca, ledger e S.pending=null.
   const speed=ui.previousSpeed??0;ui.previousSpeed=null;
   $('closeModal').hidden=false;ui.modal=null;$('overlay').hidden=true;renderAll();
   if(ev.id==='semi-dimenticati'&&ch[2]==='sperimentare'){
     // Lo sblocco dell'esperimento e' gia' stato salvato dall'Atlante.
     // Apriamo il pannello originale senza creare una seconda interfaccia.
-    S.sowingEventPrompt={day:S.day,amount:2};
-    save(true);showDirective('coltivazione');
+    const prompt=structuredClone(S);prompt.sowingEventPrompt={day:S.day,amount:2};
+    if(!(yield {state:prompt,operation:'sowing-prompt'}))return false;showDirective('coltivazione');
     announce('Scegli dove seminare e quale specie utilizzare: la prova richiede lavoro reale.');
     return;
   }
-  if(speed>0)setSpeed(speed);
+  if(speed>0)setSpeed(speed,lease);
   announce('Evento del laboratorio completato e salvato (una sola applicazione).');return;
  }
  const pending=outcome.pending;
  const decisionEntry=S.feed.find(f=>f.type==='decisioni'&&f.title===ev.title&&!f.choice);
  if(pending.kind!=='expedition'){if(decisionEntry){decisionEntry.choice=ch[0];decisionEntry.text=`Scelta del giocatore: ${ch[0]}.`;decisionEntry.action=pending.socialResult||ch[1]||null;decisionEntry.resolvedDay=S.day;}
  else note('decisioni',ev.title,`Scelta del giocatore: ${ch[0]}.`,null,pending.socialResult||ch[1]||null);}
- const resumeSpeed=ui.previousSpeed??0;ui.previousSpeed=null; S.pending=null;$('closeModal').hidden=false;ui.modal=null;$('overlay').hidden=true;
+ const resumeSpeed=ui.previousSpeed??0; S.pending=null;
  if(pending.kind==='social'&&pending.eventId==='first-voice'&&S.social?.institution?.id&&!S.social?.formative?.institutionSelection){
   S.pending={kind:'social',eventId:'institution-selection',institutionId:S.social.institution.id};
   note('decisioni','Il riconoscimento delle guide','La comunità deve scegliere come riconoscere una guida.');
   // La seconda decisione è consecutiva: al termine deve poter riprendere la velocità precedente.
   if(resumeSpeed>0)ui.previousSpeed=resumeSpeed;
-  save(true);renderAll();modalEvent();announce('L’istituzione è stata scelta. Ora stabilisci come riconoscerne le guide.');return;
+  if(!(yield {state:S,operation:'native-consecutive'}))return false;ui.previousSpeed=resumeSpeed>0?resumeSpeed:null;renderAll();modalEvent();announce('L’istituzione è stata scelta. Ora stabilisci come riconoscerne le guide.');return;
  }
  if(pending.kind==='social'&&pending.eventId==='stock-first-memory'){
   // Il secondo passaggio del tutorial è il pannello effettivo delle Politiche.
   // La partita resta in pausa finché il giocatore non ha letto la schermata.
-  save(true);renderAll();showPolicies(true);
+  if(!(yield {state:S,operation:'native-policy-tutorial'}))return false;ui.previousSpeed=null;renderAll();showPolicies(true);
   announce('Tutte le politiche delle scorte sono disponibili. Esamina anche «Cure per tutti».');return;
  }
-  const afterExp=pending.kind==='expedition'?S.expeditions.find(e=>e.id===pending.expeditionId):null;if(afterExp&&afterExp.survivors<=0){resolveExpedition(afterExp);S.expeditions=S.expeditions.filter(x=>x.id!==afterExp.id);}save(true);renderAll();activateNextReturnDecision();if(S.expeditionReports.length)showExpeditionReport();else if(!S.pending&&resumeSpeed>0)setSpeed(resumeSpeed);announce(resumeSpeed>0?'La decisione è stata presa. Il tempo riprende alla velocità precedente.':'La decisione è stata presa. La partita resta in pausa.');
+  const afterExp=pending.kind==='expedition'?S.expeditions.find(e=>e.id===pending.expeditionId):null;if(afterExp&&afterExp.survivors<=0){resolveExpedition(afterExp);S.expeditions=S.expeditions.filter(x=>x.id!==afterExp.id);}activateNextReturnDecision();if(!(yield {state:S,operation:'native-decision'}))return false;ui.previousSpeed=null;$('closeModal').hidden=false;ui.modal=null;$('overlay').hidden=true;renderAll();if(S.expeditionReports.length)showExpeditionReport();else if(!S.pending&&resumeSpeed>0)setSpeed(resumeSpeed,lease);announce(S.speed>0?'La decisione è stata presa. Il tempo riprende alla velocità precedente.':'La decisione è stata presa. La partita resta in pausa.');
 }
 
 function expeditionMax(from){
