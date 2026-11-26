@@ -47,7 +47,7 @@ with sync_playwright() as pw:
  r=fresh();await open();S.priorities=Object.fromEntries(WORK_NAMES.map(k=>[k,k==='costruzione'?1:0]));r.foodLots=[];FoodLotEngine.add(r,'gathering','seedsGrains',5000);FoodLotEngine.sync(r);CivEngine.workRegion(r,r.id,seasons[season()]);let last=r.civ.last,rec=last.constructionDetails.research;check(rec.workUsed>0,'Ricerca dai costruttori assente');near(last.lastWoodLedger?.unattributed||r.civ.lastWoodLedger.unattributed,0,'Legna');near(last.workByActivity.artigianato||0,0,'Artigiani duplicati');check(last.workByActivity.costruzione+1e-7>=last.constructionDetails.workUsed+last.constructionDetails.dismantling,'Lavoro ricerca duplicato');check(last.workPlan.cohorts.every(g=>Object.values(g.jobs).reduce((s,n)=>s+n,0)<=g.capacity+1e-7),'Coorti duplicate');check(last.skills.deltas.manualita.exposure>0,'Esposizione manualità');
  // 6. UI, canonical links and DEV diagnostics do not reveal formulas in ordinary mode.
  showDirective('costruzione');let panel=document.querySelector('[data-unified-directive]');check(!panel.textContent.includes('Studio di strutture più resistenti')&&!panel.textContent.includes('Ricerca edilizia nell’ultima alba'),'Ricerca o contatori duplicati in Costruzione');check(!panel.querySelector('[data-experiment-technology=prime-abitazioni]'),'Controllo duplicato in Costruzione');showDirective('artigianato');check(!document.querySelector('[data-unified-directive] [data-experiment-technology=prime-abitazioni]'),'Ricerca duplicata');check(cat.events.filter(e=>e.conditions.some(c=>c.param==='civ.ricerca_informazione')).length===4,'Eventi intermedi persi');
- check(rec.inputs[id]?.authorized&&rec.inputs[id].workAvailable>0,'RIF-C: input effettivi non registrati');ProjectCenter.show('active');const card=()=>document.querySelector('[data-progressive-project=prime-abitazioni]');check(card()&&card().textContent.includes('Studio di strutture più resistenti')&&!card().textContent.includes('Costruzione delle prime abitazioni'),'Nome anticipato o progetto assente');check(card().textContent.includes('prove svolte nell’ultima alba'),'Lavoro reale non comunicato');S.settings.technical=false;ProjectCenter.show('active');check(!card().textContent.includes('Progresso da prove')&&!card().textContent.includes('Ultima alba: lavoro'),'Numeri tecnici nella vista ordinaria');S.settings.technical=true;ProjectCenter.show('active');check(card().textContent.includes('Progresso da prove'),'Diagnostica tecnica assente');S.settings.technical=false;
+ check(rec.inputs[id]?.authorized&&rec.inputs[id].workAvailable>0,'RIF-C: input effettivi non registrati');ProjectCenter.show('active');const card=()=>document.querySelector('[data-progressive-project=prime-abitazioni]');check(card()&&card().textContent.includes('Studio di strutture più resistenti')&&!card().textContent.includes('Costruzione delle prime abitazioni'),'Nome anticipato o progetto assente');check(ProjectCenter.researchHistory(r,id).worked,'Lavoro reale non registrato');S.settings.technical=false;ProjectCenter.show('active');check(!card().textContent.includes('Progresso da prove')&&!card().textContent.includes('Ultima alba: lavoro'),'Numeri tecnici nella vista ordinaria');S.settings.technical=true;ProjectCenter.show('active');check(card().textContent.includes('Progresso da prove')&&card().textContent.includes('hanno svolto nuove prove'),'Diagnostica tecnica o lavoro storico assente');S.settings.technical=false;
  r=fresh();ProjectCenter.show('active');check(!ProjectCenter.snapshot().progressive.length&&!card(),'Progetto visibile prima di apertura');E.unlockExperiment(id);ProjectCenter.show('suspended');check(card()&&card().querySelector('[data-project-research-enable="1"]'),'Progetto non autorizzabile in attesa');check(ProjectCenter.snapshot().progressive.length===1&&!ProjectCenter.snapshot().progressive[0].authorized,'Conteggio ricerca in attesa');
  check(await OrdinaryCommands.run('test-autorizza-ricerca',()=>ProjectCenter.researchAuthorizationFlow(id,true)),'Autorizzazione asincrona');check(E.ensure(id).experimentEnabled&&ProjectCenter.snapshot().progressive[0].authorized,'Autorizzazione non pubblicata');ProjectCenter.show('active');check(card().querySelector('[data-project-research-enable="0"]'),'Sospensione non disponibile');
  r=S.regions.r1;r.wood=100;r.material=100;r.animalMaterial=30;P.contribute(r,r.civ,{costruzione:2});P.finishDay();const preserved=E.ensure(id).progress;check(await OrdinaryCommands.run('test-sospendi-ricerca',()=>ProjectCenter.researchAuthorizationFlow(id,false)),'Sospensione asincrona');near(E.ensure(id).progress,preserved,'Sospensione perde progresso');ProjectCenter.show('suspended');check(card().textContent.includes('sono conservati'),'Sospensione non narrativa');S=normalizeSave(JSON.parse(await SaveManager.readRawAsync()));check(!E.ensure(id).experimentEnabled,'Sospensione non persistita');near(E.ensure(id).progress,preserved,'Progresso non persistito');check(await OrdinaryCommands.run('test-riprendi-ricerca',()=>ProjectCenter.researchAuthorizationFlow(id,true)),'Ripresa asincrona');near(E.ensure(id).progress,preserved,'Ripresa perde progresso');
@@ -59,11 +59,55 @@ with sync_playwright() as pw:
   if(cause==='legname')check(actual.inputs[id].woodAvailable<=1e-9,'Confine legname');
   if(cause==='materiali')check(actual.inputs[id].materialAvailable<=1e-9,'Confine materiali');
   if(cause==='lavoro')check(actual.inputs[id].workAvailable<=1e-9&&actual.inputs[id].woodAvailable>0&&actual.inputs[id].materialAvailable>0,'Confine lavoro');
-  const history=ProjectCenter.researchHistory(r,id);check(!history.worked&&history.text.includes(cause==='lavoro'?'nessun costruttore':cause),'Motivo effettivo '+cause+': '+history.text);ProjectCenter.show('active');check(card().textContent.includes(history.text),'Motivo non visualizzato '+cause);
+  const history=ProjectCenter.researchHistory(r,id);check(!history.worked&&history.text.includes(cause==='lavoro'?'nessun costruttore':cause),'Motivo effettivo '+cause+': '+history.text);ProjectCenter.show('active');check(!card().textContent.includes(history.text),'Storico nella vista ordinaria '+cause);S.settings.technical=true;ProjectCenter.show('active');check(card().textContent.includes(history.text),'Motivo storico non visualizzato '+cause);
  }
- r=fresh();await open();S.regions.r2.pop=20;S.regions.r2.wood=0;S.regions.r2.material=0;CivEngine.ensure(S.regions.r2);ProjectCenter.show('active');check(card().querySelectorAll('.region-block').length===2,'Due territori non distinti');E.discover(id);ProjectCenter.show('completed');check(!ProjectCenter.snapshot().progressive.length&&!card()&&ProjectCenter.snapshot().acquired.some(x=>x.technology===id),'Ricerca conclusa non trasferita');
+ // EFG P1: cause indipendenti, territorio idoneo e ricalcolo nella stessa alba.
+ r=fresh();await open();
+ S.priorities.costruzione=2;S.settings.technical=false;
+ const second=S.regions.r2;
+ second.pop=20;second.wood=0;second.material=0;second.local={priorities:{costruzione:0}};
+ CivEngine.ensure(second);
+ const before=JSON.stringify(S),day=S.day;
+ const conditions=ProjectCenter.researchCurrentConditions(second,id);
+ check(conditions.length===3&&conditions.some(x=>x.includes('Costruzione')),'Impedimenti multipli');
+ check(JSON.stringify(S)===before,'Consultazione impedimenti mutante');
+ ProjectCenter.show('active');check(card().textContent.includes('1 territori idonei')&&card().querySelectorAll('.region-block').length===2&&!card().querySelector('details').open,'Riepilogo territoriale');
+ r.wood=0;ProjectCenter.show('active');check(card().textContent.includes('Autorizzata · Ostacolata'),'Blocco globale');
+ second.wood=100;second.material=100;second.local.priorities.costruzione=2;
+ ProjectCenter.show('active');check(card().textContent.includes('Autorizzata · Disponibile')&&S.day===day,'Ricalcolo senza alba');
+ E.discover(id);ProjectCenter.show('completed');check(!ProjectCenter.snapshot().progressive.length&&!card()&&ProjectCenter.snapshot().acquired.some(x=>x.technology===id),'Ricerca conclusa non trasferita');
+
+ // EFG P1: i costi della prova avviata non sono nuovi requisiti.
+ r=fresh();S.priorities.artigianato=0;r.wood=.5;r.clay=0;
+ r.ecology.deposits.sale={kind:'brine',scoperto:true};
+ r.saltResearch={trials:[],queued:{method:'fuoco',status:'queued',requestedDay:S.day}};
+ const salt=()=>ProjectCenter.snapshot().attempts.find(x=>x.technology==='evaporazione-sale');
+ let stateNow=ProjectCenter.attemptCurrentConditions(salt());
+ check(stateNow.status==='Ostacolata'&&stateNow.reasons.some(x=>x.includes('mancano'))&&stateNow.reasons.some(x=>x.includes('Artigianato')),'Prenotazione salina: costi e lavoro');
+ r.wood=50;S.priorities.artigianato=2;
+ check(ProjectCenter.attemptCurrentConditions(salt()).status==='Disponibile','Prenotazione salina sbloccabile');
+ SaltEvaporationEngine.commitTrial(r,S.day,2);r.wood=0;S.priorities.artigianato=0;
+ check(ProjectCenter.attemptCurrentConditions(salt()).status==='In osservazione','Prova salina già pagata');
+ r.ecology.deposits.sale.scoperto=false;
+ check(ProjectCenter.attemptCurrentConditions(salt()).reasons.some(x=>x.includes('fonte salmastra')),'Prova salina senza fonte');
+ const material={region:r,technology:'cucitura-pelli',attempt:{status:'active',workRequired:1,workDone:0,cost:{wood:100}}};
+ check(ProjectCenter.attemptCurrentConditions(material).reasons.length===1,'Prova pagata: solo lavoro residuo');
+ material.attempt.workDone=1;
+ check(ProjectCenter.attemptCurrentConditions(material).status==='In osservazione','Attesa della prova dopo il lavoro');
  for(const targetId of [P.openingIds[0],P.noticeIds[0],'scoperta-prime-abitazioni']){r=fresh();r.wood=200;r.material=200;r.animalMaterial=0;S.devMode=true;S.devConfiguration={synthetic:true,appliedTo:'new',eventTarget:{schema:'miociv-dev-event-target/1.0',origin:'atlas',id:targetId,status:'pending',preparationMode:'prepared'}};const result=await MioCivEventTestV5.attemptNewScenarioAsync();check(['activated','not-eligible'].includes(result.status),'DEV non predisposto '+targetId+' '+result.reason);check(MioCivEventTestV5.chainStatus()?.family==='progressive','DEV famiglia errata');check(!E.known(id)&&P.ensure(id).paidProgress===0,'DEV falsifica conoscenza/prove');const target=S.devConfiguration.scenarioPreparation;check(target.validation.eligible,'DEV requisiti iniziali non predisposti');if(S.pending){check(S.pending.eventId===P.openingIds[0],'DEV anticipa informazione/scoperta');} }
- return {groups:6,math:[0,.1,.5,1,2,10,100].flatMap(w=>[0,38,100].flatMap(skill=>[0,7.99,8,12,1000].map(progress=>({w,skill,progress,delta:P.increment(cfg,w,skill),chance:P.chance(cfg,progress,w,skill)})))),catalog:cat.events.length};
+ r=fresh();await open();S.devMode=false;S.settings.technical=false;
+ showSettings();const sameDay=S.day,wood=r.wood;
+ for(const [key,dev,technical] of [['technical',false,true],['devMode',true,true],['technical',true,false],['devMode',false,false]]){
+  document.querySelector('[data-setting="'+key+'"]').click();
+  while(Operations.status().busy)await new Promise(resolve=>setTimeout(resolve,10));
+  check(S.devMode===dev&&S.settings.technical===technical&&S.day===sameDay&&S.regions.r1.wood===wood,'Modalità indipendenti '+key);
+  check(document.getElementById('devBanner').hidden===!dev,'Visibilità strumenti DEV');
+  ProjectCenter.show('active');check(card().textContent.includes('Diagnostica tecnica')===technical,'Visibilità diagnostica');
+  showSettings();
+ }
+ const settingsSave=JSON.parse(await SaveManager.readRawAsync());
+ check(!settingsSave.devMode&&!settingsSave.settings.technical&&settingsSave.day===sameDay,'Preferenze salvate');
+ return {groups:9,math:[0,.1,.5,1,2,10,100].flatMap(w=>[0,38,100].flatMap(skill=>[0,7.99,8,12,1000].map(progress=>({w,skill,progress,delta:P.increment(cfg,w,skill),chance:P.chance(cfg,progress,w,skill)})))),catalog:cat.events.length};
 }""")
     model_script="""import {ResearchLab as R} from './Strumenti/LaboratorioRicerca/research-model.mjs';
 import fs from 'node:fs';const rows=JSON.parse(fs.readFileSync(0,'utf8'));const base=JSON.parse(fs.readFileSync('Strumenti/LaboratorioRicerca/prime-abitazioni-lab08.json','utf8'));

@@ -188,23 +188,24 @@ function developerTargetReport(){
   (target.status==='activated'?'':'<p>Puoi correggere la configurazione in un nuovo scenario o proseguire naturalmente.</p>')+'</section>';
 }
 function developerChainPanel(){
+ const technical=!!S.settings?.technical;
  const chain=window.MioCivEventTestV5?.chainStatus();
  if(!chain)return '';
  const advanceBlock=chain.ordinary?window.MioCivEventTestV5.ordinaryAdvanceBlock():null;
  const labels={'research-active':'Ricerca progressiva autorizzata','research-paused':'Ricerca disponibile, non autorizzata o sospesa','awaiting-start':'In attesa della scelta iniziale',active:'Tentativo attivo',
   'done-unreviewed':'Esito da esaminare','done-reviewed':'Esito esaminato',confirmed:'Metodo confermato',discovered:'Tecnologia acquisita'};
- return '<section class="notice"><h3>Catena tecnologica DEV</h3><p>'+esc(labels[chain.phase])+'</p><p>Ingresso: '+esc(chain.entry)+
+ return '<section class="notice"><h3>Catena tecnologica DEV</h3><p>'+esc(labels[chain.phase])+'</p><p>'+(technical?'Ingresso: '+esc(chain.entry):'')+
   (chain.regionId?' · Campo: '+esc(displayName(chain.regionId)):'')+
-  (chain.lastMethod?' · Metodo: '+esc(chain.lastMethod):'')+(chain.lastOutcome?' · Esito: '+esc(chain.lastOutcome):'')+'</p>'+
+  (technical&&chain.lastMethod?' · Metodo: '+esc(chain.lastMethod):'')+(technical&&chain.lastOutcome?' · Esito: '+esc(chain.lastOutcome):'')+'</p>'+
   (chain.instruction?'<p>'+esc(chain.instruction)+'</p>':'')+
-  (chain.detail?'<p>'+esc(chain.detail)+'</p>':'')+
+  (technical&&chain.detail?'<p>'+esc(chain.detail)+'</p>':'')+
   (chain.ordinary?'<p>'+esc((chain.seeds||[]).filter(s=>s.amount>0||s.reproduction).map(s=>
     (BotanicalSpeciesCatalog[s.id]?.name||s.id)+': '+fmt(s.amount,2)+' semi'+(s.reproduction?' · riproduzione nota':'')).join(' · '))+'</p>'+
-   (chain.weather?'<p>'+esc(chain.weather.temperatureC)+' °C · umidità '+esc(chain.weather.relativeHumidityPct)+'%</p>':'')+
+   (technical&&chain.weather?'<p>'+esc(chain.weather.temperatureC)+' °C · umidità '+esc(chain.weather.relativeHumidityPct)+'%</p>':'')+
    (chain.fields||[]).map(f=>'<p>'+esc(f.name)+' · '+esc(f.age)+'/'+esc(f.growth)+' albe · '+esc(f.harvestSeason)+
-    ' · Pressione '+fmt(f.pressure*100,0)+'% · Cura '+fmt(f.careWork||0,2)+' / '+fmt(f.careRequired||0,2)+'</p>').join('')+
-   (chain.jobs||[]).map(j=>'<p>Intervento '+esc(j.mode)+' · lavoro '+fmt(j.work,2)+' / '+fmt(j.required,2)+'</p>').join('')+
-   (chain.missing?.length?'<details><summary>Requisiti ancora mancanti per il bersaglio</summary><ul>'+
+    (technical?' · Pressione '+fmt(f.pressure*100,0)+'% · Cura '+fmt(f.careWork||0,2)+' / '+fmt(f.careRequired||0,2):'')+'</p>').join('')+
+   (technical?chain.jobs||[]:[]).map(j=>'<p>Intervento '+esc(j.mode)+' · lavoro '+fmt(j.work,2)+' / '+fmt(j.required,2)+'</p>').join('')+
+   (technical&&chain.missing?.length?'<details><summary>Requisiti ancora mancanti per il bersaglio</summary><ul>'+
     chain.missing.map(x=>'<li>'+esc(x.label)+' · '+esc(JSON.stringify(x.actual??null))+' / '+
       esc(JSON.stringify(x.required??null))+'</li>').join('')+'</ul></details>':'')+
    '<button class="btn-outline" id="devAdvanceOrdinary" '+(advanceBlock?'disabled aria-describedby="devOrdinaryAdvanceReason"':'')+'>Avanza fino a sette albe ordinarie</button> '+
@@ -318,7 +319,7 @@ function devControls(resourceRegion){
   return `<div class="check-row"><span>${esc(def.name)}</span><button class="btn-outline" style="width:auto" data-dev-tech="${esc(id)}">${t.discovered?'Scoperta':'Sblocca'}</button></div>`;
  }).join('');
  const abilities=SkillsEngine.keys.map(k=>`<label>${esc(k)} <input class="modal-input" type="number" min="0" max="100" step="1" data-dev-skill="${esc(k)}" value="${Math.round(c.skills[k])}"></label>`).join('');
- const fieldRows=Object.entries(TerritorialCrops.ensure(r)).map(([id,f])=>`<p class="option-desc">${esc(BotanicalSpeciesCatalog[id]?.name||id)} · ${f.age}/${TerritorialCrops.species[id].growthDays} albe · condizione ${Math.round(f.condition*100)}% · semi ${fmt(f.seeds,2)}</p>`).join('')||'<p class="option-desc">Nessun campo presente.</p>';
+ const fieldRows=Object.entries(TerritorialCrops.ensure(r)).map(([id,f])=>`<p class="option-desc">${esc(BotanicalSpeciesCatalog[id]?.name||id)} · ${f.age}/${TerritorialCrops.species[id].growthDays} albe${S.settings.technical?' · condizione '+Math.round(f.condition*100)+'%':''} · semi ${fmt(f.seeds,2)}</p>`).join('')||'<p class="option-desc">Nessun campo presente.</p>';
  const speciesOptions=Object.keys(TerritorialCrops.species).map(id=>`<option value="${esc(id)}">${esc(BotanicalSpeciesCatalog[id].name)}</option>`).join('');
  const botanical=Object.keys(TerritorialCrops.species).map(id=>{
   const k=BotanicalKnowledge.ensure(c)[id]||{};
@@ -326,7 +327,7 @@ function devControls(resourceRegion){
  }).join('');
  openModal(modalShell('PARTITA DI COLLAUDO','Strumenti sviluppatore',
  `<p>Regione abitata: <b>${esc(displayName(r.id))}</b>. Le modifiche usano i registri reali della partita e vengono salvate.</p>
- ${developerTargetReport()}${developerChainPanel()}<details><summary>Ricerca progressiva · diagnostica DEV</summary><pre>${esc(JSON.stringify({configuration:TechnologyEngine.progressive.configs,progress:TechnologyEngine.read("prime-abitazioni"),paid:TechnologyEngine.progressive.read("prime-abitazioni")},null,2))}</pre></details>${devResourcePanel(resourceRegion)}<h3>Botanica · conoscenze</h3>${botanical}
+ ${developerChainPanel()}${devResourcePanel(resourceRegion)}<h3>Botanica · conoscenze</h3>${botanical}
  <h3>Risorse per il test</h3><label>Specie</label><select class="modal-select" id="devSpecies">${speciesOptions}</select>
  <label>Semi identificati freschi da aggiungere alle scorte reali</label><input class="modal-input" id="devSeedAmount" type="number" min="0.1" step="1" value="100"/><button class="btn-outline" id="devAddSeeds">Aggiungi semi (DEV)</button>
  <h3>Campi sperimentali</h3>${fieldRows}<label>Semi da seminare</label><input class="modal-input" type="number" id="devSowAmount" min="0.1" step="1" value="50"/>
