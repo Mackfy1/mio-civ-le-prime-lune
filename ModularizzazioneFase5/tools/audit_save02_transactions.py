@@ -12,7 +12,7 @@ for(const r of [S.regions.r1,S.regions.r2]){r.ecology.deposits.sale={kind:'brine
 for(const id of ['evaporazione-sale','affumicatura','essiccazione','fermentazione','depositi-dedicati'])TechnologyEngine.discover(id);
 S.seedPolicyUnlocked=true;S.eventDone.push('sale-sapore-nuovo');S.settings.saltMeals=false;
 S.workDirectives.production={method:'sole',priority:1};S.regions.r1.saltProduction={priority:3};
-mainMenuHide();closeModal();renderAll();if(!await saveAsync(true))throw Error('Fixture non persistita');
+mainMenuHide();closeModal();MetricsEngine.capture();renderAll();if(!await saveAsync(true))throw Error('Fixture non persistita');
 }"""
 # projection reads from a supplied state, never a retained regional reference.
 cases=[
@@ -89,10 +89,21 @@ with sync_playwright() as pw:
                     require(revision()==rev and project(disk())==old,'IDB alterato dopo errore')
                     row['checks'].append('failure')
                     candidate=page.evaluate('JSON.parse(auditWrites[0])')
+                    require(g.evaluate('JSON.parse(SaveManager.emergency().raw)')==candidate,'candidata di emergenza diversa dalla scrittura fallita')
                     page.evaluate('MioCivSaveManager.useAsyncAdapter(null)')
                     g.locator('[data-save-retry]').click()
                     page.wait_for_function('!MioCivOperations.status().busy && !MioCivSaveManager.status().blocked')
-                    require(disk()==candidate,'retry non coincide con candidata originale')
+                    recovered=disk()
+                    def differences(a,b,path=''):
+                        if type(a)!=type(b): return [path or '/']
+                        if isinstance(a,dict):
+                            return [p for k in sorted(a.keys()|b.keys()) for p in (differences(a[k],b[k],path+'/'+k) if k in a and k in b else [path+'/'+k])]
+                        if isinstance(a,list):
+                            return ([path+'/length'] if len(a)!=len(b) else [])+[p for i,(x,y) in enumerate(zip(a,b)) for p in differences(x,y,path+'/'+str(i))]
+                        return [] if a==b else [path or '/']
+                    delta=differences(candidate,recovered)
+                    row['retry_diff_paths']=delta[:100]
+                    require(not delta,'retry non coincide con candidata originale: '+str(delta[:30]))
                     row['checks'].append('retry')
                 after=live();persisted=disk()
                 require(after!=old if wanted=='@changed' else after==wanted, f'effetto inatteso: {old!r} -> {after!r}, atteso {wanted!r}')
