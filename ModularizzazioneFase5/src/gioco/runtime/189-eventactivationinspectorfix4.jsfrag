@@ -233,7 +233,14 @@ function* advanceFlow(days,auto=false,lease=null){
 }
 function updateMapSubtitle(){let known=Object.values(S.regions).filter(r=>r.known>0).length,inh=Object.values(S.regions).filter(r=>r.pop>0).length;$('mapHeadline').textContent=inh>1?'I fuochi si moltiplicano':known>4?'Le terre prendono forma':'Dove comincia il cammino';$('mapSubline').textContent=`${known} regioni conosciute · ${inh} ${inh===1?'campo abitato':'campi abitati'} · molte storie ancora da scoprire.`}
 function renderAll(){renderHeader();renderPriorities();renderRight();updateMapSubtitle();renderMap();if(!$('regionDrawer').hidden)renderDrawer();renderSpeed();renderRegionLab()}
-function handleAction(...args){return PersistenceFlow.sync(handleActionFlow(...args));}
+// I comandi di navigazione territoriale non aprono transazioni di persistenza.
+function handleAction(action){
+ if(action==='set-local'||action==='reset-local')return handleActionAsync(action);
+ if(Operations.status().busy||SaveManager.status().blocked)return false;
+ const step=handleActionFlow(action).next();
+ if(!step.done)throw Error('Comando territoriale mutante: usare il percorso asincrono');
+ return step.value;
+}
 function handleActionAsync(...args){return OrdinaryCommands.run('handleAction',()=>handleActionFlow(...args));}
 function* handleActionFlow(action){closeMenu();switch(action){case'observe':renderDrawer();break;case'explore':showExplore();break;case'rename':showRename();break;case'settle':showSettle();break;case'migrate':showMigrate();break;case'relocate':showRelocateCamp();break;case'transfer':showTransfer();break;case'set-local':{let r=reg(ui.selected);r.local={priorities:{},harvest:{},hunt:{},extraction:{},policy:null};renderDrawer();if(!(yield* ordinarySaveFlow()))return false;break;}case'reset-local':reg(ui.selected).local=null;renderDrawer();if(!(yield* ordinarySaveFlow()))return false;break;}}
 function mapPanBounds(){const worldW=1710,worldH=740,viewW=1100,viewH=740,margin=70;return {minX:Math.min(margin,viewW-worldW*ui.zoom-margin),maxX:margin,minY:Math.min(margin,viewH-worldH*ui.zoom-margin),maxY:margin};}
