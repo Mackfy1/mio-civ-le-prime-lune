@@ -62,6 +62,11 @@ try:
         page = context.pages[0] if context.pages else context.new_page()
         page.on('pageerror', lambda e: report['errors'].append(str(e)))
         open_file(page, first)
+        # La prima pagina del profilo persistente può precedere l'emulazione
+        # offline. Verifichiamo la condizione sul documento effettivo, non
+        # soltanto sul contesto, e attendiamo la propagazione del browser.
+        context.set_offline(True)
+        page.wait_for_function('navigator.onLine===false', timeout=10000)
         check('pagina e backend operativi senza rete', page.evaluate('navigator.onLine===false'))
         report['first_environment'] = page.evaluate('MioCivIndexedDBLab.report().environment')
         check('database nuovo e vuoto', page.evaluate('(async()=> (await MioCivIndexedDBLab.read()).revision===0)()'))
@@ -91,6 +96,9 @@ try:
         other = context.new_page()
         other.on('pageerror', lambda e: report['errors'].append(str(e)))
         open_file(other, second)
+        context.set_offline(True)
+        other.wait_for_function('navigator.onLine===false', timeout=10000)
+        check('secondo HTML operativo senza rete', other.evaluate('navigator.onLine===false'))
         report['second_environment'] = other.evaluate('MioCivIndexedDBLab.report().environment')
         check('secondo HTML nella stessa cartella accede allo stesso database', read_exact(other, 'B', 2))
         frame = other.locator('#probe').element_handle().content_frame()
