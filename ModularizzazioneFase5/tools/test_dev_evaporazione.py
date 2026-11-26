@@ -15,27 +15,39 @@ with sync_playwright() as pw:
     assert game
     page.on('dialog',lambda dialog:dialog.accept())
     game.evaluate(PERSISTENCE_TEST_JS)
+    page.on('console', lambda msg: print(msg.text, flush=True) if msg.text.startswith('SAVE02-DIAG ') else None)
     result = game.evaluate("""async () => {
       const check=(v,m)=>{if(!v)throw Error(m);};
       const catalog=S.unifiedCatalog,techs=S.technologyCatalog,api=MioCivEventTestV5;
-      const verifyPersisted=async label=>{
-        const disk=await window.readMioCivPersisted();
-        for(const key of ['devConfiguration','pending','eventLab','regions','day']){
-          check(JSON.stringify(disk[key])===JSON.stringify(S[key]),label+': RAM/IDB divergenti: '+key);
-        }
+      const diff=(a,b,path='',out=[])=>{
+        if(a===b)return out;
+        if(a!==null&&b!==null&&typeof a==='object'&&typeof b==='object'){
+          for(const k of new Set([...Object.keys(a),...Object.keys(b)]))diff(a[k],b[k],path+'/'+k,out);
+        }else out.push({path,disk:a===undefined?'[undefined]':a,ram:b===undefined?'[undefined]':b});
+        return out;
       };
+      const verifyPersisted=async label=>{
+        const disk=await window.readMioCivPersisted(),rows=[];
+        for(const key of ['devConfiguration','pending','eventLab','regions','day'])diff(disk[key],S[key],'/'+key,rows);
+        console.log('SAVE02-DIAG '+JSON.stringify({label,count:rows.length,differences:rows.slice(0,100)}));
+        if(rows.length)throw Error(label+': RAM/IDB divergenti '+JSON.stringify(rows.slice(0,30)));
+      };
+      const snapshot=()=>({day:S.day,mode:devScenarioMode,target:S.devConfiguration?.eventTarget,report:S.devConfiguration?.scenarioPreparation,regions:Object.values(S.regions).filter(r=>r.pop>0||r.saltResearch?.familiarityDays).map(r=>({id:r.id,pop:r.pop,days:r.saltResearch?.familiarityDays??0,source:r.ecology?.deposits?.sale??null}))});
       const setup=async (id,mode='prepared',world='excel',seed=null)=>{
         ui.decisionChainActive=false;closeModal();
         const suggestion=await api.prepareAsync(id,'prepare');
         check(!suggestion.unsupported.some(x=>x.includes('nativo')),'Evento non riconosciuto');
         const selector=document.getElementById('devScenarioMode');
         selector.value=mode;selector.dispatchEvent(new Event('change',{bubbles:true}));
+        if(mode==='natural')console.log('SAVE02-DIAG '+JSON.stringify({stage:'mode-selected',wanted:mode,actual:devScenarioMode,value:selector.value,before:snapshot()}));
         document.getElementById('devSetupConfirmAgain').click();
         document.getElementById('devStartNew').click();
         document.getElementById('worldMode').value=world;
         if(seed)document.getElementById('worldSeed').value=seed;
+        if(mode==='natural')console.log('SAVE02-DIAG '+JSON.stringify({stage:'before-confirm',mode:devScenarioMode,world:document.getElementById('worldMode').value,launchAsDeveloper,applyDevDraftOnLaunch}));
         document.getElementById('confirmNewWorld').click();
         await window.waitForMioCivOperation();
+        if(mode==='natural')console.log('SAVE02-DIAG '+JSON.stringify({stage:'after-commit',state:snapshot(),revision:window.parent.MioCivSaveManager.status().authority.session.revision}));
         check(S.devMode&&S.devConfiguration?.scenarioPreparation,'Nuovo mondo DEV non pubblicato');
         await verifyPersisted('Nuovo mondo '+id);
         return S.devConfiguration.eventTarget;

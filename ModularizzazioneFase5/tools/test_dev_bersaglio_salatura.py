@@ -14,6 +14,7 @@ with sync_playwright() as pw:
     game = page.frame(name='gameFrame')
     assert game
     game.evaluate(PERSISTENCE_TEST_JS)
+    page.on('console', lambda msg: print(msg.text, flush=True) if msg.text.startswith('SAVE02-DIAG ') else None)
     result = game.evaluate("""async () => {
       const catalog=S.unifiedCatalog;
       const setup=(id,salt,food,mode='prepared')=>{
@@ -25,16 +26,24 @@ with sync_playwright() as pw:
         FoodLotEngine.sync(r);S.eventLab.enabled=true;mainMenuHide();closeModal();
       };
       const api=MioCivEventTestV5;
+      const diff=(a,b,path='',out=[])=>{
+        if(a===b)return out;
+        if(a!==null&&b!==null&&typeof a==='object'&&typeof b==='object'){
+          for(const k of new Set([...Object.keys(a),...Object.keys(b)]))diff(a[k],b[k],path+'/'+k,out);
+        }else out.push({path,disk:a===undefined?'[undefined]':a,ram:b===undefined?'[undefined]':b});
+        return out;
+      };
       const verifyPersisted=async label=>{
-        const disk=await window.readMioCivPersisted();
-        for(const key of ['devConfiguration','pending','eventLab','regions','day']){
-          if(JSON.stringify(disk[key])!==JSON.stringify(S[key]))throw Error(label+': RAM/IDB divergenti: '+key);
-        }
+        const disk=await window.readMioCivPersisted(),rows=[];
+        for(const key of ['devConfiguration','pending','eventLab','regions','day'])diff(disk[key],S[key],'/'+key,rows);
+        console.log('SAVE02-DIAG '+JSON.stringify({label,count:rows.length,differences:rows.slice(0,100)}));
+        if(rows.length)throw Error(label+': RAM/IDB divergenti '+JSON.stringify(rows.slice(0,30)));
       };
       await setup('salatura-primo-tentativo',2,10);
       await api.attemptNewScenarioAsync();
       await verifyPersisted('Attivazione salatura');
       if(S.pending?.eventId!=='sale-sapore-nuovo'||!S.pending.information||S.eventLab.ledger['sale-sapore-nuovo']?.status!=='done')throw Error('Informazione iniziale assente '+JSON.stringify(S.devConfiguration));
+      console.log('SAVE02-DIAG '+JSON.stringify({stage:'before-ack',pending:S.pending,revision:window.parent.MioCivSaveManager.status().authority.session.revision}));
       if(!await acknowledgeDiscoveryAsync())throw Error('Presa visione preambolo fallita');
       await verifyPersisted('Presa visione salatura');
       if(S.pending)throw Error('Informazione non chiusa');
