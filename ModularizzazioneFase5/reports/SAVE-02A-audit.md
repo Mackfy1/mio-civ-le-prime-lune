@@ -1,39 +1,85 @@
-# SAVE-02A — Registro iniziale, non conclusivo
+# SAVE-02A — Rapporto di audit e consegna a SAVE-02B
 
-Baseline: `58effe5dcb3e38f1caba027db350a947ebdcbbe0`. Workflow Fase 5 e mirato positivi sul baseline.
-Nessuna modifica a gioco, Atlante, catalogo, manifest o test esistenti.
-L'inventario statico separato è un ausilio: le corrispondenze lessicali non dimostrano raggiungibilità né correttezza transazionale.
+## Esito e perimetro
 
-## Copertura
+Baseline immutato: `58effe5dcb3e38f1caba027db350a947ebdcbbe0`.
+Ultima suite diagnostica verificata: `7ab80bb7b8f7b1d00b3332a2f0892aa133219ef6`.
+Nessuna modifica a gioco, Atlante, catalogo, manifest o collaudi preesistenti durante SAVE-02A.
 
-1155 file tracciati, 49 directory (1204 voci dell'albero), 47 workflow, 282 parti del manifest e 8 sorgenti incorporati.
-51 test Python/CJS in ModularizzazioneFase5/tools: 34 menzionati nei due workflow principali, 17 non menzionati.
-24 test della modularizzazione precedente e 2 del Laboratorio Ricerca da classificare separatamente.
-L'elenco completo delle menzioni per tutti i workflow viene prodotto dallo scanner.
+- 1155 file tracciati, 49 directory, 47 workflow.
+- 290 sorgenti canonici (282 parti + 8 incorporati), 413 file scansionati, 76 collaudi rilevati dallo scanner, zero errori di acquisizione.
+- 2452 corrispondenze lessicali: riferimenti allo stato 717, gestori UI 539, attese 295, transazioni 278, asincronia 219, storage 205, sincronia 195, asserzioni catalogo 4. Non sono conteggi di difetti.
+- 51 collaudi Fase 5 Python/CJS: 34 menzionati dai due workflow principali; 17 non menzionati neppure nei 47 workflow inventariati. Menzione non equivale a esecuzione né a copertura funzionale.
+- 24 test della modularizzazione precedente e due del Laboratorio Ricerca: inventariati, applicabilità individuale da stabilire. Il conteggio dello scanner (76) usa un filtro nominale diverso dall'inventario manuale.
+- Nessun P0 accertato. Assenza assoluta di P0 non dimostrata.
 
-## Registro
-| ID | Priorità | Evidenza | Stato | Proposta |
+## Evidenze riproducibili
+
+- [Inventario statico PASS](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/45816457909).
+- [Archivio inventario originale](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/45812537178/artifacts/15112928573).
+- [Diagnostica Chromium PASS](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/45816458183): 36/36 sessioni, 12 successi ordinari, 12 ritardi, 12 errori, 12 retry; 36 verifiche finali del commit; nessuna differenza tra candidata fallita e recuperata.
+- Suite: `tools/audit_save02_transactions.py`. Verifica del valore bersaglio RAM/IDB, revisione +1, singola scrittura intercettata del comando, uguaglianza integrale del payload dopo retry; non certifica l'identità integrale RAM/IDB durante ogni comando né ogni possibile effetto collaterale.
+- Primo fallimento diagnostico: attesa prematura di MioCivShell. Secondo: fixture priva della cattura iniziale delle metriche, recupero con MetricsEngine.capture(). Entrambi corretti solo nella diagnostica, poi 36/36 PASS.
+
+## Matrice transazionale verificata
+
+| Comando | Successo | Ritardo | Errore | Retry |
 |---|---|---|---|---|
-| A01 | P2 | test_direttive_ereditarieta.py:56; test_fibre_iniziali.py:24; test_interfaccia_politiche.py:116; test_ui_direttive_rifiniture.py:37; test_ui_ricerca02.py:55 leggono la chiave legacy | Accertato | Lettura autorevole async e verifica del risultato del commit |
-| A02 | P1 | 17/51 test non menzionati nei due workflow principali | Accertato come lacuna di inventario, non di copertura funzionale | Dimostrare equivalenze o includere in suite straordinaria |
-| A03 | P2 | test_interfaccia_politiche.py verifica 91 eventi invece di 99 | Accertato | Verifica contro manifest canonico |
-| A04 | P2 | test_direttive_ereditarieta.py, test_ui_direttive_rifiniture.py, test_ui_ricerca02.py: dispatchEvent seguito da asserzioni immediate; test_interfaccia_politiche.py: click seguiti da letture | Accertato come rischio nei test | Attesa coordinatore, riferimenti riacquisiti |
-| A05 | P2 | src/05-script.htmlpart: readRaw() restituisce lastGood/originalRaw con authority attiva; test SAVE e operation_gate usano cache | Accertato come distinzione semantica | Conservare controlli cache e aggiungere lettura fisica dove richiesta |
-| A06 | P1 potenziale | 196-mio_civ_save_before_restore.jsfrag: apply, flushSnapshot, tick e controparti async | Da verificare raggiungibilità | Inventario dei chiamanti, mantenere solo percorsi sync intenzionali |
-| A07 | P1 potenziale | 163-eventlab.jsfrag: PersistenceFlow pubblica nuovo S dopo commit; riferimenti regionali possono diventare obsoleti | Da verificare per chiamante | Riacquisire riferimenti dopo await, test di fallimento/rollback |
-| A08 | P1 potenziale | 189-eventactivationinspectorfix4.jsfrag: import legacy EventLab/UnifiedEvents/NativeSlots/NativeNarratives | Da verificare visibilità e intenzione | Escludere percorsi disabilitati intenzionalmente o migrare quelli raggiungibili |
-| A09 | P2 potenziale | normalizeSave accede a o.extraction prima della guardia null | Da verificare input validati | Controllare precondizioni prima di cambiare il codice |
+| Priorità nuova costruzione generale | PASS | PASS | PASS | PASS |
+| Priorità nuova costruzione regionale | PASS | PASS | PASS | PASS |
+| Manutenzione generale | PASS | PASS | PASS | PASS |
+| Metodo produzione sale | PASS | PASS | PASS | PASS |
+| Priorità regionale sale | PASS | PASS | PASS | PASS |
+| Ereditarietà priorità sale | PASS | PASS | PASS | PASS |
+| Insaporire i pasti | PASS | PASS | PASS | PASS |
+| Razioni | PASS | PASS | PASS | PASS |
+| Destinazione legname | PASS | PASS | PASS | PASS |
+| Conservazione alimentare | PASS | PASS | PASS | PASS |
+| Priorità depositi | PASS | PASS | PASS | PASS |
+| Riserva sementi | PASS | PASS | PASS | PASS |
 
-## Esclusioni intenzionali
-localStorage della libreria Atlante, preferenze UI, ricevute/guardie di migrazione e ripristino, fixture legacy e test che verificano assenza di doppie scritture non sono automaticamente difetti.
-UnifiedEvents.toggle/install ed EventLab.install sono esplicitamente disabilitati: non costituiscono un bug di persistenza senza prova di un percorso UI attivo.
-Funzioni sincrone di sandbox/fixture non sono automaticamente obsolete.
+I collaudi SAVE esistenti coprono inoltre avanzamento, eventi, sperimentazione, recupero, risorse DEV, configuratore e raccolto agricolo con iniezione di guasti in scenari specifici; non si estende automaticamente il loro esito a ogni comando.
 
-## Criteri di chiusura
-1. Inventario automatico completo senza errori e classificazione dei candidati.
-2. Verifica della raggiungibilità dei gestori UI e dei chiamanti sync.
-3. Verifica delle transazioni e riferimenti dopo commit, rollback e retry.
-4. Matrice test: applicabile, sostituito con evidenza, storico, obsoleto, non verificato.
-5. Registro definitivo con priorità, causa e soluzione. Nessuna correzione durante SAVE-02A.
+## Registro di consegna
 
-Stato: aperto. Nessun P0 accertato; assenza di P0 non dimostrata.
+| ID | Priorità | Causa/evidenza | Classificazione | Azione |
+|---|---|---|---|---|
+| A01 | P2 | Lettura diretta chiave partita legacy: test_costruzione_due_percorsi.py:34; test_direttive_ereditarieta.py:56; test_fibre_iniziali.py:24; test_interfaccia_politiche.py:116; test_ui_direttive_rifiniture.py:37; test_ui_ricerca02.py:55 | Difetto test accertato | SAVE-02B: lettura autorevole, verifica commit |
+| A02 | P1 | 17/51 test Fase 5 non menzionati nei workflow | Lacuna di inventario accertata; copertura funzionale da stabilire | SAVE-02B/D: classificare e verificare equivalenze, suite straordinaria |
+| A03 | P2 | test_interfaccia_politiche.py: 91 eventi invece dei 99 baseline | Difetto test accertato | SAVE-02B: riferimento manifest/catalogo canonico |
+| A04 | P2 | Asserzioni dopo click/dispatchEvent senza attesa esplicita nei vecchi test direttive e politiche | Incompatibilità di sincronizzazione nei test | SAVE-02B: attendere coordinatore, riacquisire riferimenti |
+| A05 | P2 | src/05-script.htmlpart: readRaw() restituisce lastGood/originalRaw con autorità IndexedDB | Distinzione semantica accertata, non bug del gestore | SAVE-02B: usare exportPersistedAsync per attestare persistenza reale, mantenere controlli cache dove intenzionali |
+| A06 | P1 potenziale | 196-mio_civ_save_before_restore.jsfrag espone apply/flushSnapshot/tick sync e async; shell 05-script.htmlpart usa applyAsync e transactAsync nei percorsi ordinari | Nessun difetto osservato nei percorsi esaminati; raggiungibilità universale non dimostrata | SAVE-02C/D: classificare chiamanti residui prima di cambiare API |
+| A07 | P1 potenziale | PersistenceFlow sostituisce S dopo commit; alias regionali possono divenire obsoleti | 12 comandi PASS nei quattro scenari; rischio residuo fuori campione | SAVE-02B: evitare alias obsoleti nei test; SAVE-02C/D: ulteriori percorsi se evidenze concrete |
+| A08 | P3 | UnifiedEvents e EventLab.install disattivati; NativeNarratives/NativeSlots.install rifiutano import storico; vecchio pannello istituzioni non montato | Legacy intenzionale, nessuna correzione necessaria nei percorsi inattivi esaminati | Conservare; verificare eventuali chiamanti attivi prima di rimuovere codice |
+| A09 | P2 potenziale | normalizeSave in 163-eventlab.jsfrag accede a o.extraction prima del controllo null | Non riprodotto, precondizioni da verificare | SAVE-02C: test input invalidi attraverso ingresso reale, nessuna modifica preventiva |
+
+## Classificazione dei 17 test fuori workflow
+
+| Test | Stato per SAVE-02B |
+|---|---|
+| test_contratto_famiglie_salatura.py | Candidato applicabile; eseguire e classificare |
+| test_costruzione_due_percorsi.py | Obsoleto accertato; aggiornare e rieseguire |
+| test_dev_bersaglio_salatura.py | Candidato applicabile; eseguire e classificare |
+| test_dev_evaporazione.py | Candidato applicabile; eseguire e classificare |
+| test_direttive_ereditarieta.py | Obsoleto accertato; aggiornare e rieseguire |
+| test_evaporazione_sale.cjs | Candidato applicabile; eseguire e classificare |
+| test_fibre_iniziali.py | Obsoleto accertato; aggiornare e rieseguire |
+| test_interfaccia_politiche.py | Obsoleto accertato; aggiornare e rieseguire |
+| test_naturale_sale_pasti.py | Candidato applicabile; eseguire e classificare |
+| test_produzione_costruzione.py | Candidato applicabile; eseguire e classificare |
+| test_salatura_mirato.cjs | Candidato applicabile; eseguire e classificare |
+| test_salatura_popup.py | Candidato applicabile; eseguire e classificare |
+| test_sale_pasti.cjs | Candidato applicabile; eseguire e classificare |
+| test_save01b_retry_diagnostic.py | Storico/specialistico; equivalenza o applicabilità da dimostrare |
+| test_save01c1_indexeddb.py | Storico/specialistico; equivalenza o applicabilità da dimostrare |
+| test_ui_direttive_rifiniture.py | Obsoleto accertato; aggiornare e rieseguire |
+| test_ui_ricerca02.py | Obsoleto accertato; aggiornare e rieseguire |
+
+## Esclusioni e limiti
+
+Storage editoriale Atlante, preferenze UI, libreria cataloghi, archivi narrativi inattivi, fixture legacy, migrazione e guardie ripristino non sono automaticamente errori. Le funzioni sincrone dei motori puri, rendering e contesti isolati non vanno convertite indiscriminatamente. I wrapper sync di persistenza sono protetti da assertSynchronousContext con autorità IndexedDB. Gli ingressi UI principali analizzati usano OrdinaryCommands, Operations e PersistenceFlow.run; l'inventario lessicale non costituisce prova di raggiungibilità di ogni ingresso. Le evidenze non ancora classificate semanticamente restano disponibili nell'archivio integrale; nessuna certificazione esaustiva viene dichiarata.
+
+## Handoff
+
+Chiusura documentale della fase di inventario e diagnostica mirata; audit di compatibilità globale ancora aperto. SAVE-02B può partire dalle sei incompatibilità dimostrate, senza cambiare gameplay. A06/A07/A09 e applicabilità dei test storici rimangono esplicitamente aperti. Non consolidare in main finché non siano eseguite le verifiche residue, la suite straordinaria applicabile e il collaudo manuale. Nessuna asserzione va eliminata soltanto per ottenere un workflow verde.
