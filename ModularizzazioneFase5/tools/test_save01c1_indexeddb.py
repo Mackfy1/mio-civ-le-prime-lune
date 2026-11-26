@@ -22,6 +22,31 @@ def check(name, condition, details=None):
     assert condition, name
 
 
+def offline_page(context, page):
+    """Emulazione Chromium per target: rete e stato navigator separati."""
+    context.set_offline(True)
+    session = context.new_cdp_session(page)
+    session.send('Network.enable')
+    session.send('Network.emulateNetworkConditions', {
+        'offline': True, 'latency': 0, 'downloadThroughput': 0, 'uploadThroughput': 0})
+    session.send('Network.overrideNetworkState', {
+        'offline': True, 'latency': 0, 'downloadThroughput': 0, 'uploadThroughput': 0})
+    page.wait_for_function('navigator.onLine===false', timeout=10000)
+    # Richiesta sintetica senza endpoint esterno: verificare l'errore di rete
+    # prodotto dal browser, non una proprietà JavaScript sovrascritta.
+    failures = []
+    def on_failed(event):
+        failures.append(event.get('errorText'))
+    session.on('Network.loadingFailed', on_failed)
+    rejected = page.evaluate("""async () => {
+      try { await fetch('https://offline-probe.invalid/save01c1', {mode:'no-cors',cache:'no-store'}); return false; }
+      catch (_) { return true; }
+    }""")
+    check('richiesta di rete effettivamente rifiutata offline',
+          rejected and 'net::ERR_INTERNET_DISCONNECTED' in failures, failures)
+    return session
+
+
 def open_file(page, file):
     page.goto(file.as_uri(), wait_until='load')
     page.wait_for_function('window.MioCivIndexedDBLab !== undefined')
@@ -62,11 +87,7 @@ try:
         page = context.pages[0] if context.pages else context.new_page()
         page.on('pageerror', lambda e: report['errors'].append(str(e)))
         open_file(page, first)
-        # La prima pagina del profilo persistente può precedere l'emulazione
-        # offline. Verifichiamo la condizione sul documento effettivo, non
-        # soltanto sul contesto, e attendiamo la propagazione del browser.
-        context.set_offline(True)
-        page.wait_for_function('navigator.onLine===false', timeout=10000)
+        offline_first = offline_page(context, page)
         check('pagina e backend operativi senza rete', page.evaluate('navigator.onLine===false'))
         report['first_environment'] = page.evaluate('MioCivIndexedDBLab.report().environment')
         check('database nuovo e vuoto', page.evaluate('(async()=> (await MioCivIndexedDBLab.read()).revision===0)()'))
@@ -92,12 +113,12 @@ try:
         page = context.pages[0] if context.pages else context.new_page()
         page.on('pageerror', lambda e: report['errors'].append(str(e)))
         open_file(page, first)
+        offline_reopened = offline_page(context, page)
         check('persistenza dopo chiusura e riapertura browser', read_exact(page, 'B', 2))
         other = context.new_page()
         other.on('pageerror', lambda e: report['errors'].append(str(e)))
         open_file(other, second)
-        context.set_offline(True)
-        other.wait_for_function('navigator.onLine===false', timeout=10000)
+        offline_second = offline_page(context, other)
         check('secondo HTML operativo senza rete', other.evaluate('navigator.onLine===false'))
         report['second_environment'] = other.evaluate('MioCivIndexedDBLab.report().environment')
         check('secondo HTML nella stessa cartella accede allo stesso database', read_exact(other, 'B', 2))
