@@ -23,6 +23,17 @@ with sync_playwright() as pw:
     page.wait_for_function('window.MioCivShell?.status().gameReady && window.MioCivShell.status().editorReady')
     game = page.frame(name='gameFrame')
     game.evaluate('window.catalogBefore=structuredClone(S.unifiedCatalog);window.techBefore=structuredClone(S.technologyCatalog)')
+    def physical_checkpoint(label):
+        import os,json
+        if os.environ.get('MIOCIV_SAVE02_FULL')!='1':return
+        disk=page.evaluate('async()=>JSON.parse(await MioCivSaveManager.exportPersistedAsync())')
+        live=game.evaluate('JSON.parse(JSON.stringify(S))')
+        def diff(a,b,p=''):
+            if isinstance(a,dict) and isinstance(b,dict):return [q for k in sorted(a.keys()|b.keys()) for q in (diff(a[k],b[k],p+'/'+k) if k in a and k in b else [p+'/'+k])]
+            return [] if a==b else [p or '/']
+        delta=diff(disk,live)
+        print('SAVE02C checkpoint '+json.dumps({'label':label,'differences':delta[:100]}),flush=True)
+        assert not delta,label+': '+str(delta[:30])
     def fresh():
         page.evaluate('MioCivSaveManager.useAsyncAdapter(null)')
         game.evaluate("""async () => {
@@ -188,8 +199,10 @@ with sync_playwright() as pw:
     }""")
     game.locator('[data-choice="0"]').click();blocked()
     check('seconda fase fallita conserva il primo commit riuscito', game.evaluate("!S.pending && S.regions.r1.wood===19 && S.eventLab.ledger['semi-dimenticati'].history.length===1"))
+    physical_checkpoint('primo commit conservato dopo errore')
     retry()
     check('retry seconda fase non ripete scelta o costo e conserva prompt semina', game.evaluate("!S.pending && S.regions.r1.wood===19 && S.sowingEventPrompt.amount===2 && S.eventLab.ledger['semi-dimenticati'].history.length===1"))
+    physical_checkpoint('retry seconda fase evento')
     fresh()
     game.evaluate("""(async()=>{S.pending={kind:'social',eventId:'stock-first-memory'};await saveAsync(true);return modalEvent()
 })()""")

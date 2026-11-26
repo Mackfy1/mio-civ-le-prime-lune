@@ -20,6 +20,17 @@ with sync_playwright() as pw:
     game=page.frame(name='gameFrame')
     game.evaluate('window.timeCatalog=structuredClone(S.unifiedCatalog);window.timeTech=structuredClone(S.technologyCatalog);window.trueRandom=Math.random')
     page.evaluate('window.localTimeBackend=MioCivSaveManager.backend()')
+    def physical_checkpoint(label):
+        import os,json
+        if os.environ.get('MIOCIV_SAVE02_FULL')!='1':return
+        disk=page.evaluate('async()=>JSON.parse(await MioCivSaveManager.exportPersistedAsync())')
+        live=game.evaluate('JSON.parse(JSON.stringify(S))')
+        def diff(a,b,p=''):
+            if isinstance(a,dict) and isinstance(b,dict):return [q for k in sorted(a.keys()|b.keys()) for q in (diff(a[k],b[k],p+'/'+k) if k in a and k in b else [p+'/'+k])]
+            return [] if a==b else [p or '/']
+        delta=diff(disk,live)
+        print('SAVE02C checkpoint '+json.dumps({'label':label,'differences':delta[:100]}),flush=True)
+        assert not delta,label+': '+str(delta[:30])
     def fresh():
         page.evaluate("""(async()=>{MioCivSaveManager.useAsyncAdapter(null);return MioCivSaveManager.useAsyncAdapter(localTimeBackend)
 })()""")
@@ -148,8 +159,10 @@ with sync_playwright() as pw:
     page.wait_for_function('MioCivSaveManager.status().blocked && !MioCivOperations.status().busy')
     snapshot=game.evaluate('JSON.stringify(S)');rolls=game.evaluate('rngCount')
     check('commit precedente confermato non annullato',game.evaluate("S.day===2 && S.eventLab.deferred[0].status==='done' && JSON.parse(SaveManager.readRaw()).eventLab.deferred[0].status==='done'"))
+    physical_checkpoint('primo commit conservato dopo errore')
     retry()
     check('recupero dopo commit precedente senza effetti doppi',game.evaluate('rngCount')==rolls and game.evaluate("S.eventLab.deferred.filter(x=>x.status==='done').length===1 && S.day===3"))
+    physical_checkpoint('retry dopo secondo commit')
     fresh();track(delayed=True)
     old=game.evaluate('S.priorities.caccia');game.locator('[data-p="caccia"]').select_option('4')
     check('direttiva reale prepara copia non pubblicata',game.evaluate('S.priorities.caccia')==old and game.evaluate('Operations.status().busy'))

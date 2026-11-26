@@ -7,6 +7,7 @@ on:
       - 'ModularizzazioneFase5/tools/audit_save02c_*.py'
       - 'ModularizzazioneFase5/tools/audit_save02_transactions.py'
       - 'ModularizzazioneFase5/src/**'
+      - 'ModularizzazioneFase5/tools/test_save01c23*.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [audit_save02_transactions.py, audit_save02c_invalid.py]
+        test: [audit_save02_transactions.py, audit_save02c_invalid.py, audit_save02c_callers.py, audit_save02c_views.py, test_save01c23a_async.py, test_save01c23b_time.py, test_save01c23c_dev.py]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -34,3 +35,4 @@ jobs:
         with:
           name: save02c-${{ matrix.test }}
           path: ModularizzazioneFase5/reports/save02c-*.json
+          if-no-files-found: ignore

@@ -9,3 +9,7 @@ Baseline: `1bdf8f4820c11707b2c31bde60343605e9ee06a5`. Stato: avviato, nessuna co
 | A09 | normalizeSave accede a extraction prima della guardia; loadAsync e importGame validano prima | Input null, array, primitivi, versione e territorio errati attraverso importGame; nessuna modifica o revisione |
 
 Primo lotto: estensione della matrice SAVE-02A tramite confronto integrale dello stato serializzato e ingressi invalidi del Gioco e del backup. Differenze non ignorate: classificare eventuali campi derivati prima di correggere. I percorsi multi-commit e la copertura universale dei chiamanti non sono ancora attestati. Nessun aggiornamento del bilanciamento, nessuna modifica preventiva al gioco. Non consolidare prima di SAVE-02D/E.
+
+## Primo lotto validato
+
+[Workflow 45832318092 PASS](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/45832318092), commit `4111c2ed42850ae8c3f48c02a30a2f5200d3f1da`: 36 sessioni integrali, 12 retry, 7 input invalidi. L'inizializzazione tardiva durante le viste è stata rilevata in tutte le fixture sintetiche e separata dal punto di partenza dei comandi; non è stata ignorata. A07 validato limitatamente ai 12 comandi; A09 nei sette casi. A10: mutazioni di consultazione da classificare su mondo ordinario; A11: checkpoint integrali nelle transazioni concatenate. A06: inventario chiamanti canonici, distinzione tra wrapper storici e ingressi operativi. Nessuna correzione runtime prima delle evidenze.

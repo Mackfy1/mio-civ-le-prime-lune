@@ -20,6 +20,17 @@ with sync_playwright() as pw:
     game=page.frame(name='gameFrame')
     game.evaluate('window.timeCatalog=structuredClone(S.unifiedCatalog);window.timeTech=structuredClone(S.technologyCatalog);window.trueRandom=Math.random')
     page.evaluate('window.localTimeBackend=MioCivSaveManager.backend()')
+    def physical_checkpoint(label):
+        import os,json
+        if os.environ.get('MIOCIV_SAVE02_FULL')!='1':return
+        disk=page.evaluate('async()=>JSON.parse(await MioCivSaveManager.exportPersistedAsync())')
+        live=game.evaluate('JSON.parse(JSON.stringify(S))')
+        def diff(a,b,p=''):
+            if isinstance(a,dict) and isinstance(b,dict):return [q for k in sorted(a.keys()|b.keys()) for q in (diff(a[k],b[k],p+'/'+k) if k in a and k in b else [p+'/'+k])]
+            return [] if a==b else [p or '/']
+        delta=diff(disk,live)
+        print('SAVE02C checkpoint '+json.dumps({'label':label,'differences':delta[:100]}),flush=True)
+        assert not delta,label+': '+str(delta[:30])
     def fresh():
         page.evaluate("""(async()=>{MioCivSaveManager.useAsyncAdapter(null);return MioCivSaveManager.useAsyncAdapter(localTimeBackend)
 })()""")
@@ -167,6 +178,7 @@ with sync_playwright() as pw:
     page.wait_for_function('MioCivSaveManager.status().blocked && !MioCivOperations.status().busy')
     check('commit agricolo intermedio fallito con direttiva pulita nel recupero',game.evaluate('JSON.stringify(S.regions.r1.local)===originalLocal && JSON.stringify(JSON.parse(SaveManager.emergency().raw).regions.r1.local)===originalLocal'))
     day=game.evaluate('JSON.parse(SaveManager.emergency().raw).day');assert game.evaluate('S.day')+1==day;retry();check('retry agricolo non ripete alba e non rende permanente la direttiva',game.evaluate('S.day')==day and game.evaluate('JSON.stringify(S.regions.r1.local)===originalLocal'))
+    physical_checkpoint('retry agricolo')
     crop();game.evaluate("()=>{window.realTickForFault=SocialEngine.tick;SocialEngine.tick=()=>{throw Error('Interruzione agricola controllata')};}")
     thrown=game.evaluate("MioCivEventTestV5.waitForAgriculturalHarvestAsync().then(()=>false,()=>true).finally(()=>{SocialEngine.tick=realTickForFault;})")
     check('eccezione agricola ripristina la direttiva',thrown and game.evaluate('JSON.stringify(S.regions.r1.local)===originalLocal && !Operations.status().busy'))
