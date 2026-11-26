@@ -1,2 +1,8 @@
 </script>
+<script>
+(function(){
+__MIOCIV_RESEARCH_MODEL_SOURCE__
+__MIOCIV_RESEARCH_UI_SOURCE__
+})();
+</script>
 </body></html>

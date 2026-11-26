@@ -32,7 +32,7 @@ jobs:
       - name: Test matematici e sintassi interfaccia
         run: |
           node Strumenti/LaboratorioRicerca/test.mjs
-          node --check Strumenti/LaboratorioRicerca/atlas-ui.js
+          node --check ModularizzazioneFase5/src/atlante/laboratorio/atlas-ui.js
       - name: Compila HTML DEV
         run: |
           python Strumenti/LaboratorioRicerca/build-atlas-dev.py --output "$RUNNER_TEMP/lab/MioCiv_Atlante_LAB_DEV.html"
