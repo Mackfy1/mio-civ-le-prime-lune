@@ -9,7 +9,7 @@ with sync_playwright() as pw:
     page.route('**/*', lambda route: route.fulfill(status=200, content_type='text/html; charset=utf-8', body=html)
                if route.request.url.startswith('http://127.0.0.1:') else route.abort())
     page.goto('http://127.0.0.1:8765/dev-salt.html', wait_until='commit')
-    page.wait_for_function('() => {try{const s=window.MioCivShell?.status();return s?.gameReady&&s?.editorReady;}catch(e){return false;}}', polling=100)
+    page.wait_for_function('() => {try{const s=window.MioCivShell?.status();return s?.gameReady&&s?.editorReady&&!window.MioCivOperations.status().busy;}catch(e){return false;}}', polling=100)
     game = page.frame(name='gameFrame')
     assert game
     result = game.evaluate("""async () => {
@@ -24,24 +24,24 @@ with sync_playwright() as pw:
       };
       const api=MioCivEventTestV5;
       await setup('salatura-primo-tentativo',2,10);
-      api.attemptNewScenario();
+      await api.attemptNewScenarioAsync();
       if(S.pending||S.eventLab.ledger['sale-sapore-nuovo']?.status!=='done')throw Error('Informazione iniziale assente '+JSON.stringify(S.devConfiguration));
       if(api.chainStatus().chain!=='salatura'||api.chainStatus().entry!=='salatura-osservazione')throw Error('Stato catena sbagliato');
       if(S.regions.r1.salt!==2||S.regions.r1.food!==10)throw Error('Informazione non neutrale');
       S.day++;
-      const next=api.openChainDecision();
+      const next=await api.openChainDecisionAsync();
       if(next.ok||S.pending||S.regions.r1.mealSaltExperience?.usedDays>0)throw Error('Esperienza creata dal preparatore');
       for(const [salt,food,word] of [[0,10,'sale solido'],[2,0,'alimento fresco']]){
         await setup('salatura-primo-tentativo',salt,food);
-        const blocked=api.attemptNewScenario();
+        const blocked=await api.attemptNewScenarioAsync();
         if(S.pending||!blocked.reason.includes(word)||S.regions.r1.salt!==salt||S.regions.r1.food!==food)
           throw Error('Requisito creato o diagnosi assente '+JSON.stringify(blocked));
       }
       await setup('salatura-primo-tentativo',2,10,'natural');
-      api.attemptNewScenario();
+      await api.attemptNewScenarioAsync();
       if(S.pending||api.chainStatus())throw Error('Preparazione nella modalità naturale');
       await setup('conservazione-alimenti-primo-tentativo',0,10);
-      const ordinary=api.attemptNewScenario();
+      const ordinary=await api.attemptNewScenarioAsync();
       if(S.devConfiguration.scenarioPreparation.eventId!=='conservazione-alimenti-primo-tentativo'||
          (S.pending&&S.pending.eventId!=='conservazione-alimenti-primo-tentativo'))throw Error('Bersaglio precedente perso '+JSON.stringify(ordinary));
       if(api.chainStatus().entry!=='conservazione-alimenti-primo-tentativo')throw Error('Stato precedente alterato');

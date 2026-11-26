@@ -1,5 +1,6 @@
 """Sei gruppi deterministici su professioni, fasi, coorti, edilizia e persistenza."""
 from playwright.sync_api import sync_playwright
+from browser_operation_wait import PERSISTENCE_TEST_JS
 from build import compile_html
 
 _, html = compile_html()
@@ -9,12 +10,13 @@ with sync_playwright() as pw:
     page.route('**/*', lambda route: route.fulfill(status=200, content_type='text/html; charset=utf-8', body=html)
                if route.request.url.startswith('http://127.0.0.1:') else route.abort())
     page.goto('http://127.0.0.1:8765/dev-salt.html', wait_until='commit')
-    page.wait_for_function('() => {try{const s=window.MioCivShell?.status();return s?.gameReady&&s?.editorReady;}catch(e){return false;}}', polling=100)
+    page.wait_for_function('() => {try{const s=window.MioCivShell?.status();return s?.gameReady&&s?.editorReady&&!window.MioCivOperations.status().busy;}catch(e){return false;}}', polling=100)
     game = page.frame(name='gameFrame')
     assert game
+    game.evaluate(PERSISTENCE_TEST_JS)
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
-    result=game.evaluate("""() => {
+    result=game.evaluate("""async () => {
       const check=(v,m)=>{if(!v)throw Error(m);},near=(a,b,m)=>check(Math.abs(a-b)<1e-7,m+': '+a+' / '+b);
       const catalog=S.unifiedCatalog,techs=S.technologyCatalog,e=SaltEvaporationEngine;
       const fresh=()=>{S=baseState('excel',null,'auto',40,true);S.unifiedCatalog=catalog;S.technologyCatalog=techs;S.origin.seen=true;mainMenuHide();closeModal();
@@ -66,7 +68,7 @@ with sync_playwright() as pw:
       S.priorities.produzione=2;S.priorities.costruzione=3;EquipmentEngine.setDirective(r.civ,'constructionPolicy','new',2);EquipmentEngine.setDirective(r.civ,'constructionPolicy','maintenance',1);S=normalizeSave(structuredClone(S));check(S.priorities.produzione===2&&S.priorities.costruzione===3,'Priorità perse');check(EquipmentEngine.setting(S.regions[r.id].civ,'constructionPolicy','maintenance')===1,'Politica persa');
       check(UnifiedWorkContract514.activities.length===9,'Contratto non esteso');check(WorkMetricsEngine.keys.includes('produzione')&&WorkMetricsEngine.keys.includes('costruzione'),'Metriche non estese');
       showDirective('produzione');check(document.querySelectorAll('#overlay .mc-salt-production').length===2,'Direttiva Produzione mancante');
-      showDirective('costruzione');let policy=document.querySelector('[data-internal-section=constructionPolicy][data-internal-key=maintenance]');policy.value='1';policy.dispatchEvent(new Event('change',{bubbles:true}));check(EquipmentEngine.globalSetting('constructionPolicy','maintenance')===1,'Controllo manutenzione non applicato');
+      showDirective('costruzione');let policy=document.querySelector('[data-internal-section=constructionPolicy][data-internal-key=maintenance]');policy.value='1';policy.dispatchEvent(new Event('change',{bubbles:true}));await window.waitForMioCivOperation();check(EquipmentEngine.globalSetting('constructionPolicy','maintenance')===1,'Controllo manutenzione non applicato');
       showDirective('estrazione');check(!document.querySelector('#overlay .mc-salt-production'),'Produzione rimasta in Estrazione');
       return {groups:6,professions:9,fire:'3 lavoro / .8 legna, fasi e pause',sun:'1 + .2 lavoro, 10 albe',construction:'budget separati e manutenzione pagata',cohorts:'consuetudini e bilanci',persistence:'due regioni e stato parziale'};
     }""")

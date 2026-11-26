@@ -2,6 +2,7 @@
 from pathlib import Path
 import json,tempfile
 from playwright.sync_api import sync_playwright
+from browser_operation_wait import PERSISTENCE_TEST_JS
 from build import compile_html
 
 _,html=compile_html()
@@ -14,17 +15,20 @@ with sync_playwright() as pw:
     page.route('**/*',lambda route:route.fulfill(status=200,content_type='text/html; charset=utf-8',body=html)
                if route.request.url.startswith('http://127.0.0.1:') else route.abort())
     page.goto('http://127.0.0.1:8765/natural.html',wait_until='commit')
-    page.wait_for_function('() => {try{const s=MioCivShell.status();return s.gameReady&&s.editorReady;}catch(e){return false;}}',polling=100)
+    page.wait_for_function('() => {try{const s=MioCivShell.status();return s.gameReady&&s.editorReady&&!window.MioCivOperations.status().busy;}catch(e){return false;}}',polling=100)
     game=page.frame(name='gameFrame')
     assert game
+    game.evaluate(PERSISTENCE_TEST_JS)
     # Uniform PRNG for reproducible ordinary draws; no probability or outcome replaced.
     game.evaluate("""() => {let seed=20261106;Math.random=()=>{seed=(seed+0x6D2B79F5)>>>0;let t=seed;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}""")
     game.get_by_role('button',name='Nuova partita',exact=True).click()
     game.locator('#worldSeed').fill('RICERCA02-PASTI-NATURALE-20261106')
     game.get_by_role('button',name='Genera nuova partita',exact=True).click()
+    game.evaluate('window.waitForMioCivOperation()')
     decisions=[]
     for step in range(700):
-        result=game.evaluate("""() => {
+        result=game.evaluate("""async () => {
+          await window.waitForMioCivOperation();
           const visible=e=>e&&e.getClientRects().length;
           if(S.day>=121||populations()<=0)return {stop:true};
           const tutorial=document.getElementById('tutorialSkip');if(visible(tutorial)){tutorial.click();return {action:'tutorial-skip'};}
@@ -40,14 +44,15 @@ with sync_playwright() as pw:
           const chosen=(harmless>=0?buttons.find(b=>Number(b.dataset.choice)===harmless):null)||buttons[0];
           if(!chosen)throw Error('Nessuna scelta praticabile '+JSON.stringify(S.pending));
           const id=S.pending.eventId,day=S.day,label=chosen.querySelector('strong')?.textContent;
-          chosen.click();
-          if(S.pending?.eventId===id){const defer=document.querySelector('[data-trial-defer]');if(visible(defer))defer.click();else throw Error('Scelta bloccata '+id+' '+document.getElementById('toast').textContent);}
+          chosen.click();await window.waitForMioCivOperation();
+          if(S.pending?.eventId===id){const defer=document.querySelector('[data-trial-defer]');if(visible(defer)){defer.click();await window.waitForMioCivOperation();}else throw Error('Scelta bloccata '+id+' '+document.getElementById('toast').textContent);}
           return {action:'choice',id,day,label};
         }""")
         if result.get('action') in ('choice','ack'):
             decisions.append(result)
         if result.get('stop'):
             break
+    game.evaluate('window.waitForMioCivOperation()')
     final=game.evaluate("""() => ({day:S.day,population:populations(),dev:S.devMode===true,seed:S.world.seed,
       regions:Object.values(S.regions).filter(r=>r.pop>0).map(r=>({id:r.id,pop:r.pop,food:r.food,salt:r.salt||0,uses:r.mealSaltExperience?.usedDays||0})),
       pending:S.pending?.eventId||null,information:S.eventLab.ledger['sale-sapore-nuovo']?.status||null,

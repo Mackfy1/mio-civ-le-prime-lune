@@ -4,6 +4,7 @@ on:
     branches: [candidate/save02-audit-compatibilita]
     paths:
       - '.github/workflows/save02-residual.yml'
+      - 'ModularizzazioneFase5/tools/test_*.py'
   workflow_dispatch:
 permissions:
   contents: read
