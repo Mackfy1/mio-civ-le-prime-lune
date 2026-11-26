@@ -18,12 +18,14 @@ with sync_playwright() as pw:
     page.goto('http://127.0.0.1/territorio',wait_until='commit')
     page.wait_for_function('window.MioCivShell?.status().gameReady && window.MioCivShell.status().editorReady && !MioCivOperations.status().busy')
     game=page.frame(name='gameFrame')
-    game.evaluate("""async()=>{const events=structuredClone(S.unifiedCatalog),tech=structuredClone(S.technologyCatalog);pause();S=baseState('excel');S.speed=0;S.unifiedCatalog=events;S.technologyCatalog=tech;S.origin.seen=true;ui.decisionChainActive=false;ui.previousSpeed=null;ui.resumeOnClose=false;ui.reportOpen=false;mainMenuHide();closeModal();MetricsEngine.capture();await saveAsync(true);renderAll();}""")
+    # Fixture iniziale normalizzata, origine già vista/attivata: nessuna campagna naturale.
+    game.evaluate("""async()=>{const events=structuredClone(S.unifiedCatalog),tech=structuredClone(S.technologyCatalog);pause();S=baseState('excel');S.speed=0;S.unifiedCatalog=events;S.technologyCatalog=tech;S=normalizeSave(S);S.origin.seen=true;S.origin.activated=true;ui.decisionChainActive=false;ui.previousSpeed=null;ui.resumeOnClose=false;ui.reportOpen=false;mainMenuHide();closeModal();MetricsEngine.capture();await saveAsync(true);renderAll();}""")
     assert game.evaluate("SaveManager.status().backend==='indexedDB'")
+    revision=page.evaluate('MioCivSaveManager.status().authority.session.revision')
     target=game.evaluate("Object.keys(S.regions).find(id=>S.regions[id].known===0&&canExplore(id))||Object.keys(S.regions).find(id=>canExplore(id))")
     assert target,'Nessuna regione esplorabile nella fixture'
     game.evaluate("(id)=>focusRegion(id,1)",target)
-    region=game.locator('.region-group[data-region="'+target+'"]')
+    region=game.locator('.region-group[data-region="'+target+'"] .region-shape')
     region.click(button='right')
     game.locator('#contextMenu').wait_for(state='visible')
     checks.append('menu contestuale')
@@ -39,13 +41,27 @@ with sync_playwright() as pw:
     game.locator('#contextMenu [data-action="explore"]').click()
     game.locator('#crewExp').wait_for(state='visible')
     checks.append('esplorazione dal menu')
+    assert page.evaluate('MioCivSaveManager.status().authority.session.revision') == revision
+    checks.append('navigazione senza scritture della partita')
     game.locator('#supplyExp').select_option('nessuna')
     before=game.evaluate('S.expeditions.length')
+    populations=game.evaluate('Object.fromEntries(Object.entries(S.regions).map(([id,r])=>[id,r.pop]))')
     game.locator('#startExpedition').click()
     game.wait_for_function("(n)=>!Operations.status().busy&&S.expeditions.length===n+1",arg=before)
-    assert game.evaluate("JSON.parse(SaveManager.readRaw()).expeditions.length") == before+1
-    assert game.evaluate("S.expeditions.at(-1).region")==target
+    persisted=page.evaluate('MioCivSaveManager.exportPersistedAsync().then(JSON.parse)')
+    expedition=game.evaluate('S.expeditions.at(-1)')
+    assert persisted['expeditions']==game.evaluate('S.expeditions')
+    assert len(persisted['expeditions'])==before+1 and expedition['region']==target
+    assert persisted['regions'][expedition['from']]['pop']==populations[expedition['from']]-expedition['crew']
+    assert page.evaluate('MioCivSaveManager.status().authority.session.revision') == revision+1
+    assert page.evaluate('localStorage.getItem(MioCivSaveManager.key)===null')
     checks.append('partenza e persistenza')
+    page.reload(wait_until='commit')
+    page.wait_for_function('window.MioCivShell?.status().gameReady && window.MioCivShell.status().editorReady && !MioCivOperations.status().busy')
+    game=page.frame(name='gameFrame')
+    assert game.evaluate('S.expeditions')==persisted['expeditions']
+    assert page.evaluate('MioCivSaveManager.status().authority.session.revision') == revision+1
+    checks.append('ricaricamento IndexedDB senza duplicazioni')
     assert not errors,errors
     checks.append('nessun errore JavaScript')
     browser.close()
