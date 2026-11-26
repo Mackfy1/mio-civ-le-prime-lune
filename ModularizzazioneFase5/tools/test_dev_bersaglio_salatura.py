@@ -1,5 +1,6 @@
 """Selezione DEV mirata; nessuna progressione di tentativi o alba economica."""
 from playwright.sync_api import sync_playwright
+from browser_operation_wait import PERSISTENCE_TEST_JS
 from build import compile_html
 
 _, html = compile_html()
@@ -12,6 +13,7 @@ with sync_playwright() as pw:
     page.wait_for_function('() => {try{const s=window.MioCivShell?.status();return s?.gameReady&&s?.editorReady&&!window.MioCivOperations.status().busy;}catch(e){return false;}}', polling=100)
     game = page.frame(name='gameFrame')
     assert game
+    game.evaluate(PERSISTENCE_TEST_JS)
     result = game.evaluate("""async () => {
       const catalog=S.unifiedCatalog;
       const setup=(id,salt,food,mode='prepared')=>{
@@ -23,9 +25,19 @@ with sync_playwright() as pw:
         FoodLotEngine.sync(r);S.eventLab.enabled=true;mainMenuHide();closeModal();
       };
       const api=MioCivEventTestV5;
+      const verifyPersisted=async label=>{
+        const disk=await window.readMioCivPersisted();
+        for(const key of ['devConfiguration','pending','eventLab','regions','day']){
+          if(JSON.stringify(disk[key])!==JSON.stringify(S[key]))throw Error(label+': RAM/IDB divergenti: '+key);
+        }
+      };
       await setup('salatura-primo-tentativo',2,10);
       await api.attemptNewScenarioAsync();
-      if(S.pending||S.eventLab.ledger['sale-sapore-nuovo']?.status!=='done')throw Error('Informazione iniziale assente '+JSON.stringify(S.devConfiguration));
+      await verifyPersisted('Attivazione salatura');
+      if(S.pending?.eventId!=='sale-sapore-nuovo'||!S.pending.information||S.eventLab.ledger['sale-sapore-nuovo']?.status!=='done')throw Error('Informazione iniziale assente '+JSON.stringify(S.devConfiguration));
+      if(!await acknowledgeDiscoveryAsync())throw Error('Presa visione preambolo fallita');
+      await verifyPersisted('Presa visione salatura');
+      if(S.pending)throw Error('Informazione non chiusa');
       if(api.chainStatus().chain!=='salatura'||api.chainStatus().entry!=='salatura-osservazione')throw Error('Stato catena sbagliato');
       if(S.regions.r1.salt!==2||S.regions.r1.food!==10)throw Error('Informazione non neutrale');
       S.day++;
