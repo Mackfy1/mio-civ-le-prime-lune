@@ -71,18 +71,20 @@ const ProjectCenter={
   const {technology,authorized,progress}=entry,cfg=TechnologyEngine.progressive.configs[technology];
   const regions=Object.values(S.regions||{}).filter(r=>r.pop>0);
   const histories=regions.map(r=>({r,history:this.researchHistory(r,technology)}));
-  const worked=histories.some(x=>x.history.worked);
   const ready=authorized&&TechnologyEngine.progressive.prerequisites(technology,S);
-  const status=!authorized?'In attesa di autorizzazione o ripresa':!ready?'Autorizzata, in attesa delle conoscenze necessarie':worked?'Autorizzata · prove svolte nell’ultima alba':'Autorizzata · in attesa di lavoro effettivo';
+  const status=!authorized?'In attesa di autorizzazione o ripresa':!ready?'Autorizzata, in attesa delle conoscenze necessarie':regions.some(r=>!this.researchCurrentConditions(r).length)?'Autorizzata · condizioni disponibili':'Autorizzata · ostacolata';
   let html='<div class="notice" data-progressive-project="'+esc(technology)+'"><strong>'+esc(cfg.label)+'</strong><p>Ricerca progressiva</p><p>La comunità approfondisce le osservazioni su come rendere le proprie strutture più resistenti. Le prove richiedono il lavoro dei costruttori e materiali disponibili.</p><p><strong>Stato:</strong> '+esc(status)+'.</p>';
   if(!authorized)html+='<p>Le osservazioni e i progressi già acquisiti sono conservati. La ricerca non consuma lavoro o risorse finché resta in attesa.</p>';
   if(!regions.length)html+='<p>Nessuna comunità risiede attualmente in un campo.</p>';
-  if(authorized){
-   html+=histories.map(({r,history})=>{
-    const reasons=this.researchCurrentConditions(r);
-    return '<div class="region-block"><strong>'+esc(this.regionLabel(r))+'</strong><p>'+esc(history.text)+'</p><p><strong>Condizioni attuali:</strong> '+esc(reasons.length?reasons.join(' '):'Legname, materiali e persone disponibili; il lavoro effettivo dipende dalle altre necessità della comunità.')+'</p>'+
-     (S.settings.technical&&history.paid?'<p class="option-desc">Ultima alba: lavoro '+fmt(history.paid.work,2)+' · legname '+fmt(history.paid.wood,2)+' · materiali '+fmt(history.paid.material,2)+'.</p>':'')+'</div>';
-   }).join('');
+  if(authorized&&ready){
+   const conditions=histories.map(({r,history})=>({r,history,reasons:this.researchCurrentConditions(r)}));
+   const eligible=conditions.filter(x=>!x.reasons.length).length;
+   html+='<p><strong>Condizioni attuali:</strong> '+esc(eligible+' territori idonei · '+(conditions.length-eligible)+' con impedimenti. L’idoneità non garantisce lavoro effettivo.')+'</p>';
+   if(conditions.length)html+='<details><summary>Condizioni nei territori</summary>'+conditions.map(({r,history,reasons})=>{
+    const historical=S.settings.technical?'<details><summary>Registrazioni tecniche</summary><p>'+esc(history.text)+'</p>'+
+      (history.paid?'<p>Alba '+esc(String(S.day))+' · lavoro '+fmt(history.paid.work,2)+' · legname '+fmt(history.paid.wood,2)+' · materiali '+fmt(history.paid.material,2)+'.</p>':'')+'</details>':'';
+    return '<div class="region-block"><strong>'+esc(this.regionLabel(r))+'</strong><p>'+esc(reasons.length?reasons.join(' '):'Nessun impedimento rilevato.')+'</p>'+historical+'</div>';
+   }).join('')+'</details>';
   }
   if(S.settings.technical&&progress)html+='<details><summary>Diagnostica tecnica</summary><p>Progresso da prove: '+fmt(progress.paidProgress||0,3)+' · lavoro complessivo: '+fmt(progress.totalWork||0,2)+' · legname: '+fmt(progress.totalWood||0,2)+' · materiali: '+fmt(progress.totalMaterial||0,2)+'.</p></details>';
   return html+'<div class="modal-actions"><button class="'+(authorized?'btn-outline':'btn-main')+'" data-project-research="'+esc(technology)+'" data-project-research-enable="'+(authorized?'0':'1')+'" '+(S.pending?'disabled':'')+'>'+(authorized?'Sospendi ricerca':'Autorizza / riprendi ricerca')+'</button></div></div>';
