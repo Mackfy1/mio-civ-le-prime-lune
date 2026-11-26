@@ -113,3 +113,13 @@ Esito: primo lotto SAVE-02B validato, audit globale e classificazione degli altr
 | test_save01c1_indexeddb.py | Backend isolato file:// e profilo persistente, non integrazione runtime; eseguire come evidenza specialistica, non sostituisce test C.2.6. |
 
 Nuovo workflow SAVE-02B residual: dieci job indipendenti, nessuna modifica ai test originali prima della raccolta. Il wrapper esatto test_salatura_popup.py è classificato per equivalenza strutturale; il suo target resta nel workflow mirato. Nessuna asserzione saltata nei dieci job. Esiti da acquisire.
+
+## SAVE-02B — chiusura definitiva
+
+Baseline validato: `1bdf8f4820c11707b2c31bde60343605e9ee06a5`.
+- [Compatibilità 6/6 PASS](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/45825974435).
+- [Residui 10/10 PASS](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/45825974553).
+- [Transazioni 36/36 PASS](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/45825974488).
+- [Inventario statico PASS](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/45825974584).
+
+17 test classificati: 16 eseguiti con successo, un alias esatto (test_salatura_popup.py). A01/A03 chiusi; A02 chiuso per i 17 test Fase 5, non per l'applicabilità storica generale; A04/A05 chiusi per i test migrati, non per tutti i possibili chiamanti. Nessuna modifica al runtime, catalogo o manifest. I due preparatori DEV sono stati validati senza correzioni funzionali: fixture normalizzata e zero differenze RAM/IDB nei cinque campi verificati; nuova partita naturale effettiva all'alba 1, zero familiarità e nessun adattatore. Confronto storico evaporazione: otto sostituzioni esatte di persistenza, resto invariato. SAVE-01C.1: 34 controlli PASS, Chromium 141, file://, sandbox attiva, namespace di rete isolato su Ubuntu 22.04; navigator.onLine osservato ma non usato come prova dell'isolamento nel runner. Nessuna protezione disabilitata. A06/A07/A09 trasferiti a SAVE-02C. SAVE-02D/E ancora aperti. Non consolidato in main.

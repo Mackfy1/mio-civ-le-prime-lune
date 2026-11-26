@@ -1,5 +1,6 @@
 """SAVE-02A: diagnostic matrix on real UI and authoritative IndexedDB."""
-import json, traceback
+import json, traceback, os
+FULL=os.environ.get('MIOCIV_SAVE02_FULL')=='1'
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from build import compile_html
@@ -60,6 +61,17 @@ with sync_playwright() as pw:
                 revision=lambda:page.evaluate('MioCivSaveManager.status().authority.session.revision')
                 old=live();raw_before=disk();rev=revision()
                 require(project(raw_before)==old,'fixture RAM/IDB incoerente')
+                def full_compare(a,b,label):
+                    if not FULL:return
+                    def diff(x,y,p=''):
+                        if type(x)!=type(y):return [p or '/']
+                        if isinstance(x,dict):return [q for k in sorted(x.keys()|y.keys()) for q in (diff(x[k],y[k],p+'/'+k) if k in x and k in y else [p+'/'+k])]
+                        if isinstance(x,list):return ([p+'/length'] if len(x)!=len(y) else [])+[q for i,(u,v) in enumerate(zip(x,y)) for q in diff(u,v,p+'/'+str(i))]
+                        return [] if x==y else [p or '/']
+                    delta=diff(a,b)
+                    row.setdefault('full_state',{})[label]=delta[:100]
+                    require(not delta,label+': RAM/IDB divergenti '+str(delta[:30]))
+                full_compare(raw_before,g.evaluate('JSON.parse(JSON.stringify(S))'),'before')
                 require(wanted=='@changed' or old!=wanted,'fixture non modifica il valore')
                 page.evaluate("""mode=>{
                   const b=MioCivSaveManager.backend();window.auditWrites=[];window.auditRelease=null;
@@ -108,6 +120,7 @@ with sync_playwright() as pw:
                 after=live();persisted=disk()
                 require(after!=old if wanted=='@changed' else after==wanted, f'effetto inatteso: {old!r} -> {after!r}, atteso {wanted!r}')
                 require(project(persisted)==after,'RAM/IDB divergenti')
+                full_compare(persisted,g.evaluate('JSON.parse(JSON.stringify(S))'),'after')
                 require(revision()==rev+1,'numero revisioni diverso da uno')
                 require(page.evaluate('auditWrites.length')==1,'scritture comando duplicate')
                 require(not errors,'errori JavaScript: '+str(errors))
@@ -118,7 +131,7 @@ with sync_playwright() as pw:
                 ctx.close()
                 print(json.dumps(row,ensure_ascii=False),flush=True)
     browser.close()
-out=Path(__file__).resolve().parents[1]/'reports'/'save02-transactions.json'
+out=Path(__file__).resolve().parents[1]/'reports'/('save02c-full-state.json' if FULL else 'save02-transactions.json')
 out.parent.mkdir(exist_ok=True);out.write_text(json.dumps(results,ensure_ascii=False,indent=2))
 print('SAVE02:',sum(r['status']=='PASS' for r in results),'/',len(results),'independent runs')
 if any(r['status']!='PASS' for r in results):raise SystemExit(1)
