@@ -37,7 +37,7 @@ with sync_playwright() as pw:
  return !S.pending;};
  for(let i=0;i<1200;i++){
   if(!await decide())return {seed,stop:'decision-not-resolved',day:S.day,pending:S.pending,log};
-  if(TechnologyEngine.available(id)&&!opened){opened=S.day;TechnologyEngine.authorize(id,true);authorized=S.day;log.push({day:S.day,action:'Autorizza studio in Costruzione'});}
+  if(TechnologyEngine.available(id)&&!opened){opened=S.day;if(!await OrdinaryCommands.run('progetto-ricerca',()=>ProjectCenter.researchAuthorizationFlow(id,true)))throw Error('Autorizzazione ricerca non riuscita');authorized=S.day;log.push({day:S.day,action:'Autorizza studio in Progetti'});}
   const food=Object.values(S.regions).reduce((a,r)=>a+r.food,0),total=populations();
   // React through the ordinary priority controls as stocks decline.
   if(food<total*3){S.priorities.raccolta=1;S.priorities.caccia=1;S.priorities.artigianato=4;S.priorities.estrazione=4;S.priorities.costruzione=4;}

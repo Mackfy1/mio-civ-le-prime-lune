@@ -32,7 +32,66 @@ const ProjectCenter={
   }
   completed.sort((a,b)=>(Number(b.attempt.completedDay)||0)-(Number(a.attempt.completedDay)||0));
   const acquired=Object.entries(state.technologyProgress||{}).filter(([,t])=>t?.discovered===true).map(([technology,t])=>({technology,day:t.discoveredDay??null}));
-  return {active,suspended,decisions,attempts,completed,acquired};
+  const progressive=Object.keys(TechnologyEngine.progressive.configs).flatMap(technology=>{
+   const t=state.technologyProgress?.[technology];return t?.experimentAvailable&&!t.discovered?[{technology,authorized:t.experimentEnabled===true,progress:t.progressive||null}]:[];
+  });
+  return {active,suspended,decisions,attempts,completed,acquired,progressive};
+ },
+ // Le ricerche progressive sono progetti della comunità, non singole prove o nuove decisioni.
+ researchCurrentConditions(region){
+  const reasons=[];
+  if(!(Number(region.wood)>1e-9))reasons.push('Manca il legname necessario.');
+  if(!(Number(region.material)-Number(region.animalMaterial||0)>1e-9))reasons.push('Mancano materiali adatti, diversi da quelli animali.');
+  if(!EconomicVBA.priority(effectivePriorities(region.id).costruzione))reasons.push('La professione Costruzione è inattiva nelle direttive.');
+  const rule=WorkCustom.rule('costruzione');
+  if(rule==='nessuno')reasons.push('La consuetudine impedisce di svolgere lavori di costruzione.');
+  else if(region.civ){
+   const copy=structuredClone(region.civ),work=CivEngine.workers(copy);
+   if(!(work>1e-9))reasons.push('Nessun abitante dispone attualmente di forze per lavorare.');
+   else if(rule!=='tutti'&&!WorkCohorts.groups(copy,work).some(g=>g.capacity>1e-9&&WorkCustom.allows('costruzione',g.sex)))reasons.push('Nessun lavoratore idoneo secondo la consuetudine attuale.');
+  }
+  return reasons;
+ },
+ researchHistory(region,technology){
+  const last=region.civ?.last;
+  const record=last?.lastAlba===S.day?last.constructionDetails?.research:null;
+  const paid=record?.results?.find(x=>x.id===technology),input=record?.inputs?.[technology];
+  if(Number(paid?.work)>1e-9)return {worked:true,text:'Nell’ultima alba i costruttori hanno svolto nuove prove.',paid};
+  if(!input)return {worked:false,text:'Non ci sono ancora osservazioni sul lavoro di questa ricerca nell’ultima alba.'};
+  if(!input.authorized)return {worked:false,text:'Nell’ultima alba la ricerca non era autorizzata.'};
+  if(!input.prerequisites)return {worked:false,text:'Nell’ultima alba non erano riunite le conoscenze necessarie.'};
+  const missing=[];
+  if(!(input.woodAvailable>1e-9))missing.push('legname');
+  if(!(input.materialAvailable>1e-9))missing.push('materiali adatti');
+  if(missing.length)return {worked:false,text:'Al momento delle prove, nell’ultima alba, mancavano: '+missing.join(' e ')+'.'};
+  if(!(input.workAvailable>1e-9))return {worked:false,text:'Nell’ultima alba nessun costruttore ha potuto dedicare lavoro alle prove.'};
+  return {worked:false,text:'Nell’ultima alba non risultano prove svolte, benché fossero disponibili lavoro e materiali.'};
+ },
+ researchCard(entry){
+  const {technology,authorized,progress}=entry,cfg=TechnologyEngine.progressive.configs[technology];
+  const regions=Object.values(S.regions||{}).filter(r=>r.pop>0);
+  const histories=regions.map(r=>({r,history:this.researchHistory(r,technology)}));
+  const worked=histories.some(x=>x.history.worked);
+  const ready=authorized&&TechnologyEngine.progressive.prerequisites(technology,S);
+  const status=!authorized?'In attesa di autorizzazione o ripresa':!ready?'Autorizzata, in attesa delle conoscenze necessarie':worked?'Autorizzata · prove svolte nell’ultima alba':'Autorizzata · in attesa di lavoro effettivo';
+  let html='<div class="notice" data-progressive-project="'+esc(technology)+'"><strong>'+esc(cfg.label)+'</strong><p>Ricerca progressiva</p><p>La comunità approfondisce le osservazioni su come rendere le proprie strutture più resistenti. Le prove richiedono il lavoro dei costruttori e materiali disponibili.</p><p><strong>Stato:</strong> '+esc(status)+'.</p>';
+  if(!authorized)html+='<p>Le osservazioni e i progressi già acquisiti sono conservati. La ricerca non consuma lavoro o risorse finché resta in attesa.</p>';
+  if(!regions.length)html+='<p>Nessuna comunità risiede attualmente in un campo.</p>';
+  if(authorized){
+   html+=histories.map(({r,history})=>{
+    const reasons=this.researchCurrentConditions(r);
+    return '<div class="region-block"><strong>'+esc(this.regionLabel(r))+'</strong><p>'+esc(history.text)+'</p><p><strong>Condizioni attuali:</strong> '+esc(reasons.length?reasons.join(' '):'Legname, materiali e persone disponibili; il lavoro effettivo dipende dalle altre necessità della comunità.')+'</p>'+
+     (S.settings.technical&&history.paid?'<p class="option-desc">Ultima alba: lavoro '+fmt(history.paid.work,2)+' · legname '+fmt(history.paid.wood,2)+' · materiali '+fmt(history.paid.material,2)+'.</p>':'')+'</div>';
+   }).join('');
+  }
+  if(S.settings.technical&&progress)html+='<details><summary>Diagnostica tecnica</summary><p>Progresso da prove: '+fmt(progress.paidProgress||0,3)+' · lavoro complessivo: '+fmt(progress.totalWork||0,2)+' · legname: '+fmt(progress.totalWood||0,2)+' · materiali: '+fmt(progress.totalMaterial||0,2)+'.</p></details>';
+  return html+'<div class="modal-actions"><button class="'+(authorized?'btn-outline':'btn-main')+'" data-project-research="'+esc(technology)+'" data-project-research-enable="'+(authorized?'0':'1')+'" '+(S.pending?'disabled':'')+'>'+(authorized?'Sospendi ricerca':'Autorizza / riprendi ricerca')+'</button></div></div>';
+ },
+ *researchAuthorizationFlow(technology,enabled){
+  const t=S.technologyProgress?.[technology];
+  if(S.pending||!TechnologyEngine.progressive.configs[technology]||!t?.experimentAvailable||t.discovered||t.experimentEnabled===enabled)return false;
+  if(!TechnologyEngine.authorize(technology,enabled))return false;
+  return yield* ordinarySaveFlow();
  },
  technologyLabel(key){if(key==='evaporazione-sale'&&!SaltEvaporationEngine.known())return 'Prove sull’acqua salmastra';return ({'salatura-alimenti':'Prove con il sale','cucitura-pelli':'Unione delle pelli','depositi-dedicati':'Conservazione nei depositi','conservazione-alimenti':'Conservazione degli alimenti','prime-abitazioni':'Prime abitazioni','ripari-durevoli':'Ripari durevoli'})[key]||TechnologyEngine.definitions[key]?.name||'Conoscenza acquisita';},
  discoveryCard(entry){
@@ -43,7 +102,8 @@ const ProjectCenter={
    essiccazione:'Dopo prove ripetute, la comunità ha imparato a conservare alcuni alimenti lasciandoli asciugare. La conoscenza viene ora tramandata.',
    affumicatura:'Dopo prove ripetute presso il focolare, la comunità ha imparato a conservare alcuni alimenti con il fumo. La conoscenza viene ora tramandata.',
    salatura:'Dopo prove ripetute, la comunità ha imparato a usare il sale per custodire alcune provviste. La conoscenza viene ora tramandata.',
-   fermentazione:'Dopo aver osservato e confrontato le trasformazioni dei campioni, la comunità ha imparato a conservare alcuni alimenti nei contenitori. La conoscenza viene ora tramandata.'
+   fermentazione:'Dopo aver osservato e confrontato le trasformazioni dei campioni, la comunità ha imparato a conservare alcuni alimenti nei contenitori. La conoscenza viene ora tramandata.',
+   'prime-abitazioni':'Le prove dei costruttori hanno permesso alla comunità di imparare a costruire le prime abitazioni. Questa conoscenza può ora essere messa in pratica e tramandata.'
   };
   const title=event?.title||this.technologyLabel(entry.technology);
   const story=stories[entry.technology]||'Le esperienze della comunità hanno dato forma a un nuovo sapere, che può ora essere messo in pratica e tramandato.';
@@ -280,11 +340,13 @@ const ProjectCenter={
  },
  // Testi descrittivi prudenti: gli identificativi tecnici delle osservazioni non sono racconti conosciuti dalla comunita'.
  show(tab='active'){
-  const data=this.snapshot(),active=data.active,suspended=data.suspended,done=data.decisions;
-  const tabs=[['active','In corso',active.length+data.attempts.length],['suspended','In attesa',suspended.length],['completed','Conclusi',data.completed.length+done.length+data.acquired.length]];
+  const data=this.snapshot(),active=data.active,suspended=data.suspended,done=data.decisions,ongoing=data.progressive.filter(x=>x.authorized),waiting=data.progressive.filter(x=>!x.authorized);
+  const tabs=[['active','In corso',active.length+data.attempts.length+ongoing.length],['suspended','In attesa',suspended.length+waiting.length],['completed','Conclusi',data.completed.length+done.length+data.acquired.length]];
   let h='<div class="modal-actions">'+tabs.map(([id,label,n])=>`<button class="${tab===id?'btn-main':'btn-outline'}" data-project-tab="${id}">${esc(label)} (${n})</button>`).join('')+'</div>';
   if(tab==='active'){
    h+='<p>Le decisioni ancora aperte e gli esperimenti realmente avviati sono distinti. Il tempo e il lavoro sono gestiti dal motore.</p>';
+   if(ongoing.length)h+='<h3>Ricerche progressive</h3>'+ongoing.map(x=>this.researchCard(x)).join('');
+   if(waiting.length)h+='<p>Una o più ricerche attendono autorizzazione o ripresa nella scheda In attesa.</p>';
    if(data.attempts.length){h+='<h3>Esperimenti in corso</h3>';
     h+=data.attempts.map(({region,technology,attempt})=>{
      const w=Math.max(0,Number(attempt.workDone)||0),req=Math.max(0,Number(attempt.workRequired)||0);
@@ -299,10 +361,11 @@ const ProjectCenter={
     return `<div class="notice"><strong>${esc(ev.title)}</strong><p>${esc(ev.text)}</p><p>${esc(this.contextRegion(p))} · Ipotesi aperta all'alba ${esc(String(p.startedDay??'?'))}.</p>`+
      '<button class="btn-main" data-project-open="'+i+'">Apri la decisione</button></div>';
    }).join('');
-   if(!active.length&&!data.attempts.length)h+='<p>Nessuna sperimentazione in corso.</p>';
+   if(!active.length&&!data.attempts.length&&!ongoing.length)h+='<p>Nessuna sperimentazione in corso.</p>';
   }else if(tab==='suspended'){
-   h+='<p>Riprendere riapre la decisione con tutte le opzioni. La sospensione non consuma materiali.</p>';
-   h+=suspended.map(x=>{const idx=(S.suspendedTrials||[]).indexOf(x),e=this.record(x);return `<div class="notice"><strong>${esc(e?.title||x.eventId)}</strong><p>${esc(this.contextRegion(x))} · rimandato all’alba ${esc(String(x.suspendedDay??'?'))}</p><p>La comunità attende prima di scegliere una prova.</p><p><strong>Stato</strong> In attesa di una decisione</p><div class="modal-actions"><button class="btn-main" data-project-resume="${idx}" ${S.pending?'disabled':''}>Riprendi</button><button class="btn-outline" data-project-abandon="${idx}" ${S.pending?'disabled':''}>Abbandona</button></div></div>`;}).join('')||'<p>Nessuna prova sospesa.</p>';
+   if(waiting.length)h+='<h3>Ricerche progressive in attesa</h3>'+waiting.map(x=>this.researchCard(x)).join('');
+   if(suspended.length)h+='<p>Riprendere riapre la decisione con tutte le opzioni. La sospensione non consuma materiali.</p>';
+   h+=suspended.map(x=>{const idx=(S.suspendedTrials||[]).indexOf(x),e=this.record(x);return `<div class="notice"><strong>${esc(e?.title||x.eventId)}</strong><p>${esc(this.contextRegion(x))} · rimandato all’alba ${esc(String(x.suspendedDay??'?'))}</p><p>La comunità attende prima di scegliere una prova.</p><p><strong>Stato</strong> In attesa di una decisione</p><div class="modal-actions"><button class="btn-main" data-project-resume="${idx}" ${S.pending?'disabled':''}>Riprendi</button><button class="btn-outline" data-project-abandon="${idx}" ${S.pending?'disabled':''}>Abbandona</button></div></div>`;}).join('')||(!waiting.length?'<p>Nessuna prova sospesa.</p>':'');
   }else{
    h+='<p>Qui la comunità ricorda le decisioni prese, i risultati osservati e le conoscenze acquisite.</p>';
    if(data.completed.length){h+='<h3>Risultati delle prove materiali</h3>'+this.comparisonControls(data.completed);
@@ -332,9 +395,15 @@ const ProjectCenter={
 };
 // Cattura solo i comandi dell'interfaccia Progetti, senza alterare il dispatcher generale.
 document.addEventListener('click',async function(event){
- const t=event.target.closest('[data-project-tab],[data-project-open],[data-project-resume],[data-project-abandon]');if(!t)return;
+ const t=event.target.closest('[data-project-tab],[data-project-open],[data-project-resume],[data-project-abandon],[data-project-research]');if(!t)return;
  event.preventDefault();event.stopImmediatePropagation();
  if(t.dataset.projectTab){ProjectCenter.show(t.dataset.projectTab);return;}
+ if(t.dataset.projectResearch){
+  const technology=t.dataset.projectResearch,enabled=t.dataset.projectResearchEnable==='1';
+  const ok=await OrdinaryCommands.run('progetto-ricerca',()=>ProjectCenter.researchAuthorizationFlow(technology,enabled),t);
+  if(ok){announce(enabled?'Ricerca autorizzata.':'Ricerca sospesa.');if(!S.pending&&document.querySelector('.mc-project-panel'))ProjectCenter.show(enabled?'active':'suspended');}
+  return;
+ }
  if(t.dataset.projectOpen!==undefined){await ProjectCenter.openAsync(Number(t.dataset.projectOpen));return;}
  if(t.dataset.projectResume!==undefined){await SuspendedTrials.resumeAsync(Number(t.dataset.projectResume));if(!S.pending)ProjectCenter.show('suspended');return;}
  if(t.dataset.projectAbandon!==undefined){await SuspendedTrials.abandonAsync(Number(t.dataset.projectAbandon));if(!S.pending)ProjectCenter.show('suspended');}

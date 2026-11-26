@@ -87,7 +87,15 @@ const CivEngine={
     recordWood('smontaggio-ripari',woodBeforeDismantle,r.wood,dismantling.workUsed,dismantling.removed);
     const predatorWork=PredatorIncidentEngine.applyWork(c,shares);
     const woodBeforeResearch=r.wood;
+    // RIF-C: fotografia al confine effettivo di ricerca, dopo gli altri impegni.
+    // Solo diagnostica: non modifica le quote, i consumi o il progresso.
+    const researchInputs=Object.fromEntries(Object.keys(TechnologyEngine.progressive.configs).flatMap(id=>{
+     const t=S.technologyProgress?.[id];if(!t?.experimentAvailable||t.discovered)return [];
+     const authorized=t.experimentEnabled===true;
+     return [[id,{authorized,prerequisites:authorized&&TechnologyEngine.progressive.prerequisites(id,S),workAvailable:Math.max(0,Number(shares.costruzione)||0),woodAvailable:Math.max(0,Number(r.wood)||0),materialAvailable:Math.max(0,(Number(r.material)||0)-(Number(r.animalMaterial)||0))}]];
+    }));
     const constructionResearch=TechnologyEngine.progressive.contribute(r,c,shares);
+    constructionResearch.inputs=researchInputs;
     recordWood('ricerca-edilizia',woodBeforeResearch,r.wood,constructionResearch.workUsed,0);
     let used=Object.values(shares).reduce((a,b)=>a+b,0)+(plan.directReserved||0)+emergency.workUsed+dismantling.workUsed+saltTrialWork+constructionResearch.workUsed;
     const equipment=EquipmentEngine.prepare(c,shares);

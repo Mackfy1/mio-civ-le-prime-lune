@@ -96,9 +96,21 @@ with sync_playwright() as pw:
     # Normal profession priority and normal study authorization; no technology flag or paid progress writes.
     game.locator('[data-p="costruzione"]').select_option('1')
     game.wait_for_function('!parent.MioCivOperations.status().busy')
-    game.locator('[data-open="costruzione"]').first.click()
-    game.locator('[data-experiment-technology="prime-abitazioni"]').select_option('1')
+    game.locator('#projectsBtn').click()
+    game.locator('[data-project-tab="suspended"]').click()
+    game.locator('[data-project-research="prime-abitazioni"][data-project-research-enable="1"]').click()
+    game.locator('[data-project-research="prime-abitazioni"][data-project-research-enable="0"]').wait_for(state='visible')
     game.wait_for_function('!parent.MioCivOperations.status().busy')
+    before_suspend=state()['research']
+    game.locator('[data-project-research="prime-abitazioni"][data-project-research-enable="0"]').click()
+    game.locator('[data-project-research="prime-abitazioni"][data-project-research-enable="1"]').wait_for(state='visible')
+    game.wait_for_function('!parent.MioCivOperations.status().busy')
+    suspended=state()['research']
+    assert not suspended['experimentEnabled'] and suspended['progressive']['paidProgress']==before_suspend['progressive']['paidProgress'],suspended
+    game.locator('[data-project-research="prime-abitazioni"][data-project-research-enable="1"]').click()
+    game.locator('[data-project-research="prime-abitazioni"][data-project-research-enable="0"]').wait_for(state='visible')
+    game.wait_for_function('!parent.MioCivOperations.status().busy')
+    assert state()['research']['experimentEnabled'] and state()['research']['progressive']['paidProgress']==before_suspend['progressive']['paidProgress'],state()
     game.locator('[data-close]').last.click()
     assert state()['research'].get('experimentEnabled'),state()
     before,after=advance('research-active')
