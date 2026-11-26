@@ -16,14 +16,21 @@ const SaltEvaporationEngine={
   if(!x.production)x.production={active:null,batches:[],totalProduced:0};
   return x;
  },
+ // Valori iniziali per consultazione; nessuna allocazione sul record regionale.
+ read(r){
+  const x=r?.saltResearch;
+  return {active:null,queued:null,familiarityDays:0,lastFamiliarDay:null,
+   ...(x&&typeof x==='object'?x:{}),trials:Array.isArray(x?.trials)?x.trials:[],
+   production:x?.production||{active:null,batches:[],totalProduced:0}};
+ },
  main(state=S){
   const fields=Object.values(state.regions||{}).filter(r=>this.source(r));
-  return fields.find(r=>this.unreviewed(r))||fields.find(r=>this.ensure(r).active||this.ensure(r).queued)||fields.sort((a,b)=>b.pop-a.pop||a.id.localeCompare(b.id))[0]||null;
+  return fields.find(r=>this.unreviewed(r))||fields.find(r=>this.read(r).active||this.read(r).queued)||fields.sort((a,b)=>b.pop-a.pop||a.id.localeCompare(b.id))[0]||null;
  },
- unreviewed(r){return this.ensure(r).trials.find(t=>t.status==='done'&&t.reviewed===false)||null;},
- busy(state=S){return Object.values(state.regions||{}).some(r=>r.pop>0&&(this.ensure(r).active||this.ensure(r).queued));},
+ unreviewed(r){return this.read(r).trials.find(t=>t.status==='done'&&t.reviewed===false)||null;},
+ busy(state=S){return Object.values(state.regions||{}).some(r=>r.pop>0&&(this.read(r).active||this.read(r).queued));},
  pendingReview(state=S){return Object.values(state.regions||{}).some(r=>r.pop>0&&this.unreviewed(r));},
- familiar(state=S){return Object.values(state.regions||{}).some(r=>this.source(r)&&(this.ensure(r).familiarityDays||0)>=5);},
+ familiar(state=S){return Object.values(state.regions||{}).some(r=>this.source(r)&&(this.read(r).familiarityDays||0)>=5);},
  weather(r,state=S){return {...(EnvironmentEngine.read(state.environment,r.id)||{})};},
  factor(method,w){
   const rain=Number(w.precipitationMm)||0,humidity=Number(w.relativeHumidityPct??60),cold=Number(w.temperatureC??15)<8;
@@ -43,7 +50,7 @@ const SaltEvaporationEngine={
   return {ok:true,regionId:r.id,queued:true};
  },
  trialRequest(r,state=S){
-  const q=this.ensure(r).queued,m=q&&this.methods[q.method];
+  const q=this.read(r).queued,m=q&&this.methods[q.method];
   return m&&!this.known(state)&&this.source(r)&&(r.wood||0)>=m.wood&&(r.clay||0)>=m.clay?{work:m.work,method:q.method}:null;
  },
  commitTrial(r,day,work,state=S){
@@ -79,7 +86,7 @@ const SaltEvaporationEngine={
  },
  confirmedRegion(state=S){
   return Object.values(state.regions||{}).find(r=>r.pop>0&&['sole','fuoco'].some(method=>{
-   const trials=this.ensure(r).trials.filter(t=>t.status==='done'&&t.reviewed===true&&t.outcome==='useful'&&t.method===method);
+   const trials=this.read(r).trials.filter(t=>t.status==='done'&&t.reviewed===true&&t.outcome==='useful'&&t.method===method);
    return new Set(trials.map(t=>t.startedDay)).size>=2;
   }))||null;
  },
@@ -94,7 +101,7 @@ const SaltEvaporationEngine={
   return {method:method==='fuoco'?'fuoco':'sole',priority:[0,1,2,3,4].includes(priority)?priority:0};},
  productionDemand(r,day,state=S){
   if(!this.known(state)||!this.source(r)||!this.settings(r,state).priority)return 0;
-  const b=this.ensure(r).production.active,method=b?.method||this.settings(r,state).method;
+  const b=this.read(r).production.active,method=b?.method||this.settings(r,state).method;
   if(!b)return method==='fuoco'&&(r.wood||0)<=0?0:1;
   if(!b.phase)return b.method==='sole'&&b.status==='ready'?.2:0;
   if(b.phase==='preparation')return Math.max(0,1-(b.preparationWork||0));
@@ -133,7 +140,7 @@ const SaltEvaporationEngine={
   return {workUsed:used,output:0};
  },
  narrative(r,trialId=null){
-  const a=this.ensure(r).trials.find(t=>t.id===trialId)||this.unreviewed(r);if(!a)return 'La prova non ha ancora un risultato da raccontare.';
+  const a=this.read(r).trials.find(t=>t.id===trialId)||this.unreviewed(r);if(!a)return 'La prova non ha ancora un risultato da raccontare.';
   const method={sole:'al sole',fuoco:'presso il fuoco',ombra:'all’ombra',terra:'nella terra'}[a.method];
   const outcome={useful:'Sul fondo del recipiente sono rimasti piccoli granelli solidi.',partial:'Restano poche tracce, ma il cambiamento non è ancora affidabile.',null:'L’acqua non lascia un residuo utilizzabile.'}[a.outcome];
   const clue=a.method==='terra'?'L’acqua scompare nel terreno, senza lasciare granelli da raccogliere.':a.method==='ombra'?'Nel luogo riparato l’umidità resta a lungo.':Number(a.weather?.precipitationMm)>5?'La pioggia ha disturbato la prova.':Number(a.weather?.temperatureC)<8?'Il freddo accompagna la prova.':'La comunità confronta ciò che rimane nel recipiente.';

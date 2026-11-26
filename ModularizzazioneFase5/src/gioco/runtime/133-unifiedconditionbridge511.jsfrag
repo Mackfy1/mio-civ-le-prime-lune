@@ -46,7 +46,7 @@ const UnifiedConditionBridge511={
   if(c.param==='civ.sale_familiarity_ready')return SaltEvaporationEngine.familiar(S);
   if(c.param==='civ.sale_trial_active')return SaltEvaporationEngine.busy(S);
   if(c.param==='civ.sale_review_pending')return SaltEvaporationEngine.pendingReview(S);
-  if(c.param==='civ.sale_trial_done')return Object.values(S.regions||{}).some(r=>SaltEvaporationEngine.ensure(r).trials.some(t=>t.status==='done'));
+  if(c.param==='civ.sale_trial_done')return Object.values(S.regions||{}).some(r=>SaltEvaporationEngine.read(r).trials.some(t=>t.status==='done'));
   if(c.param==='civ.sale_repeated')return SaltEvaporationEngine.repeated(S);
   if(c.param==='civ.sale_technique_known')return SaltEvaporationEngine.known(S);
   let regionId=null;

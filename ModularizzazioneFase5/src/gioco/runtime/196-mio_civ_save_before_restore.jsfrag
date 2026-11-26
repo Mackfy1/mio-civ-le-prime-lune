@@ -1067,7 +1067,7 @@ let bridgeLibraryError=null;
  }
  function domainStatus(ctx){
    const {domain,region}=ctx;
-   if(domain==='progressive'){const t=TechnologyEngine.ensure('prime-abitazioni'),x=TechnologyEngine.progressive.ensure('prime-abitazioni');return {family:domain,entry:domainChains.progressive.entry,regionId:region?.id,phase:t.discovered?'discovered':t.experimentEnabled?'research-active':t.experimentAvailable?'research-paused':'awaiting-start',ordinary:true,detail:'Progresso pagato: '+fmt(x.paidProgress,3)+' · lavoro: '+fmt(x.totalWork,3),instruction:'Innesco, informazioni e annuncio sono distinti. Apri e autorizza lo studio nei controlli Costruzione; avanzano soltanto le albe ordinarie con lavoro e risorse reali. Nessuna tecnologia, soglia o probabilità viene forzata.',missing:agriculturalGoalChecks(ctx.event)};}
+   if(domain==='progressive'){const t=TechnologyEngine.read('prime-abitazioni'),x=TechnologyEngine.progressive.read('prime-abitazioni');return {family:domain,entry:domainChains.progressive.entry,regionId:region?.id,phase:t.discovered?'discovered':t.experimentEnabled?'research-active':t.experimentAvailable?'research-paused':'awaiting-start',ordinary:true,detail:'Progresso pagato: '+fmt(x.paidProgress,3)+' · lavoro: '+fmt(x.totalWork,3),instruction:'Innesco, informazioni e annuncio sono distinti. Apri e autorizza lo studio nei controlli Costruzione; avanzano soltanto le albe ordinarie con lavoro e risorse reali. Nessuna tecnologia, soglia o probabilità viene forzata.',missing:agriculturalGoalChecks(ctx.event)};}
    if(domain==='saline'){
      const research=region?.saltResearch;
      return {family:domain,entry:domainChains[domain].entry,regionId:region?.id,

@@ -8,6 +8,11 @@ const TechnologyEngine={
    if(!t.progressive){t.progressive={version:1,observations:t.experimentAvailable?1:0,paidProgress:0,totalWork:0,totalWood:0,totalMaterial:0,contributions:{},milestones:{},lastNoticeDay:null};t.progress=t.progressive.observations;}
    return t.progressive;
   },
+  // Consultazione: valori iniziali virtuali, senza creare o normalizzare registri in state.
+  read(id,state=S){
+   const t=TechnologyEngine.read(id,state);if(!t||!this.configs[id])return null;
+   return t.progressive?{...t.progressive}:{version:1,observations:t.experimentAvailable?1:0,paidProgress:0,totalWork:0,totalWood:0,totalMaterial:0,contributions:{},milestones:{},lastNoticeDay:null};
+  },
   increment(cfg,work,skill){if(work<=1e-9)return 0;const yieldWork=work<=1?work:Math.pow(work,cfg.exponent);return cfg.learning*yieldWork*(cfg.skillLearningMin+(cfg.skillLearningMax-cfg.skillLearningMin)*skill/100)/cfg.complexity;},
   chance(cfg,progress,work,skill){if(work<=1e-9||progress<cfg.threshold)return 0;const base=cfg.baseChance+(progress-cfg.threshold)*cfg.chanceGrowth;return Math.min(cfg.maxChance,base*(cfg.skillDiscoveryMin+(cfg.skillDiscoveryMax-cfg.skillDiscoveryMin)*skill/100)*Math.min(1,work/cfg.fullWork));},
   prerequisites(id,state=S){
@@ -20,7 +25,7 @@ const TechnologyEngine={
    const days=this.openingIds.map(key=>state.eventLab?.ledger?.[key]).filter(Boolean).map(r=>r.lastResolvedDay??r.resolvedDay??r.day??0);
    return !days.length||state.day-Math.max(...days)>=30;
   },
-  enabled(id,state=S){return !!this.configs[id]&&TechnologyEngine.available(id,state)&&TechnologyEngine.ensure(id,state).experimentEnabled&&!TechnologyEngine.known(id,state)&&this.prerequisites(id,state);},
+  enabled(id,state=S){return !!this.configs[id]&&TechnologyEngine.available(id,state)&&TechnologyEngine.read(id,state).experimentEnabled&&!TechnologyEngine.known(id,state)&&this.prerequisites(id,state);},
   demand(r,c,state=S){return Object.keys(this.configs).some(id=>this.enabled(id,state)&&Number(r.wood)>1e-9&&Number(r.material)-Number(r.animalMaterial||0)>1e-9);},
   contribute(r,c,shares,state=S){
    const result={workUsed:0,woodUsed:0,materialUsed:0,results:[]},ids=Object.keys(this.configs).filter(id=>this.enabled(id,state));
@@ -58,8 +63,8 @@ const TechnologyEngine={
    }
    return discoveries;
   },
-  noticeReady(key,state=S){const x=this.ensure('prime-abitazioni',state);return !TechnologyEngine.known('prime-abitazioni',state)&&x.milestones[key]?.status==='ready'&&x.milestones[key].day===state.day;},
-  status(id,state=S){const t=TechnologyEngine.ensure(id,state);if(!t?.experimentAvailable)return 'La comunità non ha ancora aperto questa ricerca.';if(t.discovered)return 'Ricerca conclusa.';if(!t.experimentEnabled)return 'Ricerca disponibile: autorizzala o riprendila; i risultati acquisiti sono conservati.';const material=Object.values(state.regions||{}).some(r=>r.pop>0&&this.demand(r,r.civ,state));return material?'Ricerca autorizzata: richiede lavoro dei Costruttori e materiali disponibili.':'Ricerca autorizzata, in attesa di legname e materiali non animali.';}
+  noticeReady(key,state=S){const x=this.read('prime-abitazioni',state);return !TechnologyEngine.known('prime-abitazioni',state)&&x.milestones[key]?.status==='ready'&&x.milestones[key].day===state.day;},
+  status(id,state=S){const t=TechnologyEngine.read(id,state);if(!t?.experimentAvailable)return 'La comunità non ha ancora aperto questa ricerca.';if(t.discovered)return 'Ricerca conclusa.';if(!t.experimentEnabled)return 'Ricerca disponibile: autorizzala o riprendila; i risultati acquisiti sono conservati.';const material=Object.values(state.regions||{}).some(r=>r.pop>0&&this.demand(r,r.civ,state));return material?'Ricerca autorizzata: richiede lavoro dei Costruttori e materiali disponibili.':'Ricerca autorizzata, in attesa di legname e materiali non animali.';}
  },
  definitions:{
   'evaporazione-sale':{name:'Produzione del sale per evaporazione',workShare:0,materialAnimal:0,wood:0,material:0},
@@ -87,6 +92,15 @@ const TechnologyEngine={
   if(!state.technologyProgress||typeof state.technologyProgress!=='object')state.technologyProgress={};
   let t=state.technologyProgress[id];
   if(!t||typeof t!=='object')t=state.technologyProgress[id]={};
+  return this.normalizeRecord(t);
+ },
+ // Lo stesso contratto di normalizzazione vale per letture e scritture.
+ read(id,state=S){
+  if(!this.definitions[id])return null;
+  const source=state.technologyProgress?.[id];
+  return this.normalizeRecord(source&&typeof source==='object'?{...source}:{});
+ },
+ normalizeRecord(t){
   if(!Number.isFinite(Number(t.progress))){
    // Compatibilita' con l'esperienza gia' raccolta nella Cucitura.
    t.progress=Math.max(0,(Number(t.evidence)||0)+(Number(t.craftPractice)||0));
@@ -98,8 +112,8 @@ const TechnologyEngine={
   t.knowledge=t.discovered?'known':'unknown';
   return t;
  },
- available(id,state=S){return this.ensure(id,state)?.experimentAvailable===true;},
- known(id,state=S){return this.ensure(id,state)?.discovered===true;},
+ available(id,state=S){return this.read(id,state)?.experimentAvailable===true;},
+ known(id,state=S){return this.read(id,state)?.discovered===true;},
  unlockExperiment(id,state=S){const t=this.ensure(id,state);if(!t||t.discovered)return false;t.experimentAvailable=true;if(this.progressive.configs[id]){const x=this.progressive.ensure(id,state);x.observations=1;t.progress=1+x.paidProgress;}return true;},
  authorize(id,enabled,state=S){const t=this.ensure(id,state);if(!t||!t.experimentAvailable||t.discovered)return false;t.experimentEnabled=enabled===true;return true;},
  progress(id,delta,state=S){const t=this.ensure(id,state);if(!t||t.discovered||!Number.isFinite(delta)||delta<=0)return false;if(this.progressive.configs[id]){const x=this.progressive.ensure(id,state);x.observations=Math.min(1,x.observations+delta);t.progress=x.observations+x.paidProgress;}else t.progress+=delta;return true;},

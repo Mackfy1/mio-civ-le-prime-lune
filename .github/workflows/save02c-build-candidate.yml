@@ -1,0 +1,42 @@
+name: SAVE-02C - compilazione candidata A10
+on:
+  push:
+    branches: [candidate/save02-audit-compatibilita]
+    paths:
+      - 'ModularizzazioneFase5/src/**'
+      - '.github/workflows/save02c-build-candidate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Compila da manifest canonico e prepara metadati release
+        run: |
+          cd ModularizzazioneFase5
+          python3 tools/build.py
+          python3 - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          p=Path('manifest.json')
+          m=json.loads(p.read_text())
+          b=Path(m['output']).read_bytes()
+          m['release_sha256']=hashlib.sha256(b).hexdigest()
+          m['release_bytes']=len(b)
+          p.write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n')
+          print(m['release_sha256'],m['release_bytes'],m['output'])
+          PY
+          python3 tools/build.py --strict-release --check
+          python3 tools/test_integrita.py
+          mkdir -p ../save02c-candidate
+          cp manifest.json ../save02c-candidate/
+          cp "$(python3 -c 'import json;print(json.load(open("manifest.json"))["output"])')" ../save02c-candidate/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: save02c-candidate
+          path: save02c-candidate/

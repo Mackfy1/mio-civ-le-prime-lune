@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [audit_save02_transactions.py, audit_save02c_invalid.py, audit_save02c_callers.py, audit_save02c_views.py, test_save01c23a_async.py, test_save01c23b_time.py, test_save01c23c_dev.py]
+        test: [audit_save02_transactions.py, audit_save02c_invalid.py, audit_save02c_callers.py, audit_save02c_views.py, audit_save02c_readers.py, test_save01c23a_async.py, test_save01c23b_time.py, test_save01c23c_dev.py]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

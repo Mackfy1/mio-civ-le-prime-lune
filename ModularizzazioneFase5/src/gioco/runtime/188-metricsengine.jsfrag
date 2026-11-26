@@ -314,7 +314,7 @@ function devControls(resourceRegion){
  if(!c)return;
  SkillsEngine.ensure(c);
  const technologyRows=Object.entries(TechnologyEngine.definitions).map(([id,def])=>{
-  const t=TechnologyEngine.ensure(id);
+  const t=TechnologyEngine.read(id);
   return `<div class="check-row"><span>${esc(def.name)}</span><button class="btn-outline" style="width:auto" data-dev-tech="${esc(id)}">${t.discovered?'Scoperta':'Sblocca'}</button></div>`;
  }).join('');
  const abilities=SkillsEngine.keys.map(k=>`<label>${esc(k)} <input class="modal-input" type="number" min="0" max="100" step="1" data-dev-skill="${esc(k)}" value="${Math.round(c.skills[k])}"></label>`).join('');
@@ -326,7 +326,7 @@ function devControls(resourceRegion){
  }).join('');
  openModal(modalShell('PARTITA DI COLLAUDO','Strumenti sviluppatore',
  `<p>Regione abitata: <b>${esc(displayName(r.id))}</b>. Le modifiche usano i registri reali della partita e vengono salvate.</p>
- ${developerTargetReport()}${developerChainPanel()}<details><summary>Ricerca progressiva · diagnostica DEV</summary><pre>${esc(JSON.stringify({configuration:TechnologyEngine.progressive.configs,progress:TechnologyEngine.ensure("prime-abitazioni"),paid:TechnologyEngine.progressive.ensure("prime-abitazioni")},null,2))}</pre></details>${devResourcePanel(resourceRegion)}<h3>Botanica · conoscenze</h3>${botanical}
+ ${developerTargetReport()}${developerChainPanel()}<details><summary>Ricerca progressiva · diagnostica DEV</summary><pre>${esc(JSON.stringify({configuration:TechnologyEngine.progressive.configs,progress:TechnologyEngine.read("prime-abitazioni"),paid:TechnologyEngine.progressive.read("prime-abitazioni")},null,2))}</pre></details>${devResourcePanel(resourceRegion)}<h3>Botanica · conoscenze</h3>${botanical}
  <h3>Risorse per il test</h3><label>Specie</label><select class="modal-select" id="devSpecies">${speciesOptions}</select>
  <label>Semi identificati freschi da aggiungere alle scorte reali</label><input class="modal-input" id="devSeedAmount" type="number" min="0.1" step="1" value="100"/><button class="btn-outline" id="devAddSeeds">Aggiungi semi (DEV)</button>
  <h3>Campi sperimentali</h3>${fieldRows}<label>Semi da seminare</label><input class="modal-input" type="number" id="devSowAmount" min="0.1" step="1" value="50"/>
@@ -346,7 +346,7 @@ function* devCommitFlow(){if(!(yield* ordinarySaveFlow(true)))return false;rende
 let devDraft=null,devSetupFromMenu=false,devDraftBaseline=null,devResourceProfileSelected=false;
 function devDraftFromState(){
  const r=devRegion(),c=r?CivEngine.ensure(r):null;
- return {population:40,techs:Object.fromEntries(Object.keys(TechnologyEngine.definitions).map(k=>[k,!!TechnologyEngine.ensure(k)?.discovered])),skills:Object.fromEntries(SkillsEngine.keys.map(k=>[k,c?.skills?.[k]||0])),botany:Object.fromEntries(Object.keys(TerritorialCrops.species).map(k=>[k,false])),seeds:Object.fromEntries(Object.keys(TerritorialCrops.species).map(k=>[k,0])),authorize:false};
+ return {population:40,techs:Object.fromEntries(Object.keys(TechnologyEngine.definitions).map(k=>[k,TechnologyEngine.known(k)])),skills:Object.fromEntries(SkillsEngine.keys.map(k=>[k,c?.skills?.[k]||0])),botany:Object.fromEntries(Object.keys(TerritorialCrops.species).map(k=>[k,false])),seeds:Object.fromEntries(Object.keys(TerritorialCrops.species).map(k=>[k,0])),authorize:false};
 }
 // Quantità esplicite derivate dalla partenza ordinaria (160 / 18 / 12).
 // Applicabili anche al campo abitato della partita corrente. Le alternative sono profili sintetici proposti per la revisione, non tarature di gioco.

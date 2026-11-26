@@ -18,6 +18,7 @@ with sync_playwright() as pw:
         read=lambda:page.evaluate('async()=>({raw:JSON.parse(await MioCivSaveManager.exportPersistedAsync()),revision:MioCivSaveManager.status().authority.session.revision})')
         before=read();live=g.evaluate('JSON.parse(JSON.stringify(S))')
         g.evaluate(command)
+        g.evaluate(command)  # anche la seconda apertura deve essere neutrale
         after=read();observed=g.evaluate('JSON.parse(JSON.stringify(S))')
         def diff(a,b,p=''):
             if isinstance(a,dict) and isinstance(b,dict):
@@ -30,3 +31,5 @@ with sync_playwright() as pw:
 out=Path(__file__).resolve().parents[1]/'reports'/'save02c-views.json'
 out.write_text(json.dumps(rows,ensure_ascii=False,indent=2))
 assert all(r['disk_unchanged'] for r in rows),'A read-only view wrote to storage'
+
+assert all(not r['initial_delta'] and not r['view_delta'] for r in rows), 'A10: consultazione o rendering modifica la partita'

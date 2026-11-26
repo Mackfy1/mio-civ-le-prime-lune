@@ -70,7 +70,8 @@ with sync_playwright() as pw:
                         'technology_after':observed.get('technologyProgress'),
                         'salt_before':{k:v.get('saltResearch') for k,v in pristine['regions'].items()},
                         'salt_after':{k:v.get('saltResearch') for k,v in observed['regions'].items()}}
-                    require(g.evaluate('saveAsync(true)'),'commit fixture dopo consultazione fallito')
+                    require(not row['view_mutation']['changed'],'A10: apertura pannello modifica stato sintetico')
+                    # Non salvare la consultazione: la revisione deve rimanere quella iniziale.
                     page.wait_for_function('!MioCivOperations.status().busy')
                 old=live();raw_before=disk();rev=revision()
                 require(project(raw_before)==old,'fixture RAM/IDB incoerente')

@@ -82,6 +82,8 @@ const persistenceChanges=[
     "   const p=JSON.parse(Operations.requireIdle(await file.text()));"
   ]
 ];
+// A10: esclusivamente due letture del pannello DEV, senza modifiche operative.
+persistenceChanges.push(['const t=TechnologyEngine.ensure(id);','const t=TechnologyEngine.read(id);'],['!!TechnologyEngine.ensure(k)?.discovered','TechnologyEngine.known(k)']);
 for(const [before,after] of persistenceChanges){a.equal(expected.split(before).length,2,'Sostituzione storica non univoca');expected=expected.replace(before,after);}
 a.equal(withoutResearchView(fs.readFileSync(path.resolve(__dirname,'../../',lab),'utf8')).split('function expeditionPhaseText')[1],expected);
-console.log('PASS confronto storico: sole otto sostituzioni di persistenza autorizzate; resto del codice invariato');
+console.log('PASS confronto storico: otto sostituzioni SAVE-01C e due letture A10; resto del codice invariato');
