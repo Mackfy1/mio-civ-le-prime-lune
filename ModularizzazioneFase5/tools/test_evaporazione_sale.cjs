@@ -45,4 +45,43 @@ console.log('PASS 6: 99 eventi; esclusi dal confronto i 4 inneschi e 4 informati
 // Le viste di ricerca e i comandi DEV hanno test dedicati: confrontare qui le funzioni preesistenti non coinvolte.
 // developerChainPanel è ora coperto dai test del clic e delle guardie UI; le altre funzioni restano confrontate integralmente.
 const withoutResearchView=s=>s.replace(/function developerChainPanel\(\)\{[\s\S]*?\n\}\n(?=const devStockLabels)/,'').replace("'research-active':'Ricerca progressiva autorizzata','research-paused':'Ricerca disponibile, non autorizzata o sospesa',",'').replace(/<details><summary>Ricerca progressiva · diagnostica DEV<\/summary>[\s\S]*?<\/details>/,'');
-const lab='ModularizzazioneFase5/src/gioco/runtime/188-metricsengine.jsfrag';a.equal(withoutResearchView(fs.readFileSync(path.resolve(__dirname,'../../',lab),'utf8')).split('function expeditionPhaseText')[1],withoutResearchView(cp.execFileSync('git',['show','a6fc468:'+lab],{encoding:'utf8',maxBuffer:10e6})).split('function expeditionPhaseText')[1]);console.log('PASS altre funzioni DEV invariate; pannello dei comandi e viste verificati separatamente');
+// SAVE-02B: solo le otto sostituzioni autorizzate della migrazione SAVE-01C.
+const lab='ModularizzazioneFase5/src/gioco/runtime/188-metricsengine.jsfrag';
+let expected=withoutResearchView(cp.execFileSync('git',['show','a6fc468:'+lab],{encoding:'utf8',maxBuffer:10e6})).split('function expeditionPhaseText')[1];
+const persistenceChanges=[
+  [
+    "function applyDevResource(){",
+    "function applyDevResource(...args){return PersistenceFlow.sync(applyDevResourceFlow(...args));}\nfunction applyDevResourceAsync(...args){return OrdinaryCommands.run('applyDevResource',()=>applyDevResourceFlow(...args));}\nfunction* applyDevResourceFlow(){"
+  ],
+  [
+    " if(!ProjectCenter.persist(next))return 'Salvataggio non riuscito. Nessuna scorta modificata.';",
+    " if(!(yield {state:next,operation:'dev-resource'}))return 'Salvataggio non riuscito. Nessuna scorta modificata.';"
+  ],
+  [
+    "function devCommit(){save(true);renderAll();devControls();}",
+    "function devCommit(...args){return PersistenceFlow.sync(devCommitFlow(...args));}\nfunction devCommitAsync(...args){return OrdinaryCommands.run('devCommit',()=>devCommitFlow(...args));}\nfunction* devCommitFlow(){if(!(yield* ordinarySaveFlow(true)))return false;renderAll();devControls();}"
+  ],
+  [
+    "function applyDeveloperSetup(initializing=false){",
+    "function applyDeveloperSetup(...args){return PersistenceFlow.sync(applyDeveloperSetupFlow(...args));}\nfunction applyDeveloperSetupAsync(...args){return OrdinaryCommands.run('applyDeveloperSetup',()=>applyDeveloperSetupFlow(...args));}\nfunction* applyDeveloperSetupFlow(initializing=false){"
+  ],
+  [
+    " if(!initializing){renderAll();save(true);}return true;",
+    " if(!initializing){if(!(yield* ordinarySaveFlow(true)))return false;renderAll();}return true;"
+  ],
+  [
+    "document.getElementById('devSetupScreen').addEventListener('click',e=>{",
+    "document.getElementById('devSetupScreen').addEventListener('click',async e=>{"
+  ],
+  [
+    "||!applyDeveloperSetup())return;closeDeveloperSetup();",
+    "||!(await applyDeveloperSetupAsync(false)))return;closeDeveloperSetup();"
+  ],
+  [
+    "   const p=JSON.parse(await file.text());",
+    "   const p=JSON.parse(Operations.requireIdle(await file.text()));"
+  ]
+];
+for(const [before,after] of persistenceChanges){a.equal(expected.split(before).length,2,'Sostituzione storica non univoca');expected=expected.replace(before,after);}
+a.equal(withoutResearchView(fs.readFileSync(path.resolve(__dirname,'../../',lab),'utf8')).split('function expeditionPhaseText')[1],expected);
+console.log('PASS confronto storico: sole otto sostituzioni di persistenza autorizzate; resto del codice invariato');
