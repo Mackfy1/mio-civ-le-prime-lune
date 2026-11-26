@@ -67,6 +67,8 @@ jobs:
         run: python3 ModularizzazioneFase5/tools/test_ricerca03_blocco_c.py
       - name: Regressioni territoriali UI e spedizione IndexedDB
         run: python3 ModularizzazioneFase5/tools/test_territorio_regressioni.py
+      - name: Trasferimenti automatici MIGRAZIONE-01 e persistenza
+        run: python3 ModularizzazioneFase5/tools/test_migrazione01_trasferimenti.py
       - name: Percorsi residui asincroni SAVE-01C.2.6a
         run: python3 ModularizzazioneFase5/tools/test_save01c26_paths.py
       - name: Backend autorevole IndexedDB HTTP e file SAVE-01C.2.6

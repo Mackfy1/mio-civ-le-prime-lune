@@ -52,13 +52,18 @@ function relocationWarning(plan){
  return lines.join(' ');
 }
 function showRelocateCamp(){
- const from=ui.selected,src=reg(from);if(!src||src.pop<1)return announce('Il campo selezionato non ha abitanti da trasferire.');
+ const from=ui.selected,src=reg(from);if(!src||src.pop<1&&!src.civ?.shelterRelocation)return announce('Il campo selezionato non ha abitanti da trasferire.');
+ const c=CivEngine.ensure(src);EquipmentEngine.ensure(c);const prep=c.shelterRelocation;
+ if(prep){
+  const remaining=Math.max(0,Number(c.shelterDismantleTarget)||0),complete=remaining<=1e-6;
+  const validOrder=prep.from===from&&prep.to&&prep.cargo;
+  const status=prep.blockedReason||(!validOrder?'Questo ordine precedente non contiene destinazione e carico. Annulla la preparazione e impartisci un nuovo ordine.':complete?'La partenza avverrà automaticamente alla prossima alba, se il percorso è praticabile.':'La comunità partirà automaticamente al termine dello smontaggio.');
+  ui.relocateFrom=from;
+  return openModal(modalShell('AZIONE · TRASFERIMENTO TOTALE','Preparare la partenza',`<div class="notice" data-relocation-order><strong>${complete?'Smontaggio completato':'Preparazione in corso'}</strong><div>Destinazione: ${esc(prep.to?displayName(prep.to):'Non registrata')}.</div><div>Carico programmato: ${esc(prep.cargo?readableCargo(prep.cargo):'Non registrato')}.</div><div>${prep.mode==='essential'?'Recupero essenziale':'Smontaggio accurato'} · Ripari ancora da smontare: ${fmt(remaining,1)} posti.</div><p>${esc(status)}</p><div>Popolazione, percorso e carico effettivo saranno verificati al momento della partenza. Le risorse recuperate rimangono nelle scorte fino a quel momento.</div></div><div class="modal-actions"><button class="btn-outline" data-close="1">Chiudi</button><button class="btn-outline" id="cancelRelocatePreparation">Annulla preparazione</button></div>`));
+ }
  const destinations=Object.values(S.regions).filter(r=>r.id!==from&&!RouteEngine.marine(r.id)&&moveRoute(from,r.id,Math.floor(src.pop),true));if(!destinations.length)return announce('Non esistono altre regioni terrestri verso cui partire.');
- const c=CivEngine.ensure(src);EquipmentEngine.ensure(c);
- const prep=c.shelterRelocation;
- const remaining=Math.max(0,Number(c.shelterDismantleTarget)||0);
- const prepInfo=prep?('<div class="notice"><strong>Preparazione collettiva '+(remaining>1e-6?'in corso':'completata')+'</strong><div>Modalità: '+(prep.mode==='essential'?'Recupero essenziale':'Smontaggio accurato')+' · Ripari ancora da smontare: '+fmt(remaining,1)+' posti.</div><div>Il lavoro è stato o sarà sottratto alle attività quotidiane. Le risorse effettivamente recuperate sono ora nelle scorte e sottoposte ai normali limiti di carico.</div></div><div class="modal-actions"><button class="btn-outline" id="cancelRelocatePreparation">Annulla preparazione</button></div>'):'<label for="relocatePrepMode">Preparazione dell’accampamento</label><select id="relocatePrepMode" class="modal-select"><option value="rapid">Partire subito · non recuperare i ripari</option><option value="essential">Recupero essenziale · smontare metà dei ripari con lavoro collettivo</option><option value="thorough">Smontaggio accurato · recuperare tutti i ripari con lavoro collettivo</option></select><div class="notice">Preparare il campo richiede una o più albe: la comunità non partirà prima del completamento. Il recupero dipende dalle risorse realmente registrate nei ripari e dalla tecnologia conosciuta.</div>';
- const people=Math.floor(src.pop),h=modalShell('AZIONE · TRASFERIMENTO TOTALE','Abbandonare il campo',`<p>Tutti gli abitanti lasceranno <strong>${esc(displayName(from))}</strong>. La comunità può partire anche verso una regione disabitata o poco conosciuta e anche senza provviste sufficienti.</p><label for="relocateTo">Destinazione</label><select id="relocateTo" class="modal-select">${destinations.map(r=>`<option value="${r.id}">${esc(displayName(r.id))}${r.pop>0?' · campo abitato':r.known>0?' · regione conosciuta':' · terra sconosciuta'}</option>`).join('')}</select><div class="region-data"><span>Persone in partenza</span><strong>${people}</strong></div><div class="notice"><strong>Partenza sempre consentita:</strong> attrezzature e risorse entrano nel carico fino alla capacità disponibile. L’eccedenza resta nel vecchio campo. Se il cibo non basta, il gruppo cercherà di procurarselo lungo il percorso: il rischio di fame rimane concreto.</div>${TechnologyAttemptEngine.abandonmentNotice(src).length?`<div class="notice"><strong>Prove lasciate nel campo:</strong> ${esc(TechnologyAttemptEngine.abandonmentNotice(src).join(", "))}. I materiali e il lavoro investiti non si recuperano; i risultati delle prove gia concluse rimangono.</div>`:""}${cargoInputFields(from,'relocate',Object.fromEntries(CARGO_FIELDS.map(([k])=>[k,Math.floor(src[k]||0)])))}${prepInfo}<div class="notice" id="relocatePreview"></div><div class="modal-actions"><button class="btn-outline" data-close="1">Chiudi</button><button class="btn-danger" id="confirmRelocate">${prep?(remaining>1e-6?"Preparazione in corso":"Parti dopo la preparazione"):"Continua"}</button></div>`);openModal(h);ui.relocateFrom=from;updateRelocatePreview();
+ const prepInfo='<label for="relocatePrepMode">Preparazione dell’accampamento</label><select id="relocatePrepMode" class="modal-select"><option value="rapid">Partire subito · non recuperare i ripari</option><option value="essential">Recupero essenziale · smontare metà dei ripari con lavoro collettivo</option><option value="thorough">Smontaggio accurato · recuperare tutti i ripari con lavoro collettivo</option></select><div class="notice">Preparare il campo richiede una o più albe. La comunità partirà automaticamente al completamento dello smontaggio. Il recupero dipende dalle risorse realmente registrate nei ripari e dalla tecnologia conosciuta.</div>';
+ const people=Math.floor(src.pop),h=modalShell('AZIONE · TRASFERIMENTO TOTALE','Abbandonare il campo',`<p>Tutti gli abitanti lasceranno <strong>${esc(displayName(from))}</strong>. La comunità può partire anche verso una regione disabitata o poco conosciuta e anche senza provviste sufficienti.</p><label for="relocateTo">Destinazione</label><select id="relocateTo" class="modal-select">${destinations.map(r=>`<option value="${r.id}">${esc(displayName(r.id))}${r.pop>0?' · campo abitato':r.known>0?' · regione conosciuta':' · terra sconosciuta'}</option>`).join('')}</select><div class="region-data"><span>Persone in partenza</span><strong>${people}</strong></div><div class="notice"><strong>Partenza sempre consentita:</strong> attrezzature e risorse entrano nel carico fino alla capacità disponibile. L’eccedenza resta nel vecchio campo. Se il cibo non basta, il gruppo cercherà di procurarselo lungo il percorso: il rischio di fame rimane concreto.</div>${TechnologyAttemptEngine.abandonmentNotice(src).length?`<div class="notice"><strong>Prove lasciate nel campo:</strong> ${esc(TechnologyAttemptEngine.abandonmentNotice(src).join(", "))}. I materiali e il lavoro investiti non si recuperano; i risultati delle prove gia concluse rimangono.</div>`:""}${cargoInputFields(from,'relocate',Object.fromEntries(CARGO_FIELDS.map(([k])=>[k,Math.floor(src[k]||0)])))}${prepInfo}<div class="notice" id="relocatePreview"></div><div class="modal-actions"><button class="btn-outline" data-close="1">Chiudi</button><button class="btn-danger" id="confirmRelocate">Continua</button></div>`);openModal(h);ui.relocateFrom=from;updateRelocatePreview();
 }
 function updateRelocatePreview(){
  const box=$('relocatePreview');if(!box)return;const from=ui.relocateFrom,to=$('relocateTo')?.value,requested=readCargo(),plan=relocationPlan(from,to,requested),warning=relocationWarning(plan);
@@ -68,35 +73,50 @@ function updateRelocatePreview(){
 }
 function confirmRelocateCamp(...args){return PersistenceFlow.sync(confirmRelocateCampFlow(...args));}
 function confirmRelocateCampAsync(...args){return OrdinaryCommands.run('confirmRelocateCamp',()=>confirmRelocateCampFlow(...args));}
-function* confirmRelocateCampFlow(){
- const from=ui.relocateFrom,to=$('relocateTo')?.value,src=reg(from),dst=reg(to);if(!src||!dst||from===to)return;const plan=relocationPlan(from,to,readCargo()),c=CivEngine.ensure(src);if(plan.people<1||!plan.route)return announce('Non esiste un percorso terrestre praticabile verso questa regione.');
- EquipmentEngine.ensure(c);
- if(!c.shelterRelocation){
-  const mode=$('relocatePrepMode')?.value||'rapid';
-  if(mode==='essential'||mode==='thorough'){
-   const capacity=Math.max(0,c.infrastructure.ripari||0),target=mode==='essential'?capacity*.5:capacity;
-   if(target>1e-6){
-    c.shelterRelocation={mode,requested:target,startedDay:S.day};
-    c.shelterDismantleTarget=Math.min(capacity,target);c.shelterConstructionSuspended=true;
-    if(!(yield* ordinarySaveFlow()))return false;(yield {call:()=>closeModal(),async:owner=>closeModal(owner)});renderAll();
-    announce('Preparazione collettiva avviata. La partenza sarà possibile dopo lo smontaggio.');
-    return;
-   }
-  }
- }else if(c.shelterDismantleTarget>1e-6)return announce('La preparazione collettiva del campo non è ancora conclusa.');
- 
+function departRelocationOrder(order){
+ const {from,to,cargo:requested}=order||{},src=reg(from),dst=reg(to);
+ if(!src||!dst||from===to)return {ok:false,reason:'La destinazione dell’ordine non è più disponibile.'};
+ if(!requested||!CARGO_FIELDS.every(([k])=>Number.isFinite(requested[k])&&requested[k]>=0))return {ok:false,reason:'L’ordine non contiene un carico valido.'};
+ if(Math.floor(src.pop)<1)return {ok:false,reason:'Nel campo non ci sono abitanti che possano partire.'};
+ const plan=relocationPlan(from,to,requested),c=CivEngine.ensure(src);
+ if(!plan.route||RouteEngine.marine(to))return {ok:false,reason:'Non esiste un percorso terrestre praticabile verso la destinazione.'};
  const foodManifest=FoodLotEngine.takeTravelFood(src,plan.carried.food);
- if(!foodManifest)return announce('Le provviste trasportabili non bastano.');
+ if(!foodManifest)return {ok:false,reason:'Le provviste trasportabili non bastano.'};
  plan.carried.food=foodManifest.quantity;
  const abandoned=TechnologyAttemptEngine.abandonRegion(src,S.day);if(abandoned.length)note('cronaca','Esperimenti lasciati al campo',`Abbandonando ${displayName(from)}, la comunità interrompe ${abandoned.map(a=>a.technology+' ('+a.method+')').join(', ')}. Il lavoro e i materiali già impiegati restano sul posto; le scoperte precedenti non sono cancellate.`,from);
  const healthManifest=HealthEngine.depart(c,plan.people,src.pop,true);const ageManifest=CivEngine.takePeople(src,plan.people,'all');src.abandonedTo=to;src.abandonedDay=S.day;c.shelterRelocation=null;c.shelterDismantleTarget=0;for(const [k] of CARGO_FIELDS)if(k!=='food')src[k]=plan.left[k];for(const k of EquipmentEngine.keys)c.tools[k]=plan.leftTools[k];
  S.migrations.push({from,to,people:plan.people,ageManifest,healthManifest,started:S.day,survivors:plan.survivors,hungerLoss:plan.hungerLoss,cargo:plan.carried,foodManifest,tools:plan.carriedTools,founding:dst.pop<=0,total:true,forced:true,foodForageVersion:40,route:plan.route,travelDays:plan.travelDays,end:S.day+plan.travelDays});
- note('cronaca','La comunità abbandona il campo',`Tutti gli abitanti lasciano ${displayName(from)} diretti a ${displayName(to)}.${plan.hungerLoss?` Le provviste sono insufficienti e il viaggio sarà segnato dalla fame.`:''} Le risorse che non possono essere trasportate restano indietro.`,from);(yield {call:()=>closeModal(),async:owner=>closeModal(owner)});if(!(yield* ordinarySaveFlow()))return false;renderAll();announce(`${plan.people} persone hanno lasciato il campo.`);
+ note('cronaca','La comunità abbandona il campo',`Tutti gli abitanti lasciano ${displayName(from)} diretti a ${displayName(to)}.${plan.hungerLoss?` Le provviste sono insufficienti e il viaggio sarà segnato dalla fame.`:''} Le risorse che non possono essere trasportate restano indietro.`,from);
+ return {ok:true,people:plan.people};
+}
+function processRelocationOrders(){
+ for(const region of Object.values(S.regions)){
+  const c=region.civ,order=c?.shelterRelocation;if(!order||Number(c.shelterDismantleTarget)>1e-6)continue;
+  const result=order.from===region.id?departRelocationOrder(order):{ok:false,reason:'Ordine precedente incompleto: annulla la preparazione e impartisci un nuovo ordine.'};
+  if(!result.ok&&order.blockedReason!==result.reason){order.blockedReason=result.reason;note('avvisi','Partenza in attesa',`${displayName(region.id)}: ${result.reason} L’ordine resta conservato.`,region.id);}
+ }
+}
+function* confirmRelocateCampFlow(){
+ const from=ui.relocateFrom,to=$('relocateTo')?.value,src=reg(from),dst=reg(to);if(!src||!dst||from===to)return;
+ const c=CivEngine.ensure(src);EquipmentEngine.ensure(c);
+ if(c.shelterRelocation)return announce('L’ordine è già registrato: la partenza sarà automatica. Puoi annullare la preparazione.');
+ const cargo=readCargo();if(!CARGO_FIELDS.every(([k])=>Number.isFinite(cargo[k])&&cargo[k]>=0))return announce('Controlla il carico richiesto.');const plan=relocationPlan(from,to,cargo);if(plan.people<1||!plan.route)return announce('Non esiste un percorso terrestre praticabile verso questa regione.');
+ const mode=$('relocatePrepMode')?.value||'rapid',order={schema:'miociv-relocation-order/1.0',from,to,cargo,mode,startedDay:S.day};
+ if(mode==='essential'||mode==='thorough'){
+  const capacity=Math.max(0,c.infrastructure.ripari||0),target=mode==='essential'?capacity*.5:capacity;
+  if(target>1e-6){
+   c.shelterRelocation={...order,requested:target};c.shelterDismantleTarget=Math.min(capacity,target);c.shelterConstructionSuspended=true;
+   if(!(yield* ordinarySaveFlow()))return false;(yield {call:()=>closeModal(),async:owner=>closeModal(owner)});renderAll();
+   announce('Preparazione collettiva avviata. La comunità partirà automaticamente al termine dello smontaggio.');return;
+  }
+ }
+ const result=departRelocationOrder(order);if(!result.ok)return announce(result.reason);
+ (yield {call:()=>closeModal(),async:owner=>closeModal(owner)});if(!(yield* ordinarySaveFlow()))return false;renderAll();announce(`${result.people} persone hanno lasciato il campo.`);
 }
 function cancelRelocatePreparation(...args){return PersistenceFlow.sync(cancelRelocatePreparationFlow(...args));}
 function cancelRelocatePreparationAsync(...args){return OrdinaryCommands.run('cancelRelocatePreparation',()=>cancelRelocatePreparationFlow(...args));}
 function* cancelRelocatePreparationFlow(){
- const r=reg(ui.relocateFrom);if(!r||r.pop<=0)return;
+ const r=reg(ui.relocateFrom);if(!r)return;
  const c=CivEngine.ensure(r);if(!c.shelterRelocation)return;
  c.shelterRelocation=null;c.shelterDismantleTarget=0;c.shelterConstructionSuspended=false;
  if(!(yield* ordinarySaveFlow()))return false;showRelocateCamp();announce('Preparazione annullata. I ripari già smontati non vengono ricostruiti né rimborsati.');
