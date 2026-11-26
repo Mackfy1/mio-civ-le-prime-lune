@@ -47,6 +47,8 @@ with sync_playwright() as pw:
                 page.wait_for_function('() => {try{const s=window.MioCivShell?.status();return s?.gameReady&&s?.editorReady&&!window.MioCivOperations?.status().busy;}catch(e){return false;}}',polling=100)
                 g=page.frame(name='gameFrame')
                 g.evaluate(BASE)
+                if FULL:
+                    pristine=disk_before_view=page.evaluate('async()=>JSON.parse(await MioCivSaveManager.exportPersistedAsync())')
                 g.evaluate(setup)
                 g.evaluate("document.querySelectorAll('details').forEach(d=>d.open=true)")
                 if pre:g.locator(pre[0]).first.select_option(pre[1])
@@ -59,6 +61,17 @@ with sync_playwright() as pw:
                 disk=lambda:page.evaluate('async()=>JSON.parse(await MioCivSaveManager.exportPersistedAsync())')
                 project=lambda obj:page.evaluate(expr,obj)
                 revision=lambda:page.evaluate('MioCivSaveManager.status().authority.session.revision')
+                if FULL:
+                    # Fixture: registrare la mutazione di consultazione separatamente,
+                    # poi fissare il punto di partenza del comando senza escludere campi.
+                    observed=g.evaluate('JSON.parse(JSON.stringify(S))')
+                    row['view_mutation']={'changed':observed!=pristine,
+                        'technology_before':pristine.get('technologyProgress'),
+                        'technology_after':observed.get('technologyProgress'),
+                        'salt_before':{k:v.get('saltResearch') for k,v in pristine['regions'].items()},
+                        'salt_after':{k:v.get('saltResearch') for k,v in observed['regions'].items()}}
+                    require(g.evaluate('saveAsync(true)'),'commit fixture dopo consultazione fallito')
+                    page.wait_for_function('!MioCivOperations.status().busy')
                 old=live();raw_before=disk();rev=revision()
                 require(project(raw_before)==old,'fixture RAM/IDB incoerente')
                 def full_compare(a,b,label):
@@ -92,6 +105,8 @@ with sync_playwright() as pw:
                     # Direct authoritative backend read: public export is gated by active lease.
                     held=page.evaluate('async()=>JSON.parse(await MioCivSaveManager.backend().exportPersisted())')
                     require(project(held)==old,'scrittura anticipata IDB')
+                    full_compare(raw_before,g.evaluate('JSON.parse(JSON.stringify(S))'),'delay_ram')
+                    full_compare(raw_before,held,'delay_disk')
                     row['checks'].append('delay')
                     page.evaluate('auditRelease()')
                 page.wait_for_function('!MioCivOperations.status().busy')
@@ -99,6 +114,8 @@ with sync_playwright() as pw:
                     require(page.evaluate('MioCivSaveManager.status().blocked'),'errore non segnalato')
                     require(live()==old,'stato RAM alterato dopo errore')
                     require(revision()==rev and project(disk())==old,'IDB alterato dopo errore')
+                    full_compare(raw_before,g.evaluate('JSON.parse(JSON.stringify(S))'),'failure_ram')
+                    full_compare(raw_before,disk(),'failure_disk')
                     row['checks'].append('failure')
                     candidate=page.evaluate('JSON.parse(auditWrites[0])')
                     require(g.evaluate('JSON.parse(SaveManager.emergency().raw)')==candidate,'candidata di emergenza diversa dalla scrittura fallita')
