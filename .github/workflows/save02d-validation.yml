@@ -1,0 +1,256 @@
+name: SAVE-02D - validazione straordinaria
+on:
+  push:
+    branches: [candidate/save02-audit-compatibilita]
+    paths:
+      - '.github/workflows/save02d-validation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  generale:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verifica sorgenti completi
+        run: |
+          test -f ModularizzazioneFase5/manifest.json
+          test -f ModularizzazioneFase5/tools/build.py
+          test -f ModularizzazioneFase5/tools/test_integrita.py
+          test -f ModularizzazioneFase5/tools/test_build_pipeline.py
+      - name: Verifica baseline storica immutata
+        run: echo 'c02e340d3ea946af86a7eba1469ac559b8d417f656458b4339811fb9d86e07ee  Gioco/MioCiv_Le_Prime_Lune_Fase5_DEFINITIVO_2026-11-02.html' | sha256sum --check
+      - name: Verifica candidata riproducibile e integrita
+        working-directory: ModularizzazioneFase5
+        run: |
+          python3 tools/build.py --strict-release --check
+          python3 tools/test_integrita.py
+      - name: Prova modifica mirata su copia temporanea
+        working-directory: ModularizzazioneFase5
+        run: python3 tools/test_build_pipeline.py
+      - name: Audit dipendenze e sintassi degli script
+        working-directory: ModularizzazioneFase5
+        run: python3 tools/audit_dipendenze.py
+      - name: Contratti tecnologici e alimentari reali
+        working-directory: ModularizzazioneFase5
+        run: node tools/test_contratti_motori.cjs
+      - name: Test integrazione quattro motori e sospensioni
+        working-directory: ModularizzazioneFase5
+        run: node tools/test_integrazione_quattro_motori.cjs
+      - name: Contratti dispatcher sincrono e percorso asincrono esplicito
+        run: node ModularizzazioneFase5/tools/test_dispatcher_async.cjs
+      - name: Contratti del coordinatore delle operazioni
+        run: node ModularizzazioneFase5/tools/test_operation_gate.cjs
+      - name: Installa browser Playwright per collaudo reale
+        run: |
+          python3 -m pip install playwright==1.56.0
+          python3 -m playwright install --with-deps chromium
+      - name: Laboratorio canonico Atlante, matematica e isolamento salvataggio
+        run: |
+          node Strumenti/LaboratorioRicerca/test.mjs
+          node --check ModularizzazioneFase5/src/atlante/laboratorio/atlas-ui.js
+          node Strumenti/LaboratorioRicerca/simulate.mjs --runs 10000 --seed 12345 > "$RUNNER_TEMP/rapporto-riferimento.json"
+          node Strumenti/LaboratorioRicerca/simulate.mjs --config Strumenti/LaboratorioRicerca/prime-abitazioni-lab08.json --runs 10000 --seed 12345 > "$RUNNER_TEMP/rapporto-lab08.json"
+          CANDIDATE="$(python3 -c 'import json; print("ModularizzazioneFase5/"+json.load(open("ModularizzazioneFase5/manifest.json"))["output"])')"
+          python3 Strumenti/LaboratorioRicerca/test-atlas-browser.py "$CANDIDATE" "$RUNNER_TEMP/rapporto-riferimento.json" "$RUNNER_TEMP/rapporto-lab08.json"
+      - name: Contratti mirati blocco C
+        run: node ModularizzazioneFase5/tools/test_ricerca03_blocco_c_contract.cjs
+      - name: Popup tecnologici e persistenza blocco C
+        run: python3 ModularizzazioneFase5/tools/test_ricerca03_blocco_c.py
+      - name: Regressioni territoriali UI e spedizione IndexedDB
+        run: python3 ModularizzazioneFase5/tools/test_territorio_regressioni.py
+      - name: Percorsi residui asincroni SAVE-01C.2.6a
+        run: python3 ModularizzazioneFase5/tools/test_save01c26_paths.py
+      - name: Backend autorevole IndexedDB HTTP e file SAVE-01C.2.6
+        run: python3 ModularizzazioneFase5/tools/test_save01c26_indexeddb.py
+      - name: Recupero e concorrenza nativa SAVE-01C.2.6c
+        run: python3 ModularizzazioneFase5/tools/test_save01c26_recovery.py
+      - name: Contratti migrazione SAVE-01C.2.4b
+        run: node ModularizzazioneFase5/tools/test_save01c24b_contract.cjs
+      - name: Migrazione isolata IndexedDB nativo e SaveManager SAVE-01C.2.4b
+        run: python3 ModularizzazioneFase5/tools/test_save01c24b_migration.py
+      - name: Contratti journal ripristino SAVE-01C.2.5a
+        run: node ModularizzazioneFase5/tools/test_save01c25a_contract.cjs
+      - name: Journal nativo e riapertura profilo SAVE-01C.2.5a
+        run: python3 ModularizzazioneFase5/tools/test_save01c25a_restore.py
+      - name: Contratti raccordo ripristino SAVE-01C.2.5b
+        run: node ModularizzazioneFase5/tools/test_save01c25b_contract.cjs
+      - name: Ripristino reale e sincronizzazione SAVE-01C.2.5b
+        run: python3 ModularizzazioneFase5/tools/test_save01c25b_browser.py
+      - name: Avanzamento ordinario DEV dal clic UI
+        run: python3 ModularizzazioneFase5/tools/test_dev_avanzamento_ordinario_ui.py
+      - name: Persistenza SAVE-01B e recupero da errori di storage
+        run: python3 ModularizzazioneFase5/tools/test_save01b_persistenza.py
+      - name: Inizializzazione e caricamento asincroni SAVE-01C.2.4a
+        run: python3 ModularizzazioneFase5/tools/test_save01c24a_boot.py
+      - name: Strumenti DEV e isolamento sandbox SAVE-01C.2.3c
+        run: python3 ModularizzazioneFase5/tools/test_save01c23c_dev.py
+      - name: Ciclo temporale e controllori ordinari SAVE-01C.2.3b
+        run: python3 ModularizzazioneFase5/tools/test_save01c23b_time.py
+      - name: Persistenza asincrona eventi e Progetti SAVE-01C.2.3a
+        run: python3 ModularizzazioneFase5/tools/test_save01c23a_async.py
+      - name: Coordinatore integrato nel Gioco, DEV e bridge
+        run: python3 ModularizzazioneFase5/tools/test_operation_gate_browser.py
+      - name: Preparatore ripari dal percorso UI Atlante e Gioco
+        run: python3 ModularizzazioneFase5/tools/test_dev_ripari_interfaccia.py
+      - name: Associazioni annunci e navigazione Atlante
+        run: python3 ModularizzazioneFase5/tools/test_associazioni_annunci_atlante.py
+      - name: Contratti ricerca progressiva e parità LAB-08
+        run: python3 ModularizzazioneFase5/tools/test_ricerca03_progressiva.py
+      - name: Collaudo naturale Prime abitazioni
+        run: python3 ModularizzazioneFase5/tools/test_ricerca03_naturale.py
+      - name: Collaudo browser persistente e commit EventLab reale
+        working-directory: ModularizzazioneFase5
+        run: python3 tools/test_browser_nativo.py
+      - name: Collaudo preparatore scenari DEV con 99 eventi
+        run: python3 ModularizzazioneFase5/tools/test_cronologia_sintetica_dev.py
+      - name: Collaudo feedback alimentare e tre scoperte consecutive
+        run: python3 ModularizzazioneFase5/tools/test_feedback_conservazione.py
+      - name: Pubblica rapporto browser come artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: collaudo-browser-nativo-fase5
+          path: ModularizzazioneFase5/reports/integrazione_browser_nativo.json
+          if-no-files-found: ignore
+      - name: Pubblica rapporto audit come artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-dipendenze-fase5
+          path: ModularizzazioneFase5/reports/audit_dipendenze.json
+          if-no-files-found: ignore
+  mirati-aggiuntivi:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [test_evaporazione_integrazione.py, test_sale_pasti_browser.py]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python3 -m pip install playwright==1.56.0
+          python3 -m playwright install --with-deps chromium
+      - run: python3 ModularizzazioneFase5/tools/${{ matrix.test }}
+  compatibility:
+    if: github.ref_name == 'candidate/save02-audit-compatibilita'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [test_fibre_iniziali.py, test_costruzione_due_percorsi.py, test_direttive_ereditarieta.py, test_ui_direttive_rifiniture.py, test_ui_ricerca02.py, test_interfaccia_politiche.py]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python3 -m pip install playwright==1.56.0
+          python3 -m playwright install --with-deps chromium
+      - run: python3 ModularizzazioneFase5/tools/${{ matrix.test }}
+  residual:
+    if: github.ref_name == 'candidate/save02-audit-compatibilita'
+    runs-on: ${{ matrix.test == 'test_save01c1_indexeddb.py' && 'ubuntu-22.04' || 'ubuntu-24.04' }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - test: test_contratto_famiglie_salatura.py
+          - test: test_dev_bersaglio_salatura.py
+          - test: test_dev_evaporazione.py
+          - test: test_evaporazione_sale.cjs
+          - test: test_naturale_sale_pasti.py
+          - test: test_produzione_costruzione.py
+          - test: test_salatura_mirato.cjs
+          - test: test_sale_pasti.cjs
+          - test: test_save01b_retry_diagnostic.py
+          - test: test_save01c1_indexeddb.py
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        if: endsWith(matrix.test, '.py')
+        with:
+          python-version: '3.11'
+      - if: endsWith(matrix.test, '.py')
+        run: |
+          python3 -m pip install playwright==1.56.0
+          python3 -m playwright install --with-deps chromium
+      - name: Diagnostica sandbox (sola lettura)
+        if: matrix.test == 'test_save01c1_indexeddb.py'
+        run: |
+          uname -a
+          sysctl kernel.unprivileged_userns_clone || true
+          sysctl kernel.apparmor_restrict_unprivileged_userns || true
+          unshare --user --map-root-user true && echo 'User namespace disponibile' || echo 'User namespace non disponibile'
+      - name: Esegui collaudo e conserva log
+        shell: bash
+        env:
+          TEST: ${{ matrix.test }}
+        run: |
+          set -o pipefail
+          mkdir -p audit-results
+          case "$TEST" in
+            test_save01b_retry_diagnostic.py)
+              python3 "ModularizzazioneFase5/tools/$TEST" --repetitions 20 --corrected --hold-write --output audit-results/retry.json 2>&1 | tee "audit-results/$TEST.log"
+              ;;
+            test_save01c1_indexeddb.py)
+              # Solo il processo del collaudo perde l'accesso alla rete.
+              # Il browser resta non-root, con sandbox e flag originali.
+              parent_ns="$(readlink /proc/self/ns/net)"
+              sudo unshare --net -- runuser -u "$(id -un)" -- env \
+                HOME="$HOME" PATH="$PATH" MIOCIV_PARENT_NETNS="$parent_ns" \
+                "$(command -v python3)" "ModularizzazioneFase5/tools/$TEST" 2>&1 | tee "audit-results/$TEST.log"
+              ;;
+            *.py)
+              python3 "ModularizzazioneFase5/tools/$TEST" 2>&1 | tee "audit-results/$TEST.log"
+              ;;
+            *.cjs)
+              node "ModularizzazioneFase5/tools/$TEST" 2>&1 | tee "audit-results/$TEST.log"
+              ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: residual-${{ matrix.test }}
+          path: |
+            audit-results/
+            ModularizzazioneFase5/reports/save01c1_indexeddb_file.json
+          if-no-files-found: warn
+  functional:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [audit_save02_transactions.py, audit_save02c_invalid.py, audit_save02c_callers.py, audit_save02c_views.py, audit_save02c_readers.py, test_save01c23a_async.py, test_save01c23b_time.py, test_save01c23c_dev.py]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python3 -m pip install playwright==1.56.0
+          python3 -m playwright install --with-deps chromium
+      - run: python3 ModularizzazioneFase5/tools/${{ matrix.test }}
+        env:
+          MIOCIV_SAVE02_FULL: '1'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: save02c-${{ matrix.test }}
+          path: ModularizzazioneFase5/reports/save02c-*.json
+          if-no-files-found: ignore
