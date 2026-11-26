@@ -131,7 +131,24 @@
     "canSave": true,
     "decisionChain": false,
     "modal": "action",
-    "research": {},
+    "research": {
+      "progress": 0,
+      "discovered": false,
+      "experimentAvailable": false,
+      "experimentEnabled": false,
+      "knowledge": "unknown",
+      "progressive": {
+        "version": 1,
+        "observations": 0,
+        "paidProgress": 0,
+        "totalWork": 0,
+        "totalWood": 0,
+        "totalMaterial": 0,
+        "contributions": {},
+        "milestones": {},
+        "lastNoticeDay": null
+      }
+    },
     "work": [
       {
         "id": "r1",

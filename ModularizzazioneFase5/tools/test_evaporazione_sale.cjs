@@ -85,5 +85,11 @@ const persistenceChanges=[
 // A10: esclusivamente due letture del pannello DEV, senza modifiche operative.
 persistenceChanges.push(['const t=TechnologyEngine.ensure(id);','const t=TechnologyEngine.read(id);'],['!!TechnologyEngine.ensure(k)?.discovered','TechnologyEngine.known(k)']);
 for(const [before,after] of persistenceChanges){a.equal(expected.split(before).length,2,'Sostituzione storica non univoca');expected=expected.replace(before,after);}
+// EFG P1: il rapporto del bersaglio è in Impostazioni (Vista tecnica); la condizione interna è osservabile solo con quella vista.
+const presentationChanges=[
+  ['${developerTargetReport()}${developerChainPanel()}','${developerChainPanel()}'],
+  [' · condizione ${Math.round(f.condition*100)}% · semi',"${S.settings.technical?' · condizione '+Math.round(f.condition*100)+'%':''} · semi"]
+];
+for(const [before,after] of presentationChanges){a.equal(expected.split(before).length,2,'Presentazione storica non univoca');expected=expected.replace(before,after);}
 a.equal(withoutResearchView(fs.readFileSync(path.resolve(__dirname,'../../',lab),'utf8')).split('function expeditionPhaseText')[1],expected);
-console.log('PASS confronto storico: otto sostituzioni SAVE-01C e due letture A10; resto del codice invariato');
+console.log('PASS confronto storico: otto sostituzioni SAVE-01C e due letture A10 e due modifiche di presentazione EFG; resto del codice invariato');
