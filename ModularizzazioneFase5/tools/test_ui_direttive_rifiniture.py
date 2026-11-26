@@ -1,5 +1,6 @@
 """Rifiniture UI: quattro gruppi mirati, senza simulazione economica o collaudo visivo completo."""
 from playwright.sync_api import sync_playwright
+from browser_operation_wait import PERSISTENCE_TEST_JS
 from build import compile_html
 
 _, html = compile_html()
@@ -9,9 +10,10 @@ with sync_playwright() as pw:
     page.route('**/*', lambda route: route.fulfill(status=200, content_type='text/html; charset=utf-8', body=html)
                if route.request.url.startswith('http://127.0.0.1:') else route.abort())
     page.goto('http://127.0.0.1:8765/dev-salt.html', wait_until='commit')
-    page.wait_for_function('() => {try{const s=window.MioCivShell?.status();return s?.gameReady&&s?.editorReady;}catch(e){return false;}}', polling=100)
+    page.wait_for_function('() => {try{const s=window.MioCivShell?.status();return s?.gameReady&&s?.editorReady&&!window.MioCivOperations.status().busy;}catch(e){return false;}}', polling=100)
     game = page.frame(name='gameFrame')
     assert game
+    game.evaluate(PERSISTENCE_TEST_JS)
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
     result=game.evaluate("""async () => {
@@ -32,9 +34,9 @@ with sync_playwright() as pw:
       check(panel.querySelector('[data-production-setting=method]').textContent.includes('Al sole')&&panel.querySelector('[data-production-setting=method]').textContent.includes('Con il fuoco'),'Metodo alterato');
       check(panel.querySelector('[data-production-region=r1][data-production-setting=method] option[value=inherit]').textContent.includes('Generale'),'Metodo scambiato per priorità');
       check(panel.textContent.includes('Scorta di sale')&&panel.textContent.includes('Lavoro residuo'),'Stato produttivo perso');
-      let el=panel.querySelector('[data-production-region=r1][data-production-setting=priority]');el.value='0';el.dispatchEvent(new Event('change',{bubbles:true}));check(a.saltProduction.priority===0,'Zero non salvato');
+      let el=panel.querySelector('[data-production-region=r1][data-production-setting=priority]');el.value='0';el.dispatchEvent(new Event('change',{bubbles:true}));await window.waitForMioCivOperation();check(S.regions.r1.saltProduction.priority===0,'Zero non salvato');
       el=document.querySelector('[data-production-region=r2][data-production-setting=priority]');check(el.value==='inherit','Seconda regione non eredita');
-      await saveAsync();S=normalizeSave(JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local')));check(S.regions.r1.saltProduction.priority===0&&S.regions.r2.saltProduction?.priority===undefined,'Persistenza errata');
+      if(!await saveAsync())throw Error('Commit fixture fallito');S=normalizeSave((await window.readMioCivPersisted()));check(S.regions.r1.saltProduction.priority===0&&S.regions.r2.saltProduction?.priority===undefined,'Persistenza errata');
       showDirective('costruzione');panel=document.querySelector('[data-unified-directive]');for(const scope of [panel.querySelector('section'),...panel.querySelectorAll('details[data-directive-region]')]){
         const headings=[...scope.querySelectorAll('.mc-directive-section > h4')].map(x=>x.textContent);
         check(headings.join('|')==='Come utilizzare il lavoro|Nuove costruzioni|Manutenzione degli edifici','Livelli confusi '+headings);

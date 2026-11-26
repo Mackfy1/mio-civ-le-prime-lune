@@ -3,10 +3,12 @@ from pathlib import Path
 import json
 import tempfile
 from playwright.sync_api import sync_playwright
+from browser_operation_wait import PERSISTENCE_TEST_JS
 
 ROOT = Path(__file__).resolve().parents[1]
 manifest = json.loads((ROOT / 'manifest.json').read_text(encoding='utf8'))
-html = (ROOT / manifest['output']).read_bytes()
+from build import compile_html
+_, html = compile_html()
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
     context = browser.new_context(viewport={'width': 1440, 'height': 1000})
@@ -16,26 +18,30 @@ with sync_playwright() as pw:
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.goto('http://127.0.0.1:8765/candidate.html', wait_until='commit')
-    page.wait_for_function('window.MioCivShell?.status().gameReady && window.MioCivShell?.status().editorReady', polling=100)
+    page.wait_for_function('window.MioCivShell?.status().gameReady && window.MioCivShell?.status().editorReady && !window.MioCivOperations.status().busy', polling=100)
     game = page.frame(name='gameFrame')
     assert game
-    game.evaluate("""() => {
+    game.evaluate(PERSISTENCE_TEST_JS)
+    game.evaluate("""(expectedEvents) => {
       const catalog=S.unifiedCatalog;
       S=baseState('excel',null,'auto',40);S.unifiedCatalog=catalog;S.origin.seen=true;
       mainMenuHide();closeModal();renderAll();ui.policyGroupsOpen={};
-      if(S.unifiedCatalog.events.length!==91)throw Error('Catalogo incompleto');
+      if(S.unifiedCatalog.events.length!==expectedEvents)throw Error('Catalogo incompleto');
       showPolicies();
       if(document.querySelector('#policyFoodPreservation'))throw Error('Conservazione anticipata');
       if(document.querySelector('#storagePriorityPanel'))throw Error('Depositi anticipati');
       if(document.querySelector('.policy-hub > .policy-group[open]'))throw Error('Gruppi aperti alla prima visita');
       if(document.querySelectorAll('.policy-hub > .policy-group').length!==5)throw Error('Gruppi ordinari mancanti');
-    }""")
+    }""", manifest['candidate_event_count'])
     game.locator('#policyRationsSection > summary').click()
+    game.evaluate('window.waitForMioCivOperation()')
     game.locator('[data-ration]').first.click()
     assert game.locator('#policyRationsSection').get_attribute('open') is not None
     game.locator('#policyWoodAllocation > summary').click()
+    game.evaluate('window.waitForMioCivOperation()')
     game.locator('#woodGeneral').select_option('production')
     game.locator('#saveWoodAllocation').click()
+    game.evaluate('window.waitForMioCivOperation()')
     assert game.evaluate("S.settings.woodAllocation.general==='production'")
     assert game.locator('#policyWoodAllocation').get_attribute('open') is not None
     assert game.locator('#policyRationsSection').get_attribute('open') is not None
@@ -52,19 +58,27 @@ with sync_playwright() as pw:
       if(document.querySelector('#preserve-meat option[value="salted"]'))throw Error('Sale anticipato');
     }""")
     game.locator('#policyFoodPreservation > summary').click()
+    game.evaluate('window.waitForMioCivOperation()')
     game.locator('#preserve-meat').select_option('firePreserved')
     game.locator('#saveFoodPreservation').click()
+    game.evaluate('window.waitForMioCivOperation()')
     assert game.evaluate("S.regions.r1.foodPreservation.meat==='firePreserved'")
     game.locator('#storagePriorityPanel > summary').click()
+    game.evaluate('window.waitForMioCivOperation()')
     game.locator('[data-storage-priority="0"][data-step="1"]').click()
+    game.evaluate('window.waitForMioCivOperation()')
     assert game.locator('#storagePriorityPanel').get_attribute('open') is not None
     game.locator('#policySeedReserveSection > summary').click()
+    game.evaluate('window.waitForMioCivOperation()')
     game.locator('#policySeedPercent').select_option('25')
     game.locator('#saveSeedPolicy').click()
+    game.evaluate('window.waitForMioCivOperation()')
     assert game.evaluate('SeedReservePolicy.settings().percent===25')
     game.evaluate("showPolicies(true)")
     game.locator('#policyGuideOpen').click()
+    game.evaluate('window.waitForMioCivOperation()')
     game.locator('#policyGuideClose').click()
+    game.evaluate('window.waitForMioCivOperation()')
     assert game.locator('#policySeedReserveSection').get_attribute('open') is not None
     print('PASS Politiche, conoscenze, gruppi indipendenti e memoria sessione, controlli e guida', flush=True)
 
@@ -81,7 +95,7 @@ with sync_playwright() as pw:
             page.screenshot(path=str(Path(tempfile.gettempdir()) / 'miociv-politiche-900.png'))
     print('PASS layout 1440, 900 e 390 px senza controlli microscopici o overflow', flush=True)
 
-    result = game.evaluate(r"""() => {
+    result = game.evaluate(r"""async () => {
       closeModal();
       const catalog=S.unifiedCatalog;S=baseState('excel',null,'auto',40);S.unifiedCatalog=catalog;S.origin.seen=true;
       const r=S.regions.r1;r.foodLots=[];r.wood=100;r.material=100;r.fibers=100;
@@ -112,8 +126,8 @@ with sync_playwright() as pw:
       if(Math.abs(r.food-(total-q))>1e-8)throw Error('Prelievo alimentare errato');
       if(r.foodLots[0].quantity!==2||r.foodLots[1].quantity!==5-q||r.foodLots[1].reserved!==1||
          r.foodLots[2].quantity!==20||r.foodLots[3].quantity!==20)throw Error('Lotto o riserva errata');
-      const live=structuredClone(S);save(true);
-      const restored=JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local'));
+      const live=structuredClone(S);if(!await saveAsync(true))throw Error('Commit campione fallito');
+      const restored=(await window.readMioCivPersisted());
       if(JSON.stringify(restored.regions.r1.foodLots)!==JSON.stringify(live.regions.r1.foodLots)||
          JSON.stringify(restored.regions.r1.technologyAttempts)!==JSON.stringify(live.regions.r1.technologyAttempts))throw Error('Campione non persistito');
       const copy=structuredClone(S);copy.regions.r1.technologyAttempts={};

@@ -1,5 +1,6 @@
 """Sei gruppi deterministici su professioni, fasi, coorti, edilizia e persistenza."""
 from playwright.sync_api import sync_playwright
+from browser_operation_wait import PERSISTENCE_TEST_JS
 from build import compile_html
 
 _, html = compile_html()
@@ -9,9 +10,10 @@ with sync_playwright() as pw:
     page.route('**/*', lambda route: route.fulfill(status=200, content_type='text/html; charset=utf-8', body=html)
                if route.request.url.startswith('http://127.0.0.1:') else route.abort())
     page.goto('http://127.0.0.1:8765/dev-salt.html', wait_until='commit')
-    page.wait_for_function('() => {try{const s=window.MioCivShell?.status();return s?.gameReady&&s?.editorReady;}catch(e){return false;}}', polling=100)
+    page.wait_for_function('() => {try{const s=window.MioCivShell?.status();return s?.gameReady&&s?.editorReady&&!window.MioCivOperations.status().busy;}catch(e){return false;}}', polling=100)
     game = page.frame(name='gameFrame')
     assert game
+    game.evaluate(PERSISTENCE_TEST_JS)
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
     result=game.evaluate("""async () => {
@@ -31,7 +33,7 @@ with sync_playwright() as pw:
  r=fresh();onlyShelter(r);r.wood=1e-5;x=E.repair(r,r.civ,10);check(x.capacity>0&&r.civ.infrastructureDamage.ripari.elementary>0,'Risorse limitate');near(r.wood,0,'Legna oltre disponibile');
  for(const first of ['ripari','abitazioni']){r=fresh();TechnologyEngine.discover('prime-abitazioni');InfrastructureTechniqueEngine.add(r.civ,{type:'housing',technique:'elementary',capacity:10});r.civ.infrastructure.ripari=10;E.wearHousing(r.civ);for(const k of E.infra)set(r,'repairBuildings',k,k===first?1:4);const q=E.repair(r,r.civ,.00001);check(q.capacityByKey[first]>0&&Object.keys(q.capacityByKey).length===1,'Ordine riparazioni 1–4');}
  // 3: ereditarietà, due regioni, zero, ripristino singolo e roundtrip reale.
- r=fresh();const b=S.regions.r2;b.pop=10;CivEngine.ensure(b);E.setDirective(null,'repairBuildings','ripari',3);check(E.setting(r.civ,'repairBuildings','ripari')===3&&E.setting(b.civ,'repairBuildings','ripari')===3,'Non eredita');set(r,'repairBuildings','ripari',0);set(r,'infrastructure','ripari',4);E.setDirective(null,'repairBuildings','ripari',2);check(E.setting(r.civ,'repairBuildings','ripari')===0&&E.setting(b.civ,'repairBuildings','ripari')===2,'Override zero');set(r,'repairBuildings','ripari','inherit');check(E.setting(r.civ,'repairBuildings','ripari')===2&&E.setting(r.civ,'infrastructure','ripari')===4,'Reset incrociato');set(r,'repairBuildings','ripari',0);await saveAsync();S=normalizeSave(JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local')));check(E.setting(S.regions.r1.civ,'repairBuildings','ripari')===0&&E.setting(S.regions.r2.civ,'repairBuildings','ripari')===2,'Roundtrip');
+ r=fresh();const b=S.regions.r2;b.pop=10;CivEngine.ensure(b);E.setDirective(null,'repairBuildings','ripari',3);check(E.setting(r.civ,'repairBuildings','ripari')===3&&E.setting(b.civ,'repairBuildings','ripari')===3,'Non eredita');set(r,'repairBuildings','ripari',0);set(r,'infrastructure','ripari',4);E.setDirective(null,'repairBuildings','ripari',2);check(E.setting(r.civ,'repairBuildings','ripari')===0&&E.setting(b.civ,'repairBuildings','ripari')===2,'Override zero');set(r,'repairBuildings','ripari','inherit');check(E.setting(r.civ,'repairBuildings','ripari')===2&&E.setting(r.civ,'infrastructure','ripari')===4,'Reset incrociato');set(r,'repairBuildings','ripari',0);if(!await saveAsync())throw Error('Commit fixture fallito');S=normalizeSave((await window.readMioCivPersisted()));check(E.setting(S.regions.r1.civ,'repairBuildings','ripari')===0&&E.setting(S.regions.r2.civ,'repairBuildings','ripari')===2,'Roundtrip');
  // 4: migrazione mirata dalla priorità condivisa, senza perdere stato fisico.
  r=fresh();onlyShelter(r);set(r,'infrastructure','ripari',0);set(r,'infrastructure','abitazioni',2);delete r.civ.directiveOverrides.repairBuildings;delete S.constructionRepairVersion;S.workDirectives={infrastructure:{ripari:3,abitazioni:0}};r.civ.buildProgress.ripari=.001;
  const physical=q=>JSON.stringify([q.wood,q.material,q.civ.infrastructure,q.civ.infrastructureDamage,q.civ.buildProgress,q.civ.infrastructureByTechnique,q.civ.shelterRecovery]);const original=physical(r);S=normalizeSave(structuredClone(S));r=S.regions.r1;check(physical(r)===original,'Migrazione cambia stato fisico');check(S.constructionRepairVersion===1,'Marker assente');check(E.setting(r.civ,'repairBuildings','ripari')===0&&E.setting(r.civ,'repairBuildings','abitazioni')===2,'Priorità locali perse');check(E.globalSetting('repairBuildings','ripari')===3&&E.globalSetting('repairBuildings','abitazioni')===0,'Generali perse');set(r,'infrastructure','ripari',4);set(r,'repairBuildings','ripari',1);E.setDirective(null,'repairBuildings','abitazioni',4);S=normalizeSave(structuredClone(S));check(E.setting(S.regions.r1.civ,'repairBuildings','ripari')===1&&E.globalSetting('repairBuildings','abitazioni')===4,'Migrazione ripetuta');
