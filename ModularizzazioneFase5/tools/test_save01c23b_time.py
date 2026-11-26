@@ -97,9 +97,33 @@ with sync_playwright() as pw:
     check('nessun recupero degli intervalli perduti',game.evaluate('S.day')==day)
     game.evaluate('pause()');page.wait_for_timeout(280)
     check('nessun callback obsoleto dopo pausa',game.evaluate('S.day')==day and game.evaluate('ticker===null'))
-    fresh();track()
-    game.evaluate('setSpeed(1);setSpeed(5)');page.wait_for_timeout(270);game.evaluate('pause()');settled()
-    check('cambio velocita senza timer duplicati',game.evaluate('S.day===2') and page.evaluate('writes.length===1'))
+    # Il tempo reale del primo tick non è un limite di 270 ms: il runner può
+    # essere lento, oppure eseguire un secondo timer prima del comando di pausa.
+    # Bloccare il primo commit rende osservabili entrambi i timer senza race.
+    fresh();track(delayed=True)
+    generation=game.evaluate("""()=>{
+      setSpeed(1);const slow={generation:autoGeneration,timer:ticker};
+      setSpeed(5);return {slow,fast:{generation:autoGeneration,timer:ticker}};
+    }""")
+    check('cambio velocita invalida la generazione precedente',
+          generation['fast']['generation']==generation['slow']['generation']+1 and generation['slow']['timer']!=generation['fast']['timer'])
+    page.wait_for_function('releases.length===1')
+    # Attendere oltre la scadenza del vecchio timer x1 mentre il primo commit
+    # x5 è bloccato: nessuna seconda alba può essere avviata.
+    page.wait_for_timeout(1200)
+    check('timer sostituito non produce albe concorrenti',
+          game.evaluate('S.day===1 && Operations.status().busy') and page.evaluate('writes.length===0 && releases.length===1'))
+    game.locator('#pauseBtn').click()
+    check('pausa ferma il timer e richiede arresto del lease',
+          game.evaluate('S.speed===0 && ticker===null && Operations.status().stopRequested'))
+    release_one();settled()
+    page.wait_for_timeout(1150)
+    result={'day':game.evaluate('S.day'),'writes':page.evaluate('writes.length'),
+            'pending':page.evaluate('releases.length'),'timer':game.evaluate('ticker'),
+            'speed':game.evaluate('S.speed')}
+    print('SAVE02D speed-switch '+json.dumps(result),flush=True)
+    check('cambio velocita senza timer duplicati',
+          result=={'day':2,'writes':1,'pending':0,'timer':None,'speed':0})
     fresh()
     game.evaluate('''() => {
       const e=structuredClone(S.unifiedCatalog.events.find(e=>e.id==='cucitura-pelli-primo-tentativo'));

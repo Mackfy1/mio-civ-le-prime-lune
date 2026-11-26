@@ -1,0 +1,27 @@
+name: SAVE-02D - verifica mirata cambio velocita
+on:
+  push:
+    branches: [candidate/save02-audit-compatibilita]
+    paths: ['.github/workflows/save02d-speed-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  speed:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        repetition: [1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python3 -m pip install playwright==1.56.0
+          python3 -m playwright install --with-deps chromium
+      - run: python3 ModularizzazioneFase5/tools/test_save01c23b_time.py
+        env:
+          MIOCIV_SAVE02_FULL: '1'
