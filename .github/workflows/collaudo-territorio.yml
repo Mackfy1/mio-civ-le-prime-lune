@@ -1,0 +1,53 @@
+name: Mio Civ - collaudo regressioni territoriali
+on:
+  push:
+    branches: [candidate/ricerca03-prime-abitazioni]
+    paths:
+      - 'ModularizzazioneFase5/src/**'
+      - 'ModularizzazioneFase5/tools/test_territorio_regressioni.py'
+      - 'ModularizzazioneFase5/tools/build.py'
+      - 'ModularizzazioneFase5/manifest.json'
+      - '.github/workflows/collaudo-territorio.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  territorio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Compilazione canonica e manifest candidata
+        working-directory: ModularizzazioneFase5
+        run: |
+          python3 - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          from tools.build import compile_html
+          m, data = compile_html()
+          m['output']='dist/MioCiv_RICERCA03_BLOCCO_D_CANDIDATO.html'
+          m['release_sha256']=hashlib.sha256(data).hexdigest()
+          m['release_bytes']=len(data)
+          m['release_status']='Candidata blocco D - collaudo territoriale CI'
+          Path('manifest.json').write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+          PY
+          python3 tools/build.py --strict-release
+          python3 tools/build.py --strict-release --check
+      - name: Installa Chromium
+        run: |
+          python3 -m pip install playwright==1.56.0
+          python3 -m playwright install --with-deps chromium
+      - name: Collaudo interazioni territoriali
+        run: python3 ModularizzazioneFase5/tools/test_territorio_regressioni.py
+      - name: Pubblica candidata collaudata
+        uses: actions/upload-artifact@v4
+        with:
+          name: MioCiv-RICERCA03-blocco-D
+          path: |
+            ModularizzazioneFase5/dist/MioCiv_RICERCA03_BLOCCO_D_CANDIDATO.html
+            ModularizzazioneFase5/manifest.json
+            ModularizzazioneFase5/reports/territorio_regressioni.json
+          if-no-files-found: error
