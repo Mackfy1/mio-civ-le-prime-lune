@@ -83,3 +83,15 @@ Storage editoriale Atlante, preferenze UI, libreria cataloghi, archivi narrativi
 ## Handoff
 
 Chiusura documentale della fase di inventario e diagnostica mirata; audit di compatibilità globale ancora aperto. SAVE-02B può partire dalle sei incompatibilità dimostrate, senza cambiare gameplay. A06/A07/A09 e applicabilità dei test storici rimangono esplicitamente aperti. Non consolidare in main finché non siano eseguite le verifiche residue, la suite straordinaria applicabile e il collaudo manuale. Nessuna asserzione va eliminata soltanto per ottenere un workflow verde.
+
+## Addendum SAVE-02B — validazione del primo lotto
+
+Commit verificato: `b972298bb074543eb105ee2c6acb400c5acdeaa6`.
+
+- [Compatibilità: 6/6 job PASS](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/45817405935): fibre iniziali, costruzione due percorsi, direttive/ereditarietà, rifiniture direttive, UI RICERCA-02, interfaccia politiche.
+- [Inventario statico PASS](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/45817405728) (scanner riferito al baseline originale, non al nuovo commit).
+- [Diagnostica transazionale PASS](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/45817405831).
+
+A01 e A03: corretti e validati nei sei test interessati. A04: corretto nei sei test, non attestato globalmente. A05: letture autorevoli introdotte nei test migrati; verifiche cache intenzionali e revisione degli altri test rimangono distinte. A02: sei dei 17 test precedentemente fuori workflow ora eseguiti dal nuovo workflow SAVE-02B sul ramo dedicato; gli altri undici richiedono classificazione di applicabilità/equivalenza ed eventuale esecuzione straordinaria. A06/A07/A09 restano aperti nei limiti documentati. Nessuna modifica a sorgenti del gioco, catalogo o bilanciamento. Non consolidato in main.
+
+Esito: primo lotto SAVE-02B validato, audit globale e classificazione degli altri undici test ancora aperti.
