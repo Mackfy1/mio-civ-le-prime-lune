@@ -696,7 +696,7 @@ const OrdinaryCommands=(()=>{
    const result=await PersistenceFlow.run(make(),owner,structuredClone(S));Operations.assertOwner(owner);if(Operations.shouldStop(owner))pause(false,owner);return result;
   },lease,false);
   if(result===false){reconcile(control);renderAll();return false;}
-  remember(control);if(directive)refreshUnifiedDirective(directive);return result;
+  remember(control);if(directive)refreshUnifiedDirective(directive);if(S&&$('feed'))renderRight();return result;
  }
  function listen(type,selector,flow){document.addEventListener(type,async function(e){
    if(e.target.closest?.(selector)){e.stopImmediatePropagation();await run('comando-'+type,()=>flow.call(this,e),e.target);}

@@ -38,36 +38,38 @@ const ProjectCenter={
   return {active,suspended,decisions,attempts,completed,acquired,progressive};
  },
  // Le ricerche progressive sono progetti della comunità, non singole prove o nuove decisioni.
- workConditions(region,profession,required=0){
-  if(!(region.pop>0))return ['Il campo non è più abitato.'];
+ workConditions(region,profession,required=0){return this.workConditionRecords(region,profession,required).map(x=>x.text);},
+ workConditionRecords(region,profession,required=0){
+  if(!(region.pop>0))return [{text:'Il campo non è più abitato.',destination:'territory'}];
   const name=ACTIVITIES[profession][0],reasons=[];
-  if(!EconomicVBA.priority(effectivePriorities(region.id)[profession]))reasons.push('La professione '+name+' è inattiva nelle direttive.');
+  if(!EconomicVBA.priority(effectivePriorities(region.id)[profession]))reasons.push({text:'La professione '+name+' è inattiva nelle direttive.',destination:'directive',profession});
   const mode=S.workCustom?.access?.[profession];
-  if(mode==='nessuno')reasons.push('La consuetudine impedisce di svolgere lavori di '+name.toLowerCase()+'.');
+  if(mode==='nessuno')reasons.push({text:'La consuetudine impedisce di svolgere lavori di '+name.toLowerCase()+'.',destination:'custom'});
   const civ=region.civ?structuredClone(region.civ):CivEngine.createState(region.pop);
   const work=CivEngine.workers(civ)*clamp(.9+(Number(civ.morale)||0)/500,.9,1.1);
-  if(work<=1e-9)reasons.push('Nessun abitante dispone attualmente di capacità lavorativa.');
+  if(work<=1e-9)reasons.push({text:'Nessun abitante dispone attualmente di capacità lavorativa.',destination:'population'});
   else if(mode!=='nessuno'){
    const sex=mode==='maschi'?'m':mode==='femmine'?'f':null;
    const eligible=WorkCohorts.groups(civ,work).reduce((sum,g)=>sum+(!sex||g.sex===sex?g.capacity:0),0);
-   if(eligible<=1e-9)reasons.push('Nessun lavoratore idoneo secondo la consuetudine attuale.');
-   else if(eligible+1e-9<required)reasons.push('I lavoratori idonei non bastano per avviare questa prova.');
+   if(eligible<=1e-9)reasons.push({text:'Nessun lavoratore idoneo secondo la consuetudine attuale.',destination:'custom'});
+   else if(eligible+1e-9<required)reasons.push({text:'I lavoratori idonei non bastano per avviare questa prova.',destination:'population'});
   }
   // La prova salina prenota il lavoro prima delle normali assegnazioni.
   if(!required){
    const share={[profession]:1};
    PredatorIncidentEngine.applyWork(civ,share);
-   if(share[profession]===0)reasons.push('Un’interruzione in corso impedisce di svolgere il lavoro richiesto.');
+   if(share[profession]===0)reasons.push({text:'Un’interruzione in corso impedisce di svolgere il lavoro richiesto.',destination:'territory'});
   }
   return reasons;
  },
- researchCurrentConditions(region,technology){
+ researchCurrentConditions(region,technology){return this.researchConditionRecords(region,technology).map(x=>x.text);},
+ researchConditionRecords(region,technology){
   const reasons=[];
-  if(!TechnologyEngine.progressive.prerequisites(technology,S))reasons.push('Mancano conoscenze necessarie per proseguire.');
-  if(!(Number(region.wood)>1e-9))reasons.push('Manca il legname necessario.');
-  else if(this.woodForEarlyWork(region)<=1e-9)reasons.push('Il legname disponibile è riservato ai bisogni del campo.');
-  if(!(Number(region.material)-Number(region.animalMaterial||0)>1e-9))reasons.push('Mancano materiali adatti, diversi da quelli animali.');
-  return reasons.concat(this.workConditions(region,'costruzione'));
+  if(!TechnologyEngine.progressive.prerequisites(technology,S))reasons.push({text:'Mancano conoscenze necessarie per proseguire.',destination:'projects'});
+  if(!(Number(region.wood)>1e-9))reasons.push({text:'Manca il legname necessario.',destination:'materials'});
+  else if(this.woodForEarlyWork(region)<=1e-9)reasons.push({text:'Il legname disponibile è riservato ai bisogni del campo.',destination:'materials'});
+  if(!(Number(region.material)-Number(region.animalMaterial||0)>1e-9))reasons.push({text:'Mancano materiali adatti, diversi da quelli animali.',destination:'materials'});
+  return reasons.concat(this.workConditionRecords(region,'costruzione'));
  },
  woodForEarlyWork(region){
   const stock={wood:region.wood};
@@ -86,26 +88,26 @@ const ProjectCenter={
   const reasons=[];
   const queued=attempt.status==='queued';
   if(technology==='evaporazione-sale'){
-   if(!(region.pop>0))reasons.push('Il campo non è più abitato.');
-   else if(!SaltEvaporationEngine.source(region))reasons.push('Serve una fonte salmastra conosciuta in questo campo.');
+   if(!(region.pop>0))reasons.push({text:'Il campo non è più abitato.',destination:'territory'});
+   else if(!SaltEvaporationEngine.source(region))reasons.push({text:'Serve una fonte salmastra conosciuta in questo campo.',destination:'territory'});
    if(queued){
     const method=SaltEvaporationEngine.methods[attempt.method];
-    if(!method)return {status:'In attesa',reasons:['Il metodo prenotato non risulta registrato.']};
-    if(SaltEvaporationEngine.known())reasons.push('Il procedimento è già stato scoperto e la prenotazione non può avviarsi.');
+    if(!method)return {status:'In attesa',reasons:['Il metodo prenotato non risulta registrato.'],records:[]};
+    if(SaltEvaporationEngine.known())reasons.push({text:'Il procedimento è già stato scoperto e la prenotazione non può avviarsi.',destination:'projects'});
     const availableWood=region.pop>0?this.woodForEarlyWork(region):Number(region.wood)||0;
-    if(method.wood>availableWood&&Number(region.wood)>=method.wood)reasons.push('Una parte del legname è riservata ai bisogni del campo.');
+    if(method.wood>availableWood&&Number(region.wood)>=method.wood)reasons.push({text:'Una parte del legname è riservata ai bisogni del campo.',destination:'materials'});
     reasons.push(...[this.missingAmount('Legname',method.wood,availableWood),
-     this.missingAmount('Argilla',method.clay,region.clay)].filter(Boolean));
-    if(region.pop>0)reasons.push(...this.workConditions(region,'artigianato',method.work));
+     this.missingAmount('Argilla',method.clay,region.clay)].filter(Boolean).map(text=>({text,destination:'materials'})));
+    if(region.pop>0)reasons.push(...this.workConditionRecords(region,'artigianato',method.work));
    }
-  }else if(!(region.pop>0))reasons.push('Il campo non è più abitato.');
+  }else if(!(region.pop>0))reasons.push({text:'Il campo non è più abitato.',destination:'territory'});
   else if(Number(attempt.workRequired)-Number(attempt.workDone)>1e-9){
-   reasons.push(...this.workConditions(region,'artigianato'));
+   reasons.push(...this.workConditionRecords(region,'artigianato'));
   }
-  if(reasons.length)return {status:'Ostacolata',reasons};
-  if(queued)return {status:'Disponibile',reasons};
+  if(reasons.length)return {status:'Ostacolata',reasons:reasons.map(x=>x.text),records:reasons};
+  if(queued)return {status:'Disponibile',reasons,records:[]};
   const working=technology!=='evaporazione-sale'&&Number(attempt.workRequired)-Number(attempt.workDone)>1e-9;
-  return {status:working?'In corso':'In osservazione',reasons};
+  return {status:working?'In corso':'In osservazione',reasons,records:[]};
  },
  researchHistory(region,technology){
   const last=region.civ?.last;
@@ -141,11 +143,39 @@ const ProjectCenter={
   return '<details class="notice"><summary>'+esc(title)+'</summary>'+
    (record==null?'<p>Informazioni non registrate.</p>':'<pre>'+esc(JSON.stringify(record,null,2))+'</pre>')+'</details>';
  },
+ progressiveConditions(entry){
+  return entry.authorized?Object.values(S.regions||{}).filter(r=>r.pop>0).map(r=>({r,records:this.researchConditionRecords(r,entry.technology)})):[];
+ },
+ currentWarnings(){
+  const data=this.snapshot(), warnings=new Map();
+  const add=(technology,rows)=>{
+   if(!warnings.has(technology))warnings.set(technology,{technology,title:(TechnologyEngine.progressive.configs[technology]?.label||this.technologyLabel(technology))+' · ricerca ostacolata',rows:[]});
+   warnings.get(technology).rows.push(...rows);
+  };
+  for(const entry of data.progressive){
+   if(!entry.authorized)continue;
+   const rows=this.progressiveConditions(entry);
+   if(rows.some(x=>!x.records.length))continue;
+   add(entry.technology,rows.length?rows:[{r:null,records:[{text:'Nessuna comunità risiede attualmente in un campo.',destination:'projects'}]}]);
+  }
+  for(const entry of data.attempts){
+   const condition=this.attemptCurrentConditions(entry);
+   if(condition.status==='Ostacolata')add(entry.technology,[{r:entry.region,records:condition.records}]);
+  }
+  return [...warnings.values()];
+ },
+ conditionList(records,region){
+  const labels={materials:'Scorte',directive:'Direttive',custom:'Consuetudini',population:'Popolazione',equipment:'Attrezzature',territory:'Territorio',projects:'Progetti'};
+  return '<ul>'+records.map(record=>'<li>'+esc(record.text)+(labels[record.destination]?' <button type="button" class="btn-outline" data-research-destination="'+esc(record.destination)+'" data-research-region="'+esc(region?.id||'')+'" data-research-profession="'+esc(record.profession||'')+'">Vai a '+esc(labels[record.destination])+'</button>':'')+'</li>').join('')+'</ul>';
+ },
+ warningMarkup(w){
+  return '<div class="mc-signal-feed" data-research-warning="'+esc(w.technology)+'"><strong>'+esc(w.title)+'</strong>'+w.rows.map(({r,records})=>(r?'<p>'+esc(this.regionLabel(r))+'</p>':'')+this.conditionList(records,r)).join('')+'<button type="button" data-research-destination="projects">Apri i Progetti →</button></div>';
+ },
  researchCard(entry){
   const {technology,authorized,previouslyAuthorized,progress}=entry,narrative=this.researchNarrative(technology,progress),cfg=TechnologyEngine.progressive.configs[technology];
   const regions=Object.values(S.regions||{}).filter(r=>r.pop>0);
-  const conditions=authorized?regions.map(r=>({r,reasons:this.researchCurrentConditions(r,technology)})):[];
-  const eligible=conditions.filter(x=>!x.reasons.length).length;
+  const conditions=this.progressiveConditions(entry);
+  const eligible=conditions.filter(x=>!x.records.length).length;
   const status=authorized?(eligible?'Autorizzata · Disponibile':'Autorizzata · Ostacolata'):
    previouslyAuthorized?'Sospesa':'In attesa di decisione';
   let html='<div class="notice" data-progressive-project="'+esc(technology)+'"><strong>'+esc(cfg.label)+'</strong><p>Ricerca progressiva</p>'+(narrative?'<p>'+esc(narrative)+'</p>':'')+'<p><strong>Stato:</strong> '+esc(status)+'.</p>';
@@ -153,8 +183,8 @@ const ProjectCenter={
   if(authorized&&!regions.length)html+='<p>Nessuna comunità risiede attualmente in un campo.</p>';
   if(conditions.length){
    html+='<p><strong>Condizioni attuali:</strong> '+esc(eligible+' territori idonei · '+(conditions.length-eligible)+' con impedimenti. L’idoneità non garantisce lavoro effettivo.')+'</p>';
-   html+='<details><summary>Condizioni nei territori</summary>'+conditions.map(({r,reasons})=>
-    '<div class="region-block"><strong>'+esc(this.regionLabel(r))+'</strong><p>'+esc(reasons.length?reasons.join(' '):'Nessun impedimento rilevato.')+'</p></div>'
+   html+='<details><summary>Condizioni nei territori</summary>'+conditions.map(({r,records})=>
+    '<div class="region-block"><strong>'+esc(this.regionLabel(r))+'</strong>'+(records.length?this.conditionList(records,r):'<p>Nessun impedimento rilevato.</p>')+'</div>'
    ).join('')+'</details>';
   }
   if(S.settings.technical){
@@ -175,6 +205,60 @@ const ProjectCenter={
   return yield* ordinarySaveFlow();
  },
  technologyLabel(key){if(key==='evaporazione-sale'&&!SaltEvaporationEngine.known())return 'Prove sull’acqua salmastra';return ({'salatura-alimenti':'Prove con il sale','cucitura-pelli':'Unione delle pelli','depositi-dedicati':'Conservazione nei depositi','conservazione-alimenti':'Conservazione degli alimenti','prime-abitazioni':'Prime abitazioni','ripari-durevoli':'Ripari durevoli'})[key]||TechnologyEngine.definitions[key]?.name||'Conoscenza acquisita';},
+ discoveryPresentation(pending){
+  const e=S.unifiedCatalog?.events?.find(row=>row.id===pending?.eventId);
+  if(e?.delivery!=='discovery')return null;
+  const id=e.conditions?.find(c=>c.op==='state.check'&&c.param==='civ.tecnologia_conosciuta'&&c.compare==='eq')?.context||
+   ({'sale-procedimento':'evaporazione-sale','agri-sapere-coltivare':'coltivazione-semplice'})[e.id];
+  if(!id||!TechnologyEngine.known(id))return null;
+  const sheet=this.technologySheet(id),region=pending.saltRegionId||pending.regionId||pending.fieldTarget?.regionId||pending.context?.region||(id==='evaporazione-sale'?Object.values(S.regions).find(r=>r.pop>0&&SaltEvaporationEngine.source(r))?.id:undefined);
+  const route=({essiccazione:['preservation','Conservazione','naturalDried'],affumicatura:['preservation','Conservazione','firePreserved'],fermentazione:['preservation','Conservazione','fermented'],salatura:['preservation','Conservazione','salted'],
+   'prime-abitazioni':['housing','Costruzione','abitazioni'],'depositi-dedicati':['storage','Conservazione',''],'evaporazione-sale':['production','Produzione',''],
+   'coltivazione-semplice':['crops','Coltivazione',''],'semina-intenzionale':['crops','Coltivazione','']})[id];
+  return {id,title:sheet?.title||this.technologyLabel(id),knowledge:this.technologyText(id,'chronicle')||this.technologyText(id,'description'),
+   effects:(sheet?.effects||[]).filter(effect=>effect.status==='implementato').map(effect=>effect.description).filter(Boolean),
+   route:route&&Object.values(S.regions||{}).some(r=>r.pop>0)?{destination:route[0],label:route[1],target:route[2],region}:null};
+ },
+ discoveryMarkup(info){
+  if(!info)return '';
+  const effects=info.route?[info.route.destination==='preservation'?'Il nuovo trattamento è disponibile nelle direttive di conservazione.':info.route.destination==='housing'?'Le abitazioni ordinarie sono disponibili tra le nuove costruzioni.':info.route.destination==='storage'?'Sono disponibili le priorità dei depositi.':info.route.destination==='production'?'La lavorazione del sale è disponibile nelle direttive di produzione.':'La gestione delle semine è disponibile nella coltivazione.']:info.effects.map(text=>text.split(' tramite ')[0]).filter(text=>!/(?:Engine|probabilit|coefficiente)/i.test(text));
+  return '<section data-discovery-knowledge><h3>Conoscenza acquisita</h3><p><strong>'+esc(info.title)+'</strong></p>'+(info.knowledge?'<p>'+esc(info.knowledge)+'</p>':'')+'<h3>Nuove possibilità</h3>'+(effects.length?'<ul>'+effects.map(text=>'<li>'+esc(text)+'</li>').join('')+'</ul>':'<p>La conoscenza entra nel patrimonio della comunità. Non è previsto un nuovo comando diretto.</p>')+'</section>';
+ },
+ navigate(route,highlight=false){
+  if(!route||S.pending||ui.reportOpen)return false;
+  let region=route.region&&S.regions[route.region];
+  if(highlight&&!(region?.pop>0))region=S.regions[ui.selected]?.pop>0?S.regions[ui.selected]:Object.values(S.regions).find(r=>r.pop>0);
+  if(region){ui.selected=region.id;renderMap();if(!$('regionDrawer').hidden)renderDrawer();}
+  const {destination,profession,target}=route;
+  let element=null;
+  if(destination==='projects')this.show('active');
+  else if(destination==='materials'){showInfo('materials');element=region&&document.querySelector('[data-research-stock="'+CSS.escape(region.id)+'"]');}
+  else if(destination==='directive'&&profession){showUnifiedDirective(profession,region?[region.id]:[]);}
+  else if(destination==='custom')WorkCustom.show();
+  else if(destination==='population')showInfo('population');
+  else if(destination==='equipment')showEquipmentPriorities();
+  else if(destination==='territory'&&region){openRegionFromEvent(region.id);return true;}
+  else if(destination==='preservation'||destination==='storage'){
+   if(region){ui.foodPreservationRegion=region.id;ui.storagePriorityRegion=region.id;}
+   showPolicies();element=$(destination==='preservation'?'policyFoodPreservation':'storagePriorityPanel');if(element?.closest('details'))element.closest('details').open=true;
+   if(highlight&&target&&destination==='preservation'&&element){const label=FoodLotEngine.methods[target]?.label;if(label){const marker=document.createElement('p');marker.textContent='Nuova possibilità: '+label;marker.setAttribute('data-new-discovery-method',target);element.prepend(marker);setTimeout(()=>marker.remove(),4000);}}
+  }else if(destination==='housing'){
+   showUnifiedDirective('costruzione',region?[region.id]:[]);
+   const scope=region?document.querySelector('[data-directive-region="'+CSS.escape(region.id)+'"]'):document.querySelector('[data-unified-directive]');
+   element=scope?.querySelector('[data-internal-section="infrastructure"][data-internal-key="'+CSS.escape(target)+'"]')?.closest('label');
+   if(element?.closest('details'))element.closest('details').open=true;
+  }else if(destination==='production'){
+   showUnifiedDirective('produzione',region?[region.id]:[]);element=document.querySelector('[data-production-setting="method"]')?.closest('label');
+  }else if(destination==='crops'){
+   showLegacyDirective('coltivazione');element=$('botanicalSpeciesSelect')?.closest('label')||$('botanicalSpeciesSelect');
+  }else return false;
+  if(element){element.scrollIntoView({block:'center'});if(highlight){
+   const before=element.style.outline,offset=element.style.outlineOffset;
+   element.setAttribute('data-new-discovery','1');element.style.outline='3px solid #aa8747';element.style.outlineOffset='4px';
+   setTimeout(()=>{element.style.outline=before;element.style.outlineOffset=offset;element.removeAttribute('data-new-discovery');},4000);
+  }}
+  return true;
+ },
  discoveryCard(entry){
   const {technology,day}=entry,sheet=this.technologySheet(technology);
   const title=sheet?.title||this.technologyText(technology,'title')||this.technologyLabel(technology);
@@ -467,10 +551,10 @@ const ProjectCenter={
    if(waiting.length)h+='<p>Una o più ricerche attendono autorizzazione o ripresa nella scheda In attesa.</p>';
    if(data.attempts.length){h+='<h3>Esperimenti in corso</h3>';
     h+=data.attempts.map(entry=>{
-     const {region,technology,attempt}=entry,{status,reasons}=this.attemptCurrentConditions(entry);
+     const {region,technology,attempt}=entry,{status,reasons,records}=this.attemptCurrentConditions(entry);
      const queued=attempt.status==='queued';
      const day=queued?attempt.requestedDay:attempt.startedDay;
-     return `<div class="notice" data-material-project="${esc(technology)}"><strong>${esc(this.technologyLabel(technology))}</strong><p>${esc(this.regionLabel(region))}${Number.isInteger(day)?' · '+(queued?'prenotata':'iniziata')+' all’alba '+esc(day):''}</p><p><strong>Stato</strong> ${esc(status)}</p>${reasons.length?'<ul>'+reasons.map(reason=>'<li>'+esc(reason)+'</li>').join('')+'</ul>':''}<p>${esc(this.methodLabel(attempt.method))}${attempt.sample?.category?' · '+esc(this.sampleDescription(attempt.sample)):''}</p><p>Condizioni attuali · ${esc(this.weatherDescription(EnvironmentEngine.read(S.environment,region.id)))}</p>${attempt.environmentSnapshot?'<p>Condizioni all’avvio · '+esc(this.weatherDescription(attempt.environmentSnapshot))+'</p>':''}${this.costDetails(attempt)}${this.durationDetails(attempt)}${this.attemptDiagnostics(attempt)}</div>`;
+     return `<div class="notice" data-material-project="${esc(technology)}"><strong>${esc(this.technologyLabel(technology))}</strong><p>${esc(this.regionLabel(region))}${Number.isInteger(day)?' · '+(queued?'prenotata':'iniziata')+' all’alba '+esc(day):''}</p><p><strong>Stato</strong> ${esc(status)}</p>${reasons.length?(records?.length?this.conditionList(records,region):'<p>'+esc(reasons.join(' '))+'</p>'):''}<p>${esc(this.methodLabel(attempt.method))}${attempt.sample?.category?' · '+esc(this.sampleDescription(attempt.sample)):''}</p><p>Condizioni attuali · ${esc(this.weatherDescription(EnvironmentEngine.read(S.environment,region.id)))}</p>${attempt.environmentSnapshot?'<p>Condizioni all’avvio · '+esc(this.weatherDescription(attempt.environmentSnapshot))+'</p>':''}${this.costDetails(attempt)}${this.durationDetails(attempt)}${this.attemptDiagnostics(attempt)}</div>`;
     }).join('');
    }
    if(active.length)h+='<h3>Decisioni tecnologiche disponibili</h3>';
@@ -513,6 +597,12 @@ const ProjectCenter={
   closeModal();modalEvent();return true;
  }
 };
+document.addEventListener('click',event=>{
+ const t=event.target.closest('[data-research-destination]');if(!t)return;
+ event.preventDefault();event.stopImmediatePropagation();
+ if(S.pending||Operations.status().busy)return;
+ ProjectCenter.navigate({destination:t.dataset.researchDestination,region:t.dataset.researchRegion,profession:t.dataset.researchProfession});
+},true);
 // Cattura solo i comandi dell'interfaccia Progetti, senza alterare il dispatcher generale.
 document.addEventListener('click',async function(event){
  const t=event.target.closest('[data-project-tab],[data-project-open],[data-project-resume],[data-project-abandon],[data-project-research]');if(!t)return;

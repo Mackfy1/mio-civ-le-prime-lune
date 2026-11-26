@@ -534,7 +534,8 @@ function modalEvent(){
   const narrative=String(ev.text).split(/\n\s*\n/).map(t=>`<p>${esc(t)}</p>`).join('');
   const observation=S.pending.information?.delivery==='chronicle'||S.pending.eventId==='agri-germinazione-osservata';
   const kicker=observation?'OSSERVAZIONE · EVOLUZIONE TECNOLOGICA':['salatura-alimenti-esito','sale-residuo-prove'].includes(S.pending.eventId)?'IL RISULTATO DELLA PROVA':'UNA SCOPERTA DEL POPOLO';
-  const h=modalShell(kicker,ev.title,`<div class="belief-narrative">${narrative}</div>${eventTechnicalRecord(true)}<div class="modal-rule"></div><p class="option-desc">Il tempo rimane sospeso fino alla presa visione.</p><div class="modal-actions"><button type="button" class="btn-main" data-ack-discovery="1">Continua</button></div>`);
+  const discovery=ProjectCenter.discoveryPresentation(S.pending);
+  const h=modalShell(kicker,ev.title,`<div class="belief-narrative">${narrative}</div>${ProjectCenter.discoveryMarkup(discovery)}${eventTechnicalRecord(true)}<div class="modal-rule"></div><p class="option-desc">Il tempo rimane sospeso fino alla presa visione.</p><div class="modal-actions">${discovery?.route?`<button type="button" class="btn-outline" data-discovery-navigate="1">Vai a ${esc(discovery.route.label)}</button>`:''}<button type="button" class="btn-main" data-ack-discovery="1">Continua</button></div>`);
   openModal(h,'event');return;
  }
 
@@ -577,9 +578,10 @@ function modalEvent(){
  openModal(h,'event');
 }
 function acknowledgeDiscovery(lease=null){return PersistenceFlow.sync(acknowledgeDiscoveryFlow(lease));}
-async function acknowledgeDiscoveryAsync(lease=null){const result=await Operations.async('conferma-scoperta-asincrona',owner=>PersistenceFlow.run(acknowledgeDiscoveryFlow(owner),owner),lease);if(result!==false&&!S.pending)window.parent.MioCivShell?.gameDecisionResolved?.();return result;}
-function* acknowledgeDiscoveryFlow(lease=null){if(SaveManager.status().blocked)return false;
+async function acknowledgeDiscoveryAsync(lease=null,navigation=null){const result=await Operations.async('conferma-scoperta-asincrona',owner=>PersistenceFlow.run(acknowledgeDiscoveryFlow(owner,navigation),owner),lease);if(result!==false&&!S.pending)window.parent.MioCivShell?.gameDecisionResolved?.();return result;}
+function* acknowledgeDiscoveryFlow(lease=null,navigation=null){if(SaveManager.status().blocked)return false;
  const p=S.pending;if(p?.kind!=='registry-discovery')return false;
+ const route=navigation||(ui.discoveryNavigation?.nextKey===p.occurrenceKey?ui.discoveryNavigation.route:null);
  const e=S.unifiedCatalog?.events?.find(x=>x.id===p.eventId);
  const r=S.eventLab?.ledger?.[p.ledgerId];
  if(!EventLab.informationValid(S,p))return false;
@@ -590,9 +592,11 @@ function* acknowledgeDiscoveryFlow(lease=null){if(SaveManager.status().blocked)r
  next.pending=null;EventLab.promoteInformation(next);
  if(!(yield {state:next,operation:'discovery-acknowledgement'}))return false;
  S=next;
- if(S.pending){renderAll();modalEvent();return true;}
+ ui.discoveryNavigation=null;
+ if(S.pending){if(route&&S.pending.kind==='registry-discovery')ui.discoveryNavigation={route,nextKey:S.pending.occurrenceKey};renderAll();modalEvent();return true;}
  const speed=ui.previousSpeed??0;ui.previousSpeed=null;
  ui.modal=null;$('overlay').hidden=true;$('closeModal').hidden=false;renderAll();
+ if(route&&ProjectCenter.navigate(route,true)){if(speed>0&&ui.modal){ui.previousSpeed=speed;ui.resumeOnClose=true;}else if(speed>0)setSpeed(speed,lease);return true;}
  if(speed>0)setSpeed(speed,lease);
  return true;
 }
