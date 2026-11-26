@@ -6,7 +6,7 @@ function validate(p){
  if(!p||p.schema!==schema||!Array.isArray(p.basics)||p.basics.length!==14||!Array.isArray(p.technologies))throw Error('Catalogo tecnologico non valido');
  const known=new Set(),ids=new Set();
  for(const x of p.basics){if(!x||typeof x.id!=='string'||known.has(x.id)||typeof x.title!=='string'||typeof x.description!=='string')throw Error('Competenza non valida');known.add(x.id);}
- for(const x of p.technologies){if(!x||typeof x.id!=='string'||ids.has(x.id)||!Array.isArray(x.prerequisites)||!Array.isArray(x.domains)||!Array.isArray(x.effects)||typeof x.title!=='string'||typeof x.description!=='string'||typeof x.discovery!=='string'||typeof x.historicalNotes!=='string'||typeof x.diffusion!=='string'||typeof x.group!=='string'||typeof x.kind!=='string'||x.effects.some(e=>!['proposto','implementato'].includes(e.status)||(e.parameter!==null&&typeof e.parameter!=='string')||typeof e.description!=='string'))throw Error('Tecnologia non valida: '+x?.id);if(['researchIntro','researchPractice','researchMature','chronicle'].some(key=>x[key]!==undefined&&typeof x[key]!=='string'))throw Error('Testo narrativo non valido: '+x.id);ids.add(x.id);}
+ for(const x of p.technologies){if(!x||typeof x.id!=='string'||ids.has(x.id)||!Array.isArray(x.prerequisites)||!Array.isArray(x.domains)||!Array.isArray(x.effects)||typeof x.title!=='string'||typeof x.description!=='string'||typeof x.discovery!=='string'||typeof x.historicalNotes!=='string'||typeof x.diffusion!=='string'||typeof x.group!=='string'||typeof x.kind!=='string'||x.effects.some(e=>!['proposto','implementato'].includes(e.status)||(e.parameter!==null&&typeof e.parameter!=='string')||typeof e.description!=='string'))throw Error('Tecnologia non valida: '+x?.id);if(['researchIntro','researchPractice','researchMature','chronicle','discoveryDestination','discoveryLinkLabel','discoveryTarget'].some(key=>x[key]!==undefined&&typeof x[key]!=='string'))throw Error('Testo narrativo non valido: '+x.id);if(x.discoveryDestination&&!['preservation','housing','storage','production','crops'].includes(x.discoveryDestination))throw Error('Destinazione scoperta non valida: '+x.id);ids.add(x.id);}
  for(const x of p.technologies)for(const req of x.prerequisites)if(!known.has(req)&&!ids.has(req))throw Error('Prerequisito sconosciuto: '+req);
  return clone(p);
 }
@@ -18,7 +18,7 @@ function reconcile(saved){
  for(const official of seed.technologies){
   const previous=byId.get(official.id);
   if(!previous){merged.technologies.push(clone(official));continue;}
-  for(const key of ['researchIntro','researchPractice','researchMature','chronicle'])if(previous[key]===undefined&&official[key]!==undefined)previous[key]=official[key];
+  for(const key of ['researchIntro','researchPractice','researchMature','chronicle','discoveryDestination','discoveryLinkLabel','discoveryTarget'])if(previous[key]===undefined&&official[key]!==undefined)previous[key]=official[key];
   if(official.implementation==='implementata'){
    // Stato ed effetti operativi non possono tornare a «proposti».
    previous.implementation='implementata';
@@ -214,6 +214,9 @@ function renderDetails(){
  host.append(associated);
  field('Nome','title');
  field('Testo per la cronologia','chronicle',true);
+ field('Destinazione scoperta (preservation, housing, storage, production, crops; vuoto = nessun link)','discoveryDestination');
+ field('Etichetta collegamento scoperta','discoveryLinkLabel');
+ field('Funzionalità da evidenziare','discoveryTarget');
  if(t.researchIntro!==undefined){
   field('Ricerca · osservazioni iniziali','researchIntro',true);
   field('Ricerca · prime prove','researchPractice',true);

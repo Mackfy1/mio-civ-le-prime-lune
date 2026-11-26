@@ -129,7 +129,7 @@ const ProjectCenter={
  },
  technologyText(id,key){
   const local=this.technologySheet(id)?.[key];
-  if(typeof local==='string'&&local.trim())return local;
+  if(typeof local==='string')return local;
   return window.parent.MioCivShell?.technologyText?.(id,key)||'';
  },
  researchNarrative(technology,progress){
@@ -212,12 +212,11 @@ const ProjectCenter={
    ({'sale-procedimento':'evaporazione-sale','agri-sapere-coltivare':'coltivazione-semplice'})[e.id];
   if(!id||!TechnologyEngine.known(id))return null;
   const sheet=this.technologySheet(id),region=pending.saltRegionId||pending.regionId||pending.fieldTarget?.regionId||pending.context?.region||(id==='evaporazione-sale'?Object.values(S.regions).find(r=>r.pop>0&&SaltEvaporationEngine.source(r))?.id:undefined);
-  const route=({essiccazione:['preservation','Conservazione','naturalDried'],affumicatura:['preservation','Conservazione','firePreserved'],fermentazione:['preservation','Conservazione','fermented'],salatura:['preservation','Conservazione','salted'],
-   'prime-abitazioni':['housing','Costruzione','abitazioni'],'depositi-dedicati':['storage','Conservazione',''],'evaporazione-sale':['production','Produzione',''],
-   'coltivazione-semplice':['crops','Coltivazione',''],'semina-intenzionale':['crops','Coltivazione','']})[id];
+  const destination=this.technologyText(id,'discoveryDestination'),label=this.technologyText(id,'discoveryLinkLabel'),target=this.technologyText(id,'discoveryTarget');
+  const route=['preservation','housing','storage','production','crops'].includes(destination)&&label?{destination,label,target,region}:null;
   return {id,title:sheet?.title||this.technologyLabel(id),knowledge:this.technologyText(id,'chronicle')||this.technologyText(id,'description'),
    effects:(sheet?.effects||[]).filter(effect=>effect.status==='implementato').map(effect=>effect.description).filter(Boolean),
-   route:route&&Object.values(S.regions||{}).some(r=>r.pop>0)?{destination:route[0],label:route[1],target:route[2],region}:null};
+   route:route&&Object.values(S.regions||{}).some(r=>r.pop>0)?route:null};
  },
  discoveryMarkup(info){
   if(!info)return '';
