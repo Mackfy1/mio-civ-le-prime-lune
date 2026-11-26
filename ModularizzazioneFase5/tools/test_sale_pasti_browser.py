@@ -17,7 +17,7 @@ with sync_playwright() as pw:
     game=page.frame(name='gameFrame')
     assert game
     result=game.evaluate("""async () => {
-      const waitIdle=async()=>{const deadline=Date.now()+15000;while(Operations.status().busy){if(Date.now()>deadline)throw Error('Operazione non conclusa');await new Promise(r=>setTimeout(r,10));}};
+      const waitIdle=async()=>{const deadline=Date.now()+15000;while(parent.MioCivOperations.status().busy){if(Date.now()>deadline)throw Error('Operazione non conclusa');await new Promise(r=>setTimeout(r,10));}};
       const readPersisted=async()=>{if(SaveManager.status().backend!=='indexedDB')throw Error('IndexedDB non autorevole');const raw=await parent.MioCivSaveManager.exportPersistedAsync();if(!raw)throw Error('Salvataggio autorevole assente');return JSON.parse(raw);};
       const catalog=S.unifiedCatalog,techs=S.technologyCatalog;
       S=baseState('excel',null,'auto',40);S.unifiedCatalog=catalog;S.technologyCatalog=techs;
@@ -90,12 +90,15 @@ with sync_playwright() as pw:
         await open('salatura-primo-tentativo');
         const selects=document.querySelectorAll('[data-sample-family],[data-sample-choice]');
         if(selects.length!==1||!selects[0].hasAttribute('data-sample-family'))throw Error('Selettori duplicati');
-        selects[0].value='category:'+category;selects[0].dispatchEvent(new Event('change',{bubbles:true}));
+        selects[0].value='category:'+category;selects[0].dispatchEvent(new Event('change',{bubbles:true}));await waitIdle();
         if(category==='meat'){
-          const saltBeforeDeferral=S.regions.r1.salt;
-          document.querySelector('[data-trial-defer]').click();await waitIdle();
-          if(S.pending||S.regions.r1.salt!==saltBeforeDeferral)throw Error('Rinvio non neutrale');
-          const idx=S.suspendedTrials.findIndex(p=>p.eventId==='salatura-primo-tentativo');
+          const saltBeforeDeferral=S.regions.r1.salt, occurrence=S.pending.occurrenceKey;
+          const button=document.querySelector('[data-trial-defer]');
+          if(!button||button.disabled)throw Error('Pulsante rinvio indisponibile');
+          button.click();await waitIdle();
+          const idx=S.suspendedTrials.findIndex(p=>p.occurrenceKey===occurrence);
+          const saved=await readPersisted();
+          if(S.pending||S.regions.r1.salt!==saltBeforeDeferral||idx<0||saved.pending||saved.regions.r1.salt!==saltBeforeDeferral||!saved.suspendedTrials.some(p=>p.occurrenceKey===occurrence))throw Error('Rinvio non neutrale '+JSON.stringify({pending:S.pending?.eventId,saltBeforeDeferral,salt:S.regions.r1.salt,idx,blocked:SaveManager.status().blocked,persistedPending:saved.pending?.eventId,queue:S.eventLab.informationQueue?.map(p=>p.eventId)}));
           if(!await SuspendedTrials.resumeAsync(idx)||document.querySelector('[data-sample-family]').value!=='category:meat')throw Error('Selettore perso alla ripresa');
         }
         const event=pendingEventData(),index=event.choices.findIndex(c=>c[2]==='salt-rub');
