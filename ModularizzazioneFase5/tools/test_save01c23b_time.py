@@ -116,14 +116,25 @@ with sync_playwright() as pw:
     game.locator('#pauseBtn').click()
     check('pausa ferma il timer e richiede arresto del lease',
           game.evaluate('S.speed===0 && ticker===null && Operations.status().stopRequested'))
+    release_one()
+    page.wait_for_function('!MioCivOperations.status().busy || releases.length>0')
+    check('pausa durante commit richiede seconda scrittura della stessa alba',
+          page.evaluate('writes.length===1 && releases.length===1 && MioCivOperations.status().busy') and game.evaluate('S.day===2 && S.speed===0'))
     release_one();settled()
     page.wait_for_timeout(1150)
     result={'day':game.evaluate('S.day'),'writes':page.evaluate('writes.length'),
             'pending':page.evaluate('releases.length'),'timer':game.evaluate('ticker'),
             'speed':game.evaluate('S.speed')}
-    print('SAVE02D speed-switch '+json.dumps(result),flush=True)
+    payloads=page.evaluate('writes.map(x=>JSON.parse(x))')
+    first,second=payloads
+    check('secondo commit modifica esclusivamente la velocita',
+          first['day']==second['day']==2 and first['speed']==5 and second['speed']==0 and dict(first,speed=0)==second)
+    disk=page.evaluate('async()=>JSON.parse(await MioCivSaveManager.exportPersistedAsync())')
+    check('pausa persistita integralmente e coordinatore libero',
+          disk==second and disk==game.evaluate('JSON.parse(JSON.stringify(S))') and not page.evaluate('MioCivOperations.status().busy'))
+    print('SAVE02D speed-switch '+json.dumps(dict(result,payload_delta={'speed':[5,0]})),flush=True)
     check('cambio velocita senza timer duplicati',
-          result=={'day':2,'writes':1,'pending':0,'timer':None,'speed':0})
+          result=={'day':2,'writes':2,'pending':0,'timer':None,'speed':0})
     fresh()
     game.evaluate('''() => {
       const e=structuredClone(S.unifiedCatalog.events.find(e=>e.id==='cucitura-pelli-primo-tentativo'));

@@ -23,5 +23,6 @@ jobs:
           python3 -m pip install playwright==1.56.0
           python3 -m playwright install --with-deps chromium
       - run: python3 ModularizzazioneFase5/tools/test_save01c23b_time.py
+        # Contratto aggiornato dopo la traccia del doppio commit della pausa.
         env:
           MIOCIV_SAVE02_FULL: '1'

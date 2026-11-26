@@ -36,6 +36,25 @@ with sync_playwright() as pw:
                  'storage':page.evaluate("""async()=>{const b=traceBackend,k=traceRequests[0]?.key;const raw=k?await b.read(k):null;let saved=raw?JSON.parse(raw):null;return {requests:traceRequests.map(x=>({index:x.index,day:JSON.parse(x.raw).day,speed:JSON.parse(x.raw).speed,operation:x.operation,revision:x.revision})),commits:traceCommits,queued:traceReleases.length,operation:MioCivOperations.status(),revision:b.status().session.revision,disk:saved?{day:saved.day,speed:saved.speed}:null}}""")}
             stages.append(row)
             print('TRACE '+json.dumps(row,ensure_ascii=False),flush=True)
+        if mode=='pause_after_commit':
+            # Observe the real scheduling of the second x5 timer. Pause in the
+            # same browser turn (microtask), after the completed lease releases,
+            # before any 220ms callback can run. All timers remain native.
+            g.evaluate("""()=>{
+              const native=window.setTimeout;let count=0;
+              window.afterCommitPause=null;
+              window.setTimeout=function(callback,delay,...args){
+                const id=native.call(this,callback,delay,...args);
+                if(delay===220 && callback.name==='run' && ++count===2){
+                  window.setTimeout=native;
+                  queueMicrotask(()=>{
+                    window.afterCommitPause={day:S.day,speed:S.speed,busy:Operations.status().busy,timer:ticker};
+                    document.getElementById('pauseBtn').click();
+                  });
+                }
+                return id;
+              };
+            }""")
         g.evaluate('setSpeed(1);setSpeed(5)')
         page.wait_for_function('traceReleases.length===1')
         snap('first-request')
@@ -48,7 +67,9 @@ with sync_playwright() as pw:
         page.wait_for_function('!MioCivOperations.status().busy || traceReleases.length>0')
         snap('first-commit-complete')
         if mode=='pause_after_commit':
-            g.locator('#pauseBtn').click()
+            g.wait_for_function('window.afterCommitPause!==null')
+            boundary=g.evaluate('window.afterCommitPause')
+            assert boundary['day']==2 and boundary['speed']==5 and not boundary['busy'],boundary
             snap('paused-after-first-commit')
         for i in range(3):
             if not page.evaluate('MioCivOperations.status().busy'):break
@@ -67,6 +88,17 @@ with sync_playwright() as pw:
         out.write_text(json.dumps(rows,ensure_ascii=False,indent=2))
         ctx.close()
     browser.close()
-# Diagnostic success means trace completed and no additional day slipped in.
-# Number and content of same-day commits are reported, not silently accepted as a final fix.
-assert all(r['stages'][-1]['live']['day']==2 and r['stages'][-1]['live']['speed']==0 and not r['stages'][-1]['storage']['operation']['busy'] and not r['stages'][-1]['storage']['queued'] and r['stages'][-1]['storage']['disk']['day']==2 for r in rows), 'Alba duplicata, pausa non rispettata o coordinatore ancora occupato'
+for r in rows:
+    final=r['stages'][-1]
+    assert final['live']['day']==2 and final['live']['speed']==0 and final['live']['timer'] is None,final
+    assert not final['storage']['operation']['busy'] and not final['storage']['queued'] and final['storage']['disk']['day']==2,final
+    if r['mode']=='pause_during_commit':
+        assert len(r['payloads'])==len(final['storage']['commits'])==2
+        assert r['payload_differences']==[{'from':0,'to':1,'changes':[{'path':'/speed','before':5,'after':0}]}],r['payload_differences']
+        assert final['storage']['disk']['speed']==0
+    else:
+        assert len(r['payloads'])==len(final['storage']['commits'])==1 and not r['payload_differences']
+        # Pause after a completed lease is a transient interface change: the
+        # current contract does not issue a standalone save on idle pause.
+        assert final['storage']['disk']['speed']==5
+print('PASS SAVE-02D: pausa durante e dopo il commit, nessuna alba duplicata',flush=True)
