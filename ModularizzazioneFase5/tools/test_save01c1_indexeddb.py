@@ -3,6 +3,9 @@
 Nessun server, flag di aggiramento della sicurezza o salvataggio reale.
 """
 import json
+import os
+import socket
+import errno
 import platform
 import tempfile
 from pathlib import Path
@@ -23,28 +26,30 @@ def check(name, condition, details=None):
 
 
 def offline_page(context, page):
-    """Emulazione Chromium per target: rete e stato navigator separati."""
+    """Verifica l'isolamento effettivo, senza dipendere da navigator.onLine."""
     context.set_offline(True)
-    session = context.new_cdp_session(page)
-    session.send('Network.enable')
-    session.send('Network.emulateNetworkConditions', {
-        'offline': True, 'latency': 0, 'downloadThroughput': 0, 'uploadThroughput': 0})
-    session.send('Network.overrideNetworkState', {
-        'offline': True, 'latency': 0, 'downloadThroughput': 0, 'uploadThroughput': 0})
-    page.wait_for_function('navigator.onLine===false', timeout=10000)
-    # Richiesta sintetica senza endpoint esterno: verificare l'errore di rete
-    # prodotto dal browser, non una proprietà JavaScript sovrascritta.
-    failures = []
-    def on_failed(event):
-        failures.append(event.get('errorText'))
-    session.on('Network.loadingFailed', on_failed)
-    rejected = page.evaluate("""async () => {
-      try { await fetch('https://offline-probe.invalid/save01c1', {mode:'no-cors',cache:'no-store'}); return false; }
-      catch (_) { return true; }
-    }""")
-    check('richiesta di rete effettivamente rifiutata offline',
-          rejected and 'net::ERR_INTERNET_DISCONNECTED' in failures, failures)
-    return session
+    parent_netns = os.environ.get('MIOCIV_PARENT_NETNS')
+    online = page.evaluate('navigator.onLine')
+    report.setdefault('offline_observations', []).append(online)
+    if parent_netns:
+        current = os.readlink('/proc/self/ns/net')
+        interfaces = [name for _, name in socket.if_nameindex()]
+        routes = Path('/proc/net/route').read_text().splitlines()[1:]
+        check('namespace di rete separato, nessuna interfaccia esterna o rotta IPv4',
+              current != parent_netns and interfaces == ['lo'] and not routes,
+              {'namespace': current, 'parent': parent_netns, 'interfaces': interfaces, 'routes': routes})
+        # TEST-NET-1: indirizzo documentale, non un servizio pubblico.
+        # Nel namespace isolato il kernel deve rifiutare la connessione.
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+            probe.settimeout(2)
+            result = probe.connect_ex(('192.0.2.1', 443))
+        check('kernel: destinazione esterna irraggiungibile',
+              result in (errno.ENETUNREACH, errno.EHOSTUNREACH), result)
+        check('documento locale operativo in isolamento reale', page.evaluate("location.protocol==='file:'"))
+    else:
+        # Esecuzione locale: conservare il requisito originale di emulazione.
+        page.wait_for_function('navigator.onLine===false', timeout=10000)
+        check('pagina e backend operativi senza rete', page.evaluate('navigator.onLine===false'))
 
 
 def open_file(page, file):
@@ -87,8 +92,7 @@ try:
         page = context.pages[0] if context.pages else context.new_page()
         page.on('pageerror', lambda e: report['errors'].append(str(e)))
         open_file(page, first)
-        offline_first = offline_page(context, page)
-        check('pagina e backend operativi senza rete', page.evaluate('navigator.onLine===false'))
+        offline_page(context, page)
         report['first_environment'] = page.evaluate('MioCivIndexedDBLab.report().environment')
         check('database nuovo e vuoto', page.evaluate('(async()=> (await MioCivIndexedDBLab.read()).revision===0)()'))
         result = page.evaluate("""async() => {
@@ -113,13 +117,12 @@ try:
         page = context.pages[0] if context.pages else context.new_page()
         page.on('pageerror', lambda e: report['errors'].append(str(e)))
         open_file(page, first)
-        offline_reopened = offline_page(context, page)
+        offline_page(context, page)
         check('persistenza dopo chiusura e riapertura browser', read_exact(page, 'B', 2))
         other = context.new_page()
         other.on('pageerror', lambda e: report['errors'].append(str(e)))
         open_file(other, second)
-        offline_second = offline_page(context, other)
-        check('secondo HTML operativo senza rete', other.evaluate('navigator.onLine===false'))
+        offline_page(context, other)
         report['second_environment'] = other.evaluate('MioCivIndexedDBLab.report().environment')
         check('secondo HTML nella stessa cartella accede allo stesso database', read_exact(other, 'B', 2))
         frame = other.locator('#probe').element_handle().content_frame()

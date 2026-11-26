@@ -61,6 +61,14 @@ jobs:
             test_save01b_retry_diagnostic.py)
               python3 "ModularizzazioneFase5/tools/$TEST" --repetitions 20 --corrected --hold-write --output audit-results/retry.json 2>&1 | tee "audit-results/$TEST.log"
               ;;
+            test_save01c1_indexeddb.py)
+              # Solo il processo del collaudo perde l'accesso alla rete.
+              # Il browser resta non-root, con sandbox e flag originali.
+              parent_ns="$(readlink /proc/self/ns/net)"
+              sudo unshare --net -- runuser -u "$(id -un)" -- env \
+                HOME="$HOME" PATH="$PATH" MIOCIV_PARENT_NETNS="$parent_ns" \
+                "$(command -v python3)" "ModularizzazioneFase5/tools/$TEST" 2>&1 | tee "audit-results/$TEST.log"
+              ;;
             *.py)
               python3 "ModularizzazioneFase5/tools/$TEST" 2>&1 | tee "audit-results/$TEST.log"
               ;;
