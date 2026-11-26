@@ -95,3 +95,21 @@ Commit verificato: `b972298bb074543eb105ee2c6acb400c5acdeaa6`.
 A01 e A03: corretti e validati nei sei test interessati. A04: corretto nei sei test, non attestato globalmente. A05: letture autorevoli introdotte nei test migrati; verifiche cache intenzionali e revisione degli altri test rimangono distinte. A02: sei dei 17 test precedentemente fuori workflow ora eseguiti dal nuovo workflow SAVE-02B sul ramo dedicato; gli altri undici richiedono classificazione di applicabilità/equivalenza ed eventuale esecuzione straordinaria. A06/A07/A09 restano aperti nei limiti documentati. Nessuna modifica a sorgenti del gioco, catalogo o bilanciamento. Non consolidato in main.
 
 Esito: primo lotto SAVE-02B validato, audit globale e classificazione degli altri undici test ancora aperti.
+
+## SAVE-02B — secondo lotto, classificazione preliminare
+
+| Test | Decisione ed evidenza |
+|---|---|
+| test_salatura_popup.py | Alias esatto tramite runpy.run_path di test_sale_pasti_browser.py, già incluso nel workflow mirato; nessuna copertura autonoma. Non duplicare. |
+| test_contratto_famiglie_salatura.py | Contratto semantico e sincronizzazione Atlante/Gioco; eseguire originale. |
+| test_dev_bersaglio_salatura.py | Preparatore DEV; chiamate sync attemptNewScenario/openChainDecision potenzialmente obsolete sotto IDB, verificare prima di migrare. |
+| test_dev_evaporazione.py | Preparatore DEV, cinque albe, esiti opposti e fonte assente; stessi wrapper sync potenzialmente obsoleti. |
+| test_evaporazione_sale.cjs | Motore puro e confronto storico a6fc468; distinguere regressione funzionale da asserzione immutabilità storica. Checkout completo necessario. |
+| test_naturale_sale_pasti.py | Partita ordinaria fino ad alba 121 o estinzione; click senza barriera osservabile, rischio race. Non dimostra scoperta sale se non raggiunta. |
+| test_produzione_costruzione.py | Motori e UI; dispatchEvent manutenzione seguito da asserzione immediata, potenziale race. |
+| test_salatura_mirato.cjs | Motori puri in VM; eseguire originale. |
+| test_sale_pasti.cjs | Consumi, morale, idempotenza e contratto sorgente; eseguire originale. |
+| test_save01b_retry_diagnostic.py | Diagnostica specialistica, cache intenzionale e lettura autorevole finale; eseguire 20 ripetizioni, --corrected --hold-write, conservare JSON. |
+| test_save01c1_indexeddb.py | Backend isolato file:// e profilo persistente, non integrazione runtime; eseguire come evidenza specialistica, non sostituisce test C.2.6. |
+
+Nuovo workflow SAVE-02B residual: dieci job indipendenti, nessuna modifica ai test originali prima della raccolta. Il wrapper esatto test_salatura_popup.py è classificato per equivalenza strutturale; il suo target resta nel workflow mirato. Nessuna asserzione saltata nei dieci job. Esiti da acquisire.
