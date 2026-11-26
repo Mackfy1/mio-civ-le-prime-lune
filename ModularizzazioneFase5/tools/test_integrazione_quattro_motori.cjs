@@ -109,6 +109,11 @@ function verify(ok,message){assert(ok,message);assertions++;}
   saves.connect(()=>ctx.S,next=>{ctx.S=next;},()=>{});
   const flowSource=fs.readFileSync(path.join(root,'src/gioco/runtime/163-eventlab.jsfrag'),'utf8').split('const EventLab=')[0];
   vm.runInContext(flowSource,ctx);
+  // Il double mantiene commit controllato, ma usa la vera promozione della coda informativa.
+  const eventSource=fs.readFileSync(path.join(dirname,'163-eventlab.jsfrag'),'utf8');
+  const first=eventSource.indexOf(' informationValid(state,p){'),last=eventSource.indexOf(' registerPassiveInformation(',first);
+  assert(first>=0&&last>first,'Contratto coda informativa EventLab');
+  Object.assign(eventLab,vm.runInContext('({'+eventSource.slice(first,last)+'})',ctx));
   const suspended=load(ctx,'197-suspendedtrials.jsfrag','SuspendedTrials');
   const project=load(ctx,'198-projectcenter.jsfrag','ProjectCenter');
   ctx.S.activeProjects=[{...pending}];ctx.S.pending=null;

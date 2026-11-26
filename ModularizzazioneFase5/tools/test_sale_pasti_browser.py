@@ -13,10 +13,12 @@ with sync_playwright() as pw:
     page.route('**/*',lambda route:route.fulfill(status=200,content_type='text/html; charset=utf-8',body=html)
                if route.request.url.startswith('http://127.0.0.1:') else route.abort())
     page.goto('http://127.0.0.1:8765/salt-meals.html',wait_until='commit')
-    page.wait_for_function('() => {try{const s=MioCivShell.status();return s.gameReady&&s.editorReady;}catch(e){return false;}}',polling=100)
+    page.wait_for_function('() => {try{const s=MioCivShell.status();return s.gameReady&&s.editorReady&&!MioCivOperations.status().busy;}catch(e){return false;}}',polling=100)
     game=page.frame(name='gameFrame')
     assert game
     result=game.evaluate("""async () => {
+      const waitIdle=async()=>{const deadline=Date.now()+15000;while(parent.MioCivOperations.status().busy){if(Date.now()>deadline)throw Error('Operazione non conclusa');await new Promise(r=>setTimeout(r,10));}};
+      const readPersisted=async()=>{if(SaveManager.status().backend!=='indexedDB')throw Error('IndexedDB non autorevole');const raw=await parent.MioCivSaveManager.exportPersistedAsync();if(!raw)throw Error('Salvataggio autorevole assente');return JSON.parse(raw);};
       const catalog=S.unifiedCatalog,techs=S.technologyCatalog;
       S=baseState('excel',null,'auto',40);S.unifiedCatalog=catalog;S.technologyCatalog=techs;
       S.origin.seen=true;mainMenuHide();closeModal();
@@ -26,15 +28,19 @@ with sync_playwright() as pw:
       const open=async id=>{const x=await attempt(id);r=S.regions.r1;if(!x.ok)throw Error(id+': '+x.reason);if(S.pending)modalEvent();};
       showPolicies();if(document.getElementById('policySaltMeals'))throw Error('Politica anticipata');closeModal();
       const before=r.salt;await open('sale-sapore-nuovo');
-      if(S.pending||r.salt!==before||!RationPolicy.saltUnlocked()||TechnologyEngine.known('salatura'))throw Error('Evento informativo non neutrale');
+      if(S.pending?.eventId!=='sale-sapore-nuovo'||r.salt!==before||!RationPolicy.saltUnlocked()||TechnologyEngine.known('salatura'))throw Error('Evento informativo non neutrale');
+      if(!await acknowledgeDiscoveryAsync())throw Error('Presa visione sale');r=S.regions.r1;
       S.day++;if(await await (await attempt('sale-sapore-nuovo')).ok)throw Error('Informazione ripetuta');
       showPolicies();const control=document.getElementById('policySaltMeals');
       control.value='on';control.dispatchEvent(new Event('change',{bubbles:true}));
+      await waitIdle();
       control.value='off';control.dispatchEvent(new Event('change',{bubbles:true}));
+      await waitIdle();
       if(RationPolicy.saltEnabled())throw Error('Disattivazione fallita');
       control.value='on';control.dispatchEvent(new Event('change',{bubbles:true}));closeModal();
+      await waitIdle();
       if(!RationPolicy.saltEnabled())throw Error('Politica non attivata');
-      const stored=JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local'));
+      const stored=await readPersisted();
       if(stored.settings.saltMeals!==true)throw Error('Politica non salvata');
       S=normalizeSave(stored);r=S.regions.r1;if(!RationPolicy.saltEnabled())throw Error('Politica non caricata');
       const live=S,random=Math.random;
@@ -75,7 +81,7 @@ with sync_playwright() as pw:
       while(EventSchedule59.assess(observation,null,S.day,S.world.seed).eligible)S.day++;
       if(await await (await attempt('salatura-osservazione')).ok)throw Error('Probabilità aggirata');
       while(!EventSchedule59.assess(observation,null,S.day,S.world.seed).eligible)S.day++;
-      await open('salatura-osservazione');if(S.pending)throw Error('Osservazione decisionale');
+      await open('salatura-osservazione');if(S.pending?.eventId!=='salatura-osservazione'||!await acknowledgeDiscoveryAsync())throw Error('Osservazione non informativa');r=S.regions.r1;
       // Nuovi lotti nella fixture per confrontare due alimenti nei resoconti.
       FoodLotEngine.add(r,'hunting','meat',20);FoodLotEngine.add(r,'fishing','fish',20);FoodLotEngine.sync(r);
       S.day++;let firstDay;
@@ -84,12 +90,15 @@ with sync_playwright() as pw:
         await open('salatura-primo-tentativo');
         const selects=document.querySelectorAll('[data-sample-family],[data-sample-choice]');
         if(selects.length!==1||!selects[0].hasAttribute('data-sample-family'))throw Error('Selettori duplicati');
-        selects[0].value='category:'+category;selects[0].dispatchEvent(new Event('change',{bubbles:true}));
+        selects[0].value='category:'+category;selects[0].dispatchEvent(new Event('change',{bubbles:true}));await waitIdle();
         if(category==='meat'){
-          const saltBeforeDeferral=S.regions.r1.salt;
-          document.querySelector('[data-trial-defer]').click();
-          if(S.pending||S.regions.r1.salt!==saltBeforeDeferral)throw Error('Rinvio non neutrale');
-          const idx=S.suspendedTrials.findIndex(p=>p.eventId==='salatura-primo-tentativo');
+          const saltBeforeDeferral=S.regions.r1.salt, occurrence=S.pending.occurrenceKey;
+          const button=document.querySelector('[data-trial-defer]');
+          if(!button||button.disabled)throw Error('Pulsante rinvio indisponibile');
+          button.click();await waitIdle();
+          const idx=S.suspendedTrials.findIndex(p=>p.occurrenceKey===occurrence);
+          const saved=await readPersisted();
+          if(S.pending||S.regions.r1.salt!==saltBeforeDeferral||idx<0||saved.pending||saved.regions.r1.salt!==saltBeforeDeferral||!saved.suspendedTrials.some(p=>p.occurrenceKey===occurrence))throw Error('Rinvio non neutrale '+JSON.stringify({pending:S.pending?.eventId,saltBeforeDeferral,salt:S.regions.r1.salt,idx,blocked:SaveManager.status().blocked,persistedPending:saved.pending?.eventId,queue:S.eventLab.informationQueue?.map(p=>p.eventId)}));
           if(!await SuspendedTrials.resumeAsync(idx)||document.querySelector('[data-sample-family]').value!=='category:meat')throw Error('Selettore perso alla ripresa');
         }
         const event=pendingEventData(),index=event.choices.findIndex(c=>c[2]==='salt-rub');
@@ -111,7 +120,7 @@ with sync_playwright() as pw:
         if(a.sample.category!==category||Math.abs(saltBefore-S.regions.r1.salt-a.cost.salt)>1e-8)throw Error('Campione condiviso o costo errato');
         firstDay=a.startedDay;
         if(category==='meat'){
-          const frozen=JSON.stringify(a);await saveAsync(true);S=normalizeSave(JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local')));
+          const frozen=JSON.stringify(a);await saveAsync(true);S=normalizeSave(await readPersisted());
           if(JSON.stringify(S.regions.r1.technologyAttempts['salatura-alimenti'].active)!==frozen)throw Error('Tentativo attivo modificato al caricamento');
         }
         S.day=a.earliestCompletionDay;
@@ -133,7 +142,7 @@ with sync_playwright() as pw:
       if(!await acknowledgeDiscoveryAsync())throw Error('Presa visione fallita');
       S.day++;if(await await (await attempt('scoperta-salatura')).ok||await await (await attempt('salatura-primo-tentativo')).ok)throw Error('Eventi dopo scoperta');
       await saveAsync(true);const prior=S.regions.r1.mealSaltExperience.usedDays;
-      S=normalizeSave(JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local')));
+      S=normalizeSave(await readPersisted());
       if(!TechnologyEngine.known('salatura')||S.technologyProgress.salatura.discoveredDay!==day||S.regions.r1.mealSaltExperience.usedDays!==prior)throw Error('Persistenza incoerente');
       if(!S.technologyCatalog.technologies.some(t=>t.id==='salatura'))throw Error('Scheda tecnologica assente');
       return {events:S.unifiedCatalog.events.length,uses:prior,mealSalt:total,discoveryDay:day,

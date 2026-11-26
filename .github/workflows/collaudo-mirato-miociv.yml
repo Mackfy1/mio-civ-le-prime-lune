@@ -1,0 +1,118 @@
+name: Mio Civ - collaudo mirato
+on:
+  workflow_dispatch:
+    inputs:
+      profilo:
+        description: Profilo di collaudo (senza regressioni cumulative aggiuntive)
+        required: true
+        default: ricerca03-c
+        type: choice
+        options:
+          - ricerca03-c
+          - territorio
+          - persistenza
+          - integrita
+  push:
+    branches:
+      - 'candidate/collaudo-mirato-*'
+    paths:
+      - 'ModularizzazioneFase5/**'
+      - '.github/workflows/collaudo-mirato-miociv.yml'
+permissions:
+  contents: read
+jobs:
+  collaudo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Seleziona profilo consentito
+        id: profilo
+        env:
+          INPUT_PROFILE: ${{ inputs.profilo }}
+        run: |
+          profile="$INPUT_PROFILE"
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            profile="${GITHUB_REF_NAME#candidate/collaudo-mirato-}"
+          fi
+          case "$profile" in
+            ricerca03-c|territorio|persistenza|integrita) ;;
+            *) echo "Profilo non supportato: $profile" >&2; exit 1 ;;
+          esac
+          echo "profile=$profile" >> "$GITHUB_OUTPUT"
+      - name: Compila e verifica candidata canonica
+        working-directory: ModularizzazioneFase5
+        run: |
+          python3 tools/build.py --strict-release --check
+          python3 tools/build.py --strict-release
+          python3 tools/test_integrita.py
+          python3 tools/audit_dipendenze.py
+      - name: Installa Chromium Playwright
+        if: steps.profilo.outputs.profile != 'integrita'
+        run: |
+          python3 -m pip install playwright==1.56.0
+          python3 -m playwright install --with-deps chromium
+      - name: Esegui solo il profilo richiesto
+        env:
+          PROFILE: ${{ steps.profilo.outputs.profile }}
+        working-directory: ModularizzazioneFase5
+        run: |
+          mkdir -p reports
+          {
+            case "$PROFILE" in
+              ricerca03-c)
+                node tools/test_ricerca03_blocco_c_contract.cjs
+                python3 tools/test_ricerca03_blocco_c.py
+                python3 tools/test_ricerca03_progressiva.py
+                python3 tools/test_evaporazione_integrazione.py
+                python3 tools/test_sale_pasti_browser.py
+                ;;
+              territorio)
+                python3 tools/test_territorio_regressioni.py
+                ;;
+              persistenza)
+                python3 tools/test_save01c26_paths.py
+                python3 tools/test_save01c26_indexeddb.py
+                python3 tools/test_save01c26_recovery.py
+                ;;
+              integrita)
+                echo "Compilazione, integrita e audit verificati."
+                ;;
+            esac
+          } 2>&1 | tee reports/collaudo-mirato.log
+      - name: Pubblica rapporto mirato
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapporto-collaudo-mirato
+          path: ModularizzazioneFase5/reports/collaudo-mirato.log
+          if-no-files-found: ignore
+      - name: Individua HTML verificato
+        id: html
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          root=Path("ModularizzazioneFase5").resolve()
+          output=(root/json.loads((root/"manifest.json").read_text())["output"]).resolve()
+          assert output.is_relative_to(root/"dist") and output.is_file() and output.suffix==".html"
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f:
+              print("path="+str(output),file=f)
+          PY
+      - name: Pubblica candidata verificata
+        uses: actions/upload-artifact@v4
+        with:
+          name: candidata-mio-civ
+          path: ${{ steps.html.outputs.path }}
+          if-no-files-found: error

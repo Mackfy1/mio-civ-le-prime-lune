@@ -31,9 +31,10 @@ const SuspendedTrials={
   if(!whole)row.choiceId=c[2];
   if(existing>=0)next.suspendedTrials[existing]=row;
   else next.suspendedTrials.push(row);
-  next.pending=null;
+  next.pending=null;EventLab.promoteInformation(next);
   if(!(yield {state:next,operation:'trial'}))return false;
   S=next;ui.previousSpeed=null;ui.modal=null;$('closeModal').hidden=false;$('overlay').hidden=true;renderAll();
+  if(S.pending)modalEvent();
   announce('Decisione «'+row.label+'» rinviata. È disponibile in Progetti → Prove in sospeso.');return true;
  },
  show(){
@@ -72,7 +73,7 @@ const SuspendedTrials={
   const result=yield {call:()=>EventLab.commit(pending,index,preview),async:owner=>EventLab.commitAsync(pending,index,preview,owner,resumed)};
   if(!result.ok){S.pending=null;announce('Prova ancora sospesa: '+(result.message||'requisiti non soddisfatti'));this.show();return false;}
   // Commit atomico gia completato: il promemoria e stato rimosso nella stessa scrittura.
-  ui.modal=null;$('overlay').hidden=true;renderAll();
+  ui.modal=null;$('overlay').hidden=true;renderAll();if(S.pending)modalEvent();
   announce('Decisione eseguita: '+x.label+'. Eventuali risultati restano soggetti al motore.');return true;
  },
  abandon(i){return PersistenceFlow.sync(this.abandonFlow(i));},

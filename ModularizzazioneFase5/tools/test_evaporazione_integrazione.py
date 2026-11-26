@@ -13,10 +13,11 @@ with sync_playwright() as pw:
     page.route('**/*', lambda route: route.fulfill(status=200, content_type='text/html; charset=utf-8', body=html)
                if route.request.url.startswith('http://127.0.0.1:') else route.abort())
     page.goto('http://127.0.0.1:8765/evaporazione.html', wait_until='commit')
-    page.wait_for_function('() => {try{const s=MioCivShell.status();return s.gameReady&&s.editorReady;}catch(e){return false;}}')
+    page.wait_for_function('() => {try{const s=MioCivShell.status();return s.gameReady&&s.editorReady&&!MioCivOperations.status().busy;}catch(e){return false;}}')
     game = page.frame(name='gameFrame')
     result = game.evaluate("""async () => {
       const check=(v,m)=>{if(!v)throw Error(m);};
+      const readPersisted=async()=>{if(SaveManager.status().backend!=='indexedDB')throw Error('IndexedDB non autorevole');const raw=await parent.MioCivSaveManager.exportPersistedAsync();if(!raw)throw Error('Salvataggio autorevole assente');return JSON.parse(raw);};
       const catalog=S.unifiedCatalog,technologies=S.technologyCatalog;
       S=baseState('excel',null,'auto',40);S.unifiedCatalog=catalog;S.technologyCatalog=technologies;S.origin.seen=true;
       check(catalog.events.length===99,'Catalogo incompleto');mainMenuHide();closeModal();
@@ -37,7 +38,7 @@ with sync_playwright() as pw:
       // Solo lo scheduler originale sceglie giornate favorevoli/sfavorevoli.
       let adverse=0;
       while(!EventSchedule59.assess(event,null,S.day,S.world.seed).eligible){check(!await await (await attempt(event.id)).ok,'Chance ignorata');adverse++;S.day++;runDay();check(S.day<60,'Nessuna finestra nel limite del test');}
-      await open(event.id);check(!S.pending,'Osservazione non informativa');S.day++;runDay();
+      await open(event.id);check(S.pending?.eventId===event.id&&await acknowledgeDiscoveryAsync(),'Osservazione non informativa');r=S.regions.r1;S.day++;runDay();
       const timeline=[];
       for(let n=0;n<2;n++){
         const previous=timeline.at(-1);if(previous)while(S.day<previous.choiceDay+5){S.day++;runDay();}
@@ -47,7 +48,7 @@ with sync_playwright() as pw:
         S.day++;runDay();check(r.saltResearch.active,'Lavoro non impegnato');
         check(r.civ.lastWoodLedger.entries.find(x=>x.activity==='esperimento-sale').spent===1,'Addebito legna prova');
         const a=r.saltResearch.active;check(a.cost.paid&&a.cost.work===2&&a.cost.wood===1,'Costi prova errati');
-        const before=JSON.stringify(a);await saveAsync();S=normalizeSave(JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local')));r=S.regions.r1;
+        const before=JSON.stringify(a);await saveAsync();S=normalizeSave(await readPersisted());r=S.regions.r1;
         check(JSON.stringify(r.saltResearch.active)===before,'Prova persa al caricamento');
         while(S.day<a.finishDay){S.day++;runDay();}
         check(!r.saltResearch.active&&SaltEvaporationEngine.unreviewed(r)?.outcome==='useful','Prova non conclusa utile');
@@ -73,7 +74,7 @@ with sync_playwright() as pw:
       check(Math.abs(batch.cost.work-3)<1e-8&&Math.abs(batch.cost.wood-.8)<1e-8,'Costi per fasi errati');
       check(batch.activeDays>=2,'Meno di due albe attive');r.saltProduction.priority=0;
       check(Math.abs(r.salt-stock-.6)<1e-8,'Sale non consegnato alle scorte '+JSON.stringify({stock,salt:r.salt,production:r.saltResearch.production,last:r.civ.last.saltEvaporation,meal:r.mealSaltExperience}));check(r.ecology.deposits.sale.stock===0,'Fonte consumata');
-      const expected=JSON.stringify(r.saltResearch);await saveAsync();S=normalizeSave(JSON.parse(localStorage.getItem('miociv-v162-unified-pilot-local')));r=S.regions.r1;
+      const expected=JSON.stringify(r.saltResearch);await saveAsync();S=normalizeSave(await readPersisted());r=S.regions.r1;
       check(JSON.stringify(r.saltResearch)===expected&&TechnologyEngine.known('evaporazione-sale'),'Persistenza non coerente');
       S.day++;runDay();check(Math.abs(r.salt-stock-.6)<1e-8,'Consegna duplicata');
       const ledger=S.eventLab.ledger['sale-residuo-prove'];check(ledger?.count===2&&ledger.history.length===2,'Occorrenze resoconti errate '+JSON.stringify(ledger));

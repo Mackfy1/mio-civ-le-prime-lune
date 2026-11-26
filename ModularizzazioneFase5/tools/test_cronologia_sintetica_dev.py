@@ -1384,8 +1384,9 @@ with serve_candidate() as server, sync_playwright() as playwright:
          observationInFeed:S.feed.some(f=>f.registryEventId==='sale-tracce-acqua')};
     }""")
     assert saline['region']=='r6' and saline['events']==99 and saline['deposit']['kind']=='brine',saline
-    # «Tracce nell'acqua» e' una cronaca registrata nel ledger, non una scelta.
-    assert saline['goal']=='sale-nuova-pratica' and saline['pending'] is None,saline
+    # La cronaca tecnologica resta registrata nel ledger e richiede una sola presa visione.
+    assert saline['goal']=='sale-nuova-pratica' and saline['pending']=='sale-tracce-acqua',saline
+    assert game.evaluate("async()=>{modalEvent();return !!document.querySelector('[data-ack-discovery]')&&!document.querySelector('[data-choice]')&&await acknowledgeDiscoveryAsync();}")
     assert saline['observation']['status']=='done' and saline['observation']['count']==1,saline
     assert saline['observationInFeed'],saline
     next_chain_event('sale-prove-acqua')

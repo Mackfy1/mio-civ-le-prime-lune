@@ -265,7 +265,7 @@ function craftRegionSettings(regionId){
  const shelterDetails=`<div class="craft-line"><div><strong>Ripari</strong><small>${infraStatus('ripari')}</small></div>${groupSelect('ripari')}</div>`;
  const housingDetails=buildings.length?`<div class="craft-line"><div><strong>Abitazioni</strong><small>${buildings.length?`Capacità complessiva: ${fmt(buildings.reduce((sum,k)=>sum+(c.infrastructure[k]||0),0),1)} persone`:'Non ancora disponibili'}</small></div>${groupSelect('abitazioni')}</div>`:'';
  const housingExpanded=buildings.length>1?`<details class="craft-detail"><summary>Abitazioni · tipi e priorità secondarie</summary>${buildings.map(k=>`<div class="craft-line"><div><strong>${CRAFT_NAMES[k]}</strong><small>${infraStatus(k)}</small></div>${select('infra',k)}</div>`).join('')}</details>`:'';
- const research=Object.entries(TechnologyEngine.definitions).filter(([id,d])=>!TechnologyEngine.progressive.configs[id]&&(!d.botanical||id==='coltivazione-semplice')).map(([id,d])=>{const t=TechnologyEngine.ensure(id);if(!t.experimentAvailable||t.discovered)return '';return `<div class="craft-line"><div><strong>${d.name}</strong><small>Progressi acquisiti ${S.settings.technical?fmt(t.progress,2):'in crescita'} · ${d.botanical?'prove con semi, cicli e lavoro agricolo reali':'costi fino al 10% del lavoro artigiano condiviso e materiali consumati realmente'}</small></div><select class="modal-select" data-experiment-technology="${id}" aria-label="Autorizza ${d.name}"><option value="0" ${!t.experimentEnabled?'selected':''}>Sospesa</option><option value="1" ${t.experimentEnabled?'selected':''}>Autorizzata</option></select></div>`;}).filter(Boolean).join('');
+ const research=Object.entries(TechnologyEngine.definitions).filter(([id,d])=>!TechnologyEngine.progressive.configs[id]&&(!d.botanical||id==='coltivazione-semplice')).map(([id,d])=>{const t=TechnologyEngine.ensure(id);if(!t.experimentAvailable||t.discovered)return '';return `<div class="craft-line"><div><strong>${d.name}</strong><small>Progressi acquisiti ${S.settings.technical?fmt(t.progress,2):'in crescita'} · ${d.botanical?'prove con semi, cicli e lavoro agricolo reali':S.settings.technical?'costi fino al 10% del lavoro artigiano condiviso e materiali consumati realmente':'richiede parte del lavoro artigiano e materiali disponibili'}</small></div><select class="modal-select" data-experiment-technology="${id}" aria-label="Autorizza ${d.name}"><option value="0" ${!t.experimentEnabled?'selected':''}>Sospesa</option><option value="1" ${t.experimentEnabled?'selected':''}>Autorizzata</option></select></div>`;}).filter(Boolean).join('');
  const researchSection=research?`<div class="modal-rule"></div><h3 class="craft-heading">Sperimentazioni</h3><p>Gli esperimenti consumano lavoro e risorse senza garantire la scoperta. Puoi sospenderli conservando i progressi.</p>${research}`:'';
  const recent=S.settings.technical?`<div class="notice">Ultimo giorno simulato: capacità artigiana ${fmt(last?.artisanCapacity||0,3)} · attrezzature ${fmt(last?.production||0,3)} · costruzioni ${fmt(last?.construction||0,3)} · materiali consumati ${fmt(last?.materialUsed||0,3)} · legname consumato ${fmt(last?.woodUsed||0,3)}.</div>`: last?.production>0?'<div class="notice">Nell’ultima giornata gli artigiani hanno realizzato nuove attrezzature.</div>': '<div class="notice">Nell’ultima giornata non risultano nuove attrezzature completate. Le produzioni dipendono da lavoro e risorse disponibili.</div>';
  const distribution=ClothingEngine.distribution(c,0);
@@ -510,7 +510,9 @@ function modalEvent(){
   if(ui.previousSpeed===null)ui.previousSpeed=S.speed;
   ui.resumeOnClose=false;pauseForInterface();$('closeModal').hidden=true;
   const narrative=String(ev.text).split(/\n\s*\n/).map(t=>`<p>${esc(t)}</p>`).join('');
-  const h=modalShell(['salatura-alimenti-esito','sale-residuo-prove'].includes(S.pending.eventId)?'IL RISULTATO DELLA PROVA':'UNA SCOPERTA DEL POPOLO',ev.title,`<div class="belief-narrative">${narrative}</div><div class="modal-rule"></div><div class="modal-actions"><button type="button" class="btn-main" data-ack-discovery="1">Continua</button></div>`);
+  const observation=S.pending.information?.delivery==='chronicle'||S.pending.eventId==='agri-germinazione-osservata';
+  const kicker=observation?'OSSERVAZIONE · EVOLUZIONE TECNOLOGICA':['salatura-alimenti-esito','sale-residuo-prove'].includes(S.pending.eventId)?'IL RISULTATO DELLA PROVA':'UNA SCOPERTA DEL POPOLO';
+  const h=modalShell(kicker,ev.title,`<div class="belief-narrative">${narrative}</div><div class="modal-rule"></div><p class="option-desc">Il tempo rimane sospeso fino alla presa visione.</p><div class="modal-actions"><button type="button" class="btn-main" data-ack-discovery="1">Continua</button></div>`);
   openModal(h,'event');return;
  }
 
@@ -548,24 +550,25 @@ function modalEvent(){
  const technology=ProjectCenter.record(S.pending);
  const sharedFood=technology&&ProjectCenter.sharedSampleEvent(ev.id);
  const available=technology?new Set(EventLab.availableChoices(technology).map(c=>c.id)):null;
- const closingMessage=technology?'La disponibilità definitiva viene verificata quando confermi una scelta.':closing;
+ const closingMessage=technology?'Prima di avviare una prova, la comunità verifica che siano disponibili le risorse necessarie.':closing;
  const h=modalShell(kicker,ev.title,`${location}${narrative}<div class="modal-rule"></div>${sharedFood?ProjectCenter.sharedSampleControl(S.pending):''}${ev.choices.map(([title,desc,choiceId,detail],i)=>{if(available&&!available.has(choiceId))return '';const costs=technology?ProjectCenter.plannedCostDetails(S.pending,choiceId):'';const originalRule=foodOverrides?foodChoices[i]:null;const actualRule=originalRule?(foodOverrides[originalRule]??originalRule):null;const actualNotice=actualRule?`<span class="choice-tech">Regola alimentare effettiva: ${esc(FoodDistributionEngine.label(actualRule))}. ${esc(FoodDistributionEngine.RULES[actualRule].description)}</span>`:'';return `<button class="modal-choice${technology?' mc-tech-choice':''}" data-choice="${i}"><strong>${esc(title)}</strong><span>${esc(desc)}</span>${actualNotice}${S.settings.technical&&detail?`<span class="choice-tech">${esc(detail)}</span>`:'' }${costs}</button>`+(technology&&!sharedFood?ProjectCenter.sampleControl(S.pending,choiceId,i):'');}).join('')}${available&&available.size<ev.choices.length?'<p class="option-desc">Altre possibilità non sono attualmente praticabili.</p>':''}${closingMessage?'<p class="option-desc">'+esc(closingMessage)+'</p>':''}<p class="option-desc">Il tempo rimane sospeso fino alla tua decisione.</p>${SuspendedTrials.enabled(S.pending)?'<div class="modal-actions"><button type="button" class="btn-outline" data-trial-defer="1">'+(technology?'Rimanda evento':'Rimanda una prova di questo evento')+'</button></div>':''}`);
  openModal(h,'event');
 }
 function acknowledgeDiscovery(lease=null){return PersistenceFlow.sync(acknowledgeDiscoveryFlow(lease));}
-async function acknowledgeDiscoveryAsync(lease=null){const result=await Operations.async('conferma-scoperta-asincrona',owner=>PersistenceFlow.run(acknowledgeDiscoveryFlow(owner),owner),lease);if(result!==false)window.parent.MioCivShell?.gameDecisionResolved?.();return result;}
+async function acknowledgeDiscoveryAsync(lease=null){const result=await Operations.async('conferma-scoperta-asincrona',owner=>PersistenceFlow.run(acknowledgeDiscoveryFlow(owner),owner),lease);if(result!==false&&!S.pending)window.parent.MioCivShell?.gameDecisionResolved?.();return result;}
 function* acknowledgeDiscoveryFlow(lease=null){if(SaveManager.status().blocked)return false;
  const p=S.pending;if(p?.kind!=='registry-discovery')return false;
  const e=S.unifiedCatalog?.events?.find(x=>x.id===p.eventId);
  const r=S.eventLab?.ledger?.[p.ledgerId];
- if(!e||e.delivery!=='discovery'||!r||r.status!=='pending'||r.key!==p.occurrenceKey)return false;
- const next=JSON.parse(JSON.stringify(S));
- if(e.id==='sale-residuo-prove'){const reviewed=SaltEvaporationEngine.review(next,p.saltRegionId,p.saltTrialId);if(!reviewed.ok){announce(reviewed.message);return false;}}
- if(e.id==='salatura-alimenti-esito'){const reviewed=TechnologyAttemptEngine.review(next,'salatura-alimenti');if(!reviewed.ok){announce(reviewed.message);return false;}}
- next.eventLab.ledger[p.ledgerId]=EventSchedule59.done(r,S.day,null,'discovery');
- next.pending=null;
+ if(!EventLab.informationValid(S,p))return false;
+ const next=JSON.parse(JSON.stringify(S)),notice=p.information?.delivery==='chronicle';
+ if(!notice&&p.eventId==='sale-residuo-prove'){const reviewed=SaltEvaporationEngine.review(next,p.saltRegionId,p.saltTrialId);if(!reviewed.ok){announce(reviewed.message);return false;}}
+ if(!notice&&p.eventId==='salatura-alimenti-esito'){const reviewed=TechnologyAttemptEngine.review(next,'salatura-alimenti');if(!reviewed.ok){announce(reviewed.message);return false;}}
+ next.eventLab.ledger[p.ledgerId]=notice?{...r,informationSeenDay:S.day}:EventSchedule59.done(r,S.day,null,'discovery');
+ next.pending=null;EventLab.promoteInformation(next);
  if(!(yield {state:next,operation:'discovery-acknowledgement'}))return false;
  S=next;
+ if(S.pending){renderAll();modalEvent();return true;}
  const speed=ui.previousSpeed??0;ui.previousSpeed=null;
  ui.modal=null;$('overlay').hidden=true;$('closeModal').hidden=false;renderAll();
  if(speed>0)setSpeed(speed,lease);
@@ -592,7 +595,8 @@ function* resolveEventFlow(i,lease=null){if(SaveManager.status().blocked)return 
    renderAll();modalEvent();announce('Scegli come riconoscere le guide.');return;
   }
   if(SaveManager.status().blocked)return false;
-  // Già completati in unica scrittura: effetto, cronaca, ledger e S.pending=null.
+  // Effetto, cronaca, ledger e promozione dell'eventuale annuncio sono nella stessa scrittura.
+  if(S.pending){renderAll();modalEvent();return;}
   const speed=ui.previousSpeed??0;ui.previousSpeed=null;
   $('closeModal').hidden=false;ui.modal=null;$('overlay').hidden=true;renderAll();
   if(ev.id==='semi-dimenticati'&&ch[2]==='sperimentare'){

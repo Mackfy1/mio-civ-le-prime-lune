@@ -61,6 +61,10 @@ jobs:
           node Strumenti/LaboratorioRicerca/simulate.mjs --config Strumenti/LaboratorioRicerca/prime-abitazioni-lab08.json --runs 10000 --seed 12345 > "$RUNNER_TEMP/rapporto-lab08.json"
           CANDIDATE="$(python3 -c 'import json; print("ModularizzazioneFase5/"+json.load(open("ModularizzazioneFase5/manifest.json"))["output"])')"
           python3 Strumenti/LaboratorioRicerca/test-atlas-browser.py "$CANDIDATE" "$RUNNER_TEMP/rapporto-riferimento.json" "$RUNNER_TEMP/rapporto-lab08.json"
+      - name: Contratti mirati blocco C
+        run: node ModularizzazioneFase5/tools/test_ricerca03_blocco_c_contract.cjs
+      - name: Popup tecnologici e persistenza blocco C
+        run: python3 ModularizzazioneFase5/tools/test_ricerca03_blocco_c.py
       - name: Regressioni territoriali UI e spedizione IndexedDB
         run: python3 ModularizzazioneFase5/tools/test_territorio_regressioni.py
       - name: Percorsi residui asincroni SAVE-01C.2.6a
