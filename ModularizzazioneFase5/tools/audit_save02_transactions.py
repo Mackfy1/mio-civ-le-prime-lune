@@ -43,7 +43,7 @@ with sync_playwright() as pw:
                 page.on('pageerror',lambda e:errors.append(str(e)))
                 ctx.route('**/*',lambda r:r.fulfill(body=HTML,content_type='text/html') if r.request.url=='http://127.0.0.1/audit' else r.abort())
                 page.goto('http://127.0.0.1/audit',wait_until='commit')
-                page.wait_for_function('MioCivShell?.status().gameReady && MioCivShell.status().editorReady && !MioCivOperations.status().busy')
+                page.wait_for_function('() => {try{const s=window.MioCivShell?.status();return s?.gameReady&&s?.editorReady&&!window.MioCivOperations?.status().busy;}catch(e){return false;}}',polling=100)
                 g=page.frame(name='gameFrame')
                 g.evaluate(BASE)
                 g.evaluate(setup)
