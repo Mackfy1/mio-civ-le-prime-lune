@@ -1,0 +1,73 @@
+name: SAVE-02C - consolida candidata verificata
+on:
+  push:
+    branches: [candidate/save02-audit-compatibilita]
+    paths: ['.github/workflows/save02c-consolidate.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  consolidate:
+    if: github.ref_name == 'candidate/save02-audit-compatibilita'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Gate sui risultati della candidata A10
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for run in 45834829695 45834829529 45834829722 45834830374 45834829846; do
+            for i in $(seq 1 36); do
+              result="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq '[.head_sha,.status,.conclusion] | @tsv')"
+              read -r sha status conclusion <<< "$result"
+              test "$sha" = '2aa0aefe64e0807d58c02b00210ba777b6af2a53'
+              if [ "$status" = completed ]; then
+                test "$conclusion" = success || { echo "Gate fallito: $run $conclusion"; exit 1; }
+                echo "PASS $run"
+                break
+              fi
+              if [ "$i" = 36 ]; then echo "Gate in attesa: $run"; exit 1; fi
+              sleep 10
+            done
+          done
+      - name: Rigenera esclusivamente manifest e HTML canonici
+        run: |
+          set -euo pipefail
+          git diff --exit-code 2aa0aefe64e0807d58c02b00210ba777b6af2a53 -- ModularizzazioneFase5/src ModularizzazioneFase5/tools/build.py ModularizzazioneFase5/manifest.json
+          cd ModularizzazioneFase5
+          python3 tools/build.py
+          python3 - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          p=Path('manifest.json')
+          m=json.loads(p.read_text())
+          b=Path(m['output']).read_bytes()
+          sha=hashlib.sha256(b).hexdigest()
+          assert sha=='999125ce678f3d4797d308c2687906e96a5cff3224d069cc8ee294ea9d7cf98f'
+          assert len(b)==3530729
+          m['release_sha256']=sha
+          m['release_bytes']=len(b)
+          p.write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n')
+          PY
+          python3 tools/build.py --strict-release --check
+          python3 tools/test_integrita.py
+          git add manifest.json "$(python3 -c 'import json;print(json.load(open("manifest.json"))["output"])')"
+          git diff --cached --stat
+      - name: Pubblica sul solo ramo candidato senza force push
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF_NAME" = candidate/save02-audit-compatibilita
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --cached --quiet; then echo 'Candidata già consolidata'; exit 0; fi
+          git commit -m "build: consolidate validated SAVE-02C candidate"
+          git push origin HEAD:refs/heads/candidate/save02-audit-compatibilita
+          git rev-parse HEAD
