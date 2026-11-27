@@ -93,6 +93,39 @@
       "browser_requirement": "conservative_browser_if_executed"
     },
     {
+      "id": "infrastruttura.certifica-narrativa",
+      "path": "docs/collaudi/certifica-narrativa.py",
+      "domain": "infrastruttura",
+      "scope_hint": "CERT-01/02 pilot narrative",
+      "scope_status": "implemented_pending_ci",
+      "command": {
+        "workflow": ".github/workflows/inventario-test-miociv.yml",
+        "cwd": ".",
+        "command": "python3 docs/collaudi/certifica-narrativa.py --out /tmp/test01-cert"
+      },
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "docs/collaudi/certifica-narrativa.py",
+          "docs/collaudi/seleziona-test.py",
+          "docs/collaudi/classifica-modifiche.py",
+          "docs/collaudi/regole-selezione.json",
+          "docs/collaudi/registro-test.json",
+          "ModularizzazioneFase5/src/02-script.htmlpart"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "docs/collaudi/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
       "id": "infrastruttura.classifica-modifiche",
       "path": "docs/collaudi/classifica-modifiche.py",
       "domain": "infrastruttura",
