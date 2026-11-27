@@ -24,6 +24,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Valida e analizza registro (senza browser)
         env:
           EMIT_EVIDENCE: ${{ inputs.emit_evidence }}
@@ -31,6 +32,9 @@ jobs:
           args=(--out "$RUNNER_TEMP/test01-evidence")
           if [[ "$EMIT_EVIDENCE" == "true" ]]; then args+=(--emit-evidence); fi
           python3 docs/collaudi/analizza-registro.py "${args[@]}"
+      - name: Classificazione C.2 (solo rapporto, base cumulativa)
+        run: |
+          python3 docs/collaudi/classifica-modifiche.py --base origin/main --head HEAD --out "$RUNNER_TEMP/test01-evidence/classificazione.json"
       - name: Pubblica evidenze
         if: always()
         uses: actions/upload-artifact@v4

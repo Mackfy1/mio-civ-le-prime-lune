@@ -14,6 +14,114 @@
   },
   "entries": [
     {
+      "id": "infrastruttura.analizza-registro",
+      "path": "docs/collaudi/analizza-registro.py",
+      "domain": "infrastruttura",
+      "scope_hint": "analizza-registro",
+      "scope_status": "static_evidence_available",
+      "command": {
+        "workflow": ".github/workflows/inventario-test-miociv.yml",
+        "cwd": ".",
+        "command": "python3 docs/collaudi/analizza-registro.py",
+        "status": "validated_default_cli_with_optional_output_and_evidence_flags"
+      },
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "docs/collaudi/analizza-registro.py"
+        ],
+        "indirect": [
+          "docs/collaudi/**",
+          ".github/workflows/**",
+          "docs/specifiche/TEST-01.md"
+        ],
+        "status": "static_evidence_pending_semantic_review"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false,
+      "static_evidence": {
+        "literal_dependency_candidates": [
+          "MANIFEST.json",
+          "Strumenti/verifica_base.py",
+          "docs/collaudi/registro-test.json"
+        ],
+        "local_import_candidates": [],
+        "python_imports": [
+          "argparse",
+          "ast",
+          "collections",
+          "copy",
+          "hashlib",
+          "json",
+          "pathlib",
+          "re",
+          "subprocess"
+        ],
+        "scope_signals": [
+          "ricerca",
+          "conservazione",
+          "persistenza",
+          "territorio",
+          "lavoro",
+          "eventi",
+          "atlante",
+          "dev",
+          "interfaccia",
+          "build"
+        ],
+        "browser_signal": "referenced",
+        "compiled_candidate_signal": true,
+        "python_syntax_error": null
+      },
+      "workflow_evidence": [
+        {
+          "workflow": ".github/workflows/inventario-test-miociv.yml",
+          "line": 23,
+          "cwd_hint": ".",
+          "command_fragment": "python3 docs/collaudi/analizza-registro.py",
+          "paths": [
+            "docs/collaudi/analizza-registro.py"
+          ],
+          "confidence": "literal_path"
+        }
+      ],
+      "source_sha256": "8db7567f170eb6c84256bf3efcf10b413d13c58eef9bf199461b55b854dd4016",
+      "evidence_commit": "003f9e22d9aaf2fc63553d509aec8f081ff45571",
+      "browser_requirement": "conservative_browser_if_executed"
+    },
+    {
+      "id": "infrastruttura.classifica-modifiche",
+      "path": "docs/collaudi/classifica-modifiche.py",
+      "domain": "infrastruttura",
+      "scope_hint": "classificazione diff C.2",
+      "scope_status": "implemented_pending_ci",
+      "command": {
+        "workflow": ".github/workflows/inventario-test-miociv.yml",
+        "cwd": ".",
+        "command": "python3 docs/collaudi/classifica-modifiche.py --self-test"
+      },
+      "workflow_commands": [],
+      "browser": false,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "docs/collaudi/classifica-modifiche.py"
+        ],
+        "indirect": [
+          "docs/collaudi/**",
+          ".github/workflows/**",
+          "docs/specifiche/TEST-01.md"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
       "id": "storico.browser_probe",
       "path": "Modularizzazione/tools/browser_probe.py",
       "domain": "storico",
@@ -1319,61 +1427,6 @@
       "browser_requirement": "unknown_requires_review"
     },
     {
-      "id": "storico.test_studio",
-      "path": "Modularizzazione/tools/test_studio.mjs",
-      "domain": "storico",
-      "scope_hint": "studio",
-      "scope_status": "static_evidence_available",
-      "command": null,
-      "workflow_commands": [],
-      "browser": null,
-      "minimum_level": 4,
-      "dependencies": {
-        "direct": [
-          "Modularizzazione/tools/test_studio.mjs"
-        ],
-        "indirect": [
-          "Modularizzazione/**"
-        ],
-        "status": "static_evidence_pending_semantic_review"
-      },
-      "efg_requirement_candidates": [],
-      "duration_observed": null,
-      "selection_eligible": false,
-      "static_evidence": {
-        "literal_dependency_candidates": [
-          "Modularizzazione/tools/test_editor.mjs"
-        ],
-        "local_import_candidates": [],
-        "python_imports": [],
-        "scope_signals": [
-          "persistenza",
-          "territorio",
-          "atlante",
-          "dev",
-          "interfaccia"
-        ],
-        "browser_signal": "referenced",
-        "compiled_candidate_signal": false,
-        "python_syntax_error": null
-      },
-      "workflow_evidence": [
-        {
-          "workflow": ".github/workflows/collaudo-studio-20261021.yml",
-          "line": 25,
-          "cwd_hint": ".",
-          "command_fragment": "node Modularizzazione/tools/test_studio.mjs",
-          "paths": [
-            "Modularizzazione/tools/test_studio.mjs"
-          ],
-          "confidence": "literal_path"
-        }
-      ],
-      "source_sha256": "2f51fdfa1241426738d98e53611fb18bc2465ca5d20718ab87f8ef49b29ebcb4",
-      "evidence_commit": "003f9e22d9aaf2fc63553d509aec8f081ff45571",
-      "browser_requirement": "conservative_browser_if_executed"
-    },
-    {
       "id": "storico.test_studio_clean",
       "path": "Modularizzazione/tools/test_studio_clean.mjs",
       "domain": "storico",
@@ -1529,6 +1582,61 @@
         }
       ],
       "source_sha256": "04dad54f31cfda8be9d32b7fd3fb8b9a7fe6b36dab3d25d0dd5cbb5a8fab412c",
+      "evidence_commit": "003f9e22d9aaf2fc63553d509aec8f081ff45571",
+      "browser_requirement": "conservative_browser_if_executed"
+    },
+    {
+      "id": "storico.test_studio",
+      "path": "Modularizzazione/tools/test_studio.mjs",
+      "domain": "storico",
+      "scope_hint": "studio",
+      "scope_status": "static_evidence_available",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Modularizzazione/tools/test_studio.mjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**"
+        ],
+        "status": "static_evidence_pending_semantic_review"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false,
+      "static_evidence": {
+        "literal_dependency_candidates": [
+          "Modularizzazione/tools/test_editor.mjs"
+        ],
+        "local_import_candidates": [],
+        "python_imports": [],
+        "scope_signals": [
+          "persistenza",
+          "territorio",
+          "atlante",
+          "dev",
+          "interfaccia"
+        ],
+        "browser_signal": "referenced",
+        "compiled_candidate_signal": false,
+        "python_syntax_error": null
+      },
+      "workflow_evidence": [
+        {
+          "workflow": ".github/workflows/collaudo-studio-20261021.yml",
+          "line": 25,
+          "cwd_hint": ".",
+          "command_fragment": "node Modularizzazione/tools/test_studio.mjs",
+          "paths": [
+            "Modularizzazione/tools/test_studio.mjs"
+          ],
+          "confidence": "literal_path"
+        }
+      ],
+      "source_sha256": "2f51fdfa1241426738d98e53611fb18bc2465ca5d20718ab87f8ef49b29ebcb4",
       "evidence_commit": "003f9e22d9aaf2fc63553d509aec8f081ff45571",
       "browser_requirement": "conservative_browser_if_executed"
     },
@@ -3789,82 +3897,6 @@
       "browser_requirement": "conservative_browser_if_executed"
     },
     {
-      "id": "fase5.test_operation_gate",
-      "path": "ModularizzazioneFase5/tools/test_operation_gate.cjs",
-      "domain": "fase5",
-      "scope_hint": "operation_gate",
-      "scope_status": "static_evidence_available",
-      "command": {
-        "workflow": ".github/workflows/verifica-fase5-modulare.yml",
-        "cwd": ".",
-        "command": "node ModularizzazioneFase5/tools/test_operation_gate.cjs"
-      },
-      "workflow_commands": [
-        {
-          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
-          "cwd": ".",
-          "command": "node ModularizzazioneFase5/tools/test_operation_gate.cjs"
-        }
-      ],
-      "browser": null,
-      "minimum_level": 4,
-      "dependencies": {
-        "direct": [
-          "ModularizzazioneFase5/tools/test_operation_gate.cjs"
-        ],
-        "indirect": [
-          "ModularizzazioneFase5/**",
-          "Strumenti/LaboratorioRicerca/**"
-        ],
-        "status": "static_evidence_pending_semantic_review"
-      },
-      "efg_requirement_candidates": [],
-      "duration_observed": {
-        "seconds": 0,
-        "run": 45855378924,
-        "kind": "step_duration_includes_overhead"
-      },
-      "selection_eligible": false,
-      "static_evidence": {
-        "literal_dependency_candidates": [
-          "ModularizzazioneFase5/experimental/save01c2_2/operation-gate.js"
-        ],
-        "local_import_candidates": [],
-        "python_imports": [],
-        "scope_signals": [
-          "persistenza"
-        ],
-        "browser_signal": "not_detected",
-        "compiled_candidate_signal": false,
-        "python_syntax_error": null
-      },
-      "workflow_evidence": [
-        {
-          "workflow": ".github/workflows/save02d-validation.yml",
-          "line": 46,
-          "cwd_hint": ".",
-          "command_fragment": "node ModularizzazioneFase5/tools/test_operation_gate.cjs",
-          "paths": [
-            "ModularizzazioneFase5/tools/test_operation_gate.cjs"
-          ],
-          "confidence": "literal_path"
-        },
-        {
-          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
-          "line": 51,
-          "cwd_hint": ".",
-          "command_fragment": "node ModularizzazioneFase5/tools/test_operation_gate.cjs",
-          "paths": [
-            "ModularizzazioneFase5/tools/test_operation_gate.cjs"
-          ],
-          "confidence": "literal_path"
-        }
-      ],
-      "source_sha256": "d960a78adf056e45d96dd2d3b1ed5b9f41ac88fc190ec215b8bd867ea58210c8",
-      "evidence_commit": "003f9e22d9aaf2fc63553d509aec8f081ff45571",
-      "browser_requirement": "unknown_requires_review"
-    },
-    {
       "id": "fase5.test_operation_gate_browser",
       "path": "ModularizzazioneFase5/tools/test_operation_gate_browser.py",
       "domain": "fase5",
@@ -3951,6 +3983,82 @@
       "browser_requirement": "conservative_browser_if_executed"
     },
     {
+      "id": "fase5.test_operation_gate",
+      "path": "ModularizzazioneFase5/tools/test_operation_gate.cjs",
+      "domain": "fase5",
+      "scope_hint": "operation_gate",
+      "scope_status": "static_evidence_available",
+      "command": {
+        "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+        "cwd": ".",
+        "command": "node ModularizzazioneFase5/tools/test_operation_gate.cjs"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+          "cwd": ".",
+          "command": "node ModularizzazioneFase5/tools/test_operation_gate.cjs"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_operation_gate.cjs"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "static_evidence_pending_semantic_review"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": {
+        "seconds": 0,
+        "run": 45855378924,
+        "kind": "step_duration_includes_overhead"
+      },
+      "selection_eligible": false,
+      "static_evidence": {
+        "literal_dependency_candidates": [
+          "ModularizzazioneFase5/experimental/save01c2_2/operation-gate.js"
+        ],
+        "local_import_candidates": [],
+        "python_imports": [],
+        "scope_signals": [
+          "persistenza"
+        ],
+        "browser_signal": "not_detected",
+        "compiled_candidate_signal": false,
+        "python_syntax_error": null
+      },
+      "workflow_evidence": [
+        {
+          "workflow": ".github/workflows/save02d-validation.yml",
+          "line": 46,
+          "cwd_hint": ".",
+          "command_fragment": "node ModularizzazioneFase5/tools/test_operation_gate.cjs",
+          "paths": [
+            "ModularizzazioneFase5/tools/test_operation_gate.cjs"
+          ],
+          "confidence": "literal_path"
+        },
+        {
+          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+          "line": 51,
+          "cwd_hint": ".",
+          "command_fragment": "node ModularizzazioneFase5/tools/test_operation_gate.cjs",
+          "paths": [
+            "ModularizzazioneFase5/tools/test_operation_gate.cjs"
+          ],
+          "confidence": "literal_path"
+        }
+      ],
+      "source_sha256": "d960a78adf056e45d96dd2d3b1ed5b9f41ac88fc190ec215b8bd867ea58210c8",
+      "evidence_commit": "003f9e22d9aaf2fc63553d509aec8f081ff45571",
+      "browser_requirement": "unknown_requires_review"
+    },
+    {
       "id": "fase5.test_produzione_costruzione",
       "path": "ModularizzazioneFase5/tools/test_produzione_costruzione.py",
       "domain": "fase5",
@@ -4001,6 +4109,105 @@
       "source_sha256": "904c3210359aa2d223ff867a683b7fe792b24f1c1a1688f37997f6822f4a4e01",
       "evidence_commit": "003f9e22d9aaf2fc63553d509aec8f081ff45571",
       "browser_requirement": "conservative_browser_if_executed"
+    },
+    {
+      "id": "fase5.test_ricerca03_blocco_c_contract",
+      "path": "ModularizzazioneFase5/tools/test_ricerca03_blocco_c_contract.cjs",
+      "domain": "fase5",
+      "scope_hint": "ricerca03_blocco_c_contract",
+      "scope_status": "static_evidence_available",
+      "command": {
+        "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+        "cwd": ".",
+        "command": "node ModularizzazioneFase5/tools/test_ricerca03_blocco_c_contract.cjs"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+          "cwd": ".",
+          "command": "node ModularizzazioneFase5/tools/test_ricerca03_blocco_c_contract.cjs"
+        },
+        {
+          "workflow": ".github/workflows/collaudo-mirato-miociv.yml",
+          "cwd": "ModularizzazioneFase5",
+          "command": "node tools/test_ricerca03_blocco_c_contract.cjs"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_ricerca03_blocco_c_contract.cjs"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "static_evidence_pending_semantic_review"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": {
+        "seconds": 0,
+        "run": 45855378924,
+        "kind": "step_duration_includes_overhead"
+      },
+      "selection_eligible": false,
+      "static_evidence": {
+        "literal_dependency_candidates": [
+          "ModularizzazioneFase5/src/02-script.htmlpart",
+          "ModularizzazioneFase5/src/gioco/runtime/134-eventschedule59.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/163-eventlab.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/176-tech_pie_colors.jsfrag"
+        ],
+        "local_import_candidates": [],
+        "python_imports": [],
+        "scope_signals": [
+          "ricerca",
+          "conservazione",
+          "persistenza",
+          "territorio",
+          "eventi",
+          "interfaccia"
+        ],
+        "browser_signal": "not_detected",
+        "compiled_candidate_signal": false,
+        "python_syntax_error": null
+      },
+      "workflow_evidence": [
+        {
+          "workflow": ".github/workflows/collaudo-mirato-miociv.yml",
+          "line": 80,
+          "cwd_hint": "ModularizzazioneFase5",
+          "command_fragment": "node tools/test_ricerca03_blocco_c_contract.cjs",
+          "paths": [
+            "ModularizzazioneFase5/tools/test_ricerca03_blocco_c_contract.cjs"
+          ],
+          "confidence": "literal_path"
+        },
+        {
+          "workflow": ".github/workflows/save02d-validation.yml",
+          "line": 60,
+          "cwd_hint": ".",
+          "command_fragment": "node ModularizzazioneFase5/tools/test_ricerca03_blocco_c_contract.cjs",
+          "paths": [
+            "ModularizzazioneFase5/tools/test_ricerca03_blocco_c_contract.cjs"
+          ],
+          "confidence": "literal_path"
+        },
+        {
+          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+          "line": 65,
+          "cwd_hint": ".",
+          "command_fragment": "node ModularizzazioneFase5/tools/test_ricerca03_blocco_c_contract.cjs",
+          "paths": [
+            "ModularizzazioneFase5/tools/test_ricerca03_blocco_c_contract.cjs"
+          ],
+          "confidence": "literal_path"
+        }
+      ],
+      "source_sha256": "d90faef7388680a1f0ee5c877836b08afa60679d3468000264464b1dddcf6b0e",
+      "evidence_commit": "003f9e22d9aaf2fc63553d509aec8f081ff45571",
+      "browser_requirement": "unknown_requires_review"
     },
     {
       "id": "fase5.test_ricerca03_blocco_c",
@@ -4121,105 +4328,6 @@
       "source_sha256": "69e54eca5b41ae3939d2907bbfe33a019db64365008a073ed3a042be9a9991ad",
       "evidence_commit": "003f9e22d9aaf2fc63553d509aec8f081ff45571",
       "browser_requirement": "conservative_browser_if_executed"
-    },
-    {
-      "id": "fase5.test_ricerca03_blocco_c_contract",
-      "path": "ModularizzazioneFase5/tools/test_ricerca03_blocco_c_contract.cjs",
-      "domain": "fase5",
-      "scope_hint": "ricerca03_blocco_c_contract",
-      "scope_status": "static_evidence_available",
-      "command": {
-        "workflow": ".github/workflows/verifica-fase5-modulare.yml",
-        "cwd": ".",
-        "command": "node ModularizzazioneFase5/tools/test_ricerca03_blocco_c_contract.cjs"
-      },
-      "workflow_commands": [
-        {
-          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
-          "cwd": ".",
-          "command": "node ModularizzazioneFase5/tools/test_ricerca03_blocco_c_contract.cjs"
-        },
-        {
-          "workflow": ".github/workflows/collaudo-mirato-miociv.yml",
-          "cwd": "ModularizzazioneFase5",
-          "command": "node tools/test_ricerca03_blocco_c_contract.cjs"
-        }
-      ],
-      "browser": null,
-      "minimum_level": 4,
-      "dependencies": {
-        "direct": [
-          "ModularizzazioneFase5/tools/test_ricerca03_blocco_c_contract.cjs"
-        ],
-        "indirect": [
-          "ModularizzazioneFase5/**",
-          "Strumenti/LaboratorioRicerca/**"
-        ],
-        "status": "static_evidence_pending_semantic_review"
-      },
-      "efg_requirement_candidates": [],
-      "duration_observed": {
-        "seconds": 0,
-        "run": 45855378924,
-        "kind": "step_duration_includes_overhead"
-      },
-      "selection_eligible": false,
-      "static_evidence": {
-        "literal_dependency_candidates": [
-          "ModularizzazioneFase5/src/02-script.htmlpart",
-          "ModularizzazioneFase5/src/gioco/runtime/134-eventschedule59.jsfrag",
-          "ModularizzazioneFase5/src/gioco/runtime/163-eventlab.jsfrag",
-          "ModularizzazioneFase5/src/gioco/runtime/176-tech_pie_colors.jsfrag"
-        ],
-        "local_import_candidates": [],
-        "python_imports": [],
-        "scope_signals": [
-          "ricerca",
-          "conservazione",
-          "persistenza",
-          "territorio",
-          "eventi",
-          "interfaccia"
-        ],
-        "browser_signal": "not_detected",
-        "compiled_candidate_signal": false,
-        "python_syntax_error": null
-      },
-      "workflow_evidence": [
-        {
-          "workflow": ".github/workflows/collaudo-mirato-miociv.yml",
-          "line": 80,
-          "cwd_hint": "ModularizzazioneFase5",
-          "command_fragment": "node tools/test_ricerca03_blocco_c_contract.cjs",
-          "paths": [
-            "ModularizzazioneFase5/tools/test_ricerca03_blocco_c_contract.cjs"
-          ],
-          "confidence": "literal_path"
-        },
-        {
-          "workflow": ".github/workflows/save02d-validation.yml",
-          "line": 60,
-          "cwd_hint": ".",
-          "command_fragment": "node ModularizzazioneFase5/tools/test_ricerca03_blocco_c_contract.cjs",
-          "paths": [
-            "ModularizzazioneFase5/tools/test_ricerca03_blocco_c_contract.cjs"
-          ],
-          "confidence": "literal_path"
-        },
-        {
-          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
-          "line": 65,
-          "cwd_hint": ".",
-          "command_fragment": "node ModularizzazioneFase5/tools/test_ricerca03_blocco_c_contract.cjs",
-          "paths": [
-            "ModularizzazioneFase5/tools/test_ricerca03_blocco_c_contract.cjs"
-          ],
-          "confidence": "literal_path"
-        }
-      ],
-      "source_sha256": "d90faef7388680a1f0ee5c877836b08afa60679d3468000264464b1dddcf6b0e",
-      "evidence_commit": "003f9e22d9aaf2fc63553d509aec8f081ff45571",
-      "browser_requirement": "unknown_requires_review"
     },
     {
       "id": "fase5.test_ricerca03_efg_p2",
@@ -4689,50 +4797,6 @@
       "browser_requirement": "unknown_requires_review"
     },
     {
-      "id": "fase5.test_sale_pasti",
-      "path": "ModularizzazioneFase5/tools/test_sale_pasti.cjs",
-      "domain": "fase5",
-      "scope_hint": "sale_pasti",
-      "scope_status": "static_evidence_available",
-      "command": null,
-      "workflow_commands": [],
-      "browser": null,
-      "minimum_level": 4,
-      "dependencies": {
-        "direct": [
-          "ModularizzazioneFase5/tools/test_sale_pasti.cjs"
-        ],
-        "indirect": [
-          "ModularizzazioneFase5/**",
-          "Strumenti/LaboratorioRicerca/**"
-        ],
-        "status": "static_evidence_pending_semantic_review"
-      },
-      "efg_requirement_candidates": [],
-      "duration_observed": null,
-      "selection_eligible": false,
-      "static_evidence": {
-        "literal_dependency_candidates": [
-          "ModularizzazioneFase5/src/gioco/runtime/087-civengine.jsfrag",
-          "ModularizzazioneFase5/src/gioco/runtime/092-rationpolicy.jsfrag",
-          "ModularizzazioneFase5/src/gioco/runtime/126-socialengine.jsfrag"
-        ],
-        "local_import_candidates": [],
-        "python_imports": [],
-        "scope_signals": [
-          "lavoro",
-          "eventi"
-        ],
-        "browser_signal": "not_detected",
-        "compiled_candidate_signal": false,
-        "python_syntax_error": null
-      },
-      "workflow_evidence": [],
-      "source_sha256": "99d622b77e27b3e6933da2769d992230c6370d27d3cc171523d03ce9f536dd57",
-      "evidence_commit": "003f9e22d9aaf2fc63553d509aec8f081ff45571",
-      "browser_requirement": "unknown_requires_review"
-    },
-    {
       "id": "fase5.test_sale_pasti_browser",
       "path": "ModularizzazioneFase5/tools/test_sale_pasti_browser.py",
       "domain": "fase5",
@@ -4802,6 +4866,50 @@
       "source_sha256": "fb99f0d79359dc2bcdafa707e1b63f70b4904119b1bc4c6b6b094b8296edc031",
       "evidence_commit": "003f9e22d9aaf2fc63553d509aec8f081ff45571",
       "browser_requirement": "conservative_browser_if_executed"
+    },
+    {
+      "id": "fase5.test_sale_pasti",
+      "path": "ModularizzazioneFase5/tools/test_sale_pasti.cjs",
+      "domain": "fase5",
+      "scope_hint": "sale_pasti",
+      "scope_status": "static_evidence_available",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_sale_pasti.cjs"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "static_evidence_pending_semantic_review"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false,
+      "static_evidence": {
+        "literal_dependency_candidates": [
+          "ModularizzazioneFase5/src/gioco/runtime/087-civengine.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/092-rationpolicy.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/126-socialengine.jsfrag"
+        ],
+        "local_import_candidates": [],
+        "python_imports": [],
+        "scope_signals": [
+          "lavoro",
+          "eventi"
+        ],
+        "browser_signal": "not_detected",
+        "compiled_candidate_signal": false,
+        "python_syntax_error": null
+      },
+      "workflow_evidence": [],
+      "source_sha256": "99d622b77e27b3e6933da2769d992230c6370d27d3cc171523d03ce9f536dd57",
+      "evidence_commit": "003f9e22d9aaf2fc63553d509aec8f081ff45571",
+      "browser_requirement": "unknown_requires_review"
     },
     {
       "id": "fase5.test_save01b_persistenza",
@@ -6992,63 +7100,6 @@
       "browser_requirement": "conservative_browser_if_executed"
     },
     {
-      "id": "storico.COLLAUDO_B14B_4",
-      "path": "Test/Candidati/COLLAUDO_B14B_4.cjs",
-      "domain": "storico",
-      "scope_hint": "COLLAUDO_B14B_4",
-      "scope_status": "static_evidence_available",
-      "command": null,
-      "workflow_commands": [],
-      "browser": null,
-      "minimum_level": 4,
-      "dependencies": {
-        "direct": [
-          "Test/Candidati/COLLAUDO_B14B_4.cjs"
-        ],
-        "indirect": [
-          "Modularizzazione/**",
-          "Test/**",
-          "Gioco/**",
-          "Atlante/**",
-          "MANIFEST.json"
-        ],
-        "status": "static_evidence_pending_semantic_review"
-      },
-      "efg_requirement_candidates": [],
-      "duration_observed": null,
-      "selection_eligible": false,
-      "static_evidence": {
-        "literal_dependency_candidates": [],
-        "local_import_candidates": [],
-        "python_imports": [],
-        "scope_signals": [
-          "territorio",
-          "lavoro",
-          "eventi",
-          "atlante",
-          "interfaccia"
-        ],
-        "browser_signal": "referenced",
-        "compiled_candidate_signal": false,
-        "python_syntax_error": null
-      },
-      "workflow_evidence": [
-        {
-          "workflow": ".github/workflows/collaudo-b14b4.yml",
-          "line": 26,
-          "cwd_hint": ".",
-          "command_fragment": "node Test/Candidati/COLLAUDO_B14B_4.cjs",
-          "paths": [
-            "Test/Candidati/COLLAUDO_B14B_4.cjs"
-          ],
-          "confidence": "literal_path"
-        }
-      ],
-      "source_sha256": "b46a02cf469dbca7875a2a445d10ac4cb9cc57332f262666513c6ba4d7c31aee",
-      "evidence_commit": "003f9e22d9aaf2fc63553d509aec8f081ff45571",
-      "browser_requirement": "conservative_browser_if_executed"
-    },
-    {
       "id": "storico.COLLAUDO_B14B_4_FINAL",
       "path": "Test/Candidati/COLLAUDO_B14B_4_FINAL.cjs",
       "domain": "storico",
@@ -7159,6 +7210,63 @@
         }
       ],
       "source_sha256": "fcb2b28b71d9f99a7799156312f16ace564841a43f215f7b9cca7f1b0e5b2538",
+      "evidence_commit": "003f9e22d9aaf2fc63553d509aec8f081ff45571",
+      "browser_requirement": "conservative_browser_if_executed"
+    },
+    {
+      "id": "storico.COLLAUDO_B14B_4",
+      "path": "Test/Candidati/COLLAUDO_B14B_4.cjs",
+      "domain": "storico",
+      "scope_hint": "COLLAUDO_B14B_4",
+      "scope_status": "static_evidence_available",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Test/Candidati/COLLAUDO_B14B_4.cjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**",
+          "Test/**",
+          "Gioco/**",
+          "Atlante/**",
+          "MANIFEST.json"
+        ],
+        "status": "static_evidence_pending_semantic_review"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false,
+      "static_evidence": {
+        "literal_dependency_candidates": [],
+        "local_import_candidates": [],
+        "python_imports": [],
+        "scope_signals": [
+          "territorio",
+          "lavoro",
+          "eventi",
+          "atlante",
+          "interfaccia"
+        ],
+        "browser_signal": "referenced",
+        "compiled_candidate_signal": false,
+        "python_syntax_error": null
+      },
+      "workflow_evidence": [
+        {
+          "workflow": ".github/workflows/collaudo-b14b4.yml",
+          "line": 26,
+          "cwd_hint": ".",
+          "command_fragment": "node Test/Candidati/COLLAUDO_B14B_4.cjs",
+          "paths": [
+            "Test/Candidati/COLLAUDO_B14B_4.cjs"
+          ],
+          "confidence": "literal_path"
+        }
+      ],
+      "source_sha256": "b46a02cf469dbca7875a2a445d10ac4cb9cc57332f262666513c6ba4d7c31aee",
       "evidence_commit": "003f9e22d9aaf2fc63553d509aec8f081ff45571",
       "browser_requirement": "conservative_browser_if_executed"
     },
@@ -8525,85 +8633,6 @@
         }
       ],
       "source_sha256": "415ee36bae5db1bcc781198caf19c89e19ee83b1c3d8db4dbcf511513d8df1c7",
-      "evidence_commit": "003f9e22d9aaf2fc63553d509aec8f081ff45571",
-      "browser_requirement": "conservative_browser_if_executed"
-    },
-    {
-      "id": "infrastruttura.analizza-registro",
-      "path": "docs/collaudi/analizza-registro.py",
-      "domain": "infrastruttura",
-      "scope_hint": "analizza-registro",
-      "scope_status": "static_evidence_available",
-      "command": {
-        "workflow": ".github/workflows/inventario-test-miociv.yml",
-        "cwd": ".",
-        "command": "python3 docs/collaudi/analizza-registro.py",
-        "status": "validated_default_cli_with_optional_output_and_evidence_flags"
-      },
-      "workflow_commands": [],
-      "browser": null,
-      "minimum_level": 4,
-      "dependencies": {
-        "direct": [
-          "docs/collaudi/analizza-registro.py"
-        ],
-        "indirect": [
-          "docs/collaudi/**",
-          ".github/workflows/**",
-          "docs/specifiche/TEST-01.md"
-        ],
-        "status": "static_evidence_pending_semantic_review"
-      },
-      "efg_requirement_candidates": [],
-      "duration_observed": null,
-      "selection_eligible": false,
-      "static_evidence": {
-        "literal_dependency_candidates": [
-          "MANIFEST.json",
-          "Strumenti/verifica_base.py",
-          "docs/collaudi/registro-test.json"
-        ],
-        "local_import_candidates": [],
-        "python_imports": [
-          "argparse",
-          "ast",
-          "collections",
-          "copy",
-          "hashlib",
-          "json",
-          "pathlib",
-          "re",
-          "subprocess"
-        ],
-        "scope_signals": [
-          "ricerca",
-          "conservazione",
-          "persistenza",
-          "territorio",
-          "lavoro",
-          "eventi",
-          "atlante",
-          "dev",
-          "interfaccia",
-          "build"
-        ],
-        "browser_signal": "referenced",
-        "compiled_candidate_signal": true,
-        "python_syntax_error": null
-      },
-      "workflow_evidence": [
-        {
-          "workflow": ".github/workflows/inventario-test-miociv.yml",
-          "line": 23,
-          "cwd_hint": ".",
-          "command_fragment": "python3 docs/collaudi/analizza-registro.py",
-          "paths": [
-            "docs/collaudi/analizza-registro.py"
-          ],
-          "confidence": "literal_path"
-        }
-      ],
-      "source_sha256": "8db7567f170eb6c84256bf3efcf10b413d13c58eef9bf199461b55b854dd4016",
       "evidence_commit": "003f9e22d9aaf2fc63553d509aec8f081ff45571",
       "browser_requirement": "conservative_browser_if_executed"
     }
