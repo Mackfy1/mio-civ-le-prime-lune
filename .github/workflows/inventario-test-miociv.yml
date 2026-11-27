@@ -6,6 +6,11 @@ on:
       - 'docs/collaudi/**'
       - '.github/workflows/inventario-test-miociv.yml'
   workflow_dispatch:
+    inputs:
+      emit_evidence:
+        description: Includi evidenze JSON dettagliate nel log
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -20,7 +25,12 @@ jobs:
         with:
           persist-credentials: false
       - name: Valida e analizza registro (senza browser)
-        run: python3 docs/collaudi/analizza-registro.py --out "$RUNNER_TEMP/test01-evidence" --emit-evidence
+        env:
+          EMIT_EVIDENCE: ${{ inputs.emit_evidence }}
+        run: |
+          args=(--out "$RUNNER_TEMP/test01-evidence")
+          if [[ "$EMIT_EVIDENCE" == "true" ]]; then args+=(--emit-evidence); fi
+          python3 docs/collaudi/analizza-registro.py "${args[@]}"
       - name: Pubblica evidenze
         if: always()
         uses: actions/upload-artifact@v4
