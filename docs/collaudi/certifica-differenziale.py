@@ -31,6 +31,7 @@ def main():
     mode.add_argument("--execute",action="store_true")
     mode.add_argument("--recheck-diario01",action="store_true")
     mode.add_argument("--recheck-coda",action="store_true")
+    mode.add_argument("--recheck-matrix",action="store_true")
     args=parser.parse_args()
     args.out=args.out.resolve();args.out.mkdir(parents=True,exist_ok=True)
     reference=json.loads(Path(__file__).with_name("riferimento-cert.json").read_text())
@@ -54,13 +55,15 @@ def main():
     byid={c["id"]:c for c in commands}
     ordered=[byid[i] for i in subset]+[c for c in commands if c["id"] not in subset]
     previous=None
-    targeted=args.recheck_diario01 or args.recheck_coda
+    targeted=args.recheck_diario01 or args.recheck_coda or args.recheck_matrix
     if targeted:
         previous=json.loads((ROOT/"docs/collaudi/evidenze/45971732140.json").read_text())
         assert previous["run_id"]==45971732140 and len(previous["scenarios"])==2
         ordered=[{"id":"fase5.test_diario01","cwd":F5,"argv":["python3","tools/test_diario01.py"],"reference":False}]
     if args.recheck_coda:
         ordered=[{"id":"fase5.test_ricerca01_coda."+g,"cwd":F5,"argv":["python3","tools/test_ricerca01_coda.py","--group",g],"reference":False} for g in ("deposits","travel")]
+    if args.recheck_matrix:
+        ordered=[{"id":"fase5.test_cronologia_sintetica_dev.matrix","cwd":F5,"argv":["python3","tools/test_cronologia_sintetica_dev.py","--matrix-only"],"reference":False}]
     report={"head":git(ROOT,"rev-parse","HEAD"),"reference_workflow":reference["workflow"],
             "reference_steps":len(reference["steps"]),"pilot_count":len(subset),
             "union_count":len(ordered),"scenarios":[],"exclusion_authorized":False,
@@ -72,8 +75,11 @@ def main():
     if args.recheck_coda:
         report.update(mode="coda-recheck",prior_run=previous["run_id"],reference_executed=False,
                       scope="Extracted RICERCA-01 tail on identical compiled candidates; fresh independent fixtures. Original monolith remains FAIL; coverage matrix final invocation not re-executed.")
+    if args.recheck_matrix:
+        report.update(mode="matrix-recheck",prior_run=previous["run_id"],reference_executed=False,
+                      scope="Matrix inventory and declared coverage only; E2E replay not repeated. Original monolith remains FAIL.")
     def save():
-        (args.out/("coda-risultati.json" if args.recheck_coda else "diario01-risultati.json" if args.recheck_diario01 else "certificazione-differenziale.json")).write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n")
+        (args.out/("matrix-risultati.json" if args.recheck_matrix else "coda-risultati.json" if args.recheck_coda else "diario01-risultati.json" if args.recheck_diario01 else "certificazione-differenziale.json")).write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n")
     save()
     if not (args.execute or targeted):
         print("PASS differential configuration",len(ordered),"unique checks")
@@ -156,7 +162,7 @@ def main():
     if targeted:
         report["targeted_recheck_pass"]=all(s["targeted_pass"] for s in report["scenarios"])
         save()
-        print(("CODA_SUMMARY " if args.recheck_coda else "DIARIO01_SUMMARY ")+json.dumps({k:v for k,v in report.items() if k!="scenarios"},separators=(",",":")),flush=True)
+        print(("MATRIX_SUMMARY " if args.recheck_matrix else "CODA_SUMMARY " if args.recheck_coda else "DIARIO01_SUMMARY ")+json.dumps({k:v for k,v in report.items() if k!="scenarios"},separators=(",",":")),flush=True)
         if not report["targeted_recheck_pass"]:raise SystemExit(1)
         return
     report["sample_agreement"]=all(s["agreement"] and s["expected_outcome_met"] for s in report["scenarios"])

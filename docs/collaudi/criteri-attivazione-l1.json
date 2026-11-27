@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "status": "shadow_only",
+  "exclusion_authorized": false,
+  "scope": {
+    "canonical_file": "ModularizzazioneFase5/src/02-script.htmlpart",
+    "allowed_fields": [
+      "researchIntro",
+      "researchPractice",
+      "researchMature",
+      "chronicle"
+    ],
+    "initial_technology": "prime-abitazioni",
+    "initial_field": "researchIntro"
+  },
+  "required_before_activation": [
+    "Strict JSON parser rejects duplicate keys, nonfinite numbers and structural changes; exact allowlist of leaf paths, known technology IDs, no markup or control characters.",
+    "Verified certified cumulative base; all unvalidated changes included; generated HTML and manifest checked against canonical compiler.",
+    "Review all consumers and indirect dependencies, including dynamic field access, Atlas import/export and normalization, popup and persisted project state.",
+    "Positive and negative real compiled mutation evidence for each authorized field/technology family; independent expected values, not just aggregate PASS/FAIL.",
+    "Reference includes EFG P2 and unchanged original full DEV sequence; verify matrix declarations separately from actual replay; final full regression before consolidation.",
+    "Exact test sources, commands, working directories, environment and workflow digests; invalidate certification on relevant drift.",
+    "No exclusion for unknown change, dependency gap, missing/stale evidence, structural change, release or fallback; upward override only.",
+    "Explicit reviewed policy activation and fail-closed workflow integration, separate from shadow proposals."
+  ],
+  "current_blockers": [
+    "Only researchIntro on Prime abitazioni has compiled positive/negative mutation evidence.",
+    "Semantic closure not certified; 66 lexical references are not complete dependency proof.",
+    "Original DEV monolith failed before its tail; isolated recoveries passed but not the original sequence.",
+    "Matrix-only checks cannot certify E2E replay.",
+    "Updated full workflow has not yet run as a whole."
+  ],
+  "reference_revision": "EFG P2 added; historical run outcomes remain tied to original reference",
+  "evidence": [
+    "docs/collaudi/evidenze/45971732140.json",
+    "docs/collaudi/evidenze/recuperi-45971732140.json"
+  ]
+}

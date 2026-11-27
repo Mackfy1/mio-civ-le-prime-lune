@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "original_run": 45971732140,
+  "original_conclusion": "failure",
+  "original_pass_count": 79,
+  "recovery_runs": [
+    {
+      "run_id": 45978407110,
+      "job_id": 140435870068,
+      "summary": {
+        "head": "80437a5f87ab33e114f8ffa8ca5fd940308e80f5",
+        "reference_workflow": ".github/workflows/verifica-fase5-modulare.yml",
+        "reference_steps": 38,
+        "pilot_count": 9,
+        "union_count": 1,
+        "exclusion_authorized": false,
+        "coverage_equivalence_certified": false,
+        "scope": "Only extracted DIARIO-01 on identical compiled candidates; previous monolith remains FAIL and its tail unverified.",
+        "mode": "diario01-recheck",
+        "prior_run": 45971732140,
+        "reference_executed": false,
+        "complete": true,
+        "targeted_recheck_pass": true
+      },
+      "results": [
+        {
+          "scenario": "narrativa_lecita",
+          "id": "fase5.test_diario01",
+          "in_pilot": false,
+          "in_reference": false,
+          "exit_code": 0,
+          "seconds": 5.893,
+          "status": "PASS"
+        },
+        {
+          "scenario": "regressione_testo_vuoto",
+          "id": "fase5.test_diario01",
+          "in_pilot": false,
+          "in_reference": false,
+          "exit_code": 0,
+          "seconds": 3.995,
+          "status": "PASS"
+        }
+      ],
+      "compiled_candidates": [
+        {
+          "scenario": "narrativa_lecita",
+          "bytes": 3569085,
+          "sha256": "0c9fb6a1c7c7607a131c7f046b7a987f2f9e5168449717e38fea238f562fac3c"
+        },
+        {
+          "scenario": "regressione_testo_vuoto",
+          "bytes": 3568889,
+          "sha256": "3d695c26970fc257cf5dc6c712143ed4463e1c6cd73c11a92f0800e02886d4fa"
+        }
+      ]
+    },
+    {
+      "run_id": 45979502850,
+      "job_id": 140439498399,
+      "summary": {
+        "head": "4dab68fbe6329b389601b13ccde1c41249a0d3fa",
+        "reference_workflow": ".github/workflows/verifica-fase5-modulare.yml",
+        "reference_steps": 38,
+        "pilot_count": 9,
+        "union_count": 2,
+        "exclusion_authorized": false,
+        "coverage_equivalence_certified": false,
+        "scope": "Extracted RICERCA-01 tail on identical compiled candidates; fresh independent fixtures. Original monolith remains FAIL; coverage matrix final invocation not re-executed.",
+        "mode": "coda-recheck",
+        "prior_run": 45971732140,
+        "reference_executed": false,
+        "complete": true,
+        "targeted_recheck_pass": true
+      },
+      "results": [
+        {
+          "scenario": "narrativa_lecita",
+          "id": "fase5.test_ricerca01_coda.deposits",
+          "in_pilot": false,
+          "in_reference": false,
+          "exit_code": 0,
+          "seconds": 6.86,
+          "status": "PASS"
+        },
+        {
+          "scenario": "narrativa_lecita",
+          "id": "fase5.test_ricerca01_coda.travel",
+          "in_pilot": false,
+          "in_reference": false,
+          "exit_code": 0,
+          "seconds": 5.343,
+          "status": "PASS"
+        },
+        {
+          "scenario": "regressione_testo_vuoto",
+          "id": "fase5.test_ricerca01_coda.deposits",
+          "in_pilot": false,
+          "in_reference": false,
+          "exit_code": 0,
+          "seconds": 6.396,
+          "status": "PASS"
+        },
+        {
+          "scenario": "regressione_testo_vuoto",
+          "id": "fase5.test_ricerca01_coda.travel",
+          "in_pilot": false,
+          "in_reference": false,
+          "exit_code": 0,
+          "seconds": 7.045,
+          "status": "PASS"
+        }
+      ],
+      "compiled_candidates": [
+        {
+          "scenario": "narrativa_lecita",
+          "bytes": 3569085,
+          "sha256": "0c9fb6a1c7c7607a131c7f046b7a987f2f9e5168449717e38fea238f562fac3c"
+        },
+        {
+          "scenario": "regressione_testo_vuoto",
+          "bytes": 3568889,
+          "sha256": "3d695c26970fc257cf5dc6c712143ed4463e1c6cd73c11a92f0800e02886d4fa"
+        }
+      ]
+    }
+  ],
+  "scope": "Recovery checks on identical compiled candidates; not a new successful monolith execution.",
+  "exclusion_authorized": false,
+  "coverage_equivalence_certified": false
+}

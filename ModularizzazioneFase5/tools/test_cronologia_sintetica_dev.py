@@ -22,6 +22,7 @@ EVENT = 'cucitura-pelli-primo-tentativo'
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--matrix', type=Path, help='Scrive la matrice Markdown verificata')
+parser.add_argument('--matrix-only', action='store_true', help='Verifica inventario e contratti della matrice senza simulazioni; non certifica attivazioni E2E')
 args = parser.parse_args()
 
 
@@ -363,6 +364,16 @@ with serve_candidate() as server, sync_playwright() as playwright:
         }finally{S=live;WorldGen.install(live.world);}
     }""")
     assert snapshot['unchanged']
+    if args.matrix_only:
+        # The historical matrix's E2E marks are declarations, not newly executed cases.
+        # Avoid exporting a report that would imply the replay occurred.
+        if args.matrix:
+            parser.error('--matrix-only cannot publish E2E matrix; use full run for that report')
+        coverage_matrix(snapshot['events'])
+        assert not errors,errors
+        print('PASS MATRIX_ONLY: inventory, conditions and declared coverage; no E2E replay',flush=True)
+        browser.close()
+        raise SystemExit(0)
     game.evaluate('MioCivEventTestV5.prepare('+json.dumps(EVENT)+",'prepare')")
     page.set_viewport_size({'width': 390, 'height': 780})
     mode=game.locator('#devScenarioMode')
