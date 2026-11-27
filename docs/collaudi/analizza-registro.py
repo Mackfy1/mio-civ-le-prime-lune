@@ -3,6 +3,7 @@
 import argparse
 import ast
 import copy
+import hashlib
 import json
 import re
 import subprocess
@@ -12,6 +13,8 @@ from pathlib import Path, PurePosixPath
 ROOT = Path(__file__).resolve().parents[2]
 REGISTRY = ROOT / "docs/collaudi/registro-test.json"
 SCRIPT = re.compile(r"(?:^|/)(?:test[^/]*|audit[^/]*|browser_probe[^/]*)\.(?:py|cjs|mjs|js)$")
+HISTORICAL = re.compile(r"^Test/Candidati/(?:COLLAUDO_|REGRESSIONE_|SIMULAZIONE_)[^/]+\.(?:py|cjs|mjs|js)$")
+EXPLICIT_CHECKS = {"Strumenti/verifica_base.py", "docs/collaudi/analizza-registro.py"}
 WORKFLOW = re.compile(r"^\.github/workflows/[^/]+\.ya?ml$")
 SOURCE_EXT = {".py", ".js", ".cjs", ".mjs", ".jsfrag", ".htmlpart", ".cssfrag", ".json", ".yml", ".yaml"}
 SCOPES = {
@@ -36,13 +39,16 @@ def read(path):
     return (ROOT / path).read_text(encoding="utf-8")
 
 def discover(paths):
-    return ({p for p in paths if SCRIPT.search(p)}, {p for p in paths if WORKFLOW.fullmatch(p)})
+    return ({p for p in paths if SCRIPT.search(p) or HISTORICAL.fullmatch(p) or p in EXPLICIT_CHECKS},
+            {p for p in paths if WORKFLOW.fullmatch(p)})
 
 def domain(path):
     if path.startswith("ModularizzazioneFase5/"):
         return "fase5"
-    if path.startswith("Modularizzazione/"):
+    if path.startswith(("Modularizzazione/", "Test/Candidati/")) or path == "Strumenti/verifica_base.py":
         return "storico"
+    if path.startswith("docs/collaudi/"):
+        return "infrastruttura"
     if path.startswith("Strumenti/LaboratorioRicerca/"):
         return "laboratorio"
     return "altro"
@@ -55,7 +61,8 @@ def conservative_dependencies(path):
     return {
         "fase5": ["ModularizzazioneFase5/**", "Strumenti/LaboratorioRicerca/**"],
         "laboratorio": ["Strumenti/LaboratorioRicerca/**", "ModularizzazioneFase5/**"],
-        "storico": ["Modularizzazione/**"],
+        "storico": ["Modularizzazione/**", "Test/**", "Gioco/**", "Atlante/**", "MANIFEST.json"],
+        "infrastruttura": ["docs/collaudi/**", ".github/workflows/**", "docs/specifiche/TEST-01.md"],
     }.get(d, ["**"])
 
 def workflow_evidence(path, body, paths, basenames):
@@ -104,8 +111,16 @@ def analyze_source(path, body, basenames, paths):
                     imports.append("." * node.level + (node.module or ""))
         except SyntaxError as exc:
             syntax_error = str(exc)
+    local_imports = set()
+    for module in imports:
+        name = module.lstrip(".").split(".")[0]
+        if name:
+            sibling = str(PurePosixPath(path).parent / (name + ".py"))
+            if sibling in paths and sibling != path:
+                local_imports.add(sibling)
     return {
         "literal_dependency_candidates": sorted(literals),
+        "local_import_candidates": sorted(local_imports),
         "python_imports": sorted(set(imports)),
         "scope_signals": [k for k, pattern in SCOPES.items() if re.search(pattern, body, re.I)],
         "browser_signal": "referenced" if BROWSER.search(body) else "not_detected",
@@ -113,7 +128,8 @@ def analyze_source(path, body, basenames, paths):
         "python_syntax_error": syntax_error,
     }
 
-def validate(registry, tests, workflows):
+def validate(registry, tests, workflows, tracked_paths_for_validation=None):
+    tracked_paths_for_validation = set(tracked_paths_for_validation or tests | workflows)
     errors = []
     entries = registry["entries"]
     ids, paths = Counter(e["id"] for e in entries), Counter(e["path"] for e in entries)
@@ -126,6 +142,9 @@ def validate(registry, tests, workflows):
     for e in entries:
         if e["id"] != stable_id(e["path"]):
             errors.append("unstable id: " + e["path"])
+        for dep in e.get("dependencies", {}).get("direct", []):
+            if dep not in tests and dep not in tracked_paths_for_validation:
+                errors.append("missing declared direct dependency: " + e["id"] + " -> " + dep)
         if e.get("selection_eligible"):
             errors.append("adaptive exclusion not authorized in C.1: " + e["id"])
     return errors
@@ -155,6 +174,7 @@ def self_test():
              "ModularizzazioneFase5/src/x.jsfrag"}
     tests, workflows = discover(paths)
     assert len(tests) == len(workflows) == 1
+    assert discover({"Test/Candidati/COLLAUDO_X.cjs", "Strumenti/verifica_base.py", "docs/collaudi/analizza-registro.py"})[0] == {"Test/Candidati/COLLAUDO_X.cjs", "Strumenti/verifica_base.py", "docs/collaudi/analizza-registro.py"}
     registry = refresh({"entries": [], "workflows": []}, tests, workflows)
     assert not validate(registry, tests, workflows)
     assert validate(registry, tests | {"test_new.py"}, workflows)
@@ -180,6 +200,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=Path("test01-evidence"))
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--emit-evidence", action="store_true", help="Emit compact per-entry evidence for the C.1 registry review")
     args = parser.parse_args()
     self_test()
     if args.self_test:
@@ -187,7 +208,7 @@ def main():
     paths = set(git("ls-files", "-z").decode("utf-8").strip("\0").split("\0"))
     tests, workflows = discover(paths)
     registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
-    errors = validate(registry, tests, workflows)
+    errors = validate(registry, tests, workflows, paths)
     basenames = defaultdict(list)
     for p in sorted(paths):
         if PurePosixPath(p).suffix in SOURCE_EXT:
@@ -207,12 +228,28 @@ def main():
         p = e["path"]
         try:
             e["static_evidence"] = analyze_source(p, read(p), basenames, paths)
+            e["source_sha256"] = hashlib.sha256((ROOT / p).read_bytes()).hexdigest()
         except (OSError, UnicodeError) as exc:
             scan_errors.append({"path": p, "error": str(exc)})
         e["workflow_evidence"] = by_path[p]
         e["selection_eligible"] = False
     for w in proposed["workflows"]:
         w["lexical_scan"] = "error" if any(e["path"] == w["path"] for e in scan_errors) else "complete"
+    known_generated = registry.get("generated_checks", [])
+    generated_evidence = []
+    remaining_unresolved = []
+    for item in evidence:
+        if item["paths"]:
+            continue
+        match = next((g for g in known_generated if
+                      g["workflow"] == item["workflow"] and
+                      g["command_fragment"] == item["command_fragment"]), None)
+        if match and match["template_path"] in paths and match["generated_path"] not in paths:
+            workflow_body = read(match["workflow"])
+            if match["template_path"] in workflow_body and match["generated_path"] in workflow_body:
+                generated_evidence.append(item)
+                continue
+        remaining_unresolved.append(item)
     proposed["status"] = "static_evidence_only_not_adaptive"
     proposed["analyzed_commit"] = git("rev-parse", "HEAD").decode().strip()
     report = {
@@ -221,7 +258,15 @@ def main():
         "tests_with_workflow_evidence": sum(bool(e["workflow_evidence"]) for e in proposed["entries"]),
         "browser_references": sum(e.get("static_evidence", {}).get("browser_signal") == "referenced" for e in proposed["entries"]),
         "drift_errors": errors, "scan_errors": scan_errors,
-        "unresolved_commands": [e for e in evidence if not e["paths"]],
+        "unresolved_commands": remaining_unresolved,
+        "documented_generated_commands": generated_evidence,
+        "python_syntax_errors": [e["path"] for e in proposed["entries"]
+                                 if e.get("static_evidence", {}).get("python_syntax_error")],
+        "shared_local_import_candidates": dict(Counter(
+            p for e in proposed["entries"] for p in e.get("static_evidence", {}).get("local_import_candidates", []))),
+        "source_changed_since_recorded_evidence": [e["path"] for e in proposed["entries"]
+            if next((old.get("source_sha256") for old in registry["entries"] if old["path"] == e["path"]), None)
+            not in (None, e.get("source_sha256"))],
         "scope": "Lexical evidence and Python AST imports only; dynamic dependencies and inline shell require review. No adaptive exclusions.",
     }
     args.out.mkdir(parents=True, exist_ok=True)
@@ -229,7 +274,11 @@ def main():
         (args.out / name).write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({k: v for k, v in report.items() if k != "unresolved_commands"}, ensure_ascii=False, indent=2))
     print("Unresolved command fragments:", len(report["unresolved_commands"]))
-    return int(bool(errors or scan_errors))
+    if args.emit_evidence:
+        for e in proposed["entries"]:
+            print("TEST01_C1_ENTRY " + json.dumps({k: e[k] for k in ("id", "path", "static_evidence", "workflow_evidence", "source_sha256") if k in e}, ensure_ascii=False, separators=(",", ":")))
+        print("TEST01_C1_META " + json.dumps({"commit": report["commit"], "tests": report["tests"], "workflows": report["workflows"], "scan_errors": report["scan_errors"], "drift_errors": report["drift_errors"], "unresolved_commands": report["unresolved_commands"], "documented_generated_commands": report["documented_generated_commands"], "python_syntax_errors": report["python_syntax_errors"], "shared_local_import_candidates": report["shared_local_import_candidates"]}, ensure_ascii=False, separators=(",", ":")))
+    return int(bool(errors or scan_errors or report["python_syntax_errors"]))
 
 if __name__ == "__main__":
     raise SystemExit(main())

@@ -4,7 +4,7 @@
   "policy": "docs/specifiche/TEST-01.md",
   "status": "inventory_baseline_not_adaptive",
   "rules": {
-    "discovery": "All tracked files matching test*, audit*, browser_probe* with py/cjs/mjs/js extension; all YAML files under .github/workflows. Inline shell and auxiliary scripts require separate review.",
+    "discovery": "Tracked scripts test*, audit*, browser_probe*; historical Test/Candidati/COLLAUDO_*, REGRESSIONE_*, SIMULAZIONE_*; explicit base verifier and registry analyzer; all YAML workflows. Other inline checks and helper/build/simulation commands require review.",
     "unknown": "Unknown command, browser or dependencies never authorizes exclusion.",
     "timing": "Observed CI step seconds; rounded zero is not zero cost; grouped operations may share a step.",
     "acceptance": "Candidate requirement links are not PASS certification.",
@@ -2913,6 +2913,985 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false
+    },
+    {
+      "id": "storico.verifica_base",
+      "path": "Strumenti/verifica_base.py",
+      "domain": "storico",
+      "scope_hint": "verifica_base",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": null,
+        "cwd": ".",
+        "command": "python3 Strumenti/verifica_base.py",
+        "status": "documented_in_source_not_validated_against_current_release"
+      },
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Strumenti/verifica_base.py"
+        ],
+        "indirect": [
+          "Modularizzazione/**",
+          "Test/**",
+          "Gioco/**",
+          "Atlante/**",
+          "MANIFEST.json"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.COLLAUDO_B13A_B13B",
+      "path": "Test/Candidati/COLLAUDO_B13A_B13B.cjs",
+      "domain": "storico",
+      "scope_hint": "COLLAUDO_B13A_B13B",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Test/Candidati/COLLAUDO_B13A_B13B.cjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**",
+          "Test/**",
+          "Gioco/**",
+          "Atlante/**",
+          "MANIFEST.json"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.COLLAUDO_B14B_10A",
+      "path": "Test/Candidati/COLLAUDO_B14B_10A.cjs",
+      "domain": "storico",
+      "scope_hint": "COLLAUDO_B14B_10A",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Test/Candidati/COLLAUDO_B14B_10A.cjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**",
+          "Test/**",
+          "Gioco/**",
+          "Atlante/**",
+          "MANIFEST.json"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.COLLAUDO_B14B_10B",
+      "path": "Test/Candidati/COLLAUDO_B14B_10B.cjs",
+      "domain": "storico",
+      "scope_hint": "COLLAUDO_B14B_10B",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Test/Candidati/COLLAUDO_B14B_10B.cjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**",
+          "Test/**",
+          "Gioco/**",
+          "Atlante/**",
+          "MANIFEST.json"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.COLLAUDO_B14B_10C",
+      "path": "Test/Candidati/COLLAUDO_B14B_10C.cjs",
+      "domain": "storico",
+      "scope_hint": "COLLAUDO_B14B_10C",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Test/Candidati/COLLAUDO_B14B_10C.cjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**",
+          "Test/**",
+          "Gioco/**",
+          "Atlante/**",
+          "MANIFEST.json"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.COLLAUDO_B14B_10D",
+      "path": "Test/Candidati/COLLAUDO_B14B_10D.cjs",
+      "domain": "storico",
+      "scope_hint": "COLLAUDO_B14B_10D",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Test/Candidati/COLLAUDO_B14B_10D.cjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**",
+          "Test/**",
+          "Gioco/**",
+          "Atlante/**",
+          "MANIFEST.json"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.COLLAUDO_B14B_10E",
+      "path": "Test/Candidati/COLLAUDO_B14B_10E.cjs",
+      "domain": "storico",
+      "scope_hint": "COLLAUDO_B14B_10E",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Test/Candidati/COLLAUDO_B14B_10E.cjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**",
+          "Test/**",
+          "Gioco/**",
+          "Atlante/**",
+          "MANIFEST.json"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.COLLAUDO_B14B_10F",
+      "path": "Test/Candidati/COLLAUDO_B14B_10F.cjs",
+      "domain": "storico",
+      "scope_hint": "COLLAUDO_B14B_10F",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Test/Candidati/COLLAUDO_B14B_10F.cjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**",
+          "Test/**",
+          "Gioco/**",
+          "Atlante/**",
+          "MANIFEST.json"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.COLLAUDO_B14B_4",
+      "path": "Test/Candidati/COLLAUDO_B14B_4.cjs",
+      "domain": "storico",
+      "scope_hint": "COLLAUDO_B14B_4",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Test/Candidati/COLLAUDO_B14B_4.cjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**",
+          "Test/**",
+          "Gioco/**",
+          "Atlante/**",
+          "MANIFEST.json"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.COLLAUDO_B14B_4_FINAL",
+      "path": "Test/Candidati/COLLAUDO_B14B_4_FINAL.cjs",
+      "domain": "storico",
+      "scope_hint": "COLLAUDO_B14B_4_FINAL",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Test/Candidati/COLLAUDO_B14B_4_FINAL.cjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**",
+          "Test/**",
+          "Gioco/**",
+          "Atlante/**",
+          "MANIFEST.json"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.COLLAUDO_B14B_4_FIX",
+      "path": "Test/Candidati/COLLAUDO_B14B_4_FIX.cjs",
+      "domain": "storico",
+      "scope_hint": "COLLAUDO_B14B_4_FIX",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Test/Candidati/COLLAUDO_B14B_4_FIX.cjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**",
+          "Test/**",
+          "Gioco/**",
+          "Atlante/**",
+          "MANIFEST.json"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.COLLAUDO_B14B_5_FINAL",
+      "path": "Test/Candidati/COLLAUDO_B14B_5_FINAL.cjs",
+      "domain": "storico",
+      "scope_hint": "COLLAUDO_B14B_5_FINAL",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Test/Candidati/COLLAUDO_B14B_5_FINAL.cjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**",
+          "Test/**",
+          "Gioco/**",
+          "Atlante/**",
+          "MANIFEST.json"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.COLLAUDO_B14B_5_TUTELA",
+      "path": "Test/Candidati/COLLAUDO_B14B_5_TUTELA.cjs",
+      "domain": "storico",
+      "scope_hint": "COLLAUDO_B14B_5_TUTELA",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Test/Candidati/COLLAUDO_B14B_5_TUTELA.cjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**",
+          "Test/**",
+          "Gioco/**",
+          "Atlante/**",
+          "MANIFEST.json"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.COLLAUDO_B14B_6A",
+      "path": "Test/Candidati/COLLAUDO_B14B_6A.cjs",
+      "domain": "storico",
+      "scope_hint": "COLLAUDO_B14B_6A",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Test/Candidati/COLLAUDO_B14B_6A.cjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**",
+          "Test/**",
+          "Gioco/**",
+          "Atlante/**",
+          "MANIFEST.json"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.COLLAUDO_B14B_6B",
+      "path": "Test/Candidati/COLLAUDO_B14B_6B.cjs",
+      "domain": "storico",
+      "scope_hint": "COLLAUDO_B14B_6B",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Test/Candidati/COLLAUDO_B14B_6B.cjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**",
+          "Test/**",
+          "Gioco/**",
+          "Atlante/**",
+          "MANIFEST.json"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.COLLAUDO_B14B_6C",
+      "path": "Test/Candidati/COLLAUDO_B14B_6C.cjs",
+      "domain": "storico",
+      "scope_hint": "COLLAUDO_B14B_6C",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Test/Candidati/COLLAUDO_B14B_6C.cjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**",
+          "Test/**",
+          "Gioco/**",
+          "Atlante/**",
+          "MANIFEST.json"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.COLLAUDO_B14B_6D",
+      "path": "Test/Candidati/COLLAUDO_B14B_6D.cjs",
+      "domain": "storico",
+      "scope_hint": "COLLAUDO_B14B_6D",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Test/Candidati/COLLAUDO_B14B_6D.cjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**",
+          "Test/**",
+          "Gioco/**",
+          "Atlante/**",
+          "MANIFEST.json"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.COLLAUDO_B14B_7A",
+      "path": "Test/Candidati/COLLAUDO_B14B_7A.cjs",
+      "domain": "storico",
+      "scope_hint": "COLLAUDO_B14B_7A",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Test/Candidati/COLLAUDO_B14B_7A.cjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**",
+          "Test/**",
+          "Gioco/**",
+          "Atlante/**",
+          "MANIFEST.json"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.COLLAUDO_B14B_7B",
+      "path": "Test/Candidati/COLLAUDO_B14B_7B.cjs",
+      "domain": "storico",
+      "scope_hint": "COLLAUDO_B14B_7B",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Test/Candidati/COLLAUDO_B14B_7B.cjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**",
+          "Test/**",
+          "Gioco/**",
+          "Atlante/**",
+          "MANIFEST.json"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.COLLAUDO_B14B_7C",
+      "path": "Test/Candidati/COLLAUDO_B14B_7C.cjs",
+      "domain": "storico",
+      "scope_hint": "COLLAUDO_B14B_7C",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Test/Candidati/COLLAUDO_B14B_7C.cjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**",
+          "Test/**",
+          "Gioco/**",
+          "Atlante/**",
+          "MANIFEST.json"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.COLLAUDO_B14B_7DE",
+      "path": "Test/Candidati/COLLAUDO_B14B_7DE.cjs",
+      "domain": "storico",
+      "scope_hint": "COLLAUDO_B14B_7DE",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Test/Candidati/COLLAUDO_B14B_7DE.cjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**",
+          "Test/**",
+          "Gioco/**",
+          "Atlante/**",
+          "MANIFEST.json"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.COLLAUDO_B14B_8",
+      "path": "Test/Candidati/COLLAUDO_B14B_8.cjs",
+      "domain": "storico",
+      "scope_hint": "COLLAUDO_B14B_8",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Test/Candidati/COLLAUDO_B14B_8.cjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**",
+          "Test/**",
+          "Gioco/**",
+          "Atlante/**",
+          "MANIFEST.json"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.COLLAUDO_B14B_8A",
+      "path": "Test/Candidati/COLLAUDO_B14B_8A.cjs",
+      "domain": "storico",
+      "scope_hint": "COLLAUDO_B14B_8A",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Test/Candidati/COLLAUDO_B14B_8A.cjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**",
+          "Test/**",
+          "Gioco/**",
+          "Atlante/**",
+          "MANIFEST.json"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.COLLAUDO_B14B_8B",
+      "path": "Test/Candidati/COLLAUDO_B14B_8B.cjs",
+      "domain": "storico",
+      "scope_hint": "COLLAUDO_B14B_8B",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Test/Candidati/COLLAUDO_B14B_8B.cjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**",
+          "Test/**",
+          "Gioco/**",
+          "Atlante/**",
+          "MANIFEST.json"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.COLLAUDO_B14B_8C",
+      "path": "Test/Candidati/COLLAUDO_B14B_8C.cjs",
+      "domain": "storico",
+      "scope_hint": "COLLAUDO_B14B_8C",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Test/Candidati/COLLAUDO_B14B_8C.cjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**",
+          "Test/**",
+          "Gioco/**",
+          "Atlante/**",
+          "MANIFEST.json"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.COLLAUDO_B14B_8D",
+      "path": "Test/Candidati/COLLAUDO_B14B_8D.cjs",
+      "domain": "storico",
+      "scope_hint": "COLLAUDO_B14B_8D",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Test/Candidati/COLLAUDO_B14B_8D.cjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**",
+          "Test/**",
+          "Gioco/**",
+          "Atlante/**",
+          "MANIFEST.json"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.COLLAUDO_B14B_9A",
+      "path": "Test/Candidati/COLLAUDO_B14B_9A.cjs",
+      "domain": "storico",
+      "scope_hint": "COLLAUDO_B14B_9A",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Test/Candidati/COLLAUDO_B14B_9A.cjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**",
+          "Test/**",
+          "Gioco/**",
+          "Atlante/**",
+          "MANIFEST.json"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.COLLAUDO_B14B_9B",
+      "path": "Test/Candidati/COLLAUDO_B14B_9B.cjs",
+      "domain": "storico",
+      "scope_hint": "COLLAUDO_B14B_9B",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Test/Candidati/COLLAUDO_B14B_9B.cjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**",
+          "Test/**",
+          "Gioco/**",
+          "Atlante/**",
+          "MANIFEST.json"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.COLLAUDO_B14B_9C",
+      "path": "Test/Candidati/COLLAUDO_B14B_9C.cjs",
+      "domain": "storico",
+      "scope_hint": "COLLAUDO_B14B_9C",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Test/Candidati/COLLAUDO_B14B_9C.cjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**",
+          "Test/**",
+          "Gioco/**",
+          "Atlante/**",
+          "MANIFEST.json"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.COLLAUDO_B14B_9D",
+      "path": "Test/Candidati/COLLAUDO_B14B_9D.cjs",
+      "domain": "storico",
+      "scope_hint": "COLLAUDO_B14B_9D",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Test/Candidati/COLLAUDO_B14B_9D.cjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**",
+          "Test/**",
+          "Gioco/**",
+          "Atlante/**",
+          "MANIFEST.json"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.COLLAUDO_B14B_9E",
+      "path": "Test/Candidati/COLLAUDO_B14B_9E.cjs",
+      "domain": "storico",
+      "scope_hint": "COLLAUDO_B14B_9E",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Test/Candidati/COLLAUDO_B14B_9E.cjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**",
+          "Test/**",
+          "Gioco/**",
+          "Atlante/**",
+          "MANIFEST.json"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.COLLAUDO_B14B_9F",
+      "path": "Test/Candidati/COLLAUDO_B14B_9F.cjs",
+      "domain": "storico",
+      "scope_hint": "COLLAUDO_B14B_9F",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Test/Candidati/COLLAUDO_B14B_9F.cjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**",
+          "Test/**",
+          "Gioco/**",
+          "Atlante/**",
+          "MANIFEST.json"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.COLLAUDO_GIOCO_v1_62_64",
+      "path": "Test/Candidati/COLLAUDO_GIOCO_v1_62_64.cjs",
+      "domain": "storico",
+      "scope_hint": "COLLAUDO_GIOCO_v1_62_64",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Test/Candidati/COLLAUDO_GIOCO_v1_62_64.cjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**",
+          "Test/**",
+          "Gioco/**",
+          "Atlante/**",
+          "MANIFEST.json"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.REGRESSIONE_GIOCO_v1_62_17",
+      "path": "Test/Candidati/REGRESSIONE_GIOCO_v1_62_17.cjs",
+      "domain": "storico",
+      "scope_hint": "REGRESSIONE_GIOCO_v1_62_17",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Test/Candidati/REGRESSIONE_GIOCO_v1_62_17.cjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**",
+          "Test/**",
+          "Gioco/**",
+          "Atlante/**",
+          "MANIFEST.json"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.SIMULAZIONE_INTEGRATA_v1_62_17",
+      "path": "Test/Candidati/SIMULAZIONE_INTEGRATA_v1_62_17.cjs",
+      "domain": "storico",
+      "scope_hint": "SIMULAZIONE_INTEGRATA_v1_62_17",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Test/Candidati/SIMULAZIONE_INTEGRATA_v1_62_17.cjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**",
+          "Test/**",
+          "Gioco/**",
+          "Atlante/**",
+          "MANIFEST.json"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "infrastruttura.analizza-registro",
+      "path": "docs/collaudi/analizza-registro.py",
+      "domain": "infrastruttura",
+      "scope_hint": "analizza-registro",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/inventario-test-miociv.yml",
+        "cwd": ".",
+        "command": "python3 docs/collaudi/analizza-registro.py --out \"$RUNNER_TEMP/test01-evidence\" --emit-evidence"
+      },
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "docs/collaudi/analizza-registro.py"
+        ],
+        "indirect": [
+          "docs/collaudi/**",
+          ".github/workflows/**",
+          "docs/specifiche/TEST-01.md"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
     }
   ],
   "workflows": [
@@ -3205,6 +4184,17 @@
       "path": ".github/workflows/verifica-rilascio-fix42.yml",
       "source_inspected": true,
       "status": "commands_indexed"
+    }
+  ],
+  "generated_checks": [
+    {
+      "id": "storico.generated_b14b5",
+      "workflow": ".github/workflows/collaudo-b14b5-tutela.yml",
+      "generated_path": "Test/Candidati/COLLAUDO_B14B_5_GENERATED.cjs",
+      "template_path": "Test/Candidati/COLLAUDO_B14B_4_FINAL.cjs",
+      "command_fragment": "node Test/Candidati/COLLAUDO_B14B_5_GENERATED.cjs",
+      "status": "documented_inline_generation_not_runnable_standalone",
+      "selection_eligible": false
     }
   ]
 }

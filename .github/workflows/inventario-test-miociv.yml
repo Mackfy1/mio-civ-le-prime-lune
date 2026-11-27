@@ -20,7 +20,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Valida e analizza registro (senza browser)
-        run: python3 docs/collaudi/analizza-registro.py --out "$RUNNER_TEMP/test01-evidence"
+        run: python3 docs/collaudi/analizza-registro.py --out "$RUNNER_TEMP/test01-evidence" --emit-evidence
       - name: Pubblica evidenze
         if: always()
         uses: actions/upload-artifact@v4
