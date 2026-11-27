@@ -178,8 +178,12 @@ with sync_playwright() as pw:
               if(!sample)throw Error('Campione mancante '+category);
               select.value='category:'+sample.lot.category;select.dispatchEvent(new Event('change',{bubbles:true}));await waitForMioCivOperation();
             }
-            button.click();await waitForMioCivOperation();
-            if(S.pending?.eventId===id)throw Error('Scelta rifiutata '+document.getElementById('toast').textContent);
+            // La selezione del campione ricostruisce il popup: recuperare il pulsante corrente.
+            const currentData=pendingEventData();
+            const currentButton=[...document.querySelectorAll('[data-choice]')].filter(visible).find(b=>currentData.choices[Number(b.dataset.choice)]?.[2]===pick.id);
+            if(!currentButton||!currentButton.isConnected||currentButton.disabled)throw Error('Scelta non disponibile dopo selezione '+id+' '+pick.id);
+            currentButton.click();await waitForMioCivOperation();
+            if(S.pending?.eventId===id)throw Error('Scelta rifiutata '+id+' '+pick.id+' '+document.getElementById('toast').textContent);
             return {type:'choice',id,choice:pick.id,target};
           }
           if(!options.length)throw Error('Decisione senza opzioni '+id+' '+kind);
