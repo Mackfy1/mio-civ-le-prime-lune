@@ -1,16 +1,16 @@
 {
   "project": "Mio Civ — Le Prime Lune",
-  "kit_version": "step12-consolidato-2026-11-03",
-  "snapshot_date": "2026-11-03",
-  "note": "Fase 5 unificata Gioco + Atlante. La distribuzione ufficiale STEP12 consolidata deriva dai 282 frammenti in ModularizzazioneFase5/src.",
+  "kit_version": "ricerca03-definitivo-2026-11-27",
+  "snapshot_date": "2026-11-27",
+  "note": "Release unificata Gioco + Atlante, derivata dai 282 frammenti canonici; HTML identico alla candidata certificata FINAL-POLISH-01.",
   "official_files": {
     "unified": {
-      "path": "Gioco/MioCiv_Le_Prime_Lune_STEP12_Consolidato_DEFINITIVO_2026-11-03.html",
-      "git_blob_sha": "b39c58e85dcf9a9356f21001e2cdabacb0784248",
-      "sha256": "bcf88e274eaa13a86a6e21b7da377c7bc04d242c9f6bb7b9961c407cc2982923",
-      "size_bytes": 3099403,
-      "source_commit": "be6bfc85c9e754f189f98b451e9d0e457eff5c93",
-      "functional_status": "STEP12 e pulizia conservativa integrati. Attivazione e tentativi di cucitura osservati in partita naturale; consolidamento e produzione naturale di capi cuciti non certificati."
+      "path": "Gioco/MioCiv_Le_Prime_Lune_RICERCA03_DEFINITIVO_2026-11-27.html",
+      "git_blob_sha": "0010104e853ebf5763fecdd5894a6e6c3980b7bb",
+      "sha256": "3bb25a4ba2c7f99aa6452ec5a7a367dcb3e9d398e4a2065e8c15c8d78d1f4a00",
+      "size_bytes": 3578268,
+      "source_commit": "f3af186c3e72af091b5b1f264510f558202af26f",
+      "functional_status": "Release ufficiale RICERCA-03 EFG / FINAL-POLISH-01, 27 novembre 2026. Approvazione manuale del giocatore; regressione canonica 39/39 PASS, 28 contratti EFG PASS, L1 iniziale 3/3 PASS; esclusioni automatiche disabilitate."
     }
   },
   "core_documents": [
@@ -22,7 +22,9 @@
     "Documentazione/REGISTRO_MODIFICHE.md",
     "Documentazione/PASSAGGIO_TRA_IA.md",
     "Documentazione/CHECKLIST_RILASCIO.md",
-    "Documentazione/COPILOT_TEAMS_GUIDA.md"
+    "Documentazione/COPILOT_TEAMS_GUIDA.md",
+    "Documentazione/ROADMAP.md",
+    "docs/collaudi/evidenze/final-polish-01-f3af186.json"
   ],
   "previous_official_files": {
     "game": {
@@ -71,10 +73,10 @@
     "root": "ModularizzazioneFase5/src",
     "manifest": "ModularizzazioneFase5/manifest.json",
     "build_tool": "ModularizzazioneFase5/tools/build.py",
-    "output": "ModularizzazioneFase5/dist/MioCiv_Fase5_STEP12_CANDIDATO.html",
+    "output": "ModularizzazioneFase5/dist/MioCiv_RICERCA03_EFG_FINALE_CANDIDATO.html",
     "ci": ".github/workflows/verifica-fase5-modulare.yml",
     "shape": "frammenti HTML/JS classici ordinati (non ES modules isolati)",
-    "status": "Fonte della release STEP12 consolidata del 3 novembre 2026",
+    "status": "Release ufficiale RICERCA-03 EFG / FINAL-POLISH-01, 27 novembre 2026. Approvazione manuale del giocatore; regressione canonica 39/39 PASS, 28 contratti EFG PASS, L1 iniziale 3/3 PASS; esclusioni automatiche disabilitate.",
     "source_order_parts": 282,
     "baseline_sha256": "c02e340d3ea946af86a7eba1469ac559b8d417f656458b4339811fb9d86e07ee",
     "certification_run": "41520037772",
@@ -88,8 +90,9 @@
       "kit_generated": false,
       "notes": "Copilot Teams senza accesso GitHub: kit completo non ancora generato, file sorgente e changelog da riconciliare con main corrente"
     },
-    "release_sha256": "bcf88e274eaa13a86a6e21b7da377c7bc04d242c9f6bb7b9961c407cc2982923",
-    "release_validation": "GitHub Actions 41732542082 (Fase 5) e 41732542061 (build e browser; pubblicazione automatica saltata)"
+    "release_sha256": "3bb25a4ba2c7f99aa6452ec5a7a367dcb3e9d398e4a2065e8c15c8d78d1f4a00",
+    "release_validation": "CI 46006813031 (39/39), 46006812866 (L1 iniziale e 28 contratti), 46006812993 (mirato); merge PR #99",
+    "release_certification_run": "46006813031"
   },
   "previous_fase5_official": {
     "path": "Gioco/MioCiv_Le_Prime_Lune_Fase5_DEFINITIVO_2026-11-02.html",
@@ -97,5 +100,13 @@
     "sha256": "c02e340d3ea946af86a7eba1469ac559b8d417f656458b4339811fb9d86e07ee",
     "size_bytes": 3072645,
     "functional_status": "HTML ufficiale Fase 5 approvato e immutato; build dai 282 frammenti byte-identica. Controlli browser 18/18 per persistenza nativa, EventLab.commit e sync Progetti sospesi mediante fixture valida; progressione naturale non certificata."
+  },
+  "archived_step12_official": {
+    "path": "Gioco/MioCiv_Le_Prime_Lune_STEP12_Consolidato_DEFINITIVO_2026-11-03.html",
+    "git_blob_sha": "b39c58e85dcf9a9356f21001e2cdabacb0784248",
+    "sha256": "bcf88e274eaa13a86a6e21b7da377c7bc04d242c9f6bb7b9961c407cc2982923",
+    "size_bytes": 3099403,
+    "source_commit": "be6bfc85c9e754f189f98b451e9d0e457eff5c93",
+    "functional_status": "STEP12 e pulizia conservativa integrati. Attivazione e tentativi di cucitura osservati in partita naturale; consolidamento e produzione naturale di capi cuciti non certificati."
   }
 }

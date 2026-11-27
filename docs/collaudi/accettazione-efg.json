@@ -209,5 +209,20 @@
       }
     },
     "full_regression": "required_before_consolidation"
-  }
+  },
+  "final_polish_01": {
+    "commit": "f3af186c3e72af091b5b1f264510f558202af26f",
+    "manual": "PASS_REPORTED — tutti i controlli dell'ultimo aggiornamento superati secondo il giocatore, 27/11/2026",
+    "automatic": "39/39 regressione canonica; 28/28 contratti mirati EFG; 3/3 L1 DOM",
+    "evidence": "docs/collaudi/evidenze/final-polish-01-f3af186.json",
+    "run_ids": [
+      46006812866,
+      46006813031,
+      46006812993
+    ],
+    "consolidation": "approved; PR #99 merged",
+    "scope_note": "Le righe precedenti rappresentano la matrice storica P4; non vengono retroattivamente trasformate in attestazioni granulari prive di evidenza individuale. Accettazione di rilascio riferita dal giocatore; copertura tecnica dei singoli requisiti distinta."
+  },
+  "release_accepted": true,
+  "acceptance_complete_note": "Campo storico relativo alla matrice granulare P4; il rilascio finale è approvato (release_accepted)."
 }

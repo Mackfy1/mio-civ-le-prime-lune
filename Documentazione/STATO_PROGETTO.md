@@ -1,5 +1,13 @@
 # Stato ufficiale — Mio Civ — Le Prime Lune
 
+## Release ufficiale RICERCA-03 — 27 novembre 2026
+
+**Versione approvata e consolidata su main** tramite PR #99, merge `e5d89d54b5e591111951a4c4ac6330e34ac3c56f`. HTML standalone Gioco + Atlante: [MioCiv_Le_Prime_Lune_RICERCA03_DEFINITIVO_2026-11-27.html](../Gioco/MioCiv_Le_Prime_Lune_RICERCA03_DEFINITIVO_2026-11-27.html); 3.578.268 byte, SHA-256 `3bb25a4ba2c7f99aa6452ec5a7a367dcb3e9d398e4a2065e8c15c8d78d1f4a00`, blob Git `0010104e853ebf5763fecdd5894a6e6c3980b7bb`. Origine certificata `f3af186c3e72af091b5b1f264510f558202af26f`, 282 frammenti; copia byte-identica del dist già compilato. La baseline storica Fase 5 resta immutata.
+
+Comprende RICERCA-01/02/03, conservazione e salatura, evaporazione del sale, produzione e costruzione, ricerca progressiva Prime abitazioni, territorio e MIGRAZIONE-01, persistenza IndexedDB, Atlante/Laboratorio, EFG e FINAL-POLISH-01. Catalogo 99 eventi e 71 tecnologie. TEST-01 resta osservativo: L1 verificata soltanto per Prime abitazioni / researchIntro; nessuna esclusione adattiva autorizzata.
+
+Collaudo manuale finale PASS riferito dal giocatore il 27/11/2026. [CI completa](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/46006813031): 39/39 PASS; [inventario/L1](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/46006812866): 3/3 casi DOM e 28/28 contratti EFG; [mirato](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/46006812993): SUCCESS. Evidenze: [rapporto](../docs/collaudi/evidenze/final-polish-01-f3af186.json). Non si certificano tutte le traiettorie naturali né il recupero dei vecchi salvataggi; verifica post-merge da registrare separatamente dall'evidenza pre-merge. Prossima priorità: UI-01, senza nuove funzionalità durante la chiusura del ciclo. [Roadmap](ROADMAP.md).
+
 ## Release STEP12 consolidata — 3 novembre 2026
 
 La distribuzione è `Gioco/MioCiv_Le_Prime_Lune_STEP12_Consolidato_DEFINITIVO_2026-11-03.html`, SHA-256 `bcf88e274eaa13a86a6e21b7da377c7bc04d242c9f6bb7b9961c407cc2982923`, 3.099.403 byte. Origine `be6bfc85c9e754f189f98b451e9d0e457eff5c93`. Build dai 282 frammenti Fase 5 identica alla candidata collaudata. Il manifest alla radice identifica il prodotto distribuito. Il manifest Fase 5 identifica anche l'output di verifica in dist e la baseline storica.

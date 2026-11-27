@@ -2,7 +2,12 @@
 
 Simulatore preistorico autonomo in HTML, con editor narrativo **Atlante degli Eventi**. Repository privato di lavoro condiviso tra ChatGPT e Microsoft 365 Copilot.
 
-## Versioni ufficiali
+## Versione ufficiale corrente
+
+- **RICERCA-03 (27 novembre 2026), Gioco + Atlante:** [HTML completo](Gioco/MioCiv_Le_Prime_Lune_RICERCA03_DEFINITIVO_2026-11-27.html).
+- [Roadmap operativa](Documentazione/ROADMAP.md).
+
+## Riferimenti storici
 
 - **Gioco v1.61:** [HTML completo](Gioco/MioCiv_LePrimeLune_v1_61_Coorti_Nutrizione_Tradizioni_Atlante_v3_0.html).
 - **Atlante v3.1:** [Editor HTML completo](Atlante/MioCiv_Atlante_degli_Eventi_v3_1_Uno_e_Molti.html), con «L’Uno e i Molti» allineato.

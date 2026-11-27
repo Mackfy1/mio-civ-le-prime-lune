@@ -24,16 +24,17 @@
     "Explicit reviewed policy activation and fail-closed workflow integration, separate from shadow proposals."
   ],
   "current_blockers": [
-    "Semantic dependency review scoped to Prime abitazioni researchIntro completed; independent automated DOM mutation oracle implemented in CERT-FIX-01, execution and candidate CI pending.",
-    "Compiled positive/negative evidence limited to Prime abitazioni researchIntro.",
-    "Green base check implemented, pending CI.",
+    "Independent DOM oracle executed PASS on final candidate; scoped only to Prime abitazioni/researchIntro.",
+    "Compiled positive/negative evidence remains limited to Prime abitazioni researchIntro.",
+    "Explicit green-base activation check not executed in run 46006812866; no authorization to activate.",
     "No adaptive exclusion authorized."
   ],
   "reference_revision": "EFG P2 added; historical run outcomes remain tied to original reference",
   "evidence": [
     "docs/collaudi/evidenze/45971732140.json",
     "docs/collaudi/evidenze/recuperi-45971732140.json",
-    "docs/collaudi/evidenze/regressione-6483b46.json"
+    "docs/collaudi/evidenze/regressione-6483b46.json",
+    "docs/collaudi/evidenze/final-polish-01-f3af186.json"
   ],
   "verified_reference": {
     "commit": "6483b46e189f348d3bf0daca1e12f627313ab05e",
@@ -44,7 +45,7 @@
   "semantic_review_initial_scope": {
     "technology": "prime-abitazioni",
     "field": "researchIntro",
-    "status": "reviewed_scoped_no_activation",
+    "status": "reviewed_scoped_dom_pass_no_activation",
     "consumers": [
       "ProjectCenter.technologySheet -> technologyText (local catalog or shell fallback) -> researchNarrative (zero progress, fallback for missing later text) -> researchCard escaped paragraph",
       "MioCivShell.technologyText: dynamic lookup, no numerical interpretation",
@@ -55,12 +56,19 @@
       "Archived compiled valid/empty mutation; EFG P2 rejects empty text",
       "User-reported exact independent DOM observation: La comunità osserva nuove possibilità per migliorare i propri ripari. Original restored."
     ],
-    "limit": "Independent three-candidate DOM oracle implemented; actual CI evidence pending. No equivalence or adaptive exclusion authorization.",
+    "limit": "Three compiled candidates passed independent DOM oracle on f3af186; negative missing text detected, later phases and state preserved. No general equivalence or adaptive exclusion authorization.",
     "automated_oracle": {
       "command": "python3 docs/collaudi/certifica-differenziale.py --out <evidence> --verify-l1-dom",
       "artifact": "certificazione-l1-dom.json",
-      "status": "implemented_pending_ci",
+      "status": "pass_46006812866",
       "scope": "baseline, positive literal and empty negative; later phases unchanged; nonmutating consultation"
     }
+  },
+  "verified_final_candidate": {
+    "commit": "f3af186c3e72af091b5b1f264510f558202af26f",
+    "run_id": 46006813031,
+    "checks": 39,
+    "passed": 39,
+    "l1_run_id": 46006812866
   }
 }

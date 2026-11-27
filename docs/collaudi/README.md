@@ -42,3 +42,7 @@ Il classificatore rifiuta JSON ambiguo (chiavi duplicate, NaN, overflow), limita
 
 ## Base verde e accettazione EFG
 Regressione 45981604594: 39/39 PASS, 899,395 s netti; archivio evidenze/regressione-6483b46.json. --green-base verifica antenato, tree, risultati, sorgenti e HTML invariati. R03 esercita linkedEvents con nuovo ID sintetico positivo e negativo, senza cambiare catalogo reale; non attesta l'intero rendering di una nuova tecnologia. L1 iniziale resta Prime abitazioni/researchIntro, senza autorizzazione. accettazione-efg.json distingue 12 PASS mappati e 9 parziali. Nessun replay L4.
+
+## FINAL-POLISH-01 — esito conclusivo (27/11/2026)
+
+Regressione canonica 39/39 PASS (46006813031), L1 DOM 3/3 PASS e 28 contratti EFG (46006812866), collaudo mirato SUCCESS (46006812993). [Evidenza](evidenze/final-polish-01-f3af186.json). Nessuna esclusione adattiva autorizzata; controllo di attivazione green-base non eseguito in questo run. PR #99 consolidata, approvazione manuale finale riferita dal giocatore.
