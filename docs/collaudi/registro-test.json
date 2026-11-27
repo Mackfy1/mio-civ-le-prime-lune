@@ -122,6 +122,38 @@
       "selection_eligible": false
     },
     {
+      "id": "infrastruttura.seleziona-test",
+      "path": "docs/collaudi/seleziona-test.py",
+      "domain": "infrastruttura",
+      "scope_hint": "piano selezione shadow C.3",
+      "scope_status": "implemented_pending_ci",
+      "command": {
+        "workflow": ".github/workflows/inventario-test-miociv.yml",
+        "cwd": ".",
+        "command": "python3 docs/collaudi/seleziona-test.py --self-test"
+      },
+      "workflow_commands": [],
+      "browser": false,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "docs/collaudi/seleziona-test.py",
+          "docs/collaudi/regole-selezione.json",
+          "docs/collaudi/registro-test.json",
+          "docs/collaudi/classifica-modifiche.py"
+        ],
+        "indirect": [
+          "docs/collaudi/**",
+          ".github/workflows/**",
+          "docs/specifiche/TEST-01.md"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
       "id": "storico.browser_probe",
       "path": "Modularizzazione/tools/browser_probe.py",
       "domain": "storico",

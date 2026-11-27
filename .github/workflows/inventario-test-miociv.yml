@@ -35,6 +35,9 @@ jobs:
       - name: Classificazione C.2 (solo rapporto, base cumulativa)
         run: |
           python3 docs/collaudi/classifica-modifiche.py --base origin/main --head HEAD --out "$RUNNER_TEMP/test01-evidence/classificazione.json"
+      - name: Piano C.3 (solo simulazione)
+        run: |
+          python3 docs/collaudi/seleziona-test.py --classification "$RUNNER_TEMP/test01-evidence/classificazione.json" --out "$RUNNER_TEMP/test01-evidence/piano.json"
       - name: Pubblica evidenze
         if: always()
         uses: actions/upload-artifact@v4

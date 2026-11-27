@@ -1,0 +1,356 @@
+{
+  "schema": 1,
+  "status": "shadow_only",
+  "commands": {
+    "fase5.audit_dipendenze": {
+      "cwd": "ModularizzazioneFase5",
+      "argv": [
+        "python3",
+        "tools/audit_dipendenze.py"
+      ],
+      "browser": false,
+      "source": "existing canonical or targeted CI",
+      "source_sha256": "2a2475df66d172d26c5ac1100c66a5fdc3e77fb94939673f09c1d00ba57bf5f5",
+      "review_status": "source_and_workflow_reviewed"
+    },
+    "fase5.test_associazioni_annunci_atlante": {
+      "cwd": "ModularizzazioneFase5",
+      "argv": [
+        "python3",
+        "tools/test_associazioni_annunci_atlante.py"
+      ],
+      "browser": true,
+      "source": "existing canonical or targeted CI",
+      "source_sha256": "1ef0d7d81960fcd92b763339fad424c849856cee42c8142f49cc8912e7e9da01",
+      "review_status": "source_and_workflow_reviewed"
+    },
+    "fase5.test_browser_nativo": {
+      "cwd": "ModularizzazioneFase5",
+      "argv": [
+        "python3",
+        "tools/test_browser_nativo.py"
+      ],
+      "browser": true,
+      "source": "existing canonical or targeted CI",
+      "source_sha256": "fb994973a298572673ca9ce50270706044fdd65965491470177b234821fe0260",
+      "review_status": "workflow_context_only"
+    },
+    "fase5.test_contratti_motori": {
+      "cwd": "ModularizzazioneFase5",
+      "argv": [
+        "node",
+        "tools/test_contratti_motori.cjs"
+      ],
+      "browser": false,
+      "source": "existing canonical or targeted CI",
+      "source_sha256": "5b3d0d37837f2d4ff8b6fdd949d7323c76c54f4a9854c8a1f0e41fa56a2e73d4",
+      "review_status": "workflow_context_only"
+    },
+    "fase5.test_dev_avanzamento_ordinario_ui": {
+      "cwd": "ModularizzazioneFase5",
+      "argv": [
+        "python3",
+        "tools/test_dev_avanzamento_ordinario_ui.py"
+      ],
+      "browser": true,
+      "source": "existing canonical or targeted CI",
+      "source_sha256": "a39f5141894363d0cdcee900ee928b455eead2326ec2cfed2d6fde24f6698f24",
+      "review_status": "workflow_context_only"
+    },
+    "fase5.test_dev_ripari_interfaccia": {
+      "cwd": "ModularizzazioneFase5",
+      "argv": [
+        "python3",
+        "tools/test_dev_ripari_interfaccia.py"
+      ],
+      "browser": true,
+      "source": "existing canonical or targeted CI",
+      "source_sha256": "b396a2da10969c9f892959676cb7b8644dc575214b365441796610adf0706b40",
+      "review_status": "workflow_context_only"
+    },
+    "fase5.test_evaporazione_integrazione": {
+      "cwd": "ModularizzazioneFase5",
+      "argv": [
+        "python3",
+        "tools/test_evaporazione_integrazione.py"
+      ],
+      "browser": true,
+      "source": "existing canonical or targeted CI",
+      "source_sha256": "9252d3c7b7ff33eed7dfa7398aa1874646b0bfae0e1cb634cd3ef8febb3a6535",
+      "review_status": "workflow_context_only"
+    },
+    "fase5.test_feedback_conservazione": {
+      "cwd": "ModularizzazioneFase5",
+      "argv": [
+        "python3",
+        "tools/test_feedback_conservazione.py"
+      ],
+      "browser": true,
+      "source": "existing canonical or targeted CI",
+      "source_sha256": "fb34fb9cfa21fa16494936c4944560ae76c6da2195333ae83b1e669ed2126434",
+      "review_status": "workflow_context_only"
+    },
+    "fase5.test_integrazione_quattro_motori": {
+      "cwd": "ModularizzazioneFase5",
+      "argv": [
+        "node",
+        "tools/test_integrazione_quattro_motori.cjs"
+      ],
+      "browser": false,
+      "source": "existing canonical or targeted CI",
+      "source_sha256": "ed629cf571e8263e875540b2afd231342c37e18068bec96c710c352494dfd358",
+      "review_status": "workflow_context_only"
+    },
+    "fase5.test_integrita": {
+      "cwd": "ModularizzazioneFase5",
+      "argv": [
+        "python3",
+        "tools/test_integrita.py"
+      ],
+      "browser": false,
+      "source": "existing canonical or targeted CI",
+      "source_sha256": "19f505fc32a8168f374bd926c295eb2c765b1eac0a089460cc3a04de65a9a3e2",
+      "review_status": "source_and_workflow_reviewed"
+    },
+    "fase5.test_migrazione01_trasferimenti": {
+      "cwd": "ModularizzazioneFase5",
+      "argv": [
+        "python3",
+        "tools/test_migrazione01_trasferimenti.py"
+      ],
+      "browser": true,
+      "source": "existing canonical or targeted CI",
+      "source_sha256": "e51081bb5b5cafeee31e609728f3f3a5e6a3bbe19a9b482da3fa3f83291ff4a7",
+      "review_status": "workflow_context_only"
+    },
+    "fase5.test_ricerca03_blocco_c": {
+      "cwd": "ModularizzazioneFase5",
+      "argv": [
+        "python3",
+        "tools/test_ricerca03_blocco_c.py"
+      ],
+      "browser": true,
+      "source": "existing canonical or targeted CI",
+      "source_sha256": "69e54eca5b41ae3939d2907bbfe33a019db64365008a073ed3a042be9a9991ad",
+      "review_status": "workflow_context_only"
+    },
+    "fase5.test_ricerca03_efg_p2": {
+      "cwd": "ModularizzazioneFase5",
+      "argv": [
+        "python3",
+        "tools/test_ricerca03_efg_p2.py"
+      ],
+      "browser": true,
+      "source": "existing canonical or targeted CI",
+      "source_sha256": "538f83bd9c137c61f7bae0c063f036db36a3aa247e404fee61b470e032d58fff",
+      "review_status": "source_and_workflow_reviewed"
+    },
+    "fase5.test_ricerca03_efg_p3": {
+      "cwd": "ModularizzazioneFase5",
+      "argv": [
+        "node",
+        "tools/test_ricerca03_efg_p3.cjs"
+      ],
+      "browser": false,
+      "source": "existing canonical or targeted CI",
+      "source_sha256": "c156c0dec936170eb461759a6b8ce8dfb6876d5b5a0431bace721be6d739e101",
+      "review_status": "source_and_workflow_reviewed"
+    },
+    "fase5.test_ricerca03_progressiva": {
+      "cwd": "ModularizzazioneFase5",
+      "argv": [
+        "python3",
+        "tools/test_ricerca03_progressiva.py"
+      ],
+      "browser": true,
+      "source": "existing canonical or targeted CI",
+      "source_sha256": "c9c1a5ab45b840f4401e6350d1a863c1e26a629e3848359886a5ce484a60fd31",
+      "review_status": "source_and_workflow_reviewed"
+    },
+    "fase5.test_sale_pasti_browser": {
+      "cwd": "ModularizzazioneFase5",
+      "argv": [
+        "python3",
+        "tools/test_sale_pasti_browser.py"
+      ],
+      "browser": true,
+      "source": "existing canonical or targeted CI",
+      "source_sha256": "fb99f0d79359dc2bcdafa707e1b63f70b4904119b1bc4c6b6b094b8296edc031",
+      "review_status": "workflow_context_only"
+    },
+    "fase5.test_save01c26_indexeddb": {
+      "cwd": "ModularizzazioneFase5",
+      "argv": [
+        "python3",
+        "tools/test_save01c26_indexeddb.py"
+      ],
+      "browser": true,
+      "source": "existing canonical or targeted CI",
+      "source_sha256": "4543208157cc2585370038628de49f0a8de415aa3f3967826dc372f699434248",
+      "review_status": "workflow_context_only"
+    },
+    "fase5.test_save01c26_paths": {
+      "cwd": "ModularizzazioneFase5",
+      "argv": [
+        "python3",
+        "tools/test_save01c26_paths.py"
+      ],
+      "browser": true,
+      "source": "existing canonical or targeted CI",
+      "source_sha256": "3cc29352236acbbed264606433130bc9dc98bb1aeffe576dc80db131ef9f4052",
+      "review_status": "workflow_context_only"
+    },
+    "fase5.test_save01c26_recovery": {
+      "cwd": "ModularizzazioneFase5",
+      "argv": [
+        "python3",
+        "tools/test_save01c26_recovery.py"
+      ],
+      "browser": true,
+      "source": "existing canonical or targeted CI",
+      "source_sha256": "7b6e609cdfb7b79386d129a963bf37b88d237e10fcf9f5f9b2758bfcda78ea75",
+      "review_status": "workflow_context_only"
+    },
+    "fase5.test_territorio_regressioni": {
+      "cwd": "ModularizzazioneFase5",
+      "argv": [
+        "python3",
+        "tools/test_territorio_regressioni.py"
+      ],
+      "browser": true,
+      "source": "existing canonical or targeted CI",
+      "source_sha256": "906dd3334ae256457060ee78627bfd78e4956782082ed14e9feb7fc49207cb0b",
+      "review_status": "workflow_context_only"
+    }
+  },
+  "baseline": [
+    "fase5.test_integrita",
+    "fase5.audit_dipendenze"
+  ],
+  "groups": {
+    "narrative": [
+      "fase5.test_ricerca03_efg_p2",
+      "fase5.test_associazioni_annunci_atlante",
+      "fase5.test_ricerca03_progressiva",
+      "fase5.test_ricerca03_blocco_c"
+    ],
+    "research": [
+      "fase5.test_ricerca03_efg_p2",
+      "fase5.test_ricerca03_efg_p3",
+      "fase5.test_ricerca03_progressiva",
+      "fase5.test_ricerca03_blocco_c",
+      "fase5.test_contratti_motori",
+      "fase5.test_integrazione_quattro_motori",
+      "fase5.test_dev_ripari_interfaccia"
+    ],
+    "food": [
+      "fase5.test_feedback_conservazione",
+      "fase5.test_contratti_motori",
+      "fase5.test_ricerca03_efg_p3",
+      "fase5.test_evaporazione_integrazione",
+      "fase5.test_sale_pasti_browser"
+    ],
+    "territory": [
+      "fase5.test_territorio_regressioni",
+      "fase5.test_migrazione01_trasferimenti",
+      "fase5.test_integrazione_quattro_motori"
+    ],
+    "ui": [
+      "fase5.test_ricerca03_efg_p2",
+      "fase5.test_ricerca03_efg_p3",
+      "fase5.test_ricerca03_progressiva",
+      "fase5.test_browser_nativo",
+      "fase5.test_dev_avanzamento_ordinario_ui"
+    ],
+    "events": [
+      "fase5.test_ricerca03_blocco_c",
+      "fase5.test_associazioni_annunci_atlante",
+      "fase5.test_feedback_conservazione"
+    ],
+    "persistence": [
+      "fase5.test_save01c26_paths",
+      "fase5.test_save01c26_indexeddb",
+      "fase5.test_save01c26_recovery"
+    ],
+    "atlas": [
+      "fase5.test_associazioni_annunci_atlante",
+      "fase5.test_ricerca03_efg_p2"
+    ]
+  },
+  "area_groups": {
+    "ricerca": [
+      "research"
+    ],
+    "conservazione": [
+      "food"
+    ],
+    "sale": [
+      "food",
+      "research"
+    ],
+    "territorio": [
+      "territory"
+    ],
+    "lavoro": [
+      "research",
+      "territory"
+    ],
+    "eventi": [
+      "events"
+    ],
+    "atlante": [
+      "atlas"
+    ],
+    "dev": [
+      "ui",
+      "events"
+    ],
+    "persistenza": [
+      "persistence"
+    ],
+    "interfaccia": [
+      "ui"
+    ],
+    "build": []
+  },
+  "group_dependencies": {
+    "narrative": [
+      "atlas"
+    ],
+    "research": [
+      "events",
+      "persistence"
+    ],
+    "food": [
+      "events",
+      "persistence"
+    ],
+    "territory": [
+      "persistence"
+    ],
+    "ui": [
+      "events"
+    ],
+    "events": [
+      "persistence"
+    ],
+    "atlas": [],
+    "persistence": []
+  },
+  "fallback_workflows": [
+    ".github/workflows/verifica-fase5-modulare.yml",
+    ".github/workflows/verifica-rilascio-fix42.yml",
+    ".github/workflows/collaudo-mirato-miociv.yml"
+  ],
+  "fallback_profiles": [
+    "ricerca03-c",
+    "ricerca03-efg",
+    "territorio",
+    "persistenza"
+  ],
+  "notes": [
+    "No exclusion or execution is authorized by this policy. Group rules are proposals, not certified semantic closure.",
+    "Workflow fallback preserves inline commands and LAB-08 setup not represented by standalone commands. Historical workflow retained pending protection audit.",
+    "Selected commands are literal argv, not shell fragments. Browser metadata follows existing CI plus source review where available. Hash mismatch invalidates pilot eligibility."
+  ]
+}
