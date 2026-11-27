@@ -12,6 +12,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 from browser_operation_wait import OPERATION_WAIT_JS
+from test_diario01 import verify_diary
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / json.loads((ROOT / 'manifest.json').read_text())['output']
@@ -1678,52 +1679,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     game=page.frame(name='gameFrame')
     assert game and game.evaluate("JSON.stringify([devRegion().foodLots,S.devResourceLog])")==resources_before
     print('PASS Gestione risorse DEV, lotti distinti, qualità preservata e ricarica')
-    # Reconstruct the reported two attempts as a presentation fixture, then use the real Projects UI.
-    game.evaluate("""async () => {
-      const t='conservazione-alimenti',r=devRegion(),track=TechnologyAttemptEngine.ensure(r,t);
-      const base={status:'done',technology:t,actualDuration:7,workCompleted:0,workRequired:0,
-        cost:{wood:.8,fiber:.2,material:0,animal:0,food:.9},
-        environmentSnapshot:{temperatureC:19,relativeHumidityPct:72,precipitationMm:2},
-        observations:['smoke-change-observed'],reviewed:true};
-      track.attempts=[
-        {...base,id:'test-23',startedDay:16,completedDay:23,method:'sun-thin',outcome:'partial',sample:{category:'rootsTubers',quality:70}},
-        {...base,id:'test-30',startedDay:23,completedDay:30,method:'air',outcome:'useful',sample:{category:'freshPlants',quality:94}},
-        {id:'test-legacy',status:'done',technology:t,completedDay:17,reviewed:true},
-        {...base,id:'test-31',completedDay:31,method:'hearth-distant',sample:{category:'meat',quality:80},outcome:'poor',reviewed:false}
-      ];
-      track.lastAttemptReviewed=false;
-      S.devMode=false;
-      await saveAsync(true);
-    }""")
-    for width in (1280, 390):
-        page.set_viewport_size({'width': width, 'height': 780})
-        page=reload_candidate(page)
-        game=page.frame(name='gameFrame')
-        assert game
-        game.evaluate("mainMenuHide(); ProjectCenter.show('completed')")
-        game.get_by_text('Confronta due prove della stessa ricerca',exact=True).click()
-        first=game.locator('[data-project-compare="first"]')
-        second=game.locator('[data-project-compare="second"]')
-        first.select_option(label=next(x for x in first.locator('option').all_text_contents() if 'Alba 23' in x))
-        second.select_option(label=next(x for x in second.locator('option').all_text_contents() if 'Alba 30' in x))
-        comparison=game.locator('[data-project-comparison]')
-        table=comparison.locator('table')
-        assert table.locator('thead th').count()==3
-        # Il confronto per il giocatore mostra indizi narrativi, non la diagnostica
-        # numerica (durata, percentuali ambientali e quantità di risorse DEV).
-        for value in ['Sole, pezzi sottili','All’aria','Risultato parziale','Risultato utile',
-                      'Radici e tuberi','Frutti e vegetali','aria mite','pioggia',
-                      'è stata usata legna','sono state usate fibre']:
-            assert value in table.inner_text(),value
-        assert all(v not in table.inner_text() for v in ['7 albe','72% umidità','0 / 0'])
-        assert game.get_by_text('Risultato da esaminare',exact=True).count()==1
-        assert 'Tentativo inefficace' not in game.locator('#overlay').inner_text()
-        second.select_option(label=next(x for x in second.locator('option').all_text_contents() if 'Alba 17' in x))
-        assert 'Le condizioni non sono state annotate.' in table.inner_text()
-        if width==390:
-            assert comparison.locator('.mc-project-comparison').evaluate('e => e.clientWidth<e.scrollWidth && e.clientWidth<=innerWidth')
-    assert not errors,errors
-    print('PASS DIARIO-01, esiti distinti e salvataggio, tabella a 1280 e 390 px')
+    page,game=verify_diary(page,game,errors,reload_candidate)
     # Controlled stocks, real policy engine, real export/import and native storage.
     treatment = game.evaluate("""async () => {
       mainMenuHide();closeModal();

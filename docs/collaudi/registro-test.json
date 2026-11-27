@@ -2781,7 +2781,7 @@
       "path": "ModularizzazioneFase5/tools/test_cronologia_sintetica_dev.py",
       "domain": "fase5",
       "scope_hint": "cronologia_sintetica_dev",
-      "scope_status": "static_evidence_available",
+      "scope_status": "extracted_diario01_pending_ci",
       "command": {
         "workflow": ".github/workflows/verifica-fase5-modulare.yml",
         "cwd": ".",
@@ -2798,7 +2798,8 @@
       "minimum_level": 4,
       "dependencies": {
         "direct": [
-          "ModularizzazioneFase5/tools/test_cronologia_sintetica_dev.py"
+          "ModularizzazioneFase5/tools/test_cronologia_sintetica_dev.py",
+          "ModularizzazioneFase5/tools/test_diario01.py"
         ],
         "indirect": [
           "ModularizzazioneFase5/**",
@@ -3161,6 +3162,42 @@
       "source_sha256": "b396a2da10969c9f892959676cb7b8644dc575214b365441796610adf0706b40",
       "evidence_commit": "003f9e22d9aaf2fc63553d509aec8f081ff45571",
       "browser_requirement": "conservative_browser_if_executed"
+    },
+    {
+      "id": "fase5.test_diario01",
+      "path": "ModularizzazioneFase5/tools/test_diario01.py",
+      "domain": "fase5",
+      "scope_hint": "DIARIO-01: confronto, condizioni ambientali, durata, costi, riservatezza, riapertura, responsive",
+      "scope_status": "source_reviewed_pending_ci",
+      "command": {
+        "workflow": null,
+        "cwd": "ModularizzazioneFase5",
+        "command": "python3 tools/test_diario01.py",
+        "status": "standalone_pending_ci"
+      },
+      "workflow_commands": [],
+      "browser": true,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_diario01.py",
+          "ModularizzazioneFase5/tools/browser_operation_wait.py",
+          "ModularizzazioneFase5/src/gioco/runtime/198-projectcenter.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/021-environmentengine.jsfrag"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [
+        "E02",
+        "F06",
+        "G01",
+        "R02"
+      ],
+      "duration_observed": null,
+      "selection_eligible": false
     },
     {
       "id": "fase5.test_direttive_ereditarieta",

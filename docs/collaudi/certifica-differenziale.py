@@ -27,7 +27,9 @@ def sha(path):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out",type=Path,required=True)
-    parser.add_argument("--execute",action="store_true")
+    mode=parser.add_mutually_exclusive_group()
+    mode.add_argument("--execute",action="store_true")
+    mode.add_argument("--recheck-diario01",action="store_true")
     args=parser.parse_args()
     args.out=args.out.resolve();args.out.mkdir(parents=True,exist_ok=True)
     reference=json.loads(Path(__file__).with_name("riferimento-cert.json").read_text())
@@ -50,15 +52,23 @@ def main():
     # Reference-only compound steps keep their original commands and order.
     byid={c["id"]:c for c in commands}
     ordered=[byid[i] for i in subset]+[c for c in commands if c["id"] not in subset]
+    previous=None
+    if args.recheck_diario01:
+        previous=json.loads((ROOT/"docs/collaudi/evidenze/45971732140.json").read_text())
+        assert previous["run_id"]==45971732140 and len(previous["scenarios"])==2
+        ordered=[{"id":"fase5.test_diario01","cwd":F5,"argv":["python3","tools/test_diario01.py"],"reference":False}]
     report={"head":git(ROOT,"rev-parse","HEAD"),"reference_workflow":reference["workflow"],
             "reference_steps":len(reference["steps"]),"pilot_count":len(subset),
             "union_count":len(ordered),"scenarios":[],"exclusion_authorized":False,
             "coverage_equivalence_certified":False,
             "scope":"Actual Fase5 regression workflow commands plus pilot-only checks; excludes legacy workflow, runner installation and artifact publication. Finite scenarios do not prove universal equivalence."}
+    if args.recheck_diario01:
+        report.update(mode="diario01-recheck",prior_run=previous["run_id"],reference_executed=False,
+                      scope="Only extracted DIARIO-01 on identical compiled candidates; previous monolith remains FAIL and its tail unverified.")
     def save():
-        (args.out/"certificazione-differenziale.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n")
+        (args.out/("diario01-risultati.json" if args.recheck_diario01 else "certificazione-differenziale.json")).write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n")
     save()
-    if not args.execute:
+    if not (args.execute or args.recheck_diario01):
         print("PASS differential configuration",len(ordered),"unique checks")
         return
     original=(ROOT/CAT).read_text()
@@ -90,6 +100,9 @@ def main():
                 scenario["candidate_sha256"]=sha(output)
                 scenario["candidate_bytes"]=output.stat().st_size
                 assert scenario["candidate_sha256"]!=manifest["release_sha256"]
+                if previous is not None:
+                    prior=next(s for s in previous["scenarios"] if s["id"]==label)
+                    assert scenario["candidate_sha256"]==prior["candidate_sha256"] and scenario["candidate_bytes"]==prior["candidate_bytes"],"candidate differs from prior experiment"
                 manifest.update(release_sha256=sha(output),release_bytes=output.stat().st_size)
                 manifest_path.write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n")
                 subprocess.run(["python3","tools/build.py","--strict-release","--check"],cwd=work/F5,check=True)
@@ -107,7 +120,7 @@ def main():
                     log=args.out/(label+"-"+ident.replace("/","_")+".log")
                     with log.open("w",encoding="utf-8") as handle:
                         try:
-                            result=subprocess.run(argv,cwd=work/cmd["cwd"],env=env,stdout=handle,stderr=subprocess.STDOUT,timeout=600)
+                            result=subprocess.run(argv,cwd=work/cmd["cwd"],env=env,stdout=handle,stderr=subprocess.STDOUT,timeout=120 if args.recheck_diario01 else 600)
                             code=result.returncode
                         except subprocess.TimeoutExpired:
                             code=124
@@ -123,13 +136,22 @@ def main():
                 scenario["union_failures"]=[r["id"] for r in rows if r["exit_code"]]
                 scenario["pilot_seconds"]=round(sum(r["seconds"] for r in rows if r["in_pilot"]),3)
                 scenario["reference_seconds"]=round(sum(r["seconds"] for r in rows if r["in_reference"]),3)
-                scenario["agreement"]=bool(scenario["pilot_failures"])==bool(scenario["reference_failures"])
-                scenario["expected_outcome_met"]=bool(scenario["pilot_failures"])==fault and bool(scenario["reference_failures"])==fault
+                if args.recheck_diario01:
+                    scenario["diario01_pass"]=not scenario["union_failures"]
+                else:
+                    scenario["agreement"]=bool(scenario["pilot_failures"])==bool(scenario["reference_failures"])
+                    scenario["expected_outcome_met"]=bool(scenario["pilot_failures"])==fault and bool(scenario["reference_failures"])==fault
                 save()
             finally:
                 git(ROOT,"worktree","remove","--force",str(work))
     assert git(ROOT,"status","--porcelain","--untracked-files=no")==start_tree,"tracked checkout mutated"
     report["complete"]=True
+    if args.recheck_diario01:
+        report["targeted_recheck_pass"]=all(s["diario01_pass"] for s in report["scenarios"])
+        save()
+        print("DIARIO01_SUMMARY "+json.dumps({k:v for k,v in report.items() if k!="scenarios"},separators=(",",":")),flush=True)
+        if not report["targeted_recheck_pass"]:raise SystemExit(1)
+        return
     report["sample_agreement"]=all(s["agreement"] and s["expected_outcome_met"] for s in report["scenarios"])
     save()
     print("DIFF_SUMMARY "+json.dumps({k:v for k,v in report.items() if k!="scenarios"},separators=(",",":")),flush=True)
