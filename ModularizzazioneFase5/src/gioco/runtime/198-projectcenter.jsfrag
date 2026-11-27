@@ -165,7 +165,7 @@ const ProjectCenter={
   return [...warnings.values()];
  },
  conditionList(records,region){
-  const labels={materials:'Scorte',directive:'Direttive',custom:'Consuetudini',population:'Popolazione',equipment:'Attrezzature',territory:'Territorio',projects:'Progetti'};
+  const labels={materials:'Scorte',directive:'Direttive','directive-internal':'Direttive',custom:'Consuetudini',population:'Popolazione',equipment:'Attrezzature',territory:'Territorio',projects:'Progetti'};
   return '<ul>'+records.map(record=>'<li>'+esc(record.text)+(labels[record.destination]?' <button type="button" class="btn-outline" data-research-destination="'+esc(record.destination)+'" data-research-region="'+esc(region?.id||'')+'" data-research-profession="'+esc(record.profession||'')+'">Vai a '+esc(labels[record.destination])+'</button>':'')+'</li>').join('')+'</ul>';
  },
  warningMarkup(w){
@@ -232,7 +232,18 @@ const ProjectCenter={
   let element=null;
   if(destination==='projects')this.show('active');
   else if(destination==='materials'){showInfo('materials');element=region&&document.querySelector('[data-research-stock="'+CSS.escape(region.id)+'"]');}
-  else if(destination==='directive'&&profession){showUnifiedDirective(profession,region?[region.id]:[]);}
+  else if(destination==='directive'&&profession){
+   // Il blocco riguarda la priorità esterna, non le opzioni interne della professione.
+   if(region&&localOverrides(region.id)?.priorities?.[profession]!=null){
+    openRegionFromEvent(region.id);
+    document.querySelector('[data-local-kind="priorities"][data-local-key="'+CSS.escape(profession)+'"][data-local-region="'+CSS.escape(region.id)+'"]')?.scrollIntoView({block:'center'});
+   }else{
+    closeModal();$('app').querySelector('.workspace').classList.remove('left-collapsed');
+    document.querySelector('#globalPriorities [data-p="'+CSS.escape(profession)+'"]')?.scrollIntoView({block:'center'});
+   }
+   return true;
+  }
+  else if(destination==='directive-internal'&&profession){showUnifiedDirective(profession,region?[region.id]:[]);}
   else if(destination==='custom')WorkCustom.show();
   else if(destination==='population')showInfo('population');
   else if(destination==='equipment')showEquipmentPriorities();
@@ -240,7 +251,10 @@ const ProjectCenter={
   else if(destination==='preservation'||destination==='storage'){
    if(region){ui.foodPreservationRegion=region.id;ui.storagePriorityRegion=region.id;}
    showPolicies();element=$(destination==='preservation'?'policyFoodPreservation':'storagePriorityPanel');if(element?.closest('details'))element.closest('details').open=true;
-   if(highlight&&target&&destination==='preservation'&&element){const label=FoodLotEngine.methods[target]?.label;if(label){const marker=document.createElement('p');marker.textContent='Nuova possibilità: '+label;marker.setAttribute('data-new-discovery-method',target);element.prepend(marker);setTimeout(()=>marker.remove(),4000);}}
+   if(highlight&&target&&destination==='preservation'&&element){
+    const label=FoodLotEngine.methods[target]?.label;
+    if(label){const marker=document.createElement('p');marker.textContent='Nuova possibilità: '+label;marker.setAttribute('data-new-discovery-method',target);element.prepend(marker);element=marker;}
+   }
   }else if(destination==='housing'){
    showUnifiedDirective('costruzione',region?[region.id]:[]);
    const scope=region?document.querySelector('[data-directive-region="'+CSS.escape(region.id)+'"]'):document.querySelector('[data-unified-directive]');
@@ -251,11 +265,17 @@ const ProjectCenter={
   }else if(destination==='crops'){
    showLegacyDirective('coltivazione');element=$('botanicalSpeciesSelect')?.closest('label')||$('botanicalSpeciesSelect');
   }else return false;
-  if(element){element.scrollIntoView({block:'center'});if(highlight){
-   const before=element.style.outline,offset=element.style.outlineOffset;
-   element.setAttribute('data-new-discovery','1');element.style.outline='3px solid #aa8747';element.style.outlineOffset='4px';
-   setTimeout(()=>{element.style.outline=before;element.style.outlineOffset=offset;element.removeAttribute('data-new-discovery');},4000);
-  }}
+  if(element){
+   if(highlight){
+    // Un solo segnale transitorio per destinazione, anche con acquisizioni consecutive.
+    this.discoveryHighlightSerial=(this.discoveryHighlightSerial||0)+1;
+    const token=String(this.discoveryHighlightSerial);
+    element.setAttribute('data-new-discovery',token);
+    setTimeout(()=>{if(element.getAttribute('data-new-discovery')!==token)return;
+     element.removeAttribute('data-new-discovery');if(element.hasAttribute('data-new-discovery-method'))element.remove();},10000);
+   }
+   element.scrollIntoView({block:'center'});
+  }
   return true;
  },
  discoveryCard(entry){
@@ -371,7 +391,7 @@ const ProjectCenter={
  sharedSampleControl(p){
   const event=this.record(p);
   if(!this.sharedSampleEvent(event?.id))return '';
-  const start=event.choices.flatMap(c=>c.actions||[]).find(a=>a.op==='technology.attempt.start');
+  const start=EventLab.availableChoices(event,p).flatMap(c=>c.actions||[]).find(a=>a.op==='technology.attempt.start');
   const r=start&&TechnologyAttemptEngine.focus(S,start.technology);
   if(!r)return '';
   const options=TechnologyAttemptEngine.sampleCategories(structuredClone(r),start.method);
@@ -425,7 +445,7 @@ const ProjectCenter={
    .filter(([,key])=>Number(c[key])>0).map(([label,key])=>label+' '+fmt(Number(c[key]),2));
   return '<p><strong>Materiali impiegati</strong> '+(rows.length?esc(rows.join(' · ')):'nessuno registrato')+
    (c.syntheticCost===true?' · dati sintetici di test':'')+'</p>'+
-   (Number(c.work)>0&&(S.settings.technical)?'<p><strong>Lavoro necessario</strong> '+esc(fmt(Number(c.work),2))+'</p>':'');
+   (Number(c.work)>0&&(S.settings.technical)?'<p><strong>'+esc(attempt.cost.consumedAtStart===true&&attempt.workRequired===0?'Lavoro di preparazione previsto (ricetta)':'Lavoro previsto dalla ricetta')+'</strong> '+esc(fmt(Number(c.work),2))+'</p>':'');
  },
  methodLabel(method){
   return ({sole:'Al sole',fuoco:'Con il fuoco',ombra:'All’ombra',terra:'Nella terra','salt-sprinkle':'Cospargere con sale','salt-rub':'Strofinare con sale','salt-cover':'Ricoprire con sale','salt-brine':'Immergere in acqua salata preparata','salt-mix':'Mescolare il sale agli alimenti','salt-air':'Salare ed esporre all’aria',sun:'Esposizione al sole','sun-thin':'Sole, pezzi sottili',air:'All’aria','air-raised':'All’aria, su un rialzo',
@@ -446,7 +466,8 @@ const ProjectCenter={
    ['Inizio',Number.isInteger(attempt.startedDay)?'Alba '+attempt.startedDay:unknown],
    ['Campione',sample?this.sampleDescription(sample)+(S.settings.technical&&Number.isFinite(sample.quality)?' · qualità '+fmt(sample.quality,2):''):attempt.technology==='conservazione-alimenti'?unknown:'Materiali della prova'],
    ['Durata',Number.isFinite(attempt.actualDuration??attempt.elapsed)?(attempt.actualDuration??attempt.elapsed)+' albe':unknown],
-   ['Lavoro svolto / richiesto',work.every(Number.isFinite)?work.map(n=>fmt(n,2)).join(' / '):unknown],
+   [attempt.cost?.consumedAtStart===true&&attempt.workRequired===0?'Lavoro durante l’osservazione':'Lavoro progressivo svolto / richiesto',
+    work.every(Number.isFinite)?(attempt.workRequired===0&&attempt.cost?.consumedAtStart===true?'Non richiesto':work.map(n=>fmt(n,2)).join(' / ')):unknown],
    ['Condizioni osservate',weather?[Number.isFinite(weather.temperatureC)?fmt(weather.temperatureC,1)+' °C':null,
      Number.isFinite(weather.relativeHumidityPct)?fmt(weather.relativeHumidityPct,0)+'% umidità':null,
      Number.isFinite(weather.precipitationMm)?fmt(weather.precipitationMm,1)+' mm di pioggia':null].filter(Boolean).join(' · ')||unknown:unknown],
@@ -511,23 +532,30 @@ const ProjectCenter={
  compare(first,second){
   const rows=this.snapshot().completed.filter(x=>!x.unreviewed),a=rows[first],b=rows[second];
   if(!a||!b||a===b||a.technology!==b.technology)return '<p>Seleziona due prove diverse della stessa ricerca.</p>';
-  const observations=({attempt})=>[...new Set((attempt.observations||[]).map(code=>this.observationLabel(code)).filter(Boolean))];
+  const observations=({attempt})=>this.distinctObservations(attempt);
   const fields=[a,b].map(x=>this.playerDiaryFields(x.attempt));
-  const observationRows=[a,b].map(observations);
+  const observationRows=[a,b].map(observations),common=observationRows[0].filter(item=>observationRows[1].includes(item));
   const row=(label,left,right)=>'<tr><th scope="row">'+esc(label)+'</th><td>'+left+'</td><td>'+right+'</td></tr>';
   const list=items=>items.length?'<ul>'+items.map(item=>'<li>'+esc(item)+'</li>').join('')+'</ul>':'—';
   return '<div class="mc-project-comparison" tabindex="0" role="region" aria-label="Confronto delle prove"><table><thead><tr><th scope="col">Dettaglio</th>'+
    [a,b].map(x=>'<th scope="col">'+esc(this.attemptHeading(x.attempt))+'<br>'+esc(this.regionLabel(x.region))+'</th>').join('')+
    '</tr></thead><tbody>'+fields[0].map(([label,value],i)=>row(label,esc(value),esc(fields[1][i][1]))).join('')+
    row('Risultato',esc(this.outcomeLabel(a.attempt.outcome)),esc(this.outcomeLabel(b.attempt.outcome)))+
-   row('Osservazioni',...observationRows.map(list))+
-   row('Osservazioni presenti solo in questa prova',...observationRows.map((items,i)=>list(items.filter(item=>!observationRows[1-i].includes(item)))))+
+   (common.length?'<tr><th scope="row">Osservazioni comuni</th><td colspan="2">'+list(common)+'</td></tr>':'')+
+   row(common.length?'Osservazioni specifiche':'Osservazioni',...observationRows.map(items=>list(items.filter(item=>!common.includes(item)))))+
    '</tbody></table></div>';
+ },
+ distinctObservations(attempt){
+  // Il risultato è già esposto separatamente. Manteniamo gli indizi e le conferme.
+  return [...new Set((Array.isArray(attempt.observations)?attempt.observations:[]).filter(code=>!(typeof code==='string'&&!this.observationLabels[code]&&(
+   (attempt.outcome==='partial'&&code.endsWith('-partial'))||
+   (['useful','success'].includes(attempt.outcome)&&code.endsWith('-useful')))))
+   .map(code=>this.observationLabel(code)).filter(Boolean))];
  },
  attemptDetails(entry,completed=[]){
   const {attempt,unreviewed}=entry;
   if(unreviewed)return '<p>La prova è conclusa. La comunità deve ancora esaminarne il risultato.</p>'+this.attemptDiagnostics(attempt);
-  const obs=Array.isArray(attempt.observations)?[...new Set(attempt.observations.map(x=>this.observationLabel(x)).filter(Boolean))]:[];
+  const obs=this.distinctObservations(attempt);
   const outcome={useful:'La prova ha dato un risultato utile.',success:'La prova ha dato un risultato utile.',partial:'La prova ha prodotto un risultato parziale.',null:'L’acqua non ha lasciato un residuo utilizzabile.',poor:'La prova non ha dato il risultato sperato.',failed:'La prova non ha dato il risultato sperato.'}[attempt.outcome];
   const confirmed=(attempt.technology==='evaporazione-sale'&&attempt.confirmed===true)||(attempt.observations||[]).some(x=>typeof x==='string'&&x.endsWith('-confirmed'));
   const environmental=this.environmentalExperience(entry,completed);

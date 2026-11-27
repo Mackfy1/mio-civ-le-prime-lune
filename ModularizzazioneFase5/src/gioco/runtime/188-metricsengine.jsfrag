@@ -293,7 +293,9 @@ function* applyDevResourceFlow(){
   const key=$('devResourceStock').value;
   if(!Object.hasOwn(devStockLabels,key)||!['add','remove','set'].includes(operation))return 'Scorta non valida.';
   before=devStockValue(r,key);label=devStockLabels[key];
-  after=operation==='add'?before+amount:operation==='remove'?before-amount:amount;
+  // L'operatore può svuotare la scorta usando esattamente il valore mostrato.
+  const displayed=Number(fmt(before,2).replaceAll('.','').replace(',','.'));
+  after=operation==='add'?before+amount:operation==='remove'?(amount>0&&amount===displayed?0:before-amount):amount;
   if(after<0||after>100000)return 'Quantità non disponibile o fuori limite.';
   if(key==='material')r.material=after+(r.animalMaterial||0);
   else if(key==='animalMaterial'){r.material=devStockValue(r,'material')+after;r.animalMaterial=after;}

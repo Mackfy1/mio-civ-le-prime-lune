@@ -24,7 +24,7 @@
     "Explicit reviewed policy activation and fail-closed workflow integration, separate from shadow proposals."
   ],
   "current_blockers": [
-    "Semantic closure and independent real DOM oracle remain to review.",
+    "Semantic dependency review scoped to Prime abitazioni researchIntro completed; independent automated DOM mutation oracle and candidate CI remain pending.",
     "Compiled positive/negative evidence limited to Prime abitazioni researchIntro.",
     "Green base check implemented, pending CI.",
     "No adaptive exclusion authorized."
@@ -40,5 +40,21 @@
     "run_id": 45981604594,
     "checks": 39,
     "passed": 39
+  },
+  "semantic_review_initial_scope": {
+    "technology": "prime-abitazioni",
+    "field": "researchIntro",
+    "status": "reviewed_scoped_no_activation",
+    "consumers": [
+      "ProjectCenter.technologySheet -> technologyText (local catalog or shell fallback) -> researchNarrative (zero progress, fallback for missing later text) -> researchCard escaped paragraph",
+      "MioCivShell.technologyText: dynamic lookup, no numerical interpretation",
+      "Atlante 061-part.jsfrag: editor field, validation, defaults/import/export",
+      "Game 190-atlaspersistentlibrary.jsfrag: catalog validation, normalization, synchronization and persistence as text"
+    ],
+    "evidence": [
+      "Archived compiled valid/empty mutation; EFG P2 rejects empty text",
+      "User-reported exact independent DOM observation: La comunità osserva nuove possibilità per migliorare i propri ripari. Original restored."
+    ],
+    "limit": "No new real DOM oracle executed locally. Scoped dependency review complete; no equivalence or adaptive exclusion authorization."
   }
 }

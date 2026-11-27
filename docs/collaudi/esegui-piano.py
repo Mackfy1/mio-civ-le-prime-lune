@@ -15,7 +15,7 @@ F5="ModularizzazioneFase5"
 PROFILES={
     "integrita":[],
     "ricerca03-c":["test_ricerca03_blocco_c_contract.cjs","test_ricerca03_blocco_c.py","test_ricerca03_progressiva.py","test_evaporazione_integrazione.py","test_sale_pasti_browser.py"],
-    "ricerca03-efg":["test_ricerca03_efg_p3.cjs","test_ricerca03_efg_p2.py","test_ricerca03_progressiva.py","test_ricerca03_blocco_c.py","test_associazioni_annunci_atlante.py","test_feedback_conservazione.py"],
+    "ricerca03-efg":["test_ricerca03_efg_p3.cjs","test_ricerca03_efg_p2.py","test_ricerca03_progressiva.py","test_ricerca03_blocco_c.py","test_associazioni_annunci_atlante.py","test_feedback_conservazione.py","test_diario01.py"],
     "territorio":["test_territorio_regressioni.py"],
     "persistenza":["test_save01c26_paths.py","test_save01c26_indexeddb.py","test_save01c26_recovery.py"],
 }

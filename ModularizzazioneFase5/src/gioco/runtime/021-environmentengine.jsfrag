@@ -63,8 +63,8 @@ const EnvironmentEngine={
  observation(x){
   if(!x)return null;
   return {
-   temperature:x.temperatureC<=0?'Freddo intenso':x.temperatureC>=32?'Caldo opprimente':x.temperatureC<=10?'Aria fredda':x.temperatureC>=26?'Aria calda':'Temperatura mite',
-   air:x.relativeHumidityPct>=80?'Aria molto umida':x.relativeHumidityPct<=30?'Aria secca':'Aria ordinaria',
+   temperature:x.temperatureC<=0?'Freddo intenso':x.temperatureC>=32?'Caldo opprimente':x.temperatureC<=10?'Temperatura bassa':x.temperatureC>=26?'Temperatura alta':'Temperatura mite',
+   air:x.relativeHumidityPct>=80?'Umidità elevata':x.relativeHumidityPct<=30?'Umidità bassa':'Umidità moderata',
    precipitation:x.precipitationMm>=10?'Pioggia intensa':x.precipitationMm>0?'Pioggia':'Senza precipitazioni',
    wind:x.windKmh>=30?'Vento forte':x.windKmh>=15?'Vento sostenuto':'Vento debole'
   };

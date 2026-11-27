@@ -43,23 +43,22 @@ def verify_diary(page,game,errors,reload_candidate):
         # EFG G01: i costi reali e la durata sono informazioni gestionali,
         # mentre misure ambientali grezze, qualità e lavoro interno restano tecnici.
         for value in ['Sole, pezzi sottili','All’aria','Risultato parziale','Risultato utile',
-                      'Radici e tuberi','Frutti e vegetali','Temperatura mite','Aria ordinaria','Pioggia',
+                      'Radici e tuberi','Frutti e vegetali','Temperatura mite','Umidità moderata','Pioggia',
                       'Legname','Fibre','Campione alimentare','7 albe']:
             assert value in table.inner_text(),value
         def cells(label):
             row=table.locator('tbody tr').filter(has=game.get_by_role('rowheader',name=label,exact=True))
             assert row.count()==1,label
             return row.locator('td').all_inner_texts()
-        assert cells('Condizioni all’avvio')==['Temperatura mite · Aria ordinaria · Pioggia']*2
+        assert cells('Condizioni all’avvio')==['Temperatura mite · Umidità moderata · Pioggia']*2
         assert cells('Durata')==['7 albe']*2
         assert cells('Risorse impiegate')==['Legname 0,80 · Fibre 0,20 · Campione alimentare 0,90']*2
         assert all(v not in table.inner_text() for v in ['72% umidità','19 °C','0 / 0','qualità 70','qualità 94'])
         assert game.get_by_text('Risultato da esaminare',exact=True).count()==1
         assert 'Tentativo inefficace' not in game.locator('#overlay').inner_text()
         second.select_option(label=next(x for x in second.locator('option').all_text_contents() if 'Alba 17' in x))
-        assert cells('Condizioni all’avvio')==['Temperatura mite · Aria ordinaria · Pioggia','Condizioni non registrate.']
-        if width==390:
-            assert comparison.locator('.mc-project-comparison').evaluate('e => e.clientWidth<e.scrollWidth && e.clientWidth<=innerWidth')
+        assert cells('Condizioni all’avvio')==['Temperatura mite · Umidità moderata · Pioggia','Condizioni non registrate.']
+        assert comparison.locator('.mc-project-comparison').evaluate('e => e.scrollWidth<=e.clientWidth+1 && e.clientWidth<=innerWidth')
     assert not errors,errors
     print('PASS DIARIO-01, esiti distinti e salvataggio, tabella a 1280 e 390 px')
     return page,game

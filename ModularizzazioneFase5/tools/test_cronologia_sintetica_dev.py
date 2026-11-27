@@ -1119,7 +1119,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     confirmed=reload_chain()
     assert confirmed['chain']['phase']=='confirmed' and all(a['reviewed'] for a in confirmed['tracks']['attempts'])
     assert game.evaluate("S.eventLab.preservationResumeDay===S.day+20")
-    assert game.evaluate("ProjectCenter.compare('0','1').includes('Osservazioni presenti solo in questa prova')")
+    assert game.evaluate("ProjectCenter.compare('0','1').includes('Osservazioni comuni') && ProjectCenter.compare('0','1').includes('Osservazioni specifiche')")
     assert not game.evaluate("""(async()=>{return ((await MioCivEventTestV5.openChainDecisionAsync()).ok);})()""")  # stessa alba
     next_event=game.evaluate("""async id => {
       for(let i=0;i<8;i++){

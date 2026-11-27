@@ -46,7 +46,7 @@ with sync_playwright() as pw:
  check(P.attemptDetails(wet,[wet,dry]).includes('potrebbe'),'indizio ambientale');
  check(P.attemptDetails(wet,[wet,dry,wet2,dry2]).includes('gli esiti variano'),'osservazione ripetuta');
  const html=P.attemptDetails(wet,[wet,dry]);
- check(html.includes('Aria molto umida')&&html.includes('7 albe')&&html.includes('Fibre')&&html.includes('inadatto')&&!html.includes('CODICE_TECNICO'),'diario esaminato');
+ check(html.includes('Umidità elevata')&&html.includes('7 albe')&&html.includes('Fibre')&&html.includes('inadatto')&&!html.includes('CODICE_TECNICO'),'diario esaminato');
  const unseen={...wet,unreviewed:true};
  check(!P.attemptDetails(unseen,[wet,dry]).includes('inadatto'),'risultato riservato');
  S.devMode=false;S.settings.technical=true;

@@ -2,7 +2,7 @@ const SuspendedTrials={
  rows(){return Array.isArray(S.suspendedTrials)?S.suspendedTrials:(S.suspendedTrials=[]);},
  definition(p){return p?.kind==='registry-lab'?S.unifiedCatalog?.events?.find(x=>x.id===p.eventId&&x.mode==='registry'&&x.delivery==='decision'):null;},
  whole(p){return this.definition(p)?.projectCategory==='technology';},
- enabled(p){return this.definition(p)?.deferrable===true;},
+ enabled(p){const e=this.definition(p);return e?.deferrable===true&&!EventLab.resultInformationOnly(e,p);},
  async offer(selected,why){
   const p=S.pending,e=this.definition(p);if(!e||!this.enabled(p)){announce('Questo evento non consente il rinvio.');return;}
   if(this.whole(p)){await this.suspendAsync();return;}
@@ -26,8 +26,17 @@ const SuspendedTrials={
   if(existing<0&&this.rows().length>=50){announce('Il registro contiene già 50 decisioni.');return false;}
   if(existing>=0&&(!whole||!p.resumingSuspended)){announce('Questa decisione è già in sospeso.');return false;}
   const next=JSON.parse(JSON.stringify(S));
+  const technology=EventLab.resultReviewTechnology(e);
+  if(technology&&!EventLab.reviewedResult(p,e)){
+   if(p.reviewedResult)return false;
+   const region=TechnologyAttemptEngine.focus(next,technology),attempt=region?.technologyAttempts?.[technology]?.attempts?.at(-1);
+   const discoveryReady=EventLab.foodDiscoveryReady(e);
+   if(!attempt||!TechnologyAttemptEngine.review(next,technology).ok)return false;
+   next.pending.reviewedResult={occurrenceKey:p.occurrenceKey,technology,regionId:region.id,attemptId:attempt.id,
+    method:attempt.method,discoveryReady,title:display.title,text:display.text};
+  }
   if(p.projectActive===true)next.activeProjects=(next.activeProjects||[]).filter(x=>x.occurrenceKey!==p.occurrenceKey);
-  const row={kind:'registry-lab',eventId:p.eventId,label:whole?e.title:c[0],occurrenceKey:p.occurrenceKey,ledgerId:p.ledgerId,suspendedDay:S.day,pending:structuredClone(p)};
+  const row={kind:'registry-lab',eventId:p.eventId,label:whole?e.title:c[0],occurrenceKey:p.occurrenceKey,ledgerId:p.ledgerId,suspendedDay:S.day,pending:structuredClone(next.pending)};
   if(!whole)row.choiceId=c[2];
   if(existing>=0)next.suspendedTrials[existing]=row;
   else next.suspendedTrials.push(row);

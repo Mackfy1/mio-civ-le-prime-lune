@@ -127,6 +127,29 @@ with sync_playwright() as pw:
         if before['active'] and 'active' not in saved:
             roundtrip('prova attiva')
             saved.add('active')
+        if before['pending']=='conservazione-alimenti-esito':
+            assert before['attempts'][-1]['reviewed'] is True, 'risultato non registrato al resoconto'
+            if game.locator('[data-trial-defer]').count() and 'deferred-result' not in saved and game.evaluate('!S.eventLab.informationQueue?.length'):
+                original=game.evaluate('structuredClone(S.pending.reviewedResult)')
+                assert original and original['attemptId']==before['attempts'][-1]['id']
+                game.locator('[data-trial-defer]').click()
+                game.wait_for_function('!parent.MioCivOperations.status().busy')
+                assert game.evaluate('S.pending===null && S.suspendedTrials.some(x=>x.eventId==="conservazione-alimenti-esito" && x.pending.reviewedResult?.occurrenceKey)')
+                after_defer=game.evaluate(read)
+                for key in ('attempts','wood','material','fibers','lots','technologies'):
+                    assert before[key]==after_defer[key],key
+                roundtrip('risultato esaminato, scelta rimandata')
+                assert game.evaluate('S.suspendedTrials.find(x=>x.eventId==="conservazione-alimenti-esito")?.pending.reviewedResult')==original
+                game.evaluate("ProjectCenter.show('suspended')")
+                game.locator('[data-project-resume]').first.click()
+                game.wait_for_function('!parent.MioCivOperations.status().busy')
+                assert game.evaluate('S.pending.reviewedResult')==original
+                assert game.evaluate(read)==before
+                saved.add('deferred-result')
+            if game.evaluate("EventLab.resultInformationOnly(ProjectCenter.record(S.pending))"):
+                assert game.locator('[data-choice]').count()==1
+                assert game.locator('[data-trial-defer],[data-sample-family],[data-sample-choice]').count()==0
+                assert 'Prima di avviare una prova' not in game.locator('#overlay').inner_text()
         outcome=game.evaluate("""async () => {
           const visible=e=>e&&e.getClientRects().length;
           const tutorial=document.getElementById('tutorialSkip');
@@ -204,6 +227,7 @@ with sync_playwright() as pw:
             roundtrip(branch)
     final=game.evaluate(read)
     assert all(final['known'].values()),final
+    assert 'deferred-result' in saved, 'rinvio del risultato non esercitato'
     assert len(final['attempts'])>=6
     for branch in ('essiccazione','affumicatura','fermentazione'):
         useful=[a for a in final['attempts'] if a['branch']==branch and a['outcome']=='useful']
