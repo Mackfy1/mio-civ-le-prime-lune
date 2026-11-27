@@ -122,7 +122,7 @@ def plan(classification, reg, pol, root=None):
         "proposed_tests":selected,"not_selected":excluded,"warnings":sorted(set(warnings)),
         "proposed_browser":any(x["command"] is None or x["command"]["browser"] for x in selected),
         "requires_build_check":bool(level>0 or classification.get("requires_build_check")),
-        "fallback_required":fallback,"fallback_workflows":pol["fallback_workflows"] if fallback else [],
+        "fallback_required":fallback,"fallback_browser":True if fallback else None,"fallback_workflows":pol["fallback_workflows"] if fallback else [],
         "fallback_profiles":pol["fallback_profiles"] if fallback else [],
         "execution_authorized":False,"exclusion_authorized":False,
         "effective_policy":"existing CI unchanged; do not execute or skip based on this report"}
@@ -147,13 +147,20 @@ def self_test(reg,pol):
     check("shadow never excludes",b["exclusion_authorized"],False)
     check("canonical narrative proposal level",b["proposed_level"],1)
     check("narrative browser",b["proposed_browser"],True)
+    check("direct catalog dependencies included",{"fase5.test_evaporazione_sale","fase5.test_ricerca03_blocco_c_contract"}<=set(ids),True)
+    import copy
+    incomplete=copy.deepcopy(reg)
+    for e in incomplete["entries"]:
+        if e["id"]=="fase5.test_salatura_mirato":
+            e.setdefault("static_evidence",{}).setdefault("literal_dependency_candidates",[]).append(NARRATIVE)
+    check("unmapped direct dependency requires fallback",plan(c(1,[change(NARRATIVE,"narrativa",1,fields=["technologies/technologies/7/chronicle"])]),incomplete,pol)["fallback_required"],True)
     bad=plan(c(1,[change(NARRATIVE,"narrativa",1,fields=["catalog/events/0/chronicle"])]),reg,pol)
     check("unknown field fallback",bad["fallback_required"],True)
     mix=plan(c(3,[change(F5+"src/x.jsfrag","funzionale-motore",3,areas=["ricerca","territorio","sale"])]),reg,pol)
     check("mixed scope",set(["research","territory","food","events","persistence"])<=set(mix["proposed_groups"]),True)
     check("semantic fallback",mix["proposed_level"],4)
     check("full fallback",len(mix["fallback_workflows"]),3)
-    check("missing base",plan(c(0,[],base=None) if False else {**c(0,[]),"base":None},reg,pol)["fallback_required"],True)
+    check("missing base",plan({**c(0,[]),"base":None},reg,pol)["fallback_required"],True)
     check("structural",plan(c(4,[]),reg,pol)["fallback_required"],True)
     check("derived without check",plan(c(1,[change(F5+"dist/x.html","generato",1)]),reg,pol)["fallback_required"],True)
     check("unknown area",plan(c(2,[change(F5+"src/x.jsfrag","funzionale-ui",2,areas=["unknown"])]),reg,pol)["fallback_required"],True)

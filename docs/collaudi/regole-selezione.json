@@ -221,6 +221,28 @@
       "source": "existing canonical or targeted CI",
       "source_sha256": "906dd3334ae256457060ee78627bfd78e4956782082ed14e9feb7fc49207cb0b",
       "review_status": "workflow_context_only"
+    },
+    "fase5.test_evaporazione_sale": {
+      "cwd": "ModularizzazioneFase5",
+      "argv": [
+        "node",
+        "tools/test_evaporazione_sale.cjs"
+      ],
+      "browser": false,
+      "source": "standalone source inspected; execution not yet certified",
+      "source_sha256": "939e1805dbe7e7f6320032c40257d17ef7e58dbed21e63aaa39973f61f84bde2",
+      "review_status": "source_reviewed_execution_pending"
+    },
+    "fase5.test_ricerca03_blocco_c_contract": {
+      "cwd": "ModularizzazioneFase5",
+      "argv": [
+        "node",
+        "tools/test_ricerca03_blocco_c_contract.cjs"
+      ],
+      "browser": false,
+      "source": "source and existing canonical CI reviewed",
+      "source_sha256": "d90faef7388680a1f0ee5c877836b08afa60679d3468000264464b1dddcf6b0e",
+      "review_status": "source_and_workflow_reviewed"
     }
   },
   "baseline": [
@@ -248,7 +270,8 @@
       "fase5.test_contratti_motori",
       "fase5.test_ricerca03_efg_p3",
       "fase5.test_evaporazione_integrazione",
-      "fase5.test_sale_pasti_browser"
+      "fase5.test_sale_pasti_browser",
+      "fase5.test_evaporazione_sale"
     ],
     "territory": [
       "fase5.test_territorio_regressioni",
@@ -265,7 +288,8 @@
     "events": [
       "fase5.test_ricerca03_blocco_c",
       "fase5.test_associazioni_annunci_atlante",
-      "fase5.test_feedback_conservazione"
+      "fase5.test_feedback_conservazione",
+      "fase5.test_ricerca03_blocco_c_contract"
     ],
     "persistence": [
       "fase5.test_save01c26_paths",
