@@ -84,6 +84,8 @@ jobs:
         run: python3 docs/collaudi/certifica-differenziale.py --out "$RUNNER_TEMP/test01-evidence" --recheck-matrix
       - name: Contratti operativi C.4 (senza browser)
         run: python3 docs/collaudi/esegui-piano.py self-test
+      - name: Validazione C.5 - evidenze e contratti
+        run: python3 docs/collaudi/valida-c5.py
       - name: Pubblica evidenze
         if: always()
         uses: actions/upload-artifact@v4

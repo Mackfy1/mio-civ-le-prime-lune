@@ -55,16 +55,29 @@ def parse_names(raw):
         i += n
         result.append((status, names[0], names[-1]))
     return result
+def strict_json(text):
+    def pairs(items):
+        result={}
+        for key,value in items:
+            if key in result:raise ValueError("duplicate JSON key: "+key)
+            result[key]=value
+        return result
+    def invalid(value):raise ValueError("nonfinite JSON value: "+value)
+    import math
+    def finite(value):
+        if not math.isfinite(float(value)):raise ValueError("nonfinite JSON float")
+        return float(value)
+    return json.loads(text,object_pairs_hook=pairs,parse_constant=invalid,parse_float=finite)
 def json_payload(text):
     # Only a complete JSON document or precisely bounded canonical script content.
     try:
-        return ("json", "", json.loads(text), "")
+        return ("json", "", strict_json(text), "")
     except ValueError:
         match = re.fullmatch(r'(?s)(.*?<script\b[^>]*\bid="canonicalInitialProject"[^>]*>)(.*?)(</script>.*)', text)
         if not match:
             return None
         try:
-            return ("embedded", match[1], json.loads(match[2]), match[3])
+            return ("embedded", match[1], strict_json(match[2]), match[3])
         except ValueError:
             return None
 def narrative_diffs(a, b, path=()):
@@ -93,14 +106,16 @@ def narrative_diffs(a, b, path=()):
     if a == b:
         return []
     # Narrow explicit allowlist, no generic title/text fields used by dispatchers.
-    if isinstance(a,str) and path and path[-1] in TEXT_FIELDS and all(
-        not re.search(r"[<>{}\x00-\x08]|https?://", x) for x in (a,b)):
+    if isinstance(a,str) and len(path)==4 and path[:2]==("technologies","technologies") and path[2].isdigit() and path[-1] in TEXT_FIELDS and all(
+        not re.search(r"[<>{}\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]|https?://", x,re.I) for x in (a,b)):
         return ["/".join(path)]
     return None
 def changed_lines(old, new):
-    return "\n".join(line[1:] for line in difflib.unified_diff(
-        old.splitlines(), new.splitlines(), n=0)
-        if line.startswith(("+","-")) and not line.startswith(("+++","---")))
+    a,b=old.splitlines(),new.splitlines()
+    result=[]
+    for tag,i,j,k,l in difflib.SequenceMatcher(None,a,b).get_opcodes():
+        if tag!="equal":result.extend(a[i:j]);result.extend(b[k:l])
+    return "\n".join(result)
 def decision(level, category, reason, path, evidence="", **extra):
     return {"level": level, "category": category, "reason": reason,
             "areas": sorted(k for k, pattern in AREAS.items()
@@ -108,6 +123,8 @@ def decision(level, category, reason, path, evidence="", **extra):
 def classify(path, status, old, new, paired_source=False):
     if status != "M":
         return decision(4,"strutturale","aggiunta, rimozione, copia, rinomina o tipo modificato",path)
+    if old is None or new is None:
+        return decision(4,"incerta","contenuto non disponibile o binario",path)
     if path.startswith("docs/") and path.endswith(".md") and not path.startswith(("docs/collaudi/","docs/specifiche/")):
         return decision(0,"documentazione","documentazione ordinaria; nessun sorgente eseguibile",path)
     if path.startswith(INFRA) or path.startswith("docs/specifiche/"):
@@ -116,7 +133,8 @@ def classify(path, status, old, new, paired_source=False):
         return decision(4,"incerta","contenuto non disponibile o binario",path)
     if path == F5+"manifest.json":
         try:
-            a,b=json.loads(old),json.loads(new)
+            a,b=strict_json(old),strict_json(new)
+            if not isinstance(a,dict) or not isinstance(b,dict):raise ValueError('manifest not object')
             keys={k for k in a.keys()|b.keys() if a.get(k)!=b.get(k) or (k in a)!=(k in b)}
             if keys and keys <= MANIFEST_METADATA and paired_source:
                 return decision(1,"metadati-build","metadati di rilascio accompagnati da sorgenti; verifica build obbligatoria",path,fields=sorted(keys),requires_build_check=True)
@@ -126,11 +144,20 @@ def classify(path, status, old, new, paired_source=False):
     if path.startswith(F5+"dist/"):
         return decision(1 if paired_source else 4,"generato","HTML derivato: verifica contro manifest obbligatoria; non prova di equivalenza",path,requires_build_check=True)
     if path.startswith(F5+"src/"):
-        if path.endswith((".json",".htmlpart")):
+        if path == F5+"src/02-script.htmlpart":
             a,b=json_payload(old),json_payload(new)
             if a and b and a[:2]==b[:2] and a[3]==b[3]:
                 diffs=narrative_diffs(a[2],b[2])
-                if diffs:
+                if diffs and isinstance(a[2],dict) and isinstance(b[2],dict):
+                    # Only the actual canonical technology array, with stable unique IDs.
+                    try:
+                        rows=a[2]["technologies"]["technologies"]
+                        ids=[t["id"] for t in rows]
+                        valid=all(isinstance(i,str) and i for i in ids) and len(ids)==len(set(ids))
+                        valid=valid and all(int(f.split("/")[2])<len(ids) for f in diffs)
+                    except (KeyError,TypeError,IndexError,ValueError):
+                        valid=False
+                    if not valid:return decision(4,"incerta","identità delle tecnologie non verificabili",path)
                     return decision(1,"narrativa","solo campi narrativi esplicitamente ammessi; struttura JSON immutata",path," ".join(diffs),fields=diffs,requires_build_check=True)
         delta=changed_lines(old,new)
         if STRUCTURAL.search(path+"\n"+delta):
@@ -178,7 +205,7 @@ def report(root, base, head, *, mode="cumulative", floor=0, release=False, certi
     except (ValueError,UnicodeError,subprocess.CalledProcessError,OSError) as exc:
         result["warnings"].append("fallback L4: "+str(exc))
     result["areas"]=sorted({a for c in result["changes"] for a in c["areas"]})
-    result["requires_build_check"]=any(c.get("requires_build_check") for c in result["changes"]) or any(c["path"].startswith(F5) for c in result["changes"])
+    result["requires_build_check"]=result["level"]==4 or any(c.get("requires_build_check") for c in result["changes"]) or any(c["path"].startswith(F5) for c in result["changes"])
     return result
 def self_test():
     count=0
@@ -187,12 +214,20 @@ def self_test():
         assert actual==expected,(label,actual,expected)
         count+=1
     src=F5+"src/02-script.htmlpart"
-    a='{"technologies":[{"researchIntro":"prima","threshold":8}]}'
+    a='{"technologies":{"technologies":[{"id":"prime-abitazioni","researchIntro":"prima","threshold":8}]}}'
     b=a.replace("prima","dopo")
     check("narrative",classify(src,"M",a,b)["level"],1)
     check("embedded",classify(src,"M",'<script id="canonicalInitialProject">'+a+'</script>','<script id="canonicalInitialProject">'+b+'</script>')["level"],1)
     check("mixed formula",classify(src,"M",a,b.replace(":8",":9"))["level"],3)
     check("markup not narrative",classify(src,"M",a,b.replace("dopo","<b>dopo</b>"))["level"],3)
+    check("duplicate key rejected",json_payload('{"a":1,"a":2}'),None)
+    check("nonfinite rejected",json_payload('{"a":NaN}'),None)
+    check("overflow rejected",json_payload('{"a":1e999}'),None)
+    check("wrong path",narrative_diffs({"researchIntro":"a"},{"researchIntro":"b"}),None)
+    check("binary docs",classify("docs/guide.md","M",None,None)["level"],4)
+    check("manifest list",classify(F5+"manifest.json","M","[]","[1]",True)["level"],4)
+    check("diff prefix preserved",changed_lines("++SaveManager","--SaveManager"),"++SaveManager\n--SaveManager")
+    check("unknown technology id",classify(src,"M",a.replace('"id":"prime-abitazioni",',''),b.replace('"id":"prime-abitazioni",',''))["level"],4)
     check("docs",classify("docs/guide.md","M","a","b")["level"],0)
     check("spec",classify("docs/specifiche/x.md","M","a","b")["level"],4)
     check("style",classify(F5+"src/00-style.htmlpart","M","a{color:red}","a{color:blue}")["level"],2)

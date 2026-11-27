@@ -253,6 +253,40 @@
       "selection_eligible": false
     },
     {
+      "id": "infrastruttura.valida-c5",
+      "path": "docs/collaudi/valida-c5.py",
+      "domain": "infrastruttura",
+      "scope_hint": "C.5 bounded acceptance evidence",
+      "scope_status": "implemented_pending_ci",
+      "command": {
+        "workflow": ".github/workflows/inventario-test-miociv.yml",
+        "cwd": ".",
+        "command": "python3 docs/collaudi/valida-c5.py"
+      },
+      "workflow_commands": [],
+      "browser": false,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "docs/collaudi/valida-c5.py",
+          "docs/collaudi/classifica-modifiche.py",
+          "docs/collaudi/seleziona-test.py",
+          "docs/collaudi/certifica-narrativa.py",
+          "docs/collaudi/esegui-piano.py",
+          "docs/collaudi/evidenze/45971732140.json",
+          "docs/collaudi/evidenze/recuperi-45971732140.json"
+        ],
+        "indirect": [
+          "docs/collaudi/**",
+          "ModularizzazioneFase5/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
       "id": "storico.browser_probe",
       "path": "Modularizzazione/tools/browser_probe.py",
       "domain": "storico",

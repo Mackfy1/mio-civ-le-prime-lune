@@ -1,7 +1,7 @@
 name: Mio Civ - verifica sorgenti Fase 5
 on:
   push:
-    branches: [candidate/modularizzazione-fase5-20261102, main]
+    branches: [candidate/modularizzazione-fase5-20261102, main, candidate/ricerca03-efg]
     paths:
       - 'ModularizzazioneFase5/**'
       - '.github/workflows/verifica-fase5-modulare.yml'
@@ -14,6 +14,7 @@ permissions:
   contents: read
 jobs:
   build-lossless:
+    if: github.event_name != 'push' || github.ref_name != 'candidate/ricerca03-efg' || contains(github.event.head_commit.message, '[cert-full]')
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
