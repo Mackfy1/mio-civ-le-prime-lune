@@ -9,12 +9,14 @@ on:
         type: choice
         options:
           - ricerca03-c
+          - ricerca03-efg
           - territorio
           - persistenza
           - integrita
   push:
     branches:
       - 'candidate/collaudo-mirato-*'
+      - 'candidate/ricerca03-efg'
     paths:
       - 'ModularizzazioneFase5/**'
       - '.github/workflows/collaudo-mirato-miociv.yml'
@@ -44,10 +46,14 @@ jobs:
         run: |
           profile="$INPUT_PROFILE"
           if [[ "$GITHUB_EVENT_NAME" == push ]]; then
-            profile="${GITHUB_REF_NAME#candidate/collaudo-mirato-}"
+            if [[ "$GITHUB_REF_NAME" == candidate/ricerca03-efg ]]; then
+              profile=ricerca03-efg
+            else
+              profile="${GITHUB_REF_NAME#candidate/collaudo-mirato-}"
+            fi
           fi
           case "$profile" in
-            ricerca03-c|territorio|persistenza|integrita) ;;
+            ricerca03-c|ricerca03-efg|territorio|persistenza|integrita) ;;
             *) echo "Profilo non supportato: $profile" >&2; exit 1 ;;
           esac
           echo "profile=$profile" >> "$GITHUB_OUTPUT"
@@ -55,7 +61,6 @@ jobs:
         working-directory: ModularizzazioneFase5
         run: |
           python3 tools/build.py --strict-release --check
-          python3 tools/build.py --strict-release
           python3 tools/test_integrita.py
           python3 tools/audit_dipendenze.py
       - name: Installa Chromium Playwright
@@ -78,6 +83,14 @@ jobs:
                 python3 tools/test_evaporazione_integrazione.py
                 python3 tools/test_sale_pasti_browser.py
                 ;;
+              ricerca03-efg)
+                node tools/test_ricerca03_efg_p3.cjs
+                python3 tools/test_ricerca03_efg_p2.py
+                python3 tools/test_ricerca03_progressiva.py
+                python3 tools/test_ricerca03_blocco_c.py
+                python3 tools/test_associazioni_annunci_atlante.py
+                python3 tools/test_feedback_conservazione.py
+                ;;
               territorio)
                 python3 tools/test_territorio_regressioni.py
                 ;;
@@ -98,7 +111,9 @@ jobs:
           name: rapporto-collaudo-mirato
           path: ModularizzazioneFase5/reports/collaudo-mirato.log
           if-no-files-found: ignore
+          retention-days: 3
       - name: Individua HTML verificato
+        if: steps.profilo.outputs.profile != 'ricerca03-efg'
         id: html
         run: |
           python3 - <<'PY'
@@ -111,6 +126,7 @@ jobs:
               print("path="+str(output),file=f)
           PY
       - name: Pubblica candidata verificata
+        if: steps.profilo.outputs.profile != 'ricerca03-efg'
         uses: actions/upload-artifact@v4
         with:
           name: candidata-mio-civ
