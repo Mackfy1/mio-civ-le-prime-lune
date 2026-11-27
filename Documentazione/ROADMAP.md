@@ -10,7 +10,7 @@ Aggiornata il 27 novembre 2026. Base tecnica consolidata: PR #99, merge `e5d89d5
 | SAVE — IndexedDB e recupero | Integrato; nessun ripristino legacy richiesto |
 | MIGRAZIONE-01 | Integrato; M01–M06 riferiti PASS, regressione canonica PASS |
 | TEST-01 | Operativo osservativo; esclusioni disabilitate; L1 iniziale verificata |
-| UI-01 — Interfaccia e informazioni | Progettazione in corso: E, C e B approvati (36 decisioni); prossimo D |
+| UI-01 — Interfaccia e informazioni | Progettazione in corso: E, C, B e D approvati (48 decisioni); prossimo A |
 
 ## UI-01 — perimetro concordato
 
@@ -24,7 +24,7 @@ Nessuna nuova meccanica implicita autorizzata da questo aggiornamento. B05/B08/B
 
 ## UI-01 — Registro progressivo di progettazione (27 novembre 2026)
 
-Ramo `design/ui-01`; [specifica canonica in preparazione](../docs/specifiche/UI-01.md). Stato progettuale, non release né implementazione. E — Architettura generale: 12/12; C — Bisogni del popolo: 12/12; B — Infrastrutture: 12/12; D — Cronaca, Avvisi e Decisioni: prossimo; A — Grafici e statistiche: da progettare. F — Uniformità visiva e usabilità: blocco aggiuntivo proposto, non approvato. Aggiornare la specifica alla conclusione di ogni blocco. Nessun merge in main o modifica dei motori in questa fase.
+Ramo `design/ui-01`; [specifica canonica in preparazione](../docs/specifiche/UI-01.md). Stato progettuale, non release né implementazione. E — Architettura generale: 12/12; C — Bisogni del popolo: 12/12; B — Infrastrutture: 12/12; D — Cronaca, Avvisi e Decisioni: 12/12; A — Grafici e statistiche: da progettare. F — Uniformità visiva e usabilità: blocco aggiuntivo proposto, non approvato. Aggiornare la specifica alla conclusione di ogni blocco. Nessun merge in main o modifica dei motori in questa fase.
 
 ## Proposta futura esplicita dell'utente — Qualità e varietà dell'alimentazione (C04)
 
@@ -50,3 +50,7 @@ Da progettare separatamente, senza priorità, calendario o codice operativo asse
 ## UI-01B — requisiti permanenti e audit aperto
 
 Sviluppo organico, gestione aggregata, icone/testo, classificazione funzionale, trasparenza delle cause, manutenzione automatica con preferenze collettive facoltative. Solo territori abitati nella vista infrastrutturale ordinaria; strutture lasciate persistono e si deteriorano naturalmente. Verificare sorgenti e distinguere interventi informativi da operativi prima della candidata. Nessun test del gioco o modifica del motore in questa fase documentale.
+
+## UI-01D — requisiti permanenti e audit aperto
+
+D01–D12 approvate: tre schede distinte, rilevanza contestuale esplicita, registrazioni ordinarie aggregate, Cronaca recente e archivio permanente riservato esclusivamente agli avvenimenti davvero fondamentali, filtri progressivi, avvisi selettivi persistenti riconoscibili, notifica grave superiore richiudibile senza eliminare avviso laterale, decisioni obbligatorie con consultazione protetta e pausa coordinata, memoria selettiva delle conseguenze, collegamenti contestuali e contratto MEM-01–MEM-12. Audit del catalogo 99 eventi e messaggi motori, criteri, dati, dispatcher, persistenza e peso salvataggi; formalizzare TD01–TD12 prima della candidata. Prossimo blocco A — Grafici e statistiche. Possibile riutilizzo futuro dell'archivio per epilogo e possibili decisioni rinviabili esplicitamente progettate: ipotesi emerse, non incarichi approvati né nuove priorità. Nessuna implementazione anticipata.
