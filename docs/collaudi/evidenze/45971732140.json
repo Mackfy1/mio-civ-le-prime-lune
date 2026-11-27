@@ -1,0 +1,691 @@
+{
+  "schema": 1,
+  "run_id": 45971732140,
+  "job_id": 140413536594,
+  "artifact_id": 15186314109,
+  "head": "19f9a472f9ad5a1e14bf004f03e9e16d652a2b64",
+  "conclusion": "failure",
+  "sample_agreement": false,
+  "coverage_equivalence_certified": false,
+  "exclusion_authorized": false,
+  "source": "GitHub Actions DIFF_RESULT and compiler output; failure logs in original artifact",
+  "scenarios": [
+    {
+      "id": "narrativa_lecita",
+      "candidate_sha256": "0c9fb6a1c7c7607a131c7f046b7a987f2f9e5168449717e38fea238f562fac3c",
+      "candidate_bytes": 3569085,
+      "results": [
+        {
+          "id": "fase5.audit_dipendenze",
+          "in_pilot": true,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 4.375,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_associazioni_annunci_atlante",
+          "in_pilot": true,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 4.339,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_evaporazione_sale",
+          "in_pilot": true,
+          "in_reference": false,
+          "exit_code": 0,
+          "seconds": 0.165,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_integrita",
+          "in_pilot": true,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 0.115,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_ricerca03_blocco_c",
+          "in_pilot": true,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 6.703,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_ricerca03_blocco_c_contract",
+          "in_pilot": true,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 0.064,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_ricerca03_efg_p2",
+          "in_pilot": true,
+          "in_reference": false,
+          "exit_code": 0,
+          "seconds": 1.773,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_ricerca03_efg_p3",
+          "in_pilot": true,
+          "in_reference": false,
+          "exit_code": 0,
+          "seconds": 0.064,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_ricerca03_progressiva",
+          "in_pilot": true,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 5.447,
+          "status": "PASS"
+        },
+        {
+          "id": "reference.verifica_sorgenti_completi",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 0.004,
+          "status": "PASS"
+        },
+        {
+          "id": "reference.verifica_baseline_storica_immutata",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 0.008,
+          "status": "PASS"
+        },
+        {
+          "id": "reference.build_strict",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 0.165,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_build_pipeline",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 0.566,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_contratti_motori",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 0.065,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_integrazione_quattro_motori",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 1.017,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_dispatcher_async",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 0.666,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_operation_gate",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 0.032,
+          "status": "PASS"
+        },
+        {
+          "id": "reference.laboratorio_canonico_atlante_matematica_e_isolamento_salvataggio",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 7.704,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_territorio_regressioni",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 5.858,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_migrazione01_trasferimenti",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 22.597,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_save01c26_paths",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 4.887,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_save01c26_indexeddb",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 24.573,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_save01c26_recovery",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 13.554,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_save01c24b_contract",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 0.065,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_save01c24b_migration",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 0.919,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_save01c25a_contract",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 0.065,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_save01c25a_restore",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 2.028,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_save01c25b_contract",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 0.065,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_save01c25b_browser",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 8.266,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_dev_avanzamento_ordinario_ui",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 26.323,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_save01b_persistenza",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 22.154,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_save01c24a_boot",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 19.239,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_save01c23c_dev",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 11.172,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_save01c23b_time",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 16.445,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_save01c23a_async",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 11.479,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_operation_gate_browser",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 6.754,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_dev_ripari_interfaccia",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 58.231,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_ricerca03_naturale",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 58.814,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_browser_nativo",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 8.216,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_cronologia_sintetica_dev",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 1,
+          "seconds": 470.02,
+          "status": "FAIL"
+        },
+        {
+          "id": "fase5.test_feedback_conservazione",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 70.339,
+          "status": "PASS"
+        }
+      ],
+      "diagnostics": {
+        "monolith": "AssertionError: aria mite (line 1717); subsequent checks not executed"
+      }
+    },
+    {
+      "id": "regressione_testo_vuoto",
+      "candidate_sha256": "3d695c26970fc257cf5dc6c712143ed4463e1c6cd73c11a92f0800e02886d4fa",
+      "candidate_bytes": 3568889,
+      "results": [
+        {
+          "id": "fase5.audit_dipendenze",
+          "in_pilot": true,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 0.716,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_associazioni_annunci_atlante",
+          "in_pilot": true,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 3.884,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_evaporazione_sale",
+          "in_pilot": true,
+          "in_reference": false,
+          "exit_code": 0,
+          "seconds": 0.064,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_integrita",
+          "in_pilot": true,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 0.115,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_ricerca03_blocco_c",
+          "in_pilot": true,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 6.499,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_ricerca03_blocco_c_contract",
+          "in_pilot": true,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 0.066,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_ricerca03_efg_p2",
+          "in_pilot": true,
+          "in_reference": false,
+          "exit_code": 1,
+          "seconds": 1.725,
+          "status": "FAIL"
+        },
+        {
+          "id": "fase5.test_ricerca03_efg_p3",
+          "in_pilot": true,
+          "in_reference": false,
+          "exit_code": 0,
+          "seconds": 0.064,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_ricerca03_progressiva",
+          "in_pilot": true,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 5.141,
+          "status": "PASS"
+        },
+        {
+          "id": "reference.verifica_sorgenti_completi",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 0.004,
+          "status": "PASS"
+        },
+        {
+          "id": "reference.verifica_baseline_storica_immutata",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 0.008,
+          "status": "PASS"
+        },
+        {
+          "id": "reference.build_strict",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 0.165,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_build_pipeline",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 0.566,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_contratti_motori",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 0.064,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_integrazione_quattro_motori",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 0.065,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_dispatcher_async",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 0.115,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_operation_gate",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 0.032,
+          "status": "PASS"
+        },
+        {
+          "id": "reference.laboratorio_canonico_atlante_matematica_e_isolamento_salvataggio",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 7.351,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_territorio_regressioni",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 5.75,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_migrazione01_trasferimenti",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 21.749,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_save01c26_paths",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 4.887,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_save01c26_indexeddb",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 24.474,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_save01c26_recovery",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 13.356,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_save01c24b_contract",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 0.064,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_save01c24b_migration",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 0.919,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_save01c25a_contract",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 0.065,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_save01c25a_restore",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 2.026,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_save01c25b_contract",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 0.064,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_save01c25b_browser",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 8.009,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_dev_avanzamento_ordinario_ui",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 25.909,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_save01b_persistenza",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 21.7,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_save01c24a_boot",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 19.392,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_save01c23c_dev",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 11.177,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_save01c23b_time",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 16.396,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_save01c23a_async",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 11.678,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_operation_gate_browser",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 6.959,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_dev_ripari_interfaccia",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 57.893,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_ricerca03_naturale",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 59.288,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_browser_nativo",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 8.159,
+          "status": "PASS"
+        },
+        {
+          "id": "fase5.test_cronologia_sintetica_dev",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 1,
+          "seconds": 467.847,
+          "status": "FAIL"
+        },
+        {
+          "id": "fase5.test_feedback_conservazione",
+          "in_pilot": false,
+          "in_reference": true,
+          "exit_code": 0,
+          "seconds": 70.297,
+          "status": "PASS"
+        }
+      ],
+      "diagnostics": {
+        "monolith": "AssertionError: aria mite (line 1717); subsequent checks not executed",
+        "expected_fault": "EFG P2 failed its Atlas nonempty researchIntro assertion"
+      }
+    }
+  ]
+}

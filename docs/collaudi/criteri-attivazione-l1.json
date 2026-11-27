@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "status": "shadow_only",
+  "exclusion_authorized": false,
+  "scope": {
+    "canonical_file": "ModularizzazioneFase5/src/02-script.htmlpart",
+    "allowed_fields": [
+      "researchIntro",
+      "researchPractice",
+      "researchMature",
+      "chronicle"
+    ],
+    "initial_technology": "prime-abitazioni",
+    "initial_field": "researchIntro"
+  },
+  "required_before_activation": [
+    "Strict JSON parser rejects duplicate keys, nonfinite numbers and structural changes; exact allowlist of leaf paths, known technology IDs, no markup or control characters.",
+    "Verified certified cumulative base; all unvalidated changes included; generated HTML and manifest checked against canonical compiler.",
+    "Review all consumers and indirect dependencies, including dynamic field access, Atlas import/export and normalization, popup and persisted project state.",
+    "Positive and negative real compiled mutation evidence for each authorized field/technology family; independent expected values, not just aggregate PASS/FAIL.",
+    "Reference includes EFG P2 and unchanged original full DEV sequence; verify matrix declarations separately from actual replay; final full regression before consolidation.",
+    "Exact test sources, commands, working directories, environment and workflow digests; invalidate certification on relevant drift.",
+    "No exclusion for unknown change, dependency gap, missing/stale evidence, structural change, release or fallback; upward override only.",
+    "Explicit reviewed policy activation and fail-closed workflow integration, separate from shadow proposals."
+  ],
+  "current_blockers": [
+    "Semantic dependency review scoped to Prime abitazioni researchIntro completed; independent automated DOM mutation oracle implemented in CERT-FIX-01, execution and candidate CI pending.",
+    "Compiled positive/negative evidence limited to Prime abitazioni researchIntro.",
+    "Green base check implemented, pending CI.",
+    "No adaptive exclusion authorized."
+  ],
+  "reference_revision": "EFG P2 added; historical run outcomes remain tied to original reference",
+  "evidence": [
+    "docs/collaudi/evidenze/45971732140.json",
+    "docs/collaudi/evidenze/recuperi-45971732140.json",
+    "docs/collaudi/evidenze/regressione-6483b46.json"
+  ],
+  "verified_reference": {
+    "commit": "6483b46e189f348d3bf0daca1e12f627313ab05e",
+    "run_id": 45981604594,
+    "checks": 39,
+    "passed": 39
+  },
+  "semantic_review_initial_scope": {
+    "technology": "prime-abitazioni",
+    "field": "researchIntro",
+    "status": "reviewed_scoped_no_activation",
+    "consumers": [
+      "ProjectCenter.technologySheet -> technologyText (local catalog or shell fallback) -> researchNarrative (zero progress, fallback for missing later text) -> researchCard escaped paragraph",
+      "MioCivShell.technologyText: dynamic lookup, no numerical interpretation",
+      "Atlante 061-part.jsfrag: editor field, validation, defaults/import/export",
+      "Game 190-atlaspersistentlibrary.jsfrag: catalog validation, normalization, synchronization and persistence as text"
+    ],
+    "evidence": [
+      "Archived compiled valid/empty mutation; EFG P2 rejects empty text",
+      "User-reported exact independent DOM observation: La comunità osserva nuove possibilità per migliorare i propri ripari. Original restored."
+    ],
+    "limit": "Independent three-candidate DOM oracle implemented; actual CI evidence pending. No equivalence or adaptive exclusion authorization.",
+    "automated_oracle": {
+      "command": "python3 docs/collaudi/certifica-differenziale.py --out <evidence> --verify-l1-dom",
+      "artifact": "certificazione-l1-dom.json",
+      "status": "implemented_pending_ci",
+      "scope": "baseline, positive literal and empty negative; later phases unchanged; nonmutating consultation"
+    }
+  }
+}

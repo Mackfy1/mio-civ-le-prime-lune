@@ -74,7 +74,7 @@ function productionDirectiveControls(r=null){
  if(!SaltEvaporationEngine.source(r))return '<h4 class="mc-directive-heading">Sale per evaporazione</h4><p>Nessuna fonte salmastra riconosciuta utilizzabile in questo campo.</p>';
  const x=saltProductionStatus(r),b=x.b,recipes=SaltEvaporationEngine.productionMethods;
  const remaining=!b?recipes.sole.work:b.phase==='preparation'?Math.max(0,recipes.sole.work-(b.preparationWork||0)):b.phase==='heating'?Math.max(0,recipes.fuoco.work-recipes.sole.work-(b.heatingWork||0)):b.phase==='collection'?Math.max(0,recipes.sole.collection-(b.collectionWork||0)):b.phase==='waiting'?0:null;
- return controls+'<p><strong>'+esc(x.status)+'</strong> · '+esc(x.reason)+'</p>'+(b?'<p>Fase: '+esc(({preparation:'preparazione',heating:'riscaldamento',waiting:'attesa del sole',collection:'raccolta'})[b.phase]||'lotto impegnato')+'. Il lotto in corso mantiene il metodo '+(b.method==='fuoco'?'con il fuoco':'al sole')+' e i progressi già compiuti.</p>':'')+'<p>Scorta di sale: '+fmt(r.salt||0,3)+' · prodotto nell’ultima alba: '+fmt(x.last.saltEvaporation?.produced||0,3)+'.</p>'+(S.settings.technical||S.devMode?'<p class="option-desc">Lavoro residuo della fase: '+(remaining===null?'non registrato':fmt(remaining,2))+' · quota produttiva ultima alba: '+(x.quota===null?'non registrata':fmt(x.quota,2))+'.</p>':'<p class="option-desc">Ogni fase richiede lavoro effettivo; l’attesa al sole non trattiene lavoratori.</p>');
+ return controls+'<p><strong>'+esc(x.status)+'</strong> · '+esc(x.reason)+'</p>'+(b?'<p>Fase: '+esc(({preparation:'preparazione',heating:'riscaldamento',waiting:'attesa del sole',collection:'raccolta'})[b.phase]||'lotto impegnato')+'. Il lotto in corso mantiene il metodo '+(b.method==='fuoco'?'con il fuoco':'al sole')+' e i progressi già compiuti.</p>':'')+'<p>Scorta di sale: '+fmt(r.salt||0,3)+' · prodotto nell’ultima alba: '+fmt(x.last.saltEvaporation?.produced||0,3)+'.</p>'+(S.settings.technical?'<p class="option-desc">Lavoro residuo della fase: '+(remaining===null?'non registrato':fmt(remaining,2))+' · quota produttiva ultima alba: '+(x.quota===null?'non registrata':fmt(x.quota,2))+'.</p>':'<p class="option-desc">Ogni fase richiede lavoro effettivo; l’attesa al sole non trattiene lavoratori.</p>');
 }
 function knownDirectiveSpecies(r=null){
  const regions=r?[r]:Object.values(S.regions);
@@ -133,11 +133,24 @@ function professionInternalControls(kind,r=null){
  if(kind==='pesca')return r?'<p>'+((r.knowledge?.acqua?.level||0)>=2?'Disponibilità acquatica: '+(['assente','limitata o stagionale','presente','abbondante'][FishingEngine.waterLevel(EXCEL_REGION_MODEL.regions[r.id])]||'da verificare')+'.':'Disponibilità acquatica non ancora accertata.')+' Cibo dalla pesca nell’ultima alba: '+fmt(c.last?.fish||0,2)+'.</p>':'<p>La pesca usa il lavoro della professione. Non sono previste priorità per specie o metodi di pesca.</p>';
  return '';
 }
+function directiveTechnicalRecord(kind,region){
+ if(!S.settings.technical)return '';
+ const last=region.civ?.last;
+ const data=Number.isInteger(last?.lastAlba)?{
+  alba:last.lastAlba,priorità:last.workPlan?.priorities?.[kind],lavoroAssegnato:last.workPlan?.planned?.[kind],
+  lavoroSvolto:last.workByActivity?.[kind],
+  coorti:last.workPlan?.cohorts?.filter(row=>Number(row.jobs?.[kind])>0).map(row=>({gruppo:row.band,lavoro:row.jobs[kind]})),
+  ...(kind==='costruzione'?{costruzione:last.constructionDetails}:{}),
+  ...(kind==='produzione'?{produzioneSale:last.saltEvaporation}:{}),
+  ...(kind==='artigianato'?{attrezzature:last.equipment,esperimenti:last.experimentation}:{})
+ }:null;
+ return ProjectCenter.technicalRecord('Lavoro registrato nell’ultima alba',data);
+}
 function showUnifiedDirective(kind,opened=[]){
  if(!allowedActions().includes(kind)){announce('Professione non ancora conosciuta.');return;}
  const title=ACTIVITIES[kind]?.[0]||kind;
  const global='<section><h3>Direttive generali</h3><p>Priorità generale della professione: '+(S.priorities[kind]||'-')+'. Si modifica nel pannello Lavori; questi controlli regolano il lavoro già assegnato.</p>'+professionInternalControls(kind)+'</section>';
- const regions=Object.values(S.regions).filter(r=>r.pop>0).map(r=>'<details class="region-block mc-region-details '+(kind==='produzione'?'mc-salt-production':'')+'" data-directive-region="'+r.id+'" '+(opened.includes(r.id)?'open':'')+'><summary>'+esc(displayName(r.id))+'</summary><p>Priorità effettiva della professione: '+(effectivePriorities(r.id)[kind]||'-')+'. Le eccezioni lavorative si modificano nelle direttive territoriali. Ogni voce Generale segue dinamicamente la direttiva superiore.</p>'+professionInternalControls(kind,r)+'</details>').join('');
+ const regions=Object.values(S.regions).filter(r=>r.pop>0).map(r=>'<details class="region-block mc-region-details '+(kind==='produzione'?'mc-salt-production':'')+'" data-directive-region="'+r.id+'" '+(opened.includes(r.id)?'open':'')+'><summary>'+esc(displayName(r.id))+'</summary><p>Priorità effettiva della professione: '+(effectivePriorities(r.id)[kind]||'-')+'. Le eccezioni lavorative si modificano nelle direttive territoriali. Ogni voce Generale segue dinamicamente la direttiva superiore.</p>'+professionInternalControls(kind,r)+directiveTechnicalRecord(kind,r)+'</details>').join('');
  openModal(modalShell('DIRETTIVA · '+title.toUpperCase(),title,'<div data-unified-directive="'+kind+'">'+global+'<h3>Direttive regionali</h3><p class="mc-directive-legend"><strong>↳</strong> segue la direttiva generale · <strong>–</strong> disattiva · <strong>1–4</strong> priorità locali.</p>'+regions+'</div><button class="btn-main" data-close="1">Conferma</button>'));
 }
 function refreshUnifiedDirective(kind){
@@ -502,6 +515,15 @@ function expeditionEventLocationMarkup(p){
    <div class="region-data"><span>Fase della spedizione</span><strong>${esc(expPhaseName(phase))}</strong></div>
    ${destination}</div>`;
 }
+function eventTechnicalRecord(event){
+ if(!S.settings.technical)return '';
+ const entry=S.unifiedCatalog?.events?.find(row=>row.id===S.pending?.eventId);
+ if(!entry||(!event&&!ProjectCenter.record(S.pending)&&!EventLab.technologyNotice(entry)))return '';
+ return ProjectCenter.technicalRecord('Condizioni ed effetti dell’evento',{
+  id:entry.id,condizioni:entry.conditions,effetti:entry.actions,
+  scelte:entry.choices?.map(choice=>({id:choice.id,condizioni:choice.conditions,effetti:choice.actions}))
+ });
+}
 function modalEvent(){
  if(!S.pending)return;
  if(S.pending.kind==='registry-discovery'){
@@ -512,7 +534,8 @@ function modalEvent(){
   const narrative=String(ev.text).split(/\n\s*\n/).map(t=>`<p>${esc(t)}</p>`).join('');
   const observation=S.pending.information?.delivery==='chronicle'||S.pending.eventId==='agri-germinazione-osservata';
   const kicker=observation?'OSSERVAZIONE · EVOLUZIONE TECNOLOGICA':['salatura-alimenti-esito','sale-residuo-prove'].includes(S.pending.eventId)?'IL RISULTATO DELLA PROVA':'UNA SCOPERTA DEL POPOLO';
-  const h=modalShell(kicker,ev.title,`<div class="belief-narrative">${narrative}</div><div class="modal-rule"></div><p class="option-desc">Il tempo rimane sospeso fino alla presa visione.</p><div class="modal-actions"><button type="button" class="btn-main" data-ack-discovery="1">Continua</button></div>`);
+  const discovery=ProjectCenter.discoveryPresentation(S.pending);
+  const h=modalShell(kicker,ev.title,`<div class="belief-narrative">${narrative}</div>${ProjectCenter.discoveryMarkup(discovery)}${eventTechnicalRecord(true)}<div class="modal-rule"></div><p class="option-desc">Il tempo rimane sospeso fino alla presa visione.</p><div class="modal-actions">${discovery?.route?`<button type="button" class="btn-outline" data-discovery-navigate="1">Vai a ${esc(discovery.route.label)}</button>`:''}<button type="button" class="btn-main" data-ack-discovery="1">Continua</button></div>`);
   openModal(h,'event');return;
  }
 
@@ -548,16 +571,20 @@ function modalEvent(){
  const foodChoices=['pari','giovani','adulti','fragili'];
  const foodOverrides=S.pending.kind==='social'&&S.pending.eventId==='food-rights'?(S.unifiedCatalog?.events?.find(e=>e.id==='primo-boccone')?.foodChoiceRules||{}):null;
  const technology=ProjectCenter.record(S.pending);
- const sharedFood=technology&&ProjectCenter.sharedSampleEvent(ev.id);
- const available=technology?new Set(EventLab.availableChoices(technology).map(c=>c.id)):null;
- const closingMessage=technology?'Prima di avviare una prova, la comunità verifica che siano disponibili le risorse necessarie.':closing;
- const h=modalShell(kicker,ev.title,`${location}${narrative}<div class="modal-rule"></div>${sharedFood?ProjectCenter.sharedSampleControl(S.pending):''}${ev.choices.map(([title,desc,choiceId,detail],i)=>{if(available&&!available.has(choiceId))return '';const costs=technology?ProjectCenter.plannedCostDetails(S.pending,choiceId):'';const originalRule=foodOverrides?foodChoices[i]:null;const actualRule=originalRule?(foodOverrides[originalRule]??originalRule):null;const actualNotice=actualRule?`<span class="choice-tech">Regola alimentare effettiva: ${esc(FoodDistributionEngine.label(actualRule))}. ${esc(FoodDistributionEngine.RULES[actualRule].description)}</span>`:'';return `<button class="modal-choice${technology?' mc-tech-choice':''}" data-choice="${i}"><strong>${esc(title)}</strong><span>${esc(desc)}</span>${actualNotice}${S.settings.technical&&detail?`<span class="choice-tech">${esc(detail)}</span>`:'' }${costs}</button>`+(technology&&!sharedFood?ProjectCenter.sampleControl(S.pending,choiceId,i):'');}).join('')}${available&&available.size<ev.choices.length?'<p class="option-desc">Altre possibilità non sono attualmente praticabili.</p>':''}${closingMessage?'<p class="option-desc">'+esc(closingMessage)+'</p>':''}<p class="option-desc">Il tempo rimane sospeso fino alla tua decisione.</p>${SuspendedTrials.enabled(S.pending)?'<div class="modal-actions"><button type="button" class="btn-outline" data-trial-defer="1">'+(technology?'Rimanda evento':'Rimanda una prova di questo evento')+'</button></div>':''}`);
+ const informationOnly=technology&&EventLab.resultInformationOnly(technology,S.pending);
+ const availableChoices=technology?EventLab.availableChoices(technology,S.pending):[];
+ const hasTrial=availableChoices.some(c=>c.actions.some(a=>['technology.attempt.start','salt.experiment.start'].includes(a.op)));
+ const sharedFood=hasTrial&&ProjectCenter.sharedSampleEvent(ev.id);
+ const available=technology?new Set(availableChoices.map(c=>c.id)):null;
+ const closingMessage=hasTrial?'Prima di avviare una prova, la comunità verifica che siano disponibili le risorse necessarie.':closing;
+ const h=modalShell(informationOnly?'IL RISULTATO DELLA PROVA':kicker,ev.title,`${location}${narrative}<div class="modal-rule"></div>${sharedFood?ProjectCenter.sharedSampleControl(S.pending):''}${ev.choices.map(([title,desc,choiceId,detail],i)=>{if(available&&!available.has(choiceId))return '';if(informationOnly)return `<div class="modal-actions"><button type="button" class="btn-main" data-choice="${i}">Continua</button></div>`;const costs=technology?ProjectCenter.plannedCostDetails(S.pending,choiceId):'';const originalRule=foodOverrides?foodChoices[i]:null;const actualRule=originalRule?(foodOverrides[originalRule]??originalRule):null;const actualNotice=actualRule?`<span class="choice-tech">Regola alimentare effettiva: ${esc(FoodDistributionEngine.label(actualRule))}. ${esc(FoodDistributionEngine.RULES[actualRule].description)}</span>`:'';return `<button class="modal-choice${technology?' mc-tech-choice':''}" data-choice="${i}"><strong>${esc(title)}</strong><span>${esc(desc)}</span>${actualNotice}${S.settings.technical&&detail?`<span class="choice-tech">${esc(detail)}</span>`:'' }${costs}</button>`+(technology&&!sharedFood?ProjectCenter.sampleControl(S.pending,choiceId,i):'');}).join('')}${!informationOnly&&available&&available.size<ev.choices.length?'<p class="option-desc">Altre possibilità non sono attualmente praticabili.</p>':''}${eventTechnicalRecord(false)}${closingMessage?'<p class="option-desc">'+esc(closingMessage)+'</p>':''}${informationOnly?'':'<p class="option-desc">Il tempo rimane sospeso fino alla tua decisione.</p>'}${SuspendedTrials.enabled(S.pending)?'<div class="modal-actions"><button type="button" class="btn-outline" data-trial-defer="1">'+(technology?'Rimanda evento':'Rimanda una prova di questo evento')+'</button></div>':''}`);
  openModal(h,'event');
 }
 function acknowledgeDiscovery(lease=null){return PersistenceFlow.sync(acknowledgeDiscoveryFlow(lease));}
-async function acknowledgeDiscoveryAsync(lease=null){const result=await Operations.async('conferma-scoperta-asincrona',owner=>PersistenceFlow.run(acknowledgeDiscoveryFlow(owner),owner),lease);if(result!==false&&!S.pending)window.parent.MioCivShell?.gameDecisionResolved?.();return result;}
-function* acknowledgeDiscoveryFlow(lease=null){if(SaveManager.status().blocked)return false;
+async function acknowledgeDiscoveryAsync(lease=null,navigation=null){const result=await Operations.async('conferma-scoperta-asincrona',owner=>PersistenceFlow.run(acknowledgeDiscoveryFlow(owner,navigation),owner),lease);if(result!==false&&!S.pending)window.parent.MioCivShell?.gameDecisionResolved?.();return result;}
+function* acknowledgeDiscoveryFlow(lease=null,navigation=null){if(SaveManager.status().blocked)return false;
  const p=S.pending;if(p?.kind!=='registry-discovery')return false;
+ const route=navigation||(ui.discoveryNavigation?.nextKey===p.occurrenceKey?ui.discoveryNavigation.route:null);
  const e=S.unifiedCatalog?.events?.find(x=>x.id===p.eventId);
  const r=S.eventLab?.ledger?.[p.ledgerId];
  if(!EventLab.informationValid(S,p))return false;
@@ -568,9 +595,11 @@ function* acknowledgeDiscoveryFlow(lease=null){if(SaveManager.status().blocked)r
  next.pending=null;EventLab.promoteInformation(next);
  if(!(yield {state:next,operation:'discovery-acknowledgement'}))return false;
  S=next;
- if(S.pending){renderAll();modalEvent();return true;}
+ ui.discoveryNavigation=null;
+ if(S.pending){if(route&&S.pending.kind==='registry-discovery')ui.discoveryNavigation={route,nextKey:S.pending.occurrenceKey};renderAll();modalEvent();return true;}
  const speed=ui.previousSpeed??0;ui.previousSpeed=null;
  ui.modal=null;$('overlay').hidden=true;$('closeModal').hidden=false;renderAll();
+ if(route&&ProjectCenter.navigate(route,true)){if(speed>0&&ui.modal){ui.previousSpeed=speed;ui.resumeOnClose=true;}else if(speed>0)setSpeed(speed,lease);return true;}
  if(speed>0)setSpeed(speed,lease);
  return true;
 }

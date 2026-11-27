@@ -12,6 +12,8 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 from browser_operation_wait import OPERATION_WAIT_JS
+from test_diario01 import verify_diary
+from test_ricerca01_coda import verify_deposits, verify_travel
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / json.loads((ROOT / 'manifest.json').read_text())['output']
@@ -20,6 +22,7 @@ EVENT = 'cucitura-pelli-primo-tentativo'
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--matrix', type=Path, help='Scrive la matrice Markdown verificata')
+parser.add_argument('--matrix-only', action='store_true', help='Verifica inventario e contratti della matrice senza simulazioni; non certifica attivazioni E2E')
 args = parser.parse_args()
 
 
@@ -361,6 +364,16 @@ with serve_candidate() as server, sync_playwright() as playwright:
         }finally{S=live;WorldGen.install(live.world);}
     }""")
     assert snapshot['unchanged']
+    if args.matrix_only:
+        # The historical matrix's E2E marks are declarations, not newly executed cases.
+        # Avoid exporting a report that would imply the replay occurred.
+        if args.matrix:
+            parser.error('--matrix-only cannot publish E2E matrix; use full run for that report')
+        coverage_matrix(snapshot['events'])
+        assert not errors,errors
+        print('PASS MATRIX_ONLY: inventory, conditions and declared coverage; no E2E replay',flush=True)
+        browser.close()
+        raise SystemExit(0)
     game.evaluate('MioCivEventTestV5.prepare('+json.dumps(EVENT)+",'prepare')")
     page.set_viewport_size({'width': 390, 'height': 780})
     mode=game.locator('#devScenarioMode')
@@ -1106,7 +1119,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     confirmed=reload_chain()
     assert confirmed['chain']['phase']=='confirmed' and all(a['reviewed'] for a in confirmed['tracks']['attempts'])
     assert game.evaluate("S.eventLab.preservationResumeDay===S.day+20")
-    assert game.evaluate("ProjectCenter.compare('0','1').includes('Osservazioni presenti solo in questa prova')")
+    assert game.evaluate("ProjectCenter.compare('0','1').includes('Osservazioni comuni') && ProjectCenter.compare('0','1').includes('Osservazioni specifiche')")
     assert not game.evaluate("""(async()=>{return ((await MioCivEventTestV5.openChainDecisionAsync()).ok);})()""")  # stessa alba
     next_event=game.evaluate("""async id => {
       for(let i=0;i<8;i++){
@@ -1678,247 +1691,8 @@ with serve_candidate() as server, sync_playwright() as playwright:
     game=page.frame(name='gameFrame')
     assert game and game.evaluate("JSON.stringify([devRegion().foodLots,S.devResourceLog])")==resources_before
     print('PASS Gestione risorse DEV, lotti distinti, qualità preservata e ricarica')
-    # Reconstruct the reported two attempts as a presentation fixture, then use the real Projects UI.
-    game.evaluate("""async () => {
-      const t='conservazione-alimenti',r=devRegion(),track=TechnologyAttemptEngine.ensure(r,t);
-      const base={status:'done',technology:t,actualDuration:7,workCompleted:0,workRequired:0,
-        cost:{wood:.8,fiber:.2,material:0,animal:0,food:.9},
-        environmentSnapshot:{temperatureC:19,relativeHumidityPct:72,precipitationMm:2},
-        observations:['smoke-change-observed'],reviewed:true};
-      track.attempts=[
-        {...base,id:'test-23',startedDay:16,completedDay:23,method:'sun-thin',outcome:'partial',sample:{category:'rootsTubers',quality:70}},
-        {...base,id:'test-30',startedDay:23,completedDay:30,method:'air',outcome:'useful',sample:{category:'freshPlants',quality:94}},
-        {id:'test-legacy',status:'done',technology:t,completedDay:17,reviewed:true},
-        {...base,id:'test-31',completedDay:31,method:'hearth-distant',sample:{category:'meat',quality:80},outcome:'poor',reviewed:false}
-      ];
-      track.lastAttemptReviewed=false;
-      S.devMode=false;
-      await saveAsync(true);
-    }""")
-    for width in (1280, 390):
-        page.set_viewport_size({'width': width, 'height': 780})
-        page=reload_candidate(page)
-        game=page.frame(name='gameFrame')
-        assert game
-        game.evaluate("mainMenuHide(); ProjectCenter.show('completed')")
-        game.get_by_text('Confronta due prove della stessa ricerca',exact=True).click()
-        first=game.locator('[data-project-compare="first"]')
-        second=game.locator('[data-project-compare="second"]')
-        first.select_option(label=next(x for x in first.locator('option').all_text_contents() if 'Alba 23' in x))
-        second.select_option(label=next(x for x in second.locator('option').all_text_contents() if 'Alba 30' in x))
-        comparison=game.locator('[data-project-comparison]')
-        table=comparison.locator('table')
-        assert table.locator('thead th').count()==3
-        # Il confronto per il giocatore mostra indizi narrativi, non la diagnostica
-        # numerica (durata, percentuali ambientali e quantità di risorse DEV).
-        for value in ['Sole, pezzi sottili','All’aria','Risultato parziale','Risultato utile',
-                      'Radici e tuberi','Frutti e vegetali','aria mite','pioggia',
-                      'è stata usata legna','sono state usate fibre']:
-            assert value in table.inner_text(),value
-        assert all(v not in table.inner_text() for v in ['7 albe','72% umidità','0 / 0'])
-        assert game.get_by_text('Risultato da esaminare',exact=True).count()==1
-        assert 'Tentativo inefficace' not in game.locator('#overlay').inner_text()
-        second.select_option(label=next(x for x in second.locator('option').all_text_contents() if 'Alba 17' in x))
-        assert 'Le condizioni non sono state annotate.' in table.inner_text()
-        if width==390:
-            assert comparison.locator('.mc-project-comparison').evaluate('e => e.clientWidth<e.scrollWidth && e.clientWidth<=innerWidth')
-    assert not errors,errors
-    print('PASS DIARIO-01, esiti distinti e salvataggio, tabella a 1280 e 390 px')
-    # Controlled stocks, real policy engine, real export/import and native storage.
-    treatment = game.evaluate("""async () => {
-      mainMenuHide();closeModal();
-      const r=devRegion();
-      r.foodLots=[];r.wood=1;
-      TechnologyEngine.discover('affumicatura');
-      FoodLotEngine.add(r,'gathering','rootsTubers',20,'fresh',null,{quality:85,damage:9});
-      FoodLotEngine.sync(r);
-      r.foodPreservation.rootsTubers='firePreserved';
-      r.storagePriorities=DedicatedStorageEngine.priorityOrder(['rootsTubers']);
-      const other=Object.values(S.regions).find(x=>x.id!==r.id&&x.pop===0);
-      const send=()=>deliverMigration({from:r.id,to:other.id,people:2,founding:true,started:S.day,
-        ageManifest:CivEngine.takePeople(r,2,'adult'),cargo:{},travelDays:1});
-      send();
-      if(other.pop!==2||other.foodPreservation.rootsTubers!=='firePreserved'||other.foodPreservation===r.foodPreservation)
-        throw Error('Eredità del campo assente');
-      if(other.storagePriorities[0]!=='rootsTubers'||other.storagePriorities===r.storagePriorities)
-        throw Error('Priorità della colonia non ereditata');
-      other.foodPreservation.rootsTubers='fresh';
-      other.storagePriorities=DedicatedStorageEngine.priorityOrder(['meat']);
-      send();
-      if(other.pop!==4||other.foodPreservation.rootsTubers!=='fresh'||other.storagePriorities[0]!=='meat')throw Error('Direttiva sovrascritta dai rinforzi');
-      const result=FoodLotEngine.preserveSurplus(r,100,S.settings,await EnvironmentEngine.read(S.environment,r.id),S);
-      showPolicies();
-      return {region:r.id,other:other.id,result,lots:r.foodLots,
-        applications:r.foodPreservationExperience.applications,observations:S.foodPreservationObservations};
-    }""")
-    assert treatment['result']['failed']==8
-    game.evaluate("() => {TechnologyEngine.discover('depositi-dedicati');showPolicies();document.getElementById('storagePriorityPanel').open=true;}")
-    game.locator('#storagePriorityRegion').select_option(treatment['region'])
-    assert 'protette' in game.locator('#storagePriorityPanel li').first.inner_text()
-    game.get_by_role('button',name='Abbassa la priorità di Radici e tuberi').click()
-    game.wait_for_function('!parent.MioCivOperations.status().busy')
-    assert game.evaluate("ids => S.regions[ids[0]].storagePriorities[0]==='fish' && S.regions[ids[1]].storagePriorities[0]==='meat'",
-                         [treatment['region'],treatment['other']])
-    game.locator('#storagePriorityRegion').select_option(treatment['other'])
-    assert 'Carne' in game.locator('#storagePriorityPanel li').first.inner_text()
-
-    game.evaluate("document.getElementById('policyFoodPreservation').open=true")
-    game.locator('#foodPreservationRegion').select_option(treatment['other'])
-    game.locator('#preserve-rootsTubers').select_option('firePreserved')
-    game.locator('#saveFoodPreservation').click()
-    game.wait_for_function('!parent.MioCivOperations.status().busy')
-    assert 'In attesa di alimenti' in game.locator('.region-block').filter(has=game.locator('#preserve-rootsTubers')).inner_text()
-    assert 'Trattamento fallito' in game.locator('.region-block').filter(has=game.locator('#preserve-rootsTubers')).inner_text()
-    game.locator('#preserve-rootsTubers').select_option('fresh')
-    game.locator('#saveFoodPreservation').click()
-    game.wait_for_function('!parent.MioCivOperations.status().busy')
-    assert game.evaluate("ids => S.regions[ids[0]].foodPreservation.rootsTubers==='firePreserved' && S.regions[ids[1]].foodPreservation.rootsTubers==='fresh'",
-                         [treatment['region'],treatment['other']])
-    assert any(lot.get('treated') and lot['method']=='fresh' for lot in treatment['lots'])
-    assert game.evaluate("""(async()=>{return (await saveAsync(true));})()""")
-    with page.expect_download() as downloaded:
-        game.evaluate("exportGame()")
-    exported = downloaded.value.path()
-    game.locator('#importFile').set_input_files(str(exported))
-    game.wait_for_function("document.getElementById('toast').textContent==='Partita importata correttamente.' && !Operations.status().busy")
-    page=reload_candidate(page)
-    game=page.frame(name='gameFrame')
-    assert game
-    persisted=game.evaluate("""id => ({lots:S.regions[id].foodLots,
-      applications:S.regions[id].foodPreservationExperience.applications,observations:S.foodPreservationObservations})""",treatment['region'])
-    assert persisted=={key:treatment[key] for key in ('lots','applications','observations')}
-    with page.expect_download() as downloaded_backup:
-        page.locator('#exportPortable').click()
-    backup_path=downloaded_backup.value.path()
-    game.evaluate("ids => S.regions[ids[1]].foodPreservation.rootsTubers='firePreserved'",
-                  [treatment['region'],treatment['other']])
-    game.evaluate("id => S.regions[id].storagePriorities=DedicatedStorageEngine.priorityOrder(['seedsGrains'])",treatment['other'])
-    assert game.evaluate("""(async()=>{return (await saveAsync(true));})()""")
-    with page.expect_event('framenavigated',predicate=lambda frame: frame==page.main_frame):
-        page.locator('#portableFile').set_input_files(str(backup_path))
-    page.wait_for_function("() => window.MioCivShell?.status().gameReady && window.MioCivShell?.status().editorReady && !window.MioCivOperations.status().busy",polling=100)
-    game=page.frame(name='gameFrame')
-    assert game
-    assert game.evaluate("ids => S.regions[ids[0]].foodPreservation.rootsTubers==='firePreserved' && S.regions[ids[1]].foodPreservation.rootsTubers==='fresh'",
-                         [treatment['region'],treatment['other']])
-    assert game.evaluate("() => S.foodPreservationObservations")==treatment['observations']
-    assert game.evaluate("ids => S.regions[ids[0]].storagePriorities[0]==='fish' && S.regions[ids[1]].storagePriorities[0]==='meat'",
-                         [treatment['region'],treatment['other']])
-    print('PASS RICERCA-01 depositi, modifica UI, colonie e ripristino delle priorità')
-
-    assert game.evaluate("""id => {
-      const r=S.regions[id], result=FoodLotEngine.preserveSurplus(r,100,S.settings,null,S);
-      return result.failed===12 && r.foodLots.every(lot=>lot.treated===true);
-    }""",treatment['region'])
-    print('PASS RICERCA-01, esportazione/importazione, ricarica e prosecuzione del trattamento')
-    journey=game.evaluate("""async () => {
-      mainMenuHide();closeModal();
-      const catalog=S.unifiedCatalog;
-      S=baseState('excel',null,'auto',40);S.unifiedCatalog=catalog;S.settings.technical=true;
-      const src=reg('r1'),dst=reg('r2');
-      dst.known=2;ensureKnowledge(dst).territorio.level=2;
-      src.foodLots=[];
-      FoodLotEngine.add(src,'hunting','meat',100,'firePreserved',null,{quality:75,damage:12});
-      FoodLotEngine.sync(src);
-      src.protectedFood=20;src.storagePriorities=DedicatedStorageEngine.priorityOrder(['meat']);
-      src.foodPreservation.meat='firePreserved';
-      ui.selected=dst.id;
-      showMovePeople(true,src.id);
-      document.querySelector('[data-cargo="food"]').value=30;
-      await confirmSettleAsync();
-      const savedSrc=reg(src.id);
-      const travel=S.migrations.at(-1);
-      if(!travel||savedSrc.food!==70||travel.cargo.food!==30||savedSrc.protectedFood!==20)
-        throw Error('Partenza non riconciliata: '+$('toast').textContent);
-      return {src:src.id,dst:dst.id,food:travel.cargo.food,need:moveFoodNeed(travel.people,travel.travelDays)};
-    }""")
-    assert journey['food']==30 and journey['need']<30
-    assert game.evaluate("""(async()=>{return (await saveAsync(true));})()""")
-    with page.expect_download() as travel_backup:
-        page.locator('#exportPortable').click()
-    game.evaluate("""(async()=>{S.migrations=[];return await saveAsync(true)
-})()""")
-    with page.expect_event('framenavigated',predicate=lambda frame: frame==page.main_frame):
-        page.locator('#portableFile').set_input_files(str(travel_backup.value.path()))
-    page.wait_for_function("() => window.MioCivShell?.status().gameReady && window.MioCivShell?.status().editorReady && !window.MioCivOperations.status().busy",polling=100)
-    game=page.frame(name='gameFrame')
-    assert game and game.evaluate("S.migrations.at(-1)?.foodManifest?.quantity===30")
-
-    with page.expect_download() as travel_export:
-        game.evaluate("exportGame()")
-    game.locator('#importFile').set_input_files(str(travel_export.value.path()))
-    game.wait_for_function("document.getElementById('toast').textContent==='Partita importata correttamente.' && !Operations.status().busy")
-    page=reload_candidate(page)
-    game=page.frame(name='gameFrame')
-    assert game
-    arrival=game.evaluate("""() => {
-      mainMenuHide();
-      const m=S.migrations.at(-1),src=reg(m.from),dst=reg(m.to);
-      const before=dst.food;
-      deliverMigration(m);
-      const amount=dst.food-before;
-      deliverMigration(m);
-      if(dst.food!==before+amount)throw Error('Doppia consegna');
-      S.migrations=S.migrations.filter(x=>!x.delivered);
-      return {amount,src:src.food,dst:dst.food,lots:dst.foodLots,bySource:dst.foodBySource,
-        byCategory:dst.foodByCategory,priority:dst.storagePriorities[0],policy:dst.foodPreservation.meat};
-    }""")
-    assert abs(arrival['amount']-(30-journey['need']))<1e-8 and arrival['src']==70
-    assert arrival['priority']=='meat' and arrival['policy']=='firePreserved'
-    assert all(l['treated'] and l['method']=='firePreserved' and l['quality']==75 and l['damage']==12 for l in arrival['lots'])
-    assert abs(arrival['bySource']['hunting']-arrival['dst'])<1e-8
-    assert abs(arrival['byCategory']['meat']-arrival['dst'])<1e-8
-    assert game.evaluate("""async () => {
-      const src=reg('r1'),dst=reg('r2'),opening=src.food,destOpening=dst.food;
-      ui.selected=src.id;showTransfer();
-      $('transferTo').value=dst.id;
-      document.querySelector('[data-cargo="food"]').value=10;
-      await confirmTransferAsync();
-      const savedSrc=reg(src.id),savedDst=reg(dst.id);
-      const t=S.transfers.at(-1);
-      if(!t||savedSrc.food!==opening-10)throw Error('Partenza del carico non riconciliata: '+$('toast').textContent);
-      const expected=Math.max(0,10-moveFoodNeed(t.carriers,transferTravelDays(t),2));
-      deliverTransfer(t);deliverTransfer(t);
-      return Math.abs(savedDst.food-destOpening-expected)<1e-8;
-    }""")
-    assert game.evaluate("""async () => {
-      const catalog=S.unifiedCatalog;
-      S=baseState('excel',null,'auto',40);S.unifiedCatalog=catalog;S.settings.technical=true;
-      const src=reg('r1'),target=Object.values(S.regions).find(r=>r.id!==src.id&&canExplore(r.id));
-      if(!target)throw Error('Nessuna rotta esplorativa nella fixture');
-      ui.selected=target.id;showExplore();
-      const opening=src.food;
-      src.protectedFood=opening;
-      await startExpeditionAsync();
-      if(S.expeditions.length||reg(src.id).food!==opening||reg(src.id).pop!==40)throw Error('Spedizione senza autorizzazione');
-      await releaseExpeditionFoodAsync();
-      await startExpeditionAsync();
-      const savedSrc=reg(src.id);
-      const e=S.expeditions.at(-1);
-      if(!e||!(e.food>0)||Math.abs(savedSrc.food+e.food-opening)>1e-8)throw Error('Prelievo spedizione');
-      const carried=e.food;
-      processExpeditionDay(e);
-      if(!(e.food<carried+(e.foraged||0)))throw Error('Consumo spedizione assente');
-      const beforeReturn=savedSrc.food;
-      resolveExpedition(e);
-      return savedSrc.food===beforeReturn&&Math.abs(savedSrc.food-savedSrc.foodLots.reduce((sum,l)=>sum+l.quantity,0))<1e-8;
-    }""")
-    assert game.evaluate("""async () => {
-      const catalog=S.unifiedCatalog;
-      S=baseState('excel',null,'auto',40);S.unifiedCatalog=catalog;S.settings.technical=true;
-      const src=reg('r1'),dst=reg('r2'),opening=src.food;
-      src.protectedFood=20;
-      ui.selected=src.id;showRelocateCamp();
-      $('relocateTo').value=dst.id;
-      document.querySelector('[data-cargo="food"]').value=30;
-      await confirmRelocateCampAsync();
-      const savedSrc=reg(src.id);
-      const m=S.migrations.at(-1);
-      if(!m||!m.total||savedSrc.pop!==0||savedSrc.food!==opening-30||savedSrc.protectedFood!==20)
-        throw Error('Migrazione totale non riconciliata: '+$('toast').textContent);
-      return m.cargo.food===30&&Math.abs(savedSrc.food-savedSrc.foodLots.reduce((sum,l)=>sum+l.quantity,0))<1e-8;
-    }""")
-    assert not errors,errors
-    print('PASS RICERCA-01 viaggi: partenza, esportazione/importazione, ricarica, colonia, consegna unica, spedizione e migrazione totale')
+    page,game=verify_diary(page,game,errors,reload_candidate)
+    page,game=verify_deposits(page,game,errors,reload_candidate)
+    page,game=verify_travel(page,game,errors,reload_candidate)
     coverage_matrix(snapshot['events'])
     browser.close()

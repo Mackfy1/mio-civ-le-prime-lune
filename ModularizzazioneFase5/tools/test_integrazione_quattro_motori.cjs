@@ -114,6 +114,13 @@ function verify(ok,message){assert(ok,message);assertions++;}
   const first=eventSource.indexOf(' informationValid(state,p){'),last=eventSource.indexOf(' registerPassiveInformation(',first);
   assert(first>=0&&last>first,'Contratto coda informativa EventLab');
   Object.assign(eventLab,vm.runInContext('({'+eventSource.slice(first,last)+'})',ctx));
+  // Use the canonical review predicates, not a stub that always permits deferral.
+  const reviewFirst=eventSource.indexOf(' resultReviewTechnology(e){');
+  const reviewLast=eventSource.indexOf(' foodDiscoveryReady(',reviewFirst);
+  assert(reviewFirst>=0&&reviewLast>reviewFirst,'Contratto classificazione resoconto EventLab');
+  Object.assign(eventLab,vm.runInContext('({'+eventSource.slice(reviewFirst,reviewLast)+'})',ctx));
+  assert.equal(eventLab.resultReviewTechnology(event),null,'fixture decision is not a review result');
+  assert.equal(eventLab.resultInformationOnly(event,pending),false,'ordinary deferrable decision');
   const suspended=load(ctx,'197-suspendedtrials.jsfrag','SuspendedTrials');
   const project=load(ctx,'198-projectcenter.jsfrag','ProjectCenter');
   ctx.S.activeProjects=[{...pending}];ctx.S.pending=null;

@@ -112,7 +112,7 @@ function showInfo(kind){const count=populations();let intro='',title='',data='';
  const knownSalt=x=>x.salt>0||x.r.ecology?.deposits?.sale?.scoperto,knownClay=x=>x.clay>0||ClayEngine.known(x.r,EXCEL_REGION_MODEL.regions[x.r.id]),knownStone=x=>x.stone>0||StoneEngine.known(x.r,EXCEL_REGION_MODEL.regions[x.r.id]);
  const base=x=>`<div class="mc-material-base"><div class="region-data"><span><strong>Materiali di base</strong></span><strong>${fmt(x.total,2)}</strong></div><div class="region-data mc-material-sub"><span>Materiali comuni</span><strong>${fmt(x.ordinary,2)}</strong></div><div class="region-data mc-material-sub"><span>Materiali di origine animale</span><strong>${fmt(x.animal,2)}</strong></div></div>`;
  const stock=(name,n,digits=2)=>`<div class="region-data"><span>${name}</span><strong>${fmt(n,digits)}</strong></div>`;
- data=`<p>Le scorte appartengono ai singoli territori. I materiali di base comprendono comuni e animali; le altre scorte sono distinte.</p><section class="mc-stock-overview" aria-label="Scorte aggregate di tutti i territori">${base(sums)}<h3>Altre scorte · tutti i territori</h3><div class="mc-metrics">${MetricsEngine.indicator('Legname',fmt(sums.wood,2))}${items.some(knownSalt)?MetricsEngine.indicator('Sale',fmt(sums.salt,3)):''}${items.some(knownClay)?MetricsEngine.indicator('Argilla',fmt(sums.clay,2)):''}${items.some(knownStone)?MetricsEngine.indicator('Pietra',fmt(sums.stone,2)):''}</div></section>${items.filter(x=>x.r.pop>0||x.total>0||x.wood>0||x.salt>0||x.clay>0||x.stone>0).map(x=>`<div class="region-block"><h3>${esc(displayName(x.r.id))}</h3>${base(x)}<h4>Altre scorte</h4>${stock('Legname',x.wood)}${knownSalt(x)?stock('Sale',x.salt,3):''}${knownClay(x)?stock('Argilla',x.clay):''}${knownStone(x)?stock('Pietra',x.stone):''}</div>`).join('')||'<p>Non risultano scorte disponibili.</p>'}`;
+ data=`<p>Le scorte appartengono ai singoli territori. I materiali di base comprendono comuni e animali; le altre scorte sono distinte.</p><section class="mc-stock-overview" aria-label="Scorte aggregate di tutti i territori">${base(sums)}<h3>Altre scorte · tutti i territori</h3><div class="mc-metrics">${MetricsEngine.indicator('Legname',fmt(sums.wood,2))}${items.some(knownSalt)?MetricsEngine.indicator('Sale',fmt(sums.salt,3)):''}${items.some(knownClay)?MetricsEngine.indicator('Argilla',fmt(sums.clay,2)):''}${items.some(knownStone)?MetricsEngine.indicator('Pietra',fmt(sums.stone,2)):''}</div></section>${items.filter(x=>x.r.pop>0||x.total>0||x.wood>0||x.salt>0||x.clay>0||x.stone>0).map(x=>`<div class="region-block" data-research-stock="${esc(x.r.id)}"><h3>${esc(displayName(x.r.id))}</h3>${base(x)}<h4>Altre scorte</h4>${stock('Legname',x.wood)}${knownSalt(x)?stock('Sale',x.salt,3):''}${knownClay(x)?stock('Argilla',x.clay):''}${knownStone(x)?stock('Pietra',x.stone):''}</div>`).join('')||'<p>Non risultano scorte disponibili.</p>'}`;
  }else if(kind==='food'){
  intro='IL SOSTENTAMENTO';title='Le provviste della civiltà';
  const rows=Object.values(S.regions).filter(r=>r.pop>0).map(r=>{FoodCompositionEngine.ensure(r);return `<div class="region-data"><span>${esc(displayName(r.id))}</span><strong>${S.settings.technical?`${fmt(r.food,1)} unità · ${fmt(r.food/(CivEngine.ration(CivEngine.ensure(r))||1),1)} giorni`:localFoodStatus(r)+' · '+localFoodAutonomy(r).toLowerCase()+' autonomia'}</strong></div>`;}).join('');
@@ -188,23 +188,24 @@ function developerTargetReport(){
   (target.status==='activated'?'':'<p>Puoi correggere la configurazione in un nuovo scenario o proseguire naturalmente.</p>')+'</section>';
 }
 function developerChainPanel(){
+ const technical=!!S.settings?.technical;
  const chain=window.MioCivEventTestV5?.chainStatus();
  if(!chain)return '';
  const advanceBlock=chain.ordinary?window.MioCivEventTestV5.ordinaryAdvanceBlock():null;
  const labels={'research-active':'Ricerca progressiva autorizzata','research-paused':'Ricerca disponibile, non autorizzata o sospesa','awaiting-start':'In attesa della scelta iniziale',active:'Tentativo attivo',
   'done-unreviewed':'Esito da esaminare','done-reviewed':'Esito esaminato',confirmed:'Metodo confermato',discovered:'Tecnologia acquisita'};
- return '<section class="notice"><h3>Catena tecnologica DEV</h3><p>'+esc(labels[chain.phase])+'</p><p>Ingresso: '+esc(chain.entry)+
+ return '<section class="notice"><h3>Catena tecnologica DEV</h3><p>'+esc(labels[chain.phase])+'</p><p>'+(technical?'Ingresso: '+esc(chain.entry):'')+
   (chain.regionId?' · Campo: '+esc(displayName(chain.regionId)):'')+
-  (chain.lastMethod?' · Metodo: '+esc(chain.lastMethod):'')+(chain.lastOutcome?' · Esito: '+esc(chain.lastOutcome):'')+'</p>'+
+  (technical&&chain.lastMethod?' · Metodo: '+esc(chain.lastMethod):'')+(technical&&chain.lastOutcome?' · Esito: '+esc(chain.lastOutcome):'')+'</p>'+
   (chain.instruction?'<p>'+esc(chain.instruction)+'</p>':'')+
-  (chain.detail?'<p>'+esc(chain.detail)+'</p>':'')+
+  (technical&&chain.detail?'<p>'+esc(chain.detail)+'</p>':'')+
   (chain.ordinary?'<p>'+esc((chain.seeds||[]).filter(s=>s.amount>0||s.reproduction).map(s=>
     (BotanicalSpeciesCatalog[s.id]?.name||s.id)+': '+fmt(s.amount,2)+' semi'+(s.reproduction?' · riproduzione nota':'')).join(' · '))+'</p>'+
-   (chain.weather?'<p>'+esc(chain.weather.temperatureC)+' °C · umidità '+esc(chain.weather.relativeHumidityPct)+'%</p>':'')+
+   (technical&&chain.weather?'<p>'+esc(chain.weather.temperatureC)+' °C · umidità '+esc(chain.weather.relativeHumidityPct)+'%</p>':'')+
    (chain.fields||[]).map(f=>'<p>'+esc(f.name)+' · '+esc(f.age)+'/'+esc(f.growth)+' albe · '+esc(f.harvestSeason)+
-    ' · Pressione '+fmt(f.pressure*100,0)+'% · Cura '+fmt(f.careWork||0,2)+' / '+fmt(f.careRequired||0,2)+'</p>').join('')+
-   (chain.jobs||[]).map(j=>'<p>Intervento '+esc(j.mode)+' · lavoro '+fmt(j.work,2)+' / '+fmt(j.required,2)+'</p>').join('')+
-   (chain.missing?.length?'<details><summary>Requisiti ancora mancanti per il bersaglio</summary><ul>'+
+    (technical?' · Pressione '+fmt(f.pressure*100,0)+'% · Cura '+fmt(f.careWork||0,2)+' / '+fmt(f.careRequired||0,2):'')+'</p>').join('')+
+   (technical?chain.jobs||[]:[]).map(j=>'<p>Intervento '+esc(j.mode)+' · lavoro '+fmt(j.work,2)+' / '+fmt(j.required,2)+'</p>').join('')+
+   (technical&&chain.missing?.length?'<details><summary>Requisiti ancora mancanti per il bersaglio</summary><ul>'+
     chain.missing.map(x=>'<li>'+esc(x.label)+' · '+esc(JSON.stringify(x.actual??null))+' / '+
       esc(JSON.stringify(x.required??null))+'</li>').join('')+'</ul></details>':'')+
    '<button class="btn-outline" id="devAdvanceOrdinary" '+(advanceBlock?'disabled aria-describedby="devOrdinaryAdvanceReason"':'')+'>Avanza fino a sette albe ordinarie</button> '+
@@ -292,7 +293,9 @@ function* applyDevResourceFlow(){
   const key=$('devResourceStock').value;
   if(!Object.hasOwn(devStockLabels,key)||!['add','remove','set'].includes(operation))return 'Scorta non valida.';
   before=devStockValue(r,key);label=devStockLabels[key];
-  after=operation==='add'?before+amount:operation==='remove'?before-amount:amount;
+  // L'operatore può svuotare la scorta usando esattamente il valore mostrato.
+  const displayed=Number(fmt(before,2).replaceAll('.','').replace(',','.'));
+  after=operation==='add'?before+amount:operation==='remove'?(amount>0&&amount===displayed?0:before-amount):amount;
   if(after<0||after>100000)return 'Quantità non disponibile o fuori limite.';
   if(key==='material')r.material=after+(r.animalMaterial||0);
   else if(key==='animalMaterial'){r.material=devStockValue(r,'material')+after;r.animalMaterial=after;}
@@ -318,7 +321,7 @@ function devControls(resourceRegion){
   return `<div class="check-row"><span>${esc(def.name)}</span><button class="btn-outline" style="width:auto" data-dev-tech="${esc(id)}">${t.discovered?'Scoperta':'Sblocca'}</button></div>`;
  }).join('');
  const abilities=SkillsEngine.keys.map(k=>`<label>${esc(k)} <input class="modal-input" type="number" min="0" max="100" step="1" data-dev-skill="${esc(k)}" value="${Math.round(c.skills[k])}"></label>`).join('');
- const fieldRows=Object.entries(TerritorialCrops.ensure(r)).map(([id,f])=>`<p class="option-desc">${esc(BotanicalSpeciesCatalog[id]?.name||id)} · ${f.age}/${TerritorialCrops.species[id].growthDays} albe · condizione ${Math.round(f.condition*100)}% · semi ${fmt(f.seeds,2)}</p>`).join('')||'<p class="option-desc">Nessun campo presente.</p>';
+ const fieldRows=Object.entries(TerritorialCrops.ensure(r)).map(([id,f])=>`<p class="option-desc">${esc(BotanicalSpeciesCatalog[id]?.name||id)} · ${f.age}/${TerritorialCrops.species[id].growthDays} albe${S.settings.technical?' · condizione '+Math.round(f.condition*100)+'%':''} · semi ${fmt(f.seeds,2)}</p>`).join('')||'<p class="option-desc">Nessun campo presente.</p>';
  const speciesOptions=Object.keys(TerritorialCrops.species).map(id=>`<option value="${esc(id)}">${esc(BotanicalSpeciesCatalog[id].name)}</option>`).join('');
  const botanical=Object.keys(TerritorialCrops.species).map(id=>{
   const k=BotanicalKnowledge.ensure(c)[id]||{};
@@ -326,7 +329,7 @@ function devControls(resourceRegion){
  }).join('');
  openModal(modalShell('PARTITA DI COLLAUDO','Strumenti sviluppatore',
  `<p>Regione abitata: <b>${esc(displayName(r.id))}</b>. Le modifiche usano i registri reali della partita e vengono salvate.</p>
- ${developerTargetReport()}${developerChainPanel()}<details><summary>Ricerca progressiva · diagnostica DEV</summary><pre>${esc(JSON.stringify({configuration:TechnologyEngine.progressive.configs,progress:TechnologyEngine.read("prime-abitazioni"),paid:TechnologyEngine.progressive.read("prime-abitazioni")},null,2))}</pre></details>${devResourcePanel(resourceRegion)}<h3>Botanica · conoscenze</h3>${botanical}
+ ${developerChainPanel()}${devResourcePanel(resourceRegion)}<h3>Botanica · conoscenze</h3>${botanical}
  <h3>Risorse per il test</h3><label>Specie</label><select class="modal-select" id="devSpecies">${speciesOptions}</select>
  <label>Semi identificati freschi da aggiungere alle scorte reali</label><input class="modal-input" id="devSeedAmount" type="number" min="0.1" step="1" value="100"/><button class="btn-outline" id="devAddSeeds">Aggiungi semi (DEV)</button>
  <h3>Campi sperimentali</h3>${fieldRows}<label>Semi da seminare</label><input class="modal-input" type="number" id="devSowAmount" min="0.1" step="1" value="50"/>

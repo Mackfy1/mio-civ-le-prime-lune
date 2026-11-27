@@ -239,25 +239,52 @@ const EventLab={
   for(const list of ['activeProjects','suspendedTrials'])
     state[list]=(state[list]||[]).filter(entry=>entry.occurrenceKey!==pending.occurrenceKey);
  },
- foodDiscoveryReady(e,state=S){
+ // Il risultato comune alle scelte viene comunicato con la registrazione atomica
+ // dell'evento. Le scelte successive non devono esaminarlo una seconda volta.
+ resultReviewTechnology(e){
+  const expected={'conservazione-alimenti-esito':'conservazione-alimenti',
+   'cucitura-pelli-esito':'cucitura-pelli','depositi-dedicati-secondo-tentativo':'depositi-dedicati'}[e?.id];
+  return expected&&e.delivery==='decision'&&e.choices.length&&e.choices.every(c=>
+   c.actions.filter(a=>a.op==='technology.attempt.review').length===1&&
+   c.actions[0]?.op==='technology.attempt.review'&&c.actions[0].technology===expected&&
+   !Object.hasOwn(c.actions[0],'delayDays'))?expected:null;
+ },
+ reviewedResult(p,e,state=S){
+  if(!p||p.eventId!==e?.id||p.reviewedResult?.occurrenceKey!==p.occurrenceKey)return null;
+  const ledger=state.eventLab?.ledger?.[p.ledgerId],result=p.reviewedResult;
+  if(ledger?.status!=='pending'||ledger.key!==p.occurrenceKey||result.technology!==this.resultReviewTechnology(e))return null;
+  const attempt=state.regions?.[result.regionId]?.technologyAttempts?.[result.technology]?.attempts?.find(a=>a.id===result.attemptId);
+  return attempt?.reviewed===true?result:null;
+ },
+ resultInformationOnly(e,p=S.pending){
+  if(!this.resultReviewTechnology(e))return false;
+  const choices=this.availableChoices(e,p);
+  return choices.length===1&&choices[0].actions.every(a=>a.op==='technology.attempt.review');
+ },
+ foodDiscoveryReady(e,state=S,p=state.pending){
+  const recorded=this.reviewedResult(p,e,state);
+  if(recorded)return recorded.discoveryReady===true;
   // Le due famiglie alimentari devono scoprire i metodi confermati prima
   // di avviare un altro campione, senza imporre al giocatore di fermarsi.
   const family=e?.id==='salatura-alimenti-esito'?'salatura-alimenti':
    e?.id==='conservazione-alimenti-esito'?'conservazione-alimenti':null;
   if(!family)return false;
-  const r=TechnologyAttemptEngine.focus(state,family),track=r&&TechnologyAttemptEngine.ensure(r,family);
+  const r=TechnologyAttemptEngine.focus(state,family),track=r&&TechnologyAttemptEngine.ensure(structuredClone(r),family);
   const last=track?.attempts?.at(-1),branch=last?.branch;
   return !!(last?.status==='done'&&track.lastAttemptReviewed===false&&branch&&
    track.confirmed?.[branch]===true&&!TechnologyEngine.known(branch,state));
  },
- availableChoices(e){
-  const discovering=this.foodDiscoveryReady(e);
+ availableChoices(e,p=S.pending){
+  const recorded=this.reviewedResult(p,e);
+  const discovering=this.foodDiscoveryReady(e,S,p);
   const fullyKnown=e.id==='salatura-alimenti-esito'?TechnologyEngine.known('salatura'):
    e.id==='conservazione-alimenti-esito'&&TechnologyAttemptEngine.preservationBranches.every(id=>TechnologyEngine.known(id));
   return e.choices.filter(choice=>(!discovering||choice.id==='rinviare')&&
    (!fullyKnown||choice.id==='rinviare')&&
+   (!recorded||!choice.actions.some(a=>a.op==='technology.attempt.start'&&TechnologyEngine.known(a.technology)))&&
    (!choice.when||choice.when.every(condition=>
-    UnifiedConditionBridge511.observe(condition,c=>UnifiedConditionBridge511.readGame(c)).pass)));
+    recorded&&condition.param==='regione.tentativo_tecnologico_metodo'&&condition.context===recorded.technology&&condition.compare==='eq'?
+     recorded.method===condition.value:UnifiedConditionBridge511.observe(condition,c=>UnifiedConditionBridge511.readGame(c)).pass)));
  },
   processDeferred(){return PersistenceFlow.sync(this.processDeferredFlow());},
  processDeferredAsync(lease=null,context=null){return Operations.async('processDeferred-asincrono',owner=>PersistenceFlow.run(this.processDeferredFlow(context?.manager||SaveManager),owner,context?.initialState||null,context),lease,false);},
@@ -309,6 +336,15 @@ const EventLab={
    // impediamo che un catalogo privo del prerequisito crei scelte irrisolvibili.
    const socialFormative=SocialEngine.normalize(S.social).formative;
    const allChoiceActions=(e.choices||[]).flatMap(choice=>choice.actions||[]);
+   // Una decisione rinviata continua a rappresentare la prossima prova della famiglia.
+   // Evita nuove proposte concorrenti, senza bloccare il consolidamento di conoscenze.
+   const suspendedFamilies=(S.suspendedTrials||[]).map(row=>{
+    const definition=pack.drafts.find(x=>x.id===row.eventId);
+    return this.reviewedResult(row.pending,definition)?.technology;
+   }).filter(Boolean);
+   if(allChoiceActions.some(a=>a.op==='technology.attempt.start'&&suspendedFamilies.includes(a.technology))){
+    rejected('Decisione sulla prossima prova già in sospeso.');continue;
+   }
    if(allChoiceActions.some(a=>a.op==='social.foreign.adopt')&&!socialFormative.collective){rejected('Organizzazione collettiva mancante.');continue;}
    if(allChoiceActions.some(a=>a.op==='social.collective.adopt')&&(!socialFormative.customs||!S.foodCustom?.decided)){rejected('Consuetudini o diritto alimentare mancanti.');continue;}
    if(e.id==='governo-fondazione'&&S.social?.formative?.institution){rejected('Istituzione già stabilita.');continue;}
@@ -367,7 +403,7 @@ const EventLab={
   const sacredContext=e.id==='origine-sacro'?SacredContext20.choose():null;
   const fieldTarget=(e.choices||[]).some(c=>(c.actions||[]).some(a=>a.op==='agriculture.intervention.plan'))?AgriculturalIntervention.selectTarget(S,e.conditions.some(c=>c.param==='civ.agri_water_soil_observed')):null;
   if((e.choices||[]).some(c=>(c.actions||[]).some(a=>a.op==='agriculture.intervention.plan'))&&!fieldTarget){rejected('Nessun campo agricolo idoneo.');return false;}
-  const preservationText=text=>{if(e.id==='sale-residuo-prove'){if(String(text)===String(e.title))return String(text);const r=SaltEvaporationEngine.main(S);return r?SaltEvaporationEngine.narrative(r):String(text);}if(e.id==='salatura-alimenti-esito')return String(text)===String(e.title)?String(text):ProjectCenter.saltResultNarrative(TechnologyAttemptEngine.focus(S,'salatura-alimenti'));if(!['conservazione-alimenti-esito','salatura-alimenti-esito'].includes(e.id))return String(text);const r=TechnologyAttemptEngine.focus(S,e.id==='salatura-alimenti-esito'?'salatura-alimenti':'conservazione-alimenti');const x=r?TechnologyAttemptEngine.preservationNarrative(r,e.id==='salatura-alimenti-esito'?'salatura-alimenti':'conservazione-alimenti'):{food:'un alimento',conditions:'le condizioni del luogo'};return String(text).replaceAll('{{alimento_prova}}',x.food).replaceAll('{{condizioni_prova}}',x.conditions).replaceAll('{{indizio_prova}}',r?TechnologyAttemptEngine.preservationClue(r,e.id==='salatura-alimenti-esito'?'salatura-alimenti':'conservazione-alimenti'):'Il cambiamento non è ancora chiaro.');};
+  const preservationText=text=>{if(e.id==='sale-residuo-prove'){if(String(text)===String(e.title))return String(text);const r=SaltEvaporationEngine.main(S);return r?SaltEvaporationEngine.narrative(r):String(text);}if(e.id==='salatura-alimenti-esito')return String(text)===String(e.title)?String(text):ProjectCenter.saltResultNarrative(TechnologyAttemptEngine.focus(S,'salatura-alimenti'));if(!['conservazione-alimenti-esito','salatura-alimenti-esito'].includes(e.id))return String(text);const r=TechnologyAttemptEngine.focus(S,e.id==='salatura-alimenti-esito'?'salatura-alimenti':'conservazione-alimenti');const x=r?TechnologyAttemptEngine.preservationNarrative(structuredClone(r),e.id==='salatura-alimenti-esito'?'salatura-alimenti':'conservazione-alimenti'):{food:'un alimento',conditions:'le condizioni del luogo'};return String(text).replaceAll('{{alimento_prova}}',x.food).replaceAll('{{condizioni_prova}}',x.conditions).replaceAll('{{indizio_prova}}',r?TechnologyAttemptEngine.preservationClue(structuredClone(r),e.id==='salatura-alimenti-esito'?'salatura-alimenti':'conservazione-alimenti'):'Il cambiamento non è ancora chiaro.');};
   const rendered=text=>preservationText(text).replaceAll('{{specie}}',speciesName||'').replaceAll('{{campo_regione}}',fieldTarget?displayName(fieldTarget.regionId):'').replaceAll('{{campo_specie}}',fieldTarget?fieldTarget.speciesId.replaceAll('-',' '):'');
   next.eventLab.lastActivationDay=S.day;
   if(e.id==='cucitura-pelli-primo-tentativo'){
@@ -406,6 +442,21 @@ const EventLab={
    next.pending={kind:'registry-lab',eventId:e.id,occurrenceKey:key,ledgerId,speciesName,variantId:variant?.id||null,sacredSpecies:sacred?.species||null,sacredRegionId:sacred?.regionId||null,sacredContext,fieldTarget};
    next.feed.unshift({id:'f'+next.day+'-'+(++next.iteration),type:'decisioni',title:rendered(selectedTitle),
     text:e.id==='primo-rito'?ReligiousEventText.apply(rendered(selectedText)):SacredContext20.compose(sacredContext,rendered(selectedText)),region:null,action:null,day:next.day,registryEventId:e.id,registrySpecies:speciesName,occurrenceKey:key});
+   const reviewTechnology=this.resultReviewTechnology(e);
+   if(e.projectCategory==='technology'&&!reviewTechnology){
+    const actions=e.choices.flatMap(c=>c.actions||[]),families=[...new Set(actions.filter(a=>a.op==='technology.attempt.start').map(a=>a.technology))];
+    const region=families.length===1?TechnologyAttemptEngine.focus(next,families[0]):actions.some(a=>a.op==='salt.experiment.start')?SaltEvaporationEngine.main(next):null;
+    if(region?.id)next.pending.regionId=region.id;
+   }
+   if(reviewTechnology){
+    const region=TechnologyAttemptEngine.focus(next,reviewTechnology),attempt=region?.technologyAttempts?.[reviewTechnology]?.attempts?.at(-1);
+    const discoveryReady=this.foodDiscoveryReady(e);
+    if(!attempt){rejected('Nessun risultato concluso da esaminare.');return false;}
+    const review=TechnologyAttemptEngine.review(next,reviewTechnology);
+    if(!review.ok){rejected(review.message);return false;}
+    next.pending.reviewedResult={occurrenceKey:key,technology:reviewTechnology,regionId:region.id,attemptId:attempt.id,
+     method:attempt.method,discoveryReady,title:next.feed[0].title,text:this.narrative(e,next.feed[0].text)};
+   }
    if(next.feed.length>180)next.feed.length=180;
   }else return false;
   // Le notifiche passive gia' ammissibili in questa alba non competono per un unico popup.
@@ -428,18 +479,22 @@ const EventLab={
   if(!e||!r||r.key!==p.occurrenceKey||r.status!=='pending')return null;
   if(!['decision','discovery'].includes(e.delivery))return null;
   const fieldText=v=>String(v).replaceAll('{{campo_regione}}',p.fieldTarget?displayName(p.fieldTarget.regionId):'').replaceAll('{{campo_specie}}',p.fieldTarget?(BotanicalKnowledge?.species?.[p.fieldTarget.speciesId]?.name||p.fieldTarget.speciesId.replaceAll('-',' ')):'');
-  const preservationText=v=>{if(e.id==='sale-residuo-prove'){if(String(v)===String(e.title))return String(v);const r=S.regions[p.saltRegionId]||SaltEvaporationEngine.main(S);return r?SaltEvaporationEngine.narrative(r,p.saltTrialId):String(v);}if(e.id==='salatura-alimenti-esito')return String(v)===String(e.title)?String(v):ProjectCenter.saltResultNarrative(TechnologyAttemptEngine.focus(S,'salatura-alimenti'));if(!['conservazione-alimenti-esito','salatura-alimenti-esito'].includes(e.id))return String(v);const r=TechnologyAttemptEngine.focus(S,e.id==='salatura-alimenti-esito'?'salatura-alimenti':'conservazione-alimenti');const x=r?TechnologyAttemptEngine.preservationNarrative(r,e.id==='salatura-alimenti-esito'?'salatura-alimenti':'conservazione-alimenti'):{food:'un alimento',conditions:'le condizioni del luogo'};return String(v).replaceAll('{{alimento_prova}}',x.food).replaceAll('{{condizioni_prova}}',x.conditions).replaceAll('{{indizio_prova}}',r?TechnologyAttemptEngine.preservationClue(r,e.id==='salatura-alimenti-esito'?'salatura-alimenti':'conservazione-alimenti'):'Il cambiamento non è ancora chiaro.');};
+  const preservationText=v=>{if(e.id==='sale-residuo-prove'){if(String(v)===String(e.title))return String(v);const r=S.regions[p.saltRegionId]||SaltEvaporationEngine.main(S);return r?SaltEvaporationEngine.narrative(r,p.saltTrialId):String(v);}if(e.id==='salatura-alimenti-esito')return String(v)===String(e.title)?String(v):ProjectCenter.saltResultNarrative(TechnologyAttemptEngine.focus(S,'salatura-alimenti'));if(!['conservazione-alimenti-esito','salatura-alimenti-esito'].includes(e.id))return String(v);const r=TechnologyAttemptEngine.focus(S,e.id==='salatura-alimenti-esito'?'salatura-alimenti':'conservazione-alimenti');const x=r?TechnologyAttemptEngine.preservationNarrative(structuredClone(r),e.id==='salatura-alimenti-esito'?'salatura-alimenti':'conservazione-alimenti'):{food:'un alimento',conditions:'le condizioni del luogo'};return String(v).replaceAll('{{alimento_prova}}',x.food).replaceAll('{{condizioni_prova}}',x.conditions).replaceAll('{{indizio_prova}}',r?TechnologyAttemptEngine.preservationClue(structuredClone(r),e.id==='salatura-alimenti-esito'?'salatura-alimenti':'conservazione-alimenti'):'Il cambiamento non è ancora chiaro.');};
   const rendered=v=>preservationText(v).replaceAll('{{specie}}',p.speciesName||'').replaceAll('{{specie_venerata}}',p.sacredSpecies||'').replaceAll('{{regione_venerata}}',p.sacredRegionId?displayName(p.sacredRegionId):''),variant=(e.textVariants||[]).find(v=>v.id===p.variantId);
-  return {id:e.id,title:rendered(variant?.title||e.title),text:e.id==='primo-rito'?ReligiousEventText.apply(this.narrative(e,fieldText(rendered(variant?.text||e.text)))):SacredContext20.compose(p.sacredContext,this.narrative(e,fieldText(rendered(variant?.text||e.text)))),variantId:variant?.id||null,choices:e.delivery==='discovery'?[]:(e.projectCategory==='technology'&&!['conservazione-alimenti-esito','salatura-alimenti-esito'].includes(e.id)?e.choices:this.availableChoices(e)).map(c=>{const kind=({spiriti:'spiriti',divinita:'divinita',sacro:'sacro',simbolico:'simbolico'})[c.id];const variant=kind&&p.sacredContext&&SacredContext20.catalog().find(x=>x.id===p.sacredContext.id)?.choiceTexts?.[kind];return [this.foodDiscoveryReady(e)&&c.id==='rinviare'?'Continua':e.id==='primo-rito'?ReligiousEventText.apply(rendered(c.label)):rendered(variant?.label||c.label),this.foodDiscoveryReady(e)&&c.id==='rinviare'?'La comunità ha confermato un metodo con prove ripetute.':e.id==='primo-rito'?ReligiousEventText.apply(rendered(c.description)):rendered(variant?.description||c.description),c.id,null];})};
+  const reviewedResult=this.reviewedResult(p,e);
+  return {id:e.id,title:reviewedResult?.title??rendered(variant?.title||e.title),text:reviewedResult?.text??(e.id==='primo-rito'?ReligiousEventText.apply(this.narrative(e,fieldText(rendered(variant?.text||e.text)))):SacredContext20.compose(p.sacredContext,this.narrative(e,fieldText(rendered(variant?.text||e.text))))),variantId:variant?.id||null,choices:e.delivery==='discovery'?[]:(e.projectCategory==='technology'&&!reviewedResult&&!['conservazione-alimenti-esito','salatura-alimenti-esito'].includes(e.id)?e.choices:this.availableChoices(e,p)).map(c=>{const kind=({spiriti:'spiriti',divinita:'divinita',sacro:'sacro',simbolico:'simbolico'})[c.id];const variant=kind&&p.sacredContext&&SacredContext20.catalog().find(x=>x.id===p.sacredContext.id)?.choiceTexts?.[kind];return [this.foodDiscoveryReady(e,S,p)&&c.id==='rinviare'?'Continua':e.id==='primo-rito'?ReligiousEventText.apply(rendered(c.label)):rendered(variant?.label||c.label),this.foodDiscoveryReady(e,S,p)&&c.id==='rinviare'?'La comunità ha confermato un metodo con prove ripetute.':e.id==='primo-rito'?ReligiousEventText.apply(rendered(c.description)):rendered(variant?.description||c.description),c.id,null];})};
  },
  commit(p,index,ch){return PersistenceFlow.sync(this.commitFlow(p,index,ch));},
  commitAsync(p,index,ch,lease=null,initialState=null,context=null){return Operations.async('commit-asincrono',owner=>PersistenceFlow.run(this.commitFlow(p,index,ch,context?.manager||SaveManager),owner,initialState,context),lease,{ok:false,busy:true});},
  *commitFlow(p,index,ch,persistence=SaveManager){
   if(persistence.status().blocked)return {ok:false,persistenceError:true,message:'Persistenza sospesa: riprova il salvataggio senza ripetere la scelta.'};
-  const st=this.state(),e=st.pack.drafts.find(x=>x.id===p.eventId),r=st.ledger[p.ledgerId||p.eventId],choiceId=Array.isArray(ch)?ch[2]:null,choice=e?this.availableChoices(e).find(candidate=>candidate.id===choiceId):null;
+  const st=this.state(),e=st.pack.drafts.find(x=>x.id===p.eventId),r=st.ledger[p.ledgerId||p.eventId],choiceId=Array.isArray(ch)?ch[2]:null,choice=e?this.availableChoices(e,p).find(candidate=>candidate.id===choiceId):null;
   if(!st.enabled||!e||e.delivery!=='decision'||!r||r.status!=='pending'||r.key!==p.occurrenceKey||!choice||!choiceId||S.pending?.occurrenceKey!==p.occurrenceKey)return {ok:false,message:'Scelta già completata o non valida.'};
   // I dati sono controllati all'import, e la mutazione avviene su una copia dello stato.
   const next=JSON.parse(JSON.stringify(S)),before=next.morale,resourceChanges=[],demographicChanges=[],renderDynamic=v=>String(v).replaceAll('{{specie_venerata}}',p.sacredSpecies||'').replaceAll('{{regione_venerata}}',p.sacredRegionId?displayName(p.sacredRegionId):'');
+  const resultAlreadyReviewed=this.reviewedResult(p,e);
+  if(p.reviewedResult&&!resultAlreadyReviewed)return {ok:false,message:'Contesto del risultato non valido.'};
+  let projectRegionId=resultAlreadyReviewed?.regionId||p.regionId||p.fieldTarget?.regionId||p.saltRegionId||null;
   for(const [actionIndex,a] of choice.actions.entries()){
    if(Number.isInteger(a.delayDays)){
     if(!Array.isArray(next.eventLab.deferred))next.eventLab.deferred=[];
@@ -462,7 +517,7 @@ const EventLab={
     const result=AgriculturalIntervention.plan(next,a.mode,p.fieldTarget);
     if(!result.ok)return result;
    }else if(a.op==='salt.experiment.start'){
-    const result=SaltEvaporationEngine.start(next,a.method);if(!result.ok)return result;
+    const result=SaltEvaporationEngine.start(next,a.method);if(!result.ok)return result;projectRegionId=result.regionId||projectRegionId;
    }else if(a.op==='salt.experiment.review'){
     const result=SaltEvaporationEngine.review(next);if(!result.ok)return result;
    }else if(a.op==='salt.technique.adopt'){
@@ -473,9 +528,10 @@ const EventLab={
     if(blocked)return {ok:false,message:blocked};
     if(!TechnologyEngine.discover(a.technology,next))return {ok:false,message:'Tecnologia già conosciuta o non valida.'};
    }else if(a.op==='technology.attempt.review'){
+    if(resultAlreadyReviewed?.technology===a.technology)continue;
     const result=TechnologyAttemptEngine.review(next,a.technology);if(!result.ok)return result;
    }else if(a.op==='technology.attempt.start'){
-    const result=TechnologyAttemptEngine.start(next,a.technology,a.method,ch[4]);if(!result.ok)return result;
+    const result=TechnologyAttemptEngine.start(next,a.technology,a.method,ch[4]);if(!result.ok)return result;projectRegionId=result.regionId||projectRegionId;
    }else if(a.op==='technology.experiment.unlock'){
     const technology=TechnologyEngine.ensure(a.technology,next);
     if(!technology)return {ok:false,message:'Tecnologia non valida'};
@@ -537,13 +593,13 @@ const EventLab={
   if(p.projectActive===true&&Array.isArray(next.activeProjects))next.activeProjects=next.activeProjects.filter(x=>x.occurrenceKey!==p.occurrenceKey);
   if(e.projectCategory==='technology'){
    if(!Array.isArray(next.projectResults))next.projectResults=[];
-   if(!next.projectResults.some(x=>x.occurrenceKey===p.occurrenceKey))next.projectResults.push({eventId:e.id,occurrenceKey:p.occurrenceKey,choiceId:choice.id,day:next.day,status:'decision-executed',label:choice.label});
+   if(!next.projectResults.some(x=>x.occurrenceKey===p.occurrenceKey))next.projectResults.push({eventId:e.id,occurrenceKey:p.occurrenceKey,choiceId:choice.id,day:next.day,status:'decision-executed',label:choice.label,...(projectRegionId?{regionId:projectRegionId}:{})});
    if(next.projectResults.length>200)next.projectResults=next.projectResults.slice(-200);
   }
   // Ripresa di prova: completamento e rimozione dal registro nella stessa transazione.
   if(p.resumingSuspended===true&&Array.isArray(next.suspendedTrials))next.suspendedTrials=next.suspendedTrials.filter(x=>x.occurrenceKey!==p.occurrenceKey);
   const decision=next.feed.find(f=>f.type==='decisioni'&&f.registryEventId===e.id&&f.occurrenceKey===p.occurrenceKey&&!f.choice)||(r.count===1?next.feed.find(f=>f.type==='decisioni'&&f.registryEventId===e.id&&!f.occurrenceKey&&!f.choice):null)||(r.count===1?next.feed.find(f=>f.type==='decisioni'&&!f.registryEventId&&f.title===e.title&&!f.choice):null);
-  if(decision){const rendered=v=>p.speciesName?String(v).replaceAll('{{specie}}',p.speciesName):String(v);decision.choice=e.id==='primo-rito'?ReligiousEventText.apply(rendered(choice.label)):rendered(choice.label);decision.text='Scelta del giocatore: '+decision.choice+'.';decision.action=e.id==='primo-rito'?ReligiousEventText.apply(rendered(choice.description)):rendered(choice.description);decision.resolvedDay=next.day;}
+  if(decision){const rendered=v=>p.speciesName?String(v).replaceAll('{{specie}}',p.speciesName):String(v);decision.choice=e.id==='primo-rito'?ReligiousEventText.apply(rendered(choice.label)):rendered(choice.label);decision.text=(resultAlreadyReviewed?resultAlreadyReviewed.text+'\n\n':'')+'Scelta del giocatore: '+decision.choice+'.';decision.action=e.id==='primo-rito'?ReligiousEventText.apply(rendered(choice.description)):rendered(choice.description);decision.resolvedDay=next.day;}
   else{
    next.feed.unshift({id:'f'+next.day+'-'+(++next.iteration),type:'decisioni',title:e.title,text:'Scelta del giocatore: '+choice.label+'.',region:null,action:choice.description,day:next.day,choice:choice.label,resolvedDay:next.day,registryEventId:e.id,occurrenceKey:p.occurrenceKey});
    if(next.feed.length>180)next.feed.length=180;
@@ -696,7 +752,7 @@ const OrdinaryCommands=(()=>{
    const result=await PersistenceFlow.run(make(),owner,structuredClone(S));Operations.assertOwner(owner);if(Operations.shouldStop(owner))pause(false,owner);return result;
   },lease,false);
   if(result===false){reconcile(control);renderAll();return false;}
-  remember(control);if(directive)refreshUnifiedDirective(directive);return result;
+  remember(control);if(directive)refreshUnifiedDirective(directive);if(S&&$('feed'))renderRight();return result;
  }
  function listen(type,selector,flow){document.addEventListener(type,async function(e){
    if(e.target.closest?.(selector)){e.stopImmediatePropagation();await run('comando-'+type,()=>flow.call(this,e),e.target);}

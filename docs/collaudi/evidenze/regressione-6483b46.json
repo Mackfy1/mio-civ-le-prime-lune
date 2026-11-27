@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "baseline_commit": "6483b46e189f348d3bf0daca1e12f627313ab05e",
+  "baseline_tree": "a154e3d72412acbb72309b8333c537f4e32317f7",
+  "canonical_candidate_sha256": "4fc09fb583a065999d397746ca6297b7c85f8d2d9125d8b441d414a5303552f4",
+  "runs": [
+    {
+      "id": 45981604594,
+      "head": "6483b46e189f348d3bf0daca1e12f627313ab05e",
+      "conclusion": "success",
+      "created": "2026-11-27T10:22:51Z",
+      "updated": "2026-11-27T10:38:38Z",
+      "jobs": [
+        {
+          "id": 140446616990,
+          "conclusion": "success",
+          "records": [
+            "TEST01_RESULT {\"id\": \"reference.verifica_sorgenti_completi\", \"cwd\": \".\", \"seconds\": 0.004, \"exit_code\": 0, \"status\": \"PASS\"}",
+            "TEST01_RESULT {\"id\": \"reference.verifica_baseline_storica_immutata\", \"cwd\": \".\", \"seconds\": 0.008, \"exit_code\": 0, \"status\": \"PASS\"}",
+            "PASS 282 3569050 4fc09fb583a065999d397746ca6297b7c85f8d2d9125d8b441d414a5303552f4",
+            "TEST01_RESULT {\"id\": \"reference.build_strict\", \"cwd\": \"ModularizzazioneFase5\", \"seconds\": 0.114, \"exit_code\": 0, \"status\": \"PASS\"}",
+            "TEST01_RESULT {\"id\": \"fase5.test_integrita\", \"cwd\": \"ModularizzazioneFase5\", \"seconds\": 0.115, \"exit_code\": 0, \"status\": \"PASS\"}",
+            "PASS 282 3569050 4fc09fb583a065999d397746ca6297b7c85f8d2d9125d8b441d414a5303552f4",
+            "PASS 282 3569095 7aa5a1a4970ccc163ee00fab9df3c53fafe1bb693d3bf3f72d213b222d918706",
+            "TEST01_RESULT {\"id\": \"fase5.test_build_pipeline\", \"cwd\": \"ModularizzazioneFase5\", \"seconds\": 0.818, \"exit_code\": 0, \"status\": \"PASS\"}",
+            "TEST01_RESULT {\"id\": \"fase5.audit_dipendenze\", \"cwd\": \"ModularizzazioneFase5\", \"seconds\": 0.716, \"exit_code\": 0, \"status\": \"PASS\"}",
+            "TEST01_RESULT {\"id\": \"fase5.test_contratti_motori\", \"cwd\": \"ModularizzazioneFase5\", \"seconds\": 0.116, \"exit_code\": 0, \"status\": \"PASS\"}",
+            "TEST01_RESULT {\"id\": \"fase5.test_integrazione_quattro_motori\", \"cwd\": \"ModularizzazioneFase5\", \"seconds\": 0.117, \"exit_code\": 0, \"status\": \"PASS\"}",
+            "TEST01_RESULT {\"id\": \"fase5.test_dispatcher_async\", \"cwd\": \".\", \"seconds\": 0.114, \"exit_code\": 0, \"status\": \"PASS\"}",
+            "TEST01_RESULT {\"id\": \"fase5.test_operation_gate\", \"cwd\": \".\", \"seconds\": 0.032, \"exit_code\": 0, \"status\": \"PASS\"}",
+            "TEST01_RESULT {\"id\": \"reference.laboratorio_canonico_atlante_matematica_e_isolamento_salvataggio\", \"cwd\": \".\", \"seconds\": 7.6, \"exit_code\": 0, \"status\": \"PASS\"}",
+            "TEST01_RESULT {\"id\": \"fase5.test_ricerca03_blocco_c_contract\", \"cwd\": \".\", \"seconds\": 0.064, \"exit_code\": 0, \"status\": \"PASS\"}",
+            "TEST01_RESULT {\"id\": \"fase5.test_ricerca03_blocco_c\", \"cwd\": \".\", \"seconds\": 8.357, \"exit_code\": 0, \"status\": \"PASS\"}",
+            "TEST01_RESULT {\"id\": \"fase5.test_territorio_regressioni\", \"cwd\": \".\", \"seconds\": 8.351, \"exit_code\": 0, \"status\": \"PASS\"}",
+            "TEST01_RESULT {\"id\": \"fase5.test_migrazione01_trasferimenti\", \"cwd\": \".\", \"seconds\": 22.455, \"exit_code\": 0, \"status\": \"PASS\"}",
+            "TEST01_RESULT {\"id\": \"fase5.test_save01c26_paths\", \"cwd\": \".\", \"seconds\": 4.69, \"exit_code\": 0, \"status\": \"PASS\"}",
+            "TEST01_RESULT {\"id\": \"fase5.test_save01c26_indexeddb\", \"cwd\": \".\", \"seconds\": 24.02, \"exit_code\": 0, \"status\": \"PASS\"}",
+            "TEST01_RESULT {\"id\": \"fase5.test_save01c26_recovery\", \"cwd\": \".\", \"seconds\": 13.202, \"exit_code\": 0, \"status\": \"PASS\"}",
+            "TEST01_RESULT {\"id\": \"fase5.test_save01c24b_contract\", \"cwd\": \".\", \"seconds\": 0.064, \"exit_code\": 0, \"status\": \"PASS\"}",
+            "TEST01_RESULT {\"id\": \"fase5.test_save01c24b_migration\", \"cwd\": \".\", \"seconds\": 0.92, \"exit_code\": 0, \"status\": \"PASS\"}",
+            "TEST01_RESULT {\"id\": \"fase5.test_save01c25a_contract\", \"cwd\": \".\", \"seconds\": 0.064, \"exit_code\": 0, \"status\": \"PASS\"}",
+            "TEST01_RESULT {\"id\": \"fase5.test_save01c25a_restore\", \"cwd\": \".\", \"seconds\": 1.974, \"exit_code\": 0, \"status\": \"PASS\"}",
+            "TEST01_RESULT {\"id\": \"fase5.test_save01c25b_contract\", \"cwd\": \".\", \"seconds\": 0.064, \"exit_code\": 0, \"status\": \"PASS\"}",
+            "TEST01_RESULT {\"id\": \"fase5.test_save01c25b_browser\", \"cwd\": \".\", \"seconds\": 7.917, \"exit_code\": 0, \"status\": \"PASS\"}",
+            "TEST01_RESULT {\"id\": \"fase5.test_dev_avanzamento_ordinario_ui\", \"cwd\": \".\", \"seconds\": 25.822, \"exit_code\": 0, \"status\": \"PASS\"}",
+            "TEST01_RESULT {\"id\": \"fase5.test_save01b_persistenza\", \"cwd\": \".\", \"seconds\": 21.784, \"exit_code\": 0, \"status\": \"PASS\"}",
+            "TEST01_RESULT {\"id\": \"fase5.test_save01c24a_boot\", \"cwd\": \".\", \"seconds\": 18.909, \"exit_code\": 0, \"status\": \"PASS\"}",
+            "TEST01_RESULT {\"id\": \"fase5.test_save01c23c_dev\", \"cwd\": \".\", \"seconds\": 10.926, \"exit_code\": 0, \"status\": \"PASS\"}",
+            "TEST01_RESULT {\"id\": \"fase5.test_save01c23b_time\", \"cwd\": \".\", \"seconds\": 16.256, \"exit_code\": 0, \"status\": \"PASS\"}",
+            "TEST01_RESULT {\"id\": \"fase5.test_save01c23a_async\", \"cwd\": \".\", \"seconds\": 11.334, \"exit_code\": 0, \"status\": \"PASS\"}",
+            "TEST01_RESULT {\"id\": \"fase5.test_operation_gate_browser\", \"cwd\": \".\", \"seconds\": 6.847, \"exit_code\": 0, \"status\": \"PASS\"}",
+            "TEST01_RESULT {\"id\": \"fase5.test_dev_ripari_interfaccia\", \"cwd\": \".\", \"seconds\": 56.752, \"exit_code\": 0, \"status\": \"PASS\"}",
+            "TEST01_RESULT {\"id\": \"fase5.test_associazioni_annunci_atlante\", \"cwd\": \".\", \"seconds\": 3.837, \"exit_code\": 0, \"status\": \"PASS\"}",
+            "TEST01_RESULT {\"id\": \"fase5.test_ricerca03_progressiva\", \"cwd\": \".\", \"seconds\": 5.044, \"exit_code\": 0, \"status\": \"PASS\"}",
+            "TEST01_RESULT {\"id\": \"fase5.test_ricerca03_efg_p2\", \"cwd\": \".\", \"seconds\": 1.726, \"exit_code\": 0, \"status\": \"PASS\"}",
+            "TEST01_RESULT {\"id\": \"fase5.test_ricerca03_naturale\", \"cwd\": \".\", \"seconds\": 57.452, \"exit_code\": 0, \"status\": \"PASS\"}",
+            "TEST01_RESULT {\"id\": \"fase5.test_browser_nativo\", \"cwd\": \"ModularizzazioneFase5\", \"seconds\": 7.662, \"exit_code\": 0, \"status\": \"PASS\"}",
+            "TEST01_RESULT {\"id\": \"fase5.test_cronologia_sintetica_dev\", \"cwd\": \".\", \"seconds\": 485.324, \"exit_code\": 0, \"status\": \"PASS\"}",
+            "TEST01_RESULT {\"id\": \"fase5.test_feedback_conservazione\", \"cwd\": \".\", \"seconds\": 67.824, \"exit_code\": 0, \"status\": \"PASS\"}",
+            "TEST01_FINAL {\"complete_pass\": true, \"net_seconds\": 899.395, \"count\": 39}"
+          ]
+        }
+      ]
+    }
+  ],
+  "scope": "39 canonical checks passed on baseline; not a universal semantic equivalence certificate.",
+  "exclusion_authorized": false
+}

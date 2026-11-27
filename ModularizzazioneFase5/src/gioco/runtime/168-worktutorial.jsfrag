@@ -149,6 +149,9 @@ function foodPreservationPanel(){
   .map(row=>[row.category,row]));
  const status={active:'Attiva',limited:'Limitata',suspended:'Sospesa',waiting:'In attesa di alimenti'};
  const methods=Object.keys(FoodLotEngine.methods);
+ const fieldLast=r.civ?.last;
+ const degradation=S.settings.technical&&Number.isInteger(fieldLast?.lastAlba)&&Number.isFinite(fieldLast.foodDecay)?
+  '<details><summary>Deterioramento registrato · alba '+esc(fieldLast.lastAlba)+'</summary><p>Cibo perso: '+fmt(fieldLast.foodDecay,2)+'.</p></details>':'';
  const rows=FoodLotEngine.treatmentOrder.map(cat=>{
   const chosen=pref[cat],row=plan.get(cat),last=S.foodPreservationObservations?.[cat+'|'+chosen];
   const options=methods.filter(m=>m==='fresh'||FoodLotEngine.methodKnown(m));
@@ -167,12 +170,12 @@ function foodPreservationPanel(){
    <select class="modal-select" id="preserve-${cat}">${options.map(m=>
     `<option value="${m}" ${m===chosen?'selected':''}>${m==='fresh'?'Nessun trattamento':esc(FoodLotEngine.methods[m].label)}</option>`).join('')}</select>
    ${row?`<p class="option-desc"><strong>${status[row.state]}</strong>${row.reasons.length?' · '+esc(row.reasons.join(' · ')):''}</p>
-    <p class="option-desc">${esc(experience)}</p>${technical?`<p class="option-desc">${esc(technical)}</p>`:''}`:''}</div>`;
+    <p class="option-desc">${esc(experience)}</p>${technical?`<details><summary>Registrazioni tecniche · alba ${esc(last.day)}</summary><p class="option-desc">${esc(technical)}</p></details>`:''}`:''}</div>`;
  }).join('');
  return `<div class="policy-section" id="policyFoodPreservation"><h3>Trattamenti delle eccedenze</h3>
   <label for="foodPreservationRegion">Campo</label><select id="foodPreservationRegion" class="modal-select">${regions.map(field=>
    `<option value="${esc(field.id)}" ${field.id===r.id?'selected':''}>${esc(displayName(field.id))}</option>`).join('')}</select>
-  <p>Le direttive valgono per questo campo. Lo stato indica ciò che è possibile con le scorte attuali. Il trattamento avviene dopo i consumi.</p>
+  <p>Le direttive valgono per questo campo. Lo stato indica ciò che è possibile con le scorte attuali. Il trattamento avviene dopo i consumi.</p>${degradation}
   ${rows}<button class="btn-main" id="saveFoodPreservation" type="button">Applica direttive di conservazione</button></div>`;
 }
 function storagePriorityPanel(){
@@ -377,16 +380,16 @@ function chronicleText(value){
 function renderRight(){
  const feedEl=$('feed'),savedScroll=feedEl.scrollTop;
  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===ui.tab));
- const n=S.feed.filter(x=>x.type===ui.tab),current=CommunitySignals.current();
+ const n=S.feed.filter(x=>x.type===ui.tab),current=CommunitySignals.current(),research=ProjectCenter.currentWarnings();
  $('countChronicles').textContent=S.feed.filter(x=>x.type==='cronaca').length;
  // Il contatore mostra solo i problemi ancora attivi, non cento allarmi passati.
- $('countWarnings').textContent=current.length?current.length:'';
+ $('countWarnings').textContent=current.length+research.length||'';
  $('countDecisions').textContent=S.pending?'1':S.feed.filter(x=>x.type==='decisioni').length;
  let h='';
  if(S.pending&&ui.tab!=='decisioni')h+='<div class="feed-item critical"><div class="feed-title">Decisione in attesa</div><button type="button" class="btn-main" id="openPendingDecisionNow">Apri la decisione obbligatoria</button></div>';
  if(ui.tab==='decisioni'&&S.pending)h+=`<div class="feed-item critical" data-event="1"><div class="feed-date">SCELTA RICHIESTA · ${dateText(S.day)}</div><div class="feed-title">${esc(pendingEventData()?.title||'Decisione aperta')}</div><div class="feed-text">La comunità aspetta la tua risposta.</div><span class="feed-link">Prendi una decisione →</span></div>`;
  if(ui.tab==='avvisi'){
-  if(current.length)h+='<div class="mc-feed-heading">SITUAZIONI ANCORA ATTUALI</div>'+current.map(x=>`<div class="mc-signal-feed ${x.severity==='critical'?'critical':''}"><strong>${esc(x.title)}</strong>${esc(x.text)}<button data-attention="${esc(x.kind)}">Apri ${esc({population:'la Comunità',food:'le Scorte',morale:'lo Spirito',expeditions:'le Spedizioni',hunting:'le Direttive di caccia'}[x.kind]||'i dettagli')} →</button></div>`).join('');
+  if(current.length||research.length)h+='<div class="mc-feed-heading">SITUAZIONI ANCORA ATTUALI</div>'+research.map(x=>ProjectCenter.warningMarkup(x)).join('')+current.map(x=>`<div class="mc-signal-feed ${x.severity==='critical'?'critical':''}"><strong>${esc(x.title)}</strong>${esc(x.text)}<button data-attention="${esc(x.kind)}">Apri ${esc({population:'la Comunità',food:'le Scorte',morale:'lo Spirito',expeditions:'le Spedizioni',hunting:'le Direttive di caccia'}[x.kind]||'i dettagli')} →</button></div>`).join('');
   else h+='<div class="mc-feed-heading">Nessuna situazione attuale da segnalare</div>';
   if(n.length)h+='<div class="mc-feed-heading old">SEGNALAZIONI REGISTRATE IN PASSATO</div>';
  }
