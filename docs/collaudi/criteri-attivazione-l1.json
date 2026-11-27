@@ -24,7 +24,7 @@
     "Explicit reviewed policy activation and fail-closed workflow integration, separate from shadow proposals."
   ],
   "current_blockers": [
-    "Semantic dependency review scoped to Prime abitazioni researchIntro completed; independent automated DOM mutation oracle and candidate CI remain pending.",
+    "Semantic dependency review scoped to Prime abitazioni researchIntro completed; independent automated DOM mutation oracle implemented in CERT-FIX-01, execution and candidate CI pending.",
     "Compiled positive/negative evidence limited to Prime abitazioni researchIntro.",
     "Green base check implemented, pending CI.",
     "No adaptive exclusion authorized."
@@ -55,6 +55,12 @@
       "Archived compiled valid/empty mutation; EFG P2 rejects empty text",
       "User-reported exact independent DOM observation: La comunità osserva nuove possibilità per migliorare i propri ripari. Original restored."
     ],
-    "limit": "No new real DOM oracle executed locally. Scoped dependency review complete; no equivalence or adaptive exclusion authorization."
+    "limit": "Independent three-candidate DOM oracle implemented; actual CI evidence pending. No equivalence or adaptive exclusion authorization.",
+    "automated_oracle": {
+      "command": "python3 docs/collaudi/certifica-differenziale.py --out <evidence> --verify-l1-dom",
+      "artifact": "certificazione-l1-dom.json",
+      "status": "implemented_pending_ci",
+      "scope": "baseline, positive literal and empty negative; later phases unchanged; nonmutating consultation"
+    }
   }
 }

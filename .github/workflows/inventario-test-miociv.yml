@@ -27,6 +27,10 @@ on:
         description: Esegui collaudo additivo del profilo narrativo
         type: boolean
         default: false
+      certify_l1_dom:
+        description: Verifica indipendente DOM L1 sulle tre candidate temporanee
+        type: boolean
+        default: false
       emit_evidence:
         description: Includi evidenze JSON dettagliate nel log
         type: boolean
@@ -60,8 +64,8 @@ jobs:
           python3 docs/collaudi/seleziona-test.py --classification "$RUNNER_TEMP/test01-evidence/classificazione.json" --out "$RUNNER_TEMP/test01-evidence/piano.json"
       - name: CERT narrativa - fixture e consumatori
         run: python3 docs/collaudi/certifica-narrativa.py --out "$RUNNER_TEMP/test01-evidence"
-      - name: Installa Chromium solo per certificazione narrativa esplicita
-        if: inputs.certify_narrative == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[cert-narrativa]')) || inputs.certify_differential == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[cert-differenziale]')) || inputs.recheck_diario01 == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[cert-diario01]')) || inputs.recheck_coda == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[cert-coda]')) || inputs.recheck_matrix == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[cert-matrix]'))
+      - name: Installa Chromium solo per certificazione esplicita
+        if: inputs.certify_l1_dom == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[cert-l1]')) || inputs.certify_narrative == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[cert-narrativa]')) || inputs.certify_differential == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[cert-differenziale]')) || inputs.recheck_diario01 == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[cert-diario01]')) || inputs.recheck_coda == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[cert-coda]')) || inputs.recheck_matrix == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[cert-matrix]'))
         run: |
           python3 -m pip install playwright==1.56.0
           python3 -m playwright install --with-deps chromium
@@ -86,6 +90,16 @@ jobs:
         run: python3 docs/collaudi/esegui-piano.py self-test
       - name: Validazione C.5 - evidenze e contratti
         run: python3 docs/collaudi/valida-c5.py
+      - name: CERT L1 - DOM indipendente su candidate compilate
+        if: inputs.certify_l1_dom == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[cert-l1]'))
+        run: python3 docs/collaudi/certifica-differenziale.py --out "$RUNNER_TEMP/test01-evidence" --verify-l1-dom
+      - name: CERT L1 - contratti mirati correttivo EFG
+        if: inputs.certify_l1_dom == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[cert-l1]'))
+        working-directory: ModularizzazioneFase5
+        run: |
+          node tools/test_integrazione_quattro_motori.cjs
+          node tools/test_ricerca03_efg_p3.cjs
+          python3 tools/test_diario01.py
       - name: Certificazione base verde (esplicita, senza browser)
         if: github.event_name == 'push' && contains(github.event.head_commit.message, '[cert-green-base]')
         run: python3 docs/collaudi/valida-c5.py --green-base

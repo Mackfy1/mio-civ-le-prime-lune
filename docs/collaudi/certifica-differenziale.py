@@ -24,16 +24,130 @@ def git(root,*args):
     return subprocess.check_output(["git","-C",str(root),*args],text=True).strip()
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+def verify_l1_dom(out):
+    """Independent literal DOM oracle, bounded to Prime abitazioni researchIntro.
+    Each case uses a fresh compiled worktree and a new browser context.
+    An empty text must be detected specifically as a missing narrative paragraph.
+    """
+    from playwright.sync_api import sync_playwright
+    original=(ROOT/CAT).read_text(encoding="utf-8")
+    _,prefix,data,suffix=C.json_payload(original)
+    idx=next(i for i,t in enumerate(data["technologies"]["technologies"]) if t["id"]=="prime-abitazioni")
+    source=data["technologies"]["technologies"][idx]
+    baseline=source["researchIntro"]
+    positive="La comunità osserva nuove possibilità per migliorare i propri ripari."
+    assert baseline and baseline!=positive
+    report={"head":git(ROOT,"rev-parse","HEAD"),"field":"prime-abitazioni.researchIntro",
+            "oracle":"exact visible direct paragraph in the real project card; expectations from original canonical JSON and an independent literal",
+            "exclusion_authorized":False,"coverage_equivalence_certified":False,"complete":False,"scenarios":[]}
+    def save():
+        (out/"certificazione-l1-dom.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    save()
+    original_status=git(ROOT,"status","--porcelain","--untracked-files=no")
+    with sync_playwright() as pw:
+        with pw.chromium.launch() as browser:
+            for label,value,expected in [("baseline",baseline,baseline),("mutazione_positiva",positive,positive),("mutazione_vuota","",baseline)]:
+                row={"case":label,"expected_intro":expected,"actual_intro":None,"checks":{},"status":"RUNNING"}
+                report["scenarios"].append(row);save()
+                with tempfile.TemporaryDirectory(prefix="miociv-l1-dom-") as temp:
+                    work=Path(temp)/"checkout"
+                    git(ROOT,"worktree","add","--detach",str(work),report["head"])
+                    context=None
+                    try:
+                        if label!="baseline":
+                            payload=copy.deepcopy(data)
+                            payload["technologies"]["technologies"][idx]["researchIntro"]=value
+                            serialized=json.dumps(payload,ensure_ascii=False,separators=(",",":")).replace("<",r"\u003c").replace(">",r"\u003e").replace("&",r"\u0026")
+                            modified=prefix+serialized+suffix
+                            assert C.classify(CAT,"M",original,modified)["level"]==1
+                            (work/CAT).write_text(modified,encoding="utf-8")
+                            actual=C.json_payload((work/CAT).read_text(encoding="utf-8"))[2]
+                            assert actual["technologies"]["technologies"][idx]["researchIntro"]==value
+                            actual["technologies"]["technologies"][idx]["researchIntro"]=baseline
+                            assert actual==data
+                        manifest_path=work/F5/"manifest.json"
+                        manifest=json.loads(manifest_path.read_text())
+                        output=work/F5/manifest["output"]
+                        if label!="baseline":
+                            subprocess.run(["python3","tools/build.py"],cwd=work/F5,check=True)
+                            assert sha(output)!=manifest["release_sha256"]
+                            manifest.update(release_sha256=sha(output),release_bytes=output.stat().st_size)
+                            manifest_path.write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+                        subprocess.run(["python3","tools/build.py","--strict-release","--check"],cwd=work/F5,check=True)
+                        row["candidate_sha256"]=sha(output)
+                        context=browser.new_context()
+                        page=context.new_page()
+                        errors=[]
+                        page.on("pageerror",lambda e: errors.append(str(e)))
+                        page.goto(output.as_uri())
+                        page.wait_for_function("() => {try{const s=window.MioCivShell?.status();return s?.gameReady&&s?.editorReady;}catch(e){return false;}}",timeout=30000)
+                        game=page.frame(name="gameFrame")
+                        assert game is not None
+                        game.evaluate("""()=>{const catalog=S.unifiedCatalog,tech=S.technologyCatalog;
+                          S=baseState('excel',null,'auto',40);S.unifiedCatalog=catalog;S.technologyCatalog=tech;
+                          S.origin.seen=true;mainMenuHide();closeModal();S.settings.technical=false;S.devMode=false;
+                          S.technologyProgress['prime-abitazioni']={experimentAvailable:true,experimentEnabled:false};
+                          window.__l1State=JSON.stringify(S);ProjectCenter.show('suspended');}""")
+                        card=game.locator('[data-progressive-project="prime-abitazioni"]')
+                        assert card.count()==1 and card.is_visible(),"L1 fixture did not open the project card"
+                        def observe():
+                            # Stable semantic structure; do not call the narrative generator as an oracle.
+                            paragraphs=card.locator(":scope > p").all_text_contents()
+                            assert paragraphs[0]=="Ricerca progressiva",paragraphs
+                            state_index=next(i for i,p in enumerate(paragraphs) if p.startswith("Stato:"))
+                            assert state_index in (1,2),paragraphs
+                            if state_index==2:
+                                assert card.locator(":scope > p").nth(1).is_visible()
+                            return paragraphs[1] if state_index==2 else None
+                        actual_intro=observe()
+                        row["actual_intro"]=actual_intro
+                        assert game.evaluate("()=>JSON.stringify(S)===window.__l1State"),"Project consultation mutated state"
+                        row["checks"]["intro_nonmutating"]=True
+                        if label=="mutazione_vuota":
+                            assert actual_intro is None,"Negative control did not remove the required paragraph"
+                            assert actual_intro!=expected
+                            row["checks"]["intentional_missing_intro_detected"]=True
+                        else:
+                            assert actual_intro==expected,(label,expected,actual_intro)
+                            row["checks"]["exact_intro"]=True
+                        # Only the initial text was changed. Later phases must remain exact.
+                        for phase,field in [("practice","researchPractice"),("mature","researchMature")]:
+                            game.evaluate("""phase=>{const t=S.technologyProgress['prime-abitazioni'];
+                              t.progressive={paidProgress:phase==='practice'?.01:TechnologyEngine.progressive.configs['prime-abitazioni'].threshold};
+                              window.__l1State=JSON.stringify(S);ProjectCenter.show('suspended');}""",phase)
+                            observed=observe()
+                            assert observed==source[field],(label,phase,observed)
+                            assert game.evaluate("()=>JSON.stringify(S)===window.__l1State")
+                            row["checks"][phase]={"expected":source[field],"actual":observed,"nonmutating":True}
+                        assert not errors,errors
+                        row["status"]="PASS"
+                        print("L1_DOM_RESULT "+json.dumps(row,ensure_ascii=False),flush=True)
+                    except Exception as exc:
+                        row.update(status="FAIL",error=str(exc));raise
+                    finally:
+                        if context is not None:context.close()
+                        git(ROOT,"worktree","remove","--force",str(work))
+                        save()
+    assert git(ROOT,"status","--porcelain","--untracked-files=no")==original_status
+    assert len({r["candidate_sha256"] for r in report["scenarios"]})==3
+    assert all(r["status"]=="PASS" for r in report["scenarios"])
+    report["complete"]=True
+    save()
+    print("PASS L1 independent DOM oracle: 3 compiled candidates; no exclusions authorized",flush=True)
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out",type=Path,required=True)
     mode=parser.add_mutually_exclusive_group()
     mode.add_argument("--execute",action="store_true")
+    mode.add_argument("--verify-l1-dom",action="store_true")
     mode.add_argument("--recheck-diario01",action="store_true")
     mode.add_argument("--recheck-coda",action="store_true")
     mode.add_argument("--recheck-matrix",action="store_true")
     args=parser.parse_args()
     args.out=args.out.resolve();args.out.mkdir(parents=True,exist_ok=True)
+    if args.verify_l1_dom:
+        verify_l1_dom(args.out);return
     reference=json.loads(Path(__file__).with_name("riferimento-cert.json").read_text())
     # Freeze exact reviewed workflow bytes; a changed reference requires explicit re-audit.
     assert (ROOT/reference["workflow"]).read_text()==reference["workflow_source"],"reference workflow drift"

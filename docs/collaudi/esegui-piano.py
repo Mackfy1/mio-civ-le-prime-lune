@@ -128,7 +128,15 @@ def finish(out):
     print("TEST01_FINAL "+json.dumps({"complete_pass":result["complete_pass"],"net_seconds":result["net_seconds"],"count":len(result["results"])}),flush=True)
 def self_test():
     assert len(commands("integrita"))==3
-    assert len(commands("ricerca03-efg"))==9
+    # Seven explicit targeted checks plus the three integrity commands.
+    efg=commands("ricerca03-efg")
+    assert len(efg)==10 and len({x["id"] for x in efg})==10
+    assert [x["id"] for x in efg]==[
+        "reference.build_strict","fase5.test_integrita","fase5.audit_dipendenze",
+        "fase5.test_ricerca03_efg_p3","fase5.test_ricerca03_efg_p2",
+        "fase5.test_ricerca03_progressiva","fase5.test_ricerca03_blocco_c",
+        "fase5.test_associazioni_annunci_atlante","fase5.test_feedback_conservazione",
+        "fase5.test_diario01"]
     assert len(commands("ricerca03-c"))==8
     assert len(commands("territorio"))==4
     assert len(commands("persistenza"))==6

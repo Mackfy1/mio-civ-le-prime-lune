@@ -98,7 +98,7 @@
       ],
       "browser": false,
       "source": "existing canonical or targeted CI",
-      "source_sha256": "ed629cf571e8263e875540b2afd231342c37e18068bec96c710c352494dfd358",
+      "source_sha256": "fc903a28bb7918180656d00afa89678d0e46d1b6f288fc2d0ec7d8d45baffcc2",
       "review_status": "workflow_context_only"
     },
     "fase5.test_integrita": {
