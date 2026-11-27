@@ -1,0 +1,31 @@
+name: Mio Civ - inventario canonico test
+on:
+  push:
+    branches: [candidate/ricerca03-efg]
+    paths:
+      - 'docs/collaudi/**'
+      - '.github/workflows/inventario-test-miociv.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: miociv-test-inventory-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  inventario:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Valida e analizza registro (senza browser)
+        run: python3 docs/collaudi/analizza-registro.py --out "$RUNNER_TEMP/test01-evidence"
+      - name: Pubblica evidenze
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test01-inventario
+          path: ${{ runner.temp }}/test01-evidence/
+          retention-days: 3
+          if-no-files-found: warn
