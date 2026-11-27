@@ -1,0 +1,383 @@
+{
+  "schema": 1,
+  "date": "2026-11-27",
+  "certified_commit": "f3af186c3e72af091b5b1f264510f558202af26f",
+  "merge_commit": "e5d89d54b5e591111951a4c4ac6330e34ac3c56f",
+  "pr": 99,
+  "release": {
+    "path": "Gioco/MioCiv_Le_Prime_Lune_RICERCA03_DEFINITIVO_2026-11-27.html",
+    "source_path": "ModularizzazioneFase5/dist/MioCiv_RICERCA03_EFG_FINALE_CANDIDATO.html",
+    "git_blob_sha": "0010104e853ebf5763fecdd5894a6e6c3980b7bb",
+    "sha256": "3bb25a4ba2c7f99aa6452ec5a7a367dcb3e9d398e4a2065e8c15c8d78d1f4a00",
+    "size_bytes": 3578268,
+    "parts": 282
+  },
+  "runs": {
+    "inventory_l1": 46006812866,
+    "full_regression": 46006813031,
+    "targeted": 46006812993
+  },
+  "full_regression": {
+    "complete_pass": true,
+    "net_seconds": 622.724,
+    "count": 39
+  },
+  "checks": [
+    {
+      "id": "reference.verifica_sorgenti_completi",
+      "cwd": ".",
+      "seconds": 0.001,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "reference.verifica_baseline_storica_immutata",
+      "cwd": ".",
+      "seconds": 0.008,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "reference.build_strict",
+      "cwd": "ModularizzazioneFase5",
+      "seconds": 0.114,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "fase5.test_integrita",
+      "cwd": "ModularizzazioneFase5",
+      "seconds": 0.064,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "fase5.test_build_pipeline",
+      "cwd": "ModularizzazioneFase5",
+      "seconds": 2.569,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "fase5.audit_dipendenze",
+      "cwd": "ModularizzazioneFase5",
+      "seconds": 0.515,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "fase5.test_contratti_motori",
+      "cwd": "ModularizzazioneFase5",
+      "seconds": 0.064,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "fase5.test_integrazione_quattro_motori",
+      "cwd": "ModularizzazioneFase5",
+      "seconds": 0.314,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "fase5.test_dispatcher_async",
+      "cwd": ".",
+      "seconds": 0.314,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "fase5.test_operation_gate",
+      "cwd": ".",
+      "seconds": 0.032,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "reference.laboratorio_canonico_atlante_matematica_e_isolamento_salvataggio",
+      "cwd": ".",
+      "seconds": 6.503,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "fase5.test_ricerca03_blocco_c_contract",
+      "cwd": ".",
+      "seconds": 0.064,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "fase5.test_ricerca03_blocco_c",
+      "cwd": ".",
+      "seconds": 6.592,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "fase5.test_territorio_regressioni",
+      "cwd": ".",
+      "seconds": 4.14,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "fase5.test_migrazione01_trasferimenti",
+      "cwd": ".",
+      "seconds": 14.249,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "fase5.test_save01c26_paths",
+      "cwd": ".",
+      "seconds": 3.179,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "fase5.test_save01c26_indexeddb",
+      "cwd": ".",
+      "seconds": 16.579,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "fase5.test_save01c26_recovery",
+      "cwd": ".",
+      "seconds": 9.032,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "fase5.test_save01c24b_contract",
+      "cwd": ".",
+      "seconds": 0.032,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "fase5.test_save01c24b_migration",
+      "cwd": ".",
+      "seconds": 0.566,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "fase5.test_save01c25a_contract",
+      "cwd": ".",
+      "seconds": 0.032,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "fase5.test_save01c25a_restore",
+      "cwd": ".",
+      "seconds": 1.525,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "fase5.test_save01c25b_contract",
+      "cwd": ".",
+      "seconds": 0.064,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "fase5.test_save01c25b_browser",
+      "cwd": ".",
+      "seconds": 5.244,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "fase5.test_dev_avanzamento_ordinario_ui",
+      "cwd": ".",
+      "seconds": 17.564,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "fase5.test_save01b_persistenza",
+      "cwd": ".",
+      "seconds": 14.894,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "fase5.test_save01c24a_boot",
+      "cwd": ".",
+      "seconds": 13.092,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "fase5.test_save01c23c_dev",
+      "cwd": ".",
+      "seconds": 7.649,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "fase5.test_save01c23b_time",
+      "cwd": ".",
+      "seconds": 12.583,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "fase5.test_save01c23a_async",
+      "cwd": ".",
+      "seconds": 8.235,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "fase5.test_operation_gate_browser",
+      "cwd": ".",
+      "seconds": 4.937,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "fase5.test_dev_ripari_interfaccia",
+      "cwd": ".",
+      "seconds": 40.925,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "fase5.test_associazioni_annunci_atlante",
+      "cwd": ".",
+      "seconds": 2.679,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "fase5.test_ricerca03_progressiva",
+      "cwd": ".",
+      "seconds": 3.533,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "fase5.test_ricerca03_efg_p2",
+      "cwd": ".",
+      "seconds": 1.224,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "fase5.test_ricerca03_naturale",
+      "cwd": ".",
+      "seconds": 41.348,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "fase5.test_browser_nativo",
+      "cwd": "ModularizzazioneFase5",
+      "seconds": 5.497,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "fase5.test_cronologia_sintetica_dev",
+      "cwd": ".",
+      "seconds": 329.047,
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "fase5.test_feedback_conservazione",
+      "cwd": ".",
+      "seconds": 47.721,
+      "exit_code": 0,
+      "status": "PASS"
+    }
+  ],
+  "l1": {
+    "scope": {
+      "technology": "prime-abitazioni",
+      "field": "researchIntro"
+    },
+    "cases": [
+      {
+        "case": "baseline",
+        "expected_intro": "La comunità osserva come rendere più stabili i propri ripari. I costruttori hanno bisogno di legname e di materiali adatti per mettere alla prova le loro idee.",
+        "actual_intro": "La comunità osserva come rendere più stabili i propri ripari. I costruttori hanno bisogno di legname e di materiali adatti per mettere alla prova le loro idee.",
+        "checks": {
+          "intro_nonmutating": true,
+          "exact_intro": true,
+          "practice": {
+            "expected": "I costruttori hanno iniziato a mettere alla prova i materiali e a prendere confidenza con il loro impiego nelle strutture.",
+            "actual": "I costruttori hanno iniziato a mettere alla prova i materiali e a prendere confidenza con il loro impiego nelle strutture.",
+            "nonmutating": true
+          },
+          "mature": {
+            "expected": "Il lavoro accumulato permette alla comunità di riprendere e approfondire le prove sulla resistenza delle strutture.",
+            "actual": "Il lavoro accumulato permette alla comunità di riprendere e approfondire le prove sulla resistenza delle strutture.",
+            "nonmutating": true
+          }
+        },
+        "status": "PASS",
+        "candidate_sha256": "3bb25a4ba2c7f99aa6452ec5a7a367dcb3e9d398e4a2065e8c15c8d78d1f4a00"
+      },
+      {
+        "case": "mutazione_positiva",
+        "expected_intro": "La comunità osserva nuove possibilità per migliorare i propri ripari.",
+        "actual_intro": "La comunità osserva nuove possibilità per migliorare i propri ripari.",
+        "checks": {
+          "intro_nonmutating": true,
+          "exact_intro": true,
+          "practice": {
+            "expected": "I costruttori hanno iniziato a mettere alla prova i materiali e a prendere confidenza con il loro impiego nelle strutture.",
+            "actual": "I costruttori hanno iniziato a mettere alla prova i materiali e a prendere confidenza con il loro impiego nelle strutture.",
+            "nonmutating": true
+          },
+          "mature": {
+            "expected": "Il lavoro accumulato permette alla comunità di riprendere e approfondire le prove sulla resistenza delle strutture.",
+            "actual": "Il lavoro accumulato permette alla comunità di riprendere e approfondire le prove sulla resistenza delle strutture.",
+            "nonmutating": true
+          }
+        },
+        "status": "PASS",
+        "candidate_sha256": "21553d2536a0943bbccf61c69495e0b50f017317f34fa3e50df8bd12a3d73b47"
+      },
+      {
+        "case": "mutazione_vuota",
+        "expected_intro": "La comunità osserva come rendere più stabili i propri ripari. I costruttori hanno bisogno di legname e di materiali adatti per mettere alla prova le loro idee.",
+        "actual_intro": null,
+        "checks": {
+          "intro_nonmutating": true,
+          "intentional_missing_intro_detected": true,
+          "practice": {
+            "expected": "I costruttori hanno iniziato a mettere alla prova i materiali e a prendere confidenza con il loro impiego nelle strutture.",
+            "actual": "I costruttori hanno iniziato a mettere alla prova i materiali e a prendere confidenza con il loro impiego nelle strutture.",
+            "nonmutating": true
+          },
+          "mature": {
+            "expected": "Il lavoro accumulato permette alla comunità di riprendere e approfondire le prove sulla resistenza delle strutture.",
+            "actual": "Il lavoro accumulato permette alla comunità di riprendere e approfondire le prove sulla resistenza delle strutture.",
+            "nonmutating": true
+          }
+        },
+        "status": "PASS",
+        "candidate_sha256": "2a07fd8c34c7c5ab567eef06dbcc31779708909d6a88652e8211ab2eab4c848d"
+      }
+    ],
+    "adaptive_exclusion_authorized": false,
+    "green_base_activation_check": "not executed in this run; no policy activation"
+  },
+  "efg_contracts": "28/28 PASS",
+  "manual": {
+    "status": "PASS_REPORTED",
+    "scope": "Collaudo manuale finale del giocatore; tutti i controlli dell'ultimo aggiornamento dichiarati superati il 27/11/2026; non rieseguiti dall'assistente."
+  },
+  "limitations": [
+    "Nessuna equivalenza semantica generale o esclusione automatica.",
+    "Nessun ripristino di vecchi salvataggi richiesto o certificato.",
+    "La regressione canonica copre i casi effettivamente esercitati, non tutte le traiettorie naturali."
+  ]
+}
