@@ -7,6 +7,10 @@ on:
       - '.github/workflows/inventario-test-miociv.yml'
   workflow_dispatch:
     inputs:
+      recheck_coda:
+        description: Riesegui solo depositi e viaggi sulle candidate certificate
+        type: boolean
+        default: false
       recheck_diario01:
         description: Riesegui soltanto DIARIO-01 sulle due candidate certificate
         type: boolean
@@ -53,7 +57,7 @@ jobs:
       - name: CERT narrativa - fixture e consumatori
         run: python3 docs/collaudi/certifica-narrativa.py --out "$RUNNER_TEMP/test01-evidence"
       - name: Installa Chromium solo per certificazione narrativa esplicita
-        if: inputs.certify_narrative == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[cert-narrativa]')) || inputs.certify_differential == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[cert-differenziale]')) || inputs.recheck_diario01 == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[cert-diario01]'))
+        if: inputs.certify_narrative == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[cert-narrativa]')) || inputs.certify_differential == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[cert-differenziale]')) || inputs.recheck_diario01 == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[cert-diario01]')) || inputs.recheck_coda == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[cert-coda]'))
         run: |
           python3 -m pip install playwright==1.56.0
           python3 -m playwright install --with-deps chromium
@@ -68,6 +72,9 @@ jobs:
       - name: CERT DIARIO-01 - riesecuzione mirata
         if: inputs.recheck_diario01 == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[cert-diario01]'))
         run: python3 docs/collaudi/certifica-differenziale.py --out "$RUNNER_TEMP/test01-evidence" --recheck-diario01
+      - name: CERT coda RICERCA-01 - recupero mirato
+        if: inputs.recheck_coda == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[cert-coda]'))
+        run: python3 docs/collaudi/certifica-differenziale.py --out "$RUNNER_TEMP/test01-evidence" --recheck-coda
       - name: Pubblica evidenze
         if: always()
         uses: actions/upload-artifact@v4
