@@ -86,7 +86,8 @@ def verify_l1_dom(out):
                         game.evaluate("""()=>{const catalog=S.unifiedCatalog,tech=S.technologyCatalog;
                           S=baseState('excel',null,'auto',40);S.unifiedCatalog=catalog;S.technologyCatalog=tech;
                           S.origin.seen=true;mainMenuHide();closeModal();S.settings.technical=false;S.devMode=false;
-                          S.technologyProgress['prime-abitazioni']={experimentAvailable:true,experimentEnabled:false};
+                          const t=TechnologyEngine.ensure('prime-abitazioni',S);t.experimentAvailable=true;t.experimentEnabled=false;
+                          TechnologyEngine.progressive.ensure('prime-abitazioni',S);
                           window.__l1State=JSON.stringify(S);ProjectCenter.show('suspended');}""")
                         card=game.locator('[data-progressive-project="prime-abitazioni"]')
                         assert card.count()==1 and card.is_visible(),"L1 fixture did not open the project card"

@@ -76,7 +76,7 @@ for(const id of Object.keys(cases))check('risultato atomico, rinvio e ripresa: '
  const suspend=x.suspend.suspendFlow();const saved=suspend.next().value.state;assert.equal(saved.pending,null);assert.equal(saved.suspendedTrials[0].pending.reviewedResult.attemptId,'a1');assert.equal(saved.regions.r1.wood,18.589);assert.equal(suspend.next(true).value,true);
  // Rehydrate serialized state as IndexedDB would; no claim that browser persistence ran.
  x.S=JSON.parse(JSON.stringify(x.S));const resume=x.suspend.resumeFlow(0),reopened=resume.next().value.state;x.S=reopened;assert.equal(resume.next(true).value,true);
- const choice=x.lab.event(x.S.pending).choices.find(c=>c[2]===stop),commit=x.lab.commitFlow(x.S.pending,0,choice);const q=commit.next().value;assert.equal(q.state.regions.r1.technologyAttempts[family].attempts[0].reviewedDay,20);assert.equal(q.state.regions.r1.wood,18.589);assert.equal(q.state.suspendedTrials.length,0);assert.equal(q.state.eventLab.ledger[id].history.length,1);assert.equal(commit.next(true).value.ok,true);
+ const choice=x.lab.event(x.S.pending).choices.find(c=>c[2]===stop),commit=x.lab.commitFlow(x.S.pending,0,choice);const q=commit.next().value;assert.equal(q.state.regions.r1.technologyAttempts[family].attempts[0].reviewedDay,20);assert.equal(q.state.regions.r1.wood,18.589);assert.equal(q.state.suspendedTrials.length,0);assert.equal(q.state.projectResults[0].regionId,'r1');assert.equal(q.state.eventLab.ledger[id].history.length,1);assert.equal(commit.next(true).value.ok,true);
  assert.equal(x.lab.commitFlow(p,0,choice).next().value.ok,false);assert.equal(x.S.feed.length,1);
 });
 check('resoconto confermato: sola presa visione e nessun rinvio',()=>{const {event}=setup('conservazione-alimenti-esito',true);const it=x.lab.evaluateNowFlow(null,{id:event.id});it.next();assert.equal(it.next(true).value,true);assert(x.lab.resultInformationOnly(event));assert(!x.suspend.enabled(x.S.pending));assert.equal(x.lab.event(x.S.pending).choices.length,1);assert.equal(x.lab.event(x.S.pending).choices[0][0],'Continua');});
@@ -84,4 +84,24 @@ check('osservazioni generiche ridondanti, non indizi autentici',()=>{assert.equa
 check('diagnostica distingue ricetta e osservazione senza lavoro',()=>{g.S.settings.technical=true;const a={cost:{work:2,consumedAtStart:true},workRequired:0,workDone:0};assert.match(pc.costDetails(a),/Lavoro di preparazione previsto/);assert(pc.diaryFields(a).some(([k,v])=>k==='Lavoro durante l’osservazione'&&v==='Non richiesto'));g.S.settings.technical=false;assert(!pc.costDetails(a).includes('Lavoro'));});
 const dev=read('188-metricsengine.jsfrag');vm.runInContext(dev.slice(dev.indexOf('const devStockLabels='),dev.indexOf('function devResourcePanel('))+'\n'+dev.slice(dev.indexOf('function* applyDevResourceFlow()'),dev.indexOf('\n}',dev.indexOf('function* applyDevResourceFlow()'))+2)+'\nthis.dev=applyDevResourceFlow;',x);
 check('DEV svuotamento visualizzato arrotondato e rifiuto eccedenza reale',()=>{x.S={devMode:true,day:1,regions:{r1:{id:'r1',pop:20,wood:18.589}}};const inputs={devResourceRegion:{value:'r1'},devResourceOperation:{value:'remove'},devResourceAmount:{value:'18.60'},devResourceQuality:{disabled:true},devResourceStock:{value:'wood'},devResources:{}};Object.assign(x,{$:id=>inputs[id],fmt:(n,d)=>Number(n).toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d}),canSave:()=>true,displayName:()=>'',confirm:()=>true,devControls:()=>{}});assert.match(x.dev().next().value,/fuori limite/);inputs.devResourceAmount.value='18.59';const it=x.dev(),q=it.next().value;assert.equal(q.state.regions.r1.wood,0);assert.equal(x.S.regions.r1.wood,18.589);assert.match(it.next(false).value,/non riuscito/);});
+// FINAL-POLISH-01: use actual ProjectCenter presentation functions, no synthetic renderer.
+check('POLISH: contesto territoriale storico e sospeso, nessuna attribuzione globale',()=>{
+ const before=JSON.stringify(g.S);assert.equal(pc.contextRegionPrefix({regionId:'a'}),'Campo a · ');
+ assert.equal(pc.contextRegionPrefix({pending:{reviewedResult:{regionId:'b'}}}),'Campo b · ');
+ assert.equal(pc.contextRegionPrefix({pending:{regionId:'a'}}),'Campo a · ');
+ assert.equal(pc.contextRegionPrefix({}),'');assert.equal(pc.contextRegionPrefix({regionId:'missing'}),'');assert.equal(JSON.stringify(g.S),before);
+});
+check('POLISH: resoconto utile senza esito ripetuto e conferma unica, indizio preservato',()=>{
+ const attempt={technology:'conservazione-alimenti',method:'hearth-distant',outcome:'useful',sample:{category:'meat'},observations:['affumicatura-useful','affumicatura-confirmed','smoke-change-observed']};
+ g.S.settings.technical=false;const html=pc.attemptDetails({attempt,technology:attempt.technology});
+ assert(!html.includes('La prova ha dato un risultato utile'));assert.equal((html.match(/prove utili ripetute/g)||[]).length,1);assert(!html.includes('Le prove ripetute hanno confermato'));assert.match(html,/cambiamenti dovuti al fumo/);assert(!html.includes('Dati tecnici integrali'));
+ assert(pc.distinctObservations(attempt).some(v=>v.includes('confermato')));
+});
+check('POLISH: lavoro previsto esplicito, JSON separato e chiuso, assenza in vista giocatore',()=>{
+ const attempt={technology:'conservazione-alimenti',method:'hearth',outcome:'useful',cost:{work:3,consumedAtStart:true},workRequired:0,workCompleted:0};
+ const before=JSON.stringify(attempt);g.S.settings.technical=true;
+ assert(pc.diaryFields(attempt).some(([k,v])=>k==='Lavoro di preparazione previsto (ricetta)'&&v==='3.00'));
+ const html=pc.attemptDiagnostics(attempt);assert.match(html,/<details><summary>Dati tecnici integrali<\/summary><pre>/);assert(!html.includes('<details open'));assert.match(html,/Non richiesto/);assert.equal(JSON.stringify(attempt),before);
+ g.S.settings.technical=false;assert.equal(pc.attemptDiagnostics(attempt),'');
+});
 console.log('PASS EFG finale',count,'contratti mirati complessivi');

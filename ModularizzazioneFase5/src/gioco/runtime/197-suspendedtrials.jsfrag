@@ -96,7 +96,7 @@ const SuspendedTrials={
   // L'abbandono della singola ipotesi viene registrato come tale, non come successo.
   if(next.unifiedCatalog?.events?.some(e=>e.id===x.eventId&&e.projectCategory==='technology')){
    if(!Array.isArray(next.projectResults))next.projectResults=[];
-   if(!next.projectResults.some(r=>r.occurrenceKey===x.occurrenceKey))next.projectResults.push({eventId:x.eventId,occurrenceKey:x.occurrenceKey,choiceId:null,day:next.day,status:'abandoned',label:next.unifiedCatalog.events.find(e=>e.id===x.eventId)?.title||x.eventId});
+   if(!next.projectResults.some(r=>r.occurrenceKey===x.occurrenceKey))next.projectResults.push({eventId:x.eventId,occurrenceKey:x.occurrenceKey,choiceId:null,day:next.day,status:'abandoned',label:next.unifiedCatalog.events.find(e=>e.id===x.eventId)?.title||x.eventId,...((x.pending?.reviewedResult?.regionId||x.pending?.regionId||x.pending?.fieldTarget?.regionId||x.pending?.saltRegionId)?{regionId:x.pending.reviewedResult?.regionId||x.pending.regionId||x.pending.fieldTarget?.regionId||x.pending.saltRegionId}:{})});
    next.projectResults=next.projectResults.slice(-200);
   }
   // Segna risolta senza scelta per non lasciare un ledger pending invisibile.

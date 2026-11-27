@@ -289,7 +289,8 @@ const ProjectCenter={
    }:null)+'</div>';
  },
  regionLabel(region){return (region?.id&&officialRegionName(region.id))||'Regione non identificata';},
- contextRegion(p){const id=p?.regionId||p?.fieldTarget?.regionId||p?.pending?.regionId||p?.pending?.fieldTarget?.regionId;return this.regionLabel(id?S.regions?.[id]:null);},
+ contextRegion(p){const id=p?.reviewedResult?.regionId||p?.regionId||p?.fieldTarget?.regionId||p?.saltRegionId||p?.pending?.reviewedResult?.regionId||p?.pending?.regionId||p?.pending?.fieldTarget?.regionId||p?.pending?.saltRegionId;return id&&S.regions?.[id]?this.regionLabel(S.regions[id]):'';},
+ contextRegionPrefix(p){const label=this.contextRegion(p);return label?label+' · ':'';},
  outcomeLabel(outcome){return ({useful:'Risultato utile',success:'Risultato utile',partial:'Risultato parziale',null:'Nessun residuo utile',poor:'Tentativo inefficace',failed:'Tentativo fallito'})[outcome]||'Risultato registrato';},
  // I codici di osservazione sono emessi dal motore nella complete(), non dedotti dall'interfaccia.
  // Etichette solo per osservazioni esplicitamente prodotte dalla versione attuale.
@@ -466,6 +467,7 @@ const ProjectCenter={
    ['Inizio',Number.isInteger(attempt.startedDay)?'Alba '+attempt.startedDay:unknown],
    ['Campione',sample?this.sampleDescription(sample)+(S.settings.technical&&Number.isFinite(sample.quality)?' · qualità '+fmt(sample.quality,2):''):attempt.technology==='conservazione-alimenti'?unknown:'Materiali della prova'],
    ['Durata',Number.isFinite(attempt.actualDuration??attempt.elapsed)?(attempt.actualDuration??attempt.elapsed)+' albe':unknown],
+   ...(Number.isFinite(cost?.work)&&cost.work>0?[[cost.consumedAtStart===true&&attempt.workRequired===0?'Lavoro di preparazione previsto (ricetta)':'Lavoro previsto dalla ricetta',fmt(cost.work,2)]]:[]),
    [attempt.cost?.consumedAtStart===true&&attempt.workRequired===0?'Lavoro durante l’osservazione':'Lavoro progressivo svolto / richiesto',
     work.every(Number.isFinite)?(attempt.workRequired===0&&attempt.cost?.consumedAtStart===true?'Non richiesto':work.map(n=>fmt(n,2)).join(' / ')):unknown],
    ['Condizioni osservate',weather?[Number.isFinite(weather.temperatureC)?fmt(weather.temperatureC,1)+' °C':null,
@@ -513,7 +515,7 @@ const ProjectCenter={
   if(!S.settings.technical)return '';
   return '<details class="notice"><summary>Registrazioni tecniche</summary>'+
    this.diaryFields(attempt).map(([label,value])=>'<p><strong>'+esc(label)+'</strong> '+esc(value)+'</p>').join('')+
-   '<pre>'+esc(JSON.stringify(attempt,null,2))+'</pre></details>';
+   '<details><summary>Dati tecnici integrali</summary><pre>'+esc(JSON.stringify(attempt,null,2))+'</pre></details></details>';
  },
  diaryDetails(attempt){
   return this.playerDiaryFields(attempt).map(([label,value])=>'<p><strong>'+esc(label)+'</strong> '+esc(value)+'</p>').join('')+
@@ -556,11 +558,10 @@ const ProjectCenter={
   const {attempt,unreviewed}=entry;
   if(unreviewed)return '<p>La prova è conclusa. La comunità deve ancora esaminarne il risultato.</p>'+this.attemptDiagnostics(attempt);
   const obs=this.distinctObservations(attempt);
-  const outcome={useful:'La prova ha dato un risultato utile.',success:'La prova ha dato un risultato utile.',partial:'La prova ha prodotto un risultato parziale.',null:'L’acqua non ha lasciato un residuo utilizzabile.',poor:'La prova non ha dato il risultato sperato.',failed:'La prova non ha dato il risultato sperato.'}[attempt.outcome];
-  const confirmed=(attempt.technology==='evaporazione-sale'&&attempt.confirmed===true)||(attempt.observations||[]).some(x=>typeof x==='string'&&x.endsWith('-confirmed'));
+  const confirmed=attempt.technology==='evaporazione-sale'&&attempt.confirmed===true&&!obs.includes('Un metodo è stato confermato da prove utili ripetute.');
   const environmental=this.environmentalExperience(entry,completed);
   return '<p>'+esc(this.methodLabel(attempt.method))+(attempt.sample?.category?' · '+esc(this.foodLabel(attempt.sample.category)):'')+
-   (outcome?'. '+esc(outcome):'')+'</p>'+
+   '</p>'+
    '<details><summary>Diario della prova</summary>'+this.diaryDetails(attempt)+'</details>'+
    (attempt.narrative?'<p>'+esc(attempt.narrative)+'</p>':'')+
    (obs.length?'<p>La comunità ha osservato</p><ul>'+obs.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+
@@ -589,14 +590,14 @@ const ProjectCenter={
     const i=this.rows().findIndex(x=>x.occurrenceKey===p.occurrenceKey);
     const ev=this.valid(p)?EventLab.event(p):null;
     if(!ev)return '<div class="notice"><strong>Progetto da verificare</strong><p>Il riferimento nel catalogo o nel registro non è più valido. Nessuna scelta viene eseguita.</p></div>';
-    return `<div class="notice"><strong>${esc(ev.title)}</strong><p>${esc(ev.text)}</p><p>${esc(this.contextRegion(p))} · Ipotesi aperta all'alba ${esc(String(p.startedDay??'?'))}.</p>`+
+    return `<div class="notice"><strong>${esc(ev.title)}</strong><p>${esc(ev.text)}</p><p>${esc(this.contextRegionPrefix(p))}Ipotesi aperta all'alba ${esc(String(p.startedDay??'?'))}.</p>`+
      '<button class="btn-main" data-project-open="'+i+'">Apri la decisione</button></div>';
    }).join('');
    if(!active.length&&!data.attempts.length&&!ongoing.length)h+='<p>Nessuna sperimentazione in corso.</p>';
   }else if(tab==='suspended'){
    if(waiting.length)h+='<h3>Ricerche progressive in attesa</h3>'+waiting.map(x=>this.researchCard(x)).join('');
    if(suspended.length)h+='<p>Riprendere riapre la decisione con tutte le opzioni. La sospensione non consuma materiali.</p>';
-   h+=suspended.map(x=>{const idx=(S.suspendedTrials||[]).indexOf(x),e=this.record(x);return `<div class="notice"><strong>${esc(e?.title||x.eventId)}</strong><p>${esc(this.contextRegion(x))} · rimandato all’alba ${esc(String(x.suspendedDay??'?'))}</p><p>La comunità attende prima di scegliere una prova.</p><p><strong>Stato</strong> In attesa di una decisione</p><div class="modal-actions"><button class="btn-main" data-project-resume="${idx}" ${S.pending?'disabled':''}>Riprendi</button><button class="btn-outline" data-project-abandon="${idx}" ${S.pending?'disabled':''}>Abbandona</button></div></div>`;}).join('')||(!waiting.length?'<p>Nessuna prova sospesa.</p>':'');
+   h+=suspended.map(x=>{const idx=(S.suspendedTrials||[]).indexOf(x),e=this.record(x);return `<div class="notice"><strong>${esc(e?.title||x.eventId)}</strong><p>${esc(this.contextRegionPrefix(x))}rimandato all’alba ${esc(String(x.suspendedDay??'?'))}</p><p>La comunità attende prima di scegliere una prova.</p><p><strong>Stato</strong> In attesa di una decisione</p><div class="modal-actions"><button class="btn-main" data-project-resume="${idx}" ${S.pending?'disabled':''}>Riprendi</button><button class="btn-outline" data-project-abandon="${idx}" ${S.pending?'disabled':''}>Abbandona</button></div></div>`;}).join('')||(!waiting.length?'<p>Nessuna prova sospesa.</p>':'');
   }else{
    h+='<p>Qui la comunità ricorda le decisioni prese, i risultati osservati e le conoscenze acquisite.</p>';
    if(data.completed.length){h+='<h3>Risultati delle prove materiali</h3>'+this.comparisonControls(data.completed);
@@ -606,7 +607,7 @@ const ProjectCenter={
     h+=data.acquired.map(x=>this.discoveryCard(x)).join('');
    }
    if(done.length){h+='<h3>Storico delle decisioni</h3>';
-    h+=done.slice().reverse().map(x=>`<div class="notice"><strong>${esc(this.record(x)?.title||x.eventId)}</strong><p>${esc(x.label||x.choiceId||'Prova')} · ${esc(this.contextRegion(x))} · alba ${esc(String(x.day??'?'))} · ${x.status==='abandoned'?'Prova abbandonata':'Decisione eseguita (non equivale a un successo)'}</p></div>`).join('');
+    h+=done.slice().reverse().map(x=>`<div class="notice"><strong>${esc(this.record(x)?.title||x.eventId)}</strong><p>${esc(x.label||x.choiceId||'Prova')} · ${esc(this.contextRegionPrefix(x))}alba ${esc(String(x.day??'?'))} · ${x.status==='abandoned'?'Prova abbandonata':'Decisione eseguita'}</p></div>`).join('');
    }
    if(!data.completed.length&&!data.acquired.length&&!done.length)h+='<p>Nessun risultato ancora registrato.</p>';
   }

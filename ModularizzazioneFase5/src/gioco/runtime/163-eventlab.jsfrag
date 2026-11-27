@@ -443,6 +443,11 @@ const EventLab={
    next.feed.unshift({id:'f'+next.day+'-'+(++next.iteration),type:'decisioni',title:rendered(selectedTitle),
     text:e.id==='primo-rito'?ReligiousEventText.apply(rendered(selectedText)):SacredContext20.compose(sacredContext,rendered(selectedText)),region:null,action:null,day:next.day,registryEventId:e.id,registrySpecies:speciesName,occurrenceKey:key});
    const reviewTechnology=this.resultReviewTechnology(e);
+   if(e.projectCategory==='technology'&&!reviewTechnology){
+    const actions=e.choices.flatMap(c=>c.actions||[]),families=[...new Set(actions.filter(a=>a.op==='technology.attempt.start').map(a=>a.technology))];
+    const region=families.length===1?TechnologyAttemptEngine.focus(next,families[0]):actions.some(a=>a.op==='salt.experiment.start')?SaltEvaporationEngine.main(next):null;
+    if(region?.id)next.pending.regionId=region.id;
+   }
    if(reviewTechnology){
     const region=TechnologyAttemptEngine.focus(next,reviewTechnology),attempt=region?.technologyAttempts?.[reviewTechnology]?.attempts?.at(-1);
     const discoveryReady=this.foodDiscoveryReady(e);
@@ -489,6 +494,7 @@ const EventLab={
   const next=JSON.parse(JSON.stringify(S)),before=next.morale,resourceChanges=[],demographicChanges=[],renderDynamic=v=>String(v).replaceAll('{{specie_venerata}}',p.sacredSpecies||'').replaceAll('{{regione_venerata}}',p.sacredRegionId?displayName(p.sacredRegionId):'');
   const resultAlreadyReviewed=this.reviewedResult(p,e);
   if(p.reviewedResult&&!resultAlreadyReviewed)return {ok:false,message:'Contesto del risultato non valido.'};
+  let projectRegionId=resultAlreadyReviewed?.regionId||p.regionId||p.fieldTarget?.regionId||p.saltRegionId||null;
   for(const [actionIndex,a] of choice.actions.entries()){
    if(Number.isInteger(a.delayDays)){
     if(!Array.isArray(next.eventLab.deferred))next.eventLab.deferred=[];
@@ -511,7 +517,7 @@ const EventLab={
     const result=AgriculturalIntervention.plan(next,a.mode,p.fieldTarget);
     if(!result.ok)return result;
    }else if(a.op==='salt.experiment.start'){
-    const result=SaltEvaporationEngine.start(next,a.method);if(!result.ok)return result;
+    const result=SaltEvaporationEngine.start(next,a.method);if(!result.ok)return result;projectRegionId=result.regionId||projectRegionId;
    }else if(a.op==='salt.experiment.review'){
     const result=SaltEvaporationEngine.review(next);if(!result.ok)return result;
    }else if(a.op==='salt.technique.adopt'){
@@ -525,7 +531,7 @@ const EventLab={
     if(resultAlreadyReviewed?.technology===a.technology)continue;
     const result=TechnologyAttemptEngine.review(next,a.technology);if(!result.ok)return result;
    }else if(a.op==='technology.attempt.start'){
-    const result=TechnologyAttemptEngine.start(next,a.technology,a.method,ch[4]);if(!result.ok)return result;
+    const result=TechnologyAttemptEngine.start(next,a.technology,a.method,ch[4]);if(!result.ok)return result;projectRegionId=result.regionId||projectRegionId;
    }else if(a.op==='technology.experiment.unlock'){
     const technology=TechnologyEngine.ensure(a.technology,next);
     if(!technology)return {ok:false,message:'Tecnologia non valida'};
@@ -587,7 +593,7 @@ const EventLab={
   if(p.projectActive===true&&Array.isArray(next.activeProjects))next.activeProjects=next.activeProjects.filter(x=>x.occurrenceKey!==p.occurrenceKey);
   if(e.projectCategory==='technology'){
    if(!Array.isArray(next.projectResults))next.projectResults=[];
-   if(!next.projectResults.some(x=>x.occurrenceKey===p.occurrenceKey))next.projectResults.push({eventId:e.id,occurrenceKey:p.occurrenceKey,choiceId:choice.id,day:next.day,status:'decision-executed',label:choice.label});
+   if(!next.projectResults.some(x=>x.occurrenceKey===p.occurrenceKey))next.projectResults.push({eventId:e.id,occurrenceKey:p.occurrenceKey,choiceId:choice.id,day:next.day,status:'decision-executed',label:choice.label,...(projectRegionId?{regionId:projectRegionId}:{})});
    if(next.projectResults.length>200)next.projectResults=next.projectResults.slice(-200);
   }
   // Ripresa di prova: completamento e rimozione dal registro nella stessa transazione.
