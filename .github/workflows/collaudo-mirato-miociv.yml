@@ -20,6 +20,8 @@ on:
     paths:
       - 'ModularizzazioneFase5/**'
       - '.github/workflows/collaudo-mirato-miociv.yml'
+      - 'docs/collaudi/esegui-piano.py'
+      - 'docs/collaudi/riferimento-cert.json'
 permissions:
   contents: read
 jobs:
@@ -33,6 +35,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -57,53 +60,37 @@ jobs:
             *) echo "Profilo non supportato: $profile" >&2; exit 1 ;;
           esac
           echo "profile=$profile" >> "$GITHUB_OUTPUT"
+      - name: Piano operativo TEST-01 (osservativo)
+        id: piano
+        env:
+          PROFILE: ${{ steps.profilo.outputs.profile }}
+        run: python3 docs/collaudi/esegui-piano.py plan --profile "$PROFILE" --out "$RUNNER_TEMP/test01-operative"
       - name: Compila e verifica candidata canonica
-        working-directory: ModularizzazioneFase5
-        run: |
-          python3 tools/build.py --strict-release --check
-          python3 tools/test_integrita.py
-          python3 tools/audit_dipendenze.py
+        env:
+          PROFILE: ${{ steps.profilo.outputs.profile }}
+        run: python3 docs/collaudi/esegui-piano.py pre --profile "$PROFILE" --out "$RUNNER_TEMP/test01-operative"
       - name: Installa Chromium Playwright
-        if: steps.profilo.outputs.profile != 'integrita'
+        if: steps.piano.outputs.browser == 'true'
         run: |
           python3 -m pip install playwright==1.56.0
           python3 -m playwright install --with-deps chromium
       - name: Esegui solo il profilo richiesto
         env:
           PROFILE: ${{ steps.profilo.outputs.profile }}
-        working-directory: ModularizzazioneFase5
         run: |
-          mkdir -p reports
-          {
-            case "$PROFILE" in
-              ricerca03-c)
-                node tools/test_ricerca03_blocco_c_contract.cjs
-                python3 tools/test_ricerca03_blocco_c.py
-                python3 tools/test_ricerca03_progressiva.py
-                python3 tools/test_evaporazione_integrazione.py
-                python3 tools/test_sale_pasti_browser.py
-                ;;
-              ricerca03-efg)
-                node tools/test_ricerca03_efg_p3.cjs
-                python3 tools/test_ricerca03_efg_p2.py
-                python3 tools/test_ricerca03_progressiva.py
-                python3 tools/test_ricerca03_blocco_c.py
-                python3 tools/test_associazioni_annunci_atlante.py
-                python3 tools/test_feedback_conservazione.py
-                ;;
-              territorio)
-                python3 tools/test_territorio_regressioni.py
-                ;;
-              persistenza)
-                python3 tools/test_save01c26_paths.py
-                python3 tools/test_save01c26_indexeddb.py
-                python3 tools/test_save01c26_recovery.py
-                ;;
-              integrita)
-                echo "Compilazione, integrita e audit verificati."
-                ;;
-            esac
-          } 2>&1 | tee reports/collaudo-mirato.log
+          mkdir -p ModularizzazioneFase5/reports
+          python3 docs/collaudi/esegui-piano.py post --profile "$PROFILE" --out "$RUNNER_TEMP/test01-operative" 2>&1 | tee ModularizzazioneFase5/reports/collaudo-mirato.log
+      - name: Finalizza rapporto operativo
+        if: always()
+        run: python3 docs/collaudi/esegui-piano.py finish --out "$RUNNER_TEMP/test01-operative"
+      - name: Pubblica piano e tempi TEST-01
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test01-operativo-mirato
+          path: ${{ runner.temp }}/test01-operative/
+          retention-days: 3
+          if-no-files-found: warn
       - name: Pubblica rapporto mirato
         if: always()
         uses: actions/upload-artifact@v4
@@ -132,3 +119,4 @@ jobs:
           name: candidata-mio-civ
           path: ${{ steps.html.outputs.path }}
           if-no-files-found: error
+          retention-days: 3

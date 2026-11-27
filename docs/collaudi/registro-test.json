@@ -188,6 +188,39 @@
       "selection_eligible": false
     },
     {
+      "id": "infrastruttura.esegui-piano",
+      "path": "docs/collaudi/esegui-piano.py",
+      "domain": "infrastruttura",
+      "scope_hint": "C.4 operational shadow and canonical runner",
+      "scope_status": "implemented_pending_ci",
+      "command": {
+        "workflow": ".github/workflows/inventario-test-miociv.yml",
+        "cwd": ".",
+        "command": "python3 docs/collaudi/esegui-piano.py self-test"
+      },
+      "workflow_commands": [],
+      "browser": false,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "docs/collaudi/esegui-piano.py",
+          "docs/collaudi/riferimento-cert.json",
+          "docs/collaudi/classifica-modifiche.py",
+          "docs/collaudi/seleziona-test.py",
+          "docs/collaudi/regole-selezione.json",
+          "docs/collaudi/registro-test.json"
+        ],
+        "indirect": [
+          "docs/collaudi/**",
+          "ModularizzazioneFase5/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
       "id": "infrastruttura.seleziona-test",
       "path": "docs/collaudi/seleziona-test.py",
       "domain": "infrastruttura",
