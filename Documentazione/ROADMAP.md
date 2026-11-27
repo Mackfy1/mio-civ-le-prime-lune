@@ -10,7 +10,7 @@ Aggiornata il 27 novembre 2026. Base tecnica consolidata: PR #99, merge `e5d89d5
 | SAVE — IndexedDB e recupero | Integrato; nessun ripristino legacy richiesto |
 | MIGRAZIONE-01 | Integrato; M01–M06 riferiti PASS, regressione canonica PASS |
 | TEST-01 | Operativo osservativo; esclusioni disabilitate; L1 iniziale verificata |
-| UI-01 — Interfaccia e informazioni | Progettazione in corso: E, C, B e D approvati (48 decisioni); prossimo A |
+| UI-01 — Interfaccia e informazioni | Cinque blocchi originari E, C, B, D, A approvati (60 decisioni); audit e collaudi da formalizzare; F proposta |
 
 ## UI-01 — perimetro concordato
 
@@ -24,7 +24,7 @@ Nessuna nuova meccanica implicita autorizzata da questo aggiornamento. B05/B08/B
 
 ## UI-01 — Registro progressivo di progettazione (27 novembre 2026)
 
-Ramo `design/ui-01`; [specifica canonica in preparazione](../docs/specifiche/UI-01.md). Stato progettuale, non release né implementazione. E — Architettura generale: 12/12; C — Bisogni del popolo: 12/12; B — Infrastrutture: 12/12; D — Cronaca, Avvisi e Decisioni: 12/12; A — Grafici e statistiche: da progettare. F — Uniformità visiva e usabilità: blocco aggiuntivo proposto, non approvato. Aggiornare la specifica alla conclusione di ogni blocco. Nessun merge in main o modifica dei motori in questa fase.
+Ramo `design/ui-01`; [specifica canonica in preparazione](../docs/specifiche/UI-01.md). Stato progettuale, non release né implementazione. E — Architettura generale: 12/12; C — Bisogni del popolo: 12/12; B — Infrastrutture: 12/12; D — Cronaca, Avvisi e Decisioni: 12/12; A — Grafici e statistiche: 12/12. Totale 60/60 nei cinque blocchi originari. F — Uniformità visiva e usabilità: blocco aggiuntivo proposto, non approvato. Aggiornare la specifica alla conclusione di ogni blocco. Nessun merge in main o modifica dei motori in questa fase.
 
 ## Proposta futura esplicita dell'utente — Qualità e varietà dell'alimentazione (C04)
 
@@ -53,4 +53,8 @@ Sviluppo organico, gestione aggregata, icone/testo, classificazione funzionale, 
 
 ## UI-01D — requisiti permanenti e audit aperto
 
-D01–D12 approvate: tre schede distinte, rilevanza contestuale esplicita, registrazioni ordinarie aggregate, Cronaca recente e archivio permanente riservato esclusivamente agli avvenimenti davvero fondamentali, filtri progressivi, avvisi selettivi persistenti riconoscibili, notifica grave superiore richiudibile senza eliminare avviso laterale, decisioni obbligatorie con consultazione protetta e pausa coordinata, memoria selettiva delle conseguenze, collegamenti contestuali e contratto MEM-01–MEM-12. Audit del catalogo 99 eventi e messaggi motori, criteri, dati, dispatcher, persistenza e peso salvataggi; formalizzare TD01–TD12 prima della candidata. Prossimo blocco A — Grafici e statistiche. Possibile riutilizzo futuro dell'archivio per epilogo e possibili decisioni rinviabili esplicitamente progettate: ipotesi emerse, non incarichi approvati né nuove priorità. Nessuna implementazione anticipata.
+D01–D12 approvate: tre schede distinte, rilevanza contestuale esplicita, registrazioni ordinarie aggregate, Cronaca recente e archivio permanente riservato esclusivamente agli avvenimenti davvero fondamentali, filtri progressivi, avvisi selettivi persistenti riconoscibili, notifica grave superiore richiudibile senza eliminare avviso laterale, decisioni obbligatorie con consultazione protetta e pausa coordinata, memoria selettiva delle conseguenze, collegamenti contestuali e contratto MEM-01–MEM-12. Audit del catalogo 99 eventi e messaggi motori, criteri, dati, dispatcher, persistenza e peso salvataggi; formalizzare TD01–TD12 prima della candidata. Possibile riutilizzo futuro dell'archivio per epilogo e possibili decisioni rinviabili esplicitamente progettate: ipotesi emerse, non incarichi approvati né nuove priorità. Nessuna implementazione anticipata.
+
+## UI-01A — requisiti permanenti e audit aperto
+
+A01–A12 approvate: osservatorio condiviso, rappresentazioni secondo metrica, vista ordinaria/tecnica/DEV, periodi rapidi/personalizzati e granularità adattiva, conservazione multilivello, grafici essenziali per demografia/scorte/lavoro/infrastrutture, confronti essenziali e grafici prevalentemente statici. Preservare approfondimenti informativi C/B con registri e riepiloghi; niente contabilità analitica universale o grafici per ogni attività. Contratto STAT-01–STAT-12 e collaudi TA01–TA12 nella specifica. Audit MetricsEngine, WorkDashboard, faunaMetrics, dati territoriali, dipendenze operative, renderer, dimensioni e prestazioni IndexedDB; durate di conservazione da misurare, consolidamento protetto SAVE-01. Nessuna nuova meccanica, nessuna modifica sorgenti. Cinque blocchi originari completati; F resta proposta non approvata, da decidere separatamente prima dell'eventuale progettazione aggiuntiva. Audit e formalizzazione dei collaudi prima della candidata; nessuna promozione senza regressione canonica e approvazione.
