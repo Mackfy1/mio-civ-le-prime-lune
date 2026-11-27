@@ -10,7 +10,7 @@ Aggiornata il 27 novembre 2026. Base tecnica consolidata: PR #99, merge `e5d89d5
 | SAVE — IndexedDB e recupero | Integrato; nessun ripristino legacy richiesto |
 | MIGRAZIONE-01 | Integrato; M01–M06 riferiti PASS, regressione canonica PASS |
 | TEST-01 | Operativo osservativo; esclusioni disabilitate; L1 iniziale verificata |
-| UI-01 — Interfaccia e informazioni | Cinque blocchi originari E, C, B, D, A approvati (60 decisioni); audit e collaudi da formalizzare; F proposta |
+| UI-01 — Interfaccia e informazioni | Progettazione conclusa: E, C, B, D, A, F approvati (66/66 decisioni); audit, pacchetti e collaudi da formalizzare |
 
 ## UI-01 — perimetro concordato
 
@@ -24,7 +24,7 @@ Nessuna nuova meccanica implicita autorizzata da questo aggiornamento. B05/B08/B
 
 ## UI-01 — Registro progressivo di progettazione (27 novembre 2026)
 
-Ramo `design/ui-01`; [specifica canonica in preparazione](../docs/specifiche/UI-01.md). Stato progettuale, non release né implementazione. E — Architettura generale: 12/12; C — Bisogni del popolo: 12/12; B — Infrastrutture: 12/12; D — Cronaca, Avvisi e Decisioni: 12/12; A — Grafici e statistiche: 12/12. Totale 60/60 nei cinque blocchi originari. F — Uniformità visiva e usabilità: blocco aggiuntivo proposto, non approvato. Aggiornare la specifica alla conclusione di ogni blocco. Nessun merge in main o modifica dei motori in questa fase.
+Ramo `design/ui-01`; [specifica canonica approvata](../docs/specifiche/UI-01.md). Stato progettuale, non release né implementazione. E — Architettura generale: 12/12; C — Bisogni del popolo: 12/12; B — Infrastrutture: 12/12; D — Cronaca, Avvisi e Decisioni: 12/12; A — Grafici e statistiche: 12/12. F — Uniformità visiva e usabilità: 6/6, aggiuntivo esplicitamente approvato. Totale 66/66 nei sei blocchi. Progettazione conclusa, non implementazione. Aggiornare la specifica alla conclusione di ogni blocco. Nessun merge in main o modifica dei motori in questa fase.
 
 ## Proposta futura esplicita dell'utente — Qualità e varietà dell'alimentazione (C04)
 
@@ -57,4 +57,15 @@ D01–D12 approvate: tre schede distinte, rilevanza contestuale esplicita, regis
 
 ## UI-01A — requisiti permanenti e audit aperto
 
-A01–A12 approvate: osservatorio condiviso, rappresentazioni secondo metrica, vista ordinaria/tecnica/DEV, periodi rapidi/personalizzati e granularità adattiva, conservazione multilivello, grafici essenziali per demografia/scorte/lavoro/infrastrutture, confronti essenziali e grafici prevalentemente statici. Preservare approfondimenti informativi C/B con registri e riepiloghi; niente contabilità analitica universale o grafici per ogni attività. Contratto STAT-01–STAT-12 e collaudi TA01–TA12 nella specifica. Audit MetricsEngine, WorkDashboard, faunaMetrics, dati territoriali, dipendenze operative, renderer, dimensioni e prestazioni IndexedDB; durate di conservazione da misurare, consolidamento protetto SAVE-01. Nessuna nuova meccanica, nessuna modifica sorgenti. Cinque blocchi originari completati; F resta proposta non approvata, da decidere separatamente prima dell'eventuale progettazione aggiuntiva. Audit e formalizzazione dei collaudi prima della candidata; nessuna promozione senza regressione canonica e approvazione.
+A01–A12 approvate: osservatorio condiviso, rappresentazioni secondo metrica, vista ordinaria/tecnica/DEV, periodi rapidi/personalizzati e granularità adattiva, conservazione multilivello, grafici essenziali per demografia/scorte/lavoro/infrastrutture, confronti essenziali e grafici prevalentemente statici. Preservare approfondimenti informativi C/B con registri e riepiloghi; niente contabilità analitica universale o grafici per ogni attività. Contratto STAT-01–STAT-12 e collaudi TA01–TA12 nella specifica. Audit MetricsEngine, WorkDashboard, faunaMetrics, dati territoriali, dipendenze operative, renderer, dimensioni e prestazioni IndexedDB; durate di conservazione da misurare, consolidamento protetto SAVE-01. Nessuna nuova meccanica, nessuna modifica sorgenti. Tutti i sei blocchi approvati. Audit e formalizzazione dei collaudi prima della candidata; nessuna promozione senza regressione canonica e approvazione.
+
+## UI-01F — requisiti permanenti e audit aperto
+
+F01 A, F02–F06 C: identità scura uniforme anche per narrazione e memorie, mappa distinta; tipografia ibrida, componenti/iconografia condivisi, densità per funzione, desktop adattivo e disposizione dei pannelli principali ricordata (non espansioni dei menù), sistema modulare estendibile. Contratto GUI-01–GUI-12 e TF01–TF06 nella specifica. Full HD riferimento, 1280×720 minimo candidato non certificato; font, contrasto, dimensioni, scala interna, catalogo tecnico, CSS/asset/licenze, persistenza preferenze, Atlante/DEV da verificare. Nessuna nuova meccanica o modifica sorgenti.
+
+## UI-01 — percorso successivo alla progettazione
+
+1. Audit tecnico dei sorgenti canonici, componenti, fonti e metriche, eventi/avvisi, dispatcher/pausa, persistenza, costi e dipendenze dei sei blocchi; distinguere requisiti informativi da interventi operativi B05/B08/B10, risolvere punti aperti senza inventare parametri.
+2. Piano implementativo con pacchetti coerenti, frammenti coinvolti, dipendenze, criteri di accettazione e verifiche obbligatorie. Nessuna programmazione anticipata.
+3. Candidata separata dalla base ufficiale, implementazione progressiva e collaudi mirati; TEST-01 osservativo, esclusioni disabilitate.
+4. Certificazione finale con collaudo manuale, GitHub Actions e regressione canonica obbligatoria; consolidamento in main solo dopo autorizzazione. Il ramo design contiene soltanto documenti e non è una release.
