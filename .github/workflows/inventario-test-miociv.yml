@@ -7,6 +7,10 @@ on:
       - '.github/workflows/inventario-test-miociv.yml'
   workflow_dispatch:
     inputs:
+      certify_differential:
+        description: Esegui confronto completo su due candidate temporanee
+        type: boolean
+        default: false
       certify_narrative:
         description: Esegui collaudo additivo del profilo narrativo
         type: boolean
@@ -23,7 +27,7 @@ concurrency:
 jobs:
   inventario:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -45,13 +49,18 @@ jobs:
       - name: CERT narrativa - fixture e consumatori
         run: python3 docs/collaudi/certifica-narrativa.py --out "$RUNNER_TEMP/test01-evidence"
       - name: Installa Chromium solo per certificazione narrativa esplicita
-        if: inputs.certify_narrative == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[cert-narrativa]'))
+        if: inputs.certify_narrative == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[cert-narrativa]')) || inputs.certify_differential == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[cert-differenziale]'))
         run: |
           python3 -m pip install playwright==1.56.0
           python3 -m playwright install --with-deps chromium
       - name: CERT narrativa - esecuzione additiva
         if: inputs.certify_narrative == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[cert-narrativa]'))
         run: python3 docs/collaudi/certifica-narrativa.py --out "$RUNNER_TEMP/test01-evidence" --execute-pilot
+      - name: CERT differenziale - verifica configurazione
+        run: python3 docs/collaudi/certifica-differenziale.py --out "$RUNNER_TEMP/test01-evidence"
+      - name: CERT differenziale - candidate temporanee
+        if: inputs.certify_differential == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[cert-differenziale]'))
+        run: python3 docs/collaudi/certifica-differenziale.py --out "$RUNNER_TEMP/test01-evidence" --execute
       - name: Pubblica evidenze
         if: always()
         uses: actions/upload-artifact@v4

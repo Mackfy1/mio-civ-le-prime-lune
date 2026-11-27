@@ -1,0 +1,196 @@
+{
+  "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+  "workflow_source": "name: Mio Civ - verifica sorgenti Fase 5\non:\n  push:\n    branches: [candidate/modularizzazione-fase5-20261102, main]\n    paths:\n      - 'ModularizzazioneFase5/**'\n      - '.github/workflows/verifica-fase5-modulare.yml'\n  pull_request:\n    paths:\n      - 'ModularizzazioneFase5/**'\n      - '.github/workflows/verifica-fase5-modulare.yml'\n  workflow_dispatch:\npermissions:\n  contents: read\njobs:\n  build-lossless:\n    runs-on: ubuntu-24.04\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with:\n          python-version: '3.11'\n      - name: Verifica sorgenti completi\n        run: |\n          test -f ModularizzazioneFase5/manifest.json\n          test -f ModularizzazioneFase5/tools/build.py\n          test -f ModularizzazioneFase5/tools/test_integrita.py\n          test -f ModularizzazioneFase5/tools/test_build_pipeline.py\n      - name: Verifica baseline storica immutata\n        run: echo 'c02e340d3ea946af86a7eba1469ac559b8d417f656458b4339811fb9d86e07ee  Gioco/MioCiv_Le_Prime_Lune_Fase5_DEFINITIVO_2026-11-02.html' | sha256sum --check\n      - name: Verifica candidata riproducibile e integrita\n        working-directory: ModularizzazioneFase5\n        run: |\n          python3 tools/build.py --strict-release --check\n          python3 tools/test_integrita.py\n      - name: Prova modifica mirata su copia temporanea\n        working-directory: ModularizzazioneFase5\n        run: python3 tools/test_build_pipeline.py\n      - name: Audit dipendenze e sintassi degli script\n        working-directory: ModularizzazioneFase5\n        run: python3 tools/audit_dipendenze.py\n      - name: Contratti tecnologici e alimentari reali\n        working-directory: ModularizzazioneFase5\n        run: node tools/test_contratti_motori.cjs\n      - name: Test integrazione quattro motori e sospensioni\n        working-directory: ModularizzazioneFase5\n        run: node tools/test_integrazione_quattro_motori.cjs\n      - name: Contratti dispatcher sincrono e percorso asincrono esplicito\n        run: node ModularizzazioneFase5/tools/test_dispatcher_async.cjs\n      - name: Contratti del coordinatore delle operazioni\n        run: node ModularizzazioneFase5/tools/test_operation_gate.cjs\n      - name: Installa browser Playwright per collaudo reale\n        run: |\n          python3 -m pip install playwright==1.56.0\n          python3 -m playwright install --with-deps chromium\n      - name: Laboratorio canonico Atlante, matematica e isolamento salvataggio\n        run: |\n          node Strumenti/LaboratorioRicerca/test.mjs\n          node --check ModularizzazioneFase5/src/atlante/laboratorio/atlas-ui.js\n          node Strumenti/LaboratorioRicerca/simulate.mjs --runs 10000 --seed 12345 > \"$RUNNER_TEMP/rapporto-riferimento.json\"\n          node Strumenti/LaboratorioRicerca/simulate.mjs --config Strumenti/LaboratorioRicerca/prime-abitazioni-lab08.json --runs 10000 --seed 12345 > \"$RUNNER_TEMP/rapporto-lab08.json\"\n          CANDIDATE=\"$(python3 -c 'import json; print(\"ModularizzazioneFase5/\"+json.load(open(\"ModularizzazioneFase5/manifest.json\"))[\"output\"])')\"\n          python3 Strumenti/LaboratorioRicerca/test-atlas-browser.py \"$CANDIDATE\" \"$RUNNER_TEMP/rapporto-riferimento.json\" \"$RUNNER_TEMP/rapporto-lab08.json\"\n      - name: Contratti mirati blocco C\n        run: node ModularizzazioneFase5/tools/test_ricerca03_blocco_c_contract.cjs\n      - name: Popup tecnologici e persistenza blocco C\n        run: python3 ModularizzazioneFase5/tools/test_ricerca03_blocco_c.py\n      - name: Regressioni territoriali UI e spedizione IndexedDB\n        run: python3 ModularizzazioneFase5/tools/test_territorio_regressioni.py\n      - name: Trasferimenti automatici MIGRAZIONE-01 e persistenza\n        run: python3 ModularizzazioneFase5/tools/test_migrazione01_trasferimenti.py\n      - name: Percorsi residui asincroni SAVE-01C.2.6a\n        run: python3 ModularizzazioneFase5/tools/test_save01c26_paths.py\n      - name: Backend autorevole IndexedDB HTTP e file SAVE-01C.2.6\n        run: python3 ModularizzazioneFase5/tools/test_save01c26_indexeddb.py\n      - name: Recupero e concorrenza nativa SAVE-01C.2.6c\n        run: python3 ModularizzazioneFase5/tools/test_save01c26_recovery.py\n      - name: Contratti migrazione SAVE-01C.2.4b\n        run: node ModularizzazioneFase5/tools/test_save01c24b_contract.cjs\n      - name: Migrazione isolata IndexedDB nativo e SaveManager SAVE-01C.2.4b\n        run: python3 ModularizzazioneFase5/tools/test_save01c24b_migration.py\n      - name: Contratti journal ripristino SAVE-01C.2.5a\n        run: node ModularizzazioneFase5/tools/test_save01c25a_contract.cjs\n      - name: Journal nativo e riapertura profilo SAVE-01C.2.5a\n        run: python3 ModularizzazioneFase5/tools/test_save01c25a_restore.py\n      - name: Contratti raccordo ripristino SAVE-01C.2.5b\n        run: node ModularizzazioneFase5/tools/test_save01c25b_contract.cjs\n      - name: Ripristino reale e sincronizzazione SAVE-01C.2.5b\n        run: python3 ModularizzazioneFase5/tools/test_save01c25b_browser.py\n      - name: Avanzamento ordinario DEV dal clic UI\n        run: python3 ModularizzazioneFase5/tools/test_dev_avanzamento_ordinario_ui.py\n      - name: Persistenza SAVE-01B e recupero da errori di storage\n        run: python3 ModularizzazioneFase5/tools/test_save01b_persistenza.py\n      - name: Inizializzazione e caricamento asincroni SAVE-01C.2.4a\n        run: python3 ModularizzazioneFase5/tools/test_save01c24a_boot.py\n      - name: Strumenti DEV e isolamento sandbox SAVE-01C.2.3c\n        run: python3 ModularizzazioneFase5/tools/test_save01c23c_dev.py\n      - name: Ciclo temporale e controllori ordinari SAVE-01C.2.3b\n        run: python3 ModularizzazioneFase5/tools/test_save01c23b_time.py\n      - name: Persistenza asincrona eventi e Progetti SAVE-01C.2.3a\n        run: python3 ModularizzazioneFase5/tools/test_save01c23a_async.py\n      - name: Coordinatore integrato nel Gioco, DEV e bridge\n        run: python3 ModularizzazioneFase5/tools/test_operation_gate_browser.py\n      - name: Preparatore ripari dal percorso UI Atlante e Gioco\n        run: python3 ModularizzazioneFase5/tools/test_dev_ripari_interfaccia.py\n      - name: Associazioni annunci e navigazione Atlante\n        run: python3 ModularizzazioneFase5/tools/test_associazioni_annunci_atlante.py\n      - name: Contratti ricerca progressiva e parità LAB-08\n        run: python3 ModularizzazioneFase5/tools/test_ricerca03_progressiva.py\n      - name: Collaudo naturale Prime abitazioni\n        run: python3 ModularizzazioneFase5/tools/test_ricerca03_naturale.py\n      - name: Collaudo browser persistente e commit EventLab reale\n        working-directory: ModularizzazioneFase5\n        run: python3 tools/test_browser_nativo.py\n      - name: Collaudo preparatore scenari DEV con 99 eventi\n        run: python3 ModularizzazioneFase5/tools/test_cronologia_sintetica_dev.py\n      - name: Collaudo feedback alimentare e tre scoperte consecutive\n        run: python3 ModularizzazioneFase5/tools/test_feedback_conservazione.py\n      - name: Pubblica rapporto browser come artifact\n        if: always()\n        uses: actions/upload-artifact@v4\n        with:\n          name: collaudo-browser-nativo-fase5\n          path: ModularizzazioneFase5/reports/integrazione_browser_nativo.json\n          if-no-files-found: ignore\n      - name: Pubblica rapporto audit come artifact\n        if: always()\n        uses: actions/upload-artifact@v4\n        with:\n          name: audit-dipendenze-fase5\n          path: ModularizzazioneFase5/reports/audit_dipendenze.json\n          if-no-files-found: ignore\n",
+  "steps": [
+    {
+      "id": "reference.verifica_sorgenti_completi",
+      "cwd": ".",
+      "shell": "test -f ModularizzazioneFase5/manifest.json\ntest -f ModularizzazioneFase5/tools/build.py\ntest -f ModularizzazioneFase5/tools/test_integrita.py\ntest -f ModularizzazioneFase5/tools/test_build_pipeline.py"
+    },
+    {
+      "id": "reference.verifica_baseline_storica_immutata",
+      "cwd": ".",
+      "shell": "echo 'c02e340d3ea946af86a7eba1469ac559b8d417f656458b4339811fb9d86e07ee  Gioco/MioCiv_Le_Prime_Lune_Fase5_DEFINITIVO_2026-11-02.html' | sha256sum --check"
+    },
+    {
+      "id": "reference.build_strict",
+      "cwd": "ModularizzazioneFase5",
+      "shell": "python3 tools/build.py --strict-release --check"
+    },
+    {
+      "id": "fase5.test_integrita",
+      "cwd": "ModularizzazioneFase5",
+      "shell": "python3 tools/test_integrita.py"
+    },
+    {
+      "id": "fase5.test_build_pipeline",
+      "cwd": "ModularizzazioneFase5",
+      "shell": "python3 tools/test_build_pipeline.py"
+    },
+    {
+      "id": "fase5.audit_dipendenze",
+      "cwd": "ModularizzazioneFase5",
+      "shell": "python3 tools/audit_dipendenze.py"
+    },
+    {
+      "id": "fase5.test_contratti_motori",
+      "cwd": "ModularizzazioneFase5",
+      "shell": "node tools/test_contratti_motori.cjs"
+    },
+    {
+      "id": "fase5.test_integrazione_quattro_motori",
+      "cwd": "ModularizzazioneFase5",
+      "shell": "node tools/test_integrazione_quattro_motori.cjs"
+    },
+    {
+      "id": "fase5.test_dispatcher_async",
+      "cwd": ".",
+      "shell": "node ModularizzazioneFase5/tools/test_dispatcher_async.cjs"
+    },
+    {
+      "id": "fase5.test_operation_gate",
+      "cwd": ".",
+      "shell": "node ModularizzazioneFase5/tools/test_operation_gate.cjs"
+    },
+    {
+      "id": "reference.laboratorio_canonico_atlante_matematica_e_isolamento_salvataggio",
+      "cwd": ".",
+      "shell": "node Strumenti/LaboratorioRicerca/test.mjs\nnode --check ModularizzazioneFase5/src/atlante/laboratorio/atlas-ui.js\nnode Strumenti/LaboratorioRicerca/simulate.mjs --runs 10000 --seed 12345 > \"$RUNNER_TEMP/rapporto-riferimento.json\"\nnode Strumenti/LaboratorioRicerca/simulate.mjs --config Strumenti/LaboratorioRicerca/prime-abitazioni-lab08.json --runs 10000 --seed 12345 > \"$RUNNER_TEMP/rapporto-lab08.json\"\nCANDIDATE=\"$(python3 -c 'import json; print(\"ModularizzazioneFase5/\"+json.load(open(\"ModularizzazioneFase5/manifest.json\"))[\"output\"])')\"\npython3 Strumenti/LaboratorioRicerca/test-atlas-browser.py \"$CANDIDATE\" \"$RUNNER_TEMP/rapporto-riferimento.json\" \"$RUNNER_TEMP/rapporto-lab08.json\""
+    },
+    {
+      "id": "fase5.test_ricerca03_blocco_c_contract",
+      "cwd": ".",
+      "shell": "node ModularizzazioneFase5/tools/test_ricerca03_blocco_c_contract.cjs"
+    },
+    {
+      "id": "fase5.test_ricerca03_blocco_c",
+      "cwd": ".",
+      "shell": "python3 ModularizzazioneFase5/tools/test_ricerca03_blocco_c.py"
+    },
+    {
+      "id": "fase5.test_territorio_regressioni",
+      "cwd": ".",
+      "shell": "python3 ModularizzazioneFase5/tools/test_territorio_regressioni.py"
+    },
+    {
+      "id": "fase5.test_migrazione01_trasferimenti",
+      "cwd": ".",
+      "shell": "python3 ModularizzazioneFase5/tools/test_migrazione01_trasferimenti.py"
+    },
+    {
+      "id": "fase5.test_save01c26_paths",
+      "cwd": ".",
+      "shell": "python3 ModularizzazioneFase5/tools/test_save01c26_paths.py"
+    },
+    {
+      "id": "fase5.test_save01c26_indexeddb",
+      "cwd": ".",
+      "shell": "python3 ModularizzazioneFase5/tools/test_save01c26_indexeddb.py"
+    },
+    {
+      "id": "fase5.test_save01c26_recovery",
+      "cwd": ".",
+      "shell": "python3 ModularizzazioneFase5/tools/test_save01c26_recovery.py"
+    },
+    {
+      "id": "fase5.test_save01c24b_contract",
+      "cwd": ".",
+      "shell": "node ModularizzazioneFase5/tools/test_save01c24b_contract.cjs"
+    },
+    {
+      "id": "fase5.test_save01c24b_migration",
+      "cwd": ".",
+      "shell": "python3 ModularizzazioneFase5/tools/test_save01c24b_migration.py"
+    },
+    {
+      "id": "fase5.test_save01c25a_contract",
+      "cwd": ".",
+      "shell": "node ModularizzazioneFase5/tools/test_save01c25a_contract.cjs"
+    },
+    {
+      "id": "fase5.test_save01c25a_restore",
+      "cwd": ".",
+      "shell": "python3 ModularizzazioneFase5/tools/test_save01c25a_restore.py"
+    },
+    {
+      "id": "fase5.test_save01c25b_contract",
+      "cwd": ".",
+      "shell": "node ModularizzazioneFase5/tools/test_save01c25b_contract.cjs"
+    },
+    {
+      "id": "fase5.test_save01c25b_browser",
+      "cwd": ".",
+      "shell": "python3 ModularizzazioneFase5/tools/test_save01c25b_browser.py"
+    },
+    {
+      "id": "fase5.test_dev_avanzamento_ordinario_ui",
+      "cwd": ".",
+      "shell": "python3 ModularizzazioneFase5/tools/test_dev_avanzamento_ordinario_ui.py"
+    },
+    {
+      "id": "fase5.test_save01b_persistenza",
+      "cwd": ".",
+      "shell": "python3 ModularizzazioneFase5/tools/test_save01b_persistenza.py"
+    },
+    {
+      "id": "fase5.test_save01c24a_boot",
+      "cwd": ".",
+      "shell": "python3 ModularizzazioneFase5/tools/test_save01c24a_boot.py"
+    },
+    {
+      "id": "fase5.test_save01c23c_dev",
+      "cwd": ".",
+      "shell": "python3 ModularizzazioneFase5/tools/test_save01c23c_dev.py"
+    },
+    {
+      "id": "fase5.test_save01c23b_time",
+      "cwd": ".",
+      "shell": "python3 ModularizzazioneFase5/tools/test_save01c23b_time.py"
+    },
+    {
+      "id": "fase5.test_save01c23a_async",
+      "cwd": ".",
+      "shell": "python3 ModularizzazioneFase5/tools/test_save01c23a_async.py"
+    },
+    {
+      "id": "fase5.test_operation_gate_browser",
+      "cwd": ".",
+      "shell": "python3 ModularizzazioneFase5/tools/test_operation_gate_browser.py"
+    },
+    {
+      "id": "fase5.test_dev_ripari_interfaccia",
+      "cwd": ".",
+      "shell": "python3 ModularizzazioneFase5/tools/test_dev_ripari_interfaccia.py"
+    },
+    {
+      "id": "fase5.test_associazioni_annunci_atlante",
+      "cwd": ".",
+      "shell": "python3 ModularizzazioneFase5/tools/test_associazioni_annunci_atlante.py"
+    },
+    {
+      "id": "fase5.test_ricerca03_progressiva",
+      "cwd": ".",
+      "shell": "python3 ModularizzazioneFase5/tools/test_ricerca03_progressiva.py"
+    },
+    {
+      "id": "fase5.test_ricerca03_naturale",
+      "cwd": ".",
+      "shell": "python3 ModularizzazioneFase5/tools/test_ricerca03_naturale.py"
+    },
+    {
+      "id": "fase5.test_browser_nativo",
+      "cwd": "ModularizzazioneFase5",
+      "shell": "python3 tools/test_browser_nativo.py"
+    },
+    {
+      "id": "fase5.test_cronologia_sintetica_dev",
+      "cwd": ".",
+      "shell": "python3 ModularizzazioneFase5/tools/test_cronologia_sintetica_dev.py"
+    },
+    {
+      "id": "fase5.test_feedback_conservazione",
+      "cwd": ".",
+      "shell": "python3 ModularizzazioneFase5/tools/test_feedback_conservazione.py"
+    }
+  ]
+}

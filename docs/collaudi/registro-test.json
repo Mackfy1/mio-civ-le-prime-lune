@@ -93,6 +93,39 @@
       "browser_requirement": "conservative_browser_if_executed"
     },
     {
+      "id": "infrastruttura.certifica-differenziale",
+      "path": "docs/collaudi/certifica-differenziale.py",
+      "domain": "infrastruttura",
+      "scope_hint": "CERT-03/04 differential candidate",
+      "scope_status": "implemented_pending_ci",
+      "command": {
+        "workflow": ".github/workflows/inventario-test-miociv.yml",
+        "cwd": ".",
+        "command": "python3 docs/collaudi/certifica-differenziale.py --out /tmp/test01-cert"
+      },
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "docs/collaudi/certifica-differenziale.py",
+          "docs/collaudi/riferimento-cert.json",
+          "docs/collaudi/certifica-narrativa.py",
+          "docs/collaudi/seleziona-test.py",
+          "docs/collaudi/classifica-modifiche.py",
+          "ModularizzazioneFase5/src/02-script.htmlpart"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "docs/collaudi/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
       "id": "infrastruttura.certifica-narrativa",
       "path": "docs/collaudi/certifica-narrativa.py",
       "domain": "infrastruttura",
