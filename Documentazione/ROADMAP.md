@@ -10,7 +10,7 @@ Aggiornata il 27 novembre 2026. Base tecnica consolidata: PR #99, merge `e5d89d5
 | SAVE — IndexedDB e recupero | Integrato; nessun ripristino legacy richiesto |
 | MIGRAZIONE-01 | Integrato; M01–M06 riferiti PASS, regressione canonica PASS |
 | TEST-01 | Operativo osservativo; esclusioni disabilitate; L1 iniziale verificata |
-| UI-01 — Interfaccia e informazioni | Prossima priorità alta, da progettare e avviare |
+| UI-01 — Interfaccia e informazioni | Progettazione in corso: E e C approvati (24 decisioni); prossimo B |
 
 ## UI-01 — perimetro concordato
 
@@ -21,3 +21,24 @@ Aggiornata il 27 novembre 2026. Base tecnica consolidata: PR #99, merge `e5d89d5
 - Organizzazione delle informazioni mostrate al giocatore.
 
 Nessuna nuova meccanica autorizzata da questo aggiornamento. Aprire una nuova candidata/PR separata, partendo dal main consolidato; definire i requisiti e collaudi mirati, mantenere il gate canonico prima della promozione. Consultare direttamente le esecuzioni GitHub Actions per commit/ramo mediante l'API del repository; non richiedere link al giocatore se acquisibili. La certificazione L1 non abilita automaticamente esclusioni.
+
+## UI-01 — Registro progressivo di progettazione (27 novembre 2026)
+
+Ramo `design/ui-01`; [specifica canonica in preparazione](../docs/specifiche/UI-01.md). Stato progettuale, non release né implementazione. E — Architettura generale: 12/12; C — Bisogni del popolo: 12/12; B — Infrastrutture: prossimo; D — Cronaca, Avvisi e Decisioni e A — Grafici e statistiche: da progettare. F — Uniformità visiva e usabilità: blocco aggiuntivo proposto, non approvato. Aggiornare la specifica alla conclusione di ogni blocco. Nessun merge in main o modifica dei motori in questa fase.
+
+## Proposta futura esplicita dell'utente — Qualità e varietà dell'alimentazione (C04)
+
+Da progettare separatamente dopo UI-01, senza priorità o codice operativo ancora assegnati. Distinguere quantità consumata rispetto al fabbisogno da qualità e varietà della dieta effettiva nel tempo; valutare condizioni degli alimenti, abitudini, effetti su salute e morale, tecnologie di produzione, preparazione e conservazione. Non introdurre ora nuove meccaniche nutrizionali.
+
+### Filoni emersi durante UI-01C (non incarichi approvati)
+
+| Filone | Origine |
+|---|---|
+| Aspettative qualitative e comfort abitativo | C06, C12 |
+| Adattamento culturale e delle aspettative | C12 |
+| Cura, medicina, igiene e assistenza | C05 |
+| Benessere sociale e tradizioni | C07 |
+| Formazione professionale e specializzazione | C09, C10 |
+| Demografia avanzata | C08 |
+
+Da valutare in progettazioni separate; nessuna priorità, calendario o implementazione implicita.
