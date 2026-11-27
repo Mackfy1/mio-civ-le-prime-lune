@@ -1,0 +1,3205 @@
+{
+  "schema": 1,
+  "baseline_commit": "7fe24c365e89904b0e696a5a3efff11e02800f67",
+  "policy": "docs/specifiche/TEST-01.md",
+  "status": "inventory_baseline_not_adaptive",
+  "rules": {
+    "discovery": "All tracked files matching test*, audit*, browser_probe* with py/cjs/mjs/js extension; all YAML files under .github/workflows. Inline shell and auxiliary scripts require separate review.",
+    "unknown": "Unknown command, browser or dependencies never authorizes exclusion.",
+    "timing": "Observed CI step seconds; rounded zero is not zero cost; grouped operations may share a step.",
+    "acceptance": "Candidate requirement links are not PASS certification.",
+    "minimum_level": "4 is conservative placeholder until scope is reviewed; it does not exclude execution at lower levels.",
+    "selection": "No adaptive exclusion authorized yet."
+  },
+  "entries": [
+    {
+      "id": "storico.browser_probe",
+      "path": "Modularizzazione/tools/browser_probe.py",
+      "domain": "storico",
+      "scope_hint": "browser_probe",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-rilascio-fix42.yml",
+        "cwd": ".",
+        "command": "python3 Modularizzazione/tools/browser_probe.py"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-rilascio-fix42.yml",
+          "cwd": ".",
+          "command": "python3 Modularizzazione/tools/browser_probe.py"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Modularizzazione/tools/browser_probe.py"
+        ],
+        "indirect": [
+          "Modularizzazione/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.test_atlante23_save_reload",
+      "path": "Modularizzazione/tools/test_atlante23_save_reload.mjs",
+      "domain": "storico",
+      "scope_hint": "atlante23_save_reload",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-rilascio-fix42.yml",
+        "cwd": ".",
+        "command": "node Modularizzazione/tools/test_atlante23_save_reload.mjs"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-rilascio-fix42.yml",
+          "cwd": ".",
+          "command": "node Modularizzazione/tools/test_atlante23_save_reload.mjs"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Modularizzazione/tools/test_atlante23_save_reload.mjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.test_atlas_project",
+      "path": "Modularizzazione/tools/test_atlas_project.mjs",
+      "domain": "storico",
+      "scope_hint": "atlas_project",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Modularizzazione/tools/test_atlas_project.mjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.test_editor",
+      "path": "Modularizzazione/tools/test_editor.mjs",
+      "domain": "storico",
+      "scope_hint": "editor",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Modularizzazione/tools/test_editor.mjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.test_editorial_absence",
+      "path": "Modularizzazione/tools/test_editorial_absence.mjs",
+      "domain": "storico",
+      "scope_hint": "editorial_absence",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-rilascio-fix42.yml",
+        "cwd": ".",
+        "command": "node Modularizzazione/tools/test_editorial_absence.mjs"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-rilascio-fix42.yml",
+          "cwd": ".",
+          "command": "node Modularizzazione/tools/test_editorial_absence.mjs"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Modularizzazione/tools/test_editorial_absence.mjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.test_environment",
+      "path": "Modularizzazione/tools/test_environment.mjs",
+      "domain": "storico",
+      "scope_hint": "environment",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-rilascio-fix42.yml",
+        "cwd": ".",
+        "command": "node Modularizzazione/tools/test_environment.mjs"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-rilascio-fix42.yml",
+          "cwd": ".",
+          "command": "node Modularizzazione/tools/test_environment.mjs"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Modularizzazione/tools/test_environment.mjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.test_first_voice_guides",
+      "path": "Modularizzazione/tools/test_first_voice_guides.mjs",
+      "domain": "storico",
+      "scope_hint": "first_voice_guides",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Modularizzazione/tools/test_first_voice_guides.mjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.test_html_project",
+      "path": "Modularizzazione/tools/test_html_project.mjs",
+      "domain": "storico",
+      "scope_hint": "html_project",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Modularizzazione/tools/test_html_project.mjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.test_indumenti",
+      "path": "Modularizzazione/tools/test_indumenti.mjs",
+      "domain": "storico",
+      "scope_hint": "indumenti",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-rilascio-fix42.yml",
+        "cwd": ".",
+        "command": "node Modularizzazione/tools/test_indumenti.mjs"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-rilascio-fix42.yml",
+          "cwd": ".",
+          "command": "node Modularizzazione/tools/test_indumenti.mjs"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Modularizzazione/tools/test_indumenti.mjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.test_institution_runtime",
+      "path": "Modularizzazione/tools/test_institution_runtime.mjs",
+      "domain": "storico",
+      "scope_hint": "institution_runtime",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Modularizzazione/tools/test_institution_runtime.mjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.test_institutions",
+      "path": "Modularizzazione/tools/test_institutions.mjs",
+      "domain": "storico",
+      "scope_hint": "institutions",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-rilascio-fix42.yml",
+        "cwd": ".",
+        "command": "node Modularizzazione/tools/test_institutions.mjs"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-rilascio-fix42.yml",
+          "cwd": ".",
+          "command": "node Modularizzazione/tools/test_institutions.mjs"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Modularizzazione/tools/test_institutions.mjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.test_menu_style",
+      "path": "Modularizzazione/tools/test_menu_style.mjs",
+      "domain": "storico",
+      "scope_hint": "menu_style",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-rilascio-fix42.yml",
+        "cwd": ".",
+        "command": "node Modularizzazione/tools/test_menu_style.mjs"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-rilascio-fix42.yml",
+          "cwd": ".",
+          "command": "node Modularizzazione/tools/test_menu_style.mjs"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Modularizzazione/tools/test_menu_style.mjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.test_pilota_cucitura_pelli",
+      "path": "Modularizzazione/tools/test_pilota_cucitura_pelli.mjs",
+      "domain": "storico",
+      "scope_hint": "pilota_cucitura_pelli",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-rilascio-fix42.yml",
+        "cwd": ".",
+        "command": "node Modularizzazione/tools/test_pilota_cucitura_pelli.mjs"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-rilascio-fix42.yml",
+          "cwd": ".",
+          "command": "node Modularizzazione/tools/test_pilota_cucitura_pelli.mjs"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Modularizzazione/tools/test_pilota_cucitura_pelli.mjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.test_predator_chronicle",
+      "path": "Modularizzazione/tools/test_predator_chronicle.mjs",
+      "domain": "storico",
+      "scope_hint": "predator_chronicle",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Modularizzazione/tools/test_predator_chronicle.mjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.test_progetto23_contratti",
+      "path": "Modularizzazione/tools/test_progetto23_contratti.mjs",
+      "domain": "storico",
+      "scope_hint": "progetto23_contratti",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-rilascio-fix42.yml",
+        "cwd": ".",
+        "command": "node Modularizzazione/tools/test_progetto23_contratti.mjs"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-rilascio-fix42.yml",
+          "cwd": ".",
+          "command": "node Modularizzazione/tools/test_progetto23_contratti.mjs"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Modularizzazione/tools/test_progetto23_contratti.mjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.test_readers",
+      "path": "Modularizzazione/tools/test_readers.mjs",
+      "domain": "storico",
+      "scope_hint": "readers",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Modularizzazione/tools/test_readers.mjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.test_release_predator_once",
+      "path": "Modularizzazione/tools/test_release_predator_once.mjs",
+      "domain": "storico",
+      "scope_hint": "release_predator_once",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-rilascio-fix42.yml",
+        "cwd": ".",
+        "command": "node Modularizzazione/tools/test_release_predator_once.mjs"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-rilascio-fix42.yml",
+          "cwd": ".",
+          "command": "node Modularizzazione/tools/test_release_predator_once.mjs"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Modularizzazione/tools/test_release_predator_once.mjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.test_release_social_expedition",
+      "path": "Modularizzazione/tools/test_release_social_expedition.mjs",
+      "domain": "storico",
+      "scope_hint": "release_social_expedition",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-rilascio-fix42.yml",
+        "cwd": ".",
+        "command": "node Modularizzazione/tools/test_release_social_expedition.mjs"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-rilascio-fix42.yml",
+          "cwd": ".",
+          "command": "node Modularizzazione/tools/test_release_social_expedition.mjs"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Modularizzazione/tools/test_release_social_expedition.mjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.test_seed_policy_unlock",
+      "path": "Modularizzazione/tools/test_seed_policy_unlock.mjs",
+      "domain": "storico",
+      "scope_hint": "seed_policy_unlock",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-rilascio-fix42.yml",
+        "cwd": ".",
+        "command": "node Modularizzazione/tools/test_seed_policy_unlock.mjs"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-rilascio-fix42.yml",
+          "cwd": ".",
+          "command": "node Modularizzazione/tools/test_seed_policy_unlock.mjs"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Modularizzazione/tools/test_seed_policy_unlock.mjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.test_static",
+      "path": "Modularizzazione/tools/test_static.mjs",
+      "domain": "storico",
+      "scope_hint": "static",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-rilascio-fix42.yml",
+        "cwd": ".",
+        "command": "node Modularizzazione/tools/test_static.mjs"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-rilascio-fix42.yml",
+          "cwd": ".",
+          "command": "node Modularizzazione/tools/test_static.mjs"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Modularizzazione/tools/test_static.mjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.test_studio",
+      "path": "Modularizzazione/tools/test_studio.mjs",
+      "domain": "storico",
+      "scope_hint": "studio",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Modularizzazione/tools/test_studio.mjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.test_studio_clean",
+      "path": "Modularizzazione/tools/test_studio_clean.mjs",
+      "domain": "storico",
+      "scope_hint": "studio_clean",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Modularizzazione/tools/test_studio_clean.mjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.test_studio_game",
+      "path": "Modularizzazione/tools/test_studio_game.mjs",
+      "domain": "storico",
+      "scope_hint": "studio_game",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Modularizzazione/tools/test_studio_game.mjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.test_studio_save_reopen",
+      "path": "Modularizzazione/tools/test_studio_save_reopen.mjs",
+      "domain": "storico",
+      "scope_hint": "studio_save_reopen",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Modularizzazione/tools/test_studio_save_reopen.mjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "storico.test_tecnologie_atlante",
+      "path": "Modularizzazione/tools/test_tecnologie_atlante.mjs",
+      "domain": "storico",
+      "scope_hint": "tecnologie_atlante",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-rilascio-fix42.yml",
+        "cwd": ".",
+        "command": "node Modularizzazione/tools/test_tecnologie_atlante.mjs"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-rilascio-fix42.yml",
+          "cwd": ".",
+          "command": "node Modularizzazione/tools/test_tecnologie_atlante.mjs"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Modularizzazione/tools/test_tecnologie_atlante.mjs"
+        ],
+        "indirect": [
+          "Modularizzazione/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.audit_dipendenze",
+      "path": "ModularizzazioneFase5/tools/audit_dipendenze.py",
+      "domain": "fase5",
+      "scope_hint": "dipendenze",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+        "cwd": "ModularizzazioneFase5",
+        "command": "python3 tools/audit_dipendenze.py"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+          "cwd": "ModularizzazioneFase5",
+          "command": "python3 tools/audit_dipendenze.py"
+        },
+        {
+          "workflow": ".github/workflows/collaudo-mirato-miociv.yml",
+          "cwd": "ModularizzazioneFase5",
+          "command": "python3 tools/audit_dipendenze.py"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/audit_dipendenze.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [
+        "R04"
+      ],
+      "duration_observed": {
+        "seconds": 0,
+        "run": 45855378924,
+        "kind": "step_duration_includes_overhead"
+      },
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.audit_save02_static",
+      "path": "ModularizzazioneFase5/tools/audit_save02_static.py",
+      "domain": "fase5",
+      "scope_hint": "save02_static",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/audit_save02_static.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.audit_save02_transactions",
+      "path": "ModularizzazioneFase5/tools/audit_save02_transactions.py",
+      "domain": "fase5",
+      "scope_hint": "save02_transactions",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/audit_save02_transactions.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.audit_save02c_callers",
+      "path": "ModularizzazioneFase5/tools/audit_save02c_callers.py",
+      "domain": "fase5",
+      "scope_hint": "save02c_callers",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/audit_save02c_callers.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.audit_save02c_invalid",
+      "path": "ModularizzazioneFase5/tools/audit_save02c_invalid.py",
+      "domain": "fase5",
+      "scope_hint": "save02c_invalid",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/audit_save02c_invalid.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.audit_save02c_readers",
+      "path": "ModularizzazioneFase5/tools/audit_save02c_readers.py",
+      "domain": "fase5",
+      "scope_hint": "save02c_readers",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/audit_save02c_readers.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.audit_save02c_views",
+      "path": "ModularizzazioneFase5/tools/audit_save02c_views.py",
+      "domain": "fase5",
+      "scope_hint": "save02c_views",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/audit_save02c_views.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.audit_save02d_speed_trace",
+      "path": "ModularizzazioneFase5/tools/audit_save02d_speed_trace.py",
+      "domain": "fase5",
+      "scope_hint": "save02d_speed_trace",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/audit_save02d_speed_trace.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_associazioni_annunci_atlante",
+      "path": "ModularizzazioneFase5/tools/test_associazioni_annunci_atlante.py",
+      "domain": "fase5",
+      "scope_hint": "associazioni_annunci_atlante",
+      "scope_status": "source_reviewed_partial",
+      "command": {
+        "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+        "cwd": ".",
+        "command": "python3 ModularizzazioneFase5/tools/test_associazioni_annunci_atlante.py"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+          "cwd": ".",
+          "command": "python3 ModularizzazioneFase5/tools/test_associazioni_annunci_atlante.py"
+        },
+        {
+          "workflow": ".github/workflows/collaudo-mirato-miociv.yml",
+          "cwd": "ModularizzazioneFase5",
+          "command": "python3 tools/test_associazioni_annunci_atlante.py"
+        }
+      ],
+      "browser": true,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_associazioni_annunci_atlante.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [
+        "E05"
+      ],
+      "duration_observed": {
+        "seconds": 3,
+        "run": 45855378924,
+        "kind": "step_duration_includes_overhead"
+      },
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_browser_nativo",
+      "path": "ModularizzazioneFase5/tools/test_browser_nativo.py",
+      "domain": "fase5",
+      "scope_hint": "browser_nativo",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+        "cwd": "ModularizzazioneFase5",
+        "command": "python3 tools/test_browser_nativo.py"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+          "cwd": "ModularizzazioneFase5",
+          "command": "python3 tools/test_browser_nativo.py"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_browser_nativo.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": {
+        "seconds": 6,
+        "run": 45855378924,
+        "kind": "step_duration_includes_overhead"
+      },
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_build_pipeline",
+      "path": "ModularizzazioneFase5/tools/test_build_pipeline.py",
+      "domain": "fase5",
+      "scope_hint": "build_pipeline",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+        "cwd": "ModularizzazioneFase5",
+        "command": "python3 tools/test_build_pipeline.py"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+          "cwd": "ModularizzazioneFase5",
+          "command": "python3 tools/test_build_pipeline.py"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_build_pipeline.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [
+        "R04"
+      ],
+      "duration_observed": {
+        "seconds": 5,
+        "run": 45855378924,
+        "kind": "step_duration_includes_overhead"
+      },
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_contratti_motori",
+      "path": "ModularizzazioneFase5/tools/test_contratti_motori.cjs",
+      "domain": "fase5",
+      "scope_hint": "contratti_motori",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+        "cwd": "ModularizzazioneFase5",
+        "command": "node tools/test_contratti_motori.cjs"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+          "cwd": "ModularizzazioneFase5",
+          "command": "node tools/test_contratti_motori.cjs"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_contratti_motori.cjs"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": {
+        "seconds": 0,
+        "run": 45855378924,
+        "kind": "step_duration_includes_overhead"
+      },
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_contratto_famiglie_salatura",
+      "path": "ModularizzazioneFase5/tools/test_contratto_famiglie_salatura.py",
+      "domain": "fase5",
+      "scope_hint": "contratto_famiglie_salatura",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_contratto_famiglie_salatura.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_costruzione_due_percorsi",
+      "path": "ModularizzazioneFase5/tools/test_costruzione_due_percorsi.py",
+      "domain": "fase5",
+      "scope_hint": "costruzione_due_percorsi",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_costruzione_due_percorsi.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_cronologia_sintetica_dev",
+      "path": "ModularizzazioneFase5/tools/test_cronologia_sintetica_dev.py",
+      "domain": "fase5",
+      "scope_hint": "cronologia_sintetica_dev",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+        "cwd": ".",
+        "command": "python3 ModularizzazioneFase5/tools/test_cronologia_sintetica_dev.py"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+          "cwd": ".",
+          "command": "python3 ModularizzazioneFase5/tools/test_cronologia_sintetica_dev.py"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_cronologia_sintetica_dev.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": {
+        "seconds": 338,
+        "run": 45855378924,
+        "kind": "step_duration_includes_overhead"
+      },
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_dev_avanzamento_ordinario_ui",
+      "path": "ModularizzazioneFase5/tools/test_dev_avanzamento_ordinario_ui.py",
+      "domain": "fase5",
+      "scope_hint": "dev_avanzamento_ordinario_ui",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+        "cwd": ".",
+        "command": "python3 ModularizzazioneFase5/tools/test_dev_avanzamento_ordinario_ui.py"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+          "cwd": ".",
+          "command": "python3 ModularizzazioneFase5/tools/test_dev_avanzamento_ordinario_ui.py"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_dev_avanzamento_ordinario_ui.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": {
+        "seconds": 19,
+        "run": 45855378924,
+        "kind": "step_duration_includes_overhead"
+      },
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_dev_bersaglio_salatura",
+      "path": "ModularizzazioneFase5/tools/test_dev_bersaglio_salatura.py",
+      "domain": "fase5",
+      "scope_hint": "dev_bersaglio_salatura",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_dev_bersaglio_salatura.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_dev_evaporazione",
+      "path": "ModularizzazioneFase5/tools/test_dev_evaporazione.py",
+      "domain": "fase5",
+      "scope_hint": "dev_evaporazione",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_dev_evaporazione.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_dev_ripari_interfaccia",
+      "path": "ModularizzazioneFase5/tools/test_dev_ripari_interfaccia.py",
+      "domain": "fase5",
+      "scope_hint": "dev_ripari_interfaccia",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+        "cwd": ".",
+        "command": "python3 ModularizzazioneFase5/tools/test_dev_ripari_interfaccia.py"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+          "cwd": ".",
+          "command": "python3 ModularizzazioneFase5/tools/test_dev_ripari_interfaccia.py"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_dev_ripari_interfaccia.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": {
+        "seconds": 42,
+        "run": 45855378924,
+        "kind": "step_duration_includes_overhead"
+      },
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_direttive_ereditarieta",
+      "path": "ModularizzazioneFase5/tools/test_direttive_ereditarieta.py",
+      "domain": "fase5",
+      "scope_hint": "direttive_ereditarieta",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_direttive_ereditarieta.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_dispatcher_async",
+      "path": "ModularizzazioneFase5/tools/test_dispatcher_async.cjs",
+      "domain": "fase5",
+      "scope_hint": "dispatcher_async",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+        "cwd": ".",
+        "command": "node ModularizzazioneFase5/tools/test_dispatcher_async.cjs"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+          "cwd": ".",
+          "command": "node ModularizzazioneFase5/tools/test_dispatcher_async.cjs"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_dispatcher_async.cjs"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": {
+        "seconds": 1,
+        "run": 45855378924,
+        "kind": "step_duration_includes_overhead"
+      },
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_evaporazione_integrazione",
+      "path": "ModularizzazioneFase5/tools/test_evaporazione_integrazione.py",
+      "domain": "fase5",
+      "scope_hint": "evaporazione_integrazione",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/collaudo-mirato-miociv.yml",
+        "cwd": "ModularizzazioneFase5",
+        "command": "python3 tools/test_evaporazione_integrazione.py"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/collaudo-mirato-miociv.yml",
+          "cwd": "ModularizzazioneFase5",
+          "command": "python3 tools/test_evaporazione_integrazione.py"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_evaporazione_integrazione.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_evaporazione_sale",
+      "path": "ModularizzazioneFase5/tools/test_evaporazione_sale.cjs",
+      "domain": "fase5",
+      "scope_hint": "evaporazione_sale",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_evaporazione_sale.cjs"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_feedback_conservazione",
+      "path": "ModularizzazioneFase5/tools/test_feedback_conservazione.py",
+      "domain": "fase5",
+      "scope_hint": "feedback_conservazione",
+      "scope_status": "source_reviewed_partial",
+      "command": {
+        "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+        "cwd": ".",
+        "command": "python3 ModularizzazioneFase5/tools/test_feedback_conservazione.py"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+          "cwd": ".",
+          "command": "python3 ModularizzazioneFase5/tools/test_feedback_conservazione.py"
+        },
+        {
+          "workflow": ".github/workflows/collaudo-mirato-miociv.yml",
+          "cwd": "ModularizzazioneFase5",
+          "command": "python3 tools/test_feedback_conservazione.py"
+        }
+      ],
+      "browser": true,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_feedback_conservazione.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [
+        "E02",
+        "E03",
+        "R01",
+        "R02"
+      ],
+      "duration_observed": {
+        "seconds": 48,
+        "run": 45855378924,
+        "kind": "step_duration_includes_overhead"
+      },
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_fibre_iniziali",
+      "path": "ModularizzazioneFase5/tools/test_fibre_iniziali.py",
+      "domain": "fase5",
+      "scope_hint": "fibre_iniziali",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_fibre_iniziali.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_integrazione_quattro_motori",
+      "path": "ModularizzazioneFase5/tools/test_integrazione_quattro_motori.cjs",
+      "domain": "fase5",
+      "scope_hint": "integrazione_quattro_motori",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+        "cwd": "ModularizzazioneFase5",
+        "command": "node tools/test_integrazione_quattro_motori.cjs"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+          "cwd": "ModularizzazioneFase5",
+          "command": "node tools/test_integrazione_quattro_motori.cjs"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_integrazione_quattro_motori.cjs"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": {
+        "seconds": 1,
+        "run": 45855378924,
+        "kind": "step_duration_includes_overhead"
+      },
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_integrita",
+      "path": "ModularizzazioneFase5/tools/test_integrita.py",
+      "domain": "fase5",
+      "scope_hint": "integrita",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+        "cwd": "ModularizzazioneFase5",
+        "command": "python3 tools/test_integrita.py"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+          "cwd": "ModularizzazioneFase5",
+          "command": "python3 tools/test_integrita.py"
+        },
+        {
+          "workflow": ".github/workflows/collaudo-mirato-miociv.yml",
+          "cwd": "ModularizzazioneFase5",
+          "command": "python3 tools/test_integrita.py"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_integrita.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [
+        "R04"
+      ],
+      "duration_observed": {
+        "seconds": 1,
+        "run": 45855378924,
+        "kind": "step_duration_includes_overhead"
+      },
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_interfaccia_politiche",
+      "path": "ModularizzazioneFase5/tools/test_interfaccia_politiche.py",
+      "domain": "fase5",
+      "scope_hint": "interfaccia_politiche",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_interfaccia_politiche.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_migrazione01_trasferimenti",
+      "path": "ModularizzazioneFase5/tools/test_migrazione01_trasferimenti.py",
+      "domain": "fase5",
+      "scope_hint": "migrazione01_trasferimenti",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+        "cwd": ".",
+        "command": "python3 ModularizzazioneFase5/tools/test_migrazione01_trasferimenti.py"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+          "cwd": ".",
+          "command": "python3 ModularizzazioneFase5/tools/test_migrazione01_trasferimenti.py"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_migrazione01_trasferimenti.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [
+        "R03"
+      ],
+      "duration_observed": {
+        "seconds": 15,
+        "run": 45855378924,
+        "kind": "step_duration_includes_overhead"
+      },
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_naturale_sale_pasti",
+      "path": "ModularizzazioneFase5/tools/test_naturale_sale_pasti.py",
+      "domain": "fase5",
+      "scope_hint": "naturale_sale_pasti",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_naturale_sale_pasti.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_operation_gate",
+      "path": "ModularizzazioneFase5/tools/test_operation_gate.cjs",
+      "domain": "fase5",
+      "scope_hint": "operation_gate",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+        "cwd": ".",
+        "command": "node ModularizzazioneFase5/tools/test_operation_gate.cjs"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+          "cwd": ".",
+          "command": "node ModularizzazioneFase5/tools/test_operation_gate.cjs"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_operation_gate.cjs"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": {
+        "seconds": 0,
+        "run": 45855378924,
+        "kind": "step_duration_includes_overhead"
+      },
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_operation_gate_browser",
+      "path": "ModularizzazioneFase5/tools/test_operation_gate_browser.py",
+      "domain": "fase5",
+      "scope_hint": "operation_gate_browser",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+        "cwd": ".",
+        "command": "python3 ModularizzazioneFase5/tools/test_operation_gate_browser.py"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+          "cwd": ".",
+          "command": "python3 ModularizzazioneFase5/tools/test_operation_gate_browser.py"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_operation_gate_browser.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": {
+        "seconds": 5,
+        "run": 45855378924,
+        "kind": "step_duration_includes_overhead"
+      },
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_produzione_costruzione",
+      "path": "ModularizzazioneFase5/tools/test_produzione_costruzione.py",
+      "domain": "fase5",
+      "scope_hint": "produzione_costruzione",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_produzione_costruzione.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_ricerca03_blocco_c",
+      "path": "ModularizzazioneFase5/tools/test_ricerca03_blocco_c.py",
+      "domain": "fase5",
+      "scope_hint": "ricerca03_blocco_c",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+        "cwd": ".",
+        "command": "python3 ModularizzazioneFase5/tools/test_ricerca03_blocco_c.py"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+          "cwd": ".",
+          "command": "python3 ModularizzazioneFase5/tools/test_ricerca03_blocco_c.py"
+        },
+        {
+          "workflow": ".github/workflows/collaudo-mirato-miociv.yml",
+          "cwd": "ModularizzazioneFase5",
+          "command": "python3 tools/test_ricerca03_blocco_c.py"
+        },
+        {
+          "workflow": ".github/workflows/collaudo-mirato-miociv.yml",
+          "cwd": "ModularizzazioneFase5",
+          "command": "python3 tools/test_ricerca03_blocco_c.py"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_ricerca03_blocco_c.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [
+        "E03",
+        "R02"
+      ],
+      "duration_observed": {
+        "seconds": 5,
+        "run": 45855378924,
+        "kind": "step_duration_includes_overhead"
+      },
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_ricerca03_blocco_c_contract",
+      "path": "ModularizzazioneFase5/tools/test_ricerca03_blocco_c_contract.cjs",
+      "domain": "fase5",
+      "scope_hint": "ricerca03_blocco_c_contract",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+        "cwd": ".",
+        "command": "node ModularizzazioneFase5/tools/test_ricerca03_blocco_c_contract.cjs"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+          "cwd": ".",
+          "command": "node ModularizzazioneFase5/tools/test_ricerca03_blocco_c_contract.cjs"
+        },
+        {
+          "workflow": ".github/workflows/collaudo-mirato-miociv.yml",
+          "cwd": "ModularizzazioneFase5",
+          "command": "node tools/test_ricerca03_blocco_c_contract.cjs"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_ricerca03_blocco_c_contract.cjs"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": {
+        "seconds": 0,
+        "run": 45855378924,
+        "kind": "step_duration_includes_overhead"
+      },
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_ricerca03_efg_p2",
+      "path": "ModularizzazioneFase5/tools/test_ricerca03_efg_p2.py",
+      "domain": "fase5",
+      "scope_hint": "ricerca03_efg_p2",
+      "scope_status": "source_reviewed_partial",
+      "command": {
+        "workflow": ".github/workflows/collaudo-mirato-miociv.yml",
+        "cwd": "ModularizzazioneFase5",
+        "command": "python3 tools/test_ricerca03_efg_p2.py"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/collaudo-mirato-miociv.yml",
+          "cwd": "ModularizzazioneFase5",
+          "command": "python3 tools/test_ricerca03_efg_p2.py"
+        }
+      ],
+      "browser": true,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_ricerca03_efg_p2.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [
+        "E01",
+        "E02",
+        "E04",
+        "E05",
+        "F06",
+        "G02",
+        "G05"
+      ],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_ricerca03_efg_p3",
+      "path": "ModularizzazioneFase5/tools/test_ricerca03_efg_p3.cjs",
+      "domain": "fase5",
+      "scope_hint": "ricerca03_efg_p3",
+      "scope_status": "source_reviewed_partial",
+      "command": {
+        "workflow": ".github/workflows/collaudo-mirato-miociv.yml",
+        "cwd": "ModularizzazioneFase5",
+        "command": "node tools/test_ricerca03_efg_p3.cjs"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/collaudo-mirato-miociv.yml",
+          "cwd": "ModularizzazioneFase5",
+          "command": "node tools/test_ricerca03_efg_p3.cjs"
+        }
+      ],
+      "browser": false,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_ricerca03_efg_p3.cjs"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [
+        "E03",
+        "F01",
+        "F02",
+        "F03",
+        "F04",
+        "F05"
+      ],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_ricerca03_naturale",
+      "path": "ModularizzazioneFase5/tools/test_ricerca03_naturale.py",
+      "domain": "fase5",
+      "scope_hint": "ricerca03_naturale",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+        "cwd": ".",
+        "command": "python3 ModularizzazioneFase5/tools/test_ricerca03_naturale.py"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+          "cwd": ".",
+          "command": "python3 ModularizzazioneFase5/tools/test_ricerca03_naturale.py"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_ricerca03_naturale.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": {
+        "seconds": 42,
+        "run": 45855378924,
+        "kind": "step_duration_includes_overhead"
+      },
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_ricerca03_progressiva",
+      "path": "ModularizzazioneFase5/tools/test_ricerca03_progressiva.py",
+      "domain": "fase5",
+      "scope_hint": "ricerca03_progressiva",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+        "cwd": ".",
+        "command": "python3 ModularizzazioneFase5/tools/test_ricerca03_progressiva.py"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+          "cwd": ".",
+          "command": "python3 ModularizzazioneFase5/tools/test_ricerca03_progressiva.py"
+        },
+        {
+          "workflow": ".github/workflows/collaudo-mirato-miociv.yml",
+          "cwd": "ModularizzazioneFase5",
+          "command": "python3 tools/test_ricerca03_progressiva.py"
+        },
+        {
+          "workflow": ".github/workflows/collaudo-mirato-miociv.yml",
+          "cwd": "ModularizzazioneFase5",
+          "command": "python3 tools/test_ricerca03_progressiva.py"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_ricerca03_progressiva.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [
+        "E01",
+        "F01",
+        "F03",
+        "G01",
+        "G02",
+        "R01"
+      ],
+      "duration_observed": {
+        "seconds": 3,
+        "run": 45855378924,
+        "kind": "step_duration_includes_overhead"
+      },
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_salatura_mirato",
+      "path": "ModularizzazioneFase5/tools/test_salatura_mirato.cjs",
+      "domain": "fase5",
+      "scope_hint": "salatura_mirato",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_salatura_mirato.cjs"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_salatura_popup",
+      "path": "ModularizzazioneFase5/tools/test_salatura_popup.py",
+      "domain": "fase5",
+      "scope_hint": "salatura_popup",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_salatura_popup.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_sale_pasti",
+      "path": "ModularizzazioneFase5/tools/test_sale_pasti.cjs",
+      "domain": "fase5",
+      "scope_hint": "sale_pasti",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_sale_pasti.cjs"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_sale_pasti_browser",
+      "path": "ModularizzazioneFase5/tools/test_sale_pasti_browser.py",
+      "domain": "fase5",
+      "scope_hint": "sale_pasti_browser",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/collaudo-mirato-miociv.yml",
+        "cwd": "ModularizzazioneFase5",
+        "command": "python3 tools/test_sale_pasti_browser.py"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/collaudo-mirato-miociv.yml",
+          "cwd": "ModularizzazioneFase5",
+          "command": "python3 tools/test_sale_pasti_browser.py"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_sale_pasti_browser.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_save01b_persistenza",
+      "path": "ModularizzazioneFase5/tools/test_save01b_persistenza.py",
+      "domain": "fase5",
+      "scope_hint": "save01b_persistenza",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+        "cwd": ".",
+        "command": "python3 ModularizzazioneFase5/tools/test_save01b_persistenza.py"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+          "cwd": ".",
+          "command": "python3 ModularizzazioneFase5/tools/test_save01b_persistenza.py"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_save01b_persistenza.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": {
+        "seconds": 16,
+        "run": 45855378924,
+        "kind": "step_duration_includes_overhead"
+      },
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_save01b_retry_diagnostic",
+      "path": "ModularizzazioneFase5/tools/test_save01b_retry_diagnostic.py",
+      "domain": "fase5",
+      "scope_hint": "save01b_retry_diagnostic",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_save01b_retry_diagnostic.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_save01c1_indexeddb",
+      "path": "ModularizzazioneFase5/tools/test_save01c1_indexeddb.py",
+      "domain": "fase5",
+      "scope_hint": "save01c1_indexeddb",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_save01c1_indexeddb.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_save01c23a_async",
+      "path": "ModularizzazioneFase5/tools/test_save01c23a_async.py",
+      "domain": "fase5",
+      "scope_hint": "save01c23a_async",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+        "cwd": ".",
+        "command": "python3 ModularizzazioneFase5/tools/test_save01c23a_async.py"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+          "cwd": ".",
+          "command": "python3 ModularizzazioneFase5/tools/test_save01c23a_async.py"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_save01c23a_async.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": {
+        "seconds": 9,
+        "run": 45855378924,
+        "kind": "step_duration_includes_overhead"
+      },
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_save01c23b_time",
+      "path": "ModularizzazioneFase5/tools/test_save01c23b_time.py",
+      "domain": "fase5",
+      "scope_hint": "save01c23b_time",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+        "cwd": ".",
+        "command": "python3 ModularizzazioneFase5/tools/test_save01c23b_time.py"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+          "cwd": ".",
+          "command": "python3 ModularizzazioneFase5/tools/test_save01c23b_time.py"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_save01c23b_time.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": {
+        "seconds": 13,
+        "run": 45855378924,
+        "kind": "step_duration_includes_overhead"
+      },
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_save01c23c_dev",
+      "path": "ModularizzazioneFase5/tools/test_save01c23c_dev.py",
+      "domain": "fase5",
+      "scope_hint": "save01c23c_dev",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+        "cwd": ".",
+        "command": "python3 ModularizzazioneFase5/tools/test_save01c23c_dev.py"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+          "cwd": ".",
+          "command": "python3 ModularizzazioneFase5/tools/test_save01c23c_dev.py"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_save01c23c_dev.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": {
+        "seconds": 8,
+        "run": 45855378924,
+        "kind": "step_duration_includes_overhead"
+      },
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_save01c24a_boot",
+      "path": "ModularizzazioneFase5/tools/test_save01c24a_boot.py",
+      "domain": "fase5",
+      "scope_hint": "save01c24a_boot",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+        "cwd": ".",
+        "command": "python3 ModularizzazioneFase5/tools/test_save01c24a_boot.py"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+          "cwd": ".",
+          "command": "python3 ModularizzazioneFase5/tools/test_save01c24a_boot.py"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_save01c24a_boot.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": {
+        "seconds": 14,
+        "run": 45855378924,
+        "kind": "step_duration_includes_overhead"
+      },
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_save01c24b_contract",
+      "path": "ModularizzazioneFase5/tools/test_save01c24b_contract.cjs",
+      "domain": "fase5",
+      "scope_hint": "save01c24b_contract",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+        "cwd": ".",
+        "command": "node ModularizzazioneFase5/tools/test_save01c24b_contract.cjs"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+          "cwd": ".",
+          "command": "node ModularizzazioneFase5/tools/test_save01c24b_contract.cjs"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_save01c24b_contract.cjs"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": {
+        "seconds": 0,
+        "run": 45855378924,
+        "kind": "step_duration_includes_overhead"
+      },
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_save01c24b_migration",
+      "path": "ModularizzazioneFase5/tools/test_save01c24b_migration.py",
+      "domain": "fase5",
+      "scope_hint": "save01c24b_migration",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+        "cwd": ".",
+        "command": "python3 ModularizzazioneFase5/tools/test_save01c24b_migration.py"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+          "cwd": ".",
+          "command": "python3 ModularizzazioneFase5/tools/test_save01c24b_migration.py"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_save01c24b_migration.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": {
+        "seconds": 1,
+        "run": 45855378924,
+        "kind": "step_duration_includes_overhead"
+      },
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_save01c25a_contract",
+      "path": "ModularizzazioneFase5/tools/test_save01c25a_contract.cjs",
+      "domain": "fase5",
+      "scope_hint": "save01c25a_contract",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+        "cwd": ".",
+        "command": "node ModularizzazioneFase5/tools/test_save01c25a_contract.cjs"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+          "cwd": ".",
+          "command": "node ModularizzazioneFase5/tools/test_save01c25a_contract.cjs"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_save01c25a_contract.cjs"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": {
+        "seconds": 0,
+        "run": 45855378924,
+        "kind": "step_duration_includes_overhead"
+      },
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_save01c25a_restore",
+      "path": "ModularizzazioneFase5/tools/test_save01c25a_restore.py",
+      "domain": "fase5",
+      "scope_hint": "save01c25a_restore",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+        "cwd": ".",
+        "command": "python3 ModularizzazioneFase5/tools/test_save01c25a_restore.py"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+          "cwd": ".",
+          "command": "python3 ModularizzazioneFase5/tools/test_save01c25a_restore.py"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_save01c25a_restore.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": {
+        "seconds": 2,
+        "run": 45855378924,
+        "kind": "step_duration_includes_overhead"
+      },
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_save01c25b_browser",
+      "path": "ModularizzazioneFase5/tools/test_save01c25b_browser.py",
+      "domain": "fase5",
+      "scope_hint": "save01c25b_browser",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+        "cwd": ".",
+        "command": "python3 ModularizzazioneFase5/tools/test_save01c25b_browser.py"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+          "cwd": ".",
+          "command": "python3 ModularizzazioneFase5/tools/test_save01c25b_browser.py"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_save01c25b_browser.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": {
+        "seconds": 6,
+        "run": 45855378924,
+        "kind": "step_duration_includes_overhead"
+      },
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_save01c25b_contract",
+      "path": "ModularizzazioneFase5/tools/test_save01c25b_contract.cjs",
+      "domain": "fase5",
+      "scope_hint": "save01c25b_contract",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+        "cwd": ".",
+        "command": "node ModularizzazioneFase5/tools/test_save01c25b_contract.cjs"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+          "cwd": ".",
+          "command": "node ModularizzazioneFase5/tools/test_save01c25b_contract.cjs"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_save01c25b_contract.cjs"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": {
+        "seconds": 0,
+        "run": 45855378924,
+        "kind": "step_duration_includes_overhead"
+      },
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_save01c26_indexeddb",
+      "path": "ModularizzazioneFase5/tools/test_save01c26_indexeddb.py",
+      "domain": "fase5",
+      "scope_hint": "save01c26_indexeddb",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+        "cwd": ".",
+        "command": "python3 ModularizzazioneFase5/tools/test_save01c26_indexeddb.py"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+          "cwd": ".",
+          "command": "python3 ModularizzazioneFase5/tools/test_save01c26_indexeddb.py"
+        },
+        {
+          "workflow": ".github/workflows/collaudo-mirato-miociv.yml",
+          "cwd": "ModularizzazioneFase5",
+          "command": "python3 tools/test_save01c26_indexeddb.py"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_save01c26_indexeddb.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": {
+        "seconds": 18,
+        "run": 45855378924,
+        "kind": "step_duration_includes_overhead"
+      },
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_save01c26_paths",
+      "path": "ModularizzazioneFase5/tools/test_save01c26_paths.py",
+      "domain": "fase5",
+      "scope_hint": "save01c26_paths",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+        "cwd": ".",
+        "command": "python3 ModularizzazioneFase5/tools/test_save01c26_paths.py"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+          "cwd": ".",
+          "command": "python3 ModularizzazioneFase5/tools/test_save01c26_paths.py"
+        },
+        {
+          "workflow": ".github/workflows/collaudo-mirato-miociv.yml",
+          "cwd": "ModularizzazioneFase5",
+          "command": "python3 tools/test_save01c26_paths.py"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_save01c26_paths.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": {
+        "seconds": 4,
+        "run": 45855378924,
+        "kind": "step_duration_includes_overhead"
+      },
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_save01c26_recovery",
+      "path": "ModularizzazioneFase5/tools/test_save01c26_recovery.py",
+      "domain": "fase5",
+      "scope_hint": "save01c26_recovery",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+        "cwd": ".",
+        "command": "python3 ModularizzazioneFase5/tools/test_save01c26_recovery.py"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+          "cwd": ".",
+          "command": "python3 ModularizzazioneFase5/tools/test_save01c26_recovery.py"
+        },
+        {
+          "workflow": ".github/workflows/collaudo-mirato-miociv.yml",
+          "cwd": "ModularizzazioneFase5",
+          "command": "python3 tools/test_save01c26_recovery.py"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_save01c26_recovery.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": {
+        "seconds": 13,
+        "run": 45855378924,
+        "kind": "step_duration_includes_overhead"
+      },
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_territorio_regressioni",
+      "path": "ModularizzazioneFase5/tools/test_territorio_regressioni.py",
+      "domain": "fase5",
+      "scope_hint": "territorio_regressioni",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+        "cwd": ".",
+        "command": "python3 ModularizzazioneFase5/tools/test_territorio_regressioni.py"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+          "cwd": ".",
+          "command": "python3 ModularizzazioneFase5/tools/test_territorio_regressioni.py"
+        },
+        {
+          "workflow": ".github/workflows/collaudo-mirato-miociv.yml",
+          "cwd": "ModularizzazioneFase5",
+          "command": "python3 tools/test_territorio_regressioni.py"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_territorio_regressioni.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": {
+        "seconds": 4,
+        "run": 45855378924,
+        "kind": "step_duration_includes_overhead"
+      },
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_ui_direttive_rifiniture",
+      "path": "ModularizzazioneFase5/tools/test_ui_direttive_rifiniture.py",
+      "domain": "fase5",
+      "scope_hint": "ui_direttive_rifiniture",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_ui_direttive_rifiniture.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_ui_ricerca02",
+      "path": "ModularizzazioneFase5/tools/test_ui_ricerca02.py",
+      "domain": "fase5",
+      "scope_hint": "ui_ricerca02",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_ui_ricerca02.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "laboratorio.test-atlas-browser",
+      "path": "Strumenti/LaboratorioRicerca/test-atlas-browser.py",
+      "domain": "laboratorio",
+      "scope_hint": "test-atlas-browser",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+        "cwd": ".",
+        "command": "python3 Strumenti/LaboratorioRicerca/test-atlas-browser.py \"$CANDIDATE\" \"$RUNNER_TEMP/rapporto-riferimento.json\" \"$RUNNER_TEMP/rapporto-lab08.json\""
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+          "cwd": ".",
+          "command": "python3 Strumenti/LaboratorioRicerca/test-atlas-browser.py \"$CANDIDATE\" \"$RUNNER_TEMP/rapporto-riferimento.json\" \"$RUNNER_TEMP/rapporto-lab08.json\""
+        },
+        {
+          "workflow": ".github/workflows/laboratorio-ricerca-dev.yml",
+          "cwd": ".",
+          "command": "python Strumenti/LaboratorioRicerca/test-atlas-browser.py \"$RUNNER_TEMP/lab/MioCiv_Atlante_LAB_DEV.html\""
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Strumenti/LaboratorioRicerca/test-atlas-browser.py"
+        ],
+        "indirect": [
+          "Strumenti/LaboratorioRicerca/**",
+          "ModularizzazioneFase5/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "laboratorio.test",
+      "path": "Strumenti/LaboratorioRicerca/test.mjs",
+      "domain": "laboratorio",
+      "scope_hint": "test",
+      "scope_status": "inventory_only",
+      "command": {
+        "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+        "cwd": ".",
+        "command": "node Strumenti/LaboratorioRicerca/test.mjs"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/verifica-fase5-modulare.yml",
+          "cwd": ".",
+          "command": "node Strumenti/LaboratorioRicerca/test.mjs"
+        },
+        {
+          "workflow": ".github/workflows/laboratorio-ricerca-dev.yml",
+          "cwd": ".",
+          "command": "node Strumenti/LaboratorioRicerca/test.mjs"
+        }
+      ],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "Strumenti/LaboratorioRicerca/test.mjs"
+        ],
+        "indirect": [
+          "Strumenti/LaboratorioRicerca/**",
+          "ModularizzazioneFase5/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    }
+  ],
+  "workflows": [
+    {
+      "path": ".github/workflows/atlante-studio-pulito-20261021.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/bootstrap-fase5-candidate.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/build-modularizzazione.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/catalogo-istituzioni.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/collaudo-b13a-b13b.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/collaudo-b14b10a.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/collaudo-b14b10b.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/collaudo-b14b10c.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/collaudo-b14b10d.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/collaudo-b14b10e.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/collaudo-b14b10f.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/collaudo-b14b4-finale.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/collaudo-b14b4-fix.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/collaudo-b14b4.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/collaudo-b14b5-finale.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/collaudo-b14b5-tutela.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/collaudo-b14b6a.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/collaudo-b14b6b.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/collaudo-b14b6c.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/collaudo-b14b6d.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/collaudo-b14b7a.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/collaudo-b14b7b.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/collaudo-b14b7c.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/collaudo-b14b7de.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/collaudo-b14b8.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/collaudo-b14b8a.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/collaudo-b14b8b.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/collaudo-b14b8c.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/collaudo-b14b8d.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/collaudo-b14b9a.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/collaudo-b14b9b.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/collaudo-b14b9c.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/collaudo-b14b9d.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/collaudo-b14b9e.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/collaudo-b14b9f.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/collaudo-mirato-miociv.yml",
+      "source_inspected": true,
+      "status": "commands_indexed"
+    },
+    {
+      "path": ".github/workflows/collaudo-registro-20261021.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/collaudo-studio-20261021.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/collaudo-v1-62-64.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/laboratorio-ricerca-dev.yml",
+      "source_inspected": true,
+      "status": "commands_indexed"
+    },
+    {
+      "path": ".github/workflows/regressione-mio-civ-v1-62-17.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/ricerca02-ricompila-scorte.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/save02-audit-static.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/save02-audit-transactions.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/save02-compatibility.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/save02-residual.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/save02c-build-candidate.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/save02c-consolidate.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/save02c-functional.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/save02d-speed-check.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/save02d-speed-trace.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/save02d-validation.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/simulazione-integrata-mio-civ.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/sync-fix42-dist.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/test-b14b5-tutela-mirato.yml",
+      "source_inspected": false,
+      "status": "inventory_only"
+    },
+    {
+      "path": ".github/workflows/verifica-fase5-modulare.yml",
+      "source_inspected": true,
+      "status": "commands_indexed"
+    },
+    {
+      "path": ".github/workflows/verifica-rilascio-fix42.yml",
+      "source_inspected": true,
+      "status": "commands_indexed"
+    }
+  ]
+}
