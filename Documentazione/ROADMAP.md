@@ -10,7 +10,7 @@ Aggiornata il 27 novembre 2026. Base tecnica consolidata: PR #99, merge `e5d89d5
 | SAVE — IndexedDB e recupero | Integrato; nessun ripristino legacy richiesto |
 | MIGRAZIONE-01 | Integrato; M01–M06 riferiti PASS, regressione canonica PASS |
 | TEST-01 | Operativo osservativo; esclusioni disabilitate; L1 iniziale verificata |
-| UI-01 — Interfaccia e informazioni | Progettazione in corso: E e C approvati (24 decisioni); prossimo B |
+| UI-01 — Interfaccia e informazioni | Progettazione in corso: E, C e B approvati (36 decisioni); prossimo D |
 
 ## UI-01 — perimetro concordato
 
@@ -20,11 +20,11 @@ Aggiornata il 27 novembre 2026. Base tecnica consolidata: PR #99, merge `e5d89d5
 - Pulizia della Cronaca.
 - Organizzazione delle informazioni mostrate al giocatore.
 
-Nessuna nuova meccanica autorizzata da questo aggiornamento. Aprire una nuova candidata/PR separata, partendo dal main consolidato; definire i requisiti e collaudi mirati, mantenere il gate canonico prima della promozione. Consultare direttamente le esecuzioni GitHub Actions per commit/ramo mediante l'API del repository; non richiedere link al giocatore se acquisibili. La certificazione L1 non abilita automaticamente esclusioni.
+Nessuna nuova meccanica implicita autorizzata da questo aggiornamento. B05/B08/B10 definiscono requisiti operativi espliciti da verificare e specificare prima dell'implementazione (rimozione gestione individuale, preferenze collettive di manutenzione, persistenza e deterioramento naturale delle strutture abbandonate). Aprire una nuova candidata/PR separata, partendo dal main consolidato; definire i requisiti e collaudi mirati, mantenere il gate canonico prima della promozione. Consultare direttamente le esecuzioni GitHub Actions per commit/ramo mediante l'API del repository; non richiedere link al giocatore se acquisibili. La certificazione L1 non abilita automaticamente esclusioni.
 
 ## UI-01 — Registro progressivo di progettazione (27 novembre 2026)
 
-Ramo `design/ui-01`; [specifica canonica in preparazione](../docs/specifiche/UI-01.md). Stato progettuale, non release né implementazione. E — Architettura generale: 12/12; C — Bisogni del popolo: 12/12; B — Infrastrutture: prossimo; D — Cronaca, Avvisi e Decisioni e A — Grafici e statistiche: da progettare. F — Uniformità visiva e usabilità: blocco aggiuntivo proposto, non approvato. Aggiornare la specifica alla conclusione di ogni blocco. Nessun merge in main o modifica dei motori in questa fase.
+Ramo `design/ui-01`; [specifica canonica in preparazione](../docs/specifiche/UI-01.md). Stato progettuale, non release né implementazione. E — Architettura generale: 12/12; C — Bisogni del popolo: 12/12; B — Infrastrutture: 12/12; D — Cronaca, Avvisi e Decisioni: prossimo; A — Grafici e statistiche: da progettare. F — Uniformità visiva e usabilità: blocco aggiuntivo proposto, non approvato. Aggiornare la specifica alla conclusione di ogni blocco. Nessun merge in main o modifica dei motori in questa fase.
 
 ## Proposta futura esplicita dell'utente — Qualità e varietà dell'alimentazione (C04)
 
@@ -42,3 +42,11 @@ Da progettare separatamente dopo UI-01, senza priorità o codice operativo ancor
 | Demografia avanzata | C08 |
 
 Da valutare in progettazioni separate; nessuna priorità, calendario o implementazione implicita.
+
+## Proposta futura esplicita dell'utente — Opere uniche e grandi progetti collettivi (B07/B12)
+
+Da progettare separatamente, senza priorità, calendario o codice operativo assegnati. Possibile eccezione alla gestione aggregata e allo sviluppo organico delle infrastrutture ordinarie: decisioni dedicate, investimenti eccezionali, percorso realizzativo e avanzamento specifici, eventuale ripetibilità limitata secondo regole da approvare. Nessuna microgestione ordinaria reintrodotta, nessun motore o categoria visibile anticipatamente. Applicare contratto INF e definire esplicitamente ogni deroga.
+
+## UI-01B — requisiti permanenti e audit aperto
+
+Sviluppo organico, gestione aggregata, icone/testo, classificazione funzionale, trasparenza delle cause, manutenzione automatica con preferenze collettive facoltative. Solo territori abitati nella vista infrastrutturale ordinaria; strutture lasciate persistono e si deteriorano naturalmente. Verificare sorgenti e distinguere interventi informativi da operativi prima della candidata. Nessun test del gioco o modifica del motore in questa fase documentale.
