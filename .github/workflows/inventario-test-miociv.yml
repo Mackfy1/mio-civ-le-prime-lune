@@ -86,6 +86,9 @@ jobs:
         run: python3 docs/collaudi/esegui-piano.py self-test
       - name: Validazione C.5 - evidenze e contratti
         run: python3 docs/collaudi/valida-c5.py
+      - name: Certificazione base verde (esplicita, senza browser)
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[cert-green-base]')
+        run: python3 docs/collaudi/valida-c5.py --green-base
       - name: Pubblica evidenze
         if: always()
         uses: actions/upload-artifact@v4

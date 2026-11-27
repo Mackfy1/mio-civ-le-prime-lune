@@ -1,0 +1,138 @@
+{
+  "schema": 1,
+  "baseline": "6483b46e189f348d3bf0daca1e12f627313ab05e",
+  "run_ids": [
+    45981604594,
+    45981604455
+  ],
+  "manual_evidence": "Prior reported E01 E04 F01 F02 G06 and MIGRAZIONE-01 M01–M06; no new manual checks claimed.",
+  "checks": [
+    {
+      "id": "E01",
+      "requirement": "E01 — Evoluzione narrativa di una ricerca progressiva. Verificare variazione coerente con progresso ed esperienze, senza soglie nuove o anticipazioni.",
+      "status": "PASS",
+      "evidence": "Manual E01; P2 three stages and progressive work."
+    },
+    {
+      "id": "E02",
+      "requirement": "E02 — Resoconto di una prova riuscita e di una fallita. Verificare metodo, osservazioni, esito, conoscenza effettiva, diario e confronto conservati.",
+      "status": "PARTIAL",
+      "evidence": "P2 and DIARIO-01 cover methods, reviewed/unreviewed results, comparison; verify knowledge text after actual successful/failed trial."
+    },
+    {
+      "id": "E03",
+      "requirement": "E03 — Popup e collegamento della scoperta. Verificare narrazione, conoscenza acquisita, possibilità sbloccate, Continua, destinazione pertinente, evidenziazione temporanea, nessuna attivazione automatica e flusso di acquisizioni consecutive.",
+      "status": "PARTIAL",
+      "evidence": "P3 acknowledgment, queue, route and highlight flag; verify real DOM destination, transient highlight and no activation."
+    },
+    {
+      "id": "E04",
+      "requirement": "E04 — Cronologia delle conoscenze acquisite. Verificare ordinamento dalla più antica alla più recente, data reale, nessuna data inventata.",
+      "status": "PASS",
+      "evidence": "Manual E04; P2 chronological sort, recorded/missing dates."
+    },
+    {
+      "id": "E05",
+      "requirement": "E05 — Coerenza dei testi con l’Atlante. Verificare fonte canonica, copertura e assenza di duplicazioni hardcoded.",
+      "status": "PARTIAL",
+      "evidence": "P2 canonical fields and chronicle; verify coverage and absence of duplicate hardcoded text."
+    },
+    {
+      "id": "F01",
+      "requirement": "F01 — Impedimenti multipli e aggiornamento immediato. Verificare tutte le cause effettive, condizioni correnti aggiornate senza avanzare l'alba.",
+      "status": "PASS",
+      "evidence": "Manual F01; P3 causes and progressive recalculation."
+    },
+    {
+      "id": "F02",
+      "requirement": "F02 — Comparsa e rimozione dell’avviso. Verificare avviso unico per ricerca autorizzata bloccata, aggiornamento delle cause e scomparsa alla risoluzione.",
+      "status": "PASS",
+      "evidence": "Manual F02; P3 single warning and removal."
+    },
+    {
+      "id": "F03",
+      "requirement": "F03 — Ricerca distribuita su più territori. Verificare riepilogo, dettagli inizialmente chiusi, blocco globale soltanto se nessun territorio può contribuire; prova regionale legata al territorio corretto.",
+      "status": "PASS",
+      "evidence": "Progressive territorial summary, closed details and global block; P3 regional attempts."
+    },
+    {
+      "id": "F04",
+      "requirement": "F04 — Materiali mancanti e collegamenti contestuali. Verificare quantità attendibili e destinazioni corrette con selezione territoriale; nessuna modifica automatica o evidenziazione degli impedimenti.",
+      "status": "PARTIAL",
+      "evidence": "Progressive salt amounts; P3 route metadata; actual click routing and nonmutation remain."
+    },
+    {
+      "id": "F05",
+      "requirement": "F05 — Risorse già consumate, attese e sospensioni. Verificare assenza di falsi impedimenti e Avvisi per attesa normale o sospensione volontaria.",
+      "status": "PASS",
+      "evidence": "P3 paid costs, waiting, suspension; progressive actual conditions."
+    },
+    {
+      "id": "F06",
+      "requirement": "F06 — Condizioni ambientali e conoscenze maturate. Verificare progressione informativa fondata sulle osservazioni, distinzione meteo iniziale/corrente e nessun avviso per condizioni non bloccanti.",
+      "status": "PARTIAL",
+      "evidence": "P2 environmental inference; verify current vs initial weather in actual UI."
+    },
+    {
+      "id": "G01",
+      "requirement": "G01 — Partita ordinaria senza dati interni. Verificare informazioni gestionali disponibili e nessuna anticipazione delle scoperte.",
+      "status": "PARTIAL",
+      "evidence": "P2, DIARIO-01 and progressive no spoilers; remaining screen audit."
+    },
+    {
+      "id": "G02",
+      "requirement": "G02 — Vista tecnica senza strumenti DEV. Verificare diagnostica approfondita coerente con i motori e consultazione non mutante.",
+      "status": "PARTIAL",
+      "evidence": "P2 nonmutating diagnostics and progressive recorded work; remaining screen audit."
+    },
+    {
+      "id": "G03",
+      "requirement": "G03 — DEV senza dati tecnici aggiuntivi. Verificare strumenti funzionanti con interfaccia ordinaria e stessi motori.",
+      "status": "PARTIAL",
+      "evidence": "P2 and progressive independent modes; remaining DEV-only UI audit."
+    },
+    {
+      "id": "G04",
+      "requirement": "G04 — Attivazione contemporanea. Verificare le quattro configurazioni, attivazione/disattivazione nella stessa partita senza avanzamento automatico o effetti impliciti.",
+      "status": "PASS",
+      "evidence": "Progressive four modes same day and stock, persisted preferences."
+    },
+    {
+      "id": "G05",
+      "requirement": "G05 — Sezioni tecniche espandibili e dati storici. Verificare sezioni inizialmente chiuse, visibili solo in Tecnica, data effettiva delle registrazioni, dati mancanti dichiarati.",
+      "status": "PARTIAL",
+      "evidence": "P2 closed details and missing weather; progressive history; remaining relevant panels and actual dates."
+    },
+    {
+      "id": "G06",
+      "requirement": "G06 — Conservazione delle modifiche DEV dopo la disattivazione. Verificare che gli strumenti siano nascosti, le modifiche restino e non vi siano regressioni degli strumenti esistenti.",
+      "status": "PASS",
+      "evidence": "Manual G06; full DEV sequence and progressive mode toggles."
+    },
+    {
+      "id": "R01",
+      "requirement": "R01 — Nessuna alterazione del bilanciamento. Verificare invariati formule, soglie, probabilità, consumi e regole; nessuna mutazione durante consultazione.",
+      "status": "PASS",
+      "evidence": "Engine contracts, LAB08 parity, actual costs and probabilities; no gameplay source changes in TEST-01."
+    },
+    {
+      "id": "R02",
+      "requirement": "R02 — Salvataggio e riapertura della partita. Verificare persistenza esistente, stato, preferenze secondo sistema corrente.",
+      "status": "PASS",
+      "evidence": "Full persistence, recovery, migration and preferences."
+    },
+    {
+      "id": "R03",
+      "requirement": "R03 — Funzionamento delle migrazioni. Preservare MIGRAZIONE-01: partenza immediata, recupero essenziale e accurato, riapertura durante preparazione, annullamento, correttezza destinazione/risorse/popolazione.",
+      "status": "PASS",
+      "evidence": "Full MIGRAZIONE-01 and previously reported M01–M06."
+    },
+    {
+      "id": "R04",
+      "requirement": "R04 — Compilazione canonica e catalogo invariato. Verificare manifest, contratti, catalogo rispetto alla base, build e CI pertinenti.",
+      "status": "PASS",
+      "evidence": "Strict build, integrity, catalog and matrix; full 39 PASS."
+    }
+  ],
+  "acceptance_complete": false
+}

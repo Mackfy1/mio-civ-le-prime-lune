@@ -24,15 +24,21 @@
     "Explicit reviewed policy activation and fail-closed workflow integration, separate from shadow proposals."
   ],
   "current_blockers": [
-    "Only researchIntro on Prime abitazioni has compiled positive/negative mutation evidence.",
-    "Semantic closure not certified; 66 lexical references are not complete dependency proof.",
-    "Original DEV monolith failed before its tail; isolated recoveries passed but not the original sequence.",
-    "Matrix-only checks cannot certify E2E replay.",
-    "Updated full workflow has not yet run as a whole."
+    "Semantic closure and independent real DOM oracle remain to review.",
+    "Compiled positive/negative evidence limited to Prime abitazioni researchIntro.",
+    "Green base check implemented, pending CI.",
+    "No adaptive exclusion authorized."
   ],
   "reference_revision": "EFG P2 added; historical run outcomes remain tied to original reference",
   "evidence": [
     "docs/collaudi/evidenze/45971732140.json",
-    "docs/collaudi/evidenze/recuperi-45971732140.json"
-  ]
+    "docs/collaudi/evidenze/recuperi-45971732140.json",
+    "docs/collaudi/evidenze/regressione-6483b46.json"
+  ],
+  "verified_reference": {
+    "commit": "6483b46e189f348d3bf0daca1e12f627313ab05e",
+    "run_id": 45981604594,
+    "checks": 39,
+    "passed": 39
+  }
 }
