@@ -1,6 +1,12 @@
 # Roadmap operativa — Mio Civ — Le Prime Lune
 
-Aggiornata il 27 novembre 2026. Base tecnica consolidata: PR #99, merge `e5d89d54b5e591111951a4c4ac6330e34ac3c56f`. Fonte: [stato ufficiale](STATO_PROGETTO.md), [specifica EFG](../docs/specifiche/RICERCA-03-EFG.md), [evidenze di chiusura](../docs/collaudi/evidenze/final-polish-01-f3af186.json). Questo documento registra la transizione corrente e non sostituisce le specifiche storiche o l'intero piano di sviluppo.
+## UI-01 — audit e piano approvati il 30 novembre 2026
+
+Stato del ramo documentale `design/ui-01`: 66/66 decisioni, audit statico, Q01 (contabilità aggregata delle strutture) e Q02 (manutenzione automatica nel lavoro dei costruttori) e piano complessivo approvati dal giocatore. [Specifica e decisioni Q01/Q02](../docs/specifiche/UI-01.md), [rapporto tecnico](../docs/audit/UI-01-AUDIT-TECNICO.md), [matrice 66](../docs/audit/UI-01-MATRICE-66.md), [inventario eventi e comunicazioni](../docs/audit/UI-01-INVENTARIO-EVENTI.md), [piano implementativo e collaudi](../docs/specifiche/UI-01-PIANO-IMPLEMENTATIVO.md). Questi riferimenti sono obbligatori per la futura lavorazione; le formulazioni storiche di audit/piano aperti sono superate dall'approvazione del 30 novembre. I dettagli tecnici Q01/Q02 si definiscono e verificano in P03, senza inventare parametri o dati storici.
+
+Ordine P01 fondazioni, P02 dati e persistenza, P03 infrastrutture/manutenzione, P04 comunità/risorse/lavoro, P05 Cronaca/Avvisi/Decisioni, P06 statistiche e uniformazione. Prossima lavorazione: P01 su candidata separata dalla base ufficiale `7bd8abf65f88648c9b97aefebe170268668eb05d`, usando la documentazione consolidata di design. Questo aggiornamento non avvia implementazione, non modifica main, motori, manifest o HTML. Runtime, prestazioni, salvataggi, desktop e regressione candidata da eseguire (Chromium locale bloccato); nessuna certificazione UI-01. TEST-01 osservativo, esclusioni disabilitate; gate canonico e approvazione prima di promozione.
+
+Aggiornata il 30 novembre 2026 (consolidamento documentale UI-01). Base tecnica consolidata: PR #99, merge `e5d89d54b5e591111951a4c4ac6330e34ac3c56f`. Fonte: [stato ufficiale](STATO_PROGETTO.md), [specifica EFG](../docs/specifiche/RICERCA-03-EFG.md), [evidenze di chiusura](../docs/collaudi/evidenze/final-polish-01-f3af186.json). Questo documento registra la transizione corrente e non sostituisce le specifiche storiche o l'intero piano di sviluppo.
 
 | Blocco | Stato |
 |---|---|
@@ -10,7 +16,7 @@ Aggiornata il 27 novembre 2026. Base tecnica consolidata: PR #99, merge `e5d89d5
 | SAVE — IndexedDB e recupero | Integrato; nessun ripristino legacy richiesto |
 | MIGRAZIONE-01 | Integrato; M01–M06 riferiti PASS, regressione canonica PASS |
 | TEST-01 | Operativo osservativo; esclusioni disabilitate; L1 iniziale verificata |
-| UI-01 — Interfaccia e informazioni | Progettazione conclusa: E, C, B, D, A, F approvati (66/66 decisioni); audit, pacchetti e collaudi da formalizzare |
+| UI-01 — Interfaccia e informazioni | Progettazione conclusa: E, C, B, D, A, F approvati (66/66 decisioni); audit statico, Q01/Q02, piano dei sei pacchetti e piano collaudi approvati; P01 da avviare, collaudi runtime da eseguire |
 
 ## UI-01 — perimetro concordato
 
@@ -47,19 +53,19 @@ Da valutare in progettazioni separate; nessuna priorità, calendario o implement
 
 Da progettare separatamente, senza priorità, calendario o codice operativo assegnati. Possibile eccezione alla gestione aggregata e allo sviluppo organico delle infrastrutture ordinarie: decisioni dedicate, investimenti eccezionali, percorso realizzativo e avanzamento specifici, eventuale ripetibilità limitata secondo regole da approvare. Nessuna microgestione ordinaria reintrodotta, nessun motore o categoria visibile anticipatamente. Applicare contratto INF e definire esplicitamente ogni deroga.
 
-## UI-01B — requisiti permanenti e audit aperto
+## UI-01B — requisiti permanenti e verifiche operative
 
 Sviluppo organico, gestione aggregata, icone/testo, classificazione funzionale, trasparenza delle cause, manutenzione automatica con preferenze collettive facoltative. Solo territori abitati nella vista infrastrutturale ordinaria; strutture lasciate persistono e si deteriorano naturalmente. Verificare sorgenti e distinguere interventi informativi da operativi prima della candidata. Nessun test del gioco o modifica del motore in questa fase documentale.
 
-## UI-01D — requisiti permanenti e audit aperto
+## UI-01D — requisiti permanenti e verifiche operative
 
 D01–D12 approvate: tre schede distinte, rilevanza contestuale esplicita, registrazioni ordinarie aggregate, Cronaca recente e archivio permanente riservato esclusivamente agli avvenimenti davvero fondamentali, filtri progressivi, avvisi selettivi persistenti riconoscibili, notifica grave superiore richiudibile senza eliminare avviso laterale, decisioni obbligatorie con consultazione protetta e pausa coordinata, memoria selettiva delle conseguenze, collegamenti contestuali e contratto MEM-01–MEM-12. Audit del catalogo 99 eventi e messaggi motori, criteri, dati, dispatcher, persistenza e peso salvataggi; formalizzare TD01–TD12 prima della candidata. Possibile riutilizzo futuro dell'archivio per epilogo e possibili decisioni rinviabili esplicitamente progettate: ipotesi emerse, non incarichi approvati né nuove priorità. Nessuna implementazione anticipata.
 
-## UI-01A — requisiti permanenti e audit aperto
+## UI-01A — requisiti permanenti e verifiche operative
 
 A01–A12 approvate: osservatorio condiviso, rappresentazioni secondo metrica, vista ordinaria/tecnica/DEV, periodi rapidi/personalizzati e granularità adattiva, conservazione multilivello, grafici essenziali per demografia/scorte/lavoro/infrastrutture, confronti essenziali e grafici prevalentemente statici. Preservare approfondimenti informativi C/B con registri e riepiloghi; niente contabilità analitica universale o grafici per ogni attività. Contratto STAT-01–STAT-12 e collaudi TA01–TA12 nella specifica. Audit MetricsEngine, WorkDashboard, faunaMetrics, dati territoriali, dipendenze operative, renderer, dimensioni e prestazioni IndexedDB; durate di conservazione da misurare, consolidamento protetto SAVE-01. Nessuna nuova meccanica, nessuna modifica sorgenti. Tutti i sei blocchi approvati. Audit e formalizzazione dei collaudi prima della candidata; nessuna promozione senza regressione canonica e approvazione.
 
-## UI-01F — requisiti permanenti e audit aperto
+## UI-01F — requisiti permanenti e verifiche operative
 
 F01 A, F02–F06 C: identità scura uniforme anche per narrazione e memorie, mappa distinta; tipografia ibrida, componenti/iconografia condivisi, densità per funzione, desktop adattivo e disposizione dei pannelli principali ricordata (non espansioni dei menù), sistema modulare estendibile. Contratto GUI-01–GUI-12 e TF01–TF06 nella specifica. Full HD riferimento, 1280×720 minimo candidato non certificato; font, contrasto, dimensioni, scala interna, catalogo tecnico, CSS/asset/licenze, persistenza preferenze, Atlante/DEV da verificare. Nessuna nuova meccanica o modifica sorgenti.
 

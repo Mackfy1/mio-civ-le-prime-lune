@@ -1,5 +1,11 @@
 # Istruzioni di lavoro per ChatGPT e Copilot — Mio Civ
 
+## UI-01 — audit e piano approvati il 30 novembre 2026
+
+Stato del ramo documentale `design/ui-01`: 66/66 decisioni, audit statico, Q01 (contabilità aggregata delle strutture) e Q02 (manutenzione automatica nel lavoro dei costruttori) e piano complessivo approvati dal giocatore. [Specifica e decisioni Q01/Q02](../docs/specifiche/UI-01.md), [rapporto tecnico](../docs/audit/UI-01-AUDIT-TECNICO.md), [matrice 66](../docs/audit/UI-01-MATRICE-66.md), [inventario eventi e comunicazioni](../docs/audit/UI-01-INVENTARIO-EVENTI.md), [piano implementativo e collaudi](../docs/specifiche/UI-01-PIANO-IMPLEMENTATIVO.md). Questi riferimenti sono obbligatori per la futura lavorazione; le formulazioni storiche di audit/piano aperti sono superate dall'approvazione del 30 novembre. I dettagli tecnici Q01/Q02 si definiscono e verificano in P03, senza inventare parametri o dati storici.
+
+Ordine P01 fondazioni, P02 dati e persistenza, P03 infrastrutture/manutenzione, P04 comunità/risorse/lavoro, P05 Cronaca/Avvisi/Decisioni, P06 statistiche e uniformazione. Prossima lavorazione: P01 su candidata separata dalla base ufficiale `7bd8abf65f88648c9b97aefebe170268668eb05d`, usando la documentazione consolidata di design. Questo aggiornamento non avvia implementazione, non modifica main, motori, manifest o HTML. Runtime, prestazioni, salvataggi, desktop e regressione candidata da eseguire (Chromium locale bloccato); nessuna certificazione UI-01. TEST-01 osservativo, esclusioni disabilitate; gate canonico e approvazione prima di promozione.
+
 ## Release ufficiale RICERCA-03 — 27 novembre 2026
 
 **Versione approvata e consolidata su main** tramite PR #99, merge `e5d89d54b5e591111951a4c4ac6330e34ac3c56f`. HTML standalone Gioco + Atlante: [MioCiv_Le_Prime_Lune_RICERCA03_DEFINITIVO_2026-11-27.html](../Gioco/MioCiv_Le_Prime_Lune_RICERCA03_DEFINITIVO_2026-11-27.html); 3.578.268 byte, SHA-256 `3bb25a4ba2c7f99aa6452ec5a7a367dcb3e9d398e4a2065e8c15c8d78d1f4a00`, blob Git `0010104e853ebf5763fecdd5894a6e6c3980b7bb`. Origine certificata `f3af186c3e72af091b5b1f264510f558202af26f`, 282 frammenti; copia byte-identica del dist già compilato. La baseline storica Fase 5 resta immutata.
@@ -142,7 +148,7 @@ La conclusione presenta un **epilogo storico** fondato sui fatti registrati (pop
 
 ## Contratti permanenti UI-01 — decisioni progettuali del 27 novembre 2026
 
-Riferimento: [specifica UI-01](../docs/specifiche/UI-01.md), ramo di progettazione `design/ui-01`. E, C, B, D, A e F approvati (66 decisioni, sei blocchi); progettazione conclusa, audit tecnico, piano implementativo e collaudi operativi aperti. Questi requisiti si aggiungono ai principi di scoperta e conoscenza, non li sostituiscono e non attestano un'implementazione.
+Riferimento: [specifica UI-01](../docs/specifiche/UI-01.md), ramo di progettazione `design/ui-01`. E, C, B, D, A e F approvati (66 decisioni, sei blocchi); progettazione e audit statico conclusi, piano implementativo e piano dei collaudi approvati il 30 novembre 2026; esecuzione dei collaudi operativi aperta. Questi requisiti si aggiungono ai principi di scoperta e conoscenza, non li sostituiscono e non attestano un'implementazione.
 
 **Visibilità tecnologica (E05):** obbligatoria per ogni futura tecnologia e conoscenza. Specificare fonte canonica, stato sconosciuto (nessuno spoiler), osservato (solo indizi riconosciuti), sperimentazione (prove effettive), acquisizione (informazioni e comandi sbloccati), acquisita ma inattiva (conoscenza ancora consultabile). Conoscenza di risorsa distinta da capacità di trasformazione. Applicare a tutte le superfici informative e distinguere Vista giocatore, tecnica e DEV; verificare assenza di anticipazioni, comparsa corretta e persistenza delle conoscenze. Nessuna nuova soglia o effetto meccanico per esigenze UI.
 
