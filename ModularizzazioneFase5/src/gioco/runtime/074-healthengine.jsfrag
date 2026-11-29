@@ -41,7 +41,7 @@ const HealthEngine={
   return true;
  },
  workersLost(c){const arr=this.normalize(c);return arr.reduce((n,w)=>n+(w.ageBand===null||w.ageBand>=3?this.config.workLoss[w.severity]:0),0);},
- totals(c){const wounds=this.normalize(c),bySeverity={lieve:0,seria:0,grave:0};for(const w of wounds)bySeverity[w.severity]++;
+ totals(c){const wounds=this.normalize(structuredClone(c)),bySeverity={lieve:0,seria:0,grave:0};for(const w of wounds)bySeverity[w.severity]++;
   return {count:wounds.length,...bySeverity};},
  // Il personale che si trasferisce porta con sé le proprie ferite;
  // i migranti non ricevono persone «nuove» dal sistema sanitario.

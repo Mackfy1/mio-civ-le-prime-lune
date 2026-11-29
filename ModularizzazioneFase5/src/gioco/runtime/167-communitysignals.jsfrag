@@ -3,7 +3,7 @@ const CommunitySignals={
  health(){
   const results=[];
   for(const r of this.camps()){
-   const c=CivEngine.ensure(r),w=HealthEngine.totals(c);if(!w.count)continue;
+   const c=CivEngine.read(r),w=HealthEngine.totals(c);if(!w.count)continue;
    const needed=w.lieve*HealthEngine.config.need.lieve+w.seria*HealthEngine.config.need.seria+w.grave*HealthEngine.config.need.grave;
    const shortage=needed>1e-9&&r.medicinal+1e-9<needed;
    results.push({region:r.id,count:w.count,grave:w.grave,seria:w.seria,shortage,medicinal:r.medicinal,needed});
@@ -13,7 +13,7 @@ const CommunitySignals={
  food(){
   const results=[];
   for(const r of this.camps()){
-   const c=CivEngine.ensure(r),need=Math.max(0,CivEngine.ration(c));if(need<=0)continue;
+   const c=CivEngine.read(r),need=Math.max(0,CivEngine.ration(c));if(need<=0)continue;
    const food=Math.max(0,Number(r.food)||0);
    const protectedNow=StockEngine.held(r);
    const available=Math.max(0,food-protectedNow),days=available/need;
@@ -34,7 +34,7 @@ const CommunitySignals={
  moraleFactors(){
   const rows=[];
   for(const r of this.camps()){
-   const c=CivEngine.ensure(r),last=c.last||{};
+   const c=CivEngine.read(r),last=c.last||{};
    const observations=[];
    if(last.lastAlba===S.day){
     if(last.rationShortfall)observations.push('razioni ricevute inferiori a quelle stabilite');else if(last.rationVoluntary)observations.push('razionamento volontario');
@@ -61,7 +61,10 @@ const CommunitySignals={
    return {expedition:e,injured:Math.max(0,Number(e.injured)||0),hunger:Math.max(0,Number(e.hungerDays)||0),lowFood:need>0&&e.food/need<((S.unifiedCatalog?.events?.find(e=>e.id==='spedizione-richiede-attenzione')?.nativeThreshold??85)/100)};
   }).filter(x=>x.injured||x.hunger||x.lowFood);
  },
- current(){
+ // Il renderer non registra occorrenze. Solo il ciclo operativo chiama recordCurrent.
+ current(){return this.collect(false);},
+ recordCurrent(){return this.collect(true);},
+ collect(record){
   const items=[];
   for(const f of this.food()){
    const region=displayName(f.region);
@@ -94,13 +97,13 @@ const CommunitySignals={
   const seasonal=SeasonalPlanning.signal();if(seasonal)items.push(seasonal);
   return items.filter(item=>{
    // Nessun duplicato: il segnale nativo è l'unica origine dell'avviso.
-   const source=item.triggerSource||item.kind==='food'&&['Provviste ordinarie limitate','Razioni inferiori alla scelta del popolo'].includes(item.title)?'community.signal.food-shortage':
-    item.title==='Rimedi insufficienti per i feriti'?'community.signal.health-shortage':
-    item.title==='Lo spirito della comunità è fragile'?'community.signal.morale-fragile':null;
+   const source=item.triggerSource||(item.kind==='food'&&['Provviste ordinarie limitate','Razioni inferiori alla scelta del popolo'].includes(item.title)?'community.signal.food-shortage':
+    item.title==='Rimedi insufficienti per i feriti'?'community.warning.insufficient-remedies':
+    item.title==='Lo spirito della comunità è fragile'?'community.warning.fragile-morale':null);
    if(!source)return true;
    const event=S.unifiedCatalog?.events?.find(e=>e.mode==='registry'&&e.triggerSource===source);
    if(!event)return true; // cataloghi precedenti: comportamento nativo invariato
-   return EventLab.communityGate(event,item.region||'global');
+   return EventLab.communityGate(event,item.region||'global',record);
   }).map(item=>UnifiedEvents.bulletin(item,NativeSlots.bulletin(item)));
  },
  summary(kind){return this.current().filter(x=>x.kind===kind);},

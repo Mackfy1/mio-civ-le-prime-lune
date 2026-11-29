@@ -5,7 +5,7 @@ const WorkCustom={
  normalize(raw){const o=raw&&typeof raw==='object'?raw:this.initial();if(!o.access||typeof o.access!=='object')o.access={};
   for(const k of Object.keys(o.access))if(!WORK_NAMES.includes(k)||!this.modes.includes(o.access[k])||o.access[k]==='tutti')delete o.access[k];
   if(!Array.isArray(o.history))o.history=[];o.history=o.history.slice(-80);return o;},
- rule(kind){return this.normalize(S.workCustom).access[kind]||'tutti';},
+ rule(kind){const value=S.workCustom?.access?.[kind];return WORK_NAMES.includes(kind)&&this.modes.includes(value)?value:'tutti';},
  allows(kind,sex){const rule=this.rule(kind);return rule==='tutti'||(rule==='maschi'&&sex==='m')||(rule==='femmine'&&sex==='f');},
  change(kind,rule,fromEvent=false){if(!WORK_NAMES.includes(kind)||!this.modes.includes(rule)||!S.unlocked?.[kind]||(S.pending&&!fromEvent))return false;
   S.workCustom=this.normalize(S.workCustom);const previous=this.rule(kind);if(previous===rule)return false;

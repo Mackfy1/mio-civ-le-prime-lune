@@ -24,6 +24,8 @@ const CivEngine={
     if(!c.buildProgress)c.buildProgress={ripari:0,abitazioni:0,consolidate:0,specializzate:0,stoccaggio:0,contenimento:0};if(!c.constructionTechniqueProgress)c.constructionTechniqueProgress={abitazioni:{elementary:Number(c.buildProgress.abitazioni)||0,rawEarth:0,standardizedEarthBrick:0},stoccaggio:{elementary:Number(c.buildProgress.stoccaggio)||0,rawEarth:0,standardizedEarthBrick:0},contenimento:{elementary:Number(c.buildProgress.contenimento)||0}};
     if(!c.skills)c.skills={...EXCEL_CIV_MODEL.initialSkills};SkillsEngine.ensure(c);EquipmentEngine.ensure(c);ClothingEngine.ensure(r,c);HealthEngine.normalize(c,p);return c;
   },
+  // Lettura informativa: le normalizzazioni legacy operano su una copia locale.
+  read(r){return this.ensure(structuredClone(r));},
   theoreticalWorkers(c){return DemographyV119.summary(c).reduce((n,b)=>n+b.workers,0);},
   workers(c){const base=NutritionCohorts.active()?NutritionCohorts.workerCapacity(c):HungerEngine.workerCapacity(c);const healthyBase=this.theoreticalWorkers(c);const fatigue=healthyBase>0?clamp(base/healthyBase,0,1):1;return Math.max(0,base-HealthEngine.workersLost(c)*fatigue);},
   ration(c){return DemographyV119.summary(c).reduce((n,b)=>n+b.food,0);},

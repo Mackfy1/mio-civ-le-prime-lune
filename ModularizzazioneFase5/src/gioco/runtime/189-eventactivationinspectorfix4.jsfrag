@@ -212,6 +212,7 @@ function* tickFlow(lease=null,context=null){if(!S||SaveManager.status().blocked|
  yield {call:()=>EventLab.evaluateNow(),async:owner=>EventLab.evaluateNowAsync(null,null,owner,context)};
  if(SaveManager.status().blocked)return false;
  MetricsEngine.capture();
+ CommunitySignals.recordCurrent();
  return !S.expeditionReports.length&&!S.pending;
 }
 function advance(days,auto=false,lease=null){return PersistenceFlow.sync(advanceFlow(days,auto,lease));}
@@ -486,8 +487,8 @@ function renderRegionLab(){
  const sel=$('regionLabSelect'),box=$('regionLabContent');if(!sel||!box)return;
  const id=sel.value||'r1',d=EXCEL_REGION_MODEL.regions[id];if(!d)return;
  const v036WasOpen=Boolean(box.querySelector('details')?.open);
- const existing=S?.regions?.[id],eco=existing?.ecology||RegionEngine.createState(id),regen=RegionEngine.dailyRegeneration(id,seasons[season()],eco);
- const knowledge=RegionEngine.knowledge(d.esplorazione);const cv=existing?.civ?CivEngine.ensure(existing):null;
+ const existing=structuredClone(S?.regions?.[id]),eco=existing?.ecology||RegionEngine.createState(id),regen=RegionEngine.dailyRegeneration(id,seasons[season()],eco);
+ const knowledge=RegionEngine.knowledge(d.esplorazione);const cv=existing?.civ?CivEngine.read(existing):null;
  const fishingDiagnostic=FishingEngine.ensure(existing,id),expectedWaterLevel=FishingEngine.waterLevel(d),waterIssues=[];
  if(Number(fishingDiagnostic.waterLevel)!==Number(expectedWaterLevel))waterIssues.push(`livello geografico ${expectedWaterLevel}, motore pesca ${fishingDiagnostic.waterLevel}`);
  if((expectedWaterLevel>0)!==(Number(fishingDiagnostic.inlandMax)>0))waterIssues.push(`presenza di acque interne e capacità di pesca non concordano`);

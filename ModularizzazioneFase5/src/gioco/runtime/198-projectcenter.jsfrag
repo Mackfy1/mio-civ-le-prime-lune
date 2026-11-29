@@ -1,5 +1,5 @@
 const ProjectCenter={
- rows(){return Array.isArray(S.activeProjects)?S.activeProjects:(S.activeProjects=[]);},
+ rows(){return Array.isArray(S.activeProjects)?S.activeProjects:[];},
  record(p){return S.unifiedCatalog?.events?.find(e=>e.id===p.eventId&&e.mode==='registry'&&e.delivery==='decision'&&e.projectCategory==='technology');},
  valid(p){const e=this.record(p),ledger=S.eventLab?.ledger?.[p.ledgerId];return !!(e&&ledger?.status==='pending'&&ledger.key===p.occurrenceKey);},
  persist(next){return PersistenceFlow.sync(this.persistFlow(next));},

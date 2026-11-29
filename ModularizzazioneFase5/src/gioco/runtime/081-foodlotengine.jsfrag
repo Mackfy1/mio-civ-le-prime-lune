@@ -254,7 +254,7 @@ const FoodLotEngine={
   return {capacity,processed,successful,failed,preservedOutput,failedOutput,loss,byCategory};
  },
  sync(r){const lots=this.ensure(r),sources=FoodCompositionEngine?FoodCompositionEngine.empty(FoodCompositionEngine.sourceKeys):{},cats=FoodCompositionEngine?FoodCompositionEngine.empty(FoodCompositionEngine.categoryKeys):{};let total=0;for(const l of lots){total+=l.quantity;if(Object.hasOwn(sources,l.source))sources[l.source]+=l.quantity;if(Object.hasOwn(cats,l.category))cats[l.category]+=l.quantity;}r.food=Math.max(0,total);r.foodBySource=sources;r.foodByCategory=cats;},
- summary(r){const out={fresh:0,preserved:0,byMethod:{}};for(const l of this.ensure(r)){out.byMethod[l.method]=(out.byMethod[l.method]||0)+l.quantity;if(l.method==='fresh')out.fresh+=l.quantity;else out.preserved+=l.quantity;}return out;}
+ summary(r){const out={fresh:0,preserved:0,byMethod:{}};for(const l of this.ensure(structuredClone(r))){out.byMethod[l.method]=(out.byMethod[l.method]||0)+l.quantity;if(l.method==='fresh')out.fresh+=l.quantity;else out.preserved+=l.quantity;}return out;}
 };
 /* Rischio alimentare quotidiano aggregato: solo ferite lievi nel motore sanitario
  * esistente, nessun decesso immediato, nessuna ferita duplicata nella stessa alba.

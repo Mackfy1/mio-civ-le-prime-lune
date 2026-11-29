@@ -14,7 +14,7 @@ const WorkDashboard={
   },
   show(){
     const active=Object.values(S.regions).filter(r=>r.pop>0),recent=active.map(r=>({r,last:r.civ?.last?.lastAlba===S.day?r.civ.last:null})),valid=recent.filter(x=>x.last),sum=(fn)=>valid.reduce((n,x)=>n+(Number(fn(x.last,x.r))||0),0);
-    const theory=active.reduce((n,r)=>n+CivEngine.theoreticalWorkers(CivEngine.ensure(r)),0),effective=active.reduce((n,r)=>n+CivEngine.workers(CivEngine.ensure(r)),0);
+    const theory=active.reduce((n,r)=>n+CivEngine.theoreticalWorkers(CivEngine.read(r)),0),effective=active.reduce((n,r)=>n+CivEngine.workers(CivEngine.read(r)),0);
     const actualCapacity=sum(x=>x.work),planned=sum(x=>Object.values(x.workPlan?.planned||x.workByActivity||{}).reduce((n,v)=>n+(Number(v)||0),0));
     const assigned=sum(x=>Object.values(x.workByActivity||{}).reduce((n,v)=>n+(Number(v)||0),0)),lost=sum(x=>x.predatorWorkLost),unused=sum(x=>x.unusedWork);
     const workHealth=theory<=.0001?'Nessuno può lavorare':effective/theory<.35?'La fame e le ferite pesano molto':effective/theory<.75?'La comunità è affaticata':'La comunità può lavorare';

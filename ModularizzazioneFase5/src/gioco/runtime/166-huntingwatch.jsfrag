@@ -59,7 +59,7 @@ const HuntingWatch={
    if(r.pop<=0||!r.civ?.last||r.civ.last.lastAlba!==S.day)continue;
    const work=Number(r.civ.last.workByActivity?.caccia)||0;
    if(work<=0.01)continue;
-   const selected=this.selected(r),watch=this.normalize(r);
+   const selected=this.selected(r),watch=this.normalize({huntWatch:structuredClone(r.huntWatch)});
    for(const species of selected){
     const row=watch[species];
     if(!row?.notified||row.missed<this.threshold||S.day-row.lastAttempt>14)continue;

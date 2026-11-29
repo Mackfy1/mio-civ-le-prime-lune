@@ -56,7 +56,7 @@ function extractionPriorityHtml(regionId=null,supportedOnly=false){
  return html;
 }
 function internalDirectiveSelect(section,key,label,r=null){
- const c=r?CivEngine.ensure(r):null,g=EquipmentEngine.globalSetting(section,key),raw=c?.directiveOverrides?.[section]?.[key];
+ const c=r?CivEngine.read(r):null,g=EquipmentEngine.globalSetting(section,key),raw=c?.directiveOverrides?.[section]?.[key];
  const value=r?(raw===undefined?'inherit':String(raw)):String(g);
  const choices=(r?[['inherit','↳']]:[]).concat([0,1,2,3,4].map(n=>[String(n),n===0?'-':String(n)]));
  return '<label class="check-row"><span>'+esc(label)+'</span><select class="modal-select mc-priority-select" data-internal-section="'+section+'" data-internal-key="'+key+'" '+(r?'data-internal-region="'+r.id+'"':'')+'>'+choices.map(([v,t])=>'<option value="'+v+'" '+(v===value?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select></label>';
@@ -86,7 +86,7 @@ function directiveResearchControls(){
  }).join('');return rows?'<h3>Sperimentazioni già disponibili</h3>'+rows:'';
 }
 function constructionRepairStatus(r,key){
- const c=CivEngine.ensure(r),damage=Object.values(c.infrastructureDamage?.[key]||{}).reduce((n,v)=>n+Math.max(0,Number(v)||0),0);
+ const copy=structuredClone(r),c=CivEngine.ensure(copy),damage=Object.values(c.infrastructureDamage?.[key]||{}).reduce((n,v)=>n+Math.max(0,Number(v)||0),0);
  if(!(damage>1e-10))return 'Nessun danno registrato.';
  const prefix='Danni registrati: '+fmt(damage,2)+'. ';
  if(!EquipmentEngine.setting(c,'repairBuildings',key))return prefix+'Riparazione di questo tipo disattivata.';
@@ -94,12 +94,12 @@ function constructionRepairStatus(r,key){
  if(!effectivePriorities(r.id).costruzione)return prefix+'Professione Costruzione inattiva.';
  if(WorkCustom.rule('costruzione')==='nessuno')return prefix+'Costruzione vietata dalla consuetudine.';
  if(key==='ripari'&&(c.shelterDismantleTarget>0||c.shelterConstructionSuspended))return prefix+'Intervento sospeso per smontaggio o trasferimento.';
- const copy=structuredClone(r),civil=copy.civ;
+ const civil=copy.civ;
  civil.directiveOverrides.repairBuildings=Object.fromEntries(EquipmentEngine.infra.map(k=>[k,k===key?EquipmentEngine.setting(c,'repairBuildings',key):0]));
  return prefix+(EquipmentEngine.repair(copy,civil,1,true).workUsed>0?'Risorse disponibili per intervenire; l’avanzamento dipende dal lavoro assegnato.':'Materiali necessari non disponibili per intervenire.');
 }
 function constructionDirectiveControls(r=null){
- const c=r?CivEngine.ensure(r):null;
+ const c=r?CivEngine.read(r):null;
  const names={ripari:'Ripari elementari',abitazioni:'Abitazioni ordinarie',consolidate:'Abitazioni consolidate',specializzate:'Abitazioni specializzate',stoccaggio:'Depositi',contenimento:'Strutture di contenimento'};
  const known=EquipmentEngine.infra.filter(k=>k==='ripari'||k==='abitazioni'&&TechnologyEngine.known('prime-abitazioni')||k==='stoccaggio'&&DedicatedStorageEngine.unlocked()||k==='contenimento'&&S.unlocked.infrastrutture||k==='consolidate'&&S.unlocked.abitazioniConsolidate||k==='specializzate'&&S.unlocked.abitazioniSpecializzate);
  const groups=[['ripari','Ripari',['ripari']],['abitazioni','Abitazioni',['abitazioni','consolidate','specializzate']],['depositi','Depositi e contenimento',['stoccaggio','contenimento']]];
@@ -118,7 +118,7 @@ function constructionDirectiveControls(r=null){
  (others.length?'<details class="craft-detail"><summary>Tutti i tipi conosciuti · altre preferenze</summary>'+others.map(repairRow).join('')+'</details>':'')+'</section>';
 }
 function professionInternalControls(kind,r=null){
- const c=r?CivEngine.ensure(r):null;
+ const c=r?CivEngine.read(r):null;
  if(kind==='estrazione')return extractionPriorityHtml(r?.id,true);
  if(kind==='raccolta')return r?localGroupHtml(r.id,'harvest','Risorse da raccogliere',Object.entries(GOODS),S.harvest):'<div class="directive-grid">'+Object.entries(GOODS).map(([k,label])=>'<label>'+esc(label)+'</label><select class="modal-select mc-priority-select" data-harvest="'+k+'">'+[0,1,2,3,4].map(n=>'<option value="'+n+'" '+(Number(S.harvest[k])===n?'selected':'')+'>'+(n===0?'-':n)+'</option>').join('')+'</select>').join('')+'</div>';
  if(kind==='caccia'){
@@ -186,14 +186,14 @@ OrdinaryCommands.listen('change',"[data-construction-region]",function*(e){
  if(!(yield* ordinarySaveFlow()))return false;
 });
 function showEquipmentPriorities(){
- const inhabited=Object.values(S.regions).filter(region=>region.pop>0);const r=inhabited.find(region=>region.id===ui.selected)||inhabited[0]||null,c=r?CivEngine.ensure(r):null;if(!c){announce('Nessun insediamento abitato disponibile.');return;}
+ const inhabited=Object.values(S.regions).filter(region=>region.pop>0);const r=inhabited.find(region=>region.id===ui.selected)||inhabited[0]||null,c=r?CivEngine.read(r):null;if(!c){announce('Nessun insediamento abitato disponibile.');return;}
  const select=(kind,k)=>`<select class="modal-select" data-craft-priority="${kind}:${k}">${[0,1,2,3,4].map(n=>`<option value="${n}" ${EquipmentEngine.setting(c,kind==='equipment'?'equipment':'infrastructure',k)===n?'selected':''}>${n===0?'-':n}</option>`).join('')}</select>`;
  const rows=availableCraftCategories().map(k=>`<div class="craft-line"><div><strong>${CRAFT_NAMES[k]||k}</strong><small>Disponibili ${fmt(c.tools[k]||0,2)} · Obiettivo ${fmt(c.equipmentConfig[k]?.target||0,2)}</small></div>${select('equipment',k)}</div>`).join('');
  openModal(modalShell('ARTIGIANATO · ATTREZZATURE','Priorità delle attrezzature',`<p>Definisci la priorità secondaria delle singole attrezzature. La priorità generale resta nel pannello Lavori degli artigiani.</p><div class="craft-list">${rows||'<p>Nessuna attrezzatura disponibile.</p>'}</div><div class="modal-actions"><button class="btn-outline" id="backToCraftDirective">← Lavori degli artigiani</button><button class="btn-main" data-close="1">Conferma</button></div>`));
 }
 function showPeopleNeeds(){
- const camps=Object.values(S.regions).filter(r=>r.pop>0);const pop=camps.reduce((n,r)=>n+r.pop,0),food=camps.reduce((n,r)=>n+Math.max(0,r.food||0),0),ration=camps.reduce((n,r)=>n+CivEngine.ration(CivEngine.ensure(r)),0);
- const clothes=camps.reduce((n,r)=>{const c=CivEngine.ensure(r);return n+(c.clothing?.rudimentary||0)+(c.clothing?.sewn||0)*1.6;},0),housing=camps.reduce((n,r)=>{const i=CivEngine.ensure(r).infrastructure;return n+(i.ripari||0)+(i.abitazioni||0)+(i.consolidate||0)+(i.specializzate||0);},0);
+ const camps=Object.values(S.regions).filter(r=>r.pop>0);const pop=camps.reduce((n,r)=>n+r.pop,0),food=camps.reduce((n,r)=>n+Math.max(0,r.food||0),0),ration=camps.reduce((n,r)=>n+CivEngine.ration(CivEngine.read(r)),0);
+ const clothes=camps.reduce((n,r)=>{const c=CivEngine.read(r);return n+(c.clothing?.rudimentary||0)+(c.clothing?.sewn||0)*1.6;},0),housing=camps.reduce((n,r)=>{const i=CivEngine.read(r).infrastructure;return n+(i.ripari||0)+(i.abitazioni||0)+(i.consolidate||0)+(i.specializzate||0);},0);
  
  const row=(name,have,need,note)=>`<div class="craft-line"><div><strong>${name}</strong><small>${note}</small></div><b>${fmt(have,1)} / ${fmt(need,1)}</b></div>`;
  openModal(modalShell('COMUNITÀ','Bisogni del popolo',`<p>Quadro riassuntivo dei bisogni materiali correnti della comunità.</p><div class="craft-list">${row('Cibo',food,ration,'Scorta disponibile / fabbisogno di un’alba')}${row('Indumenti',clothes,pop,'Copertura equivalente / popolazione')}${row('Abitazioni',housing,pop,'Capacità complessiva / popolazione')}</div><div class="modal-actions"><button class="btn-main" data-close="1">Chiudi</button></div>`));
@@ -341,7 +341,7 @@ function socialExperiencePanel(){
 }
 
 const institutionReactionText=reaction=>{if(typeof reaction==='string')return reaction.trim();const code=String(reaction?.code||'');const text=String(reaction?.text||'').trim();const narrative={"mediazione": "Se la guida viene contestata, la comunità cerca prima una mediazione per ricomporre il contrasto.", "revisione": "Le decisioni e le responsabilità possono essere riesaminate dal consiglio quando la fiducia viene meno.", "votazione": "Quando nasce un contrasto, la comunità decide attraverso una nuova votazione dell’assemblea.", "decisione-guida": "In caso di contrasto, la guida assume la decisione finale e ne risponde davanti alla comunità.", "sostituzione": "Quando il compito cambia o la fiducia viene meno, la comunità può affidare la responsabilità a una guida diversa."};return !text||text===code?(narrative[code]||text):text;};
-function showSociety(){const so=S.social=SocialEngine.normalize(S.social),inst=so.institution;
+function showSociety(){const so=SocialEngine.normalize(structuredClone(S.social)),inst=so.institution;
  const status=SOCIAL_FORMATIVE.map(([id,name])=>`<div class="social-formative"><span>${esc(name)}</span><small>${so.formative[id]?'✓ Affrontato':'In attesa'}</small></div>`).join('');
  const detail=inst?`<div class="social-identity"><small>Prima istituzione · ${esc(dateText(inst.chosenDay))}</small><h3>${esc(inst.name)}</h3><p><strong>Autorità:</strong> ${esc(inst.authority)}<br><strong>Legittimazione:</strong> ${esc(inst.legitimacy)}<br><strong>Durata:</strong> ${esc(inst.duration)}<br><strong>Competenze:</strong> ${esc(inst.scope)}</p>${inst.selection?`<p><strong>Come si riconoscono le guide:</strong> ${esc(inst.selection.name)}. ${esc(inst.selection.text)}</p>${S.settings.technical?`<p class="belief-status">Apprendimento da pratica attivo: ×${SocialEngine.leadershipLearningMultiplier().toFixed(2).replace('.',',')}.</p>`:''}`:'<p class="belief-status">Il criterio di riconoscimento delle guide è ancora da stabilire.</p>'}<p><strong>Se la guida viene contestata:</strong> ${esc(institutionReactionText(inst.intrinsic?.reaction||inst.reaction))}</p></div>`:'';
  const beliefs=so.beliefs.length?so.beliefs.map(b=>{const v=SocialEngine.beliefPresentation(b);const context=b.origin||so.religiousOrigin||null;const originLine=context?.id?`<p><strong>Elemento ispiratore:</strong> ${esc(context.title||context.subject||context.id)}${context.species?' · '+esc(context.species):''}</p><p><strong>Interpretazione:</strong> ${esc(({spiriti:'Presenze spirituali',divinita:'Volontà divina',sacro:'Sacralità della natura',simbolico:'Memoria non soprannaturale'})[b.type]||b.type)}</p>`:'';const living=b.established?'Il ricordo di questa credenza accompagna ormai molte generazioni.':'La credenza comincia a trovare posto nei racconti del popolo.';const practices=so.firstRite?(so.firstRite.choice==='nessuno'?'Il popolo ha scelto di non istituire un rito.':'I gesti e i racconti legati a questa credenza hanno cominciato ad accompagnare la vita del popolo.'):'Per ora il popolo ne parla e ne custodisce il ricordo, senza cerimonie comuni.';return `<div class="social-identity"><small>${b.religious?'Alle origini della spiritualità':'Una memoria culturale'} · ${esc(dateText(b.origin?.day||S.day))}</small><h3>${esc(v.name)}</h3>${originLine}<p>${esc(v.text)}</p><p class="belief-status">${esc(living)} ${esc(practices)}</p></div>`;}).join(''):'';

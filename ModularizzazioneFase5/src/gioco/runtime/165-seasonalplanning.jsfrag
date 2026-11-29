@@ -45,7 +45,7 @@ const SeasonalPlanning={
   if(n.index!==3||n.left>(S.unifiedCatalog?.events?.find(e=>e.id==='avvicinarsi-dell-inverno-v1-42')?.nativeThreshold??21)||n.left===0)return null;
   const fragile=[];
   for(const r of Object.values(S.regions))if(r.pop>0){
-   const need=CivEngine.ration(CivEngine.ensure(r));
+   const need=CivEngine.ration(CivEngine.read(r));
    if(need<=0)continue;
    const available=StockEngine.free(r);
    if(available/need<Math.min(12,n.left))fragile.push(displayName(r.id));
