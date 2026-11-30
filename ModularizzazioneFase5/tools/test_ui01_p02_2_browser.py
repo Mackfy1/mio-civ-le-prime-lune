@@ -5,11 +5,12 @@ Controlled short scenario, no writer or full P02 certification; measurements not
 import json, hashlib
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from build import compile_html
 ROOT=Path(__file__).resolve().parents[1]
 BASE=(ROOT/'dist/MioCiv_UI01_P01_FINAL_FIX05_CANDIDATO.html').read_bytes()
 assert hashlib.sha256(BASE).hexdigest()=='b37d6f6376945be9293deb28a3733b7c324b546a47e3666996db714b5f391217'
-_, HTML=compile_html()
+# Checkpoint certificato, non ricompilare i writer delle tranche successive.
+HTML=(ROOT/'dist/MioCiv_UI01_P02_2_CANDIDATO.html').read_bytes()
+assert hashlib.sha256(HTML).hexdigest()=='e044df5c3fe296d6d6f12d6dd84d7c975707cd04ff00732c5727ef5062411c8f'
 checks=[]; errors=[]
 def check(label, condition):
     assert condition, label

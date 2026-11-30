@@ -100,11 +100,12 @@ const FoodLotEngine={
   this.sync(r);
   return delivered;
  },
- consume(r,amount){
+ consume(r,amount,mealObservation=null){
   amount=Math.max(0,Number(amount)||0);
   const lots=this.consumptionOrder(this.ensure(r));
   let remaining=amount,used=0,riskMass=0;
   for(const lot of lots){if(remaining<=1e-9)break;const take=Math.min(Math.max(0,lot.quantity-(lot.reserved||0)),remaining);lot.quantity-=take;remaining-=take;used+=take;
+   if(mealObservation&&take>0){const category=Object.hasOwn(this.categoryDecay,lot.category)?lot.category:'unclassified';mealObservation[category]=(mealObservation[category]||0)+take;}
    const perishable=['meat','fish','milkDairy'].includes(lot.category),q=lot.quality??100;
    const risk=q<45?(perishable?.10:.03):q<70?(perishable?.015:.003):0;
    riskMass+=take*Math.min(.25,risk+(lot.damage>=60?.015:0));

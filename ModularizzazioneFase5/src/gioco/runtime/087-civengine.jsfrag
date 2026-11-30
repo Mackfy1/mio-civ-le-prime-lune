@@ -229,16 +229,23 @@ const CivEngine={
     // nessuna quantità riservata entra nel consumo se non liberata esplicitamente
     // dalla politica d'emergenza per carenza alimentare.
     const nonSeedEdible=Math.min(edibleNow,SeedReservePolicy.available(r));
+    const seedProtected=r.foodLots.reduce((n,lot)=>n+(lot.reserved||0),0);
     const seedReleased=SeedReservePolicy.releaseForShortage(r,Math.max(0,Math.min(edibleNow,desired)-nonSeedEdible));
     const consumed=Math.min(edibleNow,desired,nonSeedEdible+seedReleased),distribution=FoodDistributionEngine.plan(c,consumed,plan.cohorts?{cohorts:plan.cohorts.map(g=>({...g,jobs:{...g.jobs,caccia:(g.jobs.caccia||0)*(plan.assignments.caccia>0?clamp((shares.caccia||0)/plan.assignments.caccia,0,1):0)}}))}:plan),
       foodFactor=need?clamp(distribution.consumed/need,0,1):1;
-    FoodLotEngine.consume(r,consumed);
+    const humanFoodCategories=Object.create(null);
+    const humanFoodWithdrawal=FoodLotEngine.consume(r,consumed,humanFoodCategories);
     const mealSalt=RationPolicy.seasonMeals(r,distribution.consumed,S);
     const reserveUsed=Math.max(0,consumed-ordinaryAvailable);
     const protectedAfterMeals=Math.max(0,stockPlan.protectedStart-reserveUsed);
     const reserveBlocked=desired>consumed+1e-6&&protectedAfterMeals>1e-6;
     const shortageBecauseReserve=reserveBlocked?Math.min(desired-consumed,protectedAfterMeals):0;
     const rationShortfall=consumed+1e-6<desired;
+    if(typeof NutritionHealthObservations!=='undefined')NutritionHealthObservations.meal(S,r.id,{
+      required:need,target:desired,allocated:distribution.consumed,planned:consumed,withdrawn:humanFoodWithdrawal,
+      categories:humanFoodCategories,reserveProtected:stockPlan.protectedStart,reserveUsed,seedProtected,seedReleased,
+      reserveShortfall:shortageBecauseReserve,voluntary:RationPolicy.factor()<1,shortfall:rationShortfall,
+      rule:distribution.rule,hunterNeed:distribution.hunterNeed??null,hunterReceived:distribution.hunterReceived??null});
     // Demografia a sei fasce: nascite nella prima coorte, sopravvivenza e
     // passaggio d'età senza convertire gli anziani in adulti generici.
     // Le nascite dipendono dalle donne in età fertile effettivamente presenti

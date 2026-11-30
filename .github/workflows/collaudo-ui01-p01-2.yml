@@ -85,6 +85,13 @@ jobs:
         run: |
           set -o pipefail
           python3 ModularizzazioneFase5/tools/test_ui01_p02_2_browser.py | tee "$RUNNER_TEMP/ui01-p022-browser.log"
+      - name: Contratti alimentazione e salute P02.3
+        working-directory: ModularizzazioneFase5
+        run: node tools/test_ui01_p02_3_nutrition_health.cjs
+      - name: Differenziale P02.3 e retry osservazioni
+        run: |
+          set -o pipefail
+          python3 ModularizzazioneFase5/tools/test_ui01_p02_3_browser.py | tee "$RUNNER_TEMP/ui01-p023-browser.log"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -98,5 +105,6 @@ jobs:
             ${{ runner.temp }}/ui01-p015b-browser.log
             ${{ runner.temp }}/ui01-p015c-browser.log
             ${{ runner.temp }}/ui01-p022-browser.log
+            ${{ runner.temp }}/ui01-p023-browser.log
           if-no-files-found: warn
           retention-days: 7

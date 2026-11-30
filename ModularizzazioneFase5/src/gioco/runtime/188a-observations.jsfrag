@@ -1,4 +1,4 @@
-// UI-01 P02.2: contratto informativo puro. Nessun writer, nessun accesso a SAVE.
+// UI-01 P02.2/P02.3: lettori puri e registrazioni esplicite del produttore; nessun accesso a SAVE.
 const ObservationReader=(()=>{
  const defs=Object.freeze(Object.fromEntries([
   ['population.total','persone','state','global','populationCensus'],
@@ -15,7 +15,7 @@ const ObservationReader=(()=>{
   ['food.target','Cibo/alba','flow','region','CivEngine.last.rationTarget'],
   ['food.allocated','Cibo/alba','flow','region','FoodDistributionEngine.received'],
   ['food.plannedWithdrawal','Cibo/alba','flow','region','CivEngine.last.foodConsumed'],
-  ['food.humanWithdrawal','Cibo/alba','flow','region','future: FoodLotEngine prelievo umano'],
+  ['food.humanWithdrawal','Cibo/alba','flow','region','FoodLotEngine prelievo umano osservato'],
   ['work.capacity','lavoratori equivalenti','state','region','CivEngine.last.work'],
   ['work.theoreticalAtDawn','lavoratori equivalenti','state','region','CivEngine.last.theoreticalWork'],
   ['work.unused','lavoratori equivalenti/alba','flow','region','CivEngine.last.unusedWork'],
@@ -83,7 +83,7 @@ const ObservationReader=(()=>{
    if(Array.isArray(wounds)&&wounds.every(w=>object(w)&&['lieve','seria','grave'].includes(w.severity)&&numeric(w.remaining)&&w.remaining>0))value=wounds.length;
   }else if(id==='health.healed'||id==='health.fatal'){
    if(c?.lastHealth?.day===day)value=val(c.lastHealth[id==='health.healed'?'healed':'fatalities']);
-  }else if(id==='food.humanWithdrawal')return out('missing'); // non inferire da lastFoodMeal o dal piano
+  }else if(id==='food.humanWithdrawal'){const meal=NutritionHealthObservations.read(state,scope,day,'meal');return out(meal.status,meal.status==='measured'?meal.value.withdrawn:null);}
   else if(last?.lastAlba===day){
    const key=({'food.required':'foodRequired','food.target':'rationTarget','food.plannedWithdrawal':'foodConsumed','work.capacity':'work','work.theoreticalAtDawn':'theoreticalWork','work.unused':'unusedWork','work.lost':'predatorWorkLost'})[id];
    if(id==='food.allocated'){
@@ -94,7 +94,7 @@ const ObservationReader=(()=>{
   }
   return numeric(value)?out('measured',value):out('missing');
  }
- // Schema minimo opzionale. Non installato in S, non chiamato dal ciclo operativo.
+ // Registro scalare opzionale; withSample non installa dati in S.
  // La chiave comprende versione, ambito, alba e fase; nessun contatore o timestamp.
  const sampleKey=(id,scope,day,phase)=>JSON.stringify([id,defs[id].version,scope,day,phase]);
  function validateSample(s){
@@ -114,9 +114,9 @@ const ObservationReader=(()=>{
   const samples=registry?.samples||{};
   if(own(samples,key)){
    if(samples[key]!==s.value)throw Error('Conflitto campione osservativo');
-   return {version:1,samples:{...samples}};
+   return {...JSON.parse(JSON.stringify(registry||{})),version:1,samples:{...samples}};
   }
-  return {version:1,samples:{...samples,[key]:s.value}};
+  return {...JSON.parse(JSON.stringify(registry||{})),version:1,samples:{...samples,[key]:s.value}};
  }
  function sample(id,state,scope,day,phase){
   const d=metric(id);if(!d)throw Error('Metrica osservativa sconosciuta');
@@ -129,5 +129,97 @@ const ObservationReader=(()=>{
   const k=sampleKey(id,scope,day,phase),v=own(r.registry.samples,k)?r.registry.samples[k]:null;
   return numeric(v)?resultFor('measured',v):resultFor('missing');
  }
- return Object.freeze({definitions:defs,read,sample,withSample,registerStatus:state=>registerOf(state).status});
+ return Object.freeze({definitions:defs,read,sample,withSample,registerStatus:state=>registerOf(state).status,meal:(state,scope,day=state?.day)=>NutritionHealthObservations.read(state,scope,day,'meal'),care:(state,scope,day=state?.day)=>NutritionHealthObservations.read(state,scope,day,'care'),injuries:(state,scope,day=state?.day)=>NutritionHealthObservations.read(state,scope,day,'injuries')});
+})();
+
+// P02.3: registrazioni osservate al produttore, sulla candidata operativa già in uso.
+// Nessun commit, RNG, timer o effetto; niente storico retroattivo. P02.5 definirà la compattazione.
+const NutritionHealthObservations=(()=>{
+ const own=(o,k)=>o!=null&&Object.hasOwn(o,k);
+ const obj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+ const num=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0;
+ const dayOK=v=>Number.isSafeInteger(v)&&v>=1;
+ const clone=v=>JSON.parse(JSON.stringify(v));
+ const categories=['freshPlants','rootsTubers','nutsOilseeds','seedsGrains','meat','fish','milkDairy','unclassified'];
+ const severity=['lieve','seria','grave'];
+ const close=(a,b)=>Math.abs(a-b)<=1e-8*Math.max(1,a,b);
+ const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
+ const counts=o=>obj(o)&&Object.keys(o).length===3&&severity.every(k=>Number.isSafeInteger(o[k])&&o[k]>=0);
+ const knownScope=(s,id)=>typeof id==='string'&&id!=='global'&&own(s?.regions,id)&&dayOK(s?.day);
+ function registryStatus(s){
+  if(!own(s,'observations'))return 'missing';
+  const o=s.observations;
+  if(!obj(o)||o.version!==1||!obj(o.samples))return 'unsupported';
+  if(!own(o,'nutritionHealth'))return 'missing';
+  return obj(o.nutritionHealth)&&o.nutritionHealth.version===1&&obj(o.nutritionHealth.regions)?'available':'unsupported';
+ }
+ function row(s,id){
+  if(!knownScope(s,id))return null;
+  // Un formato futuro non viene sovrascritto; nessuna variazione al motore per esigenze informative.
+  if(registryStatus(s)==='unsupported')return null;
+  if(!own(s,'observations'))s.observations={version:1,samples:{}};
+  const o=s.observations;
+  if(!own(o,'nutritionHealth'))o.nutritionHealth={version:1,regions:{}};
+  const regions=o.nutritionHealth.regions;
+  if(!own(regions,id))Object.defineProperty(regions,id,{value:{},writable:true,enumerable:true,configurable:true});
+  const days=regions[id];if(!obj(days))return null;
+  if(!own(days,s.day))days[s.day]={};
+  return obj(days[s.day])?days[s.day]:null;
+ }
+ function once(s,id,key,value){
+  const target=row(s,id);if(!target)return false;
+  if(own(target,key)){
+   if(JSON.stringify(target[key])!==JSON.stringify(value))throw Error('Conflitto consuntivo '+key+' '+id+' alba '+s.day);
+   return true;
+  }
+  target[key]=clone(value);return true;
+ }
+ function validMeal(x){
+  return obj(x)&&['required','target','allocated','planned','withdrawn','reserveProtected','reserveUsed','seedProtected','seedReleased','reserveShortfall'].every(k=>num(x[k]))&&obj(x.categories)&&Object.entries(x.categories).every(([k,v])=>categories.includes(k)&&num(v))&&close(sum(x.categories),x.withdrawn)&&typeof x.voluntary==='boolean'&&typeof x.shortfall==='boolean'&&typeof x.rule==='string'&&['hunterNeed','hunterReceived'].every(k=>x[k]===null||num(x[k]));
+ }
+ function meal(s,id,x){
+  if(!validMeal(x))throw Error('Consuntivo alimentare non riconciliato');
+  // L'eventuale scarto fra allocato, previsto e prelevato resta osservabile: nessuna correzione del pasto.
+  return once(s,id,'meal',x);
+ }
+ function validCare(x){
+  return obj(x)&&['required','treatment','routine'].every(k=>num(x[k]))&&(x.coverage===null||num(x.coverage)&&x.coverage<=1)&&counts(x.atCare)&&counts(x.healedBySeverity)&&Number.isSafeInteger(x.healed)&&x.healed>=0&&sum(x.healedBySeverity)===x.healed&&Number.isSafeInteger(x.fatalities)&&x.fatalities>=0;
+ }
+ function care(s,id,x){if(!validCare(x))throw Error('Consuntivo salute non valido');return once(s,id,'care',x);}
+ function injury(s,id,w){
+  if(!severity.includes(w?.severity))return false;
+  const target=row(s,id);if(!target)return false;
+  if(!own(target,'injuries'))target.injuries={};
+  if(!obj(target.injuries))return false;
+  // Ogni add accettato è un fatto distinto; l'aggregazione preserva la molteplicità.
+  // Il retry ripubblica la stessa candidata, non riesegue add. Non deduplicare per solo giorno/causa.
+  const key=JSON.stringify([w.severity,typeof w.origin==='string'&&w.origin?w.origin:'unclassified',typeof w.species==='string'?w.species:'',Number.isInteger(w.ageBand)&&w.ageBand>=0&&w.ageBand<6?w.ageBand:null]);
+  const count=own(target.injuries,key)?target.injuries[key]:0;
+  if(!Number.isSafeInteger(count)||count<0||count===Number.MAX_SAFE_INTEGER)return false;
+  target.injuries[key]=count+1;return true;
+ }
+ function read(s,id,day,key){
+  const out=(status,value=null)=>({scope:id,day,phase:key==='injuries'?'operations':'regional',status,value});
+  if(!dayOK(day)||!dayOK(s?.day)||day>s.day||typeof id!=='string'||id==='global'||!['meal','care','injuries'].includes(key))return out('not_applicable');
+  if(!knownScope(s,id)||!num(s.regions[id]?.pop)||s.regions[id].pop===0)return out('hidden');
+  const status=registryStatus(s);if(status!=='available')return out(status);
+  const regions=s.observations.nutritionHealth.regions;
+  const days=own(regions,id)?regions[id]:null,entry=own(days,day)?days[day]:null;
+  if(!own(entry,key))return out('missing');
+  const x=entry[key];
+  if(key==='meal')return validMeal(x)?out('measured',clone(x)):out('missing');
+  if(key==='care')return validCare(x)?out('measured',clone(x)):out('missing');
+  if(!obj(x))return out('missing');
+  const groups=new Map();
+  for(const [k,count] of Object.entries(x)){
+   let v;try{v=JSON.parse(k);}catch{return out('missing');}
+   if(!Array.isArray(v)||v.length!==4||!severity.includes(v[0])||typeof v[1]!=='string'||typeof v[2]!=='string'||!(v[3]===null||Number.isInteger(v[3])&&v[3]>=0&&v[3]<6)||!Number.isSafeInteger(count)||count<=0)return out('missing');
+   // Le cause registrate sono leggibili; i dettagli specie/fascia sono tecnici, mai da DEV da solo.
+   const detail=s.settings?.technical===true?v:[v[0],v[1],'',null];
+   const gkey=JSON.stringify(detail),old=groups.get(gkey);
+   if(old)old.count+=count;else groups.set(gkey,{severity:detail[0],origin:detail[1],...(s.settings?.technical===true?{species:detail[2],ageBand:detail[3]}:{}),count});
+  }
+  return out('measured',[...groups.values()]);
+ }
+ return Object.freeze({meal,care,injury,read});
 })();

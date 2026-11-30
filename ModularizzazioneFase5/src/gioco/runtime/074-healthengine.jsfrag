@@ -29,6 +29,7 @@ const HealthEngine={
   if(w.filter(x=>x.ageBand===null||x.ageBand>=3).length>=adultTotal||!adultTotal)return false;
   const kind=this.kinds.includes(severity)?severity:'lieve';
   w.push({severity:kind,remaining:this.config.days[kind],origin,species,created:S.day,ageBand:null});
+  if(typeof NutritionHealthObservations!=='undefined')NutritionHealthObservations.injury(S,r.id,w.at(-1));
   return true;
  },
  addFood(r,severity,ageBand){
@@ -38,6 +39,7 @@ const HealthEngine={
   const occupied=w.filter(x=>x.ageBand===idx||(x.ageBand===null&&idx===3)).length;
   if(occupied>=Math.floor(bands[idx].persons)||w.length>=r.pop)return false;
   w.push({severity:this.kinds.includes(severity)?severity:'lieve',remaining:this.config.days[severity]||7,origin:'alimentazione',species:'',created:S.day,ageBand:idx});
+  if(typeof NutritionHealthObservations!=='undefined')NutritionHealthObservations.injury(S,r.id,w.at(-1));
   return true;
  },
  workersLost(c){const arr=this.normalize(c);return arr.reduce((n,w)=>n+(w.ageBand===null||w.ageBand>=3?this.config.workLoss[w.severity]:0),0);},
@@ -77,13 +79,15 @@ const HealthEngine={
   const skill=clamp(Number(c.skills?.piante)||0,0,100);
   const extra=q.careSpeed*(.75+.5*skill/100)*coverage;
   let healed=0,complications=0;const fatalOrigins={};const fatalCandidates=[];const keep=[];
+  const healedBySeverity={lieve:0,seria:0,grave:0},atCare={lieve:0,seria:0,grave:0};
   const rng=DemographyDiscrete.random('salute',S?.world?.seed||0,S.day,r.id,wounds.length);
   for(const w of wounds){
+   atCare[w.severity]++;
    // Un rischio di complicazioni, non un nuovo motore di malattie.
    const risk=q.complication[w.severity]*(1-coverage*(1-q.treatedComplicationFactor));
    if(rng()<risk){complications++;fatalCandidates.push({origin:w.origin,species:w.species,created:w.created,ageBand:w.ageBand});continue;}
    w.remaining=Math.max(0,w.remaining-(1+extra));
-   if(w.remaining<=0)healed++;else keep.push(w);
+   if(w.remaining<=0){healed++;healedBySeverity[w.severity]++;}else keep.push(w);
   }
   c.wounds=keep;
   if(complications>0){
@@ -122,6 +126,7 @@ const HealthEngine={
   }
   if(healed>0)note('cronaca','Le ferite si rimarginano',`${healed} ${healed===1?'persona ha recuperato':'persone hanno recuperato'} le forze a ${displayName(r.id)}.`,r.id);
   c.lastHealth={day:S.day,routine,treatment,treated:wounds.length?coverage:0,healed,complications,fatalities:complications,fatalOrigins};
+  if(typeof NutritionHealthObservations!=='undefined')NutritionHealthObservations.care(S,r.id,{required,treatment,routine,coverage:required>0?coverage:null,atCare,healed,healedBySeverity,fatalities:complications});
   return c.lastHealth;
  }
 };
