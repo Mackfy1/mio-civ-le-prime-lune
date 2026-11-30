@@ -62,7 +62,9 @@ with sync_playwright() as pw:
     }"""))
     # Use a single actual catalog bulletin to avoid unrelated narrative events in this fixture.
     game.evaluate("""async()=>{
-      S=structuredClone(p01Initial);S.day=10;S.morale=20;S.regions.r1.civ.morale=20;S.speed=0;
+      S=structuredClone(p01Initial);
+      for(let d=S.day+1;d<=10;d++)EnvironmentEngine.step(S.environment,S.world,d);
+      S.day=10;S.morale=20;S.regions.r1.civ.morale=20;S.speed=0;
       const e=structuredClone(S.unifiedCatalog.events.find(x=>x.triggerSource==='community.warning.fragile-morale'));
       e.activation={mode:'repeat',chance:100,cooldownDays:2,maxOccurrences:null,cooldownFrom:'triggered'};
       S.unifiedCatalog.events=S.unifiedCatalog.events.map(x=>x.id===e.id?e:x);S.eventLab={enabled:false,ledger:{}};
