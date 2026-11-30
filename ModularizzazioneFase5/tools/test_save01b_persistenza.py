@@ -77,6 +77,9 @@ with sync_playwright() as pw:
       S.eventLab.deferred=[{status:'pending',dueDay:S.day+1,eventId:'save01b',choiceId:'test',action:{op:'morale.delta',value:1}}];
       ui.decisionChainActive=false;S.origin.seen=true;await saveAsync(true);
     }""")
+    # P01.3: la fixture deve uscire dal menu prima di provocare il guasto all'alba.
+    game.locator('#menuContinue').click()
+    check('fixture senza cause di pausa prima del guasto', game.evaluate('!PauseCoordinator.blocked()'))
     page.evaluate(FAULT)
     game.evaluate("""(async()=>{setSpeed(3);return await advanceAsync(7,true)
 })()""")

@@ -108,9 +108,8 @@ for(const [before,after,count] of [
  ["function mainMenuShow(){pause();document.getElementById('mainMenu').hidden=false;}","function mainMenuShow(){document.getElementById('mainMenu').hidden=false;pauseForInterface();}",1],
  ["else if(S.day===1&&!S.origin?.seen){} };","else if(S.day===1&&!S.origin?.seen){}else resumeAfterNarrativeModal(); };",1],
  [" pause();closeModal();devSetupFromMenu=fromMenu;"," document.getElementById('devSetupScreen').hidden=false;pauseForInterface();closeModal();devSetupFromMenu=fromMenu;",1],
- [" pause();closeModal();document.getElementById('devSetupScreen').hidden=true;"," document.getElementById('newGameScreen').hidden=false;pauseForInterface();closeModal();document.getElementById('devSetupScreen').hidden=true;",1],
  ["function* applyDeveloperSetupFlow(initializing=false){\n","function* applyDeveloperSetupFlow(initializing=false){\n if(!initializing&&!canSave())return false;\n",1],
  ["closeDeveloperSetup();mainMenuHide();return;}","closeDeveloperSetup();mainMenuHide();PauseCoordinator.resume();return;}",1]
 ]){a.equal(expected.split(before).length,count+1,'Sostituzione P01.3 non univoca');expected=expected.replaceAll(before,after);}
 a.equal(withoutResearchView(fs.readFileSync(path.resolve(__dirname,'../../',lab),'utf8')).split('function expeditionPhaseText')[1],expected);
-console.log('PASS confronto storico: otto sostituzioni SAVE-01C e due letture A10 e due modifiche di presentazione EFG e FINAL-POLISH-01 e due letture distaccate UI-01 e otto raccordi P01.3; resto del codice invariato');
+console.log('PASS confronto storico: otto sostituzioni SAVE-01C e due letture A10 e due modifiche di presentazione EFG e FINAL-POLISH-01 e due letture distaccate UI-01 e sette raccordi P01.3; resto del codice invariato');
