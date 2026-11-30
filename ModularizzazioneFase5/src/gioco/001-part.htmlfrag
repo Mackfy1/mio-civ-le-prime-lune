@@ -611,7 +611,7 @@ body:has(#gameInfoRow[hidden]) #overlay:has(.ui-management-marker){top:51px}
 #overlay .modal .modal-kicker{color:var(--ui-accent-text);font:650 12px/1.4 var(--font);letter-spacing:.08em}
 #overlay .modal :is(p,label,.option-desc,.small-muted,.report-list,.exp-row,.exp-entry-time,.region-data,.social-summary,.social-axis-note,.social-axis-status,.social-axis-labels,.social-axis-legend,.social-formative small,.belief-status,.craft-line small,.mc-work-note,.mc-work-table td small,.hunt-evidence){color:var(--ui-muted);font-size:13px;line-height:1.55}
 #overlay .modal p{font-size:14px;line-height:1.65}
-#overlay .modal :is(.belief-narrative p,.ui-narrative-copy,.expedition-narrative-lead p,.region-story){font:400 17px/1.7 var(--display);color:var(--ui-text);max-width:70ch}
+#overlay .modal #modalContent :is(.belief-narrative p,.ui-narrative-copy,.expedition-narrative-lead p,.region-story){font:400 17px/1.7 var(--display);color:var(--ui-text);max-width:70ch}
 #overlay .modal :is(.report-section h3,.exp-journal h4,.region-block h3,.craft-heading,.mc-directive-heading,.social-identity h3,.policy-hub .policy-section h3,.policy-hub .policy-section h4,.policy-hub .policy-group>summary,.mc-work-region h4){color:var(--ui-accent-text);font:600 16px/1.4 var(--font);letter-spacing:normal;text-transform:none}
 #overlay .modal :is(.region-data strong,.exp-row strong,.exp-entry-text,.craft-line strong,.social-axis-head strong,.mc-signal strong){color:var(--ui-text);font-variant-numeric:tabular-nums}
 #overlay .modal :is(.modal-choice,.btn-outline,.mc-work-button,.modal-select,.modal-input,.policy-hub .policy){background:var(--ui-bg);color:var(--ui-text);border-color:var(--ui-border);border-radius:5px;font:500 14px/1.4 var(--font)}

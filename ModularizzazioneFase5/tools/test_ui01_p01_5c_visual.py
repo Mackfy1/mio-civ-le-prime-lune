@@ -36,3 +36,8 @@ assert '#app>#devBanner{position:static' in css
 assert '#app .workspace>.map-area{grid-column:2;grid-row:1}' in css
 assert '#app .workspace.left-collapsed>.leftpanel,#app .workspace.right-collapsed>.rightpanel{display:none}' in css
 print('PASS FIX-01 structural guards: DEV in flow, explicit grid columns and collapsed items')
+
+# FINAL-GATE FIX-02: narrow narrative precedence, not a browser certificate.
+assert '#overlay .modal #modalContent :is(.belief-narrative p,.ui-narrative-copy,.expedition-narrative-lead p,.region-story)' in section
+assert '#overlay .modal :is(.belief-narrative p,.ui-narrative-copy,.expedition-narrative-lead p,.region-story)' not in section
+print('PASS FIX-02 scoped narrative precedence guard')
