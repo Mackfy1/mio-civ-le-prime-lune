@@ -657,24 +657,44 @@ body:has(#gameInfoRow[hidden]) #overlay:has(.ui-management-marker){top:51px}
 #gameTopbar .ui-toolbar-right .panel-right-toggle{margin-left:0}
 @media(max-width:1050px){#gameTopbar .top-actions{grid-template-columns:max-content max-content max-content;justify-content:start}#gameTopbar .ui-toolbar-macros .society-nav{padding:0 8px}}
 /* DEV remains a single action surface; all existing controls remain in the DOM. */
-#overlay .modal:has(.ui-dev-marker){padding-top:20px}
-#overlay .ui-dev-context{border-left:3px solid var(--ui-warning);padding:8px 12px;background:var(--ui-bg)}
-#overlay .ui-dev-layout{display:grid;grid-template-columns:minmax(160px,210px) minmax(0,1fr);gap:24px;align-items:start}
-#overlay .ui-dev-nav{position:sticky;top:48px;display:grid;gap:6px;align-self:start;background:var(--ui-panel);padding:4px 0;z-index:2}
+/* FIX-04: exclusive DEV panels; only the panel body scrolls. */
+#overlay .modal:has(.ui-dev-marker){position:relative;overflow:hidden;padding:18px clamp(18px,2.4vw,36px)}
+#overlay .modal:has(.ui-dev-marker) .modal-x{position:absolute;top:18px;right:clamp(18px,2.4vw,36px);float:none}
+#overlay .modal:has(.ui-dev-marker) #modalContent{height:100%;min-height:0;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+#overlay .modal:has(.ui-dev-marker) :is(.modal-kicker,h2){padding-right:48px;flex-shrink:0;margin:0}
+#overlay .modal:has(.ui-dev-marker) h2{margin-bottom:4px}
+#overlay .ui-dev-context{flex-shrink:0;border-left:3px solid var(--ui-warning);padding:6px 12px;background:var(--ui-bg);margin:0 0 4px}
+#overlay .ui-dev-layout{display:grid;grid-template-columns:minmax(150px,200px) minmax(0,1fr);gap:18px;flex:1;min-height:0;align-items:stretch}
+#overlay .ui-dev-nav{display:grid;gap:6px;align-content:start;overflow:auto;min-height:0;padding:4px 3px}
 #overlay .ui-dev-nav button{width:100%;text-align:left;min-height:38px;margin:0;padding:8px 10px}
-#overlay .ui-dev-content{min-width:0;display:grid;gap:16px;align-content:start}
-#overlay .ui-dev-section{min-width:0;border:1px solid var(--ui-rule);border-radius:6px;padding:16px;scroll-margin-top:52px;background:var(--ui-bg)}
-#overlay .ui-dev-section h3{margin:0 0 12px;color:var(--ui-accent-text)}
+#overlay .ui-dev-nav button[aria-selected="true"]{background:var(--ui-secondary);border-color:var(--ui-accent);color:var(--ui-text)}
+#overlay .ui-dev-content{min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-color:var(--ui-border) var(--ui-bg);padding:4px 8px 4px 4px}
+#overlay .ui-dev-section{min-width:0;border:1px solid var(--ui-rule);border-radius:6px;padding:14px 16px;background:var(--ui-bg)}
+#overlay .ui-dev-section[hidden]{display:none!important}
+#overlay .ui-dev-section h3{margin:0 0 8px;color:var(--ui-accent-text)}
 #overlay .ui-dev-section .notice{margin:0;padding:0;border:0;background:transparent}
-#overlay .ui-dev-section .check-row{gap:12px;align-items:center}
+#overlay .ui-dev-section .check-row{gap:12px;align-items:center;padding:8px 0}
 #overlay .ui-dev-section .check-row small{color:var(--ui-muted)}
-#overlay .ui-dev-section :is(.btn-main,.btn-outline){width:auto;max-width:100%;margin:4px 8px 4px 0;min-height:40px}
-#overlay .ui-dev-section :is(input,select){max-width:100%}
-#overlay .ui-dev-section label{display:block;margin:10px 0 4px}
-#overlay .ui-dev-skill-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px 16px}
-#overlay .ui-dev-footer{padding:0 0 12px}
-#overlay .ui-dev-footer button{width:auto}
-@media(max-width:760px){#overlay .ui-dev-layout{grid-template-columns:minmax(0,1fr);gap:12px}#overlay .ui-dev-nav{position:static;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
+#overlay .ui-dev-section :is(.btn-main,.btn-outline){width:auto;max-width:100%;margin:2px 0;min-height:36px;padding:7px 12px}
+#overlay .ui-dev-section :is(input,select){max-width:100%;min-width:0;margin:4px 0 0;min-height:36px;padding:6px 10px}
+#overlay .ui-dev-section label{display:block;margin:0;min-width:0}
+#overlay .ui-dev-section label[hidden]{display:none!important}
+#overlay .ui-dev-subgroup{border-top:1px solid var(--ui-rule);margin-top:14px;padding-top:12px}
+#overlay .ui-dev-form-row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin:8px 0}
+#overlay .ui-dev-form-row label{flex:0 1 270px}
+#overlay .ui-dev-form-row input[type=number]{display:block;width:120px}
+#overlay .ui-dev-form-row select{display:block;width:100%}
+#overlay .ui-dev-form-row .btn-main,#overlay .ui-dev-form-row .btn-outline{margin:0}
+#overlay .ui-dev-skill-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px 16px;margin:10px 0}
+#overlay .ui-dev-skill-grid input{display:block;width:100%;max-width:120px}
+#overlay #devResources[open]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;align-items:end}
+#overlay #devResources>:is(summary,p){grid-column:1/-1;margin:0}
+#overlay #devResources input[type=number]{display:block;width:140px}
+#overlay #devResources select{display:block;width:100%}
+#overlay #devResources>#devApplyResource{justify-self:start;grid-column:1/-1}
+#overlay .ui-dev-footer{flex-shrink:0;border-top:1px solid var(--ui-rule);padding-top:8px}
+#overlay .ui-dev-footer button{width:auto;margin:0;min-height:36px}
+@media(max-width:760px){#overlay .ui-dev-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px}#overlay .ui-dev-nav{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}#overlay #devResources[open]{grid-template-columns:minmax(0,1fr)}}
 /* The approved parchment exception is semantic, not a second game theme. */
 :root{--paper-bg:#f8f1df;--paper-panel:#f0e8d6;--paper-secondary:#e4d7bd;--paper-text:#243d33;--paper-muted:#45594b;--paper-accent:#76552e;--paper-accent-text:#70502d;--paper-warning:#85441c;--paper-critical:#8b302b;--paper-positive:#365d37;--paper-focus:#785119;--paper-border:#a2906c;--paper-rule:#baac90}
 #overlay .modal:has(.ui-narrative-marker){--ui-bg:var(--paper-bg);--ui-panel:var(--paper-panel);--ui-secondary:var(--paper-secondary);--ui-text:var(--paper-text);--ui-muted:var(--paper-muted);--ui-accent:var(--paper-accent);--ui-accent-text:var(--paper-accent-text);--ui-warning:var(--paper-warning);--ui-critical:var(--paper-critical);--ui-positive:var(--paper-positive);--ui-focus:var(--paper-focus);--ui-border:var(--paper-border);--ui-rule:var(--paper-rule);color-scheme:light}

@@ -3,7 +3,7 @@
   "source_of_truth": "Gioco/MioCiv_Le_Prime_Lune_Fase5_DEFINITIVO_2026-11-02.html",
   "official_sha256": "c02e340d3ea946af86a7eba1469ac559b8d417f656458b4339811fb9d86e07ee",
   "bytes": 3072645,
-  "output": "dist/MioCiv_UI01_P01_FINAL_FIX03_CANDIDATO.html",
+  "output": "dist/MioCiv_UI01_P01_FINAL_FIX04_CANDIDATO.html",
   "parts": [
     "src/00-shell.htmlpart",
     "src/00-style.htmlpart",
@@ -288,8 +288,8 @@
     "src/05-script.htmlpart",
     "src/99-shell.htmlpart"
   ],
-  "release_sha256": "3b75e19e4a7a1ec82f5787b34c564ec1a4f82f96cb41b45062261bb093081bba",
-  "release_bytes": 3624329,
+  "release_sha256": "2b79f798a7217ad605266343fbf5a6eeb027fc8b4f1a6818ae682d823de0516f",
+  "release_bytes": 3628307,
   "release_status": "UI-01 P01 FINAL-GATE FIX-03 — candidata, gate aperto.",
   "release_note": "Rifiniture manuali MA-01/02/03: centratura macrosezioni, DEV esteso, pergamena narrativa F01 approvata. CI e manuale mirato da ripetere.",
   "release_serialization": "html-safe-unicode",

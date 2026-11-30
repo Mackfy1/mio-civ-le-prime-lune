@@ -344,6 +344,9 @@ function* applyDevResourceFlow(){
 }
 function devControls(resourceRegion){
  if(!S.devMode)return;
+ const previous=!$('overlay').hidden&&$('modalContent').querySelector('.ui-dev-marker')?$('modalContent').querySelector('[data-dev-section][aria-selected="true"]')?.dataset.devSection:null;
+ const tabs=[['chain','Catena tecnologica'],['resources','Risorse'],['botany','Botanica e semina'],['skills','Abilità'],['tech','Tecnologie']];
+ const active=resourceRegion?'resources':tabs.some(([key])=>key===previous)?previous:'chain';
  const r=structuredClone(devRegion()),c=r?CivEngine.ensure(r):null;
  if(!c)return;
  SkillsEngine.ensure(c);
@@ -360,24 +363,38 @@ function devControls(resourceRegion){
  }).join('');
  openModal(modalShell('PARTITA DI COLLAUDO','Strumenti sviluppatore',
  `<span class="ui-management-marker ui-dev-marker" hidden></span><p class="ui-dev-context">Regione abitata: <b>${esc(displayName(r.id))}</b>. Le modifiche usano i registri reali della partita e vengono salvate.</p>
- <div class="ui-dev-layout"><nav class="ui-dev-nav" aria-label="Sezioni strumenti sviluppatore">${[['chain','Catena tecnologica'],['resources','Risorse'],['botany','Botanica e semina'],['skills','Abilità'],['tech','Tecnologie']].map(([key,label])=>`<button type="button" class="btn-outline" data-dev-section="${key}" aria-controls="devSection-${key}">${label}</button>`).join('')}</nav><div class="ui-dev-content">
- <section class="ui-dev-section" id="devSection-chain" tabindex="-1" aria-label="Catena tecnologica">${developerChainPanel()||'<h3>Catena tecnologica DEV</h3><p>Nessuna catena tecnologica di collaudo attiva.</p>'}</section>
- <section class="ui-dev-section" id="devSection-resources" tabindex="-1" aria-label="Risorse"><h3>Risorse</h3>${devResourcePanel(resourceRegion)}</section>
- <section class="ui-dev-section" id="devSection-botany" tabindex="-1" aria-label="Botanica e semina"><h3>Botanica · conoscenze</h3>${botanical}
- <h3>Risorse per il test</h3><label>Specie</label><select class="modal-select" id="devSpecies">${speciesOptions}</select>
- <label>Semi identificati freschi da aggiungere alle scorte reali</label><input class="modal-input" id="devSeedAmount" type="number" min="0.1" step="1" value="100"/><button class="btn-outline" id="devAddSeeds">Aggiungi semi (DEV)</button>
- <h3>Campi sperimentali</h3>${fieldRows}<label>Semi da seminare</label><input class="modal-input" type="number" id="devSowAmount" min="0.1" step="1" value="50"/>
- <button class="btn-main" id="devSow">Semina tramite motore reale</button>
+ <div class="ui-dev-layout"><nav class="ui-dev-nav" role="tablist" aria-orientation="vertical" aria-label="Sezioni strumenti sviluppatore">${tabs.map(([key,label])=>`<button type="button" class="btn-outline" role="tab" id="devTab-${key}" data-dev-section="${key}" aria-controls="devSection-${key}" aria-selected="${key===active}" tabindex="${key===active?0:-1}">${label}</button>`).join('')}</nav><div class="ui-dev-content">
+ <section class="ui-dev-section" id="devSection-chain" role="tabpanel" aria-labelledby="devTab-chain" tabindex="0" ${active==='chain'?'':'hidden'}>${developerChainPanel()||'<h3>Catena tecnologica DEV</h3><p>Nessuna catena tecnologica di collaudo attiva.</p>'}</section>
+ <section class="ui-dev-section" id="devSection-resources" role="tabpanel" aria-labelledby="devTab-resources" tabindex="0" ${active==='resources'?'':'hidden'}><h3>Risorse</h3>${devResourcePanel(resourceRegion)}</section>
+ <section class="ui-dev-section" id="devSection-botany" role="tabpanel" aria-labelledby="devTab-botany" tabindex="0" ${active==='botany'?'':'hidden'}><h3>Botanica · conoscenze</h3>${botanical}
+ <div class="ui-dev-subgroup"><h3>Risorse per il test</h3><div class="ui-dev-form-row"><label for="devSpecies">Specie<select class="modal-select" id="devSpecies">${speciesOptions}</select></label>
+ <label for="devSeedAmount">Semi identificati freschi da aggiungere alle scorte reali<input class="modal-input" id="devSeedAmount" type="number" min="0.1" step="1" value="100"/></label><button class="btn-outline" id="devAddSeeds">Aggiungi semi (DEV)</button></div></div>
+ <div class="ui-dev-subgroup"><h3>Campi sperimentali</h3>${fieldRows}<div class="ui-dev-form-row"><label for="devSowAmount">Semi da seminare<input class="modal-input" type="number" id="devSowAmount" min="0.1" step="1" value="50"/></label>
+ <button class="btn-main" id="devSow">Semina tramite motore reale</button></div>
  <p class="option-desc">La semina consuma semi reali, richiede conoscenza della riproduzione e autorizzazione o tecnologia. Per provare la mietitura puoi avanzare le albe normalmente.</p>
- <button class="btn-outline" id="devAuthorizeSowing">Autorizza esperimento Semina intenzionale</button>
- </section><section class="ui-dev-section" id="devSection-skills" tabindex="-1" aria-label="Abilità"><h3>Abilità della comunità</h3><div class="ui-dev-skill-grid">${abilities}</div><button class="btn-main" id="devSaveSkills">Applica abilità</button></section>
- <section class="ui-dev-section" id="devSection-tech" tabindex="-1" aria-label="Tecnologie"><h3>Tecnologie</h3>${technologyRows}
- <p class="option-desc">Sblocco forzato per test: i prerequisiti non vengono inventati. Le tecnologie non implementate non acquistano effetti nuovi.</p></section><div class="ui-dev-footer"><button class="btn-outline" id="devResetMenu">Torna al menu principale</button></div></div></div>`));
- // In-page navigation only: existing controls remain mounted and canonical handlers unchanged.
- $('modalContent').querySelectorAll('[data-dev-section]').forEach(button=>button.addEventListener('click',()=>{
-  const section=$('devSection-'+button.dataset.devSection);if(!section)return;
-  section.focus({preventScroll:true});section.scrollIntoView({block:'start'});
- }));
+ <button class="btn-outline" id="devAuthorizeSowing">Autorizza esperimento Semina intenzionale</button></div>
+ </section><section class="ui-dev-section" id="devSection-skills" role="tabpanel" aria-labelledby="devTab-skills" tabindex="0" ${active==='skills'?'':'hidden'}><h3>Abilità della comunità</h3><div class="ui-dev-skill-grid">${abilities}</div><button class="btn-main" id="devSaveSkills">Applica abilità</button></section>
+ <section class="ui-dev-section" id="devSection-tech" role="tabpanel" aria-labelledby="devTab-tech" tabindex="0" ${active==='tech'?'':'hidden'}><h3>Tecnologie</h3>${technologyRows}
+ <p class="option-desc">Sblocco forzato per test: i prerequisiti non vengono inventati. Le tecnologie non implementate non acquistano effetti nuovi.</p></section></div></div><div class="ui-dev-footer"><button class="btn-outline" id="devResetMenu">Torna al menu principale</button></div>`));
+ // Presentation only: one mounted panel visible, no state writes or command copies.
+ const content=$('modalContent'),buttons=[...content.querySelectorAll('[data-dev-section]')];
+ if(!buttons.length)return;
+ const select=(key,focusPanel)=>{
+  const button=buttons.find(b=>b.dataset.devSection===key);if(!button)return;
+  buttons.forEach(b=>{const selected=b===button;b.setAttribute('aria-selected',String(selected));b.tabIndex=selected?0:-1;$('devSection-'+b.dataset.devSection).hidden=!selected;});
+  if(key==='resources')$('devResources').open=true;
+  content.querySelector('.ui-dev-content').scrollTop=0;
+  (focusPanel?$('devSection-'+key):button).focus({preventScroll:true});
+ };
+ buttons.forEach((button,index)=>{
+  button.addEventListener('click',()=>select(button.dataset.devSection,true));
+  button.addEventListener('keydown',e=>{
+   const last=buttons.length-1,delta={ArrowUp:-1,ArrowLeft:-1,ArrowDown:1,ArrowRight:1}[e.key];
+   const next=e.key==='Home'?0:e.key==='End'?last:delta?(index+delta+buttons.length)%buttons.length:null;
+   if(next===null)return;e.preventDefault();select(buttons[next].dataset.devSection,false);
+  });
+ });
+ if(active==='resources')$('devResources').open=true;
  updateDevResourceFields();
 }
 function devCommit(...args){return PersistenceFlow.sync(devCommitFlow(...args));}

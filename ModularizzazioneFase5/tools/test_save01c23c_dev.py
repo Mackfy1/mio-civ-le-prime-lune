@@ -136,7 +136,7 @@ with sync_playwright() as pw:
     check('retry sperimentale pubblica una sola alba',game.evaluate('S.day')==before['day']+1 and game.evaluate('S.regions.r1.food')==before['food'])
     # Modifica risorse dal pulsante reale, con log e fallimento.
     def resource():
-        fresh();game.evaluate('S.devMode=true;devControls();document.getElementById("devResources").open=true')
+        fresh();game.evaluate('S.devMode=true;devControls()');game.locator('[data-dev-section="resources"]').click()
         game.locator('#devResourceOperation').select_option('add');game.locator('#devResourceStock').select_option('wood');game.locator('#devResourceAmount').fill('3')
     resource();wood=game.evaluate('S.regions.r1.wood');track(delayed=True);game.locator('#devApplyResource').click()
     check('risorsa DEV su copia fino al commit',game.evaluate('S.regions.r1.wood')==wood)
