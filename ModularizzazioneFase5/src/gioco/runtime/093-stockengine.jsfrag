@@ -35,7 +35,7 @@ const StockEngine={
  release(r,albe){
   const held=this.held(r),need=CivEngine.ration(CivEngine.ensure(r));
   const amount=albe==='tutto'?held:Math.min(held,Math.max(0,Number(albe)||0)*need);
-  r.protectedFood=Math.max(0,held-amount);return amount;
+  r.protectedFood=Math.max(0,held-amount);if(typeof ProtectionStockObservations!=='undefined'&&amount>0)ProtectionStockObservations.effect(S,r.id,'reserve-release',{food:amount});return amount;
  },
  // v1.57: autorizzazione puntuale per le provviste di una spedizione.
  // Riclassifica il cibo già posseduto, senza aumentare il magazzino né alterare la politica.
@@ -44,6 +44,7 @@ const StockEngine={
   const amount=Math.min(this.held(r),Math.max(0,Number(requested)||0));
   if(!(amount>0))return 0;
   r.protectedFood=Math.max(0,this.held(r)-amount);
+  if(typeof ProtectionStockObservations!=='undefined')ProtectionStockObservations.effect(S,r.id,'reserve-release-exact',{food:amount});
   return amount;
  },
  event(){return {title:'La fame alle nostre spalle',text:`Da molte stagioni il popolo vive in queste terre. Sa che l'abbondanza non dura sempre e che nessuna stagione offre esattamente le stesse possibilità della precedente.

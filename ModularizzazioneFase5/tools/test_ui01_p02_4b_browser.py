@@ -7,9 +7,8 @@ from build import compile_html
 ROOT=Path(__file__).resolve().parents[1]
 BASE=(ROOT/'dist/MioCiv_UI01_P02_4A_CANDIDATO.html').read_bytes()
 assert hashlib.sha256(BASE).hexdigest()=='8935aacde4205c69b47f2aa2c346b28616e32fa71f12faf1aade62ffef4dbe2a'
-manifest,HTML=compile_html()
-assert hashlib.sha256(HTML).hexdigest()==manifest['release_sha256']
-assert HTML==(ROOT/manifest['output']).read_bytes()
+HTML=(ROOT/'dist/MioCiv_UI01_P02_4B_CANDIDATO.html').read_bytes()
+assert hashlib.sha256(HTML).hexdigest()=='ab3b014d59d5b2b4edd83780b41e2aa1d6769c0f789091960d463ea2174103c1'
 checks=[]; errors=[]
 def check(label, condition):
     assert condition,label

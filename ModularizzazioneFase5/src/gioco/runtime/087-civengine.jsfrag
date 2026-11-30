@@ -42,9 +42,12 @@ const CivEngine={
     DemographyV119.advance(c,S.day);
     if(NutritionCohorts.active())NutritionCohorts.advance(c,S.day);
     const popStart=r.pop,foodStart=r.food,moraleBeforeDay=c.morale;
+    const observeStock=typeof ProtectionStockObservations!=='undefined'&&ProtectionStockObservations.status(S)!=='unsupported';
+    const stockOpening=observeStock?ProtectionStockObservations.snapshot(r):null;
     const woodLedger={day:S.day,opening:Math.max(0,Number(r.wood)||0),gathered:0,entries:[],closing:null};
     const recordWood=(activity,before,after,work=0,output=0)=>{const delta=before-after;if(!Number.isFinite(delta)||!Number.isFinite(work)||!Number.isFinite(output))throw Error('Legna: valore non finito '+activity);woodLedger.entries.push({activity,spent:Math.max(0,delta),gained:Math.max(0,-delta),work:Math.max(0,work),output:Math.max(0,output)});};
     const woodAllocation=WoodAllocationEngine.reserve(r,this.ration(c),{baseRate:ColdExposureEngine.dailyRisk(terrain,seasonName),residual:1},popStart);
+    const initialWoodReservation=woodAllocation.amount;
     const stockPlan=StockEngine.plan(id,this.ration(c),foodStart,seasonName);
     // V20.6: gli esploratori sono assenti come PERSONE. Il prototipo li ha già
     // rimossi da r.pop al momento della partenza; non vanno sottratti due volte.
@@ -140,7 +143,7 @@ const CivEngine={
     const forageGather=gathering.production.foraggio;
     const woodGather=gathering.production.legname;
     const medicineGather=gathering.production.medicinali;
-    FiberEngine.gather(r,gathering.production);
+    const fibersGathered=FiberEngine.gather(r,gathering.production);
     const extractionPrefs=effectiveExtraction(id),commonWeight=EconomicVBA.weight(extractionPrefs.materiali),clayKnown=ClayEngine.known(r,terrain),clayWeight=clayKnown?EconomicVBA.weight(extractionPrefs.argilla):0,stoneKnown=StoneEngine.known(r,terrain),stoneWeight=stoneKnown?EconomicVBA.weight(extractionPrefs.pietra):0;
     const saline=RegionEngine.ensure(r,id).deposits?.sale;
     const salineKnown=!!(saline?.scoperto&&saline.stock>0&&saline.accessibilita>0&&saline.kind!=='brine');
@@ -171,13 +174,15 @@ const CivEngine={
      r.animalMaterial=Math.min(r.material,Math.max(0,r.animalMaterial||0)+Math.max(0,hunt.materials)+Math.max(0,livestockEarly.materials));
     r.wood+=woodGather;r.medicinal+=medicineGather;
     woodLedger.gathered+=woodGather;
-    WoodAllocationEngine.topUp(r,woodAllocation);
+    const addedWoodReservation=WoodAllocationEngine.topUp(r,woodAllocation);
     const health=HealthEngine.step(r);
     // modEconomia: usura/bonus attrezzature e produzione simultanea di 8 categorie
     // e 3 infrastrutture, rispettando priorità, lotti e disponibilità materiali.
     const infrastructureBefore=Object.fromEntries(EquipmentEngine.infra.map(k=>[k,Number(c.infrastructure[k])||0]));
+    const protectionWearBefore=observeStock?ProtectionStockObservations.infrastructure(c):null;
     ClothingEngine.wear(c);
     EquipmentEngine.wearHousing(c);
+    const protectionWearAfter=observeStock?ProtectionStockObservations.infrastructure(c):null;
     const shelterAfterWear=Math.max(0,Number(c.infrastructure?.ripari)||0);
     const shelterWearToday=Math.max(0,(Number(infrastructureBefore.ripari)||0)-shelterAfterWear);
     const rudimentaryBeforeCraft=Math.max(0,Number(c.clothing?.rudimentary)||0);
@@ -189,11 +194,12 @@ const CivEngine={
     if(Math.abs((woodLedger.entries.at(-1)?.spent||0)-(experiments.woodUsed||0))>1e-5)throw Error('Sperimentazioni: legna non riconciliata');
     equipment.target.artigianato=Math.max(0,(shares.artigianato||0)-experiments.workUsed);
     const woodBeforeCraft=r.wood;
-    const craft=EquipmentEngine.craft(r,c,shares,equipment,herdPlan.containmentLoad);
+    const constructionObservation=observeStock?{newCapacity:{}}:null;
+    const craft=EquipmentEngine.craft(r,c,shares,equipment,herdPlan.containmentLoad,'equipment',false,constructionObservation);
     recordWood('attrezzature-abitazioni',woodBeforeCraft,r.wood,craft.artisansUsed,craft.production+craft.construction);
     if(Math.abs((woodLedger.entries.at(-1)?.spent||0)-(craft.woodUsed||0))>1e-5)throw Error('Edilizia e attrezzature: legna non riconciliata');
     const woodBeforeBuilding=r.wood;
-    const building=EquipmentEngine.construct(r,c,shares,equipment,herdPlan.containmentLoad);
+    const building=EquipmentEngine.construct(r,c,shares,equipment,herdPlan.containmentLoad,constructionObservation);
     recordWood('costruzione-manutenzione',woodBeforeBuilding,r.wood,building.buildersUsed,building.construction+building.maintenance.capacity);
     if(Math.abs((woodLedger.entries.at(-1)?.spent||0)-building.woodUsed)>1e-5)throw Error('Costruzione: legna non riconciliata');
     // Esperimenti e manufatti usano Artigianato; la macroquota è esposta una volta sola.
@@ -239,6 +245,7 @@ const CivEngine={
     const seedReleased=SeedReservePolicy.releaseForShortage(r,Math.max(0,Math.min(edibleNow,desired)-nonSeedEdible));
     const consumed=Math.min(edibleNow,desired,nonSeedEdible+seedReleased),distribution=FoodDistributionEngine.plan(c,consumed,plan.cohorts?{cohorts:plan.cohorts.map(g=>({...g,jobs:{...g.jobs,caccia:(g.jobs.caccia||0)*(plan.assignments.caccia>0?clamp((shares.caccia||0)/plan.assignments.caccia,0,1):0)}}))}:plan),
       foodFactor=need?clamp(distribution.consumed/need,0,1):1;
+    const stockAtMeal=observeStock?r.foodLots.reduce((n,l)=>n+l.quantity,0):null;
     const humanFoodCategories=Object.create(null);
     const humanFoodWithdrawal=FoodLotEngine.consume(r,consumed,humanFoodCategories);
     const mealSalt=RationPolicy.seasonMeals(r,distribution.consumed,S);
@@ -261,8 +268,10 @@ const CivEngine={
     const births=FoodDistributionEngine.fedBirths(c,distribution)/x.yearDays
       *(NutritionCohorts.active()?NutritionCohorts.fertilityFactor(c):HungerEngine.fertilityFactor(c))*clamp(.95+c.morale/1000,.95,1.05);
     const housingCoverage=popStart?clamp(c.infrastructure.abitazioni/popStart,0,1):1;
-    const cold=ColdExposureEngine.step(c,terrain,seasonName,popStart);
-    WoodAllocationEngine.release(r,woodAllocation);
+    const exposureObservation=observeStock?{housing:{},population:popStart,season:seasonName}:null;
+    const cold=ColdExposureEngine.step(c,terrain,seasonName,popStart,exposureObservation);
+    const rateBeforeFuel=cold.rate;
+    const releasedWoodReservation=WoodAllocationEngine.release(r,woodAllocation);
     const woodBeforeFuel=r.wood;
     const fuel=FuelEngine.step(r,{foodConsumed:consumed,cold,pop:popStart});
     recordWood('cottura-riscaldamento',woodBeforeFuel,r.wood,0,0);
@@ -286,7 +295,7 @@ const CivEngine={
     // Stoccaggio combinato del VBA, quota non protetta deperisce 3x.
     // Carnivori/onnivori allevati mangiano dalle scorte DOPO gli umani.
     const livestockLate=LivestockEngine.afterHumans(r,c,herdPlan,Math.max(0,foodAvailable-consumed-protectedAfterMeals));
-    FoodLotEngine.consume(r,livestockLate.animalConsumed);if(livestockLate.food>0){FoodCompositionEngine.add(r,'livestock','meat',livestockLate.food);FoodLotEngine.add(r,'livestock','meat',livestockLate.food,'fresh');}
+    const animalWithdrawal=FoodLotEngine.consume(r,livestockLate.animalConsumed);if(livestockLate.food>0){FoodCompositionEngine.add(r,'livestock','meat',livestockLate.food);FoodLotEngine.add(r,'livestock','meat',livestockLate.food,'fresh');}
     const foodBeforeDecay=Math.max(0,foodAvailable-consumed-livestockLate.animalConsumed+livestockLate.food);
     // Solo il surplus effettivo di questa alba può alimentare la riserva.
     // Il cibo iniziale non viene mai congelato per una nuova scelta di politica.
@@ -297,7 +306,9 @@ const CivEngine={
     const weather=typeof EnvironmentEngine!=='undefined'?EnvironmentEngine.read(S.environment,r.id):null;
     const woodBeforePreservation=r.wood;
     const saltBeforePreservation=Math.max(0,Number(r.salt)||0);
+    const foodBeforeTreatment=observeStock?r.foodLots.reduce((n,l)=>n+l.quantity,0):null;
     const preservation=FoodLotEngine.preserveSurplus(r,need,S.settings,weather,S);
+    const foodAfterTreatment=observeStock?r.foodLots.reduce((n,l)=>n+l.quantity,0):null;
     recordWood('conservazione-alimenti',woodBeforePreservation,r.wood,0,preservation.processed);
     if(woodLedger.entries.at(-1).spent>1e-8&&!(preservation.processed>1e-8))throw Error('Conservazione: legna spesa senza trattamento');
     woodLedger.closing=Math.max(0,Number(r.wood)||0);
@@ -319,7 +330,8 @@ const CivEngine={
     const forageDecay=x.forageDecay*(Math.min(r.forage,forageProtected)+Math.max(0,r.forage-forageProtected)*x.uncoveredDecayFactor);
     c.lastStorage={capacity:storageAllocation.capacity,foodProtected:storageAllocation.food,forageProtected:Math.min(r.forage,forageProtected),foodUnprotected:storageAllocation.unprotectedFood,forageUnprotected:Math.max(0,r.forage-forageProtected)};
     StoragePressureHistory.record(r,{foodTotal:r.food,dailyNeed:need,storage:c.lastStorage,qualityLoss:lotDecay.qualityLoss,discardedFood:foodDecay});
-    FiberEngine.decay(r);
+    const fibersDecayed=FiberEngine.decay(r);
+    const forageBeforeDecay=r.forage;
     r.forage=Math.max(0,r.forage-forageDecay);
     r.protectedFood=Math.min(r.food,foodBeforeDecay>0?reserveBeforeDecay*(r.food/foodBeforeDecay):0);
     // Equilibrio del Morale v20.2/v20.5 dal foglio Calcoli, con progresso/eventi gestiti altrove.
@@ -385,6 +397,7 @@ const CivEngine={
         naturalDeaths:livestockLate.naturalDeaths,hungerDeaths:livestockLate.hungerDeaths,
         containmentCoverage:livestockLate.coverage}};
     if(typeof WorkLifeObservations!=='undefined')WorkLifeObservations.captureRegion(S,id,c.last,{used,planAvailable:plan.available,moraleWork,physical:observedCapacity,cohorts:observedCohorts,afterPredator:observedAfterPredator,sowing:observedSowing,intervention:observedIntervention,experiment:experiments.workUsed,attempt:attemptWork.workUsed,craft:craft.artisansUsed,dismantling:dismantling.workUsed,research:constructionResearch.workUsed,building:building.buildersUsed});
+    if(observeStock)ProtectionStockObservations.capture(S,r,{opening:stockOpening,stockAtMeal,foodBeforeTreatment,foodAfterTreatment,animalWithdrawal,foodProduced:{gathering:foodGather,hunting:hunt.food,fishing:fish,livestock:livestockEarly.food+livestockLate.food},stockPlan,seedProtected,seedReleased,nonSeedEdible,edibleNow,protectedAfterMeals,reserveAdded,reserveBeforeDecay,lotDecay,forageDecay,forageDiscarded:forageBeforeDecay-r.forage,fibersDecayed,production:{wood:woodGather,forage:forageGather,medicinal:medicineGather,fibers:fibersGathered,material:newMaterials,clay:clayExtracted,stone:stoneExtracted,saltExtraction:saltExtracted,saltEvaporation:saltProduction.output},knownMaterials:{clay:clayKnown,stone:stoneKnown,salt:salineKnown||TechnologyEngine.known('evaporazione-sale')},animalForage:livestockEarly.consumedForage,preservation,storageAllocation,woodLedger,woodAllocation,initialWoodReservation,addedWoodReservation,releasedWoodReservation,woodBeforeFuel,fuel,exposureObservation,rateBeforeFuel,cold,emergency,wearBefore:protectionWearBefore,wearAfter:protectionWearAfter,building,dismantling,clothing,constructionObservation,craft});
     return c.last;
   },
   syncGlobalMorale(){

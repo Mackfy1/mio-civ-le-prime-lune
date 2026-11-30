@@ -129,7 +129,7 @@ const ObservationReader=(()=>{
   const k=sampleKey(id,scope,day,phase),v=own(r.registry.samples,k)?r.registry.samples[k]:null;
   return numeric(v)?resultFor('measured',v):resultFor('missing');
  }
- return Object.freeze({definitions:defs,read,sample,work:(state,scope,day=state?.day)=>WorkLifeObservations.read(state,scope,day,'work'),morale:(state,scope='global',day=null)=>WorkLifeObservations.read(state,scope,day,'morale'),skills:(state,scope,day=null)=>WorkLifeObservations.read(state,scope,day,'skills'),workLifeEffects:(state,scope='global',day=state?.day)=>WorkLifeObservations.effects(state,scope,day),withSample,registerStatus:state=>registerOf(state).status,meal:(state,scope,day=state?.day)=>NutritionHealthObservations.read(state,scope,day,'meal'),care:(state,scope,day=state?.day)=>NutritionHealthObservations.read(state,scope,day,'care'),injuries:(state,scope,day=state?.day)=>NutritionHealthObservations.read(state,scope,day,'injuries'),census:(state,scope='global',day=null)=>DemographyObservations.readCensus(state,scope,day),demographicCauses:(state,scope='global',day=state?.day)=>DemographyObservations.causes(state,scope,day),movements:(state,scope='global',day=state?.day)=>DemographyObservations.readMovements(state,scope,day),eventPopulationChanges:(state,scope='global',day=state?.day)=>DemographyObservations.eventChanges(state,scope,day)});
+ return Object.freeze({definitions:defs,read,sample,protection:(s,id,day=s?.day)=>ProtectionStockObservations.read(s,id,day,'protection'),fuel:(s,id,day=s?.day)=>ProtectionStockObservations.read(s,id,day,'fuel'),stock:(s,id='global',day=null)=>ProtectionStockObservations.read(s,id,day,'stock'),infrastructure:(s,id,day=null)=>ProtectionStockObservations.read(s,id,day,'infrastructure'),stockMovements:(s,id='global',day=s?.day)=>ProtectionStockObservations.operations(s,id,day),work:(state,scope,day=state?.day)=>WorkLifeObservations.read(state,scope,day,'work'),morale:(state,scope='global',day=null)=>WorkLifeObservations.read(state,scope,day,'morale'),skills:(state,scope,day=null)=>WorkLifeObservations.read(state,scope,day,'skills'),workLifeEffects:(state,scope='global',day=state?.day)=>WorkLifeObservations.effects(state,scope,day),withSample,registerStatus:state=>registerOf(state).status,meal:(state,scope,day=state?.day)=>NutritionHealthObservations.read(state,scope,day,'meal'),care:(state,scope,day=state?.day)=>NutritionHealthObservations.read(state,scope,day,'care'),injuries:(state,scope,day=state?.day)=>NutritionHealthObservations.read(state,scope,day,'injuries'),census:(state,scope='global',day=null)=>DemographyObservations.readCensus(state,scope,day),demographicCauses:(state,scope='global',day=state?.day)=>DemographyObservations.causes(state,scope,day),movements:(state,scope='global',day=state?.day)=>DemographyObservations.readMovements(state,scope,day),eventPopulationChanges:(state,scope='global',day=state?.day)=>DemographyObservations.eventChanges(state,scope,day)});
 })();
 
 // P02.3: registrazioni osservate al produttore, sulla candidata operativa già in uso.
@@ -403,4 +403,98 @@ const WorkLifeObservations=(()=>{
    if(x[0]!==id)continue;result.push({index,kind:x[1],source:x[2],before:x[3],after:x[4],change:x[4]-x[3],detail:clone(x[5])});}
   return result.length?out('measured',result):out('missing');}
  return Object.freeze({cohorts,once,captureRegion,finalMorale,effect,read,effects,status});
+})();
+
+// P02.4C: source-bound regional snapshots, physical protection and stock flows.
+// A record is scoped to the producer's phase, not to the population after journeys.
+const ProtectionStockObservations=(()=>{
+ const own=(o,k)=>o!=null&&Object.hasOwn(o,k),obj=o=>o!==null&&typeof o==='object'&&!Array.isArray(o);
+ const num=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0,dayOK=d=>Number.isSafeInteger(d)&&d>0;
+ const clone=v=>JSON.parse(JSON.stringify(v)),sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
+ const near=(a,b)=>Math.abs(a-b)<=1e-8*Math.max(1,Math.abs(a),Math.abs(b));
+ const clean=v=>v===null||typeof v==='string'||typeof v==='boolean'||num(v)||Array.isArray(v)&&v.every(clean)||obj(v)&&Object.values(v).every(clean);
+ const core=['food','wood','material','forage','medicinal','fibers'],extra=['clay','stone','salt','animalMaterial'];
+ const infraKeys=['ripari','abitazioni','consolidate','specializzate','stoccaggio','contenimento'];
+ const scopeOK=(s,id)=>typeof id==='string'&&id!=='global'&&own(s?.regions,id);
+ function status(s){if(!own(s,'observations'))return 'missing';const o=s.observations;
+  if(!obj(o)||o.version!==1||!obj(o.samples))return 'unsupported';
+  if(!own(o,'protectionStock'))return 'missing';const p=o.protectionStock;
+  return obj(p)&&p.version===1&&obj(p.days)?'available':'unsupported';}
+ function dayRow(s){if(!dayOK(s?.day)||status(s)==='unsupported')return null;
+  if(!own(s,'observations'))s.observations={version:1,samples:{}};
+  const o=s.observations;if(!own(o,'protectionStock'))o.protectionStock={version:1,days:{}};
+  const days=o.protectionStock.days;if(!own(days,s.day))days[s.day]={};return obj(days[s.day])?days[s.day]:null;}
+ function once(s,id,key,v){if(!scopeOK(s,id)||!obj(v)||!clean(v))return false;
+  const d=dayRow(s);if(!d)return false;if(!own(d,'regions'))d.regions={};if(!obj(d.regions))return false;
+  if(!own(d.regions,id))Object.defineProperty(d.regions,id,{value:{},writable:true,enumerable:true,configurable:true});
+  const r=d.regions[id];if(!obj(r))return false;if(own(r,key))return JSON.stringify(r[key])===JSON.stringify(v);r[key]=clone(v);return true;}
+ function snapshot(r){const result={};for(const k of [...core,...extra,'protectedFood'])if(num(r?.[k]))result[k]=r[k];
+  if(obj(r?.advancedStocks))for(const [k,v] of Object.entries(r.advancedStocks))if(num(v)) (result.advanced??={})[k]=v;
+  // Use only canonical lot quantities, never call a normalizer from a reader.
+  if(Array.isArray(r?.foodLots)){let total=0,valid=true;for(const l of r.foodLots){if(!num(l?.quantity)||!num(l?.reserved)||l.reserved>l.quantity){valid=false;break;}total+=l.reserved;}if(valid)result.seedReserved=total;}return result;}
+ function infrastructure(c){const capacity={},damage={};for(const k of infraKeys){if(num(c?.infrastructure?.[k]))capacity[k]=c.infrastructure[k];
+  const d=c?.infrastructureDamage?.[k];if(obj(d)&&Object.values(d).every(num))damage[k]=sum(d);}
+  const technique={};for(const [k,row] of Object.entries(c?.infrastructureByTechnique||{}))if(obj(row)&&Object.values(row).every(num)){const x=Object.fromEntries(Object.entries(row).filter(([,v])=>v>0));if(Object.keys(x).length)technique[k]=x;}
+  return {capacity,damage,technique};}
+ const difference=(before,after)=>Object.fromEntries(Object.entries(before).filter(([k,v])=>num(after[k])&&v>after[k]).map(([k,v])=>[k,v-after[k]]));
+ function capture(s,r,x){const c=r.civ,closing=snapshot(r),id=r.id;
+  const p={...x.exposureObservation,housingCoverage:c.last.housingCoverage,emergency:{built:x.emergency.built,capacity:x.emergency.capacity,uncovered:x.emergency.uncovered,localWood:x.emergency.localUsed,storedWood:x.emergency.storedUsed},
+   thermal:{baseRate:x.cold.baseRate,residual:x.cold.residual,rateBeforeFuel:x.rateBeforeFuel,rateApplied:x.cold.rate,debtBeforeFuel:x.cold.debt,debtAfterFuel:c.coldExposureDebt,housingProtection:x.cold.housingProtection,clothingProtection:x.cold.clothingProtection},
+   clothingNeed:x.constructionObservation.clothingNeed,clothingProduction:{kind:x.clothing.kind,produced:x.clothing.produced,materials:x.clothing.usedMaterials,fibers:x.clothing.usedFibers}};
+  const f=x.fuel,w=x.woodLedger;
+  const fuel={requested:f.requested,consumed:f.consumed,deficit:f.deficit,cooking:{requested:f.cookingRequested,consumed:f.cookingConsumed,deficit:f.cookingDeficit},heating:{requested:f.heatingRequested,consumed:f.heatingConsumed,deficit:f.heatingDeficit},
+   woodBeforeDomestic:x.woodBeforeFuel,reservation:{initial:x.initialWoodReservation,added:x.addedWoodReservation,released:x.releasedWoodReservation,target:x.woodAllocation.target,expected:x.woodAllocation.expected,policy:x.woodAllocation.policy},
+   woodBalance:{opening:w.opening,gathered:w.gathered,closing:w.closing,entries:w.entries.filter(e=>e.spent>0||e.gained>0).map(e=>[e.activity,e.spent,e.gained])}};
+  const stock={opening:x.opening,closing,food:{atMeal:x.stockAtMeal,production:x.foodProduced,animalWithdrawal:x.animalWithdrawal,beforeTreatment:x.foodBeforeTreatment,afterTreatment:x.foodAfterTreatment,
+   treatment:{processed:x.preservation.processed,successful:x.preservation.successful,failed:x.preservation.failed,preservedOutput:x.preservation.preservedOutput,failedOutput:x.preservation.failedOutput,loss:x.preservation.loss,byCategory:x.preservation.byCategory},decay:{discarded:x.lotDecay.total,qualityLoss:x.lotDecay.qualityLoss,byCategory:x.lotDecay.byCategory,byMethod:x.lotDecay.byMethod}},
+   reserve:{policy:x.stockPlan.policy,target:x.stockPlan.target,protectedStart:x.stockPlan.protectedStart,ordinaryStart:x.stockPlan.accessibleStart,canSpend:x.stockPlan.canSpend,canAccumulate:x.stockPlan.canAccumulate,edibleByGeneralPolicy:x.edibleNow,nonSeedEdible:x.nonSeedEdible,seedProtected:x.seedProtected,seedReleased:x.seedReleased,afterMeals:x.protectedAfterMeals,added:x.reserveAdded,beforeDecay:x.reserveBeforeDecay,afterDecay:r.protectedFood},
+   storage:{capacity:x.storageAllocation.capacity,foodCovered:x.storageAllocation.food,forageCovered:x.storageAllocation.forage,foodExposed:x.storageAllocation.unprotectedFood,forageExposed:x.storageAllocation.unprotectedForage,byCategory:x.storageAllocation.byCategory},
+   production:x.production,knownMaterials:x.knownMaterials,animalForage:x.animalForage,forageDecayRequested:x.forageDecay,forageDiscarded:x.forageDiscarded,fibersDecayed:x.fibersDecayed,
+   materialUse:{craft:{material:x.craft.materialUsed,clay:x.craft.clayUsed,stone:x.craft.stoneUsed},constructionIncludingRepair:{material:x.building.materialUsed,clay:x.building.clayUsed,stone:x.building.stoneUsed}},
+   recovered:{wood:x.dismantling.wood,material:x.dismantling.material}};
+  const i={atWorkEnd:infrastructure(c),housingWear:difference(x.wearBefore.capacity,x.wearAfter.capacity),dismantled:x.dismantling.removed,repair:x.building.maintenance.capacityByKey||{},newCapacity:x.constructionObservation.newCapacity,newWork:x.building.infrastructureWork,conversions:x.building.conversions};
+  return [once(s,id,'protection',p),once(s,id,'fuel',fuel),once(s,id,'stock',stock),once(s,id,'infrastructure',i)].every(Boolean);}
+ function afterWork(s,r,harvests){const previous=s.observations?.protectionStock?.days?.[s.day]?.regions?.[r.id]?.stock?.closing;if(!obj(previous))return false;
+  const closing=snapshot(r),changes={};for(const k of Object.keys(closing))if(JSON.stringify(closing[k])!==JSON.stringify(previous[k]))changes[k]=closing[k];
+  // Store only changed stock fields, with the phase's actual harvest separately.
+  return once(s,r.id,'postWork',{changes,harvest:harvests.reduce((n,h)=>n+h.amount,0)});}
+ function territorialWear(s,id,before,c){const after=infrastructure(c);return once(s,id,'territorialWear',{capacityLost:difference(before.capacity,after.capacity),after});}
+ // Distinct real operations may occur within a dawn; the ordinal is persisted with the candidate.
+ function operation(s,row){if(!obj(row)||!clean(row))return false;const d=dayRow(s);if(!d)return false;if(!own(d,'operations'))d.operations=[];if(!Array.isArray(d.operations))return false;d.operations.push(clone(row));return true;}
+ function movement(s,kind,from,to,cargo,detail={}){if(!scopeOK(s,from)||!scopeOK(s,to)||!obj(cargo)||!Object.values(cargo).every(num))return false;
+  return operation(s,{kind,from,to,cargo,detail});}
+ function effect(s,id,kind,detail){return scopeOK(s,id)&&operation(s,{kind,region:id,detail});}
+ function gate(s,id,day){if(!dayOK(s?.day)||!dayOK(day)||day>s.day||typeof id!=='string')return 'not_applicable';
+  if(!obj(s.regions))return 'missing';if(id!=='global'&&(!scopeOK(s,id)||!num(s.regions[id]?.pop)||s.regions[id].pop===0))return 'hidden';return null;}
+ function visibleStock(v,s,known={}){const x=clone(v);for(const k of extra)if(x[k]===0&&!known[k])delete x[k];if(x.seedReserved===0)delete x.seedReserved;
+  if(obj(x.advanced)){const tech={charcoal:'carbone-vegetale',ceramics:'ceramica',copper:'metallurgia-rame'};for(const k of Object.keys(x.advanced))if(x.advanced[k]===0&&!(tech[k]&&TechnologyEngine.known(tech[k],s)))delete x.advanced[k];if(!Object.keys(x.advanced).length)delete x.advanced;}return x;}
+ function stockCurrent(s,id){const rows=Object.values(s.regions||{});if(!rows.every(r=>num(r?.pop)))return null;
+  if(id!=='global'){const r=s.regions[id],v=snapshot(r);if(!num(v.food)||!num(v.protectedFood))return null;v.ordinaryFood=Math.max(0,v.food-Math.min(v.food,v.protectedFood));return visibleStock(v,s);}
+  if(!rows.every(r=>num(r.food))||!rows.filter(r=>r.pop>0).every(r=>num(r.protectedFood)))return null;
+  const active=rows.filter(r=>r.pop>0),possessedFood=rows.reduce((n,r)=>n+r.food,0),inhabitedFood=active.reduce((n,r)=>n+r.food,0),protectedFood=active.reduce((n,r)=>n+Math.min(r.food,r.protectedFood),0);
+  // 'ordinary' is the general reserve convention, not a measure of edible or transferable food.
+  const materials={};for(const k of core.filter(k=>k!=='food'))if(rows.every(r=>num(r[k])))materials[k]={possessed:rows.reduce((n,r)=>n+r[k],0),inhabited:active.reduce((n,r)=>n+r[k],0)};
+  return {possessedFood,inhabitedFood,protectedFood,ordinaryFood:Math.max(0,inhabitedFood-protectedFood),uninhabitedFood:possessedFood-inhabitedFood,materials};}
+ function validFuel(v){return obj(v)&&['requested','consumed','deficit','woodBeforeDomestic'].every(k=>num(v[k]))&&['cooking','heating'].every(k=>obj(v[k])&&['requested','consumed','deficit'].every(n=>num(v[k][n]))&&near(v[k].requested,v[k].consumed+v[k].deficit))&&['requested','consumed','deficit'].every(k=>near(v[k],v.cooking[k]+v.heating[k]));}
+ function view(s,key,v){if(key==='fuel'&&!validFuel(v))return null;if(!obj(v)||!clean(v))return null;const t=s.settings?.technical===true;
+  if(key==='stock'&&(!obj(v.opening)||!obj(v.closing)||!obj(v.production)||!obj(v.food?.production)||!obj(v.food?.decay)||!obj(v.food?.treatment)||!obj(v.storage)||!obj(v.reserve)||!obj(v.knownMaterials)))return null;
+  if(key==='infrastructure'&&(!obj(v.atWorkEnd?.capacity)||!obj(v.atWorkEnd?.damage)))return null;
+  if(key==='protection'){if(!obj(v.housing)||!num(v.population)||!num(v.uncovered)||!obj(v.clothing)||!obj(v.thermal)||!Object.values(v.housing).every(x=>obj(x)&&num(x.capacity)&&num(x.modelCovered)))return null;const x=clone(v);if(!t){delete x.thermal;delete x.housingCoverage;delete x.clothingNeed;}for(const k of ['consolidate','specializzate','emergencyShelters'])if(x.housing[k]?.capacity===0&&!s.unlocked?.[k==='consolidate'?'abitazioniConsolidate':'abitazioniSpecializzate'])delete x.housing[k];if(x.clothing.sewn===0&&!TechnologyEngine.known('cucitura-pelli',s))delete x.clothing.sewn;if(x.clothingProduction?.produced===0)delete x.clothingProduction;return x;}
+  if(key==='fuel'){const x=clone(v);if(!t){delete x.reservation;delete x.woodBalance;}return x;}
+  if(key==='stock'){const x=clone(v);x.opening=visibleStock(x.opening,s,x.knownMaterials);x.closing=visibleStock(x.closing,s,x.knownMaterials);if(x.postWork?.closing)x.postWork.closing=visibleStock(x.postWork.closing,s,x.knownMaterials);for(const k of ['clay','stone','saltExtraction','saltEvaporation'])if(x.production[k]===0&&!x.knownMaterials[k.startsWith('salt')?'salt':k])delete x.production[k];delete x.knownMaterials;for(const k of ['livestock'])if(x.food.production[k]===0&&!s.discoveries?.allevamento&&!s.unlocked?.allevamento)delete x.food.production[k];if(!t){delete x.food.decay.qualityLoss;delete x.storage.byCategory;}return x;}
+  if(key==='infrastructure'){const x=clone(v);const prune=y=>{if(!y)return;for(const k of ['consolidate','specializzate','stoccaggio','contenimento'])if(y.capacity[k]===0&&!y.damage[k])delete y.capacity[k];if(!t)delete y.technique;for(const k of Object.keys(y.damage))if(y.damage[k]===0&&!own(y.capacity,k))delete y.damage[k];};prune(x.atWorkEnd);prune(x.territorialWear?.after);if(obj(x.newWork))for(const k of Object.keys(x.newWork))if(x.newWork[k]===0&&!own(x.atWorkEnd.capacity,k))delete x.newWork[k];return x;}
+  return null;}
+ function read(s,id,day,key){const current=day===null,d=current?s?.day:day,phase=current?'current':key==='stock'?'regional-and-post-work':'regional';
+  const out=(status,value=null)=>({metric:'protectionStock.'+key,version:1,status,scope:id,day:d,phase,value});const g=gate(s,id,d);if(g)return out(g);
+  if(id==='global'&&!(key==='stock'&&current))return out('not_applicable');
+  if(current){if(key==='stock'){const v=stockCurrent(s,id);return v?out('measured',v):out('missing');}
+   const c=s.regions[id]?.civ;if(key==='infrastructure'){const v=infrastructure(c);const x=Object.keys(v.capacity).length?view(s,key,{atWorkEnd:v}):null;return x?out('measured',{current:x.atWorkEnd}):out('missing');}
+   if(key==='protection'){const capacity=infrastructure(c).capacity,clothing=c?.clothing;if(!obj(clothing)||!num(clothing.rudimentary)||!num(clothing.sewn)||!own(capacity,'ripari'))return out('missing');const housingCapacity=Object.fromEntries(Object.entries(capacity).filter(([k,v])=>['ripari','abitazioni'].includes(k)||['consolidate','specializzate'].includes(k)&&v>0));const clothes={rudimentary:clothing.rudimentary};if(clothing.sewn>0||TechnologyEngine.known('cucitura-pelli',s))clothes.sewn=clothing.sewn;return out('measured',{population:s.regions[id].pop,housingCapacity,clothingStocks:clothes});}return out('not_applicable');}
+  const st=status(s);if(st!=='available')return out(st);const r=s.observations.protectionStock.days[d]?.regions?.[id];if(!obj(r?.[key]))return out('missing');
+  const v={...r[key]};if(key==='stock'&&obj(r.postWork)&&obj(r.postWork.changes)&&num(r.postWork.harvest))v.postWork={harvest:r.postWork.harvest,closing:{...r.stock.closing,...r.postWork.changes}};if(key==='infrastructure'&&obj(r.territorialWear))v.territorialWear=r.territorialWear;
+  const x=view(s,key,v);return x?out('measured',x):out('missing');}
+ function operations(s,id,day){const out=(status,value=null)=>({metric:'protectionStock.operations',version:1,status,scope:id,day,phase:'operations',coverage:'recorded_only',value});const g=gate(s,id,day);if(g)return out(g);
+  const st=status(s);if(st!=='available')return out(st);const list=s.observations.protectionStock.days[day]?.operations;if(!Array.isArray(list)||!list.every(x=>obj(x)&&clean(x)))return out('missing');
+  const visible=list.flatMap((x,index)=>{if(id!=='global'&&id!==x.region&&id!==x.from&&id!==x.to)return [];if(x.kind==='productive-heat'&&s.settings?.technical!==true)return [];return [{index,...clone(x)}];});return visible.length?out('measured',visible):out('missing');}
+ return Object.freeze({status,snapshot,infrastructure,once,capture,afterWork,territorialWear,movement,effect,read,operations});
 })();

@@ -152,6 +152,7 @@ const TerritorialCrops={
   fields[id]={speciesId:id,seeds:amount,viableSeeds:viable,age:0,condition:1,pressures:{weeds:0,pests:0,animals:0,disease:0},biologicalDamage:0,startedDay:S.day,lastAdvanced:S.day,careDays:0,careWork:0,experimental:!TechnologyEngine.known('semina-intenzionale')};
   const knowledge=TechnologyEngine.ensure('semina-intenzionale');
   if(knowledge&&!knowledge.discovered)knowledge.progress+=1;
+  if(typeof ProtectionStockObservations!=='undefined')ProtectionStockObservations.effect(S,r.id,'seed-sowing',{speciesId:id,withdrawn:amount-left});
   return {ok:true,seeds:amount,speciesId:id};
  },
  step(r,regionModel,seasonName){

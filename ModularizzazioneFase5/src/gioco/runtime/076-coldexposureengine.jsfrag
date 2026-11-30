@@ -8,7 +8,7 @@ const ColdExposureEngine={
   const series=this.perThousand[region.clima]||this.perThousand.Temperato;
   return series[Math.max(0,this.seasonNames.indexOf(seasonName))]/1000*(this.terrainFactor[region.terreno]||1);
  },
- step(c,region,seasonName,pop){
+ step(c,region,seasonName,pop,observed=null){
   const risk=this.dailyRisk(region,seasonName);
   // Gli edifici esistenti danno protezione media, ma non immunita totale.
   const capacities=[
@@ -20,10 +20,12 @@ const ColdExposureEngine={
    const quantity=kind==='emergencyShelters'?EmergencyShelterEngine.ensure(c).reduce((n,x)=>n+x.capacity,0):Number(c.infrastructure[kind])||0;
    const served=Math.min(remaining,Math.max(0,quantity));
    weighted+=served*quality;remaining-=served;
+   if(observed)observed.housing[kind]={capacity:quantity,modelCovered:served};
   }
   const housingProtection=pop>0?weighted/pop:0;
   const clothing=ClothingEngine.distribution(c,0);
   const protection=clothing.protection;
+  if(observed){observed.uncovered=remaining;observed.clothing={rudimentary:c.clothing.rudimentary,sewn:c.clothing.sewn,covered:clothing.covered,uncovered:clothing.uncovered};}
   const residual=(1-housingProtection)*(1-protection);
   // Debito termico distinto dal debito nutrizionale, con recupero graduale.
   const old=clamp(Number(c.coldExposureDebt)||0,0,30);

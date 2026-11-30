@@ -151,13 +151,16 @@ function* tickFlow(lease=null,context=null){if(!S||SaveManager.status().blocked|
    FaunaKnowledgeV138.observeWork(r,id);
    FaunaKnowledgeV138.observeCamp(r,id);
    ResourceMetricsEngine.captureRegion(r,id,resourceBefore);
+   if(typeof ProtectionStockObservations!=='undefined')ProtectionStockObservations.afterWork(S,r,botanicalHarvests);
  }
  // Usura territoriale: le infrastrutture non si trasferiscono con gli abitanti.
  // I campi abbandonati perdono capacità più rapidamente e continuano a invecchiare.
  for(const region of Object.values(S.regions)){
    const civ=CivEngine.ensure(region),inhabited=Number(region.pop)>0;
    if(!inhabited)EquipmentEngine.wearHousing(civ,true);
+   const wearBefore=inhabited&&typeof ProtectionStockObservations!=='undefined'?ProtectionStockObservations.infrastructure(civ):null;
    InfrastructureTerritorialWear.step(civ,inhabited);
+   if(wearBefore)ProtectionStockObservations.territorialWear(S,region.id,wearBefore,civ);
  }
  // Probabilita' valutata sul totale delle prove realmente pagate nell'alba.
  for(const technologyId of TechnologyEngine.finishDay()){

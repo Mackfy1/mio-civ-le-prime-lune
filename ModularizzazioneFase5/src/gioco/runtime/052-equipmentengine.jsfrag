@@ -122,7 +122,7 @@ const EquipmentEngine={
     const result=this.craft(copy,civil,{costruzione:1},this.prepare(civil,{}),0,'construction',true);
     return result.artisansUsed>1e-10;
   },
-  construct(r,c,shares,prepared,forageNeed=0){
+  construct(r,c,shares,prepared,forageNeed=0,observed=null){
     const p=this.constructionPolicy(c),budget=Math.max(0,shares.costruzione||0),hasRepair=p.maintenance>0&&this.repair(structuredClone(r),structuredClone(c),1,true).workUsed>0;
     const copy=structuredClone(r),civil=structuredClone(c);copy.civ=civil;
     const newPossible=p.new>0&&this.craft(copy,civil,{costruzione:1},this.prepare(civil,{}),forageNeed,'construction',true).artisansUsed>1e-10;
@@ -130,7 +130,7 @@ const EquipmentEngine={
     const repairBudget=weight>0&&hasRepair?budget*EconomicVBA.weight(p.maintenance)/weight:0;
     const maintenance=this.repair(r,c,repairBudget);
     const newBudget=newPossible?budget-maintenance.workUsed:0;
-    const result=this.craft(r,c,{...shares,costruzione:newBudget},prepared,forageNeed,'construction');
+    const result=this.craft(r,c,{...shares,costruzione:newBudget},prepared,forageNeed,'construction',false,observed);
     result.buildersUsed=result.artisansUsed+maintenance.workUsed;result.maintenance=maintenance;
     result.woodUsed+=maintenance.woodUsed;result.materialUsed+=maintenance.materialUsed;
     return result;
@@ -211,7 +211,7 @@ const EquipmentEngine={
     const lots=Math.ceil(Math.max(0,deficit-1e-7)/lotCapacity);
     return Math.max(0,lots*lotWork-progress);
   },
-  craft(r,c,shares,prepared,forageNeed=0,scope='equipment',preview=false){
+  craft(r,c,shares,prepared,forageNeed=0,scope='equipment',preview=false,observed=null){
     this.ensure(c);
     const priorityTasks=[],result={equipmentProduction:{},infrastructureWork:{},equipmentStock:{},infrastructureCapacity:{},
       materialUsed:0,woodUsed:0,clayUsed:0,stoneUsed:0,planningSavings:{work:0,material:0,wood:0,fibers:0,clay:0,stone:0},production:0,construction:0,constructionWork:0,artisansUsed:0,
@@ -260,6 +260,7 @@ const EquipmentEngine={
     const clothingRecipe=FiberEngine.recipes.clothing[kind];
     const seasonalNeed=ClothingEngine.seasonalNeed(typeof EXCEL_REGION_MODEL!=='undefined'?EXCEL_REGION_MODEL.regions[r.id]?.clima:'Temperato',typeof seasons!=='undefined'&&typeof season==='function'?seasons[season()]:'Primavera');
     const desiredClothes=Math.max(0,r.pop*seasonalNeed-c.clothing.rudimentary-c.clothing.sewn*1.6);
+    if(observed&&scope!=='construction'){observed.clothingNeed={population:r.pop,seasonalLayers:seasonalNeed,desired:desiredClothes};}
     if(this.setting(c,'craftGroups','clothing')>0)priorityTasks.push({kind:'clothing',key:kind,need:desiredClothes,
       priority:this.setting(c,'craftGroups','clothing'),secondary:1,costM:cost,costW:0,costF:clothingRecipe.fibers});
     maxP=Math.max(maxP,...['equipment','clothing'].map(k=>this.setting(c,'craftGroups',k)),...['ripari','abitazioni','depositi'].map(k=>this.setting(c,'constructionGroups',k)));
@@ -293,7 +294,7 @@ const EquipmentEngine={
           const cfg=c.infrastructureConfig[x.key],workLot=x.workLot||cfg.workLot,capacityLot=x.capacityLot||cfg.capacityLot,technique=x.technique||'elementary',progressRow=c.constructionTechniqueProgress?.[x.key],effectiveReal=real/Math.max(.000001,x.workFactor||1);result.infrastructureWork[x.key]+=real;result.constructionWork+=real;
           const previous=progressRow?Math.max(0,Number(progressRow[technique])||0):Math.max(0,Number(c.buildProgress[x.key])||0),sum=previous+effectiveReal,lots=Math.floor(sum/workLot+1e-12);
           const increase=lots*capacityLot;
-          if(lots>0){c.infrastructure[x.key]+=increase;result.construction+=increase;const type=ConstructionTechniqueEngine.typeForKey(x.key);if(type)InfrastructureTechniqueEngine.add(c,{type,technique:x.technique||'elementary',capacity:increase});}
+          if(lots>0){if(observed)observed.newCapacity[x.key]=(observed.newCapacity[x.key]||0)+increase;c.infrastructure[x.key]+=increase;result.construction+=increase;const type=ConstructionTechniqueEngine.typeForKey(x.key);if(type)InfrastructureTechniqueEngine.add(c,{type,technique:x.technique||'elementary',capacity:increase});}
           if(x.key==='ripari'){c.shelterRecovery.wood+=real*x.costW;c.shelterRecovery.material+=real*x.costM;if(!preview&&lots>0&&!TechnologyEngine.known('ripari-durevoli'))TechnologyEngine.progress('ripari-durevoli',Math.min(.25,increase*.025));}
           const remainingProgress=Math.max(0,sum-lots*workLot);if(progressRow){progressRow[technique]=remainingProgress;c.buildProgress[x.key]=Object.values(progressRow).reduce((n,v)=>n+Math.max(0,Number(v)||0),0);}else c.buildProgress[x.key]=remainingProgress;
           result.infrastructureCapacity[x.key]=c.infrastructure[x.key];

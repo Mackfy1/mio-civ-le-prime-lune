@@ -1,9 +1,9 @@
 // Real compiled-runtime VM differential. No DOM, SAVE backend or browser certification implied.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),crypto=require('node:crypto'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..'),manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.json'),'utf8'));
-const old=fs.readFileSync(path.join(root,'dist/MioCiv_UI01_P02_4A_CANDIDATO.html')),next=fs.readFileSync(path.join(root,manifest.output));
+const old=fs.readFileSync(path.join(root,'dist/MioCiv_UI01_P02_4A_CANDIDATO.html')),next=fs.readFileSync(path.join(root,'dist/MioCiv_UI01_P02_4B_CANDIDATO.html'));
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
-assert.equal(hash(old),'8935aacde4205c69b47f2aa2c346b28616e32fa71f12faf1aade62ffef4dbe2a');assert.equal(hash(next),manifest.release_sha256);
+assert.equal(hash(old),'8935aacde4205c69b47f2aa2c346b28616e32fa71f12faf1aade62ffef4dbe2a');assert.equal(hash(next),'ab3b014d59d5b2b4edd83780b41e2aa1d6769c0f789091960d463ea2174103c1');
 function runtime(bytes){
  const outer=bytes.toString('utf8'),payload=id=>outer.match(new RegExp('<script[^>]*id="'+id+'"[^>]*>([\\s\\S]*?)<\\/script>'))[1];
  const html=JSON.parse(payload('gameHtmlTemplate')),source=html.match(/<script[^>]*>(\/\* MIO CIV — PROTOTIPO[\s\S]*?)<\/script>/)[1].split('const RegionalLabResourceCards={')[0];
