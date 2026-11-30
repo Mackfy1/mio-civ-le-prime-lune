@@ -67,9 +67,11 @@ with sync_playwright() as pw:
         game.evaluate("ui.selected='r1';showRelocateCamp()")
         game.locator('#relocateTo').select_option('r2')
         game.locator('#relocatePrepMode').select_option('essential')
-        game.locator('[data-cargo="food"]').select_option('160')
+        cargo_food=game.locator('[data-cargo="food"]')
+        cargo_food.fill('160')
+        assert cargo_food.input_value()=='160','requested food cargo must be entered'
         game.locator('#confirmRelocate').click();game.wait_for_function('!parent.MioCivOperations.status().busy')
-        check(('candidate' if candidate else 'checkpoint')+' prepared order, no premature departure',game.evaluate('S.regions.r1.pop>0&&!!S.regions.r1.civ.shelterRelocation&&S.migrations.length===0'))
+        check(('candidate' if candidate else 'checkpoint')+' prepared order, no premature departure',game.evaluate('S.regions.r1.pop>0&&S.regions.r1.civ.shelterRelocation?.mode==="essential"&&S.regions.r1.civ.shelterRelocation.cargo.food===160&&S.migrations.length===0'))
         for _ in range(10):
             if game.evaluate('S.migrations.length>0'):break
             dawn()
