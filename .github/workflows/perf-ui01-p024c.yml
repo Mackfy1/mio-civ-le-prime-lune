@@ -1,0 +1,48 @@
+name: Mio Civ - P02.4C PERF-01 diagnostica isolata
+on:
+  push:
+    branches: ['diagnostic/ui-01-perf01']
+    paths:
+      - 'Strumenti/Diagnostica/UI01-PERF01/**'
+      - '.github/workflows/perf-ui01-p024c.yml'
+permissions:
+  contents: read
+jobs:
+  same-runner:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Installa Chromium Playwright
+        run: |
+          python -m pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
+      - name: Verifica baseline immutabili e sonda
+        run: |
+          python Strumenti/Diagnostica/UI01-PERF01/profile_browser.py --variant B --out /tmp/unused --validate
+          python Strumenti/Diagnostica/UI01-PERF01/profile_browser.py --variant C --out /tmp/unused --validate
+      - name: Replay diagnostico B poi C sul medesimo runner
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/perf01"
+          set +e
+          for v in B C; do
+            timeout 2400 python -u Strumenti/Diagnostica/UI01-PERF01/profile_browser.py --variant "$v" --out "$RUNNER_TEMP/perf01/$v.json" 2>&1 | tee "$RUNNER_TEMP/perf01/$v.log"
+            rc=${PIPESTATUS[0]}
+            echo "$v $rc" >> "$RUNNER_TEMP/perf01/status.txt"
+          done
+          set -e
+          python Strumenti/Diagnostica/UI01-PERF01/compare.py "$RUNNER_TEMP/perf01"
+          test "$(grep -c ' 0$' "$RUNNER_TEMP/perf01/status.txt")" -eq 2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: perf01-same-runner
+          path: ${{ runner.temp }}/perf01/
+          if-no-files-found: warn
+          retention-days: 14

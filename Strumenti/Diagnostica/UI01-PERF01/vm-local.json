@@ -1,0 +1,171 @@
+{
+  "baseline": [
+    {
+      "day": 10,
+      "pop": 40,
+      "rawBytes": 368175,
+      "registerBytes": {
+        "samples": 2,
+        "nutritionHealth": 4497,
+        "workLife": 28846,
+        "demography": 2147
+      },
+      "stringifyMs": 3.1114221999999927,
+      "parseMs": 1.7410634000000074,
+      "cloneMs": 4.063533200000006,
+      "parityHash": "72afec71f634c5112cc916015ff12c7f51cd4b02229efedcc8cfcd03ba950101",
+      "producerMs": 588.3214160000001
+    },
+    {
+      "day": 100,
+      "pop": 40,
+      "rawBytes": 746394,
+      "registerBytes": {
+        "samples": 2,
+        "nutritionHealth": 49228,
+        "workLife": 322289,
+        "demography": 23478
+      },
+      "stringifyMs": 4.535521599999811,
+      "parseMs": 3.833610800000133,
+      "cloneMs": 7.509687599999961,
+      "parityHash": "51af41d7658e33e588d30a6a508f10ff8c8c9c2b32589303fe066c5a36d52789",
+      "producerMs": 5208.240045999996
+    },
+    {
+      "day": 250,
+      "pop": 39,
+      "rawBytes": 1353978,
+      "registerBytes": {
+        "samples": 2,
+        "nutritionHealth": 124488,
+        "workLife": 815929,
+        "demography": 59178
+      },
+      "stringifyMs": 14.057672400000229,
+      "parseMs": 6.5668924000001425,
+      "cloneMs": 12.200687800000015,
+      "parityHash": "d1c628fb0d147edc37afc746e03d9d45530776f412399fea2a20969588f27edf",
+      "producerMs": 8418.628722000003
+    },
+    {
+      "day": 500,
+      "pop": 39,
+      "rawBytes": 2377759,
+      "registerBytes": {
+        "samples": 2,
+        "nutritionHealth": 257827,
+        "workLife": 1641425,
+        "demography": 118678
+      },
+      "stringifyMs": 19.63827220000021,
+      "parseMs": 12.104394799999863,
+      "cloneMs": 21.612998399999196,
+      "parityHash": "805188b6d826aa3477efc15a91d8448c36593089eaa1d68cd5836339eba3dc28",
+      "producerMs": 13652.980437000033
+    },
+    {
+      "day": 818,
+      "pop": 39,
+      "rawBytes": 3674974,
+      "registerBytes": {
+        "samples": 2,
+        "nutritionHealth": 427235,
+        "workLife": 2682258,
+        "demography": 194362
+      },
+      "stringifyMs": 23.33395379999856,
+      "parseMs": 19.637364399999207,
+      "cloneMs": 40.01822940000129,
+      "parityHash": "b8cb0aeff840bd04c4bda6ad0795e73855317426b8e50b27f6d428de9f26f476",
+      "producerMs": 17363.636271999934
+    }
+  ],
+  "candidate": [
+    {
+      "day": 10,
+      "pop": 40,
+      "rawBytes": 405443,
+      "registerBytes": {
+        "samples": 2,
+        "nutritionHealth": 4497,
+        "workLife": 28846,
+        "protectionStock": 37249,
+        "demography": 2147
+      },
+      "stringifyMs": 1.502056399999128,
+      "parseMs": 1.8907239999985905,
+      "cloneMs": 4.0413827999975185,
+      "parityHash": "72afec71f634c5112cc916015ff12c7f51cd4b02229efedcc8cfcd03ba950101",
+      "producerMs": 550.2258640000146
+    },
+    {
+      "day": 100,
+      "pop": 40,
+      "rawBytes": 1156120,
+      "registerBytes": {
+        "samples": 2,
+        "nutritionHealth": 49228,
+        "workLife": 322289,
+        "protectionStock": 409707,
+        "demography": 23478
+      },
+      "stringifyMs": 12.005553199998394,
+      "parseMs": 7.557781200000318,
+      "cloneMs": 11.690676799998618,
+      "parityHash": "51af41d7658e33e588d30a6a508f10ff8c8c9c2b32589303fe066c5a36d52789",
+      "producerMs": 5021.714698999989
+    },
+    {
+      "day": 250,
+      "pop": 39,
+      "rawBytes": 2382162,
+      "registerBytes": {
+        "samples": 2,
+        "nutritionHealth": 124488,
+        "workLife": 815929,
+        "protectionStock": 1028165,
+        "demography": 59178
+      },
+      "stringifyMs": 17.170457600000372,
+      "parseMs": 12.59062399999966,
+      "cloneMs": 22.727264399999694,
+      "parityHash": "d1c628fb0d147edc37afc746e03d9d45530776f412399fea2a20969588f27edf",
+      "producerMs": 8442.037910999963
+    },
+    {
+      "day": 500,
+      "pop": 39,
+      "rawBytes": 4407335,
+      "registerBytes": {
+        "samples": 2,
+        "nutritionHealth": 257827,
+        "workLife": 1641425,
+        "protectionStock": 2029557,
+        "demography": 118678
+      },
+      "stringifyMs": 27.626012399996398,
+      "parseMs": 24.276607200002765,
+      "cloneMs": 43.42312659999588,
+      "parityHash": "805188b6d826aa3477efc15a91d8448c36593089eaa1d68cd5836339eba3dc28",
+      "producerMs": 14091.29419399993
+    },
+    {
+      "day": 818,
+      "pop": 39,
+      "rawBytes": 6914033,
+      "registerBytes": {
+        "samples": 2,
+        "nutritionHealth": 427235,
+        "workLife": 2682258,
+        "protectionStock": 3239040,
+        "demography": 194362
+      },
+      "stringifyMs": 37.4880462000001,
+      "parseMs": 36.41129500000388,
+      "cloneMs": 76.01445780000358,
+      "parityHash": "b8cb0aeff840bd04c4bda6ad0795e73855317426b8e50b27f6d428de9f26f476",
+      "producerMs": 17636.347346999974
+    }
+  ]
+}
