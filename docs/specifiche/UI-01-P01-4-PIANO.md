@@ -1,6 +1,6 @@
 # UI-01 P01.4 — Progettazione operativa: router e memoria temporanea
 
-30 novembre 2026. Base tecnica certificata `15e5247c984e5300356dce3110a29cd046acfaee`. Ramo candidate/ui-01. Piano di tranche proposto, non implementato; non modifica le 66 decisioni approvate. Riferimenti: [specifica](UI-01.md), [piano generale](UI-01-PIANO-IMPLEMENTATIVO.md), [P01.3](../collaudi/UI-01-P01-3.md).
+30 novembre 2026. Base tecnica certificata `15e5247c984e5300356dce3110a29cd046acfaee`. Ramo candidate/ui-01. Piano storico di tranche implementata; gate tecnico FIX-02 PASS (vedere [rapporto aggiornato](../collaudi/UI-01-P01-4.md)), manuale ancora aperto; non modifica le 66 decisioni approvate. Riferimenti: [specifica](UI-01.md), [piano generale](UI-01-PIANO-IMPLEMENTATIVO.md), [P01.3](../collaudi/UI-01-P01-3.md).
 
 ## Perimetro
 E03/E07/E08/E09/D11: destinazione canonica, una schermata gestionale, percorso temporaneo, ritorno e chiusura; E02 per raccordare gli ingressi esistenti, E05/E10 per disponibilità e visibilità; E11/D09 come invarianti. Nessuna nuova macrosezione completa, motore o dato di simulazione. Pannelli indipendenti, persistenza delle preferenze grafiche F05 e uniformazione F01–F06 restano tranche successive P01; nessun P02–P06.
