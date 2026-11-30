@@ -25,6 +25,9 @@ Sequenza P01 → P02 → P03 → P04 → P05 → P06. Le responsabilità trasver
 **Checkpoint P01.4 FIX-02 (30 novembre 2026):** gate tecnico PASS sul commit `a7ae49bd024d71fb11bec7b990097976ebe10ca3`, [evidenze](../collaudi/UI-01-P01-4.md). P01.2/3/4 browser 40/40 e L4 39/39. Prossima tranche P01.5 — pannelli, fasce, preferenze, componenti e accessibilità; restano prove desktop, manuali e gate complessivo P01. Non autorizza P02.
 
 ### P02 — Fonti, contratti osservativi e persistenza
+
+**P02.1 — 30 novembre 2026:** completato l'audit statico mirato e documentati i contratti logici OBS-01–OBS-12, catalogo iniziale, confini causali e matrice delle prove. [Rapporto P02.1](../audit/UI-01-P02-1-FONTI-E-CONTRATTI.md). Nessuna modifica runtime, schema fisico o prova P02; prossimo P02.2, definizione del registro minimo, proiezioni pure e baseline differenziale. P01 certificata, P02 in corso, main invariato. Le tranche interne P02.2–P02.6 sono una suddivisione tecnica di attuazione; Q01/Q02 restano P03.
+
 - Decisioni interessate: E04 E05 C02 C03 C04 C05 C06 C07 C08 C09 C10 C11 C12 B06 B07 B09 B12 D02 D03 D04 D06 D07 D10 D12 A03 A04 A05 A06 A07 A08 A09 A10 A12.
 - Prerequisiti: gate di P01; contratti precedenti conservati.
 - Sorgenti e componenti: 043,046–053,056,069–084,087,133,149,163,165,167,171,173,184–189,198; 05-script e backend incorporati per test.

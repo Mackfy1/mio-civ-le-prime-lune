@@ -1,6 +1,8 @@
 # Roadmap operativa — Mio Civ — Le Prime Lune
 
-**P01 — GATE DI PACCHETTO PASS, 30 novembre 2026.** Candidata certificata per il perimetro P01: `eaf670c7e6121e99c9b33f4179fce96fe2c9a1a5`. [CI mirata](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/46466113836) 365/365 (8+8+24+121+77+127), zero page errors; [L4 canonica](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/46466113849) 39/39 PASS, 800,274 s netti, nessuna esclusione. Collaudo manuale riferito dal giocatore FIX-02 33/33 e finale FIX-05 10/10, nessuna osservazione finale; MA-01–MA-04 chiuse. La revisione F01 conserva gestionali/DEV scuri e narrazione in pergamena. P02 è il prossimo pacchetto autorizzato dal gate, non ancora implementato. Conservare router, memoria transitoria, pausa, guardie operative, modalità indipendenti, salvataggi e motori. Non equivale a certificazione globale UI-01, L1 o promozione main; main resta `7bd8abf65f88648c9b97aefebe170268668eb05d`.
+**P02.1 — 30 novembre 2026:** completato l'audit statico mirato e documentati i contratti logici OBS-01–OBS-12, catalogo iniziale, confini causali e matrice delle prove. [Rapporto P02.1](../docs/audit/UI-01-P02-1-FONTI-E-CONTRATTI.md). Nessuna modifica runtime, schema fisico o prova P02; prossimo P02.2, definizione del registro minimo, proiezioni pure e baseline differenziale. P01 certificata, P02 in corso, main invariato. Le tranche interne P02.2–P02.6 sono una suddivisione tecnica di attuazione; Q01/Q02 restano P03.
+
+**P01 — GATE DI PACCHETTO PASS, 30 novembre 2026.** Candidata certificata per il perimetro P01: `eaf670c7e6121e99c9b33f4179fce96fe2c9a1a5`. [CI mirata](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/46466113836) 365/365 (8+8+24+121+77+127), zero page errors; [L4 canonica](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/46466113849) 39/39 PASS, 800,274 s netti, nessuna esclusione. Collaudo manuale riferito dal giocatore FIX-02 33/33 e finale FIX-05 10/10, nessuna osservazione finale; MA-01–MA-04 chiuse. La revisione F01 conserva gestionali/DEV scuri e narrazione in pergamena. P02 è autorizzato dal gate; audit P02.1 documentato, codice ancora non implementato. Conservare router, memoria transitoria, pausa, guardie operative, modalità indipendenti, salvataggi e motori. Non equivale a certificazione globale UI-01, L1 o promozione main; main resta `7bd8abf65f88648c9b97aefebe170268668eb05d`.
 
 I checkpoint seguenti sono storici e superati dallo stato di gate sopra.
 
@@ -34,7 +36,7 @@ Aggiornata il 30 novembre 2026 (consolidamento documentale UI-01). Base tecnica 
 | SAVE — IndexedDB e recupero | Integrato; nessun ripristino legacy richiesto |
 | MIGRAZIONE-01 | Integrato; M01–M06 riferiti PASS, regressione canonica PASS |
 | TEST-01 | Operativo osservativo; esclusioni disabilitate; L1 iniziale verificata |
-| UI-01 — Interfaccia e informazioni | Progettazione conclusa: E, C, B, D, A, F approvati (66/66 decisioni); audit statico, Q01/Q02, piano dei sei pacchetti e piano collaudi approvati; P01 gate di pacchetto PASS su FIX-05; P02 prossimo, non ancora implementato |
+| UI-01 — Interfaccia e informazioni | Progettazione conclusa: E, C, B, D, A, F approvati (66/66 decisioni); audit statico, Q01/Q02, piano dei sei pacchetti e piano collaudi approvati; P01 gate di pacchetto PASS su FIX-05; P02 in corso: P02.1 audit documentato, P02.2 prossimo, runtime non implementato |
 
 ## UI-01 — perimetro concordato
 
