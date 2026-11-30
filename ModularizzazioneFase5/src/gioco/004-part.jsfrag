@@ -50,9 +50,10 @@
 <div class="panel-foot"><span class="tiny-circle">?</span> <span>Un <b>—</b> significa: non eseguire l’attività.</span></div>
 </aside>
 <main class="map-area" id="mapArea">
+<span id="mapNavigationControls" hidden=""><button id="mapNavigationBack" class="map-control small-text" type="button" title="Indietro" aria-label="Indietro">←</button><button id="mapNavigationClose" class="map-control small-text" type="button" aria-label="Chiudi consultazione">×</button></span>
 <div class="map-heading">
 <div><div class="kicker dark-kicker">IL MONDO CONOSCIUTO</div><h1 id="mapHeadline">Dove comincia il cammino</h1><p id="mapSubline">Oltre il fiume, le terre non hanno ancora un nome.</p></div>
-<div class="map-top-controls"><span id="mapNavigationControls" hidden=""><button id="mapNavigationBack" class="map-control small-text" type="button" title="Indietro" aria-label="Indietro">←</button><button id="mapNavigationClose" class="map-control small-text" type="button" aria-label="Chiudi consultazione">×</button></span><span class="mode-tag">◌ Mappa della memoria</span><button aria-label="Riduci zoom" class="map-control" id="zoomOut">−</button><button aria-label="Aumenta zoom" class="map-control" id="zoomIn">+</button><button class="map-control small-text" id="zoomReset" title="Reimposta vista">⌖</button></div>
+<div class="map-top-controls"><span class="mode-tag">◌ Mappa della memoria</span><button aria-label="Riduci zoom" class="map-control" id="zoomOut">−</button><button aria-label="Aumenta zoom" class="map-control" id="zoomIn">+</button><button class="map-control small-text" id="zoomReset" title="Reimposta vista">⌖</button></div>
 </div>
 <div class="map-stage" id="mapStage">
 <svg aria-label="Mappa interattiva delle regioni della civiltà" id="worldSvg" role="img" viewbox="0 0 1100 740" xmlns="http://www.w3.org/2000/svg">

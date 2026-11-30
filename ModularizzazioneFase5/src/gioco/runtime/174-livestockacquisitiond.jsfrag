@@ -189,7 +189,7 @@ const NavigationRouter={
  },
  sync(){const setHidden=(node,hidden)=>{if(node&&node.hidden!==hidden)node.hidden=hidden;};setHidden($('navigationBack'),!(this.active()&&this.history.length&&ui.modal==='action'));setHidden($('mapNavigationControls'),!(this.current&&ui.modal==='navigation-map'));setHidden($('mapNavigationBack'),!this.history.length);},
  openMap(route,render){if(ui.reportOpen||S.pending&&!ui.pendingConsultation)return false;this.prepare(route,'navigation-map');ui.modal='navigation-map';pauseForInterface();$('overlay').hidden=true;render();closeMenu();this.sync();return true;},
- mapRegion(id){if(!(S.regions?.[id]?.known>0))return false;return this.openMap(this.route('territory',()=>this.mapRegion(ui.selected),context=>S.regions?.[context.selected]?.known>0),()=>showRegion(id));},
+ mapRegion(id){if(!(S.regions?.[id]?.known>0))return false;return this.openMap(this.route('territory',()=>this.mapRegion(ui.selected),context=>S.regions?.[context.selected]?.known>0),()=>{if(!this.returning)showRegion(id);});},
  globalDirective(kind){if(!this.professionKnown(kind))return false;return this.openMap(this.route('global:'+kind,()=>this.globalDirective(kind),()=>this.professionKnown(kind)),()=>{$('app').querySelector('.workspace').classList.remove('left-collapsed');document.querySelector('#globalPriorities [data-p="'+CSS.escape(kind)+'"]')?.scrollIntoView({block:'center'});});},
  backTo(key){return this.history.at(-1)?.route.key===key&&this.back();},
  reset(keepInterrupted=false){this.current=null;this.history=[];this.origin=null;ui.policyGroupsOpen={};if(!keepInterrupted)this.interrupted=null;this.sync();},
