@@ -77,8 +77,19 @@ with sync_playwright() as pw:
       S.eventLab.deferred=[{status:'pending',dueDay:S.day+1,eventId:'save01b',choiceId:'test',action:{op:'morale.delta',value:1}}];
       ui.decisionChainActive=false;S.origin.seen=true;await saveAsync(true);
     }""")
-    # P01.3: la fixture deve uscire dal menu prima di provocare il guasto all'alba.
+    # P01.3: rispettare le pause del prodotto, chiudendo la guida riaperta al boot.
+    def pause_diagnostics():
+        return game.evaluate("""()=>({causes:PauseCoordinator.causes(),modal:ui.modal,
+          tutorial:structuredClone(S.tutorials.engine),
+          screens:Object.fromEntries(['mainMenu','devSetupScreen','newGameScreen','overlay'].map(id=>[id,$(id).hidden]))})""")
+    print('SAVE-01B pause prima del menu:', json.dumps(pause_diagnostics()), flush=True)
     game.locator('#menuContinue').click()
+    print('SAVE-01B pause dopo il menu:', json.dumps(pause_diagnostics()), flush=True)
+    if game.locator('#tutorialSkip').is_visible():
+        game.locator('#tutorialSkip').click()
+        page.wait_for_function('!MioCivOperations.status().busy')
+    print('SAVE-01B pause dopo la guida:', json.dumps(pause_diagnostics()), flush=True)
+    assert not game.evaluate('PauseCoordinator.blocked()'), pause_diagnostics()
     check('fixture senza cause di pausa prima del guasto', game.evaluate('!PauseCoordinator.blocked()'))
     page.evaluate(FAULT)
     game.evaluate("""(async()=>{setSpeed(3);return await advanceAsync(7,true)
