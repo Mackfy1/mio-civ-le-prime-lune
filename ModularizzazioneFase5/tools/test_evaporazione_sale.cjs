@@ -91,10 +91,16 @@ const presentationChanges=[
   [' · condizione ${Math.round(f.condition*100)}% · semi',"${S.settings.technical?' · condizione '+Math.round(f.condition*100)+'%':''} · semi"]
 ];
 for(const [before,after] of presentationChanges){a.equal(expected.split(before).length,2,'Presentazione storica non univoca');expected=expected.replace(before,after);}
+// FINAL-POLISH-01: comportamento DEV già approvato (svuotamento al valore mostrato).
+{
+ const before="  after=operation==='add'?before+amount:operation==='remove'?before-amount:amount;";
+ const after="  // L'operatore può svuotare la scorta usando esattamente il valore mostrato.\n  const displayed=Number(fmt(before,2).replaceAll('.','').replace(',','.'));\n  after=operation==='add'?before+amount:operation==='remove'?(amount>0&&amount===displayed?0:before-amount):amount;";
+ a.equal(expected.split(before).length,2,'Correzione FINAL-POLISH-01 non univoca');expected=expected.replace(before,after);
+}
 // UI-01 P01.2: due sole proiezioni DEV distaccate, nei rispettivi lettori.
 for(const prefix of ['function devControls(resourceRegion){\n if(!S.devMode)return;\n ', 'function devDraftFromState(){\n ']){
  const before=prefix+'const r=devRegion(),c=r?CivEngine.ensure(r):null;',after=prefix+'const r=structuredClone(devRegion()),c=r?CivEngine.ensure(r):null;';
  a.equal(expected.split(before).length,2,'Lettura DEV storica non univoca');expected=expected.replace(before,after);
 }
 a.equal(withoutResearchView(fs.readFileSync(path.resolve(__dirname,'../../',lab),'utf8')).split('function expeditionPhaseText')[1],expected);
-console.log('PASS confronto storico: otto sostituzioni SAVE-01C e due letture A10 e due modifiche di presentazione EFG e due letture distaccate UI-01; resto del codice invariato');
+console.log('PASS confronto storico: otto sostituzioni SAVE-01C e due letture A10 e due modifiche di presentazione EFG e FINAL-POLISH-01 e due letture distaccate UI-01; resto del codice invariato');
