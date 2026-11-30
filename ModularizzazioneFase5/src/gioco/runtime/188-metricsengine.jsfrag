@@ -346,7 +346,7 @@ function devControls(resourceRegion){
  if(!S.devMode)return;
  const previous=!$('overlay').hidden&&$('modalContent').querySelector('.ui-dev-marker')?$('modalContent').querySelector('[data-dev-section][aria-selected="true"]')?.dataset.devSection:null;
  const tabs=[['chain','Catena tecnologica'],['resources','Risorse'],['botany','Botanica e semina'],['skills','Abilità'],['tech','Tecnologie']];
- const active=resourceRegion?'resources':tabs.some(([key])=>key===previous)?previous:'chain';
+ const active=typeof resourceRegion==='string'&&resourceRegion?'resources':tabs.some(([key])=>key===previous)?previous:'chain';
  const r=structuredClone(devRegion()),c=r?CivEngine.ensure(r):null;
  if(!c)return;
  SkillsEngine.ensure(c);
@@ -629,7 +629,7 @@ function bindMainMenu(){
  document.getElementById('menuDeveloper').onclick=()=>showDeveloperSetup(true);
  document.getElementById('menuSettings').onclick=()=>{mainMenuHide();showSettings();};
  /* Catalogo accessibile solo in Atlante Studio. */
- document.getElementById('devBanner').onclick=devControls;
+ document.getElementById('devBanner').onclick=()=>devControls();
  document.getElementById('brand').addEventListener('contextmenu',e=>{e.preventDefault();mainMenuShow();});
  el.hidden=false;
 }
