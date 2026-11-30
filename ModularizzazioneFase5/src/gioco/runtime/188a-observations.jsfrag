@@ -1,0 +1,133 @@
+// UI-01 P02.2: contratto informativo puro. Nessun writer, nessun accesso a SAVE.
+const ObservationReader=(()=>{
+ const defs=Object.freeze(Object.fromEntries([
+  ['population.total','persone','state','global','populationCensus'],
+  ['population.residents','persone','state','both','populationCensus'],
+  ['population.travellers','persone','state','global','populationCensus'],
+  ['population.expeditions','persone','state','global','populationCensus'],
+  ['population.migrations','persone','state','global','populationCensus'],
+  ['population.carriers','persone','state','global','populationCensus'],
+  ['population.women','persone','state','region','DemographySex'],
+  ['population.men','persone','state','region','DemographySex'],
+  ['food.stock','Cibo','state','both','region.food (campi abitati)'],
+  ['food.protected','Cibo','state','both','region.protectedFood (riserva generale)'],
+  ['food.required','Cibo/alba','flow','region','CivEngine.last.foodRequired'],
+  ['food.target','Cibo/alba','flow','region','CivEngine.last.rationTarget'],
+  ['food.allocated','Cibo/alba','flow','region','FoodDistributionEngine.received'],
+  ['food.plannedWithdrawal','Cibo/alba','flow','region','CivEngine.last.foodConsumed'],
+  ['food.humanWithdrawal','Cibo/alba','flow','region','future: FoodLotEngine prelievo umano'],
+  ['work.capacity','lavoratori equivalenti','state','region','CivEngine.last.work'],
+  ['work.theoreticalAtDawn','lavoratori equivalenti','state','region','CivEngine.last.theoreticalWork'],
+  ['work.unused','lavoratori equivalenti/alba','flow','region','CivEngine.last.unusedWork'],
+  ['work.lost','lavoratori equivalenti/alba','flow','region','CivEngine.last.predatorWorkLost'],
+  ['health.healed','ferite','flow','region','HealthEngine.lastHealth.healed'],
+  ['health.fatal','persone','flow','region','HealthEngine.lastHealth.fatalities'],
+  ['health.wounds','ferite','state','region','civ.wounds'],
+  ['morale.value','valore interno','state','both','CivEngine/S.morale','technical'],
+  ['housing.capacity','posti equivalenti','state','region','civ.infrastructure.abitazioni'],
+  ['shelter.capacity','posti equivalenti','state','region','civ.infrastructure.ripari'],
+  ['fuel.requested','Legna/alba','flow','region','CivEngine.last.fuel.requested'],
+  ['fuel.consumed','Legna/alba','flow','region','CivEngine.last.fuel.consumed'],
+  ['fuel.deficit','Legna/alba','flow','region','CivEngine.last.fuel.deficit'],
+ ].map(([id,unit,nature,scope,source,visibility])=>[id,Object.freeze({id,version:1,unit,nature,scope,source,visibility:visibility||'ordinary'})])));
+ const own=(o,k)=>o!=null&&Object.hasOwn(o,k);
+ const object=o=>o!==null&&typeof o==='object'&&!Array.isArray(o);
+ const numeric=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0;
+ const dayValid=d=>Number.isSafeInteger(d)&&d>=1;
+ const phases=new Set(['initial','regional','final']);
+ const regionId=id=>typeof id==='string'&&id.length>0&&id!=='global';
+ const metric=id=>own(defs,id)?defs[id]:null;
+ const result=(d,scope,day,phase,status,value=null)=>({metric:d.id,version:d.version,scope,day,phase,status,value,unit:d.unit,nature:d.nature,source:d.source});
+ const sum=a=>a.reduce((n,v)=>n+v,0);
+ const val=v=>numeric(v)?v:null;
+ function read(id,state,scope='global'){
+  const d=metric(id);if(!d)throw Error('Metrica osservativa sconosciuta');
+  const day=dayValid(state?.day)?state.day:null;
+  const regional=scope!=='global';
+  const phase=id.startsWith('work.')||id.startsWith('fuel.')||id.startsWith('food.')&&!['food.stock','food.protected'].includes(id)||['health.healed','health.fatal'].includes(id)?'regional':'current';
+  const out=(status,v=null)=>result(d,scope,day,phase,status,v);
+  if((regional&&!regionId(scope))||(d.scope==='global'&&regional)||(d.scope==='region'&&!regional))return out('not_applicable');
+  if(!day||!object(state?.regions))return out('missing');
+  if(d.visibility==='technical'&&state.settings?.technical!==true)return out('hidden');
+  const r=regional&&own(state.regions,scope)?state.regions[scope]:null;
+  // Non rivelare dati fisici di campi non abitati, neppure attivando DEV o la vista tecnica.
+  if(regional&&(!r||!numeric(r.pop)||r.pop===0))return out('hidden');
+  const c=r?.civ,last=c?.last;
+  let value=null;
+  if(id.startsWith('population.')&&!regional){
+   // Il censimento canonico distingue i partiti dalle perdite soltanto previste.
+   const camps=Object.values(state.regions);
+   const groups=['expeditions','migrations','transfers'];
+   if(!camps.every(x=>Number.isSafeInteger(x?.pop)&&x.pop>=0)||!groups.every(k=>Array.isArray(state[k])))return out('missing');
+   const countOK=v=>Number.isSafeInteger(v)&&v>=0;
+   if(!state.expeditions.every(e=>countOK(e?.survivors??e?.crew))||!state.migrations.every(m=>m&&(m.delivered||countOK(m.people)))||!state.transfers.every(t=>t&&(t.returned||countOK(t.carriers))))return out('missing');
+   const census=populationCensus(state);
+   value=census[({total:'total',residents:'camps',travellers:'travellers',expeditions:'expeditions',migrations:'migrations',carriers:'carriers'})[id.split('.')[1]]];
+  }else if(id==='population.residents')value=Number.isSafeInteger(r.pop)?r.pop:null;
+  else if(id==='population.women'||id==='population.men'){
+   const a=c?.sexMonths?.f,b=c?.sexMonths?.m;
+   if(Array.isArray(a)&&Array.isArray(b)&&a.length===DemographyV119.months&&b.length===a.length&&a.every(v=>Number.isSafeInteger(v)&&v>=0)&&b.every(v=>Number.isSafeInteger(v)&&v>=0)&&sum(a)+sum(b)===r.pop)value=DemographySex.total(c,id==='population.women'?'f':'m');
+  }else if(id==='food.stock'||id==='food.protected'){
+   const key=id==='food.stock'?'food':'protectedFood';
+   if(regional)value=val(r[key]);else{
+    const regions=Object.values(state.regions);
+    if(!regions.every(x=>numeric(x?.pop)))return out('missing');
+    const active=regions.filter(x=>x.pop>0);
+    if(!active.every(x=>numeric(x[key])))return out('missing');
+    value=sum(active.map(x=>x[key]));
+   }
+  }else if(id==='morale.value')value=val(regional?c?.morale:state.morale);
+  else if(id==='housing.capacity'||id==='shelter.capacity')value=val(c?.infrastructure?.[id==='housing.capacity'?'abitazioni':'ripari']);
+  else if(id==='health.wounds'){
+   const wounds=c?.wounds;
+   if(Array.isArray(wounds)&&wounds.every(w=>object(w)&&['lieve','seria','grave'].includes(w.severity)&&numeric(w.remaining)&&w.remaining>0))value=wounds.length;
+  }else if(id==='health.healed'||id==='health.fatal'){
+   if(c?.lastHealth?.day===day)value=val(c.lastHealth[id==='health.healed'?'healed':'fatalities']);
+  }else if(id==='food.humanWithdrawal')return out('missing'); // non inferire da lastFoodMeal o dal piano
+  else if(last?.lastAlba===day){
+   const key=({'food.required':'foodRequired','food.target':'rationTarget','food.plannedWithdrawal':'foodConsumed','work.capacity':'work','work.theoreticalAtDawn':'theoreticalWork','work.unused':'unusedWork','work.lost':'predatorWorkLost'})[id];
+   if(id==='food.allocated'){
+    const received=last.foodDistribution?.received;
+    if(Array.isArray(received)&&received.length===6&&received.every(numeric))value=sum(received);
+   }else if(id.startsWith('fuel.'))value=val(last.fuel?.[id.split('.')[1]]);
+   else if(key)value=val(last[key]);
+  }
+  return numeric(value)?out('measured',value):out('missing');
+ }
+ // Schema minimo opzionale. Non installato in S, non chiamato dal ciclo operativo.
+ // La chiave comprende versione, ambito, alba e fase; nessun contatore o timestamp.
+ const sampleKey=(id,scope,day,phase)=>JSON.stringify([id,defs[id].version,scope,day,phase]);
+ function validateSample(s){
+  if(!object(s)||!metric(s.metric)||!dayValid(s.day)||!phases.has(s.phase)||!numeric(s.value))throw Error('Campione osservativo non valido');
+  const d=defs[s.metric];
+  if((s.scope!=='global'&&!regionId(s.scope))||(d.scope==='region'&&s.scope==='global')||(d.scope==='global'&&s.scope!=='global')||(d.nature==='flow'&&s.phase==='initial'))throw Error('Ambito o fase non compatibile');
+  return {metric:s.metric,scope:s.scope,day:s.day,phase:s.phase,value:s.value};
+ }
+ function registerOf(state){
+  if(!own(state,'observations'))return {status:'missing',registry:null};
+  const r=state.observations;
+  return object(r)&&r.version===1&&object(r.samples)?{status:'available',registry:r}:{status:'unsupported',registry:null};
+ }
+ function withSample(registry,sample){
+  const s=validateSample(sample),key=sampleKey(s.metric,s.scope,s.day,s.phase);
+  if(registry!==undefined&&registry!==null&&(!object(registry)||registry.version!==1||!object(registry.samples)))throw Error('Registro osservativo non supportato');
+  const samples=registry?.samples||{};
+  if(own(samples,key)){
+   if(samples[key]!==s.value)throw Error('Conflitto campione osservativo');
+   return {version:1,samples:{...samples}};
+  }
+  return {version:1,samples:{...samples,[key]:s.value}};
+ }
+ function sample(id,state,scope,day,phase){
+  const d=metric(id);if(!d)throw Error('Metrica osservativa sconosciuta');
+  const resultFor=(status,value=null)=>result(d,scope,day,phase,status,value);
+  // In P02.2 nessuna esposizione di storico territoriale abbandonato/ignoto.
+  if(!dayValid(day)||!dayValid(state?.day)||day>state.day||!phases.has(phase)||(d.nature==='flow'&&phase==='initial')||(d.scope==='region'&&scope==='global')||(d.scope==='global'&&scope!=='global')||(scope!=='global'&&!regionId(scope)))return resultFor('not_applicable');
+  if(d.visibility==='technical'&&state.settings?.technical!==true)return resultFor('hidden');
+  if(scope!=='global'&&(!own(state?.regions,scope)||!numeric(state.regions[scope]?.pop)||state.regions[scope].pop===0))return resultFor('hidden');
+  const r=registerOf(state);if(r.status!=='available')return resultFor(r.status);
+  const k=sampleKey(id,scope,day,phase),v=own(r.registry.samples,k)?r.registry.samples[k]:null;
+  return numeric(v)?resultFor('measured',v):resultFor('missing');
+ }
+ return Object.freeze({definitions:defs,read,sample,withSample,registerStatus:state=>registerOf(state).status});
+})();
