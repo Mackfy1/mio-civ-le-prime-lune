@@ -216,13 +216,14 @@ function resolveExpedition(e){
    const previous=clamp(Number(c.skills.esplorazione)||0,0,100);
    c.skills.esplorazione=clamp(previous+gain,0,100);
    const applied=c.skills.esplorazione-previous;
+   if(typeof WorkLifeObservations!=='undefined')WorkLifeObservations.effect(S,source.id,'skill','expedition-return',previous,c.skills.esplorazione,{skill:'esplorazione',expeditionId:e.id});
    c.lastExpeditionLearning={day:S.day,gain:applied,researchDays:Number(e.trainingDays)||0,expeditionId:e.id};
    // La vista tecnica include il guadagno avvenuto al rientro.
    const d=c.lastSkills?.deltas?.esplorazione;
    if(d){d.after=c.skills.esplorazione;d.change+=applied;d.positive+=applied;}
   }
  }
- if(crew<e.crew)S.morale=clamp(S.morale-(e.crew-crew)*1.8,0,100);
+ if(crew<e.crew){const before=S.morale;S.morale=clamp(S.morale-(e.crew-crew)*1.8,0,100);if(typeof WorkLifeObservations!=='undefined')WorkLifeObservations.effect(S,'global','morale','expedition-loss',before,S.morale,{expeditionId:e.id,loss:e.crew-crew});}
  const mode=EXP_MODES[e.mode]||EXP_MODES.ordinaria;
  let learned=crew>0&&(e.searchProgress>=Math.max(1,e.searchTarget*.55)||e.discoveries.length>0);
  const d=def(e.region),faunaBeforeLevel=faunaDocumentedLevel(destination);

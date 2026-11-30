@@ -121,7 +121,8 @@ const HealthEngine={
      fatalOrigins[w.origin]=(fatalOrigins[w.origin]||0)+1;
      DemographySeasonEngine.recordDeath('wounds',1,r.id,{origin:w.origin,species:w.species||'',woundCreatedDay:w.created,deathDay:S.day,source:'HealthEngine.step'});
     }
-    c.morale=clamp(c.morale-complications*1.2,0,100);
+    const observedBefore=c.morale;c.morale=clamp(c.morale-complications*1.2,0,100);
+    if(typeof WorkLifeObservations!=='undefined')WorkLifeObservations.effect(S,r.id,'morale','health-complications',observedBefore,c.morale,{fatalities:complications});
     note('avvisi','Una ferita ha avuto conseguenze fatali',`${complications} ${complications===1?'persona non è sopravvissuta':'persone non sono sopravvissute'} alle ferite a ${displayName(r.id)}.`,r.id);}
   }
   if(healed>0)note('cronaca','Le ferite si rimarginano',`${healed} ${healed===1?'persona ha recuperato':'persone hanno recuperato'} le forze a ${displayName(r.id)}.`,r.id);

@@ -801,9 +801,10 @@ Di quale usanza parlerà prima la comunità?`,
  adjustMorale(delta,cause='Reazione sociale'){
   if(!Number.isFinite(Number(delta))||!delta)return 0;
   const before=CivEngine.worldMorale();
-  for(const r of Object.values(S.regions))if(r.pop>0){const c=CivEngine.ensure(r);c.morale=clamp(c.morale+delta,0,100);}
+  for(const r of Object.values(S.regions))if(r.pop>0){const c=CivEngine.ensure(r),prior=c.morale;c.morale=clamp(c.morale+delta,0,100);if(typeof WorkLifeObservations!=='undefined')WorkLifeObservations.effect(S,r.id,'morale','social',prior,c.morale,{cause,requested:delta});}
   S.morale=CivEngine.worldMorale();
   const applied=S.morale-before;
+  if(typeof WorkLifeObservations!=='undefined')WorkLifeObservations.effect(S,'global','morale','social',before,S.morale,{cause,requested:delta});
   const n=v=>Number(v).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
   const sign=applied>0?'+':applied<0?'−':'';
   this.remember('morale',`${cause}: Morale ${n(before)} → ${n(S.morale)} (${sign}${n(Math.abs(applied))} punti effettivi).`);

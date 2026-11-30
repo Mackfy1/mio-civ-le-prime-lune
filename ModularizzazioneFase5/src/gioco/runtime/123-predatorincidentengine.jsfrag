@@ -129,7 +129,8 @@ const PredatorIncidentEngine={
     }
     if(penalty){if(!Array.isArray(c.predatorInterruptions))c.predatorInterruptions=[];
       c.predatorInterruptions.push({...penalty,from:S.day+1,until:S.day+penalty.remaining,species:p.species});}
-    c.morale=clamp((Number(c.morale)||50)-(dead?1.8:injured?.4:.05),0,100);
+    const observedBefore=c.morale;c.morale=clamp((Number(c.morale)||50)-(dead?1.8:injured?.4:.05),0,100);
+    if(typeof WorkLifeObservations!=='undefined')WorkLifeObservations.effect(S,p.regionId,'morale','predator',observedBefore,c.morale,{dead,injured});
     const summary=dead?'Una persona non è sopravvissuta all’incontro.':injured?'Una persona è rimasta ferita.':'Nessuno è rimasto ferito.';
     const disruption=penalty?` Le attività saranno rallentate nei giorni successivi.`:'';
     const description=`${this.where(p.location)} a ${displayName(p.regionId)}, un incontro con ${String(p.species).toLowerCase()} ha portato alla decisione «${ch[0]}». ${summary}${disruption}`;

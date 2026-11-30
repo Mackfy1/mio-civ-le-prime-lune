@@ -550,7 +550,7 @@ function* applyDeveloperSetupFlow(initializing=false){
  for(const [id,active] of Object.entries(d.techs)){if(active&&!TechnologyEngine.known(id))TechnologyEngine.discover(id);}
  if(Object.keys(d.skills).length||Object.values(d.botany).some(Boolean)){
   const c=CivEngine.ensure(r);
-  for(const [k,n] of Object.entries(d.skills))c.skills[k]=n;
+  for(const [k,n] of Object.entries(d.skills)){const prior=c.skills[k];c.skills[k]=n;if(!initializing&&prior!==n){if(typeof WorkLifeObservations!=='undefined')WorkLifeObservations.effect(S,r.id,'skill','dev-profile',prior,n,{skill:k});}}
   for(const [id,active] of Object.entries(d.botany)){if(active)for(const k of ['recognized','foodUse','reproduction','seasonality'])BotanicalKnowledge.learn(c,id,k);}
  }
  for(const [id,n] of Object.entries(d.seeds)){if(n>0)FoodLotEngine.add(r,'developer','seedsGrains',n,'fresh',id);}

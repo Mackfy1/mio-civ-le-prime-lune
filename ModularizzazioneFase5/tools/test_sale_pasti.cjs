@@ -28,5 +28,6 @@ assert.equal(r.salt,10);assert.equal(r.mealSaltExperience.usedDays,0);assert.equ
 assert.equal((50+.25-50)*.005,.00125);
 const civ=fs.readFileSync(path.join(root,'087-civengine.jsfrag'),'utf8');
 assert(civ.includes('RationPolicy.seasonMeals(r,distribution.consumed,S)'));
-assert(civ.includes('idleImpact+SocialEngine.mealSaltEquilibrium(r,S.day),0,100'));
+assert(civ.includes('const saltImpact=SocialEngine.mealSaltEquilibrium(r,S.day);'));
+assert(civ.includes('idleImpact+saltImpact,0,100'));
 console.log('PASS sale nei pasti: rapporto .005, quantità insufficienti, zero cibo, blocco/attivazione, giorni cumulativi, interruzioni, ricaricamento, idempotenza e modificatore .25 non cumulativo');

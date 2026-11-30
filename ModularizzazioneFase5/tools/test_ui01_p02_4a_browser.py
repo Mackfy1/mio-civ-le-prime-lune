@@ -3,11 +3,11 @@
 import json, hashlib
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from build import compile_html
 ROOT=Path(__file__).resolve().parents[1]
 BASE=(ROOT/'dist/MioCiv_UI01_P02_3_CANDIDATO.html').read_bytes()
 assert hashlib.sha256(BASE).hexdigest()=='a50f0aac87e18ecc8c017d8a779563e5cffe5ea8015465b4cbf3c95120f08d9a'
-_, HTML=compile_html()
+HTML=(ROOT/'dist/MioCiv_UI01_P02_4A_CANDIDATO.html').read_bytes()
+assert hashlib.sha256(HTML).hexdigest()=='8935aacde4205c69b47f2aa2c346b28616e32fa71f12faf1aade62ffef4dbe2a'
 checks=[]; errors=[]
 def check(label, condition):
     assert condition,label

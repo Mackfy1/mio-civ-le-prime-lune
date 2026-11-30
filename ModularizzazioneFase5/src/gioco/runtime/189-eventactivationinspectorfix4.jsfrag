@@ -224,6 +224,7 @@ function* tickFlow(lease=null,context=null){if(!S||SaveManager.status().blocked|
  yield {call:()=>EventLab.evaluateNow(),async:owner=>EventLab.evaluateNowAsync(null,null,owner,context)};
  if(SaveManager.status().blocked)return false;
  MetricsEngine.capture();
+ if(typeof WorkLifeObservations!=='undefined')WorkLifeObservations.finalMorale(S);
  if(typeof DemographyObservations!=='undefined')DemographyObservations.capture(S,mcDiagStart.regions);
  CommunitySignals.recordCurrent();
  return !S.expeditionReports.length&&!S.pending;
@@ -388,7 +389,7 @@ if(S.devMode&&t.id==='devSow'){await OrdinaryCommands.run('laboratorio-dev',()=>
  (yield* devCommitFlow());return;
 })(),t);return;}
 if(t.dataset.devTech){await OrdinaryCommands.run('laboratorio-dev',()=> (function*(){if(!S.devMode)return;TechnologyEngine.discover(t.dataset.devTech);if(!(yield* ordinarySaveFlow(true)))return false;renderAll();devControls();return})(),t);return;}
-if(t.id==='devSaveSkills'){await OrdinaryCommands.run('laboratorio-dev',()=> (function*(){if(!S.devMode)return;const r=reg(ui.selected)||Object.values(S.regions).find(x=>x.pop>0),c=CivEngine.ensure(r);document.querySelectorAll('[data-dev-skill]').forEach(x=>{c.skills[x.dataset.devSkill]=clamp(Number(x.value)||0,0,100)});if(!(yield* ordinarySaveFlow(true)))return false;renderAll();devControls();return})(),t);return;}
+if(t.id==='devSaveSkills'){await OrdinaryCommands.run('laboratorio-dev',()=> (function*(){if(!S.devMode)return;const r=reg(ui.selected)||Object.values(S.regions).find(x=>x.pop>0),c=CivEngine.ensure(r);document.querySelectorAll('[data-dev-skill]').forEach(x=>{const k=x.dataset.devSkill,prior=c.skills[k];c.skills[k]=clamp(Number(x.value)||0,0,100);if(prior!==c.skills[k]){if(typeof WorkLifeObservations!=='undefined')WorkLifeObservations.effect(S,r.id,'skill','dev-edit',prior,c.skills[k],{skill:k});}});if(!(yield* ordinarySaveFlow(true)))return false;renderAll();devControls();return})(),t);return;}
 if(t.id==='backEventToolsMenu'){mainMenuShow();closeModal();return}if(t.id==='openDeveloperSettings'){showDeveloperSetup(false);return}if(t.id==='goMainMenu'){mainMenuShow();closeModal();return}if(t.id==='resetBtn'){showNewWorldDialog();return}if(t.id==='confirmNewWorld'){await GameInitialization.confirmNewWorld();return}
  });
  OrdinaryCommands.listen('change',"[data-sample-id]",function*(e){

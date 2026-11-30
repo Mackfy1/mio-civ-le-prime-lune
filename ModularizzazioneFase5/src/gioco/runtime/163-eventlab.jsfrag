@@ -315,7 +315,7 @@ const EventLab={
     if(entry.status!=='pending'||entry.dueDay>next.day)continue;
     const a=entry.action;let result={ok:false,message:'Operazione non supportata'};
     if(a.op==='morale.delta'){
-     if(Number.isInteger(a.value)&&a.value>=-5&&a.value<=5){next.morale=clamp(next.morale+a.value,0,100);result={ok:true};}
+     if(Number.isInteger(a.value)&&a.value>=-5&&a.value<=5){const prior=next.morale;next.morale=clamp(next.morale+a.value,0,100);if(typeof WorkLifeObservations!=='undefined')WorkLifeObservations.effect(next,'global','morale','event-deferred',prior,next.morale,{id:entry.id,requested:a.value});result={ok:true};}
     }else if(/^stock\.(food|wood|material|medicinal|forage)\.delta$/.test(a.op))result=ResourceEventDelta57.apply(next,a);
     entry.status=result.ok?'done':'failed';entry.resolvedDay=next.day;
     if(result.ok)done++;else{failed++;entry.error=String(result.message||'Effetto rifiutato');}
@@ -578,7 +578,7 @@ const EventLab={
     const result=EventBreedingUnlockSandbox.apply(next,e,a,p.speciesName);
     if(!result.ok)return result;
    }
-   else if(a.op==='morale.delta')next.morale=clamp(next.morale+a.value,0,100);
+   else if(a.op==='morale.delta'){const prior=next.morale;next.morale=clamp(next.morale+a.value,0,100);if(typeof WorkLifeObservations!=='undefined')WorkLifeObservations.effect(next,'global','morale','event-choice',prior,next.morale,{occurrence:p.occurrenceKey,actionIndex,requested:a.value});}
    else if(a.op==='chronicle.add'){
     next.feed.unshift({id:'f'+next.day+'-'+(++next.iteration),type:'cronaca',title:e.title,text:renderDynamic(p.speciesName?String(a.value).replaceAll('{{specie}}',p.speciesName):a.value),region:p.sacredRegionId||null,action:null,day:next.day});
     if(next.feed.length>180)next.feed.length=180;

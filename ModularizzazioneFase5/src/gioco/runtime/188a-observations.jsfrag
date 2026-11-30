@@ -129,7 +129,7 @@ const ObservationReader=(()=>{
   const k=sampleKey(id,scope,day,phase),v=own(r.registry.samples,k)?r.registry.samples[k]:null;
   return numeric(v)?resultFor('measured',v):resultFor('missing');
  }
- return Object.freeze({definitions:defs,read,sample,withSample,registerStatus:state=>registerOf(state).status,meal:(state,scope,day=state?.day)=>NutritionHealthObservations.read(state,scope,day,'meal'),care:(state,scope,day=state?.day)=>NutritionHealthObservations.read(state,scope,day,'care'),injuries:(state,scope,day=state?.day)=>NutritionHealthObservations.read(state,scope,day,'injuries'),census:(state,scope='global',day=null)=>DemographyObservations.readCensus(state,scope,day),demographicCauses:(state,scope='global',day=state?.day)=>DemographyObservations.causes(state,scope,day),movements:(state,scope='global',day=state?.day)=>DemographyObservations.readMovements(state,scope,day),eventPopulationChanges:(state,scope='global',day=state?.day)=>DemographyObservations.eventChanges(state,scope,day)});
+ return Object.freeze({definitions:defs,read,sample,work:(state,scope,day=state?.day)=>WorkLifeObservations.read(state,scope,day,'work'),morale:(state,scope='global',day=null)=>WorkLifeObservations.read(state,scope,day,'morale'),skills:(state,scope,day=null)=>WorkLifeObservations.read(state,scope,day,'skills'),workLifeEffects:(state,scope='global',day=state?.day)=>WorkLifeObservations.effects(state,scope,day),withSample,registerStatus:state=>registerOf(state).status,meal:(state,scope,day=state?.day)=>NutritionHealthObservations.read(state,scope,day,'meal'),care:(state,scope,day=state?.day)=>NutritionHealthObservations.read(state,scope,day,'care'),injuries:(state,scope,day=state?.day)=>NutritionHealthObservations.read(state,scope,day,'injuries'),census:(state,scope='global',day=null)=>DemographyObservations.readCensus(state,scope,day),demographicCauses:(state,scope='global',day=state?.day)=>DemographyObservations.causes(state,scope,day),movements:(state,scope='global',day=state?.day)=>DemographyObservations.readMovements(state,scope,day),eventPopulationChanges:(state,scope='global',day=state?.day)=>DemographyObservations.eventChanges(state,scope,day)});
 })();
 
 // P02.3: registrazioni osservate al produttore, sulla candidata operativa già in uso.
@@ -317,4 +317,90 @@ const DemographyObservations=(()=>{
   const values=[...seen.values()].filter(v=>scope==='global'||v.region===scope);return values.length?out('measured',values):out('missing');
  }
  return Object.freeze({capture,movement,readCensus,readMovements,causes,eventChanges});
+})();
+
+// P02.4B — Consuntivi al produttore, distinti da stato corrente e da effetti di singole operazioni.
+// La candidata dell'operazione è l'unico proprietario delle scritture; nessuna persistenza autonoma.
+const WorkLifeObservations=(()=>{
+ const own=(o,k)=>o!=null&&Object.hasOwn(o,k),obj=o=>o!==null&&typeof o==='object'&&!Array.isArray(o);
+ const num=n=>typeof n==='number'&&Number.isFinite(n),positive=n=>num(n)&&n>=0,dayOK=n=>Number.isSafeInteger(n)&&n>0;
+ const clone=v=>JSON.parse(JSON.stringify(v)),sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
+ const mapOK=o=>obj(o)&&Object.values(o).every(positive),signedOK=o=>obj(o)&&Object.values(o).every(num);
+ const scopeOK=(s,id)=>typeof id==='string'&&(id==='global'||own(s?.regions,id));
+ const near=(a,b)=>Math.abs(a-b)<=1e-8*Math.max(1,Math.abs(a),Math.abs(b));
+ function status(s){if(!own(s,'observations'))return 'missing';const o=s.observations;
+  if(!obj(o)||o.version!==1||!obj(o.samples))return 'unsupported';
+  if(!own(o,'workLife'))return 'missing';const w=o.workLife;
+  return obj(w)&&w.version===1&&obj(w.days)?'available':'unsupported';}
+ function dayRow(s){if(!dayOK(s?.day)||status(s)==='unsupported')return null;
+  if(!own(s,'observations'))s.observations={version:1,samples:{}};
+  const o=s.observations;if(!own(o,'workLife'))o.workLife={version:1,days:{}};
+  const ds=o.workLife.days;if(!own(ds,s.day))ds[s.day]={};return obj(ds[s.day])?ds[s.day]:null;}
+ function regionRow(s,id){if(!scopeOK(s,id)||id==='global')return null;const d=dayRow(s);if(!d)return null;
+  if(!own(d,'regions'))d.regions={};if(!obj(d.regions))return null;
+  if(!own(d.regions,id))Object.defineProperty(d.regions,id,{value:{},writable:true,enumerable:true,configurable:true});
+  return obj(d.regions[id])?d.regions[id]:null;}
+ function once(s,id,key,v){if(key==='morale'&&!validMorale(v))return false;const r=id==='global'?dayRow(s):regionRow(s,id);if(!r)return false;
+  if(own(r,key))return JSON.stringify(r[key])===JSON.stringify(v);
+  r[key]=clone(v);return true;}
+ // Only nonzero allocations are stored by cohort. Capacity and people are different units.
+ function cohorts(rows){return Array.isArray(rows)?rows.map(g=>[g.band,g.sex,g.people,g.capacity,Object.fromEntries(Object.entries(g.jobs||{}).filter(([,v])=>v!==0))]):null;}
+ // Store only changed jobs, not a second full cohort snapshot. The final macro ledger is separate.
+ function cohortAdjustments(planned,rows){if(!Array.isArray(planned)||!Array.isArray(rows)||planned.length!==rows.length)return null;
+  const edits=[];for(let i=0;i<rows.length;i++){const jobs=rows[i].jobs||{},prior=planned[i][4];for(const k of Object.keys(prior))if(own(jobs,k)&&jobs[k]!==prior[k])edits.push([i,k,jobs[k]]);}
+  return edits;}
+ function captureRegion(s,id,last,x){if(status(s)==='unsupported')return false;
+  const p=last.workPlan,done={...last.workByActivity};
+  // Sowing and interventions were already debited from Raccolta, not additional to used.
+  if(x.sowing>0)done.semina=x.sowing;if(x.intervention>0)done.interventoAgricolo=x.intervention;
+  const w={theoretical:last.theoreticalWork,capacity:last.work,used:x.used,unassigned:p.unassigned,unused:last.unusedWork,lost:last.predatorWorkLost,
+   commonCapacity:x.planAvailable,initial:p.initial,planned:p.planned,afterPredator:x.afterPredator,done,
+   priorities:p.priorities,eligible:p.eligible,plannedCohorts:x.cohorts,
+   // WorkEngine.actualize updates only its three jobs; this is NOT a complete actual-cohort ledger.
+   cohortAdjustments:cohortAdjustments(x.cohorts,p.cohorts),moraleFactor:x.moraleWork,physical:x.physical,unusedHarvestCapacity:last.gatheringUnused,
+   parts:{experiment:x.experiment,attempt:x.attempt,craft:x.craft,dismantling:x.dismantling,research:x.research,building:x.building}};
+  const skills=Object.fromEntries(Object.entries(last.skills.deltas).map(([k,v])=>[k,[v.after,v.change,v.exposure,v.use,v.positive,v.negative]]));
+  const sk={values:skills,moraleFactor:last.skills.moraleFactor,leadershipLearningFactor:last.skills.leadershipLearningFactor,firstProjects:last.skills.firstProjects};
+  const workOK=validWork(w)&&once(s,id,'work',w),skillOK=validSkills(sk)&&once(s,id,'skills',sk);return workOK&&skillOK;}
+ function validWork(w){return obj(w)&&['theoretical','capacity','used','unassigned','unused','lost','commonCapacity','moraleFactor','unusedHarvestCapacity'].every(k=>positive(w[k]))&&['initial','planned','afterPredator','done','priorities','parts'].every(k=>mapOK(w[k]))&&obj(w.eligible)&&Object.values(w.eligible).every(v=>typeof v==='boolean')&&(w.plannedCohorts===null||Array.isArray(w.plannedCohorts)&&w.plannedCohorts.every(g=>Array.isArray(g)&&g.length===5&&typeof g[0]==='string'&&['m','f'].includes(g[1])&&positive(g[2])&&positive(g[3])&&mapOK(g[4])))&&(w.cohortAdjustments===null||Array.isArray(w.cohortAdjustments)&&w.cohortAdjustments.every(g=>Array.isArray(g)&&g.length===3&&Number.isInteger(g[0])&&own(w.plannedCohorts,g[0])&&typeof g[1]==='string'&&positive(g[2])))&&mapOK(w.physical)&&near(sum(w.done),w.used)&&near(w.unused,Math.max(0,w.capacity-w.used))&&near(w.unassigned,Math.max(0,w.commonCapacity-sum(w.planned)));}
+ function validSkills(sk){return obj(sk)&&obj(sk.values)&&typeof SkillsEngine!=='undefined'&&Object.keys(sk.values).length===SkillsEngine.keys.length&&SkillsEngine.keys.every(k=>own(sk.values,k))&&Object.values(sk.values).every(v=>Array.isArray(v)&&v.length===6&&v.every(num)&&v[0]>=0&&v[0]<=100)&&['moraleFactor','leadershipLearningFactor','firstProjects'].every(k=>positive(sk[k]));}
+ function validMorale(v){return obj(v)&&['before','after','dayStart','equilibrium','foodImpact','stockImpact','housingImpact','idleImpact','deathImpact','saltImpact','foodFactor','stockDays','housingCoverage','idleRatio'].every(k=>num(v[k]));}
+ function finalMorale(s){if(num(s?.morale))return once(s,'global','moraleFinal',s.morale);return false;}
+ // Each producer invocation is distinct, even if its values coincide. The array index is the
+ // deterministic discriminator within the day; explicit Atlas/expedition identity is retained.
+ function effect(s,id,kind,source,before,after,detail={}){if(!scopeOK(s,id)||!['morale','skill'].includes(kind)||typeof source!=='string'||!num(before)||!num(after)||!obj(detail))return false;
+  const d=dayRow(s);if(!d)return false;if(!own(d,'effects'))d.effects=[];if(!Array.isArray(d.effects))return false;
+  d.effects.push([id,kind,source,before,after,clone(detail)]);return true;}
+ function gate(s,id,day){if(!dayOK(s?.day)||!dayOK(day)||day>s.day||typeof id!=='string')return 'not_applicable';
+  if(id!=='global'&&(!scopeOK(s,id)||!positive(s.regions[id]?.pop)||s.regions[id].pop===0))return 'hidden';return null;}
+ function workView(s,w){if(s.settings?.technical===true)return clone(w);const v=w;
+  // Quantities available in ordinary mode, not internal coefficients/cohort diagnostics.
+  const visible=k=>k!=='allevamento'||(typeof BreedingDiscovery!=='undefined'&&BreedingDiscovery.known(s));
+  const shown=k=>visible(k)&&((w.planned[k]||0)>0||(w.done[k]||0)>0||(w.priorities[k]||0)>0)&&
+   (k!=='produzione'||(w.planned[k]||0)>0||(w.done[k]||0)>0);
+  const filter=o=>Object.fromEntries(Object.entries(o).filter(([k])=>shown(k)));
+  return {theoretical:v.theoretical,capacity:v.capacity,used:v.used,unassigned:v.unassigned,unused:v.unused,lost:v.lost,planned:filter(v.planned),done:filter(v.done)};}
+ function read(s,id,day,key){const current=day===null,d=current?s?.day:day,phase=current?'current':key==='morale'&&id==='global'?'final':'regional';
+  const out=(status,value=null)=>({status,scope:id,day:d,phase,value});const g=gate(s,id,d);if(g)return out(g);
+  if(key!=='morale'&&id==='global'||key==='work'&&current)return out('not_applicable');
+  // C07/C09: values and numeric learning diagnostics are technical, never enabled by DEV alone.
+  if(key==='skills'&&s.settings?.technical!==true)return out('hidden');
+  if(current){if(key==='morale'){if(s.settings?.technical!==true)return out('hidden');const v=id==='global'?s.morale:s.regions[id]?.civ?.morale;return num(v)?out('measured',v):out('missing');}
+   const v=s.regions[id]?.civ?.skills;return typeof SkillsEngine!=='undefined'&&obj(v)&&SkillsEngine.keys.every(k=>positive(v[k])&&v[k]<=100)?out('measured',Object.fromEntries(SkillsEngine.keys.map(k=>[k,v[k]]))):out('missing');}
+  const st=status(s);if(st!=='available')return out(st);const r=s.observations.workLife.days[d];
+  if(id==='global'){if(s.settings?.technical!==true)return out('hidden');return num(r?.moraleFinal)?out('measured',r.moraleFinal):out('missing');}
+  const v=own(r?.regions,id)?r.regions[id]?.[key]:null;
+  if(key==='work')return validWork(v)?out('measured',workView(s,v)):out('missing');
+  if(key==='skills')return validSkills(v)?out('measured',clone(v)):out('missing');
+  if(!validMorale(v))return out('missing');if(s.settings?.technical===true)return out('measured',clone(v));
+  // Signs only from the actual factors, not inferred from arbitrary thresholds or net changes.
+  const factors=Object.fromEntries(['foodImpact','stockImpact','housingImpact','idleImpact','deathImpact',...(v.saltImpact!==0?['saltImpact']:[])].map(k=>[k,Math.sign(v[k])]));
+  return out('measured',{trend:Math.sign(v.after-v.before),factors});}
+ function effects(s,id='global',day=s?.day){const out=(status,value=null)=>({status,scope:id,day,phase:'operations',coverage:'recorded_only',value});const g=gate(s,id,day);if(g)return out(g);
+  if(s.settings?.technical!==true)return out('hidden');const st=status(s);if(st!=='available')return out(st);
+  const e=s.observations.workLife.days[day]?.effects;if(!Array.isArray(e))return out('missing');
+  const result=[];for(const [index,x] of e.entries()){if(!Array.isArray(x)||x.length!==6||!scopeOK(s,x[0])||!['morale','skill'].includes(x[1])||typeof x[2]!=='string'||!num(x[3])||!num(x[4])||!obj(x[5]))return out('missing');
+   if(x[0]!==id)continue;result.push({index,kind:x[1],source:x[2],before:x[3],after:x[4],change:x[4]-x[3],detail:clone(x[5])});}
+  return result.length?out('measured',result):out('missing');}
+ return Object.freeze({cohorts,once,captureRegion,finalMorale,effect,read,effects,status});
 })();

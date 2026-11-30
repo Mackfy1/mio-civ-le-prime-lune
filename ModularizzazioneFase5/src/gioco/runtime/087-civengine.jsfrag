@@ -27,7 +27,7 @@ const CivEngine={
   // Lettura informativa: le normalizzazioni legacy operano su una copia locale.
   read(r){return this.ensure(structuredClone(r));},
   theoreticalWorkers(c){return DemographyV119.summary(c).reduce((n,b)=>n+b.workers,0);},
-  workers(c){const base=NutritionCohorts.active()?NutritionCohorts.workerCapacity(c):HungerEngine.workerCapacity(c);const healthyBase=this.theoreticalWorkers(c);const fatigue=healthyBase>0?clamp(base/healthyBase,0,1):1;return Math.max(0,base-HealthEngine.workersLost(c)*fatigue);},
+  workers(c,observed=null){const base=NutritionCohorts.active()?NutritionCohorts.workerCapacity(c):HungerEngine.workerCapacity(c);const healthyBase=this.theoreticalWorkers(c);const fatigue=healthyBase>0?clamp(base/healthyBase,0,1):1;const healthLoss=HealthEngine.workersLost(c);const available=Math.max(0,base-healthLoss*fatigue);if(observed)Object.assign(observed,{healthyBase,nutritionCapacity:base,healthLoss,healthLossFactor:fatigue,physicalCapacity:available});return available;},
   ration(c){return DemographyV119.summary(c).reduce((n,b)=>n+b.food,0);},
   takePeople(r,count,mode='adult'){const c=this.ensure(r);const removed=DemographyV119.extract(c,count,mode);r.pop=DemographyV119.total(c);return removed;},
   receivePeople(r,count,manifest=null,days=0){const c=this.ensure(r);DemographyV119.add(c,count,manifest,null,days);r.pop=DemographyV119.total(c);return c;},
@@ -52,7 +52,8 @@ const CivEngine={
     // Il numero di persone resta immutato, ma la loro capacità di
     // lavorare diminuisce durante la denutrizione prolungata.
     const theoreticalWork=this.theoreticalWorkers(c)*moraleWork;
-    const work=this.workers(c)*moraleWork;
+    const observedCapacity={};
+    const work=this.workers(c,observedCapacity)*moraleWork;
     const queuedDirect=S.directBreedingPlans?.[id]||null;
     const directReservation=queuedDirect&&DirectBreedingAttempt557.eligible(S,r,queuedDirect)?{species:queuedDirect}:null;
     // Prenotazione effettiva PRIMA del piano lavorativo: nessuna doppia
@@ -73,6 +74,7 @@ const CivEngine={
      const saltTrialWork=plan.saltReserved?SaltEvaporationEngine.commitTrial(r,S.day,plan.saltReserved,S):0;
      if(plan.saltReserved&&!saltTrialWork)plan=WorkEngine.plan(r,c,remainingCommon,seasonName,directReservation);
      const shares={...plan.assignments};
+    const observedCohorts=typeof WorkLifeObservations!=='undefined'?WorkLifeObservations.cohorts(plan.cohorts):null;
      recordWood('esperimento-sale',woodBeforeSaltTrial,r.wood,saltTrialWork,0);
     if(queuedDirect){
       if(!S.directBreedingPlans||typeof S.directBreedingPlans!=='object')S.directBreedingPlans={};
@@ -88,6 +90,7 @@ const CivEngine={
     shares.costruzione=Math.max(0,(shares.costruzione||0)-dismantling.workUsed);
     recordWood('smontaggio-ripari',woodBeforeDismantle,r.wood,dismantling.workUsed,dismantling.removed);
     const predatorWork=PredatorIncidentEngine.applyWork(c,shares);
+    const observedAfterPredator={...shares};
     const woodBeforeResearch=r.wood;
     // RIF-C: fotografia al confine effettivo di ricerca, dopo gli altri impegni.
     // Solo diagnostica: non modifica le quote, i consumi o il progresso.
@@ -113,11 +116,12 @@ const CivEngine={
     const fish=FishingEngine.harvest(r,id,(shares.pesca||0),tool('pesca'),c.skills?.pesca,seasonName==='Inverno'?.5:1);
     // Semina pianificata: il lavoro e' sottratto PRIMA della Raccolta ordinaria.
     // Le sementi sono consumate una sola volta, quando il campo viene creato.
+    let observedSowing=0;
     const sowPlan=r.experimentalSowingPlan;
     if(sowPlan&&r.pop>0){
       const available=Math.max(0,Number(shares.raccolta)||0);
       const spent=Math.min(available,Math.max(0,sowPlan.requiredWork-sowPlan.doneWork));
-      shares.raccolta=available-spent;
+      shares.raccolta=available-spent;observedSowing=spent;
       sowPlan.doneWork+=spent;
       if(sowPlan.doneWork+1e-9>=sowPlan.requiredWork){
         const result=TerritorialCrops.sow(r,sowPlan.speciesId,sowPlan.amount);
@@ -127,7 +131,9 @@ const CivEngine={
         delete r.experimentalSowingPlan;
       }
     }
+    const observedBeforeIntervention=shares.raccolta;
     AgriculturalIntervention.step(S,r,shares);
+    const observedIntervention=observedBeforeIntervention-shares.raccolta;
     const gathering=RaccoltaEngine.collect(r,c,shares.raccolta||0,tool('raccolta'),seasonName);
     const foodGather=gathering.production.commestibile;
     const botanicalGather=BotanicalForaging.gather(r,c,terrain,foodGather,shares.raccolta||0);
@@ -325,8 +331,11 @@ const CivEngine={
     const idleRatio=work?Math.max(0,work-used)/work:0;
     const idleImpact=critical&&idleRatio>=.15?-2:critical&&idleRatio>=.05?-1:0;
     const deathImpact=clamp(-(hunger*.5+exposure*.25),-3,0);
-    const equilibrium=clamp(50+foodImpact+stockImpact+housingImpact+idleImpact+SocialEngine.mealSaltEquilibrium(r,S.day),0,100);
+    const saltImpact=SocialEngine.mealSaltEquilibrium(r,S.day);
+    const equilibrium=clamp(50+foodImpact+stockImpact+housingImpact+idleImpact+saltImpact,0,100);
+    const observedMoraleBefore=c.morale;
     c.morale=clamp(c.morale+(equilibrium-c.morale)*.005+deathImpact,0,100);
+    if(typeof WorkLifeObservations!=='undefined')WorkLifeObservations.once(S,id,'morale',{before:observedMoraleBefore,after:c.morale,dayStart:moraleBeforeDay,equilibrium,foodImpact,stockImpact,housingImpact,idleImpact,deathImpact,saltImpact,foodFactor,stockDays,housingCoverage,idleRatio});
     const firstProjects=EquipmentEngine.infra.reduce((n,k)=>n+(infrastructureBefore[k]<=0&&(Number(c.infrastructure[k])||0)>0?1:0),0);
     const herdCaretakers=Math.max(0,Number(herdPlan.care?.used)||0);
     const herdPracticed=Object.entries(herdPlan.species||{}).reduce((n,[name,v])=>{
@@ -375,13 +384,14 @@ const CivEngine={
         escaped:livestockLate.escaped,births:livestockLate.births,
         naturalDeaths:livestockLate.naturalDeaths,hungerDeaths:livestockLate.hungerDeaths,
         containmentCoverage:livestockLate.coverage}};
+    if(typeof WorkLifeObservations!=='undefined')WorkLifeObservations.captureRegion(S,id,c.last,{used,planAvailable:plan.available,moraleWork,physical:observedCapacity,cohorts:observedCohorts,afterPredator:observedAfterPredator,sowing:observedSowing,intervention:observedIntervention,experiment:experiments.workUsed,attempt:attemptWork.workUsed,craft:craft.artisansUsed,dismantling:dismantling.workUsed,research:constructionResearch.workUsed,building:building.buildersUsed});
     return c.last;
   },
   syncGlobalMorale(){
     const local=this.worldMorale(),external=Number(S.morale);
     if(!Number.isFinite(external)||Math.abs(local-external)<.00001)return;
     const delta=external-local;
-    for(const r of Object.values(S.regions))if(r.pop>0){const c=this.ensure(r);c.morale=clamp(c.morale+delta,0,100);}
+    for(const r of Object.values(S.regions))if(r.pop>0){const c=this.ensure(r),before=c.morale;c.morale=clamp(c.morale+delta,0,100);if(typeof WorkLifeObservations!=='undefined')WorkLifeObservations.effect(S,r.id,'morale','global-sync',before,c.morale,{requested:delta,nextDawn:S.day+1});}
   },
   worldMorale(){let weighted=0,total=0;for(const r of Object.values(S.regions))if(r.pop>0){const c=this.ensure(r);weighted+=r.pop*c.morale;total+=r.pop;}return total?clamp(weighted/total,0,100):S.morale;}
 };
