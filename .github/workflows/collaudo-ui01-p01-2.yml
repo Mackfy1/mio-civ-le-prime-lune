@@ -1,4 +1,4 @@
-name: Mio Civ - UI-01 P01.2 + P01.3 + P01.4
+name: Mio Civ - UI-01 P01.2 + P01.3 + P01.4 + P01.5A + P01.5B + P01.5C
 on:
   push:
     branches: ['candidate/ui-01']
@@ -40,6 +40,9 @@ jobs:
           node tools/test_ui01_p01_2_readonly.cjs
           node tools/test_ui01_p01_3_pause.cjs
           node tools/test_ui01_p01_4_router.cjs
+          node tools/test_ui01_p01_5a_layout.cjs
+          node tools/test_ui01_p01_5b_overview.cjs
+          python3 tools/test_ui01_p01_5c_visual.py
           node tools/test_contratti_motori.cjs
           node tools/test_integrazione_quattro_motori.cjs
           node tools/test_salatura_mirato.cjs
@@ -63,6 +66,18 @@ jobs:
         run: |
           set -o pipefail
           python3 ModularizzazioneFase5/tools/test_ui01_p01_4_browser.py | tee "$RUNNER_TEMP/ui01-p014-browser.log"
+      - name: Collaudo browser P01.5A
+        run: |
+          set -o pipefail
+          python3 ModularizzazioneFase5/tools/test_ui01_p01_5a_browser.py | tee "$RUNNER_TEMP/ui01-p015a-browser.log"
+      - name: Collaudo browser P01.5B
+        run: |
+          set -o pipefail
+          python3 ModularizzazioneFase5/tools/test_ui01_p01_5b_browser.py | tee "$RUNNER_TEMP/ui01-p015b-browser.log"
+      - name: Collaudo browser P01.5C
+        run: |
+          set -o pipefail
+          python3 ModularizzazioneFase5/tools/test_ui01_p01_5c_browser.py | tee "$RUNNER_TEMP/ui01-p015c-browser.log"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -72,5 +87,8 @@ jobs:
             ${{ runner.temp }}/ui01-browser.log
             ${{ runner.temp }}/ui01-p013-browser.log
             ${{ runner.temp }}/ui01-p014-browser.log
+            ${{ runner.temp }}/ui01-p015a-browser.log
+            ${{ runner.temp }}/ui01-p015b-browser.log
+            ${{ runner.temp }}/ui01-p015c-browser.log
           if-no-files-found: warn
           retention-days: 7

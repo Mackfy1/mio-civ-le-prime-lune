@@ -492,3 +492,149 @@ body:has(#mapNavigationControls:not([hidden])) .region-drawer{top:128px}
 @media(max-width:600px){[data-unified-directive] label.check-row{gap:8px}[data-unified-directive] label.check-row .mc-method-select{grid-column:1/-1;min-width:0;width:100%}}
 
 .mc-construction-group{margin:12px 0;padding:8px 10px;border-left:3px solid #a4ac91}.mc-construction-buildings{padding-left:12px}.mc-construction-group>summary{cursor:pointer;font-weight:600;padding:6px 0}
+
+/* UI-01 P01.5A — shell grafica: solo superfici esistenti, nessuna nuova meccanica. */
+#app{--ui-bg:#192c2b;--ui-panel:#263b37;--ui-secondary:#40514a;--ui-text:#eae1ca;--ui-muted:#b9c8bb;--ui-accent:#c6ad7c;--ui-warning:#edb48b;--ui-critical:#f3b4aa;--ui-border:#6a7c6d;color:var(--ui-text)}
+#gameTopbar{height:auto;flex:0 0 auto;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;background:var(--ui-bg);color:var(--ui-text)}
+#gameTopbar .top-info-row{display:flex;align-items:center;gap:12px;padding:8px 12px;min-height:82px;min-width:0}
+#gameTopbar .top-meta{flex:1;min-width:0;gap:4px;overflow-x:auto;scrollbar-width:thin}
+#gameTopbar .top-stat{flex:1 0 135px;min-width:0;min-height:54px;padding:6px 8px;gap:6px}
+#gameTopbar .top-stat strong{font:600 14px/1.35 var(--font);font-variant-numeric:tabular-nums}
+#gameTopbar .top-stat small{font-size:10px;letter-spacing:.04em;color:var(--ui-muted)}
+#gameTopbar .top-actions{min-height:50px;flex:none;gap:6px;padding:6px 12px;border-top:1px solid var(--ui-border);overflow-x:auto;scrollbar-width:thin}
+#gameTopbar .top-actions>*{flex:none}
+#gameTopbar .society-nav{color:var(--ui-text);background:var(--ui-panel);border-color:var(--ui-border)}
+#gameTopbar .society-nav:hover{background:var(--ui-secondary)}
+#gameTopbar .society-nav-label{display:inline}
+#gameTopbar .icon-button{width:37px;height:37px;min-width:37px;color:var(--ui-text)}
+#gameTopbar .panel-right-toggle{margin-left:auto;gap:8px;min-height:37px}
+.panel-right-counts{display:flex;gap:8px;font-size:12px;font-variant-numeric:tabular-nums}
+.panel-right-counts b{color:#f3c79c}
+#app .leftpanel,#app .rightpanel{background:var(--ui-panel);color:var(--ui-text)}
+#app .panel-top,#app .right-top{padding:18px 16px 14px}
+#app .panel-top h2,#app .right-top h2{font-size:24px}
+#app .panel-scroll,#app .feed{padding:14px 12px}
+#app .priority-name{font:600 14px/1.35 var(--font)}
+#app .priority-status,#app .micro-note,#app .feed-item .feed-text{font-size:12px;color:var(--ui-muted)}
+#app .tab{font-size:12px;color:var(--ui-muted)}
+#app .tab.active{color:var(--ui-text);border-color:var(--ui-accent)}
+#app .lowerbar{background:var(--ui-panel);color:var(--ui-text);border-color:var(--ui-border)}
+#app .lowerbar :is(.small-muted,.progress-info){color:var(--ui-muted)}
+#app .lowerbar .dark-kicker{color:var(--ui-accent-text)}
+#app .lowerbar :is(.ghost-cream,.speed-btn){background:var(--ui-secondary);color:var(--ui-text);border-color:var(--ui-border)}
+#app .lowerbar .speed-btn.active{background:var(--ui-accent);color:var(--ui-bg);border-color:var(--ui-accent)}
+#app .lowerbar #pendingDecisionShortcut{border-color:var(--ui-warning);color:#ffdcbe}
+#app .lowerbar :is(.ghost-cream,.speed-btn):hover{filter:brightness(1.15)}
+#app .lowerbar .progress-track{background:var(--ui-secondary)}
+#app .lowerbar .progress-fill{background:#a6bc91}
+@media(min-width:1051px){
+ #app .workspace{--left-width:clamp(220px,19vw,282px);--right-width:clamp(240px,21vw,320px);grid-template-columns:var(--left-width) minmax(0,1fr) var(--right-width)}
+ #app .workspace.left-collapsed{--left-width:0px}
+ #app .workspace.right-collapsed{--right-width:0px}
+ #app .workspace.left-collapsed .leftpanel,#app .workspace.right-collapsed .rightpanel{visibility:hidden}
+ #app:has(.workspace.right-collapsed)~.region-drawer{right:12px}
+ #app~.region-drawer{top:calc(132px + 12px);right:calc(clamp(240px,21vw,320px) + 12px)}
+ body:has(#gameInfoRow[hidden]) #app~.region-drawer{top:62px}
+ body:has(#mapNavigationControls:not([hidden])) #app~.region-drawer{top:177px}
+ body:has(#mapNavigationControls:not([hidden])):has(#gameInfoRow[hidden]) #app~.region-drawer{top:95px}
+}
+@media(max-width:1050px){
+ #gameTopbar .top-info-row{gap:4px;padding:5px 8px;min-height:67px}
+ #gameTopbar .top-meta{overflow-x:auto}
+ #gameTopbar .top-stat{display:flex;flex:0 0 140px}
+ #gameTopbar .top-actions{padding:5px 8px}
+ #gameTopbar .panel-right-toggle{margin-left:0}
+ #app~.region-drawer{top:128px}
+ body:has(#gameInfoRow[hidden]) #app~.region-drawer{top:58px}
+ body:has(#mapNavigationControls:not([hidden])) #app~.region-drawer{top:155px}
+ body:has(#mapNavigationControls:not([hidden])):has(#gameInfoRow[hidden]) #app~.region-drawer{top:85px}
+}
+
+/* UI-01 P01.5B — superfici gestionali estese, token e componenti condivisi.
+   I renderer e il router restano quelli canonici. La mappa e i dialoghi narrativi non cambiano. */
+:root{--ui-bg:#192c2b;--ui-panel:#263b37;--ui-secondary:#40514a;--ui-text:#eae1ca;--ui-muted:#b9c8bb;--ui-accent:#c6ad7c;--ui-warning:#edb48b;--ui-critical:#f3b4aa;--ui-border:#6a7c6d}
+#gameTopbar .top-info-row{height:82px;flex:none}
+#gameTopbar .top-actions{height:50px}
+#overlay:has(.ui-management-marker){inset:133px 0 0;padding:12px;background:var(--ui-bg);backdrop-filter:none;place-items:stretch}
+body:has(#gameInfoRow[hidden]) #overlay:has(.ui-management-marker){top:51px}
+#overlay:has(.ui-management-marker)>.modal{width:100%;max-width:1440px;height:100%;max-height:none;min-height:0;margin:0 auto;padding:24px clamp(18px,3vw,48px);background:var(--ui-panel);color:var(--ui-text);border-color:var(--ui-border);box-shadow:none;border-radius:6px;scrollbar-color:var(--ui-border) var(--ui-bg)}
+#overlay:has(.ui-management-marker)>.modal::before{display:none}
+#overlay:has(.ui-management-marker) .modal-x{color:var(--ui-text);position:sticky;top:0;float:right;line-height:1;width:36px;height:36px;border-radius:5px;border:1px solid var(--ui-border);background:var(--ui-bg);z-index:3}
+#overlay:has(.ui-management-marker) #navigationBack{width:auto;min-width:110px;margin-bottom:12px}
+#overlay:has(.ui-management-marker) .modal h2{font:400 28px/1.2 var(--display);color:var(--ui-text);margin-top:8px}
+#overlay:has(.ui-management-marker) .modal :is(p,label,.option-desc,.small-muted,.region-data,.craft-line small,.mc-work-note,.mc-work-table td small,.exp-row,.social-summary,.social-axis-note,.social-axis-status,.social-axis-labels,.social-axis-legend,.social-formative small,.belief-status){color:var(--ui-muted)}
+#overlay:has(.ui-management-marker) .modal :is(.modal-kicker,.region-block h3,.craft-heading,.policy-section h3,.policy-section h4,.social-identity h3,.policy-group>summary,.mc-work-region h4){color:var(--ui-accent-text)}
+#overlay:has(.ui-management-marker) .modal :is(.region-data strong,.exp-row strong,.craft-line strong,.social-axis-head strong,.mc-signal strong){color:var(--ui-text)}
+#overlay:has(.ui-management-marker) .modal :is(.btn-outline,.modal-select,.modal-input,.modal-choice,.policy-hub .policy,.exp-card .btn-outline){background:var(--ui-bg);color:var(--ui-text);border-color:var(--ui-border)}
+#overlay:has(.ui-management-marker) .modal :is(.btn-outline,.modal-choice,.policy-hub .policy):hover{background:var(--ui-secondary)}
+#overlay:has(.ui-management-marker) .modal .btn-main{background:var(--ui-accent);color:var(--ui-bg);border-color:var(--ui-accent)}
+#overlay:has(.ui-management-marker) .modal :is(.notice,.mc-signal,.mc-work-region,.social-identity,.policy-hub details.policy-group,.exp-card){background:var(--ui-bg);color:var(--ui-text);border-color:var(--ui-border)}
+#overlay:has(.ui-management-marker) .modal .mc-signal{border-left-color:var(--ui-warning)}
+#overlay:has(.ui-management-marker) .modal .mc-signal.critical{border-left-color:var(--ui-critical)}
+#overlay:has(.ui-management-marker) .modal .mc-signal-action{color:var(--ui-warning)!important}
+#overlay:has(.ui-management-marker) .modal .ok-text{color:#b4cfaa!important}
+#overlay:has(.ui-management-marker) .modal .policy-hub .policy.on{background:var(--ui-secondary);color:var(--ui-text);border-color:var(--ui-accent)}
+#overlay:has(.ui-management-marker) .modal .policy-hub .policy small{color:var(--ui-muted)}
+#overlay:has(.ui-management-marker) .modal .mc-work-table{color:var(--ui-text);font-size:13px;font-variant-numeric:tabular-nums}
+#overlay:has(.ui-management-marker) .modal .mc-work-table th{background:var(--ui-bg);color:var(--ui-muted);font-size:12px}
+#overlay:has(.ui-management-marker) .modal .mc-work-table-simple td:nth-child(2){color:var(--ui-text)}
+.ui-overview-intro{font-size:15px!important;max-width:75ch}
+.ui-section-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin:20px 0}
+.ui-section-card{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:20px;min-height:170px;text-align:left;background:var(--ui-bg);color:var(--ui-text);border:1px solid var(--ui-border);border-radius:6px;line-height:1.45}
+.ui-section-card:hover{background:var(--ui-secondary);border-color:var(--ui-accent)}
+.ui-section-title{color:var(--ui-accent-text);font:600 16px/1.3 var(--font)}
+.ui-section-card>strong{font:600 21px/1.3 var(--font);font-variant-numeric:tabular-nums}
+.ui-section-note{font-size:13px;color:var(--ui-muted)}
+.ui-section-link{font-size:13px;color:var(--ui-accent-text);margin-top:auto}
+.ui-overview-attention h3{font:600 17px var(--font);color:var(--ui-warning);margin:18px 0 6px}
+@media(max-width:1050px){#gameTopbar .top-info-row{height:67px}#overlay:has(.ui-management-marker){top:118px;padding:6px}}
+
+/* UI-01 P01.5C — GUI-01/02/03/05/09: shared dark dialog components.
+   Scoped to game dialogs; the map, region drawer and Atlas retain their own styling.
+   Keep the existing event/management routes, data and operations unchanged. */
+:root{--ui-accent-text:#d8c299;--ui-positive:#b4cfaa;--ui-focus:#f3d9a1;--ui-rule:#53675d;--ui-space:12px;--ui-danger-bg:#75463e;--ui-danger-text:#fff1df}
+#overlay>.modal{background:var(--ui-panel);color:var(--ui-text);border-color:var(--ui-border);scrollbar-color:var(--ui-border) var(--ui-bg);overflow-wrap:anywhere;overscroll-behavior:contain;color-scheme:dark;font:400 14px/1.5 var(--font);padding:24px clamp(18px,3vw,34px)}
+#overlay:not(:has(.ui-management-marker))>.modal{width:min(680px,96vw);max-height:calc(100dvh - 40px)}
+#overlay>.modal::before{display:none}
+#overlay .modal-x{position:sticky;top:0;float:right;z-index:4;width:36px;height:36px;line-height:1;background:var(--ui-bg);color:var(--ui-text);border:1px solid var(--ui-border);border-radius:5px}
+#overlay #navigationBack{position:sticky;top:0;z-index:3;display:block;width:auto;min-width:110px;margin:0 44px 12px 0}
+#overlay #modalContent{clear:both;min-width:0}
+#overlay .modal h2{color:var(--ui-text);font:400 28px/1.2 var(--display);margin:8px 0 16px}
+#overlay .modal h3{font-size:17px;line-height:1.35}
+#overlay .modal .modal-kicker{color:var(--ui-accent-text);font:650 12px/1.4 var(--font);letter-spacing:.08em}
+#overlay .modal :is(p,label,.option-desc,.small-muted,.report-list,.exp-row,.exp-entry-time,.region-data,.social-summary,.social-axis-note,.social-axis-status,.social-axis-labels,.social-axis-legend,.social-formative small,.belief-status,.craft-line small,.mc-work-note,.mc-work-table td small,.hunt-evidence){color:var(--ui-muted);font-size:13px;line-height:1.55}
+#overlay .modal p{font-size:14px;line-height:1.65}
+#overlay .modal :is(.belief-narrative p,.ui-narrative-copy,.expedition-narrative-lead p,.region-story){font:400 17px/1.7 var(--display);color:var(--ui-text);max-width:70ch}
+#overlay .modal :is(.report-section h3,.exp-journal h4,.region-block h3,.craft-heading,.mc-directive-heading,.social-identity h3,.policy-hub .policy-section h3,.policy-hub .policy-section h4,.policy-hub .policy-group>summary,.mc-work-region h4){color:var(--ui-accent-text);font:600 16px/1.4 var(--font);letter-spacing:normal;text-transform:none}
+#overlay .modal :is(.region-data strong,.exp-row strong,.exp-entry-text,.craft-line strong,.social-axis-head strong,.mc-signal strong){color:var(--ui-text);font-variant-numeric:tabular-nums}
+#overlay .modal :is(.modal-choice,.btn-outline,.mc-work-button,.modal-select,.modal-input,.policy-hub .policy){background:var(--ui-bg);color:var(--ui-text);border-color:var(--ui-border);border-radius:5px;font:500 14px/1.4 var(--font)}
+#overlay .modal :is(.modal-choice,.btn-outline,.mc-work-button,.modal-x,.policy-hub .policy):hover{background:var(--ui-secondary);border-color:var(--ui-accent)}
+#overlay .modal :is(.btn-main,.btn-danger){min-height:40px;font:650 14px/1.4 var(--font);border-radius:5px}
+#overlay .modal .btn-main{background:var(--ui-accent);color:var(--ui-bg);border-color:var(--ui-accent)}
+#overlay .modal .btn-main:hover{background:var(--ui-focus)}
+#overlay .modal .btn-danger{background:var(--ui-danger-bg);color:var(--ui-danger-text);border-color:var(--ui-critical)}
+#overlay .modal .btn-danger:hover{background:#895348}
+#overlay .modal .modal-choice{padding:14px 16px;margin:10px 0;min-height:44px;text-align:left}
+#overlay .modal .modal-choice>strong{font:650 15px/1.45 var(--font);color:var(--ui-text)}
+#overlay .modal .modal-choice span{color:var(--ui-muted);font-size:13px;line-height:1.5}
+#overlay .modal .modal-choice .choice-tech{color:var(--ui-muted)!important;border-color:var(--ui-rule)}
+#overlay .modal .mc-tech-choice .mc-tech-availability{color:var(--ui-warning)}
+#overlay .modal :is(.notice,.exp-card,.exp-event-location,.expedition-narrative-lead,.report-disclosure,.mc-signal,.social-identity,.mc-work-region,.policy-hub details.policy-group){background:var(--ui-bg);color:var(--ui-text);border-color:var(--ui-rule)}
+#overlay .modal :is(.notice,.expedition-narrative-lead){border-left-color:var(--ui-accent)}
+#overlay .modal :is(.modal-rule,.region-block,.exp-row,.exp-entry,.exp-journal,.report-disclosure[open]>summary,.check-row,.social-identity .belief-status,.mc-directive-section){border-color:var(--ui-rule)}
+#overlay .modal .modal-rule{background:var(--ui-rule)}
+#overlay .modal .report-disclosure summary{color:var(--ui-accent-text);font:600 13px/1.5 var(--font);gap:10px}
+#overlay .modal .report-disclosure summary::after{color:var(--ui-text);border-color:var(--ui-border)}
+#overlay .modal :is(.subpill,.pill){background:var(--ui-secondary);color:var(--ui-text);border-color:var(--ui-border)}
+#overlay .modal :is(.crisis,.mc-work-table .mc-zero){color:var(--ui-critical)!important}
+#overlay .modal .ok-text{color:var(--ui-positive)!important}
+#overlay .modal .policy-hub .policy.on{background:var(--ui-secondary);color:var(--ui-text);border-color:var(--ui-accent)}
+#overlay .modal .policy-hub .policy small{color:var(--ui-muted)}
+#overlay .modal :is(.mc-work-table,.mc-project-comparison table){color:var(--ui-text);font-variant-numeric:tabular-nums;font-size:13px}
+#overlay .modal :is(.mc-work-table th,.mc-project-comparison th){background:var(--ui-bg);color:var(--ui-muted);font-size:12px}
+#overlay .modal .modal-actions{flex-wrap:wrap;gap:8px}
+#overlay .modal .modal-actions>*{min-width:min(100%,130px)}
+#overlay .modal :is(button,input,select,textarea,summary,a,[tabindex]):focus-visible{outline:2px solid var(--ui-focus);outline-offset:3px}
+#overlay .modal :is(button,input,select):disabled{opacity:.55;cursor:not-allowed}
+#overlay .modal :is(pre,code){overflow-wrap:anywhere;white-space:pre-wrap}
+@media(max-height:760px){#overlay:not(:has(.ui-management-marker)){padding:10px}#overlay:not(:has(.ui-management-marker))>.modal{max-height:calc(100dvh - 20px);padding:16px 22px}}

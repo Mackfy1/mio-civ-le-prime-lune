@@ -190,7 +190,7 @@ const NavigationRouter={
  sync(){const setHidden=(node,hidden)=>{if(node&&node.hidden!==hidden)node.hidden=hidden;};setHidden($('navigationBack'),!(this.active()&&this.history.length&&ui.modal==='action'));setHidden($('mapNavigationControls'),!(this.current&&ui.modal==='navigation-map'));setHidden($('mapNavigationBack'),!this.history.length);},
  openMap(route,render){if(ui.reportOpen||S.pending&&!ui.pendingConsultation)return false;this.prepare(route,'navigation-map');ui.modal='navigation-map';pauseForInterface();$('overlay').hidden=true;render();closeMenu();this.sync();return true;},
  mapRegion(id){if(!(S.regions?.[id]?.known>0))return false;return this.openMap(this.route('territory',()=>this.mapRegion(ui.selected),context=>S.regions?.[context.selected]?.known>0),()=>{if(!this.returning)showRegion(id);});},
- globalDirective(kind){if(!this.professionKnown(kind))return false;return this.openMap(this.route('global:'+kind,()=>this.globalDirective(kind),()=>this.professionKnown(kind)),()=>{$('app').querySelector('.workspace').classList.remove('left-collapsed');document.querySelector('#globalPriorities [data-p="'+CSS.escape(kind)+'"]')?.scrollIntoView({block:'center'});});},
+ globalDirective(kind){if(!this.professionKnown(kind))return false;return this.openMap(this.route('global:'+kind,()=>this.globalDirective(kind),()=>this.professionKnown(kind)),()=>{ShellLayout.reveal('left');document.querySelector('#globalPriorities [data-p="'+CSS.escape(kind)+'"]')?.scrollIntoView({block:'center'});});},
  backTo(key){return this.history.at(-1)?.route.key===key&&this.back();},
  reset(keepInterrupted=false){this.current=null;this.history=[];this.origin=null;ui.policyGroupsOpen={};if(!keepInterrupted)this.interrupted=null;this.sync();},
  interrupt(){const frame=this.capture();if(frame)this.interrupted={frame,history:this.history.slice()};this.reset(true);},
@@ -220,7 +220,8 @@ const NavigationRouter={
   if(original)this.restore(original);this.sync();return false;
  }
 };
-function openModal(inner,kind='action',route=null){if(S?.pending&&ui.modal==='event'&&kind!=='event'){if(!PauseCoordinator.mandatory())return;ui.pendingConsultation=true;}if(ui.reportOpen&&kind!=='report')return;NavigationRouter.prepare(route,kind);ui.modal=kind;pauseForInterface();$('modalContent').innerHTML=inner;$('overlay').hidden=false;if(kind==='action')$('closeModal').hidden=false;closeMenu();NavigationRouter.sync()}
+function managementSurface(kind,key){return kind==='action'&&typeof key==='string'&&(/^(overview:(community|resources)|info:(population|food|materials|morale)|needs|work|society|policies|custom|expeditions|suspended-trials|equipment)$/.test(key)||/^(projects:|directive:|legacy:|exp-log:|exp-region:)/.test(key));}
+function openModal(inner,kind='action',route=null){if(S?.pending&&ui.modal==='event'&&kind!=='event'){if(!PauseCoordinator.mandatory())return;ui.pendingConsultation=true;}if(ui.reportOpen&&kind!=='report')return;NavigationRouter.prepare(route,kind);ui.modal=kind;pauseForInterface();$('modalContent').innerHTML=(managementSurface(kind,route?.key)?'<span class="ui-management-marker" hidden></span>':'')+inner;$('overlay').hidden=false;if(kind==='action')$('closeModal').hidden=false;closeMenu();NavigationRouter.sync()}
 function pauseForNarrativeModal(){pauseForInterface();}
 function resumeAfterNarrativeModal(lease=null){if(NavigationRouter.restoreInterrupted())return false;return PauseCoordinator.resume(lease);}
 function closeModal(lease=null){

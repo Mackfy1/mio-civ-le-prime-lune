@@ -386,6 +386,8 @@ function renderRight(){
  // Il contatore mostra solo i problemi ancora attivi, non cento allarmi passati.
  $('countWarnings').textContent=current.length+research.length||'';
  $('countDecisions').textContent=S.pending?'1':S.feed.filter(x=>x.type==='decisioni').length;
+ $('shellWarningCount').textContent=$('countWarnings').textContent||'0';
+ $('shellDecisionCount').textContent=S.pending?'1':'0';
  $('pendingDecisionShortcut').hidden=!S.pending;
  let h='';
  if(S.pending&&ui.tab!=='decisioni')h+='<div class="feed-item critical"><div class="feed-title">Decisione in attesa</div><button type="button" class="btn-main" id="openPendingDecisionNow">Apri la decisione obbligatoria</button></div>';

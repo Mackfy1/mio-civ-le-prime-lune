@@ -255,7 +255,7 @@ const ProjectCenter={
     document.querySelector('[data-local-kind="priorities"][data-local-key="'+CSS.escape(profession)+'"][data-local-region="'+CSS.escape(region.id)+'"]')?.scrollIntoView({block:'center'});
    }else{
     if(NavigationRouter.origin||NavigationRouter.capture())NavigationRouter.globalDirective(profession);
-    else{closeModal();$('app').querySelector('.workspace').classList.remove('left-collapsed');document.querySelector('#globalPriorities [data-p="'+CSS.escape(profession)+'"]')?.scrollIntoView({block:'center'});}
+    else{closeModal();ShellLayout.reveal('left');document.querySelector('#globalPriorities [data-p="'+CSS.escape(profession)+'"]')?.scrollIntoView({block:'center'});}
    }
    return true;
   }

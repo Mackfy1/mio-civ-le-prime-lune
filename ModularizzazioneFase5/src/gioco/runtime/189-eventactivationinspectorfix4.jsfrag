@@ -264,16 +264,39 @@ function mapPanBounds(){const worldW=1710,worldH=740,viewW=1100,viewH=740,margin
 function constrainMapPan(){const b=mapPanBounds();ui.panX=clamp(ui.panX,b.minX,b.maxX);ui.panY=clamp(ui.panY,b.minY,b.maxY);}
 function panZoom(n){const oldZoom=ui.zoom,newZoom=clamp(oldZoom+n,.8,2.2),cx=550,cy=370;ui.panX=cx-(cx-ui.panX)*(newZoom/oldZoom);ui.panY=cy-(cy-ui.panY)*(newZoom/oldZoom);ui.zoom=newZoom;constrainMapPan();$('mapWorld').setAttribute('transform',`translate(${ui.panX} ${ui.panY}) scale(${ui.zoom})`)}
 function exportGame(){if(!canSave()){announce('Completa la decisione prima di esportare.');return;}const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`MioCiv_demo_giorno_${S.day}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),500);announce('Partita esportata in formato JSON.');}
+// UI-01 P01.5A — preferenze di disposizione indipendenti dalla partita.
+const ShellLayout=(()=>{
+ const key='miociv-game-layout-v1';let layout=null;
+ const normalize=value=>({left:value?.left===true,right:value?.right===true,info:value?.info===true});
+ function apply(){
+  const w=$('app').querySelector('.workspace');
+  for(const [side,panelId,buttonId,name] of [['left','leftPanel','toggleLeft','Direttive'],['right','rightPanel','toggleRight','Memorie e presagi']]){
+   const collapsed=layout[side],panel=$(panelId),button=$(buttonId);
+   w.classList.toggle(side+'-collapsed',collapsed);panel.inert=collapsed;
+   const label=(collapsed?'Espandi ':'Comprimi ')+name;
+   button.setAttribute('aria-expanded',String(!collapsed));button.setAttribute('aria-label',label);button.title=label;
+  }
+  $('gameInfoRow').hidden=layout.info;const b=$('toggleGameInfo'),label=layout.info?'Mostra fascia informativa':'Nascondi fascia informativa';
+  b.textContent=layout.info?'▾':'▴';b.setAttribute('aria-expanded',String(!layout.info));b.setAttribute('aria-label',label);b.title=label;
+ }
+ function init(){if(layout===null){let stored=null;try{stored=JSON.parse(localStorage.getItem(key));}catch(_error){}layout=normalize(stored&&typeof stored==='object'?stored:{left:innerWidth<=1050,right:innerWidth<=1050});}apply();}
+ function set(side,collapsed){init();layout[side]=collapsed;if(innerWidth<=1050&&!collapsed&&side!=='info')layout[side==='left'?'right':'left']=true;apply();}
+ function toggle(side){if(!['left','right','info'].includes(side))return;init();set(side,!layout[side]);try{localStorage.setItem(key,JSON.stringify(layout));}catch(_error){}}
+ function reveal(side){if(side==='left'||side==='right')set(side,false);}
+ return {init,toggle,reveal};
+})();
 function bind(){
  $('workTutorialBtn').onclick=async()=>{await WorkTutorial.startAsync();};
- $('brand').onclick=()=>showInfo('population');$('populationBtn').onclick=()=>showInfo('population');$('foodBtn').onclick=()=>showInfo('food');$('materialsPanel').onclick=()=>showInfo('materials');$('workBtn').onclick=()=>WorkDashboard.show();$('moraleBtn').onclick=()=>showInfo('morale');$('settingsBtn').onclick=showSettings;$('societyBtn').onclick=showSociety;$('projectsBtn').onclick=()=>ProjectCenter.show();$('policiesBtn').onclick=showPolicies;$('expeditionsBtn').onclick=showExpeditions;
- $('toggleLeft').onclick=()=>{const w=$('app').querySelector('.workspace');w.classList.toggle('left-collapsed');if(innerWidth<=1050)w.classList.add('right-collapsed')};
- $('toggleRight').onclick=()=>{const w=$('app').querySelector('.workspace');w.classList.toggle('right-collapsed');if(innerWidth<=1050)w.classList.add('left-collapsed')};
+ $('brand').onclick=()=>ManagementOverview.show('community');$('communityBtn').onclick=()=>ManagementOverview.show('community');$('resourcesBtn').onclick=()=>ManagementOverview.show('resources');$('populationBtn').onclick=()=>showInfo('population');$('foodBtn').onclick=()=>showInfo('food');$('materialsPanel').onclick=()=>showInfo('materials');$('workBtn').onclick=()=>WorkDashboard.show();$('moraleBtn').onclick=()=>showInfo('morale');$('settingsBtn').onclick=showSettings;$('societyBtn').onclick=showSociety;$('projectsBtn').onclick=()=>ProjectCenter.show();$('policiesBtn').onclick=showPolicies;$('expeditionsBtn').onclick=showExpeditions;
+ $('toggleLeft').onclick=()=>ShellLayout.toggle('left');
+ $('toggleRight').onclick=()=>ShellLayout.toggle('right');
+ $('toggleGameInfo').onclick=()=>ShellLayout.toggle('info');
  $('pendingDecisionShortcut').onclick=()=>PauseCoordinator.reopen();
  $('navigationBack').onclick=()=>NavigationRouter.back();$('mapNavigationBack').onclick=()=>NavigationRouter.back();$('mapNavigationClose').onclick=()=>closeModal();
  $('regionClose').onclick=()=>{if(ui.modal==='navigation-map')closeModal();$('regionDrawer').hidden=true;ui.selected=null;renderMap()};$('closeModal').onclick=()=>closeModal();$('overlay').addEventListener('click',e=>{if(e.target===$('overlay'))closeModal()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();closeModal();}if(e.key===' '&&ui.modal!=='tutorial'&&!e.target.closest('input,select,textarea,button,summary,a,[contenteditable="true"]')){e.preventDefault();S.speed?pause(true):setSpeed(ui.lastManualSpeed||1)}});
- document.addEventListener('click',async e=>{const t=e.target.closest('[data-trial-jump],[data-trial-defer],[data-trial-select],[data-trial-resume],[data-trial-abandon],#openSuspendedTrials,[data-resume-shelters],#cancelRelocatePreparation,[data-action],[data-open],[data-policy],[data-ration],[data-stock-release],[data-stock-open],[data-tab],[data-close],[data-feed],[data-event],[data-choice],[data-ack-discovery],[data-discovery-navigate],[data-hunt],[data-setting],[data-view-region],[data-exp-region],[data-exp-log],[data-work-tutorial],[data-attention],#ackExpedition,#continueExpedition,#startExpedition,#releaseExpeditionFood,#confirmRename,#confirmSettle,#confirmRelocate,#confirmTransfer,#exportBtn,#importBtn,#resetBtn,#confirmNewWorld,#originContinue,#readOrigin,#replayTutorial,#toggleTutorialPermanent,#tutorialNext,#tutorialPrevious,#tutorialSkip,#manageUniversalRegistry,#exportUniversalRegistry,#manageEventPacks,#installEventPack,#removeEventPack,#manageNativeTexts,#importNativeTexts,#exportNativeTextsBackup,#clearNativeTexts,#manageStableTexts,#importStableTexts,#exportStableTexts,#clearStableTexts,#manageUnifiedCatalog44,#showEventDiagnostics,#backEventToolsMenu,#backFromEventDiagnostics,#backFromUnifiedCatalog44,#importUnifiedCatalog44,#manageUnifiedEvents,#manageEventLab,#importEventLab,#toggleEventLab,#exportEventDiagnostic,#importUnifiedEvents,#toggleUnifiedEvents,#resetUnifiedEvents,#policyGuideReplay,#policyGuideOpen,#policyGuideClose,#policyGuideCareJump,[data-open-equipment],#backToCraftDirective,#openPeopleNeeds,#goMainMenu,#openDeveloperSettings,#devAdvanceOrdinary,#devWaitForHarvest,#devAdvanceChain,#devOpenChainDecision,#devResetMenu,#devApplyResource,#devAddSeeds,#devAuthorizeSowing,#devSow,#devSaveSkills,[data-dev-botany],[data-dev-tech]');if(!t){if(!e.target.closest('#contextMenu'))closeMenu();return;}
+ document.addEventListener('click',async e=>{const t=e.target.closest('[data-ui-section],[data-trial-jump],[data-trial-defer],[data-trial-select],[data-trial-resume],[data-trial-abandon],#openSuspendedTrials,[data-resume-shelters],#cancelRelocatePreparation,[data-action],[data-open],[data-policy],[data-ration],[data-stock-release],[data-stock-open],[data-tab],[data-close],[data-feed],[data-event],[data-choice],[data-ack-discovery],[data-discovery-navigate],[data-hunt],[data-setting],[data-view-region],[data-exp-region],[data-exp-log],[data-work-tutorial],[data-attention],#ackExpedition,#continueExpedition,#startExpedition,#releaseExpeditionFood,#confirmRename,#confirmSettle,#confirmRelocate,#confirmTransfer,#exportBtn,#importBtn,#resetBtn,#confirmNewWorld,#originContinue,#readOrigin,#replayTutorial,#toggleTutorialPermanent,#tutorialNext,#tutorialPrevious,#tutorialSkip,#manageUniversalRegistry,#exportUniversalRegistry,#manageEventPacks,#installEventPack,#removeEventPack,#manageNativeTexts,#importNativeTexts,#exportNativeTextsBackup,#clearNativeTexts,#manageStableTexts,#importStableTexts,#exportStableTexts,#clearStableTexts,#manageUnifiedCatalog44,#showEventDiagnostics,#backEventToolsMenu,#backFromEventDiagnostics,#backFromUnifiedCatalog44,#importUnifiedCatalog44,#manageUnifiedEvents,#manageEventLab,#importEventLab,#toggleEventLab,#exportEventDiagnostic,#importUnifiedEvents,#toggleUnifiedEvents,#resetUnifiedEvents,#policyGuideReplay,#policyGuideOpen,#policyGuideClose,#policyGuideCareJump,[data-open-equipment],#backToCraftDirective,#openPeopleNeeds,#goMainMenu,#openDeveloperSettings,#devAdvanceOrdinary,#devWaitForHarvest,#devAdvanceChain,#devOpenChainDecision,#devResetMenu,#devApplyResource,#devAddSeeds,#devAuthorizeSowing,#devSow,#devSaveSkills,[data-dev-botany],[data-dev-tech]');if(!t){if(!e.target.closest('#contextMenu'))closeMenu();return;}
+   if(t.dataset.uiSection){ManagementOverview.open(t.dataset.uiSection);return;}
    if(t.id==='policyGuideReplay'){showPolicies(true);return;}
    if(t.id==='policyGuideOpen'){showPolicyGuide();return;}
    if(t.id==='policyGuideClose'){if(!NavigationRouter.backTo('policies'))showPolicies(ui.policiesGuided);return;}
@@ -544,7 +567,7 @@ const GameInitialization=(()=>{
  function present(){
   if(!S||state!=='ready')return;
   if(!bound){bind();initRegionLab();bound=true;}
-  if(innerWidth<=1050)document.querySelector('.workspace').classList.add('left-collapsed','right-collapsed');
+  ShellLayout.init();
   NavigationRouter.reset();PauseCoordinator.cancelResume();ui.pendingConsultation=false;ui.selected=Object.values(S.regions).find(r=>r.pop>0)?.id||'r1';
   const d=def(ui.selected);ui.zoom=1;ui.panX=550-d.cx;ui.panY=370-d.cy;
   document.getElementById('devBanner').hidden=!S.devMode;renderAll();refreshRegionLabSelect();

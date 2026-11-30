@@ -2,6 +2,8 @@
 
 > **Checkpoint candidato P01.4 FIX-02 — 30 novembre 2026.** Gate tecnico PASS sul commit `a7ae49bd024d71fb11bec7b990097976ebe10ca3`: [CI mirata](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/46425504394) P01.2 8/8, P01.3 8/8, P01.4 24/24 browser; [L4 canonica](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/46425504473) 39/39 PASS. [Rapporto](../docs/collaudi/UI-01-P01-4.md). Prossima tranche P01.5: fondazioni grafiche e riorganizzazione delle superfici. Restano aperti gate complessivo P01, collaudo manuale e compatibilità desktop; nessuna certificazione L1 o promozione a main. TEST-01 senza esclusioni.
 
+**P01.5A/B/C — candidata locale non certificata:** shell a due fasce, compressione e preferenze dei pannelli, contatori, panoramiche Comunità/Risorse e attività, superfici gestionali estese e consolidamento dei dialoghi narrativi e componenti interni scuri. [P01.5A](../docs/collaudi/UI-01-P01-5A.md) · [P01.5B](../docs/collaudi/UI-01-P01-5B.md) · [P01.5C](../docs/collaudi/UI-01-P01-5C.md). Build e contratti VM verificati localmente; pubblicazione, browser, L4 e manuale ancora aperti. Uniformazione completa, dati P02 e gate P01 non certificati.
+
 **Vincolo per P01.5:** partire dal checkpoint P01.4 certificato, preservare router, memoria transitoria fuori S, PauseCoordinator, Operations, SaveManager e guardie E11/D09; preferenze grafiche separate dalla partita. Applicare E01/E02/E09/E12 e F01–F06 secondo specifica e piano, senza anticipare dati P02 o meccaniche P03–P06. Nessun clic forzato o riduzione delle asserzioni; collaudi desktop e manuali ancora necessari.
 
 ## UI-01 — audit e piano approvati il 30 novembre 2026
