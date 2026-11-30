@@ -5,6 +5,7 @@ on:
     paths:
       - 'ModularizzazioneFase5/**'
       - '.github/workflows/verifica-fase5-modulare.yml'
+      - 'docs/collaudi/riferimento-cert.json'
   pull_request:
     paths:
       - 'ModularizzazioneFase5/**'
