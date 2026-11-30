@@ -172,14 +172,22 @@ const NavigationRouter={
  route(key,render,valid=()=>true){return {key,render,valid};},
  professionKnown(kind){return Object.hasOwn(S.priorities||{},kind)&&(kind==='produzione'?TechnologyEngine.known('evaporazione-sale'):kind==='coltivazione'?agricultureWorkAvailable():kind==='costruzione'||!!S.unlocked?.[kind]);},
  details(){const seen=new Map();return [...($(ui.modal==='navigation-map'?'regionContent':'modalContent')?.querySelectorAll?.('details')||[])].map(node=>{const base=node.id||node.dataset.directiveRegion||node.querySelector('summary')?.textContent?.trim()||'details';const n=seen.get(base)||0;seen.set(base,n+1);return {node,key:base+'#'+n};});},
- capture(){const map=ui.modal==='navigation-map';if(!this.current||(!map&&(ui.modal!=='action'||$('overlay').hidden)))return null;return {route:this.current,context:{selected:ui.selected,foodPreservationRegion:ui.foodPreservationRegion,storagePriorityRegion:ui.storagePriorityRegion,zoom:ui.zoom,panX:ui.panX,panY:ui.panY,drawer:$('regionDrawer')?.hidden===false},open:this.details().filter(x=>x.node.open).map(x=>x.key),scroll:(map?$('regionDrawer'):$('overlay').querySelector?.('.modal'))?.scrollTop||0};},
+ active(key){return !!this.current&&(key===undefined||this.current.key===key)&&(ui.modal==='navigation-map'||ui.modal==='action'&&!$('overlay').hidden);},
+ capture(){const map=ui.modal==='navigation-map';if(!this.active())return null;return {route:this.current,context:{selected:ui.selected,foodPreservationRegion:ui.foodPreservationRegion,storagePriorityRegion:ui.storagePriorityRegion,zoom:ui.zoom,panX:ui.panX,panY:ui.panY,drawer:$('regionDrawer')?.hidden===false},open:this.details().filter(x=>x.node.open).map(x=>x.key),scroll:(map?$('regionDrawer'):$('overlay').querySelector?.('.modal'))?.scrollTop||0};},
  withOrigin(fn){const previous=this.origin;this.origin=this.capture();try{return fn();}finally{this.origin=previous;}},
  prepare(route,kind){
   if(!['action','navigation-map'].includes(kind)||!route){this.reset(kind==='event'||kind==='report');return;}
-  if(!this.returning){this.interrupted=null;const frame=this.origin||this.capture();if(frame&&(frame.route.key!==route.key||this.origin&&['selected','foodPreservationRegion','storagePriorityRegion'].some(key=>frame.context[key]!==ui[key]))){this.history.push(frame);ui.policyGroupsOpen={};}else if(!frame){this.history=[];ui.policyGroupsOpen={};}}
+  if(!this.returning){
+   this.interrupted=null;
+   // A refresh of the active route is not a transition: avoid DOM and layout reads.
+   if(!this.origin&&this.active(route.key)){this.current=route;return;}
+   const frame=this.origin||this.capture();
+   if(frame&&(frame.route.key!==route.key||this.origin&&['selected','foodPreservationRegion','storagePriorityRegion'].some(key=>frame.context[key]!==ui[key]))){this.history.push(frame);ui.policyGroupsOpen={};}
+   else if(!frame){this.history=[];ui.policyGroupsOpen={};}
+  }
   this.current=route;
  },
- sync(){const b=$('navigationBack'),map=$('mapNavigationControls'),back=$('mapNavigationBack');if(b)b.hidden=!(this.current&&this.history.length&&ui.modal==='action'&&!$('overlay').hidden);if(map)map.hidden=!(this.current&&ui.modal==='navigation-map');if(back)back.hidden=!this.history.length;},
+ sync(){const setHidden=(node,hidden)=>{if(node&&node.hidden!==hidden)node.hidden=hidden;};setHidden($('navigationBack'),!(this.active()&&this.history.length&&ui.modal==='action'));setHidden($('mapNavigationControls'),!(this.current&&ui.modal==='navigation-map'));setHidden($('mapNavigationBack'),!this.history.length);},
  openMap(route,render){if(ui.reportOpen||S.pending&&!ui.pendingConsultation)return false;this.prepare(route,'navigation-map');ui.modal='navigation-map';pauseForInterface();$('overlay').hidden=true;render();closeMenu();this.sync();return true;},
  mapRegion(id){if(!(S.regions?.[id]?.known>0))return false;return this.openMap(this.route('territory',()=>this.mapRegion(ui.selected),context=>S.regions?.[context.selected]?.known>0),()=>showRegion(id));},
  globalDirective(kind){if(!this.professionKnown(kind))return false;return this.openMap(this.route('global:'+kind,()=>this.globalDirective(kind),()=>this.professionKnown(kind)),()=>{$('app').querySelector('.workspace').classList.remove('left-collapsed');document.querySelector('#globalPriorities [data-p="'+CSS.escape(kind)+'"]')?.scrollIntoView({block:'center'});});},

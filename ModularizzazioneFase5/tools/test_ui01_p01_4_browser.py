@@ -30,16 +30,28 @@ with sync_playwright() as pw:
           const events=structuredClone(S.unifiedCatalog),technologies=structuredClone(S.technologyCatalog);
           pause();S=baseState('excel');S.speed=0;S.origin.seen=true;S.unifiedCatalog=events;S.technologyCatalog=technologies;
           mainMenuHide();ui.modal=null;ui.reportOpen=false;ui.pendingConsultation=false;ui.decisionChainActive=false;ui.selected='r1';
-          PauseCoordinator.cancelResume();closeModal();renderAll();
+          PauseCoordinator.cancelResume();closeModal();
+          // Synthetic fixture: one extra sighted territory, before save/snapshots, identical for both builds.
+          const target=S.regions.r2;if(!target||target.known!==0)throw Error('fixture: expected unknown r2');
+          target.knowledge.territorio={level:1,progress:12,lastObserved:S.day,reliability:.50};
+          target.lastObserved=S.day;target.known=derivedKnownLevel(target);
+          if(target.known!==1||S.regions.r3.known!==0)throw Error('fixture: knowledge levels');
+          renderAll();
           S.feed.unshift({id:'p014-feed',type:'cronaca',title:'Memoria di collaudo',text:'Ricordo sintetico del campo.',region:'r1',day:S.day});
           if(!await saveAsync(true))throw Error('fixture save');renderAll();
         }''')
         return g
     def benchmark(g):
         return g.evaluate('''()=>{
-          const before=JSON.stringify(S),raw=SaveManager.readRaw(),t=performance.now();
-          for(let i=0;i<10;i++){showInfo('population');showInfo('food');closeModal();}
-          return {iterations:10,totalMs:performance.now()-t,stateUnchanged:before===JSON.stringify(S),rawUnchanged:raw===SaveManager.readRaw()};
+          const before=JSON.stringify(S),raw=SaveManager.readRaw(),samplesMs=[];
+          const batch=()=>{for(let i=0;i<10;i++){showInfo('population');showInfo('food');closeModal();}};
+          let stateUnchanged=true,rawUnchanged=true;
+          for(let round=0;round<6;round++){
+            const t=performance.now();batch();const elapsed=performance.now()-t;
+            if(round>0)samplesMs.push(elapsed); // One warm-up, five measured batches.
+            stateUnchanged=stateUnchanged&&before===JSON.stringify(S);rawUnchanged=rawUnchanged&&raw===SaveManager.readRaw();
+          }
+          return {iterations:10,warmupBatches:1,samplesMs,totalMs:[...samplesMs].sort((a,b)=>a-b)[2],stateUnchanged,rawUnchanged};
         }''')
     g=fresh('http://127.0.0.2/p013')
     old=benchmark(g)
@@ -55,12 +67,27 @@ with sync_playwright() as pw:
     check('real contextual control creates one route',g.evaluate("NavigationRouter.current.key==='policy-guide'&&NavigationRouter.history.length===1&&S.speed===0"))
     g.locator('#navigationBack').click()
     check('Back restores expanded group and no simulation writes',g.evaluate("NavigationRouter.current.key==='policies'&&$('policyStockSection').open&&JSON.stringify(S)===p014Before&&SaveManager.readRaw()===p014Raw"))
-    check('contextual destination changes and restores territory and scroll',g.evaluate('''()=>{
-      const target=Object.values(S.regions).find(r=>r.id!==ui.selected&&r.known>0);if(!target)return false;
-      const selected=ui.selected,m=$('overlay').querySelector('.modal');m.scrollTop=100;const old=m.scrollTop;
-      if(!ProjectCenter.navigate({destination:'population',region:target.id})||ui.selected!==target.id)return false;
-      return NavigationRouter.back()&&ui.selected===selected&&$('policyStockSection').open&&m.scrollTop===old&&JSON.stringify(S)===p014Before;
+    check('fixture contains a sighted second territory and an unknown third',g.evaluate("ui.selected==='r1'&&S.regions.r2.known===1&&S.regions.r3.known===0"))
+    check('unknown contextual territory is rejected without writes or route changes',g.evaluate('''()=>{
+      const current=NavigationRouter.current,depth=NavigationRouter.history.length;
+      return ProjectCenter.navigate({destination:'population',region:'r3'})===false&&ui.selected==='r1'&&NavigationRouter.current===current&&NavigationRouter.history.length===depth&&JSON.stringify(S)===p014Before&&SaveManager.readRaw()===p014Raw;
     }'''))
+    # Exercise genuine overflow, not a vacuous scrollTop=0 comparison.
+    for group_id in ['policyWoodAllocation','policyRationsSection','policyReserveStatus','policyCareSection']:
+        g.locator('#'+group_id+' > summary').click()
+    scroll=g.evaluate('''()=>{const m=$('overlay').querySelector('.modal');m.scrollTop=100;return {top:m.scrollTop,max:m.scrollHeight-m.clientHeight}}''')
+    print('UI01_P014_SCROLL_FIXTURE',json.dumps(scroll),flush=True)
+    check('policy fixture has nonzero scroll',scroll['top']>0 and scroll['max']>=scroll['top'])
+    g.evaluate('''()=>{window.p014RouteOrigin={selected:ui.selected,scroll:$('overlay').querySelector('.modal').scrollTop,open:[...document.querySelectorAll('.policy-group')].filter(n=>n.open).map(n=>n.id),depth:NavigationRouter.history.length};}''')
+    check('contextual destination accepts sighted territory',g.evaluate("ProjectCenter.navigate({destination:'population',region:'r2'})===true"))
+    check('contextual destination changes territory and pushes one frame',g.evaluate("ui.selected==='r2'&&NavigationRouter.current.key==='info:population'&&NavigationRouter.history.length===p014RouteOrigin.depth+1"))
+    check('contextual Back succeeds',g.evaluate("NavigationRouter.back()===true"))
+    restored=g.evaluate('''()=>({route:NavigationRouter.current.key,selected:ui.selected,scroll:$('overlay').querySelector('.modal').scrollTop,open:[...document.querySelectorAll('.policy-group')].filter(n=>n.open).map(n=>n.id),depth:NavigationRouter.history.length,expected:p014RouteOrigin,stateUnchanged:JSON.stringify(S)===p014Before,rawUnchanged:SaveManager.readRaw()===p014Raw})''')
+    print('UI01_P014_RESTORED',json.dumps(restored),flush=True)
+    check('Back restores previous route and territory',restored['route']=='policies' and restored['selected']==restored['expected']['selected'] and restored['depth']==restored['expected']['depth'])
+    check('Back restores all expanded groups',restored['open']==restored['expected']['open'] and 'policyStockSection' in restored['open'])
+    check('Back restores nonzero scroll',restored['scroll']==restored['expected']['scroll'] and restored['scroll']>0)
+    check('contextual round trip leaves state and storage unchanged',restored['stateUnchanged'] and restored['rawUnchanged'])
     g.locator('#closeModal').click();g.locator('#policiesBtn').click()
     check('X discards expansion memory; fresh opening is ordered',g.evaluate("NavigationRouter.history.length===0&&[...document.querySelectorAll('.policy-group')].every(x=>!x.open)"))
     # Confirm a real policy command, then navigate and return: data is not rolled back.

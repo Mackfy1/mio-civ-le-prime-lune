@@ -203,7 +203,8 @@ function storagePriorityPanel(){
 }
 function showPolicies(guided=false){
  ui.policyGroupsOpen??={};
- for(const group of document.querySelectorAll('.policy-hub > details.policy-group'))ui.policyGroupsOpen[group.id]=group.open;
+ // The hidden modal retains its DOM after X; only an active same-route refresh may reuse it.
+ if(NavigationRouter.active('policies')&&!NavigationRouter.returning)for(const group of document.querySelectorAll('.policy-hub > details.policy-group'))ui.policyGroupsOpen[group.id]=group.open;
  ui.policiesGuided=!!guided;
  const choices=POLICY.filter(([id])=>StockEngine.known(id)).map(([id,label])=>
   `<button class="policy ${S.policy===id?'on':''}" data-policy="${esc(id)}" aria-pressed="${S.policy===id}"><span class="radio-mark"></span><span><strong>${esc(label)}</strong><small style="display:block;font-size:11px;line-height:1.5;margin-top:4px">${esc(StockEngine.ruleText(id))}</small></span></button>`).join('');
@@ -297,7 +298,7 @@ function showPolicies(guided=false){
   group.append(summary,content);
   group.open=Object.hasOwn(ui.policyGroupsOpen,group.id)?ui.policyGroupsOpen[group.id]:false;
   section.replaceWith(group);
-  group.addEventListener('toggle',()=>{if(group.isConnected)ui.policyGroupsOpen[group.id]=group.open;});
+  group.addEventListener('toggle',()=>{if(group.isConnected&&NavigationRouter.active('policies'))ui.policyGroupsOpen[group.id]=group.open;});
  }
 
 }
