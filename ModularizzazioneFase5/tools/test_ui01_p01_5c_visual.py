@@ -4,7 +4,7 @@ from pathlib import Path
 import re
 from build import compile_html
 ROOT=Path(__file__).resolve().parents[1]
-css=(ROOT/'src/gioco/001-part.htmlfrag').read_text()
+css=(ROOT/'src/gioco/001-part.htmlfrag').read_text(encoding='utf-8')
 section=css.split('/* UI-01 P01.5C —',1)[1]
 tokens=dict(re.findall(r'(--ui-[\w-]+):\s*(#[\da-fA-F]{6})\b',css))
 def lum(hex_):
@@ -22,8 +22,17 @@ assert 'width:min(680px,96vw)' in section and 'var(--display)' in section
 assert '#overlay .modal .modal-choice span' in section and ':focus-visible' in section
 assert 'position:sticky' in section and '#navigationBack' in section
 assert '.map-area' not in section and '#worldSvg' not in section and '.region-drawer' not in section
-source=(ROOT/'src/gioco/runtime/176-tech_pie_colors.jsfrag').read_text()
+source=(ROOT/'src/gioco/runtime/176-tech_pie_colors.jsfrag').read_text(encoding='utf-8')
 assert source.count('class="ui-narrative-copy"')==1
 assert '${esc(ev.text)}' in source and 'data-choice="${i}"' in source
 _,data=compile_html();assert b'ui-narrative-copy' in data and b'UI-01 P01.5C' in data
 print('PASS scope, component tokens, escaped narrative markup, compiled CSS')
+
+# FINAL-GATE FIX-01 static guards (browser geometry remains mandatory).
+markup=(ROOT/'src/gioco/004-part.jsfrag').read_text(encoding='utf-8')
+assert markup.count('id="devBanner"')==1
+assert markup.index('id="gameTopbar"')<markup.index('id="devBanner"')<markup.index('<div class="workspace">')
+assert '#app>#devBanner{position:static' in css
+assert '#app .workspace>.map-area{grid-column:2;grid-row:1}' in css
+assert '#app .workspace.left-collapsed>.leftpanel,#app .workspace.right-collapsed>.rightpanel{display:none}' in css
+print('PASS FIX-01 structural guards: DEV in flow, explicit grid columns and collapsed items')

@@ -6891,7 +6891,7 @@
         "compiled_candidate_signal": true,
         "python_syntax_error": null
       },
-      "source_sha256": "4dad2e1c3abc262728c5cebf47d106983c52eb5b5932bf41f43dda158a9559bd"
+      "source_sha256": "1f87bdbcd4c240abf1ab4c838ed573d1054d933ce40b690b29c5ecf4ddb29e2b"
     },
     {
       "id": "fase5.test_ui01_p01_5a_layout",
@@ -7155,7 +7155,7 @@
         "compiled_candidate_signal": true,
         "python_syntax_error": null
       },
-      "source_sha256": "6f6d7d16cc451e5e6b438b20d01f83d8f0e19be5be052e51aa40060546a0fb86",
+      "source_sha256": "93c9d0cd944cbf141ae2e9c579b9ade32208aaaa58957c76b063bd3fb139e074",
       "workflow_evidence": [
         {
           "workflow": ".github/workflows/collaudo-ui01-p01-2.yml",

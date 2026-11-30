@@ -3,7 +3,7 @@
   "source_of_truth": "Gioco/MioCiv_Le_Prime_Lune_Fase5_DEFINITIVO_2026-11-02.html",
   "official_sha256": "c02e340d3ea946af86a7eba1469ac559b8d417f656458b4339811fb9d86e07ee",
   "bytes": 3072645,
-  "output": "dist/MioCiv_UI01_P01_5C_CANDIDATO.html",
+  "output": "dist/MioCiv_UI01_P01_FINAL_FIX01_CANDIDATO.html",
   "parts": [
     "src/00-shell.htmlpart",
     "src/00-style.htmlpart",
@@ -288,10 +288,10 @@
     "src/05-script.htmlpart",
     "src/99-shell.htmlpart"
   ],
-  "release_sha256": "a46ab79721e84fc42e5644b38ac467afb876fd2ee028cae4d3d4aa46f3ca3d92",
-  "release_bytes": 3617220,
-  "release_status": "UI-01 P01.5C — candidata locale, gate aperto.",
-  "release_note": "P01.5A+B+C: consolidamento grafico dei dialoghi e componenti, nessuna nuova meccanica o dato P02. Collaudi browser e manuali aperti.",
+  "release_sha256": "8969b4faab5bdf19490f9e71be9d4df65548d51e7219d2926fcac9c182e11ce4",
+  "release_bytes": 3618046,
+  "release_status": "UI-01 P01 FINAL-GATE FIX-01 — candidata, gate aperto.",
+  "release_note": "Correzione geometria pannelli desktop e sovrapposizione banner DEV; collaudi browser e L4 da ripetere. Nessuna nuova meccanica o dato P02.",
   "release_serialization": "html-safe-unicode",
   "base_release_sha256": "b5a963968114d80fff487d00ad3fd702078cd9063ba3a41469169d3741b4c49b",
   "release_official_path": "Gioco/MioCiv_Le_Prime_Lune_RICERCA03_DEFINITIVO_2026-11-27.html",
