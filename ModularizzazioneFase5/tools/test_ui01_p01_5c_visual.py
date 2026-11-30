@@ -41,3 +41,22 @@ print('PASS FIX-01 structural guards: DEV in flow, explicit grid columns and col
 assert '#overlay .modal #modalContent :is(.belief-narrative p,.ui-narrative-copy,.expedition-narrative-lead p,.region-story)' in section
 assert '#overlay .modal :is(.belief-narrative p,.ui-narrative-copy,.expedition-narrative-lead p,.region-story)' not in section
 print('PASS FIX-02 scoped narrative precedence guard')
+
+# FIX-03: dark tokens remain intact; parchment tokens measured independently.
+paper=dict(re.findall(r'(--paper-[\w-]+):\s*(#[\da-fA-F]{6})\b',css))
+for fg in ('text','muted','accent-text','warning','critical','positive','focus'):
+    for bg in ('bg','panel','secondary'):
+        x,y=sorted((lum(paper['--paper-'+fg]),lum(paper['--paper-'+bg])))
+        contrast=(y+.05)/(x+.05);assert contrast>=4.5,(fg,bg,contrast)
+        print(f'PASS parchment contrast {fg} / {bg}: {contrast:.2f}:1')
+x,y=sorted((lum(paper['--paper-bg']),lum(paper['--paper-accent'])))
+assert (y+.05)/(x+.05)>=4.5
+assert '.modal:has(.ui-narrative-marker)' in css and 'color-scheme:light' in css
+assert markup.count('class="ui-toolbar-macros"')==1
+assert 'grid-template-columns:minmax(max-content,1fr) max-content minmax(max-content,1fr)' in css
+runtime=(ROOT/'src/gioco/runtime/174-livestockacquisitiond.jsfrag').read_text(encoding='utf-8')
+assert "['event','report','origin'].includes(kind)" in runtime
+assert "['cronaca','decisioni'].includes(f.type)" in runtime
+runtime=(ROOT/'src/gioco/runtime/188-metricsengine.jsfrag').read_text(encoding='utf-8')
+assert 'ui-management-marker ui-dev-marker' in runtime and 'data-dev-section' in runtime
+print('PASS FIX-03 contrast and scoped markup guards')

@@ -645,3 +645,38 @@ body:has(#gameInfoRow[hidden]) #overlay:has(.ui-management-marker){top:51px}
 #overlay .modal :is(button,input,select):disabled{opacity:.55;cursor:not-allowed}
 #overlay .modal :is(pre,code){overflow-wrap:anywhere;white-space:pre-wrap}
 @media(max-height:760px){#overlay:not(:has(.ui-management-marker)){padding:10px}#overlay:not(:has(.ui-management-marker))>.modal{max-height:calc(100dvh - 20px);padding:16px 22px}}
+
+/* UI-01 P01 FINAL-GATE FIX-03 — manual MA-01/02/03, F01 revised. */
+#gameTopbar .top-actions{display:grid;grid-template-columns:minmax(max-content,1fr) max-content minmax(max-content,1fr);align-items:center;justify-items:stretch}
+#gameTopbar .ui-toolbar-side,#gameTopbar .ui-toolbar-macros{display:flex;align-items:center;gap:6px;min-width:0}
+#gameTopbar .ui-toolbar-left{justify-content:flex-start}
+#gameTopbar .ui-toolbar-right{justify-content:flex-end}
+#gameTopbar .ui-toolbar-macros{justify-content:center}
+#gameTopbar .ui-toolbar-macros .society-nav{display:inline-flex;align-items:center;justify-content:center;height:37px;min-height:37px;padding:0 12px;line-height:1.2}
+#gameTopbar .ui-toolbar-macros :is(.society-nav-icon,.society-nav-label){display:inline-flex;align-items:center;line-height:1}
+#gameTopbar .ui-toolbar-right .panel-right-toggle{margin-left:0}
+@media(max-width:1050px){#gameTopbar .top-actions{grid-template-columns:max-content max-content max-content;justify-content:start}#gameTopbar .ui-toolbar-macros .society-nav{padding:0 8px}}
+/* DEV remains a single action surface; all existing controls remain in the DOM. */
+#overlay .modal:has(.ui-dev-marker){padding-top:20px}
+#overlay .ui-dev-context{border-left:3px solid var(--ui-warning);padding:8px 12px;background:var(--ui-bg)}
+#overlay .ui-dev-layout{display:grid;grid-template-columns:minmax(160px,210px) minmax(0,1fr);gap:24px;align-items:start}
+#overlay .ui-dev-nav{position:sticky;top:48px;display:grid;gap:6px;align-self:start;background:var(--ui-panel);padding:4px 0;z-index:2}
+#overlay .ui-dev-nav button{width:100%;text-align:left;min-height:38px;margin:0;padding:8px 10px}
+#overlay .ui-dev-content{min-width:0;display:grid;gap:16px;align-content:start}
+#overlay .ui-dev-section{min-width:0;border:1px solid var(--ui-rule);border-radius:6px;padding:16px;scroll-margin-top:52px;background:var(--ui-bg)}
+#overlay .ui-dev-section h3{margin:0 0 12px;color:var(--ui-accent-text)}
+#overlay .ui-dev-section .notice{margin:0;padding:0;border:0;background:transparent}
+#overlay .ui-dev-section .check-row{gap:12px;align-items:center}
+#overlay .ui-dev-section .check-row small{color:var(--ui-muted)}
+#overlay .ui-dev-section :is(.btn-main,.btn-outline){width:auto;max-width:100%;margin:4px 8px 4px 0;min-height:40px}
+#overlay .ui-dev-section :is(input,select){max-width:100%}
+#overlay .ui-dev-section label{display:block;margin:10px 0 4px}
+#overlay .ui-dev-skill-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px 16px}
+#overlay .ui-dev-footer{padding:0 0 12px}
+#overlay .ui-dev-footer button{width:auto}
+@media(max-width:760px){#overlay .ui-dev-layout{grid-template-columns:minmax(0,1fr);gap:12px}#overlay .ui-dev-nav{position:static;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
+/* The approved parchment exception is semantic, not a second game theme. */
+:root{--paper-bg:#f8f1df;--paper-panel:#f0e8d6;--paper-secondary:#e4d7bd;--paper-text:#243d33;--paper-muted:#45594b;--paper-accent:#76552e;--paper-accent-text:#70502d;--paper-warning:#85441c;--paper-critical:#8b302b;--paper-positive:#365d37;--paper-focus:#785119;--paper-border:#a2906c;--paper-rule:#baac90}
+#overlay .modal:has(.ui-narrative-marker){--ui-bg:var(--paper-bg);--ui-panel:var(--paper-panel);--ui-secondary:var(--paper-secondary);--ui-text:var(--paper-text);--ui-muted:var(--paper-muted);--ui-accent:var(--paper-accent);--ui-accent-text:var(--paper-accent-text);--ui-warning:var(--paper-warning);--ui-critical:var(--paper-critical);--ui-positive:var(--paper-positive);--ui-focus:var(--paper-focus);--ui-border:var(--paper-border);--ui-rule:var(--paper-rule);color-scheme:light}
+#overlay .modal:has(.ui-narrative-marker) .btn-main:hover{background:#654521;color:var(--paper-bg)}
+#overlay .modal:has(.ui-narrative-marker) .choice-tech{color:var(--paper-muted)!important}

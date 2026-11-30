@@ -197,7 +197,7 @@ La tabella non sostituisce i contratti integrali. Ogni caso va eseguito sul comp
 - TA10: riepilogo territoriale, confronto due territori/periodi, compatibilità, lacune, critiche locali e fondazione/abbandono.
 - TA11: grafici prevalentemente statici, leggibilità desktop, navigazione/pausa, niente mutazioni o funzioni avanzate implicite.
 - TA12: contratto STAT per metriche attuali/future, riuso, prestazioni e persistenza.
-- TF01: palette scura uniforme anche in eventi/memorie, mappa distinta, contrasto e significato dei colori, nessun tema per macrosezione/epoca.
+- TF01: palette gestionale scura, pergamena per eventi, decisioni, scoperte e resoconti narrativi (revisione F01 approvata al manuale P01), mappa distinta, contrasto e significato dei colori, nessun tema per macrosezione/epoca.
 - TF02: tipografia ibrida, gerarchia, leggibilità, accenti, unità e formattazione numerica senza mutare calcoli.
 - TF03: controlli/icone/stati condivisi, focus e tastiera, espansioni, priorità 0/ereditarietà/ripristino, visibilità, conferma unica e protezioni.
 - TF04: densità secondo funzione, raggruppamenti e spaziature, scorrimento indipendente, riepiloghi e criticità, comandi raggiungibili.

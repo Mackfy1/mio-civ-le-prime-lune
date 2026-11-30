@@ -221,7 +221,7 @@ const NavigationRouter={
  }
 };
 function managementSurface(kind,key){return kind==='action'&&typeof key==='string'&&(/^(overview:(community|resources)|info:(population|food|materials|morale)|needs|work|society|policies|custom|expeditions|suspended-trials|equipment)$/.test(key)||/^(projects:|directive:|legacy:|exp-log:|exp-region:)/.test(key));}
-function openModal(inner,kind='action',route=null){if(S?.pending&&ui.modal==='event'&&kind!=='event'){if(!PauseCoordinator.mandatory())return;ui.pendingConsultation=true;}if(ui.reportOpen&&kind!=='report')return;NavigationRouter.prepare(route,kind);ui.modal=kind;pauseForInterface();$('modalContent').innerHTML=(managementSurface(kind,route?.key)?'<span class="ui-management-marker" hidden></span>':'')+inner;$('overlay').hidden=false;if(kind==='action')$('closeModal').hidden=false;closeMenu();NavigationRouter.sync()}
+function openModal(inner,kind='action',route=null){if(S?.pending&&ui.modal==='event'&&kind!=='event'){if(!PauseCoordinator.mandatory())return;ui.pendingConsultation=true;}if(ui.reportOpen&&kind!=='report')return;NavigationRouter.prepare(route,kind);ui.modal=kind;pauseForInterface();$('modalContent').innerHTML=(managementSurface(kind,route?.key)?'<span class="ui-management-marker" hidden></span>':'')+(['event','report','origin'].includes(kind)?'<span class="ui-narrative-marker" hidden></span>':'')+inner;$('overlay').hidden=false;if(kind==='action')$('closeModal').hidden=false;closeMenu();NavigationRouter.sync()}
 function pauseForNarrativeModal(){pauseForInterface();}
 function resumeAfterNarrativeModal(lease=null){if(NavigationRouter.restoreInterrupted())return false;return PauseCoordinator.resume(lease);}
 function closeModal(lease=null){
@@ -375,7 +375,7 @@ function showFeedEvent(id){
  const expeditionNarrative=f.expeditionData?`<div class="expedition-narrative-lead"><p>${esc(expeditionNarrativeSummary({region:f.expeditionRegion||f.region},f.expeditionData))}</p></div>`:'';
  const demographicReport=(S.demographyReports||[]).find(r=>r.feedId===f.id)||(f.title==='La vita segue il suo corso'?(S.demographyReports||[]).findLast(r=>r.endDay===f.day):null),demographyDetails=demographicReportDetails(demographicReport);
  const body=`<div class="region-data"><span>Quando</span><strong>${esc(dateText(f.day))}</strong></div>${location}<div class="modal-rule"></div>${expeditionNarrative||`<p>${esc(chronicleText(f.text))}</p>`}${demographyDetails}${choice}${action}<div class="modal-actions">${regionButton}<button class="btn-main" data-close="1">Chiudi</button></div>`;
- openModal(modalShell(labels[f.type]||'MEMORIA',f.title,body),'action',NavigationRouter.route('feed:'+id,()=>showFeedEvent(id),()=>S.feed.some(x=>x.id===id)));
+ openModal(modalShell(labels[f.type]||'MEMORIA',f.title,(['cronaca','decisioni'].includes(f.type)?'<span class="ui-narrative-marker" hidden></span>':'')+body),'action',NavigationRouter.route('feed:'+id,()=>showFeedEvent(id),()=>S.feed.some(x=>x.id===id)));
 }
 function openRegionFromEvent(id){
  if(!id||!reg(id)||reg(id).known<=0)return;
