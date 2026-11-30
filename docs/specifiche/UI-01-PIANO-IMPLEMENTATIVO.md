@@ -5,6 +5,10 @@
 
 **Proposta per approvazione**, base `7bd8abf`, design `f95d9b4`. Nessun codice prodotto. Le decisioni approvate non vengono riaperte; le attribuzioni di pacchetto e le procedure sono proposte tecniche. I riferimenti numerici indicano `src/gioco/runtime/NNN-*.jsfrag`; percorso base `ModularizzazioneFase5/`. I collaudi di candidata sono tutti DA ESEGUIRE.
 
+**P01 — GATE DI PACCHETTO PASS, 30 novembre 2026.** Candidata certificata per il perimetro P01: `eaf670c7e6121e99c9b33f4179fce96fe2c9a1a5`. [CI mirata](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/46466113836) 365/365 (8+8+24+121+77+127), zero page errors; [L4 canonica](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/46466113849) 39/39 PASS, 800,274 s netti, nessuna esclusione. Collaudo manuale riferito dal giocatore FIX-02 33/33 e finale FIX-05 10/10, nessuna osservazione finale; MA-01–MA-04 chiuse. La revisione F01 conserva gestionali/DEV scuri e narrazione in pergamena. P02 è il prossimo pacchetto autorizzato dal gate, non ancora implementato. Conservare router, memoria transitoria, pausa, guardie operative, modalità indipendenti, salvataggi e motori. Non equivale a certificazione globale UI-01, L1 o promozione main; main resta `7bd8abf65f88648c9b97aefebe170268668eb05d`.
+
+[Rapporto conclusivo e matrice delle evidenze P01](../collaudi/UI-01-P01-5C.md#chiusura-gate-di-pacchetto-p01--30-novembre-2026). I checkpoint precedenti sono storici.
+
 ## 1. Pacchetti e gate
 
 Sequenza P01 → P02 → P03 → P04 → P05 → P06. Le responsabilità trasversali compaiono in più pacchetti; ciascuna decisione ha un gate finale e non viene certificata soltanto perché un componente di base è disponibile. P01 può essere progettato tecnicamente senza risolvere Q01/Q02, ma nessuna implementazione prima di approvazione del piano. P03 necessita delle due risoluzioni operative.
