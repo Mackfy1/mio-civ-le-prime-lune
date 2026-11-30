@@ -42,12 +42,12 @@ const SuspendedTrials={
   else next.suspendedTrials.push(row);
   next.pending=null;EventLab.promoteInformation(next);
   if(!(yield {state:next,operation:'trial'}))return false;
-  S=next;ui.previousSpeed=null;ui.modal=null;$('closeModal').hidden=false;$('overlay').hidden=true;renderAll();
+  S=next;PauseCoordinator.cancelResume();ui.pendingConsultation=false;ui.modal=null;$('closeModal').hidden=false;$('overlay').hidden=true;renderAll();
   if(S.pending)modalEvent();
   announce('Decisione «'+row.label+'» rinviata. È disponibile in Progetti → Prove in sospeso.');return true;
  },
  show(){
-  const rows=this.rows();let h='<p>Le decisioni tecnologiche riaprono tutte le opzioni. Le risorse e gli effetti vengono verificati nuovamente al momento dell’esecuzione.</p>';
+  const rows=Array.isArray(S.suspendedTrials)?S.suspendedTrials:[];let h='<p>Le decisioni tecnologiche riaprono tutte le opzioni. Le risorse e gli effetti vengono verificati nuovamente al momento dell’esecuzione.</p>';
   h+=rows.map((x,i)=>{
    const e=S.unifiedCatalog?.events?.find(v=>v.id===x.eventId&&v.mode==='registry');
    const valid=e?.projectCategory==='technology'||e?.choices?.some(c=>c.id===x.choiceId);

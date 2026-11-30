@@ -36,6 +36,7 @@ const modal=read('176-tech_pie_colors.jsfrag');
 const ackSource=modal.slice(modal.indexOf('function* acknowledgeDiscoveryFlow'),modal.indexOf('function resolveEvent('));
 const nodes={overlay:{},closeModal:{}},routes=[],speeds=[];
 Object.assign(g,{ui:{previousSpeed:2},SaveManager:{status:()=>({blocked:false})},EventLab:{informationValid:()=>true,promoteInformation:state=>{state.pending=state.eventLab.informationQueue.shift()||null;}},EventSchedule59:{done:r=>({...r,status:'done'})},renderAll:()=>{},modalEvent:()=>{},setSpeed:v=>speeds.push(v),$:id=>nodes[id],announce:()=>{}});
+const temporal=read('189-eventactivationinspectorfix4.jsfrag');g.Operations={status:()=>({stopRequested:false})};vm.runInContext(temporal.slice(temporal.indexOf('const PauseCoordinator={'),temporal.indexOf('function animateAuto(')),g);
 vm.runInContext(ackSource+'\nthis.ack=acknowledgeDiscoveryFlow;',g);
 const navigate=pc.navigate;pc.navigate=(route,highlight)=>{routes.push({route,highlight});g.ui.modal='test-destination';return true;};
 const pending=id=>({kind:'registry-discovery',eventId:id,occurrenceKey:id,ledgerId:id});
@@ -54,6 +55,7 @@ const x={structuredClone,document:{getElementById:()=>({textContent:'{}'})},Even
  TechnologyEngine:{known:()=>false},UnifiedConditionBridge511:{observe:c=>({pass:c.value==='hearth'}),readGame:()=>{}},
  SaveManager:{status:()=>({blocked:false})},ui:{},$:()=>({}),renderAll:()=>{},modalEvent:()=>{},closeModal:()=>{},announce:()=>{}};
 vm.createContext(x);
+vm.runInContext(temporal.slice(temporal.indexOf('const PauseCoordinator={'),temporal.indexOf('function animateAuto(')),x);
 const obj=(file,name)=>{const s=read(file),i=s.indexOf('const '+name+'=');return s.slice(i,s.indexOf('\n};',i)+3);};
 vm.runInContext(obj('134-eventschedule59.jsfrag','EventSchedule59')+'\n'+obj('058-technologyattemptengine.jsfrag','TechnologyAttemptEngine')+'\n'+obj('163-eventlab.jsfrag','EventLab')+'\n'+obj('197-suspendedtrials.jsfrag','SuspendedTrials')+'\nthis.lab=EventLab;this.engine=TechnologyAttemptEngine;this.suspend=SuspendedTrials;',x);
 x.lab.institutionPilotReady=()=>false;

@@ -529,8 +529,7 @@ function modalEvent(){
  if(S.pending.kind==='registry-discovery'){
   const ev=EventLab.event(S.pending);
   if(!ev){console.error('[MioCiv] Scoperta pendente non visualizzabile',S.pending);pauseForInterface();return;}
-  if(ui.previousSpeed===null)ui.previousSpeed=S.speed;
-  ui.resumeOnClose=false;pauseForInterface();$('closeModal').hidden=true;
+  pauseForInterface();ui.pendingConsultation=false;$('closeModal').hidden=true;
   const narrative=String(ev.text).split(/\n\s*\n/).map(t=>`<p>${esc(t)}</p>`).join('');
   const observation=S.pending.information?.delivery==='chronicle'||S.pending.eventId==='agri-germinazione-osservata';
   const kicker=observation?'OSSERVAZIONE · EVOLUZIONE TECNOLOGICA':['salatura-alimenti-esito','sale-residuo-prove'].includes(S.pending.eventId)?'IL RISULTATO DELLA PROVA':'UNA SCOPERTA DEL POPOLO';
@@ -544,13 +543,12 @@ function modalEvent(){
  if(!ev||!Array.isArray(ev.choices)||ev.choices.length===0){
   // La decisione resta bloccante: mai eliminarla o scegliere arbitrariamente.
   // Mostrare sempre lo stato anomalo, invece di lasciare il gioco fermo in silenzio.
-  if(ui.previousSpeed===null)ui.previousSpeed=S.speed;
-  ui.resumeOnClose=false;pauseForInterface();
+  pauseForInterface();
   const pendingInfo={kind:S.pending.kind||null,eventId:S.pending.eventId||null,regionId:S.pending.regionId||null,day:S.day};
   const details=esc(JSON.stringify(pendingInfo));
   const errorText=presentationError?`<p class="option-desc">Errore: ${esc(String(presentationError.message||presentationError))}</p>`:'';
   const body=`<p>Una decisione obbligatoria è stata registrata ma il suo contenuto o le sue opzioni non sono disponibili. La simulazione resta correttamente in pausa, senza applicare scelte automatiche.</p><div class="notice"><strong>Riferimento diagnostico:</strong> ${details}</div>${errorText}<p>Riporta questo riferimento per correggere l'evento o il suo adattatore. La decisione originale non è stata modificata.</p><div class="modal-actions"><button type="button" class="btn-main" id="copyBlockedDecisionDiagnostics">Copia diagnostica</button></div>`;
-  ui.modal='event';$('closeModal').hidden=true;
+  ui.modal='event';ui.pendingConsultation=false;$('closeModal').hidden=!PauseCoordinator.mandatory();
   $('modalContent').innerHTML=modalShell('ERRORE · DECISIONE OBBLIGATORIA','Decisione non visualizzabile',body);
   $('overlay').hidden=false;
   return;
@@ -558,11 +556,9 @@ function modalEvent(){
  // Una finestra gia' chiusa non puo' trattenere una decisione obbligatoria.
  if(ui.modal&&ui.modal!=='event'&&$('overlay').hidden)ui.modal=null;
  if(ui.modal&&ui.modal!=='event'){
-  if(ui.previousSpeed===null)ui.previousSpeed=S.speed;
-  ui.resumeOnClose=false;pauseForInterface();announce('È richiesta una decisione. Verrà mostrata dopo la finestra corrente.');return;
+  pauseForInterface();announce('È richiesta una decisione. Verrà mostrata dopo la finestra corrente.');return;
  }
- if(ui.previousSpeed===null)ui.previousSpeed=S.speed;
- ui.resumeOnClose=false;pauseForInterface();$('closeModal').hidden=true;
+ pauseForInterface();ui.pendingConsultation=false;$('closeModal').hidden=!PauseCoordinator.mandatory();
  const kicker=S.pending.kind==='registry-lab'?'DECISIONE · LABORATORIO ATLANTE':S.pending.kind==='atlas'?'DECISIONE · ATLANTE DEGLI EVENTI':S.pending.kind==='social'?(['first-voice','institution-selection','beyond-visible','first-pact','one-and-many','the-way-of-force','beyond-our-borders','weight-of-traditions','tradition-focus','stock-first-memory','food-rights'].includes(S.pending.eventId)?'DECISIONE FORMATIVA · LE PRIME LUNE':'QUESTIONE SOCIALE · LE PRIME LUNE'):S.pending.kind==='predator-incident'?'PERICOLO REALE · LA COMUNITÀ' :S.pending.kind==='expedition'?'DECISIONE OBBLIGATORIA · SPEDIZIONE':S.pending.kind==='abandoned-return'?'DECISIONE OBBLIGATORIA · RITORNO AL CAMPO':'UNA DECISIONE DELLA COMUNITÀ';
  const location=expeditionEventLocationMarkup(S.pending);
  const spiritual=S.pending.kind==='predator-incident'||S.pending.kind==='social'&&['institution-selection','beyond-visible','first-pact','one-and-many','the-way-of-force','beyond-our-borders','weight-of-traditions','tradition-focus','stock-first-memory','food-rights'].includes(S.pending.eventId);
@@ -597,10 +593,9 @@ function* acknowledgeDiscoveryFlow(lease=null,navigation=null){if(SaveManager.st
  S=next;
  ui.discoveryNavigation=null;
  if(S.pending){if(route&&S.pending.kind==='registry-discovery')ui.discoveryNavigation={route,nextKey:S.pending.occurrenceKey};renderAll();modalEvent();return true;}
- const speed=ui.previousSpeed??0;ui.previousSpeed=null;
- ui.modal=null;$('overlay').hidden=true;$('closeModal').hidden=false;renderAll();
- if(route&&ProjectCenter.navigate(route,true)){if(speed>0&&ui.modal){ui.previousSpeed=speed;ui.resumeOnClose=true;}else if(speed>0)setSpeed(speed,lease);return true;}
- if(speed>0)setSpeed(speed,lease);
+ ui.modal=null;ui.pendingConsultation=false;$('overlay').hidden=true;$('closeModal').hidden=false;renderAll();
+ if(route)ProjectCenter.navigate(route,true);
+ if(S.expeditionReports?.length)showExpeditionReport();else PauseCoordinator.resume(lease);
  return true;
 }
 function resolveEvent(i,lease=null){return PersistenceFlow.sync(resolveEventFlow(i,lease));}
@@ -626,8 +621,7 @@ function* resolveEventFlow(i,lease=null){if(SaveManager.status().blocked)return 
   if(SaveManager.status().blocked)return false;
   // Effetto, cronaca, ledger e promozione dell'eventuale annuncio sono nella stessa scrittura.
   if(S.pending){renderAll();modalEvent();return;}
-  const speed=ui.previousSpeed??0;ui.previousSpeed=null;
-  $('closeModal').hidden=false;ui.modal=null;$('overlay').hidden=true;renderAll();
+  $('closeModal').hidden=false;ui.modal=null;ui.pendingConsultation=false;$('overlay').hidden=true;renderAll();
   if(ev.id==='semi-dimenticati'&&ch[2]==='sperimentare'){
     // Lo sblocco dell'esperimento e' gia' stato salvato dall'Atlante.
     // Apriamo il pannello originale senza creare una seconda interfaccia.
@@ -636,28 +630,27 @@ function* resolveEventFlow(i,lease=null){if(SaveManager.status().blocked)return 
     announce('Scegli dove seminare e quale specie utilizzare: la prova richiede lavoro reale.');
     return;
   }
-  if(speed>0)setSpeed(speed,lease);
+  if(S.expeditionReports?.length)showExpeditionReport();else PauseCoordinator.resume(lease);
   announce('Evento del laboratorio completato e salvato (una sola applicazione).');return;
  }
  const pending=outcome.pending;
  const decisionEntry=S.feed.find(f=>f.type==='decisioni'&&f.title===ev.title&&!f.choice);
  if(pending.kind!=='expedition'){if(decisionEntry){decisionEntry.choice=ch[0];decisionEntry.text=`Scelta del giocatore: ${ch[0]}.`;decisionEntry.action=pending.socialResult||ch[1]||null;decisionEntry.resolvedDay=S.day;}
  else note('decisioni',ev.title,`Scelta del giocatore: ${ch[0]}.`,null,pending.socialResult||ch[1]||null);}
- const resumeSpeed=ui.previousSpeed??0; S.pending=null;
+ S.pending=null;
  if(pending.kind==='social'&&pending.eventId==='first-voice'&&S.social?.institution?.id&&!S.social?.formative?.institutionSelection){
   S.pending={kind:'social',eventId:'institution-selection',institutionId:S.social.institution.id};
   note('decisioni','Il riconoscimento delle guide','La comunità deve scegliere come riconoscere una guida.');
   // La seconda decisione è consecutiva: al termine deve poter riprendere la velocità precedente.
-  if(resumeSpeed>0)ui.previousSpeed=resumeSpeed;
-  if(!(yield {state:S,operation:'native-consecutive'}))return false;ui.previousSpeed=resumeSpeed>0?resumeSpeed:null;renderAll();modalEvent();announce('L’istituzione è stata scelta. Ora stabilisci come riconoscerne le guide.');return;
+  if(!(yield {state:S,operation:'native-consecutive'}))return false;renderAll();modalEvent();announce('L’istituzione è stata scelta. Ora stabilisci come riconoscerne le guide.');return;
  }
  if(pending.kind==='social'&&pending.eventId==='stock-first-memory'){
   // Il secondo passaggio del tutorial è il pannello effettivo delle Politiche.
   // La partita resta in pausa finché il giocatore non ha letto la schermata.
-  if(!(yield {state:S,operation:'native-policy-tutorial'}))return false;ui.previousSpeed=null;renderAll();showPolicies(true);
+  if(!(yield {state:S,operation:'native-policy-tutorial'}))return false;ui.modal=null;ui.pendingConsultation=false;renderAll();showPolicies(true);
   announce('Tutte le politiche delle scorte sono disponibili. Esamina anche «Cure per tutti».');return;
  }
-  const afterExp=pending.kind==='expedition'?S.expeditions.find(e=>e.id===pending.expeditionId):null;if(afterExp&&afterExp.survivors<=0){resolveExpedition(afterExp);S.expeditions=S.expeditions.filter(x=>x.id!==afterExp.id);}activateNextReturnDecision();if(!(yield {state:S,operation:'native-decision'}))return false;ui.previousSpeed=null;$('closeModal').hidden=false;ui.modal=null;$('overlay').hidden=true;renderAll();if(S.expeditionReports.length)showExpeditionReport();else if(!S.pending&&resumeSpeed>0)setSpeed(resumeSpeed,lease);announce(S.speed>0?'La decisione è stata presa. Il tempo riprende alla velocità precedente.':'La decisione è stata presa. La partita resta in pausa.');
+  const afterExp=pending.kind==='expedition'?S.expeditions.find(e=>e.id===pending.expeditionId):null;if(afterExp&&afterExp.survivors<=0){resolveExpedition(afterExp);S.expeditions=S.expeditions.filter(x=>x.id!==afterExp.id);}activateNextReturnDecision();if(!(yield {state:S,operation:'native-decision'}))return false;$('closeModal').hidden=false;ui.modal=null;ui.pendingConsultation=false;$('overlay').hidden=true;renderAll();if(S.expeditionReports.length)showExpeditionReport();else if(S.pending)modalEvent();else PauseCoordinator.resume(lease);announce(S.speed>0?'La decisione è stata presa. Il tempo riprende alla velocità precedente.':'La decisione è stata presa. La partita resta in pausa.');
 }
 
 function expeditionMax(from){

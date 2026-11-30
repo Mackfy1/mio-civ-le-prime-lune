@@ -121,6 +121,8 @@ function verify(ok,message){assert(ok,message);assertions++;}
   Object.assign(eventLab,vm.runInContext('({'+eventSource.slice(reviewFirst,reviewLast)+'})',ctx));
   assert.equal(eventLab.resultReviewTechnology(event),null,'fixture decision is not a review result');
   assert.equal(eventLab.resultInformationOnly(event,pending),false,'ordinary deferrable decision');
+  const pauseSource=fs.readFileSync(path.join(dirname,'189-eventactivationinspectorfix4.jsfrag'),'utf8');
+  vm.runInContext(pauseSource.slice(pauseSource.indexOf('const PauseCoordinator={'),pauseSource.indexOf('function animateAuto(')),ctx);
   const suspended=load(ctx,'197-suspendedtrials.jsfrag','SuspendedTrials');
   const project=load(ctx,'198-projectcenter.jsfrag','ProjectCenter');
   ctx.S.activeProjects=[{...pending}];ctx.S.pending=null;

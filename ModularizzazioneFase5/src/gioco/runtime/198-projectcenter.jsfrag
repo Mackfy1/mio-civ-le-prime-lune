@@ -224,7 +224,7 @@ const ProjectCenter={
   return '<section data-discovery-knowledge><h3>Conoscenza acquisita</h3><p><strong>'+esc(info.title)+'</strong></p>'+(info.knowledge?'<p>'+esc(info.knowledge)+'</p>':'')+'<h3>Nuove possibilità</h3>'+(effects.length?'<ul>'+effects.map(text=>'<li>'+esc(text)+'</li>').join('')+'</ul>':'<p>La conoscenza entra nel patrimonio della comunità. Non è previsto un nuovo comando diretto.</p>')+'</section>';
  },
  navigate(route,highlight=false){
-  if(!route||S.pending||ui.reportOpen)return false;
+  if(!route||ui.reportOpen||S.pending&&!ui.pendingConsultation)return false;
   let region=route.region&&S.regions[route.region];
   if(highlight&&!(region?.pop>0))region=S.regions[ui.selected]?.pop>0?S.regions[ui.selected]:Object.values(S.regions).find(r=>r.pop>0);
   if(region){ui.selected=region.id;renderMap();if(!$('regionDrawer').hidden)renderDrawer();}
@@ -628,7 +628,7 @@ const ProjectCenter={
 document.addEventListener('click',event=>{
  const t=event.target.closest('[data-research-destination]');if(!t)return;
  event.preventDefault();event.stopImmediatePropagation();
- if(S.pending||Operations.status().busy)return;
+ if(Operations.status().busy)return;
  ProjectCenter.navigate({destination:t.dataset.researchDestination,region:t.dataset.researchRegion,profession:t.dataset.researchProfession});
 },true);
 // Cattura solo i comandi dell'interfaccia Progetti, senza alterare il dispatcher generale.

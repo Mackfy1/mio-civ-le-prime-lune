@@ -65,7 +65,7 @@ document.addEventListener('click',e=>{
   const snapshot={day:S.day,pending:S.pending,modal:ui.modal,overlayHidden:$('overlay').hidden};
   navigator.clipboard?.writeText(JSON.stringify(snapshot,null,2)).then(()=>announce('Diagnostica copiata.'),()=>announce('Copia non consentita dal browser; fotografa il riferimento.'));
  }
- if(e.target?.id==='openPendingDecisionNow'&&S.pending)modalEvent();
+ if(e.target?.id==='openPendingDecisionNow'&&S.pending)PauseCoordinator.reopen();
 });
 // Il menu viene collegato una sola volta dopo il caricamento di tutti i moduli.
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bindMainMenu,{once:true});

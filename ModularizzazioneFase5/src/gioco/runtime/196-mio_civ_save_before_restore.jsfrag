@@ -7,7 +7,7 @@ save=function(...args){if(window.__miocivSuppressUnloadSave)return false;
  originalInterfacePause=originalPause;
  tick=function(lease=null){return Operations.sync('alba',owner=>Operations.shouldStop(owner)?false:originalTick(),lease);};
  advance=function(days,auto=false,lease=null){return Operations.sync(auto?'avanzamento-automatico':'avanzamento-manuale',owner=>Operations.shouldStop(owner)?false:originalAdvance(days,auto,owner),lease);};
- pause=function(remember=true,lease=null){if(lease!==null&&lease!==undefined)Operations.assertOwner(lease);else{Operations.requestStop();ui.previousSpeed=null;ui.resumeOnClose=false;}return originalPause(remember);};
+ pause=function(remember=true,lease=null){if(lease!==null&&lease!==undefined)Operations.assertOwner(lease);else Operations.requestStop();PauseCoordinator.cancelResume();return originalPause(remember);};
  setSpeed=function(speed,lease=null){return Operations.storage('ripresa-tempo',owner=>Operations.shouldStop(owner)?false:originalSpeed(speed,owner),lease);};
  animateAuto=function(lease=null){return Operations.storage('timer',()=>originalAuto(),lease);};
  const resolve=resolveEvent,acknowledge=acknowledgeDiscovery;

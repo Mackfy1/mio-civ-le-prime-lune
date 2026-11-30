@@ -134,16 +134,16 @@ function showExpeditionLog(id){
 function showExpeditionDetails(regionId){
  const groups=S.expeditions.filter(e=>e.region===regionId);
  if(!groups.length){showRegion(regionId);return;}
- if(S.pending?.kind==='expedition'){modalEvent();return;}
+ if(S.pending?.kind==='expedition'&&!ui.pendingConsultation){modalEvent();return;}
  openModal(modalShell('SPEDIZIONE IN CORSO',groups.length===1?displayName(regionId):`${groups.length} gruppi verso ${displayName(regionId)}`,groups.map(expeditionCard).join('')));
 }
 function showExpeditions(){
- if(S.pending?.kind==='expedition'){modalEvent();return;}
+ if(S.pending?.kind==='expedition'&&!ui.pendingConsultation){modalEvent();return;}
  const cards=CommunitySignals.byCategory('expeditions')+S.expeditions.map(expeditionCard).join('');
  openModal(modalShell('SPEDIZIONI IN CORSO',S.expeditions.length===1?'1 gruppo fuori dalla comunità':S.expeditions.length?`${S.expeditions.length} gruppi fuori dalla comunità`:'Nessun gruppo in viaggio',cards||'<p>Nessuna spedizione è attualmente in corso.</p><div class="modal-actions"><button class="btn-main" data-close="1">Chiudi</button></div>'));
 }
 let launchAsDeveloper=false,applyDevDraftOnLaunch=false;
-function mainMenuShow(){pause();document.getElementById('mainMenu').hidden=false;}
+function mainMenuShow(){document.getElementById('mainMenu').hidden=false;pauseForInterface();}
 function mainMenuHide(){document.getElementById('mainMenu').hidden=true;document.getElementById('devBanner').hidden=!S.devMode;}
 function devRegion(){
  const chosen=reg(ui.selected);
@@ -383,7 +383,7 @@ function showDeveloperSetup(fromMenu=false,initialDraft=null,suggestion=null){
  if(initialDraft&&!validDeveloperDraft(initialDraft))throw Error('Configurazione suggerita non valida.');
  devEventSuggestion=suggestion;
  devScenarioMode='prepared';
- pause();closeModal();devSetupFromMenu=fromMenu;
+ document.getElementById('devSetupScreen').hidden=false;pauseForInterface();closeModal();devSetupFromMenu=fromMenu;
  devDraft=initialDraft&&validDeveloperDraft(initialDraft)?structuredClone(initialDraft):newDeveloperDraft();
  devDraftBaseline=structuredClone(devDraft);
  devResourceProfileSelected=false;
@@ -482,6 +482,7 @@ function developerCurrentChanges(){
 function applyDeveloperSetup(...args){return PersistenceFlow.sync(applyDeveloperSetupFlow(...args));}
 function applyDeveloperSetupAsync(...args){return OrdinaryCommands.run('applyDeveloperSetup',()=>applyDeveloperSetupFlow(...args));}
 function* applyDeveloperSetupFlow(initializing=false){
+ if(!initializing&&!canSave())return false;
  const d=initializing?devDraft:developerCurrentChanges();
  if(!initializing&&!d.authorize&&!Object.values(d).some(x=>x&&typeof x==='object'&&Object.keys(x).length)){
   announce('Nessuna modifica da applicare alla partita corrente.');return false;
@@ -540,7 +541,7 @@ document.getElementById('devSetupScreen').addEventListener('click',async e=>{
  if(id==='devEditSetup'){document.querySelectorAll('#devSetupContent input,#devSetupContent select,#devSetupContent button').forEach(x=>x.disabled=false);document.querySelector('#devSetupScreen .mc-dev-actions').innerHTML='<button id="devSetupConfirmAgain">Conferma configurazione</button><button class="secondary" id="devSetupCancelAgain">Annulla</button>';return;}
  if(id==='devSetupConfirmAgain'){developerNextStep();return;}
  if(id==='devSetupCancelAgain'){closeDeveloperSetup();if(devSetupFromMenu)mainMenuShow();else showSettings();return;}
- if(id==='devApplyCurrent'){if(!canSave()){announce('Completa prima la decisione pendente.');return;}if(!confirm('Applicare al campo attuale? Solo le modifiche al draft e i valori espliciti di un profilo caricato saranno applicati. Tecnologie e conoscenze possono essere aggiunte, non rimosse. Mondo, seme e popolazione restano invariati.')||!(await applyDeveloperSetupAsync(false)))return;closeDeveloperSetup();mainMenuHide();return;}
+ if(id==='devApplyCurrent'){if(!canSave()){announce('Completa prima la decisione pendente.');return;}if(!confirm('Applicare al campo attuale? Solo le modifiche al draft e i valori espliciti di un profilo caricato saranno applicati. Tecnologie e conoscenze possono essere aggiunte, non rimosse. Mondo, seme e popolazione restano invariati.')||!(await applyDeveloperSetupAsync(false)))return;closeDeveloperSetup();mainMenuHide();PauseCoordinator.resume();return;}
  if(id==='devStartNormal'){if(!canSave()){announce('Completa prima la decisione pendente.');return;}launchAsDeveloper=true;applyDevDraftOnLaunch=false;devDraft=null;document.getElementById('devSetupScreen').hidden=true;showNewWorldDialog();return;}
  if(id==='devStartNew'){if(!canSave()){announce('Completa prima la decisione pendente.');return;}launchAsDeveloper=true;applyDevDraftOnLaunch=true;document.getElementById('devSetupScreen').hidden=true;showNewWorldDialog();return;}
 });
@@ -566,7 +567,7 @@ document.getElementById('devSetupScreen').addEventListener('change',async e=>{
 });
 function bindMainMenu(){
  const el=document.getElementById('mainMenu');
- document.getElementById('menuContinue').onclick=()=>{mainMenuHide();if(S.pending)modalEvent();else if(S.expeditionReports?.length)showExpeditionReport();else if(S.day===1&&!S.origin?.seen){} };
+ document.getElementById('menuContinue').onclick=()=>{mainMenuHide();if(S.pending)modalEvent();else if(S.expeditionReports?.length)showExpeditionReport();else if(S.day===1&&!S.origin?.seen){}else resumeAfterNarrativeModal(); };
  document.getElementById('menuNew').onclick=()=>{launchAsDeveloper=false;applyDevDraftOnLaunch=false;devDraft=null;showNewWorldDialog();};
  document.getElementById('menuLoad').onclick=()=>{if(!canSave()){announce('Completa prima la decisione pendente.');return;}document.getElementById('importFile').click();};
  document.getElementById('menuDeveloper').onclick=()=>showDeveloperSetup(true);
