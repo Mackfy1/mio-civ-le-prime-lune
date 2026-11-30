@@ -1,4 +1,4 @@
-name: Mio Civ - UI-01 P01.2 + P01.3
+name: Mio Civ - UI-01 P01.2 + P01.3 + P01.4
 on:
   push:
     branches: ['candidate/ui-01']
@@ -39,6 +39,7 @@ jobs:
           node tools/test_ui01_p01_readonly.cjs
           node tools/test_ui01_p01_2_readonly.cjs
           node tools/test_ui01_p01_3_pause.cjs
+          node tools/test_ui01_p01_4_router.cjs
           node tools/test_contratti_motori.cjs
           node tools/test_integrazione_quattro_motori.cjs
           node tools/test_salatura_mirato.cjs
@@ -58,6 +59,10 @@ jobs:
         run: |
           set -o pipefail
           python3 ModularizzazioneFase5/tools/test_ui01_p01_3_browser.py | tee "$RUNNER_TEMP/ui01-p013-browser.log"
+      - name: Collaudo browser P01.4
+        run: |
+          set -o pipefail
+          python3 ModularizzazioneFase5/tools/test_ui01_p01_4_browser.py | tee "$RUNNER_TEMP/ui01-p014-browser.log"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -66,5 +71,6 @@ jobs:
             ${{ runner.temp }}/ui01-registry/
             ${{ runner.temp }}/ui01-browser.log
             ${{ runner.temp }}/ui01-p013-browser.log
+            ${{ runner.temp }}/ui01-p014-browser.log
           if-no-files-found: warn
           retention-days: 7

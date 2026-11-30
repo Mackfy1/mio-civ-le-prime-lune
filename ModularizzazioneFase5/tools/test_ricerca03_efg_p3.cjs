@@ -14,7 +14,10 @@ const g={S:{settings:{},day:23,regions:{},technologyProgress:{},workCustom:{acce
  fmt:(v,n)=>Number(v).toFixed(n),esc:v=>String(v),officialRegionName:id=>'Campo '+id,window:{parent:{}},
  document:{addEventListener:()=>{}}};
 vm.createContext(g);vm.runInContext(src.slice(0,src.indexOf('\n};')+3)+'\nthis.pc=ProjectCenter;',g);const pc=g.pc,S=g.S;
-const region=id=>({id,pop:20,wood:4,material:2,animalMaterial:0,clay:3,brine:true});S.regions={a:region('a'),b:region('b')};
+const navigationSource=read('174-livestockacquisitiond.jsfrag');
+vm.runInContext(navigationSource.slice(navigationSource.indexOf('const NavigationRouter={'),navigationSource.indexOf('function openModal(')),g);
+S.priorities={costruzione:1,artigianato:1};S.unlocked={costruzione:true,artigianato:true};
+const region=id=>({id,known:2,pop:20,wood:4,material:2,animalMaterial:0,clay:3,brine:true});S.regions={a:region('a'),b:region('b')};
 S.technologyProgress['prime-abitazioni']={experimentAvailable:true,experimentEnabled:true};
 check('un campo idoneo evita allarme globale',()=>{S.regions.a.wood=0;assert.equal(pc.currentWarnings().length,0);});
 check('un avviso, due territori e cause effettive',()=>{priorities.b.costruzione=0;const w=pc.currentWarnings();assert.equal(w.length,1);assert.equal(w[0].rows.length,2);assert.equal(w[0].rows[0].records[0].destination,'materials');assert.equal(w[0].rows[1].records[0].destination,'directive');assert.match(pc.warningMarkup(w[0]),/data-research-region="b"/);});
@@ -37,6 +40,7 @@ const ackSource=modal.slice(modal.indexOf('function* acknowledgeDiscoveryFlow'),
 const nodes={overlay:{},closeModal:{}},routes=[],speeds=[];
 Object.assign(g,{ui:{previousSpeed:2},SaveManager:{status:()=>({blocked:false})},EventLab:{informationValid:()=>true,promoteInformation:state=>{state.pending=state.eventLab.informationQueue.shift()||null;}},EventSchedule59:{done:r=>({...r,status:'done'})},renderAll:()=>{},modalEvent:()=>{},setSpeed:v=>speeds.push(v),$:id=>nodes[id],announce:()=>{}});
 const temporal=read('189-eventactivationinspectorfix4.jsfrag');g.Operations={status:()=>({stopRequested:false})};vm.runInContext(temporal.slice(temporal.indexOf('const PauseCoordinator={'),temporal.indexOf('function animateAuto(')),g);
+vm.runInContext(navigationSource.slice(navigationSource.indexOf('function resumeAfterNarrativeModal('),navigationSource.indexOf('function closeModal(')),g);
 vm.runInContext(ackSource+'\nthis.ack=acknowledgeDiscoveryFlow;',g);
 const navigate=pc.navigate;pc.navigate=(route,highlight)=>{routes.push({route,highlight});g.ui.modal='test-destination';return true;};
 const pending=id=>({kind:'registry-discovery',eventId:id,occurrenceKey:id,ledgerId:id});

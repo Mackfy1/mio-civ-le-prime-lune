@@ -29,5 +29,5 @@ const WorkCustom={
   if(!groups.length)return `<p class="option-desc">${esc(displayName(r.id))}: nessuna assegnazione registrata.</p>`;
   return `<div class="mc-work-region"><h4>${esc(displayName(r.id))}</h4><div class="mc-work-table-wrap"><table class="mc-work-table"><thead><tr><th>Coorte</th><th>Persone</th><th>Capacità</th><th>Incarichi assegnati</th></tr></thead><tbody>${groups.map(g=>`<tr><td>${esc(g.band)} · ${g.sex==='m'?'Maschi':'Femmine'}</td><td>${g.people}</td><td>${fmt(g.capacity,2)}</td><td>${Object.entries(g.jobs||{}).filter(([,n])=>n>1e-8).map(([k,n])=>`${esc(ACTIVITIES[k]?.[0]||k)}: ${fmt(n,2)}`).join(' · ')||'Nessuno'}</td></tr>`).join('')}</tbody></table></div></div>`;
  }).join('');},
- show(){openModal(modalShell('SOCIETÀ · CONSUETUDINI','Chi può svolgere i lavori',this.panel()));}
+ show(){openModal(modalShell('SOCIETÀ · CONSUETUDINI','Chi può svolgere i lavori',this.panel()),'action',NavigationRouter.route('custom',()=>this.show()));}
 };

@@ -166,16 +166,62 @@ function renderDrawer(){if(!ui.selected){$('regionDrawer').hidden=true;return;}c
  let actions=[];if(canExplore(d.id))actions.push(`<button class="btn-main" data-action="explore">${k===0?'Invia esploratori':k===1?'Esplora la regione':'Studia il territorio'}</button>`);if(k>0)actions.push(`<button class="btn-outline" data-action="rename">Rinomina regione</button>`);if(k>=2&&r.pop===0&&!S.migrations.some(m=>m.to===d.id&&m.founding))actions.push(`<button class="btn-outline" data-action="settle">Fonda un campo</button>`);if(r.pop>0){actions.push(`<button class="btn-outline" data-open="smontaggio">Gestisci i ripari del campo</button>`);actions.push(`<button class="btn-danger" data-action="relocate">Abbandona e trasferisci il campo</button>`);}if(r.pop>0&&Object.values(S.regions).filter(x=>x.pop>0).length>1){actions.push(`<button class="btn-outline" data-action="migrate">Trasferisci persone</button>`);actions.push(`<button class="btn-outline" data-action="transfer">Invia risorse</button>`);}if(S.migrations.some(m=>m.to===d.id))actions.push(`<div class="notice">Un gruppo di persone è in viaggio verso questa regione.</div>`);if(S.expeditions.some(x=>x.region===d.id))actions.push(`<div class="notice">✦ Spedizione in corso. Saranno disponibili nuove informazioni al suo ritorno.</div>`);if(r.pop>0&&S.unlocked?.artigianato)actions.push(`<button class="btn-outline" data-open="artigianato">Gestisci l’Artigianato</button>`);if(actions.length)h+=`<div class="region-block"><h3>AZIONI DISPONIBILI</h3><div class="region-actions">${actions.join('')}</div></div>`;if(k===0&&!canExplore(d.id))h+=`<div class="map-hint">Questa regione richiede prima di conoscere una zona confinante.</div>`;h+='</div>';$('regionContent').innerHTML=h;}
 function menuRegion(id,x,y){ui.selected=id;renderMap();const r=reg(id),k=r.known;let actions=[['observe','Osserva il territorio',true],['explore',k===0?'Invia esploratori':k===1?'Esplora la regione':'Studia la regione',canExplore(id)],['rename','Rinomina',k>0],['settle','Fonda un campo',k>=2&&r.pop===0&&!S.migrations.some(m=>m.to===id&&m.founding)],['migrate','Trasferisci persone',r.pop>0&&Object.values(S.regions).filter(x=>x.pop>0).length>1],['transfer','Invia risorse',r.pop>0&&Object.values(S.regions).filter(x=>x.pop>0).length>1]];const el=$('contextMenu');el.innerHTML=`<div class="context-header">${esc(displayName(id))}</div>`+actions.map(([a,l,ok])=>`<button class="context-action" data-action="${a}" ${!ok?'disabled':''}>${esc(l)}</button>`).join('');el.hidden=false;el.style.left=`${clamp(x,8,innerWidth-250)}px`;el.style.top=`${clamp(y,8,innerHeight-280)}px`;}
 function closeMenu(){$('contextMenu').hidden=true}
-function openModal(inner,kind='action'){if(S?.pending&&ui.modal==='event'&&kind!=='event'){if(!PauseCoordinator.mandatory())return;ui.pendingConsultation=true;}ui.modal=kind;pauseForInterface();$('modalContent').innerHTML=inner;$('overlay').hidden=false;if(kind==='action')$('closeModal').hidden=false;closeMenu()}
+// UI-01 P01.4: frames contain UI context only, never simulation snapshots.
+const NavigationRouter={
+ current:null,history:[],origin:null,returning:false,interrupted:null,
+ route(key,render,valid=()=>true){return {key,render,valid};},
+ professionKnown(kind){return Object.hasOwn(S.priorities||{},kind)&&(kind==='produzione'?TechnologyEngine.known('evaporazione-sale'):kind==='coltivazione'?agricultureWorkAvailable():kind==='costruzione'||!!S.unlocked?.[kind]);},
+ details(){const seen=new Map();return [...($(ui.modal==='navigation-map'?'regionContent':'modalContent')?.querySelectorAll?.('details')||[])].map(node=>{const base=node.id||node.dataset.directiveRegion||node.querySelector('summary')?.textContent?.trim()||'details';const n=seen.get(base)||0;seen.set(base,n+1);return {node,key:base+'#'+n};});},
+ capture(){const map=ui.modal==='navigation-map';if(!this.current||(!map&&(ui.modal!=='action'||$('overlay').hidden)))return null;return {route:this.current,context:{selected:ui.selected,foodPreservationRegion:ui.foodPreservationRegion,storagePriorityRegion:ui.storagePriorityRegion,zoom:ui.zoom,panX:ui.panX,panY:ui.panY,drawer:$('regionDrawer')?.hidden===false},open:this.details().filter(x=>x.node.open).map(x=>x.key),scroll:(map?$('regionDrawer'):$('overlay').querySelector?.('.modal'))?.scrollTop||0};},
+ withOrigin(fn){const previous=this.origin;this.origin=this.capture();try{return fn();}finally{this.origin=previous;}},
+ prepare(route,kind){
+  if(!['action','navigation-map'].includes(kind)||!route){this.reset(kind==='event'||kind==='report');return;}
+  if(!this.returning){this.interrupted=null;const frame=this.origin||this.capture();if(frame&&(frame.route.key!==route.key||this.origin&&['selected','foodPreservationRegion','storagePriorityRegion'].some(key=>frame.context[key]!==ui[key]))){this.history.push(frame);ui.policyGroupsOpen={};}else if(!frame){this.history=[];ui.policyGroupsOpen={};}}
+  this.current=route;
+ },
+ sync(){const b=$('navigationBack'),map=$('mapNavigationControls'),back=$('mapNavigationBack');if(b)b.hidden=!(this.current&&this.history.length&&ui.modal==='action'&&!$('overlay').hidden);if(map)map.hidden=!(this.current&&ui.modal==='navigation-map');if(back)back.hidden=!this.history.length;},
+ openMap(route,render){if(ui.reportOpen||S.pending&&!ui.pendingConsultation)return false;this.prepare(route,'navigation-map');ui.modal='navigation-map';pauseForInterface();$('overlay').hidden=true;render();closeMenu();this.sync();return true;},
+ mapRegion(id){if(!(S.regions?.[id]?.known>0))return false;return this.openMap(this.route('territory',()=>this.mapRegion(ui.selected),context=>S.regions?.[context.selected]?.known>0),()=>showRegion(id));},
+ globalDirective(kind){if(!this.professionKnown(kind))return false;return this.openMap(this.route('global:'+kind,()=>this.globalDirective(kind),()=>this.professionKnown(kind)),()=>{$('app').querySelector('.workspace').classList.remove('left-collapsed');document.querySelector('#globalPriorities [data-p="'+CSS.escape(kind)+'"]')?.scrollIntoView({block:'center'});});},
+ backTo(key){return this.history.at(-1)?.route.key===key&&this.back();},
+ reset(keepInterrupted=false){this.current=null;this.history=[];this.origin=null;ui.policyGroupsOpen={};if(!keepInterrupted)this.interrupted=null;this.sync();},
+ interrupt(){const frame=this.capture();if(frame)this.interrupted={frame,history:this.history.slice()};this.reset(true);},
+ restore(frame){
+  if(!frame.route.valid(frame.context))return false;
+  const context=frame.context;for(const key of ['selected','foodPreservationRegion','storagePriorityRegion']){const id=context[key];ui[key]=id&&S.regions?.[id]?id:undefined;}
+  ui.policyGroupsOpen={};this.returning=true;
+  try{frame.route.render();}finally{this.returning=false;}
+  if(this.current?.key!==frame.route.key||(ui.modal!=='navigation-map'&&$('overlay').hidden))return false;
+  for(const key of ['zoom','panX','panY'])if(Number.isFinite(context[key]))ui[key]=context[key];
+  renderMap();const drawer=$('regionDrawer');if(drawer){drawer.hidden=!context.drawer;if(context.drawer&&ui.selected)renderDrawer();}
+  const opened=new Set(frame.open);for(const {node,key} of this.details())node.open=opened.has(key);
+  const surface=ui.modal==='navigation-map'?drawer:$('overlay').querySelector?.('.modal');if(surface)surface.scrollTop=frame.scroll;
+  this.sync();return true;
+ },
+ restoreInterrupted(){
+  if(!this.interrupted||ui.modal||ui.reportOpen||SaveManager.status().blocked||S.expeditionReports?.length||S.pending&&!ui.pendingConsultation)return false;
+  const {frame,history}=this.interrupted;this.interrupted=null;this.history=history;
+  if(this.restore(frame))return true;
+  while(this.history.length)if(this.restore(this.history.pop()))return true;
+  this.reset();return false;
+ },
+ back(){
+  if(!['action','navigation-map'].includes(ui.modal)||ui.reportOpen||SaveManager.status().blocked||Operations.status().busy||S.pending&&!ui.pendingConsultation)return false;
+  const original=this.capture();
+  while(this.history.length)if(this.restore(this.history.pop()))return true;
+  if(original)this.restore(original);this.sync();return false;
+ }
+};
+function openModal(inner,kind='action',route=null){if(S?.pending&&ui.modal==='event'&&kind!=='event'){if(!PauseCoordinator.mandatory())return;ui.pendingConsultation=true;}if(ui.reportOpen&&kind!=='report')return;NavigationRouter.prepare(route,kind);ui.modal=kind;pauseForInterface();$('modalContent').innerHTML=inner;$('overlay').hidden=false;if(kind==='action')$('closeModal').hidden=false;closeMenu();NavigationRouter.sync()}
 function pauseForNarrativeModal(){pauseForInterface();}
-function resumeAfterNarrativeModal(lease=null){return PauseCoordinator.resume(lease);}
+function resumeAfterNarrativeModal(lease=null){if(NavigationRouter.restoreInterrupted())return false;return PauseCoordinator.resume(lease);}
 function closeModal(lease=null){
  // Una decisione o un resoconto comparsi mentre era aperta un'azione restano in attesa.
  // La finestra corrente viene chiusa solo dall'utente, poi si apre la notifica rimandata.
  if(ui.reportOpen)return;
- if(ui.modal==='event'){if(!PauseCoordinator.mandatory())return;pauseForInterface();ui.pendingConsultation=true;ui.modal=null;$('overlay').hidden=true;$('closeModal').hidden=false;renderRight();return;}
+ if(ui.modal==='event'){if(!PauseCoordinator.mandatory())return;pauseForInterface();ui.pendingConsultation=true;ui.modal=null;$('overlay').hidden=true;$('closeModal').hidden=false;renderRight();NavigationRouter.restoreInterrupted();return;}
  if(ui.modal==='origin')return OrdinaryCommands.run('chiudi-prologo',()=> (function*(){S.origin.seen=true;if(!(yield* ordinarySaveFlow(true)))return false;ui.modal=null;$('overlay').hidden=true;$('closeModal').hidden=false;if(S.day===1&&!WorkTutorial.state().seen){yield {stage:structuredClone(S)};yield* WorkTutorial.startFlow();}return true;})(),null,lease);
- ui.modal=null;$('overlay').hidden=true;
+ NavigationRouter.reset();ui.modal=null;$('overlay').hidden=true;
  if(S.pending&&ui.pendingConsultation)return;
  if(S.expeditionReports?.length){showExpeditionReport();return;}
  if(S.pending){modalEvent();return;}
@@ -316,15 +362,17 @@ function showFeedEvent(id){
  const regionName=f.region?displayName(f.region):'';
  const location=f.region?`<div class="region-data"><span>Luogo</span><strong>${esc(regionName)}</strong></div>`:'';
  const choice=f.choice?`<div class="notice"><strong>Scelta del giocatore</strong><br>${esc(f.choice)}</div>`:'';const action=f.action?`<div class="notice"><strong>Conseguenza prevista</strong><br>${esc(f.action)}</div>`:'';
- const regionButton=f.region?`<button class="btn-outline" data-view-region="${esc(f.region)}">Vai alla regione</button>`:'';
+ const regionButton=f.region&&reg(f.region)?.known>0?`<button class="btn-outline" data-view-region="${esc(f.region)}">Vai alla regione</button>`:'';
  const expeditionNarrative=f.expeditionData?`<div class="expedition-narrative-lead"><p>${esc(expeditionNarrativeSummary({region:f.expeditionRegion||f.region},f.expeditionData))}</p></div>`:'';
  const demographicReport=(S.demographyReports||[]).find(r=>r.feedId===f.id)||(f.title==='La vita segue il suo corso'?(S.demographyReports||[]).findLast(r=>r.endDay===f.day):null),demographyDetails=demographicReportDetails(demographicReport);
  const body=`<div class="region-data"><span>Quando</span><strong>${esc(dateText(f.day))}</strong></div>${location}<div class="modal-rule"></div>${expeditionNarrative||`<p>${esc(chronicleText(f.text))}</p>`}${demographyDetails}${choice}${action}<div class="modal-actions">${regionButton}<button class="btn-main" data-close="1">Chiudi</button></div>`;
- openModal(modalShell(labels[f.type]||'MEMORIA',f.title,body));
+ openModal(modalShell(labels[f.type]||'MEMORIA',f.title,body),'action',NavigationRouter.route('feed:'+id,()=>showFeedEvent(id),()=>S.feed.some(x=>x.id===id)));
 }
 function openRegionFromEvent(id){
- if(!id||!reg(id))return;
- if(ui.modal==='event'&&PauseCoordinator.mandatory())ui.pendingConsultation=true;ui.modal=null;$('overlay').hidden=true;showRegion(id);resumeAfterNarrativeModal();
+ if(!id||!reg(id)||reg(id).known<=0)return;
+ if(ui.modal==='event'&&PauseCoordinator.mandatory())ui.pendingConsultation=true;
+ if(NavigationRouter.origin||NavigationRouter.capture()||NavigationRouter.returning){return NavigationRouter.mapRegion(id);}
+ NavigationRouter.reset();ui.modal=null;$('overlay').hidden=true;showRegion(id);resumeAfterNarrativeModal();
 }
 /* v0.73 — La configurazione dell'Artigianato viene dalle stesse strutture
  * usate da EquipmentEngine.craft. Nessuno sblocco tecnologico è modificato.

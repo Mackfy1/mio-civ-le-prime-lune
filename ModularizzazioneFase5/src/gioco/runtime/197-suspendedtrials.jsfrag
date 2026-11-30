@@ -56,7 +56,7 @@ const SuspendedTrials={
     (!valid?'<p>Evento o scelta assenti dal catalogo attuale: la prova può solo essere abbandonata.</p>':'')+'</div>';
   }).join('')||'<p>Nessuna prova in sospeso.</p>';
   h+='<div class="modal-actions"><button class="btn-outline" data-close="1">Chiudi</button></div>';
-  openModal(modalShell('PROGETTI DELLA COMUNITÀ',`Prove in sospeso (${rows.length})`,h));
+  openModal(modalShell('PROGETTI DELLA COMUNITÀ',`Prove in sospeso (${rows.length})`,h),'action',NavigationRouter.route('suspended-trials',()=>this.show()));
  },
  resume(i){return PersistenceFlow.sync(this.resumeFlow(i));},
  resumeAsync(i,lease=null){return Operations.async('prova-resume',owner=>PersistenceFlow.run(this.resumeFlow(i),owner),lease);},

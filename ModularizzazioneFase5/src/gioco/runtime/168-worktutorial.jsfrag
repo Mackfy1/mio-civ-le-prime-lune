@@ -136,7 +136,7 @@ function showPolicyGuide(){
   <li><strong>Le cure dipendono dalla situazione reale.</strong> Ferite, rimedi disponibili e tempo influenzano l'assistenza possibile. Le regole della comunità orientano le cure, ma non garantiscono automaticamente la guarigione.</li>
   <li><strong>Nuove possibilità emergono dall'esperienza.</strong> Eventi, pratiche e conoscenze possono ampliare nel tempo le decisioni disponibili. La guida non mostra in anticipo quali saranno.</li>
  </ol></div><div class="modal-actions"><button class="btn-main" id="policyGuideClose" type="button">Torna alle politiche</button></div>`;
- openModal(modalShell('GUIDA','Politiche della comunità',body));
+ openModal(modalShell('GUIDA','Politiche della comunità',body),'action',NavigationRouter.route('policy-guide',()=>showPolicyGuide()));
 }
 function foodPreservationPanel(){
  if(!Object.keys(FoodLotEngine.methods).some(m=>m!=='fresh'&&FoodLotEngine.methodKnown(m)))return '';
@@ -277,7 +277,7 @@ function showPolicies(guided=false){
  ${careRows||'<p>Nessun campo abitato al momento.</p>'}
  </section>
  </div><div class="modal-actions"><button class="btn-main" data-close="1">Torna al mondo</button></div>`;
- openModal(modalShell('LE REGOLE DEL POPOLO','Politiche della civiltà',body));
+ openModal(modalShell('LE REGOLE DEL POPOLO','Politiche della civiltà',body),'action',NavigationRouter.route('policies',()=>showPolicies(!!guided)));
  // Aperture solo della sessione UI: nessuna nuova proprietà del salvataggio.
  ui.policyGroupsOpen??={};
  for(const section of document.querySelectorAll('.policy-hub > .policy-section')){

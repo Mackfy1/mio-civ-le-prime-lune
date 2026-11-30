@@ -59,7 +59,7 @@ const WorkDashboard={
       }).join('');
     }
     const charts=S.settings.technical?`<h3 class="craft-heading">Confronto nel tempo</h3>${WorkMetricsEngine.charts()}`:'';
-    openModal(modalShell('DIRETTIVE · LAVORO','Il lavoro del campo',head+table+charts+detail+'<div class="modal-actions"><button class="btn-main" data-close="1">Chiudi</button></div>'));
+    openModal(modalShell('DIRETTIVE · LAVORO','Il lavoro del campo',head+table+charts+detail+'<div class="modal-actions"><button class="btn-main" data-close="1">Chiudi</button></div>'),'action',NavigationRouter.route('work',()=>WorkDashboard.show()));
   }
 };
 

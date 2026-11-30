@@ -166,7 +166,7 @@ const ProjectCenter={
  },
  conditionList(records,region){
   const labels={materials:'Scorte',directive:'Direttive','directive-internal':'Direttive',custom:'Consuetudini',population:'Popolazione',equipment:'Attrezzature',territory:'Territorio',projects:'Progetti'};
-  return '<ul>'+records.map(record=>'<li>'+esc(record.text)+(labels[record.destination]?' <button type="button" class="btn-outline" data-research-destination="'+esc(record.destination)+'" data-research-region="'+esc(region?.id||'')+'" data-research-profession="'+esc(record.profession||'')+'">Vai a '+esc(labels[record.destination])+'</button>':'')+'</li>').join('')+'</ul>';
+  return '<ul>'+records.map(record=>'<li>'+esc(record.text)+(labels[record.destination]&&this.navigationAvailable({...record,region:region?.id})?' <button type="button" class="btn-outline" data-research-destination="'+esc(record.destination)+'" data-research-region="'+esc(region?.id||'')+'" data-research-profession="'+esc(record.profession||'')+'">Vai a '+esc(labels[record.destination])+'</button>':'')+'</li>').join('')+'</ul>';
  },
  warningMarkup(w){
   return '<div class="mc-signal-feed" data-research-warning="'+esc(w.technology)+'"><strong>'+esc(w.title)+'</strong>'+w.rows.map(({r,records})=>(r?'<p>'+esc(this.regionLabel(r))+'</p>':'')+this.conditionList(records,r)).join('')+'<button type="button" data-research-destination="projects">Apri i Progetti →</button></div>';
@@ -223,8 +223,24 @@ const ProjectCenter={
   const effects=info.route?[info.route.destination==='preservation'?'Il nuovo trattamento è disponibile nelle direttive di conservazione.':info.route.destination==='housing'?'Le abitazioni ordinarie sono disponibili tra le nuove costruzioni.':info.route.destination==='storage'?'Sono disponibili le priorità dei depositi.':info.route.destination==='production'?'La lavorazione del sale è disponibile nelle direttive di produzione.':'La gestione delle semine è disponibile nella coltivazione.']:info.effects.map(text=>text.split(' tramite ')[0]).filter(text=>!/(?:Engine|probabilit|coefficiente)/i.test(text));
   return '<section data-discovery-knowledge><h3>Conoscenza acquisita</h3><p><strong>'+esc(info.title)+'</strong></p>'+(info.knowledge?'<p>'+esc(info.knowledge)+'</p>':'')+'<h3>Nuove possibilità</h3>'+(effects.length?'<ul>'+effects.map(text=>'<li>'+esc(text)+'</li>').join('')+'</ul>':'<p>La conoscenza entra nel patrimonio della comunità. Non è previsto un nuovo comando diretto.</p>')+'</section>';
  },
- navigate(route,highlight=false){
-  if(!route||ui.reportOpen||S.pending&&!ui.pendingConsultation)return false;
+ navigationAvailable(route,highlight=false){
+  if(!route)return false;const {destination,profession}=route,region=S.regions[route.region];
+  if(!['projects','materials','directive','directive-internal','custom','population','equipment','territory','preservation','storage','housing','production','crops'].includes(destination))return false;
+  if(route.region&&!(region?.known>0)&&!highlight)return false;
+  if(route.region&&!highlight&&!(region?.pop>0)&&['directive','directive-internal','equipment','preservation','storage','housing','production','crops'].includes(destination))return false;
+  if(['directive','directive-internal'].includes(destination))return NavigationRouter.professionKnown(profession);
+  if(destination==='production')return NavigationRouter.professionKnown('produzione');
+  if(destination==='housing')return TechnologyEngine.known('prime-abitazioni');
+  if(destination==='crops')return agricultureWorkAvailable();
+  if(destination==='equipment')return !!S.unlocked?.artigianato;
+  if(destination==='storage')return TechnologyEngine.known('depositi-dedicati');
+  if(destination==='preservation')return Object.keys(FoodLotEngine.methods).some(m=>m!=='fresh'&&FoodLotEngine.methodKnown(m));
+  if(destination==='territory')return region?.known>0;
+  return true;
+ },
+ navigate(route,highlight=false){return NavigationRouter.withOrigin(()=>this.navigateTarget(route,highlight));},
+ navigateTarget(route,highlight=false){
+  if(ui.reportOpen||S.pending&&!ui.pendingConsultation||!this.navigationAvailable(route,highlight))return false;
   let region=route.region&&S.regions[route.region];
   if(highlight&&!(region?.pop>0))region=S.regions[ui.selected]?.pop>0?S.regions[ui.selected]:Object.values(S.regions).find(r=>r.pop>0);
   if(region){ui.selected=region.id;renderMap();if(!$('regionDrawer').hidden)renderDrawer();}
@@ -238,8 +254,8 @@ const ProjectCenter={
     openRegionFromEvent(region.id);
     document.querySelector('[data-local-kind="priorities"][data-local-key="'+CSS.escape(profession)+'"][data-local-region="'+CSS.escape(region.id)+'"]')?.scrollIntoView({block:'center'});
    }else{
-    closeModal();$('app').querySelector('.workspace').classList.remove('left-collapsed');
-    document.querySelector('#globalPriorities [data-p="'+CSS.escape(profession)+'"]')?.scrollIntoView({block:'center'});
+    if(NavigationRouter.origin||NavigationRouter.capture())NavigationRouter.globalDirective(profession);
+    else{closeModal();$('app').querySelector('.workspace').classList.remove('left-collapsed');document.querySelector('#globalPriorities [data-p="'+CSS.escape(profession)+'"]')?.scrollIntoView({block:'center'});}
    }
    return true;
   }
@@ -612,7 +628,7 @@ const ProjectCenter={
    if(!data.completed.length&&!data.acquired.length&&!done.length)h+='<p>Nessun risultato ancora registrato.</p>';
   }
   h+='<div class="modal-actions"><button class="btn-outline" data-close="1">Chiudi</button></div>';
-  openModal(modalShell('SVILUPPO TECNOLOGICO','Progetti','<div class="mc-project-panel">'+h+'</div>'));
+  openModal(modalShell('SVILUPPO TECNOLOGICO','Progetti','<div class="mc-project-panel">'+h+'</div>'),'action',NavigationRouter.route('projects:'+tab,()=>this.show(tab)));
  },
  open(i){return PersistenceFlow.sync(this.openFlow(i));},
  openAsync(i,lease=null){return Operations.async('progetto-apertura',owner=>PersistenceFlow.run(this.openFlow(i),owner),lease);},

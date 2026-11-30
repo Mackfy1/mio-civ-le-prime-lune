@@ -6722,6 +6722,119 @@
       ]
     },
     {
+      "id": "fase5.test_ui01_p01_4_browser",
+      "path": "ModularizzazioneFase5/tools/test_ui01_p01_4_browser.py",
+      "domain": "fase5",
+      "scope_hint": "test_ui01_p01_4_browser",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_ui01_p01_4_browser.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false,
+      "static_evidence": {
+        "literal_dependency_candidates": [],
+        "local_import_candidates": [
+          "ModularizzazioneFase5/tools/build.py"
+        ],
+        "python_imports": [
+          "build",
+          "json",
+          "pathlib",
+          "playwright.sync_api"
+        ],
+        "scope_signals": [
+          "ricerca",
+          "persistenza",
+          "territorio",
+          "eventi",
+          "interfaccia",
+          "build"
+        ],
+        "browser_signal": "referenced",
+        "compiled_candidate_signal": true,
+        "python_syntax_error": null
+      },
+      "source_sha256": "7749ec1c8fd0dd0ab31cff75e0f3d028667fe2e1a94ed52fab2732652c829138",
+      "workflow_evidence": [
+        {
+          "workflow": ".github/workflows/collaudo-ui01-p01-2.yml",
+          "line": 65,
+          "cwd_hint": ".",
+          "command_fragment": "python3 ModularizzazioneFase5/tools/test_ui01_p01_4_browser.py",
+          "paths": [
+            "ModularizzazioneFase5/tools/test_ui01_p01_4_browser.py"
+          ],
+          "confidence": "literal_path"
+        }
+      ]
+    },
+    {
+      "id": "fase5.test_ui01_p01_4_router",
+      "path": "ModularizzazioneFase5/tools/test_ui01_p01_4_router.cjs",
+      "domain": "fase5",
+      "scope_hint": "test_ui01_p01_4_router",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_ui01_p01_4_router.cjs"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false,
+      "static_evidence": {
+        "literal_dependency_candidates": [
+          "ModularizzazioneFase5/src/gioco/runtime/174-livestockacquisitiond.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag"
+        ],
+        "local_import_candidates": [],
+        "python_imports": [],
+        "scope_signals": [
+          "persistenza",
+          "territorio",
+          "interfaccia"
+        ],
+        "browser_signal": "not_detected",
+        "compiled_candidate_signal": false,
+        "python_syntax_error": null
+      },
+      "source_sha256": "8189862ce7008f6aba2ea8cceb41589460ddf35f56cba465636bc0f201b9512d",
+      "workflow_evidence": [
+        {
+          "workflow": ".github/workflows/collaudo-ui01-p01-2.yml",
+          "line": 42,
+          "cwd_hint": "ModularizzazioneFase5",
+          "command_fragment": "node tools/test_ui01_p01_4_router.cjs",
+          "paths": [
+            "ModularizzazioneFase5/tools/test_ui01_p01_4_router.cjs"
+          ],
+          "confidence": "literal_path"
+        }
+      ]
+    },
+    {
       "id": "fase5.test_ui01_p01_readonly",
       "path": "ModularizzazioneFase5/tools/test_ui01_p01_readonly.cjs",
       "domain": "fase5",

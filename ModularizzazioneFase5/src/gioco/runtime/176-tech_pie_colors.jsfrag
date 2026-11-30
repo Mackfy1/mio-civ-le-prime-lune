@@ -151,7 +151,7 @@ function showUnifiedDirective(kind,opened=[]){
  const title=ACTIVITIES[kind]?.[0]||kind;
  const global='<section><h3>Direttive generali</h3><p>Priorità generale della professione: '+(S.priorities[kind]||'-')+'. Si modifica nel pannello Lavori; questi controlli regolano il lavoro già assegnato.</p>'+professionInternalControls(kind)+'</section>';
  const regions=Object.values(S.regions).filter(r=>r.pop>0).map(r=>'<details class="region-block mc-region-details '+(kind==='produzione'?'mc-salt-production':'')+'" data-directive-region="'+r.id+'" '+(opened.includes(r.id)?'open':'')+'><summary>'+esc(displayName(r.id))+'</summary><p>Priorità effettiva della professione: '+(effectivePriorities(r.id)[kind]||'-')+'. Le eccezioni lavorative si modificano nelle direttive territoriali. Ogni voce Generale segue dinamicamente la direttiva superiore.</p>'+professionInternalControls(kind,r)+directiveTechnicalRecord(kind,r)+'</details>').join('');
- openModal(modalShell('DIRETTIVA · '+title.toUpperCase(),title,'<div data-unified-directive="'+kind+'">'+global+'<h3>Direttive regionali</h3><p class="mc-directive-legend"><strong>↳</strong> segue la direttiva generale · <strong>–</strong> disattiva · <strong>1–4</strong> priorità locali.</p>'+regions+'</div><button class="btn-main" data-close="1">Conferma</button>'));
+ openModal(modalShell('DIRETTIVA · '+title.toUpperCase(),title,'<div data-unified-directive="'+kind+'">'+global+'<h3>Direttive regionali</h3><p class="mc-directive-legend"><strong>↳</strong> segue la direttiva generale · <strong>–</strong> disattiva · <strong>1–4</strong> priorità locali.</p>'+regions+'</div><button class="btn-main" data-close="1">Conferma</button>'),'action',NavigationRouter.route('directive:'+kind,()=>showUnifiedDirective(kind),()=>NavigationRouter.professionKnown(kind)));
 }
 function refreshUnifiedDirective(kind){
  const panel=document.querySelector('[data-unified-directive]');if(!panel||panel.dataset.unifiedDirective!==kind)return;
@@ -189,14 +189,14 @@ function showEquipmentPriorities(){
  const inhabited=Object.values(S.regions).filter(region=>region.pop>0);const r=inhabited.find(region=>region.id===ui.selected)||inhabited[0]||null,c=r?CivEngine.read(r):null;if(!c){announce('Nessun insediamento abitato disponibile.');return;}
  const select=(kind,k)=>`<select class="modal-select" data-craft-priority="${kind}:${k}">${[0,1,2,3,4].map(n=>`<option value="${n}" ${EquipmentEngine.setting(c,kind==='equipment'?'equipment':'infrastructure',k)===n?'selected':''}>${n===0?'-':n}</option>`).join('')}</select>`;
  const rows=availableCraftCategories().map(k=>`<div class="craft-line"><div><strong>${CRAFT_NAMES[k]||k}</strong><small>Disponibili ${fmt(c.tools[k]||0,2)} · Obiettivo ${fmt(c.equipmentConfig[k]?.target||0,2)}</small></div>${select('equipment',k)}</div>`).join('');
- openModal(modalShell('ARTIGIANATO · ATTREZZATURE','Priorità delle attrezzature',`<p>Definisci la priorità secondaria delle singole attrezzature. La priorità generale resta nel pannello Lavori degli artigiani.</p><div class="craft-list">${rows||'<p>Nessuna attrezzatura disponibile.</p>'}</div><div class="modal-actions"><button class="btn-outline" id="backToCraftDirective">← Lavori degli artigiani</button><button class="btn-main" data-close="1">Conferma</button></div>`));
+ openModal(modalShell('ARTIGIANATO · ATTREZZATURE','Priorità delle attrezzature',`<p>Definisci la priorità secondaria delle singole attrezzature. La priorità generale resta nel pannello Lavori degli artigiani.</p><div class="craft-list">${rows||'<p>Nessuna attrezzatura disponibile.</p>'}</div><div class="modal-actions"><button class="btn-outline" id="backToCraftDirective">← Lavori degli artigiani</button><button class="btn-main" data-close="1">Conferma</button></div>`),'action',NavigationRouter.route('equipment',()=>showEquipmentPriorities(),()=>!!S.unlocked?.artigianato));
 }
 function showPeopleNeeds(){
  const camps=Object.values(S.regions).filter(r=>r.pop>0);const pop=camps.reduce((n,r)=>n+r.pop,0),food=camps.reduce((n,r)=>n+Math.max(0,r.food||0),0),ration=camps.reduce((n,r)=>n+CivEngine.ration(CivEngine.read(r)),0);
  const clothes=camps.reduce((n,r)=>{const c=CivEngine.read(r);return n+(c.clothing?.rudimentary||0)+(c.clothing?.sewn||0)*1.6;},0),housing=camps.reduce((n,r)=>{const i=CivEngine.read(r).infrastructure;return n+(i.ripari||0)+(i.abitazioni||0)+(i.consolidate||0)+(i.specializzate||0);},0);
  
  const row=(name,have,need,note)=>`<div class="craft-line"><div><strong>${name}</strong><small>${note}</small></div><b>${fmt(have,1)} / ${fmt(need,1)}</b></div>`;
- openModal(modalShell('COMUNITÀ','Bisogni del popolo',`<p>Quadro riassuntivo dei bisogni materiali correnti della comunità.</p><div class="craft-list">${row('Cibo',food,ration,'Scorta disponibile / fabbisogno di un’alba')}${row('Indumenti',clothes,pop,'Copertura equivalente / popolazione')}${row('Abitazioni',housing,pop,'Capacità complessiva / popolazione')}</div><div class="modal-actions"><button class="btn-main" data-close="1">Chiudi</button></div>`));
+ openModal(modalShell('COMUNITÀ','Bisogni del popolo',`<p>Quadro riassuntivo dei bisogni materiali correnti della comunità.</p><div class="craft-list">${row('Cibo',food,ration,'Scorta disponibile / fabbisogno di un’alba')}${row('Indumenti',clothes,pop,'Copertura equivalente / popolazione')}${row('Abitazioni',housing,pop,'Capacità complessiva / popolazione')}</div><div class="modal-actions"><button class="btn-main" data-close="1">Chiudi</button></div>`),'action',NavigationRouter.route('needs',()=>showPeopleNeeds()));
 }
 function saltProductionStatus(r){
  const pref=SaltEvaporationEngine.settings(r),b=r.saltResearch?.production?.active,last=r.civ?.last||{};
@@ -369,7 +369,7 @@ function showSociety(){const so=SocialEngine.normalize(structuredClone(S.social)
  const active=so.questions.filter(q=>['attesa','negoziazione','contestata'].includes(q.status));
  const issues=active.length?`<h3 class="craft-heading">Questioni sociali</h3>${active.map(q=>`<div class="social-identity"><strong>Ripartizione degli incarichi</strong><p>${q.status==='attesa'?'Una scelta lavorativa può essere oggetto di osservazioni.':q.status==='negoziazione'?'Una proposta di compromesso attende risposta.':'La direttiva è stata mantenuta nonostante il dissenso.'}</p><small>Origine: ${esc(dateText(q.originDay))}${Number.isFinite(q.moraleImpact)?` · Morale: ${Number(q.moraleImpact).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})} punti`:''}</small></div>`).join('')}`:'';
  const memories=so.memory.slice(-14).reverse().map(m=>`<p class="social-summary">${esc(dateText(m.day))} · ${esc(m.text)}</p>`).join('');
- openModal(modalShell('SOCIETÀ · PRIME LUNE','Identità della comunità',detail+`${S.origin?`<h3 class="craft-heading">La patria e le origini</h3><div class="social-identity"><h3>${esc(OriginEngine.title(S.origin))}</h3><p>${esc(OriginEngine.description(S.origin))}</p></div>`:''}<h3 class="craft-heading">Credenze e interpretazioni</h3>${beliefs}${firstRite}`+socialExperiencePanel()+stockCustom+foodLaw+SpeciesExperience.panel()+pact+community+later+`<h3 class="craft-heading">Consuetudini sul lavoro</h3><div class="social-identity"><p>La comunità può stabilire chi ha accesso ai diversi incarichi, senza creare professioni permanenti.</p><button class="btn-outline" data-open="consuetudini-lavoro">Esamina le consuetudini lavorative</button></div>`+philosophyPanel+trial+issues+`${S.settings.technical?`<h3 class="craft-heading">Occasioni formative · Primi 10 anni</h3>${status}<p class="option-desc">Stato diagnostico delle sette occasioni formative. Le consuetudini alimentari sono eventi aggiuntivi.</p>`:''}${memories?`<h3 class="craft-heading">Memoria sociale</h3>${memories}`:''}<div class="modal-actions"><button class="btn-main" data-close="1">Chiudi</button></div>`));
+ openModal(modalShell('SOCIETÀ · PRIME LUNE','Identità della comunità',detail+`${S.origin?`<h3 class="craft-heading">La patria e le origini</h3><div class="social-identity"><h3>${esc(OriginEngine.title(S.origin))}</h3><p>${esc(OriginEngine.description(S.origin))}</p></div>`:''}<h3 class="craft-heading">Credenze e interpretazioni</h3>${beliefs}${firstRite}`+socialExperiencePanel()+stockCustom+foodLaw+SpeciesExperience.panel()+pact+community+later+`<h3 class="craft-heading">Consuetudini sul lavoro</h3><div class="social-identity"><p>La comunità può stabilire chi ha accesso ai diversi incarichi, senza creare professioni permanenti.</p><button class="btn-outline" data-open="consuetudini-lavoro">Esamina le consuetudini lavorative</button></div>`+philosophyPanel+trial+issues+`${S.settings.technical?`<h3 class="craft-heading">Occasioni formative · Primi 10 anni</h3>${status}<p class="option-desc">Stato diagnostico delle sette occasioni formative. Le consuetudini alimentari sono eventi aggiuntivi.</p>`:''}${memories?`<h3 class="craft-heading">Memoria sociale</h3>${memories}`:''}<div class="modal-actions"><button class="btn-main" data-close="1">Chiudi</button></div>`),'action',NavigationRouter.route('society',()=>showSociety()));
 }
 function showDismantleShelters(){
  const r=reg(ui.selected);if(!r||r.pop<=0)return;
@@ -414,7 +414,7 @@ function showLegacyDirective(kind){if(kind==='smontaggio'){showDismantleShelters
    <button type="button" class="btn-outline" id="sowBotanicalField">${TechnologyEngine.available('semina-intenzionale')||TechnologyEngine.known('semina-intenzionale')?'Avvia la semina':'Sperimentazione non ancora autorizzata'}</button>
    <div class="modal-actions"><button class="btn-outline" data-close="1">Chiudi</button></div>`);
 
- }else{h=modalShell('DIRETTIVA',ACTIVITIES[kind]?.[0]||kind,`<p>Questa attività è disponibile. Le opzioni approfondite verranno aggiunte nelle prossime versioni del prototipo.</p><button class="btn-main" data-close="1">Chiudi</button>`);}openModal(h);if(kind==='coltivazione')updateBotanicalSowForecast();}
+ }else{h=modalShell('DIRETTIVA',ACTIVITIES[kind]?.[0]||kind,`<p>Questa attività è disponibile. Le opzioni approfondite verranno aggiunte nelle prossime versioni del prototipo.</p><button class="btn-main" data-close="1">Chiudi</button>`);}openModal(h,'action',NavigationRouter.route('legacy:'+kind,()=>showLegacyDirective(kind),()=>kind==='coltivazione'?agricultureWorkAvailable():!!S.unlocked?.[kind]));if(kind==='coltivazione')updateBotanicalSowForecast();}
 function updateBotanicalSowForecast(){
  const regionId=document.getElementById('cropRegionSelect')?.value;
  const speciesId=document.getElementById('botanicalSpeciesSelect')?.value;
@@ -595,7 +595,7 @@ function* acknowledgeDiscoveryFlow(lease=null,navigation=null){if(SaveManager.st
  if(S.pending){if(route&&S.pending.kind==='registry-discovery')ui.discoveryNavigation={route,nextKey:S.pending.occurrenceKey};renderAll();modalEvent();return true;}
  ui.modal=null;ui.pendingConsultation=false;$('overlay').hidden=true;$('closeModal').hidden=false;renderAll();
  if(route)ProjectCenter.navigate(route,true);
- if(S.expeditionReports?.length)showExpeditionReport();else PauseCoordinator.resume(lease);
+ if(S.expeditionReports?.length)showExpeditionReport();else resumeAfterNarrativeModal(lease);
  return true;
 }
 function resolveEvent(i,lease=null){return PersistenceFlow.sync(resolveEventFlow(i,lease));}
@@ -630,7 +630,7 @@ function* resolveEventFlow(i,lease=null){if(SaveManager.status().blocked)return 
     announce('Scegli dove seminare e quale specie utilizzare: la prova richiede lavoro reale.');
     return;
   }
-  if(S.expeditionReports?.length)showExpeditionReport();else PauseCoordinator.resume(lease);
+  if(S.expeditionReports?.length)showExpeditionReport();else resumeAfterNarrativeModal(lease);
   announce('Evento del laboratorio completato e salvato (una sola applicazione).');return;
  }
  const pending=outcome.pending;
@@ -650,7 +650,7 @@ function* resolveEventFlow(i,lease=null){if(SaveManager.status().blocked)return 
   if(!(yield {state:S,operation:'native-policy-tutorial'}))return false;ui.modal=null;ui.pendingConsultation=false;renderAll();showPolicies(true);
   announce('Tutte le politiche delle scorte sono disponibili. Esamina anche «Cure per tutti».');return;
  }
-  const afterExp=pending.kind==='expedition'?S.expeditions.find(e=>e.id===pending.expeditionId):null;if(afterExp&&afterExp.survivors<=0){resolveExpedition(afterExp);S.expeditions=S.expeditions.filter(x=>x.id!==afterExp.id);}activateNextReturnDecision();if(!(yield {state:S,operation:'native-decision'}))return false;$('closeModal').hidden=false;ui.modal=null;ui.pendingConsultation=false;$('overlay').hidden=true;renderAll();if(S.expeditionReports.length)showExpeditionReport();else if(S.pending)modalEvent();else PauseCoordinator.resume(lease);announce(S.speed>0?'La decisione è stata presa. Il tempo riprende alla velocità precedente.':'La decisione è stata presa. La partita resta in pausa.');
+  const afterExp=pending.kind==='expedition'?S.expeditions.find(e=>e.id===pending.expeditionId):null;if(afterExp&&afterExp.survivors<=0){resolveExpedition(afterExp);S.expeditions=S.expeditions.filter(x=>x.id!==afterExp.id);}activateNextReturnDecision();if(!(yield {state:S,operation:'native-decision'}))return false;$('closeModal').hidden=false;ui.modal=null;ui.pendingConsultation=false;$('overlay').hidden=true;renderAll();if(S.expeditionReports.length)showExpeditionReport();else if(S.pending)modalEvent();else resumeAfterNarrativeModal(lease);announce(S.speed>0?'La decisione è stata presa. Il tempo riprende alla velocità precedente.':'La decisione è stata presa. La partita resta in pausa.');
 }
 
 function expeditionMax(from){
