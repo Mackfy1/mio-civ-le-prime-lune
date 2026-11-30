@@ -18,6 +18,8 @@ Sequenza P01 → P02 → P03 → P04 → P05 → P06. Le responsabilità trasver
 - Fixture, verifiche e manuale: Fixture tempo manuale/auto, due menu in percorso, decisione pendente, report, errore SAVE e retry. Impronta stato persistibile prima/dopo sola consultazione; nessuna mutazione di ledger; nessuna ripresa indebita. Manuale: tutti accessi, quattro combinazioni pannelli, tasti, X e Indietro.
 - Collaudi e condizione di passaggio: TE01–TE12, TD09, TD11, TF01–TF06 come base; SAVE01c23b_time, SAVE01c23a_async, SAVE01c26_paths/recovery, dispatcher_async, operation_gate/browser, EFG e DEV. Gate: navigazione e blocchi verificati, read-only senza mutazioni.
 
+**Checkpoint P01.3 (30 novembre 2026):** gate tecnico PASS sul commit `15e5247c984e5300356dce3110a29cd046acfaee`, [evidenze](../collaudi/UI-01-P01-3.md). Prossima tranche proposta [P01.4 — router e memoria temporanea](UI-01-P01-4-PIANO.md); non chiude P01 né autorizza P02. Restano pannelli, preferenze, componenti, accessibilità, prove desktop e manuali secondo la matrice.
+
 ### P02 — Fonti, contratti osservativi e persistenza
 - Decisioni interessate: E04 E05 C02 C03 C04 C05 C06 C07 C08 C09 C10 C11 C12 B06 B07 B09 B12 D02 D03 D04 D06 D07 D10 D12 A03 A04 A05 A06 A07 A08 A09 A10 A12.
 - Prerequisiti: gate di P01; contratti precedenti conservati.

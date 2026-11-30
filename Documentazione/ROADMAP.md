@@ -1,12 +1,12 @@
 # Roadmap operativa — Mio Civ — Le Prime Lune
 
-> **Checkpoint candidato P01.2 — 30 novembre 2026.** Sul solo ramo `candidate/ui-01` sono stati implementati i percorsi di consultazione distaccata e la registrazione degli avvisi ai confini operativi. [Rapporto e gate P01.2](../docs/collaudi/UI-01-P01-2.md). I risultati VM non sostituiscono il collaudo Chromium; P01.2 resta aperto fino al superamento delle verifiche pertinenti. P01.3 (pausa e consultazione protetta E11/D09) non è avviato. La release ufficiale su main e la specifica approvata restano invariate.
+> **Checkpoint candidato P01.3 — 30 novembre 2026.** Gate tecnico P01.3 superato sul commit `15e5247c984e5300356dce3110a29cd046acfaee`: [CI mirata P01.2/P01.3](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/46401038148) SUCCESS e [L4 canonica](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/46401038265) 39/39 PASS, SAVE-01B 41/41, VM P01.3 10/10. [Rapporto](../docs/collaudi/UI-01-P01-3.md). P01.4 in progettazione operativa: router, contesto e memoria temporanea. Non equivale alla chiusura dell'intero P01, a certificazione L1 o a rilascio; main invariato, esclusioni TEST-01 disabilitate.
 
 ## UI-01 — audit e piano approvati il 30 novembre 2026
 
 Stato del ramo documentale `design/ui-01`: 66/66 decisioni, audit statico, Q01 (contabilità aggregata delle strutture) e Q02 (manutenzione automatica nel lavoro dei costruttori) e piano complessivo approvati dal giocatore. [Specifica e decisioni Q01/Q02](../docs/specifiche/UI-01.md), [rapporto tecnico](../docs/audit/UI-01-AUDIT-TECNICO.md), [matrice 66](../docs/audit/UI-01-MATRICE-66.md), [inventario eventi e comunicazioni](../docs/audit/UI-01-INVENTARIO-EVENTI.md), [piano implementativo e collaudi](../docs/specifiche/UI-01-PIANO-IMPLEMENTATIVO.md). Questi riferimenti sono obbligatori per la futura lavorazione; le formulazioni storiche di audit/piano aperti sono superate dall'approvazione del 30 novembre. I dettagli tecnici Q01/Q02 si definiscono e verificano in P03, senza inventare parametri o dati storici.
 
-Ordine P01 fondazioni, P02 dati e persistenza, P03 infrastrutture/manutenzione, P04 comunità/risorse/lavoro, P05 Cronaca/Avvisi/Decisioni, P06 statistiche e uniformazione. Prossima lavorazione: P01 su candidata separata dalla base ufficiale `7bd8abf65f88648c9b97aefebe170268668eb05d`, usando la documentazione consolidata di design. Questo aggiornamento non avvia implementazione, non modifica main, motori, manifest o HTML. Runtime, prestazioni, salvataggi, desktop e regressione candidata da eseguire (Chromium locale bloccato); nessuna certificazione UI-01. TEST-01 osservativo, esclusioni disabilitate; gate canonico e approvazione prima di promozione.
+Ordine P01 fondazioni, P02 dati e persistenza, P03 infrastrutture/manutenzione, P04 comunità/risorse/lavoro, P05 Cronaca/Avvisi/Decisioni, P06 statistiche e uniformazione. P01 in corso sul ramo candidato separato dalla base ufficiale `7bd8abf65f88648c9b97aefebe170268668eb05d`. P01.2 e P01.3 hanno superato i gate tecnici; prossimo P01.4 secondo il [piano operativo](../docs/specifiche/UI-01-P01-4-PIANO.md). Restano aperti il gate complessivo P01, verifica delle superfici, misure comparative, desktop e collaudo manuale. TEST-01 osservativo, esclusioni disabilitate; gate canonico e approvazione prima di promozione.
 
 Aggiornata il 30 novembre 2026 (consolidamento documentale UI-01). Base tecnica consolidata: PR #99, merge `e5d89d54b5e591111951a4c4ac6330e34ac3c56f`. Fonte: [stato ufficiale](STATO_PROGETTO.md), [specifica EFG](../docs/specifiche/RICERCA-03-EFG.md), [evidenze di chiusura](../docs/collaudi/evidenze/final-polish-01-f3af186.json). Questo documento registra la transizione corrente e non sostituisce le specifiche storiche o l'intero piano di sviluppo.
 
@@ -18,7 +18,7 @@ Aggiornata il 30 novembre 2026 (consolidamento documentale UI-01). Base tecnica 
 | SAVE — IndexedDB e recupero | Integrato; nessun ripristino legacy richiesto |
 | MIGRAZIONE-01 | Integrato; M01–M06 riferiti PASS, regressione canonica PASS |
 | TEST-01 | Operativo osservativo; esclusioni disabilitate; L1 iniziale verificata |
-| UI-01 — Interfaccia e informazioni | Progettazione conclusa: E, C, B, D, A, F approvati (66/66 decisioni); audit statico, Q01/Q02, piano dei sei pacchetti e piano collaudi approvati; P01 da avviare, collaudi runtime da eseguire |
+| UI-01 — Interfaccia e informazioni | Progettazione conclusa: E, C, B, D, A, F approvati (66/66 decisioni); audit statico, Q01/Q02, piano dei sei pacchetti e piano collaudi approvati; P01 in corso; P01.2/P01.3 gate tecnici PASS; P01.4 in progettazione, gate complessivo aperto |
 
 ## UI-01 — perimetro concordato
 
