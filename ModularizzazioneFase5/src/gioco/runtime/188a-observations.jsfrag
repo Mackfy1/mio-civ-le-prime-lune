@@ -129,7 +129,7 @@ const ObservationReader=(()=>{
   const k=sampleKey(id,scope,day,phase),v=own(r.registry.samples,k)?r.registry.samples[k]:null;
   return numeric(v)?resultFor('measured',v):resultFor('missing');
  }
- return Object.freeze({definitions:defs,read,sample,withSample,registerStatus:state=>registerOf(state).status,meal:(state,scope,day=state?.day)=>NutritionHealthObservations.read(state,scope,day,'meal'),care:(state,scope,day=state?.day)=>NutritionHealthObservations.read(state,scope,day,'care'),injuries:(state,scope,day=state?.day)=>NutritionHealthObservations.read(state,scope,day,'injuries')});
+ return Object.freeze({definitions:defs,read,sample,withSample,registerStatus:state=>registerOf(state).status,meal:(state,scope,day=state?.day)=>NutritionHealthObservations.read(state,scope,day,'meal'),care:(state,scope,day=state?.day)=>NutritionHealthObservations.read(state,scope,day,'care'),injuries:(state,scope,day=state?.day)=>NutritionHealthObservations.read(state,scope,day,'injuries'),census:(state,scope='global',day=null)=>DemographyObservations.readCensus(state,scope,day),demographicCauses:(state,scope='global',day=state?.day)=>DemographyObservations.causes(state,scope,day),movements:(state,scope='global',day=state?.day)=>DemographyObservations.readMovements(state,scope,day),eventPopulationChanges:(state,scope='global',day=state?.day)=>DemographyObservations.eventChanges(state,scope,day)});
 })();
 
 // P02.3: registrazioni osservate al produttore, sulla candidata operativa già in uso.
@@ -222,4 +222,99 @@ const NutritionHealthObservations=(()=>{
   return out('measured',[...groups.values()]);
  }
  return Object.freeze({meal,care,injury,read});
+})();
+
+// P02.4A: censimenti finali e passaggi effettivi. Le cause rimangono nel registro 187.
+const DemographyObservations=(()=>{
+ const own=(o,k)=>o!=null&&Object.hasOwn(o,k),obj=o=>o!==null&&typeof o==='object'&&!Array.isArray(o);
+ const count=n=>Number.isSafeInteger(n)&&n>=0,dayOK=n=>count(n)&&n>0,sum=a=>a.reduce((n,v)=>n+v,0);
+ const clone=v=>JSON.parse(JSON.stringify(v));
+ const kinds=new Set(['expedition-departure','expedition-return','expedition-abandoned-return','migration-departure','migration-arrival','founding-departure','founding-arrival','relocation-departure','relocation-arrival','carrier-departure','carrier-delivery','carrier-return','carrier-abandoned-return','camp-restored','reunion-departure','reunion-arrival']);
+ const deaths=new Set(['natural','hunger','exposure','wounds','predator','journey','transfer-death','migration','work-accident','unknown']);
+ function status(s){if(!own(s,'observations'))return 'missing';const o=s.observations;
+  if(!obj(o)||o.version!==1||!obj(o.samples))return 'unsupported';
+  if(!own(o,'demography'))return 'missing';const d=o.demography;
+  return obj(d)&&d.version===1&&obj(d.days)?'available':'unsupported';}
+ function row(s){if(!dayOK(s?.day)||status(s)==='unsupported')return null;
+  if(!own(s,'observations'))s.observations={version:1,samples:{}};
+  const o=s.observations;if(!own(o,'demography'))o.demography={version:1,days:{}};
+  const days=o.demography.days;if(!own(days,s.day))days[s.day]={};return obj(days[s.day])?days[s.day]:null;}
+ function validScope(s,id){return typeof id==='string'&&id!=='global'&&own(s?.regions,id);}
+ function context(s,scope,day){if(!dayOK(s?.day)||!dayOK(day)||day>s.day||typeof scope!=='string')return 'not_applicable';
+  if(scope!=='global'&&(!validScope(s,scope)||!count(s.regions[scope]?.pop)||s.regions[scope].pop===0))return 'hidden';return null;}
+ function bands(a){return AGE_BANDS_V119.map(b=>sum(a.slice(b.from*12,Math.min(a.length,b.to*12))));}
+ function composition(r){const n=r?.pop;if(!count(n))return null;if(n===0)return {residents:0,age:[0,0,0,0,0,0],sex:{f:[0,0,0,0,0,0],m:[0,0,0,0,0,0]}};
+  const c=r.civ,age=c?.ageMonths,f=c?.sexMonths?.f,m=c?.sexMonths?.m;
+  const valid=a=>Array.isArray(a)&&a.length===DemographyV119.months&&a.every(count);
+  const ageOK=valid(age)&&sum(age)===n;
+  const sexOK=valid(f)&&valid(m)&&sum(f)+sum(m)===n&&(!ageOK||age.every((v,i)=>v===f[i]+m[i]));
+  const ages=ageOK?bands(age):sexOK?bands(f.map((v,i)=>v+m[i])):null;
+  return {residents:n,age:ages,sex:sexOK?{f:bands(f),m:bands(m)}:null};}
+ function census(s,was={}){
+  if(!dayOK(s?.day)||!obj(s.regions)||!Object.values(s.regions).every(r=>count(r?.pop)))return null;
+  // Reuse the canonical census, including its validated travel semantics.
+  if(!Array.isArray(s.expeditions)||!Array.isArray(s.migrations)||!Array.isArray(s.transfers)||
+   !s.expeditions.every(e=>count(e?.survivors??e?.crew))||!s.migrations.every(m=>m&&(m.delivered||count(m.people)))||!s.transfers.every(t=>t&&(t.returned||count(t.carriers))))return null;
+  const totals=populationCensus(s),regions={};
+  for(const [id,r] of Object.entries(s.regions))if(r.pop>0||was[id]>0)Object.defineProperty(regions,id,{value:composition(r),enumerable:true});
+  // No invented composition for survivors in travel; queued/legacy groups are a coverage caveat.
+  return {totals,regions,returnQueuePresent:!!s.returnDecisions?.length||s.pending?.kind==='abandoned-return'};
+ }
+ function capture(s,was={}){if(status(s)==='unsupported')return false;const v=census(s,was);if(!v)return false;const r=row(s);if(!r)return false;
+  if(own(r,'final'))return JSON.stringify(r.final)===JSON.stringify(v);r.final=v;return true;}
+ function movement(s,kind,from,to,people){if(!kinds.has(kind)||!validScope(s,from)||!validScope(s,to)||!count(people)||status(s)==='unsupported')return false;
+  const r=row(s);if(!r)return false;if(!own(r,'movements'))r.movements={};if(!obj(r.movements))return false;
+  const key=JSON.stringify([kind,from,to]);const prior=own(r.movements,key)?r.movements[key]:[0,0];
+  if(!Array.isArray(prior)||prior.length!==2||!prior.every(count)||!count(prior[0]+people)||!count(prior[1]+1))return false;
+  // Each producer invocation is a real distinct passage; the existing candidate retry does not invoke it again.
+  r.movements[key]=[prior[0]+people,prior[1]+1];return true;}
+ function getRow(s,day){const st=status(s);if(st!=='available')return {status:st};const r=s.observations.demography.days[day];return obj(r)?{status:'available',row:r}:{status:'missing'};}
+ function validBands(a){return Array.isArray(a)&&a.length===AGE_BANDS_V119.length&&a.every(count);}
+ function validComposition(r){return obj(r)&&count(r.residents)&&(r.age===null||validBands(r.age)&&sum(r.age)===r.residents)&&(r.sex===null||obj(r.sex)&&validBands(r.sex.f)&&validBands(r.sex.m)&&sum(r.sex.f)+sum(r.sex.m)===r.residents);}
+ function validCensus(v){return obj(v)&&obj(v.totals)&&obj(v.regions)&&['total','camps','travellers','expeditions','migrations','carriers'].every(k=>count(v.totals[k]))&&v.totals.total===v.totals.camps+v.totals.travellers&&v.totals.travellers===v.totals.expeditions+v.totals.migrations+v.totals.carriers&&Object.values(v.regions).every(validComposition)&&sum(Object.values(v.regions).map(r=>r.residents))===v.totals.camps;}
+ function readCensus(s,scope='global',day=null){const current=day===null,d=current?s?.day:day,phase=current?'current':'final';const out=(status,value=null)=>({status,scope,day:d,phase,value});const gate=context(s,scope,d);if(gate)return out(gate);
+  let v;if(current)v=census(s);else{const r=getRow(s,d);if(r.status!=='available')return out(r.status);v=r.row.final;}
+  if(!validCensus(v))return out('missing');
+  if(scope!=='global'){if(!own(v.regions,scope))return out('missing');return out('measured',clone(v.regions[scope]));}
+  const regions=Object.values(v.regions),a=Array(AGE_BANDS_V119.length).fill(0),f=[...a],m=[...a];let ageCovered=0,sexCovered=0;
+  for(const r of regions){if(r.age){ageCovered+=r.residents;r.age.forEach((n,i)=>a[i]+=n);}if(r.sex){sexCovered+=r.residents;r.sex.f.forEach((n,i)=>f[i]+=n);r.sex.m.forEach((n,i)=>m[i]+=n);}}
+  return out('measured',{...v.totals,age:ageCovered||v.totals.camps===0?a:null,sex:sexCovered||v.totals.camps===0?{f,m}:null,ageCoveredResidents:ageCovered,sexCoveredResidents:sexCovered,ageUncoveredPeople:v.totals.total-ageCovered,sexUncoveredPeople:v.totals.total-sexCovered,returnQueuePresent:!!v.returnQueuePresent});
+ }
+ function readMovements(s,scope='global',day=s?.day){const out=(status,value=null)=>({status,scope,day,value,coverage:'recorded_passages'});const gate=context(s,scope,day);if(gate)return out(gate);const r=getRow(s,day);if(r.status!=='available')return out(r.status);if(!obj(r.row.movements))return out('missing');const result=[];
+  for(const [key,v] of Object.entries(r.row.movements)){let k;try{k=JSON.parse(key);}catch{return out('missing');}if(!Array.isArray(k)||k.length!==3||!kinds.has(k[0])||!validScope(s,k[1])||!validScope(s,k[2])||!Array.isArray(v)||v.length!==2||!v.every(count)||v[1]===0)return out('missing');if(scope==='global'||scope===k[1]||scope===k[2])result.push({kind:k[0],from:k[1],to:k[2],people:v[0],occurrences:v[1]});}
+  return result.length?out('measured',result):out('missing');}
+ function causes(s,scope='global',day=s?.day){const out=(status,value=null,coverage='recorded_only')=>({status,scope,day,coverage,value});const gate=context(s,scope,day);if(gate)return out(gate);
+  // Existing seasonal register and its closed reports are the sole causal source. No inference from population delta.
+  const reports=Array.isArray(s.demographyReports)?s.demographyReports:[],active=s.demographySeason;
+  const sources=reports.filter(r=>dayOK(r?.startDay)&&dayOK(r?.endDay)&&r.startDay<=day&&day<=r.endDay);
+  if(dayOK(active?.startDay)&&active.startDay<=day)sources.push(active);
+  if(sources.length!==1||!Array.isArray(sources[0].events))return out('missing');
+  const source=sources[0],v={births:0,externalArrivals:0,externalDepartures:0,deaths:{},unclassifiedIncrease:0,unclassifiedDecrease:0};let matched=0;
+  for(const e of source.events){if(e?.day!==day||(scope!=='global'&&e.regionId!==scope))continue;
+   if(e.type==='transfer')continue;if(!count(e.count))return out('missing');
+   if(e.type==='birth')v.births+=e.count;else if(e.type==='arrival')v.externalArrivals+=e.count;else if(e.type==='departure')v.externalDepartures+=e.count;
+   else if(deaths.has(e.type))v.deaths[e.type]=(v.deaths[e.type]||0)+e.count;
+   else if(e.type==='unknown-increase')v.unclassifiedIncrease+=e.count;else if(e.type==='unknown-decrease')v.unclassifiedDecrease+=e.count;else continue;matched++;
+  }
+  // A missing event list is not proof of no births/deaths, including legacy or partial days.
+  const closed=source!==active&&source.status!=='non-certificato'&&source.certified!==false&&source.unexplainedDifference===0&&!source.unknownIncrease&&!source.unknownDecrease;
+  return matched?out('measured',{...v,recordedDeaths:sum(Object.values(v.deaths)),recordedNaturalBalance:v.births-sum(Object.values(v.deaths))},closed?'recorded_in_reconciled_report':'recorded_only'):out('missing');
+ }
+ // Generic population.delta in an Atlas decision is not a birth or a death.
+ // Read only the resolved canonical occurrence; do not copy it into the new register.
+ function eventChanges(s,scope='global',day=s?.day){const out=(status,value=null)=>({status,scope,day,coverage:'resolved_event_ledger',value});const gate=context(s,scope,day);if(gate)return out(gate);
+  if(!obj(s.eventLab?.ledger)||typeof EventSchedule59==='undefined')return out('missing');const seen=new Map();
+  for(const record of Object.values(s.eventLab.ledger))for(const h of EventSchedule59.history(record)){
+   if(h?.resolvedDay!==day||!Array.isArray(h.demographicChanges)||!h.demographicChanges.length)continue;
+   if(typeof h.key!=='string'||!h.key)return out('missing');
+   for(const [index,c] of h.demographicChanges.entries()){
+    if(!obj(c)||!validScope(s,c.regionId)||!Number.isSafeInteger(c.delta)||!c.delta||!count(c.before)||!count(c.after)||c.after-c.before!==c.delta)return out('missing');
+    const key=JSON.stringify([h.key,index]);const v={occurrenceKey:h.key,index,region:c.regionId,delta:c.delta};
+    if(s.settings?.technical===true){v.sex=c.sex??null;v.band=c.band??null;}
+    if(seen.has(key)&&JSON.stringify(seen.get(key))!==JSON.stringify(v))return out('missing');seen.set(key,v);
+   }
+  }
+  const values=[...seen.values()].filter(v=>scope==='global'||v.region===scope);return values.length?out('measured',values):out('missing');
+ }
+ return Object.freeze({capture,movement,readCensus,readMovements,causes,eventChanges});
 })();

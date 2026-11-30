@@ -7369,7 +7369,7 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "4c70e9a1d8bf1b11505ebccaf87c42f2861d978489042b076b44b3db0eb71514",
+      "source_sha256": "9eb17c0164010080001cb4fe3b40e12fabedb76c37a34676582bc670e241eb4f",
       "static_evidence": {
         "literal_dependency_candidates": [],
         "local_import_candidates": [
@@ -7456,6 +7456,124 @@
           "command_fragment": "node tools/test_ui01_p02_3_nutrition_health.cjs",
           "paths": [
             "ModularizzazioneFase5/tools/test_ui01_p02_3_nutrition_health.cjs"
+          ],
+          "confidence": "literal_path"
+        }
+      ]
+    },
+    {
+      "id": "fase5.test_ui01_p02_4a_browser",
+      "path": "ModularizzazioneFase5/tools/test_ui01_p02_4a_browser.py",
+      "domain": "fase5",
+      "scope_hint": "test_ui01_p02_4a_browser",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_ui01_p02_4a_browser.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false,
+      "source_sha256": "822b4d7d947f522356ecbf738544697763c989ed8ebaf5f3351166dfdc1f5558",
+      "static_evidence": {
+        "literal_dependency_candidates": [],
+        "local_import_candidates": [
+          "ModularizzazioneFase5/tools/build.py"
+        ],
+        "python_imports": [
+          "build",
+          "hashlib",
+          "json",
+          "pathlib",
+          "playwright.sync_api"
+        ],
+        "scope_signals": [
+          "conservazione",
+          "persistenza",
+          "territorio",
+          "eventi",
+          "interfaccia",
+          "build"
+        ],
+        "browser_signal": "referenced",
+        "compiled_candidate_signal": true,
+        "python_syntax_error": null
+      },
+      "workflow_evidence": [
+        {
+          "workflow": ".github/workflows/collaudo-ui01-p01-2.yml",
+          "line": 101,
+          "cwd_hint": ".",
+          "command_fragment": "python3 ModularizzazioneFase5/tools/test_ui01_p02_4a_browser.py",
+          "paths": [
+            "ModularizzazioneFase5/tools/test_ui01_p02_4a_browser.py"
+          ],
+          "confidence": "literal_path"
+        }
+      ]
+    },
+    {
+      "id": "fase5.test_ui01_p02_4a_demography",
+      "path": "ModularizzazioneFase5/tools/test_ui01_p02_4a_demography.cjs",
+      "domain": "fase5",
+      "scope_hint": "test_ui01_p02_4a_demography",
+      "scope_status": "inventory_only",
+      "command": null,
+      "workflow_commands": [],
+      "browser": null,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_ui01_p02_4a_demography.cjs"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false,
+      "source_sha256": "2250e1170a107888e75bc41c375abf24b4344c27012a9970574d4230e6ee34bb",
+      "static_evidence": {
+        "literal_dependency_candidates": [
+          "ModularizzazioneFase5/src/gioco/runtime/064-age_bands_v119.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/069-demographysex.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/070-demographyv119.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/134-eventschedule59.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/163-eventlab.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/187-demographyseasonengine.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/188a-observations.jsfrag"
+        ],
+        "local_import_candidates": [],
+        "python_imports": [],
+        "scope_signals": [
+          "territorio",
+          "eventi"
+        ],
+        "browser_signal": "not_detected",
+        "compiled_candidate_signal": false,
+        "python_syntax_error": null
+      },
+      "workflow_evidence": [
+        {
+          "workflow": ".github/workflows/collaudo-ui01-p01-2.yml",
+          "line": 97,
+          "cwd_hint": "ModularizzazioneFase5",
+          "command_fragment": "node tools/test_ui01_p02_4a_demography.cjs",
+          "paths": [
+            "ModularizzazioneFase5/tools/test_ui01_p02_4a_demography.cjs"
           ],
           "confidence": "literal_path"
         }

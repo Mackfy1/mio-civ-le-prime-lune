@@ -198,7 +198,7 @@ function* tickFlow(lease=null,context=null){if(!S||SaveManager.status().blocked|
  const mcDiagBeforeJourneys=DemographySeasonEngine.snapshot();
  for(const e of [...S.expeditions]){const finished=processExpeditionDay(e);if(finished){resolveExpedition(e);S.expeditions=S.expeditions.filter(x=>x!==e);}}
  for(const m of [...S.migrations])if(m.end<=S.day){deliverMigration(m);S.migrations=S.migrations.filter(x=>x!==m);}
- for(const t of S.transfers){if(!t.delivered&&t.end<=S.day)deliverTransfer(t);if(t.delivered&&t.returnEnd<=S.day&&!t.returned){const h=reg(t.from),n=Math.max(0,Number(t.carriers)||0);if(h?.pop<=0&&h.abandonedTo)queueAbandonedReturn({type:'transfer',from:t.from,target:h.abandonedTo,people:n,ageManifest:t.ageManifest,started:t.started,tools:{}});else if(h)CivEngine.receivePeople(h,n,t.ageManifest,Math.max(0,S.day-(t.started||S.day)));t.returned=true;if(!movementNotice('carriers-return',{origin:t.to,destination:t.from,region:t.from,detail:`${n} portatori sono tornati in ${displayName(t.from)}.`}))note('cronaca','I portatori sono rientrati',`${n} persone sono tornate in ${displayName(t.from)}.`,t.from);}}S.transfers=S.transfers.filter(t=>!t.returned);
+ for(const t of S.transfers){if(!t.delivered&&t.end<=S.day)deliverTransfer(t);if(t.delivered&&t.returnEnd<=S.day&&!t.returned){const h=reg(t.from),n=Math.max(0,Number(t.carriers)||0);if(h?.pop<=0&&h.abandonedTo){if(typeof DemographyObservations!=='undefined')DemographyObservations.movement(S,'carrier-abandoned-return',t.to,t.from,n);queueAbandonedReturn({type:'transfer',from:t.from,target:h.abandonedTo,people:n,ageManifest:t.ageManifest,started:t.started,tools:{}});}else if(h){CivEngine.receivePeople(h,n,t.ageManifest,Math.max(0,S.day-(t.started||S.day)));if(typeof DemographyObservations!=='undefined')DemographyObservations.movement(S,'carrier-return',t.to,t.from,n);}t.returned=true;if(!movementNotice('carriers-return',{origin:t.to,destination:t.from,region:t.from,detail:`${n} portatori sono tornati in ${displayName(t.from)}.`}))note('cronaca','I portatori sono rientrati',`${n} persone sono tornate in ${displayName(t.from)}.`,t.from);}}S.transfers=S.transfers.filter(t=>!t.returned);
  // Partenze ordinate: dopo lavoro e rientri, nella stessa candidata atomica dell’alba.
  processRelocationOrders();
  const mcDiagAfterJourneys=DemographySeasonEngine.snapshot();
@@ -224,6 +224,7 @@ function* tickFlow(lease=null,context=null){if(!S||SaveManager.status().blocked|
  yield {call:()=>EventLab.evaluateNow(),async:owner=>EventLab.evaluateNowAsync(null,null,owner,context)};
  if(SaveManager.status().blocked)return false;
  MetricsEngine.capture();
+ if(typeof DemographyObservations!=='undefined')DemographyObservations.capture(S,mcDiagStart.regions);
  CommunitySignals.recordCurrent();
  return !S.expeditionReports.length&&!S.pending;
 }

@@ -92,6 +92,13 @@ jobs:
         run: |
           set -o pipefail
           python3 ModularizzazioneFase5/tools/test_ui01_p02_3_browser.py | tee "$RUNNER_TEMP/ui01-p023-browser.log"
+      - name: Contratti demografia e migrazioni P02.4A
+        working-directory: ModularizzazioneFase5
+        run: node tools/test_ui01_p02_4a_demography.cjs
+      - name: Differenziale P02.4A e migrazioni
+        run: |
+          set -o pipefail
+          python3 ModularizzazioneFase5/tools/test_ui01_p02_4a_browser.py | tee "$RUNNER_TEMP/ui01-p024a-browser.log"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -106,5 +113,6 @@ jobs:
             ${{ runner.temp }}/ui01-p015c-browser.log
             ${{ runner.temp }}/ui01-p022-browser.log
             ${{ runner.temp }}/ui01-p023-browser.log
+            ${{ runner.temp }}/ui01-p024a-browser.log
           if-no-files-found: warn
           retention-days: 7
