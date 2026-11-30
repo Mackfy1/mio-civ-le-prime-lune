@@ -81,7 +81,7 @@ const RouteEngine={
 };
 
 function expeditionPlan(region,from,crew,objective,depth,supplyKey){
- const d=def(region),source=CivEngine.ensure(reg(from)),terrain=EXCEL_CIV_MODEL.terrain[EXCEL_REGION_MODEL.regions[region]?.terreno||d.type]||{};
+ const d=def(region),source=CivEngine.read(reg(from)),terrain=EXCEL_CIV_MODEL.terrain[EXCEL_REGION_MODEL.regions[region]?.terreno||d.type]||{};
  const depthData=EXP_DEPTH[depth]||EXP_DEPTH.ordinaria,supply=supplyKey==='nessuna'?{label:'Nessuna',desc:'Il gruppo parte senza cibo e deve cercare risorse lungo il percorso.',factor:0}:(EXP_SUPPLIES[supplyKey]||EXP_SUPPLIES.moderate);
  EquipmentEngine.ensure(source);
  const exploration=Math.max(1,source.skills?.esplorazione||0),toolStock=Math.max(0,Number(source.tools?.esplorazione)||0),equipped=Math.min(Math.max(0,crew),toolStock),equipmentCoverage=crew>0?clamp(equipped/crew,0,1):0;

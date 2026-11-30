@@ -11,7 +11,7 @@ function load(name, globals) {
   const idx = src.indexOf('\n};');
   assert(idx > 0, 'Oggetto principale non individuato: '+name);
   const objectSrc = src.slice(0, idx + 3);
-  const context = vm.createContext(Object.assign({Math, console}, globals));
+  const context = vm.createContext(Object.assign({Math, console, structuredClone}, globals));
   const match = objectSrc.match(/^const\s+(\w+)\s*=/);
   assert(match);
   const engine = vm.runInContext(objectSrc + '\n' + match[1], context);

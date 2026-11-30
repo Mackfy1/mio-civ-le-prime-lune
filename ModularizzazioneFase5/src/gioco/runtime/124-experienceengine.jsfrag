@@ -3,8 +3,8 @@ const ExperienceEngine={
   species:{},harvest:{},craft:{},extraction:{},work:{},regions:{},deaths:{natural:0,hunger:0,exposure:0},
   scarcityDays:0,seasonChanges:0,expeditions:{completed:0,returned:0,lost:0,injured:0,newSpecies:0},
   migrations:{completed:0,people:0,lost:0},predatorIncidents:{encounters:0,injured:0,dead:0,expeditionEncounters:0,species:{},regions:{},last:null},significant:[],latestContext:null};},
- ensure(){if(!S.social||typeof S.social!=='object')S.social=SocialEngine.initial();
-  let x=S.social.experiences;if(!x||typeof x!=='object'){x=this.initial(S.day+1);S.social.experiences=x;}
+ ensure(state=S){if(!state.social||typeof state.social!=='object')state.social=SocialEngine.initial();
+  let x=state.social.experiences;if(!x||typeof x!=='object'){x=this.initial(state.day+1);state.social.experiences=x;}
   for(const k of ['species','harvest','craft','extraction','work','regions'])if(!x[k]||typeof x[k]!=='object')x[k]={};
   if(!x.deaths||typeof x.deaths!=='object')x.deaths={natural:0,hunger:0,exposure:0};
   if(!x.expeditions||typeof x.expeditions!=='object')x.expeditions={completed:0,returned:0,lost:0,injured:0,newSpecies:0};
@@ -14,6 +14,8 @@ const ExperienceEngine={
   if(!Array.isArray(x.significant))x.significant=[];
   return x;
  },
+ // Proiezione informativa: normalizza soltanto il registro distaccato, senza duplicare il mondo.
+ read(state=S){return this.ensure({day:state.day,social:{experiences:structuredClone(state.social?.experiences)}});},
  addValue(obj,key,v){v=Number(v)||0;if(!Number.isFinite(v)||v<=0)return;obj[key]=(Number(obj[key])||0)+v;},
  log(kind,text,regionId=null){const x=this.ensure();x.significant.push({day:S.day,kind,text,regionId});if(x.significant.length>36)x.significant.shift();},
  captureDay(){const x=this.ensure();if(x.lastDay===S.day)return;
@@ -60,10 +62,10 @@ const ExperienceEngine={
   this.log('migrazione',`Una comunità si è trasferita verso ${displayName(regionId)}.`,regionId);
  },
  knownSpecies(name){return Object.values(S.regions).some(r=>['avvistamento','conosciuta','studiata'].includes(r.faunaKnowledge?.[name]||''));},
- rankedSpecies(){const x=this.ensure();return Object.entries(x.species).filter(([name,v])=>this.knownSpecies(name)&&Number(v.hunted)>0)
+ rankedSpecies(x=this.read()){return Object.entries(x.species).filter(([name,v])=>this.knownSpecies(name)&&Number(v.hunted)>0)
   .map(([name,v])=>({name,...v,score:Number(v.hunted)*(1+.15*Math.log1p(Number(v.activeDays)||0))}))
   .sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name,'it'));},
- religiousCandidate(){const x=this.ensure(),ranked=this.rankedSpecies(),top=ranked[0];
+ religiousCandidate(){const x=this.ensure(),ranked=this.rankedSpecies(x),top=ranked[0];
   // Le osservazioni ripetute valgono più di una preda occasionale; se mancano,
   // il mutamento stagionale già vissuto è una base formativa verificabile.
   if(top&&top.hunted>=.05&&top.activeDays>=2){
@@ -76,7 +78,7 @@ const ExperienceEngine={
   return null;
  },
  huntingSubject(name){const a=SocialEngine.animalInProse(name);if(a.startsWith('il '))return `al ${a.slice(3)}`;if(a.startsWith('lo '))return `allo ${a.slice(3)}`;if(a.startsWith('la '))return `alla ${a.slice(3)}`;if(a.startsWith('l’'))return `all’${a.slice(2)}`;return `a ${a}`;},
- presentation(){const x=this.ensure(),n=x.recordedDays,top=this.rankedSpecies()[0];
+ presentation(x=this.read()){const n=x.recordedDays,top=this.rankedSpecies(x)[0];
   if(!n)return {summary:[`La memoria delle attività prenderà forma con le prossime albe. Di ciò che è avvenuto prima non rimangono ancora registrazioni sufficienti.`],technical:[]};
   const summary=[],gathered=Object.entries(x.harvest).sort((a,b)=>b[1]-a[1]);
   const work=Object.entries(x.work).sort((a,b)=>b[1]-a[1]);

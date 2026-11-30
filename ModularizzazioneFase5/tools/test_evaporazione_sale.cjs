@@ -91,5 +91,10 @@ const presentationChanges=[
   [' · condizione ${Math.round(f.condition*100)}% · semi',"${S.settings.technical?' · condizione '+Math.round(f.condition*100)+'%':''} · semi"]
 ];
 for(const [before,after] of presentationChanges){a.equal(expected.split(before).length,2,'Presentazione storica non univoca');expected=expected.replace(before,after);}
+// UI-01 P01.2: due sole proiezioni DEV distaccate, nei rispettivi lettori.
+for(const prefix of ['function devControls(resourceRegion){\n if(!S.devMode)return;\n ', 'function devDraftFromState(){\n ']){
+ const before=prefix+'const r=devRegion(),c=r?CivEngine.ensure(r):null;',after=prefix+'const r=structuredClone(devRegion()),c=r?CivEngine.ensure(r):null;';
+ a.equal(expected.split(before).length,2,'Lettura DEV storica non univoca');expected=expected.replace(before,after);
+}
 a.equal(withoutResearchView(fs.readFileSync(path.resolve(__dirname,'../../',lab),'utf8')).split('function expeditionPhaseText')[1],expected);
-console.log('PASS confronto storico: otto sostituzioni SAVE-01C e due letture A10 e due modifiche di presentazione EFG; resto del codice invariato');
+console.log('PASS confronto storico: otto sostituzioni SAVE-01C e due letture A10 e due modifiche di presentazione EFG e due letture distaccate UI-01; resto del codice invariato');

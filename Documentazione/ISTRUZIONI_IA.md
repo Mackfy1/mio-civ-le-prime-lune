@@ -1,5 +1,7 @@
 # Istruzioni di lavoro per ChatGPT e Copilot — Mio Civ
 
+> **Checkpoint candidato P01.2 — 30 novembre 2026.** Sul solo ramo `candidate/ui-01` sono stati implementati i percorsi di consultazione distaccata e la registrazione degli avvisi ai confini operativi. [Rapporto e gate P01.2](../docs/collaudi/UI-01-P01-2.md). I risultati VM non sostituiscono il collaudo Chromium; P01.2 resta aperto fino al superamento delle verifiche pertinenti. P01.3 (pausa e consultazione protetta E11/D09) non è avviato. La release ufficiale su main e la specifica approvata restano invariate.
+
 ## UI-01 — audit e piano approvati il 30 novembre 2026
 
 Stato del ramo documentale `design/ui-01`: 66/66 decisioni, audit statico, Q01 (contabilità aggregata delle strutture) e Q02 (manutenzione automatica nel lavoro dei costruttori) e piano complessivo approvati dal giocatore. [Specifica e decisioni Q01/Q02](../docs/specifiche/UI-01.md), [rapporto tecnico](../docs/audit/UI-01-AUDIT-TECNICO.md), [matrice 66](../docs/audit/UI-01-MATRICE-66.md), [inventario eventi e comunicazioni](../docs/audit/UI-01-INVENTARIO-EVENTI.md), [piano implementativo e collaudi](../docs/specifiche/UI-01-PIANO-IMPLEMENTATIVO.md). Questi riferimenti sono obbligatori per la futura lavorazione; le formulazioni storiche di audit/piano aperti sono superate dall'approvazione del 30 novembre. I dettagli tecnici Q01/Q02 si definiscono e verificano in P03, senza inventare parametri o dati storici.

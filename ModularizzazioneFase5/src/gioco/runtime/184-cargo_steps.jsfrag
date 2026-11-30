@@ -4,7 +4,7 @@ function moveOrigins(to){return Object.values(S.regions).filter(r=>r.id!==to&&r.
 function moveMaxPeople(from,total=false){return Math.max(0,Math.floor(reg(from).pop-(total?0:1)))}
 function moveRoute(from,to,people=1,allowUnknown=false){
  if(!from||!to||from===to||!reg(from)||!reg(to))return null;
- const civ=CivEngine.ensure(reg(from));
+ const civ=CivEngine.read(reg(from));
  EquipmentEngine.ensure(civ);
  const ability=Math.max(1,Number(civ.skills?.esplorazione)||0);
  const equipped=Math.min(Math.max(0,Number(people)||0),Math.max(0,Number(civ.tools.esplorazione)||0));
@@ -32,7 +32,7 @@ function cargoSum(cargo){return CARGO_FIELDS.reduce((a,[k])=>a+cargo[k],0)}
 function showSettle(origin){showMovePeople(true,origin)}
 function showMigrate(origin){showMovePeople(false,origin)}
 function relocationPlan(from,to,requested){
- const src=reg(from),people=Math.max(0,Math.floor(src?.pop||0)),route=moveRoute(from,to,people,true),travelDays=route?.days||0,c=CivEngine.ensure(src),tools=toolCargo(c),capacity=cargoCapacity(people),toolLoad=toolCargoLoad(tools),carriedTools={...tools};
+ const src=reg(from),people=Math.max(0,Math.floor(src?.pop||0)),route=moveRoute(from,to,people,true),travelDays=route?.days||0,c=CivEngine.read(src),tools=toolCargo(c),capacity=cargoCapacity(people),toolLoad=toolCargoLoad(tools),carriedTools={...tools};
  // Le attrezzature hanno precedenza, ma se da sole superano la capacità vengono trasportate proporzionalmente.
  if(toolLoad>capacity&&toolLoad>0){const scale=capacity/toolLoad;for(const k of Object.keys(carriedTools))carriedTools[k]*=scale;}
  let remaining=Math.max(0,capacity-toolCargoLoad(carriedTools)),carried=Object.fromEntries(CARGO_FIELDS.map(([k])=>[k,0]));
@@ -53,7 +53,7 @@ function relocationWarning(plan){
 }
 function showRelocateCamp(){
  const from=ui.selected,src=reg(from);if(!src||src.pop<1&&!src.civ?.shelterRelocation)return announce('Il campo selezionato non ha abitanti da trasferire.');
- const c=CivEngine.ensure(src);EquipmentEngine.ensure(c);const prep=c.shelterRelocation;
+ const c=CivEngine.read(src);EquipmentEngine.ensure(c);const prep=c.shelterRelocation;
  if(prep){
   const remaining=Math.max(0,Number(c.shelterDismantleTarget)||0),complete=remaining<=1e-6;
   const validOrder=prep.from===from&&prep.to&&prep.cargo;
@@ -69,7 +69,7 @@ function updateRelocatePreview(){
  const box=$('relocatePreview');if(!box)return;const from=ui.relocateFrom,to=$('relocateTo')?.value,requested=readCargo(),plan=relocationPlan(from,to,requested),warning=relocationWarning(plan);
  const loadText=S.settings.technical?`${fmt(plan.load,1)} / ${fmt(plan.capacity,1)} unità · cibo ${fmt(plan.carried.food,1)}/${plan.need} · sopravvivenza da verificare lungo il viaggio`:`carico ${cargoLoadNarrative(plan.load,plan.capacity)}`;
  box.innerHTML=`<strong>${plan.route?elapsedAlbe(plan.travelDays):'Percorso terrestre non disponibile'}</strong> di viaggio · ${plan.people} persone.<div style="margin-top:7px">Carico realmente trasportabile: ${esc(readableCargo(plan.carried))}.</div><div style="margin-top:7px"><strong>Capacità:</strong> ${esc(loadText)}.</div>${warning?`<div class="crisis" style="margin-top:7px"><strong>Avviso:</strong> ${esc(warning)}</div>`:'<div class="ok-text" style="margin-top:7px">Il gruppo può compiere il viaggio con le provviste previste.</div>'}`;
- const b=$('confirmRelocate');if(b)b.disabled=!reg(to)||!plan.route||plan.people<1||Boolean(CivEngine.ensure(reg(from)).shelterRelocation&&CivEngine.ensure(reg(from)).shelterDismantleTarget>1e-6);
+ const b=$('confirmRelocate');if(b){const c=CivEngine.read(reg(from));b.disabled=!reg(to)||!plan.route||plan.people<1||Boolean(c.shelterRelocation&&c.shelterDismantleTarget>1e-6);}
 }
 function confirmRelocateCamp(...args){return PersistenceFlow.sync(confirmRelocateCampFlow(...args));}
 function confirmRelocateCampAsync(...args){return OrdinaryCommands.run('confirmRelocateCamp',()=>confirmRelocateCampFlow(...args));}
@@ -132,7 +132,7 @@ function updateMovePreview(){
  const from=$('moveFrom')?.value,to=ui.selected,src=reg(from),total=!!ui.moveTotal;
  const people=total?moveMaxPeople(from,true):Number($('movePeople')?.value),cargo=readCargo();
  const route=moveRoute(from,to,people),days=route?.days||0,need=moveFoodNeed(people,days);
- const tools=total?toolCargo(CivEngine.ensure(src)):{},load=cargoLoad(cargo)+toolCargoLoad(tools),cap=cargoCapacity(people);
+ const tools=total?toolCargo(CivEngine.read(src)):{},load=cargoLoad(cargo)+toolCargoLoad(tools),cap=cargoCapacity(people);
  if(total&&$('movePeople'))$('movePeople').value=people;
  const valid=!!route&&Number.isInteger(people)&&people>=2&&people<=moveMaxPeople(from,total)&&from!==to&&cargoValid(cargo,src)&&cargo.food>=need&&load<=cap;
  const detail=S.settings.technical?`${fmt(load,1)} / ${fmt(cap,1)} unità; attrezzature ${fmt(toolCargoLoad(tools),1)}${route?` · distanza ${fmt(route.km,1)} km · via ${route.path.map(displayName).join(' → ')}`:''}`:`carico ${cargoLoadNarrative(load,cap)}`;

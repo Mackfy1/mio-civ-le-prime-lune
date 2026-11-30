@@ -380,7 +380,7 @@ const ProjectCenter={
    [attempt.sample?.category?this.foodLabel(attempt.sample.category):null,this.methodLabel(attempt.method)].filter(Boolean).join(' · ')].filter(Boolean).join(' — ');
  },
  sampleNotice(region,method){
-  if(S.settings.technical)return TechnologyAttemptEngine.sampleDiagnostic(region,method);
+  if(S.settings.technical)return TechnologyAttemptEngine.sampleDiagnostic(structuredClone(region),method);
   const options=TechnologyAttemptEngine.sampleOptions(structuredClone(region),method);
   if(!options.length)return 'Nessun alimento disponibile nel campo.';
   return options.some(x=>!x.reason)?'Scegli un campione disponibile.':'Nessun campione adatto. Controlla le provviste qui sotto.';

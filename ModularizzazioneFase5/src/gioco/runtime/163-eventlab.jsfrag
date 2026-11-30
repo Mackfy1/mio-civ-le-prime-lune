@@ -1,9 +1,15 @@
 // SAVE-01C.2.3a: gli yield sono confini di persistenza, non nuovi effetti.
 const PersistenceFlow={
+ // Solo commit operativi espliciti; il salvataggio ordinario save()/saveAsync()
+ // e le letture non registrano avvisi. Le albe isolate registrano a fine tick.
+ recordCommunity(q,isolated=false){
+  if(isolated||q.call||!q.state||!['save','dev-resource','decision-commit','native-consecutive','native-policy-tutorial','native-decision'].includes(q.operation))return;
+  const live=S;try{S=q.state;CommunitySignals.recordCurrent();}finally{S=live;}
+ },
  sync(iterator){SaveManager.assertSynchronousContext?.();let step=iterator.next();while(!step.done){const q=step.value;
    if(q.stage){S=q.stage;step=iterator.next(true);continue;}
    let value;
-   try{value=q.call?q.call():SaveManager.commit(q.state,q.operation,q.onRetry);}
+   try{this.recordCommunity(q);value=q.call?q.call():SaveManager.commit(q.state,q.operation,q.onRetry);}
    catch(error){step=iterator.throw(error);continue;}
    if(!q.call&&value)S=q.state;
    step=iterator.next(value);
@@ -21,7 +27,7 @@ const PersistenceFlow={
    if(q.stage){staged=q.stage;value=true;continue;}
    if(q.call){try{value=await(q.async?q.async(lease):q.call());if(context?.isolated)staged=context.state;else if(value?.committed||(q.publishes&&value))staged=null;}catch(error){fault={error};}continue;}
    if(context?.beforePersist)context.beforePersist(q.state);
-   try{value=await (context?.manager||SaveManager).commitAsync(q.state,q.operation,q.onRetry,lease);}
+   try{this.recordCommunity(q,!!context?.isolated);value=await (context?.manager||SaveManager).commitAsync(q.state,q.operation,q.onRetry,lease);}
    catch(error){fault={error};continue;}
    Operations.assertOwner(lease);
    if(value){if(context?.isolated){context.state=q.state;staged=q.state;}else{S=q.state;staged=null;}}
@@ -163,7 +169,10 @@ const EventLab={
   // La valutazione non altera mai lo stato osservato; il calendario usa RNG locale deterministico.
   const live=S;let visible,prior;
   try{
-   S=structuredClone(live);
+   // Le condizioni canoniche semplici usano soltanto fatti scalari. Le
+   // condizioni estese possono invocare normalizzatori: isolarle sempre.
+   const scalar=(event.conditions||[]).every(c=>/^(?:day|population|morale)\.(?:gte|lte)$|^stock\.[a-z]+\.(?:gte|lte)$/.test(c.op));
+   if(!scalar)S=structuredClone(live);
    const facts={day:S.day,population:populations(),morale:S.morale,stock:UnifiedCatalogFacts55.stocks()};
    const conditions=EventLabRules.preview(event,facts).eligible;
    prior=live.eventLab?.ledger?.[key];

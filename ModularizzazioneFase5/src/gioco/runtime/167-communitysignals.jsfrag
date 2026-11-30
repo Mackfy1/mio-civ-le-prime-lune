@@ -61,7 +61,7 @@ const CommunitySignals={
    return {expedition:e,injured:Math.max(0,Number(e.injured)||0),hunger:Math.max(0,Number(e.hungerDays)||0),lowFood:need>0&&e.food/need<((S.unifiedCatalog?.events?.find(e=>e.id==='spedizione-richiede-attenzione')?.nativeThreshold??85)/100)};
   }).filter(x=>x.injured||x.hunger||x.lowFood);
  },
- // Il renderer non registra occorrenze. Solo il ciclo operativo chiama recordCurrent.
+ // Il renderer non registra occorrenze. Solo albe e commit operativi espliciti chiamano recordCurrent.
  current(){return this.collect(false);},
  recordCurrent(){return this.collect(true);},
  collect(record){

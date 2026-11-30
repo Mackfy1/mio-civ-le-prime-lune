@@ -1,0 +1,64 @@
+name: Mio Civ - UI-01 P01.2
+on:
+  push:
+    branches: ['candidate/ui-01']
+    paths:
+      - 'ModularizzazioneFase5/**'
+      - 'docs/collaudi/**'
+      - '.github/workflows/collaudo-ui01-p01-2.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  p01-2:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Registro TEST-01 (nessuna esclusione)
+        run: python3 docs/collaudi/analizza-registro.py --out "$RUNNER_TEMP/ui01-registry"
+      - name: Integrita e riproducibilita
+        working-directory: ModularizzazioneFase5
+        run: |
+          python3 tools/build.py --strict-release --check
+          python3 tools/test_integrita.py
+          python3 tools/audit_dipendenze.py
+          python3 tools/test_build_pipeline.py
+      - name: Contratti e test mirati
+        working-directory: ModularizzazioneFase5
+        run: |
+          node tools/test_ui01_p01_readonly.cjs
+          node tools/test_ui01_p01_2_readonly.cjs
+          node tools/test_contratti_motori.cjs
+          node tools/test_integrazione_quattro_motori.cjs
+          node tools/test_salatura_mirato.cjs
+          node tools/test_dispatcher_async.cjs
+          node tools/test_operation_gate.cjs
+          node tools/test_ricerca03_efg_p3.cjs
+          node tools/test_evaporazione_sale.cjs
+      - name: Installa Chromium Playwright
+        run: |
+          python3 -m pip install playwright==1.56.0
+          python3 -m playwright install --with-deps chromium
+      - name: Collaudo browser P01.2
+        run: |
+          set -o pipefail
+          python3 ModularizzazioneFase5/tools/test_ui01_p01_2_browser.py | tee "$RUNNER_TEMP/ui01-browser.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui01-p01-2-evidenze
+          path: |
+            ${{ runner.temp }}/ui01-registry/
+            ${{ runner.temp }}/ui01-browser.log
+          if-no-files-found: warn
+          retention-days: 7

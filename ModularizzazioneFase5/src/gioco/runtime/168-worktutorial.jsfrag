@@ -66,7 +66,7 @@ const WorkTutorial={
   const camps=Object.values(S.regions).filter(r=>r.pop>0);
   if(!keys.length||!camps.length)return '<div class="work-guide-grid"><p class="option-desc">Non ci sono ancora attrezzature conosciute da produrre in un campo abitato.</p></div>';
   return camps.map(r=>{
-   const c=CivEngine.ensure(r);
+   const c=CivEngine.read(r);
    const title=`<div class="work-guide-camp"><strong>Campo: ${esc(displayName(r.id))}</strong></div>`;
    return `<div class="work-guide-grid">${title}${keys.map(k=>this.row('equipment',k,CRAFT_NAMES[k]||k,EquipmentEngine.setting(c,'equipment',k),r.id)).join('')}</div>`;
   }).join('');
@@ -145,7 +145,7 @@ function foodPreservationPanel(){
  if(!r)return '';
  const pref=FoodLotEngine.policy(r,S.settings);
  const preview={...r,foodLots:structuredClone(r.foodLots)};
- const plan=new Map([...FoodLotEngine.treatmentPlan(preview,CivEngine.ration(CivEngine.ensure(r))*.5,S.settings)]
+ const plan=new Map([...FoodLotEngine.treatmentPlan(preview,CivEngine.ration(CivEngine.read(r))*.5,S.settings)]
   .map(row=>[row.category,row]));
  const status={active:'Attiva',limited:'Limitata',suspended:'Sospesa',waiting:'In attesa di alimenti'};
  const methods=Object.keys(FoodLotEngine.methods);
@@ -182,7 +182,7 @@ function storagePriorityPanel(){
  const regions=Object.values(S.regions).filter(r=>r.pop>0);
  const r=regions.find(r=>r.id===(ui.storagePriorityRegion||ui.selected))||regions[0];
  if(!r||!TechnologyEngine.known('depositi-dedicati'))return '';
- const c=CivEngine.ensure(r),order=DedicatedStorageEngine.priorityOrder(r.storagePriorities);
+ const c=CivEngine.read(r),order=DedicatedStorageEngine.priorityOrder(r.storagePriorities);
  const allocation=DedicatedStorageEngine.allocate({...r,foodLots:structuredClone(r.foodLots)},c,EnvironmentEngine.read(S.environment,r.id));
  const last=c.lastStorage;
  const quantity=amount=>fmt(amount,S.settings.technical?2:1);

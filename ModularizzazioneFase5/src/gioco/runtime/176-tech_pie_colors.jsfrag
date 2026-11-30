@@ -81,7 +81,7 @@ function knownDirectiveSpecies(r=null){
  return [...new Set(regions.flatMap(x=>faunaVisibile(def(x.id),x).filter(name=>['avvistamento','conosciuta','studiata'].includes(x.faunaKnowledge?.[name]))))].sort((a,b)=>a.localeCompare(b,'it'));
 }
 function directiveResearchControls(){
- const rows=Object.entries(TechnologyEngine.definitions).map(([id,d])=>{const t=TechnologyEngine.ensure(id);if(TechnologyEngine.progressive.configs[id]||!t.experimentAvailable||t.discovered)return '';
+ const rows=Object.entries(TechnologyEngine.definitions).map(([id,d])=>{const t=TechnologyEngine.read(id);if(TechnologyEngine.progressive.configs[id]||!t.experimentAvailable||t.discovered)return '';
   return '<label class="check-row"><span>'+esc(d.name)+'</span><select class="modal-select" data-experiment-technology="'+id+'"><option value="0" '+(!t.experimentEnabled?'selected':'')+'>Sospesa</option><option value="1" '+(t.experimentEnabled?'selected':'')+'>Autorizzata</option></select></label>';
  }).join('');return rows?'<h3>Sperimentazioni già disponibili</h3>'+rows:'';
 }
@@ -259,7 +259,7 @@ function technicalHuntingRegion(id){
 }
 function craftRegionSettings(regionId){
  const r=reg(regionId);if(!r||r.pop<=0)return '<div class="notice">Non è presente una comunità in questo territorio.</div>';
- const c=CivEngine.ensure(r),last=c.last?.equipment;
+ const c=CivEngine.read(r),last=c.last?.equipment;
  const cats=availableCraftCategories();
  const groupSelect=key=>`<select class="modal-select" data-craft-priority="group:${key}" data-craft-region="${regionId}">${[0,1,2,3,4].map(p=>`<option value="${p}" ${EquipmentEngine.setting(c,'craftGroups',key)===p?'selected':''}>${p===0?'-':p}</option>`).join('')}</select>`;
  const header=`<p>Definisci le priorità di oggetti e indumenti. I dettagli delle attrezzature restano subordinati alla loro priorità principale.</p><h3 class="craft-heading">Priorità principali</h3>`;
@@ -278,7 +278,7 @@ function craftRegionSettings(regionId){
  const shelterDetails=`<div class="craft-line"><div><strong>Ripari</strong><small>${infraStatus('ripari')}</small></div>${groupSelect('ripari')}</div>`;
  const housingDetails=buildings.length?`<div class="craft-line"><div><strong>Abitazioni</strong><small>${buildings.length?`Capacità complessiva: ${fmt(buildings.reduce((sum,k)=>sum+(c.infrastructure[k]||0),0),1)} persone`:'Non ancora disponibili'}</small></div>${groupSelect('abitazioni')}</div>`:'';
  const housingExpanded=buildings.length>1?`<details class="craft-detail"><summary>Abitazioni · tipi e priorità secondarie</summary>${buildings.map(k=>`<div class="craft-line"><div><strong>${CRAFT_NAMES[k]}</strong><small>${infraStatus(k)}</small></div>${select('infra',k)}</div>`).join('')}</details>`:'';
- const research=Object.entries(TechnologyEngine.definitions).filter(([id,d])=>!TechnologyEngine.progressive.configs[id]&&(!d.botanical||id==='coltivazione-semplice')).map(([id,d])=>{const t=TechnologyEngine.ensure(id);if(!t.experimentAvailable||t.discovered)return '';return `<div class="craft-line"><div><strong>${d.name}</strong><small>Progressi acquisiti ${S.settings.technical?fmt(t.progress,2):'in crescita'} · ${d.botanical?'prove con semi, cicli e lavoro agricolo reali':S.settings.technical?'costi fino al 10% del lavoro artigiano condiviso e materiali consumati realmente':'richiede parte del lavoro artigiano e materiali disponibili'}</small></div><select class="modal-select" data-experiment-technology="${id}" aria-label="Autorizza ${d.name}"><option value="0" ${!t.experimentEnabled?'selected':''}>Sospesa</option><option value="1" ${t.experimentEnabled?'selected':''}>Autorizzata</option></select></div>`;}).filter(Boolean).join('');
+ const research=Object.entries(TechnologyEngine.definitions).filter(([id,d])=>!TechnologyEngine.progressive.configs[id]&&(!d.botanical||id==='coltivazione-semplice')).map(([id,d])=>{const t=TechnologyEngine.read(id);if(!t.experimentAvailable||t.discovered)return '';return `<div class="craft-line"><div><strong>${d.name}</strong><small>Progressi acquisiti ${S.settings.technical?fmt(t.progress,2):'in crescita'} · ${d.botanical?'prove con semi, cicli e lavoro agricolo reali':S.settings.technical?'costi fino al 10% del lavoro artigiano condiviso e materiali consumati realmente':'richiede parte del lavoro artigiano e materiali disponibili'}</small></div><select class="modal-select" data-experiment-technology="${id}" aria-label="Autorizza ${d.name}"><option value="0" ${!t.experimentEnabled?'selected':''}>Sospesa</option><option value="1" ${t.experimentEnabled?'selected':''}>Autorizzata</option></select></div>`;}).filter(Boolean).join('');
  const researchSection=research?`<div class="modal-rule"></div><h3 class="craft-heading">Sperimentazioni</h3><p>Gli esperimenti consumano lavoro e risorse senza garantire la scoperta. Puoi sospenderli conservando i progressi.</p>${research}`:'';
  const recent=S.settings.technical?`<div class="notice">Ultimo giorno simulato: capacità artigiana ${fmt(last?.artisanCapacity||0,3)} · attrezzature ${fmt(last?.production||0,3)} · costruzioni ${fmt(last?.construction||0,3)} · materiali consumati ${fmt(last?.materialUsed||0,3)} · legname consumato ${fmt(last?.woodUsed||0,3)}.</div>`: last?.production>0?'<div class="notice">Nell’ultima giornata gli artigiani hanno realizzato nuove attrezzature.</div>': '<div class="notice">Nell’ultima giornata non risultano nuove attrezzature completate. Le produzioni dipendono da lavoro e risorse disponibili.</div>';
  const distribution=ClothingEngine.distribution(c,0);
@@ -310,7 +310,7 @@ function* setCraftPriorityFlow(regionId,kind,key,priority){
 }
 
 function socialExperiencePanel(){
- const x=ExperienceEngine.ensure(),view=ExperienceEngine.presentation();
+ const x=ExperienceEngine.read(),view=ExperienceEngine.presentation(x);
  const earliest=x.recordedDays?x.startedDay:Math.max(1,S.day+1);
  const period=x.recordedDays?`I ricordi qui raccolti riguardano ciò che la comunità ha vissuto da ${dateText(earliest)}.`:'La raccolta delle esperienze non è ancora cominciata.';
  const stories=view.summary.map(t=>`<p>${esc(t)}</p>`).join('');
@@ -373,7 +373,7 @@ function showSociety(){const so=SocialEngine.normalize(structuredClone(S.social)
 }
 function showDismantleShelters(){
  const r=reg(ui.selected);if(!r||r.pop<=0)return;
- const c=CivEngine.ensure(r);EquipmentEngine.ensure(c);
+ const c=CivEngine.read(r);EquipmentEngine.ensure(c);
  const capacity=Math.max(0,c.infrastructure.ripari||0),reserved=Math.max(0,c.shelterDismantleTarget||0);
  const options=[0,1,2,4,8,16,32].filter(n=>n<=capacity+.001);
  if(capacity>0&&!options.includes(capacity))options.push(capacity);
@@ -664,7 +664,7 @@ function expeditionMax(from){
  const r=reg(from);
  // Una comunità non invia oltre il 30% dei presenti in una sola spedizione;
  // il limite logistico sperimentale del prototipo è 12.
- return Math.max(0,Math.min(12,Math.floor(Math.min(r.pop*.30,CivEngine.ensure(r).adults-1))));
+ return Math.max(0,Math.min(12,Math.floor(Math.min(r.pop*.30,CivEngine.read(r).adults-1))));
 }
 function expeditionDays(mode){const d=EXP_MODES[mode]||EXP_MODES.ordinaria;return d.travelDays*2+d.searchDays;}
 function expeditionCost(mode,crew){return Math.ceil(crew*expeditionDays(mode)*DAILY_RATION)}

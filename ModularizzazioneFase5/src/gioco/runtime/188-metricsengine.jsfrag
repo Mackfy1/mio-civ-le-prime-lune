@@ -313,7 +313,7 @@ function* applyDevResourceFlow(){
 }
 function devControls(resourceRegion){
  if(!S.devMode)return;
- const r=devRegion(),c=r?CivEngine.ensure(r):null;
+ const r=structuredClone(devRegion()),c=r?CivEngine.ensure(r):null;
  if(!c)return;
  SkillsEngine.ensure(c);
  const technologyRows=Object.entries(TechnologyEngine.definitions).map(([id,def])=>{
@@ -348,7 +348,7 @@ function* devCommitFlow(){if(!(yield* ordinarySaveFlow(true)))return false;rende
 
 let devDraft=null,devSetupFromMenu=false,devDraftBaseline=null,devResourceProfileSelected=false;
 function devDraftFromState(){
- const r=devRegion(),c=r?CivEngine.ensure(r):null;
+ const r=structuredClone(devRegion()),c=r?CivEngine.ensure(r):null;
  return {population:40,techs:Object.fromEntries(Object.keys(TechnologyEngine.definitions).map(k=>[k,TechnologyEngine.known(k)])),skills:Object.fromEntries(SkillsEngine.keys.map(k=>[k,c?.skills?.[k]||0])),botany:Object.fromEntries(Object.keys(TerritorialCrops.species).map(k=>[k,false])),seeds:Object.fromEntries(Object.keys(TerritorialCrops.species).map(k=>[k,0])),authorize:false};
 }
 // Quantità esplicite derivate dalla partenza ordinaria (160 / 18 / 12).
