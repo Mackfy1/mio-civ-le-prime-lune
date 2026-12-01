@@ -1,6 +1,9 @@
 # UI-01 — Piano implementativo e matrice operativa dei collaudi
 
-**P02.4C — candidata locale, gate tecnico aperto (30 novembre 2026).** Registro opzionale `observations.protectionStock`: protezione termica, combustibile, scorte, infrastrutture e trasferimenti ai produttori; VM differenziale 16/16 PASS. Base `274f047ce35695292db5bf776de82b65b155a869`. CI cumulativa e L4 `[cert-full]` obbligatorie; browser locale bloccato. Nessuna certificazione P02.4C/P02.4/P02, nessuna promozione main. Evidenze e limiti: `docs/collaudi/UI-01-P02-4C.md`.
+
+> **P02.4C PERF-01 — finestra statistica di 360 albe, 1 dicembre 2026.** Decisione approvata: sostituisce A05 multilivello e OBS-10 per la fase corrente. Candidata locale basata su `3f372d8eb126e8b826a022ca03d1593957c1dad8`, gate aperto. P02.4C precedente: cumulativa 46527875750 PASS, L4 46527875493 tentativo 2 PASS 39/39; PERF-01 isolato 46538033550 tentativo 3 misure native ottenute, confronto hash non risolto. Nuovo limite su observations v1 (giornalieri, non fatti fondamentali e non dati dei motori), pulizia alla fine dell’alba candidata. Prova VM controllata fino all’alba 818: parità dopo sola proiezione autorizzata, 360 righe giornaliere, 6.914.033 → 3.193.733 byte (−53,81%). Browser e L4 da eseguire su commit pubblicato. P02.5 ricalibrata: copertura, archivi fondamentali e identità fatti/episodi, niente aggregazione statistica illimitata. Main invariato. [Rapporto](../collaudi/UI-01-P02-4C-PERF01.md).
+
+**P02.4C — collaudi funzionali PASS prima di PERF-01.** Commit `3f372d8eb126e8b826a022ca03d1593957c1dad8`, cumulativa PASS, L4 39/39 al tentativo 2, chiusura prestazionale sospesa. [Rapporto](../collaudi/UI-01-P02-4C.md).
 
 **P02.4B — Gate tecnico PASS (FIX-01), 30 novembre 2026.** Runtime `7d4de81acbd332186d9ca85bfc19c1d78a7b70d1`, collaudato su `9239fd182f7b975491865277bbc5b2b8b0fd9d59`; [CI cumulativa](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/46513913389) P01 browser 365/365, P02.2 VM 19/19 e browser 12/12, P02.3 VM 15/15 e browser 27/27, P02.4A VM 15/15 e browser 30/30, P02.4B VM 13/13 e browser 37/37, zero page errors; [L4 canonica](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/46513913417) 39/39, 808,957 s netti, nessuna esclusione. Scenario albe 11–16: partenza effettiva dopo lavoro, parità live/raw escluso solo workLife, reload e retry IndexedDB PASS. Delta raw finale +11258 byte, registro 11246 byte. Warning preesistente registry/policy hash mismatch fase5.test_contratti_motori: profilo full, esclusioni disabilitate; debito tecnico separato. P02.4C autorizzata; P02.4/P02 non certificati, main invariato.
 
@@ -41,8 +44,8 @@ Sequenza P01 → P02 → P03 → P04 → P05 → P06. Le responsabilità trasver
 - Decisioni interessate: E04 E05 C02 C03 C04 C05 C06 C07 C08 C09 C10 C11 C12 B06 B07 B09 B12 D02 D03 D04 D06 D07 D10 D12 A03 A04 A05 A06 A07 A08 A09 A10 A12.
 - Prerequisiti: gate di P01; contratti precedenti conservati.
 - Sorgenti e componenti: 043,046–053,056,069–084,087,133,149,163,165,167,171,173,184–189,198; 05-script e backend incorporati per test.
-- Obiettivo e riuso: Definire proiezioni univoche per ambito, copertura e conoscenza; acquisire consumo umano per genere, registrazioni salute/demografia, lavoro e cause effettive; schema compatto con livelli, episodi e fonte unica. Non creare nuovi motori, formule o punteggi.
-- Operatività e persistenza: Registrazioni solo sul candidato autorizzato; deduplica causale, cattura iniziale/consuntivo, no compattazione di dati operativi; misurare payload prima di soglie. Q01/Q02 non implementati qui.
+- Obiettivo e riuso: Definire proiezioni univoche per ambito, copertura e conoscenza; acquisire consumo umano per genere, registrazioni salute/demografia, lavoro e cause effettive; finestra statistica di 360 albe (revisione PERF-01), episodi e fonte unica. Non creare nuovi motori, formule o punteggi.
+- Operatività e persistenza: Registrazioni solo sul candidato autorizzato; deduplica causale, cattura iniziale/consuntivo, no compattazione di dati operativi; limite osservativo di 360 albe approvato dopo misure PERF-01. Q01/Q02 non implementati qui.
 - Fixture, verifiche e manuale: Differenziale seed identico esclusi campi osservativi; somma per genere uguale al prelievo umano; census riconciliato; stati/flussi/rapporti, 0 vs assente, confini e retry. Manuale: leggere copertura, causa e dati mancanti.
 - Collaudi e condizione di passaggio: TC02–TC12, TB06/TB07/TB09/TB12, TD02–TD07/TD10/TD12, TA03–TA12; integration, contratti motori, SAVE01c26_indexeddb/recovery, migrazione, ricerca03. Gate: parità esiti e contabilità, misure raccolte, aggregazione testata.
 
@@ -77,7 +80,7 @@ Sequenza P01 → P02 → P03 → P04 → P05 → P06. Le responsabilità trasver
 - Decisioni interessate: A01 A02 A03 A04 A05 A06 A07 A08 A09 A10 A11 A12 F01 F02 F03 F04 F05 F06 E12.
 - Prerequisiti: gate di P05; contratti precedenti conservati.
 - Sorgenti e componenti: 001,004,171,173,185–188,189,198; shell CSS; componenti P01/P02; tools/build.py, registro TEST-01 per aggiunta casi approvati.
-- Obiettivo e riuso: Osservatorio condiviso senza nuovo pulsante permanente obbligatorio (accesso da Comunità/Risorse), grafici essenziali, filtri e comparazioni compatibili, storico multilivello; uniformazione tema scuro, tipografia, layout e accessibilità.
+- Obiettivo e riuso: Osservatorio condiviso senza nuovo pulsante permanente obbligatorio (accesso da Comunità/Risorse), grafici essenziali, filtri e comparazioni compatibili, storico nella finestra di 360 albe e fatti permanenti; uniformazione tema scuro, tipografia, layout e accessibilità.
 - Operatività e persistenza: Riutilizzo dei dati P02; visualizzazione non scrive, non ricalcola motori. Preferenze di layout soltanto quelle approvate. Nessuna nuova dipendenza online.
 - Fixture, verifiche e manuale: Verifiche copertura, intervalli parziali, aggregati, serie mancanti, unità e scope; manuale Full HD e tutti viewport F05, zoom, focus, accessi compressi, mappe, eventi, DEV/Atlante offline; confronto costi misurati.
 - Collaudi e condizione di passaggio: TA01–TA12, TF01–TF06, TE/TC/TB/TD trasversali. Build strict, integrità, audit dipendenze, registro e L1 pertinente, regressione canonica obbligatoria prima di main e collaudo manuale mirato. Gate: tutte le condizioni superate; approvazione giocatore separata.
@@ -99,7 +102,7 @@ Sequenza P01 → P02 → P03 → P04 → P05 → P06. Le responsabilità trasver
 ### Risoluzioni tecniche proposte senza riaprire decisioni
 - Q03 pausa: drawer mappa breve e non gestionale può restare consultazione contestuale; schermata estesa/azione aperta attiva pausa automatica. Consultazione durante pendente sempre protetta; il confine del drawer da confermare nel collaudo P01, nessuna ripresa intermedia.
 - Q04 archivio: selezione per ID + esito/contesto verificabile; no quote; catalogo e tabella delle comunicazioni proposti. Non conservare automaticamente tutti gli eventi di acquisizione o tutti i decessi.
-- Q05 conservazione: misurare prima di fissare livelli, tempi e soglie; durate della specifica sono ipotesi, non costanti operative. Nessun budget inventato.
+- Q05 conservazione: chiusa per la finestra osservativa di 360 albe approvata in PERF-01; nessuna aggregazione illimitata in P02.5. Preservare fatti fondamentali e dati operativi; misurare byte e prestazioni.
 - Q06: acquisizione e scansione locale chiuse; runtime e misure rimangono gate, non necessitano altro ZIP. Catalogo tecnico componenti in documentazione, non nuova sezione Atlante; per scala grafica usare inizialmente zoom browser e valutarne necessità dopo collaudo, non nuova preferenza automatica.
 
 ## 3. Matrice dei casi di accettazione (66/66)
@@ -206,7 +209,7 @@ La tabella non sostituisce i contratti integrali. Ogni caso va eseguito sul comp
 - TA02: tipo grafico, unità, scale, stati/flussi, lacune e zeri, legenda.
 - TA03: viste ordinarie/tecniche/DEV indipendenti, visibilità e assenza spoiler.
 - TA04: periodi rapidi/personalizzati, granularità adattiva, copertura, calendario e intervalli incompleti.
-- TA05: aggregazione multilivello e aggregati successivi, min/max, pesi e componenti, intervalli senza sovrapposizioni, retry/arresto/reload, protezione dati operativi, peso e prestazioni.
+- TA05 (PERF-01): confine inclusivo 360 albe, scadenza senza aggregati, fatti fondamentali, copertura e lacune, retry/arresto/reload, protezione dati operativi, peso e prestazioni.
 - TA06: demografia essenziale, composizione se supportata, nascite/decessi/migrazioni senza doppio conteggio; mantenimento approfondimenti C.
 - TA07: scorte accessibili e materiali noti, riepiloghi approvvigionamento/consumo, trasferimenti e trasformazioni senza doppi conteggi.
 - TA08: distribuzione e storico complessivo lavoro, unità vs persone, priorità vs risultati, impedimenti reali.

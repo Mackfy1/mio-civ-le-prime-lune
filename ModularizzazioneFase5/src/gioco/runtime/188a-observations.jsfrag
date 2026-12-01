@@ -133,7 +133,7 @@ const ObservationReader=(()=>{
 })();
 
 // P02.3: registrazioni osservate al produttore, sulla candidata operativa già in uso.
-// Nessun commit, RNG, timer o effetto; niente storico retroattivo. P02.5 definirà la compattazione.
+// Nessun commit, RNG, timer o effetto; niente storico retroattivo. Retention PERF-01 al termine dell’alba.
 const NutritionHealthObservations=(()=>{
  const own=(o,k)=>o!=null&&Object.hasOwn(o,k);
  const obj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
@@ -497,4 +497,45 @@ const ProtectionStockObservations=(()=>{
   const st=status(s);if(st!=='available')return out(st);const list=s.observations.protectionStock.days[day]?.operations;if(!Array.isArray(list)||!list.every(x=>obj(x)&&clean(x)))return out('missing');
   const visible=list.flatMap((x,index)=>{if(id!=='global'&&id!==x.region&&id!==x.from&&id!==x.to)return [];if(x.kind==='productive-heat'&&s.settings?.technical!==true)return [];return [{index,...clone(x)}];});return visible.length?out('measured',visible):out('missing');}
  return Object.freeze({status,snapshot,infrastructure,once,capture,afterWork,territorialWear,movement,effect,read,operations});
+})();
+
+// PERF-01: retention of observational statistics only. Run on the authorized dawn
+// candidate; no reader, import, independent save, operational ledger or future version.
+const OBSERVATION_RETENTION_DAYS=360;
+const ObservationRetention=(()=>{
+ const obj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+ const expired=(key,first)=>/^[1-9]\d*$/.test(key)&&Number.isSafeInteger(Number(key))&&Number(key)<first;
+ const ordinaryPassages=new Set(['expedition-departure','expedition-return','expedition-abandoned-return','carrier-departure','carrier-delivery','carrier-return','carrier-abandoned-return']);
+ const version1=v=>obj(v)&&v.version===1;
+ function cleanDays(days,first,fields,keepPassages=false){
+  if(!obj(days))return;
+  for(const k of Object.keys(days)){
+   if(!expired(k,first)||!obj(days[k]))continue;
+   const row=days[k];for(const field of fields)delete row[field];
+   if(keepPassages&&obj(row.movements)){
+    // Permanent actual migration/founding/relocation/reunion/restoration facts,
+    // as well as unknown passage kinds, are never removed merely by age.
+    for(const key of Object.keys(row.movements)){
+     let id;try{id=JSON.parse(key);}catch{continue;}
+     if(Array.isArray(id)&&id.length===3&&ordinaryPassages.has(id[0]))delete row.movements[key];
+    }
+    if(!Object.keys(row.movements).length)delete row.movements;
+   }
+   if(!Object.keys(row).length)delete days[k];
+  }
+ }
+ function prune(s){
+  const o=s?.observations;
+  if(!Number.isSafeInteger(s?.day)||s.day<=OBSERVATION_RETENTION_DAYS||!version1(o)||!obj(o.samples))return;
+  const first=s.day-OBSERVATION_RETENTION_DAYS+1;
+  for(const k of Object.keys(o.samples)){
+   let v;try{v=JSON.parse(k);}catch{continue;}
+   if(Array.isArray(v)&&v.length===5&&typeof v[0]==='string'&&Object.hasOwn(ObservationReader.definitions,v[0])&&v[1]===ObservationReader.definitions[v[0]].version&&Number.isSafeInteger(v[3])&&v[3]>0&&v[3]<first&&['initial','regional','final'].includes(v[4]))delete o.samples[k];
+  }
+  if(version1(o.nutritionHealth)&&obj(o.nutritionHealth.regions))for(const days of Object.values(o.nutritionHealth.regions))cleanDays(days,first,['meal','care','injuries']);
+  if(version1(o.workLife))cleanDays(o.workLife.days,first,['regions','moraleFinal','effects']);
+  if(version1(o.protectionStock))cleanDays(o.protectionStock.days,first,['regions','operations']);
+  if(version1(o.demography))cleanDays(o.demography.days,first,['final'],true);
+ }
+ return Object.freeze({prune});
 })();

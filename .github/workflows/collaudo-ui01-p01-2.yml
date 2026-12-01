@@ -113,6 +113,13 @@ jobs:
         run: |
           set -o pipefail
           python3 ModularizzazioneFase5/tools/test_ui01_p02_4c_browser.py | tee "$RUNNER_TEMP/ui01-p024c-browser.log"
+      - name: PERF-01 contratti e prova controllata 818 albe
+        working-directory: ModularizzazioneFase5
+        run: node tools/test_ui01_p02_4c_perf01.cjs
+      - name: PERF-01 confine e retry IndexedDB
+        run: |
+          set -o pipefail
+          python3 ModularizzazioneFase5/tools/test_ui01_p02_4c_perf01_browser.py | tee "$RUNNER_TEMP/ui01-perf01-browser.log"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -130,5 +137,6 @@ jobs:
             ${{ runner.temp }}/ui01-p024a-browser.log
             ${{ runner.temp }}/ui01-p024b-browser.log
             ${{ runner.temp }}/ui01-p024c-browser.log
+            ${{ runner.temp }}/ui01-perf01-browser.log
           if-no-files-found: warn
           retention-days: 7

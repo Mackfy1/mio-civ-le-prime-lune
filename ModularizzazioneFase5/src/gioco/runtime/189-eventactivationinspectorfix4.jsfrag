@@ -229,6 +229,7 @@ function* tickFlow(lease=null,context=null){if(!S||SaveManager.status().blocked|
  MetricsEngine.capture();
  if(typeof WorkLifeObservations!=='undefined')WorkLifeObservations.finalMorale(S);
  if(typeof DemographyObservations!=='undefined')DemographyObservations.capture(S,mcDiagStart.regions);
+ ObservationRetention.prune(S);
  CommunitySignals.recordCurrent();
  return !S.expeditionReports.length&&!S.pending;
 }

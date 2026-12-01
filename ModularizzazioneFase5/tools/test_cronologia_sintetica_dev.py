@@ -26,6 +26,31 @@ parser.add_argument('--matrix-only', action='store_true', help='Verifica inventa
 args = parser.parse_args()
 
 
+# PERF-01: use the existing long canonical replay, without a second 818-day replay
+# or a change to its timeout. Additional evidence only, no original assertion removed.
+PERF01_INSTALL = r"""() => {
+  if(typeof ObservationRetention==='undefined')return false;
+  if(OBSERVATION_RETENTION_DAYS!==360)throw Error('PERF01 retention contract');
+  const p={samples:[],tickMs:0,ticks:0};window.__perf01Measure=p;
+  const bytes=v=>new TextEncoder().encode(JSON.stringify(v)).length;
+  const expired=(d,first)=>Number(d)<first;
+  p.snapshot=()=>{
+    const o=S.observations,first=Math.max(1,S.day-359),raw=SaveManager.readRaw();
+    if(!o||SaveManager.status().backend!=='indexedDB'||typeof raw!=='string')throw Error('PERF01 native state absent');
+    for(const key of ['workLife','protectionStock'])if(Object.keys(o[key].days).some(d=>expired(d,first)))throw Error('PERF01 expired '+key);
+    for(const days of Object.values(o.nutritionHealth.regions))if(Object.keys(days).some(d=>expired(d,first)))throw Error('PERF01 expired nutrition');
+    for(const [d,row] of Object.entries(o.demography.days))if(expired(d,first)&&Object.hasOwn(row,'final'))throw Error('PERF01 expired census');
+    for(const k of Object.keys(o.samples))if(expired(JSON.parse(k)[3],first))throw Error('PERF01 expired sample');
+    const counts={workLife:Object.keys(o.workLife.days).length,protectionStock:Object.keys(o.protectionStock.days).length,demography:Object.values(o.demography.days).filter(r=>Object.hasOwn(r,'final')).length,nutritionHealth:Math.max(0,...Object.values(o.nutritionHealth.regions).map(d=>Object.keys(d).length))};
+    if(Object.values(counts).some(n=>n>360))throw Error('PERF01 too many daily records');
+    return {day:S.day,first,rawBytes:new TextEncoder().encode(raw).length,registerBytes:Object.fromEntries(Object.entries(o).filter(([k])=>k!=='version').map(([k,v])=>[k,bytes(v)])),counts,tickMs:p.tickMs,ticks:p.ticks};
+  };
+  const original=tickAsync;
+  tickAsync=async function(...args){const before=S.day,t=performance.now(),v=await Reflect.apply(original,this,args);if(S.day!==before){p.tickMs+=performance.now()-t;p.ticks++;if([10,100,250,360,361,500,818].includes(S.day))p.samples.push(p.snapshot());}return v;};
+  return true;
+}"""
+
+
 def reload_candidate(page):
     url=page.url
     viewport=page.viewport_size
@@ -1504,6 +1529,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
       }
       throw Error('Habitat botanico non trovato');
     }""")
+    perf01_enabled=game.evaluate(PERF01_INSTALL)
     botanical = game.evaluate("""async () => {
       for(let i=0;i<85;i++){
         if(S.pending?.eventId==='agri-germogli')break;
@@ -1536,6 +1562,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
       events:S.unifiedCatalog.events.length,saved:await saveAsync(true)})""")
     assert agri_before['saved'] and len(agri_before['ledger'])==3 and agri_before['history']['germinations']
     assert all(row['count']==1 and row['status']=='done' for row in agri_before['ledger'].values())
+    perf01_early=game.evaluate('window.__perf01Measure.samples') if perf01_enabled else []
     page=reload_candidate(page)
     game = page.frame(name='gameFrame')
     assert game.evaluate("""() => ({history:S.regions.r1.agricultureExperience,
@@ -1543,6 +1570,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
       events:S.unifiedCatalog.events.length,saved:true})""")==agri_before
     print('PASS catena agricola fino alla germinazione',botanical['day'])
 
+    if perf01_enabled:assert game.evaluate(PERF01_INSTALL)
     agricultural_run = game.evaluate("""async () => {
       const choices={'agri-acqua-terra':'bagnare','agri-piante-contese':'strappare-erbe',
         'agri-lavoro-ripetere':'organizzare','agri-tempo-mietitura':'organizzare',
@@ -1600,6 +1628,14 @@ with serve_candidate() as server, sync_playwright() as playwright:
     assert all(row['count']==1 and row['status']=='done' for row in agricultural_run['ledger'].values())
     # Reopen on a fresh page in the same browser context. The long simulation's
     # document can be discarded while native IndexedDB remains available.
+    perf01_observations=None
+    if perf01_enabled:
+        samples=perf01_early+game.evaluate('window.__perf01Measure.samples')
+        assert {10,100,250,360,361,500,818}.issubset({r['day'] for r in samples}), samples
+        final=game.evaluate('window.__perf01Measure.snapshot()')
+        perf01_observations=game.evaluate('JSON.stringify(S.observations)')
+        assert game.evaluate('JSON.stringify(JSON.parse(SaveManager.readRaw()).observations)')==perf01_observations
+        print('PERF01_NATIVE',json.dumps({'samples':samples,'final':final}),flush=True)
     print('AGRI riapertura dal salvataggio nel contesto Chromium esistente', flush=True)
     page.close()
     page = open_candidate()
@@ -1614,6 +1650,10 @@ with serve_candidate() as server, sync_playwright() as playwright:
       ledger:Object.fromEntries(ids.map(id=>[id,S.eventLab.ledger[id]])),events:S.unifiedCatalog.events.length})""",
       list(agricultural_run['ledger']))
     assert persisted=={k:agricultural_run[k] for k in ('history','ledger','events')}
+    if perf01_enabled:
+        assert game.evaluate('JSON.stringify(S.observations)')==perf01_observations
+        assert game.evaluate('JSON.stringify(JSON.parse(SaveManager.readRaw()).observations)')==perf01_observations
+        print('PASS PERF01 native retention through dawn 818 and reload',flush=True)
     print('PASS catena agricola 11 eventi, raccolti, conoscenza e ricarica')
 
     # Partita ordinaria via interfaccia, nessuna fixture alimentare.
