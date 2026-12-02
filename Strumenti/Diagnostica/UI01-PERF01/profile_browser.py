@@ -44,7 +44,7 @@ TICK = r'''() => {
   const raw=SaveManager.readRaw(),live=p.stringify(S);
   if(typeof raw!=='string')throw Error('missing authoritative raw');
   return {label,day:S.day,pop:populations(),backend:SaveManager.status().backend,rawBytes:bytes(raw),liveBytes:bytes(live),
-   ...(label==='botanical'||label==='after-botanical-reload'||(label==='dawn'&&S.day===100)?{pathState:{live:strip(live),raw:strip(raw)}}:{}),
+   ...(label!=='dawn'||[10,100,250,500,818].includes(S.day)?{pathState:{live:strip(live),raw:strip(raw)}}:{}),
    registerBytes:Object.fromEntries(Object.entries(S.observations||{}).filter(([k])=>k!=='version').map(([k,v])=>[k,bytes(p.stringify(v))])),
    operationalHash:await digest(strip(live)),rawOperationalHash:await digest(strip(raw)),
    liveHash:await digest(live),rawHash:await digest(raw),
@@ -111,7 +111,7 @@ def main():
             state = snapshot.pop('pathState', None)
             if state is None:
                 continue
-            label = 'day100' if snapshot['label']=='dawn' else snapshot['label']
+            label = f"day{snapshot['day']}" if snapshot['label']=='dawn' else snapshot['label']
             for kind, raw in state.items():
                 target = scratch / f'{args.variant}-{label}-{kind}.json'
                 target.write_text(raw, encoding='utf-8')

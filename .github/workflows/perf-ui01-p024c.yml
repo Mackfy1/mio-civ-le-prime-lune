@@ -24,6 +24,8 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Verifica baseline immutabili e sonda
         run: |
+          python -m py_compile Strumenti/Diagnostica/UI01-PERF01/profile_browser.py Strumenti/Diagnostica/UI01-PERF01/compare_paths.py
+          python Strumenti/Diagnostica/UI01-PERF01/compare_paths.py --self-test
           python Strumenti/Diagnostica/UI01-PERF01/profile_browser.py --variant B --out /tmp/unused --validate
           python Strumenti/Diagnostica/UI01-PERF01/profile_browser.py --variant C --out /tmp/unused --validate
       - name: Replay diagnostico B poi C sul medesimo runner
