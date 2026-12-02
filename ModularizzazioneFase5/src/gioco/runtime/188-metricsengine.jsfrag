@@ -98,9 +98,9 @@ function regionalInfoDetails(html,kind){
 }
 // UI-01 P01.5B — panoramiche di accesso; nessuna nuova registrazione o fonte.
 const ManagementOverview={
- sections:Object.freeze(['population','needs','morale','food','materials','work','expeditions']),
+ sections:Object.freeze(['population','needs','morale','food','materials','work','expeditions','infrastructure']),
  open(section){
-  switch(section){case 'population':case 'morale':case 'food':case 'materials':showInfo(section);return true;
+  switch(section){case 'infrastructure':return InfrastructureView.show();case 'population':case 'morale':case 'food':case 'materials':showInfo(section);return true;
    case 'needs':showPeopleNeeds();return true;case 'work':WorkDashboard.show();return true;case 'expeditions':showExpeditions();return true;default:return false;}
  },
  card(section,title,value,note){return `<button type="button" class="ui-section-card" data-ui-section="${esc(section)}"><span class="ui-section-title">${esc(title)}</span><strong>${esc(String(value))}</strong><span class="ui-section-note">${esc(note)}</span><span class="ui-section-link">Apri dettaglio <span aria-hidden="true">→</span></span></button>`;},
@@ -119,6 +119,7 @@ const ManagementOverview={
    this.card('food','Scorte alimentari',fmt(food.available,1)+' Cibo prelevabile',fmt(food.protectedFood,1)+' protetto nei campi; '+fmt(Math.max(0,food.total-food.inhabitedFood),1)+' nei territori disabitati.'),
    this.card('materials','Scorte materiali','Materiali e legname','Quantità conservate e conoscenze disponibili per territorio.'),
    this.card('work','Lavoro e produzione','Il lavoro del campo','Attività e consuntivo dell’ultima alba, se registrato.'),
+   this.card('infrastructure','Infrastrutture','Patrimonio e capacità','Opere, manutenzione e distribuzione nei territori abitati.'),
    this.card('needs','Ripari e indumenti','Copertura materiale','Capacità di riparo nel riepilogo dei bisogni; non conteggio degli edifici.'),
    this.card('expeditions','Spedizioni in corso',String(S.expeditions.length),'Gruppi in viaggio, condizioni e destinazioni.')
   ];

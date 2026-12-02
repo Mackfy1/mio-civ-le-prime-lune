@@ -220,7 +220,7 @@ const NavigationRouter={
   if(original)this.restore(original);this.sync();return false;
  }
 };
-function managementSurface(kind,key){return kind==='action'&&typeof key==='string'&&(/^(overview:(community|resources)|info:(population|food|materials|morale)|needs|work|society|policies|custom|expeditions|suspended-trials|equipment)$/.test(key)||/^(projects:|directive:|legacy:|exp-log:|exp-region:)/.test(key));}
+function managementSurface(kind,key){return kind==='action'&&typeof key==='string'&&(/^(overview:(community|resources)|info:(population|food|materials|morale)|needs|work|society|policies|custom|expeditions|suspended-trials|equipment)$/.test(key)||/^(needs:|work:|infrastructure:|projects:|directive:|legacy:|exp-log:|exp-region:)/.test(key));}
 function openModal(inner,kind='action',route=null){if(S?.pending&&ui.modal==='event'&&kind!=='event'){if(!PauseCoordinator.mandatory())return;ui.pendingConsultation=true;}if(ui.reportOpen&&kind!=='report')return;NavigationRouter.prepare(route,kind);ui.modal=kind;pauseForInterface();$('modalContent').innerHTML=(managementSurface(kind,route?.key)?'<span class="ui-management-marker" hidden></span>':'')+(['event','report','origin'].includes(kind)?'<span class="ui-narrative-marker" hidden></span>':'')+inner;$('overlay').hidden=false;if(kind==='action')$('closeModal').hidden=false;closeMenu();NavigationRouter.sync()}
 function pauseForNarrativeModal(){pauseForInterface();}
 function resumeAfterNarrativeModal(lease=null){if(NavigationRouter.restoreInterrupted())return false;return PauseCoordinator.resume(lease);}

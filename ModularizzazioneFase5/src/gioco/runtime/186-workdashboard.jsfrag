@@ -12,8 +12,9 @@ const WorkDashboard={
     if(k==='coltivazione')return {main:fmt(last.farming?.harvest||0,2)+' Cibo',details:'Il lavoro può accumulare potenziale di coltura prima del raccolto'};
     return {main:'—',details:''};
   },
-  show(){
-    const active=Object.values(S.regions).filter(r=>r.pop>0),recent=active.map(r=>({r,last:r.civ?.last?.lastAlba===S.day?r.civ.last:null})),valid=recent.filter(x=>x.last),sum=(fn)=>valid.reduce((n,x)=>n+(Number(fn(x.last,x.r))||0),0);
+  show(regionId=null){
+    if(regionId&&!(S.regions[regionId]?.pop>0))return false;
+    const active=Object.values(S.regions).filter(r=>r.pop>0&&(!regionId||r.id===regionId)),recent=active.map(r=>({r,last:r.civ?.last?.lastAlba===S.day?r.civ.last:null})),valid=recent.filter(x=>x.last),sum=(fn)=>valid.reduce((n,x)=>n+(Number(fn(x.last,x.r))||0),0);
     const theory=active.reduce((n,r)=>n+CivEngine.theoreticalWorkers(CivEngine.read(r)),0),effective=active.reduce((n,r)=>n+CivEngine.workers(CivEngine.read(r)),0);
     const actualCapacity=sum(x=>x.work),planned=sum(x=>Object.values(x.workPlan?.planned||x.workByActivity||{}).reduce((n,v)=>n+(Number(v)||0),0));
     const assigned=sum(x=>Object.values(x.workByActivity||{}).reduce((n,v)=>n+(Number(v)||0),0)),lost=sum(x=>x.predatorWorkLost),unused=sum(x=>x.unusedWork);
@@ -58,8 +59,8 @@ const WorkDashboard={
         return `<div class="mc-work-region"><h4>${esc(displayName(r.id))}</h4><p class="mc-work-note">Manodopera teorica all’alba ${fmt(last.theoreticalWork,2)} · capacità assegnabile ${fmt(last.work,2)} · non impiegata ${fmt(last.unusedWork,2)} · lavoro perso per interruzioni ${fmt(last.predatorWorkLost,2)}.</p><div class="mc-work-table-wrap"><table class="mc-work-table"><thead><tr><th>Attività</th><th>Previsti</th><th>Svolti</th><th>Attrezzature</th></tr></thead><tbody>${rows}</tbody></table></div><p class="mc-work-note">Raccolta: capacità produttiva ${fmt(gathering,2)}; quota non utilizzata ${fmt(last.gatheringUnused,2)}; produzione ${Object.entries(last.harvestByType||{}).map(([k,n])=>`${esc(GOODS[k]||k)} ${fmt(n,2)}`).join(' · ')||'nessuna'}. Lavoratori non impiegati e capacità produttiva inutilizzata sono grandezze diverse. Inverno, abilità, attrezzature, risorse locali e direttive regionali possono modificare la resa.</p></div>`;
       }).join('');
     }
-    const charts=S.settings.technical?`<h3 class="craft-heading">Confronto nel tempo</h3>${WorkMetricsEngine.charts()}`:'';
-    openModal(modalShell('DIRETTIVE · LAVORO','Il lavoro del campo',head+table+charts+detail+'<div class="modal-actions"><button class="btn-main" data-close="1">Chiudi</button></div>'),'action',NavigationRouter.route('work',()=>WorkDashboard.show()));
+    const charts=S.settings.technical&&!regionId?`<h3 class="craft-heading">Confronto nel tempo</h3>${WorkMetricsEngine.charts()}`:'';
+    openModal(modalShell('DIRETTIVE · LAVORO','Il lavoro del campo'+(regionId?' · '+displayName(regionId):''),head+table+charts+detail+'<div class="modal-actions"><button class="btn-main" data-close="1">Chiudi</button></div>'),'action',NavigationRouter.route(regionId?'work:'+regionId:'work',()=>WorkDashboard.show(regionId),()=>!regionId||S.regions[regionId]?.pop>0));
   }
 };
 

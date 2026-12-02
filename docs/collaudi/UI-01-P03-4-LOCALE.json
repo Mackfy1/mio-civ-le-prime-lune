@@ -1,0 +1,62 @@
+{
+  "base": "33621b334fca2c3e5133591f20c71a6c93e106f8",
+  "certified_runtime": "d557ca01253098833318a76f67a94165da7c220a",
+  "artifact": {
+    "path": "dist/MioCiv_UI01_P03_4_CANDIDATO.html",
+    "sha256": "b241371f92207db9ef79df26fc788ab2425675e705874ce851f70157db1916c0",
+    "bytes": 3774252
+  },
+  "local_pass": {
+    "P03.4_VM": 19,
+    "P03.4_Chromium": 52,
+    "P01.5B_VM": 6,
+    "P01.5B_Chromium": 77,
+    "P03.3_Chromium": 15,
+    "engine_integration_assertions": 29,
+    "engine_contracts": true,
+    "build_strict_integrity_syntax11_pipeline": true,
+    "canonical_catalog_unchanged": true
+  },
+  "measurements": {
+    "baseline": {
+      "tickWallMs": [
+        93.73049999703653,
+        65.00649999361485,
+        82.95270000235178
+      ],
+      "rawBytes": 527340,
+      "rng": {
+        "seed": 8325565,
+        "calls": 2
+      }
+    },
+    "overview20ms": 40.5,
+    "candidate": {
+      "tickWallMs": [
+        92.9963999951724,
+        65.63620000088122,
+        79.08809999935329
+      ],
+      "rawBytes": 527340,
+      "rng": {
+        "seed": 8325565,
+        "calls": 2
+      }
+    },
+    "history360": {
+      "rows": 360,
+      "ms": 116.3552000000002,
+      "htmlBytes": 55453,
+      "svg": 2,
+      "pure": true
+    }
+  },
+  "page_errors": [],
+  "certified": false,
+  "pending": [
+    "Remote cumulative and L4 workflows",
+    "User manual visual acceptance",
+    "P03.5 not started"
+  ],
+  "scope": "Controlled UI fixtures; no natural campaign or PERF-02 profiling; exact VM/browser operational and JSON-state differential with no projections"
+}
