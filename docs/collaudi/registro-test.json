@@ -2633,7 +2633,7 @@
           "confidence": "literal_path"
         }
       ],
-      "source_sha256": "ef661856b2810de01c56d720323eda9c5f4605377a4384d859cf978cc6d5c0fc",
+      "source_sha256": "1d3ba64bcb9799bedafd6f60fec3fb5a1bcb7a920bfeb6b9a73e70bdcf97c48b",
       "evidence_commit": "003f9e22d9aaf2fc63553d509aec8f081ff45571",
       "browser_requirement": "conservative_browser_if_executed",
       "corrective_validation": "pending_browser_ci"

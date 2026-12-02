@@ -51,6 +51,37 @@ PERF01_INSTALL = r"""() => {
 }"""
 
 
+# P02.6: integrate the existing retained observations and canonical fact readers
+# in the real long replay. No new simulation or persisted archive.
+P02_6_HISTORY = r"""() => {
+  const check=(ok,message)=>{if(!ok)throw Error('P02.6 '+message);};
+  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  const live=JSON.stringify(S),raw=SaveManager.readRaw(),first=Math.max(1,S.day-359);
+  check(S.day>=818&&ObservationHistory.first(S)===first,'long window boundary');
+  const specs=[['census','global'],['meal','r1'],['work','r1'],['fuel','r1'],['stock','r1']];
+  const projections=Object.fromEntries(specs.map(([id,scope])=>{
+    const q=ObservationHistory.series(S,id,scope,1,S.day+1);
+    check(q.points.length===360&&q.coverage.expired===first-1&&q.coverage.requested===S.day,'coverage '+id);
+    check(q.coverage.measured===360&&q.coverage.missing===0,'real producer coverage '+id);
+    check(q.points.every((p,i)=>{const r=ObservationReader[id](S,scope,first+i);return p.day===first+i&&p.status===r.status&&same(p.value,r.value);}), 'source reconciliation '+id);
+    check(ObservationHistory.daily(S,id,scope,first-1).status==='expired','expired '+id);
+    return [id,q];
+  }));
+  const census=ObservationHistory.series(S,'population.total','global',1,S.day+1);
+  check(census.points.every((p,i)=>p.status==='measured'&&p.value===projections.census.points[i].value.total),'canonical total');
+  const meal=ObservationHistory.series(S,'food.humanWithdrawal','global',1,S.day+1);
+  check(meal.points.every((p,i)=>p.status==='measured'&&p.coverage.complete===null&&p.coverage.observedRegions===1&&p.value===projections.meal.points[i].value.withdrawn),'global meal subtotal');
+  const facts=HistoryFacts.fundamental(S),occurrences=HistoryFacts.occurrences(S);
+  const ids=facts.facts.map(f=>f.id),occIds=occurrences.facts.map(f=>f.id);
+  check(new Set(ids).size===ids.length&&facts.coverage.conflicts===0&&new Set(occIds).size===occIds.length&&occurrences.coverage.conflicts===0,'unique identities');
+  const known=Object.entries(S.technologyProgress).filter(([,t])=>t?.discovered===true&&Number.isSafeInteger(t.discoveredDay)&&t.discoveredDay>0&&t.discoveredDay<=S.day);
+  check(known.length>0&&known.every(([id,t])=>facts.facts.some(f=>f.kind==='technology-acquired'&&f.technology===id&&f.day===t.discoveredDay)),'canonical discoveries');
+  check(facts.facts.some(f=>f.technology==='coltivazione-semplice'),'actual agricultural discovery');
+  check(JSON.stringify(S)===live&&SaveManager.readRaw()===raw,'pure live and persisted reads');
+  return {day:S.day,first,projections,census,meal,facts,occurrences};
+}"""
+
+
 def reload_candidate(page):
     url=page.url
     viewport=page.viewport_size
@@ -1629,6 +1660,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
     # Reopen on a fresh page in the same browser context. The long simulation's
     # document can be discarded while native IndexedDB remains available.
     perf01_observations=None
+    p02_6_projection=None
     if perf01_enabled:
         samples=perf01_early+game.evaluate('window.__perf01Measure.samples')
         assert {10,100,250,360,361,500,818}.issubset({r['day'] for r in samples}), samples
@@ -1636,6 +1668,7 @@ with serve_candidate() as server, sync_playwright() as playwright:
         perf01_observations=game.evaluate('JSON.stringify(S.observations)')
         assert game.evaluate('JSON.stringify(JSON.parse(SaveManager.readRaw()).observations)')==perf01_observations
         print('PERF01_NATIVE',json.dumps({'samples':samples,'final':final}),flush=True)
+        p02_6_projection=game.evaluate(P02_6_HISTORY)
     print('AGRI riapertura dal salvataggio nel contesto Chromium esistente', flush=True)
     page.close()
     page = open_candidate()
@@ -1654,6 +1687,8 @@ with serve_candidate() as server, sync_playwright() as playwright:
         assert game.evaluate('JSON.stringify(S.observations)')==perf01_observations
         assert game.evaluate('JSON.stringify(JSON.parse(SaveManager.readRaw()).observations)')==perf01_observations
         print('PASS PERF01 native retention through dawn 818 and reload',flush=True)
+        assert game.evaluate(P02_6_HISTORY)==p02_6_projection, 'P02.6 history projection changed on reload'
+        print('P02_6_INTEGRATION',json.dumps({'day':p02_6_projection['day'],'first':p02_6_projection['first'],'metrics':{k:v['coverage'] for k,v in p02_6_projection['projections'].items()},'facts':len(p02_6_projection['facts']['facts']),'oldFacts':sum(f['day']<p02_6_projection['first'] for f in p02_6_projection['facts']['facts']),'occurrences':len(p02_6_projection['occurrences']['facts']),'reloadParity':True}),flush=True)
     print('PASS catena agricola 11 eventi, raccolti, conoscenza e ricarica')
 
     # Partita ordinaria via interfaccia, nessuna fixture alimentare.

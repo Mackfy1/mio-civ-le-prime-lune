@@ -2,6 +2,17 @@
   "schema": 1,
   "status": "shadow_only",
   "commands": {
+    "fase5.test_ui01_p01_readonly": {
+      "cwd": "ModularizzazioneFase5",
+      "argv": [
+        "node",
+        "tools/test_ui01_p01_readonly.cjs"
+      ],
+      "browser": false,
+      "source": "existing canonical or targeted CI",
+      "source_sha256": "82224d1cea41f9a5826cbc2fd05cb6c0a09229e1cba3b064c42ad113d3edb732",
+      "review_status": "source_and_workflow_reviewed"
+    },
     "fase5.audit_dipendenze": {
       "cwd": "ModularizzazioneFase5",
       "argv": [
@@ -43,7 +54,7 @@
       ],
       "browser": false,
       "source": "existing canonical or targeted CI",
-      "source_sha256": "5b3d0d37837f2d4ff8b6fdd949d7323c76c54f4a9854c8a1f0e41fa56a2e73d4",
+      "source_sha256": "8e57a19ff7c9956118b938e76cdcb541f1d73fba23ab72d01ba554057d14f479",
       "review_status": "workflow_context_only"
     },
     "fase5.test_dev_avanzamento_ordinario_ui": {
@@ -98,7 +109,7 @@
       ],
       "browser": false,
       "source": "existing canonical or targeted CI",
-      "source_sha256": "fc903a28bb7918180656d00afa89678d0e46d1b6f288fc2d0ec7d8d45baffcc2",
+      "source_sha256": "ca25dcb8086b579b10ef3ace06bc1d82de006345b187b2d4dd3351687f3efcab",
       "review_status": "workflow_context_only"
     },
     "fase5.test_integrita": {
@@ -153,7 +164,7 @@
       ],
       "browser": false,
       "source": "existing canonical or targeted CI",
-      "source_sha256": "ea8befcdb224d623d3bf65cdae5208cbd272ad813f6a00365b07ca3a95c53363",
+      "source_sha256": "917acd84fc6c4d310b05c714d3856a2dc8d172ed0c94c0d4a11968a6a3bc9562",
       "review_status": "source_and_workflow_reviewed"
     },
     "fase5.test_ricerca03_progressiva": {
@@ -230,7 +241,7 @@
       ],
       "browser": false,
       "source": "standalone source inspected; execution not yet certified",
-      "source_sha256": "939e1805dbe7e7f6320032c40257d17ef7e58dbed21e63aaa39973f61f84bde2",
+      "source_sha256": "1a0d7819a7214a9e06b5dcfa656d4e59a834cbd2913f08a2c77a97e46d154e87",
       "review_status": "source_reviewed_execution_pending"
     },
     "fase5.test_ricerca03_blocco_c_contract": {
@@ -241,7 +252,7 @@
       ],
       "browser": false,
       "source": "source and existing canonical CI reviewed",
-      "source_sha256": "d90faef7388680a1f0ee5c877836b08afa60679d3468000264464b1dddcf6b0e",
+      "source_sha256": "2d89548d48fd2714fdff1e61eb2d25ce14e86554df066239af755d6716f35f0c",
       "review_status": "source_and_workflow_reviewed"
     },
     "fase5.test_diario01": {
@@ -260,6 +271,7 @@
   ],
   "groups": {
     "narrative": [
+      "fase5.test_ui01_p01_readonly",
       "fase5.test_ricerca03_efg_p2",
       "fase5.test_associazioni_annunci_atlante",
       "fase5.test_ricerca03_progressiva",
