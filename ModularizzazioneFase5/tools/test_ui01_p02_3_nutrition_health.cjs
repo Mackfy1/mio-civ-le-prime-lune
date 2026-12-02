@@ -10,6 +10,8 @@ function fixture(enabled=true,random=1){
    CivEngine:{ensure:r=>r.civ},DemographyV119:{summary:c=>[0,0,0,c.people,0,0].map(persons=>({persons})),total:c=>c.people,extract:(c,n)=>{if(c.people<n)return [];c.people-=n;return [1]}},
    DemographyDiscrete:{random:()=>()=>random},DemographySeasonEngine:{recordDeath:(cause,n,id,context)=>S.events.push({cause,n,id,context})},
    note:()=>{},displayName:id=>id});
+ // Load the canonical work vocabulary before the observation fragment, as in the full runtime.
+ vm.runInContext(src('026-work_names.jsfrag'),g,{filename:'026-work_names.jsfrag'});
  for(const f of ['081-foodlotengine.jsfrag','084-foodcompositionengine.jsfrag','074-healthengine.jsfrag','188a-observations.jsfrag'].slice(0,enabled?4:3))vm.runInContext(src(f),g,{filename:f});
  return {S,r,g,food:vm.runInContext('FoodLotEngine',g),health:vm.runInContext('HealthEngine',g),obs:enabled?vm.runInContext('NutritionHealthObservations',g):null,reader:enabled?vm.runInContext('ObservationReader',g):null};
 }

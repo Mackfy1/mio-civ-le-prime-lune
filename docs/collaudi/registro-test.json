@@ -6907,9 +6907,10 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "e490c6234f61c20853e6a2737ee2df5c993649755ba195a300e08aee0c9d2a26",
+      "source_sha256": "502baef333f264f5b3be05dbe1071d01a7b84d0eb0710087ab478d4d63d454ce",
       "static_evidence": {
         "literal_dependency_candidates": [
+          "ModularizzazioneFase5/src/gioco/runtime/026-work_names.jsfrag",
           "ModularizzazioneFase5/src/gioco/runtime/069-demographysex.jsfrag",
           "ModularizzazioneFase5/src/gioco/runtime/070-demographyv119.jsfrag",
           "ModularizzazioneFase5/src/gioco/runtime/163-eventlab.jsfrag",
@@ -7022,9 +7023,10 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "6199eb5e471dc2a6bb6ebba0d33360d53c4d2ce8d1e75cd2484cc69bb5dec5c2",
+      "source_sha256": "4465bd8dca05217dd4b26f8c6bfc00459ce40ecc0ebc913e26e9c85f4916297b",
       "static_evidence": {
         "literal_dependency_candidates": [
+          "ModularizzazioneFase5/src/gioco/runtime/026-work_names.jsfrag",
           "ModularizzazioneFase5/src/gioco/runtime/073-fooddistributionengine.jsfrag",
           "ModularizzazioneFase5/src/gioco/runtime/074-healthengine.jsfrag",
           "ModularizzazioneFase5/src/gioco/runtime/081-foodlotengine.jsfrag",
@@ -7134,9 +7136,10 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "2250e1170a107888e75bc41c375abf24b4344c27012a9970574d4230e6ee34bb",
+      "source_sha256": "5b8b60714c23374ebad4c37bed41c1e1748cb39747bb4b71fd8233be8452765b",
       "static_evidence": {
         "literal_dependency_candidates": [
+          "ModularizzazioneFase5/src/gioco/runtime/026-work_names.jsfrag",
           "ModularizzazioneFase5/src/gioco/runtime/064-age_bands_v119.jsfrag",
           "ModularizzazioneFase5/src/gioco/runtime/069-demographysex.jsfrag",
           "ModularizzazioneFase5/src/gioco/runtime/070-demographyv119.jsfrag",

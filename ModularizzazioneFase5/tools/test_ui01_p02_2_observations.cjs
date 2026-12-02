@@ -5,7 +5,7 @@ const root=path.resolve(__dirname,'../src/gioco/runtime');
 const src=f=>fs.readFileSync(path.join(root,f),'utf8');
 const census=src('163-eventlab.jsfrag').split('function populationInt(')[1].split('function populations(')[0];
 const g=vm.createContext({});
-vm.runInContext(src('069-demographysex.jsfrag')+'\n'+src('070-demographyv119.jsfrag')+'\nfunction populationInt('+census+'\n'+src('188a-observations.jsfrag')+'\nthis.reader=ObservationReader;this.census=populationCensus;',g);
+vm.runInContext(src('026-work_names.jsfrag')+'\n'+src('069-demographysex.jsfrag')+'\n'+src('070-demographyv119.jsfrag')+'\nfunction populationInt('+census+'\n'+src('188a-observations.jsfrag')+'\nthis.reader=ObservationReader;this.census=populationCensus;',g);
 const o=g.reader;
 const co=(n)=>{const a=Array(1212).fill(0);a[240]=n;return a;};
 const state=()=>({day:12,settings:{technical:false},devMode:false,regions:{a:{pop:10,food:0,protectedFood:0,civ:{sexMonths:{f:co(6),m:co(4)},wounds:[],morale:42,infrastructure:{abitazioni:0,ripari:2.5},last:{lastAlba:12,foodRequired:3,foodConsumed:2,rationTarget:2.5,foodDistribution:{received:[0,0,.5,1.5,0,0]},work:4,theoreticalWork:5,unusedWork:0,predatorWorkLost:1,fuel:{requested:2,consumed:1,deficit:1}},lastHealth:{day:12,healed:0,fatalities:1}}},b:{pop:5,food:9,protectedFood:2},c:{pop:0,food:999,protectedFood:999}},expeditions:[{crew:4,survivors:3}],migrations:[{people:7,survivors:4},{people:10,delivered:true}],transfers:[{carriers:2},{carriers:4,returned:true}],morale:50});
