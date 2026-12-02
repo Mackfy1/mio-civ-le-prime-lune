@@ -29,7 +29,8 @@ jobs:
       - name: Replay diagnostico B poi C sul medesimo runner
         shell: bash
         run: |
-          mkdir -p "$RUNNER_TEMP/perf01"
+          mkdir -p "$RUNNER_TEMP/perf01" "$RUNNER_TEMP/perf01-state"
+          trap 'rm -rf "$RUNNER_TEMP/perf01-state"' EXIT
           set +e
           for v in B C; do
             timeout 2400 python -u Strumenti/Diagnostica/UI01-PERF01/profile_browser.py --variant "$v" --out "$RUNNER_TEMP/perf01/$v.json" 2>&1 | tee "$RUNNER_TEMP/perf01/$v.log"
@@ -37,6 +38,7 @@ jobs:
             echo "$v $rc" >> "$RUNNER_TEMP/perf01/status.txt"
           done
           set -e
+          python Strumenti/Diagnostica/UI01-PERF01/compare_paths.py "$RUNNER_TEMP/perf01-state" "$RUNNER_TEMP/perf01"
           python Strumenti/Diagnostica/UI01-PERF01/compare.py "$RUNNER_TEMP/perf01"
           test "$(grep -c ' 0$' "$RUNNER_TEMP/perf01/status.txt")" -eq 2
       - uses: actions/upload-artifact@v4

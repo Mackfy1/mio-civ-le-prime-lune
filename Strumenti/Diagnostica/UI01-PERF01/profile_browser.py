@@ -44,6 +44,7 @@ TICK = r'''() => {
   const raw=SaveManager.readRaw(),live=p.stringify(S);
   if(typeof raw!=='string')throw Error('missing authoritative raw');
   return {label,day:S.day,pop:populations(),backend:SaveManager.status().backend,rawBytes:bytes(raw),liveBytes:bytes(live),
+   ...(label==='botanical'||label==='after-botanical-reload'||(label==='dawn'&&S.day===100)?{pathState:{live:strip(live),raw:strip(raw)}}:{}),
    registerBytes:Object.fromEntries(Object.entries(S.observations||{}).filter(([k])=>k!=='version').map(([k,v])=>[k,bytes(p.stringify(v))])),
    operationalHash:await digest(strip(live)),rawOperationalHash:await digest(strip(raw)),
    liveHash:await digest(live),rawHash:await digest(raw),
@@ -71,7 +72,7 @@ def checked_source(variant):
     replace('    botanical = game.evaluate(', '    perf_start(context, page, game)\n    botanical = game.evaluate(')
     anchor = '    page=reload_candidate(page)\n    game = page.frame(name=\'gameFrame\')\n    assert game.evaluate("""() => ({history:S.regions.r1.agricultureExperience,'
     replace(anchor, '    perf_flush(game, "botanical")\n' + anchor)
-    replace('    agricultural_run = game.evaluate(', '    perf_install(game)\n    agricultural_run = game.evaluate(')
+    replace('    agricultural_run = game.evaluate(', '    perf_install(game)\n    perf_flush(game, "after-botanical-reload")\n    agricultural_run = game.evaluate(')
     replace("    print('AGRI riapertura dal salvataggio nel contesto Chromium esistente', flush=True)",
             "    perf_flush(game, 'before-reload')\n    perf_mark_reload()\n    print('AGRI riapertura dal salvataggio nel contesto Chromium esistente', flush=True)")
     replace("    print('PASS catena agricola 11 eventi, raccolti, conoscenza e ricarica')",
@@ -103,6 +104,17 @@ def main():
         perf_install(game)
     def perf_flush(game, stage):
         values = game.evaluate('async label=>({samples:__perf01.samples,stageEnd:await __perf01.snapshot(label)})', stage)
+        # State snapshots are diagnostic fixtures only; keep them out of artifacts/logs.
+        scratch = args.out.parent.parent / 'perf01-state'
+        scratch.mkdir(parents=True, exist_ok=True)
+        for snapshot in [*values['samples'], values['stageEnd']]:
+            state = snapshot.pop('pathState', None)
+            if state is None:
+                continue
+            label = 'day100' if snapshot['label']=='dawn' else snapshot['label']
+            for kind, raw in state.items():
+                target = scratch / f'{args.variant}-{label}-{kind}.json'
+                target.write_text(raw, encoding='utf-8')
         report['stages'][stage] = values
         persist()
         print('PERF01', stage, json.dumps(values), flush=True)
