@@ -76,7 +76,10 @@ with sync_playwright() as pw:
               const row=o.nutritionHealth.regions.r1[11];o.nutritionHealth.regions.r1=Object.fromEntries([1,2,360].map(d=>[d,structuredClone(row)]));
               o.demography.days[1].movements={ [JSON.stringify(['founding-departure','r1','r2'])]:[5,1],[JSON.stringify(['carrier-return','r2','r1'])]:[2,1] };
               for(const d of [1,2,360])o.samples[JSON.stringify(['population.total',1,'global',d,'final'])]=40;
-              S.day=360;EnvironmentEngine.step(S.environment,S.world,S.day);
+              // Advance only the environmental fixture consecutively; no invented game albe.
+              for(let d=S.day+1;d<=360;d++)EnvironmentEngine.step(S.environment,S.world,d);
+              S.day=360;
+              if(!S.world.defs.every(d=>S.environment.byRegion[d.id]?.lastDay===S.day))throw Error('legacy fixture environment incomplete');
               if(!await saveAsync(true))throw Error('legacy fixture save');
             }''')
         # Both replay the exact same initial state with the same deterministic RNG.
