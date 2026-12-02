@@ -1,5 +1,8 @@
 # Istruzioni di lavoro per ChatGPT e Copilot — Mio Civ
 
+**UI-01 P03.2A — gate tecnico PASS, 2 dicembre 2026.** Codice `c5180af840fb21b23fa273379b8a6ddc3078cb3d`: cumulativa UI-01 e L4 39/39 PASS, 29 gruppi VM e 57 controlli browser P03.2A; replay storico B/C deterministico recuperato fino a 818 albe con parità completa dopo la sola proiezione autorizzata. [Attestazione e limiti](Candidati/UI01_P03_2A_CERTIFICAZIONE_2026-12-02.md). P03.2B, Q02 e promozione main non avviati.
+
+
 **UI-01 P03.2A — implementazione candidata, 2 dicembre 2026.** Contabilità dei lotti effettivi nei produttori nativi, separata da riparazioni/conversioni/smontaggi, nel registro protectionStock con finestra 360 albe. Nessun inventario fisico o default di manutenzione nuovo. Verifiche locali e limiti in [UI-01-P03-2A](../docs/collaudi/UI-01-P03-2A.md); gate cumulativa UI-01 e L4 da verificare prima della certificazione. Main protetto.
 
 

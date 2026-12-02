@@ -1,0 +1,422 @@
+{
+  "schema": "ui01-p032a-controlled-replay/1.0",
+  "candidate_code_commit": "c5180af840fb21b23fa273379b8a6ddc3078cb3d",
+  "diagnostic_base": "96e9eb4",
+  "original_canonical_test_sha256": "987b6c8d0fc4aa16032f7bf3ce9fb2fc5a6a207261b5c5530104847f9ab86baa",
+  "excluded_only": "observations.protectionStock",
+  "snapshot_hashes_verified": true,
+  "comparison": {
+    "checkpoints": [
+      {
+        "day": 10,
+        "baselineBytes": 936513,
+        "candidateBytes": 975548,
+        "deltaBytes": 39035,
+        "baselineRegisterBytes": {
+          "samples": 2,
+          "workLife": 26109,
+          "nutritionHealth": 4470,
+          "demography": 2147
+        },
+        "candidateRegisterBytes": {
+          "samples": 2,
+          "workLife": 26109,
+          "nutritionHealth": 4470,
+          "protectionStock": 39016,
+          "demography": 2147
+        },
+        "operationalParity": true,
+        "rawParity": true
+      },
+      {
+        "day": 100,
+        "baselineBytes": 1727693,
+        "candidateBytes": 2158779,
+        "deltaBytes": 431086,
+        "baselineRegisterBytes": {
+          "samples": 2,
+          "workLife": 314523,
+          "nutritionHealth": 55879,
+          "demography": 23478
+        },
+        "candidateRegisterBytes": {
+          "samples": 2,
+          "workLife": 314523,
+          "nutritionHealth": 55879,
+          "protectionStock": 431067,
+          "demography": 23478
+        },
+        "operationalParity": true,
+        "rawParity": true
+      },
+      {
+        "day": 250,
+        "baselineBytes": 3018639,
+        "candidateBytes": 4116870,
+        "deltaBytes": 1098231,
+        "baselineRegisterBytes": {
+          "samples": 2,
+          "workLife": 779141,
+          "nutritionHealth": 156093,
+          "demography": 59178
+        },
+        "candidateRegisterBytes": {
+          "samples": 2,
+          "workLife": 779141,
+          "nutritionHealth": 156093,
+          "protectionStock": 1098212,
+          "demography": 59178
+        },
+        "operationalParity": true,
+        "rawParity": true
+      },
+      {
+        "day": 500,
+        "baselineBytes": 4881451,
+        "candidateBytes": 7078887,
+        "deltaBytes": 2197436,
+        "baselineRegisterBytes": {
+          "samples": 2,
+          "workLife": 1670392,
+          "nutritionHealth": 322819,
+          "demography": 118599
+        },
+        "candidateRegisterBytes": {
+          "samples": 2,
+          "workLife": 1670392,
+          "nutritionHealth": 322819,
+          "protectionStock": 2197417,
+          "demography": 118599
+        },
+        "operationalParity": true,
+        "rawParity": true
+      },
+      {
+        "day": 818,
+        "baselineBytes": 6341468,
+        "candidateBytes": 9967219,
+        "deltaBytes": 3625751,
+        "baselineRegisterBytes": {
+          "samples": 2,
+          "workLife": 2801860,
+          "nutritionHealth": 507561,
+          "demography": 193787
+        },
+        "candidateRegisterBytes": {
+          "samples": 2,
+          "workLife": 2801860,
+          "nutritionHealth": 507561,
+          "protectionStock": 3625732,
+          "demography": 193787
+        },
+        "operationalParity": true,
+        "rawParity": true
+      }
+    ],
+    "reloadWallMs": {
+      "B": 1480.701799999224,
+      "C": 1848.550399998203
+    },
+    "rawUnchangedOnReload": {
+      "B": false,
+      "C": false
+    },
+    "endpointParity": {
+      "operationalHash": true,
+      "rawOperationalHash": true
+    }
+  },
+  "cross_variant_comparisons": {
+    "B-C/day10/raw": {
+      "serializedEqual": true,
+      "semanticEqual": true,
+      "differenceCount": 0,
+      "roots": {},
+      "firstDifferences": []
+    },
+    "B-C/botanical/raw": {
+      "serializedEqual": true,
+      "semanticEqual": true,
+      "differenceCount": 0,
+      "roots": {},
+      "firstDifferences": []
+    },
+    "B-C/after-botanical-reload/raw": {
+      "serializedEqual": true,
+      "semanticEqual": true,
+      "differenceCount": 0,
+      "roots": {},
+      "firstDifferences": []
+    },
+    "B-C/day100/raw": {
+      "serializedEqual": true,
+      "semanticEqual": true,
+      "differenceCount": 0,
+      "roots": {},
+      "firstDifferences": []
+    },
+    "B-C/day250/raw": {
+      "serializedEqual": true,
+      "semanticEqual": true,
+      "differenceCount": 0,
+      "roots": {},
+      "firstDifferences": []
+    },
+    "B-C/day500/raw": {
+      "serializedEqual": true,
+      "semanticEqual": true,
+      "differenceCount": 0,
+      "roots": {},
+      "firstDifferences": []
+    },
+    "B-C/day818/raw": {
+      "serializedEqual": true,
+      "semanticEqual": true,
+      "differenceCount": 0,
+      "roots": {},
+      "firstDifferences": []
+    },
+    "B-C/before-reload/raw": {
+      "serializedEqual": true,
+      "semanticEqual": true,
+      "differenceCount": 0,
+      "roots": {},
+      "firstDifferences": []
+    },
+    "B-C/after-reload/raw": {
+      "serializedEqual": true,
+      "semanticEqual": true,
+      "differenceCount": 0,
+      "roots": {},
+      "firstDifferences": []
+    },
+    "B-C/day10/live": {
+      "serializedEqual": true,
+      "semanticEqual": true,
+      "differenceCount": 0,
+      "roots": {},
+      "firstDifferences": []
+    },
+    "B-C/botanical/live": {
+      "serializedEqual": true,
+      "semanticEqual": true,
+      "differenceCount": 0,
+      "roots": {},
+      "firstDifferences": []
+    },
+    "B-C/after-botanical-reload/live": {
+      "serializedEqual": true,
+      "semanticEqual": true,
+      "differenceCount": 0,
+      "roots": {},
+      "firstDifferences": []
+    },
+    "B-C/day100/live": {
+      "serializedEqual": true,
+      "semanticEqual": true,
+      "differenceCount": 0,
+      "roots": {},
+      "firstDifferences": []
+    },
+    "B-C/day250/live": {
+      "serializedEqual": true,
+      "semanticEqual": true,
+      "differenceCount": 0,
+      "roots": {},
+      "firstDifferences": []
+    },
+    "B-C/day500/live": {
+      "serializedEqual": true,
+      "semanticEqual": true,
+      "differenceCount": 0,
+      "roots": {},
+      "firstDifferences": []
+    },
+    "B-C/day818/live": {
+      "serializedEqual": true,
+      "semanticEqual": true,
+      "differenceCount": 0,
+      "roots": {},
+      "firstDifferences": []
+    },
+    "B-C/before-reload/live": {
+      "serializedEqual": true,
+      "semanticEqual": true,
+      "differenceCount": 0,
+      "roots": {},
+      "firstDifferences": []
+    },
+    "B-C/after-reload/live": {
+      "serializedEqual": true,
+      "semanticEqual": true,
+      "differenceCount": 0,
+      "roots": {},
+      "firstDifferences": []
+    }
+  },
+  "rng": {
+    "B": {
+      "html_sha256": "ab3b014d59d5b2b4edd83780b41e2aa1d6769c0f789091960d463ea2174103c1",
+      "complete": true,
+      "samples": [
+        {
+          "label": "dawn",
+          "day": 10,
+          "rng": {
+            "seed": 19,
+            "calls": 0
+          }
+        },
+        {
+          "label": "dawn",
+          "day": 100,
+          "rng": {
+            "seed": 19,
+            "calls": 0
+          }
+        },
+        {
+          "label": "dawn",
+          "day": 250,
+          "rng": {
+            "seed": 1045530198,
+            "calls": 1
+          }
+        },
+        {
+          "label": "dawn",
+          "day": 500,
+          "rng": {
+            "seed": 1045530198,
+            "calls": 1
+          }
+        },
+        {
+          "label": "dawn",
+          "day": 818,
+          "rng": {
+            "seed": 1045530198,
+            "calls": 1
+          }
+        }
+      ],
+      "reloads": {
+        "botanical": {
+          "seed": 19,
+          "calls": 0
+        },
+        "after-botanical-reload": {
+          "seed": 19,
+          "calls": 0
+        },
+        "before-reload": {
+          "seed": 1045530198,
+          "calls": 1
+        },
+        "after-reload": {
+          "seed": 1045530198,
+          "calls": 1
+        }
+      }
+    },
+    "C": {
+      "html_sha256": "91b91b95191ff58725eface3f8df30235936477db61b5e0b63c8c9ac833f289a",
+      "complete": true,
+      "samples": [
+        {
+          "label": "dawn",
+          "day": 10,
+          "rng": {
+            "seed": 19,
+            "calls": 0
+          }
+        },
+        {
+          "label": "dawn",
+          "day": 100,
+          "rng": {
+            "seed": 19,
+            "calls": 0
+          }
+        },
+        {
+          "label": "dawn",
+          "day": 250,
+          "rng": {
+            "seed": 1045530198,
+            "calls": 1
+          }
+        },
+        {
+          "label": "dawn",
+          "day": 500,
+          "rng": {
+            "seed": 1045530198,
+            "calls": 1
+          }
+        },
+        {
+          "label": "dawn",
+          "day": 818,
+          "rng": {
+            "seed": 1045530198,
+            "calls": 1
+          }
+        }
+      ],
+      "reloads": {
+        "botanical": {
+          "seed": 19,
+          "calls": 0
+        },
+        "after-botanical-reload": {
+          "seed": 19,
+          "calls": 0
+        },
+        "before-reload": {
+          "seed": 1045530198,
+          "calls": 1
+        },
+        "after-reload": {
+          "seed": 1045530198,
+          "calls": 1
+        }
+      }
+    }
+  },
+  "reload_note": "Within each historical variant the loader performs the same normalization (69 differences at the first reload); this is not B/C divergence. No normalization is applied to comparative hashes.",
+  "controlled_probe_sha256": "41fbfde1ed15bc54ec6d2ad555289c5f69c768a62afaa84c0f53af3020a8095b",
+  "controlled_probe_patch": [
+    "--- profile_browser.py@96e9eb4",
+    "+++ profile_controlled.py",
+    "@@ -43,7 +43,7 @@",
+    "  p.snapshot=async label=>{",
+    "   const raw=SaveManager.readRaw(),live=p.stringify(S);",
+    "   if(typeof raw!=='string')throw Error('missing authoritative raw');",
+    "-  return {label,day:S.day,pop:populations(),backend:SaveManager.status().backend,rawBytes:bytes(raw),liveBytes:bytes(live),",
+    "+  return {rng:{...globalThis.__p03rng},label,day:S.day,pop:populations(),backend:SaveManager.status().backend,rawBytes:bytes(raw),liveBytes:bytes(live),",
+    "    ...(label!=='dawn'||[10,100,250,500,818].includes(S.day)?{pathState:{live:strip(live),raw:strip(raw)}}:{}),",
+    "    registerBytes:Object.fromEntries(Object.entries(S.observations||{}).filter(([k])=>k!=='version').map(([k,v])=>[k,bytes(p.stringify(v))])),",
+    "    operationalHash:await digest(strip(live)),rawOperationalHash:await digest(strip(raw)),",
+    "@@ -95,7 +95,9 @@",
+    "     args.out.parent.mkdir(parents=True, exist_ok=True)",
+    "     def persist():",
+    "         args.out.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding='utf-8')",
+    "+    saved_rng = {'seed':19,'calls':0}",
+    "     def perf_install(game):",
+    "+        game.evaluate(\"r=>{globalThis.__p03rng={...r};Math.random=()=>{__p03rng.seed=(Math.imul(__p03rng.seed,1664525)+1013904223)>>>0;__p03rng.calls++;return __p03rng.seed/4294967296;};}\",saved_rng)",
+    "         game.evaluate(TICK)",
+    "     def perf_start(context, page, game):",
+    "         context.add_init_script(PROBE)",
+    "@@ -103,7 +105,9 @@",
+    "         game.evaluate(PROBE)",
+    "         perf_install(game)",
+    "     def perf_flush(game, stage):",
+    "+        nonlocal saved_rng",
+    "         values = game.evaluate('async label=>({samples:__perf01.samples,stageEnd:await __perf01.snapshot(label)})', stage)",
+    "+        saved_rng = values['stageEnd']['rng']",
+    "         # State snapshots are diagnostic fixtures only; keep them out of artifacts/logs.",
+    "         scratch = args.out.parent.parent / 'perf01-state'",
+    "         scratch.mkdir(parents=True, exist_ok=True)"
+  ]
+}
