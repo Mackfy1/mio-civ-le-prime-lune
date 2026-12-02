@@ -1,6 +1,7 @@
 const InfrastructureTerritorialWear={
  step(c,inhabited){
   if(!c?.infrastructure)return;
+  if(typeof InfrastructureInventory!=='undefined')InfrastructureInventory.audit(c);
   InfrastructureTechniqueEngine.ensure(c);const before=EquipmentEngine.damageSnapshot(c);
   const rate=inhabited?.0005:.002;
   for(const [type,key] of [['storage','stoccaggio'],['containment','contenimento'],['productive',null]]){

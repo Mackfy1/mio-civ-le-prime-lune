@@ -4,10 +4,79 @@ const InfrastructureTechniqueEngine={
  read(c){const copy=structuredClone(c);return this.ensure(copy);},
  sum(row){return Object.values(row||{}).reduce((n,v)=>n+Math.max(0,Number(v)||0),0);},
  sync(c){const x=c.infrastructureByTechnique;if(!x)return;c.infrastructure.abitazioni=this.sum(x.housing);c.infrastructure.stoccaggio=this.sum(x.storage);c.infrastructure.contenimento=this.sum(x.containment);c.storageSpecialization.grain=clamp(Number(c.storageSpecialization.grain)||0,0,c.infrastructure.stoccaggio);},
- add(c,{type,technique,capacity}={}){this.ensure(c);if(!c.infrastructureByTechnique[type]||!Object.hasOwn(c.infrastructureByTechnique[type],technique))return false;capacity=Math.max(0,Number(capacity)||0);c.infrastructureByTechnique[type][technique]+=capacity;this.sync(c);return true;},
- convert(c,{type,from,to,capacity}={}){this.ensure(c);const row=c.infrastructureByTechnique[type];if(!row||!Object.hasOwn(row,from)||!Object.hasOwn(row,to))return 0;const moved=Math.min(Math.max(0,Number(capacity)||0),Math.max(0,Number(row[from])||0));row[from]-=moved;row[to]+=moved;this.sync(c);return moved;},
+ add(c,{type,technique,capacity,provenance=null}={}){this.ensure(c);if(!c.infrastructureByTechnique[type]||!Object.hasOwn(c.infrastructureByTechnique[type],technique))return false;capacity=Math.max(0,Number(capacity)||0);if(capacity>0&&provenance!=='native'&&typeof InfrastructureInventory!=='undefined'){const key={housing:'abitazioni',storage:'stoccaggio',containment:'contenimento'}[type];if(key)InfrastructureInventory.invalidate(c,key);}c.infrastructureByTechnique[type][technique]+=capacity;this.sync(c);return true;},
+ convert(c,{type,from,to,capacity}={}){const key={housing:'abitazioni',storage:'stoccaggio',containment:'contenimento'}[type];if(key&&typeof InfrastructureInventory!=='undefined')InfrastructureInventory.audit(c,key);this.ensure(c);const row=c.infrastructureByTechnique[type];if(!row||!Object.hasOwn(row,from)||!Object.hasOwn(row,to))return 0;const moved=Math.min(Math.max(0,Number(capacity)||0),Math.max(0,Number(row[from])||0));const before=row[from],damage=Number(c.infrastructureDamage?.[key]?.[from])||0;row[from]-=moved;row[to]+=moved;this.sync(c);if(key&&typeof InfrastructureInventory!=='undefined')InfrastructureInventory.converted(c,key,from,to,moved,before,damage);return moved;},
  setGrain(c,capacity){this.ensure(c);c.storageSpecialization.grain=clamp(Number(capacity)||0,0,c.infrastructure.stoccaggio);return c.storageSpecialization.grain;}
 };
+// Q01.1–8: accounting only. Canonical capacity, damage and recipes remain authoritative.
+const InfrastructureInventory=(()=>{
+ const keys=['ripari','abitazioni','consolidate','specializzate','stoccaggio','contenimento'];
+ const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x),num=x=>Number.isFinite(x)&&x>=0;
+ const zero=()=>({coverage:'complete',equivalents:0,nominal:0,techniques:{}});
+ const empty=()=>({version:1,baseline:'virgin',families:{}});
+ function register(c,write=false){
+  if(!Object.hasOwn(c,'infrastructureInventory')&&write)c.infrastructureInventory={version:1,baseline:'legacy',families:{}};
+  const x=c.infrastructureInventory;return obj(x)&&x.version===1&&['virgin','legacy'].includes(x.baseline)&&obj(x.families)?x:null;
+ }
+ function row(c,key,write=false){const x=register(c,write);if(!x||!keys.includes(key))return null;
+  if(!Object.hasOwn(x.families,key)){const v=x.baseline==='virgin'?zero():{coverage:'missing'};if(write)x.families[key]=v;return v;}
+  const v=x.families[key];if(!obj(v)||!['complete','partial','missing'].includes(v.coverage))return null;if(v.coverage==='complete'&&(!num(v.equivalents)||!num(v.nominal)||!Number.isSafeInteger(Math.ceil(v.equivalents))))return null;if(v.techniques!=null&&(!obj(v.techniques)||!Object.values(v.techniques).every(t=>obj(t)&&num(t.equivalents)&&num(t.nominal)&&Number.isSafeInteger(Math.ceil(t.equivalents)))))return null;return v;
+ }
+ const damage=(c,k)=>Object.values(c.infrastructureDamage?.[k]||{}).reduce((n,x)=>n+(num(x)?x:0),0);
+ function compatible(c,key,v){if(v?.coverage!=='complete')return true;const n=v.nominal,cap=c.infrastructure?.[key],d=damage(c,key);
+  if(!(num(n)&&num(v.equivalents)&&Number.isSafeInteger(Math.ceil(v.equivalents))&&num(cap)&&Math.abs(cap+d-n)<=1e-9*Math.max(1,n,cap+d)))return false;
+  if(obj(v.techniques)){const type={abitazioni:'housing',stoccaggio:'storage',contenimento:'containment'}[key],caps=type?c.infrastructureByTechnique?.[type]||{}:{elementary:cap},damages=c.infrastructureDamage?.[key]||{};for(const t of new Set([...Object.keys(caps),...Object.keys(damages),...Object.keys(v.techniques)])){const actual=(Number(caps[t])||0)+(Number(damages[t])||0),expected=v.techniques[t]?.nominal||0;if(Math.abs(actual-expected)>1e-9*Math.max(1,actual,expected))return false;}}
+  return true;
+ }
+ function invalidate(c,key,reason='untracked-mutation'){const v=row(c,key,true);if(!v)return false;
+  Object.assign(v,{coverage:'missing',reason});delete v.equivalents;delete v.nominal;delete v.techniques;return true;
+ }
+ function audit(c,key=null){if(!register(c))return;for(const k of key?[key]:keys){const v=row(c,k);if(v&&!compatible(c,k,v))invalidate(c,k);}}
+ // Compare E*(C-R) with n*C using exact binary products, only near an integer.
+ // No epsilon erases a genuine positive remainder; no BigInt enters saved JSON.
+ const bits=new DataView(new ArrayBuffer(8));
+ function binary(x){bits.setFloat64(0,x);const b=bits.getBigUint64(0),e=Number((b>>52n)&2047n),m=b&((1n<<52n)-1n);return [e?m+(1n<<52n):m,e?e-1075:-1074];}
+ function side(e,c,r,n){const terms=[[e,c,1n],[e,r,-1n],[n,c,-1n]].map(([a,b,s])=>{const [m,x]=binary(a),[q,y]=binary(b);return [s*m*q,x+y];});const min=Math.min(...terms.map(t=>t[1]));const v=terms.reduce((s,[m,x])=>s+(m<<BigInt(x-min)),0n);return v===0n?0:v>0n?1:-1;}
+ function adjacent(x,up){bits.setFloat64(0,x);bits.setBigUint64(0,bits.getBigUint64(0)+(up?1n:-1n));return bits.getFloat64(0);}
+ function remaining(e,c,r){if(!e||r>=c)return 0;let x=e*((c-r)/c);if(!x)return Number.MIN_VALUE;const n=Math.round(x);
+  if(n>0&&Math.abs(x-n)<=8*Number.EPSILON*Math.max(1,x)){const s=side(e,c,r,n);if(s===0)return n;if(s>0&&x<=n)return adjacent(n,true);if(s<0&&x>=n)return adjacent(n,false);}
+  return x;
+ }
+ function completed(c,key,technique,lots,capacity){if(!Number.isSafeInteger(lots)||lots<=0||!num(capacity)||capacity<=0)return false;
+  audit(c,key);const v=row(c,key,true);if(!v)return false;
+  const e=(num(v.equivalents)?v.equivalents:0)+lots,n=(num(v.nominal)?v.nominal:0)+capacity;
+  if(!Number.isSafeInteger(Math.ceil(e))||!num(n))return invalidate(c,key,'numeric-range');
+  if(v.coverage!=='complete')v.coverage='partial';v.equivalents=e;v.nominal=n;delete v.reason;
+  if(v.coverage==='complete'&&obj(v.techniques)){const t=v.techniques[technique]??={equivalents:0,nominal:0};t.equivalents+=lots;t.nominal+=capacity;}
+  return true;
+ }
+ function removed(c,key,before,amount,integral=false){if(!num(before)||before<=0||!num(amount)||amount<=0||amount>before)return false;
+  const v=row(c,key,true);if(!v)return false;
+  if(integral&&amount===before&&c.infrastructure?.[key]===0&&damage(c,key)===0){Object.assign(v,zero());delete v.reason;return true;}
+  if(v.coverage!=='complete'||!num(v.equivalents)||!num(v.nominal))return invalidate(c,key,'unattributed-removal');
+  v.equivalents=remaining(v.equivalents,before,amount);v.nominal=remaining(v.nominal,before,amount);
+  if(obj(v.techniques)){const names=Object.keys(v.techniques).filter(k=>v.techniques[k].equivalents>0);
+   if(names.length<=1)for(const t of Object.values(v.techniques)){t.equivalents=remaining(t.equivalents,before,amount);t.nominal=remaining(t.nominal,before,amount);}else v.techniques=null;
+  }return true;
+ }
+ function converted(c,key,from,to,amount,fromCapacity,fromDamage){if(!(amount>0)||from===to)return;const v=row(c,key);if(!v)return;const type={abitazioni:'housing',stoccaggio:'storage',contenimento:'containment'}[key],caps=c.infrastructureByTechnique?.[type];if(v.coverage==='complete'&&caps&&damage(c,key)===0&&Object.entries(caps).every(([k,n])=>k===to||n===0)&&Math.abs((caps[to]||0)-v.nominal)<=1e-9*Math.max(1,v.nominal)){v.techniques={[to]:{equivalents:v.equivalents,nominal:v.nominal}};return;}if(!obj(v.techniques))return;
+  const t=v.techniques[from];if(v.coverage==='complete'&&t&&fromDamage===0&&amount===fromCapacity&&t.nominal===fromCapacity){const dest=v.techniques[to]??={equivalents:0,nominal:0};dest.equivalents+=t.equivalents;dest.nominal+=t.nominal;delete v.techniques[from];}
+  else v.techniques=null;
+ }
+ const visible=(s,k)=>k==='ripari'||k==='abitazioni'&&TechnologyEngine.known('prime-abitazioni',s)||k==='consolidate'&&s.unlocked?.abitazioniConsolidate||k==='specializzate'&&s.unlocked?.abitazioniSpecializzate||k==='stoccaggio'&&TechnologyEngine.known('depositi-dedicati',s)||k==='contenimento'&&s.unlocked?.infrastrutture;
+ function family(c,key){const x=register(c),v=row(c,key);if(!x)return {status:Object.hasOwn(c,'infrastructureInventory')?'unsupported':'missing',count:null,nominal:null};
+  if(!v||!compatible(c,key,v))return {status:'missing',count:null,nominal:null};
+  if(v.coverage!=='complete')return {status:v.coverage==='partial'?'partial':'missing',count:null,nominal:null,...(num(v.equivalents)&&num(v.nominal)?{recorded:{equivalents:v.equivalents,nominal:v.nominal}}:{})};
+  const count=Math.ceil(v.equivalents),out={status:'measured',count,nominal:v.nominal};
+  if(obj(v.techniques))out.techniques=Object.fromEntries(Object.entries(v.techniques).map(([k,t])=>[k,{count:Math.ceil(t.equivalents),nominal:t.nominal}]));
+  else out.techniques=null;return out;
+ }
+ function read(s,id){const out={version:1,source:'InfrastructureInventory',phase:'current',unit:'structures',scope:id,status:'measured',families:{}};
+  if(id!=='global'){const r=s?.regions?.[id];if(!r||!(r.pop>0))return {...out,status:'hidden'};if(!register(r.civ||{}))return {...out,status:Object.hasOwn(r.civ||{},'infrastructureInventory')?'unsupported':'missing'};for(const k of keys)if(visible(s,k)){const v=family(r.civ||{},k);if(obj(v.techniques)){const knowledge={rawEarth:'costruzione-terra-cruda',standardizedEarthBrick:'mattoni-crudi-standardizzati',stone:'muratura-pietra'};for(const t of Object.keys(v.techniques))if(t!=='elementary'&&(!knowledge[t]||!TechnologyEngine.known(knowledge[t],s)))delete v.techniques[t];}out.families[k]=v;}return out;}
+  const active=Object.values(s?.regions||{}).filter(r=>r.pop>0);for(const k of keys)if(visible(s,k)){const rows=active.map(r=>family(r.civ||{},k)),complete=rows.every(x=>x.status==='measured');out.families[k]=complete?{status:'measured',count:rows.reduce((n,r)=>n+r.count,0),nominal:rows.reduce((n,r)=>n+r.nominal,0)}:{status:'missing',count:null,nominal:null};}return out;
+ }
+ return Object.freeze({keys,empty,completed,removed,converted,invalidate,audit,family,visible,read});
+})();
 /* Depositi dedicati — capacità domestica minima, nessun doppio conteggio.
    La capacità costruita rimane contabilizzata per tecnica; solo la tecnologia
    Depositi dedicati la rende sistemicamente utilizzabile. */
