@@ -1,0 +1,14 @@
+# P03.4 FINAL-POLISH-01 FIX-02
+
+Correzioni approvate dal giocatore. Base FIX-01 9501dcfba5c76267cd1f8318ecf4b5c6e2ddaf25, gate precedenti 43 VM / 118 Chromium e L4 39/39 PASS. Nuova candidata solo per verifica manuale, non certificata.
+
+- FIX-02.01: disponibilità abitativa, eccedenze e carenze locali, capacità disponibile rispetto alla massima.
+- FIX-02.02: protezione degli abitanti e conservazione delle scorte distinte; nota diagnostica tecnica.
+- FIX-02.03: lavori ultima alba compatti; conversioni non pertinenti nascoste solo nella vista ordinaria.
+- FIX-02.04: tabella storica solo in Vista tecnica; grafici invariati.
+- FIX-02.05: rimossa frase introduttiva del catalogo.
+- FIX-02.06: raggruppamento delle ricette con gli stessi valori canonici, distinzione delle varianti e dei dati mancanti.
+- FIX-02.07: Come abbiamo imparato; testo naturale e collegamenti canonici.
+- FIX-02.08: Tipo di struttura, Strutture presenti, Capacità massima nella presentazione.
+
+Soli due frammenti di presentazione modificati. HTML derivato dall'artefatto FIX-01 con sostituzione univoca dei due frammenti, serializzati come in tools/build.py; hash base verificato, sostituzioni inverse riproducono esattamente il precedente HTML. Nuovo SHA-256 c51a306680398f5fc6a0a6400de2ef2080c12108f9ca42750216b72526c13ba2, 3805270 byte. Controllo sintattico frammento PASS. Non eseguiti build canonico in ambiente locale, test browser/VM o gate remoti, come richiesto dal giocatore; precedenti test testuali possono richiedere allineamento prima della futura certificazione. Nessuna modifica a workflow, test, motori o main. Verifica visiva ancora necessaria.
