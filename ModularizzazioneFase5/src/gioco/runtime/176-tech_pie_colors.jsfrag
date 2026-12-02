@@ -59,6 +59,7 @@ function internalDirectiveSelect(section,key,label,r=null){
  const c=r?CivEngine.read(r):null,g=EquipmentEngine.globalSetting(section,key),raw=c?.directiveOverrides?.[section]?.[key];
  const value=r?(raw===undefined?'inherit':String(raw)):String(g);
  const choices=(r?[['inherit','↳']]:[]).concat([0,1,2,3,4].map(n=>[String(n),n===0?'-':String(n)]));
+ if(!r&&(section==='repairBuildings'||section==='constructionPolicy'&&key==='maintenance'))choices.push(['default','Predefinita (1)']);
  return '<label class="check-row"><span>'+esc(label)+'</span><select class="modal-select mc-priority-select" data-internal-section="'+section+'" data-internal-key="'+key+'" '+(r?'data-internal-region="'+r.id+'"':'')+'>'+choices.map(([v,t])=>'<option value="'+v+'" '+(v===value?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select></label>';
 }
 function productionDirectiveControls(r=null){
@@ -87,7 +88,8 @@ function directiveResearchControls(){
 }
 function constructionRepairStatus(r,key){
  const copy=structuredClone(r),c=CivEngine.ensure(copy),damage=Object.values(c.infrastructureDamage?.[key]||{}).reduce((n,v)=>n+Math.max(0,Number(v)||0),0);
- if(!(damage>1e-10))return 'Nessun danno registrato.';
+ if(!(r.pop>0))return 'Territorio non abitato.';
+ if(!(damage>0))return 'Nessun danno positivo registrato.';
  const prefix='Danni registrati: '+fmt(damage,2)+'. ';
  if(!EquipmentEngine.setting(c,'repairBuildings',key))return prefix+'Riparazione di questo tipo disattivata.';
  if(!EquipmentEngine.constructionPolicy(c).maintenance)return prefix+'Lavoro di manutenzione disattivato.';
@@ -96,7 +98,7 @@ function constructionRepairStatus(r,key){
  if(key==='ripari'&&(c.shelterDismantleTarget>0||c.shelterConstructionSuspended))return prefix+'Intervento sospeso per smontaggio o trasferimento.';
  const civil=copy.civ;
  civil.directiveOverrides.repairBuildings=Object.fromEntries(EquipmentEngine.infra.map(k=>[k,k===key?EquipmentEngine.setting(c,'repairBuildings',key):0]));
- return prefix+(EquipmentEngine.repair(copy,civil,1,true).workUsed>0?'Risorse disponibili per intervenire; l’avanzamento dipende dal lavoro assegnato.':'Materiali necessari non disponibili per intervenire.');
+ return prefix+(EquipmentEngine.repair(copy,civil,1,true).workUsed>0?'Risorse disponibili per intervenire; l’avanzamento dipende dal lavoro assegnato.':'Nessun intervento fattibile nella verifica attuale con una quota di riferimento; non è un consuntivo.');
 }
 function constructionDirectiveControls(r=null){
  const c=r?CivEngine.read(r):null;

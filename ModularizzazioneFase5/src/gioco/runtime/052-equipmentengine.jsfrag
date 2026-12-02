@@ -3,13 +3,14 @@ const EquipmentEngine={
   infra:['ripari','abitazioni','consolidate','specializzate','stoccaggio','contenimento'],
   directiveDefaults(){return {
     craftGroups:{equipment:1,clothing:0},equipment:Object.fromEntries(this.keys.map(k=>[k,1])),
-    constructionPolicy:{new:1,maintenance:0},constructionGroups:{ripari:1,abitazioni:1,depositi:1},
-    infrastructure:Object.fromEntries(this.infra.map(k=>[k,EXCEL_CIV_MODEL.infrastructure[k].priority])),repairBuildings:Object.fromEntries(this.infra.map(k=>[k,EXCEL_CIV_MODEL.infrastructure[k].priority]))};},
+    constructionPolicy:{new:1,maintenance:1},constructionGroups:{ripari:1,abitazioni:1,depositi:1},
+    infrastructure:Object.fromEntries(this.infra.map(k=>[k,EXCEL_CIV_MODEL.infrastructure[k].priority])),repairBuildings:Object.fromEntries(this.infra.map(k=>[k,1]))};},
   globalSetting(section,key){const fallback=this.directiveDefaults()[section]?.[key]??0;
     return clamp(Number(S.workDirectives?.[section]?.[key]??fallback),0,4);},
   setting(c,section,key){return clamp(Number(c?.directiveOverrides?.[section]?.[key]??this.globalSetting(section,key)),0,4);},
   setDirective(c,section,key,value){
     if(!Object.hasOwn(this.directiveDefaults()[section]||{},key))return false;
+    if(value==='default'){if(c||!(section==='repairBuildings'||section==='constructionPolicy'&&key==='maintenance'))return false;const row=S.workDirectives?.[section];if(row)delete row[key];return true;}
     if(value!=='inherit'&&(!Number.isInteger(Number(value))||Number(value)<0||Number(value)>4))return false;
     if(c){this.ensure(c);const row=(c.directiveOverrides[section]??={});if(value==='inherit')delete row[key];else row[key]=Number(value);}
     else{if(value==='inherit')return false;((S.workDirectives??={})[section]??={})[key]=Number(value);}
@@ -17,15 +18,10 @@ const EquipmentEngine={
   },
   migrateRepairDirectives(state){
     if(state.constructionRepairVersion===1)return;
-    state.workDirectives??={};const general=state.workDirectives.infrastructure||{};
-    const repairs=state.workDirectives.repairBuildings??={};
-    for(const key of this.infra)if(!Object.hasOwn(repairs,key))repairs[key]=general[key]??this.directiveDefaults().infrastructure[key];
-    for(const r of Object.values(state.regions||{})){
-      if(!r.civ)continue;this.ensure(r.civ);const old=r.civ.directiveOverrides.infrastructure||{};
-      for(const key of this.infra)if(Object.hasOwn(old,key)){
-        const row=r.civ.directiveOverrides.repairBuildings??={};if(!Object.hasOwn(row,key))row[key]=old[key];
-      }
-    }
+    // Q02.8: missing repair settings inherit the new defaults, not new-build priorities.
+    // Existing explicit repair overrides remain untouched; retain the normalization marker.
+    state.workDirectives??={};
+    for(const r of Object.values(state.regions||{}))if(r.civ)this.ensure(r.civ);
     state.constructionRepairVersion=1;
   },
   ensure(c){
@@ -63,7 +59,7 @@ const EquipmentEngine={
     if(c.directiveInheritance!==1){
       c.directiveOverrides={craftGroups:{equipment:c.craftGroupPriorities.equipment,clothing:c.craftGroupPriorities.clothing},
         equipment:Object.fromEntries(this.keys.map(k=>[k,c.equipmentConfig[k].priority])),
-        constructionPolicy:{new:c.constructionPolicy?.new??1,maintenance:c.constructionPolicy?.maintenance??0},
+        constructionPolicy:{new:c.constructionPolicy?.new??1,maintenance:c.constructionPolicy?.maintenance??this.directiveDefaults().constructionPolicy.maintenance},
         constructionGroups:{...c.constructionGroups},infrastructure:Object.fromEntries(this.infra.map(k=>[k,c.infrastructureConfig[k].priority]))};
       // Nei salvataggi precedenti non esiste la provenienza della scelta:
       // conserva le differenze dai vecchi default, lascia ereditare i valori ordinari.
@@ -79,29 +75,35 @@ const EquipmentEngine={
   },
   constructionPolicy(c){return {new:this.setting(c,'constructionPolicy','new'),maintenance:this.setting(c,'constructionPolicy','maintenance')};},
   damageSnapshot(c){return {infra:{...c.infrastructure},tech:JSON.parse(JSON.stringify(c.infrastructureByTechnique||{}))};},
-  recordDamage(c,before){
+  recordDamage(c,before,wear=null){
     c.infrastructureDamage??={};
     for(const key of this.infra){const type=ConstructionTechniqueEngine.typeForKey(key);
       const old=type?before.tech[type]||{}:{elementary:before.infra[key]||0};
       const now=type?c.infrastructureByTechnique?.[type]||{}:{elementary:c.infrastructure[key]||0};
       const damage=c.infrastructureDamage[key]??={};
-      for(const technique of Object.keys(old))damage[technique]=(Number(damage[technique])||0)+Math.max(0,(old[technique]||0)-(now[technique]||0));
+      for(const technique of Object.keys(old)){const lost=Math.max(0,(old[technique]||0)-(now[technique]||0));damage[technique]=(Number(damage[technique])||0)+lost;if(wear&&lost>0)wear[key+'|'+technique]=lost;}
     }
   },
-  repair(r,c,budget,preview=false){
+  repair(r,c,budget,preview=false,trace=null){
     this.ensure(c);const result={workUsed:0,capacity:0,capacityByKey:{},woodUsed:0,materialUsed:0};
     if(!preview&&typeof ProtectionStockObservations!=='undefined')ProtectionStockObservations.construction(S,r,'repair');
     if(!preview&&typeof InfrastructureInventory!=='undefined')InfrastructureInventory.audit(c);
     const factor=.25*(.5+clamp(Number(c.skills?.manualita)||0,0,100)/100);
     let available=Math.max(0,budget)*factor;
+    const report=(key,technique,reason,detail)=>{if(trace)(trace.impediments??={})[key+'|'+technique]??=[];if(trace)trace.impediments[key+'|'+technique].push(detail===undefined?reason:[reason,detail]);};
     for(const key of [...this.infra].sort((a,b)=>(this.setting(c,'repairBuildings',a)||99)-(this.setting(c,'repairBuildings',b)||99))){
-      if(!(this.setting(c,'repairBuildings',key)>0)||key==='ripari'&&(c.shelterDismantleTarget>0||c.shelterConstructionSuspended))continue;
+      const enabled=this.setting(c,'repairBuildings',key)>0,blocked=key==='ripari'&&(c.shelterDismantleTarget>0||c.shelterConstructionSuspended);
+      if(!enabled||blocked){if(trace)for(const [technique,damage] of Object.entries(c.infrastructureDamage?.[key]||{}))if(damage>0){trace.damagePresent=true;if(!enabled)report(key,technique,'family_disabled');if(blocked){if(c.shelterDismantleTarget>0)report(key,technique,'dismantling');if(c.shelterConstructionSuspended)report(key,technique,'suspended');}}continue;}
       for(const [technique,damage] of Object.entries(c.infrastructureDamage?.[key]||{})){
-        if(!(damage>0)||available<=0)continue;
+        if(!(damage>0))continue;
+        if(trace)trace.damagePresent=true;
+        if(available<=0){if(trace&&budget>0)report(key,technique,'repair_budget_exhausted');continue;}
         const type=ConstructionTechniqueEngine.typeForKey(key),cfg=c.infrastructureConfig[key],recipe=ConstructionTechniqueEngine.cost(technique,type,cfg);
         let work=Math.min(available,damage*recipe.realWorkLot/recipe.capacityLot);
-        for(const [stock,cost] of [['material',recipe.costM],['wood',recipe.costW],['fibers',recipe.costF],['clay',recipe.costC],['stone',recipe.costS]])if(cost>0)work=Math.min(work,Math.max(0,Number(r[stock])||0)/cost);
-        if(!(work>1e-10))continue;if(preview)return {workUsed:work/factor};
+        const requested=work,limits=trace?{}:null;
+        for(const [stock,cost] of [['material',recipe.costM],['wood',recipe.costW],['fibers',recipe.costF],['clay',recipe.costC],['stone',recipe.costS]])if(cost>0){const limit=Math.max(0,Number(r[stock])||0)/cost;if(limits)limits[stock]=limit;work=Math.min(work,limit);}
+        if(trace&&work<requested)for(const [stock,limit] of Object.entries(limits))if(limit===work)report(key,technique,'material_limit',stock);
+        if(!(work>1e-10)){if(trace&&work===requested)report(key,technique,'below_work_threshold');continue;}if(preview){if(trace)trace.firstFeasible=key+'|'+technique;return {workUsed:work/factor};}
         const capacity=Math.min(damage,work*recipe.capacityLot/recipe.realWorkLot);
         for(const [stock,cost] of [['material',recipe.costM],['wood',recipe.costW],['fibers',recipe.costF],['clay',recipe.costC],['stone',recipe.costS]]){
           const used=work*(cost||0);r[stock]=Math.max(0,(Number(r[stock])||0)-used);
@@ -125,17 +127,31 @@ const EquipmentEngine={
     const result=this.craft(copy,civil,{costruzione:1},this.prepare(civil,{}),0,'construction',true);
     return result.artisansUsed>1e-10;
   },
-  construct(r,c,shares,prepared,forageNeed=0,observed=null){
-    const p=this.constructionPolicy(c),budget=Math.max(0,shares.costruzione||0),hasRepair=p.maintenance>0&&this.repair(structuredClone(r),structuredClone(c),1,true).workUsed>0;
+  construct(r,c,shares,prepared,forageNeed=0,observed=null,planning=null){
+    const p=this.constructionPolicy(c),budget=Math.max(0,shares.costruzione||0);
+    const record=typeof ProtectionStockObservations!=='undefined'&&S.regions?.[r.id]===r&&r.civ===c&&r.pop>0&&ProtectionStockObservations.status(S)!=='unsupported';
+    const feasibility=record&&p.maintenance>0?{}:null;
+    const hasRepair=p.maintenance>0&&this.repair(structuredClone(r),structuredClone(c),1,true,feasibility).workUsed>0;
     const copy=structuredClone(r),civil=structuredClone(c);copy.civ=civil;
     const newPossible=p.new>0&&this.craft(copy,civil,{costruzione:1},this.prepare(civil,{}),forageNeed,'construction',true).artisansUsed>1e-10;
     const weight=(newPossible?EconomicVBA.weight(p.new):0)+(hasRepair?EconomicVBA.weight(p.maintenance):0);
     const repairBudget=weight>0&&hasRepair?budget*EconomicVBA.weight(p.maintenance)/weight:0;
-    const maintenance=this.repair(r,c,repairBudget);
+    const execution=record?{damagePresent:false}:null;
+    const maintenance=this.repair(r,c,repairBudget,false,execution);
     const newBudget=newPossible?budget-maintenance.workUsed:0;
     const result=this.craft(r,c,{...shares,costruzione:newBudget},prepared,forageNeed,'construction',false,observed);
     result.buildersUsed=result.artisansUsed+maintenance.workUsed;result.maintenance=maintenance;
     result.woodUsed+=maintenance.woodUsed;result.materialUsed+=maintenance.materialUsed;
+    if(record){
+      const impediments=[];
+      if(!execution.damagePresent)impediments.push('no_recorded_positive_damage');
+      if(!p.maintenance)impediments.push('maintenance_disabled');
+      if(planning?.priority===0)impediments.push('profession_disabled');
+      if(planning?.custom==='nessuno')impediments.push('custom_forbidden');
+      if(planning?.custom!=='tutti'&&planning?.custom!=='nessuno'&&planning?.cohortAvailable===false)impediments.push('no_authorized_cohort_capacity');
+      if(p.maintenance>0&&hasRepair&&budget===0)impediments.push('no_residual_work');
+      ProtectionStockObservations.maintenance(S,r,'allocation',{policy:p,residual:budget,repairBudget,newBudget,hasRepair,newPossible,planning,impediments,feasibility,execution});
+    }
     return result;
   },
   prepare(c,shares){
@@ -151,7 +167,7 @@ const EquipmentEngine={
     }
     return {target,coverage,mult,afterWear,wearLoss};
   },
-  wearHousing(c,abandoned=false){
+  wearHousing(c,abandoned=false,region=null){
     if(!c.infrastructure)return;
     if(typeof InfrastructureInventory!=='undefined')InfrastructureInventory.audit(c);
     const damageBefore=this.damageSnapshot(c);
@@ -162,7 +178,8 @@ const EquipmentEngine={
       c.infrastructure[kind]=Math.max(0,(Number(c.infrastructure[kind])||0)*(1-rate));if(kind==='abitazioni'&&c.infrastructureByTechnique?.housing){for(const t of Object.keys(c.infrastructureByTechnique.housing))c.infrastructureByTechnique.housing[t]=Math.max(0,(Number(c.infrastructureByTechnique.housing[t])||0)*(1-rate));InfrastructureTechniqueEngine.sync(c);}
       if(kind==='ripari'&&c.shelterRecovery){c.shelterRecovery.wood*=1-rate;c.shelterRecovery.material*=1-rate;}
     }
-    this.recordDamage(c,damageBefore);
+    const wearLosses=region?{}:null;this.recordDamage(c,damageBefore,wearLosses);
+    if(region&&typeof ProtectionStockObservations!=='undefined')ProtectionStockObservations.maintenanceWear(S,region,'housing',abandoned,wearLosses);
   },
   dismantleShelters(r,c,commonWork){
     this.ensure(c);

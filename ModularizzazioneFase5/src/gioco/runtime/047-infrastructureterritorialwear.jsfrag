@@ -1,14 +1,15 @@
 const InfrastructureTerritorialWear={
- step(c,inhabited){
+ step(c,inhabited,region=null){
   if(!c?.infrastructure)return;
   if(typeof InfrastructureInventory!=='undefined')InfrastructureInventory.audit(c);
   InfrastructureTechniqueEngine.ensure(c);const before=EquipmentEngine.damageSnapshot(c);
-  const rate=inhabited?.0005:.002;
+  const rate=inhabited?.0005:.002,wear=region?{}:null;
   for(const [type,key] of [['storage','stoccaggio'],['containment','contenimento'],['productive',null]]){
    const row=c.infrastructureByTechnique?.[type];
    if(!row)continue;
-   for(const technique of Object.keys(row))row[technique]=Math.max(0,(Number(row[technique])||0)*(1-rate));
+   for(const technique of Object.keys(row)){const old=Number(row[technique])||0;row[technique]=Math.max(0,old*(1-rate));if(wear&&old>row[technique])wear[(key||type)+'|'+technique]=old-row[technique];}
   }
   InfrastructureTechniqueEngine.sync(c);EquipmentEngine.recordDamage(c,before);
+  if(region&&typeof ProtectionStockObservations!=='undefined')ProtectionStockObservations.maintenanceWear(S,region,'territorial',!inhabited,wear);
  }
 };

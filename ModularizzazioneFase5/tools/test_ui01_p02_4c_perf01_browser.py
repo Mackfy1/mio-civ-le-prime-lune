@@ -63,6 +63,7 @@ with sync_playwright() as pw:
           r.civ.infrastructure.ripari=2;r.civ.shelterRecovery={wood:.4,material:.2};r.civ.clothing.rudimentary=12;r.protectedFood=20;S.policy='stagionale';
           r.civ.predatorInterruptions=[{activity:'raccolta',factor:.5,from:11,until:11,species:'Lupo'}];
           if(initial)S=initial;
+          S.workDirectives.constructionPolicy={new:1,maintenance:0};S.workDirectives.repairBuildings=Object.fromEntries(EquipmentEngine.infra.map(k=>[k,EXCEL_CIV_MODEL.infrastructure[k].priority]));
           let seed=19;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
           if(!await saveAsync(true))throw Error('fixture save');renderAll();
         }''',initial)

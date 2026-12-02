@@ -181,7 +181,7 @@ const CivEngine={
     const infrastructureBefore=Object.fromEntries(EquipmentEngine.infra.map(k=>[k,Number(c.infrastructure[k])||0]));
     const protectionWearBefore=observeStock?ProtectionStockObservations.infrastructure(c):null;
     ClothingEngine.wear(c);
-    EquipmentEngine.wearHousing(c);
+    EquipmentEngine.wearHousing(c,false,r);
     const protectionWearAfter=observeStock?ProtectionStockObservations.infrastructure(c):null;
     const shelterAfterWear=Math.max(0,Number(c.infrastructure?.ripari)||0);
     const shelterWearToday=Math.max(0,(Number(infrastructureBefore.ripari)||0)-shelterAfterWear);
@@ -199,7 +199,8 @@ const CivEngine={
     recordWood('attrezzature-abitazioni',woodBeforeCraft,r.wood,craft.artisansUsed,craft.production+craft.construction);
     if(Math.abs((woodLedger.entries.at(-1)?.spent||0)-(craft.woodUsed||0))>1e-5)throw Error('Edilizia e attrezzature: legna non riconciliata');
     const woodBeforeBuilding=r.wood;
-    const building=EquipmentEngine.construct(r,c,shares,equipment,herdPlan.containmentLoad,constructionObservation);
+    const repairPlanning=observeStock?{priority:plan.priorities.costruzione,eligible:plan.eligible.costruzione,assigned:Math.max(0,plan.assignments.costruzione||0),custom:WorkCustom.rule('costruzione'),cohortAvailable:plan.cohorts.some(g=>WorkCustom.allows('costruzione',g.sex)&&g.capacity>(g.jobs.avvicinamentoDiretto||0)+(g.jobs.provaEvaporazione||0)),dismantling:dismantling.workUsed,research:constructionResearch.workUsed}:null;
+    const building=EquipmentEngine.construct(r,c,shares,equipment,herdPlan.containmentLoad,constructionObservation,repairPlanning);
     recordWood('costruzione-manutenzione',woodBeforeBuilding,r.wood,building.buildersUsed,building.construction+building.maintenance.capacity);
     if(Math.abs((woodLedger.entries.at(-1)?.spent||0)-building.woodUsed)>1e-5)throw Error('Costruzione: legna non riconciliata');
     // Esperimenti e manufatti usano Artigianato; la macroquota è esposta una volta sola.

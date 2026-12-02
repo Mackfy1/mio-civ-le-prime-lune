@@ -44,6 +44,7 @@ with sync_playwright() as pw:
           r.civ.infrastructure.ripari=2;r.civ.shelterRecovery={wood:.4,material:.2};r.civ.clothing.rudimentary=12;r.protectedFood=20;S.policy='stagionale';
           r.civ.predatorInterruptions=[{activity:'raccolta',factor:.5,from:11,until:11,species:'Lupo'}];
           if(initial)S=initial;
+          S.workDirectives.constructionPolicy={new:1,maintenance:0};S.workDirectives.repairBuildings=Object.fromEntries(EquipmentEngine.infra.map(k=>[k,EXCEL_CIV_MODEL.infrastructure[k].priority]));
           let seed=19;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
           if(!await saveAsync(true))throw Error('fixture save');renderAll();
         }''',initial)
@@ -85,7 +86,7 @@ with sync_playwright() as pw:
         check(('candidate' if candidate else 'checkpoint')+' arrival and destination working',game.evaluate('S.migrations.length===0&&S.regions.r2.pop>0&&S.regions.r2.civ.last.lastAlba===S.day'))
         end=json.loads(game.evaluate('JSON.stringify(S)'));raw=json.loads(game.evaluate('SaveManager.readRaw()'))
         if candidate:
-            check('destination protection and stock observed; no fabricated origin while travelling',game.evaluate("ObservationReader.fuel(S,'r2').status==='measured'&&ObservationReader.stock(S,'r2',S.day).status==='measured'&&!S.observations.protectionStock.days[S.day].regions?.r1"))
+            check('destination protection and stock observed; no fabricated origin while travelling',game.evaluate("ObservationReader.fuel(S,'r2').status==='measured'&&ObservationReader.stock(S,'r2',S.day).status==='measured'&&Object.keys(S.observations.protectionStock.days[S.day].regions?.r1||{}).every(k=>k==='maintenance')"))
             check('actual arrival cargo and origin not in inhabited stock',game.evaluate('''()=>{const rows=Object.values(S.observations.protectionStock.days).flatMap(d=>d.operations||[]),depart=rows.find(x=>x.kind==='relocation-departure'),arrive=rows.find(x=>x.kind==='relocation-arrival');const a=ObservationReader.stock(S).value;return depart&&arrive&&arrive.cargo.food<=depart.cargo.food&&a.inhabitedFood===S.regions.r2.food&&a.possessedFood>=a.inhabitedFood}'''))
             check('all prior registries survive',game.evaluate("!!S.observations.workLife&&!!S.observations.nutritionHealth&&!!S.observations.demography&&!!S.observations.samples"))
             check('pure repeated readers do not change state or raw',game.evaluate('''()=>{const before=JSON.stringify(S),raw=SaveManager.readRaw();for(let i=0;i<20;i++)for(const r of ['global','r1','r2','unknown']){ObservationReader.stock(S,r);ObservationReader.stock(S,r,11);ObservationReader.fuel(S,r);ObservationReader.protection(S,r);ObservationReader.infrastructure(S,r);ObservationReader.infrastructure(S,r,11);ObservationReader.stockMovements(S,r);}return before===JSON.stringify(S)&&raw===SaveManager.readRaw()}'''))
