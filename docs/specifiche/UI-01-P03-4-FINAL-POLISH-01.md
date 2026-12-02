@@ -95,3 +95,8 @@ Manuale dopo implementazione: ripetere le verifiche grafiche delle cinque scherm
 ## 10. Consegna
 
 Codex parte dal commit documentale corrente, esegue audit, implementa solo il package, produce HTML candidato, rapporto in `docs/collaudi/UI-01-P03-4-FINAL-POLISH-01.md` con diff, test, hash/dimensione HTML, screenshot/evidenze, limiti e decisioni di adattamento. Prima di pubblicare mostra esito locale e diff; attendere autorizzazione esplicita PUBBLICA per il commit solo su `candidate/ui-01` con `[cert-full]`. Entrambi i workflow obbligatori, manuale e accettazione prima della chiusura P03.4. Nessuna promozione main, nessun avvio P03.5. Se manca un dato, se una specifica confligge con i contratti canonici o se occorrerebbe toccare un motore, fermare quella parte e riportare il problema, non risolverlo con una nuova meccanica non approvata.
+
+
+## Integrazione successiva — FIX-01 approvata
+
+La candidata FINAL-POLISH-01 è stata implementata e pubblicata su `497bc7137c19e5fcce8c3d55e9f50beb2e140d5d`; gate automatici PASS verificati nei log. Dopo collaudo visivo, [FIX.01–FIX.10 tutte approvate](UI-01-P03-4-FINAL-POLISH-01-FIX-01.md). La nuova specifica prevale sulle precedenti diciture «posti interi» e rifinisce il layout senza cambiarne la struttura o i dati. Nessuna certificazione finale ancora.

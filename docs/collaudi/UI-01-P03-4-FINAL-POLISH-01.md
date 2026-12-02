@@ -125,3 +125,30 @@ Restano il collaudo manuale delle cinque schermate, il vero zoom del browser, co
 Commit locale con messaggio richiesto: `UI-01 P03.4 FINAL-POLISH-01: revisione UX infrastrutture e NUM-01 [cert-full]`.
 
 **Prima del push attendere PUBBLICA.** Dopo autorizzazione: ricontrollare remoto e main, pubblicare soltanto `candidate/ui-01`, acquisire run ID/tentativi/esiti della cumulativa e L4 integrali, mantenendo requisito canonico 39/39. Non dichiarare certificazione prima di gate, manuale e accettazione. Nessun P03.5 o altro pacchetto avviato.
+
+
+## Aggiornamento — pubblicazione, gate verificati e collaudo manuale (2 dicembre 2026)
+
+Le dichiarazioni di candidata locale e gate pendenti sopra riportate appartengono alla fase precedente al push. Il commit runtime `497bc7137c19e5fcce8c3d55e9f50beb2e140d5d` è pubblicato sul solo ramo `candidate/ui-01`; main `7bd8abf65f88648c9b97aefebe170268668eb05d` verificato invariato. Compare con `00083ad522a164a90eae8beec0014cbbae03727f`: un commit, 17 file; soli sorgenti UI 001 e 188b, workflow +1 riga per screenshot, nessun file motore.
+
+- [Cumulativa UI-01 46957339924](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/46957339924), job 143735254334, tentativo 1 SUCCESS, 6m57s complessivi, log 26 VM e 94 Chromium, pageErrors []; differenziale live/raw integrale, 527.340 byte per entrambi, RNG 8.325.565/2 chiamate; 20 rendering 40,7 ms, storico 360 campioni 47,333 ms (misure indicative).
+- [L4 46957340137](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/46957340137), job 143735253091, tentativo 1 SUCCESS, 23m39s complessivi, TEST01_FINAL complete_pass true, count 39, net_seconds 1368,078. Cronologia sintetica 859,953 s su limite 900 (margine 40,047 s); PERF-02 separato, non bloccante. Hash/dimensione build confermati nei log: 3.796.840 byte / `d7d07d8907a5f867565d037f11ef4a06b8edbdb940c35b3c39b67f4fbfe675c8`. Nessun nuovo test eseguito nel consolidamento documentale.
+
+### Evidenze manuali del giocatore
+
+| Verifica | Esito e limite |
+|---|---|
+| Panoramica | Screenshot: 11 strutture, 41 posti, 36 residenti, nominale 44, 94,5%; PASS visivo, linguaggio da rifinire. |
+| Approfondimenti/storico | Screenshot: fabbisogno scoperto 0, due risultati vuoti ripetuti; due grafici scuri leggibili, lacune, tabella chiusa; PASS visivo con osservazioni. |
+| Tipologie | Catalogo PASS visivo; scheda 11 strutture/44 posti, ricetta 4/2/2/2, distribuzione e manutenzione aperte; Origine della conoscenza ancora chiusa negli screenshot. PASS parziale scheda. |
+| Opere | Screenshot con zero lavori e zero completamenti; PASS per situazione senza opere, non collaudo manuale di lavori attivi. |
+| Manutenzione | Screenshot direttiva disattivata, capacità persa 2,4009; poi direttiva attiva priorità 3, 0 danni, verifica esplicita nessun danno, ultima alba recupero 0,3513 e usura 0,1753, nessun impedimento; 11 strutture invariate e capacità 44/44. PASS recupero osservato; nessun esito screenshot di preview con danni e direttiva sospesa. |
+| Territori | Un territorio, 36 abitanti, 11 strutture, 41 posti, 113,8%, deterioramento visibile; PASS visivo con un territorio. |
+| Navigazione | Il giocatore conferma conservazione degli approfondimenti dopo Indietro; PASS riferito per tale comportamento, non tutti i link/scroll manualmente riprodotti. |
+| Salvataggio/riapertura | Il giocatore conferma funzionamento; PASS riferito, non nuova ispezione indipendente di raw manuale. |
+| Zoom reale | Il giocatore risponde «ok zoom» alla richiesta 90/100/110/125%; accettazione riferita, nessuna evidenza separata per singolo livello. |
+
+Nessun malfunzionamento bloccante osservato. Rimangono verifiche manuali parziali/non riprodotte (origine della conoscenza, opere incomplete, più territori, abbandono/rioccupazione, altri link/decisioni); prove automatiche nei limiti FP01–FP11 già superate. Non dichiarare certificazione completa.
+
+Il giocatore approva tutte FIX.01–FIX.10 dopo il ciclo visivo. [Specifica attuativa FIX-01](../specifiche/UI-01-P03-4-FINAL-POLISH-01-FIX-01.md). Prossimo intervento: sola rifinitura UI con Codex, nuovi gate e accettazione manuale mirata. P03.5 e main non promossi.
+

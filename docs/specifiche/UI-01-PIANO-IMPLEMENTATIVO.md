@@ -78,6 +78,10 @@ Sequenza P01 → P02 → P03 → P04 → P05 → P06. Le responsabilità trasver
 - Revisione UI dopo approvazione; preservare fonti, comandi, motori e stato/raw, B01–B12/C06/A09, retention 360 e gate precedenti. Verificare formattazione semantica, linguaggio ordinario, livelli di dettaglio, grafici scuri leggibili, navigazione non sovrapposta, coerenza e usabilità; definire i dettagli non ancora approvati durante la progettazione.
 - Ripetere i test mirati e i gate integrali senza esclusioni o aumenti di timeout, e completare il manuale pertinente prima della chiusura P03.4. P03.5 resta separata; PERF-02 non anticipata.
 
+#### P03.4 — FINAL-POLISH-01 FIX-01 (approvata)
+- Runtime `497bc7137c19e5fcce8c3d55e9f50beb2e140d5d`, gate cumulativo e L4 PASS verificati; accettazione visiva con rifiniture. [FIX.01–FIX.10](UI-01-P03-4-FINAL-POLISH-01-FIX-01.md) tutte approvate. Solo linguaggio/formattazione e piccoli ritocchi grafici, motori immutati.
+- Collaudi mirati estesi, differenziale integrale vs FINAL-POLISH-01, cumulativa e L4 integrali, manuale mirato e consolidamento prima di P03.5. Prove manuali residue non dichiarate superate senza evidenza. PERF-02 separato.
+
 ### P04 — Comunità, risorse e lavoro
 - Decisioni interessate: E02 E03 E04 E05 E06 E07 E08 C01 C02 C03 C04 C05 C06 C07 C08 C09 C10 C11 C12 B11 F03 F04.
 - Prerequisiti: gate di P03; contratti precedenti conservati.
