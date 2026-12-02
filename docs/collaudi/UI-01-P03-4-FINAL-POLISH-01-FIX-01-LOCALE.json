@@ -1,0 +1,79 @@
+{
+  "base": "02cf5f35126ead338fa2069f1526b053e8f1174b",
+  "reference_runtime": "497bc7137c19e5fcce8c3d55e9f50beb2e140d5d",
+  "protected_remote_main": "7bd8abf65f88648c9b97aefebe170268668eb05d",
+  "artifact": {
+    "path": "ModularizzazioneFase5/dist/MioCiv_UI01_P03_4_FINAL_POLISH_01_FIX_01_CANDIDATO.html",
+    "bytes": 3800494,
+    "sha256": "15d5dd5b8355ee073dd6f5ecaea478d78f287ff7098d3cfbc0c207322bd994e8"
+  },
+  "local_pass": {
+    "FIX_VM": 43,
+    "FIX_Chromium": 118,
+    "page_errors": [],
+    "P01_5B_VM": 6,
+    "P01_5B_Chromium": 77,
+    "P03_3_VM": 28,
+    "P03_3_Chromium": 15,
+    "engine_contracts": true,
+    "engine_integration_assertions": 29,
+    "strict_integrity_syntax11_pipeline": true,
+    "TEST01_inventory_selftest_and_planning22": true
+  },
+  "measurements": {
+    "baseline": {
+      "tickWallMs": [
+        93.76859999611042,
+        72.04749999800697,
+        70.30629999644589
+      ],
+      "rawBytes": 527340,
+      "rng": {
+        "seed": 8325565,
+        "calls": 2
+      }
+    },
+    "overview20ms": 51.20000000298023,
+    "candidate": {
+      "tickWallMs": [
+        93.41070000664331,
+        77.42600000347011,
+        68.28210000821855
+      ],
+      "rawBytes": 527340,
+      "rng": {
+        "seed": 8325565,
+        "calls": 2
+      }
+    }
+  },
+  "history_fixture": {
+    "rows": 360,
+    "ms": 64.33699999999999,
+    "htmlBytes": 56398,
+    "svg": 2,
+    "pure": true
+  },
+  "full_differential": {
+    "VM_work_steps": 5,
+    "browser_dawns_per_version": 3,
+    "live_fields_excluded": [],
+    "raw_literal_equal": true,
+    "initial_payload_byte_equal": true,
+    "canonical_events": 99,
+    "reload_and_page_reopen": true
+  },
+  "screenshots": [
+    "docs/collaudi/evidenze/ui01-p034-final-polish-01-fix-01/FIX04-risultati.png",
+    "docs/collaudi/evidenze/ui01-p034-final-polish-01-fix-01/FIX07-costi.png",
+    "docs/collaudi/evidenze/ui01-p034-final-polish-01-fix-01/FIX08-disponibilita.png",
+    "docs/collaudi/evidenze/ui01-p034-final-polish-01-fix-01/FIX09-asse-temporale.png",
+    "docs/collaudi/evidenze/ui01-p034-final-polish-01-fix-01/UX1-panoramica.png"
+  ],
+  "test_sources_sha256": {
+    "ModularizzazioneFase5/tools/test_ui01_p03_4_view.cjs": "228c5999e607ab77be5b97759fbc012404778aa75f7af97ca12e944f51e5da1a",
+    "ModularizzazioneFase5/tools/test_ui01_p03_4_browser.py": "e7e5997eb7c076decf5f119432dc8d54682fcbdbe41c9e2af5664810c3137712"
+  },
+  "remote_gates": "pending_explicit_publication_authorization",
+  "manual": "pending_FIX01_acceptance"
+}

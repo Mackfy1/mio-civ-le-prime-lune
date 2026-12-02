@@ -1,8 +1,8 @@
 // P03.4: targeted canonical VM readers and exact P03.4 runtime differential.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 const root=path.resolve(__dirname,'..'),m=JSON.parse(fs.readFileSync(path.join(root,'manifest.json'))),next=fs.readFileSync(path.join(root,m.output));
-const old=fs.readFileSync(path.join(root,'dist/MioCiv_UI01_P03_4_CANDIDATO.html'));
-assert.equal(crypto.createHash('sha256').update(old).digest('hex'),'b241371f92207db9ef79df26fc788ab2425675e705874ce851f70157db1916c0');
+const old=fs.readFileSync(path.join(root,'dist/MioCiv_UI01_P03_4_FINAL_POLISH_01_CANDIDATO.html'));
+assert.equal(crypto.createHash('sha256').update(old).digest('hex'),'d7d07d8907a5f867565d037f11ef4a06b8edbdb940c35b3c39b67f4fbfe675c8');
 function runtime(bytes){
  const outer=bytes.toString('utf8'),payload=id=>outer.match(new RegExp('<script[^>]*id="'+id+'"[^>]*>([\\s\\S]*?)<\\/script>'))[1];
  const html=JSON.parse(payload('gameHtmlTemplate')),source=html.match(/<script[^>]*>(\/\* MIO CIV — PROTOTIPO[\s\S]*?)<\/script>/)[1].split('const RegionalLabResourceCards={')[0];
@@ -63,5 +63,35 @@ a(`S.regions.r2.pop=0;`);
 check('FP06 abandoned inventory excluded even from physical presentation totals',a(`InfrastructureView.rows(S).length===1&&InfrastructureView.totalCount(S,InfrastructureView.rows(S)).count===1`));
 a(`TechnologyEngine.ensure('prime-abitazioni').discovered=true;TechnologyEngine.ensure('costruzione-terra-cruda').discovered=true;{const c=S.regions.r1.civ;c.infrastructure.abitazioni=4;c.infrastructureByTechnique.housing={elementary:2,rawEarth:2,standardizedEarthBrick:0,stone:0};c.infrastructureDamage.abitazioni={elementary:0,rawEarth:0};c.infrastructureInventory.families.abitazioni={coverage:'complete',equivalents:1,nominal:4,techniques:null};}`);
 check('FP03 conversion attribution never duplicates family count into two techniques',a(`(()=>{const data=InfrastructureView.rows(S,'r1'),types=InfrastructureView.catalog(S).filter(e=>e.key==='abitazioni'),family=InfrastructureView.aggregate(data,'abitazioni');return family.count===1&&types.length===2&&new Set(types.map(x=>x.id)).size===2&&types.every(e=>InfrastructureView.typeStats(e,data).count===null);})()`));
+
+// FIX.01–FIX.10: same real renderer, intercepted only at the DOM shell boundary.
+a(`S=normalizeSave(baseState('excel'));S.settings.technical=false;S.origin.seen=true;S.origin.activated=true;let fixMarkup='';openModal=(html)=>{fixMarkup=html;};modalShell=(section,title,body)=>body;`);
+function render(area='overview',type=null){a(`InfrastructureView.show(${JSON.stringify(area)},'r1',${JSON.stringify(type)})`);return a('fixMarkup');}
+check('FIX04 standard fractions round two decimals and preserve signed small values',a(`PresentationNumbers.fraction(.3513)==='0,35'&&PresentationNumbers.fraction(.1753)==='0,18'&&PresentationNumbers.fraction(2.4009)==='2,4'&&PresentationNumbers.fraction(.0000001)!=='0'&&PresentationNumbers.fraction(-.0000001).startsWith('-')&&PresentationNumbers.exact(.3513)==='0,3513'`));
+check('FIX04 unequal comparative quantities cannot look identical',a(`PresentationNumbers.distinct(2.00001,2.00002)!==PresentationNumbers.distinct(2.00002,2.00001)&&PresentationNumbers.progress(1.999999,2).startsWith('< ')`));
+a(`{const c=S.regions.r1.civ;c.infrastructure.ripari=41.5991;c.infrastructureDamage={ripari:{elementary:2.4009}};c.infrastructureInventory={version:1,baseline:'virgin',families:{ripari:{coverage:'complete',equivalents:11,nominal:44,techniques:{elementary:{equivalents:11,nominal:44}}}}};}`);
+const fixBefore=a('JSON.stringify(S)');
+for(const area of Object.keys(a('InfrastructureView.areas'))){const html=render(area);check('FIX01/03 ordinary '+area+' including collapsed and accessible text',!/posti interi|arrotondamento|Patrimonio permanente misurato|Capacità nominale|Quantità attribuita/.test(html));}
+const ordinaryType=render('types','ripari|elementary');
+check('FIX07 canonical compact recipe card uses original contextual recipe',ordinaryType.includes('infra-recipe')&&ordinaryType.includes('Posti per struttura')&&ordinaryType.includes('Lavoro necessario')&&ordinaryType.includes('Materiali')&&ordinaryType.includes('Legname')&&!ordinaryType.includes('Lavoro efficace richiesto:'));
+check('FIX05/06 known empty results distinct from absent observations',render().includes('Nuove costruzioni')&&render().includes('Riparazioni')&&!render().includes('Nessun intervento registrato in questa categoria')&&render().includes('Dato non registrato'));
+check('FIX08 local surplus and zero difference are concrete, never protection estimates',render('territories').includes('+1 posti disponibili rispetto agli abitanti')&&a(`(()=>{const c=S.regions.r1.civ;c.infrastructure.ripari=40;return true;})()`)&&render('territories').includes('Posti sufficienti per tutti gli abitanti'));
+a(`S.regions.r1.civ.infrastructure.ripari=41.5991;S.settings.technical=true`);
+const technical=render('types','ripari|elementary');
+check('FIX03/04 technical exact capacities and losses remain available',technical.includes('41,5991')&&technical.includes('2,4009')&&technical.includes('Vista tecnica'));
+check('FIX03 representation explanation is technical only',render().includes('prima dell’arrotondamento'));
+a(`S.settings.technical=false`);
+check('FIX presentation has no persistent side effects',a('JSON.stringify(S)')===fixBefore);
+a(`let fixConfig=structuredClone(S.regions.r1.civ.infrastructureConfig.ripari);Object.assign(S.regions.r1.civ.infrastructureConfig.ripari,{workLot:3.125,capacityLot:7,materialCost:2.4444,woodCost:1.7777});`);
+const contextualRecipe=render('types','ripari|elementary');
+check('FIX07 regional recipe values are not fixed example constants',contextualRecipe.includes('<strong>7</strong>')&&contextualRecipe.includes('<strong>3,13</strong>')&&contextualRecipe.includes('<strong>2,44</strong>')&&contextualRecipe.includes('<strong>1,78</strong>'));
+a(`S.regions.r1.civ.infrastructureConfig.ripari=fixConfig;`);
+a(`delete S.observations;ProtectionStockObservations.once(S,'r1','protection',{population:40,uncovered:0,housing:{ripari:{capacity:40,modelCovered:40}},clothing:{rudimentary:0,sewn:0},thermal:{}});`);
+check('FIX02 observed zero shelter need is fully covered without invented occupants',render().includes('Fabbisogno di riparo: interamente coperto.')&&!render().includes('scoperto 0'));
+a(`S.observations.protectionStock.days[S.day].regions.r1.protection.uncovered=.000001;`);
+check('FIX04 tiny uncovered need remains positive and uses equivalent coverage units',render().includes('0,000001 unità equivalenti di copertura')&&!render().includes('Fabbisogno di riparo: interamente coperto.'));
+// Initial payload stays byte-identical to FINAL-POLISH-01, not only parsed-equivalent.
+const payload=bytes=>bytes.toString('utf8').match(/<script[^>]*id="canonicalInitialProject"[^>]*>([\s\S]*?)<\/script>/)[1];
+check('FIX10 initial payload and all99 event identities are unchanged',payload(next)===payload(old)&&JSON.parse(payload(next)).catalog.events.length===99);
 console.log('P03_4_HISTORY_MEASURE',JSON.stringify(historyMeasure));
 console.log('P03_4_VM_PASS',n);
