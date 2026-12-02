@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""P03.4: real clicks, pure UI, native IndexedDB and exact P03.3 differential.
+"""P03.4: real clicks, pure UI, native IndexedDB and exact P03.4 runtime differential.
 Fixtures are deliberately controlled; this is not a natural discovery campaign.
 """
 import hashlib,json,os,time
@@ -8,11 +8,17 @@ from playwright.sync_api import sync_playwright
 from build import compile_html
 ROOT=Path(__file__).resolve().parents[1]
 manifest,HTML=compile_html()
-BASE=(ROOT/'dist/MioCiv_UI01_P03_3_CANDIDATO.html').read_bytes()
-assert hashlib.sha256(BASE).hexdigest()=='fd439b936ff3d5c19c21b6d803995f39e6b6b4e2b7f99fb589de0cb69dff4739'
+BASE=(ROOT/'dist/MioCiv_UI01_P03_4_CANDIDATO.html').read_bytes()
+assert hashlib.sha256(BASE).hexdigest()=='b241371f92207db9ef79df26fc788ab2425675e705874ce851f70157db1916c0'
 assert hashlib.sha256(HTML).hexdigest()==manifest['release_sha256'] and HTML==(ROOT/manifest['output']).read_bytes()
 READY='window.MioCivShell?.status().gameReady && MioCivShell.status().editorReady && !MioCivOperations.status().busy'
 checks=[];errors=[];measures={}
+SCREENSHOTS=Path(os.environ.get('MIOCIV_FP_SCREENSHOTS',str(Path(os.environ.get('RUNNER_TEMP',os.environ.get('TEMP','.')))/'ui01-fp01/screens')))
+def capture(page,name):
+    page.set_viewport_size({'width':1920,'height':1080})
+    if name=='UX1-andamento':page.frame(name='gameFrame').locator('.infra-chart-grid-layout').scroll_into_view_if_needed()
+    SCREENSHOTS.mkdir(parents=True,exist_ok=True)
+    page.screenshot(path=str(SCREENSHOTS/(name+'.png')))
 def check(label,value):
     assert value,label
     checks.append(label);print('PASS',label,flush=True)
@@ -41,6 +47,17 @@ def run(browser,content,candidate,initial=None):
       if(!await saveAsync(true))throw Error('fixture save');renderAll();
     }''',initial)
     start=json.loads(g.evaluate('JSON.stringify(S)'))
+    if not candidate:
+        reference_state=g.evaluate('JSON.stringify(S)');reference_raw=g.evaluate('SaveManager.readRaw()')
+        g.locator('#resourcesBtn').click();g.locator('[data-ui-section="infrastructure"]').click()
+        for area in ['overview','types','works','maintenance','territories']:
+            g.locator('[data-infra-area="'+area+'"]').click()
+            check('reference P03.4 real consultation '+area,g.evaluate('NavigationRouter.current.key').startswith('infrastructure:'+area+':'))
+            if area=='maintenance':
+                g.locator('[data-infra-link="feasibility"]').first.click()
+                check('reference canonical preview is explicit and pure',g.locator('.infra-panel [role="status"]').first.inner_text()!='' and g.evaluate('JSON.stringify(S)')==reference_state)
+        g.locator('#closeModal').click()
+        check('reference five-screen consultation preserves complete live/raw',g.evaluate('JSON.stringify(S)')==reference_state and g.evaluate('SaveManager.readRaw()')==reference_raw)
     if candidate:
         raw=g.evaluate('SaveManager.readRaw()');before=g.evaluate('JSON.stringify(S)')
         g.locator('#resourcesBtn').click();g.locator('[data-ui-section="infrastructure"]').click()
@@ -49,39 +66,56 @@ def run(browser,content,candidate,initial=None):
         check('unacquired housing techniques never anticipated',not g.locator('.infra-panel').inner_text().find('Terra cruda')>=0)
         check('real local housing deficit and maintenance links',g.locator('[data-infra-link="maintenance"]').count()>0)
         g.locator('[data-infra-area="types"]').click()
+        capture(page,'UX2-catalogo')
         check('canonical elementary catalog identity once',g.locator('[data-infra-type="ripari|elementary"]').count()==1)
         g.locator('[data-infra-type="ripari|elementary"]').click()
         check('type details initially collapsed',g.locator('.infra-panel details[open]').count()==0)
+        check('four approved type disclosures and no duplicate title',all(g.locator('#infra-'+key).count()==1 for key in ['characteristics','distribution','conditions','origin']) and g.locator('#modalTitle').inner_text() not in g.locator('.infra-panel').inner_text())
+        capture(page,'UX2-scheda')
         g.locator('#infra-characteristics > summary').click()
         g.locator('#infra-conditions > summary').click()
         g.locator('[data-infra-link="directive"]').click()
         check('one canonical directive surface',g.evaluate("NavigationRouter.current.key==='directive:costruzione'"))
+        return_scroll=g.evaluate('NavigationRouter.history.at(-1).scroll')
         g.locator('#navigationBack').click()
         check('Back restores type expansions and route',g.evaluate("$('infra-characteristics').open&&$('infra-conditions').open&&NavigationRouter.current.key.includes('ripari|elementary')"))
+        check('Back restores exact captured scroll',abs(g.evaluate("$('overlay').querySelector('.modal').scrollTop")-return_scroll)<1)
         g.locator('[data-infra-area="works"]').click()
+        capture(page,'UX3-opere')
+        check('work progress shown without a fictitious completion',g.locator('.infra-work .infra-meter').count()>0 and '100%' not in g.locator('.infra-work .infra-meter').first.inner_text())
+        g.locator('.infra-work details > summary').first.click()
         check('actual incomplete progress and no fictitious completion date','Lavoro efficace accumulato' in g.locator('.infra-panel').inner_text())
         g.locator('[data-infra-area="maintenance"]').click()
-        check('current policy distinguished from observed results','La fattibilità di adesso si verifica solo su richiesta' in g.locator('.infra-panel').inner_text())
+        capture(page,'UX4-manutenzione')
+        check('current policy distinguished from observed results','La verifica attuale riguarda la famiglia' in g.locator('.infra-panel').inner_text())
         g.locator('[data-infra-link="feasibility"]').first.click()
-        check('canonical feasibility preview is explicit and non-mutating',g.locator('[role="status"]').first.inner_text()!='' and g.evaluate('JSON.stringify(S)')==before)
+        check('canonical feasibility preview is explicit and non-mutating',g.locator('.infra-panel [role="status"]').first.inner_text()!='' and g.evaluate('JSON.stringify(S)')==before)
         g.locator('[data-infra-scope]').select_option('r1')
         check('territory context survives selection',g.evaluate("NavigationRouter.current.key==='infrastructure:maintenance:r1'&&ui.selected==='r1'"))
         g.locator('[data-infra-link="directive"]').click()
         check('contextual directive opens exact inhabited region',g.locator('[data-directive-region="r1"]').evaluate('(e)=>e.open'))
         g.locator('#navigationBack').click()
         g.locator('[data-infra-area="territories"]').click()
+        capture(page,'UX5-territori')
         check('only inhabited region in selector',g.locator('[data-infra-scope] option').count()==2)
+        g.locator('.infra-territory-main').first.click()
+        check('territory card reuses canonical regional overview',g.evaluate("NavigationRouter.current.key==='infrastructure:overview:r1'"))
         g.locator('[data-infra-link="needs"]').first.click()
         check('housing link opens canonical needs for exact territory',g.evaluate("NavigationRouter.current.key==='needs:r1'&&ui.selected==='r1'"))
         g.locator('#navigationBack').click()
         g.locator('#infra-history > summary').click();g.locator('[data-infra-history-load]').click()
         check('history loaded on request with two essential charts',g.locator('[data-infra-history-load]').count()==0 and 'Numero complessivo' in g.locator('.infra-panel').inner_text())
+        check('historical table is optional and initially collapsed',g.locator('#infra-history-table').count()==1 and not g.locator('#infra-history-table').evaluate('(e)=>e.open'))
         g.locator('[data-infra-area="maintenance"]').click();g.locator('#navigationBack').click()
         check('Back restores loaded history without losing expansion',g.locator('[data-infra-history-load]').count()==0 and g.locator('#infra-history').evaluate('(e)=>e.open'))
         for width,height in [(1280,720),(1366,768),(1920,1080),(2560,1440),(3840,2160),(3440,1440)]:
             page.set_viewport_size({'width':width,'height':height});g.locator('[data-infra-area="overview"]').click()
             geometry=g.evaluate("(()=>{const m=$('overlay').querySelector('.modal'),r=m.getBoundingClientRect(),b=$('closeModal').getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1&&b.top>=0&&b.bottom<=innerHeight&&m.scrollWidth<=m.clientWidth+2})()")
             check(f'desktop {width}x{height}: bounded scroll and close reachable',geometry)
+            g.evaluate("$('modalTitle').textContent+=' · Un titolo di collaudo molto lungo per verificare la lettura e lo scorrimento'.repeat(3)")
+            check(f'desktop {width}x{height}: Back never overlaps content with long title',g.evaluate("(()=>{const b=$('navigationBack').getBoundingClientRect();return [...$('modalContent').querySelectorAll('#modalTitle,.infra-nav,.infra-kpi,.infra-family')].every(e=>{const r=e.getBoundingClientRect();return Math.min(b.right,r.right)<=Math.max(b.left,r.left)||Math.min(b.bottom,r.bottom)<=Math.max(b.top,r.top);});})()"))
+            g.evaluate("(()=>{const m=$('overlay').querySelector('.modal');m.scrollTop=Math.min(300,m.scrollHeight-m.clientHeight);})()")
+            check(f'desktop {width}x{height}: scrolled Back never overlays cards',g.evaluate("(()=>{const b=$('navigationBack').getBoundingClientRect();return [...$('modalContent').querySelectorAll('#modalTitle,.infra-nav,.infra-kpi,.infra-family')].every(e=>{const r=e.getBoundingClientRect();return Math.min(b.right,r.right)<=Math.max(b.left,r.left)||Math.min(b.bottom,r.bottom)<=Math.max(b.top,r.top);});})()"))
         g.locator('[data-infra-area="maintenance"]').focus();g.locator('[data-infra-area="maintenance"]').press('Enter')
         check('keyboard activates area and heading receives focus',g.evaluate("NavigationRouter.current.key.startsWith('infrastructure:maintenance')&&document.activeElement?.tagName==='H2'"))
         g.locator('#closeModal').click()
@@ -90,7 +124,8 @@ def run(browser,content,candidate,initial=None):
         # Isolated visibility/territorial fixtures, restored before exact differential.
         g.evaluate("TechnologyEngine.ensure('prime-abitazioni').discovered=true;InfrastructureView.show('types')")
         g.locator('[data-infra-type="abitazioni|elementary"]').click()
-        check('acquired technique with zero exemplars remains accessible','Strutture: 0' in g.locator('.infra-panel').inner_text())
+        check('acquired technique with zero exemplars remains accessible','Strutture presenti' in g.locator('.infra-panel').inner_text() and 'Nessun esemplare presente' in g.locator('.infra-panel').inner_text())
+        g.locator('#infra-origin > summary').click()
         g.locator('[data-infra-link="knowledge"]').click()
         check('knowledge link lands on acquired knowledge',g.evaluate("NavigationRouter.current.key==='projects:completed'&&!!$('projectAcquiredHeading')"))
         g.locator('#navigationBack').click();g.locator('#closeModal').click()
@@ -104,10 +139,51 @@ def run(browser,content,candidate,initial=None):
         g.evaluate("S.regions.r2.pop=5;InfrastructureView.show('territories')")
         check('reoccupied territory shown with actual capacity',g.locator('[data-infra-scope] option').count()==3)
         g.locator('#closeModal').click()
+        # Additional coherent UI snapshots; original full-catalog fixture is retained below.
+        g.evaluate('''s=>{S=s;S.settings.technical=false;S.devMode=false;
+          const c=S.regions.r1.civ;c.infrastructure.ripari=41.6;c.infrastructureDamage={ripari:{elementary:2.4}};
+          c.infrastructureInventory={version:1,baseline:'virgin',families:{ripari:{coverage:'complete',equivalents:11,nominal:44,techniques:{elementary:{equivalents:11,nominal:44}}}}};
+          InfrastructureView.show('overview','r1');
+        }''',start)
+        check('FP02 eleven structures and 41 whole places for40 residents',g.locator('.infra-housing-note > strong').inner_text()=='41 posti interi / 40 residenti' and '11' in g.locator('.infra-kpis').inner_text())
+        check('capacity bar uses actual41.6 over44, not rounded slots','94,5%' in g.locator('.infra-housing-note').inner_text())
+        capture(page,'UX1-panoramica')
+        g.evaluate("window.fpCfg=structuredClone(S.regions.r1.civ.infrastructureConfig.ripari);S.regions.r1.civ.buildProgress.ripari=fpCfg.workLot*(1-1e-8);S.regions.r1.wood=0;InfrastructureView.show('works','r1')")
+        check('FP04 incomplete work never rounds to100 percent','99,9%' in g.locator('.infra-work').inner_text() and '100%' not in g.locator('.infra-work').inner_text())
+        g.locator('.infra-work details > summary').click()
+        check('FP04 stock shortage is shown without inventing causal block','Legname: 0' in g.locator('.infra-work').inner_text() and 'bloccata' not in g.locator('.infra-work').inner_text().lower())
+        g.evaluate("delete S.regions.r1.civ.infrastructureConfig.ripari;InfrastructureView.show('works','r1')")
+        check('FP04 absent denominator produces no invented progress bar',g.locator('.infra-work .infra-meter').count()==0 and 'Avanzamento non misurabile' in g.locator('.infra-work').inner_text())
+        g.evaluate("S.regions.r1.civ.infrastructureConfig.ripari=fpCfg;delete S.regions.r1.civ.infrastructureDamage.ripari;InfrastructureView.show('maintenance','r1');window.fpMissingBefore=JSON.stringify(S)")
+        g.locator('[data-infra-link="feasibility"]').click()
+        check('FP05 unknown damage never reported as zero or repaired','non è registrato' in g.locator('.infra-panel [role="status"]').inner_text() and g.evaluate('JSON.stringify(S)===fpMissingBefore'))
+        g.evaluate("S.regions.r1.civ.infrastructureInventory.families.ripari={coverage:'partial',equivalents:1,nominal:4};InfrastructureView.show('overview','r1')")
+        check('partial coverage remains distinct from zero','Copertura parziale' in g.locator('.infra-kpis').inner_text())
+        g.evaluate("EquipmentEngine.setDirective(S.regions.r1.civ,'constructionPolicy','maintenance',0);EquipmentEngine.setDirective(S.regions.r1.civ,'repairBuildings','ripari',0);InfrastructureView.show('maintenance','r1')")
+        check('FP05 explicit regional zero remains an inactive choice, not a warning','La manutenzione è disattivata per scelta' in g.locator('.infra-panel').inner_text() and '— · inattiva (regionale)' in g.locator('.infra-maintenance-card').inner_text() and g.locator('.infra-attention').count()==0)
+        g.evaluate("EquipmentEngine.setDirective(S.regions.r1.civ,'constructionPolicy','maintenance','inherit');EquipmentEngine.setDirective(S.regions.r1.civ,'repairBuildings','ripari','inherit');InfrastructureView.show('maintenance','r1')")
+        check('FP05 inherited policy and preference are explicitly labelled','Per la manutenzione il campo segue la direttiva generale' in g.locator('.infra-panel').inner_text() and 'Preferenza di riparazione: 1 (generale)' in g.locator('.infra-maintenance-card').inner_text())
+        g.evaluate('''()=>{for(const [id,pop,capacity,nominal,equivalents] of [['r1',40,100.6,104,26],['r2',20,8.7,12,3]]){const r=S.regions[id],c=r.civ;r.pop=pop;r.known=100;c.infrastructure.ripari=capacity;c.infrastructureDamage={ripari:{elementary:nominal-capacity}};c.infrastructureInventory={version:1,baseline:'virgin',families:{ripari:{coverage:'complete',equivalents,nominal,techniques:{elementary:{equivalents,nominal}}}}};}InfrastructureView.show('territories')}''')
+        capture(page,'UX5-territori')
+        check('FP06 global surplus does not hide local shortage',g.locator('.infra-territory-main').count()==2 and '12 in meno' in g.locator('[data-infra-link="overview"][data-infra-region="r2"]').inner_text())
+        g.locator('[data-infra-link="overview"][data-infra-region="r2"]').click()
+        check('FP06 territorial card opens same UX1 with exact context',g.evaluate("NavigationRouter.current.key==='infrastructure:overview:r2'"))
+        g.locator('#navigationBack').click()
+        check('FP06 Back restores territorial comparison',g.evaluate("NavigationRouter.current.key==='infrastructure:territories:global'"))
+        g.evaluate("TechnologyEngine.ensure('depositi-dedicati').discovered=true;InfrastructureView.show('types','r1','stoccaggio|elementary')")
+        check('FP03 storage uses its own units, never housing places','posti interi' not in g.locator('.infra-panel').inner_text() and 'scorta' in g.locator('.infra-panel').inner_text())
+        g.locator('#closeModal').click()
         g.evaluate('s=>{S=s;ui.selected="r1";renderAll()}',start)
         before=g.evaluate('JSON.stringify(S)')
+        g.evaluate('()=>{window.fpOriginalPreview=constructionRepairStatus;window.fpPreviewCalls=0;constructionRepairStatus=(...args)=>{fpPreviewCalls++;return fpOriginalPreview(...args)}}')
         timing=g.evaluate("(()=>{const t=performance.now();for(let i=0;i<20;i++)InfrastructureView.show('overview');return performance.now()-t})()")
         check('20 repeated overview renders are non-mutating',g.evaluate('JSON.stringify(S)')==before)
+        check('FP05 overview rendering never calls feasibility automatically',g.evaluate('fpPreviewCalls===0'))
+        g.evaluate('window.fpBeforePreview=JSON.stringify(S)')
+        g.locator('[data-infra-area="maintenance"]').click();g.locator('[data-infra-link="feasibility"]').first.click()
+        check('FP05 one explicit request calls canonical preview exactly once',g.evaluate('fpPreviewCalls===1&&JSON.stringify(S)===fpBeforePreview'))
+        g.evaluate('()=>{constructionRepairStatus=fpOriginalPreview}')
+        g.locator('[data-infra-area="overview"]').click()
         measures['overview20ms']=timing
         page.set_viewport_size({'width':1920,'height':1080})
         page.screenshot(path=str(Path(os.environ.get('TEMP','.'))/'miociv-p034-overview.png'))
@@ -115,19 +191,23 @@ def run(browser,content,candidate,initial=None):
     snapshots=[];times=[]
     for _ in range(3):
         day=g.evaluate('S.day');t=time.perf_counter();g.evaluate('async()=>await tickAsync()');times.append((time.perf_counter()-t)*1000)
-        check(('candidate' if candidate else 'P03.3')+' ordinary dawn advances',g.evaluate('S.day')==day+1)
-        snapshots.append((json.loads(g.evaluate('JSON.stringify(S)')),json.loads(g.evaluate('SaveManager.readRaw()'))))
+        check(('candidate' if candidate else 'P03.4 runtime')+' ordinary dawn advances',g.evaluate('S.day')==day+1)
+        snapshots.append((json.loads(g.evaluate('JSON.stringify(S)')),json.loads(g.evaluate('SaveManager.readRaw()')),g.evaluate('SaveManager.readRaw()')))
     rng=g.evaluate('p034Rng');expected=g.evaluate('JSON.stringify(S)')
     page.reload(wait_until='commit');page.wait_for_function(READY);g=page.frame(name='gameFrame')
     delta=diff(json.loads(expected),json.loads(g.evaluate('JSON.stringify(S)')))
     if delta:print('RELOAD_DIFFERENCES',json.dumps(delta[:10]),flush=True)
-    check(('candidate' if candidate else 'P03.3')+' exact IndexedDB reload',json.loads(g.evaluate('JSON.stringify(S)'))==json.loads(expected) and g.evaluate("SaveManager.status().backend==='indexedDB'"))
+    check(('candidate' if candidate else 'P03.4 runtime')+' exact IndexedDB reload',json.loads(g.evaluate('JSON.stringify(S)'))==json.loads(expected) and g.evaluate("SaveManager.status().backend==='indexedDB'"))
+    page.close();page=ctx.new_page();page.on('pageerror',lambda e:errors.append(str(e)));page.on('dialog',lambda d:d.accept());page.goto('http://127.0.0.1/p034',wait_until='commit');page.wait_for_function(READY);g=page.frame(name='gameFrame')
+    check(('candidate' if candidate else 'P03.4 runtime')+' close and reopen page preserves complete IndexedDB document',json.loads(g.evaluate('JSON.stringify(S)'))==json.loads(expected))
     if candidate:
         g.locator('#menuContinue').click()
         g.locator('#resourcesBtn').click();g.locator('[data-ui-section="infrastructure"]').click()
         check('infrastructure remains usable after native reload',g.locator('[data-infra-area]').count()==5)
         g.locator('#infra-history > summary').click();g.locator('[data-infra-history-load]').click()
         check('two A09 graphs use actual recorded values',g.locator('.infra-panel svg[role="img"]').count()==2)
+        check('FP08 axes have dark-theme readable contrast',g.evaluate("(()=>{const lum=c=>{const a=c.match(/[\\d.]+/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;});return .2126*a[0]+.7152*a[1]+.0722*a[2]};return [...document.querySelectorAll('.infra-chart svg text')].every(t=>{const a=lum(getComputedStyle(t).fill),b=lum(getComputedStyle(t.closest('.infra-chart')).backgroundColor);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)>=4.5;});})()"))
+        capture(page,'UX1-andamento')
         g.locator('#closeModal').click()
         g.evaluate('''async()=>{
           const e=structuredClone(S.unifiedCatalog.events.find(x=>x.id==='cucitura-pelli-primo-tentativo'));
@@ -154,7 +234,7 @@ with sync_playwright() as pw:
     browser=pw.chromium.launch(headless=True)
     baseline=run(browser,BASE,False);candidate=run(browser,HTML,True,baseline[0])
     check('identical initial fixture',baseline[0]==candidate[0])
-    check('all operative and persisted states exact versus P03.3 without exclusions',baseline[1]==candidate[1])
+    check('all operative and persisted states exact versus P03.4 runtime without exclusions',baseline[1]==candidate[1])
     check('identical RNG state and draw count',baseline[2]==candidate[2])
     check('zero uncaught browser errors',not errors);browser.close()
 print('P03_4_BROWSER_MEASURES',json.dumps(measures))

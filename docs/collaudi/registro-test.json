@@ -11052,7 +11052,7 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "fed255e1efd4a00aaa536cda260f2eebcf62e79f26abaaa21dd4244bbc9d9aa9",
+      "source_sha256": "c130b7197452fd2ad37ac1eedef17450ecde601ab0942b6994f8f8dfbb05096a",
       "static_evidence": {
         "literal_dependency_candidates": [
           "ModularizzazioneFase5/experimental/save01c1/manifest.json",
@@ -11064,6 +11064,7 @@
           "ricerca",
           "conservazione",
           "persistenza",
+          "territorio",
           "lavoro",
           "eventi",
           "dev",
@@ -11111,7 +11112,7 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "c0aa02f2a4f2f3f09cad5c1eca1bfe0b464d7d9646a7c0e3f651cc0692370a5f",
+      "source_sha256": "599677f5350c45effedd834f2d277d9e6f36bea11d4170fd42c6763fe4f13864",
       "static_evidence": {
         "literal_dependency_candidates": [],
         "local_import_candidates": [

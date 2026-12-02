@@ -1,8 +1,8 @@
-// P03.4: targeted canonical VM readers and exact P03.3 differential.
+// P03.4: targeted canonical VM readers and exact P03.4 runtime differential.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 const root=path.resolve(__dirname,'..'),m=JSON.parse(fs.readFileSync(path.join(root,'manifest.json'))),next=fs.readFileSync(path.join(root,m.output));
-const old=fs.readFileSync(path.join(root,'dist/MioCiv_UI01_P03_3_CANDIDATO.html'));
-assert.equal(crypto.createHash('sha256').update(old).digest('hex'),'fd439b936ff3d5c19c21b6d803995f39e6b6b4e2b7f99fb589de0cb69dff4739');
+const old=fs.readFileSync(path.join(root,'dist/MioCiv_UI01_P03_4_CANDIDATO.html'));
+assert.equal(crypto.createHash('sha256').update(old).digest('hex'),'b241371f92207db9ef79df26fc788ab2425675e705874ce851f70157db1916c0');
 function runtime(bytes){
  const outer=bytes.toString('utf8'),payload=id=>outer.match(new RegExp('<script[^>]*id="'+id+'"[^>]*>([\\s\\S]*?)<\\/script>'))[1];
  const html=JSON.parse(payload('gameHtmlTemplate')),source=html.match(/<script[^>]*>(\/\* MIO CIV — PROTOTIPO[\s\S]*?)<\/script>/)[1].split('const RegionalLabResourceCards={')[0];
@@ -48,9 +48,20 @@ a(`S.day=361;S.regions.r1.civ.infrastructureInventory=InfrastructureInventory.em
 check('history preserves coverage gaps and bounds instead of fabricated zero',a(`(()=>{const raw=JSON.stringify(S),h=InfrastructureView.history(S,InfrastructureView.rows(S));return (h.includes('Nessun valore misurato disponibile')||h.includes('nessun collegamento attraverso lacune'))&&raw===JSON.stringify(S)})()`));
 const left=runtime(old),right=runtime(next);
 for(let day=12;day<=16;day++){for(const r of [left,right])r(`S.day=${day};EnvironmentEngine.step(S.environment,S.world,S.day);CivEngine.workRegion(S.regions.r1,'r1',seasons[season()]);`);assert.deepEqual(JSON.parse(right('JSON.stringify(S)')),JSON.parse(left('JSON.stringify(S)')));}
-check('P03.3 differential exact including ALL observations and social/feed',true);
+check('P03.4 runtime differential exact including ALL observations and social/feed',true);
 a(`S=normalizeSave(baseState('excel'));S.day=2;EnvironmentEngine.step(S.environment,S.world,2);CivEngine.workRegion(S.regions.r1,'r1',seasons[season()]);ProtectionStockObservations.inventory(S,S.regions.r1);`);
 const historyMeasure=a(`(()=>{const sample=structuredClone(S.observations.protectionStock.days[2].regions.r1);S.day=360;S.observations.protectionStock.days=Object.fromEntries(Array.from({length:360},(_,i)=>[i+1,{regions:{r1:structuredClone(sample)}}]));const before=JSON.stringify(S),start=performance.now(),html=InfrastructureView.history(S,InfrastructureView.rows(S));return {rows:360,ms:performance.now()-start,htmlBytes:new TextEncoder().encode(html).length,svg:(html.match(/<svg /g)||[]).length,pure:before===JSON.stringify(S)};})()`);
 check('full 360-day history renders two charts without state writes',historyMeasure.pure&&historyMeasure.svg===2);
+check('NUM01 indivisible counts and priorities',a(`PresentationNumbers.count(-0)==='0'&&PresentationNumbers.count(11)==='11'&&PresentationNumbers.count(11.5)===null&&PresentationNumbers.people(40)==='40'&&PresentationNumbers.priority(0)==='—'&&PresentationNumbers.priority(2)==='2'&&PresentationNumbers.priority(null)===null`));
+check('NUM01 meaningful fractions, no trailing zeros or false zero',a(`PresentationNumbers.fraction(2.4)==='2,4'&&PresentationNumbers.fraction(.000001)!=='0'&&PresentationNumbers.fraction(-.000001)!=='0'&&PresentationNumbers.fraction(0)==='0'&&PresentationNumbers.exact(41.6)==='41,6'`));
+check('NUM01 floor slots, ratio denominator and incomplete percent',a(`PresentationNumbers.places(41.6)==='41'&&PresentationNumbers.percent(41.6/44)==='94,5%'&&PresentationNumbers.progress(1.999999,2)!=='2'&&PresentationNumbers.percent(.999999)!=='100%'&&PresentationNumbers.percent(.000001)!=='0%'&&PresentationNumbers.ratio(1,0)===null&&PresentationNumbers.ratio(Infinity,1)===null`));
+a(`S=normalizeSave(baseState('excel'));{const c=S.regions.r1.civ;c.infrastructure.ripari=41.6;c.infrastructureDamage={ripari:{elementary:2.4}};c.infrastructureInventory={version:1,baseline:'virgin',families:{ripari:{coverage:'complete',equivalents:11,nominal:44,techniques:{elementary:{equivalents:11,nominal:44}}}}};}`);
+check('FP02 measured11 N44 C41.6 remains unmodified by presentation',a(`(()=>{const raw=JSON.stringify(S),data=InfrastructureView.rows(S),h=InfrastructureView.housing(S,data),v=InfrastructureView.aggregate(data,'ripari');return v.count===11&&v.status==='measured'&&v.nominal===44&&v.capacity===41.6&&h.places===41&&h.nominalPlaces===44&&h.residents===40&&raw===JSON.stringify(S)})()`));
+a(`for(const id of ['r1','r2']){const r=S.regions[id],c=r.civ;r.pop=20;c.infrastructure.ripari=.6;c.infrastructureDamage={ripari:{elementary:0}};c.infrastructureInventory={version:1,baseline:'virgin',families:{ripari:{coverage:'complete',equivalents:.15,nominal:.6,techniques:{elementary:{equivalents:.15,nominal:.6}}}}};}`);
+check('FP06 fractions cannot become a whole slot across territories',a(`(()=>{const x=InfrastructureView.housing(S,InfrastructureView.rows(S));return x.capacity===1.2&&x.places===0&&InfrastructureView.totalCount(S,InfrastructureView.rows(S)).count===2;})()`));
+a(`S.regions.r2.pop=0;`);
+check('FP06 abandoned inventory excluded even from physical presentation totals',a(`InfrastructureView.rows(S).length===1&&InfrastructureView.totalCount(S,InfrastructureView.rows(S)).count===1`));
+a(`TechnologyEngine.ensure('prime-abitazioni').discovered=true;TechnologyEngine.ensure('costruzione-terra-cruda').discovered=true;{const c=S.regions.r1.civ;c.infrastructure.abitazioni=4;c.infrastructureByTechnique.housing={elementary:2,rawEarth:2,standardizedEarthBrick:0,stone:0};c.infrastructureDamage.abitazioni={elementary:0,rawEarth:0};c.infrastructureInventory.families.abitazioni={coverage:'complete',equivalents:1,nominal:4,techniques:null};}`);
+check('FP03 conversion attribution never duplicates family count into two techniques',a(`(()=>{const data=InfrastructureView.rows(S,'r1'),types=InfrastructureView.catalog(S).filter(e=>e.key==='abitazioni'),family=InfrastructureView.aggregate(data,'abitazioni');return family.count===1&&types.length===2&&new Set(types.map(x=>x.id)).size===2&&types.every(e=>InfrastructureView.typeStats(e,data).count===null);})()`));
 console.log('P03_4_HISTORY_MEASURE',JSON.stringify(historyMeasure));
 console.log('P03_4_VM_PASS',n);

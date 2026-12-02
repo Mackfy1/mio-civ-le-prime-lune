@@ -1,0 +1,117 @@
+{
+  "base": "00083ad522a164a90eae8beec0014cbbae03727f",
+  "reference_runtime": "816c8943e173dcfa8ccc8a06f1276a573574c486",
+  "protected_remote_main": "7bd8abf65f88648c9b97aefebe170268668eb05d",
+  "artifact": {
+    "path": "ModularizzazioneFase5/dist/MioCiv_UI01_P03_4_FINAL_POLISH_01_CANDIDATO.html",
+    "bytes": 3796840,
+    "sha256": "d7d07d8907a5f867565d037f11ef4a06b8edbdb940c35b3c39b67f4fbfe675c8"
+  },
+  "local_pass": {
+    "FP_VM": 26,
+    "FP_Chromium": 94,
+    "P01_5B_VM": 6,
+    "P01_5B_Chromium": 77,
+    "P03_3_VM": 28,
+    "P03_3_Chromium": 15,
+    "engine_contracts": true,
+    "engine_integration_assertions": 29,
+    "strict_integrity_syntax11_pipeline": true
+  },
+  "measurements": {
+    "baseline": {
+      "tickWallMs": [
+        91.25690000655595,
+        66.25570000323933,
+        77.46649999171495
+      ],
+      "rawBytes": 527340,
+      "rng": {
+        "seed": 8325565,
+        "calls": 2
+      }
+    },
+    "overview20ms": 49.6000000089407,
+    "candidate": {
+      "tickWallMs": [
+        91.66249999543652,
+        62.55810000584461,
+        70.56649999867659
+      ],
+      "rawBytes": 527340,
+      "rng": {
+        "seed": 8325565,
+        "calls": 2
+      }
+    },
+    "history360": {
+      "rows": 360,
+      "ms": 58.299600000000055,
+      "htmlBytes": 58242,
+      "svg": 2,
+      "pure": true
+    }
+  },
+  "screenshots": [
+    {
+      "path": "docs/collaudi/evidenze/ui01-p034-final-polish-01/UX1-andamento.png",
+      "bytes": 96141,
+      "sha256": "b1f8cf86827fc84ed92c80567de28c882802815cf9f4488235f31a9f61b72390"
+    },
+    {
+      "path": "docs/collaudi/evidenze/ui01-p034-final-polish-01/UX1-panoramica.png",
+      "bytes": 97486,
+      "sha256": "08cfcba0df8b6cf9ec1f1e728454ab70823c03be00ee8a3c031427967653829b"
+    },
+    {
+      "path": "docs/collaudi/evidenze/ui01-p034-final-polish-01/UX2-catalogo.png",
+      "bytes": 84795,
+      "sha256": "7a4b8e691f599e82ef103677f9107c68587196d913706c1719635f84b55d65d5"
+    },
+    {
+      "path": "docs/collaudi/evidenze/ui01-p034-final-polish-01/UX2-scheda.png",
+      "bytes": 92676,
+      "sha256": "e00997be9a7a1bfd09e1237fb61e3057a55bf413d4608b815d308444b62cf90c"
+    },
+    {
+      "path": "docs/collaudi/evidenze/ui01-p034-final-polish-01/UX3-opere.png",
+      "bytes": 94686,
+      "sha256": "778e8a43e0e59a7b280d759fc82c3b8742bed358182a4a60fb9e49ce2ccd00b6"
+    },
+    {
+      "path": "docs/collaudi/evidenze/ui01-p034-final-polish-01/UX4-manutenzione.png",
+      "bytes": 103102,
+      "sha256": "033f24ed96c9117387dc4d62bb8facf3e0f4e3056dfd4b616ccd17b876560458"
+    },
+    {
+      "path": "docs/collaudi/evidenze/ui01-p034-final-polish-01/UX5-territori.png",
+      "bytes": 107956,
+      "sha256": "bebf759b2007b0e407bccf8ff8522bb214b7bf3ba84ab22744811bbfbdc9ea05"
+    }
+  ],
+  "page_errors": [],
+  "differential": {
+    "VM_work_steps": 5,
+    "browser_dawns": 3,
+    "raw_string_exact": true,
+    "all_fields_no_projection": true,
+    "native_indexedDB": true,
+    "reload": true,
+    "page_close_reopen_same_context": true,
+    "event_catalog_count": 99,
+    "canonicalInitialProject_byte_identical": true,
+    "reference_and_candidate_five_screen_consultation": true
+  },
+  "authorization": "PUBBLICA required before push",
+  "certified": false,
+  "pending": [
+    "Publication authorization",
+    "Full remote cumulative UI-01 and canonical L4 39/39",
+    "User real zoom 90/110/125 and manual acceptance"
+  ],
+  "limits": [
+    "Controlled UI snapshots; not a natural campaign",
+    "No new browser-process restart or file-protocol test",
+    "Performance measures indicative; PERF-02 untouched"
+  ]
+}

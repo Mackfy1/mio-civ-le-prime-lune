@@ -178,5 +178,6 @@ jobs:
             ${{ runner.temp }}/ui01-p032b-browser.log
             ${{ runner.temp }}/ui01-p033-browser.log
             ${{ runner.temp }}/ui01-p034-browser.log
+            ${{ runner.temp }}/ui01-fp01/screens/*.png
           if-no-files-found: warn
           retention-days: 7
