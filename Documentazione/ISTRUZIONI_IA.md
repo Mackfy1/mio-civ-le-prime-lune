@@ -1,5 +1,7 @@
 # Istruzioni di lavoro per ChatGPT e Copilot — Mio Civ
 
+**P03.2B — Q01.1–Q01.8 APPROVATE (8/8), 2 dicembre 2026.** P03.2A certificata, debito replay B/C recuperato. Ogni lotto permanente completato equivale a una struttura; usura e riparazioni non ne modificano il numero; smontaggio progressivo con residuo persistente e rimozione contabile per unità complete, conversioni senza aumento del numero; capacità nominale registrata alla costruzione e ridotta dalle rimozioni effettive; legacy senza conteggi inventati; patrimonio abbandonato persistente e nascosto ordinariamente; contabilità aggregata permanente e storico statistico 360 albe. Implementazione P03.2B autorizzata, non avviata. Preservare risultati operativi, SAVE-01 e RNG deterministico dei test; Q02, grafica e promozione main escluse. [Decisioni](../docs/specifiche/UI-01.md#q01--risoluzione-attuativa-p032b-2-dicembre-2026). [Contratto](../docs/specifiche/UI-01-P03-2-CONTABILITA.md#6-consolidamento-vincolante--q011q018-approvate-il-2-dicembre-2026).
+
 **UI-01 P03.2A — gate tecnico PASS, 2 dicembre 2026.** Codice `c5180af840fb21b23fa273379b8a6ddc3078cb3d`: cumulativa UI-01 e L4 39/39 PASS, 29 gruppi VM e 57 controlli browser P03.2A; replay storico B/C deterministico recuperato fino a 818 albe con parità completa dopo la sola proiezione autorizzata. [Attestazione e limiti](Candidati/UI01_P03_2A_CERTIFICAZIONE_2026-12-02.md). P03.2B, Q02 e promozione main non avviati.
 
 
