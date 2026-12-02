@@ -74,7 +74,7 @@ Sequenza P01 → P02 → P03 → P04 → P05 → P06. Le responsabilità trasver
 
 #### P03.4 — Revisione UX / FINAL-POLISH-01 (approvazione del 2 dicembre 2026)
 - UX-01 e NUM-01 vincolanti: [contratti canonici](UI-01.md#ux-01--centralità-dellesperienza-del-giocatore).
-- Prima del codice, cinque anteprime interattive in ordine B01 (Panoramica, Tipologie, Opere, Manutenzione, Territori), con approvazione progressiva del giocatore. Prototipi illustrativi, nessun dato o nuovo comando inventato.
+- UX.1–UX.5 approvate dal giocatore il 2 dicembre 2026. [Specifica attuativa e matrice FP01–FP11](UI-01-P03-4-FINAL-POLISH-01.md). Prototipi illustrativi, nessun dato o nuovo comando inventato; implementazione ancora pendente.
 - Revisione UI dopo approvazione; preservare fonti, comandi, motori e stato/raw, B01–B12/C06/A09, retention 360 e gate precedenti. Verificare formattazione semantica, linguaggio ordinario, livelli di dettaglio, grafici scuri leggibili, navigazione non sovrapposta, coerenza e usabilità; definire i dettagli non ancora approvati durante la progettazione.
 - Ripetere i test mirati e i gate integrali senza esclusioni o aumenti di timeout, e completare il manuale pertinente prima della chiusura P03.4. P03.5 resta separata; PERF-02 non anticipata.
 
