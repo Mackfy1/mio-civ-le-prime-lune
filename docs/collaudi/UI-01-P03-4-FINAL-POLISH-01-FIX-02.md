@@ -12,3 +12,7 @@ Correzioni approvate dal giocatore. Base FIX-01 9501dcfba5c76267cd1f8318ecf4b5c6
 - FIX-02.08: Tipo di struttura, Strutture presenti, Capacità massima nella presentazione.
 
 Soli due frammenti di presentazione modificati. HTML derivato dall'artefatto FIX-01 con sostituzione univoca dei due frammenti, serializzati come in tools/build.py; hash base verificato, sostituzioni inverse riproducono esattamente il precedente HTML. Nuovo SHA-256 c51a306680398f5fc6a0a6400de2ef2080c12108f9ca42750216b72526c13ba2, 3805270 byte. Controllo sintattico frammento PASS. Non eseguiti build canonico in ambiente locale, test browser/VM o gate remoti, come richiesto dal giocatore; precedenti test testuali possono richiedere allineamento prima della futura certificazione. Nessuna modifica a workflow, test, motori o main. Verifica visiva ancora necessaria.
+
+## Accettazione e preparazione alla certificazione — 3 dicembre 2026
+
+Il giocatore ha approvato il collaudo dopo le ultime modifiche (FIX-02). Si allineano soltanto le aspettative testuali e i selettori delle due prove P03.4 esistenti, preservando la verifica di zero/dato mancante, conversioni in vista tecnica, grafici e tabella tecnica, e tutti i differenziali operativi. Impronte TEST-01 aggiornate. Nessun nuovo cambiamento al prodotto rispetto al commit FIX-02 `8c7fa2a5f6d09780728140df70b700b7be6d79ec`; HTML e manifest invariati. Build canonica, cumulativa e L4 da verificare sul commit di certificazione; nessun PASS anticipato. P03.5 e main restano esclusi fino al gate.

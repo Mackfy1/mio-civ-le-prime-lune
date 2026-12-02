@@ -74,7 +74,7 @@ const fixBefore=a('JSON.stringify(S)');
 for(const area of Object.keys(a('InfrastructureView.areas'))){const html=render(area);check('FIX01/03 ordinary '+area+' including collapsed and accessible text',!/posti interi|arrotondamento|Patrimonio permanente misurato|Capacità nominale|Quantità attribuita/.test(html));}
 const ordinaryType=render('types','ripari|elementary');
 check('FIX07 canonical compact recipe card uses original contextual recipe',ordinaryType.includes('infra-recipe')&&ordinaryType.includes('Posti per struttura')&&ordinaryType.includes('Lavoro necessario')&&ordinaryType.includes('Materiali')&&ordinaryType.includes('Legname')&&!ordinaryType.includes('Lavoro efficace richiesto:'));
-check('FIX05/06 known empty results distinct from absent observations',render().includes('Nuove costruzioni')&&render().includes('Riparazioni')&&!render().includes('Nessun intervento registrato in questa categoria')&&render().includes('Dato non registrato'));
+check('FIX05/06 known empty results distinct from absent observations',render().includes('Nuove costruzioni')&&render().includes('Riparazioni')&&!render().includes('Nessun intervento registrato in questa categoria')&&render().includes('Informazioni non disponibili'));
 check('FIX08 local surplus and zero difference are concrete, never protection estimates',render('territories').includes('+1 posti disponibili rispetto agli abitanti')&&a(`(()=>{const c=S.regions.r1.civ;c.infrastructure.ripari=40;return true;})()`)&&render('territories').includes('Posti sufficienti per tutti gli abitanti'));
 a(`S.regions.r1.civ.infrastructure.ripari=41.5991;S.settings.technical=true`);
 const technical=render('types','ripari|elementary');
@@ -87,9 +87,9 @@ const contextualRecipe=render('types','ripari|elementary');
 check('FIX07 regional recipe values are not fixed example constants',contextualRecipe.includes('<strong>7</strong>')&&contextualRecipe.includes('<strong>3,13</strong>')&&contextualRecipe.includes('<strong>2,44</strong>')&&contextualRecipe.includes('<strong>1,78</strong>'));
 a(`S.regions.r1.civ.infrastructureConfig.ripari=fixConfig;`);
 a(`delete S.observations;ProtectionStockObservations.once(S,'r1','protection',{population:40,uncovered:0,housing:{ripari:{capacity:40,modelCovered:40}},clothing:{rudimentary:0,sewn:0},thermal:{}});`);
-check('FIX02 observed zero shelter need is fully covered without invented occupants',render().includes('Fabbisogno di riparo: interamente coperto.')&&!render().includes('scoperto 0'));
+check('FIX02 observed zero shelter need is fully covered without invented occupants',render().includes('Fabbisogno di riparo soddisfatto')&&render().includes('il fabbisogno di riparo è stato interamente coperto.')&&!render().includes('scoperto 0'));
 a(`S.observations.protectionStock.days[S.day].regions.r1.protection.uncovered=.000001;`);
-check('FIX04 tiny uncovered need remains positive and uses equivalent coverage units',render().includes('0,000001 unità equivalenti di copertura')&&!render().includes('Fabbisogno di riparo: interamente coperto.'));
+check('FIX04 tiny uncovered need remains positive and uses equivalent coverage units',render().includes('0,000001 unità equivalenti di copertura')&&!render().includes('Fabbisogno di riparo soddisfatto'));
 // Initial payload stays byte-identical to FINAL-POLISH-01, not only parsed-equivalent.
 const payload=bytes=>bytes.toString('utf8').match(/<script[^>]*id="canonicalInitialProject"[^>]*>([\s\S]*?)<\/script>/)[1];
 check('FIX10 initial payload and all99 event identities are unchanged',payload(next)===payload(old)&&JSON.parse(payload(next)).catalog.events.length===99);
