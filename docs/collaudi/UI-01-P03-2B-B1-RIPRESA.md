@@ -41,3 +41,11 @@ Restano i collaudi completi obbligatori: browser nativo, salvataggio/caricamento
 La verifica di coerenza intercetta variazioni incompatibili di capacità/danno e gli ingressi generici invalidano la copertura. Non è una barriera contro manipolazioni arbitrarie che falsifichino contemporaneamente anche tutti i dati di provenienza. Le allocazioni per tecnica non dimostrabili rimangono sconosciute.
 
 Nessun monitoraggio GitHub Actions, replay diagnostico storico B/C, consolidamento documentale finale o push. Non avviare Q02, P03.3 o interfaccia prima del successivo incarico.
+
+## Aggiornamento B2 — 2 dicembre 2026
+
+Controlli mirati completati senza modificare i runtime B1: 38 gruppi VM B, 67 controlli browser B, 29 gruppi VM e 57 controlli browser A, 39 controlli browser P02.4C, 26 gruppi VM P02.5 e 5 gruppi PERF-01 brevi PASS. Zero errori JavaScript. Compilazione strict, integrità, pipeline di build, audit sintassi (11 script) e registro TEST-01 PASS.
+
+Il differenziale browser preserva tutti i dati A e operativi; proietta soltanto i campi B e i contenitori nati esclusivamente dai relativi campioni. Verificati IndexedDB, reload, fallimento commit con live/raw invariati, stessa candidata al retry, nessuna duplicazione di recuperi e nuova costruzione successiva. Le fixture sono controllate, non campagne naturali; nella breve fixture browser il RNG resta identico con zero estrazioni Math.random. Le misure e i limiti sono in `UI-01-P03-2B-B2-LOCALE.json`.
+
+Workflow cumulativo aggiornato aggiungendo entrambi i test B, senza eliminare controlli o modificare timeout. Pubblicazione autorizzata con `[cert-full]`; cumulativa e L4 complete affidate a GitHub Actions. Restano da verificare i gate remoti prima della certificazione; consolidamento documentale finale e monitoraggio fuori da questo incarico.

@@ -19,7 +19,7 @@ const c=runtime(next),b=runtime(old);let count=0;
 const check=(name,value)=>{assert.ok(value,name);count++;console.log('PASS',name);};
 const state=r=>JSON.parse(r('JSON.stringify(S)'));
 // Only P03.2A's new optional field is projected. social/feed and every older observation remain.
-function project(s){for(const d of Object.values(s.observations?.protectionStock?.days||{}))for(const r of Object.values(d.regions||{}))delete r.construction;return s;}
+function project(s){s=require('./ui01_p03_2b_projection.cjs').project(s);for(const d of Object.values(s.observations?.protectionStock?.days||{}))for(const r of Object.values(d.regions||{}))delete r.construction;return s;}
 const setup=`S=normalizeSave(baseState('excel'));S.settings.technical=true;S.origin.seen=true;S.origin.activated=true;S.eventLab.enabled=false;S.priorities.costruzione=1;
 const region=S.regions.r1,civil=CivEngine.ensure(region);civil.skills.manualita=50;region.wood=10000;region.material=10000;region.fibers=10000;region.clay=10000;region.stone=10000;
 S.workDirectives.infrastructure=Object.fromEntries(EquipmentEngine.infra.map(k=>[k,k==='ripari'?1:0]));

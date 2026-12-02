@@ -1,0 +1,120 @@
+{
+  "checkpoint": "0249d05396c5d5d19bf79b125efb5803ffdb8647",
+  "scope": "P03.2B B2 targeted local tests; not certification",
+  "runtime_changed_since_b1": false,
+  "tests": {
+    "inventory_vm": 38,
+    "inventory_browser": 67,
+    "p03_2a_vm": 29,
+    "p03_2a_browser": 57,
+    "p02_4c_browser": 39,
+    "p02_5_vm": 26,
+    "perf01_short": 5
+  },
+  "page_errors": [],
+  "browser_measures": {
+    "baseline": [
+      {
+        "day": 11,
+        "rawBytes": 334430,
+        "protectionStockBytes": 5034,
+        "tickWallMs": 76.98
+      },
+      {
+        "day": 12,
+        "rawBytes": 352812,
+        "protectionStockBytes": 10311,
+        "tickWallMs": 54.66
+      },
+      {
+        "day": 13,
+        "rawBytes": 353876,
+        "protectionStockBytes": 10311,
+        "tickWallMs": 38.1
+      },
+      {
+        "day": 14,
+        "rawBytes": 354300,
+        "protectionStockBytes": 10311,
+        "tickWallMs": 42.79
+      },
+      {
+        "day": 15,
+        "rawBytes": 354986,
+        "protectionStockBytes": 10498,
+        "tickWallMs": 40.86
+      },
+      {
+        "day": 16,
+        "rawBytes": 383094,
+        "protectionStockBytes": 15397,
+        "tickWallMs": 50.03
+      },
+      {
+        "rng": {
+          "seed": 19,
+          "calls": 0
+        }
+      }
+    ],
+    "candidate": [
+      {
+        "day": 11,
+        "rawBytes": 334855,
+        "protectionStockBytes": 5326,
+        "tickWallMs": 71.49
+      },
+      {
+        "day": 12,
+        "rawBytes": 353241,
+        "protectionStockBytes": 10603,
+        "tickWallMs": 54.26
+      },
+      {
+        "day": 13,
+        "rawBytes": 354305,
+        "protectionStockBytes": 10603,
+        "tickWallMs": 40.15
+      },
+      {
+        "day": 14,
+        "rawBytes": 354729,
+        "protectionStockBytes": 10603,
+        "tickWallMs": 45.3
+      },
+      {
+        "day": 15,
+        "rawBytes": 355726,
+        "protectionStockBytes": 11101,
+        "tickWallMs": 40.02
+      },
+      {
+        "day": 16,
+        "rawBytes": 384259,
+        "protectionStockBytes": 16292,
+        "tickWallMs": 50.15
+      },
+      {
+        "rng": {
+          "seed": 19,
+          "calls": 0
+        }
+      }
+    ]
+  },
+  "artifact": {
+    "path": "ModularizzazioneFase5/dist/MioCiv_UI01_P03_2B_CANDIDATO.html",
+    "bytes": 3735933,
+    "sha256": "2da626a06286b615e48d5fb40e3c8514d2d2acfe2587b644149cc4b737b99bf5"
+  },
+  "pending": [
+    "GitHub Actions cumulative UI-01 and full L4 gates",
+    "Final documentation consolidation by separate task"
+  ],
+  "limitations": [
+    "Controlled fixtures, not a natural campaign",
+    "Short browser differential has identical RNG state and zero Math.random draws in both paths; historical deterministic replay not repeated",
+    "JSON round-trip is supplemented by native IndexedDB reload, commit failure, rollback and retry in Chromium"
+  ],
+  "test_projection": "Only optional infrastructureInventory and final inventory samples, including containers created solely by B; no social/feed or P03.2A fields excluded"
+}

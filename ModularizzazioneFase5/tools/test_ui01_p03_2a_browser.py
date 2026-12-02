@@ -4,6 +4,7 @@ import json, hashlib, time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from build import compile_html
+from ui01_p03_2b_projection import project as project_b
 ROOT=Path(__file__).resolve().parents[1]
 BASE=(ROOT/'dist/MioCiv_UI01_P02_5_CANDIDATO.html').read_bytes()
 assert hashlib.sha256(BASE).hexdigest()=='636c8eaacd9eaa5dd50583b79187e2a48620a50e11b83c51a1e248b58ef0d144'
@@ -15,7 +16,7 @@ def check(label, condition):
     assert condition,label
     checks.append(label); print('PASS',label,flush=True)
 def operational(s):
-    s=json.loads(json.dumps(s));o=s.get('observations')
+    s=project_b(s);o=s.get('observations')
     if o is not None:
         for day in o.get('protectionStock',{}).get('days',{}).values():
             for region in day.get('regions',{}).values():region.pop('construction',None)

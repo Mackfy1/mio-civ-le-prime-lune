@@ -70,4 +70,15 @@ function strip(s){for(const r of Object.values(s.regions||{}))if(r.civ)delete r.
 const left=runtime(old),right=runtime(next);for(const r of [left,right])r(`S.regions.r1.civ.predatorInterruptions=[];`);
 for(let day=12;day<=16;day++){for(const r of [left,right])r(`S.day=${day};EnvironmentEngine.step(S.environment,S.world,S.day);CivEngine.workRegion(S.regions.r1,'r1',seasons[season()]);`);assert.deepEqual(strip(JSON.parse(right('JSON.stringify(S)'))),JSON.parse(left('JSON.stringify(S)')));}
 check('operational state and all P03.2A fields unchanged in controlled VM replay',true);
-console.log('P03_2B_B1_VM_PASS',n);
+// Targeted B2 longevity fixture: no natural replay or extra game progress.
+a=fresh();a('build()');
+const longevity=a(`(()=>{const samples=[],permanent=JSON.stringify(c.infrastructureInventory),start=performance.now();for(let day=1;day<=818;day++){S.day=day;ProtectionStockObservations.inventory(S,r);ObservationRetention.prune(S);if([359,360,361,818].includes(day))samples.push({day,rows:Object.keys(S.observations.protectionStock.days).length,bytes:new TextEncoder().encode(JSON.stringify(S.observations.protectionStock)).length});}return {samples,ms:performance.now()-start,unchanged:permanent===JSON.stringify(c.infrastructureInventory),count:inv().count};})()`);
+check('continuous 818 final samples bounded to360 with exact permanent stock',longevity.unchanged&&longevity.count===10&&longevity.samples.map(x=>x.rows).join(',')==='359,360,360,360');
+console.log('P03_2B_LONGEVITY',JSON.stringify(longevity));
+a=fresh();a('build();for(let i=0;i<1000;i++)cut(.001)');
+check('1000 native fractional removals retain conservative count and nominal',a(`inv().count===10&&Math.abs(inv().nominal-39)<1e-8&&c.infrastructureInventory.families.ripari.equivalents>9`));
+const {project}=require('./ui01_p03_2b_projection.cjs');
+const example={regions:{r1:{civ:{infrastructureInventory:{version:1},skills:{manualita:50}}}},social:{all:'retained'},feed:['retained'],observations:{protectionStock:{days:{1:{regions:{r1:{inventory:{version:1},construction:{new:1}}}},2:{regions:{r1:{inventory:{version:1}}},operations:[1]},3:{regions:{r1:{}}}}}}};
+const projected=project(example);
+check('B projection preserves A social feed and preexisting empty containers',projected.social.all==='retained'&&projected.feed[0]==='retained'&&projected.regions.r1.civ.skills.manualita===50&&projected.observations.protectionStock.days[1].regions.r1.construction.new===1&&!('regions'in projected.observations.protectionStock.days[2])&&Object.hasOwn(projected.observations.protectionStock.days[3].regions,'r1')&&!!example.regions.r1.civ.infrastructureInventory);
+console.log('P03_2B_VM_PASS',n);

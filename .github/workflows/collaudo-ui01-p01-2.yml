@@ -134,6 +134,13 @@ jobs:
         run: |
           set -o pipefail
           python3 ModularizzazioneFase5/tools/test_ui01_p03_2a_browser.py | tee "$RUNNER_TEMP/ui01-p032a-browser.log"
+      - name: P03.2B patrimonio fisico e differenziale VM
+        working-directory: ModularizzazioneFase5
+        run: node tools/test_ui01_p03_2b_inventory.cjs
+      - name: P03.2B differenziale P03.2A e transazioni IndexedDB
+        run: |
+          set -o pipefail
+          python3 ModularizzazioneFase5/tools/test_ui01_p03_2b_browser.py | tee "$RUNNER_TEMP/ui01-p032b-browser.log"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -154,5 +161,6 @@ jobs:
             ${{ runner.temp }}/ui01-perf01-browser.log
             ${{ runner.temp }}/ui01-p025-browser.log
             ${{ runner.temp }}/ui01-p032a-browser.log
+            ${{ runner.temp }}/ui01-p032b-browser.log
           if-no-files-found: warn
           retention-days: 7
