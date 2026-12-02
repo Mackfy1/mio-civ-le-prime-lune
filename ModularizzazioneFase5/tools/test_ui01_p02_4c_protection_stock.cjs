@@ -18,7 +18,9 @@ function runtime(bytes){
 }
 const b=runtime(old),c=runtime(next);let count=0;
 function check(label,pass){assert.ok(pass,label);count++;console.log('PASS',label);}
-const state=r=>JSON.parse(r('JSON.stringify(S)')),strip=s=>{s=structuredClone(s);if(s.observations){delete s.observations.protectionStock;if(JSON.stringify(s.observations)==='{"version":1,"samples":{}}')delete s.observations;}return s;};
+// P03.2B adds only the authorized physical inventory; retain the historical P02.4C projection.
+const {project:projectInventory}=require('./ui01_p03_2b_projection.cjs');
+const state=r=>JSON.parse(r('JSON.stringify(S)')),strip=s=>{s=projectInventory(s);if(s.observations){delete s.observations.protectionStock;if(JSON.stringify(s.observations)==='{"version":1,"samples":{}}')delete s.observations;}return s;};
 function parity(label){assert.deepEqual(strip(state(c)),state(b));check(label,true);}
 parity('initial state identical');
 check('legacy current stock, no fabricated consuntivo or mutation',c(`(()=>{const a=JSON.stringify(S);return ObservationReader.stock(S,'r1').value.food===S.regions.r1.food&&ObservationReader.protection(S,'r1').status==='missing'&&ObservationReader.fuel(S,'r1').status==='missing'&&JSON.stringify(S)===a})()`));

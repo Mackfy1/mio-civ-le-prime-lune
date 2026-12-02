@@ -190,9 +190,19 @@ with sync_playwright() as pw:
       document.getElementById('regionLabSelect').value=r.id;renderRegionLab();await saveAsync(true);return !!document.getElementById('captureAnimal');}
     """)
     check('comando cattura regionale realmente presente',lab)
+    lab_live=game.evaluate('JSON.stringify(S)');lab_raw=game.evaluate('SaveManager.readRaw()')
     track(delayed=True);game.evaluate("document.getElementById('captureAnimal').click()")
-    check('laboratorio attende la persistenza',page.evaluate('releases.length===1') and game.evaluate('Operations.status().busy'))
+    # Il click avvia un comando asincrono: attendere il confine reale di scrittura,
+    # non presumere che sia gia stato raggiunto al ritorno di evaluate.
+    try:
+        page.wait_for_function('releases.length>0')
+    except Exception:
+        print('SAVE01 LAB staging '+json.dumps({'releases':page.evaluate('releases.length'),'writes':page.evaluate('writes.length'),'operations':page.evaluate('MioCivOperations.status()'),'save':page.evaluate('MioCivSaveManager.status()'),'pageErrors':errors}),flush=True)
+        raise
+    check('laboratorio attende la persistenza',page.evaluate('releases.length===1 && writes.length===0') and game.evaluate('Operations.status().busy'))
+    check('cattura non pubblicata prima della persistenza',game.evaluate('JSON.stringify(S)')==lab_live and game.evaluate('SaveManager.readRaw()')==lab_raw)
     release_one();settled();check('operazione regionale persistita',game.evaluate("JSON.parse(SaveManager.readRaw()).feed[0].title.startsWith('Cattura')"))
+    check('cattura persistita una sola volta',page.evaluate('writes.length===1 && releases.length===0'))
     # Preparatore async naturale/predisposto: niente modifica dell'avvio globale.
     fresh()
     game.evaluate("S.devMode=true;S.devConfiguration={schema:'miociv-dev-profile/1.0',synthetic:true,appliedTo:'new',eventTarget:{schema:'miociv-dev-event-target/1.0',id:'prime-abitazioni-osservazione-ripari',origin:'atlas',status:'pending',preparationMode:'natural'}}")
