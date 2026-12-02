@@ -1,5 +1,7 @@
 # UI-01 P03.3 — Candidata locale, gate aperti
 
+> Rapporto storico delle verifiche locali prima della pubblicazione. Gate remoti successivamente superati su FIX-01: [attestazione definitiva del gate tecnico](UI-01-P03-3-FIX01.md). Le limitazioni dell'ambiente locale restano traccia storica, non stato corrente.
+
 Base documentale: `c4f1be6871d11474542f3fceaa28dab54256feb2`, ramo `candidate/ui-01`. Archivio GitHub verificato (CRC, base HTML SHA-256). Contratto `docs/specifiche/UI-01-P03-3-MANUTENZIONE.md`.
 
 ## Intervento
