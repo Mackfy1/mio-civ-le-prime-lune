@@ -90,6 +90,7 @@ const EquipmentEngine={
   },
   repair(r,c,budget,preview=false){
     this.ensure(c);const result={workUsed:0,capacity:0,capacityByKey:{},woodUsed:0,materialUsed:0};
+    if(!preview&&typeof ProtectionStockObservations!=='undefined')ProtectionStockObservations.construction(S,r,'repair');
     const factor=.25*(.5+clamp(Number(c.skills?.manualita)||0,0,100)/100);
     let available=Math.max(0,budget)*factor;
     for(const key of [...this.infra].sort((a,b)=>(this.setting(c,'repairBuildings',a)||99)-(this.setting(c,'repairBuildings',b)||99))){
@@ -109,6 +110,7 @@ const EquipmentEngine={
         }
         if(type)InfrastructureTechniqueEngine.add(c,{type,technique,capacity});else c.infrastructure[key]+=capacity;
         if(key==='ripari'){c.shelterRecovery.wood+=work*recipe.costW;c.shelterRecovery.material+=work*recipe.costM;}
+        if(typeof ProtectionStockObservations!=='undefined')ProtectionStockObservations.construction(S,r,'repair',key,technique,{capacity,work,labor:work/factor,material:work*recipe.costM,wood:work*recipe.costW,fibers:work*recipe.costF,clay:work*recipe.costC,stone:work*recipe.costS});
         c.infrastructureDamage[key][technique]=Math.max(0,damage-capacity);available-=work;result.workUsed+=work/factor;result.capacity+=capacity;result.capacityByKey[key]=(result.capacityByKey[key]||0)+capacity;
       }
     }
@@ -163,6 +165,7 @@ const EquipmentEngine={
   dismantleShelters(r,c,commonWork){
     this.ensure(c);
     let result={removed:0,workUsed:0,wood:0,material:0};
+    if(typeof ProtectionStockObservations!=='undefined')ProtectionStockObservations.construction(S,r,'dismantling');
     // Smontaggio differito: il lavoro viene realmente sottratto alla produzione.
     // Non restituisce costi storici non registrati, evitando risorse dal nulla.
     const target=Math.min(c.shelterDismantleTarget,c.infrastructure.ripari||0);
@@ -183,6 +186,7 @@ const EquipmentEngine={
       r.wood+=backWood;r.material+=backMaterial;
       const used=removed*capacityWork;
       result={removed,workUsed:used,wood:backWood,material:backMaterial};
+      if(typeof ProtectionStockObservations!=='undefined')ProtectionStockObservations.construction(S,r,'dismantling','ripari','elementary',{capacity:removed,labor:used,recoveredWood:backWood,recoveredMaterial:backMaterial});
       if(!efficient)TechnologyEngine.progress('ripari-durevoli',Math.min(.5,removed*.08));
     }
     if(c.shelterDismantleTarget>c.infrastructure.ripari)c.shelterDismantleTarget=c.infrastructure.ripari;
@@ -213,6 +217,7 @@ const EquipmentEngine={
   },
   craft(r,c,shares,prepared,forageNeed=0,scope='equipment',preview=false,observed=null){
     this.ensure(c);
+    if(!preview&&scope==='construction'&&typeof ProtectionStockObservations!=='undefined')ProtectionStockObservations.construction(S,r,'new');
     const priorityTasks=[],result={equipmentProduction:{},infrastructureWork:{},equipmentStock:{},infrastructureCapacity:{},
       materialUsed:0,woodUsed:0,clayUsed:0,stoneUsed:0,planningSavings:{work:0,material:0,wood:0,fibers:0,clay:0,stone:0},production:0,construction:0,constructionWork:0,artisansUsed:0,
       artisanCapacity:0,conversions:{},conversionWork:0,needInfrastructure:{},workNeededInfrastructure:{},wearLoss:{...prepared.wearLoss}};
@@ -297,6 +302,7 @@ const EquipmentEngine={
           if(lots>0){if(observed)observed.newCapacity[x.key]=(observed.newCapacity[x.key]||0)+increase;c.infrastructure[x.key]+=increase;result.construction+=increase;const type=ConstructionTechniqueEngine.typeForKey(x.key);if(type)InfrastructureTechniqueEngine.add(c,{type,technique:x.technique||'elementary',capacity:increase});}
           if(x.key==='ripari'){c.shelterRecovery.wood+=real*x.costW;c.shelterRecovery.material+=real*x.costM;if(!preview&&lots>0&&!TechnologyEngine.known('ripari-durevoli'))TechnologyEngine.progress('ripari-durevoli',Math.min(.25,increase*.025));}
           const remainingProgress=Math.max(0,sum-lots*workLot);if(progressRow){progressRow[technique]=remainingProgress;c.buildProgress[x.key]=Object.values(progressRow).reduce((n,v)=>n+Math.max(0,Number(v)||0),0);}else c.buildProgress[x.key]=remainingProgress;
+          if(!preview&&(real>0||lots>0)&&typeof ProtectionStockObservations!=='undefined')ProtectionStockObservations.construction(S,r,'new',x.key,technique,{lots,capacity:increase,work:real,labor:real/perWorker,effectiveWork:effectiveReal,material:real*x.costM,wood:real*x.costW,fibers:real*(x.costF||0),clay:real*(x.costC||0),stone:real*(x.costS||0),progressStart:previous,progressEnd:remainingProgress});
           result.infrastructureCapacity[x.key]=c.infrastructure[x.key];
         }
       }
@@ -327,7 +333,7 @@ const EquipmentEngine={
         const budget=availableWork,desired=batch.map(x=>({...x,desired:Math.min(x.capacity,(budget*x.weight/tw)/x.unit.work)}));
         const totals={work:desired.reduce((n,x)=>n+x.desired*x.unit.work,0),clay:desired.reduce((n,x)=>n+x.desired*x.unit.clay,0),wood:desired.reduce((n,x)=>n+x.desired*(x.unit.wood||0),0),fibers:desired.reduce((n,x)=>n+x.desired*x.unit.fibers,0),material:desired.reduce((n,x)=>n+x.desired*(x.unit.material||0),0),stone:desired.reduce((n,x)=>n+x.desired*(x.unit.stone||0),0)};
         const scale=clamp(Math.min(1,totals.work?availableWork/totals.work:1,totals.clay?clay/totals.clay:1,totals.wood?wood/totals.wood:1,totals.fibers?fibers/totals.fibers:1,totals.material?material/totals.material:1,totals.stone?stone/totals.stone:1),0,1);
-        for(const x of desired){const converted=x.desired*scale;if(converted<=1e-9)continue;const u=x.unit,usedWork=converted*u.work,usedClay=converted*u.clay,usedWood=converted*(u.wood||0),usedFibers=converted*u.fibers,usedMaterial=converted*(u.material||0),usedStone=converted*(u.stone||0);if(u.planned&&u.baseCost){const b=u.baseCost;result.planningSavings.work+=Math.max(0,(b.work-u.work)*converted);result.planningSavings.material+=Math.max(0,((b.material||0)-(u.material||0))*converted);result.planningSavings.wood+=Math.max(0,((b.wood||0)-(u.wood||0))*converted);result.planningSavings.fibers+=Math.max(0,((b.fibers||0)-(u.fibers||0))*converted);result.planningSavings.clay+=Math.max(0,((b.clay||0)-(u.clay||0))*converted);result.planningSavings.stone+=Math.max(0,((b.stone||0)-(u.stone||0))*converted);}clay-=usedClay;wood-=usedWood;fibers-=usedFibers;material-=usedMaterial;stone-=usedStone;availableWork-=usedWork;InfrastructureTechniqueEngine.convert(c,{type:x.type,from:x.from,to:x.to,capacity:converted});const ch=ClayEngine.ensure(r);ch.used+=usedClay;ch.usedBy.construction=(Number(ch.usedBy.construction)||0)+usedClay;const fh=FiberEngine.ensure(r);fh.used+=usedFibers;fh.usedBy.infrastructure=(Number(fh.usedBy.infrastructure)||0)+usedFibers;if(usedStone>0){const sh=StoneEngine.ensure(r);sh.used+=usedStone;sh.usedBy[x.type]=(Number(sh.usedBy[x.type])||0)+usedStone;}const key=`${x.type}:${x.from}->${x.to}`;result.conversions[key]=(result.conversions[key]||0)+converted;result.conversionWork+=usedWork;result.clayUsed+=usedClay;result.woodUsed+=usedWood;result.materialUsed+=usedMaterial;result.stoneUsed+=usedStone;result.constructionWork+=usedWork;}
+        for(const x of desired){const converted=x.desired*scale;if(converted<=1e-9)continue;const u=x.unit,usedWork=converted*u.work,usedClay=converted*u.clay,usedWood=converted*(u.wood||0),usedFibers=converted*u.fibers,usedMaterial=converted*(u.material||0),usedStone=converted*(u.stone||0);if(u.planned&&u.baseCost){const b=u.baseCost;result.planningSavings.work+=Math.max(0,(b.work-u.work)*converted);result.planningSavings.material+=Math.max(0,((b.material||0)-(u.material||0))*converted);result.planningSavings.wood+=Math.max(0,((b.wood||0)-(u.wood||0))*converted);result.planningSavings.fibers+=Math.max(0,((b.fibers||0)-(u.fibers||0))*converted);result.planningSavings.clay+=Math.max(0,((b.clay||0)-(u.clay||0))*converted);result.planningSavings.stone+=Math.max(0,((b.stone||0)-(u.stone||0))*converted);}clay-=usedClay;wood-=usedWood;fibers-=usedFibers;material-=usedMaterial;stone-=usedStone;availableWork-=usedWork;InfrastructureTechniqueEngine.convert(c,{type:x.type,from:x.from,to:x.to,capacity:converted});const ch=ClayEngine.ensure(r);ch.used+=usedClay;ch.usedBy.construction=(Number(ch.usedBy.construction)||0)+usedClay;const fh=FiberEngine.ensure(r);fh.used+=usedFibers;fh.usedBy.infrastructure=(Number(fh.usedBy.infrastructure)||0)+usedFibers;if(usedStone>0){const sh=StoneEngine.ensure(r);sh.used+=usedStone;sh.usedBy[x.type]=(Number(sh.usedBy[x.type])||0)+usedStone;}if(!preview&&typeof ProtectionStockObservations!=='undefined')ProtectionStockObservations.construction(S,r,'conversion',x.type==='housing'?'abitazioni':x.type==='storage'?'stoccaggio':'contenimento',x.from+'->'+x.to,{capacity:converted,work:usedWork,labor:usedWork/perWorker,material:usedMaterial,wood:usedWood,fibers:usedFibers,clay:usedClay,stone:usedStone});const key=`${x.type}:${x.from}->${x.to}`;result.conversions[key]=(result.conversions[key]||0)+converted;result.conversionWork+=usedWork;result.clayUsed+=usedClay;result.woodUsed+=usedWood;result.materialUsed+=usedMaterial;result.stoneUsed+=usedStone;result.constructionWork+=usedWork;}
       }
     }
     r.material=material;r.animalMaterial=animal;r.wood=wood;r.fibers=fibers;r.clay=clay;r.stone=stone;

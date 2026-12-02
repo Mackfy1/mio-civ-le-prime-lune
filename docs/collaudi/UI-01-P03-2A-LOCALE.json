@@ -1,0 +1,276 @@
+{
+  "vm": [
+    {
+      "test": "test_ui01_p01_2_readonly.cjs.log",
+      "count": null,
+      "passLines": 10
+    },
+    {
+      "test": "test_ui01_p01_3_pause.cjs.log",
+      "count": null,
+      "passLines": 11
+    },
+    {
+      "test": "test_ui01_p01_4_router.cjs.log",
+      "count": null,
+      "passLines": 11
+    },
+    {
+      "test": "test_ui01_p01_5a_layout.cjs.log",
+      "count": null,
+      "passLines": 7
+    },
+    {
+      "test": "test_ui01_p01_5b_overview.cjs.log",
+      "count": null,
+      "passLines": 7
+    },
+    {
+      "test": "test_ui01_p01_readonly.cjs.log",
+      "count": null,
+      "passLines": 15
+    },
+    {
+      "test": "test_ui01_p02_2_observations.cjs.log",
+      "count": null,
+      "passLines": 20
+    },
+    {
+      "test": "test_ui01_p02_3_nutrition_health.cjs.log",
+      "count": null,
+      "passLines": 16
+    },
+    {
+      "test": "test_ui01_p02_4a_demography.cjs.log",
+      "count": null,
+      "passLines": 16
+    },
+    {
+      "test": "test_ui01_p02_4b_work_life.cjs.log",
+      "count": 13,
+      "passLines": 13
+    },
+    {
+      "test": "test_ui01_p02_4c_perf01.cjs.log",
+      "count": 8,
+      "passLines": 8
+    },
+    {
+      "test": "test_ui01_p02_4c_protection_stock.cjs.log",
+      "count": 16,
+      "passLines": 16
+    },
+    {
+      "test": "test_ui01_p02_5_history.cjs.log",
+      "count": 26,
+      "passLines": 26
+    },
+    {
+      "test": "test_ui01_p03_2a_construction.cjs.log",
+      "count": 29,
+      "passLines": 29
+    }
+  ],
+  "browser": [
+    {
+      "test": "test_ui01_p01_2_browser.py.log",
+      "count": 8,
+      "errors": []
+    },
+    {
+      "test": "test_ui01_p01_3_browser.py.log",
+      "count": 8,
+      "errors": []
+    },
+    {
+      "test": "test_ui01_p01_4_browser.py.log",
+      "count": 24,
+      "errors": []
+    },
+    {
+      "test": "test_ui01_p01_5a_browser.py.log",
+      "count": 121,
+      "errors": []
+    },
+    {
+      "test": "test_ui01_p01_5b_browser.py.log",
+      "count": 77,
+      "errors": []
+    },
+    {
+      "test": "test_ui01_p01_5c_browser.py.log",
+      "count": 127,
+      "errors": []
+    },
+    {
+      "test": "test_ui01_p02_2_browser.py.log",
+      "count": 12,
+      "errors": []
+    },
+    {
+      "test": "test_ui01_p02_3_browser.py.log",
+      "count": 27,
+      "errors": []
+    },
+    {
+      "test": "test_ui01_p02_4a_browser.py.log",
+      "count": 30,
+      "errors": []
+    },
+    {
+      "test": "test_ui01_p02_4b_browser.py.log",
+      "count": 37,
+      "errors": []
+    },
+    {
+      "test": "test_ui01_p02_4c_browser.py.log",
+      "count": 39,
+      "errors": []
+    },
+    {
+      "test": "test_ui01_p02_4c_perf01_browser.py.log",
+      "count": 15,
+      "errors": []
+    },
+    {
+      "test": "test_ui01_p02_5_browser.py.log",
+      "count": 33,
+      "errors": []
+    },
+    {
+      "test": "test_ui01_p03_2a_browser.py.log",
+      "count": 57,
+      "errors": []
+    }
+  ],
+  "artifact_sha256": "3aeaec9b6aac7dad170d5096a7b3a74756f59e7cd1bf2442c0de3a1151fa8acf",
+  "new_VM_groups": 29,
+  "new_browser_checks": 57,
+  "old_suites_note": "Cumulativa precedente eseguita; nuovi test rieseguiti dopo gli ultimi interventi pertinenti.",
+  "VM_measures": {
+    "sizes": [
+      {
+        "day": 1,
+        "bytes": 311720,
+        "accountingBytes": 333,
+        "days": 1
+      },
+      {
+        "day": 359,
+        "bytes": 434008,
+        "accountingBytes": 122567,
+        "days": 359
+      },
+      {
+        "day": 360,
+        "bytes": 434350,
+        "accountingBytes": 122909,
+        "days": 360
+      },
+      {
+        "day": 361,
+        "bytes": 434381,
+        "accountingBytes": 122940,
+        "days": 360
+      },
+      {
+        "day": 818,
+        "bytes": 434284,
+        "accountingBytes": 122688,
+        "days": 360
+      }
+    ],
+    "recordingLoopMs": 543.6383000000005,
+    "maxDawnMs": 10.51680000000033
+  },
+  "browser_measures": {
+    "baseline": [
+      {
+        "day": 11,
+        "rawBytes": 334041,
+        "protectionStockBytes": 4645,
+        "tickWallMs": 81.1
+      },
+      {
+        "day": 12,
+        "rawBytes": 352162,
+        "protectionStockBytes": 9661,
+        "tickWallMs": 57.92
+      },
+      {
+        "day": 13,
+        "rawBytes": 353226,
+        "protectionStockBytes": 9661,
+        "tickWallMs": 42.35
+      },
+      {
+        "day": 14,
+        "rawBytes": 353650,
+        "protectionStockBytes": 9661,
+        "tickWallMs": 36.78
+      },
+      {
+        "day": 15,
+        "rawBytes": 354336,
+        "protectionStockBytes": 9848,
+        "tickWallMs": 54.89
+      },
+      {
+        "day": 16,
+        "rawBytes": 382075,
+        "protectionStockBytes": 14378,
+        "tickWallMs": 54.15
+      },
+      {
+        "rng": {
+          "seed": 19,
+          "calls": 0
+        }
+      }
+    ],
+    "candidate": [
+      {
+        "day": 11,
+        "rawBytes": 334430,
+        "protectionStockBytes": 5034,
+        "tickWallMs": 75.97
+      },
+      {
+        "day": 12,
+        "rawBytes": 352812,
+        "protectionStockBytes": 10311,
+        "tickWallMs": 54.95
+      },
+      {
+        "day": 13,
+        "rawBytes": 353876,
+        "protectionStockBytes": 10311,
+        "tickWallMs": 41.4
+      },
+      {
+        "day": 14,
+        "rawBytes": 354300,
+        "protectionStockBytes": 10311,
+        "tickWallMs": 46.77
+      },
+      {
+        "day": 15,
+        "rawBytes": 354986,
+        "protectionStockBytes": 10498,
+        "tickWallMs": 41.93
+      },
+      {
+        "day": 16,
+        "rawBytes": 383094,
+        "protectionStockBytes": 15397,
+        "tickWallMs": 52.13
+      },
+      {
+        "rng": {
+          "seed": 19,
+          "calls": 0
+        }
+      }
+    ]
+  }
+}

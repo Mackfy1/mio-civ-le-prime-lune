@@ -127,6 +127,13 @@ jobs:
         run: |
           set -o pipefail
           python3 ModularizzazioneFase5/tools/test_ui01_p02_5_browser.py | tee "$RUNNER_TEMP/ui01-p025-browser.log"
+      - name: P03.2A produttori contabilità e differenziale VM
+        working-directory: ModularizzazioneFase5
+        run: node tools/test_ui01_p03_2a_construction.cjs
+      - name: P03.2A differenziale browser e retry IndexedDB
+        run: |
+          set -o pipefail
+          python3 ModularizzazioneFase5/tools/test_ui01_p03_2a_browser.py | tee "$RUNNER_TEMP/ui01-p032a-browser.log"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -146,5 +153,6 @@ jobs:
             ${{ runner.temp }}/ui01-p024c-browser.log
             ${{ runner.temp }}/ui01-perf01-browser.log
             ${{ runner.temp }}/ui01-p025-browser.log
+            ${{ runner.temp }}/ui01-p032a-browser.log
           if-no-files-found: warn
           retention-days: 7

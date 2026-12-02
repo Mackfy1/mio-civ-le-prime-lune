@@ -7377,7 +7377,7 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "aaf8644af437bfb89f603a5b9a00e1e30b4ffa5794fbd824c2d7dc76eb0d7f67",
+      "source_sha256": "e663123281496e2c6404075127137eb48e284b80639df0e490fdec0bcaa987ab",
       "static_evidence": {
         "literal_dependency_candidates": [
           "ModularizzazioneFase5/experimental/save01c1/manifest.json",
@@ -7434,7 +7434,7 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "496902ac8f3cb70e22c8cf2786cd6091d6bcbff7f20d865bd1663e278726ef2b",
+      "source_sha256": "6fffa68275c2a8e7c8b001013eb5eb29cbdc2fe21e66ce0a41b1b8cc81b2ea9f",
       "static_evidence": {
         "literal_dependency_candidates": [],
         "local_import_candidates": [
@@ -7552,7 +7552,7 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "477bce4c3a108a06f5bba2436a0317c28f51e5eca71ebc5ac20cf0bd2f5513e7",
+      "source_sha256": "cd85f1bc59138c60ca45a4b5cef8b3469b302b872bbee4bacda39bbf5705c92a",
       "static_evidence": {
         "literal_dependency_candidates": [],
         "local_import_candidates": [
@@ -7615,7 +7615,7 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "f1dbeac2f9d676246d9673aea9043ec9845389abc82cf5df6135c71a690dee6f",
+      "source_sha256": "b97cde738ae8f56c0bd021b10eb2ed45661d05cda43f0a96816a2e7228687b2a",
       "static_evidence": {
         "literal_dependency_candidates": [
           "ModularizzazioneFase5/experimental/save01c1/manifest.json",
@@ -10639,6 +10639,60 @@
         "compiled_candidate_signal": true,
         "python_syntax_error": null
       }
+    },
+    {
+      "id": "fase5.test_ui01_p03_2a_construction",
+      "path": "ModularizzazioneFase5/tools/test_ui01_p03_2a_construction.cjs",
+      "domain": "fase5",
+      "scope_hint": "test_ui01_p03_2a_construction",
+      "scope_status": "implemented_pending_ci",
+      "command": null,
+      "workflow_commands": [],
+      "browser": false,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_ui01_p03_2a_construction.cjs"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false,
+      "source_sha256": "897ed62210cd264d73f1ea6281f33a3c69302e812863812ac39672b2fca61c28",
+      "static_evidence": {},
+      "workflow_evidence": []
+    },
+    {
+      "id": "fase5.test_ui01_p03_2a_browser",
+      "path": "ModularizzazioneFase5/tools/test_ui01_p03_2a_browser.py",
+      "domain": "fase5",
+      "scope_hint": "test_ui01_p03_2a_browser",
+      "scope_status": "implemented_pending_ci",
+      "command": null,
+      "workflow_commands": [],
+      "browser": true,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_ui01_p03_2a_browser.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**",
+          "Strumenti/LaboratorioRicerca/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false,
+      "source_sha256": "92ed31954f50ed68a7e25014ffe0b7333cb876e886a6784c8fdd854f05137ca2",
+      "static_evidence": {},
+      "workflow_evidence": []
     }
   ],
   "workflows": [

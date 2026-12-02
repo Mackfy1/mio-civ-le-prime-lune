@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""P03.2A differential: protection, stocks, cargo and native SAVE-01 retry."""
+import json, hashlib, time
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+from build import compile_html
+ROOT=Path(__file__).resolve().parents[1]
+BASE=(ROOT/'dist/MioCiv_UI01_P02_5_CANDIDATO.html').read_bytes()
+assert hashlib.sha256(BASE).hexdigest()=='636c8eaacd9eaa5dd50583b79187e2a48620a50e11b83c51a1e248b58ef0d144'
+manifest,HTML=compile_html()
+assert hashlib.sha256(HTML).hexdigest()==manifest['release_sha256']
+assert HTML==(ROOT/manifest['output']).read_bytes()
+checks=[]; errors=[]
+def check(label, condition):
+    assert condition,label
+    checks.append(label); print('PASS',label,flush=True)
+def operational(s):
+    s=json.loads(json.dumps(s));o=s.get('observations')
+    if o is not None:
+        for day in o.get('protectionStock',{}).get('days',{}).values():
+            for region in day.get('regions',{}).values():region.pop('construction',None)
+        if o=={'version':1,'samples':{}}:s.pop('observations')
+    return s
+READY='window.MioCivShell?.status().gameReady && MioCivShell.status().editorReady && !MioCivOperations.status().busy'
+with sync_playwright() as pw:
+    browser=pw.chromium.launch(headless=True)
+    def run(data,candidate,initial=None):
+        context=browser.new_context()
+        context.route('**/*',lambda r:r.fulfill(body=data,content_type='text/html') if r.request.url=='http://127.0.0.1/ui024c' else r.abort())
+        page=context.new_page();page.on('pageerror',lambda e:errors.append(str(e)));page.on('dialog',lambda d:d.accept())
+        page.set_default_timeout(30000);page.goto('http://127.0.0.1/ui024c',wait_until='commit');page.wait_for_function(READY)
+        game=page.frame(name='gameFrame')
+        game.evaluate('''async initial=>{
+          pause();const catalogs={events:structuredClone(S.unifiedCatalog),technologies:structuredClone(S.technologyCatalog)};
+          S=baseState('excel');S.speed=0;S.unifiedCatalog=catalogs.events;S.technologyCatalog=catalogs.technologies;S=normalizeSave(S);S.origin.seen=true;S.origin.activated=true;
+          ui.selected='r1';ui.modal=null;ui.reportOpen=false;ui.previousSpeed=null;ui.resumeOnClose=false;
+          mainMenuHide();closeModal();
+          for(let d=S.day+1;d<=10;d++)EnvironmentEngine.step(S.environment,S.world,d);
+          S.day=10;S.morale=20;S.regions.r1.civ.morale=20;S.eventLab={enabled:false,ledger:{}};
+          S.unifiedCatalog.events=S.unifiedCatalog.events.filter(e=>e.triggerSource==='community.warning.fragile-morale');
+          S.settings.technical=true;
+          S.priorities=Object.fromEntries(WORK_NAMES.map(k=>[k,['raccolta','costruzione'].includes(k)?1:0]));
+          const r=S.regions.r1;r.foodLots=[];FoodLotEngine.add(r,'gathering','seedsGrains',2000);FoodLotEngine.sync(r);r.wood=50;r.material=50;r.fibers=10;
+          r.civ.infrastructure.ripari=2;r.civ.shelterRecovery={wood:.4,material:.2};r.civ.clothing.rudimentary=12;r.protectedFood=20;S.policy='stagionale';
+          r.civ.predatorInterruptions=[{activity:'raccolta',factor:.5,from:11,until:11,species:'Lupo'}];
+          if(initial)S=initial;
+          window.ui03Rng={seed:19,calls:0};Math.random=()=>{ui03Rng.seed=(Math.imul(ui03Rng.seed,1664525)+1013904223)>>>0;ui03Rng.calls++;return ui03Rng.seed/4294967296;};
+          if(!await saveAsync(true))throw Error('fixture save');renderAll();
+        }''',initial)
+        start=json.loads(game.evaluate('JSON.stringify(S)'))
+        if True:check('legacy current stock, no fictitious regional dawn',game.evaluate("ObservationReader.stock(S,'r1').value.food===S.regions.r1.food && ObservationReader.fuel(S,'r1').status==='missing' && ObservationReader.protection(S,'r1').status==='missing' && !Object.hasOwn(S,'observations')"))
+        measures=[]; snapshots=[]
+        def dawn():
+            old=game.evaluate('S.day');t=time.perf_counter();game.evaluate('async()=>await tickAsync()');elapsed=(time.perf_counter()-t)*1000
+            check(('candidate' if candidate else 'checkpoint')+f' real dawn {old+1}',game.evaluate('S.day')==old+1 and not game.evaluate('SaveManager.status().blocked'))
+            measures.append(game.evaluate('''()=>({day:S.day,rawBytes:new TextEncoder().encode(SaveManager.readRaw()).length,protectionStockBytes:S.observations?.protectionStock?new TextEncoder().encode(JSON.stringify(S.observations.protectionStock)).length:0})''') | {'tickWallMs':round(elapsed,2)})
+            snapshots.append((json.loads(game.evaluate('JSON.stringify(S)')),json.loads(game.evaluate('SaveManager.readRaw()'))))
+        dawn()
+        if True:
+            check('housing and clothing model coverage reconciled at actual exposure',game.evaluate('''()=>{const v=ObservationReader.protection(S,'r1').value,l=S.regions.r1.civ.last;return v&&Math.abs(Object.values(v.housing).reduce((n,x)=>n+x.modelCovered,0)+v.uncovered-v.population)<1e-8&&Math.abs(v.clothing.covered+v.clothing.uncovered-v.population)<1e-8&&v.thermal.rateApplied===l.coldExposure.rate&&v.thermal.debtAfterFuel===S.regions.r1.civ.coldExposureDebt}'''))
+            check('domestic fuel and production wood balance reconcile',game.evaluate('''()=>{const v=ObservationReader.fuel(S,'r1').value,f=S.regions.r1.civ.last.fuel,w=v.woodBalance;return v.requested===f.requested&&v.consumed===f.consumed&&v.deficit===f.deficit&&Math.abs(v.requested-v.consumed-v.deficit)<1e-8&&Math.abs(w.opening+w.gathered+w.entries.reduce((n,e)=>n+e[2]-e[1],0)-w.closing)<1e-5&&Math.abs(v.reservation.initial+v.reservation.added-v.reservation.released)<1e-8}'''))
+            check('stock, physical storage and food loss reconciled, phase distinct',game.evaluate('''()=>{const v=ObservationReader.stock(S,'r1',11).value,l=S.regions.r1.civ.lastStorage,f=v.food;return v.storage.capacity===l.capacity&&v.storage.foodCovered===l.foodProtected&&v.reserve.afterDecay===S.regions.r1.protectedFood&&v.storage.foodCovered+v.storage.forageCovered<=v.storage.capacity+1e-8&&Math.abs(f.beforeTreatment-f.afterTreatment-f.treatment.loss)<1e-7&&Math.abs(f.afterTreatment-f.decay.discarded-v.closing.food)<1e-7&&v.postWork.closing.food===S.regions.r1.food}'''))
+            check('capacity and damage distinct, producer construction and territorial phase',game.evaluate('''()=>{const v=ObservationReader.infrastructure(S,'r1',11).value;return v.housingWear.ripari>0&&v.atWorkEnd.damage.ripari>0&&v.territorialWear.after.capacity.ripari===S.regions.r1.civ.infrastructure.ripari&&Object.values(v.newCapacity).every(x=>x>0)}'''))
+            check('ordinary and DEV do not expose internal coefficients; tech independent',game.evaluate('''()=>{const old=S.settings.technical,dev=S.devMode;try{for(const d of [false,true]){S.devMode=d;S.settings.technical=false;if('thermal'in ObservationReader.protection(S,'r1').value||'woodBalance'in ObservationReader.fuel(S,'r1').value||'technique'in ObservationReader.infrastructure(S,'r1',11).value.atWorkEnd)return false;S.settings.technical=true;if(!('thermal'in ObservationReader.protection(S,'r1').value))return false;}return true;}finally{S.settings.technical=old;S.devMode=dev}}'''))
+        # Ordinary producer in an authorized transaction, outside dawn.
+        game.evaluate("async()=>await OrdinaryCommands.run('collaudo-riserva',function*(){StockEngine.releaseExact(S.regions.r1,5);return yield {state:S,operation:'save'};})")
+        if True:check('actual reserve release outside dawn without increasing stock',game.evaluate("ObservationReader.stockMovements(S,'r1').value.some(x=>x.kind==='reserve-release-exact'&&x.detail.food===5)"))
+        # Prepare a relocation; actual departure happens in the canonical tick after local work.
+        if candidate:
+            check('construction producer record and pure history reader',game.evaluate('''()=>{const before=JSON.stringify(S),v=ObservationReader.construction(S,'r1',11),h=ObservationHistory.daily(S,'construction','r1',11);return v.status==='measured'&&v.value.version===1&&v.value.coverage==='producer_only'&&h.status==='measured'&&Object.values(v.value.new).every(x=>Number.isSafeInteger(x.lots))&&before===JSON.stringify(S)}'''))
+        game.evaluate("ui.selected='r1';showRelocateCamp()")
+        game.locator('#relocateTo').select_option('r2')
+        game.locator('#relocatePrepMode').select_option('essential')
+        cargo_food=game.locator('[data-cargo="food"]')
+        cargo_food.fill('160')
+        assert cargo_food.input_value()=='160','requested food cargo must be entered'
+        game.locator('#confirmRelocate').click();game.wait_for_function('!parent.MioCivOperations.status().busy')
+        check(('candidate' if candidate else 'checkpoint')+' prepared order, no premature departure',game.evaluate('S.regions.r1.pop>0&&S.regions.r1.civ.shelterRelocation?.mode==="essential"&&S.regions.r1.civ.shelterRelocation.cargo.food===160&&S.migrations.length===0'))
+        for _ in range(10):
+            if game.evaluate('S.migrations.length>0'):break
+            dawn()
+        check(('candidate' if candidate else 'checkpoint')+' same-dawn actual abandonment',game.evaluate('S.regions.r1.pop===0&&S.migrations.length===1&&S.regions.r1.civ.last.lastAlba===S.day'))
+        if True:
+            check('abandoned regional consuntivo preserved and hidden; actual cargo recorded',game.evaluate('''()=>{const x=S.observations.protectionStock.days[S.day].regions.r1,m=ObservationReader.stockMovements(S).value;return x.fuel&&x.protection&&x.stock&&x.infrastructure.dismantled>0&&m.some(y=>y.kind==='relocation-departure'&&y.cargo.food===S.migrations[0].cargo.food)&&ObservationReader.stock(S,'r1',S.day).status==='hidden'&&ObservationReader.fuel(S,'r1').status==='hidden'&&ObservationReader.stock(S).value.inhabitedFood===0}'''))
+        target=game.evaluate('S.migrations[0].end');assert target<=game.evaluate('S.day')+30
+        while game.evaluate('S.day')<=target:dawn()
+        check(('candidate' if candidate else 'checkpoint')+' arrival and destination working',game.evaluate('S.migrations.length===0&&S.regions.r2.pop>0&&S.regions.r2.civ.last.lastAlba===S.day'))
+        end=json.loads(game.evaluate('JSON.stringify(S)'));raw=json.loads(game.evaluate('SaveManager.readRaw()'))
+        if True:
+            check('destination protection and stock observed; no fabricated origin while travelling',game.evaluate("ObservationReader.fuel(S,'r2').status==='measured'&&ObservationReader.stock(S,'r2',S.day).status==='measured'&&!S.observations.protectionStock.days[S.day].regions?.r1"))
+            check('actual arrival cargo and origin not in inhabited stock',game.evaluate('''()=>{const rows=Object.values(S.observations.protectionStock.days).flatMap(d=>d.operations||[]),depart=rows.find(x=>x.kind==='relocation-departure'),arrive=rows.find(x=>x.kind==='relocation-arrival');const a=ObservationReader.stock(S).value;return depart&&arrive&&arrive.cargo.food<=depart.cargo.food&&a.inhabitedFood===S.regions.r2.food&&a.possessedFood>=a.inhabitedFood}'''))
+            check('all prior registries survive',game.evaluate("!!S.observations.workLife&&!!S.observations.nutritionHealth&&!!S.observations.demography&&!!S.observations.samples"))
+            check('pure repeated readers do not change state or raw',game.evaluate('''()=>{const before=JSON.stringify(S),raw=SaveManager.readRaw();for(let i=0;i<20;i++)for(const r of ['global','r1','r2','unknown']){ObservationReader.stock(S,r);ObservationReader.stock(S,r,11);ObservationReader.fuel(S,r);ObservationReader.protection(S,r);ObservationReader.infrastructure(S,r);ObservationReader.infrastructure(S,r,11);ObservationReader.stockMovements(S,r);}return before===JSON.stringify(S)&&raw===SaveManager.readRaw()}'''))
+            rng=game.evaluate('ui03Rng')
+            expected=game.evaluate('JSON.stringify(S.observations)');page.reload(wait_until='commit');page.wait_for_function(READY);game=page.frame(name='gameFrame')
+            game.evaluate('rng=>{window.ui03Rng=rng;Math.random=()=>{ui03Rng.seed=(Math.imul(ui03Rng.seed,1664525)+1013904223)>>>0;ui03Rng.calls++;return ui03Rng.seed/4294967296;};}',rng)
+            check('native IndexedDB reload preserves all observational registries',game.evaluate("e=>JSON.stringify(S.observations)===e&&JSON.stringify(JSON.parse(SaveManager.readRaw()).observations)===e&&SaveManager.status().backend==='indexedDB'",expected))
+            game.evaluate('pause();closeModal()')
+            live=game.evaluate('JSON.stringify(S)');day=game.evaluate('S.day')
+            page.evaluate("""()=>{const b=MioCivSaveManager.backend();MioCivSaveManager.useAsyncAdapter({read:async k=>await b.read(k),write:async()=>{throw new DOMException('P02.4C controlled write failure','QuotaExceededError')}})}""")
+            game.evaluate('async()=>await tickAsync()');page.wait_for_function('MioCivSaveManager.status().blocked && !MioCivOperations.status().busy')
+            check('failed dawn leaves live observations and day unchanged',game.evaluate('JSON.stringify(S)')==live and game.evaluate('S.day')==day)
+            emergency=game.evaluate('JSON.stringify(JSON.parse(SaveManager.emergency().raw).observations)')
+            page.evaluate('MioCivSaveManager.useAsyncAdapter(null)');game.locator('[data-save-retry]').click();page.wait_for_function('!MioCivSaveManager.status().blocked && !MioCivOperations.status().busy')
+            check('retry publishes same dawn once',game.evaluate('JSON.stringify(S.observations)')==emergency and game.evaluate('S.day')==day+1 and game.evaluate("ObservationReader.fuel(S,'r2').status==='measured'"))
+            check('retry persists exact observation registry',game.evaluate('JSON.stringify(JSON.parse(SaveManager.readRaw()).observations)===JSON.stringify(S.observations)'))
+        snapshots.append((json.loads(game.evaluate('JSON.stringify(S)')),json.loads(game.evaluate('SaveManager.readRaw()'))))
+        measures.append({'rng':game.evaluate('ui03Rng')})
+        context.close();return start,end,raw,measures,snapshots
+    baseline=run(BASE,False);candidate=run(HTML,True,baseline[0]);
+    check('identical initial fixture',baseline[0]==candidate[0])
+    check('all dawn snapshots identical excluding only P03.2A construction flows',len(baseline[4])==len(candidate[4]) and all(operational(a)==operational(c) and operational(b)==operational(d) for (a,b),(c,d) in zip(baseline[4],candidate[4])))
+    check('same operational state including all previous registries',operational(baseline[1])==operational(candidate[1]))
+    check('same persisted state including all previous registries',operational(baseline[2])==operational(candidate[2]))
+    check('same PRNG seed and draw count across reload/retry',baseline[3][-1]==candidate[3][-1])
+    check('no uncaught browser errors',not errors)
+    print('P03_2A_BROWSER_PAYLOAD',json.dumps({'baseline':baseline[3],'candidate':candidate[3]}),flush=True);browser.close()
+print(json.dumps({'count':len(checks),'checks':checks,'pageErrors':errors},ensure_ascii=False))

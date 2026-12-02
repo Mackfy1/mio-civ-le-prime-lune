@@ -18,8 +18,9 @@ function runtime(bytes){
 }
 const b=runtime(old),c=runtime(next);let count=0;
 function check(label,pass){assert.ok(pass,label);count++;console.log('PASS',label);}
-const state=r=>r('JSON.stringify(S)');
-function parity(label){assert.equal(state(c),state(b),label);check(label,true);}
+const {project}=require('./ui01_p03_2a_projection.cjs');
+const state=r=>JSON.stringify(project(JSON.parse(r('JSON.stringify(S)'))));
+function parity(label){assert.deepEqual(JSON.parse(state(c)),JSON.parse(state(b)),label);check(label,true);}
 parity('identical full initial state');
 check('legacy missing not zero; current is separate; no registry creation',c(`(()=>{const raw=JSON.stringify(S),h=ObservationHistory.daily(S,'food.humanWithdrawal','r1',11);return h.status==='missing'&&h.value===null&&ObservationHistory.daily(S,'population.total','global',11).status==='missing'&&ObservationReader.read('population.total',S).value===40&&raw===JSON.stringify(S)&&!Object.hasOwn(S,'observations')})()`));
 for(const r of [b,c])r(`S.regions.r1.wood=0;S.regions.r1.protectedFood=20;S.policy='stagionale';CivEngine.workRegion(S.regions.r1,'r1','Inverno');S.morale=CivEngine.worldMorale();WorkLifeObservations.finalMorale(S);DemographyObservations.capture(S);`);

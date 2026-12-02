@@ -4,6 +4,7 @@ import json, hashlib, time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from build import compile_html
+from ui01_p03_2a_projection import project
 ROOT=Path(__file__).resolve().parents[1]
 BASE=(ROOT/'dist/MioCiv_UI01_P02_4C_PERF01_CANDIDATO.html').read_bytes()
 assert hashlib.sha256(BASE).hexdigest()=='494bfe23c5aed3ae83a24567c8b17a0e1ed9d746bd7bc0de75a92ce782ccf944'
@@ -85,8 +86,8 @@ with sync_playwright() as pw:
         context.close();return start,end,raw,measures,snapshots
     baseline=run(BASE,False);candidate=run(HTML,True,baseline[0]);
     check('identical initial fixture',baseline[0]==candidate[0])
-    check('all dawn snapshots identical without excluding any field',baseline[4]==candidate[4])
-    check('entire live and raw states identical',baseline[1]==candidate[1] and baseline[2]==candidate[2])
+    check('all dawn snapshots identical excluding only authorized P03.2A construction flows',len(baseline[4])==len(candidate[4]) and all(project(a)==project(c) and project(b)==project(d) for (a,b),(c,d) in zip(baseline[4],candidate[4])))
+    check('entire live and raw states identical',project(baseline[1])==project(candidate[1]) and project(baseline[2])==project(candidate[2]))
     check('no uncaught browser errors',not errors)
     print('P02_5_BROWSER_PAYLOAD',json.dumps({'baseline':baseline[3],'candidate':candidate[3]}),flush=True);browser.close()
 print(json.dumps({'count':len(checks),'checks':checks,'pageErrors':errors},ensure_ascii=False))

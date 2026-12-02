@@ -1,5 +1,8 @@
 # Architettura — Mio Civ — Le Prime Lune
 
+**UI-01 P03.2A — implementazione candidata, 2 dicembre 2026.** Contabilità dei lotti effettivi nei produttori nativi, separata da riparazioni/conversioni/smontaggi, nel registro protectionStock con finestra 360 albe. Nessun inventario fisico o default di manutenzione nuovo. Verifiche locali e limiti in [UI-01-P03-2A](../docs/collaudi/UI-01-P03-2A.md); gate cumulativa UI-01 e L4 da verificare prima della certificazione. Main protetto.
+
+
 ## Release STEP12 consolidata — 3 novembre 2026
 
 La distribuzione è `Gioco/MioCiv_Le_Prime_Lune_STEP12_Consolidato_DEFINITIVO_2026-11-03.html`, SHA-256 `bcf88e274eaa13a86a6e21b7da377c7bc04d242c9f6bb7b9961c407cc2982923`, 3.099.403 byte. Origine `be6bfc85c9e754f189f98b451e9d0e457eff5c93`. Build dai 282 frammenti Fase 5 identica alla candidata collaudata. Il manifest alla radice identifica il prodotto distribuito. Il manifest Fase 5 identifica anche l'output di verifica in dist e la baseline storica.

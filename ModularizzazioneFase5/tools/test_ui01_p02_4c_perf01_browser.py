@@ -4,6 +4,7 @@ import json, hashlib, time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from build import compile_html
+from ui01_p03_2a_projection import project as project_construction
 ROOT=Path(__file__).resolve().parents[1]
 BASE=(ROOT/'dist/MioCiv_UI01_P02_4C_CANDIDATO.html').read_bytes()
 assert hashlib.sha256(BASE).hexdigest()=='91b91b95191ff58725eface3f8df30235936477db61b5e0b63c8c9ac833f289a'
@@ -112,7 +113,7 @@ with sync_playwright() as pw:
         context.close();return start,snapshots,measures
     baseline=run(BASE,False);candidate=run(HTML,True,baseline[0]);
     check('identical initial saved fixture',baseline[0]==candidate[0])
-    check('entire live and raw equal after independently projecting retention',len(baseline[1])==len(candidate[1])==1 and all(equal_with_path(projected(a),c) and equal_with_path(projected(b),d) for (a,b),(c,d) in zip(baseline[1],candidate[1])))
+    check('entire live and raw equal after independently projecting retention',len(baseline[1])==len(candidate[1])==1 and all(equal_with_path(project_construction(projected(a)),project_construction(c)) and equal_with_path(project_construction(projected(b)),project_construction(d)) for (a,b),(c,d) in zip(baseline[1],candidate[1])))
     check('no uncaught browser errors',not errors)
     print('PERF01_BROWSER_BOUNDARY',json.dumps({'baseline':baseline[2],'candidate':candidate[2]}),flush=True);browser.close()
 print(json.dumps({'count':len(checks),'checks':checks,'pageErrors':errors},ensure_ascii=False))
