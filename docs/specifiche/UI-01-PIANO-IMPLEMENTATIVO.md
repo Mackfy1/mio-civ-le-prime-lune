@@ -72,6 +72,12 @@ Sequenza P01 → P02 → P03 → P04 → P05 → P06. Le responsabilità trasver
 - Fixture, verifiche e manuale: Costruzione con/ senza materiali, priorità 0 e inherit, riparazione parziale/assenza lavoro, conversioni, ripari smontati, migrazione completa, degrado disabitato e rioccupazione. Manuale: dettaglio tipologia, cause, link e ritorno.
 - Collaudi e condizione di passaggio: TB01–TB12, TC06, TA09; test_dev_ripari_interfaccia, test_migrazione01_trasferimenti, test_territorio_regressioni, contratti/integration e SAVE. Gate: invarianti lavoro/materiali/capacità, nessuna gestione individuale o patrimonio abbandonato visibile.
 
+#### P03.4 — Revisione UX / FINAL-POLISH-01 (approvazione del 2 dicembre 2026)
+- UX-01 e NUM-01 vincolanti: [contratti canonici](UI-01.md#ux-01--centralità-dellesperienza-del-giocatore).
+- Prima del codice, cinque anteprime interattive in ordine B01 (Panoramica, Tipologie, Opere, Manutenzione, Territori), con approvazione progressiva del giocatore. Prototipi illustrativi, nessun dato o nuovo comando inventato.
+- Revisione UI dopo approvazione; preservare fonti, comandi, motori e stato/raw, B01–B12/C06/A09, retention 360 e gate precedenti. Verificare formattazione semantica, linguaggio ordinario, livelli di dettaglio, grafici scuri leggibili, navigazione non sovrapposta, coerenza e usabilità; definire i dettagli non ancora approvati durante la progettazione.
+- Ripetere i test mirati e i gate integrali senza esclusioni o aumenti di timeout, e completare il manuale pertinente prima della chiusura P03.4. P03.5 resta separata; PERF-02 non anticipata.
+
 ### P04 — Comunità, risorse e lavoro
 - Decisioni interessate: E02 E03 E04 E05 E06 E07 E08 C01 C02 C03 C04 C05 C06 C07 C08 C09 C10 C11 C12 B11 F03 F04.
 - Prerequisiti: gate di P03; contratti precedenti conservati.
