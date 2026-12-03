@@ -66,3 +66,24 @@ Nessun nuovo difetto tecnico dimostrato e nessuna modifica a sorgenti, test, wor
 Restano PR.12 senza fixture del caso manuale, limiti dei reader sopra indicati e PERF-02 già aperta: cronologia DEV 880,417/900 s nel gate E5, margine 19,583 s, causalità non accertata. Non sono stati avviati PERF-02, STOCCAGGIO-01, P05 o P06. I casi manuali non documentati non diventano PASS per inferenza.
 
 Main verificato invariato a `7bd8abf65f88648c9b97aefebe170268668eb05d`. Nessun merge. Questo rapporto restituisce le evidenze per la riconciliazione finale: **P04 non dichiarata chiusa né certificata autonomamente**.
+
+## Accettazione complessiva e chiusura definitiva P04 — 4 dicembre 2026
+
+Il giocatore approva definitivamente l'intera fase P04 e autorizza espressamente la certificazione complessiva e il consolidamento documentale, riutilizzando i gate già superati. L'accettazione finale completa A17 insieme alle precedenti approvazioni delle 15 UX e alle evidenze tecniche E5. Nessuna nuova attestazione manuale di singoli scenari non osservati. La matrice A01–A17 sopra è riconciliata e accettata nei perimetri e con i limiti dichiarati; nessuna lacuna bloccante emersa nell'integrazione essenziale A/B/C. P04.1–P04.6 concluse; **P04 certificata e chiusa sul ramo candidato**.
+
+### Verifica dell'identità e decisione sui gate
+
+Verifica GitHub diretta: HEAD prima della chiusura `232f2ee4d1ff2ef0b24115728e8265573b9aa7c9`, discendente di due commit dal gate `023ace743708b6201caa99d59fadec4a05b027ed`, nessuna divergenza. Diff: esclusivamente otto Markdown (sette del consolidamento P04.5 e questo rapporto). Manifest Fase 5 blob e198301b1cc2e6a30ab37b41303a17b7c6748f2b, manifest ufficiale e1dda008b1a9dc54a68d5552a1a91b1be96f77de, registro TEST-01 427271a92917e94e5a0bbc37f702043390e71373: invariati. Nessun workflow attivato dal rapporto di integrazione. Il runtime approvato `2c84d93e652f87fd06e0cb54a1ef4561ae577f54` e l'[HTML autonomo](https://github.com/Mackfy1/mio-civ-le-prime-lune/raw/2c84d93e652f87fd06e0cb54a1ef4561ae577f54/ModularizzazioneFase5/dist/MioCiv_UI01_P04_5_FINAL_POLISH_02_CANDIDATO.html) (3.911.697 byte, 285 parti, SHA-256 `068e9c25b705fc267e4b5dc62c83c34e3d1a0d21b6fb2a5a978305bc06cd83d2`) rimangono la base effettiva.
+
+| Gate riutilizzato (commit 023ace7, 3 dicembre 2026) | Evidenza verificata | Esito |
+|---|---|---|
+| [Cumulativa UI-01](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/47214055577) | job 144638729619; 184 gruppi VM, 157 Chromium P04, zero errori pagina; contratti precedenti e confronto storico del sale, differenziale live/raw/RNG, IndexedDB, metamorfismo ordinario/tecnico e rioccupazione, build strict | SUCCESS |
+| [Regressione canonica L4](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/47214055680) | job 144638729520; TEST01_FINAL complete_pass=true, count=39, 1394,068 s netti; profilo full, effective_browser=true, adaptive_exclusion_authorized=false, Full reference unchanged; hash approvato | SUCCESS, 39/39 |
+
+Stati SUCCESS riconfermati. I log erano già verificati direttamente nella certificazione P04.5 e documentati nel relativo consolidamento. L'identità dei file operativi e di collaudo giustifica il riuso esplicito, come nella chiusura P03.5, secondo il protocollo essenziale e la specifica P04. Non attribuire nuove esecuzioni ai commit documentali: P04.6 ha zero nuovi test funzionali, zero build, zero nuove CI. Nessuna esclusione, modifica dei timeout, delle asserzioni o della politica dei gate.
+
+### Esito, limiti e prossima fase
+
+Conservati integralmente motori, formule, coefficienti, RNG, persistenza, registri e retention 360, 99 eventi e 71 tecnologie, R1/R2, filtro territoriale non distruttivo e accessi canonici. La certificazione riguarda il perimetro di P04 e le prove documentate, non una garanzia assoluta di tutti gli stati di gioco. Le limitazioni informative della matrice rimangono tali. PR.12 dimostra arrotondamenti indipendenti nella fixture, non i valori sottostanti del salvataggio manuale assente. PERF-02 resta separata e aperta: cronologia DEV 880,417/900 s, margine 19,583 s, causalità non accertata. STOCCAGGIO-01 e possibile progressione narrativa delle abilità non implementate né autorizzate da questa chiusura. Nessuna modifica applicativa, manifest o test per il consolidamento. La dicitura pendente di release_status nel manifest Fase 5 è storica e superata dalla presente attestazione documentale; mantenere il blob certificato identico.
+
+Prossimo pacchetto del piano UI-01: **P05 — Cronaca, avvisi e decisioni**, prerequisito P04 soddisfatto, non avviato. P06 non avviata. Nessun merge, promozione o modifica main; main verificato a 7bd8abf65f88648c9b97aefebe170268668eb05d. La chiusura riguarda esclusivamente candidate/ui-01.
