@@ -6565,6 +6565,7 @@
           "playwright.sync_api"
         ],
         "scope_signals": [
+          "conservazione",
           "persistenza",
           "territorio",
           "eventi",
@@ -6575,7 +6576,7 @@
         "compiled_candidate_signal": true,
         "python_syntax_error": null
       },
-      "source_sha256": "ea2866ba2a2bb614dfe2173ea09278b7073e59f9db5d7f300e24a4c64b7fd859",
+      "source_sha256": "84318c08fb76d17d1dc2a3c6f19fc013db0a34df5177e21a3b3d17baa9e1b522",
       "workflow_evidence": [
         {
           "workflow": ".github/workflows/collaudo-ui01-p01-2.yml",
@@ -6616,20 +6617,24 @@
         "literal_dependency_candidates": [
           "ModularizzazioneFase5/src/gioco/runtime/015-runtime.jsfrag",
           "ModularizzazioneFase5/src/gioco/runtime/174-livestockacquisitiond.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/178-routeengine.jsfrag",
           "ModularizzazioneFase5/src/gioco/runtime/188-metricsengine.jsfrag",
           "ModularizzazioneFase5/src/gioco/runtime/188c-communityview.jsfrag"
         ],
         "local_import_candidates": [],
         "python_imports": [],
         "scope_signals": [
+          "ricerca",
+          "conservazione",
           "territorio",
+          "lavoro",
           "interfaccia"
         ],
         "browser_signal": "not_detected",
         "compiled_candidate_signal": false,
         "python_syntax_error": null
       },
-      "source_sha256": "81780b96f8fadfa2bc23218302d3ea8050217389ccbf1663b23f3288ea324f19",
+      "source_sha256": "6f03e306629899292fd0e5e4077220a0cdf4c6dfe92df8923ec6b077d0cf3a1e",
       "workflow_evidence": [
         {
           "workflow": ".github/workflows/collaudo-ui01-p01-2.yml",
@@ -8063,7 +8068,7 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "b01d0ed49ea226f2eb3b2245b3f43d6b5d398374232a04be0ad62762e4a7765a",
+      "source_sha256": "0a3c7de2193338357da009cbab54444c918ed3aac4c51227ec93a19154fd3e6a",
       "static_evidence": {
         "literal_dependency_candidates": [],
         "local_import_candidates": [

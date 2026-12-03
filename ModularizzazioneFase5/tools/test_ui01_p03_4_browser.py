@@ -61,7 +61,7 @@ def run(browser,content,candidate,initial=None):
         check('reference five-screen consultation preserves complete live/raw',g.evaluate('JSON.stringify(S)')==reference_state and g.evaluate('SaveManager.readRaw()')==reference_raw)
     if candidate:
         raw=g.evaluate('SaveManager.readRaw()');before=g.evaluate('JSON.stringify(S)')
-        g.locator('#resourcesBtn').click();g.locator('[data-ui-section="infrastructure"]').click()
+        g.locator('#resourcesBtn').click();g.locator('[data-p045-area="infra"]').click()
         check('Resources opens canonical infrastructure management',g.evaluate("NavigationRouter.current.key==='infrastructure:overview:global'&&!!$('modalContent').querySelector('.ui-management-marker')"))
         check('all five areas exposed',g.locator('[data-infra-area]').count()==5)
         check('unacquired housing techniques never anticipated',not g.locator('.infra-panel').inner_text().find('Terra cruda')>=0)
@@ -246,7 +246,7 @@ def run(browser,content,candidate,initial=None):
     check(('candidate' if candidate else 'P03.4 runtime')+' close and reopen page preserves complete IndexedDB document',json.loads(g.evaluate('JSON.stringify(S)'))==json.loads(expected))
     if candidate:
         g.locator('#menuContinue').click()
-        g.locator('#resourcesBtn').click();g.locator('[data-ui-section="infrastructure"]').click()
+        g.locator('#resourcesBtn').click();g.locator('[data-p045-area="infra"]').click()
         check('infrastructure remains usable after native reload',g.locator('[data-infra-area]').count()==5)
         g.locator('#infra-history > summary').click();g.locator('[data-infra-history-load]').click()
         check('two A09 graphs use actual recorded values',g.locator('.infra-panel svg[role="img"]').count()==2)
@@ -294,7 +294,7 @@ def run(browser,content,candidate,initial=None):
           if(!await saveAsync(true))throw Error('pending fixture save');modalEvent();renderRight();
         }''')
         pending=g.evaluate('JSON.stringify(S)');pending_raw=g.evaluate('SaveManager.readRaw()')
-        g.locator('#closeModal').click();g.locator('#resourcesBtn').click();g.locator('[data-ui-section="infrastructure"]').click()
+        g.locator('#closeModal').click();g.locator('#resourcesBtn').click();g.locator('[data-p045-area="infra"]').click()
         g.locator('#infra-last-work > summary').click()
         check('pending decision can interrupt infrastructure consultation',g.evaluate("PauseCoordinator.reopen()&&ui.modal==='event'&&S.pending.occurrenceKey==='p034:1'"))
         g.locator('#closeModal').click()
