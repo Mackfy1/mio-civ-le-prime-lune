@@ -16,3 +16,17 @@ Soli due frammenti di presentazione modificati. HTML derivato dall'artefatto FIX
 ## Accettazione e preparazione alla certificazione — 3 dicembre 2026
 
 Il giocatore ha approvato il collaudo dopo le ultime modifiche (FIX-02). Si allineano soltanto le aspettative testuali e i selettori delle due prove P03.4 esistenti, preservando la verifica di zero/dato mancante, conversioni in vista tecnica, grafici e tabella tecnica, e tutti i differenziali operativi. Impronte TEST-01 aggiornate. Nessun nuovo cambiamento al prodotto rispetto al commit FIX-02 `8c7fa2a5f6d09780728140df70b700b7be6d79ec`; HTML e manifest invariati. Build canonica, cumulativa e L4 da verificare sul commit di certificazione; nessun PASS anticipato. P03.5 e main restano esclusi fino al gate.
+
+## Consolidamento certificato — 3 dicembre 2026
+
+Le dichiarazioni di anteprima e gate pendenti sopra sono checkpoint storici. FIX-02 è accettata dal giocatore e P03.4 è chiusa sul candidato. Commit del prodotto `8c7fa2a5f6d09780728140df70b700b7be6d79ec`, commit certificato `04adce7c0838a2922d5053ee9eab8e8da94c5627`.
+
+| Gate | Risultato verificato direttamente nei log GitHub |
+|---|---|
+| [Cumulativa UI-01 #53](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/46995706162) | SUCCESS, job 143874387877, P03.4 43/43 VM e 118/118 Chromium; zero page errors |
+| [L4 #254](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/46995706225) | SUCCESS, job 143874388200, 39/39 risultati distinti PASS, 1375,056 s netti; profilo full, esclusioni adattive non autorizzate |
+| Build canonica e integrità | 284 parti, 3805270 byte, SHA-256 `c51a306680398f5fc6a0a6400de2ef2080c12108f9ca42750216b72526c13ba2`; stessa candidata approvata |
+| Differenziale | Live/raw integrale, nessuna proiezione aggiuntiva; raw finale 527340 byte su entrambe le versioni, RNG 8325565 / 2 estrazioni |
+| Manuale | Accettazione delle ultime modifiche dichiarata dal giocatore; non implica riproduzione manuale separata di ogni scenario storico |
+
+Le prove aggiornate confermano anche categorie vuote/mancanti, conversioni non pertinenti in vista tecnica e grafici ordinari con tabella riservata alla vista tecnica. Nessuna nuova prova locale eseguita durante il consolidamento documentale. Avvisi di deprecazione Node.js non bloccanti; PERF-02 cronologia 862,484/900 s, nessuna modifica al timeout. Nessuna modifica runtime o main. P03.5 avviata, non certificata nel complesso; [matrice](UI-01-P03-5.md).

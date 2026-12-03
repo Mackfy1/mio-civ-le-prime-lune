@@ -11674,5 +11674,33 @@
       "ModularizzazioneFase5/tools/test_ui01_p03_3_browser.py",
       "ModularizzazioneFase5/tools/test_ui01_p03_3_maintenance.cjs"
     ]
+  },
+  "p03_4_fix02_ci_evidence": {
+    "certified_commit": "04adce7c0838a2922d5053ee9eab8e8da94c5627",
+    "runtime_commit": "8c7fa2a5f6d09780728140df70b700b7be6d79ec",
+    "release_sha256": "c51a306680398f5fc6a0a6400de2ef2080c12108f9ca42750216b72526c13ba2",
+    "release_bytes": 3805270,
+    "scope": "P03.4 FIX-02; evidenze CI verificate nei log, inventario statico storico e policy di selezione invariati",
+    "cumulative": {
+      "run_id": 46995706162,
+      "job_id": 143874387877,
+      "status": "PASS",
+      "vm": 43,
+      "browser": 118,
+      "page_errors": 0
+    },
+    "l4": {
+      "run_id": 46995706225,
+      "job_id": 143874388200,
+      "status": "PASS",
+      "passed": 39,
+      "total": 39,
+      "seconds": 1375.056,
+      "adaptive_exclusion_authorized": false,
+      "chronology_seconds": 862.484,
+      "chronology_limit_seconds": 900
+    },
+    "manual": "approved_by_player; individual unrecorded scenarios not attested",
+    "report": "docs/collaudi/UI-01-P03-4-FINAL-POLISH-01-FIX-02.md"
   }
 }
