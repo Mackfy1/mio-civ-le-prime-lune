@@ -47,3 +47,41 @@ const left=runtime(old),right=runtime(next);
 for(let day=12;day<=14;day++){for(const r of [left,right])r(`S.day=${day};EnvironmentEngine.step(S.environment,S.world,S.day);CivEngine.workRegion(S.regions.r1,'r1',seasons[season()]);`);assert.deepEqual(JSON.parse(right('JSON.stringify(S)')),JSON.parse(left('JSON.stringify(S)')));}
 check('exact differential of real regional producers across three dawns',true);
 console.log('P04_2_VM_PASS',n);
+
+// P04.3: retain all17 P04.2 checks above and reuse the exact runtime fixture.
+const p043Start=n;
+a(`S=normalizeSave(baseState('excel'));S.settings.technical=false;S.origin.seen=true;S.origin.activated=true;`);
+for(const area of ['nutrition','health','protection'])check('P043 initial missing '+area,!render(area).includes('undefined')&&render(area).includes('Ancora da conoscere')&&a('routeKey')==='community:'+area+':global');
+check('R2 missing thermal is never low or zero',a(`CommunityView.coldStatus('r1').includes('Ancora da conoscere')&&!CommunityView.coldStatus('r1').includes('Bassa')&&!CommunityView.coldStatus('r1').includes('0%')`));
+a(`delete S.observations;NutritionHealthObservations.meal(S,'r1',{required:40,target:30,allocated:20,planned:18,withdrawn:16,categories:{meat:6,seedsGrains:10},reserveProtected:100,reserveUsed:2,seedProtected:3,seedReleased:1,reserveShortfall:8,voluntary:true,shortfall:true,rule:'fixture',hunterNeed:4,hunterReceived:2});S.regions.r1.food=999;`);
+check('P043 categories reconcile withdrawal not allocation or current stock',a(`(()=>{const v=CommunityView.nutritionData([CommunityView.readRegion(S.regions.r1)]);return v.withdrawn===16&&v.categories.meat===6&&v.categories.seedsGrains===10&&Object.values(v.categories).reduce((a,b)=>a+b,0)===16})()`));
+const foodHtml=render('nutrition');
+check('P043 voluntary ration and failed target both visible',foodHtml.includes('ha scelto razioni ridotte')&&foodHtml.includes('Non è stata soddisfatta la razione stabilita'));
+check('P043 all meal stages and real reserve seed constraints remain distinct',foodHtml.includes('Prelievo previsto')&&foodHtml.includes('Prelievo effettivo')&&foodHtml.includes('Razione stabilita')&&foodHtml.includes('rimasto indisponibile per la riserva')&&foodHtml.includes('Sementi rese disponibili')&&foodHtml.includes('999'));
+check('P043 stock and policies use separate canonical links',foodHtml.includes('data-p04-target="food"')&&foodHtml.includes('data-p04-target="policies"'));
+a(`{const m=S.observations.nutritionHealth.regions.r1[S.day].meal;m.shortfall=false;m.allocated=m.target;m.planned=m.target;}`);
+check('P043 reduced successful ration not falsely reported failed',render('nutrition').includes('La razione stabilita è stata soddisfatta.')&&!render('nutrition').includes('Non è stata soddisfatta'));
+a(`S.day=2;EnvironmentEngine.step(S.environment,S.world,2);CivEngine.workRegion(S.regions.r1,'r1',seasons[season()]);S.regions.r2.pop=5;S.regions.r3.pop=0;S.regions.r3.food=987654;S.regions.r3.medicinal=987654;S.regions.r3.wood=987654;`);
+for(const technical of [false,true]){a(`S.settings.technical=${technical}`);for(const area of ['nutrition','health','protection'])check('P043 partial and abandoned excluded '+area+' technical='+technical,render(area).includes('1 su 2 campi')&&!render(area).includes('987654')&&!a(`CommunityView.show('${area}','r3')`));}
+a(`delete S.observations;S.settings.technical=false;S.regions.r2.pop=0;S.regions.r1.civ.wounds=[{severity:'lieve',remaining:2,origin:'incidente',created:S.day,ageBand:null},{severity:'grave',remaining:10,origin:'predatore',created:S.day,ageBand:null}];NutritionHealthObservations.care(S,'r1',{required:2,treatment:1,routine:.02,coverage:.5,atCare:{lieve:2,seria:0,grave:2},healedBySeverity:{lieve:1,seria:0,grave:0},healed:1,fatalities:1});NutritionHealthObservations.injury(S,'r1',{severity:'grave',origin:'predatore'});`);
+check('P043 current wound counts use HealthEngine without mutation',a(`(()=>{const raw=JSON.stringify(S),h=CommunityView.healthData(CommunityView.readRegion(S.regions.r1));return h.counts.count===2&&h.counts.lieve===1&&h.counts.grave===1&&raw===JSON.stringify(S)})()`));
+check('P043 care routine cure deaths and injury cause are separate',render('health').includes('Rimedi per gli impieghi ordinari')&&render('health').includes('Vite perdute per ferite')&&render('health').includes('Incontri con animali')&&render('health').includes('non da sommare')===false&&render('health').includes('Cause delle perdite ancora da conoscere'));
+a(`S.demographySeason={startDay:1,events:[{day:S.day,regionId:'r1',type:'wounds',count:1}]};`);
+check('P043 deaths from care and demographic source not summed',render('health').includes('non da sommare al riepilogo delle cure')&&a(`ObservationReader.demographicCauses(S,'r1').value.deaths.wounds===1`));
+a(`ProtectionStockObservations.once(S,'r1','protection',{population:40,uncovered:0,housing:{ripari:{capacity:4,modelCovered:4}},clothing:{rudimentary:0,sewn:0,covered:0,uncovered:40},emergency:{capacity:36,built:1},thermal:{housingProtection:0,clothingProtection:0,debtAfterFuel:0}});S.regions.r1.civ.last.lastAlba=S.day;S.regions.r1.civ.last.emergencyShelters={workUsed:.5};`);
+check('R2 capacity never called protected people and work is real',a(`CommunityView.coldStatus('r1').includes('Capacità dei ripari improvvisati')&&CommunityView.coldStatus('r1').includes('0,5')&&!CommunityView.coldStatus('r1').includes('persone protette')`));
+check('R2 thermal diagnostics hidden in ordinary even DEV',a(`(()=>{S.devMode=true;return !CommunityView.coldStatus('r1').includes('Esposizione accumulata')})()`));
+a(`S.settings.technical=true`);
+check('R2 explicit thermal zero is available in technical',a(`CommunityView.coldStatus('r1').includes('0%')&&CommunityView.coldStatus('r1').includes('Esposizione accumulata dopo il riscaldamento')`));
+a(`S.settings.technical=false;S.regions.r2.pop=20;S.regions.r1.civ.infrastructure.ripari=100;S.regions.r2.civ.infrastructure.ripari=8;`);
+check('P043 permanent surplus does not compensate local missing12',render('protection').includes('12 posti mancanti')&&render('protection').includes('Capacità dei ripari improvvisati'));
+a(`ProtectionStockObservations.once(S,'r1','fuel',{requested:4,consumed:3,deficit:1,woodBeforeDomestic:5,cooking:{requested:3,consumed:3,deficit:0},heating:{requested:1,consumed:0,deficit:1}});`);
+check('P043 heating zero use and cooking3 remain separate observed quantities',render('protection','r1').includes('0 / 1')&&render('protection','r1').includes('3 / 3')&&render('protection','r1').includes('Legna usata / necessaria per cucinare'));
+a(`delete S.regions.r1.civ.last.lastAlba;`);
+check('R2 stale emergency work never used as current observation',a(`CommunityView.coldStatus('r1').includes('Lavoro impiegato nei ripari improvvisati</span><strong>Ancora da conoscere')`));
+const untouched=a('JSON.stringify(S)'),rng=a('seed');for(const area of ['nutrition','health','protection'])render(area);
+check('P043 all views pure state and RNG',a('JSON.stringify(S)')===untouched&&a('seed')===rng);
+const certified=runtime(fs.readFileSync(path.join(root,'dist/MioCiv_UI01_P04_2_GUI_ICONS_01_FIX_01_CANDIDATO.html'))),current=runtime(next);
+for(let day=12;day<=14;day++){for(const r of [certified,current])r(`S.day=${day};EnvironmentEngine.step(S.environment,S.world,S.day);CivEngine.workRegion(S.regions.r1,'r1',seasons[season()]);`);assert.equal(current('JSON.stringify(S)'),certified('JSON.stringify(S)'));assert.equal(current('seed'),certified('seed'));}
+check('P043 exact full-state differential versus certified P04.2',true);
+console.log('P04_3_VM_PASS',n-p043Start);

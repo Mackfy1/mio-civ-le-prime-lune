@@ -10,6 +10,59 @@ errors=[]; checks=[]
 def check(name,result):
     assert result,name
     checks.append(name); print('PASS',name,flush=True)
+READY='window.MioCivShell?.status().gameReady && MioCivShell.status().editorReady && !MioCivOperations.status().busy'
+def replay(browser,content,candidate,initial=None):
+    context=browser.new_context(viewport={'width':1280,'height':720})
+    context.route('**/*',lambda r:r.fulfill(body=content,content_type='text/html') if r.request.url=='http://127.0.0.1/p043' else r.abort())
+    page=context.new_page();page.on('pageerror',lambda e:errors.append(str(e)));page.on('dialog',lambda d:d.accept())
+    page.goto('http://127.0.0.1/p043',wait_until='commit');page.wait_for_function(READY);g=page.frame(name='gameFrame')
+    g.evaluate('''async initial=>{pause();const cat={events:structuredClone(S.unifiedCatalog),technologies:structuredClone(S.technologyCatalog)};S=normalizeSave(baseState('excel'));S.speed=0;S.origin.seen=true;S.origin.activated=true;S.unifiedCatalog=cat.events;S.technologyCatalog=cat.technologies;S.regions.r1.foodLots=[];FoodLotEngine.add(S.regions.r1,'gathering','seedsGrains',2000);FoodLotEngine.sync(S.regions.r1);S.regions.r1.wood=50;S.morale=S.regions.r1.civ.morale=20;if(initial)S=initial;ui.selected='r1';mainMenuHide();closeModal();window.p043rng={seed:19,calls:0};Math.random=()=>{p043rng.seed=(Math.imul(p043rng.seed,1664525)+1013904223)>>>0;p043rng.calls++;return p043rng.seed/4294967296};if(!await saveAsync(true))throw Error('fixture save');renderAll()}''',initial)
+    start=json.loads(g.evaluate('JSON.stringify(S)'));before=g.evaluate('JSON.stringify(S)');raw=g.evaluate('SaveManager.readRaw()');rng=g.evaluate('p043rng')
+    if candidate:
+        g.locator('#communityBtn').click()
+        for area in ['nutrition','health','protection']:
+            g.locator('.p04-tabs [data-p04-target="'+area+'"]').click()
+            check('P043 real navigation '+area,g.evaluate('NavigationRouter.current.key')=='community:'+area+':global')
+            check('P043 compact title and canonical icon '+area,g.locator('#managementTitle h2 .mc-category-icon').count()==1)
+            g.locator('#p04-territory').select_option('r1')
+            check('P043 local route '+area,g.evaluate('NavigationRouter.current.key')=='community:'+area+':r1')
+            g.locator('#navigationBack').click()
+            check('P043 Back restores scope '+area,g.locator('#p04-territory').input_value()=='global')
+        g.locator('.p04-tabs [data-p04-target="nutrition"]').click();g.locator('#p04-territory').select_option('r1')
+        g.locator('#p04-meal-numbers > summary').click();g.locator('[data-p04-target="food"]').click()
+        check('P043 food stock remains separate',g.evaluate("NavigationRouter.current.key==='info:food'"))
+        g.locator('#navigationBack').click()
+        check('P043 Back restores nutrition context and detail',g.evaluate("NavigationRouter.current.key==='community:nutrition:r1'&&$('p04-meal-numbers').open"))
+        g.locator('[data-p04-target="policies"]').click()
+        check('P043 canonical policies retains requested food region',g.evaluate("NavigationRouter.current.key==='policies'&&ui.foodPreservationRegion==='r1'"))
+        g.locator('#navigationBack').click()
+        check('P043 policy Back restores nutrition detail',g.evaluate("NavigationRouter.current.key==='community:nutrition:r1'&&$('p04-meal-numbers').open"))
+        g.locator('.p04-tabs [data-p04-target="protection"]').click();g.locator('#p04-heating > summary').click();g.locator('[data-p04-target="maintenance"]').click()
+        check('P043 maintenance canonical context',g.evaluate("NavigationRouter.current.key==='infrastructure:maintenance:r1'"))
+        g.locator('#navigationBack').click()
+        check('P043 Back restores protection detail',g.evaluate("NavigationRouter.current.key==='community:protection:r1'&&$('p04-heating').open"))
+        g.locator('#closeModal').click()
+        check('P043 consultation pure full live raw RNG',g.evaluate('JSON.stringify(S)')==before and g.evaluate('SaveManager.readRaw()')==raw and g.evaluate('p043rng')==rng)
+    snapshots=[]
+    for _ in range(3):
+        day=g.evaluate('S.day');g.evaluate('async()=>await tickAsync()')
+        check(('candidate' if candidate else 'P04.2')+' actual ordinary dawn',g.evaluate('S.day')==day+1)
+        snapshots.append((g.evaluate('JSON.stringify(S)'),g.evaluate('SaveManager.readRaw()'),g.evaluate('p043rng')))
+    expected=g.evaluate('JSON.stringify(S)');saved=g.evaluate('SaveManager.readRaw()')
+    page.reload(wait_until='commit');page.wait_for_function(READY);g=page.frame(name='gameFrame')
+    if json.loads(g.evaluate('JSON.stringify(S)'))!=json.loads(expected):
+        def delta(a,b,path=''):
+            if isinstance(a,dict) and isinstance(b,dict):return sum((delta(a.get(k),b.get(k),path+'/'+k) for k in a.keys()|b.keys()),[])
+            if isinstance(a,list) and isinstance(b,list) and len(a)==len(b):return sum((delta(x,y,path+'/'+str(i)) for i,(x,y) in enumerate(zip(a,b))),[])
+            return [] if a==b else [(path,a,b)]
+        print('RELOAD_DELTA',delta(json.loads(expected),json.loads(g.evaluate('JSON.stringify(S)')))[:8],flush=True)
+    check(('candidate' if candidate else 'P04.2')+' complete IndexedDB reload',json.loads(g.evaluate('JSON.stringify(S)'))==json.loads(expected) and json.loads(g.evaluate('SaveManager.readRaw()'))==json.loads(saved))
+    snapshots.append((g.evaluate('JSON.stringify(S)'),g.evaluate('SaveManager.readRaw()')))
+    page.close();page=context.new_page();page.on('pageerror',lambda e:errors.append(str(e)));page.goto('http://127.0.0.1/p043',wait_until='commit');page.wait_for_function(READY);g=page.frame(name='gameFrame')
+    check(('candidate' if candidate else 'P04.2')+' complete close and reopen',json.loads(g.evaluate('JSON.stringify(S)'))==json.loads(expected) and json.loads(g.evaluate('SaveManager.readRaw()'))==json.loads(saved))
+    snapshots.append((g.evaluate('JSON.stringify(S)'),g.evaluate('SaveManager.readRaw()')))
+    context.close();return start,snapshots
+
 with sync_playwright() as pw:
     browser=pw.chromium.launch(headless=True,**({'executable_path':os.environ['MIOCIV_CHROMIUM']} if os.environ.get('MIOCIV_CHROMIUM') else {}))
     ctx=browser.new_context(viewport={'width':1920,'height':1080})
@@ -28,5 +81,12 @@ with sync_playwright() as pw:
     # Native producer: perform one real regional dawn, then consult actual records.
     g.evaluate('''()=>{S.day=2;EnvironmentEngine.step(S.environment,S.world,2);CivEngine.workRegion(S.regions.r1,'r1',seasons[season()]);}''')
     check('native meal captured',g.evaluate("ObservationReader.meal(S,'r1').status==='measured'"));g.locator('#communityBtn').click();g.locator('[data-p04-target="needs"]').first.click();check('native meal projected',g.evaluate("!$('modalContent').innerText.includes('undefined') && CommunityView.readRegion(S.regions.r1).meal!==null"));g.locator('#closeModal').click()
-    check('no page errors',not errors);browser.close()
+    check('no page errors',not errors)
+    p043_count=len(checks)
+    reference=(ROOT/'dist/MioCiv_UI01_P04_2_GUI_ICONS_01_FIX_01_CANDIDATO.html').read_bytes()
+    a=replay(browser,reference,False);b=replay(browser,html,True,a[0])
+    check('P043 full live and literal raw differential vs P04.2',a==b)
+    check('P043 zero page errors',not errors)
+    print('P04_3_BROWSER_PASS',len(checks)-p043_count,flush=True)
+    browser.close()
 print('P04_2_SMOKE_PASS',len(checks))

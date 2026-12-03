@@ -8189,7 +8189,7 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "ac7fe10b279b181fea49ab28fa7526a3066c4288b450e4669773f4dbe3485784",
+      "source_sha256": "e59414c40bda51fe789972e5604286a0456666cc38e0f147b8b67e2818cce5de",
       "workflow_evidence": [
         {
           "workflow": ".github/workflows/collaudo-ui01-p01-2.yml",
@@ -8201,7 +8201,32 @@
           ],
           "confidence": "literal_path"
         }
-      ]
+      ],
+      "static_evidence": {
+        "literal_dependency_candidates": [],
+        "local_import_candidates": [
+          "ModularizzazioneFase5/tools/build.py"
+        ],
+        "python_imports": [
+          "build",
+          "json",
+          "os",
+          "pathlib",
+          "playwright.sync_api"
+        ],
+        "scope_signals": [
+          "conservazione",
+          "persistenza",
+          "territorio",
+          "lavoro",
+          "eventi",
+          "interfaccia",
+          "build"
+        ],
+        "browser_signal": "referenced",
+        "compiled_candidate_signal": true,
+        "python_syntax_error": null
+      }
     },
     {
       "id": "fase5.test_ui01_p04_2_view",
@@ -8227,7 +8252,7 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "5de4d0506b472cc4af07b903192deba779ba9fcd0bf5d1552a57c8f21933c079",
+      "source_sha256": "81874ac276f9833a4c2650fdda60e76044d12f1446fea2e4481ccbcafdea54d0",
       "workflow_evidence": [
         {
           "workflow": ".github/workflows/collaudo-ui01-p01-2.yml",
@@ -8239,7 +8264,28 @@
           ],
           "confidence": "literal_path"
         }
-      ]
+      ],
+      "static_evidence": {
+        "literal_dependency_candidates": [
+          "ModularizzazioneFase5/experimental/save01c1/manifest.json",
+          "ModularizzazioneFase5/manifest.json"
+        ],
+        "local_import_candidates": [],
+        "python_imports": [],
+        "scope_signals": [
+          "conservazione",
+          "persistenza",
+          "territorio",
+          "lavoro",
+          "eventi",
+          "dev",
+          "interfaccia",
+          "build"
+        ],
+        "browser_signal": "not_detected",
+        "compiled_candidate_signal": true,
+        "python_syntax_error": null
+      }
     },
     {
       "id": "fase5.test_ui_direttive_rifiniture",
