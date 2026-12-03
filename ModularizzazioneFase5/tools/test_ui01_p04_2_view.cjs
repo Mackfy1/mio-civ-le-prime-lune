@@ -241,7 +241,7 @@ a(`const recordedWork=structuredClone(ResourceView.data('r1')[0].work);for(const
 check('P045 past work never recalculated from current priorities',a(`JSON.stringify(ResourceView.data('r1')[0].work)===JSON.stringify(recordedWork)`));
 check('P045 work ledger used reconciles done without lost double-count',a(`(()=>{const w=ResourceView.data('r1')[0].work;return Math.abs(Object.values(w.done).reduce((n,v)=>n+v,0)-w.used)<1e-8&&Math.abs(w.capacity-w.used-w.unused)<1e-8})()`)&&resourceRender('work').includes('non da sommare'));
 check('P045 food transformed not production, decay distinct',resourceRender('food').includes('non nuova produzione')||a('markup').includes('non è nuova produzione'));
-check('P045 production separates supplied outputs transformations and works',resourceRender('production').includes('Ciò che il territorio ci ha offerto')&&a('markup').includes('Ciò che abbiamo realizzato')&&a('markup').includes('non nuova produzione'));
+check('P045 production separates supplied outputs transformations and works',resourceRender('production').includes('Cibo procurato')&&a('markup').includes('Materiali ottenuti')&&a('markup').includes('Ciò che abbiamo realizzato'));
 a(`S.migrations=[{from:'r1',to:'r2',people:3,started:1,total:true,cargo:{wood:4,food:6},delivered:false}];S.transfers=[{from:'r2',to:'r1',carriers:2,started:1,cargo:{wood:9,food:8},delivered:false,returned:false}];`);
 check('P045 transit origins destinations kinds and actual people',a(`(()=>{const all=ResourceView.journeys();return all.length===2&&ResourceView.journeys('r2').length===2&&ResourceView.journeys('global','relocation').length===1&&all.reduce((n,x)=>n+x.people,0)===5})()`));
 a(`S.transfers[0].delivered=true;S.migrations[0].delivered=true;`);
@@ -265,3 +265,39 @@ check('P045 actual canonical cargo delivery once, no transit duplication',a(`del
 a(`const realModalEvent=modalEvent;let guardedExpedition=0;modalEvent=()=>guardedExpedition++;S.pending={kind:'expedition'};ui.pendingConsultation=false;const guardedResult=ResourceView.show('logistics');modalEvent=realModalEvent;S.pending=null;`);
 check('P045 logistics preserves original pending expedition guard',a(`guardedResult===false&&guardedExpedition===1`));
 console.log('P04_5_VM_PASS',n-p045Start,'TOTAL',n);
+
+
+// P04.5 FINAL-POLISH-01: no mechanics or observation producers changed.
+const polish045Start=n;
+a(`S=normalizeSave(baseState('excel'));S.settings.technical=false;S.origin.seen=true;S.origin.activated=true;S.day=2;EnvironmentEngine.step(S.environment,S.world,2);CivEngine.workRegion(S.regions.r1,'r1',seasons[season()]);`);
+check('PA six real overview cards and no repeated single-camp comparison',(()=>{const h=resourceRender('overview');return h.includes('Le risorse e le attività del nostro popolo')&&(h.match(/class="ui-section-card"/g)||[]).length===6&&!h.includes('id="p045-compare"');})());
+check('AL themes and key quantities visible immediately, localized states',(()=>{const h=resourceRender('food');return ['Composizione delle provviste','Conservazione degli alimenti','Protezione delle scorte','Come sono cambiate le provviste','Cibo in riserva','Cibo fuori riserva','Spazio disponibile al riparo','p045-legend'].every(t=>h.includes(t))&&!/>missing</.test(h)&&!h.includes('non disponibili: missing');})());
+check('MA responsive icon cards preserve visible quantity and independent details',(()=>{const h=resourceRender('materials');return h.includes('p045-card-grid')&&h.includes('data-material="wood"')&&h.includes('p045-amount')&&h.includes('data-category-icon=')&&h.includes('id="p045-material-wood"')&&h.includes('Risorse utilizzate nell’ultima alba');})());
+check('LA exact unrounded work statuses, extras and incompatible bases',a(`ResourceView.workStatus(1,.999999)==='Parzialmente svolto'&&ResourceView.workStatus(1,1)==='Lavoro previsto svolto'&&ResourceView.workStatus(1,1.000001)==='Lavoro aggiuntivo rispetto al previsto'&&ResourceView.workStatus(1,0)==='Non svolto'&&ResourceView.workStatus(0,0)==='Non previsto'&&ResourceView.workStatus(0,1)==='Lavoro aggiuntivo'&&ResourceView.workStatus(1,0,false)==='Sospeso o impedito'&&ResourceView.workStatus(undefined,1).includes('non confrontabile')`));
+check('LA labeled available-work bar only on complete common basis',resourceRender('work').includes('Utilizzo delle forze disponibili')&&a('markup').includes('p045-legend')&&!a('markup').includes('Lavoro effettuato · risultati in Produzione'));
+a(`S.regions.r2.pop=5;S.regions.r2.civ=CivEngine.createState(5);CivEngine.ensure(S.regions.r2);`);
+check('LA partial regional coverage suppresses misleading global utilization bar',!resourceRender('work').includes('Utilizzo delle forze disponibili')&&a('markup').includes('1 su 2 campi'));
+a(`S.regions.r2.pop=0;const p045row=S.observations.protectionStock.days[2].regions.r1.stock;p045row.food.production={gathering:2,hunting:3,fishing:4,livestock:1};p045row.production.wood=4;p045row.production.material=3;S.observations.protectionStock.days[2].regions.r1.postWork={changes:{},harvest:5};p045row.food.treatment.preservedOutput=9000;`);
+check('PR food includes later harvest once and excludes food transformations',a(`(()=>{const d=ResourceView.productionData(ResourceView.data('r1'));return d.food===15&&d.sources.agriculture===5&&d.complete===true&&d.wood===4&&d.material===3})()`));
+a(`delete S.observations.protectionStock.days[2].regions.r1.postWork;`);
+check('PR missing later harvest remains explicitly partial, not invented zero',a(`ResourceView.productionData(ResourceView.data('r1')).complete===false`)&&resourceRender('production').includes('Solo apporti registrati · rilevazione parziale'));
+a(`const knownMaterialsProbe=[];for(const k of ['clay','stone']){const engine=k==='clay'?ClayEngine:StoneEngine;const id=Object.keys(EXCEL_REGION_MODEL.regions).find(id=>engine.potential(EXCEL_REGION_MODEL.regions[id])>=.12);const r=S.regions[id];r.pop=5;r.civ=CivEngine.createState(5);CivEngine.ensure(r);r.knowledge={...r.knowledge,territorio:{...r.knowledge?.territorio,level:1}};r[k]=0;const d=ResourceView.data(id)[0];knownMaterialsProbe.push(ResourceView.knownMaterial(d,k)&&ResourceView.currentMaterials(d)[k]===0);} `);
+check('PR08 canonical known clay/stone zero visible in stock projection',a('knownMaterialsProbe.every(Boolean)'));
+a(`S=normalizeSave(baseState('excel'));S.settings.technical=false;S.day=2;S.regions.r1.knowledge.territorio.level=0;EnvironmentEngine.step(S.environment,S.world,2);CivEngine.workRegion(S.regions.r1,'r1',seasons[season()]);ProtectionStockObservations.construction(S,S.regions.r1,'new','ripari','elementary',{lots:0,capacity:0,work:0,clay:0,stone:0});`);
+check('PR08 unknown zero clay stone hidden also in construction detail',!resourceRender('production').includes('Argilla')&&!a('markup').includes('Pietra'));
+
+a(`S=normalizeSave(baseState('excel'));S.settings.technical=false;S.origin.seen=true;S.origin.activated=true;`);
+check('LO empty global state affirmed only by complete census and no queues',resourceRender('logistics').includes('Nessun gruppo attualmente in viaggio')&&a('markup').includes('Tutte le persone della comunità si trovano nei campi'));
+a(`S.expeditions=[{id:'p045-exp',from:'r1',region:'r2',survivors:4,crew:4,food:5,started:1,phase:'outbound',log:[]}];S.migrations=[{from:'r1',to:'r2',people:3,started:1,total:true,cargo:{food:4},delivered:false}];S.transfers=[{from:'r1',to:'r2',carriers:2,started:1,cargo:{food:8},delivered:false}];S.feed=[{id:'generic',day:1,region:'r1',title:'Notizia territoriale generica'},{id:'specific',day:1,region:'r1',expeditionId:'p045-exp',title:'Notizia specifica verificata'}];`);
+check('LO independent group counters and unique persons in recorded journeys',a(`(()=>{const d=ResourceView.logisticsSummary('global');return d.exploration===1&&d.peopleGroups===1&&d.transfers===1&&d.people===9})()`));
+check('LO only proven journey news, compact filters and actual cards',(()=>{const h=resourceRender('logistics');return h.includes('data-p045-kind="all"')&&h.includes('aria-pressed="true"')&&h.includes('Notizia specifica verificata')&&!h.includes('Notizia territoriale generica');})());
+a(`S.transfers[0].delivered=true;`);
+check('LO delivery drops cargo while return carrier remains counted',a(`ResourceView.logisticsSummary('global').people===9&&ResourceView.journeys('global','transfer')[0].cargo===null`)&&resourceRender('logistics').includes('Carico già consegnato'));
+a(`S.migrations=[];S.transfers=[];S.returnDecisions=[{type:'expedition',expeditionId:'p045-exp',from:'r1',target:'r2',people:3,started:1,tools:{esplorazione:1}}];S.pending={kind:'abandoned-return',group:S.returnDecisions[0]};`);
+check('LO queued explorer no false delivered cargo and no duplicate active identity',a(`ResourceView.logisticsSummary('global').people===3&&ResourceView.journeys().length===1`)&&!resourceRender('logistics').includes('Carico già consegnato')&&!a('markup').includes('Tutte le persone'));
+a(`S.pending.group=structuredClone(S.returnDecisions[0]);`);
+check('LO same identified return stays unique after JSON-style separation',a(`ResourceView.logisticsSummary('global').people===3&&ResourceView.journeys().length===1`));
+const polish045State=a('JSON.stringify(S)'),polish045Seed=a('seed');for(const area of p045Areas)resourceRender(area);
+check('POLISH all new projections pure state and RNG including queues',a('JSON.stringify(S)')===polish045State&&a('seed')===polish045Seed);
+check('PR empty production record never certifies complete coverage',a(`ResourceView.productionData([{last:{food:{production:{}},postWork:{harvest:0},production:{wood:0,material:0}}}]).complete===false`));
+console.log('P04_5_POLISH01_VM_PASS',n-polish045Start,'TOTAL',n);

@@ -67,7 +67,7 @@ def resource_checks(g):
     check('P045 food infrastructure Back restores territory and open disclosure',g.locator('#p045-territory').input_value()=='r2' and g.locator('#p045-food-r2').evaluate('(e)=>e.open'))
     check('P045 canonical reserve release button preserved',g.locator('[data-stock-open="r2"]').count()==1)
     g.locator('.p04-tabs [data-p045-area="materials"]').click()
-    check('P045 collapsed material summary keeps quantity visible',g.locator('#p045-material-wood > summary').inner_text().endswith('8'))
+    check('P045 collapsed material summary keeps quantity visible',g.locator('[data-material="wood"] > .p045-amount').inner_text()=='8 unità')
     g.locator('.p04-tabs [data-p045-area="work"]').click();g.locator('[data-p045-area="capacity"]').click();g.locator('#navigationBack').click()
     check('P045 WorkDashboard remains single operational route',g.evaluate("NavigationRouter.current.key==='work:r2'"))
     g.locator('#closeModal').click()
@@ -85,7 +85,42 @@ def resource_checks(g):
             return [] if a==b else [(path,a,b)]
         print('P045_RELOAD_DIFF',differences(json.loads(expected),json.loads(g.evaluate('JSON.stringify(S)')))[:8],flush=True)
     check('P045 released reserve and hidden stocks persist after IndexedDB reload',json.loads(g.evaluate('JSON.stringify(S)'))==json.loads(expected) and g.evaluate('S.regions.r3.wood')==123456.78 and g.evaluate('S.regions.r2.protectedFood')==0)
+    return g
 
+
+def polish_resource_checks(page,g):
+    g.evaluate('mainMenuHide();closeModal();pause()')
+    before=g.evaluate('JSON.stringify(S)');raw=g.evaluate('SaveManager.readRaw()');rng=g.evaluate('p042Rng.calls') if g.evaluate("typeof p042Rng!=='undefined'") else None
+    g.locator('#resourcesBtn').click()
+    check('PA six icon overview cards and collapsed territorial comparison',g.locator('.ui-section-card[data-p045-area]').count()==6 and g.locator('.ui-section-card .mc-category-icon').count()==6 and not g.locator('#p045-compare').evaluate('(e)=>e.open'))
+    g.locator('.p04-tabs [data-p045-area="food"]').click()
+    check('AL visible thematic food sections and meaningful category chart',all(g.locator('h3',has_text=t).count()>0 for t in ['Composizione delle provviste','Conservazione degli alimenti','Protezione delle scorte','Come sono cambiate le provviste']) and g.locator('.p045-stack').count()>0)
+    check('AL policies and release actions immediately reachable',g.locator('[data-p045-area="policies"]').first.is_visible() and g.locator('[data-stock-open]').first.is_visible())
+    g.locator('.p04-tabs [data-p045-area="materials"]').click()
+    check('MA actual three-column material cards',g.evaluate("(()=>{const a=[...document.querySelectorAll('.p045-card-grid>.p045-card')].slice(0,3).map(e=>e.getBoundingClientRect());return a.length===3&&Math.abs(a[0].top-a[1].top)<1&&Math.abs(a[1].top-a[2].top)<1&&a[0].right<=a[1].left&&a[1].right<=a[2].left})()"))
+    page.set_viewport_size({'width':768,'height':1000})
+    check('MA actual two-column tablet cards without overflow',g.evaluate("(()=>{const es=[...document.querySelectorAll('.p045-card-grid>.p045-card')].slice(0,3).map(e=>e.getBoundingClientRect()),p=document.querySelector('.p045-card-grid');return Math.abs(es[0].top-es[1].top)<1&&es[2].top>es[0].top&&p.scrollWidth<=p.clientWidth+1})()"))
+    page.set_viewport_size({'width':1280,'height':720})
+    g.locator('.p04-tabs [data-p045-area="work"]').click()
+    geometry=g.evaluate("(()=>{const h=$('managementHeader').getBoundingClientRect(),c=$('modalContent').getBoundingClientRect(),n=document.querySelector('.p04-tabs').getBoundingClientRect();return {header:h.bottom,content:c.top,nav:n.top}})()")
+    check('LA08 navigation initially below fixed header',geometry['nav']>=geometry['header']-1 and geometry['content']>=geometry['header']-1)
+    g.locator('#p045-work-accounting-r1 > summary').click()
+    g.evaluate("$('modalContent').scrollTop=$('modalContent').scrollHeight")
+    check('LA08 scrolling content never overlaps fixed header and close',g.evaluate("(()=>{const h=$('managementHeader').getBoundingClientRect(),c=$('modalContent').getBoundingClientRect(),x=$('closeModal').getBoundingClientRect();return $('modalContent').scrollTop>0&&c.top>=h.bottom-1&&x.top>=0&&x.bottom<=innerHeight})()"))
+    g.locator('#closeModal').click();page.set_viewport_size({'width':1920,'height':1080})
+    check('POLISH resource consultation remains pure',g.evaluate('JSON.stringify(S)')==before and g.evaluate('SaveManager.readRaw()')==raw)
+    # Controlled, unsaved journey records: test presentation, never start an order.
+    g.evaluate("""()=>{S.expeditions=[{id:'polish-e',from:'r1',region:'r2',survivors:2,crew:2,started:S.day-1,food:4,phase:'outbound',log:[{day:S.day,type:'evento',phase:'outbound',text:'Notizia specifica del gruppo'}]}];S.migrations=[{from:'r1',to:'r2',people:3,started:S.day-1,cargo:{food:5},delivered:false}];S.transfers=[{from:'r1',to:'r2',carriers:1,started:S.day-1,cargo:{food:5,wood:3},delivered:false,returned:false}];}""")
+    trips=g.evaluate('JSON.stringify(S)');g.locator('#resourcesBtn').click();g.locator('.p04-tabs [data-p045-area="logistics"]').click()
+    check('LO actual active groups and compact horizontal filters',g.locator('[data-p045-kind]').count()==6 and g.locator('.p045-card').count()==3 and g.evaluate("[...document.querySelectorAll('[data-p045-kind]')].every(e=>e.getBoundingClientRect().width<e.parentElement.clientWidth*.6)"))
+    g.locator('[data-p045-kind="exploration"]').click();g.locator('[data-exp-log="polish-e"]').click();g.locator('#navigationBack').click()
+    check('LO Back from canonical journal restores exploration filter',g.locator('[data-p045-kind="exploration"]').get_attribute('aria-pressed')=='true' and g.locator('.p045-card').count()==1)
+    g.locator('.p04-tabs [data-p045-area="materials"]').click();g.locator('#navigationBack').click()
+    check('LO Back from other management view retains filter',g.locator('[data-p045-kind="exploration"]').get_attribute('aria-pressed')=='true')
+    check('LO active journey consultation is pure',g.evaluate('JSON.stringify(S)')==trips)
+    g.evaluate('S.transfers[0].delivered=true');g.locator('[data-p045-kind="transfer"]').click()
+    check('LO delivered cargo absent while returning carrier visible','Carico già consegnato' in g.locator('.p045-card').inner_text() and g.locator('.p045-card details[id^="p045-cargo"]').count()==0)
+    g.locator('#closeModal').click()
 
 def replay(browser,content,candidate,initial=None):
     context=browser.new_context(viewport={'width':1280,'height':720})
@@ -211,7 +246,8 @@ with sync_playwright() as pw:
     g.evaluate('''()=>{S.day=2;EnvironmentEngine.step(S.environment,S.world,2);CivEngine.workRegion(S.regions.r1,'r1',seasons[season()]);}''')
     check('native meal captured',g.evaluate("ObservationReader.meal(S,'r1').status==='measured'"));g.locator('#communityBtn').click();g.locator('[data-p04-target="needs"]').first.click();check('native meal projected',g.evaluate("!$('modalContent').innerText.includes('undefined') && CommunityView.readRegion(S.regions.r1).meal!==null"));g.locator('#closeModal').click()
     polish_geometry(page,g)
-    resource_checks(g)
+    g=resource_checks(g)
+    polish_resource_checks(page,g)
     check('no page errors',not errors)
     p043_count=len(checks)
     reference=(ROOT/'dist/MioCiv_UI01_P04_4_FINAL_POLISH_01_CANDIDATO.html').read_bytes()

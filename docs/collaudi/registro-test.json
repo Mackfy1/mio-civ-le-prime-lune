@@ -3239,7 +3239,7 @@
           "confidence": "literal_path"
         }
       ],
-      "source_sha256": "1a0d7819a7214a9e06b5dcfa656d4e59a834cbd2913f08a2c77a97e46d154e87",
+      "source_sha256": "0d2678d4e4b673a8ddc700cf8eefe9b00128e217e19194d9376959f731f0bb45",
       "browser_requirement": "unknown_requires_review"
     },
     {
@@ -6634,7 +6634,7 @@
         "compiled_candidate_signal": false,
         "python_syntax_error": null
       },
-      "source_sha256": "6f03e306629899292fd0e5e4077220a0cdf4c6dfe92df8923ec6b077d0cf3a1e",
+      "source_sha256": "ac71eeedd83f6205797e07cf92667c29615cf58779a1e9bc79bfe029502a621e",
       "workflow_evidence": [
         {
           "workflow": ".github/workflows/collaudo-ui01-p01-2.yml",
@@ -8194,7 +8194,7 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "c011d71787470d283019178c8d984079b383ad6a759be23f318cd8d6aa10550b",
+      "source_sha256": "20a9db879a25645e2c05bab75262ffd49e816259dba0d96e865be8fe32704cc4",
       "workflow_evidence": [
         {
           "workflow": ".github/workflows/collaudo-ui01-p01-2.yml",
@@ -8260,7 +8260,7 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "df0b0f12c8c9cf3f8b082c37f6319fc318696aaa094e883a60034967361a3fbd",
+      "source_sha256": "0ec1029d7df866bd37415f7282e0140b68eaf103a47ba29ea48205d2d1dd91f2",
       "workflow_evidence": [
         {
           "workflow": ".github/workflows/collaudo-ui01-p01-2.yml",
