@@ -103,9 +103,10 @@ const ManagementOverview={
   switch(section){case 'infrastructure':return InfrastructureView.show();case 'population':case 'morale':case 'food':case 'materials':showInfo(section);return true;
    case 'needs':showPeopleNeeds();return true;case 'work':WorkDashboard.show();return true;case 'expeditions':showExpeditions();return true;default:return false;}
  },
- card(section,title,value,note){return `<button type="button" class="ui-section-card" data-ui-section="${esc(section)}"><span class="ui-section-title">${esc(title)}</span><strong>${esc(String(value))}</strong><span class="ui-section-note">${esc(note)}</span><span class="ui-section-link">Apri dettaglio <span aria-hidden="true">→</span></span></button>`;},
+ card(section,title,value,note){return `<button type="button" class="ui-section-card" data-ui-section="${esc(section)}"><span class="ui-section-title">${ManagementIcons.section(section,title)}${esc(title)}</span><strong>${esc(String(value))}</strong><span class="ui-section-note">${esc(note)}</span><span class="ui-section-link">Apri dettaglio <span aria-hidden="true">→</span></span></button>`;},
  show(kind){
-  if(kind!=='community'&&kind!=='resources')return false;
+  if(kind==='community')return CommunityView.show('overview');
+  if(kind!=='resources')return false;
   const census=populationCensus(),food=foodAvailabilitySummary(),community=kind==='community';
   const signals=CommunitySignals.current();
   const issues=signals.filter(x=>(community?['population','food','morale']:['food','expeditions','hunting']).includes(x.kind));
@@ -116,7 +117,7 @@ const ManagementOverview={
    this.card('morale','Morale',moraleText(),'Condizioni registrate nei campi e spirito della comunità.'),
    this.card('work','Capacità lavorativa','Il lavoro del campo','Assegnazioni e attività effettive; il dettaglio resta unico.')
   ]:[
-   this.card('food','Scorte alimentari',fmt(food.available,1)+' Cibo prelevabile',fmt(food.protectedFood,1)+' protetto nei campi; '+fmt(Math.max(0,food.total-food.inhabitedFood),1)+' nei territori disabitati.'),
+   this.card('food','Scorte alimentari',fmt(food.available,1)+' Cibo prelevabile',fmt(food.protectedFood,1)+' custodito come riserva nei campi.'),
    this.card('materials','Scorte materiali','Materiali e legname','Quantità conservate e conoscenze disponibili per territorio.'),
    this.card('work','Lavoro e produzione','Il lavoro del campo','Attività e consuntivo dell’ultima alba, se registrato.'),
    this.card('infrastructure','Infrastrutture','Patrimonio e capacità','Opere, manutenzione e distribuzione nei territori abitati.'),
@@ -124,7 +125,7 @@ const ManagementOverview={
    this.card('expeditions','Spedizioni in corso',String(S.expeditions.length),'Gruppi in viaggio, condizioni e destinazioni.')
   ];
   const title=community?'Comunità':'Risorse e attività';
-  const body=`<div class="ui-overview"><p class="ui-overview-intro">${community?'Condizioni del popolo e vita nei campi.':'Scorte, attività e viaggi della civiltà.'} I dettagli aprono le schermate canoniche senza modificare la partita.</p>${attention}<div class="ui-section-grid">${cards.join('')}</div></div>`;
+  const body=`<div class="ui-overview">${attention}<div class="ui-section-grid">${cards.join('')}</div></div>`;
   openModal(modalShell('PANORAMICA DELLA CIVILTÀ',title,body),'action',NavigationRouter.route('overview:'+kind,()=>this.show(kind)));return true;
  }
 };

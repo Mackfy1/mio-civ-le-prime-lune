@@ -173,7 +173,8 @@ const NavigationRouter={
  professionKnown(kind){return Object.hasOwn(S.priorities||{},kind)&&(kind==='produzione'?TechnologyEngine.known('evaporazione-sale'):kind==='coltivazione'?agricultureWorkAvailable():kind==='costruzione'||!!S.unlocked?.[kind]);},
  details(){const seen=new Map();return [...($(ui.modal==='navigation-map'?'regionContent':'modalContent')?.querySelectorAll?.('details')||[])].map(node=>{const base=node.id||node.dataset.directiveRegion||node.querySelector('summary')?.textContent?.trim()||'details';const n=seen.get(base)||0;seen.set(base,n+1);return {node,key:base+'#'+n};});},
  active(key){return !!this.current&&(key===undefined||this.current.key===key)&&(ui.modal==='navigation-map'||ui.modal==='action'&&!$('overlay').hidden);},
- capture(){const map=ui.modal==='navigation-map';if(!this.active())return null;return {route:this.current,context:{selected:ui.selected,foodPreservationRegion:ui.foodPreservationRegion,storagePriorityRegion:ui.storagePriorityRegion,zoom:ui.zoom,panX:ui.panX,panY:ui.panY,drawer:$('regionDrawer')?.hidden===false},open:this.details().filter(x=>x.node.open).map(x=>x.key),scroll:(map?$('regionDrawer'):$('overlay').querySelector?.('.modal'))?.scrollTop||0};},
+ scrollSurface(){if(ui.modal==='navigation-map')return $('regionDrawer');const content=$('modalContent');return $('managementTitle')?.firstElementChild&&content?.querySelector?.('.ui-management-marker')?content:$('overlay').querySelector?.('.modal');},
+ capture(){if(!this.active())return null;return {route:this.current,context:{selected:ui.selected,foodPreservationRegion:ui.foodPreservationRegion,storagePriorityRegion:ui.storagePriorityRegion,zoom:ui.zoom,panX:ui.panX,panY:ui.panY,drawer:$('regionDrawer')?.hidden===false},open:this.details().filter(x=>x.node.open).map(x=>x.key),scroll:this.scrollSurface()?.scrollTop||0};},
  withOrigin(fn){const previous=this.origin;this.origin=this.capture();try{return fn();}finally{this.origin=previous;}},
  prepare(route,kind){
   if(!['action','navigation-map'].includes(kind)||!route){this.reset(kind==='event'||kind==='report');return;}
@@ -203,7 +204,7 @@ const NavigationRouter={
   for(const key of ['zoom','panX','panY'])if(Number.isFinite(context[key]))ui[key]=context[key];
   renderMap();const drawer=$('regionDrawer');if(drawer){drawer.hidden=!context.drawer;if(context.drawer&&ui.selected)renderDrawer();}
   const opened=new Set(frame.open);for(const {node,key} of this.details())node.open=opened.has(key);
-  const surface=ui.modal==='navigation-map'?drawer:$('overlay').querySelector?.('.modal');if(surface)surface.scrollTop=frame.scroll;
+  const surface=this.scrollSurface();if(surface)surface.scrollTop=frame.scroll;
   this.sync();return true;
  },
  restoreInterrupted(){
@@ -220,8 +221,35 @@ const NavigationRouter={
   if(original)this.restore(original);this.sync();return false;
  }
 };
-function managementSurface(kind,key){return kind==='action'&&typeof key==='string'&&(/^(overview:(community|resources)|info:(population|food|materials|morale)|needs|work|society|policies|custom|expeditions|suspended-trials|equipment)$/.test(key)||/^(needs:|work:|infrastructure:|projects:|directive:|legacy:|exp-log:|exp-region:)/.test(key));}
-function openModal(inner,kind='action',route=null){if(S?.pending&&ui.modal==='event'&&kind!=='event'){if(!PauseCoordinator.mandatory())return;ui.pendingConsultation=true;}if(ui.reportOpen&&kind!=='report')return;NavigationRouter.prepare(route,kind);ui.modal=kind;pauseForInterface();$('modalContent').innerHTML=(managementSurface(kind,route?.key)?'<span class="ui-management-marker" hidden></span>':'')+(['event','report','origin'].includes(kind)?'<span class="ui-narrative-marker" hidden></span>':'')+inner;$('overlay').hidden=false;if(kind==='action')$('closeModal').hidden=false;closeMenu();NavigationRouter.sync()}
+// GUI-ICONS-01: shared offline pictograms, presentation only.
+const ManagementIcons=(()=>{
+ const paths=Object.freeze({
+ community:'<circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6M18 13a5 5 0 0 1 3 5v2"/>',
+ needs:'<path d="M12 20 4 12C-1 6 7 1 12 7c5-6 13-1 8 5Z"/><path d="M8 11h8m-4-4v8"/>',
+ food:'<path d="M5 21 19 3M9 16c-5 0-5-5-5-7 4 0 6 3 5 7Zm4-5c-4-1-3-5-2-8 3 2 4 5 2 8Zm-1 3c1-5 5-6 8-5-1 4-4 6-8 5Zm-5 6c1-4 6-5 9-4-2 4-5 5-9 4Z"/>',
+ health:'<path d="M12 21 3.8 12.5C-1 6.5 7 1 12 7c5-6 13-.5 8.2 5.5Z"/><path d="M3 12h5l2-4 3 8 2-4h6"/>',
+ housing:'<path d="m2 11 10-8 10 8M5 10v11h14V10M10 21v-7h4v7"/>',
+ morale:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>',
+ capacity:'<path d="M7 12V6a1.5 1.5 0 0 1 3 0v5-8a1.5 1.5 0 0 1 3 0v8-6a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v7c0 4-3 7-7 7-3 0-5-2-7-5l-2-4a2 2 0 0 1 4-1Z"/>',
+ skills:'<path d="M12 4c-3-3-8-1-8 3-3 1-3 5-1 7-1 4 3 7 6 5 1 2 3 2 3-1V4Zm0 0c3-3 8-1 8 3 3 1 3 5 1 7 1 4-3 7-6 5-1 2-3 2-3-1M7 8c0 2 2 3 3 3m-6 3c3-1 5 0 5 2m8-8c0 2-2 3-3 3m6 3c-3-1-5 0-5 2"/>',
+ materials:'<path d="m2 8 5-3 5 3-5 3Zm0 0v6l5 3 5-3V8M7 11v6m5-9 5-3 5 3-5 3Zm0 0v6l5 3 5-3V8m-5 3v6M7 17l5 3 5-3"/>',
+ work:'<path d="m5 21-2-2 11-11 2 2ZM12 6l4-4 6 6-4 4Z"/>',
+ production:'<path d="M2 6h20l-4 5h-5v5h4v4H7v-4h4v-5H6ZM2 6V3h8v3"/>',
+ logistics:'<circle cx="12" cy="12" r="9"/><path d="m16 8-2 6-6 2 2-6Z"/>',
+ clothes:'<path d="m8 3-6 4 3 5 3-2v11h8V10l3 2 3-5-6-4c0 4-8 4-8 0Z"/>',
+ heat:'<path d="M12 2c1 6 7 7 7 13a7 7 0 0 1-14 0c0-3 2-5 3-6 0 3 2 3 2 3 2-3 2-6 2-10Z"/><path d="M12 14c-4 4-2 7 0 7 3 0 4-3 0-7Z"/>'
+ });
+ const sections=Object.freeze({population:'community',needs:'needs',morale:'morale',food:'food',materials:'materials',work:'work',expeditions:'logistics',infrastructure:'housing',production:'production'});
+ const svg=key=>Object.hasOwn(paths,key)?`<svg class="mc-category-icon" data-category-icon="${key}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${paths[key]}</svg>`:'';
+ const section=(key,title='')=>svg(title==='Ripari e indumenti'?'housing':sections[key]);
+ function route(key){if(typeof key!=='string')return '';if(key.startsWith('overview:community'))return svg('community');if(key==='overview:resources')return svg('materials');if(key.startsWith('info:'))return section(key.slice(5));if(key==='needs'||key.startsWith('needs:'))return svg('needs');if(key==='work'||key.startsWith('work:'))return svg('work');if(key.startsWith('infrastructure:'))return svg('housing');if(key==='expeditions'||key.startsWith('exp-log:')||key.startsWith('exp-region:'))return svg('logistics');return '';}
+ return Object.freeze({svg,section,route});
+})();
+function managementSurface(kind,key){return kind==='action'&&typeof key==='string'&&(/^(overview:(community|resources)|info:(population|food|materials|morale)|needs|work|society|policies|custom|expeditions|suspended-trials|equipment)$/.test(key)||/^(overview:community:|needs:|work:|infrastructure:|projects:|directive:|legacy:|exp-log:|exp-region:)/.test(key));}
+// GUI-COMPACT-01: shared management header; title remains the accessible dialog label.
+function clearManagementTitle(){$('managementTitle')?.replaceChildren?.();}
+function compactManagementTitle(routeKey){const slot=$('managementTitle'),content=$('modalContent');if(!slot||!content?.querySelector)return false;const title=content.querySelector(':scope > #modalTitle');if(!title)return false;const kicker=content.querySelector(':scope > .modal-kicker');if(kicker){const redundant=kicker.textContent.trim().toLocaleLowerCase('it-IT')===title.textContent.trim().toLocaleLowerCase('it-IT')||!!content.querySelector('.p04-community')||kicker.textContent.trim()==='PANORAMICA DELLA CIVILTÀ';if(redundant)kicker.remove();else slot.append(kicker);}const icon=ManagementIcons.route(routeKey);if(icon)title.insertAdjacentHTML("afterbegin",icon);slot.append(title);return true;}
+function openModal(inner,kind='action',route=null){if(S?.pending&&ui.modal==='event'&&kind!=='event'){if(!PauseCoordinator.mandatory())return;ui.pendingConsultation=true;}if(ui.reportOpen&&kind!=='report')return;const refresh=!!route&&NavigationRouter.active(route.key);NavigationRouter.prepare(route,kind);ui.modal=kind;pauseForInterface();clearManagementTitle();const management=managementSurface(kind,route?.key);$('modalContent').innerHTML=(management?'<span class="ui-management-marker" hidden></span>':'')+(['event','report','origin'].includes(kind)?'<span class="ui-narrative-marker" hidden></span>':'')+inner;if(management&&compactManagementTitle(route?.key)&&!refresh)$('modalContent').scrollTop=0;$('overlay').hidden=false;if(kind==='action')$('closeModal').hidden=false;closeMenu();NavigationRouter.sync()}
 function pauseForNarrativeModal(){pauseForInterface();}
 function resumeAfterNarrativeModal(lease=null){if(NavigationRouter.restoreInterrupted())return false;return PauseCoordinator.resume(lease);}
 function closeModal(lease=null){

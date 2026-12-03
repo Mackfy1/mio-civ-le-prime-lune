@@ -1,5 +1,7 @@
 # UI-01 P04.1 — Specifica attuativa: Comunità, risorse e attività
 
+**P04.2 — Candidata GUI-ICONS-01 approvata graficamente dal giocatore, 3 dicembre 2026.** UX.1–2 implementate; FINAL-POLISH-01/02, GUI-COMPACT-01 e GUI-ICONS-01 accettate. Standard permanente: intestazione compatta, utilizzo dello spazio orizzontale, nessuna introduzione ridondante, indicatori principali chiari, pittogrammi SVG monocromatici condivisi. HTML 3.836.502 byte, SHA-256 `38f31acbf6b4bc037704336de2a96169f880e6f48b0304665305e75add8144a9`. Build strict-release e 33 gruppi VM riportati PASS nel collaudo locale; browser locale non eseguito con successo, accettazione grafica distinta dalla certificazione. Pubblicazione candidata e gate CI da verificare; P04.2 non ancora certificata, P04.3 non avviata. Riferimento: [rapporto GUI-ICONS-01](../collaudi/UI-01-P04-2-GUI-ICONS-01.md). Nessuna nuova formula o motore; main protetto. Le note sottostanti sono storiche.
+
 3 dicembre 2026 · ramo candidate/ui-01 · base documentale 02b1a37bd6894ddfb3d2ce15af3b13cb0fe5b858.
 **Stato: P04.1 consolidamento progettuale; UX.1–UX.15 approvate dal giocatore. P04.2–P04.6 da eseguire.** Non è una certificazione del prodotto P04. La base runtime P03 rimane quella certificata su 04adce7c0838a2922d5053ee9eab8e8da94c5627, consolidata in 9ae1c6c2408a1b859e05bdb461581da747e3e461.
 

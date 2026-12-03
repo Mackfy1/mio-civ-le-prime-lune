@@ -593,6 +593,7 @@ body:has(#gameInfoRow[hidden]) #overlay:has(.ui-management-marker){top:51px}
 .ui-section-card>strong{font:600 21px/1.3 var(--font);font-variant-numeric:tabular-nums}
 .ui-section-note{font-size:13px;color:var(--ui-muted)}
 .ui-section-link{font-size:13px;color:var(--ui-accent-text);margin-top:auto}
+.p04-community .p04-tabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.p04-community .p04-tabs strong{padding:9px 14px;background:var(--ui-accent);color:#192c2b;border-radius:4px}.p04-community .p04-context{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 16px}.p04-community .p04-context select{width:auto;max-width:100%;margin:0}.p04-community .ui-section-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;margin:12px 0}.p04-community .ui-section-card{min-height:110px;padding:12px;gap:6px}.p04-community .ui-section-card[aria-disabled=true]{cursor:default}.p04-community .ui-section-card[aria-disabled=true]:hover{background:var(--ui-bg);border-color:var(--ui-border)}.p04-community section.region-block>details.region-block{padding:8px 0 0;margin:8px 0 0;border:0;border-top:1px solid var(--ui-border);background:transparent}.p04-community details>summary{cursor:pointer}.p04-community .infra-meter{margin:4px 0 10px}.p04-community .mc-work-table [hidden]{display:none!important}
 .ui-overview-attention h3{font:600 17px var(--font);color:var(--ui-warning);margin:18px 0 6px}
 @media(max-width:1050px){#gameTopbar .top-info-row{height:67px}#overlay:has(.ui-management-marker){top:118px;padding:6px}}
 
@@ -726,3 +727,68 @@ body:has(#gameInfoRow[hidden]) #overlay:has(.ui-management-marker){top:51px}
 
 /* FIX-02: resoconti e disponibilità, sola presentazione. */
 .infra-housing-balance{display:flex;align-items:baseline;justify-content:space-between;gap:.45rem 1rem;flex-wrap:wrap}.infra-balance-surplus{color:var(--ui-positive)}.infra-balance-deficit{color:var(--ui-warning,var(--red))}.infra-dawn-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:.5rem}.infra-dawn-summary>section{min-width:0;padding:.6rem .8rem;border:1px solid var(--line);border-radius:8px;background:var(--night)}.infra-dawn-summary .infra-dawn-heading{margin:.1rem 0 .35rem;display:flex;align-items:center;gap:.35rem}.infra-dawn-summary .infra-dawn-heading span{color:var(--ui-accent-text)}.infra-dawn-summary p{margin:.3rem 0}.infra-dawn-summary .infra-result{margin:.3rem 0}
+
+/* UI-01 P04.2 FINAL-POLISH-01: compact community presentation only. */
+#overlay .modal:has(.p04-community){padding-top:16px;padding-bottom:16px}
+#overlay .modal:has(.p04-community) h2{margin:4px 0 10px}
+#overlay .modal .p04-community .p04-tabs{gap:6px;margin:0 0 8px}
+#overlay .modal .p04-community .p04-tabs>button,#overlay .modal .p04-community .p04-tabs>strong{display:inline-flex;align-items:center;justify-content:center;flex:0 1 auto;width:auto;min-height:34px;padding:7px 12px;margin:0;border:1px solid var(--ui-border);border-radius:5px;font:600 14px/1.35 var(--font)}
+#overlay .modal .p04-community .p04-tabs>strong{border-color:var(--ui-accent)}
+#overlay .modal .p04-community .p04-context{gap:8px;margin:4px 0 8px}
+#overlay .modal .p04-community .p04-context select{padding:6px 10px;min-height:34px}
+#overlay .modal .p04-community p{margin:4px 0 6px;line-height:1.45}
+#overlay .modal .p04-community .mc-metrics{gap:8px;margin:8px 0 10px}
+#overlay .modal .p04-community .mc-metric{padding:8px 11px}
+#overlay .modal .p04-community .mc-metric small{margin-bottom:2px}
+#overlay .modal .p04-community .mc-metric em{margin-top:2px}
+#overlay .modal .p04-community .ui-overview-attention{margin:8px 0 10px}
+#overlay .modal .p04-community h3{margin:10px 0 6px}
+#overlay .modal .p04-community .ui-section-grid{gap:8px;margin:6px 0 8px}
+#overlay .modal .p04-community .ui-section-card{padding:9px 11px;gap:4px;min-height:0;line-height:1.35}
+#overlay .modal .p04-community .ui-section-card>strong{font-size:19px;line-height:1.25}
+#overlay .modal .p04-community .ui-section-link{padding-top:3px}
+#overlay .modal .p04-community .mc-signal{margin:5px 0;padding:7px 10px;line-height:1.4;border-left-color:var(--ui-warning)}
+#overlay .modal .p04-community .mc-signal strong{margin:0 0 2px}
+#overlay .modal .p04-community .p04-need-group{border:1px solid var(--ui-border);border-radius:6px;overflow:hidden;background:var(--ui-bg);margin:8px 0 10px}
+#overlay .modal .p04-community .p04-group-title{margin:0;padding:8px 12px;border-bottom:1px solid var(--ui-border);border-left:3px solid var(--ui-accent);background:var(--ui-secondary);color:var(--ui-accent-text);font:650 16px/1.35 var(--font)}
+#overlay .modal .p04-community .p04-need-item{margin:0;padding:9px 12px;border:0}
+#overlay .modal .p04-community .p04-need-item+.p04-need-item{border-top:1px solid var(--ui-rule)}
+#overlay .modal .p04-community .p04-need-item>h4{margin:0 0 5px;color:var(--ui-text);font:650 15px/1.35 var(--font)}
+#overlay .modal .p04-community .region-data{margin:3px 0;padding:4px 0;gap:10px}
+#overlay .modal .p04-community .region-data strong{font-weight:650}
+#overlay .modal .p04-community .infra-meter{margin:3px 0 5px}
+#overlay .modal .p04-community .region-block>details.region-block{margin:5px 0 0;padding:4px 0 0;border:0;border-top:1px solid var(--ui-rule)}
+#overlay .modal .p04-community details>summary{list-style:none;padding:4px 0;color:var(--ui-accent-text);font:500 13px/1.35 var(--font);cursor:pointer}
+#overlay .modal .p04-community details>summary::-webkit-details-marker{display:none}
+#overlay .modal .p04-community details>summary::before{content:'▾';display:inline-block;margin-right:6px}
+#overlay .modal .p04-community details[open]>summary::before{content:'▴'}
+#overlay .modal .p04-community details .btn-outline{width:auto;max-width:100%;margin:4px 0;padding:6px 10px;min-height:32px}
+@media(max-width:600px){#overlay .modal .p04-community .mc-metrics{grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))}#overlay .modal .p04-community .p04-need-item{padding:8px 10px}}
+
+
+/* GUI-COMPACT-01 — shared compact management header and body, no overlay of controls on scrolled content. */
+#managementHeader{display:contents}#managementTitle:empty{display:none}
+#overlay:has(.ui-management-marker)>.modal:has(#managementTitle>h2){display:flex;flex-direction:column;overflow:hidden;padding:0;gap:0;min-height:0}
+#overlay:has(.ui-management-marker)>.modal:has(#managementTitle>h2)>#managementHeader{display:flex;align-items:center;gap:10px;flex:0 0 auto;padding:10px clamp(12px,2vw,26px);border-bottom:1px solid var(--ui-rule);background:var(--ui-panel);min-width:0}
+#overlay:has(.ui-management-marker) #managementHeader>#navigationBack{order:0;position:static;flex:0 0 auto;min-width:0;width:auto;margin:0;padding:6px 10px;min-height:34px;font-size:13px}
+#overlay:has(.ui-management-marker) #managementHeader>#managementTitle{order:1;flex:1 1 0;min-width:0;display:flex;align-items:baseline;gap:6px 10px;flex-wrap:wrap}
+#overlay:has(.ui-management-marker) #managementTitle>h2{font:400 25px/1.2 var(--display);margin:0;min-width:0;overflow-wrap:anywhere;order:0}
+#overlay:has(.ui-management-marker) #managementTitle>.modal-kicker{order:1;font-size:10px;line-height:1.3;letter-spacing:.04em;margin:0}
+#overlay:has(.ui-management-marker) #managementHeader>#closeModal{order:2;position:static;float:none;flex:0 0 auto;margin:0;width:34px;height:34px}
+#overlay:has(.ui-management-marker)>.modal:has(#managementTitle>h2)>#modalContent{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-color:var(--ui-border) var(--ui-bg);padding:10px clamp(12px,2vw,26px) 16px;scroll-padding-block:8px;clear:none}
+#overlay:has(.ui-management-marker) .modal .ui-section-grid{gap:8px;margin:6px 0 10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+#overlay:has(.ui-management-marker) .modal .ui-section-card{min-height:0;gap:4px;padding:10px 12px;line-height:1.35;overflow-wrap:anywhere}
+#overlay:has(.ui-management-marker) .modal .ui-section-card>strong{font-size:19px;line-height:1.25}
+#overlay:has(.ui-management-marker) .modal .ui-section-link{margin-top:0;padding-top:3px}
+#overlay:has(.ui-management-marker) .modal .ui-overview-attention h3{margin:8px 0 5px}
+#overlay:has(.ui-management-marker) .modal .mc-signal{border-left:3px solid var(--ui-warning)}
+#overlay:has(.ui-management-marker) .modal .mc-signal.critical{border-left-color:var(--ui-critical)}
+#overlay:has(.ui-management-marker) .modal .p04-toolbar{display:flex;align-items:center;justify-content:space-between;gap:6px 14px;flex-wrap:wrap;margin:0 0 8px}
+#overlay:has(.ui-management-marker) .modal .p04-toolbar .p04-tabs,#overlay:has(.ui-management-marker) .modal .p04-toolbar .p04-context{margin:0;gap:6px 8px}
+#overlay:has(.ui-management-marker) .modal .p04-community .mc-metrics{margin:6px 0 8px}
+@media(max-width:600px){#overlay:has(.ui-management-marker) #managementHeader>#managementTitle{gap:2px 6px}#overlay:has(.ui-management-marker) #managementTitle>h2{font-size:20px}#overlay:has(.ui-management-marker) #managementHeader>#navigationBack{padding:5px 7px;font-size:12px}#overlay:has(.ui-management-marker) .modal .p04-toolbar{justify-content:flex-start}}
+
+/* GUI-ICONS-01: inline shared category pictograms */
+#overlay .modal .mc-category-icon{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.18em;margin-inline-end:.4em;color:var(--ui-accent-text,#c6ad7c);flex:none;pointer-events:none}
+#overlay .modal .ui-section-title .mc-category-icon{width:18px;height:18px;vertical-align:-4px}
+#overlay .modal #managementTitle>h2 .mc-category-icon{width:1em;height:1em}

@@ -96,7 +96,7 @@
 </div>
 </div>
 <div aria-label="Dettagli regione" class="region-drawer" hidden="" id="regionDrawer"><button aria-label="Chiudi regione" class="close-drawer" id="regionClose">×</button><div id="regionContent"></div></div>
-<div class="overlay" hidden="" id="overlay"><div aria-labelledby="modalTitle" aria-modal="true" class="modal" role="dialog"><button aria-label="Chiudi" class="modal-x" id="closeModal">×</button><button id="navigationBack" type="button" class="btn-outline" hidden="">← Indietro</button><div id="modalContent"></div></div></div>
+<div class="overlay" hidden="" id="overlay"><div aria-labelledby="modalTitle" aria-modal="true" class="modal" role="dialog"><div id="managementHeader"><button aria-label="Chiudi" class="modal-x" id="closeModal">×</button><button id="navigationBack" type="button" class="btn-outline" hidden="" aria-label="Indietro" title="Indietro">← Indietro</button><div id="managementTitle"></div></div><div id="modalContent"></div></div></div>
 <input accept="application/json,.json" hidden="" id="importFile" type="file"/>
 <input accept="application/json,.json" hidden="" id="eventPackFile" type="file"/>
 <input accept="application/json,.json" hidden="" id="nativeTextFile" type="file"/>

@@ -75,14 +75,14 @@ with sync_playwright() as pw:
     # Exercise genuine overflow, not a vacuous scrollTop=0 comparison.
     for group_id in ['policyWoodAllocation','policyRationsSection','policyReserveStatus','policyCareSection']:
         g.locator('#'+group_id+' > summary').click()
-    scroll=g.evaluate('''()=>{const m=$('overlay').querySelector('.modal');m.scrollTop=100;return {top:m.scrollTop,max:m.scrollHeight-m.clientHeight}}''')
+    scroll=g.evaluate('''()=>{const m=NavigationRouter.scrollSurface();m.scrollTop=100;return {top:m.scrollTop,max:m.scrollHeight-m.clientHeight}}''')
     print('UI01_P014_SCROLL_FIXTURE',json.dumps(scroll),flush=True)
     check('policy fixture has nonzero scroll',scroll['top']>0 and scroll['max']>=scroll['top'])
-    g.evaluate('''()=>{window.p014RouteOrigin={selected:ui.selected,scroll:$('overlay').querySelector('.modal').scrollTop,open:[...document.querySelectorAll('.policy-group')].filter(n=>n.open).map(n=>n.id),depth:NavigationRouter.history.length};}''')
+    g.evaluate('''()=>{window.p014RouteOrigin={selected:ui.selected,scroll:NavigationRouter.scrollSurface().scrollTop,open:[...document.querySelectorAll('.policy-group')].filter(n=>n.open).map(n=>n.id),depth:NavigationRouter.history.length};}''')
     check('contextual destination accepts sighted territory',g.evaluate("ProjectCenter.navigate({destination:'population',region:'r2'})===true"))
     check('contextual destination changes territory and pushes one frame',g.evaluate("ui.selected==='r2'&&NavigationRouter.current.key==='info:population'&&NavigationRouter.history.length===p014RouteOrigin.depth+1"))
     check('contextual Back succeeds',g.evaluate("NavigationRouter.back()===true"))
-    restored=g.evaluate('''()=>({route:NavigationRouter.current.key,selected:ui.selected,scroll:$('overlay').querySelector('.modal').scrollTop,open:[...document.querySelectorAll('.policy-group')].filter(n=>n.open).map(n=>n.id),depth:NavigationRouter.history.length,expected:p014RouteOrigin,stateUnchanged:JSON.stringify(S)===p014Before,rawUnchanged:SaveManager.readRaw()===p014Raw})''')
+    restored=g.evaluate('''()=>({route:NavigationRouter.current.key,selected:ui.selected,scroll:NavigationRouter.scrollSurface().scrollTop,open:[...document.querySelectorAll('.policy-group')].filter(n=>n.open).map(n=>n.id),depth:NavigationRouter.history.length,expected:p014RouteOrigin,stateUnchanged:JSON.stringify(S)===p014Before,rawUnchanged:SaveManager.readRaw()===p014Raw})''')
     print('UI01_P014_RESTORED',json.dumps(restored),flush=True)
     check('Back restores previous route and territory',restored['route']=='policies' and restored['selected']==restored['expected']['selected'] and restored['depth']==restored['expected']['depth'])
     check('Back restores all expanded groups',restored['open']==restored['expected']['open'] and 'policyStockSection' in restored['open'])

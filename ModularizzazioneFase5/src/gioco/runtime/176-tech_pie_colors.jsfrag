@@ -193,14 +193,8 @@ function showEquipmentPriorities(){
  const rows=availableCraftCategories().map(k=>`<div class="craft-line"><div><strong>${CRAFT_NAMES[k]||k}</strong><small>Disponibili ${fmt(c.tools[k]||0,2)} · Obiettivo ${fmt(c.equipmentConfig[k]?.target||0,2)}</small></div>${select('equipment',k)}</div>`).join('');
  openModal(modalShell('ARTIGIANATO · ATTREZZATURE','Priorità delle attrezzature',`<p>Definisci la priorità secondaria delle singole attrezzature. La priorità generale resta nel pannello Lavori degli artigiani.</p><div class="craft-list">${rows||'<p>Nessuna attrezzatura disponibile.</p>'}</div><div class="modal-actions"><button class="btn-outline" id="backToCraftDirective">← Lavori degli artigiani</button><button class="btn-main" data-close="1">Conferma</button></div>`),'action',NavigationRouter.route('equipment',()=>showEquipmentPriorities(),()=>!!S.unlocked?.artigianato));
 }
-function showPeopleNeeds(regionId=null){
- if(regionId&&!(S.regions[regionId]?.pop>0))return false;
- const camps=Object.values(S.regions).filter(r=>r.pop>0&&(!regionId||r.id===regionId));const pop=camps.reduce((n,r)=>n+r.pop,0),food=camps.reduce((n,r)=>n+Math.max(0,r.food||0),0),ration=camps.reduce((n,r)=>n+CivEngine.ration(CivEngine.read(r)),0);
- const clothes=camps.reduce((n,r)=>{const c=CivEngine.read(r);return n+(c.clothing?.rudimentary||0)+(c.clothing?.sewn||0)*1.6;},0),housing=camps.reduce((n,r)=>{const i=CivEngine.read(r).infrastructure;return n+(i.ripari||0)+(i.abitazioni||0)+(i.consolidate||0)+(i.specializzate||0);},0);
- 
- const row=(name,have,need,note)=>`<div class="craft-line"><div><strong>${name}</strong><small>${note}</small></div><b>${fmt(have,1)} / ${fmt(need,1)}</b></div>`;
- openModal(modalShell('COMUNITÀ','Bisogni del popolo'+(regionId?' · '+displayName(regionId):''),`<p>Quadro riassuntivo dei bisogni materiali correnti della comunità.</p><div class="craft-list">${row('Cibo',food,ration,'Scorta disponibile / fabbisogno di un’alba')}${row('Indumenti',clothes,pop,'Copertura equivalente / popolazione')}${row('Abitazioni',housing,pop,'Capacità complessiva / popolazione')}</div><div class="modal-actions"><button class="btn-main" data-close="1">Chiudi</button></div>`),'action',NavigationRouter.route(regionId?'needs:'+regionId:'needs',()=>showPeopleNeeds(regionId),()=>!regionId||S.regions[regionId]?.pop>0));
-}
+function showPeopleNeeds(regionId=null){return CommunityView.show('needs',regionId||'global');}
+
 function saltProductionStatus(r){
  const pref=SaltEvaporationEngine.settings(r),b=r.saltResearch?.production?.active,last=r.civ?.last||{};
  const general=EconomicVBA.priority(effectivePriorities(r.id).produzione),quota=Number.isFinite(last.workPlan?.planned?.produzione)?last.workPlan.planned.produzione:null;
@@ -552,7 +546,7 @@ function modalEvent(){
   const errorText=presentationError?`<p class="option-desc">Errore: ${esc(String(presentationError.message||presentationError))}</p>`:'';
   const body=`<p>Una decisione obbligatoria è stata registrata ma il suo contenuto o le sue opzioni non sono disponibili. La simulazione resta correttamente in pausa, senza applicare scelte automatiche.</p><div class="notice"><strong>Riferimento diagnostico:</strong> ${details}</div>${errorText}<p>Riporta questo riferimento per correggere l'evento o il suo adattatore. La decisione originale non è stata modificata.</p><div class="modal-actions"><button type="button" class="btn-main" id="copyBlockedDecisionDiagnostics">Copia diagnostica</button></div>`;
   ui.modal='event';ui.pendingConsultation=false;$('closeModal').hidden=!PauseCoordinator.mandatory();
-  $('modalContent').innerHTML=modalShell('ERRORE · DECISIONE OBBLIGATORIA','Decisione non visualizzabile',body);
+  clearManagementTitle();$('modalContent').innerHTML=modalShell('ERRORE · DECISIONE OBBLIGATORIA','Decisione non visualizzabile',body);
   $('overlay').hidden=false;
   return;
  }
