@@ -1,5 +1,8 @@
 # Stato ufficiale — Mio Civ — Le Prime Lune
 
+**P04.3 FINAL-POLISH-01 — candidata, 3 dicembre 2026.** Implementate le 22 rifiniture approvate AL/SA/PR/AR; riepilogo R2 integrato nella direttiva Artigianato canonica. 54 gruppi VM e 50 controlli browser locali PASS; build strict e integrità PASS. [Rapporto e limiti](../docs/collaudi/UI-01-P04-3-FINAL-POLISH-01.md). Approvazione manuale finale pendente; nessun [cert-full], certificazione o P04.4 anticipato. Main e motori preservati.
+
+
 **P04.3 — Candidata implementata, 3 dicembre 2026; collaudo manuale pendente.** UX.3 Alimentazione, UX.4 Salute, UX.5 Protezione e ripari e R2 in Artigianato: proiezioni dai lettori canonici, stessi motori e salvataggi, nessun nuovo registro. P04.2 certificata preservata. [Rapporto e limiti](../docs/collaudi/UI-01-P04-3.md). Pubblicazione su candidate/ui-01 senza [cert-full], nessuna certificazione anticipata; P04.4–6 e main non modificati. Le note sottostanti sono storiche.
 
 
