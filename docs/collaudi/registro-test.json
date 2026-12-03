@@ -8189,7 +8189,7 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "dec318a5b2b64a09cd779ac01ca057fe5492d0e82e734441506c955f656bc967",
+      "source_sha256": "5b10387f3f0fa223e51f4eb55ada2c111cac4627395e1ef8b19a0ef02a151692",
       "workflow_evidence": [
         {
           "workflow": ".github/workflows/collaudo-ui01-p01-2.yml",
@@ -8252,7 +8252,7 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "6a5171bcc91244b91b239ff4dd68fbacefbcb13c1586312909c29ece66ce03ea",
+      "source_sha256": "8f519ac3a7124d7c95104c45a609eaf00bf575ff68fcfabe8c2636beecad79f5",
       "workflow_evidence": [
         {
           "workflow": ".github/workflows/collaudo-ui01-p01-2.yml",
@@ -8273,6 +8273,7 @@
         "local_import_candidates": [],
         "python_imports": [],
         "scope_signals": [
+          "ricerca",
           "conservazione",
           "persistenza",
           "territorio",

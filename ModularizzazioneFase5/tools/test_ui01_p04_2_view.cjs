@@ -101,7 +101,27 @@ a(`S.regions.r2.pop=0;ProtectionStockObservations.once(S,'r1','protection',{popu
 check('PR confirmed temporary shelter zero shown not necessary',render('protection').includes('Non necessari')&&render('protection').includes('Posti al riparo')&&render('protection').includes('ultima alba'));
 a(`delete S.observations.protectionStock.days[S.day].regions.r1.protection.emergency.uncovered`);
 check('PR incomplete temporary shelter record not interpreted unnecessary',!render('protection').includes('Non necessari'));
-check('PR infrastructure and maintenance links grouped with shared icons',render('protection').includes('p043-related-links')&&(render('protection').match(/data-category-icon="housing"/g)||[]).length>=2);
+check('PR infrastructure and maintenance links grouped with shared icons',render('protection').includes('p043-related-links')&&render('protection').includes('data-category-icon="housing"')&&render('protection').includes('data-category-icon="work"'));
 a(`S.unlocked.artigianato=true;`);
 check('AR canonical internal controls include read-only summary and local link',a(`(()=>{const before=JSON.stringify(S),h=professionInternalControls('artigianato',S.regions.r1);return h.includes('Indumenti e protezione')&&h.includes('data-p04-scope="r1"')&&h.includes('Approfondisci: Protezione e ripari')&&before===JSON.stringify(S)})()`));
 console.log('P04_3_POLISH_VM_PASS',n-polishStart);
+
+const polish02Start=n;
+a(`S=normalizeSave(baseState('excel'));S.settings.technical=false;S.origin.seen=true;S.origin.activated=true;NutritionHealthObservations.meal(S,'r1',{required:40,target:40,allocated:40,planned:40,withdrawn:40,categories:{meat:10,seedsGrains:30},reserveProtected:0,reserveUsed:0,seedProtected:0,seedReleased:0,reserveShortfall:0,voluntary:false,shortfall:false,rule:'fixture',hunterNeed:null,hunterReceived:null});`);
+check('AL07 full actual need fulfilled, not inferred current stock',render('nutrition').includes('Il fabbisogno alimentare è stato soddisfatto nell’ultima alba'));
+a(`{const m=S.observations.nutritionHealth.regions.r1[S.day].meal;m.target=m.allocated=m.planned=m.withdrawn=30;m.categories={meat:10,seedsGrains:20};m.voluntary=true;}`);
+check('AL07 voluntary reduced ration alone never full need success',!render('nutrition').includes('Il fabbisogno alimentare è stato soddisfatto')&&render('nutrition').includes('ha scelto razioni ridotte'));
+check('SA06/07 ordinary omits diagnostic disclosures but retains health data',!render('health').includes('Sul conteggio delle ferite')&&!render('health').includes('Sulle guarigioni')&&render('health').includes('Ferite presenti oggi'));
+a(`S.settings.technical=true`);
+check('SA06/07 technical retains both diagnostic disclosures',render('health').includes('Sul conteggio delle ferite')&&render('health').includes('Sulle guarigioni'));
+a(`S.settings.technical=false`);
+check('PR05/08 context sentence gone and observed quantity renamed',!render('protection').includes('Posti permanenti attuali; indumenti')&&render('protection').includes('Necessità di riparo non soddisfatta nell’ultima alba'));
+a(`S.regions.r1.pop=10;S.regions.r1.civ.clothing.rudimentary=3.2;ProtectionStockObservations.once(S,'r1','protection',{population:40,uncovered:0,housing:{ripari:{capacity:40,modelCovered:40}},clothing:{rudimentary:0,sewn:0,covered:20,uncovered:20},emergency:{capacity:0,built:0,uncovered:0},thermal:{}});`);
+check('AR10 uses observed population40 despite current10, with50percent bar',a(`CommunityView.craftProtection('r1').includes('20 / 40')&&CommunityView.craftProtection('r1').includes('width:50%')`));
+check('AR11 genuine observed clothing shortfall uses natural sentence',a(`CommunityView.craftProtection('r1').includes('gli indumenti non hanno soddisfatto tutte le necessità')`));
+check('AR12 current stock uses NUM01 and unknown sewn type stays absent',a(`CommunityView.craftProtection('r1').includes('3,2')&&!CommunityView.craftProtection('r1').includes('Indumenti cuciti disponibili oggi')`));
+a(`TechnologyEngine.ensure('cucitura-pelli').discovered=true;S.regions.r1.civ.last={lastAlba:S.day,toolProduction:0};`);
+check('AR12 known sewn zero remains displayed and clothing quantities not duplicated',a(`(()=>{const h=professionInternalControls('artigianato',S.regions.r1);return h.includes('Indumenti cuciti disponibili oggi')&&(h.match(/Indumenti rudimentali/g)||[]).length===1&&!h.includes('0,00')&&h.includes('Oggetti realizzati nell’ultima alba: 0.')})()`));
+a(`delete S.observations.protectionStock.days[S.day].regions.r1.protection.population`);
+check('AR10 missing observed denominator never uses current population',a(`CommunityView.craftProtection('r1').includes('Ancora da conoscere')&&!CommunityView.craftProtection('r1').includes('width:')`));
+console.log('P04_3_POLISH02_VM_PASS',n-polish02Start);

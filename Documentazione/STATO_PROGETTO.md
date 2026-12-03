@@ -1,5 +1,8 @@
 # Stato ufficiale — Mio Civ — Le Prime Lune
 
+**P04.3 FINAL-POLISH-02 — candidata, 3 dicembre 2026.** Implementate le 13 rifiniture approvate AL.07, SA.06–07, PR.05–08 e AR.08–13. 64 gruppi VM e 54 controlli browser locali PASS; build strict e integrità PASS. [Rapporto e limiti](../docs/collaudi/UI-01-P04-3-FINAL-POLISH-02.md). Approvazione manuale finale pendente; nessun [cert-full], certificazione o P04.4 anticipato. Main, motori e grafico alimentare preservati.
+
+
 **P04.3 FINAL-POLISH-01 — candidata, 3 dicembre 2026.** Implementate le 22 rifiniture approvate AL/SA/PR/AR; riepilogo R2 integrato nella direttiva Artigianato canonica. 54 gruppi VM e 50 controlli browser locali PASS; build strict e integrità PASS. [Rapporto e limiti](../docs/collaudi/UI-01-P04-3-FINAL-POLISH-01.md). Approvazione manuale finale pendente; nessun [cert-full], certificazione o P04.4 anticipato. Main e motori preservati.
 
 
