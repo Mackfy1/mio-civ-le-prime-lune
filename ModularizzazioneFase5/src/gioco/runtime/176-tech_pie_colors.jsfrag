@@ -115,7 +115,7 @@ function constructionDirectiveControls(r=null){
  return '<section class="mc-directive-section"><h4 class="mc-directive-heading">Come utilizzare il lavoro</h4>'+(r?'':'<p>Ripartisci il lavoro dei Costruttori tra nuove opere e riparazioni.</p>')+
  internalDirectiveSelect('constructionPolicy','new','Costruire e ampliare',r)+internalDirectiveSelect('constructionPolicy','maintenance','Riparare e mantenere',r)+
  '</section><section class="mc-directive-section"><h4 class="mc-directive-heading">Nuove costruzioni</h4>'+(r?'':'<p>Scegli quali strutture costruire. Prima conta la priorità del gruppo, poi quella del tipo di struttura.</p>')+buildings+
- '</section><section class="mc-directive-section"><h4 class="mc-directive-heading">Manutenzione degli edifici</h4>'+(r?'':'<p>Scegli quali tipi di struttura riparare quando sono danneggiati. Queste priorità non avviano nuove costruzioni.</p>')+
+ '</section><section class="mc-directive-section"><h4 class="mc-directive-heading">Manutenzione delle strutture</h4>'+(r?'':'<p>Scegli quali tipi di struttura riparare quando sono danneggiati. Queste priorità non avviano nuove costruzioni.</p>')+
  present.map(repairRow).join('')+(r&&!present.length?'<p>Nessun edificio presente o danno registrato per i tipi conosciuti.</p>':'')+
  (others.length?'<details class="craft-detail"><summary>Tutti i tipi conosciuti · altre preferenze</summary>'+others.map(repairRow).join('')+'</details>':'')+'</section>';
 }

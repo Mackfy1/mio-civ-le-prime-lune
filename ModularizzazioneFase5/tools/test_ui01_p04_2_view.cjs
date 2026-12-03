@@ -255,7 +255,7 @@ const old044=runtime(certified044),new045=runtime(next);
 for(let d=12;d<=14;d++){for(const r of [old044,new045])r(`S.day=${d};EnvironmentEngine.step(S.environment,S.world,S.day);CivEngine.workRegion(S.regions.r1,'r1',seasons[season()]);`);assert.equal(new045('JSON.stringify(S)'),old044('JSON.stringify(S)'));assert.equal(new045('seed'),old044('seed'));}
 check('P045 exact differential vs certified P04.4 state and RNG',true);
 
-check('P045 R1 approved type wording only',(()=>{const p=path.join(root,'src/gioco/runtime/176-tech_pie_colors.jsfrag'),original=require('node:child_process').execFileSync('git',['show','1211e6ec583baeef6af1cd236ef4ff6f22874eef:ModularizzazioneFase5/src/gioco/runtime/176-tech_pie_colors.jsfrag'],{cwd:path.dirname(root)}).toString('utf8');return fs.readFileSync(p,'utf8')===original.replace('Prima conta la priorità del gruppo, poi quella del singolo edificio.','Prima conta la priorità del gruppo, poi quella del tipo di struttura.').replace('Scegli quali edifici riparare quando sono danneggiati.','Scegli quali tipi di struttura riparare quando sono danneggiati.');})());
+check('P045 R1 approved type wording only',(()=>{const p=path.join(root,'src/gioco/runtime/176-tech_pie_colors.jsfrag'),original=require('node:child_process').execFileSync('git',['show','1211e6ec583baeef6af1cd236ef4ff6f22874eef:ModularizzazioneFase5/src/gioco/runtime/176-tech_pie_colors.jsfrag'],{cwd:path.dirname(root)}).toString('utf8');return fs.readFileSync(p,'utf8')===original.replace('Prima conta la priorità del gruppo, poi quella del singolo edificio.','Prima conta la priorità del gruppo, poi quella del tipo di struttura.').replace('Scegli quali edifici riparare quando sono danneggiati.','Scegli quali tipi di struttura riparare quando sono danneggiati.').replace('Manutenzione degli edifici','Manutenzione delle strutture');})());
 a(`S.settings.technical=false;S.regions.r2.animalMaterial=0;`);
 check('P045 zero hidden animal subset never loses known common material',a(`ResourceView.currentMaterials(ResourceView.data('r2')[0]).commonMaterial===12`));
 a(`const storageSaved=structuredClone(S.observations.protectionStock.days[S.day].regions.r1.stock.storage);delete S.observations.protectionStock.days[S.day].regions.r1.stock.storage.foodCovered;`);
@@ -301,3 +301,28 @@ const polish045State=a('JSON.stringify(S)'),polish045Seed=a('seed');for(const ar
 check('POLISH all new projections pure state and RNG including queues',a('JSON.stringify(S)')===polish045State&&a('seed')===polish045Seed);
 check('PR empty production record never certifies complete coverage',a(`ResourceView.productionData([{last:{food:{production:{}},postWork:{harvest:0},production:{wood:0,material:0}}}]).complete===false`));
 console.log('P04_5_POLISH01_VM_PASS',n-polish045Start,'TOTAL',n);
+
+
+// P04.5 FINAL-POLISH-02: isolated formatting and approved presentation only.
+const p045Polish02Start=n;
+a(`S=normalizeSave(baseState('excel'));S.settings.technical=false;S.origin.seen=true;S.origin.activated=true;`);
+check('PA06-08 scoped six-card grid and natural infrastructure description',resourceRender('overview').includes('p045-overview-grid')&&a('markup').includes('Le strutture dei nostri campi')&&!a('markup').includes('Il patrimonio dei nostri insediamenti'));
+check('AL08-09 one inhabited camp uses full storage grid with paired indicators',resourceRender('food').includes('p045-storage-single')&&a('markup').includes('p045-storage-kpis'));
+check('AL10 chart legend contains quantities once; zero or missing preserves rows',a(`(()=>{const h=ResourceView.storageShares('Cibo',8,2),z=ResourceView.storageShares('Cibo',0,0),m=ResourceView.storageShares('Cibo',null,2);return h.includes('p045-legend')&&!h.includes('class="region-data"')&&!z.includes('p045-stack')&&z.includes('Cibo protetto')&&z.includes('Cibo esposto')&&m.includes('Ancora da conoscere')&&m.includes('Cibo esposto')})()`));
+a(`S.settings.technical=false`);check('MA10 material accounting absent ordinary',!resourceRender('materials').includes('Sul conteggio dei materiali'));
+a(`S.settings.technical=true`);check('MA10 material accounting retained technical',resourceRender('materials').includes('Sul conteggio dei materiali'));
+a(`S.settings.technical=false`);
+check('MA07-08 distinct shared material pictograms',a(`(()=>{const keys=['wood','common-material','clay','stone'],icons=keys.map(k=>ManagementIcons.svg(k));return icons.every(Boolean)&&new Set(icons).size===4})()`));
+check('LA09 PR11 scoped nearest one-decimal percentages, global formatter unchanged',a(`ResourceView.percentLabel(.829)==='82,9%'&&ResourceView.percentLabel(.171)==='17,1%'&&ResourceView.percentLabel(.82855)==='82,9%'&&ResourceView.percentLabel(1)==='100,0%'&&ResourceView.percentLabel(0)==='0,0%'&&ResourceView.percentLabel(.000001)==='< 0,1%'&&PresentationNumbers.percent(.82855)==='82,8%'`));
+check('LA09 independent rounding never artificially repairs the sum',a(`[.3335,.3335,.333].map(ResourceView.percentLabel).join('|')==='33,4%|33,4%|33,3%'`));
+check('LA10 management and directives use separate labeled groups',resourceRender('work').includes('p045-work-management')&&a('markup').includes('p045-work-directives')&&a('markup').includes('Direttive delle attività'));
+a(`S.day=2;EnvironmentEngine.step(S.environment,S.world,2);CivEngine.workRegion(S.regions.r1,'r1',seasons[season()]);const roundingStock=S.observations.protectionStock.days[2].regions.r1.stock;roundingStock.food.production={gathering:2.824,hunting:4.432,fishing:0,livestock:0};S.observations.protectionStock.days[2].regions.r1.postWork={changes:{},harvest:0};`);
+check('PR12 full precision reconciles7.256; displayed components may sum7.25',a(`(()=>{const d=ResourceView.productionData(ResourceView.data('r1'));return Math.abs(d.food-7.256)<1e-12&&PresentationNumbers.fraction(d.food)==='7,26'&&PresentationNumbers.fraction(d.sources.gathering)==='2,82'&&PresentationNumbers.fraction(d.sources.hunting)==='4,43'})()`));
+check('PR09-10 certified panel classes and no redundant single-camp food fold',resourceRender('production').includes('p04-need-group')&&a('markup').includes('p04-group-title')&&!a('markup').includes('id="p045-food-production-r1"'));
+a(`S.observations.protectionStock.days[2].regions.r1.postWork.harvest=3;`);
+check('PR10 extra later-harvest information keeps regional detail',resourceRender('production').includes('id="p045-food-production-r1"')&&a('markup').includes('Raccolti successivi al lavoro'));
+check('LO08 four KPI wrapper scoped to logistics only',resourceRender('logistics').includes('p045-logistics-metrics')&&!resourceRender('food').includes('p045-logistics-metrics'));
+check('CO01-03 Construction shares compact header and renamed maintenance',a(`ManagementIcons.route('directive:costruzione')===ManagementIcons.svg('work')&&constructionDirectiveControls().includes('Manutenzione delle strutture')&&constructionDirectiveControls().includes('Prima conta la priorità del gruppo, poi quella del tipo di struttura')&&constructionDirectiveControls().includes('Scegli quali tipi di struttura riparare')`));
+const p045Polish02State=a('JSON.stringify(S)'),p045Polish02Seed=a('seed');for(const area of p045Areas)resourceRender(area);
+check('FINAL POLISH02 all projections and formatting pure state RNG',a('JSON.stringify(S)')===p045Polish02State&&a('seed')===p045Polish02Seed);
+console.log('P04_5_POLISH02_VM_PASS',n-p045Polish02Start,'TOTAL',n);
