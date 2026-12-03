@@ -11,6 +11,36 @@ def check(name,result):
     assert result,name
     checks.append(name); print('PASS',name,flush=True)
 READY='window.MioCivShell?.status().gameReady && MioCivShell.status().editorReady && !MioCivOperations.status().busy'
+def polish_geometry(page,g):
+    # Isolated presentation fixture; no dawn, persistence or random draw is needed.
+    g.evaluate("""()=>{pause();closeModal();for(const k of WORK_NAMES)S.unlocked[k]=true;S.morale=30;S.priorities.artigianato=0;const mf={before:25,after:26,dayStart:25,equilibrium:25,foodImpact:1,stockImpact:-1,housingImpact:0,idleImpact:0,deathImpact:0,saltImpact:0,foodFactor:1,stockDays:3,housingCoverage:1,idleRatio:0};S.observations.workLife.days[S.day].regions.r1.morale=mf;}""")
+    live=g.evaluate('JSON.stringify(S)');raw=g.evaluate('SaveManager.readRaw()');rng=g.evaluate('p042Rng.calls')
+    g.locator('#communityBtn').click();g.locator('.p04-tabs [data-p04-target="skills"]').click()
+    check('AB desktop actual three-column compact grid',g.evaluate("(()=>{const a=[...document.querySelectorAll('.p044-skill')].slice(0,4).map(e=>e.getBoundingClientRect());return a.length===4&&Math.abs(a[0].top-a[1].top)<1&&Math.abs(a[1].top-a[2].top)<1&&a[0].right<=a[1].left&&a[1].right<=a[2].left&&a[3].top>a[0].top})()"))
+    check('AB nine monochrome shared icons and visible known applications',g.locator('.p044-skill h4 .mc-category-icon').count()==9 and g.locator('[data-skill="manualita"] > .p044-skill-apps').inner_text()=='Artigianato · Costruzione')
+    check('NA full screen title preserved and short nav labels',g.locator('#managementTitle h2').inner_text()=='Abilità' and g.locator('.p04-tabs').inner_text().splitlines()==['Panoramica','Bisogni','Alimentazione','Salute','Protezione','Demografia','Morale','Abilità','Capacità lavorativa'])
+    check('NA desktop navigation territory and date share actual row',g.evaluate("(()=>{const a=document.querySelector('.p04-tabs').getBoundingClientRect(),b=document.querySelector('.p04-context').getBoundingClientRect();return b.left>=a.right&&b.top<a.bottom&&a.top<b.bottom})()"))
+    g.locator('#p04-skill-manualita > summary').click();g.locator('#p04-skill-raccolta > summary').click()
+    check('AB independent disclosures and actual compact contextual link',g.evaluate("(()=>{const a=$('p04-skill-manualita'),b=$('p04-skill-raccolta'),l=a.querySelector('.p044-context-link');return a.open&&b.open&&l.getBoundingClientRect().width<a.getBoundingClientRect().width*.85})()"))
+    g.locator('#p04-skill-manualita [data-p04-target="work"]').click();g.locator('#navigationBack').click()
+    check('AB contextual return preserves both expanded cards',g.evaluate("$('p04-skill-manualita').open&&$('p04-skill-raccolta').open"))
+    page.set_viewport_size({'width':768,'height':1000})
+    check('AB tablet actual two-column grid without overflow',g.evaluate("(()=>{const a=[...document.querySelectorAll('.p044-skill')].slice(0,3).map(e=>e.getBoundingClientRect()),p=document.querySelector('.p04-community');return Math.abs(a[0].top-a[1].top)<1&&a[2].top>a[0].top&&p.scrollWidth<=p.clientWidth+1})()"))
+    check('NA tablet toolbar wraps without overlap or overflow',g.evaluate("(()=>{const p=document.querySelector('.p04-toolbar'),a=p.querySelector('nav').getBoundingClientRect(),b=p.querySelector('.p04-context').getBoundingClientRect();return p.scrollWidth<=p.clientWidth+1&&(b.top>=a.bottom||b.left>=a.right)})()"))
+    page.set_viewport_size({'width':1920,'height':1080})
+    g.locator('.p04-tabs [data-p04-target="spirit"]').click()
+    check('MO actual state and regional trend beside each other',g.evaluate("(()=>{const a=document.querySelector('.p044-spirit-summary>.mc-metrics').getBoundingClientRect(),b=document.querySelector('.p044-trends').getBoundingClientRect();return a.right<=b.left&&b.top<a.bottom})()") and 'Preoccupato' in g.locator('.p044-spirit-summary').inner_text())
+    check('MO actual positive negative sections side by side and sober distinct borders',g.evaluate("(()=>{const a=document.querySelector('.p044-positive'),b=document.querySelector('.p044-negative'),x=a.getBoundingClientRect(),y=b.getBoundingClientRect();return Math.abs(x.top-y.top)<1&&x.right<=y.left&&getComputedStyle(a).borderLeftColor!==getComputedStyle(b).borderLeftColor})()"))
+    check('MO destinations alongside factors with genuinely compact controls',g.evaluate("[...document.querySelectorAll('.p044-factor-line')].every(e=>{const a=e.querySelector('span').getBoundingClientRect(),b=e.querySelector('button').getBoundingClientRect();return b.width<e.clientWidth*.8&&a.right<=b.left&&a.top<b.bottom&&b.top<a.bottom})") and g.locator('.p044-factor-line button').all_text_contents()==['Alimentazione','Scorte alimentari'])
+    g.locator('.p044-factor-line [data-p04-target="nutrition"]').click();g.locator('#navigationBack').click()
+    check('MO contextual return retains morale screen',g.evaluate("NavigationRouter.current.key==='info:morale'"))
+    g.locator('.p04-tabs [data-p04-target="demography"]').click()
+    check('DE actual totals above pyramid and missing facts wording',g.locator('.p044-sex-total').count()==2 and 'Gli abitanti e i viaggiatori' not in g.locator('#modalContent').inner_text())
+    g.locator('.p04-tabs [data-p04-target="capacity"]').click()
+    check('CL actual current versus observed work labels and units preserved','Capacità lavorativa attuale' in g.locator('#modalContent').inner_text() and 'Capacità disponibile nell’ultima alba' in g.locator('#modalContent').inner_text() and 'unità di lavoro' in g.locator('#modalContent').inner_text())
+    g.locator('#closeModal').click()
+    check('POLISH01 UI geometry and navigation pure live raw RNG',g.evaluate('JSON.stringify(S)')==live and g.evaluate('SaveManager.readRaw()')==raw and g.evaluate('p042Rng.calls')==rng)
+
 def replay(browser,content,candidate,initial=None):
     context=browser.new_context(viewport={'width':1280,'height':720})
     context.route('**/*',lambda r:r.fulfill(body=content,content_type='text/html') if r.request.url=='http://127.0.0.1/p043' else r.abort())
@@ -134,6 +164,7 @@ with sync_playwright() as pw:
     # Native producer: perform one real regional dawn, then consult actual records.
     g.evaluate('''()=>{S.day=2;EnvironmentEngine.step(S.environment,S.world,2);CivEngine.workRegion(S.regions.r1,'r1',seasons[season()]);}''')
     check('native meal captured',g.evaluate("ObservationReader.meal(S,'r1').status==='measured'"));g.locator('#communityBtn').click();g.locator('[data-p04-target="needs"]').first.click();check('native meal projected',g.evaluate("!$('modalContent').innerText.includes('undefined') && CommunityView.readRegion(S.regions.r1).meal!==null"));g.locator('#closeModal').click()
+    polish_geometry(page,g)
     check('no page errors',not errors)
     p043_count=len(checks)
     reference=(ROOT/'dist/MioCiv_UI01_P04_3_FINAL_POLISH_02_CANDIDATO.html').read_bytes()
