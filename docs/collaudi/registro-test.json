@@ -8189,7 +8189,7 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "0ac53f325f84a221a5603ce391460186b9093bd92c2bdeaf3bb75e49e8f49205",
+      "source_sha256": "c011d71787470d283019178c8d984079b383ad6a759be23f318cd8d6aa10550b",
       "workflow_evidence": [
         {
           "workflow": ".github/workflows/collaudo-ui01-p01-2.yml",
@@ -8216,6 +8216,7 @@
           "playwright.sync_api"
         ],
         "scope_signals": [
+          "ricerca",
           "conservazione",
           "persistenza",
           "territorio",
@@ -8254,7 +8255,7 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "366910ee234b16ae5974e9f5ed25a1d06d7208f54ad633d852800b9a3237bc97",
+      "source_sha256": "df0b0f12c8c9cf3f8b082c37f6319fc318696aaa094e883a60034967361a3fbd",
       "workflow_evidence": [
         {
           "workflow": ".github/workflows/collaudo-ui01-p01-2.yml",
@@ -8270,7 +8271,8 @@
       "static_evidence": {
         "literal_dependency_candidates": [
           "ModularizzazioneFase5/experimental/save01c1/manifest.json",
-          "ModularizzazioneFase5/manifest.json"
+          "ModularizzazioneFase5/manifest.json",
+          "ModularizzazioneFase5/src/gioco/runtime/176-tech_pie_colors.jsfrag"
         ],
         "local_import_candidates": [],
         "python_imports": [],

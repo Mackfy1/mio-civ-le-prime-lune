@@ -4,11 +4,11 @@ const RegionalLabResourceCards={
  render(r,d){
   const cards=[];
   const add=(label,value,detail)=>cards.push('<div class="region-lab-deposit"><b>'+esc(label)+'</b><strong>'+esc(String(value))+'</strong><small>'+esc(detail)+'</small></div>');
-  add('Argilla',ClayEngine.label(ClayEngine.potential(d)),'Potenziale '+fmt(ClayEngine.potential(d)*100,0)+'% · accessibilità '+fmt(ClayEngine.accessibility(d)*100,0)+'% · scorta '+fmt(r?.clay||0,2)+' · '+(ClayEngine.known(r,d)?'conosciuta':'non ancora conosciuta'));
-  add('Pietra',StoneEngine.label(StoneEngine.potential(d)),'Potenziale '+fmt(StoneEngine.potential(d)*100,0)+'% · accessibilità '+fmt(StoneEngine.accessibility(d)*100,0)+'% · scorta '+fmt(r?.stone||0,2)+' · '+(StoneEngine.known(r,d)?'conosciuta':'non ancora conosciuta'));
+  add('Argilla',ClayEngine.label(ClayEngine.potential(d)),'Potenziale '+fmt(ClayEngine.potential(d)*100,0)+'% · accessibilità '+fmt(ClayEngine.accessibility(d)*100,0)+'% · scorta '+(r?.pop>0?fmt(r?.clay||0,2):'non osservata')+' · '+(ClayEngine.known(r,d)?'conosciuta':'non ancora conosciuta'));
+  add('Pietra',StoneEngine.label(StoneEngine.potential(d)),'Potenziale '+fmt(StoneEngine.potential(d)*100,0)+'% · accessibilità '+fmt(StoneEngine.accessibility(d)*100,0)+'% · scorta '+(r?.pop>0?fmt(r?.stone||0,2):'non osservata')+' · '+(StoneEngine.known(r,d)?'conosciuta':'non ancora conosciuta'));
   const saline=r?.ecology?.deposits?.sale||d?.deposits?.sale;
   const source=saline?.kind==='brine'?'Fonte di acqua salata':saline?.kind?'Deposito naturale di sale':'Nessuna fonte registrata';
-  add('Sale',fmt(Math.max(0,Number(r?.salt)||0),3),'Scorta solida · '+source+(saline?.kind==='brine'?' · '+(saline.scoperto?'scoperta':'non scoperta')+' · inesauribile':' · giacimento '+fmt(saline?.stock||0,2)+' · '+(saline?.scoperto?'scoperto':'non scoperto')));
+  add('Sale',r?.pop>0?fmt(Math.max(0,Number(r?.salt)||0),3):'Scorta non osservata','Scorta solida · '+source+(saline?.kind==='brine'?' · '+(saline.scoperto?'scoperta':'non scoperta')+' · inesauribile':' · giacimento '+fmt(saline?.stock||0,2)+' · '+(saline?.scoperto?'scoperto':'non scoperto')));
   for(const [key,label] of [['rame','Rame'],['stagno','Stagno'],['ferro','Ferro']]){
    const deposit=r?.ecology?.deposits?.[key]||d?.deposits?.[key];
    add(label,fmt(deposit?.stock||0,2),'Deposito territoriale · '+(deposit?.scoperto?'scoperto':'non scoperto')+' · accessibilità '+fmt((Number(deposit?.accessibilita)||0)*100,0)+'%');

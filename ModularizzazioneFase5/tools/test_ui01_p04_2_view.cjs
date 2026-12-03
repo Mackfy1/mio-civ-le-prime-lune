@@ -208,3 +208,60 @@ check('NA01 short navigation labels, full screen titles preserved',(()=>{const h
 const polish044State=a('JSON.stringify(S)'),polish044Seed=a('seed');for(const area of ['demography','spirit','skills','capacity'])render(area);
 check('FINAL-POLISH01 all four views pure full state and RNG',a('JSON.stringify(S)')===polish044State&&a('seed')===polish044Seed);
 console.log('P04_4_POLISH01_VM_PASS',n-polish044Start,'TOTAL',n);
+
+
+// P04.5: pure projections and metamorphic territorial stock filtering.
+const p045Start=n;
+a(`S=normalizeSave(baseState('excel'));S.settings.technical=false;S.origin.seen=true;S.origin.activated=true;S.day=2;EnvironmentEngine.step(S.environment,S.world,2);CivEngine.workRegion(S.regions.r1,'r1',seasons[season()]);S.regions.r2.pop=20;S.regions.r2.civ=CivEngine.createState(20);CivEngine.ensure(S.regions.r2);S.regions.r2.foodLots=[];FoodLotEngine.add(S.regions.r2,'gathering','seedsGrains',10);FoodLotEngine.sync(S.regions.r2);S.regions.r2.protectedFood=2;S.regions.r2.wood=7;S.regions.r2.material=12;S.regions.r2.animalMaterial=3;S.regions.r3.pop=0;S.regions.r3.known=2;`);
+function resourceRender(area,scope='global'){a(`ResourceView.show(${JSON.stringify(area)},${JSON.stringify(scope)})`);return a('markup');}
+const p045Areas=['overview','food','materials','work','production','logistics'];
+for(const area of p045Areas)check('P045 actual projection '+area,resourceRender(area).includes('p045-resources')&&!a('markup').includes('undefined'));
+check('P045 animal materials subset not additive',a(`(()=>{const r=ResourceView.data('r2')[0],x=ResourceView.currentMaterials(r);return x.commonMaterial===9&&x.animalMaterial===3&&r.stock.material===12})()`));
+a(`function hiddenStocks(q){const r=S.regions.r3;for(const k of ['food','wood','material','animalMaterial','fibers','medicinal','forage','clay','stone','salt'])r[k]=q;r.advancedStocks={charcoal:q,ceramics:q,copper:q};r.foodLots=[{quantity:q,reserved:0,method:'fresh',source:'gathering',category:'meat'}];}globalThis.innerWidth=1920;const headerEls=new Map();const oldEl=document.getElementById;document.getElementById=id=>{if(!headerEls.has(id))headerEls.set(id,oldEl(id));return headerEls.get(id);};`);
+for(const technical of [false,true]){
+ a(`S.settings.technical=${technical};hiddenStocks(1234567.89);`);
+ const outputs=p045Areas.map(area=>resourceRender(area));a(`renderHeader()`);const header=a(`JSON.stringify([...headerEls].map(([id,e])=>[id,e.textContent,e.title,e.hidden]))`);
+ const legacy=a(`resourceStockOverview('food-condition')+resourceStockOverview('thermal')+MetricsEngine.charts('food')+ResourceMetricsEngine.panel('r3')`);
+ a(`hiddenStocks(9876543.21)`);
+ check('P045 metamorphic all six stock views technical='+technical,outputs.every((html,i)=>resourceRender(p045Areas[i])===html));
+ a(`renderHeader()`);check('P045 header quantities tooltip and aria do not reveal abandoned technical='+technical,a(`JSON.stringify([...headerEls].map(([id,e])=>[id,e.textContent,e.title,e.hidden]))`)===header&&!header.includes('disabitati'));
+ check('P045 legacy summaries charts and abandoned natural panel invariant technical='+technical,a(`resourceStockOverview('food-condition')+resourceStockOverview('thermal')+MetricsEngine.charts('food')+ResourceMetricsEngine.panel('r3')`)===legacy&&!legacy.includes('1234567'));
+ check('P045 scope cannot query abandoned stock technical='+technical,!a(`ResourceView.show('food','r3')`)&&!a(`ResourceView.show('materials','r3')`)&&!resourceRender('food').includes('value="r3"'));
+}
+a(`const abandonedBefore=JSON.stringify(S.regions.r3);ResourceView.show('materials');const abandonedAfter=JSON.stringify(S.regions.r3);S.regions.r3.pop=1;`);
+check('P045 reoccupation reveals unchanged actual quantities',a(`abandonedBefore===abandonedAfter&&ResourceView.data('r3')[0].stock.wood===9876543.21`));
+a(`S.regions.r3.pop=0;S.settings.technical=false;`);
+check('P045 no global possessed/uninhabited stock projected',!resourceRender('food').includes('possessedFood')&&!a('markup').includes('uninhabitedFood'));
+check('P045 storage domestic and built max not sum',a(`(()=>{const r=ResourceView.data('r2')[0];return r.capacity===Math.max(2,r.pop*.25)})()`));
+a(`TechnologyEngine.ensure('depositi-dedicati').discovered=true;S.regions.r2.civ.infrastructure.stoccaggio=30;`);
+check('P045 known dedicated capacity exactly max domestic built',a(`ResourceView.data('r2')[0].capacity===30`));
+check('P045 distinct storage phase and political reserve seed overlap',resourceRender('food').includes('prima del deterioramento')&&a('markup').includes('Riserva politica e sementi possono sovrapporsi')&&a('markup').includes('data-stock-open="r1"'));
+check('P045 lot composition does not normalize mutate or allocate storage',a(`(()=>{const raw=JSON.stringify(S),seedBefore=seed,allocate=DedicatedStorageEngine.allocate;DedicatedStorageEngine.allocate=()=>{throw Error('renderer allocation forbidden')};try{ResourceView.show('food');return raw===JSON.stringify(S)&&seedBefore===seed}finally{DedicatedStorageEngine.allocate=allocate}})()`));
+a(`const recordedWork=structuredClone(ResourceView.data('r1')[0].work);for(const k of WORK_NAMES)S.priorities[k]=0;`);
+check('P045 past work never recalculated from current priorities',a(`JSON.stringify(ResourceView.data('r1')[0].work)===JSON.stringify(recordedWork)`));
+check('P045 work ledger used reconciles done without lost double-count',a(`(()=>{const w=ResourceView.data('r1')[0].work;return Math.abs(Object.values(w.done).reduce((n,v)=>n+v,0)-w.used)<1e-8&&Math.abs(w.capacity-w.used-w.unused)<1e-8})()`)&&resourceRender('work').includes('non da sommare'));
+check('P045 food transformed not production, decay distinct',resourceRender('food').includes('non nuova produzione')||a('markup').includes('non è nuova produzione'));
+check('P045 production separates supplied outputs transformations and works',resourceRender('production').includes('Ciò che il territorio ci ha offerto')&&a('markup').includes('Ciò che abbiamo realizzato')&&a('markup').includes('non nuova produzione'));
+a(`S.migrations=[{from:'r1',to:'r2',people:3,started:1,total:true,cargo:{wood:4,food:6},delivered:false}];S.transfers=[{from:'r2',to:'r1',carriers:2,started:1,cargo:{wood:9,food:8},delivered:false,returned:false}];`);
+check('P045 transit origins destinations kinds and actual people',a(`(()=>{const all=ResourceView.journeys();return all.length===2&&ResourceView.journeys('r2').length===2&&ResourceView.journeys('global','relocation').length===1&&all.reduce((n,x)=>n+x.people,0)===5})()`));
+a(`S.transfers[0].delivered=true;S.migrations[0].delivered=true;`);
+check('P045 delivery removes cargo but returning carriers remain travelers',a(`ResourceView.journeys().length===1&&ResourceView.journeys()[0].people===2&&ResourceView.journeys()[0].cargo===null&&ResourceView.journeys()[0].food===null`));
+a(`S.transfers[0].returned=true`);check('P045 returned carriers no longer displayed',a(`ResourceView.journeys().length===0`));
+const p045State=a('JSON.stringify(S)'),p045Seed=a('seed');for(const area of p045Areas)resourceRender(area);a(`resourceStockOverview('thermal');resourceStockOverview('food-condition');`);
+check('P045 all projection consultation full state and RNG pure',a('JSON.stringify(S)')===p045State&&a('seed')===p045Seed);
+const certified044=fs.readFileSync(path.join(root,'dist/MioCiv_UI01_P04_4_FINAL_POLISH_01_CANDIDATO.html'));
+assert.equal(crypto.createHash('sha256').update(certified044).digest('hex'),'34745a2c8abd7432706d0a1d75b4b427c68e82c3b5d0c50c760b95d3245af5c5');
+const old044=runtime(certified044),new045=runtime(next);
+for(let d=12;d<=14;d++){for(const r of [old044,new045])r(`S.day=${d};EnvironmentEngine.step(S.environment,S.world,S.day);CivEngine.workRegion(S.regions.r1,'r1',seasons[season()]);`);assert.equal(new045('JSON.stringify(S)'),old044('JSON.stringify(S)'));assert.equal(new045('seed'),old044('seed'));}
+check('P045 exact differential vs certified P04.4 state and RNG',true);
+
+check('P045 R1 approved type wording only',(()=>{const p=path.join(root,'src/gioco/runtime/176-tech_pie_colors.jsfrag'),original=require('node:child_process').execFileSync('git',['show','1211e6ec583baeef6af1cd236ef4ff6f22874eef:ModularizzazioneFase5/src/gioco/runtime/176-tech_pie_colors.jsfrag'],{cwd:path.dirname(root)}).toString('utf8');return fs.readFileSync(p,'utf8')===original.replace('Prima conta la priorità del gruppo, poi quella del singolo edificio.','Prima conta la priorità del gruppo, poi quella del tipo di struttura.').replace('Scegli quali edifici riparare quando sono danneggiati.','Scegli quali tipi di struttura riparare quando sono danneggiati.');})());
+a(`S.settings.technical=false;S.regions.r2.animalMaterial=0;`);
+check('P045 zero hidden animal subset never loses known common material',a(`ResourceView.currentMaterials(ResourceView.data('r2')[0]).commonMaterial===12`));
+a(`const storageSaved=structuredClone(S.observations.protectionStock.days[S.day].regions.r1.stock.storage);delete S.observations.protectionStock.days[S.day].regions.r1.stock.storage.foodCovered;`);
+check('P045 partial storage data never invent ratio or NaN',!resourceRender('food','r1').includes('NaN')&&!a('markup').includes('infra-meter'));
+a(`S.observations.protectionStock.days[S.day].regions.r1.stock.storage=storageSaved;S.transfers=[];S.migrations=[];const deliverWood=S.regions.r1.wood,manifest=FoodLotEngine.takeTravelFood(S.regions.r2,5);const delivery={from:'r2',to:'r1',carriers:1,started:S.day-1,travelDays:1,cargo:{food:5,wood:3},foodManifest:manifest,delivered:false,returned:false};S.transfers.push(delivery);deliverTransfer(delivery);const deliveredState=JSON.stringify(S);deliverTransfer(delivery);`);
+check('P045 actual canonical cargo delivery once, no transit duplication',a(`delivery.delivered&&S.regions.r1.wood===deliverWood+3&&ResourceView.journeys()[0].cargo===null&&JSON.stringify(S)===deliveredState`));
+a(`const realModalEvent=modalEvent;let guardedExpedition=0;modalEvent=()=>guardedExpedition++;S.pending={kind:'expedition'};ui.pendingConsultation=false;const guardedResult=ResourceView.show('logistics');modalEvent=realModalEvent;S.pending=null;`);
+check('P045 logistics preserves original pending expedition guard',a(`guardedResult===false&&guardedExpedition===1`));
+console.log('P04_5_VM_PASS',n-p045Start,'TOTAL',n);

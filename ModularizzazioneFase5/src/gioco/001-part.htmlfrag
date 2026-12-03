@@ -814,3 +814,6 @@ body:has(#gameInfoRow[hidden]) #overlay:has(.ui-management-marker){top:51px}
 #overlay .modal .p04-community .p04-tabs{flex:1 1 650px;min-width:0;gap:5px}#overlay .modal .p04-community .p04-tabs>button,#overlay .modal .p04-community .p04-tabs>strong{font-size:13px;padding:6px 8px}#overlay .modal .p04-community .p04-context{flex:0 1 auto;gap:6px}#overlay .modal .p04-community .p04-context .option-desc{margin:0;white-space:nowrap}#overlay .modal .p04-community .p04-context select{max-width:190px}
 @container(max-width:760px){.p044-skill-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.p044-morale-factors{grid-template-columns:1fr}}
 @container(max-width:480px){.p044-skill-grid,.p044-spirit-summary{grid-template-columns:1fr}.p044-factor-line{flex-wrap:wrap}}
+
+/* P04.5 resources: presentation only. */
+.p045-links{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.p045-work-bar{display:flex;height:16px;border-radius:4px;overflow:hidden;margin:6px 0 12px}.p045-work-bar>span{display:block;min-width:0}.p045-resources details summary{font-variant-numeric:tabular-nums}.p045-resources h4{margin:12px 0 6px}

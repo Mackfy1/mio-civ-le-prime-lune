@@ -41,6 +41,52 @@ def polish_geometry(page,g):
     g.locator('#closeModal').click()
     check('POLISH01 UI geometry and navigation pure live raw RNG',g.evaluate('JSON.stringify(S)')==live and g.evaluate('SaveManager.readRaw()')==raw and g.evaluate('p042Rng.calls')==rng)
 
+def resource_checks(g):
+    g.evaluate("""()=>{pause();closeModal();const r=S.regions.r2;r.pop=15;r.civ=CivEngine.createState(15);CivEngine.ensure(r);r.foodLots=[];FoodLotEngine.add(r,'gathering','seedsGrains',11);FoodLotEngine.sync(r);r.protectedFood=1;r.wood=8;r.material=9;r.animalMaterial=2;S.regions.r3.known=2;S.regions.r3.pop=0;window.p045hidden=q=>{const r=S.regions.r3;for(const k of ['food','wood','material','fibers','animalMaterial','clay','stone','salt','medicinal','forage'])r[k]=q;r.foodLots=[{quantity:q,reserved:0,method:'fresh',source:'gathering',category:'meat'}];r.advancedStocks={charcoal:q,ceramics:q,copper:q}};p045hidden(123456.78);renderAll()}""")
+    for technical in [False,True]:
+        g.evaluate('(x)=>{S.settings.technical=x;renderAll()}',technical)
+        state=g.evaluate('JSON.stringify(S)');raw=g.evaluate('SaveManager.readRaw()');rng=g.evaluate('p042Rng.calls')
+        header=g.locator('.topbar').inner_text();tooltip=g.locator('#foodBtn').get_attribute('title')
+        g.locator('#resourcesBtn').click()
+        check('P045 actual overview access technical='+str(technical),g.evaluate("NavigationRouter.current.key==='overview:resources'"))
+        for area in ['food','materials','work','production','logistics']:
+            g.locator('.p04-tabs [data-p045-area="'+area+'"]').click()
+            check('P045 real view '+area+' technical='+str(technical),g.locator('.p045-resources').count()==1 and '123456' not in g.locator('#modalContent').inner_text())
+            check('P045 inhabited territory options '+area+' technical='+str(technical),g.locator('#p045-territory option[value="r3"]').count()==0)
+        g.locator('#closeModal').click()
+        check('P045 UI consultation pure technical='+str(technical),g.evaluate('JSON.stringify(S)')==state and g.evaluate('SaveManager.readRaw()')==raw and g.evaluate('p042Rng.calls')==rng)
+        a=g.evaluate("RegionalLabResourceCards.render(S.regions.r3,EXCEL_REGION_MODEL.regions.r3)")
+        project=g.evaluate("ProjectCenter.attemptCurrentConditions({region:S.regions.r3,technology:'evaporazione-sale',attempt:{status:'queued',method:'sole'}})")
+        g.evaluate('p045hidden(876543.21);renderAll()')
+        check('P045 actual header and tooltip metamorphic technical='+str(technical),g.locator('.topbar').inner_text()==header and g.locator('#foodBtn').get_attribute('title')==tooltip)
+        check('P045 DEV territorial resource cards also conceal abandoned stocks',g.evaluate("RegionalLabResourceCards.render(S.regions.r3,EXCEL_REGION_MODEL.regions.r3)")==a)
+        check('P045 project impediments do not leak abandoned resource deficits',g.evaluate("ProjectCenter.attemptCurrentConditions({region:S.regions.r3,technology:'evaporazione-sale',attempt:{status:'queued',method:'sole'}})")==project)
+        g.evaluate('p045hidden(123456.78)')
+    g.locator('#resourcesBtn').click();g.locator('.p04-tabs [data-p045-area="food"]').click();g.locator('#p045-territory').select_option('r2')
+    g.locator('#p045-food-r2 > summary').click();g.locator('[data-p045-area="infra"]').click();g.locator('#navigationBack').click()
+    check('P045 food infrastructure Back restores territory and open disclosure',g.locator('#p045-territory').input_value()=='r2' and g.locator('#p045-food-r2').evaluate('(e)=>e.open'))
+    check('P045 canonical reserve release button preserved',g.locator('[data-stock-open="r2"]').count()==1)
+    g.locator('.p04-tabs [data-p045-area="materials"]').click()
+    check('P045 collapsed material summary keeps quantity visible',g.locator('#p045-material-wood > summary').inner_text().endswith('8'))
+    g.locator('.p04-tabs [data-p045-area="work"]').click();g.locator('[data-p045-area="capacity"]').click();g.locator('#navigationBack').click()
+    check('P045 WorkDashboard remains single operational route',g.evaluate("NavigationRouter.current.key==='work:r2'"))
+    g.locator('#closeModal').click()
+    g.evaluate('async()=>{S=normalizeSave(S);MetricsEngine.capture();WorkMetricsEngine.capture();if(!await saveAsync(true))throw Error("resource fixture save")}')
+    g.locator('#resourcesBtn').click();g.locator('.p04-tabs [data-p045-area="food"]').click();g.locator('#p045-territory').select_option('r2');g.locator('#p045-food-r2 > summary').click()
+    policy=g.evaluate('S.policy');food=g.evaluate('S.regions.r2.food')
+    g.locator('[data-stock-open="r2"]').click()
+    g.wait_for_function("S.regions.r2.protectedFood===0&&!window.parent.MioCivOperations.status().busy")
+    check('P045 canonical async reserve release preserves food and policy',g.evaluate('S.regions.r2.food')==food and g.evaluate('S.policy')==policy)
+    expected=g.evaluate('JSON.stringify(S)');page=g.page;page.reload(wait_until='commit');page.wait_for_function(READY);g=page.frame(name='gameFrame')
+    if json.loads(g.evaluate('JSON.stringify(S)'))!=json.loads(expected):
+        def differences(a,b,path=''):
+            if isinstance(a,dict) and isinstance(b,dict):return sum((differences(a.get(k),b.get(k),path+'/'+k) for k in a.keys()|b.keys()),[])
+            if isinstance(a,list) and isinstance(b,list) and len(a)==len(b):return sum((differences(x,y,path+'/'+str(i)) for i,(x,y) in enumerate(zip(a,b))),[])
+            return [] if a==b else [(path,a,b)]
+        print('P045_RELOAD_DIFF',differences(json.loads(expected),json.loads(g.evaluate('JSON.stringify(S)')))[:8],flush=True)
+    check('P045 released reserve and hidden stocks persist after IndexedDB reload',json.loads(g.evaluate('JSON.stringify(S)'))==json.loads(expected) and g.evaluate('S.regions.r3.wood')==123456.78 and g.evaluate('S.regions.r2.protectedFood')==0)
+
+
 def replay(browser,content,candidate,initial=None):
     context=browser.new_context(viewport={'width':1280,'height':720})
     context.route('**/*',lambda r:r.fulfill(body=content,content_type='text/html') if r.request.url=='http://127.0.0.1/p043' else r.abort())
@@ -75,7 +121,7 @@ def replay(browser,content,candidate,initial=None):
             check('P043 Back restores scope '+area,g.locator('#p04-territory').input_value()=='global')
         g.locator('.p04-tabs [data-p04-target="nutrition"]').click();g.locator('#p04-territory').select_option('r1')
         g.locator('#p04-meal-numbers > summary').click();g.locator('[data-p04-target="food"]').click()
-        check('P043 food stock remains separate',g.evaluate("NavigationRouter.current.key==='info:food'"))
+        check('P043 food stock remains separate',g.evaluate("NavigationRouter.current.key==='info:food:r1'"))
         g.locator('#navigationBack').click()
         check('P043 Back restores nutrition context and detail',g.evaluate("NavigationRouter.current.key==='community:nutrition:r1'&&$('p04-meal-numbers').open"))
         g.locator('[data-p04-target="policies"]').click()
@@ -165,12 +211,13 @@ with sync_playwright() as pw:
     g.evaluate('''()=>{S.day=2;EnvironmentEngine.step(S.environment,S.world,2);CivEngine.workRegion(S.regions.r1,'r1',seasons[season()]);}''')
     check('native meal captured',g.evaluate("ObservationReader.meal(S,'r1').status==='measured'"));g.locator('#communityBtn').click();g.locator('[data-p04-target="needs"]').first.click();check('native meal projected',g.evaluate("!$('modalContent').innerText.includes('undefined') && CommunityView.readRegion(S.regions.r1).meal!==null"));g.locator('#closeModal').click()
     polish_geometry(page,g)
+    resource_checks(g)
     check('no page errors',not errors)
     p043_count=len(checks)
-    reference=(ROOT/'dist/MioCiv_UI01_P04_3_FINAL_POLISH_02_CANDIDATO.html').read_bytes()
-    assert hashlib.sha256(reference).hexdigest()=='c21fa5a39b4b20a2b33641c8e7319ec4db197075d112a262a0df9acc7c10aade'
+    reference=(ROOT/'dist/MioCiv_UI01_P04_4_FINAL_POLISH_01_CANDIDATO.html').read_bytes()
+    assert hashlib.sha256(reference).hexdigest()=='34745a2c8abd7432706d0a1d75b4b427c68e82c3b5d0c50c760b95d3245af5c5'
     a=replay(browser,reference,False);b=replay(browser,html,True,a[0])
-    check('P044 full live and literal raw differential vs certified P04.3',a==b)
+    check('P045 full live and literal raw differential vs certified P04.4',a==b)
     check('P043 zero page errors',not errors)
     print('P04_3_BROWSER_PASS',len(checks)-p043_count,flush=True)
     browser.close()

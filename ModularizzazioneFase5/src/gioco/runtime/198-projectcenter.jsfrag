@@ -85,6 +85,7 @@ const ProjectCenter={
   return missing<=0?'':(missing<.01?label+': mancano meno di 0,01 unità.':label+': mancano '+fmt(missing,2)+' unità.');
  },
  attemptCurrentConditions({region,technology,attempt}){
+  if(!(region.pop>0))return {status:'Ostacolata',reasons:['Il campo non è più abitato.'],records:[{text:'Il campo non è più abitato.',destination:'territory'}]};
   const reasons=[];
   const queued=attempt.status==='queued';
   if(technology==='evaporazione-sale'){
