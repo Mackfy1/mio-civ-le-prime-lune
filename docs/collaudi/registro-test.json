@@ -11702,5 +11702,40 @@
     },
     "manual": "approved_by_player; individual unrecorded scenarios not attested",
     "report": "docs/collaudi/UI-01-P03-4-FINAL-POLISH-01-FIX-02.md"
+  },
+  "p03_5_package_evidence": {
+    "status": "PASS_candidate_scope",
+    "certified_commit": "04adce7c0838a2922d5053ee9eab8e8da94c5627",
+    "documentary_review_base": "201be5d0ac6f23abe7ca91b3cb922fb0c5e43718",
+    "release_sha256": "c51a306680398f5fc6a0a6400de2ef2080c12108f9ca42750216b72526c13ba2",
+    "cumulative_run": 46995706162,
+    "l4_run": 46995706225,
+    "l4_pass": 39,
+    "l4_total": 39,
+    "gate_reused": true,
+    "new_tests_executed": false,
+    "criteria": [
+      "TB01",
+      "TB02",
+      "TB03",
+      "TB04",
+      "TB05",
+      "TB06",
+      "TB07",
+      "TB08",
+      "TB09",
+      "TB10",
+      "TB11",
+      "TB12",
+      "TC06",
+      "TA09"
+    ],
+    "manual_scope": "player acceptance FIX-02; individual manual scenarios not attested",
+    "deferred_p04": [
+      "R1 collective wording in directives",
+      "R2 zero/missing and protection presentation in legacy crafting"
+    ],
+    "report": "docs/collaudi/UI-01-P03-5.md",
+    "main_promoted": false
   }
 }
