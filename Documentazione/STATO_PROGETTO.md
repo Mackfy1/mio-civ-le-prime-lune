@@ -1,5 +1,7 @@
 # Stato ufficiale — Mio Civ — Le Prime Lune
 
+**P04.3 FINAL-POLISH-02 — Approvazione definitiva del giocatore, 3 dicembre 2026; gate integrale richiesto.** Candidata runtime `ef8cecef10efa5c832d748cc71843521320f83a5`, 3.853.353 byte, SHA-256 `c21fa5a39b4b20a2b33641c8e7319ec4db197075d112a262a0df9acc7c10aade`. 35 rifiniture (22 + 13) approvate nel perimetro del collaudo visivo; [cumulativa precedente PASS](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/47147624495). Commit di attivazione [cert-full]: soltanto stato di approvazione nel manifest Fase 5 e documentazione; sorgenti, HTML, test, TEST-01 e workflow invariati. Nuovi gate cumulativo e L4 da verificare prima della chiusura P04.3. [Rapporto](../docs/collaudi/UI-01-P04-3-FINAL-POLISH-02.md). P04.4–6 non avviate; main protetto. Le note sottostanti sono storiche.
+
 **P04.3 FINAL-POLISH-02 — candidata, 3 dicembre 2026.** Implementate le 13 rifiniture approvate AL.07, SA.06–07, PR.05–08 e AR.08–13. 64 gruppi VM e 54 controlli browser locali PASS; build strict e integrità PASS. [Rapporto e limiti](../docs/collaudi/UI-01-P04-3-FINAL-POLISH-02.md). Approvazione manuale finale pendente; nessun [cert-full], certificazione o P04.4 anticipato. Main, motori e grafico alimentare preservati.
 
 
