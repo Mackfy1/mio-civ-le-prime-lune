@@ -1,4 +1,6 @@
 # UI-01 P04.1 — Audit preliminare e proposta attuativa
+
+**P04.1 — Consolidamento progettuale definitivo, 3 dicembre 2026: 15/15 anteprime APPROVATE.** [Specifica attuativa vincolante](../specifiche/UI-01-P04-1-SPECIFICA-ATTUATIVA.md): UX.1–UX.9 Comunità, UX.10–UX.15 Risorse e attività, Infrastrutture riuso P03; linguaggio naturale UX-01/NUM-01, scorte dei territori disabitati completamente escluse dalle viste giocatore (anche tecniche) senza alterare il motore, stoccaggio protetto cibo/foraggio già esistente distinto da riserve, viaggio e scorte separati. STOCCAGGIO-01 futuro, fuori P04. Fonti canoniche, R1/R2, tranche P04.2–6 e criteri P04-A01–17 definiti; verifiche puntuali delle fonti da eseguire durante le tranche. **Prossima P04.2, non ancora avviata**: UX.1 Panoramica e UX.2 Bisogni. Nessuna modifica runtime, HTML, manifest, workflow o test; nessuna nuova certificazione. P03 resta certificata; main protetto, P05/P06 non anticipate. Le note sottostanti sono storiche.
 3 dicembre 2026 · Base immutata `9ae1c6c2408a1b859e05bdb461581da747e3e461` · ramo candidato `candidate/ui-01`.
 Stato: **avvio progettuale, audit preliminare effettuato; articolazione e anteprime da approvare.** Non è un audit esaustivo di tutti i percorsi o attestazione d'implementazione.
 
