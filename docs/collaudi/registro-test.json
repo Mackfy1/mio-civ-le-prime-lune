@@ -8189,7 +8189,7 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "5b10387f3f0fa223e51f4eb55ada2c111cac4627395e1ef8b19a0ef02a151692",
+      "source_sha256": "0d35363b24840f027699cf5ab2d966cdfac13e8e02ab0a925bae22a1865ec313",
       "workflow_evidence": [
         {
           "workflow": ".github/workflows/collaudo-ui01-p01-2.yml",
@@ -8209,6 +8209,7 @@
         ],
         "python_imports": [
           "build",
+          "hashlib",
           "json",
           "os",
           "pathlib",
@@ -8220,6 +8221,7 @@
           "territorio",
           "lavoro",
           "eventi",
+          "dev",
           "interfaccia",
           "build"
         ],
@@ -8252,7 +8254,7 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "8f519ac3a7124d7c95104c45a609eaf00bf575ff68fcfabe8c2636beecad79f5",
+      "source_sha256": "8d196351dedee4886bc700c762e996cc5c289a1a56547c5ed1d73123d74c2df6",
       "workflow_evidence": [
         {
           "workflow": ".github/workflows/collaudo-ui01-p01-2.yml",

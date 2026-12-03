@@ -125,3 +125,55 @@ check('AR12 known sewn zero remains displayed and clothing quantities not duplic
 a(`delete S.observations.protectionStock.days[S.day].regions.r1.protection.population`);
 check('AR10 missing observed denominator never uses current population',a(`CommunityView.craftProtection('r1').includes('Ancora da conoscere')&&!CommunityView.craftProtection('r1').includes('width:')`));
 console.log('P04_3_POLISH02_VM_PASS',n-polish02Start);
+
+
+// P04.4: deterministic projections, canonical producers/readers and certified P04.3 differential.
+const p044Start=n;
+a(`S=normalizeSave(baseState('excel'));S.settings.technical=false;S.origin.seen=true;S.origin.activated=true;`);
+for(const area of ['demography','spirit','skills','capacity'])check('P044 initial '+area,!render(area).includes('undefined')&&render(area).includes('p04-territory'));
+check('P044 equivalent global population/morale routes preserved',(()=>{render('demography');const pop=a('routeKey');render('spirit');return pop==='info:population'&&a('routeKey')==='info:morale';})());
+a(`S.expeditions=[{crew:4,survivors:3}];S.migrations=[{people:2,delivered:false}];S.transfers=[{carriers:1,returned:false}];`);
+check('P044 travelers counted once, no invented travel composition',a(`(()=>{const v=CommunityView.demographicData('global').census.value;return v.total===v.camps+6&&v.travellers===6&&v.sexUncoveredPeople===6})()`));
+check('P044 six canonical sex/age bands and travel exclusion',(()=>{const h=render('demography');return (h.match(/class="p044-age-row"/g)||[]).length===7&&['0–5','6–11','12–15','16–49','50–59','60+','I viaggiatori non sono ripartiti'].every(t=>h.includes(t));})());
+a(`S.regions.r2.pop=5;S.regions.r2.civ={};`);
+check('P044 partial sex coverage explicit and not reconstructed',a(`(()=>{const c=CommunityView.demographicData('global').census.value;return c.sexCoveredResidents===S.regions.r1.pop&&c.camps===S.regions.r1.pop+5})()`)&&render('demography').includes('su '+a('S.regions.r1.pop+5')+' abitanti'));
+a(`delete S.regions.r1.civ.sexMonths;`);
+check('P044 missing sex never synthesized, age coverage separate',render('demography').includes('Composizione per donne e uomini ancora da conoscere')&&a('markup').includes('Età conosciute per'));
+a(`S.demographySeason={startDay:1,events:[{day:1,regionId:'r1',type:'birth',count:2},{day:1,regionId:'r1',type:'hunger',count:1},{day:1,regionId:'r1',type:'transfer',count:4}]};DemographyObservations.movement(S,'relocation-departure','r1','r2',4);DemographyObservations.movement(S,'relocation-arrival','r1','r2',4);`);
+check('P044 registered births/deaths independent of movement and population delta',a(`(()=>{const d=CommunityView.demographicData('global');return d.causes.value.births===2&&d.causes.value.recordedDeaths===1&&d.causes.value.recordedNaturalBalance===1&&d.movements.value.reduce((n,v)=>n+v.people,0)===8})()`)&&render('demography').includes('non necessariamente persone diverse'));
+a(`S.eventLab.ledger={fixture:{key:'fixture-1',day:1,resolvedDay:1,status:'done',demographicChanges:[{regionId:'r1',delta:3,before:40,after:43}]}};`);
+check('P044 generic event population delta separate from births and deaths',a(`CommunityView.demographicData('global').events.value[0].delta===3&&CommunityView.demographicData('global').causes.value.births===2`)&&render('demography').includes('Variazioni non classificate come nascite o morti'));
+a(`S=normalizeSave(baseState('excel'));S.day=400;S.settings.technical=false;S.observations={version:1,samples:{},demography:{version:1,days:{}}};for(const d of [41,43,400]){S.day=d;DemographyObservations.capture(S);}S.day=400;`);
+check('P044 360 dawn history bounded and gaps not interpolated',a(`(()=>{const p=ObservationHistory.series(S,'census','global').points;return p.length===360&&p[0].day===41&&p.at(-1).day===400&&p[1].status!=='measured'})()`)&&a(`CommunityView.populationHistory('global').includes('<circle')&&!CommunityView.populationHistory('global').includes('<polyline')`));
+a(`S=normalizeSave(baseState('excel'));S.day=2;S.settings.technical=false;S.regions.r2.pop=10;S.regions.r2.civ=CivEngine.createState(10);CivEngine.ensure(S.regions.r2);const moraleFixture={before:25,after:26,dayStart:25,equilibrium:25,foodImpact:1,stockImpact:0,housingImpact:0,idleImpact:0,deathImpact:0,saltImpact:0,foodFactor:1,stockDays:3,housingCoverage:1,idleRatio:0};WorkLifeObservations.once(S,'r1','morale',moraleFixture);WorkLifeObservations.once(S,'r2','morale',{...moraleFixture,after:24,foodImpact:-1});S.regions.r1.civ.morale=63.123456789;S.regions.r1.civ.skills.manualita=87.123456789;S.devMode=true;`);
+check('P044 opposing local morale trends and true signed contributors',(()=>{const h=render('spirit');return ['In miglioramento','In peggioramento','Contributo favorevole','Contributo sfavorevole','I pasti'].every(t=>h.includes(t))&&!h.includes('63.123456789');})());
+a(`delete S.observations.workLife.days[2].regions.r2.morale;`);
+check('P044 missing morale distinct from actual stable zero trend',render('spirit').includes('Contributi dell’ultima alba ancora da conoscere')&&!a('markup').includes('Stabile nella rilevazione'));
+a(`WorkLifeObservations.once(S,'r2','morale',{...moraleFixture,after:25,foodImpact:0});`);
+check('P044 actual zero morale trend is stable not missing',render('spirit').includes('Stabile nella rilevazione'));
+a(`S.settings.technical=true`);
+check('P044 technical morale retains both factors and original diagnostics',render('spirit').includes('I pasti')&&a('markup').includes('63.123456789')&&a('markup').includes('foodImpact'));
+a(`S.settings.technical=false;S.unlocked={raccolta:true,caccia:true,pesca:false,estrazione:false,artigianato:false,coltivazione:false,allevamento:false};S.priorities.raccolta=0;`);
+check('P044 known inactive skill remains, unknown fishing absent, Manualita unique',(()=>{const h=render('skills');return h.includes('<h4>Raccolta</h4>')&&h.includes('senza priorità attuale')&&!h.includes('<h4>Pesca</h4>')&&(h.match(/<h4>Manualità<\/h4>/g)||[]).length===1&&!h.includes('87.123456789')&&!h.includes('moraleFactor');})());
+a(`for(const k of WORK_NAMES)S.unlocked[k]=true;`);
+check('P044 all nine canonical skill cards and shared learning semantics',(()=>{const h=render('skills');return (h.match(/class="p044-skill"/g)||[]).length===9&&h.includes('Esperienza condivisa fra Artigianato e Costruzione')&&h.includes('L’esperienza è locale ai campi');})());
+a(`S.settings.technical=true`);
+check('P044 technical skills visible only through reader',render('skills').includes('87.123456789')&&a('markup').includes('Vista tecnica · apprendimento'));
+a(`S.settings.technical=false;S.regions.r3.pop=0;S.regions.r3.food=987654321;S.regions.r3.civ.morale=987654321;`);
+for(const technical of [false,true]){a(`S.settings.technical=${technical}`);for(const area of ['demography','spirit','skills','capacity'])check('P044 inhabited scope '+area+' technical='+technical,!render(area).includes('987654321')&&!a(`CommunityView.show('${area}','r3')`));}
+a(`S.settings.technical=false;EnvironmentEngine.step(S.environment,S.world,2);S.day=3;EnvironmentEngine.step(S.environment,S.world,3);CivEngine.workRegion(S.regions.r1,'r1',seasons[season()]);const preCapacity=JSON.stringify(S),preCapacitySeed=seed;const capacityResult=CommunityView.capacityData(CommunityView.readRegion(S.regions.r1));const cc=CivEngine.read(S.regions.r1);`);
+check('P044 physical uses original motor on copy, no double penalty',a(`capacityResult.physical===CivEngine.workers(cc)&&capacityResult.potential===CivEngine.theoreticalWorkers(cc)&&JSON.stringify(S)===preCapacity&&seed===preCapacitySeed`));
+check('P044 today physical separate from dawn and morale hidden ordinarily',render('capacity').includes('Forze fisiche disponibili')&&a('markup').includes('Potenziale al momento del lavoro')&&!a('markup').includes('Fattore del morale applicato'));
+a(`S.settings.technical=true`);check('P044 observed morale factor technical only',render('capacity').includes('Fattore del morale applicato'));
+a(`S.settings.technical=false;S.regions.r1.civ.hungerDebt.fill(15);HealthEngine.add(S.regions.r1,'grave');const impairedBefore=JSON.stringify(S);`);
+check('P044 actual deprivation and wound limitations on copy',a(`(()=>{const d=CommunityView.capacityData(CommunityView.readRegion(S.regions.r1));return d.observed.nutritionCapacity<d.potential&&d.observed.healthLoss>0&&d.physical===Math.max(0,d.observed.nutritionCapacity-d.observed.healthLoss*d.observed.healthLossFactor)&&JSON.stringify(S)===impairedBefore})()`)&&render('capacity').includes('Le privazioni limitano')&&a('markup').includes('Le ferite limitano'));
+a(`S=normalizeSave(baseState('excel'));S.settings.technical=false;S.regions.r1.civ.ageMonths.fill(0);S.regions.r1.civ.sexMonths.f.fill(0);S.regions.r1.civ.sexMonths.m.fill(0);S.regions.r1.civ.ageMonths[0]=S.regions.r1.pop;S.regions.r1.civ.sexMonths.f[0]=S.regions.r1.pop;`);
+check('P044 zero work denominator has no ratio graphic',render('capacity').includes('Forze fisiche / potenziale')&&!a('markup').includes('infra-meter'));
+const p044State=a('JSON.stringify(S)'),p044Seed=a('seed');for(const area of ['demography','spirit','skills','capacity'])render(area);a(`CommunityView.populationHistory('global')`);
+check('P044 all consultation live state and RNG pure',a('JSON.stringify(S)')===p044State&&a('seed')===p044Seed);
+const certified043=fs.readFileSync(path.join(root,'dist/MioCiv_UI01_P04_3_FINAL_POLISH_02_CANDIDATO.html'));
+assert.equal(crypto.createHash('sha256').update(certified043).digest('hex'),'c21fa5a39b4b20a2b33641c8e7319ec4db197075d112a262a0df9acc7c10aade');
+const p044Left=runtime(certified043),p044Right=runtime(next);
+for(let d=12;d<=14;d++){for(const r of [p044Left,p044Right])r(`S.day=${d};EnvironmentEngine.step(S.environment,S.world,S.day);CivEngine.workRegion(S.regions.r1,'r1',seasons[season()]);`);assert.equal(p044Right('JSON.stringify(S)'),p044Left('JSON.stringify(S)'));assert.equal(p044Right('seed'),p044Left('seed'));}
+check('P044 full live and RNG differential vs certified P04.3',true);
+console.log('P04_4_VM_PASS',n-p044Start,'TOTAL',n);

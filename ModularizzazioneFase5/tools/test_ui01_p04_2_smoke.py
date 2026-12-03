@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Targeted integration smoke; visual acceptance remains with player."""
 from pathlib import Path
-import json,os
+import json,os,hashlib
 from playwright.sync_api import sync_playwright
 from build import compile_html
 ROOT=Path(__file__).resolve().parents[1]
@@ -58,6 +58,44 @@ def replay(browser,content,candidate,initial=None):
         check('P043 Back restores protection detail',g.evaluate("NavigationRouter.current.key==='community:protection:r1'&&$('p04-heating').open"))
         g.locator('#closeModal').click()
         check('P043 consultation pure full live raw RNG',g.evaluate('JSON.stringify(S)')==before and g.evaluate('SaveManager.readRaw()')==raw and g.evaluate('p043rng')==rng)
+        g.locator('#communityBtn').click()
+        g.locator('[data-ui-section="population"]').click()
+        check('P044 equivalent population card opens new demography',g.evaluate("NavigationRouter.current.key==='info:population'") and g.locator('.p044-pyramid').count()==1)
+        g.locator('#navigationBack').click()
+        for area,global_key in [('demography','info:population'),('spirit','info:morale'),('skills','community:skills:global'),('capacity','community:capacity:global')]:
+            g.locator('.p04-tabs [data-p04-target="'+area+'"]').click()
+            check('P044 real global navigation '+area,g.evaluate('NavigationRouter.current.key')==global_key and g.locator('#managementTitle h2 .mc-category-icon').count()==1)
+            g.locator('#p04-territory').select_option('r1')
+            check('P044 real local navigation '+area,g.evaluate('NavigationRouter.current.key')=='community:'+area+':r1')
+            if area=='demography':
+                g.locator('#p04-population-history > summary').click()
+                g.locator('[data-p04-target="population-history"]').click()
+                check('P044 history loaded only by real click',g.locator('[data-p04-target="population-history"]').count()==0 and 'Nessun censimento finale' in g.locator('#p044-history').inner_text())
+                g.locator('#p04-population-compare > summary').click()
+                check('P044 disclosures independent',g.locator('#p04-population-history').evaluate('(e)=>e.open') and g.locator('#p04-population-compare').evaluate('(e)=>e.open'))
+            if area=='skills':
+                g.locator('#p04-skill-manualita > summary').click()
+                check('P044 ordinary DEV cannot bypass reader skill visibility',g.locator('.p044-skill pre').count()==0 and g.locator('.p044-skill h4',has_text='Manualità').count()==1)
+                g.locator('#p04-skill-manualita [data-p04-target="work"]').click()
+                check('P044 existing operational work preserved',g.evaluate("NavigationRouter.current.key==='work:r1'"))
+                g.locator('#navigationBack').click()
+                check('P044 skill context and disclosure restored',g.evaluate("NavigationRouter.current.key==='community:skills:r1'&&$('p04-skill-manualita').open"))
+            if area=='capacity':
+                g.locator('#p04-capacity-directives > summary').click()
+                g.locator('[data-p04-target="directive"][data-p04-focus="raccolta"]').click()
+                check('P044 canonical directive linked',g.evaluate("NavigationRouter.current.key==='directive:raccolta'"))
+                g.locator('#navigationBack').click()
+                check('P044 Back restores capacity directives',g.evaluate("NavigationRouter.current.key==='community:capacity:r1'&&$('p04-capacity-directives').open"))
+            g.locator('#navigationBack').click()
+            check('P044 Back restores global scope '+area,g.locator('#p04-territory').input_value()=='global')
+        g.locator('#closeModal').click()
+        g.evaluate("showInfo('population')")
+        check('P044 old population command routes to new view',g.evaluate("NavigationRouter.current.key==='info:population'") and g.locator('.p044-pyramid').count()==1)
+        g.locator('#closeModal').click();g.evaluate("showInfo('morale')")
+        check('P044 old morale command routes to new view',g.evaluate("NavigationRouter.current.key==='info:morale'") and g.locator('#p04-territory').count()==1)
+        g.locator('#closeModal').click()
+        check('P044 four views preserve literal full live raw RNG',g.evaluate('JSON.stringify(S)')==before and g.evaluate('SaveManager.readRaw()')==raw and g.evaluate('p043rng')==rng)
+
     snapshots=[]
     for _ in range(3):
         day=g.evaluate('S.day');g.evaluate('async()=>await tickAsync()')
@@ -98,9 +136,10 @@ with sync_playwright() as pw:
     check('native meal captured',g.evaluate("ObservationReader.meal(S,'r1').status==='measured'"));g.locator('#communityBtn').click();g.locator('[data-p04-target="needs"]').first.click();check('native meal projected',g.evaluate("!$('modalContent').innerText.includes('undefined') && CommunityView.readRegion(S.regions.r1).meal!==null"));g.locator('#closeModal').click()
     check('no page errors',not errors)
     p043_count=len(checks)
-    reference=(ROOT/'dist/MioCiv_UI01_P04_2_GUI_ICONS_01_FIX_01_CANDIDATO.html').read_bytes()
+    reference=(ROOT/'dist/MioCiv_UI01_P04_3_FINAL_POLISH_02_CANDIDATO.html').read_bytes()
+    assert hashlib.sha256(reference).hexdigest()=='c21fa5a39b4b20a2b33641c8e7319ec4db197075d112a262a0df9acc7c10aade'
     a=replay(browser,reference,False);b=replay(browser,html,True,a[0])
-    check('P043 full live and literal raw differential vs P04.2',a==b)
+    check('P044 full live and literal raw differential vs certified P04.3',a==b)
     check('P043 zero page errors',not errors)
     print('P04_3_BROWSER_PASS',len(checks)-p043_count,flush=True)
     browser.close()
