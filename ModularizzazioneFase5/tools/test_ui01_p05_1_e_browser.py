@@ -7,11 +7,8 @@ JSON distingue le verifiche di sicurezza dai requisiti ancora da attuare.
 """
 import json
 import sys
-from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / 'ModularizzazioneFase5' / 'tools'))
 from build import compile_html
 
 _, HTML = compile_html()

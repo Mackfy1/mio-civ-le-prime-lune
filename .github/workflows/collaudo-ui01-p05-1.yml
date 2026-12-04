@@ -4,7 +4,7 @@ on:
     branches: ['candidate/ui-01']
     paths:
       - '.github/workflows/collaudo-ui01-p05-1.yml'
-      - 'docs/audit/tools/p05-1-e-browser.py'
+      - 'ModularizzazioneFase5/tools/test_ui01_p05_1_e_browser.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,7 +25,7 @@ jobs:
       - name: Identita candidata FIX-01 e sintassi test
         run: |
           python3 ModularizzazioneFase5/tools/build.py --strict-release --check
-          python3 -m py_compile docs/audit/tools/p05-1-e-browser.py
+          python3 -m py_compile ModularizzazioneFase5/tools/test_ui01_p05_1_e_browser.py
           python3 - <<'PY'
           import hashlib,json,pathlib
           p=pathlib.Path('ModularizzazioneFase5')
@@ -47,15 +47,22 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/p051e"
           failed=0
-          for script in docs/audit/tools/p05-1-e-browser.py ModularizzazioneFase5/tools/test_ui01_p01_3_browser.py ModularizzazioneFase5/tools/test_ui01_p01_4_browser.py ModularizzazioneFase5/tools/test_operation_gate_browser.py ModularizzazioneFase5/tools/test_save01c26_paths.py ModularizzazioneFase5/tools/test_save01c25b_browser.py; do
-            name="$(basename "$script" .py)"
+          run_check() {
+            local name rc
+            name="$(basename "$2" .py)"
             set +e
-            python3 "$script" 2>&1 | tee "$RUNNER_TEMP/p051e/$name.log"
+            "$@" 2>&1 | tee "$RUNNER_TEMP/p051e/$name.log"
             rc=${PIPESTATUS[0]}
             set -e
             printf '%s\t%s\n' "$name" "$rc" | tee -a "$RUNNER_TEMP/p051e/status.tsv"
             if [ "$rc" -ne 0 ]; then failed=1; fi
-          done
+          }
+          run_check python3 ModularizzazioneFase5/tools/test_ui01_p05_1_e_browser.py
+          run_check python3 ModularizzazioneFase5/tools/test_ui01_p01_3_browser.py
+          run_check python3 ModularizzazioneFase5/tools/test_ui01_p01_4_browser.py
+          run_check python3 ModularizzazioneFase5/tools/test_operation_gate_browser.py
+          run_check python3 ModularizzazioneFase5/tools/test_save01c26_paths.py
+          run_check python3 ModularizzazioneFase5/tools/test_save01c25b_browser.py
           exit "$failed"
       - uses: actions/upload-artifact@v4
         if: always()
