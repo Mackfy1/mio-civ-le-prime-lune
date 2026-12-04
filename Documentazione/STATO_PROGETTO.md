@@ -1,5 +1,7 @@
 # Stato ufficiale — Mio Civ — Le Prime Lune
 
+**P05.1-E — Gate mirato FAIL (4 dicembre 2026).** [Esito e finding E15](../docs/audit/UI-01-P05-1-E-ESITO.md): [run 47248973050](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/47248973050), 16/17 nuovi controlli e 106/106 regressioni browser, runtime P04 identico. Riprodotta in fixture la sostituzione persistente della partita con decisione sopravvenuta durante lettura del file di importazione. Correzione circoscritta e gate mirato raccomandati; P05.1 aperta, P05.2 non avviata. Nessuna modifica runtime.
+
 **P05.1 — Evidenze tecniche locali su ZIP verificato (4 dicembre 2026).** Build strict identica a P04, AST nominale aggiornato (306 siti storici +32 estesi, 11 script validi), baseline VM fino a 818 albe, contratti mirati PASS. [Rapporto e limiti](../docs/audit/UI-01-P05-1-EVIDENZE-LOCALI.md). Browser bloccato dall'ambiente; audit interprocedurale/dinamico ancora parziale, nessuna certificazione P05 e P05.2 non avviata.
 
 **P05.1 — Progettazione approvata, gate tecnico ancora aperto (4 dicembre 2026).** UX.1–8 e Q05.1-A–E approvate dal giocatore. [Decisioni tecniche e baseline](../docs/audit/UI-01-P05-1-DECISIONI-TECNICHE.md). Cronaca temporanea: 180 albe, massimo 180 voci, 12 inizialmente visibili, valori subordinati alle misurazioni; archivio fondamentale selettivo permanente senza tetto numerico; notifiche gravi 8 s. Nessuna modifica runtime; P05.2 non autorizzata fino al completamento delle verifiche residue pertinenti.
