@@ -1,0 +1,64 @@
+name: Mio Civ - P05.1-E audit mirato
+on:
+  push:
+    branches: ['candidate/ui-01']
+    paths:
+      - '.github/workflows/collaudo-ui01-p05-1.yml'
+      - 'docs/audit/tools/p05-1-e-browser.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Identita runtime P04 e sintassi test
+        run: |
+          python3 ModularizzazioneFase5/tools/build.py --strict-release --check
+          python3 -m py_compile docs/audit/tools/p05-1-e-browser.py
+          python3 - <<'PY'
+          import hashlib,json,pathlib
+          p=pathlib.Path('ModularizzazioneFase5')
+          m=json.loads((p/'manifest.json').read_text())
+          assert len(m['parts'])==285
+          expected='068e9c25b705fc267e4b5dc62c83c34e3d1a0d21b6fb2a5a978305bc06cd83d2'
+          matches=[f for f in (p/'dist').glob('*.html') if hashlib.sha256(f.read_bytes()).hexdigest()==expected]
+          assert len(matches)>=1, 'HTML P04 certificato assente'
+          print('P04 runtime SHA256',expected)
+          PY
+      - name: Installa Chromium
+        run: |
+          python3 -m pip install playwright==1.56.0
+          python3 -m playwright install --with-deps chromium
+      - name: Audit dinamico mirato e regressioni pertinenti
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/p051e"
+          failed=0
+          for script in docs/audit/tools/p05-1-e-browser.py ModularizzazioneFase5/tools/test_ui01_p01_3_browser.py ModularizzazioneFase5/tools/test_ui01_p01_4_browser.py ModularizzazioneFase5/tools/test_operation_gate_browser.py ModularizzazioneFase5/tools/test_save01c26_paths.py ModularizzazioneFase5/tools/test_save01c25b_browser.py; do
+            name="$(basename "$script" .py)"
+            set +e
+            python3 "$script" 2>&1 | tee "$RUNNER_TEMP/p051e/$name.log"
+            rc=${PIPESTATUS[0]}
+            set -e
+            printf '%s\t%s\n' "$name" "$rc" | tee -a "$RUNNER_TEMP/p051e/status.tsv"
+            if [ "$rc" -ne 0 ]; then failed=1; fi
+          done
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui01-p051e-audit
+          path: ${{ runner.temp }}/p051e/
+          retention-days: 7
+          if-no-files-found: warn
