@@ -248,3 +248,12 @@ Conservati dopo riesame: 4.
 
 ## RC.5 — Eliminazione branch verificata
 [Run 47398593788](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/47398593788): 40 branch eliminati con push atomico di sole cancellazioni e lease SHA individuali; 18 del piano iniziale mantenuti per riferimenti in altri branch, 74 branch complessivi rimasti. Nessun aggiornamento dei rami preservati né riscrittura dello storico. Revisione su 2.160 blob testuali distinti, nessun ramo non risolto. Nomi e SHA nel registro remoto e nel commit storico del piano. I due artefatti duplicati sono stati conservati dal controllo fail-closed perché i membri HTML non erano tracciati nel commit del run; nessuna eliminazione Actions in questo passaggio. Cache assenti.
+
+## Esito lotto B2 — PASS
+[Run 47398180003](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/47398180003), commit `7be5849db804e6e5085e6a774ff5311d529881a4`. 37 HTML rimossi, 124.107.156 byte; 43 documenti annotati. Tre checkpoint (P01.2, P01.4, P03.3) e un riferimento ambiguo mantenuti. Build strict, integrità, dipendenze, 11 script e pipeline PASS; SHA-256 candidato invariato. Totale A+B1+B2: 195 HTML, 355.594.463 byte lordi (355.598.300 includendo il pyc). Nessun cambiamento runtime, manifest o test canonici.
+
+## RC.3 — Esito verifica estesa degli artefatti
+[Run 47399656401](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/47399656401): eliminato l'artefatto duplicato 12387198360 (871.784 byte) soltanto dopo verifica SHA-256 ZIP e corrispondenza di ogni membro con blob nello storico raggiungibile dei rami canonici. La copia 12387865039 resta conservata; recupero permanente dei membri ai commit indicati nell'[esito dettagliato](REPO-CLEAN-01-ARTIFACTS.json). Il duplicato 12386303225 è stato mantenuto: un membro non risulta nello storico canonico raggiungibile. Tutti gli altri artefatti conservati, nessuna cancellazione in base alla sola età. Zero cache al censimento. Riduzione misurata riguarda esclusivamente l'artefatto eliminato, non eventuali nuove produzioni CI.
+
+## RC.6 — Politica permanente
+[POLITICA-CONSERVAZIONE-01](../../Documentazione/POLITICA_CONSERVAZIONE.md) introdotta e richiamata da README e istruzioni IA. Retention canoniche TEST-01 invariate. I workflow applicativi a permessi di scrittura sono rimossi dal ramo manutenzione; gli strumenti di audit restano esclusivamente in manutenzione, non nel tree operativo. Integrazione candidata da verificare separatamente sul commit effettivo.

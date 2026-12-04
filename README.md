@@ -18,6 +18,6 @@ Simulatore preistorico autonomo in HTML, con editor narrativo **Atlante degli Ev
 
 ## Modalità di lavoro
 
-Partire sempre dai percorsi indicati in `Documentazione/STATO_PROGETTO.md`, non da file storici trovati in chat. Caricare le nuove versioni del gioco in `Gioco/Candidati/` e quelle dell'editor in `Atlante/Candidati/`. Le candidate diventano ufficiali soltanto dopo controllo e approvazione, con aggiornamento del manifest, dello stato e del registro delle modifiche.
+Partire sempre dai percorsi indicati in `Documentazione/STATO_PROGETTO.md`, non da file storici trovati in chat. Conservare soltanto la candidata corrente e le baseline necessarie, seguendo la [politica permanente di conservazione](Documentazione/POLITICA_CONSERVAZIONE.md); non accumulare copie intermedie. I candidati storici standalone sono in `Gioco/Candidati/` e `Atlante/Candidati/`, mentre la Fase 5 usa il manifest e l'output in `ModularizzazioneFase5/`. Le candidate diventano ufficiali soltanto dopo controllo e approvazione, con aggiornamento del manifest, dello stato e del registro delle modifiche.
 
 La v3.1 dell'Atlante è stata approvata dopo verifica dei testi, esportazione JSON e importazione con 1 collegamento stabile nel gioco v1.61. **La visualizzazione della scelta durante una partita effettiva resta da testare.** I salvataggi e i testi personalizzati nel browser non vengono automaticamente inclusi negli HTML.

@@ -1,0 +1,51 @@
+{
+  "deleted": [
+    {
+      "id": 12387198360,
+      "name": "miociv-studio-pulito-html",
+      "bytes": 871784,
+      "digest": "sha256:2e3be06821e478baf867d6c1825249ad069c5f34ca257e2286162765acc9e9ce",
+      "run": 39688169384,
+      "head_sha": "b8f5b9fc35865140d4280c156135f7944025ffe6",
+      "survivor": 12387865039,
+      "survivor_expiry": "2027-01-19T22:40:23Z",
+      "members": [
+        {
+          "member": "MioCiv_Gioco_Modulare_CANDIDATO.html",
+          "sha256": "5c10966ecca6d023c74e863bcc719b76af5ea032986c7eb60455e9a9c89e7c40",
+          "git_blob": "4e965ee62c5abc5b355c0af0734d05c4fd053a93",
+          "locations": [
+            {
+              "commit": "60d0ca8e0c41fdae5194a1b7610e6c4385e913e0",
+              "path": "Modularizzazione/dist/MioCiv_Gioco_Modulare_CANDIDATO.html"
+            }
+          ]
+        },
+        {
+          "member": "MioCiv_Atlante_Modulare_CANDIDATO.html",
+          "sha256": "bba6f8ef548f0ce5dc260af88656476c290ff56bafb31d01157ac308aa68ed0f",
+          "git_blob": "eb5ce9b1131eaf72139c9f6b7a7e51abcd6141b5",
+          "locations": [
+            {
+              "commit": "b6efa62229169a9e17ed0a06a07625196fe0a381",
+              "path": "Modularizzazione/dist/MioCiv_Atlante_Modulare_CANDIDATO.html"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "retained": [
+    {
+      "id": 12386303225,
+      "name": "miociv-studio-pulito-html",
+      "bytes": 871870,
+      "digest": "sha256:b625446940721a78546cbe8dae3a06b654a5e1873c59352cdd715785e043bba6",
+      "run": 39687849560,
+      "head_sha": "81e21a67922462af033c9548853cc35a3b070077",
+      "survivor": 12386499283,
+      "survivor_expiry": "2027-01-19T22:37:42Z",
+      "reason": "member absent from canonical reachable history: MioCiv_Atlante_Modulare_CANDIDATO.html"
+    }
+  ]
+}
