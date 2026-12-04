@@ -1,5 +1,9 @@
 # Registro delle modifiche — Mio Civ
 
+## REPO-CLEAN-01 — 5 dicembre 2026
+
+Manutenzione del solo ramo candidato `candidate/ui-01`, commit certificato `f346700683b51fb10e0d4f5c7b5f107f05d0efdf`: 195 HTML storici e un pyc rimossi dal tree, 40 branch obsoleti e un artefatto duplicato eliminati, politica permanente di conservazione introdotta. File storici recuperabili da Git; nessuna riscrittura. [Rapporto e gate finali](../docs/audit/REPO-CLEAN-01.md): cumulativa PASS, L4 39/39 PASS, nessuna esclusione adattiva, SHA-256 dell'HTML invariato. Main invariato, nessuna modifica meccanica o promozione di release.
+
 ## Release ufficiale RICERCA-03 — 27 novembre 2026
 
 **Versione approvata e consolidata su main** tramite PR #99, merge `e5d89d54b5e591111951a4c4ac6330e34ac3c56f`. HTML standalone Gioco + Atlante: [MioCiv_Le_Prime_Lune_RICERCA03_DEFINITIVO_2026-11-27.html](../Gioco/MioCiv_Le_Prime_Lune_RICERCA03_DEFINITIVO_2026-11-27.html); 3.578.268 byte, SHA-256 `3bb25a4ba2c7f99aa6452ec5a7a367dcb3e9d398e4a2065e8c15c8d78d1f4a00`, blob Git `0010104e853ebf5763fecdd5894a6e6c3980b7bb`. Origine certificata `f3af186c3e72af091b5b1f264510f558202af26f`, 282 frammenti; copia byte-identica del dist già compilato. La baseline storica Fase 5 resta immutata.

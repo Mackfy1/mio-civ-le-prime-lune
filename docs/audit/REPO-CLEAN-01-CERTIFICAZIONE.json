@@ -1,0 +1,662 @@
+{
+  "scope": "REPO-CLEAN-01 final integration certification; structured transcript of verified logs, not raw artifact ZIP archive",
+  "verified_date": "2026-12-05",
+  "commit": "f346700683b51fb10e0d4f5c7b5f107f05d0efdf",
+  "tree": "275cb22f46dbb0bd9f35a7a6d2ff9e9cfdf31f39",
+  "html": {
+    "parts": 285,
+    "bytes": 3912268,
+    "sha256": "9108dc8181bfdc84750e983584fc35e60c19a1b746ac60318ed2ca4196b8a293"
+  },
+  "runs": [
+    {
+      "id": 47400097188,
+      "attempt": 1,
+      "jobs": [
+        {
+          "id": 145275905563,
+          "name": "p01-2",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Registro TEST-01 (nessuna esclusione)",
+              "conclusion": "success"
+            },
+            {
+              "name": "Integrita e riproducibilita",
+              "conclusion": "success"
+            },
+            {
+              "name": "Contratti e test mirati",
+              "conclusion": "success"
+            },
+            {
+              "name": "Installa Chromium Playwright",
+              "conclusion": "success"
+            },
+            {
+              "name": "Collaudo browser P01.2",
+              "conclusion": "success"
+            },
+            {
+              "name": "Collaudo browser P01.3",
+              "conclusion": "success"
+            },
+            {
+              "name": "Collaudo browser P01.4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Collaudo browser P01.5A",
+              "conclusion": "success"
+            },
+            {
+              "name": "Collaudo browser P01.5B",
+              "conclusion": "success"
+            },
+            {
+              "name": "Collaudo browser P01.5C",
+              "conclusion": "success"
+            },
+            {
+              "name": "Contratti osservativi P02.2",
+              "conclusion": "success"
+            },
+            {
+              "name": "Differenziale browser P02.2 e baseline payload",
+              "conclusion": "success"
+            },
+            {
+              "name": "Contratti alimentazione e salute P02.3",
+              "conclusion": "success"
+            },
+            {
+              "name": "Differenziale P02.3 e retry osservazioni",
+              "conclusion": "success"
+            },
+            {
+              "name": "Contratti demografia e migrazioni P02.4A",
+              "conclusion": "success"
+            },
+            {
+              "name": "Differenziale P02.4A e migrazioni",
+              "conclusion": "success"
+            },
+            {
+              "name": "Contratti lavoro morale e abilità P02.4B",
+              "conclusion": "success"
+            },
+            {
+              "name": "Differenziale P02.4B e retry osservazioni",
+              "conclusion": "success"
+            },
+            {
+              "name": "Contratti protezione combustibile e scorte P02.4C",
+              "conclusion": "success"
+            },
+            {
+              "name": "Differenziale P02.4C e retry osservazioni",
+              "conclusion": "success"
+            },
+            {
+              "name": "PERF-01 contratti e prova controllata 818 albe",
+              "conclusion": "success"
+            },
+            {
+              "name": "PERF-01 confine e retry IndexedDB",
+              "conclusion": "success"
+            },
+            {
+              "name": "P02.5 copertura proiezioni e identita storiche",
+              "conclusion": "success"
+            },
+            {
+              "name": "P02.5 differenziale browser e reload IndexedDB",
+              "conclusion": "success"
+            },
+            {
+              "name": "P03.2A produttori contabilità e differenziale VM",
+              "conclusion": "success"
+            },
+            {
+              "name": "P03.2A differenziale browser e retry IndexedDB",
+              "conclusion": "success"
+            },
+            {
+              "name": "P03.2B patrimonio fisico e differenziale VM",
+              "conclusion": "success"
+            },
+            {
+              "name": "P03.2B differenziale P03.2A e transazioni IndexedDB",
+              "conclusion": "success"
+            },
+            {
+              "name": "P03.3 default, manutenzione, cause e differenziale VM",
+              "conclusion": "success"
+            },
+            {
+              "name": "P03.3 direttive e transazioni IndexedDB",
+              "conclusion": "success"
+            },
+            {
+              "name": "P03.4 lettori, territorialità e differenziale VM",
+              "conclusion": "success"
+            },
+            {
+              "name": "P03.4 interfaccia, navigazione e differenziale IndexedDB",
+              "conclusion": "success"
+            },
+            {
+              "name": "P04.2 proiezioni Comunità e differenziale VM",
+              "conclusion": "success"
+            },
+            {
+              "name": "P04.2 integrazione browser mirata",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ],
+      "artifacts": [
+        {
+          "id": 15875804394,
+          "name": "ui01-p01-2-evidenze",
+          "sha256": "sha256:43d33ac97475084c0c845623606b2b8bdaf2e5d4b2e49e71df1b5ed7a6b15622",
+          "bytes": 1385791,
+          "expires_at": "2026-12-11T18:49:48Z"
+        }
+      ]
+    },
+    {
+      "id": 47400097284,
+      "attempt": 1,
+      "jobs": [
+        {
+          "id": 145275905680,
+          "name": "build-lossless",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Piano operativo TEST-01 (osservativo, L4)",
+              "conclusion": "success"
+            },
+            {
+              "name": "Controlli canonici prima del browser",
+              "conclusion": "success"
+            },
+            {
+              "name": "Installa browser Playwright per collaudo reale",
+              "conclusion": "success"
+            },
+            {
+              "name": "Regressione canonica completa",
+              "conclusion": "success"
+            },
+            {
+              "name": "Finalizza rapporto operativo",
+              "conclusion": "success"
+            },
+            {
+              "name": "Pubblica piano e tempi TEST-01",
+              "conclusion": "success"
+            },
+            {
+              "name": "Pubblica rapporto browser come artifact",
+              "conclusion": "success"
+            },
+            {
+              "name": "Pubblica rapporto audit come artifact",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ],
+      "artifacts": [
+        {
+          "id": 15878727043,
+          "name": "test01-operativo-full",
+          "sha256": "sha256:7ba11afe8ae01488f24ef495e946425e445d6a5e9c1a9b2bac2a444537c00a25",
+          "bytes": 4255,
+          "expires_at": "2026-12-07T19:03:59Z"
+        },
+        {
+          "id": 15878572265,
+          "name": "collaudo-browser-nativo-fase5",
+          "sha256": "sha256:515551e653cfd375ac3b60a08a0e57faee0562f0cf606f70d72d0e03d4257cee",
+          "bytes": 1445,
+          "expires_at": "2026-12-07T19:04:00Z"
+        },
+        {
+          "id": 15878132888,
+          "name": "audit-dipendenze-fase5",
+          "sha256": "sha256:7d5752c761373faa1ab760eec26bf1c06340a8c298499af33eb6ee6d8a4c4cf7",
+          "bytes": 1211,
+          "expires_at": "2026-12-07T19:04:01Z"
+        }
+      ]
+    }
+  ],
+  "l4": {
+    "effective": {
+      "schema": 1,
+      "head": "f346700683b51fb10e0d4f5c7b5f107f05d0efdf",
+      "requested_base": "origin/main",
+      "resolved_base": null,
+      "profile": "full",
+      "effective_browser": true,
+      "shadow_level": 4,
+      "fallback_required": true,
+      "full_required_before_consolidation": true,
+      "shadow_only_not_executed": [],
+      "effective_not_proposed": [
+        "fase5.audit_dipendenze",
+        "fase5.test_associazioni_annunci_atlante",
+        "fase5.test_browser_nativo",
+        "fase5.test_build_pipeline",
+        "fase5.test_contratti_motori",
+        "fase5.test_cronologia_sintetica_dev",
+        "fase5.test_dev_avanzamento_ordinario_ui",
+        "fase5.test_dev_ripari_interfaccia",
+        "fase5.test_dispatcher_async",
+        "fase5.test_feedback_conservazione",
+        "fase5.test_integrazione_quattro_motori",
+        "fase5.test_integrita",
+        "fase5.test_migrazione01_trasferimenti",
+        "fase5.test_operation_gate",
+        "fase5.test_operation_gate_browser",
+        "fase5.test_ricerca03_blocco_c",
+        "fase5.test_ricerca03_blocco_c_contract",
+        "fase5.test_ricerca03_efg_p2",
+        "fase5.test_ricerca03_naturale",
+        "fase5.test_ricerca03_progressiva",
+        "fase5.test_save01b_persistenza",
+        "fase5.test_save01c23a_async",
+        "fase5.test_save01c23b_time",
+        "fase5.test_save01c23c_dev",
+        "fase5.test_save01c24a_boot",
+        "fase5.test_save01c24b_contract",
+        "fase5.test_save01c24b_migration",
+        "fase5.test_save01c25a_contract",
+        "fase5.test_save01c25a_restore",
+        "fase5.test_save01c25b_browser",
+        "fase5.test_save01c25b_contract",
+        "fase5.test_save01c26_indexeddb",
+        "fase5.test_save01c26_paths",
+        "fase5.test_save01c26_recovery",
+        "fase5.test_territorio_regressioni",
+        "reference.build_strict",
+        "reference.laboratorio_canonico_atlante_matematica_e_isolamento_salvataggio",
+        "reference.verifica_baseline_storica_immutata",
+        "reference.verifica_sorgenti_completi"
+      ],
+      "adaptive_exclusion_authorized": false,
+      "effective_policy": "Full reference unchanged",
+      "warnings": [
+        "registry/policy hash mismatch fase5.test_evaporazione_sale"
+      ]
+    },
+    "final": {
+      "complete_pass": true,
+      "net_seconds": 1413.353,
+      "count": 39
+    },
+    "tests": [
+      {
+        "id": "reference.verifica_sorgenti_completi",
+        "cwd": ".",
+        "seconds": 0.004,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "reference.verifica_baseline_storica_immutata",
+        "cwd": ".",
+        "seconds": 0.008,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "reference.build_strict",
+        "cwd": "ModularizzazioneFase5",
+        "seconds": 0.165,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_integrita",
+        "cwd": "ModularizzazioneFase5",
+        "seconds": 0.115,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_build_pipeline",
+        "cwd": "ModularizzazioneFase5",
+        "seconds": 0.666,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.audit_dipendenze",
+        "cwd": "ModularizzazioneFase5",
+        "seconds": 0.817,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_contratti_motori",
+        "cwd": "ModularizzazioneFase5",
+        "seconds": 0.114,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_integrazione_quattro_motori",
+        "cwd": "ModularizzazioneFase5",
+        "seconds": 0.365,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_dispatcher_async",
+        "cwd": ".",
+        "seconds": 0.67,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_operation_gate",
+        "cwd": ".",
+        "seconds": 0.033,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "reference.laboratorio_canonico_atlante_matematica_e_isolamento_salvataggio",
+        "cwd": ".",
+        "seconds": 8.763,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_ricerca03_blocco_c_contract",
+        "cwd": ".",
+        "seconds": 0.064,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_ricerca03_blocco_c",
+        "cwd": ".",
+        "seconds": 7.616,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_territorio_regressioni",
+        "cwd": ".",
+        "seconds": 8.807,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_migrazione01_trasferimenti",
+        "cwd": ".",
+        "seconds": 26.03,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_save01c26_paths",
+        "cwd": ".",
+        "seconds": 4.939,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_save01c26_indexeddb",
+        "cwd": ".",
+        "seconds": 25.591,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_save01c26_recovery",
+        "cwd": ".",
+        "seconds": 13.794,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_save01c24b_contract",
+        "cwd": ".",
+        "seconds": 0.064,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_save01c24b_migration",
+        "cwd": ".",
+        "seconds": 0.917,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_save01c25a_contract",
+        "cwd": ".",
+        "seconds": 0.064,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_save01c25a_restore",
+        "cwd": ".",
+        "seconds": 2.031,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_save01c25b_contract",
+        "cwd": ".",
+        "seconds": 0.064,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_save01c25b_browser",
+        "cwd": ".",
+        "seconds": 8.373,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_dev_avanzamento_ordinario_ui",
+        "cwd": ".",
+        "seconds": 27.669,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_save01b_persistenza",
+        "cwd": ".",
+        "seconds": 24.474,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_save01c24a_boot",
+        "cwd": ".",
+        "seconds": 19.922,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_save01c23c_dev",
+        "cwd": ".",
+        "seconds": 12.18,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_save01c23b_time",
+        "cwd": ".",
+        "seconds": 17.216,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_save01c23a_async",
+        "cwd": ".",
+        "seconds": 11.979,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_operation_gate_browser",
+        "cwd": ".",
+        "seconds": 7.211,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_dev_ripari_interfaccia",
+        "cwd": ".",
+        "seconds": 59.607,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_associazioni_annunci_atlante",
+        "cwd": ".",
+        "seconds": 4.035,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_ricerca03_progressiva",
+        "cwd": ".",
+        "seconds": 5.088,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_ricerca03_efg_p2",
+        "cwd": ".",
+        "seconds": 1.731,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_ricerca03_naturale",
+        "cwd": ".",
+        "seconds": 110.99,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_browser_nativo",
+        "cwd": "ModularizzazioneFase5",
+        "seconds": 8.209,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_cronologia_sintetica_dev",
+        "cwd": ".",
+        "seconds": 885.567,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_feedback_conservazione",
+        "cwd": ".",
+        "seconds": 107.401,
+        "exit_code": 0,
+        "status": "PASS"
+      }
+    ]
+  },
+  "p04": {
+    "vm": 184,
+    "browser": 157,
+    "log_markers": [
+      "2026-12-04T18:48:41.8763242Z P04_5_POLISH02_VM_PASS 15 TOTAL 184",
+      "2026-12-04T18:49:47.7125160Z P04_2_SMOKE_PASS 157"
+    ]
+  },
+  "warnings": {
+    "preexisting": "registry/policy hash mismatch fase5.test_evaporazione_sale; also present in P04 run 47214055680; full fallback unchanged; explicit salt test in successful cumulative",
+    "perf02": {
+      "seconds": 885.567,
+      "limit": 900,
+      "margin": 14.433,
+      "previous_seconds": 880.417
+    },
+    "node": "Deprecation warnings; no failing step"
+  },
+  "limitations": [
+    "Raw artifact ZIP files have not been independently archived by this document-only closure; preserve any unique required evidence before expiry.",
+    "No fresh P05.1-E targeted gate was triggered by REPO-CLEAN-01; closure applies only to repository maintenance.",
+    "No physical Git storage or ZIP compression measurements."
+  ]
+}
