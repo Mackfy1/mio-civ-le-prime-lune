@@ -5,6 +5,9 @@ on:
     paths:
       - '.github/workflows/repo-clean-01.yml'
       - 'Strumenti/manutenzione/audit_repo_clean.py'
+      - 'Gioco/Candidati/**'
+      - 'Atlante/Candidati/**'
+      - 'ModularizzazioneFase5/dist/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,6 +26,12 @@ jobs:
         run: python3 Strumenti/manutenzione/audit_repo_clean.py --out "$RUNNER_TEMP/repo-clean-01.json"
       - name: Verifica build canonica invariata
         run: python3 ModularizzazioneFase5/tools/build.py --strict-release --check
+      - name: Integrita e dipendenze della build
+        working-directory: ModularizzazioneFase5
+        run: |
+          python3 tools/test_integrita.py
+          python3 tools/audit_dipendenze.py
+          python3 tools/test_build_pipeline.py
       - name: Pubblica inventario
         if: always()
         uses: actions/upload-artifact@v4
