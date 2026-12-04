@@ -99,3 +99,11 @@ Il catalogo JSON viene incorporato come dato iniziale in entrambe le candidate; 
 **Correzione applicata alla sola candidata v1.62:** aggiunti i quattro ID alla lista di selettori dell'handler delegato. Nessuna funzione di calcolo, salvataggio, nutrizione, lavoro, scelta o conseguenza modificata.
 
 **Verifiche realmente eseguite:** parsing JavaScript del gioco candidato, confronto del selettore delegato con i quattro ID degli handler, controllo che pulsante e input di importazione esistano nel sorgente, rilettura del blob aggiornato su GitHub (`035eee5cb94216ea94baf24463cb639ed4c9e3c3`). **Non eseguito test manuale in browser:** l'utente deve riaprire il nuovo HTML e provare i quattro comandi. La candidata resta tale; ufficiali invariati.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v4_0_Eventi_Unificati_PILOTA_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v4_0_Eventi_Unificati_PILOTA_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_Interprete_Atlante_v4_PILOTA_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_Interprete_Atlante_v4_PILOTA_CANDIDATO.html)

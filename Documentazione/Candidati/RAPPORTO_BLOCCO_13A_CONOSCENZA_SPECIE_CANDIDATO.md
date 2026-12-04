@@ -22,3 +22,11 @@
 - Da testare: import/cataloghi precedenti, eventi con specie multiple, rifiuto del criterio divenuto invalido, azioni miste e atomicità, replay, reload e comportamento dopo più albe.
 - Schema 3.5 esteso in modo additivo, senza nuovo numero di schema: verificare esplicitamente che le versioni antecedenti del Gioco rifiutino in modo sicuro l'azione nuova, non che la ignorino.
 - Nessuna modifica a file ufficiali, manifest, altre versioni candidate o stato progetto.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v5_31_Conoscenza_Specie_B13A_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_31_Conoscenza_Specie_B13A_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_65_Conoscenza_Specie_B13A_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_65_Conoscenza_Specie_B13A_CANDIDATO.html)

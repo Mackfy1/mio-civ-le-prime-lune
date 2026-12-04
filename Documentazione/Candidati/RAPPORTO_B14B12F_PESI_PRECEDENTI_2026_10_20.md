@@ -24,3 +24,11 @@ Data: 20 ottobre 2026.
 ## Verifiche e rischi
 Verificata la presenza univoca degli ancoraggi di modifica nella base; due HTML completi pubblicati mediante create_file. **Non sono stati eseguiti parsing JavaScript completo, test Chromium, import/export, partita simulata, regressioni dei vecchi salvataggi.** Quindi la copertura funzionale e i limiti di ogni sotto-ramo NON sono certificati. Non promuovere.
 Gli ufficiali, MANIFEST e STATO_PROGETTO restano invariati. Famiglie future: predatori, spedizioni, ritorni, origini e segnali.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v5_61_Pesi_Precedenti_B14B12F_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_61_Pesi_Precedenti_B14B12F_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_98_Pesi_Precedenti_B14B12F_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_98_Pesi_Precedenti_B14B12F_CANDIDATO.html)

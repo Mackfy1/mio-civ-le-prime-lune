@@ -42,3 +42,11 @@ Test dinamici di esecuzione, Browser/Chromium, import/export del catalogo, vecch
 
 ## Stato
 Coprire un parametro non garantisce di aver parametrizzato *tutte* le formule interne; questa matrice distingue i campi reali dalle meccaniche volutamente fisse. Resta necessario il collaudo della nuova coppia e l'analisi approfondita di eventuali rami non censiti. Nessuna promozione agli ufficiali, STATO_PROGETTO e MANIFEST invariati. Famiglie future: predatori, spedizioni, ritorni, origini e segnali.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v5_63_Sociali_Contratti_B14B12H_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_63_Sociali_Contratti_B14B12H_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_63_00_Sociali_Contratti_B14B12H_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_63_00_Sociali_Contratti_B14B12H_CANDIDATO.html)

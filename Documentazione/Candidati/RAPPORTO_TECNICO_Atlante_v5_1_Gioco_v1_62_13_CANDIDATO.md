@@ -96,3 +96,11 @@ Resta il debito architetturale della baseline numerica (`reference.length!==14`)
 L'utente ha confermato esplicitamente che **tutti e sei i test manuali** della coppia candidata **Atlante v5.1 / Gioco v1.62.13** elencati nel §6 sono stati **superati**. La registrazione riguarda una **conferma manuale riferita dall'utente**, non ulteriori verifiche automatiche né una regressione completa su tutte le meccaniche. Le prove tecniche del §5 rimangono distinte dalle prove manuali.
 
 **Decisione:** Atlante v5.1 / Gioco v1.62.13 è la **base candidata confermata manualmente** per il successivo sviluppo incrementale. **Nessuna promozione**: le versioni ufficiali rimangono **Gioco v1.61** e **Atlante v3.1**. Gli HTML ufficiali, `Documentazione/STATO_PROGETTO.md` e `MANIFEST.json` non vengono modificati.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v5_1_Scelta_Orientamento_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_1_Scelta_Orientamento_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_13_Scelta_Orientamento_Atlante_v5_1_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_13_Scelta_Orientamento_Atlante_v5_1_CANDIDATO.html)

@@ -97,3 +97,11 @@
 - **35 schede** su 43 non ancora revisionate in profondità. La candidata v3.5 **non è stata approvata né promossa**.
 
 **Reversibilità:** aprire la candidata precedente v3.4 conservata nel repository oppure l'Atlante ufficiale v3.1; salvare prima i propri Progetti JSON. Il motore v1.61 non è stato modificato in alcun passaggio.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v3_4_Sociali_Gruppo2_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v3_4_Sociali_Gruppo2_CANDIDATO.html)
+- [MioCiv_Atlante_v3_5_Sociali_Gruppo3_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v3_5_Sociali_Gruppo3_CANDIDATO.html)

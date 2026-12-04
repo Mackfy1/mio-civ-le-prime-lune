@@ -34,3 +34,13 @@ Atlante: aggiornati `UnifiedConditionBridge511.specs`, nota dell'editor guidato,
 ## Compatibilità e rollback
 `RegionEngine`, `RaccoltaEngine`, `AgricultureEngine`, `FishingEngine`, `WorkEngine`, `WorkCohorts`, `WorkCustom`, `NutritionCohorts`, `FoodDistributionEngine`, `FaunaEngine`, `NativeSlots`, `NativeNarratives`, `EventSchedule59` e le regole economiche non sono stati modificati.
 Rollback alle candidate Gioco v1.62.32 / Atlante v5.23. Prima esportare JSON dell'archivio v5.24 perché la v5.23 non legge la nuova chiave di salvataggio. Nessuna promozione automatica.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v5_23_Colture_Pesca_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_23_Colture_Pesca_CANDIDATO.html)
+- [MioCiv_Atlante_v5_24_Lavoro_Produzione_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_24_Lavoro_Produzione_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_32_Colture_Pesca_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_32_Colture_Pesca_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_33_Lavoro_Produzione_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_33_Lavoro_Produzione_CANDIDATO.html)

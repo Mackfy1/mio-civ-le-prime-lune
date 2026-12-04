@@ -82,3 +82,11 @@ Totale del catalogo: **7 voci native presentazionali** (5 vecchie + 2 nuove) e *
 ## Controllo aggiuntivo dopo il primo audit
 
 Corretto in `UnifiedEvents.chronicle` il caso del titolo storico già personalizzato da `NativeSlots`: se il titolo del catalogo è ancora quello originale, non deve sovrascrivere il titolo ricevuto dal bridge stabile. Se il catalogo contiene invece un titolo esplicitamente diverso, prevale l’Atlante. **Sette ulteriori test isolati PASS**: cronaca predefinita, patch su vecchia cronaca, prevalenza della modifica esplicita del catalogo, precedenza sulla nuova cronaca, assenza di mutazioni di stato e sintassi script. **Blob finale del gioco:** `f6bc74849569a725ac1fd040e6b188865e082bf0`.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v4_4_1_Catalogo_Unificato_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v4_4_1_Catalogo_Unificato_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_6_Catalogo_Unificato_Atlante_v4_4_1_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_6_Catalogo_Unificato_Atlante_v4_4_1_CANDIDATO.html)

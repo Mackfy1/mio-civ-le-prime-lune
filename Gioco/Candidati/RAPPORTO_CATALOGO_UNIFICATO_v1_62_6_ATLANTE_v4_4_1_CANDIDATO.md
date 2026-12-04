@@ -89,3 +89,13 @@ La revisione usa soltanto file candidati nuovi, senza sovrascrivere i precedenti
 Confermare manualmente la coppia **v4.4.1/v1.62.6**. Poi predisporre un inventario tecnico di tutti i 43 eventi per motore, ID, condizioni, varianti, conseguenze e punti di chiamata, e migrare **un piccolo gruppo per volta** partendo dagli eventi narrativi di rischio minimo. Non rimuovere `NativeSlots`, `NativeNarratives` e gli handler finché la regressione non abbia dimostrato parità funzionale.
 
 **Rollback:** Atlante v4.4 / Gioco v1.62.5 restano disponibili sotto i percorsi precedenti; per test già validati manualmente rimane la coppia Atlante v4.3 / Gioco v1.62.4. Nessuna versione ufficiale è stata modificata.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v4_4_1_Catalogo_Unificato_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v4_4_1_Catalogo_Unificato_CANDIDATO.html)
+- [MioCiv_Atlante_v4_4_Catalogo_Unificato_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v4_4_Catalogo_Unificato_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_5_Catalogo_Unificato_v4_4_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_5_Catalogo_Unificato_v4_4_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_6_Catalogo_Unificato_Atlante_v4_4_1_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_6_Catalogo_Unificato_Atlante_v4_4_1_CANDIDATO.html)

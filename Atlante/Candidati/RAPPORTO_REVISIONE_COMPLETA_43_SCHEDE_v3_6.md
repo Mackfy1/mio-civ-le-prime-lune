@@ -139,3 +139,11 @@ Conteggio globale delle etichette aggiunte/ereditate: `storico`: 136; `mancante`
 **Limitazioni dei test:** tutti i test con stato sintetico sono isolati e non simulano intere albe, salvataggi reali, browser del gioco o conseguenze delle decisioni. L'esportazione manuale dell'Atlante è riuscita secondo l'utente, ma **non risulta ancora verificato l'import reale del nuovo JSON nel gioco v1.61** né la comparsa del testo personalizzato durante un evento attivato in partita. Non è stato ancora comunicato il test gameplay di «Nutrire prima chi va a caccia».
 
 **Stato dopo questi controlli:** v3.6 resta **CANDIDATA**, con interfaccia testata positivamente dall'utente e alcuni percorsi di patch validati isolatamente. Questo aggiornamento riguarda soltanto il rapporto candidato e non promuove la versione ufficiale.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v3_5_Sociali_Gruppo3_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v3_5_Sociali_Gruppo3_CANDIDATO.html)
+- [MioCiv_Atlante_v3_6_Revisione_Completa_43_Schede_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v3_6_Revisione_Completa_43_Schede_CANDIDATO.html)

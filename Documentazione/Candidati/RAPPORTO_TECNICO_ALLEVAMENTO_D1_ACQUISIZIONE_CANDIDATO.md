@@ -32,3 +32,10 @@ Non introduce animali da risorse immaginarie e non modifica le formule di `Lives
 
 ## Rollback
 Ripristinare Gioco v1.62.42; nessuna modifica dei file ufficiali. Conservare esportazione JSON preventiva.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_LePrimeLune_v1_62_43_Acquisizione_Controllata_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_43_Acquisizione_Controllata_CANDIDATO.html)

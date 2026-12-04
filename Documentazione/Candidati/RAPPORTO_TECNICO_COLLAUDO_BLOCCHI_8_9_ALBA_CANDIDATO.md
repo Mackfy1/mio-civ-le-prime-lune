@@ -29,3 +29,12 @@ Non è stata eseguita una partita in browser, né un test end-to-end di click su
 
 ## Compatibilità e rollback
 Le 84 specifiche condivise con Atlante v5.24 restano identiche al precedente Gioco v1.62.33, così come `miociv-unified-events/3.4`; salvataggi, motori di lavoro, nutrizione, fauna, ecologia e flow chart non modificati. Per rollback utilizzare Gioco v1.62.33 e Atlante v5.24, tenendo presente il bug temporale ripristinato. Per una regressione a prima dell'incremento produttivo utilizzare Gioco v1.62.32 e Atlante v5.23, esportando prima il progetto editoriale. Non promuovere candidati senza approvazione.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v5_24_Lavoro_Produzione_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_24_Lavoro_Produzione_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_33_Lavoro_Produzione_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_33_Lavoro_Produzione_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_34_Collaudo_Alba_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_34_Collaudo_Alba_CANDIDATO.html)

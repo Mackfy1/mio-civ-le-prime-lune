@@ -23,3 +23,11 @@ La mappa completa dei collegamenti è `Documentazione/Candidati/MATRICE_B14B11A_
 
 ## Sicurezza e rollback
 L'assenza del nuovo campo usa il default storico. Manifests, file ufficiali e STATO_PROGETTO invariati. Rollback: Gioco v1.62.88 / Atlante v5.51. Candidate **non approvate**, non distribuire come stabili.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v5_52_Ritorno_Parametrico_B14B11B_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_52_Ritorno_Parametrico_B14B11B_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_89_Ritorno_Parametrico_B14B11B_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_89_Ritorno_Parametrico_B14B11B_CANDIDATO.html)

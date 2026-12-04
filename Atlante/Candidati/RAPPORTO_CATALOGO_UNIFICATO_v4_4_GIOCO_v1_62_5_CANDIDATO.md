@@ -73,3 +73,12 @@ I record hanno una di due modalità mutualmente esclusive:
 **Rollback candidate:** riaprire Atlante v4.3 e Gioco v1.62.4, già conservati. Nessun ufficiale ha subito modifiche.
 
 **Promozione:** non autorizzata; attendere i test manuali e la valutazione dei rischi.
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v4_3_Laboratorio_Eventi_Eseguibili_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v4_3_Laboratorio_Eventi_Eseguibili_CANDIDATO.html)
+- [MioCiv_Atlante_v4_4_Catalogo_Unificato_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v4_4_Catalogo_Unificato_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_4_Registro_Eventi_Atlante_v4_3_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_4_Registro_Eventi_Atlante_v4_3_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_5_Catalogo_Unificato_v4_4_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_5_Catalogo_Unificato_v4_4_CANDIDATO.html)

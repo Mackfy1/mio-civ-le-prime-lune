@@ -36,3 +36,11 @@ Il catalogo dimostrativo contiene 5 nuovi esempi, per memoria, orientamento, mor
 
 ## Rollback
 Ritorna alla coppia v5.11 / v1.62.23, facendo prima un backup delle partite; i cataloghi 2.9 non sono importabili nei candidati precedenti.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v5_11_Condizioni_Guidate_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_11_Condizioni_Guidate_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_23_Condizioni_Atlante_v5_11_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_23_Condizioni_Atlante_v5_11_CANDIDATO.html)

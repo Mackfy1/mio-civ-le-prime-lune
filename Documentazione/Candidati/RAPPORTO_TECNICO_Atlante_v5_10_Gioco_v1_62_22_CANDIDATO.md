@@ -124,3 +124,15 @@ Utilizzare una **copia** del salvataggio.
 - `Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_10_Gioco_v1_62_22_CANDIDATO.md`
 
 **Rollback:** conservare e usare la coppia v5.8 / v1.62.20 con cataloghi 2.5. Non importare il formato 2.7 nelle candidate precedenti. File ufficiali Gioco v1.61 e Atlante v3.1, `STATO_PROGETTO.md`, `MANIFEST.json` e tutte le candidate precedenti rimasti invariati. Nessuna promozione.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v5_10_Conciliazione_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_10_Conciliazione_CANDIDATO.html)
+- [MioCiv_Atlante_v5_9_Attivazioni_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_9_Attivazioni_CANDIDATO.html)
+- [MioCiv_Atlante_v5_9_Ricorrenze_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_9_Ricorrenze_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_21_Attivazioni_Atlante_v5_9_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_21_Attivazioni_Atlante_v5_9_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_21_Ricorrenze_Atlante_v5_9_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_21_Ricorrenze_Atlante_v5_9_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_22_Conciliazione_Atlante_v5_10_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_22_Conciliazione_Atlante_v5_10_CANDIDATO.html)

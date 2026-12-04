@@ -59,3 +59,11 @@ Sono stati effettuati **14 controlli ulteriori di comportamento**, valutando il 
 **Tre ulteriori test runtime del validatore reale** `UnifiedCatalogRules44.clean`: accetta catalogo base 3.0 con 16 eventi, catalogo demo 3.0 con 40 eventi, e migrazione di un catalogo 2.9 con 35 eventi che conserva le azioni sociali. Tutti PASS.
 
 Totale cumulato verificato per questo incremento: **46 controlli di preparazione + 14 controlli runtime isolati + 3 controlli del catalogo = 63 controlli riusciti**. Restano NON testati: browser effettivo e F5, integrazione di una partita completa, salvataggi utente, esecuzione delle reali dipendenze demografiche con ferite e concorrenza fra schede. I 63 controlli non vanno descritti come 63 test end-to-end.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v5_12_Sociale_Economia_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_12_Sociale_Economia_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_24_Sociale_Atlante_v5_12_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_24_Sociale_Atlante_v5_12_CANDIDATO.html)

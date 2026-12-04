@@ -103,3 +103,11 @@ Nel breve periodo è ragionevole migrare altre presentazioni semplici una per vo
 L'utente ha confermato esplicitamente: **tutti e sei i test manuali della coppia candidata Atlante v5.0 / Gioco v1.62.12 sono superati**. La conferma riguarda la checklist del §5, inclusa la fase di ritorno e la conservazione delle scelte native. È classificata come **conferma manuale riferita dall'utente**, distinta dalle verifiche tecniche isolate del §4; non rappresenta né test automatizzati aggiuntivi né una **regressione completa** del gioco.
 
 **Decisione:** la coppia v5.0/v1.62.12 costituisce la base candidata manualmente confermata per il successivo sviluppo incrementale. **Nessuna promozione ufficiale.** Le versioni ufficiali restano **Gioco v1.61 e Atlante v3.1**. Il manifest, lo stato ufficiale e gli HTML ufficiali non vengono modificati.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v5_0_Scelta_Acqua_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_0_Scelta_Acqua_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_12_Scelta_Acqua_Atlante_v5_0_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_12_Scelta_Acqua_Atlante_v5_0_CANDIDATO.html)

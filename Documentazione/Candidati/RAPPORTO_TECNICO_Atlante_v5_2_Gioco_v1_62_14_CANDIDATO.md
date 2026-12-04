@@ -69,3 +69,11 @@ Inserito il JSON canonico identico nel `unifiedCatalogData` di entrambi gli HTML
 La baseline ancora vincola `reference.length!==15`: aggiungere un contratto richiede una candidata aggiornata. Una successiva modifica architetturale isolata potrà introdurre una whitelist di contratti nativi preautorizzati indipendente dai dati narrativi, mantenendo validazione rigorosa ed esclusiva proprietà del motore. Non convertire in JSON gli effetti meccanici finché non siano disponibili fixture deterministiche, confronto side effect ed end-to-end.
 
 Rischi: una personalizzazione senza `{{originale}}` può omettere la frase dinamica sulla specie; cataloghi vecchi importati possono sovrascrivere personalizzazioni più recenti, quindi esportare prima backup di partita e catalogo. **Rollback:** Atlante v5.1, Gioco v1.62.13, Catalogo v5.1 ai blob della sezione 1. **Non promuovere**: ufficiali Gioco v1.61 e Atlante v3.1, `MANIFEST.json` e `STATO_PROGETTO.md` intatti.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v5_2_Scelta_Fauna_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_2_Scelta_Fauna_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_14_Scelta_Fauna_Atlante_v5_2_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_14_Scelta_Fauna_Atlante_v5_2_CANDIDATO.html)

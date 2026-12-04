@@ -20,3 +20,11 @@ Nessun Chromium Actions eseguito sulle nuove candidate; i precedenti 76 PASS era
 
 ## Sicurezza
 Nessuna modifica ai file ufficiali, `STATO_PROGETTO.md` o `MANIFEST.json`. Rollback alle candidate v1.62.88 e v5.51.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v5_53_Predatori_Parametrici_B14B11C_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_53_Predatori_Parametrici_B14B11C_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_90_Predatori_Parametrici_B14B11C_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_90_Predatori_Parametrici_B14B11C_CANDIDATO.html)

@@ -125,3 +125,11 @@ La precedente valutazione informale «85% versione base / 40% universale» non p
 Il catalogo documentale è ampio; il percorso eseguibile unificato è ancora ristretto. La strategia più efficiente è **riutilizzare le whitelist e gli handler dell'EventAdapter**, portandoli progressivamente nel catalogo unificato e isolando i contratti nativi. Evitare un doppio interprete con effetti duplicati.
 
 **Nessun cambiamento di codice incluso in questa mappatura.** File ufficiali, candidati precedenti, `MANIFEST.json` e `STATO_PROGETTO.md` restano invariati.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v5_10_Conciliazione_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_10_Conciliazione_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_22_Conciliazione_Atlante_v5_10_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_22_Conciliazione_Atlante_v5_10_CANDIDATO.html)

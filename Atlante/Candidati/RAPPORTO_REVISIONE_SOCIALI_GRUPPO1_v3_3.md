@@ -66,3 +66,10 @@ Gli estratti di modalità tecnica sono **documentali**: non devono essere confus
 - Questa revisione non ha inserito nuove patch nei campi stabili: **0 collegamenti runtime nuovi**, **0 modifiche delle meccaniche**.
 
 **Stato di pubblicazione:** candidata non ufficiale; v3.1 e v1.61 restano i riferimenti. Ripristino editoriale possibile riaprendo il file v3.2 o la v3.1 ufficiale.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v3_3_Sociali_Gruppo1_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v3_3_Sociali_Gruppo1_CANDIDATO.html)

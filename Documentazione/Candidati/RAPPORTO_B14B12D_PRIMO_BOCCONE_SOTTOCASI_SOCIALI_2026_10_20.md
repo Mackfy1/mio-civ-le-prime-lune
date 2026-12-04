@@ -31,3 +31,11 @@ Il collaudo finale delle 11 schede NON è concluso. L'uso di mappature non ident
 
 ## Repo e futuro
 Nessun HTML ufficiale, MANIFEST o STATO_PROGETTO modificato. Famiglie successive: predatori, spedizioni, ritorni, origini e segnali.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v5_59_Primo_Boccone_B14B12D_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_59_Primo_Boccone_B14B12D_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_96_Primo_Boccone_B14B12D_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_96_Primo_Boccone_B14B12D_CANDIDATO.html)

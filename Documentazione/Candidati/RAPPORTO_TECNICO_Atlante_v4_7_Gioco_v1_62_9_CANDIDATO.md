@@ -76,3 +76,11 @@ L'utente conferma esplicitamente: **«tutti e sei i test manuali della coppia ca
 **Classificazione:** test manuali **riferiti dall'utente**, esito positivo complessivo; non ci sono log granulari, fixture o screenshot allegati. Restano separati dai test tecnici/statici effettivamente eseguiti e **non** costituiscono una regressione completa della simulazione. Le limitazioni residue del §7 rimangono valide.
 
 **Decisione di rilascio:** **nessuna promozione**. Ufficiali immutati: **Gioco v1.61, Atlante v3.1**; `STATO_PROGETTO.md`, `MANIFEST.json` e gli HTML ufficiali non vanno modificati. La coppia v4.7/v1.62.9 è la base candidata verificata per la prossima migrazione incrementale.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v4_7_Segnale_Spedizioni_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v4_7_Segnale_Spedizioni_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_9_Segnale_Spedizioni_Atlante_v4_7_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_9_Segnale_Spedizioni_Atlante_v4_7_CANDIDATO.html)

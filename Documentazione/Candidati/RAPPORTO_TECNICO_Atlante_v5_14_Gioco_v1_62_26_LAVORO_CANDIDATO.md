@@ -48,3 +48,11 @@ Tornare ai candidati v5.13 / v1.62.25 con backup dei salvataggi, senza alterare 
 **6 verifiche sul catalogo (PASS):** accettazione base 3.1 (16 eventi), demo 3.1 (45 eventi), migrazione del demo 3.0 (40 eventi) verso 3.1, preservazione effetti sociali e sanitari nella migrazione, rifiuto di una priorità 7 importata (scala ammessa 0–4).
 
 **Riepilogo:** 44 verifiche di preparazione + 18 runtime del nuovo collegamento + 6 test isolati delle coorti + 6 verifiche di catalogo = **74 controlli positivi**. Nessuna di queste prove equivale a un test completo in browser/F5. Il funzionamento su una partita reale, le altre famiglie di motori e la concorrenza fra schede rimangono non certificati.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v5_13_Salute_Nutrizione_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_13_Salute_Nutrizione_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_25_Salute_Nutrizione_Atlante_v5_13_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_25_Salute_Nutrizione_Atlante_v5_13_CANDIDATO.html)

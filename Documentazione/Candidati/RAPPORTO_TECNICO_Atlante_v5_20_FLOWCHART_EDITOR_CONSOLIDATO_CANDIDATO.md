@@ -59,3 +59,12 @@
 Tornare all'HTML v5.19 (blob `92a8d064eaff5e355acd97d756b6ae2f38880ce4`) o alla v5.17 del repository senza toccare il Gioco v1.62.29. Prima esportare il catalogo corrente dalla v5.20; i dati sotto la chiave locale v520 non saranno letti automaticamente da una versione più vecchia. Nessun file ufficiale è stato sovrascritto.
 
 **Decisione richiesta:** approvare o correggere il comportamento del pannello, la consultazione delle schede documentali e l'accesso alla corsia registry dopo collaudo manuale. Non promuovere prima di queste verifiche.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v5_19_FlowChart_Editor_Integrato_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_19_FlowChart_Editor_Integrato_CANDIDATO.html)
+- [MioCiv_Atlante_v5_20_FlowChart_Editor_Consolidato_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_20_FlowChart_Editor_Consolidato_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_29_Insediamenti_Atlante_v5_17_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_29_Insediamenti_Atlante_v5_17_CANDIDATO.html)

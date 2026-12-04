@@ -22,3 +22,11 @@ Non eseguiti: browser reale, import/export da archivio storico, navigazione flow
 
 ## Rollback
 Ripristinare Gioco v1.62.36 e Atlante v5.26. Esportare prima il catalogo v5.27 perché la v5.26 non recupera automaticamente la nuova chiave.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v5_27_Allevamento_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_27_Allevamento_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_37_Allevamento_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_37_Allevamento_CANDIDATO.html)

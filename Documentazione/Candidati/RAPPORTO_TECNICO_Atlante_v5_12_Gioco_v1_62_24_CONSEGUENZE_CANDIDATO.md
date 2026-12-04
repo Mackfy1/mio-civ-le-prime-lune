@@ -112,3 +112,13 @@ Queste prove hanno estratto `EventAdapter`, `UnifiedActionBridge512`, `EventSche
 - `Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_12_Gioco_v1_62_24_CONSEGUENZE_CANDIDATO.md`
 
 **Rollback:** tornare alla coppia v5.11/v1.62.23 e al catalogo 2.8 (previa copia salvataggio). Versioni ufficiali Gioco v1.61, Atlante v3.1, `MANIFEST.json`, `STATO_PROGETTO.md` e tutte le candidate antecedenti restano invariati. Nessuna promozione senza approvazione.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v5_11_Condizioni_Guidate_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_11_Condizioni_Guidate_CANDIDATO.html)
+- [MioCiv_Atlante_v5_12_Conseguenze_Guidate_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_12_Conseguenze_Guidate_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_23_Condizioni_Atlante_v5_11_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_23_Condizioni_Atlante_v5_11_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_24_Conseguenze_Atlante_v5_12_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_24_Conseguenze_Atlante_v5_12_CANDIDATO.html)

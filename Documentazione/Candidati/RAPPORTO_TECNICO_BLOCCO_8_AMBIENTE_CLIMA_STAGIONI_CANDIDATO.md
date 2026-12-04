@@ -50,3 +50,13 @@ Questo è il **primo incremento sicuro del blocco 8**: integra tre dimensioni am
 
 ## Rischi e rollback
 Letture del terreno/clima usano la conoscenza della regione per non rivelare informazioni ignote. Verificare manualmente la correttezza del livello 2 e gli ID territoriali in partita. Il rollback ripristina i due file candidati precedenti (Gioco v1.62.29 e Atlante v5.20). Esportare prima il JSON dalla v5.21: l'Atlante v5.20 non legge automaticamente la nuova chiave v521. Non promuovere i candidati senza approvazione e collaudo.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v5_20_FlowChart_Editor_Consolidato_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_20_FlowChart_Editor_Consolidato_CANDIDATO.html)
+- [MioCiv_Atlante_v5_21_Ambiente_Clima_Stagioni_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_21_Ambiente_Clima_Stagioni_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_29_Insediamenti_Atlante_v5_17_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_29_Insediamenti_Atlante_v5_17_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_30_Ambiente_Clima_Stagioni_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_30_Ambiente_Clima_Stagioni_CANDIDATO.html)

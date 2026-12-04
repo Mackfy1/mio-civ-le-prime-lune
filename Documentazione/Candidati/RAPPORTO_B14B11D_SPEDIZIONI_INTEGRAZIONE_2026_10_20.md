@@ -22,3 +22,11 @@ Le restanti schede sono in molti casi narratori automatici, segnali o cronache s
 Collaudi della nuova coppia di HTML su editor, serializzazione numerica, validazione, import/export, default, casi limite, conseguenze reali, salvataggi e regressioni. Non attribuire i precedenti 76 PASS alle versioni 1.62.91/5.54.
 
 **Nessuna promozione**. `STATO_PROGETTO.md`, `MANIFEST.json` e file ufficiali invariati; rollback alla coppia collaudata 1.62.88/5.51.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v5_54_Spedizioni_Parametriche_B14B11D_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_54_Spedizioni_Parametriche_B14B11D_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_91_Spedizioni_Parametriche_B14B11D_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_91_Spedizioni_Parametriche_B14B11D_CANDIDATO.html)
