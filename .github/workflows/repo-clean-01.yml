@@ -1,0 +1,33 @@
+name: Mio Civ - REPO-CLEAN-01 inventario
+on:
+  push:
+    branches: ['maintenance/repo-clean-01']
+    paths:
+      - '.github/workflows/repo-clean-01.yml'
+      - 'Strumenti/manutenzione/audit_repo_clean.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Inventario conservativo delle dipendenze
+        run: python3 Strumenti/manutenzione/audit_repo_clean.py --out "$RUNNER_TEMP/repo-clean-01.json"
+      - name: Verifica build canonica invariata
+        run: python3 ModularizzazioneFase5/tools/build.py --strict-release --check
+      - name: Pubblica inventario
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: repo-clean-01-inventario
+          path: ${{ runner.temp }}/repo-clean-01.json
+          retention-days: 3
+          if-no-files-found: warn
