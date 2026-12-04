@@ -1,5 +1,7 @@
 # Stato ufficiale — Mio Civ — Le Prime Lune
 
+**P05.1-E FIX-01 — Candidata in collaudo.** Correzione circoscritta importazione asincrona, [rapporto](../docs/audit/UI-01-P05-1-E-FIX-01.md), HTML dist/MioCiv_UI01_P05_1_E_FIX_01_CANDIDATO.html SHA256 `9108dc8181bfdc84750e983584fc35e60c19a1b746ac60318ed2ca4196b8a293`, 3.912.268 byte. Base P04 storica conservata, nessun cambio motori o SAVE-01. Gate mirato pendente; P05.2 non avviata.
+
 **P05.1-E — Gate mirato FAIL (4 dicembre 2026).** [Esito e finding E15](../docs/audit/UI-01-P05-1-E-ESITO.md): [run 47248973050](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/47248973050), 16/17 nuovi controlli e 106/106 regressioni browser, runtime P04 identico. Riprodotta in fixture la sostituzione persistente della partita con decisione sopravvenuta durante lettura del file di importazione. Correzione circoscritta e gate mirato raccomandati; P05.1 aperta, P05.2 non avviata. Nessuna modifica runtime.
 
 **P05.1 — Evidenze tecniche locali su ZIP verificato (4 dicembre 2026).** Build strict identica a P04, AST nominale aggiornato (306 siti storici +32 estesi, 11 script validi), baseline VM fino a 818 albe, contratti mirati PASS. [Rapporto e limiti](../docs/audit/UI-01-P05-1-EVIDENZE-LOCALI.md). Browser bloccato dall'ambiente; audit interprocedurale/dinamico ancora parziale, nessuna certificazione P05 e P05.2 non avviata.

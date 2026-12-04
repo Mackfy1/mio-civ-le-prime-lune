@@ -22,7 +22,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Identita runtime P04 e sintassi test
+      - name: Identita candidata FIX-01 e sintassi test
         run: |
           python3 ModularizzazioneFase5/tools/build.py --strict-release --check
           python3 -m py_compile docs/audit/tools/p05-1-e-browser.py
@@ -31,10 +31,12 @@ jobs:
           p=pathlib.Path('ModularizzazioneFase5')
           m=json.loads((p/'manifest.json').read_text())
           assert len(m['parts'])==285
-          expected='068e9c25b705fc267e4b5dc62c83c34e3d1a0d21b6fb2a5a978305bc06cd83d2'
-          matches=[f for f in (p/'dist').glob('*.html') if hashlib.sha256(f.read_bytes()).hexdigest()==expected]
-          assert len(matches)>=1, 'HTML P04 certificato assente'
-          print('P04 runtime SHA256',expected)
+          expected='9108dc8181bfdc84750e983584fc35e60c19a1b746ac60318ed2ca4196b8a293'
+          assert m['release_sha256']==expected and m['release_bytes']==3912268
+          assert hashlib.sha256((p/m['output']).read_bytes()).hexdigest()==expected
+          old=p/'dist/MioCiv_UI01_P04_5_FINAL_POLISH_02_CANDIDATO.html'
+          assert hashlib.sha256(old.read_bytes()).hexdigest()=='068e9c25b705fc267e4b5dc62c83c34e3d1a0d21b6fb2a5a978305bc06cd83d2'
+          print('FIX-01 runtime SHA256',expected)
           PY
       - name: Installa Chromium
         run: |

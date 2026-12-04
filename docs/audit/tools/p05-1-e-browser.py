@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Q05.1-E: audit dinamico su runtime P04 intatto; fixture sintetiche esplicite.
+"""Q05.1-E: audit dinamico su candidata FIX-01; fixture sintetiche esplicite.
 
 Non certifica P05 né copertura completa di ogni callback. Le divergenze
 osservate sono FINDING, non PASS del comportamento richiesto. Il report
@@ -19,6 +19,13 @@ results, errors = [], []
 
 def record(label, data, expected=True):
     ok = bool(data) if isinstance(data, bool) else bool(data.get('unchanged'))
+    if isinstance(data, dict):
+        if label == 'E07-atlante-bridge':
+            ok = ok and data.get('error') == 'Completa prima la decisione corrente'
+        else:
+            ok = ok and data.get('error') is None
+        if label in {'E04-direttiva-operativa','E05-eventlab','E08-save-manuale-attuale','E18-import-diretto-pendente','E19-import-catena'}:
+            ok = ok and data.get('returned') is False
     status = 'PASS' if ok else 'FINDING'
     results.append({'id': label, 'status': status, 'expectedBlocked': expected, 'evidence': data})
     print(status, label, json.dumps(data, ensure_ascii=False), flush=True)
@@ -117,22 +124,59 @@ with sync_playwright() as pw:
     }""")
     race = g.evaluate("""()=>auditProbe(async()=>{auditReleaseFile(auditIncoming);await auditImportPromise;return true;})""")
     record('E15-import-lettura-iniziata-prima-del-pending', race)
+    # Direct entry and stale callbacks must enforce the same authorization.
+    g.evaluate('auditFixture()')
+    record('E18-import-diretto-pendente', g.evaluate("()=>auditProbe(()=>GameInitialization.importGame(structuredClone(auditBase)))"))
+    g.evaluate("""async()=>{
+      S=structuredClone(auditBase);S.speed=0;ui.modal=null;ui.pendingConsultation=false;
+      ui.decisionChainActive=false;if(!await saveAsync(true))throw Error('chain fixture');
+      ui.decisionChainActive=true;
+    }""")
+    record('E19-import-catena', g.evaluate("()=>auditProbe(()=>GameInitialization.importGame(structuredClone(auditBase)))"))
+    g.evaluate('ui.decisionChainActive=false')
+    g.evaluate('auditFixture()')
+    record('E20-callback-pendente-prima-lettura', g.evaluate("""()=>auditProbe(async()=>{
+      let read=false;const target={value:'fixture',files:[{text:async()=>{read=true;return JSON.stringify(auditBase);}}]};
+      await $('importFile').onchange({target});
+      if(read||target.value!=='')throw Error('blocked callback read file or failed reset');
+      return true;
+    })"""))
+    # Incoming pending is allowed when the current game is not blocked.
+    g.evaluate("""async()=>{
+      window.auditIncomingPending=structuredClone(S);
+      S=structuredClone(auditBase);S.speed=0;ui.modal=null;ui.pendingConsultation=false;ui.decisionChainActive=false;
+      if(!await saveAsync(true))throw Error('positive fixture save');
+    }""")
+    record('E21-import-file-con-pendente', g.evaluate("""async()=>{
+      const ok=await GameInitialization.importGame(structuredClone(auditIncomingPending));
+      const raw=JSON.parse(SaveManager.readRaw());
+      return ok===true&&S.pending?.occurrenceKey==='p051e:1'&&raw.pending?.occurrenceKey==='p051e:1'&&S.regions.r1.wood===20&&S.speed===0;
+    }"""), False)
+    g.evaluate("""async()=>{
+      S=structuredClone(auditBase);S.speed=0;ui.modal=null;ui.pendingConsultation=false;ui.decisionChainActive=false;
+      if(!await saveAsync(true))throw Error('normal fixture save');
+    }""")
+    record('E22-import-ordinario', g.evaluate("""async()=>{
+      const incoming=structuredClone(S);incoming.regions.r1.wood=77;
+      const target={value:'fixture',files:[new File([JSON.stringify(incoming)],'normal.json')]};
+      await $('importFile').onchange({target});
+      return !S.pending&&S.regions.r1.wood===77&&JSON.parse(SaveManager.readRaw()).regions.r1.wood===77&&target.value==='';
+    }"""), False)
     # Verify a valid mandatory occurrence still commits exactly once and reloads.
     g.evaluate('auditFixture()')
     g.evaluate('PauseCoordinator.reopen()')
     g.locator('[data-choice="0"]').click()
     idle()
-    record('E16-scelta-canonica-una-volta', g.evaluate("!S.pending&&S.regions.r1.wood===19&&JSON.parse(SaveManager.readRaw()).regions.r1.wood===19"))
+    record('E16-scelta-canonica-una-volta', g.evaluate("!S.pending&&S.regions.r1.wood===19&&JSON.parse(SaveManager.readRaw()).regions.r1.wood===19"), False)
     page.reload(wait_until='commit')
     idle()
     g=page.frame(name='gameFrame')
-    record('E17-reload', g.evaluate("!S.pending&&S.regions.r1.wood===19&&S.speed===0"))
+    record('E17-reload', g.evaluate("!S.pending&&S.regions.r1.wood===19&&S.speed===0"), False)
     browser.close()
 
 report={'checks':results,'findings':[x['id'] for x in results if x['status']=='FINDING'],'pageErrors':errors}
 print('Q051E_REPORT',json.dumps(report,ensure_ascii=False),flush=True)
-# Audit outcome: findings are not suppressed or promoted to PASS. Known baseline
-# deficiencies E08 (save blocked) and E15 (possible import race) are assessed in
-# the report; a failed guard or any uncaught browser exception fails this run.
+# Audit outcome: no finding is suppressed or promoted to PASS.
+# E08 is the baseline save policy; E15 must now pass.
 if report['findings'] or errors:
     sys.exit(1)

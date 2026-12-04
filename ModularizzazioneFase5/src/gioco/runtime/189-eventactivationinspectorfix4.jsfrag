@@ -451,7 +451,10 @@ if(t.id==='backEventToolsMenu'){mainMenuShow();closeModal();return}if(t.id==='op
  }catch(error){announce('Importazione testi non riuscita: '+error.message);}finally{e.target.value='';}};
  $('eventPackFile').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{if(S.pending)throw Error('Completa prima la decisione pendente.');if(f.size>4000000)throw Error('Il pacchetto supera 4 MB.');const raw=JSON.parse(Operations.requireIdle(await f.text()));const tested=EventAdapter.sanitize(raw);if(!tested.good.length)throw Error('Non ci sono nuovi eventi eseguibili. Le schede originali dell’Atlante sono documentali.');if(tested.good.some(e=>S.unifiedCatalog.events.some(d=>d.id===e.id)||Object.hasOwn(S.eventLab.ledger,e.id)))throw Error('Un ID del pacchetto storico è già usato dal catalogo unico o dal registro decisioni: importazione bloccata.');if(!confirm(`Importare ${tested.good.length} eventi eseguibili? ${tested.skips.length} schede saranno escluse. Le attivazioni del pacchetto precedente saranno sostituite.`))return;await OrdinaryCommands.run('importa-pacchetto-storico',()=> (function*(){const count=EventAdapter.install(raw,f.name);if(!(yield* ordinarySaveFlow(true)))return false;yield {call:()=>closeModal(),async:owner=>closeModal(owner)};renderAll();announce(`Pacchetto importato: ${count.accepted} eventi pronti, ${count.skipped} esclusi.`);yield {stage:structuredClone(S)};if(EventAdapter.evaluateNow()){if(!(yield* ordinarySaveFlow(true)))return false;renderAll();modalEvent();}else EventAdapter.showManager();return true;})());}catch(error){announce('Pacchetto rifiutato: '+error.message);}finally{e.target.value='';}};
  $('importFile').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{
-   const data=JSON.parse(Operations.requireIdle(await f.text()));
+   if(!GameInitialization.importAllowed())return;
+   const raw=await f.text();
+   if(!GameInitialization.importAllowed())return;
+   const data=JSON.parse(Operations.requireIdle(raw));
    if(data?.schema==='miociv-event-test/1.0')throw Error('Hai selezionato il RAPPORTO di Testa evento, non una partita. In Atlante usa «Esporta partita simulata (.json)».');
    await GameInitialization.importGame(data);
   }catch(err){announce('Impossibile importare: '+err.message);}finally{e.target.value='';}};
@@ -625,11 +628,19 @@ const GameInitialization=(()=>{
    finally{if(context)await context.closeAsync();}
   });
  }
+ // P05.1-E FIX-01: autorizzazione della partita corrente, non del file in ingresso.
+ function importAllowed(){
+  if(S?.pending||ui.decisionChainActive){announce('Impossibile importare la partita: completa prima la decisione in attesa.');return false;}
+  if(state!=='ready'||!canSave()){announce('Impossibile importare la partita in questo momento.');return false;}
+  return true;
+ }
  async function importGame(data){
+  if(!importAllowed())return false;
   window.parent.MioCivPortableV4.checkGame(data);
   if(data.testScenario?.synthetic&&!confirm('Stai caricando una PARTITA DI PROVA SINTETICA. Prerequisiti e storia sono preparati artificialmente; non certificano la progressione naturale. La partita corrente sarà sostituita: hai esportato un backup?'))return false;
-  if(state!=='ready'||SaveManager.status().blocked)return false;
+  if(!importAllowed())return false;
   return Operations.async('importazione-partita',async lease=>{
+   if(!importAllowed())return false;
    pause(false,lease);phase('normalizing');let candidate,context,fixtureResult=null;
    try{
     candidate=withWorld(()=>normalizeSave(structuredClone(data)));
@@ -654,7 +665,7 @@ const GameInitialization=(()=>{
   });
  }
  SaveManager.connectLoadRetry(loadOwned);
- return Object.freeze({status,phase,withWorld,withCandidate,start,confirmNewWorld,importGame});
+ return Object.freeze({status,phase,withWorld,withCandidate,start,confirmNewWorld,importAllowed,importGame});
 })();
 window.MioCivInitialization=GameInitialization;
 function installSaveRecovery(){
