@@ -43,3 +43,10 @@ Non eseguiti, come richiesto: simulazioni lunghe, matrici massive, suite Chromiu
 - Manifest: `ModularizzazioneFase5/manifest.json`; i riferimenti alla baseline e alla release ufficiale restano storici e invariati.
 
 Rispetto dei principi: nessuna anticipazione dei metodi sconosciuti, nessuna probabilità o formula divulgata, nessuna nuova conoscenza automatica, nessuna duplicazione degli effetti. Il catalogo rimane dichiarativo e invariato. Sono cambiati presentazione e selezione del campione autorizzata; durata, condizioni, risultati e consumi unitari originali restano nel motore competente. Candidata da collaudare manualmente, senza promozione o merge in `main`.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B2).** Gli HTML citati in questo documento sono recuperabili nel commit storico; il testo originale rimane invariato.
+
+- [MioCiv_RICERCA01_INTERFACCIA_POLITICHE_CANDIDATO_2026-11-05.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/ModularizzazioneFase5/dist/MioCiv_RICERCA01_INTERFACCIA_POLITICHE_CANDIDATO_2026-11-05.html)

@@ -36,3 +36,10 @@ Non ripetuti: produzione del sale, catena sperimentale completa già collaudata 
 - Identità aggiornata nel manifest candidato; sostituisce l'identità dell'artefatto precedente della PR #92.
 
 Nessun fallimento residuo rilevato nei controlli eseguiti. PR da mantenere in bozza in attesa del collaudo manuale.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B2).** Gli HTML citati in questo documento sono recuperabili nel commit storico; il testo originale rimane invariato.
+
+- [MioCiv_RICERCA02_EVAPORAZIONE_SALE_CANDIDATO_2026-11-24.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/ModularizzazioneFase5/dist/MioCiv_RICERCA02_EVAPORAZIONE_SALE_CANDIDATO_2026-11-24.html)

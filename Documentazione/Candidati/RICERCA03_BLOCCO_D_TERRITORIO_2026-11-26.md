@@ -31,3 +31,10 @@ Rimosso `.github/workflows/collaudo-territorio.yml`, automazione temporanea che 
 Dimensione: **3.522.836 byte**. SHA-256: `2b922b44707950fcc9df72dbf8353c45d875eb439764fd94e63a329b805692e5`.
 
 Nessuna modifica a motori, meccaniche, probabilità, cataloghi o backend autorevole. Nessuna regressione territoriale residua osservata nei percorsi provati; il collaudo manuale resta all'utente. Non è una release definitiva e non viene effettuato il merge.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B2).** Gli HTML citati in questo documento sono recuperabili nel commit storico; il testo originale rimane invariato.
+
+- [MioCiv_RICERCA03_BLOCCO_D_CANDIDATO_2026-11-26.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/ModularizzazioneFase5/dist/MioCiv_RICERCA03_BLOCCO_D_CANDIDATO_2026-11-26.html)

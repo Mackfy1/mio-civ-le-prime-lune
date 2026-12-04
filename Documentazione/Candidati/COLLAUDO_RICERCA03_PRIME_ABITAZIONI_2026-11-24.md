@@ -93,3 +93,10 @@ Risolto il rollback del replay dei ripari con dotazione standard 18/12: preventi
 ## 25 novembre — Avanzamento ordinario dal pannello DEV
 
 Corretto il selettore del gestore clic che ignorava i pulsanti della catena. Avanzamento verificato mediante UI reale prima e durante la ricerca, arresto sulle decisioni e blocco completo di sette albe; impedimenti esplicitati da una guardia condivisa. [Diagnosi, test e istruzioni](CORREZIONE_AVANZAMENTO_DEV_PR95_2026-11-25.md). Nessuna modifica delle probabilità o del motore di ricerca.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B2).** Gli HTML citati in questo documento sono recuperabili nel commit storico; il testo originale rimane invariato.
+
+- [MioCiv_RICERCA03_PRIME_ABITAZIONI_CANDIDATO_2026-11-24.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/ModularizzazioneFase5/dist/MioCiv_RICERCA03_PRIME_ABITAZIONI_CANDIDATO_2026-11-24.html)

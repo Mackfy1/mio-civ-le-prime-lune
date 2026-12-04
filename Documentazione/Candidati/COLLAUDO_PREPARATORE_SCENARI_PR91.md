@@ -254,3 +254,10 @@ Base verificata `5266fa2`, HTML `MioCiv_Fase5_PREPARATORE_SCENARI_DEV_CANDIDATO.
 Build strict da 282 frammenti, integrità, pipeline locale, audit JavaScript, contratti, 27 asserzioni di integrazione e 18 controlli Chromium nativi superati. Superato anche il ripristino del backup reale dell'alba 147 con consolidamento e persistenza dell'affumicatura. Il test visivo delle albe 23 e 30 usa due record ricostruiti come fixture a partire dalla segnalazione, con un terzo record incompleto per verificare il comportamento dei dati storici. Tabella e intestazioni controllate a 1280 e 390 px dopo ricaricamento.
 
 La suite cumulativa ha verificato scelta fra lotti della stessa categoria, campione deteriorato, rifiuto del lotto esaurito, ricarica della decisione sospesa e consumo esatto alla ripresa. Sono passati i consolidamenti di fermentazione, essiccazione e affumicatura e la regressione BUG-02. La prova mirata Chromium ha verificato il cambio fra tutte le operazioni del pannello scorte, le modifiche effettive ai lotti e al legname e la persistenza del log.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B2).** Gli HTML citati in questo documento sono recuperabili nel commit storico; il testo originale rimane invariato.
+
+- [MioCiv_Fase5_PREPARATORE_SCENARI_DEV_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/ModularizzazioneFase5/dist/MioCiv_Fase5_PREPARATORE_SCENARI_DEV_CANDIDATO.html)

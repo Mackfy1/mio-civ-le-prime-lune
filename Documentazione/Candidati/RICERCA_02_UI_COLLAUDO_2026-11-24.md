@@ -42,3 +42,10 @@ L’utente deve verificare leggibilità desktop/tablet, disposizione dei riquadr
 - Dimensione: **3.277.398 byte**.
 - SHA-256: `e0babdf549822fd12212d21acdf16f98f07afaada98ce13401c73aeecf2527d6`.
 - Manifest candidato aggiornato. HTML precedenti preservati; il commit di consegna identifica univocamente la build.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B2).** Gli HTML citati in questo documento sono recuperabili nel commit storico; il testo originale rimane invariato.
+
+- [MioCiv_RICERCA02_EVAPORAZIONE_SALE_UI_CANDIDATO_2026-11-24.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/ModularizzazioneFase5/dist/MioCiv_RICERCA02_EVAPORAZIONE_SALE_UI_CANDIDATO_2026-11-24.html)

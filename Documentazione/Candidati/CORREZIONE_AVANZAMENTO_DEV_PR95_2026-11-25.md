@@ -49,3 +49,10 @@ Il nuovo test del clic è incluso nella pipeline Fase 5. Esito GitHub Actions de
 **3,332,306 byte** — SHA-256 `a8912a216fd2943100304e33e06f725a81b89e93693c21b8ff05baa7450d5514`.
 
 Ripetere il percorso standard fino all'alba 123, poi premere «Avanza fino a sette albe ordinarie». Il giorno deve aumentare; una decisione qualsiasi del catalogo interrompe immediatamente il gruppo e va risolta. Una volta aperta la ricerca, autorizzarla in Costruzione e assegnare lavoro: lo stesso comando deve continuare a funzionare senza garantire risultati. Se un impedimento è presente, leggere il motivo accanto al pulsante. Nessun merge in main.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B2).** Gli HTML citati in questo documento sono recuperabili nel commit storico; il testo originale rimane invariato.
+
+- [MioCiv_RICERCA03_PRIME_ABITAZIONI_CANDIDATO_2026-11-24.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/ModularizzazioneFase5/dist/MioCiv_RICERCA03_PRIME_ABITAZIONI_CANDIDATO_2026-11-24.html)

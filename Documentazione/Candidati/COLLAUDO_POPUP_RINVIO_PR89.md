@@ -34,3 +34,10 @@ In corso e In attesa conservano le informazioni operative. Conclusi mostra luogo
 Verifiche Chromium: evento naturale all’alba 6, rinvio, salvataggio, ripresa e scelta. Fixture separata con prima scelta esclusa e fibre insufficienti: nessun pulsante disabilitato, deficit visibile e scelta successiva indirizzata al commit corretto. Verificate le tre viste, la rinomina con ricaricamento e la scheda conclusa tramite fixture di presentazione. Controlli geometrici a 1440 e 768 px, con controllo informativo a 390 px. Build dai 282 frammenti, integrità, pipeline locale, contratti, 27 asserzioni d’integrazione e Chromium 18/18 superati. Catalogo canonico identico e nessun errore JS osservato.
 
 SHA-256: 8e43160c4a8fc6ae60ddf3e2f886467b15b208e24a325170eb27645bf5fe669f.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B2).** Gli HTML citati in questo documento sono recuperabili nel commit storico; il testo originale rimane invariato.
+
+- [MioCiv_Fase5_POPUP_RINVIO_EVENTI_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/ModularizzazioneFase5/dist/MioCiv_Fase5_POPUP_RINVIO_EVENTI_CANDIDATO.html)

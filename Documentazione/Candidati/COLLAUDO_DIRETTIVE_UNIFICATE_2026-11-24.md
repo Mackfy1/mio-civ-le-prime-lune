@@ -46,3 +46,10 @@ I test sono deterministici/fixture controllate, non campagne naturali. **SKIP in
 - **3.304.813 byte**.
 - SHA-256: `3b452a3ae8f8dbba058d3a22e20ec9d37ee79d1236c16e8f81cfb646fd9ef5af`.
 - Manifest candidato aggiornato. Il commit di consegna identifica univocamente la build; nessuna promozione a release.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B2).** Gli HTML citati in questo documento sono recuperabili nel commit storico; il testo originale rimane invariato.
+
+- [MioCiv_RICERCA02_DIRETTIVE_UNIFICATE_CANDIDATO_2026-11-24.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/ModularizzazioneFase5/dist/MioCiv_RICERCA02_DIRETTIVE_UNIFICATE_CANDIDATO_2026-11-24.html)

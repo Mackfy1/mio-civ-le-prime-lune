@@ -19,3 +19,10 @@ Output: `ModularizzazioneFase5/dist/MioCiv_RICERCA03_RIFINITURE_A_CANDIDATO_2026
 - SHA-256: `ca9dc2626caffc599c9b84e206c570eb5e5607c68e2a4031c1773337d6dee51f`
 
 Non eseguiti nel terminale: builder Python sui nuovi sorgenti, browser e pipeline cumulativa. La verifica CI esistente resta invariata e include il controllo del builder e il test esteso. Questa consegna è un checkpoint A, non una candidata finale delle rifiniture B/C.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B2).** Gli HTML citati in questo documento sono recuperabili nel commit storico; il testo originale rimane invariato.
+
+- [MioCiv_RICERCA03_RIFINITURE_A_CANDIDATO_2026-11-26.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/ModularizzazioneFase5/dist/MioCiv_RICERCA03_RIFINITURE_A_CANDIDATO_2026-11-26.html)

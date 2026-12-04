@@ -39,3 +39,10 @@ Questa asimmetria è reale, non è stata corretta modificando il motore. La UI l
 - SHA-256: `e5f12fc23f1e407c36c384fbd1d749abb08f6c4f70afa2b303049817e9d6dee0`.
 
 HTML precedenti preservati, PR #92 in bozza in attesa del collaudo manuale. Nessuna promozione a release.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B2).** Gli HTML citati in questo documento sono recuperabili nel commit storico; il testo originale rimane invariato.
+
+- [MioCiv_RICERCA02_DIRETTIVE_UI_CANDIDATO_2026-11-24.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/ModularizzazioneFase5/dist/MioCiv_RICERCA02_DIRETTIVE_UI_CANDIDATO_2026-11-24.html)

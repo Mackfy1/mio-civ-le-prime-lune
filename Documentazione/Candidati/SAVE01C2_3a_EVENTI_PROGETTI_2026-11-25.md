@@ -89,3 +89,10 @@ Nessuna nuova campagna naturale, nessun nuovo collaudo IndexedDB e nessuna suite
 Le diramazioni di resoconto delle spedizioni sono conservate nel corpo condiviso; non è stata eseguita una nuova spedizione browser completa. I quattro contratti nativi sono verificati con il dispatcher reale e risolutori controllati nel test Node; il percorso sociale è verificato anche nel browser con il motore reale. Lo staging del controllore supporta i risolutori nativi correnti sincroni: un futuro risolutore nativo con attese richiederà un adattatore esplicito, senza lasciare S candidato globale attraverso await.
 
 SAVE-01C.2.3b, C.2.3c, C.2.4 e C.2.5 **non avviati**. Nessuna modifica delle meccaniche, dei costi, delle probabilità o del catalogo. La candidata resta soggetta a revisione; PR in bozza, nessun merge in main.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B2).** Gli HTML citati in questo documento sono recuperabili nel commit storico; il testo originale rimane invariato.
+
+- [MioCiv_SAVE01C2_3a_EVENTI_PROGETTI_CANDIDATO_2026-11-25.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/ModularizzazioneFase5/dist/MioCiv_SAVE01C2_3a_EVENTI_PROGETTI_CANDIDATO_2026-11-25.html)

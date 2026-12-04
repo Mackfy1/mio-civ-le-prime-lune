@@ -15,3 +15,10 @@ L'esito positivo apre la finestra ordinaria. L'esito negativo apre gli strumenti
 HTML candidato: ModularizzazioneFase5/dist/MioCiv_Fase5_ATTIVAZIONE_EVENTO_C_CANDIDATO.html.
 SHA-256: 588601b5b943d8997f1b58fd0e85a4d0d68585c58767ca9e5b510472c0174240.
 Restano il collaudo manuale e gli adattatori per prerequisiti complessi già fuori ambito nella PR B.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B2).** Gli HTML citati in questo documento sono recuperabili nel commit storico; il testo originale rimane invariato.
+
+- [MioCiv_Fase5_ATTIVAZIONE_EVENTO_C_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/ModularizzazioneFase5/dist/MioCiv_Fase5_ATTIVAZIONE_EVENTO_C_CANDIDATO.html)

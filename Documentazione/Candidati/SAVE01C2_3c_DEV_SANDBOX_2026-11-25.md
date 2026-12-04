@@ -95,3 +95,10 @@ Non eseguite nuove campagne naturali locali, nuova certificazione IndexedDB/file
 ## Adeguamento mirato della CI
 
 Il checkpoint a69cbd2 ha superato i test mirati SAVE-01B e SAVE-01C.2.3a/b/c nella pipeline 45664081844. Il controllo storico delle risorse DEV leggeva lo stato immediatamente dopo cinque clic ora asincroni. Il solo callback interessato attende ogni operazione: rimangono tutte le asserzioni su visibilità, quantità, qualità, lotti e registro. Riprodotto e superato isolatamente il callback esatto con il Chromium della suite; nessun errore JavaScript. Nessuna modifica ulteriore a prodotto, HTML o manifest. Esito conclusivo della pipeline indicato nella PR.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B2).** Gli HTML citati in questo documento sono recuperabili nel commit storico; il testo originale rimane invariato.
+
+- [MioCiv_SAVE01C2_3c_DEV_SANDBOX_CANDIDATO_2026-11-25.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/ModularizzazioneFase5/dist/MioCiv_SAVE01C2_3c_DEV_SANDBOX_CANDIDATO_2026-11-25.html)

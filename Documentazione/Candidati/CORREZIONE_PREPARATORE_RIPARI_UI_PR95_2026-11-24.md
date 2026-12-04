@@ -72,3 +72,10 @@ Questa verifica certifica i nove percorsi di selezione/preparazione e il loro in
 **3,330,957 byte** — SHA-256 `bbcecbe869877fc6f4553a77f206540695820d6992a7d92632229d6e48453628`.
 
 Per il collaudo manuale: ripetere la selezione dell'evento con Scenario predisposto e parametri standard, verificare due adattatori riusciti e i tre requisiti dei ripari soddisfatti. Un tiro 8% sfavorevole è un esito normale: si può usare «Cerca decisione canonica» quando eleggibile o avanzare le albe. Dopo la scelta favorevole, autorizzare lo studio e assegnare Costruzione; nessuna osservazione avanzata o tecnologia è garantita.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B2).** Gli HTML citati in questo documento sono recuperabili nel commit storico; il testo originale rimane invariato.
+
+- [MioCiv_RICERCA03_PRIME_ABITAZIONI_CANDIDATO_2026-11-24.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/ModularizzazioneFase5/dist/MioCiv_RICERCA03_PRIME_ABITAZIONI_CANDIDATO_2026-11-24.html)

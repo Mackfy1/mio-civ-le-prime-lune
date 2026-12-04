@@ -47,3 +47,10 @@ Checkpoint coerente `8bd1400` pubblicato prima degli adeguamenti storici. La CI 
 Aggiunte verifiche mirate dell’unicità del tutorial e della nuova partita DEV naturale con risorsa manuale: **27 controlli C.2.4a PASS** conclusivi. Prodotto, HTML e manifest invariati dopo il checkpoint. Nuova CI riportata nella PR e nella consegna.
 
 La CI 45676853670 ha superato SAVE-01B, avvio e blocchi asincroni precedenti, poi ha rilevato tre callback storici del preparatore che leggevano S subito dopo il clic Nuovo mondo. Aggiunta l’attesa del coordinatore, anche nel caso ordinario separato; tutte le asserzioni di storia, risorse, catena salina e ledger preservate. Riprodotti isolatamente i tre callback esatti: configuratore standard, override manuale e fonte salmastra/cronaca con ledger unico **PASS**. Nessuna suite cumulativa locale ripetuta e nessuna modifica ulteriore a HTML/manifest.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B2).** Gli HTML citati in questo documento sono recuperabili nel commit storico; il testo originale rimane invariato.
+
+- [MioCiv_SAVE01C2_4a_AVVIO_ASINCRONO_CANDIDATO_2026-11-25.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/ModularizzazioneFase5/dist/MioCiv_SAVE01C2_4a_AVVIO_ASINCRONO_CANDIDATO_2026-11-25.html)

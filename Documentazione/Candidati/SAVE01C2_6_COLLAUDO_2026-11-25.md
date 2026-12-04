@@ -64,3 +64,10 @@ Nessuna suite della pipeline disattivata. I collaudi cumulativi e le lunghe camp
 Build strict-release/check, integrità dei 282 frammenti e sintassi dei 10 script: **PASS**. Precedenti HTML, baseline definitiva e manifest ufficiale preservati. Commit conclusivo ed esito della GitHub Actions saranno riportati nella PR e nella consegna; questo checkpoint non li anticipa.
 
 Ripetizione aggiuntiva: diagnostica del retry aggiornata alle API autorevoli, **20 retry IDB nativi con barriera controllata PASS** (0 errori dopo completamento, 20 letture immediate ancora premature). Verificati documento IDB finale e ledger unico in ogni ripetizione. Evidenza `ModularizzazioneFase5/reports/save01c26_retry_native.json`; le quattro evidenze storiche del commit 95aad9e restano invariate.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B2).** Gli HTML citati in questo documento sono recuperabili nel commit storico; il testo originale rimane invariato.
+
+- [MioCiv_SAVE01C2_6_INDEXEDDB_CANDIDATO_2026-11-25.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/ModularizzazioneFase5/dist/MioCiv_SAVE01C2_6_INDEXEDDB_CANDIDATO_2026-11-25.html)

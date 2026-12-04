@@ -53,3 +53,10 @@ HTML: `ModularizzazioneFase5/dist/MioCiv_RICERCA02_SALATURA_CANDIDATO_2026-11-05
 Dimensione: **3.238.038 byte**. SHA-256: `0cdcd4cced8cdb77ae26b71aae8be5dabb7a48ebc48399a40de27b80f21e81ae`.
 
 Manifest candidato: `ModularizzazioneFase5/manifest.json`, con base e conteggio 93. Manifest ufficiale e HTML storici invariati. Principi rispettati: osservazione prima delle ipotesi, nessuna anticipazione della conoscenza, effetti unici nei motori competenti, dati Atlante dichiarativi e nessuna scorciatoia probabilistica. Versione candidata destinata al collaudo manuale, non release definitiva.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B2).** Gli HTML citati in questo documento sono recuperabili nel commit storico; il testo originale rimane invariato.
+
+- [MioCiv_RICERCA02_SALATURA_CANDIDATO_2026-11-05.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/ModularizzazioneFase5/dist/MioCiv_RICERCA02_SALATURA_CANDIDATO_2026-11-05.html)
