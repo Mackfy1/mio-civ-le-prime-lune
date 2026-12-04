@@ -6,6 +6,7 @@ on:
       - '.github/workflows/repo-clean-01.yml'
       - 'Strumenti/manutenzione/audit_repo_clean.py'
       - 'Strumenti/manutenzione/plan_repo_clean_b.py'
+      - 'Strumenti/manutenzione/review_repo_clean_final.py'
       - 'Gioco/Candidati/**'
       - 'Atlante/Candidati/**'
       - 'ModularizzazioneFase5/dist/**'
@@ -17,7 +18,7 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,6 +33,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 Strumenti/manutenzione/plan_repo_clean_b.py --inventory "$RUNNER_TEMP/repo-clean-01.json" --out "$RUNNER_TEMP/repo-clean-b.json"
+      - name: Revisione finale B2, branch ed evidenze (sola lettura)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 Strumenti/manutenzione/review_repo_clean_final.py "$RUNNER_TEMP/repo-clean-01.json" "$RUNNER_TEMP/repo-clean-final.json"
       - name: Verifica build canonica invariata
         run: python3 ModularizzazioneFase5/tools/build.py --strict-release --check
       - name: Integrita e dipendenze della build
@@ -48,5 +53,6 @@ jobs:
           path: |
             ${{ runner.temp }}/repo-clean-01.json
             ${{ runner.temp }}/repo-clean-b.json
+            ${{ runner.temp }}/repo-clean-final.json
           retention-days: 3
           if-no-files-found: warn
