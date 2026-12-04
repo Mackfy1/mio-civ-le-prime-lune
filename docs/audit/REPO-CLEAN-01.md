@@ -245,3 +245,6 @@ Conservati dopo riesame: 4.
 - ModularizzazioneFase5/dist/MioCiv_UI01_P01_2_CANDIDATO.html: checkpoint di fase conservato prudenzialmente
 - ModularizzazioneFase5/dist/MioCiv_UI01_P01_4_CANDIDATO.html: checkpoint di fase conservato prudenzialmente
 - ModularizzazioneFase5/dist/MioCiv_UI01_P03_3_CANDIDATO.html: checkpoint di fase conservato prudenzialmente
+
+## RC.5 — Eliminazione branch verificata
+[Run 47398593788](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/47398593788): 40 branch eliminati con push atomico di sole cancellazioni e lease SHA individuali; 18 del piano iniziale mantenuti per riferimenti in altri branch, 74 branch complessivi rimasti. Nessun aggiornamento dei rami preservati né riscrittura dello storico. Revisione su 2.160 blob testuali distinti, nessun ramo non risolto. Nomi e SHA nel registro remoto e nel commit storico del piano. I due artefatti duplicati sono stati conservati dal controllo fail-closed perché i membri HTML non erano tracciati nel commit del run; nessuna eliminazione Actions in questo passaggio. Cache assenti.
