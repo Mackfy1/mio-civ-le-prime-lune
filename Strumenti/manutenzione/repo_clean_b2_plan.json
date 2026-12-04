@@ -1,0 +1,388 @@
+{
+  "base": "fdbfe9f2c449adc76a4ef59fe1fed02058cc038a",
+  "planner": "35c5e122d45d804268af013f0c0ab3c21f4fd319",
+  "run": 47397795399,
+  "rows": [
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v3_1_Allineamento_Uno_e_Molti_REVISIONATO_CANDIDATO.html",
+      "bytes": 768339,
+      "blob": "0450d3c76f5a768a6e38d5f3df2cc96526977504",
+      "docs": [
+        "Documentazione/REGISTRO_MODIFICHE.md"
+      ],
+      "retain": false
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_54_Cattura_Ricambio_Regionale_CANDIDATO.html",
+      "bytes": 1509708,
+      "blob": "58b29166debc716efc32a9443c1504a8ddae89f5",
+      "docs": [
+        "Documentazione/Candidati/RAPPORTO_D10_ATLANTE_v5_29_EVENTI_UNIVERSALI_SPECIE.md",
+        "Documentazione/Candidati/RAPPORTO_D9_v1_62_54_CATTURA_RICAMBIO_REGIONALE.md"
+      ],
+      "retain": false
+    },
+    {
+      "path": "ModularizzazioneFase5/dist/MioCiv_Fase5_ATLANTE_CONFIGURATORE_B_CANDIDATO.html",
+      "bytes": 3121765,
+      "blob": "9ae5a717a5324fb8e314ffe149fd404333f7dff0",
+      "docs": [
+        "Documentazione/Candidati/COLLAUDO_ATLANTE_CONFIGURATORE_PR87.md"
+      ],
+      "retain": false
+    },
+    {
+      "path": "ModularizzazioneFase5/dist/MioCiv_Fase5_ATTIVAZIONE_EVENTO_C_CANDIDATO.html",
+      "bytes": 3126325,
+      "blob": "b14015f90cde1af7a5068d138d33e4fd2a7a0e88",
+      "docs": [
+        "Documentazione/Candidati/COLLAUDO_ATTIVAZIONE_PR88.md"
+      ],
+      "retain": false
+    },
+    {
+      "path": "ModularizzazioneFase5/dist/MioCiv_Fase5_CONFIGURATORE_DEV_A_CANDIDATO.html",
+      "bytes": 3114774,
+      "blob": "0f4656bc89705b4fb52aec0fbc1871dc6677447d",
+      "docs": [
+        "Documentazione/Candidati/COLLAUDO_CONFIGURATORE_PR86.md"
+      ],
+      "retain": false
+    },
+    {
+      "path": "ModularizzazioneFase5/dist/MioCiv_Fase5_POPUP_RINVIO_EVENTI_CANDIDATO.html",
+      "bytes": 3124170,
+      "blob": "c8c0f1fe2c70ca19d8537d49ec7e9c52b6ac5c2c",
+      "docs": [
+        "Documentazione/Candidati/COLLAUDO_POPUP_RINVIO_PR89.md"
+      ],
+      "retain": false
+    },
+    {
+      "path": "ModularizzazioneFase5/dist/MioCiv_Fase5_PREPARATORE_SCENARI_DEV_CANDIDATO.html",
+      "bytes": 3214827,
+      "blob": "d029d7077cd37914ce50775794bde7f351d49638",
+      "docs": [
+        "Documentazione/Candidati/COLLAUDO_PREPARATORE_SCENARI_PR91.md"
+      ],
+      "retain": false
+    },
+    {
+      "path": "ModularizzazioneFase5/dist/MioCiv_MIGRAZIONE01_TRASFERIMENTI_CANDIDATO_2026-11-26.html",
+      "bytes": 3533371,
+      "blob": "da9c5d032a521a1b805a176890da0fcea9854d85",
+      "docs": [
+        "Documentazione/Candidati/MIGRAZIONE01_TRASFERIMENTI_2026-11-26.md"
+      ],
+      "retain": false
+    },
+    {
+      "path": "ModularizzazioneFase5/dist/MioCiv_RICERCA01_FEEDBACK_CONSERVAZIONE_CANDIDATO_2026-11-05.html",
+      "bytes": 3214031,
+      "blob": "e23f0aa96805eea9a5743a13a1873af1853f5ad3",
+      "docs": [
+        "Documentazione/Candidati/COLLAUDO_RICERCA_01_FEEDBACK_2026-11-05.md"
+      ],
+      "retain": false
+    },
+    {
+      "path": "ModularizzazioneFase5/dist/MioCiv_RICERCA01_INTERFACCIA_POLITICHE_CANDIDATO_2026-11-05.html",
+      "bytes": 3216480,
+      "blob": "8c14df4a252745cd47b4b1d06b63bfeda925b9c2",
+      "docs": [
+        "Documentazione/Candidati/RICERCA_01_INTERFACCIA_POLITICHE_2026-11-05.md"
+      ],
+      "retain": false
+    },
+    {
+      "path": "ModularizzazioneFase5/dist/MioCiv_RICERCA02_COSTRUZIONE_DUE_PERCORSI_CANDIDATO_2026-11-24.html",
+      "bytes": 3311999,
+      "blob": "d7868e9dcd8985ebf42455564d905278bfa2907b",
+      "docs": [
+        "Documentazione/Candidati/COLLAUDO_COSTRUZIONE_DUE_PERCORSI_2026-11-24.md"
+      ],
+      "retain": false
+    },
+    {
+      "path": "ModularizzazioneFase5/dist/MioCiv_RICERCA02_DIRETTIVE_UI_CANDIDATO_2026-11-24.html",
+      "bytes": 3308974,
+      "blob": "be433dc90eda92c97380c1de3845abe7b54378aa",
+      "docs": [
+        "Documentazione/Candidati/COLLAUDO_COSTRUZIONE_DUE_PERCORSI_2026-11-24.md",
+        "Documentazione/Candidati/COLLAUDO_UI_DIRETTIVE_RIFINITURE_2026-11-24.md"
+      ],
+      "retain": false
+    },
+    {
+      "path": "ModularizzazioneFase5/dist/MioCiv_RICERCA02_DIRETTIVE_UNIFICATE_CANDIDATO_2026-11-24.html",
+      "bytes": 3304813,
+      "blob": "fe8956d78d9c0dc4ad8247cb811133c3eba93a44",
+      "docs": [
+        "Documentazione/Candidati/COLLAUDO_DIRETTIVE_UNIFICATE_2026-11-24.md"
+      ],
+      "retain": false
+    },
+    {
+      "path": "ModularizzazioneFase5/dist/MioCiv_RICERCA02_EVAPORAZIONE_SALE_CANDIDATO_2026-11-24.html",
+      "bytes": 3270575,
+      "blob": "aa145948d6c9e10cc9a6321ac1d0cb2b2f7d8302",
+      "docs": [
+        "Documentazione/Candidati/RICERCA_02_EVAPORAZIONE_DEV_FIX_2026-11-24.md",
+        "Documentazione/Candidati/RICERCA_02_EVAPORAZIONE_SALE_COLLAUDO_2026-11-24.md"
+      ],
+      "retain": false
+    },
+    {
+      "path": "ModularizzazioneFase5/dist/MioCiv_RICERCA02_EVAPORAZIONE_SALE_UI_CANDIDATO_2026-11-24.html",
+      "bytes": 3277398,
+      "blob": "19070e5f39c4cab44eb1a2df2a58f155d9c6edce",
+      "docs": [
+        "Documentazione/Candidati/RICERCA_02_UI_COLLAUDO_2026-11-24.md"
+      ],
+      "retain": false
+    },
+    {
+      "path": "ModularizzazioneFase5/dist/MioCiv_RICERCA02_PRODUZIONE_COSTRUZIONE_CANDIDATO_2026-11-24.html",
+      "bytes": 3293889,
+      "blob": "de7e1945cfc2d34c6333e84506a6486113cd2b36",
+      "docs": [
+        "Documentazione/Candidati/COLLAUDO_PRODUZIONE_COSTRUZIONE_2026-11-24.md"
+      ],
+      "retain": false
+    },
+    {
+      "path": "ModularizzazioneFase5/dist/MioCiv_RICERCA02_SALATURA_CANDIDATO_2026-11-05.html",
+      "bytes": 3249197,
+      "blob": "478f022eef4d0f8daca7f61fa7684f17f3df0f35",
+      "docs": [
+        "Documentazione/Candidati/RICERCA_02_CORREZIONE_BERSAGLIO_DEV_2026-11-05.md",
+        "Documentazione/Candidati/RICERCA_02_FAMIGLIA_SALATURA_2026-11-05.md",
+        "Documentazione/Candidati/RICERCA_02_SALATURA_2026-11-05.md"
+      ],
+      "retain": false
+    },
+    {
+      "path": "ModularizzazioneFase5/dist/MioCiv_RICERCA03_BLOCCO_D_CANDIDATO_2026-11-26.html",
+      "bytes": 3522836,
+      "blob": "815ee8541c496a5146ba1ed7949ba1c205153f39",
+      "docs": [
+        "Documentazione/Candidati/RICERCA03_BLOCCO_D_TERRITORIO_2026-11-26.md"
+      ],
+      "retain": false
+    },
+    {
+      "path": "ModularizzazioneFase5/dist/MioCiv_RICERCA03_LABORATORIO_CANDIDATO_2026-11-26.html",
+      "bytes": 3522494,
+      "blob": "aebba18a0bfc667a1bc0aa97da530a6bb2be6d57",
+      "docs": [
+        "Documentazione/Candidati/INTEGRAZIONE_LABORATORIO_CANONICO_2026-11-26.md"
+      ],
+      "retain": false
+    },
+    {
+      "path": "ModularizzazioneFase5/dist/MioCiv_RICERCA03_PRIME_ABITAZIONI_CANDIDATO_2026-11-24.html",
+      "bytes": 3332306,
+      "blob": "6c5b0bece87343fba6f720efa9442ba1b692b914",
+      "docs": [
+        "Documentazione/Candidati/COLLAUDO_RICERCA03_PRIME_ABITAZIONI_2026-11-24.md",
+        "Documentazione/Candidati/CORREZIONE_ASSOCIAZIONI_SCOPERTA_PR95_2026-11-24.md",
+        "Documentazione/Candidati/CORREZIONE_AVANZAMENTO_DEV_PR95_2026-11-25.md",
+        "Documentazione/Candidati/CORREZIONE_PREPARATORE_RIPARI_UI_PR95_2026-11-24.md",
+        "Documentazione/Candidati/SAVE01B_PERSISTENZA_2026-11-25.md"
+      ],
+      "retain": false
+    },
+    {
+      "path": "ModularizzazioneFase5/dist/MioCiv_RICERCA03_RIFINITURE_A_CANDIDATO_2026-11-26.html",
+      "bytes": 3455878,
+      "blob": "b62d56f563767f5e6da7a1be08edf4a836d891b7",
+      "docs": [
+        "Documentazione/Candidati/RICERCA03_RIFINITURE_BLOCCO_A_2026-11-26.md"
+      ],
+      "retain": false
+    },
+    {
+      "path": "ModularizzazioneFase5/dist/MioCiv_RICERCA03_RIFINITURE_B_CANDIDATO_2026-11-26.html",
+      "bytes": 3462915,
+      "blob": "00648e6f747491ebf304c51f7d88cb1bd0bea970",
+      "docs": [
+        "Documentazione/Candidati/RICERCA03_RIFINITURE_BLOCCO_B_2026-11-26.md"
+      ],
+      "retain": false
+    },
+    {
+      "path": "ModularizzazioneFase5/dist/MioCiv_SAVE01B_PERSISTENZA_CANDIDATO_2026-11-25.html",
+      "bytes": 3344107,
+      "blob": "3004cbf7fd2972cc1588d86dbbf0a4b4116af2dc",
+      "docs": [
+        "Documentazione/Candidati/SAVE01B_PERSISTENZA_2026-11-25.md",
+        "Documentazione/Candidati/SAVE01C2_1_DISPATCHER_ASINCRONO_2026-11-25.md"
+      ],
+      "retain": false
+    },
+    {
+      "path": "ModularizzazioneFase5/dist/MioCiv_SAVE01C2_2_COORDINATORE_CANDIDATO_2026-11-25.html",
+      "bytes": 3356846,
+      "blob": "b8bf0456830e36916e1189556121bd4bbf79e379",
+      "docs": [
+        "Documentazione/Candidati/SAVE01C2_2_COORDINATORE_INTEGRATO_2026-11-25.md"
+      ],
+      "retain": false
+    },
+    {
+      "path": "ModularizzazioneFase5/dist/MioCiv_SAVE01C2_3a_EVENTI_PROGETTI_CANDIDATO_2026-11-25.html",
+      "bytes": 3365295,
+      "blob": "ffdb1d5c9d56ef97699302c0af546fd76875dd95",
+      "docs": [
+        "Documentazione/Candidati/SAVE01C2_3a_EVENTI_PROGETTI_2026-11-25.md"
+      ],
+      "retain": false
+    },
+    {
+      "path": "ModularizzazioneFase5/dist/MioCiv_SAVE01C2_3b_CICLO_ORDINARIO_CANDIDATO_2026-11-25.html",
+      "bytes": 3379627,
+      "blob": "a36af9f88805da47bb2c1b1961cf2666d23dc9e4",
+      "docs": [
+        "Documentazione/Candidati/SAVE01C2_3b_CICLO_ORDINARIO_2026-11-25.md"
+      ],
+      "retain": false
+    },
+    {
+      "path": "ModularizzazioneFase5/dist/MioCiv_SAVE01C2_3c_DEV_SANDBOX_CANDIDATO_2026-11-25.html",
+      "bytes": 3389323,
+      "blob": "b2c7a5f94f9541ea7b54f09553a98c5ade1fcdba",
+      "docs": [
+        "Documentazione/Candidati/SAVE01C2_3c_DEV_SANDBOX_2026-11-25.md"
+      ],
+      "retain": false
+    },
+    {
+      "path": "ModularizzazioneFase5/dist/MioCiv_SAVE01C2_4a_AVVIO_ASINCRONO_CANDIDATO_2026-11-25.html",
+      "bytes": 3398083,
+      "blob": "f625e24e4c35d87fa21b8d95af54c77a8b2ed985",
+      "docs": [
+        "Documentazione/Candidati/SAVE01C2_4a_AVVIO_ASINCRONO_2026-11-25.md"
+      ],
+      "retain": false
+    },
+    {
+      "path": "ModularizzazioneFase5/dist/MioCiv_SAVE01C2_5b_RIPRISTINO_SYNC_CANDIDATO_2026-11-25.html",
+      "bytes": 3436512,
+      "blob": "4e9fd0a48ccb6873b22766780839b9929df33964",
+      "docs": [
+        "Documentazione/Candidati/SAVE01C2_5b_RIPRISTINO_SYNC_2026-11-25.md"
+      ],
+      "retain": false
+    },
+    {
+      "path": "ModularizzazioneFase5/dist/MioCiv_SAVE01C2_6_INDEXEDDB_CANDIDATO_2026-11-25.html",
+      "bytes": 3455810,
+      "blob": "e3c29ccd8c65dc818b55801e14bba769d8c9c22c",
+      "docs": [
+        "Documentazione/Candidati/SAVE01C2_6_COLLAUDO_2026-11-25.md"
+      ],
+      "retain": false
+    },
+    {
+      "path": "ModularizzazioneFase5/dist/MioCiv_UI01_P01_2_CANDIDATO.html",
+      "bytes": 3580530,
+      "blob": "246288208b142bb3b6d6eac33cb9bdf9ddae8808",
+      "docs": [
+        "docs/collaudi/UI-01-P01-2.md"
+      ],
+      "retain": true
+    },
+    {
+      "path": "ModularizzazioneFase5/dist/MioCiv_UI01_P01_4_CANDIDATO.html",
+      "bytes": 3594378,
+      "blob": "20c61b16326d0634fa60c18fe59a5982fc0fdf7c",
+      "docs": [
+        "docs/collaudi/UI-01-P01-4.md"
+      ],
+      "retain": true
+    },
+    {
+      "path": "ModularizzazioneFase5/dist/MioCiv_UI01_P01_FINAL_FIX01_CANDIDATO.html",
+      "bytes": 3618046,
+      "blob": "1978997d55f8c78d08439b886822a695e8a593a5",
+      "docs": [
+        "docs/collaudi/UI-01-P01-5C.md"
+      ],
+      "retain": false
+    },
+    {
+      "path": "ModularizzazioneFase5/dist/MioCiv_UI01_P01_FINAL_FIX02_CANDIDATO.html",
+      "bytes": 3618060,
+      "blob": "70f7b1f72af2234319de2f709b3deec1d8d3cda6",
+      "docs": [
+        "docs/collaudi/UI-01-P01-5C.md"
+      ],
+      "retain": false
+    },
+    {
+      "path": "ModularizzazioneFase5/dist/MioCiv_UI01_P01_FINAL_FIX04_CANDIDATO.html",
+      "bytes": 3628307,
+      "blob": "99dbc8c89d5bb1edb2c353dad8fb6924b333eb74",
+      "docs": [
+        "docs/collaudi/UI-01-P01-5C.md"
+      ],
+      "retain": false
+    },
+    {
+      "path": "ModularizzazioneFase5/dist/MioCiv_UI01_P03_3_CANDIDATO.html",
+      "bytes": 3742869,
+      "blob": "e650255cf822a169bad43af5da27339e375f4e12",
+      "docs": [
+        "docs/collaudi/UI-01-P03-3-FIX01.md",
+        "docs/specifiche/UI-01-P03-3-MANUTENZIONE.md"
+      ],
+      "retain": true
+    },
+    {
+      "path": "ModularizzazioneFase5/dist/MioCiv_UI01_P04_3_CANDIDATO.html",
+      "bytes": 3847168,
+      "blob": "22def1645a217593a3abfe7bd988d2d1725afe05",
+      "docs": [
+        "docs/collaudi/UI-01-P04-3.md"
+      ],
+      "retain": false
+    },
+    {
+      "path": "ModularizzazioneFase5/dist/MioCiv_UI01_P04_3_FINAL_POLISH_01_CANDIDATO.html",
+      "bytes": 3851869,
+      "blob": "4ddad95bb393f30b9e1110ed4fe4f31286275850",
+      "docs": [
+        "docs/collaudi/UI-01-P04-3-FINAL-POLISH-01.md"
+      ],
+      "retain": false
+    },
+    {
+      "path": "ModularizzazioneFase5/dist/MioCiv_UI01_P04_4_CANDIDATO.html",
+      "bytes": 3870056,
+      "blob": "a5ecb7ea7c6667bd948a60081bc270197a6cbfa6",
+      "docs": [
+        "docs/collaudi/UI-01-P04-4.md"
+      ],
+      "retain": false
+    },
+    {
+      "path": "ModularizzazioneFase5/dist/MioCiv_UI01_P04_5_CANDIDATO.html",
+      "bytes": 3894286,
+      "blob": "f05dfb702e07b1239a114dd01e5b594a7f275e66",
+      "docs": [
+        "docs/collaudi/UI-01-P04-5-FIX-01.md",
+        "docs/collaudi/UI-01-P04-5.md"
+      ],
+      "retain": false
+    },
+    {
+      "path": "ModularizzazioneFase5/dist/MioCiv_UI01_P04_5_FINAL_POLISH_01_CANDIDATO.html",
+      "bytes": 3906405,
+      "blob": "468bd7d64f2a64fa0c9bb1b724a54a5efadab72c",
+      "docs": [
+        "docs/collaudi/UI-01-P04-5-FINAL-POLISH-01.md"
+      ],
+      "retain": false
+    }
+  ]
+}
