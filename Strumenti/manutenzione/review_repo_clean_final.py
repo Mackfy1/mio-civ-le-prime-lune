@@ -103,5 +103,5 @@ def main():
             safe.append({"id":a["id"],"name":a["name"],"bytes":a["size_in_bytes"],"digest":a["digest"],"run":run.get("id"),"head_sha":run.get("head_sha"),"survivor":survivor["id"],"survivor_expiry":survivor["expires_at"]})
     for a in safe: print("FINAL_ARTIFACT",json.dumps(a,separators=(",",":")))
     print("FINAL_ARTIFACT_SUMMARY",json.dumps({"total":len(artifacts),"bytes":sum(x["size_in_bytes"] for x in artifacts),"with_digest":sum(bool(x.get("digest")) for x in artifacts),"duplicates_review":len(safe),"duplicates_bytes":sum(x["bytes"] for x in safe),"run_ids_seen":len(runids)}))
-    out.write_text(json.dumps({"b2":rows,"branches":{"eligible":eligible,"retained":retained,"unresolved":unresolved},"artifact_duplicates":safe},ensure_ascii=False,indent=2)+"\n")
+    out.write_text(json.dumps({"b2":rows,"branches":{"eligible":eligible,"retained":retained,"unresolved":unresolved},"artifact_duplicates":safe,"heads":{n:b["commit"]["sha"] for n,b in heads.items()}},ensure_ascii=False,indent=2)+"\n")
 if __name__=="__main__": main()
