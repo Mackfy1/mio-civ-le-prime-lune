@@ -5,12 +5,15 @@ on:
     paths:
       - '.github/workflows/repo-clean-01.yml'
       - 'Strumenti/manutenzione/audit_repo_clean.py'
+      - 'Strumenti/manutenzione/plan_repo_clean_b.py'
       - 'Gioco/Candidati/**'
       - 'Atlante/Candidati/**'
       - 'ModularizzazioneFase5/dist/**'
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
+  pull-requests: read
 jobs:
   audit:
     runs-on: ubuntu-24.04
@@ -19,11 +22,16 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - name: Inventario conservativo delle dipendenze
         run: python3 Strumenti/manutenzione/audit_repo_clean.py --out "$RUNNER_TEMP/repo-clean-01.json"
+      - name: Riconciliazione storica e inventario remoto (sola lettura)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 Strumenti/manutenzione/plan_repo_clean_b.py --inventory "$RUNNER_TEMP/repo-clean-01.json" --out "$RUNNER_TEMP/repo-clean-b.json"
       - name: Verifica build canonica invariata
         run: python3 ModularizzazioneFase5/tools/build.py --strict-release --check
       - name: Integrita e dipendenze della build
@@ -37,6 +45,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: repo-clean-01-inventario
-          path: ${{ runner.temp }}/repo-clean-01.json
+          path: |
+            ${{ runner.temp }}/repo-clean-01.json
+            ${{ runner.temp }}/repo-clean-b.json
           retention-days: 3
           if-no-files-found: warn
