@@ -68,3 +68,18 @@ Gate E: aggiornare inventario AST rispetto ai 302 siti storici e tutti i 37 file
 
 ## Stato
 8/8 UX approvate; 99/99 catalogo riconciliato; evidenze baseline recuperate; Q05.1-A–D proposte, B numeri condizionati a misure P05; E criterio di accettazione proposto, verifica aperta. Nessuna implementazione P05.2, nessuna modifica runtime/manifest/test/workflow/main. Rischi PERF-02 e PR.12 invariati. Aggiornamento stato canonico solo dopo effettiva chiusura.
+
+
+## Consolidamento — approvazione esplicita del giocatore, 4 dicembre 2026
+
+> Decisioni P05.1 — Q05.1-A–E:
+> Q05.1-A: APPROVATA
+> Q05.1-B: APPROVATA — 180 albe, 180 memorie temporanee, 12 eventi inizialmente visibili; valori subordinati alle misurazioni.
+> Q05.1-C: APPROVATA
+> Q05.1-D: APPROVATA
+> Q05.1-E: APPROVATA
+> Procedi con il consolidamento delle decisioni e il completamento delle verifiche tecniche residue prima di avviare P05.2.
+
+Le sezioni A–E precedenti sono conservate quale testo delle proposte approvate; le diciture storiche «proposta», «da approvare» e «pendente» relative all'approvazione sono superate da questa conferma, non quelle relative alle verifiche. Q05.1-B mantiene la subordinazione esplicita alle misure: 180 albe e 180 voci temporanee, 12 visibili inizialmente; budget 128 KiB è obiettivo di revisione, non cancellazione, archivio fondamentale senza tetto. Q05.1-E approva il perimetro dei controlli, NON il loro esito. D08: posizione grafica in basso a destra presso mappa/pannello e durata 8 s secondo UX.6 approvata, senza modifica della semantica. D09: preservare le sospensioni tecnologiche già canoniche, non introdurre rinvio universale. Nessuna modifica a delivery, effetti o motori.
+
+Verifica operativa: nuovo tentativo git ls-remote dal container fallito (Could not resolve host: github.com); connettore GitHub disponibile per lettura e scrittura documentale, non checkout/esecuzione. Nessun AST completo, benchmark P05 o nuovo test runtime attestato. Baseline P04 già recuperata e verificata nel rapporto. P05.1 resta aperta per inventario AST differenziale, matrice completa dei percorsi mutanti e verifiche eseguibili residue; misurazioni del delta P05 da effettuare quando esiste la candidata, secondo B. Nessuna implementazione P05.2 prima dei prerequisiti pertinenti. Nessuna promozione main.
