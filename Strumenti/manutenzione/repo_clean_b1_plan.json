@@ -1,0 +1,1517 @@
+{
+  "base": "fdbfe9f2c449adc76a4ef59fe1fed02058cc038a",
+  "planner": "085434db4485794324bd854dd4082487be1a4926",
+  "run": 47394877210,
+  "rows": [
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_degli_Eventi_v3_2_Blocco_Allevamento_CANDIDATO.html",
+      "bytes": 848209,
+      "blob": "e96034d6c9d4d50b5ac56b22d6af5e77ff07fab0",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_ATLANTE_v3_2_BLOCCO_ALLEVAMENTO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v3_3_Sociali_Gruppo1_CANDIDATO.html",
+      "bytes": 791250,
+      "blob": "8819b885828070261c0737ebc1c54e59a89c91fe",
+      "docs": [
+        {
+          "doc": "Atlante/Candidati/RAPPORTO_REVISIONE_SOCIALI_GRUPPO1_v3_3.md",
+          "links": {}
+        },
+        {
+          "doc": "Atlante/Candidati/RAPPORTO_REVISIONE_SOCIALI_GRUPPO2_v3_4.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v3_4_Sociali_Gruppo2_CANDIDATO.html",
+      "bytes": 828261,
+      "blob": "50d2d08a2741e8af446967fa10bcfda77703ee94",
+      "docs": [
+        {
+          "doc": "Atlante/Candidati/RAPPORTO_REVISIONE_SOCIALI_GRUPPO2_v3_4.md",
+          "links": {}
+        },
+        {
+          "doc": "Atlante/Candidati/RAPPORTO_REVISIONE_SOCIALI_GRUPPO3_v3_5.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v3_5_Sociali_Gruppo3_CANDIDATO.html",
+      "bytes": 850460,
+      "blob": "319ae1ea71d0753131a8316725e5f968a7089225",
+      "docs": [
+        {
+          "doc": "Atlante/Candidati/RAPPORTO_AUDIT_COMPLETO_43_SCHEDE_v3_6.md",
+          "links": {}
+        },
+        {
+          "doc": "Atlante/Candidati/RAPPORTO_REVISIONE_COMPLETA_43_SCHEDE_v3_6.md",
+          "links": {}
+        },
+        {
+          "doc": "Atlante/Candidati/RAPPORTO_REVISIONE_SOCIALI_GRUPPO3_v3_5.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v3_6_Audit_Completo_43_Schede_CANDIDATO.html",
+      "bytes": 902116,
+      "blob": "a8ca982f9bea4b1aa55696bcf9294c0437f28c60",
+      "docs": [
+        {
+          "doc": "Atlante/Candidati/RAPPORTO_AUDIT_COMPLETO_43_SCHEDE_v3_6.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v3_6_Revisione_Completa_43_Schede_CANDIDATO.html",
+      "bytes": 929484,
+      "blob": "872322be94b949b41399f3448d4d8f8dad8b8461",
+      "docs": [
+        {
+          "doc": "Atlante/Candidati/RAPPORTO_REVISIONE_COMPLETA_43_SCHEDE_v3_6.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v4_0_Eventi_Unificati_PILOTA_CANDIDATO.html",
+      "bytes": 943436,
+      "blob": "7653912747b8433a80cc738e23323514c21b0155",
+      "docs": [
+        {
+          "doc": "Atlante/Candidati/RAPPORTO_EVENTI_UNIFICATI_v4_0_PILOTA.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v4_1_Contratti_Anteprima_CANDIDATO.html",
+      "bytes": 946242,
+      "blob": "6daceca82d48772b35de61e4fcbbe270e41eacb6",
+      "docs": [
+        {
+          "doc": "Atlante/Candidati/RAPPORTO_CONTRATTI_EVENTI_v4_1_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Atlante/Candidati/RAPPORTO_LABORATORIO_EVENTI_v4_2_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Gioco/Candidati/RAPPORTO_DISPATCHER_UNICO_v1_62_2_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v4_2_Laboratorio_Eventi_CANDIDATO.html",
+      "bytes": 956705,
+      "blob": "3ca6073e5419baffeb1844c02d1d770417e5afef",
+      "docs": [
+        {
+          "doc": "Atlante/Candidati/RAPPORTO_LABORATORIO_EVENTI_v4_2_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Gioco/Candidati/RAPPORTO_EVENTI_REGISTRY_v1_62_4_ATLANTE_v4_3_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v4_3_Laboratorio_Eventi_Eseguibili_CANDIDATO.html",
+      "bytes": 957112,
+      "blob": "3ab643edf3d6703c27bc235cc8571c5e46303f98",
+      "docs": [
+        {
+          "doc": "Atlante/Candidati/RAPPORTO_CATALOGO_UNIFICATO_v4_4_GIOCO_v1_62_5_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Gioco/Candidati/RAPPORTO_EVENTI_REGISTRY_v1_62_4_ATLANTE_v4_3_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v4_4_1_Catalogo_Unificato_CANDIDATO.html",
+      "bytes": 979488,
+      "blob": "718a88ac519337245aae938822dbe748f08c5511",
+      "docs": [
+        {
+          "doc": "Gioco/Candidati/RAPPORTO_CATALOGO_UNIFICATO_v1_62_6_ATLANTE_v4_4_1_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Gioco/Candidati/RAPPORTO_INVENTARIO_MIGRAZIONE_v1_62_7_ATLANTE_v4_5_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v4_4_Catalogo_Unificato_CANDIDATO.html",
+      "bytes": 979485,
+      "blob": "be409c13258fda66a14e5ed9a4237f8a78736e8c",
+      "docs": [
+        {
+          "doc": "Atlante/Candidati/RAPPORTO_CATALOGO_UNIFICATO_v4_4_GIOCO_v1_62_5_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Gioco/Candidati/RAPPORTO_CATALOGO_UNIFICATO_v1_62_6_ATLANTE_v4_4_1_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v4_7_Segnale_Spedizioni_CANDIDATO.html",
+      "bytes": 981417,
+      "blob": "f5a60e14a189ea37e960b776d40b51dfdaa9df9b",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v4_7_Gioco_v1_62_9_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v4_8_Avviso_Inverno_CANDIDATO.html",
+      "bytes": 981774,
+      "blob": "9a7aca8a480cedd59b7cb0dde46c07bc1634dbc5",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v4_8_Gioco_v1_62_10_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v4_9_Riserve_Protette_CANDIDATO.html",
+      "bytes": 982134,
+      "blob": "f2a554bf41a8ad38bb86ed2814310c1f27b13352",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v4_9_Gioco_v1_62_11_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_0_Scelta_Acqua_CANDIDATO.html",
+      "bytes": 982870,
+      "blob": "6fba0ae89a8cc83a704a9e8768ac0fb9fd533b4c",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_0_Gioco_v1_62_12_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_10_Conciliazione_CANDIDATO.html",
+      "bytes": 1016537,
+      "blob": "f656602d0cd50e3ad90d08ab1ef07a408bea74ff",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/MAPPATURA_MECCANICHE_GIOCO_ATLANTE_v5_10_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_10_Gioco_v1_62_22_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_11_Gioco_v1_62_23_CONDIZIONI_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_11_Condizioni_Guidate_CANDIDATO.html",
+      "bytes": 1027718,
+      "blob": "600671362b665100dfbf969cfded7da706dc65f2",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_11_Gioco_v1_62_23_CONDIZIONI_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_12_Gioco_v1_62_24_CONSEGUENZE_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_12_Gioco_v1_62_24_SOCIALE_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_12_Conseguenze_Guidate_CANDIDATO.html",
+      "bytes": 1033338,
+      "blob": "289e92c7ad85a8bd307ae71b6ce1cb03f2f66c6b",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_12_Gioco_v1_62_24_CONSEGUENZE_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_12_Sociale_Economia_CANDIDATO.html",
+      "bytes": 1033866,
+      "blob": "3b00ea49859e39d6a51294f48e00d8b2599ae1ef",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_13_Gioco_v1_62_25_SALUTE_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_13_Salute_Nutrizione_CANDIDATO.html",
+      "bytes": 1039478,
+      "blob": "9ea777f4ba6883889773437e72f79dc0dfdf5e53",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_14_Gioco_v1_62_26_LAVORO_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_14_Lavoro_CANDIDATO.html",
+      "bytes": 1045617,
+      "blob": "29ad5ee9b2b4a5d0c84b05f76c199d3221c200a6",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_15_Gioco_v1_62_27_FAUNA_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_16_Spedizioni_Conoscenze_CANDIDATO.html",
+      "bytes": 1057481,
+      "blob": "2457d00dc010c04fafaa3be0abb090a423ef7958",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_17_Gioco_v1_62_29_INSEDIAMENTI_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_17_Insediamenti_Migrazioni_CANDIDATO.html",
+      "bytes": 1066528,
+      "blob": "95fb83d19419df2198d9003c093117be067b6f89",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_18_EDITOR_UNIVERSALE_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_19_FlowChart_Editor_Integrato_CANDIDATO.html",
+      "bytes": 1085356,
+      "blob": "92a8d064eaff5e355acd97d756b6ae2f38880ce4",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_20_FLOWCHART_EDITOR_CONSOLIDATO_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_1_Scelta_Orientamento_CANDIDATO.html",
+      "bytes": 983658,
+      "blob": "1171a588d4108dd357210b2b8607335105533fd9",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_1_Gioco_v1_62_13_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_20_FlowChart_Editor_Consolidato_CANDIDATO.html",
+      "bytes": 1086851,
+      "blob": "80d710ab0675e0bf7854379e187956ebd7278ae1",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_20_FLOWCHART_EDITOR_CONSOLIDATO_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_BLOCCO_8_AMBIENTE_CLIMA_STAGIONI_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_21_Ambiente_Clima_Stagioni_CANDIDATO.html",
+      "bytes": 1087486,
+      "blob": "80c1d0907d95b52d703620fad2cba01a94cd2e42",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_BLOCCO_8_AMBIENTE_CLIMA_STAGIONI_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_BLOCCO_8_RISORSE_ECOLOGICHE_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_22_Risorse_Ecologiche_CANDIDATO.html",
+      "bytes": 1089365,
+      "blob": "6ebd4a6da2b999ca30adabae003b14a51f65a562",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_BLOCCO_8_RISORSE_ECOLOGICHE_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_BLOCCO_9_RACCOLTA_AGRICOLTURA_PESCA_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_23_Colture_Pesca_CANDIDATO.html",
+      "bytes": 1090292,
+      "blob": "ca2e4713531d0523e7456791e285d36bbdb34260",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_BLOCCO_9_LAVORO_PRODUZIONE_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_BLOCCO_9_RACCOLTA_AGRICOLTURA_PESCA_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_24_Lavoro_Produzione_CANDIDATO.html",
+      "bytes": 1091916,
+      "blob": "be11fab154dccc8e227442fadc2ecda45f2b51f3",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_BLOCCO_10_ESTRAZIONE_ARTIGIANATO_INFRASTRUTTURE_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_BLOCCO_9_LAVORO_PRODUZIONE_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_COLLAUDO_BLOCCHI_8_9_ALBA_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_COLLAUDO_END_TO_END_BLOCCHI_8_9_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_25_Artigianato_Infrastrutture_CANDIDATO.html",
+      "bytes": 1093331,
+      "blob": "72e6aef714eb1ef2507f8e5dc6c369b8d106ab68",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_BLOCCO_10_ESTRAZIONE_ARTIGIANATO_INFRASTRUTTURE_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_27_Allevamento_CANDIDATO.html",
+      "bytes": 1095518,
+      "blob": "f3d857a805ea0da0db28cd3e237e065a3a097eaa",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_BLOCCO_11_ALLEVAMENTO_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_28_Pascolo_Mandrie_CANDIDATO.html",
+      "bytes": 1096675,
+      "blob": "a7a3acab1c99d2f958aaeb5811595bdd7ef0aa48",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_D10_ATLANTE_v5_29_EVENTI_UNIVERSALI_SPECIE.md",
+          "links": {}
+        },
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_BLOCCO_11_PASCOLO_MANDRIE_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_29_Eventi_Universali_Specie_CANDIDATO.html",
+      "bytes": 1103803,
+      "blob": "dd4a31d5fc4a39567bf9476c2c40c4f3de1944a4",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_D10_ATLANTE_v5_29_EVENTI_UNIVERSALI_SPECIE.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_2_Scelta_Fauna_CANDIDATO.html",
+      "bytes": 984235,
+      "blob": "a9e3957a6f1ec1637b4500d618de1a35fdd25b5e",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_2_Gioco_v1_62_14_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_30_Eventi_Vie_Coerenti_CANDIDATO.html",
+      "bytes": 1103890,
+      "blob": "f26efdeffe25c41a400233e99b3caa7baf13a7f6",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/BLOCCO_13_AUDIT_CONSEGUENZE_v0_1_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_31_Conoscenza_Specie_B13A_CANDIDATO.html",
+      "bytes": 1105067,
+      "blob": "54be21881d866822a9d27ea0e82afb96dcde4542",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_BLOCCO_13A_CONOSCENZA_SPECIE_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_3_Contratti_Nativi_CANDIDATO.html",
+      "bytes": 987469,
+      "blob": "80244957a80f1b5446b29e15e83bbd6de914fc98",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_3_Gioco_v1_62_15_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_4_Editor_Guidato_CANDIDATO.html",
+      "bytes": 990760,
+      "blob": "aec2e46dc3375c50fcfa08bbfc2ed7ab034f789d",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_4_Gioco_v1_62_16_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_52_Ritorno_Parametrico_B14B11B_CANDIDATO.html",
+      "bytes": 1140224,
+      "blob": "f63ef7af5aca0153d8d17d5c311bd3e508694836",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_B14B11B_INTEGRAZIONE_RITORNO_2026_10_20.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_53_Predatori_Parametrici_B14B11C_CANDIDATO.html",
+      "bytes": 1141093,
+      "blob": "6d4ab849763595955e2ee180610b7683e1ed5d8e",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_B14B11C_PREDATORI_INTEGRAZIONE_2026_10_20.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_54_Spedizioni_Parametriche_B14B11D_CANDIDATO.html",
+      "bytes": 1141942,
+      "blob": "5acbed06d55276073aa6a65a923d12df038a2cc5",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_B14B11D_SPEDIZIONI_INTEGRAZIONE_2026_10_20.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_55_Soglie_Native_B14B11F_CANDIDATO.html",
+      "bytes": 1143555,
+      "blob": "287b73819f49fcf706ec1213b7088e9e555bb11c",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_B14B11F_SOGLIE_NATIVE_2026_10_20.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_56_Sociali_Punteggi_B14B12A_CANDIDATO.html",
+      "bytes": 1144885,
+      "blob": "75a61b7ca3d4e2b8e61c8f990a75d6b3b62bf447",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_B14B12A_PUNTEGGI_SOCIALI_2026_10_20.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_57_Sociali_Regole_B14B12B_CANDIDATO.html",
+      "bytes": 1146891,
+      "blob": "7a2ef93f5776a8f9163963e8c55ecc1a453046eb",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_B14B12B_SOCIALI_11_SCHEDE_2026_10_20.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_58_Garanzia_Riserve_B14B12C_CANDIDATO.html",
+      "bytes": 1147241,
+      "blob": "c1499d9afb9819468ce766c20afb3fb65fa8499a",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_B14B12BC_SOCIALI_CONDIVISI_GARANZIA_SCORTE_2026_10_20.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_59_Primo_Boccone_B14B12D_CANDIDATO.html",
+      "bytes": 1148473,
+      "blob": "5d99ccd954fdf6feb88297403ef8273c778aea0c",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_B14B12D_PRIMO_BOCCONE_SOTTOCASI_SOCIALI_2026_10_20.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_5_Condizioni_Risorse_CANDIDATO.html",
+      "bytes": 991565,
+      "blob": "2a7cb5f3054e4d104a0d9eabc9f214824637d755",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_5_Gioco_v1_62_17_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_6_Gioco_v1_62_18_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_60_Sociali_Integrate_B14B12E_CANDIDATO.html",
+      "bytes": 1148473,
+      "blob": "5d99ccd954fdf6feb88297403ef8273c778aea0c",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_B14B12E_MATRICE_11_SOCIALI_2026_10_20.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_61_Pesi_Precedenti_B14B12F_CANDIDATO.html",
+      "bytes": 1149705,
+      "blob": "ae1c67748eedcb622f118fc88f66bf2658d75297",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_B14B12F_PESI_PRECEDENTI_2026_10_20.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_63_Catalogo_Sociale_Multiparametro_B14B12H_CANDIDATO.html",
+      "bytes": 1151621,
+      "blob": "031a1ad1d06ae0f18b9c30a061380a831847acdf",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_B14B12H_CATALOGO_MULTIPARAMETRO_2026_10_20.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_63_Sociali_Contratti_B14B12H_CANDIDATO.html",
+      "bytes": 1148871,
+      "blob": "16bb3be45b64c7efd0d5f184f77be532606922aa",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_B14B12FGH_PARAMETRI_SOCIALI_COMPLETI_2026_10_20.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_6_Effetti_Risorse_CANDIDATO.html",
+      "bytes": 993032,
+      "blob": "779ed2d15c757c72ddd02c38d2335211abcf93ef",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_6_Gioco_v1_62_18_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_7_Regionale_Riserve_CANDIDATO.html",
+      "bytes": 1000834,
+      "blob": "19ccd3929ac1bc1af8df8f5483532cbac51ff1ba",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_7_Gioco_v1_62_19_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_8_Gioco_v1_62_20_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_8_Demografia_CANDIDATO.html",
+      "bytes": 1006992,
+      "blob": "c40fd8a9abf1473f8976239eefdf54a04c8ddcd5",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_8_Gioco_v1_62_20_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_9_Gioco_v1_62_21_ATTIVAZIONI_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_9_Attivazioni_CANDIDATO.html",
+      "bytes": 1009966,
+      "blob": "eeb68fbc40d097c4f07d41cd3e537e20bbbd30c0",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_10_Gioco_v1_62_22_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_9_Gioco_v1_62_21_ATTIVAZIONI_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Atlante/Candidati/MioCiv_Atlante_v5_9_Ricorrenze_CANDIDATO.html",
+      "bytes": 1012418,
+      "blob": "939f3fe5fb5c9966a6192172866416bbbd8ac927",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_10_Gioco_v1_62_22_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_9_Gioco_v1_62_21_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_Conservazione_Alimentare_CORRETTO_CANDIDATO_2026-11-03.html",
+      "bytes": 3153671,
+      "blob": "c11dcd2d325968374484673464fdf496a75c2fe6",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/COLLAUDO_NATURALE_CONSERVAZIONE_2026-11-03.md",
+          "links": {}
+        },
+        {
+          "doc": "Documentazione/Candidati/RICONCILIAZIONE_CONSERVAZIONE_2026-11-03.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_100_Catalogo_Sociale_Multiparametro_B14B12H_CANDIDATO.html",
+      "bytes": 1566843,
+      "blob": "92d918a9d4d5c7c9ed591075b19ce665f3c6887e",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_B14B12H_CATALOGO_MULTIPARAMETRO_2026_10_20.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_10_Avviso_Inverno_Atlante_v4_8_CANDIDATO.html",
+      "bytes": 1403519,
+      "blob": "39b20910c07bc66cd0ee20d599e17ab1b6442c0e",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v4_8_Gioco_v1_62_10_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_11_Riserve_Protette_Atlante_v4_9_CANDIDATO.html",
+      "bytes": 1403876,
+      "blob": "b36e183501e5edd9c24c39148ff80d28fe58de51",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v4_9_Gioco_v1_62_11_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_12_Scelta_Acqua_Atlante_v5_0_CANDIDATO.html",
+      "bytes": 1404629,
+      "blob": "ea9079b37833a8e45602521f3b588bd58ce8ce8a",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_0_Gioco_v1_62_12_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_13_Scelta_Orientamento_Atlante_v5_1_CANDIDATO.html",
+      "bytes": 1405403,
+      "blob": "9c1e96d40e29faffe7667ff7d6a4b25b3c8133ae",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_1_Gioco_v1_62_13_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_14_Scelta_Fauna_Atlante_v5_2_CANDIDATO.html",
+      "bytes": 1405987,
+      "blob": "e8e46734cc3c8240ed607f552557e80da2e59a8b",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_2_Gioco_v1_62_14_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_15_Contratti_Nativi_Atlante_v5_3_CANDIDATO.html",
+      "bytes": 1407767,
+      "blob": "d549aa8618bc95b702e233694adc1cc22bb08530",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_3_Gioco_v1_62_15_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_18_Effetti_Risorse_Atlante_v5_6_CANDIDATO.html",
+      "bytes": 1412303,
+      "blob": "620317e946321a9e3e7df9af44074a6ec1ae5537",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_6_Gioco_v1_62_18_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_19_Regionale_Riserve_Atlante_v5_7_CANDIDATO.html",
+      "bytes": 1416502,
+      "blob": "348696ed24b3af0602fae7115e0bfd7043f568c6",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_7_Gioco_v1_62_19_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_8_Gioco_v1_62_20_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_1_Contratti_Atlante_v4_1_CANDIDATO.html",
+      "bytes": 1369332,
+      "blob": "f7f49906416bb99a0accb5e5ba1f3452a4b7cab6",
+      "docs": [
+        {
+          "doc": "Atlante/Candidati/RAPPORTO_CONTRATTI_EVENTI_v4_1_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Gioco/Candidati/RAPPORTO_DISPATCHER_UNICO_v1_62_2_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_20_Demografia_Atlante_v5_8_CANDIDATO.html",
+      "bytes": 1421136,
+      "blob": "e0be1fe13b62a8560d68dce882a36442e559874a",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_8_Gioco_v1_62_20_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_9_Gioco_v1_62_21_ATTIVAZIONI_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_21_Attivazioni_Atlante_v5_9_CANDIDATO.html",
+      "bytes": 1424419,
+      "blob": "59e4a62416f7139143cd9de6a0644062114159be",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_10_Gioco_v1_62_22_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_9_Gioco_v1_62_21_ATTIVAZIONI_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_21_Ricorrenze_Atlante_v5_9_CANDIDATO.html",
+      "bytes": 1425343,
+      "blob": "473fdd842348e8683ea290f0c4705cc5ca136b33",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_10_Gioco_v1_62_22_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_9_Gioco_v1_62_21_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_22_Conciliazione_Atlante_v5_10_CANDIDATO.html",
+      "bytes": 1429133,
+      "blob": "56ab61e213e46a1d26c811e408c51b2801e47f58",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/MAPPATURA_MECCANICHE_GIOCO_ATLANTE_v5_10_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_10_Gioco_v1_62_22_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_11_Gioco_v1_62_23_CONDIZIONI_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_23_Condizioni_Atlante_v5_11_CANDIDATO.html",
+      "bytes": 1438649,
+      "blob": "a91afde34ddb4258371e793abbec5bccbf23d2a4",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_11_Gioco_v1_62_23_CONDIZIONI_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_12_Gioco_v1_62_24_CONSEGUENZE_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_12_Gioco_v1_62_24_SOCIALE_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_24_Conseguenze_Atlante_v5_12_CANDIDATO.html",
+      "bytes": 1442317,
+      "blob": "613c4e924d53f2b6b06ca1f2ab04273dffecdbb0",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_12_Gioco_v1_62_24_CONSEGUENZE_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_24_Sociale_Atlante_v5_12_CANDIDATO.html",
+      "bytes": 1443432,
+      "blob": "e96c8c045007c2846063c3e634c89f9b4c703bff",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_13_Gioco_v1_62_25_SALUTE_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_25_Salute_Nutrizione_Atlante_v5_13_CANDIDATO.html",
+      "bytes": 1449600,
+      "blob": "25cf283c4e86f76286e4aa301cbbcf6dee9eaa4e",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_14_Gioco_v1_62_26_LAVORO_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_26_Lavoro_Atlante_v5_14_CANDIDATO.html",
+      "bytes": 1455201,
+      "blob": "41daf179dbc6df26492049f6a11bd4016e949ebb",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_15_Gioco_v1_62_27_FAUNA_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_28_Spedizioni_Atlante_v5_16_CANDIDATO.html",
+      "bytes": 1465862,
+      "blob": "81796e8c1322fa9ab6f268f812b1f3ebdedc0922",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_17_Gioco_v1_62_29_INSEDIAMENTI_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_29_Insediamenti_Atlante_v5_17_CANDIDATO.html",
+      "bytes": 1473287,
+      "blob": "089f071b4c4f3cae9b6a8df89054afdced6dc9c6",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_18_EDITOR_UNIVERSALE_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_20_FLOWCHART_EDITOR_CONSOLIDATO_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_BLOCCO_8_AMBIENTE_CLIMA_STAGIONI_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_2_Dispatcher_Unico_Atlante_v4_1_CANDIDATO.html",
+      "bytes": 1372121,
+      "blob": "f90375c84a0b3dc410693ae80003b19b70430058",
+      "docs": [
+        {
+          "doc": "Atlante/Candidati/RAPPORTO_LABORATORIO_EVENTI_v4_2_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Gioco/Candidati/RAPPORTO_DISPATCHER_UNICO_v1_62_2_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_30_Ambiente_Clima_Stagioni_CANDIDATO.html",
+      "bytes": 1473652,
+      "blob": "1ea0e5d26bad88d5d2c00f0b4b2d473002e2e636",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_BLOCCO_8_AMBIENTE_CLIMA_STAGIONI_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_BLOCCO_8_RISORSE_ECOLOGICHE_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_31_Risorse_Ecologiche_CANDIDATO.html",
+      "bytes": 1476877,
+      "blob": "d2f9934027d49dc5e22f96420a54de341337a351",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_BLOCCO_8_RISORSE_ECOLOGICHE_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_BLOCCO_9_RACCOLTA_AGRICOLTURA_PESCA_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_32_Colture_Pesca_CANDIDATO.html",
+      "bytes": 1478648,
+      "blob": "bd9b3a44ab18c68716e2e6d3c4788a6a147789ce",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_BLOCCO_9_LAVORO_PRODUZIONE_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_BLOCCO_9_RACCOLTA_AGRICOLTURA_PESCA_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_33_Lavoro_Produzione_CANDIDATO.html",
+      "bytes": 1481750,
+      "blob": "89f89fce86a2a482bab9a23213860e639aec8a00",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_BLOCCO_9_LAVORO_PRODUZIONE_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_COLLAUDO_BLOCCHI_8_9_ALBA_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_34_Collaudo_Alba_CANDIDATO.html",
+      "bytes": 1481742,
+      "blob": "2e823d2c59ed850e839419030dfa14a674274fa0",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_BLOCCO_10_ESTRAZIONE_ARTIGIANATO_INFRASTRUTTURE_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_COLLAUDO_BLOCCHI_8_9_ALBA_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_COLLAUDO_END_TO_END_BLOCCHI_8_9_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_35_Artigianato_Infrastrutture_CANDIDATO.html",
+      "bytes": 1484813,
+      "blob": "c329453c349cf83c269307fcdd4c7abbbab587f1",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_BLOCCO_10_ESTRAZIONE_ARTIGIANATO_INFRASTRUTTURE_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_37_Allevamento_CANDIDATO.html",
+      "bytes": 1489789,
+      "blob": "84ad4efbcabd979669246e3f3ea92b7d73394a6b",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_BLOCCO_11_ALLEVAMENTO_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_38_Pascolo_Mandrie_CANDIDATO.html",
+      "bytes": 1492775,
+      "blob": "af02dcb728023623c9a8ddede7157d5c35a7b5f9",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_BLOCCO_11_PASCOLO_MANDRIE_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_BLOCCO_12_CORREZIONE_LETTORE_ALLEVAMENTO_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_39_Allevamento_Lettura_CANDIDATO.html",
+      "bytes": 1492775,
+      "blob": "b790f868bccd9b252e00d75be0a2574d31ac0919",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_BLOCCO_12_CORREZIONE_LETTORE_ALLEVAMENTO_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_3_Laboratorio_Atlante_v4_2_CANDIDATO.html",
+      "bytes": 1378435,
+      "blob": "e9633325504047a947c9e551acbe4d4e03ea5ac6",
+      "docs": [
+        {
+          "doc": "Atlante/Candidati/RAPPORTO_LABORATORIO_EVENTI_v4_2_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Gioco/Candidati/RAPPORTO_EVENTI_REGISTRY_v1_62_4_ATLANTE_v4_3_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_40_Progressione_Specie_CANDIDATO.html",
+      "bytes": 1494686,
+      "blob": "25728398621e2f53513dc04333702ba319c74e04",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_ALLEVAMENTO_A_PROGRESSO_PER_SPECIE_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_41_Pannello_Mandrie_CANDIDATO.html",
+      "bytes": 1497800,
+      "blob": "706540a5a992b89139d96513f6243664f9e2eba5",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_ALLEVAMENTO_B_PANNELLO_MANDRIE_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_42_Direttive_Mandrie_CANDIDATO.html",
+      "bytes": 1500026,
+      "blob": "098587c0316656d4425494a620f90410014c855a",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_ALLEVAMENTO_C_DIRETTIVE_MANDRIE_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_43_Acquisizione_Controllata_CANDIDATO.html",
+      "bytes": 1502009,
+      "blob": "250a803f3bc840e0856f45c2417d220833b11751",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_ALLEVAMENTO_D1_ACQUISIZIONE_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_44_Prova_Cattura_CANDIDATO.html",
+      "bytes": 1504286,
+      "blob": "0c381b509b4454e28827b1f51f0f3f2f919f8412",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_ALLEVAMENTO_D2_PROVA_CATTURA_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_45_Contenimento_Produzione_CANDIDATO.html",
+      "bytes": 1504467,
+      "blob": "4297a284582e339cd8da711ac7ead451e3056a31",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_ALLEVAMENTO_D3_CONTENIMENTO_PRODUZIONE_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_4_Registro_Eventi_Atlante_v4_3_CANDIDATO.html",
+      "bytes": 1385104,
+      "blob": "cf718c4d4ea8f62b458efbd8899c628fb6952222",
+      "docs": [
+        {
+          "doc": "Atlante/Candidati/RAPPORTO_CATALOGO_UNIFICATO_v4_4_GIOCO_v1_62_5_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Gioco/Candidati/RAPPORTO_EVENTI_REGISTRY_v1_62_4_ATLANTE_v4_3_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_52_Competenza_Senza_Doppio_Conteggio_CANDIDATO.html",
+      "bytes": 1507349,
+      "blob": "84ff4c731a393ff127d141697046a8f2ad94af5f",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_D7_v1_62_52_COMPETENZA_SENZA_DOPPIO_CONTEGGIO.md",
+          "links": {}
+        },
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_D8_v1_62_53_CORREZIONI_E_COLLAUDO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_53_Correzioni_Ricambio_Salvataggi_CANDIDATO.html",
+      "bytes": 1508653,
+      "blob": "e6a692ef905458d2dfb56a7410e5dfe52bc7fa11",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_D8_v1_62_53_CORREZIONI_E_COLLAUDO.md",
+          "links": {}
+        },
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_D9_v1_62_54_CATTURA_RICAMBIO_REGIONALE.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_55_Eventi_Universali_Specie_CANDIDATO.html",
+      "bytes": 1518070,
+      "blob": "bf9563431df719f1d4ecb19dba76ddd6f6023ce5",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_D10_ATLANTE_v5_29_EVENTI_UNIVERSALI_SPECIE.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_5_Catalogo_Unificato_v4_4_CANDIDATO.html",
+      "bytes": 1399421,
+      "blob": "c44de88e0d6aca12bceb66758a451e206a7ada86",
+      "docs": [
+        {
+          "doc": "Atlante/Candidati/RAPPORTO_CATALOGO_UNIFICATO_v4_4_GIOCO_v1_62_5_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Gioco/Candidati/RAPPORTO_CATALOGO_UNIFICATO_v1_62_6_ATLANTE_v4_4_1_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_63_Coorti_Riserve_Integre_CANDIDATO.html",
+      "bytes": 1524513,
+      "blob": "1e7a761c098ea57cfd51c746ddc3ac22646f6989",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_COLLAUDO_v1_62_64_Coorti_Avvicinamento.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_65_Conoscenza_Specie_B13A_CANDIDATO.html",
+      "bytes": 1526136,
+      "blob": "6a489b70878011067d3b59c2c7f34c27b455c33b",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_BLOCCO_13A_CONOSCENZA_SPECIE_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_6_Catalogo_Unificato_Atlante_v4_4_1_CANDIDATO.html",
+      "bytes": 1399788,
+      "blob": "dc52090de1df253738179841669d2adf9ac2442a",
+      "docs": [
+        {
+          "doc": "Gioco/Candidati/RAPPORTO_CATALOGO_UNIFICATO_v1_62_6_ATLANTE_v4_4_1_CANDIDATO.md",
+          "links": {}
+        },
+        {
+          "doc": "Gioco/Candidati/RAPPORTO_INVENTARIO_MIGRAZIONE_v1_62_7_ATLANTE_v4_5_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_89_Ritorno_Parametrico_B14B11B_CANDIDATO.html",
+      "bytes": 1558057,
+      "blob": "2985b0103875f8699ed07142b1e6f708d10e6eff",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_B14B11B_INTEGRAZIONE_RITORNO_2026_10_20.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_90_Predatori_Parametrici_B14B11C_CANDIDATO.html",
+      "bytes": 1558831,
+      "blob": "8f8aa83d4f98baaba466cee8c01c3aa523839353",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_B14B11C_PREDATORI_INTEGRAZIONE_2026_10_20.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_91_Spedizioni_Parametriche_B14B11D_CANDIDATO.html",
+      "bytes": 1559475,
+      "blob": "eb26d54c297f757e1a104ec2a1cc745f2f913ecc",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_B14B11D_SPEDIZIONI_INTEGRAZIONE_2026_10_20.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_92_Soglie_Native_B14B11F_CANDIDATO.html",
+      "bytes": 1561041,
+      "blob": "f809dc92deed5a27ff54e03ef84ed51dd76ebc0b",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_B14B11F_SOGLIE_NATIVE_2026_10_20.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_93_Sociali_Punteggi_B14B12A_CANDIDATO.html",
+      "bytes": 1561894,
+      "blob": "ca729224a8171f5a8192202cff43df79ce773ed8",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_B14B12A_PUNTEGGI_SOCIALI_2026_10_20.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_94_Sociali_Regole_B14B12B_CANDIDATO.html",
+      "bytes": 1563257,
+      "blob": "b6a139851420a6b0ef8fbd82e749be6c15611e1c",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_B14B12B_SOCIALI_11_SCHEDE_2026_10_20.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_95_Garanzia_Riserve_B14B12C_CANDIDATO.html",
+      "bytes": 1563042,
+      "blob": "4acce8b813528dbbd90918c8e6a8712006cb44bd",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_B14B12BC_SOCIALI_CONDIVISI_GARANZIA_SCORTE_2026_10_20.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_96_Primo_Boccone_B14B12D_CANDIDATO.html",
+      "bytes": 1563935,
+      "blob": "07d934e88738d6a98e519ae49bfb4a135ee8be82",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_B14B12D_PRIMO_BOCCONE_SOTTOCASI_SOCIALI_2026_10_20.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_97_Sociali_Integrate_B14B12E_CANDIDATO.html",
+      "bytes": 1564527,
+      "blob": "bcdc9cf2289cd5cb0f21e78e720384f7b3f98140",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_B14B12E_MATRICE_11_SOCIALI_2026_10_20.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_98_Pesi_Precedenti_B14B12F_CANDIDATO.html",
+      "bytes": 1565145,
+      "blob": "b516fd195e2933a41459af336b5abd6e7a26bc3c",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_B14B12F_PESI_PRECEDENTI_2026_10_20.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_9_Segnale_Spedizioni_Atlante_v4_7_CANDIDATO.html",
+      "bytes": 1403176,
+      "blob": "96e577013ac206668ac8b8f119801f1e058ae322",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v4_7_Gioco_v1_62_9_CANDIDATO.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_62_Interprete_Atlante_v4_PILOTA_CANDIDATO.html",
+      "bytes": 1367358,
+      "blob": "035eee5cb94216ea94baf24463cb639ed4c9e3c3",
+      "docs": [
+        {
+          "doc": "Atlante/Candidati/RAPPORTO_EVENTI_UNIFICATI_v4_0_PILOTA.md",
+          "links": {}
+        }
+      ]
+    },
+    {
+      "path": "Gioco/Candidati/MioCiv_LePrimeLune_v1_63_00_Sociali_Contratti_B14B12H_CANDIDATO.html",
+      "bytes": 1564093,
+      "blob": "0feefaf7f4b13ceb3cbdf1d180ef2dba9714895f",
+      "docs": [
+        {
+          "doc": "Documentazione/Candidati/RAPPORTO_B14B12FGH_PARAMETRI_SOCIALI_COMPLETI_2026_10_20.md",
+          "links": {}
+        }
+      ]
+    }
+  ]
+}
