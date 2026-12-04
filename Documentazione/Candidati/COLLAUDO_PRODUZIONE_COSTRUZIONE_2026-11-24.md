@@ -55,3 +55,10 @@ Nei test mirati delle nuove professioni non sono stati osservati errori JavaScri
 - **3.293.889 byte**.
 - SHA-256 `9b4423076d2ccf932742f9add0d8fa463e06169ac4d406b815965359532dad6e`.
 - Manifest candidato aggiornato; HTML precedenti e release ufficiale preservati. PR #92 da mantenere in bozza fino al collaudo manuale.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B2).** Gli HTML citati in questo documento sono recuperabili nel commit storico; il testo originale rimane invariato.
+
+- [MioCiv_RICERCA02_PRODUZIONE_COSTRUZIONE_CANDIDATO_2026-11-24.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/ModularizzazioneFase5/dist/MioCiv_RICERCA02_PRODUZIONE_COSTRUZIONE_CANDIDATO_2026-11-24.html)

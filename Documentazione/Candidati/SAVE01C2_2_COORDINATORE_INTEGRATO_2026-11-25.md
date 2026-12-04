@@ -119,3 +119,10 @@ e propagare il lease; nessun nuovo backend può essere inserito implicitamente
 nelle API sincrone. Il controllo delle albe conserva l'ordine dei motori originale.
 
 Nessun merge in main; PR #95 mantenuta in bozza.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B2).** Gli HTML citati in questo documento sono recuperabili nel commit storico; il testo originale rimane invariato.
+
+- [MioCiv_SAVE01C2_2_COORDINATORE_CANDIDATO_2026-11-25.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/ModularizzazioneFase5/dist/MioCiv_SAVE01C2_2_COORDINATORE_CANDIDATO_2026-11-25.html)

@@ -29,3 +29,10 @@ Il file pubblicato e il file locale collaudato hanno lo stesso SHA Git.
 - Compatibilita con autentici vecchi salvataggi personalizzati, test di import Atlante e confronto 1:1 di intere partite VBA ancora da fare.
 
 **Non promuovere a versione ufficiale.** Game v1.61 e Atlas v3.1 invariati.
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_LePrimeLune_v1_62_52_Competenza_Senza_Doppio_Conteggio_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_52_Competenza_Senza_Doppio_Conteggio_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_53_Correzioni_Ricambio_Salvataggi_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_53_Correzioni_Ricambio_Salvataggi_CANDIDATO.html)

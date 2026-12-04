@@ -37,3 +37,10 @@ Build canonica, `--strict-release --check` e integrità/riproducibilità dei **2
 **3.533.371 byte**, SHA-256 `899237afda5c0199f054c6e5d0f68f8a2b22234b018ec40708209977afb2c1f0`.
 
 Il manifest Fase 5 identifica questa candidata; release ufficiale, manifest alla radice e HTML precedenti sono preservati. Commit e collegamento della PR sono riportati nella consegna. Il collaudo manuale resta all'utente; nessuna promozione automatica.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B2).** Gli HTML citati in questo documento sono recuperabili nel commit storico; il testo originale rimane invariato.
+
+- [MioCiv_MIGRAZIONE01_TRASFERIMENTI_CANDIDATO_2026-11-26.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/ModularizzazioneFase5/dist/MioCiv_MIGRAZIONE01_TRASFERIMENTI_CANDIDATO_2026-11-26.html)

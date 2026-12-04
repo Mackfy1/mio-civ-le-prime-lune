@@ -94,3 +94,13 @@ Per rollback, usare la precedente coppia candidata **Atlante v5.7 / Gioco v1.62.
 Dopo la consegna delle candidate **Atlante v5.8 e Gioco v1.62.20**, l'utente ha comunicato **«ok funziona»** in risposta alla prova manuale proposta sui nuovi effetti demografici. Registrato come **riscontro manuale positivo dell'utente** sull'incremento; la risposta non specifica i valori misurati di ogni coorte, né documenta separatamente F5, salvataggi personalizzati, importazioni storiche o casi limite. Non attribuire automaticamente a questi sottotest lo stato “verificato manualmente”.
 
 Restano validi i **62/62 controlli automatici isolati** documentati nel presente rapporto. La coppia v5.8/v1.62.20 resta **CANDIDATA**, non promossa. Nessuna modifica alle versioni ufficiali (Gioco v1.61, Atlante v3.1), a `MANIFEST.json` o a `STATO_PROGETTO.md`.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v5_7_Regionale_Riserve_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_7_Regionale_Riserve_CANDIDATO.html)
+- [MioCiv_Atlante_v5_8_Demografia_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_8_Demografia_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_19_Regionale_Riserve_Atlante_v5_7_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_19_Regionale_Riserve_Atlante_v5_7_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_20_Demografia_Atlante_v5_8_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_20_Demografia_Atlante_v5_8_CANDIDATO.html)

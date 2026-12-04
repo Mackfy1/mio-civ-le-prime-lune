@@ -59,3 +59,10 @@ HTML candidato completo: `ModularizzazioneFase5/dist/MioCiv_RICERCA02_EVAPORAZIO
 Dimensione e SHA-256 sono riportati in `ModularizzazioneFase5/manifest.json` e nella nota d'identità aggiunta al termine della compilazione finale. Conservate le versioni precedenti.
 
 **Identità finale verificata:** 3268271 byte; SHA-256 `a33aa5dce51d263c0199f47689b236ec531bfa538f4dd75029b244ca060db335`.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B2).** Gli HTML citati in questo documento sono recuperabili nel commit storico; il testo originale rimane invariato.
+
+- [MioCiv_RICERCA02_EVAPORAZIONE_SALE_CANDIDATO_2026-11-24.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/ModularizzazioneFase5/dist/MioCiv_RICERCA02_EVAPORAZIONE_SALE_CANDIDATO_2026-11-24.html)

@@ -27,3 +27,10 @@ Mancano ancora prove naturali complete dei rami affumicatura, salatura, fermenta
 
 ## Regola di rilascio
 Nessuna promozione su main se la build della branch, i contratti reali e la regressione browser non passano. La Fase 5 precedente resta reperibile in Git e il prodotto per il giocatore rimane un unico HTML standalone.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Conservazione_Alimentare_CORRETTO_CANDIDATO_2026-11-03.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_Conservazione_Alimentare_CORRETTO_CANDIDATO_2026-11-03.html)

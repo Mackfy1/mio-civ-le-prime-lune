@@ -18,3 +18,10 @@ Le due suite salatura precedenti sono state adeguate ai nuovi identificativi, ma
 HTML aggiornato: `ModularizzazioneFase5/dist/MioCiv_RICERCA02_SALATURA_CANDIDATO_2026-11-05.html`.
 
 Dimensione **3.243.332 byte**; SHA-256 `f8b506c21b51f6ef5c75d5d8256dd8d7082cde356b8d33c9ecd7212668e69589`. Manifest candidato aggiornato. `main` e release ufficiale invariati.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B2).** Gli HTML citati in questo documento sono recuperabili nel commit storico; il testo originale rimane invariato.
+
+- [MioCiv_RICERCA02_SALATURA_CANDIDATO_2026-11-05.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/ModularizzazioneFase5/dist/MioCiv_RICERCA02_SALATURA_CANDIDATO_2026-11-05.html)

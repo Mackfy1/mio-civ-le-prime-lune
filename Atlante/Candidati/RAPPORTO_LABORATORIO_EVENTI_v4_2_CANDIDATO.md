@@ -52,3 +52,13 @@ La separazione del formato laboratorio è transitoria, non l'architettura finale
 Prima di abilitare le operazioni in partita: introdurre attivazione controllata, collision check con ID nativi, ledger persistente con identificatori di occorrenza, applicazione atomica/seriale di azioni e test di rollback. Solo allora si potrà dimostrare che una scelta ha eseguito le conseguenze una volta sola anche attraverso chiusura/ripresa.
 
 **Ritorno immediato:** riaprire Atlante v4.1 e Gioco v1.62.2 candidati, senza alterare alcun ufficiale.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v4_1_Contratti_Anteprima_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v4_1_Contratti_Anteprima_CANDIDATO.html)
+- [MioCiv_Atlante_v4_2_Laboratorio_Eventi_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v4_2_Laboratorio_Eventi_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_2_Dispatcher_Unico_Atlante_v4_1_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_2_Dispatcher_Unico_Atlante_v4_1_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_3_Laboratorio_Atlante_v4_2_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_3_Laboratorio_Atlante_v4_2_CANDIDATO.html)

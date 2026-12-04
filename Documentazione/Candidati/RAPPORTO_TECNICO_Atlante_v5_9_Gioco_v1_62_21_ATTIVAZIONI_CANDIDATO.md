@@ -53,3 +53,13 @@ La variante **non è certificata per l'uso con partite importanti** senza test m
 Su copia di partita: nell'Atlante importare il JSON dimostrativo, verificare `La cura delle braci` (100%, intervallo 3) e la configurazione di `Il patto delle tre assemblee` (75%, massimo 3). Esportare il JSON, importarlo nel Gioco, attivare gli eventi nuovi. Proseguire e verificare che nessuna cronaca ricorrente compaia due volte nella stessa alba. Alla decisione pendente, premere F5, risolvere una sola volta, premere di nuovo F5 e verificare assenza di doppia applicazione. Controllare che una seconda occorrenza non sostituisca la scelta storica precedente.
 
 **Rollback:** tornare alla coppia v5.8/v1.62.20 e relativo catalogo 2.5. Nessuna modifica alle versioni ufficiali v1.61/v3.1, a `STATO_PROGETTO.md` o `MANIFEST.json`.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v5_8_Demografia_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_8_Demografia_CANDIDATO.html)
+- [MioCiv_Atlante_v5_9_Attivazioni_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_9_Attivazioni_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_20_Demografia_Atlante_v5_8_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_20_Demografia_Atlante_v5_8_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_21_Attivazioni_Atlante_v5_9_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_21_Attivazioni_Atlante_v5_9_CANDIDATO.html)

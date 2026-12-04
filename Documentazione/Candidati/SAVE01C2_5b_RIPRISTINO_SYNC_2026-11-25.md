@@ -22,3 +22,10 @@ dist/MioCiv_SAVE01C2_5b_RIPRISTINO_SYNC_CANDIDATO_2026-11-25.html, 3436512 byte,
 - C.2.6 deve integrare la modalità revisioned con il backend autorevole della partita, la migrazione, la riconciliazione della sessione/adattatore, il recupero esplicito da current corrotto e l'export del dato autorevole. Non interpretare la scomparsa di IDB come nuova partita. 
 - I dati di journal precedenti possono contenere i payload integrali: compressione e politica di conservazione future. Nessuna certificazione di crash hardware, quota realmente esaurita, altri browser o versioni non cooperative.
 - Il controllo build completo e i test cumulativi sono demandati alla pipeline. Nessun merge in main.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B2).** Gli HTML citati in questo documento sono recuperabili nel commit storico; il testo originale rimane invariato.
+
+- [MioCiv_SAVE01C2_5b_RIPRISTINO_SYNC_CANDIDATO_2026-11-25.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/ModularizzazioneFase5/dist/MioCiv_SAVE01C2_5b_RIPRISTINO_SYNC_CANDIDATO_2026-11-25.html)

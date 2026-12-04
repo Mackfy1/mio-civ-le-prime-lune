@@ -73,3 +73,10 @@ Nessuna anomalia bloccante nei controlli mirati. Collaudo visivo manuale e certi
 `ModularizzazioneFase5/dist/MioCiv_UI01_P04_5_FINAL_POLISH_01_CANDIDATO.html`: **3906405 byte**, SHA-256 **`bd34083dbfeaa3b7b086fc0581f0aa754e8113c2e6cd7d326866bdf7ceaeeb21`**.
 
 P04.5 precedente preservata: 3894286 byte, SHA-256 `33ca749245acff1291ccd1df9ddf1aa2a9246ef9416b0d5d414ef7f23aa9f6ed`. Pubblicazione sul solo ramo candidato senza [cert-full]; main invariato.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B2).** Gli HTML citati in questo documento sono recuperabili nel commit storico; il testo originale rimane invariato.
+
+- [MioCiv_UI01_P04_5_FINAL_POLISH_01_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/ModularizzazioneFase5/dist/MioCiv_UI01_P04_5_FINAL_POLISH_01_CANDIDATO.html)

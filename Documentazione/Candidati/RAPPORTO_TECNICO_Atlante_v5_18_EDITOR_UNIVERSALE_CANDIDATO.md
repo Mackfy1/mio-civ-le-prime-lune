@@ -37,3 +37,11 @@ Non modificati `MANIFEST.json`, `STATO_PROGETTO.md`, il Gioco o i cataloghi uffi
 
 ## Prove manuali raccomandate
 Aprire v5.18 e controllare subito la schermata editor; cercare un evento, scegliere il filtro, modificare un testo nativo, aggiungere decisione e cronaca, salvare, premere F5, esportare JSON; importare nel Gioco v1.62.29 e verificare scelta/ledger senza doppio effetto. Verificare il recupero di un reale archivio locale v517.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v5_17_Insediamenti_Migrazioni_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_17_Insediamenti_Migrazioni_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_29_Insediamenti_Atlante_v5_17_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_29_Insediamenti_Atlante_v5_17_CANDIDATO.html)

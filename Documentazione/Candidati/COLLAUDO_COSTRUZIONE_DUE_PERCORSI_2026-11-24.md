@@ -40,3 +40,11 @@ Nessuna simulazione naturale lunga, suite cumulativa o certificazione finale di 
 - SHA-256: `26dfb41f9f304b6fffa76a71f200b9503733375661a4e7ff4bee1f2a6673f8c2`.
 - Catalogo preservato: **95 eventi**, **71 tecnologie** (file del catalogo non modificati).
 - Distribuzione ufficiale e manifest ufficiale invariati; HTML candidati precedenti conservati.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B2).** Gli HTML citati in questo documento sono recuperabili nel commit storico; il testo originale rimane invariato.
+
+- [MioCiv_RICERCA02_COSTRUZIONE_DUE_PERCORSI_CANDIDATO_2026-11-24.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/ModularizzazioneFase5/dist/MioCiv_RICERCA02_COSTRUZIONE_DUE_PERCORSI_CANDIDATO_2026-11-24.html)
+- [MioCiv_RICERCA02_DIRETTIVE_UI_CANDIDATO_2026-11-24.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/ModularizzazioneFase5/dist/MioCiv_RICERCA02_DIRETTIVE_UI_CANDIDATO_2026-11-24.html)

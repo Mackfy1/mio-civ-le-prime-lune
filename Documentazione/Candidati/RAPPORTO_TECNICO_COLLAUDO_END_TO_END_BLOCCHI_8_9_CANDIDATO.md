@@ -29,3 +29,11 @@ Attenzione: `localStorage` garantisce qui la scrittura sulla singola scheda, non
 
 ## Rollback
 Le candidate Gioco v1.62.34 e Atlante v5.24 restano immutate. Per tornare indietro usare Gioco v1.62.33 (con errore temporale documentato) e Atlante v5.24 oppure la coppia v1.62.32/v5.23. Esportare prima il progetto Atlante poiché le chiavi di salvataggio cambiano tra versioni. Non promuovere ad ufficiale senza collaudo browser reale e approvazione.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v5_24_Lavoro_Produzione_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_24_Lavoro_Produzione_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_34_Collaudo_Alba_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_34_Collaudo_Alba_CANDIDATO.html)

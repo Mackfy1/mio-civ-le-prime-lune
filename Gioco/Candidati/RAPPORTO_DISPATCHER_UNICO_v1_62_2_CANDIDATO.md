@@ -51,3 +51,12 @@ Aprire l'Atlante v4.1 (invariato) e il **nuovo gioco v1.62.2**. Importare il JSO
 ## Aggiornamento prova manuale — 19 ottobre 2026
 
 **Riscontro del giocatore sulla candidata v1.62.2:** gli eventi «La Prima Voce» e «L’Uno e i Molti» **compaiono correttamente**. Registrato come test positivo per la **visualizzazione dei due eventi**. La risposta non distingue lo stato prima/dopo delle conseguenze né fornisce misure di effetti applicati una volta sola; **non costituisce prova quantitativa dell'idempotenza o della corretta nutrizione**. Nessuna promozione alle versioni ufficiali.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v4_1_Contratti_Anteprima_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v4_1_Contratti_Anteprima_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_1_Contratti_Atlante_v4_1_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_1_Contratti_Atlante_v4_1_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_2_Dispatcher_Unico_Atlante_v4_1_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_2_Dispatcher_Unico_Atlante_v4_1_CANDIDATO.html)

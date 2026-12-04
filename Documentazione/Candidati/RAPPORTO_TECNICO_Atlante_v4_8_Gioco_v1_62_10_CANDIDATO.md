@@ -116,3 +116,11 @@ Non modificati `Gioco/MioCiv_LePrimeLune_v1_61_Coorti_Nutrizione_Tradizioni_Atla
 L'utente dichiara esplicitamente che **tutti e sei i test manuali** elencati nella sezione 5, relativi alla coppia candidata **Atlante v4.8 / Gioco v1.62.10**, sono **superati**. Registrazione della dichiarazione dell'utente, senza log granulari aggiuntivi: questa conferma non sostituisce i controlli tecnici isolati della sezione 4 e **non equivale a una regressione completa del gioco**. I rischi e limiti della sezione 6 permangono.
 
 **Conseguenza:** la coppia v4.8/v1.62.10 è base candidata manualmente confermata per il successivo intervento. **Nessuna promozione**: gli ufficiali restano **Gioco v1.61 / Atlante v3.1**; `MANIFEST.json` e `Documentazione/STATO_PROGETTO.md` rimangono invariati.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v4_8_Avviso_Inverno_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v4_8_Avviso_Inverno_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_10_Avviso_Inverno_Atlante_v4_8_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_10_Avviso_Inverno_Atlante_v4_8_CANDIDATO.html)

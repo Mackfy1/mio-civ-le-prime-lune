@@ -51,3 +51,11 @@ Data: 20 ottobre 2026. Stato: candidate NON collaudate, nessuna promozione.
 L'obiettivo di completamento esaustivo di tutte le 11 schede NON è raggiunto. Serve un audit dei rami restanti e la verifica di quali ulteriori leve siano sicure; non si deve spacciare la sola apertura di un editor per integrazione.
 Rischi prioritari: import/export con campi nuovi, validatore di vecchi cataloghi, assenza di doppia applicazione, compatibilità della percentuale 0 con lo storico, coorti e riserve tra stagioni.
 Famiglie successive: predatori, spedizioni, ritorni, origini, segnali. Nessun HTML ufficiale, MANIFEST o STATO_PROGETTO sovrascritto.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v5_58_Garanzia_Riserve_B14B12C_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_58_Garanzia_Riserve_B14B12C_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_95_Garanzia_Riserve_B14B12C_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_95_Garanzia_Riserve_B14B12C_CANDIDATO.html)

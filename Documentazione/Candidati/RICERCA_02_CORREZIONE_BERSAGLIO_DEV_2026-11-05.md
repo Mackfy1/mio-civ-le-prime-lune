@@ -16,3 +16,10 @@ Eseguiti soltanto:
 Nessuna simulazione lunga o suite cumulativa. Non è una nuova certificazione della progressione naturale.
 
 HTML aggiornato: `ModularizzazioneFase5/dist/MioCiv_RICERCA02_SALATURA_CANDIDATO_2026-11-05.html`, **3.239.901 byte**, SHA-256 `1fdb499861441104a18f7e9aeca81ce1dd9bf698bed9b54a7eee723ecb4f64f0`. Il rapporto RICERCA-02 precedente descrive la build prima di questa correzione DEV.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B2).** Gli HTML citati in questo documento sono recuperabili nel commit storico; il testo originale rimane invariato.
+
+- [MioCiv_RICERCA02_SALATURA_CANDIDATO_2026-11-05.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/ModularizzazioneFase5/dist/MioCiv_RICERCA02_SALATURA_CANDIDATO_2026-11-05.html)

@@ -34,3 +34,11 @@ La logica dei trigger sociali (tempi, eleggibilità, contesti) non è stata anco
 
 ## Collaudi e rilascio
 **Nessun nuovo test eseguito su 1.62.94 / 5.57**; 76 PASS storici solo su 1.62.88 / 5.51. Nessuna promozione ufficiale. `MANIFEST.json`, `STATO_PROGETTO.md` e HTML ufficiali invariati. Rollback al paio di candidate 1.62.93 / 5.56.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v5_57_Sociali_Regole_B14B12B_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_57_Sociali_Regole_B14B12B_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_94_Sociali_Regole_B14B12B_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_94_Sociali_Regole_B14B12B_CANDIDATO.html)

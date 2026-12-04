@@ -156,3 +156,11 @@ I test di cui sopra verificano **compatibilità strutturale e logica isolata**, 
 **Nuova candidata v3.6: pubblicata per verifica, non sostituisce la v3.1.**
 
 Per promuoverla serve almeno una sessione browser di regressione su schede rappresentative per ogni percorso (social, predatori, guida, spedizioni, ritorno, cronache, origini, segnali) e test riproducibili delle scelte/rami che incidono sullo stato del gioco. Le proposte che necessitano modifiche al motore vanno trattate in una versione distinta e autorizzata, non dentro questa candidata editoriale.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v3_5_Sociali_Gruppo3_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v3_5_Sociali_Gruppo3_CANDIDATO.html)
+- [MioCiv_Atlante_v3_6_Audit_Completo_43_Schede_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v3_6_Audit_Completo_43_Schede_CANDIDATO.html)

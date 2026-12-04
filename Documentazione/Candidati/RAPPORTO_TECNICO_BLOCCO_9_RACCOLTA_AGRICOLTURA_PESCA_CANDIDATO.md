@@ -46,3 +46,13 @@ La whitelist e l'editor guidato permettono di selezionare soglia, confronto e re
 
 ## Rollback
 Ripristinare Gioco v1.62.31 e Atlante v5.22 senza modificare gli ufficiali. Esportare prima il catalogo dall'Atlante v5.23, perché la v5.22 non legge automaticamente la nuova chiave `v523`. Nessuna promozione ufficiale senza approvazione e collaudo.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v5_22_Risorse_Ecologiche_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_22_Risorse_Ecologiche_CANDIDATO.html)
+- [MioCiv_Atlante_v5_23_Colture_Pesca_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_23_Colture_Pesca_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_31_Risorse_Ecologiche_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_31_Risorse_Ecologiche_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_32_Colture_Pesca_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_32_Colture_Pesca_CANDIDATO.html)

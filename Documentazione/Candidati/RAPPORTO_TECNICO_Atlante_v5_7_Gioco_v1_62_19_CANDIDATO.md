@@ -76,3 +76,11 @@ Dopo la consegna della coppia **Atlante v5.7 / Gioco v1.62.19**, l'utente ha ris
 **Portata della conferma:** non sono stati comunicati screenshot, misure di scorte prima/dopo per r1 e altri insediamenti, né conferme separate dell'esecuzione del test F5, dell'importazione di cataloghi storici reali o di casi limite con cibo protetto. Tali prove non possono essere considerate esaustivamente documentate sulla sola base del riscontro sintetico. Restano validi i **50 test automatici isolati** documentati sopra e i limiti dei test browser non automatizzati.
 
 **Nessuna promozione richiesta:** la coppia v5.7/v1.62.19 resta **CANDIDATA**. Gioco v1.61 e Atlante v3.1 restano ufficiali; `STATO_PROGETTO.md`, `MANIFEST.json` e i file ufficiali non sono modificati.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v5_7_Regionale_Riserve_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_7_Regionale_Riserve_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_19_Regionale_Riserve_Atlante_v5_7_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_19_Regionale_Riserve_Atlante_v5_7_CANDIDATO.html)

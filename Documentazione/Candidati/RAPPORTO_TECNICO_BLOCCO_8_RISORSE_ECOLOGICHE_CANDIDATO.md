@@ -49,3 +49,13 @@ Tornare alle candidate Gioco v1.62.30 e Atlante v5.21 sopra elencate, senza tocc
 
 ## Passo seguente
 Dopo verifica dell'interfaccia e partita: **Blocco 9 — Raccolta, agricoltura e pesca**.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v5_21_Ambiente_Clima_Stagioni_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_21_Ambiente_Clima_Stagioni_CANDIDATO.html)
+- [MioCiv_Atlante_v5_22_Risorse_Ecologiche_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_22_Risorse_Ecologiche_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_30_Ambiente_Clima_Stagioni_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_30_Ambiente_Clima_Stagioni_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_31_Risorse_Ecologiche_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_31_Risorse_Ecologiche_CANDIDATO.html)

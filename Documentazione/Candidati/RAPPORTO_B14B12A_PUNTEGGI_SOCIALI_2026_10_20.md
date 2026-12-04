@@ -21,3 +21,11 @@ Questo sottoblocco aggiunge controlli di punteggio a tre eventi, **non completa 
 Il comando GitHub create_file è stato eseguito con successo per entrambi gli HTML. Non è stato eseguito un collaudo browser, né verifica sintattica della nuova coppia; i precedenti 76 PASS valgono soltanto per Gioco v1.62.88 / Atlante v5.51. Non promuovere.
 
 File ufficiali, MANIFEST.json, STATO_PROGETTO.md invariati. Rollback: v1.62.92 / v5.55 (a loro volta non collaudate).
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v5_56_Sociali_Punteggi_B14B12A_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_56_Sociali_Punteggi_B14B12A_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_93_Sociali_Punteggi_B14B12A_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_93_Sociali_Punteggi_B14B12A_CANDIDATO.html)

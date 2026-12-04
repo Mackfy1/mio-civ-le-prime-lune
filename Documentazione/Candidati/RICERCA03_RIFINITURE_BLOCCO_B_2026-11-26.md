@@ -22,3 +22,10 @@ Output: `ModularizzazioneFase5/dist/MioCiv_RICERCA03_RIFINITURE_B_CANDIDATO_2026
 - SHA-256: `d21e1555aef2ce9388946c571af53f13c7b8642bf5ad8740728a0c2c2e3bc25e`
 - Catalogo invariato: 99 eventi, 71 tecnologie; 282 frammenti e sei dipendenze incorporate.
 - Nessuna modifica a TechnologyEngine, alle formule del motore, alla persistenza, al builder Python o alle configurazioni dei workflow.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B2).** Gli HTML citati in questo documento sono recuperabili nel commit storico; il testo originale rimane invariato.
+
+- [MioCiv_RICERCA03_RIFINITURE_B_CANDIDATO_2026-11-26.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/ModularizzazioneFase5/dist/MioCiv_RICERCA03_RIFINITURE_B_CANDIDATO_2026-11-26.html)

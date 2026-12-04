@@ -71,3 +71,13 @@ I controlli isolati non certificano un collaudo end-to-end.
 - `Documentazione/Candidati/RAPPORTO_TECNICO_Atlante_v5_11_Gioco_v1_62_23_CONDIZIONI_CANDIDATO.md`
 
 **Rollback:** utilizzare la coppia candidata v5.10/v1.62.22 e il relativo catalogo 2.7, previa copia dei salvataggi. Versioni ufficiali Gioco v1.61 / Atlante v3.1, `STATO_PROGETTO.md`, `MANIFEST.json` e candidate precedenti non modificate.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v5_10_Conciliazione_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_10_Conciliazione_CANDIDATO.html)
+- [MioCiv_Atlante_v5_11_Condizioni_Guidate_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_11_Condizioni_Guidate_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_22_Conciliazione_Atlante_v5_10_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_22_Conciliazione_Atlante_v5_10_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_23_Condizioni_Atlante_v5_11_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_23_Condizioni_Atlante_v5_11_CANDIDATO.html)

@@ -40,3 +40,11 @@ Rollback alla coppia v5.14 / v1.62.26, eseguendo prima backup della partita.
 **6 controlli sul validatore reale del catalogo** `UnifiedCatalogRules44.clean`: baseline 3.2 da 16 eventi accettata, demo 3.2 da 50 eventi accettata, demo storico 3.1 da 45 eventi migrato, effetti lavoro/salute/società presenti dopo migrazione, specie inventata rifiutata, parametro nascosto non consentito rifiutato. Tutti PASS.
 
 **Totale di questo blocco: 51 controlli preliminari + 10 prove runtime isolate + 6 verifiche del catalogo = 67 controlli positivi.** Restano espressamente NON eseguiti il caricamento in browser reale, il click dell'editor, la simulazione completa attraverso più albe, test di salvataggi personali e ripresa F5, l'anti-doppia attivazione in due schede concorrenti. Il risultato non costituisce promozione ufficiale.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v5_14_Lavoro_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_14_Lavoro_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_26_Lavoro_Atlante_v5_14_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_26_Lavoro_Atlante_v5_14_CANDIDATO.html)

@@ -1,0 +1,193 @@
+{
+  "start": "4cd56644f21e1977621b7aa004eb55fe634da5f8",
+  "branches_deleted": [
+    {
+      "branch": "candidate/conservazione-alimentare-20261103",
+      "sha": "f6cd71d2db10005aee9fb87893792850643e6db4"
+    },
+    {
+      "branch": "ci/pipeline-permanente-20261024",
+      "sha": "92be3c30b3f5a59f497cf10d3974bc3ff08e1aa7"
+    },
+    {
+      "branch": "docs/fase5-protocollo-copilot-offline-20261102",
+      "sha": "93a4f6bb14da94ca716175cf23567f9f2f0b016e"
+    },
+    {
+      "branch": "feat/atlante-conoscenze-filtro-archivio-20261024",
+      "sha": "ed90d7c0a0d655777a7dbb8fdc192fdb89dd441e"
+    },
+    {
+      "branch": "feature/atlante-catalogo-tecnologie-20261024",
+      "sha": "40f0d916408467a4bd7785dd986f12d0d28f5408"
+    },
+    {
+      "branch": "feature/atlante-eventi-associati-tecnologie-20261025",
+      "sha": "696d0dd38a626b0a5797da49dfdd2809bf782150"
+    },
+    {
+      "branch": "feature/catalogo-future-abitazioni-20261025",
+      "sha": "2fa042883592291ad6be09341a6428ff3dcf519e"
+    },
+    {
+      "branch": "feature/certificazione-tecnologie-integrata-20261025",
+      "sha": "431e010e4445001a907ad8e6e31ddddc4065ea7d"
+    },
+    {
+      "branch": "feature/cucitura-diffusione-organica-20261024",
+      "sha": "321849a2522430c58a89aa70173acaafe3627440"
+    },
+    {
+      "branch": "feature/environment-engine-fase-a-20261028",
+      "sha": "b58ab3b68f55082b5d358d68029ad5c3897c31b8"
+    },
+    {
+      "branch": "feature/esposizione-freddo-persistente-20261025",
+      "sha": "6e5d9608b1f78b723c919586235e1c77e22ac1eb"
+    },
+    {
+      "branch": "feature/eventi-cucitura-primi-due-20261024",
+      "sha": "46ac7913c0699b14050459f2123a6c60c7e48060"
+    },
+    {
+      "branch": "feature/eventi-cucitura-progressione-20261025",
+      "sha": "8837521ff9512b140966346f0022e2d5120d3715"
+    },
+    {
+      "branch": "feature/eventi-prime-abitazioni-20261025",
+      "sha": "b1998d77f0d14f3c1a267d1e8e69702fd8ad3585"
+    },
+    {
+      "branch": "feature/indumenti-materiali-animali-20261024",
+      "sha": "938aa49964e7f685a033603fc38f83052105f4bf"
+    },
+    {
+      "branch": "feature/indumenti-priorita-coorti-20261024",
+      "sha": "0418f3cff64697b8876542eecafea29d71920f89"
+    },
+    {
+      "branch": "feature/motore-tecnologico-autorizzazione-20261025",
+      "sha": "5a2506d13e4cc3298e797d67d8207e75de28413a"
+    },
+    {
+      "branch": "feature/pilota-cucitura-pelli-20261024",
+      "sha": "ca8206fe2e2fb12da9551c14af62c7d3d0e0fc4b"
+    },
+    {
+      "branch": "feature/priorita-artigianato-gerarchiche-20261025",
+      "sha": "b9c741e14b8e70037cae8fbda5da148bb76eeb14"
+    },
+    {
+      "branch": "feature/ripari-durevoli-recupero-20261025",
+      "sha": "179291240c5296d5ea8f6032e0f7b17cef11af6c"
+    },
+    {
+      "branch": "feature/ripari-emergenza-vegetazione-20261025",
+      "sha": "04cb7b5773bdd49d1cf34a915e366e2fecf20728"
+    },
+    {
+      "branch": "feature/sincronizza-catalogo-tecnologie-20261025",
+      "sha": "1c9ded38b3d2e06f8606fb4e9932815f3b1cc2d2"
+    },
+    {
+      "branch": "feature/smontaggio-lavoro-comune-20261026",
+      "sha": "312dcc3072cb42e64ed9023c8965cd213cdd86ea"
+    },
+    {
+      "branch": "feature/testi-narrativi-pelli-ripari-20261025",
+      "sha": "5d08f8a1a8e8062c8799876a164bb1585a76c83b"
+    },
+    {
+      "branch": "fix/atlante-solo-presentazione-20261024",
+      "sha": "f8e83645386c78d00d28fcc0cf7158cd541ec11d"
+    },
+    {
+      "branch": "fix/atlante-tecnologie-layout-wide-20261024",
+      "sha": "2d55c259876b9d4b1fd1beac8aab49e1f603fa6f"
+    },
+    {
+      "branch": "fix/atlante-tecnologie-tema-coerente-20261024",
+      "sha": "508caa54b8e71faf7675f0236744582bfb4dcf6e"
+    },
+    {
+      "branch": "fix/catalogo-eventi-integrato-test-100-albe",
+      "sha": "ae99a434db43055f4604ffbd43cb189a30d5367e"
+    },
+    {
+      "branch": "fix/ci-scenari-dev-95-eventi",
+      "sha": "61a180e94742225708e43b104c8945bdfc3c04a0"
+    },
+    {
+      "branch": "fix/event-reader-dispatch-v1-6",
+      "sha": "16cc372edc27041ec3263dc82efb361d45580707"
+    },
+    {
+      "branch": "fix/immanicatura-prerequisiti-20261024",
+      "sha": "e881389b734e2aec7a49b80d0b4d3a7e30103761"
+    },
+    {
+      "branch": "fix/import-tecnologie-implementate-20261026",
+      "sha": "1d465c7664a7af23bc35365dd2b6eaa2f43ec45c"
+    },
+    {
+      "branch": "fix/menu-iniziale-css-20261028",
+      "sha": "31da2ed5395d4dc0e340aab67a1227eb17d3f516"
+    },
+    {
+      "branch": "fix/postmerge-artifact-path-20261024",
+      "sha": "2c271658886657fc0f33a095cfb559bd4b5de34a"
+    },
+    {
+      "branch": "fix/remove-tech-reset-20261024",
+      "sha": "f0aac506112023684579bbd86c43cf586872f2ec"
+    },
+    {
+      "branch": "fix/seed-policy-event-unlock-20261028",
+      "sha": "2f59ff62b1d49478c09fc293465354a187342736"
+    },
+    {
+      "branch": "fix/tecnologie-integrate-atlante-20261024",
+      "sha": "62f548fb197ccce3ed870ebfebda0ae9f027a401"
+    },
+    {
+      "branch": "fix/testi-narrativi-cucitura-20261024",
+      "sha": "e810ed45424bce5348c73403484ee48f7d5d22d2"
+    },
+    {
+      "branch": "sviluppo/pulizia-strutturale-fase5",
+      "sha": "662b67c1adc0d19ca9b72d6933621d70daecd1c0"
+    },
+    {
+      "branch": "sviluppo/step12-cucitura-pulizia",
+      "sha": "95b04e29b23bf9477e8c5aae043eb8e3a0ebccc3"
+    }
+  ],
+  "branches_retained": [],
+  "artifacts_deleted": [],
+  "artifacts_retained": [
+    {
+      "id": 12387198360,
+      "name": "miociv-studio-pulito-html",
+      "bytes": 871784,
+      "digest": "sha256:2e3be06821e478baf867d6c1825249ad069c5f34ca257e2286162765acc9e9ce",
+      "run": 39688169384,
+      "head_sha": "b8f5b9fc35865140d4280c156135f7944025ffe6",
+      "survivor": 12387865039,
+      "survivor_expiry": "2027-01-19T22:40:23Z",
+      "reason": "member not in reachable Git: MioCiv_Gioco_Modulare_CANDIDATO.html"
+    },
+    {
+      "id": 12386303225,
+      "name": "miociv-studio-pulito-html",
+      "bytes": 871870,
+      "digest": "sha256:b625446940721a78546cbe8dae3a06b654a5e1873c59352cdd715785e043bba6",
+      "run": 39687849560,
+      "head_sha": "81e21a67922462af033c9548853cc35a3b070077",
+      "survivor": 12386499283,
+      "survivor_expiry": "2027-01-19T22:37:42Z",
+      "reason": "member not in reachable Git: MioCiv_Atlante_Modulare_CANDIDATO.html"
+    }
+  ],
+  "branch_push_status": 0,
+  "branch_push_message": "To https://github.com/Mackfy1/mio-civ-le-prime-lune\n - [deleted]           candidate/conservazione-alimentare-20261103\n - [deleted]           ci/pipeline-permanente-20261024\n - [deleted]           docs/fase5-protocollo-copilot-offline-20261102\n - [deleted]           feat/atlante-conoscenze-filtro-archivio-20261024\n - [deleted]           feature/atlante-catalogo-tecnologie-20261024\n - [deleted]           feature/atlante-eventi-associati-tecnologie-20261025\n - [deleted]           feature/catalogo-future-abitazioni-20261025\n - [deleted]           feature/certificazione-tecnologie-integrata-20261025\n - [deleted]           feature/cucitura-diffusione-organica-20261024\n - [deleted]           feature/environment-engine-fase-a-20261028\n - [deleted]           feature/esposizione-freddo-persistente-20261025\n - [deleted]           feature/eventi-cucitura-primi-due-20261024\n - [deleted]           feature/eventi-cucitura-progressione-20261025\n - [deleted]           feature/eventi-prime-abitazioni-20261025\n - [deleted]           feature/indumenti-materiali-animali-20261024\n - [deleted]           feature/indumenti-priorita-coorti-20261024\n - [deleted]           feature/motore-tecnologico-autorizzazione-20261025\n - [deleted]           feature/pilota-cucitura-pelli-20261024\n - [deleted]           feature/priorita-artigianato-gerarchiche-20261025\n - [deleted]           feature/ripari-durevoli-recupero-20261025\n - [deleted]           feature/ripari-emergenza-vegetazione-20261025\n - [deleted]           feature/sincronizza-catalogo-tecnologie-20261025\n - [deleted]           feature/smontaggio-lavoro-comune-20261026\n - [deleted]           feature/testi-narrativi-pelli-ripari-20261025\n - [deleted]           fix/atlante-solo-presentazione-20261024\n - [deleted]           fix/atlante-tecnologie-layout-wide-20261024\n - [deleted]           fix/atlante-tecnologie-tema-coerente-20261024\n - [deleted]           fix/catalogo-eventi-integrato-test-100-albe\n - [deleted]           fix/ci-scenari-dev-95-eventi\n - [deleted]           fix/event-reader-dispatch-v1-6\n - [deleted]           fix/immanicatura-prerequisiti-20261024\n - [deleted]           fix/import-tecnologie-implementate-20261026\n - [deleted]           fix/menu-iniziale-css-20261028\n - [deleted]           fix/postmerge-artifact-path-20261024\n - [deleted]           fix/remove-tech-reset-20261024\n - [deleted]           fix/seed-policy-event-unlock-20261028\n - [deleted]           fix/tecnologie-integrate-atlante-20261024\n - [deleted]           fix/testi-narrativi-cucitura-20261024\n - [deleted]           sviluppo/pulizia-strutturale-fase5\n - [deleted]           sviluppo/step12-cucitura-pulizia\n"
+}

@@ -64,3 +64,11 @@ I cinque file sono stati riletti dal branch `main` e i loro blob SHA sono stati 
 6. Nuova condizione `settlement.evidence` infilata in un catalogo 3.3 rifiutata.
 
 **Totale del blocco: 59 controlli preparatori + 6 prove sul validatore reale = 65 controlli positivi.** La parità dei contratti Gioco/Atlante e la presenza dei file sono ulteriori verifiche. Resta invariata l'assenza di collaudi nel browser, importazione reale, decisione/F5 e regressioni multi-alba; le candidate NON sono promosse.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v5_16_Spedizioni_Conoscenze_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_16_Spedizioni_Conoscenze_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_28_Spedizioni_Atlante_v5_16_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_28_Spedizioni_Atlante_v5_16_CANDIDATO.html)

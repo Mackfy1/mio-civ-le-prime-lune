@@ -111,3 +111,10 @@ Adeguati solo i test: attesa del coordinatore dopo change, riacquisizione della 
 Nessuna nuova campagna naturale locale, nessun collaudo IndexedDB o file:// ripetuto. I 720 giorni sono il limite originale mantenuto nel codice, non una nuova campagna da 720 albe certificata. Non è stata ripetuta localmente la suite cumulativa: GitHub Actions mantiene tutti i controlli e il suo URL/esito viene riportato nella PR e nella consegna. Le operazioni DEV/import/bridge residue della tabella restano volutamente sincrone.
 
 Nessun bilanciamento o formula cambiato per rendere possibile l'asincronia. Nessuna cancellazione di scritture confermate o riesecuzione dei motori nel recupero. **SAVE-01C.2.3c non avviato**, nessun merge in main; candidata soggetta a revisione.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B2).** Gli HTML citati in questo documento sono recuperabili nel commit storico; il testo originale rimane invariato.
+
+- [MioCiv_SAVE01C2_3b_CICLO_ORDINARIO_CANDIDATO_2026-11-25.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/ModularizzazioneFase5/dist/MioCiv_SAVE01C2_3b_CICLO_ORDINARIO_CANDIDATO_2026-11-25.html)

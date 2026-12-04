@@ -83,3 +83,10 @@ risolutore continua a significare che nessun effetto è stato applicato; dopo
 modifiche parziali il risolutore deve lanciare/rifiutare, come nel contratto precedente.
 
 PR #95 in bozza; nessun merge e nessun SAVE-01C.2.2 avviato.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B2).** Gli HTML citati in questo documento sono recuperabili nel commit storico; il testo originale rimane invariato.
+
+- [MioCiv_SAVE01B_PERSISTENZA_CANDIDATO_2026-11-25.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/ModularizzazioneFase5/dist/MioCiv_SAVE01B_PERSISTENZA_CANDIDATO_2026-11-25.html)

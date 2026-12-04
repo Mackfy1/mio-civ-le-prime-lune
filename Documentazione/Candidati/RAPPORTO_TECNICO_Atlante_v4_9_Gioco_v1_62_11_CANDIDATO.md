@@ -120,3 +120,11 @@ Nel ciclo giornaliero esiste anche `note('avvisi','FAME: CIBO DISPONIBILE MA PRO
 L'utente conferma esplicitamente l'esito positivo di **tutti e sei i test manuali** richiesti per la coppia **Atlante v4.9 / Gioco v1.62.11**, descritti alla sezione 6. La conferma viene registrata come **prove manuali riferite dall'utente**, senza inventare log granulari né trasformarle in test automatici o **regressione completa del gioco**. Restano valide le limitazioni della sezione 7.
 
 **Nessuna promozione ufficiale:** la coppia v4.9 / v1.62.11 è soltanto una candidata manualmente confermata, utilizzabile come base per la prossima candidata. Restano ufficiali **Gioco v1.61** e **Atlante v3.1**; `MANIFEST.json`, `Documentazione/STATO_PROGETTO.md` e gli HTML ufficiali sono invariati.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v4_9_Riserve_Protette_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v4_9_Riserve_Protette_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_11_Riserve_Protette_Atlante_v4_9_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_11_Riserve_Protette_Atlante_v4_9_CANDIDATO.html)

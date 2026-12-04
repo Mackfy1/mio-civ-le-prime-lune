@@ -21,3 +21,9 @@ La pratica sugli animali selvatici del VBA non e inclusa; generazioni equivalent
 
 ## Decisione
 Doppio conteggio della pratica durante la pianificazione risolto nella candidata, non promuovere a ufficiale.
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_LePrimeLune_v1_62_52_Competenza_Senza_Doppio_Conteggio_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_52_Competenza_Senza_Doppio_Conteggio_CANDIDATO.html)

@@ -65,3 +65,10 @@ Risultati **effettivi dai log di GitHub Actions**: 5 test superati su 5, nessun 
 5. Controllo disponibilità dei moduli essenziali di salvataggio, lavoro, tentativi diretti, nutrizione, eventi e slot: PASS.
 
 **Avvertenze:** la suite non ha forzato un esito positivo o negativo di avvicinamento diretto all'interno di un'alba; questi percorsi sono coperti dai precedenti test isolati del metodo reale, non da un test end-to-end in Chromium. La prova delle cinque albe non costituisce test esaustivo di 100 o 360 albe; non copre import di vecchi salvataggi reali, né la totalità delle vie dell'Atlante. La semplice presenza dei moduli non verifica tutte le loro funzioni. La candidata non è automaticamente ufficiale.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_LePrimeLune_v1_62_63_Coorti_Riserve_Integre_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_63_Coorti_Riserve_Integre_CANDIDATO.html)

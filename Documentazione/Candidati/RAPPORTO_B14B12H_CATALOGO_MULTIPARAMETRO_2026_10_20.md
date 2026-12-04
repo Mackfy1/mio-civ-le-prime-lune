@@ -29,3 +29,11 @@ Applicato identico intervento nei due HTML completi:
 
 ## Limiti e rischi ancora aperti
 Questa correzione è importante, ma NON certifica la parametrizzazione completa delle 11 schede. Rimangono da verificare sistematicamente il comportamento dei parametri nei motori nativi, gli editor, i percorsi import/export, le combinazioni simultanee, i dati legacy e gli eventi a fine finestra temporale. È richiesta una matrice per ogni proprietà con lettore, default, validatore e conseguenza effettiva. Non dichiarare lavoro concluso; non promuovere gli ufficiali prima di collaudo e approvazione. Rollback alle candidate v1.62.99/v5.62.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v5_63_Catalogo_Sociale_Multiparametro_B14B12H_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_63_Catalogo_Sociale_Multiparametro_B14B12H_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_100_Catalogo_Sociale_Multiparametro_B14B12H_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_100_Catalogo_Sociale_Multiparametro_B14B12H_CANDIDATO.html)

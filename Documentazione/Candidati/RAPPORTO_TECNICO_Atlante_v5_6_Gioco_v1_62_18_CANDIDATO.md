@@ -81,3 +81,12 @@ In seguito alla mini prova suggerita per la coppia **Atlante v5.6 / Gioco v1.62.
 **Limiti della conferma:** la risposta non fornisce valori misurati prima/dopo la decisione, una verifica separata di ogni passaggio import/export, né una dichiarazione esplicita sui risultati del test F5 e dell'assenza di duplicati. Non trasformiamo questa conferma sintetica in un'attestazione quantitativa di tutti i sottocasi; le verifiche non eseguite e i rischi elencati sopra rimangono aperti.
 
 **Stato del rilascio invariato:** coppia v5.6/v1.62.18 ancora **CANDIDATA**. Ufficiali Gioco v1.61 e Atlante v3.1 inalterati. Nessuna promozione, nessuna modifica a `STATO_PROGETTO.md` o `MANIFEST.json`.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v5_5_Condizioni_Risorse_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_5_Condizioni_Risorse_CANDIDATO.html)
+- [MioCiv_Atlante_v5_6_Effetti_Risorse_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_6_Effetti_Risorse_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_18_Effetti_Risorse_Atlante_v5_6_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_18_Effetti_Risorse_Atlante_v5_6_CANDIDATO.html)

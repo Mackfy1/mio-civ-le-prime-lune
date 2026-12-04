@@ -42,3 +42,11 @@ NON ESEGUITI: sintassi V8 di tutti gli script, Chromium, simulazioni delle 11 sc
 Il ramo food-rights assume l'ordine nativo delle quattro scelte per mostrare la conseguenza; l'ordine tecnico deve rimanere fisso. Un JSON malformato deve essere sempre rigettato dal validatore. Da verificare in browser che il testo dinamico sopravviva a tutte le varianti NativeSlots; testare l'effetto sulla coorte cacciatori, la riforma successiva, permessi WorkCustom, salvataggi e file di catalogo legacy. Nessuna modifica agli ufficiali o MANIFEST; eventuale rollback: Gioco v1.62.96/Atlante v5.59.
 
 Famiglie native successive: predatori, spedizioni, ritorni, origini, segnali.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v5_60_Sociali_Integrate_B14B12E_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_60_Sociali_Integrate_B14B12E_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_97_Sociali_Integrate_B14B12E_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_97_Sociali_Integrate_B14B12E_CANDIDATO.html)

@@ -60,3 +60,10 @@ Comandi: `node ModularizzazioneFase5/tools/test_ui01_p04_2_view.cjs`; `python Mo
 `ModularizzazioneFase5/dist/MioCiv_UI01_P04_3_FINAL_POLISH_01_CANDIDATO.html`: **3851869 byte**, SHA-256 **`ab511a696a62b55f294f893c8defbeee17bb0b4319ee13b84702c3ce1822d30d`**. Precedenti candidati conservati, lista parti invariata.
 
 Nessun difetto bloccante emerso nei controlli mirati. Resta l’approvazione manuale del giocatore, compresa leggibilità della composizione, stati effettivi della partita e direttiva Artigianato. Le fixture non attestano ogni possibile condizione della simulazione. Nessuna certificazione P04.3/P04, nessun intervento successivo anticipato. Main invariato.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B2).** Gli HTML citati in questo documento sono recuperabili nel commit storico; il testo originale rimane invariato.
+
+- [MioCiv_UI01_P04_3_FINAL_POLISH_01_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/ModularizzazioneFase5/dist/MioCiv_UI01_P04_3_FINAL_POLISH_01_CANDIDATO.html)

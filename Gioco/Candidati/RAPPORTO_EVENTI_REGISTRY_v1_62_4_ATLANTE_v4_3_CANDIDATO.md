@@ -71,3 +71,13 @@ L'utente ha confermato **«ok funziona»** dopo le istruzioni per il test pratic
 **Limite di evidenza:** il riscontro è sintetico, senza numeri prima/dopo né dettagli individuali sui passaggi. Non attribuire automaticamente una misura autonoma del +2 sul morale, una prova indipendente del ledger dopo refresh, né copertura dei casi d'errore in browser. Tali dettagli rimangono da documentare con una prova specifica prima della promozione. Nessun file ufficiale è stato modificato o approvato.
 
 **Passo architetturale consigliato:** progettare uno schema unificato versionato con definizioni native e registry nello stesso catalogo; consolidare le validazioni e gli ID stabili. Non duplicare l'esecuzione delle decisioni e mantenere un solo dispatcher.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v4_2_Laboratorio_Eventi_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v4_2_Laboratorio_Eventi_CANDIDATO.html)
+- [MioCiv_Atlante_v4_3_Laboratorio_Eventi_Eseguibili_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v4_3_Laboratorio_Eventi_Eseguibili_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_3_Laboratorio_Atlante_v4_2_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_3_Laboratorio_Atlante_v4_2_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_4_Registro_Eventi_Atlante_v4_3_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_4_Registro_Eventi_Atlante_v4_3_CANDIDATO.html)

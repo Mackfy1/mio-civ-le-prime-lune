@@ -93,3 +93,11 @@
 - Per massima sicurezza conservare un backup del progetto prima di aprire la nuova candidata. La migrazione automatica dei metadati non cancella i testi; tuttavia non è stata testata interattivamente su progetti storici reali.
 
 **Conclusione:** v3.4 resta **CANDIDATA**, senza nuova promozione, con 5/43 schede revisionate in dettaglio e nessuna modifica alle meccaniche. Prossimo gruppo: `memoria-scorte`, `primo-boccone` e altri sociali, poi schede non sociali. Prima di approvare la candidata occorre il controllo browser ed eventuali prove di partita. La versione ufficiale resta v3.1.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v3_3_Sociali_Gruppo1_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v3_3_Sociali_Gruppo1_CANDIDATO.html)
+- [MioCiv_Atlante_v3_4_Sociali_Gruppo2_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v3_4_Sociali_Gruppo2_CANDIDATO.html)

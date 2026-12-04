@@ -25,3 +25,10 @@ Nessuna simulazione naturale o suite cumulativa ripetuta. Collaudo estetico comp
 **3,326,996 byte** — SHA-256 `4961f7539719203fa3c8b7b547bb8e9be73bce407adb2f688a227ea5c03fab76`.
 
 Per il controllo manuale: Atlante → Tecnologie → Costruzione delle prime abitazioni → Eventi associati. Devono comparire nove riferimenti; «Un riparo che rimane» mostra il ruolo «Annuncio della scoperta già acquisita» e apre la scheda canonica.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B2).** Gli HTML citati in questo documento sono recuperabili nel commit storico; il testo originale rimane invariato.
+
+- [MioCiv_RICERCA03_PRIME_ABITAZIONI_CANDIDATO_2026-11-24.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/ModularizzazioneFase5/dist/MioCiv_RICERCA03_PRIME_ABITAZIONI_CANDIDATO_2026-11-24.html)

@@ -55,3 +55,11 @@
 3. Definire un dispatcher unico con `activation.mode='registry'` e `resolution.mode='registry'` solo per nuove famiglie migrabili, con registry esplicito e ledger idempotente; abilitare modalità native *oppure* registry, mai entrambe.
 4. Ampliare la gestione editoriale di condizioni, effetti, esiti narrativi, collegamenti e nuove schede con validazione condivisa e simulatore senza modificare il motore nativo.
 5. Migrare progressivamente i 43 eventi per famiglie e con test specifici.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v4_1_Contratti_Anteprima_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v4_1_Contratti_Anteprima_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_1_Contratti_Atlante_v4_1_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_1_Contratti_Atlante_v4_1_CANDIDATO.html)

@@ -35,3 +35,11 @@ Tutti i campi sono convalidati nei due `UnifiedCatalogRules44.clean`, aggiunti a
 
 ## Protezioni
 Nessuna promozione, `MANIFEST.json`, `STATO_PROGETTO.md` e file ufficiali intatti. Rollback: candidate precedenti 1.62.88/5.51. Una voce «scheda presente» **non** equivale a «parametri tutti configurabili».
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v5_55_Soglie_Native_B14B11F_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_55_Soglie_Native_B14B11F_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_92_Soglie_Native_B14B11F_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_92_Soglie_Native_B14B11F_CANDIDATO.html)

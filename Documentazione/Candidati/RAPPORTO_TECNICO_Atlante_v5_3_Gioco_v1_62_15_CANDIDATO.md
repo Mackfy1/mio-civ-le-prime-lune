@@ -82,3 +82,11 @@ Nessuna modifica intenzionale a `EXP_EVENTS`, `triggerExpeditionEvent`, `expedit
 L'architettura completa **non è ancora terminata**: 3 autorizzazioni in codice sono un prototipo di eliminazione del ciclo «un evento → una nuova coppia HTML», non un interprete universale. Alcune voci del registro hanno presentazione irregolare, scelte variabili o non sono vere decisioni; richiedono fixture e binding per tipologia. Ancora pochi operatori `registry` realmente disponibili. Le personalizzazioni senza `{{originale}}` possono occultare informazioni dinamiche. L'import di cataloghi vecchi può sostituire modifiche più recenti: backup prima di import.
 
 **Rollback immediato:** usare Atlante v5.2, Gioco v1.62.14 e catalogo v5.2, preservati integralmente. NON modificati gli HTML ufficiali, `STATO_PROGETTO.md`, `MANIFEST.json`; versioni ufficiali rimangono **Gioco v1.61 / Atlante v3.1**. Nessuna promozione senza autorizzazione esplicita dell'utente.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B1).** Gli HTML citati in questo rapporto sono conservati nel commit storico; il testo originale del collaudo rimane invariato.
+
+- [MioCiv_Atlante_v5_3_Contratti_Nativi_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Atlante/Candidati/MioCiv_Atlante_v5_3_Contratti_Nativi_CANDIDATO.html)
+- [MioCiv_LePrimeLune_v1_62_15_Contratti_Nativi_Atlante_v5_3_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/Gioco/Candidati/MioCiv_LePrimeLune_v1_62_15_Contratti_Nativi_Atlante_v5_3_CANDIDATO.html)

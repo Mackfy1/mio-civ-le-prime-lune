@@ -25,3 +25,10 @@ HTML candidato aggiornato: SHA-256 73f8afb04a9452e58212aae5cc4a0d88a66b79e37df92
 Griglie responsive per scorte, categorie, abilità e tecnologie. Le specie botaniche raggruppano conoscenze e sementi. Tutte le sezioni restano espandibili. Etichette italiane per le categorie, istruzioni per vuoto/zero/valore positivo e strumenti JSON raggruppati. CSS limitato al configuratore, diagnostica invariata.
 
 Chromium a 1440, 768 e 390 px: griglie rispettivamente a 2–3, 2 e 1 colonna. Righe interattive di almeno 44 px, zero controlli tagliati al bordo e nessuno scroll orizzontale del configuratore. Ricerca, lettura ed esportazione JSON della diagnostica verificate alle tre larghezze. Passano build, integrità, pipeline, contratti, 27 asserzioni di integrazione, 18/18 controlli Chromium e la prova mirata con profilo JSON, conferma/modifica, applicazione alla partita corrente e nuova partita personalizzata.
+
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B2).** Gli HTML citati in questo documento sono recuperabili nel commit storico; il testo originale rimane invariato.
+
+- [MioCiv_Fase5_CONFIGURATORE_DEV_A_CANDIDATO.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/ModularizzazioneFase5/dist/MioCiv_Fase5_CONFIGURATORE_DEV_A_CANDIDATO.html)

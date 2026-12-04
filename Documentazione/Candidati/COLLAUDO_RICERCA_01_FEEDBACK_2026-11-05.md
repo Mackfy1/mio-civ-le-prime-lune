@@ -55,3 +55,9 @@ Superati build strict, integrità, pipeline locale, audit JavaScript, contratti 
 Anche la suite cumulativa Chromium `test_cronologia_sintetica_dev.py` è terminata con successo in locale, con il catalogo completo dei 91 eventi. Sono quindi superati tutti i comandi elencati sopra; le prove controllate non costituiscono una certificazione di progressione naturale senza dotazione iniziale predisposta.
 
 Il commit di codice, build e test verificato è `8afc58838b6fcdd0ce5d065ee15b5c5a0bccd8c0`. Il workflow GitHub `verifica-fase5-modulare.yml`, esecuzione [42018330308](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/42018330308), è concluso con esito **success**: superati anche il banco cumulativo e il nuovo collaudo delle tre scoperte consecutive. Questo aggiornamento conclusivo modifica soltanto il rapporto, senza variazioni ai sorgenti o all'HTML verificato.
+
+---
+
+**Archivio storico REPO-CLEAN-01 (lotto B2).** Gli HTML citati in questo documento sono recuperabili nel commit storico; il testo originale rimane invariato.
+
+- [MioCiv_RICERCA01_FEEDBACK_CONSERVAZIONE_CANDIDATO_2026-11-05.html](https://github.com/Mackfy1/mio-civ-le-prime-lune/blob/fdbfe9f2c449adc76a4ef59fe1fed02058cc038a/ModularizzazioneFase5/dist/MioCiv_RICERCA01_FEEDBACK_CONSERVAZIONE_CANDIDATO_2026-11-05.html)
