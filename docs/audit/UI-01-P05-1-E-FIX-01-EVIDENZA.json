@@ -1,0 +1,328 @@
+{
+  "scope": "Trascrizione Q051E_REPORT da log job 145249860539, non ZIP",
+  "run": 47392655592,
+  "commit": "fdbfe9f2c449adc76a4ef59fe1fed02058cc038a",
+  "artifact": {
+    "id": 15870517407,
+    "digest": "sha256:d23e46f620adaded6d2960aad0e39758e2e4cd324bb0a7772200ceae094ec69a",
+    "expires": "2026-12-11T17:59:54Z"
+  },
+  "report": {
+    "checks": [
+      {
+        "id": "E01-letture",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:1",
+          "day": 1,
+          "wood": 20,
+          "returned": true,
+          "error": null
+        }
+      },
+      {
+        "id": "E02-tempo-manuale-rapido-bridge",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:1",
+          "day": 1,
+          "wood": 20,
+          "returned": true,
+          "error": null
+        }
+      },
+      {
+        "id": "E03-tutorial",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:1",
+          "day": 1,
+          "wood": 20,
+          "returned": true,
+          "error": null
+        }
+      },
+      {
+        "id": "E04-direttiva-operativa",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:1",
+          "day": 1,
+          "wood": 20,
+          "returned": false,
+          "error": null
+        }
+      },
+      {
+        "id": "E05-eventlab",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:1",
+          "day": 1,
+          "wood": 20,
+          "returned": false,
+          "error": null
+        }
+      },
+      {
+        "id": "E06-prove-sospese",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:1",
+          "day": 1,
+          "wood": 20,
+          "returned": true,
+          "error": null
+        }
+      },
+      {
+        "id": "E07-atlante-bridge",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:1",
+          "day": 1,
+          "wood": 20,
+          "returned": null,
+          "error": "Completa prima la decisione corrente"
+        }
+      },
+      {
+        "id": "E08-save-manuale-attuale",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:1",
+          "day": 1,
+          "wood": 20,
+          "returned": false,
+          "error": null
+        }
+      },
+      {
+        "id": "E09-click-politica",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:1",
+          "day": 1,
+          "wood": 20,
+          "returned": true,
+          "error": null
+        }
+      },
+      {
+        "id": "E10-click-riserva",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:1",
+          "day": 1,
+          "wood": 20,
+          "returned": true,
+          "error": null
+        }
+      },
+      {
+        "id": "E11-click-impostazioni",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:1",
+          "day": 1,
+          "wood": 20,
+          "returned": true,
+          "error": null
+        }
+      },
+      {
+        "id": "E12-click-direttiva-locale",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:1",
+          "day": 1,
+          "wood": 20,
+          "returned": true,
+          "error": null
+        }
+      },
+      {
+        "id": "E13-change-priorita",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:1",
+          "day": 1,
+          "wood": 20,
+          "returned": true,
+          "error": null
+        }
+      },
+      {
+        "id": "E14-click-tutorial",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:1",
+          "day": 1,
+          "wood": 20,
+          "returned": true,
+          "error": null
+        }
+      },
+      {
+        "id": "E15-import-lettura-iniziata-prima-del-pending",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:1",
+          "day": 1,
+          "wood": 20,
+          "returned": true,
+          "error": null
+        }
+      },
+      {
+        "id": "E18-import-diretto-pendente",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:1",
+          "day": 1,
+          "wood": 20,
+          "returned": false,
+          "error": null
+        }
+      },
+      {
+        "id": "E19-import-catena",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": null,
+          "day": 1,
+          "wood": 18,
+          "returned": false,
+          "error": null
+        }
+      },
+      {
+        "id": "E20-callback-pendente-prima-lettura",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:1",
+          "day": 1,
+          "wood": 20,
+          "returned": true,
+          "error": null
+        }
+      },
+      {
+        "id": "E21-import-file-con-pendente",
+        "status": "PASS",
+        "expectedBlocked": false,
+        "evidence": true
+      },
+      {
+        "id": "E22-import-ordinario",
+        "status": "PASS",
+        "expectedBlocked": false,
+        "evidence": true
+      },
+      {
+        "id": "E16-scelta-canonica-una-volta",
+        "status": "PASS",
+        "expectedBlocked": false,
+        "evidence": true
+      },
+      {
+        "id": "E17-reload",
+        "status": "PASS",
+        "expectedBlocked": false,
+        "evidence": true
+      }
+    ],
+    "findings": [],
+    "pageErrors": []
+  }
+}
