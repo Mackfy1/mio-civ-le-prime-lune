@@ -1,0 +1,800 @@
+{
+  "scope": "Trascrizione log, non ZIP originale",
+  "run": 47491924947,
+  "job": 145586378174,
+  "commit": "eea0f33097b745260a2a834292814fd4a57fbe73",
+  "artifact": {
+    "id": 15920274756,
+    "digest": "sha256:3d6f4a282d8cd0ffac0f8fa217727ba7cb8ec4adff9cb5076adcc0184b2e1eb2",
+    "expires": "2026-12-12T07:03:40Z"
+  },
+  "staticSummary": {
+    "scripts": 11,
+    "functions": 6536,
+    "calls": 27256,
+    "registrations": 319,
+    "aliases": 1748,
+    "selectorsAndTemplates": 423,
+    "stateWriteCandidates": 249,
+    "chainWrites": [
+      {
+        "file": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+        "line": 660,
+        "group": "game",
+        "owner": 4866,
+        "target": "ui.decisionChainActive",
+        "operator": "=",
+        "snippet": "ui.decisionChainActive=false"
+      },
+      {
+        "file": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+        "line": 685,
+        "group": "game",
+        "owner": 4870,
+        "target": "ui.decisionChainActive",
+        "operator": "=",
+        "snippet": "ui.decisionChainActive=false"
+      }
+    ],
+    "rootsWithoutCandidate": 3,
+    "ambiguousOrDynamicCalls": 5251,
+    "graphsTruncated": 90,
+    "acorn": "8.16.0"
+  },
+  "report": {
+    "checks": [
+      {
+        "id": "E01-letture",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:1",
+          "day": 1,
+          "wood": 20,
+          "returned": true,
+          "error": null
+        }
+      },
+      {
+        "id": "E02-tempo-manuale-rapido-bridge",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:1",
+          "day": 1,
+          "wood": 20,
+          "returned": true,
+          "error": null
+        }
+      },
+      {
+        "id": "E03-tutorial",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:1",
+          "day": 1,
+          "wood": 20,
+          "returned": true,
+          "error": null
+        }
+      },
+      {
+        "id": "E04-direttiva-operativa",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:1",
+          "day": 1,
+          "wood": 20,
+          "returned": false,
+          "error": null
+        }
+      },
+      {
+        "id": "E05-eventlab",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:1",
+          "day": 1,
+          "wood": 20,
+          "returned": false,
+          "error": null
+        }
+      },
+      {
+        "id": "E06-prove-sospese",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:1",
+          "day": 1,
+          "wood": 20,
+          "returned": true,
+          "error": null
+        }
+      },
+      {
+        "id": "E07-atlante-bridge",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:1",
+          "day": 1,
+          "wood": 20,
+          "returned": null,
+          "error": "Completa prima la decisione corrente"
+        }
+      },
+      {
+        "id": "E08-save-manuale-attuale",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:1",
+          "day": 1,
+          "wood": 20,
+          "returned": false,
+          "error": null
+        }
+      },
+      {
+        "id": "E09-click-politica",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:1",
+          "day": 1,
+          "wood": 20,
+          "returned": true,
+          "error": null
+        }
+      },
+      {
+        "id": "E10-click-riserva",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:1",
+          "day": 1,
+          "wood": 20,
+          "returned": true,
+          "error": null
+        }
+      },
+      {
+        "id": "E11-click-impostazioni",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:1",
+          "day": 1,
+          "wood": 20,
+          "returned": true,
+          "error": null
+        }
+      },
+      {
+        "id": "E12-click-direttiva-locale",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:1",
+          "day": 1,
+          "wood": 20,
+          "returned": true,
+          "error": null
+        }
+      },
+      {
+        "id": "E13-change-priorita",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:1",
+          "day": 1,
+          "wood": 20,
+          "returned": true,
+          "error": null
+        }
+      },
+      {
+        "id": "E14-click-tutorial",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:1",
+          "day": 1,
+          "wood": 20,
+          "returned": true,
+          "error": null
+        }
+      },
+      {
+        "id": "E15-import-lettura-iniziata-prima-del-pending",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:1",
+          "day": 1,
+          "wood": 20,
+          "returned": true,
+          "error": null
+        }
+      },
+      {
+        "id": "E18-import-diretto-pendente",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:1",
+          "day": 1,
+          "wood": 20,
+          "returned": false,
+          "error": null
+        }
+      },
+      {
+        "id": "E19-import-catena",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": null,
+          "day": 1,
+          "wood": 18,
+          "returned": false,
+          "error": null
+        }
+      },
+      {
+        "id": "E20-callback-pendente-prima-lettura",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:1",
+          "day": 1,
+          "wood": 20,
+          "returned": true,
+          "error": null
+        }
+      },
+      {
+        "id": "E21-import-file-con-pendente",
+        "status": "PASS",
+        "expectedBlocked": false,
+        "evidence": true
+      },
+      {
+        "id": "E22-import-ordinario",
+        "status": "PASS",
+        "expectedBlocked": false,
+        "evidence": true
+      },
+      {
+        "id": "F01-valid-suspension-persisted",
+        "status": "PASS",
+        "expectedBlocked": false,
+        "evidence": true
+      },
+      {
+        "id": "F02-valid-resume-blocked-by-other-pending",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:blocker",
+          "day": 1,
+          "wood": 20,
+          "returned": false,
+          "error": null,
+          "authoritativeSame": true
+        }
+      },
+      {
+        "id": "F03-valid-abandon-blocked-by-other-pending",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:blocker",
+          "day": 1,
+          "wood": 20,
+          "returned": false,
+          "error": null,
+          "authoritativeSame": true
+        }
+      },
+      {
+        "id": "F04-stale-delegated-resume",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:blocker",
+          "day": 1,
+          "wood": 20,
+          "returned": true,
+          "error": null,
+          "authoritativeSame": true
+        }
+      },
+      {
+        "id": "F05-stale-delegated-abandon",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:blocker",
+          "day": 1,
+          "wood": 20,
+          "returned": true,
+          "error": null,
+          "authoritativeSame": true
+        }
+      },
+      {
+        "id": "F06-authorized-resume-one-effect",
+        "status": "PASS",
+        "expectedBlocked": false,
+        "evidence": {
+          "returned": true,
+          "pending": null,
+          "rows": 0,
+          "wood": 19,
+          "ledger": "done",
+          "history": 1,
+          "liveWood": 19,
+          "ok": true
+        }
+      },
+      {
+        "id": "F07-authorized-abandon-no-effect",
+        "status": "PASS",
+        "expectedBlocked": false,
+        "evidence": {
+          "returned": true,
+          "pending": null,
+          "rows": 0,
+          "wood": 20,
+          "ledger": "done",
+          "history": 1,
+          "delivery": "abandoned",
+          "ok": true
+        }
+      },
+      {
+        "id": "F08-new-world-direct-pending",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:1",
+          "day": 1,
+          "wood": 20,
+          "returned": false,
+          "error": null,
+          "authoritativeSame": true
+        }
+      },
+      {
+        "id": "F09-stale-reset-and-confirm",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:1",
+          "day": 1,
+          "wood": 20,
+          "returned": true,
+          "error": null,
+          "authoritativeSame": true
+        }
+      },
+      {
+        "id": "F10-new-world-chain-flag",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": null,
+          "day": 1,
+          "wood": 18,
+          "returned": false,
+          "error": null,
+          "authoritativeSame": true
+        }
+      },
+      {
+        "id": "F11-legacy-import-callbacks-before-read",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:1",
+          "day": 1,
+          "wood": 20,
+          "returned": [
+            {
+              "id": "unifiedCatalogFile44",
+              "read": false,
+              "reset": true
+            },
+            {
+              "id": "eventLabFile",
+              "read": false,
+              "reset": true
+            },
+            {
+              "id": "unifiedEventsFile",
+              "read": false,
+              "reset": true
+            },
+            {
+              "id": "stableTextFile",
+              "read": false,
+              "reset": true
+            },
+            {
+              "id": "nativeTextFile",
+              "read": false,
+              "reset": true
+            },
+            {
+              "id": "eventPackFile",
+              "read": false,
+              "reset": true
+            }
+          ],
+          "error": null,
+          "authoritativeSame": true
+        }
+      },
+      {
+        "id": "F12-shell-sync-pending",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:1",
+          "day": 1,
+          "wood": 20,
+          "returned": false,
+          "error": null,
+          "authoritativeSame": true
+        }
+      },
+      {
+        "id": "F13-shell-sync-protects-suspended-id",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": null,
+          "day": 1,
+          "wood": 20,
+          "returned": false,
+          "error": null,
+          "authoritativeSame": true
+        }
+      },
+      {
+        "id": "F14-dev-chain-direct-pending",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:1",
+          "day": 1,
+          "wood": 20,
+          "returned": {
+            "advance": {
+              "ok": false,
+              "reason": "Risolvi la decisione o il rapporto pendente."
+            },
+            "open": {
+              "ok": false,
+              "reason": "Completa prima la decisione pendente."
+            }
+          },
+          "error": null,
+          "authoritativeSame": true
+        }
+      },
+      {
+        "id": "F15-dev-stale-mutating-controls",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:1",
+          "day": 1,
+          "wood": 20,
+          "returned": true,
+          "error": null,
+          "authoritativeSame": true
+        }
+      },
+      {
+        "id": "F16-dev-isolated-sandbox-pending",
+        "status": "PASS",
+        "expectedBlocked": false,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": "p051e:1",
+          "day": 1,
+          "wood": 20,
+          "returned": {
+            "id": "ui01-p051e-fixture",
+            "supported": true,
+            "activated": true,
+            "isolation": "copia dello stato con scritture al salvataggio intercettate",
+            "choices": 1
+          },
+          "error": null,
+          "authoritativeSame": true
+        }
+      },
+      {
+        "id": "F17-chain-flag-time-and-dev",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": null,
+          "day": 1,
+          "wood": 18,
+          "returned": {
+            "speed": false,
+            "advance": false,
+            "devAdvance": {
+              "ok": false,
+              "reason": "Risolvi la decisione o il rapporto pendente."
+            },
+            "devOpen": {
+              "ok": false,
+              "reason": "Completa prima la decisione pendente."
+            }
+          },
+          "error": null,
+          "authoritativeSame": true
+        }
+      },
+      {
+        "id": "F18-chain-held-lease-rejects-foreign-calls",
+        "status": "PASS",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": true,
+          "liveSame": true,
+          "rawSame": true,
+          "rngCalls": 0,
+          "pending": null,
+          "day": 1,
+          "wood": 18,
+          "returned": {
+            "ordinary": false,
+            "dev": {
+              "ok": false,
+              "busy": true,
+              "reason": "Operazione concorrente non applicata."
+            },
+            "sync": false,
+            "newWorld": false,
+            "generatorEntered": false,
+            "stillHeld": true
+          },
+          "error": null,
+          "authoritativeSame": true
+        }
+      },
+      {
+        "id": "F19-synthetic-idle-chain-suspended-resume",
+        "status": "FINDING",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": false,
+          "liveSame": false,
+          "rawSame": false,
+          "rngCalls": 0,
+          "pending": null,
+          "day": 1,
+          "wood": 19,
+          "returned": true,
+          "error": null,
+          "authoritativeSame": false
+        }
+      },
+      {
+        "id": "F20-synthetic-idle-chain-suspended-abandon",
+        "status": "FINDING",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": false,
+          "liveSame": false,
+          "rawSame": false,
+          "rngCalls": 0,
+          "pending": null,
+          "day": 1,
+          "wood": 20,
+          "returned": true,
+          "error": null,
+          "authoritativeSame": false
+        }
+      },
+      {
+        "id": "F21-synthetic-idle-chain-atlas-bridge",
+        "status": "FINDING",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": false,
+          "liveSame": false,
+          "rawSame": false,
+          "rngCalls": 0,
+          "pending": null,
+          "day": 1,
+          "wood": 18,
+          "returned": true,
+          "error": null,
+          "authoritativeSame": false
+        }
+      },
+      {
+        "id": "F22-synthetic-idle-chain-time-bridge",
+        "status": "FINDING",
+        "expectedBlocked": true,
+        "evidence": {
+          "unchanged": false,
+          "liveSame": false,
+          "rawSame": false,
+          "rngCalls": 0,
+          "pending": null,
+          "day": 2,
+          "wood": 17.8999800398827,
+          "returned": true,
+          "error": null,
+          "authoritativeSame": false
+        }
+      },
+      {
+        "id": "E16-scelta-canonica-una-volta",
+        "status": "PASS",
+        "expectedBlocked": false,
+        "evidence": true
+      },
+      {
+        "id": "E17-reload",
+        "status": "PASS",
+        "expectedBlocked": false,
+        "evidence": true
+      }
+    ],
+    "findings": [
+      "F19-synthetic-idle-chain-suspended-resume",
+      "F20-synthetic-idle-chain-suspended-abandon",
+      "F21-synthetic-idle-chain-atlas-bridge",
+      "F22-synthetic-idle-chain-time-bridge"
+    ],
+    "pageErrors": []
+  },
+  "cumulative": {
+    "run": 47491924819,
+    "status": "success",
+    "p04Vm": 184,
+    "p04Browser": 157
+  }
+}

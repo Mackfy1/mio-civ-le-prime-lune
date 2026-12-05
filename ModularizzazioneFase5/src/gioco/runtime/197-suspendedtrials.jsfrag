@@ -61,7 +61,7 @@ const SuspendedTrials={
  resume(i){return PersistenceFlow.sync(this.resumeFlow(i));},
  resumeAsync(i,lease=null){return Operations.async('prova-resume',owner=>PersistenceFlow.run(this.resumeFlow(i),owner),lease);},
  *resumeFlow(i){
-  if(S.pending){announce('Completa prima la decisione aperta.');return false;}
+  if(S.pending||ui.decisionChainActive){announce('Completa prima la decisione aperta.');return false;}
   const x=this.rows()[i],e=x&&this.definition(x.pending),ledger=x&&S.eventLab?.ledger?.[x.ledgerId];
   if(!x||!e||!ledger||ledger.status!=='pending'||ledger.key!==x.occurrenceKey){announce('La prova non è più valida. Non è stata eseguita.');return false;}
   if(this.whole(x.pending)){
@@ -88,7 +88,7 @@ const SuspendedTrials={
  abandon(i){return PersistenceFlow.sync(this.abandonFlow(i));},
  abandonAsync(i,lease=null){return Operations.async('prova-abandon',owner=>PersistenceFlow.run(this.abandonFlow(i),owner),lease);},
  *abandonFlow(i){
-  if(S.pending)return false;
+  if(S.pending||ui.decisionChainActive)return false;
   const x=this.rows()[i];if(!x)return false;
   if(!confirm('Abbandonare «'+(this.whole(x.pending)?this.definition(x.pending).title:x.label)+'»? Non verranno applicati gli effetti della scelta.'))return false;
   const next=JSON.parse(JSON.stringify(S));

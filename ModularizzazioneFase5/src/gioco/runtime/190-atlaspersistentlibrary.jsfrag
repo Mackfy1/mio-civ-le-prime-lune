@@ -50,7 +50,7 @@ function* installFlow(raw){
   catch(err){try{AtlasCatalogAPI.apply(oldE);MioCivInstitutions.install(oldI);}catch{}throw err;}
   return pack;
  }
- if(S.pending)throw Error('Completa prima la decisione corrente');
+ if(S.pending||ui.decisionChainActive)throw Error('Completa prima la decisione corrente');
  if(pack.events.events.some(e=>S.eventPack?.events?.some(x=>x.id===e.id)))throw Error('ID evento esterno già utilizzato');
  const old={institutions:S.institutionCatalog,events:S.unifiedCatalog,religions:S.sacredContextCatalog,technologies:S.technologyCatalog,enabled:S.eventLab.enabled};
  S.institutionCatalog=pack.institutions;S.unifiedCatalog=pack.events;S.sacredContextCatalog=pack.religions;S.technologyCatalog=pack.technologies;S.eventLab.enabled=true;
