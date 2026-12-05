@@ -7,12 +7,25 @@ JSON distingue le verifiche di sicurezza dai requisiti ancora da attuare.
 """
 import json
 import sys
+import os
+import pathlib
+import subprocess
+import tempfile
 from playwright.sync_api import sync_playwright
 
 from build import compile_html
 
 _, HTML = compile_html()
 results, errors = [], []
+
+# Static evidence is independent of the browser and never authorizes a runtime change.
+try:
+    repo=pathlib.Path(__file__).resolve().parents[2]
+    audit_out=pathlib.Path(os.environ.get('RUNNER_TEMP',tempfile.gettempdir()))/'p051e'/'final-inventory.json'
+    audit_out.parent.mkdir(parents=True,exist_ok=True)
+    subprocess.run(['node','--expose-internals',str(repo/'docs/audit/tools/p051e_final_inventory.cjs'),str(audit_out)],cwd=repo,check=True)
+except Exception as exc:
+    results.append({'id':'FINAL-STATIC','status':'FINDING','expectedBlocked':False,'evidence':{'inventoryError':str(exc)}})
 
 def record(label, data, expected=True):
     ok = bool(data) if isinstance(data, bool) else bool(data.get('unchanged'))
@@ -159,6 +172,151 @@ with sync_playwright() as pw:
       await $('importFile').onchange({target});
       return !S.pending&&S.regions.r1.wood===77&&JSON.parse(SaveManager.readRaw()).regions.r1.wood===77&&target.value==='';
     }"""), False)
+
+    # FINAL-AUDIT-01: residual paths, each fixture explicitly labelled.
+    # A probe checks the actual IndexedDB export as well as RAM/cached raw.
+    g.evaluate("""()=>{
+      window.finalProbe=async(source,allowRandom=false)=>{
+        const before=await SaveManager.exportPersistedAsync();
+        const result=await auditProbe(source);
+        const after=await SaveManager.exportPersistedAsync();
+        result.authoritativeSame=before===after;
+        result.unchanged=result.liveSame&&result.rawSame&&result.authoritativeSame&&(allowRandom||result.rngCalls===0);
+        return result;
+      };
+      window.finalClick=async(attrs)=>{
+        const el=document.createElement('button');
+        for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+        document.body.append(el);
+        try{
+          el.dispatchEvent(new Event('click',{bubbles:true}));
+          await new Promise(r=>setTimeout(r,120));
+          const deadline=performance.now()+10000;
+          while(Operations.status().busy){if(performance.now()>deadline)throw Error('delegate busy timeout');await new Promise(r=>setTimeout(r,25));}
+        }finally{el.remove();}
+      };
+      window.finalTrial=async(blocked=false,chain=false)=>{
+        await auditFixture();
+        const e=S.unifiedCatalog.events.find(x=>x.id===S.pending.eventId);
+        e.deferrable=true;
+        if(!await saveAsync(true))throw Error('deferrable fixture not persisted');
+        const ok=await SuspendedTrials.suspendAsync(0);
+        if(ok!==true||S.pending||S.suspendedTrials?.length!==1)throw Error('real suspension failed');
+        const row=S.suspendedTrials[0],l=S.eventLab.ledger[row.ledgerId];
+        if(row.choiceId!=='consume'||row.occurrenceKey!=='p051e:1'||l?.status!=='pending'||l.key!==row.occurrenceKey||S.regions.r1.wood!==20)throw Error('invalid suspended row');
+        window.parent.MioCivPortableV4.checkGame(S);
+        const raw=JSON.parse(await SaveManager.exportPersistedAsync());
+        if(JSON.stringify(raw.suspendedTrials)!==JSON.stringify(S.suspendedTrials)||raw.pending)throw Error('suspended row not authoritative');
+        if(blocked){
+          const blocker=structuredClone(e);blocker.id='ui01-p051e-blocker';blocker.deferrable=false;
+          S.unifiedCatalog.events.push(blocker);
+          S.eventLab.ledger[blocker.id]=EventSchedule59.pending(null,'p051e:blocker',S.day);
+          S.pending={kind:'registry-lab',eventId:blocker.id,ledgerId:blocker.id,occurrenceKey:'p051e:blocker'};
+          window.parent.MioCivPortableV4.checkGame(S);
+          if(!await saveAsync(true))throw Error('second mandatory fixture not persisted');
+          modalEvent();closeModal();
+        }
+        if(chain)ui.decisionChainActive=true;
+        return true;
+      };
+      window.finalChain=async()=>{
+        pause();S=structuredClone(auditBase);S.speed=0;ui.modal=null;ui.reportOpen=false;ui.pendingConsultation=false;ui.decisionChainActive=false;PauseCoordinator.cancelResume();
+        if(!await saveAsync(true))throw Error('chain fixture not persisted');
+        ui.decisionChainActive=true;
+        return true;
+      };
+    }""")
+    def final_result(label, ok, evidence, blocked=True):
+        status='PASS' if ok else 'FINDING'
+        results.append({'id':label,'status':status,'expectedBlocked':blocked,'evidence':evidence})
+        print(status,label,json.dumps(evidence,ensure_ascii=False),flush=True)
+
+    def final_case(label, prepare, expression, verify=None, blocked=True):
+        try:
+            g.evaluate(prepare)
+            data=g.evaluate(expression)
+            ok=verify(data) if verify else (bool(data.get('unchanged')) and data.get('error') is None if isinstance(data,dict) else data is True)
+            final_result(label,ok,data,blocked)
+        except Exception as exc:
+            final_result(label,False,{'fixtureOrProbeError':str(exc)[:1800]},blocked)
+        finally:
+            # The flag is a test-only fixture when no decision is active.
+            g.evaluate('ui.decisionChainActive=false')
+
+    final_case('F01-valid-suspension-persisted','auditFixture()','finalTrial()',blocked=False)
+    final_case('F02-valid-resume-blocked-by-other-pending','finalTrial(true)','finalProbe(()=>SuspendedTrials.resumeAsync(0))',lambda d:d['unchanged'] and d['returned'] is False and d['error'] is None)
+    final_case('F03-valid-abandon-blocked-by-other-pending','finalTrial(true)','finalProbe(()=>SuspendedTrials.abandonAsync(0))',lambda d:d['unchanged'] and d['returned'] is False and d['error'] is None)
+    final_case('F04-stale-delegated-resume','finalTrial(true)',"""finalProbe(async()=>{await finalClick({'data-trial-resume':'0'});return true;})""")
+    final_case('F05-stale-delegated-abandon','finalTrial(true)',"""finalProbe(async()=>{await finalClick({'data-trial-abandon':'0'});return true;})""")
+    final_case('F06-authorized-resume-one-effect','finalTrial()',"""async()=>{
+      const ok=await SuspendedTrials.resumeAsync(0),raw=JSON.parse(await SaveManager.exportPersistedAsync()),l=raw.eventLab.ledger['ui01-p051e-fixture'];
+      const data={returned:ok,pending:raw.pending,rows:raw.suspendedTrials?.length,wood:raw.regions.r1.wood,ledger:l?.status,history:l?.history?.length,liveWood:S.regions.r1.wood};
+      data.ok=ok===true&&!raw.pending&&data.rows===0&&data.wood===19&&data.liveWood===19&&data.ledger==='done'&&data.history===1;return data;
+    }""",lambda d:d['ok'],False)
+    final_case('F07-authorized-abandon-no-effect','finalTrial()',"""async()=>{
+      const ok=await SuspendedTrials.abandonAsync(0),raw=JSON.parse(await SaveManager.exportPersistedAsync()),l=raw.eventLab.ledger['ui01-p051e-fixture'];
+      const data={returned:ok,pending:raw.pending,rows:raw.suspendedTrials?.length,wood:raw.regions.r1.wood,ledger:l?.status,history:l?.history?.length,delivery:l?.history?.at(-1)?.delivery};
+      data.ok=ok===true&&!raw.pending&&data.rows===0&&data.wood===20&&S.regions.r1.wood===20&&data.ledger==='done'&&data.history===1;return data;
+    }""",lambda d:d['ok'],False)
+    final_case('F08-new-world-direct-pending','auditFixture()','finalProbe(()=>GameInitialization.confirmNewWorld())',lambda d:d['unchanged'] and d['returned'] is False and d['error'] is None)
+    final_case('F09-stale-reset-and-confirm','auditFixture()',"""finalProbe(async()=>{await finalClick({id:'resetBtn'});await finalClick({id:'confirmNewWorld'});return true;})""")
+    final_case('F10-new-world-chain-flag','finalChain()','finalProbe(()=>GameInitialization.confirmNewWorld())',lambda d:d['unchanged'] and d['returned'] is False and d['error'] is None)
+    final_case('F11-legacy-import-callbacks-before-read','auditFixture()',"""finalProbe(async()=>{
+      const observations=[];
+      for(const id of ['unifiedCatalogFile44','eventLabFile','unifiedEventsFile','stableTextFile','nativeTextFile','eventPackFile']){
+        let read=false;const target={value:'fixture',files:[{size:2,name:'audit.json',text:async()=>{read=true;return '{}';}}]};
+        await $(id).onchange({target});observations.push({id,read,reset:target.value===''});
+      }
+      return observations;
+    })""",lambda d:d['unchanged'] and d['error'] is None and len(d['returned'] or [])==6 and all(not x['read'] and x['reset'] for x in d['returned']))
+    final_case('F12-shell-sync-pending','auditFixture()',"""finalProbe(()=>window.parent.MioCivShell.syncAsync(true))""",lambda d:d['unchanged'] and d['returned'] is False and d['error'] is None)
+    final_case('F13-shell-sync-protects-suspended-id','finalTrial()',"""finalProbe(()=>window.parent.MioCivShell.syncAsync(true))""",lambda d:d['unchanged'] and d['returned'] is False and d['error'] is None)
+    final_case('F14-dev-chain-direct-pending','auditFixture()',"""finalProbe(async()=>{
+      const a=await MioCivEventTestV5.advanceChainAsync(),b=await MioCivEventTestV5.openChainDecisionAsync();
+      return {advance:a,open:b};
+    })""",lambda d:d['unchanged'] and d['error'] is None and d['returned']['advance']['ok'] is False and d['returned']['open']['ok'] is False)
+    final_case('F15-dev-stale-mutating-controls',"""async()=>{await auditFixture();S.devMode=true;if(!await saveAsync(true))throw Error('DEV fixture save');}""","""finalProbe(async()=>{
+      for(const attrs of [{id:'devApplyResource'},{id:'devAuthorizeSowing'},{id:'devSow'},{id:'devSaveSkills'},{id:'devAddSeeds'},{'data-dev-tech':'semina-intenzionale'},{'data-dev-botany':'fixture'},{id:'devAdvanceChain'},{id:'devOpenChainDecision'}])await finalClick(attrs);
+      return true;
+    })""")
+    final_case('F16-dev-isolated-sandbox-pending','auditFixture()',"""finalProbe(async()=>{
+      const result=await window.parent.MioCivShell.testEvent('ui01-p051e-fixture','guided');
+      return {id:result.id,supported:result.supported,activated:result.activated,isolation:result.isolation,choices:result.choices?.length};
+    },true)""",lambda d:d['unchanged'] and d['error'] is None and d['returned']['id']=='ui01-p051e-fixture' and d['returned']['supported'] is True,False)
+    final_case('F17-chain-flag-time-and-dev','finalChain()',"""finalProbe(async()=>{
+      const speed=setSpeed(5),advance=await advanceAsync(7),a=await MioCivEventTestV5.advanceChainAsync(),b=await MioCivEventTestV5.openChainDecisionAsync();
+      return {speed:speed??null,advance:advance??null,devAdvance:a,devOpen:b};
+    })""",lambda d:d['unchanged'] and d['error'] is None and d['returned']['devAdvance']['ok'] is False and d['returned']['devOpen']['ok'] is False)
+    # A deliberately held real Operations lease, not an idle-chain reachability claim.
+    final_case('F18-chain-held-lease-rejects-foreign-calls','finalChain()',"""async()=>{
+      const before=await SaveManager.exportPersistedAsync();
+      let release,entered=false;const barrier=new Promise(r=>release=r);
+      const held=Operations.async('audit-chain-held',async owner=>{Operations.assertOwner(owner);entered=true;await barrier;return true;});
+      if(!entered||!Operations.status().busy){release();await held;throw Error('lease fixture not acquired');}
+      let data;
+      try{data=await auditProbe(async()=>{
+        let generatorEntered=false;
+        const ordinary=await OrdinaryCommands.run('audit-foreign-command',()=>{generatorEntered=true;return(function*(){return true;})();});
+        const dev=await MioCivEventTestV5.advanceChainAsync();
+        const sync=await window.parent.MioCivShell.syncAsync(true);
+        const newWorld=await GameInitialization.confirmNewWorld();
+        return {ordinary,dev,sync,newWorld,generatorEntered,stillHeld:Operations.status().operation==='audit-chain-held'};
+      });}finally{release();await held;}
+      data.authoritativeSame=before===await SaveManager.exportPersistedAsync();
+      data.unchanged=data.unchanged&&data.authoritativeSame&&!Operations.status().busy;
+      return data;
+    }""",lambda d:d['unchanged'] and d['error'] is None and d['returned']['ordinary'] is False and d['returned']['dev']['busy'] is True and d['returned']['sync'] is False and d['returned']['newWorld'] is False and not d['returned']['generatorEntered'] and d['returned']['stillHeld'])
+    # The next probes deliberately stage chain=true, pending=null, lease idle.
+    # A mutation is an authorization gap in this synthetic boundary, not proof
+    # that the UI naturally exposes the exact intermediate state.
+    final_case('F19-synthetic-idle-chain-suspended-resume','finalTrial(false,true)','finalProbe(()=>SuspendedTrials.resumeAsync(0))',lambda d:d['unchanged'] and d['returned'] is False and d['error'] is None)
+    final_case('F20-synthetic-idle-chain-suspended-abandon','finalTrial(false,true)','finalProbe(()=>SuspendedTrials.abandonAsync(0))',lambda d:d['unchanged'] and d['returned'] is False and d['error'] is None)
+    final_case('F21-synthetic-idle-chain-atlas-bridge','finalChain()',"""finalProbe(async()=>{
+      const pack=structuredClone(auditCatalog);pack.events.events[0].title+=' · audit fixture';
+      return MioCivUnifiedGame.applyAsync(pack);
+    })""",lambda d:d['unchanged'] and (d['returned'] is False or bool(d['error'])))
+    final_case('F22-synthetic-idle-chain-time-bridge','finalChain()','finalProbe(()=>MioCivUnifiedGame.tickAsync())',lambda d:d['unchanged'] and d['returned'] is False and d['error'] is None)
+
     # Verify a valid mandatory occurrence still commits exactly once and reloads.
     g.evaluate('auditFixture()')
     g.evaluate('PauseCoordinator.reopen()')
