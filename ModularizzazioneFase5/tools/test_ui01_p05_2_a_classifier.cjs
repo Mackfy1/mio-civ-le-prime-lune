@@ -28,9 +28,9 @@ for(const e of catalog.filter(e=>e.id.startsWith('scoperta-'))){
     level(fact(e.id,'technology-acquired',{technologyId:t,first:true,firstPreservationId:'other',preservationOrderAttested:true}),'recent');
   }
 }
-level(fact('governo-fondazione','social-transformation',{first:true,appliedOperation:'institution.found',foundationalOutcomeAttested:true}),'fundamental');
-level(fact('governo-fondazione','social-transformation',{first:true,appliedOperation:'institution.found'}),'thematic');
-level(fact('primo-rito','social-transformation',{first:true,appliedOperation:'social.rite.adopt',foundationalOutcomeAttested:false}),'thematic');
+level(fact('governo-fondazione','social-transformation',{first:true,appliedOperation:'institution.found',choiceId:'chief',foundationalOutcomeAttested:true}),'fundamental');
+level(fact('governo-fondazione','social-transformation',{first:true,appliedOperation:'institution.found',choiceId:'chief'}),'thematic');
+level(fact('primo-rito','social-transformation',{first:true,appliedOperation:'social.rite.adopt',choiceId:'nessuno',foundationalOutcomeAttested:false}),'thematic');
 level(fact('campo-abbandonato','settlement-reoccupied',{regionId:'r1',transitionAttested:true,contextualImportanceAttested:true}),'fundamental');
 level(fact('campo-abbandonato','settlement-reoccupied',{regionId:'r1',stage:'choice',transitionAttested:true,contextualImportanceAttested:true}),'thematic');
 level(fact(null,'settlement-abandoned',{regionId:'r2',transitionAttested:true}),'thematic');

@@ -9,3 +9,6 @@
 
 ## Limiti e prossimi passi
 Il catalogo è riconciliato per ID e delivery; gli adattatori dei produttori reali, le identità cross-source, l'attestazione di esiti sociali (incluse revisioni/rifiuti), territoriali e acquisizioni, la tassonomia completa delle comunicazioni dirette e il controllo della deduplica causale tra annuncio ed esito restano da verificare prima di agganciare il classificatore. Nessun test sintetico equivale a prova live/raw/RNG. Nessuna integrazione nel manifest in A; il codice isolato è eseguibile via Node e non utilizzato dal gioco. P052-01/02 parzialmente coperti, non certificati fino a risultati CI e verifica produttori. P05.2-B/C/D non avviate. Non si archivia ancora una memoria reale, non si modifica né tronca il feed. Esito CI pendente; nessuna dichiarazione PASS anticipata. P05.3–6 escluse.
+
+## Aggiornamento
+Gate isolato e cumulativa della prima implementazione PASS. [Riconciliazione produttori — lotto 01](UI-01-P05-2-A-RICONCILIAZIONE-PRODUTTORI.md): due adapter isolati, guardia choiceId sociale, nuovi test e inventario; esito del nuovo gate pendente. Nessun avvio B.

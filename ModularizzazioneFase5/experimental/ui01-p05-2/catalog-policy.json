@@ -4,63 +4,129 @@
     "delivery": "decision",
     "category": "societa",
     "policy": "social",
-    "rationale": "Decisione pendente; memoria fondamentale solo per esito fondativo significativo"
+    "rationale": "Decisione pendente; memoria fondamentale solo per esito fondativo significativo",
+    "choiceIds": [
+      "chief",
+      "council",
+      "assembly",
+      "guides"
+    ]
   },
   {
     "id": "governo-riconoscimento",
     "delivery": "decision",
     "category": "societa",
     "policy": "social",
-    "rationale": "Decisione pendente; memoria fondamentale solo per esito fondativo significativo"
+    "rationale": "Decisione pendente; memoria fondamentale solo per esito fondativo significativo",
+    "choiceIds": [
+      "chief--forza",
+      "chief--saggezza",
+      "chief--generosita",
+      "chief--abilita",
+      "council--memoria",
+      "council--capacita",
+      "council--fiducia",
+      "council--incarichi",
+      "assembly--parola",
+      "assembly--accordo",
+      "assembly--coinvolti",
+      "assembly--portavoce",
+      "guides--esperienza",
+      "guides--coraggio",
+      "guides--fiducia",
+      "guides--rotazione"
+    ]
   },
   {
     "id": "primo-patto",
     "delivery": "decision",
     "category": "societa",
     "policy": "social",
-    "rationale": "Decisione pendente; memoria fondamentale solo per esito fondativo significativo"
+    "rationale": "Decisione pendente; memoria fondamentale solo per esito fondativo significativo",
+    "choiceIds": [
+      "provviste-comuni",
+      "precedenza-giovani",
+      "precedenza-adulti",
+      "precedenza-fragili"
+    ]
   },
   {
     "id": "uno-molti",
     "delivery": "decision",
     "category": "societa",
     "policy": "social",
-    "rationale": "Decisione pendente; memoria fondamentale solo per esito fondativo significativo"
+    "rationale": "Decisione pendente; memoria fondamentale solo per esito fondativo significativo",
+    "choiceIds": [
+      "comune",
+      "autonomia",
+      "reciprocita",
+      "aperto"
+    ]
   },
   {
     "id": "confini-gruppo",
     "delivery": "decision",
     "category": "societa",
     "policy": "social",
-    "rationale": "Decisione pendente; memoria fondamentale solo per esito fondativo significativo"
+    "rationale": "Decisione pendente; memoria fondamentale solo per esito fondativo significativo",
+    "choiceIds": [
+      "apertura",
+      "prudenza",
+      "chiusura",
+      "aperto"
+    ]
   },
   {
     "id": "via-forza",
     "delivery": "decision",
     "category": "societa",
     "policy": "social",
-    "rationale": "Decisione pendente; memoria fondamentale solo per esito fondativo significativo"
+    "rationale": "Decisione pendente; memoria fondamentale solo per esito fondativo significativo",
+    "choiceIds": [
+      "determinazione",
+      "mediazione",
+      "misura",
+      "aperto"
+    ]
   },
   {
     "id": "peso-tradizione",
     "delivery": "decision",
     "category": "societa",
     "policy": "social",
-    "rationale": "Decisione pendente; memoria fondamentale solo per esito fondativo significativo"
+    "rationale": "Decisione pendente; memoria fondamentale solo per esito fondativo significativo",
+    "choiceIds": [
+      "custodire",
+      "adattare",
+      "riformare",
+      "aperto"
+    ]
   },
   {
     "id": "origine-sacro",
     "delivery": "decision",
     "category": "societa",
     "policy": "social",
-    "rationale": "Decisione pendente; memoria fondamentale solo per esito fondativo significativo"
+    "rationale": "Decisione pendente; memoria fondamentale solo per esito fondativo significativo",
+    "choiceIds": [
+      "spiriti",
+      "divinita",
+      "sacro",
+      "simbolico"
+    ]
   },
   {
     "id": "primo-rito",
     "delivery": "decision",
     "category": "societa",
     "policy": "social",
-    "rationale": "Decisione pendente; memoria fondamentale solo per esito fondativo significativo"
+    "rationale": "Decisione pendente; memoria fondamentale solo per esito fondativo significativo",
+    "choiceIds": [
+      "comune",
+      "libero",
+      "custodi",
+      "nessuno"
+    ]
   },
   {
     "id": "caccia-battute-infruttuose",

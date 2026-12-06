@@ -68,6 +68,7 @@ function classify(f) {
   }
   if (event.policy === 'social') {
     if (f.kind === 'social-transformation' && f.appliedOperation === socialOps[event.id] &&
+        event.choiceIds.includes(f.choiceId) && f.choiceId !== 'nessuno' && f.choiceId !== 'aperto' &&
         f.first === true && f.foundationalOutcomeAttested === true)
       return memory('fundamental','foundational-social-outcome');
     return theme('social-thematic');

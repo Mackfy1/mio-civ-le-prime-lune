@@ -6,6 +6,7 @@ on:
       - '.github/workflows/collaudo-ui01-p05-2-a.yml'
       - 'ModularizzazioneFase5/experimental/ui01-p05-2/**'
       - 'ModularizzazioneFase5/tools/test_ui01_p05_2_a_classifier.cjs'
+      - 'ModularizzazioneFase5/tools/test_ui01_p05_2_a_producers.cjs'
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,6 +23,15 @@ jobs:
           node-version: '22'
       - name: Classificatore puro e catalogo reale
         run: node ModularizzazioneFase5/tools/test_ui01_p05_2_a_classifier.cjs
+      - name: Riconciliazione produttori canonici e inventario lessicale
+        run: P052_INVENTORY_OUT="$RUNNER_TEMP/p052-producers.json" node ModularizzazioneFase5/tools/test_ui01_p05_2_a_producers.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p052-producers-inventory
+          path: ${{ runner.temp }}/p052-producers.json
+          retention-days: 7
+          if-no-files-found: warn
       - name: Identita runtime base e build strict
         run: |
           python3 ModularizzazioneFase5/tools/build.py --strict-release --check

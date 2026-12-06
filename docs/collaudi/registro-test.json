@@ -11337,6 +11337,36 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_ui01_p05_2_a_producers",
+      "path": "ModularizzazioneFase5/tools/test_ui01_p05_2_a_producers.cjs",
+      "domain": "fase5",
+      "scope_hint": "P05.2-A canonical producer probes, lexical inventory",
+      "scope_status": "implemented_pending_ci",
+      "command": null,
+      "workflow_commands": [],
+      "browser": false,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_ui01_p05_2_a_producers.cjs",
+          "ModularizzazioneFase5/experimental/ui01-p05-2/producer-facts.cjs",
+          "ModularizzazioneFase5/experimental/ui01-p05-2/memory-classifier.cjs",
+          "ModularizzazioneFase5/experimental/ui01-p05-2/catalog-policy.json",
+          "ModularizzazioneFase5/manifest.json",
+          "ModularizzazioneFase5/src/gioco/runtime/055-technologyengine.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/134-eventschedule59.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/188a-observations.jsfrag"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
     }
   ],
   "workflows": [
