@@ -21,3 +21,6 @@ Aggiunti adapter isolati technologyTransitions e careFact, con contratto esplici
 
 ## Stato
 P05.2-A ancora aperta: attesa nuovo gate, acquisizione inventario dettagliato e riconciliazione dei residui sociali/territoriali/nativi e dei produttori senza ID stabile; non dichiarare completa la copertura semantica. Due adapter verificabili in isolamento, non collegati al gioco. Nessuna persistenza, HTML/manifest/sorgenti runtime immutati, main protetto. P05.2-B non avviata.
+
+## Esito lotto 01
+Gate mirato 47706495650 e cumulativa 47706495694 SUCCESS; [evidenze](../audit/UI-01-P05-2-A-PRODUTTORI-01-EVIDENZE.json). Avviato [lotto 02](UI-01-P05-2-A-RICONCILIAZIONE-PRODUTTORI-02.md), nessuna persistenza.

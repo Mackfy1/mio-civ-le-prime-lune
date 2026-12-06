@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "commit": "8e47894561b8f70efab1a96b4727631c98e8464a",
+  "runs": {
+    "targeted": {
+      "id": 47706495650,
+      "job": 146262125425,
+      "status": "success",
+      "attempt": 1,
+      "report": {
+        "catalog": 99,
+        "decision": 46,
+        "chronicle": 26,
+        "discovery": 27,
+        "whitelist": 11,
+        "preservation": 4,
+        "ordinaryGroups": 4,
+        "conflictsRejected": 1,
+        "scope": "pure-fixture-not-runtime"
+      },
+      "producers": {
+        "technologyTransitions": 18,
+        "careRows": 2,
+        "ledgerRefusal": true,
+        "sourceParts": 285,
+        "lexicalTotals": {
+          "note": 146,
+          "technologyDiscover": 9,
+          "announce": 143,
+          "expLog": 26,
+          "queueInformation": 2,
+          "feedWrite": 9,
+          "movementNotice": 4
+        },
+        "scope": "canonical-functions-isolated-not-live-commit"
+      },
+      "artifact": {
+        "id": 16011636426,
+        "name": "p052-producers-inventory",
+        "bytes": 2253,
+        "digest": "sha256:007470dc771c6023a58dca7c902722ec037563ac32645cd29f70663e1099329e",
+        "expires_at": "2026-12-13T21:51:58Z",
+        "zip_verified": false
+      }
+    },
+    "cumulative": {
+      "id": 47706495694,
+      "job": 146262125592,
+      "status": "success",
+      "attempt": 1,
+      "p04_vm": 184,
+      "p04_browser": 157,
+      "perf01_dawn": 818,
+      "retention": 360
+    },
+    "l4": {
+      "id": 47706495781,
+      "status": "skipped"
+    }
+  },
+  "runtime": {
+    "parts": 285,
+    "bytes": 3912388,
+    "sha256": "1049381876dd2767514c4da4f0017a59808b92c008ba489ed28ee4bf4af6d8d2"
+  },
+  "limitations": "Verified log summaries and artifact metadata; ZIP contents not downloaded. Full lexical rows to be captured from new gate log, same unchanged manifest sources. No runtime integration or SAVE-01 durability proof."
+}

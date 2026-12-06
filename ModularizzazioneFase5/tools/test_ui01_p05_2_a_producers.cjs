@@ -75,3 +75,11 @@ assert.ok(totals.note>0&&totals.feedWrite>0&&totals.technologyDiscover>0);
 console.log('P052_PRODUCERS_PASS '+JSON.stringify({technologyTransitions:tested,careRows:2,ledgerRefusal:true,sourceParts:manifest.parts.length,lexicalTotals:totals,scope:'canonical-functions-isolated-not-live-commit'}));
 const dest=process.env.P052_INVENTORY_OUT;
 if(dest)fs.writeFileSync(dest,JSON.stringify({schema:1,scope:'lexical candidates including declarations/strings; not semantic coverage',parts:manifest.parts.length,totals,inventory},null,2)+'\n');
+
+// Emit bounded, recoverable JSON lines in CI in addition to the ZIP artifact.
+// The runtime source is unchanged; the reader may archive rows from these logs.
+if(process.env.P052_INVENTORY_LOG==='1'){
+ const header={schema:1,parts:manifest.parts.length,totals,rows:inventory.length,scope:'lexical candidates including declarations/strings; not semantic coverage'};
+ console.log('P052_INVENTORY_HEADER '+JSON.stringify(header));
+ for(let i=0;i<inventory.length;i+=20)console.log('P052_INVENTORY_CHUNK '+JSON.stringify({offset:i,rows:inventory.slice(i,i+20)}));
+}

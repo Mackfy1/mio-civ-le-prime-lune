@@ -11367,6 +11367,46 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_ui01_p05_2_a_residual",
+      "path": "ModularizzazioneFase5/tools/test_ui01_p05_2_a_residual.cjs",
+      "domain": "fase5",
+      "scope_hint": "P05.2-A reconciliation residual producers (canonical probes and fixtures)",
+      "scope_status": "implemented_pending_ci",
+      "command": null,
+      "workflow_commands": [],
+      "browser": false,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_ui01_p05_2_a_residual.cjs",
+          "ModularizzazioneFase5/experimental/ui01-p05-2/residual-producers.cjs",
+          "ModularizzazioneFase5/experimental/ui01-p05-2/memory-classifier.cjs",
+          "ModularizzazioneFase5/experimental/ui01-p05-2/catalog-policy.json",
+          "ModularizzazioneFase5/src/02-script.htmlpart",
+          "ModularizzazioneFase5/src/gioco/runtime/118-social_institutions.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/121-institution_authority_points.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/122-social_leadership_criteria.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/125-institutioncatalog.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/126-socialengine.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/134-eventschedule59.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/135-unifiedsocialcontract512.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/136-unifiedsocialeffects512.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/128-eventadapter.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/131-nativeslots.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/188a-observations.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/165-seasonalplanning.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/174-livestockacquisitiond.jsfrag"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
     }
   ],
   "workflows": [

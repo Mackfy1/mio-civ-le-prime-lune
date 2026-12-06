@@ -7,6 +7,7 @@ on:
       - 'ModularizzazioneFase5/experimental/ui01-p05-2/**'
       - 'ModularizzazioneFase5/tools/test_ui01_p05_2_a_classifier.cjs'
       - 'ModularizzazioneFase5/tools/test_ui01_p05_2_a_producers.cjs'
+      - 'ModularizzazioneFase5/tools/test_ui01_p05_2_a_residual.cjs'
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,7 +25,7 @@ jobs:
       - name: Classificatore puro e catalogo reale
         run: node ModularizzazioneFase5/tools/test_ui01_p05_2_a_classifier.cjs
       - name: Riconciliazione produttori canonici e inventario lessicale
-        run: P052_INVENTORY_OUT="$RUNNER_TEMP/p052-producers.json" node ModularizzazioneFase5/tools/test_ui01_p05_2_a_producers.cjs
+        run: P052_INVENTORY_LOG=1 P052_INVENTORY_OUT="$RUNNER_TEMP/p052-producers.json" node ModularizzazioneFase5/tools/test_ui01_p05_2_a_producers.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -32,6 +33,8 @@ jobs:
           path: ${{ runner.temp }}/p052-producers.json
           retention-days: 7
           if-no-files-found: warn
+      - name: Riconciliazione residui sociali territoriali nativi e spedizioni
+        run: node ModularizzazioneFase5/tools/test_ui01_p05_2_a_residual.cjs
       - name: Identita runtime base e build strict
         run: |
           python3 ModularizzazioneFase5/tools/build.py --strict-release --check
