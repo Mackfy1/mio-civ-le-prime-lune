@@ -1,0 +1,26 @@
+name: Mio Civ - P05.2-B persistenza isolata
+on:
+  push:
+    branches: ['candidate/ui-01']
+    paths:
+      - '.github/workflows/collaudo-ui01-p05-2-b.yml'
+      - 'ModularizzazioneFase5/experimental/ui01-p05-2/memory-store.cjs'
+      - 'ModularizzazioneFase5/tools/test_ui01_p05_2_b_store.cjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  store:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: P05.2-B1 contratto archivio e SAVE-01 isolato
+        run: node ModularizzazioneFase5/tools/test_ui01_p05_2_b_store.cjs
+      - name: Build strict base immutata
+        run: python3 ModularizzazioneFase5/tools/build.py --strict-release --check
