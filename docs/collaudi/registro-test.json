@@ -11895,6 +11895,11 @@
       "path": ".github/workflows/collaudo-ui01-p05-2-a.yml",
       "source_inspected": true,
       "status": "implemented_pending_ci"
+    },
+    {
+      "path": ".github/workflows/collaudo-ui01-p05-2-b.yml",
+      "source_inspected": true,
+      "status": "implemented_pending_ci"
     }
   ],
   "generated_checks": [

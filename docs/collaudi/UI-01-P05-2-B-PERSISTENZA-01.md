@@ -19,3 +19,6 @@ Nuovo git ls-remote in container fallito: Could not resolve host github.com; /mn
 
 ## FIX-01 del banco di prova
 Primo gate 47715924129 FAIL, job 146292014104: readAsync restituisce inaccessible invece di valid alla riga 68. Il banco RAM esponeva read/write/remove direttamente come localStorage, che richiede getItem/setItem/removeItem. Corretto esclusivamente adattatore di test, tutte le asserzioni e modulo memory-store invariati. Nessun difetto runtime dimostrato da questo errore. Nuovo gate necessario.
+
+## Esito FIX-01 e FIX-02
+Gate B1 47715989577 SUCCESS; [evidenze e misure](../audit/UI-01-P05-2-B1-EVIDENZE.json). Cumulativa 47715924029 e 47715989586 FAIL al preflight TEST-01, unico drift: nuovo workflow non registrato. FIX-02 aggiunge la voce a workflows del registro, senza cambiare criteri, test, workflow o runtime. Necessaria nuova cumulativa sul consolidamento. B1 tecnico isolato PASS, chiusura subordinata al gate cumulativo. A 47715924072 SUCCESS. A 818 albe sintetiche: 180 recenti, 20 fondamentali, 59.468 byte temporanei / 6.773 byte fondamentali, 66.241 byte sezione; budget non superato nella fixture, non prova del gioco reale.

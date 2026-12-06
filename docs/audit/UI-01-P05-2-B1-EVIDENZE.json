@@ -1,0 +1,151 @@
+{
+  "schema": 1,
+  "scope": "isolated store and canonical SaveManager RAM async seam",
+  "commit": "3d6909c5db093e258e88c1c594b99d31112a588f",
+  "firstGate": {
+    "id": 47715924129,
+    "job": 146292014104,
+    "conclusion": "failure",
+    "cause": "test harness passed read/write/remove as localStorage; getItem absent"
+  },
+  "fixedGate": {
+    "id": 47715989577,
+    "job": 146292225941,
+    "conclusion": "success",
+    "report": {
+      "ageLimits": [
+        179,
+        180,
+        181
+      ],
+      "countLimit": 180,
+      "permanentOverCap": 220,
+      "legacy": true,
+      "invalidSchema": true,
+      "history": true,
+      "conflicts": true,
+      "budgetSignal": true,
+      "transaction": {
+        "failedWrite": true,
+        "retry": true,
+        "reload": true,
+        "duplicateFree": true,
+        "writeCount": 2,
+        "backend": "RAM async seam, canonical SaveManager"
+      },
+      "scope": "candidate-store-and-canonical-SaveManager-RAM-seam-not-runtime-integration"
+    },
+    "samples": [
+      {
+        "day": 10,
+        "recent": 10,
+        "fundamental": 0,
+        "recentBytes": 3244,
+        "fundamentalBytes": 2,
+        "metadataBytes": 66,
+        "temporaryBytes": 3310,
+        "totalBytes": 3312,
+        "reviewRequired": false,
+        "rawBytes": 3522,
+        "serializeMs": 0.010664000000005558,
+        "parseMs": 0.016134000000008086,
+        "cloneMs": 0.7851589999999931
+      },
+      {
+        "day": 100,
+        "recent": 100,
+        "fundamental": 2,
+        "recentBytes": 32677,
+        "fundamentalBytes": 671,
+        "metadataBytes": 67,
+        "temporaryBytes": 32744,
+        "totalBytes": 33415,
+        "reviewRequired": false,
+        "rawBytes": 33626,
+        "serializeMs": 0.07192399999999566,
+        "parseMs": 0.1261300000000034,
+        "cloneMs": 0.2669159999999948
+      },
+      {
+        "day": 360,
+        "recent": 180,
+        "fundamental": 9,
+        "recentBytes": 59401,
+        "fundamentalBytes": 3044,
+        "metadataBytes": 67,
+        "temporaryBytes": 59468,
+        "totalBytes": 62512,
+        "reviewRequired": false,
+        "rawBytes": 62723,
+        "serializeMs": 0.12076500000000578,
+        "parseMs": 0.17741300000000138,
+        "cloneMs": 0.4045550000000162
+      },
+      {
+        "day": 361,
+        "recent": 180,
+        "fundamental": 9,
+        "recentBytes": 59401,
+        "fundamentalBytes": 3044,
+        "metadataBytes": 67,
+        "temporaryBytes": 59468,
+        "totalBytes": 62512,
+        "reviewRequired": false,
+        "rawBytes": 62723,
+        "serializeMs": 0.11526399999999626,
+        "parseMs": 0.17044700000002422,
+        "cloneMs": 0.3738740000000007
+      },
+      {
+        "day": 500,
+        "recent": 180,
+        "fundamental": 12,
+        "recentBytes": 59401,
+        "fundamentalBytes": 4061,
+        "metadataBytes": 67,
+        "temporaryBytes": 59468,
+        "totalBytes": 63529,
+        "reviewRequired": false,
+        "rawBytes": 63740,
+        "serializeMs": 0.16809200000000146,
+        "parseMs": 0.1942560000000242,
+        "cloneMs": 0.41068999999998823
+      },
+      {
+        "day": 818,
+        "recent": 180,
+        "fundamental": 20,
+        "recentBytes": 59401,
+        "fundamentalBytes": 6773,
+        "metadataBytes": 67,
+        "temporaryBytes": 59468,
+        "totalBytes": 66241,
+        "reviewRequired": false,
+        "rawBytes": 66452,
+        "serializeMs": 0.08043700000001763,
+        "parseMs": 0.13862999999997783,
+        "cloneMs": 0.39085000000000036
+      }
+    ]
+  },
+  "cumulative": {
+    "runs": [
+      47715924029,
+      47715989586
+    ],
+    "conclusion": "failure",
+    "cause": "unregistered workflow: .github/workflows/collaudo-ui01-p05-2-b.yml",
+    "scope": "TEST-01 preflight, cumulative browser tests not executed"
+  },
+  "Aregression": {
+    "id": 47715924072,
+    "commit": "b5b3c2622e176137cb13d69285d237c1ccbc62fe",
+    "conclusion": "success"
+  },
+  "runtime": {
+    "parts": 285,
+    "bytes": 3912388,
+    "sha256": "1049381876dd2767514c4da4f0017a59808b92c008ba489ed28ee4bf4af6d8d2"
+  },
+  "limitations": "Synthetic payload only, not game benchmark. RAM seam with lease shim, not IndexedDB/authority. No live integration."
+}
