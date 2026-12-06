@@ -1,0 +1,731 @@
+[
+  {
+    "id": "governo-fondazione",
+    "delivery": "decision",
+    "category": "societa",
+    "policy": "social",
+    "rationale": "Decisione pendente; memoria fondamentale solo per esito fondativo significativo"
+  },
+  {
+    "id": "governo-riconoscimento",
+    "delivery": "decision",
+    "category": "societa",
+    "policy": "social",
+    "rationale": "Decisione pendente; memoria fondamentale solo per esito fondativo significativo"
+  },
+  {
+    "id": "primo-patto",
+    "delivery": "decision",
+    "category": "societa",
+    "policy": "social",
+    "rationale": "Decisione pendente; memoria fondamentale solo per esito fondativo significativo"
+  },
+  {
+    "id": "uno-molti",
+    "delivery": "decision",
+    "category": "societa",
+    "policy": "social",
+    "rationale": "Decisione pendente; memoria fondamentale solo per esito fondativo significativo"
+  },
+  {
+    "id": "confini-gruppo",
+    "delivery": "decision",
+    "category": "societa",
+    "policy": "social",
+    "rationale": "Decisione pendente; memoria fondamentale solo per esito fondativo significativo"
+  },
+  {
+    "id": "via-forza",
+    "delivery": "decision",
+    "category": "societa",
+    "policy": "social",
+    "rationale": "Decisione pendente; memoria fondamentale solo per esito fondativo significativo"
+  },
+  {
+    "id": "peso-tradizione",
+    "delivery": "decision",
+    "category": "societa",
+    "policy": "social",
+    "rationale": "Decisione pendente; memoria fondamentale solo per esito fondativo significativo"
+  },
+  {
+    "id": "origine-sacro",
+    "delivery": "decision",
+    "category": "societa",
+    "policy": "social",
+    "rationale": "Decisione pendente; memoria fondamentale solo per esito fondativo significativo"
+  },
+  {
+    "id": "primo-rito",
+    "delivery": "decision",
+    "category": "societa",
+    "policy": "social",
+    "rationale": "Decisione pendente; memoria fondamentale solo per esito fondativo significativo"
+  },
+  {
+    "id": "caccia-battute-infruttuose",
+    "delivery": "chronicle",
+    "category": "sostentamento",
+    "policy": "fauna",
+    "rationale": "Registro attività/fauna; recente solo se cambiamento rilevante, avviso solo se condizione attiva"
+  },
+  {
+    "id": "prede-tornate",
+    "delivery": "chronicle",
+    "category": "sostentamento",
+    "policy": "fauna",
+    "rationale": "Registro attività/fauna; recente solo se cambiamento rilevante, avviso solo se condizione attiva"
+  },
+  {
+    "id": "avvistamento-fauna",
+    "delivery": "chronicle",
+    "category": "sostentamento",
+    "policy": "fauna",
+    "rationale": "Registro attività/fauna; recente solo se cambiamento rilevante, avviso solo se condizione attiva"
+  },
+  {
+    "id": "predatore-presso-campo",
+    "delivery": "decision",
+    "category": "sostentamento",
+    "policy": "fauna",
+    "rationale": "Decisione pendente; esito nel registro pertinente, Cronaca recente se rilevante"
+  },
+  {
+    "id": "predatore-durante-caccia",
+    "delivery": "decision",
+    "category": "sostentamento",
+    "policy": "fauna",
+    "rationale": "Decisione pendente; esito nel registro pertinente, Cronaca recente se rilevante"
+  },
+  {
+    "id": "predatore-durante-raccolta",
+    "delivery": "decision",
+    "category": "sostentamento",
+    "policy": "fauna",
+    "rationale": "Decisione pendente; esito nel registro pertinente, Cronaca recente se rilevante"
+  },
+  {
+    "id": "spedizione-ostacolo-sentiero",
+    "delivery": "decision",
+    "category": "territorio",
+    "policy": "travel",
+    "rationale": "Decisione pendente; esito nel registro pertinente, Cronaca recente se rilevante"
+  },
+  {
+    "id": "spedizione-difficolta-acqua",
+    "delivery": "decision",
+    "category": "territorio",
+    "policy": "travel",
+    "rationale": "Decisione pendente; esito nel registro pertinente, Cronaca recente se rilevante"
+  },
+  {
+    "id": "spedizione-perdita-orientamento",
+    "delivery": "decision",
+    "category": "territorio",
+    "policy": "travel",
+    "rationale": "Decisione pendente; esito nel registro pertinente, Cronaca recente se rilevante"
+  },
+  {
+    "id": "spedizione-incontro-fauna",
+    "delivery": "decision",
+    "category": "territorio",
+    "policy": "travel",
+    "rationale": "Decisione pendente; esito nel registro pertinente, Cronaca recente se rilevante"
+  },
+  {
+    "id": "spedizione-isolamento",
+    "delivery": "decision",
+    "category": "territorio",
+    "policy": "travel",
+    "rationale": "Decisione pendente; esito nel registro pertinente, Cronaca recente se rilevante"
+  },
+  {
+    "id": "spedizione-richiede-attenzione",
+    "delivery": "chronicle",
+    "category": "condizioni",
+    "policy": "signals",
+    "rationale": "Avviso di spedizione se condizione attiva; non duplicare con riepilogo"
+  },
+  {
+    "id": "condizioni-avverse",
+    "delivery": "chronicle",
+    "category": "condizioni",
+    "policy": "signals",
+    "rationale": "Avviso di spedizione se condizione attiva; non duplicare con riepilogo"
+  },
+  {
+    "id": "tracce-nel-territorio",
+    "delivery": "chronicle",
+    "category": "esplorazione",
+    "policy": "explore",
+    "rationale": "Registro conoscenze/esplorazione; recente se scoperta significativa"
+  },
+  {
+    "id": "materiali-superficiali-osservati",
+    "delivery": "chronicle",
+    "category": "esplorazione",
+    "policy": "explore",
+    "rationale": "Registro conoscenze/esplorazione; recente se scoperta significativa"
+  },
+  {
+    "id": "resoconto-spedizione",
+    "delivery": "chronicle",
+    "category": "territorio",
+    "policy": "travel",
+    "rationale": "Registro spedizioni/migrazione; recente per esiti rilevanti"
+  },
+  {
+    "id": "campo-abbandonato",
+    "delivery": "decision",
+    "category": "territorio",
+    "policy": "travel",
+    "rationale": "Decisione pendente; esito nel registro pertinente, Cronaca recente se rilevante"
+  },
+  {
+    "id": "arrivi-ritorni-trasferimenti",
+    "delivery": "chronicle",
+    "category": "territorio",
+    "policy": "travel",
+    "rationale": "Registro spedizioni/migrazione; recente per esiti rilevanti"
+  },
+  {
+    "id": "la-fame-si-avvicina",
+    "delivery": "chronicle",
+    "category": "condizioni",
+    "policy": "signals",
+    "rationale": "Avviso attivo se condizione reale; risoluzione e riconoscimento distinti"
+  },
+  {
+    "id": "razioni-ostacolate-riserve",
+    "delivery": "chronicle",
+    "category": "condizioni",
+    "policy": "signals",
+    "rationale": "Avviso attivo se condizione reale; risoluzione e riconoscimento distinti"
+  },
+  {
+    "id": "rimedi-insufficienti-feriti",
+    "delivery": "chronicle",
+    "category": "condizioni",
+    "policy": "signals",
+    "rationale": "Avviso attivo se condizione reale; risoluzione e riconoscimento distinti"
+  },
+  {
+    "id": "cambio-stagione",
+    "delivery": "chronicle",
+    "category": "comunita",
+    "policy": "season",
+    "rationale": "Cronaca recente solo se significativo, calendario e condizioni nel contesto"
+  },
+  {
+    "id": "lunghi-freddi-si-avvicinano",
+    "delivery": "chronicle",
+    "category": "condizioni",
+    "policy": "signals",
+    "rationale": "Avviso attivo stagionale se pertinente"
+  },
+  {
+    "id": "spirito-comunita-fragile",
+    "delivery": "chronicle",
+    "category": "condizioni",
+    "policy": "signals",
+    "rationale": "Avviso morale se condizione reale, dettagli Comunità"
+  },
+  {
+    "id": "provviste-aperte-viaggio",
+    "delivery": "chronicle",
+    "category": "sostentamento",
+    "policy": "routine",
+    "rationale": "Registro risorse/viaggio, non archivio fondamentale automatico"
+  },
+  {
+    "id": "situazioni-correnti",
+    "delivery": "chronicle",
+    "category": "condizioni",
+    "policy": "signals",
+    "rationale": "Proiezione condizioni correnti, non storico duplicato"
+  },
+  {
+    "id": "tutorial-iniziale",
+    "delivery": "chronicle",
+    "category": "guida",
+    "policy": "routine",
+    "rationale": "Informazione iniziale; non episodio persistente ripetuto"
+  },
+  {
+    "id": "vita-segue-il-suo-corso",
+    "delivery": "chronicle",
+    "category": "comunita",
+    "policy": "routine",
+    "rationale": "Registro demografico; Cronaca recente solo se esito rilevante"
+  },
+  {
+    "id": "cucitura-pelli-primo-tentativo",
+    "delivery": "decision",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Decisione o informazione secondo comportamento effettivo; diario Progetti, non archivio permanente automatico"
+  },
+  {
+    "id": "cucitura-pelli-esito",
+    "delivery": "decision",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Decisione o informazione secondo comportamento effettivo; diario Progetti, non archivio permanente automatico"
+  },
+  {
+    "id": "cucitura-pelli-consolidamento",
+    "delivery": "decision",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Decisione o informazione secondo comportamento effettivo; diario Progetti, non archivio permanente automatico"
+  },
+  {
+    "id": "prime-abitazioni-osservazione-ripari",
+    "delivery": "decision",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Decisione o informazione secondo comportamento effettivo; diario Progetti, non archivio permanente automatico"
+  },
+  {
+    "id": "prime-abitazioni-riparo-instabile",
+    "delivery": "decision",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Decisione o informazione secondo comportamento effettivo; diario Progetti, non archivio permanente automatico"
+  },
+  {
+    "id": "prime-abitazioni-giunture",
+    "delivery": "decision",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Decisione o informazione secondo comportamento effettivo; diario Progetti, non archivio permanente automatico"
+  },
+  {
+    "id": "prime-abitazioni-prove",
+    "delivery": "decision",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Decisione o informazione secondo comportamento effettivo; diario Progetti, non archivio permanente automatico"
+  },
+  {
+    "id": "ripari-durevoli-vento",
+    "delivery": "decision",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Decisione o informazione secondo comportamento effettivo; diario Progetti, non archivio permanente automatico"
+  },
+  {
+    "id": "ripari-durevoli-trasporto",
+    "delivery": "decision",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Decisione o informazione secondo comportamento effettivo; diario Progetti, non archivio permanente automatico"
+  },
+  {
+    "id": "ripari-durevoli-pioggia",
+    "delivery": "decision",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Decisione o informazione secondo comportamento effettivo; diario Progetti, non archivio permanente automatico"
+  },
+  {
+    "id": "ripari-durevoli-riuso",
+    "delivery": "decision",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Decisione o informazione secondo comportamento effettivo; diario Progetti, non archivio permanente automatico"
+  },
+  {
+    "id": "depositi-dedicati-osservazione",
+    "delivery": "decision",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Decisione o informazione secondo comportamento effettivo; diario Progetti, non archivio permanente automatico"
+  },
+  {
+    "id": "depositi-dedicati-secondo-tentativo",
+    "delivery": "decision",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Decisione o informazione secondo comportamento effettivo; diario Progetti, non archivio permanente automatico"
+  },
+  {
+    "id": "depositi-dedicati-terzo-tentativo",
+    "delivery": "decision",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Decisione o informazione secondo comportamento effettivo; diario Progetti, non archivio permanente automatico"
+  },
+  {
+    "id": "depositi-dedicati-consolidamento",
+    "delivery": "decision",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Decisione o informazione secondo comportamento effettivo; diario Progetti, non archivio permanente automatico"
+  },
+  {
+    "id": "semi-dimenticati",
+    "delivery": "decision",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Decisione o informazione secondo comportamento effettivo; diario Progetti, non archivio permanente automatico"
+  },
+  {
+    "id": "agri-germogli",
+    "delivery": "decision",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Decisione o informazione secondo comportamento effettivo; diario Progetti, non archivio permanente automatico"
+  },
+  {
+    "id": "agri-germinazione-osservata",
+    "delivery": "discovery",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Diario ricerca; recente se passaggio importante, mantenere conferma attuale"
+  },
+  {
+    "id": "agri-piante-contese",
+    "delivery": "decision",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Decisione o informazione secondo comportamento effettivo; diario Progetti, non archivio permanente automatico"
+  },
+  {
+    "id": "agri-acqua-terra",
+    "delivery": "decision",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Decisione o informazione secondo comportamento effettivo; diario Progetti, non archivio permanente automatico"
+  },
+  {
+    "id": "agri-scoperta-cure",
+    "delivery": "discovery",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Diario ricerca; recente se passaggio importante, mantenere conferma attuale"
+  },
+  {
+    "id": "agri-lavoro-ripetere",
+    "delivery": "decision",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Decisione o informazione secondo comportamento effettivo; diario Progetti, non archivio permanente automatico"
+  },
+  {
+    "id": "agri-sapere-coltivare",
+    "delivery": "discovery",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Diario ricerca; recente se passaggio importante, mantenere conferma attuale"
+  },
+  {
+    "id": "agri-tempo-mietitura",
+    "delivery": "decision",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Decisione o informazione secondo comportamento effettivo; diario Progetti, non archivio permanente automatico"
+  },
+  {
+    "id": "agri-mangiare-conservare",
+    "delivery": "decision",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Decisione o informazione secondo comportamento effettivo; diario Progetti, non archivio permanente automatico"
+  },
+  {
+    "id": "agri-pratica-consolidata",
+    "delivery": "decision",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Decisione o informazione secondo comportamento effettivo; diario Progetti, non archivio permanente automatico"
+  },
+  {
+    "id": "conservazione-alimenti-primo-tentativo",
+    "delivery": "decision",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Decisione o informazione secondo comportamento effettivo; diario Progetti, non archivio permanente automatico"
+  },
+  {
+    "id": "conservazione-alimenti-esito",
+    "delivery": "decision",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Decisione o informazione secondo comportamento effettivo; diario Progetti, non archivio permanente automatico"
+  },
+  {
+    "id": "conservazione-consolidamento-essiccazione",
+    "delivery": "discovery",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Diario ricerca; recente se passaggio importante, mantenere conferma attuale"
+  },
+  {
+    "id": "conservazione-consolidamento-affumicatura",
+    "delivery": "discovery",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Diario ricerca; recente se passaggio importante, mantenere conferma attuale"
+  },
+  {
+    "id": "conservazione-consolidamento-fermentazione",
+    "delivery": "discovery",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Diario ricerca; recente se passaggio importante, mantenere conferma attuale"
+  },
+  {
+    "id": "sale-tracce-acqua",
+    "delivery": "chronicle",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Diario conoscenze/Progetti, recente per prima osservazione significativa"
+  },
+  {
+    "id": "sale-prove-acqua",
+    "delivery": "decision",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Decisione o informazione secondo comportamento effettivo; diario Progetti, non archivio permanente automatico"
+  },
+  {
+    "id": "sale-residuo-prove",
+    "delivery": "discovery",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Diario ricerca; recente se passaggio importante, mantenere conferma attuale"
+  },
+  {
+    "id": "sale-procedimento",
+    "delivery": "discovery",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Diario ricerca; recente se passaggio importante, mantenere conferma attuale"
+  },
+  {
+    "id": "sale-nuova-pratica",
+    "delivery": "decision",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Decisione o informazione secondo comportamento effettivo; diario Progetti, non archivio permanente automatico"
+  },
+  {
+    "id": "scoperta-essiccazione",
+    "delivery": "discovery",
+    "category": "conoscenze",
+    "policy": "tech",
+    "technologyId": "essiccazione",
+    "permanent": "first-preservation",
+    "rationale": "Prima acquisizione effettiva: candidato a memoria fondamentale secondo D04; deduplicare annuncio ed esito, non cambiare conferma"
+  },
+  {
+    "id": "scoperta-affumicatura",
+    "delivery": "discovery",
+    "category": "conoscenze",
+    "policy": "tech",
+    "technologyId": "affumicatura",
+    "permanent": "first-preservation",
+    "rationale": "Prima acquisizione effettiva: candidato a memoria fondamentale secondo D04; deduplicare annuncio ed esito, non cambiare conferma"
+  },
+  {
+    "id": "scoperta-salatura",
+    "delivery": "discovery",
+    "category": "conoscenze",
+    "policy": "tech",
+    "technologyId": "salatura",
+    "permanent": "first-preservation",
+    "rationale": "Prima acquisizione effettiva: candidato a memoria fondamentale secondo D04; deduplicare annuncio ed esito, non cambiare conferma"
+  },
+  {
+    "id": "scoperta-fermentazione",
+    "delivery": "discovery",
+    "category": "conoscenze",
+    "policy": "tech",
+    "technologyId": "fermentazione",
+    "permanent": "first-preservation",
+    "rationale": "Prima acquisizione effettiva: candidato a memoria fondamentale secondo D04; deduplicare annuncio ed esito, non cambiare conferma"
+  },
+  {
+    "id": "scoperta-semina-intenzionale",
+    "delivery": "discovery",
+    "category": "conoscenze",
+    "policy": "tech",
+    "technologyId": "semina-intenzionale",
+    "permanent": "whitelist",
+    "rationale": "Prima acquisizione effettiva: candidato a memoria fondamentale secondo D04; deduplicare annuncio ed esito, non cambiare conferma"
+  },
+  {
+    "id": "scoperta-coltivazione-semplice",
+    "delivery": "discovery",
+    "category": "conoscenze",
+    "policy": "tech",
+    "technologyId": "coltivazione-semplice",
+    "permanent": "whitelist",
+    "rationale": "Prima acquisizione effettiva: candidato a memoria fondamentale secondo D04; deduplicare annuncio ed esito, non cambiare conferma"
+  },
+  {
+    "id": "scoperta-cucitura-pelli",
+    "delivery": "discovery",
+    "category": "conoscenze",
+    "policy": "tech",
+    "technologyId": "cucitura-pelli",
+    "permanent": "whitelist",
+    "rationale": "Prima acquisizione effettiva: candidato a memoria fondamentale secondo D04; deduplicare annuncio ed esito, non cambiare conferma"
+  },
+  {
+    "id": "scoperta-prime-abitazioni",
+    "delivery": "discovery",
+    "category": "conoscenze",
+    "policy": "tech",
+    "technologyId": "prime-abitazioni",
+    "permanent": "whitelist",
+    "rationale": "Prima acquisizione effettiva: candidato a memoria fondamentale secondo D04; deduplicare annuncio ed esito, non cambiare conferma"
+  },
+  {
+    "id": "scoperta-ripari-durevoli",
+    "delivery": "discovery",
+    "category": "conoscenze",
+    "policy": "tech",
+    "technologyId": "ripari-durevoli",
+    "permanent": "never",
+    "rationale": "Prima acquisizione effettiva: candidato a memoria fondamentale secondo D04; deduplicare annuncio ed esito, non cambiare conferma"
+  },
+  {
+    "id": "scoperta-costruzione-terra-cruda",
+    "delivery": "discovery",
+    "category": "conoscenze",
+    "policy": "tech",
+    "technologyId": "costruzione-terra-cruda",
+    "permanent": "whitelist",
+    "rationale": "Prima acquisizione effettiva: candidato a memoria fondamentale secondo D04; deduplicare annuncio ed esito, non cambiare conferma"
+  },
+  {
+    "id": "scoperta-mattoni-crudi-standardizzati",
+    "delivery": "discovery",
+    "category": "conoscenze",
+    "policy": "tech",
+    "technologyId": "mattoni-crudi-standardizzati",
+    "permanent": "never",
+    "rationale": "Prima acquisizione effettiva: candidato a memoria fondamentale secondo D04; deduplicare annuncio ed esito, non cambiare conferma"
+  },
+  {
+    "id": "scoperta-muratura-pietra",
+    "delivery": "discovery",
+    "category": "conoscenze",
+    "policy": "tech",
+    "technologyId": "muratura-pietra",
+    "permanent": "whitelist",
+    "rationale": "Prima acquisizione effettiva: candidato a memoria fondamentale secondo D04; deduplicare annuncio ed esito, non cambiare conferma"
+  },
+  {
+    "id": "scoperta-progettazione-edilizia",
+    "delivery": "discovery",
+    "category": "conoscenze",
+    "policy": "tech",
+    "technologyId": "progettazione-edilizia",
+    "permanent": "never",
+    "rationale": "Prima acquisizione effettiva: candidato a memoria fondamentale secondo D04; deduplicare annuncio ed esito, non cambiare conferma"
+  },
+  {
+    "id": "scoperta-depositi-dedicati",
+    "delivery": "discovery",
+    "category": "conoscenze",
+    "policy": "tech",
+    "technologyId": "depositi-dedicati",
+    "permanent": "whitelist",
+    "rationale": "Prima acquisizione effettiva: candidato a memoria fondamentale secondo D04; deduplicare annuncio ed esito, non cambiare conferma"
+  },
+  {
+    "id": "scoperta-forni",
+    "delivery": "discovery",
+    "category": "conoscenze",
+    "policy": "tech",
+    "technologyId": "forni",
+    "permanent": "whitelist",
+    "rationale": "Prima acquisizione effettiva: candidato a memoria fondamentale secondo D04; deduplicare annuncio ed esito, non cambiare conferma"
+  },
+  {
+    "id": "scoperta-carbone-vegetale",
+    "delivery": "discovery",
+    "category": "conoscenze",
+    "policy": "tech",
+    "technologyId": "carbone-vegetale",
+    "permanent": "whitelist",
+    "rationale": "Prima acquisizione effettiva: candidato a memoria fondamentale secondo D04; deduplicare annuncio ed esito, non cambiare conferma"
+  },
+  {
+    "id": "scoperta-ceramica",
+    "delivery": "discovery",
+    "category": "conoscenze",
+    "policy": "tech",
+    "technologyId": "ceramica",
+    "permanent": "whitelist",
+    "rationale": "Prima acquisizione effettiva: candidato a memoria fondamentale secondo D04; deduplicare annuncio ed esito, non cambiare conferma"
+  },
+  {
+    "id": "scoperta-metallurgia-rame",
+    "delivery": "discovery",
+    "category": "conoscenze",
+    "policy": "tech",
+    "technologyId": "metallurgia-rame",
+    "permanent": "whitelist",
+    "rationale": "Prima acquisizione effettiva: candidato a memoria fondamentale secondo D04; deduplicare annuncio ed esito, non cambiare conferma"
+  },
+  {
+    "id": "salatura-osservazione",
+    "delivery": "chronicle",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Diario conoscenze/Progetti, recente per prima osservazione significativa"
+  },
+  {
+    "id": "salatura-primo-tentativo",
+    "delivery": "decision",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Decisione o informazione secondo comportamento effettivo; diario Progetti, non archivio permanente automatico"
+  },
+  {
+    "id": "salatura-alimenti-esito",
+    "delivery": "discovery",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Diario ricerca; recente se passaggio importante, mantenere conferma attuale"
+  },
+  {
+    "id": "sale-sapore-nuovo",
+    "delivery": "chronicle",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Diario conoscenze/Progetti, recente per prima osservazione significativa"
+  },
+  {
+    "id": "prime-abitazioni-rami",
+    "delivery": "chronicle",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Diario conoscenze/Progetti, recente per prima osservazione significativa"
+  },
+  {
+    "id": "prime-abitazioni-copertura",
+    "delivery": "chronicle",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Diario conoscenze/Progetti, recente per prima osservazione significativa"
+  },
+  {
+    "id": "prime-abitazioni-sostegni",
+    "delivery": "chronicle",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Diario conoscenze/Progetti, recente per prima osservazione significativa"
+  },
+  {
+    "id": "prime-abitazioni-imitare",
+    "delivery": "chronicle",
+    "category": "conoscenze",
+    "policy": "research",
+    "rationale": "Diario conoscenze/Progetti, recente per prima osservazione significativa"
+  }
+]

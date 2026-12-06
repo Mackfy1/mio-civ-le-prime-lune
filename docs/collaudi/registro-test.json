@@ -11311,6 +11311,32 @@
         "compiled_candidate_signal": true,
         "python_syntax_error": null
       }
+    },
+    {
+      "id": "fase5.test_ui01_p05_2_a_classifier",
+      "path": "ModularizzazioneFase5/tools/test_ui01_p05_2_a_classifier.cjs",
+      "domain": "fase5",
+      "scope_hint": "P05.2-A catalogo reale, classificazione pura e aggregazione",
+      "scope_status": "implemented_pending_ci",
+      "command": null,
+      "workflow_commands": [],
+      "browser": false,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_ui01_p05_2_a_classifier.cjs",
+          "ModularizzazioneFase5/experimental/ui01-p05-2/memory-classifier.cjs",
+          "ModularizzazioneFase5/experimental/ui01-p05-2/catalog-policy.json",
+          "ModularizzazioneFase5/src/02-script.htmlpart"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
     }
   ],
   "workflows": [
@@ -11731,6 +11757,11 @@
       "status": "commands_indexed",
       "lexical_scan": "complete",
       "evidence_commit": "003f9e22d9aaf2fc63553d509aec8f081ff45571"
+    },
+    {
+      "path": ".github/workflows/collaudo-ui01-p05-2-a.yml",
+      "source_inspected": true,
+      "status": "implemented_pending_ci"
     }
   ],
   "generated_checks": [

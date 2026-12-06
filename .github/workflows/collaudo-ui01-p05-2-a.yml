@@ -1,0 +1,36 @@
+name: Mio Civ - P05.2-A classificatore isolato
+on:
+  push:
+    branches: ['candidate/ui-01']
+    paths:
+      - '.github/workflows/collaudo-ui01-p05-2-a.yml'
+      - 'ModularizzazioneFase5/experimental/ui01-p05-2/**'
+      - 'ModularizzazioneFase5/tools/test_ui01_p05_2_a_classifier.cjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  classifier:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Classificatore puro e catalogo reale
+        run: node ModularizzazioneFase5/tools/test_ui01_p05_2_a_classifier.cjs
+      - name: Identita runtime base e build strict
+        run: |
+          python3 ModularizzazioneFase5/tools/build.py --strict-release --check
+          python3 - <<'PY'
+          import hashlib,json,pathlib
+          p=pathlib.Path('ModularizzazioneFase5')
+          m=json.loads((p/'manifest.json').read_text())
+          expected='1049381876dd2767514c4da4f0017a59808b92c008ba489ed28ee4bf4af6d8d2'
+          assert len(m['parts'])==285 and m['release_sha256']==expected and m['release_bytes']==3912388
+          assert hashlib.sha256((p/m['output']).read_bytes()).hexdigest()==expected
+          print('P052_A_BASE_PASS',expected)
+          PY
