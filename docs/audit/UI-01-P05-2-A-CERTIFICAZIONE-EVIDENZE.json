@@ -1,0 +1,376 @@
+{
+  "schema": 1,
+  "commit": "3800a99eb936b40493a88c6fb211c5f3e9f6cfca",
+  "scope": "P05.2-A isolated classifier, producer reconciliation and semantic map; not runtime memory integration",
+  "runtime": {
+    "parts": 285,
+    "bytes": 3912388,
+    "sha256": "1049381876dd2767514c4da4f0017a59808b92c008ba489ed28ee4bf4af6d8d2"
+  },
+  "runs": [
+    {
+      "id": 47712636137,
+      "job": 146281634312,
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "created_at": "2026-12-06T22:51:32Z",
+      "updated_at": "2026-12-06T22:51:46Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Classificatore puro e catalogo reale",
+          "conclusion": "success"
+        },
+        {
+          "name": "Riconciliazione produttori canonici e inventario lessicale",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Riconciliazione residui sociali territoriali nativi e spedizioni",
+          "conclusion": "success"
+        },
+        {
+          "name": "FINAL-RECONCILIATION-01 A-F01-F05",
+          "conclusion": "success"
+        },
+        {
+          "name": "Identita runtime base e build strict",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ],
+      "artifacts": [
+        {
+          "id": 16013123493,
+          "name": "p052-producers-inventory",
+          "bytes": 2253,
+          "digest": "sha256:171fbceadc7cacc76264b0d17bc13417cac5d58b5c7d9f8c3416df406b24c30c",
+          "expires_at": "2026-12-13T22:51:41Z",
+          "zip_verified": false
+        }
+      ],
+      "log_evidence": [
+        "2026-12-06T22:51:40.8604603Z P052_A_PASS {\"catalog\":99,\"decision\":46,\"chronicle\":26,\"discovery\":27,\"whitelist\":11,\"preservation\":4,\"ordinaryGroups\":4,\"conflictsRejected\":1,\"scope\":\"pure-fixture-not-runtime\"}",
+        "2026-12-06T22:51:40.9950392Z P052_PRODUCERS_PASS {\"technologyTransitions\":18,\"careRows\":2,\"ledgerRefusal\":true,\"sourceParts\":285,\"lexicalTotals\":{\"note\":146,\"technologyDiscover\":9,\"announce\":143,\"expLog\":26,\"queueInformation\":2,\"feedWrite\":9,\"movementNotice\":4},\"scope\":\"canonical-functions-isolated-not-live-commit\"}",
+        "2026-12-06T22:51:42.2075111Z P052_RESIDUAL_PASS {\"socialPolicies\":9,\"riteChoices\":4,\"territorialCases\":7,\"nativeIdentity\":true,\"atlasScoped\":true,\"expeditionReportLink\":true,\"initialMode\":true,\"conflictQuarantine\":true,\"scope\":\"canonical-function-probes-and-fixtures-not-live-commit\"}",
+        "2026-12-06T22:51:42.2911688Z P052_FINAL_RECONCILIATION_PASS {\"seasonBoundary\":true,\"huntRecovery\":true,\"germination\":true,\"saltAcquisition\":true,\"deferredReferences\":true,\"demographyKinds\":2,\"repairCapacity\":true,\"semanticRows\":279,\"lexicalOccurrences\":339,\"scope\":\"isolated-producer-probes-and-source-dispositions-not-live-commit\"}",
+        "2026-12-06T22:51:42.4405362Z P052_A_BASE_PASS 1049381876dd2767514c4da4f0017a59808b92c008ba489ed28ee4bf4af6d8d2",
+        "2026-12-06T22:51:43.2007297Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+      ]
+    },
+    {
+      "id": 47712636051,
+      "job": 146281634334,
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "created_at": "2026-12-06T22:51:32Z",
+      "updated_at": "2026-12-06T22:58:54Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Registro TEST-01 (nessuna esclusione)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Integrita e riproducibilita",
+          "conclusion": "success"
+        },
+        {
+          "name": "Contratti e test mirati",
+          "conclusion": "success"
+        },
+        {
+          "name": "Installa Chromium Playwright",
+          "conclusion": "success"
+        },
+        {
+          "name": "Collaudo browser P01.2",
+          "conclusion": "success"
+        },
+        {
+          "name": "Collaudo browser P01.3",
+          "conclusion": "success"
+        },
+        {
+          "name": "Collaudo browser P01.4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Collaudo browser P01.5A",
+          "conclusion": "success"
+        },
+        {
+          "name": "Collaudo browser P01.5B",
+          "conclusion": "success"
+        },
+        {
+          "name": "Collaudo browser P01.5C",
+          "conclusion": "success"
+        },
+        {
+          "name": "Contratti osservativi P02.2",
+          "conclusion": "success"
+        },
+        {
+          "name": "Differenziale browser P02.2 e baseline payload",
+          "conclusion": "success"
+        },
+        {
+          "name": "Contratti alimentazione e salute P02.3",
+          "conclusion": "success"
+        },
+        {
+          "name": "Differenziale P02.3 e retry osservazioni",
+          "conclusion": "success"
+        },
+        {
+          "name": "Contratti demografia e migrazioni P02.4A",
+          "conclusion": "success"
+        },
+        {
+          "name": "Differenziale P02.4A e migrazioni",
+          "conclusion": "success"
+        },
+        {
+          "name": "Contratti lavoro morale e abilità P02.4B",
+          "conclusion": "success"
+        },
+        {
+          "name": "Differenziale P02.4B e retry osservazioni",
+          "conclusion": "success"
+        },
+        {
+          "name": "Contratti protezione combustibile e scorte P02.4C",
+          "conclusion": "success"
+        },
+        {
+          "name": "Differenziale P02.4C e retry osservazioni",
+          "conclusion": "success"
+        },
+        {
+          "name": "PERF-01 contratti e prova controllata 818 albe",
+          "conclusion": "success"
+        },
+        {
+          "name": "PERF-01 confine e retry IndexedDB",
+          "conclusion": "success"
+        },
+        {
+          "name": "P02.5 copertura proiezioni e identita storiche",
+          "conclusion": "success"
+        },
+        {
+          "name": "P02.5 differenziale browser e reload IndexedDB",
+          "conclusion": "success"
+        },
+        {
+          "name": "P03.2A produttori contabilità e differenziale VM",
+          "conclusion": "success"
+        },
+        {
+          "name": "P03.2A differenziale browser e retry IndexedDB",
+          "conclusion": "success"
+        },
+        {
+          "name": "P03.2B patrimonio fisico e differenziale VM",
+          "conclusion": "success"
+        },
+        {
+          "name": "P03.2B differenziale P03.2A e transazioni IndexedDB",
+          "conclusion": "success"
+        },
+        {
+          "name": "P03.3 default, manutenzione, cause e differenziale VM",
+          "conclusion": "success"
+        },
+        {
+          "name": "P03.3 direttive e transazioni IndexedDB",
+          "conclusion": "success"
+        },
+        {
+          "name": "P03.4 lettori, territorialità e differenziale VM",
+          "conclusion": "success"
+        },
+        {
+          "name": "P03.4 interfaccia, navigazione e differenziale IndexedDB",
+          "conclusion": "success"
+        },
+        {
+          "name": "P04.2 proiezioni Comunità e differenziale VM",
+          "conclusion": "success"
+        },
+        {
+          "name": "P04.2 integrazione browser mirata",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ],
+      "artifacts": [
+        {
+          "id": 16013563106,
+          "name": "ui01-p01-2-evidenze",
+          "bytes": 1387196,
+          "digest": "sha256:75932a20aac512fd789d8a37bf8312a66ff58368333cae48132afe71cc035f23",
+          "expires_at": "2026-12-13T22:58:48Z",
+          "zip_verified": false
+        }
+      ],
+      "log_evidence": [
+        "2026-12-06T22:51:54.2983134Z PASS 285 3912388 1049381876dd2767514c4da4f0017a59808b92c008ba489ed28ee4bf4af6d8d2",
+        "2026-12-06T22:51:55.1133535Z PASS 285 3912388 1049381876dd2767514c4da4f0017a59808b92c008ba489ed28ee4bf4af6d8d2",
+        "2026-12-06T22:55:14.9283674Z PERF01_VM_SAMPLE unlimited {\"day\":10,\"pop\":40,\"rawBytes\":405601,\"registerBytes\":{\"samples\":2,\"nutritionHealth\":4497,\"workLife\":28846,\"protectionStock\":37249,\"demography\":2147},\"stringifyMs\":1.4346092000000226,\"parseMs\":1.757674999999972,\"cloneMs\":3.602474399999983,\"days\":{\"workLife\":9,\"protectionStock\":9,\"demography\":9},\"nutritionDays\":9,\"projectedHash\":\"4b5423b050d63d76d3bf865c9937581424cdb95bb09d4b7fdd0a3727886aafc0\",\"producerMs\":413.2638370000001}",
+        "2026-12-06T22:55:18.4020377Z PERF01_VM_SAMPLE unlimited {\"day\":100,\"pop\":40,\"rawBytes\":1156278,\"registerBytes\":{\"samples\":2,\"nutritionHealth\":49228,\"workLife\":322289,\"protectionStock\":409707,\"demography\":23478},\"stringifyMs\":4.890669999999955,\"parseMs\":4.421574399999917,\"cloneMs\":8.960673000000133,\"days\":{\"workLife\":99,\"protectionStock\":99,\"demography\":99},\"nutritionDays\":99,\"projectedHash\":\"2658eabd0942aef2d53c7a3ab3f0ec9cf70795d0f2cae817dc03c4c7280c6a00\",\"producerMs\":3336.545955000003}",
+        "2026-12-06T22:55:24.1894515Z PERF01_VM_SAMPLE unlimited {\"day\":250,\"pop\":39,\"rawBytes\":2382320,\"registerBytes\":{\"samples\":2,\"nutritionHealth\":124488,\"workLife\":815929,\"protectionStock\":1028165,\"demography\":59178},\"stringifyMs\":10.744927599999937,\"parseMs\":9.038472200000252,\"cloneMs\":18.645522999999592,\"days\":{\"workLife\":249,\"protectionStock\":249,\"demography\":249},\"nutritionDays\":249,\"projectedHash\":\"2b024fc80ccfcfacc148f45b9b78d90f4eb02bbd7b19cff6a3897384f59ca6a7\",\"producerMs\":5497.000688}",
+        "2026-12-06T22:55:28.6885809Z PERF01_VM_SAMPLE unlimited {\"day\":360,\"pop\":38,\"rawBytes\":3299684,\"registerBytes\":{\"samples\":2,\"nutritionHealth\":187966,\"workLife\":1183600,\"protectionStock\":1482417,\"demography\":85358},\"stringifyMs\":14.460349199999836,\"parseMs\":11.91574320000036,\"cloneMs\":29.13851379999978,\"days\":{\"workLife\":359,\"protectionStock\":359,\"demography\":359},\"nutritionDays\":359,\"projectedHash\":\"dd47d6482c623a5b754e42cf6198fc7584c46bea6f78f6a43b7a5bd38cb20d43\",\"producerMs\":4085.1942030000137}",
+        "2026-12-06T22:55:29.1837832Z PERF01_VM_SAMPLE unlimited {\"day\":361,\"pop\":38,\"rawBytes\":3307766,\"registerBytes\":{\"samples\":2,\"nutritionHealth\":188465,\"workLife\":1186845,\"protectionStock\":1486555,\"demography\":85596},\"stringifyMs\":13.902789800000027,\"parseMs\":12.112605799999802,\"cloneMs\":38.52273639999985,\"days\":{\"workLife\":360,\"protectionStock\":360,\"demography\":360},\"nutritionDays\":360,\"projectedHash\":\"eb4b5cafbf52156989e21a8db594f137b304d06a96fd82d97f254e59473a2b0a\",\"producerMs\":36.45041599999968}",
+        "2026-12-06T22:55:34.9024049Z PERF01_VM_SAMPLE unlimited {\"day\":500,\"pop\":39,\"rawBytes\":4407493,\"registerBytes\":{\"samples\":2,\"nutritionHealth\":257827,\"workLife\":1641425,\"protectionStock\":2029557,\"demography\":118678},\"stringifyMs\":24.231589199999142,\"parseMs\":16.55198840000012,\"cloneMs\":45.79033120000022,\"days\":{\"workLife\":499,\"protectionStock\":499,\"demography\":499},\"nutritionDays\":499,\"projectedHash\":\"05cbf95039a196b7396a2c746b28418f172bd96718dc313f43bd541fbc6468bb\",\"producerMs\":5135.789776000005}",
+        "2026-12-06T22:55:47.2414378Z PERF01_VM_SAMPLE unlimited {\"day\":818,\"pop\":39,\"rawBytes\":6914191,\"registerBytes\":{\"samples\":2,\"nutritionHealth\":427235,\"workLife\":2682258,\"protectionStock\":3239040,\"demography\":194362},\"stringifyMs\":31.541659800000343,\"parseMs\":27.332300599999144,\"cloneMs\":67.15020940000105,\"days\":{\"workLife\":817,\"protectionStock\":817,\"demography\":817},\"nutritionDays\":817,\"projectedHash\":\"b4b4ace5b1631a40b1658f9cc3b8cfa613a53a51d87d664ba5b4a66673a11d1e\",\"producerMs\":11510.909444}",
+        "2026-12-06T22:55:47.8153331Z PERF01_VM_SAMPLE limited {\"day\":10,\"pop\":40,\"rawBytes\":411823,\"registerBytes\":{\"samples\":2,\"protectionStock\":42670,\"nutritionHealth\":4497,\"workLife\":28846,\"demography\":2147},\"stringifyMs\":1.4448784000007435,\"parseMs\":1.480326200000127,\"cloneMs\":3.466466799999762,\"days\":{\"workLife\":9,\"protectionStock\":9,\"demography\":9},\"nutritionDays\":9,\"projectedHash\":\"4b5423b050d63d76d3bf865c9937581424cdb95bb09d4b7fdd0a3727886aafc0\",\"producerMs\":418.9796200000055}",
+        "2026-12-06T22:55:51.3151713Z PERF01_VM_SAMPLE limited {\"day\":100,\"pop\":40,\"rawBytes\":1216743,\"registerBytes\":{\"samples\":2,\"protectionStock\":469371,\"nutritionHealth\":49228,\"workLife\":322289,\"demography\":23478},\"stringifyMs\":5.711263800000597,\"parseMs\":4.313374599999224,\"cloneMs\":9.50529200000019,\"days\":{\"workLife\":99,\"protectionStock\":99,\"demography\":99},\"nutritionDays\":99,\"projectedHash\":\"2658eabd0942aef2d53c7a3ab3f0ec9cf70795d0f2cae817dc03c4c7280c6a00\",\"producerMs\":3358.417203000012}",
+        "2026-12-06T22:55:57.1611807Z PERF01_VM_SAMPLE limited {\"day\":250,\"pop\":39,\"rawBytes\":2534561,\"registerBytes\":{\"samples\":2,\"protectionStock\":1179606,\"nutritionHealth\":124488,\"workLife\":815929,\"demography\":59178},\"stringifyMs\":10.31242959999945,\"parseMs\":9.265791799999715,\"cloneMs\":20.14935659999901,\"days\":{\"workLife\":249,\"protectionStock\":249,\"demography\":249},\"nutritionDays\":249,\"projectedHash\":\"2b024fc80ccfcfacc148f45b9b78d90f4eb02bbd7b19cff6a3897384f59ca6a7\",\"producerMs\":5550.894189000042}",
+        "2026-12-06T22:56:01.7071181Z PERF01_VM_SAMPLE limited {\"day\":360,\"pop\":38,\"rawBytes\":3519362,\"registerBytes\":{\"samples\":2,\"protectionStock\":1701294,\"nutritionHealth\":187966,\"workLife\":1183600,\"demography\":85358},\"stringifyMs\":13.928621000000566,\"parseMs\":12.72340560000157,\"cloneMs\":32.3720404000007,\"days\":{\"workLife\":359,\"protectionStock\":359,\"demography\":359},\"nutritionDays\":359,\"projectedHash\":\"dd47d6482c623a5b754e42cf6198fc7584c46bea6f78f6a43b7a5bd38cb20d43\",\"producerMs\":4104.454366000027}",
+        "2026-12-06T22:56:02.2294862Z PERF01_VM_SAMPLE limited {\"day\":361,\"pop\":38,\"rawBytes\":3528047,\"registerBytes\":{\"samples\":2,\"protectionStock\":1706035,\"nutritionHealth\":188465,\"workLife\":1186845,\"demography\":85596},\"stringifyMs\":13.732779399998254,\"parseMs\":12.784344200001215,\"cloneMs\":33.52854260000022,\"days\":{\"workLife\":360,\"protectionStock\":360,\"demography\":360},\"nutritionDays\":360,\"projectedHash\":\"eb4b5cafbf52156989e21a8db594f137b304d06a96fd82d97f254e59473a2b0a\",\"producerMs\":37.14706199999637}",
+        "2026-12-06T22:56:07.9192618Z PERF01_VM_SAMPLE limited {\"day\":500,\"pop\":39,\"rawBytes\":3498558,\"registerBytes\":{\"samples\":2,\"protectionStock\":1676113,\"nutritionHealth\":188711,\"workLife\":1187225,\"demography\":85702},\"stringifyMs\":13.706192799999553,\"parseMs\":12.764891400000488,\"cloneMs\":31.81417659999861,\"days\":{\"workLife\":360,\"protectionStock\":360,\"demography\":360},\"nutritionDays\":360,\"projectedHash\":\"05cbf95039a196b7396a2c746b28418f172bd96718dc313f43bd541fbc6468bb\",\"producerMs\":5261.80057400003}",
+        "2026-12-06T22:56:19.9423745Z PERF01_VM_SAMPLE limited {\"day\":818,\"pop\":39,\"rawBytes\":3415094,\"registerBytes\":{\"samples\":2,\"protectionStock\":1589422,\"nutritionHealth\":190399,\"workLife\":1177473,\"demography\":85702},\"stringifyMs\":13.723404000001029,\"parseMs\":12.193074800001341,\"cloneMs\":31.911596000002465,\"days\":{\"workLife\":360,\"protectionStock\":360,\"demography\":360},\"nutritionDays\":360,\"projectedHash\":\"b4b4ace5b1631a40b1658f9cc3b8cfa613a53a51d87d664ba5b4a66673a11d1e\",\"producerMs\":11597.09250200008}",
+        "2026-12-06T22:56:19.9426668Z PASS 360 retained daily rows at dawn 818",
+        "2026-12-06T22:56:23.8310818Z PASS failed commit leaves live window, authoritative raw and day unchanged",
+        "2026-12-06T22:57:58.5424874Z P04_2_VM_PASS 17",
+        "2026-12-06T22:57:59.2720155Z P04_3_VM_PASS 26",
+        "2026-12-06T22:57:59.3917866Z P04_3_POLISH_VM_PASS 11",
+        "2026-12-06T22:57:59.5422730Z P04_3_POLISH02_VM_PASS 10",
+        "2026-12-06T22:58:00.6667547Z P04_4_VM_PASS 34 TOTAL 98",
+        "2026-12-06T22:58:00.8481976Z P04_4_POLISH01_VM_PASS 18 TOTAL 116",
+        "2026-12-06T22:58:01.6896711Z P04_5_VM_PASS 35 TOTAL 151",
+        "2026-12-06T22:58:02.0295730Z P04_5_POLISH01_VM_PASS 18 TOTAL 169",
+        "2026-12-06T22:58:02.1623098Z P04_5_POLISH02_VM_PASS 15 TOTAL 184",
+        "2026-12-06T22:58:47.9291622Z P04_3_BROWSER_PASS 64",
+        "2026-12-06T22:58:47.9702745Z P04_2_SMOKE_PASS 157",
+        "2026-12-06T22:58:50.8800863Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+      ]
+    }
+  ],
+  "semantic_map": {
+    "rows": 279,
+    "occurrences": 339,
+    "byDestination": {
+      "thematic": 29,
+      "candidate": 8,
+      "reference": 51,
+      "excluded": 236,
+      "decision": 8,
+      "warning": 7
+    },
+    "sourceBlobs": {
+      "src/gioco/runtime/034-botanicalforaging.jsfrag": "d52e4f5f73260aa29280e19154835ad1e32cda6f",
+      "src/gioco/runtime/039-territorialcrops.jsfrag": "7b38716510de833e2956c0493afc8c54c6b6c39e",
+      "src/gioco/runtime/040-workcustom.jsfrag": "491bab112ea5837f735256e7d1bd62a0786b6720",
+      "src/gioco/runtime/055-technologyengine.jsfrag": "385e48b4f5c20285bc98c38c569ef0f493148a4b",
+      "src/gioco/runtime/073-fooddistributionengine.jsfrag": "022ff8b6d1b21eadd375391aab11ed68fbb513db",
+      "src/gioco/runtime/074-healthengine.jsfrag": "75a78342f67b86d49d93a6c845972569f860e419",
+      "src/gioco/runtime/086-saltevaporationengine.jsfrag": "dbc9221512d4f94ca933931f75d5a57bdac2ea34",
+      "src/gioco/runtime/087-civengine.jsfrag": "23929385c092eb2fed9c01c0f950d792887cc50f",
+      "src/gioco/runtime/093-stockengine.jsfrag": "4fbeca163335937377cd6002366dcd91f83b0b20",
+      "src/gioco/runtime/097-tutorialengine.jsfrag": "ac6d29c17959f89e81d0e4db82df9c7f3c814912",
+      "src/gioco/runtime/123-predatorincidentengine.jsfrag": "ba710a2ddcffe9bfee3e7f17a5faa8ba96858a88",
+      "src/gioco/runtime/126-socialengine.jsfrag": "6565309e26be2fd19f02ec169d6cca1f76472996",
+      "src/gioco/runtime/128-eventadapter.jsfrag": "e07c796f6297a518f023f0d38d85df79259fffa1",
+      "src/gioco/runtime/149-unifiedeventdispatcher.jsfrag": "d5c2fda0e01e87a87019482b08baaf1c0d0c8379",
+      "src/gioco/runtime/163-eventlab.jsfrag": "186cf38b61af9fa0a1d705cf2f99c694f5f72b70",
+      "src/gioco/runtime/164-seasonalnoticeemitter.jsfrag": "0407bb15ff4d600a46804e76f79bd47f013cd626",
+      "src/gioco/runtime/165-seasonalplanning.jsfrag": "19e29d402f53b3c3f7a9fcda949c5f3ffe4d7490",
+      "src/gioco/runtime/166-huntingwatch.jsfrag": "44c0a579f8bdac4f98b5d67ec91e796612d5dbbd",
+      "src/gioco/runtime/168-worktutorial.jsfrag": "b188ddcf090a155e6b19b60daba01ad74858b081",
+      "src/gioco/runtime/174-livestockacquisitiond.jsfrag": "1f344177fef363873eca75fa20ab9399d24bf70b",
+      "src/gioco/runtime/176-tech_pie_colors.jsfrag": "7ab1aa8f68928c14b9b1f90f36d3dd70c50247d6",
+      "src/gioco/runtime/178-routeengine.jsfrag": "467ba95bd73d3929444b6202b7191dac6c4d8612",
+      "src/gioco/runtime/179-exp_foraging.jsfrag": "ce8ab81e3f6592cd3d4aa05c6ec726f2fcbf8c08",
+      "src/gioco/runtime/180-expeditionnarrativedetail.jsfrag": "9c3a7195f5f563d322a580b976d5791051bbcb2c",
+      "src/gioco/runtime/184-cargo_steps.jsfrag": "1f468c7d2d1888af22a82d579f2a9e99b75796cf",
+      "src/gioco/runtime/187-demographyseasonengine.jsfrag": "093ce3cf1a413e6afc20e0d80f904a7c46a5dd20",
+      "src/gioco/runtime/188-metricsengine.jsfrag": "3099f8e0cbe9c422fbf15c6ee5838756a33c469d",
+      "src/gioco/runtime/188c-communityview.jsfrag": "a7d2a4ff7051337ca803264b4cc23db6c71082b0",
+      "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag": "ad85da4ecbe61254e784d9ba96f3359fd5421704",
+      "src/gioco/runtime/190-atlaspersistentlibrary.jsfrag": "e1cdf990d2d7dd33a021b9d0f3c9331903998e7d",
+      "src/gioco/runtime/197-suspendedtrials.jsfrag": "6f279b143dce328860b3632fa0856c0023dbb166",
+      "src/gioco/runtime/198-projectcenter.jsfrag": "2b75785dc5439615e531ada2e11b5006f43034f0"
+    }
+  },
+  "l4": {
+    "id": 47712636097,
+    "conclusion": "skipped",
+    "reason": "ordinary push protocol, full L4 at P05.2-D"
+  },
+  "certification": {
+    "status": "PASS_A_SCOPE",
+    "next": "P05.2-B eligible, not started",
+    "limitations": [
+      "isolated canonical functions and fixtures, no live transaction integration",
+      "semantic dispositions cover lexical inventory, not exhaustive dynamic call graph",
+      "first preservation and settlement history attestation, causal identity, DEV/legacy, historical payload, retention/retry and live/raw/RNG validation in B/D",
+      "no new L4 until D; PERF-02 and PR.12 unchanged",
+      "original artifact ZIP bytes not retrieved; structured log evidence and inventory preserved"
+    ]
+  }
+}

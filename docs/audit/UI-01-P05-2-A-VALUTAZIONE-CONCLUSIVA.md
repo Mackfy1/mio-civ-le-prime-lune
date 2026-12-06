@@ -32,3 +32,6 @@ La mancata scrittura nell'HTML non è un difetto di A: adattatori volutamente is
  
 ## Decisione
 NON CHIUSA: gate mirato positivo, cumulativa positiva, mappa semantica e prove di classificazione residua da chiudere. Proposto un unico gate A FINAL-RECONCILIATION-01 (criteri 1–5 sopra, senza avviare B), riutilizzando gli esiti già acquisiti e ripetendo solo gate pertinenti secondo protocollo. Nessuna nuova scelta sulle regole di gioco; i casi contestuali non determinabili vengono esclusi motivatamente, non promossi arbitrariamente. La valutazione non introduce codice o modifica test, workflow, runtime o main. Nessun avvio P05.2-B.
+
+## Esito successivo — FINAL-RECONCILIATION-01
+I cinque residui sono stati chiusi nel perimetro isolato, gate mirato 47712636137 e cumulativa 47712636051 SUCCESS. La precedente decisione NON CHIUSA è storica e superata dalla [certificazione finale di A](UI-01-P05-2-A-CERTIFICAZIONE-FINALE.md). B ammissibile, non avviata.
