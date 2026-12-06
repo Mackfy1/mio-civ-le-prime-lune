@@ -1,0 +1,2563 @@
+{
+  "schema": 1,
+  "baseInventory": "docs/audit/UI-01-P05-2-A-INVENTARIO-PRODUTTORI.json",
+  "sourceCommit": "8f80a778dec0a30f69f2d4201b13225720b20b70",
+  "sourceBlobs": {
+    "src/gioco/runtime/034-botanicalforaging.jsfrag": "d52e4f5f73260aa29280e19154835ad1e32cda6f",
+    "src/gioco/runtime/039-territorialcrops.jsfrag": "7b38716510de833e2956c0493afc8c54c6b6c39e",
+    "src/gioco/runtime/040-workcustom.jsfrag": "491bab112ea5837f735256e7d1bd62a0786b6720",
+    "src/gioco/runtime/055-technologyengine.jsfrag": "385e48b4f5c20285bc98c38c569ef0f493148a4b",
+    "src/gioco/runtime/073-fooddistributionengine.jsfrag": "022ff8b6d1b21eadd375391aab11ed68fbb513db",
+    "src/gioco/runtime/074-healthengine.jsfrag": "75a78342f67b86d49d93a6c845972569f860e419",
+    "src/gioco/runtime/086-saltevaporationengine.jsfrag": "dbc9221512d4f94ca933931f75d5a57bdac2ea34",
+    "src/gioco/runtime/087-civengine.jsfrag": "23929385c092eb2fed9c01c0f950d792887cc50f",
+    "src/gioco/runtime/093-stockengine.jsfrag": "4fbeca163335937377cd6002366dcd91f83b0b20",
+    "src/gioco/runtime/097-tutorialengine.jsfrag": "ac6d29c17959f89e81d0e4db82df9c7f3c814912",
+    "src/gioco/runtime/123-predatorincidentengine.jsfrag": "ba710a2ddcffe9bfee3e7f17a5faa8ba96858a88",
+    "src/gioco/runtime/126-socialengine.jsfrag": "6565309e26be2fd19f02ec169d6cca1f76472996",
+    "src/gioco/runtime/128-eventadapter.jsfrag": "e07c796f6297a518f023f0d38d85df79259fffa1",
+    "src/gioco/runtime/149-unifiedeventdispatcher.jsfrag": "d5c2fda0e01e87a87019482b08baaf1c0d0c8379",
+    "src/gioco/runtime/163-eventlab.jsfrag": "186cf38b61af9fa0a1d705cf2f99c694f5f72b70",
+    "src/gioco/runtime/164-seasonalnoticeemitter.jsfrag": "0407bb15ff4d600a46804e76f79bd47f013cd626",
+    "src/gioco/runtime/165-seasonalplanning.jsfrag": "19e29d402f53b3c3f7a9fcda949c5f3ffe4d7490",
+    "src/gioco/runtime/166-huntingwatch.jsfrag": "44c0a579f8bdac4f98b5d67ec91e796612d5dbbd",
+    "src/gioco/runtime/168-worktutorial.jsfrag": "b188ddcf090a155e6b19b60daba01ad74858b081",
+    "src/gioco/runtime/174-livestockacquisitiond.jsfrag": "1f344177fef363873eca75fa20ab9399d24bf70b",
+    "src/gioco/runtime/176-tech_pie_colors.jsfrag": "7ab1aa8f68928c14b9b1f90f36d3dd70c50247d6",
+    "src/gioco/runtime/178-routeengine.jsfrag": "467ba95bd73d3929444b6202b7191dac6c4d8612",
+    "src/gioco/runtime/179-exp_foraging.jsfrag": "ce8ab81e3f6592cd3d4aa05c6ec726f2fcbf8c08",
+    "src/gioco/runtime/180-expeditionnarrativedetail.jsfrag": "9c3a7195f5f563d322a580b976d5791051bbcb2c",
+    "src/gioco/runtime/184-cargo_steps.jsfrag": "1f468c7d2d1888af22a82d579f2a9e99b75796cf",
+    "src/gioco/runtime/187-demographyseasonengine.jsfrag": "093ce3cf1a413e6afc20e0d80f904a7c46a5dd20",
+    "src/gioco/runtime/188-metricsengine.jsfrag": "3099f8e0cbe9c422fbf15c6ee5838756a33c469d",
+    "src/gioco/runtime/188c-communityview.jsfrag": "a7d2a4ff7051337ca803264b4cc23db6c71082b0",
+    "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag": "ad85da4ecbe61254e784d9ba96f3359fd5421704",
+    "src/gioco/runtime/190-atlaspersistentlibrary.jsfrag": "e1cdf990d2d7dd33a021b9d0f3c9331903998e7d",
+    "src/gioco/runtime/197-suspendedtrials.jsfrag": "6f279b143dce328860b3632fa0856c0023dbb166",
+    "src/gioco/runtime/198-projectcenter.jsfrag": "2b75785dc5439615e531ada2e11b5006f43034f0"
+  },
+  "rows": 279,
+  "occurrences": 339,
+  "byDestination": {
+    "thematic": 29,
+    "candidate": 8,
+    "reference": 51,
+    "excluded": 236,
+    "decision": 8,
+    "warning": 7
+  },
+  "scope": "Semantic dispositions for every lexical inventory row, not a call graph; additional canonical producers and consumers mapped in report; no runtime filter changes.",
+  "inventory": [
+    {
+      "part": "src/gioco/runtime/034-botanicalforaging.jsfrag",
+      "line": 36,
+      "kind": "note",
+      "count": 1,
+      "policy": "botanical",
+      "destination": "thematic",
+      "rationale": "Conoscenze botaniche osservate; non promuovere la sola nota. Per germinazione usare l'effetto specifico verificato."
+    },
+    {
+      "part": "src/gioco/runtime/034-botanicalforaging.jsfrag",
+      "line": 37,
+      "kind": "note",
+      "count": 1,
+      "policy": "botanical",
+      "destination": "thematic",
+      "rationale": "Conoscenze botaniche osservate; non promuovere la sola nota. Per germinazione usare l'effetto specifico verificato."
+    },
+    {
+      "part": "src/gioco/runtime/039-territorialcrops.jsfrag",
+      "line": 252,
+      "kind": "note",
+      "count": 1,
+      "policy": "ordinary",
+      "destination": "thematic",
+      "rationale": "Attività, decisioni gestionali, logistica o feedback ordinario; mantenere fonte/consuntivo esistente, niente memoria dalla nota."
+    },
+    {
+      "part": "src/gioco/runtime/039-territorialcrops.jsfrag",
+      "line": 298,
+      "kind": "technologyDiscover",
+      "count": 1,
+      "policy": "tech",
+      "destination": "candidate",
+      "rationale": "Acquisizione reale via TechnologyEngine.discover; usare transizione canonica e whitelist, non il testo."
+    },
+    {
+      "part": "src/gioco/runtime/039-territorialcrops.jsfrag",
+      "line": 299,
+      "kind": "note",
+      "count": 1,
+      "policy": "techNotice",
+      "destination": "reference",
+      "rationale": "Comunicazione di acquisizione; identità tecnologica dal cambiamento effettivo, nessuna seconda memoria."
+    },
+    {
+      "part": "src/gioco/runtime/039-territorialcrops.jsfrag",
+      "line": 305,
+      "kind": "technologyDiscover",
+      "count": 1,
+      "policy": "tech",
+      "destination": "candidate",
+      "rationale": "Acquisizione reale via TechnologyEngine.discover; usare transizione canonica e whitelist, non il testo."
+    },
+    {
+      "part": "src/gioco/runtime/039-territorialcrops.jsfrag",
+      "line": 306,
+      "kind": "note",
+      "count": 1,
+      "policy": "techNotice",
+      "destination": "reference",
+      "rationale": "Comunicazione di acquisizione; identità tecnologica dal cambiamento effettivo, nessuna seconda memoria."
+    },
+    {
+      "part": "src/gioco/runtime/040-workcustom.jsfrag",
+      "line": 17,
+      "kind": "note",
+      "count": 1,
+      "policy": "ordinary",
+      "destination": "thematic",
+      "rationale": "Attività, decisioni gestionali, logistica o feedback ordinario; mantenere fonte/consuntivo esistente, niente memoria dalla nota."
+    },
+    {
+      "part": "src/gioco/runtime/055-technologyengine.jsfrag",
+      "line": 56,
+      "kind": "technologyDiscover",
+      "count": 1,
+      "policy": "tech",
+      "destination": "candidate",
+      "rationale": "Acquisizione reale via TechnologyEngine.discover; usare transizione canonica e whitelist, non il testo."
+    },
+    {
+      "part": "src/gioco/runtime/073-fooddistributionengine.jsfrag",
+      "line": 101,
+      "kind": "note",
+      "count": 1,
+      "policy": "socialNotice",
+      "destination": "reference",
+      "rationale": "Precedente, trasformazione o revisione sociale: solo socialOutcome con transizione e contesto; nessuna duplicazione da nota."
+    },
+    {
+      "part": "src/gioco/runtime/074-healthengine.jsfrag",
+      "line": 126,
+      "kind": "note",
+      "count": 1,
+      "policy": "health",
+      "destination": "thematic",
+      "rationale": "Consuntivo sanitario o demografico canonico, non promozione da gravità e non deduzione persone da ferite."
+    },
+    {
+      "part": "src/gioco/runtime/074-healthengine.jsfrag",
+      "line": 128,
+      "kind": "note",
+      "count": 1,
+      "policy": "health",
+      "destination": "thematic",
+      "rationale": "Consuntivo sanitario o demografico canonico, non promozione da gravità e non deduzione persone da ferite."
+    },
+    {
+      "part": "src/gioco/runtime/086-saltevaporationengine.jsfrag",
+      "line": 96,
+      "kind": "technologyDiscover",
+      "count": 1,
+      "policy": "salt",
+      "destination": "candidate",
+      "rationale": "Acquisizione effettiva del procedimento di evaporazione, recente non permanente; distinguere da revisione e annuncio."
+    },
+    {
+      "part": "src/gioco/runtime/087-civengine.jsfrag",
+      "line": 87,
+      "kind": "note",
+      "count": 1,
+      "policy": "ordinary",
+      "destination": "thematic",
+      "rationale": "Attività, decisioni gestionali, logistica o feedback ordinario; mantenere fonte/consuntivo esistente, niente memoria dalla nota."
+    },
+    {
+      "part": "src/gioco/runtime/087-civengine.jsfrag",
+      "line": 88,
+      "kind": "note",
+      "count": 1,
+      "policy": "ordinary",
+      "destination": "thematic",
+      "rationale": "Attività, decisioni gestionali, logistica o feedback ordinario; mantenere fonte/consuntivo esistente, niente memoria dalla nota."
+    },
+    {
+      "part": "src/gioco/runtime/087-civengine.jsfrag",
+      "line": 132,
+      "kind": "note",
+      "count": 1,
+      "policy": "researchTrial",
+      "destination": "thematic",
+      "rationale": "Prova, programmazione, rifiuto o abbandono ricerca; registro Progetti, non acquisizione."
+    },
+    {
+      "part": "src/gioco/runtime/087-civengine.jsfrag",
+      "line": 133,
+      "kind": "note",
+      "count": 1,
+      "policy": "researchTrial",
+      "destination": "thematic",
+      "rationale": "Prova, programmazione, rifiuto o abbandono ricerca; registro Progetti, non acquisizione."
+    },
+    {
+      "part": "src/gioco/runtime/093-stockengine.jsfrag",
+      "line": 74,
+      "kind": "note",
+      "count": 1,
+      "policy": "socialNotice",
+      "destination": "reference",
+      "rationale": "Precedente, trasformazione o revisione sociale: solo socialOutcome con transizione e contesto; nessuna duplicazione da nota."
+    },
+    {
+      "part": "src/gioco/runtime/097-tutorialengine.jsfrag",
+      "line": 9,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/097-tutorialengine.jsfrag",
+      "line": 12,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/097-tutorialengine.jsfrag",
+      "line": 18,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/123-predatorincidentengine.jsfrag",
+      "line": 138,
+      "kind": "note",
+      "count": 1,
+      "policy": "health",
+      "destination": "thematic",
+      "rationale": "Consuntivo sanitario o demografico canonico, non promozione da gravità e non deduzione persone da ferite."
+    },
+    {
+      "part": "src/gioco/runtime/126-socialengine.jsfrag",
+      "line": 214,
+      "kind": "note",
+      "count": 1,
+      "policy": "socialNotice",
+      "destination": "reference",
+      "rationale": "Precedente, trasformazione o revisione sociale: solo socialOutcome con transizione e contesto; nessuna duplicazione da nota."
+    },
+    {
+      "part": "src/gioco/runtime/126-socialengine.jsfrag",
+      "line": 249,
+      "kind": "note",
+      "count": 1,
+      "policy": "socialNotice",
+      "destination": "reference",
+      "rationale": "Precedente, trasformazione o revisione sociale: solo socialOutcome con transizione e contesto; nessuna duplicazione da nota."
+    },
+    {
+      "part": "src/gioco/runtime/126-socialengine.jsfrag",
+      "line": 357,
+      "kind": "note",
+      "count": 1,
+      "policy": "socialNotice",
+      "destination": "reference",
+      "rationale": "Precedente, trasformazione o revisione sociale: solo socialOutcome con transizione e contesto; nessuna duplicazione da nota."
+    },
+    {
+      "part": "src/gioco/runtime/126-socialengine.jsfrag",
+      "line": 413,
+      "kind": "note",
+      "count": 1,
+      "policy": "socialNotice",
+      "destination": "reference",
+      "rationale": "Precedente, trasformazione o revisione sociale: solo socialOutcome con transizione e contesto; nessuna duplicazione da nota."
+    },
+    {
+      "part": "src/gioco/runtime/126-socialengine.jsfrag",
+      "line": 426,
+      "kind": "note",
+      "count": 1,
+      "policy": "socialNotice",
+      "destination": "reference",
+      "rationale": "Precedente, trasformazione o revisione sociale: solo socialOutcome con transizione e contesto; nessuna duplicazione da nota."
+    },
+    {
+      "part": "src/gioco/runtime/126-socialengine.jsfrag",
+      "line": 478,
+      "kind": "note",
+      "count": 1,
+      "policy": "socialNotice",
+      "destination": "reference",
+      "rationale": "Precedente, trasformazione o revisione sociale: solo socialOutcome con transizione e contesto; nessuna duplicazione da nota."
+    },
+    {
+      "part": "src/gioco/runtime/126-socialengine.jsfrag",
+      "line": 551,
+      "kind": "note",
+      "count": 1,
+      "policy": "socialNotice",
+      "destination": "reference",
+      "rationale": "Precedente, trasformazione o revisione sociale: solo socialOutcome con transizione e contesto; nessuna duplicazione da nota."
+    },
+    {
+      "part": "src/gioco/runtime/126-socialengine.jsfrag",
+      "line": 785,
+      "kind": "note",
+      "count": 1,
+      "policy": "socialNotice",
+      "destination": "reference",
+      "rationale": "Precedente, trasformazione o revisione sociale: solo socialOutcome con transizione e contesto; nessuna duplicazione da nota."
+    },
+    {
+      "part": "src/gioco/runtime/126-socialengine.jsfrag",
+      "line": 799,
+      "kind": "note",
+      "count": 1,
+      "policy": "socialNotice",
+      "destination": "reference",
+      "rationale": "Precedente, trasformazione o revisione sociale: solo socialOutcome con transizione e contesto; nessuna duplicazione da nota."
+    },
+    {
+      "part": "src/gioco/runtime/128-eventadapter.jsfrag",
+      "line": 229,
+      "kind": "note",
+      "count": 1,
+      "policy": "decision",
+      "destination": "decision",
+      "rationale": "Feed/coda decisionale esistente, non prova dell'effetto; preservare identità e presa visione, P05.4."
+    },
+    {
+      "part": "src/gioco/runtime/149-unifiedeventdispatcher.jsfrag",
+      "line": 22,
+      "kind": "expLog",
+      "count": 1,
+      "policy": "expeditionLog",
+      "destination": "reference",
+      "rationale": "Voce del diario del gruppo, non pubblicare conoscenza prima del ritorno; eventuale memoria unica da expeditionOutcome."
+    },
+    {
+      "part": "src/gioco/runtime/163-eventlab.jsfrag",
+      "line": 70,
+      "kind": "queueInformation",
+      "count": 1,
+      "policy": "transport",
+      "destination": "excluded",
+      "rationale": "Funzione di trasporto del feed/nota; non è un produttore semantico autonomo."
+    },
+    {
+      "part": "src/gioco/runtime/163-eventlab.jsfrag",
+      "line": 101,
+      "kind": "feedWrite",
+      "count": 1,
+      "policy": "information",
+      "destination": "decision",
+      "rationale": "Coda/annuncio/registro informativo: non è acquisizione o esito per la sola delivery; preservare presa visione."
+    },
+    {
+      "part": "src/gioco/runtime/163-eventlab.jsfrag",
+      "line": 103,
+      "kind": "queueInformation",
+      "count": 1,
+      "policy": "information",
+      "destination": "decision",
+      "rationale": "Coda/annuncio/registro informativo: non è acquisizione o esito per la sola delivery; preservare presa visione."
+    },
+    {
+      "part": "src/gioco/runtime/163-eventlab.jsfrag",
+      "line": 211,
+      "kind": "note",
+      "count": 1,
+      "policy": "signal",
+      "destination": "thematic",
+      "rationale": "Segnale contestuale con ledger e fonte; da solo attesta comunicazione, non conoscenza o fatto fondamentale."
+    },
+    {
+      "part": "src/gioco/runtime/163-eventlab.jsfrag",
+      "line": 322,
+      "kind": "feedWrite",
+      "count": 1,
+      "policy": "deferred",
+      "destination": "thematic",
+      "rationale": "Esito differito dal relativo entry.id e stato done/failed; niente promozione per la sola scrittura del feed."
+    },
+    {
+      "part": "src/gioco/runtime/163-eventlab.jsfrag",
+      "line": 436,
+      "kind": "feedWrite",
+      "count": 1,
+      "policy": "registryChronicle",
+      "destination": "reference",
+      "rationale": "Comunicazione registry con occurrenceKey; usare policy ID/contesto e fatto attestato, non promozione per delivery."
+    },
+    {
+      "part": "src/gioco/runtime/163-eventlab.jsfrag",
+      "line": 448,
+      "kind": "technologyDiscover",
+      "count": 1,
+      "policy": "tech",
+      "destination": "candidate",
+      "rationale": "Acquisizione reale via TechnologyEngine.discover; usare transizione canonica e whitelist, non il testo."
+    },
+    {
+      "part": "src/gioco/runtime/163-eventlab.jsfrag",
+      "line": 455,
+      "kind": "feedWrite",
+      "count": 1,
+      "policy": "information",
+      "destination": "decision",
+      "rationale": "Coda/annuncio/registro informativo: non è acquisizione o esito per la sola delivery; preservare presa visione."
+    },
+    {
+      "part": "src/gioco/runtime/163-eventlab.jsfrag",
+      "line": 461,
+      "kind": "feedWrite",
+      "count": 1,
+      "policy": "decision",
+      "destination": "decision",
+      "rationale": "Feed/coda decisionale esistente, non prova dell'effetto; preservare identità e presa visione, P05.4."
+    },
+    {
+      "part": "src/gioco/runtime/163-eventlab.jsfrag",
+      "line": 526,
+      "kind": "feedWrite",
+      "count": 1,
+      "policy": "germination",
+      "destination": "candidate",
+      "rationale": "Apprendimento effettivo della riproduzione botanica nella scelta agri-germogli; recente dal cambiamento di conoscenza, non dal titolo."
+    },
+    {
+      "part": "src/gioco/runtime/163-eventlab.jsfrag",
+      "line": 547,
+      "kind": "technologyDiscover",
+      "count": 1,
+      "policy": "tech",
+      "destination": "candidate",
+      "rationale": "Acquisizione reale via TechnologyEngine.discover; usare transizione canonica e whitelist, non il testo."
+    },
+    {
+      "part": "src/gioco/runtime/163-eventlab.jsfrag",
+      "line": 583,
+      "kind": "feedWrite",
+      "count": 1,
+      "policy": "effect",
+      "destination": "reference",
+      "rationale": "Comunicazione esplicativa dell'azione; collegare all'effetto canonico, non generare una seconda memoria."
+    },
+    {
+      "part": "src/gioco/runtime/163-eventlab.jsfrag",
+      "line": 622,
+      "kind": "feedWrite",
+      "count": 1,
+      "policy": "decision",
+      "destination": "decision",
+      "rationale": "Feed/coda decisionale esistente, non prova dell'effetto; preservare identità e presa visione, P05.4."
+    },
+    {
+      "part": "src/gioco/runtime/163-eventlab.jsfrag",
+      "line": 769,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/163-eventlab.jsfrag",
+      "line": 795,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/163-eventlab.jsfrag",
+      "line": 875,
+      "kind": "technologyDiscover",
+      "count": 1,
+      "policy": "legacy",
+      "destination": "thematic",
+      "rationale": "Compatibilità o normalizzazione legacy; niente fatto retroattivo dalla trasformazione tecnica."
+    },
+    {
+      "part": "src/gioco/runtime/164-seasonalnoticeemitter.jsfrag",
+      "line": 4,
+      "kind": "note",
+      "count": 1,
+      "policy": "season",
+      "destination": "thematic",
+      "rationale": "Confine reale di stagione con evento canonico. Nessuna significatività ulteriore attestata dal calendario soltanto."
+    },
+    {
+      "part": "src/gioco/runtime/164-seasonalnoticeemitter.jsfrag",
+      "line": 5,
+      "kind": "note",
+      "count": 1,
+      "policy": "warning",
+      "destination": "warning",
+      "rationale": "Segnale gestionale, non memoria narrativa automatica. Ciclo di vita P05.3 invariato."
+    },
+    {
+      "part": "src/gioco/runtime/165-seasonalplanning.jsfrag",
+      "line": 79,
+      "kind": "note",
+      "count": 1,
+      "policy": "transport",
+      "destination": "excluded",
+      "rationale": "Funzione di trasporto del feed/nota; non è un produttore semantico autonomo."
+    },
+    {
+      "part": "src/gioco/runtime/165-seasonalplanning.jsfrag",
+      "line": 79,
+      "kind": "feedWrite",
+      "count": 1,
+      "policy": "transport",
+      "destination": "excluded",
+      "rationale": "Funzione di trasporto del feed/nota; non è un produttore semantico autonomo."
+    },
+    {
+      "part": "src/gioco/runtime/165-seasonalplanning.jsfrag",
+      "line": 80,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/166-huntingwatch.jsfrag",
+      "line": 6,
+      "kind": "announce",
+      "count": 1,
+      "policy": "warning",
+      "destination": "warning",
+      "rationale": "Segnale gestionale, non memoria narrativa automatica. Ciclo di vita P05.3 invariato."
+    },
+    {
+      "part": "src/gioco/runtime/166-huntingwatch.jsfrag",
+      "line": 9,
+      "kind": "note",
+      "count": 1,
+      "policy": "warning",
+      "destination": "warning",
+      "rationale": "Segnale gestionale, non memoria narrativa automatica. Ciclo di vita P05.3 invariato."
+    },
+    {
+      "part": "src/gioco/runtime/166-huntingwatch.jsfrag",
+      "line": 41,
+      "kind": "note",
+      "count": 1,
+      "policy": "huntRecovery",
+      "destination": "candidate",
+      "rationale": "Cattura effettiva dopo record notificato della stessa specie/campo, con lavoro reale e nota emessa; recente, mai cambiamento ecologico inferito."
+    },
+    {
+      "part": "src/gioco/runtime/166-huntingwatch.jsfrag",
+      "line": 51,
+      "kind": "announce",
+      "count": 1,
+      "policy": "warning",
+      "destination": "warning",
+      "rationale": "Segnale gestionale, non memoria narrativa automatica. Ciclo di vita P05.3 invariato."
+    },
+    {
+      "part": "src/gioco/runtime/166-huntingwatch.jsfrag",
+      "line": 85,
+      "kind": "note",
+      "count": 1,
+      "policy": "ordinary",
+      "destination": "thematic",
+      "rationale": "Attività, decisioni gestionali, logistica o feedback ordinario; mantenere fonte/consuntivo esistente, niente memoria dalla nota."
+    },
+    {
+      "part": "src/gioco/runtime/168-worktutorial.jsfrag",
+      "line": 118,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/168-worktutorial.jsfrag",
+      "line": 124,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/174-livestockacquisitiond.jsfrag",
+      "line": 290,
+      "kind": "movementNotice",
+      "count": 1,
+      "policy": "transport",
+      "destination": "excluded",
+      "rationale": "Funzione di trasporto del feed/nota; non è un produttore semantico autonomo."
+    },
+    {
+      "part": "src/gioco/runtime/174-livestockacquisitiond.jsfrag",
+      "line": 291,
+      "kind": "note",
+      "count": 1,
+      "policy": "movement",
+      "destination": "reference",
+      "rationale": "Movimento o comunicazione di arrivo; usare movementOutcome effettivo, altrimenti logistica tematica, non doppia memoria."
+    },
+    {
+      "part": "src/gioco/runtime/174-livestockacquisitiond.jsfrag",
+      "line": 295,
+      "kind": "note",
+      "count": 1,
+      "policy": "expeditionReport",
+      "destination": "reference",
+      "rationale": "Rapporto/nota di spedizione; usare expeditionOutcome con ID viaggio, feedId e conoscenze riportate, non creare una memoria per ogni nota."
+    },
+    {
+      "part": "src/gioco/runtime/174-livestockacquisitiond.jsfrag",
+      "line": 374,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/176-tech_pie_colors.jsfrag",
+      "line": 152,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/176-tech_pie_colors.jsfrag",
+      "line": 191,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/176-tech_pie_colors.jsfrag",
+      "line": 437,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/176-tech_pie_colors.jsfrag",
+      "line": 445,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/176-tech_pie_colors.jsfrag",
+      "line": 446,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/176-tech_pie_colors.jsfrag",
+      "line": 447,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/176-tech_pie_colors.jsfrag",
+      "line": 448,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/176-tech_pie_colors.jsfrag",
+      "line": 451,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/176-tech_pie_colors.jsfrag",
+      "line": 453,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/176-tech_pie_colors.jsfrag",
+      "line": 454,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/176-tech_pie_colors.jsfrag",
+      "line": 459,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/176-tech_pie_colors.jsfrag",
+      "line": 478,
+      "kind": "note",
+      "count": 1,
+      "policy": "movement",
+      "destination": "reference",
+      "rationale": "Movimento o comunicazione di arrivo; usare movementOutcome effettivo, altrimenti logistica tematica, non doppia memoria."
+    },
+    {
+      "part": "src/gioco/runtime/176-tech_pie_colors.jsfrag",
+      "line": 478,
+      "kind": "movementNotice",
+      "count": 1,
+      "policy": "movement",
+      "destination": "reference",
+      "rationale": "Movimento o comunicazione di arrivo; usare movementOutcome effettivo, altrimenti logistica tematica, non doppia memoria."
+    },
+    {
+      "part": "src/gioco/runtime/176-tech_pie_colors.jsfrag",
+      "line": 481,
+      "kind": "note",
+      "count": 1,
+      "policy": "ordinary",
+      "destination": "thematic",
+      "rationale": "Attività, decisioni gestionali, logistica o feedback ordinario; mantenere fonte/consuntivo esistente, niente memoria dalla nota."
+    },
+    {
+      "part": "src/gioco/runtime/176-tech_pie_colors.jsfrag",
+      "line": 550,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/176-tech_pie_colors.jsfrag",
+      "line": 579,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/176-tech_pie_colors.jsfrag",
+      "line": 580,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/176-tech_pie_colors.jsfrag",
+      "line": 604,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/176-tech_pie_colors.jsfrag",
+      "line": 610,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/176-tech_pie_colors.jsfrag",
+      "line": 621,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/176-tech_pie_colors.jsfrag",
+      "line": 625,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/176-tech_pie_colors.jsfrag",
+      "line": 630,
+      "kind": "note",
+      "count": 1,
+      "policy": "decision",
+      "destination": "decision",
+      "rationale": "Feed/coda decisionale esistente, non prova dell'effetto; preservare identità e presa visione, P05.4."
+    },
+    {
+      "part": "src/gioco/runtime/176-tech_pie_colors.jsfrag",
+      "line": 634,
+      "kind": "note",
+      "count": 1,
+      "policy": "decision",
+      "destination": "decision",
+      "rationale": "Feed/coda decisionale esistente, non prova dell'effetto; preservare identità e presa visione, P05.4."
+    },
+    {
+      "part": "src/gioco/runtime/176-tech_pie_colors.jsfrag",
+      "line": 636,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/176-tech_pie_colors.jsfrag",
+      "line": 642,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/176-tech_pie_colors.jsfrag",
+      "line": 644,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/178-routeengine.jsfrag",
+      "line": 123,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/178-routeengine.jsfrag",
+      "line": 126,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/178-routeengine.jsfrag",
+      "line": 159,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/178-routeengine.jsfrag",
+      "line": 161,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/178-routeengine.jsfrag",
+      "line": 167,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/178-routeengine.jsfrag",
+      "line": 170,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/178-routeengine.jsfrag",
+      "line": 173,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/178-routeengine.jsfrag",
+      "line": 181,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/178-routeengine.jsfrag",
+      "line": 182,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/178-routeengine.jsfrag",
+      "line": 183,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/178-routeengine.jsfrag",
+      "line": 184,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/178-routeengine.jsfrag",
+      "line": 186,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/178-routeengine.jsfrag",
+      "line": 189,
+      "kind": "expLog",
+      "count": 1,
+      "policy": "expeditionLog",
+      "destination": "reference",
+      "rationale": "Voce del diario del gruppo, non pubblicare conoscenza prima del ritorno; eventuale memoria unica da expeditionOutcome."
+    },
+    {
+      "part": "src/gioco/runtime/178-routeengine.jsfrag",
+      "line": 192,
+      "kind": "note",
+      "count": 1,
+      "policy": "ordinary",
+      "destination": "thematic",
+      "rationale": "Attività, decisioni gestionali, logistica o feedback ordinario; mantenere fonte/consuntivo esistente, niente memoria dalla nota."
+    },
+    {
+      "part": "src/gioco/runtime/178-routeengine.jsfrag",
+      "line": 193,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/178-routeengine.jsfrag",
+      "line": 293,
+      "kind": "expLog",
+      "count": 1,
+      "policy": "transport",
+      "destination": "excluded",
+      "rationale": "Funzione di trasporto del feed/nota; non è un produttore semantico autonomo."
+    },
+    {
+      "part": "src/gioco/runtime/178-routeengine.jsfrag",
+      "line": 306,
+      "kind": "expLog",
+      "count": 1,
+      "policy": "expeditionLog",
+      "destination": "reference",
+      "rationale": "Voce del diario del gruppo, non pubblicare conoscenza prima del ritorno; eventuale memoria unica da expeditionOutcome."
+    },
+    {
+      "part": "src/gioco/runtime/179-exp_foraging.jsfrag",
+      "line": 34,
+      "kind": "expLog",
+      "count": 1,
+      "policy": "expeditionLog",
+      "destination": "reference",
+      "rationale": "Voce del diario del gruppo, non pubblicare conoscenza prima del ritorno; eventuale memoria unica da expeditionOutcome."
+    },
+    {
+      "part": "src/gioco/runtime/180-expeditionnarrativedetail.jsfrag",
+      "line": 17,
+      "kind": "note",
+      "count": 1,
+      "policy": "expeditionReport",
+      "destination": "reference",
+      "rationale": "Rapporto/nota di spedizione; usare expeditionOutcome con ID viaggio, feedId e conoscenze riportate, non creare una memoria per ogni nota."
+    },
+    {
+      "part": "src/gioco/runtime/180-expeditionnarrativedetail.jsfrag",
+      "line": 50,
+      "kind": "expLog",
+      "count": 1,
+      "policy": "expeditionLog",
+      "destination": "reference",
+      "rationale": "Voce del diario del gruppo, non pubblicare conoscenza prima del ritorno; eventuale memoria unica da expeditionOutcome."
+    },
+    {
+      "part": "src/gioco/runtime/180-expeditionnarrativedetail.jsfrag",
+      "line": 51,
+      "kind": "expLog",
+      "count": 1,
+      "policy": "expeditionLog",
+      "destination": "reference",
+      "rationale": "Voce del diario del gruppo, non pubblicare conoscenza prima del ritorno; eventuale memoria unica da expeditionOutcome."
+    },
+    {
+      "part": "src/gioco/runtime/180-expeditionnarrativedetail.jsfrag",
+      "line": 52,
+      "kind": "expLog",
+      "count": 1,
+      "policy": "expeditionLog",
+      "destination": "reference",
+      "rationale": "Voce del diario del gruppo, non pubblicare conoscenza prima del ritorno; eventuale memoria unica da expeditionOutcome."
+    },
+    {
+      "part": "src/gioco/runtime/180-expeditionnarrativedetail.jsfrag",
+      "line": 58,
+      "kind": "expLog",
+      "count": 1,
+      "policy": "expeditionLog",
+      "destination": "reference",
+      "rationale": "Voce del diario del gruppo, non pubblicare conoscenza prima del ritorno; eventuale memoria unica da expeditionOutcome."
+    },
+    {
+      "part": "src/gioco/runtime/180-expeditionnarrativedetail.jsfrag",
+      "line": 60,
+      "kind": "expLog",
+      "count": 1,
+      "policy": "expeditionLog",
+      "destination": "reference",
+      "rationale": "Voce del diario del gruppo, non pubblicare conoscenza prima del ritorno; eventuale memoria unica da expeditionOutcome."
+    },
+    {
+      "part": "src/gioco/runtime/180-expeditionnarrativedetail.jsfrag",
+      "line": 62,
+      "kind": "expLog",
+      "count": 1,
+      "policy": "expeditionLog",
+      "destination": "reference",
+      "rationale": "Voce del diario del gruppo, non pubblicare conoscenza prima del ritorno; eventuale memoria unica da expeditionOutcome."
+    },
+    {
+      "part": "src/gioco/runtime/180-expeditionnarrativedetail.jsfrag",
+      "line": 64,
+      "kind": "expLog",
+      "count": 1,
+      "policy": "expeditionLog",
+      "destination": "reference",
+      "rationale": "Voce del diario del gruppo, non pubblicare conoscenza prima del ritorno; eventuale memoria unica da expeditionOutcome."
+    },
+    {
+      "part": "src/gioco/runtime/180-expeditionnarrativedetail.jsfrag",
+      "line": 66,
+      "kind": "expLog",
+      "count": 1,
+      "policy": "expeditionLog",
+      "destination": "reference",
+      "rationale": "Voce del diario del gruppo, non pubblicare conoscenza prima del ritorno; eventuale memoria unica da expeditionOutcome."
+    },
+    {
+      "part": "src/gioco/runtime/180-expeditionnarrativedetail.jsfrag",
+      "line": 67,
+      "kind": "expLog",
+      "count": 1,
+      "policy": "expeditionLog",
+      "destination": "reference",
+      "rationale": "Voce del diario del gruppo, non pubblicare conoscenza prima del ritorno; eventuale memoria unica da expeditionOutcome."
+    },
+    {
+      "part": "src/gioco/runtime/180-expeditionnarrativedetail.jsfrag",
+      "line": 68,
+      "kind": "expLog",
+      "count": 1,
+      "policy": "expeditionLog",
+      "destination": "reference",
+      "rationale": "Voce del diario del gruppo, non pubblicare conoscenza prima del ritorno; eventuale memoria unica da expeditionOutcome."
+    },
+    {
+      "part": "src/gioco/runtime/180-expeditionnarrativedetail.jsfrag",
+      "line": 72,
+      "kind": "expLog",
+      "count": 1,
+      "policy": "expeditionLog",
+      "destination": "reference",
+      "rationale": "Voce del diario del gruppo, non pubblicare conoscenza prima del ritorno; eventuale memoria unica da expeditionOutcome."
+    },
+    {
+      "part": "src/gioco/runtime/180-expeditionnarrativedetail.jsfrag",
+      "line": 76,
+      "kind": "expLog",
+      "count": 1,
+      "policy": "expeditionLog",
+      "destination": "reference",
+      "rationale": "Voce del diario del gruppo, non pubblicare conoscenza prima del ritorno; eventuale memoria unica da expeditionOutcome."
+    },
+    {
+      "part": "src/gioco/runtime/180-expeditionnarrativedetail.jsfrag",
+      "line": 78,
+      "kind": "expLog",
+      "count": 1,
+      "policy": "expeditionLog",
+      "destination": "reference",
+      "rationale": "Voce del diario del gruppo, non pubblicare conoscenza prima del ritorno; eventuale memoria unica da expeditionOutcome."
+    },
+    {
+      "part": "src/gioco/runtime/180-expeditionnarrativedetail.jsfrag",
+      "line": 100,
+      "kind": "expLog",
+      "count": 1,
+      "policy": "expeditionLog",
+      "destination": "reference",
+      "rationale": "Voce del diario del gruppo, non pubblicare conoscenza prima del ritorno; eventuale memoria unica da expeditionOutcome."
+    },
+    {
+      "part": "src/gioco/runtime/180-expeditionnarrativedetail.jsfrag",
+      "line": 103,
+      "kind": "expLog",
+      "count": 1,
+      "policy": "expeditionLog",
+      "destination": "reference",
+      "rationale": "Voce del diario del gruppo, non pubblicare conoscenza prima del ritorno; eventuale memoria unica da expeditionOutcome."
+    },
+    {
+      "part": "src/gioco/runtime/180-expeditionnarrativedetail.jsfrag",
+      "line": 105,
+      "kind": "expLog",
+      "count": 1,
+      "policy": "expeditionLog",
+      "destination": "reference",
+      "rationale": "Voce del diario del gruppo, non pubblicare conoscenza prima del ritorno; eventuale memoria unica da expeditionOutcome."
+    },
+    {
+      "part": "src/gioco/runtime/180-expeditionnarrativedetail.jsfrag",
+      "line": 146,
+      "kind": "expLog",
+      "count": 1,
+      "policy": "expeditionLog",
+      "destination": "reference",
+      "rationale": "Voce del diario del gruppo, non pubblicare conoscenza prima del ritorno; eventuale memoria unica da expeditionOutcome."
+    },
+    {
+      "part": "src/gioco/runtime/180-expeditionnarrativedetail.jsfrag",
+      "line": 149,
+      "kind": "expLog",
+      "count": 1,
+      "policy": "expeditionLog",
+      "destination": "reference",
+      "rationale": "Voce del diario del gruppo, non pubblicare conoscenza prima del ritorno; eventuale memoria unica da expeditionOutcome."
+    },
+    {
+      "part": "src/gioco/runtime/180-expeditionnarrativedetail.jsfrag",
+      "line": 170,
+      "kind": "expLog",
+      "count": 1,
+      "policy": "expeditionLog",
+      "destination": "reference",
+      "rationale": "Voce del diario del gruppo, non pubblicare conoscenza prima del ritorno; eventuale memoria unica da expeditionOutcome."
+    },
+    {
+      "part": "src/gioco/runtime/180-expeditionnarrativedetail.jsfrag",
+      "line": 177,
+      "kind": "expLog",
+      "count": 1,
+      "policy": "expeditionLog",
+      "destination": "reference",
+      "rationale": "Voce del diario del gruppo, non pubblicare conoscenza prima del ritorno; eventuale memoria unica da expeditionOutcome."
+    },
+    {
+      "part": "src/gioco/runtime/180-expeditionnarrativedetail.jsfrag",
+      "line": 180,
+      "kind": "expLog",
+      "count": 1,
+      "policy": "expeditionLog",
+      "destination": "reference",
+      "rationale": "Voce del diario del gruppo, non pubblicare conoscenza prima del ritorno; eventuale memoria unica da expeditionOutcome."
+    },
+    {
+      "part": "src/gioco/runtime/184-cargo_steps.jsfrag",
+      "line": 55,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/184-cargo_steps.jsfrag",
+      "line": 64,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/184-cargo_steps.jsfrag",
+      "line": 86,
+      "kind": "note",
+      "count": 1,
+      "policy": "researchTrial",
+      "destination": "thematic",
+      "rationale": "Prova, programmazione, rifiuto o abbandono ricerca; registro Progetti, non acquisizione."
+    },
+    {
+      "part": "src/gioco/runtime/184-cargo_steps.jsfrag",
+      "line": 91,
+      "kind": "note",
+      "count": 1,
+      "policy": "movement",
+      "destination": "reference",
+      "rationale": "Movimento o comunicazione di arrivo; usare movementOutcome effettivo, altrimenti logistica tematica, non doppia memoria."
+    },
+    {
+      "part": "src/gioco/runtime/184-cargo_steps.jsfrag",
+      "line": 98,
+      "kind": "note",
+      "count": 1,
+      "policy": "warning",
+      "destination": "warning",
+      "rationale": "Segnale gestionale, non memoria narrativa automatica. Ciclo di vita P05.3 invariato."
+    },
+    {
+      "part": "src/gioco/runtime/184-cargo_steps.jsfrag",
+      "line": 104,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/184-cargo_steps.jsfrag",
+      "line": 105,
+      "kind": "announce",
+      "count": 2,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/184-cargo_steps.jsfrag",
+      "line": 112,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/184-cargo_steps.jsfrag",
+      "line": 115,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/184-cargo_steps.jsfrag",
+      "line": 116,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/184-cargo_steps.jsfrag",
+      "line": 124,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/184-cargo_steps.jsfrag",
+      "line": 127,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/184-cargo_steps.jsfrag",
+      "line": 128,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/184-cargo_steps.jsfrag",
+      "line": 148,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/184-cargo_steps.jsfrag",
+      "line": 149,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/184-cargo_steps.jsfrag",
+      "line": 151,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/184-cargo_steps.jsfrag",
+      "line": 153,
+      "kind": "note",
+      "count": 1,
+      "policy": "researchTrial",
+      "destination": "thematic",
+      "rationale": "Prova, programmazione, rifiuto o abbandono ricerca; registro Progetti, non acquisizione."
+    },
+    {
+      "part": "src/gioco/runtime/184-cargo_steps.jsfrag",
+      "line": 154,
+      "kind": "note",
+      "count": 1,
+      "policy": "movement",
+      "destination": "reference",
+      "rationale": "Movimento o comunicazione di arrivo; usare movementOutcome effettivo, altrimenti logistica tematica, non doppia memoria."
+    },
+    {
+      "part": "src/gioco/runtime/184-cargo_steps.jsfrag",
+      "line": 154,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/184-cargo_steps.jsfrag",
+      "line": 191,
+      "kind": "note",
+      "count": 1,
+      "policy": "movement",
+      "destination": "reference",
+      "rationale": "Movimento o comunicazione di arrivo; usare movementOutcome effettivo, altrimenti logistica tematica, non doppia memoria."
+    },
+    {
+      "part": "src/gioco/runtime/184-cargo_steps.jsfrag",
+      "line": 191,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/184-cargo_steps.jsfrag",
+      "line": 191,
+      "kind": "movementNotice",
+      "count": 1,
+      "policy": "movement",
+      "destination": "reference",
+      "rationale": "Movimento o comunicazione di arrivo; usare movementOutcome effettivo, altrimenti logistica tematica, non doppia memoria."
+    },
+    {
+      "part": "src/gioco/runtime/184-cargo_steps.jsfrag",
+      "line": 206,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/184-cargo_steps.jsfrag",
+      "line": 208,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/184-cargo_steps.jsfrag",
+      "line": 214,
+      "kind": "note",
+      "count": 1,
+      "policy": "ordinary",
+      "destination": "thematic",
+      "rationale": "Attività, decisioni gestionali, logistica o feedback ordinario; mantenere fonte/consuntivo esistente, niente memoria dalla nota."
+    },
+    {
+      "part": "src/gioco/runtime/184-cargo_steps.jsfrag",
+      "line": 221,
+      "kind": "note",
+      "count": 1,
+      "policy": "legacy",
+      "destination": "thematic",
+      "rationale": "Compatibilità o normalizzazione legacy; niente fatto retroattivo dalla trasformazione tecnica."
+    },
+    {
+      "part": "src/gioco/runtime/184-cargo_steps.jsfrag",
+      "line": 233,
+      "kind": "note",
+      "count": 1,
+      "policy": "ordinary",
+      "destination": "thematic",
+      "rationale": "Attività, decisioni gestionali, logistica o feedback ordinario; mantenere fonte/consuntivo esistente, niente memoria dalla nota."
+    },
+    {
+      "part": "src/gioco/runtime/187-demographyseasonengine.jsfrag",
+      "line": 18,
+      "kind": "note",
+      "count": 1,
+      "policy": "demography",
+      "destination": "thematic",
+      "rationale": "Rapporto demografico e cause registrate; non convertire resoconto periodico in memoria fondamentale."
+    },
+    {
+      "part": "src/gioco/runtime/187-demographyseasonengine.jsfrag",
+      "line": 58,
+      "kind": "note",
+      "count": 1,
+      "policy": "demography",
+      "destination": "thematic",
+      "rationale": "Rapporto demografico e cause registrate; non convertire resoconto periodico in memoria fondamentale."
+    },
+    {
+      "part": "src/gioco/runtime/187-demographyseasonengine.jsfrag",
+      "line": 60,
+      "kind": "note",
+      "count": 1,
+      "policy": "diagnostic",
+      "destination": "excluded",
+      "rationale": "Diagnostica di incoerenza; mantenere feedback tecnico senza promozione narrativa."
+    },
+    {
+      "part": "src/gioco/runtime/188-metricsengine.jsfrag",
+      "line": 546,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/188-metricsengine.jsfrag",
+      "line": 548,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/188-metricsengine.jsfrag",
+      "line": 552,
+      "kind": "technologyDiscover",
+      "count": 1,
+      "policy": "dev",
+      "destination": "excluded",
+      "rationale": "Comando o applicazione draft DEV: non inferire scoperta storica di partita ordinaria."
+    },
+    {
+      "part": "src/gioco/runtime/188-metricsengine.jsfrag",
+      "line": 602,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/188-metricsengine.jsfrag",
+      "line": 603,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/188-metricsengine.jsfrag",
+      "line": 604,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/188-metricsengine.jsfrag",
+      "line": 630,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/188-metricsengine.jsfrag",
+      "line": 639,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/188c-communityview.jsfrag",
+      "line": 37,
+      "kind": "note",
+      "count": 1,
+      "policy": "uiMarkup",
+      "destination": "excluded",
+      "rationale": "Funzione note locale di presentazione HTML (188c:27/164), non funzione globale di feed."
+    },
+    {
+      "part": "src/gioco/runtime/188c-communityview.jsfrag",
+      "line": 43,
+      "kind": "note",
+      "count": 1,
+      "policy": "uiMarkup",
+      "destination": "excluded",
+      "rationale": "Funzione note locale di presentazione HTML (188c:27/164), non funzione globale di feed."
+    },
+    {
+      "part": "src/gioco/runtime/188c-communityview.jsfrag",
+      "line": 44,
+      "kind": "note",
+      "count": 1,
+      "policy": "uiMarkup",
+      "destination": "excluded",
+      "rationale": "Funzione note locale di presentazione HTML (188c:27/164), non funzione globale di feed."
+    },
+    {
+      "part": "src/gioco/runtime/188c-communityview.jsfrag",
+      "line": 45,
+      "kind": "note",
+      "count": 1,
+      "policy": "uiMarkup",
+      "destination": "excluded",
+      "rationale": "Funzione note locale di presentazione HTML (188c:27/164), non funzione globale di feed."
+    },
+    {
+      "part": "src/gioco/runtime/188c-communityview.jsfrag",
+      "line": 48,
+      "kind": "note",
+      "count": 1,
+      "policy": "uiMarkup",
+      "destination": "excluded",
+      "rationale": "Funzione note locale di presentazione HTML (188c:27/164), non funzione globale di feed."
+    },
+    {
+      "part": "src/gioco/runtime/188c-communityview.jsfrag",
+      "line": 58,
+      "kind": "note",
+      "count": 3,
+      "policy": "uiMarkup",
+      "destination": "excluded",
+      "rationale": "Funzione note locale di presentazione HTML (188c:27/164), non funzione globale di feed."
+    },
+    {
+      "part": "src/gioco/runtime/188c-communityview.jsfrag",
+      "line": 62,
+      "kind": "note",
+      "count": 5,
+      "policy": "uiMarkup",
+      "destination": "excluded",
+      "rationale": "Funzione note locale di presentazione HTML (188c:27/164), non funzione globale di feed."
+    },
+    {
+      "part": "src/gioco/runtime/188c-communityview.jsfrag",
+      "line": 67,
+      "kind": "note",
+      "count": 2,
+      "policy": "uiMarkup",
+      "destination": "excluded",
+      "rationale": "Funzione note locale di presentazione HTML (188c:27/164), non funzione globale di feed."
+    },
+    {
+      "part": "src/gioco/runtime/188c-communityview.jsfrag",
+      "line": 69,
+      "kind": "note",
+      "count": 6,
+      "policy": "uiMarkup",
+      "destination": "excluded",
+      "rationale": "Funzione note locale di presentazione HTML (188c:27/164), non funzione globale di feed."
+    },
+    {
+      "part": "src/gioco/runtime/188c-communityview.jsfrag",
+      "line": 71,
+      "kind": "note",
+      "count": 1,
+      "policy": "uiMarkup",
+      "destination": "excluded",
+      "rationale": "Funzione note locale di presentazione HTML (188c:27/164), non funzione globale di feed."
+    },
+    {
+      "part": "src/gioco/runtime/188c-communityview.jsfrag",
+      "line": 77,
+      "kind": "note",
+      "count": 2,
+      "policy": "uiMarkup",
+      "destination": "excluded",
+      "rationale": "Funzione note locale di presentazione HTML (188c:27/164), non funzione globale di feed."
+    },
+    {
+      "part": "src/gioco/runtime/188c-communityview.jsfrag",
+      "line": 84,
+      "kind": "note",
+      "count": 1,
+      "policy": "uiMarkup",
+      "destination": "excluded",
+      "rationale": "Funzione note locale di presentazione HTML (188c:27/164), non funzione globale di feed."
+    },
+    {
+      "part": "src/gioco/runtime/188c-communityview.jsfrag",
+      "line": 87,
+      "kind": "note",
+      "count": 2,
+      "policy": "uiMarkup",
+      "destination": "excluded",
+      "rationale": "Funzione note locale di presentazione HTML (188c:27/164), non funzione globale di feed."
+    },
+    {
+      "part": "src/gioco/runtime/188c-communityview.jsfrag",
+      "line": 91,
+      "kind": "note",
+      "count": 2,
+      "policy": "uiMarkup",
+      "destination": "excluded",
+      "rationale": "Funzione note locale di presentazione HTML (188c:27/164), non funzione globale di feed."
+    },
+    {
+      "part": "src/gioco/runtime/188c-communityview.jsfrag",
+      "line": 92,
+      "kind": "note",
+      "count": 1,
+      "policy": "uiMarkup",
+      "destination": "excluded",
+      "rationale": "Funzione note locale di presentazione HTML (188c:27/164), non funzione globale di feed."
+    },
+    {
+      "part": "src/gioco/runtime/188c-communityview.jsfrag",
+      "line": 94,
+      "kind": "note",
+      "count": 5,
+      "policy": "uiMarkup",
+      "destination": "excluded",
+      "rationale": "Funzione note locale di presentazione HTML (188c:27/164), non funzione globale di feed."
+    },
+    {
+      "part": "src/gioco/runtime/188c-communityview.jsfrag",
+      "line": 95,
+      "kind": "note",
+      "count": 2,
+      "policy": "uiMarkup",
+      "destination": "excluded",
+      "rationale": "Funzione note locale di presentazione HTML (188c:27/164), non funzione globale di feed."
+    },
+    {
+      "part": "src/gioco/runtime/188c-communityview.jsfrag",
+      "line": 96,
+      "kind": "note",
+      "count": 2,
+      "policy": "uiMarkup",
+      "destination": "excluded",
+      "rationale": "Funzione note locale di presentazione HTML (188c:27/164), non funzione globale di feed."
+    },
+    {
+      "part": "src/gioco/runtime/188c-communityview.jsfrag",
+      "line": 104,
+      "kind": "note",
+      "count": 2,
+      "policy": "uiMarkup",
+      "destination": "excluded",
+      "rationale": "Funzione note locale di presentazione HTML (188c:27/164), non funzione globale di feed."
+    },
+    {
+      "part": "src/gioco/runtime/188c-communityview.jsfrag",
+      "line": 116,
+      "kind": "note",
+      "count": 1,
+      "policy": "uiMarkup",
+      "destination": "excluded",
+      "rationale": "Funzione note locale di presentazione HTML (188c:27/164), non funzione globale di feed."
+    },
+    {
+      "part": "src/gioco/runtime/188c-communityview.jsfrag",
+      "line": 118,
+      "kind": "note",
+      "count": 1,
+      "policy": "uiMarkup",
+      "destination": "excluded",
+      "rationale": "Funzione note locale di presentazione HTML (188c:27/164), non funzione globale di feed."
+    },
+    {
+      "part": "src/gioco/runtime/188c-communityview.jsfrag",
+      "line": 123,
+      "kind": "note",
+      "count": 3,
+      "policy": "uiMarkup",
+      "destination": "excluded",
+      "rationale": "Funzione note locale di presentazione HTML (188c:27/164), non funzione globale di feed."
+    },
+    {
+      "part": "src/gioco/runtime/188c-communityview.jsfrag",
+      "line": 126,
+      "kind": "note",
+      "count": 1,
+      "policy": "uiMarkup",
+      "destination": "excluded",
+      "rationale": "Funzione note locale di presentazione HTML (188c:27/164), non funzione globale di feed."
+    },
+    {
+      "part": "src/gioco/runtime/188c-communityview.jsfrag",
+      "line": 144,
+      "kind": "note",
+      "count": 1,
+      "policy": "uiMarkup",
+      "destination": "excluded",
+      "rationale": "Funzione note locale di presentazione HTML (188c:27/164), non funzione globale di feed."
+    },
+    {
+      "part": "src/gioco/runtime/188c-communityview.jsfrag",
+      "line": 191,
+      "kind": "note",
+      "count": 1,
+      "policy": "uiMarkup",
+      "destination": "excluded",
+      "rationale": "Funzione note locale di presentazione HTML (188c:27/164), non funzione globale di feed."
+    },
+    {
+      "part": "src/gioco/runtime/188c-communityview.jsfrag",
+      "line": 198,
+      "kind": "note",
+      "count": 2,
+      "policy": "uiMarkup",
+      "destination": "excluded",
+      "rationale": "Funzione note locale di presentazione HTML (188c:27/164), non funzione globale di feed."
+    },
+    {
+      "part": "src/gioco/runtime/188c-communityview.jsfrag",
+      "line": 201,
+      "kind": "note",
+      "count": 2,
+      "policy": "uiMarkup",
+      "destination": "excluded",
+      "rationale": "Funzione note locale di presentazione HTML (188c:27/164), non funzione globale di feed."
+    },
+    {
+      "part": "src/gioco/runtime/188c-communityview.jsfrag",
+      "line": 205,
+      "kind": "note",
+      "count": 1,
+      "policy": "uiMarkup",
+      "destination": "excluded",
+      "rationale": "Funzione note locale di presentazione HTML (188c:27/164), non funzione globale di feed."
+    },
+    {
+      "part": "src/gioco/runtime/188c-communityview.jsfrag",
+      "line": 206,
+      "kind": "note",
+      "count": 1,
+      "policy": "uiMarkup",
+      "destination": "excluded",
+      "rationale": "Funzione note locale di presentazione HTML (188c:27/164), non funzione globale di feed."
+    },
+    {
+      "part": "src/gioco/runtime/188c-communityview.jsfrag",
+      "line": 207,
+      "kind": "note",
+      "count": 3,
+      "policy": "uiMarkup",
+      "destination": "excluded",
+      "rationale": "Funzione note locale di presentazione HTML (188c:27/164), non funzione globale di feed."
+    },
+    {
+      "part": "src/gioco/runtime/188c-communityview.jsfrag",
+      "line": 213,
+      "kind": "note",
+      "count": 2,
+      "policy": "uiMarkup",
+      "destination": "excluded",
+      "rationale": "Funzione note locale di presentazione HTML (188c:27/164), non funzione globale di feed."
+    },
+    {
+      "part": "src/gioco/runtime/188c-communityview.jsfrag",
+      "line": 215,
+      "kind": "note",
+      "count": 2,
+      "policy": "uiMarkup",
+      "destination": "excluded",
+      "rationale": "Funzione note locale di presentazione HTML (188c:27/164), non funzione globale di feed."
+    },
+    {
+      "part": "src/gioco/runtime/188c-communityview.jsfrag",
+      "line": 216,
+      "kind": "note",
+      "count": 3,
+      "policy": "uiMarkup",
+      "destination": "excluded",
+      "rationale": "Funzione note locale di presentazione HTML (188c:27/164), non funzione globale di feed."
+    },
+    {
+      "part": "src/gioco/runtime/188c-communityview.jsfrag",
+      "line": 218,
+      "kind": "note",
+      "count": 3,
+      "policy": "uiMarkup",
+      "destination": "excluded",
+      "rationale": "Funzione note locale di presentazione HTML (188c:27/164), non funzione globale di feed."
+    },
+    {
+      "part": "src/gioco/runtime/188c-communityview.jsfrag",
+      "line": 223,
+      "kind": "note",
+      "count": 1,
+      "policy": "uiMarkup",
+      "destination": "excluded",
+      "rationale": "Funzione note locale di presentazione HTML (188c:27/164), non funzione globale di feed."
+    },
+    {
+      "part": "src/gioco/runtime/188c-communityview.jsfrag",
+      "line": 224,
+      "kind": "note",
+      "count": 1,
+      "policy": "uiMarkup",
+      "destination": "excluded",
+      "rationale": "Funzione note locale di presentazione HTML (188c:27/164), non funzione globale di feed."
+    },
+    {
+      "part": "src/gioco/runtime/188c-communityview.jsfrag",
+      "line": 228,
+      "kind": "note",
+      "count": 4,
+      "policy": "uiMarkup",
+      "destination": "excluded",
+      "rationale": "Funzione note locale di presentazione HTML (188c:27/164), non funzione globale di feed."
+    },
+    {
+      "part": "src/gioco/runtime/188c-communityview.jsfrag",
+      "line": 229,
+      "kind": "note",
+      "count": 3,
+      "policy": "uiMarkup",
+      "destination": "excluded",
+      "rationale": "Funzione note locale di presentazione HTML (188c:27/164), non funzione globale di feed."
+    },
+    {
+      "part": "src/gioco/runtime/188c-communityview.jsfrag",
+      "line": 231,
+      "kind": "note",
+      "count": 2,
+      "policy": "uiMarkup",
+      "destination": "excluded",
+      "rationale": "Funzione note locale di presentazione HTML (188c:27/164), non funzione globale di feed."
+    },
+    {
+      "part": "src/gioco/runtime/188c-communityview.jsfrag",
+      "line": 232,
+      "kind": "note",
+      "count": 3,
+      "policy": "uiMarkup",
+      "destination": "excluded",
+      "rationale": "Funzione note locale di presentazione HTML (188c:27/164), non funzione globale di feed."
+    },
+    {
+      "part": "src/gioco/runtime/188c-communityview.jsfrag",
+      "line": 238,
+      "kind": "note",
+      "count": 4,
+      "policy": "uiMarkup",
+      "destination": "excluded",
+      "rationale": "Funzione note locale di presentazione HTML (188c:27/164), non funzione globale di feed."
+    },
+    {
+      "part": "src/gioco/runtime/188c-communityview.jsfrag",
+      "line": 239,
+      "kind": "note",
+      "count": 1,
+      "policy": "uiMarkup",
+      "destination": "excluded",
+      "rationale": "Funzione note locale di presentazione HTML (188c:27/164), non funzione globale di feed."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 147,
+      "kind": "note",
+      "count": 1,
+      "policy": "ordinary",
+      "destination": "thematic",
+      "rationale": "Attività, decisioni gestionali, logistica o feedback ordinario; mantenere fonte/consuntivo esistente, niente memoria dalla nota."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 198,
+      "kind": "note",
+      "count": 1,
+      "policy": "warning",
+      "destination": "warning",
+      "rationale": "Segnale gestionale, non memoria narrativa automatica. Ciclo di vita P05.3 invariato."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 200,
+      "kind": "note",
+      "count": 1,
+      "policy": "warning",
+      "destination": "warning",
+      "rationale": "Segnale gestionale, non memoria narrativa automatica. Ciclo di vita P05.3 invariato."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 204,
+      "kind": "note",
+      "count": 1,
+      "policy": "movement",
+      "destination": "reference",
+      "rationale": "Movimento o comunicazione di arrivo; usare movementOutcome effettivo, altrimenti logistica tematica, non doppia memoria."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 204,
+      "kind": "movementNotice",
+      "count": 1,
+      "policy": "movement",
+      "destination": "reference",
+      "rationale": "Movimento o comunicazione di arrivo; usare movementOutcome effettivo, altrimenti logistica tematica, non doppia memoria."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 273,
+      "kind": "announce",
+      "count": 2,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 325,
+      "kind": "announce",
+      "count": 2,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 347,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 350,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 351,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 352,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 358,
+      "kind": "note",
+      "count": 1,
+      "policy": "rename",
+      "destination": "thematic",
+      "rationale": "Nome scelto dal giocatore: conservare denominazione storica in B; non equivale a scoperta o fondazione."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 358,
+      "kind": "announce",
+      "count": 5,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 361,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 365,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 372,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 379,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 382,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 388,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 394,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 397,
+      "kind": "technologyDiscover",
+      "count": 1,
+      "policy": "dev",
+      "destination": "excluded",
+      "rationale": "Comando o applicazione draft DEV: non inferire scoperta storica di partita ordinaria."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 411,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 412,
+      "kind": "announce",
+      "count": 2,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 413,
+      "kind": "announce",
+      "count": 4,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 415,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 427,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 431,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 432,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 434,
+      "kind": "announce",
+      "count": 2,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 435,
+      "kind": "announce",
+      "count": 2,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 442,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 443,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 450,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 451,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 452,
+      "kind": "announce",
+      "count": 2,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 460,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 482,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 483,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 491,
+      "kind": "note",
+      "count": 1,
+      "policy": "ordinary",
+      "destination": "thematic",
+      "rationale": "Attività, decisioni gestionali, logistica o feedback ordinario; mantenere fonte/consuntivo esistente, niente memoria dalla nota."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 494,
+      "kind": "note",
+      "count": 1,
+      "policy": "ordinary",
+      "destination": "thematic",
+      "rationale": "Attività, decisioni gestionali, logistica o feedback ordinario; mantenere fonte/consuntivo esistente, niente memoria dalla nota."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 497,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 499,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 505,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 624,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 633,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 634,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 656,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+      "line": 662,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/190-atlaspersistentlibrary.jsfrag",
+      "line": 66,
+      "kind": "announce",
+      "count": 2,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/197-suspendedtrials.jsfrag",
+      "line": 7,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/197-suspendedtrials.jsfrag",
+      "line": 9,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/197-suspendedtrials.jsfrag",
+      "line": 22,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/197-suspendedtrials.jsfrag",
+      "line": 24,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/197-suspendedtrials.jsfrag",
+      "line": 26,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/197-suspendedtrials.jsfrag",
+      "line": 27,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/197-suspendedtrials.jsfrag",
+      "line": 47,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/197-suspendedtrials.jsfrag",
+      "line": 64,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/197-suspendedtrials.jsfrag",
+      "line": 66,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/197-suspendedtrials.jsfrag",
+      "line": 70,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/197-suspendedtrials.jsfrag",
+      "line": 74,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/197-suspendedtrials.jsfrag",
+      "line": 80,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/197-suspendedtrials.jsfrag",
+      "line": 83,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/197-suspendedtrials.jsfrag",
+      "line": 86,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/197-suspendedtrials.jsfrag",
+      "line": 106,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/198-projectcenter.jsfrag",
+      "line": 637,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/198-projectcenter.jsfrag",
+      "line": 638,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/198-projectcenter.jsfrag",
+      "line": 641,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    },
+    {
+      "part": "src/gioco/runtime/198-projectcenter.jsfrag",
+      "line": 659,
+      "kind": "announce",
+      "count": 1,
+      "policy": "ui",
+      "destination": "excluded",
+      "rationale": "Toast/feedback interfaccia o comando, non produttore indipendente di fatto storico."
+    }
+  ]
+}

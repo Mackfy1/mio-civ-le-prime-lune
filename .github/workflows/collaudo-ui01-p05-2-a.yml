@@ -8,6 +8,8 @@ on:
       - 'ModularizzazioneFase5/tools/test_ui01_p05_2_a_classifier.cjs'
       - 'ModularizzazioneFase5/tools/test_ui01_p05_2_a_producers.cjs'
       - 'ModularizzazioneFase5/tools/test_ui01_p05_2_a_residual.cjs'
+      - 'ModularizzazioneFase5/tools/test_ui01_p05_2_a_final.cjs'
+      - 'docs/audit/UI-01-P05-2-A-MAPPA-SEMANTICA.json'
   workflow_dispatch:
 permissions:
   contents: read
@@ -35,6 +37,8 @@ jobs:
           if-no-files-found: warn
       - name: Riconciliazione residui sociali territoriali nativi e spedizioni
         run: node ModularizzazioneFase5/tools/test_ui01_p05_2_a_residual.cjs
+      - name: FINAL-RECONCILIATION-01 A-F01-F05
+        run: node ModularizzazioneFase5/tools/test_ui01_p05_2_a_final.cjs
       - name: Identita runtime base e build strict
         run: |
           python3 ModularizzazioneFase5/tools/build.py --strict-release --check

@@ -1,0 +1,66 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const root=path.resolve(__dirname,'..'),rt=path.join(root,'src/gioco/runtime'),read=f=>fs.readFileSync(path.join(rt,f),'utf8');
+const {classify,aggregateOrdinary}=require('../experimental/ui01-p05-2/memory-classifier.cjs');
+const {seasonTransition,huntingRecovery,germinationOutcome,saltAcquisition,deferredReferences,demographyFacts,repairFacts}=require('../experimental/ui01-p05-2/final-producers.cjs');
+const clone=v=>JSON.parse(JSON.stringify(v));
+const cat=JSON.parse(fs.readFileSync(path.join(root,'src/02-script.htmlpart'),'utf8').match(/<script\b[^>]*id="canonicalInitialProject"[^>]*>([\s\S]*?)<\/script>/)[1]).catalog;
+const ctx=vm.createContext({S:null,displayName:id=>id,seasonNames:['Primavera','Estate','Autunno','Inverno'],seasons:['Primavera','Estate','Autunno','Inverno'],
+ NativeSlots:{chronicle:(type,title,text)=>({title,text})},UnifiedEvents:{chronicle:(type,title,text)=>({title,text})},
+ effectiveHunt:()=>({Cervo:1}),huntPriority:v=>v,EXCEL_FAUNA_MODEL:{species:{Cervo:{resaCibo:1}}},
+ BotanicalSpeciesCatalog:{'orzo-selvatico':{}},TechnologyEngine:{known:()=>false}});
+const load=(f,id)=>vm.runInContext(read(f)+'\n;'+id,ctx);
+const note=read('165-seasonalplanning.jsfrag').split('\n').find(l=>l.startsWith('function note('));assert.ok(note);vm.runInContext(note,ctx);
+const seasonal=load('164-seasonalnoticeemitter.jsfrag','SeasonalNoticeEmitter'),hunt=load('166-huntingwatch.jsfrag','HuntingWatch');
+const botanical=load('033-botanicalknowledge.jsfrag','BotanicalKnowledge'),scheduler=load('134-eventschedule59.jsfrag','EventSchedule59');
+const state=d=>({day:d,iteration:0,feed:[],unifiedCatalog:clone(cat),regions:{r1:{id:'r1',pop:5,faunaKnowledge:{Cervo:'avvistamento'},huntWatch:{},civ:{}}},eventLab:{ledger:{},deferred:[]}});
+let a=state(91),b=clone(a);ctx.S=b;assert.equal(seasonal.changed(),true);
+let f=seasonTransition(a,b,{previousDay:90,feedId:b.feed[0].id});assert.ok(f);assert.equal(classify(f).level,'thematic');assert.equal(f.toSeason,1);
+assert.equal(seasonTransition(a,b,{previousDay:89,feedId:b.feed[0].id}),null);assert.equal(seasonTransition(b,b,{previousDay:90,feedId:b.feed[0].id}),null);
+for(const d of [1,92]){ctx.S=state(d);assert.equal(seasonal.changed(),false);}
+a=state(12);a.regions.r1.huntWatch.Cervo={missed:4,lastAttempt:11,notified:true};b=clone(a);ctx.S=b;
+const outcome={workByActivity:{caccia:1},huntBySpecies:{Cervo:1}};
+hunt.step(b.regions.r1,outcome);assert.equal(b.feed.length,1);const opts={regionId:'r1',species:'Cervo',outcome,feedId:b.feed[0].id};
+f=huntingRecovery(a,b,opts);assert.ok(f);assert.equal(classify(f).level,'recent');assert.equal(huntingRecovery(a,b,{...opts,outcome:{workByActivity:{caccia:0},huntBySpecies:{Cervo:1}}}),null);
+assert.equal(huntingRecovery(a,b,{...opts,outcome:{workByActivity:{caccia:1},huntBySpecies:{Cervo:0}}}),null);
+assert.equal(huntingRecovery(b,b,opts),null);
+let no=clone(a);no.regions.r1.huntWatch.Cervo.notified=false;ctx.S=no;hunt.step(no.regions.r1,outcome);assert.equal(no.feed.length,0);
+a=state(12);const civ=a.regions.r1.civ;civ.plantKnowledge={'orzo-selvatico':{recognized:true,foodUse:true,seasonality:false,reproduction:false}};
+civ.botanicalObservation={'orzo-selvatico':12};civ.botanicalObservationDays={'orzo-selvatico':12};
+a.pending={kind:'registry-lab',eventId:'agri-germogli',ledgerId:'agri-germogli',occurrenceKey:'registry:agri-germogli:1'};
+a.eventLab.ledger['agri-germogli']=clone(scheduler.pending(null,a.pending.occurrenceKey,12));b=clone(a);
+assert.equal(botanical.learn(b.regions.r1.civ,'orzo-selvatico','reproduction'),true);
+b.eventLab.ledger['agri-germogli']=clone(scheduler.done(b.eventLab.ledger['agri-germogli'],12,'riconoscere-legame','decision'));b.pending=null;
+f=germinationOutcome(a,b);assert.ok(f);assert.equal(classify(f).level,'recent');
+assert.equal(germinationOutcome(a,a),null);const noLearn=clone(b);noLearn.regions.r1.civ.plantKnowledge['orzo-selvatico'].reproduction=false;assert.equal(germinationOutcome(a,noLearn),null);
+const unknown=clone(a);delete unknown.regions.r1.civ.plantKnowledge['orzo-selvatico'].reproduction;assert.equal(germinationOutcome(unknown,b),null);
+// Canonical TechnologyEngine.discover, not the discovery title.
+const engine=load('055-technologyengine.jsfrag','TechnologyEngine');
+a=state(12);a.technologyProgress={'evaporazione-sale':{discovered:false,knowledge:'unknown'}};b=clone(a);
+assert.equal(engine.discover('evaporazione-sale',b),true);f=saltAcquisition(a,b);assert.ok(f);assert.equal(classify(f).level,'recent');assert.equal(saltAcquisition(b,b),null);
+a=state(12);a.eventLab.deferred=[{id:'registry:agri-germogli:1:riconoscere-legame:1',eventId:'agri-germogli',choiceId:'riconoscere-legame',dueDay:12,action:{op:'morale.delta',value:1},status:'pending'}];b=clone(a);
+b.eventLab.deferred[0].status='done';b.eventLab.deferred[0].resolvedDay=12;
+assert.equal(deferredReferences(a,b)[0].level,'thematic');assert.equal(deferredReferences(b,b).length,0);
+b.eventLab.deferred[0].status='failed';assert.equal(deferredReferences(a,b)[0].outcome,'failed');
+b.eventLab.deferred[0].action.value=2;assert.equal(deferredReferences(a,b).length,0);
+const obs=read('188a-observations.jsfrag');const start=obs.indexOf('const DemographyObservations=(()=>{'),end=obs.indexOf('const WorkLifeObservations=(()=>{');
+const ps=obs.indexOf('const ProtectionStockObservations=(()=>{'),pe=obs.indexOf('const OBSERVATION_RETENTION_DAYS=',ps);
+assert.ok(start>=0&&end>start&&ps>=0&&pe>ps);
+const dem=vm.runInContext('const OBS_HISTORY_AGGREGATE=Symbol("history");\n'+obs.slice(start,end)+'\n;DemographyObservations',ctx);
+const protection=vm.runInContext(obs.slice(ps,pe)+'\n;ProtectionStockObservations',ctx);
+const s=state(12);s.demographySeason={startDay:1,events:[{day:12,type:'birth',count:2,regionId:'r1'},{day:12,type:'natural',count:1,regionId:'r1'},{day:12,type:'hunger',count:1,regionId:'r1'},{day:12,type:'unknown-increase',count:7,regionId:'r1'}]};
+assert.equal(protection.construction(s,s.regions.r1,'repair','ripari','elementary',{capacity:2,work:3,labor:1}),true);
+assert.equal(protection.construction(s,s.regions.r1,'repair','ripari','elementary',{capacity:0.5,work:1,labor:0.5}),true);
+const before=JSON.stringify(s),df=demographyFacts(dem.causes(s,'r1',12)),rf=repairFacts(protection.read(s,'r1',12,'construction'));
+assert.equal(df.length,2);assert.equal(df.find(x=>x.kind==='birth').amount,2);assert.equal(df.find(x=>x.kind==='death').amount,2);assert.equal(rf.length,1);assert.equal(rf[0].amount,2.5);
+const groups=aggregateOrdinary([...df,...rf,...df,...rf]);assert.equal(groups.groups.length,3);assert.ok([...df,...rf].every(x=>classify(x).level==='thematic'));
+assert.equal(groups.groups.find(g=>g.kind==='repair').unit,'capacity:ripari|elementary');assert.equal(groups.groups.find(g=>g.kind==='repair').amount,2.5);
+assert.equal(demographyFacts(dem.causes(s,'global',12)).length,0);assert.equal(demographyFacts(dem.causes(s,'r1',11)).length,0);
+assert.equal(repairFacts(protection.read(s,'r1',11,'construction')).length,0);assert.equal(JSON.stringify(s),before);
+const inv=require('../../docs/audit/UI-01-P05-2-A-INVENTARIO-PRODUTTORI.json'),mapping=require('../../docs/audit/UI-01-P05-2-A-MAPPA-SEMANTICA.json');
+assert.deepEqual(mapping.inventory.map(({part,line,kind,count})=>({part,line,kind,count})),inv.inventory);
+assert.equal(mapping.inventory.length,279);assert.equal(mapping.occurrences,339);
+assert.ok(mapping.inventory.every(r=>typeof r.rationale==='string'&&r.rationale.length>10&&r.destination&&r.policy));
+assert.ok(mapping.inventory.filter(r=>r.part.includes('188c-communityview')&&r.kind==='note').every(r=>r.policy==='uiMarkup'&&r.destination==='excluded'));
+assert.ok(mapping.inventory.filter(r=>r.kind==='technologyDiscover'&&r.part.includes('189-eventactivation')).every(r=>r.policy==='dev'));
+console.log('P052_FINAL_RECONCILIATION_PASS '+JSON.stringify({seasonBoundary:true,huntRecovery:true,germination:true,saltAcquisition:true,deferredReferences:true,demographyKinds:2,repairCapacity:true,semanticRows:279,lexicalOccurrences:339,scope:'isolated-producer-probes-and-source-dispositions-not-live-commit'}));
