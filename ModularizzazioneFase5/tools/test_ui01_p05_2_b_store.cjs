@@ -61,7 +61,8 @@ async function transaction(){
  assert.ok(start>=0&&end>start);
  const memory=new Map(),lease={id:'fixture'},window={MioCivOperations:{assertOwner:l=>assert.equal(l,lease),storage:(_op,work)=>work(lease),async:async(_op,work,l)=>{assert.equal(l,lease);return work(lease);}}};
  const backend={read:k=>memory.get(k)??null,write:(k,v)=>memory.set(k,v),remove:k=>memory.delete(k)};
- vm.runInNewContext(shell.slice(start,end),{window,localStorage:backend,TextEncoder,Map,Set});
+ const localStorage={getItem:k=>backend.read(k),setItem:(k,v)=>backend.write(k,v),removeItem:k=>backend.remove(k)};
+ vm.runInNewContext(shell.slice(start,end),{window,localStorage,TextEncoder,Map,Set});
  const manager=window.MioCivSaveManager;let live=play(state(10),[]),writes=0,failed=true,published=0;
  backend.write(manager.key,raw(live));const initialRaw=raw(live);
  manager.connect(()=>live,next=>{live=next;published++;},()=>{},x=>x);

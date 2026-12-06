@@ -16,3 +16,6 @@
  
 ## Limite operativo
 Nuovo git ls-remote in container fallito: Could not resolve host github.com; /mnt/data senza checkout. Connettore consente pubblicazione sorgenti isolati e CI. Per B2 occorre ricomposizione canonica verificabile di manifest/dist e HTML, mediante checkout eseguibile o percorso build controllato; non pubblicare HTML ipotetico, non modificare runtime prima di questo requisito. B1 non conclude P05.2-B, nessuna persistenza nel gioco distribuito ancora. Main invariato.
+
+## FIX-01 del banco di prova
+Primo gate 47715924129 FAIL, job 146292014104: readAsync restituisce inaccessible invece di valid alla riga 68. Il banco RAM esponeva read/write/remove direttamente come localStorage, che richiede getItem/setItem/removeItem. Corretto esclusivamente adattatore di test, tutte le asserzioni e modulo memory-store invariati. Nessun difetto runtime dimostrato da questo errore. Nuovo gate necessario.
