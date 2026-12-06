@@ -6,7 +6,7 @@
   "release_sha256": "1049381876dd2767514c4da4f0017a59808b92c008ba489ed28ee4bf4af6d8d2",
   "release_bytes": 3912388,
   "parts": 285,
-  "source": "Trascrizione dei log e metadati GitHub Actions verificati; ZIP originali non archiviati, digest dichiarati da GitHub; non è una certificazione L4.",
+  "source": "Trascrizione dei log e metadati GitHub Actions verificati; ZIP originali non archiviati, digest dichiarati da GitHub; certificazione L4 full acquisita il 6 dicembre.",
   "audit": {
     "run_id": 47493777375,
     "job_id": 145592168097,
@@ -1218,8 +1218,481 @@
     ]
   },
   "full_l4": {
-    "previous_run_id": 47493777283,
-    "status": "skipped",
-    "required": "pending"
+    "run_id": 47495330813,
+    "job_id": 145597032946,
+    "attempt": 1,
+    "head_sha": "12677ab4199df892a02dda38db2fff963132dfd3",
+    "conclusion": "success",
+    "plan": {
+      "schema": 1,
+      "head": "12677ab4199df892a02dda38db2fff963132dfd3",
+      "requested_base": "origin/main",
+      "resolved_base": null,
+      "profile": "full",
+      "effective_browser": true,
+      "shadow_level": 4,
+      "fallback_required": true,
+      "full_required_before_consolidation": true,
+      "shadow_only_not_executed": [],
+      "effective_not_proposed": [
+        "fase5.audit_dipendenze",
+        "fase5.test_associazioni_annunci_atlante",
+        "fase5.test_browser_nativo",
+        "fase5.test_build_pipeline",
+        "fase5.test_contratti_motori",
+        "fase5.test_cronologia_sintetica_dev",
+        "fase5.test_dev_avanzamento_ordinario_ui",
+        "fase5.test_dev_ripari_interfaccia",
+        "fase5.test_dispatcher_async",
+        "fase5.test_feedback_conservazione",
+        "fase5.test_integrazione_quattro_motori",
+        "fase5.test_integrita",
+        "fase5.test_migrazione01_trasferimenti",
+        "fase5.test_operation_gate",
+        "fase5.test_operation_gate_browser",
+        "fase5.test_ricerca03_blocco_c",
+        "fase5.test_ricerca03_blocco_c_contract",
+        "fase5.test_ricerca03_efg_p2",
+        "fase5.test_ricerca03_naturale",
+        "fase5.test_ricerca03_progressiva",
+        "fase5.test_save01b_persistenza",
+        "fase5.test_save01c23a_async",
+        "fase5.test_save01c23b_time",
+        "fase5.test_save01c23c_dev",
+        "fase5.test_save01c24a_boot",
+        "fase5.test_save01c24b_contract",
+        "fase5.test_save01c24b_migration",
+        "fase5.test_save01c25a_contract",
+        "fase5.test_save01c25a_restore",
+        "fase5.test_save01c25b_browser",
+        "fase5.test_save01c25b_contract",
+        "fase5.test_save01c26_indexeddb",
+        "fase5.test_save01c26_paths",
+        "fase5.test_save01c26_recovery",
+        "fase5.test_territorio_regressioni",
+        "reference.build_strict",
+        "reference.laboratorio_canonico_atlante_matematica_e_isolamento_salvataggio",
+        "reference.verifica_baseline_storica_immutata",
+        "reference.verifica_sorgenti_completi"
+      ],
+      "adaptive_exclusion_authorized": false,
+      "effective_policy": "Full reference unchanged",
+      "warnings": [
+        "registry/policy hash mismatch fase5.test_evaporazione_sale"
+      ]
+    },
+    "results": [
+      {
+        "id": "reference.verifica_sorgenti_completi",
+        "cwd": ".",
+        "seconds": 0.002,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "reference.verifica_baseline_storica_immutata",
+        "cwd": ".",
+        "seconds": 0.008,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "reference.build_strict",
+        "cwd": "ModularizzazioneFase5",
+        "seconds": 0.114,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_integrita",
+        "cwd": "ModularizzazioneFase5",
+        "seconds": 0.114,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_build_pipeline",
+        "cwd": "ModularizzazioneFase5",
+        "seconds": 2.22,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.audit_dipendenze",
+        "cwd": "ModularizzazioneFase5",
+        "seconds": 0.565,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_contratti_motori",
+        "cwd": "ModularizzazioneFase5",
+        "seconds": 0.064,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_integrazione_quattro_motori",
+        "cwd": "ModularizzazioneFase5",
+        "seconds": 0.465,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_dispatcher_async",
+        "cwd": ".",
+        "seconds": 0.465,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_operation_gate",
+        "cwd": ".",
+        "seconds": 0.032,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "reference.laboratorio_canonico_atlante_matematica_e_isolamento_salvataggio",
+        "cwd": ".",
+        "seconds": 6.998,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_ricerca03_blocco_c_contract",
+        "cwd": ".",
+        "seconds": 0.064,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_ricerca03_blocco_c",
+        "cwd": ".",
+        "seconds": 4.853,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_territorio_regressioni",
+        "cwd": ".",
+        "seconds": 4.233,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_migrazione01_trasferimenti",
+        "cwd": ".",
+        "seconds": 15.872,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_save01c26_paths",
+        "cwd": ".",
+        "seconds": 3.33,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_save01c26_indexeddb",
+        "cwd": ".",
+        "seconds": 18.775,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_save01c26_recovery",
+        "cwd": ".",
+        "seconds": 9.879,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_save01c24b_contract",
+        "cwd": ".",
+        "seconds": 0.032,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_save01c24b_migration",
+        "cwd": ".",
+        "seconds": 0.619,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_save01c25a_contract",
+        "cwd": ".",
+        "seconds": 0.032,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_save01c25a_restore",
+        "cwd": ".",
+        "seconds": 1.578,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_save01c25b_contract",
+        "cwd": ".",
+        "seconds": 0.065,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_save01c25b_browser",
+        "cwd": ".",
+        "seconds": 5.495,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_dev_avanzamento_ordinario_ui",
+        "cwd": ".",
+        "seconds": 21.732,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_save01b_persistenza",
+        "cwd": ".",
+        "seconds": 16.514,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_save01c24a_boot",
+        "cwd": ".",
+        "seconds": 13.505,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_save01c23c_dev",
+        "cwd": ".",
+        "seconds": 8.462,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_save01c23b_time",
+        "cwd": ".",
+        "seconds": 12.969,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_save01c23a_async",
+        "cwd": ".",
+        "seconds": 8.153,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_operation_gate_browser",
+        "cwd": ".",
+        "seconds": 5.039,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_dev_ripari_interfaccia",
+        "cwd": ".",
+        "seconds": 41.049,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_associazioni_annunci_atlante",
+        "cwd": ".",
+        "seconds": 2.63,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_ricerca03_progressiva",
+        "cwd": ".",
+        "seconds": 3.436,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_ricerca03_efg_p2",
+        "cwd": ".",
+        "seconds": 1.223,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_ricerca03_naturale",
+        "cwd": ".",
+        "seconds": 75.046,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_browser_nativo",
+        "cwd": "ModularizzazioneFase5",
+        "seconds": 5.999,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_cronologia_sintetica_dev",
+        "cwd": ".",
+        "seconds": 596.014,
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "id": "fase5.test_feedback_conservazione",
+        "cwd": ".",
+        "seconds": 73.243,
+        "exit_code": 0,
+        "status": "PASS"
+      }
+    ],
+    "final": {
+      "complete_pass": true,
+      "net_seconds": 960.888,
+      "count": 39
+    },
+    "cronologia_dev": {
+      "seconds": 596.014,
+      "limit_seconds": 900,
+      "margin_seconds": 303.986
+    },
+    "artifacts": [
+      {
+        "id": 15922777789,
+        "name": "collaudo-browser-nativo-fase5",
+        "size_in_bytes": 1445,
+        "url": "https://api.github.com/repos/Mackfy1/mio-civ-le-prime-lune/actions/artifacts/15922777789",
+        "archive_download_url": "https://api.github.com/repos/Mackfy1/mio-civ-le-prime-lune/actions/artifacts/15922777789/zip",
+        "expired": false,
+        "created_at": "2026-12-05T07:58:17Z",
+        "expires_at": "2026-12-08T07:58:17Z",
+        "updated_at": "2026-12-05T07:58:17Z",
+        "digest": "sha256:3fd2fce855ec47b43d0b146e91e7ad121498f2db6f4b2d3c640b1b87c1fafffa",
+        "workflow_run": {
+          "id": 47495330813,
+          "repository_id": 1424207376,
+          "head_repository_id": 1424207376,
+          "head_branch": "candidate/ui-01",
+          "head_sha": "12677ab4199df892a02dda38db2fff963132dfd3"
+        }
+      },
+      {
+        "id": 15922663458,
+        "name": "test01-operativo-full",
+        "size_in_bytes": 4249,
+        "url": "https://api.github.com/repos/Mackfy1/mio-civ-le-prime-lune/actions/artifacts/15922663458",
+        "archive_download_url": "https://api.github.com/repos/Mackfy1/mio-civ-le-prime-lune/actions/artifacts/15922663458/zip",
+        "expired": false,
+        "created_at": "2026-12-05T07:58:16Z",
+        "expires_at": "2026-12-08T07:58:15Z",
+        "updated_at": "2026-12-05T07:58:16Z",
+        "digest": "sha256:5f4210e9a9755f6684737c7ae3c361e57f4e0cf019fdc15485583a3c7b1e39a8",
+        "workflow_run": {
+          "id": 47495330813,
+          "repository_id": 1424207376,
+          "head_repository_id": 1424207376,
+          "head_branch": "candidate/ui-01",
+          "head_sha": "12677ab4199df892a02dda38db2fff963132dfd3"
+        }
+      },
+      {
+        "id": 15922279954,
+        "name": "audit-dipendenze-fase5",
+        "size_in_bytes": 1230,
+        "url": "https://api.github.com/repos/Mackfy1/mio-civ-le-prime-lune/actions/artifacts/15922279954",
+        "archive_download_url": "https://api.github.com/repos/Mackfy1/mio-civ-le-prime-lune/actions/artifacts/15922279954/zip",
+        "expired": false,
+        "created_at": "2026-12-05T07:58:18Z",
+        "expires_at": "2026-12-08T07:58:17Z",
+        "updated_at": "2026-12-05T07:58:18Z",
+        "digest": "sha256:6384c97eaa5940363cddcf157617e828413df32138d066aaa157dbb40927db56",
+        "workflow_run": {
+          "id": 47495330813,
+          "repository_id": 1424207376,
+          "head_repository_id": 1424207376,
+          "head_branch": "candidate/ui-01",
+          "head_sha": "12677ab4199df892a02dda38db2fff963132dfd3"
+        }
+      }
+    ],
+    "identity_log": [
+      "2026-12-05T07:41:52.7684009Z PASS 285 3912388 1049381876dd2767514c4da4f0017a59808b92c008ba489ed28ee4bf4af6d8d2",
+      "2026-12-05T07:41:53.0155539Z PASS 285 3912388 1049381876dd2767514c4da4f0017a59808b92c008ba489ed28ee4bf4af6d8d2",
+      "2026-12-05T07:41:55.6636629Z PASS build SHA 1049381876dd2767514c4da4f0017a59808b92c008ba489ed28ee4bf4af6d8d2 script validati 11 relazioni indicative 1930"
+    ]
+  },
+  "final_cumulative": {
+    "run_id": 47495331007,
+    "job_id": 145597033201,
+    "attempt": 1,
+    "head_sha": "12677ab4199df892a02dda38db2fff963132dfd3",
+    "conclusion": "success",
+    "p04_vm": 184,
+    "p04_browser": 157,
+    "artifacts": [
+      {
+        "id": 15922183459,
+        "name": "ui01-p01-2-evidenze",
+        "size_in_bytes": 1386153,
+        "url": "https://api.github.com/repos/Mackfy1/mio-civ-le-prime-lune/actions/artifacts/15922183459",
+        "archive_download_url": "https://api.github.com/repos/Mackfy1/mio-civ-le-prime-lune/actions/artifacts/15922183459/zip",
+        "expired": false,
+        "created_at": "2026-12-05T07:51:29Z",
+        "expires_at": "2026-12-12T07:51:27Z",
+        "updated_at": "2026-12-05T07:51:29Z",
+        "digest": "sha256:634e389d9d06bccdf9736f8da773eb662d8846e0b956f57220b770ddb7b823b2",
+        "workflow_run": {
+          "id": 47495331007,
+          "repository_id": 1424207376,
+          "head_repository_id": 1424207376,
+          "head_branch": "candidate/ui-01",
+          "head_sha": "12677ab4199df892a02dda38db2fff963132dfd3"
+        }
+      }
+    ],
+    "summary_log": [
+      "2026-12-05T07:49:22.7401059Z PASS no page errors",
+      "2026-12-05T07:50:16.9446704Z P04_2_VM_PASS 17",
+      "2026-12-05T07:50:18.1556728Z P04_3_VM_PASS 26",
+      "2026-12-05T07:50:18.3645914Z P04_3_POLISH_VM_PASS 11",
+      "2026-12-05T07:50:18.6315875Z P04_3_POLISH02_VM_PASS 10",
+      "2026-12-05T07:50:20.5249794Z P04_4_VM_PASS 34 TOTAL 98",
+      "2026-12-05T07:50:20.8472943Z P04_4_POLISH01_VM_PASS 18 TOTAL 116",
+      "2026-12-05T07:50:22.2771776Z P04_5_VM_PASS 35 TOTAL 151",
+      "2026-12-05T07:50:22.9095504Z P04_5_POLISH01_VM_PASS 18 TOTAL 169",
+      "2026-12-05T07:50:23.1412007Z P04_5_POLISH02_VM_PASS 15 TOTAL 184",
+      "2026-12-05T07:50:57.6461156Z PASS no page errors",
+      "2026-12-05T07:51:27.0856344Z PASS P043 zero page errors",
+      "2026-12-05T07:51:27.0857154Z P04_3_BROWSER_PASS 64",
+      "2026-12-05T07:51:27.1661903Z P04_2_SMOKE_PASS 157",
+      "2026-12-05T07:51:30.0014169Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+    ]
+  },
+  "certification": {
+    "status": "PASS",
+    "date_of_runs": "2026-12-05",
+    "consolidation_date": "2026-12-06",
+    "scope": "P05.1 progettazione e audit preliminare; non certifica implementazioni P05.2–5 future",
+    "manifest_release_status": "Dicitura pendente storica, superata dalla certificazione documentale; manifest non modificato per riuso del gate sullo stesso tree operativo.",
+    "main": "7bd8abf65f88648c9b97aefebe170268668eb05d",
+    "limitations": [
+      "Q05.1-B delta da misurare dopo implementazione",
+      "Q05.1-D nuove eccezioni P05.4",
+      "PERF-02 aperto",
+      "PR.12 fixture",
+      "F19–22 raggiungibilità naturale non dimostrata; audit statico conservativo",
+      "TEST-01 mismatch hash fase5.test_evaporazione_sale preesistente; fallback full 39/39, nessuna esclusione adattiva",
+      "ZIP originali non archiviati; metadati e trascrizioni conservati"
+    ]
   }
 }

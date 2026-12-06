@@ -1,5 +1,7 @@
 # UI-01 — P05.1 — Valutazione conclusiva dopo REPO-CLEAN-01
 
+**Esito definitivo 6 dicembre 2026:** P05.1 chiusa nel perimetro progettuale/audit approvato. L4 47495330813 39/39 full e cumulativa 47495331007 PASS sul commit `12677ab4199df892a02dda38db2fff963132dfd3`; [certificazione conclusiva](UI-01-P05-1-CERTIFICAZIONE-FINALE.md) e [evidenze](UI-01-P05-1-CERTIFICAZIONE-EVIDENZE.json). P05.2 non avviata; limiti B/D/PR.12/PERF-02 e audit statico preservati. Le indicazioni pendenti sottostanti sono storiche.
+
 **Aggiornamento 5 dicembre 2026:** FINAL-AUDIT-01 FIX-01 ha superato audit 44/44 + 106 regressioni e cumulativa sul runtime corrente. La [matrice conclusiva](UI-01-P05-1-CERTIFICAZIONE-FINALE.md) e le [evidenze](UI-01-P05-1-CERTIFICAZIONE-EVIDENZE.json) aggiornano i residui descritti sotto. L4 full pendente; P05.1 non chiusa e P05.2 non avviata. Il testo sottostante è storico.
 
 5 dicembre 2026. **FIX-01 e gate dinamico mirato PASS; P05.1 non ancora chiusa per la copertura residua Q05.1-E.** Valutazione di evidenze esistenti, non nuova esecuzione. Ramo candidato `e4e6573c51b567b7902c86fa5bc6352d5cf697cd`, main `7bd8abf65f88648c9b97aefebe170268668eb05d` preservato.
