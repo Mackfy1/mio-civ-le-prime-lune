@@ -118,7 +118,7 @@
       }
     ]
   },
-  "status": "FIX-02 targeted PASS; cumulative FAIL P02.4C VM shell dependency; promotion blocked",
+  "status": "PASS B2.1 scope on staging; B2.2 eligible not started; operational candidate unchanged",
   "limitations": [
     "prepared prerequisites, not natural progression",
     "actual germination transaction; technology hook on private fixture, social and hunting integration not yet exercised end-to-end",
@@ -630,5 +630,779 @@
       "scope": "static finding for other harnesses, not executed failures",
       "proposal": "FIX-03: shared VM fixture loader of exact core from each compiled HTML shell, no runtime bypass; explicit new-field-only projections where justified, independently assert valid migration/empty archive and preserve old differential assertions; audit all remaining VM and browser consumers before cumulative; no blanket removal or disabling of memory engine."
     }
+  },
+  "fix03": {
+    "commit": "12f501ba5d656bef05884f85a7b0cdb4061b68cf",
+    "runs": [
+      {
+        "run": 47787263935,
+        "job": 146520455112,
+        "commit": "12f501ba5d656bef05884f85a7b0cdb4061b68cf",
+        "conclusion": "success",
+        "attempt": 1,
+        "created": "2026-12-07T09:10:24Z",
+        "updated": "2026-12-07T09:11:33Z",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Compile canonical candidate and record measured release",
+            "conclusion": "success"
+          },
+          {
+            "name": "FIX-03 fixture contract and reconciled VM gates",
+            "conclusion": "success"
+          },
+          {
+            "name": "TEST-01 registry without exclusions",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install Chromium",
+            "conclusion": "success"
+          },
+          {
+            "name": "B2.1 actual producer and IndexedDB test",
+            "conclusion": "success"
+          },
+          {
+            "name": "Store compiled output on staging ref only",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ],
+        "evidence": [
+          "2026-12-07T09:10:33.3852958Z P052_B21_BUILD 286 3987010 4ecd81c27d073de3c04107f07230475ba791c855c45f7fa337b3d54a7e00b1df",
+          "2026-12-07T09:10:33.5261676Z PASS 286 3987010 4ecd81c27d073de3c04107f07230475ba791c855c45f7fa337b3d54a7e00b1df",
+          "2026-12-07T09:10:34.2520566Z PASS confronto storico: otto sostituzioni SAVE-01C e due letture A10 e due modifiche di presentazione EFG e FINAL-POLISH-01 e due letture distaccate UI-01 e sette raccordi P01.3 e tre rotte P01.4 e presentazione DEV FIX-03/FIX-04 e raccordo continuità P05.2-B2.1; resto del codice invariato",
+          "2026-12-07T09:10:34.4019449Z P052_FIX03_VM_CORE_PASS",
+          "2026-12-07T09:10:34.4875304Z P052_FIX03_FIXTURE_PASS {\"vm\": 8, \"browser\": 8, \"inventory\": 67, \"unreconciledCurrentVm\": [], \"negativeProbes\": true, \"exactLiteralRaw\": true, \"scope\": \"fixture contract and lexical inventory; cumulative execution separate\"}",
+          "2026-12-07T09:10:53.9240276Z P04_2_VM_PASS 17",
+          "2026-12-07T09:10:54.6615318Z P04_3_VM_PASS 26",
+          "2026-12-07T09:10:54.7807667Z P04_3_POLISH_VM_PASS 11",
+          "2026-12-07T09:10:54.9370797Z P04_3_POLISH02_VM_PASS 10",
+          "2026-12-07T09:10:56.0339982Z P04_4_VM_PASS 34 TOTAL 98",
+          "2026-12-07T09:10:56.2485948Z P04_4_POLISH01_VM_PASS 18 TOTAL 116",
+          "2026-12-07T09:10:57.0897424Z P04_5_VM_PASS 35 TOTAL 151",
+          "2026-12-07T09:10:57.4343825Z P04_5_POLISH01_VM_PASS 18 TOTAL 169",
+          "2026-12-07T09:10:57.5673069Z P04_5_POLISH02_VM_PASS 15 TOTAL 184",
+          "2026-12-07T09:10:58.6561550Z   \"drift_errors\": [],",
+          "2026-12-07T09:10:58.6561863Z   \"scan_errors\": [],",
+          "2026-12-07T09:10:58.6572824Z Unresolved command fragments: 0",
+          "2026-12-07T09:11:26.9526091Z PASS retry publishes same fact once",
+          "2026-12-07T09:11:27.5966893Z P052_B21_BROWSER_PASS {\"checks\": [\"new game foundation persisted once\", \"legacy normalization no backfill\", \"portable rejects unknown schema\", \"canonical producer isolated and lazy record\", \"first preservation continuity and DEV invalidation\", \"DEV producer excluded\", \"actual registry germination setup\", \"failed real commit preserves live and authoritative raw\", \"failed candidate contains one causal memory\", \"retry succeeds\", \"retry publishes same fact once\", \"authoritative reload retains exact archive\", \"no page errors\"], \"pageErrors\": [], \"scope\": \"real browser producer and authoritative transaction, prepared prerequisites not natural progression\"}",
+          "2026-12-07T09:11:28.0672952Z P052_B21_DIST_UNCHANGED: build gia versionata",
+          "2026-12-07T09:11:29.9933823Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+        ],
+        "artifacts": [
+          {
+            "id": 16043629591,
+            "name": "p052-b21-staging",
+            "bytes": 1293010,
+            "digest": "sha256:844ba72c2bc2270873943556afce0e6fbf479e0aa92fb2566f3c45a84f705490",
+            "expires_at": "2026-12-14T09:11:28Z",
+            "zip_verified": false
+          }
+        ]
+      },
+      {
+        "run": 47787263950,
+        "job": 146520455410,
+        "commit": "12f501ba5d656bef05884f85a7b0cdb4061b68cf",
+        "conclusion": "success",
+        "attempt": 1,
+        "created": "2026-12-07T09:10:24Z",
+        "updated": "2026-12-07T09:17:24Z",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Registro TEST-01 (nessuna esclusione)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Integrita e riproducibilita",
+            "conclusion": "success"
+          },
+          {
+            "name": "Contratti e test mirati",
+            "conclusion": "success"
+          },
+          {
+            "name": "Installa Chromium Playwright",
+            "conclusion": "success"
+          },
+          {
+            "name": "Collaudo browser P01.2",
+            "conclusion": "success"
+          },
+          {
+            "name": "Collaudo browser P01.3",
+            "conclusion": "success"
+          },
+          {
+            "name": "Collaudo browser P01.4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Collaudo browser P01.5A",
+            "conclusion": "success"
+          },
+          {
+            "name": "Collaudo browser P01.5B",
+            "conclusion": "success"
+          },
+          {
+            "name": "Collaudo browser P01.5C",
+            "conclusion": "success"
+          },
+          {
+            "name": "Contratti osservativi P02.2",
+            "conclusion": "success"
+          },
+          {
+            "name": "Differenziale browser P02.2 e baseline payload",
+            "conclusion": "success"
+          },
+          {
+            "name": "Contratti alimentazione e salute P02.3",
+            "conclusion": "success"
+          },
+          {
+            "name": "Differenziale P02.3 e retry osservazioni",
+            "conclusion": "success"
+          },
+          {
+            "name": "Contratti demografia e migrazioni P02.4A",
+            "conclusion": "success"
+          },
+          {
+            "name": "Differenziale P02.4A e migrazioni",
+            "conclusion": "success"
+          },
+          {
+            "name": "Contratti lavoro morale e abilità P02.4B",
+            "conclusion": "success"
+          },
+          {
+            "name": "Differenziale P02.4B e retry osservazioni",
+            "conclusion": "success"
+          },
+          {
+            "name": "Contratti protezione combustibile e scorte P02.4C",
+            "conclusion": "success"
+          },
+          {
+            "name": "Differenziale P02.4C e retry osservazioni",
+            "conclusion": "success"
+          },
+          {
+            "name": "PERF-01 contratti e prova controllata 818 albe",
+            "conclusion": "success"
+          },
+          {
+            "name": "PERF-01 confine e retry IndexedDB",
+            "conclusion": "success"
+          },
+          {
+            "name": "P02.5 copertura proiezioni e identita storiche",
+            "conclusion": "success"
+          },
+          {
+            "name": "P02.5 differenziale browser e reload IndexedDB",
+            "conclusion": "success"
+          },
+          {
+            "name": "P03.2A produttori contabilità e differenziale VM",
+            "conclusion": "success"
+          },
+          {
+            "name": "P03.2A differenziale browser e retry IndexedDB",
+            "conclusion": "success"
+          },
+          {
+            "name": "P03.2B patrimonio fisico e differenziale VM",
+            "conclusion": "success"
+          },
+          {
+            "name": "P03.2B differenziale P03.2A e transazioni IndexedDB",
+            "conclusion": "success"
+          },
+          {
+            "name": "P03.3 default, manutenzione, cause e differenziale VM",
+            "conclusion": "success"
+          },
+          {
+            "name": "P03.3 direttive e transazioni IndexedDB",
+            "conclusion": "success"
+          },
+          {
+            "name": "P03.4 lettori, territorialità e differenziale VM",
+            "conclusion": "success"
+          },
+          {
+            "name": "P03.4 interfaccia, navigazione e differenziale IndexedDB",
+            "conclusion": "success"
+          },
+          {
+            "name": "P04.2 proiezioni Comunità e differenziale VM",
+            "conclusion": "success"
+          },
+          {
+            "name": "P04.2 integrazione browser mirata",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ],
+        "evidence": [
+          "2026-12-07T09:10:37.2332585Z   \"drift_errors\": [],",
+          "2026-12-07T09:10:37.2333057Z   \"scan_errors\": [],",
+          "2026-12-07T09:10:37.2345024Z Unresolved command fragments: 0",
+          "2026-12-07T09:10:37.3232279Z PASS 286 3987010 4ecd81c27d073de3c04107f07230475ba791c855c45f7fa337b3d54a7e00b1df",
+          "2026-12-07T09:10:38.0639294Z PASS 286 3987010 4ecd81c27d073de3c04107f07230475ba791c855c45f7fa337b3d54a7e00b1df",
+          "2026-12-07T09:10:39.1566601Z PASS confronto storico: otto sostituzioni SAVE-01C e due letture A10 e due modifiche di presentazione EFG e FINAL-POLISH-01 e due letture distaccate UI-01 e sette raccordi P01.3 e tre rotte P01.4 e presentazione DEV FIX-03/FIX-04 e raccordo continuità P05.2-B2.1; resto del codice invariato",
+          "2026-12-07T09:13:15.3664994Z PASS failed commit leaves live record and wounds untouched",
+          "2026-12-07T09:13:15.7575320Z PASS retry publishes same observation once",
+          "2026-12-07T09:13:21.2859470Z PASS retry publishes same movement exactly once",
+          "2026-12-07T09:13:28.3624216Z PASS retry publishes same dawn once",
+          "2026-12-07T09:13:35.6089821Z PASS retry publishes same dawn once",
+          "2026-12-07T09:13:36.7631682Z PERF01_VM_SAMPLE unlimited {\"day\":10,\"pop\":40,\"rawBytes\":405601,\"registerBytes\":{\"samples\":2,\"nutritionHealth\":4497,\"workLife\":28846,\"protectionStock\":37249,\"demography\":2147},\"stringifyMs\":1.4805680000000165,\"parseMs\":1.349316600000043,\"cloneMs\":3.358267799999999,\"days\":{\"workLife\":9,\"protectionStock\":9,\"demography\":9},\"nutritionDays\":9,\"projectedHash\":\"4b5423b050d63d76d3bf865c9937581424cdb95bb09d4b7fdd0a3727886aafc0\",\"producerMs\":432.808601}",
+          "2026-12-07T09:13:40.4966766Z PERF01_VM_SAMPLE unlimited {\"day\":100,\"pop\":40,\"rawBytes\":1156278,\"registerBytes\":{\"samples\":2,\"nutritionHealth\":49228,\"workLife\":322289,\"protectionStock\":409707,\"demography\":23478},\"stringifyMs\":4.451490199999898,\"parseMs\":4.06428300000025,\"cloneMs\":8.625977000000239,\"days\":{\"workLife\":99,\"protectionStock\":99,\"demography\":99},\"nutritionDays\":99,\"projectedHash\":\"2658eabd0942aef2d53c7a3ab3f0ec9cf70795d0f2cae817dc03c4c7280c6a00\",\"producerMs\":3606.6053169999986}",
+          "2026-12-07T09:13:48.0645963Z PERF01_VM_SAMPLE unlimited {\"day\":250,\"pop\":39,\"rawBytes\":2382320,\"registerBytes\":{\"samples\":2,\"nutritionHealth\":124488,\"workLife\":815929,\"protectionStock\":1028165,\"demography\":59178},\"stringifyMs\":11.539983599999687,\"parseMs\":8.338981000000786,\"cloneMs\":18.859905599999912,\"days\":{\"workLife\":249,\"protectionStock\":249,\"demography\":249},\"nutritionDays\":249,\"projectedHash\":\"2b024fc80ccfcfacc148f45b9b78d90f4eb02bbd7b19cff6a3897384f59ca6a7\",\"producerMs\":7275.624267000016}",
+          "2026-12-07T09:13:52.8380185Z PERF01_VM_SAMPLE unlimited {\"day\":360,\"pop\":38,\"rawBytes\":3299684,\"registerBytes\":{\"samples\":2,\"nutritionHealth\":187966,\"workLife\":1183600,\"protectionStock\":1482417,\"demography\":85358},\"stringifyMs\":14.614719399999013,\"parseMs\":11.192962399998942,\"cloneMs\":36.024621799999295,\"days\":{\"workLife\":359,\"protectionStock\":359,\"demography\":359},\"nutritionDays\":359,\"projectedHash\":\"dd47d6482c623a5b754e42cf6198fc7584c46bea6f78f6a43b7a5bd38cb20d43\",\"producerMs\":4332.5278689999905}",
+          "2026-12-07T09:13:53.3066095Z PERF01_VM_SAMPLE unlimited {\"day\":361,\"pop\":38,\"rawBytes\":3307766,\"registerBytes\":{\"samples\":2,\"nutritionHealth\":188465,\"workLife\":1186845,\"protectionStock\":1486555,\"demography\":85596},\"stringifyMs\":14.063548400000581,\"parseMs\":11.036351800000556,\"cloneMs\":29.718220000000294,\"days\":{\"workLife\":360,\"protectionStock\":360,\"demography\":360},\"nutritionDays\":360,\"projectedHash\":\"eb4b5cafbf52156989e21a8db594f137b304d06a96fd82d97f254e59473a2b0a\",\"producerMs\":37.917428000000655}",
+          "2026-12-07T09:13:59.2389056Z PERF01_VM_SAMPLE unlimited {\"day\":500,\"pop\":39,\"rawBytes\":4407493,\"registerBytes\":{\"samples\":2,\"nutritionHealth\":257827,\"workLife\":1641425,\"protectionStock\":2029557,\"demography\":118678},\"stringifyMs\":20.92696760000108,\"parseMs\":15.19820300000065,\"cloneMs\":39.975956400000726,\"days\":{\"workLife\":499,\"protectionStock\":499,\"demography\":499},\"nutritionDays\":499,\"projectedHash\":\"05cbf95039a196b7396a2c746b28418f172bd96718dc313f43bd541fbc6468bb\",\"producerMs\":5382.118604000036}",
+          "2026-12-07T09:14:12.3672744Z PERF01_VM_SAMPLE unlimited {\"day\":818,\"pop\":39,\"rawBytes\":6914191,\"registerBytes\":{\"samples\":2,\"nutritionHealth\":427235,\"workLife\":2682258,\"protectionStock\":3239040,\"demography\":194362},\"stringifyMs\":30.981411000000662,\"parseMs\":32.78252519999951,\"cloneMs\":64.56169979999977,\"days\":{\"workLife\":817,\"protectionStock\":817,\"demography\":817},\"nutritionDays\":817,\"projectedHash\":\"b4b4ace5b1631a40b1658f9cc3b8cfa613a53a51d87d664ba5b4a66673a11d1e\",\"producerMs\":12297.162119999979}",
+          "2026-12-07T09:14:12.9334405Z PERF01_VM_SAMPLE limited {\"day\":10,\"pop\":40,\"rawBytes\":411913,\"registerBytes\":{\"samples\":2,\"protectionStock\":42670,\"nutritionHealth\":4497,\"workLife\":28846,\"demography\":2147},\"stringifyMs\":1.1891367999996874,\"parseMs\":1.5494332000016584,\"cloneMs\":2.930958400000236,\"days\":{\"workLife\":9,\"protectionStock\":9,\"demography\":9},\"nutritionDays\":9,\"projectedHash\":\"4b5423b050d63d76d3bf865c9937581424cdb95bb09d4b7fdd0a3727886aafc0\",\"producerMs\":414.060112999985}",
+          "2026-12-07T09:14:16.6414117Z PERF01_VM_SAMPLE limited {\"day\":100,\"pop\":40,\"rawBytes\":1216833,\"registerBytes\":{\"samples\":2,\"protectionStock\":469371,\"nutritionHealth\":49228,\"workLife\":322289,\"demography\":23478},\"stringifyMs\":3.6878831999987596,\"parseMs\":3.846535200001381,\"cloneMs\":14.349342599998636,\"days\":{\"workLife\":99,\"protectionStock\":99,\"demography\":99},\"nutritionDays\":99,\"projectedHash\":\"2658eabd0942aef2d53c7a3ab3f0ec9cf70795d0f2cae817dc03c4c7280c6a00\",\"producerMs\":3556.301877999984}",
+          "2026-12-07T09:14:22.9614152Z PERF01_VM_SAMPLE limited {\"day\":250,\"pop\":39,\"rawBytes\":2534651,\"registerBytes\":{\"samples\":2,\"protectionStock\":1179606,\"nutritionHealth\":124488,\"workLife\":815929,\"demography\":59178},\"stringifyMs\":16.38342239999911,\"parseMs\":10.210035600000992,\"cloneMs\":18.33331099999923,\"days\":{\"workLife\":249,\"protectionStock\":249,\"demography\":249},\"nutritionDays\":249,\"projectedHash\":\"2b024fc80ccfcfacc148f45b9b78d90f4eb02bbd7b19cff6a3897384f59ca6a7\",\"producerMs\":6006.102929000015}",
+          "2026-12-07T09:14:27.8820925Z PERF01_VM_SAMPLE limited {\"day\":360,\"pop\":38,\"rawBytes\":3519452,\"registerBytes\":{\"samples\":2,\"protectionStock\":1701294,\"nutritionHealth\":187966,\"workLife\":1183600,\"demography\":85358},\"stringifyMs\":14.00886759999994,\"parseMs\":11.638358200002404,\"cloneMs\":32.97610660000064,\"days\":{\"workLife\":359,\"protectionStock\":359,\"demography\":359},\"nutritionDays\":359,\"projectedHash\":\"dd47d6482c623a5b754e42cf6198fc7584c46bea6f78f6a43b7a5bd38cb20d43\",\"producerMs\":4462.119711000036}",
+          "2026-12-07T09:14:28.3467743Z PERF01_VM_SAMPLE limited {\"day\":361,\"pop\":38,\"rawBytes\":3528137,\"registerBytes\":{\"samples\":2,\"protectionStock\":1706035,\"nutritionHealth\":188465,\"workLife\":1186845,\"demography\":85596},\"stringifyMs\":14.034013400001276,\"parseMs\":11.60159540000168,\"cloneMs\":32.84265680000099,\"days\":{\"workLife\":360,\"protectionStock\":360,\"demography\":360},\"nutritionDays\":360,\"projectedHash\":\"eb4b5cafbf52156989e21a8db594f137b304d06a96fd82d97f254e59473a2b0a\",\"producerMs\":44.58162799999991}",
+          "2026-12-07T09:14:34.3287990Z PERF01_VM_SAMPLE limited {\"day\":500,\"pop\":39,\"rawBytes\":3498648,\"registerBytes\":{\"samples\":2,\"protectionStock\":1676113,\"nutritionHealth\":188711,\"workLife\":1187225,\"demography\":85702},\"stringifyMs\":17.24279600000009,\"parseMs\":11.85941060000041,\"cloneMs\":35.20389439999999,\"days\":{\"workLife\":360,\"protectionStock\":360,\"demography\":360},\"nutritionDays\":360,\"projectedHash\":\"05cbf95039a196b7396a2c746b28418f172bd96718dc313f43bd541fbc6468bb\",\"producerMs\":5513.466465999962}",
+          "2026-12-07T09:14:47.4546133Z PERF01_VM_SAMPLE limited {\"day\":818,\"pop\":39,\"rawBytes\":3415184,\"registerBytes\":{\"samples\":2,\"protectionStock\":1589422,\"nutritionHealth\":190399,\"workLife\":1177473,\"demography\":85702},\"stringifyMs\":13.547917800000869,\"parseMs\":11.538417800000753,\"cloneMs\":39.58985499999835,\"days\":{\"workLife\":360,\"protectionStock\":360,\"demography\":360},\"nutritionDays\":360,\"projectedHash\":\"b4b4ace5b1631a40b1658f9cc3b8cfa613a53a51d87d664ba5b4a66673a11d1e\",\"producerMs\":12657.90851799991}",
+          "2026-12-07T09:14:47.4549024Z PASS full state exact after expected retention at all seven checkpoints",
+          "2026-12-07T09:14:47.4549740Z PASS 360 retained daily rows at dawn 818",
+          "2026-12-07T09:14:51.7241518Z PASS failed commit leaves live window, authoritative raw and day unchanged",
+          "2026-12-07T09:14:52.1146938Z PASS retry publishes exactly the staged pruned window once",
+          "2026-12-07T09:15:07.3187166Z PASS retry publishes same dawn once",
+          "2026-12-07T09:15:11.3916750Z PASS retry publishes same dawn once",
+          "2026-12-07T09:15:21.0565657Z PASS retry publishes same dawn once",
+          "2026-12-07T09:15:25.1030426Z PASS retry publishes same dawn once",
+          "2026-12-07T09:15:28.6564407Z PASS retry publishes and persists same inventory and history once",
+          "2026-12-07T09:16:29.2290687Z P04_2_VM_PASS 17",
+          "2026-12-07T09:16:29.9726012Z P04_3_VM_PASS 26",
+          "2026-12-07T09:16:30.0994729Z P04_3_POLISH_VM_PASS 11",
+          "2026-12-07T09:16:30.2566073Z P04_3_POLISH02_VM_PASS 10",
+          "2026-12-07T09:16:31.4084504Z P04_4_VM_PASS 34 TOTAL 98",
+          "2026-12-07T09:16:31.6039102Z P04_4_POLISH01_VM_PASS 18 TOTAL 116",
+          "2026-12-07T09:16:32.4691352Z P04_5_VM_PASS 35 TOTAL 151",
+          "2026-12-07T09:16:32.8127329Z P04_5_POLISH01_VM_PASS 18 TOTAL 169",
+          "2026-12-07T09:16:32.9537696Z P04_5_POLISH02_VM_PASS 15 TOTAL 184",
+          "2026-12-07T09:17:19.1580217Z P04_3_BROWSER_PASS 64",
+          "2026-12-07T09:17:19.2367642Z P04_2_SMOKE_PASS 157",
+          "2026-12-07T09:17:21.0814079Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+        ],
+        "artifacts": [
+          {
+            "id": 16045476718,
+            "name": "ui01-p01-2-evidenze",
+            "bytes": 1388423,
+            "digest": "sha256:d510d36ca939ba26408ee697c3dced1c8f58ea93795452ffaf46c5751893d5e8",
+            "expires_at": "2026-12-14T09:17:19Z",
+            "zip_verified": false
+          }
+        ]
+      }
+    ],
+    "inventory": [
+      {
+        "path": "ModularizzazioneFase5/tools/audit_dipendenze.py",
+        "type": "current-python",
+        "normalizes": false,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/audit_save02_transactions.py",
+        "type": "current-python",
+        "normalizes": false,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/audit_save02c_invalid.py",
+        "type": "current-python",
+        "normalizes": false,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/audit_save02c_readers.py",
+        "type": "current-python",
+        "normalizes": false,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/audit_save02c_views.py",
+        "type": "current-python",
+        "normalizes": false,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/audit_save02d_speed_trace.py",
+        "type": "current-python",
+        "normalizes": false,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_associazioni_annunci_atlante.py",
+        "type": "current-python",
+        "normalizes": false,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_contratto_famiglie_salatura.py",
+        "type": "current-python",
+        "normalizes": false,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_costruzione_due_percorsi.py",
+        "type": "current-python",
+        "normalizes": true,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_dev_avanzamento_ordinario_ui.py",
+        "type": "current-python",
+        "normalizes": false,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_dev_bersaglio_salatura.py",
+        "type": "current-python",
+        "normalizes": true,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_dev_evaporazione.py",
+        "type": "current-python",
+        "normalizes": false,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_dev_ripari_interfaccia.py",
+        "type": "current-python",
+        "normalizes": false,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_direttive_ereditarieta.py",
+        "type": "current-python",
+        "normalizes": true,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_evaporazione_integrazione.py",
+        "type": "current-python",
+        "normalizes": true,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_fibre_iniziali.py",
+        "type": "current-python",
+        "normalizes": true,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_integrita.py",
+        "type": "current-python",
+        "normalizes": false,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_interfaccia_politiche.py",
+        "type": "current-python",
+        "normalizes": false,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_migrazione01_trasferimenti.py",
+        "type": "current-python",
+        "normalizes": true,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_naturale_sale_pasti.py",
+        "type": "current-python",
+        "normalizes": false,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_operation_gate_browser.py",
+        "type": "current-python",
+        "normalizes": false,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_produzione_costruzione.py",
+        "type": "current-python",
+        "normalizes": true,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_ricerca03_blocco_c.py",
+        "type": "current-python",
+        "normalizes": true,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_ricerca03_efg_p2.py",
+        "type": "current-python",
+        "normalizes": false,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_ricerca03_naturale.py",
+        "type": "current-python",
+        "normalizes": true,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_ricerca03_progressiva.py",
+        "type": "current-python",
+        "normalizes": true,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_sale_pasti_browser.py",
+        "type": "current-python",
+        "normalizes": true,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_save01b_persistenza.py",
+        "type": "current-python",
+        "normalizes": false,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_save01b_retry_diagnostic.py",
+        "type": "current-python",
+        "normalizes": false,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_save01c23a_async.py",
+        "type": "current-python",
+        "normalizes": false,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_save01c23b_time.py",
+        "type": "current-python",
+        "normalizes": false,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_save01c23c_dev.py",
+        "type": "current-python",
+        "normalizes": false,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_save01c24a_boot.py",
+        "type": "current-python",
+        "normalizes": true,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_save01c25b_browser.py",
+        "type": "current-python",
+        "normalizes": false,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_save01c26_indexeddb.py",
+        "type": "current-python",
+        "normalizes": false,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_save01c26_paths.py",
+        "type": "current-python",
+        "normalizes": false,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_save01c26_recovery.py",
+        "type": "current-python",
+        "normalizes": false,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_territorio_regressioni.py",
+        "type": "current-python",
+        "normalizes": true,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_ui01_p01_2_browser.py",
+        "type": "current-python",
+        "normalizes": false,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_ui01_p01_3_browser.py",
+        "type": "current-python",
+        "normalizes": false,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_ui01_p01_4_browser.py",
+        "type": "current-python",
+        "normalizes": false,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_ui01_p01_5a_browser.py",
+        "type": "current-python",
+        "normalizes": false,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_ui01_p01_5b_browser.py",
+        "type": "current-python",
+        "normalizes": true,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_ui01_p01_5c_browser.py",
+        "type": "current-python",
+        "normalizes": false,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_ui01_p01_5c_visual.py",
+        "type": "current-python",
+        "normalizes": false,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_ui01_p02_4b_work_life.cjs",
+        "type": "compiled-VM",
+        "current": false,
+        "normalizes": true,
+        "status": "historical-or-specialized"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_ui01_p02_4c_browser.py",
+        "type": "current-python",
+        "normalizes": true,
+        "status": "adapted"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_ui01_p02_4c_perf01.cjs",
+        "type": "compiled-VM",
+        "current": true,
+        "normalizes": true,
+        "status": "adapted"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_ui01_p02_4c_perf01_browser.py",
+        "type": "current-python",
+        "normalizes": true,
+        "status": "adapted"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_ui01_p02_4c_protection_stock.cjs",
+        "type": "compiled-VM",
+        "current": true,
+        "normalizes": true,
+        "status": "adapted"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_ui01_p02_5_browser.py",
+        "type": "current-python",
+        "normalizes": true,
+        "status": "adapted"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_ui01_p02_5_history.cjs",
+        "type": "compiled-VM",
+        "current": true,
+        "normalizes": true,
+        "status": "adapted"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_ui01_p03_2a_browser.py",
+        "type": "current-python",
+        "normalizes": true,
+        "status": "adapted"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_ui01_p03_2a_construction.cjs",
+        "type": "compiled-VM",
+        "current": true,
+        "normalizes": true,
+        "status": "adapted"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_ui01_p03_2b_browser.py",
+        "type": "current-python",
+        "normalizes": true,
+        "status": "adapted"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_ui01_p03_2b_inventory.cjs",
+        "type": "compiled-VM",
+        "current": true,
+        "normalizes": true,
+        "status": "adapted"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_ui01_p03_3_browser.py",
+        "type": "current-python",
+        "normalizes": true,
+        "status": "adapted"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_ui01_p03_3_maintenance.cjs",
+        "type": "compiled-VM",
+        "current": true,
+        "normalizes": true,
+        "status": "adapted"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_ui01_p03_4_browser.py",
+        "type": "current-python",
+        "normalizes": true,
+        "status": "adapted"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_ui01_p03_4_view.cjs",
+        "type": "compiled-VM",
+        "current": true,
+        "normalizes": true,
+        "status": "adapted"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_ui01_p04_2_smoke.py",
+        "type": "current-python",
+        "normalizes": true,
+        "status": "adapted"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_ui01_p04_2_view.cjs",
+        "type": "compiled-VM",
+        "current": true,
+        "normalizes": true,
+        "status": "adapted"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_ui01_p05_1_e_browser.py",
+        "type": "current-python",
+        "normalizes": false,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_ui01_p05_2_b2_1_browser.py",
+        "type": "current-python",
+        "normalizes": false,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_ui01_p05_2_fixture_contract.py",
+        "type": "current-python",
+        "normalizes": true,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_ui_direttive_rifiniture.py",
+        "type": "current-python",
+        "normalizes": true,
+        "status": "other-current-consumer"
+      },
+      {
+        "path": "ModularizzazioneFase5/tools/test_ui_ricerca02.py",
+        "type": "current-python",
+        "normalizes": false,
+        "status": "other-current-consumer"
+      }
+    ],
+    "inventoryScope": "lexical, 16 adapted, 1 historical/specialized, 50 other current consumers; no unadapted current full-game VM with normalize detected; no claim complete L4",
+    "certification": "PASS_B2_1_SCOPE",
+    "limitations": [
+      "B2.1 only; B2.2–B2.4 and B3/D remaining",
+      "Historical fixtures prepared; actual germination transaction; no natural progression certification",
+      "No end-to-end certification of all social/hunting/technology paths",
+      "No realistic archive growth measurement; PERF-01 historical observational retention only",
+      "50 other current consumers inventoried, not all executed; L4 planned separately",
+      "Artifacts metadata recorded; ZIP bytes not retrieved",
+      "Staging branch only; no promotion or main change"
+    ]
   }
 }
