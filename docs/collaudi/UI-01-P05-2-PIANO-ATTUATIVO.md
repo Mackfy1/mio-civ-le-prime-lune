@@ -42,3 +42,6 @@ Risultati attesi non sono risultati osservati. Non alterare asserzioni storiche 
 
 ## Limite operativo
 In questa sessione il checkout locale via git ls-remote fallisce con Could not resolve host: github.com; nessun repository eseguibile montato. Il connettore permette lettura e pubblicazione documenti, non un ambiente di build o test. Non è stato modificato runtime, manifest, HTML, test o workflow; nessun nuovo gate avviato. Avvio progettuale operativo registrato; implementazione effettiva richiede checkout eseguibile (Codex o copia repo). P05.3–6 e P06 non avviate.
+
+## Aggiornamento attuativo — 7 dicembre 2026
+P05.2-A, B1 e B2.1 certificate nei rispettivi perimetri. B2.2 e NATIVE-ROLLBACK-01 chiusi con [CERTIFICATION-01](../audit/UI-01-P05-2-B2-2-CERTIFICAZIONE.md), gate 47859896496 mirato/cumulativo PASS sullo SHA pubblicato. Progettazione B2.3 autorizzata: audit produttori spedizioni/ritorni/territori, identità storica e provenienza causale, momento di commit atomico, no backfill/duplicazioni, compatibilità rapporti, coorti e SAVE-01; proposta matrice e gate da sottoporre a nuova approvazione prima di qualsiasi modifica funzionale. B2.4/B3/C/D restano aperte; L4 full e certificazione P05.2 complessiva non anticipati.
