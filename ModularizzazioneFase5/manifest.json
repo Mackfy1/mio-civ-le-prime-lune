@@ -292,8 +292,8 @@
     "src/05-script.htmlpart",
     "src/99-shell.htmlpart"
   ],
-  "release_sha256": "40190b2f9fee4f8a4cbf25c018f1b547be6e69ecfb847924988f76c6c7d88011",
-  "release_bytes": 3990727,
+  "release_sha256": "f5612476ba289da8796811c3b9c532a6c735b101a53a3dfcf522244cb1605ff9",
+  "release_bytes": 3990353,
   "release_status": "P05.2-B2.2 staging: gate in corso, non certificata",
   "release_note": "Memorie sociali native su candidato privato, identità condivise con registry, storico di effetti attestati; B2 non conclusa.",
   "release_serialization": "html-safe-unicode",
