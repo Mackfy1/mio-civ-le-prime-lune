@@ -570,5 +570,402 @@
     "confidence": "strong source-level explanation, not yet dynamically reproduced; no conclusion on SAVE-01 effects because failed after native-consecutive yield and no persisted-state observation in log",
     "proposal": "FIX-02 test-only: install copied world through canonical WorldGen.install, independently assert REGION_DEFS IDs and model agree with state before decisions for both builds, compare complete live/raw/RNG and required archive after first decision; keep all old assertions. Rebuild and rerun B2.2 then cumulative on actual published dist. No runtime fallback."
   },
-  "status": "FIX-01 historical comparison PASS; B2.2 browser FAIL; B2.3 blocked"
+  "status": "FIX-02 world resolved; B2.2 rollback gate FAIL; cumulative not valid until compiled dist publication; B2.3 blocked",
+  "fix02": {
+    "commit": "4359d352080376a3686a0e12d1193d5682a4cebc",
+    "runs": [
+      {
+        "run": 47792747099,
+        "job": 146538809215,
+        "commit": "4359d352080376a3686a0e12d1193d5682a4cebc",
+        "conclusion": "failure",
+        "attempt": 1,
+        "created": "2026-12-07T09:42:44Z",
+        "updated": "2026-12-07T09:44:34Z",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Compile canonical candidate and record measured release",
+            "conclusion": "success"
+          },
+          {
+            "name": "FIX-03 fixture contract and reconciled VM gates",
+            "conclusion": "success"
+          },
+          {
+            "name": "TEST-01 registry without exclusions",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install Chromium",
+            "conclusion": "success"
+          },
+          {
+            "name": "B2.1 actual producer and IndexedDB test",
+            "conclusion": "success"
+          },
+          {
+            "name": "B2.2 social native and registry transactions",
+            "conclusion": "failure"
+          },
+          {
+            "name": "Store compiled output on staging ref only",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ],
+        "evidence": [
+          "2026-12-07T09:42:57.8639689Z P052_B21_BUILD 286 3989875 eb90308d1fd9c9beb6bb3e018fae5602f7488d52a3bb6faad8111b75c12264b7",
+          "2026-12-07T09:42:59.3210928Z P052_FIX03_FIXTURE_PASS {\"vm\": 8, \"browser\": 8, \"inventory\": 68, \"unreconciledCurrentVm\": [], \"negativeProbes\": true, \"exactLiteralRaw\": true, \"scope\": \"fixture contract and lexical inventory; cumulative execution separate\"}",
+          "2026-12-07T09:43:07.3184124Z PASS native ten lots are ten structures with nominal 40",
+          "2026-12-07T09:43:26.3883258Z PASS native dawn meal and protection read",
+          "2026-12-07T09:43:26.4068846Z PASS native values rendered and distinct heat/cooking",
+          "2026-12-07T09:43:32.3618518Z P04_5_POLISH02_VM_PASS 15 TOTAL 184",
+          "2026-12-07T09:43:34.0395593Z   \"drift_errors\": [],",
+          "2026-12-07T09:43:34.0396143Z   \"scan_errors\": [],",
+          "2026-12-07T09:43:34.0419501Z Unresolved command fragments: 0",
+          "2026-12-07T09:44:07.2260536Z P052_B21_BROWSER_PASS {\"checks\": [\"new game foundation persisted once\", \"legacy normalization no backfill\", \"portable rejects unknown schema\", \"canonical producer isolated and lazy record\", \"first preservation continuity and DEV invalidation\", \"DEV producer excluded\", \"actual registry germination setup\", \"failed real commit preserves live and authoritative raw\", \"failed candidate contains one causal memory\", \"retry succeeds\", \"retry publishes same fact once\", \"authoritative reload retains exact archive\", \"no page errors\"], \"pageErrors\": [], \"scope\": \"real browser producer and authoritative transaction, prepared prerequisites not natural progression\"}",
+          "2026-12-07T09:44:12.6571633Z PASS installed worlds and regional definitions identical",
+          "2026-12-07T09:44:13.0834905Z PASS first-voice classified chief",
+          "2026-12-07T09:44:13.1783696Z PASS first-voice chief installed worlds coherent",
+          "2026-12-07T09:44:14.4529638Z PASS first-voice chief live/raw/RNG parity",
+          "2026-12-07T09:44:14.4530990Z PASS first-voice chief archive equals authoritative raw",
+          "2026-12-07T09:44:14.4638192Z PASS native consecutive decision preserved",
+          "2026-12-07T09:44:14.6421252Z PASS institution-selection classified forza",
+          "2026-12-07T09:44:14.6810372Z PASS institution-selection forza installed worlds coherent",
+          "2026-12-07T09:44:15.8818457Z PASS institution-selection forza live/raw/RNG parity",
+          "2026-12-07T09:44:15.8820407Z PASS institution-selection forza archive equals authoritative raw",
+          "2026-12-07T09:44:16.1420813Z PASS first-pact classified sostegno_giovani",
+          "2026-12-07T09:44:16.2280932Z PASS first-pact sostegno_giovani installed worlds coherent",
+          "2026-12-07T09:44:17.4717545Z PASS first-pact sostegno_giovani live/raw/RNG parity",
+          "2026-12-07T09:44:17.4719245Z PASS first-pact sostegno_giovani archive equals authoritative raw",
+          "2026-12-07T09:44:17.7527902Z PASS beyond-visible classified spiriti",
+          "2026-12-07T09:44:17.7841869Z PASS beyond-visible spiriti installed worlds coherent",
+          "2026-12-07T09:44:18.9372548Z PASS beyond-visible spiriti live/raw/RNG parity",
+          "2026-12-07T09:44:18.9373731Z PASS beyond-visible spiriti archive equals authoritative raw",
+          "2026-12-07T09:44:19.2145521Z PASS one-and-many classified reciprocita",
+          "2026-12-07T09:44:19.2498357Z PASS one-and-many reciprocita installed worlds coherent",
+          "2026-12-07T09:44:20.5200353Z PASS one-and-many reciprocita live/raw/RNG parity",
+          "2026-12-07T09:44:20.5201505Z PASS one-and-many reciprocita archive equals authoritative raw",
+          "2026-12-07T09:44:20.7871199Z PASS the-way-of-force classified misura",
+          "2026-12-07T09:44:20.8224871Z PASS the-way-of-force misura installed worlds coherent",
+          "2026-12-07T09:44:21.9918459Z PASS the-way-of-force misura live/raw/RNG parity",
+          "2026-12-07T09:44:21.9920070Z PASS the-way-of-force misura archive equals authoritative raw",
+          "2026-12-07T09:44:22.2550772Z PASS beyond-our-borders classified prudenza",
+          "2026-12-07T09:44:22.2899949Z PASS beyond-our-borders prudenza installed worlds coherent",
+          "2026-12-07T09:44:23.5917978Z PASS beyond-our-borders prudenza live/raw/RNG parity",
+          "2026-12-07T09:44:23.5919512Z PASS beyond-our-borders prudenza archive equals authoritative raw",
+          "2026-12-07T09:44:23.8410963Z PASS weight-of-traditions classified custodire",
+          "2026-12-07T09:44:23.8749460Z PASS weight-of-traditions custodire installed worlds coherent",
+          "2026-12-07T09:44:25.0298392Z PASS weight-of-traditions custodire live/raw/RNG parity",
+          "2026-12-07T09:44:25.0299887Z PASS weight-of-traditions custodire archive equals authoritative raw",
+          "2026-12-07T09:44:25.1662741Z PASS native repeated no-op does not add memory",
+          "2026-12-07T09:44:25.2390504Z PASS registry alias rejects existing institution without duplicate",
+          "2026-12-07T09:44:25.8976485Z PASS native and registry same semantic identity and story",
+          "2026-12-07T09:44:26.0077435Z PASS registry real primo-patto",
+          "2026-12-07T09:44:26.1185167Z PASS registry real origine-sacro",
+          "2026-12-07T09:44:26.2254078Z PASS registry real primo-rito",
+          "2026-12-07T09:44:26.3269870Z PASS registry real uno-molti",
+          "2026-12-07T09:44:26.8554004Z PASS registry archive exact raw",
+          "2026-12-07T09:44:29.1392966Z PASS native missing context cannot attest effect",
+          "2026-12-07T09:44:29.6700711Z PASS DEV native decision excluded",
+          "2026-12-07T09:44:30.3480902Z Traceback (most recent call last):",
+          "2026-12-07T09:44:30.3514497Z AssertionError: failed native save leaves live and authoritative raw unchanged",
+          "2026-12-07T09:44:30.3817873Z ##[error]Process completed with exit code 1."
+        ]
+      },
+      {
+        "run": 47792747009,
+        "job": 146538808565,
+        "commit": "4359d352080376a3686a0e12d1193d5682a4cebc",
+        "conclusion": "failure",
+        "attempt": 1,
+        "created": "2026-12-07T09:42:44Z",
+        "updated": "2026-12-07T09:43:00Z",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Registro TEST-01 (nessuna esclusione)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Integrita e riproducibilita",
+            "conclusion": "failure"
+          },
+          {
+            "name": "Contratti e test mirati",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Installa Chromium Playwright",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Collaudo browser P01.2",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Collaudo browser P01.3",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Collaudo browser P01.4",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Collaudo browser P01.5A",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Collaudo browser P01.5B",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Collaudo browser P01.5C",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Contratti osservativi P02.2",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Differenziale browser P02.2 e baseline payload",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Contratti alimentazione e salute P02.3",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Differenziale P02.3 e retry osservazioni",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Contratti demografia e migrazioni P02.4A",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Differenziale P02.4A e migrazioni",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Contratti lavoro morale e abilità P02.4B",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Differenziale P02.4B e retry osservazioni",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Contratti protezione combustibile e scorte P02.4C",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Differenziale P02.4C e retry osservazioni",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "PERF-01 contratti e prova controllata 818 albe",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "PERF-01 confine e retry IndexedDB",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "P02.5 copertura proiezioni e identita storiche",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "P02.5 differenziale browser e reload IndexedDB",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "P03.2A produttori contabilità e differenziale VM",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "P03.2A differenziale browser e retry IndexedDB",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "P03.2B patrimonio fisico e differenziale VM",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "P03.2B differenziale P03.2A e transazioni IndexedDB",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "P03.3 default, manutenzione, cause e differenziale VM",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "P03.3 direttive e transazioni IndexedDB",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "P03.4 lettori, territorialità e differenziale VM",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "P03.4 interfaccia, navigazione e differenziale IndexedDB",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "P04.2 proiezioni Comunità e differenziale VM",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "P04.2 integrazione browser mirata",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ],
+        "evidence": [
+          "2026-12-07T09:42:56.9843096Z   \"drift_errors\": [],",
+          "2026-12-07T09:42:56.9843736Z   \"scan_errors\": [],",
+          "2026-12-07T09:42:56.9861540Z Unresolved command fragments: 0",
+          "2026-12-07T09:42:57.0857790Z FAIL: sha release",
+          "2026-12-07T09:42:57.0929933Z ##[error]Process completed with exit code 1."
+        ]
+      }
+    ],
+    "checks": [
+      "legacy prepared fixture",
+      "candidate identical initial fixture",
+      "installed worlds and regional definitions identical",
+      "first-voice classified chief",
+      "first-voice chief installed worlds coherent",
+      "first-voice chief live/raw/RNG parity",
+      "first-voice chief archive equals authoritative raw",
+      "native consecutive decision preserved",
+      "institution-selection classified forza",
+      "institution-selection forza installed worlds coherent",
+      "institution-selection forza live/raw/RNG parity",
+      "institution-selection forza archive equals authoritative raw",
+      "first-pact classified sostegno_giovani",
+      "first-pact sostegno_giovani installed worlds coherent",
+      "first-pact sostegno_giovani live/raw/RNG parity",
+      "first-pact sostegno_giovani archive equals authoritative raw",
+      "first food right really applied",
+      "beyond-visible classified spiriti",
+      "beyond-visible spiriti installed worlds coherent",
+      "beyond-visible spiriti live/raw/RNG parity",
+      "beyond-visible spiriti archive equals authoritative raw",
+      "one-and-many classified reciprocita",
+      "one-and-many reciprocita installed worlds coherent",
+      "one-and-many reciprocita live/raw/RNG parity",
+      "one-and-many reciprocita archive equals authoritative raw",
+      "hunter precedence remains canonical",
+      "the-way-of-force classified misura",
+      "the-way-of-force misura installed worlds coherent",
+      "the-way-of-force misura live/raw/RNG parity",
+      "the-way-of-force misura archive equals authoritative raw",
+      "beyond-our-borders classified prudenza",
+      "beyond-our-borders prudenza installed worlds coherent",
+      "beyond-our-borders prudenza live/raw/RNG parity",
+      "beyond-our-borders prudenza archive equals authoritative raw",
+      "weight-of-traditions classified custodire",
+      "weight-of-traditions custodire installed worlds coherent",
+      "weight-of-traditions custodire live/raw/RNG parity",
+      "weight-of-traditions custodire archive equals authoritative raw",
+      "native repeated no-op does not add memory",
+      "registry alias rejects existing institution without duplicate",
+      "actual registry institution success",
+      "native and registry same semantic identity and story",
+      "registry real primo-patto",
+      "registry real origine-sacro",
+      "registry real primo-rito",
+      "registry real uno-molti",
+      "registry archive exact raw",
+      "symbolic belief thematic only",
+      "open first pact not permanent",
+      "open collective choice not permanent",
+      "native missing context cannot attest effect",
+      "DEV native decision excluded"
+    ],
+    "worldDiagnosis": "Resolved by test-only canonical WorldGen.install and independent geometry assertions; all eight native success paths passed including world parity and operational live/raw/RNG parity.",
+    "failure": {
+      "assertion": "failed native save leaves live and authoritative raw unchanged",
+      "line": 143,
+      "file": "ModularizzazioneFase5/tools/test_ui01_p05_2_b2_2_browser.py",
+      "unknown": [
+        "SaveManager.status().blocked",
+        "JSON.stringify(S) equality",
+        "SaveManager.readRaw() equality"
+      ],
+      "scope": "compound assertion failure; individual condition, cause, baseline parity and retry/reload unverified",
+      "proposal": "FIX-03 diagnostic: preserve compound assertion and compare each condition, field paths and exact raw, actual attempted write and diagnostic operation, emergency candidate and archive, run equivalent failure on certified B2.1 baseline; inspect publication path and notification/pause before attributing to runtime or test. No exclusions, no weakened rollback."
+    },
+    "published": false
+  }
 }
