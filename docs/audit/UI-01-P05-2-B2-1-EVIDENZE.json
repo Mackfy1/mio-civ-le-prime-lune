@@ -118,7 +118,7 @@
       }
     ]
   },
-  "status": "targeted PASS; canonical cumulative FAIL; promotion blocked",
+  "status": "FIX-02 targeted PASS; cumulative FAIL P02.4C VM shell dependency; promotion blocked",
   "limitations": [
     "prepared prerequisites, not natural progression",
     "actual germination transaction; technology hook on private fixture, social and hunting integration not yet exercised end-to-end",
@@ -338,5 +338,297 @@
       "replacement": " S.devMode=true;\n if(typeof NarrativeMemoryEngine!=='undefined')NarrativeMemoryEngine.invalidateContinuity(S);\n applyDeveloperResources(r,d);"
     },
     "next": "Proposed B2.1 FIX-02: add exact unique historical expectation for approved DEV continuity hook; preserve final full equality, all tests and assertions. Rerun targeted/cumulative. Further failures unknown."
+  },
+  "fix02": {
+    "commit": "b3a067899eee60a4c5af0baf1fd6a235f9e7d6b8",
+    "runs": [
+      {
+        "run": 47784520404,
+        "job": 146511297842,
+        "commit": "b3a067899eee60a4c5af0baf1fd6a235f9e7d6b8",
+        "conclusion": "success",
+        "attempt": 1,
+        "created": "2026-12-07T08:53:14Z",
+        "updated": "2026-12-07T08:54:08Z",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Compile canonical candidate and record measured release",
+            "conclusion": "success"
+          },
+          {
+            "name": "TEST-01 registry without exclusions",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install Chromium",
+            "conclusion": "success"
+          },
+          {
+            "name": "B2.1 actual producer and IndexedDB test",
+            "conclusion": "success"
+          },
+          {
+            "name": "Store compiled output on staging ref only",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ],
+        "evidence": [
+          "2026-12-07T08:53:27.6338154Z P052_B21_BUILD 286 3987010 4ecd81c27d073de3c04107f07230475ba791c855c45f7fa337b3d54a7e00b1df",
+          "2026-12-07T08:53:28.8041177Z PASS confronto storico: otto sostituzioni SAVE-01C e due letture A10 e due modifiche di presentazione EFG e FINAL-POLISH-01 e due letture distaccate UI-01 e sette raccordi P01.3 e tre rotte P01.4 e presentazione DEV FIX-03/FIX-04 e raccordo continuità P05.2-B2.1; resto del codice invariato",
+          "2026-12-07T08:53:30.5017144Z   \"drift_errors\": [],",
+          "2026-12-07T08:53:30.5039027Z   \"scan_errors\": [],",
+          "2026-12-07T08:53:30.5107360Z Unresolved command fragments: 0",
+          "2026-12-07T08:54:03.2146128Z P052_B21_BROWSER_PASS {\"checks\": [\"new game foundation persisted once\", \"legacy normalization no backfill\", \"portable rejects unknown schema\", \"canonical producer isolated and lazy record\", \"first preservation continuity and DEV invalidation\", \"DEV producer excluded\", \"actual registry germination setup\", \"failed real commit preserves live and authoritative raw\", \"failed candidate contains one causal memory\", \"retry succeeds\", \"retry publishes same fact once\", \"authoritative reload retains exact archive\", \"no page errors\"], \"pageErrors\": [], \"scope\": \"real browser producer and authoritative transaction, prepared prerequisites not natural progression\"}",
+          "2026-12-07T08:54:03.5792525Z P052_B21_DIST_UNCHANGED: build gia versionata",
+          "2026-12-07T08:54:05.4712593Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+        ]
+      },
+      {
+        "run": 47784520334,
+        "job": 146511297628,
+        "commit": "b3a067899eee60a4c5af0baf1fd6a235f9e7d6b8",
+        "conclusion": "failure",
+        "attempt": 1,
+        "created": "2026-12-07T08:53:14Z",
+        "updated": "2026-12-07T08:56:29Z",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Registro TEST-01 (nessuna esclusione)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Integrita e riproducibilita",
+            "conclusion": "success"
+          },
+          {
+            "name": "Contratti e test mirati",
+            "conclusion": "success"
+          },
+          {
+            "name": "Installa Chromium Playwright",
+            "conclusion": "success"
+          },
+          {
+            "name": "Collaudo browser P01.2",
+            "conclusion": "success"
+          },
+          {
+            "name": "Collaudo browser P01.3",
+            "conclusion": "success"
+          },
+          {
+            "name": "Collaudo browser P01.4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Collaudo browser P01.5A",
+            "conclusion": "success"
+          },
+          {
+            "name": "Collaudo browser P01.5B",
+            "conclusion": "success"
+          },
+          {
+            "name": "Collaudo browser P01.5C",
+            "conclusion": "success"
+          },
+          {
+            "name": "Contratti osservativi P02.2",
+            "conclusion": "success"
+          },
+          {
+            "name": "Differenziale browser P02.2 e baseline payload",
+            "conclusion": "success"
+          },
+          {
+            "name": "Contratti alimentazione e salute P02.3",
+            "conclusion": "success"
+          },
+          {
+            "name": "Differenziale P02.3 e retry osservazioni",
+            "conclusion": "success"
+          },
+          {
+            "name": "Contratti demografia e migrazioni P02.4A",
+            "conclusion": "success"
+          },
+          {
+            "name": "Differenziale P02.4A e migrazioni",
+            "conclusion": "success"
+          },
+          {
+            "name": "Contratti lavoro morale e abilità P02.4B",
+            "conclusion": "success"
+          },
+          {
+            "name": "Differenziale P02.4B e retry osservazioni",
+            "conclusion": "success"
+          },
+          {
+            "name": "Contratti protezione combustibile e scorte P02.4C",
+            "conclusion": "failure"
+          },
+          {
+            "name": "Differenziale P02.4C e retry osservazioni",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "PERF-01 contratti e prova controllata 818 albe",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "PERF-01 confine e retry IndexedDB",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "P02.5 copertura proiezioni e identita storiche",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "P02.5 differenziale browser e reload IndexedDB",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "P03.2A produttori contabilità e differenziale VM",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "P03.2A differenziale browser e retry IndexedDB",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "P03.2B patrimonio fisico e differenziale VM",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "P03.2B differenziale P03.2A e transazioni IndexedDB",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "P03.3 default, manutenzione, cause e differenziale VM",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "P03.3 direttive e transazioni IndexedDB",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "P03.4 lettori, territorialità e differenziale VM",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "P03.4 interfaccia, navigazione e differenziale IndexedDB",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "P04.2 proiezioni Comunità e differenziale VM",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "P04.2 integrazione browser mirata",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ],
+        "evidence": [
+          "2026-12-07T08:53:25.9227850Z   \"drift_errors\": [],",
+          "2026-12-07T08:53:25.9228171Z   \"scan_errors\": [],",
+          "2026-12-07T08:53:25.9239183Z Unresolved command fragments: 0",
+          "2026-12-07T08:53:27.8718494Z PASS confronto storico: otto sostituzioni SAVE-01C e due letture A10 e due modifiche di presentazione EFG e FINAL-POLISH-01 e due letture distaccate UI-01 e sette raccordi P01.3 e tre rotte P01.4 e presentazione DEV FIX-03/FIX-04 e raccordo continuità P05.2-B2.1; resto del codice invariato",
+          "2026-12-07T08:56:25.9166973Z TypeError: Cannot read properties of undefined (reading 'store')",
+          "2026-12-07T08:56:25.9167719Z     at Object.migrate (evalmachine.<anonymous>:2067:19)",
+          "2026-12-07T08:56:25.9168237Z     at normalizeSave (evalmachine.<anonymous>:9745:97)",
+          "2026-12-07T08:56:25.9170351Z     at run (/home/runner/work/mio-civ-le-prime-lune/mio-civ-le-prime-lune/ModularizzazioneFase5/tools/test_ui01_p02_4c_protection_stock.cjs:15:18)",
+          "2026-12-07T08:56:25.9282691Z ##[error]Process completed with exit code 1.",
+          "2026-12-07T08:56:27.3177005Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+        ]
+      }
+    ],
+    "diagnosis": {
+      "file": "ModularizzazioneFase5/tools/test_ui01_p02_4c_protection_stock.cjs",
+      "cause": "game-only VM context has parent.SaveManager and Operations stubs but not MioCivNarrativeMemoryCore, which is installed by compiled shell; normalizeSave calls migrate and core().store throws before protection assertions",
+      "samePatternReviewed": [
+        "test_ui01_p02_4c_perf01.cjs",
+        "test_ui01_p02_5_history.cjs",
+        "test_ui01_p03_2a_construction.cjs",
+        "test_ui01_p03_2b_inventory.cjs",
+        "test_ui01_p03_3_maintenance.cjs",
+        "test_ui01_p03_4_view.cjs",
+        "test_ui01_p04_2_view.cjs"
+      ],
+      "scope": "static finding for other harnesses, not executed failures",
+      "proposal": "FIX-03: shared VM fixture loader of exact core from each compiled HTML shell, no runtime bypass; explicit new-field-only projections where justified, independently assert valid migration/empty archive and preserve old differential assertions; audit all remaining VM and browser consumers before cumulative; no blanket removal or disabling of memory engine."
+    }
   }
 }
