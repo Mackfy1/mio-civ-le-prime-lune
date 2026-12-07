@@ -23,14 +23,44 @@ def ids(g):
     return [r['eventId'] for r in memory(g)['fundamental']]
 def snapshot(g):
     return g.evaluate("()=>({live:structuredClone(S),raw:JSON.parse(SaveManager.readRaw()),rng:structuredClone(window.b22Rng)})")
+def world_snapshot(g):
+    return g.evaluate("""()=>({defs:structuredClone(REGION_DEFS),model:structuredClone(EXCEL_REGION_MODEL.regions),fauna:structuredClone(EXCEL_FAUNA_MODEL.initialPopulations),hazard:structuredClone(REGION_HAZARD)})""")
+def assert_world(g):
+    s=g.evaluate("()=>({world:structuredClone(S.world),regions:Object.keys(S.regions),selected:ui.selected})")
+    w=s['world']; installed=world_snapshot(g)
+    expected_ids=[d['id'] for d in w['defs']]
+    assert len(expected_ids)==len(set(expected_ids))
+    assert set(expected_ids)==set(s['regions'])==set(w['model'])
+    assert [d['id'] for d in installed['defs']]==expected_ids
+    assert installed['model']==w['model'] and installed['fauna']==w['faunaInitial'] and installed['hazard']==w['hazard']
+    # WorldGen.install deliberately scales the displayed geography. Preserve all
+    # other definition fields, check scaled centres and polygon independently.
+    factor=1.55; scale=2 if w.get('visualScale')==2 else 1
+    for original,actual in zip(w['defs'],installed['defs']):
+        assert {k:v for k,v in original.items() if k not in ('cx','cy','polygon')}=={k:v for k,v in actual.items() if k not in ('cx','cy','polygon')}
+        assert abs(actual['cx']-original['cx']/scale*factor)<1e-8
+        assert abs(actual['cy']-original['cy']/scale)<1e-8
+        points=[tuple(map(float,p.split(','))) for p in original['polygon'].split()]
+        observed=[tuple(map(float,p.split(','))) for p in actual['polygon'].split()]
+        assert len(points)==len(observed)
+        for (x,y),(ax,ay) in zip(points,observed):
+            # Two canonical rounding steps for legacy visualScale=2.
+            assert abs(ax-x/scale*factor)<=.013 and abs(ay-y/scale)<=.006
+    assert s['selected'] in expected_ids
+    return installed
 def native(g,choice):
+    assert_world(g)
     return g.evaluate("""async choice=>{const ev=pendingEventData(),i=ev.choices.findIndex(c=>c[2]===choice);if(i<0)throw Error('choice absent '+choice);return await resolveEventAsync(i)}""",choice)
 def reset(g,initial=None,dev=False):
-    return g.evaluate("""async ({initial,dev})=>{pause();closeModal();if(initial){S=structuredClone(initial);}else{const cat={events:structuredClone(S.unifiedCatalog),technologies:structuredClone(S.technologyCatalog)};S=normalizeSave(baseState('excel'));S.unifiedCatalog=cat.events;S.technologyCatalog=cat.technologies;S.day=12;NarrativeMemoryEngine.migrate(S);}
+    result=g.evaluate("""async ({initial,dev})=>{pause();closeModal();if(initial){S=structuredClone(initial);}else{const cat={events:structuredClone(S.unifiedCatalog),technologies:structuredClone(S.technologyCatalog)};S=normalizeSave(baseState('excel'));S.unifiedCatalog=cat.events;S.technologyCatalog=cat.technologies;S.day=12;NarrativeMemoryEngine.migrate(S);}
+      const beforeIds=REGION_DEFS.map(d=>d.id),stateIds=Object.keys(S.regions);console.log('B22_WORLD_BEFORE_INSTALL '+JSON.stringify({beforeIds,stateIds,match:beforeIds.length===stateIds.length&&beforeIds.every(id=>stateIds.includes(id))}));WorldGen.install(S.world);
       S.speed=0;S.devMode=dev;S.origin.seen=true;S.origin.activated=true;S.pending=null;S.expeditionReports=[];S.eventLab.enabled=true;ui.selected='r1';mainMenuHide();closeModal();window.b22Rng={seed:19,calls:0};Math.random=()=>{b22Rng.seed=(Math.imul(b22Rng.seed,1664525)+1013904223)>>>0;b22Rng.calls++;return b22Rng.seed/4294967296};return await saveAsync(true)}""",{'initial':initial,'dev':dev})
+    assert_world(g)
+    return result
 def pending(g,id,missing=False):
     return g.evaluate("""async ({id,missing})=>{pause();closeModal();const contexts={'first-pact':()=>SocialEngine.firstPactContext(),'one-and-many':()=>SocialEngine.collectiveContext(),'beyond-visible':()=>({kind:'seasons',theme:'seasons',subject:'il ritorno delle stagioni',regionId:'r1'}),'the-way-of-force':()=>SocialEngine.forceContext(),'beyond-our-borders':()=>SocialEngine.foreignContext(),'weight-of-traditions':()=>SocialEngine.traditionContext()};S.pending={kind:'social',eventId:id};if(contexts[id]&&!missing)S.pending.context=contexts[id]();if(id==='institution-selection')S.pending.institutionId=S.social.institution?.id;return await saveAsync(true)}""",{'id':id,'missing':missing})
 def registry(g,id,choice):
+    assert_world(g)
     return g.evaluate("""async ({id,choice})=>{pause();closeModal();const k='b22:'+id+':'+S.day;S.eventLab.enabled=true;S.eventLab.ledger[id]=EventSchedule59.pending(S.eventLab.ledger[id],k,S.day);S.pending={kind:'registry-lab',eventId:id,ledgerId:id,occurrenceKey:k};if(id==='origine-sacro')S.pending.sacredContext={kind:'seasons',theme:'seasons',subject:'il ritorno delle stagioni',regionId:'r1'};if(!await saveAsync(true))throw Error('registry fixture');return await EventLab.commitAsync(S.pending,0,[choice,'',choice,null]);}""",{'id':id,'choice':choice})
 with sync_playwright() as pw:
     browser=pw.chromium.launch(headless=True)
@@ -44,8 +74,10 @@ with sync_playwright() as pw:
     check('legacy prepared fixture',reset(b))
     initial=b.evaluate('structuredClone(S)')
     check('candidate identical initial fixture',reset(g,initial) and snapshot(g)==snapshot(b))
+    check('installed worlds and regional definitions identical',assert_world(b)==assert_world(g))
     # Actual native controller, including its consecutive recognition decision.
     def compare(label):
+        check(label+' installed worlds coherent',assert_world(b)==assert_world(g))
         a,z=snapshot(b),snapshot(g)
         check(label+' live/raw/RNG parity',operational(a['live'])==operational(z['live']) and operational(a['raw'])==operational(z['raw']) and a['rng']==z['rng'])
         check(label+' archive equals authoritative raw',z['live']['narrativeMemories']==z['raw']['narrativeMemories'])
@@ -115,6 +147,7 @@ with sync_playwright() as pw:
     check('retry native decision succeeds',page.evaluate('MioCivSaveManager.retryAsync()'))
     check('retry publishes exact staged archive once',memory(g)==emergency['narrativeMemories'] and snapshot(g)['raw']['narrativeMemories']==emergency['narrativeMemories'])
     saved=memory(g);page.reload(wait_until='commit');page.wait_for_function(READY);g=page.frame(name='gameFrame')
+    check('native IndexedDB reload world coherent',bool(assert_world(g)))
     check('native IndexedDB reload preserves exact history and next decision',memory(g)==saved and g.evaluate("S.pending.eventId==='institution-selection'&&SaveManager.status().backend==='indexedDB'"))
     check('no page errors',not errors)
     bc.close();cc.close();browser.close()
