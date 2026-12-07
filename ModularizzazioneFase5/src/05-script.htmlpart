@@ -9,6 +9,7 @@ __MIOCIV_RESTORE_JOURNAL_SOURCE__
 __MIOCIV_RESTORE_RUNTIME_SOURCE__
 __MIOCIV_MIGRATION_SOURCE__
 __MIOCIV_AUTHORITY_SOURCE__
+__MIOCIV_MEM_CORE__
 // Un solo coordinatore nella shell. Il lease implicito vale soltanto per la
 // pila sincrona autorizzata: non viene ereditato da timer o callback dopo await.
 window.MioCivOperations=(()=>{
@@ -281,6 +282,7 @@ window.MioCivPortableV4=Object.freeze((()=>{
    if(!isObject(save)||save.version!==1||!isObject(save.regions)||!isObject(save.regions.r1)||
       !isObject(save.priorities)||!Number.isFinite(save.day)||save.day<1||save.day>1000000000)
      throw Error('Partita: versione, territorio iniziale, priorità o alba non validi');
+   if(Object.hasOwn(save,'narrativeMemories'))window.MioCivNarrativeMemoryCore.store.validate(save.narrativeMemories,save.day);
    const defs=save.world?.defs;
    if(defs!==undefined&&(!Array.isArray(defs)||![10,30].includes(defs.length)))
      throw Error('Partita: geografia non riconosciuta');

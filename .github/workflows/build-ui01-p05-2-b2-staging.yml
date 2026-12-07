@@ -1,0 +1,76 @@
+name: Mio Civ - P05.2-B2.1 build isolata
+on:
+  push:
+    branches: ['candidate/ui-01-b2-build']
+    paths:
+      - 'ModularizzazioneFase5/**'
+      - '.github/workflows/build-ui01-p05-2-b2-staging.yml'
+      - 'docs/collaudi/**'
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compile canonical candidate and record measured release
+        working-directory: ModularizzazioneFase5
+        run: |
+          python3 - <<'PY'
+          import sys,json,hashlib
+          from pathlib import Path
+          sys.path.insert(0,'tools')
+          from build import compile_html
+          m,data=compile_html()
+          m['release_sha256']=hashlib.sha256(data).hexdigest()
+          m['release_bytes']=len(data)
+          p=Path(m['output']);p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data)
+          Path('manifest.json').write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+          print('P052_B21_BUILD',len(m['parts']),len(data),m['release_sha256'])
+          PY
+          python3 tools/build.py --strict-release --check
+          python3 tools/test_integrita.py
+          node tools/test_ui01_p05_2_a_classifier.cjs
+          node tools/test_ui01_p05_2_a_producers.cjs
+          node tools/test_ui01_p05_2_a_residual.cjs
+          node tools/test_ui01_p05_2_a_final.cjs
+          node tools/test_ui01_p05_2_b_store.cjs
+      - name: TEST-01 registry without exclusions
+        run: python3 docs/collaudi/analizza-registro.py --out "$RUNNER_TEMP/ui01-registry"
+      - name: Install Chromium
+        run: |
+          python3 -m pip install playwright==1.56.0
+          python3 -m playwright install --with-deps chromium
+      - name: B2.1 actual producer and IndexedDB test
+        run: python3 ModularizzazioneFase5/tools/test_ui01_p05_2_b2_1_browser.py
+      - name: Store compiled output on staging ref only
+        if: success()
+        run: |
+          test "$GITHUB_REF" = 'refs/heads/candidate/ui-01-b2-build'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add ModularizzazioneFase5/manifest.json ModularizzazioneFase5/dist/MioCiv_UI01_P05_2_B2_1_CANDIDATO.html
+          git commit -m 'UI-01 P05.2-B2.1: build strict e gate browser su ramo tecnico'
+          git push origin HEAD:"$GITHUB_REF"
+          git rev-parse HEAD
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p052-b21-staging
+          path: |
+            ModularizzazioneFase5/manifest.json
+            ModularizzazioneFase5/dist/MioCiv_UI01_P05_2_B2_1_CANDIDATO.html
+            ${{ runner.temp }}/ui01-registry/
+          retention-days: 7
+          if-no-files-found: warn

@@ -37,10 +37,13 @@ const HuntingWatch={
     // Racconta solo il recupero dopo un avviso già emesso per questa specie e regione.
     // La cattura e il bottino sono già stati calcolati dal motore.
     const recovery=this.returnRule;
+    const memoryBefore=row.notified&&recovery&&typeof NarrativeMemoryEngine!=='undefined'?NarrativeMemoryEngine.beforeHunt(S,r,species):null;
     if(row.notified&&recovery){
      note('cronaca',this.render(recovery.title,r,species,row.missed),this.render(recovery.text,r,species,row.missed),r.id);
     }
+    const recoveryFeedId=memoryBefore?S.feed[0]?.id:null;
     delete record[species];
+    if(memoryBefore)NarrativeMemoryEngine.recovered(memoryBefore,S,r,species,outcome,recoveryFeedId);
     continue;
    }
    // Una lunga interruzione non vale come una serie continua di ricerche.

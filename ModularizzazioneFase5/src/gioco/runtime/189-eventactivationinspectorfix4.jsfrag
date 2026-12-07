@@ -118,12 +118,14 @@ function tick(){return PersistenceFlow.sync(tickFlow());}
 function tickAsync(lease=null,context=null){return Operations.async('alba-asincrona',async owner=>{
  if(Operations.shouldStop(owner)||!S||SaveManager.status().blocked||S.pending||ui.decisionChainActive)return false;
  const privateContext=SaveManager.createIsolated(owner,JSON.stringify(S));privateContext.state=structuredClone(S);
+ if(typeof NarrativeMemoryEngine!=='undefined')NarrativeMemoryEngine.begin(privateContext.state);
  if(context?.beforePersist)context.beforePersist(S);
  privateContext.beforePersist=context?.beforePersist;
  try{
   const result=await PersistenceFlow.run(tickFlow(owner,privateContext),owner,null,privateContext);
   const candidate=privateContext.state;
   if(privateContext.manager.status().blocked)throw Error('Ciclo alba non serializzabile nel contesto isolato');
+  if(typeof NarrativeMemoryEngine!=='undefined'){NarrativeMemoryEngine.begin(candidate);NarrativeMemoryEngine.finish(candidate);}
   if(!await SaveManager.commitAsync(candidate,'alba',undefined,owner))return false;
   Operations.assertOwner(owner);S=candidate;
   if(Operations.shouldStop(owner))pause(false,owner);return result;
@@ -565,9 +567,9 @@ const GameInitialization=(()=>{
  function withCandidate(candidate,work){const live=S;try{S=candidate;return withWorld(()=>{WorldGen.install(candidate.world?.defs?candidate.world:LEGACY_WORLD_V038);return work();});}finally{S=live;}}
  function enter(candidate){const world=worldSnapshot();if(candidate)WorldGen.install(candidate.world?.defs?candidate.world:LEGACY_WORLD_V038);return ()=>restoreWorld(world);}
  function initializeCandidate(candidate,isNew=false){return withCandidate(candidate,()=>{
-  if(isNew)normalizeSave(S);
+  if(isNew)normalizeSave(S,'new-game');
   TutorialPreference40.apply();if(!S.demographySeason)S.demographySeason=DemographySeasonEngine.initial();S.speed=0;OriginEngine.activate();
-  if(isNew){AtlasPersistentLibrary.applyTo(S);if(launchAsDeveloper&&applyDevDraftOnLaunch&&devDraft)(()=>{const step=applyDeveloperSetupFlow(true).next();if(!step.done)throw Error('Inizializzatore DEV con persistenza inattesa');return step.value;})();S.devMode=launchAsDeveloper;if(S.devMode)S.origin.seen=true;}
+  if(isNew){AtlasPersistentLibrary.applyTo(S);if(launchAsDeveloper&&applyDevDraftOnLaunch&&devDraft)(()=>{const step=applyDeveloperSetupFlow(true).next();if(!step.done)throw Error('Inizializzatore DEV con persistenza inattesa');return step.value;})();S.devMode=launchAsDeveloper;if(S.devMode)S.origin.seen=true;if(typeof NarrativeMemoryEngine!=='undefined')NarrativeMemoryEngine.create(S);}
   MetricsEngine.capture();
   // Stessa precedenza di prima; prepara solo lo stato, mostra dopo il commit.
   if(!S.expeditionReports.length&&!S.pending&&!S.devMode&&S.day===1&&!S.origin?.seen&&!(S.tutorials.engine.activeModule==='interface')){

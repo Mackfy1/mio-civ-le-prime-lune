@@ -123,6 +123,7 @@ const TechnologyEngine={
    if(id==='evaporazione-sale'){state.unlocked??={};state.unlocked.produzione=true;state.priorities??={};state.priorities.produzione??=0;}
   if(id==='prime-abitazioni'){if(!state.unlocked)state.unlocked={};state.unlocked.abitazioniRudimentali=true;}
    if(id==='coltivazione-semplice'){if(!state.unlocked)state.unlocked={};state.unlocked.coltivazione=true;}
+  if(typeof NarrativeMemoryEngine!=='undefined')NarrativeMemoryEngine.acquired(state,id,this.definitions[id].name);
   return true;
  },
  // Prenota un budget unico pari al 10% degli artigiani assegnati;

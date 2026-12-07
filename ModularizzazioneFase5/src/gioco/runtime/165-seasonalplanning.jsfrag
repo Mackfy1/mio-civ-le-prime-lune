@@ -75,7 +75,7 @@ function foodTransferLabel(q){return q<=10?'Poche provviste':q<=20?'Una scorta m
 
 function elapsedAlbe(n){n=Math.max(0,Math.floor(Number(n)||0));return S.settings.technical?`${n} ${n===1?'giorno':'giorni'}`:`${n} ${n===1?'alba':'albe'}`;}
 function dayLabel(day){const d=Math.max(1,Math.floor(Number(day)||1));return S.settings.technical?`Giorno ${d}`:`${((d-1)%30)+1}ª alba della ${Math.floor((d-1)/30)+1}ª luna`;}
-function dateText(day){if(S.settings.technical)return `Anno ${Math.floor((day-1)/360)+1} · ${seasons[Math.floor(((day-1)%360)/90)]} · ${((day-1)%90)+1}° giorno`;return `${((day-1)%30)+1}ª alba · ${Math.floor((day-1)/30)+1}ª luna · ${seasonNames[Math.floor(((day-1)%360)/90)]}`;}
+function dateText(day,technical=S.settings.technical){if(technical)return `Anno ${Math.floor((day-1)/360)+1} · ${seasons[Math.floor(((day-1)%360)/90)]} · ${((day-1)%90)+1}° giorno`;return `${((day-1)%30)+1}ª alba · ${Math.floor((day-1)/30)+1}ª luna · ${seasonNames[Math.floor(((day-1)%360)/90)]}`;}
 function note(type,title,text,region=null,action=null){const stable=NativeSlots.chronicle(type,title,text),changed=UnifiedEvents.chronicle(type,stable.title,stable.text,region,title);S.feed.unshift({id:`f${S.day}-${++S.iteration}`,type,title:changed.title,text:changed.text,region,action,day:S.day});if(S.feed.length>180)S.feed.length=180}
 function announce(msg){const el=$('toast');el.textContent=msg;el.classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('visible'),3500)}
 /* L'opzione vuota significa «eredita», mentre 0 è un divieto esplicito. */

@@ -1,0 +1,113 @@
+// P05.2-B2.1: only explicit private candidates may acquire new memories.
+// The SAVE-01 owner already serializes and publishes these candidates. No new
+// write, clock, RNG, feed insertion, or mutation of live state at a producer.
+const NarrativeMemoryEngine=(()=>{
+ 'use strict';
+ const candidates=new WeakSet();
+ const core=()=>window.parent.MioCivNarrativeMemoryCore;
+ const key=(...x)=>JSON.stringify(x);
+ const own=(x,k)=>x!=null&&Object.hasOwn(x,k);
+ const play=s=>!!s&&s.devMode!==true&&s.testScenario?.synthetic!==true;
+ const tracked=s=>play(s)&&candidates.has(s)&&own(s,core().store.FIELD);
+ const copy=x=>JSON.parse(JSON.stringify(x));
+ function install(s,result){s[core().store.FIELD]=result.candidate[core().store.FIELD];return s;}
+ function migrate(s){
+  if(!s||!Number.isSafeInteger(s.day)||s.day<1)throw Error('Alba non valida per la memoria narrativa');
+  return install(s,core().store.prepareCandidate(s,[],{origin:'migration'}));
+ }
+ function begin(s){if(play(s)&&own(s,core().store.FIELD))candidates.add(s);return s;}
+ function captureRegion(s,id){
+  if(!id)return null;
+  const r=s.regions?.[id];
+  // Name only when historically communicated; no hidden def or present-day lookup.
+  if(!r||!r.nameKnown)return null;
+  const name=displayName(id);
+  return typeof name==='string'&&name.trim()?{id,name}:null;
+ }
+ function historical(s,title,text,region=null){
+  const moon=Math.floor((s.day-1)/30)+1;
+  return {title:String(title),text:String(text),dateLabel:dateText(s.day,false),
+   periodKey:'luna:'+moon,periodLabel:moon+'ª luna',region};
+ }
+ function entry(s,f,title,text,region=null){
+  const section=core().store.read(s),records=[...section.recent,...section.fundamental];
+  const old=records.find(r=>r.id===f.factId);
+  const ordinal=old?.ordinal??(records.filter(r=>r.day===s.day).reduce((n,r)=>Math.max(n,r.ordinal),-1)+1);
+  return {fact:f,story:historical(s,title,text,region),ordinal};
+ }
+ function add(s,f,title,text,region=null){
+  if(!tracked(s)||!f||core().classify(f).level==='thematic')return false;
+  if(f.regionId!=null&&region?.id!==f.regionId)return false;
+  install(s,core().store.prepareCandidate(s,[entry(s,f,title,text,region)],{origin:'play'}));return true;
+ }
+ function create(s){
+  if(own(s,core().store.FIELD))return s; // explicit create called only on new state
+  const f=core().producers.initialCivilization(s,{creationMode:'new-game'});
+  if(!f)return migrate(s);
+  const inhabited=Object.values(s.regions).filter(r=>r.pop>0);
+  const region=inhabited.length===1?captureRegion(s,inhabited[0].id):null;
+  const batch=[entry(s,f,'Le prime albe','La storia della comunità inizia '+(region?'a '+region.name:'nel suo primo campo')+'.',region)];
+  return install(s,core().store.prepareCandidate(s,batch,{origin:'new-game'}));
+ }
+ const preservation=['essiccazione','affumicatura','salatura','fermentazione'];
+ function known(s,id){const t=s.technologyProgress?.[id];return t?.discovered===true||t?.knowledge==='known';}
+ // Called only on the successful return path of the actual discover operation.
+ // Missing records are admissible here because the operation just succeeded.
+ function acquired(s,id,name){
+  if(!tracked(s))return false;
+  const t=s.technologyProgress?.[id];
+  if(t?.discovered!==true||t.knowledge!=='known'||t.discoveredDay!==s.day)return false;
+  const row=core().technologyPolicies.find(p=>p.technologyId===id);
+  if(!row&&id!=='evaporazione-sale')return false;
+  const f={eventId:row?.id??'sale-procedimento',delivery:row?.delivery??'discovery',
+   kind:row?'technology-acquired':'new-research-milestone',technologyId:id,
+   stage:'fact',confirmed:true,known:true,first:true,day:s.day,
+   factId:key('technology-acquired',id),sourceRef:key('technologyProgress',id,s.day),
+   ...(row?{}:{contextualImportanceAttested:true})};
+  // History is complete only with the explicit new-game foundation and no
+  // earlier preservation acquisition/known method. Legacy absence is not evidence.
+  const history=core().store.read(s);
+  if(preservation.includes(id)&&history.startedDay===1&&history.fundamental.some(r=>r.id===key('civilization-founded'))&&
+     !preservation.some(p=>p!==id&&known(s,p))&&
+     ![...history.fundamental,...history.recent].some(r=>preservation.some(p=>r.id===key('technology-acquired',p)))){
+   f.firstPreservationId=id;f.preservationOrderAttested=true;
+  }
+  return add(s,f,String(name),'La comunità ha acquisito la conoscenza «'+String(name)+'».');
+ }
+ function registry(before,after){
+  if(!tracked(after))return;
+  const social=core().producers.socialOutcome(before,after);
+  if(social&&core().classify(social).level==='fundamental'){
+   const p=before.pending,k=p.occurrenceKey;
+   const hit=after.feed.find(x=>x.type==='decisioni'&&x.registryEventId===p.eventId&&x.occurrenceKey===k&&x.resolvedDay===after.day);
+   // Resolved canonical entry, chosen label only; do not copy predicted consequence.
+   if(hit&&typeof hit.title==='string'&&typeof hit.choice==='string'){
+    const regionId=hit.region||p.sacredRegionId||null;
+    const region=captureRegion(after,regionId);
+    add(after,social,hit.title,'La comunità ha compiuto la scelta «'+hit.choice+'» e la trasformazione è avvenuta.',region);
+   }
+  }
+  const germ=core().final.germinationOutcome(before,after);
+  if(germ){
+   const region=captureRegion(after,germ.regionId),name=BotanicalSpeciesCatalog[germ.species]?.name;
+   if(region&&name)add(after,germ,'Germinazione riconosciuta','La comunità ha collegato i semi raccolti ai germogli di '+name+'. La semina non è ancora stata autorizzata.',region);
+  }
+ }
+ // Narrow snapshot of the actual recovery episode; not a full state clone.
+ function beforeHunt(s,r,species){
+  if(!tracked(s))return null;
+  const row=r.huntWatch?.[species];
+  if(!row?.notified)return null;
+  return {day:s.day,unifiedCatalog:s.unifiedCatalog,feed:s.feed.map(x=>({id:x.id})),
+   regions:{[r.id]:{pop:r.pop,faunaKnowledge:{[species]:r.faunaKnowledge?.[species]},huntWatch:{[species]:copy(row)}}}};
+ }
+ function recovered(before,s,r,species,outcome,feedId){
+  if(!before||!tracked(s))return;
+  const f=core().final.huntingRecovery(before,s,{regionId:r.id,species,outcome,feedId});
+  if(!f)return;
+  const hit=s.feed.find(x=>x.id===feedId),region=captureRegion(s,r.id);
+  if(hit&&region)add(s,f,hit.title,hit.text,region);
+ }
+ function finish(s){if(tracked(s))install(s,core().store.prepareCandidate(s,[],{origin:'play'}));return s;}
+ return Object.freeze({migrate,create,begin,tracked,acquired,registry,beforeHunt,recovered,finish});
+})();
