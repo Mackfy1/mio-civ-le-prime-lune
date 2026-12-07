@@ -111,7 +111,7 @@ def probe(g,p,label,initial,institution,event,variant,stored):
         # the previous sample. Observe without restoring or masking changes.
         previous=pre
         for iteration in (1,2):
-            ev=g.evaluate("""()=>{const x=pendingEventData();return x?{id:x.id,title:x.title,choices:x.choices?.length||0}:null}""")
+            ev=g.evaluate("""()=>{const x=pendingEventData();return x?{id:x.id,title:x.title,text:x.text,options:structuredClone(x.choices),choices:x.choices?.length||0}:null}""")
             post=state(g,p)
             row['samples'].append({'iteration':iteration,'presentation':ev,
                 'liveExact':post['live']==pre['live'],'liveDiff':diff(pre['live'],post['live']),
@@ -120,7 +120,7 @@ def probe(g,p,label,initial,institution,event,variant,stored):
                 'rawMatchesAuthority':post['raw']==post['authority'],
                 'rngExact':post['rng']==pre['rng'],'rngBefore':pre['rng'],'rngAfter':post['rng']})
             previous=post
-        row['pass']=all(s['presentation'] and s['presentation']['choices']>0 and all(s[k] for k in ('liveExact','rawExact','authorityExact','rawMatchesAuthority','rngExact')) for s in row['samples'])
+        row['pass']=all(s['presentation'] and s['presentation']['choices']>0 and all(s[k] for k in ('liveExact','rawExact','authorityExact','rawMatchesAuthority','rngExact')) for s in row['samples']) and row['samples'][0]['presentation']==row['samples'][1]['presentation']
     except Exception as exc:
         row['pass']=False;row['error']=str(exc)
     rows.append(row);print('NR03_PRESENTATION '+json.dumps(row,ensure_ascii=False),flush=True)
@@ -166,10 +166,51 @@ with sync_playwright() as pw:
             for variant in VARIANTS:
                 for stored in ((False,True) if method else (False,)):
                     probe(g,p,label,initial,institution,event,variant,stored)
+    # Additional real functional draw and legacy resolution controls.
+    assert reset(c,initial)
+    assert pending(c,'beyond-visible',True)
+    # pending() normally supplies a context; missing=True deliberately does not.
+    pre=state(c,cp)
+    draw=c.evaluate("""()=>{const choices=SocialEngine.religiousCandidates(),total=choices.reduce((n,v)=>n+v.weight,0);let ticket=((Math.imul(b22Rng.seed,1664525)+1013904223)>>>0)/4294967296*total;let expected=choices.at(-1);for(const v of choices){ticket-=v.weight;if(ticket<0){expected=v;break;}}const actual=SocialEngine.religiousContext();return {expected:{theme:expected.theme,subject:expected.subject,weight:expected.weight},actual:{theme:actual.theme,subject:actual.subject,weight:actual.selection.chosenWeight},method:actual.selection.method};}""")
+    post=state(c,cp)
+    assert draw['expected']==draw['actual'] and draw['method']=='casuale_ponderato'
+    assert post['rng']['calls']==pre['rng']['calls']+1 and post['rng']['seed']==((1664525*pre['rng']['seed']+1013904223)&0xffffffff)
+    assert all(pre[k]==post[k] for k in ('live','raw','authority'))
+    print('NR04_CANONICAL_WEIGHTED_DRAW '+json.dumps(draw,ensure_ascii=False),flush=True)
+    assert reset(c,initial)
+    assert pending(c,'beyond-visible',True)
+    pre=state(c,cp)
+    legacy=c.evaluate("""async()=>{const a=pendingEventData(),b=pendingEventData();const preview=SocialEngine.legacyReligiousPreview(S.pending);const i=a.choices.findIndex(v=>v[2]==='spiriti');if(i<0)throw Error('choice missing');const result=await resolveEventAsync(i);return {same:JSON.stringify(a)===JSON.stringify(b),method:preview.selection.method,result};}""")
+    post=state(c,cp)
+    saved=json.loads(post['raw'])
+    assert legacy['same'] and legacy['method']=='legacy_ponderato_deterministico'
+    assert pre['rng']==post['rng'] and saved['social']['beliefs']==json.loads(pre['raw'])['social']['beliefs']
+    assert saved['social']['formative']['religion']==json.loads(pre['raw'])['social']['formative']['religion']
+    assert saved['narrativeMemories']==json.loads(pre['raw'])['narrativeMemories']
+    assert post['raw']==post['authority'] and post['live']==post['raw']
+    print('NR04_LEGACY_NO_ATTESTATION '+json.dumps(legacy,ensure_ascii=False),flush=True)
     bc.close();cc.close();browser.close()
 expected=2*3*sum(2 if method else 1 for method in EVENTS.values())
 summary={'expected':expected,'executed':len(rows),'pass':sum(r['pass'] for r in rows),
          'fail':sum(not r['pass'] for r in rows),'errors':sum('error' in r for r in rows),
          'functionalControls':controls,'pageErrors':errors}
 print('NR03_SUMMARY '+json.dumps(summary,ensure_ascii=False),flush=True)
-assert len(rows)==expected and all(r['pass'] for r in rows) and len(controls)==2 and all(r['pass'] for r in controls) and not errors,'NR.03 presentation purity gate failed; inspect all rows'
+baseline=[r for r in rows if r['build']=='B2.1']
+candidate=[r for r in rows if r['build']=='B2.2']
+assert len(rows)==expected and len(baseline)==len(candidate)==48
+assert len(controls)==2 and all(r['pass'] for r in controls) and not errors
+for r in baseline:
+    # Historical negative control: no context, eight affected events, plus
+    # RNG on every missing-context beyond-visible (including full register).
+    expect_live=r['storedContext'] or r['event']=='institution-selection' or r['experience']=='complete'
+    expect_rng=r['storedContext'] or r['event']!='beyond-visible'
+    assert 'error' not in r and len(r['samples'])==2,r
+    for sample in r['samples']:
+        assert sample['presentation'] and sample['presentation']['choices']>0
+        assert sample['liveExact']==expect_live and sample['rngExact']==expect_rng,r
+        assert sample['rawExact'] and sample['authorityExact'] and sample['rawMatchesAuthority'],r
+        assert all(path=='/social/experiences' or path.startswith('/social/experiences/') for path in sample['liveDiff']['paths']),r
+    assert r['pass']==(expect_live and expect_rng),r
+assert sum(r['pass'] for r in baseline)==31
+assert all(r['pass'] for r in candidate),'NR.04 candidate presentation purity failed; inspect all rows'
+print('NR04_PURITY_PASS baseline 31/48 (17 historic negatives), candidate 48/48, 96/96 candidate invocations',flush=True)

@@ -65,7 +65,7 @@ const ExperienceEngine={
  rankedSpecies(x=this.read()){return Object.entries(x.species).filter(([name,v])=>this.knownSpecies(name)&&Number(v.hunted)>0)
   .map(([name,v])=>({name,...v,score:Number(v.hunted)*(1+.15*Math.log1p(Number(v.activeDays)||0))}))
   .sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name,'it'));},
- religiousCandidate(){const x=this.ensure(),ranked=this.rankedSpecies(x),top=ranked[0];
+ religiousCandidate(x=this.read()){const ranked=this.rankedSpecies(x),top=ranked[0];
   // Le osservazioni ripetute valgono più di una preda occasionale; se mancano,
   // il mutamento stagionale già vissuto è una base formativa verificabile.
   if(top&&top.hunted>=.05&&top.activeDays>=2){

@@ -34,8 +34,8 @@ const SocialEngine={
     focolare sono elementi ordinari, non eventi straordinari inventati. */
  religiousCandidates(){
   const r=this.inhabited();if(!r)return [];
-  const d=def(r.id),x=ExperienceEngine.ensure(),list=[],ranked=ExperienceEngine.rankedSpecies();
-  const historical=ExperienceEngine.religiousCandidate();
+  const d=def(r.id),x=ExperienceEngine.read(),list=[],ranked=ExperienceEngine.rankedSpecies(x);
+  const historical=ExperienceEngine.religiousCandidate(x);
   if(historical){
    const top=ranked[0],w=Math.min(5,2.4+.27*Math.log1p(top.hunted)+.6*Math.log1p(top.activeDays));
    list.push({...historical,theme:'hunted',weight:w,subject:historical.species,technicalReason:`Preda documentata: ${top.hunted.toFixed(2)} esemplari in ${top.activeDays} albe di caccia; punteggio ${top.score.toFixed(2)}.`});
@@ -94,13 +94,27 @@ const SocialEngine={
    observed:'fuoco dei focolari del campo',technicalReason:'Focolari già presenti nel racconto della comunità; non si presuppongono incendi o nuove tecnologie.',evidence:{source:'vita-del-campo'}});
   return list;
  },
+ // SAVE-01 NR.04: the functional context selection retains the canonical
+ // weighted random draw. Presentation of incomplete legacy pending events
+ // uses a stable local hash instead; it does not create a recorded context.
  religiousContext(){
   const choices=this.religiousCandidates();if(!choices.length)return null;
+  return this.weightedReligiousContext(choices,Math.random(),'casuale_ponderato');
+ },
+ legacyReligiousPreview(p){
+  const choices=this.religiousCandidates();if(!choices.length)return null;
+  const key=JSON.stringify(['legacy-religious-preview-v1',S.day,p?.day??null,p?.eventId??'beyond-visible',
+    choices.map(c=>[c.regionId??null,c.theme,c.subject,c.weight])]);
+  let hash=2166136261;
+  for(let i=0;i<key.length;i++)hash=Math.imul(hash^key.charCodeAt(i),16777619)>>>0;
+  return this.weightedReligiousContext(choices,hash/4294967296,'legacy_ponderato_deterministico');
+ },
+ weightedReligiousContext(choices,unit,method){
   const total=choices.reduce((n,c)=>n+c.weight,0);
-  let draw=Math.random()*total,chosen=choices[choices.length-1];
+  let draw=unit*total,chosen=choices[choices.length-1];
   for(const c of choices){draw-=c.weight;if(draw<0){chosen=c;break;}}
   const ctx={...chosen};delete ctx.weight;
-  ctx.selection={method:'casuale_ponderato',totalWeight:total,chosenWeight:chosen.weight,
+  ctx.selection={method,totalWeight:total,chosenWeight:chosen.weight,
    candidates:choices.map(c=>({theme:c.theme,subject:c.subject,weight:Number(c.weight.toFixed(3)),reason:c.technicalReason}))};
   return ctx;
  },
@@ -170,7 +184,7 @@ const SocialEngine={
   return {name:legacy[type]+' di '+(o.subject||theme),text:'Una prima interpretazione nata dalle esperienze della comunità.'};
  },
  beyondVisibleEvent(p){
-  const ctx=p.context||this.religiousContext();if(!ctx)return null;
+  const ctx=p.context||this.legacyReligiousPreview(p);if(!ctx)return null;
   const theme=ctx.theme||(ctx.kind==='fauna'?'hunted':'seasons');
   const animal=ctx.kind==='fauna',subject=animal?this.animalInProse(ctx.species):ctx.subject;
   const region=ctx.regionId?displayName(ctx.regionId):'queste terre';
@@ -215,7 +229,7 @@ const SocialEngine={
   return result;
  },
  leadershipConfiguration(){return S.unifiedCatalog?.events?.find(e=>e.id==='prima-voce')?.foundation||null;},
- firstVoiceEvent(){const work=ExperienceEngine.ensure().work,main=Object.entries(work).sort((a,b)=>b[1]-a[1])[0];const activities={raccolta:'alla raccolta',caccia:'alla caccia',artigianato:'all’artigianato',estrazione:'all’estrazione',produzione:'alla produzione',costruzione:'alla costruzione',coltivazione:'alla coltivazione',pesca:'alla pesca',allevamento:'all’allevamento'};const intro=main&&main[1]>0?`Le prime albe hanno visto la comunità dedicarsi soprattutto ${activities[main[0]]||'alle attività quotidiane'}. Fra gli incarichi del campo e i bisogni di chi vi abita, cresce la necessità di riconoscere chi debba coordinare le scelte comuni.`:'Nelle prime albe, fra le necessità del campo e le decisioni quotidiane, emerge il bisogno di riconoscere una forma di coordinamento.';return {id:'first-voice',title:'La Prima Voce',text:`${intro}\n\nA chi affidare le decisioni comuni? Nessuna scelta crea un potere assoluto: le persone potranno continuare a sostenere o contestare le decisioni della guida.`,choices:[
+ firstVoiceEvent(){const work=ExperienceEngine.read().work,main=Object.entries(work).sort((a,b)=>b[1]-a[1])[0];const activities={raccolta:'alla raccolta',caccia:'alla caccia',artigianato:'all’artigianato',estrazione:'all’estrazione',produzione:'alla produzione',costruzione:'alla costruzione',coltivazione:'alla coltivazione',pesca:'alla pesca',allevamento:'all’allevamento'};const intro=main&&main[1]>0?`Le prime albe hanno visto la comunità dedicarsi soprattutto ${activities[main[0]]||'alle attività quotidiane'}. Fra gli incarichi del campo e i bisogni di chi vi abita, cresce la necessità di riconoscere chi debba coordinare le scelte comuni.`:'Nelle prime albe, fra le necessità del campo e le decisioni quotidiane, emerge il bisogno di riconoscere una forma di coordinamento.';return {id:'first-voice',title:'La Prima Voce',text:`${intro}\n\nA chi affidare le decisioni comuni? Nessuna scelta crea un potere assoluto: le persone potranno continuare a sostenere o contestare le decisioni della guida.`,choices:[
   ['Riconoscere un capo tribù','Una guida stabile assume il coordinamento della comunità.','chief'],
   ['Formare un consiglio degli esperti','Più persone riconosciute per esperienza condividono le responsabilità.','council'],
   ['Riunire un’assemblea comunitaria','Le decisioni principali vengono discusse collettivamente.','assembly'],
@@ -225,7 +239,7 @@ const SocialEngine={
   this.remember('institution',`La comunità ha riconosciuto ${id==='chief'?'un':id==='council'?'un':id==='assembly'?'un’':'delle'} ${item.name.toLowerCase()} come prima forma di organizzazione.`);
  },
  institutionSelectionEvent(p){
-  const social=S.social=this.normalize(S.social),id=social.institution?.id;
+  const social=this.normalize(S.social),id=social.institution?.id;
   if(!id||p?.institutionId&&p.institutionId!==id)return null;
   const config=SOCIAL_LEADERSHIP_CRITERIA[id];if(!config)return null;
   const configured=this.leadershipConfiguration()?.criteria?.[id]||{};
@@ -265,7 +279,7 @@ const SocialEngine={
     fondata su credenze effettive, oppure nessun nuovo obbligo. */
  firstPactContext(){
   const r=this.inhabited();if(!r)return null;
-  const x=ExperienceEngine.ensure(),top=ExperienceEngine.rankedSpecies()[0];
+  const x=ExperienceEngine.read(),top=ExperienceEngine.rankedSpecies(x)[0];
   const mainWork=Object.entries(x.work||{}).sort((a,b)=>b[1]-a[1])[0];
   const hunted=top&&top.activeDays>=2?{species:top.name,regionId:Object.entries(top.regions||{}).sort((a,b)=>b[1].hunted-a[1].hunted)[0]?.[0]||r.id,hunted:top.hunted,activeDays:top.activeDays}:null;
   const faith=(S.social?.beliefs||[]).find(v=>v.origin?.theme==='rare'&&v.origin?.kind==='fauna'&&v.religious);
@@ -363,7 +377,7 @@ Quale accordo sarà ricordato dal popolo?`,choices};
     garanzie dei salvataggi rimangono valide per compatibilità. */
  collectiveContext(){
   const r=this.inhabited();if(!r)return null;
-  const exp=ExperienceEngine.ensure(),work=Object.entries(exp.work||{}).filter(([key,val])=>Number(val)>0&&ACTIVITIES[key]).sort((a,b)=>b[1]-a[1]);
+  const exp=ExperienceEngine.read(),work=Object.entries(exp.work||{}).filter(([key,val])=>Number(val)>0&&ACTIVITIES[key]).sort((a,b)=>b[1]-a[1]);
   const popular=work.slice(0,2).map(([key,val])=>({key,amount:Number(val)}));
   const pact=S.social?.firstPact,food=FoodDistributionEngine.current(),scarcity=Math.max(0,Number(exp.scarcityDays)||0);
   const poorest=Object.values(S.regions).filter(v=>v.pop>0).map(v=>v.civ?.last).filter(x=>x?.lastAlba===S.day&&Number.isFinite(x.foodFactor));
@@ -430,7 +444,7 @@ Quale accordo sarà ricordato dal popolo?`,choices};
     o organi coercitivi che il motore non simula ancora. */
  forceContext(){
   const r=this.inhabited();if(!r)return null;
-  const x=ExperienceEngine.ensure(),pastQuestions=(S.social?.questions||[]).filter(q=>['risolta','contestata','negoziazione','ritirata','attesa'].includes(q.status));
+  const x=ExperienceEngine.read(),pastQuestions=(S.social?.questions||[]).filter(q=>['risolta','contestata','negoziazione','ritirata','attesa'].includes(q.status));
   const attacks=x.predatorIncidents||{};
   const dangers={lost:Math.max(0,Number(x.expeditions?.lost)||0),injured:Math.max(0,Number(x.expeditions?.injured)||0),
    missions:Math.max(0,Number(x.expeditions?.completed)||0),disputes:pastQuestions.length,
@@ -484,7 +498,7 @@ Quale accordo sarà ricordato dal popolo?`,choices};
     Conserviamo un proposito leggibile da futuri incontri, non un'azione fittizia. */
  foreignContext(){
   const r=this.inhabited();if(!r)return null;
-  const x=ExperienceEngine.ensure();
+  const x=ExperienceEngine.read();
   const expeditions=Math.max(0,Math.trunc(Number(x.expeditions?.completed)||0));
   const returns=Math.max(0,Math.trunc(Number(x.expeditions?.returned)||0));
   const expeditionLosses=Math.max(0,Math.trunc(Number(x.expeditions?.lost)||0));
@@ -557,7 +571,7 @@ Quale accordo sarà ricordato dal popolo?`,choices};
     Il popolo individua i patti che hanno ancora un'applicazione effettiva.
     Se ce n'è più di uno, la scelta dell'argomento spetta al giocatore. */
  traditionCandidates(){
-  const soc=S.social||{},p=soc.firstPact||null,c=soc.collectiveChoice||null,x=ExperienceEngine.ensure(),list=[];
+  const soc=S.social||{},p=soc.firstPact||null,c=soc.collectiveChoice||null,x=ExperienceEngine.read(),list=[];
   const scarcity=Math.max(0,Number(x.scarcityDays)||0),inhabited=Object.values(S.regions).filter(r=>r.pop>0).sort((a,b)=>b.pop-a.pop);
   const ageScore=day=>Math.min(1.8,Math.log1p(Math.max(0,S.day-(Number(day)||S.day)))/5);
   if(S.foodCustom?.decided&&Object.hasOwn(FoodDistributionEngine.RULES,S.foodCustom.rule)){
@@ -613,9 +627,9 @@ Quale accordo sarà ricordato dal popolo?`,choices};
  },
  traditionContext(focusId=null){
   const r=this.inhabited();if(!r)return null;
-  const choices=this.traditionCandidates(),id=focusId||S.social?.traditionFocus?.id||choices[0]?.id||null;
+  const experiences=ExperienceEngine.read(),choices=this.traditionCandidates(),id=focusId||S.social?.traditionFocus?.id||choices[0]?.id||null;
   const target=choices.find(v=>v.id===id)||choices[0]||null;
-  return {regionId:r.id,recordedDays:ExperienceEngine.ensure().recordedDays,scarcityDays:ExperienceEngine.ensure().scarcityDays||0,
+  return {regionId:r.id,recordedDays:experiences.recordedDays,scarcityDays:experiences.scarcityDays||0,
    candidates:choices.map(v=>({...v})),target:target?{...target}:null,
    institution:S.social?.institution?.name||null,firstPact:S.social?.firstPact?.name||null};
  },

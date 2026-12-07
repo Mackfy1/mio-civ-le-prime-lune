@@ -154,6 +154,13 @@ with sync_playwright() as pw:
             native(f,choice)
         check((id or 'institution-selection')+' classified '+choice,ids(g)==expected)
         compare((id or 'institution-selection')+' '+choice)
+    # Successful semantic differential uses a complete identical experience
+    # register so the known historical presentation impurity is not triggered.
+    # The null/partial cases are independently enforced by NR.04 and the
+    # original full-state rollback assertion below, with the original fixture.
+    for f in (b,g):
+        assert f.evaluate("async()=>{S.social.experiences=ExperienceEngine.read(S);return await saveAsync(true)}")
+    check('successful native differential identical complete register',snapshot(b)==snapshot(g))
     step('first-voice','chief',['governo-fondazione'])
     check('native consecutive decision preserved',g.evaluate("S.pending?.eventId==='institution-selection'"))
     # Select the actual first available criterion, do not invent one.
@@ -217,6 +224,8 @@ with sync_playwright() as pw:
         'sameLiveDiff':bd['liveDiff']==cd['liveDiff'],'sameRawDiff':bd['rawDiff']==cd['rawDiff'],
         'sameAuthorityDiff':bd['authorityDiff']==cd['authorityDiff']
     },ensure_ascii=False),flush=True)
+    check('historical rollback impurity reproduced',bd['blocked'] and not bd['liveExact'] and bd['rawExact'] and bd['indexedDBExact'] and bd['rngBefore']==bd['rngAfter'] and bd['liveDiff']['paths']==['/social/experiences'])
+    check('candidate presentation before native rollback is pure',cd['presentationDiff']['count']==0)
     live=pre['live'];raw=pre['raw']
     # Preserve the original compound rollback assertion verbatim.
     check('failed native save leaves live and authoritative raw unchanged',g.evaluate('SaveManager.status().blocked') and g.evaluate('JSON.stringify(S)')==live and g.evaluate('SaveManager.readRaw()')==raw)
