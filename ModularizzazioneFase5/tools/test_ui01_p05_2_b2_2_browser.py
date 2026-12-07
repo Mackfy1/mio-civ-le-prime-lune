@@ -155,6 +155,23 @@ def diagnose_normalize(g,raw):
        rngExact:JSON.stringify(rng0)===JSON.stringify(window.b22Rng)};
     }""",raw)
 
+def diagnose_retry_preparation(g,raw):
+    # Reproduce the exact canonical prepareRecovery transformation on a copy:
+    # speed=0 then GameInitialization.withCandidate(... MetricsEngine.capture()).
+    # No actual retry, storage write, RNG patch or normalization in this probe.
+    return g.evaluate("""raw=>{const before=JSON.stringify(S),r0=SaveManager.readRaw(),rng0=structuredClone(window.b22Rng);
+      const candidate=JSON.parse(raw);
+      candidate.speed=0;
+      const paused=JSON.stringify(candidate);
+      GameInitialization.withCandidate(candidate,()=>MetricsEngine.capture());
+      const prepared=JSON.stringify(candidate);
+      const rng1=structuredClone(window.b22Rng);
+      GameInitialization.withCandidate(candidate,()=>MetricsEngine.capture());
+      return {paused,prepared,repeated:JSON.stringify(candidate),
+        liveExact:before===JSON.stringify(S),rawExact:r0===SaveManager.readRaw(),
+        rngBefore:rng0,rngAfterFirst:rng1,rngAfterSecond:structuredClone(window.b22Rng)};
+    }""",raw)
+
 def diagnostic_native_reload(g,p,label):
     report={'build':label};pre=None;after=None;reloaded=None;normalized=None
     frame=g
@@ -162,6 +179,19 @@ def diagnostic_native_reload(g,p,label):
         assert_world(g)
         pre=reload_snapshot(g,p)
         report['beforeRetry']=describe_reload(pre)
+        report['rngBeforeRetry']=g.evaluate('structuredClone(window.b22Rng)')
+        try:
+            prepared=diagnose_retry_preparation(g,pre['emergency'])
+            report['retryPreparation']={k:v for k,v in prepared.items() if k not in ('paused','prepared','repeated')}
+            report['retryPreparation']['pauseDiff']=differences(json.loads(pre['emergency']),json.loads(prepared['paused']))
+            report['retryPreparation']['captureDiff']=differences(json.loads(prepared['paused']),json.loads(prepared['prepared']))
+            report['retryPreparation']['secondCaptureDiff']=differences(json.loads(prepared['prepared']),json.loads(prepared['repeated']))
+            report['retryPreparation']['idempotent']=prepared['prepared']==prepared['repeated']
+            report['retryPreparation']['preparedHash']=digest(prepared['prepared'])
+            report['retryPreparation']['authorityUnchangedByProbe']=p.evaluate('MioCivSaveManager.exportPersistedAsync()')==pre['authority']
+        except Exception as exc:
+            prepared=None
+            report['retryPreparationError']=str(exc)
         p.evaluate('MioCivSaveManager.useAsyncAdapter(null)')
         report['retryResult']=p.evaluate('MioCivSaveManager.retryAsync()')
         after=reload_snapshot(g,p)
@@ -169,6 +199,14 @@ def diagnostic_native_reload(g,p,label):
         report['authorityMatchesEmergency']=after['authority']==pre['emergency']
         report['rawMatchesEmergency']=after['raw']==pre['emergency']
         report['liveMatchesEmergency']=after['live']==pre['emergency']
+        report['rngAfterRetry']=g.evaluate('structuredClone(window.b22Rng)')
+        report['retryDiff']=differences(json.loads(pre['emergency']),json.loads(after['authority']))
+        report['retryOnlySpeedOrMetrics']=all(path=='/speed' or path=='/metrics' or path.startswith('/metrics/') for path in report['retryDiff']['paths'])
+        if prepared:
+            report['retryMatchesPreparation']=after['authority']==prepared['prepared']
+            report['retryDiffFromPreparation']=differences(json.loads(prepared['prepared']),json.loads(after['authority']))
+        # Print evidence immediately, including any unexpected path.
+        print('NR06_RETRY_PREPARATION '+json.dumps({k:v for k,v in report.items() if k in ('build','retryPreparation','retryPreparationError','rngBeforeRetry','rngAfterRetry','retryDiff','retryOnlySpeedOrMetrics','retryMatchesPreparation','retryDiffFromPreparation')},ensure_ascii=False),flush=True)
         try:
             normalized=diagnose_normalize(g,after['authority'])
             report['normalization']={k:v for k,v in normalized.items() if k not in ('normalized','settled')}
@@ -205,6 +243,48 @@ def pending(g,id,missing=False):
 def registry(g,id,choice):
     assert_world(g)
     return g.evaluate("""async ({id,choice})=>{pause();closeModal();const k='b22:'+id+':'+S.day;S.eventLab.enabled=true;S.eventLab.ledger[id]=EventSchedule59.pending(S.eventLab.ledger[id],k,S.day);S.pending={kind:'registry-lab',eventId:id,ledgerId:id,occurrenceKey:k};if(id==='origine-sacro')S.pending.sacredContext={kind:'seasons',theme:'seasons',subject:'il ritorno delle stagioni',regionId:'r1'};if(!await saveAsync(true))throw Error('registry fixture');return await EventLab.commitAsync(S.pending,0,[choice,'',choice,null]);}""",{'id':id,'choice':choice})
+def diagnostic_registry_reload(g,p,label,initial):
+    result={'build':label};frame=g
+    try:
+        assert reset(g,initial)
+        # Actual canonical registry foundation on controlled prerequisites.
+        foundation=registry(g,'governo-fondazione','chief')
+        result['foundation']=foundation
+        assert foundation['ok']
+        # The real EventLab activation path, not a manually assigned pending
+        # object. Prepared scenario; no natural progression claim.
+        activated=g.evaluate("""async()=>{const target={id:'governo-riconoscimento'};
+          if(S.pending?.kind==='registry-lab'&&S.pending.eventId===target.id)return {activated:true,alreadyPending:true,target};
+          const activated=await EventLab.evaluateNowAsync(target.id,target);
+          return {activated,target,pending:structuredClone(S.pending)};}""")
+        result['activation']=activated
+        assert activated['activated'],activated
+        pre=reload_snapshot(g,p);a=json.loads(pre['authority'])
+        result['beforeReload']=describe_reload(pre)
+        pending=a['pending']
+        assert pending and pending['kind']=='registry-lab' and pending['eventId']=='governo-riconoscimento',pending
+        ledger=a['eventLab']['ledger'][pending['ledgerId']]
+        assert ledger['status']=='pending' and ledger['key']==pending['occurrenceKey']
+        result['beforeLedger']=ledger
+        assert pre['live']==pre['raw']==pre['authority']
+        p.reload(wait_until='commit');p.wait_for_function(READY);frame=p.frame(name='gameFrame')
+        assert_world(frame)
+        post=reload_snapshot(frame,p);z=json.loads(post['authority'])
+        result['afterReload']=describe_reload(post)
+        result['reloadDiff']=differences(a,z)
+        result['pendingExact']=z.get('pending')==pending
+        result['ledgerExact']=z['eventLab']['ledger'].get(pending['ledgerId'])==ledger
+        result['archiveExact']=a.get('narrativeMemories')==z.get('narrativeMemories')
+        result['institutionExact']=a['social']['institution']==z['social']['institution']
+        result['liveRawAuthorityExact']=post['live']==post['raw']==post['authority']
+        result['legacyUnchanged']=a.get('legacyPendingToResolve')==z.get('legacyPendingToResolve')
+        result['presentable']=frame.evaluate("()=>{const ev=pendingEventData();return !!ev&&Array.isArray(ev.choices)&&ev.choices.length>0}")
+        result['pass']=all(result[k] for k in ('pendingExact','ledgerExact','archiveExact','institutionExact','liveRawAuthorityExact','legacyUnchanged','presentable'))
+    except Exception as exc:
+        result['pass']=False;result['error']=str(exc)
+    print('NR06_REGISTRY_RELOAD '+json.dumps(result,ensure_ascii=False),flush=True)
+    return frame,result
+
 with sync_playwright() as pw:
     browser=pw.chromium.launch(headless=True)
     def launch(data,tag):
@@ -319,7 +399,24 @@ with sync_playwright() as pw:
         'sameReloadPending':bool(reload_b and reload_c and reload_view(reload_b['authority'])['pending']==reload_view(reload_c['authority'])['pending']),
         'sameReloadLegacyPending':bool(reload_b and reload_c and reload_view(reload_b['authority'])['legacyPending']==reload_view(reload_c['authority'])['legacyPending'])
     },ensure_ascii=False),flush=True)
+    # Acquire D13 before the unchanged blocking assertions, using the same
+    # actual builds and isolated browser contexts. Keep native reload frames
+    # intact by opening a separate pair of contexts for the registry control.
+    rbc,rbp,rb=launch(BASE,'registry-base');rcc,rcp,rc=launch(HTML,'registry-candidate')
+    rb,rbr=diagnostic_registry_reload(rb,rbp,'B2.1 certified',initial)
+    rc,rcr=diagnostic_registry_reload(rc,rcp,'B2.2 NR.04',initial)
+    rbc.close();rcc.close()
+    print('NR06_DIAG02_COMPARISON '+json.dumps({
+       'retry':[{k:x.get(k) for k in ('build','retryDiff','retryMatchesPreparation','retryOnlySpeedOrMetrics','retryPreparationError','rngBeforeRetry','rngAfterRetry')} for x in (br,cr)],
+       'registry':[{'build':x['build'],'pass':x.get('pass'),'error':x.get('error'),'activation':x.get('activation')} for x in (rbr,rcr)]
+    },ensure_ascii=False),flush=True)
     check('NR06 diagnostic acquired both builds without errors',all('error' not in x and 'normalizationError' not in x for x in (br,cr)))
+    check('NR06 retry preparation probes acquired both builds',all('retryPreparationError' not in x and 'retryPreparation' in x for x in (br,cr)))
+    check('NR06 actual retry matches canonical preparation',all(x.get('retryMatchesPreparation') for x in (br,cr)))
+    check('NR06 retry diff confined to speed and metrics',all(x.get('retryOnlySpeedOrMetrics') for x in (br,cr)))
+    check('NR06 preparation is isolated and idempotent',all(all(x['retryPreparation'][k] for k in ('liveExact','rawExact','authorityUnchangedByProbe','idempotent')) for x in (br,cr)))
+    check('NR06 preparation and retry preserve RNG',all(x['rngBeforeRetry']==x['rngAfterRetry']==x['retryPreparation']['rngBefore']==x['retryPreparation']['rngAfterFirst']==x['retryPreparation']['rngAfterSecond'] for x in (br,cr)))
+    check('NR06 actual registry pending survives reload on both builds',rbr.get('pass') and rcr.get('pass'))
     check('retry native decision succeeds',cr['retryResult'] is True)
     check('retry publishes exact staged archive once',json.loads(after_c['live'])['narrativeMemories']==emergency['narrativeMemories'] and json.loads(after_c['raw'])['narrativeMemories']==emergency['narrativeMemories'])
     check('retry candidate exact authoritative bytes and next decision',cr['authorityMatchesEmergency'] and cr['rawMatchesEmergency'] and cr['liveMatchesEmergency'] and json.loads(after_c['authority'])['pending']==emergency['pending'])
