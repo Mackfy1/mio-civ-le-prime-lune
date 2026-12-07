@@ -51,6 +51,73 @@ def assert_world(g):
 def native(g,choice):
     assert_world(g)
     return g.evaluate("""async choice=>{const ev=pendingEventData(),i=ev.choices.findIndex(c=>c[2]===choice);if(i<0)throw Error('choice absent '+choice);return await resolveEventAsync(i)}""",choice)
+def digest(raw):
+    return hashlib.sha256(raw.encode('utf-8')).hexdigest() if isinstance(raw,str) else None
+
+def differences(a,b):
+    # Compare complete documents, including narrativeMemories, not projections.
+    # Record every path; keep only small scalar samples in logs.
+    paths=[];missing=object()
+    def sample(x):
+        if x is missing:return '<missing>'
+        if isinstance(x,(dict,list)):return {'type':type(x).__name__,'length':len(x)}
+        return x[:240] if isinstance(x,str) else x
+    def walk(x,y,path):
+        if type(x) is type(y) and x==y:return
+        if isinstance(x,dict) and isinstance(y,dict):
+            for k in sorted(x.keys()|y.keys()):walk(x.get(k,missing),y.get(k,missing),path+'/'+k.replace('~','~0').replace('/','~1'))
+        elif isinstance(x,list) and isinstance(y,list):
+            for i in range(max(len(x),len(y))):walk(x[i] if i<len(x) else missing,y[i] if i<len(y) else missing,path+'/'+str(i))
+        else:paths.append({'path':path or '/', 'before':sample(x),'after':sample(y)})
+    walk(a,b,'')
+    return {'count':len(paths),'paths':[v['path'] for v in paths],'samples':paths[:30]}
+
+def diagnostic_native_failure(g,p,label):
+    # Real SAVE-01 public seams only. The adapter throws BEFORE any write.
+    # Read actual IndexedDB as well as the manager's cached last-good raw.
+    assert_world(g)
+    pre=g.evaluate("""()=>({live:JSON.stringify(S),raw:SaveManager.readRaw(),rng:structuredClone(window.b22Rng),status:SaveManager.status()})""")
+    pre['authority']=p.evaluate('MioCivSaveManager.exportPersistedAsync()')
+    p.evaluate("""()=>{const b=MioCivSaveManager.backend();window.b22FailureWrites=[];MioCivSaveManager.useAsyncAdapter({read:async k=>await b.read(k),write:async(k,raw)=>{window.b22FailureWrites.push({key:k,raw});throw new DOMException('B2.2 controlled failure','QuotaExceededError')}})}""")
+    result=None;error=None
+    try:
+        # Same presentation and controller sequence as native(); capture only
+        # the intermediate state, outside S, to identify any pre-commit mutation.
+        result=g.evaluate("""async choice=>{window.b22Presentation=null;const ev=pendingEventData(),i=ev.choices.findIndex(c=>c[2]===choice);window.b22Presentation={live:JSON.stringify(S),rng:structuredClone(window.b22Rng)};if(i<0)throw Error('choice absent '+choice);return await resolveEventAsync(i)}""",'chief')
+    except Exception as exc:error=str(exc)
+    post=g.evaluate("""()=>({live:JSON.stringify(S),raw:SaveManager.readRaw(),rng:structuredClone(window.b22Rng),status:SaveManager.status(),presentation:window.b22Presentation??null,emergency:(()=>{try{return SaveManager.emergency().raw}catch(e){return null}})()})""")
+    writes=p.evaluate('window.b22FailureWrites')
+    authority_error=None
+    try:post['authority']=p.evaluate('MioCivSaveManager.exportPersistedAsync()')
+    except Exception as exc:post['authority']=None;authority_error=str(exc)
+    attempted=writes[-1]['raw'] if writes else None
+    emergency=json.loads(post['emergency']) if post['emergency'] else None
+    presentation=post['presentation']
+    def diffraw(x,y):
+        return differences(json.loads(x),json.loads(y)) if isinstance(x,str) and isinstance(y,str) else None
+    data={'build':label,'result':result,'controllerError':error,
+          'blocked':post['status']['blocked'],'liveExact':post['live']==pre['live'],'rawExact':post['raw']==pre['raw'],
+          'indexedDBExact':post['authority']==pre['authority'] and authority_error is None,
+          'beforeRawMatchesIndexedDB':pre['raw']==pre['authority'],'afterRawMatchesIndexedDB':post['raw']==post['authority'],
+          'authorityReadError':authority_error,'rngBefore':pre['rng'],'rngAfter':post['rng'],
+          'attemptedWrites':len(writes),'writeKeys':[x['key'] for x in writes],
+          'backend':post['status']['backend'],'lastWrite':post['status']['lastWrite'],
+          'recoveryKind':post['status']['recoveryKind'],'recoverable':post['status']['recoverable'],
+          'newDiagnostics':post['status']['diagnostics'][-1:] if post['status']['diagnostics'] else [],
+          'preHashes':{k:digest(pre[k]) for k in ('live','raw','authority')},
+          'postHashes':{k:digest(post[k]) for k in ('live','raw','authority','emergency')},
+          'attemptedHash':digest(attempted),
+          'presentationDiff':diffraw(pre['live'],presentation['live']) if presentation else None,
+          'liveDiff':diffraw(pre['live'],post['live']),'rawDiff':diffraw(pre['raw'],post['raw']),
+          'authorityDiff':diffraw(pre['authority'],post['authority']),
+          'emergencyDiff':diffraw(pre['live'],post['emergency']),
+          'emergencyMatchesAttempt':attempted is not None and attempted==post['emergency'],
+          'emergencyInstitution':emergency.get('social',{}).get('institution') if emergency else None,
+          'emergencyPending':emergency.get('pending') if emergency else None,
+          'emergencyArchive':emergency.get('narrativeMemories') if emergency else None}
+    print('P052_B22_ROLLBACK_DIAGNOSTIC '+json.dumps(data,ensure_ascii=False),flush=True)
+    return pre,post,data
+
 def reset(g,initial=None,dev=False):
     result=g.evaluate("""async ({initial,dev})=>{pause();closeModal();if(initial){S=structuredClone(initial);}else{const cat={events:structuredClone(S.unifiedCatalog),technologies:structuredClone(S.technologyCatalog)};S=normalizeSave(baseState('excel'));S.unifiedCatalog=cat.events;S.technologyCatalog=cat.technologies;S.day=12;NarrativeMemoryEngine.migrate(S);}
       const beforeIds=REGION_DEFS.map(d=>d.id),stateIds=Object.keys(S.regions);console.log('B22_WORLD_BEFORE_INSTALL '+JSON.stringify({beforeIds,stateIds,match:beforeIds.length===stateIds.length&&beforeIds.every(id=>stateIds.includes(id))}));WorldGen.install(S.world);
@@ -134,13 +201,27 @@ with sync_playwright() as pw:
     assert reset(g,initial,True)
     assert pending(g,'first-voice');native(g,'chief')
     check('DEV native decision excluded',ids(g)==[] and g.evaluate("S.social.institution.id==='chief'"))
-    # Failure at the exact native-consecutive SAVE boundary.
-    assert reset(g,initial)
-    assert pending(g,'first-voice')
-    live=g.evaluate('JSON.stringify(S)');raw=g.evaluate('SaveManager.readRaw()')
-    page.evaluate("""()=>{const b=MioCivSaveManager.backend();MioCivSaveManager.useAsyncAdapter({read:async k=>await b.read(k),write:async()=>{throw new DOMException('B2.2 controlled failure','QuotaExceededError')}})}""")
-    native(g,'chief')
+    # Failure at the exact native-consecutive SAVE boundary, compared on both
+    # actual builds before ANY rollback assertion can stop the diagnostic.
+    for frame in (b,g):
+        assert reset(frame,initial)
+        assert pending(frame,'first-voice')
+    check('rollback baseline and candidate identical prepared states and worlds',snapshot(b)==snapshot(g) and assert_world(b)==assert_world(g))
+    bpre,bpost,bd=diagnostic_native_failure(b,bp,'B2.1 certified')
+    pre,post,cd=diagnostic_native_failure(g,page,'B2.2 candidate')
+    print('P052_B22_ROLLBACK_COMPARISON '+json.dumps({
+        'sameInitialLive':bpre['live']==pre['live'],'sameInitialRaw':bpre['raw']==pre['raw'],
+        'sameInitialRng':bpre['rng']==pre['rng'],
+        'baseline':{k:bd[k] for k in ('blocked','liveExact','rawExact','indexedDBExact','attemptedWrites','emergencyMatchesAttempt')},
+        'candidate':{k:cd[k] for k in ('blocked','liveExact','rawExact','indexedDBExact','attemptedWrites','emergencyMatchesAttempt')},
+        'sameLiveDiff':bd['liveDiff']==cd['liveDiff'],'sameRawDiff':bd['rawDiff']==cd['rawDiff'],
+        'sameAuthorityDiff':bd['authorityDiff']==cd['authorityDiff']
+    },ensure_ascii=False),flush=True)
+    live=pre['live'];raw=pre['raw']
+    # Preserve the original compound rollback assertion verbatim.
     check('failed native save leaves live and authoritative raw unchanged',g.evaluate('SaveManager.status().blocked') and g.evaluate('JSON.stringify(S)')==live and g.evaluate('SaveManager.readRaw()')==raw)
+    check('failed native write actually attempted once and recovery matches attempted bytes',cd['controllerError'] is None and cd['attemptedWrites']==1 and cd['emergencyMatchesAttempt'] and cd['newDiagnostics'][-1]['operation']=='native-consecutive')
+    check('failed native write preserves actual IndexedDB bytes and RNG',cd['beforeRawMatchesIndexedDB'] and cd['afterRawMatchesIndexedDB'] and cd['indexedDBExact'] and cd['rngBefore']==cd['rngAfter'])
     emergency=g.evaluate('JSON.parse(SaveManager.emergency().raw)')
     check('failed native candidate contains institution and one memory',emergency['social']['institution']['id']=='chief' and len(emergency['narrativeMemories']['fundamental'])==1 and emergency['pending']['eventId']=='institution-selection')
     page.evaluate('MioCivSaveManager.useAsyncAdapter(null)')
