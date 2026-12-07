@@ -118,12 +118,225 @@
       }
     ]
   },
-  "status": "targeted PASS; canonical cumulative pending on staging",
+  "status": "targeted PASS; canonical cumulative FAIL; promotion blocked",
   "limitations": [
     "prepared prerequisites, not natural progression",
     "actual germination transaction; technology hook on private fixture, social and hunting integration not yet exercised end-to-end",
     "native social, territorial movement, expedition, remaining ordinary/sync causal paths still B2",
     "no new L4 or realistic measurements yet",
     "candidate/ui-01 and main unchanged"
-  ]
+  ],
+  "cumulative": {
+    "run": 47778560923,
+    "job": 146491671064,
+    "commit": "420419e927d546b3985739733e1ddd40b4ce0f29",
+    "attempt": 1,
+    "conclusion": "failure",
+    "created": "2026-12-07T08:14:38Z",
+    "updated": "2026-12-07T08:15:09Z",
+    "steps": [
+      {
+        "name": "Set up job",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/checkout@v4",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/setup-python@v5",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/setup-node@v4",
+        "conclusion": "success"
+      },
+      {
+        "name": "Registro TEST-01 (nessuna esclusione)",
+        "conclusion": "success"
+      },
+      {
+        "name": "Integrita e riproducibilita",
+        "conclusion": "success"
+      },
+      {
+        "name": "Contratti e test mirati",
+        "conclusion": "failure"
+      },
+      {
+        "name": "Installa Chromium Playwright",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Collaudo browser P01.2",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Collaudo browser P01.3",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Collaudo browser P01.4",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Collaudo browser P01.5A",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Collaudo browser P01.5B",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Collaudo browser P01.5C",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Contratti osservativi P02.2",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Differenziale browser P02.2 e baseline payload",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Contratti alimentazione e salute P02.3",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Differenziale P02.3 e retry osservazioni",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Contratti demografia e migrazioni P02.4A",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Differenziale P02.4A e migrazioni",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Contratti lavoro morale e abilità P02.4B",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Differenziale P02.4B e retry osservazioni",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Contratti protezione combustibile e scorte P02.4C",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Differenziale P02.4C e retry osservazioni",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "PERF-01 contratti e prova controllata 818 albe",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "PERF-01 confine e retry IndexedDB",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "P02.5 copertura proiezioni e identita storiche",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "P02.5 differenziale browser e reload IndexedDB",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "P03.2A produttori contabilità e differenziale VM",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "P03.2A differenziale browser e retry IndexedDB",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "P03.2B patrimonio fisico e differenziale VM",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "P03.2B differenziale P03.2A e transazioni IndexedDB",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "P03.3 default, manutenzione, cause e differenziale VM",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "P03.3 direttive e transazioni IndexedDB",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "P03.4 lettori, territorialità e differenziale VM",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "P03.4 interfaccia, navigazione e differenziale IndexedDB",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "P04.2 proiezioni Comunità e differenziale VM",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "P04.2 integrazione browser mirata",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Run actions/upload-artifact@v4",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/setup-node@v4",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Post Run actions/setup-python@v5",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Post Run actions/checkout@v4",
+        "conclusion": "success"
+      },
+      {
+        "name": "Complete job",
+        "conclusion": "success"
+      }
+    ],
+    "evidence": [
+      "2026-12-07T08:15:01.7838627Z   \"drift_errors\": [],",
+      "2026-12-07T08:15:01.7838919Z   \"scan_errors\": [],",
+      "2026-12-07T08:15:01.7852696Z Unresolved command fragments: 0",
+      "2026-12-07T08:15:01.8658839Z PASS 286 3987010 4ecd81c27d073de3c04107f07230475ba791c855c45f7fa337b3d54a7e00b1df",
+      "2026-12-07T08:15:02.5917388Z PASS 286 3987010 4ecd81c27d073de3c04107f07230475ba791c855c45f7fa337b3d54a7e00b1df",
+      "2026-12-07T08:15:03.4950088Z PASS EFG finale 28 contratti mirati complessivi",
+      "2026-12-07T08:15:03.5189468Z PASS 1: quattro metodi, tre climi, tempi fissi e costi/revisione unici",
+      "2026-12-07T08:15:03.5192062Z PASS 2: risorse/fonte insufficienti e familiarità persistente senza duplicazioni",
+      "2026-12-07T08:15:03.5197127Z PASS 3: scoperta automatica unica, rami distinti, serializzazione",
+      "2026-12-07T08:15:03.5236244Z PASS 4: 200 lotti per fasi, costi e rese climatiche invariati",
+      "2026-12-07T08:15:03.5251816Z PASS 5: WorkEngine/WorkCohorts reali, rollback insufficienza, divieti culturali",
+      "2026-12-07T08:15:03.5359539Z PASS 6: 99 eventi; esclusi dal confronto i 4 inneschi e 4 informative RICERCA-03; altre catene invariate",
+      "2026-12-07T08:15:03.5448621Z AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+      "2026-12-07T08:15:03.5473404Z     at Object.<anonymous> (/home/runner/work/mio-civ-le-prime-lune/mio-civ-le-prime-lune/ModularizzazioneFase5/tools/test_evaporazione_sale.cjs:147:3)",
+      "2026-12-07T08:15:03.5624248Z ##[error]Process completed with exit code 1.",
+      "2026-12-07T08:15:05.6491914Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+    ],
+    "finding": {
+      "file": "ModularizzazioneFase5/tools/test_evaporazione_sale.cjs",
+      "line": 147,
+      "comparison": "integral historical source comparison after explicitly approved substitutions",
+      "source": "ModularizzazioneFase5/src/gioco/runtime/188-metricsengine.jsfrag",
+      "baseline": "79bbf1fe31e6d44ba090e4b4c32cc4cdc3cbbd75",
+      "uniqueAnchor": true,
+      "exactSingleReplacement": true,
+      "anchor": " S.devMode=true;\n applyDeveloperResources(r,d);",
+      "replacement": " S.devMode=true;\n if(typeof NarrativeMemoryEngine!=='undefined')NarrativeMemoryEngine.invalidateContinuity(S);\n applyDeveloperResources(r,d);"
+    },
+    "next": "Proposed B2.1 FIX-02: add exact unique historical expectation for approved DEV continuity hook; preserve final full equality, all tests and assertions. Rerun targeted/cumulative. Further failures unknown."
+  }
 }
