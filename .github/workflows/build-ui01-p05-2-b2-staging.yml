@@ -45,6 +45,18 @@ jobs:
           node tools/test_ui01_p05_2_a_final.cjs
           node tools/test_ui01_p05_2_b_store.cjs
           node tools/test_evaporazione_sale.cjs
+      - name: FIX-03 fixture contract and reconciled VM gates
+        working-directory: ModularizzazioneFase5
+        run: |
+          python3 tools/test_ui01_p05_2_fixture_contract.py
+          node tools/test_ui01_p02_4c_protection_stock.cjs
+          node tools/test_ui01_p02_4c_perf01.cjs --short
+          node tools/test_ui01_p02_5_history.cjs
+          node tools/test_ui01_p03_2a_construction.cjs
+          node tools/test_ui01_p03_2b_inventory.cjs
+          node tools/test_ui01_p03_3_maintenance.cjs
+          node tools/test_ui01_p03_4_view.cjs
+          node tools/test_ui01_p04_2_view.cjs
       - name: TEST-01 registry without exclusions
         run: python3 docs/collaudi/analizza-registro.py --out "$RUNNER_TEMP/ui01-registry"
       - name: Install Chromium
