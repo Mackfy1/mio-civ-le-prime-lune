@@ -1,12 +1,18 @@
 name: Mio Civ - UI-01 P01.2 + P01.3 + P01.4 + P01.5A + P01.5B + P01.5C
 on:
   push:
-    branches: ['candidate/ui-01', 'candidate/ui-01-b2-build']
+    branches: ['candidate/ui-01']
     paths:
       - 'ModularizzazioneFase5/**'
       - 'docs/collaudi/**'
       - '.github/workflows/collaudo-ui01-p01-2.yml'
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      release_sha:
+        description: SHA pubblicato dal gate staging
+        type: string
+        required: true
 permissions:
   contents: read
 jobs:
@@ -16,8 +22,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.release_sha || github.sha }}
           fetch-depth: 0
           persist-credentials: false
+      - name: Verifica SHA del collaudo
+        env:
+          EXPECTED_SHA: ${{ inputs.release_sha || github.sha }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'

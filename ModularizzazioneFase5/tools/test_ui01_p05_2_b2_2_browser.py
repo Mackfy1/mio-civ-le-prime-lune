@@ -399,7 +399,7 @@ with sync_playwright() as pw:
         'sameReloadPending':bool(reload_b and reload_c and reload_view(reload_b['authority'])['pending']==reload_view(reload_c['authority'])['pending']),
         'sameReloadLegacyPending':bool(reload_b and reload_c and reload_view(reload_b['authority'])['legacyPending']==reload_view(reload_c['authority'])['legacyPending'])
     },ensure_ascii=False),flush=True)
-    # Acquire D13 before the unchanged blocking assertions, using the same
+    # Acquire D13 before the aligned blocking assertions, using the same
     # actual builds and isolated browser contexts. Keep native reload frames
     # intact by opening a separate pair of contexts for the registry control.
     rbc,rbp,rb=launch(BASE,'registry-base');rcc,rcp,rc=launch(HTML,'registry-candidate')
@@ -419,12 +419,67 @@ with sync_playwright() as pw:
     check('NR06 actual registry pending survives reload on both builds',rbr.get('pass') and rcr.get('pass'))
     check('retry native decision succeeds',cr['retryResult'] is True)
     check('retry publishes exact staged archive once',json.loads(after_c['live'])['narrativeMemories']==emergency['narrativeMemories'] and json.loads(after_c['raw'])['narrativeMemories']==emergency['narrativeMemories'])
-    check('retry candidate exact authoritative bytes and next decision',cr['authorityMatchesEmergency'] and cr['rawMatchesEmergency'] and cr['liveMatchesEmergency'] and json.loads(after_c['authority'])['pending']==emergency['pending'])
+    # FINAL-ALIGN-01 (approved): the historical recovery hook pauses and
+    # completes metrics, then writes the WHOLE prepared document. In these
+    # controlled fixtures DIAG-02 proved exactly one appended statistics row.
+    # No field is removed from either document; fail closed on any other diff.
+    for label,report,previous,retried,reloaded in (
+        ('B2.1',br,before_b,after_b,reload_b),('B2.2',cr,before_c,after_c,reload_c)):
+        e=json.loads(previous['emergency'])
+        a=json.loads(retried['authority'])
+        z=json.loads(reloaded['authority'])
+        prep=report['retryPreparation']
+        norm=report['normalization']
+        check(label+' FINAL ALIGN exact prepared retry bytes',
+              report['retryResult'] is True and report['retryMatchesPreparation']
+              and digest(retried['authority'])==prep['preparedHash']
+              and retried['live']==retried['raw']==retried['authority']
+              and not retried['status']['blocked'] and retried['status']['backend']=='indexedDB')
+        check(label+' FINAL ALIGN only canonical metric row added',
+              e['speed']==a['speed']==0 and prep['pauseDiff']['count']==0
+              and prep['captureDiff']['paths']==['/metrics/history/0']
+              and report['retryDiff']['paths']==['/metrics/history/0']
+              and report['retryDiffFromPreparation']['count']==0
+              and e['metrics']['history']==[] and len(a['metrics']['history'])==1
+              and a['metrics']['history'][0]['day']==e['day']
+              and len(a['metrics']['history'][0])==15
+              and prep['idempotent'] and prep['secondCaptureDiff']['count']==0)
+        check(label+' FINAL ALIGN next decision preserved by retry',
+              a['pending']==e['pending']=={'kind':'social','eventId':'institution-selection','institutionId':'chief'}
+              and a['narrativeMemories']==e['narrativeMemories'])
+        # Independent expected full document for the explicit historical
+        # migration: copy ONLY the pending object to the historical field.
+        expected=json.loads(retried['authority'])
+        assert expected.get('legacyPendingToResolve') is None
+        expected['legacyPendingToResolve']=expected['pending']
+        expected['pending']=None
+        check(label+' FINAL ALIGN exact legacy migration at reload',
+              z==expected and reloaded['live']==reloaded['raw']==reloaded['authority']
+              and digest(reloaded['authority'])==norm['state']['sha256']
+              and report['reloadDiffFromNormalized']['count']==0
+              and report['reloadDiffFromRetry']['paths']==['/legacyPendingToResolve','/pending']
+              and report['legacyEqualsRetryPending'] and report['archivePreserved']
+              and report['institutionPreserved'] and not reloaded['status']['blocked']
+              and reloaded['status']['backend']=='indexedDB')
+        check(label+' FINAL ALIGN legacy settle without arbitrary effect',
+              norm['settleDiff']['paths']==['/legacyPendingToResolve']
+              and norm['settled']['legacyPending'] is None
+              and norm['settleSocialExact'] and norm['settleArchiveExact']
+              and norm['liveExact'] and norm['rawExact'] and norm['rngExact']
+              and z['social']['formative']['institutionSelection'] is False
+              and z['social']['institution']['selection'] is None)
     saved=json.loads(after_c['live'])['narrativeMemories']
     check('native IndexedDB reload world coherent',bool(assert_world(g)))
-    # Original requirement remains blocking until legacy migration semantics
-    # are reviewed and explicitly approved. No functional change in DIAG-01.
-    check('native IndexedDB reload preserves exact history and next decision',memory(g)==saved and g.evaluate("S.pending.eventId==='institution-selection'&&SaveManager.status().backend==='indexedDB'"))
+    check('native IndexedDB reload preserves exact history and historical pending',memory(g)==saved and g.evaluate("S.pending===null&&S.legacyPendingToResolve?.eventId==='institution-selection'&&SaveManager.status().backend==='indexedDB'"))
+    # Registry remains a real pending decision; no relaxation of the
+    # currently supported path. DIAG-02 observed exactly one boot metric row.
+    for label,result in (('B2.1',rbr),('B2.2',rcr)):
+        check(label+' FINAL ALIGN registry full-state reload boundary',
+              result['pass'] and result['reloadDiff']['paths']==['/metrics/history/0']
+              and result['pendingExact'] and result['ledgerExact'] and result['archiveExact']
+              and result['institutionExact'] and result['liveRawAuthorityExact']
+              and result['legacyUnchanged'] and result['presentable'])
+    print('NR06_FINAL_ALIGN_PASS '+json.dumps({'builds':2,'retry':'exact canonical prepared bytes','legacy':'exact full-state migration','registry':'pending and ledger exact','runtimeChanges':False}),flush=True)
     check('no page errors',not errors)
     bc.close();cc.close();browser.close()
 print('P052_B22_BROWSER_PASS '+json.dumps({'checks':checks,'pageErrors':errors,'scope':'actual native and registry controllers, prepared legacy pending, B2.1 baseline parity, authoritative retry/reload; not natural trigger reachability'}),flush=True)

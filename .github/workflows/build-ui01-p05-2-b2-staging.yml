@@ -12,6 +12,8 @@ jobs:
   assemble:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    outputs:
+      release_sha: ${{ steps.publish.outputs.release_sha }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -72,6 +74,7 @@ jobs:
         if: success() || steps.nr03.conclusion == 'failure'
         run: python3 ModularizzazioneFase5/tools/test_ui01_p05_2_b2_2_browser.py
       - name: Store compiled output on staging ref only
+        id: publish
         if: success()
         run: |
           test "$GITHUB_REF" = 'refs/heads/candidate/ui-01-b2-build'
@@ -86,7 +89,10 @@ jobs:
             git commit -m 'UI-01 P05.2-B2.2: build strict e gate browser su ramo tecnico'
             git push origin HEAD:"$GITHUB_REF"
           fi
-          git rev-parse HEAD
+          release_sha="$(git rev-parse HEAD)"
+          test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$release_sha"
+          echo "release_sha=$release_sha" >> "$GITHUB_OUTPUT"
+          echo "P052_B22_PUBLISHED_SHA=$release_sha"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -97,3 +103,11 @@ jobs:
             ${{ runner.temp }}/ui01-registry/
           retention-days: 7
           if-no-files-found: warn
+  cumulative:
+    needs: assemble
+    if: ${{ needs.assemble.result == 'success' && needs.assemble.outputs.release_sha != '' }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/collaudo-ui01-p01-2.yml
+    with:
+      release_sha: ${{ needs.assemble.outputs.release_sha }}
