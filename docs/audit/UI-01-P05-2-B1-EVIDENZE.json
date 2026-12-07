@@ -147,5 +147,222 @@
     "bytes": 3912388,
     "sha256": "1049381876dd2767514c4da4f0017a59808b92c008ba489ed28ee4bf4af6d8d2"
   },
-  "limitations": "Synthetic payload only, not game benchmark. RAM seam with lease shim, not IndexedDB/authority. No live integration."
+  "limitations": "Synthetic payload only, not game benchmark. RAM seam with lease shim, not IndexedDB/authority. No live integration.",
+  "cumulativeFinal": {
+    "id": 47716125441,
+    "job": 146292663892,
+    "commit": "dd85928a36ac48d83f55542f1867b5b35d662c5f",
+    "conclusion": "success",
+    "attempt": 1,
+    "created_at": "2026-12-06T23:25:27Z",
+    "updated_at": "2026-12-06T23:32:59Z",
+    "steps": [
+      {
+        "name": "Set up job",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/checkout@v4",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/setup-python@v5",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/setup-node@v4",
+        "conclusion": "success"
+      },
+      {
+        "name": "Registro TEST-01 (nessuna esclusione)",
+        "conclusion": "success"
+      },
+      {
+        "name": "Integrita e riproducibilita",
+        "conclusion": "success"
+      },
+      {
+        "name": "Contratti e test mirati",
+        "conclusion": "success"
+      },
+      {
+        "name": "Installa Chromium Playwright",
+        "conclusion": "success"
+      },
+      {
+        "name": "Collaudo browser P01.2",
+        "conclusion": "success"
+      },
+      {
+        "name": "Collaudo browser P01.3",
+        "conclusion": "success"
+      },
+      {
+        "name": "Collaudo browser P01.4",
+        "conclusion": "success"
+      },
+      {
+        "name": "Collaudo browser P01.5A",
+        "conclusion": "success"
+      },
+      {
+        "name": "Collaudo browser P01.5B",
+        "conclusion": "success"
+      },
+      {
+        "name": "Collaudo browser P01.5C",
+        "conclusion": "success"
+      },
+      {
+        "name": "Contratti osservativi P02.2",
+        "conclusion": "success"
+      },
+      {
+        "name": "Differenziale browser P02.2 e baseline payload",
+        "conclusion": "success"
+      },
+      {
+        "name": "Contratti alimentazione e salute P02.3",
+        "conclusion": "success"
+      },
+      {
+        "name": "Differenziale P02.3 e retry osservazioni",
+        "conclusion": "success"
+      },
+      {
+        "name": "Contratti demografia e migrazioni P02.4A",
+        "conclusion": "success"
+      },
+      {
+        "name": "Differenziale P02.4A e migrazioni",
+        "conclusion": "success"
+      },
+      {
+        "name": "Contratti lavoro morale e abilità P02.4B",
+        "conclusion": "success"
+      },
+      {
+        "name": "Differenziale P02.4B e retry osservazioni",
+        "conclusion": "success"
+      },
+      {
+        "name": "Contratti protezione combustibile e scorte P02.4C",
+        "conclusion": "success"
+      },
+      {
+        "name": "Differenziale P02.4C e retry osservazioni",
+        "conclusion": "success"
+      },
+      {
+        "name": "PERF-01 contratti e prova controllata 818 albe",
+        "conclusion": "success"
+      },
+      {
+        "name": "PERF-01 confine e retry IndexedDB",
+        "conclusion": "success"
+      },
+      {
+        "name": "P02.5 copertura proiezioni e identita storiche",
+        "conclusion": "success"
+      },
+      {
+        "name": "P02.5 differenziale browser e reload IndexedDB",
+        "conclusion": "success"
+      },
+      {
+        "name": "P03.2A produttori contabilità e differenziale VM",
+        "conclusion": "success"
+      },
+      {
+        "name": "P03.2A differenziale browser e retry IndexedDB",
+        "conclusion": "success"
+      },
+      {
+        "name": "P03.2B patrimonio fisico e differenziale VM",
+        "conclusion": "success"
+      },
+      {
+        "name": "P03.2B differenziale P03.2A e transazioni IndexedDB",
+        "conclusion": "success"
+      },
+      {
+        "name": "P03.3 default, manutenzione, cause e differenziale VM",
+        "conclusion": "success"
+      },
+      {
+        "name": "P03.3 direttive e transazioni IndexedDB",
+        "conclusion": "success"
+      },
+      {
+        "name": "P03.4 lettori, territorialità e differenziale VM",
+        "conclusion": "success"
+      },
+      {
+        "name": "P03.4 interfaccia, navigazione e differenziale IndexedDB",
+        "conclusion": "success"
+      },
+      {
+        "name": "P04.2 proiezioni Comunità e differenziale VM",
+        "conclusion": "success"
+      },
+      {
+        "name": "P04.2 integrazione browser mirata",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/upload-artifact@v4",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/setup-node@v4",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/setup-python@v5",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/checkout@v4",
+        "conclusion": "success"
+      },
+      {
+        "name": "Complete job",
+        "conclusion": "success"
+      }
+    ],
+    "logEvidence": [
+      "2026-12-06T23:25:38.7020454Z   \"drift_errors\": [],",
+      "2026-12-06T23:25:38.7021065Z   \"scan_errors\": [],",
+      "2026-12-06T23:25:38.7033699Z Unresolved command fragments: 0",
+      "2026-12-06T23:25:38.8008652Z PASS 285 3912388 1049381876dd2767514c4da4f0017a59808b92c008ba489ed28ee4bf4af6d8d2",
+      "2026-12-06T23:25:39.5935188Z PASS 285 3912388 1049381876dd2767514c4da4f0017a59808b92c008ba489ed28ee4bf4af6d8d2",
+      "2026-12-06T23:29:40.2482430Z PERF01_VM_SAMPLE unlimited {\"day\":818,\"pop\":39,\"rawBytes\":6914191,\"registerBytes\":{\"samples\":2,\"nutritionHealth\":427235,\"workLife\":2682258,\"protectionStock\":3239040,\"demography\":194362},\"stringifyMs\":33.412213000000335,\"parseMs\":28.792307599999184,\"cloneMs\":72.5074340000021,\"days\":{\"workLife\":817,\"protectionStock\":817,\"demography\":817},\"nutritionDays\":817,\"projectedHash\":\"b4b4ace5b1631a40b1658f9cc3b8cfa613a53a51d87d664ba5b4a66673a11d1e\",\"producerMs\":13704.83722000006}",
+      "2026-12-06T23:30:17.7959913Z PERF01_VM_SAMPLE limited {\"day\":818,\"pop\":39,\"rawBytes\":3415094,\"registerBytes\":{\"samples\":2,\"protectionStock\":1589422,\"nutritionHealth\":190399,\"workLife\":1177473,\"demography\":85702},\"stringifyMs\":14.244044000000576,\"parseMs\":12.437846000003628,\"cloneMs\":34.79309939999657,\"days\":{\"workLife\":360,\"protectionStock\":360,\"demography\":360},\"nutritionDays\":360,\"projectedHash\":\"b4b4ace5b1631a40b1658f9cc3b8cfa613a53a51d87d664ba5b4a66673a11d1e\",\"producerMs\":13361.629769000021}",
+      "2026-12-06T23:30:17.7966719Z PASS 360 retained daily rows at dawn 818",
+      "2026-12-06T23:30:22.0293684Z PASS failed commit leaves live window, authoritative raw and day unchanged",
+      "2026-12-06T23:32:03.1958383Z P04_2_VM_PASS 17",
+      "2026-12-06T23:32:03.9758864Z P04_3_VM_PASS 26",
+      "2026-12-06T23:32:04.1101595Z P04_3_POLISH_VM_PASS 11",
+      "2026-12-06T23:32:04.2847769Z P04_3_POLISH02_VM_PASS 10",
+      "2026-12-06T23:32:05.4638184Z P04_4_VM_PASS 34 TOTAL 98",
+      "2026-12-06T23:32:05.6693482Z P04_4_POLISH01_VM_PASS 18 TOTAL 116",
+      "2026-12-06T23:32:06.5743422Z P04_5_VM_PASS 35 TOTAL 151",
+      "2026-12-06T23:32:06.9611034Z P04_5_POLISH01_VM_PASS 18 TOTAL 169",
+      "2026-12-06T23:32:07.1084186Z P04_5_POLISH02_VM_PASS 15 TOTAL 184",
+      "2026-12-06T23:32:54.3361822Z P04_3_BROWSER_PASS 64",
+      "2026-12-06T23:32:54.3999600Z P04_2_SMOKE_PASS 157",
+      "2026-12-06T23:32:56.2829499Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+    ]
+  },
+  "certification": {
+    "status": "PASS_B1_ISOLATED",
+    "next": "B2 eligible, not started",
+    "limitations": [
+      "RAM seam only; no new archive in live runtime or IndexedDB",
+      "Synthetic archive measurement only",
+      "Causal identity/ordinal, history and transaction integration to be validated in B2/B3",
+      "Runtime/HTML/manifest unchanged; full L4 at D",
+      "Structured logs retained, original artifact ZIP not acquired"
+    ]
+  }
 }
