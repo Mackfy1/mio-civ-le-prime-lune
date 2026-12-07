@@ -1,7 +1,7 @@
 name: Mio Civ - UI-01 P01.2 + P01.3 + P01.4 + P01.5A + P01.5B + P01.5C
 on:
   push:
-    branches: ['candidate/ui-01']
+    branches: ['candidate/ui-01', 'candidate/ui-01-b2-build']
     paths:
       - 'ModularizzazioneFase5/**'
       - 'docs/collaudi/**'

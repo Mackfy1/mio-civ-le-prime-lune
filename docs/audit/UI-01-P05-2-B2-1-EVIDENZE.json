@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "scope": "B2.1 first producer lot, actual browser and staged authoritative IndexedDB transaction",
+  "sourceCommit": "88b077ea6a4cfeffc9cb0c795f1446c76b29a98a",
+  "assembledCommit": "7eec979d1f6b64974b5d81eb1d4a65af1712e4a7",
+  "build": {
+    "parts": 286,
+    "bytes": 3987010,
+    "sha256": "4ecd81c27d073de3c04107f07230475ba791c855c45f7fa337b3d54a7e00b1df",
+    "distBlob": "31ef0ff35d6bb5ef8ae0d5cf2be999662745fb4d"
+  },
+  "firstGate": {
+    "run": 47777678652,
+    "job": 146488760021,
+    "conclusion": "failure",
+    "cause": "new game foundation missing when devMode not yet defined at first boot"
+  },
+  "fixedGate": {
+    "run": 47778133882,
+    "job": 146490239796,
+    "attempt": 1,
+    "conclusion": "success",
+    "created": "2026-12-07T08:11:46Z",
+    "updated": "2026-12-07T08:12:58Z",
+    "steps": [
+      {
+        "name": "Set up job",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/checkout@v4",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/setup-python@v5",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/setup-node@v4",
+        "conclusion": "success"
+      },
+      {
+        "name": "Compile canonical candidate and record measured release",
+        "conclusion": "success"
+      },
+      {
+        "name": "TEST-01 registry without exclusions",
+        "conclusion": "success"
+      },
+      {
+        "name": "Install Chromium",
+        "conclusion": "success"
+      },
+      {
+        "name": "B2.1 actual producer and IndexedDB test",
+        "conclusion": "success"
+      },
+      {
+        "name": "Store compiled output on staging ref only",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/upload-artifact@v4",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/setup-node@v4",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/setup-python@v5",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/checkout@v4",
+        "conclusion": "success"
+      },
+      {
+        "name": "Complete job",
+        "conclusion": "success"
+      }
+    ],
+    "evidence": [
+      "2026-12-07T08:11:57.6047088Z P052_B21_BUILD 286 3987010 4ecd81c27d073de3c04107f07230475ba791c855c45f7fa337b3d54a7e00b1df",
+      "2026-12-07T08:11:57.9191015Z P052_A_PASS {\"catalog\":99,\"decision\":46,\"chronicle\":26,\"discovery\":27,\"whitelist\":11,\"preservation\":4,\"ordinaryGroups\":4,\"conflictsRejected\":1,\"scope\":\"pure-fixture-not-runtime\"}",
+      "2026-12-07T08:11:58.0784448Z P052_PRODUCERS_PASS {\"technologyTransitions\":18,\"careRows\":2,\"ledgerRefusal\":true,\"sourceParts\":286,\"lexicalTotals\":{\"note\":146,\"technologyDiscover\":9,\"announce\":143,\"expLog\":26,\"queueInformation\":2,\"feedWrite\":9,\"movementNotice\":4},\"scope\":\"canonical-functions-isolated-not-live-commit\"}",
+      "2026-12-07T08:11:58.2156147Z P052_RESIDUAL_PASS {\"socialPolicies\":9,\"riteChoices\":4,\"territorialCases\":7,\"nativeIdentity\":true,\"atlasScoped\":true,\"expeditionReportLink\":true,\"initialMode\":true,\"conflictQuarantine\":true,\"scope\":\"canonical-function-probes-and-fixtures-not-live-commit\"}",
+      "2026-12-07T08:11:58.3282129Z P052_FINAL_RECONCILIATION_PASS {\"seasonBoundary\":true,\"huntRecovery\":true,\"germination\":true,\"saltAcquisition\":true,\"deferredReferences\":true,\"demographyKinds\":2,\"repairCapacity\":true,\"semanticRows\":279,\"lexicalOccurrences\":339,\"scope\":\"isolated-producer-probes-and-source-dispositions-not-live-commit\"}",
+      "2026-12-07T08:11:58.8702527Z P052_B1_PASS {\"ageLimits\":[179,180,181],\"countLimit\":180,\"permanentOverCap\":220,\"legacy\":true,\"invalidSchema\":true,\"history\":true,\"conflicts\":true,\"budgetSignal\":true,\"transaction\":{\"failedWrite\":true,\"retry\":true,\"reload\":true,\"duplicateFree\":true,\"writeCount\":2,\"backend\":\"RAM async seam, canonical SaveManager\"},\"scope\":\"candidate-store-and-canonical-SaveManager-RAM-seam-not-runtime-integration\"}",
+      "2026-12-07T08:12:00.7696759Z   \"drift_errors\": [],",
+      "2026-12-07T08:12:00.7697493Z   \"scan_errors\": [],",
+      "2026-12-07T08:12:00.7762205Z Unresolved command fragments: 0",
+      "2026-12-07T08:12:49.7282048Z B2.1_BOOT {\"day\": 1, \"devMode\": null, \"memories\": {\"version\": 1, \"startedDay\": 1, \"asOfDay\": 1, \"recent\": [], \"fundamental\": [{\"id\": \"[\\\"civilization-founded\\\"]\", \"sourceRef\": \"[\\\"initialization\\\",\\\"new-game\\\"]\", \"day\": 1, \"ordinal\": 0, \"category\": \"comunita\", \"kind\": \"new-civilization\", \"eventId\": null, \"title\": \"Le prime albe\", \"text\": \"La storia della comunit\\u00e0 inizia a Terra dei Primi Fuochi.\", \"dateLabel\": \"1\\u00aa alba \\u00b7 1\\u00aa luna \\u00b7 Stagione dei germogli\", \"periodKey\": \"luna:1\", \"periodLabel\": \"1\\u00aa luna\", \"region\": {\"id\": \"r1\", \"name\": \"Terra dei Primi Fuochi\"}}], \"completeFromCreation\": true}, \"backend\": \"indexedDB\"}",
+      "2026-12-07T08:12:49.7371195Z PASS new game foundation persisted once",
+      "2026-12-07T08:12:49.7654255Z PASS legacy normalization no backfill",
+      "2026-12-07T08:12:49.7794464Z PASS portable rejects unknown schema",
+      "2026-12-07T08:12:49.8128640Z PASS canonical producer isolated and lazy record",
+      "2026-12-07T08:12:49.8639005Z PASS first preservation continuity and DEV invalidation",
+      "2026-12-07T08:12:49.8798710Z PASS DEV producer excluded",
+      "2026-12-07T08:12:49.9702970Z PASS actual registry germination setup",
+      "2026-12-07T08:12:50.1659432Z PASS failed real commit preserves live and authoritative raw",
+      "2026-12-07T08:12:50.1727399Z PASS failed candidate contains one causal memory",
+      "2026-12-07T08:12:50.2738937Z PASS retry succeeds",
+      "2026-12-07T08:12:50.2858671Z PASS retry publishes same fact once",
+      "2026-12-07T08:12:51.1012971Z PASS authoritative reload retains exact archive",
+      "2026-12-07T08:12:51.1021889Z PASS no page errors",
+      "2026-12-07T08:12:51.1701241Z P052_B21_BROWSER_PASS {\"checks\": [\"new game foundation persisted once\", \"legacy normalization no backfill\", \"portable rejects unknown schema\", \"canonical producer isolated and lazy record\", \"first preservation continuity and DEV invalidation\", \"DEV producer excluded\", \"actual registry germination setup\", \"failed real commit preserves live and authoritative raw\", \"failed candidate contains one causal memory\", \"retry succeeds\", \"retry publishes same fact once\", \"authoritative reload retains exact archive\", \"no page errors\"], \"pageErrors\": [], \"scope\": \"real browser producer and authoritative transaction, prepared prerequisites not natural progression\"}",
+      "2026-12-07T08:12:55.8903554Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+    ],
+    "artifacts": [
+      {
+        "id": 16040628546,
+        "name": "p052-b21-staging",
+        "bytes": 1292434,
+        "digest": "sha256:9734b2a90458ae809051a3bd953946777475c60f7a61c404a1595bf1a7ed025e",
+        "expires_at": "2026-12-14T08:12:54Z",
+        "zip_verified": false
+      }
+    ]
+  },
+  "status": "targeted PASS; canonical cumulative pending on staging",
+  "limitations": [
+    "prepared prerequisites, not natural progression",
+    "actual germination transaction; technology hook on private fixture, social and hunting integration not yet exercised end-to-end",
+    "native social, territorial movement, expedition, remaining ordinary/sync causal paths still B2",
+    "no new L4 or realistic measurements yet",
+    "candidate/ui-01 and main unchanged"
+  ]
+}
