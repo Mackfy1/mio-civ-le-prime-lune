@@ -61,9 +61,47 @@ def make_fixture(g,p):
 def variant(initial,mode):
     s=json.loads(json.dumps(initial));e=s['expeditions'][0];d=s['regions'][e['region']]
     if mode=='known':d['nameKnown']=True;d['discoveredName']='Valle di prova'
-    if mode=='lost':e['survivors']=0
     if mode=='dev':s['devMode']=True
     return s
+def prepare_loss(g,p,label):
+    # Controlled prior incident, executed through the real loss producer.
+    # Choose deterministic lethal salts from the existing event PRNG; no
+    # monkeypatch, direct death counter edit, synthetic census or RNG advance.
+    info=g.evaluate("""async()=>{const e=S.expeditions[0],before=DemographySeasonEngine.snapshot(),
+      previous=structuredClone(S.demographySeason),rng=structuredClone(window.b23Rng),crew=e.survivors;
+      const deathsBefore=e.eventDeaths||0,reason='contatto con animali potenzialmente aggressivi';
+      if(!Number.isSafeInteger(crew)||crew<=0||previous.lastSnapshot.total!==before.total)throw Error('loss fixture initial census');
+      const salts=[];
+      while(e.survivors>0){
+        const protection=clamp(.30*(e.departureSkill||0)/100+.22*(e.departureEquipment||0)+.07*Math.max(0,e.survivors-2),0,.54);
+        const hazard=clamp((Number(e.riskLastIndex)||0)/100,.05,1);
+        const deathChance=clamp(.13*(.5+.5*hazard)*(1-protection),0,.35);
+        let salt=1;
+        while(salt<=4096&&expeditionEventRand(e,200+salt)>=deathChance)salt++;
+        if(salt>4096)throw Error('no deterministic lethal salt in fixture');
+        const prior=e.survivors;
+        expeditionLoss(e,reason,.13,.38,salt);
+        if(e.survivors!==prior-1)throw Error('canonical loss did not occur');
+        salts.push(salt);
+      }
+      const after=DemographySeasonEngine.snapshot(),ledger=S.demographySeason,
+        events=ledger.events.slice(previous.events.length);
+      const valid=after.total===before.total-crew&&after.expeditions===before.expeditions-crew&&
+        after.camps===before.camps&&e.eventDeaths===deathsBefore+crew&&
+        ledger.deaths.journey===previous.deaths.journey+crew&&events.length===crew&&
+        events.every(x=>x.type==='journey'&&x.count===1&&x.day===S.day&&x.regionId===e.from&&
+          x.context.expeditionId===e.id&&x.context.region===e.region&&x.context.reason===reason)&&
+        ledger.lastEventIndex===previous.lastEventIndex&&JSON.stringify(ledger.lastSnapshot)===JSON.stringify(previous.lastSnapshot)&&
+        JSON.stringify(rng)===JSON.stringify(window.b23Rng);
+      if(!valid)throw Error('loss fixture causal ledger mismatch');
+      if(!await saveAsync(true))throw Error('loss fixture save');
+      return {crew,expeditionId:e.id,day:S.day,before:before.total,after:after.total,salts,events,
+        journeyDeaths:ledger.deaths.journey,unknownIncrease:ledger.unknownIncrease,unknownDecrease:ledger.unknownDecrease,
+        rngExact:JSON.stringify(rng)===JSON.stringify(window.b23Rng)};
+    }""")
+    print('P052_B23A_FIX01_LOSS '+json.dumps({'build':label,**info}),flush=True)
+    check(label+' canonical loss fixture persisted with exact causal ledger',exact(snapshot(g,p)) and info['before']-info['after']==info['crew'] and info['rngExact'])
+    return info
 def tick(g,p):
     day=g.evaluate('S.day')
     g.evaluate('async()=>await tickAsync()')
@@ -87,12 +125,27 @@ with sync_playwright() as pw:
     for mode in ['new-name','known','lost','dev']:
         start=variant(initial,mode)
         reset(bg,start);reset(cg,start)
+        loss=None
+        if mode=='lost':
+            lb=prepare_loss(bg,bp,'baseline');lc=prepare_loss(cg,cp,'candidate')
+            check('identical canonical loss preparation',lb==lc)
+            loss=lc
         before_b=snapshot(bg,bp);before_c=snapshot(cg,cp)
         check(mode+' identical initial live/raw/authority/RNG',exact(before_b) and exact(before_c) and before_b['live']==before_c['live'] and before_b['rng']==before_c['rng'])
         b=tick(bg,bp);c=tick(cg,cp)
         bs=json.loads(b['live']);cs=json.loads(c['live'])
         check(mode+' actual expedition resolved with report and feed',not bs['expeditions'] and not cs['expeditions'] and len(cs['expeditionReports'])==1 and any(x['id']==cs['expeditionReports'][0]['feedId'] and x['expeditionData']==cs['expeditionReports'][0]['data'] for x in cs['feed']))
         check(mode+' differential all operational fields and RNG',operational(bs)==operational(cs) and b['rng']==c['rng'])
+        if loss:
+            for label,state in [('baseline',bs),('candidate',cs)]:
+                ledger=state['demographySeason'];report=state['expeditionReports'][0]['data']
+                events=[x for x in ledger['events'] if x['type']=='journey' and x['context'].get('expeditionId')==loss['expeditionId']]
+                check(label+' lost expedition canonically reconciled without unknown deaths',
+                      events==loss['events'] and ledger['deaths']['journey']==loss['journeyDeaths'] and
+                      ledger['unknownIncrease']==loss['unknownIncrease']==0 and ledger['unknownDecrease']==loss['unknownDecrease']==0 and
+                      ledger['lastEventIndex']==len(ledger['events']) and ledger['lastSnapshot']['total']==ledger['endingPopulation'] and
+                      report['crew']==loss['crew'] and report['survivors']==0 and report['eventDeaths']==loss['crew'] and
+                      not report['discoveries'] and not report['knowledgeChanges'] and not report['newFauna'] and not report['newTracks'])
         memories=expedition_memories(cs)
         expected=1 if mode=='new-name' else 0
         check(mode+' expected memory count',len(memories)==expected and not expedition_memories(bs))
