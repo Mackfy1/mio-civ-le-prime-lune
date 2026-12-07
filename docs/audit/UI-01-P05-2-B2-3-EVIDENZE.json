@@ -1,0 +1,531 @@
+{
+  "scope": "B2.3 integrated, controlled fixtures, not natural campaign or sync compatibility",
+  "run": 47946008556,
+  "source": "fee03e3b1767a78d3dbdb6549b0fc97e082ba488",
+  "release": "fee03e3b1767a78d3dbdb6549b0fc97e082ba488",
+  "html": "dist/MioCiv_UI01_P05_2_B2_3_A_CANDIDATO.html",
+  "sha256": "d6eab497cb393fa8318f8fe74658672b40fcbdd9226f9524cb98006567fec563",
+  "bytes": 3992786,
+  "parts": 286,
+  "jobs": [
+    {
+      "id": 147071531923,
+      "name": "assemble",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Compile canonical candidate and record measured release",
+          "conclusion": "success"
+        },
+        {
+          "name": "FIX-03 fixture contract and reconciled VM gates",
+          "conclusion": "success"
+        },
+        {
+          "name": "TEST-01 registry without exclusions",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install Chromium",
+          "conclusion": "success"
+        },
+        {
+          "name": "B2.1 actual producer and IndexedDB test",
+          "conclusion": "success"
+        },
+        {
+          "name": "SAVE-01 NR.03 GATE-01 presentation purity",
+          "conclusion": "success"
+        },
+        {
+          "name": "B2.2 social native and registry transactions",
+          "conclusion": "success"
+        },
+        {
+          "name": "B2.3-A ordinary expedition producer and authoritative transaction",
+          "conclusion": "success"
+        },
+        {
+          "name": "Store compiled output on staging ref only",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 147073444023,
+      "name": "classifier / classifier",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verifica SHA del classificatore",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Classificatore puro e catalogo reale",
+          "conclusion": "success"
+        },
+        {
+          "name": "Riconciliazione produttori canonici e inventario lessicale",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Riconciliazione residui sociali territoriali nativi e spedizioni",
+          "conclusion": "success"
+        },
+        {
+          "name": "FINAL-RECONCILIATION-01 A-F01-F05",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build strict della release corrente",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Identita runtime base storica e build strict",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 147073630126,
+      "name": "cumulative / p01-2",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verifica SHA del collaudo",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Registro TEST-01 (nessuna esclusione)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Integrita e riproducibilita",
+          "conclusion": "success"
+        },
+        {
+          "name": "Contratti e test mirati",
+          "conclusion": "success"
+        },
+        {
+          "name": "Installa Chromium Playwright",
+          "conclusion": "success"
+        },
+        {
+          "name": "Collaudo browser P01.2",
+          "conclusion": "success"
+        },
+        {
+          "name": "Collaudo browser P01.3",
+          "conclusion": "success"
+        },
+        {
+          "name": "Collaudo browser P01.4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Collaudo browser P01.5A",
+          "conclusion": "success"
+        },
+        {
+          "name": "Collaudo browser P01.5B",
+          "conclusion": "success"
+        },
+        {
+          "name": "Collaudo browser P01.5C",
+          "conclusion": "success"
+        },
+        {
+          "name": "Contratti osservativi P02.2",
+          "conclusion": "success"
+        },
+        {
+          "name": "Differenziale browser P02.2 e baseline payload",
+          "conclusion": "success"
+        },
+        {
+          "name": "Contratti alimentazione e salute P02.3",
+          "conclusion": "success"
+        },
+        {
+          "name": "Differenziale P02.3 e retry osservazioni",
+          "conclusion": "success"
+        },
+        {
+          "name": "Contratti demografia e migrazioni P02.4A",
+          "conclusion": "success"
+        },
+        {
+          "name": "Differenziale P02.4A e migrazioni",
+          "conclusion": "success"
+        },
+        {
+          "name": "Contratti lavoro morale e abilità P02.4B",
+          "conclusion": "success"
+        },
+        {
+          "name": "Differenziale P02.4B e retry osservazioni",
+          "conclusion": "success"
+        },
+        {
+          "name": "Contratti protezione combustibile e scorte P02.4C",
+          "conclusion": "success"
+        },
+        {
+          "name": "Differenziale P02.4C e retry osservazioni",
+          "conclusion": "success"
+        },
+        {
+          "name": "PERF-01 contratti e prova controllata 818 albe",
+          "conclusion": "success"
+        },
+        {
+          "name": "PERF-01 confine e retry IndexedDB",
+          "conclusion": "success"
+        },
+        {
+          "name": "P02.5 copertura proiezioni e identita storiche",
+          "conclusion": "success"
+        },
+        {
+          "name": "P02.5 differenziale browser e reload IndexedDB",
+          "conclusion": "success"
+        },
+        {
+          "name": "P03.2A produttori contabilità e differenziale VM",
+          "conclusion": "success"
+        },
+        {
+          "name": "P03.2A differenziale browser e retry IndexedDB",
+          "conclusion": "success"
+        },
+        {
+          "name": "P03.2B patrimonio fisico e differenziale VM",
+          "conclusion": "success"
+        },
+        {
+          "name": "P03.2B differenziale P03.2A e transazioni IndexedDB",
+          "conclusion": "success"
+        },
+        {
+          "name": "P03.3 default, manutenzione, cause e differenziale VM",
+          "conclusion": "success"
+        },
+        {
+          "name": "P03.3 direttive e transazioni IndexedDB",
+          "conclusion": "success"
+        },
+        {
+          "name": "P03.4 lettori, territorialità e differenziale VM",
+          "conclusion": "success"
+        },
+        {
+          "name": "P03.4 interfaccia, navigazione e differenziale IndexedDB",
+          "conclusion": "success"
+        },
+        {
+          "name": "P04.2 proiezioni Comunità e differenziale VM",
+          "conclusion": "success"
+        },
+        {
+          "name": "P04.2 integrazione browser mirata",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16117158593,
+      "name": "ui01-p01-2-evidenze",
+      "size": 1388974,
+      "digest": "sha256:a58566225f766461c99fab42f00a3f9d88427508572e064a56bc00671588d35c",
+      "expired": false,
+      "expires_at": "2026-12-14T23:46:36Z"
+    },
+    {
+      "id": 16116966287,
+      "name": "p052-producers-inventory",
+      "size": 2242,
+      "digest": "sha256:1208d9c1440e14c8818e755d544e8753ae8d9025e6394498d90d700115c8ec5b",
+      "expired": false,
+      "expires_at": "2026-12-14T23:40:10Z"
+    },
+    {
+      "id": 16115434440,
+      "name": "p052-b21-staging",
+      "size": 1296240,
+      "digest": "sha256:f0802f13933d4a8464295583ef10a1ca1d3a7a1a179ce4c79f25523e4f35082f",
+      "expired": false,
+      "expires_at": "2026-12-14T23:39:56Z"
+    }
+  ],
+  "browser": {
+    "checks": [
+      "actual ordinary departure no new memory",
+      "departure authoritative exact",
+      "new-name identical initial live/raw/authority/RNG",
+      "new-name actual expedition resolved with report and feed",
+      "new-name differential all operational fields and RNG",
+      "new-name expected memory count",
+      "new-name all other archive fields exact",
+      "actual report fact identity, date and known name",
+      "known identical initial live/raw/authority/RNG",
+      "known actual expedition resolved with report and feed",
+      "known differential all operational fields and RNG",
+      "known expected memory count",
+      "known all other archive fields exact",
+      "baseline canonical loss fixture persisted with exact causal ledger",
+      "candidate canonical loss fixture persisted with exact causal ledger",
+      "identical canonical loss preparation",
+      "lost identical initial live/raw/authority/RNG",
+      "lost actual expedition resolved with report and feed",
+      "lost differential all operational fields and RNG",
+      "baseline lost expedition canonically reconciled without unknown deaths",
+      "candidate lost expedition canonically reconciled without unknown deaths",
+      "lost expected memory count",
+      "lost all other archive fields exact",
+      "dev identical initial live/raw/authority/RNG",
+      "dev actual expedition resolved with report and feed",
+      "dev differential all operational fields and RNG",
+      "dev expected memory count",
+      "dev all other archive fields exact",
+      "two actual returns same dawn one new fact",
+      "simultaneous return differential",
+      "THEMATIC immediate identical prepared state",
+      "THEMATIC immediate real outcome and zero narrative memories",
+      "THEMATIC immediate exact full live raw authority RNG parity",
+      "THEMATIC queued identical prepared state",
+      "THEMATIC queued real outcome and zero narrative memories",
+      "THEMATIC queued exact full live raw authority RNG parity",
+      "THEMATIC legacy identical prepared state",
+      "THEMATIC legacy real outcome and zero narrative memories",
+      "THEMATIC legacy exact full live raw authority RNG parity",
+      "THEMATIC reunion identical prepared state",
+      "THEMATIC reunion real outcome and zero narrative memories",
+      "THEMATIC reunion exact full live raw authority RNG parity",
+      "THEMATIC reunion-lost identical prepared state",
+      "THEMATIC reunion-lost real outcome and zero narrative memories",
+      "THEMATIC reunion-lost exact full live raw authority RNG parity",
+      "THEMATIC carrier identical prepared state",
+      "THEMATIC carrier real outcome and zero narrative memories",
+      "THEMATIC carrier exact full live raw authority RNG parity",
+      "THEMATIC failed tick live raw authority RNG exact",
+      "THEMATIC exact emergency and zero memories",
+      "THEMATIC retry succeeds",
+      "THEMATIC retry exact and no RNG draw",
+      "THEMATIC reload exact archive",
+      "baseline failed authoritative tick preserves full live/raw/authority",
+      "baseline retry succeeds",
+      "baseline retry exact candidate and no new draw",
+      "baseline reload exact archive",
+      "candidate failed authoritative tick preserves full live/raw/authority",
+      "failed candidate contains exact successful memory and operational state",
+      "candidate retry succeeds",
+      "candidate retry exact candidate and no new draw",
+      "candidate reload exact archive",
+      "failed tick RNG exact in both builds",
+      "no uncaught page errors"
+    ],
+    "pageErrors": [],
+    "scope": "actual ordinary and special return producers, controlled last-step and legacy fixtures, tickAsync; not natural campaign or sync compatibility"
+  },
+  "thematic": {
+    "scenarios": 6,
+    "rollback": true,
+    "retry": true,
+    "reload": true,
+    "checks": [
+      "THEMATIC immediate identical prepared state",
+      "THEMATIC immediate real outcome and zero narrative memories",
+      "THEMATIC immediate exact full live raw authority RNG parity",
+      "THEMATIC queued identical prepared state",
+      "THEMATIC queued real outcome and zero narrative memories",
+      "THEMATIC queued exact full live raw authority RNG parity",
+      "THEMATIC legacy identical prepared state",
+      "THEMATIC legacy real outcome and zero narrative memories",
+      "THEMATIC legacy exact full live raw authority RNG parity",
+      "THEMATIC reunion identical prepared state",
+      "THEMATIC reunion real outcome and zero narrative memories",
+      "THEMATIC reunion exact full live raw authority RNG parity",
+      "THEMATIC reunion-lost identical prepared state",
+      "THEMATIC reunion-lost real outcome and zero narrative memories",
+      "THEMATIC reunion-lost exact full live raw authority RNG parity",
+      "THEMATIC carrier identical prepared state",
+      "THEMATIC carrier real outcome and zero narrative memories",
+      "THEMATIC carrier exact full live raw authority RNG parity",
+      "THEMATIC failed tick live raw authority RNG exact",
+      "THEMATIC exact emergency and zero memories",
+      "THEMATIC retry succeeds",
+      "THEMATIC retry exact and no RNG draw",
+      "THEMATIC reload exact archive"
+    ]
+  },
+  "targeted": [
+    "2026-12-07T23:36:50.8046745Z P052_B21_BUILD 286 3992786 d6eab497cb393fa8318f8fe74658672b40fcbdd9226f9524cb98006567fec563",
+    "2026-12-07T23:36:51.3100963Z P052_SIMPLIFICATION_CLASSIFIER_PASS {\"settlementCases\":24,\"initialCivilizationPreserved\":true,\"expeditionRecentPreserved\":true}",
+    "2026-12-07T23:36:51.3108049Z P052_A_PASS {\"catalog\":99,\"decision\":46,\"chronicle\":26,\"discovery\":27,\"whitelist\":11,\"preservation\":4,\"ordinaryGroups\":4,\"conflictsRejected\":1,\"scope\":\"pure-fixture-not-runtime\"}",
+    "2026-12-07T23:36:51.5242027Z P052_B23A_RESIDUAL_PASS {\"levelOnly\":true,\"staleKnowledgeRejected\":true,\"fauna\":true,\"tracks\":true,\"abandonedRejected\":true,\"duplicateIdentityRejected\":true}",
+    "2026-12-07T23:36:51.5273317Z P052_RESIDUAL_PASS {\"socialPolicies\":9,\"riteChoices\":4,\"territorialCases\":7,\"nativeIdentity\":true,\"atlasScoped\":true,\"expeditionReportLink\":true,\"initialMode\":true,\"conflictQuarantine\":true,\"scope\":\"canonical-function-probes-and-fixtures-not-live-commit\"}",
+    "2026-12-07T23:36:51.6159623Z P052_SIMPLIFICATION_STORE_PASS {\"newSettlementMemories\":0,\"historicalRecordsPreserved\":true,\"origins\":4,\"archiveAfter1000\":true}",
+    "2026-12-07T23:36:51.9241012Z P052_B1_PASS {\"ageLimits\":[179,180,181],\"countLimit\":180,\"permanentOverCap\":220,\"legacy\":true,\"invalidSchema\":true,\"history\":true,\"conflicts\":true,\"budgetSignal\":true,\"transaction\":{\"failedWrite\":true,\"retry\":true,\"reload\":true,\"duplicateFree\":true,\"writeCount\":2,\"backend\":\"RAM async seam, canonical SaveManager\"},\"scope\":\"candidate-store-and-canonical-SaveManager-RAM-seam-not-runtime-integration\"}",
+    "2026-12-07T23:38:10.1490665Z P052_B21_BROWSER_PASS {\"checks\": [\"new game foundation persisted once\", \"legacy normalization no backfill\", \"portable rejects unknown schema\", \"canonical producer isolated and lazy record\", \"first preservation continuity and DEV invalidation\", \"DEV producer excluded\", \"actual registry germination setup\", \"failed real commit preserves live and authoritative raw\", \"failed candidate contains one causal memory\", \"retry succeeds\", \"retry publishes same fact once\", \"authoritative reload retains exact archive\", \"no page errors\"], \"pageErrors\": [], \"scope\": \"real browser producer and authoritative transaction, prepared prerequisites not natural progression\"}",
+    "2026-12-07T23:39:09.0365488Z NR03_SUMMARY {\"expected\": 96, \"executed\": 96, \"pass\": 79, \"fail\": 17, \"errors\": 0, \"functionalControls\": [{\"build\": \"B2.1\", \"result\": null, \"liveDiff\": {\"count\": 10, \"paths\": [\"/feed/0\", \"/feed/1\", \"/iteration\", \"/pending/eventId\", \"/pending/institutionId\", \"/social/formative/institution\", \"/social/institution\", \"/social/memory/0\", \"/social/philosophy/authority\", \"/social/philosophyScores/authority\"], \"samples\": [{\"path\": \"/feed/0\", \"before\": \"<missing>\", \"after\": {\"type\": \"dict\", \"length\": 7}}, {\"path\": \"/feed/1\", \"before\": \"<missing>\", \"after\": {\"type\": \"dict\", \"length\": 7}}, {\"path\": \"/iteration\", \"before\": 0, \"after\": 2}, {\"path\": \"/pending/eventId\", \"before\": \"first-voice\", \"after\": \"institution-selection\"}, {\"path\": \"/pending/institutionId\", \"before\": \"<missing>\", \"after\": \"chief\"}, {\"path\": \"/social/formative/institution\", \"before\": false, \"after\": true}, {\"path\": \"/social/institution\", \"before\": null, \"after\": {\"type\": \"dict\", \"length\": 13}}, {\"path\": \"/social/memory/0\", \"before\": \"<missing>\", \"after\": {\"type\": \"dict\", \"length\": 3}}, {\"path\": \"/social/philosophy/authority\", \"before\": null, \"after\": \"accentrato\"}, {\"path\": \"/social/philosophyScores/authority\", \"before\": 0, \"after\": 3}]}, \"rawChanged\": true, \"authorityExact\": true, \"liveExact\": true, \"institution\": \"chief\", \"pending\": \"institution-selection\", \"pass\": true}, {\"build\": \"B2.2\", \"result\": null, \"liveDiff\": {\"count\": 12, \"paths\": [\"/feed/0\", \"/feed/1\", \"/iteration\", \"/narrativeMemories/asOfDay\", \"/narrativeMemories/fundamental/0\", \"/pending/eventId\", \"/pending/institutionId\", \"/social/formative/institution\", \"/social/institution\", \"/social/memory/0\", \"/social/philosophy/authority\", \"/social/philosophyScores/authority\"], \"samples\": [{\"path\": \"/feed/0\", \"before\": \"<missing>\", \"after\": {\"type\": \"dict\", \"length\": 7}}, {\"path\": \"/feed/1\", \"before\": \"<missing>\", \"after\": {\"type\": \"dict\", \"length\": 7}}, {\"path\": \"/iteration\", \"before\": 0, \"after\": 2}, {\"path\": \"/narrativeMemories/asOfDay\", \"before\": 1, \"after\": 12}, {\"path\": \"/narrativeMemories/fundamental/0\", \"before\": \"<missing>\", \"after\": {\"type\": \"dict\", \"length\": 13}}, {\"path\": \"/pending/eventId\", \"before\": \"first-voice\", \"after\": \"institution-selection\"}, {\"path\": \"/pending/institutionId\", \"before\": \"<missing>\", \"after\": \"chief\"}, {\"path\": \"/social/formative/institution\", \"before\": false, \"after\": true}, {\"path\": \"/social/institution\", \"before\": null, \"after\": {\"type\": \"dict\", \"length\": 13}}, {\"path\": \"/social/memory/0\", \"before\": \"<missing>\", \"after\": {\"type\": \"dict\", \"length\": 3}}, {\"path\": \"/social/philosophy/authority\", \"before\": null, \"after\": \"accentrato\"}, {\"path\": \"/social/philosophyScores/authority\", \"before\": 0, \"after\": 3}]}, \"rawChanged\": true, \"authorityExact\": true, \"liveExact\": true, \"institution\": \"chief\", \"pending\": \"institution-selection\", \"pass\": true}], \"pageErrors\": []}",
+    "2026-12-07T23:39:09.0376802Z NR04_PURITY_PASS baseline 31/48 (17 historic negatives), candidate 48/48, 96/96 candidate invocations",
+    "2026-12-07T23:39:36.9794760Z NR06_FINAL_ALIGN_PASS {\"builds\": 2, \"retry\": \"exact canonical prepared bytes\", \"legacy\": \"exact full-state migration\", \"registry\": \"pending and ledger exact\", \"runtimeChanges\": false}",
+    "2026-12-07T23:39:37.0607652Z P052_B22_BROWSER_PASS {\"checks\": [\"legacy prepared fixture\", \"candidate identical initial fixture\", \"installed worlds and regional definitions identical\", \"successful native differential identical complete register\", \"first-voice classified chief\", \"first-voice chief installed worlds coherent\", \"first-voice chief live/raw/RNG parity\", \"first-voice chief archive equals authoritative raw\", \"native consecutive decision preserved\", \"institution-selection classified forza\", \"institution-selection forza installed worlds coherent\", \"institution-selection forza live/raw/RNG parity\", \"institution-selection forza archive equals authoritative raw\", \"first-pact classified sostegno_giovani\", \"first-pact sostegno_giovani installed worlds coherent\", \"first-pact sostegno_giovani live/raw/RNG parity\", \"first-pact sostegno_giovani archive equals authoritative raw\", \"first food right really applied\", \"beyond-visible classified spiriti\", \"beyond-visible spiriti installed worlds coherent\", \"beyond-visible spiriti live/raw/RNG parity\", \"beyond-visible spiriti archive equals authoritative raw\", \"one-and-many classified reciprocita\", \"one-and-many reciprocita installed worlds coherent\", \"one-and-many reciprocita live/raw/RNG parity\", \"one-and-many reciprocita archive equals authoritative raw\", \"hunter precedence remains canonical\", \"the-way-of-force classified misura\", \"the-way-of-force misura installed worlds coherent\", \"the-way-of-force misura live/raw/RNG parity\", \"the-way-of-force misura archive equals authoritative raw\", \"beyond-our-borders classified prudenza\", \"beyond-our-borders prudenza installed worlds coherent\", \"beyond-our-borders prudenza live/raw/RNG parity\", \"beyond-our-borders prudenza archive equals authoritative raw\", \"weight-of-traditions classified custodire\", \"weight-of-traditions custodire installed worlds coherent\", \"weight-of-traditions custodire live/raw/RNG parity\", \"weight-of-traditions custodire archive equals authoritative raw\", \"native repeated no-op does not add memory\", \"registry alias rejects existing institution without duplicate\", \"actual registry institution success\", \"native and registry same semantic identity and story\", \"registry real primo-patto\", \"registry real origine-sacro\", \"registry real primo-rito\", \"registry real uno-molti\", \"registry archive exact raw\", \"symbolic belief thematic only\", \"open first pact not permanent\", \"open collective choice not permanent\", \"native missing context cannot attest effect\", \"DEV native decision excluded\", \"rollback baseline and candidate identical prepared states and worlds\", \"historical rollback impurity reproduced\", \"candidate presentation before native rollback is pure\", \"failed native save leaves live and authoritative raw unchanged\", \"failed native write actually attempted once and recovery matches attempted bytes\", \"failed native write preserves actual IndexedDB bytes and RNG\", \"failed native candidate contains institution and one memory\", \"NR06 diagnostic acquired both builds without errors\", \"NR06 retry preparation probes acquired both builds\", \"NR06 actual retry matches canonical preparation\", \"NR06 retry diff confined to speed and metrics\", \"NR06 preparation is isolated and idempotent\", \"NR06 preparation and retry preserve RNG\", \"NR06 actual registry pending survives reload on both builds\", \"retry native decision succeeds\", \"retry publishes exact staged archive once\", \"B2.1 FINAL ALIGN exact prepared retry bytes\", \"B2.1 FINAL ALIGN only canonical metric row added\", \"B2.1 FINAL ALIGN next decision preserved by retry\", \"B2.1 FINAL ALIGN exact legacy migration at reload\", \"B2.1 FINAL ALIGN legacy settle without arbitrary effect\", \"B2.2 FINAL ALIGN exact prepared retry bytes\", \"B2.2 FINAL ALIGN only canonical metric row added\", \"B2.2 FINAL ALIGN next decision preserved by retry\", \"B2.2 FINAL ALIGN exact legacy migration at reload\", \"B2.2 FINAL ALIGN legacy settle without arbitrary effect\", \"native IndexedDB reload world coherent\", \"native IndexedDB reload preserves exact history and historical pending\", \"B2.1 FINAL ALIGN registry full-state reload boundary\", \"B2.2 FINAL ALIGN registry full-state reload boundary\", \"no page errors\"], \"pageErrors\": [], \"scope\": \"actual native and registry controllers, prepared legacy pending, B2.1 baseline parity, authoritative retry/reload; not natural trigger reachability\"}",
+    "2026-12-07T23:39:40.6873180Z P052_B23A_DIFFERENTIAL {\"mode\": \"new-name\", \"memoryCount\": 1, \"rng\": {\"seed\": 19, \"calls\": 0}, \"day\": 11, \"report\": \"f11-6\"}",
+    "2026-12-07T23:39:41.4996908Z P052_B23A_DIFFERENTIAL {\"mode\": \"known\", \"memoryCount\": 0, \"rng\": {\"seed\": 19, \"calls\": 0}, \"day\": 11, \"report\": \"f11-6\"}",
+    "2026-12-07T23:39:42.0676621Z P052_B23A_FIX01_LOSS {\"build\": \"baseline\", \"crew\": 3, \"expeditionId\": \"e10-1\", \"day\": 10, \"before\": 40, \"after\": 37, \"salts\": [49, 49, 49], \"events\": [{\"day\": 10, \"type\": \"journey\", \"count\": 1, \"regionId\": \"r1\", \"context\": {\"expeditionId\": \"e10-1\", \"region\": \"r2\", \"reason\": \"contatto con animali potenzialmente aggressivi\"}}, {\"day\": 10, \"type\": \"journey\", \"count\": 1, \"regionId\": \"r1\", \"context\": {\"expeditionId\": \"e10-1\", \"region\": \"r2\", \"reason\": \"contatto con animali potenzialmente aggressivi\"}}, {\"day\": 10, \"type\": \"journey\", \"count\": 1, \"regionId\": \"r1\", \"context\": {\"expeditionId\": \"e10-1\", \"region\": \"r2\", \"reason\": \"contatto con animali potenzialmente aggressivi\"}}], \"journeyDeaths\": 3, \"unknownIncrease\": 0, \"unknownDecrease\": 0, \"rngExact\": true}",
+    "2026-12-07T23:39:42.1473203Z P052_B23A_FIX01_LOSS {\"build\": \"candidate\", \"crew\": 3, \"expeditionId\": \"e10-1\", \"day\": 10, \"before\": 40, \"after\": 37, \"salts\": [49, 49, 49], \"events\": [{\"day\": 10, \"type\": \"journey\", \"count\": 1, \"regionId\": \"r1\", \"context\": {\"expeditionId\": \"e10-1\", \"region\": \"r2\", \"reason\": \"contatto con animali potenzialmente aggressivi\"}}, {\"day\": 10, \"type\": \"journey\", \"count\": 1, \"regionId\": \"r1\", \"context\": {\"expeditionId\": \"e10-1\", \"region\": \"r2\", \"reason\": \"contatto con animali potenzialmente aggressivi\"}}, {\"day\": 10, \"type\": \"journey\", \"count\": 1, \"regionId\": \"r1\", \"context\": {\"expeditionId\": \"e10-1\", \"region\": \"r2\", \"reason\": \"contatto con animali potenzialmente aggressivi\"}}], \"journeyDeaths\": 3, \"unknownIncrease\": 0, \"unknownDecrease\": 0, \"rngExact\": true}",
+    "2026-12-07T23:39:42.6175584Z P052_B23A_DIFFERENTIAL {\"mode\": \"lost\", \"memoryCount\": 0, \"rng\": {\"seed\": 19, \"calls\": 0}, \"day\": 11, \"report\": \"f11-6\"}",
+    "2026-12-07T23:39:43.5306105Z P052_B23A_DIFFERENTIAL {\"mode\": \"dev\", \"memoryCount\": 0, \"rng\": {\"seed\": 19, \"calls\": 0}, \"day\": 11, \"report\": \"f11-6\"}",
+    "2026-12-07T23:39:45.7724545Z P052_B23D_THEMATIC {\"mode\": \"immediate\", \"oldPopulation\": 3, \"destinationPopulation\": 0, \"knowledgeLevel\": 1, \"reports\": 1, \"newMemories\": 0, \"unknownDecrease\": 0}",
+    "2026-12-07T23:39:46.7704339Z P052_B23D_THEMATIC {\"mode\": \"queued\", \"oldPopulation\": 3, \"destinationPopulation\": 0, \"knowledgeLevel\": 1, \"reports\": 1, \"newMemories\": 0, \"unknownDecrease\": 0}",
+    "2026-12-07T23:39:47.8935452Z P052_B23D_THEMATIC {\"mode\": \"legacy\", \"oldPopulation\": 3, \"destinationPopulation\": 0, \"knowledgeLevel\": 1, \"reports\": 1, \"newMemories\": 0, \"unknownDecrease\": 0}",
+    "2026-12-07T23:39:48.8674332Z P052_B23D_THEMATIC {\"mode\": \"reunion\", \"oldPopulation\": 0, \"destinationPopulation\": 3, \"knowledgeLevel\": 1, \"reports\": 1, \"newMemories\": 0, \"unknownDecrease\": 0}",
+    "2026-12-07T23:39:49.9148836Z P052_B23D_THEMATIC {\"mode\": \"reunion-lost\", \"oldPopulation\": 0, \"destinationPopulation\": 0, \"knowledgeLevel\": 0, \"reports\": 1, \"newMemories\": 0, \"unknownDecrease\": 0}",
+    "2026-12-07T23:39:51.0094988Z P052_B23D_THEMATIC {\"mode\": \"carrier\", \"oldPopulation\": 3, \"destinationPopulation\": 0, \"knowledgeLevel\": 0, \"reports\": 0, \"newMemories\": 0, \"unknownDecrease\": 0}",
+    "2026-12-07T23:39:52.4550564Z P052_B23D_THEMATIC_PASS {\"scenarios\": 6, \"rollback\": true, \"retry\": true, \"reload\": true, \"checks\": [\"THEMATIC immediate identical prepared state\", \"THEMATIC immediate real outcome and zero narrative memories\", \"THEMATIC immediate exact full live raw authority RNG parity\", \"THEMATIC queued identical prepared state\", \"THEMATIC queued real outcome and zero narrative memories\", \"THEMATIC queued exact full live raw authority RNG parity\", \"THEMATIC legacy identical prepared state\", \"THEMATIC legacy real outcome and zero narrative memories\", \"THEMATIC legacy exact full live raw authority RNG parity\", \"THEMATIC reunion identical prepared state\", \"THEMATIC reunion real outcome and zero narrative memories\", \"THEMATIC reunion exact full live raw authority RNG parity\", \"THEMATIC reunion-lost identical prepared state\", \"THEMATIC reunion-lost real outcome and zero narrative memories\", \"THEMATIC reunion-lost exact full live raw authority RNG parity\", \"THEMATIC carrier identical prepared state\", \"THEMATIC carrier real outcome and zero narrative memories\", \"THEMATIC carrier exact full live raw authority RNG parity\", \"THEMATIC failed tick live raw authority RNG exact\", \"THEMATIC exact emergency and zero memories\", \"THEMATIC retry succeeds\", \"THEMATIC retry exact and no RNG draw\", \"THEMATIC reload exact archive\"]}",
+    "2026-12-07T23:39:52.9844518Z P052_B23A_ROLLBACK {\"build\": \"baseline\", \"liveExact\": true, \"rawExact\": true, \"authorityExact\": true, \"rngBefore\": {\"seed\": 19, \"calls\": 0}, \"rngAfter\": {\"seed\": 19, \"calls\": 0}, \"writes\": 1, \"emergencyExact\": true, \"memoryCount\": 0}",
+    "2026-12-07T23:39:54.4082627Z P052_B23A_ROLLBACK {\"build\": \"candidate\", \"liveExact\": true, \"rawExact\": true, \"authorityExact\": true, \"rngBefore\": {\"seed\": 19, \"calls\": 0}, \"rngAfter\": {\"seed\": 19, \"calls\": 0}, \"writes\": 1, \"emergencyExact\": true, \"memoryCount\": 1}",
+    "2026-12-07T23:39:55.2912121Z P052_B23A_BROWSER_PASS {\"checks\": [\"actual ordinary departure no new memory\", \"departure authoritative exact\", \"new-name identical initial live/raw/authority/RNG\", \"new-name actual expedition resolved with report and feed\", \"new-name differential all operational fields and RNG\", \"new-name expected memory count\", \"new-name all other archive fields exact\", \"actual report fact identity, date and known name\", \"known identical initial live/raw/authority/RNG\", \"known actual expedition resolved with report and feed\", \"known differential all operational fields and RNG\", \"known expected memory count\", \"known all other archive fields exact\", \"baseline canonical loss fixture persisted with exact causal ledger\", \"candidate canonical loss fixture persisted with exact causal ledger\", \"identical canonical loss preparation\", \"lost identical initial live/raw/authority/RNG\", \"lost actual expedition resolved with report and feed\", \"lost differential all operational fields and RNG\", \"baseline lost expedition canonically reconciled without unknown deaths\", \"candidate lost expedition canonically reconciled without unknown deaths\", \"lost expected memory count\", \"lost all other archive fields exact\", \"dev identical initial live/raw/authority/RNG\", \"dev actual expedition resolved with report and feed\", \"dev differential all operational fields and RNG\", \"dev expected memory count\", \"dev all other archive fields exact\", \"two actual returns same dawn one new fact\", \"simultaneous return differential\", \"THEMATIC immediate identical prepared state\", \"THEMATIC immediate real outcome and zero narrative memories\", \"THEMATIC immediate exact full live raw authority RNG parity\", \"THEMATIC queued identical prepared state\", \"THEMATIC queued real outcome and zero narrative memories\", \"THEMATIC queued exact full live raw authority RNG parity\", \"THEMATIC legacy identical prepared state\", \"THEMATIC legacy real outcome and zero narrative memories\", \"THEMATIC legacy exact full live raw authority RNG parity\", \"THEMATIC reunion identical prepared state\", \"THEMATIC reunion real outcome and zero narrative memories\", \"THEMATIC reunion exact full live raw authority RNG parity\", \"THEMATIC reunion-lost identical prepared state\", \"THEMATIC reunion-lost real outcome and zero narrative memories\", \"THEMATIC reunion-lost exact full live raw authority RNG parity\", \"THEMATIC carrier identical prepared state\", \"THEMATIC carrier real outcome and zero narrative memories\", \"THEMATIC carrier exact full live raw authority RNG parity\", \"THEMATIC failed tick live raw authority RNG exact\", \"THEMATIC exact emergency and zero memories\", \"THEMATIC retry succeeds\", \"THEMATIC retry exact and no RNG draw\", \"THEMATIC reload exact archive\", \"baseline failed authoritative tick preserves full live/raw/authority\", \"baseline retry succeeds\", \"baseline retry exact candidate and no new draw\", \"baseline reload exact archive\", \"candidate failed authoritative tick preserves full live/raw/authority\", \"failed candidate contains exact successful memory and operational state\", \"candidate retry succeeds\", \"candidate retry exact candidate and no new draw\", \"candidate reload exact archive\", \"failed tick RNG exact in both builds\", \"no uncaught page errors\"], \"pageErrors\": [], \"scope\": \"actual ordinary and special return producers, controlled last-step and legacy fixtures, tickAsync; not natural campaign or sync compatibility\"}",
+    "2026-12-07T23:39:55.9843572Z P052_B21_DIST_UNCHANGED: build gia versionata",
+    "2026-12-07T23:39:56.1789761Z P052_B22_PUBLISHED_SHA=fee03e3b1767a78d3dbdb6549b0fc97e082ba488"
+  ],
+  "classifier": [
+    "2026-12-07T23:40:09.0718652Z   EXPECTED_SHA: fee03e3b1767a78d3dbdb6549b0fc97e082ba488",
+    "2026-12-07T23:40:09.9810093Z P052_SIMPLIFICATION_CLASSIFIER_PASS {\"settlementCases\":24,\"initialCivilizationPreserved\":true,\"expeditionRecentPreserved\":true}",
+    "2026-12-07T23:40:09.9813440Z P052_A_PASS {\"catalog\":99,\"decision\":46,\"chronicle\":26,\"discovery\":27,\"whitelist\":11,\"preservation\":4,\"ordinaryGroups\":4,\"conflictsRejected\":1,\"scope\":\"pure-fixture-not-runtime\"}",
+    "2026-12-07T23:40:10.1946222Z P052_PRODUCERS_PASS {\"technologyTransitions\":18,\"careRows\":2,\"ledgerRefusal\":true,\"sourceParts\":286,\"lexicalTotals\":{\"note\":146,\"technologyDiscover\":9,\"announce\":143,\"expLog\":26,\"queueInformation\":2,\"feedWrite\":9,\"movementNotice\":4},\"scope\":\"canonical-functions-isolated-not-live-commit\"}",
+    "2026-12-07T23:40:11.8907267Z P052_B23A_RESIDUAL_PASS {\"levelOnly\":true,\"staleKnowledgeRejected\":true,\"fauna\":true,\"tracks\":true,\"abandonedRejected\":true,\"duplicateIdentityRejected\":true}",
+    "2026-12-07T23:40:11.8944308Z P052_RESIDUAL_PASS {\"socialPolicies\":9,\"riteChoices\":4,\"territorialCases\":7,\"nativeIdentity\":true,\"atlasScoped\":true,\"expeditionReportLink\":true,\"initialMode\":true,\"conflictQuarantine\":true,\"scope\":\"canonical-function-probes-and-fixtures-not-live-commit\"}",
+    "2026-12-07T23:40:12.0340144Z P052_FINAL_RECONCILIATION_PASS {\"seasonBoundary\":true,\"huntRecovery\":true,\"germination\":true,\"saltAcquisition\":true,\"deferredReferences\":true,\"demographyKinds\":2,\"repairCapacity\":true,\"semanticRows\":279,\"lexicalOccurrences\":339,\"scope\":\"isolated-producer-probes-and-source-dispositions-not-live-commit\"}",
+    "2026-12-07T23:40:12.1705489Z PASS 286 3992786 d6eab497cb393fa8318f8fe74658672b40fcbdd9226f9524cb98006567fec563",
+    "2026-12-07T23:40:15.5969584Z PASS 285 3912388 1049381876dd2767514c4da4f0017a59808b92c008ba489ed28ee4bf4af6d8d2",
+    "2026-12-07T23:40:15.6337717Z P052_A_BASE_PASS 1049381876dd2767514c4da4f0017a59808b92c008ba489ed28ee4bf4af6d8d2",
+    "2026-12-07T23:40:16.6117210Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+  ],
+  "cumulative": [
+    "2026-12-07T23:40:29.0791001Z   EXPECTED_SHA: fee03e3b1767a78d3dbdb6549b0fc97e082ba488",
+    "2026-12-07T23:40:31.3198551Z   \"drift_errors\": [],",
+    "2026-12-07T23:40:31.3198891Z   \"scan_errors\": [],",
+    "2026-12-07T23:40:31.3203127Z   \"python_syntax_errors\": [],",
+    "2026-12-07T23:40:31.3211185Z Unresolved command fragments: 0",
+    "2026-12-07T23:40:31.5545818Z PASS 286 3992786 d6eab497cb393fa8318f8fe74658672b40fcbdd9226f9524cb98006567fec563",
+    "2026-12-07T23:40:32.2326484Z PASS 286 3992786 d6eab497cb393fa8318f8fe74658672b40fcbdd9226f9524cb98006567fec563",
+    "2026-12-07T23:40:32.3500648Z PASS 286 3992831 9ce55cb0fc642c557d976008ff287c196dce3d2ace95f2622b4201b64a8f4806",
+    "2026-12-07T23:44:21.8828451Z PERF01_VM_PASS 8 {\"baseline\":[{\"day\":10,\"pop\":40,\"rawBytes\":405601,\"registerBytes\":{\"samples\":2,\"nutritionHealth\":4497,\"workLife\":28846,\"protectionStock\":37249,\"demography\":2147},\"stringifyMs\":1.3625352000000022,\"parseMs\":1.2870979999999919,\"cloneMs\":2.9770298000000137,\"days\":{\"workLife\":9,\"protectionStock\":9,\"demography\":9},\"nutritionDays\":9,\"projectedHash\":\"4b5423b050d63d76d3bf865c9937581424cdb95bb09d4b7fdd0a3727886aafc0\",\"producerMs\":388.90833299999997},{\"day\":100,\"pop\":40,\"rawBytes\":1156278,\"registerBytes\":{\"samples\":2,\"nutritionHealth\":49228,\"workLife\":322289,\"protectionStock\":409707,\"demography\":23478},\"stringifyMs\":5.589563199999793,\"parseMs\":5.226912600000105,\"cloneMs\":7.5398859999999335,\"days\":{\"workLife\":99,\"protectionStock\":99,\"demography\":99},\"nutritionDays\":99,\"projectedHash\":\"2658eabd0942aef2d53c7a3ab3f0ec9cf70795d0f2cae817dc03c4c7280c6a00\",\"producerMs\":4455.945039000002},{\"day\":250,\"pop\":39,\"rawBytes\":2382320,\"registerBytes\":{\"samples\":2,\"nutritionHealth\":124488,\"workLife\":815929,\"protectionStock\":1028165,\"demography\":59178},\"stringifyMs\":9.573363600000084,\"parseMs\":7.430091199999879,\"cloneMs\":16.725907400000143,\"days\":{\"workLife\":249,\"protectionStock\":249,\"demography\":249},\"nutritionDays\":249,\"projectedHash\":\"2b024fc80ccfcfacc148f45b9b78d90f4eb02bbd7b19cff6a3897384f59ca6a7\",\"producerMs\":5241.570902000006},{\"day\":360,\"pop\":38,\"rawBytes\":3299684,\"registerBytes\":{\"samples\":2,\"nutritionHealth\":187966,\"workLife\":1183600,\"protectionStock\":1482417,\"demography\":85358},\"stringifyMs\":12.989589200000045,\"parseMs\":10.27600139999995,\"cloneMs\":27.23777639999971,\"days\":{\"workLife\":359,\"protectionStock\":359,\"demography\":359},\"nutritionDays\":359,\"projectedHash\":\"dd47d6482c623a5b754e42cf6198fc7584c46bea6f78f6a43b7a5bd38cb20d43\",\"producerMs\":3876.673942000005},{\"day\":361,\"pop\":38,\"rawBytes\":3307766,\"registerBytes\":{\"samples\":2,\"nutritionHealth\":188465,\"workLife\":1186845,\"protectionStock\":1486555,\"demography\":85596},\"stringifyMs\":12.43913960000027,\"parseMs\":10.437201399999685,\"cloneMs\":29.40525239999988,\"days\":{\"workLife\":360,\"protectionStock\":360,\"demography\":360},\"nutritionDays\":360,\"projectedHash\":\"eb4b5cafbf52156989e21a8db594f137b304d06a96fd82d97f254e59473a2b0a\",\"producerMs\":34.819892999999865},{\"day\":500,\"pop\":39,\"rawBytes\":4407493,\"registerBytes\":{\"samples\":2,\"nutritionHealth\":257827,\"workLife\":1641425,\"protectionStock\":2029557,\"demography\":118678},\"stringifyMs\":19.689316199998576,\"parseMs\":15.080945000000066,\"cloneMs\":39.31342419999928,\"days\":{\"workLife\":499,\"protectionStock\":499,\"demography\":499},\"nutritionDays\":499,\"projectedHash\":\"05cbf95039a196b7396a2c746b28418f172bd96718dc313f43bd541fbc6468bb\",\"producerMs\":4903.627589999989},{\"day\":818,\"pop\":39,\"rawBytes\":6914191,\"registerBytes\":{\"samples\":2,\"nutritionHealth\":427235,\"workLife\":2682258,\"protectionStock\":3239040,\"demography\":194362},\"stringifyMs\":28.729379999999946,\"parseMs\":23.131466600001296,\"cloneMs\":69.7161067999994,\"days\":{\"workLife\":817,\"protectionStock\":817,\"demography\":817},\"nutritionDays\":817,\"projectedHash\":\"b4b4ace5b1631a40b1658f9cc3b8cfa613a53a51d87d664ba5b4a66673a11d1e\",\"producerMs\":10940.807500000017}],\"candidate\":[{\"day\":10,\"pop\":40,\"rawBytes\":411913,\"registerBytes\":{\"samples\":2,\"protectionStock\":42670,\"nutritionHealth\":4497,\"workLife\":28846,\"demography\":2147},\"stringifyMs\":1.2208786000002874,\"parseMs\":1.2970411999995122,\"cloneMs\":3.2746652000001633,\"days\":{\"workLife\":9,\"protectionStock\":9,\"demography\":9},\"nutritionDays\":9,\"projectedHash\":\"4b5423b050d63d76d3bf865c9937581424cdb95bb09d4b7fdd0a3727886aafc0\",\"producerMs\":374.2657820000095},{\"day\":100,\"pop\":40,\"rawBytes\":1216833,\"registerBytes\":{\"samples\":2,\"protectionStock\":469371,\"nutritionHealth\":49228,\"workLife\":322289,\"demography\":23478},\"stringifyMs\":3.7702627999999097,\"parseMs\":4.070385399999213,\"cloneMs\":8.514917600002082,\"days\":{\"workLife\":99,\"protectionStock\":99,\"demography\":99},\"nutritionDays\":99,\"projectedHash\":\"2658eabd0942aef2d53c7a3ab3f0ec9cf70795d0f2cae817dc03c4c7280c6a00\",\"producerMs\":3201.2000350000453},{\"day\":250,\"pop\":39,\"rawBytes\":2534651,\"registerBytes\":{\"samples\":2,\"protectionStock\":1179606,\"nutritionHealth\":124488,\"workLife\":815929,\"demography\":59178},\"stringifyMs\":9.927018799999496,\"parseMs\":7.9105857999980795,\"cloneMs\":18.197600000000968,\"days\":{\"workLife\":249,\"protectionStock\":249,\"demography\":249},\"nutritionDays\":249,\"projectedHash\":\"2b024fc80ccfcfacc148f45b9b78d90f4eb02bbd7b19cff6a3897384f59ca6a7\",\"producerMs\":5340.09796899998},{\"day\":360,\"pop\":38,\"rawBytes\":3519452,\"registerBytes\":{\"samples\":2,\"protectionStock\":1701294,\"nutritionHealth\":187966,\"workLife\":1183600,\"demography\":85358},\"stringifyMs\":13.095367999999144,\"parseMs\":11.069820800001617,\"cloneMs\":31.386366999997698,\"days\":{\"workLife\":359,\"protectionStock\":359,\"demography\":359},\"nutritionDays\":359,\"projectedHash\":\"dd47d6482c623a5b754e42cf6198fc7584c46bea6f78f6a43b7a5bd38cb20d43\",\"producerMs\":3926.498030999952},{\"day\":361,\"pop\":38,\"rawBytes\":3528137,\"registerBytes\":{\"samples\":2,\"protectionStock\":1706035,\"nutritionHealth\":188465,\"workLife\":1186845,\"demography\":85596},\"stringifyMs\":12.632970000000205,\"parseMs\":10.912430600001244,\"cloneMs\":30.334989399999905,\"days\":{\"workLife\":360,\"protectionStock\":360,\"demography\":360},\"nutritionDays\":360,\"projectedHash\":\"eb4b5cafbf52156989e21a8db594f137b304d06a96fd82d97f254e59473a2b0a\",\"producerMs\":36.06622800000332},{\"day\":500,\"pop\":39,\"rawBytes\":3498648,\"registerBytes\":{\"samples\":2,\"protectionStock\":1676113,\"nutritionHealth\":188711,\"workLife\":1187225,\"demography\":85702},\"stringifyMs\":12.069798200001241,\"parseMs\":10.940036200001487,\"cloneMs\":32.41026279999933,\"days\":{\"workLife\":360,\"protectionStock\":360,\"demography\":360},\"nutritionDays\":360,\"projectedHash\":\"05cbf95039a196b7396a2c746b28418f172bd96718dc313f43bd541fbc6468bb\",\"producerMs\":5024.596713999985},{\"day\":818,\"pop\":39,\"rawBytes\":3415184,\"registerBytes\":{\"samples\":2,\"protectionStock\":1589422,\"nutritionHealth\":190399,\"workLife\":1177473,\"demography\":85702},\"stringifyMs\":19.27209520000033,\"parseMs\":10.57139399999869,\"cloneMs\":30.09611380000133,\"days\":{\"workLife\":360,\"protectionStock\":360,\"demography\":360},\"nutritionDays\":360,\"projectedHash\":\"b4b4ace5b1631a40b1658f9cc3b8cfa613a53a51d87d664ba5b4a66673a11d1e\",\"producerMs\":11129.056982999864}]}",
+    "2026-12-07T23:45:54.0163188Z P04_5_POLISH02_VM_PASS 15 TOTAL 184",
+    "2026-12-07T23:46:35.9057300Z P04_2_SMOKE_PASS 157",
+    "2026-12-07T23:46:37.8609999Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+  ]
+}
