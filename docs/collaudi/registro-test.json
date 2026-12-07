@@ -11627,6 +11627,38 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_ui01_p05_2_b2_3_a_browser",
+      "path": "ModularizzazioneFase5/tools/test_ui01_p05_2_b2_3_a_browser.py",
+      "domain": "fase5",
+      "scope_hint": "actual ordinary expedition return in tickAsync, prepared prerequisites, differential and IndexedDB rollback retry reload; no natural progression certification",
+      "scope_status": "implemented_pending_ci",
+      "command": null,
+      "workflow_commands": [],
+      "browser": true,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_ui01_p05_2_b2_3_a_browser.py",
+          "ModularizzazioneFase5/src/gioco/runtime/054a-narrativememoryengine.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/178-routeengine.jsfrag",
+          "ModularizzazioneFase5/tools/test_ui01_p05_2_a_residual.cjs",
+          "ModularizzazioneFase5/manifest.json",
+          "ModularizzazioneFase5/experimental/ui01-p05-2/residual-producers.cjs",
+          "ModularizzazioneFase5/src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/180-expeditionnarrativedetail.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/174-livestockacquisitiond.jsfrag",
+          "ModularizzazioneFase5/dist/MioCiv_UI01_P05_2_B2_3_SIMPLIFICATION_01_CANDIDATO.html"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
     }
   ],
   "workflows": [

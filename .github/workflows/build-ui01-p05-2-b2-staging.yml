@@ -73,6 +73,8 @@ jobs:
       - name: B2.2 social native and registry transactions
         if: success() || steps.nr03.conclusion == 'failure'
         run: python3 ModularizzazioneFase5/tools/test_ui01_p05_2_b2_2_browser.py
+      - name: B2.3-A ordinary expedition producer and authoritative transaction
+        run: python3 ModularizzazioneFase5/tools/test_ui01_p05_2_b2_3_a_browser.py
       - name: Store compiled output on staging ref only
         id: publish
         if: success()
@@ -82,11 +84,11 @@ jobs:
           test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add ModularizzazioneFase5/manifest.json ModularizzazioneFase5/dist/MioCiv_UI01_P05_2_B2_3_SIMPLIFICATION_01_CANDIDATO.html
+          git add ModularizzazioneFase5/manifest.json ModularizzazioneFase5/dist/MioCiv_UI01_P05_2_B2_3_A_CANDIDATO.html
           if git diff --cached --quiet; then
             echo 'P052_B21_DIST_UNCHANGED: build gia versionata'
           else
-            git commit -m 'UI-01 P05.2-B2.3 SIMPLIFICATION-01: build strict e gate browser su ramo tecnico'
+            git commit -m 'UI-01 P05.2-B2.3-A: build strict e gate browser su ramo tecnico'
             git push origin HEAD:"$GITHUB_REF"
           fi
           release_sha="$(git rev-parse HEAD)"
@@ -99,7 +101,7 @@ jobs:
           name: p052-b21-staging
           path: |
             ModularizzazioneFase5/manifest.json
-            ModularizzazioneFase5/dist/MioCiv_UI01_P05_2_B2_3_SIMPLIFICATION_01_CANDIDATO.html
+            ModularizzazioneFase5/dist/MioCiv_UI01_P05_2_B2_3_A_CANDIDATO.html
             ${{ runner.temp }}/ui01-registry/
           retention-days: 7
           if-no-files-found: warn

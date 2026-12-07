@@ -155,6 +155,36 @@ const NarrativeMemoryEngine=(()=>{
   const hit=s.feed.find(x=>x.id===feedId),region=captureRegion(s,r.id);
   if(hit&&region)add(s,f,hit.title,hit.text,region);
  }
+ // B2.3-A: only the ordinary return producer on an already-owned candidate.
+ // Snapshot the immediate causal state, not the departure knowledge or a whole
+ // dawn. IDs in report/feed are sufficient to attest a newly written report.
+ function beforeExpedition(s,e){
+  if(!tracked(s)||!e||!Array.isArray(s.expeditions)||!Array.isArray(s.expeditionReports)||!Array.isArray(s.feed))return null;
+  const origin=s.regions?.[e.from],dest=s.regions?.[e.region];
+  const matches=s.expeditions.filter(x=>x.id===e.id);
+  if(matches.length!==1||matches[0]!==e||!origin||!dest||e.from===e.region||
+     (e.survivors??e.crew)<=0||origin.pop<=0&&origin.abandonedTo)return null;
+  return copy({day:s.day,expeditions:[{id:e.id,from:e.from,region:e.region,started:e.started,crew:e.crew,survivors:e.survivors}],
+   expeditionReports:s.expeditionReports.map(r=>({feedId:r.feedId})),
+   feed:s.feed.map(r=>({id:r.id})),
+   regions:{[e.from]:{pop:origin.pop,abandonedTo:origin.abandonedTo},
+            [e.region]:{nameKnown:dest.nameKnown,knowledge:dest.knowledge,faunaKnowledge:dest.faunaKnowledge}}});
+ }
+ function expeditionReturned(before,s,e,feedId){
+  if(!before||!tracked(s)||!e||!feedId||s.expeditions?.filter(x=>x.id===e.id&&x===e).length!==1)return false;
+  const f=core().producers.expeditionOutcome(before,s,e.id);
+  if(!f||f.sourceRef!==key('expeditionReports',feedId,e.id))return false;
+  const region=captureRegion(s,f.regionId);
+  if(!region)return false; // no inferred name or hidden geography
+  const report=s.expeditionReports.find(r=>r.feedId===feedId);
+  const n=report?.data?.survivors;
+  if(!Number.isSafeInteger(n)||n<=0)return false;
+  // Do not reproduce the diary or its departure-relative discoveries; the
+  // adapter has verified an actual new fact at this specific return boundary.
+  const text=(n===1?'Un esploratore è rientrato':'Sono rientrati '+n+' esploratori')+
+   ' e '+(n===1?'ha':'hanno')+' riportato nuove conoscenze su '+region.name+'.';
+  return add(s,f,'Il ritorno degli esploratori',text,region);
+ }
  function finish(s){if(tracked(s))install(s,core().store.prepareCandidate(s,[],{origin:'play'}));return s;}
- return Object.freeze({migrate,create,begin,tracked,acquired,registry,beforeNativeSocial,nativeSocial,beforeHunt,recovered,finish,invalidateContinuity});
+ return Object.freeze({migrate,create,begin,tracked,acquired,registry,beforeNativeSocial,nativeSocial,beforeHunt,recovered,beforeExpedition,expeditionReturned,finish,invalidateContinuity});
 })();

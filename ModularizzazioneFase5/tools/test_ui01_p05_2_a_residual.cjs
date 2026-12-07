@@ -109,6 +109,29 @@ const report=b.expeditionReports.at(-1),data={startedDay:8,crew:3,survivors:2,na
 report.data=data;b.feed[0].expeditionData=data;b.feed[0].expeditionRegion='r2';
 const ef=expeditionOutcome(a,b,'exp1');assert.ok(ef);assert.equal(classify(ef).level,'recent');
 assert.equal(expeditionOutcome(a,b,'different'),null);
+// Immediate-return evidence, not departure-relative novelty or a report title.
+// Vary only the isolated report/state fixture and preserve the original probes.
+const variant=(prior,post,change)=>{
+ const x=clone(prior),y=clone(post),r=y.expeditionReports.at(-1),d=r.data;
+ change(x,y,d);
+ y.feed[0].expeditionData=clone(d);
+ return [x,y];
+};
+const knownName=(x,y,d)=>{x.regions.r2.nameKnown=true;x.regions.r2.discoveredName='Valle';d.nameIntroduced=false;};
+let [x,y]=variant(a,b,(x,y,d)=>{knownName(x,y,d);});
+assert.equal(classify(expeditionOutcome(x,y,'exp1')).level,'recent'); // level only
+[x,y]=variant(a,b,(x,y,d)=>{knownName(x,y,d);x.regions.r2.knowledge.territorio.level=1;});
+assert.equal(expeditionOutcome(x,y,'exp1'),null); // another return already taught it
+for(const [field,from,to] of [['newFauna','ignoto','avvistamento'],['newTracks','ignoto','tracce']]){
+ [x,y]=variant(a,b,(x,y,d)=>{knownName(x,y,d);d.knowledgeChanges=[];d[field]=['Cervo'];x.regions.r2.faunaKnowledge={Cervo:from};y.regions.r2.faunaKnowledge={Cervo:to};});
+ assert.equal(classify(expeditionOutcome(x,y,'exp1')).level,'recent');
+ x.regions.r2.faunaKnowledge.Cervo=to;assert.equal(expeditionOutcome(x,y,'exp1'),null);
+}
+[x,y]=variant(a,b,(x,y,d)=>{x.regions.r1.pop=0;x.regions.r1.abandonedTo='r2';y.regions.r1.pop=2;});
+assert.equal(expeditionOutcome(x,y,'exp1'),null);
+[x,y]=variant(a,b,(x,y,d)=>{x.expeditions.push(clone(x.expeditions[0]));});
+assert.equal(expeditionOutcome(x,y,'exp1'),null);
+console.log('P052_B23A_RESIDUAL_PASS '+JSON.stringify({levelOnly:true,staleKnowledgeRejected:true,fauna:true,tracks:true,abandonedRejected:true,duplicateIdentityRejected:true}));
 const noReturn=clone(b);noReturn.regions.r1.pop=a.regions.r1.pop;assert.equal(expeditionOutcome(a,noReturn,'exp1'),null);
 const repeat=clone(a);repeat.expeditionReports=clone(b.expeditionReports);assert.equal(expeditionOutcome(repeat,b,'exp1'),null);
 const brokenReport=clone(b);brokenReport.feed[0].expeditionData.startedDay=9;assert.equal(expeditionOutcome(a,brokenReport,'exp1'),null);

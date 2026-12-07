@@ -208,6 +208,7 @@ function resolveExpedition(e){
  const carried=Math.max(0,Number(e.departureEquipped??e.carriedEquipment)||0),remainingGear=Math.min(carried,Math.max(0,Number(e.carriedEquipment??carried)||0)),survivalShare=clamp(crew/Math.max(1,Number(e.crew)||1),0,1),returned=remainingGear*survivalShare,lost=Math.max(0,carried-returned);
  e.returnedEquipment=returned;e.lostEquipment=lost;
  const abandonedReturn=crew>0&&source.pop<=0&&source.abandonedTo;
+ const memoryBefore=!abandonedReturn&&crew>0&&typeof NarrativeMemoryEngine!=='undefined'?NarrativeMemoryEngine.beforeExpedition(S,e):null;
  if(crew>0&&!abandonedReturn){
   const c=CivEngine.receivePeople(source,crew,e.ageManifest,Math.max(0,S.day-(e.started||S.day)));
   for(let k=0;k<Math.min(crew,Math.max(0,Number(e.injured)||0));k++)HealthEngine.add(source,'seria','spedizione');
@@ -286,6 +287,7 @@ ExperienceEngine.recordExpedition(reportData,e.region);
  if(crew===0){expeditionReport('La spedizione non è tornata',`Nessuno dei ${e.crew} esploratori inviati verso ${displayName(e.region)} ha fatto ritorno. Le conoscenze raccolte sono perdute.`,e.region,'danger');S.expeditionReports.at(-1).data=reportData;const feed=S.feed.find(f=>f.id===S.expeditionReports.at(-1).feedId);if(feed){feed.expeditionData=reportData;feed.expeditionRegion=e.region;}}
  else {expeditionReport('Rapporto della spedizione',`${crew} esploratori rientrano da ${displayName(e.region)} dopo ${elapsedAlbe(S.day-e.started)}.${hardships}${discoveries}${sustain}${equipmentOutcome}${learned?' Le osservazioni hanno accresciuto la conoscenza della regione.':' Le informazioni non bastano per modificare la conoscenza generale.'}`,e.region,crew<e.crew?'danger':'info');S.expeditionReports.at(-1).data=reportData;const feed=S.feed.find(f=>f.id===S.expeditionReports.at(-1).feedId);if(feed){feed.expeditionData=reportData;feed.expeditionRegion=e.region;}}
  if(typeof DemographyObservations!=='undefined')DemographyObservations.movement(S,abandonedReturn?'expedition-abandoned-return':'expedition-return',e.region,e.from,crew);
+ if(memoryBefore)NarrativeMemoryEngine.expeditionReturned(memoryBefore,S,e,S.expeditionReports.at(-1)?.feedId);
  if(abandonedReturn)queueAbandonedReturn({type:'expedition',from:e.from,target:source.abandonedTo,people:crew,ageManifest:e.ageManifest,started:e.started,tools:{esplorazione:returned},eventObservations:[...(e.eventObservations||[])],expeditionId:e.id});
 }
 
