@@ -1,0 +1,574 @@
+{
+  "schema": 1,
+  "scope": "B2.2 staged, not certified",
+  "sourceCommit": "7707e19df2a2801b1177c60fff76ddcc02004fc5",
+  "build": {
+    "parts": 286,
+    "bytes": 3989875,
+    "sha256": "eb90308d1fd9c9beb6bb3e018fae5602f7488d52a3bb6faad8111b75c12264b7",
+    "published": false
+  },
+  "runs": [
+    {
+      "run": 47791060109,
+      "job": 146533104703,
+      "commit": "73af7ab30235a3fdde116b19deb8e19b215a5378",
+      "conclusion": "failure",
+      "attempt": 1,
+      "created": "2026-12-07T09:32:47Z",
+      "updated": "2026-12-07T09:33:44Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Compile canonical candidate and record measured release",
+          "conclusion": "success"
+        },
+        {
+          "name": "FIX-03 fixture contract and reconciled VM gates",
+          "conclusion": "failure"
+        },
+        {
+          "name": "TEST-01 registry without exclusions",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Install Chromium",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "B2.1 actual producer and IndexedDB test",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "B2.2 social native and registry transactions",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Store compiled output on staging ref only",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ],
+      "evidence": [
+        "2026-12-07T09:32:59.4408378Z P052_B21_BUILD 286 3989875 eb90308d1fd9c9beb6bb3e018fae5602f7488d52a3bb6faad8111b75c12264b7",
+        "2026-12-07T09:33:01.1786617Z P052_FIX03_FIXTURE_PASS {\"vm\": 8, \"browser\": 8, \"inventory\": 68, \"unreconciledCurrentVm\": [], \"negativeProbes\": true, \"exactLiteralRaw\": true, \"scope\": \"fixture contract and lexical inventory; cumulative execution separate\"}",
+        "2026-12-07T09:33:39.3994454Z AssertionError [ERR_ASSERTION]: P045 R1 approved type wording only",
+        "2026-12-07T09:33:39.4243782Z ##[error]Process completed with exit code 1."
+      ]
+    },
+    {
+      "run": 47791059930,
+      "job": 146533104107,
+      "commit": "73af7ab30235a3fdde116b19deb8e19b215a5378",
+      "conclusion": "failure",
+      "attempt": 1,
+      "created": "2026-12-07T09:32:47Z",
+      "updated": "2026-12-07T09:33:04Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Registro TEST-01 (nessuna esclusione)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Integrita e riproducibilita",
+          "conclusion": "failure"
+        },
+        {
+          "name": "Contratti e test mirati",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Installa Chromium Playwright",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Collaudo browser P01.2",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Collaudo browser P01.3",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Collaudo browser P01.4",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Collaudo browser P01.5A",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Collaudo browser P01.5B",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Collaudo browser P01.5C",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Contratti osservativi P02.2",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Differenziale browser P02.2 e baseline payload",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Contratti alimentazione e salute P02.3",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Differenziale P02.3 e retry osservazioni",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Contratti demografia e migrazioni P02.4A",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Differenziale P02.4A e migrazioni",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Contratti lavoro morale e abilità P02.4B",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Differenziale P02.4B e retry osservazioni",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Contratti protezione combustibile e scorte P02.4C",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Differenziale P02.4C e retry osservazioni",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "PERF-01 contratti e prova controllata 818 albe",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "PERF-01 confine e retry IndexedDB",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "P02.5 copertura proiezioni e identita storiche",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "P02.5 differenziale browser e reload IndexedDB",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "P03.2A produttori contabilità e differenziale VM",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "P03.2A differenziale browser e retry IndexedDB",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "P03.2B patrimonio fisico e differenziale VM",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "P03.2B differenziale P03.2A e transazioni IndexedDB",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "P03.3 default, manutenzione, cause e differenziale VM",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "P03.3 direttive e transazioni IndexedDB",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "P03.4 lettori, territorialità e differenziale VM",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "P03.4 interfaccia, navigazione e differenziale IndexedDB",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "P04.2 proiezioni Comunità e differenziale VM",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "P04.2 integrazione browser mirata",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ],
+      "evidence": [
+        "2026-12-07T09:32:59.6643345Z   \"drift_errors\": [],",
+        "2026-12-07T09:32:59.6644033Z   \"scan_errors\": [],",
+        "2026-12-07T09:32:59.6659778Z Unresolved command fragments: 0",
+        "2026-12-07T09:32:59.7630341Z FAIL: sha release",
+        "2026-12-07T09:32:59.7696171Z ##[error]Process completed with exit code 1."
+      ]
+    },
+    {
+      "run": 47791387735,
+      "job": 146534213678,
+      "commit": "7707e19df2a2801b1177c60fff76ddcc02004fc5",
+      "conclusion": "failure",
+      "attempt": 1,
+      "created": "2026-12-07T09:34:43Z",
+      "updated": "2026-12-07T09:36:18Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Compile canonical candidate and record measured release",
+          "conclusion": "success"
+        },
+        {
+          "name": "FIX-03 fixture contract and reconciled VM gates",
+          "conclusion": "success"
+        },
+        {
+          "name": "TEST-01 registry without exclusions",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install Chromium",
+          "conclusion": "success"
+        },
+        {
+          "name": "B2.1 actual producer and IndexedDB test",
+          "conclusion": "success"
+        },
+        {
+          "name": "B2.2 social native and registry transactions",
+          "conclusion": "failure"
+        },
+        {
+          "name": "Store compiled output on staging ref only",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ],
+      "evidence": [
+        "2026-12-07T09:34:55.3774115Z P052_B21_BUILD 286 3989875 eb90308d1fd9c9beb6bb3e018fae5602f7488d52a3bb6faad8111b75c12264b7",
+        "2026-12-07T09:34:57.2966494Z P052_FIX03_FIXTURE_PASS {\"vm\": 8, \"browser\": 8, \"inventory\": 68, \"unreconciledCurrentVm\": [], \"negativeProbes\": true, \"exactLiteralRaw\": true, \"scope\": \"fixture contract and lexical inventory; cumulative execution separate\"}",
+        "2026-12-07T09:35:36.1245369Z P04_5_POLISH02_VM_PASS 15 TOTAL 184",
+        "2026-12-07T09:35:37.9713987Z   \"drift_errors\": [],",
+        "2026-12-07T09:35:37.9714550Z   \"scan_errors\": [],",
+        "2026-12-07T09:35:37.9735533Z Unresolved command fragments: 0",
+        "2026-12-07T09:36:08.2829668Z P052_B21_BROWSER_PASS {\"checks\": [\"new game foundation persisted once\", \"legacy normalization no backfill\", \"portable rejects unknown schema\", \"canonical producer isolated and lazy record\", \"first preservation continuity and DEV invalidation\", \"DEV producer excluded\", \"actual registry germination setup\", \"failed real commit preserves live and authoritative raw\", \"failed candidate contains one causal memory\", \"retry succeeds\", \"retry publishes same fact once\", \"authoritative reload retains exact archive\", \"no page errors\"], \"pageErrors\": [], \"scope\": \"real browser producer and authoritative transaction, prepared prerequisites not natural progression\"}",
+        "2026-12-07T09:36:11.5029500Z PASS legacy prepared fixture",
+        "2026-12-07T09:36:13.5333265Z PASS candidate identical initial fixture",
+        "2026-12-07T09:36:13.9487020Z Traceback (most recent call last):",
+        "2026-12-07T09:36:13.9530985Z playwright._impl._errors.Error: Frame.evaluate: TypeError: Cannot read properties of undefined (reading 'known')",
+        "2026-12-07T09:36:13.9531982Z     at renderMap (about:srcdoc:11797:29)",
+        "2026-12-07T09:36:13.9532561Z     at renderAll (about:srcdoc:16360:90)",
+        "2026-12-07T09:36:13.9533202Z     at resolveEventFlow (about:srcdoc:13279:69)",
+        "2026-12-07T09:36:14.0035079Z ##[error]Process completed with exit code 1."
+      ]
+    },
+    {
+      "run": 47791387802,
+      "job": 146534214258,
+      "commit": "7707e19df2a2801b1177c60fff76ddcc02004fc5",
+      "conclusion": "failure",
+      "attempt": 1,
+      "created": "2026-12-07T09:34:43Z",
+      "updated": "2026-12-07T09:35:13Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Registro TEST-01 (nessuna esclusione)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Integrita e riproducibilita",
+          "conclusion": "failure"
+        },
+        {
+          "name": "Contratti e test mirati",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Installa Chromium Playwright",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Collaudo browser P01.2",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Collaudo browser P01.3",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Collaudo browser P01.4",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Collaudo browser P01.5A",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Collaudo browser P01.5B",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Collaudo browser P01.5C",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Contratti osservativi P02.2",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Differenziale browser P02.2 e baseline payload",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Contratti alimentazione e salute P02.3",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Differenziale P02.3 e retry osservazioni",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Contratti demografia e migrazioni P02.4A",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Differenziale P02.4A e migrazioni",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Contratti lavoro morale e abilità P02.4B",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Differenziale P02.4B e retry osservazioni",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Contratti protezione combustibile e scorte P02.4C",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Differenziale P02.4C e retry osservazioni",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "PERF-01 contratti e prova controllata 818 albe",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "PERF-01 confine e retry IndexedDB",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "P02.5 copertura proiezioni e identita storiche",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "P02.5 differenziale browser e reload IndexedDB",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "P03.2A produttori contabilità e differenziale VM",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "P03.2A differenziale browser e retry IndexedDB",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "P03.2B patrimonio fisico e differenziale VM",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "P03.2B differenziale P03.2A e transazioni IndexedDB",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "P03.3 default, manutenzione, cause e differenziale VM",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "P03.3 direttive e transazioni IndexedDB",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "P03.4 lettori, territorialità e differenziale VM",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "P03.4 interfaccia, navigazione e differenziale IndexedDB",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "P04.2 proiezioni Comunità e differenziale VM",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "P04.2 integrazione browser mirata",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ],
+      "evidence": [
+        "2026-12-07T09:35:07.6000023Z   \"drift_errors\": [],",
+        "2026-12-07T09:35:07.6000423Z   \"scan_errors\": [],",
+        "2026-12-07T09:35:07.6018641Z Unresolved command fragments: 0",
+        "2026-12-07T09:35:07.6808071Z FAIL: sha release",
+        "2026-12-07T09:35:07.6869389Z ##[error]Process completed with exit code 1."
+      ]
+    }
+  ],
+  "diagnosis": {
+    "observed": "B2.2 first-voice in candidate, after initial fixture equality; renderMap reads r.known where r=reg(d.id) undefined",
+    "source": "170-cave_tracks.jsfrag renderMap; reg(id) returns S.regions[id]",
+    "likelyCause": "B2.2 reset imports S=structuredClone(initial) into independent procedural boot, but omits WorldGen.install(S.world); baseline baseState('excel') installs Excel world, candidate retains old global definitions. Equal JSON does not attest globals.",
+    "confidence": "strong source-level explanation, not yet dynamically reproduced; no conclusion on SAVE-01 effects because failed after native-consecutive yield and no persisted-state observation in log",
+    "proposal": "FIX-02 test-only: install copied world through canonical WorldGen.install, independently assert REGION_DEFS IDs and model agree with state before decisions for both builds, compare complete live/raw/RNG and required archive after first decision; keep all old assertions. Rebuild and rerun B2.2 then cumulative on actual published dist. No runtime fallback."
+  },
+  "status": "FIX-01 historical comparison PASS; B2.2 browser FAIL; B2.3 blocked"
+}
