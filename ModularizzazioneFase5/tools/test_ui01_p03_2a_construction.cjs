@@ -3,6 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),asse
 const root=path.resolve(__dirname,'..'),manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.json')));
 const next=fs.readFileSync(path.join(root,manifest.output)),old=fs.readFileSync(path.join(root,'dist/MioCiv_UI01_P02_5_CANDIDATO.html'));
 assert.equal(crypto.createHash('sha256').update(old).digest('hex'),'636c8eaacd9eaa5dd50583b79187e2a48620a50e11b83c51a1e248b58ef0d144');
+const memoryFixture=require('./ui01_p05_2_fixture.cjs');
 function runtime(bytes){
  const outer=bytes.toString('utf8'),payload=id=>outer.match(new RegExp('<script[^>]*id="'+id+'"[^>]*>([\\s\\S]*?)<\\/script>'))[1];
  const html=JSON.parse(payload('gameHtmlTemplate')),source=html.match(/<script[^>]*>(\/\* MIO CIV — PROTOTIPO[\s\S]*?)<\/script>/)[1].split('const RegionalLabResourceCards={')[0];
@@ -10,9 +11,11 @@ function runtime(bytes){
  const el=id=>({textContent:scripts.get(id)||'',value:'',addEventListener(){},classList:{add(){},remove(){},toggle(){},contains(){return false}},style:{},setAttribute(){},querySelector(){return null},querySelectorAll(){return []}});
  const document={getElementById:el,querySelector:()=>null,querySelectorAll:()=>[],addEventListener(){},createElement:()=>el(''),body:el('body')};
  const window={parent:{MioCivSaveManager:{},MioCivOperations:{}},addEventListener(){},location:{href:'http://fixture'}};
+ const hasMemory=memoryFixture.install(outer,window.parent);
  const ctx=vm.createContext({console,window,document,structuredClone,TextEncoder,localStorage:{getItem(){return null}},setTimeout(){},clearTimeout(){},performance});
  const run=s=>vm.runInContext(s,ctx,{timeout:15000});run(source);
  run(`let seed=19;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};S=normalizeSave(baseState('excel'));S.workDirectives.constructionPolicy={new:1,maintenance:0};S.workDirectives.repairBuildings=Object.fromEntries(EquipmentEngine.infra.map(k=>[k,EXCEL_CIV_MODEL.infrastructure[k].priority]));S.origin.seen=true;S.origin.activated=true;S.eventLab.enabled=false;S.settings.technical=true;S.morale=20;S.regions.r1.civ.morale=20;S.priorities=Object.fromEntries(WORK_NAMES.map(k=>[k,k==='raccolta'||k==='costruzione'?1:0]));S.regions.r1.foodLots=[];FoodLotEngine.add(S.regions.r1,'gathering','seedsGrains',2000);FoodLotEngine.sync(S.regions.r1);S.regions.r1.wood=50;S.regions.r1.material=50;S.regions.r1.civ.infrastructure.ripari=2;S.regions.r1.civ.shelterRecovery={wood:.4,material:.2};for(let i=2;i<=11;i++)EnvironmentEngine.step(S.environment,S.world,i);S.day=11;S.regions.r1.civ.predatorInterruptions=[{activity:'raccolta',factor:.5,from:11,until:11,species:'Lupo'}];`);
+ if(hasMemory)memoryFixture.assertLegacy(JSON.parse(run('JSON.stringify(S)')));
  return run;
 }
 const c=runtime(next),b=runtime(old);let count=0;
@@ -53,7 +56,7 @@ r('S.day++;civil.infrastructureByTechnique.housing={elementary:40,rawEarth:0,sta
 check('INF-C06 fractional conversion not a new lot',r(`(()=>{const x=measured();return Object.keys(x.new).length===0&&x.conversion['abitazioni|elementary->rawEarth'].capacity>0&&x.conversion['abitazioni|elementary->rawEarth'].capacity<40})()`));
 // Actual native work sequence, controlled PRNG in both VMs, no social/feed exclusion.
 for(const run of [b,c])run(`S.regions.r1.civ.predatorInterruptions=[];`);
-for(let day=12;day<=16;day++){for(const run of [b,c])run(`S.day=${day};EnvironmentEngine.step(S.environment,S.world,S.day);CivEngine.workRegion(S.regions.r1,'r1',seasons[season()]);`);assert.deepEqual(project(state(c)),state(b));}
+for(let day=12;day<=16;day++){for(const run of [b,c])run(`S.day=${day};EnvironmentEngine.step(S.environment,S.world,S.day);CivEngine.workRegion(S.regions.r1,'r1',seasons[season()]);`);assert.deepEqual(project(memoryFixture.project(state(c))),state(b));}
 check('INF-C12 complete differential including social/feed and all old registers',true);
 // Retention fixture: repeat real producer at distinct dawns, bounded rows and no operation-state edits.
 r=fresh();r(setup);const sizes=[],times=[];

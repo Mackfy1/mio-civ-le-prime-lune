@@ -3,6 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),asse
 const root=path.resolve(__dirname,'..'),m=JSON.parse(fs.readFileSync(path.join(root,'manifest.json'))),next=fs.readFileSync(path.join(root,m.output));
 const old=fs.readFileSync(path.join(root,'dist/MioCiv_UI01_P03_2A_CANDIDATO.html'));
 assert.equal(crypto.createHash('sha256').update(old).digest('hex'),'3aeaec9b6aac7dad170d5096a7b3a74756f59e7cd1bf2442c0de3a1151fa8acf');
+const memoryFixture=require('./ui01_p05_2_fixture.cjs');
 function runtime(bytes){
  const outer=bytes.toString('utf8'),payload=id=>outer.match(new RegExp('<script[^>]*id="'+id+'"[^>]*>([\\s\\S]*?)<\\/script>'))[1];
  const html=JSON.parse(payload('gameHtmlTemplate')),source=html.match(/<script[^>]*>(\/\* MIO CIV — PROTOTIPO[\s\S]*?)<\/script>/)[1].split('const RegionalLabResourceCards={')[0];
@@ -10,9 +11,11 @@ function runtime(bytes){
  const el=id=>({textContent:scripts.get(id)||'',value:'',addEventListener(){},classList:{add(){},remove(){},toggle(){},contains(){return false}},style:{},setAttribute(){},querySelector(){return null},querySelectorAll(){return []}});
  const document={getElementById:el,querySelector:()=>null,querySelectorAll:()=>[],addEventListener(){},createElement:()=>el(''),body:el('body')};
  const window={parent:{MioCivSaveManager:{},MioCivOperations:{}},addEventListener(){},location:{href:'http://fixture'}};
+ const hasMemory=memoryFixture.install(outer,window.parent);
  const ctx=vm.createContext({console,window,document,structuredClone,TextEncoder,localStorage:{getItem(){return null}},setTimeout(){},clearTimeout(){},performance});
  const run=s=>vm.runInContext(s,ctx,{timeout:15000});run(source);
  run(`let seed=19;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};S=normalizeSave(baseState('excel'));S.workDirectives.constructionPolicy={new:1,maintenance:0};S.workDirectives.repairBuildings=Object.fromEntries(EquipmentEngine.infra.map(k=>[k,EXCEL_CIV_MODEL.infrastructure[k].priority]));S.origin.seen=true;S.origin.activated=true;S.eventLab.enabled=false;S.settings.technical=true;S.morale=20;S.regions.r1.civ.morale=20;S.priorities=Object.fromEntries(WORK_NAMES.map(k=>[k,k==='raccolta'||k==='costruzione'?1:0]));S.regions.r1.foodLots=[];FoodLotEngine.add(S.regions.r1,'gathering','seedsGrains',2000);FoodLotEngine.sync(S.regions.r1);S.regions.r1.wood=50;S.regions.r1.material=50;S.regions.r1.civ.infrastructure.ripari=2;S.regions.r1.civ.shelterRecovery={wood:.4,material:.2};for(let i=2;i<=11;i++)EnvironmentEngine.step(S.environment,S.world,i);S.day=11;S.regions.r1.civ.predatorInterruptions=[{activity:'raccolta',factor:.5,from:11,until:11,species:'Lupo'}];`);
+ if(hasMemory)memoryFixture.assertLegacy(JSON.parse(run('JSON.stringify(S)')));
  return run;
 }
 let n=0;const check=(name,value)=>{assert.ok(value,name);n++;console.log('PASS',name);};
@@ -68,7 +71,7 @@ check('JSON save format retains partial removal remainder exactly',a(`(()=>{cons
 // Whole operational/P03.2A differential, only explicitly authorized B fields projected.
 function strip(s){s=require('./ui01_p03_3_projection.cjs').project(s);for(const r of Object.values(s.regions||{}))if(r.civ)delete r.civ.infrastructureInventory;for(const d of Object.values(s.observations?.protectionStock?.days||{}))for(const r of Object.values(d.regions||{}))delete r.inventory;return s;}
 const left=runtime(old),right=runtime(next);for(const r of [left,right])r(`S.regions.r1.civ.predatorInterruptions=[];`);
-for(let day=12;day<=16;day++){for(const r of [left,right])r(`S.day=${day};EnvironmentEngine.step(S.environment,S.world,S.day);CivEngine.workRegion(S.regions.r1,'r1',seasons[season()]);`);assert.deepEqual(strip(JSON.parse(right('JSON.stringify(S)'))),JSON.parse(left('JSON.stringify(S)')));}
+for(let day=12;day<=16;day++){for(const r of [left,right])r(`S.day=${day};EnvironmentEngine.step(S.environment,S.world,S.day);CivEngine.workRegion(S.regions.r1,'r1',seasons[season()]);`);assert.deepEqual(strip(memoryFixture.project(JSON.parse(right('JSON.stringify(S)')))),JSON.parse(left('JSON.stringify(S)')));}
 check('operational state and all P03.2A fields unchanged in controlled VM replay',true);
 // Targeted B2 longevity fixture: no natural replay or extra game progress.
 a=fresh();a('build()');

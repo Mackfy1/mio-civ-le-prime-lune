@@ -3,6 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),asse
 const root=path.resolve(__dirname,'..'),m=JSON.parse(fs.readFileSync(path.join(root,'manifest.json'))),next=fs.readFileSync(path.join(root,m.output));
 const old=fs.readFileSync(path.join(root,'dist/MioCiv_UI01_P03_4_FINAL_POLISH_01_FIX_02_CANDIDATO.html'));
 assert.equal(crypto.createHash('sha256').update(old).digest('hex'),'c51a306680398f5fc6a0a6400de2ef2080c12108f9ca42750216b72526c13ba2');
+const memoryFixture=require('./ui01_p05_2_fixture.cjs');
 function runtime(bytes){
  const outer=bytes.toString('utf8'),payload=id=>outer.match(new RegExp('<script[^>]*id="'+id+'"[^>]*>([\\s\\S]*?)<\\/script>'))[1];
  const html=JSON.parse(payload('gameHtmlTemplate')),source=html.match(/<script[^>]*>(\/\* MIO CIV — PROTOTIPO[\s\S]*?)<\/script>/)[1].split('const RegionalLabResourceCards={')[0];
@@ -10,9 +11,11 @@ function runtime(bytes){
  const el=id=>({textContent:scripts.get(id)||'',value:'',addEventListener(){},classList:{add(){},remove(){},toggle(){},contains(){return false}},style:{},setAttribute(){},querySelector(){return null},querySelectorAll(){return []}});
  const document={getElementById:el,querySelector:()=>null,querySelectorAll:()=>[],addEventListener(){},createElement:()=>el(''),body:el('body')};
  const window={parent:{MioCivSaveManager:{},MioCivOperations:{}},addEventListener(){},location:{href:'http://fixture'}};
+ const hasMemory=memoryFixture.install(outer,window.parent);
  const ctx=vm.createContext({console,window,document,structuredClone,TextEncoder,localStorage:{getItem(){return null}},setTimeout(){},clearTimeout(){},performance});
  const run=s=>vm.runInContext(s,ctx,{timeout:15000});run(source);
  run(`let seed=19;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};S=normalizeSave(baseState('excel'));S.workDirectives.constructionPolicy={new:1,maintenance:0};S.workDirectives.repairBuildings=Object.fromEntries(EquipmentEngine.infra.map(k=>[k,EXCEL_CIV_MODEL.infrastructure[k].priority]));S.origin.seen=true;S.origin.activated=true;S.eventLab.enabled=false;S.settings.technical=true;S.morale=20;S.regions.r1.civ.morale=20;S.priorities=Object.fromEntries(WORK_NAMES.map(k=>[k,k==='raccolta'||k==='costruzione'?1:0]));S.regions.r1.foodLots=[];FoodLotEngine.add(S.regions.r1,'gathering','seedsGrains',2000);FoodLotEngine.sync(S.regions.r1);S.regions.r1.wood=50;S.regions.r1.material=50;S.regions.r1.civ.infrastructure.ripari=2;S.regions.r1.civ.shelterRecovery={wood:.4,material:.2};for(let i=2;i<=11;i++)EnvironmentEngine.step(S.environment,S.world,i);S.day=11;S.regions.r1.civ.predatorInterruptions=[{activity:'raccolta',factor:.5,from:11,until:11,species:'Lupo'}];`);
+ if(hasMemory)memoryFixture.assertLegacy(JSON.parse(run('JSON.stringify(S)')));
  return run;
 }
 
@@ -44,7 +47,7 @@ check('voluntary ration distinguished from shortage',render('needs','r1').includ
 a(`{const m=S.observations.nutritionHealth.regions.r1[S.day].meal;m.allocated=m.target*.5;m.shortfall=true;}`);
 check('actual ration failure is visible alongside voluntary reduction',render('needs','r1').includes('inferiore alla razione stabilita')&&a('markup').includes('ha scelto razioni ridotte'));
 const left=runtime(old),right=runtime(next);
-for(let day=12;day<=14;day++){for(const r of [left,right])r(`S.day=${day};EnvironmentEngine.step(S.environment,S.world,S.day);CivEngine.workRegion(S.regions.r1,'r1',seasons[season()]);`);assert.deepEqual(JSON.parse(right('JSON.stringify(S)')),JSON.parse(left('JSON.stringify(S)')));}
+for(let day=12;day<=14;day++){for(const r of [left,right])r(`S.day=${day};EnvironmentEngine.step(S.environment,S.world,S.day);CivEngine.workRegion(S.regions.r1,'r1',seasons[season()]);`);assert.deepEqual(memoryFixture.project(JSON.parse(right('JSON.stringify(S)'))),JSON.parse(left('JSON.stringify(S)')));}
 check('exact differential of real regional producers across three dawns',true);
 console.log('P04_2_VM_PASS',n);
 
@@ -82,7 +85,7 @@ check('R2 stale emergency work never used as current observation',a(`CommunityVi
 const untouched=a('JSON.stringify(S)'),rng=a('seed');for(const area of ['nutrition','health','protection'])render(area);
 check('P043 all views pure state and RNG',a('JSON.stringify(S)')===untouched&&a('seed')===rng);
 const certified=runtime(fs.readFileSync(path.join(root,'dist/MioCiv_UI01_P04_2_GUI_ICONS_01_FIX_01_CANDIDATO.html'))),current=runtime(next);
-for(let day=12;day<=14;day++){for(const r of [certified,current])r(`S.day=${day};EnvironmentEngine.step(S.environment,S.world,S.day);CivEngine.workRegion(S.regions.r1,'r1',seasons[season()]);`);assert.equal(current('JSON.stringify(S)'),certified('JSON.stringify(S)'));assert.equal(current('seed'),certified('seed'));}
+for(let day=12;day<=14;day++){for(const r of [certified,current])r(`S.day=${day};EnvironmentEngine.step(S.environment,S.world,S.day);CivEngine.workRegion(S.regions.r1,'r1',seasons[season()]);`);assert.equal(memoryFixture.raw(current('JSON.stringify(S)')),certified('JSON.stringify(S)'));assert.equal(current('seed'),certified('seed'));}
 check('P043 exact full-state differential versus certified P04.2',true);
 console.log('P04_3_VM_PASS',n-p043Start);
 
@@ -174,7 +177,7 @@ check('P044 all consultation live state and RNG pure',a('JSON.stringify(S)')===p
 const certified043=fs.readFileSync(path.join(root,'dist/MioCiv_UI01_P04_3_FINAL_POLISH_02_CANDIDATO.html'));
 assert.equal(crypto.createHash('sha256').update(certified043).digest('hex'),'c21fa5a39b4b20a2b33641c8e7319ec4db197075d112a262a0df9acc7c10aade');
 const p044Left=runtime(certified043),p044Right=runtime(next);
-for(let d=12;d<=14;d++){for(const r of [p044Left,p044Right])r(`S.day=${d};EnvironmentEngine.step(S.environment,S.world,S.day);CivEngine.workRegion(S.regions.r1,'r1',seasons[season()]);`);assert.equal(p044Right('JSON.stringify(S)'),p044Left('JSON.stringify(S)'));assert.equal(p044Right('seed'),p044Left('seed'));}
+for(let d=12;d<=14;d++){for(const r of [p044Left,p044Right])r(`S.day=${d};EnvironmentEngine.step(S.environment,S.world,S.day);CivEngine.workRegion(S.regions.r1,'r1',seasons[season()]);`);assert.equal(memoryFixture.raw(p044Right('JSON.stringify(S)')),p044Left('JSON.stringify(S)'));assert.equal(p044Right('seed'),p044Left('seed'));}
 check('P044 full live and RNG differential vs certified P04.3',true);
 console.log('P04_4_VM_PASS',n-p044Start,'TOTAL',n);
 
@@ -252,7 +255,7 @@ check('P045 all projection consultation full state and RNG pure',a('JSON.stringi
 const certified044=fs.readFileSync(path.join(root,'dist/MioCiv_UI01_P04_4_FINAL_POLISH_01_CANDIDATO.html'));
 assert.equal(crypto.createHash('sha256').update(certified044).digest('hex'),'34745a2c8abd7432706d0a1d75b4b427c68e82c3b5d0c50c760b95d3245af5c5');
 const old044=runtime(certified044),new045=runtime(next);
-for(let d=12;d<=14;d++){for(const r of [old044,new045])r(`S.day=${d};EnvironmentEngine.step(S.environment,S.world,S.day);CivEngine.workRegion(S.regions.r1,'r1',seasons[season()]);`);assert.equal(new045('JSON.stringify(S)'),old044('JSON.stringify(S)'));assert.equal(new045('seed'),old044('seed'));}
+for(let d=12;d<=14;d++){for(const r of [old044,new045])r(`S.day=${d};EnvironmentEngine.step(S.environment,S.world,S.day);CivEngine.workRegion(S.regions.r1,'r1',seasons[season()]);`);assert.equal(memoryFixture.raw(new045('JSON.stringify(S)')),old044('JSON.stringify(S)'));assert.equal(new045('seed'),old044('seed'));}
 check('P045 exact differential vs certified P04.4 state and RNG',true);
 
 check('P045 R1 approved type wording only',(()=>{const p=path.join(root,'src/gioco/runtime/176-tech_pie_colors.jsfrag'),original=require('node:child_process').execFileSync('git',['show','1211e6ec583baeef6af1cd236ef4ff6f22874eef:ModularizzazioneFase5/src/gioco/runtime/176-tech_pie_colors.jsfrag'],{cwd:path.dirname(root)}).toString('utf8');return fs.readFileSync(p,'utf8')===original.replace('Prima conta la priorità del gruppo, poi quella del singolo edificio.','Prima conta la priorità del gruppo, poi quella del tipo di struttura.').replace('Scegli quali edifici riparare quando sono danneggiati.','Scegli quali tipi di struttura riparare quando sono danneggiati.').replace('Manutenzione degli edifici','Manutenzione delle strutture');})());
