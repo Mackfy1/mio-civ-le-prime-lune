@@ -13,15 +13,18 @@ const NarrativeMemoryEngine=(()=>{
  function install(s,result){s[core().store.FIELD]=result.candidate[core().store.FIELD];return s;}
  function migrate(s){
   if(!s||!Number.isSafeInteger(s.day)||s.day<1)throw Error('Alba non valida per la memoria narrativa');
-  return install(s,core().store.prepareCandidate(s,[],{origin:'migration'}));
+  install(s,core().store.prepareCandidate(s,[],{origin:'migration'}));
+  if(s.devMode===true||s.testScenario?.synthetic===true||s.devConfiguration?.synthetic===true)invalidateContinuity(s);
+  return s;
  }
+ function invalidateContinuity(s){const section=s?.[core().store.FIELD];if(section?.completeFromCreation===true)section.completeFromCreation=false;return s;}
  function begin(s){if(play(s)&&own(s,core().store.FIELD))candidates.add(s);return s;}
  function captureRegion(s,id){
   if(!id)return null;
   const r=s.regions?.[id];
   // Name only when historically communicated; no hidden def or present-day lookup.
   if(!r||!r.nameKnown)return null;
-  const name=displayName(id);
+  const name=r.customName||r.discoveredName||String(def(id)?.name||'').replace(/\s+\d+$/,'');
   return typeof name==='string'&&name.trim()?{id,name}:null;
  }
  function historical(s,title,text,region=null){
@@ -42,7 +45,9 @@ const NarrativeMemoryEngine=(()=>{
  }
  function create(s){
   if(own(s,core().store.FIELD))return s; // explicit create called only on new state
-  const f=core().producers.initialCivilization(s,{creationMode:'new-game'});
+  // Only callers on the two explicit new-game paths may invoke create.
+  // The canonical first boot has no devMode property yet; treat its absence as ordinary here only.
+  const f=core().producers.initialCivilization({...s,devMode:s.devMode===true},{creationMode:'new-game'});
   if(!f)return migrate(s);
   const inhabited=Object.values(s.regions).filter(r=>r.pop>0);
   const region=inhabited.length===1?captureRegion(s,inhabited[0].id):null;
@@ -67,7 +72,7 @@ const NarrativeMemoryEngine=(()=>{
   // History is complete only with the explicit new-game foundation and no
   // earlier preservation acquisition/known method. Legacy absence is not evidence.
   const history=core().store.read(s);
-  if(preservation.includes(id)&&history.startedDay===1&&history.fundamental.some(r=>r.id===key('civilization-founded'))&&
+  if(preservation.includes(id)&&history.completeFromCreation===true&&history.startedDay===1&&history.fundamental.some(r=>r.id===key('civilization-founded'))&&
      !preservation.some(p=>p!==id&&known(s,p))&&
      ![...history.fundamental,...history.recent].some(r=>preservation.some(p=>r.id===key('technology-acquired',p)))){
    f.firstPreservationId=id;f.preservationOrderAttested=true;
@@ -109,5 +114,5 @@ const NarrativeMemoryEngine=(()=>{
   if(hit&&region)add(s,f,hit.title,hit.text,region);
  }
  function finish(s){if(tracked(s))install(s,core().store.prepareCandidate(s,[],{origin:'play'}));return s;}
- return Object.freeze({migrate,create,begin,tracked,acquired,registry,beforeHunt,recovered,finish});
+ return Object.freeze({migrate,create,begin,tracked,acquired,registry,beforeHunt,recovered,finish,invalidateContinuity});
 })();

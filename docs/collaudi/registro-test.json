@@ -11497,7 +11497,8 @@
           "ModularizzazioneFase5/experimental/ui01-p05-2/memory-classifier.cjs",
           "ModularizzazioneFase5/experimental/ui01-p05-2/residual-producers.cjs",
           "ModularizzazioneFase5/experimental/ui01-p05-2/final-producers.cjs",
-          "ModularizzazioneFase5/experimental/ui01-p05-2/catalog-policy.json"
+          "ModularizzazioneFase5/experimental/ui01-p05-2/catalog-policy.json",
+          "ModularizzazioneFase5/src/gioco/runtime/188-metricsengine.jsfrag"
         ],
         "indirect": [
           "ModularizzazioneFase5/**"

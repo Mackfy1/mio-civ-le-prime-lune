@@ -22,7 +22,7 @@ function validRow(r,s){
   ['title','text','dateLabel','periodKey','periodLabel'].every(k=>str(r[k]))&&validRegion(r.region);
 }
 function validate(s,stateDay){
- if(!day(stateDay)||!exact(s,['version','startedDay','asOfDay','recent','fundamental'])||s.version!==VERSION||
+ if(!day(stateDay)||!(exact(s,['version','startedDay','asOfDay','recent','fundamental'])||exact(s,['version','startedDay','asOfDay','recent','fundamental','completeFromCreation'])&&typeof s.completeFromCreation==='boolean')||s.version!==VERSION||
    !day(s.startedDay)||!day(s.asOfDay)||s.startedDay>s.asOfDay||s.asOfDay>stateDay||
    !Array.isArray(s.recent)||!Array.isArray(s.fundamental)||s.recent.length>MAX_RECENT)fail('unsupported or invalid schema');
  const seen=new Set();
@@ -85,6 +85,8 @@ function prepareCandidate(state,batch=[],{origin}={}){
   }
   s[c.level].push(row);index.set(row.id,{row,level:c.level});stats.added++;
  }
+ // Optional provenance metadata: absence in an older archive never attests completeness.
+ if(origin==='new-game'&&s.fundamental.some(r=>r.kind==='new-civilization'&&r.day===1))s.completeFromCreation=true;
  s.asOfDay=state.day;
  s.fundamental.sort(cmp);s.recent.sort(cmp);
  const eligible=s.recent.filter(r=>r.day>=Math.max(s.startedDay,state.day-MAX_AGE+1));

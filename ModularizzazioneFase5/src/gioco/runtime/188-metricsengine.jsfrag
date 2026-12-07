@@ -547,6 +547,7 @@ function* applyDeveloperSetupFlow(initializing=false){
  }
  const r=devRegion();if(!r){announce('Nessuna regione abitata.');return false;}
  S.devMode=true;
+ if(typeof NarrativeMemoryEngine!=='undefined')NarrativeMemoryEngine.invalidateContinuity(S);
  applyDeveloperResources(r,d);
  S.devConfiguration={schema:'miociv-dev-profile/1.0',synthetic:true,parameters:structuredClone(d),appliedTo:initializing?'new':'current'};
  for(const [id,active] of Object.entries(d.techs)){if(active&&!TechnologyEngine.known(id))TechnologyEngine.discover(id);}

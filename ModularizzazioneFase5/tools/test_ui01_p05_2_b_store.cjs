@@ -21,7 +21,9 @@ assert.throws(()=>prepareCandidate({...s,testScenario:{synthetic:true}},[entry(8
 assert.throws(()=>prepareCandidate(s,[]),/origin/);
 let fresh=state(),found=entry(1,'civilization',0,{eventId:null,kind:'new-civilization',first:true});
 assert.equal(classify(found.fact).level,'fundamental');assert.throws(()=>play(fresh,[found]),/creation origin/);
-fresh=prepareCandidate(fresh,[found],{origin:'new-game'}).candidate;assert.equal(project(fresh).archive.length,1);
+fresh=prepareCandidate(fresh,[found],{origin:'new-game'}).candidate;assert.equal(project(fresh).archive.length,1);assert.equal(read(fresh).completeFromCreation,true);
+assert.equal(read(migrated).completeFromCreation,undefined);
+assert.throws(()=>read({...fresh,[FIELD]:{...fresh[FIELD],completeFromCreation:'yes'}}),/invalid schema/);
 assert.deepEqual(play(fresh,[found]),fresh);
 assert.throws(()=>prepareCandidate(fresh,[],{origin:'new-game'}),/not a new game/);
 s=state(1);const old=raw(s);s=play(s,[entry(1,'early',1),permanent(1,'p1',2)]);
