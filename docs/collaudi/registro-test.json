@@ -11600,6 +11600,33 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_save01_native_rollback_nr03",
+      "path": "ModularizzazioneFase5/tools/test_save01_native_rollback_nr03.py",
+      "domain": "fase5",
+      "scope_hint": "SAVE-01 NR.03 actual browser legacy pending presentation purity across experience shapes, context, RNG, authoritative state and functional control",
+      "scope_status": "implemented_pending_ci",
+      "command": null,
+      "workflow_commands": [],
+      "browser": true,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_save01_native_rollback_nr03.py",
+          "ModularizzazioneFase5/manifest.json",
+          "ModularizzazioneFase5/src/gioco/runtime/124-experienceengine.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/126-socialengine.jsfrag",
+          "ModularizzazioneFase5/dist/MioCiv_UI01_P05_2_B2_1_CANDIDATO.html"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
     }
   ],
   "workflows": [

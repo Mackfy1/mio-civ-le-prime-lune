@@ -65,7 +65,11 @@ jobs:
           python3 -m playwright install --with-deps chromium
       - name: B2.1 actual producer and IndexedDB test
         run: python3 ModularizzazioneFase5/tools/test_ui01_p05_2_b2_1_browser.py
+      - name: SAVE-01 NR.03 GATE-01 presentation purity
+        id: nr03
+        run: python3 ModularizzazioneFase5/tools/test_save01_native_rollback_nr03.py
       - name: B2.2 social native and registry transactions
+        if: success() || steps.nr03.conclusion == 'failure'
         run: python3 ModularizzazioneFase5/tools/test_ui01_p05_2_b2_2_browser.py
       - name: Store compiled output on staging ref only
         if: success()
