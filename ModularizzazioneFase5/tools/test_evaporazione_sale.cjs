@@ -144,5 +144,12 @@ for(const [before,after] of [[" const active=resourceRegion?'resources':tabs.som
  const before="function showExpeditions(){",after="function showExpeditions(){if(S.pending?.kind==='expedition'&&!ui.pendingConsultation){modalEvent();return;}return ResourceView.show('logistics');";
  a.equal(expected.split(before).length,2,'Raccordo P04.5 non univoco');expected=expected.replace(before,after);
 }
+// P05.2-B2.1 FIX-02: exact provenance invalidation on applying a DEV profile.
+{
+ const before=" S.devMode=true;\n applyDeveloperResources(r,d);";
+ const after=" S.devMode=true;\n if(typeof NarrativeMemoryEngine!=='undefined')NarrativeMemoryEngine.invalidateContinuity(S);\n applyDeveloperResources(r,d);";
+ a.equal(expected.split(before).length,2,'Raccordo P05.2-B2.1 DEV non univoco');
+ expected=expected.replace(before,after);
+}
 a.equal(withoutResearchView(fs.readFileSync(path.resolve(__dirname,'../../',lab),'utf8')).split('function expeditionPhaseText')[1],expected);
-console.log('PASS confronto storico: otto sostituzioni SAVE-01C e due letture A10 e due modifiche di presentazione EFG e FINAL-POLISH-01 e due letture distaccate UI-01 e sette raccordi P01.3 e tre rotte P01.4 e presentazione DEV FIX-03/FIX-04; resto del codice invariato');
+console.log('PASS confronto storico: otto sostituzioni SAVE-01C e due letture A10 e due modifiche di presentazione EFG e FINAL-POLISH-01 e due letture distaccate UI-01 e sette raccordi P01.3 e tre rotte P01.4 e presentazione DEV FIX-03/FIX-04 e raccordo continuità P05.2-B2.1; resto del codice invariato');
