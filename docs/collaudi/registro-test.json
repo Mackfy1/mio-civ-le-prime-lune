@@ -11567,6 +11567,39 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_ui01_p05_2_b2_2_browser",
+      "path": "ModularizzazioneFase5/tools/test_ui01_p05_2_b2_2_browser.py",
+      "domain": "fase5",
+      "scope_hint": "actual native and registry social decision controllers, B2.1 differential and IndexedDB native retry/reload",
+      "scope_status": "implemented_pending_ci",
+      "command": null,
+      "workflow_commands": [],
+      "browser": true,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_ui01_p05_2_b2_2_browser.py",
+          "ModularizzazioneFase5/src/gioco/runtime/054a-narrativememoryengine.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/176-tech_pie_colors.jsfrag",
+          "ModularizzazioneFase5/manifest.json",
+          "ModularizzazioneFase5/src/gioco/runtime/126-socialengine.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/149-unifiedeventdispatcher.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/163-eventlab.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/136-unifiedsocialeffects512.jsfrag",
+          "ModularizzazioneFase5/experimental/ui01-p05-2/residual-producers.cjs",
+          "ModularizzazioneFase5/experimental/ui01-p05-2/memory-store.cjs",
+          "ModularizzazioneFase5/dist/MioCiv_UI01_P05_2_B2_1_CANDIDATO.html"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
     }
   ],
   "workflows": [

@@ -79,19 +79,61 @@ const NarrativeMemoryEngine=(()=>{
   }
   return add(s,f,String(name),'La comunità ha acquisito la conoscenza «'+String(name)+'».');
  }
+ // Canonical factual narration, shared by native and registry aliases.
+ // No pending title, prediction, outcome message, future consequence or feed lookup.
+ function socialStory(s,f){
+  const social=s.social;
+  switch(f.eventId){
+   case 'governo-fondazione':{
+    const n=social.institution?.name;
+    return n?['La prima istituzione','La comunità ha riconosciuto una prima forma di organizzazione: '+n+'.',null]:null;
+   }
+   case 'primo-patto':{
+    const names={pari:'Condividere la scarsità',giovani:'Precedenza ai giovani',adulti:'Precedenza agli adulti',fragili:'Precedenza ai piccoli e agli anziani'};
+    const n=names[s.foodCustom?.rule];
+    return n?['Il Primo Patto','La comunità ha stabilito il diritto alimentare: '+n+'.',null]:null;
+   }
+   case 'origine-sacro':{
+    const b=social.beliefs?.find(x=>x.id==='prima-interpretazione');
+    return b?.religious===true&&b.name&&b.text?[b.name,b.text,captureRegion(s,b.origin?.regionId)]:null;
+   }
+   case 'primo-rito':{
+    const n={comune:'La comunità ha istituito una cerimonia comune.',custodi:'La comunità ha affidato ad alcuni custodi la trasmissione dei gesti e dei racconti.'}[social.firstRite?.choice];
+    return n?['Il Primo Rito',n,captureRegion(s,social.religiousOrigin?.regionId)]:null;
+   }
+   case 'uno-molti':{
+    const effect=social.collectiveChoice?.effect;
+    if(effect?.type==='priorita_cacciatori')return ['L’Uno e i Molti','La comunità ha stabilito la precedenza alimentare per chi viene effettivamente assegnato alla caccia nelle albe di scarsità.',null];
+    if(effect?.type==='garanzia_razione'&&Number.isFinite(effect.floor)&&effect.floor>0)return ['L’Uno e i Molti','La comunità ha stabilito una prima quota alimentare comune fino al '+Math.round(effect.floor*100)+'% del fabbisogno, nei limiti delle provviste disponibili.',null];
+    return null;
+   }
+   default:return null;
+  }
+ }
+ function socialMemory(s,f){
+  if(!tracked(s)||!f||core().classify(f).level!=='fundamental')return false;
+  const story=socialStory(s,f);
+  return story?add(s,f,...story):false;
+ }
+ // Snapshot only the legacy social decision's causal inputs. Do not copy the
+ // whole world or infer events by comparing unrelated saves.
+ const nativeSocialIds=new Set(['first-voice','institution-selection','first-pact','beyond-visible','one-and-many','the-way-of-force','beyond-our-borders','weight-of-traditions']);
+ function beforeNativeSocial(s){
+  if(!play(s)||!own(s,core().store.FIELD)||s.pending?.kind!=='social'||!nativeSocialIds.has(s.pending.eventId))return null;
+  return copy({day:s.day,pending:s.pending,social:s.social,foodCustom:s.foodCustom});
+ }
+ function nativeSocial(before,after,outcome,selectedChoice){
+  // Only the dispatcher-owned private candidate from successful stageNative.
+  // The sync compatibility path has no private candidate and is not certified here.
+  if(!before||outcome?.ok!==true||outcome.candidate!==after||
+     outcome.pending?.kind!=='social'||outcome.pending.eventId!==before.pending.eventId||
+     !play(after)||after.pending!==null)return false;
+  begin(after);
+  return socialMemory(after,core().producers.socialOutcome(before,after,{nativeOutcomeOk:true,selectedChoice}));
+ }
  function registry(before,after){
   if(!tracked(after))return;
-  const social=core().producers.socialOutcome(before,after);
-  if(social&&core().classify(social).level==='fundamental'){
-   const p=before.pending,k=p.occurrenceKey;
-   const hit=after.feed.find(x=>x.type==='decisioni'&&x.registryEventId===p.eventId&&x.occurrenceKey===k&&x.resolvedDay===after.day);
-   // Resolved canonical entry, chosen label only; do not copy predicted consequence.
-   if(hit&&typeof hit.title==='string'&&typeof hit.choice==='string'){
-    const regionId=hit.region||p.sacredRegionId||null;
-    const region=captureRegion(after,regionId);
-    add(after,social,hit.title,'La comunità ha compiuto la scelta «'+hit.choice+'» e la trasformazione è avvenuta.',region);
-   }
-  }
+  socialMemory(after,core().producers.socialOutcome(before,after));
   const germ=core().final.germinationOutcome(before,after);
   if(germ){
    const region=captureRegion(after,germ.regionId),name=BotanicalSpeciesCatalog[germ.species]?.name;
@@ -114,5 +156,5 @@ const NarrativeMemoryEngine=(()=>{
   if(hit&&region)add(s,f,hit.title,hit.text,region);
  }
  function finish(s){if(tracked(s))install(s,core().store.prepareCandidate(s,[],{origin:'play'}));return s;}
- return Object.freeze({migrate,create,begin,tracked,acquired,registry,beforeHunt,recovered,finish,invalidateContinuity});
+ return Object.freeze({migrate,create,begin,tracked,acquired,registry,beforeNativeSocial,nativeSocial,beforeHunt,recovered,finish,invalidateContinuity});
 })();

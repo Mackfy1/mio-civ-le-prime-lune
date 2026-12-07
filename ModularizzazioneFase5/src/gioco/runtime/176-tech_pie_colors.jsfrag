@@ -595,6 +595,7 @@ function* resolveEventFlow(i,lease=null){if(SaveManager.status().blocked)return 
  const ev=pendingEventData();if(!ev)return;const ch=ev.choices[i];if(!ch)return;
  const sample=document.querySelector('[data-sample-family]')||document.querySelector('[data-sample-choice="'+i+'"]');
  const raw=S.pending,selected=sample?[...ch,sample.value]:ch;
+ const memoryBefore=typeof NarrativeMemoryEngine!=='undefined'?NarrativeMemoryEngine.beforeNativeSocial(S):null;
  const outcome=yield {call:()=>UnifiedEventDispatcher.resolve(raw,ev,i,selected,lease),
    async:owner=>UnifiedEventDispatcher.resolveAsync(raw,ev,i,selected,owner,true)};
  if(outcome.persistenceError||SaveManager.status().blocked)return false;
@@ -629,6 +630,7 @@ function* resolveEventFlow(i,lease=null){if(SaveManager.status().blocked)return 
  if(pending.kind!=='expedition'){if(decisionEntry){decisionEntry.choice=ch[0];decisionEntry.text=`Scelta del giocatore: ${ch[0]}.`;decisionEntry.action=pending.socialResult||ch[1]||null;decisionEntry.resolvedDay=S.day;}
  else note('decisioni',ev.title,`Scelta del giocatore: ${ch[0]}.`,null,pending.socialResult||ch[1]||null);}
  S.pending=null;
+ if(memoryBefore&&outcome.candidate===S)NarrativeMemoryEngine.nativeSocial(memoryBefore,S,outcome,selected[2]);
  if(pending.kind==='social'&&pending.eventId==='first-voice'&&S.social?.institution?.id&&!S.social?.formative?.institutionSelection){
   S.pending={kind:'social',eventId:'institution-selection',institutionId:S.social.institution.id};
   note('decisioni','Il riconoscimento delle guide','La comunità deve scegliere come riconoscere una guida.');

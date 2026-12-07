@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""B2.2 actual controllers, prepared legacy pending decisions, native/registry aliases and SAVE-01."""
+import hashlib,json
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+from build import compile_html
+ROOT=Path(__file__).resolve().parents[1]
+m,HTML=compile_html()
+BASE=(ROOT/'dist/MioCiv_UI01_P05_2_B2_1_CANDIDATO.html').read_bytes()
+assert hashlib.sha256(BASE).hexdigest()=='4ecd81c27d073de3c04107f07230475ba791c855c45f7fa337b3d54a7e00b1df'
+assert hashlib.sha256(HTML).hexdigest()==m['release_sha256'] and HTML==(ROOT/m['output']).read_bytes()
+READY='window.MioCivShell?.status().gameReady && MioCivShell.status().editorReady && !MioCivOperations.status().busy'
+checks=[];errors=[]
+def check(name,value):
+    assert value,name
+    checks.append(name);print('PASS',name,flush=True)
+def operational(s):
+    assert 'narrativeMemories' in s
+    return {k:v for k,v in s.items() if k!='narrativeMemories'}
+def memory(g):
+    return g.evaluate("()=>structuredClone(S.narrativeMemories)")
+def ids(g):
+    return [r['eventId'] for r in memory(g)['fundamental']]
+def snapshot(g):
+    return g.evaluate("()=>({live:structuredClone(S),raw:JSON.parse(SaveManager.readRaw()),rng:structuredClone(window.b22Rng)})")
+def native(g,choice):
+    return g.evaluate("""async choice=>{const ev=pendingEventData(),i=ev.choices.findIndex(c=>c[2]===choice);if(i<0)throw Error('choice absent '+choice);return await resolveEventAsync(i)}""",choice)
+def reset(g,initial=None,dev=False):
+    return g.evaluate("""async ({initial,dev})=>{pause();closeModal();if(initial){S=structuredClone(initial);}else{const cat={events:structuredClone(S.unifiedCatalog),technologies:structuredClone(S.technologyCatalog)};S=normalizeSave(baseState('excel'));S.unifiedCatalog=cat.events;S.technologyCatalog=cat.technologies;S.day=12;NarrativeMemoryEngine.migrate(S);}
+      S.speed=0;S.devMode=dev;S.origin.seen=true;S.origin.activated=true;S.pending=null;S.expeditionReports=[];S.eventLab.enabled=true;ui.selected='r1';mainMenuHide();closeModal();window.b22Rng={seed:19,calls:0};Math.random=()=>{b22Rng.seed=(Math.imul(b22Rng.seed,1664525)+1013904223)>>>0;b22Rng.calls++;return b22Rng.seed/4294967296};return await saveAsync(true)}""",{'initial':initial,'dev':dev})
+def pending(g,id,missing=False):
+    return g.evaluate("""async ({id,missing})=>{pause();closeModal();const contexts={'first-pact':()=>SocialEngine.firstPactContext(),'one-and-many':()=>SocialEngine.collectiveContext(),'beyond-visible':()=>({kind:'seasons',theme:'seasons',subject:'il ritorno delle stagioni',regionId:'r1'}),'the-way-of-force':()=>SocialEngine.forceContext(),'beyond-our-borders':()=>SocialEngine.foreignContext(),'weight-of-traditions':()=>SocialEngine.traditionContext()};S.pending={kind:'social',eventId:id};if(contexts[id]&&!missing)S.pending.context=contexts[id]();if(id==='institution-selection')S.pending.institutionId=S.social.institution?.id;return await saveAsync(true)}""",{'id':id,'missing':missing})
+def registry(g,id,choice):
+    return g.evaluate("""async ({id,choice})=>{pause();closeModal();const k='b22:'+id+':'+S.day;S.eventLab.enabled=true;S.eventLab.ledger[id]=EventSchedule59.pending(S.eventLab.ledger[id],k,S.day);S.pending={kind:'registry-lab',eventId:id,ledgerId:id,occurrenceKey:k};if(id==='origine-sacro')S.pending.sacredContext={kind:'seasons',theme:'seasons',subject:'il ritorno delle stagioni',regionId:'r1'};if(!await saveAsync(true))throw Error('registry fixture');return await EventLab.commitAsync(S.pending,0,[choice,'',choice,null]);}""",{'id':id,'choice':choice})
+with sync_playwright() as pw:
+    browser=pw.chromium.launch(headless=True)
+    def launch(data,tag):
+        ctx=browser.new_context()
+        url='http://127.0.0.1/b22-'+tag
+        ctx.route('**/*',lambda r:r.fulfill(body=data,content_type='text/html') if r.request.url==url else r.abort())
+        p=ctx.new_page();p.on('pageerror',lambda e:errors.append(str(e)));p.on('dialog',lambda d:d.accept());p.set_default_timeout(30000);p.goto(url,wait_until='commit');p.wait_for_function(READY)
+        return ctx,p,p.frame(name='gameFrame')
+    bc,bp,b=launch(BASE,'base');cc,page,g=launch(HTML,'new')
+    check('legacy prepared fixture',reset(b))
+    initial=b.evaluate('structuredClone(S)')
+    check('candidate identical initial fixture',reset(g,initial) and snapshot(g)==snapshot(b))
+    # Actual native controller, including its consecutive recognition decision.
+    def compare(label):
+        a,z=snapshot(b),snapshot(g)
+        check(label+' live/raw/RNG parity',operational(a['live'])==operational(z['live']) and operational(a['raw'])==operational(z['raw']) and a['rng']==z['rng'])
+        check(label+' archive equals authoritative raw',z['live']['narrativeMemories']==z['raw']['narrativeMemories'])
+    def step(id,choice,expected):
+        for f in (b,g):
+            if id: assert pending(f,id)
+            native(f,choice)
+        check((id or 'institution-selection')+' classified '+choice,ids(g)==expected)
+        compare((id or 'institution-selection')+' '+choice)
+    step('first-voice','chief',['governo-fondazione'])
+    check('native consecutive decision preserved',g.evaluate("S.pending?.eventId==='institution-selection'"))
+    # Select the actual first available criterion, do not invent one.
+    criterion=g.evaluate('pendingEventData().choices[0][2]')
+    step(None,criterion,['governo-fondazione'])
+    step('first-pact','sostegno_giovani',['governo-fondazione','primo-patto'])
+    check('first food right really applied',g.evaluate("S.foodCustom.decided&&S.foodCustom.rule==='giovani'"))
+    step('beyond-visible','spiriti',['governo-fondazione','primo-patto','origine-sacro'])
+    step('one-and-many','reciprocita',['governo-fondazione','primo-patto','origine-sacro','uno-molti'])
+    check('hunter precedence remains canonical',g.evaluate("S.social.collectiveChoice.effect.type==='priorita_cacciatori'"))
+    step('the-way-of-force','misura',['governo-fondazione','primo-patto','origine-sacro','uno-molti'])
+    step('beyond-our-borders','prudenza',['governo-fondazione','primo-patto','origine-sacro','uno-molti'])
+    step('weight-of-traditions','custodire',['governo-fondazione','primo-patto','origine-sacro','uno-molti'])
+    # Repeat a resolved native pact: canonical no-op must not become another memory.
+    archive=memory(g)
+    assert pending(g,'first-pact');native(g,'sostegno_fragili')
+    check('native repeated no-op does not add memory',memory(g)==archive)
+    # Registry alias cannot duplicate a previously applied institution.
+    rejected=registry(g,'governo-fondazione','chief')
+    check('registry alias rejects existing institution without duplicate',not rejected['ok'] and memory(g)==archive)
+    # Independently resolve the actual registry path on the same legacy initial fixture.
+    native_found=archive['fundamental'][0]
+    assert reset(g,initial)
+    r=registry(g,'governo-fondazione','chief')
+    check('actual registry institution success',r['ok'] and ids(g)==['governo-fondazione'])
+    registry_found=memory(g)['fundamental'][0]
+    check('native and registry same semantic identity and story',native_found['id']==registry_found['id'] and native_found['title']==registry_found['title'] and native_found['text']==registry_found['text'] and native_found['sourceRef']!=registry_found['sourceRef'])
+    for id,choice,expected in [('primo-patto','precedenza-giovani',['governo-fondazione','primo-patto']),('origine-sacro','spiriti',['governo-fondazione','primo-patto','origine-sacro']),('primo-rito','comune',['governo-fondazione','primo-patto','origine-sacro','primo-rito']),('uno-molti','reciprocita',['governo-fondazione','primo-patto','origine-sacro','primo-rito','uno-molti'])]:
+        r=registry(g,id,choice)
+        check('registry real '+id,r['ok'] and ids(g)==expected)
+    check('registry archive exact raw',memory(g)==snapshot(g)['raw']['narrativeMemories'])
+    # Negative cases are effective native operations, not synthetic facts.
+    assert reset(g,initial)
+    assert pending(g,'beyond-visible');native(g,'simbolico')
+    check('symbolic belief thematic only',ids(g)==[] and g.evaluate("S.social.beliefs[0].religious===false"))
+    assert reset(g,initial)
+    assert pending(g,'first-pact');native(g,'autonomia')
+    check('open first pact not permanent',ids(g)==[] and g.evaluate("S.social.formative.customs&&!S.foodCustom.decided"))
+    assert reset(g,initial)
+    assert pending(g,'one-and-many');native(g,'aperto')
+    check('open collective choice not permanent',ids(g)==[] and g.evaluate("S.social.collectiveChoice.effect.type==='precedente'"))
+    assert reset(g,initial)
+    assert pending(g,'first-pact',True);native(g,'sostegno_giovani')
+    check('native missing context cannot attest effect',ids(g)==[] and not g.evaluate('S.social.formative.customs'))
+    assert reset(g,initial,True)
+    assert pending(g,'first-voice');native(g,'chief')
+    check('DEV native decision excluded',ids(g)==[] and g.evaluate("S.social.institution.id==='chief'"))
+    # Failure at the exact native-consecutive SAVE boundary.
+    assert reset(g,initial)
+    assert pending(g,'first-voice')
+    live=g.evaluate('JSON.stringify(S)');raw=g.evaluate('SaveManager.readRaw()')
+    page.evaluate("""()=>{const b=MioCivSaveManager.backend();MioCivSaveManager.useAsyncAdapter({read:async k=>await b.read(k),write:async()=>{throw new DOMException('B2.2 controlled failure','QuotaExceededError')}})}""")
+    native(g,'chief')
+    check('failed native save leaves live and authoritative raw unchanged',g.evaluate('SaveManager.status().blocked') and g.evaluate('JSON.stringify(S)')==live and g.evaluate('SaveManager.readRaw()')==raw)
+    emergency=g.evaluate('JSON.parse(SaveManager.emergency().raw)')
+    check('failed native candidate contains institution and one memory',emergency['social']['institution']['id']=='chief' and len(emergency['narrativeMemories']['fundamental'])==1 and emergency['pending']['eventId']=='institution-selection')
+    page.evaluate('MioCivSaveManager.useAsyncAdapter(null)')
+    check('retry native decision succeeds',page.evaluate('MioCivSaveManager.retryAsync()'))
+    check('retry publishes exact staged archive once',memory(g)==emergency['narrativeMemories'] and snapshot(g)['raw']['narrativeMemories']==emergency['narrativeMemories'])
+    saved=memory(g);page.reload(wait_until='commit');page.wait_for_function(READY);g=page.frame(name='gameFrame')
+    check('native IndexedDB reload preserves exact history and next decision',memory(g)==saved and g.evaluate("S.pending.eventId==='institution-selection'&&SaveManager.status().backend==='indexedDB'"))
+    check('no page errors',not errors)
+    bc.close();cc.close();browser.close()
+print('P052_B22_BROWSER_PASS '+json.dumps({'checks':checks,'pageErrors':errors,'scope':'actual native and registry controllers, prepared legacy pending, B2.1 baseline parity, authoritative retry/reload; not natural trigger reachability'}),flush=True)
