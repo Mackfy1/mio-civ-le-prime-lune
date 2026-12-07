@@ -292,8 +292,8 @@
     "src/05-script.htmlpart",
     "src/99-shell.htmlpart"
   ],
-  "release_sha256": "1049381876dd2767514c4da4f0017a59808b92c008ba489ed28ee4bf4af6d8d2",
-  "release_bytes": 3912388,
+  "release_sha256": "4ecd81c27d073de3c04107f07230475ba791c855c45f7fa337b3d54a7e00b1df",
+  "release_bytes": 3987010,
   "release_status": "P05.2-B2.1 staging: ricomposizione e gate in corso, non certificata",
   "release_note": "Memorie narrative: nuova partita, acquisizione reale tecnologia, decisioni registry e recupero caccia su candidati privati; retention e migrazione. B2 non conclusa.",
   "release_serialization": "html-safe-unicode",
