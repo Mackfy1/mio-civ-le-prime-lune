@@ -1,0 +1,294 @@
+{
+  "scope": "SIMPLIFICATION-01, policy and regression only; expedition producer not yet integrated",
+  "run": 47929234174,
+  "source": "a2404659e77a80f5d572bac47c9bf697bde50f6f",
+  "release": "12febf382d2fc97e6f64d59800659084ee09436b",
+  "sha256": "f5612476ba289da8796811c3b9c532a6c735b101a53a3dfcf522244cb1605ff9",
+  "bytes": 3990353,
+  "jobs": [
+    {
+      "id": 147012867699,
+      "name": "assemble",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Compile canonical candidate and record measured release",
+          "conclusion": "success"
+        },
+        {
+          "name": "FIX-03 fixture contract and reconciled VM gates",
+          "conclusion": "success"
+        },
+        {
+          "name": "TEST-01 registry without exclusions",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install Chromium",
+          "conclusion": "success"
+        },
+        {
+          "name": "B2.1 actual producer and IndexedDB test",
+          "conclusion": "success"
+        },
+        {
+          "name": "SAVE-01 NR.03 GATE-01 presentation purity",
+          "conclusion": "success"
+        },
+        {
+          "name": "B2.2 social native and registry transactions",
+          "conclusion": "success"
+        },
+        {
+          "name": "Store compiled output on staging ref only",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 147015034496,
+      "name": "cumulative / p01-2",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verifica SHA del collaudo",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Registro TEST-01 (nessuna esclusione)",
+          "conclusion": "success"
+        },
+        {
+          "name": "Integrita e riproducibilita",
+          "conclusion": "success"
+        },
+        {
+          "name": "Contratti e test mirati",
+          "conclusion": "success"
+        },
+        {
+          "name": "Installa Chromium Playwright",
+          "conclusion": "success"
+        },
+        {
+          "name": "Collaudo browser P01.2",
+          "conclusion": "success"
+        },
+        {
+          "name": "Collaudo browser P01.3",
+          "conclusion": "success"
+        },
+        {
+          "name": "Collaudo browser P01.4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Collaudo browser P01.5A",
+          "conclusion": "success"
+        },
+        {
+          "name": "Collaudo browser P01.5B",
+          "conclusion": "success"
+        },
+        {
+          "name": "Collaudo browser P01.5C",
+          "conclusion": "success"
+        },
+        {
+          "name": "Contratti osservativi P02.2",
+          "conclusion": "success"
+        },
+        {
+          "name": "Differenziale browser P02.2 e baseline payload",
+          "conclusion": "success"
+        },
+        {
+          "name": "Contratti alimentazione e salute P02.3",
+          "conclusion": "success"
+        },
+        {
+          "name": "Differenziale P02.3 e retry osservazioni",
+          "conclusion": "success"
+        },
+        {
+          "name": "Contratti demografia e migrazioni P02.4A",
+          "conclusion": "success"
+        },
+        {
+          "name": "Differenziale P02.4A e migrazioni",
+          "conclusion": "success"
+        },
+        {
+          "name": "Contratti lavoro morale e abilità P02.4B",
+          "conclusion": "success"
+        },
+        {
+          "name": "Differenziale P02.4B e retry osservazioni",
+          "conclusion": "success"
+        },
+        {
+          "name": "Contratti protezione combustibile e scorte P02.4C",
+          "conclusion": "success"
+        },
+        {
+          "name": "Differenziale P02.4C e retry osservazioni",
+          "conclusion": "success"
+        },
+        {
+          "name": "PERF-01 contratti e prova controllata 818 albe",
+          "conclusion": "success"
+        },
+        {
+          "name": "PERF-01 confine e retry IndexedDB",
+          "conclusion": "success"
+        },
+        {
+          "name": "P02.5 copertura proiezioni e identita storiche",
+          "conclusion": "success"
+        },
+        {
+          "name": "P02.5 differenziale browser e reload IndexedDB",
+          "conclusion": "success"
+        },
+        {
+          "name": "P03.2A produttori contabilità e differenziale VM",
+          "conclusion": "success"
+        },
+        {
+          "name": "P03.2A differenziale browser e retry IndexedDB",
+          "conclusion": "success"
+        },
+        {
+          "name": "P03.2B patrimonio fisico e differenziale VM",
+          "conclusion": "success"
+        },
+        {
+          "name": "P03.2B differenziale P03.2A e transazioni IndexedDB",
+          "conclusion": "success"
+        },
+        {
+          "name": "P03.3 default, manutenzione, cause e differenziale VM",
+          "conclusion": "success"
+        },
+        {
+          "name": "P03.3 direttive e transazioni IndexedDB",
+          "conclusion": "success"
+        },
+        {
+          "name": "P03.4 lettori, territorialità e differenziale VM",
+          "conclusion": "success"
+        },
+        {
+          "name": "P03.4 interfaccia, navigazione e differenziale IndexedDB",
+          "conclusion": "success"
+        },
+        {
+          "name": "P04.2 proiezioni Comunità e differenziale VM",
+          "conclusion": "success"
+        },
+        {
+          "name": "P04.2 integrazione browser mirata",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "targeted": [
+    "2026-12-07T22:00:40.6049037Z P052_B21_BUILD 286 3990353 f5612476ba289da8796811c3b9c532a6c735b101a53a3dfcf522244cb1605ff9",
+    "2026-12-07T22:00:40.8074115Z P052_SIMPLIFICATION_CLASSIFIER_PASS {\"settlementCases\":24,\"initialCivilizationPreserved\":true,\"expeditionRecentPreserved\":true}",
+    "2026-12-07T22:00:40.8075402Z P052_A_PASS {\"catalog\":99,\"decision\":46,\"chronicle\":26,\"discovery\":27,\"whitelist\":11,\"preservation\":4,\"ordinaryGroups\":4,\"conflictsRejected\":1,\"scope\":\"pure-fixture-not-runtime\"}",
+    "2026-12-07T22:00:41.1292133Z P052_RESIDUAL_PASS {\"socialPolicies\":9,\"riteChoices\":4,\"territorialCases\":7,\"nativeIdentity\":true,\"atlasScoped\":true,\"expeditionReportLink\":true,\"initialMode\":true,\"conflictQuarantine\":true,\"scope\":\"canonical-function-probes-and-fixtures-not-live-commit\"}",
+    "2026-12-07T22:00:41.2494724Z P052_SIMPLIFICATION_STORE_PASS {\"newSettlementMemories\":0,\"historicalRecordsPreserved\":true,\"origins\":4,\"archiveAfter1000\":true}",
+    "2026-12-07T22:00:41.6511345Z P052_B1_PASS {\"ageLimits\":[179,180,181],\"countLimit\":180,\"permanentOverCap\":220,\"legacy\":true,\"invalidSchema\":true,\"history\":true,\"conflicts\":true,\"budgetSignal\":true,\"transaction\":{\"failedWrite\":true,\"retry\":true,\"reload\":true,\"duplicateFree\":true,\"writeCount\":2,\"backend\":\"RAM async seam, canonical SaveManager\"},\"scope\":\"candidate-store-and-canonical-SaveManager-RAM-seam-not-runtime-integration\"}",
+    "2026-12-07T22:01:48.4847082Z P052_B21_BROWSER_PASS {\"checks\": [\"new game foundation persisted once\", \"legacy normalization no backfill\", \"portable rejects unknown schema\", \"canonical producer isolated and lazy record\", \"first preservation continuity and DEV invalidation\", \"DEV producer excluded\", \"actual registry germination setup\", \"failed real commit preserves live and authoritative raw\", \"failed candidate contains one causal memory\", \"retry succeeds\", \"retry publishes same fact once\", \"authoritative reload retains exact archive\", \"no page errors\"], \"pageErrors\": [], \"scope\": \"real browser producer and authoritative transaction, prepared prerequisites not natural progression\"}",
+    "2026-12-07T22:02:57.6927287Z NR03_SUMMARY {\"expected\": 96, \"executed\": 96, \"pass\": 79, \"fail\": 17, \"errors\": 0, \"functionalControls\": [{\"build\": \"B2.1\", \"result\": null, \"liveDiff\": {\"count\": 10, \"paths\": [\"/feed/0\", \"/feed/1\", \"/iteration\", \"/pending/eventId\", \"/pending/institutionId\", \"/social/formative/institution\", \"/social/institution\", \"/social/memory/0\", \"/social/philosophy/authority\", \"/social/philosophyScores/authority\"], \"samples\": [{\"path\": \"/feed/0\", \"before\": \"<missing>\", \"after\": {\"type\": \"dict\", \"length\": 7}}, {\"path\": \"/feed/1\", \"before\": \"<missing>\", \"after\": {\"type\": \"dict\", \"length\": 7}}, {\"path\": \"/iteration\", \"before\": 0, \"after\": 2}, {\"path\": \"/pending/eventId\", \"before\": \"first-voice\", \"after\": \"institution-selection\"}, {\"path\": \"/pending/institutionId\", \"before\": \"<missing>\", \"after\": \"chief\"}, {\"path\": \"/social/formative/institution\", \"before\": false, \"after\": true}, {\"path\": \"/social/institution\", \"before\": null, \"after\": {\"type\": \"dict\", \"length\": 13}}, {\"path\": \"/social/memory/0\", \"before\": \"<missing>\", \"after\": {\"type\": \"dict\", \"length\": 3}}, {\"path\": \"/social/philosophy/authority\", \"before\": null, \"after\": \"accentrato\"}, {\"path\": \"/social/philosophyScores/authority\", \"before\": 0, \"after\": 3}]}, \"rawChanged\": true, \"authorityExact\": true, \"liveExact\": true, \"institution\": \"chief\", \"pending\": \"institution-selection\", \"pass\": true}, {\"build\": \"B2.2\", \"result\": null, \"liveDiff\": {\"count\": 12, \"paths\": [\"/feed/0\", \"/feed/1\", \"/iteration\", \"/narrativeMemories/asOfDay\", \"/narrativeMemories/fundamental/0\", \"/pending/eventId\", \"/pending/institutionId\", \"/social/formative/institution\", \"/social/institution\", \"/social/memory/0\", \"/social/philosophy/authority\", \"/social/philosophyScores/authority\"], \"samples\": [{\"path\": \"/feed/0\", \"before\": \"<missing>\", \"after\": {\"type\": \"dict\", \"length\": 7}}, {\"path\": \"/feed/1\", \"before\": \"<missing>\", \"after\": {\"type\": \"dict\", \"length\": 7}}, {\"path\": \"/iteration\", \"before\": 0, \"after\": 2}, {\"path\": \"/narrativeMemories/asOfDay\", \"before\": 1, \"after\": 12}, {\"path\": \"/narrativeMemories/fundamental/0\", \"before\": \"<missing>\", \"after\": {\"type\": \"dict\", \"length\": 13}}, {\"path\": \"/pending/eventId\", \"before\": \"first-voice\", \"after\": \"institution-selection\"}, {\"path\": \"/pending/institutionId\", \"before\": \"<missing>\", \"after\": \"chief\"}, {\"path\": \"/social/formative/institution\", \"before\": false, \"after\": true}, {\"path\": \"/social/institution\", \"before\": null, \"after\": {\"type\": \"dict\", \"length\": 13}}, {\"path\": \"/social/memory/0\", \"before\": \"<missing>\", \"after\": {\"type\": \"dict\", \"length\": 3}}, {\"path\": \"/social/philosophy/authority\", \"before\": null, \"after\": \"accentrato\"}, {\"path\": \"/social/philosophyScores/authority\", \"before\": 0, \"after\": 3}]}, \"rawChanged\": true, \"authorityExact\": true, \"liveExact\": true, \"institution\": \"chief\", \"pending\": \"institution-selection\", \"pass\": true}], \"pageErrors\": []}",
+    "2026-12-07T22:02:57.6938605Z NR04_PURITY_PASS baseline 31/48 (17 historic negatives), candidate 48/48, 96/96 candidate invocations",
+    "2026-12-07T22:03:30.3603477Z NR06_FINAL_ALIGN_PASS {\"builds\": 2, \"retry\": \"exact canonical prepared bytes\", \"legacy\": \"exact full-state migration\", \"registry\": \"pending and ledger exact\", \"runtimeChanges\": false}",
+    "2026-12-07T22:03:30.4936087Z P052_B22_BROWSER_PASS {\"checks\": [\"legacy prepared fixture\", \"candidate identical initial fixture\", \"installed worlds and regional definitions identical\", \"successful native differential identical complete register\", \"first-voice classified chief\", \"first-voice chief installed worlds coherent\", \"first-voice chief live/raw/RNG parity\", \"first-voice chief archive equals authoritative raw\", \"native consecutive decision preserved\", \"institution-selection classified forza\", \"institution-selection forza installed worlds coherent\", \"institution-selection forza live/raw/RNG parity\", \"institution-selection forza archive equals authoritative raw\", \"first-pact classified sostegno_giovani\", \"first-pact sostegno_giovani installed worlds coherent\", \"first-pact sostegno_giovani live/raw/RNG parity\", \"first-pact sostegno_giovani archive equals authoritative raw\", \"first food right really applied\", \"beyond-visible classified spiriti\", \"beyond-visible spiriti installed worlds coherent\", \"beyond-visible spiriti live/raw/RNG parity\", \"beyond-visible spiriti archive equals authoritative raw\", \"one-and-many classified reciprocita\", \"one-and-many reciprocita installed worlds coherent\", \"one-and-many reciprocita live/raw/RNG parity\", \"one-and-many reciprocita archive equals authoritative raw\", \"hunter precedence remains canonical\", \"the-way-of-force classified misura\", \"the-way-of-force misura installed worlds coherent\", \"the-way-of-force misura live/raw/RNG parity\", \"the-way-of-force misura archive equals authoritative raw\", \"beyond-our-borders classified prudenza\", \"beyond-our-borders prudenza installed worlds coherent\", \"beyond-our-borders prudenza live/raw/RNG parity\", \"beyond-our-borders prudenza archive equals authoritative raw\", \"weight-of-traditions classified custodire\", \"weight-of-traditions custodire installed worlds coherent\", \"weight-of-traditions custodire live/raw/RNG parity\", \"weight-of-traditions custodire archive equals authoritative raw\", \"native repeated no-op does not add memory\", \"registry alias rejects existing institution without duplicate\", \"actual registry institution success\", \"native and registry same semantic identity and story\", \"registry real primo-patto\", \"registry real origine-sacro\", \"registry real primo-rito\", \"registry real uno-molti\", \"registry archive exact raw\", \"symbolic belief thematic only\", \"open first pact not permanent\", \"open collective choice not permanent\", \"native missing context cannot attest effect\", \"DEV native decision excluded\", \"rollback baseline and candidate identical prepared states and worlds\", \"historical rollback impurity reproduced\", \"candidate presentation before native rollback is pure\", \"failed native save leaves live and authoritative raw unchanged\", \"failed native write actually attempted once and recovery matches attempted bytes\", \"failed native write preserves actual IndexedDB bytes and RNG\", \"failed native candidate contains institution and one memory\", \"NR06 diagnostic acquired both builds without errors\", \"NR06 retry preparation probes acquired both builds\", \"NR06 actual retry matches canonical preparation\", \"NR06 retry diff confined to speed and metrics\", \"NR06 preparation is isolated and idempotent\", \"NR06 preparation and retry preserve RNG\", \"NR06 actual registry pending survives reload on both builds\", \"retry native decision succeeds\", \"retry publishes exact staged archive once\", \"B2.1 FINAL ALIGN exact prepared retry bytes\", \"B2.1 FINAL ALIGN only canonical metric row added\", \"B2.1 FINAL ALIGN next decision preserved by retry\", \"B2.1 FINAL ALIGN exact legacy migration at reload\", \"B2.1 FINAL ALIGN legacy settle without arbitrary effect\", \"B2.2 FINAL ALIGN exact prepared retry bytes\", \"B2.2 FINAL ALIGN only canonical metric row added\", \"B2.2 FINAL ALIGN next decision preserved by retry\", \"B2.2 FINAL ALIGN exact legacy migration at reload\", \"B2.2 FINAL ALIGN legacy settle without arbitrary effect\", \"native IndexedDB reload world coherent\", \"native IndexedDB reload preserves exact history and historical pending\", \"B2.1 FINAL ALIGN registry full-state reload boundary\", \"B2.2 FINAL ALIGN registry full-state reload boundary\", \"no page errors\"], \"pageErrors\": [], \"scope\": \"actual native and registry controllers, prepared legacy pending, B2.1 baseline parity, authoritative retry/reload; not natural trigger reachability\"}",
+    "2026-12-07T22:03:33.9489379Z P052_B22_PUBLISHED_SHA=12febf382d2fc97e6f64d59800659084ee09436b"
+  ],
+  "cumulative": [
+    "2026-12-07T22:03:50.7552287Z   EXPECTED_SHA: 12febf382d2fc97e6f64d59800659084ee09436b",
+    "2026-12-07T22:03:54.3374659Z   \"drift_errors\": [],",
+    "2026-12-07T22:03:54.3375220Z   \"scan_errors\": [],",
+    "2026-12-07T22:03:54.3383136Z   \"python_syntax_errors\": [],",
+    "2026-12-07T22:03:54.3397661Z Unresolved command fragments: 0",
+    "2026-12-07T22:03:54.4567405Z PASS 286 3990353 f5612476ba289da8796811c3b9c532a6c735b101a53a3dfcf522244cb1605ff9",
+    "2026-12-07T22:03:55.4706266Z PASS 286 3990353 f5612476ba289da8796811c3b9c532a6c735b101a53a3dfcf522244cb1605ff9",
+    "2026-12-07T22:03:55.6556390Z PASS 286 3990398 495067d37d02ae994d49fa1071aceed728b1b59c03f4c30e9ee23d4b9ece8607",
+    "2026-12-07T22:12:21.4502230Z P04_5_POLISH02_VM_PASS 15 TOTAL 184",
+    "2026-12-07T22:13:26.2639086Z P04_2_SMOKE_PASS 157"
+  ]
+}
