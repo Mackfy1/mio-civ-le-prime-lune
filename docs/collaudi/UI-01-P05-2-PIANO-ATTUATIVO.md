@@ -51,3 +51,6 @@ Rimuovere l'integrazione delle memorie degli insediamenti e la ricerca di contin
 
 ## Aggiornamento B2.3-A — 8 dicembre 2026
 [Certificazione](../audit/UI-01-P05-2-B2-3-A-CERTIFICAZIONE.md) e FIX-01 PASS sullo SHA pubblicato; avvio B2.3-B autorizzato come verifica di attribuzione causale e proporzionalità. Se ritorni particolari/sapere differito richiedono modifiche sproporzionate, mantenere rapporti tematici; decisione esplicita prima di chiusura del lotto. B2.3-D, B2.4 e successive fasi non anticipate.
+
+## B2.3-B/D — FINAL-POLISH-01 approvato
+THEMATIC-01 definitivo: ritorni particolari e osservazioni differite tematici; nessun tracker, nessun nuovo produttore, nessuna modifica runtime. B2.3-D collaudi negativi B01–B06, regressioni B2.3-A e CI-ALIGN-01, [matrice](UI-01-P05-2-B2-3-FINAL-POLISH-01.md). Gate ancora da acquisire, B2.4 non avviata.

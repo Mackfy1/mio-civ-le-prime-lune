@@ -35,3 +35,6 @@ Da approvare esplicitamente prima della chiusura del lotto. Conservare B2.3-A es
 | B05 | Differenziale live/raw/authority/RNG e archivio; no nuovi campi né scritture, retry/reload preservati se applicabili |
 | B06 | Gate B2.3-A 41/41, adapter, SIMPLIFICATION, B2.1/B2.2, cumulativa sullo SHA effettivo |
 B01–B05 nuove prove da predisporre dopo decisione, non PASS. Se fixture legacy incongruente o percorso operativo non raggiungibile, documentare i limiti e non modificare motori per fabbricare un PASS. B2.4 e L4 full complessivo restano obbligatori. Audit completato, proposta di chiusura tematica in attesa di approvazione.
+
+## Decisione approvata — THEMATIC-01
+Approvata la proposta di esclusione narrativa dei ritorni particolari: nessun produttore aggiuntivo, nessuna nuova provenienza persistente. Le conoscenze restano nelle sedi canoniche; B2.3-A e SIMPLIFICATION-01 immutati. B2.3-D FINAL-POLISH-01 attua esclusivamente verifiche negative e allineamento CI; [rapporto e gate](../collaudi/UI-01-P05-2-B2-3-FINAL-POLISH-01.md). Certificazione subordinata all'esito dei gate.

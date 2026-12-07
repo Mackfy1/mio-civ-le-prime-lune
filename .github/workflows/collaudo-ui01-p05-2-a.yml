@@ -11,6 +11,11 @@ on:
       - 'ModularizzazioneFase5/tools/test_ui01_p05_2_a_final.cjs'
       - 'docs/audit/UI-01-P05-2-A-MAPPA-SEMANTICA.json'
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      release_sha:
+        required: true
+        type: string
 permissions:
   contents: read
 jobs:
@@ -21,6 +26,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          ref: ${{ inputs.release_sha || github.sha }}
+      - name: Verifica SHA del classificatore
+        env:
+          EXPECTED_SHA: ${{ inputs.release_sha || github.sha }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -39,8 +49,17 @@ jobs:
         run: node ModularizzazioneFase5/tools/test_ui01_p05_2_a_residual.cjs
       - name: FINAL-RECONCILIATION-01 A-F01-F05
         run: node ModularizzazioneFase5/tools/test_ui01_p05_2_a_final.cjs
-      - name: Identita runtime base e build strict
+      - name: Build strict della release corrente
+        run: python3 ModularizzazioneFase5/tools/build.py --strict-release --check
+      - uses: actions/checkout@v4
+        with:
+          ref: '3800a99eb936b40493a88c6fb211c5f3e9f6cfca'
+          path: '_p052a_history'
+          persist-credentials: false
+      - name: Identita runtime base storica e build strict
+        working-directory: _p052a_history
         run: |
+          test "$(git rev-parse HEAD)" = '3800a99eb936b40493a88c6fb211c5f3e9f6cfca'
           python3 ModularizzazioneFase5/tools/build.py --strict-release --check
           python3 - <<'PY'
           import hashlib,json,pathlib

@@ -102,6 +102,96 @@ def prepare_loss(g,p,label):
     print('P052_B23A_FIX01_LOSS '+json.dumps({'build':label,**info}),flush=True)
     check(label+' canonical loss fixture persisted with exact causal ledger',exact(snapshot(g,p)) and info['before']-info['after']==info['crew'] and info['rngExact'])
     return info
+def prepare_special(g,p,mode):
+    # The original journey comes from a real departure. The forced relocation
+    # producer removes the remaining residents through the canonical cohorts.
+    # These are controlled last-step fixtures, not a natural campaign.
+    info=g.evaluate("""async mode=>{const e=S.expeditions[0],origin=reg(e.from),dest=reg(e.region);
+      const oldId=e.from,target=e.region,crew=e.survivors,before=populationCensus(S);
+      const cargo=Object.fromEntries(CARGO_FIELDS.map(([key])=>[key,0]));
+      const moved=departRelocationOrder({from:oldId,to:target,cargo});
+      if(!moved.ok||origin.pop!==0||origin.abandonedTo!==target||populationCensus(S).total!==before.total)
+        throw Error('canonical abandonment fixture '+JSON.stringify(moved));
+      const relocation=S.migrations.at(-1);
+      // Keep the main relocation in transit for this one-dawn boundary.
+      // Only fixture timing is prepared; cargo, cohorts and route remain canonical.
+      relocation.end=Math.max(relocation.end,S.day+2);
+      const item=ensureKnowledge(dest).acqua;item.level=0;item.progress=0;
+      e.eventObservations=[{region:target,key:'acqua',progress:12,species:null,day:S.day}];
+      let group=null,preparedMigration=null;
+      if(mode==='carrier'){
+        // Prepared return of an existing carrier group, preserving the age manifest
+        // and total population; use the actual carrier producer at tick.
+        S.transfers.push({from:oldId,to:target,carriers:crew,ageManifest:e.ageManifest,
+          started:e.started,delivered:true,returned:false,returnEnd:S.day+1});
+        S.expeditions=S.expeditions.filter(x=>x!==e);
+      }else if(mode!=='immediate'){
+        // Exercise the real queue with a controlled pending gate, then prepare
+        // the supported legacy or deferred continuation. Never persist the gate.
+        S.pending={kind:'social',eventId:'first-voice'};
+        resolveExpedition(e);S.expeditions=S.expeditions.filter(x=>x!==e);
+        S.pending=null;
+        if(S.returnDecisions?.length!==1)throw Error('expected single queued group');
+        group=structuredClone(S.returnDecisions[0]);
+        if(group.expeditionId!==e.id||group.people!==crew||group.eventObservations.length!==1||
+           ensureKnowledge(dest).acqua.level!==0||origin.pop!==0)throw Error('queued group provenance');
+        if(mode==='legacy'){
+          S.legacyPendingToResolve={kind:'abandoned-return',group:S.returnDecisions.shift()};
+        }else if(mode==='reunion'||mode==='reunion-lost'){
+          resolveAbandonedReturn(1,{kind:'abandoned-return',group:S.returnDecisions.shift()});
+          const m=S.migrations.at(-1);
+          if(!m.reunion||m.people!==crew||m.eventObservations.length!==1||m.survivors<=0||
+             Object.hasOwn(m,'expeditionId')||ensureKnowledge(dest).acqua.level!==0)
+            throw Error('reunion preparation');
+          m.end=S.day+1;
+          // Planned loss is accounted for by the actual arrival producer,
+          // not by a fabricated death ledger or a reduced census.
+          if(mode==='reunion-lost'){m.survivors=0;m.hungerLoss=m.people;}
+          preparedMigration=structuredClone(m);
+        }else if(mode!=='queued')throw Error('unknown special fixture');
+      }
+      const after=populationCensus(S);
+      // Queued/legacy groups are not included in the existing census until
+      // settleLegacyPending restores them before the next dawn snapshot.
+      const queued=mode==='queued'||mode==='legacy';
+      if(after.total!==before.total-(queued?crew:0)||
+         S.demographySeason.lastSnapshot.total!==before.total)throw Error('special fixture census');
+      if(!await saveAsync(true))throw Error('special fixture persistence');
+      return {mode,oldId,target,crew,before:before.total,after:after.total,group,
+        migration:preparedMigration,knowledge:ensureKnowledge(dest).acqua.level};
+    }""",mode)
+    assert exact(snapshot(g,p))
+    return info
+def thematic_rows(s):
+    return [r for r in archive(s)['recent']+archive(s)['fundamental']
+            if r['kind'] in ('expedition-outcome','settlement-founded','settlement-abandoned','settlement-reoccupied')]
+def special_result(state,info):
+    mode=info['mode'];old=state['regions'][info['oldId']];dest=state['regions'][info['target']]
+    ledger=state['demographySeason'];reports=state['expeditionReports']
+    restored=mode in ('immediate','queued','legacy','carrier')
+    assert not state['expeditions'] and not state.get('returnDecisions') and not state.get('legacyPendingToResolve')
+    assert ledger['unknownIncrease']==0 and ledger['unknownDecrease']==0
+    assert ledger['lastEventIndex']==len(ledger['events'])
+    assert ledger['lastSnapshot']['total']==ledger['endingPopulation']
+    assert not thematic_rows(state)
+    if restored:
+        assert old['pop']==info['crew'] and old['abandonedTo'] is None
+        assert dest['knowledge']['acqua']['level']==(0 if mode=='carrier' else 1)
+    else:
+        assert old['pop']==0 and not any(m.get('reunion') for m in state['migrations'])
+        assert dest['knowledge']['acqua']['level']==(0 if mode=='reunion-lost' else 1)
+        n=info['migration']['survivors'];loss=info['crew']-n
+        assert dest['pop']==n
+        if loss:
+            assert sum(x['count'] for x in ledger['events'] if x['type']=='migration' and x['context'].get('destination')==info['target'])==loss
+    if mode=='carrier':
+        assert not state['transfers'] and not reports
+    else:
+        assert len(reports)==1 and reports[0]['data']['survivors']==info['crew']
+        assert any(f['id']==reports[0]['feedId'] and f.get('expeditionData')==reports[0]['data'] for f in state['feed'])
+    return {'mode':mode,'oldPopulation':old['pop'],'destinationPopulation':dest['pop'],
+            'knowledgeLevel':dest['knowledge']['acqua']['level'],'reports':len(reports),
+            'newMemories':len(thematic_rows(state)),'unknownDecrease':ledger['unknownDecrease']}
 def tick(g,p):
     day=g.evaluate('S.day')
     g.evaluate('async()=>await tickAsync()')
@@ -165,6 +255,38 @@ with sync_playwright() as pw:
     b=tick(bg,bp);c=tick(cg,cp);bs=json.loads(b['live']);cs=json.loads(c['live'])
     check('two actual returns same dawn one new fact',not cs['expeditions'] and len(cs['expeditionReports'])==2 and len(expedition_memories(cs))==1 and json.loads(expedition_memories(cs)[0]['id'])==['expedition-outcome',eid])
     check('simultaneous return differential',operational(bs)==operational(cs) and b['rng']==c['rng'])
+    # FINAL-POLISH-01: no new narrative producers for special returns.
+    # Exact complete-state parity (including archive), no projection.
+    special_success={}
+    for mode in ['immediate','queued','legacy','reunion','reunion-lost','carrier']:
+        reset(bg,initial);reset(cg,initial)
+        ib=prepare_special(bg,bp,mode);ic=prepare_special(cg,cp,mode)
+        pre_b=snapshot(bg,bp);pre_c=snapshot(cg,cp)
+        check('THEMATIC '+mode+' identical prepared state',ib==ic and pre_b['live']==pre_c['live'] and pre_b['rng']==pre_c['rng'])
+        b=tick(bg,bp);c=tick(cg,cp)
+        bs=json.loads(b['live']);cs=json.loads(c['live'])
+        rb=special_result(bs,ib);rc=special_result(cs,ic)
+        check('THEMATIC '+mode+' real outcome and zero narrative memories',rb==rc)
+        check('THEMATIC '+mode+' exact full live raw authority RNG parity',b['live']==c['live'] and b['raw']==c['raw'] and b['authority']==c['authority'] and b['rng']==c['rng'])
+        print('P052_B23D_THEMATIC '+json.dumps(rc),flush=True)
+        if mode=='immediate':special_success=c
+    # Same authoritative tick failure as the ordinary gate; no new archive
+    # is allowed to appear in the emergency candidate or after retry/reload.
+    reset(cg,initial);info=prepare_special(cg,cp,'immediate');pre=snapshot(cg,cp)
+    cp.evaluate("""()=>{const b=MioCivSaveManager.backend();window.b23Writes=[];MioCivSaveManager.useAsyncAdapter({read:async k=>await b.read(k),write:async(k,raw)=>{b23Writes.push(raw);throw new DOMException('B2.3-D controlled quota','QuotaExceededError')}})}""")
+    cg.evaluate('async()=>await tickAsync()')
+    cp.wait_for_function('MioCivSaveManager.status().blocked && !MioCivOperations.status().busy')
+    post=snapshot(cg,cp);emergency=cg.evaluate('SaveManager.emergency().raw')
+    check('THEMATIC failed tick live raw authority RNG exact',all(pre[k]==post[k] for k in ('live','raw','authority','rng')))
+    check('THEMATIC exact emergency and zero memories',cp.evaluate('window.b23Writes')==[emergency] and emergency==special_success['raw'] and not thematic_rows(json.loads(emergency)))
+    cp.evaluate('MioCivSaveManager.useAsyncAdapter(null)')
+    check('THEMATIC retry succeeds',cp.evaluate('MioCivSaveManager.retryAsync()'))
+    after=snapshot(cg,cp)
+    check('THEMATIC retry exact and no RNG draw',exact(after) and after['raw']==emergency and after['rng']==post['rng'])
+    saved=archive(json.loads(after['raw']))
+    cp.reload(wait_until='commit');cp.wait_for_function(READY);cg=cp.frame(name='gameFrame')
+    check('THEMATIC reload exact archive',archive(json.loads(cg.evaluate('SaveManager.readRaw()')))==saved and archive(json.loads(cg.evaluate('JSON.stringify(S)')))==saved)
+    print('P052_B23D_THEMATIC_PASS '+json.dumps({'scenarios':6,'rollback':True,'retry':True,'reload':True,'checks':[x for x in checks if x.startswith('THEMATIC ')]}),flush=True)
     # Failure at the outer authoritative commit. Baseline is run as a separate
     # diagnostic as well, so pre-existing RNG behaviour is not misattributed.
     failed=[]
@@ -191,4 +313,4 @@ with sync_playwright() as pw:
     check('failed tick RNG exact in both builds',all(x['rngBefore']==x['rngAfter'] for x in failed))
     check('no uncaught page errors',not errors)
     bc.close();cc.close();browser.close()
-print('P052_B23A_BROWSER_PASS '+json.dumps({'checks':checks,'pageErrors':errors,'scope':'actual start and return, controlled last-step fixtures and tickAsync; not natural campaign, deferred return or sync compatibility'}),flush=True)
+print('P052_B23A_BROWSER_PASS '+json.dumps({'checks':checks,'pageErrors':errors,'scope':'actual ordinary and special return producers, controlled last-step and legacy fixtures, tickAsync; not natural campaign or sync compatibility'}),flush=True)

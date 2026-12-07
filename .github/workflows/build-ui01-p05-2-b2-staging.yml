@@ -105,9 +105,17 @@ jobs:
             ${{ runner.temp }}/ui01-registry/
           retention-days: 7
           if-no-files-found: warn
-  cumulative:
+  classifier:
     needs: assemble
     if: ${{ needs.assemble.result == 'success' && needs.assemble.outputs.release_sha != '' }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/collaudo-ui01-p05-2-a.yml
+    with:
+      release_sha: ${{ needs.assemble.outputs.release_sha }}
+  cumulative:
+    needs: [assemble, classifier]
+    if: ${{ needs.assemble.result == 'success' && needs.classifier.result == 'success' && needs.assemble.outputs.release_sha != '' }}
     permissions:
       contents: read
     uses: ./.github/workflows/collaudo-ui01-p01-2.yml
