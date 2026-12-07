@@ -74,17 +74,17 @@ function movement(kind,from,to,n,prepare,apply,options={}){
  assert.equal(JSON.stringify([a,b]),raw);return {a,b,f};
 }
 let m=movement('relocation-departure','r1','r2',5,null,b=>{b.regions.r1.pop=0;});
-assert.equal(m.f.kind,'settlement-abandoned');assert.equal(classify(m.f).level,'fundamental');
+assert.equal(m.f.kind,'settlement-abandoned');assert.equal(classify(m.f).level,'thematic');
 assert.equal(movementOutcome(m.b,m.b,{kind:'relocation-departure',from:'r1',to:'r2'}),null);
 m=movement('founding-arrival','r1','r2',3,null,b=>{b.regions.r2.pop=3;});
-assert.equal(m.f,null);assert.equal(movementOutcome(m.a,m.b,{kind:'founding-arrival',from:'r1',to:'r2',neverInhabited:true}).kind,'settlement-founded');
+assert.equal(m.f,null);const foundingFact=movementOutcome(m.a,m.b,{kind:'founding-arrival',from:'r1',to:'r2',neverInhabited:true});assert.equal(foundingFact.kind,'settlement-founded');assert.equal(classify(foundingFact).level,'thematic');
 m=movement('founding-arrival','r1','r2',0,null,()=>{},{neverInhabited:true});assert.equal(m.f,null);
 m=movement('camp-restored','r2','r2',2,a=>{a.regions.r2.abandonedTo='r1';},b=>{b.regions.r2.pop=2;b.regions.r2.abandonedTo=null;});
-assert.equal(m.f.kind,'settlement-reoccupied');assert.equal(classify(m.f).level,'fundamental');
+assert.equal(m.f.kind,'settlement-reoccupied');assert.equal(classify(m.f).level,'thematic');
 assert.equal(dem.movement(m.b,'camp-restored','r2','r2',2),true);
 assert.equal(movementOutcome(m.a,m.b,{kind:'camp-restored',from:'r2',to:'r2'}),null); // group delta cannot identify two episodes
 m=movement('relocation-arrival','r1','r2',3,a=>{a.migrations=[{from:'r1',to:'r2',founding:true,total:true}];},b=>{b.regions.r2.pop=3;},{neverInhabited:true});
-assert.equal(m.f.kind,'settlement-founded');
+assert.equal(m.f.kind,'settlement-founded');assert.equal(classify(m.f).level,'thematic');
 assert.equal(movement('founding-departure','r1','r2',3,null,b=>{b.regions.r1.pop=2;}).f,null);
 // Real EventAdapter.resolve and ledger writer (empty action fixture deliberately
 // isolates resolution identity, not imported pack validation or game effects).

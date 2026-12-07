@@ -9,7 +9,9 @@ const story=(title='Fatto storico',region=null)=>({title,text:'Testo storico giÃ
 const fact=(day,id,extra={})=>({eventId:'prede-tornate',delivery:'chronicle',kind:'recognized-episode-outcome',confirmed:true,known:true,stage:'fact',day,factId:id,sourceRef:'producer:'+id,contextualImportanceAttested:true,...extra});
 const entry=(day,id,ordinal=0,extra={},s=story())=>({fact:fact(day,id,extra),ordinal,story:s});
 const play=(s,b=[])=>prepareCandidate(s,b,{origin:'play'}).candidate;
-const permanent=(day,id,ordinal=0)=>entry(day,id,ordinal,{eventId:null,kind:'settlement-founded',regionId:'r1',transitionAttested:true},story('Fondazione '+id,{id:'r1',name:'Valle antica'}));
+// Synthetic envelopes for capacity/conflict/transaction stress only: not 220
+// real technology acquisitions. Preserve all original storage assertions.
+const permanent=(day,id,ordinal=0)=>entry(day,id,ordinal,{eventId:'scoperta-ceramica',delivery:'discovery',kind:'technology-acquired',technologyId:'ceramica',first:true,regionId:'r1'},story('Fatto fondamentale '+id,{id:'r1',name:'Valle antica'}));
 let s=state(80);s.feed=[{id:'legacy',type:'cronaca',title:'Vecchia scoperta',day:2}];s.technologyProgress={ceramica:{discovered:true,discoveredDay:2}};
 const legacy=raw(s),migrated=prepareCandidate(s,[],{origin:'migration'}).candidate;
 assert.equal(raw(s),legacy);assert.equal(read(migrated).startedDay,80);assert.equal(project(migrated).archive.length,0);assert.equal(project(migrated).recent.length,0);
@@ -25,6 +27,21 @@ fresh=prepareCandidate(fresh,[found],{origin:'new-game'}).candidate;assert.equal
 assert.equal(read(migrated).completeFromCreation,undefined);
 assert.throws(()=>read({...fresh,[FIELD]:{...fresh[FIELD],completeFromCreation:'yes'}}),/invalid schema/);
 assert.deepEqual(play(fresh,[found]),fresh);
+// Forward-only policy change. A valid old permanent record is not reclassified,
+// deleted or rewritten by load/migration/restore, or by ordinary preparation.
+const historic=clone(fresh);
+historic[FIELD].fundamental.push({...clone(historic[FIELD].fundamental[0]),id:'historical-settlement',sourceRef:'historical-movement',ordinal:1,category:'territorio',kind:'settlement-founded',title:'Vecchio campo',region:{id:'r1',name:'Valle antica'}});
+const preserved=raw(historic[FIELD]);
+for(const origin of ['load','migration','restore','play']){
+ const result=prepareCandidate(historic,[],{origin});
+ assert.equal(raw(result.candidate[FIELD]),preserved);
+ assert.equal(raw(historic[FIELD]),preserved);
+}
+const territorialBatch=['settlement-founded','settlement-abandoned','settlement-reoccupied'].map((kind,i)=>entry(1,'settlement-new-'+i,i+2,{eventId:null,kind,regionId:'r1',transitionAttested:true,contextualImportanceAttested:true},story(kind,{id:'r1',name:'Valle antica'})));
+const rejectedTerritorial=prepareCandidate(historic,territorialBatch,{origin:'play'});
+assert.equal(rejectedTerritorial.stats.thematic,3);assert.equal(rejectedTerritorial.stats.added,0);assert.equal(raw(rejectedTerritorial.candidate[FIELD]),preserved);
+assert.equal(raw(play({...historic,day:1000})[FIELD].fundamental),raw(historic[FIELD].fundamental));
+console.log('P052_SIMPLIFICATION_STORE_PASS '+JSON.stringify({newSettlementMemories:0,historicalRecordsPreserved:true,origins:4,archiveAfter1000:true}));
 assert.throws(()=>prepareCandidate(fresh,[],{origin:'new-game'}),/not a new game/);
 s=state(1);const old=raw(s);s=play(s,[entry(1,'early',1),permanent(1,'p1',2)]);
 assert.equal(raw({...s,[FIELD]:undefined}),old);assert.equal(read(s).recent.length,1);assert.equal(read(s).fundamental.length,1);

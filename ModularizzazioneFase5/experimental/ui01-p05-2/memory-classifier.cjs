@@ -47,14 +47,14 @@ function classify(f) {
   if (event && f.delivery !== event.delivery) return theme('delivery-mismatch');
   if (f.stage !== 'fact') return theme('not-an-outcome');
   if (has(ordinary,f.kind)) return theme('ordinary');
+  // SIMPLIFICATION-01: settlement movements belong to the canonical thematic
+  // registers, even when attested or exceptional. Initial civilization is distinct.
+  if (territorial.has(f.kind)) return theme('settlement-thematic');
   const memory = (level,reason) => result(level,category,reason,f.factId);
   if (!event) {
     if (!nonEvents.has(f.kind)) return theme('unknown-fact-kind');
     if (f.kind === 'new-civilization' && f.first === true)
       return memory('fundamental','civilization-founded');
-    if (territorial.has(f.kind) && isString(f.regionId) && f.transitionAttested === true &&
-        (f.kind === 'settlement-founded' || f.contextualImportanceAttested === true))
-      return memory('fundamental','territorial-transition');
     return theme('insufficient-context');
   }
   if (event.policy === 'signals' || event.policy === 'routine') return theme('thematic-only');
@@ -73,10 +73,6 @@ function classify(f) {
       return memory('fundamental','foundational-social-outcome');
     return theme('social-thematic');
   }
-  if (event.policy === 'travel' && territorial.has(f.kind) && isString(f.regionId) &&
-      f.transitionAttested === true && (f.kind === 'settlement-founded' || f.contextualImportanceAttested === true) &&
-      ['campo-abbandonato','arrivi-ritorni-trasferimenti','resoconto-spedizione'].includes(event.id))
-    return memory('fundamental','territorial-transition');
   // Typed positive predicates; absence of evidence keeps the fact thematic.
   const allowed = {
     fauna:['new-fauna-change','recognized-episode-outcome'],

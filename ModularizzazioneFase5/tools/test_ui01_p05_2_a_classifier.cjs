@@ -31,7 +31,21 @@ for(const e of catalog.filter(e=>e.id.startsWith('scoperta-'))){
 level(fact('governo-fondazione','social-transformation',{first:true,appliedOperation:'institution.found',choiceId:'chief',foundationalOutcomeAttested:true}),'fundamental');
 level(fact('governo-fondazione','social-transformation',{first:true,appliedOperation:'institution.found',choiceId:'chief'}),'thematic');
 level(fact('primo-rito','social-transformation',{first:true,appliedOperation:'social.rite.adopt',choiceId:'nessuno',foundationalOutcomeAttested:false}),'thematic');
-level(fact('campo-abbandonato','settlement-reoccupied',{regionId:'r1',transitionAttested:true,contextualImportanceAttested:true}),'fundamental');
+level(fact('campo-abbandonato','settlement-reoccupied',{regionId:'r1',transitionAttested:true,contextualImportanceAttested:true}),'thematic');
+// Both former promotion routes must remain thematic even with all attestations.
+let settlementCases=0;
+for(const kind of ['settlement-founded','settlement-abandoned','settlement-reoccupied']){
+ for(const id of [null,'campo-abbandonato','arrivi-ritorni-trasferimenti','resoconto-spedizione']){
+  for(const importance of [false,true]){
+   const f=fact(id,kind,{regionId:'r1',transitionAttested:true,contextualImportanceAttested:importance,first:true});
+   const before=JSON.stringify(f);level(f,'thematic');assert.equal(classify(f).reference,null);assert.equal(JSON.stringify(f),before);settlementCases++;
+  }
+ }
+}
+assert.equal(settlementCases,24);
+level(fact('resoconto-spedizione','expedition-outcome',{regionId:'r1',contextualImportanceAttested:true}),'recent');
+level(fact('resoconto-spedizione','expedition-outcome',{regionId:'r1'}),'thematic');
+console.log('P052_SIMPLIFICATION_CLASSIFIER_PASS '+JSON.stringify({settlementCases,initialCivilizationPreserved:true,expeditionRecentPreserved:true}));
 level(fact('campo-abbandonato','settlement-reoccupied',{regionId:'r1',stage:'choice',transitionAttested:true,contextualImportanceAttested:true}),'thematic');
 level(fact(null,'settlement-abandoned',{regionId:'r2',transitionAttested:true}),'thematic');
 level(fact(null,'new-civilization',{first:true}),'fundamental');

@@ -3,7 +3,7 @@
   "source_of_truth": "Gioco/MioCiv_Le_Prime_Lune_Fase5_DEFINITIVO_2026-11-02.html",
   "official_sha256": "c02e340d3ea946af86a7eba1469ac559b8d417f656458b4339811fb9d86e07ee",
   "bytes": 3072645,
-  "output": "dist/MioCiv_UI01_P05_2_B2_2_CANDIDATO.html",
+  "output": "dist/MioCiv_UI01_P05_2_B2_3_SIMPLIFICATION_01_CANDIDATO.html",
   "parts": [
     "src/00-shell.htmlpart",
     "src/00-style.htmlpart",
