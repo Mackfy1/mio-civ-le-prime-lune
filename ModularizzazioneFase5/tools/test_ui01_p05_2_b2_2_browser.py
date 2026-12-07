@@ -118,6 +118,82 @@ def diagnostic_native_failure(g,p,label):
     print('P052_B22_ROLLBACK_DIAGNOSTIC '+json.dumps(data,ensure_ascii=False),flush=True)
     return pre,post,data
 
+def reload_snapshot(g,p):
+    x=g.evaluate("""()=>({live:JSON.stringify(S),raw:SaveManager.readRaw(),status:SaveManager.status(),
+        emergency:(()=>{try{return SaveManager.emergency().raw}catch(e){return null}})()})""")
+    x['authority']=p.evaluate('MioCivSaveManager.exportPersistedAsync()')
+    return x
+
+def reload_view(raw):
+    if not isinstance(raw,str):return None
+    s=json.loads(raw)
+    return {'sha256':digest(raw),'pending':s.get('pending'),'legacyPending':s.get('legacyPendingToResolve'),
+            'day':s.get('day'),'institution':s.get('social',{}).get('institution'),
+            'selectionFlag':s.get('social',{}).get('formative',{}).get('institutionSelection'),
+            'archive':s.get('narrativeMemories')}
+
+def describe_reload(x):
+    return {**{k:reload_view(x[k]) for k in ('live','raw','authority','emergency')},
+            'liveExactRaw':x['live']==x['raw'],'rawExactAuthority':x['raw']==x['authority'],
+            'backend':x['status']['backend'],'blocked':x['status']['blocked']}
+
+def diagnose_normalize(g,raw):
+    # Execute the real normalizer only on a detached copy, with canonical world
+    # restoration, exactly as loadAsync does. No runtime patch or storage write.
+    return g.evaluate("""raw=>{const before=JSON.stringify(S),r0=SaveManager.readRaw(),rng0=structuredClone(window.b22Rng);
+      const candidate=JSON.parse(raw);
+      const normalized=GameInitialization.withWorld(()=>normalizeSave(candidate));
+      window.parent.MioCivPortableV4.checkGame(normalized);
+      const normalizedRaw=JSON.stringify(normalized);
+      const settled=structuredClone(normalized);
+      const socialBefore=JSON.stringify(settled.social),archiveBefore=JSON.stringify(settled.narrativeMemories);
+      GameInitialization.withCandidate(settled,()=>settleLegacyPending());
+      return {normalized:normalizedRaw,settled:JSON.stringify(settled),
+       settleSocialExact:socialBefore===JSON.stringify(settled.social),
+       settleArchiveExact:archiveBefore===JSON.stringify(settled.narrativeMemories),
+       liveExact:before===JSON.stringify(S),rawExact:r0===SaveManager.readRaw(),
+       rngExact:JSON.stringify(rng0)===JSON.stringify(window.b22Rng)};
+    }""",raw)
+
+def diagnostic_native_reload(g,p,label):
+    report={'build':label};pre=None;after=None;reloaded=None;normalized=None
+    frame=g
+    try:
+        assert_world(g)
+        pre=reload_snapshot(g,p)
+        report['beforeRetry']=describe_reload(pre)
+        p.evaluate('MioCivSaveManager.useAsyncAdapter(null)')
+        report['retryResult']=p.evaluate('MioCivSaveManager.retryAsync()')
+        after=reload_snapshot(g,p)
+        report['afterRetry']=describe_reload(after)
+        report['authorityMatchesEmergency']=after['authority']==pre['emergency']
+        report['rawMatchesEmergency']=after['raw']==pre['emergency']
+        report['liveMatchesEmergency']=after['live']==pre['emergency']
+        try:
+            normalized=diagnose_normalize(g,after['authority'])
+            report['normalization']={k:v for k,v in normalized.items() if k not in ('normalized','settled')}
+            report['normalization']['state']=reload_view(normalized['normalized'])
+            report['normalization']['settled']=reload_view(normalized['settled'])
+            report['normalization']['diff']=differences(json.loads(after['authority']),json.loads(normalized['normalized']))
+            report['normalization']['settleDiff']=differences(json.loads(normalized['normalized']),json.loads(normalized['settled']))
+        except Exception as exc:
+            report['normalizationError']=str(exc)
+        p.reload(wait_until='commit');p.wait_for_function(READY);frame=p.frame(name='gameFrame')
+        assert_world(frame)
+        reloaded=reload_snapshot(frame,p)
+        report['afterReload']=describe_reload(reloaded)
+        report['reloadDiffFromRetry']=differences(json.loads(after['authority']),json.loads(reloaded['authority']))
+        if normalized:
+            report['reloadDiffFromNormalized']=differences(json.loads(normalized['normalized']),json.loads(reloaded['authority']))
+        a,z=json.loads(after['authority']),json.loads(reloaded['authority'])
+        report['archivePreserved']=a.get('narrativeMemories')==z.get('narrativeMemories')
+        report['institutionPreserved']=a.get('social',{}).get('institution')==z.get('social',{}).get('institution')
+        report['legacyEqualsRetryPending']=a.get('pending') is not None and a.get('pending')==z.get('legacyPendingToResolve')
+    except Exception as exc:
+        report['error']=str(exc)
+    print('NR06_RELOAD_DIAGNOSTIC '+json.dumps(report,ensure_ascii=False),flush=True)
+    return frame,report,pre,after,reloaded
+
 def reset(g,initial=None,dev=False):
     result=g.evaluate("""async ({initial,dev})=>{pause();closeModal();if(initial){S=structuredClone(initial);}else{const cat={events:structuredClone(S.unifiedCatalog),technologies:structuredClone(S.technologyCatalog)};S=normalizeSave(baseState('excel'));S.unifiedCatalog=cat.events;S.technologyCatalog=cat.technologies;S.day=12;NarrativeMemoryEngine.migrate(S);}
       const beforeIds=REGION_DEFS.map(d=>d.id),stateIds=Object.keys(S.regions);console.log('B22_WORLD_BEFORE_INSTALL '+JSON.stringify({beforeIds,stateIds,match:beforeIds.length===stateIds.length&&beforeIds.every(id=>stateIds.includes(id))}));WorldGen.install(S.world);
@@ -233,11 +309,24 @@ with sync_playwright() as pw:
     check('failed native write preserves actual IndexedDB bytes and RNG',cd['beforeRawMatchesIndexedDB'] and cd['afterRawMatchesIndexedDB'] and cd['indexedDBExact'] and cd['rngBefore']==cd['rngAfter'])
     emergency=g.evaluate('JSON.parse(SaveManager.emergency().raw)')
     check('failed native candidate contains institution and one memory',emergency['social']['institution']['id']=='chief' and len(emergency['narrativeMemories']['fundamental'])==1 and emergency['pending']['eventId']=='institution-selection')
-    page.evaluate('MioCivSaveManager.useAsyncAdapter(null)')
-    check('retry native decision succeeds',page.evaluate('MioCivSaveManager.retryAsync()'))
-    check('retry publishes exact staged archive once',memory(g)==emergency['narrativeMemories'] and snapshot(g)['raw']['narrativeMemories']==emergency['narrativeMemories'])
-    saved=memory(g);page.reload(wait_until='commit');page.wait_for_function(READY);g=page.frame(name='gameFrame')
+    # Comparative DIAG-01 before any reload assertion can terminate the test.
+    b,br,before_b,after_b,reload_b=diagnostic_native_reload(b,bp,'B2.1 certified')
+    g,cr,before_c,after_c,reload_c=diagnostic_native_reload(g,page,'B2.2 NR.04')
+    print('NR06_RELOAD_COMPARISON '+json.dumps({
+        'baseline':{k:br.get(k) for k in ('retryResult','authorityMatchesEmergency','archivePreserved','institutionPreserved','legacyEqualsRetryPending','error','normalizationError')},
+        'candidate':{k:cr.get(k) for k in ('retryResult','authorityMatchesEmergency','archivePreserved','institutionPreserved','legacyEqualsRetryPending','error','normalizationError')},
+        'sameRetryPending':bool(after_b and after_c and reload_view(after_b['authority'])['pending']==reload_view(after_c['authority'])['pending']),
+        'sameReloadPending':bool(reload_b and reload_c and reload_view(reload_b['authority'])['pending']==reload_view(reload_c['authority'])['pending']),
+        'sameReloadLegacyPending':bool(reload_b and reload_c and reload_view(reload_b['authority'])['legacyPending']==reload_view(reload_c['authority'])['legacyPending'])
+    },ensure_ascii=False),flush=True)
+    check('NR06 diagnostic acquired both builds without errors',all('error' not in x and 'normalizationError' not in x for x in (br,cr)))
+    check('retry native decision succeeds',cr['retryResult'] is True)
+    check('retry publishes exact staged archive once',json.loads(after_c['live'])['narrativeMemories']==emergency['narrativeMemories'] and json.loads(after_c['raw'])['narrativeMemories']==emergency['narrativeMemories'])
+    check('retry candidate exact authoritative bytes and next decision',cr['authorityMatchesEmergency'] and cr['rawMatchesEmergency'] and cr['liveMatchesEmergency'] and json.loads(after_c['authority'])['pending']==emergency['pending'])
+    saved=json.loads(after_c['live'])['narrativeMemories']
     check('native IndexedDB reload world coherent',bool(assert_world(g)))
+    # Original requirement remains blocking until legacy migration semantics
+    # are reviewed and explicitly approved. No functional change in DIAG-01.
     check('native IndexedDB reload preserves exact history and next decision',memory(g)==saved and g.evaluate("S.pending.eventId==='institution-selection'&&SaveManager.status().backend==='indexedDB'"))
     check('no page errors',not errors)
     bc.close();cc.close();browser.close()
