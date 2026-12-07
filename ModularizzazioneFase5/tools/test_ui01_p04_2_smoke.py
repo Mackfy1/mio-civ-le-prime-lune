@@ -4,6 +4,7 @@ from pathlib import Path
 import json,os,hashlib
 from playwright.sync_api import sync_playwright
 from build import compile_html
+from ui01_p05_2_fixture import project as memory_project, check_pair as memory_pair, replay_projection as memory_replay
 ROOT=Path(__file__).resolve().parents[1]
 m,html=compile_html(); assert html==(ROOT/m['output']).read_bytes()
 errors=[]; checks=[]
@@ -165,7 +166,7 @@ def replay(browser,content,candidate,initial=None):
     context.route('**/*',lambda r:r.fulfill(body=content,content_type='text/html') if r.request.url=='http://127.0.0.1/p043' else r.abort())
     page=context.new_page();page.on('pageerror',lambda e:errors.append(str(e)));page.on('dialog',lambda d:d.accept())
     page.goto('http://127.0.0.1/p043',wait_until='commit');page.wait_for_function(READY);g=page.frame(name='gameFrame')
-    g.evaluate('''async initial=>{pause();const cat={events:structuredClone(S.unifiedCatalog),technologies:structuredClone(S.technologyCatalog)};S=normalizeSave(baseState('excel'));S.speed=0;S.origin.seen=true;S.origin.activated=true;S.unlocked.artigianato=true;S.unifiedCatalog=cat.events;S.technologyCatalog=cat.technologies;S.regions.r1.foodLots=[];FoodLotEngine.add(S.regions.r1,'gathering','seedsGrains',2000);FoodLotEngine.sync(S.regions.r1);S.regions.r1.wood=50;S.morale=S.regions.r1.civ.morale=20;if(initial)S=initial;ui.selected='r1';mainMenuHide();closeModal();window.p043rng={seed:19,calls:0};Math.random=()=>{p043rng.seed=(Math.imul(p043rng.seed,1664525)+1013904223)>>>0;p043rng.calls++;return p043rng.seed/4294967296};if(!await saveAsync(true))throw Error('fixture save');renderAll()}''',initial)
+    g.evaluate('''async initial=>{pause();const cat={events:structuredClone(S.unifiedCatalog),technologies:structuredClone(S.technologyCatalog)};S=normalizeSave(baseState('excel'));S.speed=0;S.origin.seen=true;S.origin.activated=true;S.unlocked.artigianato=true;S.unifiedCatalog=cat.events;S.technologyCatalog=cat.technologies;S.regions.r1.foodLots=[];FoodLotEngine.add(S.regions.r1,'gathering','seedsGrains',2000);FoodLotEngine.sync(S.regions.r1);S.regions.r1.wood=50;S.morale=S.regions.r1.civ.morale=20;if(initial){S=initial;if(typeof NarrativeMemoryEngine!=='undefined')NarrativeMemoryEngine.migrate(S);}ui.selected='r1';mainMenuHide();closeModal();window.p043rng={seed:19,calls:0};Math.random=()=>{p043rng.seed=(Math.imul(p043rng.seed,1664525)+1013904223)>>>0;p043rng.calls++;return p043rng.seed/4294967296};if(!await saveAsync(true))throw Error('fixture save');renderAll()}''',initial)
     start=json.loads(g.evaluate('JSON.stringify(S)'));before=g.evaluate('JSON.stringify(S)');raw=g.evaluate('SaveManager.readRaw()');rng=g.evaluate('p043rng')
     if candidate:
         g.locator('[data-open="artigianato"]').first.click()
@@ -292,7 +293,7 @@ with sync_playwright() as pw:
     reference=(ROOT/'dist/MioCiv_UI01_P04_4_FINAL_POLISH_01_CANDIDATO.html').read_bytes()
     assert hashlib.sha256(reference).hexdigest()=='34745a2c8abd7432706d0a1d75b4b427c68e82c3b5d0c50c760b95d3245af5c5'
     a=replay(browser,reference,False);b=replay(browser,html,True,a[0])
-    check('P045 full live and literal raw differential vs certified P04.4',a==b)
+    check('P045 full live and literal raw differential vs certified P04.4 apart from validated memory archive',a==memory_replay(b,literal_rows=True))
     check('P043 zero page errors',not errors)
     print('P04_3_BROWSER_PASS',len(checks)-p043_count,flush=True)
     browser.close()

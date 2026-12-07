@@ -6,6 +6,7 @@ import hashlib,json,os,time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from build import compile_html
+from ui01_p05_2_fixture import project as memory_project, check_pair as memory_pair, replay_projection as memory_replay
 ROOT=Path(__file__).resolve().parents[1]
 manifest,HTML=compile_html()
 BASE=(ROOT/'dist/MioCiv_UI01_P03_4_FINAL_POLISH_01_CANDIDATO.html').read_bytes()
@@ -43,7 +44,7 @@ def run(browser,content,candidate,initial=None):
       EquipmentEngine.craft(r,c,{costruzione:100},EquipmentEngine.prepare(c,{}),0,'construction',false);
       EquipmentEngine.wearHousing(c);c.buildProgress.ripari=.1;
       S.morale=c.morale=20;S.priorities.costruzione=0;ui.selected='r1';mainMenuHide();closeModal();
-      if(initial)S=initial;
+      if(initial){S=initial;if(typeof NarrativeMemoryEngine!=='undefined')NarrativeMemoryEngine.migrate(S);}
       window.p034Rng={seed:19,calls:0};Math.random=()=>{p034Rng.seed=(Math.imul(p034Rng.seed,1664525)+1013904223)>>>0;p034Rng.calls++;return p034Rng.seed/4294967296;};
       if(!await saveAsync(true))throw Error('fixture save');renderAll();
     }''',initial)
@@ -306,8 +307,9 @@ def run(browser,content,candidate,initial=None):
 with sync_playwright() as pw:
     browser=pw.chromium.launch(headless=True)
     baseline=run(browser,BASE,False);candidate=run(browser,HTML,True,baseline[0])
-    check('identical initial fixture',baseline[0]==candidate[0])
-    check('all operative and persisted states exact versus P03.4 runtime without exclusions',baseline[1]==candidate[1])
+    checked_candidate=memory_replay(candidate,literal_rows=False)
+    check('identical initial fixture apart from independently validated memory archive',baseline[0]==checked_candidate[0])
+    check('all operative and persisted states exact versus P03.4 runtime except validated memory archive',baseline[1]==checked_candidate[1])
     check('identical RNG state and draw count',baseline[2]==candidate[2])
     check('zero uncaught browser errors',not errors);browser.close()
 print('P03_4_BROWSER_MEASURES',json.dumps(measures))

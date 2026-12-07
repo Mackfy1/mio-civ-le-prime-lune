@@ -4,6 +4,7 @@ import hashlib,json,os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from build import compile_html
+from ui01_p05_2_fixture import project as memory_project, check_pair as memory_pair, replay_projection as memory_replay
 from ui01_p03_3_projection import project
 ROOT=Path(__file__).resolve().parents[1]
 manifest,HTML=compile_html()
@@ -80,7 +81,7 @@ with sync_playwright() as pw:
               S.priorities=Object.fromEntries(WORK_NAMES.map(k=>[k,['raccolta','costruzione'].includes(k)?1:0]));
               S.workDirectives.constructionPolicy={new:1,maintenance:policy};S.workDirectives.repairBuildings=Object.fromEntries(EquipmentEngine.infra.map(k=>[k,1]));
               const r=S.regions.r1;r.foodLots=[];FoodLotEngine.add(r,'gathering','seedsGrains',2000);FoodLotEngine.sync(r);r.wood=50;r.material=50;r.fibers=10;r.civ.infrastructure.ripari=2;r.civ.shelterRecovery={wood:.4,material:.2};
-              if(initial)S=initial;window.ui03Rng={seed:19,calls:0};Math.random=()=>{ui03Rng.seed=(Math.imul(ui03Rng.seed,1664525)+1013904223)>>>0;ui03Rng.calls++;return ui03Rng.seed/4294967296;};
+              if(initial){S=initial;if(typeof NarrativeMemoryEngine!=='undefined')NarrativeMemoryEngine.migrate(S);}window.ui03Rng={seed:19,calls:0};Math.random=()=>{ui03Rng.seed=(Math.imul(ui03Rng.seed,1664525)+1013904223)>>>0;ui03Rng.calls++;return ui03Rng.seed/4294967296;};
               if(!await saveAsync(true))throw Error('fixture save');renderAll();
             }''',{'policy':policy,'initial':initial})
             if initial is None:initial=json.loads(g.evaluate('JSON.stringify(S)'))
@@ -93,8 +94,10 @@ with sync_playwright() as pw:
                     g.evaluate('rng=>{window.ui03Rng=rng;Math.random=()=>{ui03Rng.seed=(Math.imul(ui03Rng.seed,1664525)+1013904223)>>>0;ui03Rng.calls++;return ui03Rng.seed/4294967296;};}',rng)
                     rows.append((json.loads(g.evaluate('JSON.stringify(S)')),json.loads(g.evaluate('SaveManager.readRaw()')),g.evaluate('ui03Rng')))
             results.append(rows);c.close()
+        assert len(results[0])==len(results[1])
         for a,b in zip(*results):
-            assert a[0]==project(b[0]) and a[1]==project(b[1]) and a[2]==b[2],f'M11 state/raw/RNG mismatch at day {a[0]["day"]} policy {policy}'
+            memory_pair(b[0],b[1])
+            assert a[0]==project(memory_project(b[0])) and a[1]==project(memory_project(b[1])) and a[2]==b[2],f'M11 state/raw/RNG mismatch at day {a[0]["day"]} policy {policy}'
         check(f'M11 native full-state differential and raw/RNG across reload policy {policy}',True)
     browser.close()
 check('no page errors',not errors)

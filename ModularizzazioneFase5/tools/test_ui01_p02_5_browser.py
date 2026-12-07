@@ -4,6 +4,7 @@ import json, hashlib, time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from build import compile_html
+from ui01_p05_2_fixture import project as memory_project, check_pair as memory_pair, replay_projection as memory_replay
 from ui01_p03_2a_projection import project
 ROOT=Path(__file__).resolve().parents[1]
 BASE=(ROOT/'dist/MioCiv_UI01_P02_4C_PERF01_CANDIDATO.html').read_bytes()
@@ -37,7 +38,7 @@ with sync_playwright() as pw:
           const r=S.regions.r1;r.foodLots=[];FoodLotEngine.add(r,'gathering','seedsGrains',2000);FoodLotEngine.sync(r);r.wood=50;r.material=50;r.fibers=10;
           r.civ.infrastructure.ripari=2;r.civ.shelterRecovery={wood:.4,material:.2};r.civ.clothing.rudimentary=12;r.protectedFood=20;S.policy='stagionale';
           r.civ.predatorInterruptions=[{activity:'raccolta',factor:.5,from:11,until:11,species:'Lupo'}];
-          if(initial)S=initial;
+          if(initial){S=initial;if(typeof NarrativeMemoryEngine!=='undefined')NarrativeMemoryEngine.migrate(S);}
           S.workDirectives.constructionPolicy={new:1,maintenance:0};S.workDirectives.repairBuildings=Object.fromEntries(EquipmentEngine.infra.map(k=>[k,EXCEL_CIV_MODEL.infrastructure[k].priority]));
           let seed=19;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
           if(!await saveAsync(true))throw Error('fixture save');renderAll();
@@ -86,9 +87,11 @@ with sync_playwright() as pw:
             check('reload keeps exact observation registries',json.loads(game.evaluate('JSON.stringify(S.observations)'))==end['observations'] and json.loads(game.evaluate('SaveManager.readRaw()'))['observations']==end['observations'])
         context.close();return start,end,raw,measures,snapshots
     baseline=run(BASE,False);candidate=run(HTML,True,baseline[0]);
-    check('identical initial fixture',baseline[0]==candidate[0])
-    check('all dawn snapshots identical excluding only authorized P03.2A construction flows',len(baseline[4])==len(candidate[4]) and all(project(a)==project(c) and project(b)==project(d) for (a,b),(c,d) in zip(baseline[4],candidate[4])))
-    check('entire live and raw states identical',project(baseline[1])==project(candidate[1]) and project(baseline[2])==project(candidate[2]))
+    for live,raw in candidate[4]:memory_pair(live,raw)
+    memory_pair(candidate[1],candidate[2])
+    check('identical initial fixture',baseline[0]==memory_project(candidate[0],initial=True))
+    check('all dawn snapshots identical excluding authorized P03.2A construction flows and independently validated memory archive',len(baseline[4])==len(candidate[4]) and all(project(a)==project(memory_project(c)) and project(b)==project(memory_project(d)) for (a,b),(c,d) in zip(baseline[4],candidate[4])))
+    check('entire live and raw states identical',project(baseline[1])==project(memory_project(candidate[1])) and project(baseline[2])==project(memory_project(candidate[2])))
     check('no uncaught browser errors',not errors)
     print('P02_5_BROWSER_PAYLOAD',json.dumps({'baseline':baseline[3],'candidate':candidate[3]}),flush=True);browser.close()
 print(json.dumps({'count':len(checks),'checks':checks,'pageErrors':errors},ensure_ascii=False))

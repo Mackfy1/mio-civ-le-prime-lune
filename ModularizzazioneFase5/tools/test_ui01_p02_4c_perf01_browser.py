@@ -4,6 +4,7 @@ import json, hashlib, time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from build import compile_html
+from ui01_p05_2_fixture import project as memory_project, check_pair as memory_pair, replay_projection as memory_replay
 from ui01_p03_2a_projection import project as project_construction
 ROOT=Path(__file__).resolve().parents[1]
 BASE=(ROOT/'dist/MioCiv_UI01_P02_4C_CANDIDATO.html').read_bytes()
@@ -62,7 +63,7 @@ with sync_playwright() as pw:
           const r=S.regions.r1;r.foodLots=[];FoodLotEngine.add(r,'gathering','seedsGrains',2000);FoodLotEngine.sync(r);r.wood=50;r.material=50;r.fibers=10;
           r.civ.infrastructure.ripari=2;r.civ.shelterRecovery={wood:.4,material:.2};r.civ.clothing.rudimentary=12;r.protectedFood=20;S.policy='stagionale';
           r.civ.predatorInterruptions=[{activity:'raccolta',factor:.5,from:11,until:11,species:'Lupo'}];
-          if(initial)S=initial;
+          if(initial){S=initial;if(typeof NarrativeMemoryEngine!=='undefined')NarrativeMemoryEngine.migrate(S);}
           S.workDirectives.constructionPolicy={new:1,maintenance:0};S.workDirectives.repairBuildings=Object.fromEntries(EquipmentEngine.infra.map(k=>[k,EXCEL_CIV_MODEL.infrastructure[k].priority]));
           let seed=19;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
           if(!await saveAsync(true))throw Error('fixture save');renderAll();
@@ -113,8 +114,9 @@ with sync_playwright() as pw:
             check('retry publishes exactly the staged pruned window once',game.evaluate('JSON.stringify(S.observations)')==emergency and game.evaluate('S.day')==day+1 and game.evaluate('JSON.stringify(JSON.parse(SaveManager.readRaw()).observations)')==emergency)
         context.close();return start,snapshots,measures
     baseline=run(BASE,False);candidate=run(HTML,True,baseline[0]);
-    check('identical initial saved fixture',baseline[0]==candidate[0])
-    check('entire live and raw equal after independently projecting retention',len(baseline[1])==len(candidate[1])==1 and all(equal_with_path(project_construction(projected(a)),project_construction(c)) and equal_with_path(project_construction(projected(b)),project_construction(d)) for (a,b),(c,d) in zip(baseline[1],candidate[1])))
+    check('identical initial saved fixture',baseline[0]==memory_project(candidate[0],initial=True))
+    for live,raw in candidate[1]:memory_pair(live,raw)
+    check('entire live and raw equal after independently projecting retention and validating memory archive',len(baseline[1])==len(candidate[1])==1 and all(equal_with_path(project_construction(projected(a)),project_construction(memory_project(c))) and equal_with_path(project_construction(projected(b)),project_construction(memory_project(d))) for (a,b),(c,d) in zip(baseline[1],candidate[1])))
     check('no uncaught browser errors',not errors)
     print('PERF01_BROWSER_BOUNDARY',json.dumps({'baseline':baseline[2],'candidate':candidate[2]}),flush=True);browser.close()
 print(json.dumps({'count':len(checks),'checks':checks,'pageErrors':errors},ensure_ascii=False))
