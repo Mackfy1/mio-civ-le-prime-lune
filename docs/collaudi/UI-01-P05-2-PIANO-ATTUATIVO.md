@@ -76,3 +76,6 @@ Ordine A/B/C/D e matrice R01–R09 approvati; [inventario](../audit/UI-01-P05-2-
 
 ## Aggiornamento B2.4-C3 — 8 dicembre 2026
 [Certificazione C3 FIX-01 e RESTORE-01](../audit/UI-01-P05-2-B2-4-C3-CERTIFICAZIONE.md), release 8e78c8a83eeb91841551a19a553d7c4b4e4f2ae3; R08 chiusa nel perimetro; R09 PASS da consolidare con B2.4-D GATE-01 autorizzato. B3 misure, C UI, D/L4 full complessivo restano successivi.
+
+## Chiusura P05.2-B2 — 8 dicembre 2026
+[Certificazione B2](../audit/UI-01-P05-2-B2-CERTIFICAZIONE-FINALE.md), [GATE-01](../audit/UI-01-P05-2-B2-4-D-CERTIFICAZIONE.md), R01–R09 chiuse, promozione autorizzata. B3 avvio progettuale protocollo Q05.1-B; P052-09 misure, P052-06 interfaccia e P052-10 L4 full restano aperti.

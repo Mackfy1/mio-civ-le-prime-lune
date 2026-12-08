@@ -22,3 +22,6 @@ Primo gate 47715924129 FAIL, job 146292014104: readAsync restituisce inaccessibl
 
 ## Esito FIX-01 e FIX-02
 Gate B1 47715989577 SUCCESS; [evidenze e misure](../audit/UI-01-P05-2-B1-EVIDENZE.json). Cumulativa 47715924029 e 47715989586 FAIL al preflight TEST-01, unico drift: nuovo workflow non registrato. FIX-02 aggiunge la voce a workflows del registro, senza cambiare criteri, test, workflow o runtime. Necessaria nuova cumulativa sul consolidamento. B1 tecnico isolato PASS, chiusura subordinata al gate cumulativo. A 47715924072 SUCCESS. A 818 albe sintetiche: 180 recenti, 20 fondamentali, 59.468 byte temporanei / 6.773 byte fondamentali, 66.241 byte sezione; budget non superato nella fixture, non prova del gioco reale.
+
+## Chiusura integrazione B2
+[Certificazione finale P05.2-B2](../audit/UI-01-P05-2-B2-CERTIFICAZIONE-FINALE.md), workflow 48072217231. B1 e B2 certificate nei rispettivi perimetri. B3 misurazioni ancora da effettuare, non certificazione P05.2 complessiva.
