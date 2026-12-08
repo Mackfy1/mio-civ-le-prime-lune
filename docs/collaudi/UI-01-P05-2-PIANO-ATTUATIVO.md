@@ -57,3 +57,6 @@ THEMATIC-01 definitivo: ritorni particolari e osservazioni differite tematici; n
 
 ## Aggiornamento B2.3 — 8 dicembre 2026
 [Certificazione complessiva](../audit/UI-01-P05-2-B2-3-CERTIFICAZIONE.md): B01–B06 PASS, 64/64 browser, CI-ALIGN-01 PASS, cumulativa sullo SHA effettivo. B2.3 chiusa e promozione autorizzata. B2.4 avvio audit dei percorsi causali/transazionali ordinari, sincroni, restore e legacy, preservare SAVE-01 e motori; nessuna integrazione non attestata. P052-07/08 e P052-09/10 complessivi, B3/C/D, L4 full restano da completare nei rispettivi perimetri.
+
+## B2.4 — INVENTORY-01 approvato
+Ordine A/B/C/D e matrice R01–R09 approvati; [inventario](../audit/UI-01-P05-2-B2-4-INVENTORY-01.md) e censimento diagnostico del manifest, nessuna modifica runtime. R01 da acquisire; B TRANSACTION-01 successivo, C RESTORE-01, D GATE-01.

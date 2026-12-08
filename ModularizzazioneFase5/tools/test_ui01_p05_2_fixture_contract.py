@@ -67,3 +67,61 @@ unknown=[x for x in inventory if x['type']=='compiled-VM' and x['status']=='revi
 print('P052_FIX03_INVENTORY '+json.dumps(inventory,ensure_ascii=False),flush=True)
 assert not unknown,('unreconciled current full-game VM',unknown)
 print('P052_FIX03_FIXTURE_PASS '+json.dumps({'vm':len(vm_reviewed),'browser':len(browser_reviewed),'inventory':len(inventory),'unreconciledCurrentVm':unknown,'negativeProbes':True,'exactLiteralRaw':True,'scope':'fixture contract and lexical inventory; cumulative execution separate'}),flush=True)
+
+# B2.4-A INVENTORY-01: census of the actual manifest, not just selected files.
+# Fail closed on new or missing explicit memory hooks or technology discover
+# call sites. Lexical evidence does not establish transitive reachability.
+from collections import Counter
+memory_expected={
+ '055-technologyengine.jsfrag':{'acquired':1},
+ '163-eventlab.jsfrag':{'begin':2,'registry':1,'migrate':1,'create':1},
+ '166-huntingwatch.jsfrag':{'beforeHunt':1,'recovered':1},
+ '176-tech_pie_colors.jsfrag':{'beforeNativeSocial':1,'nativeSocial':1},
+ '178-routeengine.jsfrag':{'beforeExpedition':1,'expeditionReturned':1},
+ '189-eventactivationinspectorfix4.jsfrag':{'begin':2,'finish':1,'invalidateContinuity':1,'create':1},
+}
+discover_expected={
+ '039-territorialcrops.jsfrag':2,'055-technologyengine.jsfrag':1,
+ '086-saltevaporationengine.jsfrag':1,'163-eventlab.jsfrag':3,
+ '189-eventactivationinspectorfix4.jsfrag':1,
+}
+patterns={
+ 'memory':r'\bNarrativeMemoryEngine\s*\.\s*(\w+)\s*\(',
+ 'technologyDiscover':r'\bTechnologyEngine\s*\.\s*(discover)\s*\(',
+ 'discoverOther':r'\b(?:this|SaltEvaporationEngine)\s*\.\s*(discover|adopt)\s*\(',
+ 'context':r'\b(?:OrdinaryCommands\s*\.\s*(?:run|listen)|PersistenceFlow\s*\.\s*(?:run|sync)|GameInitialization\s*\.\s*(?:withCandidate|importGame)|EventLab\s*\.\s*(?:evaluateNow(?:Async)?|commit(?:Async)?|processDeferred(?:Async)?)|(?:resolveExpedition|settleLegacyPending|normalizeSave|tickAsync|tickFlow))\s*\(',
+ 'technologyDaily':r'\b(?:TechnologyEngine\s*\.\s*finishDay|TerritorialCrops\s*\.\s*step|HuntingWatch\s*\.\s*step|SewingProbabilityEngine\s*\.\s*processDay)\s*\(',
+}
+rows=[]
+for rel in manifest['parts']:
+    source=(MOD/rel).read_text(encoding='utf-8')
+    for n,line in enumerate(source.splitlines(),1):
+        for kind,pattern in patterns.items():
+            for match in re.finditer(pattern,line):
+                rows.append({'part':rel,'line':n,'column':match.start()+1,'kind':kind,'symbol':match.group(1) if match.lastindex else match.group(0).rstrip(' (')})
+actual_memory=Counter((Path(x['part']).name,x['symbol']) for x in rows if x['kind']=='memory')
+expected_memory=Counter({(name,method):count for name,methods in memory_expected.items() for method,count in methods.items()})
+actual_discover=Counter(Path(x['part']).name for x in rows if x['kind']=='technologyDiscover')
+expected_discover=Counter(discover_expected)
+for i in range(0,len(rows),30):
+    print('P052_B24_INVENTORY_CHUNK '+json.dumps({'offset':i,'rows':rows[i:i+30]},ensure_ascii=False),flush=True)
+def delta(actual,expected):
+    return {'unreviewed':[(str(k),v) for k,v in (actual-expected).items()],
+            'missing':[(str(k),v) for k,v in (expected-actual).items()]}
+mem_delta=delta(actual_memory,expected_memory);tech_delta=delta(actual_discover,expected_discover)
+print('P052_B24_INVENTORY_SUMMARY '+json.dumps({'parts':len(manifest['parts']),'rows':len(rows),'kinds':dict(Counter(x['kind'] for x in rows)),'memoryDelta':mem_delta,'technologyDelta':tech_delta,'scope':'manifest lexical census, no transitive reachability certification'}),flush=True)
+assert actual_memory==expected_memory,('unreconciled narrative hook inventory',mem_delta)
+assert actual_discover==expected_discover,('unreconciled direct discover inventory',tech_delta)
+# Guard the observed ownership boundaries; do not broaden them in this audit.
+runtime=MOD/'src/gioco/runtime'
+engine=(runtime/'054a-narrativememoryengine.jsfrag').read_text(encoding='utf-8')
+events=(runtime/'163-eventlab.jsfrag').read_text(encoding='utf-8')
+tick=(runtime/'189-eventactivationinspectorfix4.jsfrag').read_text(encoding='utf-8')
+assert 'candidates.has(s)' in engine and 'candidates.add(s)' in engine
+assert "s.devMode!==true&&s.testScenario?.synthetic!==true" in engine
+assert "forceEventId===null&&!target)NarrativeMemoryEngine.begin(next)" in events
+assert 'PersistenceFlow.run(make(),owner,structuredClone(S))' in events
+assert 'NarrativeMemoryEngine.begin(privateContext.state)' in tick
+assert 'NarrativeMemoryEngine.begin(candidate);NarrativeMemoryEngine.finish(candidate)' in tick
+assert "SaveManager.commitAsync(candidate,'alba',undefined,owner)" in tick
+print('P052_B24_INVENTORY_PASS '+json.dumps({'explicitMemoryHooks':sum(actual_memory.values()),'directDiscoverSites':sum(actual_discover.values()),'ownershipAnchors':True,'unreviewedExplicitSites':0,'scope':'static explicit calls only; indirect paths and dynamic diagnostics remain'}),flush=True)

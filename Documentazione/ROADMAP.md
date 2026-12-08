@@ -1,5 +1,7 @@
 # Roadmap operativa — Mio Civ — Le Prime Lune
 
+**P05.2-B2.4 — INVENTORY-01, 8 dicembre 2026.** Approvati ordine A/B/C/D e matrice R01–R09. [Inventario](../docs/audit/UI-01-P05-2-B2-4-INVENTORY-01.md): ricognizione statica e gate diagnostico su ramo tecnico; R01 in verifica, nessuna modifica funzionale, TRANSACTION-01 non avviato. Main invariato.
+
 **P05.2-B2.3 — CERTIFICATION-01, 8 dicembre 2026.** Tutta B2.3 chiusa: A/FIX-01, B/THEMATIC-01, C/SIMPLIFICATION-01, D e CI-ALIGN-01 PASS. [Workflow 47946008556](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/47946008556), 18/18 + 16/16 + 44/44 step; 64/64 browser, zero page errors, release fee03e3b1767a78d3dbdb6549b0fc97e082ba488, HTML invariato SHA256 d6eab497cb393fa8318f8fe74658672b40fcbdd9226f9524cb98006567fec563. [Certificazione](../docs/audit/UI-01-P05-2-B2-3-CERTIFICAZIONE.md). Promozione su candidate/ui-01 autorizzata. B2.4 avvio audit causale e transazionale (ordinari/sync/restore/legacy), nessuna modifica funzionale anticipata; B3/C/D e L4 full complessivo restano aperti. Main invariato. Note precedenti storiche.
 
 **P05.2-B2.3 — FINAL-POLISH-01, 8 dicembre 2026.** Approvati THEMATIC-01 (ritorni particolari solo tematici), CI-ALIGN-01 e B2.3-D. Nessuna modifica runtime; gate negativi e classificatore storico riallineato su ramo tecnico; certificazione e promozione dopo PASS. [Rapporto](../docs/collaudi/UI-01-P05-2-B2-3-FINAL-POLISH-01.md). B2.4 e successive fasi non avviate. Main invariato.
