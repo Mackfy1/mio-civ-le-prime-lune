@@ -584,6 +584,140 @@ with sync_playwright() as pw:
     d2('no uncaught page errors in diagnostic 02',not errors)
     print('P052_B24_TRANSACTION_DIAGNOSTIC02_PASS '+json.dumps({'checks':diag2,'observations':obs2,
        'scope':'authoritative sync refusals; real acknowledgements, whole/single trial, async sandbox, DEV profile and synthetic return on controlled fixtures; no natural progression or restore certification'}),flush=True)
+    # RESTORE-01 / C1: actual single-game import, not portable journal.
+    # Preserve all previously certified counters and markers.
+    import_checks=[]
+    def c1(name,condition):
+        assert condition,name
+        import_checks.append(name);print('PASS B24C1 '+name,flush=True)
+    # Both archives originate in actual earlier producers: expedition return
+    # and acquisition on a prepared private candidate. Reuse historical rows,
+    # never construct a narrative record from current titles or dates.
+    historical=json.loads(ack_discoveries['candidate']['live'])
+    historical['unifiedCatalog']=full_catalog
+    assert historical['pending'] is None and historical['narrativeMemories']['recent'] and historical['narrativeMemories']['fundamental']
+    incoming=json.loads(json.dumps(historical))
+    incoming['morale']=63 if historical['morale']!=63 else 64
+    rb,rp,rg=boot(BASE);rc,qp,qg=boot(HTML)
+    def import_actual(g,state):
+        return g.evaluate("""async input=>{const before=JSON.stringify(input);const ok=await GameInitialization.importGame(input);
+          return {ok,inputExact:JSON.stringify(input)===before}}""",state)
+    def record_writes(p,fail=False):
+        p.evaluate("""fail=>{const b=MioCivSaveManager.backend();window.b24c1Writes=[];
+          MioCivSaveManager.useAsyncAdapter({read:k=>b.read(k),write:async(k,raw)=>{b24c1Writes.push(raw);
+            if(fail)throw new DOMException('RESTORE C1 controlled quota','QuotaExceededError');await b.write(k,raw)}})}""",fail)
+    successful={}
+    for label,g,p in [('baseline',rg,rp),('candidate',qg,qp)]:
+        reset(g,historical);pre=snapshot(g,p);record_writes(p)
+        outcome=import_actual(g,incoming)
+        p.wait_for_function(READY);p.evaluate('MioCivSaveManager.useAsyncAdapter(null)')
+        after=snapshot(g,p);state=json.loads(after['live'])
+        c1(label+' actual valid import publishes exact historical archive once',
+           outcome=={'ok':True,'inputExact':True} and exact(after) and
+           p.evaluate('window.b24c1Writes')==[after['raw']] and state['morale']==incoming['morale'] and
+           archive(state)==archive(incoming) and after['rng']==pre['rng'])
+        successful[label]=after
+    c1('valid import full differential',equal_snapshot(successful['baseline'],successful['candidate']))
+    # R06: all invalid archives must be refused before writing or replacing
+    # the current good document. This tests the real import entry, not only
+    # the pure schema validator. Keep the candidate active between cases.
+    invalids=[]
+    x=json.loads(json.dumps(incoming));x['narrativeMemories']['version']=2;invalids.append(('schema',x))
+    x=json.loads(json.dumps(incoming));x['narrativeMemories']['recent'].append(json.loads(json.dumps(x['narrativeMemories']['recent'][0])));invalids.append(('duplicate',x))
+    x=json.loads(json.dumps(incoming));x['narrativeMemories']['asOfDay']=x['day']+1;invalids.append(('future',x))
+    for label,g,p in [('baseline',rg,rp),('candidate',qg,qp)]:
+        for kind,bad in invalids:
+            pre=snapshot(g,p);record_writes(p)
+            result=g.evaluate("""async input=>{try{const ok=await GameInitialization.importGame(input);return {rejected:ok===false};}
+              catch(e){return {rejected:true,message:String(e.message)}}}""",bad)
+            p.wait_for_function('!MioCivOperations.status().busy');p.evaluate('MioCivSaveManager.useAsyncAdapter(null)')
+            c1(label+' invalid '+kind+' archive refused without any authoritative write',
+               result['rejected'] and not p.evaluate('window.b24c1Writes') and equal_snapshot(pre,snapshot(g,p)))
+    # Legacy import with an already acquired technology and past expedition:
+    # these existing facts must not be retroactively converted into memories.
+    legacy=json.loads(json.dumps(incoming));del legacy['narrativeMemories']
+    legacy_results={}
+    for label,g,p in [('baseline',rg,rp),('candidate',qg,qp)]:
+        reset(g,historical);pre=snapshot(g,p);record_writes(p)
+        outcome=import_actual(g,legacy)
+        p.wait_for_function(READY);p.evaluate('MioCivSaveManager.useAsyncAdapter(null)')
+        after=snapshot(g,p);state=json.loads(after['live']);mem=archive(state)
+        c1(label+' actual legacy import is passive and retains prior technology',
+           outcome=={'ok':True,'inputExact':True} and exact(after) and
+           p.evaluate('window.b24c1Writes')==[after['raw']] and
+           mem['startedDay']==state['day']==mem['asOfDay'] and not mem['recent'] and not mem['fundamental'] and
+           mem.get('completeFromCreation') is not True and state['technologyProgress']['prime-abitazioni']['discovered'] is True and
+           after['rng']==pre['rng'])
+        legacy_results[label]=after
+    c1('legacy import full differential',equal_snapshot(legacy_results['baseline'],legacy_results['candidate']))
+    # Authoritative quota failure on the same valid import; recovery must
+    # use the prepared candidate, not re-import or re-normalize the input.
+    for label,g,p in [('baseline',rg,rp),('candidate',qg,qp)]:
+        reset(g,historical);pre=snapshot(g,p);record_writes(p,True)
+        outcome=import_actual(g,incoming)
+        p.wait_for_function('MioCivSaveManager.status().blocked && !MioCivOperations.status().busy')
+        failed=snapshot(g,p);emergency=g.evaluate('SaveManager.emergency().raw')
+        c1(label+' failed import preserves live raw authority RNG and exact emergency',
+           outcome=={'ok':False,'inputExact':True} and equal_snapshot(pre,failed) and
+           p.evaluate('window.b24c1Writes')==[emergency] and emergency==successful[label]['raw'] and
+           archive(json.loads(emergency))==archive(incoming))
+        expected=g.evaluate("""raw=>{const state=JSON.parse(raw);state.speed=0;
+          return GameInitialization.withCandidate(state,()=>{MetricsEngine.capture();return JSON.stringify(S)})}""",emergency)
+        p.evaluate('MioCivSaveManager.useAsyncAdapter(null)')
+        c1(label+' import retry succeeds',p.evaluate('MioCivSaveManager.retryAsync()'))
+        p.wait_for_function(READY);after=snapshot(g,p)
+        c1(label+' retry exact canonical import bytes and archive',
+           exact(after) and after['raw']==expected and archive(json.loads(after['live']))==archive(incoming) and after['rng']==failed['rng'])
+        p.reload(wait_until='commit');p.wait_for_function(READY);g=p.frame(name='gameFrame');set_rng(g)
+        reloaded=snapshot(g,p)
+        c1(label+' actual reload preserves imported archive',
+           exact(reloaded) and archive(json.loads(reloaded['live']))==archive(incoming))
+        if label=='baseline':rg=g
+        else:qg=g
+    # Synthetic import: use an actual prepared return with its canonical
+    # trigger-source event. It is not a guided activation proof. The
+    # confirm dialog must be cancelable; then import and perform real tick.
+    sc=browser.new_context()
+    sc.route('**/*',lambda r:r.fulfill(body=HTML,content_type='text/html') if r.request.url=='http://127.0.0.1/ui052b23a' else r.abort())
+    sp=sc.new_page();sp.set_default_timeout(30000);sp.on('pageerror',lambda e:errors.append(str(e)))
+    dialog_mode={'accept':False,'seen':0}
+    def synthetic_dialog(dialog):
+        if 'PARTITA DI PROVA SINTETICA' in dialog.message:
+            dialog_mode['seen']+=1
+            if dialog_mode['accept']:dialog.accept()
+            else:dialog.dismiss()
+        else:dialog.accept()
+    sp.on('dialog',synthetic_dialog)
+    sp.goto('http://127.0.0.1/ui052b23a',wait_until='commit');sp.wait_for_function(READY)
+    sg=sp.frame(name='gameFrame')
+    reset(sg,historical);pre=snapshot(sg,sp);record_writes(sp)
+    synthetic_input=json.loads(json.dumps(synthetic))
+    canceled=import_actual(sg,synthetic_input)
+    sp.wait_for_function('!MioCivOperations.status().busy');sp.evaluate('MioCivSaveManager.useAsyncAdapter(null)')
+    c1('synthetic import canceled before any mutation or write',
+       canceled=={'ok':False,'inputExact':True} and dialog_mode['seen']==1 and
+       not sp.evaluate('window.b24c1Writes') and equal_snapshot(pre,snapshot(sg,sp)))
+    dialog_mode['accept']=True;record_writes(sp)
+    accepted=import_actual(sg,synthetic_input)
+    sp.wait_for_function(READY);sp.evaluate('MioCivSaveManager.useAsyncAdapter(null)')
+    after=snapshot(sg,sp);state=json.loads(after['live'])
+    expected_archive=json.loads(json.dumps(archive(synthetic_input)))
+    if expected_archive.get('completeFromCreation') is True:expected_archive['completeFromCreation']=False
+    c1('synthetic import confirmed with one write and no retrospective memories',
+       accepted=={'ok':True,'inputExact':True} and dialog_mode['seen']==2 and exact(after) and
+       sp.evaluate('window.b24c1Writes')==[after['raw']] and state['testScenario']['synthetic'] is True and
+       archive(state)==expected_archive)
+    # Reinstall deterministic PRNG after import. A true return on an imported
+    # synthetic state must still be excluded from the narrative archive.
+    set_rng(sg)
+    after=tick(sg,sp);state=json.loads(after['live'])
+    c1('imported synthetic expedition returns without artificial memory',
+       exact(after) and not state['expeditions'] and len(state['expeditionReports'])==1 and
+       archive(state)==expected_archive and not expedition_memories(state))
+    c1('no uncaught page errors in restore C1',not errors)
+    print('P052_B24_RESTORE_C1_PASS '+json.dumps({'checks':import_checks,
+       'scope':'actual single-game import valid/legacy/invalid, quota retry and reload, synthetic cancellation and confirmed import/return; controlled fixtures, not portable journal or full concurrency'}),flush=True)
+    rb.close();rc.close();sc.close()
     xb.close();xc.close()
     db.close();dc.close()
     bc.close();cc.close();browser.close()
