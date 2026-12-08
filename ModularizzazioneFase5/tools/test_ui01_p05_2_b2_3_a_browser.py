@@ -1109,6 +1109,271 @@ with sync_playwright() as pw:
     c2('no uncaught page errors in portable restore C2.1',not errors)
     print('P052_B24_RESTORE_C2_1_PASS '+json.dumps({'checks':portable_checks,
        'scope':'real portable export/restore, malformed and cancel, legacy passive boot, journal interruption after game/canonical, fence, lifecycle, resumed journal and idempotent reload; native abort/CAS and postcommit verification C2.2 pending'}),flush=True)
+    # C2.2 Native recovery. Reuse SAVE-01C2.6c injection boundaries and
+    # require the actual producer-derived archive in every full payload.
+    native_checks=[]
+    def c22(name,condition):
+        assert condition,name
+        native_checks.append(name);print('PASS B24C22 '+name,flush=True)
+    def native_context(data,init='',interrupted=False):
+        nc=browser.new_context(accept_downloads=True)
+        if init:nc.add_init_script(init)
+        served=data
+        if interrupted:
+            token=b'const adapters=manager.restoreAdapters(lease);'
+            assert served.count(token)==1,'native journal seam must be unique'
+            served=served.replace(token,token+b'''
+             const originalWrite=adapters.game.write;
+             adapters.game.write=async(...args)=>{
+              const result=await originalWrite(...args);
+              if(window.c22InterruptAfterGame){
+               window.c22InterruptAfterGame=false;window.c22DurableRevision=result.revision;
+               throw new DOMException('C2.2 interruption after durable game commit','AbortError');
+              }
+              return result;
+             };''')
+        nc.route('**/*',lambda route:route.fulfill(body=served,content_type='text/html') if route.request.url=='http://127.0.0.1/ui052b23a' else route.abort())
+        return nc
+    def native_page(nc):
+        np=nc.new_page();np.on('dialog',lambda dialog:dialog.accept());np.on('pageerror',lambda e:errors.append(str(e)));np.set_default_timeout(30000)
+        np.goto('http://127.0.0.1/ui052b23a',wait_until='commit')
+        return np
+    def revision(p):
+        return p.evaluate('MioCivSaveManager.status().authority.session.revision')
+    def inspected(p):
+        return p.evaluate("""async()=>{const b=MioCivIndexedDBBackend.create({databaseName:'MioCiv-Game-State'});
+          try{const x=await b.inspect();return {revision:x.metadata?.revision,raw:x.current?.raw,previous:x.previous?.raw||null};}
+          finally{b.close();}}""")
+    def native_seed(g,p):
+        reset(g,historical)
+        p.evaluate('MioCivShell.syncAsync()');p.wait_for_function(READY)
+        p.reload(wait_until='commit');g=portable_ready(p)
+        result=archive_state(g,p)
+        assert exact(result) and archive(json.loads(result['live']))==archive(historical)
+        set_rng(g)
+        return g,result
+    native_results={}
+    for label,data in [('baseline',BASE),('candidate',HTML)]:
+        results={}
+        nc=native_context(data);np=native_page(nc);ng=portable_ready(np)
+        try:
+            ng,source=native_seed(ng,np)
+            source_raw=source['authority'];expected_history=raw_archive(source_raw)
+            # Native abort uses the full historical document and its exact
+            # modified counterpart, not the former small day-only sentinel.
+            abort=np.evaluate("""async raw=>{
+              const b=MioCivIndexedDBBackend.create({databaseName:'MioCiv-C22-Abort'});
+              await b.write(raw,{expectedRevision:0});
+              const next=JSON.parse(raw);next.morale=73;
+              const controller=new AbortController(),put=IDBObjectStore.prototype.put;
+              let reached=false,error=null;
+              IDBObjectStore.prototype.put=function(v,k){
+               const req=put.call(this,v,k);
+               if(this.transaction.db.name==='MioCiv-C22-Abort'&&k==='current')
+                req.addEventListener('success',()=>{reached=true;controller.abort()});
+               return req;
+              };
+              try{await b.write(JSON.stringify(next),{expectedRevision:1,signal:controller.signal})}
+              catch(e){error=e.name}
+              finally{IDBObjectStore.prototype.put=put}
+              const after=await b.read();b.close();
+              return {reached,error,revision:after.revision,raw:after.current.raw,previous:after.previous?.raw||null};
+            }""",source_raw)
+            c22(label+' native abort after current put preserves exact historical document and revision',
+                abort=={'reached':True,'error':'AbortError','revision':1,'raw':source_raw,'previous':None})
+            results['abort']={'revision':abort['revision'],'digest':raw_digest(abort['raw'])}
+            # CAS contenders carry distinct full documents with the same
+            # history. Verify the winning bytes and previous snapshot per race.
+            races=np.evaluate("""async raw=>{
+              const a=MioCivIndexedDBBackend.create({databaseName:'MioCiv-C22-CAS'}),
+                    b=MioCivIndexedDBBackend.create({databaseName:'MioCiv-C22-CAS'}),rows=[];
+              try{
+               await a.write(raw,{expectedRevision:0});
+               for(let i=0;i<20;i++){
+                const before=await a.read(),x=JSON.parse(raw),y=JSON.parse(raw);
+                x.morale=40+i;y.morale=70+i;
+                const ar=JSON.stringify(x),br=JSON.stringify(y);
+                const r=await Promise.allSettled([a.write(ar,{expectedRevision:before.revision}),b.write(br,{expectedRevision:before.revision})]);
+                const after=await a.read(),winner=r.findIndex(z=>z.status==='fulfilled');
+                rows.push({index:i,before:before.revision,after:after.revision,winner,
+                 fulfilled:r.filter(z=>z.status==='fulfilled').length,
+                 stale:r.filter(z=>z.status==='rejected'&&z.reason.name==='StaleRevisionError').length,
+                 winnerExact:after.current.raw===(winner===0?ar:br),
+                 previousExact:after.previous?.raw===before.current.raw,
+                 historyExact:JSON.stringify(JSON.parse(after.current.raw).narrativeMemories)===JSON.stringify(JSON.parse(raw).narrativeMemories)});
+               }
+               return rows;
+              }finally{a.close();b.close()}
+            }""",source_raw)
+            c22(label+' twenty native CAS races each have one exact winner and intact previous history',
+                len(races)==20 and all(x['fulfilled']==x['stale']==1 and x['after']==x['before']+1 and
+                x['winnerExact'] and x['previousExact'] and x['historyExact'] for x in races))
+            print('P052_B24_RESTORE_C2_2_CAS '+json.dumps({'build':label,'rows':races}),flush=True)
+            results['cas']=[{k:v for k,v in x.items() if k!='winner'} for x in races]
+            # Test receipt interruption for both historical and legacy inputs.
+            for mode in ('history','legacy'):
+                seed=json.loads(source_raw)
+                if mode=='legacy':del seed['narrativeMemories']
+                seeded=np.evaluate('x=>JSON.stringify(x)',seed)
+                init="""if(!sessionStorage.getItem('c22Seeded')){
+                    localStorage.setItem('miociv-v162-unified-pilot-local',RAW);
+                    sessionStorage.setItem('c22Seeded','1');
+                  }
+                  const originalSet=Storage.prototype.setItem;
+                  Storage.prototype.setItem=function(k,v){
+                    if(k==='miociv.authoritative.indexeddb/1.0'&&!sessionStorage.getItem('c22ReceiptFailed')){
+                     originalSet.call(sessionStorage,'c22ReceiptFailed','1');
+                     throw new DOMException('C2.2 receipt quota','QuotaExceededError');
+                    }
+                    return originalSet.call(this,k,v);
+                  };""".replace('RAW',json.dumps(seeded))
+                mc=native_context(data,init);mp=native_page(mc)
+                try:
+                    mp.wait_for_function('window.MioCivShell?.status().gameRecovery && !MioCivOperations.status().busy')
+                    durable=inspected(mp)
+                    c22(label+' '+mode+' migration receipt fault preserves exact local source and committed payload',
+                        mp.evaluate("sessionStorage.getItem('c22ReceiptFailed')==='1'") and
+                        mp.evaluate("localStorage.getItem('miociv-v162-unified-pilot-local')")==seeded and
+                        durable['revision']==1 and durable['raw']==seeded and
+                        mp.evaluate('MioCivSaveManager.exportPersistedAsync()')==seeded)
+                    mp.reload(wait_until='commit');mg=portable_ready(mp)
+                    migrated=archive_state(mg,mp);mstate=json.loads(migrated['live']);mem=archive(mstate)
+                    rev=revision(mp)
+                    c22(label+' '+mode+' migration recovery is passive and exact',
+                        exact(migrated) and mp.evaluate('MioCivSaveManager.status().authority.migrated') and
+                        (rev==1 and migrated['authority']==seeded and mem==expected_history if mode=='history' else
+                         rev==2 and mem['startedDay']==mem['asOfDay']==mstate['day'] and not mem['recent'] and not mem['fundamental'] and
+                         mem.get('completeFromCreation') is not True and mstate['technologyProgress']['prime-abitazioni']['discovered'] is True))
+                    mp.reload(wait_until='commit');mg=portable_ready(mp)
+                    c22(label+' '+mode+' second boot does not repeat migration or normalization',
+                        archive_state(mg,mp)==migrated and revision(mp)==rev and
+                        mp.evaluate("localStorage.getItem('miociv-v162-unified-pilot-local')")==seeded)
+                    results['migration_'+mode]={'raw':migrated['authority'],'revision':rev}
+                    if mode=='history':
+                        # Native metadata corruption: keep raw payload available.
+                        mp.evaluate("""async()=>{await new Promise((yes,no)=>{
+                          const req=indexedDB.open('MioCiv-Game-State');
+                          req.onsuccess=()=>{const db=req.result,tx=db.transaction('snapshots','readwrite'),st=tx.objectStore('snapshots'),r=st.get('metadata');
+                           r.onsuccess=()=>st.put({...r.result,revision:-1},'metadata');
+                           tx.oncomplete=()=>{db.close();yes()};tx.onabort=()=>{db.close();no(tx.error)}};
+                          req.onerror=()=>no(req.error);
+                        })}""")
+                        mp.reload(wait_until='commit')
+                        mp.wait_for_function('window.MioCivShell?.status().gameRecovery && !MioCivOperations.status().busy')
+                        c22(label+' malformed authoritative revision blocks boot without losing historical payload',
+                            mp.frame(name='gameFrame').evaluate('S===null && SaveManager.status().blocked') and
+                            mp.evaluate('MioCivSaveManager.exportPersistedAsync()')==migrated['authority'] and
+                            inspected(mp)['revision']==-1)
+                finally:mc.close()
+            # Post-durable journal fault uses the same unique native seam as
+            # SAVE-01C2.6c, only in the served test document.
+            jc=native_context(data,interrupted=True);jp=native_page(jc);jg=portable_ready(jp)
+            try:
+                jg,jsource=native_seed(jg,jp)
+                target=jp.evaluate('MioCivShell.portablePreview()')
+                target['game']['morale']=69
+                jrev=revision(jp);jp.evaluate('window.c22InterruptAfterGame=true')
+                failed=portable_import(jp,target)
+                persisted=jp.evaluate('MioCivSaveManager.exportPersistedAsync()');durable=inspected(jp)
+                c22(label+' post-commit native journal fault retains pending plan and exact durable game',
+                    failed is False and jp.evaluate('window.c22InterruptAfterGame===false && MioCivSaveManager.status().restoreFenced && MioCivRestoreRuntime.status().phase==="recovery"') and
+                    json.loads(persisted)==target['game'] and durable['raw']==persisted and durable['revision']==jrev+1)
+                jr=json.loads(jp.evaluate("""async()=>MioCivOperations.async('c22-journal-export',owner=>MioCivRestoreRuntime.exportJournal(
+                   JSON.parse(document.getElementById('canonicalInitialProject').textContent).id,owner))"""))
+                c22(label+' post-commit journal has complete exact before and after documents',
+                    jr['phase']=='pending' and jr['game']['before']['raw']==jsource['authority'] and jr['game']['after']==persisted)
+                jp.reload(wait_until='commit');jg=portable_ready(jp)
+                recovered=archive_state(jg,jp);recovered_revision=revision(jp)
+                c22(label+' native journal recovery preserves complete history and exact authority',
+                    portable_exact(jg,jp,expected_history,target))
+                jp.reload(wait_until='commit');jg=portable_ready(jp)
+                c22(label+' native journal second reload leaves recovered document and revision unchanged',
+                    archive_state(jg,jp)==recovered and revision(jp)==recovered_revision)
+                print('P052_B24_RESTORE_C2_2_JOURNAL '+json.dumps({'build':label,'beforeRevision':jrev,
+                    'durableRevision':durable['revision'],'recoveredRevision':recovered_revision,'before':raw_digest(jsource['authority']),
+                    'after':raw_digest(persisted),'recovered':raw_digest(recovered['authority']),
+                    'historyExact':raw_archive(recovered['authority'])==expected_history}),flush=True)
+                results['journal']={'raw':recovered['authority'],'revision':recovered_revision}
+            finally:jc.close()
+            # Verification fault after actual authoritative commit.
+            vc=native_context(data);vp=native_page(vc);vg=portable_ready(vp)
+            try:
+                vg,vsource=native_seed(vg,vp);before=snapshot(vg,vp);vrev=revision(vp)
+                vp.evaluate("""()=>{window.c22VerifiedBase=MioCivSaveManager.backend();
+                  window.c22Written=[];window.c22FailRead=false;
+                  MioCivSaveManager.useAsyncAdapter({
+                   async write(k,v){await c22VerifiedBase.write(k,v);c22Written.push(v);c22FailRead=true},
+                   async read(k){if(c22FailRead)throw new DOMException('C2.2 verification interrupted','UnknownError');return c22VerifiedBase.read(k)}
+                  })}""")
+                vg.evaluate("""()=>OrdinaryCommands.run('c22-verification',()=> (function*(){S.morale=70;return yield* ordinarySaveFlow(true)})())""")
+                vp.wait_for_function('!MioCivOperations.status().busy')
+                written=vp.evaluate('window.c22Written');after=snapshot(vg,vp);vphysical=inspected(vp)
+                c22(label+' verification failure leaves old live raw and exact new durable document',
+                    len(written)==1 and after['live']==after['raw']==before['live'] and after['rng']==before['rng'] and
+                    after['authority']==written[0]==vphysical['raw'] and vphysical['revision']==vrev+1 and
+                    raw_archive(written[0])==expected_history and json.loads(written[0])['morale']==70 and
+                    vp.evaluate('MioCivSaveManager.status().blocked'))
+                emergency=vg.evaluate('SaveManager.emergency().raw')
+                c22(label+' verification failure exposes exact full emergency history',emergency==written[0])
+                vp.evaluate('MioCivSaveManager.useAsyncAdapter(null)')
+                c22(label+' retry after durable verification failure succeeds',vp.evaluate('MioCivSaveManager.retryAsync()'))
+                vp.wait_for_function(READY);retried=snapshot(vg,vp)
+                c22(label+' retry publishes exact durable bytes without revision or RNG increment',
+                    exact(retried) and retried['authority']==written[0] and retried['rng']==before['rng'] and
+                    revision(vp)==vphysical['revision'] and inspected(vp)['revision']==vphysical['revision'])
+                vp.reload(wait_until='commit');vg=portable_ready(vp)
+                c22(label+' verification recovery reload preserves exact history and revision',
+                    exact(archive_state(vg,vp)) and archive_state(vg,vp)['authority']==written[0] and revision(vp)==vphysical['revision'])
+                print('P052_B24_RESTORE_C2_2_VERIFICATION '+json.dumps({'build':label,'beforeRevision':vrev,
+                    'durableRevision':vphysical['revision'],'retryRevision':revision(vp),'before':raw_digest(before['authority']),
+                    'durable':raw_digest(written[0]),'emergencyExact':emergency==written[0],'rngExact':retried['rng']==before['rng']}),flush=True)
+                results['verification']={'raw':written[0],'revision':vphysical['revision']}
+            finally:vc.close()
+            # Keep a real native transaction active after put(current).
+            # Capture its exact attempted payload before closing the page.
+            xc2=native_context(data);xp2=native_page(xc2);xg2=portable_ready(xp2)
+            try:
+                xg2,xsource=native_seed(xg2,xp2);xrev=revision(xp2)
+                xp2.evaluate("""()=>{window.c22KeepAlive=true;window.c22CloseStarted=false;window.c22Attempt=null;
+                  const put=IDBObjectStore.prototype.put;
+                  IDBObjectStore.prototype.put=function(v,k){
+                   const req=put.call(this,v,k);
+                   if(this.transaction.db.name==='MioCiv-Game-State'&&k==='current'){
+                    const store=this;
+                    req.addEventListener('success',()=>{c22Attempt=v.raw;c22CloseStarted=true;
+                     const ping=()=>{const r=store.get('metadata');r.onsuccess=()=>{if(c22KeepAlive)ping()}};
+                     ping()})
+                   }
+                   return req;
+                  };
+                  const game=document.getElementById('gameFrame').contentWindow;
+                  game.eval("window.c22CloseCandidate=OrdinaryCommands.run('c22-close',()=> (function*(){S.morale=72;return yield* ordinarySaveFlow(true)})()).catch(()=>false)");
+                }""")
+                xp2.wait_for_function('window.c22CloseStarted && MioCivOperations.status().busy')
+                attempted=xp2.evaluate('window.c22Attempt')
+                c22(label+' physical close fixture reached native current put with complete candidate',
+                    raw_archive(attempted)==expected_history and json.loads(attempted)['morale']==72)
+                xp2.close()
+                xp3=native_page(xc2);xg3=portable_ready(xp3)
+                reopened=archive_state(xg3,xp3);xafter=revision(xp3)
+                c22(label+' actual page close permits only exact old or exact complete new document and matching revision',
+                    exact(reopened) and ((reopened['authority']==xsource['authority'] and xafter==xrev) or
+                    (reopened['authority']==attempted and xafter==xrev+1)) and raw_archive(reopened['authority'])==expected_history and
+                    xg3.evaluate('!SaveManager.status().blocked && S.speed===0'))
+                print('P052_B24_RESTORE_C2_2_CLOSE '+json.dumps({'build':label,'beforeRevision':xrev,'afterRevision':xafter,
+                    'before':raw_digest(xsource['authority']),'attempted':raw_digest(attempted),'after':raw_digest(reopened['authority']),
+                    'outcome':'old' if reopened['authority']==xsource['authority'] else 'new'}),flush=True)
+                results['close']={'before':raw_digest(xsource['authority']),'attempted':raw_digest(attempted),'oldRevision':xrev}
+            finally:xc2.close()
+            native_results[label]=results
+        finally:nc.close()
+    # CAS winner and old/new outcome on physical close are intentionally
+    # nondeterministic; each outcome is independently gated, and compare
+    # deterministic inputs and post-recovery documents across builds.
+    c22('native recovery full-state differential and equivalent native contracts',native_results['baseline']==native_results['candidate'])
+    c22('no uncaught page errors in native recovery C2.2',not errors)
+    print('P052_B24_RESTORE_C2_2_PASS '+json.dumps({'checks':native_checks,
+       'scope':'SAVE-01C2.6 native fault boundaries with real historical payload, 20 CAS races per build, receipt and metadata, journal, verification retry and physical page closure; not power-loss hardware test'}),flush=True)
     rb.close();rc.close();sc.close()
     xb.close();xc.close()
     db.close();dc.close()
