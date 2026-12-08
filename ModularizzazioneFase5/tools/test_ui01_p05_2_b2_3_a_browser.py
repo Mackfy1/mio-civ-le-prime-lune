@@ -684,6 +684,91 @@ with sync_playwright() as pw:
     def diff_keys(a,b):
         if not isinstance(a,dict) or not isinstance(b,dict):return [] if a==b else ['$']
         return sorted(k for k in a.keys()|b.keys() if k not in a or k not in b or a[k]!=b[k])
+    # C1 DIAGNOSTIC-FIX-02 / WRITE-TRACE. Test-only adapter; delegate successful
+    # writes to the original backend, inject quota before the selected write.
+    # Read the physical backend separately from the public exported authority.
+    def trace_writes(p,fail_at=0):
+        p.evaluate("""failAt=>{
+          const b=MioCivSaveManager.backend();
+          window.b24c1Writes=[];window.b24c1Trace=[];
+          const status=()=>structuredClone(MioCivSaveManager.status());
+          const read=async k=>{try{return {ok:true,value:await b.read(k)}}catch(e){return {ok:false,error:String(e)}}};
+          MioCivSaveManager.useAsyncAdapter({read:k=>b.read(k),write:async(k,raw)=>{
+            const index=b24c1Writes.push(raw),entry={index,key:k,raw,stack:new Error('C1 WRITE '+index).stack,
+              statusBefore:status(),backendBefore:null,backendAfter:null,committed:false,error:null};
+            b24c1Trace.push(entry);
+            entry.backendBefore=await read(k);
+            try{
+              if(index===failAt)throw new DOMException('RESTORE C1 WRITE-TRACE quota '+index,'QuotaExceededError');
+              await b.write(k,raw);entry.committed=true;
+            }catch(e){entry.error={name:e.name,message:String(e.message)};throw e}
+            finally{entry.backendAfter=await read(k);entry.statusAfter=status()}
+          }})
+        }""",fail_at)
+    def decode_state(raw):
+        if not isinstance(raw,str):return None
+        try:
+            state=json.loads(raw)
+            return state if isinstance(state,dict) else None
+        except (ValueError,TypeError):return None
+    def state_summary(raw):
+        state=decode_state(raw)
+        if state is None:return {'digest':raw_digest(raw),'type':type(raw).__name__}
+        return {'digest':raw_digest(raw),'day':state.get('day'),'morale':state.get('morale'),
+           'speed':state.get('speed'),'testScenario':state.get('testScenario'),
+           'archive':state.get('narrativeMemories'),'pending':state.get('pending'),
+           'catalogEvents':len((state.get('unifiedCatalog') or {}).get('events') or []),
+           'expeditions':len(state.get('expeditions') or []),
+           'reports':len(state.get('expeditionReports') or []),'keys':sorted(state)}
+    def backend_summary(read):
+        if not read or not read.get('ok'):return read
+        val=read.get('value')
+        if isinstance(val,str):return {'ok':True,'state':state_summary(val)}
+        if isinstance(val,dict):
+            return {'ok':True,'fields':{k:state_summary(v) if isinstance(v,str) and decode_state(v) is not None else v
+                for k,v in val.items()}}
+        return {'ok':True,'value':val}
+    def trace_summary(entries,pre,final=None):
+        out=[]
+        for i,e in enumerate(entries):
+            raw=e['raw'];prior=pre['raw'] if i==0 else entries[i-1]['raw']
+            out.append({'index':e['index'],'key':e['key'],'stack':e['stack'],
+               'state':state_summary(raw),'diffFromPre':diff_keys(decode_state(pre['raw']),decode_state(raw)),
+               'diffFromPreviousAttempt':diff_keys(decode_state(prior),decode_state(raw)),
+               'diffFromSuccessfulFinal':diff_keys(decode_state(final),decode_state(raw)) if final is not None else None,
+               'matchesPre':raw==pre['raw'],'matchesSuccessfulFinal':raw==final if final is not None else None,
+               'backendBefore':backend_summary(e.get('backendBefore')),
+               'backendAfter':backend_summary(e.get('backendAfter')),
+               'statusBefore':e['statusBefore'],'statusAfter':e.get('statusAfter'),
+               'committed':e['committed'],'error':e['error']})
+        return out
+    def safe_observe(fn):
+        try:return {'ok':True,'value':fn()}
+        except Exception as e:return {'ok':False,'error':str(e)}
+    def failure_snapshot(g,p):
+        # Even if the manager is blocked, retain whichever observations are
+        # accessible. Do not equate inaccessible authority with an empty save.
+        return {'live':safe_observe(lambda:g.evaluate('JSON.stringify(S)')),
+           'raw':safe_observe(lambda:g.evaluate('SaveManager.readRaw()')),
+           'authority':safe_observe(lambda:p.evaluate('MioCivSaveManager.exportPersistedAsync()')),
+           'rng':safe_observe(lambda:g.evaluate('structuredClone(window.b23Rng)')),
+           'status':safe_observe(lambda:g.evaluate('SaveManager.status()')),
+           'emergency':safe_observe(lambda:g.evaluate('SaveManager.emergency()?.raw ?? null'))}
+    def observed_raw(observation,key):
+        row=observation.get(key,{})
+        return row.get('value') if row.get('ok') else None
+    def compact_failure(observation,pre,final,entries):
+        result={}
+        for k in ('live','raw','authority','emergency'):
+            row=observation[k]
+            if not row['ok']:result[k]=row;continue
+            val=row.get('value')
+            result[k]={'ok':True,'state':state_summary(val),'matchesPre':val==pre['raw'],
+               'matchesSuccessfulFinal':val==final,'matchingAttempts':[e['index'] for e in entries if val==e['raw']]}
+        result['rng']=observation['rng'];result['status']=observation['status']
+        result['rngExact']=observed_raw(observation,'rng')==pre['rng']
+        result['liveRawAuthorityExact']=all(observation[k]['ok'] for k in ('live','raw','authority')) and observed_raw(observation,'live')==observed_raw(observation,'raw')==observed_raw(observation,'authority')
+        return result
     def synthetic_import_probe(label,data):
         # Synthetic import: use an actual prepared return with its canonical
         # trigger-source event. It is not a guided activation proof. The
@@ -711,7 +796,7 @@ with sync_playwright() as pw:
         print('P052_B24_RESTORE_C1_SYNTHETIC_CANCEL '+json.dumps({'build':label,'checks':cancel_checks,
            'outcome':canceled,'dialogCount':dialog_mode['seen'],'writes':len(cancel_writes),
            'snapshotEqual':{k:pre[k]==cancel_after[k] for k in ('live','raw','authority','rng')}}),flush=True)
-        dialog_mode['accept']=True;record_writes(sp)
+        dialog_mode['accept']=True;trace_writes(sp)
         accepted=import_actual(sg,synthetic_input)
         print('P052_B24_RESTORE_C1_SYNTHETIC_OUTCOME '+json.dumps({'build':label,'outcome':accepted,'dialogCount':dialog_mode['seen']}),flush=True)
         sp.wait_for_function(READY);sp.evaluate('MioCivSaveManager.useAsyncAdapter(null)')
@@ -741,6 +826,10 @@ with sync_playwright() as pw:
               'input':archive(synthetic_input).get('completeFromCreation'),'expected':expected_archive.get('completeFromCreation'),
               'actual':actual_archive.get('completeFromCreation') if isinstance(actual_archive,dict) else None},
            'syntheticScenario':scenario,'rngBefore':pre['rng'],'rngAfter':after['rng'],'status':after['status']}),flush=True)
+        entries=sp.evaluate('window.b24c1Trace')
+        print('P052_B24_RESTORE_C1_WRITE_TRACE '+json.dumps({'build':label,
+           'pre':state_summary(pre['raw']),'final':state_summary(after['raw']),
+           'writes':trace_summary(entries,pre,after['raw'])}),flush=True)
         return sc,sp,sg,pre,after,cancel_checks,confirm_checks,expected_archive
     synthetic_probes={label:synthetic_import_probe(label,data) for label,data in [('baseline',BASE),('candidate',HTML)]}
     baseline_probe=synthetic_probes['baseline'];candidate_probe=synthetic_probes['candidate']
@@ -751,6 +840,63 @@ with sync_playwright() as pw:
        'archiveDiffKeys':diff_keys(raw_archive(baseline_probe[4]['live']),raw_archive(candidate_probe[4]['live'])),
        'baselineChecks':baseline_probe[6],'candidateChecks':candidate_probe[6]}),flush=True)
     sc,sp,sg,pre,after,cancel_checks,confirm_checks,expected_archive=candidate_probe
+    # Run every fault case BEFORE the original one-write gate. No PASS is
+    # inferred from observations, even if both builds behave identically.
+    def synthetic_fault_probe(label,data,fail_at,successful_final):
+        fc,fp,fg=boot(data)
+        try:
+            reset(fg,historical)
+            pre=snapshot(fg,fp)
+            trace_writes(fp,fail_at)
+            synthetic_input=json.loads(json.dumps(synthetic))
+            outcome=safe_observe(lambda:import_actual(fg,synthetic_input))
+            settled=safe_observe(lambda:fp.wait_for_function('!MioCivOperations.status().busy',timeout=15000) is not None)
+            entries=fp.evaluate('window.b24c1Trace')
+            failed=failure_snapshot(fg,fp)
+            observation=compact_failure(failed,pre,successful_final,entries)
+            hit=any(e['index']==fail_at and (e.get('error') or {}).get('name')=='QuotaExceededError' for e in entries)
+            print('P052_B24_RESTORE_C1_WRITE_FAULT '+json.dumps({'build':label,'failAt':fail_at,
+               'injectionReached':hit,'outcome':outcome,'settled':settled,
+               'writes':trace_summary(entries,pre,successful_final),'afterFailure':observation}),flush=True)
+            # Retry via the real manager only when the failed operation is
+            # recoverable. Keep retry and reload distinct from the fault evidence.
+            fp.evaluate('MioCivSaveManager.useAsyncAdapter(null)')
+            recoverable=safe_observe(lambda:fp.evaluate('MioCivSaveManager.status()'))
+            status=recoverable.get('value') or {}
+            retry={'attempted':False}
+            if status.get('blocked') or observed_raw(failed,'emergency') is not None:
+                retry={'attempted':True,'outcome':safe_observe(lambda:fp.evaluate('MioCivSaveManager.retryAsync()'))}
+                retry['settled']=safe_observe(lambda:fp.wait_for_function('!MioCivOperations.status().busy',timeout=15000) is not None)
+                retry['after']=compact_failure(failure_snapshot(fg,fp),pre,successful_final,entries)
+            print('P052_B24_RESTORE_C1_WRITE_RETRY '+json.dumps({'build':label,'failAt':fail_at,
+               'managerStatus':recoverable,'retry':retry}),flush=True)
+            reload_result=safe_observe(lambda:fp.reload(wait_until='commit') is not None)
+            ready=safe_observe(lambda:fp.wait_for_function(READY,timeout=15000) is not None)
+            reloaded=fp.frame(name='gameFrame')
+            reload_observation=compact_failure(failure_snapshot(reloaded,fp),pre,successful_final,entries) if reloaded else None
+            print('P052_B24_RESTORE_C1_WRITE_RELOAD '+json.dumps({'build':label,'failAt':fail_at,
+               'reload':reload_result,'ready':ready,'observation':reload_observation,
+               'afterRetry':retry['attempted']}),flush=True)
+            return {'build':label,'failAt':fail_at,'injectionReached':hit,
+               'attempts':len(entries),'committed':[e['index'] for e in entries if e['committed']],
+               'outcome':outcome,'failure':observation,'retry':retry,'reload':reload_observation}
+        finally:
+            fc.close()
+    faults=[]
+    for label,data in [('baseline',BASE),('candidate',HTML)]:
+        for fail_at in (1,2):
+            try:
+                faults.append(synthetic_fault_probe(label,data,fail_at,synthetic_probes[label][4]['raw']))
+            except Exception as e:
+                faults.append({'build':label,'failAt':fail_at,'probeError':str(e)})
+                print('P052_B24_RESTORE_C1_WRITE_PROBE_ERROR '+json.dumps(faults[-1]),flush=True)
+    print('P052_B24_RESTORE_C1_WRITE_TRACE_SUMMARY '+json.dumps({
+       'cases':[{'build':x['build'],'failAt':x['failAt'],'injectionReached':x.get('injectionReached',False),
+                 'attempts':x.get('attempts'),'committed':x.get('committed'),'probeError':x.get('probeError'),
+                 'failureAuthority':x.get('failure',{}).get('authority'),
+                 'retryAttempted':x.get('retry',{}).get('attempted'),
+                 'reloadAuthority':(x.get('reload') or {}).get('authority')} for x in faults],
+       'scope':'observations only; fault before selected backend write, not power loss during IndexedDB transaction'}),flush=True)
     c1('synthetic import canceled before any mutation or write',all(cancel_checks.values()))
     c1('synthetic import confirmed with one write and no retrospective memories',all(confirm_checks.values()))
     c1('baseline synthetic import canceled before any mutation or write',all(baseline_probe[5].values()))
