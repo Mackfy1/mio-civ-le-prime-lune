@@ -66,3 +66,7 @@ Ordine A/B/C/D e matrice R01–R09 approvati; [inventario](../audit/UI-01-P05-2-
 
 ## Aggiornamento B2.4-B — 8 dicembre 2026
 [Certificazione TRANSACTION-01](../audit/UI-01-P05-2-B2-4-B-CERTIFICAZIONE.md), D06 approvato. Matrice vigente: R01 chiusa statica; R02 chiusa ordinari verificati; R03 chiusa (authority async, RAM sync diagnostico); R04 PASS comando ordinario e transazioni precedenti, recovery restore residuo; R05 fondazione PASS, legacy residuo; R06 import aperta; R07 restore e concorrenza aperta; R08 operativo PASS, import sintetico residuo; R09 regressioni PASS parziale, C/D da completare. RESTORE-01 avvio, nessuna modifica funzionale anticipata.
+
+
+## Aggiornamento B2.4-C1 — 8 dicembre 2026
+[Certificazione SINGLE-IMPORT](../audit/UI-01-P05-2-B2-4-C1-CERTIFICAZIONE.md), release cc17625b6fd318c1defb3619aeb6b11cb34d404e; promozione autorizzata, C2 PORTABLE-RESTORE autorizzata sul ramo tecnico. R07 aperta; matrice aggiornata nella certificazione. D GATE-01 successivo.
