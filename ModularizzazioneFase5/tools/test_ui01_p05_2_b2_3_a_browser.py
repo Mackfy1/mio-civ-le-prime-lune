@@ -674,39 +674,90 @@ with sync_playwright() as pw:
            exact(reloaded) and archive(json.loads(reloaded['live']))==archive(incoming))
         if label=='baseline':rg=g
         else:qg=g
-    # Synthetic import: use an actual prepared return with its canonical
-    # trigger-source event. It is not a guided activation proof. The
-    # confirm dialog must be cancelable; then import and perform real tick.
-    sc=browser.new_context()
-    sc.route('**/*',lambda r:r.fulfill(body=HTML,content_type='text/html') if r.request.url=='http://127.0.0.1/ui052b23a' else r.abort())
-    sp=sc.new_page();sp.set_default_timeout(30000);sp.on('pageerror',lambda e:errors.append(str(e)))
-    dialog_mode={'accept':False,'seen':0}
-    def synthetic_dialog(dialog):
-        if 'PARTITA DI PROVA SINTETICA' in dialog.message:
-            dialog_mode['seen']+=1
-            if dialog_mode['accept']:dialog.accept()
-            else:dialog.dismiss()
-        else:dialog.accept()
-    sp.on('dialog',synthetic_dialog)
-    sp.goto('http://127.0.0.1/ui052b23a',wait_until='commit');sp.wait_for_function(READY)
-    sg=sp.frame(name='gameFrame')
-    reset(sg,historical);pre=snapshot(sg,sp);record_writes(sp)
-    synthetic_input=json.loads(json.dumps(synthetic))
-    canceled=import_actual(sg,synthetic_input)
-    sp.wait_for_function('!MioCivOperations.status().busy');sp.evaluate('MioCivSaveManager.useAsyncAdapter(null)')
-    c1('synthetic import canceled before any mutation or write',
-       canceled=={'ok':False,'inputExact':True} and dialog_mode['seen']==1 and
-       not sp.evaluate('window.b24c1Writes') and equal_snapshot(pre,snapshot(sg,sp)))
-    dialog_mode['accept']=True;record_writes(sp)
-    accepted=import_actual(sg,synthetic_input)
-    sp.wait_for_function(READY);sp.evaluate('MioCivSaveManager.useAsyncAdapter(null)')
-    after=snapshot(sg,sp);state=json.loads(after['live'])
-    expected_archive=json.loads(json.dumps(archive(synthetic_input)))
-    if expected_archive.get('completeFromCreation') is True:expected_archive['completeFromCreation']=False
-    c1('synthetic import confirmed with one write and no retrospective memories',
-       accepted=={'ok':True,'inputExact':True} and dialog_mode['seen']==2 and exact(after) and
-       sp.evaluate('window.b24c1Writes')==[after['raw']] and state['testScenario']['synthetic'] is True and
-       archive(state)==expected_archive)
+    # C1 DIAGNOSTIC-FIX-01: no runtime or fixture changes. Record both builds before gating.
+    def raw_digest(raw):
+        return {'bytes':len(raw.encode('utf-8')),'sha256':hashlib.sha256(raw.encode('utf-8')).hexdigest()} if isinstance(raw,str) else None
+    def raw_archive(raw):
+        if not isinstance(raw,str):return None
+        try:return json.loads(raw).get('narrativeMemories')
+        except (ValueError,TypeError,AttributeError):return None
+    def diff_keys(a,b):
+        if not isinstance(a,dict) or not isinstance(b,dict):return [] if a==b else ['$']
+        return sorted(k for k in a.keys()|b.keys() if k not in a or k not in b or a[k]!=b[k])
+    def synthetic_import_probe(label,data):
+        # Synthetic import: use an actual prepared return with its canonical
+        # trigger-source event. It is not a guided activation proof. The
+        # confirm dialog must be cancelable; then import and perform real tick.
+        sc=browser.new_context()
+        sc.route('**/*',lambda r:r.fulfill(body=data,content_type='text/html') if r.request.url=='http://127.0.0.1/ui052b23a' else r.abort())
+        sp=sc.new_page();sp.set_default_timeout(30000);sp.on('pageerror',lambda e:errors.append(str(e)))
+        dialog_mode={'accept':False,'seen':0}
+        def synthetic_dialog(dialog):
+            if 'PARTITA DI PROVA SINTETICA' in dialog.message:
+                dialog_mode['seen']+=1
+                if dialog_mode['accept']:dialog.accept()
+                else:dialog.dismiss()
+            else:dialog.accept()
+        sp.on('dialog',synthetic_dialog)
+        sp.goto('http://127.0.0.1/ui052b23a',wait_until='commit');sp.wait_for_function(READY)
+        sg=sp.frame(name='gameFrame')
+        reset(sg,historical);pre=snapshot(sg,sp);record_writes(sp)
+        synthetic_input=json.loads(json.dumps(synthetic))
+        canceled=import_actual(sg,synthetic_input)
+        sp.wait_for_function('!MioCivOperations.status().busy');sp.evaluate('MioCivSaveManager.useAsyncAdapter(null)')
+        cancel_after=snapshot(sg,sp);cancel_writes=sp.evaluate('window.b24c1Writes')
+        cancel_checks={'outcome':canceled=={'ok':False,'inputExact':True},'one_dialog':dialog_mode['seen']==1,
+           'zero_writes':not cancel_writes,'snapshot_exact':equal_snapshot(pre,cancel_after)}
+        print('P052_B24_RESTORE_C1_SYNTHETIC_CANCEL '+json.dumps({'build':label,'checks':cancel_checks,
+           'outcome':canceled,'dialogCount':dialog_mode['seen'],'writes':len(cancel_writes),
+           'snapshotEqual':{k:pre[k]==cancel_after[k] for k in ('live','raw','authority','rng')}}),flush=True)
+        dialog_mode['accept']=True;record_writes(sp)
+        accepted=import_actual(sg,synthetic_input)
+        print('P052_B24_RESTORE_C1_SYNTHETIC_OUTCOME '+json.dumps({'build':label,'outcome':accepted,'dialogCount':dialog_mode['seen']}),flush=True)
+        sp.wait_for_function(READY);sp.evaluate('MioCivSaveManager.useAsyncAdapter(null)')
+        after=snapshot(sg,sp);state=json.loads(after['live'])
+        expected_archive=json.loads(json.dumps(archive(synthetic_input)))
+        if expected_archive.get('completeFromCreation') is True:expected_archive['completeFromCreation']=False
+        writes=sp.evaluate('window.b24c1Writes');actual_archive=state.get('narrativeMemories')
+        scenario=state.get('testScenario')
+        confirm_checks={'outcome':accepted=={'ok':True,'inputExact':True},
+           'import_ok':accepted.get('ok') is True,'input_exact':accepted.get('inputExact') is True,
+           'two_dialogs':dialog_mode['seen']==2,'live_raw_authority_exact':exact(after),
+           'one_exact_write':writes==[after['raw']],
+           'synthetic_marker':isinstance(scenario,dict) and scenario.get('synthetic') is True,
+           'archive_exact':actual_archive==expected_archive}
+        print('P052_B24_RESTORE_C1_SYNTHETIC_DIAGNOSTIC '+json.dumps({
+           'build':label,'checks':confirm_checks,'failed':[k for k,v in confirm_checks.items() if not v],
+           'outcome':accepted,'dialogCount':dialog_mode['seen'],'writeCount':len(writes),
+           'writeDigests':[raw_digest(w) for w in writes],
+           'snapshots':{k:raw_digest(after[k]) for k in ('live','raw','authority')},
+           'liveRawEqual':after['live']==after['raw'],'rawAuthorityEqual':after['raw']==after['authority'],
+           'writeRawEqual':[w==after['raw'] for w in writes],
+           'beforeArchive':raw_archive(pre['live']),'inputArchive':archive(synthetic_input),
+           'expectedArchive':expected_archive,'liveArchive':actual_archive,
+           'rawArchive':raw_archive(after['raw']),'authorityArchive':raw_archive(after['authority']),
+           'archiveDiffKeys':diff_keys(expected_archive,actual_archive),
+           'continuity':{'before':archive(json.loads(pre['live'])).get('completeFromCreation'),
+              'input':archive(synthetic_input).get('completeFromCreation'),'expected':expected_archive.get('completeFromCreation'),
+              'actual':actual_archive.get('completeFromCreation') if isinstance(actual_archive,dict) else None},
+           'syntheticScenario':scenario,'rngBefore':pre['rng'],'rngAfter':after['rng'],'status':after['status']}),flush=True)
+        return sc,sp,sg,pre,after,cancel_checks,confirm_checks,expected_archive
+    synthetic_probes={label:synthetic_import_probe(label,data) for label,data in [('baseline',BASE),('candidate',HTML)]}
+    baseline_probe=synthetic_probes['baseline'];candidate_probe=synthetic_probes['candidate']
+    print('P052_B24_RESTORE_C1_SYNTHETIC_DIFFERENTIAL '+json.dumps({
+       'initial':{k:baseline_probe[3][k]==candidate_probe[3][k] for k in ('live','raw','authority','rng')},
+       'confirmed':{k:baseline_probe[4][k]==candidate_probe[4][k] for k in ('live','raw','authority','rng')},
+       'liveDiffKeys':diff_keys(json.loads(baseline_probe[4]['live']),json.loads(candidate_probe[4]['live'])),
+       'archiveDiffKeys':diff_keys(raw_archive(baseline_probe[4]['live']),raw_archive(candidate_probe[4]['live'])),
+       'baselineChecks':baseline_probe[6],'candidateChecks':candidate_probe[6]}),flush=True)
+    sc,sp,sg,pre,after,cancel_checks,confirm_checks,expected_archive=candidate_probe
+    c1('synthetic import canceled before any mutation or write',all(cancel_checks.values()))
+    c1('synthetic import confirmed with one write and no retrospective memories',all(confirm_checks.values()))
+    c1('baseline synthetic import canceled before any mutation or write',all(baseline_probe[5].values()))
+    c1('baseline synthetic import confirmed with one write and no retrospective memories',all(baseline_probe[6].values()))
+    c1('synthetic import initial full differential',equal_snapshot(baseline_probe[3],candidate_probe[3]))
+    c1('synthetic import confirmed full differential',equal_snapshot(baseline_probe[4],candidate_probe[4]))
+    baseline_probe[0].close()
     # Reinstall deterministic PRNG after import. A true return on an imported
     # synthetic state must still be excluded from the narrative archive.
     set_rng(sg)
