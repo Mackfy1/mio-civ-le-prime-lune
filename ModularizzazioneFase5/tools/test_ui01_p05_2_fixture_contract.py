@@ -78,12 +78,13 @@ memory_expected={
  '166-huntingwatch.jsfrag':{'beforeHunt':1,'recovered':1},
  '176-tech_pie_colors.jsfrag':{'beforeNativeSocial':1,'nativeSocial':1},
  '178-routeengine.jsfrag':{'beforeExpedition':1,'expeditionReturned':1},
+ '188-metricsengine.jsfrag':{'invalidateContinuity':1},
  '189-eventactivationinspectorfix4.jsfrag':{'begin':2,'finish':1,'invalidateContinuity':1,'create':1},
 }
 discover_expected={
  '039-territorialcrops.jsfrag':2,'055-technologyengine.jsfrag':1,
  '086-saltevaporationengine.jsfrag':1,'163-eventlab.jsfrag':3,
- '189-eventactivationinspectorfix4.jsfrag':1,
+ '188-metricsengine.jsfrag':1,'189-eventactivationinspectorfix4.jsfrag':1,
 }
 patterns={
  'memory':r'\bNarrativeMemoryEngine\s*\.\s*(\w+)\s*\(',
@@ -124,4 +125,34 @@ assert 'PersistenceFlow.run(make(),owner,structuredClone(S))' in events
 assert 'NarrativeMemoryEngine.begin(privateContext.state)' in tick
 assert 'NarrativeMemoryEngine.begin(candidate);NarrativeMemoryEngine.finish(candidate)' in tick
 assert "SaveManager.commitAsync(candidate,'alba',undefined,owner)" in tick
+# FIX-01: reconcile the actual DEV-profile producer without authorizing it.
+# Scope the order check to the canonical function; exact anchors must occur
+# once, in order, and all lexical site comparisons above remain mandatory.
+dev=(runtime/'188-metricsengine.jsfrag').read_text(encoding='utf-8')
+def dev_setup_order(source):
+    start='function* applyDeveloperSetupFlow(initializing=false){'
+    end='\nfunction developerSuggestionSummary('
+    assert source.count(start)==1
+    tail=source.split(start,1)[1]
+    assert tail.count(end)==1
+    body=tail.split(end,1)[0]
+    anchors=["S.devMode=true;","NarrativeMemoryEngine.invalidateContinuity(S);","applyDeveloperResources(r,d);","S.devConfiguration={schema:'miociv-dev-profile/1.0',synthetic:true,","if(active&&!TechnologyEngine.known(id))TechnologyEngine.discover(id);"]
+    assert all(body.count(anchor)==1 for anchor in anchors)
+    positions=[body.index(anchor) for anchor in anchors]
+    assert positions==sorted(positions) and len(set(positions))==len(positions)
+    assert len(re.findall(r'\bTechnologyEngine\s*\.\s*discover\s*\(',body))==1
+    assert len(re.findall(r'\bNarrativeMemoryEngine\s*\.\s*invalidateContinuity\s*\(',body))==1
+dev_setup_order(dev)
+# Negative controls exercise the order assertion itself; no runtime is executed.
+setup_start=dev.index('function* applyDeveloperSetupFlow(initializing=false){')
+setup_prefix,setup_tail=dev[:setup_start],dev[setup_start:]
+for broken in [
+    setup_prefix+setup_tail.replace('S.devMode=true;', 'S.devMode=false;',1),
+    setup_prefix+setup_tail.replace('S.devMode=true;', 'S.devMode=true;TechnologyEngine.discover(id);',1),
+]:
+    assert broken!=dev
+    try:dev_setup_order(broken)
+    except AssertionError:pass
+    else:raise AssertionError('DEV order guard accepted mutated fixture')
+print('P052_B24_FIX01_DEV_ORDER_PASS '+json.dumps({'devBeforeInvalidation':True,'syntheticBeforeDiscover':True,'singleDiscoverSite':True,'negativeProbes':2,'scope':'static function anchors, not runtime execution'}),flush=True)
 print('P052_B24_INVENTORY_PASS '+json.dumps({'explicitMemoryHooks':sum(actual_memory.values()),'directDiscoverSites':sum(actual_discover.values()),'ownershipAnchors':True,'unreviewedExplicitSites':0,'scope':'static explicit calls only; indirect paths and dynamic diagnostics remain'}),flush=True)
