@@ -176,17 +176,18 @@ try:
                 for(let i=0;i<5;i++)f();
                 const a=[];for(let i=0;i<30;i++){const t=performance.now();f();a.push(performance.now()-t)}out.times[k]=a;
               }return out}""")
-            db=p.evaluate("""async raw=>{const b=MioCivIndexedDBBackend.create({databaseName:'MioCiv-B31-Scratch'});
+            db=p.evaluate("""async ({raw,day})=>{const b=MioCivIndexedDBBackend.create({databaseName:'MioCiv-B31-Scratch-'+day});
               const write=[],read=[];let rev=0,ok=true;
               try{await b.open();
                 const before=await b.inspect();rev=before.metadata?.revision??0;
+                if(rev!==0||before.current||before.previous)throw Error('scratch checkpoint database not empty');
                 for(let i=0;i<5;i++){
                   let t=performance.now();const w=await b.write(raw,{expectedRevision:rev});write.push(performance.now()-t);
                   t=performance.now();const x=await b.read();read.push(performance.now()-t);
                   ok=ok&&w.revision===rev+1&&x.revision===rev+1&&x.current.raw===raw&&(rev===0||x.previous.raw===raw);
                   rev=w.revision;
                 }return {write,read,ok,revision:rev};
-              }finally{b.close()}}""",raw)
+              }finally{b.close()}}""",{'raw':raw,'day':day})
             check(f'{run} {label} d{day} scratch native write/read exact, revision and previous',db['ok'])
             values['times']['scratchNativeWrite']=db['write'];values['times']['scratchNativeRead']=db['read']
             return values['sectionBytes'],{k:metric(run,label,day,k,v) for k,v in values['times'].items()}
