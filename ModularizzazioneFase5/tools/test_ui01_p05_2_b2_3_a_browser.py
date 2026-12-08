@@ -202,10 +202,10 @@ def tick(g,p):
     return x
 with sync_playwright() as pw:
     browser=pw.chromium.launch(headless=True)
-    def boot(data):
+    def boot(data,dialog_handler=None):
         c=browser.new_context()
         c.route('**/*',lambda r:r.fulfill(body=data,content_type='text/html') if r.request.url=='http://127.0.0.1/ui052b23a' else r.abort())
-        p=c.new_page();p.on('pageerror',lambda e:errors.append(str(e)));p.on('dialog',lambda d:d.accept());p.set_default_timeout(30000)
+        p=c.new_page();p.on('pageerror',lambda e:errors.append(str(e)));p.on('dialog',dialog_handler or (lambda d:d.accept()));p.set_default_timeout(30000)
         p.goto('http://127.0.0.1/ui052b23a',wait_until='commit');p.wait_for_function(READY)
         return c,p,p.frame(name='gameFrame')
     bc,bp,bg=boot(BASE);cc,cp,cg=boot(HTML)
@@ -972,6 +972,143 @@ with sync_playwright() as pw:
     c1('no uncaught page errors in restore C1',not errors)
     print('P052_B24_RESTORE_C1_PASS '+json.dumps({'checks':import_checks,
        'scope':'actual single-game import valid/legacy/invalid, quota retry and reload, synthetic cancellation and confirmed import/return; controlled fixtures, not portable journal or full concurrency'}),flush=True)
+    # RESTORE-01 C2.1: actual portable shell, real native journal and shared
+    # authority, using the C1 producer-derived history, not invented records.
+    portable_checks=[]
+    def c2(name,condition):
+        assert condition,name
+        portable_checks.append(name);print('PASS B24C2 '+name,flush=True)
+    def portable_import(p,pack):
+        return p.evaluate("""pack=>MioCivShell.importPortableFile(new File([JSON.stringify(pack)],'portable.json',{type:'application/json'}))""",pack)
+    def portable_status(p):
+        return p.evaluate("""()=>({revision:MioCivSaveManager.status().authority.session.revision,
+          editorRevision:MioCivShell.revision(),project:MioCivShell.exportProject(),
+          restore:MioCivRestoreRuntime.status().phase,fenced:MioCivSaveManager.status().restoreFenced})""")
+    def portable_ready(p):
+        p.wait_for_function(READY);p.wait_for_function('MioCivRestoreRuntime.status().phase==="idle" && !MioCivSaveManager.status().restoreFenced')
+        p.wait_for_timeout(200);p.wait_for_function(READY)
+        return p.frame(name='gameFrame')
+    def restore_and_reload(p,pack):
+        # The real shell schedules navigation; await it rather than treating a
+        # destroyed evaluate context as a failed restore.
+        with p.expect_navigation(wait_until='commit',timeout=30000):
+            p.evaluate("""pack=>{void MioCivShell.importPortableFile(new File([JSON.stringify(pack)],'portable.json',{type:'application/json'}));}""",pack)
+        return portable_ready(p)
+    def archive_state(g,p):
+        live=g.evaluate('JSON.stringify(S)')
+        raw=g.evaluate('SaveManager.readRaw()')
+        auth=p.evaluate('MioCivSaveManager.exportPersistedAsync()')
+        return {'live':live,'raw':raw,'authority':auth}
+    def portable_exact(g,p,expected,pack):
+        a=archive_state(g,p)
+        state=json.loads(a['live'])
+        return exact(a) and archive(state)==expected and state['day']==pack['game']['day'] and state['morale']==pack['game']['morale'] and state['unifiedCatalog']==pack['project']['events'] and portable_status(p)['project']['events']==pack['project']['events']
+    portable_results={}
+    for label,data in [('baseline',BASE),('candidate',HTML)]:
+        dialog_mode={'accept':True,'seen':0}
+        def portable_dialog(dialog):
+            if 'Ripristinare' in dialog.message:
+                dialog_mode['seen']+=1
+                if not dialog_mode['accept']:dialog.dismiss();return
+            dialog.accept()
+        pc,pp,pg=boot(data,portable_dialog)
+        try:
+            reset(pg,historical)
+            source=snapshot(pg,pp)
+            backup=pp.evaluate('MioCivShell.portablePreview()')
+            c2(label+' real portable export contains exact producer history',
+               archive(backup['game'])==archive(json.loads(source['authority'])) and backup['game']==json.loads(source['live']) and
+               backup['schema']=='miociv-unified-portable/1.0' and bool(backup['projectId']))
+            # Change only a controlled game scalar and an editor title; both
+            # catalog copies agree. Original has the passive legacy archive.
+            target=json.loads(json.dumps(backup))
+            target['game']['morale']=61 if backup['game']['morale']!=61 else 62
+            target['project']['events']['events'][0]['title']+=' · C2 restore'
+            target['game']['unifiedCatalog']=json.loads(json.dumps(target['project']['events']))
+            reset(pg,json.loads(legacy_results[label]['live']))
+            pre=snapshot(pg,pp);status=portable_status(pp)
+            for kind in ('schema','duplicate','future'):
+                bad=json.loads(json.dumps(target));mem=archive(bad['game'])
+                if kind=='schema':mem['version']=2
+                elif kind=='duplicate':mem['recent'].append(json.loads(json.dumps(mem['recent'][0])))
+                else:mem['asOfDay']=bad['game']['day']+1
+                c2(label+' portable invalid '+kind+' refused before authority or editor overwrite',
+                   portable_import(pp,bad) is False and equal_snapshot(pre,snapshot(pg,pp)) and portable_status(pp)==status)
+            dialog_mode['accept']=False
+            c2(label+' portable cancellation preserves game editor revision and fence',
+               portable_import(pp,target) is False and dialog_mode['seen']==1 and
+               equal_snapshot(pre,snapshot(pg,pp)) and portable_status(pp)==status)
+            dialog_mode['accept']=True
+            pg=restore_and_reload(pp,target)
+            c2(label+' portable valid restore preserves exact historical rows and editor',
+               portable_exact(pg,pp,archive(target['game']),target))
+            valid=archive_state(pg,pp)
+            # Full envelope carrying a legacy game: boot migration is passive.
+            legacy_pack=json.loads(json.dumps(target));del legacy_pack['game']['narrativeMemories']
+            legacy_pack['game']['morale']=65
+            pg=restore_and_reload(pp,legacy_pack)
+            legacy_after=archive_state(pg,pp);legacy_state=json.loads(legacy_after['live'])
+            mem=archive(legacy_state)
+            c2(label+' portable legacy restore does not backfill prior facts',
+               exact(legacy_after) and legacy_state['morale']==65 and mem['startedDay']==legacy_state['day']==mem['asOfDay'] and
+               not mem['recent'] and not mem['fundamental'] and mem.get('completeFromCreation') is not True and
+               legacy_state['technologyProgress']['prime-abitazioni']['discovered'] is True)
+            # Before the native journal interruption, establish real cooperating
+            # second session and exact original authority.
+            pg=restore_and_reload(pp,target)
+            other=pc.new_page();other.on('dialog',lambda dialog:dialog.accept());other.on('pageerror',lambda e:errors.append(str(e)));other.set_default_timeout(30000)
+            other.goto('http://127.0.0.1/ui052b23a',wait_until='commit');og=portable_ready(other)
+            pg=portable_ready(pp)
+            original=archive_state(pg,pp)
+            interrupted=json.loads(json.dumps(target))
+            interrupted['game']['morale']=67
+            interrupted['project']['events']['events'][0]['title']+=' · journal'
+            interrupted['game']['unifiedCatalog']=json.loads(json.dumps(interrupted['project']['events']))
+            pp.evaluate("""()=>{window.c2OriginalSet=Storage.prototype.setItem;
+              Storage.prototype.setItem=function(k,v){if(k==='miociv.atlas-project.library/1.0')
+              throw new DOMException('C2 interruption after game and canonical','QuotaExceededError');return c2OriginalSet.call(this,k,v)}}""")
+            result=portable_import(pp,interrupted)
+            persisted=pp.evaluate('MioCivSaveManager.exportPersistedAsync()')
+            c2(label+' interrupted native journal exposes exact incoming game and active fence',
+               result is False and pp.evaluate('MioCivRestoreRuntime.status().phase==="recovery" && MioCivSaveManager.status().restoreFenced') and
+               json.loads(persisted)==interrupted['game'])
+            journal_raw=pp.evaluate("""async()=>MioCivOperations.async('c2-export-journal',owner=>MioCivRestoreRuntime.exportJournal(
+              JSON.parse(document.getElementById('canonicalInitialProject').textContent).id,owner))""")
+            journal=json.loads(journal_raw)
+            c2(label+' journal retains original and incoming history exactly',
+               journal['phase']=='pending' and journal['game']['before']['raw']==original['authority'] and
+               json.loads(journal['game']['after'])==interrupted['game'])
+            print('P052_B24_RESTORE_C2_JOURNAL '+json.dumps({'build':label,
+               'before':raw_digest(journal['game']['before']['raw']),'after':raw_digest(journal['game']['after']),
+               'beforeRevision':journal['game']['before']['revision'],'beforeArchive':raw_archive(journal['game']['before']['raw']),
+               'afterArchive':raw_archive(journal['game']['after']),'persisted':raw_digest(persisted)}),flush=True)
+            other.wait_for_function('MioCivSaveManager.status().restoreFenced')
+            c2(label+' cooperating second session cannot overwrite journal target',
+               other.evaluate("""async()=>{const g=document.getElementById('gameFrame').contentWindow;
+                 return (await MioCivSaveManager.commitAsync(g.MioCivUnifiedGame.snapshot()))===false}""") and
+               pp.evaluate('MioCivSaveManager.exportPersistedAsync()')==persisted)
+            pg.evaluate("""()=>{window.dispatchEvent(new Event('pagehide'));window.dispatchEvent(new Event('beforeunload'));
+              document.dispatchEvent(new Event('visibilitychange'))}""")
+            c2(label+' outgoing lifecycle does not overwrite journal target',
+               pp.evaluate('MioCivSaveManager.exportPersistedAsync()')==persisted)
+            other.close()
+            pp.reload(wait_until='commit');pg=portable_ready(pp)
+            c2(label+' journal recovery before ready preserves incoming historical rows and editor',
+               portable_exact(pg,pp,archive(interrupted['game']),interrupted))
+            recovered=archive_state(pg,pp);rev=portable_status(pp)['revision']
+            library=pp.evaluate("JSON.parse(localStorage.getItem('miociv.atlas-project.library/1.0'))")
+            c2(label+' recovered derived library matches editor',library['events']==interrupted['project']['events'])
+            pp.reload(wait_until='commit');pg=portable_ready(pp)
+            c2(label+' subsequent reload is idempotent and keeps exact authority',
+               archive_state(pg,pp)==recovered and portable_status(pp)['revision']==rev)
+            portable_results[label]={'valid':valid,'legacy':legacy_after,'recovered':recovered}
+        finally:
+            pc.close()
+    c2('portable valid legacy and recovered full-state differential',
+       portable_results['baseline']==portable_results['candidate'])
+    c2('no uncaught page errors in portable restore C2.1',not errors)
+    print('P052_B24_RESTORE_C2_1_PASS '+json.dumps({'checks':portable_checks,
+       'scope':'real portable export/restore, malformed and cancel, legacy passive boot, journal interruption after game/canonical, fence, lifecycle, resumed journal and idempotent reload; native abort/CAS and postcommit verification C2.2 pending'}),flush=True)
     rb.close();rc.close();sc.close()
     xb.close();xc.close()
     db.close();dc.close()

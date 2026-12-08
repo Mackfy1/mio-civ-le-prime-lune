@@ -23,3 +23,6 @@ Fixture: storico derivato dai produttori già esercitati, non righe inventate; i
 
 ## Certificazione C1 — 8 dicembre 2026
 C1.01–06 PASS; FIX-01 32/32, C1 33/33, gate e cumulativa 48049960532 PASS. [Certificazione e matrice](../audit/UI-01-P05-2-B2-4-C1-CERTIFICAZIONE.md). C2 autorizzata sul ramo isolato, nessun PASS anticipato.
+
+## C2.1 PORTABLE-RESTORE — avvio autorizzato
+Primo lotto, esclusivamente banco browser: C2.01 export reale con archivio dei produttori; C2.02 rifiuti schema/duplicato/futuro e annullamento prima di sovrascrittura; C2.03 restore valido con reload, editor allineato e storico esatto; C2.04 legacy in busta portatile, migrazione passiva; C2.05 quota libreria derivata dopo commit game/canonico, journal before/after, fence sessione concorrente e lifecycle; C2.06 ripresa journal, libreria e reload idempotente, differenziale completo baseline/candidata. Gate P052_B24_RESTORE_C2_1_PASS, C1 e regressioni esistenti invariate. Nessun nuovo runtime o workflow. C2.2 residuo: abort nativo, CAS, verifica post-commit, migrazione fisica e chiusura pagina; riutilizzare SAVE-01C2.6. R07 resta aperta fino ad acquisizione evidenze, nessun PASS preventivo.
