@@ -312,5 +312,116 @@ with sync_playwright() as pw:
         check(label+' reload exact archive',archive(json.loads(g.evaluate('SaveManager.readRaw()')))==saved and archive(json.loads(g.evaluate('JSON.stringify(S)')))==saved)
     check('failed tick RNG exact in both builds',all(x['rngBefore']==x['rngAfter'] for x in failed))
     check('no uncaught page errors',not errors)
+    # B2.4-B TRANSACTION-01: diagnostics only, separate from the 64
+    # already-certified B2.3 assertions. No producer or ownership is patched.
+    diag=[];observations=[]
+    def diagnostic(name,condition):
+        assert condition,name
+        diag.append(name);print('PASS B24 '+name,flush=True)
+    def observe(kind,info):
+        observations.append({'kind':kind,**info})
+        print('P052_B24_TRANSACTION_OBSERVATION '+json.dumps(observations[-1]),flush=True)
+    def equal_snapshot(a,b):
+        return all(a[k]==b[k] for k in ('live','raw','authority','rng'))
+    def authorize_control(g):
+        # The real delegated change listener, with a controlled select
+        # and a prerequisite established by the canonical unlock operation.
+        g.evaluate("""()=>{const t=document.createElement('select');t.id='b24AuthorizeFixture';
+          t.dataset.experimentTechnology='ceramica';
+          t.innerHTML='<option value="0" selected>Off</option><option value="1">On</option>';
+          document.body.append(t);t.dispatchEvent(new FocusEvent('focusin',{bubbles:true}));
+          t.value='1';t.dispatchEvent(new Event('change',{bubbles:true}));}""")
+    def prepare_authorize(g,p,start):
+        reset(g,start)
+        assert g.evaluate("""async()=>{if(TechnologyEngine.known('ceramica'))throw Error('technology already known');
+          if(!TechnologyEngine.unlockExperiment('ceramica'))throw Error('unlock fixture');
+          TechnologyEngine.authorize('ceramica',false);
+          return await saveAsync(true)}""")
+        set_rng(g)
+        x=snapshot(g,p)
+        assert exact(x)
+        return x
+    # Fresh contexts: no stale frames after B2.3 reloads.
+    db,dp,dg=boot(BASE);dc,ep,eg=boot(HTML)
+    pre_b=prepare_authorize(dg,dp,initial);pre_c=prepare_authorize(eg,ep,initial)
+    diagnostic('ordinary authorization initial parity',equal_snapshot(pre_b,pre_c))
+    ordinary={}
+    for label,g,p,pre in [('baseline',dg,dp,pre_b),('candidate',eg,ep,pre_c)]:
+        p.evaluate("""()=>{const b=MioCivSaveManager.backend();window.b24Writes=[];
+          MioCivSaveManager.useAsyncAdapter({read:k=>b.read(k),write:async(k,raw)=>{b24Writes.push(raw);return await b.write(k,raw)}})}""")
+        authorize_control(g)
+        g.wait_for_function("TechnologyEngine.read('ceramica').experimentEnabled===true")
+        p.wait_for_function('!MioCivOperations.status().busy')
+        p.evaluate('MioCivSaveManager.useAsyncAdapter(null)')
+        after=snapshot(g,p);state=json.loads(after['live'])
+        diagnostic(label+' ordinary authorization committed once without discovery or memory',
+                   exact(after) and p.evaluate('window.b24Writes')==[after['raw']] and
+                   not state['technologyProgress']['ceramica']['discovered'] and
+                   archive(state)==archive(json.loads(pre['live'])) and after['rng']==pre['rng'])
+        ordinary[label]=after
+    diagnostic('ordinary authorization full state parity',equal_snapshot(ordinary['baseline'],ordinary['candidate']))
+    # Same command under quota failure; compare canonical retry preparation,
+    # not a raw input assumption. No invocation of the action on retry.
+    pre=prepare_authorize(eg,ep,initial)
+    ep.evaluate("""()=>{const b=MioCivSaveManager.backend();window.b24Writes=[];
+      MioCivSaveManager.useAsyncAdapter({read:k=>b.read(k),write:async(k,raw)=>{b24Writes.push(raw);throw new DOMException('B24 ordinary quota','QuotaExceededError')}})}""")
+    authorize_control(eg)
+    ep.wait_for_function('MioCivSaveManager.status().blocked && !MioCivOperations.status().busy')
+    failed=snapshot(eg,ep);emergency=eg.evaluate('SaveManager.emergency().raw')
+    diagnostic('ordinary failed commit preserves live raw authority RNG',equal_snapshot(pre,failed))
+    diagnostic('ordinary emergency is single successful candidate with no memory',
+               ep.evaluate('window.b24Writes')==[emergency] and emergency==ordinary['candidate']['raw'])
+    expected=eg.evaluate("""raw=>{const state=JSON.parse(raw);state.speed=0;
+      return GameInitialization.withCandidate(state,()=>{MetricsEngine.capture();return JSON.stringify(S)})}""",emergency)
+    ep.evaluate('MioCivSaveManager.useAsyncAdapter(null)')
+    diagnostic('ordinary retry succeeds',ep.evaluate('MioCivSaveManager.retryAsync()'))
+    after=snapshot(eg,ep)
+    diagnostic('ordinary retry canonical bytes and no new RNG draw',exact(after) and after['raw']==expected and after['rng']==failed['rng'])
+    saved=archive(json.loads(after['raw']))
+    ep.reload(wait_until='commit');ep.wait_for_function(READY);eg=ep.frame(name='gameFrame')
+    diagnostic('ordinary reload exact archive',archive(json.loads(eg.evaluate('JSON.stringify(S)')))==saved and archive(json.loads(eg.evaluate('SaveManager.readRaw()')))==saved)
+    # Deferred morale action: real processDeferredFlow creates a new candidate
+    # after the actual return; check that it carries the narrative history.
+    deferred=json.loads(json.dumps(initial))
+    deferred['eventLab']['deferred']=[{'id':'b24-deferred-fixture','eventId':'b24-controlled','choiceId':'fixture','dueDay':deferred['day']+1,'action':{'op':'morale.delta','value':1},'status':'pending'}]
+    reset(dg,deferred);reset(eg,deferred)
+    b=tick(dg,dp);c=tick(eg,ep);bs=json.loads(b['live']);cs=json.loads(c['live'])
+    diagnostic('deferred action real resolution and ordinary memory carried across clone',
+               cs['eventLab']['deferred'][0]['status']=='done' and len(expedition_memories(cs))==1 and
+               operational(bs)==operational(cs) and b['rng']==c['rng'])
+    # Authoritative backend: test the actual public synchronous route; a
+    # rejection must occur before any effect, not after changing live state.
+    reset(eg,initial);pre=snapshot(eg,ep)
+    rejected=eg.evaluate("""()=>{try{const result=tick();return {rejected:false,result:result??null};}
+      catch(e){return {rejected:true,message:String(e.message)}}}""")
+    diagnostic('authoritative sync tick rejected before mutation',
+               pre['status']['backend']=='indexedDB' and rejected['rejected'] and
+               'operazione sincrona non consentita' in rejected['message'] and equal_snapshot(pre,snapshot(eg,ep)))
+    observe('authoritative-sync',rejected)
+    # Existing RAM isolation seam, NOT a supported live IndexedDB route.
+    # Run the same canonical tick and save; observe any difference, rather
+    # than forcing a positive parity result or fixing a producer here.
+    isolated=eg.evaluate("""()=>{const live=S,raw=JSON.stringify(S),rng=structuredClone(window.b23Rng);
+      const sandbox=SaveManager.isolate();let info;
+      try{S=JSON.parse(raw);WorldGen.install(S.world);const result=tick();
+        const saved=save(true);info={ok:!!saved,continued:result??null,state:JSON.stringify(S),
+          raw:SaveManager.readRaw(),rng:structuredClone(window.b23Rng),writes:sandbox.writes()};
+      }catch(e){info={ok:false,error:String(e.message),state:JSON.stringify(S),rng:structuredClone(window.b23Rng)};}
+      finally{S=live;window.b23Rng=rng;sandbox.close();WorldGen.install(S.world);closeModal();}
+      return info;}""")
+    diagnostic('RAM diagnostic restores original authoritative state and RNG',equal_snapshot(pre,snapshot(eg,ep)))
+    # The previously successful async run of the identical start state is the
+    # reference. Record full differences as observations, not acceptance.
+    sync_state=json.loads(isolated['state']);async_state=json.loads(success['live'])
+    diff=[k for k in sorted(set(sync_state)|set(async_state)) if k!='narrativeMemories' and sync_state.get(k)!=async_state.get(k)]
+    observe('isolated-sync',{'ok':isolated['ok'],'error':isolated.get('error'),'writes':isolated.get('writes'),
+          'day':sync_state['day'],'asyncDay':async_state['day'],'syncReportCount':len(sync_state['expeditionReports']),
+          'asyncReportCount':len(async_state['expeditionReports']),'syncMemories':len(expedition_memories(sync_state)),
+          'asyncMemories':len(expedition_memories(async_state)),'operationalDiffKeys':diff,
+          'rngEqual':isolated['rng']==success['rng'],'isolatedRawExact':isolated.get('raw')==isolated['state']})
+    diagnostic('no uncaught page errors in diagnostic',not errors)
+    print('P052_B24_TRANSACTION_DIAGNOSTIC_PASS '+json.dumps({'checks':diag,'observations':observations,
+          'scope':'ordinary authorization, deferred clone, authoritative sync refusal and isolated RAM diagnostic; observed RAM differences require separate evaluation, not functional certification'}),flush=True)
+    db.close();dc.close()
     bc.close();cc.close();browser.close()
 print('P052_B23A_BROWSER_PASS '+json.dumps({'checks':checks,'pageErrors':errors,'scope':'actual ordinary and special return producers, controlled last-step and legacy fixtures, tickAsync; not natural campaign or sync compatibility'}),flush=True)
