@@ -799,6 +799,10 @@ with sync_playwright() as pw:
         dialog_mode['accept']=True;trace_writes(sp)
         accepted=import_actual(sg,synthetic_input)
         print('P052_B24_RESTORE_C1_SYNTHETIC_OUTCOME '+json.dumps({'build':label,'outcome':accepted,'dialogCount':dialog_mode['seen']}),flush=True)
+        sp.wait_for_function(READY)
+        sp.wait_for_timeout(250)
+        sp.wait_for_function(READY)
+        sp.evaluate('MioCivShell.syncAsync()')
         sp.wait_for_function(READY);sp.evaluate('MioCivSaveManager.useAsyncAdapter(null)')
         after=snapshot(sg,sp);state=json.loads(after['live'])
         expected_archive=json.loads(json.dumps(archive(synthetic_input)))
@@ -851,6 +855,8 @@ with sync_playwright() as pw:
             synthetic_input=json.loads(json.dumps(synthetic))
             outcome=safe_observe(lambda:import_actual(fg,synthetic_input))
             settled=safe_observe(lambda:fp.wait_for_function('!MioCivOperations.status().busy',timeout=15000) is not None)
+            fp.wait_for_timeout(250)
+            fp.wait_for_function('!MioCivOperations.status().busy',timeout=15000)
             entries=fp.evaluate('window.b24c1Trace')
             failed=failure_snapshot(fg,fp)
             observation=compact_failure(failed,pre,successful_final,entries)
@@ -864,9 +870,11 @@ with sync_playwright() as pw:
             recoverable=safe_observe(lambda:fp.evaluate('MioCivSaveManager.status()'))
             status=recoverable.get('value') or {}
             retry={'attempted':False}
-            if status.get('blocked') or observed_raw(failed,'emergency') is not None:
+            if status.get('blocked') or status.get('recoverable'):
                 retry={'attempted':True,'outcome':safe_observe(lambda:fp.evaluate('MioCivSaveManager.retryAsync()'))}
                 retry['settled']=safe_observe(lambda:fp.wait_for_function('!MioCivOperations.status().busy',timeout=15000) is not None)
+                fp.wait_for_timeout(250)
+                fp.wait_for_function('!MioCivOperations.status().busy',timeout=15000)
                 retry['after']=compact_failure(failure_snapshot(fg,fp),pre,successful_final,entries)
             print('P052_B24_RESTORE_C1_WRITE_RETRY '+json.dumps({'build':label,'failAt':fail_at,
                'managerStatus':recoverable,'retry':retry}),flush=True)
@@ -900,7 +908,32 @@ with sync_playwright() as pw:
     c1('synthetic import canceled before any mutation or write',all(cancel_checks.values()))
     c1('synthetic import confirmed with one write and no retrospective memories',all(confirm_checks.values()))
     c1('baseline synthetic import canceled before any mutation or write',all(baseline_probe[5].values()))
-    c1('baseline synthetic import confirmed with one write and no retrospective memories',all(baseline_probe[6].values()))
+    # Historical baseline is intentionally unmodified: preserve it as
+    # a negative control for the demonstrated defect, not as a PASS claim.
+    c1('baseline reproduces only known two-write defect',
+       [k for k,v in baseline_probe[6].items() if not v]==['one_exact_write'])
+    fault_map={(x['build'],x['failAt']):x for x in faults}
+    bf1,bf2,cf1,cf2=[fault_map[k] for k in [('baseline',1),('baseline',2),('candidate',1),('candidate',2)]]
+    c1('baseline first fault preserves original and second reproduces partial publication',
+       bf1.get('injectionReached') and bf1['failure']['authority']['matchesPre'] and
+       bf2.get('injectionReached') and bf2['committed']==[1] and bf2['outcome']=={'ok':True,'value':{'ok':True,'inputExact':True}} and
+       not bf2['failure']['authority']['matchesPre'] and not bf2['failure']['authority']['matchesSuccessfulFinal'])
+    c1('candidate sole commit failure preserves exact original and complete emergency',
+       cf1.get('injectionReached') and cf1['attempts']==1 and cf1['committed']==[] and
+       cf1['outcome']=={'ok':True,'value':{'ok':False,'inputExact':True}} and
+       all(cf1['failure'][k]['matchesPre'] for k in ('live','raw','authority')) and
+       cf1['failure']['liveRawAuthorityExact'] and cf1['failure']['rngExact'] and
+       cf1['failure']['emergency']['matchesSuccessfulFinal'])
+    c1('candidate sole commit retry and reload exact complete archive without RNG draw',
+       cf1['retry']['attempted'] and cf1['retry']['outcome']=={'ok':True,'value':True} and
+       cf1['retry']['after']['liveRawAuthorityExact'] and cf1['retry']['after']['rngExact'] and
+       all(cf1['retry']['after'][k]['matchesSuccessfulFinal'] for k in ('live','raw','authority')) and
+       cf1['reload']['liveRawAuthorityExact'] and cf1['reload']['authority']['matchesSuccessfulFinal'])
+    c1('candidate second write unreachable and import complete',
+       not cf2.get('probeError') and not cf2['injectionReached'] and cf2['attempts']==1 and cf2['committed']==[1] and
+       cf2['outcome']=={'ok':True,'value':{'ok':True,'inputExact':True}} and
+       cf2['failure']['liveRawAuthorityExact'] and cf2['failure']['rngExact'] and
+       cf2['failure']['authority']['matchesSuccessfulFinal'] and not cf2['retry']['attempted'])
     c1('synthetic import initial full differential',equal_snapshot(baseline_probe[3],candidate_probe[3]))
     c1('synthetic import confirmed full differential',equal_snapshot(baseline_probe[4],candidate_probe[4]))
     baseline_probe[0].close()
@@ -911,6 +944,31 @@ with sync_playwright() as pw:
     c1('imported synthetic expedition returns without artificial memory',
        exact(after) and not state['expeditions'] and len(state['expeditionReports'])==1 and
        archive(state)==expected_archive and not expedition_memories(state))
+    # Reuse actual historical rows; explicitly mark continuity true on
+    # the input to exercise invalidation without inventing memories.
+    hc,hp,hg=boot(HTML)
+    history_input=json.loads(json.dumps(historical))
+    history_input['testScenario']=json.loads(json.dumps(synthetic['testScenario']))
+    history_input['testScenario']['sourceDay']=history_input['day']
+    history_input['unifiedCatalog']=json.loads(json.dumps(synthetic['unifiedCatalog']))
+    history_input['eventLab']['enabled']=False
+    history_input['narrativeMemories']['completeFromCreation']=True
+    history_expected=json.loads(json.dumps(archive(history_input)))
+    history_expected['completeFromCreation']=False
+    reset(hg,historical);history_pre=snapshot(hg,hp);record_writes(hp)
+    history_outcome=import_actual(hg,history_input)
+    hp.wait_for_function(READY);hp.wait_for_timeout(250);hp.wait_for_function(READY)
+    hp.evaluate('MioCivShell.syncAsync()');hp.wait_for_function(READY)
+    hp.evaluate('MioCivSaveManager.useAsyncAdapter(null)')
+    history_after=snapshot(hg,hp);history_state=json.loads(history_after['live'])
+    c1('candidate synthetic historical import preserves existing rows invalidates continuity and commits once',
+       history_outcome=={'ok':True,'inputExact':True} and exact(history_after) and
+       hp.evaluate('window.b24c1Writes')==[history_after['raw']] and
+       archive(history_state)==history_expected and history_state['testScenario']['synthetic'] is True and
+       history_after['rng']==history_pre['rng'])
+    hc.close()
+    print('P052_B24_RESTORE_C1_ATOMIC_IMPORT_PASS '+json.dumps({'checks':import_checks,
+       'scope':'single authoritative synthetic commit, complete emergency, retry and reload, historical archive continuity; historical baseline negative control'}),flush=True)
     c1('no uncaught page errors in restore C1',not errors)
     print('P052_B24_RESTORE_C1_PASS '+json.dumps({'checks':import_checks,
        'scope':'actual single-game import valid/legacy/invalid, quota retry and reload, synthetic cancellation and confirmed import/return; controlled fixtures, not portable journal or full concurrency'}),flush=True)

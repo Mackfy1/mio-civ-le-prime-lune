@@ -652,6 +652,17 @@ const GameInitialization=(()=>{
      fixtureResult=await window.MioCivEventTestV5.activateImportedFixtureAsync(lease,context);
      if(context.manager.status().blocked)throw Error('Attivazione scenario non salvata nel contesto isolato');
      candidate=context.state;
+     // C1 FIX-01: prepare the same catalog reconciliation that otherwise
+     // follows phase('ready') and performs a second authoritative save.
+     // Activation uses the original fixture catalog; only the private
+     // candidate is updated here. Pending decisions/protected trials defer
+     // reconciliation exactly as the shell does for an ordinary game.
+     const pack=window.parent.MioCivShell.catalogForSyntheticImport(candidate,lease);
+     if(pack){
+      candidate.institutionCatalog=pack.institutions;candidate.unifiedCatalog=pack.events;
+      candidate.sacredContextCatalog=pack.religions;candidate.technologyCatalog=pack.technologies;
+      candidate.eventLab.enabled=true;
+     }
     }
     withCandidate(candidate,()=>MetricsEngine.capture());
     window.parent.MioCivPortableV4.checkGame(candidate);

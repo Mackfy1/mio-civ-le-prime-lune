@@ -545,6 +545,31 @@ window.MioCivPortableV4=Object.freeze((()=>{
    await syncFromEditorAsync();
    if(syncRequested&&syncTimer===null)syncTimer=setTimeout(drainSync,50);
  }
+ function protectedCatalogChanges(snapshot,next){
+   const ids=new Set([...(snapshot.activeProjects||[]),...(snapshot.suspendedTrials||[])].map(row=>row?.eventId).filter(Boolean));
+   const oldEvents=new Map((snapshot.unifiedCatalog?.events||[]).map(e=>[e.id,e]));
+   const newEvents=new Map(next.events.events.map(e=>[e.id,e]));
+   return [...ids].filter(id=>signature(oldEvents.get(id))!==signature(newEvents.get(id)));
+ }
+ // C1 FIX-01: read-only preparation for the private synthetic import.
+ // Reuse editor/game validators and the same pending/project protections.
+ // Do not store an editor revision or publish the game here.
+ function catalogForSyntheticImport(candidate,lease){
+   Operations.assertOwner(lease);
+   if(!editorReady||!gameInterfaceReady||busy||MioCivSaveManager.status().restoreFenced)
+     throw Error('Atlante non disponibile per preparare l’importazione sintetica');
+   const g=game(),raw=atlas().MioCivAtlasProject.exportProject();
+   strictShape(raw);
+   const next=g.MioCivAtlasProject.validate(atlas().MioCivAtlasProject.validate(copy(raw)));
+   g.MioCivUnifiedGame.contract(next);
+   if(candidate.pending||protectedCatalogChanges(candidate,next).length)return null;
+   const current={schema:'miociv-atlas-project/1.0',events:candidate.unifiedCatalog,
+     institutions:candidate.institutionCatalog,religions:candidate.sacredContextCatalog,technologies:candidate.technologyCatalog};
+   if(signature(current)===signature(next))return null;
+   if(next.events.events.some(e=>candidate.eventPack?.events?.some(x=>x.id===e.id)))
+     throw Error('ID evento esterno già utilizzato');
+   return next;
+ }
  function* syncFromEditorFlow(force=false,lease=null){
    if(!editorReady||!gameReady||busy||MioCivSaveManager.status().restoreFenced)return false;
    busy=true;
@@ -568,16 +593,10 @@ window.MioCivPortableV4=Object.freeze((()=>{
      // Le scelte ancora aperte dipendono dalla versione di catalogo con cui
      // sono nate. Non alterare il loro contratto mentre la partita le conserva.
      const snapshot=g.MioCivUnifiedGame.snapshot();
-     const protectedIds=new Set([...(snapshot.activeProjects||[]),...(snapshot.suspendedTrials||[])]
-       .map(row=>row?.eventId).filter(Boolean));
-     if(protectedIds.size){
-       const oldEvents=new Map((snapshot.unifiedCatalog?.events||[]).map(e=>[e.id,e]));
-       const newEvents=new Map(next.events.events.map(e=>[e.id,e]));
-       const altered=[...protectedIds].filter(id=>signature(oldEvents.get(id))!==signature(newEvents.get(id)));
-       if(altered.length){
-         status('Sincronizzazione rinviata: '+altered.length+' eventi hanno prove aperte in Progetti ('+altered.slice(0,3).join(', ')+'). Risolvile o abbandonale prima di modificarli. Le modifiche Atlante restano nell’editor.','pending');
-         return false;
-       }
+     const altered=protectedCatalogChanges(snapshot,next);
+     if(altered.length){
+       status('Sincronizzazione rinviata: '+altered.length+' eventi hanno prove aperte in Progetti ('+altered.slice(0,3).join(', ')+'). Risolvile o abbandonale prima di modificarli. Le modifiche Atlante restano nell’editor.','pending');
+       return false;
      }
      const before=g.MioCivUnifiedGame.currentProject();
      const gameSignature=signature(before);
@@ -662,6 +681,7 @@ window.MioCivPortableV4=Object.freeze((()=>{
  window.MioCivShell=Object.freeze({
    editorChanged,
    canonicalForNewGame:()=>copy(project),
+   catalogForSyntheticImport,
    technologyText(id,key){
      const rows=project?.technologies?.technologies;
      const original=projectSeed.technologies?.technologies;
