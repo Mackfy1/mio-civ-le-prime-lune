@@ -63,3 +63,6 @@ Ordine A/B/C/D e matrice R01–R09 approvati; [inventario](../audit/UI-01-P05-2-
 
 ## Aggiornamento B2.4-A — 8 dicembre 2026
 [Certificazione](../audit/UI-01-P05-2-B2-4-A-CERTIFICAZIONE.md) INVENTORY-01/FIX-01 e R01 statico PASS, censimento 224 righe. TRANSACTION-01 autorizzata per diagnostica comparativa dei comandi ordinari e contesti sync supportati; R02–R09 da completare. Nessuna correzione funzionale implicita.
+
+## Aggiornamento B2.4-B — 8 dicembre 2026
+[Certificazione TRANSACTION-01](../audit/UI-01-P05-2-B2-4-B-CERTIFICAZIONE.md), D06 approvato. Matrice vigente: R01 chiusa statica; R02 chiusa ordinari verificati; R03 chiusa (authority async, RAM sync diagnostico); R04 PASS comando ordinario e transazioni precedenti, recovery restore residuo; R05 fondazione PASS, legacy residuo; R06 import aperta; R07 restore e concorrenza aperta; R08 operativo PASS, import sintetico residuo; R09 regressioni PASS parziale, C/D da completare. RESTORE-01 avvio, nessuna modifica funzionale anticipata.

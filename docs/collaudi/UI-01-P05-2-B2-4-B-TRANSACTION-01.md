@@ -39,3 +39,6 @@ Autorizzati D01–D06 senza correzioni funzionali. DIAGNOSTIC-01 [48031217616](h
 | D06 | delimitazione proposta sopra, da formalizzare alla certificazione dopo acquisizione evidenze |
 
 Nuove asserzioni e marker P052_B24_TRANSACTION_DIAGNOSTIC02_PASS separati; mantenuti integralmente 64 controlli B2.3 e 13 DIAGNOSTIC-01. Fixture controllate non dimostrano raggiungibilità naturale; D03 usa evento di test con azione stock, non certifica ogni prova tecnologica reale o acquisizione eleggibile; D05 non è importazione sintetica, resta C RESTORE-01. D01 non è prova formale di tutti i chiamanti transitivi. Nessun cambiamento runtime, schema, dist, manifest, workflow o SAVE-01. Gate esistenti, cumulativa subordinata al PASS. R02–R04/R08 nel perimetro di TRANSACTION-01 ancora da valutare; R05–R07/C e R09/D restano aperti.
+
+## Certificazione — 8 dicembre 2026
+DIAGNOSTIC-01 e 02 PASS, D06 approvato definitivamente: nessuna parità narrativa richiesta al sandbox RAM sincrono, authority async obbligatoria. [Certificazione](../audit/UI-01-P05-2-B2-4-B-CERTIFICAZIONE.md); [evidenze](../audit/UI-01-P05-2-B2-4-B-EVIDENZE.json). 204/204 browser nell'ultimo run, 78/78 step, dist invariato. R02/R03 chiuse nei perimetri indicati, R04/R08 PASS parziale, C RESTORE-01 avviata.

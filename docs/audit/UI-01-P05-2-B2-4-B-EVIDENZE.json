@@ -1,0 +1,1052 @@
+{
+  "scope": "TRANSACTION-01 controlled comparative diagnostics, D06; no natural progression or restore certification",
+  "html": "dist/MioCiv_UI01_P05_2_B2_3_A_CANDIDATO.html",
+  "sha256": "d6eab497cb393fa8318f8fe74658672b40fcbdd9226f9524cb98006567fec563",
+  "bytes": 3992786,
+  "parts": 286,
+  "runs": [
+    {
+      "run": 48031217616,
+      "sha": "ad67c03b4216ca26bac1a222550b19d09cbf2c3e",
+      "jobs": [
+        {
+          "id": 147356413614,
+          "name": "assemble",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Compile canonical candidate and record measured release",
+              "conclusion": "success"
+            },
+            {
+              "name": "FIX-03 fixture contract and reconciled VM gates",
+              "conclusion": "success"
+            },
+            {
+              "name": "TEST-01 registry without exclusions",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install Chromium",
+              "conclusion": "success"
+            },
+            {
+              "name": "B2.1 actual producer and IndexedDB test",
+              "conclusion": "success"
+            },
+            {
+              "name": "SAVE-01 NR.03 GATE-01 presentation purity",
+              "conclusion": "success"
+            },
+            {
+              "name": "B2.2 social native and registry transactions",
+              "conclusion": "success"
+            },
+            {
+              "name": "B2.3-A ordinary expedition producer and authoritative transaction",
+              "conclusion": "success"
+            },
+            {
+              "name": "Store compiled output on staging ref only",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 147358897212,
+          "name": "classifier / classifier",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verifica SHA del classificatore",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Classificatore puro e catalogo reale",
+              "conclusion": "success"
+            },
+            {
+              "name": "Riconciliazione produttori canonici e inventario lessicale",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Riconciliazione residui sociali territoriali nativi e spedizioni",
+              "conclusion": "success"
+            },
+            {
+              "name": "FINAL-RECONCILIATION-01 A-F01-F05",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build strict della release corrente",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Identita runtime base storica e build strict",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 147359120033,
+          "name": "cumulative / p01-2",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verifica SHA del collaudo",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Registro TEST-01 (nessuna esclusione)",
+              "conclusion": "success"
+            },
+            {
+              "name": "Integrita e riproducibilita",
+              "conclusion": "success"
+            },
+            {
+              "name": "Contratti e test mirati",
+              "conclusion": "success"
+            },
+            {
+              "name": "Installa Chromium Playwright",
+              "conclusion": "success"
+            },
+            {
+              "name": "Collaudo browser P01.2",
+              "conclusion": "success"
+            },
+            {
+              "name": "Collaudo browser P01.3",
+              "conclusion": "success"
+            },
+            {
+              "name": "Collaudo browser P01.4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Collaudo browser P01.5A",
+              "conclusion": "success"
+            },
+            {
+              "name": "Collaudo browser P01.5B",
+              "conclusion": "success"
+            },
+            {
+              "name": "Collaudo browser P01.5C",
+              "conclusion": "success"
+            },
+            {
+              "name": "Contratti osservativi P02.2",
+              "conclusion": "success"
+            },
+            {
+              "name": "Differenziale browser P02.2 e baseline payload",
+              "conclusion": "success"
+            },
+            {
+              "name": "Contratti alimentazione e salute P02.3",
+              "conclusion": "success"
+            },
+            {
+              "name": "Differenziale P02.3 e retry osservazioni",
+              "conclusion": "success"
+            },
+            {
+              "name": "Contratti demografia e migrazioni P02.4A",
+              "conclusion": "success"
+            },
+            {
+              "name": "Differenziale P02.4A e migrazioni",
+              "conclusion": "success"
+            },
+            {
+              "name": "Contratti lavoro morale e abilità P02.4B",
+              "conclusion": "success"
+            },
+            {
+              "name": "Differenziale P02.4B e retry osservazioni",
+              "conclusion": "success"
+            },
+            {
+              "name": "Contratti protezione combustibile e scorte P02.4C",
+              "conclusion": "success"
+            },
+            {
+              "name": "Differenziale P02.4C e retry osservazioni",
+              "conclusion": "success"
+            },
+            {
+              "name": "PERF-01 contratti e prova controllata 818 albe",
+              "conclusion": "success"
+            },
+            {
+              "name": "PERF-01 confine e retry IndexedDB",
+              "conclusion": "success"
+            },
+            {
+              "name": "P02.5 copertura proiezioni e identita storiche",
+              "conclusion": "success"
+            },
+            {
+              "name": "P02.5 differenziale browser e reload IndexedDB",
+              "conclusion": "success"
+            },
+            {
+              "name": "P03.2A produttori contabilità e differenziale VM",
+              "conclusion": "success"
+            },
+            {
+              "name": "P03.2A differenziale browser e retry IndexedDB",
+              "conclusion": "success"
+            },
+            {
+              "name": "P03.2B patrimonio fisico e differenziale VM",
+              "conclusion": "success"
+            },
+            {
+              "name": "P03.2B differenziale P03.2A e transazioni IndexedDB",
+              "conclusion": "success"
+            },
+            {
+              "name": "P03.3 default, manutenzione, cause e differenziale VM",
+              "conclusion": "success"
+            },
+            {
+              "name": "P03.3 direttive e transazioni IndexedDB",
+              "conclusion": "success"
+            },
+            {
+              "name": "P03.4 lettori, territorialità e differenziale VM",
+              "conclusion": "success"
+            },
+            {
+              "name": "P03.4 interfaccia, navigazione e differenziale IndexedDB",
+              "conclusion": "success"
+            },
+            {
+              "name": "P04.2 proiezioni Comunità e differenziale VM",
+              "conclusion": "success"
+            },
+            {
+              "name": "P04.2 integrazione browser mirata",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ],
+      "artifacts": [
+        {
+          "id": 16156200295,
+          "name": "ui01-p01-2-evidenze",
+          "size": 1389399,
+          "digest": "sha256:6959c9f43cf0c052ee51708b26e6b76d65a4a872f36c504a3602323b29b004f2",
+          "expired": false,
+          "expires_at": "2026-12-15T09:49:14Z"
+        },
+        {
+          "id": 16153928574,
+          "name": "p052-b21-staging",
+          "size": 1296320,
+          "digest": "sha256:fa74ba6cecb9550c7ebc55f1d8e110109dd509251d79711930916a108b87c66c",
+          "expired": false,
+          "expires_at": "2026-12-15T09:41:07Z"
+        },
+        {
+          "id": 16153334460,
+          "name": "p052-producers-inventory",
+          "size": 2242,
+          "digest": "sha256:1f0c2721048bcdf36b1d851666aa772092d4735e21a36b27af0ab2868d0cd582",
+          "expired": false,
+          "expires_at": "2026-12-15T09:41:30Z"
+        }
+      ],
+      "first": {
+        "checks": [
+          "ordinary authorization initial parity",
+          "baseline ordinary authorization committed once without discovery or memory",
+          "candidate ordinary authorization committed once without discovery or memory",
+          "ordinary authorization full state parity",
+          "ordinary failed commit preserves live raw authority RNG",
+          "ordinary emergency is single successful candidate with no memory",
+          "ordinary retry succeeds",
+          "ordinary retry canonical bytes and no new RNG draw",
+          "ordinary reload exact archive",
+          "deferred action real resolution and ordinary memory carried across clone",
+          "authoritative sync tick rejected before mutation",
+          "RAM diagnostic restores original authoritative state and RNG",
+          "no uncaught page errors in diagnostic"
+        ],
+        "observations": [
+          {
+            "kind": "authoritative-sync",
+            "rejected": true,
+            "message": "Persistenza autorevole asincrona: operazione sincrona non consentita"
+          },
+          {
+            "kind": "isolated-sync",
+            "ok": true,
+            "error": null,
+            "writes": 1,
+            "day": 11,
+            "asyncDay": 11,
+            "syncReportCount": 1,
+            "asyncReportCount": 1,
+            "syncMemories": 0,
+            "asyncMemories": 1,
+            "operationalDiffKeys": [],
+            "rngEqual": true,
+            "isolatedRawExact": true
+          }
+        ],
+        "scope": "ordinary authorization, deferred clone, authoritative sync refusal and isolated RAM diagnostic; observed RAM differences require separate evaluation, not functional certification"
+      },
+      "second": null,
+      "targeted": [
+        "2026-12-08T09:37:07.5184779Z P052_B21_BUILD 286 3992786 d6eab497cb393fa8318f8fe74658672b40fcbdd9226f9524cb98006567fec563",
+        "2026-12-08T09:37:07.8524130Z P052_A_PASS {\"catalog\":99,\"decision\":46,\"chronicle\":26,\"discovery\":27,\"whitelist\":11,\"preservation\":4,\"ordinaryGroups\":4,\"conflictsRejected\":1,\"scope\":\"pure-fixture-not-runtime\"}",
+        "2026-12-08T09:37:08.9674019Z P052_B1_PASS {\"ageLimits\":[179,180,181],\"countLimit\":180,\"permanentOverCap\":220,\"legacy\":true,\"invalidSchema\":true,\"history\":true,\"conflicts\":true,\"budgetSignal\":true,\"transaction\":{\"failedWrite\":true,\"retry\":true,\"reload\":true,\"duplicateFree\":true,\"writeCount\":2,\"backend\":\"RAM async seam, canonical SaveManager\"},\"scope\":\"candidate-store-and-canonical-SaveManager-RAM-seam-not-runtime-integration\"}",
+        "2026-12-08T09:37:09.3053530Z P052_FIX03_FIXTURE_PASS {\"vm\": 8, \"browser\": 8, \"inventory\": 70, \"unreconciledCurrentVm\": [], \"negativeProbes\": true, \"exactLiteralRaw\": true, \"scope\": \"fixture contract and lexical inventory; cumulative execution separate\"}",
+        "2026-12-08T09:37:09.7819668Z P052_B24_INVENTORY_PASS {\"explicitMemoryHooks\": 18, \"directDiscoverSites\": 9, \"ownershipAnchors\": true, \"unreviewedExplicitSites\": 0, \"scope\": \"static explicit calls only; indirect paths and dynamic diagnostics remain\"}",
+        "2026-12-08T09:38:21.2443775Z P052_B21_BROWSER_PASS {\"checks\": [\"new game foundation persisted once\", \"legacy normalization no backfill\", \"portable rejects unknown schema\", \"canonical producer isolated and lazy record\", \"first preservation continuity and DEV invalidation\", \"DEV producer excluded\", \"actual registry germination setup\", \"failed real commit preserves live and authoritative raw\", \"failed candidate contains one causal memory\", \"retry succeeds\", \"retry publishes same fact once\", \"authoritative reload retains exact archive\", \"no page errors\"], \"pageErrors\": [], \"scope\": \"real browser producer and authoritative transaction, prepared prerequisites not natural progression\"}",
+        "2026-12-08T09:39:44.9111705Z NR03_SUMMARY {\"expected\": 96, \"executed\": 96, \"pass\": 79, \"fail\": 17, \"errors\": 0, \"functionalControls\": [{\"build\": \"B2.1\", \"result\": null, \"liveDiff\": {\"count\": 10, \"paths\": [\"/feed/0\", \"/feed/1\", \"/iteration\", \"/pending/eventId\", \"/pending/institutionId\", \"/social/formative/institution\", \"/social/institution\", \"/social/memory/0\", \"/social/philosophy/authority\", \"/social/philosophyScores/authority\"], \"samples\": [{\"path\": \"/feed/0\", \"before\": \"<missing>\", \"after\": {\"type\": \"dict\", \"length\": 7}}, {\"path\": \"/feed/1\", \"before\": \"<missing>\", \"after\": {\"type\": \"dict\", \"length\": 7}}, {\"path\": \"/iteration\", \"before\": 0, \"after\": 2}, {\"path\": \"/pending/eventId\", \"before\": \"first-voice\", \"after\": \"institution-selection\"}, {\"path\": \"/pending/institutionId\", \"before\": \"<missing>\", \"after\": \"chief\"}, {\"path\": \"/social/formative/institution\", \"before\": false, \"after\": true}, {\"path\": \"/social/institution\", \"before\": null, \"after\": {\"type\": \"dict\", \"length\": 13}}, {\"path\": \"/social/memory/0\", \"before\": \"<missing>\", \"after\": {\"type\": \"dict\", \"length\": 3}}, {\"path\": \"/social/philosophy/authority\", \"before\": null, \"after\": \"accentrato\"}, {\"path\": \"/social/philosophyScores/authority\", \"before\": 0, \"after\": 3}]}, \"rawChanged\": true, \"authorityExact\": true, \"liveExact\": true, \"institution\": \"chief\", \"pending\": \"institution-selection\", \"pass\": true}, {\"build\": \"B2.2\", \"result\": null, \"liveDiff\": {\"count\": 12, \"paths\": [\"/feed/0\", \"/feed/1\", \"/iteration\", \"/narrativeMemories/asOfDay\", \"/narrativeMemories/fundamental/0\", \"/pending/eventId\", \"/pending/institutionId\", \"/social/formative/institution\", \"/social/institution\", \"/social/memory/0\", \"/social/philosophy/authority\", \"/social/philosophyScores/authority\"], \"samples\": [{\"path\": \"/feed/0\", \"before\": \"<missing>\", \"after\": {\"type\": \"dict\", \"length\": 7}}, {\"path\": \"/feed/1\", \"before\": \"<missing>\", \"after\": {\"type\": \"dict\", \"length\": 7}}, {\"path\": \"/iteration\", \"before\": 0, \"after\": 2}, {\"path\": \"/narrativeMemories/asOfDay\", \"before\": 1, \"after\": 12}, {\"path\": \"/narrativeMemories/fundamental/0\", \"before\": \"<missing>\", \"after\": {\"type\": \"dict\", \"length\": 13}}, {\"path\": \"/pending/eventId\", \"before\": \"first-voice\", \"after\": \"institution-selection\"}, {\"path\": \"/pending/institutionId\", \"before\": \"<missing>\", \"after\": \"chief\"}, {\"path\": \"/social/formative/institution\", \"before\": false, \"after\": true}, {\"path\": \"/social/institution\", \"before\": null, \"after\": {\"type\": \"dict\", \"length\": 13}}, {\"path\": \"/social/memory/0\", \"before\": \"<missing>\", \"after\": {\"type\": \"dict\", \"length\": 3}}, {\"path\": \"/social/philosophy/authority\", \"before\": null, \"after\": \"accentrato\"}, {\"path\": \"/social/philosophyScores/authority\", \"before\": 0, \"after\": 3}]}, \"rawChanged\": true, \"authorityExact\": true, \"liveExact\": true, \"institution\": \"chief\", \"pending\": \"institution-selection\", \"pass\": true}], \"pageErrors\": []}",
+        "2026-12-08T09:39:44.9134122Z NR04_PURITY_PASS baseline 31/48 (17 historic negatives), candidate 48/48, 96/96 candidate invocations",
+        "2026-12-08T09:40:24.9376632Z NR06_FINAL_ALIGN_PASS {\"builds\": 2, \"retry\": \"exact canonical prepared bytes\", \"legacy\": \"exact full-state migration\", \"registry\": \"pending and ledger exact\", \"runtimeChanges\": false}",
+        "2026-12-08T09:40:25.1095174Z P052_B22_BROWSER_PASS {\"checks\": [\"legacy prepared fixture\", \"candidate identical initial fixture\", \"installed worlds and regional definitions identical\", \"successful native differential identical complete register\", \"first-voice classified chief\", \"first-voice chief installed worlds coherent\", \"first-voice chief live/raw/RNG parity\", \"first-voice chief archive equals authoritative raw\", \"native consecutive decision preserved\", \"institution-selection classified forza\", \"institution-selection forza installed worlds coherent\", \"institution-selection forza live/raw/RNG parity\", \"institution-selection forza archive equals authoritative raw\", \"first-pact classified sostegno_giovani\", \"first-pact sostegno_giovani installed worlds coherent\", \"first-pact sostegno_giovani live/raw/RNG parity\", \"first-pact sostegno_giovani archive equals authoritative raw\", \"first food right really applied\", \"beyond-visible classified spiriti\", \"beyond-visible spiriti installed worlds coherent\", \"beyond-visible spiriti live/raw/RNG parity\", \"beyond-visible spiriti archive equals authoritative raw\", \"one-and-many classified reciprocita\", \"one-and-many reciprocita installed worlds coherent\", \"one-and-many reciprocita live/raw/RNG parity\", \"one-and-many reciprocita archive equals authoritative raw\", \"hunter precedence remains canonical\", \"the-way-of-force classified misura\", \"the-way-of-force misura installed worlds coherent\", \"the-way-of-force misura live/raw/RNG parity\", \"the-way-of-force misura archive equals authoritative raw\", \"beyond-our-borders classified prudenza\", \"beyond-our-borders prudenza installed worlds coherent\", \"beyond-our-borders prudenza live/raw/RNG parity\", \"beyond-our-borders prudenza archive equals authoritative raw\", \"weight-of-traditions classified custodire\", \"weight-of-traditions custodire installed worlds coherent\", \"weight-of-traditions custodire live/raw/RNG parity\", \"weight-of-traditions custodire archive equals authoritative raw\", \"native repeated no-op does not add memory\", \"registry alias rejects existing institution without duplicate\", \"actual registry institution success\", \"native and registry same semantic identity and story\", \"registry real primo-patto\", \"registry real origine-sacro\", \"registry real primo-rito\", \"registry real uno-molti\", \"registry archive exact raw\", \"symbolic belief thematic only\", \"open first pact not permanent\", \"open collective choice not permanent\", \"native missing context cannot attest effect\", \"DEV native decision excluded\", \"rollback baseline and candidate identical prepared states and worlds\", \"historical rollback impurity reproduced\", \"candidate presentation before native rollback is pure\", \"failed native save leaves live and authoritative raw unchanged\", \"failed native write actually attempted once and recovery matches attempted bytes\", \"failed native write preserves actual IndexedDB bytes and RNG\", \"failed native candidate contains institution and one memory\", \"NR06 diagnostic acquired both builds without errors\", \"NR06 retry preparation probes acquired both builds\", \"NR06 actual retry matches canonical preparation\", \"NR06 retry diff confined to speed and metrics\", \"NR06 preparation is isolated and idempotent\", \"NR06 preparation and retry preserve RNG\", \"NR06 actual registry pending survives reload on both builds\", \"retry native decision succeeds\", \"retry publishes exact staged archive once\", \"B2.1 FINAL ALIGN exact prepared retry bytes\", \"B2.1 FINAL ALIGN only canonical metric row added\", \"B2.1 FINAL ALIGN next decision preserved by retry\", \"B2.1 FINAL ALIGN exact legacy migration at reload\", \"B2.1 FINAL ALIGN legacy settle without arbitrary effect\", \"B2.2 FINAL ALIGN exact prepared retry bytes\", \"B2.2 FINAL ALIGN only canonical metric row added\", \"B2.2 FINAL ALIGN next decision preserved by retry\", \"B2.2 FINAL ALIGN exact legacy migration at reload\", \"B2.2 FINAL ALIGN legacy settle without arbitrary effect\", \"native IndexedDB reload world coherent\", \"native IndexedDB reload preserves exact history and historical pending\", \"B2.1 FINAL ALIGN registry full-state reload boundary\", \"B2.2 FINAL ALIGN registry full-state reload boundary\", \"no page errors\"], \"pageErrors\": [], \"scope\": \"actual native and registry controllers, prepared legacy pending, B2.1 baseline parity, authoritative retry/reload; not natural trigger reachability\"}",
+        "2026-12-08T09:40:55.3253793Z P052_B23D_THEMATIC_PASS {\"scenarios\": 6, \"rollback\": true, \"retry\": true, \"reload\": true, \"checks\": [\"THEMATIC immediate identical prepared state\", \"THEMATIC immediate real outcome and zero narrative memories\", \"THEMATIC immediate exact full live raw authority RNG parity\", \"THEMATIC queued identical prepared state\", \"THEMATIC queued real outcome and zero narrative memories\", \"THEMATIC queued exact full live raw authority RNG parity\", \"THEMATIC legacy identical prepared state\", \"THEMATIC legacy real outcome and zero narrative memories\", \"THEMATIC legacy exact full live raw authority RNG parity\", \"THEMATIC reunion identical prepared state\", \"THEMATIC reunion real outcome and zero narrative memories\", \"THEMATIC reunion exact full live raw authority RNG parity\", \"THEMATIC reunion-lost identical prepared state\", \"THEMATIC reunion-lost real outcome and zero narrative memories\", \"THEMATIC reunion-lost exact full live raw authority RNG parity\", \"THEMATIC carrier identical prepared state\", \"THEMATIC carrier real outcome and zero narrative memories\", \"THEMATIC carrier exact full live raw authority RNG parity\", \"THEMATIC failed tick live raw authority RNG exact\", \"THEMATIC exact emergency and zero memories\", \"THEMATIC retry succeeds\", \"THEMATIC retry exact and no RNG draw\", \"THEMATIC reload exact archive\"]}",
+        "2026-12-08T09:41:02.3962266Z PASS B24 ordinary authorization initial parity",
+        "2026-12-08T09:41:02.5911068Z PASS B24 baseline ordinary authorization committed once without discovery or memory",
+        "2026-12-08T09:41:02.8153342Z PASS B24 candidate ordinary authorization committed once without discovery or memory",
+        "2026-12-08T09:41:02.8160376Z PASS B24 ordinary authorization full state parity",
+        "2026-12-08T09:41:03.4413474Z PASS B24 ordinary failed commit preserves live raw authority RNG",
+        "2026-12-08T09:41:03.4603529Z PASS B24 ordinary emergency is single successful candidate with no memory",
+        "2026-12-08T09:41:03.5757471Z PASS B24 ordinary retry succeeds",
+        "2026-12-08T09:41:03.6399929Z PASS B24 ordinary retry canonical bytes and no new RNG draw",
+        "2026-12-08T09:41:04.5653670Z PASS B24 ordinary reload exact archive",
+        "2026-12-08T09:41:05.7253737Z PASS B24 deferred action real resolution and ordinary memory carried across clone",
+        "2026-12-08T09:41:06.2184332Z PASS B24 authoritative sync tick rejected before mutation",
+        "2026-12-08T09:41:06.2204543Z P052_B24_TRANSACTION_OBSERVATION {\"kind\": \"authoritative-sync\", \"rejected\": true, \"message\": \"Persistenza autorevole asincrona: operazione sincrona non consentita\"}",
+        "2026-12-08T09:41:06.3989442Z PASS B24 RAM diagnostic restores original authoritative state and RNG",
+        "2026-12-08T09:41:06.4330181Z P052_B24_TRANSACTION_OBSERVATION {\"kind\": \"isolated-sync\", \"ok\": true, \"error\": null, \"writes\": 1, \"day\": 11, \"asyncDay\": 11, \"syncReportCount\": 1, \"asyncReportCount\": 1, \"syncMemories\": 0, \"asyncMemories\": 1, \"operationalDiffKeys\": [], \"rngEqual\": true, \"isolatedRawExact\": true}",
+        "2026-12-08T09:41:06.4347898Z PASS B24 no uncaught page errors in diagnostic",
+        "2026-12-08T09:41:06.4405246Z P052_B24_TRANSACTION_DIAGNOSTIC_PASS {\"checks\": [\"ordinary authorization initial parity\", \"baseline ordinary authorization committed once without discovery or memory\", \"candidate ordinary authorization committed once without discovery or memory\", \"ordinary authorization full state parity\", \"ordinary failed commit preserves live raw authority RNG\", \"ordinary emergency is single successful candidate with no memory\", \"ordinary retry succeeds\", \"ordinary retry canonical bytes and no new RNG draw\", \"ordinary reload exact archive\", \"deferred action real resolution and ordinary memory carried across clone\", \"authoritative sync tick rejected before mutation\", \"RAM diagnostic restores original authoritative state and RNG\", \"no uncaught page errors in diagnostic\"], \"observations\": [{\"kind\": \"authoritative-sync\", \"rejected\": true, \"message\": \"Persistenza autorevole asincrona: operazione sincrona non consentita\"}, {\"kind\": \"isolated-sync\", \"ok\": true, \"error\": null, \"writes\": 1, \"day\": 11, \"asyncDay\": 11, \"syncReportCount\": 1, \"asyncReportCount\": 1, \"syncMemories\": 0, \"asyncMemories\": 1, \"operationalDiffKeys\": [], \"rngEqual\": true, \"isolatedRawExact\": true}], \"scope\": \"ordinary authorization, deferred clone, authoritative sync refusal and isolated RAM diagnostic; observed RAM differences require separate evaluation, not functional certification\"}",
+        "2026-12-08T09:41:06.6004458Z P052_B23A_BROWSER_PASS {\"checks\": [\"actual ordinary departure no new memory\", \"departure authoritative exact\", \"new-name identical initial live/raw/authority/RNG\", \"new-name actual expedition resolved with report and feed\", \"new-name differential all operational fields and RNG\", \"new-name expected memory count\", \"new-name all other archive fields exact\", \"actual report fact identity, date and known name\", \"known identical initial live/raw/authority/RNG\", \"known actual expedition resolved with report and feed\", \"known differential all operational fields and RNG\", \"known expected memory count\", \"known all other archive fields exact\", \"baseline canonical loss fixture persisted with exact causal ledger\", \"candidate canonical loss fixture persisted with exact causal ledger\", \"identical canonical loss preparation\", \"lost identical initial live/raw/authority/RNG\", \"lost actual expedition resolved with report and feed\", \"lost differential all operational fields and RNG\", \"baseline lost expedition canonically reconciled without unknown deaths\", \"candidate lost expedition canonically reconciled without unknown deaths\", \"lost expected memory count\", \"lost all other archive fields exact\", \"dev identical initial live/raw/authority/RNG\", \"dev actual expedition resolved with report and feed\", \"dev differential all operational fields and RNG\", \"dev expected memory count\", \"dev all other archive fields exact\", \"two actual returns same dawn one new fact\", \"simultaneous return differential\", \"THEMATIC immediate identical prepared state\", \"THEMATIC immediate real outcome and zero narrative memories\", \"THEMATIC immediate exact full live raw authority RNG parity\", \"THEMATIC queued identical prepared state\", \"THEMATIC queued real outcome and zero narrative memories\", \"THEMATIC queued exact full live raw authority RNG parity\", \"THEMATIC legacy identical prepared state\", \"THEMATIC legacy real outcome and zero narrative memories\", \"THEMATIC legacy exact full live raw authority RNG parity\", \"THEMATIC reunion identical prepared state\", \"THEMATIC reunion real outcome and zero narrative memories\", \"THEMATIC reunion exact full live raw authority RNG parity\", \"THEMATIC reunion-lost identical prepared state\", \"THEMATIC reunion-lost real outcome and zero narrative memories\", \"THEMATIC reunion-lost exact full live raw authority RNG parity\", \"THEMATIC carrier identical prepared state\", \"THEMATIC carrier real outcome and zero narrative memories\", \"THEMATIC carrier exact full live raw authority RNG parity\", \"THEMATIC failed tick live raw authority RNG exact\", \"THEMATIC exact emergency and zero memories\", \"THEMATIC retry succeeds\", \"THEMATIC retry exact and no RNG draw\", \"THEMATIC reload exact archive\", \"baseline failed authoritative tick preserves full live/raw/authority\", \"baseline retry succeeds\", \"baseline retry exact candidate and no new draw\", \"baseline reload exact archive\", \"candidate failed authoritative tick preserves full live/raw/authority\", \"failed candidate contains exact successful memory and operational state\", \"candidate retry succeeds\", \"candidate retry exact candidate and no new draw\", \"candidate reload exact archive\", \"failed tick RNG exact in both builds\", \"no uncaught page errors\"], \"pageErrors\": [], \"scope\": \"actual ordinary and special return producers, controlled last-step and legacy fixtures, tickAsync; not natural campaign or sync compatibility\"}",
+        "2026-12-08T09:41:07.4383538Z P052_B21_DIST_UNCHANGED: build gia versionata",
+        "2026-12-08T09:41:07.6910480Z P052_B22_PUBLISHED_SHA=ad67c03b4216ca26bac1a222550b19d09cbf2c3e"
+      ],
+      "classifier": [
+        "2026-12-08T09:41:26.9663564Z   EXPECTED_SHA: ad67c03b4216ca26bac1a222550b19d09cbf2c3e",
+        "2026-12-08T09:41:30.0897739Z P052_A_PASS {\"catalog\":99,\"decision\":46,\"chronicle\":26,\"discovery\":27,\"whitelist\":11,\"preservation\":4,\"ordinaryGroups\":4,\"conflictsRejected\":1,\"scope\":\"pure-fixture-not-runtime\"}",
+        "2026-12-08T09:41:30.2078022Z P052_PRODUCERS_PASS {\"technologyTransitions\":18,\"careRows\":2,\"ledgerRefusal\":true,\"sourceParts\":286,\"lexicalTotals\":{\"note\":146,\"technologyDiscover\":9,\"announce\":143,\"expLog\":26,\"queueInformation\":2,\"feedWrite\":9,\"movementNotice\":4},\"scope\":\"canonical-functions-isolated-not-live-commit\"}",
+        "2026-12-08T09:41:31.4455363Z P052_RESIDUAL_PASS {\"socialPolicies\":9,\"riteChoices\":4,\"territorialCases\":7,\"nativeIdentity\":true,\"atlasScoped\":true,\"expeditionReportLink\":true,\"initialMode\":true,\"conflictQuarantine\":true,\"scope\":\"canonical-function-probes-and-fixtures-not-live-commit\"}",
+        "2026-12-08T09:41:31.5194897Z P052_FINAL_RECONCILIATION_PASS {\"seasonBoundary\":true,\"huntRecovery\":true,\"germination\":true,\"saltAcquisition\":true,\"deferredReferences\":true,\"demographyKinds\":2,\"repairCapacity\":true,\"semanticRows\":279,\"lexicalOccurrences\":339,\"scope\":\"isolated-producer-probes-and-source-dispositions-not-live-commit\"}",
+        "2026-12-08T09:41:31.6343241Z PASS 286 3992786 d6eab497cb393fa8318f8fe74658672b40fcbdd9226f9524cb98006567fec563",
+        "2026-12-08T09:41:34.2533990Z PASS 285 3912388 1049381876dd2767514c4da4f0017a59808b92c008ba489ed28ee4bf4af6d8d2",
+        "2026-12-08T09:41:34.2809724Z P052_A_BASE_PASS 1049381876dd2767514c4da4f0017a59808b92c008ba489ed28ee4bf4af6d8d2"
+      ],
+      "cumulative": [
+        "2026-12-08T09:41:48.1498576Z   EXPECTED_SHA: ad67c03b4216ca26bac1a222550b19d09cbf2c3e",
+        "2026-12-08T09:41:51.5172247Z   \"drift_errors\": [],",
+        "2026-12-08T09:41:51.5172791Z   \"scan_errors\": [],",
+        "2026-12-08T09:41:51.5180057Z   \"python_syntax_errors\": [],",
+        "2026-12-08T09:41:51.5192825Z Unresolved command fragments: 0",
+        "2026-12-08T09:41:51.6060852Z PASS 286 3992786 d6eab497cb393fa8318f8fe74658672b40fcbdd9226f9524cb98006567fec563",
+        "2026-12-08T09:41:52.4935201Z PASS 286 3992786 d6eab497cb393fa8318f8fe74658672b40fcbdd9226f9524cb98006567fec563",
+        "2026-12-08T09:41:52.6291798Z PASS 286 3992831 9ce55cb0fc642c557d976008ff287c196dce3d2ace95f2622b4201b64a8f4806",
+        "2026-12-08T09:46:32.3615721Z PERF01_VM_PASS 8 {\"baseline\":[{\"day\":10,\"pop\":40,\"rawBytes\":405601,\"registerBytes\":{\"samples\":2,\"nutritionHealth\":4497,\"workLife\":28846,\"protectionStock\":37249,\"demography\":2147},\"stringifyMs\":1.5876293999999915,\"parseMs\":1.6983799999999747,\"cloneMs\":3.8793637999999646,\"days\":{\"workLife\":9,\"protectionStock\":9,\"demography\":9},\"nutritionDays\":9,\"projectedHash\":\"4b5423b050d63d76d3bf865c9937581424cdb95bb09d4b7fdd0a3727886aafc0\",\"producerMs\":493.8504440000001},{\"day\":100,\"pop\":40,\"rawBytes\":1156278,\"registerBytes\":{\"samples\":2,\"nutritionHealth\":49228,\"workLife\":322289,\"protectionStock\":409707,\"demography\":23478},\"stringifyMs\":8.355928600000334,\"parseMs\":8.692614999999751,\"cloneMs\":17.736655999999858,\"days\":{\"workLife\":99,\"protectionStock\":99,\"demography\":99},\"nutritionDays\":99,\"projectedHash\":\"2658eabd0942aef2d53c7a3ab3f0ec9cf70795d0f2cae817dc03c4c7280c6a00\",\"producerMs\":4603.8052750000015},{\"day\":250,\"pop\":39,\"rawBytes\":2382320,\"registerBytes\":{\"samples\":2,\"nutritionHealth\":124488,\"workLife\":815929,\"protectionStock\":1028165,\"demography\":59178},\"stringifyMs\":11.690058200000204,\"parseMs\":9.564939800000138,\"cloneMs\":20.675247999999918,\"days\":{\"workLife\":249,\"protectionStock\":249,\"demography\":249},\"nutritionDays\":249,\"projectedHash\":\"2b024fc80ccfcfacc148f45b9b78d90f4eb02bbd7b19cff6a3897384f59ca6a7\",\"producerMs\":7635.375566000003},{\"day\":360,\"pop\":38,\"rawBytes\":3299684,\"registerBytes\":{\"samples\":2,\"nutritionHealth\":187966,\"workLife\":1183600,\"protectionStock\":1482417,\"demography\":85358},\"stringifyMs\":15.450170000000071,\"parseMs\":13.03750960000034,\"cloneMs\":32.419113199999266,\"days\":{\"workLife\":359,\"protectionStock\":359,\"demography\":359},\"nutritionDays\":359,\"projectedHash\":\"dd47d6482c623a5b754e42cf6198fc7584c46bea6f78f6a43b7a5bd38cb20d43\",\"producerMs\":4750.9533850000025},{\"day\":361,\"pop\":38,\"rawBytes\":3307766,\"registerBytes\":{\"samples\":2,\"nutritionHealth\":188465,\"workLife\":1186845,\"protectionStock\":1486555,\"demography\":85596},\"stringifyMs\":14.919468400000188,\"parseMs\":13.068727800001216,\"cloneMs\":33.64386739999973,\"days\":{\"workLife\":360,\"protectionStock\":360,\"demography\":360},\"nutritionDays\":360,\"projectedHash\":\"eb4b5cafbf52156989e21a8db594f137b304d06a96fd82d97f254e59473a2b0a\",\"producerMs\":42.21951999999874},{\"day\":500,\"pop\":39,\"rawBytes\":4407493,\"registerBytes\":{\"samples\":2,\"nutritionHealth\":257827,\"workLife\":1641425,\"protectionStock\":2029557,\"demography\":118678},\"stringifyMs\":21.7907100000004,\"parseMs\":18.061324600001534,\"cloneMs\":54.88491159999903,\"days\":{\"workLife\":499,\"protectionStock\":499,\"demography\":499},\"nutritionDays\":499,\"projectedHash\":\"05cbf95039a196b7396a2c746b28418f172bd96718dc313f43bd541fbc6468bb\",\"producerMs\":5979.9588119999935},{\"day\":818,\"pop\":39,\"rawBytes\":6914191,\"registerBytes\":{\"samples\":2,\"nutritionHealth\":427235,\"workLife\":2682258,\"protectionStock\":3239040,\"demography\":194362},\"stringifyMs\":33.05641919999762,\"parseMs\":30.23503559999808,\"cloneMs\":70.21490779999877,\"days\":{\"workLife\":817,\"protectionStock\":817,\"demography\":817},\"nutritionDays\":817,\"projectedHash\":\"b4b4ace5b1631a40b1658f9cc3b8cfa613a53a51d87d664ba5b4a66673a11d1e\",\"producerMs\":13433.387204999995}],\"candidate\":[{\"day\":10,\"pop\":40,\"rawBytes\":411913,\"registerBytes\":{\"samples\":2,\"protectionStock\":42670,\"nutritionHealth\":4497,\"workLife\":28846,\"demography\":2147},\"stringifyMs\":1.7093502000017906,\"parseMs\":1.971310799998173,\"cloneMs\":3.9267158000002382,\"days\":{\"workLife\":9,\"protectionStock\":9,\"demography\":9},\"nutritionDays\":9,\"projectedHash\":\"4b5423b050d63d76d3bf865c9937581424cdb95bb09d4b7fdd0a3727886aafc0\",\"producerMs\":481.8506709999929},{\"day\":100,\"pop\":40,\"rawBytes\":1216833,\"registerBytes\":{\"samples\":2,\"protectionStock\":469371,\"nutritionHealth\":49228,\"workLife\":322289,\"demography\":23478},\"stringifyMs\":5.127752800000598,\"parseMs\":4.7833799999993065,\"cloneMs\":11.243459600000643,\"days\":{\"workLife\":99,\"protectionStock\":99,\"demography\":99},\"nutritionDays\":99,\"projectedHash\":\"2658eabd0942aef2d53c7a3ab3f0ec9cf70795d0f2cae817dc03c4c7280c6a00\",\"producerMs\":3964.594597000003},{\"day\":250,\"pop\":39,\"rawBytes\":2534651,\"registerBytes\":{\"samples\":2,\"protectionStock\":1179606,\"nutritionHealth\":124488,\"workLife\":815929,\"demography\":59178},\"stringifyMs\":11.42416200000007,\"parseMs\":10.27691719999857,\"cloneMs\":23.257865599999786,\"days\":{\"workLife\":249,\"protectionStock\":249,\"demography\":249},\"nutritionDays\":249,\"projectedHash\":\"2b024fc80ccfcfacc148f45b9b78d90f4eb02bbd7b19cff6a3897384f59ca6a7\",\"producerMs\":6535.137468999994},{\"day\":360,\"pop\":38,\"rawBytes\":3519452,\"registerBytes\":{\"samples\":2,\"protectionStock\":1701294,\"nutritionHealth\":187966,\"workLife\":1183600,\"demography\":85358},\"stringifyMs\":23.178807999999844,\"parseMs\":14.579209200000331,\"cloneMs\":34.59737859999878,\"days\":{\"workLife\":359,\"protectionStock\":359,\"demography\":359},\"nutritionDays\":359,\"projectedHash\":\"dd47d6482c623a5b754e42cf6198fc7584c46bea6f78f6a43b7a5bd38cb20d43\",\"producerMs\":4875.393266999978},{\"day\":361,\"pop\":38,\"rawBytes\":3528137,\"registerBytes\":{\"samples\":2,\"protectionStock\":1706035,\"nutritionHealth\":188465,\"workLife\":1186845,\"demography\":85596},\"stringifyMs\":15.28684260000009,\"parseMs\":13.8568569999974,\"cloneMs\":35.07324280000175,\"days\":{\"workLife\":360,\"protectionStock\":360,\"demography\":360},\"nutritionDays\":360,\"projectedHash\":\"eb4b5cafbf52156989e21a8db594f137b304d06a96fd82d97f254e59473a2b0a\",\"producerMs\":77.27479300000414},{\"day\":500,\"pop\":39,\"rawBytes\":3498648,\"registerBytes\":{\"samples\":2,\"protectionStock\":1676113,\"nutritionHealth\":188711,\"workLife\":1187225,\"demography\":85702},\"stringifyMs\":15.36981919999962,\"parseMs\":13.965068199999223,\"cloneMs\":34.75390859999898,\"days\":{\"workLife\":360,\"protectionStock\":360,\"demography\":360},\"nutritionDays\":360,\"projectedHash\":\"05cbf95039a196b7396a2c746b28418f172bd96718dc313f43bd541fbc6468bb\",\"producerMs\":6127.690772000016},{\"day\":818,\"pop\":39,\"rawBytes\":3415184,\"registerBytes\":{\"samples\":2,\"protectionStock\":1589422,\"nutritionHealth\":190399,\"workLife\":1177473,\"demography\":85702},\"stringifyMs\":14.776193999999668,\"parseMs\":13.35715659999696,\"cloneMs\":35.22399599999771,\"days\":{\"workLife\":360,\"protectionStock\":360,\"demography\":360},\"nutritionDays\":360,\"projectedHash\":\"b4b4ace5b1631a40b1658f9cc3b8cfa613a53a51d87d664ba5b4a66673a11d1e\",\"producerMs\":13801.508900999987}]}",
+        "2026-12-08T09:48:25.9793528Z P04_5_POLISH02_VM_PASS 15 TOTAL 184",
+        "2026-12-08T09:49:14.6403961Z P04_2_SMOKE_PASS 157",
+        "2026-12-08T09:49:16.5379362Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+      ]
+    },
+    {
+      "run": 48035682160,
+      "sha": "771379543640299cfeab84090df740e617433a52",
+      "jobs": [
+        {
+          "id": 147371720464,
+          "name": "assemble",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Compile canonical candidate and record measured release",
+              "conclusion": "success"
+            },
+            {
+              "name": "FIX-03 fixture contract and reconciled VM gates",
+              "conclusion": "success"
+            },
+            {
+              "name": "TEST-01 registry without exclusions",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install Chromium",
+              "conclusion": "success"
+            },
+            {
+              "name": "B2.1 actual producer and IndexedDB test",
+              "conclusion": "success"
+            },
+            {
+              "name": "SAVE-01 NR.03 GATE-01 presentation purity",
+              "conclusion": "success"
+            },
+            {
+              "name": "B2.2 social native and registry transactions",
+              "conclusion": "success"
+            },
+            {
+              "name": "B2.3-A ordinary expedition producer and authoritative transaction",
+              "conclusion": "success"
+            },
+            {
+              "name": "Store compiled output on staging ref only",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 147374041610,
+          "name": "classifier / classifier",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verifica SHA del classificatore",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Classificatore puro e catalogo reale",
+              "conclusion": "success"
+            },
+            {
+              "name": "Riconciliazione produttori canonici e inventario lessicale",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Riconciliazione residui sociali territoriali nativi e spedizioni",
+              "conclusion": "success"
+            },
+            {
+              "name": "FINAL-RECONCILIATION-01 A-F01-F05",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build strict della release corrente",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Identita runtime base storica e build strict",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 147374265353,
+          "name": "cumulative / p01-2",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verifica SHA del collaudo",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-node@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Registro TEST-01 (nessuna esclusione)",
+              "conclusion": "success"
+            },
+            {
+              "name": "Integrita e riproducibilita",
+              "conclusion": "success"
+            },
+            {
+              "name": "Contratti e test mirati",
+              "conclusion": "success"
+            },
+            {
+              "name": "Installa Chromium Playwright",
+              "conclusion": "success"
+            },
+            {
+              "name": "Collaudo browser P01.2",
+              "conclusion": "success"
+            },
+            {
+              "name": "Collaudo browser P01.3",
+              "conclusion": "success"
+            },
+            {
+              "name": "Collaudo browser P01.4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Collaudo browser P01.5A",
+              "conclusion": "success"
+            },
+            {
+              "name": "Collaudo browser P01.5B",
+              "conclusion": "success"
+            },
+            {
+              "name": "Collaudo browser P01.5C",
+              "conclusion": "success"
+            },
+            {
+              "name": "Contratti osservativi P02.2",
+              "conclusion": "success"
+            },
+            {
+              "name": "Differenziale browser P02.2 e baseline payload",
+              "conclusion": "success"
+            },
+            {
+              "name": "Contratti alimentazione e salute P02.3",
+              "conclusion": "success"
+            },
+            {
+              "name": "Differenziale P02.3 e retry osservazioni",
+              "conclusion": "success"
+            },
+            {
+              "name": "Contratti demografia e migrazioni P02.4A",
+              "conclusion": "success"
+            },
+            {
+              "name": "Differenziale P02.4A e migrazioni",
+              "conclusion": "success"
+            },
+            {
+              "name": "Contratti lavoro morale e abilità P02.4B",
+              "conclusion": "success"
+            },
+            {
+              "name": "Differenziale P02.4B e retry osservazioni",
+              "conclusion": "success"
+            },
+            {
+              "name": "Contratti protezione combustibile e scorte P02.4C",
+              "conclusion": "success"
+            },
+            {
+              "name": "Differenziale P02.4C e retry osservazioni",
+              "conclusion": "success"
+            },
+            {
+              "name": "PERF-01 contratti e prova controllata 818 albe",
+              "conclusion": "success"
+            },
+            {
+              "name": "PERF-01 confine e retry IndexedDB",
+              "conclusion": "success"
+            },
+            {
+              "name": "P02.5 copertura proiezioni e identita storiche",
+              "conclusion": "success"
+            },
+            {
+              "name": "P02.5 differenziale browser e reload IndexedDB",
+              "conclusion": "success"
+            },
+            {
+              "name": "P03.2A produttori contabilità e differenziale VM",
+              "conclusion": "success"
+            },
+            {
+              "name": "P03.2A differenziale browser e retry IndexedDB",
+              "conclusion": "success"
+            },
+            {
+              "name": "P03.2B patrimonio fisico e differenziale VM",
+              "conclusion": "success"
+            },
+            {
+              "name": "P03.2B differenziale P03.2A e transazioni IndexedDB",
+              "conclusion": "success"
+            },
+            {
+              "name": "P03.3 default, manutenzione, cause e differenziale VM",
+              "conclusion": "success"
+            },
+            {
+              "name": "P03.3 direttive e transazioni IndexedDB",
+              "conclusion": "success"
+            },
+            {
+              "name": "P03.4 lettori, territorialità e differenziale VM",
+              "conclusion": "success"
+            },
+            {
+              "name": "P03.4 interfaccia, navigazione e differenziale IndexedDB",
+              "conclusion": "success"
+            },
+            {
+              "name": "P04.2 proiezioni Comunità e differenziale VM",
+              "conclusion": "success"
+            },
+            {
+              "name": "P04.2 integrazione browser mirata",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-node@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ],
+      "artifacts": [
+        {
+          "id": 16156657897,
+          "name": "p052-producers-inventory",
+          "size": 2242,
+          "digest": "sha256:da9468e1e4bff73ea4193762a4d614a53b02e05dfb07461dfb9ac0883acfb9f7",
+          "expired": false,
+          "expires_at": "2026-12-15T10:07:26Z"
+        },
+        {
+          "id": 16156501693,
+          "name": "p052-b21-staging",
+          "size": 1296320,
+          "digest": "sha256:eecdac793de8a072541fb32738456caf806e801a30b602481dbcb7b891cbfa2b",
+          "expired": false,
+          "expires_at": "2026-12-15T10:07:04Z"
+        },
+        {
+          "id": 16155264839,
+          "name": "ui01-p01-2-evidenze",
+          "size": 1389301,
+          "digest": "sha256:eca25a19a5ba0313e0bd3cf78634a5e9fb5eabb0537a937e22bd19b997db8857",
+          "expired": false,
+          "expires_at": "2026-12-15T10:17:32Z"
+        }
+      ],
+      "first": {
+        "checks": [
+          "ordinary authorization initial parity",
+          "baseline ordinary authorization committed once without discovery or memory",
+          "candidate ordinary authorization committed once without discovery or memory",
+          "ordinary authorization full state parity",
+          "ordinary failed commit preserves live raw authority RNG",
+          "ordinary emergency is single successful candidate with no memory",
+          "ordinary retry succeeds",
+          "ordinary retry canonical bytes and no new RNG draw",
+          "ordinary reload exact archive",
+          "deferred action real resolution and ordinary memory carried across clone",
+          "authoritative sync tick rejected before mutation",
+          "RAM diagnostic restores original authoritative state and RNG",
+          "no uncaught page errors in diagnostic"
+        ],
+        "observations": [
+          {
+            "kind": "authoritative-sync",
+            "rejected": true,
+            "message": "Persistenza autorevole asincrona: operazione sincrona non consentita"
+          },
+          {
+            "kind": "isolated-sync",
+            "ok": true,
+            "error": null,
+            "writes": 1,
+            "day": 11,
+            "asyncDay": 11,
+            "syncReportCount": 1,
+            "asyncReportCount": 1,
+            "syncMemories": 0,
+            "asyncMemories": 1,
+            "operationalDiffKeys": [],
+            "rngEqual": true,
+            "isolatedRawExact": true
+          }
+        ],
+        "scope": "ordinary authorization, deferred clone, authoritative sync refusal and isolated RAM diagnostic; observed RAM differences require separate evaluation, not functional certification"
+      },
+      "second": {
+        "checks": [
+          "fresh ordinary foundation continuity",
+          "baseline all five public sync entries refused before mutation",
+          "candidate all five public sync entries refused before mutation",
+          "baseline report acknowledged, historical memory and feed retained",
+          "candidate report acknowledged, historical memory and feed retained",
+          "report acknowledgement full differential",
+          "baseline discovery acknowledgement closes ledger without new memory",
+          "candidate discovery acknowledgement closes ledger without new memory",
+          "discovery acknowledgement full differential",
+          "baseline whole suspension preserves archive and cost",
+          "baseline whole resume reopens decision without acquisition",
+          "baseline whole completion consumes once and preserves archive",
+          "candidate whole suspension preserves archive and cost",
+          "candidate whole resume reopens decision without acquisition",
+          "candidate whole completion consumes once and preserves archive",
+          "whole trial full differential",
+          "baseline single suspension preserves archive and cost",
+          "baseline single completion consumes once and preserves archive",
+          "candidate single suspension preserves archive and cost",
+          "candidate single completion consumes once and preserves archive",
+          "single trial full differential",
+          "baseline real async event sandbox is isolated",
+          "candidate real async event sandbox is isolated",
+          "baseline DEV profile acquires technology without artificial memory",
+          "candidate DEV profile acquires technology without artificial memory",
+          "DEV profile full differential",
+          "baseline synthetic actual return report without narrative acquisition",
+          "candidate synthetic actual return report without narrative acquisition",
+          "synthetic return full differential",
+          "no uncaught page errors in diagnostic 02"
+        ],
+        "observations": [
+          {
+            "build": "baseline",
+            "kind": "sync-rejections",
+            "routes": {
+              "tick": {
+                "rejected": true,
+                "message": "Persistenza autorevole asincrona: operazione sincrona non consentita"
+              },
+              "advance": {
+                "rejected": true,
+                "message": "Persistenza autorevole asincrona: operazione sincrona non consentita"
+              },
+              "discovery": {
+                "rejected": true,
+                "message": "Persistenza autorevole asincrona: operazione sincrona non consentita"
+              },
+              "resume": {
+                "rejected": true,
+                "message": "Persistenza autorevole asincrona: operazione sincrona non consentita"
+              },
+              "developer": {
+                "rejected": true,
+                "message": "Persistenza autorevole asincrona: operazione sincrona non consentita"
+              }
+            }
+          },
+          {
+            "build": "candidate",
+            "kind": "sync-rejections",
+            "routes": {
+              "tick": {
+                "rejected": true,
+                "message": "Persistenza autorevole asincrona: operazione sincrona non consentita"
+              },
+              "advance": {
+                "rejected": true,
+                "message": "Persistenza autorevole asincrona: operazione sincrona non consentita"
+              },
+              "discovery": {
+                "rejected": true,
+                "message": "Persistenza autorevole asincrona: operazione sincrona non consentita"
+              },
+              "resume": {
+                "rejected": true,
+                "message": "Persistenza autorevole asincrona: operazione sincrona non consentita"
+              },
+              "developer": {
+                "rejected": true,
+                "message": "Persistenza autorevole asincrona: operazione sincrona non consentita"
+              }
+            }
+          }
+        ],
+        "scope": "authoritative sync refusals; real acknowledgements, whole/single trial, async sandbox, DEV profile and synthetic return on controlled fixtures; no natural progression or restore certification"
+      },
+      "targeted": [
+        "2026-12-08T10:03:41.7905914Z P052_B21_BUILD 286 3992786 d6eab497cb393fa8318f8fe74658672b40fcbdd9226f9524cb98006567fec563",
+        "2026-12-08T10:03:42.1260503Z P052_A_PASS {\"catalog\":99,\"decision\":46,\"chronicle\":26,\"discovery\":27,\"whitelist\":11,\"preservation\":4,\"ordinaryGroups\":4,\"conflictsRejected\":1,\"scope\":\"pure-fixture-not-runtime\"}",
+        "2026-12-08T10:03:42.7119579Z P052_B1_PASS {\"ageLimits\":[179,180,181],\"countLimit\":180,\"permanentOverCap\":220,\"legacy\":true,\"invalidSchema\":true,\"history\":true,\"conflicts\":true,\"budgetSignal\":true,\"transaction\":{\"failedWrite\":true,\"retry\":true,\"reload\":true,\"duplicateFree\":true,\"writeCount\":2,\"backend\":\"RAM async seam, canonical SaveManager\"},\"scope\":\"candidate-store-and-canonical-SaveManager-RAM-seam-not-runtime-integration\"}",
+        "2026-12-08T10:03:43.2755116Z P052_FIX03_FIXTURE_PASS {\"vm\": 8, \"browser\": 8, \"inventory\": 70, \"unreconciledCurrentVm\": [], \"negativeProbes\": true, \"exactLiteralRaw\": true, \"scope\": \"fixture contract and lexical inventory; cumulative execution separate\"}",
+        "2026-12-08T10:03:43.5898362Z P052_B24_INVENTORY_PASS {\"explicitMemoryHooks\": 18, \"directDiscoverSites\": 9, \"ownershipAnchors\": true, \"unreviewedExplicitSites\": 0, \"scope\": \"static explicit calls only; indirect paths and dynamic diagnostics remain\"}",
+        "2026-12-08T10:05:06.0801418Z P052_B21_BROWSER_PASS {\"checks\": [\"new game foundation persisted once\", \"legacy normalization no backfill\", \"portable rejects unknown schema\", \"canonical producer isolated and lazy record\", \"first preservation continuity and DEV invalidation\", \"DEV producer excluded\", \"actual registry germination setup\", \"failed real commit preserves live and authoritative raw\", \"failed candidate contains one causal memory\", \"retry succeeds\", \"retry publishes same fact once\", \"authoritative reload retains exact archive\", \"no page errors\"], \"pageErrors\": [], \"scope\": \"real browser producer and authoritative transaction, prepared prerequisites not natural progression\"}",
+        "2026-12-08T10:06:00.7557329Z NR03_SUMMARY {\"expected\": 96, \"executed\": 96, \"pass\": 79, \"fail\": 17, \"errors\": 0, \"functionalControls\": [{\"build\": \"B2.1\", \"result\": null, \"liveDiff\": {\"count\": 10, \"paths\": [\"/feed/0\", \"/feed/1\", \"/iteration\", \"/pending/eventId\", \"/pending/institutionId\", \"/social/formative/institution\", \"/social/institution\", \"/social/memory/0\", \"/social/philosophy/authority\", \"/social/philosophyScores/authority\"], \"samples\": [{\"path\": \"/feed/0\", \"before\": \"<missing>\", \"after\": {\"type\": \"dict\", \"length\": 7}}, {\"path\": \"/feed/1\", \"before\": \"<missing>\", \"after\": {\"type\": \"dict\", \"length\": 7}}, {\"path\": \"/iteration\", \"before\": 0, \"after\": 2}, {\"path\": \"/pending/eventId\", \"before\": \"first-voice\", \"after\": \"institution-selection\"}, {\"path\": \"/pending/institutionId\", \"before\": \"<missing>\", \"after\": \"chief\"}, {\"path\": \"/social/formative/institution\", \"before\": false, \"after\": true}, {\"path\": \"/social/institution\", \"before\": null, \"after\": {\"type\": \"dict\", \"length\": 13}}, {\"path\": \"/social/memory/0\", \"before\": \"<missing>\", \"after\": {\"type\": \"dict\", \"length\": 3}}, {\"path\": \"/social/philosophy/authority\", \"before\": null, \"after\": \"accentrato\"}, {\"path\": \"/social/philosophyScores/authority\", \"before\": 0, \"after\": 3}]}, \"rawChanged\": true, \"authorityExact\": true, \"liveExact\": true, \"institution\": \"chief\", \"pending\": \"institution-selection\", \"pass\": true}, {\"build\": \"B2.2\", \"result\": null, \"liveDiff\": {\"count\": 12, \"paths\": [\"/feed/0\", \"/feed/1\", \"/iteration\", \"/narrativeMemories/asOfDay\", \"/narrativeMemories/fundamental/0\", \"/pending/eventId\", \"/pending/institutionId\", \"/social/formative/institution\", \"/social/institution\", \"/social/memory/0\", \"/social/philosophy/authority\", \"/social/philosophyScores/authority\"], \"samples\": [{\"path\": \"/feed/0\", \"before\": \"<missing>\", \"after\": {\"type\": \"dict\", \"length\": 7}}, {\"path\": \"/feed/1\", \"before\": \"<missing>\", \"after\": {\"type\": \"dict\", \"length\": 7}}, {\"path\": \"/iteration\", \"before\": 0, \"after\": 2}, {\"path\": \"/narrativeMemories/asOfDay\", \"before\": 1, \"after\": 12}, {\"path\": \"/narrativeMemories/fundamental/0\", \"before\": \"<missing>\", \"after\": {\"type\": \"dict\", \"length\": 13}}, {\"path\": \"/pending/eventId\", \"before\": \"first-voice\", \"after\": \"institution-selection\"}, {\"path\": \"/pending/institutionId\", \"before\": \"<missing>\", \"after\": \"chief\"}, {\"path\": \"/social/formative/institution\", \"before\": false, \"after\": true}, {\"path\": \"/social/institution\", \"before\": null, \"after\": {\"type\": \"dict\", \"length\": 13}}, {\"path\": \"/social/memory/0\", \"before\": \"<missing>\", \"after\": {\"type\": \"dict\", \"length\": 3}}, {\"path\": \"/social/philosophy/authority\", \"before\": null, \"after\": \"accentrato\"}, {\"path\": \"/social/philosophyScores/authority\", \"before\": 0, \"after\": 3}]}, \"rawChanged\": true, \"authorityExact\": true, \"liveExact\": true, \"institution\": \"chief\", \"pending\": \"institution-selection\", \"pass\": true}], \"pageErrors\": []}",
+        "2026-12-08T10:06:00.7565975Z NR04_PURITY_PASS baseline 31/48 (17 historic negatives), candidate 48/48, 96/96 candidate invocations",
+        "2026-12-08T10:06:26.8144304Z NR06_FINAL_ALIGN_PASS {\"builds\": 2, \"retry\": \"exact canonical prepared bytes\", \"legacy\": \"exact full-state migration\", \"registry\": \"pending and ledger exact\", \"runtimeChanges\": false}",
+        "2026-12-08T10:06:26.8854312Z P052_B22_BROWSER_PASS {\"checks\": [\"legacy prepared fixture\", \"candidate identical initial fixture\", \"installed worlds and regional definitions identical\", \"successful native differential identical complete register\", \"first-voice classified chief\", \"first-voice chief installed worlds coherent\", \"first-voice chief live/raw/RNG parity\", \"first-voice chief archive equals authoritative raw\", \"native consecutive decision preserved\", \"institution-selection classified forza\", \"institution-selection forza installed worlds coherent\", \"institution-selection forza live/raw/RNG parity\", \"institution-selection forza archive equals authoritative raw\", \"first-pact classified sostegno_giovani\", \"first-pact sostegno_giovani installed worlds coherent\", \"first-pact sostegno_giovani live/raw/RNG parity\", \"first-pact sostegno_giovani archive equals authoritative raw\", \"first food right really applied\", \"beyond-visible classified spiriti\", \"beyond-visible spiriti installed worlds coherent\", \"beyond-visible spiriti live/raw/RNG parity\", \"beyond-visible spiriti archive equals authoritative raw\", \"one-and-many classified reciprocita\", \"one-and-many reciprocita installed worlds coherent\", \"one-and-many reciprocita live/raw/RNG parity\", \"one-and-many reciprocita archive equals authoritative raw\", \"hunter precedence remains canonical\", \"the-way-of-force classified misura\", \"the-way-of-force misura installed worlds coherent\", \"the-way-of-force misura live/raw/RNG parity\", \"the-way-of-force misura archive equals authoritative raw\", \"beyond-our-borders classified prudenza\", \"beyond-our-borders prudenza installed worlds coherent\", \"beyond-our-borders prudenza live/raw/RNG parity\", \"beyond-our-borders prudenza archive equals authoritative raw\", \"weight-of-traditions classified custodire\", \"weight-of-traditions custodire installed worlds coherent\", \"weight-of-traditions custodire live/raw/RNG parity\", \"weight-of-traditions custodire archive equals authoritative raw\", \"native repeated no-op does not add memory\", \"registry alias rejects existing institution without duplicate\", \"actual registry institution success\", \"native and registry same semantic identity and story\", \"registry real primo-patto\", \"registry real origine-sacro\", \"registry real primo-rito\", \"registry real uno-molti\", \"registry archive exact raw\", \"symbolic belief thematic only\", \"open first pact not permanent\", \"open collective choice not permanent\", \"native missing context cannot attest effect\", \"DEV native decision excluded\", \"rollback baseline and candidate identical prepared states and worlds\", \"historical rollback impurity reproduced\", \"candidate presentation before native rollback is pure\", \"failed native save leaves live and authoritative raw unchanged\", \"failed native write actually attempted once and recovery matches attempted bytes\", \"failed native write preserves actual IndexedDB bytes and RNG\", \"failed native candidate contains institution and one memory\", \"NR06 diagnostic acquired both builds without errors\", \"NR06 retry preparation probes acquired both builds\", \"NR06 actual retry matches canonical preparation\", \"NR06 retry diff confined to speed and metrics\", \"NR06 preparation is isolated and idempotent\", \"NR06 preparation and retry preserve RNG\", \"NR06 actual registry pending survives reload on both builds\", \"retry native decision succeeds\", \"retry publishes exact staged archive once\", \"B2.1 FINAL ALIGN exact prepared retry bytes\", \"B2.1 FINAL ALIGN only canonical metric row added\", \"B2.1 FINAL ALIGN next decision preserved by retry\", \"B2.1 FINAL ALIGN exact legacy migration at reload\", \"B2.1 FINAL ALIGN legacy settle without arbitrary effect\", \"B2.2 FINAL ALIGN exact prepared retry bytes\", \"B2.2 FINAL ALIGN only canonical metric row added\", \"B2.2 FINAL ALIGN next decision preserved by retry\", \"B2.2 FINAL ALIGN exact legacy migration at reload\", \"B2.2 FINAL ALIGN legacy settle without arbitrary effect\", \"native IndexedDB reload world coherent\", \"native IndexedDB reload preserves exact history and historical pending\", \"B2.1 FINAL ALIGN registry full-state reload boundary\", \"B2.2 FINAL ALIGN registry full-state reload boundary\", \"no page errors\"], \"pageErrors\": [], \"scope\": \"actual native and registry controllers, prepared legacy pending, B2.1 baseline parity, authoritative retry/reload; not natural trigger reachability\"}",
+        "2026-12-08T10:06:40.0764544Z P052_B23D_THEMATIC_PASS {\"scenarios\": 6, \"rollback\": true, \"retry\": true, \"reload\": true, \"checks\": [\"THEMATIC immediate identical prepared state\", \"THEMATIC immediate real outcome and zero narrative memories\", \"THEMATIC immediate exact full live raw authority RNG parity\", \"THEMATIC queued identical prepared state\", \"THEMATIC queued real outcome and zero narrative memories\", \"THEMATIC queued exact full live raw authority RNG parity\", \"THEMATIC legacy identical prepared state\", \"THEMATIC legacy real outcome and zero narrative memories\", \"THEMATIC legacy exact full live raw authority RNG parity\", \"THEMATIC reunion identical prepared state\", \"THEMATIC reunion real outcome and zero narrative memories\", \"THEMATIC reunion exact full live raw authority RNG parity\", \"THEMATIC reunion-lost identical prepared state\", \"THEMATIC reunion-lost real outcome and zero narrative memories\", \"THEMATIC reunion-lost exact full live raw authority RNG parity\", \"THEMATIC carrier identical prepared state\", \"THEMATIC carrier real outcome and zero narrative memories\", \"THEMATIC carrier exact full live raw authority RNG parity\", \"THEMATIC failed tick live raw authority RNG exact\", \"THEMATIC exact emergency and zero memories\", \"THEMATIC retry succeeds\", \"THEMATIC retry exact and no RNG draw\", \"THEMATIC reload exact archive\"]}",
+        "2026-12-08T10:06:44.8427345Z PASS B24 ordinary authorization initial parity",
+        "2026-12-08T10:06:44.9752550Z PASS B24 baseline ordinary authorization committed once without discovery or memory",
+        "2026-12-08T10:06:45.1125319Z PASS B24 candidate ordinary authorization committed once without discovery or memory",
+        "2026-12-08T10:06:45.1126454Z PASS B24 ordinary authorization full state parity",
+        "2026-12-08T10:06:45.5361593Z PASS B24 ordinary failed commit preserves live raw authority RNG",
+        "2026-12-08T10:06:45.5473690Z PASS B24 ordinary emergency is single successful candidate with no memory",
+        "2026-12-08T10:06:45.6152903Z PASS B24 ordinary retry succeeds",
+        "2026-12-08T10:06:45.6604136Z PASS B24 ordinary retry canonical bytes and no new RNG draw",
+        "2026-12-08T10:06:46.2876262Z PASS B24 ordinary reload exact archive",
+        "2026-12-08T10:06:47.0516288Z PASS B24 deferred action real resolution and ordinary memory carried across clone",
+        "2026-12-08T10:06:47.4097527Z PASS B24 authoritative sync tick rejected before mutation",
+        "2026-12-08T10:06:47.4116865Z P052_B24_TRANSACTION_OBSERVATION {\"kind\": \"authoritative-sync\", \"rejected\": true, \"message\": \"Persistenza autorevole asincrona: operazione sincrona non consentita\"}",
+        "2026-12-08T10:06:47.5196327Z PASS B24 RAM diagnostic restores original authoritative state and RNG",
+        "2026-12-08T10:06:47.5306933Z P052_B24_TRANSACTION_OBSERVATION {\"kind\": \"isolated-sync\", \"ok\": true, \"error\": null, \"writes\": 1, \"day\": 11, \"asyncDay\": 11, \"syncReportCount\": 1, \"asyncReportCount\": 1, \"syncMemories\": 0, \"asyncMemories\": 1, \"operationalDiffKeys\": [], \"rngEqual\": true, \"isolatedRawExact\": true}",
+        "2026-12-08T10:06:47.5326193Z PASS B24 no uncaught page errors in diagnostic",
+        "2026-12-08T10:06:47.5370740Z P052_B24_TRANSACTION_DIAGNOSTIC_PASS {\"checks\": [\"ordinary authorization initial parity\", \"baseline ordinary authorization committed once without discovery or memory\", \"candidate ordinary authorization committed once without discovery or memory\", \"ordinary authorization full state parity\", \"ordinary failed commit preserves live raw authority RNG\", \"ordinary emergency is single successful candidate with no memory\", \"ordinary retry succeeds\", \"ordinary retry canonical bytes and no new RNG draw\", \"ordinary reload exact archive\", \"deferred action real resolution and ordinary memory carried across clone\", \"authoritative sync tick rejected before mutation\", \"RAM diagnostic restores original authoritative state and RNG\", \"no uncaught page errors in diagnostic\"], \"observations\": [{\"kind\": \"authoritative-sync\", \"rejected\": true, \"message\": \"Persistenza autorevole asincrona: operazione sincrona non consentita\"}, {\"kind\": \"isolated-sync\", \"ok\": true, \"error\": null, \"writes\": 1, \"day\": 11, \"asyncDay\": 11, \"syncReportCount\": 1, \"asyncReportCount\": 1, \"syncMemories\": 0, \"asyncMemories\": 1, \"operationalDiffKeys\": [], \"rngEqual\": true, \"isolatedRawExact\": true}], \"scope\": \"ordinary authorization, deferred clone, authoritative sync refusal and isolated RAM diagnostic; observed RAM differences require separate evaluation, not functional certification\"}",
+        "2026-12-08T10:06:49.8896038Z PASS B24D2 fresh ordinary foundation continuity",
+        "2026-12-08T10:06:50.4111438Z PASS B24D2 baseline all five public sync entries refused before mutation",
+        "2026-12-08T10:06:50.9086281Z PASS B24D2 candidate all five public sync entries refused before mutation",
+        "2026-12-08T10:06:51.6716250Z PASS B24D2 baseline report acknowledged, historical memory and feed retained",
+        "2026-12-08T10:06:52.3736443Z PASS B24D2 candidate report acknowledged, historical memory and feed retained",
+        "2026-12-08T10:06:52.3755709Z PASS B24D2 report acknowledgement full differential",
+        "2026-12-08T10:06:53.2556496Z PASS B24D2 baseline discovery acknowledgement closes ledger without new memory",
+        "2026-12-08T10:06:54.1126093Z PASS B24D2 candidate discovery acknowledgement closes ledger without new memory",
+        "2026-12-08T10:06:54.1126979Z PASS B24D2 discovery acknowledgement full differential",
+        "2026-12-08T10:06:54.8126053Z PASS B24D2 baseline whole suspension preserves archive and cost",
+        "2026-12-08T10:06:54.9176317Z PASS B24D2 baseline whole resume reopens decision without acquisition",
+        "2026-12-08T10:06:55.0407214Z PASS B24D2 baseline whole completion consumes once and preserves archive",
+        "2026-12-08T10:06:55.8034170Z PASS B24D2 candidate whole suspension preserves archive and cost",
+        "2026-12-08T10:06:55.9077530Z PASS B24D2 candidate whole resume reopens decision without acquisition",
+        "2026-12-08T10:06:56.0396349Z PASS B24D2 candidate whole completion consumes once and preserves archive",
+        "2026-12-08T10:06:56.0415597Z PASS B24D2 whole trial full differential",
+        "2026-12-08T10:06:56.7826218Z PASS B24D2 baseline single suspension preserves archive and cost",
+        "2026-12-08T10:06:57.0029973Z PASS B24D2 baseline single completion consumes once and preserves archive",
+        "2026-12-08T10:06:57.7466520Z PASS B24D2 candidate single suspension preserves archive and cost",
+        "2026-12-08T10:06:58.0176127Z PASS B24D2 candidate single completion consumes once and preserves archive",
+        "2026-12-08T10:06:58.0192826Z PASS B24D2 single trial full differential",
+        "2026-12-08T10:06:58.1826371Z PASS B24D2 baseline real async event sandbox is isolated",
+        "2026-12-08T10:06:58.3467923Z PASS B24D2 candidate real async event sandbox is isolated",
+        "2026-12-08T10:06:59.9480472Z PASS B24D2 baseline DEV profile acquires technology without artificial memory",
+        "2026-12-08T10:07:01.5496295Z PASS B24D2 candidate DEV profile acquires technology without artificial memory",
+        "2026-12-08T10:07:01.5515712Z PASS B24D2 DEV profile full differential",
+        "2026-12-08T10:07:02.1852399Z PASS B24D2 baseline synthetic actual return report without narrative acquisition",
+        "2026-12-08T10:07:02.8059694Z PASS B24D2 candidate synthetic actual return report without narrative acquisition",
+        "2026-12-08T10:07:02.8074444Z PASS B24D2 synthetic return full differential",
+        "2026-12-08T10:07:02.8085927Z PASS B24D2 no uncaught page errors in diagnostic 02",
+        "2026-12-08T10:07:02.8114396Z P052_B24_TRANSACTION_DIAGNOSTIC02_PASS {\"checks\": [\"fresh ordinary foundation continuity\", \"baseline all five public sync entries refused before mutation\", \"candidate all five public sync entries refused before mutation\", \"baseline report acknowledged, historical memory and feed retained\", \"candidate report acknowledged, historical memory and feed retained\", \"report acknowledgement full differential\", \"baseline discovery acknowledgement closes ledger without new memory\", \"candidate discovery acknowledgement closes ledger without new memory\", \"discovery acknowledgement full differential\", \"baseline whole suspension preserves archive and cost\", \"baseline whole resume reopens decision without acquisition\", \"baseline whole completion consumes once and preserves archive\", \"candidate whole suspension preserves archive and cost\", \"candidate whole resume reopens decision without acquisition\", \"candidate whole completion consumes once and preserves archive\", \"whole trial full differential\", \"baseline single suspension preserves archive and cost\", \"baseline single completion consumes once and preserves archive\", \"candidate single suspension preserves archive and cost\", \"candidate single completion consumes once and preserves archive\", \"single trial full differential\", \"baseline real async event sandbox is isolated\", \"candidate real async event sandbox is isolated\", \"baseline DEV profile acquires technology without artificial memory\", \"candidate DEV profile acquires technology without artificial memory\", \"DEV profile full differential\", \"baseline synthetic actual return report without narrative acquisition\", \"candidate synthetic actual return report without narrative acquisition\", \"synthetic return full differential\", \"no uncaught page errors in diagnostic 02\"], \"observations\": [{\"build\": \"baseline\", \"kind\": \"sync-rejections\", \"routes\": {\"tick\": {\"rejected\": true, \"message\": \"Persistenza autorevole asincrona: operazione sincrona non consentita\"}, \"advance\": {\"rejected\": true, \"message\": \"Persistenza autorevole asincrona: operazione sincrona non consentita\"}, \"discovery\": {\"rejected\": true, \"message\": \"Persistenza autorevole asincrona: operazione sincrona non consentita\"}, \"resume\": {\"rejected\": true, \"message\": \"Persistenza autorevole asincrona: operazione sincrona non consentita\"}, \"developer\": {\"rejected\": true, \"message\": \"Persistenza autorevole asincrona: operazione sincrona non consentita\"}}}, {\"build\": \"candidate\", \"kind\": \"sync-rejections\", \"routes\": {\"tick\": {\"rejected\": true, \"message\": \"Persistenza autorevole asincrona: operazione sincrona non consentita\"}, \"advance\": {\"rejected\": true, \"message\": \"Persistenza autorevole asincrona: operazione sincrona non consentita\"}, \"discovery\": {\"rejected\": true, \"message\": \"Persistenza autorevole asincrona: operazione sincrona non consentita\"}, \"resume\": {\"rejected\": true, \"message\": \"Persistenza autorevole asincrona: operazione sincrona non consentita\"}, \"developer\": {\"rejected\": true, \"message\": \"Persistenza autorevole asincrona: operazione sincrona non consentita\"}}}], \"scope\": \"authoritative sync refusals; real acknowledgements, whole/single trial, async sandbox, DEV profile and synthetic return on controlled fixtures; no natural progression or restore certification\"}",
+        "2026-12-08T10:07:02.9663935Z P052_B23A_BROWSER_PASS {\"checks\": [\"actual ordinary departure no new memory\", \"departure authoritative exact\", \"new-name identical initial live/raw/authority/RNG\", \"new-name actual expedition resolved with report and feed\", \"new-name differential all operational fields and RNG\", \"new-name expected memory count\", \"new-name all other archive fields exact\", \"actual report fact identity, date and known name\", \"known identical initial live/raw/authority/RNG\", \"known actual expedition resolved with report and feed\", \"known differential all operational fields and RNG\", \"known expected memory count\", \"known all other archive fields exact\", \"baseline canonical loss fixture persisted with exact causal ledger\", \"candidate canonical loss fixture persisted with exact causal ledger\", \"identical canonical loss preparation\", \"lost identical initial live/raw/authority/RNG\", \"lost actual expedition resolved with report and feed\", \"lost differential all operational fields and RNG\", \"baseline lost expedition canonically reconciled without unknown deaths\", \"candidate lost expedition canonically reconciled without unknown deaths\", \"lost expected memory count\", \"lost all other archive fields exact\", \"dev identical initial live/raw/authority/RNG\", \"dev actual expedition resolved with report and feed\", \"dev differential all operational fields and RNG\", \"dev expected memory count\", \"dev all other archive fields exact\", \"two actual returns same dawn one new fact\", \"simultaneous return differential\", \"THEMATIC immediate identical prepared state\", \"THEMATIC immediate real outcome and zero narrative memories\", \"THEMATIC immediate exact full live raw authority RNG parity\", \"THEMATIC queued identical prepared state\", \"THEMATIC queued real outcome and zero narrative memories\", \"THEMATIC queued exact full live raw authority RNG parity\", \"THEMATIC legacy identical prepared state\", \"THEMATIC legacy real outcome and zero narrative memories\", \"THEMATIC legacy exact full live raw authority RNG parity\", \"THEMATIC reunion identical prepared state\", \"THEMATIC reunion real outcome and zero narrative memories\", \"THEMATIC reunion exact full live raw authority RNG parity\", \"THEMATIC reunion-lost identical prepared state\", \"THEMATIC reunion-lost real outcome and zero narrative memories\", \"THEMATIC reunion-lost exact full live raw authority RNG parity\", \"THEMATIC carrier identical prepared state\", \"THEMATIC carrier real outcome and zero narrative memories\", \"THEMATIC carrier exact full live raw authority RNG parity\", \"THEMATIC failed tick live raw authority RNG exact\", \"THEMATIC exact emergency and zero memories\", \"THEMATIC retry succeeds\", \"THEMATIC retry exact and no RNG draw\", \"THEMATIC reload exact archive\", \"baseline failed authoritative tick preserves full live/raw/authority\", \"baseline retry succeeds\", \"baseline retry exact candidate and no new draw\", \"baseline reload exact archive\", \"candidate failed authoritative tick preserves full live/raw/authority\", \"failed candidate contains exact successful memory and operational state\", \"candidate retry succeeds\", \"candidate retry exact candidate and no new draw\", \"candidate reload exact archive\", \"failed tick RNG exact in both builds\", \"no uncaught page errors\"], \"pageErrors\": [], \"scope\": \"actual ordinary and special return producers, controlled last-step and legacy fixtures, tickAsync; not natural campaign or sync compatibility\"}",
+        "2026-12-08T10:07:03.7972541Z P052_B21_DIST_UNCHANGED: build gia versionata",
+        "2026-12-08T10:07:04.0380232Z P052_B22_PUBLISHED_SHA=771379543640299cfeab84090df740e617433a52"
+      ],
+      "classifier": [
+        "2026-12-08T10:07:22.5322261Z   EXPECTED_SHA: 771379543640299cfeab84090df740e617433a52",
+        "2026-12-08T10:07:26.2212700Z P052_A_PASS {\"catalog\":99,\"decision\":46,\"chronicle\":26,\"discovery\":27,\"whitelist\":11,\"preservation\":4,\"ordinaryGroups\":4,\"conflictsRejected\":1,\"scope\":\"pure-fixture-not-runtime\"}",
+        "2026-12-08T10:07:26.3409272Z P052_PRODUCERS_PASS {\"technologyTransitions\":18,\"careRows\":2,\"ledgerRefusal\":true,\"sourceParts\":286,\"lexicalTotals\":{\"note\":146,\"technologyDiscover\":9,\"announce\":143,\"expLog\":26,\"queueInformation\":2,\"feedWrite\":9,\"movementNotice\":4},\"scope\":\"canonical-functions-isolated-not-live-commit\"}",
+        "2026-12-08T10:07:27.5825126Z P052_RESIDUAL_PASS {\"socialPolicies\":9,\"riteChoices\":4,\"territorialCases\":7,\"nativeIdentity\":true,\"atlasScoped\":true,\"expeditionReportLink\":true,\"initialMode\":true,\"conflictQuarantine\":true,\"scope\":\"canonical-function-probes-and-fixtures-not-live-commit\"}",
+        "2026-12-08T10:07:27.6548310Z P052_FINAL_RECONCILIATION_PASS {\"seasonBoundary\":true,\"huntRecovery\":true,\"germination\":true,\"saltAcquisition\":true,\"deferredReferences\":true,\"demographyKinds\":2,\"repairCapacity\":true,\"semanticRows\":279,\"lexicalOccurrences\":339,\"scope\":\"isolated-producer-probes-and-source-dispositions-not-live-commit\"}",
+        "2026-12-08T10:07:27.7686099Z PASS 286 3992786 d6eab497cb393fa8318f8fe74658672b40fcbdd9226f9524cb98006567fec563",
+        "2026-12-08T10:07:30.3550354Z PASS 285 3912388 1049381876dd2767514c4da4f0017a59808b92c008ba489ed28ee4bf4af6d8d2",
+        "2026-12-08T10:07:30.3831578Z P052_A_BASE_PASS 1049381876dd2767514c4da4f0017a59808b92c008ba489ed28ee4bf4af6d8d2"
+      ],
+      "cumulative": [
+        "2026-12-08T10:07:44.9366326Z   EXPECTED_SHA: 771379543640299cfeab84090df740e617433a52",
+        "2026-12-08T10:07:48.0559469Z   \"drift_errors\": [],",
+        "2026-12-08T10:07:48.0560450Z   \"scan_errors\": [],",
+        "2026-12-08T10:07:48.0568280Z   \"python_syntax_errors\": [],",
+        "2026-12-08T10:07:48.0582670Z Unresolved command fragments: 0",
+        "2026-12-08T10:07:48.1759288Z PASS 286 3992786 d6eab497cb393fa8318f8fe74658672b40fcbdd9226f9524cb98006567fec563",
+        "2026-12-08T10:07:49.1611764Z PASS 286 3992786 d6eab497cb393fa8318f8fe74658672b40fcbdd9226f9524cb98006567fec563",
+        "2026-12-08T10:07:49.3496353Z PASS 286 3992831 9ce55cb0fc642c557d976008ff287c196dce3d2ace95f2622b4201b64a8f4806",
+        "2026-12-08T10:13:54.2917342Z PERF01_VM_PASS 8 {\"baseline\":[{\"day\":10,\"pop\":40,\"rawBytes\":405601,\"registerBytes\":{\"samples\":2,\"nutritionHealth\":4497,\"workLife\":28846,\"protectionStock\":37249,\"demography\":2147},\"stringifyMs\":2.0018630000000486,\"parseMs\":2.1537050000000364,\"cloneMs\":5.379964800000062,\"days\":{\"workLife\":9,\"protectionStock\":9,\"demography\":9},\"nutritionDays\":9,\"projectedHash\":\"4b5423b050d63d76d3bf865c9937581424cdb95bb09d4b7fdd0a3727886aafc0\",\"producerMs\":719.7746510000005},{\"day\":100,\"pop\":40,\"rawBytes\":1156278,\"registerBytes\":{\"samples\":2,\"nutritionHealth\":49228,\"workLife\":322289,\"protectionStock\":409707,\"demography\":23478},\"stringifyMs\":6.233969599999909,\"parseMs\":6.736587599999984,\"cloneMs\":13.197828599999957,\"days\":{\"workLife\":99,\"protectionStock\":99,\"demography\":99},\"nutritionDays\":99,\"projectedHash\":\"2658eabd0942aef2d53c7a3ab3f0ec9cf70795d0f2cae817dc03c4c7280c6a00\",\"producerMs\":5927.351196999999},{\"day\":250,\"pop\":39,\"rawBytes\":2382320,\"registerBytes\":{\"samples\":2,\"nutritionHealth\":124488,\"workLife\":815929,\"protectionStock\":1028165,\"demography\":59178},\"stringifyMs\":17.398277399998914,\"parseMs\":13.787518599999022,\"cloneMs\":37.495046999999616,\"days\":{\"workLife\":249,\"protectionStock\":249,\"demography\":249},\"nutritionDays\":249,\"projectedHash\":\"2b024fc80ccfcfacc148f45b9b78d90f4eb02bbd7b19cff6a3897384f59ca6a7\",\"producerMs\":12205.031984999972},{\"day\":360,\"pop\":38,\"rawBytes\":3299684,\"registerBytes\":{\"samples\":2,\"nutritionHealth\":187966,\"workLife\":1183600,\"protectionStock\":1482417,\"demography\":85358},\"stringifyMs\":22.15996920000034,\"parseMs\":19.104874600000038,\"cloneMs\":47.378535600000035,\"days\":{\"workLife\":359,\"protectionStock\":359,\"demography\":359},\"nutritionDays\":359,\"projectedHash\":\"dd47d6482c623a5b754e42cf6198fc7584c46bea6f78f6a43b7a5bd38cb20d43\",\"producerMs\":7331.929875999995},{\"day\":361,\"pop\":38,\"rawBytes\":3307766,\"registerBytes\":{\"samples\":2,\"nutritionHealth\":188465,\"workLife\":1186845,\"protectionStock\":1486555,\"demography\":85596},\"stringifyMs\":21.05128759999934,\"parseMs\":19.25626679999841,\"cloneMs\":47.502214799999635,\"days\":{\"workLife\":360,\"protectionStock\":360,\"demography\":360},\"nutritionDays\":360,\"projectedHash\":\"eb4b5cafbf52156989e21a8db594f137b304d06a96fd82d97f254e59473a2b0a\",\"producerMs\":64.63191700000243},{\"day\":500,\"pop\":39,\"rawBytes\":4407493,\"registerBytes\":{\"samples\":2,\"nutritionHealth\":257827,\"workLife\":1641425,\"protectionStock\":2029557,\"demography\":118678},\"stringifyMs\":32.80491899999906,\"parseMs\":27.763860600000772,\"cloneMs\":69.14954840000136,\"days\":{\"workLife\":499,\"protectionStock\":499,\"demography\":499},\"nutritionDays\":499,\"projectedHash\":\"05cbf95039a196b7396a2c746b28418f172bd96718dc313f43bd541fbc6468bb\",\"producerMs\":9171.793919999986},{\"day\":818,\"pop\":39,\"rawBytes\":6914191,\"registerBytes\":{\"samples\":2,\"nutritionHealth\":427235,\"workLife\":2682258,\"protectionStock\":3239040,\"demography\":194362},\"stringifyMs\":46.11735860000044,\"parseMs\":44.27284999999974,\"cloneMs\":105.6275861999995,\"days\":{\"workLife\":817,\"protectionStock\":817,\"demography\":817},\"nutritionDays\":817,\"projectedHash\":\"b4b4ace5b1631a40b1658f9cc3b8cfa613a53a51d87d664ba5b4a66673a11d1e\",\"producerMs\":20916.61765700009}],\"candidate\":[{\"day\":10,\"pop\":40,\"rawBytes\":411913,\"registerBytes\":{\"samples\":2,\"protectionStock\":42670,\"nutritionHealth\":4497,\"workLife\":28846,\"demography\":2147},\"stringifyMs\":1.8698371999998926,\"parseMs\":2.42480099999957,\"cloneMs\":5.175305600000138,\"days\":{\"workLife\":9,\"protectionStock\":9,\"demography\":9},\"nutritionDays\":9,\"projectedHash\":\"4b5423b050d63d76d3bf865c9937581424cdb95bb09d4b7fdd0a3727886aafc0\",\"producerMs\":694.4965770000053},{\"day\":100,\"pop\":40,\"rawBytes\":1216833,\"registerBytes\":{\"samples\":2,\"protectionStock\":469371,\"nutritionHealth\":49228,\"workLife\":322289,\"demography\":23478},\"stringifyMs\":6.474138200000743,\"parseMs\":7.214256599993678,\"cloneMs\":14.793336000002455,\"days\":{\"workLife\":99,\"protectionStock\":99,\"demography\":99},\"nutritionDays\":99,\"projectedHash\":\"2658eabd0942aef2d53c7a3ab3f0ec9cf70795d0f2cae817dc03c4c7280c6a00\",\"producerMs\":5971.867147000048},{\"day\":250,\"pop\":39,\"rawBytes\":2534651,\"registerBytes\":{\"samples\":2,\"protectionStock\":1179606,\"nutritionHealth\":124488,\"workLife\":815929,\"demography\":59178},\"stringifyMs\":15.528982399997767,\"parseMs\":14.718830400001025,\"cloneMs\":30.66426620000275,\"days\":{\"workLife\":249,\"protectionStock\":249,\"demography\":249},\"nutritionDays\":249,\"projectedHash\":\"2b024fc80ccfcfacc148f45b9b78d90f4eb02bbd7b19cff6a3897384f59ca6a7\",\"producerMs\":9965.618468999935},{\"day\":360,\"pop\":38,\"rawBytes\":3519452,\"registerBytes\":{\"samples\":2,\"protectionStock\":1701294,\"nutritionHealth\":187966,\"workLife\":1183600,\"demography\":85358},\"stringifyMs\":21.156660999997985,\"parseMs\":20.375791400001617,\"cloneMs\":51.36214199999813,\"days\":{\"workLife\":359,\"protectionStock\":359,\"demography\":359},\"nutritionDays\":359,\"projectedHash\":\"dd47d6482c623a5b754e42cf6198fc7584c46bea6f78f6a43b7a5bd38cb20d43\",\"producerMs\":7425.253577999974},{\"day\":361,\"pop\":38,\"rawBytes\":3528137,\"registerBytes\":{\"samples\":2,\"protectionStock\":1706035,\"nutritionHealth\":188465,\"workLife\":1186845,\"demography\":85596},\"stringifyMs\":20.776583799996295,\"parseMs\":20.507286799995928,\"cloneMs\":59.36794780000055,\"days\":{\"workLife\":360,\"protectionStock\":360,\"demography\":360},\"nutritionDays\":360,\"projectedHash\":\"eb4b5cafbf52156989e21a8db594f137b304d06a96fd82d97f254e59473a2b0a\",\"producerMs\":73.40241100000276},{\"day\":500,\"pop\":39,\"rawBytes\":3498648,\"registerBytes\":{\"samples\":2,\"protectionStock\":1676113,\"nutritionHealth\":188711,\"workLife\":1187225,\"demography\":85702},\"stringifyMs\":23.587709200003882,\"parseMs\":20.455540800001472,\"cloneMs\":49.60884620000142,\"days\":{\"workLife\":360,\"protectionStock\":360,\"demography\":360},\"nutritionDays\":360,\"projectedHash\":\"05cbf95039a196b7396a2c746b28418f172bd96718dc313f43bd541fbc6468bb\",\"producerMs\":9340.84695999985},{\"day\":818,\"pop\":39,\"rawBytes\":3415184,\"registerBytes\":{\"samples\":2,\"protectionStock\":1589422,\"nutritionHealth\":190399,\"workLife\":1177473,\"demography\":85702},\"stringifyMs\":22.0450359999988,\"parseMs\":19.61424920000136,\"cloneMs\":50.04502860000357,\"days\":{\"workLife\":360,\"protectionStock\":360,\"demography\":360},\"nutritionDays\":360,\"projectedHash\":\"b4b4ace5b1631a40b1658f9cc3b8cfa613a53a51d87d664ba5b4a66673a11d1e\",\"producerMs\":21182.898257999943}]}",
+        "2026-12-08T10:16:25.1479652Z P04_5_POLISH02_VM_PASS 15 TOTAL 184",
+        "2026-12-08T10:17:31.9097871Z P04_2_SMOKE_PASS 157",
+        "2026-12-08T10:17:34.2344108Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+      ]
+    }
+  ]
+}

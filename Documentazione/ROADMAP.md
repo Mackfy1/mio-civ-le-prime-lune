@@ -1,5 +1,7 @@
 # Roadmap operativa — Mio Civ — Le Prime Lune
 
+**P05.2-B2.4-B — CERTIFICATION-01, 8 dicembre 2026.** TRANSACTION-01 DIAGNOSTIC-01/02 PASS (13+30), 204/204 browser nell'ultimo run [48035682160](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/48035682160), 78/78 step sullo SHA 771379543640299cfeab84090df740e617433a52; dist invariato. D06 definitivo: sync mutante IndexedDB vietato, RAM sync senza requisito di parità narrativa. [Certificazione](../docs/audit/UI-01-P05-2-B2-4-B-CERTIFICAZIONE.md). R02/R03 chiuse nel perimetro verificato, R04/R08 parziali, C RESTORE-01 avvio, D GATE-01 successivo. Main invariato.
+
 **P05.2-B2.4-A — CERTIFICATION-01, 8 dicembre 2026.** INVENTORY-01/FIX-01 PASS, R01 chiusa nel perimetro lessicale/statico (286 parti, 224 riferimenti, 18 hook e 9 discover, delta zero, due negativi DEV). [Workflow 48024263785](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/48024263785) 18/18 + 16/16 + 44/44 step sullo SHA 0093a6885835da3ddb5b3c8a30b19f04a8e1cda5; dist invariato. [Certificazione](../docs/audit/UI-01-P05-2-B2-4-A-CERTIFICAZIONE.md). Promozione autorizzata. B2.4-B TRANSACTION-01 avvio diagnostico RISK-01/02, nessuna modifica funzionale prima di evidenza. C RESTORE-01 e D GATE-01 successivi. Main invariato.
 
 **P05.2-B2.4 — INVENTORY-01, 8 dicembre 2026.** Approvati ordine A/B/C/D e matrice R01–R09. [Inventario](../docs/audit/UI-01-P05-2-B2-4-INVENTORY-01.md): ricognizione statica e gate diagnostico su ramo tecnico; R01 in verifica, nessuna modifica funzionale, TRANSACTION-01 non avviato. Main invariato.
