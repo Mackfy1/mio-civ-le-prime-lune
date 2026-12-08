@@ -422,6 +422,169 @@ with sync_playwright() as pw:
     diagnostic('no uncaught page errors in diagnostic',not errors)
     print('P052_B24_TRANSACTION_DIAGNOSTIC_PASS '+json.dumps({'checks':diag,'observations':observations,
           'scope':'ordinary authorization, deferred clone, authoritative sync refusal and isolated RAM diagnostic; observed RAM differences require separate evaluation, not functional certification'}),flush=True)
+    # DIAGNOSTIC-02: preserve the first diagnostic marker and B2.3 counters.
+    # Shared prepared states are copied from real successful producers.
+    diag2=[];obs2=[]
+    def d2(name,condition):
+        assert condition,name
+        diag2.append(name);print('PASS B24D2 '+name,flush=True)
+    xb,xp,xg=boot(BASE);xc,yp,yg=boot(HTML)
+    fresh=json.loads(xg.evaluate('JSON.stringify(S)'))
+    full_catalog=fresh['unifiedCatalog']
+    d2('fresh ordinary foundation continuity',fresh['narrativeMemories'].get('completeFromCreation') is True and
+       len([r for r in fresh['narrativeMemories']['fundamental'] if r['kind']=='new-civilization'])==1)
+    pairs=[('baseline',xg,xp),('candidate',yg,yp)]
+    # D01: public sync entry points must be refused on the authoritative
+    # backend before invoking their generator. No disabling authority.
+    for label,g,p in pairs:
+        reset(g,initial);pre=snapshot(g,p)
+        rejects=g.evaluate("""()=>{const routes={
+          tick:()=>MioCivUnifiedGame.tick(),advance:()=>advance(1),
+          discovery:()=>acknowledgeDiscovery(),resume:()=>SuspendedTrials.resume(0),
+          developer:()=>applyDeveloperSetup(false)};
+          return Object.fromEntries(Object.entries(routes).map(([k,fn])=>{try{fn();return [k,{rejected:false}];}
+            catch(e){return [k,{rejected:true,message:String(e.message)}]}}))}""")
+        d2(label+' all five public sync entries refused before mutation',
+           pre['status']['backend']=='indexedDB' and
+           all(v['rejected'] and 'operazione sincrona non consentita' in v['message'] for v in rejects.values()) and
+           equal_snapshot(pre,snapshot(g,p)))
+        obs2.append({'build':label,'kind':'sync-rejections','routes':rejects})
+    # D02: actual successful B2.3 expedition report and its existing memory.
+    report_start=json.loads(success['live'])
+    ack_reports={}
+    for label,g,p in pairs:
+        reset(g,report_start)
+        g.evaluate("""()=>{ui.previousSpeed=null;ui.resumeOnClose=false;showExpeditionReport()}""")
+        pre=snapshot(g,p);before=json.loads(pre['live'])
+        assert len(before['expeditionReports'])==1 and len(expedition_memories(before))==1
+        g.evaluate('async()=>await acknowledgeExpeditionReportAsync()')
+        p.wait_for_function('!MioCivOperations.status().busy')
+        after=snapshot(g,p);state=json.loads(after['live'])
+        d2(label+' report acknowledged, historical memory and feed retained',
+           exact(after) and not state['expeditionReports'] and archive(state)==archive(before) and
+           any(f['id']==before['expeditionReports'][0]['feedId'] for f in state['feed']) and after['rng']==pre['rng'])
+        ack_reports[label]=after
+    d2('report acknowledgement full differential',equal_snapshot(ack_reports['baseline'],ack_reports['candidate']))
+    # Prepare a discovery already acquired by the real producer in a private
+    # fixture candidate (same preparation technique as B2.1, not natural).
+    # Then invoke only the real acknowledgement path under test.
+    discovery_start=json.loads(ack_reports['candidate']['live'])
+    discovery_start['unifiedCatalog']=full_catalog
+    discovery_start['eventLab']={'enabled':True,'ledger':{},'deferred':[]}
+    ack_discoveries={}
+    for label,g,p in pairs:
+        reset(g,discovery_start)
+        assert g.evaluate("""async()=>{const next=structuredClone(S);const id='scoperta-prime-abitazioni';
+          if(!next.unifiedCatalog.events.some(e=>e.id===id&&e.delivery==='discovery'))throw Error('missing canonical discovery');
+          if(TechnologyEngine.known('prime-abitazioni',next))throw Error('fixture already known');
+          NarrativeMemoryEngine.begin(next);
+          if(!TechnologyEngine.discover('prime-abitazioni',next))throw Error('fixture producer');
+          if(!next.narrativeMemories.fundamental.some(r=>r.id===JSON.stringify(['technology-acquired','prime-abitazioni'])))throw Error('fixture memory absent');
+          next.eventLab.ledger[id]=EventSchedule59.pending(null,'b24d2-ack',next.day);
+          next.pending={kind:'registry-discovery',eventId:id,ledgerId:id,occurrenceKey:'b24d2-ack'};
+          S=next;ui.previousSpeed=null;ui.resumeOnClose=false;
+          return await saveAsync(true)}""")
+        set_rng(g);pre=snapshot(g,p);before=json.loads(pre['live'])
+        assert g.evaluate('EventLab.informationValid(S,S.pending)')
+        assert g.evaluate('async()=>await acknowledgeDiscoveryAsync()')
+        p.wait_for_function('!MioCivOperations.status().busy')
+        after=snapshot(g,p);state=json.loads(after['live'])
+        d2(label+' discovery acknowledgement closes ledger without new memory',
+           exact(after) and state['pending'] is None and state['eventLab']['ledger']['scoperta-prime-abitazioni']['status']=='done' and
+           archive(state)==archive(before) and state['technologyProgress']==before['technologyProgress'] and after['rng']==pre['rng'])
+        ack_discoveries[label]=after
+    d2('discovery acknowledgement full differential',equal_snapshot(ack_discoveries['baseline'],ack_discoveries['candidate']))
+    # D03: use the controlled deferrable registry decision from SAVE01C2.3a,
+    # with a real stock action. Neither reopening nor spending one wood is
+    # a discovery. Exercise both whole-event and single-choice resume.
+    for whole in (True,False):
+        mode='whole' if whole else 'single'
+        trial_results={}
+        for label,g,p in pairs:
+            reset(g,discovery_start)
+            assert g.evaluate("""async whole=>{const e=structuredClone(S.unifiedCatalog.events.find(x=>x.id==='cucitura-pelli-primo-tentativo'));
+              if(!e)throw Error('missing trial template');
+              e.id='b24d2-trial';e.title='Fixture transazione';e.delivery='decision';e.deferrable=true;
+              if(!whole)delete e.projectCategory;
+              else e.projectCategory='technology';
+              e.conditions=[{op:'state.check',param:'tempo.alba',compare:'gte',target:'global',value:1,context:''}];
+              e.activation={mode:'once',chance:100,cooldownDays:0,maxOccurrences:1,cooldownFrom:'resolved'};
+              e.choices=[{id:'consume',label:'Usare legna',description:'Decisione controllata',actions:[{op:'stock.wood.delta',target:'main',value:-1}]}];
+              S.unifiedCatalog.events=[e];S.regions.r1.wood=20;
+              S.activeProjects=[];S.suspendedTrials=[];S.eventLab={enabled:true,ledger:{},deferred:[]};
+              S.eventLab.ledger[e.id]=EventSchedule59.pending(null,'b24d2-trial:1',S.day);
+              S.pending={kind:'registry-lab',eventId:e.id,ledgerId:e.id,occurrenceKey:'b24d2-trial:1'};
+              ui.previousSpeed=null;ui.resumeOnClose=false;return await saveAsync(true)}""",whole)
+            set_rng(g);pre=snapshot(g,p);history=archive(json.loads(pre['live']))
+            assert g.evaluate('async whole=>await SuspendedTrials.suspendAsync(whole?undefined:0)',whole)
+            suspended=snapshot(g,p);state=json.loads(suspended['live'])
+            d2(label+' '+mode+' suspension preserves archive and cost',
+               exact(suspended) and state['pending'] is None and len(state['suspendedTrials'])==1 and
+               state['regions']['r1']['wood']==20 and archive(state)==history and suspended['rng']==pre['rng'])
+            assert g.evaluate('async()=>await SuspendedTrials.resumeAsync(0)')
+            resumed=snapshot(g,p);state=json.loads(resumed['live'])
+            if whole:
+                d2(label+' whole resume reopens decision without acquisition',
+                   exact(resumed) and state['pending']['resumingSuspended'] is True and
+                   len(state['suspendedTrials'])==1 and state['regions']['r1']['wood']==20 and archive(state)==history and resumed['rng']==pre['rng'])
+                result=g.evaluate("""async()=>{const p=S.pending,c=EventLab.event(p).choices[0];return await EventLab.commitAsync(p,0,c)}""")
+                assert result['ok'],result
+            after=snapshot(g,p);state=json.loads(after['live'])
+            d2(label+' '+mode+' completion consumes once and preserves archive',
+               exact(after) and state['pending'] is None and not state['suspendedTrials'] and state['regions']['r1']['wood']==19 and
+               state['eventLab']['ledger']['b24d2-trial']['status']=='done' and len(state['eventLab']['ledger']['b24d2-trial']['history'])==1 and
+               archive(state)==history and after['rng']==pre['rng'])
+            trial_results[label]=after
+        d2(mode+' trial full differential',equal_snapshot(trial_results['baseline'],trial_results['candidate']))
+    # D01/D05: actual async event sandbox must not export test effects or
+    # history to the live authority. Existing tested sync sandbox is RAM only.
+    for label,g,p in pairs:
+        pre=snapshot(g,p)
+        result=g.evaluate("MioCivEventTestV5.runAsync('b24d2-trial','natural')")
+        p.wait_for_function('!MioCivOperations.status().busy')
+        d2(label+' real async event sandbox is isolated',
+           result['activated'] and result['choices'][0]['execution']['ok'] and
+           result['choices'][0]['execution']['stocks']['wood']==18 and result['interceptedWrites']>=1 and
+           equal_snapshot(pre,snapshot(g,p)))
+    # D04: the actual profile apply flow starts from a genuine new game,
+    # invalidates provenance, acquires technology, but appends no memory.
+    dev_results={}
+    for label,g,p in pairs:
+        reset(g,fresh)
+        assert g.evaluate("""()=>{if(TechnologyEngine.known('ceramica'))return false;
+          devDraft=newDeveloperDraft();devDraftBaseline=structuredClone(devDraft);
+          devDraft.techs.ceramica=true;devResourceProfileSelected=false;devEventSuggestion=null;
+          return validDeveloperDraft(devDraft)}""")
+        pre=snapshot(g,p);before=json.loads(pre['live'])
+        assert g.evaluate('async()=>await applyDeveloperSetupAsync(false)')
+        p.wait_for_function('!MioCivOperations.status().busy')
+        after=snapshot(g,p);state=json.loads(after['live'])
+        expected_archive=json.loads(json.dumps(archive(before)));expected_archive['completeFromCreation']=False
+        d2(label+' DEV profile acquires technology without artificial memory',
+           exact(after) and state['devMode'] is True and state['devConfiguration']['synthetic'] is True and
+           state['devConfiguration']['appliedTo']=='current' and state['technologyProgress']['ceramica']['discovered'] is True and
+           archive(state)==expected_archive and after['rng']==pre['rng'])
+        dev_results[label]=after
+    d2('DEV profile full differential',equal_snapshot(dev_results['baseline'],dev_results['candidate']))
+    # D05: synthetic marker on the same controlled real return fixture.
+    # This is not an import test (RESTORE-01), nor a generated natural history.
+    synthetic=json.loads(json.dumps(initial))
+    synthetic['testScenario']={'schema':'miociv-guided-game-fixture/1.0','eventId':'resoconto-spedizione',
+       'generatedBy':'Testa evento Fase 5','synthetic':True,'sourceDay':synthetic['day'],
+       'warning':'SCENARIO SINTETICO: non dimostra la raggiungibilita naturale.'}
+    syn_results={}
+    for label,g,p in pairs:
+        reset(g,synthetic);pre=snapshot(g,p)
+        after=tick(g,p);state=json.loads(after['live'])
+        d2(label+' synthetic actual return report without narrative acquisition',
+           exact(after) and not state['expeditions'] and len(state['expeditionReports'])==1 and
+           not expedition_memories(state) and archive(state)==archive(json.loads(pre['live'])))
+        syn_results[label]=after
+    d2('synthetic return full differential',equal_snapshot(syn_results['baseline'],syn_results['candidate']))
+    d2('no uncaught page errors in diagnostic 02',not errors)
+    print('P052_B24_TRANSACTION_DIAGNOSTIC02_PASS '+json.dumps({'checks':diag2,'observations':obs2,
+       'scope':'authoritative sync refusals; real acknowledgements, whole/single trial, async sandbox, DEV profile and synthetic return on controlled fixtures; no natural progression or restore certification'}),flush=True)
+    xb.close();xc.close()
     db.close();dc.close()
     bc.close();cc.close();browser.close()
 print('P052_B23A_BROWSER_PASS '+json.dumps({'checks':checks,'pageErrors':errors,'scope':'actual ordinary and special return producers, controlled last-step and legacy fixtures, tickAsync; not natural campaign or sync compatibility'}),flush=True)
