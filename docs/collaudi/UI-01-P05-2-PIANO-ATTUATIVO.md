@@ -70,3 +70,6 @@ Ordine A/B/C/D e matrice R01–R09 approvati; [inventario](../audit/UI-01-P05-2-
 
 ## Aggiornamento B2.4-C1 — 8 dicembre 2026
 [Certificazione SINGLE-IMPORT](../audit/UI-01-P05-2-B2-4-C1-CERTIFICAZIONE.md), release cc17625b6fd318c1defb3619aeb6b11cb34d404e; promozione autorizzata, C2 PORTABLE-RESTORE autorizzata sul ramo tecnico. R07 aperta; matrice aggiornata nella certificazione. D GATE-01 successivo.
+
+## Aggiornamento B2.4-C2 — 8 dicembre 2026
+[Certificazione C2.1/C2.2](../audit/UI-01-P05-2-B2-4-C2-CERTIFICAZIONE.md), release f852fb4f6239b4fc6039770670f129962f2f5d2c; R07 chiusa, promozione autorizzata. C3 RESIDUAL-AUDIT-01 solo ricognizione dei percorsi sintetici, nessuna modifica runtime o nuovo collaudo autorizzato implicitamente; D successivo.

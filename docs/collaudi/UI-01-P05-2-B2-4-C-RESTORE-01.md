@@ -32,3 +32,6 @@ Workflow 48054200673, b528398d8ab31e875a8118629d85383c4181623b, 3/3 job PASS; C2
 
 ## C2.2 NATIVE-RECOVERY — avvio autorizzato
 C2.07 abort nativo dopo put(current); C2.08 20 CAS per build con documento completo e previous esatto; C2.09 interruzione post-commit journal; C2.10 verifica fallita dopo commit; C2.11 retry idempotente; C2.12 migrazione fisica con ricevuta interrotta per storico valido e legacy senza archivio; C2.13 metadati malformati; C2.14 chiusura effettiva pagina con transazione attiva; C2.15 storico esatto su ogni recupero; C2.16 differenziale completo e regressioni. Riutilizzate le giunzioni native SAVE-01C2.6c, con payload derivati dai produttori C1; patch postcommit applicata solo all'HTML servito dal banco, non ai sorgenti/dist. CAS e close ammettono risultati non deterministici soltanto entro alternative esatte. Marker P052_B24_RESTORE_C2_2_PASS. Nessuna modifica runtime, manifest, workflow o motori; nessuna promozione, C3/D non avviate, R07 aperta in attesa esiti.
+
+## Certificazione C2 — 8 dicembre 2026
+C2.1 30/30, C2.2 42/42, gate 48057999133 e cumulativa PASS, HTML identico. R07 chiusa nel perimetro verificato. [Certificazione C2](../audit/UI-01-P05-2-B2-4-C2-CERTIFICAZIONE.md). C3 RESIDUAL-AUDIT-01 autorizzata esclusivamente per determinare copertura residua sintetica; D non avviata.
