@@ -60,3 +60,6 @@ THEMATIC-01 definitivo: ritorni particolari e osservazioni differite tematici; n
 
 ## B2.4 — INVENTORY-01 approvato
 Ordine A/B/C/D e matrice R01–R09 approvati; [inventario](../audit/UI-01-P05-2-B2-4-INVENTORY-01.md) e censimento diagnostico del manifest, nessuna modifica runtime. R01 da acquisire; B TRANSACTION-01 successivo, C RESTORE-01, D GATE-01.
+
+## Aggiornamento B2.4-A — 8 dicembre 2026
+[Certificazione](../audit/UI-01-P05-2-B2-4-A-CERTIFICAZIONE.md) INVENTORY-01/FIX-01 e R01 statico PASS, censimento 224 righe. TRANSACTION-01 autorizzata per diagnostica comparativa dei comandi ordinari e contesti sync supportati; R02–R09 da completare. Nessuna correzione funzionale implicita.
