@@ -9,7 +9,10 @@ import os
 import platform
 import statistics
 import time
+import subprocess
+import importlib.metadata
 from pathlib import Path
+from collections import defaultdict
 from playwright.sync_api import sync_playwright
 from build import compile_html
 
@@ -53,15 +56,46 @@ def differences(a,b,path='$',limit=30):
     return result
 def stats(values):
     v=sorted(values)
-    return {'n':len(v),'median':statistics.median(v),'p95':v[math.ceil(.95*len(v))-1],
-            'min':v[0],'max':v[-1],'stdev':statistics.pstdev(v)} if v else None
+    if not v:return None
+    median=statistics.median(v)
+    return {'n':len(v),'median':median,'p95':v[math.ceil(.95*len(v))-1],
+            'min':v[0],'max':v[-1],'stdev':statistics.pstdev(v),
+            'mad':statistics.median(abs(x-median) for x in v),'zeroCount':sum(x==0 for x in v)}
+def environment():
+    def read(path):
+        try:return Path(path).read_text(encoding='utf-8')
+        except OSError:return ''
+    cpu=next((x.split(':',1)[1].strip() for x in read('/proc/cpuinfo').splitlines() if x.startswith('model name') and ':' in x),platform.processor())
+    memory=next((x.split(':',1)[1].strip() for x in read('/proc/meminfo').splitlines() if x.startswith('MemTotal:')),None)
+    try:node=subprocess.check_output(['node','--version'],text=True,timeout=10).strip()
+    except (OSError,subprocess.SubprocessError):node=None
+    return {'cpuModel':cpu,'logicalCpus':os.cpu_count(),'availableCpuAffinity':len(os.sched_getaffinity(0)) if hasattr(os,'sched_getaffinity') else None,
+            'memoryTotal':memory,'cgroupCpuMax':read('/sys/fs/cgroup/cpu.max').strip() or None,
+            'cgroupMemoryMax':read('/sys/fs/cgroup/memory.max').strip() or None,
+            'python':platform.python_version(),'node':node,'playwright':importlib.metadata.version('playwright'),
+            'osRelease':read('/etc/os-release').strip(),'kernel':platform.release(),
+            'runnerOS':os.getenv('RUNNER_OS'),'runnerArch':os.getenv('RUNNER_ARCH'),
+            'imageOS':os.getenv('ImageOS'),'imageVersion':os.getenv('ImageVersion'),
+            'runAttempt':os.getenv('GITHUB_RUN_ATTEMPT'),'utcStart':time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime())}
+def aggregate():
+    groups=defaultdict(list)
+    for x in samples:groups[(x['build'],x['day'],x['metric'],x['unit'])].append(x)
+    out=[]
+    for (build,day,name,unit),items in sorted(groups.items()):
+        runs=sorted({x['run'] for x in items})
+        by_run=[{'run':run,**stats([x['value'] for x in items if x['run']==run])} for run in runs]
+        out.append({'build':build,'day':day,'metric':name,'unit':unit,
+                    'pooled':stats([x['value'] for x in items]),
+                    'runMedians':stats([x['median'] for x in by_run]),'byRun':by_run,
+                    'batchOps':sorted({x['batchOps'] for x in items})})
+    return out
 def check(name,condition,detail=None):
     checks.append({'name':name,'pass':bool(condition),'detail':detail})
     print(('PASS ' if condition else 'FAIL ')+' B31 '+name,flush=True)
 def write_report():
     (OUT/'pilot.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     with (OUT/'samples.csv').open('w',encoding='utf-8',newline='') as f:
-        writer=csv.DictWriter(f,fieldnames=['run','build','day','metric','sample','value','unit'])
+        writer=csv.DictWriter(f,fieldnames=['run','build','day','metric','sample','value','unit','batchOps','elapsedMs'])
         writer.writeheader();writer.writerows(samples)
     lines=['# B3.1 pilot — measured, not a performance budget approval','',
            '| Run | Build | Day | Raw UTF-8 bytes | Temporary bytes | Fundamental bytes |',
@@ -69,20 +103,29 @@ def write_report():
     for row in rows:
         m=row.get('archive') or {}
         lines.append(f"| {row['run']} | {row['build']} | {row['day']} | {row['rawBytes']} | {m.get('temporaryBytes','N/A')} | {m.get('fundamentalBytes','N/A')} |")
+    lines+=['','## Pooled raw samples (descriptive; clustered by run)',
+            '| Build | Day | Metric | n | Median ms | P95 ms | MAD ms | Min / max ms |',
+            '|---|---:|---|---:|---:|---:|---:|---:|']
+    for group in report['aggregate']:
+        a=group['pooled']
+        lines.append(f"| {group['build']} | {group['day']} | {group['metric']} | {a['n']} | {a['median']:.6f} | {a['p95']:.6f} | {a['mad']:.6f} | {a['min']:.6f} / {a['max']:.6f} |")
     lines+=['','Checks: '+str(sum(c['pass'] for c in checks))+'/'+str(len(checks)),
             'No natural progression, 818-day growth or final UI latency claim.',
             'See pilot.json for raw samples, comparisons, environment and diagnostic errors.']
     (OUT/'summary.md').write_text('\n'.join(lines)+'\n',encoding='utf-8')
-def metric(run,label,day,name,values,unit='ms'):
-    for i,value in enumerate(values,1):
-        samples.append({'run':run,'build':label,'day':day,'metric':name,'sample':i,'value':value,'unit':unit})
-    return stats(values)
+def metric(run,label,day,name,values,unit='ms',batch_ops=1):
+    for i,elapsed in enumerate(values,1):
+        samples.append({'run':run,'build':label,'day':day,'metric':name,'sample':i,
+                        'value':elapsed/batch_ops,'unit':unit,'batchOps':batch_ops,'elapsedMs':elapsed})
+    return stats([x/batch_ops for x in values])
 checks=[];rows=[];samples=[];comparisons=[];errors=[];replays={};identities={}
+rng_probes={};reloads=[]
 report={'scope':'B3.1 M01 only; prepared common legacy state, two real dawns, eventLab disabled, no natural progression, no new UI',
         'runId':os.getenv('GITHUB_RUN_ID'),'job':os.getenv('GITHUB_JOB'),'sha':os.getenv('GITHUB_SHA'),
-        'platform':platform.platform(),'cpu':platform.processor(),'logicalCpus':os.cpu_count(),
-        'orders':ORDERS,'warmup':5,'microSamples':30,'scratchSamples':5,
-        'checks':checks,'identities':identities,'rows':rows,'samples':samples,'comparisons':comparisons,'errors':errors}
+        'platform':platform.platform(),'environment':environment(),
+        'orders':ORDERS,'warmup':5,'microSamples':30,'scratchSamples':5,'fastBatchOps':1024,
+        'checks':checks,'identities':identities,'rows':rows,'samples':samples,'comparisons':comparisons,'errors':errors,
+        'reloads':reloads,'rngProbes':rng_probes}
 started=time.perf_counter()
 try:
     manifest,compiled=compile_html()
@@ -121,13 +164,15 @@ try:
         ctx,p,g,_=boot('P04')
         try:
             seed(g,19)
-            assert g.evaluate("""async()=>{
+            prepared=g.evaluate("""async()=>{
               pause();closeModal();
               const catalogs={events:structuredClone(S.unifiedCatalog),technologies:structuredClone(S.technologyCatalog)};
               S=baseState('excel');S.speed=0;S.unifiedCatalog=catalogs.events;S.technologyCatalog=catalogs.technologies;
               S=normalizeSave(S);WorldGen.install(S.world);S.origin.seen=true;S.origin.activated=true;
               for(let d=S.day+1;d<=10;d++)EnvironmentEngine.step(S.environment,S.world,d);
-              S.day=10;S.speed=0;S.morale=20;S.regions.r1.civ.morale=20;S.eventLab={enabled:false,ledger:{}};
+              S.day=10;S.speed=0;S.morale=20;S.regions.r1.civ.morale=20;
+              // Preserve canonical queues and all normalized fields.
+              S.eventLab.enabled=false;S.eventLab.ledger={};
               S.settings.technical=true;S.devMode=false;S.pending=null;S.expeditionReports=[];
               S.priorities=Object.fromEntries(WORK_NAMES.map(k=>[k,['raccolta','costruzione'].includes(k)?1:0]));
               const r=S.regions.r1;r.foodLots=[];FoodLotEngine.add(r,'gathering','seedsGrains',2000);FoodLotEngine.sync(r);
@@ -135,8 +180,20 @@ try:
               r.civ.clothing.rudimentary=12;r.protectedFood=20;S.policy='stagionale';
               S.workDirectives.constructionPolicy={new:1,maintenance:0};
               S.workDirectives.repairBuildings=Object.fromEntries(EquipmentEngine.infra.map(k=>[k,EXCEL_CIV_MODEL.infrastructure[k].priority]));
+              // Normalize after all fixture assignments, not before them only.
+              S.stockTradition=StockEngine.normalize(S.stockTradition,S.policy,S.regions);
+              S=normalizeSave(S);WorldGen.install(S.world);
+              const before=JSON.stringify(S),n=normalizeSave(structuredClone(S));
+              const fixed=before===JSON.stringify(n)&&before===JSON.stringify(S);
+              const changed=Object.keys({...S,...n}).filter(k=>JSON.stringify(S[k])!==JSON.stringify(n[k]));
+              const queues=Array.isArray(S.eventLab.deferred)&&Array.isArray(S.eventLab.informationQueue);
+              const stock=S.stockTradition.known.includes(S.policy);
               ui.selected='r1';ui.previousSpeed=null;ui.resumeOnClose=false;mainMenuHide();closeModal();
-              return await saveAsync(true)}""")
+              return {saved:await saveAsync(true),fixed,changed,queues,stock}}""")
+            check('F01 common fixture canonical EventLab queues',prepared['queues'])
+            check('F02 common fixture current stock policy known',prepared['stock'])
+            check('F03 complete common fixture normalization fixed point before save',prepared['fixed'],prepared['changed'])
+            assert prepared['saved']
             p.wait_for_function(READY)
             raw=g.evaluate('SaveManager.readRaw()')
             assert raw==g.evaluate('JSON.stringify(S)')==p.evaluate('MioCivSaveManager.exportPersistedAsync()')
@@ -166,15 +223,21 @@ try:
                  startedDay:m.startedDay,asOfDay:m.asOfDay,continuity:m.completeFromCreation??null}}""")
         def bench(g,p,raw,run,label,day):
             values=g.evaluate("""()=>{const raw=JSON.stringify(S),e=new TextEncoder(),size=v=>e.encode(JSON.stringify(v)).length;
-              const out={sectionBytes:Object.fromEntries(Object.entries(S).map(([k,v])=>[k,size(v)])),times:{}};
+              const out={sectionBytes:Object.fromEntries(Object.entries(S).map(([k,v])=>[k,size(v)])),times:{},batchOps:{},timerResolutionMs:null};
+              let last=performance.now(),resolution=Infinity;
+              for(let i=0;i<10000;i++){const t=performance.now();if(t>last)resolution=Math.min(resolution,t-last);last=t;}
+              out.timerResolutionMs=Number.isFinite(resolution)?resolution:null;
               const fns={stringify:()=>JSON.stringify(S),parse:()=>JSON.parse(raw),clone:()=>structuredClone(S)};
               if(typeof NarrativeMemoryEngine!=='undefined'){
                 const store=window.parent.MioCivNarrativeMemoryCore.store;
                 fns.project=()=>store.project(S);fns.measure=()=>store.measure(S);
               }
               for(const [k,f] of Object.entries(fns)){
-                for(let i=0;i<5;i++)f();
-                const a=[];for(let i=0;i<30;i++){const t=performance.now();f();a.push(performance.now()-t)}out.times[k]=a;
+                const count=['project','measure'].includes(k)?1024:1;
+                const batch=()=>{let result;for(let i=0;i<count;i++)result=f();return result;};
+                for(let i=0;i<5;i++)batch();
+                const a=[];for(let i=0;i<30;i++){const t=performance.now();batch();a.push(performance.now()-t)}
+                out.times[k]=a;out.batchOps[k]=count;
               }return out}""")
             db=p.evaluate("""async ({raw,day})=>{const b=MioCivIndexedDBBackend.create({databaseName:'MioCiv-B31-Scratch-'+day});
               const write=[],read=[];let rev=0,ok=true;
@@ -190,7 +253,12 @@ try:
               }finally{b.close()}}""",{'raw':raw,'day':day})
             check(f'{run} {label} d{day} scratch native write/read exact, revision and previous',db['ok'])
             values['times']['scratchNativeWrite']=db['write'];values['times']['scratchNativeRead']=db['read']
-            return values['sectionBytes'],{k:metric(run,label,day,k,v) for k,v in values['times'].items()}
+            for k in ('project','measure'):
+                if k in values['times']:
+                    check(f'F07 {run} {label} d{day} {k} batch duration measurable',
+                          len(values['times'][k])==30 and min(values['times'][k])>0)
+            return values['sectionBytes'],{k:metric(run,label,day,k,v,batch_ops=values['batchOps'].get(k,1))
+                    for k,v in values['times'].items()},values['batchOps'],values['timerResolutionMs']
         for run,order in enumerate(ORDERS,1):
             replays[run]={}
             for label in order:
@@ -199,16 +267,20 @@ try:
                 try:
                     context,page,game,boot_ms=boot(label)
                     t=time.perf_counter()
-                    ok=game.evaluate("""async initial=>{
+                    prep=game.evaluate("""async initial=>{
                       pause();closeModal();S=structuredClone(initial);WorldGen.install(S.world);
                       if(typeof NarrativeMemoryEngine!=='undefined')NarrativeMemoryEngine.migrate(S);
+                      const before=JSON.stringify(S),n=normalizeSave(structuredClone(S));
+                      const fixed=before===JSON.stringify(n)&&before===JSON.stringify(S);
+                      const changed=Object.keys({...S,...n}).filter(k=>JSON.stringify(S[k])!==JSON.stringify(n[k]));
                       ui.selected='r1';ui.previousSpeed=null;ui.resumeOnClose=false;mainMenuHide();closeModal();
-                      return await saveAsync(true)}""",source)
+                      return {saved:await saveAsync(true),fixed,changed}}""",source)
+                    check(f'F03 {run} {label} common fixture fixed point before save',prep['fixed'],prep['changed'])
                     page.wait_for_function(READY)
                     setup_ms=(time.perf_counter()-t)*1000
                     seed(game)
                     first=snap(game,page)
-                    check(f'{run} {label} day10 prepared native save exact',ok and exact(first))
+                    check(f'{run} {label} day10 prepared native save exact',prep['saved'] and exact(first))
                     initial=json.loads(first['raw'])
                     if label=='B2':
                         m=archive_valid(game)
@@ -237,26 +309,50 @@ try:
                              'rawSha256':sha(s['raw']),'operationalSha256':sha(canonical(project(state))),
                              'revision':s['revision'],'rng':s['rng'],'archive':m,'tickMs':tick_ms}
                         if day in (10,12):
-                            section_bytes,ms=bench(game,page,s['raw'],run,label,day)
+                            section_bytes,ms,batches,resolution=bench(game,page,s['raw'],run,label,day)
                             row['sectionBytes']=section_bytes;row['microStats']=ms
+                            row['batchOps']=batches;row['timerResolutionMs']=resolution
                             post=snap(game,page)
                             check(f'{run} {label} d{day} measurement read-only on authority/live/raw/RNG',
                                   all(s[k]==post[k] for k in ('raw','live','authority','revision','rng')))
                         rows.append(row)
                         print('P052_B31_SAMPLE '+json.dumps(row,ensure_ascii=False),flush=True)
                     replays[run][label]=replay
-                    before=snap(game,page)
-                    t=time.perf_counter();page.reload(wait_until='commit');page.wait_for_function(READY)
-                    reload_ms=(time.perf_counter()-t)*1000
-                    game=page.frame(name='gameFrame');after=snap(game,page)
-                    metric(run,label,12,'warmReload',[reload_ms])
-                    # RNG shim is page-local and deliberately not asserted across reload.
-                    same=exact(after) and before['raw']==after['raw'] and before['revision']==after['revision']
-                    detail={'beforeSha':sha(before['raw']),'afterSha':sha(after['raw']),
-                            'beforeRevision':before['revision'],'afterRevision':after['revision'],
-                            'differences':differences(json.loads(before['raw']),json.loads(after['raw']))}
-                    check(f'{run} {label} reload exact with unchanged revision',same,detail if not same else None)
-                    print('P052_B31_RELOAD '+json.dumps({'run':run,'build':label,'ms':reload_ms,'exact':same,**detail}),flush=True)
+                    original=snap(game,page)
+                    for attempt in (1,2):
+                        before=snap(game,page)
+                        t=time.perf_counter();page.reload(wait_until='commit');page.wait_for_function(READY)
+                        reload_ms=(time.perf_counter()-t)*1000
+                        game=page.frame(name='gameFrame');after=snap(game,page)
+                        metric(run,label,12,'warmReload' if attempt==1 else 'secondReload',[reload_ms])
+                        # No normalization of measured live/raw after tick;
+                        # both reloads must be exact against the original.
+                        same=exact(after) and before['raw']==after['raw']==original['raw'] and before['revision']==after['revision']==original['revision']
+                        detail={'run':run,'build':label,'attempt':attempt,'ms':reload_ms,'exact':same,
+                                'beforeSha':sha(before['raw']),'afterSha':sha(after['raw']),
+                                'beforeRevision':before['revision'],'afterRevision':after['revision'],
+                                'differences':differences(json.loads(before['raw']),json.loads(after['raw']))}
+                        check(f'F0{3+attempt} {run} {label} reload {attempt} exact with unchanged revision',same,detail if not same else None)
+                        reloads.append(detail)
+                        print('P052_B31_RELOAD '+json.dumps(detail),flush=True)
+                    # Actual weighted runtime selector, not direct artificial
+                    # Math.random calls. Separate from measured dawns. No
+                    # persistence or gameplay effect is asserted for this probe.
+                    seed(game)
+                    rng_before=snap(game,page)
+                    rng=game.evaluate("""()=>{const candidates=SacredContext20.candidates();
+                      const choices=Array.from({length:16},()=>SacredContext20.choose());
+                      return {candidates,choices,rng:structuredClone(window.b31Rng)}}""")
+                    rng_after=snap(game,page)
+                    read_only=all(rng_before[k]==rng_after[k] for k in ('live','raw','authority','revision'))
+                    consumed=rng['rng']['calls']==16 and rng_after['rng']==rng['rng'] and rng_before['rng']['calls']==0
+                    valid=bool(rng['candidates']) and all(c is not None and c in rng['candidates'] for c in rng['choices'])
+                    check(f'F06 {run} {label} real weighted selection draws RNG and preserves authority',read_only and consumed and valid)
+                    rng_probes.setdefault(run,{})[label]=rng
+                    print('P052_B31_RNG '+json.dumps({'run':run,'build':label,'calls':rng['rng']['calls'],
+                        'seed':rng['rng']['seed'],'candidateCount':len(rng['candidates']),
+                        'selected':[x['id'] if x else None for x in rng['choices']],'readOnly':read_only,
+                        'valid':valid,'digest':sha(canonical(rng))},ensure_ascii=False),flush=True)
                 except Exception as exc:
                     errors.append({'run':run,'build':label,'error':str(exc)})
                     check(f'{run} {label} completed all pilot probes',False,str(exc))
@@ -278,19 +374,40 @@ try:
                 a=replays.get(1,{}).get(label,{}).get(day)
                 equal=a is not None and all(replays.get(i,{}).get(label,{}).get(day)==a for i in (2,3))
                 check(f'{label} d{day} reproducible operational state and RNG across three contexts',equal)
+        for run in range(1,4):
+            group=rng_probes.get(run,{})
+            for label in ('P05.1','B2'):
+                check(f'F06 {run} P04 vs {label} nonzero RNG and full weighted selections exact',
+                      'P04' in group and label in group and group['P04']==group[label] and group['P04']['rng']['calls']==16)
+        for label in SPECS:
+            baseline=rng_probes.get(1,{}).get(label)
+            check(f'F06 {label} independent nonzero RNG repeat exact',
+                  baseline is not None and baseline['rng']['calls']==16 and
+                  all(rng_probes.get(run,{}).get(label)==baseline for run in (2,3)))
         browser.close()
     check('27 checkpoint rows and 18 cross-build checkpoint comparisons',len(rows)==27 and len(comparisons)==18)
+    check('F04/F05 all 18 reloads measured',len(reloads)==18)
+    check('F06 all nine weighted RNG probes exercised',sum(len(g) for g in rng_probes.values())==9)
+    check('F08 2214 measured samples, no discarded samples',len(samples)==2214 and all(math.isfinite(x['value']) and x['value']>=0 for x in samples))
+    check('F09 runner metadata recorded',bool(report['environment']['python'] and report['environment']['playwright'] and report['chromium']))
     check('no page or probe errors',not errors,errors or None)
 except Exception as exc:
     errors.append({'fatal':str(exc)})
     check('pilot prerequisites and execution',False,str(exc))
 finally:
     report['elapsedSeconds']=time.perf_counter()-started
+    report['environment']['utcEnd']=time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime())
+    report['aggregate']=aggregate()
     report['passed']=sum(c['pass'] for c in checks);report['failed']=sum(not c['pass'] for c in checks)
+    print('P052_B31_ENV '+json.dumps({**report['environment'],'chromium':report.get('chromium')}),flush=True)
+    for group in report['aggregate']:
+        print('P052_B31_AGGREGATE '+json.dumps(group),flush=True)
     write_report()
     print('P052_B31_SUMMARY '+json.dumps({'passed':report['passed'],'failed':report['failed'],
-          'rows':len(rows),'comparisons':len(comparisons),'errors':errors,'elapsedSeconds':report['elapsedSeconds'],
+          'rows':len(rows),'comparisons':len(comparisons),'samples':len(samples),'reloads':len(reloads),
+          'rngProbes':sum(len(g) for g in rng_probes.values()),'errors':errors,'elapsedSeconds':report['elapsedSeconds'],
           'reviewRequired':[{'run':r['run'],'day':r['day'],'build':r['build'],'bytes':r['archive']['temporaryBytes']}
                             for r in rows if r.get('archive') and r['archive']['reviewRequired']]}),flush=True)
 assert report['failed']==0,'B3.1 pilot failed; inspect diagnostic paths and artifacts before proceeding'
 print('P052_B31_BASELINE_PASS '+json.dumps({'checks':len(checks),'rows':len(rows),'scope':'M01 pilot only'}),flush=True)
+print('P052_B31_FIX01_PASS '+json.dumps({'checks':len(checks),'rows':len(rows),'samples':len(samples),'reloads':len(reloads),'scope':'M01 pilot only; nonzero weighted selector separate, not stochastic dawn replay'}),flush=True)
