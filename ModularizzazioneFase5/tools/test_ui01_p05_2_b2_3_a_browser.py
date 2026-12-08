@@ -1374,6 +1374,203 @@ with sync_playwright() as pw:
     c22('no uncaught page errors in native recovery C2.2',not errors)
     print('P052_B24_RESTORE_C2_2_PASS '+json.dumps({'checks':native_checks,
        'scope':'SAVE-01C2.6 native fault boundaries with real historical payload, 20 CAS races per build, receipt and metadata, journal, verification retry and physical page closure; not power-loss hardware test'}),flush=True)
+    # C3 GUIDED-IMPORT-01: use canonical catalog events and the actual
+    # shell generator. Export scenarioSave explicitly (nonenumerable on the
+    # report); never hand-create a testScenario marker or fabricate a memory.
+    guided_checks=[];guided_failures=[];guided_results={}
+    def g3(name,condition):
+        (guided_checks if condition else guided_failures).append(name)
+        print(('PASS' if condition else 'FAIL')+' B24C3 '+name,flush=True)
+    def guided_source(g,p,diverge=False):
+        seed=json.loads(json.dumps(historical))
+        seed['unifiedCatalog']=p.evaluate('MioCivShell.exportProject().events')
+        seed['narrativeMemories']['completeFromCreation']=True
+        # The source contains real producer rows. Provenance flag is the
+        # explicit controlled continuity boundary already used in C1.
+        assert seed['pending'] is None and not seed['expeditionReports']
+        if diverge:
+            e=next(e for e in seed['unifiedCatalog']['events'] if e['id']=='resoconto-spedizione')
+            e['title']+=' · C3 fixture catalog divergence'
+        reset(g,seed)
+        return snapshot(g,p)
+    def generated(g,p,event_id,pre):
+        record_writes(p)
+        result=p.evaluate("""async id=>{
+          const report=await MioCivShell.testEvent(id,'guided');
+          const scenario=report.scenarioSave;
+          return {report,fixture:scenario?JSON.parse(JSON.stringify(scenario)):null,
+            nonenumerable:!!scenario&&!Object.keys(report).includes('scenarioSave')};
+        }""",event_id)
+        p.wait_for_function(READY)
+        writes=p.evaluate('window.b24c1Writes')
+        p.evaluate('MioCivSaveManager.useAsyncAdapter(null)')
+        after=snapshot(g,p);fixture=result['fixture'];report=result['report']
+        g3('G01 '+event_id+' '+current_label+' generator isolation and real export payload',
+            equal_snapshot(pre,after) and not writes and result['nonenumerable'] and
+            fixture is not None and report['supported'] is True and fixture['testScenario']['synthetic'] is True and
+            fixture['testScenario']['eventId']==event_id and fixture['testScenario']['sourceDay']==json.loads(pre['live'])['day'] and
+            fixture['pending'] is None and event_id not in fixture['eventLab']['ledger'] and
+            archive(fixture)==archive(json.loads(pre['live'])) and len(fixture['unifiedCatalog']['events'])==len(json.loads(pre['live'])['unifiedCatalog']['events']))
+        print('P052_B24_RESTORE_C3_GENERATED '+json.dumps({'build':current_label,'id':event_id,
+            'activated':report.get('activated'),'supported':report.get('supported'),'reason':report.get('reason'),
+            'conditions':report.get('initialConditions'),'schedule':report.get('schedule'),'adjustments':report.get('syntheticAdjustments'),
+            'source':raw_digest(pre['raw']),'fixture':raw_digest(json.dumps(fixture,ensure_ascii=False,separators=(',',':'))),
+            'archive':archive(fixture) if fixture else None,'writes':len(writes)}),flush=True)
+        return fixture,report
+    def expected_guided_archive(fixture):
+        result=json.loads(json.dumps(archive(fixture)))
+        if result.get('completeFromCreation') is True:result['completeFromCreation']=False
+        return result
+    def guided_settled(p):
+        p.wait_for_function(READY);p.wait_for_timeout(250);p.wait_for_function(READY)
+        synced=p.evaluate('MioCivShell.syncAsync()')
+        p.wait_for_function(READY)
+        return synced
+    def guided_observation(g,p,event_id,pre,fixture,outcome,writes):
+        after=snapshot(g,p);state=json.loads(after['live'])
+        row=state['eventLab']['ledger'].get(event_id)
+        info={'build':current_label,'id':event_id,'outcome':outcome,'scenario':state.get('testScenario'),
+          'pending':state.get('pending'),'ledger':row,'catalogEvents':len(state['unifiedCatalog']['events']),
+          'writes':[raw_digest(x) for x in writes],'final':raw_digest(after['authority']),
+          'historyExact':archive(state)==expected_guided_archive(fixture),'exact':exact(after),
+          'rngBefore':pre['rng'],'rngAfter':after['rng']}
+        print('P052_B24_RESTORE_C3_IMPORT '+json.dumps(info),flush=True)
+        return after,state,row
+    # Actual catalog: via-forza (decision with a social effect), tutorial
+    # chronicle (no pending), known technology notice (passive discovery),
+    # and ceramica not yet known (negative). Foundation is a distinct
+    # paired institutional contract: audit it independently.
+    cases=[('decision','via-forza'),('chronicle','tutorial-iniziale'),
+           ('discovery','scoperta-prime-abitazioni'),('negative','scoperta-ceramica'),
+           ('institution','governo-fondazione')]
+    for current_label,data in [('baseline',BASE),('candidate',HTML)]:
+        results={}
+        for kind,event_id in cases:
+            gc3,gp3,gg3=boot(data)
+            try:
+                pre=guided_source(gg3,gp3,diverge=True)
+                fixture,report=generated(gg3,gp3,event_id,pre)
+                if fixture is None:raise AssertionError('generator omitted scenarioSave')
+                desired=kind!='negative'
+                g3('G06 '+current_label+' '+kind+' generator expected eligibility',
+                    report.get('activated') is desired)
+                # The input is the actual generated object, not a reconstruction.
+                trace_writes(gp3)
+                outcome=import_actual(gg3,fixture)
+                synced=guided_settled(gp3)
+                writes=gp3.evaluate('window.b24c1Writes')
+                gp3.evaluate('MioCivSaveManager.useAsyncAdapter(null)')
+                after,state,row=guided_observation(gg3,gp3,event_id,pre,fixture,outcome,writes)
+                status=state.get('testScenario',{}).get('status')
+                g3('G02/G03/G06 '+current_label+' '+kind+' activated status and exact synthetic history',
+                    outcome=={'ok':True,'inputExact':True} and exact(after) and
+                    status==('target-activated' if desired else 'target-not-eligible') and
+                    archive(state)==expected_guided_archive(fixture))
+                # Both builds preserve decision catalogs while pending. For
+                # no-pending reconciliation, historical BASE is diagnostic:
+                # do not require one write from the known pre-FIX-01 baseline.
+                if current_label=='candidate':
+                    g3('G02/G03 '+kind+' candidate one exact authoritative import write',writes==[after['raw']])
+                if kind in ('decision','institution'):
+                    pending=state.get('pending') or {}
+                    g3('G02 '+current_label+' '+kind+' pending and ledger agree, catalog protected',
+                        pending.get('kind')=='registry-lab' and pending.get('eventId')==event_id and
+                        row is not None and row.get('status')=='pending' and row.get('key')==pending.get('occurrenceKey') and
+                        state['unifiedCatalog']==fixture['unifiedCatalog'] and synced is False and writes==[after['raw']])
+                    if pending.get('eventId')==event_id:
+                        # Commit a real first available choice; no manual
+                        # ledger mutation. For foundation the canonical
+                        # chain may legitimately open a follow-up decision.
+                        choice=gg3.evaluate("""async()=>{const p=S.pending,c=EventLab.event(p).choices[0];
+                          const result=await EventLab.commitAsync(p,0,c);
+                          return {ok:result.ok,committed:result.committed}}""")
+                        gp3.wait_for_function(READY)
+                        resolved=snapshot(gg3,gp3);resolved_state=json.loads(resolved['live'])
+                        ledger=resolved_state['eventLab']['ledger'][event_id]
+                        g3('G02 '+current_label+' '+kind+' real choice resolves once with no artificial memory',
+                            choice['ok'] and exact(resolved) and ledger['status']=='done' and len(ledger['history'])==1 and
+                            archive(resolved_state)==expected_guided_archive(fixture))
+                        results[kind+'_choice']={k:resolved[k] for k in ('live','raw','authority','rng')}
+                elif kind in ('chronicle','discovery'):
+                    # Technology notice is passive; its notification may
+                    # remain pending in information, not S.pending.
+                    g3('G03 '+current_label+' '+kind+' real ledger and restored editor catalog without pending',
+                        state['pending'] is None and row is not None and
+                        state['unifiedCatalog']==gp3.evaluate('MioCivShell.exportProject().events'))
+                    if kind=='chronicle':
+                        g3('G03 '+current_label+' chronicle completion recorded once',
+                            row is not None and row.get('status')=='done' and len(row.get('history',[]))==1)
+                else:
+                    g3('G06 '+current_label+' negative target has no ledger or pending',
+                        row is None and state['pending'] is None)
+                results[kind]={k:after[k] for k in ('live','raw','authority','rng')}
+                # Repeat the successful real chronicle in a fresh context
+                # to exercise the exact complete emergency of a guided
+                # activation. Candidate single-commit is the required gate.
+                if kind=='chronicle' and current_label=='candidate':
+                    fc3,fp3,fg3=boot(HTML)
+                    try:
+                        fpre=guided_source(fg3,fp3,diverge=True)
+                        trace_writes(fp3,1)
+                        failed=import_actual(fg3,fixture)
+                        fp3.wait_for_function('!MioCivOperations.status().busy')
+                        fobs=snapshot(fg3,fp3);entries=fp3.evaluate('window.b24c1Trace')
+                        emergency=fg3.evaluate('SaveManager.emergency()?.raw ?? null')
+                        g3('G04 activated import quota preserves original and full exact emergency',
+                            failed=={'ok':False,'inputExact':True} and all(fpre[k]==fobs[k] for k in ('live','raw','authority')) and
+                            len(entries)==1 and not entries[0]['committed'] and entries[0]['error']['name']=='QuotaExceededError' and
+                            emergency==entries[0]['raw']==after['raw'] and fobs['status']['blocked'])
+                        fp3.evaluate('MioCivSaveManager.useAsyncAdapter(null)')
+                        retried=fp3.evaluate('MioCivSaveManager.retryAsync()')
+                        guided_settled(fp3);recovered=snapshot(fg3,fp3)
+                        g3('G04 retry publishes activated exact emergency without new RNG draw',
+                            retried and exact(recovered) and recovered['raw']==emergency and recovered['rng']==fobs['rng'])
+                        fp3.reload(wait_until='commit');fg3=portable_ready(fp3)
+                        reloaded=archive_state(fg3,fp3)
+                        g3('G04 reload preserves activated result and history',
+                            exact(reloaded) and raw_archive(reloaded['authority'])==expected_guided_archive(fixture) and
+                            json.loads(reloaded['authority'])['testScenario']['status']=='target-activated')
+                        print('P052_B24_RESTORE_C3_QUOTA '+json.dumps({'outcome':failed,
+                            'before':raw_digest(fpre['raw']),'afterFailure':raw_digest(fobs['authority']),
+                            'emergency':raw_digest(emergency),'retry':raw_digest(recovered['authority']),
+                            'reload':raw_digest(reloaded['authority']),'rngRetryExact':recovered['rng']==fobs['rng']}),flush=True)
+                    finally:fc3.close()
+                if kind=='chronicle':
+                    # The portable path is intentionally passive, unlike
+                    # GameInitialization.importGame. Use preactivation fixture.
+                    pc3,pp3,pg3=boot(data)
+                    try:
+                        guided_source(pg3,pp3)
+                        pack=pp3.evaluate('MioCivShell.portablePreview()')
+                        pack['game']=json.loads(json.dumps(fixture))
+                        # Match the portable editor catalog to the actual fixture.
+                        pack['project']['events']=fixture['unifiedCatalog']
+                        pg3=restore_and_reload(pp3,pack)
+                        restored=archive_state(pg3,pp3);rs=json.loads(restored['authority'])
+                        g3('G05 '+current_label+' portable guided fixture boots passively without autoactivation',
+                            exact(restored) and archive(rs)==expected_guided_archive(fixture) and
+                            rs['testScenario']['synthetic'] is True and
+                            rs['testScenario'].get('status') not in ('target-activated','target-not-eligible') and
+                            event_id not in rs['eventLab']['ledger'] and rs['pending'] is None and
+                            rs['unifiedCatalog']==fixture['unifiedCatalog'])
+                        results['portable']=restored
+                    finally:pc3.close()
+            except Exception as e:
+                guided_failures.append(current_label+' '+kind+' exception')
+                print('P052_B24_RESTORE_C3_PROBE_ERROR '+json.dumps({'build':current_label,'kind':kind,'id':event_id,'error':str(e)}),flush=True)
+            finally:gc3.close()
+        guided_results[current_label]=results
+    # All observations are collected before the gate. Baseline is retained
+    # as a negative control for the already diagnosed two-write path.
+    for name in sorted(set(guided_results['baseline'])|set(guided_results['candidate'])):
+        g3('G06 '+name+' full-state differential',
+            name in guided_results['baseline'] and name in guided_results['candidate'] and
+            guided_results['baseline'][name]==guided_results['candidate'][name])
+    g3('G06 no uncaught page errors',not errors)
+    print('P052_B24_RESTORE_C3_SUMMARY '+json.dumps({'passed':guided_checks,'failed':guided_failures,
+       'scope':'real guided generator/export object, canonical decision/chronicle/discovery/negative/foundation, authority faults and passive portable boot; not natural progression'}),flush=True)
+    assert not guided_failures,'C3 GUIDED-IMPORT-01 failures: '+repr(guided_failures)
+    print('P052_B24_RESTORE_C3_PASS '+json.dumps({'checks':guided_checks}),flush=True)
     rb.close();rc.close();sc.close()
     xb.close();xc.close()
     db.close();dc.close()
