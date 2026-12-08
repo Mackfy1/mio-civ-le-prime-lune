@@ -488,9 +488,13 @@ let bridgeLibraryError=null;
    const savedCatalog=S.unifiedCatalog.events;
    let activated=false;
    try{
-     S.unifiedCatalog.events=[event];
-     // Non alterare il motore: usa la medesima valutazione del test in Atlante.
-     activated=!!(yield* EventLab.evaluateNowFlow(null,null,context?.manager||SaveManager));
+     // The institutional foundation requires its canonical paired contract,
+     // exactly as the guided generator does. Keep the companion available
+     // for validation, but only the selected target may be activated.
+     const institutional=id==='governo-fondazione';
+     S.unifiedCatalog.events=institutional?[event,...savedCatalog.filter(e=>e.id==='governo-riconoscimento')]:[event];
+     // Do not bypass eligibility, scheduling or the real dispatcher.
+     activated=!!(yield* EventLab.evaluateNowFlow(null,institutional?{id}:null,context?.manager||SaveManager));
    }finally{
      // EventLab.evaluateNow puo riassegnare S: ripristinare sullo stato ATTUALE.
      S.unifiedCatalog.events=savedCatalog;

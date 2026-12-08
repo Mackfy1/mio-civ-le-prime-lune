@@ -1381,7 +1381,7 @@ with sync_playwright() as pw:
     def g3(name,condition):
         (guided_checks if condition else guided_failures).append(name)
         print(('PASS' if condition else 'FAIL')+' B24C3 '+name,flush=True)
-    def guided_source(g,p,diverge=False):
+    def guided_source(g,p,diverge=False,incomplete=False):
         seed=json.loads(json.dumps(historical))
         seed['unifiedCatalog']=p.evaluate('MioCivShell.exportProject().events')
         seed['narrativeMemories']['completeFromCreation']=True
@@ -1391,6 +1391,8 @@ with sync_playwright() as pw:
         if diverge:
             e=next(e for e in seed['unifiedCatalog']['events'] if e['id']=='resoconto-spedizione')
             e['title']+=' · C3 fixture catalog divergence'
+        if incomplete:
+            seed['unifiedCatalog']['events']=[e for e in seed['unifiedCatalog']['events'] if e['id']!='governo-riconoscimento']
         reset(g,seed)
         return snapshot(g,p)
     def generated(g,p,event_id,pre):
@@ -1442,18 +1444,23 @@ with sync_playwright() as pw:
     # paired institutional contract: audit it independently.
     cases=[('decision','via-forza'),('chronicle','tutorial-iniziale'),
            ('discovery','scoperta-prime-abitazioni'),('negative','scoperta-ceramica'),
-           ('institution','governo-fondazione')]
+           ('institution','governo-fondazione'),('incomplete','governo-fondazione'),
+           ('acquisition','conservazione-consolidamento-essiccazione')]
     for current_label,data in [('baseline',BASE),('candidate',HTML)]:
         results={}
         for kind,event_id in cases:
             gc3,gp3,gg3=boot(data)
             try:
-                pre=guided_source(gg3,gp3,diverge=True)
+                pre=guided_source(gg3,gp3,diverge=True,incomplete=kind=='incomplete')
                 fixture,report=generated(gg3,gp3,event_id,pre)
                 if fixture is None:raise AssertionError('generator omitted scenarioSave')
-                desired=kind!='negative'
+                desired=kind not in ('negative','incomplete')
                 g3('G06 '+current_label+' '+kind+' generator expected eligibility',
                     report.get('activated') is desired)
+                # Historical BASE retains the demonstrated foundation defect.
+                # It is an explicit negative control, never a weakened
+                # candidate assertion.
+                expected_activation=desired and not (kind=='institution' and current_label=='baseline')
                 # The input is the actual generated object, not a reconstruction.
                 trace_writes(gp3)
                 outcome=import_actual(gg3,fixture)
@@ -1464,14 +1471,17 @@ with sync_playwright() as pw:
                 status=state.get('testScenario',{}).get('status')
                 g3('G02/G03/G06 '+current_label+' '+kind+' activated status and exact synthetic history',
                     outcome=={'ok':True,'inputExact':True} and exact(after) and
-                    status==('target-activated' if desired else 'target-not-eligible') and
+                    status==('target-activated' if expected_activation else 'target-not-eligible') and
                     archive(state)==expected_guided_archive(fixture))
                 # Both builds preserve decision catalogs while pending. For
                 # no-pending reconciliation, historical BASE is diagnostic:
                 # do not require one write from the known pre-FIX-01 baseline.
                 if current_label=='candidate':
                     g3('G02/G03 '+kind+' candidate one exact authoritative import write',writes==[after['raw']])
-                if kind in ('decision','institution'):
+                if kind=='institution' and current_label=='baseline':
+                    g3('F05 historical baseline reproduces institutional activation defect',
+                        status=='target-not-eligible' and row is None and state['pending'] is None and exact(after))
+                elif kind in ('decision','institution'):
                     pending=state.get('pending') or {}
                     g3('G02 '+current_label+' '+kind+' pending and ledger agree, catalog protected',
                         pending.get('kind')=='registry-lab' and pending.get('eventId')==event_id and
@@ -1491,18 +1501,73 @@ with sync_playwright() as pw:
                             choice['ok'] and exact(resolved) and ledger['status']=='done' and len(ledger['history'])==1 and
                             archive(resolved_state)==expected_guided_archive(fixture))
                         results[kind+'_choice']={k:resolved[k] for k in ('live','raw','authority','rng')}
-                elif kind in ('chronicle','discovery'):
-                    # Technology notice is passive; its notification may
-                    # remain pending in information, not S.pending.
-                    g3('G03 '+current_label+' '+kind+' real ledger and restored editor catalog without pending',
+                        if kind=='institution':
+                            # Real follow-up target with the canonical pair
+                            # restored. Do not assign pending/ledger by hand.
+                            follow=gg3.evaluate("""async()=>{const id='governo-riconoscimento';
+                              if(S.pending?.eventId===id)return true;
+                              return await EventLab.evaluateNowAsync(id,{id})}""")
+                            gp3.wait_for_function(READY)
+                            fsnap=snapshot(gg3,gp3);fst=json.loads(fsnap['live']);pend=fst.get('pending') or {}
+                            fl=fst['eventLab']['ledger'].get('governo-riconoscimento') or {}
+                            g3('F06 candidate real recognition follows foundation and preserves archive',
+                                follow and exact(fsnap) and pend.get('eventId')=='governo-riconoscimento' and
+                                pend.get('kind')=='registry-lab' and fl.get('status')=='pending' and
+                                fl.get('key')==pend.get('occurrenceKey') and archive(fst)==expected_guided_archive(fixture))
+                            if pend.get('eventId')=='governo-riconoscimento':
+                                follow_choice=gg3.evaluate("""async()=>{const p=S.pending,e=EventLab.state().pack.drafts.find(x=>x.id===p.eventId);
+                                  const choice=EventLab.availableChoices(e,p)[0];
+                                  if(!choice)return {ok:false};
+                                  return await EventLab.commitAsync(p,0,[choice.label,'',choice.id,null])}""")
+                                gp3.wait_for_function(READY)
+                                end=snapshot(gg3,gp3);st=json.loads(end['live'])
+                                g3('F06 candidate recognition resolves once with no artificial memory',
+                                    follow_choice['ok'] and exact(end) and st['pending'] is None and
+                                    all(st['eventLab']['ledger'][id]['status']=='done' and len(st['eventLab']['ledger'][id]['history'])==1
+                                        for id in ('governo-fondazione','governo-riconoscimento')) and
+                                    archive(st)==expected_guided_archive(fixture))
+                                results['institution_recognition']={k:end[k] for k in ('live','raw','authority','rng')}
+                            print('P052_B24_RESTORE_C3_INSTITUTION '+json.dumps({'build':current_label,'activated':follow,
+                                'pending':pend,'ledger':fl,'historyExact':archive(fst)==expected_guided_archive(fixture)}),flush=True)
+                elif kind=='chronicle':
+                    g3('G03 '+current_label+' chronicle real ledger and restored editor catalog without pending',
                         state['pending'] is None and row is not None and
                         state['unifiedCatalog']==gp3.evaluate('MioCivShell.exportProject().events'))
-                    if kind=='chronicle':
-                        g3('G03 '+current_label+' chronicle completion recorded once',
-                            row is not None and row.get('status')=='done' and len(row.get('history',[]))==1)
+                    g3('G03 '+current_label+' chronicle completion recorded once',
+                        row is not None and row.get('status')=='done' and len(row.get('history',[]))==1)
+                elif kind in ('discovery','acquisition'):
+                    pending=state.get('pending') or {}
+                    g3('F01 '+current_label+' '+kind+' valid discovery pending and protected catalog',
+                        pending.get('kind')=='registry-discovery' and pending.get('eventId')==event_id and
+                        row is not None and row.get('status')=='pending' and row.get('key')==pending.get('occurrenceKey') and
+                        state['unifiedCatalog']==fixture['unifiedCatalog'] and synced is False and writes==[after['raw']] and
+                        gg3.evaluate('EventLab.informationValid(S,S.pending)'))
+                    if kind=='acquisition':
+                        g3('F09 '+current_label+' actual synthetic discovery acquires new technology without new memory',
+                            not fixture.get('technologyProgress',{}).get('essiccazione',{}).get('discovered',False) and
+                            state.get('technologyProgress',{}).get('essiccazione',{}).get('discovered') is True and
+                            archive(state)==expected_guided_archive(fixture))
+                    if pending.get('eventId')==event_id:
+                        ack=gg3.evaluate('acknowledgeDiscoveryAsync()')
+                        gp3.wait_for_function(READY);guided_settled(gp3)
+                        done=snapshot(gg3,gp3);ds=json.loads(done['live']);dl=ds['eventLab']['ledger'].get(event_id) or {}
+                        g3('F02/F03 '+current_label+' '+kind+' actual acknowledgement closes ledger once without acquisition duplication',
+                            ack and exact(done) and ds['pending'] is None and dl.get('status')=='done' and
+                            len(dl.get('history',[]))==1 and ds['technologyProgress']==state['technologyProgress'] and
+                            archive(ds)==expected_guided_archive(fixture) and done['rng']==after['rng'] and
+                            ds['unifiedCatalog']==gp3.evaluate('MioCivShell.exportProject().events'))
+                        print('P052_B24_RESTORE_C3_DISCOVERY_ALIGN '+json.dumps({'build':current_label,'id':event_id,
+                            'beforePending':pending,'afterLedger':dl,'ack':ack,'historyExact':archive(ds)==expected_guided_archive(fixture),
+                            'technologyExact':ds['technologyProgress']==state['technologyProgress']}),flush=True)
+                        results[kind+'_ack']={k:done[k] for k in ('live','raw','authority','rng')}
                 else:
-                    g3('G06 '+current_label+' negative target has no ledger or pending',
+                    g3('G06 '+current_label+' '+kind+' negative target has no ledger or pending',
                         row is None and state['pending'] is None)
+                    if kind=='incomplete':
+                        g3('F08 '+current_label+' incomplete institutional pair rejected without fabricated recognition',
+                            not any(e['id']=='governo-riconoscimento' for e in fixture['unifiedCatalog']['events']) and
+                            report.get('activated') is False and status=='target-not-eligible' and
+                            'governo-riconoscimento' not in state['eventLab']['ledger'] and archive(state)==expected_guided_archive(fixture))
                 results[kind]={k:after[k] for k in ('live','raw','authority','rng')}
                 # Repeat the successful real chronicle in a fresh context
                 # to exercise the exact complete emergency of a guided
@@ -1563,14 +1628,23 @@ with sync_playwright() as pw:
     # All observations are collected before the gate. Baseline is retained
     # as a negative control for the already diagnosed two-write path.
     for name in sorted(set(guided_results['baseline'])|set(guided_results['candidate'])):
+        if name in ('institution','institution_choice','institution_recognition'):
+            continue # Explicit baseline negative and candidate positive gates above.
         g3('G06 '+name+' full-state differential',
             name in guided_results['baseline'] and name in guided_results['candidate'] and
             guided_results['baseline'][name]==guided_results['candidate'][name])
+    g3('F05/F06 institutional control and candidate complete chain both exercised',
+        'institution' in guided_results['baseline'] and 'institution' in guided_results['candidate'] and
+        'institution_choice' in guided_results['candidate'] and 'institution_recognition' in guided_results['candidate'] and
+        'institution_choice' not in guided_results['baseline'])
+    g3('F09 acquisition acknowledgement exercised in both builds',
+        'acquisition_ack' in guided_results['baseline'] and 'acquisition_ack' in guided_results['candidate'])
     g3('G06 no uncaught page errors',not errors)
     print('P052_B24_RESTORE_C3_SUMMARY '+json.dumps({'passed':guided_checks,'failed':guided_failures,
        'scope':'real guided generator/export object, canonical decision/chronicle/discovery/negative/foundation, authority faults and passive portable boot; not natural progression'}),flush=True)
     assert not guided_failures,'C3 GUIDED-IMPORT-01 failures: '+repr(guided_failures)
     print('P052_B24_RESTORE_C3_PASS '+json.dumps({'checks':guided_checks}),flush=True)
+    print('P052_B24_RESTORE_C3_FIX01_PASS '+json.dumps({'checks':guided_checks,'scope':'institutional target-only activation with paired validation, discovery pending and real acknowledgement, incomplete pair negative, actual synthetic acquisition and prior gates'}),flush=True)
     rb.close();rc.close();sc.close()
     xb.close();xc.close()
     db.close();dc.close()
