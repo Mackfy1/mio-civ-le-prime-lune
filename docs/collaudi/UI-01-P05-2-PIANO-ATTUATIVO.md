@@ -79,3 +79,6 @@ Ordine A/B/C/D e matrice R01–R09 approvati; [inventario](../audit/UI-01-P05-2-
 
 ## Chiusura P05.2-B2 — 8 dicembre 2026
 [Certificazione B2](../audit/UI-01-P05-2-B2-CERTIFICAZIONE-FINALE.md), [GATE-01](../audit/UI-01-P05-2-B2-4-D-CERTIFICAZIONE.md), R01–R09 chiuse, promozione autorizzata. B3 avvio progettuale protocollo Q05.1-B; P052-09 misure, P052-06 interfaccia e P052-10 L4 full restano aperti.
+
+## Aggiornamento B3.1 — 9 dicembre 2026
+[Certificazione BASELINE-01 FIX-01](../audit/UI-01-P05-2-B3-1-CERTIFICAZIONE.md), M01 206/206, regressione 428/428. Promozione autorizzata, B3.2-A–E approvata; avvio A soltanto. P052-09 resta aperto, C/D non anticipati.
