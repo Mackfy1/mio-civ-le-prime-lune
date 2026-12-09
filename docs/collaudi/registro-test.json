@@ -11957,6 +11957,46 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_ui01_p05_2_b3_2_a_reload_regression_diagnostic01",
+      "path": "ModularizzazioneFase5/tools/test_ui01_p05_2_b3_2_a_reload_regression_diagnostic01.py",
+      "domain": "fase5",
+      "scope_hint": "R01-R07 P045 exact historical replay comparison and read-only native capture; R08 review pending; cumulative remains failed",
+      "scope_status": "implemented_pending_ci",
+      "command": {
+        "workflow": ".github/workflows/collaudo-ui01-p05-2-b3-reload-regression-diagnostic01.yml",
+        "cwd": ".",
+        "command": "python3 ModularizzazioneFase5/tools/test_ui01_p05_2_b3_2_a_reload_regression_diagnostic01.py --out \"$RUNNER_TEMP/ui01-rdiag01\""
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/collaudo-ui01-p05-2-b3-reload-regression-diagnostic01.yml",
+          "cwd": ".",
+          "command": "python3 ModularizzazioneFase5/tools/test_ui01_p05_2_b3_2_a_reload_regression_diagnostic01.py --out \"$RUNNER_TEMP/ui01-rdiag01\""
+        }
+      ],
+      "browser": true,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_ui01_p05_2_b3_2_a_reload_regression_diagnostic01.py",
+          "ModularizzazioneFase5/tools/build.py",
+          "ModularizzazioneFase5/manifest.json",
+          "ModularizzazioneFase5/tools/test_ui01_p04_2_smoke.py",
+          "ModularizzazioneFase5/tools/ui01_p05_2_fixture.py",
+          "ModularizzazioneFase5/dist/MioCiv_UI01_P04_4_FINAL_POLISH_01_CANDIDATO.html",
+          "ModularizzazioneFase5/dist/MioCiv_UI01_P05_2_B2_3_A_CANDIDATO.html",
+          "ModularizzazioneFase5/dist/MioCiv_UI01_P05_2_B3_2_A_RELOAD_01_FIX_01_CANDIDATO.html"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
     }
   ],
   "workflows": [
@@ -12415,6 +12455,11 @@
     },
     {
       "path": ".github/workflows/build-ui01-p05-2-b3-reload-fix01.yml",
+      "source_inspected": true,
+      "status": "implemented_pending_ci"
+    },
+    {
+      "path": ".github/workflows/collaudo-ui01-p05-2-b3-reload-regression-diagnostic01.yml",
       "source_inspected": true,
       "status": "implemented_pending_ci"
     }
