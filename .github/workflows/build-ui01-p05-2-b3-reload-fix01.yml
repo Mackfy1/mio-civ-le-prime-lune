@@ -1,0 +1,180 @@
+name: Mio Civ - B3.2-A RELOAD-01 FIX-01 LEDGER ORDER STABILITY
+on:
+  push:
+    branches: ['candidate/ui-01-b32a-reload-diagnostic']
+    paths:
+      - 'ModularizzazioneFase5/src/gioco/runtime/134-eventschedule59.jsfrag'
+      - 'ModularizzazioneFase5/src/atlante/runtime/031-eventschedule59.jsfrag'
+      - 'ModularizzazioneFase5/tools/test_ui01_p05_2_b3_2_a_reload_fix01_*'
+      - '.github/workflows/build-ui01-p05-2-b3-reload-fix01.yml'
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      release_sha: ${{ steps.publish.outputs.release_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compile canonical candidate and record measured release
+        working-directory: ModularizzazioneFase5
+        run: |
+          python3 - <<'PY'
+          import sys,json,hashlib
+          from pathlib import Path
+          sys.path.insert(0,'tools')
+          from build import compile_html
+          m,data=compile_html()
+          assert m['output']=='dist/MioCiv_UI01_P05_2_B3_2_A_RELOAD_01_FIX_01_CANDIDATO.html'
+          pins={
+            'dist/MioCiv_UI01_P04_5_FINAL_POLISH_02_CANDIDATO.html': '068e9c25b705fc267e4b5dc62c83c34e3d1a0d21b6fb2a5a978305bc06cd83d2',
+            'dist/MioCiv_UI01_P05_1_E_FINAL_AUDIT_01_FIX_01_CANDIDATO.html': '1049381876dd2767514c4da4f0017a59808b92c008ba489ed28ee4bf4af6d8d2',
+            'dist/MioCiv_UI01_P05_2_B2_3_A_CANDIDATO.html': '7a8efb6884b15c2e04c783323db3d3a5959f8539bacfeba4b12af2ad06923e2e'
+          }
+          for name,digest in pins.items():
+              assert hashlib.sha256(Path(name).read_bytes()).hexdigest()==digest, name
+          assert hashlib.sha256(data).hexdigest()!=pins['dist/MioCiv_UI01_P05_2_B2_3_A_CANDIDATO.html']
+          m['release_sha256']=hashlib.sha256(data).hexdigest()
+          m['release_bytes']=len(data)
+          p=Path(m['output']);p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data)
+          Path('manifest.json').write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+          print('P052_B21_BUILD',len(m['parts']),len(data),m['release_sha256'])
+          PY
+          python3 tools/build.py --strict-release --check
+          python3 tools/test_integrita.py
+          node tools/test_ui01_p05_2_a_classifier.cjs
+          node tools/test_ui01_p05_2_a_producers.cjs
+          node tools/test_ui01_p05_2_a_residual.cjs
+          node tools/test_ui01_p05_2_a_final.cjs
+          node tools/test_ui01_p05_2_b_store.cjs
+          node tools/test_evaporazione_sale.cjs
+      - name: FIX-01 T01-T07 exact scheduler migration contract
+        run: node ModularizzazioneFase5/tools/test_ui01_p05_2_b3_2_a_reload_fix01_ledger.cjs
+      - name: FIX-03 fixture contract and reconciled VM gates
+        working-directory: ModularizzazioneFase5
+        run: |
+          python3 tools/test_ui01_p05_2_fixture_contract.py
+          node tools/test_ui01_p02_4c_protection_stock.cjs
+          node tools/test_ui01_p02_4c_perf01.cjs --short
+          node tools/test_ui01_p02_5_history.cjs
+          node tools/test_ui01_p03_2a_construction.cjs
+          node tools/test_ui01_p03_2b_inventory.cjs
+          node tools/test_ui01_p03_3_maintenance.cjs
+          node tools/test_ui01_p03_4_view.cjs
+          node tools/test_ui01_p04_2_view.cjs
+      - name: TEST-01 registry without exclusions
+        run: python3 docs/collaudi/analizza-registro.py --out "$RUNNER_TEMP/ui01-registry"
+      - name: Install Chromium
+        run: |
+          python3 -m pip install playwright==1.56.0
+          python3 -m playwright install --with-deps chromium
+      - name: B2.1 actual producer and IndexedDB test
+        run: python3 ModularizzazioneFase5/tools/test_ui01_p05_2_b2_1_browser.py
+      - name: SAVE-01 NR.03 GATE-01 presentation purity
+        id: nr03
+        run: python3 ModularizzazioneFase5/tools/test_save01_native_rollback_nr03.py
+      - name: B2.2 social native and registry transactions
+        if: success() || steps.nr03.conclusion == 'failure'
+        run: python3 ModularizzazioneFase5/tools/test_ui01_p05_2_b2_2_browser.py
+      - name: B2.3-A ordinary expedition producer and authoritative transaction
+        run: python3 ModularizzazioneFase5/tools/test_ui01_p05_2_b2_3_a_browser.py
+      - name: FIX-01 T08-T16 native reload, consumer and trajectory contract
+        run: python3 ModularizzazioneFase5/tools/test_ui01_p05_2_b3_2_a_reload_fix01_browser.py --out "$RUNNER_TEMP/ui01-b32fix-native"
+      - name: Store compiled output on staging ref only
+        id: publish
+        if: success()
+        run: |
+          test "$GITHUB_REF" = 'refs/heads/candidate/ui-01-b32a-reload-diagnostic'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add ModularizzazioneFase5/manifest.json ModularizzazioneFase5/dist/MioCiv_UI01_P05_2_B3_2_A_RELOAD_01_FIX_01_CANDIDATO.html
+          if git diff --cached --quiet; then
+            echo 'P052_B21_DIST_UNCHANGED: build gia versionata'
+          else
+            git commit -m 'UI-01 B3.2-A RELOAD-01 FIX-01: strict compiled candidate after targeted gates'
+            git push origin HEAD:"$GITHUB_REF"
+          fi
+          release_sha="$(git rev-parse HEAD)"
+          test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$release_sha"
+          echo "release_sha=$release_sha" >> "$GITHUB_OUTPUT"
+          echo "P052_B32FIX_STAGED_SHA=$release_sha"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui01-b32fix-staging
+          path: |
+            ModularizzazioneFase5/manifest.json
+            ModularizzazioneFase5/dist/MioCiv_UI01_P05_2_B3_2_A_RELOAD_01_FIX_01_CANDIDATO.html
+            ${{ runner.temp }}/ui01-b32fix-native/
+            ${{ runner.temp }}/ui01-registry/
+          retention-days: 7
+          if-no-files-found: warn
+  classifier:
+    needs: assemble
+    if: ${{ needs.assemble.result == 'success' && needs.assemble.outputs.release_sha != '' }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/collaudo-ui01-p05-2-a.yml
+    with:
+      release_sha: ${{ needs.assemble.outputs.release_sha }}
+  cumulative:
+    needs: [assemble, classifier]
+    if: ${{ needs.assemble.result == 'success' && needs.classifier.result == 'success' && needs.assemble.outputs.release_sha != '' }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/collaudo-ui01-p01-2.yml
+    with:
+      release_sha: ${{ needs.assemble.outputs.release_sha }}
+  growth:
+    needs: assemble
+    if: ${{ needs.assemble.result == 'success' && needs.assemble.outputs.release_sha != '' }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.assemble.outputs.release_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify published SHA
+        env:
+          EXPECTED_SHA: ${{ needs.assemble.outputs.release_sha }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify TEST-01 and strict compiled candidate
+        run: |
+          python3 docs/collaudi/analizza-registro.py --out "$RUNNER_TEMP/ui01-b32fix-growth-registry"
+          python3 ModularizzazioneFase5/tools/build.py --strict-release --check
+      - name: Install Chromium
+        run: |
+          python3 -m pip install playwright==1.56.0
+          python3 -m playwright install --with-deps chromium
+      - name: FIX-01 full M02 growth pilot with historical negative controls
+        run: python3 ModularizzazioneFase5/tools/test_ui01_p05_2_b3_2_a_reload_fix01_growth.py --out "$RUNNER_TEMP/ui01-b32fix-growth"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui01-b32fix-growth
+          path: |
+            ${{ runner.temp }}/ui01-b32fix-growth/
+            ${{ runner.temp }}/ui01-b32fix-growth-registry/report.json
+          retention-days: 7
+          if-no-files-found: warn
