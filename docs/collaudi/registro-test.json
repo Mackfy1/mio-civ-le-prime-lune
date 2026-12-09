@@ -11822,6 +11822,141 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_ui01_p05_2_b3_2_a_reload_fix01_ledger",
+      "path": "ModularizzazioneFase5/tools/test_ui01_p05_2_b3_2_a_reload_fix01_ledger.cjs",
+      "domain": "fase5",
+      "scope_hint": "T01-T07 exact source VM differential and shared migration parity",
+      "scope_status": "implemented_pending_ci",
+      "command": {
+        "workflow": ".github/workflows/build-ui01-p05-2-b3-reload-fix01.yml",
+        "cwd": ".",
+        "command": "node ModularizzazioneFase5/tools/test_ui01_p05_2_b3_2_a_reload_fix01_ledger.cjs"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/build-ui01-p05-2-b3-reload-fix01.yml",
+          "cwd": ".",
+          "command": "node ModularizzazioneFase5/tools/test_ui01_p05_2_b3_2_a_reload_fix01_ledger.cjs"
+        }
+      ],
+      "browser": false,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_ui01_p05_2_b3_2_a_reload_fix01_ledger.cjs",
+          "ModularizzazioneFase5/tools/build.py",
+          "ModularizzazioneFase5/manifest.json",
+          "ModularizzazioneFase5/dist/MioCiv_UI01_P04_5_FINAL_POLISH_02_CANDIDATO.html",
+          "ModularizzazioneFase5/dist/MioCiv_UI01_P05_1_E_FINAL_AUDIT_01_FIX_01_CANDIDATO.html",
+          "ModularizzazioneFase5/dist/MioCiv_UI01_P05_2_B2_3_A_CANDIDATO.html",
+          "ModularizzazioneFase5/experimental/save01c1/indexeddb-backend.js",
+          "ModularizzazioneFase5/experimental/ui01-p05-2/memory-store.cjs",
+          "ModularizzazioneFase5/src/gioco/runtime/134-eventschedule59.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/163-eventlab.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/188-metricsengine.jsfrag",
+          "ModularizzazioneFase5/src/atlante/runtime/031-eventschedule59.jsfrag",
+          "docs/audit/UI-01-P05-2-B3-2-A-EVIDENZE-PARZIALI.json"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_ui01_p05_2_b3_2_a_reload_fix01_browser",
+      "path": "ModularizzazioneFase5/tools/test_ui01_p05_2_b3_2_a_reload_fix01_browser.py",
+      "domain": "fase5",
+      "scope_hint": "T08-T16 native d11/d100, full sidecars, demographic reader, legitimate metrics and M02 raw trajectory",
+      "scope_status": "implemented_pending_ci",
+      "command": {
+        "workflow": ".github/workflows/build-ui01-p05-2-b3-reload-fix01.yml",
+        "cwd": ".",
+        "command": "python3 ModularizzazioneFase5/tools/test_ui01_p05_2_b3_2_a_reload_fix01_browser.py --out \"$RUNNER_TEMP/ui01-b32fix-native\""
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/build-ui01-p05-2-b3-reload-fix01.yml",
+          "cwd": ".",
+          "command": "python3 ModularizzazioneFase5/tools/test_ui01_p05_2_b3_2_a_reload_fix01_browser.py --out \"$RUNNER_TEMP/ui01-b32fix-native\""
+        }
+      ],
+      "browser": true,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_ui01_p05_2_b3_2_a_reload_fix01_browser.py",
+          "ModularizzazioneFase5/tools/build.py",
+          "ModularizzazioneFase5/manifest.json",
+          "ModularizzazioneFase5/dist/MioCiv_UI01_P04_5_FINAL_POLISH_02_CANDIDATO.html",
+          "ModularizzazioneFase5/dist/MioCiv_UI01_P05_1_E_FINAL_AUDIT_01_FIX_01_CANDIDATO.html",
+          "ModularizzazioneFase5/dist/MioCiv_UI01_P05_2_B2_3_A_CANDIDATO.html",
+          "ModularizzazioneFase5/experimental/save01c1/indexeddb-backend.js",
+          "ModularizzazioneFase5/experimental/ui01-p05-2/memory-store.cjs",
+          "ModularizzazioneFase5/src/gioco/runtime/134-eventschedule59.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/163-eventlab.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/188-metricsengine.jsfrag",
+          "ModularizzazioneFase5/src/atlante/runtime/031-eventschedule59.jsfrag",
+          "docs/audit/UI-01-P05-2-B3-2-A-EVIDENZE-PARZIALI.json"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_ui01_p05_2_b3_2_a_reload_fix01_growth",
+      "path": "ModularizzazioneFase5/tools/test_ui01_p05_2_b3_2_a_reload_fix01_growth.py",
+      "domain": "fase5",
+      "scope_hint": "F08 full 4 builds x3 M02; candidate A06 exact, original negative controls",
+      "scope_status": "implemented_pending_ci",
+      "command": {
+        "workflow": ".github/workflows/build-ui01-p05-2-b3-reload-fix01.yml",
+        "cwd": ".",
+        "command": "python3 ModularizzazioneFase5/tools/test_ui01_p05_2_b3_2_a_reload_fix01_growth.py --out \"$RUNNER_TEMP/ui01-b32fix-growth\""
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/build-ui01-p05-2-b3-reload-fix01.yml",
+          "cwd": ".",
+          "command": "python3 ModularizzazioneFase5/tools/test_ui01_p05_2_b3_2_a_reload_fix01_growth.py --out \"$RUNNER_TEMP/ui01-b32fix-growth\""
+        }
+      ],
+      "browser": true,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_ui01_p05_2_b3_2_a_reload_fix01_growth.py",
+          "ModularizzazioneFase5/tools/build.py",
+          "ModularizzazioneFase5/manifest.json",
+          "ModularizzazioneFase5/dist/MioCiv_UI01_P04_5_FINAL_POLISH_02_CANDIDATO.html",
+          "ModularizzazioneFase5/dist/MioCiv_UI01_P05_1_E_FINAL_AUDIT_01_FIX_01_CANDIDATO.html",
+          "ModularizzazioneFase5/dist/MioCiv_UI01_P05_2_B2_3_A_CANDIDATO.html",
+          "ModularizzazioneFase5/experimental/save01c1/indexeddb-backend.js",
+          "ModularizzazioneFase5/experimental/ui01-p05-2/memory-store.cjs",
+          "ModularizzazioneFase5/src/gioco/runtime/134-eventschedule59.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/163-eventlab.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/188-metricsengine.jsfrag",
+          "ModularizzazioneFase5/src/atlante/runtime/031-eventschedule59.jsfrag",
+          "docs/audit/UI-01-P05-2-B3-2-A-EVIDENZE-PARZIALI.json"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
     }
   ],
   "workflows": [
@@ -12275,6 +12410,11 @@
     },
     {
       "path": ".github/workflows/collaudo-ui01-p05-2-b3-reload-diagnostic02.yml",
+      "source_inspected": true,
+      "status": "implemented_pending_ci"
+    },
+    {
+      "path": ".github/workflows/build-ui01-p05-2-b3-reload-fix01.yml",
       "source_inspected": true,
       "status": "implemented_pending_ci"
     }
