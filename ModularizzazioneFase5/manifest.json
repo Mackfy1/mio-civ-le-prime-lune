@@ -292,8 +292,8 @@
     "src/05-script.htmlpart",
     "src/99-shell.htmlpart"
   ],
-  "release_sha256": "7a8efb6884b15c2e04c783323db3d3a5959f8539bacfeba4b12af2ad06923e2e",
-  "release_bytes": 3995130,
+  "release_sha256": "97bd1395f57153a004abd92739c99c52208f0aa53d27e79174614c4af487dcfa",
+  "release_bytes": 3996080,
   "release_status": "P05.2-B3.2-A RELOAD-01 FIX-01: build tecnica e gate in corso; non certificata",
   "release_note": "LEDGER ORDER STABILITY: migrazione legacy invariata; ordine dei ledger byte-equivalenti preservato. B2 storica mantenuta immutata. Identita release misurata dal workflow staging.",
   "release_serialization": "html-safe-unicode",
