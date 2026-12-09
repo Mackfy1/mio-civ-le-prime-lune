@@ -1,0 +1,39 @@
+name: Mio Civ - CI-OPT-01 policy validation
+on:
+  push:
+    branches: ['candidate/ui-01-ci-opt-01']
+    paths:
+      - '.github/workflows/ci-opt-01-preflight.yml'
+      - 'docs/collaudi/ci-opt-01-policy.py'
+      - 'docs/collaudi/test_ci_opt_01.py'
+      - 'docs/collaudi/ci-opt-01-local.py'
+      - '.github/workflows/ci-opt-01-candidate-router.yml'
+permissions:
+  contents: read
+jobs:
+  policy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Policy negative controls and unchanged canonical commands
+        run: python3 docs/collaudi/test_ci_opt_01.py
+      - name: TEST-01 inventory and immutable HTML
+        run: |
+          python3 docs/collaudi/analizza-registro.py --out "$RUNNER_TEMP/ci-opt-01-registry"
+          python3 ModularizzazioneFase5/tools/build.py --strict-release --check
+          python3 -m py_compile docs/collaudi/ci-opt-01-local.py docs/collaudi/ci-opt-01-policy.py
+          echo CI_OPT_01_STATIC_PASS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ci-opt-01-static
+          path: ${{ runner.temp }}/ci-opt-01-registry/
+          retention-days: 7
+          if-no-files-found: warn
