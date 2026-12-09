@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "enabled": false,
+  "certifiedInputs": "d222da29bdc9e4ddb4cec1b06256f4c9f47a7842",
+  "reviewedTree": null,
+  "cumulativeRun": 48378567442,
+  "retentionRun": 48379263085,
+  "reason": "Inactive until CI-OPT static validation, local runner qualification and explicit activation/promotion. Never claim reused results as a fresh run."
+}
