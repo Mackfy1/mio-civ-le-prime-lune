@@ -32,6 +32,48 @@ SPECS={
     'B2':('dist/MioCiv_UI01_P05_2_B2_3_A_CANDIDATO.html',3995130,'7a8efb6884b15c2e04c783323db3d3a5959f8539bacfeba4b12af2ad06923e2e','6a061a1d0de4710fdde1d6e833f0a63284ee1ceb'),
 }
 ORDERS=[('P04','P05.1','B2','B2FIX'),('P05.1','B2','B2FIX','P04'),('B2','B2FIX','P04','P05.1')]
+TRACE = """(()=>{
+  const tag='__B32R_IDB__';
+  const p=IDBObjectStore.prototype, seen=new WeakSet();
+  const emit=x=>{try{console.debug(tag+JSON.stringify(x))}catch(_){}};
+  for(const method of ['put','add','delete','clear']){
+    const original=p[method];
+    p[method]=function(...args){
+      const tx=this.transaction;
+      const watch=tx.db.name==='MioCiv-Game-State'&&this.name==='snapshots';
+      if(watch){
+        const value=method==='put'||method==='add'?args[0]:null;
+        const key=method==='put'||method==='add'?args[1]:args[0];
+        emit({phase:'call',method,key:key??null,revision:value?.revision??null,
+          day:value?.day??value?.lastPersistedDay??null,
+          rawLength:typeof value?.raw==='string'?value.raw.length:null,
+          stack:new Error().stack});
+        if(!seen.has(tx)){
+          seen.add(tx);
+          for(const type of ['complete','abort','error'])tx.addEventListener(type,()=>emit({phase:type,error:tx.error?.name??null}),{once:true});
+        }
+      }
+      return Reflect.apply(original,this,args);
+    };
+  }
+})()"""
+NATIVE = """()=>new Promise((resolve,reject)=>{
+  const req=indexedDB.open('MioCiv-Game-State');
+  req.onupgradeneeded=()=>{req.transaction.abort();reject(Error('missing existing database'))};
+  req.onerror=()=>reject(req.error);
+  req.onsuccess=()=>{
+    const db=req.result;
+    try{
+      const tx=db.transaction('snapshots','readonly'),s=tx.objectStore('snapshots'),out={};
+      for(const k of ['current','previous','metadata']){
+        const q=s.get(k);q.onsuccess=()=>{out[k]=q.result??null};
+      }
+      tx.oncomplete=()=>{db.close();resolve(out)};
+      tx.onabort=tx.onerror=()=>{db.close();reject(tx.error??Error('native read failed'))};
+    }catch(e){db.close();reject(e)}
+  };
+})"""
+
 def sha(data):
     return hashlib.sha256(data if isinstance(data,bytes) else data.encode('utf-8')).hexdigest()
 def canonical(s):
@@ -445,11 +487,14 @@ try:
                 if label=='B2FIX':
                     # Candidate alone must retain the exact full save on two reloads.
                     # Historical builds are comparison controls before any reload.
+                    context.add_init_script(TRACE);write_trace=[]
+                    context.on('console',lambda msg:write_trace.append(json.loads(msg.text[len('__B32R_IDB__'):])) if msg.text.startswith('__B32R_IDB__') else None)
+                    original_native=page.evaluate(NATIVE)
                     for attempt in (1,2):
-                        before=snap(game,page);bn=authority(page);t=time.perf_counter()
+                        before=snap(game,page);bn=page.evaluate(NATIVE);write_trace.clear();t=time.perf_counter()
                         page.reload(wait_until='commit');page.wait_for_function(READY);game=page.frame(name='gameFrame')
-                        after=snap(game,page);an=authority(page);elapsed=(time.perf_counter()-t)*1000
-                        item={'build':label,'attempt':attempt,'day':END,'beforeRevision':before['revision'],'afterRevision':after['revision'],'beforeSha':sha(before['raw']),'afterSha':sha(after['raw']),'ms':elapsed,'exact':exact(after) and before['raw']==after['raw']==last['raw'] and before['revision']==after['revision']==last['revision'] and bn==an}
+                        after=snap(game,page);an=page.evaluate(NATIVE);elapsed=(time.perf_counter()-t)*1000
+                        item={'build':label,'attempt':attempt,'day':END,'beforeRevision':before['revision'],'afterRevision':after['revision'],'beforeSha':sha(before['raw']),'afterSha':sha(after['raw']),'ms':elapsed,'exact':exact(after) and before['raw']==after['raw']==last['raw'] and before['revision']==after['revision']==last['revision'] and bn==an==original_native and not write_trace,'nativeExact':bn==an==original_native,'writeTrace':list(write_trace)}
                         reloads.append(item);print('P052_B32B_RELOAD '+json.dumps(item),flush=True)
                         must('B07 candidate exact reload '+str(attempt),item['exact'],item)
             except Exception as exc:
