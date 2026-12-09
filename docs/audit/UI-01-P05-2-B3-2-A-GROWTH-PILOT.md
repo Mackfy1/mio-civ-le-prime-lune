@@ -1,0 +1,22 @@
+# P05.2-B3.2-A — GROWTH-PILOT
+9 dicembre 2026. B3.1 [certificata](UI-01-P05-2-B3-1-CERTIFICAZIONE.md) e promossa 43e990da8a2eccdc659d4c3d56f00d4b7d09b3da; B3.2-A–E approvata. Solo A avvio, nessun B/C/D/E o B3.3/4 anticipato. M02 preparazione controllata P04 mondo Excel seed19, giorno10, stessa fixture canonica B3.1 normalizzata con sola scelta EventLab enabled=true; seed42 replay, archivio legacy B2 migrato senza backfill, nessun devMode/testScenario o record fittizio. Non campagna naturale generale.
+ 
+## Politica deterministica POL-EVENT-01
+1. Avanzare una sola alba con tickAsync, controllare incremento giorno unitario, commit IndexedDB autorevole e revisione. Il ritorno false è ammesso solo se alba realmente committata con pending/report.
+2. Priorità presentazione advanceFlow: se rapporto spedizione, acknowledgeExpeditionReportAsync; se pending registry-discovery/discovery, acknowledgeDiscoveryAsync (presa visione, non navigazione); altrimenti pendingEventData e resolveEventAsync con indice 0 tra le scelte realmente presentate dal dispatcher. Registrare tutte opzioni, indice/id/label, pending e occurrenceKey prima/dopo, revisione, RNG, esito e hash operativo. Non forzare eventi, non cambiare cataloghi, non costruire pending/ledger, non rinviare/saltare un evento manualmente, non assegnare effetti o conoscenze. Nessuna seconda scelta automatica in caso di rifiuto.
+3. Ripetere finché nessun pending/report, massimo 64 comandi per alba come guardia diagnostica, non salto. Se non avanza, stato bloccato, coda orfana, errore, estinzione, o giorno errato, interrompere quella traiettoria e conservare diagnosi. Non falsare avanzamento. Confrontare scelte/ordine, digest operativo (solo narrativeMemories escluso), RNG e revisione di tutte le 91 albe; differenze puntuali ai checkpoint. Nessuna eccezione preapprovata; se divergenza non attribuire le misure e non avviare B. Contatore RNG effettivo registrato; se nessuna estrazione naturale, copertura RNG persistita non attestata, niente draw fittizi. 
+ 
+## Piano di misura
+3 build pin byte/SHA P04/P05.1/B2, 3 contesti indipendenti per build, ordine alternato stesso runner in questo pilot (non concorrenza). 810 tick attesi, 819 stati giornalieri, 45 checkpoint (10/25/50/75/100); 6 differenziali di intera traiettoria e 3 confronti ripetibilità. Verifica live/raw/native authority e revisione a ogni alba e comando; controlli validità, permanenti immutabili, retention e nessun record artificiale. Richiesta attivazione registry reale per build e almeno una memoria reale candidata, se assente copertura insufficiente non difetto automaticamente. A04 misure checkpoint con metodo certificato B3.1, 5 warmup+30 campioni, 1024 ops/batch pure, 5 scratch native read/write; 5 checkpoint x3x3; tick/dispatch separati; due reload finali esatti (18), nessun reload intermedio che interrompa replay. CPU/RAM/versioni, dati raw JSON/CSV/MD, breakdown byte e archive; registrare budget review 128KiB senza FAIL o cancellazione automatica. Non certifica ancora backup portatile, costo specifico di SaveManager separato, UI o retention oltre 100: lotti successivi. Per A il tempo complessivo del tick/dispatcher include attese Playwright e commit. Misure per campione in artifact; summary e tracce giornaliere nei log, nessuna attribuzione causale da differenza semplice. Non aggiustare motori per allineamento.
+ 
+| Gate | Condizione |
+|---|---|
+| A01 | Identità tre release e fixture normalizzata |
+| A02 | 810 albe effettive, stato autorevole e 819 stati settled |
+| A03 | Archivio valido e immutabilità record conservati; permanente mai eliminato |
+| A04 | 45 checkpoint, microbenchmark, scratch IDB, misure read-only |
+| A05 | EventLab effettivo e produttori narrativi reali; registrare consumo RNG |
+| A06 | 18 reload esatti alla fine, revisioni invariate |
+| A07 | Traiettorie, comandi, RNG, revisioni e ripetibilità esatti; zero errori |
+| A08 | Regressione B2 e classifier/cumulativa obbligatori, 428 marker, nessuna esclusione, HTML identico |
+Workflow dedicato read-only timeout 60 minuti per A (pilot, non stima garantita), TEST-01 esteso, staging preesistente scatta sul path del test e resta invariato. Nessuna promozione prima di analisi. Marker P052_B32A_GROWTH_PILOT_PASS richiesto oltre regressione. B/C/D/E: confini 179/180/181,360/361; 818 continui; multi-territorio; aggregazione, senza anticiparli. Nessuna nuova soglia prestazionale.
