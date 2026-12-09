@@ -11739,6 +11739,46 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_ui01_p05_2_b3_2_a_reload_diagnostic01",
+      "path": "ModularizzazioneFase5/tools/test_ui01_p05_2_b3_2_a_reload_diagnostic01.py",
+      "domain": "fase5",
+      "scope_hint": "RELOAD-01 DIAGNOSTIC-01: isolated M02 replay, native snapshot fork boot scan, byte and semantic reload traces; not A06 certification",
+      "scope_status": "implemented_pending_ci",
+      "command": {
+        "workflow": ".github/workflows/collaudo-ui01-p05-2-b3-reload-diagnostic.yml",
+        "cwd": ".",
+        "command": "python3 ModularizzazioneFase5/tools/test_ui01_p05_2_b3_2_a_reload_diagnostic01.py --out \"$RUNNER_TEMP/ui01-b32r-diagnostic\""
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/collaudo-ui01-p05-2-b3-reload-diagnostic.yml",
+          "cwd": ".",
+          "command": "python3 ModularizzazioneFase5/tools/test_ui01_p05_2_b3_2_a_reload_diagnostic01.py --out \"$RUNNER_TEMP/ui01-b32r-diagnostic\""
+        }
+      ],
+      "browser": true,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_ui01_p05_2_b3_2_a_reload_diagnostic01.py",
+          "ModularizzazioneFase5/tools/build.py",
+          "ModularizzazioneFase5/manifest.json",
+          "ModularizzazioneFase5/dist/MioCiv_UI01_P04_5_FINAL_POLISH_02_CANDIDATO.html",
+          "ModularizzazioneFase5/dist/MioCiv_UI01_P05_1_E_FINAL_AUDIT_01_FIX_01_CANDIDATO.html",
+          "ModularizzazioneFase5/dist/MioCiv_UI01_P05_2_B2_3_A_CANDIDATO.html",
+          "ModularizzazioneFase5/experimental/save01c1/indexeddb-backend.js",
+          "ModularizzazioneFase5/experimental/ui01-p05-2/memory-store.cjs"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
     }
   ],
   "workflows": [
@@ -12182,6 +12222,11 @@
     },
     {
       "path": ".github/workflows/build-ui01-p05-2-b2-staging.yml",
+      "source_inspected": true,
+      "status": "implemented_pending_ci"
+    },
+    {
+      "path": ".github/workflows/collaudo-ui01-p05-2-b3-reload-diagnostic.yml",
       "source_inspected": true,
       "status": "implemented_pending_ci"
     }
