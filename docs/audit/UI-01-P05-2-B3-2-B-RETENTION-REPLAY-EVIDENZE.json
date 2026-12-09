@@ -1,0 +1,609 @@
+{
+  "scope": "B3.2-B replay and coverage certification; artifact metadata, not ZIP contents",
+  "workflow": 48379263085,
+  "commit": "d222da29bdc9e4ddb4cec1b06256f4c9f47a7842",
+  "summary": {
+    "runs": 3,
+    "tickCount": 4332,
+    "days": 4344,
+    "checkpoints": 120,
+    "pairedComparisons": 9,
+    "sameBuildReplays": 4,
+    "reloads": 6,
+    "actions": 828,
+    "samples": 20784,
+    "checks": 26523,
+    "environments": [
+      {
+        "cpuModel": "Intel(R) Xeon(R) 6975P-C",
+        "logicalCpus": 2,
+        "availableCpuAffinity": 2,
+        "memoryTotal": "7962872 kB",
+        "cgroupCpuMax": null,
+        "cgroupMemoryMax": null,
+        "python": "3.11.18",
+        "node": "v22.23.5",
+        "playwright": "1.56.0",
+        "osRelease": "PRETTY_NAME=\"Ubuntu 24.04.5 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nVERSION=\"24.04.5 LTS (Noble Numbat)\"\nVERSION_CODENAME=noble\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=noble\nLOGO=ubuntu-logo",
+        "kernel": "7.0.0-1018-aws",
+        "runnerOS": "Linux",
+        "runnerArch": "X64",
+        "imageOS": "ubuntu24",
+        "imageVersion": "20261129.29.1",
+        "runAttempt": "1",
+        "utcStart": "2026-12-09T18:54:41Z",
+        "utcEnd": "2026-12-09T20:19:51Z"
+      },
+      {
+        "cpuModel": "Intel(R) Xeon(R) 6975P-C",
+        "logicalCpus": 2,
+        "availableCpuAffinity": 2,
+        "memoryTotal": "7962876 kB",
+        "cgroupCpuMax": null,
+        "cgroupMemoryMax": null,
+        "python": "3.11.18",
+        "node": "v22.23.5",
+        "playwright": "1.56.0",
+        "osRelease": "PRETTY_NAME=\"Ubuntu 24.04.5 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nVERSION=\"24.04.5 LTS (Noble Numbat)\"\nVERSION_CODENAME=noble\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=noble\nLOGO=ubuntu-logo",
+        "kernel": "7.0.0-1018-aws",
+        "runnerOS": "Linux",
+        "runnerArch": "X64",
+        "imageOS": "ubuntu24",
+        "imageVersion": "20261129.29.1",
+        "runAttempt": "1",
+        "utcStart": "2026-12-09T18:54:24Z",
+        "utcEnd": "2026-12-09T20:18:08Z"
+      },
+      {
+        "cpuModel": "AMD EPYC 9V74 80-Core Processor",
+        "logicalCpus": 2,
+        "availableCpuAffinity": 2,
+        "memoryTotal": "8122956 kB",
+        "cgroupCpuMax": null,
+        "cgroupMemoryMax": null,
+        "python": "3.11.18",
+        "node": "v22.23.5",
+        "playwright": "1.56.0",
+        "osRelease": "PRETTY_NAME=\"Ubuntu 24.04.5 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nVERSION=\"24.04.5 LTS (Noble Numbat)\"\nVERSION_CODENAME=noble\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=noble\nLOGO=ubuntu-logo",
+        "kernel": "7.0.0-1020-azure",
+        "runnerOS": "Linux",
+        "runnerArch": "X64",
+        "imageOS": "ubuntu24",
+        "imageVersion": "20261129.29.1",
+        "runAttempt": "1",
+        "utcStart": "2026-12-09T18:59:28Z",
+        "utcEnd": "2026-12-09T20:26:42Z"
+      }
+    ],
+    "coverage": [
+      {
+        "run": 1,
+        "P04": {
+          "ageEvictions": [],
+          "countEvictions": [],
+          "observationEvictions": [
+            {
+              "build": "P04",
+              "day": 371,
+              "oldest": 11,
+              "count": 14,
+              "firstRetainedDay": 12,
+              "groups": [
+                "demography",
+                "nutritionHealth:r1",
+                "protectionStock:r1",
+                "workLife"
+              ]
+            }
+          ],
+          "relativeDays": [],
+          "rng": {
+            "seed": 1083814273,
+            "calls": 1
+          },
+          "commands": 69,
+          "permanentMovements": 0
+        },
+        "P05.1": {
+          "ageEvictions": [],
+          "countEvictions": [],
+          "observationEvictions": [
+            {
+              "build": "P05.1",
+              "day": 371,
+              "oldest": 11,
+              "count": 14,
+              "firstRetainedDay": 12,
+              "groups": [
+                "demography",
+                "nutritionHealth:r1",
+                "protectionStock:r1",
+                "workLife"
+              ]
+            }
+          ],
+          "relativeDays": [],
+          "rng": {
+            "seed": 1083814273,
+            "calls": 1
+          },
+          "commands": 69,
+          "permanentMovements": 0
+        },
+        "B2": {
+          "ageEvictions": [
+            {
+              "build": "B2",
+              "day": 203,
+              "id": "[\"botanical-reproduction\",\"r1\",\"orzo-selvatico\"]",
+              "recordDay": 23,
+              "asOfDay": 203,
+              "inclusiveAge": 181,
+              "reason": "age"
+            }
+          ],
+          "countEvictions": [],
+          "observationEvictions": [
+            {
+              "build": "B2",
+              "day": 371,
+              "oldest": 11,
+              "count": 14,
+              "firstRetainedDay": 12,
+              "groups": [
+                "demography",
+                "nutritionHealth:r1",
+                "protectionStock:r1",
+                "workLife"
+              ]
+            }
+          ],
+          "relativeDays": [
+            201,
+            202,
+            203
+          ],
+          "rng": {
+            "seed": 1083814273,
+            "calls": 1
+          },
+          "commands": 69,
+          "permanentMovements": 0
+        },
+        "B2FIX": {
+          "ageEvictions": [
+            {
+              "build": "B2FIX",
+              "day": 203,
+              "id": "[\"botanical-reproduction\",\"r1\",\"orzo-selvatico\"]",
+              "recordDay": 23,
+              "asOfDay": 203,
+              "inclusiveAge": 181,
+              "reason": "age"
+            }
+          ],
+          "countEvictions": [],
+          "observationEvictions": [
+            {
+              "build": "B2FIX",
+              "day": 371,
+              "oldest": 11,
+              "count": 14,
+              "firstRetainedDay": 12,
+              "groups": [
+                "demography",
+                "nutritionHealth:r1",
+                "protectionStock:r1",
+                "workLife"
+              ]
+            }
+          ],
+          "relativeDays": [
+            201,
+            202,
+            203
+          ],
+          "rng": {
+            "seed": 1083814273,
+            "calls": 1
+          },
+          "commands": 69,
+          "permanentMovements": 0
+        }
+      },
+      {
+        "run": 2,
+        "P05.1": {
+          "ageEvictions": [],
+          "countEvictions": [],
+          "observationEvictions": [
+            {
+              "build": "P05.1",
+              "day": 371,
+              "oldest": 11,
+              "count": 14,
+              "firstRetainedDay": 12,
+              "groups": [
+                "demography",
+                "nutritionHealth:r1",
+                "protectionStock:r1",
+                "workLife"
+              ]
+            }
+          ],
+          "relativeDays": [],
+          "rng": {
+            "seed": 1083814273,
+            "calls": 1
+          },
+          "commands": 69,
+          "permanentMovements": 0
+        },
+        "B2": {
+          "ageEvictions": [
+            {
+              "build": "B2",
+              "day": 203,
+              "id": "[\"botanical-reproduction\",\"r1\",\"orzo-selvatico\"]",
+              "recordDay": 23,
+              "asOfDay": 203,
+              "inclusiveAge": 181,
+              "reason": "age"
+            }
+          ],
+          "countEvictions": [],
+          "observationEvictions": [
+            {
+              "build": "B2",
+              "day": 371,
+              "oldest": 11,
+              "count": 14,
+              "firstRetainedDay": 12,
+              "groups": [
+                "demography",
+                "nutritionHealth:r1",
+                "protectionStock:r1",
+                "workLife"
+              ]
+            }
+          ],
+          "relativeDays": [
+            201,
+            202,
+            203
+          ],
+          "rng": {
+            "seed": 1083814273,
+            "calls": 1
+          },
+          "commands": 69,
+          "permanentMovements": 0
+        },
+        "B2FIX": {
+          "ageEvictions": [
+            {
+              "build": "B2FIX",
+              "day": 203,
+              "id": "[\"botanical-reproduction\",\"r1\",\"orzo-selvatico\"]",
+              "recordDay": 23,
+              "asOfDay": 203,
+              "inclusiveAge": 181,
+              "reason": "age"
+            }
+          ],
+          "countEvictions": [],
+          "observationEvictions": [
+            {
+              "build": "B2FIX",
+              "day": 371,
+              "oldest": 11,
+              "count": 14,
+              "firstRetainedDay": 12,
+              "groups": [
+                "demography",
+                "nutritionHealth:r1",
+                "protectionStock:r1",
+                "workLife"
+              ]
+            }
+          ],
+          "relativeDays": [
+            201,
+            202,
+            203
+          ],
+          "rng": {
+            "seed": 1083814273,
+            "calls": 1
+          },
+          "commands": 69,
+          "permanentMovements": 0
+        },
+        "P04": {
+          "ageEvictions": [],
+          "countEvictions": [],
+          "observationEvictions": [
+            {
+              "build": "P04",
+              "day": 371,
+              "oldest": 11,
+              "count": 14,
+              "firstRetainedDay": 12,
+              "groups": [
+                "demography",
+                "nutritionHealth:r1",
+                "protectionStock:r1",
+                "workLife"
+              ]
+            }
+          ],
+          "relativeDays": [],
+          "rng": {
+            "seed": 1083814273,
+            "calls": 1
+          },
+          "commands": 69,
+          "permanentMovements": 0
+        }
+      },
+      {
+        "run": 3,
+        "B2": {
+          "ageEvictions": [
+            {
+              "build": "B2",
+              "day": 203,
+              "id": "[\"botanical-reproduction\",\"r1\",\"orzo-selvatico\"]",
+              "recordDay": 23,
+              "asOfDay": 203,
+              "inclusiveAge": 181,
+              "reason": "age"
+            }
+          ],
+          "countEvictions": [],
+          "observationEvictions": [
+            {
+              "build": "B2",
+              "day": 371,
+              "oldest": 11,
+              "count": 14,
+              "firstRetainedDay": 12,
+              "groups": [
+                "demography",
+                "nutritionHealth:r1",
+                "protectionStock:r1",
+                "workLife"
+              ]
+            }
+          ],
+          "relativeDays": [
+            201,
+            202,
+            203
+          ],
+          "rng": {
+            "seed": 1083814273,
+            "calls": 1
+          },
+          "commands": 69,
+          "permanentMovements": 0
+        },
+        "B2FIX": {
+          "ageEvictions": [
+            {
+              "build": "B2FIX",
+              "day": 203,
+              "id": "[\"botanical-reproduction\",\"r1\",\"orzo-selvatico\"]",
+              "recordDay": 23,
+              "asOfDay": 203,
+              "inclusiveAge": 181,
+              "reason": "age"
+            }
+          ],
+          "countEvictions": [],
+          "observationEvictions": [
+            {
+              "build": "B2FIX",
+              "day": 371,
+              "oldest": 11,
+              "count": 14,
+              "firstRetainedDay": 12,
+              "groups": [
+                "demography",
+                "nutritionHealth:r1",
+                "protectionStock:r1",
+                "workLife"
+              ]
+            }
+          ],
+          "relativeDays": [
+            201,
+            202,
+            203
+          ],
+          "rng": {
+            "seed": 1083814273,
+            "calls": 1
+          },
+          "commands": 69,
+          "permanentMovements": 0
+        },
+        "P04": {
+          "ageEvictions": [],
+          "countEvictions": [],
+          "observationEvictions": [
+            {
+              "build": "P04",
+              "day": 371,
+              "oldest": 11,
+              "count": 14,
+              "firstRetainedDay": 12,
+              "groups": [
+                "demography",
+                "nutritionHealth:r1",
+                "protectionStock:r1",
+                "workLife"
+              ]
+            }
+          ],
+          "relativeDays": [],
+          "rng": {
+            "seed": 1083814273,
+            "calls": 1
+          },
+          "commands": 69,
+          "permanentMovements": 0
+        },
+        "P05.1": {
+          "ageEvictions": [],
+          "countEvictions": [],
+          "observationEvictions": [
+            {
+              "build": "P05.1",
+              "day": 371,
+              "oldest": 11,
+              "count": 14,
+              "firstRetainedDay": 12,
+              "groups": [
+                "demography",
+                "nutritionHealth:r1",
+                "protectionStock:r1",
+                "workLife"
+              ]
+            }
+          ],
+          "relativeDays": [],
+          "rng": {
+            "seed": 1083814273,
+            "calls": 1
+          },
+          "commands": 69,
+          "permanentMovements": 0
+        }
+      }
+    ],
+    "scope": "M02 retention to d371 only; no dense count-cap or performance budget certification; do not pool across runner environments"
+  },
+  "checks": [
+    "2026-12-09T20:27:00.9163683Z PASS B32B independent replay P04",
+    "2026-12-09T20:27:00.9176875Z PASS B32B independent replay P05.1",
+    "2026-12-09T20:27:00.9190842Z PASS B32B independent replay B2",
+    "2026-12-09T20:27:00.9205009Z PASS B32B independent replay B2FIX"
+  ],
+  "artifacts": [
+    {
+      "id": 16333126092,
+      "name": "ui01-b32b-run-3",
+      "size_in_bytes": 532155,
+      "url": "https://api.github.com/repos/Mackfy1/mio-civ-le-prime-lune/actions/artifacts/16333126092",
+      "archive_download_url": "https://api.github.com/repos/Mackfy1/mio-civ-le-prime-lune/actions/artifacts/16333126092/zip",
+      "expired": false,
+      "created_at": "2026-12-09T20:26:47Z",
+      "expires_at": "2026-12-16T20:26:45Z",
+      "updated_at": "2026-12-09T20:26:47Z",
+      "digest": "sha256:dd9f876c04e9f29eea88d4aa3e32ba108c4757401da8419524fdd6aaa3ce568e",
+      "workflow_run": {
+        "id": 48379263085,
+        "repository_id": 1424207376,
+        "head_repository_id": 1424207376,
+        "head_branch": "candidate/ui-01-b32b-retention",
+        "head_sha": "d222da29bdc9e4ddb4cec1b06256f4c9f47a7842"
+      }
+    },
+    {
+      "id": 16332281132,
+      "name": "ui01-b32b-replay",
+      "size_in_bytes": 1466,
+      "url": "https://api.github.com/repos/Mackfy1/mio-civ-le-prime-lune/actions/artifacts/16332281132",
+      "archive_download_url": "https://api.github.com/repos/Mackfy1/mio-civ-le-prime-lune/actions/artifacts/16332281132/zip",
+      "expired": false,
+      "created_at": "2026-12-09T20:27:01Z",
+      "expires_at": "2026-12-16T20:27:01Z",
+      "updated_at": "2026-12-09T20:27:01Z",
+      "digest": "sha256:7b9e565b3f4f7e6925e6cf246886e2f15c44e802811a9d10851bcbede2c329c1",
+      "workflow_run": {
+        "id": 48379263085,
+        "repository_id": 1424207376,
+        "head_repository_id": 1424207376,
+        "head_branch": "candidate/ui-01-b32b-retention",
+        "head_sha": "d222da29bdc9e4ddb4cec1b06256f4c9f47a7842"
+      }
+    },
+    {
+      "id": 16331175950,
+      "name": "ui01-b32b-run-1",
+      "size_in_bytes": 528598,
+      "url": "https://api.github.com/repos/Mackfy1/mio-civ-le-prime-lune/actions/artifacts/16331175950",
+      "archive_download_url": "https://api.github.com/repos/Mackfy1/mio-civ-le-prime-lune/actions/artifacts/16331175950/zip",
+      "expired": false,
+      "created_at": "2026-12-09T20:19:55Z",
+      "expires_at": "2026-12-16T20:19:53Z",
+      "updated_at": "2026-12-09T20:19:55Z",
+      "digest": "sha256:87cf2abfa365aadf302241aa5dded6093d040779a5b772302008af0459025b2d",
+      "workflow_run": {
+        "id": 48379263085,
+        "repository_id": 1424207376,
+        "head_repository_id": 1424207376,
+        "head_branch": "candidate/ui-01-b32b-retention",
+        "head_sha": "d222da29bdc9e4ddb4cec1b06256f4c9f47a7842"
+      }
+    },
+    {
+      "id": 16329967763,
+      "name": "ui01-b32b-run-2",
+      "size_in_bytes": 527135,
+      "url": "https://api.github.com/repos/Mackfy1/mio-civ-le-prime-lune/actions/artifacts/16329967763",
+      "archive_download_url": "https://api.github.com/repos/Mackfy1/mio-civ-le-prime-lune/actions/artifacts/16329967763/zip",
+      "expired": false,
+      "created_at": "2026-12-09T20:18:11Z",
+      "expires_at": "2026-12-16T20:18:11Z",
+      "updated_at": "2026-12-09T20:18:11Z",
+      "digest": "sha256:fb594ab9e23c543852cd4b5a1fa7d612af82ec63b874331699ef535a89aab9a6",
+      "workflow_run": {
+        "id": 48379263085,
+        "repository_id": 1424207376,
+        "head_repository_id": 1424207376,
+        "head_branch": "candidate/ui-01-b32b-retention",
+        "head_sha": "d222da29bdc9e4ddb4cec1b06256f4c9f47a7842"
+      }
+    }
+  ],
+  "jobs": [
+    {
+      "id": 148572458405,
+      "name": "boundary (2)",
+      "started_at": "2026-12-09T18:53:24Z",
+      "completed_at": "2026-12-09T20:18:14Z",
+      "conclusion": "success",
+      "estimatedMinutes": 85
+    },
+    {
+      "id": 148572458696,
+      "name": "boundary (3)",
+      "started_at": "2026-12-09T18:53:24Z",
+      "completed_at": "2026-12-09T20:26:51Z",
+      "conclusion": "success",
+      "estimatedMinutes": 94
+    },
+    {
+      "id": 148572458995,
+      "name": "boundary (1)",
+      "started_at": "2026-12-09T18:53:25Z",
+      "completed_at": "2026-12-09T20:20:00Z",
+      "conclusion": "success",
+      "estimatedMinutes": 87
+    },
+    {
+      "id": 148638716153,
+      "name": "replay",
+      "started_at": "2026-12-09T20:26:53Z",
+      "completed_at": "2026-12-09T20:27:04Z",
+      "conclusion": "success",
+      "estimatedMinutes": 1
+    }
+  ],
+  "estimatedRunnerMinutes": 267,
+  "warnings": [
+    "2026-12-09T20:27:02.3548083Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/download-artifact@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/"
+  ]
+}
