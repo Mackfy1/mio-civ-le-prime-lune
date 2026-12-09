@@ -1,0 +1,15 @@
+# P05.2-B3.2-B — RETENTION BOUNDARY
+9 dicembre 2026. B3.2-A [certificata](UI-01-P05-2-B3-2-A-CERTIFICAZIONE.md), promossa candidate/ui-01 5f027a37a7977db40550493de9f7afaefb4044b6. Solo B autorizzata; nessuna modifica runtime. HTML FIX-01 invariato SHA256 97bd1395f57153a004abd92739c99c52208f0aa53d27e79174614c4af487dcfa.
+## Contratti e copertura
+memory-store.cjs: 180 albe inclusive (asOfDay-179), massimo 180 recent; permanenti nessun cap; 128KiB review non FAIL; origini passive preservano archivio. ObservationRetention 360 albe inclusive, rimuove solo campi ordinari noti, conserva movimenti permanenti e schema futuro. M02 reale preparata identica a A, EventLab attivo, POL-EVENT-01 invariata, seed19/42, zero record artificiali, nessuna accelerazione o scelta alternativa. Confini assoluti 179/180/181,360/361; completare fino a371 per intercettare anche scadenza osservazioni prodotte dalla prima alba reale d11, confini relativi di ogni memoria 179/180/181 inclusivi registrati. Checkpoint misure 10/100/179/180/181/360/361/369/370/371. Tre run indipendenti (runner distinti, 4 build P04/P05.1/B2/B2FIX in ordine alternato seriale dentro ciascun run), 4332 tick, 4344 stati, 120 checkpoint, 9 differenziali, 4 replay x3, 6 reload candidati finali nativi con current/previous/metadata interi invariati, zero scritture. Nessuna tolleranza prestazionale, non aggregare tempi tra runner diversi come se fossero stesso ambiente; misure B3.1, 5 warmup+30, batch1024 per project/measure, 5 scratch native write/read, dati grezzi. Confronti full semantic con esclusione del solo archivio, revisioni/RNG/comandi esatti, B2/FIX raw completo identico prima reload. Mantenere stati continui, nessun reload intermedio. Conservare tracce anche in FAIL; estinzione/blocco/divergenza/assenza effettiva di eviction = diagnosi prima di ulteriori lotti.
+| Gate | Condizione |
+|---|---|
+| B01 | Identità 4 release e fixture canonica |
+| B02 | 361 albe consecutive per traiettoria, native exact, dispatcher reale |
+| B03 | Retention age/count: record precedenti immutati, sopravvivenza esatta secondo finestra/intersezione, almeno una scadenza reale per build archivio, permanenti preservate |
+| B04 | Misure archivio e budget review, no cancellazione extra |
+| B05 | Osservazioni note in finestra, nessuna perdita anticipata, almeno una rimozione effettiva e movimenti permanenti osservati preservati |
+| B06 | Misure e purezza |
+| B07 | Due reload candidati esatti per run con native sidecar completo e zero write |
+| B08 | 9 differenziali e 4 replay, no errori, copertura e integrità |
+Densità 180/181 record nello stesso intervallo non garantita da M02: cap verificato sui dati osservati; stress sintetico M04 è B3.3, non anticipato. Movimenti permanenti, RNG e cap count registrare copertura anche zero, non dichiarare copertura universale. Nessuna certificazione B3.2-B prima di analisi. C 818, D multi-territorio, E aggregazione non avviati. Workflow read-only, strict identity e TEST-01, tre job matrice con fail-fast false, confronto indipendente dopo tutti PASS. Promozione non autorizzata per B.
