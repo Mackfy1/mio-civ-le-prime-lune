@@ -5,6 +5,7 @@ import json,os,hashlib
 from playwright.sync_api import sync_playwright
 from build import compile_html
 from ui01_p05_2_fixture import project as memory_project, check_pair as memory_pair, replay_projection as memory_replay
+from ui01_p045_reload_alignment import compare_replays, strict_pair, neutral_reload, native_exact
 ROOT=Path(__file__).resolve().parents[1]
 m,html=compile_html(); assert html==(ROOT/m['output']).read_bytes()
 errors=[]; checks=[]
@@ -161,13 +162,69 @@ def polish02_resource_checks(page,g):
     g.locator('#modalContent [data-close="1"]').click()
     check('CO consultation does not mutate live raw RNG',g.evaluate('JSON.stringify(S)')==before and g.evaluate('SaveManager.readRaw()')==raw and g.evaluate("typeof p042Rng==='undefined'?null:p042Rng.calls")==rng)
 
+TRACE = """(()=>{
+  const tag='__B32R_IDB__';
+  const p=IDBObjectStore.prototype, seen=new WeakSet();
+  const emit=x=>{try{console.debug(tag+JSON.stringify(x))}catch(_){}};
+  for(const method of ['put','add','delete','clear']){
+    const original=p[method];
+    p[method]=function(...args){
+      const tx=this.transaction;
+      const watch=tx.db.name==='MioCiv-Game-State'&&this.name==='snapshots';
+      if(watch){
+        const value=method==='put'||method==='add'?args[0]:null;
+        const key=method==='put'||method==='add'?args[1]:args[0];
+        emit({phase:'call',method,key:key??null,revision:value?.revision??null,
+          day:value?.day??value?.lastPersistedDay??null,
+          rawLength:typeof value?.raw==='string'?value.raw.length:null,
+          stack:new Error().stack});
+        if(!seen.has(tx)){
+          seen.add(tx);
+          for(const type of ['complete','abort','error'])tx.addEventListener(type,()=>emit({phase:type,error:tx.error?.name??null}),{once:true});
+        }
+      }
+      return Reflect.apply(original,this,args);
+    };
+  }
+})()"""
+NATIVE = """()=>new Promise((resolve,reject)=>{
+  const req=indexedDB.open('MioCiv-Game-State');
+  req.onupgradeneeded=()=>{req.transaction.abort();reject(Error('missing existing database'))};
+  req.onerror=()=>reject(req.error);
+  req.onsuccess=()=>{
+    const db=req.result;
+    try{
+      const tx=db.transaction('snapshots','readonly'),s=tx.objectStore('snapshots'),out={};
+      for(const k of ['current','previous','metadata']){
+        const q=s.get(k);q.onsuccess=()=>{out[k]=q.result??null};
+      }
+      tx.oncomplete=()=>{db.close();resolve(out)};
+      tx.onabort=tx.onerror=()=>{db.close();reject(tx.error??Error('native read failed'))};
+    }catch(e){db.close();reject(e)}
+  };
+})"""
+
+def native_capture(g,p):
+    state=g.evaluate("""()=>({live:JSON.stringify(S),raw:SaveManager.readRaw(),backend:SaveManager.status().backend,blocked:SaveManager.status().blocked})""")
+    state['native']=p.evaluate(NATIVE)
+    return state
+
+def check_neutral(name,before,after,trace):
+    check(name,neutral_reload(before,after,trace))
+    print('P052_RALIGN_NATIVE '+json.dumps({'phase':name,'revisionBefore':before['native']['metadata']['revision'],'revisionAfter':after['native']['metadata']['revision'],'rawShaBefore':hashlib.sha256(before['raw'].encode()).hexdigest(),'rawShaAfter':hashlib.sha256(after['raw'].encode()).hexdigest(),'nativeExact':before['native']==after['native'],'writes':len(trace)}),flush=True)
+
 def replay(browser,content,candidate,initial=None):
     context=browser.new_context(viewport={'width':1280,'height':720})
+    trace=[]
+    if candidate:
+        context.add_init_script(TRACE)
+        context.on('console',lambda msg:trace.append(json.loads(msg.text[len('__B32R_IDB__'):])) if msg.text.startswith('__B32R_IDB__') else None)
     context.route('**/*',lambda r:r.fulfill(body=content,content_type='text/html') if r.request.url=='http://127.0.0.1/p043' else r.abort())
     page=context.new_page();page.on('pageerror',lambda e:errors.append(str(e)));page.on('dialog',lambda d:d.accept())
     page.goto('http://127.0.0.1/p043',wait_until='commit');page.wait_for_function(READY);g=page.frame(name='gameFrame')
     g.evaluate('''async initial=>{pause();const cat={events:structuredClone(S.unifiedCatalog),technologies:structuredClone(S.technologyCatalog)};S=normalizeSave(baseState('excel'));S.speed=0;S.origin.seen=true;S.origin.activated=true;S.unlocked.artigianato=true;S.unifiedCatalog=cat.events;S.technologyCatalog=cat.technologies;S.regions.r1.foodLots=[];FoodLotEngine.add(S.regions.r1,'gathering','seedsGrains',2000);FoodLotEngine.sync(S.regions.r1);S.regions.r1.wood=50;S.morale=S.regions.r1.civ.morale=20;if(initial){S=initial;if(typeof NarrativeMemoryEngine!=='undefined')NarrativeMemoryEngine.migrate(S);}ui.selected='r1';mainMenuHide();closeModal();window.p043rng={seed:19,calls:0};Math.random=()=>{p043rng.seed=(Math.imul(p043rng.seed,1664525)+1013904223)>>>0;p043rng.calls++;return p043rng.seed/4294967296};if(!await saveAsync(true))throw Error('fixture save');renderAll()}''',initial)
     start=json.loads(g.evaluate('JSON.stringify(S)'));before=g.evaluate('JSON.stringify(S)');raw=g.evaluate('SaveManager.readRaw()');rng=g.evaluate('p043rng')
+    initial_pair=(before,raw)
     if candidate:
         g.locator('[data-open="artigianato"]').first.click()
         g.locator('[data-directive-region="r1"] > summary').click()
@@ -246,13 +303,21 @@ def replay(browser,content,candidate,initial=None):
         g.locator('#closeModal').click()
         check('P044 four views preserve literal full live raw RNG',g.evaluate('JSON.stringify(S)')==before and g.evaluate('SaveManager.readRaw()')==raw and g.evaluate('p043rng')==rng)
 
+    pre_tick_pair=(g.evaluate('JSON.stringify(S)'),g.evaluate('SaveManager.readRaw()'))
     snapshots=[]
     for _ in range(3):
         day=g.evaluate('S.day');g.evaluate('async()=>await tickAsync()')
         check(('candidate' if candidate else 'P04.2')+' actual ordinary dawn',g.evaluate('S.day')==day+1)
         snapshots.append((g.evaluate('JSON.stringify(S)'),g.evaluate('SaveManager.readRaw()'),g.evaluate('p043rng')))
     expected=g.evaluate('JSON.stringify(S)');saved=g.evaluate('SaveManager.readRaw()')
+    if candidate:
+        native_before=native_capture(g,page)
+        check('P045 candidate pre-reload native exact',native_exact(native_before))
+        trace.clear()
     page.reload(wait_until='commit');page.wait_for_function(READY);g=page.frame(name='gameFrame')
+    if candidate:
+        check_neutral('P045 candidate reload literal full native invariant',native_before,native_capture(g,page),trace)
+        trace.clear()
     if json.loads(g.evaluate('JSON.stringify(S)'))!=json.loads(expected):
         def delta(a,b,path=''):
             if isinstance(a,dict) and isinstance(b,dict):return sum((delta(a.get(k),b.get(k),path+'/'+k) for k in a.keys()|b.keys()),[])
@@ -264,7 +329,9 @@ def replay(browser,content,candidate,initial=None):
     page.close();page=context.new_page();page.on('pageerror',lambda e:errors.append(str(e)));page.goto('http://127.0.0.1/p043',wait_until='commit');page.wait_for_function(READY);g=page.frame(name='gameFrame')
     check(('candidate' if candidate else 'P04.2')+' complete close and reopen',json.loads(g.evaluate('JSON.stringify(S)'))==json.loads(expected) and json.loads(g.evaluate('SaveManager.readRaw()'))==json.loads(saved))
     snapshots.append((g.evaluate('JSON.stringify(S)'),g.evaluate('SaveManager.readRaw()')))
-    context.close();return start,snapshots
+    if candidate:
+        check_neutral('P045 candidate reopen literal full native invariant',native_before,native_capture(g,page),trace)
+    context.close();return (start,snapshots),initial_pair,pre_tick_pair
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch(headless=True,**({'executable_path':os.environ['MIOCIV_CHROMIUM']} if os.environ.get('MIOCIV_CHROMIUM') else {}))
@@ -292,8 +359,11 @@ with sync_playwright() as pw:
     p043_count=len(checks)
     reference=(ROOT/'dist/MioCiv_UI01_P04_4_FINAL_POLISH_01_CANDIDATO.html').read_bytes()
     assert hashlib.sha256(reference).hexdigest()=='34745a2c8abd7432706d0a1d75b4b427c68e82c3b5d0c50c760b95d3245af5c5'
-    a=replay(browser,reference,False);b=replay(browser,html,True,a[0])
-    check('P045 full live and literal raw differential vs certified P04.4 apart from validated memory archive',a==memory_replay(b,literal_rows=True))
+    a,ai,ap=replay(browser,reference,False);b,bi,bp=replay(browser,html,True,a[0])
+    check('P045 strict initial live/raw historical comparison',strict_pair(ai,bi))
+    check('P045 strict pre-tick live/raw historical comparison',strict_pair(ap,bp))
+    check('P045 full literal differential; only proven ledger permutation at historical reload/reopen',compare_replays(a,b))
+    print('P052_RALIGN_P045_PASS',flush=True)
     check('P043 zero page errors',not errors)
     print('P04_3_BROWSER_PASS',len(checks)-p043_count,flush=True)
     browser.close()
