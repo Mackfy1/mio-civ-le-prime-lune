@@ -12048,8 +12048,8 @@
       "id": "fase5.test_ui01_p05_2_b3_2_b_retention",
       "path": "ModularizzazioneFase5/tools/test_ui01_p05_2_b3_2_b_retention.py",
       "domain": "fase5",
-      "scope_hint": "B3.2-B native retention boundaries M02 10..371, actual age and observation evictions",
-      "scope_status": "implemented_pending_ci",
+      "scope_hint": "B3.2-B native retention boundaries M02 10..371, actual age and observation evictions; 48379263085 4/4 success, observed coverage only",
+      "scope_status": "certified_for_b32b",
       "command": {
         "workflow": ".github/workflows/collaudo-ui01-p05-2-b3-retention.yml",
         "cwd": ".",
@@ -12087,8 +12087,8 @@
       "id": "fase5.test_ui01_p05_2_b3_2_b_retention_replays",
       "path": "ModularizzazioneFase5/tools/test_ui01_p05_2_b3_2_b_retention_replays.py",
       "domain": "fase5",
-      "scope_hint": "B3.2-B independent run exact replay and coverage aggregation",
-      "scope_status": "implemented_pending_ci",
+      "scope_hint": "B3.2-B independent run exact replay and coverage aggregation; 48379263085 4/4 success, observed coverage only",
+      "scope_status": "certified_for_b32b",
       "command": {
         "workflow": ".github/workflows/collaudo-ui01-p05-2-b3-retention.yml",
         "cwd": ".",
@@ -12595,7 +12595,7 @@
     {
       "path": ".github/workflows/collaudo-ui01-p05-2-b3-retention.yml",
       "source_inspected": true,
-      "status": "implemented_pending_ci"
+      "status": "certified_for_b32b"
     }
   ],
   "generated_checks": [
