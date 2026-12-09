@@ -1,0 +1,52 @@
+name: Mio Civ - candidate cumulative admission
+on:
+  push:
+    branches: ['candidate/ui-01']
+    paths:
+      - 'ModularizzazioneFase5/**'
+      - 'docs/collaudi/**'
+      - '.github/workflows/collaudo-ui01-p01-2.yml'
+      - '.github/workflows/ci-opt-01-candidate-router.yml'
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      reuse: ${{ steps.decision.outputs.reuse }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Exact reviewed tree evidence decision
+        id: decision
+        env:
+          FORCE_FULL: ${{ contains(github.event.head_commit.message, '[cert-full]') }}
+        run: |
+          args=()
+          if [ "$FORCE_FULL" = true ]; then args+=(--force); fi
+          python3 docs/collaudi/ci-opt-01-policy.py --head "$GITHUB_SHA" --event push --branch "$GITHUB_REF_NAME" --out "$RUNNER_TEMP/ci-opt-01/decision.json" "${args[@]}"
+      - name: Documentary admission integrity
+        if: steps.decision.outputs.reuse == 'true'
+        run: |
+          python3 docs/collaudi/analizza-registro.py --out "$RUNNER_TEMP/ci-opt-01/registry"
+          python3 ModularizzazioneFase5/tools/build.py --strict-release --check
+          echo 'CI_OPT_01_REUSED - existing evidence, NOT fresh cumulative PASS'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ci-opt-01-admission
+          path: ${{ runner.temp }}/ci-opt-01/
+          retention-days: 7
+          if-no-files-found: warn
+  cumulative:
+    needs: preflight
+    if: always() && needs.preflight.result != 'cancelled' && (needs.preflight.result != 'success' || needs.preflight.outputs.reuse != 'true')
+    uses: ./.github/workflows/collaudo-ui01-p01-2.yml
+    with:
+      release_sha: ${{ github.sha }}
