@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "enabled": false,
+  "enabled": true,
   "certifiedInputs": "d222da29bdc9e4ddb4cec1b06256f4c9f47a7842",
-  "reviewedTree": null,
+  "reviewedTree": "39fffde2fde3cde35b3059252cfa3873e8f63ec7",
   "cumulativeRun": 48378567442,
   "retentionRun": 48379263085,
-  "reason": "Inactive until CI-OPT static validation, local runner qualification and explicit activation/promotion. Never claim reused results as a fresh run."
+  "reason": "O06 qualification verified on ad10524; AP01-AP10 explicitly approved. Exact reviewed documentary and CI tree only; no fresh cumulative PASS, no B3.2-C execution."
 }
