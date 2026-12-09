@@ -1,0 +1,65 @@
+name: Mio Civ - RELOAD-01 FIX-01 REGRESSION-ALIGN-01
+on:
+  push:
+    branches: ['candidate/ui-01-b32a-reload-diagnostic']
+    paths:
+      - 'ModularizzazioneFase5/tools/test_ui01_p04_2_smoke.py'
+      - 'ModularizzazioneFase5/tools/ui01_p045_reload_alignment.py'
+      - 'ModularizzazioneFase5/tools/test_ui01_p045_reload_alignment.py'
+      - '.github/workflows/collaudo-ui01-p05-2-b3-reload-regression-align01.yml'
+permissions:
+  contents: read
+jobs:
+  align:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: TEST-01 and unchanged candidate identity
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --exit-code f0e4a893dcd5323d2418fd0e7d1b4f8835575be4 HEAD -- ModularizzazioneFase5/src ModularizzazioneFase5/experimental ModularizzazioneFase5/dist ModularizzazioneFase5/manifest.json ModularizzazioneFase5/tools/ui01_p05_2_fixture.py ModularizzazioneFase5/tools/test_ui01_p05_2_b3_2_a_reload_fix01_growth.py .github/workflows/collaudo-ui01-p01-2.yml
+          python3 docs/collaudi/analizza-registro.py --out "$RUNNER_TEMP/ui01-ralign-registry"
+          python3 ModularizzazioneFase5/tools/build.py --strict-release --check
+          python3 - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          root=Path('ModularizzazioneFase5');m=json.loads((root/'manifest.json').read_text())
+          p=root/m['output'];data=p.read_bytes()
+          assert len(data)==3996080 and len(m['parts'])==286
+          assert hashlib.sha256(data).hexdigest()==m['release_sha256']=='97bd1395f57153a004abd92739c99c52208f0aa53d27e79174614c4af487dcfa'
+          print('P052_RALIGN_IMMUTABLE_PASS')
+          PY
+      - name: A03-A05 strict comparator and negative controls
+        run: |
+          set -o pipefail
+          python3 ModularizzazioneFase5/tools/test_ui01_p045_reload_alignment.py | tee "$RUNNER_TEMP/ui01-ralign-contract.log"
+      - name: Install Chromium
+        run: |
+          python3 -m pip install playwright==1.56.0
+          python3 -m playwright install --with-deps chromium
+      - name: A06 full P045 smoke with strict native reload
+        run: |
+          set -o pipefail
+          python3 ModularizzazioneFase5/tools/test_ui01_p04_2_smoke.py | tee "$RUNNER_TEMP/ui01-ralign-p045.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui01-b32fix-regression-align01
+          path: |
+            ${{ runner.temp }}/ui01-ralign-registry/
+            ${{ runner.temp }}/ui01-ralign-contract.log
+            ${{ runner.temp }}/ui01-ralign-p045.log
+          retention-days: 7
+          if-no-files-found: warn
+  cumulative:
+    needs: align
+    uses: ./.github/workflows/collaudo-ui01-p01-2.yml
+    with:
+      release_sha: ${{ github.sha }}
