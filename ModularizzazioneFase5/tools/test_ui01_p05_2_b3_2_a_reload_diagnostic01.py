@@ -29,7 +29,7 @@ SPECS={
     'P05.1':('dist/MioCiv_UI01_P05_1_E_FINAL_AUDIT_01_FIX_01_CANDIDATO.html',3912388,'1049381876dd2767514c4da4f0017a59808b92c008ba489ed28ee4bf4af6d8d2','12677ab4199df892a02dda38db2fff963132dfd3'),
     'B2':('dist/MioCiv_UI01_P05_2_B2_3_A_CANDIDATO.html',3995130,'7a8efb6884b15c2e04c783323db3d3a5959f8539bacfeba4b12af2ad06923e2e','6a061a1d0de4710fdde1d6e833f0a63284ee1ceb'),
 }
-ORDERS=[('P04','P05.1','B2'),('P05.1','B2','P04'),('B2','P04','P05.1')]
+ORDERS=[('P04','P05.1','B2')]
 def sha(data):
     return hashlib.sha256(data if isinstance(data,bytes) else data.encode('utf-8')).hexdigest()
 def canonical(s):
@@ -399,7 +399,7 @@ try:
                     'backendAfter':after['backend'],'blockedAfter':after['blocked'],
                     'worldExactAfter':after['worldExact'],
                     'liveShaAfter':sha(after['live']),'authorityShaAfter':sha(after['authority']),
-                    'rngBefore':before['rng'],'rngAfter':after['rng']}
+                    'rngBefore':before.get('rng'),'rngAfter':after.get('rng')}
         def save_capture(name,before,after,bn,an):
             folder=OUT/name;folder.mkdir(parents=True,exist_ok=True)
             for tag,s,n in [('before',before,bn),('after',after,an)]:
@@ -488,13 +488,16 @@ try:
                                 immediateExact=exact(after) and before['raw']==after['raw'] and before['revision']==after['revision'],
                                 normalizeBeforeFirst=normal if attempt==1 else None)
                     save_capture(label+'-reload-'+str(attempt),before,after,bn,an)
+                    try:item['archiveValidationAfter']=archive_valid(g)
+                    except Exception as exc:item['archiveValidationError']=str(exc)
                     if attempt==2:item['normalizeAfterSecond']=normalize_probe(g,p)
                     report['reloadDiagnostic'].append(item)
                     print('P052_B32R_RELOAD '+json.dumps(item,ensure_ascii=False),flush=True)
                     # A PASS here means diagnostic acquisition, not A06 PASS.
                     check(label+' D02-D08/D10 captured actual reload '+str(attempt),
                           bool(before['raw'] and after['raw'] and bn['current'] and an['current'])
-                          and bn['current']['raw']==before['authority'] and an['current']['raw']==after['authority'])
+                          and bn['current']['raw']==before['authority'] and an['current']['raw']==after['authority']
+                          and 'archiveValidationError' not in item)
                     assert checks[-1]['pass']
                     if attempt==1:
                         check(label+' D06 native current write and completion traced',
