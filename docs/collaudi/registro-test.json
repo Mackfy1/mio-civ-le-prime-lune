@@ -8268,17 +8268,24 @@
       "id": "fase5.test_ui01_p04_2_smoke",
       "path": "ModularizzazioneFase5/tools/test_ui01_p04_2_smoke.py",
       "domain": "fase5",
-      "scope_hint": "test_ui01_p04_2_smoke",
+      "scope_hint": "P045 REGRESSION-ALIGN-01: strict pre-reload, historical ledger-only permutation at reload/reopen, strict same-version native identity",
       "scope_status": "implemented_pending_ci",
       "command": null,
-      "workflow_commands": [],
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/collaudo-ui01-p05-2-b3-reload-regression-align01.yml",
+          "cwd": ".",
+          "command": "python3 ModularizzazioneFase5/tools/test_ui01_p04_2_smoke.py"
+        }
+      ],
       "browser": true,
       "minimum_level": 4,
       "dependencies": {
         "direct": [
           "ModularizzazioneFase5/tools/test_ui01_p04_2_smoke.py",
           "ModularizzazioneFase5/src/gioco/runtime/188c-communityview.jsfrag",
-          "ModularizzazioneFase5/tools/ui01_p05_2_fixture.py"
+          "ModularizzazioneFase5/tools/ui01_p05_2_fixture.py",
+          "ModularizzazioneFase5/tools/ui01_p045_reload_alignment.py"
         ],
         "indirect": [
           "ModularizzazioneFase5/**",
@@ -11962,8 +11969,8 @@
       "id": "fase5.test_ui01_p05_2_b3_2_a_reload_regression_diagnostic01",
       "path": "ModularizzazioneFase5/tools/test_ui01_p05_2_b3_2_a_reload_regression_diagnostic01.py",
       "domain": "fase5",
-      "scope_hint": "R01-R07 P045 exact historical replay comparison and read-only native capture; R08 review pending; cumulative remains failed",
-      "scope_status": "implemented_pending_ci",
+      "scope_hint": "R01-R08 certified acquisition 145/145; ledger-only difference proven; A08 remains failed until aligned cumulative",
+      "scope_status": "diagnostic_acquisition_certified",
       "command": {
         "workflow": ".github/workflows/collaudo-ui01-p05-2-b3-reload-regression-diagnostic01.yml",
         "cwd": ".",
@@ -11988,6 +11995,45 @@
           "ModularizzazioneFase5/dist/MioCiv_UI01_P04_4_FINAL_POLISH_01_CANDIDATO.html",
           "ModularizzazioneFase5/dist/MioCiv_UI01_P05_2_B2_3_A_CANDIDATO.html",
           "ModularizzazioneFase5/dist/MioCiv_UI01_P05_2_B3_2_A_RELOAD_01_FIX_01_CANDIDATO.html"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": {
+        "seconds": 52.821936437,
+        "run": 48373802085,
+        "kind": "diagnostic_elapsed"
+      },
+      "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_ui01_p045_reload_alignment",
+      "path": "ModularizzazioneFase5/tools/test_ui01_p045_reload_alignment.py",
+      "domain": "fase5",
+      "scope_hint": "P045 isolated literal comparison and native reload contract; positive and negative probes",
+      "scope_status": "implemented_pending_ci",
+      "command": {
+        "workflow": ".github/workflows/collaudo-ui01-p05-2-b3-reload-regression-align01.yml",
+        "cwd": ".",
+        "command": "python3 ModularizzazioneFase5/tools/test_ui01_p045_reload_alignment.py"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/collaudo-ui01-p05-2-b3-reload-regression-align01.yml",
+          "cwd": ".",
+          "command": "python3 ModularizzazioneFase5/tools/test_ui01_p045_reload_alignment.py"
+        }
+      ],
+      "browser": false,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_ui01_p045_reload_alignment.py",
+          "ModularizzazioneFase5/tools/ui01_p045_reload_alignment.py",
+          "ModularizzazioneFase5/tools/ui01_p05_2_fixture.py"
         ],
         "indirect": [
           "ModularizzazioneFase5/**"
@@ -12460,6 +12506,11 @@
     },
     {
       "path": ".github/workflows/collaudo-ui01-p05-2-b3-reload-regression-diagnostic01.yml",
+      "source_inspected": true,
+      "status": "implemented_pending_ci"
+    },
+    {
+      "path": ".github/workflows/collaudo-ui01-p05-2-b3-reload-regression-align01.yml",
       "source_inspected": true,
       "status": "implemented_pending_ci"
     }
