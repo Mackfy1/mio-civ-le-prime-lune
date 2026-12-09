@@ -1,0 +1,2095 @@
+{
+  "scope": "REGRESSION-DIAGNOSTIC-01 acquisition certified; R08 approved for test-only alignment. A08 remains failed until cumulative passes. Structured log evidence, not complete ZIP payload.",
+  "commit": "b55b22aa3b2c8f7bd8aae1b42b5c6b0193ac8897",
+  "workflow": 48373802085,
+  "job": 148552928095,
+  "artifact": {
+    "id": 16319405476,
+    "bytes": 5936422,
+    "files": 86,
+    "digest": "sha256:889a446a1a10c814836abe2f5c9601f6baabe8219eb763d1014943465e3c6628"
+  },
+  "checks": [
+    "2026-12-09T18:26:59.5547412Z PASS RDIAG R01 fixed artifact strict identity",
+    "2026-12-09T18:26:59.5625640Z PASS RDIAG R02 pinned P04.4 and B2",
+    "2026-12-09T18:27:02.0849874Z PASS RDIAG P04.4 initial native authority matches raw",
+    "2026-12-09T18:27:02.2309949Z PASS RDIAG P04.4 pre-tick native authority matches raw",
+    "2026-12-09T18:27:02.4494460Z PASS RDIAG P04.2 actual ordinary dawn",
+    "2026-12-09T18:27:02.9271927Z PASS RDIAG P04.4 tick-1 native authority matches raw",
+    "2026-12-09T18:27:03.0580325Z PASS RDIAG P04.2 actual ordinary dawn",
+    "2026-12-09T18:27:03.2629897Z PASS RDIAG P04.4 tick-2 native authority matches raw",
+    "2026-12-09T18:27:03.4066226Z PASS RDIAG P04.2 actual ordinary dawn",
+    "2026-12-09T18:27:03.6099930Z PASS RDIAG P04.4 tick-3 native authority matches raw",
+    "2026-12-09T18:27:04.9025169Z PASS RDIAG P04.4 reload native authority matches raw",
+    "2026-12-09T18:27:05.1049862Z PASS RDIAG P04.2 complete IndexedDB reload",
+    "2026-12-09T18:27:06.6374022Z PASS RDIAG P04.4 reopen native authority matches raw",
+    "2026-12-09T18:27:06.7704496Z PASS RDIAG P04.2 complete close and reopen",
+    "2026-12-09T18:27:09.2320161Z PASS RDIAG B2 initial native authority matches raw",
+    "2026-12-09T18:27:10.0909934Z PASS RDIAG AR real profession controls expose summary in inhabited region",
+    "2026-12-09T18:27:10.0993449Z PASS RDIAG AR no duplicate title and shared craft icon",
+    "2026-12-09T18:27:10.1029767Z PASS RDIAG AR confirmation is compact",
+    "2026-12-09T18:27:10.1048024Z PASS RDIAG AR08 actual check-row height compact globally and locally",
+    "2026-12-09T18:27:10.1076068Z PASS RDIAG AR09 regional explanation simplified, priority and inheritance legend kept",
+    "2026-12-09T18:27:10.5330317Z PASS RDIAG PR06 two links actually side by side at desktop width",
+    "2026-12-09T18:27:10.5409488Z PASS RDIAG PR07 correct distinct shared icons",
+    "2026-12-09T18:27:10.5449282Z PASS RDIAG AR real link preserves protection territory",
+    "2026-12-09T18:27:10.9398598Z PASS RDIAG AR Back restores directive and open territory",
+    "2026-12-09T18:27:11.3629915Z PASS RDIAG AR full consultation preserves live raw RNG",
+    "2026-12-09T18:27:12.1660011Z PASS RDIAG P043 real navigation nutrition",
+    "2026-12-09T18:27:12.1680423Z PASS RDIAG P043 compact title and canonical icon nutrition",
+    "2026-12-09T18:27:12.2330470Z PASS RDIAG P043 local route nutrition",
+    "2026-12-09T18:27:12.5282240Z PASS RDIAG P043 Back restores scope nutrition",
+    "2026-12-09T18:27:12.8219790Z PASS RDIAG P043 real navigation health",
+    "2026-12-09T18:27:12.8239067Z PASS RDIAG P043 compact title and canonical icon health",
+    "2026-12-09T18:27:12.8849948Z PASS RDIAG P043 local route health",
+    "2026-12-09T18:27:13.1887717Z PASS RDIAG P043 Back restores scope health",
+    "2026-12-09T18:27:13.4659955Z PASS RDIAG P043 real navigation protection",
+    "2026-12-09T18:27:13.4679435Z PASS RDIAG P043 compact title and canonical icon protection",
+    "2026-12-09T18:27:13.5281355Z PASS RDIAG P043 local route protection",
+    "2026-12-09T18:27:13.8250036Z PASS RDIAG P043 Back restores scope protection",
+    "2026-12-09T18:27:14.7542763Z PASS RDIAG P043 food stock remains separate",
+    "2026-12-09T18:27:15.0420492Z PASS RDIAG P043 Back restores nutrition context and detail",
+    "2026-12-09T18:27:15.3551633Z PASS RDIAG P043 canonical policies retains requested food region",
+    "2026-12-09T18:27:15.6390828Z PASS RDIAG P043 policy Back restores nutrition detail",
+    "2026-12-09T18:27:16.5108267Z PASS RDIAG P043 maintenance canonical context",
+    "2026-12-09T18:27:16.8209892Z PASS RDIAG P043 Back restores protection detail",
+    "2026-12-09T18:27:17.1379636Z PASS RDIAG P043 consultation pure full live raw RNG",
+    "2026-12-09T18:27:17.7420122Z PASS RDIAG P044 equivalent population card opens new demography",
+    "2026-12-09T18:27:18.3422355Z PASS RDIAG P044 real global navigation demography",
+    "2026-12-09T18:27:18.4055839Z PASS RDIAG P044 real local navigation demography",
+    "2026-12-09T18:27:19.0042751Z PASS RDIAG P044 history loaded only by real click",
+    "2026-12-09T18:27:19.3282319Z PASS RDIAG P044 disclosures independent",
+    "2026-12-09T18:27:19.6485173Z PASS RDIAG P044 Back restores global scope demography",
+    "2026-12-09T18:27:19.9507236Z PASS RDIAG P044 real global navigation spirit",
+    "2026-12-09T18:27:20.0171428Z PASS RDIAG P044 real local navigation spirit",
+    "2026-12-09T18:27:20.3251280Z PASS RDIAG P044 Back restores global scope spirit",
+    "2026-12-09T18:27:20.6432987Z PASS RDIAG P044 real global navigation skills",
+    "2026-12-09T18:27:20.7080688Z PASS RDIAG P044 real local navigation skills",
+    "2026-12-09T18:27:21.0096316Z PASS RDIAG P044 ordinary DEV cannot bypass reader skill visibility",
+    "2026-12-09T18:27:21.3097579Z PASS RDIAG P044 existing operational work preserved",
+    "2026-12-09T18:27:21.6158252Z PASS RDIAG P044 skill context and disclosure restored",
+    "2026-12-09T18:27:21.9272763Z PASS RDIAG P044 Back restores global scope skills",
+    "2026-12-09T18:27:22.2323199Z PASS RDIAG P044 real global navigation capacity",
+    "2026-12-09T18:27:22.2988989Z PASS RDIAG P044 real local navigation capacity",
+    "2026-12-09T18:27:22.9166395Z PASS RDIAG P044 canonical directive linked",
+    "2026-12-09T18:27:23.1973871Z PASS RDIAG P044 Back restores capacity directives",
+    "2026-12-09T18:27:23.4995264Z PASS RDIAG P044 Back restores global scope capacity",
+    "2026-12-09T18:27:23.8000970Z PASS RDIAG P044 old population command routes to new view",
+    "2026-12-09T18:27:24.1297578Z PASS RDIAG P044 old morale command routes to new view",
+    "2026-12-09T18:27:24.4654123Z PASS RDIAG P044 four views preserve literal full live raw RNG",
+    "2026-12-09T18:27:24.5620356Z PASS RDIAG B2 pre-tick native authority matches raw",
+    "2026-12-09T18:27:24.6939984Z PASS RDIAG candidate actual ordinary dawn",
+    "2026-12-09T18:27:24.8262499Z PASS RDIAG B2 tick-1 native authority matches raw",
+    "2026-12-09T18:27:24.9430272Z PASS RDIAG candidate actual ordinary dawn",
+    "2026-12-09T18:27:25.0893887Z PASS RDIAG B2 tick-2 native authority matches raw",
+    "2026-12-09T18:27:25.2019535Z PASS RDIAG candidate actual ordinary dawn",
+    "2026-12-09T18:27:25.3427247Z PASS RDIAG B2 tick-3 native authority matches raw",
+    "2026-12-09T18:27:26.2439980Z PASS RDIAG B2 reload native authority matches raw",
+    "2026-12-09T18:27:26.3681357Z PASS RDIAG candidate complete IndexedDB reload",
+    "2026-12-09T18:27:27.3430545Z PASS RDIAG B2 reopen native authority matches raw",
+    "2026-12-09T18:27:27.4294155Z PASS RDIAG candidate complete close and reopen",
+    "2026-12-09T18:27:29.0973481Z PASS RDIAG B2FIX initial native authority matches raw",
+    "2026-12-09T18:27:29.7373571Z PASS RDIAG AR real profession controls expose summary in inhabited region",
+    "2026-12-09T18:27:29.7403888Z PASS RDIAG AR no duplicate title and shared craft icon",
+    "2026-12-09T18:27:29.7415739Z PASS RDIAG AR confirmation is compact",
+    "2026-12-09T18:27:29.7446364Z PASS RDIAG AR08 actual check-row height compact globally and locally",
+    "2026-12-09T18:27:29.7458155Z PASS RDIAG AR09 regional explanation simplified, priority and inheritance legend kept",
+    "2026-12-09T18:27:30.0403339Z PASS RDIAG PR06 two links actually side by side at desktop width",
+    "2026-12-09T18:27:30.0444791Z PASS RDIAG PR07 correct distinct shared icons",
+    "2026-12-09T18:27:30.0459442Z PASS RDIAG AR real link preserves protection territory",
+    "2026-12-09T18:27:30.3486439Z PASS RDIAG AR Back restores directive and open territory",
+    "2026-12-09T18:27:30.6850306Z PASS RDIAG AR full consultation preserves live raw RNG",
+    "2026-12-09T18:27:31.2621851Z PASS RDIAG P043 real navigation nutrition",
+    "2026-12-09T18:27:31.2643371Z PASS RDIAG P043 compact title and canonical icon nutrition",
+    "2026-12-09T18:27:31.3249892Z PASS RDIAG P043 local route nutrition",
+    "2026-12-09T18:27:31.6280190Z PASS RDIAG P043 Back restores scope nutrition",
+    "2026-12-09T18:27:31.9279912Z PASS RDIAG P043 real navigation health",
+    "2026-12-09T18:27:31.9293638Z PASS RDIAG P043 compact title and canonical icon health",
+    "2026-12-09T18:27:31.9929911Z PASS RDIAG P043 local route health",
+    "2026-12-09T18:27:32.2927707Z PASS RDIAG P043 Back restores scope health",
+    "2026-12-09T18:27:32.5800399Z PASS RDIAG P043 real navigation protection",
+    "2026-12-09T18:27:32.5817557Z PASS RDIAG P043 compact title and canonical icon protection",
+    "2026-12-09T18:27:32.6409395Z PASS RDIAG P043 local route protection",
+    "2026-12-09T18:27:32.9650566Z PASS RDIAG P043 Back restores scope protection",
+    "2026-12-09T18:27:33.8839886Z PASS RDIAG P043 food stock remains separate",
+    "2026-12-09T18:27:34.1812627Z PASS RDIAG P043 Back restores nutrition context and detail",
+    "2026-12-09T18:27:34.4873975Z PASS RDIAG P043 canonical policies retains requested food region",
+    "2026-12-09T18:27:34.7889958Z PASS RDIAG P043 policy Back restores nutrition detail",
+    "2026-12-09T18:27:35.7097808Z PASS RDIAG P043 maintenance canonical context",
+    "2026-12-09T18:27:36.0284684Z PASS RDIAG P043 Back restores protection detail",
+    "2026-12-09T18:27:36.4313377Z PASS RDIAG P043 consultation pure full live raw RNG",
+    "2026-12-09T18:27:37.0463501Z PASS RDIAG P044 equivalent population card opens new demography",
+    "2026-12-09T18:27:37.6229127Z PASS RDIAG P044 real global navigation demography",
+    "2026-12-09T18:27:37.6872737Z PASS RDIAG P044 real local navigation demography",
+    "2026-12-09T18:27:38.3012890Z PASS RDIAG P044 history loaded only by real click",
+    "2026-12-09T18:27:38.6201794Z PASS RDIAG P044 disclosures independent",
+    "2026-12-09T18:27:38.9329666Z PASS RDIAG P044 Back restores global scope demography",
+    "2026-12-09T18:27:39.2192513Z PASS RDIAG P044 real global navigation spirit",
+    "2026-12-09T18:27:39.2906854Z PASS RDIAG P044 real local navigation spirit",
+    "2026-12-09T18:27:39.5725455Z PASS RDIAG P044 Back restores global scope spirit",
+    "2026-12-09T18:27:39.8591118Z PASS RDIAG P044 real global navigation skills",
+    "2026-12-09T18:27:39.9225191Z PASS RDIAG P044 real local navigation skills",
+    "2026-12-09T18:27:40.2319296Z PASS RDIAG P044 ordinary DEV cannot bypass reader skill visibility",
+    "2026-12-09T18:27:40.6398357Z PASS RDIAG P044 existing operational work preserved",
+    "2026-12-09T18:27:41.0965968Z PASS RDIAG P044 skill context and disclosure restored",
+    "2026-12-09T18:27:41.3968899Z PASS RDIAG P044 Back restores global scope skills",
+    "2026-12-09T18:27:41.7045329Z PASS RDIAG P044 real global navigation capacity",
+    "2026-12-09T18:27:41.7712301Z PASS RDIAG P044 real local navigation capacity",
+    "2026-12-09T18:27:42.4806582Z PASS RDIAG P044 canonical directive linked",
+    "2026-12-09T18:27:42.9822845Z PASS RDIAG P044 Back restores capacity directives",
+    "2026-12-09T18:27:43.4719917Z PASS RDIAG P044 Back restores global scope capacity",
+    "2026-12-09T18:27:43.9291935Z PASS RDIAG P044 old population command routes to new view",
+    "2026-12-09T18:27:44.2682894Z PASS RDIAG P044 old morale command routes to new view",
+    "2026-12-09T18:27:44.6155378Z PASS RDIAG P044 four views preserve literal full live raw RNG",
+    "2026-12-09T18:27:44.7056711Z PASS RDIAG B2FIX pre-tick native authority matches raw",
+    "2026-12-09T18:27:44.8447260Z PASS RDIAG candidate actual ordinary dawn",
+    "2026-12-09T18:27:44.9745157Z PASS RDIAG B2FIX tick-1 native authority matches raw",
+    "2026-12-09T18:27:45.0719012Z PASS RDIAG candidate actual ordinary dawn",
+    "2026-12-09T18:27:45.2131142Z PASS RDIAG B2FIX tick-2 native authority matches raw",
+    "2026-12-09T18:27:45.3055000Z PASS RDIAG candidate actual ordinary dawn",
+    "2026-12-09T18:27:45.4504178Z PASS RDIAG B2FIX tick-3 native authority matches raw",
+    "2026-12-09T18:27:46.3480010Z PASS RDIAG B2FIX reload native authority matches raw",
+    "2026-12-09T18:27:46.4919369Z PASS RDIAG candidate complete IndexedDB reload",
+    "2026-12-09T18:27:47.5109973Z PASS RDIAG B2FIX reopen native authority matches raw",
+    "2026-12-09T18:27:47.6026249Z PASS RDIAG candidate complete close and reopen",
+    "2026-12-09T18:27:48.2512963Z PASS RDIAG R01 original P045 comparison control PASS and candidate FAIL reproduced",
+    "2026-12-09T18:27:52.3231915Z PASS RDIAG R03-R07 all 21 capture sets and 42 comparisons acquired",
+    "2026-12-09T18:27:52.3232562Z PASS RDIAG no page errors"
+  ],
+  "CAPTURE": [
+    {
+      "build": "P04.4",
+      "phase": "initial",
+      "day": 1,
+      "revision": 2,
+      "rawSha": "db8cfc2b9a914e1178ca73c8a31b941e953baf4956e8565e89a8bc0c862df839",
+      "liveSha": "db8cfc2b9a914e1178ca73c8a31b941e953baf4956e8565e89a8bc0c862df839",
+      "previousSha": "1f9f78e4c160bc46d9b20ead1b62108c4a3a2b6b43bcee07e7fea2f94cd6de95",
+      "metadata": {
+        "revision": 2,
+        "lastPersistedDay": 1,
+        "payloadBytes": 445199,
+        "updatedAt": "2026-12-09T18:27:01.793Z",
+        "writerId": "shell-1796840821083-1"
+      },
+      "rng": {
+        "seed": 19,
+        "calls": 0
+      },
+      "trace": [
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "current",
+          "revision": 1,
+          "day": 1,
+          "rawLength": 782929,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:294:24)"
+        },
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "metadata",
+          "revision": 1,
+          "day": 1,
+          "rawLength": null,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:294:24)"
+        },
+        {
+          "phase": "complete",
+          "error": null
+        },
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "previous",
+          "revision": 1,
+          "day": 1,
+          "rawLength": 782929,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:292:36)"
+        },
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "current",
+          "revision": 2,
+          "day": 1,
+          "rawLength": 443572,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:294:24)"
+        },
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "metadata",
+          "revision": 2,
+          "day": 1,
+          "rawLength": null,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:294:24)"
+        },
+        {
+          "phase": "complete",
+          "error": null
+        }
+      ],
+      "ledgerKeys": [],
+      "liveRawExact": true
+    },
+    {
+      "build": "P04.4",
+      "phase": "pre-tick",
+      "day": 1,
+      "revision": 2,
+      "rawSha": "db8cfc2b9a914e1178ca73c8a31b941e953baf4956e8565e89a8bc0c862df839",
+      "liveSha": "db8cfc2b9a914e1178ca73c8a31b941e953baf4956e8565e89a8bc0c862df839",
+      "previousSha": "1f9f78e4c160bc46d9b20ead1b62108c4a3a2b6b43bcee07e7fea2f94cd6de95",
+      "metadata": {
+        "revision": 2,
+        "lastPersistedDay": 1,
+        "payloadBytes": 445199,
+        "updatedAt": "2026-12-09T18:27:01.793Z",
+        "writerId": "shell-1796840821083-1"
+      },
+      "rng": {
+        "seed": 19,
+        "calls": 0
+      },
+      "trace": [],
+      "ledgerKeys": [],
+      "liveRawExact": true
+    },
+    {
+      "build": "P04.4",
+      "phase": "tick-1",
+      "day": 2,
+      "revision": 3,
+      "rawSha": "e5640a189a7ce9a0f7bba9fbbfa65a4347ebfbec8dde6d7f0801f9fa844b30a9",
+      "liveSha": "e5640a189a7ce9a0f7bba9fbbfa65a4347ebfbec8dde6d7f0801f9fa844b30a9",
+      "previousSha": "db8cfc2b9a914e1178ca73c8a31b941e953baf4956e8565e89a8bc0c862df839",
+      "metadata": {
+        "revision": 3,
+        "lastPersistedDay": 2,
+        "payloadBytes": 491095,
+        "updatedAt": "2026-12-09T18:27:02.385Z",
+        "writerId": "shell-1796840821083-1"
+      },
+      "rng": {
+        "seed": 19,
+        "calls": 0
+      },
+      "trace": [
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "previous",
+          "revision": 2,
+          "day": 1,
+          "rawLength": 443572,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:292:36)"
+        },
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "current",
+          "revision": 3,
+          "day": 2,
+          "rawLength": 489418,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:294:24)"
+        },
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "metadata",
+          "revision": 3,
+          "day": 2,
+          "rawLength": null,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:294:24)"
+        },
+        {
+          "phase": "complete",
+          "error": null
+        }
+      ],
+      "ledgerKeys": [
+        "tutorial-iniziale",
+        "spirito-comunita-fragile@global"
+      ],
+      "liveRawExact": true
+    },
+    {
+      "build": "P04.4",
+      "phase": "tick-2",
+      "day": 3,
+      "revision": 4,
+      "rawSha": "4cb059ecf37501ab66e6f776d48546221247ad2b5f1344f9cb158efd6c036883",
+      "liveSha": "4cb059ecf37501ab66e6f776d48546221247ad2b5f1344f9cb158efd6c036883",
+      "previousSha": "e5640a189a7ce9a0f7bba9fbbfa65a4347ebfbec8dde6d7f0801f9fa844b30a9",
+      "metadata": {
+        "revision": 4,
+        "lastPersistedDay": 3,
+        "payloadBytes": 508845,
+        "updatedAt": "2026-12-09T18:27:03.022Z",
+        "writerId": "shell-1796840821083-1"
+      },
+      "rng": {
+        "seed": 1045530198,
+        "calls": 1
+      },
+      "trace": [
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "previous",
+          "revision": 3,
+          "day": 2,
+          "rawLength": 489418,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:292:36)"
+        },
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "current",
+          "revision": 4,
+          "day": 3,
+          "rawLength": 507148,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:294:24)"
+        },
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "metadata",
+          "revision": 4,
+          "day": 3,
+          "rawLength": null,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:294:24)"
+        },
+        {
+          "phase": "complete",
+          "error": null
+        }
+      ],
+      "ledgerKeys": [
+        "tutorial-iniziale",
+        "spirito-comunita-fragile@global"
+      ],
+      "liveRawExact": true
+    },
+    {
+      "build": "P04.4",
+      "phase": "tick-3",
+      "day": 4,
+      "revision": 5,
+      "rawSha": "89b97682abca4f00d7d0a1559975bcc3136fe3d888878885ded22d97713c57e4",
+      "liveSha": "89b97682abca4f00d7d0a1559975bcc3136fe3d888878885ded22d97713c57e4",
+      "previousSha": "4cb059ecf37501ab66e6f776d48546221247ad2b5f1344f9cb158efd6c036883",
+      "metadata": {
+        "revision": 5,
+        "lastPersistedDay": 4,
+        "payloadBytes": 525462,
+        "updatedAt": "2026-12-09T18:27:03.367Z",
+        "writerId": "shell-1796840821083-1"
+      },
+      "rng": {
+        "seed": 8325565,
+        "calls": 2
+      },
+      "trace": [
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "previous",
+          "revision": 4,
+          "day": 3,
+          "rawLength": 507148,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:292:36)"
+        },
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "current",
+          "revision": 5,
+          "day": 4,
+          "rawLength": 523742,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:294:24)"
+        },
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "metadata",
+          "revision": 5,
+          "day": 4,
+          "rawLength": null,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:294:24)"
+        },
+        {
+          "phase": "complete",
+          "error": null
+        }
+      ],
+      "ledgerKeys": [
+        "tutorial-iniziale",
+        "spirito-comunita-fragile@global"
+      ],
+      "liveRawExact": true
+    },
+    {
+      "build": "P04.4",
+      "phase": "reload",
+      "day": 4,
+      "revision": 6,
+      "rawSha": "59bd23993849530d1ad33a8510f07c142dfce233a36af55b34fc0dcd5d3b247e",
+      "liveSha": "59bd23993849530d1ad33a8510f07c142dfce233a36af55b34fc0dcd5d3b247e",
+      "previousSha": "89b97682abca4f00d7d0a1559975bcc3136fe3d888878885ded22d97713c57e4",
+      "metadata": {
+        "revision": 6,
+        "lastPersistedDay": 4,
+        "payloadBytes": 525462,
+        "updatedAt": "2026-12-09T18:27:04.529Z",
+        "writerId": "shell-1796840824051-1"
+      },
+      "rng": null,
+      "trace": [
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "previous",
+          "revision": 5,
+          "day": 4,
+          "rawLength": 523742,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:292:36)"
+        },
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "current",
+          "revision": 6,
+          "day": 4,
+          "rawLength": 523742,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:294:24)"
+        },
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "metadata",
+          "revision": 6,
+          "day": 4,
+          "rawLength": null,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:294:24)"
+        },
+        {
+          "phase": "complete",
+          "error": null
+        }
+      ],
+      "ledgerKeys": [
+        "spirito-comunita-fragile@global",
+        "tutorial-iniziale"
+      ],
+      "liveRawExact": true
+    },
+    {
+      "build": "P04.4",
+      "phase": "reopen",
+      "day": 4,
+      "revision": 6,
+      "rawSha": "59bd23993849530d1ad33a8510f07c142dfce233a36af55b34fc0dcd5d3b247e",
+      "liveSha": "59bd23993849530d1ad33a8510f07c142dfce233a36af55b34fc0dcd5d3b247e",
+      "previousSha": "89b97682abca4f00d7d0a1559975bcc3136fe3d888878885ded22d97713c57e4",
+      "metadata": {
+        "revision": 6,
+        "lastPersistedDay": 4,
+        "payloadBytes": 525462,
+        "updatedAt": "2026-12-09T18:27:04.529Z",
+        "writerId": "shell-1796840824051-1"
+      },
+      "rng": null,
+      "trace": [],
+      "ledgerKeys": [
+        "spirito-comunita-fragile@global",
+        "tutorial-iniziale"
+      ],
+      "liveRawExact": true
+    },
+    {
+      "build": "B2",
+      "phase": "initial",
+      "day": 1,
+      "revision": 2,
+      "rawSha": "794444ece6983fd90817a401cfee805cd92cbc4b782a6f71ca601c613f1f77f9",
+      "liveSha": "794444ece6983fd90817a401cfee805cd92cbc4b782a6f71ca601c613f1f77f9",
+      "previousSha": "a5fafe9b8660efda604e5f0ab7d6dcb275666e7ab513cfaa5dd3e3030eeeb150",
+      "metadata": {
+        "revision": 2,
+        "lastPersistedDay": 1,
+        "payloadBytes": 445289,
+        "updatedAt": "2026-12-09T18:27:08.906Z",
+        "writerId": "shell-1796840827288-1"
+      },
+      "rng": {
+        "seed": 19,
+        "calls": 0
+      },
+      "trace": [
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "current",
+          "revision": 1,
+          "day": 1,
+          "rawLength": 787536,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:294:24)"
+        },
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "metadata",
+          "revision": 1,
+          "day": 1,
+          "rawLength": null,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:294:24)"
+        },
+        {
+          "phase": "complete",
+          "error": null
+        },
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "previous",
+          "revision": 1,
+          "day": 1,
+          "rawLength": 787536,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:292:36)"
+        },
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "current",
+          "revision": 2,
+          "day": 1,
+          "rawLength": 443662,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:294:24)"
+        },
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "metadata",
+          "revision": 2,
+          "day": 1,
+          "rawLength": null,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:294:24)"
+        },
+        {
+          "phase": "complete",
+          "error": null
+        }
+      ],
+      "ledgerKeys": [],
+      "liveRawExact": true
+    },
+    {
+      "build": "B2",
+      "phase": "pre-tick",
+      "day": 1,
+      "revision": 2,
+      "rawSha": "794444ece6983fd90817a401cfee805cd92cbc4b782a6f71ca601c613f1f77f9",
+      "liveSha": "794444ece6983fd90817a401cfee805cd92cbc4b782a6f71ca601c613f1f77f9",
+      "previousSha": "a5fafe9b8660efda604e5f0ab7d6dcb275666e7ab513cfaa5dd3e3030eeeb150",
+      "metadata": {
+        "revision": 2,
+        "lastPersistedDay": 1,
+        "payloadBytes": 445289,
+        "updatedAt": "2026-12-09T18:27:08.906Z",
+        "writerId": "shell-1796840827288-1"
+      },
+      "rng": {
+        "seed": 19,
+        "calls": 0
+      },
+      "trace": [],
+      "ledgerKeys": [],
+      "liveRawExact": true
+    },
+    {
+      "build": "B2",
+      "phase": "tick-1",
+      "day": 2,
+      "revision": 3,
+      "rawSha": "6e1ce776b05ec4ea653ac24a6185e19f716b73ba794064fef97ec82aaac4d2a9",
+      "liveSha": "6e1ce776b05ec4ea653ac24a6185e19f716b73ba794064fef97ec82aaac4d2a9",
+      "previousSha": "794444ece6983fd90817a401cfee805cd92cbc4b782a6f71ca601c613f1f77f9",
+      "metadata": {
+        "revision": 3,
+        "lastPersistedDay": 2,
+        "payloadBytes": 491185,
+        "updatedAt": "2026-12-09T18:27:24.671Z",
+        "writerId": "shell-1796840827288-1"
+      },
+      "rng": {
+        "seed": 19,
+        "calls": 0
+      },
+      "trace": [
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "previous",
+          "revision": 2,
+          "day": 1,
+          "rawLength": 443662,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:292:36)"
+        },
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "current",
+          "revision": 3,
+          "day": 2,
+          "rawLength": 489508,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:294:24)"
+        },
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "metadata",
+          "revision": 3,
+          "day": 2,
+          "rawLength": null,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:294:24)"
+        },
+        {
+          "phase": "complete",
+          "error": null
+        }
+      ],
+      "ledgerKeys": [
+        "tutorial-iniziale",
+        "spirito-comunita-fragile@global"
+      ],
+      "liveRawExact": true
+    },
+    {
+      "build": "B2",
+      "phase": "tick-2",
+      "day": 3,
+      "revision": 4,
+      "rawSha": "5776c9df6ba75dcfa5362e073735ce18803e67f3f77d284ad9831b2adb179be3",
+      "liveSha": "5776c9df6ba75dcfa5362e073735ce18803e67f3f77d284ad9831b2adb179be3",
+      "previousSha": "6e1ce776b05ec4ea653ac24a6185e19f716b73ba794064fef97ec82aaac4d2a9",
+      "metadata": {
+        "revision": 4,
+        "lastPersistedDay": 3,
+        "payloadBytes": 508935,
+        "updatedAt": "2026-12-09T18:27:24.898Z",
+        "writerId": "shell-1796840827288-1"
+      },
+      "rng": {
+        "seed": 1045530198,
+        "calls": 1
+      },
+      "trace": [
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "previous",
+          "revision": 3,
+          "day": 2,
+          "rawLength": 489508,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:292:36)"
+        },
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "current",
+          "revision": 4,
+          "day": 3,
+          "rawLength": 507238,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:294:24)"
+        },
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "metadata",
+          "revision": 4,
+          "day": 3,
+          "rawLength": null,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:294:24)"
+        },
+        {
+          "phase": "complete",
+          "error": null
+        }
+      ],
+      "ledgerKeys": [
+        "tutorial-iniziale",
+        "spirito-comunita-fragile@global"
+      ],
+      "liveRawExact": true
+    },
+    {
+      "build": "B2",
+      "phase": "tick-3",
+      "day": 4,
+      "revision": 5,
+      "rawSha": "36b15ca95a7e66f35daa3a82ec9cfcd39a7f9ce80c5307ef73b9abec4c0d50b2",
+      "liveSha": "36b15ca95a7e66f35daa3a82ec9cfcd39a7f9ce80c5307ef73b9abec4c0d50b2",
+      "previousSha": "5776c9df6ba75dcfa5362e073735ce18803e67f3f77d284ad9831b2adb179be3",
+      "metadata": {
+        "revision": 5,
+        "lastPersistedDay": 4,
+        "payloadBytes": 525552,
+        "updatedAt": "2026-12-09T18:27:25.176Z",
+        "writerId": "shell-1796840827288-1"
+      },
+      "rng": {
+        "seed": 8325565,
+        "calls": 2
+      },
+      "trace": [
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "previous",
+          "revision": 4,
+          "day": 3,
+          "rawLength": 507238,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:292:36)"
+        },
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "current",
+          "revision": 5,
+          "day": 4,
+          "rawLength": 523832,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:294:24)"
+        },
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "metadata",
+          "revision": 5,
+          "day": 4,
+          "rawLength": null,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:294:24)"
+        },
+        {
+          "phase": "complete",
+          "error": null
+        }
+      ],
+      "ledgerKeys": [
+        "tutorial-iniziale",
+        "spirito-comunita-fragile@global"
+      ],
+      "liveRawExact": true
+    },
+    {
+      "build": "B2",
+      "phase": "reload",
+      "day": 4,
+      "revision": 6,
+      "rawSha": "1f84f64b6c8424c76719760247ff57f57897bd128655f8e8ec177af4c926a874",
+      "liveSha": "1f84f64b6c8424c76719760247ff57f57897bd128655f8e8ec177af4c926a874",
+      "previousSha": "36b15ca95a7e66f35daa3a82ec9cfcd39a7f9ce80c5307ef73b9abec4c0d50b2",
+      "metadata": {
+        "revision": 6,
+        "lastPersistedDay": 4,
+        "payloadBytes": 525552,
+        "updatedAt": "2026-12-09T18:27:25.983Z",
+        "writerId": "shell-1796840845639-1"
+      },
+      "rng": null,
+      "trace": [
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "previous",
+          "revision": 5,
+          "day": 4,
+          "rawLength": 523832,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:292:36)"
+        },
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "current",
+          "revision": 6,
+          "day": 4,
+          "rawLength": 523832,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:294:24)"
+        },
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "metadata",
+          "revision": 6,
+          "day": 4,
+          "rawLength": null,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:294:24)"
+        },
+        {
+          "phase": "complete",
+          "error": null
+        }
+      ],
+      "ledgerKeys": [
+        "spirito-comunita-fragile@global",
+        "tutorial-iniziale"
+      ],
+      "liveRawExact": true
+    },
+    {
+      "build": "B2",
+      "phase": "reopen",
+      "day": 4,
+      "revision": 6,
+      "rawSha": "1f84f64b6c8424c76719760247ff57f57897bd128655f8e8ec177af4c926a874",
+      "liveSha": "1f84f64b6c8424c76719760247ff57f57897bd128655f8e8ec177af4c926a874",
+      "previousSha": "36b15ca95a7e66f35daa3a82ec9cfcd39a7f9ce80c5307ef73b9abec4c0d50b2",
+      "metadata": {
+        "revision": 6,
+        "lastPersistedDay": 4,
+        "payloadBytes": 525552,
+        "updatedAt": "2026-12-09T18:27:25.983Z",
+        "writerId": "shell-1796840845639-1"
+      },
+      "rng": null,
+      "trace": [],
+      "ledgerKeys": [
+        "spirito-comunita-fragile@global",
+        "tutorial-iniziale"
+      ],
+      "liveRawExact": true
+    },
+    {
+      "build": "B2FIX",
+      "phase": "initial",
+      "day": 1,
+      "revision": 2,
+      "rawSha": "794444ece6983fd90817a401cfee805cd92cbc4b782a6f71ca601c613f1f77f9",
+      "liveSha": "794444ece6983fd90817a401cfee805cd92cbc4b782a6f71ca601c613f1f77f9",
+      "previousSha": "27abd7debf1a70195cb4d99940fb8db3b013efea08d8b0fe6b93de84d3587530",
+      "metadata": {
+        "revision": 2,
+        "lastPersistedDay": 1,
+        "payloadBytes": 445289,
+        "updatedAt": "2026-12-09T18:27:28.894Z",
+        "writerId": "shell-1796840847829-1"
+      },
+      "rng": {
+        "seed": 19,
+        "calls": 0
+      },
+      "trace": [
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "current",
+          "revision": 1,
+          "day": 1,
+          "rawLength": 765799,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:294:24)"
+        },
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "metadata",
+          "revision": 1,
+          "day": 1,
+          "rawLength": null,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:294:24)"
+        },
+        {
+          "phase": "complete",
+          "error": null
+        },
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "previous",
+          "revision": 1,
+          "day": 1,
+          "rawLength": 765799,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:292:36)"
+        },
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "current",
+          "revision": 2,
+          "day": 1,
+          "rawLength": 443662,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:294:24)"
+        },
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "metadata",
+          "revision": 2,
+          "day": 1,
+          "rawLength": null,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:294:24)"
+        },
+        {
+          "phase": "complete",
+          "error": null
+        }
+      ],
+      "ledgerKeys": [],
+      "liveRawExact": true
+    },
+    {
+      "build": "B2FIX",
+      "phase": "pre-tick",
+      "day": 1,
+      "revision": 2,
+      "rawSha": "794444ece6983fd90817a401cfee805cd92cbc4b782a6f71ca601c613f1f77f9",
+      "liveSha": "794444ece6983fd90817a401cfee805cd92cbc4b782a6f71ca601c613f1f77f9",
+      "previousSha": "27abd7debf1a70195cb4d99940fb8db3b013efea08d8b0fe6b93de84d3587530",
+      "metadata": {
+        "revision": 2,
+        "lastPersistedDay": 1,
+        "payloadBytes": 445289,
+        "updatedAt": "2026-12-09T18:27:28.894Z",
+        "writerId": "shell-1796840847829-1"
+      },
+      "rng": {
+        "seed": 19,
+        "calls": 0
+      },
+      "trace": [],
+      "ledgerKeys": [],
+      "liveRawExact": true
+    },
+    {
+      "build": "B2FIX",
+      "phase": "tick-1",
+      "day": 2,
+      "revision": 3,
+      "rawSha": "6e1ce776b05ec4ea653ac24a6185e19f716b73ba794064fef97ec82aaac4d2a9",
+      "liveSha": "6e1ce776b05ec4ea653ac24a6185e19f716b73ba794064fef97ec82aaac4d2a9",
+      "previousSha": "794444ece6983fd90817a401cfee805cd92cbc4b782a6f71ca601c613f1f77f9",
+      "metadata": {
+        "revision": 3,
+        "lastPersistedDay": 2,
+        "payloadBytes": 491185,
+        "updatedAt": "2026-12-09T18:27:44.812Z",
+        "writerId": "shell-1796840847829-1"
+      },
+      "rng": {
+        "seed": 19,
+        "calls": 0
+      },
+      "trace": [
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "previous",
+          "revision": 2,
+          "day": 1,
+          "rawLength": 443662,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:292:36)"
+        },
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "current",
+          "revision": 3,
+          "day": 2,
+          "rawLength": 489508,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:294:24)"
+        },
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "metadata",
+          "revision": 3,
+          "day": 2,
+          "rawLength": null,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:294:24)"
+        },
+        {
+          "phase": "complete",
+          "error": null
+        }
+      ],
+      "ledgerKeys": [
+        "tutorial-iniziale",
+        "spirito-comunita-fragile@global"
+      ],
+      "liveRawExact": true
+    },
+    {
+      "build": "B2FIX",
+      "phase": "tick-2",
+      "day": 3,
+      "revision": 4,
+      "rawSha": "5776c9df6ba75dcfa5362e073735ce18803e67f3f77d284ad9831b2adb179be3",
+      "liveSha": "5776c9df6ba75dcfa5362e073735ce18803e67f3f77d284ad9831b2adb179be3",
+      "previousSha": "6e1ce776b05ec4ea653ac24a6185e19f716b73ba794064fef97ec82aaac4d2a9",
+      "metadata": {
+        "revision": 4,
+        "lastPersistedDay": 3,
+        "payloadBytes": 508935,
+        "updatedAt": "2026-12-09T18:27:45.045Z",
+        "writerId": "shell-1796840847829-1"
+      },
+      "rng": {
+        "seed": 1045530198,
+        "calls": 1
+      },
+      "trace": [
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "previous",
+          "revision": 3,
+          "day": 2,
+          "rawLength": 489508,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:292:36)"
+        },
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "current",
+          "revision": 4,
+          "day": 3,
+          "rawLength": 507238,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:294:24)"
+        },
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "metadata",
+          "revision": 4,
+          "day": 3,
+          "rawLength": null,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:294:24)"
+        },
+        {
+          "phase": "complete",
+          "error": null
+        }
+      ],
+      "ledgerKeys": [
+        "tutorial-iniziale",
+        "spirito-comunita-fragile@global"
+      ],
+      "liveRawExact": true
+    },
+    {
+      "build": "B2FIX",
+      "phase": "tick-3",
+      "day": 4,
+      "revision": 5,
+      "rawSha": "36b15ca95a7e66f35daa3a82ec9cfcd39a7f9ce80c5307ef73b9abec4c0d50b2",
+      "liveSha": "36b15ca95a7e66f35daa3a82ec9cfcd39a7f9ce80c5307ef73b9abec4c0d50b2",
+      "previousSha": "5776c9df6ba75dcfa5362e073735ce18803e67f3f77d284ad9831b2adb179be3",
+      "metadata": {
+        "revision": 5,
+        "lastPersistedDay": 4,
+        "payloadBytes": 525552,
+        "updatedAt": "2026-12-09T18:27:45.280Z",
+        "writerId": "shell-1796840847829-1"
+      },
+      "rng": {
+        "seed": 8325565,
+        "calls": 2
+      },
+      "trace": [
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "previous",
+          "revision": 4,
+          "day": 3,
+          "rawLength": 507238,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:292:36)"
+        },
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "current",
+          "revision": 5,
+          "day": 4,
+          "rawLength": 523832,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:294:24)"
+        },
+        {
+          "phase": "call",
+          "method": "put",
+          "key": "metadata",
+          "revision": 5,
+          "day": 4,
+          "rawLength": null,
+          "stack": "Error\n    at p.<computed> [as put] (<anonymous>:17:17)\n    at request.onsuccess (http://127.0.0.1/p043:294:24)"
+        },
+        {
+          "phase": "complete",
+          "error": null
+        }
+      ],
+      "ledgerKeys": [
+        "tutorial-iniziale",
+        "spirito-comunita-fragile@global"
+      ],
+      "liveRawExact": true
+    },
+    {
+      "build": "B2FIX",
+      "phase": "reload",
+      "day": 4,
+      "revision": 5,
+      "rawSha": "36b15ca95a7e66f35daa3a82ec9cfcd39a7f9ce80c5307ef73b9abec4c0d50b2",
+      "liveSha": "36b15ca95a7e66f35daa3a82ec9cfcd39a7f9ce80c5307ef73b9abec4c0d50b2",
+      "previousSha": "5776c9df6ba75dcfa5362e073735ce18803e67f3f77d284ad9831b2adb179be3",
+      "metadata": {
+        "revision": 5,
+        "lastPersistedDay": 4,
+        "payloadBytes": 525552,
+        "updatedAt": "2026-12-09T18:27:45.280Z",
+        "writerId": "shell-1796840847829-1"
+      },
+      "rng": null,
+      "trace": [],
+      "ledgerKeys": [
+        "tutorial-iniziale",
+        "spirito-comunita-fragile@global"
+      ],
+      "liveRawExact": true
+    },
+    {
+      "build": "B2FIX",
+      "phase": "reopen",
+      "day": 4,
+      "revision": 5,
+      "rawSha": "36b15ca95a7e66f35daa3a82ec9cfcd39a7f9ce80c5307ef73b9abec4c0d50b2",
+      "liveSha": "36b15ca95a7e66f35daa3a82ec9cfcd39a7f9ce80c5307ef73b9abec4c0d50b2",
+      "previousSha": "5776c9df6ba75dcfa5362e073735ce18803e67f3f77d284ad9831b2adb179be3",
+      "metadata": {
+        "revision": 5,
+        "lastPersistedDay": 4,
+        "payloadBytes": 525552,
+        "updatedAt": "2026-12-09T18:27:45.280Z",
+        "writerId": "shell-1796840847829-1"
+      },
+      "rng": null,
+      "trace": [],
+      "ledgerKeys": [
+        "tutorial-iniziale",
+        "spirito-comunita-fragile@global"
+      ],
+      "liveRawExact": true
+    }
+  ],
+  "ORIGINAL": [
+    {
+      "P04.4_vs_B2": true,
+      "P04.4_vs_B2FIX": false
+    }
+  ],
+  "COMPARE": [
+    {
+      "left": "P04.4",
+      "right": "B2",
+      "phase": "initial",
+      "field": "live",
+      "exact": true,
+      "semanticEqual": true,
+      "semanticPaths": [],
+      "keyOrder": [],
+      "firstByteOffset": null,
+      "leftSha": "db8cfc2b9a914e1178ca73c8a31b941e953baf4956e8565e89a8bc0c862df839",
+      "rightSha": "db8cfc2b9a914e1178ca73c8a31b941e953baf4956e8565e89a8bc0c862df839",
+      "bytes": [
+        445199,
+        445199
+      ],
+      "ledgerOnlyExactProof": true
+    },
+    {
+      "left": "P04.4",
+      "right": "B2",
+      "phase": "initial",
+      "field": "raw",
+      "exact": true,
+      "semanticEqual": true,
+      "semanticPaths": [],
+      "keyOrder": [],
+      "firstByteOffset": null,
+      "leftSha": "db8cfc2b9a914e1178ca73c8a31b941e953baf4956e8565e89a8bc0c862df839",
+      "rightSha": "db8cfc2b9a914e1178ca73c8a31b941e953baf4956e8565e89a8bc0c862df839",
+      "bytes": [
+        445199,
+        445199
+      ],
+      "ledgerOnlyExactProof": true
+    },
+    {
+      "left": "P04.4",
+      "right": "B2",
+      "phase": "pre-tick",
+      "field": "live",
+      "exact": true,
+      "semanticEqual": true,
+      "semanticPaths": [],
+      "keyOrder": [],
+      "firstByteOffset": null,
+      "leftSha": "db8cfc2b9a914e1178ca73c8a31b941e953baf4956e8565e89a8bc0c862df839",
+      "rightSha": "db8cfc2b9a914e1178ca73c8a31b941e953baf4956e8565e89a8bc0c862df839",
+      "bytes": [
+        445199,
+        445199
+      ],
+      "ledgerOnlyExactProof": true
+    },
+    {
+      "left": "P04.4",
+      "right": "B2",
+      "phase": "pre-tick",
+      "field": "raw",
+      "exact": true,
+      "semanticEqual": true,
+      "semanticPaths": [],
+      "keyOrder": [],
+      "firstByteOffset": null,
+      "leftSha": "db8cfc2b9a914e1178ca73c8a31b941e953baf4956e8565e89a8bc0c862df839",
+      "rightSha": "db8cfc2b9a914e1178ca73c8a31b941e953baf4956e8565e89a8bc0c862df839",
+      "bytes": [
+        445199,
+        445199
+      ],
+      "ledgerOnlyExactProof": true
+    },
+    {
+      "left": "P04.4",
+      "right": "B2",
+      "phase": "tick-1",
+      "field": "live",
+      "exact": true,
+      "semanticEqual": true,
+      "semanticPaths": [],
+      "keyOrder": [],
+      "firstByteOffset": null,
+      "leftSha": "e5640a189a7ce9a0f7bba9fbbfa65a4347ebfbec8dde6d7f0801f9fa844b30a9",
+      "rightSha": "e5640a189a7ce9a0f7bba9fbbfa65a4347ebfbec8dde6d7f0801f9fa844b30a9",
+      "bytes": [
+        491095,
+        491095
+      ],
+      "ledgerOnlyExactProof": true
+    },
+    {
+      "left": "P04.4",
+      "right": "B2",
+      "phase": "tick-1",
+      "field": "raw",
+      "exact": true,
+      "semanticEqual": true,
+      "semanticPaths": [],
+      "keyOrder": [],
+      "firstByteOffset": null,
+      "leftSha": "e5640a189a7ce9a0f7bba9fbbfa65a4347ebfbec8dde6d7f0801f9fa844b30a9",
+      "rightSha": "e5640a189a7ce9a0f7bba9fbbfa65a4347ebfbec8dde6d7f0801f9fa844b30a9",
+      "bytes": [
+        491095,
+        491095
+      ],
+      "ledgerOnlyExactProof": true
+    },
+    {
+      "left": "P04.4",
+      "right": "B2",
+      "phase": "tick-2",
+      "field": "live",
+      "exact": true,
+      "semanticEqual": true,
+      "semanticPaths": [],
+      "keyOrder": [],
+      "firstByteOffset": null,
+      "leftSha": "4cb059ecf37501ab66e6f776d48546221247ad2b5f1344f9cb158efd6c036883",
+      "rightSha": "4cb059ecf37501ab66e6f776d48546221247ad2b5f1344f9cb158efd6c036883",
+      "bytes": [
+        508845,
+        508845
+      ],
+      "ledgerOnlyExactProof": true
+    },
+    {
+      "left": "P04.4",
+      "right": "B2",
+      "phase": "tick-2",
+      "field": "raw",
+      "exact": true,
+      "semanticEqual": true,
+      "semanticPaths": [],
+      "keyOrder": [],
+      "firstByteOffset": null,
+      "leftSha": "4cb059ecf37501ab66e6f776d48546221247ad2b5f1344f9cb158efd6c036883",
+      "rightSha": "4cb059ecf37501ab66e6f776d48546221247ad2b5f1344f9cb158efd6c036883",
+      "bytes": [
+        508845,
+        508845
+      ],
+      "ledgerOnlyExactProof": true
+    },
+    {
+      "left": "P04.4",
+      "right": "B2",
+      "phase": "tick-3",
+      "field": "live",
+      "exact": true,
+      "semanticEqual": true,
+      "semanticPaths": [],
+      "keyOrder": [],
+      "firstByteOffset": null,
+      "leftSha": "89b97682abca4f00d7d0a1559975bcc3136fe3d888878885ded22d97713c57e4",
+      "rightSha": "89b97682abca4f00d7d0a1559975bcc3136fe3d888878885ded22d97713c57e4",
+      "bytes": [
+        525462,
+        525462
+      ],
+      "ledgerOnlyExactProof": true
+    },
+    {
+      "left": "P04.4",
+      "right": "B2",
+      "phase": "tick-3",
+      "field": "raw",
+      "exact": true,
+      "semanticEqual": true,
+      "semanticPaths": [],
+      "keyOrder": [],
+      "firstByteOffset": null,
+      "leftSha": "89b97682abca4f00d7d0a1559975bcc3136fe3d888878885ded22d97713c57e4",
+      "rightSha": "89b97682abca4f00d7d0a1559975bcc3136fe3d888878885ded22d97713c57e4",
+      "bytes": [
+        525462,
+        525462
+      ],
+      "ledgerOnlyExactProof": true
+    },
+    {
+      "left": "P04.4",
+      "right": "B2",
+      "phase": "reload",
+      "field": "live",
+      "exact": true,
+      "semanticEqual": true,
+      "semanticPaths": [],
+      "keyOrder": [],
+      "firstByteOffset": null,
+      "leftSha": "59bd23993849530d1ad33a8510f07c142dfce233a36af55b34fc0dcd5d3b247e",
+      "rightSha": "59bd23993849530d1ad33a8510f07c142dfce233a36af55b34fc0dcd5d3b247e",
+      "bytes": [
+        525462,
+        525462
+      ],
+      "ledgerOnlyExactProof": true
+    },
+    {
+      "left": "P04.4",
+      "right": "B2",
+      "phase": "reload",
+      "field": "raw",
+      "exact": true,
+      "semanticEqual": true,
+      "semanticPaths": [],
+      "keyOrder": [],
+      "firstByteOffset": null,
+      "leftSha": "59bd23993849530d1ad33a8510f07c142dfce233a36af55b34fc0dcd5d3b247e",
+      "rightSha": "59bd23993849530d1ad33a8510f07c142dfce233a36af55b34fc0dcd5d3b247e",
+      "bytes": [
+        525462,
+        525462
+      ],
+      "ledgerOnlyExactProof": true
+    },
+    {
+      "left": "P04.4",
+      "right": "B2",
+      "phase": "reopen",
+      "field": "live",
+      "exact": true,
+      "semanticEqual": true,
+      "semanticPaths": [],
+      "keyOrder": [],
+      "firstByteOffset": null,
+      "leftSha": "59bd23993849530d1ad33a8510f07c142dfce233a36af55b34fc0dcd5d3b247e",
+      "rightSha": "59bd23993849530d1ad33a8510f07c142dfce233a36af55b34fc0dcd5d3b247e",
+      "bytes": [
+        525462,
+        525462
+      ],
+      "ledgerOnlyExactProof": true
+    },
+    {
+      "left": "P04.4",
+      "right": "B2",
+      "phase": "reopen",
+      "field": "raw",
+      "exact": true,
+      "semanticEqual": true,
+      "semanticPaths": [],
+      "keyOrder": [],
+      "firstByteOffset": null,
+      "leftSha": "59bd23993849530d1ad33a8510f07c142dfce233a36af55b34fc0dcd5d3b247e",
+      "rightSha": "59bd23993849530d1ad33a8510f07c142dfce233a36af55b34fc0dcd5d3b247e",
+      "bytes": [
+        525462,
+        525462
+      ],
+      "ledgerOnlyExactProof": true
+    },
+    {
+      "left": "P04.4",
+      "right": "B2FIX",
+      "phase": "initial",
+      "field": "live",
+      "exact": true,
+      "semanticEqual": true,
+      "semanticPaths": [],
+      "keyOrder": [],
+      "firstByteOffset": null,
+      "leftSha": "db8cfc2b9a914e1178ca73c8a31b941e953baf4956e8565e89a8bc0c862df839",
+      "rightSha": "db8cfc2b9a914e1178ca73c8a31b941e953baf4956e8565e89a8bc0c862df839",
+      "bytes": [
+        445199,
+        445199
+      ],
+      "ledgerOnlyExactProof": true
+    },
+    {
+      "left": "P04.4",
+      "right": "B2FIX",
+      "phase": "initial",
+      "field": "raw",
+      "exact": true,
+      "semanticEqual": true,
+      "semanticPaths": [],
+      "keyOrder": [],
+      "firstByteOffset": null,
+      "leftSha": "db8cfc2b9a914e1178ca73c8a31b941e953baf4956e8565e89a8bc0c862df839",
+      "rightSha": "db8cfc2b9a914e1178ca73c8a31b941e953baf4956e8565e89a8bc0c862df839",
+      "bytes": [
+        445199,
+        445199
+      ],
+      "ledgerOnlyExactProof": true
+    },
+    {
+      "left": "P04.4",
+      "right": "B2FIX",
+      "phase": "pre-tick",
+      "field": "live",
+      "exact": true,
+      "semanticEqual": true,
+      "semanticPaths": [],
+      "keyOrder": [],
+      "firstByteOffset": null,
+      "leftSha": "db8cfc2b9a914e1178ca73c8a31b941e953baf4956e8565e89a8bc0c862df839",
+      "rightSha": "db8cfc2b9a914e1178ca73c8a31b941e953baf4956e8565e89a8bc0c862df839",
+      "bytes": [
+        445199,
+        445199
+      ],
+      "ledgerOnlyExactProof": true
+    },
+    {
+      "left": "P04.4",
+      "right": "B2FIX",
+      "phase": "pre-tick",
+      "field": "raw",
+      "exact": true,
+      "semanticEqual": true,
+      "semanticPaths": [],
+      "keyOrder": [],
+      "firstByteOffset": null,
+      "leftSha": "db8cfc2b9a914e1178ca73c8a31b941e953baf4956e8565e89a8bc0c862df839",
+      "rightSha": "db8cfc2b9a914e1178ca73c8a31b941e953baf4956e8565e89a8bc0c862df839",
+      "bytes": [
+        445199,
+        445199
+      ],
+      "ledgerOnlyExactProof": true
+    },
+    {
+      "left": "P04.4",
+      "right": "B2FIX",
+      "phase": "tick-1",
+      "field": "live",
+      "exact": true,
+      "semanticEqual": true,
+      "semanticPaths": [],
+      "keyOrder": [],
+      "firstByteOffset": null,
+      "leftSha": "e5640a189a7ce9a0f7bba9fbbfa65a4347ebfbec8dde6d7f0801f9fa844b30a9",
+      "rightSha": "e5640a189a7ce9a0f7bba9fbbfa65a4347ebfbec8dde6d7f0801f9fa844b30a9",
+      "bytes": [
+        491095,
+        491095
+      ],
+      "ledgerOnlyExactProof": true
+    },
+    {
+      "left": "P04.4",
+      "right": "B2FIX",
+      "phase": "tick-1",
+      "field": "raw",
+      "exact": true,
+      "semanticEqual": true,
+      "semanticPaths": [],
+      "keyOrder": [],
+      "firstByteOffset": null,
+      "leftSha": "e5640a189a7ce9a0f7bba9fbbfa65a4347ebfbec8dde6d7f0801f9fa844b30a9",
+      "rightSha": "e5640a189a7ce9a0f7bba9fbbfa65a4347ebfbec8dde6d7f0801f9fa844b30a9",
+      "bytes": [
+        491095,
+        491095
+      ],
+      "ledgerOnlyExactProof": true
+    },
+    {
+      "left": "P04.4",
+      "right": "B2FIX",
+      "phase": "tick-2",
+      "field": "live",
+      "exact": true,
+      "semanticEqual": true,
+      "semanticPaths": [],
+      "keyOrder": [],
+      "firstByteOffset": null,
+      "leftSha": "4cb059ecf37501ab66e6f776d48546221247ad2b5f1344f9cb158efd6c036883",
+      "rightSha": "4cb059ecf37501ab66e6f776d48546221247ad2b5f1344f9cb158efd6c036883",
+      "bytes": [
+        508845,
+        508845
+      ],
+      "ledgerOnlyExactProof": true
+    },
+    {
+      "left": "P04.4",
+      "right": "B2FIX",
+      "phase": "tick-2",
+      "field": "raw",
+      "exact": true,
+      "semanticEqual": true,
+      "semanticPaths": [],
+      "keyOrder": [],
+      "firstByteOffset": null,
+      "leftSha": "4cb059ecf37501ab66e6f776d48546221247ad2b5f1344f9cb158efd6c036883",
+      "rightSha": "4cb059ecf37501ab66e6f776d48546221247ad2b5f1344f9cb158efd6c036883",
+      "bytes": [
+        508845,
+        508845
+      ],
+      "ledgerOnlyExactProof": true
+    },
+    {
+      "left": "P04.4",
+      "right": "B2FIX",
+      "phase": "tick-3",
+      "field": "live",
+      "exact": true,
+      "semanticEqual": true,
+      "semanticPaths": [],
+      "keyOrder": [],
+      "firstByteOffset": null,
+      "leftSha": "89b97682abca4f00d7d0a1559975bcc3136fe3d888878885ded22d97713c57e4",
+      "rightSha": "89b97682abca4f00d7d0a1559975bcc3136fe3d888878885ded22d97713c57e4",
+      "bytes": [
+        525462,
+        525462
+      ],
+      "ledgerOnlyExactProof": true
+    },
+    {
+      "left": "P04.4",
+      "right": "B2FIX",
+      "phase": "tick-3",
+      "field": "raw",
+      "exact": true,
+      "semanticEqual": true,
+      "semanticPaths": [],
+      "keyOrder": [],
+      "firstByteOffset": null,
+      "leftSha": "89b97682abca4f00d7d0a1559975bcc3136fe3d888878885ded22d97713c57e4",
+      "rightSha": "89b97682abca4f00d7d0a1559975bcc3136fe3d888878885ded22d97713c57e4",
+      "bytes": [
+        525462,
+        525462
+      ],
+      "ledgerOnlyExactProof": true
+    },
+    {
+      "left": "P04.4",
+      "right": "B2FIX",
+      "phase": "reload",
+      "field": "live",
+      "exact": false,
+      "semanticEqual": true,
+      "semanticPaths": [],
+      "keyOrder": [
+        {
+          "path": "$/eventLab/ledger",
+          "left": [
+            "spirito-comunita-fragile@global",
+            "tutorial-iniziale"
+          ],
+          "right": [
+            "tutorial-iniziale",
+            "spirito-comunita-fragile@global"
+          ]
+        }
+      ],
+      "firstByteOffset": 342481,
+      "leftSha": "59bd23993849530d1ad33a8510f07c142dfce233a36af55b34fc0dcd5d3b247e",
+      "rightSha": "89b97682abca4f00d7d0a1559975bcc3136fe3d888878885ded22d97713c57e4",
+      "bytes": [
+        525462,
+        525462
+      ],
+      "ledgerOnlyExactProof": true
+    },
+    {
+      "left": "P04.4",
+      "right": "B2FIX",
+      "phase": "reload",
+      "field": "raw",
+      "exact": false,
+      "semanticEqual": true,
+      "semanticPaths": [],
+      "keyOrder": [
+        {
+          "path": "$/eventLab/ledger",
+          "left": [
+            "spirito-comunita-fragile@global",
+            "tutorial-iniziale"
+          ],
+          "right": [
+            "tutorial-iniziale",
+            "spirito-comunita-fragile@global"
+          ]
+        }
+      ],
+      "firstByteOffset": 342481,
+      "leftSha": "59bd23993849530d1ad33a8510f07c142dfce233a36af55b34fc0dcd5d3b247e",
+      "rightSha": "89b97682abca4f00d7d0a1559975bcc3136fe3d888878885ded22d97713c57e4",
+      "bytes": [
+        525462,
+        525462
+      ],
+      "ledgerOnlyExactProof": true
+    },
+    {
+      "left": "P04.4",
+      "right": "B2FIX",
+      "phase": "reopen",
+      "field": "live",
+      "exact": false,
+      "semanticEqual": true,
+      "semanticPaths": [],
+      "keyOrder": [
+        {
+          "path": "$/eventLab/ledger",
+          "left": [
+            "spirito-comunita-fragile@global",
+            "tutorial-iniziale"
+          ],
+          "right": [
+            "tutorial-iniziale",
+            "spirito-comunita-fragile@global"
+          ]
+        }
+      ],
+      "firstByteOffset": 342481,
+      "leftSha": "59bd23993849530d1ad33a8510f07c142dfce233a36af55b34fc0dcd5d3b247e",
+      "rightSha": "89b97682abca4f00d7d0a1559975bcc3136fe3d888878885ded22d97713c57e4",
+      "bytes": [
+        525462,
+        525462
+      ],
+      "ledgerOnlyExactProof": true
+    },
+    {
+      "left": "P04.4",
+      "right": "B2FIX",
+      "phase": "reopen",
+      "field": "raw",
+      "exact": false,
+      "semanticEqual": true,
+      "semanticPaths": [],
+      "keyOrder": [
+        {
+          "path": "$/eventLab/ledger",
+          "left": [
+            "spirito-comunita-fragile@global",
+            "tutorial-iniziale"
+          ],
+          "right": [
+            "tutorial-iniziale",
+            "spirito-comunita-fragile@global"
+          ]
+        }
+      ],
+      "firstByteOffset": 342481,
+      "leftSha": "59bd23993849530d1ad33a8510f07c142dfce233a36af55b34fc0dcd5d3b247e",
+      "rightSha": "89b97682abca4f00d7d0a1559975bcc3136fe3d888878885ded22d97713c57e4",
+      "bytes": [
+        525462,
+        525462
+      ],
+      "ledgerOnlyExactProof": true
+    },
+    {
+      "left": "B2",
+      "right": "B2FIX",
+      "phase": "initial",
+      "field": "live",
+      "exact": true,
+      "semanticEqual": true,
+      "semanticPaths": [],
+      "keyOrder": [],
+      "firstByteOffset": null,
+      "leftSha": "794444ece6983fd90817a401cfee805cd92cbc4b782a6f71ca601c613f1f77f9",
+      "rightSha": "794444ece6983fd90817a401cfee805cd92cbc4b782a6f71ca601c613f1f77f9",
+      "bytes": [
+        445289,
+        445289
+      ],
+      "ledgerOnlyExactProof": true
+    },
+    {
+      "left": "B2",
+      "right": "B2FIX",
+      "phase": "initial",
+      "field": "raw",
+      "exact": true,
+      "semanticEqual": true,
+      "semanticPaths": [],
+      "keyOrder": [],
+      "firstByteOffset": null,
+      "leftSha": "794444ece6983fd90817a401cfee805cd92cbc4b782a6f71ca601c613f1f77f9",
+      "rightSha": "794444ece6983fd90817a401cfee805cd92cbc4b782a6f71ca601c613f1f77f9",
+      "bytes": [
+        445289,
+        445289
+      ],
+      "ledgerOnlyExactProof": true
+    },
+    {
+      "left": "B2",
+      "right": "B2FIX",
+      "phase": "pre-tick",
+      "field": "live",
+      "exact": true,
+      "semanticEqual": true,
+      "semanticPaths": [],
+      "keyOrder": [],
+      "firstByteOffset": null,
+      "leftSha": "794444ece6983fd90817a401cfee805cd92cbc4b782a6f71ca601c613f1f77f9",
+      "rightSha": "794444ece6983fd90817a401cfee805cd92cbc4b782a6f71ca601c613f1f77f9",
+      "bytes": [
+        445289,
+        445289
+      ],
+      "ledgerOnlyExactProof": true
+    },
+    {
+      "left": "B2",
+      "right": "B2FIX",
+      "phase": "pre-tick",
+      "field": "raw",
+      "exact": true,
+      "semanticEqual": true,
+      "semanticPaths": [],
+      "keyOrder": [],
+      "firstByteOffset": null,
+      "leftSha": "794444ece6983fd90817a401cfee805cd92cbc4b782a6f71ca601c613f1f77f9",
+      "rightSha": "794444ece6983fd90817a401cfee805cd92cbc4b782a6f71ca601c613f1f77f9",
+      "bytes": [
+        445289,
+        445289
+      ],
+      "ledgerOnlyExactProof": true
+    },
+    {
+      "left": "B2",
+      "right": "B2FIX",
+      "phase": "tick-1",
+      "field": "live",
+      "exact": true,
+      "semanticEqual": true,
+      "semanticPaths": [],
+      "keyOrder": [],
+      "firstByteOffset": null,
+      "leftSha": "6e1ce776b05ec4ea653ac24a6185e19f716b73ba794064fef97ec82aaac4d2a9",
+      "rightSha": "6e1ce776b05ec4ea653ac24a6185e19f716b73ba794064fef97ec82aaac4d2a9",
+      "bytes": [
+        491185,
+        491185
+      ],
+      "ledgerOnlyExactProof": true
+    },
+    {
+      "left": "B2",
+      "right": "B2FIX",
+      "phase": "tick-1",
+      "field": "raw",
+      "exact": true,
+      "semanticEqual": true,
+      "semanticPaths": [],
+      "keyOrder": [],
+      "firstByteOffset": null,
+      "leftSha": "6e1ce776b05ec4ea653ac24a6185e19f716b73ba794064fef97ec82aaac4d2a9",
+      "rightSha": "6e1ce776b05ec4ea653ac24a6185e19f716b73ba794064fef97ec82aaac4d2a9",
+      "bytes": [
+        491185,
+        491185
+      ],
+      "ledgerOnlyExactProof": true
+    },
+    {
+      "left": "B2",
+      "right": "B2FIX",
+      "phase": "tick-2",
+      "field": "live",
+      "exact": true,
+      "semanticEqual": true,
+      "semanticPaths": [],
+      "keyOrder": [],
+      "firstByteOffset": null,
+      "leftSha": "5776c9df6ba75dcfa5362e073735ce18803e67f3f77d284ad9831b2adb179be3",
+      "rightSha": "5776c9df6ba75dcfa5362e073735ce18803e67f3f77d284ad9831b2adb179be3",
+      "bytes": [
+        508935,
+        508935
+      ],
+      "ledgerOnlyExactProof": true
+    },
+    {
+      "left": "B2",
+      "right": "B2FIX",
+      "phase": "tick-2",
+      "field": "raw",
+      "exact": true,
+      "semanticEqual": true,
+      "semanticPaths": [],
+      "keyOrder": [],
+      "firstByteOffset": null,
+      "leftSha": "5776c9df6ba75dcfa5362e073735ce18803e67f3f77d284ad9831b2adb179be3",
+      "rightSha": "5776c9df6ba75dcfa5362e073735ce18803e67f3f77d284ad9831b2adb179be3",
+      "bytes": [
+        508935,
+        508935
+      ],
+      "ledgerOnlyExactProof": true
+    },
+    {
+      "left": "B2",
+      "right": "B2FIX",
+      "phase": "tick-3",
+      "field": "live",
+      "exact": true,
+      "semanticEqual": true,
+      "semanticPaths": [],
+      "keyOrder": [],
+      "firstByteOffset": null,
+      "leftSha": "36b15ca95a7e66f35daa3a82ec9cfcd39a7f9ce80c5307ef73b9abec4c0d50b2",
+      "rightSha": "36b15ca95a7e66f35daa3a82ec9cfcd39a7f9ce80c5307ef73b9abec4c0d50b2",
+      "bytes": [
+        525552,
+        525552
+      ],
+      "ledgerOnlyExactProof": true
+    },
+    {
+      "left": "B2",
+      "right": "B2FIX",
+      "phase": "tick-3",
+      "field": "raw",
+      "exact": true,
+      "semanticEqual": true,
+      "semanticPaths": [],
+      "keyOrder": [],
+      "firstByteOffset": null,
+      "leftSha": "36b15ca95a7e66f35daa3a82ec9cfcd39a7f9ce80c5307ef73b9abec4c0d50b2",
+      "rightSha": "36b15ca95a7e66f35daa3a82ec9cfcd39a7f9ce80c5307ef73b9abec4c0d50b2",
+      "bytes": [
+        525552,
+        525552
+      ],
+      "ledgerOnlyExactProof": true
+    },
+    {
+      "left": "B2",
+      "right": "B2FIX",
+      "phase": "reload",
+      "field": "live",
+      "exact": false,
+      "semanticEqual": true,
+      "semanticPaths": [],
+      "keyOrder": [
+        {
+          "path": "$/eventLab/ledger",
+          "left": [
+            "spirito-comunita-fragile@global",
+            "tutorial-iniziale"
+          ],
+          "right": [
+            "tutorial-iniziale",
+            "spirito-comunita-fragile@global"
+          ]
+        }
+      ],
+      "firstByteOffset": 342481,
+      "leftSha": "1f84f64b6c8424c76719760247ff57f57897bd128655f8e8ec177af4c926a874",
+      "rightSha": "36b15ca95a7e66f35daa3a82ec9cfcd39a7f9ce80c5307ef73b9abec4c0d50b2",
+      "bytes": [
+        525552,
+        525552
+      ],
+      "ledgerOnlyExactProof": true
+    },
+    {
+      "left": "B2",
+      "right": "B2FIX",
+      "phase": "reload",
+      "field": "raw",
+      "exact": false,
+      "semanticEqual": true,
+      "semanticPaths": [],
+      "keyOrder": [
+        {
+          "path": "$/eventLab/ledger",
+          "left": [
+            "spirito-comunita-fragile@global",
+            "tutorial-iniziale"
+          ],
+          "right": [
+            "tutorial-iniziale",
+            "spirito-comunita-fragile@global"
+          ]
+        }
+      ],
+      "firstByteOffset": 342481,
+      "leftSha": "1f84f64b6c8424c76719760247ff57f57897bd128655f8e8ec177af4c926a874",
+      "rightSha": "36b15ca95a7e66f35daa3a82ec9cfcd39a7f9ce80c5307ef73b9abec4c0d50b2",
+      "bytes": [
+        525552,
+        525552
+      ],
+      "ledgerOnlyExactProof": true
+    },
+    {
+      "left": "B2",
+      "right": "B2FIX",
+      "phase": "reopen",
+      "field": "live",
+      "exact": false,
+      "semanticEqual": true,
+      "semanticPaths": [],
+      "keyOrder": [
+        {
+          "path": "$/eventLab/ledger",
+          "left": [
+            "spirito-comunita-fragile@global",
+            "tutorial-iniziale"
+          ],
+          "right": [
+            "tutorial-iniziale",
+            "spirito-comunita-fragile@global"
+          ]
+        }
+      ],
+      "firstByteOffset": 342481,
+      "leftSha": "1f84f64b6c8424c76719760247ff57f57897bd128655f8e8ec177af4c926a874",
+      "rightSha": "36b15ca95a7e66f35daa3a82ec9cfcd39a7f9ce80c5307ef73b9abec4c0d50b2",
+      "bytes": [
+        525552,
+        525552
+      ],
+      "ledgerOnlyExactProof": true
+    },
+    {
+      "left": "B2",
+      "right": "B2FIX",
+      "phase": "reopen",
+      "field": "raw",
+      "exact": false,
+      "semanticEqual": true,
+      "semanticPaths": [],
+      "keyOrder": [
+        {
+          "path": "$/eventLab/ledger",
+          "left": [
+            "spirito-comunita-fragile@global",
+            "tutorial-iniziale"
+          ],
+          "right": [
+            "tutorial-iniziale",
+            "spirito-comunita-fragile@global"
+          ]
+        }
+      ],
+      "firstByteOffset": 342481,
+      "leftSha": "1f84f64b6c8424c76719760247ff57f57897bd128655f8e8ec177af4c926a874",
+      "rightSha": "36b15ca95a7e66f35daa3a82ec9cfcd39a7f9ce80c5307ef73b9abec4c0d50b2",
+      "bytes": [
+        525552,
+        525552
+      ],
+      "ledgerOnlyExactProof": true
+    }
+  ],
+  "SUMMARY": [
+    {
+      "checks": 145,
+      "comparisons": 42,
+      "captures": 21,
+      "errors": [],
+      "elapsedSeconds": 52.821936437,
+      "original": {
+        "P04.4_vs_B2": true,
+        "P04.4_vs_B2FIX": false
+      },
+      "firstDivergence": {
+        "left": "P04.4",
+        "right": "B2FIX",
+        "phase": "reload",
+        "field": "live",
+        "exact": false,
+        "semanticEqual": true,
+        "semanticPaths": [],
+        "keyOrder": [
+          {
+            "path": "$/eventLab/ledger",
+            "left": [
+              "spirito-comunita-fragile@global",
+              "tutorial-iniziale"
+            ],
+            "right": [
+              "tutorial-iniziale",
+              "spirito-comunita-fragile@global"
+            ]
+          }
+        ],
+        "firstByteOffset": 342481,
+        "leftSha": "59bd23993849530d1ad33a8510f07c142dfce233a36af55b34fc0dcd5d3b247e",
+        "rightSha": "89b97682abca4f00d7d0a1559975bcc3136fe3d888878885ded22d97713c57e4",
+        "bytes": [
+          525462,
+          525462
+        ],
+        "ledgerOnlyExactProof": true
+      },
+      "R08": "pending review; no gate adjustment authorized"
+    }
+  ],
+  "R08": {
+    "decision": "REGRESSION-ALIGN-01 test-only",
+    "allowedDifference": "eventLab.ledger top-level member order only, P045 historical vs FIX at reload/reopen, byte exact records and rest of raw",
+    "forbidden": "runtime/dist changes; global normalization; weakening A06; promotion; B3.2-B",
+    "limitations": "RNG observed twice per build before reload; post-reload probe absent. Raw artifact ZIP not inspected."
+  }
+}
