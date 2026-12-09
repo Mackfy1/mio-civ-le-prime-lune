@@ -1,0 +1,72 @@
+name: Mio Civ - B3.2-B RETENTION BOUNDARY
+on:
+  push:
+    branches: ['candidate/ui-01-b32b-retention']
+    paths:
+      - 'ModularizzazioneFase5/tools/test_ui01_p05_2_b3_2_b_retention*.py'
+      - '.github/workflows/collaudo-ui01-p05-2-b3-retention.yml'
+permissions:
+  contents: read
+jobs:
+  boundary:
+    strategy:
+      fail-fast: false
+      matrix:
+        run: [1, 2, 3]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: TEST-01 and unchanged certified HTML
+        run: |
+          git diff --exit-code 5f027a37a7977db40550493de9f7afaefb4044b6 HEAD -- ModularizzazioneFase5/src ModularizzazioneFase5/experimental ModularizzazioneFase5/dist ModularizzazioneFase5/manifest.json
+          python3 docs/collaudi/analizza-registro.py --out "$RUNNER_TEMP/ui01-b32b-registry"
+          python3 ModularizzazioneFase5/tools/build.py --strict-release --check
+      - name: Chromium
+        run: |
+          python3 -m pip install playwright==1.56.0
+          python3 -m playwright install --with-deps chromium
+      - name: B01-B08 retention boundaries real M02 progression
+        run: python3 ModularizzazioneFase5/tools/test_ui01_p05_2_b3_2_b_retention.py --run "${{ matrix.run }}" --out "$RUNNER_TEMP/ui01-b32b"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui01-b32b-run-${{ matrix.run }}
+          path: |
+            ${{ runner.temp }}/ui01-b32b/
+            ${{ runner.temp }}/ui01-b32b-registry/report.json
+          retention-days: 7
+          if-no-files-found: warn
+  replay:
+    needs: boundary
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ui01-b32b-run-*
+          path: ${{ runner.temp }}/ui01-b32b-input
+      - name: B08 independent exact replay aggregation
+        run: python3 ModularizzazioneFase5/tools/test_ui01_p05_2_b3_2_b_retention_replays.py --input "$RUNNER_TEMP/ui01-b32b-input" --out "$RUNNER_TEMP/ui01-b32b-replay/summary.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui01-b32b-replay
+          path: ${{ runner.temp }}/ui01-b32b-replay/
+          retention-days: 7
+          if-no-files-found: warn
