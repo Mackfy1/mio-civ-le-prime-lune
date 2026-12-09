@@ -8269,7 +8269,7 @@
       "path": "ModularizzazioneFase5/tools/test_ui01_p04_2_smoke.py",
       "domain": "fase5",
       "scope_hint": "P045 REGRESSION-ALIGN-01: strict pre-reload, historical ledger-only permutation at reload/reopen, strict same-version native identity",
-      "scope_status": "implemented_pending_ci",
+      "scope_status": "certified_for_b32a",
       "command": null,
       "workflow_commands": [
         {
@@ -11835,7 +11835,7 @@
       "path": "ModularizzazioneFase5/tools/test_ui01_p05_2_b3_2_a_reload_fix01_ledger.cjs",
       "domain": "fase5",
       "scope_hint": "T01-T07 exact source VM differential and shared migration parity",
-      "scope_status": "implemented_pending_ci",
+      "scope_status": "certified_for_b32a",
       "command": {
         "workflow": ".github/workflows/build-ui01-p05-2-b3-reload-fix01.yml",
         "cwd": ".",
@@ -11880,7 +11880,7 @@
       "path": "ModularizzazioneFase5/tools/test_ui01_p05_2_b3_2_a_reload_fix01_browser.py",
       "domain": "fase5",
       "scope_hint": "T08-T16 native d11/d100, full sidecars, demographic reader, legitimate metrics and M02 raw trajectory",
-      "scope_status": "implemented_pending_ci",
+      "scope_status": "certified_for_b32a",
       "command": {
         "workflow": ".github/workflows/build-ui01-p05-2-b3-reload-fix01.yml",
         "cwd": ".",
@@ -11925,7 +11925,7 @@
       "path": "ModularizzazioneFase5/tools/test_ui01_p05_2_b3_2_a_reload_fix01_growth.py",
       "domain": "fase5",
       "scope_hint": "F08 full 4 builds x3 M02; candidate A06 exact, original negative controls",
-      "scope_status": "implemented_pending_ci",
+      "scope_status": "certified_for_b32a",
       "command": {
         "workflow": ".github/workflows/build-ui01-p05-2-b3-reload-fix01.yml",
         "cwd": ".",
@@ -12014,7 +12014,7 @@
       "path": "ModularizzazioneFase5/tools/test_ui01_p045_reload_alignment.py",
       "domain": "fase5",
       "scope_hint": "P045 isolated literal comparison and native reload contract; positive and negative probes",
-      "scope_status": "implemented_pending_ci",
+      "scope_status": "certified_for_b32a",
       "command": {
         "workflow": ".github/workflows/collaudo-ui01-p05-2-b3-reload-regression-align01.yml",
         "cwd": ".",
@@ -12502,7 +12502,7 @@
     {
       "path": ".github/workflows/build-ui01-p05-2-b3-reload-fix01.yml",
       "source_inspected": true,
-      "status": "implemented_pending_ci"
+      "status": "certified_for_b32a_same_html"
     },
     {
       "path": ".github/workflows/collaudo-ui01-p05-2-b3-reload-regression-diagnostic01.yml",
@@ -12512,7 +12512,7 @@
     {
       "path": ".github/workflows/collaudo-ui01-p05-2-b3-reload-regression-align01.yml",
       "source_inspected": true,
-      "status": "implemented_pending_ci"
+      "status": "certified_for_b32a_same_html"
     }
   ],
   "generated_checks": [
