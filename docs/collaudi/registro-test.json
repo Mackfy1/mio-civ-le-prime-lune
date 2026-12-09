@@ -12121,6 +12121,46 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false
+    },
+    {
+      "id": "infrastruttura.test_ci_opt_01",
+      "path": "docs/collaudi/test_ci_opt_01.py",
+      "domain": "infrastruttura",
+      "scope_hint": "CI-OPT exact reviewed-tree evidence reuse fail closed; local qualification and no adaptive exclusion",
+      "scope_status": "implemented_pending_ci",
+      "command": {
+        "workflow": ".github/workflows/ci-opt-01-preflight.yml",
+        "cwd": ".",
+        "command": "python3 docs/collaudi/test_ci_opt_01.py"
+      },
+      "workflow_commands": [
+        {
+          "workflow": ".github/workflows/ci-opt-01-preflight.yml",
+          "cwd": ".",
+          "command": "python3 docs/collaudi/test_ci_opt_01.py"
+        }
+      ],
+      "browser": false,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "docs/collaudi/test_ci_opt_01.py",
+          "docs/collaudi/ci-opt-01-policy.py",
+          "docs/collaudi/ci-opt-01-approval.json",
+          ".github/workflows/collaudo-ui01-p01-2.yml",
+          ".github/workflows/ci-opt-01-candidate-router.yml",
+          "docs/collaudi/ci-opt-01-local.py"
+        ],
+        "indirect": [
+          "docs/collaudi/**",
+          ".github/workflows/**",
+          "ModularizzazioneFase5/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false
     }
   ],
   "workflows": [
@@ -12596,6 +12636,16 @@
       "path": ".github/workflows/collaudo-ui01-p05-2-b3-retention.yml",
       "source_inspected": true,
       "status": "certified_for_b32b"
+    },
+    {
+      "path": ".github/workflows/ci-opt-01-preflight.yml",
+      "source_inspected": true,
+      "status": "implemented_pending_ci"
+    },
+    {
+      "path": ".github/workflows/ci-opt-01-candidate-router.yml",
+      "source_inspected": true,
+      "status": "implemented_pending_ci"
     }
   ],
   "generated_checks": [
