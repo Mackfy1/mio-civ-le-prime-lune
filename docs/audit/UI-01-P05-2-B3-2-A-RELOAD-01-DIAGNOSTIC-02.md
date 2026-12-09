@@ -1,0 +1,16 @@
+# P05.2 B3.2-A — RELOAD-01 DIAGNOSTIC-02
+9 dicembre 2026. Autorizzata esclusivamente la diagnosi D11–D17. Acquisizione DIAGNOSTIC-01 chiusa; A06 FAIL, B3.2-A sospesa, nessuna promozione o correzione funzionale.
+## Chiusura DIAGNOSTIC-01
+Commit 6cc455bf7a7253fb187fe72c1fe2ff9c890a4d6f; workflow [48205204994](https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/48205204994), job 147967267615, 25/25, 270 tick, 273 stati, sei reload reali, tre boot clonati, 425,715632268 s, zero errori. Marker P052_B32R_DIAGNOSTIC01_ACQUIRED. Artifact 16238925921, 74 file, 15212445 byte, SHA256 5a8926e92599b6842ac4a9f8f269810e895fd05cc2ed2459abf2cfc876cd3c81. [Consolidato dei log](UI-01-P05-2-B3-2-A-RELOAD-01-DIAGNOSTIC-01-EVIDENZE.json); non sostituisce i payload integrali dello ZIP.
+A100: in tutte le release revisione 114→115, offset 490699, solo scambio iniziale di tutorial-iniziale e spirito-comunita-fragile@global in eventLab.ledger, uguaglianza canonica, normalizzazione su clone produce stesso SHA post-reload, transazione previous/current/metadata completa. Secondo reload stabile, A06 originale ancora FAIL. Sorgenti 163-eventlab.jsfrag:839 e 134-eventschedule59.jsfrag:54–80. A10: in tutti i boot clonati revision 2→3, +221 byte, metrics.history 0→1, differenza semantica; non attribuire automaticamente alla stessa causa né al gioco ordinario. Archivio B2 invariato e valido, quattro memorie, 2078 byte. Nessuna prova di regressione specifica B2.
+## D11–D17
+| ID | Evidenza |
+|---|---|
+| D11 | Inventario lessicale integrale delle parti canoniche e sorgenti embedded, righe e percorsi; revisione manuale alias e consumatori dopo CI |
+| D12 | Due contesti clonati con snapshot nativo verificato, ordine distinto impostato dopo boot, salvataggio reale, 7 albe e scelte reali con RNG iniziale identico; confronto stato canonico integrale, effetti, revisioni relative e comandi. Copertura circoscritta, non prova universale |
+| D13 | Migrazione effettiva di 6 casi per release (canonico, permutato, legacy, misto pending, duplicato, reale), conservazione history/count/status, punto fisso e isolamento |
+| D14 | Stack di inserimento della riga metriche durante boot/reload mediante sonda Array.push selettiva e transazioni IDB, nessun cambio dei sorgenti HTML |
+| D15 | Reload reale dello stato iniziale ordinario prodotto dal boot nativo vs fixture sintetica separata, non equivalente a una campagna ordinaria avanzata |
+| D16 | Scan consecutivo per ordine del ledger (non primo cambiamento generico del boot), da alba 10 fino al primo riordinamento o 100; conferma boot clonato, payload e transazioni. Non chiamarlo reload nella stessa pagina |
+| D17 | Definizione del perimetro di correzione dopo analisi CI e revisione inventario; nessun FIX autorizzato automaticamente |
+Il gate di acquisizione non richiede equivalenza dei twin: un'eventuale divergenza è evidenza da analizzare; non è autorizzazione al FIX. La sonda e le permutazioni sono limitate ai contesti di diagnosi; nessuna modifica alle release o ai gate originari. Nessuna esclusione adattiva. TEST-01 e build strict obbligatori; non ripetere la cumulativa finché il runtime è immutato. Marker P052_B32R2_DIAGNOSTIC02_ACQUIRED non certifica A06 né D17.
