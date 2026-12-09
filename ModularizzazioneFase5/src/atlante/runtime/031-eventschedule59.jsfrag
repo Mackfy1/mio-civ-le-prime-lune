@@ -63,6 +63,12 @@ const EventSchedule59={
    final.lastResolvedDay=resolved.length?Math.max(...resolved):null;
    ledger[id]=final;
   }
+  // RELOAD-01 FIX-01: preserve insertion order when migration changes no
+  // record bytes. Keep the historical migration result for genuine changes.
+  const sourceKeys=Object.keys(source),migratedKeys=Object.keys(ledger);
+  if(sourceKeys.length===migratedKeys.length&&sourceKeys.every(k=>
+   Object.hasOwn(ledger,k)&&JSON.stringify(source[k])===JSON.stringify(ledger[k])))
+   return Object.fromEntries(sourceKeys.map(k=>[k,ledger[k]]));
   return ledger;
  }
 };
