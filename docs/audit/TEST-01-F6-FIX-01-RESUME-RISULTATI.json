@@ -1,0 +1,49 @@
+{
+  "B01": {
+    "status": "PASS_SCOPED",
+    "proof": "Child PLAYWRIGHT_BROWSERS_PATH derives exclusively from immutable phase_contract.cache_root; defaults/absolute supported, relative/-1/0/empty/conflicting states rejected for browser profiles. Both actual hosted launches succeeded."
+  },
+  "B02": {
+    "status": "PARTIAL_FAIL_CACHE_INVENTORY",
+    "proof": "Pinned1.56/1194 manifest/version/size/hash/canonical paths and executable permissions checked for both binaries; byte/identity guards passed after commands. Entire-cache metadata inventory changes during actual launch; exact entry is not captured."
+  },
+  "B03": {
+    "status": "PASS_NO_LOCAL_LAUNCH",
+    "proof": "Actual Chromium API and pinned registry Headless Shell executablePath, matching child Python/package/env; positive private XDG and negative missing explicit browser variable demonstrated. Repeated as required before hosted launch in each new job."
+  },
+  "B04": {
+    "status": "PASS_SCOPED",
+    "delta_cases": 18,
+    "delta_seconds": 7.305,
+    "additional_local_cache_check": "PASS_no_launch_2.647s",
+    "old24_integrally_repeated": false,
+    "seven_effective_profiles_identical_to_c5": true
+  },
+  "B05": {
+    "status": "PASS",
+    "candidate": "fefa745b7a5f2cb43b59a8d4c44f4cc19dee15e1",
+    "tree": "f64506abcb18b59c5502e20500c8f00873a7d4a9",
+    "trigger_sources": 131,
+    "only_one_new_workflow_trigger": true
+  },
+  "B06": {
+    "status": "FAIL",
+    "run_id": 48635696978,
+    "url": "https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/48635696978",
+    "new_budget": "1/1 used",
+    "workflow_count": 1,
+    "jobs": 2,
+    "retry_count": 0,
+    "both_DOM_markers": "PASS",
+    "both_cache_inventory_checks": "FAIL",
+    "full_negative_step": "SKIP_not_PASS"
+  },
+  "B07": {
+    "status": "NOT_REACHED",
+    "reason": "Conditional H01 PASS not obtained. No continuation A01-A05, L0 qualification or adaptive activation."
+  },
+  "G15": "CLOSED_ON_RATIFIED_F5",
+  "G16": "L4_CONSERVATIVE_UNCHANGED",
+  "H01": "OPEN_BLOCKING_CACHE_IMMUTABILITY",
+  "adaptive": "shadow_only; execution_authorized=false; exclusion_authorized=false"
+}

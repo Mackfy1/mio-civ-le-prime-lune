@@ -1,0 +1,20 @@
+{
+  "previous_issue": "FIXED_WITH_DIRECT_OBSERVATION: qualified browser paths resolved and real minimal DOM succeeded in both contexts",
+  "current_observed_failure": "AssertionError: qualified browser cache mutated during command",
+  "what_is_proven": [
+    "Both native browser commands exit0 and emit DOM marker",
+    "Core executable integrity and permissions checks pass after both commands",
+    "Cache metadata inventory comparison after command differs from its before value",
+    "Both GitHub jobs/workflow FAIL; no subsequent full negative step executed"
+  ],
+  "what_is_not_proven": [
+    "Which cache path changed",
+    "Whether change is a new/deleted entry, metadata update or non-executable content change",
+    "Exact Playwright/Chromium component responsible",
+    "Whether legitimate dependency-validation metadata accounts for the change"
+  ],
+  "measurement_limit": "browser_inventory stores entry count and digest of path/mode/size/mtime/ctime/symlink metadata only. After-command assertion runs before saving BROWSER_AFTER_POST.json, so the detailed after inventory and delta are not archived. Do not invent exact cause or infer executable corruption.",
+  "report_scope": "Runner complete_pass=true applies only to its declared harmless command list. Cache integrity hook runs outside that list; its failure makes H01 false. Never use runner complete_pass alone as H01 approval. All original reports retained unchanged.",
+  "actions_taken_after_failure": "Only read/download/receipt/hash validation and evidence packaging; no source correction, local browser launch, extra run or retry.",
+  "proposal_same_F6_scope_only": "If user authorizes continuation, retain the strict cache invariant, first instrument per-entry before/after differences and aggregate cache result explicitly with runner results. Identify the exact writes before judging allowed setup versus violation; do not silently ignore metadata or weaken assertions. No second adapter, new macro phase, runtime change or promotion is proposed. Hosted supplemental budget is exhausted and any new run needs explicit authorization."
+}

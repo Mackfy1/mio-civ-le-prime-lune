@@ -1,0 +1,26 @@
+{
+  "scope": "Supplemental H01 including mandatory cache guard, not just fixed runner command list",
+  "complete_pass": false,
+  "candidate": "fefa745b7a5f2cb43b59a8d4c44f4cc19dee15e1",
+  "tree": "f64506abcb18b59c5502e20500c8f00873a7d4a9",
+  "run_id": 48635696978,
+  "contexts": {
+    "full": {
+      "DOM": "PASS",
+      "cache_inventory": "FAIL",
+      "H01": "FAIL"
+    },
+    "mirato": {
+      "DOM": "PASS",
+      "cache_inventory": "FAIL",
+      "H01": "FAIL"
+    }
+  },
+  "runner_command_scope_reports_preserved_true": true,
+  "budget_new": "1/1 used",
+  "retries": 0,
+  "A01_A05_continuation": false,
+  "adaptive_permission": false,
+  "release_or_certification_approved": false,
+  "stop_reason": "Cache metadata invariant failed; exact changed entry unavailable. No unilateral weakening or extra run."
+}

@@ -1,0 +1,24 @@
+{
+  "kind": "derived-essential-evidence-index-not-original-manifest",
+  "archive": {
+    "filename": "MioCiv-TEST01-F6-FIX-01-RESUME-EVIDENZE.zip",
+    "bytes": 1009744,
+    "sha256": "77f99cf717cb1625bb797666c7318bde417aacae3900269b1c00d84458d92c03",
+    "crc": "PASS",
+    "manifest_entries_verified": 534,
+    "original_manifest_bytes": 109633,
+    "original_manifest_sha256": "49bdb5323cca0ce95504be51619d05f4424e9efc33e7e6b7a74b6fefcd973744"
+  },
+  "selected_original_sha256": {
+    "B01_B07_RESULTS.json": "c9753aafd22c7b60862d50a30e0707db4fa46358db550cec9399fa92ac7977fe",
+    "B06_FAILURE_OBSERVATIONS_AND_LIMITS.json": "1c51d53c532c4104e604c752962556933e34a476584c163470e4ebdcd965370f",
+    "RESUME_AGGREGATE_FINAL.json": "b97086b2c79e8be5ccb988674d2ddc3524c95da6a10cc01571bb5641a37ce7d5",
+    "RAPPORTO_FINALE.md": "dee023116708f552cf0096a2ee393f8858bdb6027f4550dae8e3481e5bf52b89",
+    "B04_REUSE_AND_INVALIDATION.json": "26a915cb09084a1ed1529ca1cedb2744d2faa78f442aa8032f20667f51aec647",
+    "B06_INDEPENDENT_RECEIPT_VALIDATION.json": "f8b00e9dcb7b0f4c3c937f24d4708e4b18819873c05adcb9287634473457d9d8",
+    "B05_FROZEN_CANDIDATE.json": "b7d980bea6c8a0bdbeeae0b9949d0fc1f17d411bd5b3606ea8f7cfa396e579bb",
+    "B01_B05_DIFF.patch": "4ec3c532b9a5e96310b4f66e508691b461ed7d275b689530a63acef2131e825a",
+    "hosted-full.zip": "d063fb1631f9bd6ca4a2512acb4ca65f70e479c1f1ca7c93b7a7c215573004b9",
+    "hosted-mirato.zip": "6d1768d2f6586a9a16ad91a88ec08da821382033ad5f586a99cb63e4dc5af5a0"
+  }
+}
