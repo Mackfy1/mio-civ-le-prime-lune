@@ -1,0 +1,102 @@
+{
+  "base": "99f904212dca1a9bbfcdc9bf9e254e3632cc4a91",
+  "ratificationCommit": "1e743fe4346feee9a0917d056cf8911b30bdeebb",
+  "nativeTicks": 10,
+  "nativeCap": 50,
+  "environmentOnlySteps": {
+    "successful": 18,
+    "rejectedNonConsecutive": 1,
+    "conservativeCombinedWithNative": 29
+  },
+  "D01": {
+    "status": "PARTIAL",
+    "functionalPair": "PASS",
+    "ageBeyond360": "GAP: no authentic aged movement input, cannot prove360 elapsed days within50tick; clock not moved after producer"
+  },
+  "S01": {
+    "cases": 24,
+    "checks": 130,
+    "status": "PASS_SYNTHETIC",
+    "nativeScratch": {
+      "status": "PASS",
+      "bytes": 1826278,
+      "ms": 138.96898299999805,
+      "database": "isolated SYNTHETIC scratch, not game authority"
+    }
+  },
+  "L01": {
+    "L01-migration": {
+      "status": "PASS",
+      "beforeBytes": 444839,
+      "afterBytes": 447306,
+      "archive": {
+        "version": 1,
+        "startedDay": 10,
+        "asOfDay": 10,
+        "recent": [],
+        "fundamental": []
+      }
+    },
+    "L01-first-new-fact": {
+      "status": "PASS",
+      "facts": [
+        {
+          "id": "[\"social-first\",\"governo-fondazione\"]",
+          "sourceRef": "[\"eventLab.ledger\",\"governo-fondazione\",\"registry:governo-fondazione:1\"]",
+          "day": 12,
+          "ordinal": 0,
+          "category": "societa",
+          "kind": "social-transformation",
+          "eventId": "governo-fondazione",
+          "title": "La prima istituzione",
+          "text": "La comunità ha riconosciuto una prima forma di organizzazione: Capo tribù.",
+          "dateLabel": "12ª alba · 1ª luna · Stagione dei germogli",
+          "periodKey": "luna:1",
+          "periodLabel": "1ª luna",
+          "region": null
+        }
+      ],
+      "scope": "ordinary ticks and actual canonical choices; not forced"
+    },
+    "L01-valid-history": {
+      "status": "PASS",
+      "facts": 1
+    }
+  },
+  "P01": {
+    "status": "PASS_IN_MEASURED_SCOPE",
+    "groups": 57,
+    "futureUI": "NOT_TESTED"
+  },
+  "A01": "DELIVERED_NOT_CERTIFICATION",
+  "anomalies": [
+    {
+      "case": "D01-initial-fixture",
+      "cause": "Nonconsecutive environmental day360 setup rejected before native ticks",
+      "resolution": "Isolated D01 on certified consecutive M02 day10; native.json unchanged"
+    }
+  ],
+  "gaps": [
+    "D01 permanent movement older than360 elapsed days unavailable",
+    "P052-06/09 future UI and P052-10 L4 remain open",
+    "No definitive certification or completion of TEST-01"
+  ],
+  "pageErrors": [],
+  "clock": {
+    "native": [
+      {
+        "monotonicSeconds": 6.669893914000003,
+        "utcSeconds": 6.668583154678345,
+        "differenceSeconds": 0.0013107593216581392
+      }
+    ],
+    "territorial": [
+      {
+        "monotonicSeconds": 4.951099577999997,
+        "utcSeconds": 4.953958749771118,
+        "differenceSeconds": -0.0028591717711208275
+      }
+    ],
+    "denseUTC": "2026-12-10T08:20:08.872Z"
+  }
+}
