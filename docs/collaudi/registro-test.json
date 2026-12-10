@@ -12848,8 +12848,8 @@
     {
       "id": "test01.core_inputs",
       "path": "docs/collaudi/core-inputs.py",
-      "source_sha256": "b02abf6a6e1a09878db6a80534c5380de51d5243e42231280c0d45470eecbaec",
-      "status": "local_core_candidate_not_certified",
+      "source_sha256": "02b657742cba47e0e70715a671d3f11b0e15c115102ef137ef0b30873d8d9f67",
+      "status": "local_fix01_candidate_not_certified",
       "workflow_evidence": null,
       "execution_authorized": false,
       "exclusion_authorized": false

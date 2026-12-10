@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """TEST-01 core input identity. Shadow only; never authorizes exclusions or executes game tests."""
 import contextlib,hashlib,importlib.metadata,json,os,platform,subprocess,sys,tempfile
+import functools,math,sysconfig
 from pathlib import Path
 
 def digest(value):
@@ -22,7 +23,8 @@ def environment():
     return {"python":platform.python_version(),"implementation":platform.python_implementation(),"node":node,"packages":packages,
             "system":platform.system(),"machine":platform.machine(),"kernel":platform.release(),
             "variables":{k:os.getenv(k) for k in ("TZ","LANG","LC_ALL","PYTHONHASHSEED","PLAYWRIGHT_BROWSERS_PATH","SOURCE_DATE_EPOCH")},
-            "path_sha256":digest(os.getenv("PATH","").encode())}
+            "path_sha256":digest(os.getenv("PATH","").encode()),"python_executable":str(Path(sys.executable).resolve()),
+            "python_prefix":sys.prefix,"browser_readiness":browser_readiness()}
 def snapshot(root):
     files={}
     for raw in git(root,"ls-files","-z").split(b"\0"):
@@ -99,3 +101,122 @@ def fixture_acceptance(root,base):
     tree=git(root,"mktree",input=("100644 blob "+blob+"\taccepted-base.json\n").encode()).decode().strip()
     commit=git(root,"commit-tree",tree,"-p",base,"-m","synthetic input acceptance, not game evidence").decode().strip()
     return {"kind":"accepted_input_not_adaptive_certification","base_commit":base,"base_tree":git(root,"rev-parse",base+"^{tree}").decode().strip(),"evidence":{"commit":commit,"path":"accepted-base.json","sha256":digest(body)}}
+
+
+# Pinned identities of the already qualified Linux x86_64 Playwright 1.56.0 payload.
+# No download, installation or browser launch is performed by these checks.
+BROWSER_TARGET={"package":"1.56.0","manifest_sha256":"1387ec667390e31e49040aa2c81d27720b38d32c7892d1a50c7f85b187e926c1",
+ "revision":"1194","browserVersion":"141.0.7390.37","executables":{
+ "chromium":{"sha256":"85918a9937192b78da8edb51c38a7af4920ac6bd9ba19939ecb0bb724d5a1a95","bytes":463227992},
+ "headless":{"sha256":"6c82af1bb96955970f0ff50884bcbd75f200222414dc136076ada667bf4628d1","bytes":305768840}}}
+SETUP_WORKFLOWS={
+ ".github/workflows/verifica-fase5-modulare.yml":"1b7f2d1c625bb5f406702087e9d5a4c89b9b2c8a6c75aa6e88d421f828207683",
+ ".github/workflows/collaudo-mirato-miociv.yml":"0b1754f5ed6726e579fdba1d75cf7660bae614b3646b3f38e4b2b5f9a042eb3c"}
+
+def strict_json(text):
+    def pairs(items):
+        data={}
+        for k,v in items:
+            if k in data:raise ValueError("duplicate JSON key: "+k)
+            data[k]=v
+        return data
+    def invalid(value):raise ValueError("nonfinite JSON value: "+value)
+    def floating(value):
+        x=float(value)
+        if not math.isfinite(x):raise ValueError("nonfinite JSON float")
+        return x
+    return json.loads(text,object_pairs_hook=pairs,parse_constant=invalid,parse_float=floating)
+
+def browser_cache_root():
+    value=os.getenv("PLAYWRIGHT_BROWSERS_PATH")
+    if value=="-1":return str(Path(sysconfig.get_paths()["purelib"])/"playwright/driver/package/.local-browsers")
+    if value:return str(Path(value).expanduser().resolve())
+    return str(Path(os.getenv("XDG_CACHE_HOME",str(Path.home()/".cache")))/"ms-playwright")
+
+@functools.lru_cache(maxsize=32)
+def _binary_identity(path,dev,ino,size,mtime,ctime):
+    # Cache only within this process, keyed by filesystem identity/change metadata.
+    # This is accidental-drift protection, not defense against a privileged filesystem adversary.
+    return {"sha256":digest(Path(path).read_bytes()),"bytes":size}
+
+def browser_readiness():
+    cache=browser_cache_root();result={"ready":False,"cache_root":cache}
+    try:
+        d=importlib.metadata.distribution("playwright");version=d.version
+        result["package_version"]=version
+        manifest=Path(d.locate_file("playwright/driver/package/browsers.json"))
+        result["manifest_sha256"]=digest(manifest.read_bytes())
+        data=strict_json(manifest.read_text());row=next(x for x in data["browsers"] if x["name"]=="chromium")
+        result.update(revision=row["revision"],browserVersion=row["browserVersion"],executables={})
+        for key,relative in {"chromium":"chromium-1194/chrome-linux/chrome","headless":"chromium_headless_shell-1194/chrome-linux/headless_shell"}.items():
+            target=Path(cache)/relative
+            if not target.is_file() or not os.access(target,os.X_OK):raise ValueError("browser executable missing/not executable: "+key)
+            st=target.stat();result["executables"][key]={**_binary_identity(str(target),st.st_dev,st.st_ino,st.st_size,st.st_mtime_ns,st.st_ctime_ns),"path":str(target)}
+        issues=browser_identity_issues(result,cache)
+        result["ready"]=not issues
+        if issues:result["reason"]=", ".join(issues)
+    except (OSError,ValueError,KeyError,StopIteration,importlib.metadata.PackageNotFoundError) as exc:result["reason"]=str(exc)
+    return result
+
+def browser_identity_issues(info,cache):
+    issues=[]
+    if platform.system()!="Linux" or platform.machine()!="x86_64":issues.append("browser identity not qualified on this platform")
+    for key,value in [("package_version",BROWSER_TARGET["package"]),("manifest_sha256",BROWSER_TARGET["manifest_sha256"]),("revision",BROWSER_TARGET["revision"]),("browserVersion",BROWSER_TARGET["browserVersion"]),("cache_root",cache)]:
+        if info.get(key)!=value:issues.append("browser identity mismatch: "+key)
+    for key,expected in BROWSER_TARGET["executables"].items():
+        actual=info.get("executables",{}).get(key,{})
+        for field in ("bytes","sha256"):
+            if actual.get(field)!=expected[field]:issues.append("browser executable identity mismatch: "+key+"/"+field)
+        rel="chromium-1194/chrome-linux/chrome" if key=="chromium" else "chromium_headless_shell-1194/chrome-linux/headless_shell"
+        if actual.get("path")!=str(Path(cache)/rel):issues.append("browser executable path mismatch: "+key)
+    return issues
+
+def base_environment_issues(env):
+    issues=[]
+    if not str(env.get("python","")).startswith("3.11."):issues.append("Python 3.11 prerequisite missing")
+    if not str(env.get("node","")).startswith("v22."):issues.append("Node22 prerequisite missing")
+    if env.get("packages",{}).get("PyYAML")!="6.0.2":issues.append("PyYAML6.0.2 prerequisite missing")
+    return issues
+
+def phase_contract(root,profile,browser):
+    path=".github/workflows/verifica-fase5-modulare.yml" if profile=="full" else ".github/workflows/collaudo-mirato-miociv.yml"
+    target=Path(root)/path;actual=digest(target.read_bytes()) if target.is_file() else None
+    known=actual==SETUP_WORKFLOWS[path]
+    return {"schema":1,"profile":profile,"requires_browser":browser,"workflow":path,
+            "workflow_sha256":actual,"reviewed_workflow_sha256":SETUP_WORKFLOWS[path],
+            "allow_setup_between_completed_pre_and_post":bool(browser and known),
+            "setup_commands":["python3 -m pip install playwright==1.56.0","python3 -m playwright install --with-deps chromium"],
+            "allowed_environment_paths":["packages.playwright","browser_readiness"],
+            "cache_root":browser_cache_root(),"browser_target":BROWSER_TARGET,
+            "trust":"Pinned workflow declaration and qualified local identities; not proof that hosted setup executed"}
+
+def validate_post_binding(pre,actual,contract):
+    issues=[]
+    for key in ("head","tree","files","working"):
+        if actual[key]!=pre.get(key):issues.append("immutable PRE input drift: "+key)
+    if pre.get("fingerprint")!=digest({k:v for k,v in pre.items() if k!="fingerprint"}):issues.append("invalid PRE fingerprint")
+    before=pre.get("environment",{});after=actual["environment"]
+    issues.extend(base_environment_issues(after))
+    # No wildcard PATH/environment acceptance. Only two independently checked setup paths may change.
+    stripped_before=json.loads(json.dumps(before));stripped_after=json.loads(json.dumps(after))
+    for value in (stripped_before,stripped_after):
+        value.get("packages",{}).pop("playwright",None);value.pop("browser_readiness",None)
+    if stripped_before!=stripped_after:issues.append("undeclared base environment/PATH drift")
+    changed=before!=after
+    if changed and not contract["allow_setup_between_completed_pre_and_post"]:issues.append("setup transition not declared for this profile/workflow")
+    if contract["requires_browser"]:
+        if after.get("packages",{}).get("playwright")!=BROWSER_TARGET["package"]:issues.append("Playwright1.56.0 prerequisite missing")
+        issues.extend(browser_identity_issues(after.get("browser_readiness",{}),contract["cache_root"]))
+        if after.get("browser_readiness",{}).get("ready") is not True:issues.append("browser readiness missing (not launched)")
+    elif changed:issues.append("non-browser profile forbids environment transition")
+    if issues:raise ValueError("blocked PRE/POST binding: "+repr(issues))
+    expected=json.loads(json.dumps(pre))
+    if changed:
+        expected["environment"]["packages"]["playwright"]=BROWSER_TARGET["package"]
+        expected["environment"]["browser_readiness"]=after["browser_readiness"]
+    expected["fingerprint"]=digest({k:v for k,v in expected.items() if k!="fingerprint"})
+    if expected!=actual:raise ValueError("POST does not equal independently constrained expected binding")
+    return expected,{"kind":"declared-setup" if changed else "unchanged","contract_fingerprint":digest(contract),"pre_fingerprint":pre["fingerprint"],"post_fingerprint":expected["fingerprint"]}
+
+def post_phase_binding(root,pre,contract):
+    return validate_post_binding(pre,snapshot(root),contract)
