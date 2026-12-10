@@ -9,3 +9,14 @@ X03: PRE originale preservata, POST ammette soltanto setup dichiarato fra fasi d
 X04: famiglia sintetica nello stesso esecutore, riuso Git/Python innocuo. Nessuna simulazione, browser, installazione, suite C2/C3 da74asserzioni o regressione cumulativa. Analyzer/strict precedenti riutilizzabili previa verifica di identità dei rispettivi input; nessun PASS inventato. Risultati effettivi nel pacchetto locale.
 
 Confine di fiducia: ricevute e hash proteggono da drift e rapporti stale/alterati isolatamente; non autenticano contro un avversario con pieno controllo dei file locali. F3/F5/F6 e attivazione restano sospese. Nessun workflow, CI-OPT-01, runtime, manifest/dist o test funzionale modificato; nessun push/merge o certificazione definitiva.
+
+
+## Esiti locali effettivi
+
+PASS le quattro probe precedenti dell’esecutore (funzioni direttamente interessate) e i 40 scenari sintetici X01–X04. PASS 15 controlli puri su schema, tempi, identità e parser; tre ulteriori rifiuti sui tipi JSON e i controlli positivi pertinenti sono registrati separatamente. Le evidenze già valide non sono state rieseguite; baseline positiva ripetuta soltanto dopo il rafforzamento del relativo predicato.
+
+Anomalia X02 dimostrata e corretta: il confronto Python di dizionari equiparava False a0; confronto delle viste ora tramite digest JSON canonico e schema dei risultati con tipo intero esplicito. Un FAIL intermedio della nuova fixture derivava da aliasing fra copia alterata e ricevute usate dall’oracolo: corretta solo l’isolazione della fixture, aspettativa invariata e ripetuto il solo caso fallito. Entrambe le evidenze negative restano nel pacchetto.
+
+Analyzer e strict precedenti riusati con prova di identità: nessun cambiamento a catalogo test/workflow, sorgenti del gioco, manifest o HTML (3.996.080byte, SHA97bd1395f57153a004abd92739c99c52208f0aa53d27e79174614c4af487dcfa). C2/C3 e vecchi helper Git/snapshot invariati; solo environment estesa e coperta dai casi mirati, senza ripetere74asserzioni.
+
+I due workflow restano intatti. Il mirato dichiara Node22; il full non lo installa esplicitamente; nessuno dei due dichiara l’installazione PyYAML prima del piano. Sono presenti nel WSL qualificato. Disponibilità e setup reali hosted non eseguiti né certificati: eventuali prerequisiti mancanti devono produrre GAP/blocco, non disponibilità simulata. L’iniezione dei metadati PRE/POST prova solo il contratto locale della transizione.
