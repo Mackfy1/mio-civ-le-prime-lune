@@ -1,0 +1,45 @@
+{
+  "status": "BLOCKED_BEFORE_CANONICAL_EXECUTION",
+  "R01": "INCOMPLETE: 76 descriptors/124 sources/write sites inventoried; tracked status of five fixed reports missed in initial review, discovered by strict plan validation",
+  "R02": "PARTIAL: explicit fail-closed output adapter with receipted snapshots and exact producer/phase/path/schema/identity; deliberately no tracked-output exception",
+  "R03": "PASS scoped pure serializer test; only real newline correction, original audit preserved",
+  "R04": "19 distinct targeted cases PASS; positive impacted by external guard rechecked PASS. Coverage gap: no approved positive model for tracked generated reports; does not establish full R02 suitability",
+  "R05": "Frozen local commit preserved; readiness claim invalidated by preflight refusal; no changes after freeze",
+  "R06": "NOT_STARTED: plan exit1; zero PRE/POST commands or regression receipts; historical attempt1 consumed, new authorized attempt0/1",
+  "R07": "Evidence package delivered; no definitive certification",
+  "commit": "c0cf4536361258abc51a263b0f65e38d2ce8d59f",
+  "tree": "e336cb91131485f5e658e5341e1fa0068691faf3",
+  "blocker": "Five tracked report artifacts cannot be treated as authorized untracked output; role/input-consumer provenance must be resolved first without weakening tracked/index/mode guards",
+  "micro_result": {
+    "base": 18,
+    "extra": 1,
+    "positive_recheck": 1,
+    "initial_fixture_failure_preserved": true,
+    "game_ticks": 0,
+    "browser_launches": 0
+  },
+  "actions": [
+    {
+      "action": "plan",
+      "exit_code": 1,
+      "seconds": 2.946
+    }
+  ],
+  "unchanged": [
+    "runtime",
+    "game HTML/dist/manifests",
+    "historical functional assertions",
+    "CORE raw guards",
+    "workflow pins",
+    "CI-OPT-01",
+    "main",
+    "candidate/ui-01"
+  ],
+  "new_canonical_attempts_used": 0,
+  "previous_canonical_attempts_consumed": 1,
+  "retry": false,
+  "push": false,
+  "hosted": false,
+  "F6": "SUSPENDED; no activation proposal certified",
+  "remaining": "Reconcile baseline tracked artifact versus input roles and consumers; redesign only necessary output handling, add targeted tracked-artifact tests and validate census before a valid freeze. No automatic continuation after the recorded refusal."
+}

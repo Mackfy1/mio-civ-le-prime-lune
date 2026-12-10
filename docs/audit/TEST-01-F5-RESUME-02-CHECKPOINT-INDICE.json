@@ -1,0 +1,28 @@
+{
+  "kind": "derived-essential-evidence-index-not-original-manifest",
+  "archive": {
+    "filename": "MioCiv-TEST01-F5-RESUME-02-EVIDENZE.zip",
+    "bytes": 921570,
+    "sha256": "eb9610347a7933efa683156da34fe99f88632297bb1cb7fcea1642d3a65f18df",
+    "crc": "PASS",
+    "manifest_entries_verified": 944,
+    "original_manifest_bytes": 181518,
+    "original_manifest_sha256": "502f8b3b83eb3b2be4305f9b5b849f945c88f52dfe04f8a61dbb79b19aa080a8"
+  },
+  "selected_original_sha256": {
+    "RISULTATI_R01_R07.json": "e498ce096285f58ae5b8c3a25b6e0f01773134688b45d38be68845ebbad4ed37",
+    "RAPPORTO_FINALE.md": "1aea599146eca0e4ec80ca17e04a8dad0ef55b8bab28b363d82edd6c84915232",
+    "IDENTITA_E_CONSERVAZIONE.json": "de78205fe2456532e19405d9152ee5e923a08b9dec4ad6b9d695a7582afcf114",
+    "R01-GAP-TRACKED-OUTPUTS.json": "33e918301fed3b71c03d6e1766599d65b004e2914f5ea23957ae67a518b82107",
+    "R01-CENSIMENTO-76.json": "6ed0141cdbc605ac329468d49ba18495a534007e770834b72ab359005ef72617",
+    "R01-STATIC-SCAN.json": "f6d0ba9f7dfe877021608c1686fc138fa236884f5b03b22ca9f6c48fa6a79041",
+    "R03-JSON-SERIALIZATION.json": "9eab2c81cdaca334a68647fe4eebf491c9507251520adf78292f5e188fc5cb3f",
+    "R04-CONSOLIDAMENTO.json": "3c9fbfa3215661dd5cfb4b5b9914380d06099e772d4414163581cde4a819eb6d",
+    "R04-RISULTATI.json": "417335ade5ef872c35f2925d007750cb7200b57375f40c7966d1266238eddd99",
+    "R05-FREEZE.json": "14ec0331ab986538c64471e984a293b773beba8f4d4bc174a3a0abe72e1898ed",
+    "campaign/driver-state.json": "e690c8759485c016b174f77edd3afcf9ac1de071657f904ab80a673fb30a0f66",
+    "campaign/plan.log": "4bde7a5116c51759e5bf8da4ddaec619433757a6c287955958dbc260279ba253",
+    "DIFF_DA_BC98.patch": "c65540ab2586a448ed8b028018652457e8e77243b5b3ed4765cf8e616ed4fd8a",
+    "RESUME02-INCREMENTALE.bundle": "58a07880048ca4015280da9a97535a7fe08fb73eb246e59cbf31a91ac56dd7f8"
+  }
+}
