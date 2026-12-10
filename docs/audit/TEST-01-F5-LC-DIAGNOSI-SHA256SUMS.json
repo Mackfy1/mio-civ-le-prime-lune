@@ -1,0 +1,187 @@
+{
+  "schema": 1,
+  "algorithm": "SHA-256",
+  "scope": "All archive entries except this manifest itself",
+  "entries": [
+    {
+      "path": "README.md",
+      "bytes": 1155,
+      "sha256": "99402f4b8f913a562af3fde6aebafbcd54f60fb34c18c563964634985c5dadc4"
+    },
+    {
+      "path": "ARTIFACT_MANIFEST.json",
+      "bytes": 1593,
+      "sha256": "25a8b3b5ae80d853ce67a78c5e9be8b60969ffcc538282a4f07e8c376bd7df54"
+    },
+    {
+      "path": "LC01_ENVIRONMENT.json",
+      "bytes": 12401,
+      "sha256": "0642d4fd7107c9a93385a2da99c653fa1a7ef25f1d29785514c1f6e36957b128"
+    },
+    {
+      "path": "LC01_LC05_RESULTS.json",
+      "bytes": 2024,
+      "sha256": "a4f5a063eb186c7bdb7d81005b62e66ae0ced7518cc64fe237dc1766322354c1"
+    },
+    {
+      "path": "LC01_PASSIVE_EXCEPTION_METADATA.json",
+      "bytes": 2141,
+      "sha256": "f307d7376885299cf8bea92685971a5f228e18aa76b24062690f0c7626b17b08"
+    },
+    {
+      "path": "LC01_PREFLIGHT.json",
+      "bytes": 1220,
+      "sha256": "916aee30fcc00d2255e91cbb14d87933f30a496d2310ee249892c1bfeb00477d"
+    },
+    {
+      "path": "LC03_PLAN_9_STEPS_NOT_EXECUTED.json",
+      "bytes": 6946,
+      "sha256": "0ff09a1c65072458980f3cc7ce7e2d124813bd1ceaacc68706c7a6fe2d9d037b"
+    },
+    {
+      "path": "LC04_RECONCILIATION.json",
+      "bytes": 1108,
+      "sha256": "a201e82e45282ac297650729b4487481690afd3faa293341d7dcdbb58532f0ee"
+    },
+    {
+      "path": "LC_MINIMAL.html",
+      "bytes": 191,
+      "sha256": "127038eb0b19950fde9d41ab99b7c7b900ae360bbd2a972e9166f9a4fc5dbfae"
+    },
+    {
+      "path": "ORIGINAL_ARCHIVES_PRESERVED.json",
+      "bytes": 590,
+      "sha256": "a92f7c8cf6850d57ef8d3712315dc26a1b54ab3ce2f26735f37af7e7cc4461bf"
+    },
+    {
+      "path": "PACKAGE_EXCLUSIONS.json",
+      "bytes": 1781,
+      "sha256": "45298650a0f8061c7668403fc93864449b8d5162bc5ed17ff95d889be7e7a5e2"
+    },
+    {
+      "path": "RAPPORTO_FINALE.md",
+      "bytes": 5343,
+      "sha256": "2771f838a01488f7e9c2475965713e223362ae0674e704570533f6358361bd93"
+    },
+    {
+      "path": "SECURITY.json",
+      "bytes": 292,
+      "sha256": "026711912047a985abd02d1ced901c576ceb39c46eebdcf51a5c466cd879eb5d"
+    },
+    {
+      "path": "artifacts/Modularizzazione/config/atlante.json",
+      "bytes": 3483,
+      "sha256": "fce9c5f1a7a28abd109799066222161950afc92f5140e2de469c8ad0a4ff7d89"
+    },
+    {
+      "path": "artifacts/Modularizzazione/config/gioco.json",
+      "bytes": 3775,
+      "sha256": "13867d83e6926f8a2ac2c1b57063ae62a3463bd218fdab601a32554c321c10ef"
+    },
+    {
+      "path": "artifacts/Modularizzazione/dist/MioCiv_Atlante_Modulare_CANDIDATO.html",
+      "bytes": 801247,
+      "sha256": "e804125c4896bec46f2339a1a3c8f5d692afd5f7788a3544aff39e724be32099"
+    },
+    {
+      "path": "artifacts/Modularizzazione/dist/MioCiv_Gioco_Modulare_CANDIDATO.html",
+      "bytes": 2159625,
+      "sha256": "3015f98a5c27f851154a2499adbec2e5860498fc21c230bb77fb02f4d79147bb"
+    },
+    {
+      "path": "chrome-version.log",
+      "bytes": 24,
+      "sha256": "18353f9b3c6c9db29d4fda1b889080b1ee9b0a5e28f07b7c10c5ce98ece98b49"
+    },
+    {
+      "path": "cli-bin/google-chrome",
+      "bytes": 90,
+      "sha256": "4eabb54604fa5a30e10443e729791cf85c71bd19659f1e9e675feb575d7f7480"
+    },
+    {
+      "path": "diagnostic-1/result.json",
+      "bytes": 1879,
+      "sha256": "e3d53087d95d2556b4395d73bea67c5fbceaeda81d9cd449cf7308a0b5bd6ded"
+    },
+    {
+      "path": "diagnostic-1/stderr.log",
+      "bytes": 356,
+      "sha256": "982975e0a6c3b2e4125c5a7adfe0c4bf843a8bd3c15396bd022c5fb702775cb0"
+    },
+    {
+      "path": "diagnostic-1/stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "diagnostic-2/result.json",
+      "bytes": 2292,
+      "sha256": "2f44d8a57a6dcc6cad698eaaf7d434bdb05bff91486776b782803acb3a3b1998"
+    },
+    {
+      "path": "diagnostic-2/stderr.log",
+      "bytes": 356,
+      "sha256": "33a50f4cb9a3c99dd6017b26df46c8d1705b557a59f656f6f8457ea2b4878259"
+    },
+    {
+      "path": "diagnostic-2/stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "file.log",
+      "bytes": 279,
+      "sha256": "5bd9c4ceba9df8652f7dd0d6d76efb8693e39b96377c59714e0c264da15839b2"
+    },
+    {
+      "path": "fonti/TEST-01-F5-LEGACY-GATE-COMPLETION-AVVIO.md",
+      "bytes": 6723,
+      "sha256": "12d38c1df10ab29bda24bfe597cb1256674e21b65b55b9e2f6e0cf4b5d41659e"
+    },
+    {
+      "path": "fonti/TEST-01-F5-RESUME-02-COMPLETAMENTO-CERTIFICAZIONE.md",
+      "bytes": 4685,
+      "sha256": "a2467efdd2642573bcfb1983d70c931c1f90f20445272109b8beb34b8c4f451b"
+    },
+    {
+      "path": "fonti/browser_probe.py",
+      "bytes": 23218,
+      "sha256": "fec7b825dd7d5b61f0f87ccb8205174f4db116323f4d305b45fd73221f21df57"
+    },
+    {
+      "path": "fonti/verifica-rilascio-fix42.yml",
+      "bytes": 5430,
+      "sha256": "58244b3cf460e2840a78d62553a7bddc99f27678ec8609e04f25cfc24b742c70"
+    },
+    {
+      "path": "ldd.log",
+      "bytes": 6645,
+      "sha256": "3b5126662e6f242cb207ddac135fb001c989b6a8d68b5978082f8441fd95dde7"
+    },
+    {
+      "path": "node-version.log",
+      "bytes": 9,
+      "sha256": "b36f7c4d8fb16d88a0a85cf2795a20c609a2f0db7a037dbe37caf5e02fff801e"
+    },
+    {
+      "path": "original_reference/artifact.json",
+      "bytes": 566,
+      "sha256": "c22feba574a8b41f26748103d1f314807454b0ee538d5dd8723c5dcc9babcb20"
+    },
+    {
+      "path": "original_reference/prova-browser-5.log",
+      "bytes": 396,
+      "sha256": "de45782c3e12c530ba5010d73922bb4b072dec8c210ba24ca823030b0d018b1c"
+    },
+    {
+      "path": "original_reference/prova-browser-receipts.json",
+      "bytes": 962,
+      "sha256": "154008e1c0cf50bf5c27a8ab94a1dec314bdbe93bde0274bde17757e905b4450"
+    },
+    {
+      "path": "python-version.log",
+      "bytes": 14,
+      "sha256": "5b3e43dc38ca01e3f5a7854ba50d4330864b0c1e0f646650b2c78cf072acc366"
+    }
+  ]
+}

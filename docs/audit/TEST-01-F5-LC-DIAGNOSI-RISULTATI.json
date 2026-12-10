@@ -1,0 +1,42 @@
+{
+  "status": "STOP_BEFORE_GATE_TWO_MINIMAL_SMOKES_FAILED",
+  "LC01": "Scoped diagnosis: original crash reproduced on minimal HTML; no game/artifact dependency; libraries/resources/version present, exception metadata SIGTRAP code5 flags0x80, primary cause not established",
+  "LC02": "FAIL: both original symlink and real-binary exec launcher exit -5, independent JS marker absent; no compatible CLI environment demonstrated",
+  "LC03": "NOT_EXECUTED: 0/9, gate attempts0/1; no build --check or game tests rerun",
+  "LC04": "75 certified descriptors, 81 original receipts and complete_pass=false preserved. No concrete invalidation found.",
+  "LC05": "Evidence delivered; no F5 completion/certification proposed while gate remains incomplete",
+  "head": "48b4867841a5c87e5b647afe808703e594f558dd",
+  "tree": "1cfd825f410d8b16c88db7cbb355cd3c6f718d67",
+  "diagnostic_html_launches": 2,
+  "diagnostic_limit": 2,
+  "diagnostics": [
+    {
+      "id": 1,
+      "exit_code": -5,
+      "seconds": 0.327,
+      "marker": false,
+      "game_started": false
+    },
+    {
+      "id": 2,
+      "exit_code": -5,
+      "seconds": 0.173,
+      "marker": false,
+      "game_started": false
+    }
+  ],
+  "same_binary_sha256": "85918a9937192b78da8edb51c38a7af4920ac6bd9ba19939ecb0bb724d5a1a95",
+  "launcher2_sha256": "4eabb54604fa5a30e10443e729791cf85c71bd19659f1e9e675feb575d7f7480",
+  "candidate_modified": false,
+  "test_scripts_modified": false,
+  "browser_flags_or_timeouts_modified": false,
+  "new_browsers_installed": false,
+  "qualified_playwright_toolchain_modified": false,
+  "raw_memory_exported": false,
+  "new_gate_execution_attempts": 0,
+  "previous75_repeated": false,
+  "push": false,
+  "hosted": false,
+  "F6": "SUSPENDED",
+  "next_scope_proposal": "Only after separate authorization: a CLI-compatible official Chrome/Chromium distribution isolated from qualified Playwright, with an explicitly authorized new minimal smoke and then the original nine-step gate if it passes. No automatic third diagnostic or gate attempt."
+}
