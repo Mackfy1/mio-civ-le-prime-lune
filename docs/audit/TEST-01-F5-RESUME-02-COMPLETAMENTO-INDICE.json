@@ -1,0 +1,30 @@
+{
+  "kind": "derived-essential-evidence-index-not-original-manifest",
+  "archive": {
+    "filename": "MioCiv-TEST01-F5-RESUME-02-COMPLETAMENTO-EVIDENZE.zip",
+    "bytes": 4693031,
+    "sha256": "611a97e5468b54b60d144c77c9e4acc3bdab29ecff51414e275a72e04a6e7677",
+    "crc": "PASS",
+    "manifest_entries_verified": 369,
+    "original_manifest_bytes": 70262,
+    "original_manifest_sha256": "7b2c965557ded22dfa570edcfb92dcf8fc9919c76471d30e84644a2fa1fbfb02"
+  },
+  "selected_original_sha256": {
+    "RISULTATI_COMPLETAMENTO.json": "b7367c43a3adbe594563604dfd72fb91ca768f69fa9e3089ae7e998d2a0d886d",
+    "RAPPORTO_FINALE.md": "709d687f46d5ab5fb72d72891bea818a53b98cd6fc203e31e73acfd37dbb73f5",
+    "CANDIDATA_IMMUTABILE.json": "1ae7d3f98f5c3f65f176ed9a1dced8924550107ae29f0c522717b5cb8c88be6c",
+    "FREEZE_VALIDATO.json": "b3faed9a6553ce866168241ae7d3cc38ad393c7cc3fb5e2cd446aab4feb09dd2",
+    "COMPLETAMENTO-INCREMENTALE.bundle": "ec4d9a5f272cfad42c1b31f8cd569e4f424a28a6e54832a2c67fd0a1546f9ad3",
+    "campaign/operative/effective-plan.json": "925c32ec975db239dc2c76ac2e7ebc075479fe40f5c8fa6bced9e5a3d2156185",
+    "campaign/operative/execution-final.json": "78dd8e02e01287aecb091c33e11107f8c8bdefdc981e78bd1b0abb91b35900b7",
+    "OUTPUT_ARCHIVIATI_61.json": "47ec0406d8631f0ccc0c15d60d067f49525c7ab7790932d2414b4b59b9c7ff9f",
+    "MICRO_RISULTATI.json": "694e5aaa7b327a372ab3f04aa29b2b74ddccc5d5cdff0388c016b2bc9756ac17",
+    "CINQUE_RAPPORTI_STORICI_FINALI.json": "886526fda4b256e42aa6f587b3082033b0ad1d6e193773c147c5d9d742ec5754",
+    "IMMUTABILITA_CINQUE_PRODUCER.json": "1dfea2f60f871c061e486db558e8d3ca9efe38de967bd84ce40b85bd50a93c09",
+    "CRASH_REPERTI_PASSIVI.json": "6dfa79d93b964b927664ef788d6389372c3d27119930e184c58f8f87fbceb7d7",
+    "campaign/runner-temp/legacy-gates/artifact.json": "c22feba574a8b41f26748103d1f314807454b0ee538d5dd8723c5dcc9babcb20",
+    "campaign/runner-temp/legacy-gates/prova-browser-receipts.json": "154008e1c0cf50bf5c27a8ab94a1dec314bdbe93bde0274bde17757e905b4450",
+    "campaign/runner-temp/legacy-gates/prova-browser-5.log": "de45782c3e12c530ba5010d73922bb4b072dec8c210ba24ca823030b0d018b1c",
+    "LEGACY_CONTROLLI_NON_ESEGUITI.json": "2eedd733645b4a20140e43d9c34654380a1f30a05f0566e060793b5128d8c4d3"
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "status": "FAIL_CLOSED_LAST_MANDATORY_LEGACY_GATE",
+  "head": "48b4867841a5c87e5b647afe808703e594f558dd",
+  "tree": "1cfd825f410d8b16c88db7cbb355cd3c6f718d67",
+  "branch": "local/test01-f5-resume02",
+  "plan_id": "4a45ae359ff84e3ba4defa5892b4c79c",
+  "plan_fingerprint": "1620afb5c4fe64858a4d60e82a76bbe0b5451b3c12990131e4fafb50132bc309",
+  "real_plan_pass_before_valid_freeze": true,
+  "counts": {
+    "PASS": 75,
+    "FAIL": 1
+  },
+  "complete_pass": false,
+  "canonical_reference_39": "39/39 PASS",
+  "infrastructure_configuration": "PASS",
+  "UI_cumulative": "34/34 descriptors PASS",
+  "legacy_verifica_build": "PASS (all four run steps)",
+  "legacy_prova_browser": "FAIL: transfer check PASS; Chromium process -5 at first browser probe; seven later Node steps not executed",
+  "guard_state": "No tracked/index/mode/output drift; all captured identities valid at finish",
+  "historical_attempts_consumed": 1,
+  "new_attempts_used": 1,
+  "new_attempts_authorized": 1,
+  "retry": false,
+  "micro_cases": 9,
+  "prior19_replayed": false,
+  "G18_reopened": false,
+  "output_generations": 61,
+  "five_historical_reports_unchanged": true,
+  "artifact": {
+    "path": "ModularizzazioneFase5/dist/MioCiv_UI01_P05_2_B3_2_A_RELOAD_01_FIX_01_CANDIDATO.html",
+    "sha256": "97bd1395f57153a004abd92739c99c52208f0aa53d27e79174614c4af487dcfa",
+    "bytes": 3996080,
+    "parts": 286
+  },
+  "times": {
+    "actions": [
+      {
+        "action": "plan",
+        "exit_code": 0,
+        "seconds": 3.281
+      },
+      {
+        "action": "pre",
+        "exit_code": 0,
+        "seconds": 6.892
+      },
+      {
+        "action": "post",
+        "exit_code": 1,
+        "seconds": 1131.002
+      },
+      {
+        "action": "finish",
+        "exit_code": 1,
+        "seconds": 1.582
+      }
+    ],
+    "net_command_seconds": 1100.925,
+    "sum_monotonic_action_seconds": 1142.757,
+    "civil_started_utc": "2026-12-10T15:37:02.981786+00:00",
+    "civil_ended_utc": "2026-12-10T15:54:46.529862+00:00",
+    "civil_delta_seconds": 1063.548,
+    "civil_minus_monotonic_seconds": -79.209,
+    "interpretation": "Use monotonic measurements for durations; civil timestamps do not reconcile with them. No cause of clock discrepancy established.",
+    "chronology_dev_seconds": 507.328
+  },
+  "failure": {
+    "descriptor": "gate.legacy.prova-browser",
+    "step": 5,
+    "step_name": "Avvio e salvataggi browser",
+    "python": "3.12.3",
+    "chromium": "qualified executable 141.0.7390.37 rev1194 via legacy CLI",
+    "chromium_exit": -5,
+    "wrapper_exit": 1,
+    "log_sha256": "de45782c3e12c530ba5010d73922bb4b072dec8c210ba24ca823030b0d018b1c",
+    "observed_stderr": "Crashpad cannot read scaling_cur_freq and scaling_max_freq in /sys. These lines do not establish the primary cause of the crash.",
+    "runtime_JS_bug_proven": false,
+    "reproduction_attempted": false,
+    "native_dumps": "preserved locally; hashed inventory included, raw process-memory content not bundled"
+  },
+  "reserves": {
+    "G15": "Administrative attestation remains accepted; mandatory prova-browser still FAIL, so gate closure absent",
+    "G16": "L4 conservative; no additional dependencies/exclusions or L1/L2/L3 activation",
+    "H01": "No hosted run; Playwright successes do not certify legacy CLI or hosted equivalence"
+  },
+  "F6": "SUSPENDED; no activation scope certified from failed final campaign",
+  "unchanged": [
+    "main",
+    "candidate/ui-01",
+    "runtime/formulas/RNG",
+    "game HTML/manifests",
+    "historical reports",
+    "workflow pins",
+    "CI-OPT-01"
+  ],
+  "push": false,
+  "hosted_workflows": []
+}
