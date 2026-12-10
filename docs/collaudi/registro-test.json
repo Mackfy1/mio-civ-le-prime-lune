@@ -12161,6 +12161,36 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false
+    },
+    {
+      "id": "fase5.test_ui01_p05_2_c_browser",
+      "path": "ModularizzazioneFase5/tools/test_ui01_p05_2_c_browser.py",
+      "domain": "fase5",
+      "scope_hint": "P05.2-C UI-only archive/recent/filter/history/pause/purity; explicit synthetic presentation fixture, zero ticks",
+      "scope_status": "local_targeted_pending_independent_review",
+      "command": null,
+      "workflow_commands": [],
+      "browser": true,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_ui01_p05_2_c_browser.py",
+          "ModularizzazioneFase5/tools/build.py",
+          "ModularizzazioneFase5/manifest.json",
+          "ModularizzazioneFase5/src/gioco/runtime/168-worktutorial.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/174-livestockacquisitiond.jsfrag",
+          "ModularizzazioneFase5/src/gioco/001-part.htmlfrag",
+          "ModularizzazioneFase5/experimental/ui01-p05-2/memory-store.cjs"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**"
+        ],
+        "status": "conservative_unreviewed"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false,
+      "source_sha256": "6b01a1e21b7b79d8558dafe0291b8e5bad3bacab29b84d0c956f61a9ecca205e"
     }
   ],
   "workflows": [

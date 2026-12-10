@@ -378,11 +378,58 @@ function chronicleText(value){
  }
  return typeof v==='string'?v:(typeof v==='number'?String(v):'');
 }
+// P05.2-C: UI-only projection of the authoritative narrative memory.
+// No feed migration, persistent index, reclassification or present-day place lookup.
+const ChronicleView=(()=>{
+ 'use strict';
+ const labels={comunita:'Comunità',conoscenze:'Conoscenze',territorio:'Territorio',esplorazione:'Esplorazione',infrastrutture:'Infrastrutture',sostentamento:'Sostentamento',societa:'Società e cultura',relazioni:'Relazioni'};
+ let recentLimit=12;
+ const source=()=>window.parent.MioCivNarrativeMemoryCore.store.project(S);
+ const compare=(a,b)=>a.day-b.day||a.ordinal-b.ordinal||(a.id<b.id?-1:a.id>b.id?1:0);
+ const fresh=()=>({query:'',category:'',region:'',period:'',order:'desc',limit:24});
+ const periodId=r=>JSON.stringify([r.periodKey,r.periodLabel]);
+ function filtered(rows,context){
+  const query=context.query.trim().toLocaleLowerCase('it-IT');
+  return rows.filter(r=>(!query||[r.title,r.text,r.region?.name||''].join(' ').toLocaleLowerCase('it-IT').includes(query))&&(!context.category||r.category===context.category)&&(!context.region||r.region?.id===context.region)&&(!context.period||periodId(r)===context.period)).slice().sort((a,b)=>(context.order==='asc'?1:-1)*compare(a,b));
+ }
+ function card(row){return `<button type="button" class="feed-item memory-card" data-memory-id="${esc(row.id)}"><span class="feed-date">${esc(row.dateLabel)}${row.region?' · '+esc(row.region.name):''}</span><strong class="feed-title">${esc(row.title)}</strong><span class="feed-text memory-preview">${esc(row.text)}</span><span class="feed-link">Leggi il racconto →</span></button>`;}
+ function recentMarkup(){const rows=source().recent;return (rows.length?rows.slice(0,recentLimit).map(card).join(''):'<p class="feed-empty">Nessun racconto recente. Le memorie fondamentali restano nell’Archivio.</p>')+(rows.length>recentLimit?'<button type="button" class="btn-outline memory-load" data-memory-more="recent">Mostra altri 12 racconti</button>':'')+'<button type="button" class="btn-outline memory-load" data-memory-archive="1">Apri l’Archivio fondamentale</button>';}
+ function options(rows,key,label,value){const values=new Map();for(const row of rows){const pair=key(row);if(pair)values.set(pair[0],pair[1]);}return `<label>${esc(label)}<select class="modal-select" data-memory-filter="${value}"><option value="">Tutti</option>${[...values].map(([id,name])=>`<option value="${esc(id)}">${esc(name)}</option>`).join('')}</select></label>`;}
+ function groups(rows){const periods=[];for(const row of rows){const id=periodId(row);let p=periods.at(-1);if(p?.id!==id){p={id,label:row.periodLabel,rows:[]};periods.push(p);}p.rows.push(row);}const markup=p=>`<details class="memory-period"><summary>${esc(p.label)} · ${p.rows.length} ${p.rows.length===1?'racconto':'racconti'}</summary>${p.rows.map(card).join('')}</details>`;if(periods.length<=12)return periods.map(markup).join('');let html='';for(let i=0;i<periods.length;i+=12){const batch=periods.slice(i,i+12);html+=`<details class="memory-period memory-period-range"><summary>${esc(batch[0].label)} — ${esc(batch.at(-1).label)}</summary>${batch.map(markup).join('')}</details>`;}return html;}
+ function showArchive(context=null){
+  const memory=context||(NavigationRouter.active('memory:archive')?NavigationRouter.current.memoryContext:null)||fresh(),rows=source().archive,selected=filtered(rows,memory);
+  const body=`<section class="memory-archive"><p>Le vicende fondamentali che la comunità ha conservato. I racconti riportano luoghi e parole del loro tempo.</p><div class="memory-filters"><label>Cerca nei racconti<input type="search" class="modal-input" data-memory-filter="query" value="${esc(memory.query)}" placeholder="Titolo, racconto o luogo"></label>${options(rows,r=>[r.category,labels[r.category]||r.category],'Categoria','category')}${options(rows,r=>r.region?[r.region.id,r.region.name]:null,'Luogo ricordato','region')}${options(rows,r=>[periodId(r),r.periodLabel],'Periodo','period')}<label>Ordine<select class="modal-select" data-memory-filter="order"><option value="desc">Dai più recenti</option><option value="asc">Dalle prime albe</option></select></label><button type="button" class="btn-outline" data-memory-reset="1">Azzera i filtri</button></div><p class="option-desc" data-memory-count aria-live="polite">${selected.length} ${selected.length===1?'racconto':'racconti'}</p><div data-memory-results>${selected.length?groups(selected.slice(0,memory.limit)):'<p class="notice">Nessun racconto corrisponde ai filtri scelti.</p>'}</div>${selected.length>memory.limit?'<button type="button" class="btn-outline" data-memory-more="archive">Mostra altri 24 racconti</button>':''}</section>`;
+  const route=NavigationRouter.route('memory:archive',()=>showArchive(memory));route.memoryContext=memory;
+  openModal(modalShell('MEMORIA DELLA COMUNITÀ','Archivio fondamentale',body),'action',route);
+  for(const field of $('modalContent').querySelectorAll('[data-memory-filter]'))field.value=memory[field.dataset.memoryFilter];
+ }
+ function showRecord(id){
+  const row=source().recent.concat(source().archive).find(r=>r.id===id);if(!row)return false;
+  const body=`<span class="ui-narrative-marker" hidden></span><article class="memory-story"><p class="memory-story-date">${esc(row.dateLabel)}${row.region?' · '+esc(row.region.name):''}</p><div class="modal-rule"></div><p class="memory-story-text">${esc(row.text)}</p></article>`;
+  openModal(modalShell('RACCONTO DELLA COMUNITÀ',row.title,body),'action',NavigationRouter.route('memory:record:'+id,()=>showRecord(id),()=>source().recent.concat(source().archive).some(r=>r.id===id)));return true;
+ }
+ document.addEventListener('click',e=>{
+  const target=e.target.closest?.('[data-memory-id],[data-memory-archive],[data-memory-more],[data-memory-reset]');
+  if(!target||!$('feed')?.contains(target)&&!$('modalContent')?.contains(target))return;
+  e.preventDefault();
+  if(target.dataset.memoryId!==undefined)return NavigationRouter.withOrigin(()=>showRecord(target.dataset.memoryId));
+  if(target.dataset.memoryArchive)return NavigationRouter.withOrigin(()=>showArchive(fresh()));
+  if(target.dataset.memoryReset)return showArchive(fresh());
+  if(target.dataset.memoryMore==='recent'){recentLimit+=12;renderRight();return;}
+  if(target.dataset.memoryMore==='archive'&&NavigationRouter.active('memory:archive')){const context=NavigationRouter.current.memoryContext;context.limit+=24;const surface=NavigationRouter.scrollSurface(),scroll=surface?.scrollTop||0;const opened=new Set(NavigationRouter.details().filter(x=>x.node.open).map(x=>x.key));showArchive(context);for(const {node,key} of NavigationRouter.details())node.open=opened.has(key);if(surface)surface.scrollTop=scroll;}
+ });
+ document.addEventListener('change',e=>{
+  const field=e.target.closest?.('[data-memory-filter]');if(!field||!$('modalContent')?.contains(field)||!NavigationRouter.active('memory:archive'))return;
+  const context=NavigationRouter.current.memoryContext;context[field.dataset.memoryFilter]=field.value;context.limit=24;showArchive(context);
+ });
+ return Object.freeze({recentMarkup,showArchive,showRecord,filtered,groups,compare,count:()=>source().recent.length});
+})();
+
 function renderRight(){
  const feedEl=$('feed'),savedScroll=feedEl.scrollTop;
  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===ui.tab));
  const n=S.feed.filter(x=>x.type===ui.tab),current=CommunitySignals.current(),research=ProjectCenter.currentWarnings();
- $('countChronicles').textContent=S.feed.filter(x=>x.type==='cronaca').length;
+ $('countChronicles').textContent=ChronicleView.count();
  // Il contatore mostra solo i problemi ancora attivi, non cento allarmi passati.
  $('countWarnings').textContent=current.length+research.length||'';
  $('countDecisions').textContent=S.pending?'1':S.feed.filter(x=>x.type==='decisioni').length;
@@ -397,7 +444,8 @@ function renderRight(){
   else h+='<div class="mc-feed-heading">Nessuna situazione attuale da segnalare</div>';
   if(n.length)h+='<div class="mc-feed-heading old">SEGNALAZIONI REGISTRATE IN PASSATO</div>';
  }
- for(const f of n.slice(0,50)){
+ if(ui.tab==='cronaca')h+=ChronicleView.recentMarkup();
+ for(const f of (ui.tab==='cronaca'?[]:n.slice(0,50))){
   const resolved=f.type==='decisioni'&&f.choice;
   h+=`<div class="feed-item ${f.type==='avvisi'?'warning':''} ${resolved?'resolved':''}" data-feed="${esc(f.id)}"><div class="feed-date">${dateText(f.day)} <span>${f.region?esc(displayName(f.region)):''}</span></div><div class="feed-title">${esc(f.title)}</div><div class="feed-text">${resolved?`<strong>Scelta:</strong> ${esc(f.choice)}`:esc(f.expeditionData?expeditionNarrativeSummary({region:f.expeditionRegion||f.region},f.expeditionData):chronicleText(f.text))}</div><span class="feed-link">${resolved?'Apri la decisione →':f.region?'Vedi evento →':'Apri →'}</span></div>`;
  }
