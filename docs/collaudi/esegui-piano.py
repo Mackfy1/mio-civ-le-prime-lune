@@ -162,7 +162,7 @@ def _trace(report,rows,core):
         elif kind=="command-result":
             _require(active==phase,"result outside active phase")
             position=len(phases[phase]["results"]);_require(position<len(expected),"extra/duplicate result")
-            result=row.get("result");_require(isinstance(result,dict) and result.get("schema")==1,"invalid result schema")
+            result=row.get("result");_require(isinstance(result,dict) and type(result.get("schema")) is int and result["schema"]==1,"invalid result schema")
             _require(result.get("command")==expected[position] and result.get("id")==expected[position]["id"] and result.get("cwd")==expected[position]["cwd"],"result command identity/order mismatch")
             _require(all(result.get(k)==v for k,v in _header(report).items()) and result.get("phase")==phase,"result head/profile/plan/phase mismatch")
             _require(result.get("phase_binding_fingerprint")==phases[phase]["binding"]["fingerprint"],"result phase binding mismatch")
@@ -187,7 +187,7 @@ def _validate_view(out,report,rows,core):
     _require((out/"execution.json").is_file(),"missing execution report")
     actual=_read(out/"execution.json",core);_require(isinstance(actual,dict) and actual.get("schema")==3,"invalid execution report schema")
     _require(all(actual.get(k)==v for k,v in _header(report).items()),"execution report identity mismatch (head/tree/profile/plan)")
-    _require(actual==_view(report,rows),"execution results/phases altered, foreign, duplicated or incomplete vs executor receipts")
+    _require(core.digest(actual)==core.digest(_view(report,rows)),"execution results/phases altered, foreign, duplicated or incomplete vs executor receipts")
     return actual
 
 def plan(profile,base,out):
@@ -515,12 +515,13 @@ def fix01_self_test(evidence=None):
     print("PASS FIX01 "+str(len(cases))+" synthetic cases; zero game/browser/setup",flush=True)
     return {"cases":len(cases),"status":"PASS","scope":"synthetic executor evidence; metadata setup injection, not hosted CI proof"}
 
-def fix01_record_self_test(baseline,evidence):
+def fix01_record_self_test(baseline,evidence,only=None):
     """Independent pure record validators; baseline receipts were produced by the real fixture executor."""
     import copy
     core=_core();baseline=Path(baseline);evidence=Path(evidence);evidence.mkdir(parents=True,exist_ok=True)
     report=_read(baseline/"effective-plan.json",core);source=_receipts(baseline,report,core);rows=[]
     def checked(label,call,error=None):
+        if only is not None and label not in only:return
         start=time.monotonic();row={"id":label}
         try:
             value=call()
@@ -543,6 +544,8 @@ def fix01_record_self_test(baseline,evidence):
            ("record-inf-time",lambda x:x.update(seconds=float('inf')),"time"),
            ("record-bool-time",lambda x:x.update(seconds=True),"time"),
            ("record-inner-schema",lambda x:x.update(schema=999),"schema"),
+           ("record-bool-schema",lambda x:x.update(schema=True),"schema"),
+           ("record-float-schema",lambda x:x.update(schema=1.0),"schema"),
            ("record-bool-exit",lambda x:x.update(exit_code=False),"status/exit_code"),
            ("record-PASS-nonzero",lambda x:x.update(exit_code=1,status="PASS"),"inconsistent"),
            ("record-FAIL-no-cause",lambda x:x.update(exit_code=0,status="FAIL"),"inconsistent"),
@@ -550,6 +553,12 @@ def fix01_record_self_test(baseline,evidence):
            ("record-phase",lambda x:x.update(phase="post"),"head/profile/plan/phase"),
            ("record-command",lambda x:x.update(cwd="foreign"),"command identity")]
     for label,mutation,error in tests:checked(label,lambda fn=mutation:mutate(fn),error)
+    def bool_exit_view():
+        import tempfile
+        with tempfile.TemporaryDirectory(prefix="test01-typed-view-") as temp:
+            path=Path(temp);value=_view(report,source);value["results"][0]["exit_code"]=False
+            write(path/"execution.json",value);_validate_view(path,report,source,core)
+    checked("view-bool-exit",bool_exit_view,"altered")
     for label,text in [("json-duplicate-key",'{"a":1,"a":2}'),("json-nonfinite",'{"a":NaN}'),("json-overflow",'{"a":1e999}')]:
         checked(label,lambda t=text:core.strict_json(t),"duplicate" if label=="json-duplicate-key" else "nonfinite")
     print("PASS FIX01 record/schema validators "+str(len(rows))+"; no commands executed",flush=True)
