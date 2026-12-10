@@ -65,7 +65,7 @@ def plan(profile,base,out):
     selected={x["id"] for x in p["proposed_tests"]}
     actual={x["id"] for x in effective}
     browser=profile!="integrita"
-    report={"schema":2,"input_binding":bound,"gate_fingerprint":gates["fingerprint"],"head":head,"requested_base":base,"resolved_base":c.get("base"),
+    report={"schema":2,"execution_authorized":False,"exclusion_authorized":False,"explicit_profile_execution_only":True,"input_binding":bound,"gate_fingerprint":gates["fingerprint"],"head":head,"requested_base":base,"resolved_base":c.get("base"),
             "profile":profile,"effective_commands":effective,"effective_browser":browser,
             "shadow_level":p["proposed_level"],"fallback_required":p["fallback_required"],
             "full_required_before_consolidation":True,

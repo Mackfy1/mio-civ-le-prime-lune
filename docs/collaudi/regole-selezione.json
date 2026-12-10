@@ -549,5 +549,7 @@
     "field": "researchIntro",
     "status": "historical_only_current_fallback",
     "L2_L3": "extensible dependency graph, no exclusions authorized"
-  }
+  },
+  "execution_authorized": false,
+  "exclusion_authorized": false
 }
