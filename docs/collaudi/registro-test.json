@@ -1776,7 +1776,7 @@
           "confidence": "literal_path"
         }
       ],
-      "source_sha256": "2a2475df66d172d26c5ac1100c66a5fdc3e77fb94939673f09c1d00ba57bf5f5",
+      "source_sha256": "bb7e2568c5863aba7e2ce01cd64bc54040db62d5baaf1273c11da16beddbad38",
       "evidence_commit": "003f9e22d9aaf2fc63553d509aec8f081ff45571",
       "browser_requirement": "unknown_requires_review"
     },
@@ -11209,7 +11209,7 @@
           "confidence": "literal_path"
         }
       ],
-      "source_sha256": "7b6cd413744a51e621220f6997ae4b1b10186ad65d17412c81b97fa441372dce",
+      "source_sha256": "4b540c9d3014c307a9ba0594f883038fa25e4cab9bdb42631f7d7e612ed31a2e",
       "static_evidence": {
         "literal_dependency_candidates": [
           "Modularizzazione/tools/build.py",
@@ -12868,6 +12868,24 @@
       "path": "docs/collaudi/f5-gates.json",
       "source_sha256": "29a1b1410600a2050643e81dc5b7f55d1b66e43c051cd431eb7973ff565b5f45",
       "status": "local_f5_candidate_not_certified",
+      "workflow_evidence": null,
+      "execution_authorized": false,
+      "exclusion_authorized": false
+    },
+    {
+      "id": "test01.generated_outputs",
+      "path": "docs/collaudi/generated-outputs.py",
+      "source_sha256": "c7d3451c114e78dc8cb2edafd5720c8cde38fcd526adb4cb81d78dfc95100866",
+      "status": "resume02_local_candidate_not_certified",
+      "workflow_evidence": null,
+      "execution_authorized": false,
+      "exclusion_authorized": false
+    },
+    {
+      "id": "test01.generated_output_contract",
+      "path": "docs/collaudi/generated-outputs.json",
+      "source_sha256": "67f0725858dc9610671ae54a326e17fb7c2f03e639ad8494b02936c2f71ac132",
+      "status": "resume02_local_candidate_not_certified",
       "workflow_evidence": null,
       "execution_authorized": false,
       "exclusion_authorized": false

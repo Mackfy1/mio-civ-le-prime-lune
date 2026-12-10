@@ -88,7 +88,21 @@ def _validate_commands(effective):
         else:_require(isinstance(row["shell"],str) and bool(row["shell"]),"invalid exact shell")
     _require(len(ids)==len(set(ids)),"duplicate effective command IDs")
 
-def _validate_plan(report,core):
+def _output_module():return module("generated_outputs","generated-outputs.py")
+def _bound_snapshot(report,out,core,pending=None):
+    if report.get("profile")!="certification" or out is None:return core.snapshot(ROOT)
+    return _output_module().snapshot(ROOT,report,out,_receipts(out,report,core),core,pending)
+def _verify_bound(report,out,core,binding,pending=None):
+    if report.get("profile")!="certification":return core.verify_snapshot(ROOT,binding)
+    try:
+        actual=_bound_snapshot(report,out,core,pending);issues=[]
+        for key in ("head","tree","files","working","environment"):
+            if actual[key]!=binding.get(key):issues.append("input drift: "+key)
+        if binding.get("fingerprint")!=_sealed(core,binding,"fingerprint"):issues.append("invalid binding fingerprint")
+        return issues
+    except Exception as exc:return [str(exc)]
+
+def _validate_plan(report,core,out=None):
     _require(isinstance(report,dict) and report.get("schema")==3,"unsupported execution plan schema")
     _require(report.get("profile") in (*PROFILES,"full"),"invalid plan profile")
     _require(isinstance(report.get("plan_id"),str) and re.fullmatch("[0-9a-f]{32}",report["plan_id"]),"invalid plan identity")
@@ -102,7 +116,7 @@ def _validate_plan(report,core):
     _require(binding.get("fingerprint")==_sealed(core,binding,"fingerprint"),"invalid plan snapshot fingerprint")
     _require(report.get("head")==binding.get("head") and report.get("tree")==binding.get("tree"),"plan head/tree snapshot mismatch")
     _require(core.phase_contract(ROOT,report["profile"],report["effective_browser"])==report.get("phase_contract"),"profile/workflow setup contract mismatch")
-    actual=core.snapshot(ROOT)
+    actual=_bound_snapshot(report,out,core)
     for key in ("head","tree","files","working"):_require(actual[key]==binding.get(key),"blocked stale or untrusted operational plan: "+key)
     _require(actual["working"]["clean"],"blocked stale or untrusted operational plan: dirty inputs")
     _require(core.gate_inventory(ROOT)["fingerprint"]==report.get("gate_fingerprint"),"gate contract drift")
@@ -215,6 +229,7 @@ def plan(profile,base,out):
                 "shadow_level":p["proposed_level"],"fallback_required":p["fallback_required"],"full_required_before_consolidation":True,
                 "shadow_only_not_executed":sorted(selected-actual),"effective_not_proposed":sorted(actual-selected),"adaptive_exclusion_authorized":False,
                 "effective_policy":"Explicit canonical reference plus mandatory reviewed UI/legacy gates; no adaptive authorization" if profile=="certification" else "Full reference unchanged" if profile=="full" else "Existing explicit targeted profile; not a full regression or release approval","warnings":p["warnings"]}
+        if profile=="certification":report["generated_output_contract"]=_output_module().initial(ROOT,core)
         report["plan_fingerprint"]=_sealed(core,report,"plan_fingerprint");_immutable_write(out/"effective-plan.json",report)
         _append(out,report,core,"plan");_save_view(out,report,core)
         print("TEST01_EFFECTIVE "+json.dumps({k:v for k,v in report.items() if k not in ("effective_commands","input_binding","phase_contract")},ensure_ascii=False),flush=True)
@@ -230,17 +245,17 @@ def run(profile,phase,out):
     with _lock(out):
         report=_read(out/"effective-plan.json",core)
         try:
-            effective=_validate_plan(report,core);_require(report["profile"]==profile and phase in ("pre","post"),"phase/profile mismatch")
+            effective=_validate_plan(report,core,out);_require(report["profile"]==profile and phase in ("pre","post"),"phase/profile mismatch")
             rows=_receipts(out,report,core);_validate_view(out,report,rows,core);results,phases,issues=_trace(report,rows,core)
             # Guard refusals are preserved for finish; a fresh explicit attempt may start only if no phase/effects started.
             _require(phase not in phases,"phase already started; no automatic repeat")
             if phase=="pre":
                 _require(not phases and not results,"PRE out of order")
-                problems=core.verify_snapshot(ROOT,report["input_binding"])+core.base_environment_issues(report["input_binding"]["environment"])
+                problems=_verify_bound(report,out,core,report["input_binding"])+core.base_environment_issues(report["input_binding"]["environment"])
                 _require(not problems,"blocked stale or untrusted operational plan: "+repr(problems));binding=report["input_binding"];transition={"kind":"initial"}
             else:
                 _require(phases.get("pre",{}).get("status")=="PASS","POST requires complete successful PRE")
-                binding,transition=core.post_phase_binding(ROOT,report["input_binding"],report["phase_contract"])
+                binding,transition=core.validate_post_binding(report["input_binding"],_bound_snapshot(report,out,core),report["phase_contract"]) if profile=="certification" else core.post_phase_binding(ROOT,report["input_binding"],report["phase_contract"])
             _append(out,report,core,"phase-start",phase=phase,binding=binding,transition=transition);_save_view(out,report,core)
         except Exception as exc:
             # Preserve a refusal without trusting malformed foreign plan identity.
@@ -250,7 +265,7 @@ def run(profile,phase,out):
             raise
         boundary=report["phase_boundary"];commands_phase=effective[:boundary] if phase=="pre" else effective[boundary:]
         for command in commands_phase:
-            problems=core.verify_snapshot(ROOT,binding)
+            problems=_verify_bound(report,out,core,binding)
             if problems:
                 _append(out,report,core,"phase-end",phase=phase,status="FAIL",reason="input drift before command: "+repr(problems));_save_view(out,report,core)
                 raise PlanValidationError("input drift before command: "+repr(problems))
@@ -263,7 +278,10 @@ def run(profile,phase,out):
             result={"schema":1,**_header(report),"phase":phase,"phase_binding_fingerprint":binding["fingerprint"],"id":command["id"],"cwd":command["cwd"],"command":command,
                     "executed":True,"seconds":round(time.monotonic()-started,3),"exit_code":code,"status":"PASS" if code==0 and not error else "FAIL"}
             if error:result["error"]=error
-            try:problems=core.verify_snapshot(ROOT,binding)
+            if profile=="certification":
+                try:result["generated_outputs"]=_output_module().capture(ROOT,report,out,command,phase,len(_receipts(out,report,core)),core,code==0 and not error)
+                except Exception as exc:result.update(status="FAIL",error=str(exc))
+            try:problems=_verify_bound(report,out,core,binding,pending=result)
             except Exception as exc:problems=["input state unavailable after operation: "+str(exc)]
             if problems:result.update(status="FAIL",input_drift=problems)
             _append(out,report,core,"command-result",phase=phase,result=result);_save_view(out,report,core)
@@ -280,7 +298,7 @@ def finish(out):
         report=_read(out/"effective-plan.json",core);_require(isinstance(report,dict),"invalid plan object")
         if report.get("profile") in (*PROFILES,"full"):
             expected=commands(report["profile"]);_validate_commands(expected)
-        _validate_plan(report,core)
+        _validate_plan(report,core,out)
     except Exception as exc:issues.append("plan validation failed: "+str(exc))
     try:original=_read(out/"execution.json",core)
     except Exception as exc:issues.append("execution report unavailable/invalid: "+str(exc))
@@ -290,7 +308,7 @@ def finish(out):
         except Exception as exc:issues.append("execution identity/completeness failed: "+str(exc))
         try:
             binding=phases.get("post",phases.get("pre",{})).get("binding",report.get("input_binding",{}))
-            issues.extend(core.verify_snapshot(ROOT,binding))
+            issues.extend(_verify_bound(report,out,core,binding))
         except Exception as exc:issues.append("final input state unavailable: "+str(exc))
     if (out/"operation.lock").exists():issues.append("operation still active or interrupted lock")
     if not expected:issues.append("empty/unapproved expected test plan")

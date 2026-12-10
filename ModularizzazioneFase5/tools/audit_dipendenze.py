@@ -103,7 +103,7 @@ def main():
             'limitations':'Relazioni euristiche: non provano API isolate né completezza. La compilazione deve mantenere l ordine attuale. Non sono test di simulazione, browser interattivo o persistenza.'}
     result=ROOT/'reports'/'audit_dipendenze.json'
     result.parent.mkdir(exist_ok=True)
-    result.write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\\n',encoding='utf-8')
+    result.write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     print('PASS build SHA',sha,'script validati',checked,'relazioni indicative',len(deps))
     print('REPORT',result.relative_to(ROOT))
 if __name__=='__main__':

@@ -21,7 +21,7 @@
       ],
       "browser": false,
       "source": "existing canonical or targeted CI",
-      "source_sha256": "2a2475df66d172d26c5ac1100c66a5fdc3e77fb94939673f09c1d00ba57bf5f5",
+      "source_sha256": "bb7e2568c5863aba7e2ce01cd64bc54040db62d5baaf1273c11da16beddbad38",
       "review_status": "source_and_workflow_reviewed"
     },
     "fase5.test_associazioni_annunci_atlante": {
