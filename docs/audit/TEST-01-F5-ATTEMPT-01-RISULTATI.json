@@ -1,0 +1,77 @@
+{
+  "status": "FAIL_CLOSED_CAMPAIGN_INCOMPLETE",
+  "checkpoint_preserved": "ada9a18ccf43b682bf1578d93722e3251a92d38b",
+  "commit": "bc98e325946df77073275be0d7f28f2700005116",
+  "tree": "dc8ff31e23fb7aa117fbace0e7304a39af05c1c8",
+  "branch": "local/test01-f5",
+  "campaigns_used": 1,
+  "campaign_limit": 1,
+  "plan_id": "7863faf9ce1444fa9fefb6f5495556c7",
+  "phase_results": {
+    "PASS": 5,
+    "FAIL": 1,
+    "SKIP": 70
+  },
+  "synthetic_targeted_checks": 22,
+  "artifact": {
+    "sha256": "97bd1395f57153a004abd92739c99c52208f0aa53d27e79174614c4af487dcfa",
+    "bytes": 3996080,
+    "parts": 286,
+    "path": "ModularizzazioneFase5/dist/MioCiv_UI01_P05_2_B3_2_A_RELOAD_01_FIX_01_CANDIDATO.html"
+  },
+  "unchanged": {
+    "runtime": true,
+    "historical_functional_tests": true,
+    "CI_OPT01": true
+  },
+  "F5-01": "DONE: checkpoint/provenance, delta identity, actual plan and freeze",
+  "F5-02": "G15 administrative resolved by attestation; mandatory source-pinned gate profile implemented and synthetic omission/drift guards PASS; actual gate completion NOT achieved",
+  "F5-03": "Conservative resolution: unknown artifact dependencies retain L4; no narrative reduced activation certified",
+  "F5-04": "Setup declarations and pins verified locally; no hosted execution, POST or legacy environment run claimed",
+  "F5-05": "FAIL: audit_dipendenze exit0 generated an untracked report; existing clean-input guard stopped PRE. Five prior commands PASS; seventy commands not reached. No retry.",
+  "F5-06": "Evidence and local bundle delivered; no definitive certification or F6 activation",
+  "failure": {
+    "command": "fase5.audit_dipendenze",
+    "process_exit": 0,
+    "receipt_status": "FAIL",
+    "reason": "working tree/index/untracked inputs not clean",
+    "path": "ModularizzazioneFase5/reports/audit_dipendenze.json",
+    "sha256": "75f87a37caaa60eb1d27900bbead378c6488344945de2af8fffa13b938f36cf1",
+    "source_lines": [
+      104,
+      105,
+      106
+    ],
+    "tracked_input_drift": false,
+    "cleanup_performed": false,
+    "runtime_defect_demonstrated": false,
+    "next_action": "Reconcile declared generated outputs with immutable input/output identity guard before evaluating any new campaign authorization; do not blanket-ignore untracked paths or alter historical functional tests."
+  },
+  "timing": {
+    "actions": [
+      {
+        "action": "plan",
+        "exit_code": 0,
+        "seconds": 2.92
+      },
+      {
+        "action": "pre",
+        "exit_code": 1,
+        "seconds": 4.528
+      },
+      {
+        "action": "finish",
+        "exit_code": 1,
+        "seconds": 1.149
+      }
+    ],
+    "net_command_seconds": 1.268,
+    "campaign_wall_seconds": 8.593,
+    "selftest_seconds": 0.202
+  },
+  "hosted_runs": [],
+  "push": false,
+  "merge": false,
+  "F6": "SUSPENDED; no activation scope certifiable from failed F5 campaign",
+  "main": "unchanged; no main write/ref update performed"
+}

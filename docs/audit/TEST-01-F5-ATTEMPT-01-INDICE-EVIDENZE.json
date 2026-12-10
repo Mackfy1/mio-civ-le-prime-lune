@@ -1,0 +1,26 @@
+{
+  "kind": "derived-essential-evidence-index-not-original-manifest",
+  "archive": {
+    "filename": "MioCiv-TEST01-F5-FINAL-SELECTOR-EVIDENZE.zip",
+    "bytes": 523784,
+    "sha256": "e2b407c77cbf656b15cce88d9a039059a1f244fa80587ec098f504bbb69e2dc5",
+    "crc": "PASS",
+    "manifest_entries_verified": 91,
+    "original_manifest_sha256": "febc1eb47dfa43541699e6fac01230251f5470011084f42acfe7b7b5cae525e9"
+  },
+  "selected_original_sha256": {
+    "resume/RISULTATI_F5_RESUME.json": "e7d5031bd3deb46eb672f9d2077ffff84bf2e53b852dfc0e55a28b9460895687",
+    "resume/RAPPORTO_FINALE.md": "a558a12d6617874abc99a09516c663cd52bc53f4e0136599140bdc2ca23a503f",
+    "resume/F5-RESUME-INCREMENTALE.bundle": "c8ec78db8d7ef96aca810d9d948cdf0a03621d208994529804205e2488b995b1",
+    "resume/DIFF_DA_CORE.patch": "9b90e5c633ccabcb315d5dc003ade8c1f3d3fc8dbce352568b627f33081d54b1",
+    "resume/FREEZE.json": "e559b10531d109407ddf487f5f584e3d68a99de0bff306734919cf8182c07491",
+    "resume/SELFTEST_F5.json": "6fcd2fe665af7f15407a591a7893299651c10745dbaf013aecc5f8bdf2dbb81a",
+    "resume/campaign/operative/effective-plan.json": "a4f15253d63ef8a8f58558034f7dac2390528ff140c1591c2ec1fb45c8f8c169",
+    "resume/campaign/operative/execution-final.json": "ef656e5786cdd94538d59f7774dcc9cd6a0d1f624dbc0c9bf1fd527a507c15b4",
+    "resume/G15_GATE_APPLICABILITA_RISOLTA.json": "2b0d8f2f93964c73b1b908814244c371758a6b2cd8be8028c91e126420b5d53a",
+    "resume/G16_RISOLUZIONE.json": "fa04ded174f2ca059f14e5ac435f168dbcaa8d787fcca534993151ef64dd9f68",
+    "resume/H01_ESITO.json": "ce0f759ead2fedc6f07b9dd55313f8a94861a618747e828e541baeff39b62a33",
+    "resume/anomalia/ModularizzazioneFase5/reports/audit_dipendenze.json": "75f87a37caaa60eb1d27900bbead378c6488344945de2af8fffa13b938f36cf1",
+    "resume/FAIL_ISOLATION.json": "ffd14499f7901aadba679d99b601696384c6d79715446767fe98951fc68a4c90"
+  }
+}
