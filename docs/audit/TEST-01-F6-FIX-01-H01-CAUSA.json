@@ -1,0 +1,19 @@
+{
+  "status": "DEMONSTRATED_HOSTED_FAILURE_NO_SPECULATIVE_RUNTIME_CHANGE",
+  "verified_parent_browser_cache": "/home/runner/.cache/ms-playwright",
+  "child_XDG_CACHE_HOME": "/home/runner/work/_temp/f6-full/outputs/xdg-cache",
+  "parent_PLAYWRIGHT_BROWSERS_PATH": null,
+  "child_PLAYWRIGHT_BROWSERS_PATH": null,
+  "requested_child_executable": "/home/runner/work/_temp/f6-full/outputs/xdg-cache/ms-playwright/chromium_headless_shell-1194/chrome-linux/headless_shell",
+  "cause": "command_environment redirects XDG_CACHE_HOME but does not bind Playwright child browser resolution to the cache validated by PRE/POST. Playwright therefore looks under the private empty output cache. Parent readiness and installation succeed; child browser startup cannot resolve the installed binary.",
+  "source": "docs/collaudi/generated-outputs.py command_environment; docs/collaudi/core-inputs.py cache_root/readiness contract remains for parent.",
+  "not_causes": [
+    "No game runtime or functional assertion executed",
+    "Not a timeout",
+    "Not a failed Playwright installation",
+    "Not an L0 activation",
+    "No evidence of change to any simulation mechanic"
+  ],
+  "future_minimal_proposal_not_applied": "Bind child PLAYWRIGHT_BROWSERS_PATH explicitly to the independently validated phase_contract.cache_root, recording and verifying that read-only browser input separately from child writable caches. Do not move browser payload into output root or broadly authorize cache files. Add a deterministic no-launch child-path resolution probe before any separately authorized hosted retry.",
+  "stop": "H01 budget1/1; no retry or further browser investigation. F07 conditional not met. Same F6 perimetro, no new macro phase proposed."
+}

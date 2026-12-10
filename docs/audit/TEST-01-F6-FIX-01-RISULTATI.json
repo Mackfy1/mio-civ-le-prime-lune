@@ -1,0 +1,53 @@
+{
+  "F01": {
+    "status": "PASS_SCOPED",
+    "proof": "Mirato external tee and artifact consumer, no log in checkout, pipefail negative fixture, hosted mirato PASS"
+  },
+  "F02": {
+    "status": "PASS_STATIC_AND_SCOPED_EXECUTION_NOT_FUNCTIONAL_CERTIFICATION",
+    "profiles": {
+      "certification": 76,
+      "full": 39,
+      "integrita": 3,
+      "ricerca03-c": 8,
+      "ricerca03-efg": 10,
+      "territorio": 4,
+      "persistenza": 6
+    },
+    "proof": "Seven exact tables; all original cwd/commands/order preserved; certification76 descriptors exactly equal. Single adapter only."
+  },
+  "F03": {
+    "status": "PARTIAL_FAIL_BROWSER_CHILD_CACHE_BINDING",
+    "proof": "Separate private output/operative/log roots and guards PASS. Qualified browser cache validated in parent is not selected by child after XDG_CACHE_HOME redirection."
+  },
+  "F04": {
+    "status": "PASS_SCOPED",
+    "proof": "Relevant11 infrastructure files only, exact fingerprints recorded. No F5 source certificate transferred to changed wrappers."
+  },
+  "F05": {
+    "status": "PASS_SCOPED",
+    "proof": "24 latest deterministic microproof oracles PASS, one additional harmless local hosted-sequence check PASS; frozen clean c5 candidate."
+  },
+  "F06": {
+    "status": "FAIL",
+    "run_id": 48627256844,
+    "run_url": "https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/48627256844",
+    "hosted_budget": "1/1 consumed",
+    "full_job": 149441242447,
+    "full": "FAIL",
+    "mirato_job": 149441243011,
+    "mirato": "PASS",
+    "workflow_count": 1,
+    "job_count": 2,
+    "retry_count": 0,
+    "browser": "one launch attempt; executable not found before native Chromium startup"
+  },
+  "F07": {
+    "status": "NOT_REACHED",
+    "reason": "Requires H01 PASS; no A01-A05 continuation or L0 qualification/activation performed."
+  },
+  "G15": "CLOSED_RATIFIED_F5_UNCHANGED",
+  "G16": "L4_CONSERVATIVE_UNCHANGED",
+  "H01": "OPEN_BLOCKING",
+  "adaptive_status": "shadow_only; execution_authorized=false; exclusion_authorized=false"
+}

@@ -1,0 +1,27 @@
+{
+  "kind": "derived-essential-evidence-index-not-original-manifest",
+  "archive": {
+    "filename": "MioCiv-TEST01-F6-FIX-01-EVIDENZE.zip",
+    "bytes": 1170949,
+    "sha256": "5257282a12aefba2d72b9599c9529786b2c8989d8b0d17fae0ef9faf4b5e1a5e",
+    "crc": "PASS",
+    "manifest_entries_verified": 755,
+    "original_manifest_bytes": 149790,
+    "original_manifest_sha256": "6bb52ed150d12b9e0ad8c1c9e11d92612a2b568f4e0aa364ac448ae435973918"
+  },
+  "selected_original_sha256": {
+    "F01_F07_RESULTS.json": "48abfaa717f738876a1e2cf72b372086bde7cf96ec9d962acd9cb9ced1927c81",
+    "H01_FAILURE_CAUSE_AND_PROPOSAL.json": "a9bd9b456f3104db45d8a2a2cb98fc3e0d708eef9b84307960982f1a1ad70438",
+    "H01_INDEPENDENT_RECEIPT_VALIDATION.json": "754548231a9bb9ccdc109114c582a3c888b702419bdaba4a26db76e2b8b5eb18",
+    "FINAL_CONSTRAINTS.json": "2fccf81ee0da8a9ddb7edeb0bc94787d505cfc5c409d79debb0218f151d439bf",
+    "F05_FROZEN_CANDIDATE_FINAL.json": "853034c0a997f92bde1798216b8e3ce07398e901b6084d270141cd8af17ca2ea",
+    "F6_FIX01_CANDIDATE.bundle": "b98155ac117e2d74846dccd4db882c7e0a4a18029fffb7d9c67efd6859c83333",
+    "F6_FIX01_DIFF.patch": "f3c0a61c65b61a10cf565978417518962ce661ac95d0545602fb5ce9ad2ca41c",
+    "RAPPORTO_FINALE.md": "f6e1359522051974b90683340c98974d5a287e712a82c9c5af3e98d5b3509c48",
+    "SEVEN_REAL_PROFILE_CONTRACTS.json": "c70e028b3e5c9426d848d74e68c61a60b64793a153f70b418fd7509af39ba1e5",
+    "TRIGGER_PREFLIGHT_ALL.json": "b8dcdf496a7b152481dc92e248183d88fc4335f750c9847909c6d62c09df10e4",
+    "hosted-full.zip": "d56311863b9f8cc88da50713227e2f29bd496be0fa425c90086bdc5c178e729b",
+    "hosted-mirato.zip": "3f9d5af8f6d2ab0ac75ae65bc9a6aa63c38046995a03f0317c4dcd642d1645c7",
+    "microproofs/results.json": "e067a034cf6d83d127d83affcc23e420df83c6d3539697bd1767442b3ccea928"
+  }
+}
