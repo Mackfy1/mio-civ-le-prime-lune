@@ -154,10 +154,36 @@ def local(out,resume=False):
  R.ROOT,R.commands=original_root,original_commands;os.environ.clear();os.environ.update(original_env)
  latest={x['id']:x for x in cases};assert all(x['status']=='PASS' for x in latest.values());print(json.dumps({'checks':len(latest),'PASS':len(latest),'historical_attempt_rows':len(cases),'game_commands':0,'browser_launches':0,'seconds':round(sum(x['seconds'] for x in cases),3)}))
 
+def hosted_checks(case,incomplete=False):
+ c=json.loads((case/'fixture.json').read_text());out=activate(c);report=json.loads((out/'effective-plan.json').read_text());results=[]
+ if incomplete:
+  f=R.finish(out);assert not f['complete_pass'];assert any('PRE/POST' in e for e in f['validation_errors']);write(case/'EXPECTED_INCOMPLETE.json',{'complete_pass':False,'artifact':f['artifact'],'status':'PASS_expected_rejection'});return
+ R._validate_plan(report,C,out)
+ foreign=Path(c['outputs'])/'undeclared-hosted-file';foreign.write_text('owned synthetic negative probe')
+ try:
+  try:R._validate_plan(report,C,out)
+  except ValueError as ex:results.append({'id':'foreign-output','status':'PASS_expected_rejection','error':str(ex)})
+  else:raise AssertionError('foreign output accepted')
+ finally:foreign.unlink()
+ live=Path(c['root'])/'input.txt';before=live.read_bytes();live.write_text('intentional synthetic drift')
+ try:
+  try:R._validate_plan(report,C,out)
+  except ValueError as ex:results.append({'id':'tracked-drift','status':'PASS_expected_rejection','error':str(ex)})
+  else:raise AssertionError('tracked drift accepted')
+ finally:live.write_bytes(before)
+ rows=R._receipts(out,report,C);_,phases,_=R._trace(report,rows,C);binding=phases['post']['binding'];lang=os.environ.get('LANG');os.environ['LANG']='F6_deliberate_drift'
+ try:assert R._verify_bound(report,out,C,binding);results.append({'id':'environment-drift','status':'PASS_expected_rejection'})
+ finally:
+  if lang is None:os.environ.pop('LANG',None)
+  else:os.environ['LANG']=lang
+ R._validate_plan(report,C,out);assert not R._verify_bound(report,out,C,binding)
+ write(case/'HOSTED_NEGATIVE_CHECKS.json',results)
+
 if __name__=='__main__':
- p=argparse.ArgumentParser();p.add_argument('action',choices=['local','static','prepare','phase']);p.add_argument('--out',required=True,type=Path);p.add_argument('--context',choices=['full','mirato'],default='full');p.add_argument('--resume',action='store_true');p.add_argument('--stage',choices=['plan','pre','post','finish']);a=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument('action',choices=['local','static','prepare','phase','incomplete','hosted-checks']);p.add_argument('--out',required=True,type=Path);p.add_argument('--context',choices=['full','mirato'],default='full');p.add_argument('--resume',action='store_true');p.add_argument('--stage',choices=['plan','pre','post','finish']);a=p.parse_args()
  if a.action=='local':local(a.out,a.resume)
  elif a.action=='static':a.out.mkdir(parents=True,exist_ok=True);static(a.out)
+ elif a.action in ('incomplete','hosted-checks'):hosted_checks(a.out,a.action=='incomplete')
  elif a.action=='prepare':
   a.out.parent.mkdir(parents=True,exist_ok=True);c=create(a.out,a.context,browser=a.context=='full');phase(c,'plan')
  else:
