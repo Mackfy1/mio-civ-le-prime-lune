@@ -1,0 +1,147 @@
+{
+  "schema": 1,
+  "algorithm": "SHA-256",
+  "scope": "All archive entries except this manifest itself",
+  "entries": [
+    {
+      "path": "README.md",
+      "bytes": 1410,
+      "sha256": "330239fb557f223152a4a8e718c97311f9089b73c41d17a85276f3fc5c023cf9"
+    },
+    {
+      "path": "BROWSER_PREREQUISITES_AND_IDENTITY.json",
+      "bytes": 3531,
+      "sha256": "2e08921b937b99f0fee370174b29d5c9aab4855861382ee960ea7222275358a7"
+    },
+    {
+      "path": "BROWSER_VERSION_PIN_BEFORE_DOWNLOAD.json",
+      "bytes": 1230,
+      "sha256": "3083eae98465b9b2a7095c8130719605fa18845b7487385b04168fcda4577baa"
+    },
+    {
+      "path": "FOUR_ORIGINAL_ARTIFACTS.json",
+      "bytes": 1522,
+      "sha256": "fdf1dfa627b2cc0bede7bc4fc6ed9b943278f27eae1ff7c158f5d9ff1fcb6a58"
+    },
+    {
+      "path": "IMMUTABLE_INPUTS_PREFLIGHT.json",
+      "bytes": 2189,
+      "sha256": "0c51d93f48c339198f04f384e12683c28f3fdc5e341645782eef94b5be8f528a"
+    },
+    {
+      "path": "LC_MINIMAL.html",
+      "bytes": 191,
+      "sha256": "127038eb0b19950fde9d41ab99b7c7b900ae360bbd2a972e9166f9a4fc5dbfae"
+    },
+    {
+      "path": "NINE_STEPS_NOT_EXECUTED.json",
+      "bytes": 6920,
+      "sha256": "e19fa0bc077bf5fbb549671e1df5402ed26ff5f96a7f40e147e3b1ddf2a33b75"
+    },
+    {
+      "path": "PACKAGE_EXCLUSIONS.json",
+      "bytes": 68154,
+      "sha256": "65e46227e9e81c98a7750699462c6c64fdd636aab9898fd74f0404928e48abf2"
+    },
+    {
+      "path": "PLAYWRIGHT_TOOLCHAIN_UNCHANGED.json",
+      "bytes": 962,
+      "sha256": "154ce427de79785bc79009f7503798ab52bd025b7bbea60357e9cca905b7f11e"
+    },
+    {
+      "path": "PREVIOUS_ARCHIVES_UNCHANGED.json",
+      "bytes": 793,
+      "sha256": "de47591b6c3758d9213ae83908b314a6dbe0cc2081bf502b4d1295de224974f1"
+    },
+    {
+      "path": "RAPPORTO_FINALE.md",
+      "bytes": 5634,
+      "sha256": "ec8900b4d103d91933b23c050af40fa8392fefe370944103be975bcdddd39fcd"
+    },
+    {
+      "path": "RESULTS_AND_RECONCILIATION.json",
+      "bytes": 1830,
+      "sha256": "9c5f641c521bd51179f56fece6bf264684743aeb7792e9add37017fff6d7d73c"
+    },
+    {
+      "path": "SECURITY_AND_STOP.json",
+      "bytes": 447,
+      "sha256": "57d1cbc671cf4263e4b06fd5cb63496cfb0b9a4f3da1e9fd37dd012ec79f8ea0"
+    },
+    {
+      "path": "SMOKE_ATTEMPT.json",
+      "bytes": 470,
+      "sha256": "165c87d4bb31cc02148923773d7efddd4d9ce1028b1aee202982eb5f0d055c6e"
+    },
+    {
+      "path": "SMOKE_RESULT.json",
+      "bytes": 2349,
+      "sha256": "df9dfe7284441ae258034cab5dac9682544636a9da305b43160827c0a1b8e33b"
+    },
+    {
+      "path": "artifacts/Modularizzazione/config/atlante.json",
+      "bytes": 3483,
+      "sha256": "fce9c5f1a7a28abd109799066222161950afc92f5140e2de469c8ad0a4ff7d89"
+    },
+    {
+      "path": "artifacts/Modularizzazione/config/gioco.json",
+      "bytes": 3775,
+      "sha256": "13867d83e6926f8a2ac2c1b57063ae62a3463bd218fdab601a32554c321c10ef"
+    },
+    {
+      "path": "artifacts/Modularizzazione/dist/MioCiv_Atlante_Modulare_CANDIDATO.html",
+      "bytes": 801247,
+      "sha256": "e804125c4896bec46f2339a1a3c8f5d692afd5f7788a3544aff39e724be32099"
+    },
+    {
+      "path": "artifacts/Modularizzazione/dist/MioCiv_Gioco_Modulare_CANDIDATO.html",
+      "bytes": 2159625,
+      "sha256": "3015f98a5c27f851154a2499adbec2e5860498fc21c230bb77fb02f4d79147bb"
+    },
+    {
+      "path": "cft-file.log",
+      "bytes": 292,
+      "sha256": "aab3f778792dbbed8cfa8983f3c4652d735250b18458cb539f3d1b67b0f32d68"
+    },
+    {
+      "path": "cft-ldd.log",
+      "bytes": 6645,
+      "sha256": "b68d0ffdbb6ce3058248d98869483a71d92dfec11b9db8309b6e2df0447df0e2"
+    },
+    {
+      "path": "cft-version.log",
+      "bytes": 42,
+      "sha256": "1ee51ec90063e32b65c6fb9bfbd01df43751a3659d7b7a2ea7096bb7934deb35"
+    },
+    {
+      "path": "cli-bin/google-chrome",
+      "bytes": 107,
+      "sha256": "05689a6b0c66d4db2822a7e2a1f79c7ef2570d8f26f18ccb8b7705d12cbfe93e"
+    },
+    {
+      "path": "fonti/TEST-01-F5-LC-CHROME-FOR-TESTING.md",
+      "bytes": 4528,
+      "sha256": "e571f62d402848a60e3d9f5df9eaf1a4e57e058014a8b867e3be78282ffe0935"
+    },
+    {
+      "path": "fonti/TEST-01-F5-LC-DIAGNOSI-CONSOLIDAMENTO.md",
+      "bytes": 3505,
+      "sha256": "943b3a1484602245fb2228c824f88025010b0d42dac68429388f873edf582620"
+    },
+    {
+      "path": "official-known-good-versions.json",
+      "bytes": 5549572,
+      "sha256": "a3c90ca0a3951d61bd0fc57e05d08313dda3f83d6e6fdbaf3081d3479a3a877a"
+    },
+    {
+      "path": "smoke-stderr.log",
+      "bytes": 356,
+      "sha256": "7e52e9b8cc856ab38db81599e384dbb0e92f43f8ab9ee56b2a0d2835d5e0c011"
+    },
+    {
+      "path": "smoke-stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}
