@@ -109,9 +109,7 @@ BROWSER_TARGET={"package":"1.56.0","manifest_sha256":"1387ec667390e31e49040aa2c8
  "revision":"1194","browserVersion":"141.0.7390.37","executables":{
  "chromium":{"sha256":"85918a9937192b78da8edb51c38a7af4920ac6bd9ba19939ecb0bb724d5a1a95","bytes":463227992},
  "headless":{"sha256":"6c82af1bb96955970f0ff50884bcbd75f200222414dc136076ada667bf4628d1","bytes":305768840}}}
-SETUP_WORKFLOWS={
- ".github/workflows/verifica-fase5-modulare.yml":"1eda22c14f4f0311b4a1528fdbaf556c4ccc501f1b9755e5a99aaab92be0e0b2",
- ".github/workflows/collaudo-mirato-miociv.yml":"65bc56e150f766727e3168357d1c707559b0190385252ad2c7d04296a7743800"}
+SETUP_WORKFLOWS={'.github/workflows/verifica-fase5-modulare.yml': 'f1308c9124bc76bf996926b4b8816662cc3b7d9d38101761f42f19d3939b2951', '.github/workflows/collaudo-mirato-miociv.yml': '287a0a881e3d68f72eb9ac3a8aad5de92c15fc1c2122656a6420d28945f277b5'}
 
 def strict_json(text):
     def pairs(items):

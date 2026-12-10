@@ -28,6 +28,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Directory isolate TEST-01
+        run: |
+          output="$RUNNER_TEMP/test01-outputs/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$GITHUB_JOB"
+          logs="$RUNNER_TEMP/test01-logs"
+          mkdir -p "$output" "$logs"
+          echo "TEST01_OUTPUT_ROOT=$output" >> "$GITHUB_ENV"
+          echo "TEST01_LOG_ROOT=$logs" >> "$GITHUB_ENV"
       - name: Prerequisiti del pianificatore TEST-01
         run: python3 -m pip install PyYAML==6.0.2
       - name: Piano operativo TEST-01 (osservativo, L4)

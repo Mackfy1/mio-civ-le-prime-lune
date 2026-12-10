@@ -42,6 +42,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Directory isolate TEST-01
+        run: |
+          output="$RUNNER_TEMP/test01-outputs/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$GITHUB_JOB"
+          logs="$RUNNER_TEMP/test01-logs"
+          mkdir -p "$output" "$logs"
+          echo "TEST01_OUTPUT_ROOT=$output" >> "$GITHUB_ENV"
+          echo "TEST01_LOG_ROOT=$logs" >> "$GITHUB_ENV"
       - name: Prerequisiti del pianificatore TEST-01
         run: python3 -m pip install PyYAML==6.0.2
       - name: Seleziona profilo consentito
@@ -80,8 +87,8 @@ jobs:
         env:
           PROFILE: ${{ steps.profilo.outputs.profile }}
         run: |
-          mkdir -p ModularizzazioneFase5/reports
-          python3 docs/collaudi/esegui-piano.py post --profile "$PROFILE" --out "$RUNNER_TEMP/test01-operative" 2>&1 | tee ModularizzazioneFase5/reports/collaudo-mirato.log
+          mkdir -p "$TEST01_LOG_ROOT"
+          python3 docs/collaudi/esegui-piano.py post --profile "$PROFILE" --out "$RUNNER_TEMP/test01-operative" 2>&1 | tee "$TEST01_LOG_ROOT/collaudo-mirato.log"
       - name: Finalizza rapporto operativo
         if: always()
         run: python3 docs/collaudi/esegui-piano.py finish --out "$RUNNER_TEMP/test01-operative"
@@ -98,7 +105,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: rapporto-collaudo-mirato
-          path: ModularizzazioneFase5/reports/collaudo-mirato.log
+          path: ${{ env.TEST01_LOG_ROOT }}/collaudo-mirato.log
           if-no-files-found: ignore
           retention-days: 3
       - name: Individua HTML verificato

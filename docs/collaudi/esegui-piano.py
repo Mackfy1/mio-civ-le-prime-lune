@@ -31,13 +31,19 @@ def git(*args):
 def write(path,data):
     path.parent.mkdir(parents=True,exist_ok=True)
     path.write_text(json.dumps(data,ensure_ascii=False,indent=2,allow_nan=False)+"\n",encoding="utf-8")
+def _redirect_commands(rows):
+    for row in rows:
+        if row["id"] in ("fase5.test_territorio_regressioni","fase5.test_migrazione01_trasferimenti","fase5.test_dev_avanzamento_ordinario_ui","fase5.test_dev_ripari_interfaccia","fase5.test_ricerca03_naturale"):
+            row["env"]={"MIOCIV_TEST_REPORT_DIR":"${RUNNER_TEMP}/reports"}
+    return rows
+
 def commands(profile):
     if profile=="certification":return module("f5_gates","f5-gates.py").commands(ROOT)
     if profile=="full":
         ref=json.loads((ROOT/"docs/collaudi/riferimento-cert.json").read_text())
         if (ROOT/ref["workflow"]).read_text()!=ref["workflow_source"]:
             raise ValueError("canonical workflow differs from reviewed reference")
-        return [{"id":x["id"],"cwd":x["cwd"],"shell":x["shell"]} for x in ref["steps"]]
+        return _redirect_commands([{"id":x["id"],"cwd":x["cwd"],"shell":x["shell"]} for x in ref["steps"]])
     result=[{"id":("reference.build_strict" if i==0 else "fase5."+Path(argv[1]).stem),"cwd":F5,"argv":argv} for i,argv in enumerate(BASE)]
     for name in PROFILES[profile]:
         result.append({"id":"fase5."+Path(name).stem,"cwd":F5,"argv":["node" if name.endswith(".cjs") else "python3","tools/"+name]})
@@ -46,7 +52,7 @@ def commands(profile):
     for row in result:
         key=(row["cwd"],tuple(row["argv"]))
         if key not in seen:seen.add(key);unique.append(row)
-    return unique
+    return _redirect_commands(unique)
 class PlanValidationError(AssertionError,ValueError):
     """Closed failure; compatible with the existing assertion/value-error guard callers."""
 
@@ -90,10 +96,9 @@ def _validate_commands(effective):
 
 def _output_module():return module("generated_outputs","generated-outputs.py")
 def _bound_snapshot(report,out,core,pending=None):
-    if report.get("profile")!="certification" or out is None:return core.snapshot(ROOT)
+    if out is None:return core.snapshot(ROOT)
     return _output_module().snapshot(ROOT,report,out,_receipts(out,report,core),core,pending)
 def _verify_bound(report,out,core,binding,pending=None):
-    if report.get("profile")!="certification":return core.verify_snapshot(ROOT,binding)
     try:
         actual=_bound_snapshot(report,out,core,pending);issues=[]
         for key in ("head","tree","files","working","environment"):
@@ -229,7 +234,7 @@ def plan(profile,base,out):
                 "shadow_level":p["proposed_level"],"fallback_required":p["fallback_required"],"full_required_before_consolidation":True,
                 "shadow_only_not_executed":sorted(selected-actual),"effective_not_proposed":sorted(actual-selected),"adaptive_exclusion_authorized":False,
                 "effective_policy":"Explicit canonical reference plus mandatory reviewed UI/legacy gates; no adaptive authorization" if profile=="certification" else "Full reference unchanged" if profile=="full" else "Existing explicit targeted profile; not a full regression or release approval","warnings":p["warnings"]}
-        if profile=="certification":report["generated_output_contract"]=_output_module().initial(ROOT,core)
+        report["generated_output_contract"]=_output_module().initial(ROOT,core,profile,effective,out)
         report["plan_fingerprint"]=_sealed(core,report,"plan_fingerprint");_immutable_write(out/"effective-plan.json",report)
         _append(out,report,core,"plan");_save_view(out,report,core)
         print("TEST01_EFFECTIVE "+json.dumps({k:v for k,v in report.items() if k not in ("effective_commands","input_binding","phase_contract")},ensure_ascii=False),flush=True)
@@ -255,7 +260,7 @@ def run(profile,phase,out):
                 _require(not problems,"blocked stale or untrusted operational plan: "+repr(problems));binding=report["input_binding"];transition={"kind":"initial"}
             else:
                 _require(phases.get("pre",{}).get("status")=="PASS","POST requires complete successful PRE")
-                binding,transition=core.validate_post_binding(report["input_binding"],_bound_snapshot(report,out,core),report["phase_contract"]) if profile=="certification" else core.post_phase_binding(ROOT,report["input_binding"],report["phase_contract"])
+                binding,transition=core.validate_post_binding(report["input_binding"],_bound_snapshot(report,out,core),report["phase_contract"])
             _append(out,report,core,"phase-start",phase=phase,binding=binding,transition=transition);_save_view(out,report,core)
         except Exception as exc:
             # Preserve a refusal without trusting malformed foreign plan identity.
@@ -269,20 +274,20 @@ def run(profile,phase,out):
             if problems:
                 _append(out,report,core,"phase-end",phase=phase,status="FAIL",reason="input drift before command: "+repr(problems));_save_view(out,report,core)
                 raise PlanValidationError("input drift before command: "+repr(problems))
-            started=time.monotonic();error=None
+            started=time.monotonic();error=None;before_outputs={}
             print("TEST01_START "+command["id"],flush=True)
             argv=command.get("argv") or ["bash","-eo","pipefail","-c",command["shell"]]
             try:
-                command_env=_output_module().command_environment(ROOT,report,command,core) if profile=="certification" else None
+                command_env=_output_module().command_environment(ROOT,report,out,command,core)
+                before_outputs=_output_module().before_command(ROOT,report,out,command,phase,core)
                 code=subprocess.run(argv,cwd=ROOT/command["cwd"],env=command_env,timeout=900).returncode
             except subprocess.TimeoutExpired:code=124;error="command timeout"
             except OSError as exc:code=127;error=str(exc)
             result={"schema":1,**_header(report),"phase":phase,"phase_binding_fingerprint":binding["fingerprint"],"id":command["id"],"cwd":command["cwd"],"command":command,
                     "executed":True,"seconds":round(time.monotonic()-started,3),"exit_code":code,"status":"PASS" if code==0 and not error else "FAIL"}
             if error:result["error"]=error
-            if profile=="certification":
-                try:result["generated_outputs"]=_output_module().capture(ROOT,report,out,command,phase,len(_receipts(out,report,core)),core,code==0 and not error)
-                except Exception as exc:result.update(status="FAIL",error=str(exc))
+            try:result["generated_outputs"]=_output_module().capture(ROOT,report,out,command,phase,len(_receipts(out,report,core)),core,code==0 and not error,before_outputs)
+            except Exception as exc:result.update(status="FAIL",error=str(exc))
             try:problems=_verify_bound(report,out,core,binding,pending=result)
             except Exception as exc:problems=["input state unavailable after operation: "+str(exc)]
             if problems:result.update(status="FAIL",input_drift=problems)

@@ -10,7 +10,7 @@
   "execution_authorized": false,
   "exclusion_authorized": false,
   "workflow_sources": {
-    ".github/workflows/verifica-fase5-modulare.yml": "1eda22c14f4f0311b4a1528fdbaf556c4ccc501f1b9755e5a99aaab92be0e0b2",
+    ".github/workflows/verifica-fase5-modulare.yml": "f1308c9124bc76bf996926b4b8816662cc3b7d9d38101761f42f19d3939b2951",
     ".github/workflows/collaudo-ui01-p01-2.yml": "615e7e84b659589d406040d14a217140e75cfe3029759d387e94ea2cab6040a5",
     ".github/workflows/verifica-rilascio-fix42.yml": "58244b3cf460e2840a78d62553a7bddc99f27678ec8609e04f25cfc24b742c70"
   },

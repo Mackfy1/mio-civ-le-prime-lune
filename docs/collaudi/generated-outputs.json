@@ -1,6 +1,6 @@
 {
-  "schema": 1,
-  "scope": "explicit certification profile only; not adaptive",
+  "schema": 2,
+  "scope": "Seven explicit profile contracts; no adaptive exclusion or certification implied",
   "outputs": [
     {
       "producer": "fase5.audit_dipendenze",
@@ -861,16 +861,6 @@
       "consumer": "immutable evidence; original consumer path retained"
     }
   ],
-  "environment_paths": [
-    "RUNNER_TEMP",
-    "TEMP",
-    "TMP",
-    "TMPDIR",
-    "MIOCIV_FP_SCREENSHOTS",
-    "XDG_CONFIG_HOME",
-    "XDG_CACHE_HOME",
-    "XDG_RUNTIME_DIR"
-  ],
   "external_persistent": {
     "lab": [
       "rapporto-riferimento.json",
@@ -888,5 +878,160 @@
     "feedback": "TMPDIR/miociv-feedback-e2e.json",
     "legacy": "RUNNER_TEMP/legacy-gates exact job clones/bin/step logs/receipts/artifact.json, with source-pinned legacy helper transfer contract"
   },
-  "ephemeral": "Python TemporaryDirectory/mkdtemp/Node os.tmpdir/Playwright contexts under dedicated TMPDIR; cleanup source-defined. Browser caches/profiles under dedicated XDG paths; installed qualified browser cache pinned separately; no test writes authorized in canonical tracked inputs."
+  "ephemeral": "Python TemporaryDirectory/mkdtemp/Node os.tmpdir/Playwright contexts under dedicated TMPDIR; cleanup source-defined. Browser caches/profiles under dedicated XDG paths; installed qualified browser cache pinned separately; no test writes authorized in canonical tracked inputs.",
+  "child_environment_paths": {
+    "TEMP": "tmp",
+    "TMP": "tmp",
+    "TMPDIR": "tmp",
+    "MIOCIV_FP_SCREENSHOTS": "screenshots",
+    "XDG_CONFIG_HOME": "xdg-config",
+    "XDG_CACHE_HOME": "xdg-cache",
+    "XDG_RUNTIME_DIR": "xdg-runtime"
+  },
+  "profiles": {
+    "certification": {
+      "commands_sha256": "c36788a978f99b01aa10f6ebffa33d084aab7fecf67491e86b00038243473b36",
+      "phase_boundary": 10,
+      "output_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67
+      ],
+      "log_files": []
+    },
+    "full": {
+      "commands_sha256": "39ae2e82b75a8513966637d6bf5f59c9c3a500c489c9236692b8f4db2acf2887",
+      "phase_boundary": 10,
+      "output_indices": [
+        0,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        26,
+        27,
+        31
+      ],
+      "log_files": []
+    },
+    "integrita": {
+      "commands_sha256": "fdff314a6a87a1a826eaa05cefca154663abfe149f9358bae95911b6c96292a5",
+      "phase_boundary": 3,
+      "output_indices": [
+        0
+      ],
+      "log_files": [
+        "collaudo-mirato.log"
+      ]
+    },
+    "ricerca03-c": {
+      "commands_sha256": "8bf60e62f7602a5b5e51bc1be127aaaf064e2314478ea11b4ef2d8bc52074136",
+      "phase_boundary": 3,
+      "output_indices": [
+        0
+      ],
+      "log_files": [
+        "collaudo-mirato.log"
+      ]
+    },
+    "ricerca03-efg": {
+      "commands_sha256": "e4fbe7ab34237df0bcaf16ff331090775db2105c4a4f0ab277e4b97d8cc338ca",
+      "phase_boundary": 3,
+      "output_indices": [
+        0,
+        31
+      ],
+      "log_files": [
+        "collaudo-mirato.log"
+      ]
+    },
+    "territorio": {
+      "commands_sha256": "08715859d6cc0fb52e5dc29cc56062d9db5b106d920a41ade308cd101bb2e505",
+      "phase_boundary": 3,
+      "output_indices": [
+        0,
+        2
+      ],
+      "log_files": [
+        "collaudo-mirato.log"
+      ]
+    },
+    "persistenza": {
+      "commands_sha256": "9d2e994ce990e890adb9489a0ae5dc49d8539bae4120265abd697ac374d2b3e9",
+      "phase_boundary": 3,
+      "output_indices": [
+        0
+      ],
+      "log_files": [
+        "collaudo-mirato.log"
+      ]
+    }
+  }
 }

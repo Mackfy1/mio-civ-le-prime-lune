@@ -14,27 +14,55 @@ def safe(root,path):
     require(target.resolve().is_relative_to(root),'path escape')
     return target
 
-def contract(root,core):
+def directory(path,label):
+    p=Path(path or '')
+    require(p.is_absolute() and p.exists() and p.is_dir(),label+' must exist and be absolute')
+    for q in (p,*p.parents):require(not q.is_symlink(),label+' symlink ancestor')
+    require(p==p.resolve(),label+' noncanonical path')
+    return p
+
+def disjoint(a,b):return not (a==b or a.is_relative_to(b) or b.is_relative_to(a))
+
+def contract(root,core,profile,commands,out):
     require(os.getenv('MIOCIV_TEST_REPORT_DIR') is None,'inherited report destination override forbidden')
-    root=Path(root);path=root/'docs/collaudi/generated-outputs.json';d=core.strict_json(path.read_text());require(d['schema']==1,'schema')
-    env={k:os.getenv(k) for k in d['environment_paths']};base=Path(env.get('RUNNER_TEMP') or '')
-    require(base.is_absolute() and base.exists() and not base.resolve().is_relative_to(root.resolve()),'dedicated external RUNNER_TEMP required')
-    require(not base.is_symlink(),'symlink evidence root')
-    for key,value in env.items():
-        p=Path(value or '');require(p.is_absolute() and p.exists() and (p==base or p.resolve().is_relative_to(base.resolve())) and not p.is_symlink(),'unbound external environment path '+key)
-    for item in d['outputs']:
+    root=Path(root).resolve();path=root/'docs/collaudi/generated-outputs.json';d=core.strict_json(path.read_text());require(d['schema']==2,'schema')
+    reviewed=d['profiles'].get(profile);require(reviewed is not None,'unreviewed profile')
+    require(core.digest(commands)==reviewed['commands_sha256'],'producer command/cwd/argv/order contract drift')
+    output=directory(os.getenv('TEST01_OUTPUT_ROOT'),'output root');logs=directory(os.getenv('TEST01_LOG_ROOT'),'log root');operative=directory(str(Path(out).absolute()),'operative root')
+    require(all(disjoint(a,b) for a,b in ((root,output),(root,logs),(root,operative),(output,logs),(output,operative),(logs,operative))),'overlapping checkout/output/operative/log roots')
+    env={'RUNNER_TEMP':str(output)}
+    for key,rel in d['child_environment_paths'].items():env[key]=str(safe(output,rel))
+    outputs=[d['outputs'][i] for i in reviewed['output_indices']]
+    for item in outputs:
         safe(root if item['scope']=='checkout' else env[item['scope']],item['path'])
         if item['scope']=='checkout':require(not core.git(root,'ls-files','--',item['path']).strip(),'declared output is a tracked input')
-    return {'definition_sha256':core.digest(path.read_bytes()),'environment':env,'definition':d}
+    require(len({(x['producer'],x['phase'],x['scope'],x['path']) for x in outputs})==len(outputs),'duplicate output occurrence')
+    positions={x['id']:i for i,x in enumerate(commands)}
+    for item in outputs:
+        require(item['producer'] in positions and item['phase']==('pre' if positions[item['producer']]<reviewed['phase_boundary'] else 'post'),'producer/phase mismatch')
+    for directory_path,dirs,files in os.walk(logs,followlinks=False):
+        require(not dirs,'unexpected log directory')
+        for name in files:
+            require(name in reviewed['log_files'],'undeclared log')
+            target=safe(logs,name);require(target.is_file() and not target.is_symlink() and target.stat().st_size<=16777216,'invalid log')
+    definition={**d,'outputs':outputs}
+    return {'definition_sha256':core.digest(path.read_bytes()),'environment':env,'definition':definition,'profile':profile,'commands_sha256':core.digest(commands),'operative_root':str(operative),'log_root':str(logs),'output_root':str(output),'parent_runner_temp':os.getenv('RUNNER_TEMP')}
+
+def report_contract(root,report,out,core):
+    return contract(root,core,report['profile'],report['effective_commands'],out)
 
 def untracked(root):
     # Deliberately includes ignored files. Ignore rules are not an output authorization.
     return {p.decode() for p in subprocess.check_output(['git','-C',str(root),'ls-files','--others','-z']).split(b'\0') if p}
 
-def initial(root,core):
-    c=contract(root,core);require(not untracked(root),'preexisting untracked/ignored output')
+def initial(root,core,profile,commands,out):
+    c=contract(root,core,profile,commands,out);require(not untracked(root),'preexisting untracked/ignored output')
+    output=Path(c['output_root']);require(not any(output.iterdir()),'output root not fresh')
+    require(not any(Path(c['log_root']).iterdir()),'log root not fresh')
     for d in c['definition']['outputs']:
         p=safe(root if d['scope']=='checkout' else c['environment'][d['scope']],d['path']);require(not p.exists(),'preexisting declared output')
+    for key,value in c['environment'].items():
+        if key!='RUNNER_TEMP':Path(value).mkdir(parents=True,exist_ok=True)
     return c
 
 def identity(path,definition,core):
@@ -49,7 +77,7 @@ def identity(path,definition,core):
     return {'sha256':core.digest(data),'bytes':len(data),'mode':stat.S_IMODE(path.stat().st_mode),'type':definition['type']}
 
 def state(root,report,out,rows,core,pending=None):
-    declared=contract(root,core);require(declared==report.get('generated_output_contract'),'contract/environment drift')
+    declared=report_contract(root,report,out,core);require(declared==report.get('generated_output_contract'),'contract/environment drift')
     outputs=declared['definition']['outputs'];latest={}
     results=[x['result'] for x in rows if x.get('kind')=='command-result']
     if pending is not None:results.append(pending)
@@ -80,7 +108,9 @@ def external_guard(contract,latest,results):
         keep=[]
         for name in dirs:
             p=Path(directory)/name
-            if str(p) in ephemeral or str(p) in legacy:continue
+            if str(p) in ephemeral or str(p) in legacy:
+                require(not p.is_symlink(),'external owned directory replaced by symlink')
+                continue
             require(not p.is_symlink(),'unexpected external directory symlink')
             keep.append(name)
         dirs[:]=keep
@@ -105,14 +135,19 @@ def snapshot(root,report,out,rows,core,pending=None):
     actual['working']=report['input_binding']['working'];actual['fingerprint']=core.digest({k:v for k,v in actual.items() if k!='fingerprint'})
     return actual
 
-def capture(root,report,out,command,phase,sequence,core,success):
-    c=contract(root,core);require(c==report['generated_output_contract'],'contract/environment drift')
+def capture(root,report,out,command,phase,sequence,core,success,before=None):
+    c=report_contract(root,report,out,core);require(c==report['generated_output_contract'],'contract/environment drift')
     captures=[]
     for d in c['definition']['outputs']:
         if d['producer']!=command['id'] or d['phase']!=phase:continue
         path=safe(root if d['scope']=='checkout' else c['environment'][d['scope']],d['path'])
         if not path.exists():
             require(not success or not d['required'],'expected output missing: '+d['path']);continue
+        previous=(before or {}).get((d['scope'],d['path']))
+        current=file_stamp(path)
+        if previous is not None and current==previous:
+            require(not success or not d['required'],'required output not freshly produced: '+d['path'])
+            continue
         info=identity(path,d,core);archive='generated/'+str(sequence)+'/'+d['scope']+'/'+d['path'];target=safe(out,archive);target.parent.mkdir(parents=True,exist_ok=True)
         with target.open('xb') as f:f.write(path.read_bytes());f.flush();os.fsync(f.fileno())
         # Preserve mode as part of identity, not merely bytes.
@@ -121,11 +156,21 @@ def capture(root,report,out,command,phase,sequence,core,success):
     return captures
 
 
-def command_environment(root,report,command,core):
-    c=contract(root,core);require(c==report['generated_output_contract'],'contract/environment drift')
+def command_environment(root,report,out,command,core):
+    c=report_contract(root,report,out,core);require(c==report['generated_output_contract'],'contract/environment drift')
     redirect=any(x.get('redirect') and x['producer']==command['id'] for x in c['definition']['outputs'])
     expected={'MIOCIV_TEST_REPORT_DIR':'${RUNNER_TEMP}/reports'} if redirect else {}
     require(command.get('env',{})==expected,'unauthorized command environment')
-    env=dict(os.environ)
+    env={**os.environ,**c['environment']}
     if redirect:env['MIOCIV_TEST_REPORT_DIR']=str(safe(c['environment']['RUNNER_TEMP'],'reports'))
     return env
+
+
+def file_stamp(path):
+    if not path.exists():return None
+    require(path.is_file() and not path.is_symlink(),'nonregular producer output')
+    s=path.stat();return [s.st_dev,s.st_ino,s.st_size,s.st_mtime_ns,s.st_ctime_ns]
+
+def before_command(root,report,out,command,phase,core):
+    c=report_contract(root,report,out,core);require(c==report['generated_output_contract'],'contract/environment drift')
+    return {(d['scope'],d['path']):file_stamp(safe(root if d['scope']=='checkout' else c['environment'][d['scope']],d['path'])) for d in c['definition']['outputs'] if d['producer']==command['id'] and d['phase']==phase}

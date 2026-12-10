@@ -7438,7 +7438,7 @@
         "compiled_candidate_signal": true,
         "python_syntax_error": null
       },
-      "source_sha256": "22b0fd603f79042a95d0886701a4b204ebab0e7dfcf7c05a4180d44c661fac33",
+      "source_sha256": "8ffb839ed075e360e618182cff45124aedbf833698a685cbecdde4afd6b336de",
       "workflow_evidence": [
         {
           "workflow": ".github/workflows/collaudo-ui01-p01-2.yml",
@@ -7476,7 +7476,7 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "b78c8d20e1edb87104d85fd0521fdfeb1da216ff241e9b82bdf6b2c2d1ed0d3f",
+      "source_sha256": "ea825f367150d2daff83962b8a1ddbf9addbba8ef318c068dfcaaf00fb81fae8",
       "static_evidence": {
         "literal_dependency_candidates": [
           "ModularizzazioneFase5/experimental/save01c1/manifest.json",
@@ -7535,7 +7535,7 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "f8a0de52b222bf2403c47661f39cfbaccac20074af21b0234434c8c215809cce",
+      "source_sha256": "81d0992e8e72656e6777609a720ba864825e7bcf0a9b4897d0b4b180e96f5883",
       "static_evidence": {
         "literal_dependency_candidates": [],
         "local_import_candidates": [
@@ -7620,7 +7620,7 @@
         "compiled_candidate_signal": true,
         "python_syntax_error": null
       },
-      "source_sha256": "964340f75c4434f473c202a0272cececb10b951ca1c35d5835df8579ee00ba0f",
+      "source_sha256": "034e1889eb1a0b2bbe92e9c93f14996ff579ce44823c747e93fcf0e1e12c0dea",
       "workflow_evidence": [
         {
           "workflow": ".github/workflows/collaudo-ui01-p01-2.yml",
@@ -7658,7 +7658,7 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "34e4478ac7f4d61c0e4078d5ae1cde742c811fd4aed8e9573c02de70bd9b299d",
+      "source_sha256": "e871a7f0d912cc0e0d1da5f64feeff27695cf6b78b259c286229624e49d59d21",
       "static_evidence": {
         "literal_dependency_candidates": [],
         "local_import_candidates": [
@@ -7724,7 +7724,7 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "b953471d5e113d2af18637f46229f52f88a86b790575dd7b16e4744acbba573c",
+      "source_sha256": "876ac25d68c29e0ee163aa66b6120d7d9ec29f798697fc76285df70678fce6b4",
       "static_evidence": {
         "literal_dependency_candidates": [
           "ModularizzazioneFase5/experimental/save01c1/manifest.json",
@@ -7784,7 +7784,7 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "f7ce036053ca0e12f0538f6df4bf1cb9cb290406fc8124699a0bf4717d680841",
+      "source_sha256": "9c3ff5cd6cab83b0f5d3a1a5b82802ac4847de9a6a4d1333b99387575ebea405",
       "static_evidence": {
         "literal_dependency_candidates": [],
         "local_import_candidates": [
@@ -7850,7 +7850,7 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "4a51c697c1e1e4a1df9bdb0f10d920ab560b95aaf79db8f724e887f6b0057a61",
+      "source_sha256": "113a9137faa4c32ead4d5a9dc1527a3aa857e3fa51339378bf4d28c9408c0a79",
       "static_evidence": {
         "literal_dependency_candidates": [
           "ModularizzazioneFase5/experimental/save01c1/manifest.json",
@@ -7911,7 +7911,7 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "7526f671d37a3dd8ddb182fff064448684c903c79fadd15fc19ea2a7674a406c",
+      "source_sha256": "9d3bad41165547fbfbf480feaf1b76e5aece9e920f035689074efa7b2abf5cdb",
       "static_evidence": {
         "literal_dependency_candidates": [],
         "local_import_candidates": [
@@ -7979,7 +7979,7 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "81bea22cb1317c8a872a45cdfc299e883c2d416723b5820d359f0d000e09350c",
+      "source_sha256": "35889d15e633fc4baf3cafc574a21b7d309faace431627c37f333e8c2de41007",
       "static_evidence": {
         "literal_dependency_candidates": [
           "ModularizzazioneFase5/experimental/save01c1/manifest.json",
@@ -8043,7 +8043,7 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "5c25b00eeb05eb5d4eb6b47f569107a5bea1762558ce7b41cf3947755fc77e6f",
+      "source_sha256": "cb03ff20ecbe4bf4ea693ca554cc00c430a9d66511a85cb9cd26ebe136816567",
       "static_evidence": {
         "literal_dependency_candidates": [],
         "local_import_candidates": [
@@ -8108,7 +8108,7 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "3603206dc34ced629b9af416186b949737505d2da6982988a61f9099fec495d1",
+      "source_sha256": "819de0877125381a01154b124371951d5b208533abc69ac740ff7899d0bb5daa",
       "static_evidence": {
         "literal_dependency_candidates": [
           "ModularizzazioneFase5/experimental/save01c1/manifest.json",
@@ -8170,7 +8170,7 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "0a3c7de2193338357da009cbab54444c918ed3aac4c51227ec93a19154fd3e6a",
+      "source_sha256": "a0ce93e8b5966ad0b299754929fca4990045ae8dced3be3d462c04b3f6e999c5",
       "static_evidence": {
         "literal_dependency_candidates": [],
         "local_import_candidates": [
@@ -8237,7 +8237,7 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "414c9e6ff50a72dd6dc4c1d7a62ca36bd96195e387388fab136129ec06c74954",
+      "source_sha256": "6e3ecb4c0f993787b59619dfdf398594b0bfd9e2829f3dc05d51f95171a3fc00",
       "static_evidence": {
         "literal_dependency_candidates": [
           "ModularizzazioneFase5/experimental/save01c1/manifest.json",
@@ -8305,7 +8305,7 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "1bce298dbf109ccaeabd1f7c46fc87c29ae0d7c82999b6e65ff211b81b9a4b88",
+      "source_sha256": "c3e1392ef4ab16488ef0424a48a0e6acae77cda6deb191ceefaae2a6f5f85943",
       "workflow_evidence": [
         {
           "workflow": ".github/workflows/collaudo-ui01-p01-2.yml",
@@ -8372,7 +8372,7 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "98abcf56bccdaf100e4335750839383e02414850494563995ab7222d8d818ae8",
+      "source_sha256": "d3da0bf5df075daf09e722a234f98c59dad7d8d6648764ba928632bb1f808465",
       "workflow_evidence": [
         {
           "workflow": ".github/workflows/collaudo-ui01-p01-2.yml",
@@ -10983,7 +10983,7 @@
           "confidence": "literal_path"
         }
       ],
-      "source_sha256": "672faeaec15ff64f8fe949b45740df5c35de655eead13e0d19a3173b2328f06d",
+      "source_sha256": "333342d8d2bbecf745af771f2baa44131cd4c5ce25a30367b3989191f6cd9a51",
       "static_evidence": {
         "literal_dependency_candidates": [
           "ModularizzazioneFase5/src/02-script.htmlpart",
@@ -11048,7 +11048,7 @@
           "confidence": "literal_path"
         }
       ],
-      "source_sha256": "43c62fabf5b5d0efa8a14da98b383eebf60c76c53eda42e24e4a5801c66d5206",
+      "source_sha256": "8e38f6a59821dd5bc72a88db060344ceb84d2bc070d1cd698ce5546482269c08",
       "static_evidence": {
         "literal_dependency_candidates": [
           "ModularizzazioneFase5/experimental/save01c1/manifest.json",
@@ -11209,7 +11209,7 @@
           "confidence": "literal_path"
         }
       ],
-      "source_sha256": "d96abc0c5c4be4f612aab993a8ca84e913e074aa9dc179a504cba8f8c62feb46",
+      "source_sha256": "186b2d31d403c94016dbde94e7868ab251124bc4d7283de21556b5d7459e4661",
       "static_evidence": {
         "literal_dependency_candidates": [
           "Modularizzazione/tools/build.py",
@@ -11302,7 +11302,7 @@
           "confidence": "literal_path"
         }
       ],
-      "source_sha256": "a5ca330b6b82b51266615bf5fec7705df3bac4ad3b6a4828cf790702d39b8509",
+      "source_sha256": "2f4c5b9f10d8aa814f1e643857be71b44c72ae1a92ab59c8be2614cce95d4b2e",
       "static_evidence": {
         "literal_dependency_candidates": [
           "ModularizzazioneFase5/src/02-script.htmlpart",
@@ -11384,7 +11384,7 @@
           "confidence": "literal_path"
         }
       ],
-      "source_sha256": "55da5aa510219aaf08703b834d3e729b8a396883d85a5b4651deb3dfb3836401",
+      "source_sha256": "56298acde05ffccb9e256ebf5ec1afd8cb543a20a170c26d4cce42151c6c6dc9",
       "static_evidence": {
         "literal_dependency_candidates": [
           "ModularizzazioneFase5/manifest.json",
@@ -12848,7 +12848,7 @@
     {
       "id": "test01.core_inputs",
       "path": "docs/collaudi/core-inputs.py",
-      "source_sha256": "97944dd395572556014f7f27ee80353a0968914d8ead9b1e652b589f8be3f2cd",
+      "source_sha256": "79b2922d3dd8adea7183fedee0e88aaa49e5c541145a8f93bac55e6410e0f066",
       "status": "local_f5_candidate_not_certified",
       "workflow_evidence": null,
       "execution_authorized": false,
@@ -12866,7 +12866,7 @@
     {
       "id": "test01.f5_gate_contract",
       "path": "docs/collaudi/f5-gates.json",
-      "source_sha256": "29a1b1410600a2050643e81dc5b7f55d1b66e43c051cd431eb7973ff565b5f45",
+      "source_sha256": "ac321f51489cb38047860e292dbae3ff2181989c9ff3f9b8dd4d433df4f68d5e",
       "status": "local_f5_candidate_not_certified",
       "workflow_evidence": null,
       "execution_authorized": false,
@@ -12875,7 +12875,7 @@
     {
       "id": "test01.generated_outputs",
       "path": "docs/collaudi/generated-outputs.py",
-      "source_sha256": "e0a897c738249e4dacb8b7371253ca36c209e5e0d4a87c8c5df0538d549d10e7",
+      "source_sha256": "ae92a091277e5b7345673b605612259607cbefa32dec8ae9db86a0425df1c874",
       "status": "resume02_local_candidate_not_certified",
       "workflow_evidence": null,
       "execution_authorized": false,
@@ -12884,8 +12884,17 @@
     {
       "id": "test01.generated_output_contract",
       "path": "docs/collaudi/generated-outputs.json",
-      "source_sha256": "03730ce1954ebe557c4a8ec8ff7478ad67f0e9b3d7cef2ba357670a1c3f6968c",
+      "source_sha256": "b6917b0e3b6b920cc4598ac86ed169eccf93128e9e2ceb5fc69d23c3c7c449d3",
       "status": "resume02_local_candidate_not_certified",
+      "workflow_evidence": null,
+      "execution_authorized": false,
+      "exclusion_authorized": false
+    },
+    {
+      "id": "test01.f6_output_checks",
+      "path": "docs/collaudi/f6-output-checks.py",
+      "source_sha256": "2b77e4e673bbb2867a39f3f7446d6efab041bdfb8b39fe3cd8be4950ade31caf",
+      "status": "F6_FIX01_infrastructure_candidate_not_certified",
       "workflow_evidence": null,
       "execution_authorized": false,
       "exclusion_authorized": false
