@@ -1,0 +1,40 @@
+{
+  "A01": {
+    "status": "PARTIAL",
+    "verified": "Base/tree/ancestry/diff, 81 original chained receipts,75PASS/1FAIL,9 supplemental receipts/source/log hashes,4 artefacts,64/64 prior ZIP entries",
+    "not_implemented": "Operative cumulative ratification contract remains unchanged; documentary anchor only."
+  },
+  "A02": {
+    "status": "BLOCKED",
+    "verified": "Three real-runner harmless fixture microproofs; workflow exact tee command reproduced; raw Git guard rejects unreceipted producer output in full. Real paths not ignored.",
+    "not_executed": "Hosted setup/install transition, hosted minimal browser and full/mirato contracts; no hosted push/run."
+  },
+  "A03": {
+    "status": "BLOCKED_SHADOW_ONLY",
+    "allowlist": [],
+    "reason": "H01 is a prerequisite. No L0 proof or activation implemented. No L1-L3 exclusions."
+  },
+  "A04": {
+    "status": "PARTIAL",
+    "verified": "Current working-input guard rejects output drift and finish cannot mark incomplete runs complete; external-log positive control completed with9 receipts.",
+    "not_executed": "New adaptive L0 plan/execution and complete F6 fail-closed case matrix; existing CORE/F3 not rerun."
+  },
+  "A05": {
+    "status": "PARTIAL_REPORT_NO_PROMOTION",
+    "reason": "Deliver partial evidence and scoped remediation proposal; F6 not complete/certified, no executable F6 commit created."
+  },
+  "G15": {
+    "status": "REUSED_CLOSED",
+    "authority": "Ratification6cc; no reopening"
+  },
+  "G16": {
+    "status": "CONSERVATIVE_L4_UNCHANGED"
+  },
+  "H01": {
+    "status": "BLOCKED",
+    "defects": [
+      "Mirato: tee creates untracked ModularizzazioneFase5/reports/collaudo-mirato.log before POST binding validation.",
+      "Full: audit producer creates untracked report after its successful process exit; runner raw guard rejects it because generated-output adapter is enabled only for certification."
+    ]
+  }
+}

@@ -1,0 +1,80 @@
+[
+  {
+    "id": "H01-control-external-log",
+    "status": "PASS",
+    "oracle": "harmless control executed completely",
+    "profile_label_only_not_real_functional_profile": "territorio",
+    "exit_codes": {
+      "plan": 0,
+      "pre": 0,
+      "post": 0,
+      "finish": 0
+    },
+    "complete_pass": true,
+    "post_marker_exists": true,
+    "validation_errors": [],
+    "fixture_head": "0f82374de8419f400096f47e7aa3e6a52d417b83",
+    "fixture_tree": "1c2f1a286960472bc7c0d46d17c2f33570622550",
+    "status_after": "",
+    "receipts": 9,
+    "seconds": 3.858,
+    "actual_game_commands": 0,
+    "browser_launches": 0
+  },
+  {
+    "id": "H01-mirato-checkout-tee",
+    "status": "PASS",
+    "oracle": "closed refusal demonstrated",
+    "profile_label_only_not_real_functional_profile": "territorio",
+    "exit_codes": {
+      "plan": 0,
+      "pre": 0,
+      "post": 1,
+      "finish": 0
+    },
+    "complete_pass": false,
+    "post_marker_exists": false,
+    "validation_errors": [
+      "plan validation failed: blocked stale or untrusted operational plan: working",
+      "executor rejected operation: blocked stale or untrusted operational plan: working",
+      "working tree/index/untracked inputs not clean",
+      "PRE/POST not both completed successfully",
+      "missing/foreign/duplicate/out-of-order command results"
+    ],
+    "fixture_head": "5c8169fb015847fe37e5e026d772e1887fac338e",
+    "fixture_tree": "1c2f1a286960472bc7c0d46d17c2f33570622550",
+    "status_after": "?? ModularizzazioneFase5/reports/collaudo-mirato.log",
+    "receipts": 7,
+    "seconds": 3.128,
+    "actual_game_commands": 0,
+    "browser_launches": 0
+  },
+  {
+    "id": "H01-full-report-output",
+    "status": "PASS",
+    "oracle": "closed refusal demonstrated",
+    "profile_label_only_not_real_functional_profile": "full",
+    "exit_codes": {
+      "plan": 0,
+      "pre": 1,
+      "post": null,
+      "finish": 0
+    },
+    "complete_pass": false,
+    "post_marker_exists": false,
+    "validation_errors": [
+      "plan validation failed: blocked stale or untrusted operational plan: working",
+      "working tree/index/untracked inputs not clean",
+      "PRE/POST not both completed successfully",
+      "missing/foreign/duplicate/out-of-order command results",
+      "failed command results"
+    ],
+    "fixture_head": "a9ed1b60beb4ad27ea256640f20a51096bb2bd26",
+    "fixture_tree": "1c2f1a286960472bc7c0d46d17c2f33570622550",
+    "status_after": "?? ModularizzazioneFase5/reports/audit_dipendenze.json",
+    "receipts": 4,
+    "seconds": 2.374,
+    "actual_game_commands": 0,
+    "browser_launches": 0
+  }
+]
