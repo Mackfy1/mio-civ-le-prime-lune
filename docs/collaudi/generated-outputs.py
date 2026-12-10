@@ -30,6 +30,11 @@ def contract(root,core,profile,commands,out):
     require(core.digest(commands)==reviewed['commands_sha256'],'producer command/cwd/argv/order contract drift')
     output=directory(os.getenv('TEST01_OUTPUT_ROOT'),'output root');logs=directory(os.getenv('TEST01_LOG_ROOT'),'log root');operative=directory(str(Path(out).absolute()),'operative root')
     require(all(disjoint(a,b) for a,b in ((root,output),(root,logs),(root,operative),(output,logs),(output,operative),(logs,operative))),'overlapping checkout/output/operative/log roots')
+    phase=core.phase_contract(root,profile,profile!='integrita')
+    if phase['requires_browser']:
+        cache=Path(phase['cache_root'])
+        require(all(disjoint(cache,p) for p in (root,output,logs,operative)),'browser input overlaps writable or checkout root')
+        core.check_browser_input(phase)
     env={'RUNNER_TEMP':str(output)}
     for key,rel in d['child_environment_paths'].items():env[key]=str(safe(output,rel))
     outputs=[d['outputs'][i] for i in reviewed['output_indices']]
@@ -46,9 +51,10 @@ def contract(root,core,profile,commands,out):
             require(name in reviewed['log_files'],'undeclared log')
             target=safe(logs,name);require(target.is_file() and not target.is_symlink() and target.stat().st_size<=16777216,'invalid log')
     definition={**d,'outputs':outputs}
-    return {'definition_sha256':core.digest(path.read_bytes()),'environment':env,'definition':definition,'profile':profile,'commands_sha256':core.digest(commands),'operative_root':str(operative),'log_root':str(logs),'output_root':str(output),'parent_runner_temp':os.getenv('RUNNER_TEMP')}
+    return {'definition_sha256':core.digest(path.read_bytes()),'environment':env,'definition':definition,'profile':profile,'commands_sha256':core.digest(commands),'operative_root':str(operative),'log_root':str(logs),'output_root':str(output),'parent_runner_temp':os.getenv('RUNNER_TEMP'),'browser_phase_fingerprint':core.digest(phase)}
 
 def report_contract(root,report,out,core):
+    require(core.phase_contract(root,report['profile'],report['effective_browser'])==report['phase_contract'],'browser/phase contract drift')
     return contract(root,core,report['profile'],report['effective_commands'],out)
 
 def untracked(root):
@@ -162,6 +168,10 @@ def command_environment(root,report,out,command,core):
     expected={'MIOCIV_TEST_REPORT_DIR':'${RUNNER_TEMP}/reports'} if redirect else {}
     require(command.get('env',{})==expected,'unauthorized command environment')
     env={**os.environ,**c['environment']}
+    if report['phase_contract']['requires_browser']:
+        phase=report['phase_contract'];position=next(i for i,row in enumerate(report['effective_commands']) if row['id']==command['id'])
+        core.check_browser_input(phase,require_ready=position>=report['phase_boundary'])
+        env['PLAYWRIGHT_BROWSERS_PATH']=phase['cache_root']
     if redirect:env['MIOCIV_TEST_REPORT_DIR']=str(safe(c['environment']['RUNNER_TEMP'],'reports'))
     return env
 

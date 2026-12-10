@@ -176,16 +176,50 @@ def base_environment_issues(env):
     if env.get("packages",{}).get("PyYAML")!="6.0.2":issues.append("PyYAML6.0.2 prerequisite missing")
     return issues
 
+def browser_path_policy(cache,required):
+    """Interpret only the already-qualified phase cache; no child-derived fallback."""
+    if not required:return {"mode":"not_used_nonbrowser"}
+    raw=os.getenv("PLAYWRIGHT_BROWSERS_PATH")
+    if raw is not None:
+        if raw in ("", "-1", "0") or not Path(raw).is_absolute():raise ValueError("unsupported qualified PLAYWRIGHT_BROWSERS_PATH setting")
+        if str(Path(raw))!=raw or Path(raw).resolve()!=Path(raw):raise ValueError("noncanonical browser path setting")
+    target=Path(cache)
+    if not target.is_absolute() or target.resolve()!=target:raise ValueError("noncanonical phase browser cache")
+    for path in (target,*target.parents):
+        if path.is_symlink():raise ValueError("browser cache symlink/alias")
+    return {"mode":"default" if raw is None else "explicit_absolute","parent_setting":raw,"child_source":"phase_contract.cache_root","access":"read-only contract, not OS-enforced isolation"}
+
+def check_browser_input(contract,require_ready=False):
+    if not contract["requires_browser"]:return None
+    cache=contract["cache_root"]
+    if browser_path_policy(cache,True)!=contract["browser_path_policy"]:raise ValueError("browser path policy drift")
+    if browser_cache_root()!=cache:raise ValueError("browser cache path drift")
+    for key,rel in {"chromium":"chromium-1194/chrome-linux/chrome","headless":"chromium_headless_shell-1194/chrome-linux/headless_shell"}.items():
+        path=Path(cache)/rel
+        for node in (path,*path.parents):
+            if node.is_symlink():raise ValueError("browser executable symlink/alias")
+        if path.exists():
+            if not path.is_file() or not os.access(path,os.X_OK):raise ValueError("browser executable not executable")
+            st=path.stat();observed=_binary_identity(str(path),st.st_dev,st.st_ino,st.st_size,st.st_mtime_ns,st.st_ctime_ns)
+            if observed!=BROWSER_TARGET["executables"][key]:raise ValueError("browser executable content identity drift: "+key)
+        elif require_ready:raise ValueError("browser executable missing: "+key)
+    if require_ready:
+        info=browser_readiness();issues=browser_identity_issues(info,cache)
+        if issues or not info.get("ready"):raise ValueError("qualified browser readiness failed: "+repr(issues))
+        return info
+    return None
+
 def phase_contract(root,profile,browser):
     path=".github/workflows/verifica-fase5-modulare.yml" if profile in ("full","certification") else ".github/workflows/collaudo-mirato-miociv.yml"
     target=Path(root)/path;actual=digest(target.read_bytes()) if target.is_file() else None
     known=actual==SETUP_WORKFLOWS[path]
+    cache=browser_cache_root();path_policy=browser_path_policy(cache,browser)
     return {"schema":1,"profile":profile,"requires_browser":browser,"workflow":path,
             "workflow_sha256":actual,"reviewed_workflow_sha256":SETUP_WORKFLOWS[path],
             "allow_setup_between_completed_pre_and_post":bool(browser and known),
             "setup_commands":["python3 -m pip install playwright==1.56.0","python3 -m playwright install --with-deps chromium"],
             "allowed_environment_paths":["packages.playwright","browser_readiness"],
-            "cache_root":browser_cache_root(),"browser_target":BROWSER_TARGET,
+            "cache_root":cache,"browser_target":BROWSER_TARGET,"browser_path_policy":path_policy,
             "trust":"Pinned workflow declaration and qualified local identities; not proof that hosted setup executed"}
 
 def validate_post_binding(pre,actual,contract):

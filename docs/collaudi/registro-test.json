@@ -12848,7 +12848,7 @@
     {
       "id": "test01.core_inputs",
       "path": "docs/collaudi/core-inputs.py",
-      "source_sha256": "79b2922d3dd8adea7183fedee0e88aaa49e5c541145a8f93bac55e6410e0f066",
+      "source_sha256": "360740aa7e409a6b2625576cf915ed878b495b398dcc4753b84de3a91d74c8b1",
       "status": "local_f5_candidate_not_certified",
       "workflow_evidence": null,
       "execution_authorized": false,
@@ -12875,7 +12875,7 @@
     {
       "id": "test01.generated_outputs",
       "path": "docs/collaudi/generated-outputs.py",
-      "source_sha256": "ae92a091277e5b7345673b605612259607cbefa32dec8ae9db86a0425df1c874",
+      "source_sha256": "ca7b3e094a8e7cb7b3a557b76dae12d3c79f2b4e13284ef42b44088e98a0b289",
       "status": "resume02_local_candidate_not_certified",
       "workflow_evidence": null,
       "execution_authorized": false,
@@ -12893,7 +12893,7 @@
     {
       "id": "test01.f6_output_checks",
       "path": "docs/collaudi/f6-output-checks.py",
-      "source_sha256": "0fe26036b93b077c202daecee9f6667527a61427f74df2557b7a35676366a74e",
+      "source_sha256": "770df08700d501f07cd530c51e021a82558c639662239bd861aaa7fc220dd478",
       "status": "F6_FIX01_infrastructure_candidate_not_certified",
       "workflow_evidence": null,
       "execution_authorized": false,

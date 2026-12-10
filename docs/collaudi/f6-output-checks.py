@@ -23,7 +23,7 @@ def static(out):
  for wf in C.SETUP_WORKFLOWS:assert C.digest((ROOT/wf).read_bytes())==C.SETUP_WORKFLOWS[wf]
  write(out/'seven-profile-contracts.json',real);return real
 
-def create(case,context='mirato',empty=False,failing=False,browser=False):
+def create(case,context='mirato',empty=False,failing=False,browser=False,minimal_target=False):
  if case.exists():
   n=2;original=case
   while case.exists():case=original.with_name(original.name+'-attempt'+str(n));n+=1
@@ -51,7 +51,10 @@ def create(case,context='mirato',empty=False,failing=False,browser=False):
   if not empty:rows.append(producer(territory));defs.append(territory)
  if failing:rows[-1]['argv']=[sys.executable,'-c','raise SystemExit(7)']
  if browser:
-  rows[-1]['argv']=[sys.executable,'-c','from playwright.sync_api import sync_playwright\nwith sync_playwright() as p:\n b=p.chromium.launch();page=b.new_page();page.set_content("<div id=probe>F6-H01</div>");assert page.locator("#probe").inner_text()=="F6-H01";b.close();print("F6_MINIMAL_DOM_PASS")']
+  browser_argv=[sys.executable,'-c','from playwright.sync_api import sync_playwright\nwith sync_playwright() as p:\n b=p.chromium.launch();page=b.new_page();page.set_content("<div id=probe>F6-H01</div>");assert page.locator("#probe").inner_text()=="F6-H01";b.close();print("F6_MINIMAL_DOM_PASS")']
+  if minimal_target:
+   rows=[noop('reference.fixture_pre_'+str(i)) for i in range(3)]+[{'id':'reference.fixture_browser','cwd':'.','argv':browser_argv}];defs=[];boundary=3
+  else:rows[-1]['argv']=browser_argv
  # Fixture contracts openly replace functional commands; production command tables are separately verified by static().
  definition=copy.deepcopy(D);definition['outputs']=defs;definition['profiles']={profile:{'commands_sha256':C.digest(rows),'phase_boundary':boundary,'output_indices':list(range(len(defs))),'log_files':['collaudo-mirato.log'] if profile not in ('full','certification') else []}}
  write(root/'docs/collaudi/generated-outputs.json',definition)
@@ -67,7 +70,12 @@ def phase(config,stage):
  out=activate(config)
  if stage=='plan':return R.plan(config['profile'],config['base'],out)
  if stage=='finish':return R.finish(out)
- return R.run(config['profile'],stage,out)
+ result=R.run(config['profile'],stage,out)
+ resolution=Path(config['root']).parent/'BROWSER_RESOLUTION.json'
+ if stage=='post' and resolution.exists():
+  recorded=json.loads(resolution.read_text());ready=C.check_browser_input(json.loads((out/'effective-plan.json').read_text())['phase_contract'],True);inventory=browser_inventory(ready['cache_root']);assert inventory==recorded['cache_inventory_before'],'qualified browser cache mutated during command'
+  write(resolution.with_name('BROWSER_AFTER_POST.json'),{'status':'PASS','cache_inventory_after':inventory,'executables':ready['executables']})
+ return result
 def tee(config,failing=False):
  case=Path(config['root']).parent;log=Path(config['logs'])/'collaudo-mirato.log'
  cmd=[sys.executable,str(Path(__file__).resolve()),'phase','--out',str(case),'--stage','post']
@@ -154,6 +162,35 @@ def local(out,resume=False):
  R.ROOT,R.commands=original_root,original_commands;os.environ.clear();os.environ.update(original_env)
  latest={x['id']:x for x in cases};assert all(x['status']=='PASS' for x in latest.values());print(json.dumps({'checks':len(latest),'PASS':len(latest),'historical_attempt_rows':len(cases),'game_commands':0,'browser_launches':0,'seconds':round(sum(x['seconds'] for x in cases),3)}))
 
+def browser_inventory(cache):
+ values={}
+ for p in sorted(Path(cache).rglob('*')):
+  st=p.lstat();values[str(p.relative_to(cache))]={'mode':st.st_mode,'size':st.st_size,'mtime_ns':st.st_mtime_ns,'ctime_ns':st.st_ctime_ns,'symlink':os.readlink(p) if p.is_symlink() else None}
+ return {'entries':len(values),'metadata_sha256':C.digest(values)}
+
+def resolve_browser(case):
+ c=json.loads((case/'fixture.json').read_text());out=activate(c);report=json.loads((out/'effective-plan.json').read_text());R._validate_plan(report,C,out)
+ contract=report['phase_contract'];assert contract['requires_browser']
+ ready=C.check_browser_input(contract,True);assert ready['ready'];cache_before=browser_inventory(contract['cache_root'])
+ # Independently validate the legitimate setup transition before any child driver runs.
+ C.validate_post_binding(report['input_binding'],R._bound_snapshot(report,out,C),contract)
+ command=report['effective_commands'][report['phase_boundary']];env=R._output_module().command_environment(R.ROOT,report,out,command,C)
+ code='from playwright.sync_api import sync_playwright;import json,sys,importlib.metadata\nwith sync_playwright() as p: print(json.dumps({"chromium":p.chromium.executable_path,"python":sys.executable,"package":importlib.metadata.version("playwright")}))'
+ api=subprocess.run([command['argv'][0] if 'argv' in command else sys.executable,'-c',code],env=env,cwd=R.ROOT,capture_output=True,text=True,check=True)
+ (case/'RESOLVER_API.log').write_text(api.stdout+api.stderr);observed=json.loads(api.stdout)
+ import importlib.metadata
+ driver=Path(importlib.metadata.distribution('playwright').locate_file('playwright/driver/package/lib/server/registry/index.js'))
+ js='const r=require('+json.dumps(str(driver))+').registry; console.log(JSON.stringify({chromium:r.findExecutable("chromium").executablePath(),headless:r.findExecutable("chromium-headless-shell").executablePath()}));'
+ registry=subprocess.run(['node','-e',js],env=env,cwd=R.ROOT,capture_output=True,text=True,check=True)
+ (case/'RESOLVER_REGISTRY.log').write_text(registry.stdout+registry.stderr);paths=json.loads(registry.stdout)
+ assert observed['package']=='1.56.0' and observed['python']==sys.executable
+ assert observed['chromium']==paths['chromium']==ready['executables']['chromium']['path']
+ assert paths['headless']==ready['executables']['headless']['path']
+ assert env['PLAYWRIGHT_BROWSERS_PATH']==contract['cache_root'] and env['XDG_CACHE_HOME']!=str(Path(contract['cache_root']).parent)
+ C.check_browser_input(contract,True);assert browser_inventory(contract['cache_root'])==cache_before,'resolver modified input cache'
+ result={'status':'PASS_NO_LAUNCH','cache_inventory_before':cache_before,'permissions':{k:Path(v['path']).stat().st_mode for k,v in ready['executables'].items()},'API':observed,'registry':paths,'registry_source_sha256':hashlib.sha256(driver.read_bytes()).hexdigest(),'qualified_input':ready,'child_PLAYWRIGHT_BROWSERS_PATH':env['PLAYWRIGHT_BROWSERS_PATH'],'child_XDG_CACHE_HOME':env['XDG_CACHE_HOME'],'launches':0,'downloads':0,'installs':0,'method':'real sync Playwright Chromium API and pinned1.56 registry executablePath; same child environment as actual runner command'}
+ write(case/'BROWSER_RESOLUTION.json',result);return result
+
 def hosted_checks(case,incomplete=False):
  c=json.loads((case/'fixture.json').read_text());out=activate(c);report=json.loads((out/'effective-plan.json').read_text());results=[]
  if incomplete:
@@ -179,13 +216,97 @@ def hosted_checks(case,incomplete=False):
  R._validate_plan(report,C,out);assert not R._verify_bound(report,out,C,binding)
  write(case/'HOSTED_NEGATIVE_CHECKS.json',results)
 
+def resume_local(out):
+ out.mkdir(exist_ok=False,parents=True);original_env=dict(os.environ);original_root,original_commands=R.ROOT,R.commands;results=[]
+ default_cache=C.browser_cache_root()
+ def check(name,call):
+  start=time.monotonic();buf=io.StringIO();row={'id':name,'status':'RUNNING'}
+  try:
+   os.environ.clear();os.environ.update(original_env)
+   with contextlib.redirect_stdout(buf):row['result']=call()
+   row['status']='PASS'
+  except BaseException as e:row.update(status='FAIL',error=str(e));raise
+  finally:
+   row['seconds']=round(time.monotonic()-start,3);(out/(name+'.log')).write_text(buf.getvalue());results.append(row);write(out/'results.json',results)
+ def positive(name,context,explicit=False,empty=False):
+  if explicit:os.environ['PLAYWRIGHT_BROWSERS_PATH']=default_cache
+  c=create(out/name,context,empty=empty,browser=False);phase(c,'plan');phase(c,'pre')
+  if not empty:resolved=resolve_browser(Path(c['root']).parent)
+  else:
+   e=activate(c);p=json.loads((e/'effective-plan.json').read_text());env=R._output_module().command_environment(R.ROOT,p,e,p['effective_commands'][0],C);assert env.get('PLAYWRIGHT_BROWSERS_PATH')==os.getenv('PLAYWRIGHT_BROWSERS_PATH');resolved={'status':'nonbrowser unchanged'}
+  phase(c,'post');f=phase(c,'finish');assert f['complete_pass'];return {'complete_pass':True,'resolver':resolved['status'],'browser_launches':0}
+ for name,ctx,explicit,empty in [('full-default','full',False,False),('mirato-explicit','mirato',True,False),('certification-compatibility','certification',False,False),('nonbrowser-unchanged','mirato',False,True)]:check(name,lambda name=name,ctx=ctx,explicit=explicit,empty=empty:positive(name,ctx,explicit,empty))
+ def invalid_setting(value):
+  c=create(out/('setting-'+str(value).replace('/','_')),'full');os.environ['PLAYWRIGHT_BROWSERS_PATH']=value
+  try:phase(c,'plan')
+  except ValueError as ex:assert 'unsupported' in str(ex);return {'expected_rejection':True,'setting':value,'error':str(ex)}
+  raise AssertionError('unsupported setting accepted')
+ for value in ['relative/path','-1','0','']:check('setting-'+(value or 'empty').replace('/','_'),lambda value=value:invalid_setting(value))
+ def missing():
+  c=create(out/'missing-cache','full');fake=Path(c['outputs']).with_name('not-yet-installed-cache');os.environ['PLAYWRIGHT_BROWSERS_PATH']=str(fake);phase(c,'plan');phase(c,'pre')
+  try:phase(c,'post')
+  except ValueError as ex:assert 'browser' in str(ex);f=phase(c,'finish');assert not f['complete_pass'];return {'pre_allowed_before_setup':True,'post_rejected':True,'error':str(ex)}
+  raise AssertionError('missing installed browser accepted')
+ check('missing-after-pre',missing)
+ def cache_negative(name,kind):
+  c=create(out/name,'full');fake=Path(c['outputs']).with_name('cache-input')
+  if kind=='overlap':fake=Path(c['outputs'])
+  elif kind=='alias':fake.symlink_to(default_cache)
+  else:
+   p=fake/'chromium-1194/chrome-linux/chrome';p.parent.mkdir(parents=True);p.write_text('mutated executable identity');p.chmod(0o644 if kind=='permission' else 0o755)
+  os.environ['PLAYWRIGHT_BROWSERS_PATH']=str(fake)
+  try:phase(c,'plan')
+  except ValueError as ex:return {'expected_rejection':True,'kind':kind,'error':str(ex)}
+  raise AssertionError('invalid cache accepted')
+ for name,kind in [('overlap-cache','overlap'),('alias-cache','alias'),('mutated-identity','identity'),('missing-execute-permission','permission')]:check(name,lambda name=name,kind=kind:cache_negative(name,kind))
+ def capture_drift():
+  c=create(out/'capture-environment-drift','full');phase(c,'plan');phase(c,'pre');e=activate(c);p=json.loads((e/'effective-plan.json').read_text());os.environ['PLAYWRIGHT_BROWSERS_PATH']=default_cache # parent default -> explicit is a declared-input drift even if same canonical cache
+  for call in [lambda:R._output_module().before_command(R.ROOT,p,e,p['effective_commands'][0],'pre',C),lambda:R._output_module().capture(R.ROOT,p,e,p['effective_commands'][0],'pre',99,C,True)]:
+   try:call()
+   except ValueError:pass
+   else:raise AssertionError('browser environment drift ignored at capture/before-command')
+  return {'both_capture_boundaries_rejected':True}
+ check('capture-environment-drift',capture_drift)
+ def nonbrowser_transition():
+  c=create(out/'nonbrowser-transition','mirato',empty=True);phase(c,'plan');phase(c,'pre');e=activate(c);p=json.loads((e/'effective-plan.json').read_text());before=p['input_binding'];after=copy.deepcopy(before);after['environment']['packages']['playwright']='different';after['fingerprint']=C.digest({k:v for k,v in after.items() if k!='fingerprint'})
+  try:C.validate_post_binding(before,after,p['phase_contract'])
+  except ValueError as ex:assert 'non-browser' in str(ex);return {'expected_rejection':True,'error':str(ex)}
+  raise AssertionError('nonbrowser setup transition accepted')
+ check('nonbrowser-transition',nonbrowser_transition)
+ def conflict():
+  c=create(out/'conflicting-contract','full');phase(c,'plan');phase(c,'pre');e=activate(c);p=json.loads((e/'effective-plan.json').read_text());p['phase_contract']['cache_root']=c['outputs']
+  try:R._output_module().command_environment(R.ROOT,p,e,p['effective_commands'][-1],C)
+  except ValueError as ex:return {'expected_rejection':True,'error':str(ex)}
+  raise AssertionError('conflicting browser pointer accepted')
+ check('conflicting-contract',conflict)
+ def negative_resolver():
+  c=create(out/'old-c5-divergence','full');phase(c,'plan');phase(c,'pre');e=activate(c);p=json.loads((e/'effective-plan.json').read_text());env=R._output_module().command_environment(R.ROOT,p,e,p['effective_commands'][-1],C);env.pop('PLAYWRIGHT_BROWSERS_PATH',None)
+  import importlib.metadata
+  driver=Path(importlib.metadata.distribution('playwright').locate_file('playwright/driver/package/lib/server/registry/index.js'));js='const r=require('+json.dumps(str(driver))+').registry;console.log(JSON.stringify({chromium:r.findExecutable("chromium").executablePath(),headless:r.findExecutable("chromium-headless-shell").executablePath()}))'
+  done=subprocess.run(['node','-e',js],env=env,capture_output=True,text=True,check=True);paths=json.loads(done.stdout);assert all(str(Path(c['outputs'])/'xdg-cache') in value and default_cache not in value for value in paths.values());return {'actual_registry_paths_without_fix':paths,'launches':0,'divergence_demonstrated':True}
+ check('old-c5-child-divergence',negative_resolver)
+ # Relevant output/receipt safeguards only, not the24-case suite.
+ def output_receipts():
+  c=create(out/'output-receipt-guards','full');phase(c,'plan');phase(c,'pre');e=activate(c);p=json.loads((e/'effective-plan.json').read_text());bad=Path(c['outputs'])/'foreign';bad.write_text('not declared')
+  try:
+   try:R._validate_plan(p,C,e)
+   except ValueError:pass
+   else:raise AssertionError('foreign output accepted')
+  finally:bad.unlink()
+  final=phase(c,'finish');assert not final['complete_pass'];return {'foreign_output_rejected':True,'incomplete_finish_false':True}
+ check('output-receipt-guards',output_receipts)
+ os.environ.clear();os.environ.update(original_env);R.ROOT,R.commands=original_root,original_commands
+ print(json.dumps({'delta_cases':len(results),'PASS':sum(x['status']=='PASS' for x in results),'seconds':round(sum(x['seconds'] for x in results),3),'browser_launches':0,'full24_replayed':False}))
+
 if __name__=='__main__':
- p=argparse.ArgumentParser();p.add_argument('action',choices=['local','static','prepare','phase','incomplete','hosted-checks']);p.add_argument('--out',required=True,type=Path);p.add_argument('--context',choices=['full','mirato'],default='full');p.add_argument('--resume',action='store_true');p.add_argument('--stage',choices=['plan','pre','post','finish']);a=p.parse_args()
- if a.action=='local':local(a.out,a.resume)
+ p=argparse.ArgumentParser();p.add_argument('action',choices=['local','static','prepare','phase','incomplete','hosted-checks','resolve-browser','resume-local']);p.add_argument('--out',required=True,type=Path);p.add_argument('--context',choices=['full','mirato'],default='full');p.add_argument('--resume',action='store_true');p.add_argument('--stage',choices=['plan','pre','post','finish']);a=p.parse_args()
+ if a.action=='resume-local':resume_local(a.out)
+ elif a.action=='local':local(a.out,a.resume)
  elif a.action=='static':a.out.mkdir(parents=True,exist_ok=True);static(a.out)
+ elif a.action=='resolve-browser':resolve_browser(a.out)
  elif a.action in ('incomplete','hosted-checks'):hosted_checks(a.out,a.action=='incomplete')
  elif a.action=='prepare':
-  a.out.parent.mkdir(parents=True,exist_ok=True);c=create(a.out,a.context,browser=a.context=='full');phase(c,'plan')
+  a.out.parent.mkdir(parents=True,exist_ok=True);c=create(a.out,a.context,browser=True,minimal_target=a.context=='mirato');phase(c,'plan')
  else:
   c=json.loads((a.out/'fixture.json').read_text());f=phase(c,a.stage)
   if a.stage=='finish':
