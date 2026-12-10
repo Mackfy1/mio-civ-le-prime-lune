@@ -1,0 +1,97 @@
+{
+  "scope": "T01-T06 only",
+  "documentCommit": "0dbc1c33f0d08ac5a5e83fa6f0786e827a3767e7",
+  "executableCommit": "99f904212dca1a9bbfcdc9bf9e254e3632cc4a91",
+  "canonicalClean": true,
+  "nativeTicks": 0,
+  "browserLaunches": 0,
+  "canonicalChanges": [],
+  "noPushMergeHosted": true,
+  "selectorActivated": false,
+  "implementationPerformed": false,
+  "certified": false,
+  "selfTests": [
+    {
+      "id": "registry",
+      "argv": [
+        "python3",
+        "docs/collaudi/analizza-registro.py",
+        "--out",
+        "/home/miocivci/miociv-ci/test01-inventory/registry"
+      ],
+      "cwd": "/home/miocivci/miociv-ci/test01-inventory-repo",
+      "exitCode": 0,
+      "seconds": 1.4172949240000037
+    },
+    {
+      "id": "C2",
+      "argv": [
+        "python3",
+        "docs/collaudi/classifica-modifiche.py",
+        "--self-test"
+      ],
+      "cwd": "/home/miocivci/miociv-ci/test01-inventory-repo",
+      "exitCode": 0,
+      "seconds": 0.2145479260000016
+    },
+    {
+      "id": "C3",
+      "argv": [
+        "python3",
+        "docs/collaudi/seleziona-test.py",
+        "--self-test"
+      ],
+      "cwd": "/home/miocivci/miociv-ci/test01-inventory-repo",
+      "exitCode": 1,
+      "seconds": 0.11430479499999535
+    },
+    {
+      "id": "C4",
+      "argv": [
+        "python3",
+        "docs/collaudi/esegui-piano.py",
+        "self-test"
+      ],
+      "cwd": "/home/miocivci/miociv-ci/test01-inventory-repo",
+      "exitCode": 0,
+      "seconds": 0.11427945700000208
+    },
+    {
+      "id": "C5",
+      "argv": [
+        "python3",
+        "docs/collaudi/valida-c5.py"
+      ],
+      "cwd": "/home/miocivci/miociv-ci/test01-inventory-repo",
+      "exitCode": 1,
+      "seconds": 0.3646879969999972
+    },
+    {
+      "id": "strict",
+      "argv": [
+        "python3",
+        "tools/build.py",
+        "--strict-release",
+        "--check"
+      ],
+      "cwd": "/home/miocivci/miociv-ci/test01-inventory-repo/ModularizzazioneFase5",
+      "exitCode": 0,
+      "seconds": 0.16423057899999804
+    }
+  ],
+  "T01_T06": {
+    "T01": "DONE inventory193/73,21EFG,profiles/gates/dependencies reconciled",
+    "T02": "DONE authorizedchecks: registryPASS,C2PASS37,C4PASS,strictPASS;C3FAILstale,C5BLOCKEDsameprerequisite;dryrunblocked;noexpectationschanged",
+    "T03": "DONE12gaprows,L0-L4,dirty/mode demonstrated in syntheticGit;notsemanticclosurecertification",
+    "T04": "DONE minimalreusableC2/C3proposal,initialL0/L1only,L2/L3fallback",
+    "T05": "DONE C4/C5gateunion,negative/positiveproposals,currentfinalregressionrequirednotexecuted",
+    "T06": "DONE deliverdiagnosis/plannotimplementation;approvalrequired"
+  },
+  "versions": {
+    "python": "3.11.18",
+    "node": "v22.24.0",
+    "pyyaml": "6.0.2",
+    "os": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39"
+  },
+  "mainUntouched": true
+}
