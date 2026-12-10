@@ -162,7 +162,7 @@ def _trace(report,rows,core):
         elif kind=="command-result":
             _require(active==phase,"result outside active phase")
             position=len(phases[phase]["results"]);_require(position<len(expected),"extra/duplicate result")
-            result=row.get("result");_require(isinstance(result,dict),"invalid result schema")
+            result=row.get("result");_require(isinstance(result,dict) and result.get("schema")==1,"invalid result schema")
             _require(result.get("command")==expected[position] and result.get("id")==expected[position]["id"] and result.get("cwd")==expected[position]["cwd"],"result command identity/order mismatch")
             _require(all(result.get(k)==v for k,v in _header(report).items()) and result.get("phase")==phase,"result head/profile/plan/phase mismatch")
             _require(result.get("phase_binding_fingerprint")==phases[phase]["binding"]["fingerprint"],"result phase binding mismatch")
@@ -507,12 +507,53 @@ def fix01_self_test(evidence=None):
                 raise AssertionError("CLI accepted empty final report")
             finally:sys.argv=previous
         observed("X04-cli-reject-empty",cli_reject_empty,lambda v:v=={"exit":1,"complete_pass":False})
+        fix01_record_self_test(baseline,output/"record-validation")
 
     finally:
         ROOT,commands,module=original_root,original_commands,original_module;core.environment=original_environment
         if temporary:temporary.cleanup()
     print("PASS FIX01 "+str(len(cases))+" synthetic cases; zero game/browser/setup",flush=True)
     return {"cases":len(cases),"status":"PASS","scope":"synthetic executor evidence; metadata setup injection, not hosted CI proof"}
+
+def fix01_record_self_test(baseline,evidence):
+    """Independent pure record validators; baseline receipts were produced by the real fixture executor."""
+    import copy
+    core=_core();baseline=Path(baseline);evidence=Path(evidence);evidence.mkdir(parents=True,exist_ok=True)
+    report=_read(baseline/"effective-plan.json",core);source=_receipts(baseline,report,core);rows=[]
+    def checked(label,call,error=None):
+        start=time.monotonic();row={"id":label}
+        try:
+            value=call()
+            _require(error is None,"invalid record accepted: "+label);row.update(status="PASS",result=value)
+        except (ValueError,AssertionError) as exc:
+            if error is None or error not in str(exc):raise
+            row.update(status="PASS",rejected=str(exc))
+        finally:
+            row["seconds"]=time.monotonic()-start;rows.append(row);write(evidence/"RECORD_VALIDATION_CASES.json",rows)
+    def positive():
+        results,phases,issues=_trace(report,source,core)
+        _require([r["id"] for r in results]==["reference.fixture_pre","reference.laboratorio_canonico_fixture_post"],"baseline IDs")
+        _require(not issues and phases["pre"]["status"]==phases["post"]["status"]=="PASS","baseline phases")
+        return {"validatedResults":2,"baseline":"real executor-produced receipts, no new command execution"}
+    checked("record-baseline",positive)
+    def mutate(fn):
+        records=copy.deepcopy(source);result=next(r["result"] for r in records if r["kind"]=="command-result");fn(result);_trace(report,records,core)
+    tests=[("record-negative-time",lambda x:x.update(seconds=-1),"time"),
+           ("record-nan-time",lambda x:x.update(seconds=float('nan')),"time"),
+           ("record-inf-time",lambda x:x.update(seconds=float('inf')),"time"),
+           ("record-bool-time",lambda x:x.update(seconds=True),"time"),
+           ("record-inner-schema",lambda x:x.update(schema=999),"schema"),
+           ("record-bool-exit",lambda x:x.update(exit_code=False),"status/exit_code"),
+           ("record-PASS-nonzero",lambda x:x.update(exit_code=1,status="PASS"),"inconsistent"),
+           ("record-FAIL-no-cause",lambda x:x.update(exit_code=0,status="FAIL"),"inconsistent"),
+           ("record-head",lambda x:x.update(head="0"*40),"head/profile/plan/phase"),
+           ("record-phase",lambda x:x.update(phase="post"),"head/profile/plan/phase"),
+           ("record-command",lambda x:x.update(cwd="foreign"),"command identity")]
+    for label,mutation,error in tests:checked(label,lambda fn=mutation:mutate(fn),error)
+    for label,text in [("json-duplicate-key",'{"a":1,"a":2}'),("json-nonfinite",'{"a":NaN}'),("json-overflow",'{"a":1e999}')]:
+        checked(label,lambda t=text:core.strict_json(t),"duplicate" if label=="json-duplicate-key" else "nonfinite")
+    print("PASS FIX01 record/schema validators "+str(len(rows))+"; no commands executed",flush=True)
+    return {"status":"PASS","cases":len(rows),"scope":"pure validators only, independently specified negative invariants"}
 
 def self_test():
     assert len(commands("integrita"))==3
