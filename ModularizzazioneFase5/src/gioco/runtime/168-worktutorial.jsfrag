@@ -398,7 +398,7 @@ const ChronicleView=(()=>{
  function groups(rows){const periods=[];for(const row of rows){const id=periodId(row);let p=periods.at(-1);if(p?.id!==id){p={id,label:row.periodLabel,rows:[]};periods.push(p);}p.rows.push(row);}const markup=p=>`<details class="memory-period"><summary>${esc(p.label)} · ${p.rows.length} ${p.rows.length===1?'racconto':'racconti'}</summary>${p.rows.map(card).join('')}</details>`;if(periods.length<=12)return periods.map(markup).join('');let html='';for(let i=0;i<periods.length;i+=12){const batch=periods.slice(i,i+12);html+=`<details class="memory-period memory-period-range"><summary>${esc(batch[0].label)} — ${esc(batch.at(-1).label)}</summary>${batch.map(markup).join('')}</details>`;}return html;}
  function showArchive(context=null){
   const memory=context||(NavigationRouter.active('memory:archive')?NavigationRouter.current.memoryContext:null)||fresh(),rows=source().archive,selected=filtered(rows,memory);
-  const body=`<section class="memory-archive"><p>Le vicende fondamentali che la comunità ha conservato. I racconti riportano luoghi e parole del loro tempo.</p><div class="memory-filters"><label>Cerca nei racconti<input type="search" class="modal-input" data-memory-filter="query" value="${esc(memory.query)}" placeholder="Titolo, racconto o luogo"></label>${options(rows,r=>[r.category,labels[r.category]||r.category],'Categoria','category')}${options(rows,r=>r.region?[r.region.id,r.region.name]:null,'Luogo ricordato','region')}${options(rows,r=>[periodId(r),r.periodLabel],'Periodo','period')}<label>Ordine<select class="modal-select" data-memory-filter="order"><option value="desc">Dai più recenti</option><option value="asc">Dalle prime albe</option></select></label><button type="button" class="btn-outline" data-memory-reset="1">Azzera i filtri</button></div><p class="option-desc" data-memory-count aria-live="polite">${selected.length} ${selected.length===1?'racconto':'racconti'}</p><div data-memory-results>${selected.length?groups(selected.slice(0,memory.limit)):'<p class="notice">Nessun racconto corrisponde ai filtri scelti.</p>'}</div>${selected.length>memory.limit?'<button type="button" class="btn-outline" data-memory-more="archive">Mostra altri 24 racconti</button>':''}</section>`;
+  const body=`<section class="memory-archive"><p>Le vicende fondamentali che la comunità ha conservato. I racconti riportano luoghi e parole del loro tempo.</p>${!rows.length?'<p class="notice">Nessun racconto fondamentale è ancora conservato.</p>':''}${window.parent.MioCivNarrativeMemoryCore.store.read(S).startedDay>1?'<p class="option-desc">La memoria disponibile inizia all’alba '+esc(String(window.parent.MioCivNarrativeMemoryCore.store.read(S).startedDay))+'; le vicende precedenti non sono ricostruite.</p>':''}<div class="memory-filters"><label>Cerca nei racconti<input type="search" class="modal-input" data-memory-filter="query" value="${esc(memory.query)}" placeholder="Titolo, racconto o luogo"></label>${options(rows,r=>[r.category,labels[r.category]||r.category],'Categoria','category')}${options(rows,r=>r.region?[r.region.id,r.region.name]:null,'Luogo ricordato','region')}${options(rows,r=>[periodId(r),r.periodLabel],'Periodo','period')}<label>Ordine<select class="modal-select" data-memory-filter="order"><option value="desc">Dai più recenti</option><option value="asc">Dalle prime albe</option></select></label><button type="button" class="btn-outline" data-memory-reset="1">Azzera i filtri</button></div><p class="option-desc" data-memory-count aria-live="polite">${selected.length} ${selected.length===1?'racconto':'racconti'}</p><div data-memory-results>${selected.length?groups(selected.slice(0,memory.limit)):(rows.length?'<p class="notice">Nessun racconto corrisponde ai filtri scelti.</p>':'')}</div>${selected.length>memory.limit?'<button type="button" class="btn-outline" data-memory-more="archive">Mostra altri 24 racconti</button>':''}</section>`;
   const route=NavigationRouter.route('memory:archive',()=>showArchive(memory));route.memoryContext=memory;
   openModal(modalShell('MEMORIA DELLA COMUNITÀ','Archivio fondamentale',body),'action',route);
   for(const field of $('modalContent').querySelectorAll('[data-memory-filter]'))field.value=memory[field.dataset.memoryFilter];
@@ -411,17 +411,18 @@ const ChronicleView=(()=>{
  document.addEventListener('click',e=>{
   const target=e.target.closest?.('[data-memory-id],[data-memory-archive],[data-memory-more],[data-memory-reset]');
   if(!target||!$('feed')?.contains(target)&&!$('modalContent')?.contains(target))return;
-  e.preventDefault();
+  e.preventDefault();e.stopPropagation();
   if(target.dataset.memoryId!==undefined)return NavigationRouter.withOrigin(()=>showRecord(target.dataset.memoryId));
   if(target.dataset.memoryArchive)return NavigationRouter.withOrigin(()=>showArchive(fresh()));
   if(target.dataset.memoryReset)return showArchive(fresh());
   if(target.dataset.memoryMore==='recent'){recentLimit+=12;renderRight();return;}
   if(target.dataset.memoryMore==='archive'&&NavigationRouter.active('memory:archive')){const context=NavigationRouter.current.memoryContext;context.limit+=24;const surface=NavigationRouter.scrollSurface(),scroll=surface?.scrollTop||0;const opened=new Set(NavigationRouter.details().filter(x=>x.node.open).map(x=>x.key));showArchive(context);for(const {node,key} of NavigationRouter.details())node.open=opened.has(key);if(surface)surface.scrollTop=scroll;}
- });
+ },true);
  document.addEventListener('change',e=>{
   const field=e.target.closest?.('[data-memory-filter]');if(!field||!$('modalContent')?.contains(field)||!NavigationRouter.active('memory:archive'))return;
+  e.stopPropagation();
   const context=NavigationRouter.current.memoryContext;context[field.dataset.memoryFilter]=field.value;context.limit=24;showArchive(context);
- });
+ },true);
  return Object.freeze({recentMarkup,showArchive,showRecord,filtered,groups,compare,count:()=>source().recent.length});
 })();
 
