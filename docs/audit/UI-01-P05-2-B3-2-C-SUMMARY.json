@@ -1,0 +1,89 @@
+{
+  "status": "RUN1_COMPLETE_PAUSED",
+  "baseCommit": "99f904212dca1a9bbfcdc9bf9e254e3632cc4a91",
+  "completedRuns": [
+    1
+  ],
+  "reports": 1,
+  "tickSamples": 2424,
+  "settledDailyStates": 2427,
+  "fixedCheckpoints": 36,
+  "crossBuildComparisons": 2,
+  "historicalBCommonChecks": 30,
+  "historicalBCommonAllEqual": true,
+  "reloads": 2,
+  "commands": 447,
+  "samples": 7197,
+  "reviewRequired": [],
+  "errors": [],
+  "campaign": {
+    "baseCommit": "99f904212dca1a9bbfcdc9bf9e254e3632cc4a91",
+    "status": "RUN1_COMPLETE_PAUSED",
+    "completedRuns": [
+      1
+    ],
+    "startedUTC": "2026-12-09T21:35:50Z",
+    "currentRun": null,
+    "scope": "Revised Run1: completed P04/P05.1 preserved, B2 authorized SKIP, B2FIX complete; no equivalence beyond371 or runs2/3",
+    "coordinatorRecordedStatus": {
+      "baseCommit": "99f904212dca1a9bbfcdc9bf9e254e3632cc4a91",
+      "status": "RUNNING",
+      "completedRuns": [],
+      "startedUTC": "2026-12-09T21:35:50Z",
+      "currentRun": 1
+    }
+  },
+  "expectedComplete": {
+    "ticks": 2424,
+    "dailyStates": 2427,
+    "fixedCheckpoints": 36,
+    "crossBuildComparisons": 2,
+    "sameBuildReplayChecks": 0,
+    "reloads": 2
+  },
+  "performance": "Descriptive WSL-only, all outliers retained; no direct timing comparison to hosted hardware",
+  "B2": {
+    "status": "SKIP_AUTHORIZED",
+    "lastSettledDay": 148,
+    "settledStates": 139,
+    "completedTicksObserved": 138,
+    "equivalenceBeyond371": "NOT_VERIFIED"
+  },
+  "buildCosts": [
+    {
+      "run": 1,
+      "build": "P04",
+      "seconds": 3154.140134634,
+      "lastDay": 818
+    },
+    {
+      "run": 1,
+      "build": "P05.1",
+      "seconds": 3156.8633958939995,
+      "lastDay": 818
+    },
+    {
+      "run": 1,
+      "build": "B2FIX",
+      "seconds": 3415.4963547260004,
+      "lastDay": 818
+    }
+  ],
+  "activeAuthorizedBuildSeconds": 9726.499885254001,
+  "clockReserve": {
+    "scope": "B2FIX continuation process",
+    "utcStart": "2026-12-09T23:22:35Z",
+    "utcEnd": "2026-12-10T00:14:40Z",
+    "utcElapsedSeconds": 3125.0,
+    "perfCounterElapsedSeconds": 3416.797138607999,
+    "differenceSeconds": 291.79713860799893,
+    "finding": "Observed discrepancy between monotonic elapsed and UTC markers; cause not determined; preserve both, no time correction/outlier removal or performance certification",
+    "windowsLinuxUTCCheck": "At final inspection Windows 00:15:32.752 UTC, Linux 00:15:28 UTC; read-only, no clock adjustment performed."
+  },
+  "authorizedScope": [
+    "P04",
+    "P05.1",
+    "B2FIX"
+  ],
+  "threeRunReplay": "NOT_RUN_BY_USER"
+}
