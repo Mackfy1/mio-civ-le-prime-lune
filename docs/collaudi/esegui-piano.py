@@ -140,6 +140,39 @@ def finish(out):
     result["net_seconds"]=round(sum(x.get("seconds",0) for x in result["results"]),3)
     write(out/"execution-final.json",result)
     print("TEST01_FINAL "+json.dumps({"complete_pass":result["complete_pass"],"net_seconds":result["net_seconds"],"count":len(result["results"])}),flush=True)
+def core_self_test():
+    """Exercise the real executor gates with harmless synthetic commands, never game tests."""
+    global ROOT,commands
+    import tempfile
+    core=module("test01_core","core-inputs.py");original_root,original_commands=ROOT,commands
+    with core.fixture_repository() as root, tempfile.TemporaryDirectory(prefix="test01-operation-evidence-") as temp:
+        out=Path(temp);helper=root/"helper.py";helper.write_text("value=1\n")
+        core.git(root,"add",".");core.git(root,"commit","-qm","synthetic executor input");base=core.git(root,"rev-parse","HEAD").decode().strip()
+        rows=[{"id":"reference.synthetic_pre","cwd":".","argv":[sys.executable,"-c","from pathlib import Path;Path("+repr(str(out/"executed"))+").write_text('one')"]},
+              {"id":"reference.laboratorio_canonico_synthetic_post","cwd":".","argv":[sys.executable,"-c","from pathlib import Path;Path("+repr(str(helper))+").write_text('changed by synthetic operation')"]}]
+        ROOT=root;commands=lambda profile:rows
+        try:
+            plan("full",base,out);stored=json.loads((out/"effective-plan.json").read_text())
+            altered=json.loads(json.dumps(stored));altered["effective_commands"]=[];write(out/"effective-plan.json",altered)
+            try:run("full","pre",out)
+            except AssertionError:pass
+            else:raise AssertionError("tampered execution list accepted")
+            assert not (out/"executed").exists();print("PASS F2-06 executor rejects altered command list before operation")
+            write(out/"effective-plan.json",stored);helper.write_text("dirty before use\n")
+            try:run("full","pre",out)
+            except ValueError as exc:assert "blocked stale" in str(exc)
+            else:raise AssertionError("stale helper executed")
+            assert not (out/"executed").exists();helper.write_text("value=1\n");print("PASS F2-01 executor rejects stale helper before operation")
+            run("full","pre",out);assert (out/"executed").read_text()=="one";print("PASS CORE executor valid bounded synthetic command")
+            try:run("full","post",out)
+            except ValueError as exc:assert "input drift during command" in str(exc)
+            else:raise AssertionError("input drift during operation accepted")
+            records=json.loads((out/"execution.json").read_text())["results"]
+            assert [x["status"] for x in records]==["PASS","FAIL"] and records[1]["input_drift"]
+            print("PASS F2-04 executor records drift during operation and stops")
+        finally:ROOT,commands=original_root,original_commands
+    return {"checks":4,"scope":"real executor, synthetic temp Git and harmless Python only, zero game commands"}
+
 def self_test():
     assert len(commands("integrita"))==3
     # Seven explicit targeted checks plus the three integrity commands.
@@ -159,6 +192,7 @@ def self_test():
     assert any(x["id"]=="fase5.test_ricerca03_efg_p2" for x in full)
     assert any(x["id"]=="fase5.test_cronologia_sintetica_dev" for x in full)
     print("PASS C.4 effective profile contracts; no game tests executed")
+    core_self_test()
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("action",choices=("plan","pre","post","finish","self-test"))
