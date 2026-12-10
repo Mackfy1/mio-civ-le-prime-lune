@@ -69,7 +69,7 @@ def fixture_checks():
        "selection_authorized":False,"requires_full_regression":False,
        "changes":[{"path":CAT,"old_path":CAT,"status":"M","category":"narrativa","level":1,
                    "fields":[f"technologies/technologies/{i}/researchIntro"],"requires_build_check":True}]}
-    plan=P.plan(c,P.load(P.REG),P.load(P.POL),ROOT)
+    plan=P.plan(c,P.load(P.REG),P.load(P.POL)) # closed in-memory classification fixture, not current execution eligibility
     assert not plan["execution_authorized"] and not plan["exclusion_authorized"]
     assert not plan["fallback_required"],plan["warnings"]
     return results,plan

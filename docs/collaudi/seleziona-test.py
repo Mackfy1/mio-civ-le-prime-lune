@@ -2,6 +2,10 @@
 """TEST-01C.3 shadow planner: registry + classifier, no game test execution."""
 import argparse
 import hashlib
+import importlib.util
+def core_module():
+    spec=importlib.util.spec_from_file_location("test01_core",Path(__file__).with_name("core-inputs.py"))
+    value=importlib.util.module_from_spec(spec);spec.loader.exec_module(value);return value
 import json
 import re
 from collections import defaultdict
@@ -39,7 +43,9 @@ def validate(reg, pol, root=None):
         if c["cwd"]+"/"+c["argv"][1]!=e["path"]: raise ValueError("path mismatch "+ident)
         if not isinstance(c["browser"],bool): raise ValueError("browser unknown "+ident)
         if c.get("source_sha256")!=e.get("source_sha256"): raise ValueError("registry/policy hash mismatch "+ident)
-        if root is not None and not (root/e["path"]).is_file(): raise ValueError("missing source "+ident)
+        if root is not None:
+            if not (root/e["path"]).is_file():raise ValueError("missing source "+ident)
+            if hashlib.sha256((root/e["path"]).read_bytes()).hexdigest()!=c["source_sha256"]:raise ValueError("stale source evidence "+ident)
     workflows={e["path"] for e in reg["workflows"]}
     if not set(pol["fallback_workflows"])<=workflows: raise ValueError("missing fallback workflow")
     return entries
@@ -53,6 +59,34 @@ def plan(classification, reg, pol, root=None):
     entries=validate(reg,pol,root)
     reasons=defaultdict(set); warnings=[]; groups=set()
     level=classification["level"]
+    core=core_module();binding=None;gates=None
+    if classification.get("unresolved_dependencies"):warnings.append("unknown dynamic/transitive dependency")
+    override=classification.get("requested_floor",0)
+    if type(override) is not int or override not in range(5):raise ValueError("invalid upward override")
+    level=max(level,override)
+    if classification.get("release"):level=4
+    if root is not None:
+        try:
+            binding=core.snapshot(root)
+            if not binding["working"]["clean"]:warnings.append("dirty input binding")
+            if classification.get("head")!=binding["head"]:warnings.append("classification head differs from current input")
+            core.accepted_base(root,classification.get("base"),binding["head"])
+            spec=importlib.util.spec_from_file_location("test01_reclassify",Path(__file__).with_name("classifica-modifiche.py"))
+            classifier=importlib.util.module_from_spec(spec);spec.loader.exec_module(classifier)
+            actual=classifier.report(root,classification.get("requested_base",classification.get("base")),binding["head"],
+                mode=classification.get("mode","cumulative"),floor=override,release=bool(classification.get("release")),certified_base=classification.get("mode")=="push")
+            for key in ("base","head","changes","level","requires_full_regression"):
+                if classification.get(key)!=actual.get(key):warnings.append("untrusted/incomplete external classification: "+key)
+
+            gates=core.gate_inventory(root)
+            expected=pol.get("gate_contract",{}).get("workflows",{})
+            actual={x["path"]:x["sha256"] for x in gates["workflows"]}
+            if not expected or expected!=actual:warnings.append("mandatory gate inventory missing/stale/unknown")
+            if level==1:
+                # Current semantic certification is intentionally NOT inferred from lexical field names.
+                warnings.append("current narrow semantic dependency coverage not certified")
+        except (ValueError,TypeError,KeyError,OSError) as exc:warnings.append("input/base/gate binding unavailable: "+str(exc))
+        except Exception as exc:warnings.append("input binding uncertain: "+type(exc).__name__+": "+str(exc))
     changes=classification.get("changes",[])
     if not isinstance(level,int) or level not in range(5): raise ValueError("invalid level")
     if classification.get("selection_authorized") is not False: raise ValueError("unexpected upstream authorization")
@@ -117,7 +151,9 @@ def plan(classification, reg, pol, root=None):
     for ident,e in sorted(entries.items()):
         if ident not in reasons:
             excluded.append({"id":ident,"reason":"outside proposed scope; not authorized to skip" if level else "no game source change proposed; existing gate unchanged","status":"not_selected_in_shadow"})
-    return {"schema":1,"base":classification.get("base"),"head":classification.get("head"),"classified_level":level,
+    return {"schema":2,"input_binding":binding,"gate_binding":gates,
+        "dependency_binding_scope":"all tracked files conservatively, including helpers/manifests/workflows; environment pinned; no semantic exclusion proof",
+        "base":classification.get("base"),"head":classification.get("head"),"classified_level":level,
         "proposed_level":4 if fallback else level,"proposed_groups":sorted(closure(groups,pol)),
         "proposed_tests":selected,"not_selected":excluded,"warnings":sorted(set(warnings)),
         "proposed_browser":any(x["command"] is None or x["command"]["browser"] for x in selected),
@@ -175,7 +211,32 @@ def self_test(reg,pol):
     try: validate(reg,p)
     except ValueError: n+=1
     else: raise AssertionError("missing group accepted")
-    print("PASS C.3",n,"planning assertions")
+    print("PASS C.3 historical",n,"planning assertions")
+    core=core_module()
+    with core.fixture_repository() as root:
+        files={"helper.py":"helper=1\n",".github/workflows/fixture.yml":"name: fixture\non: workflow_dispatch\njobs: {}\n","indirect.json":"{\"synthetic\":true}\n"}
+        for path,text in files.items():
+            target=root/path;target.parent.mkdir(parents=True,exist_ok=True);target.write_text(text)
+        core.git(root,"add",".");core.git(root,"commit","-qm","synthetic binding base");bound=core.snapshot(root)
+        target=root/"helper.py";target.write_text("helper=2\n");check("F2-01 helper drift","input drift: files" in core.verify_snapshot(root,bound),True);target.write_text(files["helper.py"])
+        target=root/".github/workflows/fixture.yml";target.write_text(files[".github/workflows/fixture.yml"]+"# change\n");check("F2-02 workflow drift","input drift: files" in core.verify_snapshot(root,bound),True);target.write_text(files[".github/workflows/fixture.yml"])
+        import os
+        before=os.environ.get("PYTHONHASHSEED");os.environ["PYTHONHASHSEED"]="12345"
+        try:check("F2-03 environment drift","input drift: environment" in core.verify_snapshot(root,bound),True)
+        finally:
+            if before is None:os.environ.pop("PYTHONHASHSEED",None)
+            else:os.environ["PYTHONHASHSEED"]=before
+        target=root/"indirect.json";target.write_text("{\"synthetic\":false}\n");check("F2-04 indirect dependency drift","input drift: files" in core.verify_snapshot(root,bound),True);target.write_text(files["indirect.json"])
+    check("F2-05 unknown dynamic dependency",plan(c(0,[],unresolved_dependencies=["computed access"]),reg,pol)["fallback_required"],True)
+    stale=copy.deepcopy(pol);stale["commands"][pol["baseline"][0]]["source_sha256"]="0"*64
+    try:validate(reg,stale)
+    except ValueError:n+=1
+    else:raise AssertionError("F2-06 stale command metadata accepted")
+    print("PASS F2-06 stale command metadata")
+    print("PASS F2-07 unresolved base reuses historical missing-base assertion")
+    check("F2-08 upward and release",all(plan(case,reg,pol)["proposed_level"]==4 for case in [c(0,[],requested_floor=4),c(0,[],release=True)]),True)
+    print("PASS F2 8 mapped cases (7 additions,1 historical reuse); C.3 total",n)
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--classification",type=Path)

@@ -47,6 +47,10 @@ def commands(profile):
 def plan(profile,base,out):
     head=git("rev-parse","HEAD")
     effective=commands(profile)
+    core=module("test01_core","core-inputs.py")
+    bound=core.snapshot(ROOT)
+    if not bound["working"]["clean"]:raise ValueError("operation plan requires clean tracked/index/untracked inputs")
+    gates=core.gate_inventory(ROOT)
     try:
         C=module("classify","classifica-modifiche.py")
         P=module("select","seleziona-test.py")
@@ -61,7 +65,7 @@ def plan(profile,base,out):
     selected={x["id"] for x in p["proposed_tests"]}
     actual={x["id"] for x in effective}
     browser=profile!="integrita"
-    report={"schema":1,"head":head,"requested_base":base,"resolved_base":c.get("base"),
+    report={"schema":2,"input_binding":bound,"gate_fingerprint":gates["fingerprint"],"head":head,"requested_base":base,"resolved_base":c.get("base"),
             "profile":profile,"effective_commands":effective,"effective_browser":browser,
             "shadow_level":p["proposed_level"],"fallback_required":p["fallback_required"],
             "full_required_before_consolidation":True,
@@ -88,6 +92,10 @@ def run(profile,phase,out):
     assert report["adaptive_exclusion_authorized"] is False
     effective=commands(profile)
     assert report["effective_commands"]==effective
+    core=module("test01_core","core-inputs.py")
+    issues=core.verify_snapshot(ROOT,report.get("input_binding",{}))
+    if core.gate_inventory(ROOT)["fingerprint"]!=report.get("gate_fingerprint"):issues.append("gate contract drift")
+    if issues:raise ValueError("blocked stale or untrusted operational plan: "+repr(issues))
     if profile=="full":
         boundary=next(i for i,c in enumerate(effective) if c["id"].startswith("reference.laboratorio_canonico"))
     else:boundary=len(BASE)
@@ -101,6 +109,8 @@ def run(profile,phase,out):
         assert all(x["status"]=="PASS" for x in old["results"])
     else:assert not old["results"]
     for row in rows:
+        issues=core.verify_snapshot(ROOT,report["input_binding"])
+        if issues:raise ValueError("input drift before command: "+repr(issues))
         t=time.monotonic()
         argv=row.get("argv") or ["bash","-eo","pipefail","-c",row["shell"]]
         print("TEST01_START "+row["id"],flush=True)
@@ -108,8 +118,12 @@ def run(profile,phase,out):
             code=subprocess.run(argv,cwd=ROOT/row["cwd"],timeout=900).returncode
         except subprocess.TimeoutExpired:code=124
         result={"id":row["id"],"cwd":row["cwd"],"seconds":round(time.monotonic()-t,3),"exit_code":code,"status":"PASS" if code==0 else "FAIL"}
+        issues=core.verify_snapshot(ROOT,report["input_binding"])
+        if issues:
+            result.update(status="FAIL",input_drift=issues)
         old["results"].append(result);write(path,old)
         print("TEST01_RESULT "+json.dumps(result),flush=True)
+        if issues:raise ValueError("input drift during command: "+repr(issues))
         if code:raise SystemExit(code if code>0 else 1)
 def finish(out):
     ep=out/"effective-plan.json"

@@ -6,6 +6,10 @@ import json
 import re
 import subprocess
 import tempfile
+import importlib.util
+def _core():
+    spec=importlib.util.spec_from_file_location("test01_core",Path(__file__).with_name("core-inputs.py"))
+    value=importlib.util.module_from_spec(spec);spec.loader.exec_module(value);return value
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -173,8 +177,8 @@ def classify(path, status, old, new, paired_source=False):
     if path.startswith("Strumenti/LaboratorioRicerca/"):
         return decision(3,"laboratorio","modello o strumenti tecnologici",path,changed_lines(old,new))
     return decision(4,"incerta","percorso non classificato",path)
-def report(root, base, head, *, mode="cumulative", floor=0, release=False, certified_base=False):
-    result={"schema":1,"mode":mode,"requested_base":base,"requested_head":head,
+def report(root, base, head, *, mode="cumulative", floor=0, release=False, certified_base=False, base_evidence=None):
+    result={"schema":2,"requested_floor":floor,"release":release,"mode":mode,"requested_base":base,"requested_head":head,
             "base":None,"head":None,"changes":[],"warnings":[],"selection_authorized":False,
             "requires_full_regression":True,"level":4}
     try:
@@ -185,6 +189,10 @@ def report(root, base, head, *, mode="cumulative", floor=0, release=False, certi
         elif mode=="push" and not certified_base:
             raise ValueError("push base not certified; use cumulative mode")
         result["base"]=b
+        core=_core(); working=core.clean(root)
+        if not working["clean"]:raise ValueError("dirty tracked/index/untracked inputs: "+repr(working["status"]))
+        result["base_binding"]=core.accepted_base(root,b,h,base_evidence)
+        result["head_tree"]=git(root,"rev-parse",h+"^{tree}").decode().strip()
         git(root,"merge-base","--is-ancestor",b,h)
         changes=parse_names(git(root,"diff","--name-status","-z","-M","-C",b,h,"--"))
         paired=any(p.startswith(F5+"src/") and st in ("M","A") for st,_,p in changes)
@@ -197,18 +205,30 @@ def report(root, base, head, *, mode="cumulative", floor=0, release=False, certi
                         old=new=None
                 except (UnicodeError,subprocess.CalledProcessError):
                     pass
+            old_mode,new_mode=core.mode(root,b,p),core.mode(root,h,q)
             item=classify(q,st,old,new,paired)
+            if old_mode!=new_mode or old_mode not in ("100644","100755") or new_mode not in ("100644","100755"):
+                item=decision(4,"strutturale","Git mode/type change or unsupported object type",q)
+            item.update(old_mode=old_mode,new_mode=new_mode)
             result["changes"].append({"status":st,"old_path":p,"path":q,**item})
+        if any(c.get("requires_build_check") for c in result["changes"]):
+            result["derived_integrity"]=core.derived_check(root)
+            if not result["derived_integrity"]["ok"]:raise ValueError("derived source/manifest/output not verified by strict compiler")
         result["level"]=max([floor,4 if release else 0]+[c["level"] for c in result["changes"]])
         result["requires_full_regression"]=result["level"]==4
         if release: result["warnings"].append("consolidamento: L4 obbligatorio")
-    except (ValueError,UnicodeError,subprocess.CalledProcessError,OSError) as exc:
+    except (ValueError,TypeError,KeyError,UnicodeError,subprocess.CalledProcessError,OSError) as exc:
+        result.update(level=4,requires_full_regression=True)
         result["warnings"].append("fallback L4: "+str(exc))
     result["areas"]=sorted({a for c in result["changes"] for a in c["areas"]})
     result["requires_build_check"]=result["level"]==4 or any(c.get("requires_build_check") for c in result["changes"]) or any(c["path"].startswith(F5) for c in result["changes"])
     return result
 def self_test():
     count=0
+    core=_core()
+    def fixture_report(root,base,head,**kw):
+        proof=core.fixture_acceptance(root,resolve(root,base)) if base!="missing" else None
+        return report(root,base,head,base_evidence=proof,**kw)
     def check(label, actual, expected):
         nonlocal count
         assert actual==expected,(label,actual,expected)
@@ -251,19 +271,37 @@ def self_test():
         first=resolve(root,"HEAD")
         (root/"docs/guide.md").write_text("b");git(root,"commit","-qam","docs")
         second=resolve(root,"HEAD")
-        check("real docs diff",report(root,first,second)["level"],0)
-        check("no diff",report(root,second,second)["level"],0)
-        check("floor",report(root,first,second,floor=3)["level"],3)
-        check("release",report(root,first,second,release=True)["level"],4)
-        check("missing base",report(root,"missing",second)["level"],4)
-        check("uncertified push",report(root,first,second,mode="push")["level"],4)
-        check("certified push",report(root,first,second,mode="push",certified_base=True)["level"],0)
+        check("real docs diff",fixture_report(root,first,second)["level"],0)
+        check("no diff",fixture_report(root,second,second)["level"],0)
+        check("floor",fixture_report(root,first,second,floor=3)["level"],3)
+        check("release",fixture_report(root,first,second,release=True)["level"],4)
+        check("missing base",fixture_report(root,"missing",second)["level"],4)
+        check("uncertified push",fixture_report(root,first,second,mode="push")["level"],4)
+        check("certified push",fixture_report(root,first,second,mode="push",certified_base=True)["level"],0)
         (root/"unknown.bin").write_bytes(b"\0x");git(root,"add",".");git(root,"commit","-qm","mixed")
-        check("mixed maximum",report(root,first,"HEAD")["level"],4)
+        check("mixed maximum",fixture_report(root,first,"HEAD")["level"],4)
         git(root,"mv","docs/guide.md","docs/new.md");git(root,"commit","-qm","rename")
-        check("actual rename",report(root,"HEAD^","HEAD")["changes"][0]["status"],"R100")
-        check("dry run",report(root,first,"HEAD")["selection_authorized"],False)
-    print("PASS C.2",count,"classification assertions")
+        check("actual rename",fixture_report(root,"HEAD^","HEAD")["changes"][0]["status"],"R100")
+        check("dry run",fixture_report(root,first,"HEAD")["selection_authorized"],False)
+    print("PASS C.2 historical",count,"classification assertions")
+    assert count==37
+    with core.fixture_repository() as root:
+        (root/"docs").mkdir();doc=root/"docs/guide.md";doc.write_text("accepted\n")
+        git(root,"add",".");git(root,"commit","-qm","base");base=resolve(root,"HEAD");proof=core.fixture_acceptance(root,base)
+        def guarded(**kw):return report(root,base,"HEAD",base_evidence=proof,**kw)
+        doc.write_text("dirty\n");check("F1-01 dirty tracked",guarded()["level"],4);doc.write_text("accepted\n")
+        unknown=root/"untracked.js";unknown.write_text("synthetic");check("F1-02 relevant untracked",guarded()["level"],4);unknown.unlink()
+        doc.write_text("index\n");git(root,"add","docs/guide.md");check("F1-03 index mismatch",guarded()["level"],4);git(root,"restore","--staged","docs/guide.md");doc.write_text("accepted\n")
+        doc.chmod(0o755);git(root,"add","docs/guide.md");git(root,"commit","-qm","mode only");check("F1-04 raw mode",guarded()["level"],4)
+        doc.unlink();doc.symlink_to("missing-target");git(root,"add","docs/guide.md");git(root,"commit","-qm","type change");check("F1-05 symlink type",guarded()["level"],4)
+        check("F1-06 unvalidated cumulative base",report(root,base,"HEAD")["level"],4)
+        stale={**proof,"base_tree":"0"*40};check("F1-07 stale base/tree",report(root,base,"HEAD",base_evidence=stale)["level"],4)
+        doc.unlink();doc.write_text("accepted\n");doc.chmod(0o644);src=root/"ModularizzazioneFase5/src";dist=root/"ModularizzazioneFase5/dist";src.mkdir(parents=True);dist.mkdir();(src/"x.jsfrag").write_text("render(1)");(dist/"x.html").write_text("old")
+        git(root,"add",".");git(root,"commit","-qm","synthetic generated base");base=resolve(root,"HEAD");proof=core.fixture_acceptance(root,base)
+        (src/"x.jsfrag").write_text("render(2)");(dist/"x.html").write_text("inconsistent output");git(root,"commit","-qam","incoherent derived output")
+        check("F1-08 derived integrity",guarded()["level"],4)
+    print("PASS F1 8 input-integrity cases; C.2 total",count)
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--base",default="origin/main");p.add_argument("--head",default="HEAD")

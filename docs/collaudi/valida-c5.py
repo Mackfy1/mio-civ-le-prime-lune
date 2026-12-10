@@ -56,6 +56,15 @@ def main():
     R.self_test()
     cases,proposal=N.fixture_checks()
     assert not proposal["exclusion_authorized"] and not proposal["execution_authorized"]
+    # Independently validate the real checkout; historical fixture success never authorizes its reduction.
+    head=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
+    base="99f904212dca1a9bbfcdc9bf9e254e3632cc4a91"
+    actual_classification=C.report(ROOT,base,head)
+    actual_plan=P.plan(actual_classification,P.load(P.REG),P.load(P.POL),ROOT)
+    assert actual_plan["fallback_required"] and actual_plan["proposed_level"]==4
+    assert not actual_plan["execution_authorized"] and not actual_plan["exclusion_authorized"]
+    assert actual_plan["input_binding"]["working"]["clean"]
+    print("PASS CORE actual input binding, complete gate inventory, shadow fallback L4",flush=True)
     original=json.loads((ROOT/"docs/collaudi/evidenze/45971732140.json").read_text())
     recovery=json.loads((ROOT/"docs/collaudi/evidenze/recuperi-45971732140.json").read_text())
     assert original["conclusion"]=="failure" and sum(r["status"]=="PASS" for s in original["scenarios"] for r in s["results"])==79

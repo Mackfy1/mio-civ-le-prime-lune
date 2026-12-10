@@ -3319,8 +3319,17 @@
           "confidence": "literal_path"
         }
       ],
-      "source_sha256": "0d2678d4e4b673a8ddc700cf8eefe9b00128e217e19194d9376959f731f0bb45",
-      "browser_requirement": "unknown_requires_review"
+      "source_sha256": "c5003145fb4cb0a0d38f16b088b28574fbc80af800fc4d8af838c51a6bb28512",
+      "browser_requirement": "unknown_requires_review",
+      "fingerprint_provenance": {
+        "kind": "current_source_fingerprint_not_new_execution_evidence",
+        "source_commit": "b3a067899eee60a4c5af0baf1fd6a235f9e7d6b8",
+        "source_blob": "69512188b9207aae5ec7cba4f75ad33a987f5ac8",
+        "prior_registry_sha256": "0d2678d4e4b673a8ddc700cf8eefe9b00128e217e19194d9376959f731f0bb45",
+        "prior_policy_sha256": "1a0d7819a7214a9e06b5dcfa656d4e59a834cbd2913f08a2c77a97e46d154e87",
+        "source_bytes": 34131,
+        "review": "exact historical provenance invalidation assertion addition; no test executed or changed in CORE"
+      }
     },
     {
       "id": "fase5.test_feedback_conservazione",
@@ -12816,5 +12825,16 @@
     ],
     "report": "docs/collaudi/UI-01-P03-5.md",
     "main_promoted": false
-  }
+  },
+  "infrastructure_helpers": [
+    {
+      "id": "test01.core_inputs",
+      "path": "docs/collaudi/core-inputs.py",
+      "source_sha256": "b02abf6a6e1a09878db6a80534c5380de51d5243e42231280c0d45470eecbaec",
+      "status": "local_core_candidate_not_certified",
+      "workflow_evidence": null,
+      "execution_authorized": false,
+      "exclusion_authorized": false
+    }
+  ]
 }
