@@ -52,6 +52,8 @@ def create(case,context='mirato',empty=False,failing=False,browser=False,minimal
  if failing:rows[-1]['argv']=[sys.executable,'-c','raise SystemExit(7)']
  if browser:
   browser_argv=[sys.executable,'-c','from playwright.sync_api import sync_playwright\nwith sync_playwright() as p:\n b=p.chromium.launch();page=b.new_page();page.set_content("<div id=probe>F6-H01</div>");assert page.locator("#probe").inner_text()=="F6-H01";b.close();print("F6_MINIMAL_DOM_PASS")']
+  dom=case/'cache-evidence'/'dom-result.json';dom.parent.mkdir(parents=True,exist_ok=True)
+  browser_argv[2]=browser_argv[2].replace('b.close();print(', 'b.close();import json;from pathlib import Path;f=Path('+repr(str(dom))+').open("x");json.dump({"status":"PASS","marker":"F6-H01","context":'+repr(context)+'},f);f.close();print(')
   if minimal_target:
    rows=[noop('reference.fixture_pre_'+str(i)) for i in range(3)]+[{'id':'reference.fixture_browser','cwd':'.','argv':browser_argv}];defs=[];boundary=3
   else:rows[-1]['argv']=browser_argv
@@ -70,12 +72,10 @@ def phase(config,stage):
  out=activate(config)
  if stage=='plan':return R.plan(config['profile'],config['base'],out)
  if stage=='finish':return R.finish(out)
- result=R.run(config['profile'],stage,out)
- resolution=Path(config['root']).parent/'BROWSER_RESOLUTION.json'
- if stage=='post' and resolution.exists():
-  recorded=json.loads(resolution.read_text());ready=C.check_browser_input(json.loads((out/'effective-plan.json').read_text())['phase_contract'],True);inventory=browser_inventory(ready['cache_root']);assert inventory==recorded['cache_inventory_before'],'qualified browser cache mutated during command'
-  write(resolution.with_name('BROWSER_AFTER_POST.json'),{'status':'PASS','cache_inventory_after':inventory,'executables':ready['executables']})
- return result
+ if stage=='post' and config.get('browser_probe'):
+  return watch_cache(Path(config['root']).parent,'post',lambda:R.run(config['profile'],stage,out))
+ return R.run(config['profile'],stage,out)
+
 def tee(config,failing=False):
  case=Path(config['root']).parent;log=Path(config['logs'])/'collaudo-mirato.log'
  cmd=[sys.executable,str(Path(__file__).resolve()),'phase','--out',str(case),'--stage','post']
@@ -163,15 +163,12 @@ def local(out,resume=False):
  latest={x['id']:x for x in cases};assert all(x['status']=='PASS' for x in latest.values());print(json.dumps({'checks':len(latest),'PASS':len(latest),'historical_attempt_rows':len(cases),'game_commands':0,'browser_launches':0,'seconds':round(sum(x['seconds'] for x in cases),3)}))
 
 def browser_inventory(cache):
- values={}
- for p in sorted(Path(cache).rglob('*')):
-  st=p.lstat();values[str(p.relative_to(cache))]={'mode':st.st_mode,'size':st.st_size,'mtime_ns':st.st_mtime_ns,'ctime_ns':st.st_ctime_ns,'symlink':os.readlink(p) if p.is_symlink() else None}
- return {'entries':len(values),'metadata_sha256':C.digest(values)}
+ return cache_inventory(Path(cache))
 
-def resolve_browser(case):
+def resolve_browser(case,inventory_before=None):
  c=json.loads((case/'fixture.json').read_text());out=activate(c);report=json.loads((out/'effective-plan.json').read_text());R._validate_plan(report,C,out)
  contract=report['phase_contract'];assert contract['requires_browser']
- ready=C.check_browser_input(contract,True);assert ready['ready'];cache_before=browser_inventory(contract['cache_root'])
+ ready=C.check_browser_input(contract,True);assert ready['ready'];cache_before=inventory_before if inventory_before is not None else browser_inventory(contract['cache_root'])
  # Independently validate the legitimate setup transition before any child driver runs.
  C.validate_post_binding(report['input_binding'],R._bound_snapshot(report,out,C),contract)
  command=report['effective_commands'][report['phase_boundary']];env=R._output_module().command_environment(R.ROOT,report,out,command,C)
@@ -187,9 +184,9 @@ def resolve_browser(case):
  assert observed['chromium']==paths['chromium']==ready['executables']['chromium']['path']
  assert paths['headless']==ready['executables']['headless']['path']
  assert env['PLAYWRIGHT_BROWSERS_PATH']==contract['cache_root'] and env['XDG_CACHE_HOME']!=str(Path(contract['cache_root']).parent)
- C.check_browser_input(contract,True);assert browser_inventory(contract['cache_root'])==cache_before,'resolver modified input cache'
+ C.check_browser_input(contract,True)
  result={'status':'PASS_NO_LAUNCH','cache_inventory_before':cache_before,'permissions':{k:Path(v['path']).stat().st_mode for k,v in ready['executables'].items()},'API':observed,'registry':paths,'registry_source_sha256':hashlib.sha256(driver.read_bytes()).hexdigest(),'qualified_input':ready,'child_PLAYWRIGHT_BROWSERS_PATH':env['PLAYWRIGHT_BROWSERS_PATH'],'child_XDG_CACHE_HOME':env['XDG_CACHE_HOME'],'launches':0,'downloads':0,'installs':0,'method':'real sync Playwright Chromium API and pinned1.56 registry executablePath; same child environment as actual runner command'}
- write(case/'BROWSER_RESOLUTION.json',result);return result
+ cache_write(case/'BROWSER_RESOLUTION.json',result);return result
 
 def hosted_checks(case,incomplete=False):
  c=json.loads((case/'fixture.json').read_text());out=activate(c);report=json.loads((out/'effective-plan.json').read_text());results=[]
@@ -298,12 +295,191 @@ def resume_local(out):
  os.environ.clear();os.environ.update(original_env);R.ROOT,R.commands=original_root,original_commands
  print(json.dumps({'delta_cases':len(results),'PASS':sum(x['status']=='PASS' for x in results),'seconds':round(sum(x['seconds'] for x in results),3),'browser_launches':0,'full24_replayed':False}))
 
+# C01-C05: cache evidence lives beside (never inside) output/cache/receipt roots.
+PINNED_SOURCES={
+ 'lib/server/registry/index.js':'e97061f231b28f6cedcb795e0e24dd40d2f7e55453e19d61cff59e53532204cd',
+ 'lib/cli/program.js':'fde515cd25deece60ad39d2924773528b5b15c3a9804d0264f36ceeddc8dfcaf',
+ 'lib/server/browserType.js':'79a831a557bf2a96d2d5315e8a0acb1ae206dc3b59d7ff45157514adfc00329d'}
+
+def cache_write(path,value):
+ import uuid
+ path=Path(path);path.parent.mkdir(parents=True,exist_ok=True)
+ temporary=path.with_name(path.name+'.tmp-'+uuid.uuid4().hex)
+ try:
+  with temporary.open('x') as f:
+   f.write(json.dumps(value,ensure_ascii=False,indent=2,allow_nan=False)+'\n');f.flush();os.fsync(f.fileno())
+  os.link(temporary,path) # Atomic create without overwriting existing evidence.
+ finally:
+  if temporary.exists():temporary.unlink()
+
+def regular_digest(path,expected):
+ import stat
+ fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW)
+ try:
+  before=os.fstat(fd)
+  def signature(st):return (st.st_dev,st.st_ino,st.st_mode,st.st_size,st.st_mtime_ns,st.st_ctime_ns)
+  if not stat.S_ISREG(before.st_mode) or signature(before)!=signature(expected):raise ValueError('file changed before open')
+  digest=hashlib.sha256();total=0
+  while True:
+   block=os.read(fd,1024*1024)
+   if not block:break
+   digest.update(block);total+=len(block)
+  if total!=before.st_size or signature(os.fstat(fd))!=signature(before):raise ValueError('incomplete or changing file read')
+  return digest.hexdigest()
+ finally:os.close(fd)
+
+def cache_inventory(root,allow_absent=False):
+ import stat
+ root=Path(root);values={};errors=[]
+ def visit(p,key):
+  try:
+   st=p.lstat();kind='file' if stat.S_ISREG(st.st_mode) else 'directory' if stat.S_ISDIR(st.st_mode) else 'symlink' if stat.S_ISLNK(st.st_mode) else 'unsupported'
+   row={'type':kind,'mode':st.st_mode,'size':st.st_size,'mtime_ns':st.st_mtime_ns,'ctime_ns':st.st_ctime_ns,'symlink':os.readlink(p) if kind=='symlink' else None,'sha256':None};values[key]=row
+   if kind=='file':row['sha256']=regular_digest(p,st)
+   elif kind=='directory':
+    with os.scandir(p) as scan:children=sorted(scan,key=lambda item:item.name)
+    for child in children:visit(p/child.name,child.name if key=='.' else key+'/'+child.name)
+    end=p.lstat()
+    if (st.st_mode,st.st_size,st.st_mtime_ns,st.st_ctime_ns)!=(end.st_mode,end.st_size,end.st_mtime_ns,end.st_ctime_ns):raise ValueError('directory changed during inventory')
+   elif kind!='symlink':raise ValueError('unsupported file type')
+  except (OSError,ValueError) as ex:errors.append({'path':key,'error':str(ex)})
+ missing=not root.exists() and not root.is_symlink()
+ if missing:
+  if not allow_absent:errors.append({'path':'.','error':'cache root missing'})
+ else:
+  visit(root,'.')
+  if values.get('.',{}).get('type')!='directory':errors.append({'path':'.','error':'root not a regular directory; not followed'})
+ return {'schema':2,'root':str(root),'entries':len(values),'map':values,'metadata_sha256':C.digest(values),'complete':not errors,'errors':errors,'absent_before_declared_setup':missing and allow_absent}
+
+def cache_delta(before,after):
+ a,b=before['map'],after['map'];added={k:b[k] for k in b.keys()-a.keys()};removed={k:a[k] for k in a.keys()-b.keys()};changed={}
+ for key in a.keys()&b.keys():
+  delta={f:{'before':a[key].get(f),'after':b[key].get(f)} for f in set(a[key])|set(b[key]) if a[key].get(f)!=b[key].get(f)}
+  if delta:changed[key]=delta
+ return {'added':added,'removed':removed,'changed':changed,'root_changed':before['root']!=after['root'],'acquisition_errors':before['errors']+after['errors'],'identical':before['complete'] and after['complete'] and before['root']==after['root'] and not added and not removed and not changed}
+
+def cache_snapshot(case,label,allow_absent=False):
+ c=json.loads((case/'fixture.json').read_text());out=activate(c);report=json.loads((out/'effective-plan.json').read_text());phase=report['phase_contract'];inventory=cache_inventory(Path(phase['cache_root']),allow_absent)
+ info={'plan_id':report['plan_id'],'plan_fingerprint':report['plan_fingerprint'],'fixture_head':report['head'],'fixture_tree':report['tree'],'profile':report['profile'],'phase_contract_sha256':C.digest(phase),'source_commit':git(ROOT,'rev-parse','HEAD')}
+ try:ready=C.browser_readiness()
+ except Exception as ex:ready={'ready':False,'error':str(ex)}
+ snapshot={'identity':info,'stage':label,'inventory':inventory,'executables':ready}
+ cache_write(case/'cache-evidence'/(label+'.json'),snapshot);return snapshot
+
+def watch_cache(case,stage,operation):
+ before=cache_snapshot(case,stage+'-before');failure=None;value=None;baseline=None;setup=None
+ try:
+  baseline=C.strict_json((case/'cache-evidence/setup-after.json').read_text());setup=C.strict_json((case/'cache-evidence/setup-validation.json').read_text())
+  if setup['status']!='PASS' or baseline['identity']!=before['identity'] or not cache_delta(baseline['inventory'],before['inventory'])['identical']:raise ValueError('setup/freeze prerequisite missing, failed or drifted before operation')
+  value=operation(before['inventory']) if stage=='no-launch' else operation()
+ except BaseException as ex:failure={'type':type(ex).__name__,'error':str(ex)}
+ finally:
+  after=cache_snapshot(case,stage+'-after');delta=cache_delta(before['inventory'],after['inventory'])
+  from_freeze_before=cache_delta(baseline['inventory'],before['inventory']) if baseline else {'identical':False,'error':'freeze unavailable'}
+  from_freeze_after=cache_delta(baseline['inventory'],after['inventory']) if baseline else {'identical':False,'error':'freeze unavailable'}
+  valid=not failure and setup is not None and setup['status']=='PASS' and delta['identical'] and from_freeze_before['identical'] and from_freeze_after['identical']
+  result={'status':'PASS' if valid else 'FAIL','identity':before['identity'],'operation_error':failure,'delta':delta,'freeze_to_before':from_freeze_before,'freeze_to_after':from_freeze_after}
+  cache_write(case/'cache-evidence'/(stage+'-comparison.json'),result)
+ if not valid:raise AssertionError('cache '+stage+' failed; full after map and analytical deltas preserved')
+ return value
+
+def native_setup(case):
+ # This operation can write official validation markers and is never permitted locally.
+ if os.getenv('GITHUB_ACTIONS')!='true' or os.getenv('TEST01_NATIVE_SETUP_ALLOWED')!='hosted_C02':raise ValueError('native setup validation allowed only in explicitly authorized hosted setup')
+ c=json.loads((case/'fixture.json').read_text());out=activate(c);report=json.loads((out/'effective-plan.json').read_text());phase=report['phase_contract'];C.check_browser_input(phase,True)
+ import importlib.metadata
+ package=Path(importlib.metadata.distribution('playwright').locate_file('playwright/driver/package'));sources={}
+ if importlib.metadata.version('playwright')!='1.56.0' or os.getenv('PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS'):raise ValueError('unqualified package or forbidden dependency validation override')
+ for rel,expected in PINNED_SOURCES.items():
+  path=package/rel;actual=hashlib.sha256(path.read_bytes()).hexdigest()
+  if actual!=expected:raise ValueError('pinned native source drift: '+rel)
+  sources[rel]={'path':str(path),'sha256':actual}
+ before=cache_snapshot(case,'setup-before');error=None;records=[]
+ pre_install=C.strict_json((case/'cache-evidence/pre-install.json').read_text())
+ cache_write(case/'cache-evidence/install-comparison.json',{'status':'PASS' if before['inventory']['complete'] and pre_install['inventory']['complete'] else 'FAIL','identity':before['identity'],'delta':cache_delta(pre_install['inventory'],before['inventory']),'scope':'Declared pinned pip/Playwright install --with-deps, before readonly freeze; all differences recorded, binary identities independently required.'})
+ try:
+  env=R._output_module().command_environment(R.ROOT,report,out,report['effective_commands'][0],C)
+  js='''const registry=require(REGISTRY).registry;const fs=require('fs');const path=require('path');
+(async()=>{for(const name of ['chromium','chromium-headless-shell']){const executable=registry.findExecutable(name);if(!executable)throw Error('missing registry executable '+name);await executable._validateHostRequirements('python');await registry.validateHostRequirementsForExecutablesIfNeeded([executable],'python');console.log(JSON.stringify({name,directory:executable.directory,executable:executable.executablePath(),nativeValidation:'PASS',marker:path.join(executable.directory,'DEPENDENCIES_VALIDATED'),mechanism:'official pinned native validation plus official conditional validation cache'}));}})().catch(e=>{console.error(e);process.exitCode=1;});'''
+  js=js.replace('REGISTRY',json.dumps(str(package/'lib/server/registry/index.js')))
+  completed=subprocess.run(['node','-e',js],env=env,cwd=R.ROOT,capture_output=True,text=True)
+  cache_write(case/'cache-evidence/native-command.json',{'exit_code':completed.returncode,'stdout':completed.stdout,'stderr':completed.stderr,'sources':sources,'setup_original':['python3 -m pip install playwright==1.56.0','python3 -m playwright install --with-deps chromium'],'no_browser_launch':True,'no_marker_written_by_harness':True})
+  records=[json.loads(line) for line in completed.stdout.splitlines() if line.startswith('{')]
+  if completed.returncode or [x['name'] for x in records]!=['chromium','chromium-headless-shell']:raise ValueError('native dependency validation failed or incomplete')
+  C.check_browser_input(phase,True)
+ except BaseException as ex:error={'type':type(ex).__name__,'error':str(ex)}
+ finally:
+  after=cache_snapshot(case,'setup-after');delta=cache_delta(before['inventory'],after['inventory']);attribution=setup_changes(delta,after['inventory'],records)
+  valid=not error and before['inventory']['complete'] and after['inventory']['complete'] and attribution['valid']
+  cache_write(case/'cache-evidence/setup-validation.json',{'status':'PASS' if valid else 'FAIL','identity':before['identity'],'error':error,'native_records':records,'sources':sources,'delta':delta,'attribution':attribution,'freeze_source':'setup-after.json if and only if this result PASS'})
+ if not valid:raise AssertionError('setup native validation/attribution failed; maps and deltas preserved')
+
+def setup_changes(delta,after,records):
+ # Only exact directories returned by the qualified pinned registry may receive its documented writeFile(empty) marker.
+ root=Path(after['root']);markers={}
+ try:
+  if {x['name'] for x in records}!={'chromium','chromium-headless-shell'} or len(records)!=2:raise ValueError('qualified native executable set missing')
+  for record in records:
+   if record['nativeValidation']!='PASS':raise ValueError('native validation not successful')
+   key='chromium' if record['name']=='chromium' else 'headless';executable=Path(record['executable']);directory=Path(record['directory'])
+   expected_component=('chromium-' if key=='chromium' else 'chromium_headless_shell-')+C.BROWSER_TARGET['revision']
+   if directory!=root/expected_component or executable.parent.parent!=directory or Path(record['marker'])!=directory/'DEPENDENCIES_VALIDATED':raise ValueError('native marker/executable directory not qualified')
+   executable_row=after['map'][str(executable.relative_to(root))]
+   if executable_row['sha256']!=C.BROWSER_TARGET['executables'][key]['sha256'] or executable_row['size']!=C.BROWSER_TARGET['executables'][key]['bytes']:raise ValueError('native executable identity mismatch')
+   marker=Path(record['marker']);relative=str(marker.relative_to(root));parent=str(marker.parent.relative_to(root));row=after['map'][relative]
+   if row['type']!='file' or row['size']!=0 or row['sha256']!=hashlib.sha256(b'').hexdigest():raise ValueError('official validation marker absent or not empty regular file')
+   markers[relative]=parent
+  if len(markers)!=2:raise ValueError('two qualified native validations required')
+  if delta['removed'] or delta['root_changed'] or delta['acquisition_errors']:raise ValueError('unexpected removed/root/error setup difference')
+  if not set(delta['added'])<=set(markers):raise ValueError('unexpected setup-added path')
+  parents={markers[k] for k in delta['added']}
+  for path,fields in delta['changed'].items():
+   if path in markers:
+    if not set(fields)<={'size','mtime_ns','ctime_ns','sha256'}:raise ValueError('unexpected marker metadata change')
+   elif path in parents:
+    if not set(fields)<={'size','mtime_ns','ctime_ns'}:raise ValueError('unexpected parent directory metadata change')
+   else:raise ValueError('unattributed setup change: '+path)
+  return {'valid':True,'official_marker_paths':markers,'reason':'Exact native registry writes and direct parent-directory changes during declared setup only; nothing is ignored after freeze.'}
+ except (ValueError,KeyError) as ex:return {'valid':False,'error':str(ex)}
+
+def aggregate_decision(context,checks,errors):
+ required={'runner','snapshot_identity','snapshots_complete','native_setup','install','no-launch_cache','post_cache','DOM','resolution'}
+ if context=='full':required|={'full_negatives','incomplete_rejected'}
+ elif context=='mirato':required|={'targeted_previous_negatives_reused'}
+ else:return False
+ return set(checks)==required and all(checks[k] is True for k in required) and not errors
+
+def aggregate_h01(case):
+ c=json.loads((case/'fixture.json').read_text());out=activate(c);checks={};errors=[]
+ def read(path):return C.strict_json(path.read_text())
+ try:
+  report=read(out/'effective-plan.json');final=read(case/'HOSTED_CONTEXT_RESULT.json');runner=read(out/final['final_artifact']);rows=R._receipts(out,report,C);_,phases,issues=R._trace(report,rows,C)
+  checks['runner']=final['complete_pass'] is True and runner['complete_pass'] is True and not issues and all(phases.get(k,{}).get('status')=='PASS' for k in ('pre','post'))
+  evidence=case/'cache-evidence';snapshots={k:read(evidence/(k+'.json')) for k in ('pre-install','setup-before','setup-after','no-launch-before','no-launch-after','post-before','post-after')}
+  identity=next(iter(snapshots.values()))['identity'];checks['snapshot_identity']=identity['phase_contract_sha256']==C.digest(report['phase_contract']) and report['plan_fingerprint']==R._sealed(C,report,'plan_fingerprint') and identity['plan_id']==report['plan_id'] and identity['plan_fingerprint']==report['plan_fingerprint'] and all(s['identity']==identity for s in snapshots.values())
+  checks['snapshots_complete']=all(s['inventory']['complete'] and s['inventory']['metadata_sha256']==C.digest(s['inventory']['map']) for s in snapshots.values())
+  setup=read(evidence/'setup-validation.json');native=read(evidence/'native-command.json');computed_setup=cache_delta(snapshots['setup-before']['inventory'],snapshots['setup-after']['inventory']);checks['native_setup']=setup['status']=='PASS' and native['exit_code']==0 and setup['delta']==computed_setup and setup_changes(computed_setup,snapshots['setup-after']['inventory'],setup['native_records'])['valid'] and all(native['sources'][k]['sha256']==v for k,v in PINNED_SOURCES.items());installed=read(evidence/'install-comparison.json');checks['install']=installed['status']=='PASS' and installed['delta']==cache_delta(snapshots['pre-install']['inventory'],snapshots['setup-before']['inventory'])
+  for stage in ('no-launch','post'):
+   stored=read(evidence/(stage+'-comparison.json'));computed=cache_delta(snapshots[stage+'-before']['inventory'],snapshots[stage+'-after']['inventory']);checks[stage+'_cache']=stored['status']=='PASS' and stored['delta']==computed and computed['identical'] and cache_delta(snapshots['setup-after']['inventory'],snapshots[stage+'-after']['inventory'])['identical']
+  checks['DOM']=read(evidence/'dom-result.json')=={'status':'PASS','marker':'F6-H01','context':c['context']}
+  checks['resolution']=read(case/'BROWSER_RESOLUTION.json')['status']=='PASS_NO_LAUNCH'
+  if c['context']=='full':checks['incomplete_rejected']=read(case/'EXPECTED_INCOMPLETE.json')['complete_pass'] is False;checks['full_negatives']=all(x['status']=='PASS_expected_rejection' for x in read(case/'HOSTED_NEGATIVE_CHECKS.json')) and len(read(case/'HOSTED_NEGATIVE_CHECKS.json'))==3
+  else:checks['targeted_previous_negatives_reused']=True # Ratified scope on c5; no global or browser equivalence inferred.
+ except BaseException as ex:errors.append({'type':type(ex).__name__,'error':str(ex)})
+ result={'scope':'H01 supplementary native/cache/DOM/guards and real runner, not functional profiles','complete_pass':aggregate_decision(c['context'],checks,errors),'context':c['context'],'checks':checks,'errors':errors,'runner_reports_unchanged':True,'reused_checks':{'targeted_negatives':'REUSED from ratified c5 run48627256844/job149441243011; underlying input/output/receipt guards unchanged, browser binding separately verified'} if c['context']=='mirato' else {},'release_approved':False,'adaptive_permission':False}
+ cache_write(case/'H01_AGGREGATE.json',result)
+ return result
+
 if __name__=='__main__':
- p=argparse.ArgumentParser();p.add_argument('action',choices=['local','static','prepare','phase','incomplete','hosted-checks','resolve-browser','resume-local']);p.add_argument('--out',required=True,type=Path);p.add_argument('--context',choices=['full','mirato'],default='full');p.add_argument('--resume',action='store_true');p.add_argument('--stage',choices=['plan','pre','post','finish']);a=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument('action',choices=['local','static','prepare','phase','incomplete','hosted-checks','resolve-browser','resume-local','cache-pre-install','native-setup','aggregate-h01']);p.add_argument('--out',required=True,type=Path);p.add_argument('--context',choices=['full','mirato'],default='full');p.add_argument('--resume',action='store_true');p.add_argument('--stage',choices=['plan','pre','post','finish']);a=p.parse_args()
  if a.action=='resume-local':resume_local(a.out)
  elif a.action=='local':local(a.out,a.resume)
  elif a.action=='static':a.out.mkdir(parents=True,exist_ok=True);static(a.out)
- elif a.action=='resolve-browser':resolve_browser(a.out)
+ elif a.action=='cache-pre-install':cache_snapshot(a.out,'pre-install',True)
+ elif a.action=='native-setup':native_setup(a.out)
+ elif a.action=='aggregate-h01':
+  if not aggregate_h01(a.out)['complete_pass']:raise SystemExit(1)
+ elif a.action=='resolve-browser':watch_cache(a.out,'no-launch',lambda before:resolve_browser(a.out,before))
  elif a.action in ('incomplete','hosted-checks'):hosted_checks(a.out,a.action=='incomplete')
  elif a.action=='prepare':
   a.out.parent.mkdir(parents=True,exist_ok=True);c=create(a.out,a.context,browser=True,minimal_target=a.context=='mirato');phase(c,'plan')

@@ -12893,7 +12893,7 @@
     {
       "id": "test01.f6_output_checks",
       "path": "docs/collaudi/f6-output-checks.py",
-      "source_sha256": "770df08700d501f07cd530c51e021a82558c639662239bd861aaa7fc220dd478",
+      "source_sha256": "bd99e3ffbadc7db066f4df41491f4ddc47c92155d64e22eb1eb8721f32270881",
       "status": "F6_FIX01_infrastructure_candidate_not_certified",
       "workflow_evidence": null,
       "execution_authorized": false,
