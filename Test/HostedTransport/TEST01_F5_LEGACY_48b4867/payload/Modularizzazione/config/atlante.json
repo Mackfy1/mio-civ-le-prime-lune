@@ -1,0 +1,116 @@
+{
+  "schema": "miociv-modular-sources/1.0",
+  "name": "atlante",
+  "base": {
+    "path": "dist/MioCiv_Atlante_Modulare_CANDIDATO.html",
+    "git_blob_sha": "71ad16bc2b77533d467c7b3fa2db48e7bb67722c",
+    "bytes": 801247,
+    "base_head": "0a32849aa844062fc982171e3f9c00dfc8fe5b0f"
+  },
+  "template": "src/atlante/template-progetto-20261023.html",
+  "output": "dist/MioCiv_Atlante_Modulare_CANDIDATO.html",
+  "sections": [
+    {
+      "marker": "__MIOCIV_ATLAS_PROJECT_DATA_0__",
+      "files": [
+        "src/atlante/dati/atlasEmbeddedProjectData.json"
+      ]
+    },
+    {
+      "marker": "__MIOCIV_ATLAS_PROJECT_CSS__",
+      "files": [
+        "src/atlante/css/studio-progetto-20261023.css"
+      ]
+    },
+    {
+      "marker": "__MIOCIV_ATLAS_PROJECT_DATA_2__",
+      "files": [
+        "src/atlante/dati/sacredContextCatalogData.json"
+      ]
+    },
+    {
+      "marker": "__MIOCIV_ATLAS_PROJECT_DATA_3__",
+      "files": [
+        "src/atlante/dati/atlasNarrativeCategoriesData.json"
+      ]
+    },
+    {
+      "marker": "__MIOCIV_ATLAS_PROJECT_DATA_4__",
+      "files": [
+        "src/atlante/dati/atlasData.json"
+      ]
+    },
+    {
+      "marker": "__MIOCIV_ATLAS_PROJECT_DATA_5__",
+      "files": [
+        "src/atlante/dati/universalRegistryData.json"
+      ]
+    },
+    {
+      "marker": "__MIOCIV_ATLAS_PROJECT_DATA_6__",
+      "files": [
+        "src/atlante/dati/unifiedCatalogData.json"
+      ]
+    },
+    {
+      "marker": "__MIOCIV_ATLAS_PROJECT_DATA_7__",
+      "files": [
+        "src/atlante/dati/eventLabData.json"
+      ]
+    },
+    {
+      "marker": "__MIOCIV_ATLAS_PROJECT_DATA_8__",
+      "files": [
+        "src/atlante/dati/unifiedV4Data.json"
+      ]
+    },
+    {
+      "marker": "__MIOCIV_ATLAS_PROJECT_JS_9__",
+      "files": [
+        "src/atlante/js/studio-progetto-20261023-9.js"
+      ]
+    },
+    {
+      "marker": "__MIOCIV_ATLAS_PROJECT_JS_10__",
+      "files": [
+        "src/atlante/js/progetto23-catalogo-istituzioni.js",
+        "src/atlante/js/progetto23-effetti-risorse.js",
+        "src/atlante/js/progetto23-condizioni-programmazione.js",
+        "src/atlante/js/progetto23-contratti-sociali.js",
+        "src/atlante/js/progetto23-contratti-salute.js",
+        "src/atlante/js/progetto23-contratti-fauna.js",
+        "src/atlante/js/progetto23-contratti-spedizioni.js",
+        "src/atlante/js/progetto23-contratti-specie.js",
+        "src/atlante/js/progetto23-validatore-unificato.js",
+        "src/atlante/js/progetto23-registro-universale.js",
+        "src/atlante/js/progetto23-studio-eventi-interfaccia.js",
+        "src/atlante/js/progetto23-istituzioni-runtime.js",
+        "src/atlante/js/progetto23-pacchetto-atlante.js",
+        "src/atlante/js/progetto23-istituzioni-interfaccia.js"
+      ]
+    },
+    {
+      "marker": "__MIOCIV_ATLAS_PROJECT_JS_11__",
+      "files": [
+        "src/atlante/js/studio-progetto-20261023-11.js"
+      ]
+    },
+    {
+      "marker": "__MIOCIV_ATLAS_TECH_DATA__",
+      "files": [
+        "src/atlante/dati/technologyCatalogData.json"
+      ]
+    },
+    {
+      "marker": "__MIOCIV_ATLAS_TECH_JS__",
+      "files": [
+        "src/atlante/js/17-catalogo-tecnologie.js"
+      ]
+    }
+  ],
+  "candidate_provenance": {
+    "source": "MioCiv_Atlante_Progetto_2026-10-23(2).html",
+    "status": "CANDIDATO DA VALIDARE",
+    "note": "Atlante Studio completo, progetto incorporato conservato. I vecchi moduli Atlante rimangono in src per riferimento ma la build usa i nuovi segmenti espliciti."
+  }
+}

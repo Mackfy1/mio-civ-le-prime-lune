@@ -1,0 +1,187 @@
+{
+  "schema": 1,
+  "candidate": {
+    "commit": "48b4867841a5c87e5b647afe808703e594f558dd",
+    "tree": "1cfd825f410d8b16c88db7cbb355cd3c6f718d67"
+  },
+  "transport_prefix": "Test/HostedTransport/TEST01_F5_LEGACY_48b4867",
+  "temporary_workflow": ".github/workflows/test01-f5-legacy-hosted-once.yml",
+  "branch": "validation/test01-f5-legacy-hosted-48b4867",
+  "original_artifact_json_sha256": "c22feba574a8b41f26748103d1f314807454b0ee538d5dd8723c5dcc9babcb20",
+  "original_artifact_manifest": {
+    "head": "48b4867841a5c87e5b647afe808703e594f558dd",
+    "files": {
+      "Modularizzazione/config/gioco.json": "13867d83e6926f8a2ac2c1b57063ae62a3463bd218fdab601a32554c321c10ef",
+      "Modularizzazione/config/atlante.json": "fce9c5f1a7a28abd109799066222161950afc92f5140e2de469c8ad0a4ff7d89",
+      "Modularizzazione/dist/MioCiv_Gioco_Modulare_CANDIDATO.html": "3015f98a5c27f851154a2499adbec2e5860498fc21c230bb77fb02f4d79147bb",
+      "Modularizzazione/dist/MioCiv_Atlante_Modulare_CANDIDATO.html": "e804125c4896bec46f2339a1a3c8f5d692afd5f7788a3544aff39e724be32099"
+    }
+  },
+  "artifacts": [
+    {
+      "candidate_path": "Modularizzazione/config/gioco.json",
+      "transport_path": "Test/HostedTransport/TEST01_F5_LEGACY_48b4867/payload/Modularizzazione/config/gioco.json",
+      "sha256": "13867d83e6926f8a2ac2c1b57063ae62a3463bd218fdab601a32554c321c10ef",
+      "bytes": 3775,
+      "mode": 420,
+      "source_snapshot": "generated/78/RUNNER_TEMP/legacy-gates/verifica-build/Modularizzazione/config/gioco.json"
+    },
+    {
+      "candidate_path": "Modularizzazione/config/atlante.json",
+      "transport_path": "Test/HostedTransport/TEST01_F5_LEGACY_48b4867/payload/Modularizzazione/config/atlante.json",
+      "sha256": "fce9c5f1a7a28abd109799066222161950afc92f5140e2de469c8ad0a4ff7d89",
+      "bytes": 3483,
+      "mode": 420,
+      "source_snapshot": "generated/78/RUNNER_TEMP/legacy-gates/verifica-build/Modularizzazione/config/atlante.json"
+    },
+    {
+      "candidate_path": "Modularizzazione/dist/MioCiv_Gioco_Modulare_CANDIDATO.html",
+      "transport_path": "Test/HostedTransport/TEST01_F5_LEGACY_48b4867/payload/Modularizzazione/dist/MioCiv_Gioco_Modulare_CANDIDATO.html",
+      "sha256": "3015f98a5c27f851154a2499adbec2e5860498fc21c230bb77fb02f4d79147bb",
+      "bytes": 2159625,
+      "mode": 420,
+      "source_snapshot": "generated/78/RUNNER_TEMP/legacy-gates/verifica-build/Modularizzazione/dist/MioCiv_Gioco_Modulare_CANDIDATO.html"
+    },
+    {
+      "candidate_path": "Modularizzazione/dist/MioCiv_Atlante_Modulare_CANDIDATO.html",
+      "transport_path": "Test/HostedTransport/TEST01_F5_LEGACY_48b4867/payload/Modularizzazione/dist/MioCiv_Atlante_Modulare_CANDIDATO.html",
+      "sha256": "e804125c4896bec46f2339a1a3c8f5d692afd5f7788a3544aff39e724be32099",
+      "bytes": 801247,
+      "mode": 420,
+      "source_snapshot": "generated/78/RUNNER_TEMP/legacy-gates/verifica-build/Modularizzazione/dist/MioCiv_Atlante_Modulare_CANDIDATO.html"
+    }
+  ],
+  "workflow": {
+    "path": ".github/workflows/verifica-rilascio-fix42.yml",
+    "blob": "cd1ae6c3313190bfa6aa1d3faf090c1655e09be7",
+    "sha256": "58244b3cf460e2840a78d62553a7bddc99f27678ec8609e04f25cfc24b742c70"
+  },
+  "probe": {
+    "path": "Modularizzazione/tools/browser_probe.py",
+    "blob": "958a9fbd9fd309684d25e0588f8e55ba05ee0784",
+    "sha256": "fec7b825dd7d5b61f0f87ccb8205174f4db116323f4d305b45fd73221f21df57",
+    "expected_checks": {
+      "GAME": [
+        "game_state",
+        "engine_order",
+        "social_state",
+        "native_slots_import_empty",
+        "no_legacy_event_registry",
+        "catalogo_ufficiale_61_eventi",
+        "100_albe_catalogo_eventi_e_decisioni",
+        "import_progetto_atlante_tecnologie",
+        "game_save_json",
+        "game_legacy_load",
+        "cucitura_due_eventi_integrati",
+        "artigianato_sperimentazione_globale",
+        "smontaggio_collettivo_interfaccia",
+        "smontaggio_collettivo_alba",
+        "preparazione_migrazione_collettiva",
+        "game_export_json",
+        "15_albe_senza_eventi_nativi",
+        "720_albe_demografia_reale"
+      ],
+      "ATLAS": [
+        "studio_visible",
+        "catalog_api",
+        "embedded_events",
+        "project_contract",
+        "project_export",
+        "universal_registry",
+        "local_storage"
+      ]
+    }
+  },
+  "steps": [
+    {
+      "step": 4,
+      "name": "Controlla le build ricevute",
+      "cwd": ".",
+      "shell": "python3 Modularizzazione/tools/build.py --check",
+      "script": "Modularizzazione/tools/build.py",
+      "script_sha256": "8adcafb12e7e6dbaf0a7a191898d00b55a87a1fc932456a527190b296a954bf5",
+      "script_blob": "80b232a21774197f97c9145f6047c0881d7d77c3"
+    },
+    {
+      "step": 5,
+      "name": "Avvio e salvataggi browser",
+      "cwd": ".",
+      "shell": "python3 Modularizzazione/tools/browser_probe.py",
+      "script": "Modularizzazione/tools/browser_probe.py",
+      "script_sha256": "fec7b825dd7d5b61f0f87ccb8205174f4db116323f4d305b45fd73221f21df57",
+      "script_blob": "958a9fbd9fd309684d25e0588f8e55ba05ee0784"
+    },
+    {
+      "step": 6,
+      "name": "Predatori e prevenzione doppi effetti",
+      "cwd": ".",
+      "shell": "node Modularizzazione/tools/test_release_predator_once.mjs",
+      "script": "Modularizzazione/tools/test_release_predator_once.mjs",
+      "script_sha256": "32e8045958e847489aa07a1eaab9e0e457dabae48a1122e3d94c6be91724b58b",
+      "script_blob": "39b1f1f9b987439d39868a9b3716ad93485fd1ce"
+    },
+    {
+      "step": 7,
+      "name": "Spedizioni e decisioni sociali",
+      "cwd": ".",
+      "shell": "node Modularizzazione/tools/test_release_social_expedition.mjs",
+      "script": "Modularizzazione/tools/test_release_social_expedition.mjs",
+      "script_sha256": "2bd4fdb36977d4d34e2d735eead9969a926c3f0ea1e41f551e54704cf100fd02",
+      "script_blob": "e496c51756d48bcf4c4f6b101ecced41e5a89bb0"
+    },
+    {
+      "step": 8,
+      "name": "Verifica assenza del fallback narrativo nativo",
+      "cwd": ".",
+      "shell": "node Modularizzazione/tools/test_editorial_absence.mjs",
+      "script": "Modularizzazione/tools/test_editorial_absence.mjs",
+      "script_sha256": "d3df8158d48acf30f4d0564c862ad034174fecc316b972050c4f32ccd3c89862",
+      "script_blob": "1cc65a3b4e25e24ef4a65ae7e5b8cb6a5ce7ceb9"
+    },
+    {
+      "step": 9,
+      "name": "Contratti catalogo tecnologie",
+      "cwd": ".",
+      "shell": "node Modularizzazione/tools/test_tecnologie_atlante.mjs",
+      "script": "Modularizzazione/tools/test_tecnologie_atlante.mjs",
+      "script_sha256": "ae1933b068584ca071fcdc00cb363347d325d87de386a34f4b0058df7d02027f",
+      "script_blob": "c72007f63f12160cadfe6587cdbb9a8262552956"
+    },
+    {
+      "step": 10,
+      "name": "Materiali animali e indumenti",
+      "cwd": ".",
+      "shell": "node Modularizzazione/tools/test_indumenti.mjs",
+      "script": "Modularizzazione/tools/test_indumenti.mjs",
+      "script_sha256": "e731232b89a776d80bbd6f9a865088d24127eabd1c3a310ac21b28672a9f424f",
+      "script_blob": "49cac3bbb5013b342676be279c424ff5d5c83745"
+    },
+    {
+      "step": 11,
+      "name": "Quattro scenari pilota cucitura pelli",
+      "cwd": ".",
+      "shell": "node Modularizzazione/tools/test_pilota_cucitura_pelli.mjs",
+      "script": "Modularizzazione/tools/test_pilota_cucitura_pelli.mjs",
+      "script_sha256": "19c04453d5d33721194c3c2a1a65e8211f1cf3c4bf7dffd74438dce8a61cbaa4",
+      "script_blob": "eb75c4357a0dcaa937100b587f1d6cac3e06e559"
+    },
+    {
+      "step": 12,
+      "name": "Atlante - modifica, esporta e reimporta",
+      "cwd": ".",
+      "shell": "node Modularizzazione/tools/test_atlante23_save_reload.mjs",
+      "script": "Modularizzazione/tools/test_atlante23_save_reload.mjs",
+      "script_sha256": "36708e6568d1d2c05e254bebe98d7159c10a9b145ac5ffa05e3ebe09c78f69af",
+      "script_blob": "eb607b035b4185953b5adcbfff657934f5b79536"
+    }
+  ],
+  "constraints": {
+    "one_job": true,
+    "one_push_trigger": true,
+    "no_rebuild": true,
+    "no_retry": true,
+    "no_previous75_repeat": true,
+    "original_complete_pass_remains_false": true
+  },
+  "binding_protocol": "455e848b188fcb110dd3f9c6e56371f2c2b4d412"
+}
