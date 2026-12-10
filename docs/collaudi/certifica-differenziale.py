@@ -155,7 +155,9 @@ def main():
     _,pilot=N.fixture_checks()
     policy=P.load(P.POL)
     subset={x["id"]:x["command"] for x in pilot["proposed_tests"]}
-    assert len(subset)==9 and all(subset.values())
+    # Exact isolated proposal already reviewed in F3; not an activation authorization.
+    expected_isolated={'fase5.test_integrita', 'fase5.test_ricerca03_progressiva', 'fase5.test_ricerca03_blocco_c', 'fase5.test_ui01_p05_2_a_classifier', 'fase5.test_associazioni_annunci_atlante', 'fase5.test_ricerca03_efg_p2', 'fase5.test_ricerca03_efg_p3', 'fase5.audit_dipendenze', 'fase5.test_ricerca03_blocco_c_contract', 'fase5.test_ui01_p05_2_a_residual', 'fase5.test_ui01_p05_2_a_final', 'fase5.test_ui01_p01_readonly', 'fase5.test_evaporazione_sale'}
+    assert set(subset)==expected_isolated and all(subset.values())
     commands=[]
     # Construct union by canonical script path; preserve CI working directories and the LAB bundle.
     for step in reference["steps"]:

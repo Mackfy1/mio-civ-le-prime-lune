@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "status": "explicit_local_certification_only_not_adaptive",
+  "attestation": {
+    "commit": "fe95815b3ebfd4d59dd0e9c6915007a1275050c2",
+    "path": "docs/audit/TEST-01-F5-ATTESTAZIONE-PROTEZIONI-RIPRESA.md",
+    "main_protection": "Not enforced",
+    "rulesets": 0
+  },
+  "execution_authorized": false,
+  "exclusion_authorized": false,
+  "workflow_sources": {
+    ".github/workflows/verifica-fase5-modulare.yml": "1eda22c14f4f0311b4a1528fdbaf556c4ccc501f1b9755e5a99aaab92be0e0b2",
+    ".github/workflows/collaudo-ui01-p01-2.yml": "615e7e84b659589d406040d14a217140e75cfe3029759d387e94ea2cab6040a5",
+    ".github/workflows/verifica-rilascio-fix42.yml": "58244b3cf460e2840a78d62553a7bddc99f27678ec8609e04f25cfc24b742c70"
+  },
+  "reference_39_sha256": "4878fbaae0d4366dc3ae3ef07fea20c35e679d045ecbdf84b28ba47894f2ba67",
+  "expected_commands": 76,
+  "mandatory_gates": [
+    "canonical-reference-39",
+    "ui01-cumulative",
+    "verifica-build",
+    "prova-browser",
+    "infrastructure-current-inputs-and-configuration"
+  ],
+  "duplicates": "No basename deduplication. Gate-local cwd/setup/order/artifact contexts remain distinct; no permission to reuse between these jobs.",
+  "excluded": "No publishing jobs, qualification, independent B3/818, EFG or CORE replay. PERF-01 controlled contract retained as declared UI gate.",
+  "hosted": "Setup declarations checked locally; no hosted execution claimed.",
+  "inventory_reuse": "C1 analyzer executed in UI gate; C2/C3 actual immutable snapshot/classification/shadow plan executed by existing plan; current differential dry configuration executed; unchanged CORE/F3/C5 acceptance components reused with AST/source/evidence identity and targeted added gate tests. No claim of a newly executed inventory workflow or repeated CORE certification."
+}

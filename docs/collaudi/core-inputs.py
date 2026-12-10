@@ -110,8 +110,8 @@ BROWSER_TARGET={"package":"1.56.0","manifest_sha256":"1387ec667390e31e49040aa2c8
  "chromium":{"sha256":"85918a9937192b78da8edb51c38a7af4920ac6bd9ba19939ecb0bb724d5a1a95","bytes":463227992},
  "headless":{"sha256":"6c82af1bb96955970f0ff50884bcbd75f200222414dc136076ada667bf4628d1","bytes":305768840}}}
 SETUP_WORKFLOWS={
- ".github/workflows/verifica-fase5-modulare.yml":"1b7f2d1c625bb5f406702087e9d5a4c89b9b2c8a6c75aa6e88d421f828207683",
- ".github/workflows/collaudo-mirato-miociv.yml":"0b1754f5ed6726e579fdba1d75cf7660bae614b3646b3f38e4b2b5f9a042eb3c"}
+ ".github/workflows/verifica-fase5-modulare.yml":"1eda22c14f4f0311b4a1528fdbaf556c4ccc501f1b9755e5a99aaab92be0e0b2",
+ ".github/workflows/collaudo-mirato-miociv.yml":"65bc56e150f766727e3168357d1c707559b0190385252ad2c7d04296a7743800"}
 
 def strict_json(text):
     def pairs(items):
@@ -179,7 +179,7 @@ def base_environment_issues(env):
     return issues
 
 def phase_contract(root,profile,browser):
-    path=".github/workflows/verifica-fase5-modulare.yml" if profile=="full" else ".github/workflows/collaudo-mirato-miociv.yml"
+    path=".github/workflows/verifica-fase5-modulare.yml" if profile in ("full","certification") else ".github/workflows/collaudo-mirato-miociv.yml"
     target=Path(root)/path;actual=digest(target.read_bytes()) if target.is_file() else None
     known=actual==SETUP_WORKFLOWS[path]
     return {"schema":1,"profile":profile,"requires_browser":browser,"workflow":path,

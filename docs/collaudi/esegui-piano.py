@@ -14,6 +14,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 F5="ModularizzazioneFase5"
 PROFILES={
+    "certification":[],
     "integrita":[],
     "ricerca03-c":["test_ricerca03_blocco_c_contract.cjs","test_ricerca03_blocco_c.py","test_ricerca03_progressiva.py","test_evaporazione_integrazione.py","test_sale_pasti_browser.py"],
     "ricerca03-efg":["test_ricerca03_efg_p3.cjs","test_ricerca03_efg_p2.py","test_ricerca03_progressiva.py","test_ricerca03_blocco_c.py","test_associazioni_annunci_atlante.py","test_feedback_conservazione.py","test_diario01.py"],
@@ -31,6 +32,7 @@ def write(path,data):
     path.parent.mkdir(parents=True,exist_ok=True)
     path.write_text(json.dumps(data,ensure_ascii=False,indent=2,allow_nan=False)+"\n",encoding="utf-8")
 def commands(profile):
+    if profile=="certification":return module("f5_gates","f5-gates.py").commands(ROOT)
     if profile=="full":
         ref=json.loads((ROOT/"docs/collaudi/riferimento-cert.json").read_text())
         if (ROOT/ref["workflow"]).read_text()!=ref["workflow_source"]:
@@ -69,7 +71,7 @@ def _lock(out):
     finally:path.unlink()
 
 def _boundary(profile,effective):
-    if profile=="full":
+    if profile in ("full","certification"):
         rows=[i for i,x in enumerate(effective) if x["id"].startswith("reference.laboratorio_canonico")]
         _require(len(rows)==1,"missing/ambiguous PRE/POST boundary");return rows[0]
     return len(BASE)
@@ -200,7 +202,7 @@ def plan(profile,base,out):
         gates=core.gate_inventory(ROOT)
         try:
             C=module("classify","classifica-modifiche.py");P=module("select","seleziona-test.py")
-            c=C.report(ROOT,base,head,release=profile=="full");p=P.plan(c,P.load(P.REG),P.load(P.POL),ROOT)
+            c=C.report(ROOT,base,head,release=profile in ("full","certification"));p=P.plan(c,P.load(P.REG),P.load(P.POL),ROOT)
         except Exception as exc:
             c={"head":head,"requested_base":base,"level":4,"warnings":[str(exc)],"requires_full_regression":True}
             p={"proposed_level":4,"fallback_required":True,"proposed_tests":[],"not_selected":[],"warnings":[str(exc)],"execution_authorized":False,"exclusion_authorized":False}
@@ -212,7 +214,7 @@ def plan(profile,base,out):
                 "profile":profile,"effective_commands":effective,"phase_boundary":boundary,"phase_contract":core.phase_contract(ROOT,profile,browser),"effective_browser":browser,
                 "shadow_level":p["proposed_level"],"fallback_required":p["fallback_required"],"full_required_before_consolidation":True,
                 "shadow_only_not_executed":sorted(selected-actual),"effective_not_proposed":sorted(actual-selected),"adaptive_exclusion_authorized":False,
-                "effective_policy":"Full reference unchanged" if profile=="full" else "Existing explicit targeted profile; not a full regression or release approval","warnings":p["warnings"]}
+                "effective_policy":"Explicit canonical reference plus mandatory reviewed UI/legacy gates; no adaptive authorization" if profile=="certification" else "Full reference unchanged" if profile=="full" else "Existing explicit targeted profile; not a full regression or release approval","warnings":p["warnings"]}
         report["plan_fingerprint"]=_sealed(core,report,"plan_fingerprint");_immutable_write(out/"effective-plan.json",report)
         _append(out,report,core,"plan");_save_view(out,report,core)
         print("TEST01_EFFECTIVE "+json.dumps({k:v for k,v in report.items() if k not in ("effective_commands","input_binding","phase_contract")},ensure_ascii=False),flush=True)
