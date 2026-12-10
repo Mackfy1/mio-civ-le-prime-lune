@@ -1,0 +1,94 @@
+name: TEST-01 F6 H01 analytical cache integrity completion
+on:
+  push:
+    branches: ['validation/test01-f6-h01-cache-6697eb3']
+    paths: ['.github/workflows/test01-f6-h01-cache-once.yml']
+permissions:
+  contents: read
+jobs:
+  infrastructure:
+    name: H01 ${{ matrix.context }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        context: [full, mirato]
+    defaults:
+      run:
+        shell: bash
+    env:
+      CONTEXT: ${{ matrix.context }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 6697eb383af4836fbec1e14aeb66e4c3e59e1136
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Pinned prerequisites before plan
+        run: |
+          python3 -m pip install PyYAML==6.0.2
+          python3 --version
+          node --version
+          echo "CASE_DIR=$RUNNER_TEMP/f6-$CONTEXT" >> "$GITHUB_ENV"
+      - name: Verify seven real contracts and prepare harmless fixture plan
+        run: |
+          test "$(git rev-parse HEAD)" = 6697eb383af4836fbec1e14aeb66e4c3e59e1136
+          test -z "$(git status --porcelain=v1)"
+          python3 docs/collaudi/f6-output-checks.py static --out "$RUNNER_TEMP/f6-contracts-$CONTEXT"
+          python3 docs/collaudi/f6-output-checks.py prepare --out "$CASE_DIR" --context "$CONTEXT"
+      - name: Real PRE on declared infrastructure fixture
+        run: python3 docs/collaudi/f6-output-checks.py phase --out "$CASE_DIR" --stage pre
+      - name: Preserve pre-install cache state
+        run: python3 docs/collaudi/f6-output-checks.py cache-pre-install --out "$CASE_DIR"
+      - name: Full incomplete finalization is rejected
+        if: matrix.context == 'full'
+        run: python3 docs/collaudi/f6-output-checks.py incomplete --out "$CASE_DIR"
+      - name: Actual pinned browser installation between PRE and POST
+        run: |
+          python3 -m pip install playwright==1.56.0
+          python3 -m playwright install --with-deps chromium
+      - name: Native dependency validation in declared setup with analytical evidence
+        env:
+          TEST01_NATIVE_SETUP_ALLOWED: hosted_C02
+        run: python3 docs/collaudi/f6-output-checks.py native-setup --out "$CASE_DIR"
+      - name: Real no-launch browser resolution with qualified child environment
+        run: python3 docs/collaudi/f6-output-checks.py resolve-browser --out "$CASE_DIR"
+      - name: Real POST with scoped output and external tee
+        run: |
+          set -euo pipefail
+          if [[ "$CONTEXT" == mirato ]]; then
+            python3 docs/collaudi/f6-output-checks.py phase --out "$CASE_DIR" --stage post 2>&1 | tee "$CASE_DIR/logs/collaudo-mirato.log"
+            test -s "$CASE_DIR/logs/collaudo-mirato.log"
+          else
+            python3 docs/collaudi/f6-output-checks.py phase --out "$CASE_DIR" --stage post
+          fi
+      - name: Real negative drift and output guards
+        if: matrix.context == 'full'
+        run: python3 docs/collaudi/f6-output-checks.py hosted-checks --out "$CASE_DIR"
+      - name: Real finalization and unchanged executable checkout
+        if: always()
+        run: |
+          python3 docs/collaudi/f6-output-checks.py phase --out "$CASE_DIR" --stage finish
+          test "$(git rev-parse HEAD)" = 6697eb383af4836fbec1e14aeb66e4c3e59e1136
+          test -z "$(git status --porcelain=v1)"
+      - name: Aggregate H01 including all supplementary invariants
+        if: always()
+        run: python3 docs/collaudi/f6-output-checks.py aggregate-h01 --out "$CASE_DIR"
+      - name: Preserve context evidence on PASS or FAIL
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test01-f6-h01-cache-${{ matrix.context }}
+          path: |
+            ${{ runner.temp }}/f6-${{ matrix.context }}/
+            ${{ runner.temp }}/f6-contracts-${{ matrix.context }}/
+          if-no-files-found: error
+          retention-days: 3
