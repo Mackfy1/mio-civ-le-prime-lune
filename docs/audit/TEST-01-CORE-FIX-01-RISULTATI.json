@@ -1,0 +1,112 @@
+{
+  "baseCommit": "0d195df85adcc7b56d60c2d0b3193ede05757f09",
+  "baseTree": "5769989e11ffbe998c038d11ae4c87cd02d6f407",
+  "localCommit": "47c03bcb9841c48729586e6bc59c92291bb0f01d",
+  "localTree": "8ce471c1c9c74d35475babcd77d2cec8ffd62baf",
+  "branch": "local/test01-core-fix01",
+  "previousBranchPreserved": true,
+  "clean": true,
+  "documentCommit": "b088fc6589475a70d5e269b7b8fc7f6d95eead2b",
+  "X01": "PASS scoped identity/receipts/finalization",
+  "X02": "PASS scoped completeness,FAIL/SKIP,JSON types and no vacuous PASS",
+  "X03": "PASS local phase contract with controlled metadata; actual hosted setup NOT_EXECUTED",
+  "X04": {
+    "existingExecutorProbes": 4,
+    "scenarioCasesPASS": 40,
+    "uniquePureRecordCasesPASS": 18,
+    "74C2C3AssertionsRerun": false,
+    "analyzerStrictRerun": false,
+    "negativePlanOnlyFinalSource": {
+      "status": "PASS_NEGATIVE_INVARIANT",
+      "head": "47c03bcb9841c48729586e6bc59c92291bb0f01d",
+      "tree": "8ce471c1c9c74d35475babcd77d2cec8ffd62baf",
+      "planId": "2dc27f75b2bf47c6b2d3b1bafc1637cc",
+      "planFingerprint": "0ee9fb74d8b4e7c57fbbde4e33f33629dd2c33eb6e12782e0f2f151db1f46996",
+      "complete_pass": false,
+      "skippedNotExecuted": 3,
+      "executedCommands": 0,
+      "seconds": 4.496370726000009,
+      "scope": "final source, real checkout, plan and non-PASS finalization only; no profile executed"
+    }
+  },
+  "timings": {
+    "targeted": [
+      {
+        "id": "C4-existing-four-affected",
+        "status": "PASS",
+        "result": {
+          "checks": 4,
+          "scope": "real executor, synthetic temp Git and harmless Python only, zero game commands"
+        },
+        "seconds": 3.380535604000002
+      },
+      {
+        "id": "X01-X04",
+        "status": "PASS",
+        "result": {
+          "cases": 40,
+          "status": "PASS",
+          "scope": "synthetic executor evidence; metadata setup injection, not hosted CI proof"
+        },
+        "seconds": 2.315409414000001
+      }
+    ],
+    "pureRecords": {
+      "status": "PASS",
+      "seconds": 0.09085234000000009,
+      "result": {
+        "status": "PASS",
+        "cases": 15,
+        "scope": "pure validators only, independently specified negative invariants"
+      }
+    },
+    "typesAttempt": {
+      "status": "FAIL",
+      "error": "invalid record accepted: view-bool-exit",
+      "seconds": 0.08931768799999773,
+      "traceback": "Traceback (most recent call last):\n  File \"<stdin>\", line 4, in <module>\n  File \"/home/miocivci/miociv-ci/test01-core-fix01-repo/docs/collaudi/esegui-piano.py\", line 561, in fix01_record_self_test\n    checked(\"view-bool-exit\",bool_exit_view,\"altered\")\n  File \"/home/miocivci/miociv-ci/test01-core-fix01-repo/docs/collaudi/esegui-piano.py\", line 528, in checked\n    _require(error is None,\"invalid record accepted: \"+label);row.update(status=\"PASS\",result=value)\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/miocivci/miociv-ci/test01-core-fix01-repo/docs/collaudi/esegui-piano.py\", line 52, in _require\n    if not value:raise PlanValidationError(message)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nrunner.PlanValidationError: invalid record accepted: view-bool-exit\n"
+    },
+    "viewFixtureResolved": {
+      "status": "PASS",
+      "seconds": 0.08959637600000292,
+      "result": {
+        "status": "PASS",
+        "cases": 1,
+        "scope": "pure validators only, independently specified negative invariants"
+      }
+    },
+    "finalViewPositive": {
+      "status": "PASS",
+      "seconds": 0.0028606529999999353,
+      "scope": "pure final-source view validator on unchanged executor-produced nominal evidence",
+      "results": 2,
+      "newCommandExecutions": 0
+    }
+  },
+  "changedFiles": [
+    "docs/audit/TEST-01-CORE-FIX-01-LOCAL.md",
+    "docs/collaudi/core-inputs.py",
+    "docs/collaudi/esegui-piano.py",
+    "docs/collaudi/registro-test.json"
+  ],
+  "nativeTicks": 0,
+  "browserLaunches": 0,
+  "softwareInstalled": false,
+  "gameTestsExecuted": 0,
+  "hostedPushMerge": false,
+  "adaptiveActivation": false,
+  "certified": false,
+  "suspended": [
+    "F3",
+    "F5",
+    "F6",
+    "B3",
+    "EFG",
+    "UI"
+  ],
+  "anomalies": [
+    "X02 numeric bool/integer equality demonstrated before fix; JSON digest comparison and integer result-schema guard added",
+    "one negative fixture initially aliased its oracle data; FAIL preserved, copy isolation corrected, only failed case repeated"
+  ],
+  "trustBoundary": "Local receipts/hashes catch stale or isolated alteration, not an adversary rewriting all local files; no claim that synthetic setup proves real hosted installation"
+}

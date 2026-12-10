@@ -1,0 +1,26 @@
+{
+  "kind": "derived-essential-evidence-index-not-original-manifest",
+  "archive": {
+    "filename": "MioCiv-TEST01-CORE-FIX-01-LOCAL-EVIDENZE.zip",
+    "bytes": 960114,
+    "sha256": "207ed8b334c887b5bd86f758ae2d60233f112babdfb7e85f8d1c890c1c02a9e5",
+    "crc": "PASS",
+    "manifest_entries_verified": 753,
+    "original_manifest_sha256": "5fd0379e48f2422f9da62879a16b4fcf32c498242d13ea0ad8d42f8aae7ccec9"
+  },
+  "selected_original_sha256": {
+    "RISULTATI.json": "46c1f970e369403024d7de12b8dd1e1e6af6c7d6cf9b5341fe1001fc8f3d01e1",
+    "RAPPORTO_CONCLUSIVO.md": "05d640f97a3e62dcd519c0b74596be0be8a7f5f49c489af452ca8f3749a7e305",
+    "CORE-FIX-01-INCREMENTALE.bundle": "0215bdee7e5a8a0616e8bffec5975f28895d34806e491f59e4cae9dda37da600",
+    "DIFF_FIX01.patch": "bb35899aef4ba3b20d16114adbc0ccc25a5abd9a8c5eebf86c02218a2bc8d2e4",
+    "ACTUAL_PLAN_ONLY_RESULT.json": "e5aae8fabc8539b8f35085dce39c1a1c92a08716a1e92cc6cf308bf9d09eda81",
+    "TARGETED_RESULTS.json": "555b9e3f65178754bd9ab5d7d8bfc8c6b72f0adebc8c33c293a0e2d458f41ae1",
+    "RECORD_CASES_RECONCILED.json": "32934bb51dada2ec17ea3733155cd03624cdcb8b773087799b846ee126a5da7b",
+    "X03_WORKFLOW_READINESS.json": "3f66a361033769d058b1cf77bd3c33749e92888ae7b9b4c332345469e5fe367b",
+    "RIUSI_E_IDENTITA_STATICHE.json": "8e595e9c6f99ef93343e119b4e199c5f3f3c5d9565fbb15c76e0957c4f288570",
+    "sorgenti/docs/audit/TEST-01-CORE-FIX-01-LOCAL.md": "44d2847efe3af34ab4441cfa8274036c76a239b3832411419d760a2d13fdb53a",
+    "sorgenti/docs/collaudi/core-inputs.py": "02b657742cba47e0e70715a671d3f11b0e15c115102ef137ef0b30873d8d9f67",
+    "sorgenti/docs/collaudi/esegui-piano.py": "6d047b7afa8782b197733c4d56a99d7f3b12c3a857f9b2f1956d60e4170823f7",
+    "sorgenti/docs/collaudi/registro-test.json": "0e1fd9eaabbfe8e29799e34ceffbcd29a37a1d56f8bcac863d7cc2f0833b9098"
+  }
+}
