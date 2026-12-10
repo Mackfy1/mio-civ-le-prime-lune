@@ -1,0 +1,67 @@
+{
+  "kind": "derived-index-of-original-screenshots",
+  "archive": {
+    "filename": "MioCiv-P05-2-C-COLLAUDO-MANUALE-EVIDENZE.zip",
+    "bytes": 1492931,
+    "sha256": "ea67593276e21550aa458028361fdd4a6ca8fe24369c094866530e5e0f4ba638",
+    "crc": "PASS",
+    "screenshots_verified": 9
+  },
+  "screenshots": [
+    {
+      "filename": "image(4).png",
+      "bytes": 381703,
+      "sha256": "54a3de9fbdfff9cf365d2090d78f2023e7aeb11b7527e6e9011ce4629f2d6817",
+      "observation": "Cronaca0 luna13, contrasto"
+    },
+    {
+      "filename": "image(5).png",
+      "bytes": 47899,
+      "sha256": "f343046ade5c828d12a6f7e2c67576d9ccdf40da4eb928de3ccd060e93192516",
+      "observation": "Avvisi storici"
+    },
+    {
+      "filename": "image(6).png",
+      "bytes": 47628,
+      "sha256": "85a75f27ba6cfa833dcc9ad330ed257e0ae2a631a8a62d5b8027eaafa3b6809f",
+      "observation": "Decisioni storiche"
+    },
+    {
+      "filename": "image(7).png",
+      "bytes": 42526,
+      "sha256": "93b088d9df2773e6baeec6e816019f79ef7739f23e165fc9198c0b01afdde862",
+      "observation": "Archivio0"
+    },
+    {
+      "filename": "image(8).png",
+      "bytes": 441431,
+      "sha256": "c5acb96e5dc3668aadae5c5bb8989efcf91aae8ad7317f60ae51cbc609602364",
+      "observation": "Cronaca0 luna16"
+    },
+    {
+      "filename": "image(9).png",
+      "bytes": 99217,
+      "sha256": "58e891426b253ed7af76039ad052ad5c4581a21bcbde7e346bd3c1d53ca9ca16",
+      "observation": "Decisione laboratorio"
+    },
+    {
+      "filename": "image(10).png",
+      "bytes": 412580,
+      "sha256": "46d2b5c6dabe6b151c359629b0b4ef84e98c8e21144a2e26cd40c43ea5510b64",
+      "observation": "Nuova partita Cronaca5"
+    },
+    {
+      "filename": "image(20261210-225114).png",
+      "bytes": 52268,
+      "sha256": "70217b5a8640a9528e54eea4c5a408d95bc77263917b0ce28d34b71b30b2f05f",
+      "observation": "Archivio4"
+    },
+    {
+      "filename": "image(20261210-225131).png",
+      "bytes": 31363,
+      "sha256": "9234472660f108ff21910feafba22aa6e0f8f07141f06e1963393c720d4b940e",
+      "observation": "Direttive dispersive"
+    }
+  ],
+  "limits": "No direct verification of reported local candidate, CONSERVATIVE EXIT archive or automated results. Latency reported by user, not measured."
+}
