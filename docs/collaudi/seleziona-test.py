@@ -251,7 +251,7 @@ def main():
     if args.out:
         args.out.parent.mkdir(parents=True,exist_ok=True)
         args.out.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    print(json.dumps({k:v for k,v in result.items() if k not in ("proposed_tests","not_selected")},ensure_ascii=False,indent=2))
+    print(json.dumps({k:v for k,v in result.items() if k not in ("proposed_tests","not_selected","input_binding","gate_binding")},ensure_ascii=False,indent=2))
     print("Proposed tests:",len(result["proposed_tests"]),"outside proposal:",len(result["not_selected"]))
 if __name__=="__main__":
     main()

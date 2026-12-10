@@ -75,7 +75,7 @@ def plan(profile,base,out):
             "effective_policy":"Full reference unchanged" if profile=="full" else "Existing explicit targeted profile; not a full regression or release approval",
             "warnings":p["warnings"]}
     write(out/"effective-plan.json",report)
-    print("TEST01_EFFECTIVE "+json.dumps({k:v for k,v in report.items() if k!="effective_commands"},ensure_ascii=False),flush=True)
+    print("TEST01_EFFECTIVE "+json.dumps({k:v for k,v in report.items() if k not in ("effective_commands","input_binding")},ensure_ascii=False),flush=True)
     # No user-provided shell or profile from classifier. Output only fixed boolean.
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"],"a") as f:print("browser="+str(browser).lower(),file=f)
