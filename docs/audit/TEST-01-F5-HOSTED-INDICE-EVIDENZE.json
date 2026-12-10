@@ -1,0 +1,27 @@
+{
+  "kind": "derived-essential-evidence-index-not-original-manifest",
+  "archive": {
+    "filename": "MioCiv-TEST01-F5-LEGACY-GATE-HOSTED-COMPLETION-EVIDENZE.zip",
+    "bytes": 2166735,
+    "sha256": "1ae41bca3832c52be1152066504c0795d7210ccfd93cc6ffd1e483b111181dea",
+    "crc": "PASS",
+    "manifest_entries_verified": 64,
+    "original_manifest_bytes": 10745,
+    "original_manifest_sha256": "140758360299ccceda3a51afc8c2c8335f42e9f8f9cfaf2f95cd3041be7a31f2"
+  },
+  "selected_original_sha256": {
+    "LC04_LC05_RECONCILIATION_AND_PROPOSAL.json": "d88d67a09ce4e13b74943dabc1199a3fe560c4b05b92fb7f81c2a5e2890e82c9",
+    "RAPPORTO_FINALE.md": "aeca8d8ebea3383df40c437e53564ec32f727287f1da5a546f9bab07dbfd46ab",
+    "HOSTED_ARTIFACT_VALIDATION.json": "c1127e7dcb676947d462c2e38eaed0f72f1d6999f5854ba655d4c0c67e179eaa",
+    "HOSTED_FINAL_REMOTE_CHECKS.json": "11bb9284c6ed8561759301f7ce02a3f0761e304bf48619a65f1858ba6696a6c8",
+    "HOSTED_ORCHESTRATION_TRANSPORT.bundle": "bb8dccf89ff1b152ccbccf7e614fce363ad8e2f2fc8d0fa23c29d501560c8461",
+    "INDEPENDENT_EVIDENCE_VALIDATION.json": "6a271d56e7a4ef70563d270bc947ea3a3689dbcdb4eefe07a7e6298441a45f7d",
+    "TRIGGER_PREFLIGHT_RESOLVED.json": "62a95392af8bcec5f8090eacd326e318e5ff0cc78a5a563dd58b26b2741cddcb",
+    "download/hosted-artifact.zip": "06a67f1b3abdbaefa7e270c5537bf43f6adab9c47d3926c2c0b780de84e1f1fb",
+    "download/github-job-full.log": "68cd7a6adbcb2aa5c9a8332ca716ee9f641c0864540fa597f213d59a3683b6dd",
+    "hosted-evidence/supplemental-gate-final.json": "5acfef785e1b3b8a831dc3325bfd407835c116a65491c78d3fdbc946d153f08f",
+    "hosted-evidence/probe-720-report.json": "346421db4d64c31df039769fd5cbf6f6c8f5bc260fa491d3f0891b57efee60cc",
+    "hosted-evidence/environment-and-transfer.json": "f551e56fd544e0b86ac793115f267f8119c0a71372486f967ac3136476d365b5",
+    "orchestration-review/temporary-workflow.yml": "be96210c239be71716ac85eab07e707182138fa232ebfa7e8ef153835fbdedaf"
+  }
+}
