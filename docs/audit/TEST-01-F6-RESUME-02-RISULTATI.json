@@ -1,0 +1,45 @@
+{
+  "C01": {
+    "status": "PASS_SCOPED_EVIDENCE_MECHANISM",
+    "proof": "Complete maps including root/type/mode/size/mtime_ns/ctime_ns/symlink/contentSHA; after+analytic differences atomically preserved before failure; independent aggregate false in both contexts."
+  },
+  "C02": {
+    "status": "PASS_NEW_RUN_ONLY",
+    "proof": "Pinned official Chromium/Headless Shell native dependency validation succeeded during setup. Setup delta empty; readonly freeze follows validation. No attribution of historical failure to a marker."
+  },
+  "C03": {
+    "status": "PASS_SCOPED",
+    "microproof_groups": 14,
+    "seconds": 0.072,
+    "binding_and_seven_effective_profiles_unchanged": true,
+    "freeze": {
+      "commit": "6697eb383af4836fbec1e14aeb66e4c3e59e1136",
+      "tree": "8c54fbb64b9db577627dcb31f69b5e5bc252a271",
+      "parent": "fefa745b7a5f2cb43b59a8d4c44f4cc19dee15e1",
+      "status": "",
+      "C01_C03": "PASS_SCOPED_BEFORE_HOSTED",
+      "new_hosted_budget_used": 0,
+      "local_browser_launches": 0
+    }
+  },
+  "C04": {
+    "status": "FAIL",
+    "run_id": 48647564030,
+    "url": "https://github.com/Mackfy1/mio-civ-le-prime-lune/actions/runs/48647564030",
+    "workflow_count": 1,
+    "jobs": 2,
+    "new_budget": "1/1 used",
+    "retry_count": 0,
+    "both_DOM": "PASS",
+    "both_post_cache_immutability": "FAIL",
+    "full_negative_step": "SKIP_not_PASS"
+  },
+  "C05": {
+    "status": "NOT_REACHED",
+    "reason": "H01 aggregate false; no F07/A01-A05 continuation or L0 activation"
+  },
+  "G15": "CLOSED_ON_RATIFIED_F5",
+  "G16": "L4_CONSERVATIVE_UNCHANGED",
+  "H01": "OPEN_POST_CACHE_MUTATION",
+  "adaptive": "shadow_only; execution_authorized=false; exclusion_authorized=false"
+}

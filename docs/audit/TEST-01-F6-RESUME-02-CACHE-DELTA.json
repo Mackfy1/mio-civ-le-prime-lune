@@ -1,0 +1,60 @@
+[
+  {
+    "context": "full",
+    "observed_phase": "POST",
+    "added_empty_directory": "chromium_headless_shell-1194/chrome-linux/locales",
+    "mode_octal": "0o40700",
+    "parent_changed_fields": {
+      "ctime_ns": {
+        "before": 1796936851445876877,
+        "after": 1796936860588923808
+      },
+      "mtime_ns": {
+        "before": 1796936851445876877,
+        "after": 1796936860588923808
+      }
+    },
+    "setup_delta": {
+      "added": {},
+      "removed": {},
+      "changed": {},
+      "root_changed": false,
+      "acquisition_errors": [],
+      "identical": true
+    },
+    "no_launch_delta_identical": true,
+    "freeze_to_pre_POST_identical": true,
+    "files_changed_or_removed": [],
+    "previous_runs_exact_cause": "not retroactively attributed; before/after maps absent there",
+    "native_internal_callsite": "not established, observation is between immediately pre/post command snapshots"
+  },
+  {
+    "context": "mirato",
+    "observed_phase": "POST",
+    "added_empty_directory": "chromium_headless_shell-1194/chrome-linux/locales",
+    "mode_octal": "0o40700",
+    "parent_changed_fields": {
+      "ctime_ns": {
+        "before": 1796936847535513273,
+        "after": 1796936856496547521
+      },
+      "mtime_ns": {
+        "before": 1796936847535513273,
+        "after": 1796936856496547521
+      }
+    },
+    "setup_delta": {
+      "added": {},
+      "removed": {},
+      "changed": {},
+      "root_changed": false,
+      "acquisition_errors": [],
+      "identical": true
+    },
+    "no_launch_delta_identical": true,
+    "freeze_to_pre_POST_identical": true,
+    "files_changed_or_removed": [],
+    "previous_runs_exact_cause": "not retroactively attributed; before/after maps absent there",
+    "native_internal_callsite": "not established, observation is between immediately pre/post command snapshots"
+  }
+]

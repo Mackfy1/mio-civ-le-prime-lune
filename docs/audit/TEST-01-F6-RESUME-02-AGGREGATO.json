@@ -1,0 +1,29 @@
+{
+  "scope": "RESUME-02 H01 includes all mandatory supplementary cache/setup/DOM/negative/completeness checks",
+  "candidate": "6697eb383af4836fbec1e14aeb66e4c3e59e1136",
+  "tree": "8c54fbb64b9db577627dcb31f69b5e5bc252a271",
+  "run_id": 48647564030,
+  "complete_pass": false,
+  "contexts": {
+    "full": {
+      "DOM": "PASS",
+      "native_validation": "PASS",
+      "cache": "FAIL",
+      "full_negatives": "SKIP",
+      "H01": false
+    },
+    "mirato": {
+      "DOM": "PASS",
+      "native_validation": "PASS",
+      "cache": "FAIL",
+      "previous_negatives": "REUSED_scoped",
+      "H01": false
+    }
+  },
+  "new_budget": "1/1 used",
+  "retries": 0,
+  "A01_A05_reached": false,
+  "adaptive_permission": false,
+  "release_or_certification_approved": false,
+  "stop_reason": "Actual POST adds empty locales directory and changes parent times. No metadata ignored or retrospective PASS."
+}
