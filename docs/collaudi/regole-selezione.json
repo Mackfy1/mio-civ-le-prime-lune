@@ -272,6 +272,39 @@
       ],
       "browser": true,
       "source_sha256": "4fa27383e069c8be975a64b194efc6f7787719aa3a586a06984d73dab4a654ef"
+    },
+    "fase5.test_ui01_p05_2_a_classifier": {
+      "cwd": "ModularizzazioneFase5",
+      "argv": [
+        "node",
+        "tools/test_ui01_p05_2_a_classifier.cjs"
+      ],
+      "browser": false,
+      "source_sha256": "09d52350bb622f5b499168b7f8b555e12839a9c8d58112691035d556d8f78cd0",
+      "source": "existing canonical source reviewed; direct narrative catalog dependency; not executed in CORE",
+      "review_status": "source_reviewed_shadow_descriptor_not_certified"
+    },
+    "fase5.test_ui01_p05_2_a_final": {
+      "cwd": "ModularizzazioneFase5",
+      "argv": [
+        "node",
+        "tools/test_ui01_p05_2_a_final.cjs"
+      ],
+      "browser": false,
+      "source_sha256": "18260b316a3da2f3cd024904269859cebac155d9aac37c12080b46b8dc4fe7b5",
+      "source": "existing canonical source reviewed; direct narrative catalog dependency; not executed in CORE",
+      "review_status": "source_reviewed_shadow_descriptor_not_certified"
+    },
+    "fase5.test_ui01_p05_2_a_residual": {
+      "cwd": "ModularizzazioneFase5",
+      "argv": [
+        "node",
+        "tools/test_ui01_p05_2_a_residual.cjs"
+      ],
+      "browser": false,
+      "source_sha256": "cdc89c6a102e9f659fdeeabb4a00dd0090a7d4cb70d178faf4505b19882a8b5d",
+      "source": "existing canonical source reviewed; direct narrative catalog dependency; not executed in CORE",
+      "review_status": "source_reviewed_shadow_descriptor_not_certified"
     }
   },
   "baseline": [
@@ -284,7 +317,10 @@
       "fase5.test_ricerca03_efg_p2",
       "fase5.test_associazioni_annunci_atlante",
       "fase5.test_ricerca03_progressiva",
-      "fase5.test_ricerca03_blocco_c"
+      "fase5.test_ricerca03_blocco_c",
+      "fase5.test_ui01_p05_2_a_classifier",
+      "fase5.test_ui01_p05_2_a_final",
+      "fase5.test_ui01_p05_2_a_residual"
     ],
     "research": [
       "fase5.test_ricerca03_efg_p2",

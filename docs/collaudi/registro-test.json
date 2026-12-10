@@ -11448,7 +11448,13 @@
       },
       "efg_requirement_candidates": [],
       "duration_observed": null,
-      "selection_eligible": false
+      "selection_eligible": false,
+      "source_sha256": "09d52350bb622f5b499168b7f8b555e12839a9c8d58112691035d556d8f78cd0",
+      "fingerprint_provenance": {
+        "kind": "current_source_only_not_new_execution_evidence",
+        "source_commit": "a2404659e77a80f5d572bac47c9bf697bde50f6f",
+        "scope": "existing direct catalog dependency, shadow execution descriptor review, not certification"
+      }
     },
     {
       "id": "fase5.test_ui01_p05_2_a_producers",
@@ -11518,7 +11524,13 @@
       },
       "efg_requirement_candidates": [],
       "duration_observed": null,
-      "selection_eligible": false
+      "selection_eligible": false,
+      "source_sha256": "cdc89c6a102e9f659fdeeabb4a00dd0090a7d4cb70d178faf4505b19882a8b5d",
+      "fingerprint_provenance": {
+        "kind": "current_source_only_not_new_execution_evidence",
+        "source_commit": "3937d904f70dd765686786d361137ceaadb5daa5",
+        "scope": "existing direct catalog dependency, shadow execution descriptor review, not certification"
+      }
     },
     {
       "id": "fase5.test_ui01_p05_2_a_final",
@@ -11554,7 +11566,13 @@
       },
       "efg_requirement_candidates": [],
       "duration_observed": null,
-      "selection_eligible": false
+      "selection_eligible": false,
+      "source_sha256": "18260b316a3da2f3cd024904269859cebac155d9aac37c12080b46b8dc4fe7b5",
+      "fingerprint_provenance": {
+        "kind": "current_source_only_not_new_execution_evidence",
+        "source_commit": "3800a99eb936b40493a88c6fb211c5f3e9f6cfca",
+        "scope": "existing direct catalog dependency, shadow execution descriptor review, not certification"
+      }
     },
     {
       "id": "fase5.test_ui01_p05_2_b_store",
