@@ -1,0 +1,72 @@
+{
+  "scope": [
+    "F0",
+    "F1",
+    "F2",
+    "F4-A documentary"
+  ],
+  "head": "0d195df85adcc7b56d60c2d0b3193ede05757f09",
+  "tree": "5769989e11ffbe998c038d11ae4c87cd02d6f407",
+  "F0": {
+    "status": "PASS current fingerprints, not execution certification",
+    "initialCommandsReviewed": 24,
+    "currentShadowDescriptors": 27,
+    "bothEvaporationHashesUpdated": true,
+    "canonicalWorkflows": 73,
+    "analyzerTestsWithWorkflowEvidence": 167
+  },
+  "F1": {
+    "status": "PASS",
+    "historicalAssertions": 37,
+    "newCases": 8
+  },
+  "F2": {
+    "status": "PASS bounded core",
+    "historicalC3Assertions": 22,
+    "mappedCases": 8,
+    "newC3Assertions": 7,
+    "historicalCaseReused": 1,
+    "executorControlledProbes": 4,
+    "currentGateWorkflowContracts": 73,
+    "canonicalHistoricalDescriptors": 39,
+    "proposedCurrentLevel": 4,
+    "execution_authorized": false,
+    "exclusion_authorized": false
+  },
+  "C5": "PASS bounded via unchanged component reuse plus affected remainder; first FAIL preserved",
+  "analyzer": "PASS once; final logging-only delta does not alter canonical test discovery or fingerprints",
+  "strict": "PASS once; HTML and manifests unchanged throughout",
+  "F4A": {
+    "status": "DOCUMENTED",
+    "historicalPASS": 12,
+    "historicalPARTIAL": 9,
+    "newEFGTests": 0,
+    "newGranularPASS": 0
+  },
+  "suspended": [
+    "F3",
+    "F4-new-tests",
+    "F5",
+    "F6",
+    "adaptive activation",
+    "UI",
+    "B3"
+  ],
+  "nativeTicks": 0,
+  "browserLaunches": 0,
+  "qualificationRepeated": false,
+  "pushMergeHosted": false,
+  "certified": false,
+  "anomalies": [
+    {
+      "id": "C3-initial-core",
+      "observed": "historical narrative fixture returned4 instead1 because3direct canonical catalog dependencies had no shadow command descriptor",
+      "resolution": "reviewed and added3source-only descriptors and fingerprints; historical assertion preserved; affected C3 rerun only; no functional tests executed"
+    },
+    {
+      "id": "verbose-binding-log",
+      "observed": "new binding enlarged CLI summary",
+      "resolution": "binding kept in artifacts, omitted only from new CLI summary fields; pure logging check972characters, no game tests repeated"
+    }
+  ]
+}
