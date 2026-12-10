@@ -3,6 +3,7 @@ Nessuna chiamata interna al preparatore o all'avanzamento, né override del RNG.
 """
 import json
 import subprocess
+import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from build import compile_html
@@ -124,7 +125,7 @@ with sync_playwright() as pw:
     assert any(t.get('after',0)-t.get('before',0)==7 for t in trace),trace
     assert not errors,errors
     result={'seed':seed,'trace':trace,'initial':initial,'final':after,'errors':errors}
-    out=Path(__file__).resolve().parents[1]/'reports/ricerca03_avanzamento_ui.json'
+    out=(Path(os.environ['MIOCIV_TEST_REPORT_DIR']) if os.environ.get('MIOCIV_TEST_REPORT_DIR') else Path(__file__).resolve().parents[1]/'reports')/'ricerca03_avanzamento_ui.json'
     out.parent.mkdir(parents=True,exist_ok=True)
     out.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     print('PASS clic ordinario prima/durante la ricerca, albe reali, arresto sulle decisioni, probabilità 8%;',trace)

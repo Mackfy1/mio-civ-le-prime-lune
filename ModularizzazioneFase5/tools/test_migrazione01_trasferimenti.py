@@ -1,6 +1,7 @@
 """MIGRAZIONE-01: ordini UI, smontaggio reale, IndexedDB e retry. Fixture dichiarate."""
 import json
 import tempfile
+import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from build import compile_html
@@ -152,6 +153,7 @@ with sync_playwright() as pw:
     check('nessun errore JavaScript',not errors)
     context.close();browser.close()
 
-report=Path(__file__).resolve().parents[1]/'reports/migrazione01_trasferimenti.json'
+report=(Path(os.environ['MIOCIV_TEST_REPORT_DIR']) if os.environ.get('MIOCIV_TEST_REPORT_DIR') else Path(__file__).resolve().parents[1]/'reports')/'migrazione01_trasferimenti.json'
+report.parent.mkdir(parents=True,exist_ok=True)
 report.write_text(json.dumps({'checks':checks,'errors':errors,'fixture':'Campo sintetico, smontaggio e albe originali; nessuna campagna naturale'},ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 print('PASS MIGRAZIONE-01:',len(checks),'controlli')

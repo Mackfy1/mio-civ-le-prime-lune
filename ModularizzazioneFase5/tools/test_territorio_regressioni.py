@@ -1,5 +1,6 @@
 """Regressioni territoriali: clic reali Chromium sulla candidata canonica."""
 import json
+import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from build import compile_html
@@ -65,7 +66,7 @@ with sync_playwright() as pw:
     assert not errors,errors
     checks.append('nessun errore JavaScript')
     browser.close()
-report=ROOT/'reports/territorio_regressioni.json'
+report=(Path(os.environ['MIOCIV_TEST_REPORT_DIR']) if os.environ.get('MIOCIV_TEST_REPORT_DIR') else ROOT/'reports')/'territorio_regressioni.json'
 report.parent.mkdir(parents=True,exist_ok=True)
 report.write_text(json.dumps({'checks':checks,'errors':errors},ensure_ascii=False,indent=2))
 print('PASS',checks)

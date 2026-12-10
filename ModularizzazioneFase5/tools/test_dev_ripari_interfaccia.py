@@ -2,6 +2,7 @@
 I soli evaluate leggono lo stato risultante dalle azioni del giocatore.
 """
 import json
+import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from build import compile_html
@@ -115,7 +116,7 @@ with sync_playwright() as pw:
     assert any(not r.get('pending') and r['report']['validation']['eligible'] for r in records), 'Esito sfavorevole non osservato'
     browser.close()
 
-out=Path(__file__).resolve().parents[1]/'reports/ricerca03_dev_ripari_ui.json'
+out=(Path(os.environ['MIOCIV_TEST_REPORT_DIR']) if os.environ.get('MIOCIV_TEST_REPORT_DIR') else Path(__file__).resolve().parents[1]/'reports')/'ricerca03_dev_ripari_ui.json'
 out.parent.mkdir(parents=True,exist_ok=True)
 # Preserve measured totals without committing a repeated full history for every opening target.
 for record in records:

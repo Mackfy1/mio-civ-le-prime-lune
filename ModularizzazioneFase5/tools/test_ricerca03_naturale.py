@@ -2,6 +2,7 @@
 from playwright.sync_api import sync_playwright
 from build import compile_html
 import json,subprocess
+import os
 from pathlib import Path
 
 _, html = compile_html()
@@ -57,7 +58,8 @@ with sync_playwright() as pw:
     assert not result.get('stop'),result
     if result.get('discovered'):
         assert result['discoveryLedger']['status']=='done' and result['discoveryLedger']['count']==1,result['discoveryLedger']
-    report=Path(__file__).resolve().parents[1]/"reports/ricerca03_naturale.json"
+    report=(Path(os.environ['MIOCIV_TEST_REPORT_DIR']) if os.environ.get('MIOCIV_TEST_REPORT_DIR') else Path(__file__).resolve().parents[1]/'reports')/'ricerca03_naturale.json'
+    report.parent.mkdir(parents=True,exist_ok=True)
     report.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print("NATURALE",{k:result.get(k) for k in ["seed","endDay","firstObservation","opened","authorized","discovered","population","stop"]})
     browser.close()

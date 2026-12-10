@@ -34,6 +34,8 @@ def commands(root=ROOT):
     for name in ('verifica-build','prova-browser'):
         result.append({'id':'gate.legacy.'+name,'cwd':'.','argv':['python3','docs/collaudi/f5-gates.py','legacy',name]})
     if len(result)!=d['expected_commands']:raise ValueError('gate cardinality drift')
+    for row in result:
+        if row['id'] in ('fase5.test_territorio_regressioni', 'fase5.test_migrazione01_trasferimenti', 'fase5.test_dev_avanzamento_ordinario_ui', 'fase5.test_dev_ripari_interfaccia', 'fase5.test_ricerca03_naturale'):row['env']={'MIOCIV_TEST_REPORT_DIR':'${RUNNER_TEMP}/reports'}
     return result
 
 def legacy(name):

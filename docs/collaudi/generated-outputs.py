@@ -15,6 +15,7 @@ def safe(root,path):
     return target
 
 def contract(root,core):
+    require(os.getenv('MIOCIV_TEST_REPORT_DIR') is None,'inherited report destination override forbidden')
     root=Path(root);path=root/'docs/collaudi/generated-outputs.json';d=core.strict_json(path.read_text());require(d['schema']==1,'schema')
     env={k:os.getenv(k) for k in d['environment_paths']};base=Path(env.get('RUNNER_TEMP') or '')
     require(base.is_absolute() and base.exists() and not base.resolve().is_relative_to(root.resolve()),'dedicated external RUNNER_TEMP required')
@@ -118,3 +119,13 @@ def capture(root,report,out,command,phase,sequence,core,success):
         target.chmod(info['mode']);require(identity(target,d,core)==info,'archive mismatch')
         captures.append({'scope':d['scope'],'path':d['path'],'producer':command['id'],'phase':phase,'plan_id':report['plan_id'],'head':report['head'],'tree':report['tree'],'archive':archive,'identity':info})
     return captures
+
+
+def command_environment(root,report,command,core):
+    c=contract(root,core);require(c==report['generated_output_contract'],'contract/environment drift')
+    redirect=any(x.get('redirect') and x['producer']==command['id'] for x in c['definition']['outputs'])
+    expected={'MIOCIV_TEST_REPORT_DIR':'${RUNNER_TEMP}/reports'} if redirect else {}
+    require(command.get('env',{})==expected,'unauthorized command environment')
+    env=dict(os.environ)
+    if redirect:env['MIOCIV_TEST_REPORT_DIR']=str(safe(c['environment']['RUNNER_TEMP'],'reports'))
+    return env

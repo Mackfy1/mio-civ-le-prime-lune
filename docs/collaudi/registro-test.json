@@ -2797,7 +2797,7 @@
           "confidence": "literal_path"
         }
       ],
-      "source_sha256": "a39f5141894363d0cdcee900ee928b455eead2326ec2cfed2d6fde24f6698f24",
+      "source_sha256": "ae2a85db283f0a4704106582fa5eb6ff2796815b511ddcd5c84a5ef620e4bcd9",
       "evidence_commit": "003f9e22d9aaf2fc63553d509aec8f081ff45571",
       "browser_requirement": "conservative_browser_if_executed"
     },
@@ -2979,7 +2979,7 @@
           "confidence": "literal_path"
         }
       ],
-      "source_sha256": "b396a2da10969c9f892959676cb7b8644dc575214b365441796610adf0706b40",
+      "source_sha256": "26e3bfc1b5095b1154c82c224785aa55c49d3872968d1d37cadc51e908a859bf",
       "evidence_commit": "003f9e22d9aaf2fc63553d509aec8f081ff45571",
       "browser_requirement": "conservative_browser_if_executed"
     },
@@ -3832,7 +3832,7 @@
         "python_syntax_error": null
       },
       "workflow_evidence": [],
-      "source_sha256": "e51081bb5b5cafeee31e609728f3f3a5e6a3bbe19a9b482da3fa3f83291ff4a7",
+      "source_sha256": "7a10f7d44f75cbe38bf4ec1af74535bcd9cfffc1e39a72712d3675a75238ce71",
       "evidence_commit": "003f9e22d9aaf2fc63553d509aec8f081ff45571",
       "browser_requirement": "conservative_browser_if_executed"
     },
@@ -4581,7 +4581,7 @@
           "confidence": "literal_path"
         }
       ],
-      "source_sha256": "5175884398610b8e7ad5e37f30c156787d4b3983fbf63642dda14f3a1ed56d9c",
+      "source_sha256": "bf078fd14e880989b10c156ecd6bf0b3cbf9cc56f183aebcdf86d2842ebd586a",
       "evidence_commit": "003f9e22d9aaf2fc63553d509aec8f081ff45571",
       "browser_requirement": "conservative_browser_if_executed"
     },
@@ -6149,7 +6149,7 @@
           "confidence": "literal_path"
         }
       ],
-      "source_sha256": "906dd3334ae256457060ee78627bfd78e4956782082ed14e9feb7fc49207cb0b",
+      "source_sha256": "d5d32d76e94807db3ea60ba9fe3500d96d74cc59196d441a111c1a0c2e019b2f",
       "evidence_commit": "003f9e22d9aaf2fc63553d509aec8f081ff45571",
       "browser_requirement": "conservative_browser_if_executed"
     },
@@ -11209,7 +11209,7 @@
           "confidence": "literal_path"
         }
       ],
-      "source_sha256": "4b540c9d3014c307a9ba0594f883038fa25e4cab9bdb42631f7d7e612ed31a2e",
+      "source_sha256": "d96abc0c5c4be4f612aab993a8ca84e913e074aa9dc179a504cba8f8c62feb46",
       "static_evidence": {
         "literal_dependency_candidates": [
           "Modularizzazione/tools/build.py",
@@ -12857,7 +12857,7 @@
     {
       "id": "test01.f5_gates",
       "path": "docs/collaudi/f5-gates.py",
-      "source_sha256": "1a4f2c65b93d2828687fd6d0a50717dd8eb351c99fb502240cde170149ef9fd7",
+      "source_sha256": "a09cf4c983076d2088174a39bfe4a52d6c640e769ef88d98a5868b771fb00cc6",
       "status": "local_f5_candidate_not_certified",
       "workflow_evidence": null,
       "execution_authorized": false,
@@ -12875,7 +12875,7 @@
     {
       "id": "test01.generated_outputs",
       "path": "docs/collaudi/generated-outputs.py",
-      "source_sha256": "c7d3451c114e78dc8cb2edafd5720c8cde38fcd526adb4cb81d78dfc95100866",
+      "source_sha256": "e0a897c738249e4dacb8b7371253ca36c209e5e0d4a87c8c5df0538d549d10e7",
       "status": "resume02_local_candidate_not_certified",
       "workflow_evidence": null,
       "execution_authorized": false,
@@ -12884,7 +12884,7 @@
     {
       "id": "test01.generated_output_contract",
       "path": "docs/collaudi/generated-outputs.json",
-      "source_sha256": "67f0725858dc9610671ae54a326e17fb7c2f03e639ad8494b02936c2f71ac132",
+      "source_sha256": "03730ce1954ebe557c4a8ec8ff7478ad67f0e9b3d7cef2ba357670a1c3f6968c",
       "status": "resume02_local_candidate_not_certified",
       "workflow_evidence": null,
       "execution_authorized": false,

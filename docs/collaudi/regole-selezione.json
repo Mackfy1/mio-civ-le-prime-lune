@@ -65,7 +65,7 @@
       ],
       "browser": true,
       "source": "existing canonical or targeted CI",
-      "source_sha256": "a39f5141894363d0cdcee900ee928b455eead2326ec2cfed2d6fde24f6698f24",
+      "source_sha256": "ae2a85db283f0a4704106582fa5eb6ff2796815b511ddcd5c84a5ef620e4bcd9",
       "review_status": "workflow_context_only"
     },
     "fase5.test_dev_ripari_interfaccia": {
@@ -76,7 +76,7 @@
       ],
       "browser": true,
       "source": "existing canonical or targeted CI",
-      "source_sha256": "b396a2da10969c9f892959676cb7b8644dc575214b365441796610adf0706b40",
+      "source_sha256": "26e3bfc1b5095b1154c82c224785aa55c49d3872968d1d37cadc51e908a859bf",
       "review_status": "workflow_context_only"
     },
     "fase5.test_evaporazione_integrazione": {
@@ -131,7 +131,7 @@
       ],
       "browser": true,
       "source": "existing canonical or targeted CI",
-      "source_sha256": "e51081bb5b5cafeee31e609728f3f3a5e6a3bbe19a9b482da3fa3f83291ff4a7",
+      "source_sha256": "7a10f7d44f75cbe38bf4ec1af74535bcd9cfffc1e39a72712d3675a75238ce71",
       "review_status": "workflow_context_only"
     },
     "fase5.test_ricerca03_blocco_c": {
@@ -230,7 +230,7 @@
       ],
       "browser": true,
       "source": "existing canonical or targeted CI",
-      "source_sha256": "906dd3334ae256457060ee78627bfd78e4956782082ed14e9feb7fc49207cb0b",
+      "source_sha256": "d5d32d76e94807db3ea60ba9fe3500d96d74cc59196d441a111c1a0c2e019b2f",
       "review_status": "workflow_context_only"
     },
     "fase5.test_evaporazione_sale": {

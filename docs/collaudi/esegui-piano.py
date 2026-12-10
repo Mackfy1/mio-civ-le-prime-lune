@@ -272,7 +272,9 @@ def run(profile,phase,out):
             started=time.monotonic();error=None
             print("TEST01_START "+command["id"],flush=True)
             argv=command.get("argv") or ["bash","-eo","pipefail","-c",command["shell"]]
-            try:code=subprocess.run(argv,cwd=ROOT/command["cwd"],timeout=900).returncode
+            try:
+                command_env=_output_module().command_environment(ROOT,report,command,core) if profile=="certification" else None
+                code=subprocess.run(argv,cwd=ROOT/command["cwd"],env=command_env,timeout=900).returncode
             except subprocess.TimeoutExpired:code=124;error="command timeout"
             except OSError as exc:code=127;error=str(exc)
             result={"schema":1,**_header(report),"phase":phase,"phase_binding_fingerprint":binding["fingerprint"],"id":command["id"],"cwd":command["cwd"],"command":command,

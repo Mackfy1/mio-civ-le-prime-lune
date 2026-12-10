@@ -41,22 +41,23 @@
     {
       "producer": "fase5.test_territorio_regressioni",
       "phase": "post",
-      "path": "ModularizzazioneFase5/reports/territorio_regressioni.json",
+      "path": "reports/territorio_regressioni.json",
       "type": "object",
       "required_keys": [
         "checks",
         "errors"
       ],
       "max_bytes": 16777216,
-      "consumer": "later archived/workflow artifact access; audit overwritten only by gate.ui01.step_5 after prior-version capture",
-      "scope": "checkout",
+      "consumer": "Generated evidence only; historical tracked report remains immutable. Runner archive retains exact producer occurrence.",
+      "scope": "RUNNER_TEMP",
       "format": "json",
-      "required": true
+      "required": true,
+      "redirect": true
     },
     {
       "producer": "fase5.test_migrazione01_trasferimenti",
       "phase": "post",
-      "path": "ModularizzazioneFase5/reports/migrazione01_trasferimenti.json",
+      "path": "reports/migrazione01_trasferimenti.json",
       "type": "object",
       "required_keys": [
         "checks",
@@ -64,15 +65,16 @@
         "fixture"
       ],
       "max_bytes": 16777216,
-      "consumer": "later archived/workflow artifact access; audit overwritten only by gate.ui01.step_5 after prior-version capture",
-      "scope": "checkout",
+      "consumer": "Generated evidence only; historical tracked report remains immutable. Runner archive retains exact producer occurrence.",
+      "scope": "RUNNER_TEMP",
       "format": "json",
-      "required": true
+      "required": true,
+      "redirect": true
     },
     {
       "producer": "fase5.test_dev_avanzamento_ordinario_ui",
       "phase": "post",
-      "path": "ModularizzazioneFase5/reports/ricerca03_avanzamento_ui.json",
+      "path": "reports/ricerca03_avanzamento_ui.json",
       "type": "object",
       "required_keys": [
         "seed",
@@ -82,27 +84,29 @@
         "errors"
       ],
       "max_bytes": 16777216,
-      "consumer": "later archived/workflow artifact access; audit overwritten only by gate.ui01.step_5 after prior-version capture",
-      "scope": "checkout",
+      "consumer": "Generated evidence only; historical tracked report remains immutable. Runner archive retains exact producer occurrence.",
+      "scope": "RUNNER_TEMP",
       "format": "json",
-      "required": true
+      "required": true,
+      "redirect": true
     },
     {
       "producer": "fase5.test_dev_ripari_interfaccia",
       "phase": "post",
-      "path": "ModularizzazioneFase5/reports/ricerca03_dev_ripari_ui.json",
+      "path": "reports/ricerca03_dev_ripari_ui.json",
       "type": "array",
       "required_keys": [],
       "max_bytes": 16777216,
-      "consumer": "later archived/workflow artifact access; audit overwritten only by gate.ui01.step_5 after prior-version capture",
-      "scope": "checkout",
+      "consumer": "Generated evidence only; historical tracked report remains immutable. Runner archive retains exact producer occurrence.",
+      "scope": "RUNNER_TEMP",
       "format": "json",
-      "required": true
+      "required": true,
+      "redirect": true
     },
     {
       "producer": "fase5.test_ricerca03_naturale",
       "phase": "post",
-      "path": "ModularizzazioneFase5/reports/ricerca03_naturale.json",
+      "path": "reports/ricerca03_naturale.json",
       "type": "object",
       "required_keys": [
         "seed",
@@ -110,10 +114,11 @@
         "log"
       ],
       "max_bytes": 16777216,
-      "consumer": "later archived/workflow artifact access; audit overwritten only by gate.ui01.step_5 after prior-version capture",
-      "scope": "checkout",
+      "consumer": "Generated evidence only; historical tracked report remains immutable. Runner archive retains exact producer occurrence.",
+      "scope": "RUNNER_TEMP",
       "format": "json",
-      "required": true
+      "required": true,
+      "redirect": true
     },
     {
       "producer": "fase5.test_browser_nativo",
