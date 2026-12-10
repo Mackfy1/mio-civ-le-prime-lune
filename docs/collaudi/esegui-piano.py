@@ -525,10 +525,15 @@ def fix01_record_self_test(baseline,evidence,only=None):
         start=time.monotonic();row={"id":label}
         try:
             value=call()
-            _require(error is None,"invalid record accepted: "+label);row.update(status="PASS",result=value)
         except (ValueError,AssertionError) as exc:
-            if error is None or error not in str(exc):raise
+            if error is None or error not in str(exc):
+                row.update(status="FAIL",error=str(exc));raise
             row.update(status="PASS",rejected=str(exc))
+        else:
+            if error is not None:
+                row.update(status="FAIL",error="invalid record accepted: "+label)
+                raise PlanValidationError(row["error"])
+            row.update(status="PASS",result=value)
         finally:
             row["seconds"]=time.monotonic()-start;rows.append(row);write(evidence/"RECORD_VALIDATION_CASES.json",rows)
     def positive():
@@ -556,7 +561,7 @@ def fix01_record_self_test(baseline,evidence,only=None):
     def bool_exit_view():
         import tempfile
         with tempfile.TemporaryDirectory(prefix="test01-typed-view-") as temp:
-            path=Path(temp);value=_view(report,source);value["results"][0]["exit_code"]=False
+            path=Path(temp);value=copy.deepcopy(_view(report,source));value["results"][0]["exit_code"]=False
             write(path/"execution.json",value);_validate_view(path,report,source,core)
     checked("view-bool-exit",bool_exit_view,"altered")
     for label,text in [("json-duplicate-key",'{"a":1,"a":2}'),("json-nonfinite",'{"a":NaN}'),("json-overflow",'{"a":1e999}')]:
