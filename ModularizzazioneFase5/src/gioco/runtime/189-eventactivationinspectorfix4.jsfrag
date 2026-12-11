@@ -69,6 +69,65 @@ function showEventToolsMenu(){
 }
 function showSettings(){const locked=!!S.pending;openModal(modalShell('PREFERENZE · PROTOTIPO','Impostazioni e salvataggi',`<div class="check-row"><span>Vista tecnica (grafici, formule e dettagli)</span><button type="button" class="toggle-switch ${S.settings.technical?'on':''}" data-setting="technical" aria-label="Vista tecnica" aria-pressed="${!!S.settings.technical}" ${locked?'disabled':''}><i></i></button></div><div class="check-row"><span>Modalità DEV</span><button type="button" class="toggle-switch ${S.devMode?'on':''}" data-setting="devMode" aria-label="Modalità DEV" aria-pressed="${!!S.devMode}" ${locked?'disabled':''}><i></i></button></div>${S.devMode?'<button class="btn-outline" id="openDeveloperSettings" style="width:100%;margin:9px 0">Configura scenario DEV</button>':''}${S.settings.technical?developerTargetReport():''}<button class="btn-outline" id="goMainMenu" style="width:100%;margin:9px 0">Menu principale</button><div class="region-data"><span>Mondo attuale</span><strong>${S.world?.mode==='procedurale'?'Procedurale · '+REGION_DEFS.length+' regioni':'Scenario Excel · 10 regioni'}</strong></div><div class="region-data"><span>Seed</span><strong>${esc(S.world?.seed||'EXCEL-10')}</strong></div><div class="region-data"><span>Origini</span><strong>${esc(OriginEngine.title(S.origin))}</strong></div><button class="btn-outline" id="readOrigin" style="width:100%">Rileggi il prologo</button><div class="check-row"><span>Tutorial automatico nelle nuove partite</span><button id="toggleTutorialPermanent" class="toggle-switch ${TutorialPreference40.enabled()?'on':''}" aria-label="Attiva o disattiva permanentemente il tutorial"><i></i></button></div><button class="btn-outline" id="replayTutorial" style="width:100%;margin-top:9px" ${TutorialPreference40.enabled()?'':'disabled'}>Guide e tutorial</button><div class="modal-rule"></div><div class="region-data"><span>Atlante v4.6 · catalogo unificato</span><strong>${esc(UnifiedCatalog44.status())}</strong></div><div class="modal-actions"><button class="btn-outline" id="exportBtn" ${locked?'disabled':''}>Esporta partita (.json)</button><button class="btn-outline" id="importBtn" ${locked?'disabled':''}>Importa partita</button></div><div class="modal-actions"><button class="btn-danger" id="resetBtn" ${locked?'disabled':''}>Nuova partita / Genera mondo</button><button class="btn-main" data-close="1">Chiudi</button></div><div class="footer-credits">Mio Civ · v1.63.0 CAUSE DEMOGRAFICHE ESPLICITE · Catalogo unico v4.6 · motore v1.61</div>`),'action',NavigationRouter.route('settings',()=>showSettings()));}
 let autoGeneration=0,originalInterfacePause;
+// R01–R07: transient temporal intent only, not a queue of game commands.
+// A speed change waits for the current automatic lease to finish. No extra timer.
+const TimeInput=(()=>{
+ let requestedSpeed=null,lastNotice='',lastBlocked=null;
+ const automatic=state=>state.busy&&state.operation==='timer-asincrono';
+ const layouts='#toggleLeft,#toggleRight,#toggleGameInfo,#zoomIn,#zoomOut,#zoomReset';
+ const consults='#brand,#communityBtn,#resourcesBtn,#populationBtn,#foodBtn,#materialsPanel,#workBtn,#moraleBtn,#projectsBtn,#expeditionsBtn,[data-memory-id],[data-memory-archive],[data-memory-more],[data-memory-reset],[data-memory-filter]';
+ function role(event){
+  const target=event.target;
+  if(target.closest?.('#pauseBtn'))return 'pause';
+  if(target.closest?.('[data-speed]'))return 'speed';
+  if(event.type==='keydown'&&!event.ctrlKey&&!event.altKey&&!event.metaKey&&!target.closest?.('input,select,textarea,[contenteditable="true"]')){
+   if(['1','2','3'].includes(event.key))return 'speed';
+   if(event.key===' '&&ui.modal!=='tutorial'&&!target.closest?.('button,summary,a'))return 'toggle';
+  }
+  if(target.closest?.(layouts))return 'layout';
+  if(target.closest?.(consults))return 'consult';
+  return 'mutation-or-unreviewed';
+ }
+ function notice(text,key){if(lastNotice!==key||!$('toast')?.classList.contains('visible'))announce(text);lastNotice=key;}
+ function allowed(event,state){
+  const kind=role(event);
+  if(kind==='pause')return true; // Existing pause remains possible for every owner.
+  if(SaveManager.status().blocked||!automatic(state))return false;
+  if(['speed','toggle','layout'].includes(kind))return true;
+  // Preserve native focus/click generation, but open a modal only after the lease.
+  return kind==='consult'&&['pointerdown','keydown'].includes(event.type);
+ }
+ function rejected(event,state){
+  const kind=role(event);lastBlocked={type:event.type,kind,operation:state.operation,id:state.id};
+  if(automatic(state)&&kind==='consult'&&event.type==='click'){
+   requestPause();notice('Il tempo è in pausa. L’alba sta terminando: riapri la scheda tra poco.','consult:'+state.id);return;
+  }
+  notice(automatic(state)?'L’alba è ancora in elaborazione. Riprova tra poco.':'Un’operazione è ancora in corso. Riprova tra poco.','blocked:'+state.id);
+ }
+ function requestPause(){requestedSpeed=null;pause(true);renderSpeed();return true;}
+ function requestSpeed(n){
+  n=Number(n);if(![1,3,5].includes(n))return false;
+  const state=Operations.status();
+  if(SaveManager.status().blocked){notice('Il tempo resta in pausa: prima recupera il salvataggio.','save-blocked');return false;}
+  if(state.busy){
+   if(!automatic(state)){notice('Un’operazione è ancora in corso. Riprova tra poco.','speed:'+state.id);return false;}
+   requestedSpeed=n;pause(false);renderSpeed();return true;
+  }
+  requestedSpeed=null;const ok=setSpeed(n);if(ok===false)notice('Il tempo resta in pausa: completa la finestra o la decisione aperta.','speed-modal');return ok;
+ }
+ function toggle(event){if(event?.repeat)return false;return S.speed||automatic(Operations.status())||requestedSpeed!==null?requestPause():requestSpeed(ui.lastManualSpeed||1);}
+ function settle(){
+  if(requestedSpeed===null)return;
+  const speed=requestedSpeed;requestedSpeed=null;
+  if(Operations.status().busy||SaveManager.status().blocked||PauseCoordinator.blocked()){
+   renderSpeed();notice('Il tempo resta in pausa: completa la finestra o la decisione aperta.','speed-boundary');return;
+  }
+  requestSpeed(speed);
+ }
+ return Object.freeze({allowed,rejected,requestPause,requestSpeed,toggle,settle,status:()=>({requestedSpeed,lastBlocked})});
+})();
+window.MioCivTimeInput=TimeInput;
+
 // Coordinamento transitorio: nessun registro nella partita, nessun timer aggiuntivo.
 // La velocità da ripristinare resta nell'unico campo UI già usato da SAVE-01.
 const PauseCoordinator={
@@ -89,14 +148,14 @@ function animateAuto(lease=null){
   if(generation!==autoGeneration||S.speed!==speed||SaveManager.status().blocked)return;
   ticker=null;
   if(Operations.status().busy){schedule();return;}
-  try{await advanceAsync(1,true);}catch(error){pause(false);console.error('Mio Civ: avanzamento interrotto',error);}finally{schedule();}
+  try{await advanceAsync(1,true);}catch(error){pause(false);console.error('Mio Civ: avanzamento interrotto',error);}finally{TimeInput.settle();schedule();}
  }
  schedule();
 }
 function pause(remember=true){if(remember&&S.speed>0)ui.lastManualSpeed=S.speed;S.speed=0;autoGeneration++;clearTimeout(ticker);ticker=null;renderSpeed()}
 function pauseForInterface(){return PauseCoordinator.suspend();}
 function setSpeed(n,lease=null){if(SaveManager.status().blocked)return;if(S.pending&&ui.pendingConsultation)return false;if(S.expeditionReports.length){showExpeditionReport();return;}if(S.pending){modalEvent();return false;}if(PauseCoordinator.blocked())return false;PauseCoordinator.cancelResume();n=Number(n)||1;ui.lastManualSpeed=n;S.speed=n;renderSpeed();animateAuto(lease);return true;}
-function renderSpeed(){document.querySelectorAll('[data-speed]').forEach(b=>b.classList.toggle('active',Number(b.dataset.speed)===S.speed));$('pauseBtn').classList.toggle('active',!S.speed);$('autoLabel').textContent=S.speed?`Scorre a velocità ×${S.speed}`:SaveManager.status().blocked?'In pausa · recupero salvataggio':S.pending?'In pausa · decisione o notifica in attesa':ui.modal?'In pausa · consultazione':'In pausa · la storia aspetta'}
+function renderSpeed(){document.querySelectorAll('[data-speed]').forEach(b=>b.classList.toggle('active',Number(b.dataset.speed)===S.speed));$('pauseBtn').classList.toggle('active',!S.speed);$('autoLabel').textContent=TimeInput.status().requestedSpeed!==null?'Passaggio a ×'+TimeInput.status().requestedSpeed+' al termine dell’alba':S.speed?`Scorre a velocità ×${S.speed}`:SaveManager.status().blocked?'In pausa · recupero salvataggio':S.pending?'In pausa · decisione o notifica in attesa':ui.modal?'In pausa · consultazione':'In pausa · la storia aspetta'}
 function settleLegacyPending(){
  const p=S.legacyPendingToResolve;
  if(p){
@@ -297,13 +356,13 @@ const ShellLayout=(()=>{
 function bind(){
  $('workTutorialBtn').onclick=async()=>{await WorkTutorial.startAsync();};
  $('brand').onclick=()=>ManagementOverview.show('community');$('communityBtn').onclick=()=>ManagementOverview.show('community');$('resourcesBtn').onclick=()=>ManagementOverview.show('resources');$('populationBtn').onclick=()=>showInfo('population');$('foodBtn').onclick=()=>showInfo('food');$('materialsPanel').onclick=()=>showInfo('materials');$('workBtn').onclick=()=>WorkDashboard.show();$('moraleBtn').onclick=()=>showInfo('morale');$('settingsBtn').onclick=showSettings;$('societyBtn').onclick=showSociety;$('projectsBtn').onclick=()=>ProjectCenter.show();$('policiesBtn').onclick=showPolicies;$('expeditionsBtn').onclick=showExpeditions;
- $('toggleLeft').onclick=()=>ShellLayout.toggle('left');
- $('toggleRight').onclick=()=>ShellLayout.toggle('right');
- $('toggleGameInfo').onclick=()=>ShellLayout.toggle('info');
+ $('toggleLeft').onclick=e=>{ShellLayout.toggle('left');closeMenu();e.stopPropagation();};
+ $('toggleRight').onclick=e=>{ShellLayout.toggle('right');closeMenu();e.stopPropagation();};
+ $('toggleGameInfo').onclick=e=>{ShellLayout.toggle('info');closeMenu();e.stopPropagation();};
  $('pendingDecisionShortcut').onclick=()=>PauseCoordinator.reopen();
  $('navigationBack').onclick=()=>NavigationRouter.back();$('mapNavigationBack').onclick=()=>NavigationRouter.back();$('mapNavigationClose').onclick=()=>closeModal();
  $('regionClose').onclick=()=>{if(ui.modal==='navigation-map')closeModal();$('regionDrawer').hidden=true;ui.selected=null;renderMap()};$('closeModal').onclick=()=>closeModal();$('overlay').addEventListener('click',e=>{if(e.target===$('overlay'))closeModal()});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();closeModal();}if(e.key===' '&&ui.modal!=='tutorial'&&!e.target.closest('input,select,textarea,button,summary,a,[contenteditable="true"]')){e.preventDefault();S.speed?pause(true):setSpeed(ui.lastManualSpeed||1)}});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();closeModal();}if(e.key===' '&&ui.modal!=='tutorial'&&!e.target.closest('input,select,textarea,button,summary,a,[contenteditable="true"]')){e.preventDefault();TimeInput.toggle(e)}});
  document.addEventListener('click',async e=>{const t=e.target.closest('[data-infra-area],[data-infra-link],[data-infra-history-load],[data-ui-section],[data-trial-jump],[data-trial-defer],[data-trial-select],[data-trial-resume],[data-trial-abandon],#openSuspendedTrials,[data-resume-shelters],#cancelRelocatePreparation,[data-action],[data-open],[data-policy],[data-ration],[data-stock-release],[data-stock-open],[data-tab],[data-close],[data-feed],[data-event],[data-choice],[data-ack-discovery],[data-discovery-navigate],[data-hunt],[data-setting],[data-view-region],[data-exp-region],[data-exp-log],[data-work-tutorial],[data-attention],#ackExpedition,#continueExpedition,#startExpedition,#releaseExpeditionFood,#confirmRename,#confirmSettle,#confirmRelocate,#confirmTransfer,#exportBtn,#importBtn,#resetBtn,#confirmNewWorld,#originContinue,#readOrigin,#replayTutorial,#toggleTutorialPermanent,#tutorialNext,#tutorialPrevious,#tutorialSkip,#manageUniversalRegistry,#exportUniversalRegistry,#manageEventPacks,#installEventPack,#removeEventPack,#manageNativeTexts,#importNativeTexts,#exportNativeTextsBackup,#clearNativeTexts,#manageStableTexts,#importStableTexts,#exportStableTexts,#clearStableTexts,#manageUnifiedCatalog44,#showEventDiagnostics,#backEventToolsMenu,#backFromEventDiagnostics,#backFromUnifiedCatalog44,#importUnifiedCatalog44,#manageUnifiedEvents,#manageEventLab,#importEventLab,#toggleEventLab,#exportEventDiagnostic,#importUnifiedEvents,#toggleUnifiedEvents,#resetUnifiedEvents,#policyGuideReplay,#policyGuideOpen,#policyGuideClose,#policyGuideCareJump,[data-open-equipment],#backToCraftDirective,#openPeopleNeeds,#goMainMenu,#openDeveloperSettings,#devAdvanceOrdinary,#devWaitForHarvest,#devAdvanceChain,#devOpenChainDecision,#devResetMenu,#devApplyResource,#devAddSeeds,#devAuthorizeSowing,#devSow,#devSaveSkills,[data-dev-botany],[data-dev-tech]');if(!t){if(!e.target.closest('#contextMenu'))closeMenu();return;}
    if(t.hasAttribute('data-infra-area')||t.hasAttribute('data-infra-link')||t.hasAttribute('data-infra-history-load')){InfrastructureView.action(t);return;}
    if(t.dataset.uiSection){ManagementOverview.open(t.dataset.uiSection);return;}
@@ -460,9 +519,9 @@ if(t.id==='backEventToolsMenu'){mainMenuShow();closeModal();return}if(t.id==='op
    if(data?.schema==='miociv-event-test/1.0')throw Error('Hai selezionato il RAPPORTO di Testa evento, non una partita. In Atlante usa «Esporta partita simulata (.json)».');
    await GameInitialization.importGame(data);
   }catch(err){announce('Impossibile importare: '+err.message);}finally{e.target.value='';}};
- document.addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey||/INPUT|SELECT|TEXTAREA/.test(e.target?.tagName||''))return;if(e.key==='1')setSpeed(1);else if(e.key==='2')setSpeed(3);else if(e.key==='3')setSpeed(5);});$('dayBtn').onclick=async()=>{await advanceAsync(1);};$('weekBtn').onclick=async()=>{await advanceAsync(7);};$('seasonBtn').onclick=async()=>{await advanceAsync(90);};// Temporal controls have their own canonical handlers; do not dispatch the same
+ document.addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey||/INPUT|SELECT|TEXTAREA/.test(e.target?.tagName||''))return;if(e.key==='1')TimeInput.requestSpeed(1);else if(e.key==='2')TimeInput.requestSpeed(3);else if(e.key==='3')TimeInput.requestSpeed(5);});$('dayBtn').onclick=async()=>{await advanceAsync(1);};$('weekBtn').onclick=async()=>{await advanceAsync(7);};$('seasonBtn').onclick=async()=>{await advanceAsync(90);};// Temporal controls have their own canonical handlers; do not dispatch the same
  // click through unrelated editing listeners and their full-state purity probes.
- $('pauseBtn').onclick=e=>{pause(true);closeMenu();e?.stopPropagation();};document.querySelectorAll('[data-speed]').forEach(b=>b.onclick=e=>{setSpeed(Number(b.dataset.speed));closeMenu();e?.stopPropagation();});$('zoomIn').onclick=()=>panZoom(.2);$('zoomOut').onclick=()=>panZoom(-.2);$('zoomReset').onclick=()=>focusRegion(ui.selected||Object.values(S.regions).find(r=>r.pop>0)?.id||'r1',1);
+ $('pauseBtn').onclick=e=>{TimeInput.requestPause();closeMenu();e?.stopPropagation();};document.querySelectorAll('[data-speed]').forEach(b=>b.onclick=e=>{TimeInput.requestSpeed(Number(b.dataset.speed));closeMenu();e?.stopPropagation();});$('zoomIn').onclick=()=>panZoom(.2);$('zoomOut').onclick=()=>panZoom(-.2);$('zoomReset').onclick=()=>focusRegion(ui.selected||Object.values(S.regions).find(r=>r.pop>0)?.id||'r1',1);
  const svg=$('worldSvg');svg.addEventListener('click',e=>{if(ui.drag?.moved===true)return;const marker=e.target.closest('.exp-map-marker');if(marker){closeMenu();showExpeditionDetails(marker.dataset.expRegion);return;}const g=e.target.closest('.region-group');if(g){closeMenu();showRegion(g.dataset.region)}});svg.addEventListener('contextmenu',e=>{e.preventDefault();const g=e.target.closest('.region-group');if(g)menuRegion(g.dataset.region,e.clientX,e.clientY)});svg.addEventListener('mousemove',e=>{const g=e.target.closest('.region-group'),tip=$('mapTooltip');if(!g||ui.drag?.moved){tip.hidden=true;return;}const r=reg(g.dataset.region);tip.hidden=false;tip.textContent=`${displayName(g.dataset.region)} · ${['Sconosciuta','Avvistata','Esplorata','Studiata'][r.known]}`;tip.style.left=`${clamp(e.clientX+15,10,innerWidth-230)}px`;tip.style.top=`${clamp(e.clientY+15,10,innerHeight-70)}px`});svg.addEventListener('mouseleave',()=>$('mapTooltip').hidden=true);
  svg.addEventListener('wheel',e=>{e.preventDefault();panZoom(e.deltaY<0?.12:-.12)},{passive:false});svg.addEventListener('pointerdown',e=>{if(e.button!==0)return;ui.drag={x:e.clientX,y:e.clientY,px:ui.panX,py:ui.panY,moved:false}});svg.addEventListener('pointermove',e=>{if(!ui.drag)return;const dx=e.clientX-ui.drag.x,dy=e.clientY-ui.drag.y;if(Math.hypot(dx,dy)>7&&!ui.drag.moved){ui.drag.moved=true;svg.setPointerCapture(e.pointerId)}if(ui.drag.moved){const view=svg.viewBox.baseVal,scaleX=view.width/svg.getBoundingClientRect().width,scaleY=view.height/svg.getBoundingClientRect().height;const b=mapPanBounds();ui.panX=clamp(ui.drag.px+dx*scaleX,b.minX,b.maxX);ui.panY=clamp(ui.drag.py+dy*scaleY,b.minY,b.maxY);$('mapWorld').setAttribute('transform',`translate(${ui.panX} ${ui.panY}) scale(${ui.zoom})`);svg.classList.add('dragging');}});window.addEventListener('pointerup',()=>{svg.classList.remove('dragging');setTimeout(()=>{ui.drag=null},0)});
  // SAVE-01C.2.5b: commit at operation boundaries, not beforeunload.

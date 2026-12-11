@@ -12221,6 +12221,35 @@
       "duration_observed": null,
       "selection_eligible": false,
       "source_sha256": "d5103e61b4933a3a87615d0a4eae2cd445e6d7bf9cafdc13ac838126240dbb68"
+    },
+    {
+      "id": "fase5.test_ui01_p05_2_c_resume_browser",
+      "path": "ModularizzazioneFase5/tools/test_ui01_p05_2_c_resume_browser.py",
+      "domain": "fase5",
+      "scope_hint": "R01-R07 real file input atx1/x3/x5 under native IDB contention; temporal intent, protected mutations/recovery and centered known directives; external evidence helper required",
+      "scope_status": "local_micro_segments_pass_pending_manual",
+      "command": null,
+      "workflow_commands": [],
+      "browser": true,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_ui01_p05_2_c_resume_browser.py",
+          "ModularizzazioneFase5/tools/build.py",
+          "ModularizzazioneFase5/manifest.json",
+          "ModularizzazioneFase5/src/gioco/runtime/163-eventlab.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+          "ModularizzazioneFase5/src/gioco/001-part.htmlfrag"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**"
+        ],
+        "status": "conservative_unreviewed_external_fixtures"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false,
+      "source_sha256": "314eafa8ed1430d512fea336482716f5863255bb81caaebcc5343168e3827921"
     }
   ],
   "workflows": [
