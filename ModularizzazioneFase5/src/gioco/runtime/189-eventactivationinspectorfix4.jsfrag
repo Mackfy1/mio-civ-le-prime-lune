@@ -94,6 +94,104 @@ const BusyInputFeedback=(()=>{
 })();
 window.MioCivBusyFeedback=BusyInputFeedback;
 
+// R11–R12: one validated navigation descriptor, never a DOM event/callback/S copy.
+const AutoPauseNavigation=(()=>{
+ let pending=null,epoch=0,opened=0,lastOutcome=null;
+ const headers=Object.freeze({brand:'community',communityBtn:'community',resourcesBtn:'resources',populationBtn:'population',foodBtn:'food',materialsPanel:'materials',workBtn:'work',moraleBtn:'morale',societyBtn:'society',projectsBtn:'projects',policiesBtn:'policies',expeditionsBtn:'expeditions',settingsBtn:'settings'});
+ const worldKey=()=>JSON.stringify([S?.world?.mode||'',S?.world?.seed||'EXCEL-10']);
+ function descriptor(event){
+  const t=event.target;if(!t?.closest)return null;
+  const header=t.closest(Object.keys(headers).map(id=>'#'+id).join(','));
+  if(header)return {kind:'management',target:headers[header.id]};
+  const directive=t.closest('button[data-open]');
+  if(directive&&WORK_NAMES.includes(directive.dataset.open))return {kind:'directive',target:directive.dataset.open,region:directive.closest('[data-directive-region]')?.dataset.directiveRegion||(directive.closest('#regionDrawer')?ui.selected:null)};
+  const section=t.closest('button[data-ui-section]');if(section&&ManagementOverview.sections.includes(section.dataset.uiSection))return {kind:'section',target:section.dataset.uiSection};
+  const memory=t.closest('[data-memory-id],[data-memory-archive]');if(memory)return memory.dataset.memoryId!==undefined?{kind:'record',target:memory.dataset.memoryId}:{kind:'archive',target:''};
+  const feed=t.closest('[data-feed]');if(feed)return {kind:'feed',target:feed.dataset.feed};
+  const regionLink=t.closest('[data-view-region]');if(regionLink)return {kind:'region-link',target:regionLink.dataset.viewRegion};
+  const observe=t.closest('[data-action="observe"]');if(observe&&ui.selected)return {kind:'region',target:ui.selected};
+  const log=t.closest('[data-exp-log]');if(log)return {kind:'expedition-log',target:log.dataset.expLog};
+  const exp=t.closest('[data-exp-region],.exp-map-marker');if(exp)return {kind:'expedition-region',target:exp.dataset.expRegion};
+  if(t.closest('#worldSvg')&&!ui.drag?.moved){const region=t.closest('.region-group');if(region)return {kind:'region',target:region.dataset.region};}
+  return null;
+ }
+ function valid(route){
+  if(!S||typeof route?.target!=='string')return false;
+  switch(route.kind){
+   case 'management':return Object.values(headers).includes(route.target);
+   case 'section':return ManagementOverview.sections.includes(route.target);
+   case 'directive':return allowedActions().includes(route.target)&&(!route.region||S.regions[route.region]?.pop>0);
+   case 'archive':return true;
+   case 'record':{const p=window.parent.MioCivNarrativeMemoryCore.store.project(S);return p.recent.concat(p.archive).some(r=>r.id===route.target);}
+   case 'feed':return S.feed.some(r=>r.id===route.target);
+   case 'region':return !!S.regions[route.target]&&!!def(route.target);
+   case 'region-link':return S.regions[route.target]?.known>0;
+   case 'expedition-log':return S.expeditions.some(e=>e.id===route.target);
+   case 'expedition-region':return S.expeditions.some(e=>e.region===route.target);
+   default:return false;
+  }
+ }
+ function dispatch(route){
+  switch(route.kind){
+   case 'directive':return showUnifiedDirective(route.target,route.region?[route.region]:[]);
+   case 'section':return ManagementOverview.open(route.target);
+   case 'archive':return ChronicleView.showArchive();
+   case 'record':return ChronicleView.showRecord(route.target);
+   case 'feed':return showFeedEvent(route.target);
+   case 'region-link':return openRegionFromEvent(route.target);
+   case 'region':return NavigationRouter.openMap(NavigationRouter.route('territory:'+route.target,()=>dispatch(route),()=>valid(route)),()=>showRegion(route.target));
+   case 'expedition-log':return showExpeditionLog(route.target);
+   case 'expedition-region':return showExpeditionDetails(route.target);
+   case 'management':switch(route.target){
+    case 'community':case 'resources':return ManagementOverview.show(route.target);
+    case 'population':case 'food':case 'materials':case 'morale':return showInfo(route.target);
+    case 'work':return WorkDashboard.show();case 'society':return showSociety();
+    case 'projects':return ProjectCenter.show();case 'policies':return showPolicies();
+    case 'expeditions':return showExpeditions();case 'settings':return showSettings();
+   }
+  }
+  return false;
+ }
+ function cancel(reason,feedback=true){
+  const had=!!pending;pending=null;if(had)lastOutcome={result:'cancelled',reason};
+  if(had&&feedback)announce(({error:'Apertura annullata: l’alba non è stata completata.',recovery:'Apertura annullata: prima recupera il salvataggio.',session:'Apertura annullata: la partita è cambiata.',decision:'Apertura annullata: leggi prima la decisione o il resoconto.',target:'La schermata richiesta non è più disponibile.',escape:'Apertura annullata. Il tempo resta in pausa.'})[reason]||'Apertura annullata. Il tempo resta in pausa.');
+  return had;
+ }
+ function invalidateSession(){epoch++;cancel('session');}
+ function open(route){
+  if(!valid(route)){cancel('target');return false;}
+  try{const result=NavigationRouter.withOrigin(()=>dispatch(route));if(result===false){lastOutcome={result:'cancelled',reason:'unavailable'};announce('La schermata richiesta non è disponibile.');return false;}opened++;lastOutcome={result:'opened',kind:route.kind,target:route.target};return true;}
+  catch(error){lastOutcome={result:'cancelled',reason:'render'};console.error('Mio Civ: apertura non completata',error);announce('Impossibile aprire la schermata. Il tempo resta in pausa.');return false;}
+ }
+ function request(route,event,state){
+  if(SaveManager.status().blocked){const had=cancel('recovery');if(!had)announce('Prima recupera il salvataggio, poi riapri la schermata.');return true;}
+  if(!valid(route)){announce('La schermata richiesta non è disponibile.');return true;}
+  if(state.busy&&state.operation!=='timer-asincrono')return false;
+  if(ui.reportOpen||ui.modal==='origin'||S.pending&&!ui.pendingConsultation){announce('Leggi prima la decisione o il resoconto aperto.');return true;}
+  TimeInput.requestPause();
+  if(state.busy){pending={...route,epoch,world:worldKey()};lastOutcome={result:'waiting',kind:route.kind,target:route.target};BusyInputFeedback.show('Apertura al termine dell’alba.',event,state);return true;}
+  pending=null;open(route);return true;
+ }
+ function capture(event,state){
+  if(event.type==='keydown'&&event.key==='Escape'&&pending){cancel('escape');event.preventDefault();event.stopImmediatePropagation();return true;}
+  if(event.type!=='click'||event.button!==0||!S||window.MioCivInitialization?.status().operational===false)return false;
+  const route=descriptor(event);if(!route)return false;
+  if(!request(route,event,state))return false;
+  event.preventDefault();event.stopImmediatePropagation();return true;
+ }
+ function finish(){
+  if(!pending)return;
+  if(Operations.status().busy)return;
+  if(SaveManager.status().blocked){cancel('recovery');return;}
+  if(pending.epoch!==epoch||pending.world!==worldKey()){cancel('session');return;}
+  if(S.pending||S.expeditionReports?.length||ui.reportOpen){cancel('decision');return;}
+  if(!valid(pending)){cancel('target');return;}
+  const route=pending;pending=null;open(route);
+ }
+ return Object.freeze({capture,finish,cancel,invalidateSession,matches:event=>!!descriptor(event),hasPending:()=>!!pending,status:()=>({pending:pending?{...pending}:null,epoch,opened,lastOutcome})});
+})();
+window.MioCivAutoPause=AutoPauseNavigation;
+
 // R01–R07: transient temporal intent only, not a queue of game commands.
 // A speed change waits for the current automatic lease to finish. No extra timer.
 const TimeInput=(()=>{
@@ -110,6 +208,8 @@ const TimeInput=(()=>{
    if(event.key===' '&&ui.modal!=='tutorial'&&!target.closest?.('button,summary,a'))return 'toggle';
   }
   if(target.closest?.(layouts))return 'layout';
+  if(target.closest?.('#worldSvg')&&['pointerdown','click','contextmenu'].includes(event.type))return 'layout';
+  if(window.MioCivAutoPause?.matches(event))return 'consult';
   const tab=target.closest?.('[data-tab]')?.dataset.tab;
   if(['cronaca','avvisi','decisioni'].includes(tab))return 'layout';
   if(target.closest?.(consults))return 'consult';
@@ -136,6 +236,7 @@ const TimeInput=(()=>{
   n=Number(n);if(![1,3,5].includes(n))return false;
   const state=Operations.status();
   if(SaveManager.status().blocked){notice('Il tempo resta in pausa: prima recupera il salvataggio.','save-blocked');return false;}
+  if(AutoPauseNavigation.hasPending()){notice('Il tempo resta in pausa: una schermata sta per aprirsi.','navigation-pending');return false;}
   if(state.busy){
    if(!automatic(state)){notice('Un’operazione è ancora in corso. Riprova tra poco.','speed:'+state.id);return false;}
    requestedSpeed=n;pause(false);renderSpeed();return true;
@@ -175,7 +276,7 @@ function animateAuto(lease=null){
   if(generation!==autoGeneration||S.speed!==speed||SaveManager.status().blocked)return;
   ticker=null;
   if(Operations.status().busy){schedule();return;}
-  try{await advanceAsync(1,true);}catch(error){TimeInput.requestPause(false);console.error('Mio Civ: avanzamento interrotto',error);}finally{TimeInput.settle();schedule();}
+  try{await advanceAsync(1,true);}catch(error){AutoPauseNavigation.cancel('error');TimeInput.requestPause(false);console.error('Mio Civ: avanzamento interrotto',error);}finally{AutoPauseNavigation.finish();TimeInput.settle();schedule();}
  }
  schedule();
 }
@@ -648,7 +749,7 @@ function renderRegionLab(){
 const GameInitialization=(()=>{
  let state='booting',bound=false,opened=false;
  const status=()=>({state,operational:state==='ready',recovery:state==='recovery'});
- function phase(next){state=next;window.parent.MioCivShell?.gameInitializationChanged?.();}
+ function phase(next){if(next!=='ready')window.MioCivAutoPause?.invalidateSession();state=next;window.parent.MioCivShell?.gameInitializationChanged?.();}
  function worldSnapshot(){return {defs:REGION_DEFS,model:EXCEL_REGION_MODEL.regions,fauna:EXCEL_FAUNA_MODEL.initialPopulations,hazard:REGION_HAZARD};}
  function restoreWorld(w){REGION_DEFS=w.defs;EXCEL_REGION_MODEL.regions=w.model;EXCEL_FAUNA_MODEL.initialPopulations=w.fauna;REGION_HAZARD=w.hazard;}
  function withWorld(work){const world=worldSnapshot();try{return work();}finally{restoreWorld(world);}}
@@ -777,12 +878,12 @@ function installSaveRecovery(){
  document.body.appendChild(panel);
  function update(info){
   panel.hidden=!info.blocked;
-  if(info.blocked){if(S)pause(false);else{clearInterval(ticker);ticker=null;}PauseCoordinator.cancelResume();}
+  if(info.blocked){window.MioCivAutoPause?.cancel('recovery');if(S)pause(false);else{clearInterval(ticker);ticker=null;}PauseCoordinator.cancelResume();}
   panel.querySelector('[data-save-status]').textContent='Ultima alba salvata: '+(info.lastPersistedDay??'non disponibile')+' · '+
    (['invalid','inaccessible'].includes(info.loadState)?'Caricamento non riuscito. Ripristina un backup completo dalla barra superiore; i dati originali non sono stati sovrascritti.':info.recoveryKind==='transaction'?'Operazione non pubblicata: copia pronta per il recupero.':'Stato corrente in memoria non salvato.');
   panel.querySelector('[data-save-diagnostics]').textContent=JSON.stringify(info,null,2);
  }
- SaveManager.connect(()=>S,state=>{S=state;S.speed=0;NavigationRouter.reset();PauseCoordinator.cancelResume();clearInterval(ticker);ticker=null;
+ SaveManager.connect(()=>S,state=>{window.MioCivAutoPause?.invalidateSession();S=state;S.speed=0;NavigationRouter.reset();PauseCoordinator.cancelResume();clearInterval(ticker);ticker=null;
    ui.modal=null;ui.pendingConsultation=false;ui.decisionChainActive=false;$('overlay').hidden=true;renderAll();if(S.pending){mainMenuHide();modalEvent();}},update,state=>{
    // Completa soltanto la rilevazione idempotente eventualmente interrotta:
    // nessun lavoro, consumo, evento o tiro viene ricalcolato dal recupero.

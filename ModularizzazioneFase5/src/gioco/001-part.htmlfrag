@@ -845,3 +845,7 @@ body:has(#gameInfoRow[hidden]) #overlay:has(.ui-management-marker){top:51px}
 /* R08: Confirm is a direct child of modalContent, not of the outer modal. */
 #overlay #modalContent:has(>[data-unified-directive])>.btn-main[data-close]{display:block;width:min(240px,100%);min-width:0;max-width:100%;margin:12px auto 0;padding:8px 18px}
 .mc-busy-hint{position:fixed;z-index:100000;pointer-events:none;max-width:min(310px,calc(100vw - 16px));padding:6px 9px;border:1px solid var(--sand);border-radius:4px;background:var(--night2);color:var(--cream2);font:12px/1.4 var(--font);box-shadow:0 2px 8px #0003}
+
+/* R14: only actual directive dialogs use compact natural-height geometry. */
+#overlay:has([data-unified-directive]):not(:has(.ui-dev-marker)){align-items:center;justify-content:center}
+#overlay:has([data-unified-directive]):not(:has(.ui-dev-marker))>.modal{width:min(700px,calc(100vw - 24px));max-width:calc(100vw - 24px);height:auto;max-height:calc(100dvh - 24px);min-height:0;flex:0 1 auto}

@@ -793,6 +793,7 @@ window.MioCivOrdinaryCommands=OrdinaryCommands;
 // raggiungere neppure un gestore DEV installato prima del bind principale.
 for(const type of ['click','input','change','keydown','pointerdown','contextmenu','submit'])document.addEventListener(type,event=>{
  const active=Operations.status();
+ if(!event.target.closest?.('#saveRecovery')&&window.MioCivAutoPause?.capture(event,active))return;
  if(!active.busy||event.target.closest?.('#saveRecovery'))return;
  if(window.MioCivTimeInput?.allowed(event,active))return;
  // Keep the original ownership barrier for every mutating/unreviewed route.

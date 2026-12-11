@@ -14,6 +14,35 @@
   },
   "entries": [
     {
+      "id": "fase5.test_ui01_p05_2_c_autopause_browser",
+      "path": "ModularizzazioneFase5/tools/test_ui01_p05_2_c_autopause_browser.py",
+      "domain": "fase5",
+      "scope_hint": "R11-R14 only; real file UI auto-pause and single navigation after native IDB lease; compact directives; external evidence fixtures required; 6 completed native days plus one interrupted selector case",
+      "scope_status": "local_micro_pass_pending_manual",
+      "command": null,
+      "workflow_commands": [],
+      "browser": true,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_ui01_p05_2_c_autopause_browser.py",
+          "ModularizzazioneFase5/tools/build.py",
+          "ModularizzazioneFase5/manifest.json",
+          "ModularizzazioneFase5/src/gioco/001-part.htmlfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/163-eventlab.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**"
+        ],
+        "status": "conservative_unreviewed_external_fixtures"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false,
+      "source_sha256": "18d1976fe640e1a64d27fff9be9e5abf52ca47a23355b17d7bd235c0c384bf32"
+    },
+    {
       "id": "fase5.test_ui01_p05_2_b3_2_a_growth",
       "path": "ModularizzazioneFase5/tools/test_ui01_p05_2_b3_2_a_growth.py",
       "domain": "fase5",
