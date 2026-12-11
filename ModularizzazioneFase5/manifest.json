@@ -292,8 +292,8 @@
     "src/05-script.htmlpart",
     "src/99-shell.htmlpart"
   ],
-  "release_sha256": "8e19cc8282f052c29be19b3ff4b855d300a977c0f46b08ed6b0ecdbe2ddca452",
-  "release_bytes": 4013509,
+  "release_sha256": "e5dc03ccd505725f9e1d19afbf498d1f4f7d44ef512189d0788a6a1d225a0428",
+  "release_bytes": 4013543,
   "release_status": "P05.2-C FIX-01 RESUME: candidata locale R01–R07, non certificata",
   "release_note": "Input temporali espliciti durante timer, intento velocità al confine sicuro, barriera mutazioni conservata, Direttive centrate; F6 sospesa.",
   "release_serialization": "html-safe-unicode",

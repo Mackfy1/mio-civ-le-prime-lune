@@ -98,6 +98,11 @@ with sync_playwright() as pw:
   g.locator('body').evaluate('e=>{e.tabIndex=-1;e.focus()}');page.keyboard.press('3');check('blocked save cannot restart time',g.evaluate('S.speed===0 && MioCivTimeInput.status().requestedSpeed===null'))
  finally:page.evaluate('()=>{IDBObjectStore.prototype.put=originalPut}')
  g.locator('[data-save-retry]').click();g.wait_for_function('!SaveManager.status().blocked && !Operations.status().busy');check('retry publishes one day only',g.evaluate('S.day===62 && JSON.parse(SaveManager.readRaw()).day===62 && S.speed===0'));receipt(g,'negative-persistence-retry');ctx.close()
+ # A failed automatic operation must discard an accepted speed intent, not retry.
+ ctx,page,g=open_game();raw=g.evaluate('SaveManager.readRaw()')
+ g.evaluate("""()=>{window.timerFaultCalls=0;window.timerErrorLogged=false;const log=console.error;console.error=function(...a){if(String(a[0]).includes('Mio Civ: avanzamento interrotto'))timerErrorLogged=true;return log.apply(this,a)};advanceAsync=()=>Operations.async('timer-asincrono',async owner=>{timerFaultCalls++;return await new Promise((resolve,reject)=>window.rejectTimer=reject);});}""")
+ probe.click(page,g,'[data-speed="5"]');g.wait_for_function('Operations.status().operation==="timer-asincrono" && timerFaultCalls===1');probe.click(page,g,'[data-speed="3"]');check('speed intent accepted before controlled error',g.evaluate('MioCivTimeInput.status().requestedSpeed===3'))
+ g.evaluate("()=>{rejectTimer(new Error('controlled-resume-timer-error'))}");g.wait_for_function('timerErrorLogged && !Operations.status().busy');check('unexpected timer error clears intent and timer',g.evaluate('S.speed===0 && ticker===null && MioCivTimeInput.status().requestedSpeed===null'));page.wait_for_timeout(240);check('unexpected timer error not retried',g.evaluate('timerFaultCalls===1 && S.day===61'));check('error path leaves raw unchanged',g.evaluate('SaveManager.readRaw()')==raw);receipt(g,'negative-timer-error');ctx.close()
  # R06: all five available professions, including expanded Artigianato subsections.
  ctx,page,g=open_game();geometry=[]
  for width in [1280,900]:
