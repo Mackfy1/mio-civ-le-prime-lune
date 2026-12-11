@@ -176,7 +176,7 @@ function showExpeditions(){if(S.pending?.kind==='expedition'&&!ui.pendingConsult
  openModal(modalShell('SPEDIZIONI IN CORSO',S.expeditions.length===1?'1 gruppo fuori dalla comunità':S.expeditions.length?`${S.expeditions.length} gruppi fuori dalla comunità`:'Nessun gruppo in viaggio',cards||'<p>Nessuna spedizione è attualmente in corso.</p><div class="modal-actions"><button class="btn-main" data-close="1">Chiudi</button></div>'),'action',NavigationRouter.route('expeditions',()=>showExpeditions()));
 }
 let launchAsDeveloper=false,applyDevDraftOnLaunch=false;
-function mainMenuShow(){document.getElementById('mainMenu').hidden=false;pauseForInterface();}
+function mainMenuShow(){if(PauseCoordinator.autoConsultation)PauseCoordinator.cancelResume();document.getElementById('mainMenu').hidden=false;pauseForInterface();}
 function mainMenuHide(){document.getElementById('mainMenu').hidden=true;document.getElementById('devBanner').hidden=!S.devMode;}
 function devRegion(){
  const chosen=reg(ui.selected);

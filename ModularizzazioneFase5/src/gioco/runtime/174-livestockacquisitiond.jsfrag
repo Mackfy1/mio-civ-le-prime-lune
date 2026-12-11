@@ -177,7 +177,7 @@ const NavigationRouter={
  capture(){if(!this.active())return null;return {route:this.current,context:{selected:ui.selected,foodPreservationRegion:ui.foodPreservationRegion,storagePriorityRegion:ui.storagePriorityRegion,zoom:ui.zoom,panX:ui.panX,panY:ui.panY,drawer:$('regionDrawer')?.hidden===false},open:this.details().filter(x=>x.node.open).map(x=>x.key),scroll:this.scrollSurface()?.scrollTop||0};},
  withOrigin(fn){const previous=this.origin;this.origin=this.capture();try{return fn();}finally{this.origin=previous;}},
  prepare(route,kind){
-  if(!['action','navigation-map'].includes(kind)||!route){this.reset(kind==='event'||kind==='report');return;}
+  if(!['action','navigation-map'].includes(kind)||!route){if(!['action','navigation-map'].includes(kind)&&PauseCoordinator.autoConsultation)PauseCoordinator.cancelResume();this.reset(kind==='event'||kind==='report');return;}
   if(!this.returning){
    this.interrupted=null;
    // A refresh of the active route is not a transition: avoid DOM and layout reads.
@@ -194,7 +194,7 @@ const NavigationRouter={
  globalDirective(kind){if(!this.professionKnown(kind))return false;return this.openMap(this.route('global:'+kind,()=>this.globalDirective(kind),()=>this.professionKnown(kind)),()=>{ShellLayout.reveal('left');document.querySelector('#globalPriorities [data-p="'+CSS.escape(kind)+'"]')?.scrollIntoView({block:'center'});});},
  backTo(key){return this.history.at(-1)?.route.key===key&&this.back();},
  reset(keepInterrupted=false){this.current=null;this.history=[];this.origin=null;ui.policyGroupsOpen={};if(!keepInterrupted)this.interrupted=null;this.sync();},
- interrupt(){const frame=this.capture();if(frame)this.interrupted={frame,history:this.history.slice()};this.reset(true);},
+ interrupt(){if(PauseCoordinator.autoConsultation)PauseCoordinator.cancelResume();const frame=this.capture();if(frame)this.interrupted={frame,history:this.history.slice()};this.reset(true);},
  restore(frame){
   if(!frame.route.valid(frame.context))return false;
   const context=frame.context;for(const key of ['selected','foodPreservationRegion','storagePriorityRegion']){const id=context[key];ui[key]=id&&S.regions?.[id]?id:undefined;}
@@ -277,6 +277,7 @@ function closeModal(lease=null){
  if(ui.modal==='event'){if(!PauseCoordinator.mandatory())return;pauseForInterface();ui.pendingConsultation=true;ui.modal=null;$('overlay').hidden=true;$('closeModal').hidden=false;renderRight();NavigationRouter.restoreInterrupted();return;}
  if(ui.modal==='origin')return OrdinaryCommands.run('chiudi-prologo',()=> (function*(){S.origin.seen=true;if(!(yield* ordinarySaveFlow(true)))return false;ui.modal=null;$('overlay').hidden=true;$('closeModal').hidden=false;if(S.day===1&&!WorkTutorial.state().seen){yield {stage:structuredClone(S)};yield* WorkTutorial.startFlow();}return true;})(),null,lease);
  NavigationRouter.reset();ui.modal=null;$('overlay').hidden=true;
+ if((S.pending||S.expeditionReports?.length)&&PauseCoordinator.autoConsultation)PauseCoordinator.cancelResume();
  if(S.pending&&ui.pendingConsultation)return;
  if(S.expeditionReports?.length){showExpeditionReport();return;}
  if(S.pending){modalEvent();return;}

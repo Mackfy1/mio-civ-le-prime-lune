@@ -770,10 +770,10 @@ const OrdinaryCommands=(()=>{
   const directive=control?.closest?.('[data-unified-directive]')?.dataset.unifiedDirective;
   const result=await Operations.async(label,async owner=>{
    if(SaveManager.status().blocked||!PauseCoordinator.allowedCommand(control)){if(S?.pending)announce('Risolvi prima la decisione pendente: consultazione protetta.');return false;}
-   const result=await PersistenceFlow.run(make(),owner,structuredClone(S));Operations.assertOwner(owner);if(Operations.shouldStop(owner))pause(false,owner);return result;
-  },lease,false);
-  if(result===false){reconcile(control);renderAll();return false;}
-  remember(control);if(directive)refreshUnifiedDirective(directive);if(S&&$('feed'))renderRight();return result;
+   const result=await PersistenceFlow.run(make(),owner,structuredClone(S));Operations.assertOwner(owner);if(Operations.shouldStop(owner))PauseCoordinator.completeStop(owner);return result;
+  },lease,false).catch(error=>{if(PauseCoordinator.autoConsultation)PauseCoordinator.cancelResume();throw error;});
+  if(result===false){if(PauseCoordinator.autoConsultation)PauseCoordinator.cancelResume();reconcile(control);renderAll();return false;}
+  remember(control);if(directive)refreshUnifiedDirective(directive);if(S&&$('feed'))renderRight();PauseCoordinator.finishAutoResume();return result;
  }
  function listen(type,selector,flow){document.addEventListener(type,async function(e){
    if(e.target.closest?.(selector)){e.stopImmediatePropagation();await run('comando-'+type,()=>flow.call(this,e),e.target);}

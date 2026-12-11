@@ -153,22 +153,22 @@ const AutoPauseNavigation=(()=>{
   return false;
  }
  function cancel(reason,feedback=true){
-  const had=!!pending;pending=null;if(had)lastOutcome={result:'cancelled',reason};
+  const had=!!pending;pending=null;if(PauseCoordinator.autoConsultation)PauseCoordinator.cancelResume();if(had)lastOutcome={result:'cancelled',reason};
   if(had&&feedback)announce(({error:'Apertura annullata: l’alba non è stata completata.',recovery:'Apertura annullata: prima recupera il salvataggio.',session:'Apertura annullata: la partita è cambiata.',decision:'Apertura annullata: leggi prima la decisione o il resoconto.',target:'La schermata richiesta non è più disponibile.',escape:'Apertura annullata. Il tempo resta in pausa.'})[reason]||'Apertura annullata. Il tempo resta in pausa.');
   return had;
  }
  function invalidateSession(){epoch++;cancel('session');}
  function open(route){
   if(!valid(route)){cancel('target');return false;}
-  try{const result=NavigationRouter.withOrigin(()=>dispatch(route));if(result===false){lastOutcome={result:'cancelled',reason:'unavailable'};announce('La schermata richiesta non è disponibile.');return false;}opened++;lastOutcome={result:'opened',kind:route.kind,target:route.target};return true;}
-  catch(error){lastOutcome={result:'cancelled',reason:'render'};console.error('Mio Civ: apertura non completata',error);announce('Impossibile aprire la schermata. Il tempo resta in pausa.');return false;}
+  try{const result=NavigationRouter.withOrigin(()=>dispatch(route));if(result===false){PauseCoordinator.cancelResume();lastOutcome={result:'cancelled',reason:'unavailable'};announce('La schermata richiesta non è disponibile.');return false;}opened++;lastOutcome={result:'opened',kind:route.kind,target:route.target};return true;}
+  catch(error){PauseCoordinator.cancelResume();lastOutcome={result:'cancelled',reason:'render'};console.error('Mio Civ: apertura non completata',error);announce('Impossibile aprire la schermata. Il tempo resta in pausa.');return false;}
  }
  function request(route,event,state){
   if(SaveManager.status().blocked){const had=cancel('recovery');if(!had)announce('Prima recupera il salvataggio, poi riapri la schermata.');return true;}
   if(!valid(route)){announce('La schermata richiesta non è disponibile.');return true;}
   if(state.busy&&state.operation!=='timer-asincrono')return false;
   if(ui.reportOpen||ui.modal==='origin'||S.pending&&!ui.pendingConsultation){announce('Leggi prima la decisione o il resoconto aperto.');return true;}
-  TimeInput.requestPause();
+  TimeInput.requestPause(false,true);
   if(state.busy){pending={...route,epoch,world:worldKey()};lastOutcome={result:'waiting',kind:route.kind,target:route.target};BusyInputFeedback.show('Apertura al termine dell’alba.',event,state);return true;}
   pending=null;open(route);return true;
  }
@@ -231,7 +231,7 @@ const TimeInput=(()=>{
   }
   BusyInputFeedback.show(automatic(state)?'Alba in elaborazione: riprova al termine.':'Operazione in corso: riprova al termine.',event,state);
  }
- function requestPause(remember=true){requestedSpeed=null;pause(remember);renderSpeed();return true;}
+ function requestPause(remember=true,automatic=false){requestedSpeed=null;if(automatic){PauseCoordinator.beginAutoPause();Operations.requestStop();PauseCoordinator.suspend();}else pause(remember);renderSpeed();return true;}
  function requestSpeed(n){
   n=Number(n);if(![1,3,5].includes(n))return false;
   const state=Operations.status();
@@ -243,7 +243,7 @@ const TimeInput=(()=>{
   }
   requestedSpeed=null;const ok=setSpeed(n);if(ok===false)notice('Il tempo resta in pausa: completa la finestra o la decisione aperta.','speed-modal');return ok;
  }
- function toggle(event){if(event?.repeat)return false;return S.speed||automatic(Operations.status())||requestedSpeed!==null?requestPause():requestSpeed(ui.lastManualSpeed||1);}
+ function toggle(event){if(event?.repeat)return false;return S.speed||PauseCoordinator.autoConsultation||automatic(Operations.status())||requestedSpeed!==null?requestPause():requestSpeed(ui.lastManualSpeed||1);}
  function settle(){
   if(requestedSpeed===null)return;
   const speed=requestedSpeed;requestedSpeed=null;
@@ -259,12 +259,29 @@ window.MioCivTimeInput=TimeInput;
 // Coordinamento transitorio: nessun registro nella partita, nessun timer aggiuntivo.
 // La velocità da ripristinare resta nell'unico campo UI già usato da SAVE-01.
 const PauseCoordinator={
+ autoConsultation:false,resumeWhenIdle:false,
+ beginAutoPause(){if(this.autoConsultation)return;this.cancelResume();this.autoConsultation=true;ui.previousSpeed=[1,3,5].includes(S?.speed)?S.speed:0;ui.resumeOnClose=ui.previousSpeed>0;},
  mandatory(){return !!S?.pending&&S.pending.kind!=='registry-discovery';},
  causes(){return {manual:!S?.speed&&!(ui.previousSpeed>0),menu:!!ui.modal||['mainMenu','devSetupScreen','newGameScreen'].some(id=>$(id)?.hidden===false),decision:!!S?.pending||!!ui.decisionChainActive,report:!!S?.expeditionReports?.length||ui.reportOpen,safety:SaveManager.status().blocked};},
  blocked(){const c=this.causes();return c.menu||c.decision||c.report||c.safety;},
  suspend(){if(!S)return;if(S.speed>0&&!(ui.previousSpeed>0))ui.previousSpeed=S.speed;ui.resumeOnClose=ui.previousSpeed>0;if(S.speed||ticker!==null)return (originalInterfacePause||pause)(false);},
- resume(lease=null){if(!S)return false;if(SaveManager.status().blocked||Operations.status().stopRequested){this.cancelResume();return false;}if(this.blocked()){ui.resumeOnClose=ui.previousSpeed>0;return false;}const speed=ui.previousSpeed??0;this.cancelResume();return speed>0?setSpeed(speed,lease):false;},
- cancelResume(){ui.previousSpeed=null;ui.resumeOnClose=false;},
+ resume(lease=null){
+  if(!S)return false;
+  if(SaveManager.status().blocked||Operations.status().stopRequested){this.cancelResume();return false;}
+  if(this.autoConsultation){
+   if(S.pending||ui.decisionChainActive||S.expeditionReports?.length||ui.reportOpen||['mainMenu','devSetupScreen','newGameScreen'].some(id=>$(id)?.hidden===false)){this.cancelResume();return false;}
+   if(ui.modal||NavigationRouter.active()||AutoPauseNavigation.hasPending())return false;
+   if(Operations.status().busy){
+    if(lease===null||lease===undefined){this.cancelResume();announce('Il tempo resta in pausa: un’operazione è ancora in corso.');return false;}
+    Operations.assertOwner(lease);this.resumeWhenIdle=true;return false;
+   }
+  }
+  if(this.blocked()){ui.resumeOnClose=ui.previousSpeed>0;return false;}
+  const speed=ui.previousSpeed??0;this.cancelResume();return speed>0?setSpeed(speed,lease):false;
+ },
+ completeStop(lease){Operations.assertOwner(lease);return this.autoConsultation?this.suspend():pause(false,lease);},
+ finishAutoResume(){if(!this.autoConsultation||!this.resumeWhenIdle)return false;return this.resume();},
+ cancelResume(){ui.previousSpeed=null;ui.resumeOnClose=false;this.autoConsultation=false;this.resumeWhenIdle=false;},
  allowedCommand(control){if(!this.mandatory())return true;return !!(ui.modal==='event'&&control?.matches?.('[data-sample-id]')&&control.closest('#modalContent')||ui.reportOpen&&control?.matches?.('#ackExpedition'));},
  reopen(){if(!S?.pending||ui.reportOpen)return false;NavigationRouter.interrupt();ui.modal=null;ui.pendingConsultation=false;modalEvent();return true;}
 };
@@ -315,7 +332,7 @@ function tickAsync(lease=null,context=null){return Operations.async('alba-asincr
   if(typeof NarrativeMemoryEngine!=='undefined'){NarrativeMemoryEngine.begin(candidate);NarrativeMemoryEngine.finish(candidate);}
   if(!await SaveManager.commitAsync(candidate,'alba',undefined,owner))return false;
   Operations.assertOwner(owner);S=candidate;
-  if(Operations.shouldStop(owner))pause(false,owner);return result;
+  if(Operations.shouldStop(owner))PauseCoordinator.completeStop(owner);return result;
  }finally{await privateContext.closeAsync();}
 },lease);}
 function* tickFlow(lease=null,context=null){if(!S||SaveManager.status().blocked||S.pending||ui.decisionChainActive)return false;HarvestEventPriority.tick(S);settleLegacyPending();DemographySeasonEngine.rolloverIfNeeded();CivEngine.syncGlobalMorale();S.day++;EnvironmentEngine.step(S.environment,S.world,S.day);const mcDiagStart=DemographySeasonEngine.snapshot();const mcDiagEventStart=(S.demographySeason?.events||[]).length;SpeciesExperience.beginBreedingDay();DomesticationProgressA.beginDay();const s=season();let severe=false;
