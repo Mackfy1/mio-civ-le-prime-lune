@@ -151,5 +151,12 @@ for(const [before,after] of [[" const active=resourceRegion?'resources':tabs.som
  a.equal(expected.split(before).length,2,'Raccordo P05.2-B2.1 DEV non univoco');
  expected=expected.replace(before,after);
 }
+// P05.2-C R15 / HOSTED ALIGN-01 ratified: exact cancellation on returning to the main menu.
+{
+ const before="function mainMenuShow(){document.getElementById('mainMenu').hidden=false;pauseForInterface();}";
+ const after="function mainMenuShow(){if(PauseCoordinator.autoConsultation)PauseCoordinator.cancelResume();document.getElementById('mainMenu').hidden=false;pauseForInterface();}";
+ a.equal(expected.split(before).length,2,'Raccordo R15 mainMenuShow non univoco');
+ expected=expected.replace(before,after);
+}
 a.equal(withoutResearchView(fs.readFileSync(path.resolve(__dirname,'../../',lab),'utf8')).split('function expeditionPhaseText')[1],expected);
 console.log('PASS confronto storico: otto sostituzioni SAVE-01C e due letture A10 e due modifiche di presentazione EFG e FINAL-POLISH-01 e due letture distaccate UI-01 e sette raccordi P01.3 e tre rotte P01.4 e presentazione DEV FIX-03/FIX-04 e raccordo continuità P05.2-B2.1; resto del codice invariato');
