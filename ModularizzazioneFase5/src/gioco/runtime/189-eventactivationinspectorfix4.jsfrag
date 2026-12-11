@@ -69,6 +69,31 @@ function showEventToolsMenu(){
 }
 function showSettings(){const locked=!!S.pending;openModal(modalShell('PREFERENZE · PROTOTIPO','Impostazioni e salvataggi',`<div class="check-row"><span>Vista tecnica (grafici, formule e dettagli)</span><button type="button" class="toggle-switch ${S.settings.technical?'on':''}" data-setting="technical" aria-label="Vista tecnica" aria-pressed="${!!S.settings.technical}" ${locked?'disabled':''}><i></i></button></div><div class="check-row"><span>Modalità DEV</span><button type="button" class="toggle-switch ${S.devMode?'on':''}" data-setting="devMode" aria-label="Modalità DEV" aria-pressed="${!!S.devMode}" ${locked?'disabled':''}><i></i></button></div>${S.devMode?'<button class="btn-outline" id="openDeveloperSettings" style="width:100%;margin:9px 0">Configura scenario DEV</button>':''}${S.settings.technical?developerTargetReport():''}<button class="btn-outline" id="goMainMenu" style="width:100%;margin:9px 0">Menu principale</button><div class="region-data"><span>Mondo attuale</span><strong>${S.world?.mode==='procedurale'?'Procedurale · '+REGION_DEFS.length+' regioni':'Scenario Excel · 10 regioni'}</strong></div><div class="region-data"><span>Seed</span><strong>${esc(S.world?.seed||'EXCEL-10')}</strong></div><div class="region-data"><span>Origini</span><strong>${esc(OriginEngine.title(S.origin))}</strong></div><button class="btn-outline" id="readOrigin" style="width:100%">Rileggi il prologo</button><div class="check-row"><span>Tutorial automatico nelle nuove partite</span><button id="toggleTutorialPermanent" class="toggle-switch ${TutorialPreference40.enabled()?'on':''}" aria-label="Attiva o disattiva permanentemente il tutorial"><i></i></button></div><button class="btn-outline" id="replayTutorial" style="width:100%;margin-top:9px" ${TutorialPreference40.enabled()?'':'disabled'}>Guide e tutorial</button><div class="modal-rule"></div><div class="region-data"><span>Atlante v4.6 · catalogo unificato</span><strong>${esc(UnifiedCatalog44.status())}</strong></div><div class="modal-actions"><button class="btn-outline" id="exportBtn" ${locked?'disabled':''}>Esporta partita (.json)</button><button class="btn-outline" id="importBtn" ${locked?'disabled':''}>Importa partita</button></div><div class="modal-actions"><button class="btn-danger" id="resetBtn" ${locked?'disabled':''}>Nuova partita / Genera mondo</button><button class="btn-main" data-close="1">Chiudi</button></div><div class="footer-credits">Mio Civ · v1.63.0 CAUSE DEMOGRAFICHE ESPLICITE · Catalogo unico v4.6 · motore v1.61</div>`),'action',NavigationRouter.route('settings',()=>showSettings()));}
 let autoGeneration=0,originalInterfacePause;
+// R09: one local, non-interactive hint per active ownership episode.
+// This observes UI lifetime only; no gameplay timer, command queue or state write.
+const BusyInputFeedback=(()=>{
+ let node=null,owner=null,watching=false,shows=0,updates=0,clears=0;
+ function clear(){if(node&&!node.hidden){node.hidden=true;clears++;}owner=null;}
+ function watch(){
+  const state=Operations.status();
+  if(!state.busy||state.id!==owner){watching=false;clear();return;}
+  requestAnimationFrame(watch);
+ }
+ function show(text,event,state){
+  if(!node){node=document.createElement('div');node.id='busyInputFeedback';node.className='mc-busy-hint';node.setAttribute('role','status');node.setAttribute('aria-live','polite');node.setAttribute('aria-atomic','true');node.hidden=true;document.body.appendChild(node);}
+  if(node.textContent!==text){node.textContent=text;updates++;}
+  if(node.hidden){node.hidden=false;shows++;}
+  owner=state.id;
+  const anchor=event.target.closest?.('button,input,select,summary,a,[role="button"]')||event.target;
+  const rect=anchor.getBoundingClientRect(),width=node.offsetWidth,height=node.offsetHeight;
+  node.style.left=Math.max(8,Math.min(innerWidth-width-8,rect.left))+'px';
+  node.style.top=Math.max(8,rect.bottom+height+8<=innerHeight?rect.bottom+6:rect.top-height-6)+'px';
+  if(!watching){watching=true;requestAnimationFrame(watch);}
+ }
+ return Object.freeze({show,status:()=>({visible:!!node&&!node.hidden,text:node?.textContent||'',owner,shows,updates,clears})});
+})();
+window.MioCivBusyFeedback=BusyInputFeedback;
+
 // R01–R07: transient temporal intent only, not a queue of game commands.
 // A speed change waits for the current automatic lease to finish. No extra timer.
 const TimeInput=(()=>{
@@ -85,6 +110,8 @@ const TimeInput=(()=>{
    if(event.key===' '&&ui.modal!=='tutorial'&&!target.closest?.('button,summary,a'))return 'toggle';
   }
   if(target.closest?.(layouts))return 'layout';
+  const tab=target.closest?.('[data-tab]')?.dataset.tab;
+  if(['cronaca','avvisi','decisioni'].includes(tab))return 'layout';
   if(target.closest?.(consults))return 'consult';
   return 'mutation-or-unreviewed';
  }
@@ -100,9 +127,9 @@ const TimeInput=(()=>{
  function rejected(event,state){
   const kind=role(event);lastBlocked={type:event.type,kind,operation:state.operation,id:state.id};
   if(automatic(state)&&kind==='consult'&&event.type==='click'){
-   requestPause();notice('Il tempo è in pausa. L’alba sta terminando: riapri la scheda tra poco.','consult:'+state.id);return;
+   requestPause();BusyInputFeedback.show('Il tempo è in pausa. L’alba sta terminando: riapri la scheda tra poco.',event,state);return;
   }
-  notice(automatic(state)?'L’alba è ancora in elaborazione. Riprova tra poco.':'Un’operazione è ancora in corso. Riprova tra poco.','blocked:'+state.id);
+  BusyInputFeedback.show(automatic(state)?'Alba in elaborazione: riprova al termine.':'Operazione in corso: riprova al termine.',event,state);
  }
  function requestPause(remember=true){requestedSpeed=null;pause(remember);renderSpeed();return true;}
  function requestSpeed(n){

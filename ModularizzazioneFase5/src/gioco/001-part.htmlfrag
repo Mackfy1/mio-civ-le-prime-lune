@@ -841,3 +841,7 @@ body:has(#gameInfoRow[hidden]) #overlay:has(.ui-management-marker){top:51px}
 
 /* R06: center the compact block, never its individual labels. */
 #overlay [data-unified-directive]{max-width:640px;margin-inline:auto;text-align:left}#overlay .modal:has([data-unified-directive])>.btn-main{display:block;margin-left:auto;margin-right:auto}
+
+/* R08: Confirm is a direct child of modalContent, not of the outer modal. */
+#overlay #modalContent:has(>[data-unified-directive])>.btn-main[data-close]{display:block;width:min(240px,100%);min-width:0;max-width:100%;margin:12px auto 0;padding:8px 18px}
+.mc-busy-hint{position:fixed;z-index:100000;pointer-events:none;max-width:min(310px,calc(100vw - 16px));padding:6px 9px;border:1px solid var(--sand);border-radius:4px;background:var(--night2);color:var(--cream2);font:12px/1.4 var(--font);box-shadow:0 2px 8px #0003}
