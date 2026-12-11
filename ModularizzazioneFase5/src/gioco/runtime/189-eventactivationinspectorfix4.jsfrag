@@ -260,7 +260,13 @@ window.MioCivTimeInput=TimeInput;
 // La velocità da ripristinare resta nell'unico campo UI già usato da SAVE-01.
 const PauseCoordinator={
  autoConsultation:false,resumeWhenIdle:false,
- beginAutoPause(){if(this.autoConsultation)return;this.cancelResume();this.autoConsultation=true;ui.previousSpeed=[1,3,5].includes(S?.speed)?S.speed:0;ui.resumeOnClose=ui.previousSpeed>0;},
+ beginAutoPause(){
+  if(this.autoConsultation)return;
+  // Adopt only a still-active consultation intent; never a remembered manual speed.
+  const prior=ui.resumeOnClose&&[1,3,5].includes(ui.previousSpeed)&&['action','navigation-map'].includes(ui.modal)&&NavigationRouter.active()?ui.previousSpeed:0;
+  this.cancelResume();this.autoConsultation=true;
+  ui.previousSpeed=[1,3,5].includes(S?.speed)?S.speed:prior;ui.resumeOnClose=ui.previousSpeed>0;
+ },
  mandatory(){return !!S?.pending&&S.pending.kind!=='registry-discovery';},
  causes(){return {manual:!S?.speed&&!(ui.previousSpeed>0),menu:!!ui.modal||['mainMenu','devSetupScreen','newGameScreen'].some(id=>$(id)?.hidden===false),decision:!!S?.pending||!!ui.decisionChainActive,report:!!S?.expeditionReports?.length||ui.reportOpen,safety:SaveManager.status().blocked};},
  blocked(){const c=this.causes();return c.menu||c.decision||c.report||c.safety;},
