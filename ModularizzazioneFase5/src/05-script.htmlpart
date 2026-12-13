@@ -44,6 +44,7 @@ window.MioCivSaveManager=(()=>{
  const localBackend={read:k=>localStorage.getItem(k),write:(k,v)=>localStorage.setItem(k,v),remove:k=>localStorage.removeItem(k)};
  let authority=null;
  let backend=initialBackend||localBackend,blocked=false,recovery=null,originalRaw=null,lastGood=null,lastWrite='none',loadState='missing';
+ let projection=null;
  let provider=()=>null,publish=()=>{},notify=()=>{},prepareRetry=x=>x,log=[],isolated=false;
  let closed=false,loadRetry=null,observed=false;const observedLegacy=new Set();const pending=new Set();
   let restoreFenced=false,fenceReady=false,expectedEpoch=null;
@@ -124,25 +125,25 @@ window.MioCivSaveManager=(()=>{
  async function readAsync(validate,lease){let raw=null;try{raw=await readRawAsync(key,lease);return acceptRead(raw,validate);}catch(error){return readError(error,error.authoritativeRaw??raw);}}
  // La serializzazione e la conferma sono condivise dai due percorsi.
  function serialize(state){const raw=JSON.stringify(state);if(typeof raw!=='string')throw new TypeError('Partita non serializzabile');return raw;}
- function verified(raw,state){lastGood={raw,day:state.day};lastWrite='verified';return true;}
+ function verified(raw,state,prepared=null,operation='save'){if(prepared)projection?.publish(state,prepared,operation);lastGood={raw,day:state.day};lastWrite='verified';return true;}
  function serializationFailure(error,state,operation,onRetry,async=false){
    recovery={state,onRetry,kind:state===provider()?'current':'transaction',async};
    return fail(error,operation,null,state,onRetry,'serialization');
  }
  function commit(state,operation='save',onRetry=publish){assertSynchronousContext();
-   if(blocked||restoreFenced)return false;let raw;
-   try{raw=serialize(state);}catch(error){return serializationFailure(error,state,operation,onRetry);}
+   if(blocked||restoreFenced)return false;let raw,prepared=state;
+   try{prepared=projection?.prepare(state,operation)||state;raw=serialize(prepared);}catch(error){return serializationFailure(error,state,operation,onRetry);}
    try{assertRestoreFence();backend.write(key,raw);if(backend.read(key)!==raw)throw new Error('Verifica della scrittura non riuscita');assertRestoreFence();}
-   catch(error){return fail(error,operation,raw,state,onRetry);}
-   return verified(raw,state);
+   catch(error){return fail(error,operation,raw,prepared,onRetry);}
+   return verified(raw,state,prepared,operation);
  }
  // Seam asincrono isolato: il backend sincrono del Gioco non viene sostituito.
  let asyncAdapter=null;
  async function commitAsync(state,operation='save',onRetry=publish,lease){
    window.MioCivOperations.assertOwner(lease);
    if(isolated)throw Error('Sandbox sincrona: usare createIsolated per operazioni async');
-   if(blocked||restoreFenced)return false;let raw;
-   try{raw=serialize(state);}catch(error){return serializationFailure(error,state,operation,onRetry,true);}
+   if(blocked||restoreFenced)return false;let raw,prepared=state;
+   try{prepared=projection?.prepare(state,operation)||state;raw=serialize(prepared);}catch(error){return serializationFailure(error,state,operation,onRetry,true);}
    const adapter=asyncAdapter||authority||backend;
    try{
      await withRestoreReadLock(async()=>{
@@ -150,8 +151,8 @@ window.MioCivSaveManager=(()=>{
       if(await adapter.read(key)!==raw)throw new Error('Verifica della scrittura non riuscita');
       window.MioCivOperations.assertOwner(lease);assertRestoreFence();
      });
-   }catch(error){const result=fail(error,operation,raw,state,onRetry);if(recovery)recovery.async=true;return result;}
-   return verified(raw,state);
+   }catch(error){const result=fail(error,operation,raw,prepared,onRetry);if(recovery)recovery.async=true;return result;}
+   return verified(raw,state,prepared,operation);
  }
  function prepareRecovery(){
    const pending=recovery;let state=pending?.raw!==undefined?JSON.parse(pending.raw):pending?.state||provider();
@@ -262,7 +263,7 @@ window.MioCivSaveManager=(()=>{
    closeContext(lease){authorize(lease);if(!requiredLease||pending.size)throw Error('Contesto ancora attivo');closed=true;},
    isolate(lease=null){authorize(lease);return window.MioCivOperations.storage('sandbox-storage',isolate,lease,window.MioCivOperations.busyError);},
    loadFailure(error,raw){loadState=raw===null?'inaccessible':'invalid';if(raw!==null)originalRaw=raw;return fail(error,'normalize',raw,null,null,'load');},
-   connect(getState,setState,onChange,prepare=x=>x,lease=null){authorize(lease);provider=getState;publish=setState;notify=onChange;prepareRetry=prepare;if(blocked)notify(status());},
+   connect(getState,setState,onChange,prepare=x=>x,lease=null,hooks=null){authorize(lease);projection=hooks;provider=getState;publish=setState;notify=onChange;prepareRetry=prepare;if(blocked)notify(status());},
    // Seam del backend, anche per iniezione di guasti nei test: nessun patch globale.
    backend:()=>authority||backend,useBackend(adapter,lease=null){return window.MioCivOperations.storage('configurazione-storage',()=>{if(isolated||requiredLease||authority)throw new Error('Backend autorevole non sostituibile: usare un contesto RAM isolato');backend=adapter;},lease,window.MioCivOperations.busyError);}
  });

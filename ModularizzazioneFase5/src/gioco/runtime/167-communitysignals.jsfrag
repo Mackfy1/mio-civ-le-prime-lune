@@ -64,7 +64,7 @@ const CommunitySignals={
  // Il renderer non registra occorrenze. Solo albe e commit operativi espliciti chiamano recordCurrent.
  current(){return this.collect(false);},
  recordCurrent(){return this.collect(true);},
- collect(record){
+ collect(record,ungated=false){
   const items=[];
   for(const f of this.food()){
    const region=displayName(f.region);
@@ -76,12 +76,12 @@ const CommunitySignals={
    items.push({kind:'food',region:f.region,severity:critical?'critical':'attention',title:rendered.title,text:rendered.text,triggerSource:source});
   }
   for(const h of this.health()){
-   const region=displayName(h.region),parts=[`${h.count} ${h.count===1?'persona ferita':'persone ferite'}`];
+   const region=displayName(h.region),parts=[`${h.count} ${h.count===1?'ferita':'ferite'}`];
    if(h.grave)parts.push(`${h.grave} ${h.grave===1?'grave':'gravi'}`);
    const explanation=h.shortage?
     `A ${region}: ${parts.join(', ')}. Con le scorte attuali le piante medicinali non bastano per un trattamento completo. La guarigione naturale resta possibile.`:
     `A ${region}: ${parts.join(', ')}. È in vigore la politica «Cure per tutti»; l'assistenza dipende dalle scorte medicinali locali.`;
-   const rendered=h.shortage?communityWarningText('community.warning.insufficient-remedies',{region:h.region,wounded:h.count,detail:h.grave?`${h.grave} ${h.grave===1?'ferito grave richiede':'feriti gravi richiedono'} particolare attenzione.`:'La guarigione naturale resta possibile, ma le cure complete non sono garantite.'},'Rimedi insufficienti per i feriti',explanation):{title:'Persone in convalescenza',text:explanation};
+   const rendered=h.shortage?communityWarningText('community.warning.insufficient-remedies',{region:h.region,wounded:h.count,detail:h.grave?`${h.grave} ${h.grave===1?'ferito grave richiede':'feriti gravi richiedono'} particolare attenzione.`:'La guarigione naturale resta possibile, ma le cure complete non sono garantite.'},'Rimedi insufficienti per i feriti',explanation):{title:'Ferite in convalescenza',text:explanation};
    items.push({kind:'population',region:h.region,severity:h.grave||h.shortage?'critical':'attention',title:rendered.title,text:rendered.text,triggerSource:h.shortage?'community.warning.insufficient-remedies':null});
   }
   const m=this.morale();
@@ -91,11 +91,12 @@ const CommunitySignals={
   }
   for(const x of this.expedition()){
    const messages=[x.injured?`${x.injured} ${x.injured===1?'ferito':'feriti'}`:'',x.hunger?'privazioni alimentari':'',x.lowFood?'provviste scarse rispetto al viaggio previsto':''].filter(Boolean);
-   items.push({kind:'expeditions',severity:x.hunger||x.lowFood?'critical':'attention',title:S.unifiedCatalog?.events?.find(e=>e.triggerSource==='expedition.signal.attention')?.title||'Una spedizione richiede attenzione',text:(S.unifiedCatalog?.events?.find(e=>e.triggerSource==='expedition.signal.attention')?.text||`Il gruppo diretto a {{regione}} segnala: {{dettaglio}}.`).replaceAll('{{regione}}',displayName(x.expedition.region)).replaceAll('{{dettaglio}}',messages.join(', '))});
+   items.push({kind:'expeditions',expeditionId:x.expedition.id,region:x.expedition.region,severity:x.hunger||x.lowFood?'critical':'attention',title:S.unifiedCatalog?.events?.find(e=>e.triggerSource==='expedition.signal.attention')?.title||'Una spedizione richiede attenzione',text:(S.unifiedCatalog?.events?.find(e=>e.triggerSource==='expedition.signal.attention')?.text||`Il gruppo diretto a {{regione}} segnala: {{dettaglio}}.`).replaceAll('{{regione}}',displayName(x.expedition.region)).replaceAll('{{dettaglio}}',messages.join(', '))});
   }
-  for(const h of HuntingWatch.current())items.push({kind:'hunting',severity:h.severity,title:h.title,text:h.text,region:h.region});
+  for(const h of HuntingWatch.current())items.push({kind:'hunting',severity:h.severity,title:h.title,text:h.text,region:h.region,species:h.species});
   const seasonal=SeasonalPlanning.signal();if(seasonal)items.push(seasonal);
   return items.filter(item=>{
+   if(ungated)return true;
    // Nessun duplicato: il segnale nativo è l'unica origine dell'avviso.
    const source=item.triggerSource||(item.kind==='food'&&['Provviste ordinarie limitate','Razioni inferiori alla scelta del popolo'].includes(item.title)?'community.signal.food-shortage':
     item.title==='Rimedi insufficienti per i feriti'?'community.warning.insufficient-remedies':

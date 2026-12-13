@@ -1,0 +1,138 @@
+// P05.3: read-only adapters; only episode metadata crosses SAVE-01.
+const AlertEpisodes=(()=>{
+ const rank={attention:1,critical:2,grave:3},pending=new Map();let toastTimer;
+ const withState=(state,fn)=>{const live=S;try{S=state;return fn();}finally{S=live;}};
+ const key=(...parts)=>JSON.stringify(parts);
+ function observe(state){return withState(state,()=>{
+  const rows=[],regions=Object.values(state.regions||{}),raw=CommunitySignals.collect(false,true);
+  const food=new Map(CommunitySignals.food().map(x=>[x.region,x])),health=new Map(CommunitySignals.health().map(x=>[x.region,x]));
+  const add=(family,scope,status,item={},facts={})=>rows.push({key:key(family,...scope),family,scope,status,severity:'attention',...item,facts});
+  for(const r of regions){
+   const last=r.civ?.last,fresh=last?.lastAlba===state.day;
+   for(const family of ['food','health']){
+    const kind=family==='food'?'food':'population',fact=(family==='food'?food:health).get(r.id);
+    const item=raw.find(x=>x.kind===kind&&x.region===r.id&&!x.family);
+    if(!(r.pop>0)){add(family,[r.id],'not-applicable');continue;}
+    if(!r.civ||(family==='food'&&(!fresh||![r.food,r.protectedFood].every(Number.isFinite)))||(family==='health'&&!Number.isFinite(r.medicinal))){add(family,[r.id],'unknown');continue;}
+    if(!fact){add(family,[r.id],'resolved');continue;}
+    const deaths=fresh&&Number.isFinite(last.hungerDeaths)?last.hungerDeaths:0;
+    const grave=family==='food'?fact.hungry&&(fact.available<=0||deaths>0):fact.grave>0&&fact.shortage;
+    const evidence=family==='food'?{losses:deaths,day:state.day}:{wounds:fact.grave,day:state.day};
+    add(family,[r.id],'active',{...item,severity:grave?'grave':item?.severity||'attention',route:{kind,region:r.id},cause:family==='food'?(fact.restricted?'reserves':fact.hungry?'shortfall':'stocks'):(fact.shortage?'remedies':'wounds')},evidence);
+   }
+  }
+  const morale=raw.find(x=>x.kind==='morale');
+  add('morale',['global'],Number.isFinite(state.morale)?morale?'active':'resolved':'unknown',morale?{...morale,route:{kind:'morale'},cause:'morale'}:{});
+  const expeditions=CommunitySignals.expedition();
+  for(const e of state.expeditions||[]){
+   if(e.id==null)continue; // Missing identity is not replaced by a title or array index.
+   const f=expeditions.find(x=>x.expedition.id===e.id),item=raw.find(x=>x.expeditionId===e.id);
+   const known=[e.food,e.hungerDays??0,e.survivors??e.crew].every(Number.isFinite);
+   const grave=f?.hunger>0&&e.food<=0&&(e.survivors??e.crew)>0;
+   add('expedition',[e.id],!known?'unknown':f?'active':'resolved',f?{...item,severity:grave?'grave':item.severity,route:{kind:'expeditions',region:e.region,expedition:e.id},cause:f.hunger?'hunger':f.lowFood?'provisions':'injuries'}:{});
+  }
+  for(const h of HuntingWatch.current())add('hunting',[h.region,h.species],'active',{...h,kind:'hunting',cause:'no-catch',route:{kind:'hunting',region:h.region,species:h.species}});
+  // Only an actual catch attests recovery; inactivity/age/reset never does.
+  for(const [id,old] of Object.entries(state.alertEpisodes?.items||{}).filter(([,x])=>x.family==='hunting')){
+   if(rows.some(x=>x.key===id))continue;
+   const [id,species]=old.scope,r=state.regions[id],last=r?.civ?.last;
+   const caught=last?.lastAlba===state.day&&Number(last.huntBySpecies?.[species])>0;
+   add('hunting',old.scope,caught?'resolved':r?.pop>0?'unknown':'not-applicable');
+  }
+  const seasonal=raw.find(x=>x.family==='winter');
+  if(seasonal)add('winter',[seasonal.seasonStart],'active',{...seasonal,route:{kind:'food',region:seasonal.regions[0]},cause:'winter'});
+  for(const [id,old] of Object.entries(state.alertEpisodes?.items||{}).filter(([,x])=>x.family==='winter')){
+   if(rows.some(x=>x.key===id))continue;
+   const n=SeasonalPlanning.next(),inWindow=n.start===old.scope[0]&&n.index===3&&n.left>0&&n.left<=(state.unifiedCatalog?.events?.find(e=>e.id==='avvicinarsi-dell-inverno-v1-42')?.nativeThreshold??21);
+   add('winter',old.scope,inWindow?'resolved':'not-applicable');
+  }
+  const data=ProjectCenter.snapshot();
+  for(const entry of data.progressive){
+   const conditions=ProjectCenter.progressiveConditions(entry),blocked=entry.authorized&&!conditions.some(x=>!x.records.length);
+   add('research',[entry.technology],!entry.authorized?'not-applicable':blocked?'active':'resolved',blocked?{title:ProjectCenter.technologyLabel(entry.technology)+' · ricerca ostacolata',text:conditions.flatMap(x=>x.records.map(y=>displayName(x.r.id)+': '+y.text)).join(' · ')||'Nessuna comunità risiede in un campo.',route:{kind:'projects',technology:entry.technology},cause:'obstructed',regions:conditions.map(x=>x.r.id)}:{});
+  }
+  for(const entry of data.attempts){
+   const id=entry.attempt.id;if(id==null)continue;
+   const condition=ProjectCenter.attemptCurrentConditions(entry),blocked=condition.status==='Ostacolata';
+   add('attempt',[entry.technology,entry.region.id,id],blocked?'active':'resolved',blocked?{title:ProjectCenter.technologyLabel(entry.technology)+' · prova ostacolata',text:condition.records.map(x=>x.text).join(' · '),route:{kind:'projects',region:entry.region.id,technology:entry.technology},cause:'obstructed'}:{});
+  }
+  const present=new Set(rows.map(x=>x.key));
+  for(const [id,old] of Object.entries(state.alertEpisodes?.items||{}))if(!present.has(id))add(old.family,old.scope,old.family==='expedition'&&!Array.isArray(state.expeditions)?'unknown':'not-applicable');
+  return rows;
+ });}
+ function reconcile(state,rows=observe(state)){
+  const previous=state.alertEpisodes?.items||{},items={},notices=[];
+  for(const row of rows){
+   const old=previous[row.key];
+   if(row.status!=='active'){
+    // One terminal marker per currently relevant condition, not an endless history.
+    if(old&&old.status==='active')items[row.key]={...old,status:row.status,ack:old.revision};
+    else if(old&&row.status==='unknown')items[row.key]={...old,status:'unknown'};
+    continue;
+   }
+   const continuing=old&&['active','unknown'].includes(old.status),startDay=continuing?old.startDay:state.day;
+   const escalation=continuing&&rank[row.severity]>rank[old.severity];
+   const worsening=continuing&&row.severity==='grave'&&old.severity==='grave'&&(
+    row.family==='health'&&row.facts.wounds>old.facts?.wounds ||
+    row.family==='food'&&row.facts.day!==old.facts?.day&&row.facts.losses>0);
+   const changed=!continuing||escalation||worsening||old.cause!==row.cause;
+   const revision=continuing?(old.revision||1)+(changed?1:0):1;
+   items[row.key]={family:row.family,scope:row.scope,status:'active',startDay,revision,ack:continuing?old.ack||0:0,severity:row.severity,cause:row.cause,facts:row.facts};
+   if(row.severity==='grave'&&(!continuing||escalation||worsening))notices.push({key:row.key,startDay,revision,title:row.title});
+  }
+  return {metadata:{version:1,items},notices};
+ }
+ function prepare(state,operation){
+  // Read-only save/import/reload cannot create an episode or a new toast.
+  if(['inizializzazione','retry','save'].includes(operation))return state;
+  const result=reconcile(state);
+  for(const n of result.notices)pending.set(key(n.key,n.startDay,n.revision),n);
+  return {...state,alertEpisodes:result.metadata};
+ }
+ function publish(original,prepared,operation){
+  if(prepared.alertEpisodes)original.alertEpisodes=prepared.alertEpisodes;
+  if(operation==='inizializzazione'){pending.clear();return;}
+  const batch=[];
+  for(const [id,n] of pending){const current=prepared.alertEpisodes?.items?.[n.key];
+   if(current?.status==='active'&&current.startDay===n.startDay&&current.revision===n.revision)batch.push(n);
+   pending.delete(id);
+  }
+  if(batch.length)notify(batch);
+ }
+ function notify(batch){
+  let el=document.getElementById('alertEpisodeToast');
+  if(!el){el=document.createElement('aside');el.id='alertEpisodeToast';el.setAttribute('role','status');el.setAttribute('aria-live','polite');document.body.append(el);}
+  el.replaceChildren();const text=document.createElement('span');text.textContent=batch.length===1?batch[0].title:batch.length+' situazioni gravi richiedono attenzione';
+  const close=document.createElement('button');close.type='button';close.setAttribute('aria-label','Chiudi notifica');close.textContent='×';close.onclick=()=>{el.hidden=true;clearTimeout(toastTimer);};el.append(text,close);el.hidden=false;
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>{el.hidden=true;},8000);
+ }
+ function current(){const metadata=S.alertEpisodes?.items||{};return observe(S).filter(x=>x.status==='active').map(x=>{
+  const episode=metadata[x.key],seen=episode?.status==='active'&&episode.ack===episode.revision;
+  return {...x,seen,episode};
+ });}
+ async function acknowledge(k){return Operations.async('avviso-presa-visione',async lease=>{
+  if(SaveManager.status().blocked||SaveManager.status().restoreFenced||ui.decisionChainActive)return false;
+  const row=current().find(x=>x.key===k);if(!row)return false;
+  const next=structuredClone(S),result=reconcile(next);next.alertEpisodes={version:1,items:{...(next.alertEpisodes?.items||{}),[k]:result.metadata.items[k]}};
+  const item=next.alertEpisodes.items[k];if(!item||item.status!=='active')return false;item.ack=item.revision;
+  if(!await SaveManager.commitAsync(next,'alert-ack',undefined,lease))return false;
+  S=next;renderRight();return true;
+ },null,false);}
+ function markup(){const all=current(),fresh=all.filter(x=>!x.seen),seen=all.filter(x=>x.seen);
+  const cards=list=>list.map(x=>`<article class="mc-alert ${x.severity}" data-alert-key="${esc(x.key)}"><div class="mc-alert-meta">${esc(({attention:'Attenzione',critical:'Criticità',grave:'Situazione grave'})[x.severity])}${x.route?.region?' · '+esc(displayName(x.route.region)):''}${x.episode?' · osservata dall’alba '+x.episode.startDay:''}</div><strong>${esc(x.title)}</strong><p>${esc(x.text)}</p><div class="mc-alert-actions"><button type="button" data-alert-open="${esc(x.key)}">Apri i dettagli →</button>${!x.seen?`<button type="button" data-alert-ack="${esc(x.key)}">Presa visione</button>`:'<span>Già consultato</span>'}</div></article>`).join('');
+  return `<div class="mc-feed-heading">SITUAZIONI ATTIVE · ${all.length}</div>${fresh.length?'<h3>Da consultare · '+fresh.length+'</h3>'+cards(fresh):''}${seen.length?'<h3>Già consultati · '+seen.length+'</h3>'+cards(seen):''}${!all.length?'<p>Nessuna situazione attuale da segnalare.</p>':''}`;
+ }
+ function open(k){const row=current().find(x=>x.key===k);if(!row)return false;const route=row.route;
+  if(route.region&&S.regions[route.region])ui.selected=route.region;
+  if(route.kind==='projects')return ProjectCenter.navigate({destination:'projects',region:route.region});
+  if(route.kind==='hunting')return ProjectCenter.navigate({destination:'directive',profession:'caccia',region:route.region});
+  return NavigationRouter.withOrigin(()=>{if(route.kind==='expeditions')showExpeditions();else showInfo(route.kind);return true;});
+ }
+ return Object.freeze({observe,reconcile,prepare,publish,current,markup,acknowledge,open});
+})();
+
+document.addEventListener('click',async event=>{
+ const button=event.target.closest('[data-alert-ack],[data-alert-open]');if(!button)return;
+ if(button.hasAttribute('data-alert-ack')){if(!await AlertEpisodes.acknowledge(button.dataset.alertAck))announce('La presa visione non è stata salvata. Riprova dopo l’operazione in corso.');}
+ else AlertEpisodes.open(button.dataset.alertOpen);
+});

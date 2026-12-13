@@ -429,7 +429,7 @@ const ChronicleView=(()=>{
 function renderRight(){
  const feedEl=$('feed'),savedScroll=feedEl.scrollTop;
  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===ui.tab));
- const n=S.feed.filter(x=>x.type===ui.tab),current=CommunitySignals.current(),research=ProjectCenter.currentWarnings();
+ const n=S.feed.filter(x=>x.type===ui.tab),current=AlertEpisodes.current(),research=[];
  $('countChronicles').textContent=ChronicleView.count();
  // Il contatore mostra solo i problemi ancora attivi, non cento allarmi passati.
  $('countWarnings').textContent=current.length+research.length||'';
@@ -441,8 +441,7 @@ function renderRight(){
  if(S.pending&&ui.tab!=='decisioni')h+='<div class="feed-item critical"><div class="feed-title">Decisione in attesa</div><button type="button" class="btn-main" id="openPendingDecisionNow">Apri la decisione obbligatoria</button></div>';
  if(ui.tab==='decisioni'&&S.pending)h+=`<div class="feed-item critical" data-event="1"><div class="feed-date">SCELTA RICHIESTA · ${dateText(S.day)}</div><div class="feed-title">${esc(pendingEventData()?.title||'Decisione aperta')}</div><div class="feed-text">La comunità aspetta la tua risposta.</div><span class="feed-link">Prendi una decisione →</span></div>`;
  if(ui.tab==='avvisi'){
-  if(current.length||research.length)h+='<div class="mc-feed-heading">SITUAZIONI ANCORA ATTUALI</div>'+research.map(x=>ProjectCenter.warningMarkup(x)).join('')+current.map(x=>`<div class="mc-signal-feed ${x.severity==='critical'?'critical':''}"><strong>${esc(x.title)}</strong>${esc(x.text)}<button data-attention="${esc(x.kind)}">Apri ${esc({population:'la Comunità',food:'le Scorte',morale:'lo Spirito',expeditions:'le Spedizioni',hunting:'le Direttive di caccia'}[x.kind]||'i dettagli')} →</button></div>`).join('');
-  else h+='<div class="mc-feed-heading">Nessuna situazione attuale da segnalare</div>';
+  h+=AlertEpisodes.markup();
   if(n.length)h+='<div class="mc-feed-heading old">SEGNALAZIONI REGISTRATE IN PASSATO</div>';
  }
  if(ui.tab==='cronaca')h+=ChronicleView.recentMarkup();

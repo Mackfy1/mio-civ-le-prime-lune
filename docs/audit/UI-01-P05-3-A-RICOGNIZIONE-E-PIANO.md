@@ -1,6 +1,6 @@
 # P05.3-A — Fonti degli avvisi e proposta attuativa
 
-**Stato: ricognizione statica completata; piano da ratificare.** Base esaminata: `acb2f417fbcc3b0145571dd6bf28fdc1657211ec`. Nessuna implementazione P05.3-B/C/D, test, build o esecuzione hosted. P05.2 è [definitivamente consolidata](UI-01-P05-2-CERTIFICAZIONE-DEFINITIVA.md).
+**Stato: P05.3-A definitivamente chiusa e piano B–D ratificato dal giocatore il 13 dicembre 2026.** R01–R04 prevalgono: contatore = attivi; novità separate; dati insufficienti distinti da risoluzione; soli metadati indispensabili SAVE-01; toast gravi dopo commit riuscito. L’implementazione cumulativa B–D è autorizzata senza ulteriori approvazioni intermedie. Le diciture di proposta sottostanti sono conservate come storico del documento approvato. Base esaminata: `acb2f417fbcc3b0145571dd6bf28fdc1657211ec`. Nessuna implementazione P05.3-B/C/D, test, build o esecuzione hosted. P05.2 è [definitivamente consolidata](UI-01-P05-2-CERTIFICAZIONE-DEFINITIVA.md).
 
 Riferimenti vincolanti: `UI-01-P05-1-DECISIONI-TECNICHE.md` (Q05.1-C/D), `UI-01-P05-1-AUDIT-E-PIANO.md`, `../specifiche/UI-01.md` (D06–08/D12, MEM01–12) e piano implementativo. UX.4–5 di **P05** sono preservate, senza confonderle con omonime UX di P03/P04; nessun redesign proposto.
 

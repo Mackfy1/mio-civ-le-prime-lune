@@ -182,6 +182,7 @@
     "src/gioco/runtime/165-seasonalplanning.jsfrag",
     "src/gioco/runtime/166-huntingwatch.jsfrag",
     "src/gioco/runtime/167-communitysignals.jsfrag",
+    "src/gioco/runtime/167b-alertepisodes.jsfrag",
     "src/gioco/runtime/168-worktutorial.jsfrag",
     "src/gioco/runtime/169-cave_animals.jsfrag",
     "src/gioco/runtime/170-cave_tracks.jsfrag",

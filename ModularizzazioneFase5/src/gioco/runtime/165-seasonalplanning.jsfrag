@@ -43,15 +43,15 @@ const SeasonalPlanning={
   // campo è concretamente fragile; non supponiamo nuove carestie o tempeste.
   const n=this.next();
   if(n.index!==3||n.left>(S.unifiedCatalog?.events?.find(e=>e.id==='avvicinarsi-dell-inverno-v1-42')?.nativeThreshold??21)||n.left===0)return null;
-  const fragile=[];
+  const fragile=[],regions=[];
   for(const r of Object.values(S.regions))if(r.pop>0){
    const need=CivEngine.ration(CivEngine.read(r));
    if(need<=0)continue;
    const available=StockEngine.free(r);
-   if(available/need<Math.min(12,n.left))fragile.push(displayName(r.id));
+   if(available/need<Math.min(12,n.left)){fragile.push(displayName(r.id));regions.push(r.id);}
   }
   if(!fragile.length)return null;
-  return {kind:'food',severity:'attention',title:'I lunghi freddi si avvicinano',text:`Fra ${n.left} ${n.left===1?'alba':'albe'} cambierà la stagione. Le provviste oggi prelevabili a ${fragile.slice(0,2).join(' e ')}${fragile.length>2?' e in altri campi':''} non coprirebbero tutte le albe mancanti senza nuova produzione. È un confronto con i bisogni presenti, non una previsione della stagione futura.`};
+  return {kind:'food',family:'winter',seasonStart:n.start,regions,severity:'attention',title:'I lunghi freddi si avvicinano',text:`Fra ${n.left} ${n.left===1?'alba':'albe'} cambierà la stagione. Le provviste oggi prelevabili a ${fragile.slice(0,2).join(' e ')}${fragile.length>2?' e in altri campi':''} non coprirebbero tutte le albe mancanti senza nuova produzione. È un confronto con i bisogni presenti, non una previsione della stagione futura.`};
  }
 };
 function observedText(id){const r=reg(id);if(r.lastObserved<0)return 'Mai osservata';const dt=S.day-r.lastObserved;if(dt<=1)return 'Oggi';if(dt<30)return S.settings.technical?`${dt} giorni fa`:`${dt} ${dt===1?'alba':'albe'} fa`;if(dt<=90)return 'Una luna fa';return `${Math.floor(dt/90)} stagioni fa`}

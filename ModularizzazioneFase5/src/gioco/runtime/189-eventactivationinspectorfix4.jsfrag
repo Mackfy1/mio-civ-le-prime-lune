@@ -911,7 +911,7 @@ function installSaveRecovery(){
    // Completa soltanto la rilevazione idempotente eventualmente interrotta:
    // nessun lavoro, consumo, evento o tiro viene ricalcolato dal recupero.
    return GameInitialization.withCandidate(state,()=>{MetricsEngine.capture();return state;});
- });
+ },null,{prepare:(state,operation)=>AlertEpisodes.prepare(state,operation),publish:(state,prepared,operation)=>AlertEpisodes.publish(state,prepared,operation)});
  const exportPersisted=document.createElement('button');exportPersisted.type='button';exportPersisted.textContent='Esporta dato persistito';exportPersisted.dataset.savePersisted='';
  exportPersisted.onclick=async()=>{try{const raw=await SaveManager.exportPersistedAsync();window.parent.MioCivPortableV4.download('MioCiv_STATO_AUTOREVOLE.json',raw);}catch(error){panel.querySelector('[data-save-status]').textContent=error.message;}};
  const exportPrevious=document.createElement('button');exportPrevious.type='button';exportPrevious.textContent='Esporta copia precedente';
