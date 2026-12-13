@@ -114,7 +114,7 @@
     "sha256": "d41eb082e9ce7cf150991d60c7336b6bcb3a64a49d2cb79d58febcf64bf25328",
     "size_bytes": 4042722,
     "baseline_commit": "acb2f417fbcc3b0145571dd6bf28fdc1657211ec",
-    "status": "Checkpoint locale P05.3 FIX-01: AV08 corretto, 16 controlli browser PASS; STOP su fixture otto famiglie; gate finali non eseguiti, NON qualificato",
+    "status": "P05.3 B-D: qualificata localmente per collaudo manuale; AV01-12 riconciliati, gate essenziali e regressioni SAVE-01B/Router PASS; nessuna certificazione definitiva o hosted",
     "official_release_unchanged": true
   }
 }

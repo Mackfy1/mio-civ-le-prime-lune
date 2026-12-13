@@ -295,7 +295,7 @@
   ],
   "release_sha256": "d41eb082e9ce7cf150991d60c7336b6bcb3a64a49d2cb79d58febcf64bf25328",
   "release_bytes": 4042722,
-  "release_status": "Checkpoint locale P05.3 FIX-01: AV08 corretto, 16 controlli browser PASS; STOP su fixture otto famiglie; gate finali non eseguiti, NON qualificato",
+  "release_status": "P05.3 B-D: qualificata localmente per collaudo manuale; AV01-12 riconciliati, gate essenziali e regressioni SAVE-01B/Router PASS; nessuna certificazione definitiva o hosted",
   "release_note": "Otto famiglie canoniche di avvisi, episodi e presa visione SAVE-01, UX.4-6; baseline P05.2 preservata.",
   "release_serialization": "html-safe-unicode",
   "base_release_sha256": "4ecd81c27d073de3c04107f07230475ba791c855c45f7fa337b3d54a7e00b1df",

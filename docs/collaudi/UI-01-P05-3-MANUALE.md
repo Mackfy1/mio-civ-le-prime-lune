@@ -1,11 +1,13 @@
-# P05.3 — Percorso manuale unico (predisposto, da eseguire dopo i gate mancanti)
+# P05.3 — Unico collaudo manuale integrato
 
-Stato attuale: HTML non qualificato, STOP della fixture automatica; non considerare concluso il collaudo.
+Candidata qualificata localmente, non certificazione definitiva. HTML `MioCiv_UI01_P05_3_FIX01_CANDIDATO.html`, SHA-256 `d41eb082e9ce7cf150991d60c7336b6bcb3a64a49d2cb79d58febcf64bf25328`.
 
-1. Aprire il nuovo HTML in una copia di partita di test; verificare Avvisi: soli attivi, conteggio totale distinto da Da consultare/Già consultati.
-2. Espandere un avviso e filtrare la gravità. Usare Prendi visione: il conteggio attivi e la gravità restano invariati. Salvare/ricaricare: presa visione conservata, nessuna nuova notifica dal reload.
-3. Aprire il collegamento contestuale e verificare campo/ricerca/spedizione corretti, ritorno e comportamento temporale R15 esistente. Nessuna decisione pendente deve essere risolta da un avviso.
-4. In una situazione controllata di reale gravità osservare un solo riepilogo non modale in basso a destra, durata 8 secondi. X e scadenza non prendono visione, non risolvono e non mettono in pausa.
-5. Dopo un miglioramento realmente attestato l'avviso non è più attivo. Un cambiamento di visibilità/calendario o un dato vecchio non deve essere presentato come guarigione. Ricomparsa dopo vera risoluzione: nuovo episodio da consultare.
+Utilizzare una partita di collaudo. Non serve una nuova campagna lunga: gli otto adattatori sono stati verificati automaticamente con fixture dichiarate. Un avviso assente non deve essere fabbricato per completare il percorso manuale.
 
-Nessuna necessità di una campagna lunga o di ripetere i collaudi grafici P05.2. Registrare soltanto difformità e relative condizioni; non inventare eventi o ricordi per generare avvisi.
+1. **Avvisi:** verificare densità/leggibilità, nome del territorio e titolo. Il contatore indica tutti gli attivi; Da consultare/Già consultati è separato. Gli avvisi storici non devono riempire l'elenco attuale.
+2. **Lettura:** usare i filtri di gravità, espandere il dettaglio inline e Prendi visione. Non devono diminuire gli attivi né la gravità. Salvare/ricaricare: presa visione conservata, nessuna notifica generata dal solo reload.
+3. **Collegamenti:** aprire i dettagli dell'avviso disponibile, verificare campo/ricerca/spedizione corretti e ritorno. Il tempo mantiene il comportamento R15 approvato. Leggere un avviso non risolve decisioni o esperimenti.
+4. **Notifica, quando ricorre una gravità autentica:** riepilogo unico, basso-destra, non modale, circa 8 secondi. Nessuna autopausa dalla notifica. X e scadenza non prendono visione e non risolvono il problema. Non è richiesto provocare una crisi nella comunità per ripetere i test automatici già superati.
+5. **Coerenza:** una risoluzione realmente attestata chiude l'avviso; invisibilità/calendario/dati vecchi non significano guarigione. Ricomparsa dopo vera risoluzione: nuovo episodio da consultare. Confermare che Cronaca/Archivio, Direttive e navigazione conservino l'aspetto e il comportamento già approvati.
+
+Restituire un unico riscontro: PASS oppure difformità, avviso/territorio/alba e sequenza minima. P05.4–6/Fase 6 non avviate; nessuna promozione implicita.
