@@ -14,6 +14,34 @@
   },
   "entries": [
     {
+      "id": "fase5.test_ui01_p05_3_polish_browser",
+      "path": "ModularizzazioneFase5/tools/test_ui01_p05_3_polish_browser.py",
+      "domain": "fase5",
+      "scope_hint": "P05.3 FINAL-POLISH-01 UX01-12, confronto grafico desktop/tablet, zero albe; STOP disallineamento azioni 1280x720",
+      "scope_status": "local_visual_fail_checkpoint",
+      "command": null,
+      "workflow_commands": [],
+      "browser": true,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_ui01_p05_3_polish_browser.py",
+          "ModularizzazioneFase5/manifest.json",
+          "ModularizzazioneFase5/src/gioco/001-part.htmlfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/167b-alertepisodes.jsfrag",
+          "ModularizzazioneFase5/tools/test_ui01_p05_3_alerts_browser.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**"
+        ],
+        "status": "conservative_no_adaptive_exclusions"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false,
+      "source_sha256": "4812bd2cfdbd78c62872aa861dc7366de0d79608178ff7952f75d5d988f76fa3"
+    },
+    {
       "id": "fase5.test_ui01_p05_3_alerts_browser",
       "path": "ModularizzazioneFase5/tools/test_ui01_p05_3_alerts_browser.py",
       "domain": "fase5",

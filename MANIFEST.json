@@ -110,11 +110,11 @@
     "functional_status": "STEP12 e pulizia conservativa integrati. Attivazione e tentativi di cucitura osservati in partita naturale; consolidamento e produzione naturale di capi cuciti non certificati."
   },
   "active_development_candidate": {
-    "path": "ModularizzazioneFase5/dist/MioCiv_UI01_P05_3_FIX01_CANDIDATO.html",
-    "sha256": "d41eb082e9ce7cf150991d60c7336b6bcb3a64a49d2cb79d58febcf64bf25328",
-    "size_bytes": 4042722,
-    "baseline_commit": "acb2f417fbcc3b0145571dd6bf28fdc1657211ec",
-    "status": "P05.3 B-D: qualificata localmente per collaudo manuale; AV01-12 riconciliati, gate essenziali e regressioni SAVE-01B/Router PASS; nessuna certificazione definitiva o hosted",
+    "path": "ModularizzazioneFase5/dist/MioCiv_UI01_P05_3_FINAL_POLISH_01_CANDIDATO.html",
+    "sha256": "09cf9c6d6f0f8b539605831580117e7bb6d5fbbdd376149d3cf9e8c8add80dc3",
+    "size_bytes": 4048078,
+    "baseline_commit": "3773a611796a442024e08eb418a99aeaaff74707",
+    "status": "P05.3 FINAL-POLISH-01: checkpoint grafico, 12 controlli PASS; STOP UX06/07/09 a 1280x720, candidata non qualificata",
     "official_release_unchanged": true
   }
 }
