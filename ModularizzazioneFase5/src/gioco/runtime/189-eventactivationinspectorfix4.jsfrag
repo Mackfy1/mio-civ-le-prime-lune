@@ -103,6 +103,7 @@ const AutoPauseNavigation=(()=>{
   const t=event.target;if(!t?.closest)return null;
   const header=t.closest(Object.keys(headers).map(id=>'#'+id).join(','));
   if(header)return {kind:'management',target:headers[header.id]};
+  const alert=t.closest('[data-alert-open]');if(alert)return {kind:'alert',target:alert.dataset.alertOpen};
   const directive=t.closest('button[data-open]');
   if(directive&&WORK_NAMES.includes(directive.dataset.open))return {kind:'directive',target:directive.dataset.open,region:directive.closest('[data-directive-region]')?.dataset.directiveRegion||(directive.closest('#regionDrawer')?ui.selected:null)};
   const section=t.closest('button[data-ui-section]');if(section&&ManagementOverview.sections.includes(section.dataset.uiSection))return {kind:'section',target:section.dataset.uiSection};
@@ -121,6 +122,7 @@ const AutoPauseNavigation=(()=>{
    case 'management':return Object.values(headers).includes(route.target);
    case 'section':return ManagementOverview.sections.includes(route.target);
    case 'directive':return allowedActions().includes(route.target)&&(!route.region||S.regions[route.region]?.pop>0);
+   case 'alert':return AlertEpisodes.current().some(x=>x.key===route.target);
    case 'archive':return true;
    case 'record':{const p=window.parent.MioCivNarrativeMemoryCore.store.project(S);return p.recent.concat(p.archive).some(r=>r.id===route.target);}
    case 'feed':return S.feed.some(r=>r.id===route.target);
@@ -135,6 +137,7 @@ const AutoPauseNavigation=(()=>{
   switch(route.kind){
    case 'directive':return showUnifiedDirective(route.target,route.region?[route.region]:[]);
    case 'section':return ManagementOverview.open(route.target);
+   case 'alert':return AlertEpisodes.open(route.target);
    case 'archive':return ChronicleView.showArchive();
    case 'record':return ChronicleView.showRecord(route.target);
    case 'feed':return showFeedEvent(route.target);

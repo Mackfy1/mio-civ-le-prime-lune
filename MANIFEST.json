@@ -108,5 +108,13 @@
     "size_bytes": 3099403,
     "source_commit": "be6bfc85c9e754f189f98b451e9d0e457eff5c93",
     "functional_status": "STEP12 e pulizia conservativa integrati. Attivazione e tentativi di cucitura osservati in partita naturale; consolidamento e produzione naturale di capi cuciti non certificati."
+  },
+  "active_development_candidate": {
+    "path": "ModularizzazioneFase5/dist/MioCiv_UI01_P05_3_FIX01_CANDIDATO.html",
+    "sha256": "d41eb082e9ce7cf150991d60c7336b6bcb3a64a49d2cb79d58febcf64bf25328",
+    "size_bytes": 4042722,
+    "baseline_commit": "acb2f417fbcc3b0145571dd6bf28fdc1657211ec",
+    "status": "Checkpoint locale P05.3 FIX-01: AV08 corretto, 16 controlli browser PASS; STOP su fixture otto famiglie; gate finali non eseguiti, NON qualificato",
+    "official_release_unchanged": true
   }
 }

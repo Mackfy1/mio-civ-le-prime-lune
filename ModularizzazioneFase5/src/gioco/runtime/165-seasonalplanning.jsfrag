@@ -38,11 +38,12 @@ const SeasonalPlanning={
   const technical=S.settings.technical&&this.precedent()?`<p class="option-desc">Vista tecnica · osservazioni precedenti: ${this.precedent().days} albe, scorte prelevabili ${fmt(this.precedent().first.accessible,2)} → ${fmt(this.precedent().last.accessible,2)} unità. Confronto fra stati registrati, non attribuzione causale alla stagione.</p>`:'';
   return `<div class="region-block mc-seasonal-planning"><h3>Il cammino delle stagioni</h3><p><strong>${esc(this.headline())}</strong></p><p class="option-desc">${esc(this.recollection())}</p><p class="option-desc">${esc(recentNote)}</p>${overview.need>0?`<p class="option-desc">Al fabbisogno attuale, le provviste utilizzabili nei campi coprono circa ${fmt(overview.autonomy,1)} albe senza procurarne altre. Ogni campo deve comunque nutrire i propri abitanti.</p>`:''}<p class="option-desc">${esc(warning)}</p>${technical}</div>`;
  },
+ inWindow(n=this.next()){return !(n.index!==3||n.left>(S.unifiedCatalog?.events?.find(e=>e.id==='avvicinarsi-dell-inverno-v1-42')?.nativeThreshold??21)||n.left===0);},
  signal(){
   // Un avviso preventivo solo se la stagione fredda è imminente e qualche
   // campo è concretamente fragile; non supponiamo nuove carestie o tempeste.
   const n=this.next();
-  if(n.index!==3||n.left>(S.unifiedCatalog?.events?.find(e=>e.id==='avvicinarsi-dell-inverno-v1-42')?.nativeThreshold??21)||n.left===0)return null;
+  if(!this.inWindow(n))return null;
   const fragile=[],regions=[];
   for(const r of Object.values(S.regions))if(r.pop>0){
    const need=CivEngine.ration(CivEngine.read(r));

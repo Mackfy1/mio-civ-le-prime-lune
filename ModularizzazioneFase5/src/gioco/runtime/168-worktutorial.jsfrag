@@ -427,7 +427,7 @@ const ChronicleView=(()=>{
 })();
 
 function renderRight(){
- const feedEl=$('feed'),savedScroll=feedEl.scrollTop;
+ const feedEl=$('feed'),savedScroll=feedEl.scrollTop,openAlerts=new Set([...feedEl.querySelectorAll('[data-alert-key] details[open]')].map(x=>x.closest('[data-alert-key]').dataset.alertKey));
  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===ui.tab));
  const n=S.feed.filter(x=>x.type===ui.tab),current=AlertEpisodes.current(),research=[];
  $('countChronicles').textContent=ChronicleView.count();
@@ -442,14 +442,15 @@ function renderRight(){
  if(ui.tab==='decisioni'&&S.pending)h+=`<div class="feed-item critical" data-event="1"><div class="feed-date">SCELTA RICHIESTA · ${dateText(S.day)}</div><div class="feed-title">${esc(pendingEventData()?.title||'Decisione aperta')}</div><div class="feed-text">La comunità aspetta la tua risposta.</div><span class="feed-link">Prendi una decisione →</span></div>`;
  if(ui.tab==='avvisi'){
   h+=AlertEpisodes.markup();
-  if(n.length)h+='<div class="mc-feed-heading old">SEGNALAZIONI REGISTRATE IN PASSATO</div>';
+
  }
  if(ui.tab==='cronaca')h+=ChronicleView.recentMarkup();
- for(const f of (ui.tab==='cronaca'?[]:n.slice(0,50))){
+ for(const f of (['cronaca','avvisi'].includes(ui.tab)?[]:n.slice(0,50))){
   const resolved=f.type==='decisioni'&&f.choice;
   h+=`<div class="feed-item ${f.type==='avvisi'?'warning':''} ${resolved?'resolved':''}" data-feed="${esc(f.id)}"><div class="feed-date">${dateText(f.day)} <span>${f.region?esc(displayName(f.region)):''}</span></div><div class="feed-title">${esc(f.title)}</div><div class="feed-text">${resolved?`<strong>Scelta:</strong> ${esc(f.choice)}`:esc(f.expeditionData?expeditionNarrativeSummary({region:f.expeditionRegion||f.region},f.expeditionData):chronicleText(f.text))}</div><span class="feed-link">${resolved?'Apri la decisione →':f.region?'Vedi evento →':'Apri →'}</span></div>`;
  }
  feedEl.innerHTML=h||'<div class="feed-empty">Nessuna voce per ora. La memoria aspetta di essere scritta.</div>';
+ for(const card of feedEl.querySelectorAll('[data-alert-key]'))if(openAlerts.has(card.dataset.alertKey))card.querySelector('details').open=true;
  feedEl.scrollTop=savedScroll;
 }
 function shadeRegion(d,r){
