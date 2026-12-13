@@ -17,8 +17,8 @@
       "id": "fase5.test_ui01_p05_3_polish_browser",
       "path": "ModularizzazioneFase5/tools/test_ui01_p05_3_polish_browser.py",
       "domain": "fase5",
-      "scope_hint": "P05.3 FINAL-POLISH-01 UX01-12, confronto grafico desktop/tablet, zero albe; STOP disallineamento azioni 1280x720",
-      "scope_status": "local_visual_fail_checkpoint",
+      "scope_hint": "P05.3 FINAL-POLISH-01 UX01-12: confronto grafico desktop/tablet, riga azioni fluida uniforme e leggibile, zero albe",
+      "scope_status": "local_visual_pass_pending_manual",
       "command": null,
       "workflow_commands": [],
       "browser": true,
@@ -39,7 +39,7 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "4812bd2cfdbd78c62872aa861dc7366de0d79608178ff7952f75d5d988f76fa3"
+      "source_sha256": "9d86d585d798e88d8490b09461a981a3a2322df5bbc785e62a911c91a225eb2e"
     },
     {
       "id": "fase5.test_ui01_p05_3_alerts_browser",
