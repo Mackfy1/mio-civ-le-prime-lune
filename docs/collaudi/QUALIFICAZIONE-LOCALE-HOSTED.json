@@ -85,14 +85,14 @@
       "html_sha256": "905f84d2775e6e32e5d5bc9228a58e78ab059a547b530273f882f6534edd913f",
       "hosted_new_execution": false,
       "mode": "REUSE_LOCAL_EXACT_INPUTS",
-      "evidence": "P05_3_FIX_02_CERTIFICATION_01_RESUME/gates/reference.verifica_sorgenti_completi.log",
+      "evidence": "P05_3_FIX_02_CERTIFICATION_01_RESUME/gates/fase5.test_integrita.log",
       "receipt": "P05_3_FIX_02_CERTIFICATION_01_RESUME/GATE-RESULTS.json",
       "environment": "qualified WSL2",
       "result": "QUALIFIED_REUSE",
       "reuse_admissible": true,
       "reason": "unchanged command, entry/import closure, runtime/HTML/baselines and workflows; original PASS on exact executable bytes. Reuse is not a new local or hosted execution.",
       "changed_dependencies": [],
-      "evidence_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      "evidence_sha256": "8265fc6286ee515e4e7b4178eadf78c28583864daffa9e709a02d7c59a73b753"
     },
     {
       "number": 4,
@@ -132,14 +132,14 @@
       "html_sha256": "905f84d2775e6e32e5d5bc9228a58e78ab059a547b530273f882f6534edd913f",
       "hosted_new_execution": false,
       "mode": "REUSE_LOCAL_EXACT_INPUTS",
-      "evidence": "P05_3_FIX_02_CERTIFICATION_01_RESUME/gates/reference.verifica_sorgenti_completi.log",
+      "evidence": "P05_3_FIX_02_CERTIFICATION_01_RESUME/gates/fase5.test_build_pipeline.log",
       "receipt": "P05_3_FIX_02_CERTIFICATION_01_RESUME/GATE-RESULTS.json",
       "environment": "qualified WSL2",
       "result": "QUALIFIED_REUSE",
       "reuse_admissible": true,
       "reason": "unchanged command, entry/import closure, runtime/HTML/baselines and workflows; original PASS on exact executable bytes. Reuse is not a new local or hosted execution.",
       "changed_dependencies": [],
-      "evidence_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      "evidence_sha256": "7775e26ae9a6a6ba2d583db07488d38238cbde36021140dd0cbe08bd4daa4c28"
     },
     {
       "number": 6,
