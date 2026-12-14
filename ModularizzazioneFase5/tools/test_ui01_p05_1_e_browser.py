@@ -34,7 +34,9 @@ def record(label, data, expected=True):
             ok = ok and data.get('error') == 'Completa prima la decisione corrente'
         else:
             ok = ok and data.get('error') is None
-        if label in {'E04-direttiva-operativa','E05-eventlab','E08-save-manuale-attuale','E18-import-diretto-pendente','E19-import-catena'}:
+        if label == 'E08-save-manuale-attuale':
+            ok = ok and data.get('returned') is True
+        if label in {'E04-direttiva-operativa','E05-eventlab','E18-import-diretto-pendente','E19-import-catena'}:
             ok = ok and data.get('returned') is False
     status = 'PASS' if ok else 'FINDING'
     results.append({'id': label, 'status': status, 'expectedBlocked': expected, 'evidence': data})
@@ -332,6 +334,6 @@ with sync_playwright() as pw:
 report={'checks':results,'findings':[x['id'] for x in results if x['status']=='FINDING'],'pageErrors':errors}
 print('Q051E_REPORT',json.dumps(report,ensure_ascii=False),flush=True)
 # Audit outcome: no finding is suppressed or promoted to PASS.
-# E08 is the baseline save policy; E15 must now pass.
+# E08 is the ratified stable authoritative checkpoint exception; negative cases remain protected.
 if report['findings'] or errors:
     sys.exit(1)

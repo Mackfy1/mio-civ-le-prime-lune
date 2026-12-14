@@ -66,5 +66,7 @@ with sync_playwright() as pw:
     page.reload(wait_until='commit');idle();game=page.frame(name='gameFrame')
     check('choice persisted after reload', game.evaluate('!S.pending&&S.regions.r1.wood===19'))
     check('no uncaught browser errors', not errors)
+    from ui01_p05_4_decisions import qualify_p054
+    qualify_p054(browser, html)
     browser.close()
 print(json.dumps({'count':len(checks),'checks':checks,'pageErrors':errors},ensure_ascii=False))

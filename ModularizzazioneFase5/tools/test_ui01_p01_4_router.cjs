@@ -9,9 +9,9 @@ const surface={scrollTop:0};nodes.overlay.querySelector=()=>surface;
 let details=[],drawerDetails=[],busy=false,blocked=false,resumes=[],renders=0;
 const detail=id=>({id,dataset:{},open:false,querySelector:()=>null});
 Object.defineProperty(nodes.modalContent,'innerHTML',{set(v){details=[detail(v+'-one'),detail(v+'-two')];surface.scrollTop=0;}});
-nodes.modalContent.querySelectorAll=()=>details;nodes.regionContent.querySelectorAll=()=>drawerDetails;
+nodes.modalContent.querySelectorAll=selector=>selector==='details'?details:[];nodes.regionContent.querySelectorAll=selector=>selector==='details'?drawerDetails:[];
 const g={S:{speed:0,day:1,pending:null,expeditionReports:[],regions:{r1:{known:2,pop:20},r2:{known:2,pop:0},r3:{known:0,pop:0}},priorities:{costruzione:1},unlocked:{costruzione:true},morale:55},ui:{modal:null,reportOpen:false,pendingConsultation:false,previousSpeed:null,lastManualSpeed:1,resumeOnClose:false,selected:'r1',zoom:1,panX:10,panY:20},ticker:null,autoGeneration:0,originalInterfacePause:null,
- $:id=>nodes[id],SaveManager:{status:()=>({blocked})},Operations:{status:()=>({busy,stopRequested:false})},renderMap:()=>{renders++;},renderDrawer:()=>{nodes.regionDrawer.hidden=false;drawerDetails=[detail('region-'+g.ui.selected)];},renderRight:()=>{},renderSpeed:()=>{},announce:()=>{},clearTimeout:()=>{},animateAuto:()=>{g.ticker=1;resumes.push(g.S.speed);},console};
+ $:id=>nodes[id],SaveManager:{status:()=>({blocked})},Operations:{status:()=>({busy,stopRequested:false})},renderMap:()=>{renders++;},renderDrawer:()=>{nodes.regionDrawer.hidden=false;drawerDetails=[detail('region-'+g.ui.selected)];},renderRight:()=>{},renderSpeed:()=>{},announce:()=>{},clearTimeout:()=>{},animateAuto:()=>{g.ticker=1;resumes.push(g.S.speed);},console,document:{querySelector:()=>null}};
 vm.createContext(g);vm.runInContext(slice(modal,'function closeMenu()','function contextualCatalogEvent(')+'this.router=NavigationRouter;',g);
 vm.runInContext(slice(temporal,'const PauseCoordinator={','function animateAuto(')+slice(temporal,'function pause(remember','function renderSpeed(')+'this.pauseCoordinator=PauseCoordinator;',g);
 g.originalInterfacePause=g.pause;

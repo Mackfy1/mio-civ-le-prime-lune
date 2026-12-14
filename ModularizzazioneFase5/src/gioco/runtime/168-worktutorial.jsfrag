@@ -433,23 +433,25 @@ function renderRight(){
  $('countChronicles').textContent=ChronicleView.count();
  // Il contatore mostra solo i problemi ancora attivi, non cento allarmi passati.
  $('countWarnings').textContent=current.length+research.length||'';
- $('countDecisions').textContent=S.pending?'1':S.feed.filter(x=>x.type==='decisioni').length;
+ const decision=PauseCoordinator.pendingInfo();$('countDecisions').textContent=String(decision.count);
  $('shellWarningCount').textContent=$('countWarnings').textContent||'0';
- $('shellDecisionCount').textContent=S.pending?'1':'0';
- $('pendingDecisionShortcut').hidden=!S.pending;
+ $('shellDecisionCount').textContent=String(decision.count);
+ $('pendingDecisionShortcut').hidden=!decision.present;$('pendingDecisionShortcut').textContent=decision.action+' →';$('pendingDecisionShortcut').setAttribute('aria-label',decision.action);
  let h='';
- if(S.pending&&ui.tab!=='decisioni')h+='<div class="feed-item critical"><div class="feed-title">Decisione in attesa</div><button type="button" class="btn-main" id="openPendingDecisionNow">Apri la decisione obbligatoria</button></div>';
- if(ui.tab==='decisioni'&&S.pending)h+=`<div class="feed-item critical" data-event="1"><div class="feed-date">SCELTA RICHIESTA · ${dateText(S.day)}</div><div class="feed-title">${esc(pendingEventData()?.title||'Decisione aperta')}</div><div class="feed-text">La comunità aspetta la tua risposta.</div><span class="feed-link">Prendi una decisione →</span></div>`;
+ if(decision.present){
+  let title=decision.label;try{title=(decision.information?EventLab.event(S.pending):pendingEventData())?.title||title;}catch{}
+  h+=`<section class="feed-item ${decision.mandatory?'critical':''}" data-pending-nature="${decision.information?'information':decision.review?'review':'decision'}" aria-labelledby="pendingCardTitle"><div class="feed-date">${esc(decision.label)} · ${dateText(S.day)}</div><div class="feed-title" id="pendingCardTitle">${esc(title)}</div><p class="feed-text">Il tempo è sospeso.${decision.mandatory?' Puoi consultare le informazioni senza scegliere o modificare la partita.':' Leggi il messaggio per proseguire secondo le regole del gioco.'}</p><div class="mc-alert-actions"><button type="button" class="btn-main" data-event="1">${esc(decision.action)}</button>${decision.mandatory?'<button type="button" class="btn-outline" data-consult-decision="1">Consulta le informazioni</button>':''}</div></section>`;
+ }else if(ui.tab==='decisioni')h='<div class="feed-empty">Nessuna decisione in attesa.<p>Gli esiti registrati restano nella Cronaca e nei resoconti pertinenti.</p></div>';
  if(ui.tab==='avvisi'){
   h+=AlertEpisodes.markup();
 
  }
  if(ui.tab==='cronaca')h+=ChronicleView.recentMarkup();
- for(const f of (['cronaca','avvisi'].includes(ui.tab)?[]:n.slice(0,50))){
+ for(const f of (['cronaca','avvisi','decisioni'].includes(ui.tab)?[]:n.slice(0,50))){
   const resolved=f.type==='decisioni'&&f.choice;
   h+=`<div class="feed-item ${f.type==='avvisi'?'warning':''} ${resolved?'resolved':''}" data-feed="${esc(f.id)}"><div class="feed-date">${dateText(f.day)} <span>${f.region?esc(displayName(f.region)):''}</span></div><div class="feed-title">${esc(f.title)}</div><div class="feed-text">${resolved?`<strong>Scelta:</strong> ${esc(f.choice)}`:esc(f.expeditionData?expeditionNarrativeSummary({region:f.expeditionRegion||f.region},f.expeditionData):chronicleText(f.text))}</div><span class="feed-link">${resolved?'Apri la decisione →':f.region?'Vedi evento →':'Apri →'}</span></div>`;
  }
- feedEl.innerHTML=h||'<div class="feed-empty">Nessuna voce per ora. La memoria aspetta di essere scritta.</div>';
+ PauseCoordinator.protectControls(document);feedEl.innerHTML=h||'<div class="feed-empty">Nessuna voce per ora. La memoria aspetta di essere scritta.</div>';
  for(const card of feedEl.querySelectorAll('[data-alert-key]'))if(openAlerts.has(card.dataset.alertKey))card.querySelector('details').open=true;
  feedEl.scrollTop=savedScroll;
 }

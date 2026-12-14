@@ -568,7 +568,7 @@ function modalEvent(){
  openModal(h,'event');
 }
 function acknowledgeDiscovery(lease=null){return PersistenceFlow.sync(acknowledgeDiscoveryFlow(lease));}
-async function acknowledgeDiscoveryAsync(lease=null,navigation=null){const result=await Operations.async('conferma-scoperta-asincrona',owner=>PersistenceFlow.run(acknowledgeDiscoveryFlow(owner,navigation),owner),lease);if(result!==false&&!S.pending)window.parent.MioCivShell?.gameDecisionResolved?.();return result;}
+async function acknowledgeDiscoveryAsync(lease=null,navigation=null){const result=await Operations.async('conferma-scoperta-asincrona',owner=>PersistenceFlow.run(acknowledgeDiscoveryFlow(owner,navigation),owner),lease);if(result!==false&&!S.pending)window.parent.MioCivShell?.gameDecisionResolved?.();PauseCoordinator.finishAutoResume();return result;}
 function* acknowledgeDiscoveryFlow(lease=null,navigation=null){if(SaveManager.status().blocked)return false;
  const p=S.pending;if(p?.kind!=='registry-discovery')return false;
  const route=navigation||(ui.discoveryNavigation?.nextKey===p.occurrenceKey?ui.discoveryNavigation.route:null);
@@ -590,7 +590,7 @@ function* acknowledgeDiscoveryFlow(lease=null,navigation=null){if(SaveManager.st
  return true;
 }
 function resolveEvent(i,lease=null){return PersistenceFlow.sync(resolveEventFlow(i,lease));}
-async function resolveEventAsync(i,lease=null){const result=await Operations.async('decisione-asincrona',owner=>PersistenceFlow.run(resolveEventFlow(i,owner),owner),lease);if(result!==false)window.parent.MioCivShell?.gameDecisionResolved?.();return result;}
+async function resolveEventAsync(i,lease=null){const result=await Operations.async('decisione-asincrona',owner=>PersistenceFlow.run(resolveEventFlow(i,owner),owner),lease);if(result!==false)window.parent.MioCivShell?.gameDecisionResolved?.();PauseCoordinator.finishAutoResume();return result;}
 function* resolveEventFlow(i,lease=null){if(SaveManager.status().blocked)return false;
  const ev=pendingEventData();if(!ev)return;const ch=ev.choices[i];if(!ch)return;
  const sample=document.querySelector('[data-sample-family]')||document.querySelector('[data-sample-choice="'+i+'"]');

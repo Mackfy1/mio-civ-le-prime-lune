@@ -5,7 +5,7 @@ import copy, hashlib, json, math
 from ui01_p045_reload_alignment import strict_load, members
 
 FIELD='alertEpisodes'
-CURRENT='905f84d2775e6e32e5d5bc9228a58e78ab059a547b530273f882f6534edd913f'
+CURRENT='ab81d10a8d1d7f001079256002b03bd0e5384e5dd3f76f71a0278955684ca1cb'
 LEGACY={'test_ui01_p02_4c_browser.py': 'ab3b014d59d5b2b4edd83780b41e2aa1d6769c0f789091960d463ea2174103c1', 'test_ui01_p02_4c_perf01_browser.py': '91b91b95191ff58725eface3f8df30235936477db61b5e0b63c8c9ac833f289a', 'test_ui01_p02_5_browser.py': '494bfe23c5aed3ae83a24567c8b17a0e1ed9d746bd7bc0de75a92ce782ccf944', 'test_ui01_p03_2a_browser.py': '636c8eaacd9eaa5dd50583b79187e2a48620a50e11b83c51a1e248b58ef0d144', 'test_ui01_p03_2b_browser.py': '3aeaec9b6aac7dad170d5096a7b3a74756f59e7cd1bf2442c0de3a1151fa8acf', 'test_ui01_p03_3_browser.py': '2da626a06286b615e48d5fb40e3c8514d2d2acfe2587b644149cc4b737b99bf5', 'test_ui01_p03_4_browser.py': 'd7d07d8907a5f867565d037f11ef4a06b8edbdb940c35b3c39b67f4fbfe675c8', 'test_ui01_p04_2_smoke.py': '34745a2c8abd7432706d0a1d75b4b427c68e82c3b5d0c50c760b95d3245af5c5'}
 FAMILIES={'food','health','morale','expedition','hunting','winter','research','attempt'}
 STATUSES={'active','unknown','resolved','not-applicable'}

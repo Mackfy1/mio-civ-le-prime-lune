@@ -992,7 +992,15 @@ async function loadAsync(lease){
 }
 function canSave(){return !!S&&!SaveManager.status().blocked&&!S.pending&&!ui.decisionChainActive;}
 function save(internal=false){if(!S||(!internal&&!canSave())||window.MioCivInitialization?.status().state==='loading'||window.MioCivInitialization?.status().state==='normalizing')return false;return SaveManager.commit(S,'save');}
-function saveAsync(internal=false,lease=null){return Operations.async('salvataggio-ordinario',owner=>{if(!S||(!internal&&!canSave())||window.__miocivSuppressUnloadSave)return false;return SaveManager.commitAsync(S,'save',undefined,owner);},lease);}
+function saveAsync(internal=false,lease=null){return Operations.async('salvataggio-ordinario',async owner=>{
+ if(!S||window.__miocivSuppressUnloadSave)return false;
+ if(!internal&&!canSave()){
+  if(!S.pending)return false;
+  const checkpoint=await PauseCoordinator.checkpoint(owner);if(!checkpoint.ok)announce(checkpoint.message);
+  return checkpoint.ok; // Already durable: no extra write, effects or episode reconciliation.
+ }
+ return SaveManager.commitAsync(S,'save',undefined,owner);
+},lease);}
 function* ordinarySaveFlow(internal=false){if(!S||(!internal&&!canSave())||window.__miocivSuppressUnloadSave)return false;return yield {state:S,operation:'save'};}
 function def(id){return REGION_DEFS.find(r=>r.id===id)}
 function reg(id){return S.regions[id]}

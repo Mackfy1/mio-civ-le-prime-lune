@@ -135,6 +135,7 @@ const AlertEpisodes=(()=>{
  });}
  async function acknowledge(k){return Operations.async('avviso-presa-visione',async lease=>{
   if(SaveManager.status().blocked||SaveManager.status().restoreFenced||ui.decisionChainActive||S.pending&&!ui.pendingConsultation)return false;
+  if(S.pending){const checkpoint=await PauseCoordinator.checkpoint(lease);if(!checkpoint.ok)return false;}
   const row=current().find(x=>x.key===k);if(!row)return false;
   const next=structuredClone(S),result=reconcile(next);next.alertEpisodes={...result.metadata,items:{...(next.alertEpisodes?.items||{}),[k]:result.metadata.items[k]}};
   const item=next.alertEpisodes.items[k];if(!item||item.status!=='active')return false;item.ack=item.revision;

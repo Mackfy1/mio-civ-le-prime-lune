@@ -4,11 +4,11 @@ const fs=require('node:fs'),vm=require('node:vm'),a=require('node:assert/strict'
 const read=p=>fs.readFileSync(path.join(__dirname,'../src/gioco/runtime',p),'utf8');
 const slice=(s,b,e)=>{const i=s.indexOf(b),j=s.indexOf(e,i);a(i>=0&&j>i,b);return s.slice(i,j);};
 const temporal=read('189-eventactivationinspectorfix4.jsfrag'),modals=read('174-livestockacquisitiond.jsfrag'),commands=read('163-eventlab.jsfrag'),wrap=read('196-mio_civ_save_before_restore.jsfrag');
-const nodes=Object.fromEntries(['mainMenu','devSetupScreen','newGameScreen','overlay','modalContent','closeModal','contextMenu'].map(id=>[id,{hidden:true}]));
+const nodes=Object.fromEntries(['mainMenu','devSetupScreen','newGameScreen','overlay','modalContent','closeModal','contextMenu'].map(id=>[id,{hidden:true,querySelectorAll:()=>[]}]));
 let blocked=false,stop=false,opens=0,runs=0,writes=0,cloneCalls=0,renderCalls=0,cleared=0,scheduled=0,restores=[];
 const g={S:{speed:0,day:10,pending:null,expeditionReports:[]},ui:{modal:null,reportOpen:false,pendingConsultation:false,previousSpeed:null,resumeOnClose:false,lastManualSpeed:1},ticker:null,autoGeneration:0,originalInterfacePause:null,
  $:id=>nodes[id],SaveManager:{status:()=>({blocked})},Operations:{status:()=>({stopRequested:stop}),assertOwner:()=>{},requestStop:()=>{stop=true;},async:async(_label,fn)=>fn({}),shouldStop:()=>stop},
- document:{addEventListener:()=>{}},structuredClone:x=>{cloneCalls++;return structuredClone(x);},
+ document:{addEventListener:()=>{},querySelector:()=>null},structuredClone:x=>{cloneCalls++;return structuredClone(x);},
  PersistenceFlow:{run:async(it)=>{runs++;const x=it.next();a(x.done);writes++;return x.value;}},
  renderSpeed:()=>{},renderAll:()=>{renderCalls++;},renderRight:()=>{},announce:()=>{},refreshUnifiedDirective:()=>{},
  clearTimeout:()=>{cleared++;},animateAuto:()=>{g.ticker=++scheduled;restores.push(g.S.speed);},
