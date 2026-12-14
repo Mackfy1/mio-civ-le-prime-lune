@@ -4,6 +4,7 @@ import json, hashlib, time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from build import compile_html
+from ui01_p05_3_historical import HistoricalAlerts, contract_checks
 from ui01_p05_2_fixture import project as memory_project, check_pair as memory_pair, replay_projection as memory_replay
 from ui01_p03_2b_projection import project as project_b
 ROOT=Path(__file__).resolve().parents[1]
@@ -12,6 +13,7 @@ assert hashlib.sha256(BASE).hexdigest()=='ab3b014d59d5b2b4edd83780b41e2aa1d6769c
 manifest,HTML=compile_html()
 assert hashlib.sha256(HTML).hexdigest()==manifest['release_sha256']
 assert HTML==(ROOT/manifest['output']).read_bytes()
+history=HistoricalAlerts(Path(__file__).name,BASE,HTML)
 checks=[]; errors=[]
 def check(label, condition):
     assert condition,label
@@ -102,14 +104,16 @@ with sync_playwright() as pw:
             page.evaluate('MioCivSaveManager.useAsyncAdapter(null)');game.locator('[data-save-retry]').click();page.wait_for_function('!MioCivSaveManager.status().blocked && !MioCivOperations.status().busy')
             check('retry publishes same dawn once',game.evaluate('JSON.stringify(S.observations)')==emergency and game.evaluate('S.day')==day+1 and game.evaluate("ObservationReader.fuel(S,'r2').status==='measured'"))
             check('retry persists exact observation registry',game.evaluate('JSON.stringify(JSON.parse(SaveManager.readRaw()).observations)===JSON.stringify(S.observations)'))
+        if candidate:history.validate(game,start,[*snapshots,(end,raw)])
         context.close();return start,end,raw,measures,snapshots
     baseline=run(BASE,False);candidate=run(HTML,True,baseline[0]);
     for live,raw in candidate[4]:memory_pair(live,raw)
     memory_pair(candidate[1],candidate[2])
-    check('identical initial fixture',baseline[0]==memory_project(candidate[0],initial=True))
-    check('all dawn snapshots identical excluding protectionStock and independently validated memory archive',len(baseline[4])==len(candidate[4]) and all(a==operational(memory_project(c)) and b==operational(memory_project(d)) for (a,b),(c,d) in zip(baseline[4],candidate[4])))
-    check('same operational state including all previous registries',baseline[1]==operational(memory_project(candidate[1])))
-    check('same persisted state including all previous registries',baseline[2]==operational(memory_project(candidate[2])))
+    check('FIX03 shared helper positive and negative contract',contract_checks(history))
+    check('identical initial fixture',baseline[0]==memory_project(history.project(candidate[0]),initial=True))
+    check('all dawn snapshots identical excluding protectionStock and independently validated memory archive',len(baseline[4])==len(candidate[4]) and all(a==operational(memory_project(history.project(c))) and b==operational(memory_project(history.project(d))) for (a,b),(c,d) in zip(baseline[4],candidate[4])))
+    check('same operational state including all previous registries',baseline[1]==operational(memory_project(history.project(candidate[1]))))
+    check('same persisted state including all previous registries',baseline[2]==operational(memory_project(history.project(candidate[2]))))
     check('no uncaught browser errors',not errors)
     print('P02_4C_PAYLOAD',json.dumps({'baseline':baseline[3],'candidate':candidate[3]}),flush=True);browser.close()
 print(json.dumps({'count':len(checks),'checks':checks,'pageErrors':errors},ensure_ascii=False))

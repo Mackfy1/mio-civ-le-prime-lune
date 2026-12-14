@@ -7575,7 +7575,9 @@
       "dependencies": {
         "direct": [
           "ModularizzazioneFase5/tools/test_ui01_p02_4c_browser.py",
-          "ModularizzazioneFase5/tools/ui01_p05_2_fixture.py"
+          "ModularizzazioneFase5/tools/ui01_p05_2_fixture.py",
+          "ModularizzazioneFase5/tools/ui01_p05_3_historical.py",
+          "ModularizzazioneFase5/tools/ui01_p045_reload_alignment.py"
         ],
         "indirect": [
           "ModularizzazioneFase5/**",
@@ -7590,7 +7592,9 @@
         "literal_dependency_candidates": [],
         "local_import_candidates": [
           "ModularizzazioneFase5/tools/build.py",
-          "ModularizzazioneFase5/tools/ui01_p03_2b_projection.py"
+          "ModularizzazioneFase5/tools/ui01_p03_2b_projection.py",
+          "ModularizzazioneFase5/tools/ui01_p05_2_fixture.py",
+          "ModularizzazioneFase5/tools/ui01_p05_3_historical.py"
         ],
         "python_imports": [
           "build",
@@ -7599,7 +7603,9 @@
           "pathlib",
           "playwright.sync_api",
           "time",
-          "ui01_p03_2b_projection"
+          "ui01_p03_2b_projection",
+          "ui01_p05_2_fixture",
+          "ui01_p05_3_historical"
         ],
         "scope_signals": [
           "conservazione",
@@ -7614,7 +7620,7 @@
         "compiled_candidate_signal": true,
         "python_syntax_error": null
       },
-      "source_sha256": "22b0fd603f79042a95d0886701a4b204ebab0e7dfcf7c05a4180d44c661fac33",
+      "source_sha256": "02bc02bdd357424bd29f1ed567ba2c9b7d138d35f873b862ba6aacf20d2c09c3",
       "workflow_evidence": [
         {
           "workflow": ".github/workflows/collaudo-ui01-p01-2.yml",
@@ -7700,7 +7706,9 @@
       "dependencies": {
         "direct": [
           "ModularizzazioneFase5/tools/test_ui01_p02_4c_perf01_browser.py",
-          "ModularizzazioneFase5/tools/ui01_p05_2_fixture.py"
+          "ModularizzazioneFase5/tools/ui01_p05_2_fixture.py",
+          "ModularizzazioneFase5/tools/ui01_p05_3_historical.py",
+          "ModularizzazioneFase5/tools/ui01_p045_reload_alignment.py"
         ],
         "indirect": [
           "ModularizzazioneFase5/**",
@@ -7711,12 +7719,14 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "f8a0de52b222bf2403c47661f39cfbaccac20074af21b0234434c8c215809cce",
+      "source_sha256": "d7e75e657b29165cf7abdf5485ac86f0578f079976422df39bbf831f2831120f",
       "static_evidence": {
         "literal_dependency_candidates": [],
         "local_import_candidates": [
           "ModularizzazioneFase5/tools/build.py",
-          "ModularizzazioneFase5/tools/ui01_p03_2a_projection.py"
+          "ModularizzazioneFase5/tools/ui01_p03_2a_projection.py",
+          "ModularizzazioneFase5/tools/ui01_p05_2_fixture.py",
+          "ModularizzazioneFase5/tools/ui01_p05_3_historical.py"
         ],
         "python_imports": [
           "build",
@@ -7725,7 +7735,9 @@
           "pathlib",
           "playwright.sync_api",
           "time",
-          "ui01_p03_2a_projection"
+          "ui01_p03_2a_projection",
+          "ui01_p05_2_fixture",
+          "ui01_p05_3_historical"
         ],
         "scope_signals": [
           "conservazione",
@@ -7823,7 +7835,9 @@
       "dependencies": {
         "direct": [
           "ModularizzazioneFase5/tools/test_ui01_p02_5_browser.py",
-          "ModularizzazioneFase5/tools/ui01_p05_2_fixture.py"
+          "ModularizzazioneFase5/tools/ui01_p05_2_fixture.py",
+          "ModularizzazioneFase5/tools/ui01_p05_3_historical.py",
+          "ModularizzazioneFase5/tools/ui01_p045_reload_alignment.py"
         ],
         "indirect": [
           "ModularizzazioneFase5/**",
@@ -7834,12 +7848,14 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "34e4478ac7f4d61c0e4078d5ae1cde742c811fd4aed8e9573c02de70bd9b299d",
+      "source_sha256": "b5cbecbf4d8c08c0f02b762ec5126ff93945e31b4a6afa7c62d56a56c0335fe8",
       "static_evidence": {
         "literal_dependency_candidates": [],
         "local_import_candidates": [
           "ModularizzazioneFase5/tools/build.py",
-          "ModularizzazioneFase5/tools/ui01_p03_2a_projection.py"
+          "ModularizzazioneFase5/tools/ui01_p03_2a_projection.py",
+          "ModularizzazioneFase5/tools/ui01_p05_2_fixture.py",
+          "ModularizzazioneFase5/tools/ui01_p05_3_historical.py"
         ],
         "python_imports": [
           "build",
@@ -7848,7 +7864,9 @@
           "pathlib",
           "playwright.sync_api",
           "time",
-          "ui01_p03_2a_projection"
+          "ui01_p03_2a_projection",
+          "ui01_p05_2_fixture",
+          "ui01_p05_3_historical"
         ],
         "scope_signals": [
           "conservazione",
@@ -7949,7 +7967,9 @@
       "dependencies": {
         "direct": [
           "ModularizzazioneFase5/tools/test_ui01_p03_2a_browser.py",
-          "ModularizzazioneFase5/tools/ui01_p05_2_fixture.py"
+          "ModularizzazioneFase5/tools/ui01_p05_2_fixture.py",
+          "ModularizzazioneFase5/tools/ui01_p05_3_historical.py",
+          "ModularizzazioneFase5/tools/ui01_p045_reload_alignment.py"
         ],
         "indirect": [
           "ModularizzazioneFase5/**",
@@ -7960,12 +7980,14 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "f7ce036053ca0e12f0538f6df4bf1cb9cb290406fc8124699a0bf4717d680841",
+      "source_sha256": "4fef15288f0297bdb45a26c33bfa57c6b606d61c96f66f20b7565a168cf3d888",
       "static_evidence": {
         "literal_dependency_candidates": [],
         "local_import_candidates": [
           "ModularizzazioneFase5/tools/build.py",
-          "ModularizzazioneFase5/tools/ui01_p03_2b_projection.py"
+          "ModularizzazioneFase5/tools/ui01_p03_2b_projection.py",
+          "ModularizzazioneFase5/tools/ui01_p05_2_fixture.py",
+          "ModularizzazioneFase5/tools/ui01_p05_3_historical.py"
         ],
         "python_imports": [
           "build",
@@ -7974,7 +7996,9 @@
           "pathlib",
           "playwright.sync_api",
           "time",
-          "ui01_p03_2b_projection"
+          "ui01_p03_2b_projection",
+          "ui01_p05_2_fixture",
+          "ui01_p05_3_historical"
         ],
         "scope_signals": [
           "conservazione",
@@ -8076,7 +8100,9 @@
         "direct": [
           "ModularizzazioneFase5/tools/test_ui01_p03_2b_browser.py",
           "ModularizzazioneFase5/tools/ui01_p03_2b_projection.py",
-          "ModularizzazioneFase5/tools/ui01_p05_2_fixture.py"
+          "ModularizzazioneFase5/tools/ui01_p05_2_fixture.py",
+          "ModularizzazioneFase5/tools/ui01_p05_3_historical.py",
+          "ModularizzazioneFase5/tools/ui01_p045_reload_alignment.py"
         ],
         "indirect": [
           "ModularizzazioneFase5/**",
@@ -8087,12 +8113,14 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "7526f671d37a3dd8ddb182fff064448684c903c79fadd15fc19ea2a7674a406c",
+      "source_sha256": "58d95af3afe9d748832f4bd00daba8046e3a6f866b1d3de27ed0547ffefeea4d",
       "static_evidence": {
         "literal_dependency_candidates": [],
         "local_import_candidates": [
           "ModularizzazioneFase5/tools/build.py",
-          "ModularizzazioneFase5/tools/ui01_p03_2b_projection.py"
+          "ModularizzazioneFase5/tools/ui01_p03_2b_projection.py",
+          "ModularizzazioneFase5/tools/ui01_p05_2_fixture.py",
+          "ModularizzazioneFase5/tools/ui01_p05_3_historical.py"
         ],
         "python_imports": [
           "build",
@@ -8101,7 +8129,9 @@
           "pathlib",
           "playwright.sync_api",
           "time",
-          "ui01_p03_2b_projection"
+          "ui01_p03_2b_projection",
+          "ui01_p05_2_fixture",
+          "ui01_p05_3_historical"
         ],
         "scope_signals": [
           "conservazione",
@@ -8208,7 +8238,9 @@
           "ModularizzazioneFase5/tools/build.py",
           "ModularizzazioneFase5/tools/test_ui01_p03_3_browser.py",
           "ModularizzazioneFase5/tools/ui01_p03_3_projection.py",
-          "ModularizzazioneFase5/tools/ui01_p05_2_fixture.py"
+          "ModularizzazioneFase5/tools/ui01_p05_2_fixture.py",
+          "ModularizzazioneFase5/tools/ui01_p05_3_historical.py",
+          "ModularizzazioneFase5/tools/ui01_p045_reload_alignment.py"
         ],
         "indirect": [
           "ModularizzazioneFase5/**",
@@ -8219,12 +8251,14 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "5c25b00eeb05eb5d4eb6b47f569107a5bea1762558ce7b41cf3947755fc77e6f",
+      "source_sha256": "1102f15c318e220ae1f68709ca84b4a70ba44013899fc92c2a69c4497af2d910",
       "static_evidence": {
         "literal_dependency_candidates": [],
         "local_import_candidates": [
           "ModularizzazioneFase5/tools/build.py",
-          "ModularizzazioneFase5/tools/ui01_p03_3_projection.py"
+          "ModularizzazioneFase5/tools/ui01_p03_3_projection.py",
+          "ModularizzazioneFase5/tools/ui01_p05_2_fixture.py",
+          "ModularizzazioneFase5/tools/ui01_p05_3_historical.py"
         ],
         "python_imports": [
           "build",
@@ -8233,7 +8267,9 @@
           "os",
           "pathlib",
           "playwright.sync_api",
-          "ui01_p03_3_projection"
+          "ui01_p03_3_projection",
+          "ui01_p05_2_fixture",
+          "ui01_p05_3_historical"
         ],
         "scope_signals": [
           "conservazione",
@@ -8335,7 +8371,9 @@
         "direct": [
           "ModularizzazioneFase5/tools/test_ui01_p03_4_browser.py",
           "ModularizzazioneFase5/src/gioco/runtime/188b-infrastructureview.jsfrag",
-          "ModularizzazioneFase5/tools/ui01_p05_2_fixture.py"
+          "ModularizzazioneFase5/tools/ui01_p05_2_fixture.py",
+          "ModularizzazioneFase5/tools/ui01_p05_3_historical.py",
+          "ModularizzazioneFase5/tools/ui01_p045_reload_alignment.py"
         ],
         "indirect": [
           "ModularizzazioneFase5/**",
@@ -8346,11 +8384,13 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "0a3c7de2193338357da009cbab54444c918ed3aac4c51227ec93a19154fd3e6a",
+      "source_sha256": "6d38112aec39dedbc0dfb2159d0a212da671d06a315b0ac22a272f4b79d3a2bb",
       "static_evidence": {
         "literal_dependency_candidates": [],
         "local_import_candidates": [
-          "ModularizzazioneFase5/tools/build.py"
+          "ModularizzazioneFase5/tools/build.py",
+          "ModularizzazioneFase5/tools/ui01_p05_2_fixture.py",
+          "ModularizzazioneFase5/tools/ui01_p05_3_historical.py"
         ],
         "python_imports": [
           "build",
@@ -8359,7 +8399,9 @@
           "os",
           "pathlib",
           "playwright.sync_api",
-          "time"
+          "time",
+          "ui01_p05_2_fixture",
+          "ui01_p05_3_historical"
         ],
         "scope_signals": [
           "ricerca",
@@ -8470,7 +8512,8 @@
           "ModularizzazioneFase5/tools/test_ui01_p04_2_smoke.py",
           "ModularizzazioneFase5/src/gioco/runtime/188c-communityview.jsfrag",
           "ModularizzazioneFase5/tools/ui01_p05_2_fixture.py",
-          "ModularizzazioneFase5/tools/ui01_p045_reload_alignment.py"
+          "ModularizzazioneFase5/tools/ui01_p045_reload_alignment.py",
+          "ModularizzazioneFase5/tools/ui01_p05_3_historical.py"
         ],
         "indirect": [
           "ModularizzazioneFase5/**",
@@ -8481,7 +8524,7 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "1bce298dbf109ccaeabd1f7c46fc87c29ae0d7c82999b6e65ff211b81b9a4b88",
+      "source_sha256": "ae0b29e8bfeb36e0fecfef3921c73f667636a5c786c267c7f44144ed29404b48",
       "workflow_evidence": [
         {
           "workflow": ".github/workflows/collaudo-ui01-p01-2.yml",
@@ -8497,7 +8540,9 @@
       "static_evidence": {
         "literal_dependency_candidates": [],
         "local_import_candidates": [
-          "ModularizzazioneFase5/tools/build.py"
+          "ModularizzazioneFase5/tools/build.py",
+          "ModularizzazioneFase5/tools/ui01_p05_2_fixture.py",
+          "ModularizzazioneFase5/tools/ui01_p05_3_historical.py"
         ],
         "python_imports": [
           "build",
@@ -8505,7 +8550,10 @@
           "json",
           "os",
           "pathlib",
-          "playwright.sync_api"
+          "playwright.sync_api",
+          "ui01_p045_reload_alignment",
+          "ui01_p05_2_fixture",
+          "ui01_p05_3_historical"
         ],
         "scope_signals": [
           "ricerca",

@@ -6,6 +6,7 @@ import hashlib,json,os,time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from build import compile_html
+from ui01_p05_3_historical import HistoricalAlerts, contract_checks
 from ui01_p05_2_fixture import project as memory_project, check_pair as memory_pair, replay_projection as memory_replay
 ROOT=Path(__file__).resolve().parents[1]
 manifest,HTML=compile_html()
@@ -13,6 +14,7 @@ BASE=(ROOT/'dist/MioCiv_UI01_P03_4_FINAL_POLISH_01_CANDIDATO.html').read_bytes()
 assert hashlib.sha256(BASE).hexdigest()=='d7d07d8907a5f867565d037f11ef4a06b8edbdb940c35b3c39b67f4fbfe675c8'
 assert hashlib.sha256(HTML).hexdigest()==manifest['release_sha256'] and HTML==(ROOT/manifest['output']).read_bytes()
 READY='window.MioCivShell?.status().gameReady && MioCivShell.status().editorReady && !MioCivOperations.status().busy'
+history=HistoricalAlerts(Path(__file__).name,BASE,HTML)
 checks=[];errors=[];measures={}
 SCREENSHOTS=Path(os.environ.get('MIOCIV_FP_SCREENSHOTS',str(Path(os.environ.get('RUNNER_TEMP',os.environ.get('TEMP','.')))/'ui01-fp01/screens')))
 def capture(page,name):
@@ -303,11 +305,12 @@ def run(browser,content,candidate,initial=None):
         g.evaluate('async()=>await advanceAsync(1)')
         check('pending guard preserves time ledger and persisted state',g.evaluate('JSON.stringify(S)')==pending and g.evaluate('SaveManager.readRaw()')==pending_raw)
     measures['candidate' if candidate else 'baseline']={'tickWallMs':times,'rawBytes':len(expected.encode('utf-8')),'rng':rng}
+    if candidate:history.validate(g,start,[(x[0],x[1]) for x in snapshots])
     ctx.close();return start,snapshots,rng
 with sync_playwright() as pw:
     browser=pw.chromium.launch(headless=True)
     baseline=run(browser,BASE,False);candidate=run(browser,HTML,True,baseline[0])
-    checked_candidate=memory_replay(candidate,literal_rows=False)
+    checked_candidate=memory_replay(history.replay(candidate,literal_rows=False),literal_rows=False)
     check('identical initial fixture apart from independently validated memory archive',baseline[0]==checked_candidate[0])
     check('all operative and persisted states exact versus P03.4 runtime except validated memory archive',baseline[1]==checked_candidate[1])
     check('identical RNG state and draw count',baseline[2]==candidate[2])

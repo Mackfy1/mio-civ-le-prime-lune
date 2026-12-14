@@ -4,6 +4,7 @@ import hashlib,json,os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from build import compile_html
+from ui01_p05_3_historical import HistoricalAlerts, contract_checks
 from ui01_p05_2_fixture import project as memory_project, check_pair as memory_pair, replay_projection as memory_replay
 from ui01_p03_3_projection import project
 ROOT=Path(__file__).resolve().parents[1]
@@ -65,6 +66,7 @@ with sync_playwright() as pw:
     assert hashlib.sha256(base).hexdigest()=='2da626a06286b615e48d5fb40e3c8514d2d2acfe2587b644149cc4b737b99bf5'
     # Compare real dawns and persisted raw at equal policy, deterministic RNG across reload.
     for policy in [0,1]:
+        history=HistoricalAlerts(Path(__file__).name,base,HTML)
         results=[]; initial=None
         for data in [base,HTML]:
             c=browser.new_context()
@@ -85,6 +87,7 @@ with sync_playwright() as pw:
               if(!await saveAsync(true))throw Error('fixture save');renderAll();
             }''',{'policy':policy,'initial':initial})
             if initial is None:initial=json.loads(g.evaluate('JSON.stringify(S)'))
+            current_initial=json.loads(g.evaluate('JSON.stringify(S)'))
             rows=[]
             for i in range(5):
                 g.evaluate('async()=>await tickAsync()')
@@ -93,11 +96,12 @@ with sync_playwright() as pw:
                     rng=rows[-1][2];p.reload(wait_until='commit');p.wait_for_function(READY);g=p.frame(name='gameFrame')
                     g.evaluate('rng=>{window.ui03Rng=rng;Math.random=()=>{ui03Rng.seed=(Math.imul(ui03Rng.seed,1664525)+1013904223)>>>0;ui03Rng.calls++;return ui03Rng.seed/4294967296;};}',rng)
                     rows.append((json.loads(g.evaluate('JSON.stringify(S)')),json.loads(g.evaluate('SaveManager.readRaw()')),g.evaluate('ui03Rng')))
+            if data==HTML:history.validate(g,current_initial,[(x[0],x[1]) for x in rows])
             results.append(rows);c.close()
         assert len(results[0])==len(results[1])
         for a,b in zip(*results):
             memory_pair(b[0],b[1])
-            assert a[0]==project(memory_project(b[0])) and a[1]==project(memory_project(b[1])) and a[2]==b[2],f'M11 state/raw/RNG mismatch at day {a[0]["day"]} policy {policy}'
+            assert a[0]==project(memory_project(history.project(b[0]))) and a[1]==project(memory_project(history.project(b[1]))) and a[2]==b[2],f'M11 state/raw/RNG mismatch at day {a[0]["day"]} policy {policy}'
         check(f'M11 native full-state differential and raw/RNG across reload policy {policy}',True)
     browser.close()
 check('no page errors',not errors)

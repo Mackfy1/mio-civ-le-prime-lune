@@ -4,6 +4,7 @@ from pathlib import Path
 import json,os,hashlib
 from playwright.sync_api import sync_playwright
 from build import compile_html
+from ui01_p05_3_historical import HistoricalAlerts, contract_checks
 from ui01_p05_2_fixture import project as memory_project, check_pair as memory_pair, replay_projection as memory_replay
 from ui01_p045_reload_alignment import compare_replays, strict_pair, neutral_reload, native_exact
 ROOT=Path(__file__).resolve().parents[1]
@@ -331,6 +332,7 @@ def replay(browser,content,candidate,initial=None):
     snapshots.append((g.evaluate('JSON.stringify(S)'),g.evaluate('SaveManager.readRaw()')))
     if candidate:
         check_neutral('P045 candidate reopen literal full native invariant',native_before,native_capture(g,page),trace)
+    if candidate:history.validate(g,start,[initial_pair,pre_tick_pair,*[(x[0],x[1]) for x in snapshots]])
     context.close();return (start,snapshots),initial_pair,pre_tick_pair
 
 with sync_playwright() as pw:
@@ -359,10 +361,11 @@ with sync_playwright() as pw:
     p043_count=len(checks)
     reference=(ROOT/'dist/MioCiv_UI01_P04_4_FINAL_POLISH_01_CANDIDATO.html').read_bytes()
     assert hashlib.sha256(reference).hexdigest()=='34745a2c8abd7432706d0a1d75b4b427c68e82c3b5d0c50c760b95d3245af5c5'
+    history=HistoricalAlerts(Path(__file__).name,reference,html)
     a,ai,ap=replay(browser,reference,False);b,bi,bp=replay(browser,html,True,a[0])
-    check('P045 strict initial live/raw historical comparison',strict_pair(ai,bi))
-    check('P045 strict pre-tick live/raw historical comparison',strict_pair(ap,bp))
-    check('P045 full literal differential; only proven ledger permutation at historical reload/reopen',compare_replays(a,b))
+    check('P045 strict initial live/raw historical comparison',strict_pair(ai,tuple(history.raw(x) for x in bi)))
+    check('P045 strict pre-tick live/raw historical comparison',strict_pair(ap,tuple(history.raw(x) for x in bp)))
+    check('P045 full literal differential; only proven ledger permutation at historical reload/reopen',compare_replays(a,history.replay(b,literal_rows=True)))
     print('P052_RALIGN_P045_PASS',flush=True)
     check('P043 zero page errors',not errors)
     print('P04_3_BROWSER_PASS',len(checks)-p043_count,flush=True)

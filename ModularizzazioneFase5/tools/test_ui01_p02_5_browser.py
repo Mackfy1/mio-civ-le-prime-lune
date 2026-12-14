@@ -4,6 +4,7 @@ import json, hashlib, time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from build import compile_html
+from ui01_p05_3_historical import HistoricalAlerts, contract_checks
 from ui01_p05_2_fixture import project as memory_project, check_pair as memory_pair, replay_projection as memory_replay
 from ui01_p03_2a_projection import project
 ROOT=Path(__file__).resolve().parents[1]
@@ -12,6 +13,7 @@ assert hashlib.sha256(BASE).hexdigest()=='494bfe23c5aed3ae83a24567c8b17a0e1ed9d7
 manifest,HTML=compile_html()
 assert hashlib.sha256(HTML).hexdigest()==manifest['release_sha256']
 assert HTML==(ROOT/manifest['output']).read_bytes()
+history=HistoricalAlerts(Path(__file__).name,BASE,HTML)
 checks=[]; errors=[]
 def check(label, condition):
     assert condition,label
@@ -85,13 +87,14 @@ with sync_playwright() as pw:
             page.reload(wait_until='commit');page.wait_for_function(READY);game=page.frame(name='gameFrame')
             check('native IndexedDB reload preserves exact history projections',game.evaluate("SaveManager.status().backend==='indexedDB'") and game.evaluate(projection)==expected)
             check('reload keeps exact observation registries',json.loads(game.evaluate('JSON.stringify(S.observations)'))==end['observations'] and json.loads(game.evaluate('SaveManager.readRaw()'))['observations']==end['observations'])
+        if candidate:history.validate(game,start,[*snapshots,(end,raw)])
         context.close();return start,end,raw,measures,snapshots
     baseline=run(BASE,False);candidate=run(HTML,True,baseline[0]);
     for live,raw in candidate[4]:memory_pair(live,raw)
     memory_pair(candidate[1],candidate[2])
-    check('identical initial fixture',baseline[0]==memory_project(candidate[0],initial=True))
-    check('all dawn snapshots identical excluding authorized P03.2A construction flows and independently validated memory archive',len(baseline[4])==len(candidate[4]) and all(project(a)==project(memory_project(c)) and project(b)==project(memory_project(d)) for (a,b),(c,d) in zip(baseline[4],candidate[4])))
-    check('entire live and raw states identical',project(baseline[1])==project(memory_project(candidate[1])) and project(baseline[2])==project(memory_project(candidate[2])))
+    check('identical initial fixture',baseline[0]==memory_project(history.project(candidate[0]),initial=True))
+    check('all dawn snapshots identical excluding authorized P03.2A construction flows and independently validated memory archive',len(baseline[4])==len(candidate[4]) and all(project(a)==project(memory_project(history.project(c))) and project(b)==project(memory_project(history.project(d))) for (a,b),(c,d) in zip(baseline[4],candidate[4])))
+    check('entire live and raw states identical',project(baseline[1])==project(memory_project(history.project(candidate[1]))) and project(baseline[2])==project(memory_project(history.project(candidate[2]))))
     check('no uncaught browser errors',not errors)
     print('P02_5_BROWSER_PAYLOAD',json.dumps({'baseline':baseline[3],'candidate':candidate[3]}),flush=True);browser.close()
 print(json.dumps({'count':len(checks),'checks':checks,'pageErrors':errors},ensure_ascii=False))
