@@ -1,6 +1,6 @@
 // P05.3: read-only adapters; only episode metadata crosses SAVE-01.
 const AlertEpisodes=(()=>{
- const rank={attention:1,critical:2,grave:3},pending=new Map();let toastTimer;
+ const rank={attention:1,critical:2,grave:3},pending=new Map(),days=new WeakMap();let toastTimer,collecting=0;
  const withState=(state,fn)=>{const live=S;try{S=state;return fn();}finally{S=live;}};
  const key=(...parts)=>JSON.stringify(parts);
  function observe(state){return withState(state,()=>{
@@ -86,15 +86,34 @@ const AlertEpisodes=(()=>{
   }
   return {metadata:{version:1,serial,items},notices};
  }
- function prepare(state,operation){
-  // Read-only save/import/reload cannot create an episode or a new toast.
+ // Both persistence paths finish the same logical dawn before any authoritative
+ // publication. Receipts are volatile: no extra fields enter the save format.
+ function beginDay(){collecting++;let open=true;return ()=>{if(open){open=false;collecting--;}};}
+ function finishDay(state){
+  const old=days.get(state);
+  if(old?.day===state.day&&old.metadata===state.alertEpisodes)return state;
+  const result=reconcile(state);state.alertEpisodes=result.metadata;
+  days.set(state,{day:state.day,metadata:result.metadata,notices:result.notices,staged:false});
+  return state;
+ }
+ function stage(notices){for(const n of notices)pending.set(key(n.key,n.id,n.revision),n);}
+ function prepare(state,operation,authoritative=true){
+  // Intermediate event commits inside a dawn cannot reconcile it a second time.
+  if(collecting)return state;
+  const day=days.get(state);
+  if(['alba','save'].includes(operation)&&day?.day===state.day&&day.metadata===state.alertEpisodes){
+   if(authoritative&&!day.staged){stage(day.notices);day.staged=true;}
+   return state;
+  }
+  // An ordinary save/reload/retry never creates or reprocesses an episode.
   if(['inizializzazione','retry','save'].includes(operation))return state;
   const result=reconcile(state);
-  for(const n of result.notices)pending.set(key(n.key,n.id,n.revision),n);
+  if(authoritative)stage(result.notices);
   return {...state,alertEpisodes:result.metadata};
  }
- function publish(original,prepared,operation){
+ function publish(original,prepared,operation,authoritative=true){
   if(prepared.alertEpisodes)original.alertEpisodes=prepared.alertEpisodes;
+  if(!authoritative||collecting)return; // RAM sandboxes never emit authoritative notifications.
   if(operation==='inizializzazione'){pending.clear();return;}
   const batch=[];
   for(const [id,n] of pending){const current=prepared.alertEpisodes?.items?.[n.key];
@@ -137,7 +156,7 @@ const AlertEpisodes=(()=>{
   if(route.kind==='hunting')return ProjectCenter.navigate({destination:'directive',profession:'caccia',region:route.region});
   return NavigationRouter.withOrigin(()=>{if(route.kind==='expeditions')showExpeditionLog(route.expedition);else showInfo(route.kind);return true;});
  }
- return Object.freeze({observe,reconcile,prepare,publish,current,markup,acknowledge,open});
+ return Object.freeze({observe,reconcile,beginDay,finishDay,prepare,publish,current,markup,acknowledge,open});
 })();
 
 document.addEventListener('click',async event=>{

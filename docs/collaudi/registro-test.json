@@ -14,6 +14,39 @@
   },
   "entries": [
     {
+      "id": "fase5.test_ui01_p05_3_episode_parity",
+      "path": "ModularizzazioneFase5/tools/test_ui01_p05_3_episode_parity.py",
+      "domain": "fase5",
+      "scope_hint": "FIX-02 EP02–EP10: parita episodi, confine alba unico, IDB rollback/retry e isolamento; EP01 nel test temporale canonico invariato",
+      "scope_status": "local_qualification_pending",
+      "command": null,
+      "workflow_commands": [],
+      "browser": true,
+      "minimum_level": 4,
+      "dependencies": {
+        "direct": [
+          "ModularizzazioneFase5/tools/test_ui01_p05_3_episode_parity.py",
+          "ModularizzazioneFase5/manifest.json",
+          "ModularizzazioneFase5/src/05-script.htmlpart",
+          "ModularizzazioneFase5/src/gioco/runtime/167b-alertepisodes.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/167-communitysignals.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/165-seasonalplanning.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/166-huntingwatch.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/198-projectcenter.jsfrag",
+          "ModularizzazioneFase5/src/gioco/runtime/189-eventactivationinspectorfix4.jsfrag",
+          "ModularizzazioneFase5/tools/test_save01c23b_time.py"
+        ],
+        "indirect": [
+          "ModularizzazioneFase5/**"
+        ],
+        "status": "conservative_no_adaptive_exclusions"
+      },
+      "efg_requirement_candidates": [],
+      "duration_observed": null,
+      "selection_eligible": false,
+      "source_sha256": "90c7c1a3748d73f0cc2ebcb957ba7ca337816175686b01daa05556d363627ec1"
+    },
+    {
       "id": "fase5.test_ui01_p05_3_polish_browser",
       "path": "ModularizzazioneFase5/tools/test_ui01_p05_3_polish_browser.py",
       "domain": "fase5",

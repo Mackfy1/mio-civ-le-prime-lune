@@ -110,12 +110,12 @@
     "functional_status": "STEP12 e pulizia conservativa integrati. Attivazione e tentativi di cucitura osservati in partita naturale; consolidamento e produzione naturale di capi cuciti non certificati."
   },
   "active_development_candidate": {
-    "path": "ModularizzazioneFase5/dist/MioCiv_UI01_P05_3_FINAL_POLISH_01_RESUME_CANDIDATO.html",
-    "sha256": "80ac99043427149de31a568e850d71fe77f8a106d5a8cf790adebb5598f7ca4d",
-    "size_bytes": 4048139,
-    "baseline_commit": "d87211c57b9d8280fc16bfd6f92c9eb4c9c3aa0d",
+    "path": "ModularizzazioneFase5/dist/MioCiv_UI01_P05_3_FIX_02_CANDIDATO.html",
+    "sha256": "905f84d2775e6e32e5d5bc9228a58e78ab059a547b530273f882f6534edd913f",
+    "size_bytes": 4049535,
+    "baseline_commit": "fce23e91bd65c75b4536fc9bef1dfbfb455f7b7e",
     "functional_base_commit": "3773a611796a442024e08eb418a99aeaaff74707",
-    "status": "P05.3 FINAL-POLISH-01 RESUME: 17 controlli grafici PASS e 10 riusati; candidato per revisione grafica manuale, nessuna promozione",
+    "status": "P05.3 FIX-02: riconciliazione episodi a fine alba condivisa RAM/IDB; qualificazione locale e CERTIFICATION-01 RESUME in corso; nessuna promozione",
     "official_release_unchanged": true
   }
 }

@@ -344,7 +344,7 @@ function tickAsync(lease=null,context=null){return Operations.async('alba-asincr
   if(Operations.shouldStop(owner))PauseCoordinator.completeStop(owner);return result;
  }finally{await privateContext.closeAsync();}
 },lease);}
-function* tickFlow(lease=null,context=null){if(!S||SaveManager.status().blocked||S.pending||ui.decisionChainActive)return false;HarvestEventPriority.tick(S);settleLegacyPending();DemographySeasonEngine.rolloverIfNeeded();CivEngine.syncGlobalMorale();S.day++;EnvironmentEngine.step(S.environment,S.world,S.day);const mcDiagStart=DemographySeasonEngine.snapshot();const mcDiagEventStart=(S.demographySeason?.events||[]).length;SpeciesExperience.beginBreedingDay();DomesticationProgressA.beginDay();const s=season();let severe=false;
+function* tickFlow(lease=null,context=null){if(!S||SaveManager.status().blocked||S.pending||ui.decisionChainActive)return false;const endAlertDay=AlertEpisodes.beginDay();try{HarvestEventPriority.tick(S);settleLegacyPending();DemographySeasonEngine.rolloverIfNeeded();CivEngine.syncGlobalMorale();S.day++;EnvironmentEngine.step(S.environment,S.world,S.day);const mcDiagStart=DemographySeasonEngine.snapshot();const mcDiagEventStart=(S.demographySeason?.events||[]).length;SpeciesExperience.beginBreedingDay();DomesticationProgressA.beginDay();const s=season();let severe=false;
  const faunaBefore={};
  for(const [id,r] of Object.entries(S.regions)){
    // Unobserved places continue to change, but information remains at the last observation.
@@ -447,7 +447,9 @@ function* tickFlow(lease=null,context=null){if(!S||SaveManager.status().blocked|
  for(const region of Object.values(S.regions))if(region.pop>0)ProtectionStockObservations.inventory(S,region);
  ObservationRetention.prune(S);
  CommunitySignals.recordCurrent();
+ AlertEpisodes.finishDay(S);
  return !S.expeditionReports.length&&!S.pending;
+ }finally{endAlertDay();}
 }
 function advance(days,auto=false,lease=null){return PersistenceFlow.sync(advanceFlow(days,auto,lease));}
 function advanceAsync(days,auto=false,lease=null){return Operations.async(auto?'timer-asincrono':'avanzamento-asincrono',owner=>PersistenceFlow.run(advanceFlow(days,auto,owner),owner),lease);}
@@ -914,7 +916,7 @@ function installSaveRecovery(){
    // Completa soltanto la rilevazione idempotente eventualmente interrotta:
    // nessun lavoro, consumo, evento o tiro viene ricalcolato dal recupero.
    return GameInitialization.withCandidate(state,()=>{MetricsEngine.capture();return state;});
- },null,{prepare:(state,operation)=>AlertEpisodes.prepare(state,operation),publish:(state,prepared,operation)=>AlertEpisodes.publish(state,prepared,operation)});
+ },null,{prepare:(state,operation)=>AlertEpisodes.prepare(state,operation,SaveManager.status().backend!=='RAM'),publish:(state,prepared,operation)=>AlertEpisodes.publish(state,prepared,operation,SaveManager.status().backend!=='RAM')});
  const exportPersisted=document.createElement('button');exportPersisted.type='button';exportPersisted.textContent='Esporta dato persistito';exportPersisted.dataset.savePersisted='';
  exportPersisted.onclick=async()=>{try{const raw=await SaveManager.exportPersistedAsync();window.parent.MioCivPortableV4.download('MioCiv_STATO_AUTOREVOLE.json',raw);}catch(error){panel.querySelector('[data-save-status]').textContent=error.message;}};
  const exportPrevious=document.createElement('button');exportPrevious.type='button';exportPrevious.textContent='Esporta copia precedente';
