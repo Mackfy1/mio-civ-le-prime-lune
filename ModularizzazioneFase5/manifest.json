@@ -293,8 +293,8 @@
     "src/05-script.htmlpart",
     "src/99-shell.htmlpart"
   ],
-  "release_sha256": "ab81d10a8d1d7f001079256002b03bd0e5384e5dd3f76f71a0278955684ca1cb",
-  "release_bytes": 4056913,
+  "release_sha256": "98bdcdb45e71a07dc44ad60269ee7b477b0130af791d0674dfbebf2bea72198e",
+  "release_bytes": 4060319,
   "release_status": "P05.4 STOP locale: timeout download esportazione; candidata non qualificata; gate conclusivi non eseguiti",
   "release_note": "Sole due regole CSS degli Avvisi; JS, handler, stato e funzionalitÃƒÂ  approvate invariati.",
   "release_serialization": "html-safe-unicode",

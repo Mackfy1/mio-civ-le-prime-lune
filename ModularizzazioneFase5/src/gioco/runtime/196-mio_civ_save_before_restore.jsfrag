@@ -15,7 +15,7 @@ save=function(...args){if(window.__miocivSuppressUnloadSave)return false;
  acknowledgeDiscovery=function(lease=null){return Operations.sync('conferma-scoperta',owner=>acknowledge(owner),lease);};
  const dispatch=UnifiedEventDispatcher.resolve,dispatchAsync=UnifiedEventDispatcher.resolveAsync;
  UnifiedEventDispatcher.resolve=function(raw,event,index,choice,lease=null){return Operations.storage('risoluzione',()=>dispatch.call(this,raw,event,index,choice),lease,busy);};
- UnifiedEventDispatcher.resolveAsync=function(raw,event,index,choice,lease=null,stageNative=false){return Operations.async('risoluzione-asincrona',owner=>dispatchAsync.call(this,raw,event,index,choice,owner,stageNative),lease,busy);};
+ UnifiedEventDispatcher.resolveAsync=function(raw,event,index,choice,lease=null,stageNative=false,afterRecovery=null){return Operations.async('risoluzione-asincrona',owner=>dispatchAsync.call(this,raw,event,index,choice,owner,stageNative,afterRecovery),lease,busy);};
  for(const method of ['evaluateNow','processDeferred','commit']){
   const original=EventLab[method];
   if(method==='evaluateNow')EventLab[method]=function(force=null,target=null,lease=null){return Operations.storage('attivazione-evento',()=>original.call(this,force,target),lease,()=>{if(target){target.busy=true;target.reason=busy().reason;}return false;});};

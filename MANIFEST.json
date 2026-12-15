@@ -111,8 +111,8 @@
   },
   "active_development_candidate": {
     "path": "ModularizzazioneFase5/dist/MioCiv_UI01_P05_4_CANDIDATO.html",
-    "sha256": "ab81d10a8d1d7f001079256002b03bd0e5384e5dd3f76f71a0278955684ca1cb",
-    "size_bytes": 4056913,
+    "sha256": "98bdcdb45e71a07dc44ad60269ee7b477b0130af791d0674dfbebf2bea72198e",
+    "size_bytes": 4060319,
     "baseline_commit": "a80d0be0d84234eba4aeb43856ccd8d68a40f793",
     "functional_base_commit": "a80d0be0d84234eba4aeb43856ccd8d68a40f793",
     "status": "P05.4 STOP locale: timeout download esportazione con decisione pendente; candidata non qualificata, nessun push o hosted",

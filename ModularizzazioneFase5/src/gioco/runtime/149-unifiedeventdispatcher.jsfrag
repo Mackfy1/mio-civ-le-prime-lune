@@ -114,14 +114,14 @@ const UnifiedEventDispatcher={
    return this.failResolution(raw,error);
   }
  },
- async resolveAsync(raw,ev,index,choice,lease=null,stageNative=false){
+ async resolveAsync(raw,ev,index,choice,lease=null,stageNative=false,afterRecovery=null){
   const context=this.prepareResolution(raw,ev,index,choice);
   if(context.error)return context.error;
   try{
    const {handler,pending}=context;
    if(lease)Operations.assertOwner(lease);
    if(raw.kind==='registry-lab'){
-    const outcome=await EventLab.commitAsync(pending,index,choice,lease);
+    const outcome=await EventLab.commitAsync(pending,index,choice,lease,null,afterRecovery?{afterRecovery}:null);
     if(lease)Operations.assertOwner(lease);
     return this.finishResolution(context,outcome);
    }

@@ -542,16 +542,37 @@ function* handleActionFlow(action){closeMenu();switch(action){case'observe':rend
 function mapPanBounds(){const worldW=1710,worldH=740,viewW=1100,viewH=740,margin=70;return {minX:Math.min(margin,viewW-worldW*ui.zoom-margin),maxX:margin,minY:Math.min(margin,viewH-worldH*ui.zoom-margin),maxY:margin};}
 function constrainMapPan(){const b=mapPanBounds();ui.panX=clamp(ui.panX,b.minX,b.maxX);ui.panY=clamp(ui.panY,b.minY,b.maxY);}
 function panZoom(n){const oldZoom=ui.zoom,newZoom=clamp(oldZoom+n,.8,2.2),cx=550,cy=370;ui.panX=cx-(cx-ui.panX)*(newZoom/oldZoom);ui.panY=cy-(cy-ui.panY)*(newZoom/oldZoom);ui.zoom=newZoom;constrainMapPan();$('mapWorld').setAttribute('transform',`translate(${ui.panX} ${ui.panY}) scale(${ui.zoom})`)}
-async function exportGame(){return Operations.async('export-checkpoint',async lease=>{
+let exportInFlight=false;
+async function exportGame(){
+ if(exportInFlight)return false;
+ exportInFlight=true;
+ let url,link,activation;
+ const observe=event=>{if(event.target===link)activation=event;};
  try{
-  let raw;
-  if(S?.pending){const checkpoint=await PauseCoordinator.checkpoint(lease);if(!checkpoint.ok){announce(checkpoint.message);return false;}raw=checkpoint.raw;}
-  else {if(!canSave())return false;raw=JSON.stringify(S,null,2);}
-  const blob=new Blob([raw],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=url;a.download=`MioCiv_demo_giorno_${S.day}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),500);
-  announce('Partita esportata in formato JSON.');return true;
+  const payload=await Operations.async('export-checkpoint',async lease=>{
+   if(!S?.pending&&!canSave())return false;
+   const checkpoint=await PauseCoordinator.checkpoint(lease);
+   if(!checkpoint.ok){announce(checkpoint.message);return false;}
+   Operations.assertOwner(lease);
+   return Object.freeze({raw:checkpoint.raw,name:`MioCiv_demo_giorno_${S.day}.json`});
+  });
+  if(!payload)return false;
+  // Only immutable data crosses the lease boundary. Normal click guards still apply.
+  url=URL.createObjectURL(new Blob([payload.raw],{type:'application/json'}));
+  link=document.createElement('a');link.href=url;link.download=payload.name;
+  document.body.appendChild(link);
+  window.addEventListener('click',observe,true);
+  link.click();
+  if(!activation||activation.defaultPrevented){announce('Avvio del download annullato.');return false;}
+  announce('Download richiesto. Verifica il file nei download del browser.');return true;
  }catch(error){announce('Esportazione non riuscita: '+error.message);return false;}
-});}
+ finally{
+  window.removeEventListener('click',observe,true);
+  link?.remove();
+  if(url)setTimeout(()=>URL.revokeObjectURL(url),500);
+  exportInFlight=false;
+ }
+}
 // UI-01 P01.5A — preferenze di disposizione indipendenti dalla partita.
 const ShellLayout=(()=>{
  const key='miociv-game-layout-v1';let layout=null;

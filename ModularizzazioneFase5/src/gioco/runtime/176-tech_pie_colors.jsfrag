@@ -591,13 +591,50 @@ function* acknowledgeDiscoveryFlow(lease=null,navigation=null){if(SaveManager.st
 }
 function resolveEvent(i,lease=null){return PersistenceFlow.sync(resolveEventFlow(i,lease));}
 async function resolveEventAsync(i,lease=null){const result=await Operations.async('decisione-asincrona',owner=>PersistenceFlow.run(resolveEventFlow(i,owner),owner),lease);if(result!==false)window.parent.MioCivShell?.gameDecisionResolved?.();PauseCoordinator.finishAutoResume();return result;}
+function* continueFoundationFlow(target=null){
+ const activated=yield {call:()=>EventLab.evaluateNow('governo-riconoscimento'),async:owner=>EventLab.evaluateNowAsync('governo-riconoscimento',target,owner)};
+ if(activated){renderAll();modalEvent();announce('Scegli come riconoscere le guide.');}
+ return activated;
+}
+function foundationRecovery({ledgerId,eventId,occurrenceKey},day){
+ return async (state,owner)=>{
+  Operations.assertOwner(owner);
+  const row=state.eventLab?.ledger?.[ledgerId||eventId];
+  if(S!==state||state.day!==day||row?.key!==occurrenceKey||row.status!=='done')return false;
+  const id='governo-riconoscimento';
+  const registered=()=>{
+   const p=S.pending,r=S.eventLab.ledger[id];
+   return p?.kind==='registry-lab'&&p.eventId===id&&p.ledgerId===id&&
+    r?.status==='pending'&&!!r.key&&p.occurrenceKey===r.key&&r.day===day;
+  };
+  if(SaveManager.status().blocked)return false;
+  const prior=state.eventLab.ledger[id];
+  if(state.pending)return registered();
+  if(prior)return prior.status==='done'&&state.social?.formative?.institutionSelection===true;
+  // A catalogue without a follow-up has no second decision to publish.
+  const events=state.unifiedCatalog?.events;
+  if(!Array.isArray(events))return false;
+  const follow=events.find(e=>e.id===id);
+  if(!follow)return true;
+  if(follow.mode!=='registry'||follow.delivery!=='decision'||!EventLab.institutionPilotReady())return false;
+  if(!EventLab.availableChoices(follow).length)return true;
+  const target={id};
+  const activated=await PersistenceFlow.run(continueFoundationFlow(target),owner);
+  Operations.assertOwner(owner);
+  if(SaveManager.status().blocked||target.error)return false;
+  if(activated)return registered();
+  // Only an explicit unmet prerequisite can explain an eligible catalogue's refusal.
+  return !S.pending&&!!target.missing?.length;
+ };
+}
 function* resolveEventFlow(i,lease=null){if(SaveManager.status().blocked)return false;
  const ev=pendingEventData();if(!ev)return;const ch=ev.choices[i];if(!ch)return;
  const sample=document.querySelector('[data-sample-family]')||document.querySelector('[data-sample-choice="'+i+'"]');
  const raw=S.pending,selected=sample?[...ch,sample.value]:ch;
  const memoryBefore=typeof NarrativeMemoryEngine!=='undefined'?NarrativeMemoryEngine.beforeNativeSocial(S):null;
  const outcome=yield {call:()=>UnifiedEventDispatcher.resolve(raw,ev,i,selected,lease),
-   async:owner=>UnifiedEventDispatcher.resolveAsync(raw,ev,i,selected,owner,true)};
+   async:owner=>UnifiedEventDispatcher.resolveAsync(raw,ev,i,selected,owner,true,
+    raw.kind==='registry-lab'&&ev.id==='governo-fondazione'?foundationRecovery(raw,S.day):null)};
  if(outcome.persistenceError||SaveManager.status().blocked)return false;
  if(outcome.candidate&&outcome.ok)yield {stage:outcome.candidate};
  if(!outcome.ok){if(sample&&outcome.message?.includes('lotto selezionato')){(S.pending.sampleChoices??={})[sample.dataset.sampleId||ch[2]]='';modalEvent();}if(outcome.message){
@@ -607,9 +644,7 @@ function* resolveEventFlow(i,lease=null){if(SaveManager.status().blocked)return 
  }if(SuspendedTrials.enabled(S.pending)&&!SuspendedTrials.whole(S.pending))SuspendedTrials.offer(i,outcome.message||'Requisiti insufficienti');return;}
  if(outcome.committed){
   // La fondazione dichiarativa apre subito il riconoscimento, senza avanzare l'alba.
-  if(ev.id==='governo-fondazione'&&(yield {call:()=>EventLab.evaluateNow('governo-riconoscimento'),async:owner=>EventLab.evaluateNowAsync('governo-riconoscimento',null,owner)})){
-   renderAll();modalEvent();announce('Scegli come riconoscere le guide.');return;
-  }
+  if(ev.id==='governo-fondazione'&&(yield* continueFoundationFlow()))return;
   if(SaveManager.status().blocked)return false;
   // Effetto, cronaca, ledger e promozione dell'eventuale annuncio sono nella stessa scrittura.
   if(S.pending){renderAll();modalEvent();return;}

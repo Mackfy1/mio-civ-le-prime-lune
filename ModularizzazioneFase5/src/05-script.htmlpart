@@ -170,7 +170,15 @@ window.MioCivSaveManager=(()=>{
    // La copia resta esportabile anche mentre la nuova scrittura e' pendente.
    blocked=false;
    if(!await commitAsync(state,'retry',pending?.onRetry||publish,lease))return false;
-   window.MioCivOperations.assertOwner(lease);recovery=null;return publishRecovery(state,pending);
+   window.MioCivOperations.assertOwner(lease);recovery=null;
+   publishRecovery(state,pending);
+   // Consume before running: a failure in the continuation owns a fresh recovery.
+   if(pending?.afterRecovery){
+    const ok=await pending.afterRecovery(state,lease);
+    window.MioCivOperations.assertOwner(lease);
+    return ok&&!blocked&&!restoreFenced;
+   }
+   return true;
  }
  function retry(){
    assertSynchronousContext();
@@ -250,7 +258,17 @@ window.MioCivSaveManager=(()=>{
    readRawAsync(k=key,lease=null){return window.MioCivOperations.async('lettura-originale',owner=>readRawAsync(k,owner),lease);},
    connectLoadRetry(fn){loadRetry=fn;},
    commit(state,operation='save',onRetry=publish,lease=null){authorize(lease);return window.MioCivOperations.storage(operation,()=>commit(state,operation,onRetry),lease);},
-   commitAsync(state,operation='save',onRetry=publish,lease=null){authorize(lease);const work=window.MioCivOperations.async(operation,owner=>commitAsync(state,operation,onRetry,owner),lease);pending.add(work);work.then(()=>pending.delete(work),()=>pending.delete(work));return work;},
+   commitAsync(state,operation='save',onRetry=publish,lease=null,afterRecovery=null){authorize(lease);
+    const work=window.MioCivOperations.async(operation,owner=>{
+     if(!afterRecovery)return commitAsync(state,operation,onRetry,owner);
+     const previous=recovery;
+     return commitAsync(state,operation,onRetry,owner).then(ok=>{
+      window.MioCivOperations.assertOwner(owner);
+      // A transient continuation belongs only to the new failed transaction.
+      if(!ok&&!previous&&recovery?.async)recovery.afterRecovery=afterRecovery;
+      return ok;
+     });
+    },lease);pending.add(work);work.then(()=>pending.delete(work),()=>pending.delete(work));return work;},
    retryAsync(lease=null){authorize(lease);return window.MioCivOperations.async('recupero-asincrono',retryAsync,lease);},
    useAsyncAdapter(adapter,lease=null){return window.MioCivOperations.storage('adattatore-asincrono',()=>{if(requiredLease)throw Error('Backend isolato immutabile');if(adapter!==null&&(!adapter||typeof adapter.write!=='function'||typeof adapter.read!=='function'))throw new TypeError('Adattatore asincrono non valido');asyncAdapter=adapter;},lease,window.MioCivOperations.busyError);},
    retry(lease=null){authorize(lease);return window.MioCivOperations.storage('recupero-salvataggio',retry,lease);},

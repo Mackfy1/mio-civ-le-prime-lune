@@ -3504,7 +3504,7 @@
           "confidence": "literal_path"
         }
       ],
-      "source_sha256": "0d2678d4e4b673a8ddc700cf8eefe9b00128e217e19194d9376959f731f0bb45",
+      "source_sha256": "5f4d8c0da56be117b54dce774f92d66c2320f6bfae24dae2e2e685d92700dc0a",
       "browser_requirement": "unknown_requires_review"
     },
     {
@@ -6487,12 +6487,14 @@
       "static_evidence": {
         "literal_dependency_candidates": [],
         "local_import_candidates": [
-          "ModularizzazioneFase5/tools/build.py"
+          "ModularizzazioneFase5/tools/build.py",
+          "ModularizzazioneFase5/tools/ui01_p05_4_decisions.py"
         ],
         "python_imports": [
           "build",
           "json",
-          "playwright.sync_api"
+          "playwright.sync_api",
+          "ui01_p05_4_decisions"
         ],
         "scope_signals": [
           "persistenza",
@@ -6504,7 +6506,7 @@
         "compiled_candidate_signal": true,
         "python_syntax_error": null
       },
-      "source_sha256": "790be964790146c16b3f116cae8ccc264114451fc8a1140787295d7920cf325b",
+      "source_sha256": "0219d6826e8a8cafe636bce8c54a4ed1918264909678998bd2fe25c54ac56291",
       "workflow_evidence": [
         {
           "workflow": ".github/workflows/collaudo-ui01-p01-2.yml",
@@ -6560,7 +6562,7 @@
         "compiled_candidate_signal": false,
         "python_syntax_error": null
       },
-      "source_sha256": "9601b1df09c80181bf131fb996803d4a745a0fd6d20489677e4733dffe72f137",
+      "source_sha256": "f2adee857abe5e4189ce96e1aa03b00cf9183aa2ec18b7feadfd1e40ba5662d3",
       "workflow_evidence": [
         {
           "workflow": ".github/workflows/collaudo-ui01-p01-2.yml",
@@ -6673,7 +6675,7 @@
         "compiled_candidate_signal": false,
         "python_syntax_error": null
       },
-      "source_sha256": "787547b71cb63433f1604dff369f531f9188bb79a41cbb0d59b1b6aa993792d5",
+      "source_sha256": "fc65e93ed2369866471608a45ad2a7c65497f1762e181de2555d34c3cd9d570f",
       "workflow_evidence": [
         {
           "workflow": ".github/workflows/collaudo-ui01-p01-2.yml",
@@ -7658,12 +7660,13 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "b78c8d20e1edb87104d85fd0521fdfeb1da216ff241e9b82bdf6b2c2d1ed0d3f",
+      "source_sha256": "ea825f367150d2daff83962b8a1ddbf9addbba8ef318c068dfcaaf00fb81fae8",
       "static_evidence": {
         "literal_dependency_candidates": [
           "ModularizzazioneFase5/experimental/save01c1/manifest.json",
           "ModularizzazioneFase5/manifest.json",
-          "ModularizzazioneFase5/tools/ui01_p03_2a_projection.cjs"
+          "ModularizzazioneFase5/tools/ui01_p03_2a_projection.cjs",
+          "ModularizzazioneFase5/tools/ui01_p05_2_fixture.cjs"
         ],
         "local_import_candidates": [],
         "python_imports": [],
@@ -7791,7 +7794,8 @@
         "literal_dependency_candidates": [
           "ModularizzazioneFase5/experimental/save01c1/manifest.json",
           "ModularizzazioneFase5/manifest.json",
-          "ModularizzazioneFase5/tools/ui01_p03_2b_projection.cjs"
+          "ModularizzazioneFase5/tools/ui01_p03_2b_projection.cjs",
+          "ModularizzazioneFase5/tools/ui01_p05_2_fixture.cjs"
         ],
         "local_import_candidates": [],
         "python_imports": [],
@@ -7808,7 +7812,7 @@
         "compiled_candidate_signal": true,
         "python_syntax_error": null
       },
-      "source_sha256": "964340f75c4434f473c202a0272cececb10b951ca1c35d5835df8579ee00ba0f",
+      "source_sha256": "034e1889eb1a0b2bbe92e9c93f14996ff579ce44823c747e93fcf0e1e12c0dea",
       "workflow_evidence": [
         {
           "workflow": ".github/workflows/collaudo-ui01-p01-2.yml",
@@ -7918,12 +7922,13 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "b953471d5e113d2af18637f46229f52f88a86b790575dd7b16e4744acbba573c",
+      "source_sha256": "876ac25d68c29e0ee163aa66b6120d7d9ec29f798697fc76285df70678fce6b4",
       "static_evidence": {
         "literal_dependency_candidates": [
           "ModularizzazioneFase5/experimental/save01c1/manifest.json",
           "ModularizzazioneFase5/manifest.json",
-          "ModularizzazioneFase5/tools/ui01_p03_2a_projection.cjs"
+          "ModularizzazioneFase5/tools/ui01_p03_2a_projection.cjs",
+          "ModularizzazioneFase5/tools/ui01_p05_2_fixture.cjs"
         ],
         "local_import_candidates": [],
         "python_imports": [],
@@ -8050,12 +8055,13 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "4a51c697c1e1e4a1df9bdb0f10d920ab560b95aaf79db8f724e887f6b0057a61",
+      "source_sha256": "113a9137faa4c32ead4d5a9dc1527a3aa857e3fa51339378bf4d28c9408c0a79",
       "static_evidence": {
         "literal_dependency_candidates": [
           "ModularizzazioneFase5/experimental/save01c1/manifest.json",
           "ModularizzazioneFase5/manifest.json",
-          "ModularizzazioneFase5/tools/ui01_p03_2b_projection.cjs"
+          "ModularizzazioneFase5/tools/ui01_p03_2b_projection.cjs",
+          "ModularizzazioneFase5/tools/ui01_p05_2_fixture.cjs"
         ],
         "local_import_candidates": [],
         "python_imports": [],
@@ -8185,13 +8191,14 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "81bea22cb1317c8a872a45cdfc299e883c2d416723b5820d359f0d000e09350c",
+      "source_sha256": "35889d15e633fc4baf3cafc574a21b7d309faace431627c37f333e8c2de41007",
       "static_evidence": {
         "literal_dependency_candidates": [
           "ModularizzazioneFase5/experimental/save01c1/manifest.json",
           "ModularizzazioneFase5/manifest.json",
           "ModularizzazioneFase5/tools/ui01_p03_2b_projection.cjs",
-          "ModularizzazioneFase5/tools/ui01_p03_3_projection.cjs"
+          "ModularizzazioneFase5/tools/ui01_p03_3_projection.cjs",
+          "ModularizzazioneFase5/tools/ui01_p05_2_fixture.cjs"
         ],
         "local_import_candidates": [],
         "python_imports": [],
@@ -8320,12 +8327,13 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "3603206dc34ced629b9af416186b949737505d2da6982988a61f9099fec495d1",
+      "source_sha256": "819de0877125381a01154b124371951d5b208533abc69ac740ff7899d0bb5daa",
       "static_evidence": {
         "literal_dependency_candidates": [
           "ModularizzazioneFase5/experimental/save01c1/manifest.json",
           "ModularizzazioneFase5/manifest.json",
-          "ModularizzazioneFase5/tools/ui01_p03_3_projection.cjs"
+          "ModularizzazioneFase5/tools/ui01_p03_3_projection.cjs",
+          "ModularizzazioneFase5/tools/ui01_p05_2_fixture.cjs"
         ],
         "local_import_candidates": [],
         "python_imports": [],
@@ -8455,11 +8463,12 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "414c9e6ff50a72dd6dc4c1d7a62ca36bd96195e387388fab136129ec06c74954",
+      "source_sha256": "6e3ecb4c0f993787b59619dfdf398594b0bfd9e2829f3dc05d51f95171a3fc00",
       "static_evidence": {
         "literal_dependency_candidates": [
           "ModularizzazioneFase5/experimental/save01c1/manifest.json",
-          "ModularizzazioneFase5/manifest.json"
+          "ModularizzazioneFase5/manifest.json",
+          "ModularizzazioneFase5/tools/ui01_p05_2_fixture.cjs"
         ],
         "local_import_candidates": [],
         "python_imports": [],
@@ -8596,7 +8605,7 @@
       "efg_requirement_candidates": [],
       "duration_observed": null,
       "selection_eligible": false,
-      "source_sha256": "98abcf56bccdaf100e4335750839383e02414850494563995ab7222d8d818ae8",
+      "source_sha256": "123d4f4b238ec89dba8da433f5d12771075a42f396ff43af6558f8a0ecd37259",
       "workflow_evidence": [
         {
           "workflow": ".github/workflows/collaudo-ui01-p01-2.yml",
@@ -8613,7 +8622,8 @@
         "literal_dependency_candidates": [
           "ModularizzazioneFase5/experimental/save01c1/manifest.json",
           "ModularizzazioneFase5/manifest.json",
-          "ModularizzazioneFase5/src/gioco/runtime/176-tech_pie_colors.jsfrag"
+          "ModularizzazioneFase5/src/gioco/runtime/176-tech_pie_colors.jsfrag",
+          "ModularizzazioneFase5/tools/ui01_p05_2_fixture.cjs"
         ],
         "local_import_candidates": [],
         "python_imports": [],

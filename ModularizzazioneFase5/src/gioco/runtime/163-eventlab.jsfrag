@@ -27,7 +27,7 @@ const PersistenceFlow={
    if(q.stage){staged=q.stage;value=true;continue;}
    if(q.call){try{value=await(q.async?q.async(lease):q.call());if(context?.isolated)staged=context.state;else if(value?.committed||(q.publishes&&value))staged=null;}catch(error){fault={error};}continue;}
    if(context?.beforePersist)context.beforePersist(q.state);
-   try{this.recordCommunity(q,!!context?.isolated);value=await (context?.manager||SaveManager).commitAsync(q.state,q.operation,q.onRetry,lease);}
+   try{this.recordCommunity(q,!!context?.isolated);value=await (context?.manager||SaveManager).commitAsync(q.state,q.operation,q.onRetry,lease,q.afterRecovery);}
    catch(error){fault={error};continue;}
    Operations.assertOwner(lease);
    if(value){if(context?.isolated){context.state=q.state;staged=q.state;}else{S=q.state;staged=null;}}
@@ -504,8 +504,8 @@ const EventLab={
   return {id:e.id,title:reviewedResult?.title??rendered(variant?.title||e.title),text:reviewedResult?.text??(e.id==='primo-rito'?ReligiousEventText.apply(this.narrative(e,fieldText(rendered(variant?.text||e.text)))):SacredContext20.compose(p.sacredContext,this.narrative(e,fieldText(rendered(variant?.text||e.text))))),variantId:variant?.id||null,choices:e.delivery==='discovery'?[]:(e.projectCategory==='technology'&&!reviewedResult&&!['conservazione-alimenti-esito','salatura-alimenti-esito'].includes(e.id)?e.choices:this.availableChoices(e,p)).map(c=>{const kind=({spiriti:'spiriti',divinita:'divinita',sacro:'sacro',simbolico:'simbolico'})[c.id];const variant=kind&&p.sacredContext&&SacredContext20.catalog().find(x=>x.id===p.sacredContext.id)?.choiceTexts?.[kind];return [this.foodDiscoveryReady(e,S,p)&&c.id==='rinviare'?'Continua':e.id==='primo-rito'?ReligiousEventText.apply(rendered(c.label)):rendered(variant?.label||c.label),this.foodDiscoveryReady(e,S,p)&&c.id==='rinviare'?'La comunità ha confermato un metodo con prove ripetute.':e.id==='primo-rito'?ReligiousEventText.apply(rendered(c.description)):rendered(variant?.description||c.description),c.id,null];})};
  },
  commit(p,index,ch){return PersistenceFlow.sync(this.commitFlow(p,index,ch));},
- commitAsync(p,index,ch,lease=null,initialState=null,context=null){return Operations.async('commit-asincrono',owner=>PersistenceFlow.run(this.commitFlow(p,index,ch,context?.manager||SaveManager),owner,initialState,context),lease,{ok:false,busy:true});},
- *commitFlow(p,index,ch,persistence=SaveManager){
+ commitAsync(p,index,ch,lease=null,initialState=null,context=null){return Operations.async('commit-asincrono',owner=>PersistenceFlow.run(this.commitFlow(p,index,ch,context?.manager||SaveManager,context?.afterRecovery),owner,initialState,context),lease,{ok:false,busy:true});},
+ *commitFlow(p,index,ch,persistence=SaveManager,afterRecovery=null){
   if(persistence.status().blocked)return {ok:false,persistenceError:true,message:'Persistenza sospesa: riprova il salvataggio senza ripetere la scelta.'};
   const st=this.state(),e=st.pack.drafts.find(x=>x.id===p.eventId),r=st.ledger[p.ledgerId||p.eventId],choiceId=Array.isArray(ch)?ch[2]:null,choice=e?this.availableChoices(e,p).find(candidate=>candidate.id===choiceId):null;
   if(!st.enabled||!e||e.delivery!=='decision'||!r||r.status!=='pending'||r.key!==p.occurrenceKey||!choice||!choiceId||S.pending?.occurrenceKey!==p.occurrenceKey)return {ok:false,message:'Scelta già completata o non valida.'};
@@ -629,7 +629,7 @@ const EventLab={
   next.eventLab.ledger[p.ledgerId||e.id]=EventSchedule59.done(r,next.day,choice.id,'decision',resourceChanges,demographicChanges);
   next.pending=null;this.promoteInformation(next);
   if(typeof NarrativeMemoryEngine!=='undefined')NarrativeMemoryEngine.registry(S,next);
-  if(!(yield {state:next,operation:'decision-commit'}))return {ok:false,persistenceError:true,message:'Salvataggio fallito: scelta conservata per il recupero, tempo sospeso.'};
+  if(!(yield {state:next,operation:'decision-commit',afterRecovery}))return {ok:false,persistenceError:true,message:'Salvataggio fallito: scelta conservata per il recupero, tempo sospeso.'};
   S=next;return {ok:true,committed:true,before,after:next.morale};
  },
  sandboxChoice(e,ch,speciesName){
