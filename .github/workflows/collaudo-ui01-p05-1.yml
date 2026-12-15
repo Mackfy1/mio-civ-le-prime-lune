@@ -1,10 +1,5 @@
 name: Mio Civ - P05.1-E audit mirato
 on:
-  push:
-    branches: ['candidate/ui-01']
-    paths:
-      - '.github/workflows/collaudo-ui01-p05-1.yml'
-      - 'ModularizzazioneFase5/tools/test_ui01_p05_1_e_browser.py'
   workflow_dispatch:
 permissions:
   contents: read
